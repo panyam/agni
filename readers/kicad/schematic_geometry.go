@@ -140,8 +140,9 @@ func solveWireNets(root *node, sc sheetScope) map[string]netgraph.NetRef {
 // bare uuid.
 func sheetOf(root *node, src string, aliases map[string][]string, wireNetOf func(uuid string) netgraph.NetRef) *geom.SheetGeometry {
 	sh := &geom.SheetGeometry{Size: paperSize(root), Prov: &geom.Provenance{SourceFile: src}}
+	pins, legacy := libPinIndex(root, nil), legacyPowerNames(root)
 	for _, ps := range root.Children("symbol") {
-		sh.Placements = append(sh.Placements, placementOf(ps, src))
+		sh.Placements = append(sh.Placements, placementOf(ps, src, pins.forUnit(symbolKey(ps), unitOf(ps)), legacy))
 	}
 	for _, w := range root.Children("wire") {
 		if pts := xyPoints(w.Child("pts"), sheetPt); len(pts) > 0 {
@@ -833,14 +834,15 @@ func hideFlag(n *node) bool {
 //
 // A #-prefixed reference (#PWR, #FLG) is a virtual power/flag symbol, drawn like a part but
 // not one, so it gets no ref_des. It records the net it names in net_anchor instead, so the
-// glyph is still clickable. sch_nets.go turns the same value into a rank-0 anchor. A PWR_FLAG
-// names nothing and gets no anchor, as on the netlist side. The contract is in
+// glyph is still clickable. sch_nets.go turns the same name into a rank-0 anchor, and
+// powerSymbolText says which name that is. A PWR_FLAG names nothing and gets no anchor, as on the
+// netlist side. The contract is in
 // docsite/content/architecture/geometry-and-rendering.md#symbols-that-name-a-net.
-func placementOf(ps *node, src string) *geom.SymbolPlacement {
+func placementOf(ps *node, src string, pins []pinPos, legacy bool) *geom.SymbolPlacement {
 	ref := symbolRef(ps)
 	anchor := ""
 	if strings.HasPrefix(ref, "#") {
-		if v := propValue(ps, "Value"); v != "PWR_FLAG" {
+		if v := powerSymbolText(ps, pins, legacy); v != "PWR_FLAG" {
 			anchor = v
 		}
 		ref = ""

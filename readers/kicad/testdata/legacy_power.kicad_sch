@@ -1,0 +1,39 @@
+(kicad_sch
+	(version 20230121)
+	(generator "eeschema")
+	(uuid "33333333-3333-3333-3333-333333333333")
+	(paper "A4")
+	(title_block (title "A KiCad 7 power symbol whose hidden pin names its net, agni issue 1936"))
+	(lib_symbols
+		(symbol "test:R"
+			(pin_numbers hide)
+			(pin_names (offset 0))
+			(property "Reference" "R")
+			(symbol "R_0_1" (rectangle (start -1.016 2.54) (end 1.016 -2.54) (fill (type background))))
+			(symbol "R_1_1"
+				(pin passive line (at 0 3.81 270) (length 1.27) (name "~") (number "1"))
+				(pin passive line (at 0 -3.81 90) (length 1.27) (name "~") (number "2"))))
+		(symbol "power:+3.3V"
+			(power)
+			(pin_names (offset 0))
+			(property "Reference" "#PWR")
+			(property "Value" "+3.3V")
+			(symbol "+3.3V_0_1" (polyline (pts (xy 0 0) (xy 0 1.27)) (stroke (width 0) (type default)) (fill (type none))))
+			(symbol "+3.3V_1_1"
+				(pin power_in line (at 0 0 90) (length 0) hide (name "+3V3") (number "1"))))
+		(symbol "power:GND"
+			(power)
+			(pin_names (offset 0))
+			(property "Reference" "#PWR")
+			(property "Value" "GND")
+			(symbol "GND_0_1" (polyline (pts (xy 0 0) (xy 0 -1.27)) (stroke (width 0) (type default)) (fill (type none))))
+			(symbol "GND_1_1"
+				(pin power_in line (at 0 0 270) (length 0) hide (name "GND") (number "1")))))
+	(symbol (lib_id "test:R") (at 50 50 0) (unit 1) (uuid "r1")
+		(property "Reference" "R1" (at 47 49 0) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "power:+3.3V") (at 50 46.19 0) (unit 1) (uuid "p1")
+		(property "Reference" "#PWR01" (at 50 43 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "+3.3V" (at 50 44 0) (effects (font (size 1.27 1.27)))))
+	(symbol (lib_id "power:GND") (at 50 53.81 0) (unit 1) (uuid "p2")
+		(property "Reference" "#PWR02" (at 50 57 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "GND" (at 50 56 0) (effects (font (size 1.27 1.27))))))

@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"sort"
+	"strings"
 	"testing"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -508,5 +510,26 @@ func TestPowerSymbolCarriesItsNetAnchor(t *testing.T) {
 	}
 	if !anchors["VCC"] {
 		t.Errorf("the VCC power symbol carries no net anchor; have %v", anchors)
+	}
+}
+
+// A power symbol's glyph must address the net it names. In a KiCad 7 file a hidden power pin names
+// that net, so the "+3.3V" glyph anchors "+3V3" (agni issue 1936).
+func TestLegacyPowerSymbolAnchorsItsPinName(t *testing.T) {
+	g, err := ReadSchematicHierarchy("legacy_power.kicad_sch", readFixture(t, "legacy_power.kicad_sch"), hierOpen(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var anchors []string
+	for _, sh := range g.Sheets {
+		for _, pl := range sh.Placements {
+			if a := pl.GetNetAnchor(); a != "" {
+				anchors = append(anchors, a)
+			}
+		}
+	}
+	sort.Strings(anchors)
+	if got := strings.Join(anchors, " "); got != "+3V3 GND" {
+		t.Errorf("anchors = %q, want %q", got, "+3V3 GND")
 	}
 }

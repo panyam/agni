@@ -2,7 +2,7 @@
 # Columns: verdict id, the outcome a reader reached, the issue that explains a disagreement, what was checked.
 # Outcomes: pass, fail, not-considered, or none when the rule should not judge the subject at all.
 bulk-cap:(net:+1V2)	pass		U36 TLV73312 LDO output carries C14 and C27 4u7 plus C18 C24 C25 C77 100n
-bulk-cap:(net:+3.3V)	pass		the +3.3V power symbol names netlist net +3V3, U8 TLV75533 output, with C1 C19 C28 4u7 and about 50 more 100n caps
+bulk-cap:(net:+3V3)	pass		U8 TLV75533 output, with C1 C19 C28 4u7 and about 50 more 100n caps
 bulk-cap:(net:+5V)	pass		USB 5V after U15 TPD3S014 carries C87 150u bulk plus C26 C31 C82 C86 4u7 and 100n caps
 bulk-cap:(net:/IO_Banks/VIOA)	pass		port A I/O supply carries C83 4u7 and ten 100n caps (C38 to C57)
 bulk-cap:(net:/IO_Banks/VIOB)	pass		port B I/O supply carries C53 4u7 and ten 100n caps (C29 C46 C64 to C75)
@@ -14,7 +14,7 @@ bulk-cap:(net:/xVBUS)	fail		USB-C VBUS before FB1 carries no capacitor; the bulk
 crystal-load-caps:(pin:Y1.1)	pass		Y1 24M 9pF 4-pin crystal, pins 2 and 4 on GND; pin 1 on /XTALIN carries C12 9p to GND beside U1 XTALIN
 crystal-load-caps:(pin:Y1.3)	pass		Y1 pin 3 on /XTALOUT carries C11 9p to GND beside U1 XTALOUT
 decoupling-present:(net:+1V2)	pass		U30 iCE40 VCC pins carry C14 C27 4u7 and C18 C24 C25 C77 100n
-decoupling-present:(net:+3.3V)	pass		+3V3 feeds U1 FX2, U30, the LVC1T45 buffers, EEPROMs, INA233s and DACs, with 54 caps on the net
+decoupling-present:(net:+3V3)	pass		+3V3 feeds U1 FX2, U30, the LVC1T45 buffers, EEPROMs, INA233s and DACs, with 54 caps on the net
 decoupling-present:(net:+5V)	pass		U8 U14 U31 U36 LDO inputs and U7 supervisor carry C87 150u, four 4u7 and three 100n caps
 decoupling-present:(net:/IO_Banks/VIOA)	pass		VCCB of U4 U6 U9 U10 U11 U16 U17 U18 and U19 VDD_P carry C83 4u7 and ten 100n caps
 decoupling-present:(net:/IO_Banks/VIOB)	pass		VCCB of U22 to U29 and U5 VDD_P carry C53 4u7 and ten 100n caps
@@ -168,7 +168,7 @@ i2c-pull-up:(net:/SCL)	pass		R2 2k2 pulls /SCL straight to +3V3; shared by U1 FX
 i2c-pull-up:(net:/SDA)	pass		R1 2k2 pulls /SDA straight to +3V3; shared by U1 FX2, INA233s, DACs, PCA6408s, EEPROMs and U30
 i2c-redundant-pull-up:(net:/SCL)	pass		R2 2k2 to +3V3 is the only resistor on /SCL; one pull-up
 i2c-redundant-pull-up:(net:/SDA)	pass		R1 2k2 to +3V3 is the only resistor on /SDA; one pull-up
-input-protection:(net:+3.3V)	none		+3.3V is netlist +3V3, driven by U8 TLV75533 OUT; J5 pin 2 hands this board rail out to an add-on, so the connector is an outlet, not a power entry
+input-protection:(net:+3V3)	none		driven by U8 TLV75533 OUT; J5 pin 2 hands this board rail out to an add-on, so the connector is an outlet, not a power entry
 input-protection:(net:/IO_Banks/VIOA)	none		VIOA is the board's own I/O supply from U31 TPS73101 OUT through R56 0R33 and R49 0R15 sense shunts; J2 pin 2 sources it to the target, so it is an outlet, not an entry (D22 SP3012 clamps it anyway)
 input-protection:(net:/IO_Banks/VIOB)	none		VIOB is the board's own I/O supply from U14 TPS73101 OUT through R48 0R15; J3 pin 2 sources it to the target, so it is an outlet, not an entry (D20 SP3012 clamps it anyway)
 input-protection:(net:/IO_Banks/VIO_AUX)	fail		J5 pin 44 feeds the FPGA bank supply directly, with no fuse, clamp or diode
@@ -185,6 +185,7 @@ led-polarity:(component:D6)	pass		K on GND and A through its resistor
 led-polarity:(component:D7)	pass		K on GND and A through its resistor
 led-polarity:(component:D8)	pass		K on GND and A through its resistor
 led-polarity:(component:D9)	pass		K on GND and A through its resistor
+netclass-track-width:(net:+3V3)	fail		routed below its net class's size in the .kicad_pro; the rule reads the class as intent, though KiCad treats it as a routing default and its DRC raises nothing; the class reaches this net once it carries KiCad's name (agni 1936)
 netclass-track-width:(net:/IO_Banks/VIOA)	fail		routed below its net class's size in the .kicad_pro; the rule reads the class as intent, though KiCad treats it as a routing default and its DRC raises nothing
 netclass-track-width:(net:/IO_Banks/VIOB)	fail		routed below its net class's size in the .kicad_pro; the rule reads the class as intent, though KiCad treats it as a routing default and its DRC raises nothing
 netclass-track-width:(net:/IO_Banks/VIO_AUX)	fail		routed below its net class's size in the .kicad_pro; the rule reads the class as intent, though KiCad treats it as a routing default and its DRC raises nothing
@@ -231,7 +232,7 @@ pin-exceeds-abs-max:(pin:U15.3)	not-considered		U15 IN on /VUSB, fed by FB1 from
 pin-out-of-recommended:(pin:U15.2)	none		U15.2 is the GND pin of U15 TPD3S014DBVR on net GND; a ground reference is not a supply pin on a rail and the spec binds no supply limit to it
 pin-out-of-recommended:(pin:U15.3)	not-considered		U15 TPD3S014DBVR IN on /VUSB (5 V USB VBUS); the given spec has only an abs-max VIN row and no recommended-operating row bound to IN, so there is no range to judge against
 power-input-not-driven:(net:+1V2)	pass		U36 TLV73312 OUT (power_out) drives +1V2 feeding U30 iCE40 VCC
-power-input-not-driven:(net:+3.3V)	pass		netlist +3V3, U8 TLV75533 OUT (power_out) drives it
+power-input-not-driven:(net:+3V3)	pass		U8 TLV75533 OUT (power_out) drives it
 power-input-not-driven:(net:+5V)	pass		U15 TPD3S014 OUT (typed passive) feeds +5V from USB VBUS, and a PWR_FLAG on +5V asserts the feed
 power-input-not-driven:(net:/GNDPLL0)	pass		iCE40 U30 GNDPLL0 is the isolated PLL return across C76/C78 per Lattice's filter, with a PWR_FLAG on the net; not an omission
 power-input-not-driven:(net:/GNDPLL1)	pass		iCE40 U30 GNDPLL1 is the isolated PLL return across C79/C80, with a PWR_FLAG on the net; not an omission
@@ -244,9 +245,9 @@ power-input-not-driven:(net:/VUSB)	pass		fed from J1 USB-C VBUS through FB1 to U
 power-input-not-driven:(net:GND)	pass		ground reference tied to connector shields and grounds, with a PWR_FLAG on GND
 power-input-not-driven:(net:unconnected-%28U30E-VPP_FAST-PadB10%29)	none		U30 iCE40 VPP_FAST alone on its net and marked no-connect; it is only needed to program NVCM, so leaving it open is intended
 rail-not-classified:(net:+1V2)	pass		U36 TLV73312 LDO output feeding U30 iCE40 VCC pins (D8 typed power_in), 4u7 and 100n caps, TP2/TP17; real 1.2 V rail named in the +NVN form
-rail-not-classified:(net:+3.3V)	pass		no net of this name in the KiCad netlist; the io_buffer and io_banks +3.3V power symbols carry a hidden pin named +3V3, so they join the +3V3 rail, which feeds U1, U10, U11 and many more power_in pins; a real 3.3 V rail named in the + form
+rail-not-classified:(net:+3V3)	pass		the io_buffer and io_banks power symbols read +3.3V and carry a hidden pin named +3V3, which names the net in a KiCad 7 file (agni 1936); the rail feeds U1, U10, U11 and many more power_in pins; a real 3.3 V rail named in the + form
 rail-not-classified:(net:+5V)	pass		USB VBUS after U15 TPD3S014, feeding U14/U31 TPS73101 IN, U36 and U8 IN and U7 VCC (power_in), 150u C87 plus 4u7 caps; real 5 V rail named in the + form
-reverse-blocking-absent:(net:+3.3V)	none		+3V3 is driven by U8 TLV75533; J5 pin 2 is an outlet for an add-on, not a way power arrives
+reverse-blocking-absent:(net:+3V3)	none		driven by U8 TLV75533; J5 pin 2 is an outlet for an add-on, not a way power arrives
 reverse-blocking-absent:(net:/IO_Banks/VIOA)	none		VIOA is sourced by U31 TPS73101 through R56/R49 shunts and handed to the target on J2 pin 2; an outlet, not a power entry
 reverse-blocking-absent:(net:/IO_Banks/VIOB)	none		VIOB is sourced by U14 TPS73101 through R48 shunt and handed to the target on J3 pin 2; an outlet, not a power entry
 reverse-blocking-absent:(net:/IO_Banks/VIO_AUX)	fail		J5 pin 44 feeds the FPGA bank supply directly, with no fuse, clamp or diode
