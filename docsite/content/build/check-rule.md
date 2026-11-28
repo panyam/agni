@@ -541,6 +541,19 @@ rows, so the fix and the evidence for it land together. `make exercise-checks` i
 exercise. It prints one row per rule with its matches, false positives, false negatives, passes on
 an unclassified subject and missed judgments, lists every disagreement, and fails while any remain.
 
+Some rules state thousands of verdicts, such as unconnected-pin on Jetson, and no one audits those
+by hand. When a rule mirrors one of KiCad's checks, `TestVerdictAuditAgainstKiCad` holds every one of
+its verdicts to KiCad instead (agni issue 1932). `hack/kicad_oracle.sh` writes
+`<board>.kicad.oracle` beside the audit file. It holds kicad-cli's ERC and DRC violations, every
+netlist pin with its type and net, every symbol KiCad resolved, and every net a power symbol names.
+The test counts, per rule, the verdicts on a subject KiCad also knows, the ones that agree, and the
+ones that disagree on either side. It also counts the verdicts on a subject KiCad does not have at
+all. A misnamed net lands there, where it would otherwise pass by matching nothing (agni issue
+1936). Each disagreement needs an audit row or a line in `<board>.kicad-differences.tsv`. That line
+names the issue when agni is wrong. It names none when the two tools scope the rule differently,
+as when unconnected-pin leaves a pin with a dangling wire to single-pin-net. A line that matches
+nothing fails, the same ratchet as the audit rows.
+
 ## Ship it
 
 The PR carries the reviewer's guide, the hardware-context primer, the before/after transcript, and a

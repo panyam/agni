@@ -64,6 +64,12 @@ var kicadUnmirrored = map[string]string{
 	"npth_inside_courtyard":     "agni checks no courtyards",
 	"holes_co_located":          "agni checks no hole placement",
 	"track_dangling":            "agni checks no track ends",
+	"via_dangling":              "agni checks no via ends",
+	"hole_to_hole":              "agni has no rule for the spacing between two holes",
+	"silk_overlap":              "agni checks no silkscreen",
+	"text_height":               "agni checks no text sizes",
+	"footprint_type_mismatch":   "agni checks no footprint's type against its pads",
+	"net_not_bus_member":        "agni reads which nets a bus carries, not the bus entries that draw them",
 	"unconnected_items":         "agni has no rule for a connection the board leaves unrouted",
 }
 

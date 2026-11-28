@@ -1,0 +1,8 @@
+# Where agni and KiCad 10 differ on Glasgow revC3, and why (agni issue 1932). TestVerdictAuditAgainstKiCad reads it.
+# Columns: rule, subject or * for every one on that side, side (agni-only, kicad-only or unknown), the issue when
+# agni is wrong or empty when the two tools scope the rule differently, and why.
+symbol-unresolved	*	unknown		KiCad's netlist leaves out a symbol whose reference starts with #, such as a power symbol or a logo, and agni still judges its library
+annular-width	*	unknown		the board file names an unlabelled net as KiCad 7 did when the board was routed, such as Net-(C44-Pad1), and the copper rules read the board; KiCad 10's netlist names the same net after a pin, Net-(U12-Vin-)
+hole-size	*	unknown		the board file names an unlabelled net as KiCad 7 did when the board was routed, such as Net-(C44-Pad1), and the copper rules read the board; KiCad 10's netlist names the same net after a pin, Net-(U12-Vin-)
+track-width	*	unknown		the board file names an unlabelled net as KiCad 7 did when the board was routed, such as Net-(C44-Pad1), and the copper rules read the board; KiCad 10's netlist names the same net after a pin, Net-(U12-Vin-)
+copper-clearance	*	unknown		the board file names an unlabelled net as KiCad 7 did when the board was routed, such as Net-(C44-Pad1), and the copper rules read the board; KiCad 10's netlist names the same net after a pin, Net-(U12-Vin-)
