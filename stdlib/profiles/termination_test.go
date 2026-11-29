@@ -113,3 +113,22 @@ func TestTerminationInstanceSignalNeedsASuffix(t *testing.T) {
 		t.Errorf("both signals declare a suffix: want no error, got %v", err)
 	}
 }
+
+// The prefix holds under a KiCad sheet path. /CAN_A_H is on the root sheet and /BUS/CAN_B_H on a sheet
+// called BUS, and both are the bus's high nets. RESET_H sits on a sheet called CAN_X, and the sheet's
+// name does not make it a bus line (agni issue 1951).
+func TestTerminationPrefixUnderASheetPath(t *testing.T) {
+	d := &ir.Design{
+		Components: comps("U1", "U2", "U3"),
+		Nets: []*ir.Net{
+			net("/CAN_A_H", "U1.1", "U2.1"),
+			net("/CAN_A_L", "U1.2", "U2.2"),
+			net("/BUS/CAN_B_H", "U1.3", "U3.1"),
+			net("/BUS/CAN_B_L", "U1.4", "U3.2"),
+			net("/CAN_X/RESET_H", "U1.5", "U3.3"),
+		},
+	}
+	if got := unterminatedNets(t, prefixedBus(), d); !slices.Equal(got, []string{"/BUS/CAN_B_H", "/CAN_A_H"}) {
+		t.Errorf("want /BUS/CAN_B_H and /CAN_A_H reported, got %v", got)
+	}
+}

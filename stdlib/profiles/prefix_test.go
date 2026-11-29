@@ -1,6 +1,7 @@
 package profiles
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/panyam/agni/core/check"
@@ -40,5 +41,35 @@ func TestSignalPrefixDiscriminatesForeignAnchor(t *testing.T) {
 	// in use and reports nothing on the unrelated serdes.
 	if fs := check.RunBackground(d, Compile(pcieLike("PCIE_"))); len(fs) != 0 {
 		t.Fatalf("prefixed profile: want 0 findings on a design with no PCIe, got %d: %+v", len(fs), fs)
+	}
+}
+
+// KiCad names a net with its sheet path, so a PCIE_TXP label reads /PCIE_TXP on the root sheet and
+// /host/PCIE_TXP on a sheet called host. A prefix tests the name after the last slash, so both match.
+// A sheet called PCIE_X does not lend its name to the nets drawn on it (agni issue 1951).
+func TestSignalPrefixMatchesUnderASheetPath(t *testing.T) {
+	pcie := Profile{Name: "PCIe", Signals: []Signal{
+		{Name: "TX", Prefix: "PCIE_", Suffix: "_TX"},
+		{Name: "RX", Prefix: "PCIE_", Suffix: "_RX"},
+	}}
+	if !InUse(check.NewModel(&ir.Design{Nets: nets("/PCIE_TX", "/host/PCIE_RX")}), pcie) {
+		t.Error("InUse: /PCIE_TX and /host/PCIE_RX are PCIe's nets under a sheet path")
+	}
+	if InUse(check.NewModel(&ir.Design{Nets: nets("/PCIE_X/LIN_TX", "/PCIE_X/CAN_RX")}), pcie) {
+		t.Error("InUse: a sheet named PCIE_X does not make its nets PCIe's")
+	}
+	// The datalog twin. The anchor sits under a sheet path and PERST is absent, so signal-missing
+	// fires on the anchor and names PERST.
+	d := &ir.Design{Nets: []*ir.Net{
+		net("/PCIE_TXP", "U1.1"), net("/host/PCIE_TXN", "U1.2"),
+		net("/host/PCIE_RXP", "U1.3"), net("/PCIE_RXN", "U1.4"),
+		net("/PCIE_X/FIRA_RSTn", "U9.1"),
+	}}
+	var got []string
+	for _, f := range check.RunBackground(check.NewModel(d), Compile(pcieLike("PCIE_"))) {
+		got = append(got, check.EntityRef(f.Subject)+" "+f.Message)
+	}
+	if len(got) != 1 || !strings.HasPrefix(got[0], "/PCIE_TXP ") || !strings.Contains(got[0], "PERST") {
+		t.Errorf("want one signal-missing on /PCIE_TXP naming PERST, got %v", got)
 	}
 }
