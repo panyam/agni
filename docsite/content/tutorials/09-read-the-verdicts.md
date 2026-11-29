@@ -21,6 +21,7 @@ outcome vocabulary exists to keep them apart.
 | `not-applicable` | the question does not apply to what was loaded |
 | `needs-data` | it would apply, but a datasheet parameter is missing |
 | `needs-design-intent` | it would apply, but nothing declared the intent |
+| `needs-config` | it would apply, but the naming convention that supplies its rule was not loaded |
 | `computed-n/a` | the design itself rules the question out |
 | `inconclusive` | the check ran and could not decide |
 | `not-automated` | nothing automated is bound to this item |

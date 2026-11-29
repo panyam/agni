@@ -21,6 +21,7 @@ type tallyTwin struct {
 			NeedsDesignIntent int `json:"needsDesignIntent"`
 			ComputedNA        int `json:"computedNA"`
 			NeedsData         int `json:"needsData"`
+			NeedsConfig       int `json:"needsConfig"`
 			Inconclusive      int `json:"inconclusive"`
 			CoveredExternally int `json:"coveredExternally"`
 			Total             int `json:"total"`
@@ -71,6 +72,7 @@ func TestTallyTwinFixture(t *testing.T) {
 			{"needsDesignIntent", got.NeedsDesignIntent, w.NeedsDesignIntent},
 			{"computedNA", got.ComputedNA, w.ComputedNA},
 			{"needsData", got.NeedsData, w.NeedsData},
+			{"needsConfig", got.NeedsConfig, w.NeedsConfig},
 			{"inconclusive", got.Inconclusive, w.Inconclusive},
 			{"coveredExternally", got.CoveredExternally, w.CoveredExternally},
 			{"total", got.Total, w.Total},
@@ -104,7 +106,7 @@ func TestTallyTwinFixtureCoversEveryOutcome(t *testing.T) {
 	}
 	for _, o := range []Outcome{
 		Pass, Fail, NotApplicable, NotAutomated,
-		Provisional, NeedsDesignIntent, ComputedNA, NeedsData, Inconclusive, CoveredExternally,
+		Provisional, NeedsDesignIntent, ComputedNA, NeedsData, NeedsConfig, Inconclusive, CoveredExternally,
 	} {
 		if !seen[o] {
 			t.Errorf("outcome %q appears in no twin case; add it to testdata/tally_twin.json so both surfaces are checked on it", o)

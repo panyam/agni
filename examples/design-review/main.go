@@ -120,7 +120,7 @@ func main() {
 		if err != nil {
 			return demokit.Errf("%v", err)
 		}
-		// An item can be unanswered for three reasons, and only one is a gap in the tool. Folding
+		// An item can be unanswered for four reasons, and only one is a gap in the tool. Folding
 		// them into "not passing" would report a missing rule and a missing declaration the same
 		// way.
 		for _, it := range items(rep) {
@@ -129,6 +129,8 @@ func main() {
 				fmt.Printf("  %-3s %-40s the rule ran and this design has no such tier\n", it.Item.ID, it.Item.Title)
 			case review.NeedsDesignIntent:
 				fmt.Printf("  %-3s %-40s the rule exists; nobody declared what to check against\n", it.Item.ID, it.Item.Title)
+			case review.NeedsConfig:
+				fmt.Printf("  %-3s %-40s a naming convention supplies the rule; none was loaded\n", it.Item.ID, it.Item.Title)
 			case review.NotAutomated:
 				fmt.Printf("  %-3s %-40s NOTHING covers this. It stays on the list.\n", it.Item.ID, it.Item.Title)
 			}

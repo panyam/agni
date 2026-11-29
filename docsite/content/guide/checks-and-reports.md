@@ -187,8 +187,8 @@ before you trust a green result.
 
 </details>
 
-A rule that could not evaluate never reports a pass. It reports not-applicable, needs-data, or
-inconclusive, each naming what was missing. A clean report from this tool is worth something only
+A rule that could not evaluate never reports a pass. It reports not-applicable, needs-data,
+needs-config or inconclusive, each naming what was missing. A clean report from this tool is worth something only
 because of that distinction. For the same reason, the cards spend as much space on absence as on the
 check itself.
 

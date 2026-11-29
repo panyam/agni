@@ -498,13 +498,13 @@ func runConvReview(t *testing.T, conventions string) string {
 	return out.String()
 }
 
-// TestReviewCmdConventionsRules covers the half that is merely invisible, a checklist item bound to a
-// convention rule. With no config, the binding resolves to zero catalog rules. The review reports
-// that as not-automated. It uses the same word for a rule nobody has written, and no error tells the
-// two apart. Loading the config compiles the rule, and the item reaches a real verdict.
+// TestReviewCmdConventionsRules covers a checklist item bound to a convention rule. With no config,
+// the binding resolves to zero catalog rules, and the item reads needs-config with a note naming the
+// convention (agni issue 159). Before that it read not-automated, the word for a rule nobody wrote.
+// Loading the config compiles the rule, and the item reaches a real verdict.
 func TestReviewCmdConventionsRules(t *testing.T) {
-	if want := "| 16 | nets named consistently | not-automated |"; !strings.Contains(runConvReview(t, ""), want) {
-		t.Errorf("without --conventions the item must read not-automated, missing %q", want)
+	if want := "| 16 | nets named consistently | needs-config | needs the naming convention house"; !strings.Contains(runConvReview(t, ""), want) {
+		t.Errorf("without --conventions the item must read needs-config, missing %q", want)
 	}
 	got := runConvReview(t, "testdata/review/conventions.yaml")
 	for _, want := range []string{

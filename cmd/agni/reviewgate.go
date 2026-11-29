@@ -75,6 +75,7 @@ var gatableOutcomes = []review.Outcome{
 	review.NotApplicable,
 	review.NotAutomated,
 	review.NeedsData,
+	review.NeedsConfig,
 	review.NeedsDesignIntent,
 	review.ComputedNA,
 	review.CoveredExternally,

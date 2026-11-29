@@ -49,6 +49,11 @@ Both flagged names carry a trailing character the `allow` pattern does not cover
 either. `^\+` exempts a name that *starts* with `+`, and neither of these starts with `+`.
 Tightening `allow`, or narrowing `exempt`, surfaces more names the same way.
 
+A review checklist can bind a convention rule by its namespaced name, such as
+`house/signal-net-naming`. Run that checklist with no convention loaded and the item reads
+`needs-config`, with a note naming the convention it waits on. Loading a convention under another
+name makes the item read `not-automated`, and the note names the convention that was loaded.
+
 ## In a project
 
 A project writes the same content as the `conventions:` section of its `project.yaml`, and every run

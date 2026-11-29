@@ -418,11 +418,23 @@ func (s *ReviewService) runOne(ctx context.Context, loader ReviewLoader, designU
 		IntentRuleKnown: intent.Emits,
 		Vocabulary:      vocab,
 		External:        external,
+		// The run's convention, resolved the way its provenance records it (C25), so an item bound to a
+		// convention rule reads needs-config only when no convention reached the run (agni issue 159).
+		Conventions: conventionNames(ov.Provenance(RunProvenance{Conventions: s.baseConvention}).Conventions),
 	})
 	if err != nil {
 		return review.Report{}, nil, nil, err
 	}
 	return rep, cat, m, nil
+}
+
+// conventionNames wraps a run's one convention name as the list review.RunParams takes, empty when
+// the run loaded none.
+func conventionNames(name string) []string {
+	if name == "" {
+		return nil
+	}
+	return []string{name}
 }
 
 // externalReports converts the request's imported reports for review.Run (agni issue 152). A

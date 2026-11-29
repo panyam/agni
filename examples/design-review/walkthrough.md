@@ -40,5 +40,5 @@ This walks a checklist and reports every item's outcome, including the ones noth
 
 ## The items nothing answers {#gap}
 
-> Three items are not answered, for three different reasons, and only one of them is a gap in the tool. Deleting the unbound item would raise the
+> Four items are not answered, for four different reasons, and only one of them is a gap in the tool. Deleting the unbound item would raise the
 > coverage number and lower its truthfulness.
