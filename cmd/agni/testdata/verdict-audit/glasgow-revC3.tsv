@@ -23,6 +23,24 @@ decoupling-present:(net:/VCCPLL0)	pass		U30 VCCPLL0 carries C76 4u7 and C78 100n
 decoupling-present:(net:/VCCPLL1)	pass		U30 VCCPLL1 carries C80 4u7 and C79 100n
 decoupling-present:(net:/VUSB)	pass		U15 TPD3S014 IN carries C8 100n
 decoupling-present:(net:unconnected-%28U30E-VPP_FAST-PadB10%29)	none		U30 VPP_FAST B10 is marked no-connect and sits alone on its net; an unused supply pin draws nothing to decouple
+dl/bus-lines-swapped:(pin:U1.15)	pass		U1 pin 15 is named SCL in its symbol and sits on /SCL, where all nine I2C parts put their SCL pin and none puts SDA
+dl/bus-lines-swapped:(pin:U1.16)	pass		U1 pin 16 is named SDA in its symbol and sits on /SDA, where all nine I2C parts put their SDA pin and none puts SCL
+dl/bus-lines-swapped:(pin:U12.4)	pass		U12 pin 4 is named SDA in its symbol and sits on /SDA, where all nine I2C parts put their SDA pin and none puts SCL
+dl/bus-lines-swapped:(pin:U12.5)	pass		U12 pin 5 is named SCL in its symbol and sits on /SCL, where all nine I2C parts put their SCL pin and none puts SDA
+dl/bus-lines-swapped:(pin:U13.4)	pass		U13 pin 4 is named SDA in its symbol and sits on /SDA, where all nine I2C parts put their SDA pin and none puts SCL
+dl/bus-lines-swapped:(pin:U13.5)	pass		U13 pin 5 is named SCL in its symbol and sits on /SCL, where all nine I2C parts put their SCL pin and none puts SDA
+dl/bus-lines-swapped:(pin:U19.14)	pass		U19 pin 14 is named SCL in its symbol and sits on /SCL, where all nine I2C parts put their SCL pin and none puts SDA
+dl/bus-lines-swapped:(pin:U19.15)	pass		U19 pin 15 is named SDA in its symbol and sits on /SDA, where all nine I2C parts put their SDA pin and none puts SCL
+dl/bus-lines-swapped:(pin:U2.5)	pass		U2 pin 5 is named SDA in its symbol and sits on /SDA, where all nine I2C parts put their SDA pin and none puts SCL
+dl/bus-lines-swapped:(pin:U2.6)	pass		U2 pin 6 is named SCL in its symbol and sits on /SCL, where all nine I2C parts put their SCL pin and none puts SDA
+dl/bus-lines-swapped:(pin:U20.4)	pass		U20 pin 4 is named SDA in its symbol and sits on /SDA, where all nine I2C parts put their SDA pin and none puts SCL
+dl/bus-lines-swapped:(pin:U20.5)	pass		U20 pin 5 is named SCL in its symbol and sits on /SCL, where all nine I2C parts put their SCL pin and none puts SDA
+dl/bus-lines-swapped:(pin:U21.4)	pass		U21 pin 4 is named SDA in its symbol and sits on /SDA, where all nine I2C parts put their SDA pin and none puts SCL
+dl/bus-lines-swapped:(pin:U21.5)	pass		U21 pin 5 is named SCL in its symbol and sits on /SCL, where all nine I2C parts put their SCL pin and none puts SDA
+dl/bus-lines-swapped:(pin:U3.5)	pass		U3 pin 5 is named SDA in its symbol and sits on /SDA, where all nine I2C parts put their SDA pin and none puts SCL
+dl/bus-lines-swapped:(pin:U3.6)	pass		U3 pin 6 is named SCL in its symbol and sits on /SCL, where all nine I2C parts put their SCL pin and none puts SDA
+dl/bus-lines-swapped:(pin:U5.14)	pass		U5 pin 14 is named SCL in its symbol and sits on /SCL, where all nine I2C parts put their SCL pin and none puts SDA
+dl/bus-lines-swapped:(pin:U5.15)	pass		U5 pin 15 is named SDA in its symbol and sits on /SDA, where all nine I2C parts put their SDA pin and none puts SCL
 esd-clamp-not-tvs:(net:/CC1)	not-considered		USB-C J1 CC1 carries only the R53 5k1 Rd to GND; no IC or other damageable part in reach, and no clamp of any class
 esd-clamp-not-tvs:(net:/CC2)	not-considered		USB-C J1 CC2 carries only the R52 5k1 Rd to GND; no IC or other damageable part in reach, and no clamp of any class
 esd-clamp-not-tvs:(net:/IO_Banks/IO_Buffer_A/P0)	not-considered		P0 leaves the board only through the 1x08 socket J9, which is DNP; U19 PCA6408A and a 10k pull-up are all that is fitted, and no clamp of any class is present

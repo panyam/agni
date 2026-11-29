@@ -16,6 +16,9 @@ walkthrough form of `agni check`.
   four series resistors out. That bus fails `i2c-pull-up` at the default reach of 3 and passes
   once `pullup-reach.intent.yaml` declares `pull_up_reach_hops: 4` for that net. The file also has
   a bus with two pull-ups, and its pass lists both paths (agni issues 820 and 821).
+- A rule written in Datalog. `bus-swapped.kicad_sch` has an EEPROM whose SDA pin sits on the SCL
+  net and whose SCL pin sits on the SDA net. `dl/bus-lines-swapped` fails both pins (agni issue
+  1935).
 
 ## Run it
 

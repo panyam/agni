@@ -32,6 +32,22 @@ decoupling-present:(net:/USB Debug%2C PD/FTDI_3V3)	pass		U34 FT230X VCC and VCCI
 decoupling-present:(net:FLASH_PWR)	pass		U29 W25Q80 VCC carries C111 C122 100n
 decoupling-present:(net:VCC)	pass		SIC431 VIN pins U8 U11 U12 U13 U75 carry 24 fitted caps, mostly 22u
 decoupling-present:(net:VCC_IN)	pass		U6 LTC4412 IN and U65 SIC431 VIN carry four 22u and two 100n caps
+dl/bus-lines-swapped:(pin:U14.29)	pass		U14 pin 29 is named SDA in its symbol and sits on /I2C_{SYS}.SDA with the SDA pin of six other parts; U54 alone puts SCL there
+dl/bus-lines-swapped:(pin:U14.30)	pass		U14 pin 30 is named SCL in its symbol and sits on /I2C_{SYS}.SCL with the SCL pin of six other parts; U54 alone puts SDA there
+dl/bus-lines-swapped:(pin:U22.5)	pass		U22 pin 5 is named SCL in its symbol and sits on /I2C_{SYS}.SCL with the SCL pin of six other parts; U54 alone puts SDA there
+dl/bus-lines-swapped:(pin:U22.6)	pass		U22 pin 6 is named SDA in its symbol and sits on /I2C_{SYS}.SDA with the SDA pin of six other parts; U54 alone puts SCL there
+dl/bus-lines-swapped:(pin:U50.5)	pass		U50 pin 5 is named SCL in its symbol and sits on /I2C_{SYS}.SCL with the SCL pin of six other parts; U54 alone puts SDA there
+dl/bus-lines-swapped:(pin:U50.6)	pass		U50 pin 6 is named SDA in its symbol and sits on /I2C_{SYS}.SDA with the SDA pin of six other parts; U54 alone puts SCL there
+dl/bus-lines-swapped:(pin:U54.5)	fail		U54 AT24CS01 EEPROM pin 5 is SDA in its symbol and in the Microchip SOIC-8 pinout, and it sits on /I2C_{SYS}.SCL where seven parts put SCL; the wiring swaps the two lines (agni 1935)
+dl/bus-lines-swapped:(pin:U54.6)	fail		U54 AT24CS01 EEPROM pin 6 is SCL in its symbol and in the Microchip SOIC-8 pinout, and it sits on /I2C_{SYS}.SDA where seven parts put SDA; the wiring swaps the two lines (agni 1935)
+dl/bus-lines-swapped:(pin:U60.5)	pass		U60 pin 5 is named SCL in its symbol and sits on /I2C_{SYS}.SCL with the SCL pin of six other parts; U54 alone puts SDA there
+dl/bus-lines-swapped:(pin:U60.6)	pass		U60 pin 6 is named SDA in its symbol and sits on /I2C_{SYS}.SDA with the SDA pin of six other parts; U54 alone puts SCL there
+dl/bus-lines-swapped:(pin:U66.5)	pass		U66 pin 5 is named SCL in its symbol and sits on /I2C_{SYS}.SCL with the SCL pin of six other parts; U54 alone puts SDA there
+dl/bus-lines-swapped:(pin:U66.6)	pass		U66 pin 6 is named SDA in its symbol and sits on /I2C_{SYS}.SDA with the SDA pin of six other parts; U54 alone puts SCL there
+dl/bus-lines-swapped:(pin:U71.12)	pass		U71 pin 12 is named SCL in its symbol and sits on /I2C_{SYS}.SCL with the SCL pin of six other parts; U54 alone puts SDA there
+dl/bus-lines-swapped:(pin:U71.13)	pass		U71 pin 13 is named SDA in its symbol and sits on /I2C_{SYS}.SDA with the SDA pin of six other parts; U54 alone puts SCL there
+dl/bus-lines-swapped:(pin:U76.5)	pass		U76 pin 5 is named SCL in its symbol and sits on /I2C_{SYS}.SCL with the SCL pin of six other parts; U54 alone puts SDA there
+dl/bus-lines-swapped:(pin:U76.6)	pass		U76 pin 6 is named SDA in its symbol and sits on /I2C_{SYS}.SDA with the SDA pin of six other parts; U54 alone puts SCL there
 esd-clamp-not-tvs:(net:/Peripherals/I2C_{CONN}.SCL)	pass		JST-SH I2C ports J16/J17 SCL, clamped by TVS arrays U67 and U68 TPD4E05U06QDQ, with U80 NTS0104 and R pull-up behind; no Zener
 esd-clamp-not-tvs:(net:/Peripherals/I2C_{CONN}.SDA)	pass		JST-SH I2C ports J16/J17 SDA, clamped by TVS arrays U67 and U68 TPD4E05U06QDQ, with U80 NTS0104 and R pull-up behind; no Zener
 esd-clamp-not-tvs:(net:/Recovery USB/USB0.D+)	pass		USB-C J3 USB0.D+ with module socket J1 also on the net, clamped by TVS array U58 TPD4E05U06QDQ; no Zener on the net

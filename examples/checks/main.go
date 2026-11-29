@@ -16,6 +16,7 @@ import (
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/examples/common"
 	_ "github.com/panyam/agni/stdlib/rules/builtin" // register the built-in rule catalog (check.RunDesign runs it)
+	_ "github.com/panyam/agni/stdlib/rules/datalog" // register the Datalog rules, dl/bus-lines-swapped among them
 	"github.com/panyam/agni/stdlib/rules/intent"
 	"github.com/panyam/demokit"
 )
@@ -86,6 +87,23 @@ func main() {
 					}
 				}
 			}
+		}
+		return nil
+	})
+
+	// The swapped-lines section reads its own fixture whatever design was picked, and runs the one
+	// Datalog rule it is about.
+	demo.Bind("swapped").Run(func(ctx demokit.StepContext) *demokit.StepResult {
+		d, err := common.Load("../common/boards/bus-swapped.kicad_sch")
+		if err != nil {
+			return demokit.Errf("load bus-swapped.kicad_sch: %v", err)
+		}
+		rule := check.DefaultCatalog().Lookup("dl/bus-lines-swapped")
+		if rule == nil {
+			return demokit.Errf("the catalog has no dl/bus-lines-swapped")
+		}
+		for _, v := range rule.Eval(context.Background(), check.NewModel(d)) {
+			fmt.Printf("  %-4s  %-5s  %s\n", v.Outcome, check.EntityRef(v.Subjects[0]), v.Witness.Statement)
 		}
 		return nil
 	})
