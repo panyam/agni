@@ -9,17 +9,17 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-11-28, at `cdb78916`.
+Last pruned 2026-11-28, at `6f0ddaae`.
 
 ## At a glance
 
-**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 21 of
-34 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
+**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 22 of
+35 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
 verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`. It last ran on 2026-11-28
-at `cdb78916`, with every audited verdict matching (Glasgow 259 of 259, Jetson 586 of 586). It also
+at `6f0ddaae`, with every audited verdict matching (Glasgow 278 of 278, Jetson 602 of 602). It also
 holds the KiCad-mirrored rules to kicad-cli ERC and DRC (#1932). The oracles are
 `cmd/agni/testdata/verdict-audit/*.kicad.oracle`, and `hack/kicad_oracle.sh` regenerates them.
-Each disagreement needs an audit row or a line in `*.kicad-differences.tsv`. `TestVerdictAuditServerParity` holds a
+Each disagreement needs an audit row or a line in `*.kicad-differences.tsv`. Every verdict the demo videos show (`verdict-audit/demo-shots.yaml`, #1933) needs an audit row too. `TestVerdictAuditServerParity` holds a
 server's verdicts on both boards to the CLI's, over `check --remote` and a stored design (#1922). The audit runs Jetson with
 `examples/jetson-project/params`. Before blaming a clamp or a connector in an audit row, check
 `component.dnp`, since two of the first rows were parts never fitted (`build/check-rule.md`).
@@ -50,7 +50,7 @@ release.
   `is:closed label:waiting reason:"not planned"` finds them all. A mission moves its Later lines
   before it closes.
 - **Other missions.** #1611 (markup, starts at #1612 and #1613), and two whose first ticket
-  writes the exercise: #1709 (#1713) and #1711 (#1715, which needs a datasheet PDF agni-samples
+  writes the exercise: #1709 (#1713; #1935 shipped `dl/bus-lines-swapped`, and #1948 is its UART sibling) and #1711 (#1715, which needs a datasheet PDF agni-samples
   may carry). #1710 has its exercise now, at 1 of 11, next #134.
   `make exercise-formats` exits 1 at `b8ba5401`, because royalblue54L-feather does not read (#681).
 
