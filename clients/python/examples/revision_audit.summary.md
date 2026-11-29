@@ -131,7 +131,7 @@
 
 ## Verdicts
 
-268 rows
+272 rows
 
 | verdict_id | url | rule | outcome | subjects | statement | context | terms | reason |
 |---|---|---|---|---|---|---|---|---|
@@ -143,7 +143,7 @@
 
 ## Verdicts by rule
 
-37 rows
+38 rows
 
 | rule | pass | fail | inconclusive | no-limit | not-considered | total |
 |---|---|---|---|---|---|---|
@@ -151,4 +151,4 @@
 | copper-clearance | 0 | 9 | 0 | 0 | 0 | 9 |
 | crystal-load-caps | 2 | 0 | 0 | 0 | 0 | 2 |
 | decoupling-present | 2 | 1 | 0 | 0 | 0 | 3 |
-| duplicate-net-name | 15 | 0 | 0 | 0 | 0 | 15 |
+| dl/bus-lines-swapped | 4 | 0 | 0 | 0 | 0 | 4 |
