@@ -510,21 +510,22 @@ type PowerPathReport struct {
 
 // LoadPin reports whether c is a pin that draws power, the load a power-entry rule protects (agni
 // issue 1939). A connector's own pin never counts, since the connector is where power enters, and
-// neither does a clamp's supply pin (agni issue 1257). A power_in pin counts. So does an inout,
+// neither does a clamp's supply pin (agni issue 1257), nor any passive or diode-family pin typed
+// power_in, since that typing is a library annotation (agni issue 163). A power_in pin counts. So does an inout,
 // passive or unspecified pin whose name is a supply name, because a vendor symbol often types a PD
 // controller's VBUS1 inout or an LDO's VIN passive. An input pin does not count by its name. In KiCad
 // an input is the author's choice, such as an INA233's Vbus sense pin (agni issue 1241), and the
 // formats that cannot type power_in promote a supply-named input at ingestion.
 func LoadPin(m Model, c *ir.Connection) bool {
 	ref := c.ComponentRef
-	if IsVirtualRef(ref) || !m.IsFitted(ref) || m.HasClass(ref, ClassConnector) || m.HasClass(ref, ClassTVS) {
+	if IsVirtualRef(ref) || !m.IsFitted(ref) || m.HasClass(ref, ClassConnector) || DrawsNoSupply(m, ref) {
 		return false
 	}
 	d := ConnDir(m, c)
 	if d == ir.PinDirection_PIN_DIRECTION_POWER_IN {
 		return true
 	}
-	return underTypedSupplyDir(d) && !IsPassiveClass(m.ComponentClass(ref)) && m.IsSupplyPinName(m.PinName(ref, c.PinRef))
+	return underTypedSupplyDir(d) && m.IsSupplyPinName(m.PinName(ref, c.PinRef))
 }
 
 // underTypedSupplyDir reports whether a pin typed d may still be a supply input, read from its name.

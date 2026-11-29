@@ -29,6 +29,15 @@ func firstOnNet(m check.Model, n *ir.Net, class check.ComponentClass) string {
 // Broader than firstOnNet with one class, since `check.IsPassiveClass` spans the R/C/L/ferrite/fuse/
 // test-point family that makes a net not-provably-floating. A part marked do-not-populate is skipped,
 // since it is no pull on the assembled board (agni issue 1082).
+// passiveClasses and diodeClasses are check.IsPassiveClass and the diode family as component.class
+// values, for a Spec twin. component.class is the most specific class, so the diode family lists each
+// member (agni issue 163). TestSpecClassSetsMatchGo holds them to the Go predicates.
+var (
+	passiveClasses       = []string{"resistor", "thermistor", "capacitor", "inductor", "ferrite", "fuse", "test_point"}
+	diodeClasses         = []string{"diode", "led", "tvs", "zener"}
+	drawsNoSupplyClasses = append(append([]string{}, passiveClasses...), diodeClasses...)
+)
+
 func firstPassive(m check.Model, n *ir.Net) string {
 	for _, c := range n.Connections {
 		if check.IsPassiveClass(m.ComponentClass(c.ComponentRef)) && m.IsFitted(c.ComponentRef) {
@@ -49,12 +58,12 @@ func railCapacitorWitness(ref string, at check.JoinedNet, label string) (*check.
 		}, compContext(ref, "capacitor on the rail")
 	}
 	return &check.Witness{
-			Statement: "capacitor " + ref + " sits on " + at.Net.GetName() + ", which zero-ohm link " + at.Via + " joins to the rail",
-			Terms:     []check.WitnessTerm{{Label: label, Value: ref}, {Label: "zero-ohm link", Value: at.Via}},
-		}, []check.ContextSubject{
-			{Entity: check.Entity{Kind: check.KindComponent, Ref: ref}, Role: "capacitor on the rail"},
-			{Entity: check.Entity{Kind: check.KindComponent, Ref: at.Via}, Role: "zero-ohm link"},
-		}
+		Statement: "capacitor " + ref + " sits on " + at.Net.GetName() + ", which zero-ohm link " + at.Via + " joins to the rail",
+		Terms:     []check.WitnessTerm{{Label: label, Value: ref}, {Label: "zero-ohm link", Value: at.Via}},
+	}, []check.ContextSubject{
+		{Entity: check.Entity{Kind: check.KindComponent, Ref: ref}, Role: "capacitor on the rail"},
+		{Entity: check.Entity{Kind: check.KindComponent, Ref: at.Via}, Role: "zero-ohm link"},
+	}
 }
 
 // compContext is the one-entity Context a witness attaches when it names a part. Role is the

@@ -146,13 +146,13 @@ var floatingInputSpec = &check.Spec{
 	Where: check.And{Xs: []check.Expr{
 		check.Not{X: check.IsTrue{T: check.Fact{Name: "net.attr.external"}}},
 		check.Not{X: check.ExistsIn{Over: "net.connections", Where: check.And{Xs: []check.Expr{
-			check.In{T: check.Fact{Name: "component.class"}, Set: []string{"resistor", "capacitor", "inductor", "ferrite", "fuse", "test_point"}},
+			check.In{T: check.Fact{Name: "component.class"}, Set: passiveClasses},
 			notUnfitted,
 		}}}},
 		check.Cmp{L: check.Fact{Name: "net.pin_count"}, Op: ">=", R: check.Lit{V: 2}},
 		check.Cmp{L: check.CountOf{Over: "net.connections", Where: check.And{Xs: []check.Expr{
 			check.Cmp{L: check.Fact{Name: "pin.electrical_type"}, Op: "==", R: check.Lit{V: "input"}},
-			check.Not{X: check.In{T: check.Fact{Name: "component.class"}, Set: []string{"diode", "led", "tvs"}}},
+			check.Not{X: check.In{T: check.Fact{Name: "component.class"}, Set: diodeClasses}},
 			notUnfitted,
 		}}}, Op: ">=", R: check.Lit{V: 1}},
 		check.Cmp{L: check.CountOf{Over: "net.connections", Where: check.And{Xs: []check.Expr{

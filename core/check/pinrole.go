@@ -78,10 +78,18 @@ func CountDir(dirs []ir.PinDirection, pred func(ir.PinDirection) bool) int {
 // corpus does for capacitors), and counting those as logic inputs is a false positive.
 func IsPassiveClass(c ComponentClass) bool {
 	switch c {
-	case ClassResistor, ClassCapacitor, ClassInductor, ClassFerrite, ClassFuse, ClassTestPoint:
+	case ClassResistor, ClassThermistor, ClassCapacitor, ClassInductor, ClassFerrite, ClassFuse, ClassTestPoint:
 		return true
 	}
 	return false
+}
+
+// DrawsNoSupply reports whether a part's class says it cannot be a supply load, whatever its pins are
+// typed (agni issue 163). A two-terminal passive or a diode-family part passes current through. A
+// library may still type its pin power_in, and counting that pin as a load reads a series diode as
+// the thing it protects or a resistor as a part needing decoupling.
+func DrawsNoSupply(m Model, ref string) bool {
+	return IsPassiveClass(m.ComponentClass(ref)) || m.HasClass(ref, ClassDiode)
 }
 
 // formatTypesPowerOut reports whether a source format's reader classifies power-OUTPUT pins. EDIF

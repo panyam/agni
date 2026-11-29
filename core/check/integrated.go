@@ -166,7 +166,10 @@ func switchLoad(m Model, target *ir.Net) string {
 	sw := ""
 	for _, c := range target.GetConnections() {
 		ref := c.GetComponentRef()
-		if IsVirtualRef(ref) || !m.IsFitted(ref) || ConnDir(m, c) != ir.PinDirection_PIN_DIRECTION_POWER_IN {
+		// A connector, passive or diode pin typed power_in is not a load, so it does not veto the
+		// switch's credit (agni issue 163).
+		if IsVirtualRef(ref) || !m.IsFitted(ref) || m.HasClass(ref, ClassConnector) || DrawsNoSupply(m, ref) ||
+			ConnDir(m, c) != ir.PinDirection_PIN_DIRECTION_POWER_IN {
 			continue
 		}
 		if !m.HasClass(ref, ClassCurrentLimitSwitch) || (sw != "" && sw != ref) {

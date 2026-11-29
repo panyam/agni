@@ -57,7 +57,8 @@ func eachRailCandidate(ctx context.Context, m check.Model, yield func(railCandid
 		}
 		c := railCandidate{net: n, volts: volts, railRole: m.IsRailNet(n)}
 		for _, conn := range n.GetConnections() {
-			if !check.SupplyInputPin(m, conn.GetComponentRef(), conn.GetPinRef()) {
+			// A passive or diode pin typed power_in is not evidence of a rail (agni issue 163).
+			if !check.SupplyInputPin(m, conn.GetComponentRef(), conn.GetPinRef()) || check.DrawsNoSupply(m, conn.GetComponentRef()) {
 				continue
 			}
 			if c.supplies == 0 {

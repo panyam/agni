@@ -182,12 +182,18 @@ func registerDrivingComponents() {
 	check.RegisterSpecFunc("driving_components", &check.SpecFunc{
 		// Distinct components with at least one hard-driver pin (output / power_out) on
 		// the in-scope net. Paralleled driving pins of one part count as one driver.
-		Reads:      []string{"on_net", "pin.electrical_type"},
+		Reads:      []string{"component.class", "on_net", "pin.electrical_type"},
 		Primitives: []string{"count", "pin-role", "traverse"},
 		Fn: func(m check.Model, ents map[string]any, _ []any) any {
 			n := ents["net"].(*ir.Net)
 			comps := map[string]bool{}
 			for _, c := range n.Connections {
+				// A passive or a diode sources no contention current, whatever its pin is typed (agni
+				// issue 163). A connector pin typed output stays a driver, since the module across it
+				// drives that pin.
+				if check.DrawsNoSupply(m, c.ComponentRef) {
+					continue
+				}
 				switch check.ConnDir(m, c) { // attribute-aware, so virtual power pins drive too (WS1-014)
 				case ir.PinDirection_PIN_DIRECTION_OUTPUT, ir.PinDirection_PIN_DIRECTION_POWER_OUT:
 					comps[c.ComponentRef] = true
