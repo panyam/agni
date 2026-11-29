@@ -49,16 +49,27 @@ for line in "${seeds[@]}"; do
     "$cli" sch export netlist --format kicadsexpr -o "$tmp/net" "$tmp/d/$sch" >/dev/null
     erc="$tmp/erc.json" net="$tmp/net"
   fi
+  # KiCad's netlist leaves out power flags, and every netlist format does. For an audit board, a second
+  # copy renames each #FLG reference so that KiCad lists the flag as a part, then the script reads which
+  # real pins share each flag's net. Only membership is read from that netlist, since a renamed flag can
+  # change an unlabelled net's name.
+  fnet=-
+  if [ "$kind" = audit ] && [ "$sch" != - ]; then
+    rm -rf "$tmp/f"; cp -R "$root/$dir" "$tmp/f"
+    for f in "$tmp"/f/*.kicad_sch; do sed -i.bak 's/"#FLG\([^"]*\)"/"FLAGORACLE\1"/g' "$f"; done
+    "$cli" sch export netlist --format kicadsexpr -o "$tmp/fnet" "$tmp/f/$sch" >/dev/null
+    fnet="$tmp/fnet"
+  fi
   drc=-
   if [ "$pcb" != - ]; then
     "$cli" pcb drc --format json --severity-all -o "$tmp/drc.json" "$tmp/d/$pcb" >/dev/null
     drc="$tmp/drc.json"
   fi
-  python3 -I - "$kind" "$seed" "$dir" "$sch" "$pcb" "$version" "$erc" "$drc" "$net" "$tmp/d" \
+  python3 -I - "$kind" "$seed" "$dir" "$sch" "$pcb" "$version" "$erc" "$drc" "$net" "$tmp/d" "$fnet" \
     >"$root/$out" <<'PY'
 import glob, json, re, sys
 
-kind, seed, rel, sch, pcb, version, erc, drc, netlist, copy = sys.argv[1:]
+kind, seed, rel, sch, pcb, version, erc, drc, netlist, copy, flagnet = sys.argv[1:]
 # Warnings about the symbol and footprint libraries a machine has installed, not about the design.
 NOISE = {"lib_symbol_issues", "lib_footprint_issues", "footprint_link_issues"}
 # Violations between two items, whose subject is the pair, spelled as agni spells a pair finding.
@@ -72,6 +83,16 @@ for net in re.finditer(r'\(net\s*\(code "[^"]*"\)\s*\(name "((?:[^"\\]|\\.)*)"\)
         pin_net[key] = net.group(1).replace('\\"', '"')
         t = re.search(r'\(pintype "([^"]*)"\)', node.group(3))
         pin_type[key] = t.group(1) if t else "-"
+# Each net a power flag sits on, named as the first netlist names it, through a real pin that shares it.
+flag_nets = set()
+if flagnet != "-":
+    for net in re.finditer(r'\(net\s*\(code "[^"]*"\)\s*\(name "((?:[^"\\]|\\.)*)"\)(.*?)\n\t\t\)', open(flagnet).read(), re.S):
+        refs = re.findall(r'\(ref "([^"]*)"\)\s*\(pin "([^"]*)"\)', net.group(2))
+        if any(r.startswith("FLAGORACLE") for r, _ in refs):
+            named = [pin_net[(r, p)] for r, p in refs if (r, p) in pin_net]
+            if named:
+                flag_nets.add(named[0])
+
 components = sorted(set(re.findall(r'\(comp\s*\(ref "([^"]*)"\)', text)))
 symbols = sorted({f"{l}:{p}" for l, p in re.findall(r'\(libsource\s*\(lib "([^"]*)"\)\s*\(part "([^"]*)"\)', text)})
 
@@ -156,7 +177,7 @@ print("# and its items, tab-separated. A pin is resolved to its net through KiCa
 if kind == "audit":
     print("# Then, from KiCad's netlist: a pin line is pin, ref.pin, its pin type and its net. A symbol line")
     print("# is symbol and a lib:part KiCad resolved. A component line is component and a reference. A power")
-    print("# line is power and a net a power symbol names.")
+    print("# line is power and a net a power symbol names. A flag line is flag and a net a PWR_FLAG sits on.")
 for r in sorted(rows):
     print(r)
 if kind == "audit":
@@ -168,6 +189,8 @@ if kind == "audit":
         print(f"component\t{ref}")
     for net in sorted(set(power_net.values())):
         print(f"power\t{net}")
+    for net in sorted(flag_nets):
+        print(f"flag\t{net}")
 PY
   echo "wrote $out ($(grep -c '^[de]rc' "$root/$out") violations)"
 done

@@ -11,7 +11,7 @@
 # and its items, tab-separated. A pin is resolved to its net through KiCad's own netlist.
 # Then, from KiCad's netlist: a pin line is pin, ref.pin, its pin type and its net. A symbol line
 # is symbol and a lib:part KiCad resolved. A component line is component and a reference. A power
-# line is power and a net a power symbol names.
+# line is power and a net a power symbol names. A flag line is flag and a net a PWR_FLAG sits on.
 drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C12	Footprint Y1
 drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C16	Footprint U7
 drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C22	Footprint D18
@@ -200,7 +200,7 @@ erc	label_dangling	error	-	Label not connected	Label 'VIOA'
 erc	net_not_bus_member	warning	-	Net /A0 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /A1 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /CLKIF is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Horizontal Bus, length 0.0508 mm
-erc	net_not_bus_member	warning	-	Net /CLKREF is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0508 mm
+erc	net_not_bus_member	warning	-	Net /CLKREF is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Horizontal Bus, length 0.7239 mm
 erc	net_not_bus_member	warning	-	Net /D0 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /D1 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /D2 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
@@ -208,7 +208,7 @@ erc	net_not_bus_member	warning	-	Net /D3 is graphically connected to bus /<NO NE
 erc	net_not_bus_member	warning	-	Net /D4 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /D5 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /D6 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
-erc	net_not_bus_member	warning	-	Net /D7 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0508 mm
+erc	net_not_bus_member	warning	-	Net /D7 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /FLAGA is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /FLAGB is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /FLAGC is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
@@ -250,18 +250,18 @@ erc	net_not_bus_member	warning	-	Net /IO_Banks/Z0_P is graphically connected to 
 erc	net_not_bus_member	warning	-	Net /IO_Banks/Z10_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /IO_Banks/Z10_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /IO_Banks/Z11_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
-erc	net_not_bus_member	warning	-	Net /IO_Banks/Z11_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z11_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0508 mm
 erc	net_not_bus_member	warning	-	Net /IO_Banks/Z12_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /IO_Banks/Z12_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /IO_Banks/Z1_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /IO_Banks/Z1_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /IO_Banks/Z2_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0508 mm
 erc	net_not_bus_member	warning	-	Net /IO_Banks/Z2_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
-erc	net_not_bus_member	warning	-	Net /IO_Banks/Z3_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z3_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0508 mm
 erc	net_not_bus_member	warning	-	Net /IO_Banks/Z3_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /IO_Banks/Z4_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /IO_Banks/Z4_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0508 mm
-erc	net_not_bus_member	warning	-	Net /IO_Banks/Z5_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z5_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0508 mm
 erc	net_not_bus_member	warning	-	Net /IO_Banks/Z5_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /IO_Banks/Z6_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
 erc	net_not_bus_member	warning	-	Net /IO_Banks/Z6_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
@@ -1633,3 +1633,14 @@ power	+1V2
 power	+3V3
 power	+5V
 power	GND
+flag	+5V
+flag	/GNDPLL0
+flag	/GNDPLL1
+flag	/IO_Banks/VIOA
+flag	/IO_Banks/VIOB
+flag	/IO_Banks/VIO_AUX
+flag	/VCCPLL0
+flag	/VCCPLL1
+flag	/VUSB
+flag	/xVBUS
+flag	GND

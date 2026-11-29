@@ -11,7 +11,7 @@
 # and its items, tab-separated. A pin is resolved to its net through KiCad's own netlist.
 # Then, from KiCad's netlist: a pin line is pin, ref.pin, its pin type and its net. A symbol line
 # is symbol and a lib:part KiCad resolved. A component line is component and a reference. A power
-# line is power and a net a power symbol names.
+# line is power and a net a power symbol names. A flag line is flag and a net a PWR_FLAG sits on.
 drc	clearance	error	net:+3V3|net:/CSI/CAM0.CSI2_CLK+	Clearance violation (rule '(hs_zone_clearance' clearance 1.0000 mm; actual 0.1005 mm)	Track [/CSI/CAM0.CSI2_CLK+] on In2.Cu, length 1.3932 mm	Zone [+3V3] on In2.Cu, priority 0
 drc	clearance	error	net:+3V3|net:/CSI/CAM0.CSI2_CLK+	Clearance violation (rule '(hs_zone_clearance' clearance 1.0000 mm; actual 0.1005 mm)	Track [/CSI/CAM0.CSI2_CLK+] on In2.Cu, length 1.5556 mm	Zone [+3V3] on In2.Cu, priority 0
 drc	clearance	error	net:+3V3|net:/CSI/CAM0.CSI2_CLK+	Clearance violation (rule '(hs_zone_clearance' clearance 1.0000 mm; actual 0.2559 mm)	Track [/CSI/CAM0.CSI2_CLK+] on In2.Cu, length 5.7000 mm	Zone [+3V3] on In2.Cu, priority 0
@@ -392,7 +392,7 @@ drc	silk_over_copper	warning	net:/M.2/WIFI_BT_USB_D_P	Silkscreen clipped by sold
 drc	silk_over_copper	warning	net:GND	Silkscreen clipped by solder mask	Segment of J10 on B.Silkscreen	PTH pad 4 [GND] of J2
 drc	silk_over_copper	warning	net:GND	Silkscreen clipped by solder mask	Segment of J10 on B.Silkscreen	PTH pad 4 [GND] of J2
 erc	multiple_net_names	warning	net:+1V15	Both +1V15 and VCORE are attached to the same items; +1V15 will be used in the netlist	Symbol #PWR0166 Hidden pin 1 [+1V8, Power input, Line]	Symbol U21 Hidden pin 39 [VCORE, Power input, Line]
-erc	multiple_net_names	warning	net:+3V3	Both +3V3 and VDD33 are attached to the same items; +3V3 will be used in the netlist	Symbol #PWR0493 Hidden pin 1 [+3V3, Power input, Line]	Symbol U21 Hidden pin 53 [VDD33, Power input, Line]
+erc	multiple_net_names	warning	net:+3V3	Both +3V3 and VDD33 are attached to the same items; +3V3 will be used in the netlist	Symbol #PWR0187 Hidden pin 1 [+3V3, Power input, Line]	Symbol U21 Hidden pin 53 [VDD33, Power input, Line]
 erc	pin_not_connected	error	net:unconnected-(J18-PadB24)	Pin not connected	Symbol J18 Pin B24 [B24, Passive, Line]
 erc	pin_not_connected	error	net:unconnected-(J18-PadB25)	Pin not connected	Symbol J18 Pin B25 [B25, Passive, Line]
 erc	pin_to_pin	error	net:/CSI/CAM_CTRL.CSIA_FLG	Pins of type Output and Output are connected	Symbol U44 Pin 3 [FLG, Output, Line]	Symbol U45 Pin 3 [FLG, Output, Line]
@@ -6372,3 +6372,24 @@ power	GND
 power	SYS_VIN_HV
 power	VCC
 power	VCC_IN
+flag	+12V
+flag	+1V15
+flag	+1V8
+flag	+20V
+flag	+3V3
+flag	+3V3_AON
+flag	+5V
+flag	+5V_AON
+flag	+5V_SOM
+flag	/Expansion connector/+3V3_AUX
+flag	/M.2/3V3_M2
+flag	/Power/USBPD1_HV
+flag	/Power/USBPD2_HV
+flag	/SoM_IO2/TC_VCC
+flag	/USB Debug, PD/FTDI_3V3
+flag	FLASH_PWR
+flag	GND
+flag	Net-(D1-C)
+flag	SYS_VIN_HV
+flag	VCC
+flag	VCC_IN

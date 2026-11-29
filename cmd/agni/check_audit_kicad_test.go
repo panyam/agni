@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -60,8 +61,8 @@ var kicadSymbolPin = regexp.MustCompile(`^Symbol (\S+) (?:Hidden pin|Pin) (\S+)`
 
 // readKiCadAudit reads an audit oracle. unspecified-pin-with-driver has no KiCad check of its own, so
 // its violations come from KiCad's pin types: a net with an unspecified pin and an output or
-// power_out pin. KiCad's netlist leaves out power flags, so a net driven by a PWR_FLAG alone is not
-// driven here.
+// power_out pin. A PWR_FLAG's pin is power_out, and agni counts it as a driver, so a flag line drives
+// its net too (agni issue 1946).
 func readKiCadAudit(path string) (*kicadAudit, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -98,6 +99,8 @@ func readKiCadAudit(path string) (*kicadAudit, error) {
 			a.known["component"]["component:"+cols[1]] = true
 		case "power":
 			a.known["net"]["net:"+cols[1]] = true
+		case "flag":
+			types[cols[1]] = append(types[cols[1]], "power_out")
 		case "erc", "drc":
 			if len(cols) < 5 {
 				return nil, fmt.Errorf("%s:%d: a violation line has at least 5 columns, got %d", path, n, len(cols))
@@ -438,5 +441,31 @@ func TestVerdictAuditKiCadComparison(t *testing.T) {
 	}
 	if tl := rep.rules["single-pin-net"]; tl.verdicts != 6 || tl.known != 4 || tl.agree != 2 || tl.declared != 2 {
 		t.Errorf("single-pin-net tally %+v: want 6 verdicts, 4 KiCad knows, 2 agree, 2 settled", *tl)
+	}
+}
+
+// TestReadKiCadAuditDrivers holds the drivers readKiCadAudit derives for unspecified-pin-with-driver.
+// A PWR_FLAG drives its net, as an output pin does, and an undriven net with an unspecified pin is
+// left alone.
+func TestReadKiCadAuditDrivers(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "x.kicad.oracle")
+	oracle := "# a hand-written oracle\n" +
+		"pin\tU1.1\tunspecified\tFLAGGED\n" +
+		"pin\tU1.2\tunspecified\tOUT\n" +
+		"pin\tU2.1\toutput\tOUT\n" +
+		"pin\tU1.3\tunspecified\tFLOATING\n" +
+		"pin\tU2.2\tinput+no_connect\tFLOATING\n" +
+		"flag\tFLAGGED\n"
+	if err := os.WriteFile(path, []byte(oracle), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	a, err := readKiCadAudit(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for net, want := range map[string]bool{"FLAGGED": true, "OUT": true, "FLOATING": false} {
+		if got := a.says[[2]string{"unspecified-pin-with-driver", "net:" + net}]; got != want {
+			t.Errorf("%s: KiCad says a driven net with an unspecified pin is %v, want %v", net, got, want)
+		}
 	}
 }
