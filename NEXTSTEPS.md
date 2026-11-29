@@ -9,14 +9,17 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-11-28, at `24359663`.
+Last pruned 2026-11-28, at `cdb78916`.
 
 ## At a glance
 
-**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 20 of
-33 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
+**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 21 of
+34 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
 verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`. It last ran on 2026-11-28
-at `24359663`, with every audited verdict matching (Glasgow 259 of 259, Jetson 586 of 586). `TestVerdictAuditServerParity` holds a
+at `cdb78916`, with every audited verdict matching (Glasgow 259 of 259, Jetson 586 of 586). It also
+holds the KiCad-mirrored rules to kicad-cli ERC and DRC (#1932). The oracles are
+`cmd/agni/testdata/verdict-audit/*.kicad.oracle`, and `hack/kicad_oracle.sh` regenerates them.
+Each disagreement needs an audit row or a line in `*.kicad-differences.tsv`. `TestVerdictAuditServerParity` holds a
 server's verdicts on both boards to the CLI's, over `check --remote` and a stored design (#1922). The audit runs Jetson with
 `examples/jetson-project/params`. Before blaming a clamp or a connector in an audit row, check
 `component.dnp`, since two of the first rows were parts never fitted (`build/check-rule.md`).
