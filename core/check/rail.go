@@ -1,8 +1,41 @@
 package check
 
 import (
+	"github.com/panyam/agni/core/classify"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"github.com/panyam/agni/internal/netgraph"
 )
+
+// MarksNamedRail reports whether the source marks n as a named rail by any channel a reader writes
+// (agni issue 426). The channels are a power symbol (a virtual power_in connection), a power flag
+// (power_driven), a by-name rail connection (global, or external on a partial read), and a role the
+// source declares outright (IPC-2581's netClass POWER, as declared_role rail). A rail-like NAME is
+// not a mark, since the lexicon guesses it rather than the source saying it.
+func MarksNamedRail(m Model, n *ir.Net) bool {
+	a := n.GetAttributes()
+	if a[netgraph.AttrGlobal] == "true" || a[netgraph.AttrExternal] == "true" || a[netgraph.AttrPowerDriven] == "true" ||
+		a[classify.AttrDeclaredRole] == classify.RoleToken(ir.Role_ROLE_RAIL) {
+		return true
+	}
+	for _, c := range n.GetConnections() {
+		if IsVirtualRef(c.GetComponentRef()) && ConnDir(m, c) == ir.PinDirection_PIN_DIRECTION_POWER_IN {
+			return true
+		}
+	}
+	return false
+}
+
+// NamesRails reports whether any net in m carries a named-rail mark (see MarksNamedRail). It answers
+// CapNamedRails. A plain EDIF netlist carries none, so a rule scoped to named rails has nothing to
+// judge there and must not report its empty set as a clean one.
+func NamesRails(m Model) bool {
+	for _, n := range m.Nets() {
+		if MarksNamedRail(m, n) {
+			return true
+		}
+	}
+	return false
+}
 
 // A zero-ohm link is a net boundary in the netlist and not in the circuit. Imagine a rail joined to
 // its converter's output node through a 0 Ohm resistor. It is one rail with two names, so a rule

@@ -233,10 +233,11 @@ so the requirement is declared rather than inferred.
 | `netclass_defs` | the design declares what a class routes at, its clearance, track width and via sizes (WS3-111) | everything `netclass` is missing on, plus a project that assigns classes and defines none | `netclass-track-width`, `netclass-via-drill` | `design.has_netclass_defs` |
 | `ref_des_collisions` | the READER looked for duplicate reference designators | EDIF, gEDA, xschem | `duplicate-ref-des` | none, the gate reads `InputDiagnostics.supplied` |
 | `junction_taps` | the READER examined wire ends landing on wire bodies and recorded both halves | every format except KiCad | `wire-no-junction` | none, the gate reads `InputDiagnostics.supplied` |
+| `named_rails` | some net carries a named-rail mark, which is a power symbol, a power flag, a global or external rail, or a declared rail role | a plain EDIF netlist, and any design that marks no rail | `bulk-cap` | none, the gate reads the nets |
 
-The six fall into three kinds, and the kind decides where the gate looks. `design.types_power_out` is a
+The seven fall into three kinds, and the kind decides where the gate looks. `design.types_power_out` is a
 property of the format's grammar and is decided from the source format alone. `nc_channel`,
-`netclass` and `netclass_defs` are properties of the design's CONTENT, so a KiCad project with no
+`netclass`, `netclass_defs` and `named_rails` are properties of the design's CONTENT, so a KiCad project with no
 classes lacks `netclass` as surely as an EDIF netlist does. `ref_des_collisions` and
 `junction_taps` are properties of the reader's implementation, so they are declared per read in
 `InputDiagnostics.supplied`, because only the reader knows whether it looked.

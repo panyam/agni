@@ -40,7 +40,7 @@ Run the first of those on the tutorial board and read what it concluded about ea
 
 The passes are the interesting part. They name the capacitor, so you can open the schematic and confirm that `C1` really is on `PMIC_CORE_3V3`. That is the difference between a check that ran and a check that found nothing.
 
-`bulk-cap` is deliberately absent from that run. It scopes on rails the design NAMES. It finds them through a net attribute, and only the schematic-geometry readers set that attribute. So on this EDIF board it has no subject at all and reports nothing. Printing that beside the decoupling verdicts would read as "the bulk capacitors are fine", when the rule never looked at one. It is filed as agni issue 426.
+`bulk-cap` is deliberately absent from that run. It scopes on rails the design NAMES, by a power symbol, a power flag, a global rail or a role the source declares. This EDIF netlist marks no rail in any of those ways, so the rule has no subject here. It reports not-applicable and says why, rather than an empty set that would read as "the bulk capacitors are fine" (agni issue 426).
 
 ## The failure mode (EE4)
 

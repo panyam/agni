@@ -3,7 +3,8 @@
 ### What it means
 
 Every named power rail should carry at least one capacitor. A named power
-rail is a net that an author gave a power symbol or asserted with a power flag.
+rail is a net that an author gave a power symbol or asserted with a power flag,
+or a net whose source declares it a power net.
 
 ### Why engineers want it
 
@@ -21,14 +22,21 @@ under real load patterns.
 
 ### Scope note
 
-Rail identity is a power symbol on the net, a power flag, or a global net that also reads as a
-rail, not pin directions, so a rail feeding only passives is still covered. A global label alone is
+Rail identity is a power symbol on the net, a power flag, or a global or source-declared net that
+also reads as a rail, not pin directions, so a rail feeding only passives is still covered. A global label alone is
 not enough, because many boards draw signals with global labels, and on three public boards those
 signals were most of this rule's findings (agni issue 1252). decoupling-present quantifies over
 power-input pins instead, and the two deliberately overlap on a rail that has power pins and no caps.
 Ground nets are excluded, by role or by name where no role was stamped. Every rail's capacitors end
 ON ground, so "ground has no bulk cap" is not a defect. Unresolved external nets are skipped (the cap
-may live in an unread sheet). Distinguishing
+may live in an unread sheet).
+
+The channels differ by format (agni issue 426). KiCad, xschem and gEDA mark a rail by its power
+symbol. An OrCAD Capture EDIF export draws a power symbol as a page port, and the reader marks its
+net global. IPC-2581 declares a power net with `netClass="POWER"`. A plain EDIF netlist marks no rail
+at all. On a design where no net carries any of these marks the rule reports not-applicable with a
+reason (the `named_rails` capability), because an empty considered set there would claim that
+nothing was in scope. Distinguishing
 bulk from local decoupling by value is a datasheet-joined refinement (WS10).
 
 A capacitor across a fitted zero-ohm link counts as on the rail, because the link joins two names
@@ -51,8 +59,9 @@ keeps the rail judged.
 
 select rails by fact, require a capacitor member.
 
-    select N in nets where (power_symbol(N) or power_driven(N) or (global(N) and rail(N)))
+    select N in nets where (power_symbol(N) or power_driven(N)
+        or ((global(N) or declared_rail(N)) and rail(N)))
       and not ground_name(N) and not rail_capacitor(N)
 
-Reads: component.class, net.attributes (global, power_driven, external), net.names (the
+Reads: component.class, net.attributes (global, power_driven, external, declared_role), net.names (the
 ground-name skip), on_net, pin.electrical_type (a power symbol's virtual pin). Tier R.

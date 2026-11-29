@@ -477,6 +477,8 @@ func capabilityMet(c Capability, m Model) bool {
 		return m.SuppliesDiagnostic(string(CapJunctionTaps))
 	case CapRangeLabels:
 		return m.SuppliesDiagnostic(string(CapRangeLabels))
+	case CapNamedRails:
+		return NamesRails(m)
 	}
 	return true
 }
@@ -499,6 +501,8 @@ func capabilityReason(c Capability) string {
 		return "this format's reader does not examine wire geometry, so no T-tap was checked"
 	case CapRangeLabels:
 		return "this format's reader does not record how it reads a bus-spelled label, so no label was checked"
+	case CapNamedRails:
+		return "the design marks no net as a named rail (no power symbol, power flag, global rail or declared rail role), so there is no rail to judge"
 	}
 	return "source format lacks a capability this rule requires"
 }
