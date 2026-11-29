@@ -80,7 +80,7 @@ func ReadSchematicHierarchyNetsWithSymbols(rootName string, rootContent []byte, 
 	}
 	d.Nets = netgraph.IRNets(kept, rootName)
 	stampNetSheets(d.Nets, pointNets, d.Sheets)
-	carriedBy(w.groupBuses, kept)
+	carriedBy(w.groupBuses, w.buses, kept)
 	d.InputDiagnostics = &ir.InputDiagnostics{
 		DanglingEndpoints: hierDangles(dangles, w.srcs),
 		RefDesCollisions:  collisions,

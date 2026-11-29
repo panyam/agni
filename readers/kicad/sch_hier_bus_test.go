@@ -2,6 +2,7 @@ package kicad
 
 import (
 	"bytes"
+	"slices"
 	"testing"
 
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
@@ -88,6 +89,30 @@ func TestHierBusMemberQualification(t *testing.T) {
 	}
 	if !sawQualified {
 		t.Error("the sub-sheet bus's members should be qualified /sub/DATAn (fix b)")
+	}
+}
+
+// TestCrossingBusMembersNameJoinedNets reads a vector bus that crosses a sheet pin (agni issue
+// 1113). The child's members join the parent's nets, so the design holds /DATA0 and /DATA1 and no
+// /sub/DATAn, as kicad-cli's netlist agrees. Each bus member must name a net the design holds, or
+// bus-not-modeled fails a bus whose connectivity is modelled.
+func TestCrossingBusMembersNameJoinedNets(t *testing.T) {
+	d, _, err := ReadSchematicHierarchyNets("hier_busvec_root.kicad_sch", readFixture(t, "hier_busvec_root.kicad_sch"), hierOpen(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	netSet := map[string]bool{}
+	for _, n := range d.GetNets() {
+		netSet[n.GetName()] = true
+	}
+	buses := d.GetInputDiagnostics().GetUnmodeledBuses()
+	if len(buses) != 2 {
+		t.Fatalf("want 2 detected buses (root + sub), got %d", len(buses))
+	}
+	for _, b := range buses {
+		if got, want := b.GetMembers(), []string{"/DATA0", "/DATA1"}; !slices.Equal(got, want) {
+			t.Errorf("bus %q members = %v, want %v, the nets the crossing joined (nets=%v)", b.GetLabel(), got, want, keys(netSet))
+		}
 	}
 }
 
