@@ -141,6 +141,42 @@ func TestDatasheetQueryNeedsData(t *testing.T) {
 	}
 }
 
+// A threshold item over a parameter seeded in a unit the engine cannot convert compared nothing, so
+// it reads needs-data and names the unit rather than passing (agni issue 1686). The same item over a
+// unit that converts still passes or fails on the number.
+func TestUnconvertedUnitNeedsData(t *testing.T) {
+	d := &ir.Design{
+		Components: []*ir.Component{{RefDes: "U1", Mpn: "ACME-1", Prov: &ir.Provenance{SourceFile: "t"}}},
+		Nets:       []*ir.Net{{Name: "N", Connections: []*ir.Connection{{ComponentRef: "U1", PinRef: "1"}}, Prov: &ir.Provenance{SourceFile: "t"}}},
+	}
+	q := &QueryBinding{Match: `component.mpn(?r, ?m), param.max(?m, "TSD", ?v), ?v < 150 => ?r`, Subject: "r", Message: "thermal shutdown below 150 C", ParamSymbol: "TSD"}
+	man := Manifest{Name: "t", Areas: []Area{{Name: "A", Items: []Item{{ID: "1", Title: "TSD", Binding: Binding{Query: q}}}}}}
+	run := func(unit string, max float64) ItemResult {
+		spec := &parampb.PartSpec{Mpn: "ACME-1", Parameters: []*parampb.Parameter{{
+			Symbol: "TSD", Unit: unit, Value: &parampb.RangeValue{Max: &max},
+			LimitKind: parampb.LimitKind_LIMIT_KIND_CHARACTERISTIC,
+			Prov:      &parampb.ParamProvenance{DocRef: "ds", Page: 1, Method: "hand", Confidence: 1},
+		}}}
+		m := check.NewModel(d, check.WithParamProvider(param.ParamSet{"ACME-1": spec}))
+		return runBackground(RunParams{Model: m, Catalog: check.DefaultCatalog(), Manifest: man, Design: "d"}).Areas[0].Items[0]
+	}
+	got := run("degF", 300)
+	if got.Outcome != NeedsData {
+		t.Fatalf("TSD seeded in degF: got %s, want needs-data", got.Outcome)
+	}
+	for _, want := range []string{"TSD", "ACME-1", "degF"} {
+		if !strings.Contains(got.Note, want) {
+			t.Errorf("note %q does not name %q", got.Note, want)
+		}
+	}
+	if got := run("degC", 160); got.Outcome != Pass {
+		t.Errorf("TSD 160 degC against < 150: got %s, want pass", got.Outcome)
+	}
+	if got := run("degC", 140); got.Outcome != Fail {
+		t.Errorf("TSD 140 degC against < 150: got %s, want fail", got.Outcome)
+	}
+}
+
 // TestIntentPrebindNamespaceSafety covers WS3-098 part 1. A pre-bound NOT-YET-SHIPPED intent rule
 // name reads not-automated, while a real-but-undeclared intent rule still reads needs-design-intent.
 // Both resolve to zero catalog rules, since DefaultCatalog has no intent source without

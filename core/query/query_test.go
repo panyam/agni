@@ -3,6 +3,7 @@ package query
 import (
 	"context"
 	"fmt"
+	"math"
 	"sort"
 	"strings"
 	"testing"
@@ -150,6 +151,42 @@ func TestShowcaseJoin(t *testing.T) {
 	for _, want := range []string{"REG-DS Rev A", "page 4", "reg"} {
 		if !strings.Contains(joined, want) {
 			t.Errorf("cites %q missing %q", joined, want)
+		}
+	}
+}
+
+// TestParamThresholdReadsTemperatureSizeAndRatio seeds one parameter in each unit agni issue 1686
+// found coming back empty, then asks the threshold question a checklist item asks. Before the fix
+// each value was empty, every comparison refused, and the threshold query answered nothing.
+func TestParamThresholdReadsTemperatureSizeAndRatio(t *testing.T) {
+	row := func(sym, unit string, max float64) *parampb.Parameter {
+		return &parampb.Parameter{
+			Symbol: sym, LimitKind: parampb.LimitKind_LIMIT_KIND_CHARACTERISTIC,
+			Value: &parampb.RangeValue{Max: f64(max)}, Unit: unit,
+			ConditionCoverage: parampb.ConditionCoverage_CONDITION_COVERAGE_COMPLETE,
+			Prov:              &parampb.ParamProvenance{DocRef: "ds", Page: 1, Method: "hand", Confidence: 1},
+		}
+	}
+	spec := &parampb.PartSpec{Mpn: "REG-24", Docs: []*parampb.SourceDoc{{Id: "ds"}}, Parameters: []*parampb.Parameter{
+		row("TSD", "degC", 150), row("FLASH", "Mb", 128), row("FSTAB", "ppm", 50),
+	}}
+	m := check.NewModel(regDesign("+12V"), check.WithParamProvider(param.ParamSet{"REG-24": spec}))
+
+	for _, tc := range []struct {
+		sym, threshold string
+		want           float64
+	}{
+		{"TSD", "?v < 175", 150},
+		{"FLASH", "?v < 2e8", 128e6},
+		{"FSTAB", "?v < 0.0001", 50e-6},
+	} {
+		rows := runQuery(t, m, `component.mpn(?r, ?m), param.max(?m, "`+tc.sym+`", ?v), `+tc.threshold+` => ?r, ?v`)
+		if len(rows) != 1 {
+			t.Errorf("%s with %s: %d rows, want 1 (the seeded value compared)", tc.sym, tc.threshold, len(rows))
+			continue
+		}
+		if v := rows[0].Bind["v"].Num; v == nil || math.Abs(*v-tc.want) > 1e-12*math.Abs(tc.want) {
+			t.Errorf("%s compared %v, want %g", tc.sym, rows[0].Bind["v"], tc.want)
 		}
 	}
 }

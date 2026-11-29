@@ -61,6 +61,62 @@ func TestBaseUnitReducesPrintedSpellings(t *testing.T) {
 	}
 }
 
+// TestBaseUnitReadsTemperatureSizeAndRatio covers the three dimensions agni issue 1686 found coming
+// back empty. A temperature keeps degrees Celsius, an information size reduces to bits, and a ratio
+// reduces to a bare number with no base unit.
+func TestBaseUnitReadsTemperatureSizeAndRatio(t *testing.T) {
+	for _, tc := range []struct {
+		printed string
+		base    string
+		exp     int
+	}{
+		{"degC", "C", 0},
+		{"℃", "C", 0},
+		{"bit", "bit", 0},
+		{"b", "bit", 0},
+		{"kb", "bit", 3},
+		{"Kb", "bit", 3},
+		{"Kbit", "bit", 3},
+		{"Mb", "bit", 6},
+		{"Mbit", "bit", 6},
+		{"Gb", "bit", 9},
+		{"ppm", "", -6},
+		{"%", "", -2},
+	} {
+		base, exp, ok := BaseUnit(tc.printed)
+		if !ok || base != tc.base || exp != tc.exp {
+			t.Errorf("BaseUnit(%q) = (%q, %d, %v), want (%q, %d, true)", tc.printed, base, exp, ok, tc.base, tc.exp)
+		}
+	}
+	// A size below one bit means nothing, and a byte is eight bits, which no power of ten states.
+	for _, printed := range []string{"mb", "µb", "nbit", "B", "MB", "KB", "Mib"} {
+		if base, exp, ok := BaseUnit(printed); ok {
+			t.Errorf("BaseUnit(%q) = (%q, %d, true), want refused", printed, base, exp)
+		}
+	}
+	q, ok := InBaseUnit(row("Mb", nil, nil, ptr(128)))
+	if !ok || q.GetValue().GetMax() != 128e6 || q.GetUnit() != "bit" {
+		t.Errorf("128 Mb = (%v %q, %v), want 1.28e8 bit", q.GetValue().GetMax(), q.GetUnit(), ok)
+	}
+}
+
+// TestUnconvertedUnit names the printed unit of a row whose number cannot reach a comparison, and
+// nothing for a row that converts or carries no number at all.
+func TestUnconvertedUnit(t *testing.T) {
+	if u, bad := UnconvertedUnit(row("dBm", nil, nil, ptr(5))); !bad || u != "dBm" {
+		t.Errorf("dBm row = (%q, %v), want (dBm, true)", u, bad)
+	}
+	if u, bad := UnconvertedUnit(row("", nil, nil, ptr(5))); !bad || u != "" {
+		t.Errorf("unitless numeric row = (%q, %v), want (\"\", true)", u, bad)
+	}
+	if _, bad := UnconvertedUnit(row("mV", nil, nil, ptr(5))); bad {
+		t.Error("mV row reported unconverted")
+	}
+	if _, bad := UnconvertedUnit(&parampb.Parameter{Symbol: "X", Unit: "dBm"}); bad {
+		t.Error("a row with no value reported unconverted; it has no number to lose")
+	}
+}
+
 // TestBaseUnitRefusesUnrecognized holds the closed vocabulary. Each of these could plausibly be
 // "helpfully" resolved, and each would resolve to a guess. An empty unit is not evidence the number
 // is in the unit a caller wants. Uppercase K is kelvin rather than kilo. A millidegree is a typo
@@ -113,6 +169,15 @@ func TestUnitScalesHasNoCollisions(t *testing.T) {
 	}
 	for spelling, base := range unprefixedUnits {
 		claim(spelling, unitScale{base, 0})
+	}
+	for _, spelling := range bitUnits {
+		claim(spelling, unitScale{"bit", 0})
+		for prefix, exp := range bitPrefixes {
+			claim(prefix+spelling, unitScale{"bit", exp})
+		}
+	}
+	for spelling, exp := range ratioUnits {
+		claim(spelling, unitScale{"", exp})
 	}
 	if len(seen) != len(unitScales) {
 		t.Errorf("generated %d distinct spellings but the table holds %d", len(seen), len(unitScales))

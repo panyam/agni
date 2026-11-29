@@ -8,13 +8,16 @@ description: "a datasheet parameter's max value for a part, in its SI base unit 
 `param.max(mpn, symbol, max)` yields one row per parameter of a datasheet spec that joined to a
 part in the design, keyed by manufacturer part number (`mpn`) and the parameter's datasheet
 symbol (e.g. `VDD`, `VIN`, `RDS(on)`). The third argument is the parameter's numeric maximum, **in
-that parameter's SI base unit** (volts, amps, ohms) whatever the vendor printed, so a threshold
-written against it means the same thing across vendors. Join `param.unit` for the printed spelling.
+that parameter's SI base unit** (volts, amps, ohms, seconds) whatever the vendor printed, so a
+threshold written against it means the same thing across vendors. A temperature stays in degrees
+Celsius, an information size arrives in bits, and `ppm` or `%` arrive as a bare ratio. The querying
+guide's Units section has the table. Join `param.unit` for the printed spelling.
 Each row also carries the rendered value range and its test conditions, plus a citation back to
 the datasheet page and table. One MPN can be shared by several components, so the projector
 dedupes by MPN and emits each parameter once. If a parameter's unit has no known scale, the
 parameter still appears here with its NUMBER absent. An ordering comparison then refuses to bind an
-absent number against a present one rather than answering by string order (agni issue 165).
+absent number against a present one rather than answering by string order (agni issue 165). A review
+item over that symbol reads `needs-data` and names the unit (agni issue 1686).
 
 This is the datasheet tier of the query surface. It is EMPTY unless `agni` is run with
 `--params <dir>` pointing at a seeded `PartSpec` corpus. With no datasheet corpus
