@@ -1,0 +1,32 @@
+(kicad_sch
+	(version 20240620)
+	(generator "test")
+	(lib_symbols
+		(symbol "ex:MCU"
+			(property "Reference" "U")
+			(symbol "MCU_0_1"
+				(pin bidirectional line (at -5.08 2.54 0) (length 2.54) (name "I2C1_SCL") (number "1"))
+				(pin bidirectional line (at -5.08 0 0) (length 2.54) (name "I2C1_SDA") (number "2"))))
+		(symbol "ex:SENSOR"
+			(property "Reference" "U")
+			(symbol "SENSOR_0_1"
+				(pin input line (at -5.08 2.54 0) (length 2.54) (name "SCL") (number "1"))
+				(pin bidirectional line (at -5.08 0 0) (length 2.54) (name "SDA") (number "2"))))
+		(symbol "ex:EEPROM"
+			(property "Reference" "U")
+			(symbol "EEPROM_0_1"
+				(pin bidirectional line (at -5.08 2.54 0) (length 2.54) (name "SDA") (number "5"))
+				(pin input line (at -5.08 0 0) (length 2.54) (name "SCL") (number "6")))))
+	(symbol (lib_id "ex:MCU") (at 50.8 50.8 0) (unit 1) (uuid "u1")
+		(property "Reference" "U1") (property "Value" "MCU"))
+	(symbol (lib_id "ex:SENSOR") (at 101.6 50.8 0) (unit 1) (uuid "u2")
+		(property "Reference" "U2") (property "Value" "SENSOR"))
+	(symbol (lib_id "ex:EEPROM") (at 152.4 50.8 0) (unit 1) (uuid "u3")
+		(property "Reference" "U3") (property "Value" "EEPROM"))
+	(label "SCL" (at 45.72 48.26 0) (uuid "l1"))
+	(label "SDA" (at 45.72 50.8 0) (uuid "l2"))
+	(label "SCL" (at 96.52 48.26 0) (uuid "l3"))
+	(label "SDA" (at 96.52 50.8 0) (uuid "l4"))
+	(label "SCL" (at 147.32 48.26 0) (uuid "l5"))
+	(label "SDA" (at 147.32 50.8 0) (uuid "l6"))
+)

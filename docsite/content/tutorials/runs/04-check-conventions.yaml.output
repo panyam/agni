@@ -1,5 +1,6 @@
 #agni-run 3467ddf6fc974095
 findings by rule:
+  dl/bus-lines-swapped   2
   esd-protection         4
   i2c-redundant-pull-up  4
   jetson/active-low-overbar 2
@@ -7,5 +8,5 @@ findings by rule:
   single-pin-net         2
   test-point-coverage    29
 
-42 finding(s) total
-25554 subject(s) considered by 39 rule(s), 656 not considered (--verdicts for the detail)
+44 finding(s) total
+25570 subject(s) considered by 40 rule(s), 656 not considered (--verdicts for the detail)

@@ -16,7 +16,7 @@ Each finding carries a severity (info, warning, error), the rule that fired, a s
 
 ## Pick a design {#pick}
 
-> Give a path to any design (relative to this example folder), or your own file. The bundled designs live in ../common/boards: i2c-sensor/i2c-sensor.edn (built to trip one finding at each severity), two-resistors.edn (clean, no findings), demo-board.kicad_pcb, and demo-board.ipc2581.xml (each trips one rule). Three more exist for the sections below: dangling-wire.kicad_sch (wires drawn to empty space), driver-conflict.edn (pins that fight or float), and duplicate-refdes.kicad_sch (two symbols claiming one designator).
+> Give a path to any design (relative to this example folder), or your own file. The bundled designs live in ../common/boards: i2c-sensor/i2c-sensor.edn (built to trip one finding at each severity), two-resistors.edn (clean, no findings), demo-board.kicad_pcb, and demo-board.ipc2581.xml (each trips one rule). Four more exist for the sections below: dangling-wire.kicad_sch (wires drawn to empty space), driver-conflict.edn (pins that fight or float), duplicate-refdes.kicad_sch (two symbols claiming one designator), and bus-swapped.kicad_sch (a part with its I2C lines swapped).
 
 ## Run the checks {#run}
 
@@ -55,6 +55,12 @@ Run the checks on duplicate-refdes.kicad_sch to see duplicate-ref-des. It fires 
 > pullup-reach.edn has two I2C lines. SDA_MAIN reaches its pull-up through four series resistors, and SCL_MAIN has two pull-ups, one direct and one behind a series resistor. At the default reach of 3, SDA_MAIN fails and the witness names the limit. pullup-reach.intent.yaml declares pull_up_reach_hops 4 for SDA_MAIN alone. With that line the designer says the bus's series network is sized for the deeper reach, and the same board then passes. SCL_MAIN keeps the default either way, and its pass lists both paths.
 
 i2c-pull-up looks for a rail within three series resistors, because past three the series resistance is usually comparable to the pull-up and the bus no longer returns high in time. That is a default rather than a law. A design states a different reach for one net in its intent. check.WithIntent builds the model with that intent, and the model answers every pull-up walk from that net at the declared reach. The CLI form is agni check --verdicts --rule i2c-pull-up pullup-reach.edn --intent-path pullup-reach.intent.yaml.
+
+## Clock and data on the wrong lines {#swapped}
+
+> bus-swapped.kicad_sch has three parts on one I2C bus. U1 and U2 put their SCL pin on the SCL net and their SDA pin on the SDA net. U3 is an EEPROM whose symbol is right, but its SDA pin, pin 5, sits on SCL and its SCL pin, pin 6, sits on SDA. dl/bus-lines-swapped fails both of U3's pins and passes the other four.
+
+ERC cannot see this mistake, because every pin on both nets is bidirectional or an input and both nets are driven. The rule reads each pin's name instead. It counts the parts on each net by the bus line their pin names, and a pin fails when the other line has at least as many parts there as its own. It is written in Datalog rather than Go, so stdlib/rules/datalog/bus_lines_swapped.go is a short query over pin.name and pin.net. The same mistake is on Jetson AGX Thor's baseboard, at U54. The CLI form is agni check --verdicts --rule dl/bus-lines-swapped bus-swapped.kicad_sch.
 
 ## Same thing from the CLI
 

@@ -62,7 +62,7 @@ var powerPinMistypedQ = query.FindingQuery{
 var powerPinMistyped = query.MustRuleFromQuery(powerPinMistypedQ)
 
 // dlRules is the rule set registered under the "dl" source.
-var dlRules = []*check.Rule{powerPinMistyped}
+var dlRules = []*check.Rule{powerPinMistyped, busLinesSwapped}
 
 // DocRules returns the datalog source's documented rules for the docsite catalog generator
 // (tools/catalogdocs). It is the same slice the source registers; callers must not mutate the
@@ -73,7 +73,9 @@ func DocRules() []*check.Rule { return dlRules }
 // the rule-definition contract's view of the package (WS3-103). RuleFromQuery yields a check.Rule
 // whose Eval closure has no wire form, so a round-trip has to start from the declaration rather
 // than the compiled rule. Callers must not mutate the returned values.
-func Queries() []query.FindingQuery { return []query.FindingQuery{powerPinMistypedQ, crystalLoadCapsQ} }
+func Queries() []query.FindingQuery {
+	return []query.FindingQuery{powerPinMistypedQ, crystalLoadCapsQ, busLinesSwappedQ}
+}
 
 func init() {
 	for _, r := range dlRules {

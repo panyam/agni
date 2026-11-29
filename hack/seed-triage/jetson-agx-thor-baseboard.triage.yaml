@@ -4,6 +4,12 @@
 # needs-intent (a fact about the board is undeclared) and false-positive (with its ticket).
 design: tools/samples/boards/jetson-agx-thor-baseboard
 findings:
+  dl/bus-lines-swapped:
+    - class: defect
+      why: U54, an AT24CS01 EEPROM, has its SDA pin (pin 5, as in Microchip's SOIC-8 pinout) on /I2C_{SYS}.SCL and its SCL pin on /I2C_{SYS}.SDA, where seven other parts put SCL and SDA the right way round. The symbol is right and the wiring swaps the two lines (agni issue 1935).
+      subjects:
+        - pin:U54.5
+        - pin:U54.6
   esd-protection:
     - class: design-choice
       why: The SFP cage's 10G lines are AC-coupled pairs where a TVS's capacitance would cost signal integrity, and the module protects its own end.

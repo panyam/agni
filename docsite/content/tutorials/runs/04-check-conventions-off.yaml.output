@@ -1,5 +1,6 @@
 #agni-run 606ed602ad4df1a2
 findings by rule:
+  dl/bus-lines-swapped   2
   esd-protection         4
   i2c-pull-up            2
   i2c-redundant-pull-up  4
@@ -8,5 +9,5 @@ findings by rule:
   single-pin-net         2
   test-point-coverage    20
 
-34 finding(s) total
-24181 subject(s) considered by 38 rule(s), 656 not considered (--verdicts for the detail)
+36 finding(s) total
+24197 subject(s) considered by 39 rule(s), 656 not considered (--verdicts for the detail)

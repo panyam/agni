@@ -1,15 +1,16 @@
 #agni-run d13deaa74c3aa1da
 #agni-step
 comparing:
-  ours:   agni <version>, 42 finding(s) over mount://jetson/boards/jetson
+  ours:   agni <version>, 44 finding(s) over mount://jetson/boards/jetson
   theirs: kicad-cli pcb drc 10.0.6, 957 finding(s) over boards/jetson   [no coverage axis: its silence is not a pass]
 
 entities flagged:
   both         1
-  ours only    40
+  ours only    41
   theirs only  259
 
 ours only:
+  component U54
   net /CSI/CSIA_3V3
   net /CSI/CSIA_5V
   net /CSI/CSIA_I2C_VCC

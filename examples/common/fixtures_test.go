@@ -1,6 +1,7 @@
 package common
 
 import (
+	"context"
 	"slices"
 	"strings"
 	"testing"
@@ -8,6 +9,7 @@ import (
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/diff"
 	_ "github.com/panyam/agni/stdlib/rules/builtin" // register the built-in rule catalog (check.RunDesign runs it)
+	_ "github.com/panyam/agni/stdlib/rules/datalog" // register the Datalog rules the swapped-bus fixture is for
 )
 
 func TestDesigns(t *testing.T) {
@@ -92,6 +94,35 @@ func TestI2CSensorFindings(t *testing.T) {
 	for _, f := range fs {
 		if check.EntityRef(f.Subject) == "SDA" || check.EntityRef(f.Subject) == "NC_SPARE" {
 			t.Errorf("%s should be suppressed (SDA has a pull-up; NC_SPARE is a no-connect), got %+v", f.Subject, f)
+		}
+	}
+}
+
+// TestBusSwappedVerdicts pins the checks example's swapped-bus fixture. U3's two I2C pins fail
+// dl/bus-lines-swapped, and the four pins of U1 and U2 pass (agni issue 1935).
+func TestBusSwappedVerdicts(t *testing.T) {
+	d, err := ReadFixture("bus-swapped.kicad_sch")
+	if err != nil {
+		t.Fatalf("ReadFixture: %v", err)
+	}
+	rule := check.DefaultCatalog().Lookup("dl/bus-lines-swapped")
+	if rule == nil {
+		t.Fatal("dl/bus-lines-swapped is not in the catalog")
+	}
+	got := map[string]check.Outcome{}
+	for _, v := range rule.Eval(context.Background(), check.NewModel(d)) {
+		got[check.EntityRef(v.Subjects[0])] = v.Outcome
+	}
+	want := map[string]check.Outcome{
+		"U1.1": check.Pass, "U1.2": check.Pass, "U2.1": check.Pass, "U2.2": check.Pass,
+		"U3.5": check.Fail, "U3.6": check.Fail,
+	}
+	if len(got) != len(want) {
+		t.Fatalf("got %d verdicts %v, want %v", len(got), got, want)
+	}
+	for ref, o := range want {
+		if got[ref] != o {
+			t.Errorf("%s = %s, want %s", ref, got[ref], o)
 		}
 	}
 }
