@@ -9,14 +9,14 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-11-29, at `9d10eb15`.
+Last pruned 2026-11-29, at `76945924`.
 
 ## At a glance
 
-**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 25 of
-36 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
+**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 27 of
+37 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
 verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`. It last ran on 2026-11-29
-at `9d10eb15`, with every audited verdict matching (Glasgow 278 of 278, Jetson 602 of 602). It also
+on PR 1952's branch, with every audited verdict matching (Glasgow 278 of 278, Jetson 602 of 602). It also
 holds the KiCad-mirrored rules to kicad-cli ERC and DRC (#1932). The oracles are
 `cmd/agni/testdata/verdict-audit/*.kicad.oracle`, and `hack/kicad_oracle.sh` regenerates them.
 Each disagreement needs an audit row or a line in `*.kicad-differences.tsv`. Every verdict the demo videos show (`verdict-audit/demo-shots.yaml`, #1933) needs an audit row too. `TestVerdictAuditServerParity` holds a
@@ -56,10 +56,10 @@ release.
 
 ## Open, ranked
 
-Mission #1708's queue, by `~/.claude/skills/retriage/queue.sh`. The audit has no open bug rows, so
-the queue moves to rules that skip or overclaim subjects the audit does not cover yet: #159, then
-#163. PR 1950 closed #162 (termination is judged per bus), #157 (closed on a measurement) and #1951
-(a signal prefix matches after a KiCad sheet path). #1944 holds what #88 left, verdicts a
+Mission #1708's queue, by `~/.claude/skills/retriage/queue.sh`. Next are #426, then #769 and #1113.
+PR 1952 closed #159 (a convention-bound checklist item reads `needs-config`) and #163 (rules gate
+on part class before pin direction). #1953 holds the audit's residue: missed ESD findings, the
+name-based `power_in` stamp, and three twin or name gaps. #1944 holds what #88 left, verdicts a
 lossy read stops stating without saying so.
 
 Later work is #370 then

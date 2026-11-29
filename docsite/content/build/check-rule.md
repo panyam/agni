@@ -615,3 +615,7 @@ nothing fails, the same ratchet as the audit rows.
 The PR carries the reviewer's guide, the hardware-context primer, the before/after transcript, and a
 record of every deferred edge. The rule's doc is already written, so the catalog, the viewer, and the
 next reader all get the explanation the day it merges.
+
+A change to what a rule considers moves the Jetson tutorial captures, even when no verdict changes.
+`make tutorial-runs` regenerates them. Tutorial 02 quotes the considered count in its prose, and
+`tutorial-runs-check` does not read prose, so update that number by hand (agni PR 1952).
