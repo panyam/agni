@@ -128,6 +128,9 @@ type requirementValidator func(params map[string]string) error
 type requirementEntry struct {
 	compile  requirementCompiler
 	validate requirementValidator // nil when the type takes no params
+	// against checks the params against the profile they sit in, after validate passes. It is nil
+	// for every type but termination, whose params may name the profile's signals.
+	against func(Profile, Requirement) error
 }
 
 // requirementRegistry maps a requirement Type to its compiler and optional param validator. The
@@ -141,7 +144,7 @@ var requirementRegistry = map[string]requirementEntry{
 	"missing-pullup":  {compile: func(p Profile, _ Requirement) *check.Rule { return p.pullupRule() }},
 	"signal-dangling": {compile: func(p Profile, _ Requirement) *check.Rule { return p.onSignalNets(p.danglingRule()) }},
 	"termination": {compile: func(p Profile, r Requirement) *check.Rule { return p.onSignalNets(terminationRule(p, r)) },
-		validate: validateTermination},
+		validate: validateTermination, against: validateTerminationSignals},
 	"esd": {compile: func(p Profile, r Requirement) *check.Rule { return p.onSignalNets(esdRule(p, r)) }},
 }
 

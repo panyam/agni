@@ -1,4 +1,4 @@
-#agni-run 65e2c55b50a3ef15
+#agni-run 38f90efa9a0161fd
 test-point-coverage  1 fail, 2 pass
     fail  GND   rail carries no test point; bring-up and factory test cannot probe it
     pass  VIN   passes because TP1.1 is component.class == "test_point"

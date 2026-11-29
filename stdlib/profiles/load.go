@@ -157,6 +157,12 @@ func ValidateRequirements(p Profile) error {
 		if err := entry.validate(req.Params); err != nil {
 			return fmt.Errorf("profile %q: requirement %q: %w", p.Name, req.Type, err)
 		}
+		if entry.against == nil {
+			continue
+		}
+		if err := entry.against(p, req); err != nil {
+			return fmt.Errorf("profile %q: requirement %q: %w", p.Name, req.Type, err)
+		}
 	}
 	return nil
 }
