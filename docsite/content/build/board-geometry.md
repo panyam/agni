@@ -118,7 +118,10 @@ click into one subject, and what the server answers once it has.
 | A track, via, shape or zone | `NetCopper.net` or `Zone.net` | a net subject, a query's net |
 
 The served board names a net by the schematic's name where the board and schematic name one net
-differently, so a click on copper joins the schematic's net. Copper on no net has the net "".
+differently, so a click on copper joins the schematic's net. The check model renames the same way,
+so a board rule's finding names the net a schematic finding or a query names (agni issue 1946). Two
+nets pair only when their pads match exactly, and a net whose pads differ keeps the board's name.
+Copper on no net has the net "".
 
 ## What it leaves out
 

@@ -1,0 +1,1646 @@
+# KiCad's own ERC, DRC and netlist for the verdict audit's glasgow-revC3 board (agni issue 1932), from tools/samples/boards/glasgow-revC3.
+# Do not hand-edit: hack/kicad_oracle.sh writes this file, and the point of it is that we did not
+# choose the answer. TestVerdictAuditAgainstKiCad compares agni's verdicts with it.
+#
+# 10.0.6
+# kicad-cli sch erc --format json --severity-all glasgow.kicad_sch
+# kicad-cli pcb drc --format json --severity-all glasgow.kicad_pcb
+#
+# Library warnings are left out. A line is one violation: tool, type, severity, the subject in
+# agni's spelling (a net, two nets joined by | for a pair, or - for none), then KiCad's description
+# and its items, tab-separated. A pin is resolved to its net through KiCad's own netlist.
+# Then, from KiCad's netlist: a pin line is pin, ref.pin, its pin type and its net. A symbol line
+# is symbol and a lib:part KiCad resolved. A component line is component and a reference. A power
+# line is power and a net a power symbol names. A flag line is flag and a net a PWR_FLAG sits on.
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C12	Footprint Y1
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C16	Footprint U7
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C22	Footprint D18
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C23	Footprint C18
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C23	Footprint C77
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C24	Footprint C21
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C29	Footprint R41
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C31	Footprint D18
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C33	Footprint C24
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C53	Footprint U14
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C77	Footprint C21
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C77	Footprint C33
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C82	Footprint D19
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint C83	Footprint U31
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint D1	Footprint J5
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint D11	Footprint J3
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint D11	Footprint J4
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint D21	Footprint J3
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint D24	Footprint R4
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint D24	Footprint R5
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint FID1	Footprint MK1
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint FID2	Footprint J2
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint FID2	Footprint MK3
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint FID3	Footprint J3
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint FID3	Footprint MK4
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint FID8	Footprint U30
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J2	Footprint D22
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J2	Footprint D23
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J2	Footprint J5
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J3	Footprint D20
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J6	Footprint D16
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J6	Footprint D20
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J6	Footprint J3
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J6	Footprint RN5
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J6	Footprint RN6
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J7	Footprint C22
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J7	Footprint C29
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J7	Footprint D16
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J7	Footprint R57
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J7	Footprint RN3
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J7	Footprint RN5
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J7	Footprint RN6
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J8	Footprint D23
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J8	Footprint J2
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J8	Footprint RN11
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J8	Footprint RN12
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J9	Footprint C54
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J9	Footprint R58
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J9	Footprint RN10
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J9	Footprint RN11
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint J9	Footprint RN12
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint MK2	Footprint J5
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint MK3	Footprint J2
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint MK4	Footprint J3
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint R12	Footprint J5
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint R39	Footprint R43
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint R42	Footprint C54
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint R48	Footprint R7
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint R49	Footprint R56
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint R6	Footprint R50
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint R8	Footprint R51
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint TP1	Footprint J3
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint TP3	Footprint TP1
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint TP5	Footprint TP4
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint U14	Footprint D18
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint U25	Footprint TP3
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint U30	Footprint TP2
+drc	courtyards_overlap	warning	-	Courtyards overlap	Footprint U31	Footprint D19
+drc	footprint_type_mismatch	error	-	Footprint component type doesn't match footprint pads (expected 'Through hole'; actual 'SMD')	Footprint J1
+drc	footprint_type_mismatch	error	-	Footprint component type doesn't match footprint pads (expected 'Through hole'; actual 'SMD')	Footprint U1
+drc	footprint_type_mismatch	error	-	Footprint component type doesn't match footprint pads (expected 'Through hole'; actual 'SMD')	Footprint U36
+drc	footprint_type_mismatch	error	-	Footprint component type doesn't match footprint pads (expected 'Through hole'; actual 'SMD')	Footprint U8
+drc	hole_to_hole	warning	net:+3V3	Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.2002 mm)	Via [+3V3] on F.Cu - B.Cu	Via [+3V3] on F.Cu - B.Cu
+drc	hole_to_hole	warning	net:+5V	Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.2000 mm)	Via [+5V] on F.Cu - B.Cu	Via [+5V] on F.Cu - B.Cu
+drc	hole_to_hole	warning	net:+5V	Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.2000 mm)	Via [+5V] on F.Cu - B.Cu	Via [+5V] on F.Cu - B.Cu
+drc	hole_to_hole	warning	net:+5V	Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.2000 mm)	Via [+5V] on F.Cu - B.Cu	Via [+5V] on F.Cu - B.Cu
+drc	hole_to_hole	warning	net:+5V	Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.2000 mm)	Via [+5V] on F.Cu - B.Cu	Via [+5V] on F.Cu - B.Cu
+drc	hole_to_hole	warning	net:+5V	Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.2000 mm)	Via [+5V] on F.Cu - B.Cu	Via [+5V] on F.Cu - B.Cu
+drc	hole_to_hole	warning	net:+5V	Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.2000 mm)	Via [+5V] on F.Cu - B.Cu	Via [+5V] on F.Cu - B.Cu
+drc	hole_to_hole	warning	net:/IO_Banks/VIOA	Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.2000 mm)	Via [/IO_Banks/VIOA] on F.Cu - B.Cu	Via [/IO_Banks/VIOA] on F.Cu - B.Cu
+drc	hole_to_hole	warning	net:/IO_Banks/VIOA	Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.2000 mm)	Via [/IO_Banks/VIOA] on F.Cu - B.Cu	Via [/IO_Banks/VIOA] on F.Cu - B.Cu
+drc	hole_to_hole	warning	net:/IO_Banks/VIOA	Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.2000 mm)	Via [/IO_Banks/VIOA] on F.Cu - B.Cu	Via [/IO_Banks/VIOA] on F.Cu - B.Cu
+drc	hole_to_hole	warning	net:/IO_Banks/VIOB	Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1500 mm)	Via [/IO_Banks/VIOB] on F.Cu - B.Cu	Via [/IO_Banks/VIOB] on F.Cu - B.Cu
+drc	hole_to_hole	warning	net:/IO_Banks/VIOB	Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.1500 mm)	Via [/IO_Banks/VIOB] on F.Cu - B.Cu	Via [/IO_Banks/VIOB] on F.Cu - B.Cu
+drc	hole_to_hole	warning	net:/IO_Banks/VIOB	Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.2000 mm)	Via [/IO_Banks/VIOB] on F.Cu - B.Cu	Via [/IO_Banks/VIOB] on F.Cu - B.Cu
+drc	hole_to_hole	warning	net:/IO_Banks/VIO_AUX	Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.2000 mm)	Via [/IO_Banks/VIO_AUX] on F.Cu - B.Cu	Via [/IO_Banks/VIO_AUX] on F.Cu - B.Cu
+drc	hole_to_hole	warning	net:/IO_Banks/VIO_AUX	Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.2000 mm)	Via [/IO_Banks/VIO_AUX] on F.Cu - B.Cu	Via [/IO_Banks/VIO_AUX] on F.Cu - B.Cu
+drc	hole_to_hole	warning	net:GND	Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.2000 mm)	Via [GND] on F.Cu - B.Cu	Via [GND] on F.Cu - B.Cu
+drc	silk_edge_clearance	warning	-	Silkscreen clipped by board edge	Segment on Edge.Cuts	Segment of J1 on F.Silkscreen
+drc	silk_edge_clearance	warning	-	Silkscreen clipped by board edge	Segment on Edge.Cuts	Segment of J1 on F.Silkscreen
+drc	silk_edge_clearance	warning	-	Silkscreen clipped by board edge	Segment on Edge.Cuts	Segment of J4 on F.Silkscreen
+drc	silk_edge_clearance	warning	-	Silkscreen clipped by board edge	Segment on Edge.Cuts	Segment of J4 on F.Silkscreen
+drc	silk_edge_clearance	warning	-	Silkscreen clipped by board edge	Segment on Edge.Cuts	Segment of J4 on F.Silkscreen
+drc	silk_edge_clearance	warning	-	Silkscreen clipped by board edge	Segment on Edge.Cuts	Segment of J4 on F.Silkscreen
+drc	silk_over_copper	warning	-	Silkscreen clipped by solder mask	Segment of NONO_HANA on B.Silkscreen	NPTH pad of J5
+drc	silk_over_copper	warning	-	Silkscreen clipped by solder mask	Segment of NONO_HANA on B.Silkscreen	NPTH pad of J5
+drc	silk_over_copper	warning	-	Silkscreen clipped by solder mask	Segment of NONO_HANA on B.Silkscreen	NPTH pad of J5
+drc	silk_over_copper	warning	-	Silkscreen clipped by solder mask	Segment of NONO_HANA on B.Silkscreen	NPTH pad of J5
+drc	silk_over_copper	warning	net:+3V3	Silkscreen clipped by solder mask	PCB text 'B1' on F.Silkscreen	Pad 1 [+3V3] of U26 on F.Cu
+drc	silk_over_copper	warning	net:+3V3	Silkscreen clipped by solder mask	PCB text 'B2' on F.Silkscreen	Pad 1 [+3V3] of U23 on F.Cu
+drc	silk_over_copper	warning	net:/IO_Banks/IO_Buffer_A/X0	Silkscreen clipped by solder mask	PCB text 'A0' on F.Silkscreen	Pad 3 [/IO_Banks/IO_Buffer_A/X0] of U4 on F.Cu
+drc	silk_over_copper	warning	net:/IO_Banks/IO_Buffer_A/X1	Silkscreen clipped by solder mask	PCB text 'A1' on F.Silkscreen	Pad 3 [/IO_Banks/IO_Buffer_A/X1] of U11 on F.Cu
+drc	silk_over_copper	warning	net:/IO_Banks/IO_Buffer_A/X2	Silkscreen clipped by solder mask	PCB text 'A2' on F.Silkscreen	Pad 3 [/IO_Banks/IO_Buffer_A/X2] of U6 on F.Cu
+drc	silk_over_copper	warning	net:/IO_Banks/IO_Buffer_A/X3	Silkscreen clipped by solder mask	PCB text 'A3' on F.Silkscreen	Pad 3 [/IO_Banks/IO_Buffer_A/X3] of U16 on F.Cu
+drc	silk_over_copper	warning	net:/IO_Banks/IO_Buffer_A/X4	Silkscreen clipped by solder mask	PCB text 'A4' on F.Silkscreen	Pad 3 [/IO_Banks/IO_Buffer_A/X4] of U9 on F.Cu
+drc	silk_over_copper	warning	net:/IO_Banks/IO_Buffer_A/X5	Silkscreen clipped by solder mask	PCB text 'A5' on F.Silkscreen	Pad 3 [/IO_Banks/IO_Buffer_A/X5] of U17 on F.Cu
+drc	silk_over_copper	warning	net:/IO_Banks/IO_Buffer_A/X6	Silkscreen clipped by solder mask	PCB text 'A6' on F.Silkscreen	Pad 3 [/IO_Banks/IO_Buffer_A/X6] of U10 on F.Cu
+drc	silk_over_copper	warning	net:/IO_Banks/IO_Buffer_A/X7	Silkscreen clipped by solder mask	PCB text 'A7' on F.Silkscreen	Pad 3 [/IO_Banks/IO_Buffer_A/X7] of U18 on F.Cu
+drc	silk_over_copper	warning	net:/SCL	Silkscreen clipped by solder mask	Segment on F.Silkscreen	Pad 1 [/SCL] of R2 on F.Cu
+drc	silk_over_copper	warning	net:GND	Silkscreen clipped by solder mask	Arc on F.Silkscreen	Pad 2 [GND] of C11 on F.Cu
+drc	silk_over_copper	warning	net:GND	Silkscreen clipped by solder mask	PCB text 'A0' on F.Silkscreen	Pad 2 [GND] of U4 on F.Cu
+drc	silk_over_copper	warning	net:GND	Silkscreen clipped by solder mask	PCB text 'A1' on F.Silkscreen	Pad 2 [GND] of U11 on F.Cu
+drc	silk_over_copper	warning	net:GND	Silkscreen clipped by solder mask	PCB text 'A2' on F.Silkscreen	Pad 2 [GND] of U6 on F.Cu
+drc	silk_over_copper	warning	net:GND	Silkscreen clipped by solder mask	PCB text 'A3' on F.Silkscreen	Pad 2 [GND] of U16 on F.Cu
+drc	silk_over_copper	warning	net:GND	Silkscreen clipped by solder mask	PCB text 'A4' on F.Silkscreen	Pad 2 [GND] of U9 on F.Cu
+drc	silk_over_copper	warning	net:GND	Silkscreen clipped by solder mask	PCB text 'A5' on F.Silkscreen	Pad 2 [GND] of U17 on F.Cu
+drc	silk_over_copper	warning	net:GND	Silkscreen clipped by solder mask	PCB text 'A6' on F.Silkscreen	Pad 2 [GND] of U10 on F.Cu
+drc	silk_over_copper	warning	net:GND	Silkscreen clipped by solder mask	PCB text 'A7' on F.Silkscreen	Pad 2 [GND] of U18 on F.Cu
+drc	silk_over_copper	warning	net:GND	Silkscreen clipped by solder mask	PCB text 'B1' on F.Silkscreen	Pad 2 [GND] of U26 on F.Cu
+drc	silk_over_copper	warning	net:GND	Silkscreen clipped by solder mask	PCB text 'B2' on F.Silkscreen	Pad 2 [GND] of U23 on F.Cu
+drc	silk_overlap	warning	-	Silkscreen clearance	PCB text 'A 0' on B.Silkscreen	Segment on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	PCB text 'A 0' on B.Silkscreen	Segment on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	PCB text 'A 1' on B.Silkscreen	Segment on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	PCB text 'A 1' on B.Silkscreen	Segment on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	PCB text 'A 3' on B.Silkscreen	Segment on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	PCB text 'A 3' on B.Silkscreen	Segment on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	PCB text 'A 6' on B.Silkscreen	Segment on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	PCB text 'A 7' on B.Silkscreen	Segment on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	PCB text 'B 7' on B.Silkscreen	Segment on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	PCB text 'B 7' on B.Silkscreen	Segment on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	PCB text 'VREG_1V2' on F.Silkscreen	Segment of U36 on F.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment of C87 on F.Silkscreen	Segment on F.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment of C87 on F.Silkscreen	Segment on F.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment of C87 on F.Silkscreen	Segment on F.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment of C87 on F.Silkscreen	Segment on F.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment of U11 on F.Silkscreen	Segment on F.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment of U25 on F.Silkscreen	Segment on F.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment on B.Silkscreen	PCB text 'A 2' on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment on B.Silkscreen	PCB text 'A 2' on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment on B.Silkscreen	PCB text 'A 4' on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment on B.Silkscreen	PCB text 'A 4' on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment on B.Silkscreen	PCB text 'A 5' on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment on B.Silkscreen	PCB text 'A 5' on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment on B.Silkscreen	PCB text 'A 6' on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment on B.Silkscreen	PCB text 'A 7' on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment on B.Silkscreen	PCB text 'B 2' on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment on B.Silkscreen	PCB text 'B 3' on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment on B.Silkscreen	PCB text 'B 4' on B.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment on F.Silkscreen	Segment of U11 on F.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment on F.Silkscreen	Segment of U29 on F.Silkscreen
+drc	silk_overlap	warning	-	Silkscreen clearance	Segment on F.Silkscreen	Segment of U4 on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text '10kΩ' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text '10kΩ' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'A0' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'A1' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'A2' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'A3' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'A4' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'A5' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'A6' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'A7' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'B0' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'B1' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'B2' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'B3' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'B4' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'B5' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'B6' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'B7' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'ESD PROTECTION' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'ESD PROTECTION' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'IO PULL-UP/DOWN' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)	PCB text 'SYNC' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)	PCB text 'ADC A' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)	PCB text 'ADC B' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)	PCB text 'DAC A' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)	PCB text 'DAC B' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)	PCB text 'PU/PD A' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)	PCB text 'PU/PD B' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)	PCB text 'RECOVER' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)	PCB text 'VIO SET/SENSE' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)	PCB text 'VREG A' on F.Silkscreen
+drc	text_height	warning	-	Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)	PCB text 'VREG B' on F.Silkscreen
+drc	via_dangling	warning	net:Net-(R40-Pad1)	Via is not connected or connected on only one layer	Via [Net-(R40-Pad1)] on F.Cu - B.Cu
+erc	label_dangling	error	-	Label not connected	Label 'VIOA'
+erc	net_not_bus_member	warning	-	Net /A0 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /A1 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /CLKIF is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Horizontal Bus, length 0.0508 mm
+erc	net_not_bus_member	warning	-	Net /CLKREF is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Horizontal Bus, length 0.7239 mm
+erc	net_not_bus_member	warning	-	Net /D0 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /D1 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /D2 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /D3 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.1397 mm
+erc	net_not_bus_member	warning	-	Net /D4 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /D5 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /D6 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /D7 is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /FLAGA is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /FLAGB is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /FLAGC is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /FLAGD is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/DA0 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/DA1 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/DA2 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/DA3 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/DA4 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/DA5 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/DA6 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/DA7 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/DB0 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/DB1 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/DB2 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/DB3 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/DB4 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/DB5 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/DB6 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/DB7 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/QA0 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/QA1 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/QA2 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/QA3 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/QA4 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/QA5 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/QA6 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/QA7 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0508 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/QB0 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/QB1 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/QB2 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/QB3 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/QB4 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.1016 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/QB5 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/QB6 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/QB7 is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0381 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z0_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z0_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z10_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z10_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z11_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z11_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0508 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z12_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z12_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z1_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z1_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z2_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0508 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z2_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z3_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0508 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z3_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z4_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z4_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0508 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z5_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0508 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z5_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z6_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z6_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z7_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z7_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z8_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0508 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z8_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0508 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z9_N is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /IO_Banks/Z9_P is graphically connected to bus /IO_Banks/<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /OE is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /PKTEND is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /RD is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /WR is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+erc	net_not_bus_member	warning	-	Net /~{ALERT} is graphically connected to bus /<NO NET> but is not a member of that bus	Bus to wire entry	Vertical Bus, length 0.0254 mm
+pin	C1.1	passive	+3V3
+pin	C1.2	passive	GND
+pin	C10.1	passive	+3V3
+pin	C10.2	passive	GND
+pin	C11.1	passive	/XTALOUT
+pin	C11.2	passive	GND
+pin	C12.1	passive	/XTALIN
+pin	C12.2	passive	GND
+pin	C13.1	passive	/SHLD
+pin	C13.2	passive	GND
+pin	C14.1	passive	+1V2
+pin	C14.2	passive	GND
+pin	C15.1	passive	+3V3
+pin	C15.2	passive	GND
+pin	C16.1	passive	+5V
+pin	C16.2	passive	GND
+pin	C17.1	passive	+3V3
+pin	C17.2	passive	GND
+pin	C18.1	passive	+1V2
+pin	C18.2	passive	GND
+pin	C19.1	passive	+3V3
+pin	C19.2	passive	GND
+pin	C2.1	passive	+3V3
+pin	C2.2	passive	GND
+pin	C20.1	passive	+3V3
+pin	C20.2	passive	GND
+pin	C21.1	passive	+3V3
+pin	C21.2	passive	GND
+pin	C22.1	passive	+3V3
+pin	C22.2	passive	GND
+pin	C23.1	passive	+3V3
+pin	C23.2	passive	GND
+pin	C24.1	passive	+1V2
+pin	C24.2	passive	GND
+pin	C25.1	passive	+1V2
+pin	C25.2	passive	GND
+pin	C26.1	passive	GND
+pin	C26.2	passive	+5V
+pin	C27.1	passive	+1V2
+pin	C27.2	passive	GND
+pin	C28.1	passive	+3V3
+pin	C28.2	passive	GND
+pin	C29.1	passive	/IO_Banks/VIOB
+pin	C29.2	passive	GND
+pin	C3.1	passive	+3V3
+pin	C3.2	passive	GND
+pin	C30.1	passive	+3V3
+pin	C30.2	passive	GND
+pin	C31.1	passive	+5V
+pin	C31.2	passive	GND
+pin	C32.1	passive	+3V3
+pin	C32.2	passive	GND
+pin	C33.1	passive	/IO_Banks/VIO_AUX
+pin	C33.2	passive	GND
+pin	C34.1	passive	+3V3
+pin	C34.2	passive	GND
+pin	C35.1	passive	+3V3
+pin	C35.2	passive	GND
+pin	C36.1	passive	+3V3
+pin	C36.2	passive	GND
+pin	C37.1	passive	+3V3
+pin	C37.2	passive	GND
+pin	C38.1	passive	/IO_Banks/VIOA
+pin	C38.2	passive	GND
+pin	C39.1	passive	/IO_Banks/VIOA
+pin	C39.2	passive	GND
+pin	C4.1	passive	+3V3
+pin	C4.2	passive	GND
+pin	C40.1	passive	/IO_Banks/VIOA
+pin	C40.2	passive	GND
+pin	C41.1	passive	/IO_Banks/VIOA
+pin	C41.2	passive	GND
+pin	C42.1	passive	+3V3
+pin	C42.2	passive	GND
+pin	C43.1	passive	+3V3
+pin	C43.2	passive	GND
+pin	C44.1	passive	Net-(U12-Vin-)
+pin	C44.2	passive	Net-(U12-Vin+)
+pin	C45.1	passive	+5V
+pin	C45.2	passive	GND
+pin	C46.1	passive	/IO_Banks/VIOB
+pin	C46.2	passive	GND
+pin	C47.1	passive	+3V3
+pin	C47.2	passive	GND
+pin	C48.1	passive	+3V3
+pin	C48.2	passive	GND
+pin	C49.1	passive	/IO_Banks/VIOA
+pin	C49.2	passive	GND
+pin	C5.1	passive	+3V3
+pin	C5.2	passive	GND
+pin	C50.1	passive	/IO_Banks/VIOA
+pin	C50.2	passive	GND
+pin	C51.1	passive	/IO_Banks/VIOA
+pin	C51.2	passive	GND
+pin	C52.1	passive	/IO_Banks/VIOA
+pin	C52.2	passive	GND
+pin	C53.1	passive	/IO_Banks/VIOB
+pin	C53.2	passive	GND
+pin	C54.1	passive	/IO_Banks/VIOA
+pin	C54.2	passive	GND
+pin	C55.1	passive	+3V3
+pin	C55.2	passive	GND
+pin	C56.1	passive	+3V3
+pin	C56.2	passive	GND
+pin	C57.1	passive	/IO_Banks/VIOA
+pin	C57.2	passive	GND
+pin	C58.1	passive	Net-(U21-Vin-)
+pin	C58.2	passive	Net-(U21-Vin+)
+pin	C59.1	passive	+5V
+pin	C59.2	passive	GND
+pin	C6.1	passive	+3V3
+pin	C6.2	passive	GND
+pin	C60.1	passive	+3V3
+pin	C60.2	passive	GND
+pin	C61.1	passive	+3V3
+pin	C61.2	passive	GND
+pin	C62.1	passive	+3V3
+pin	C62.2	passive	GND
+pin	C63.1	passive	+3V3
+pin	C63.2	passive	GND
+pin	C64.1	passive	/IO_Banks/VIOB
+pin	C64.2	passive	GND
+pin	C65.1	passive	/IO_Banks/VIOB
+pin	C65.2	passive	GND
+pin	C66.1	passive	/IO_Banks/VIOB
+pin	C66.2	passive	GND
+pin	C67.1	passive	/IO_Banks/VIOB
+pin	C67.2	passive	GND
+pin	C68.1	passive	+3V3
+pin	C68.2	passive	GND
+pin	C69.1	passive	+3V3
+pin	C69.2	passive	GND
+pin	C7.1	passive	+3V3
+pin	C7.2	passive	GND
+pin	C70.1	passive	+3V3
+pin	C70.2	passive	GND
+pin	C71.1	passive	+3V3
+pin	C71.2	passive	GND
+pin	C72.1	passive	/IO_Banks/VIOB
+pin	C72.2	passive	GND
+pin	C73.1	passive	/IO_Banks/VIOB
+pin	C73.2	passive	GND
+pin	C74.1	passive	/IO_Banks/VIOB
+pin	C74.2	passive	GND
+pin	C75.1	passive	/IO_Banks/VIOB
+pin	C75.2	passive	GND
+pin	C76.1	passive	/VCCPLL0
+pin	C76.2	passive	/GNDPLL0
+pin	C77.1	passive	+1V2
+pin	C77.2	passive	GND
+pin	C78.1	passive	/VCCPLL0
+pin	C78.2	passive	/GNDPLL0
+pin	C79.1	passive	/VCCPLL1
+pin	C79.2	passive	/GNDPLL1
+pin	C8.1	passive	/VUSB
+pin	C8.2	passive	GND
+pin	C80.1	passive	/VCCPLL1
+pin	C80.2	passive	/GNDPLL1
+pin	C81.1	passive	+3V3
+pin	C81.2	passive	GND
+pin	C82.1	passive	+5V
+pin	C82.2	passive	GND
+pin	C83.1	passive	/IO_Banks/VIOA
+pin	C83.2	passive	GND
+pin	C84.1	passive	+3V3
+pin	C84.2	passive	GND
+pin	C85.1	passive	+3V3
+pin	C85.2	passive	GND
+pin	C86.1	passive	GND
+pin	C86.2	passive	+5V
+pin	C87.1	passive	+5V
+pin	C87.2	passive	GND
+pin	C88.1	passive	/~{CY_RESET}
+pin	C88.2	passive	GND
+pin	C89.1	passive	/~{MR}
+pin	C89.2	passive	GND
+pin	C9.1	passive	+3V3
+pin	C9.2	passive	GND
+pin	C90.1	passive	GND
+pin	C90.2	passive	Net-(U12-Vbus)
+pin	C91.1	passive	GND
+pin	C91.2	passive	Net-(U21-Vbus)
+pin	C92.1	passive	/IO_Banks/VIO_AUX
+pin	C92.2	passive	GND
+pin	D1.1	passive	GND
+pin	D1.2	passive	Net-(D1-A)
+pin	D10.1	passive	GND
+pin	D10.2	passive	Net-(D10-A)
+pin	D11.1	passive	/IO_Banks/~{SYNC}
+pin	D11.2	passive	GND
+pin	D12.1	passive	Net-(D12-K)
+pin	D12.2	passive	GND
+pin	D13.1	passive	Net-(D13-K)
+pin	D13.2	passive	GND
+pin	D14.1	passive	GND
+pin	D14.2	passive	Net-(D14-A)
+pin	D15.1	passive	GND
+pin	D15.2	passive	Net-(D15-A)
+pin	D16.1	passive	/IO_Banks/IO_Buffer_B/VSENSE
+pin	D16.2	passive	GND
+pin	D17.1	passive	/IO_Banks/IO_Buffer_A/VSENSE
+pin	D17.2	passive	GND
+pin	D18.1	passive	/~{ALERT}
+pin	D18.2	passive	/IO_Banks/IO_Buffer_B/VIO_EN
+pin	D18.3	passive	Net-(U12-~{Alert})
+pin	D19.1	passive	/~{ALERT}
+pin	D19.2	passive	/IO_Banks/IO_Buffer_A/VIO_EN
+pin	D19.3	passive	Net-(U21-~{Alert})
+pin	D2.1	passive	GND
+pin	D2.2	passive	Net-(D2-A)
+pin	D20.1	passive	/IO_Banks/IO_Buffer_B/Z3
+pin	D20.10	power_in	GND
+pin	D20.11	passive	/IO_Banks/IO_Buffer_B/Z0
+pin	D20.12	passive	/IO_Banks/IO_Buffer_B/Z1
+pin	D20.13	passive	/IO_Banks/IO_Buffer_B/Z2
+pin	D20.14	passive	/IO_Banks/IO_Buffer_B/Z3
+pin	D20.2	passive	/IO_Banks/IO_Buffer_B/Z2
+pin	D20.3	passive	/IO_Banks/IO_Buffer_B/Z1
+pin	D20.4	passive	/IO_Banks/IO_Buffer_B/Z0
+pin	D20.5	passive	GND
+pin	D20.6	passive	/IO_Banks/VIOB
+pin	D20.7	passive	/IO_Banks/VIOB
+pin	D20.8	passive	/IO_Banks/VIOB
+pin	D20.9	passive	/IO_Banks/VIOB
+pin	D21.1	passive	/IO_Banks/IO_Buffer_B/Z7
+pin	D21.10	power_in	GND
+pin	D21.11	passive	/IO_Banks/IO_Buffer_B/Z4
+pin	D21.12	passive	/IO_Banks/IO_Buffer_B/Z5
+pin	D21.13	passive	/IO_Banks/IO_Buffer_B/Z6
+pin	D21.14	passive	/IO_Banks/IO_Buffer_B/Z7
+pin	D21.2	passive	/IO_Banks/IO_Buffer_B/Z6
+pin	D21.3	passive	/IO_Banks/IO_Buffer_B/Z5
+pin	D21.4	passive	/IO_Banks/IO_Buffer_B/Z4
+pin	D21.5	passive	GND
+pin	D21.6	passive+no_connect	unconnected-(D21-N{slash}C-Pad6)
+pin	D21.7	passive+no_connect	unconnected-(D21-N{slash}C-Pad7)
+pin	D21.8	passive+no_connect	unconnected-(D21-Ch6-Pad8)
+pin	D21.9	passive+no_connect	unconnected-(D21-Ch5-Pad9)
+pin	D22.1	passive	/IO_Banks/IO_Buffer_A/Z3
+pin	D22.10	power_in	GND
+pin	D22.11	passive	/IO_Banks/IO_Buffer_A/Z0
+pin	D22.12	passive	/IO_Banks/IO_Buffer_A/Z1
+pin	D22.13	passive	/IO_Banks/IO_Buffer_A/Z2
+pin	D22.14	passive	/IO_Banks/IO_Buffer_A/Z3
+pin	D22.2	passive	/IO_Banks/IO_Buffer_A/Z2
+pin	D22.3	passive	/IO_Banks/IO_Buffer_A/Z1
+pin	D22.4	passive	/IO_Banks/IO_Buffer_A/Z0
+pin	D22.5	passive	GND
+pin	D22.6	passive	/IO_Banks/VIOA
+pin	D22.7	passive	/IO_Banks/VIOA
+pin	D22.8	passive	/IO_Banks/VIOA
+pin	D22.9	passive	/IO_Banks/VIOA
+pin	D23.1	passive	/IO_Banks/IO_Buffer_A/Z7
+pin	D23.10	power_in	GND
+pin	D23.11	passive	/IO_Banks/IO_Buffer_A/Z4
+pin	D23.12	passive	/IO_Banks/IO_Buffer_A/Z5
+pin	D23.13	passive	/IO_Banks/IO_Buffer_A/Z6
+pin	D23.14	passive	/IO_Banks/IO_Buffer_A/Z7
+pin	D23.2	passive	/IO_Banks/IO_Buffer_A/Z6
+pin	D23.3	passive	/IO_Banks/IO_Buffer_A/Z5
+pin	D23.4	passive	/IO_Banks/IO_Buffer_A/Z4
+pin	D23.5	passive	GND
+pin	D23.6	passive+no_connect	unconnected-(D23-N{slash}C-Pad6)
+pin	D23.7	passive+no_connect	unconnected-(D23-N{slash}C-Pad7)
+pin	D23.8	passive+no_connect	unconnected-(D23-Ch6-Pad8)
+pin	D23.9	passive+no_connect	unconnected-(D23-Ch5-Pad9)
+pin	D24.1	passive	+3V3
+pin	D24.2	passive	Net-(U7-~{RESET})
+pin	D24.3	passive	/~{CY_RESET}
+pin	D3.1	passive	GND
+pin	D3.2	passive	Net-(D3-A)
+pin	D4.1	passive	GND
+pin	D4.2	passive	Net-(D4-A)
+pin	D5.1	passive	GND
+pin	D5.2	passive	Net-(D5-A)
+pin	D6.1	passive	GND
+pin	D6.2	passive	Net-(D6-A)
+pin	D7.1	passive	GND
+pin	D7.2	passive	Net-(D7-A)
+pin	D8.1	passive	GND
+pin	D8.2	passive	Net-(D8-A)
+pin	D9.1	passive	GND
+pin	D9.2	passive	Net-(D9-A)
+pin	FB1.1	passive	/xVBUS
+pin	FB1.2	passive	/VUSB
+pin	J1.A1	passive	GND
+pin	J1.A12	passive	GND
+pin	J1.A4	passive	/xVBUS
+pin	J1.A5	bidirectional	/CC1
+pin	J1.A6	bidirectional	/USB_P
+pin	J1.A7	bidirectional	/USB_N
+pin	J1.A8	bidirectional+no_connect	unconnected-(J1-SBU1-PadA8)
+pin	J1.A9	passive	/xVBUS
+pin	J1.B1	passive	GND
+pin	J1.B12	passive	GND
+pin	J1.B4	passive	/xVBUS
+pin	J1.B5	bidirectional	/CC2
+pin	J1.B6	bidirectional	/USB_P
+pin	J1.B7	bidirectional	/USB_N
+pin	J1.B8	bidirectional+no_connect	unconnected-(J1-SBU2-PadB8)
+pin	J1.B9	passive	/xVBUS
+pin	J1.S1	passive	/SHLD
+pin	J10.1	passive	GND
+pin	J10.2	passive	Net-(D12-K)
+pin	J10.3	passive	Net-(D13-K)
+pin	J2.1	passive	/IO_Banks/IO_Buffer_A/VSENSE
+pin	J2.10	passive	GND
+pin	J2.11	passive	/IO_Banks/IO_Buffer_A/Z4
+pin	J2.12	passive	GND
+pin	J2.13	passive	/IO_Banks/IO_Buffer_A/Z5
+pin	J2.14	passive	GND
+pin	J2.15	passive	/IO_Banks/IO_Buffer_A/Z6
+pin	J2.16	passive	GND
+pin	J2.17	passive	/IO_Banks/IO_Buffer_A/Z7
+pin	J2.18	passive	GND
+pin	J2.19	passive+no_connect	unconnected-(J2-Pin_19-Pad19)
+pin	J2.2	passive	/IO_Banks/VIOA
+pin	J2.20	passive+no_connect	unconnected-(J2-Pin_20-Pad20)
+pin	J2.3	passive	/IO_Banks/IO_Buffer_A/Z0
+pin	J2.4	passive	GND
+pin	J2.5	passive	/IO_Banks/IO_Buffer_A/Z1
+pin	J2.6	passive	GND
+pin	J2.7	passive	/IO_Banks/IO_Buffer_A/Z2
+pin	J2.8	passive	GND
+pin	J2.9	passive	/IO_Banks/IO_Buffer_A/Z3
+pin	J3.1	passive	/IO_Banks/IO_Buffer_B/VSENSE
+pin	J3.10	passive	GND
+pin	J3.11	passive	/IO_Banks/IO_Buffer_B/Z4
+pin	J3.12	passive	GND
+pin	J3.13	passive	/IO_Banks/IO_Buffer_B/Z5
+pin	J3.14	passive	GND
+pin	J3.15	passive	/IO_Banks/IO_Buffer_B/Z6
+pin	J3.16	passive	GND
+pin	J3.17	passive	/IO_Banks/IO_Buffer_B/Z7
+pin	J3.18	passive	GND
+pin	J3.19	passive+no_connect	unconnected-(J3-Pin_19-Pad19)
+pin	J3.2	passive	/IO_Banks/VIOB
+pin	J3.20	passive+no_connect	unconnected-(J3-Pin_20-Pad20)
+pin	J3.3	passive	/IO_Banks/IO_Buffer_B/Z0
+pin	J3.4	passive	GND
+pin	J3.5	passive	/IO_Banks/IO_Buffer_B/Z1
+pin	J3.6	passive	GND
+pin	J3.7	passive	/IO_Banks/IO_Buffer_B/Z2
+pin	J3.8	passive	GND
+pin	J3.9	passive	/IO_Banks/IO_Buffer_B/Z3
+pin	J4.1	passive	GND
+pin	J4.2	passive	/IO_Banks/~{SYNC}
+pin	J5.1	passive	GND
+pin	J5.10	passive	/IO_Banks/Z12_N
+pin	J5.11	passive	/IO_Banks/Z10_N
+pin	J5.12	passive	GND
+pin	J5.13	passive	GND
+pin	J5.14	passive	/IO_Banks/Z9_N
+pin	J5.15	passive	/IO_Banks/Z8_P
+pin	J5.16	passive	/IO_Banks/Z9_P
+pin	J5.17	passive	/IO_Banks/Z8_N
+pin	J5.18	passive	GND
+pin	J5.19	passive	GND
+pin	J5.2	passive	+3V3
+pin	J5.20	passive	/IO_Banks/Z7_N
+pin	J5.21	passive	/IO_Banks/Z6_P
+pin	J5.22	passive	/IO_Banks/Z7_P
+pin	J5.23	passive	/IO_Banks/Z6_N
+pin	J5.24	passive	GND
+pin	J5.25	passive	GND
+pin	J5.26	passive	/IO_Banks/Z5_N
+pin	J5.27	passive	/IO_Banks/Z3_P
+pin	J5.28	passive	/IO_Banks/Z5_P
+pin	J5.29	passive	/IO_Banks/Z3_N
+pin	J5.3	passive	/IO_Banks/Z11_N
+pin	J5.30	passive	GND
+pin	J5.31	passive	GND
+pin	J5.32	passive	/IO_Banks/Z4_P
+pin	J5.33	passive	/IO_Banks/Z2_N
+pin	J5.34	passive	/IO_Banks/Z4_N
+pin	J5.35	passive	/IO_Banks/Z2_P
+pin	J5.36	passive	GND
+pin	J5.37	passive	GND
+pin	J5.38	passive	/IO_Banks/Z1_N
+pin	J5.39	passive	/IO_Banks/Z0_P
+pin	J5.4	passive	GND
+pin	J5.40	passive	/IO_Banks/Z1_P
+pin	J5.41	passive	/IO_Banks/Z0_N
+pin	J5.42	passive	GND
+pin	J5.43	passive	GND
+pin	J5.44	passive	/IO_Banks/VIO_AUX
+pin	J5.5	passive	/IO_Banks/Z11_P
+pin	J5.6	passive	GND
+pin	J5.7	passive	GND
+pin	J5.8	passive	/IO_Banks/Z12_P
+pin	J5.9	passive	/IO_Banks/Z10_P
+pin	J6.1	passive	/IO_Banks/IO_Buffer_B/Z0
+pin	J6.2	passive	/IO_Banks/IO_Buffer_B/Z1
+pin	J6.3	passive	/IO_Banks/IO_Buffer_B/Z2
+pin	J6.4	passive	/IO_Banks/IO_Buffer_B/Z3
+pin	J6.5	passive	/IO_Banks/IO_Buffer_B/Z4
+pin	J6.6	passive	/IO_Banks/IO_Buffer_B/Z5
+pin	J6.7	passive	/IO_Banks/IO_Buffer_B/Z6
+pin	J6.8	passive	/IO_Banks/IO_Buffer_B/Z7
+pin	J7.1	passive	/IO_Banks/IO_Buffer_B/P0
+pin	J7.2	passive	/IO_Banks/IO_Buffer_B/P1
+pin	J7.3	passive	/IO_Banks/IO_Buffer_B/P2
+pin	J7.4	passive	/IO_Banks/IO_Buffer_B/P3
+pin	J7.5	passive	/IO_Banks/IO_Buffer_B/P4
+pin	J7.6	passive	/IO_Banks/IO_Buffer_B/P5
+pin	J7.7	passive	/IO_Banks/IO_Buffer_B/P6
+pin	J7.8	passive	/IO_Banks/IO_Buffer_B/P7
+pin	J8.1	passive	/IO_Banks/IO_Buffer_A/Z0
+pin	J8.2	passive	/IO_Banks/IO_Buffer_A/Z1
+pin	J8.3	passive	/IO_Banks/IO_Buffer_A/Z2
+pin	J8.4	passive	/IO_Banks/IO_Buffer_A/Z3
+pin	J8.5	passive	/IO_Banks/IO_Buffer_A/Z4
+pin	J8.6	passive	/IO_Banks/IO_Buffer_A/Z5
+pin	J8.7	passive	/IO_Banks/IO_Buffer_A/Z6
+pin	J8.8	passive	/IO_Banks/IO_Buffer_A/Z7
+pin	J9.1	passive	/IO_Banks/IO_Buffer_A/P0
+pin	J9.2	passive	/IO_Banks/IO_Buffer_A/P1
+pin	J9.3	passive	/IO_Banks/IO_Buffer_A/P2
+pin	J9.4	passive	/IO_Banks/IO_Buffer_A/P3
+pin	J9.5	passive	/IO_Banks/IO_Buffer_A/P4
+pin	J9.6	passive	/IO_Banks/IO_Buffer_A/P5
+pin	J9.7	passive	/IO_Banks/IO_Buffer_A/P6
+pin	J9.8	passive	/IO_Banks/IO_Buffer_A/P7
+pin	MK1.1	input	GND
+pin	MK2.1	input	GND
+pin	MK3.1	input	GND
+pin	MK4.1	input	GND
+pin	R1.1	passive	/SDA
+pin	R1.2	passive	+3V3
+pin	R10.1	passive	Net-(U30A-IOT_219)
+pin	R10.2	passive	GND
+pin	R11.1	passive	/IO_Banks/U1
+pin	R11.2	passive	Net-(D6-A)
+pin	R12.1	passive	+3V3
+pin	R12.2	passive	Net-(D1-A)
+pin	R13.1	passive	/LED_CY
+pin	R13.2	passive	Net-(D2-A)
+pin	R14.1	passive	/LED_FPGA
+pin	R14.2	passive	Net-(D3-A)
+pin	R15.1	passive	/LED_ACT
+pin	R15.2	passive	Net-(D4-A)
+pin	R16.1	passive	/LED_ERR
+pin	R16.2	passive	Net-(D5-A)
+pin	R17.1	passive	/~{ALERT}
+pin	R17.2	passive	+3V3
+pin	R18.1	passive	/ENVA
+pin	R18.2	passive	GND
+pin	R19.1	passive	/ENVB
+pin	R19.2	passive	GND
+pin	R2.1	passive	/SCL
+pin	R2.2	passive	+3V3
+pin	R20.1	passive	/IO_Banks/U2
+pin	R20.2	passive	Net-(D7-A)
+pin	R21.1	passive	/IO_Banks/U3
+pin	R21.2	passive	Net-(D8-A)
+pin	R22.1	passive	/IO_Banks/U4
+pin	R22.2	passive	Net-(D9-A)
+pin	R23.1	passive	/IO_Banks/U5
+pin	R23.2	passive	Net-(D10-A)
+pin	R24.1	passive	/IO_Banks/IO_Buffer_B/ISNS_H
+pin	R24.2	passive	Net-(U12-Vin+)
+pin	R25.1	passive	/IO_Banks/VIOB
+pin	R25.2	passive	Net-(U12-Vin-)
+pin	R26.1	passive	/IO_Banks/IO_Buffer_B/VIO_EN
+pin	R26.2	passive	/ENVB
+pin	R27.1	passive	/IO_Banks/IO_Buffer_B/VDAC
+pin	R27.2	passive	/IO_Banks/IO_Buffer_B/VFB
+pin	R28.1	passive	/IO_Banks/IO_Buffer_B/VFB
+pin	R28.2	passive	/IO_Banks/VIOB
+pin	R29.1	passive	GND
+pin	R29.2	passive	/IO_Banks/IO_Buffer_B/VFB
+pin	R3.1	passive	/SHLD
+pin	R3.2	passive	GND
+pin	R30.1	passive	/IO_Banks/IO_Buffer_A/ISNS_H
+pin	R30.2	passive	Net-(U21-Vin+)
+pin	R31.1	passive	/VCCPLL0
+pin	R31.2	passive	+1V2
+pin	R32.1	passive	/VCCPLL1
+pin	R32.2	passive	+1V2
+pin	R33.1	passive	/IO_Banks/IO_Buffer_A/VDAC
+pin	R33.2	passive	/IO_Banks/IO_Buffer_A/VFB
+pin	R34.1	passive	/IO_Banks/IO_Buffer_A/VFB
+pin	R34.2	passive	/IO_Banks/VIOA
+pin	R35.1	passive	GND
+pin	R35.2	passive	/IO_Banks/IO_Buffer_A/VFB
+pin	R36.1	passive	Net-(U5-~{RESET})
+pin	R36.2	passive	+3V3
+pin	R37.1	passive	Net-(U19-~{RESET})
+pin	R37.2	passive	+3V3
+pin	R38.1	passive	/IO_Banks/~{SYNC}
+pin	R38.2	passive	Net-(U32-B)
+pin	R39.1	passive	Net-(D12-K)
+pin	R39.2	passive	Net-(U30A-IOT_170)
+pin	R4.1	passive	+3V3
+pin	R4.2	passive	Net-(R4-Pad2)
+pin	R40.1	passive	Net-(U3-A1)
+pin	R40.2	passive	+3V3
+pin	R41.1	passive	GND
+pin	R41.2	passive	/IO_Banks/VIOB
+pin	R42.1	passive	GND
+pin	R42.2	passive	/IO_Banks/VIOA
+pin	R43.1	passive	Net-(D13-K)
+pin	R43.2	passive	Net-(U30A-IOT_172)
+pin	R44.1	passive	/IO_Banks/~{SYNC}
+pin	R44.2	passive	+3V3
+pin	R45.1	passive	Net-(U32-A)
+pin	R45.2	passive	Net-(U30A-IOT_168)
+pin	R46.1	passive	/ENVB
+pin	R46.2	passive	Net-(D14-A)
+pin	R47.1	passive	/ENVA
+pin	R47.2	passive	Net-(D15-A)
+pin	R48.1	passive	/IO_Banks/IO_Buffer_B/ISNS_H
+pin	R48.2	passive	/IO_Banks/VIOB
+pin	R49.1	passive	/IO_Banks/IO_Buffer_A/ISNS_H
+pin	R49.2	passive	/IO_Banks/VIOA
+pin	R5.1	passive	Net-(R4-Pad2)
+pin	R5.2	passive	/~{CY_RESET}
+pin	R50.1	passive	/IO_Banks/IO_Buffer_B/ISNS_H
+pin	R50.2	passive	/IO_Banks/VIOB
+pin	R51.1	passive	/IO_Banks/IO_Buffer_A/ISNS_H
+pin	R51.2	passive	/IO_Banks/VIOA
+pin	R52.1	passive	GND
+pin	R52.2	passive	/CC2
+pin	R53.1	passive	GND
+pin	R53.2	passive	/CC1
+pin	R54.1	passive	/IO_Banks/VIOA
+pin	R54.2	passive	Net-(U21-Vin-)
+pin	R55.1	passive	/IO_Banks/IO_Buffer_A/VIO_EN
+pin	R55.2	passive	/ENVA
+pin	R56.1	passive	Net-(U31-OUT)
+pin	R56.2	passive	/IO_Banks/IO_Buffer_A/ISNS_H
+pin	R57.1	passive	GND
+pin	R57.2	passive	/IO_Banks/VIOB
+pin	R58.1	passive	GND
+pin	R58.2	passive	/IO_Banks/VIOA
+pin	R59.1	passive	Net-(U12-Vbus)
+pin	R59.2	passive	/IO_Banks/IO_Buffer_B/VSENSE
+pin	R6.1	passive	Net-(U14-OUT)
+pin	R6.2	passive	/IO_Banks/IO_Buffer_B/ISNS_H
+pin	R60.1	passive	Net-(U21-Vbus)
+pin	R60.2	passive	/IO_Banks/IO_Buffer_A/VSENSE
+pin	R7.1	passive	Net-(U14-OUT)
+pin	R7.2	passive	/IO_Banks/IO_Buffer_B/ISNS_H
+pin	R8.1	passive	Net-(U31-OUT)
+pin	R8.2	passive	/IO_Banks/IO_Buffer_A/ISNS_H
+pin	R9.1	passive	GND
+pin	R9.2	passive	/~{FPGA_RESET}
+pin	RN1.1	passive	/IO_Banks/QB0
+pin	RN1.2	passive	/IO_Banks/QB1
+pin	RN1.3	passive	/IO_Banks/QB2
+pin	RN1.4	passive	/IO_Banks/QB3
+pin	RN1.5	passive	/IO_Banks/IO_Buffer_B/X3
+pin	RN1.6	passive	/IO_Banks/IO_Buffer_B/X2
+pin	RN1.7	passive	/IO_Banks/IO_Buffer_B/X1
+pin	RN1.8	passive	/IO_Banks/IO_Buffer_B/X0
+pin	RN10.1	passive	/IO_Banks/IO_Buffer_A/Y4
+pin	RN10.2	passive	/IO_Banks/IO_Buffer_A/Y5
+pin	RN10.3	passive	/IO_Banks/IO_Buffer_A/Y6
+pin	RN10.4	passive	/IO_Banks/IO_Buffer_A/Y7
+pin	RN10.5	passive	/IO_Banks/IO_Buffer_A/Z7
+pin	RN10.6	passive	/IO_Banks/IO_Buffer_A/Z6
+pin	RN10.7	passive	/IO_Banks/IO_Buffer_A/Z5
+pin	RN10.8	passive	/IO_Banks/IO_Buffer_A/Z4
+pin	RN11.1	passive	/IO_Banks/IO_Buffer_A/Z3
+pin	RN11.2	passive	/IO_Banks/IO_Buffer_A/Z2
+pin	RN11.3	passive	/IO_Banks/IO_Buffer_A/Z1
+pin	RN11.4	passive	/IO_Banks/IO_Buffer_A/Z0
+pin	RN11.5	passive	/IO_Banks/IO_Buffer_A/P0
+pin	RN11.6	passive	/IO_Banks/IO_Buffer_A/P1
+pin	RN11.7	passive	/IO_Banks/IO_Buffer_A/P2
+pin	RN11.8	passive	/IO_Banks/IO_Buffer_A/P3
+pin	RN12.1	passive	/IO_Banks/IO_Buffer_A/Z7
+pin	RN12.2	passive	/IO_Banks/IO_Buffer_A/Z6
+pin	RN12.3	passive	/IO_Banks/IO_Buffer_A/Z5
+pin	RN12.4	passive	/IO_Banks/IO_Buffer_A/Z4
+pin	RN12.5	passive	/IO_Banks/IO_Buffer_A/P4
+pin	RN12.6	passive	/IO_Banks/IO_Buffer_A/P5
+pin	RN12.7	passive	/IO_Banks/IO_Buffer_A/P6
+pin	RN12.8	passive	/IO_Banks/IO_Buffer_A/P7
+pin	RN2.1	passive	/IO_Banks/QB4
+pin	RN2.2	passive	/IO_Banks/QB5
+pin	RN2.3	passive	/IO_Banks/QB6
+pin	RN2.4	passive	/IO_Banks/QB7
+pin	RN2.5	passive	/IO_Banks/IO_Buffer_B/X7
+pin	RN2.6	passive	/IO_Banks/IO_Buffer_B/X6
+pin	RN2.7	passive	/IO_Banks/IO_Buffer_B/X5
+pin	RN2.8	passive	/IO_Banks/IO_Buffer_B/X4
+pin	RN3.1	passive	/IO_Banks/IO_Buffer_B/Y0
+pin	RN3.2	passive	/IO_Banks/IO_Buffer_B/Y1
+pin	RN3.3	passive	/IO_Banks/IO_Buffer_B/Y2
+pin	RN3.4	passive	/IO_Banks/IO_Buffer_B/Y3
+pin	RN3.5	passive	/IO_Banks/IO_Buffer_B/Z3
+pin	RN3.6	passive	/IO_Banks/IO_Buffer_B/Z2
+pin	RN3.7	passive	/IO_Banks/IO_Buffer_B/Z1
+pin	RN3.8	passive	/IO_Banks/IO_Buffer_B/Z0
+pin	RN4.1	passive	/IO_Banks/IO_Buffer_B/Y4
+pin	RN4.2	passive	/IO_Banks/IO_Buffer_B/Y5
+pin	RN4.3	passive	/IO_Banks/IO_Buffer_B/Y6
+pin	RN4.4	passive	/IO_Banks/IO_Buffer_B/Y7
+pin	RN4.5	passive	/IO_Banks/IO_Buffer_B/Z7
+pin	RN4.6	passive	/IO_Banks/IO_Buffer_B/Z6
+pin	RN4.7	passive	/IO_Banks/IO_Buffer_B/Z5
+pin	RN4.8	passive	/IO_Banks/IO_Buffer_B/Z4
+pin	RN5.1	passive	/IO_Banks/IO_Buffer_B/Z3
+pin	RN5.2	passive	/IO_Banks/IO_Buffer_B/Z2
+pin	RN5.3	passive	/IO_Banks/IO_Buffer_B/Z1
+pin	RN5.4	passive	/IO_Banks/IO_Buffer_B/Z0
+pin	RN5.5	passive	/IO_Banks/IO_Buffer_B/P0
+pin	RN5.6	passive	/IO_Banks/IO_Buffer_B/P1
+pin	RN5.7	passive	/IO_Banks/IO_Buffer_B/P2
+pin	RN5.8	passive	/IO_Banks/IO_Buffer_B/P3
+pin	RN6.1	passive	/IO_Banks/IO_Buffer_B/Z7
+pin	RN6.2	passive	/IO_Banks/IO_Buffer_B/Z6
+pin	RN6.3	passive	/IO_Banks/IO_Buffer_B/Z5
+pin	RN6.4	passive	/IO_Banks/IO_Buffer_B/Z4
+pin	RN6.5	passive	/IO_Banks/IO_Buffer_B/P4
+pin	RN6.6	passive	/IO_Banks/IO_Buffer_B/P5
+pin	RN6.7	passive	/IO_Banks/IO_Buffer_B/P6
+pin	RN6.8	passive	/IO_Banks/IO_Buffer_B/P7
+pin	RN7.1	passive	/IO_Banks/QA0
+pin	RN7.2	passive	/IO_Banks/QA1
+pin	RN7.3	passive	/IO_Banks/QA2
+pin	RN7.4	passive	/IO_Banks/QA3
+pin	RN7.5	passive	/IO_Banks/IO_Buffer_A/X3
+pin	RN7.6	passive	/IO_Banks/IO_Buffer_A/X2
+pin	RN7.7	passive	/IO_Banks/IO_Buffer_A/X1
+pin	RN7.8	passive	/IO_Banks/IO_Buffer_A/X0
+pin	RN8.1	passive	/IO_Banks/QA4
+pin	RN8.2	passive	/IO_Banks/QA5
+pin	RN8.3	passive	/IO_Banks/QA6
+pin	RN8.4	passive	/IO_Banks/QA7
+pin	RN8.5	passive	/IO_Banks/IO_Buffer_A/X7
+pin	RN8.6	passive	/IO_Banks/IO_Buffer_A/X6
+pin	RN8.7	passive	/IO_Banks/IO_Buffer_A/X5
+pin	RN8.8	passive	/IO_Banks/IO_Buffer_A/X4
+pin	RN9.1	passive	/IO_Banks/IO_Buffer_A/Y0
+pin	RN9.2	passive	/IO_Banks/IO_Buffer_A/Y1
+pin	RN9.3	passive	/IO_Banks/IO_Buffer_A/Y2
+pin	RN9.4	passive	/IO_Banks/IO_Buffer_A/Y3
+pin	RN9.5	passive	/IO_Banks/IO_Buffer_A/Z3
+pin	RN9.6	passive	/IO_Banks/IO_Buffer_A/Z2
+pin	RN9.7	passive	/IO_Banks/IO_Buffer_A/Z1
+pin	RN9.8	passive	/IO_Banks/IO_Buffer_A/Z0
+pin	SW1.1	passive	GND
+pin	SW1.2	passive	/~{MR}
+pin	SW1.3	passive+no_connect	/SWSH
+pin	TP1.1	passive	+5V
+pin	TP10.1	passive	/SDA
+pin	TP11.1	passive	/SCL
+pin	TP12.1	passive	GND
+pin	TP13.1	passive	/xVBUS
+pin	TP14.1	passive	GND
+pin	TP15.1	passive	/USB_P
+pin	TP16.1	passive	/USB_N
+pin	TP17.1	passive	+1V2
+pin	TP18.1	passive	/IO_Banks/IO_Buffer_B/VDAC
+pin	TP19.1	passive	/IO_Banks/IO_Buffer_A/VDAC
+pin	TP2.1	passive	+1V2
+pin	TP3.1	passive	+3V3
+pin	TP4.1	passive	/SDA
+pin	TP5.1	passive	/SCL
+pin	TP6.1	passive	/CLKREF
+pin	TP7.1	passive	/CLKIF
+pin	TP8.1	passive	+5V
+pin	TP9.1	passive	+3V3
+pin	U1.1	input	/RD
+pin	U1.10	passive	GND
+pin	U1.11	power_in	+3V3
+pin	U1.12	power_in	GND
+pin	U1.13	bidirectional	/CLKIF
+pin	U1.14	input	GND
+pin	U1.15	input	/SCL
+pin	U1.16	bidirectional	/SDA
+pin	U1.17	passive	+3V3
+pin	U1.18	bidirectional	/D0
+pin	U1.19	bidirectional	/D1
+pin	U1.2	input	/WR
+pin	U1.20	bidirectional	/D2
+pin	U1.21	bidirectional	/D3
+pin	U1.22	bidirectional	/D4
+pin	U1.23	bidirectional	/D5
+pin	U1.24	bidirectional	/D6
+pin	U1.25	bidirectional	/D7
+pin	U1.26	passive	GND
+pin	U1.27	passive	+3V3
+pin	U1.28	passive	GND
+pin	U1.29	output	/FLAGA
+pin	U1.3	power_in	+3V3
+pin	U1.30	output	/FLAGB
+pin	U1.31	output	/FLAGC
+pin	U1.32	passive	+3V3
+pin	U1.33	bidirectional	/~{ALERT}
+pin	U1.34	bidirectional	/~{FPGA_RESET}
+pin	U1.35	bidirectional	/OE
+pin	U1.36	bidirectional	/FPGA_DONE
+pin	U1.37	bidirectional	/A0
+pin	U1.38	bidirectional	/A1
+pin	U1.39	bidirectional	/PKTEND
+pin	U1.4	output	/XTALOUT
+pin	U1.40	bidirectional	/FLAGD
+pin	U1.41	passive	GND
+pin	U1.42	input	/~{CY_RESET}
+pin	U1.43	passive	+3V3
+pin	U1.44	input	+3V3
+pin	U1.45	bidirectional	/ENVA
+pin	U1.46	bidirectional+no_connect	unconnected-(U1-PD1{slash}FD9-Pad46)
+pin	U1.47	bidirectional	/LED_CY
+pin	U1.48	bidirectional	/LED_FPGA
+pin	U1.49	bidirectional	/LED_ACT
+pin	U1.5	input	/XTALIN
+pin	U1.50	bidirectional	/LED_ERR
+pin	U1.51	bidirectional	/ENVB
+pin	U1.52	bidirectional+no_connect	unconnected-(U1-PD7{slash}FD15-Pad52)
+pin	U1.53	passive	GND
+pin	U1.54	output	/CLKREF
+pin	U1.55	passive	+3V3
+pin	U1.56	passive	GND
+pin	U1.57	input	GND
+pin	U1.6	power_in	GND
+pin	U1.7	passive	+3V3
+pin	U1.8	bidirectional	/USB_P
+pin	U1.9	bidirectional	/USB_N
+pin	U10.1	power_in	+3V3
+pin	U10.2	power_in	GND
+pin	U10.3	bidirectional	/IO_Banks/IO_Buffer_A/X6
+pin	U10.4	bidirectional	/IO_Banks/IO_Buffer_A/Y6
+pin	U10.5	input	/IO_Banks/DA6
+pin	U10.6	power_in	/IO_Banks/VIOA
+pin	U11.1	power_in	+3V3
+pin	U11.2	power_in	GND
+pin	U11.3	bidirectional	/IO_Banks/IO_Buffer_A/X1
+pin	U11.4	bidirectional	/IO_Banks/IO_Buffer_A/Y1
+pin	U11.5	input	/IO_Banks/DA1
+pin	U11.6	power_in	/IO_Banks/VIOA
+pin	U12.1	input	GND
+pin	U12.10	input	Net-(U12-Vin+)
+pin	U12.2	input	+3V3
+pin	U12.3	open_collector	Net-(U12-~{Alert})
+pin	U12.4	bidirectional	/SDA
+pin	U12.5	input	/SCL
+pin	U12.6	power_in	+3V3
+pin	U12.7	power_in	GND
+pin	U12.8	input	Net-(U12-Vbus)
+pin	U12.9	input	Net-(U12-Vin-)
+pin	U13.1	output	/IO_Banks/IO_Buffer_B/VDAC
+pin	U13.2	power_in	+3V3
+pin	U13.3	power_in	GND
+pin	U13.4	bidirectional	/SDA
+pin	U13.5	input	/SCL
+pin	U13.6	input	GND
+pin	U14.1	power_in	+5V
+pin	U14.2	power_in	GND
+pin	U14.3	input	/IO_Banks/IO_Buffer_B/VIO_EN
+pin	U14.4	input	/IO_Banks/IO_Buffer_B/VFB
+pin	U14.5	power_out	Net-(U14-OUT)
+pin	U15.1	input	/VUSB
+pin	U15.2	power_in	GND
+pin	U15.3	power_in	/VUSB
+pin	U15.4	passive	+5V
+pin	U15.5	passive	/USB_N
+pin	U15.6	passive	/USB_P
+pin	U16.1	power_in	+3V3
+pin	U16.2	power_in	GND
+pin	U16.3	bidirectional	/IO_Banks/IO_Buffer_A/X3
+pin	U16.4	bidirectional	/IO_Banks/IO_Buffer_A/Y3
+pin	U16.5	input	/IO_Banks/DA3
+pin	U16.6	power_in	/IO_Banks/VIOA
+pin	U17.1	power_in	+3V3
+pin	U17.2	power_in	GND
+pin	U17.3	bidirectional	/IO_Banks/IO_Buffer_A/X5
+pin	U17.4	bidirectional	/IO_Banks/IO_Buffer_A/Y5
+pin	U17.5	input	/IO_Banks/DA5
+pin	U17.6	power_in	/IO_Banks/VIOA
+pin	U18.1	power_in	+3V3
+pin	U18.2	power_in	GND
+pin	U18.3	bidirectional	/IO_Banks/IO_Buffer_A/X7
+pin	U18.4	bidirectional	/IO_Banks/IO_Buffer_A/Y7
+pin	U18.5	input	/IO_Banks/DA7
+pin	U18.6	power_in	/IO_Banks/VIOA
+pin	U19.1	power_in	+3V3
+pin	U19.10	bidirectional	/IO_Banks/IO_Buffer_A/P5
+pin	U19.11	bidirectional	/IO_Banks/IO_Buffer_A/P6
+pin	U19.12	bidirectional	/IO_Banks/IO_Buffer_A/P7
+pin	U19.13	open_collector+no_connect	unconnected-(U19-~{INT}-Pad13)
+pin	U19.14	input	/SCL
+pin	U19.15	bidirectional	/SDA
+pin	U19.16	power_in	/IO_Banks/VIOA
+pin	U19.2	input	GND
+pin	U19.3	input	Net-(U19-~{RESET})
+pin	U19.4	bidirectional	/IO_Banks/IO_Buffer_A/P0
+pin	U19.5	bidirectional	/IO_Banks/IO_Buffer_A/P1
+pin	U19.6	bidirectional	/IO_Banks/IO_Buffer_A/P2
+pin	U19.7	bidirectional	/IO_Banks/IO_Buffer_A/P3
+pin	U19.8	power_in	GND
+pin	U19.9	bidirectional	/IO_Banks/IO_Buffer_A/P4
+pin	U2.1	no_connect	unconnected-(U2-NC-Pad1)
+pin	U2.2	input	+3V3
+pin	U2.3	input+no_connect	unconnected-(U2-A2-Pad3)
+pin	U2.4	power_in	GND
+pin	U2.5	bidirectional	/SDA
+pin	U2.6	input	/SCL
+pin	U2.7	input+no_connect	unconnected-(U2-WP-Pad7)
+pin	U2.8	power_in	+3V3
+pin	U20.1	output	/IO_Banks/IO_Buffer_A/VDAC
+pin	U20.2	power_in	+3V3
+pin	U20.3	power_in	GND
+pin	U20.4	bidirectional	/SDA
+pin	U20.5	input	/SCL
+pin	U20.6	input	+3V3
+pin	U21.1	input	GND
+pin	U21.10	input	Net-(U21-Vin+)
+pin	U21.2	input	GND
+pin	U21.3	open_collector	Net-(U21-~{Alert})
+pin	U21.4	bidirectional	/SDA
+pin	U21.5	input	/SCL
+pin	U21.6	power_in	+3V3
+pin	U21.7	power_in	GND
+pin	U21.8	input	Net-(U21-Vbus)
+pin	U21.9	input	Net-(U21-Vin-)
+pin	U22.1	power_in	+3V3
+pin	U22.2	power_in	GND
+pin	U22.3	bidirectional	/IO_Banks/IO_Buffer_B/X0
+pin	U22.4	bidirectional	/IO_Banks/IO_Buffer_B/Y0
+pin	U22.5	input	/IO_Banks/DB0
+pin	U22.6	power_in	/IO_Banks/VIOB
+pin	U23.1	power_in	+3V3
+pin	U23.2	power_in	GND
+pin	U23.3	bidirectional	/IO_Banks/IO_Buffer_B/X2
+pin	U23.4	bidirectional	/IO_Banks/IO_Buffer_B/Y2
+pin	U23.5	input	/IO_Banks/DB2
+pin	U23.6	power_in	/IO_Banks/VIOB
+pin	U24.1	power_in	+3V3
+pin	U24.2	power_in	GND
+pin	U24.3	bidirectional	/IO_Banks/IO_Buffer_B/X4
+pin	U24.4	bidirectional	/IO_Banks/IO_Buffer_B/Y4
+pin	U24.5	input	/IO_Banks/DB4
+pin	U24.6	power_in	/IO_Banks/VIOB
+pin	U25.1	power_in	+3V3
+pin	U25.2	power_in	GND
+pin	U25.3	bidirectional	/IO_Banks/IO_Buffer_B/X6
+pin	U25.4	bidirectional	/IO_Banks/IO_Buffer_B/Y6
+pin	U25.5	input	/IO_Banks/DB6
+pin	U25.6	power_in	/IO_Banks/VIOB
+pin	U26.1	power_in	+3V3
+pin	U26.2	power_in	GND
+pin	U26.3	bidirectional	/IO_Banks/IO_Buffer_B/X1
+pin	U26.4	bidirectional	/IO_Banks/IO_Buffer_B/Y1
+pin	U26.5	input	/IO_Banks/DB1
+pin	U26.6	power_in	/IO_Banks/VIOB
+pin	U27.1	power_in	+3V3
+pin	U27.2	power_in	GND
+pin	U27.3	bidirectional	/IO_Banks/IO_Buffer_B/X3
+pin	U27.4	bidirectional	/IO_Banks/IO_Buffer_B/Y3
+pin	U27.5	input	/IO_Banks/DB3
+pin	U27.6	power_in	/IO_Banks/VIOB
+pin	U28.1	power_in	+3V3
+pin	U28.2	power_in	GND
+pin	U28.3	bidirectional	/IO_Banks/IO_Buffer_B/X5
+pin	U28.4	bidirectional	/IO_Banks/IO_Buffer_B/Y5
+pin	U28.5	input	/IO_Banks/DB5
+pin	U28.6	power_in	/IO_Banks/VIOB
+pin	U29.1	power_in	+3V3
+pin	U29.2	power_in	GND
+pin	U29.3	bidirectional	/IO_Banks/IO_Buffer_B/X7
+pin	U29.4	bidirectional	/IO_Banks/IO_Buffer_B/Y7
+pin	U29.5	input	/IO_Banks/DB7
+pin	U29.6	power_in	/IO_Banks/VIOB
+pin	U3.1	input	+3V3
+pin	U3.2	input	Net-(U3-A1)
+pin	U3.3	input+no_connect	unconnected-(U3-A2-Pad3)
+pin	U3.4	power_in	GND
+pin	U3.5	bidirectional	/SDA
+pin	U3.6	input	/SCL
+pin	U3.7	input+no_connect	unconnected-(U3-WP-Pad7)
+pin	U3.8	power_in	+3V3
+pin	U30.A1	bidirectional	/IO_Banks/QA0
+pin	U30.A10	bidirectional	Net-(U30A-IOT_170)
+pin	U30.A11	bidirectional	Net-(U30A-IOT_168)
+pin	U30.A2	bidirectional	/IO_Banks/QA1
+pin	U30.A3	bidirectional	/IO_Banks/QA3
+pin	U30.A4	bidirectional	/IO_Banks/QA5
+pin	U30.A5	bidirectional	/IO_Banks/QA7
+pin	U30.A6	bidirectional	/IO_Banks/QA6
+pin	U30.A7	bidirectional	/IO_Banks/DA3
+pin	U30.A8	bidirectional	/IO_Banks/DA5
+pin	U30.A9	bidirectional	/IO_Banks/DA7
+pin	U30.B1	bidirectional	/IO_Banks/Z0_P
+pin	U30.B10	power_in+no_connect	unconnected-(U30E-VPP_FAST-PadB10)
+pin	U30.B11	bidirectional	/IO_Banks/QB0
+pin	U30.B2	bidirectional	/IO_Banks/Z0_N
+pin	U30.B3	bidirectional	/IO_Banks/QA2
+pin	U30.B4	bidirectional	Net-(U30A-IOT_219)
+pin	U30.B5	bidirectional	/IO_Banks/QA4
+pin	U30.B6	bidirectional	/IO_Banks/QA4
+pin	U30.B7	bidirectional	/IO_Banks/QA6
+pin	U30.B8	bidirectional	/IO_Banks/DA4
+pin	U30.B9	bidirectional	/IO_Banks/DA6
+pin	U30.C1	bidirectional	/IO_Banks/Z2_N
+pin	U30.C10	power_in	+3V3
+pin	U30.C11	bidirectional	/IO_Banks/QB1
+pin	U30.C2	bidirectional	/IO_Banks/Z2_P
+pin	U30.C3	bidirectional	/IO_Banks/Z1_N
+pin	U30.C4	bidirectional	/IO_Banks/Z1_P
+pin	U30.C5	power_in	/GNDPLL1
+pin	U30.C6	power_in	/VCCPLL1
+pin	U30.C7	bidirectional	/IO_Banks/DA0
+pin	U30.C8	bidirectional	/IO_Banks/DA1
+pin	U30.C9	bidirectional	Net-(U30A-IOT_172)
+pin	U30.D1	bidirectional	/IO_Banks/Z3_N
+pin	U30.D10	bidirectional	/IO_Banks/QB2
+pin	U30.D11	bidirectional	/IO_Banks/QB3
+pin	U30.D2	bidirectional	/IO_Banks/Z4_P
+pin	U30.D3	bidirectional	/IO_Banks/Z4_N
+pin	U30.D4	passive	+1V2
+pin	U30.D5	bidirectional	/CLKREF
+pin	U30.D6	power_in	+3V3
+pin	U30.D7	bidirectional	/IO_Banks/DA2
+pin	U30.D8	power_in	+1V2
+pin	U30.D9	bidirectional	/IO_Banks/U4
+pin	U30.E1	bidirectional	/IO_Banks/Z3_P
+pin	U30.E10	bidirectional	/IO_Banks/QB4
+pin	U30.E11	bidirectional	/IO_Banks/QB5
+pin	U30.E2	bidirectional	/IO_Banks/Z5_P
+pin	U30.E3	bidirectional	/IO_Banks/Z5_N
+pin	U30.E4	power_in	/IO_Banks/VIO_AUX
+pin	U30.E5	power_in	GND
+pin	U30.E6	passive	GND
+pin	U30.E7	passive	GND
+pin	U30.E8	bidirectional	/IO_Banks/U5
+pin	U30.E9	bidirectional	/IO_Banks/U3
+pin	U30.F1	bidirectional	/IO_Banks/Z6_P
+pin	U30.F10	bidirectional	/IO_Banks/QB7
+pin	U30.F11	bidirectional	/IO_Banks/QB6
+pin	U30.F2	bidirectional	/IO_Banks/Z6_N
+pin	U30.F3	bidirectional	/IO_Banks/Z7_N
+pin	U30.F4	bidirectional	/IO_Banks/Z7_P
+pin	U30.F5	passive	GND
+pin	U30.F6	passive	GND
+pin	U30.F7	passive	GND
+pin	U30.F8	power_in	+3V3
+pin	U30.F9	bidirectional	/IO_Banks/DB0
+pin	U30.G1	bidirectional	/IO_Banks/Z8_P
+pin	U30.G10	bidirectional	/IO_Banks/DB2
+pin	U30.G11	bidirectional	/IO_Banks/DB1
+pin	U30.G2	bidirectional	/IO_Banks/Z8_N
+pin	U30.G3	bidirectional	/IO_Banks/Z9_P
+pin	U30.G4	passive	/IO_Banks/VIO_AUX
+pin	U30.G5	passive	GND
+pin	U30.G6	passive	GND
+pin	U30.G7	passive	GND
+pin	U30.G8	bidirectional	/IO_Banks/U2
+pin	U30.G9	bidirectional	/IO_Banks/U1
+pin	U30.H1	bidirectional	/IO_Banks/Z10_P
+pin	U30.H10	bidirectional	/IO_Banks/DB4
+pin	U30.H11	bidirectional	/IO_Banks/DB3
+pin	U30.H2	bidirectional	/IO_Banks/Z10_N
+pin	U30.H3	bidirectional	/IO_Banks/Z9_N
+pin	U30.H4	passive	+1V2
+pin	U30.H5	passive	GND
+pin	U30.H6	power_in	+3V3
+pin	U30.H7	bidirectional	/D0
+pin	U30.H8	passive	+1V2
+pin	U30.H9	bidirectional	/SCL
+pin	U30.J1	bidirectional	/IO_Banks/Z11_P
+pin	U30.J10	bidirectional	/IO_Banks/DB6
+pin	U30.J11	bidirectional	/IO_Banks/DB5
+pin	U30.J2	bidirectional	/IO_Banks/Z12_N
+pin	U30.J3	bidirectional	/FLAGD
+pin	U30.J4	bidirectional	/WR
+pin	U30.J5	bidirectional	/RD
+pin	U30.J6	power_in	/VCCPLL0
+pin	U30.J7	bidirectional	/D1
+pin	U30.J8	bidirectional	/SDA
+pin	U30.J9	bidirectional	/D2
+pin	U30.K1	bidirectional	/IO_Banks/Z11_N
+pin	U30.K10	bidirectional	/D3
+pin	U30.K11	bidirectional	/IO_Banks/DB7
+pin	U30.K2	bidirectional	/IO_Banks/Z12_P
+pin	U30.K3	bidirectional	/A0
+pin	U30.K4	bidirectional	/~{ALERT}
+pin	U30.K5	bidirectional	/FLAGB
+pin	U30.K6	bidirectional	/CLKIF
+pin	U30.K7	bidirectional	/D7
+pin	U30.K8	open_collector	/FPGA_DONE
+pin	U30.K9	bidirectional	/D5
+pin	U30.L1	bidirectional	/PKTEND
+pin	U30.L10	bidirectional	/D4
+pin	U30.L11	power_in	+3V3
+pin	U30.L2	bidirectional	/A1
+pin	U30.L3	bidirectional	/OE
+pin	U30.L4	bidirectional	/FLAGC
+pin	U30.L5	bidirectional	/CLKREF
+pin	U30.L6	power_in	/GNDPLL0
+pin	U30.L7	bidirectional	/FLAGA
+pin	U30.L8	bidirectional	/D6
+pin	U30.L9	input	/~{FPGA_RESET}
+pin	U31.1	power_in	+5V
+pin	U31.2	power_in	GND
+pin	U31.3	input	/IO_Banks/IO_Buffer_A/VIO_EN
+pin	U31.4	input	/IO_Banks/IO_Buffer_A/VFB
+pin	U31.5	power_out	Net-(U31-OUT)
+pin	U32.1	power_in	+3V3
+pin	U32.2	power_in	GND
+pin	U32.3	bidirectional	Net-(U32-A)
+pin	U32.4	bidirectional	Net-(U32-B)
+pin	U32.5	input	Net-(U30A-IOT_219)
+pin	U32.6	power_in	+3V3
+pin	U36.1	power_out	+1V2
+pin	U36.2	passive	+1V2
+pin	U36.3	power_in	GND
+pin	U36.4	input	+5V
+pin	U36.5	passive	+5V
+pin	U36.6	power_in	+5V
+pin	U36.7	power_in	GND
+pin	U4.1	power_in	+3V3
+pin	U4.2	power_in	GND
+pin	U4.3	bidirectional	/IO_Banks/IO_Buffer_A/X0
+pin	U4.4	bidirectional	/IO_Banks/IO_Buffer_A/Y0
+pin	U4.5	input	/IO_Banks/DA0
+pin	U4.6	power_in	/IO_Banks/VIOA
+pin	U5.1	power_in	+3V3
+pin	U5.10	bidirectional	/IO_Banks/IO_Buffer_B/P5
+pin	U5.11	bidirectional	/IO_Banks/IO_Buffer_B/P6
+pin	U5.12	bidirectional	/IO_Banks/IO_Buffer_B/P7
+pin	U5.13	open_collector+no_connect	unconnected-(U5-~{INT}-Pad13)
+pin	U5.14	input	/SCL
+pin	U5.15	bidirectional	/SDA
+pin	U5.16	power_in	/IO_Banks/VIOB
+pin	U5.2	input	/IO_Banks/VIOB
+pin	U5.3	input	Net-(U5-~{RESET})
+pin	U5.4	bidirectional	/IO_Banks/IO_Buffer_B/P0
+pin	U5.5	bidirectional	/IO_Banks/IO_Buffer_B/P1
+pin	U5.6	bidirectional	/IO_Banks/IO_Buffer_B/P2
+pin	U5.7	bidirectional	/IO_Banks/IO_Buffer_B/P3
+pin	U5.8	power_in	GND
+pin	U5.9	bidirectional	/IO_Banks/IO_Buffer_B/P4
+pin	U6.1	power_in	+3V3
+pin	U6.2	power_in	GND
+pin	U6.3	bidirectional	/IO_Banks/IO_Buffer_A/X2
+pin	U6.4	bidirectional	/IO_Banks/IO_Buffer_A/Y2
+pin	U6.5	input	/IO_Banks/DA2
+pin	U6.6	power_in	/IO_Banks/VIOA
+pin	U7.1	power_in	GND
+pin	U7.2	output	Net-(U7-~{RESET})
+pin	U7.3	input	/~{MR}
+pin	U7.4	power_in	+5V
+pin	U8.1	power_out	+3V3
+pin	U8.2	passive	+3V3
+pin	U8.3	power_in	GND
+pin	U8.4	input	Net-(U7-~{RESET})
+pin	U8.5	passive	+5V
+pin	U8.6	power_in	+5V
+pin	U8.7	power_in	GND
+pin	U9.1	power_in	+3V3
+pin	U9.2	power_in	GND
+pin	U9.3	bidirectional	/IO_Banks/IO_Buffer_A/X4
+pin	U9.4	bidirectional	/IO_Banks/IO_Buffer_A/Y4
+pin	U9.5	input	/IO_Banks/DA4
+pin	U9.6	power_in	/IO_Banks/VIOA
+pin	Y1.1	passive	/XTALIN
+pin	Y1.2	passive	GND
+pin	Y1.3	passive	/XTALOUT
+pin	Y1.4	passive	GND
+symbol	Analog_ADC:INA233
+symbol	Analog_DAC:DAC081C081CIMK
+symbol	Connector:TestPoint
+symbol	Connector:USB_C_Receptacle_USB2.0
+symbol	Connector_Generic:Conn_01x02
+symbol	Connector_Generic:Conn_01x03
+symbol	Connector_Generic:Conn_01x08
+symbol	Connector_Generic:Conn_02x10_Odd_Even
+symbol	Connector_Generic:Conn_02x22_Odd_Even
+symbol	Device:C
+symbol	Device:C_Polarized
+symbol	Device:Crystal_GND24
+symbol	Device:D_Zener
+symbol	Device:FerriteBead
+symbol	Device:LED
+symbol	Device:R
+symbol	Device:R_Pack04
+symbol	Diode:BAT54AW
+symbol	Diode:BAT54CW
+symbol	FPGA_Lattice:ICE40HX8K-BG121
+symbol	Glasgow:PCA6408APW
+symbol	Glasgow:SP3012-06UTG
+symbol	Glasgow:SW_Push_Shield
+symbol	Glasgow:TLV73312PQDRVRQ1
+symbol	Glasgow:TLV75533PDRVR
+symbol	Logic_LevelTranslator:SN74LVC1T45DCK
+symbol	MCU_Cypress:CY7C68013A-56LTX
+symbol	Mechanical:MountingHole_Pad
+symbol	Memory_EEPROM:CAT24C256
+symbol	Memory_EEPROM:CAT24M01W
+symbol	Power_Protection:TPD3S014
+symbol	Power_Supervisor:CAT811JTBI-GT3
+symbol	Regulator_Linear:TPS73101DBV
+component	C1
+component	C10
+component	C11
+component	C12
+component	C13
+component	C14
+component	C15
+component	C16
+component	C17
+component	C18
+component	C19
+component	C2
+component	C20
+component	C21
+component	C22
+component	C23
+component	C24
+component	C25
+component	C26
+component	C27
+component	C28
+component	C29
+component	C3
+component	C30
+component	C31
+component	C32
+component	C33
+component	C34
+component	C35
+component	C36
+component	C37
+component	C38
+component	C39
+component	C4
+component	C40
+component	C41
+component	C42
+component	C43
+component	C44
+component	C45
+component	C46
+component	C47
+component	C48
+component	C49
+component	C5
+component	C50
+component	C51
+component	C52
+component	C53
+component	C54
+component	C55
+component	C56
+component	C57
+component	C58
+component	C59
+component	C6
+component	C60
+component	C61
+component	C62
+component	C63
+component	C64
+component	C65
+component	C66
+component	C67
+component	C68
+component	C69
+component	C7
+component	C70
+component	C71
+component	C72
+component	C73
+component	C74
+component	C75
+component	C76
+component	C77
+component	C78
+component	C79
+component	C8
+component	C80
+component	C81
+component	C82
+component	C83
+component	C84
+component	C85
+component	C86
+component	C87
+component	C88
+component	C89
+component	C9
+component	C90
+component	C91
+component	C92
+component	D1
+component	D10
+component	D11
+component	D12
+component	D13
+component	D14
+component	D15
+component	D16
+component	D17
+component	D18
+component	D19
+component	D2
+component	D20
+component	D21
+component	D22
+component	D23
+component	D24
+component	D3
+component	D4
+component	D5
+component	D6
+component	D7
+component	D8
+component	D9
+component	FB1
+component	J1
+component	J10
+component	J2
+component	J3
+component	J4
+component	J5
+component	J6
+component	J7
+component	J8
+component	J9
+component	MK1
+component	MK2
+component	MK3
+component	MK4
+component	R1
+component	R10
+component	R11
+component	R12
+component	R13
+component	R14
+component	R15
+component	R16
+component	R17
+component	R18
+component	R19
+component	R2
+component	R20
+component	R21
+component	R22
+component	R23
+component	R24
+component	R25
+component	R26
+component	R27
+component	R28
+component	R29
+component	R3
+component	R30
+component	R31
+component	R32
+component	R33
+component	R34
+component	R35
+component	R36
+component	R37
+component	R38
+component	R39
+component	R4
+component	R40
+component	R41
+component	R42
+component	R43
+component	R44
+component	R45
+component	R46
+component	R47
+component	R48
+component	R49
+component	R5
+component	R50
+component	R51
+component	R52
+component	R53
+component	R54
+component	R55
+component	R56
+component	R57
+component	R58
+component	R59
+component	R6
+component	R60
+component	R7
+component	R8
+component	R9
+component	RN1
+component	RN10
+component	RN11
+component	RN12
+component	RN2
+component	RN3
+component	RN4
+component	RN5
+component	RN6
+component	RN7
+component	RN8
+component	RN9
+component	SW1
+component	TP1
+component	TP10
+component	TP11
+component	TP12
+component	TP13
+component	TP14
+component	TP15
+component	TP16
+component	TP17
+component	TP18
+component	TP19
+component	TP2
+component	TP3
+component	TP4
+component	TP5
+component	TP6
+component	TP7
+component	TP8
+component	TP9
+component	U1
+component	U10
+component	U11
+component	U12
+component	U13
+component	U14
+component	U15
+component	U16
+component	U17
+component	U18
+component	U19
+component	U2
+component	U20
+component	U21
+component	U22
+component	U23
+component	U24
+component	U25
+component	U26
+component	U27
+component	U28
+component	U29
+component	U3
+component	U30
+component	U31
+component	U32
+component	U36
+component	U4
+component	U5
+component	U6
+component	U7
+component	U8
+component	U9
+component	Y1
+power	+1V2
+power	+3V3
+power	+5V
+power	GND
+flag	+5V
+flag	/GNDPLL0
+flag	/GNDPLL1
+flag	/IO_Banks/VIOA
+flag	/IO_Banks/VIOB
+flag	/IO_Banks/VIO_AUX
+flag	/VCCPLL0
+flag	/VCCPLL1
+flag	/VUSB
+flag	/xVBUS
+flag	GND

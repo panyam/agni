@@ -767,9 +767,10 @@ exercise-pin-functions: agni
 # Mission #1708's exercise (agni issue 1712). It runs check --verdicts on Glasgow revC3 and Jetson's
 # baseboard and holds each verdict to the hand-audited file in cmd/agni/testdata/verdict-audit. It
 # prints one row per rule and every audited verdict agni disagrees with, and it fails while any
-# remain. The gate runs the same test as a ratchet, where each disagreement must name its bug.
+# remain. The gate runs the same test as a ratchet, where each disagreement must name its bug. It
+# also holds the rules that mirror a KiCad check to kicad-cli's own answer (agni issue 1932).
 exercise-checks: samples-oracle
-	AGNI_EXERCISE_CHECKS=1 $(GO) test -v ./cmd/agni -run '^TestVerdictAudit$$' -count=1
+	AGNI_EXERCISE_CHECKS=1 $(GO) test -v ./cmd/agni -run '^TestVerdictAudit(AgainstKiCad)?$$' -count=1
 
 # Mission #1264's exercise, steps 1 to 3, over the MNT Reform motherboard 3.0 from the oracle corpus
 # (agni issue 1266): the effective vocabulary with each pattern's source, why LPC_VCC is a rail, and

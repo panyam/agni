@@ -1,6 +1,7 @@
 package kicad
 
 import (
+	"path"
 	"sort"
 	"strconv"
 	"strings"
@@ -230,7 +231,9 @@ func collectSheetNets(root *node, sc sheetScope, in *netInputs) {
 	// instance. The local label joins that design-wide net as well, as KiCad 10 does. KiCad 10 also
 	// warns about the pair (same_local_global_label). A local label on a sheet with no such name is
 	// still sheet-scoped (agni issue 1234).
-	wide := designWideNames(root, sc)
+	libPins := libPinIndex(root, sc.syms)
+	legacy := legacyPowerNames(root)
+	wide := designWideNames(root, sc, libPins, legacy)
 	for _, l := range root.Children("label") {
 		if at := sheetPt(l.Child("at")); at != nil {
 			name := netName(atomOf(l.Arg(1)))
@@ -263,10 +266,8 @@ func collectSheetNets(root *node, sc sheetScope, in *netInputs) {
 		}
 	}
 
-	libPins := libPinIndex(root, sc.syms)
-
 	// A placed real component contributes its pins. A power symbol (#PWR) is not a physical
-	// component, and its pin is a net-name anchor named by the symbol's Value (GND, +5V). A power
+	// component, and its pin is a net-name anchor named by powerSymbolName (GND, +5V). A power
 	// FLAG (#FLG, value "PWR_FLAG") only asserts a net is driven and does NOT name it, so it
 	// contributes an anchor with an empty label (a pinless junction).
 	for _, ps := range root.Children("symbol") {
@@ -277,7 +278,7 @@ func collectSheetNets(root *node, sc sheetScope, in *netInputs) {
 		t := kicadTransform(ps)
 		local := libPins.forUnit(symbolKey(ps), unitOf(ps))
 		if ref[0] == '#' {
-			name := netName(propValue(ps, "Value"))
+			name := powerSymbolName(ps, local, legacy)
 			isFlag := name == "PWR_FLAG" // a directive asserting the net is driven, not a net name
 			if isFlag {
 				name = ""
@@ -503,6 +504,13 @@ func absI64(v int64) int64 {
 	return v
 }
 
+// sheetChildID is the id of a sheet instance named sheetName under the sheet parentID. KiCad escapes
+// a slash inside a sheet name, so HackRF One's "mcu/usb/power" sheet is one level deep and its nets
+// are "/mcu{slash}usb{slash}power/..." (agni issue 1946). The id prefixes every sheet-local net name.
+func sheetChildID(parentID, sheetName string) string {
+	return path.Join(parentID, netName(sheetName))
+}
+
 // unescapeName undoes KiCad's brace escapes in label and net names, so "VPP{slash}MCLR" and
 // "VPP/MCLR" are ONE net, as kicad-cli reads them (pic_programmer has both). Unknown {tokens}
 // are left literal. See docsite/content/architecture/net-solving.md#kicad-connection-point-semantics.
@@ -551,6 +559,7 @@ type pinPos struct {
 	name       string // the pin's name, empty for KiCad's "~"
 	loc        *geom.Point
 	etype      string // the pin's electrical type atom as printed ("power_in", "passive", ...)
+	hidden     bool   // the pin is hidden, which in a legacy file makes a power_in pin name its net
 }
 
 // libPinsByUnit indexes a lib symbol's pins by unit (0 = graphics/pins common to every unit).
@@ -567,24 +576,37 @@ type schPinIndex struct {
 // that the geometry reader uses) into an index keyed by lib_id then unit.
 func libPinIndex(root *node, syms *symLibCache) schPinIndex {
 	idx := schPinIndex{syms: syms, byID: map[string]libPinsByUnit{}}
+	literal := literalTildePins(root)
 	for _, libSym := range root.Child("lib_symbols").Children("symbol") {
-		idx.byID[atomOf(libSym.Arg(1))] = symPinsByUnit(libSym)
+		idx.byID[atomOf(libSym.Arg(1))] = symPinsByUnit(libSym, literal)
 	}
 	return idx
 }
 
-// symPinsByUnit indexes one lib-symbol node's pins by unit.
-func symPinsByUnit(libSym *node) libPinsByUnit {
+// literalTildeFrom is the first schematic file version in which a pin named "~" is named by a tilde.
+// In an older file "~" means the pin has no name. KiCad 10 names an unconnected pin of the newer kind
+// "unconnected-(R1-~-Pad2)", and one of the older kind "unconnected-(R1-Pad2)" (agni issue 1946).
+const literalTildeFrom = 20250318
+
+// literalTildePins reports whether a sheet file names a "~" pin by a tilde.
+func literalTildePins(root *node) bool {
+	v, err := strconv.Atoi(atomOf(root.Child("version").Arg(1)))
+	return err == nil && v >= literalTildeFrom
+}
+
+// symPinsByUnit indexes one lib-symbol node's pins by unit. literal says whether a "~" pin name is a
+// tilde, as literalTildePins decides for the file the symbol came from.
+func symPinsByUnit(libSym *node, literal bool) libPinsByUnit {
 	byUnit := libPinsByUnit{}
 	for _, sub := range libSym.Children("symbol") {
 		u := unitOfSubSymbol(atomOf(sub.Arg(1)))
 		for _, pn := range sub.Children("pin") {
 			if p := kicadPin(pn, pinText{}); p != nil && p.PortRef != "" {
 				name := ""
-				if nm := pn.Child("name"); nm != nil && atomOf(nm.Arg(1)) != "~" {
+				if nm := pn.Child("name"); nm != nil && (literal || atomOf(nm.Arg(1)) != "~") {
 					name = atomOf(nm.Arg(1))
 				}
-				byUnit[u] = append(byUnit[u], pinPos{designator: p.PortRef, name: name, loc: p.Loc, etype: atomOf(pn.Arg(1))})
+				byUnit[u] = append(byUnit[u], pinPos{designator: p.PortRef, name: name, loc: p.Loc, etype: atomOf(pn.Arg(1)), hidden: hideFlag(pn)})
 			}
 		}
 	}
@@ -662,7 +684,8 @@ func (idx schPinIndex) forUnit(libID string, unit int) []pinPos {
 	byUnit, ok := idx.byID[libID]
 	if !ok {
 		if sym := idx.syms.symbol(libID); sym != nil {
-			byUnit = symPinsByUnit(sym)
+			// An external library's own version is not read, so its "~" pins keep the older meaning.
+			byUnit = symPinsByUnit(sym, false)
 		}
 		idx.byID[libID] = byUnit // cache the miss too
 	}
@@ -674,21 +697,54 @@ func (idx schPinIndex) forUnit(libID string, unit int) []pinPos {
 }
 
 // designWideNames returns the set of design-wide net names drawn on one sheet instance. The set holds
-// the text of its global labels and the values of its power symbols. It leaves out a power flag,
+// the text of its global labels and the names of its power symbols. It leaves out a power flag,
 // since a flag names nothing.
-func designWideNames(root *node, sc sheetScope) map[string]bool {
+func designWideNames(root *node, sc sheetScope, libPins schPinIndex, legacy bool) map[string]bool {
 	out := map[string]bool{}
 	for _, l := range root.Children("global_label") {
 		out[netName(atomOf(l.Arg(1)))] = true
 	}
 	for _, ps := range root.Children("symbol") {
 		if ref := symbolRefAt(ps, sc.instPath); ref != "" && ref[0] == '#' {
-			if name := netName(propValue(ps, "Value")); name != "PWR_FLAG" {
+			local := libPins.forUnit(symbolKey(ps), unitOf(ps))
+			if name := powerSymbolName(ps, local, legacy); name != "PWR_FLAG" {
 				out[name] = true
 			}
 		}
 	}
 	return out
+}
+
+// legacyPowerNamesBefore is the first schematic file version in which a power symbol's Value names
+// its net. In an older file a hidden power_in pin names the net instead. KiCad 10 still reads an
+// older file that way: it sets the symbol's Value to that pin's name on load (agni issue 1936).
+const legacyPowerNamesBefore = 20230221
+
+// legacyPowerNames reports whether a sheet file predates legacyPowerNamesBefore. Each sheet file
+// carries its own version, so a hierarchy can mix the two rules.
+func legacyPowerNames(root *node) bool {
+	v, err := strconv.Atoi(atomOf(root.Child("version").Arg(1)))
+	return err == nil && v < legacyPowerNamesBefore
+}
+
+// powerSymbolName returns the net name a placed power symbol gives its pin. That is the symbol's
+// Value, except in a legacy file, where the name of a hidden power_in pin wins. Glasgow revC3's
+// "+3.3V" symbols carry a hidden pin named "+3V3", and KiCad names the rail "+3V3".
+func powerSymbolName(ps *node, pins []pinPos, legacy bool) string {
+	return netName(powerSymbolText(ps, pins, legacy))
+}
+
+// powerSymbolText is powerSymbolName before netName escapes it, the form a placement's net_anchor
+// records.
+func powerSymbolText(ps *node, pins []pinPos, legacy bool) string {
+	if legacy {
+		for _, pp := range pins {
+			if pp.etype == "power_in" && pp.hidden && pp.name != "" {
+				return pp.name
+			}
+		}
+	}
+	return propValue(ps, "Value")
 }
 
 // powerDir maps a lib pin's electrical-type atom to the connection-direction vocabulary, for

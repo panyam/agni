@@ -1,4 +1,4 @@
-#agni-run 134f8076fb90f2f0
+#agni-run 5671d215e35817f8
 diff readers/kicad/testdata/tjunc.kicad_sch -> readers/kicad/testdata/tjunc_dotted.kicad_sch
 
 Components: +0  -0  ~0
