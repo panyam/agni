@@ -8,6 +8,7 @@ import (
 
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/diff"
+	_ "github.com/panyam/agni/stdlib/profiles"      // register the interface profiles the two-bus fixture is for
 	_ "github.com/panyam/agni/stdlib/rules/builtin" // register the built-in rule catalog (check.RunDesign runs it)
 	_ "github.com/panyam/agni/stdlib/rules/datalog" // register the Datalog rules the swapped-bus fixture is for
 )
@@ -117,6 +118,32 @@ func TestBusSwappedVerdicts(t *testing.T) {
 		"U1.1": check.Pass, "U1.2": check.Pass, "U2.1": check.Pass, "U2.2": check.Pass,
 		"U3.5": check.Fail, "U3.6": check.Fail,
 	}
+	if len(got) != len(want) {
+		t.Fatalf("got %d verdicts %v, want %v", len(got), got, want)
+	}
+	for ref, o := range want {
+		if got[ref] != o {
+			t.Errorf("%s = %s, want %s", ref, got[ref], o)
+		}
+	}
+}
+
+// TestTwoCANBusesVerdicts pins the termination fixture. R1 terminates CAN0 and nothing terminates
+// CAN1, so CAN1 fails although the design has a terminator (agni issue 162).
+func TestTwoCANBusesVerdicts(t *testing.T) {
+	d, err := ReadFixture("two-can-buses.edn")
+	if err != nil {
+		t.Fatalf("ReadFixture: %v", err)
+	}
+	rule := check.DefaultCatalog().Lookup("profile/can-termination-missing")
+	if rule == nil {
+		t.Fatal("profile/can-termination-missing is not in the catalog")
+	}
+	got := map[string]check.Outcome{}
+	for _, v := range rule.Eval(context.Background(), check.NewModel(d)) {
+		got[check.EntityRef(v.Subjects[0])] = v.Outcome
+	}
+	want := map[string]check.Outcome{"CAN0_CANH": check.Pass, "CAN1_CANH": check.Fail}
 	if len(got) != len(want) {
 		t.Fatalf("got %d verdicts %v, want %v", len(got), got, want)
 	}

@@ -17,15 +17,19 @@ dead link. Termination is easy to forget precisely because its absence is not im
 
 ### How it is checked
 
-`terminated(?h)` is derived when a high-suffix net (e.g. `_CANH`) `net.reaches` a low-suffix net
-(`_CANL`) through the series-passive walk. That walk crosses only 2-net R/L/ferrite/fuse elements,
-so it finds the terminating resistor across the pair but does NOT cross the multi-pin transceiver
-that legitimately drives both lines. The walk is transitive, so it also accepts a split termination
-(two 60Ω resistors with a midpoint). When the interface is in use (the confidence gate
-holds) and nothing terminates the pair, the high net is reported as unterminated. The terminated
-fact is board-wide, so a board with two buses and one terminator reports both as terminated. The two
-suffixes are the requirement's `high`/`low` params, so the same compiler serves any differential bus
-that names its pair by convention.
+`terminated(?h)` is derived when one of the high signal's nets `net.reaches` one of the low
+signal's nets through the series-passive walk. That walk crosses only 2-net R/L/ferrite/fuse
+elements, so it finds the terminating resistor across the pair but does NOT cross the multi-pin
+transceiver that legitimately drives both lines. The walk is transitive, so it also accepts a split
+termination (two 60Ω resistors with a midpoint). When the interface is in use (the confidence gate
+holds) and a high net reaches no low net, that high net is reported as unterminated. Each high net
+answers for itself, so a terminator on one bus does not clear another.
+
+The requirement's `high`/`low` params name the two signals, as CAN's `{high: CANH, low: CANL}`. Each
+bridged net then matches exactly as that signal's nets do, with its prefix, glob or regex, and with
+any naming map applied. A param that names no signal is read as a bare net-name suffix such as
+`_CANH`. An instance-keyed profile builds each bus's two nets from the bus's stem, so both signals it
+names must declare a suffix.
 
 ### For software readers
 

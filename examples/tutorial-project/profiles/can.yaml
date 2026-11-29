@@ -18,6 +18,6 @@ signals:
 requirements:
   - {type: signal-missing}
   - {type: host-incomplete}
-  - {type: termination, params: {high: _CANH, low: _CANL}}
+  - {type: termination, params: {high: CANH, low: CANL}}
   - {type: signal-dangling}
   - {type: esd}

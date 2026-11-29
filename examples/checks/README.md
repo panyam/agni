@@ -19,6 +19,8 @@ walkthrough form of `agni check`.
 - A rule written in Datalog. `bus-swapped.kicad_sch` has an EEPROM whose SDA pin sits on the SCL
   net and whose SCL pin sits on the SDA net. `dl/bus-lines-swapped` fails both pins (agni issue
   1935).
+- Termination judged per bus. `two-can-buses.edn` has two CAN buses and one terminator.
+  `profile/can-termination-missing` passes the terminated bus and fails the other (agni issue 162).
 
 ## Run it
 

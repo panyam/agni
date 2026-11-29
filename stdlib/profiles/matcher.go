@@ -3,7 +3,9 @@ package profiles
 import (
 	"fmt"
 	"github.com/panyam/agni/core/check"
+	"regexp"
 	"strings"
+	"sync"
 
 	"github.com/panyam/agni/core/query"
 )
@@ -49,9 +51,30 @@ func netMatch(v query.Term, s Signal) []query.Literal {
 		lits = append(lits, query.Pos(query.Rel("str.suffix", v, query.Str(s.Suffix))))
 	}
 	if s.Prefix != "" {
-		lits = append(lits, query.Pos(query.Rel("str.prefix", v, query.Str(s.Prefix))))
+		lits = append(lits, query.Pos(query.Rel("str.match", v, query.Str(prefixPattern(s.Prefix)))))
 	}
 	return lits
+}
+
+// prefixPattern is the regex a signal's prefix compiles to. A KiCad net name carries its sheet path,
+// so a CAN_H label reads /CAN_H on the root sheet and /BUS/CAN_H on a sheet called BUS. The prefix
+// matches the whole name or the part after its last slash, and a sheet's own name never counts
+// (agni issue 1951).
+func prefixPattern(prefix string) string {
+	q := regexp.QuoteMeta(prefix)
+	return "^" + q + "|/" + q + "[^/]*$"
+}
+
+// prefixRE caches each prefix's compiled pattern for netMatchesSignal, which runs once per net per
+// signal.
+var prefixRE sync.Map // prefix -> *regexp.Regexp
+
+func matchesPrefix(name, prefix string) bool {
+	re, ok := prefixRE.Load(prefix)
+	if !ok {
+		re, _ = prefixRE.LoadOrStore(prefix, regexp.MustCompile(prefixPattern(prefix)))
+	}
+	return re.(*regexp.Regexp).MatchString(name)
 }
 
 // netMatchesSignal is the Go twin of netMatch, reporting whether a net satisfies a signal under the
@@ -75,7 +98,7 @@ func netMatchesSignal(name string, s Signal) bool {
 	if s.Suffix != "" && !strings.HasSuffix(name, s.Suffix) {
 		return false
 	}
-	if s.Prefix != "" && !strings.HasPrefix(name, s.Prefix) {
+	if s.Prefix != "" && !matchesPrefix(name, s.Prefix) {
 		return false
 	}
 	return true

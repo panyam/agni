@@ -1,6 +1,7 @@
 package check
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 
@@ -139,5 +140,61 @@ func TestTheWalkSkipsDoNotPopulateParts(t *testing.T) {
 	}
 	if n, tvs := reached(design("D1")); n != 2 || tvs != "" {
 		t.Errorf("D1 unfitted: reached %d nets and TVS %q, want 2 and none", n, tvs)
+	}
+}
+
+// pulledUpConnectorSignal builds a connector signal SIG with a pull-up R1 to a 3V3 rail, and loads
+// ICs on the rail, each with a power_in pin. Every IC adds one connection to the rail.
+func pulledUpConnectorSignal(loads int) *ir.Design {
+	lib := &ir.PartLibrary{Name: "lib", Parts: []*ir.PartType{
+		{Name: "IC", Pins: []*ir.Pin{{Designator: "1", Direction: ir.PinDirection_PIN_DIRECTION_POWER_IN}}},
+	}}
+	comps := []*ir.Component{
+		{RefDes: "J1", Prov: &ir.Provenance{SourceFile: "t"}},
+		{RefDes: "R1", Prov: &ir.Provenance{SourceFile: "t"}},
+	}
+	rail := []string{"R1.2"}
+	for i := 1; i <= loads; i++ {
+		ref := "U" + strconv.Itoa(i)
+		comps = append(comps, &ir.Component{RefDes: ref, Prov: &ir.Provenance{SourceFile: "t"},
+			Sections: []*ir.ComponentSection{{PartRef: "IC", LibraryRef: "lib"}}})
+		rail = append(rail, ref+".1")
+	}
+	return &ir.Design{
+		Libraries:  []*ir.PartLibrary{lib},
+		Components: comps,
+		Nets:       []*ir.Net{tnet("SIG", "J1.1", "R1.1"), tnet("3V3", rail...)},
+	}
+}
+
+// The power guards skip a net wider than maxWalkFan, so a connector signal pulled up to a crowded
+// rail is no power entry. Recording the rail as a destination would read every pull-up as a power
+// path. Measured on the six sample boards, that moved about 75 signal nets out of the ESD rules and
+// changed no power entry's outcome (agni issue 157).
+func TestPowerGuardsSkipACrowdedRail(t *testing.T) {
+	sig := func(m Model) *ir.Net {
+		for _, n := range m.Nets() {
+			if n.Name == "SIG" {
+				return n
+			}
+		}
+		t.Fatal("no SIG net")
+		return nil
+	}
+	// Positive control. On a rail narrow enough for the walk to record, the guards see the power pins.
+	narrow := NewModel(pulledUpConnectorSignal(3))
+	if !PowerPinReachable(narrow, sig(narrow)) {
+		t.Fatal("control: a 4-connection rail is recorded, so its power pins must be reachable")
+	}
+	wide := NewModel(pulledUpConnectorSignal(maxWalkFan))
+	n := sig(wide)
+	if PowerPinReachable(wide, n) {
+		t.Error("PowerPinReachable: a pull-up into a crowded rail is no power path")
+	}
+	if got := PowerPathProtection(wide, n).Loads; got != 0 {
+		t.Errorf("PowerPathProtection: want 0 loads behind a pull-up, got %d", got)
+	}
+	if !ExternalSignalNet(wide, n) {
+		t.Error("ExternalSignalNet: SIG must stay a connector signal for the ESD rules")
 	}
 }

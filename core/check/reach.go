@@ -47,6 +47,11 @@ const PowerPathReachHops = 3
 // exists to reach those. The reach
 // walk and the net.bus_like relation share this ONE definition (WS3-080), and the walk's start net
 // is never treated as a stop.
+//
+// Reach and PowerReach leave a bus-like net out of the result, so the power guards never see the
+// power pins on a crowded rail. A connector signal pulled up to 3V3 then stays a signal. Recording
+// the rail would make every such pull-up a power path. On the six sample boards that moved about 75
+// signal nets out of the ESD rules and changed no power entry's outcome (agni issue 157).
 func IsBusLike(m Model, n *ir.Net) bool {
 	a := n.GetAttributes()
 	return a[netgraph.AttrGlobal] == "true" ||

@@ -98,6 +98,12 @@ Prefix and suffix are conjunctive and count as one form together. Declaring two 
 signal is an error, because a signal that can be found two ways has no single convention to
 enforce.
 
+KiCad puts a net's sheet path in its name, so a `PCIE_TXP` label reads `/PCIE_TXP` on the root
+sheet and `/host/PCIE_TXP` on a sheet called host. A prefix matches the start of the whole name or
+the part after its last slash, so both of those match `prefix: PCIE_`. A sheet's own name never
+counts, so a sheet called `PCIE_X` doesn't make its nets PCIe's. A glob or regex sees the whole name,
+sheet path included.
+
 ## Requirements
 
 | type | what it checks | params |

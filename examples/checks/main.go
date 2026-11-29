@@ -15,6 +15,7 @@ import (
 
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/examples/common"
+	_ "github.com/panyam/agni/stdlib/profiles"      // register the interface profiles, CAN among them
 	_ "github.com/panyam/agni/stdlib/rules/builtin" // register the built-in rule catalog (check.RunDesign runs it)
 	_ "github.com/panyam/agni/stdlib/rules/datalog" // register the Datalog rules, dl/bus-lines-swapped among them
 	"github.com/panyam/agni/stdlib/rules/intent"
@@ -104,6 +105,23 @@ func main() {
 		}
 		for _, v := range rule.Eval(context.Background(), check.NewModel(d)) {
 			fmt.Printf("  %-4s  %-5s  %s\n", v.Outcome, check.EntityRef(v.Subjects[0]), v.Witness.Statement)
+		}
+		return nil
+	})
+
+	// The termination section reads its own fixture whatever design was picked, and runs CAN's
+	// termination rule on two buses that share one terminator.
+	demo.Bind("termination").Run(func(ctx demokit.StepContext) *demokit.StepResult {
+		d, err := common.Load("../common/boards/two-can-buses.edn")
+		if err != nil {
+			return demokit.Errf("load two-can-buses.edn: %v", err)
+		}
+		rule := check.DefaultCatalog().Lookup("profile/can-termination-missing")
+		if rule == nil {
+			return demokit.Errf("the catalog has no profile/can-termination-missing")
+		}
+		for _, v := range rule.Eval(context.Background(), check.NewModel(d)) {
+			fmt.Printf("  %-4s  %-9s  %s\n", v.Outcome, check.EntityRef(v.Subjects[0]), v.Witness.Statement)
 		}
 		return nil
 	})

@@ -261,7 +261,8 @@ func twoCANBuses() *ir.Design {
 	}
 }
 
-// One bus's terminator no longer clears another bus. agni issue 162 names that design-wide limit.
+// One bus's terminator never clears another bus, whether the profile is instance-keyed or not
+// (agni issue 162).
 func TestTerminationIsJudgedPerBus(t *testing.T) {
 	rule := func(p Profile) []string {
 		var got []string
@@ -272,8 +273,8 @@ func TestTerminationIsJudgedPerBus(t *testing.T) {
 		}
 		return got
 	}
-	if got := rule(CAN); len(got) != 0 {
-		t.Fatalf("control: the design-wide CAN profile clears both buses with one terminator, got %v", got)
+	if got := rule(CAN); len(got) != 1 || got[0] != "CAN1_CANH" {
+		t.Errorf("design-wide: want CAN1's high net reported unterminated, got %v", got)
 	}
 	if got := rule(canPerBus()); len(got) != 1 || got[0] != "CAN1_CANH" {
 		t.Errorf("per bus: want CAN1's high net reported unterminated, got %v", got)
