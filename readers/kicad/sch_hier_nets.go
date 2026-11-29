@@ -551,7 +551,7 @@ func (w *hierNetWalker) walk(content []byte, src, id, instPath string, ancestors
 	sc := sheetScope{offset: netgraph.Point{X: k * instStep}, instPath: instPath, src: src, syms: w.syms, promoted: promoted}
 	if id != "/" {
 		sc.prefix = id
-		name = path.Base(id)
+		name = unescapeName(path.Base(id))
 	}
 	busAt, busLabelled := sheetBusNames(root, w.aliases)
 	reusedSheet := reusedSheetFiles(root)
@@ -575,7 +575,7 @@ func (w *hierNetWalker) walk(content []byte, src, id, instPath string, ancestors
 
 	for _, sub := range root.Children("sheet") {
 		file := propValue(sub, "Sheetfile")
-		childID := path.Join(id, propValue(sub, "Sheetname"))
+		childID := sheetChildID(id, propValue(sub, "Sheetname"))
 		// Each sheet pin gets the parent half of its port. That half is an anchor with the
 		// CHILD-qualified name that the child's hierarchical_label emits, so label-union joins the
 		// two sheets. Emitted even when the child fails to open, so a partial read still names the
@@ -640,7 +640,7 @@ func hierWireNets(rootName string, rootContent []byte, open, openSym func(string
 		collectSheetNets(root, sc, &in)
 		for _, sub := range root.Children("sheet") {
 			file := propValue(sub, "Sheetfile")
-			childID := path.Join(id, propValue(sub, "Sheetname"))
+			childID := sheetChildID(id, propValue(sub, "Sheetname"))
 			for _, p := range sub.Children("pin") {
 				if at := sheetPt(p.Child("at")); at != nil {
 					in.anchors = append(in.anchors, netgraph.Anchor{At: sc.at(gp(at)), Label: childID + "/" + netName(atomOf(p.Arg(1))), Rank: rankSheetPin + sc.depth(), Sheet: sc.prefix})

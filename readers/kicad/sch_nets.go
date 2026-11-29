@@ -1,6 +1,7 @@
 package kicad
 
 import (
+	"path"
 	"sort"
 	"strconv"
 	"strings"
@@ -503,6 +504,13 @@ func absI64(v int64) int64 {
 	return v
 }
 
+// sheetChildID is the id of a sheet instance named sheetName under the sheet parentID. KiCad escapes
+// a slash inside a sheet name, so HackRF One's "mcu/usb/power" sheet is one level deep and its nets
+// are "/mcu{slash}usb{slash}power/..." (agni issue 1946). The id prefixes every sheet-local net name.
+func sheetChildID(parentID, sheetName string) string {
+	return path.Join(parentID, netName(sheetName))
+}
+
 // unescapeName undoes KiCad's brace escapes in label and net names, so "VPP{slash}MCLR" and
 // "VPP/MCLR" are ONE net, as kicad-cli reads them (pic_programmer has both). Unknown {tokens}
 // are left literal. See docsite/content/architecture/net-solving.md#kicad-connection-point-semantics.
@@ -568,21 +576,34 @@ type schPinIndex struct {
 // that the geometry reader uses) into an index keyed by lib_id then unit.
 func libPinIndex(root *node, syms *symLibCache) schPinIndex {
 	idx := schPinIndex{syms: syms, byID: map[string]libPinsByUnit{}}
+	literal := literalTildePins(root)
 	for _, libSym := range root.Child("lib_symbols").Children("symbol") {
-		idx.byID[atomOf(libSym.Arg(1))] = symPinsByUnit(libSym)
+		idx.byID[atomOf(libSym.Arg(1))] = symPinsByUnit(libSym, literal)
 	}
 	return idx
 }
 
-// symPinsByUnit indexes one lib-symbol node's pins by unit.
-func symPinsByUnit(libSym *node) libPinsByUnit {
+// literalTildeFrom is the first schematic file version in which a pin named "~" is named by a tilde.
+// In an older file "~" means the pin has no name. KiCad 10 names an unconnected pin of the newer kind
+// "unconnected-(R1-~-Pad2)", and one of the older kind "unconnected-(R1-Pad2)" (agni issue 1946).
+const literalTildeFrom = 20250318
+
+// literalTildePins reports whether a sheet file names a "~" pin by a tilde.
+func literalTildePins(root *node) bool {
+	v, err := strconv.Atoi(atomOf(root.Child("version").Arg(1)))
+	return err == nil && v >= literalTildeFrom
+}
+
+// symPinsByUnit indexes one lib-symbol node's pins by unit. literal says whether a "~" pin name is a
+// tilde, as literalTildePins decides for the file the symbol came from.
+func symPinsByUnit(libSym *node, literal bool) libPinsByUnit {
 	byUnit := libPinsByUnit{}
 	for _, sub := range libSym.Children("symbol") {
 		u := unitOfSubSymbol(atomOf(sub.Arg(1)))
 		for _, pn := range sub.Children("pin") {
 			if p := kicadPin(pn, pinText{}); p != nil && p.PortRef != "" {
 				name := ""
-				if nm := pn.Child("name"); nm != nil && atomOf(nm.Arg(1)) != "~" {
+				if nm := pn.Child("name"); nm != nil && (literal || atomOf(nm.Arg(1)) != "~") {
 					name = atomOf(nm.Arg(1))
 				}
 				byUnit[u] = append(byUnit[u], pinPos{designator: p.PortRef, name: name, loc: p.Loc, etype: atomOf(pn.Arg(1)), hidden: hideFlag(pn)})
@@ -663,7 +684,8 @@ func (idx schPinIndex) forUnit(libID string, unit int) []pinPos {
 	byUnit, ok := idx.byID[libID]
 	if !ok {
 		if sym := idx.syms.symbol(libID); sym != nil {
-			byUnit = symPinsByUnit(sym)
+			// An external library's own version is not read, so its "~" pins keep the older meaning.
+			byUnit = symPinsByUnit(sym, false)
 		}
 		idx.byID[libID] = byUnit // cache the miss too
 	}

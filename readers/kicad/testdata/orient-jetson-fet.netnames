@@ -1,0 +1,10 @@
+# KiCad's own net names for orient-jetson-fet.kicad_sch, from `kicad-cli sch export netlist` (10.0.6).
+# Regenerate with hack/kicad_net_names.sh; do not hand-edit. Each line is a net name, a tab,
+# then the ref.pin pairs on it, so the test can pair our nets with KiCad's by their pins.
+Net-(Q5-D)	Q5.5 TP76.1
+Net-(Q5-G)	Q5.4 U61.5
+Net-(U61-SENSE)	Q5.1 Q5.2 Q5.3 U61.6
+unconnected-(U61-CTL-Pad3)	U61.3
+unconnected-(U61-GND-Pad2)	U61.2
+unconnected-(U61-IN-Pad1)	U61.1
+unconnected-(U61-STAT-Pad4)	U61.4

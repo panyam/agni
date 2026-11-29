@@ -9,7 +9,6 @@ import (
 	_ "image/png"  // register PNG for image.DecodeConfig
 	"io"
 	"math"
-	"path"
 	"sort"
 	"strconv"
 	"strings"
@@ -395,7 +394,7 @@ func (w *hierGeomWalker) walk(content []byte, src, id, name, parentID string, an
 			childAnc[a] = true
 		}
 		sheetName := propValue(sub, "Sheetname")
-		if err := w.walk(childBytes, file, path.Join(id, sheetName), sheetName, id, childAnc); err != nil {
+		if err := w.walk(childBytes, file, sheetChildID(id, sheetName), sheetName, id, childAnc); err != nil {
 			return err
 		}
 	}
