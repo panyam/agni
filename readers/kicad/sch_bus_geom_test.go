@@ -91,7 +91,7 @@ func TestAGroupBusRecordsItsMembers(t *testing.T) {
 // name, and a member no net carries keeps its own.
 func TestAMemberTakesTheNameOfTheNetCarryingIt(t *testing.T) {
 	groups := []*ir.GroupBus{{Label: "U{UART}", Members: []string{"/a/U.TX", "/a/U.RX", "/a/U.CTS"}}}
-	carriedBy(groups, []netgraph.Net{
+	carriedBy(groups, nil, []netgraph.Net{
 		{Name: "/b/U.TX", Aliases: []netgraph.Alias{{Name: "/a/U.TX"}, {Name: "/b/U.TX"}}},
 		{Name: "/b/U.RX", Aliases: []netgraph.Alias{{Name: "/a/U.RX"}}},
 		{Name: "/c/U.RX", Aliases: []netgraph.Alias{{Name: "/a/U.RX"}}},

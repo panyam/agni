@@ -164,13 +164,14 @@ func collectGroupBuses(root *node, src string, aliases map[string][]string, qual
 	return out
 }
 
-// carriedBy renames each group-bus member to the net that carries it. A member broken out on one
-// sheet is often named by a label on another, since KiCad names a net for its strongest driver, so
-// `/USB Debug, PD/UART3_DEBUG.TX` is carried by the net `/SoM_IO/UART3_DEBUG.TX`. A net keeps every
-// name it was reached by (Net.Aliases), and a member found among exactly one net's names takes that
-// net's name. A member no net carries keeps its own, since KiCad lets a group leave a member
-// unbroken-out, and a reader then sees it named and unconnected.
-func carriedBy(groups []*ir.GroupBus, nets []netgraph.Net) {
+// carriedBy renames each bus member to the net that carries it. A member broken out on one sheet is
+// often named by a label on another, since KiCad names a net for its strongest driver, so
+// `/USB Debug, PD/UART3_DEBUG.TX` is carried by the net `/SoM_IO/UART3_DEBUG.TX`. A vector bus that
+// crosses a sheet pin is the same case. Its child members `/sub/DATAn` join the parent's `/DATAn`
+// (agni issue 1113). A net keeps every name it was reached by (Net.Aliases), and a member found among
+// exactly one net's names takes that net's name. A member no net carries keeps its own, since KiCad
+// lets a group leave a member unbroken-out, and a reader then sees it named and unconnected.
+func carriedBy(groups []*ir.GroupBus, buses []*ir.BusNotModeled, nets []netgraph.Net) {
 	byAlias := map[string]string{}
 	shared := map[string]bool{}
 	for _, n := range nets {
@@ -181,11 +182,17 @@ func carriedBy(groups []*ir.GroupBus, nets []netgraph.Net) {
 			byAlias[a.Name] = n.Name
 		}
 	}
-	for _, g := range groups {
-		for i, m := range g.Members {
+	rename := func(members []string) {
+		for i, m := range members {
 			if name, ok := byAlias[m]; ok && !shared[m] {
-				g.Members[i] = name
+				members[i] = name
 			}
 		}
+	}
+	for _, g := range groups {
+		rename(g.Members)
+	}
+	for _, b := range buses {
+		rename(b.Members)
 	}
 }

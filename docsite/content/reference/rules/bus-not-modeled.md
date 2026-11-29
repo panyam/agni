@@ -34,11 +34,11 @@ a rule misfires or a diff lies. Info severity because the cause is the reader, n
 
 Resolution is checked by member NAME. A flat sheet's member labels are bare
 (`DATA0`), so they match the bus's expanded members and the bus reads as resolved. A hierarchy read
-qualifies a sheet-local member net per instance (`/amp1/DATA0`). That name does NOT match the bare
-`DATA0`, so the rule correctly flags a bus whose members do not cross a sheet boundary (a
-hierarchical bus port). In that case connectivity really is lost. We verified this against
-`kicad-cli sch export netlist`. A flat bussed sheet produces exactly the member nets, so the rule
-is silent on it.
+qualifies a sheet-local member per instance (`/amp1/DATA0`). Where the bus crosses a sheet pin, each
+member joins the parent's net, so the reader renames it to the net that carries it, and the child's
+`/sub/DATA0` reads as `/DATA0` (agni issue 1113). A member no net carries keeps its qualified name,
+and the rule flags it, since that member's connectivity is lost. We verified both cases against
+`kicad-cli sch export netlist`.
 
 ### Scope note
 
@@ -47,10 +47,8 @@ A KiCad `bus_alias` declaration is a member list, not a bus. Its members become 
 Checking it by its bare member names fired on every alias of the Jetson baseboard (agni issue 939).
 Group buses are not checked either, since KiCad lets a group leave members unbroken-out.
 
-The rule detects a bus and checks its members, and stops there. WS1-034 still has to EXPAND a bus
-across a sheet boundary (a hierarchical bus port) into crossing member nets. Until then this rule
-flags those cases rather than silently mis-reading them. Drawing the bus
-trunk is the renderer's job (WS7-042).
+The rule detects a bus and checks its members, and stops there. Drawing the bus trunk is the
+renderer's job (WS7-042).
 
 ### Query structure
 
