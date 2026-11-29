@@ -463,6 +463,29 @@ keeps its own. An aggregate can mix units, such as `sum` over one part's limits 
 It then answers absent, and the cell says why (`absent: mixed units: A, V`). `num.value` and
 `num.unit` take a number apart when a question really does mean the bare number.
 
+Every `param.*` number arrives in one unit per dimension, whatever the datasheet printed.
+`param.unit` keeps the printed spelling.
+
+| Printed as | Arrives as | Example |
+|---|---|---|
+| V, A, Ω, F, H, W, s, Hz, with an SI prefix | the base unit | `10 ms` arrives as `0.01` s |
+| °C, `C`, `degC`, ℃ | degrees Celsius, unconverted | `150 degC` arrives as `150` |
+| `b`, `bit`, `kb`, `Kb`, `Mb`, `Gb` | bits, with a decimal multiplier | `128 Mb` arrives as `1.28e+08` |
+| `ppm`, `%` | a bare ratio | `50 ppm` arrives as `5e-05` |
+
+The bit multiplier is decimal, so a flash part sold as 128 Mb reads as 1.28e8 bits and not 2^27.
+A byte, a binary prefix (`Mib`) and kelvin have no entry. A value printed in a unit outside the table
+arrives with no number, and `absent(?v)` finds it. A review item reads `needs-data` over such a value
+and names its unit.
+
+So a threshold over a time is written in seconds, or with its unit. Both of these find a part that
+starts within 20 ms:
+
+```
+component.mpn(?r, ?m), param.max(?m, "TSTART", ?v), ?v < 0.02 => ?r
+component.mpn(?r, ?m), param.max(?m, "TSTART", ?v), ?v < 20ms => ?r
+```
+
 A constant can carry its unit, so `?v >= 3.3V` and `?v > 3000mV` ask the same thing, since a prefix is
 folded into the base unit before anything compares. A constant in the wrong unit is refused the same
 way a relation's is, and `?v > 3mm` against a voltage fails with `compares number[V] with number[m],

@@ -87,7 +87,7 @@ func TestNameVocabularies(t *testing.T) {
 	}{
 		{"pin.anode", (*RoleVocab).IsAnode, []string{"A", "AN", "ANODE", "+", "anode"}, []string{"K", "CLKA", "A/K"}, "POS",
 			over(func(_ *configpb.NetNameVocab, p *configpb.PinNameVocab) { p.Anode = add("^POS$") })},
-		{"pin.cathode", (*RoleVocab).IsCathode, []string{"K", "KATHODE", "CATHODE", "CAT", "-"}, []string{"A", "A/K"}, "NEG",
+		{"pin.cathode", (*RoleVocab).IsCathode, []string{"K", "C", "KATHODE", "CATHODE", "CAT", "-"}, []string{"A", "A/K"}, "NEG",
 			over(func(_ *configpb.NetNameVocab, p *configpb.PinNameVocab) { p.Cathode = add("^NEG$") })},
 		{"pin.feedback", (*RoleVocab).IsFeedbackPin, []string{"FB", "FB2", "VFB", "BUCK1_FB", "SENSE", "SNS"}, []string{"FBK", "SWFB"}, "FDBK",
 			over(func(_ *configpb.NetNameVocab, p *configpb.PinNameVocab) { p.Feedback = add("^FDBK$") })},
@@ -128,7 +128,7 @@ func TestEveryVocabularyIsListedAndSurvivesTheRoundTrip(t *testing.T) {
 		{"net.diff_pair", "pair", "_DP=_DN"},
 		{"net.diff_pair", "pair", "_PLUS=_MINUS"},
 		{"pin.anode", "pattern", `^(A|AN|ANODE|\+)$`},
-		{"pin.cathode", "pattern", "^(K|KATHODE|CATHODE|CAT|-)$"},
+		{"pin.cathode", "pattern", "^(K|C|KATHODE|CATHODE|CAT|-)$"},
 		{"pin.feedback", "pattern", "(^|_)(FB|VFB|FEEDBACK|VSENSE|SENSE|SNS)[0-9]*$"},
 		{"pin.switching", "pattern", "(^|_)(SW|BOOT|PHASE|LX)[0-9]*$"},
 	} {

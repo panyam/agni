@@ -159,6 +159,12 @@ auto-compared.
 rule contains a scale factor. The lookup is a closed vocabulary flattened at init rather than a
 prefix parsed off the front, so a test can enumerate every accepted spelling as a key. It is
 case-sensitive with no fallback, because `mΩ` and `MΩ` differ by nine orders of magnitude.
+The querying guide's Units section lists the unit each dimension reduces to.
+
+**A seeded value in a unit the table lacks reads needs-data, not pass.** Its row keeps its symbol
+and citation and loses its number, and every ordering comparison against it refuses. A threshold
+query over it answers nothing. So a review item whose datasheet symbol has such a row reads
+`needs-data`, and the note names the part, the symbol and the printed unit (agni issue 1686).
 
 **`core/classify`'s prefix table is deliberately NOT reused.** It parses a component's value text off
 a design, where IEC 60062's RKM code reads `M` as MEGA and case is not significant. It is correct

@@ -209,7 +209,7 @@ func defaultLexicon() *configpb.NamingLexicon {
 			ExposedPad: vp(`^(EP|EPAD|EXP|PAD|EXPOSED_?PAD|THERMAL_?PAD)$`),
 			// Diode polarity, whole-name anchored, because CLKA must not read as an anode.
 			Anode:   vp(`^(A|AN|ANODE|\+)$`),
-			Cathode: vp(`^(K|KATHODE|CATHODE|CAT|-)$`),
+			Cathode: vp(`^(K|C|KATHODE|CATHODE|CAT|-)$`),
 			// A regulator's own pins, with an optional prefix and bank number (SW1, FB2, BUCK1_FB).
 			Feedback:  vp(`(^|_)(FB|VFB|FEEDBACK|VSENSE|SENSE|SNS)[0-9]*$`),
 			Switching: vp(`(^|_)(SW|BOOT|PHASE|LX)[0-9]*$`),

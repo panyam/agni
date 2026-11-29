@@ -1,6 +1,9 @@
 package builtin
 
 import (
+	"context"
+	"strings"
+
 	"github.com/panyam/agni/core/check"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 )
@@ -17,8 +20,63 @@ import (
 // at bind time. See docsite/content/build/check-rule.md.
 var ledPolarity = func() *check.Rule {
 	registerLedReversed()
-	return ledPolaritySpec.Rule(ledPolarityMeta)
+	r := ledPolaritySpec.Rule(ledPolarityMeta)
+	r.Eval = ledPolarityVerdicts
+	return r
 }()
+
+// ledPolarityVerdicts evaluates the spec, then withholds the pass from an LED whose anode or cathode
+// the pin names do not identify (agni issue 769). The spec cannot fire on such an LED, so its pass
+// would say the part is mounted the right way round when nothing was compared. The spec stays the
+// twin in specs, and the findings of the two are identical.
+func ledPolarityVerdicts(ctx context.Context, m check.Model) []check.Verdict {
+	vs := ledPolaritySpec.Verdicts(ctx, m)
+	for i := range vs {
+		if vs[i].Outcome != check.Pass || len(vs[i].Subjects) == 0 {
+			continue
+		}
+		t := ledTerminalsOf(m, vs[i].Subjects[0].Ref)
+		var missing []string
+		if !t.hasAnode {
+			missing = append(missing, "anode")
+		}
+		if !t.hasCathode {
+			missing = append(missing, "cathode")
+		}
+		if len(missing) == 0 {
+			continue
+		}
+		vs[i].Outcome = check.NotConsidered
+		vs[i].Reason = "no pin name identifies the LED's " + strings.Join(missing, " or ") + ", so there is no polarity to compare"
+		vs[i].Witness = nil
+	}
+	return vs
+}
+
+// ledTerminals is what the pin roles say about one LED's two ends.
+type ledTerminals struct {
+	anodeNet, cathodeNet string
+	hasAnode, hasCathode bool
+}
+
+// ledTerminalsOf reads ref's pins by derived role. A pin with RoleUnknown sets neither flag.
+func ledTerminalsOf(m check.Model, ref string) ledTerminals {
+	var t ledTerminals
+	for _, p := range m.Pins() {
+		if p.Component.RefDes != ref {
+			continue
+		}
+		switch m.PinRole(ref, p.Designator) {
+		case check.RoleAnode:
+			t.hasAnode = true
+			t.anodeNet = m.PinNetName(ref, p.Designator)
+		case check.RoleCathode:
+			t.hasCathode = true
+			t.cathodeNet = m.PinNetName(ref, p.Designator)
+		}
+	}
+	return t
+}
 
 var ledPolaritySpec = &check.Spec{
 	Over: "components",
@@ -52,21 +110,9 @@ func registerLedReversed() {
 		Reads:      []string{"net.names", "on_net", "pin.role"},
 		Primitives: []string{"pin-role", "traverse", "pattern"},
 		Fn: func(m check.Model, ents map[string]any, _ []any) any {
-			ref := ents["component"].(*ir.Component).RefDes
-			anodeNet, cathodeNet := "", ""
-			for _, p := range m.Pins() {
-				if p.Component.RefDes != ref {
-					continue
-				}
-				switch m.PinRole(ref, p.Designator) {
-				case check.RoleAnode:
-					anodeNet = m.PinNetName(ref, p.Designator)
-				case check.RoleCathode:
-					cathodeNet = m.PinNetName(ref, p.Designator)
-				}
-			}
-			return anodeNet != "" && cathodeNet != "" &&
-				m.IsGroundName(anodeNet) && m.IsPowerRailName(cathodeNet)
+			t := ledTerminalsOf(m, ents["component"].(*ir.Component).RefDes)
+			return t.anodeNet != "" && t.cathodeNet != "" &&
+				m.IsGroundName(t.anodeNet) && m.IsPowerRailName(t.cathodeNet)
 		},
 	})
 }

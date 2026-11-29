@@ -519,6 +519,62 @@ func UnseededSymbols(m Model, syms []string, classes []string) []UnmetDependency
 	return out
 }
 
+// UnconvertedParam names one seeded datasheet value whose number never reaches a comparison, because
+// its printed unit has no SI conversion (agni issue 1686). Unit is the printed spelling, and "" means
+// the row printed none.
+type UnconvertedParam struct {
+	MPN, Symbol, Unit string
+}
+
+// UnconvertedSymbols reports the seeded rows for syms that carry a number in a unit param.InBaseUnit
+// cannot convert. Such a row publishes an empty value, every ordering comparison against it refuses,
+// and a threshold query over it answers nothing, which a review would read as a pass.
+//
+// classes gates the walk as UnseededSymbols does. The result is deduplicated by (mpn, symbol, unit)
+// and sorted.
+func UnconvertedSymbols(m Model, syms []string, classes []string) []UnconvertedParam {
+	if len(syms) == 0 {
+		return nil
+	}
+	want := make(map[string]bool, len(syms))
+	for _, s := range syms {
+		want[alnumUpper(s)] = true
+	}
+	seen := map[UnconvertedParam]bool{}
+	var out []UnconvertedParam
+	for _, c := range m.Components() {
+		if len(classes) > 0 && !hasAnyClass(m, c.RefDes, classes) {
+			continue
+		}
+		spec := m.PartSpec(c.RefDes)
+		for _, p := range spec.GetParameters() {
+			if !want[alnumUpper(p.GetSymbol())] {
+				continue
+			}
+			unit, bad := param.UnconvertedUnit(p)
+			if !bad {
+				continue
+			}
+			u := UnconvertedParam{MPN: spec.GetMpn(), Symbol: p.GetSymbol(), Unit: unit}
+			if !seen[u] {
+				seen[u] = true
+				out = append(out, u)
+			}
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		a, b := out[i], out[j]
+		if a.MPN != b.MPN {
+			return a.MPN < b.MPN
+		}
+		if a.Symbol != b.Symbol {
+			return a.Symbol < b.Symbol
+		}
+		return a.Unit < b.Unit
+	})
+	return out
+}
+
 func hasAnyClass(m Model, refDes string, classes []string) bool {
 	for _, cl := range classes {
 		if m.HasClass(refDes, ComponentClass(cl)) {

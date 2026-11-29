@@ -24,8 +24,9 @@ hand-flippable.
 No format carries polarity as data (KiCad LED pins are electrically passive; "A"/"K" are pin names),
 so the anode/cathode roles come from the name convention, gated by device class, through pin.role.
 component.class takes the same projection posture. If an LED's pins carry no recognizable names, they
-yield RoleUnknown. The rule then raises no finding, because it never guesses, though the LED still
-records a pass.
+yield RoleUnknown. The rule then raises no finding, because it never guesses. The LED is
+not-considered, and the reason says which end no pin name identifies, because a pass would claim
+an orientation nothing compared.
 
 ### LED-only, on purpose
 

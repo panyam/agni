@@ -30,9 +30,15 @@ conservative so it does not fire on legitimate nets.
 
 Fires only when every pin on the net is an input (or an
 explicit no-connect), so the moment a driver, a passive (a pull), or a power pin is present the net
-is considered set and the rule does not fire. A net with any un-typed (UNSPECIFIED) pin counts as not
-input-only and passes, although the reader could not classify that pin. This trades recall for
-near-zero false positives.
+is considered set and the rule does not fire. This trades recall for near-zero false positives.
+
+### An untyped pin is not a driver
+
+Some symbols never state a pin's electrical type, and the reader records it as UNSPECIFIED. Such a
+pin may drive the net or may be another input. When the only pins on an input's net that are not
+inputs are untyped, the rule cannot say the net is driven, so the net is not-considered and the
+reason names those pins. One typed driver on the net still decides it, and the net passes.
+`unspecified-pin-with-driver` reports the untyped pin on a driven net.
 
 ### A passive member exempts the net
 

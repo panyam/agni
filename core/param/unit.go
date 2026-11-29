@@ -56,8 +56,25 @@ var prefixableUnits = map[string]string{
 // Temperature matters most. A datasheet states a junction limit in degrees Celsius and never in
 // millidegrees, so admitting "mC" would only ever match a typo and scale it by a thousand.
 var unprefixedUnits = map[string]string{
-	"C": "C", "°C": "C", // °C
+	"C": "C", "°C": "C", "degC": "C", "℃": "C", // °C, ℃ (DEGREE CELSIUS, U+2103)
 }
+
+// bitUnits are the spellings of an information size, which reduces to bits. They take the SI
+// multipliers kilo and up, and kilo also as uppercase K, the JEDEC spelling a memory datasheet prints.
+// K is kelvin elsewhere, but no temperature is written "Kb". A sub-bit size means nothing, so milli and
+// below are refused. So is a byte, because eight is no power of ten, and so are the binary prefixes
+// (Mib), whose scale is a power of two.
+//
+// THE MULTIPLIER IS DECIMAL. A flash part sold as "128 Mb" holds 2^27 bits, but it reduces to 1.28e8
+// here, the SI reading. A threshold written from the same printed number compares equal.
+var bitUnits = []string{"b", "bit", "bits"}
+
+// bitPrefixes are the multipliers bitUnits accept.
+var bitPrefixes = map[string]int{"k": 3, "K": 3, "M": 6, "G": 9, "T": 12}
+
+// ratioUnits are dimensionless ratios. They reduce to a bare number with no base unit, the way a count
+// has none, so 50 ppm compares as 5e-05.
+var ratioUnits = map[string]int{"ppm": -6, "%": -2}
 
 // siPrefixes maps a multiplier symbol to its power of ten.
 //
@@ -82,12 +99,13 @@ var siPrefixes = map[string]int{
 	"T": 12,
 }
 
-// unitScales is the flat spelling -> (base, exponent) lookup, built once from the three tables above.
+// unitScales is the flat spelling -> (base, exponent) lookup, built once from the tables above.
 // Flattening at init rather than parsing a prefix at call time keeps the vocabulary CLOSED. Every
 // string that this package accepts is a key, and a test can enumerate the keys. No unforeseen
 // spelling resolves by accident.
 var unitScales = func() map[string]unitScale {
-	out := make(map[string]unitScale, len(prefixableUnits)*(len(siPrefixes)+1)+len(unprefixedUnits))
+	out := make(map[string]unitScale, len(prefixableUnits)*(len(siPrefixes)+1)+len(unprefixedUnits)+
+		len(bitUnits)*(len(bitPrefixes)+1)+len(ratioUnits))
 	for spelling, base := range prefixableUnits {
 		out[spelling] = unitScale{base, 0}
 		for prefix, exp := range siPrefixes {
@@ -96,6 +114,15 @@ var unitScales = func() map[string]unitScale {
 	}
 	for spelling, base := range unprefixedUnits {
 		out[spelling] = unitScale{base, 0}
+	}
+	for _, spelling := range bitUnits {
+		out[spelling] = unitScale{"bit", 0}
+		for prefix, exp := range bitPrefixes {
+			out[prefix+spelling] = unitScale{"bit", exp}
+		}
+	}
+	for spelling, exp := range ratioUnits {
+		out[spelling] = unitScale{"", exp}
 	}
 	return out
 }()
@@ -173,4 +200,22 @@ func scalePow10(v float64, exp int) float64 {
 		return v * math.Pow10(exp)
 	}
 	return v / math.Pow10(-exp)
+}
+
+// UnconvertedUnit reports the printed unit of a row that has a number InBaseUnit cannot convert, so
+// the number never reaches a comparison (agni issue 1686). bad is false for a row that converts and
+// for a row with no bound at all, since that row had no number to lose. The unit may be "", meaning
+// the row printed none.
+//
+// It lives here so that naming the unit to a reviewer does not read a raw Parameter.Unit outside
+// this package (C24).
+func UnconvertedUnit(p *parampb.Parameter) (unit string, bad bool) {
+	v := p.GetValue()
+	if v == nil || (v.Min == nil && v.Typ == nil && v.Max == nil) {
+		return "", false
+	}
+	if _, ok := InBaseUnit(p); ok {
+		return "", false
+	}
+	return p.GetUnit(), true
 }
