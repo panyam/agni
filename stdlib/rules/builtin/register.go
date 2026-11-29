@@ -105,4 +105,5 @@ var specs = map[string]*check.Spec{
 	"esd-clamp-not-tvs":      esdClampNotTVSSpec,
 	"i2c-pull-up":            i2cPullUpSpec,
 	"diff-pair-naming":       diffPairNamingSpec,
+	"led-polarity":           ledPolaritySpec,
 }

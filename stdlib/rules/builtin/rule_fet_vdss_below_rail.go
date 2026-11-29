@@ -17,13 +17,13 @@ import (
 // block, or fail SHORT. The short is the direction that matters. A high-side switch that fails short
 // hands the full rail to whatever it was protecting, so the FET's failure becomes the load's failure.
 //
-// PRECISION LIMIT. VDSS is a DRAIN-SOURCE rating, but the pin-role vocabulary has no drain or source
-// (anode/cathode/power/ground only), so the rule cannot tell which of the FET's nets sits across those
-// two terminals. It therefore compares against every RAIL the part touches. It compares rails rather
-// than every net, because a gate-drive net is not a rail. That excludes the common false pairing
-// structurally. A gate intentionally tied to a rail is the residual case. There the binding limit is
-// VGSS rather than VDSS. So the finding names the wrong parameter, for a condition that is usually
-// still a defect. WS3-117 (FET pin roles) makes this exact.
+// PRECISION LIMIT. VDSS is a DRAIN-SOURCE rating. The pin-role vocabulary resolves a FET's gate,
+// source and drain (WS3-117, core/check/pinrole.go), but this rule does not read them yet. It compares
+// against every RAIL the part touches. It compares rails rather than every net, because a gate-drive
+// net is not a rail. That excludes the common false pairing structurally. A gate intentionally tied
+// to a rail is the residual case. There the binding limit is VGSS rather than VDSS. So the finding
+// names the wrong parameter, for a condition that is usually still a defect. Reading the drain and
+// source nets alone would make it exact.
 var fetVdssBelowRail = &check.Rule{
 	Name:       "fet-vdss-below-switched-rail",
 	Severity:   "error",

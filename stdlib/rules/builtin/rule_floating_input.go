@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/panyam/agni/core/check"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
@@ -46,6 +47,10 @@ var floatingInput = &check.Rule{
 // ground is a strap left in its floating position, which a multi-level input reads as a level
 // (check.UnfittedStrapPair, agni issue 1916).
 //
+// A fourth is NotConsidered as well. When every pin that is neither an input nor a no-connect is
+// UNSPECIFIED, the symbol never said whether that pin drives, so the rule cannot pass the net
+// (agni issue 769). One typed driver beside the untyped pins decides it.
+//
 // Any other net with a pin that is neither an input nor a no-connect passes. The pass witness counts
 // those pins, so retyping the driver as an input drops the count to zero and flips the verdict.
 func floatingInputVerdicts(ctx context.Context, m check.Model) []check.Verdict {
@@ -61,6 +66,7 @@ func floatingInputVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 		// pads are the board's interface whether or not a header is soldered to them, and a board
 		// shipped with its header loose marks it DNP.
 		logicInputs, ncOrIn, pins, unfittedInputs := 0, 0, 0, 0
+		var untyped []string // fitted pins the symbol never typed, as ref.pin
 		for _, c := range n.Connections {
 			dir := check.ConnDir(m, c)
 			if !m.IsFitted(c.ComponentRef) && !m.HasClass(c.ComponentRef, check.ClassConnector) {
@@ -78,6 +84,8 @@ func floatingInputVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 				}
 			case ir.PinDirection_PIN_DIRECTION_NO_CONNECT:
 				ncOrIn++
+			case ir.PinDirection_PIN_DIRECTION_UNSPECIFIED:
+				untyped = append(untyped, c.ComponentRef+"."+c.PinRef)
 			}
 		}
 		if len(n.Connections) < 2 || logicInputs+unfittedInputs < 1 {
@@ -104,6 +112,9 @@ func floatingInputVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 		case strap != "":
 			v.Outcome = check.NotConsidered
 			v.Reason = strap
+		case ncOrIn < pins && ncOrIn+len(untyped) == pins:
+			v.Outcome = check.NotConsidered
+			v.Reason = "the only pins on the net that are not inputs are " + strings.Join(untyped, ", ") + ", whose type the symbol never states, so the rule cannot tell whether anything drives the net"
 		case ncOrIn == pins:
 			v.Outcome = check.Fail
 			v.Witness = &check.Witness{

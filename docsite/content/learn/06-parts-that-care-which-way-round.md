@@ -49,7 +49,7 @@ That is worth holding on to as a general point about checks rather than about di
 
 To make this judgement at all, two separate facts have to be available, and both come from outside the connectivity graph.
 
-The first is which pin is the anode. That is a pin role, and it comes from the symbol. A symbol that types its pins as two anonymous passives leaves nothing to reason about.
+The first is which pin is the anode. That is a pin role, and it comes from the symbol. A symbol that types its pins as two anonymous passives leaves nothing to reason about. The rule then reads that LED not-considered, and the reason says which end it could not identify.
 
 The second is which net is ground and which is a rail, and that comes from naming conventions. [Chapter 1](../01-what-a-board-is-made-of/) mentioned that layer, and the tutorials cover it in [rung 4](../../tutorials/04-your-names/). A net called `GND` is ground by convention rather than by anything electrical in the netlist.
 

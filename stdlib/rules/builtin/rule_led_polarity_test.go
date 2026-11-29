@@ -2,6 +2,7 @@ package builtin
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/panyam/agni/core/check"
@@ -47,6 +48,24 @@ func TestLedPolarity(t *testing.T) {
 	fs := ledPolarity.Findings(context.Background(), m)
 	if len(fs) != 1 || check.EntityRef(fs[0].Subject) != "LED1" || fs[0].Subject.Kind != check.KindComponent {
 		t.Fatalf("findings = %+v, want exactly LED1", fs)
+	}
+}
+
+// An LED whose pins carry no recognizable names has no anode or cathode to compare, so it is not
+// considered rather than passed (#769). A forward LED still passes.
+func TestLedPolarityUnknownRolesNotConsidered(t *testing.T) {
+	v := ruleVerdictOn(ledPolarity, ledFixture(), "LED3")
+	if v == nil || v.Outcome != check.NotConsidered {
+		t.Fatalf("LED3 with unnamed pins: verdict %+v, want not-considered", v)
+	}
+	if !strings.Contains(v.Reason, "anode") || !strings.Contains(v.Reason, "cathode") {
+		t.Errorf("reason %q does not say which roles were unread", v.Reason)
+	}
+	if got := verdictOn(t, ledPolarity, ledFixture(), "LED2"); got != string(check.Pass) {
+		t.Errorf("forward LED2 = %q, want pass", got)
+	}
+	if got := verdictOn(t, ledPolarity, ledFixture(), "LED1"); got != string(check.Fail) {
+		t.Errorf("reversed LED1 = %q, want fail", got)
 	}
 }
 
