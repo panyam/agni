@@ -40,6 +40,12 @@ const (
 	// component. --params supplied the tier, so Available does not gate. Nothing matched because the
 	// value is unseeded, not because the design is clean. It is COVERED, like NeedsDesignIntent.
 	NeedsData Outcome = "needs-data"
+	// NeedsConfig means the item binds a rule from a naming-convention config, and the run loaded no
+	// convention, so the rule is absent from the catalog (agni issue 159). A convention rule is named
+	// <config name>/<rule>. The engine reads the binding as one when its namespace owns no catalog rule
+	// and is not intent/ or profile/. It is COVERED, like NeedsDesignIntent. Loading the convention
+	// flips it to pass or fail.
+	NeedsConfig Outcome = "needs-config"
 	// Inconclusive means the item's rule(s) ran with everything they needed, examined a specific
 	// subject, and could not decide (agni issue 74). It is the only outcome on the RESULT side of a
 	// rule. Every other non-pass state above is a design-wide PRECONDITION. It is not folded into
@@ -154,6 +160,10 @@ type RunParams struct {
 	// External holds other tools' imported reports, which items with an ExternalBinding read (agni
 	// issue 152). Nil means none was supplied, and every external item reads needs-data.
 	External []ExternalReport
+	// Conventions names the naming-convention configs the run loaded (agni issue 159). Empty means none
+	// was loaded, so a rule binding whose namespace no catalog rule uses reads needs-config. When one is
+	// loaded, that binding reads not-automated and the note names the loaded convention.
+	Conventions []string
 }
 
 // ExternalReport is one imported report from another tool, in the engine's own finding form. The
@@ -261,6 +271,12 @@ func runItem(ctx context.Context, p RunParams, it Item) ItemResult {
 		// the intent rule is then absent from the catalog. It is COVERED, so it names --intent-path.
 		if bindsIntent(it, p.IntentRuleKnown) {
 			return ItemResult{Item: it, Outcome: NeedsDesignIntent, Note: "needs a design-intent declaration (an intent: section in the design's design.yaml, or --intent-path)"}
+		}
+		if ns, ok := conventionNamespace(it, cat); ok {
+			if len(p.Conventions) == 0 {
+				return ItemResult{Item: it, Outcome: NeedsConfig, Note: "needs the naming convention " + ns + " (a conventions: section in the project, or --conventions)"}
+			}
+			return ItemResult{Item: it, Outcome: NotAutomated, Note: "no loaded convention is named " + ns + " (loaded: " + strings.Join(p.Conventions, ", ") + ")"}
 		}
 		// The interface is present (or none is named) but nothing shipped checks it.
 		return ItemResult{Item: it, Outcome: NotAutomated}
@@ -456,6 +472,25 @@ func anyComponentHasClass(m check.Model, classes []string) bool {
 // produce (WS3-084/098). The name must be `intent/`-namespaced AND known must accept it. The prefix
 // alone over-matches a pre-bound NOT-YET-SHIPPED name (intent/power-sequence), and that name must read
 // not-automated. A nil known treats every intent/ name as known.
+// conventionNamespace reports the namespace of a rule binding that only a naming convention could
+// supply (agni issue 159). The binding names <ns>/<rule>, ns is not intent or profile, and no catalog
+// rule starts with ns/. A namespace the catalog already uses, such as dl/, belongs to a shipped source,
+// so a missing rule there is a typo or an unshipped rule and stays not-automated.
+func conventionNamespace(it Item, cat *check.Catalog) (string, bool) {
+	ns, _, ok := strings.Cut(it.Binding.Rule, "/")
+	if !ok || ns == "" || ns == "intent" || ns == "profile" {
+		return "", false
+	}
+	if cat != nil {
+		for _, r := range cat.Rules() {
+			if strings.HasPrefix(r.Name, ns+"/") {
+				return "", false
+			}
+		}
+	}
+	return ns, true
+}
+
 func bindsIntent(it Item, known func(ruleName string) bool) bool {
 	if !strings.HasPrefix(it.Binding.Rule, "intent/") {
 		return false

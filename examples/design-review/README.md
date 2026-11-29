@@ -17,10 +17,11 @@ over the fact relations (rung 11), or to nothing at all:
 | 2 | how much of the list can be answered | the rollup: covered, answered, and by outcome |
 | 3 | what a failing item depends on | the rule behind the item, and its findings |
 | 4 | an item nobody wrote a rule for | an inline datalog query on the item itself |
-| 5 | the items nothing answers | three reasons, and only one is a gap in the tool |
+| 5 | the items nothing answers | four reasons, and only one is a gap in the tool |
 
-Three items go unanswered, each for a different reason. One rule ran and found no tier to read,
-another rule waits on a declaration, and one question has no shipped mechanism covering it.
+Four items go unanswered, each for a different reason. One rule ran and found no tier to read,
+another rule waits on a declaration, a third waits on a naming convention, and one question has no
+shipped mechanism covering it.
 Folding those into "not passing" would say the same thing about a missing rule and a missing
 datasheet.
 

@@ -50,6 +50,7 @@ describe("tally, twinned with core/review via tally_twin.json", () => {
       expect(got.needsDesignIntent).toBe(tc.want.needsDesignIntent);
       expect(got.computedNA).toBe(tc.want.computedNA);
       expect(got.needsData).toBe(tc.want.needsData);
+      expect(got.needsConfig).toBe(tc.want.needsConfig);
       expect(got.inconclusive).toBe(tc.want.inconclusive);
       expect(got.coveredExternally).toBe(tc.want.coveredExternally);
       expect(got.total).toBe(tc.want.total);

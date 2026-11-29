@@ -39,6 +39,7 @@ func TestBundledChecklistShowsEveryOutcomeItNarrates(t *testing.T) {
 		review.Fail,
 		review.NotApplicable,
 		review.NeedsDesignIntent,
+		review.NeedsConfig,
 		review.NotAutomated,
 	} {
 		if seen[want] == 0 {

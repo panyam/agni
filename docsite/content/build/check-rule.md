@@ -84,6 +84,62 @@ switching nodes and sense lines all carry a power-input pin, and two of them wer
 that would short a switch node to ground. Write the sentence. Then take the fact you selected on, and
 check that nothing the sentence would exclude can satisfy it.
 
+## Gate on class and role, and treat pin direction as a hint
+
+Picture a board with two steering diodes whose cathodes share a net. The library typed both
+terminals `input`. A rule that counts inputs sees a net with two inputs and no driver, and it
+reports a floating input on a correct board. Pin electrical direction is an annotation the symbol
+author chose. A library can type a diode terminal, a resistor pin or a virtual power symbol's
+pin as `input`, `output` or `power_in`. Rules that trusted it caused a run of
+false-positive bugs, and agni issue 163 lists them.
+
+So a rule that counts drivers, inputs or loads asks what the part is first. `component.class` says
+what it is, and `pin.role` says what the pin does. Direction refines the answer after those gates.
+Three helpers in `core/check` carry the gates.
+
+- `DrawsNoSupply` holds for a two-terminal passive or a diode-family part. Neither is a supply
+  load, whatever its pin is typed.
+- `LoadPin` is the load test for power-entry rules. It leaves out connectors, clamps, passives and
+  diodes before it reads direction.
+- `IsPassiveClass` lists the parts a direction rule treats as transparent.
+
+A Spec twin reads `component.class`, which is the most specific class. A twin therefore lists each
+member of a family, and `passiveClasses` and `diodeClasses` in `stdlib/rules/builtin/verdicts.go`
+hold the lists. A rule that reads direction declares `pin.electrical_type` or `pin.type` in its
+`Reads`. `TestDirectionRulesSilentOnMasquerades` then holds it and its twin silent on a correct
+board built from these shapes.
+
+| Masquerade | What it fools |
+|---|---|
+| A diode-only net with terminals typed `input` | an input count |
+| A passive-only net typed `input`, as the Mentor EDIF corpus types it | an input count |
+| A virtual power symbol's pin | a driver or load count |
+| An open-drain bus with a pull resistor | a driver count |
+| An autonamed net | a name test |
+| A pull to ground through two resistors | a one-hop reach test |
+| A passive or diode pin typed `output` or `power_in` | a driver or load count |
+
+The audit on 2026-11-29 gave each direction-reading rule a verdict. The public fixtures surfaced none
+of the earlier bugs, which all came from larger real boards. A clean row is weaker evidence than it
+looks. A connector pin is the exception to the rule above. A module's symbol types its pins from
+the module's side, so a connector pin typed `input` or `output` describes a real part across the
+connector.
+
+| Rule | Verdict |
+|---|---|
+| `floating-input` | Fixed. A thermistor counts as a passive, and the twin lists the zener. A connector pin typed `input` still counts, because a module's symbol types the pins it receives on that way. |
+| `output-output-conflict` | Fixed. A passive or diode pin typed `output` is not a driver. A connector pin typed `output` still is, since the module across it drives the pin. |
+| `decoupling-present` | Fixed, with its twin. A passive or diode pin typed `power_in` is not a load. |
+| `input-protection`, `reverse-blocking-absent` | Fixed through `LoadPin` and the switch credit. A series diode typed `power_in` read as the load it protects. |
+| `rail-not-classified` | Fixed. A passive or diode pin typed `power_in` is no evidence of a rail. |
+| `dl/power-pin-mistyped` | Fixed. A connector or test-point pin named GND is passive by convention. |
+| `power-input-not-driven` | Correct as is. It copies KiCad's ERC on purpose, and the KiCad oracle holds it there. |
+| `unconnected-pin` | Correct as is. It reads direction only for no-connect and unspecified pins. |
+| `led-polarity` | Correct as is for direction. It reads `pin.role`. |
+| `bulk-cap` | Correct as is. Its load test already leaves out passives and the diode family. |
+| `esd-protection`, `esd-clamp-not-tvs` | A passive or diode typed `power_in` can hide a finding, which is a missed finding and no false positive. |
+| `supply-exceeds-abs-max`, `rail-nominal-out-of-recommended`, `pin-exceeds-abs-max`, `pin-out-of-recommended` | Correct as is. A verdict needs a seeded datasheet bound to the pin, and a masquerading part has none. |
+
 ## If the sentence names two entities, carry both
 
 A `Finding` has one `Subject`, and the subject is what a reader has to CHANGE. Sometimes the sentence

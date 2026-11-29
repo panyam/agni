@@ -32,6 +32,7 @@ function tallyLine(t: Tally): string {
   if (t.provisional) parts.push(`${t.provisional} provisional`);
   if (t.needsDesignIntent) parts.push(`${t.needsDesignIntent} needs intent`);
   if (t.needsData) parts.push(`${t.needsData} needs data`);
+  if (t.needsConfig) parts.push(`${t.needsConfig} needs config`);
   if (t.inconclusive) parts.push(`${t.inconclusive} inconclusive`);
   if (t.notApplicable || t.computedNA) parts.push(`${t.notApplicable + t.computedNA} n/a`);
   if (t.notAutomated) parts.push(`${t.notAutomated} not automated`);

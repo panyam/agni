@@ -7,8 +7,8 @@
 #
 # Sized so each outcome occurs at least once against the bundled design. Two of them are produced by
 # what the fixture LACKS rather than by what it has, which is the point rather than a shortcut: a
-# board-tier item on a netlist is not-applicable, and an intent item with nothing declared needs a
-# declaration.
+# board-tier item on a netlist is not-applicable, an intent item with nothing declared needs a
+# declaration, and a convention item with no convention loaded needs the config.
 #
 # needs-data is deliberately absent. It is the state of a datasheet-backed item whose parameter
 # corpus EXISTS and does not carry the symbol, which is a different thing from having no corpus at
@@ -38,3 +38,6 @@ areas:
       # not-automated: a real review question that no shipped mechanism answers. Left unbound on
       # purpose. Deleting this line would raise the coverage number and lower its truthfulness.
       - {id: "8", title: the schematic matches the block diagram}
+      # needs-config: a naming convention called house would supply this rule, and this run loads
+      # none. Loading one with --conventions compiles the rule.
+      - {id: "9", title: nets follow the house naming convention, rule: house/signal-net-naming}

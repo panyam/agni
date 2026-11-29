@@ -98,11 +98,14 @@ does not have.
 
 A flat violation list can express two verdicts, `pass` and `fail`, and any incumbent DRC or ERC
 report carries only those. The review layer adds verdicts for every distinct way a question went
-unanswered. They are `not-applicable`, `not-automated`, `needs-data`, `needs-design-intent`,
-`computed-n/a`, and `provisional` for an answer based on data that is not yet trustworthy. Each of
-those exists because a check that did not evaluate had been scoring as a pass. A seventh,
-`covered-externally`, records an item that another tool's imported report answers clean. The
-section on importing explains why it never reads as a pass.
+unanswered. They are `not-applicable`, `not-automated`, `needs-data`, `needs-config`,
+`needs-design-intent`, `computed-n/a`, and `provisional` for an answer based on data that is not yet
+trustworthy. Each of those exists because a check that did not evaluate had been scoring as a pass.
+`needs-config` marks an item bound to a naming-convention rule on a run that loaded no convention.
+The engine reads a binding as a convention rule when its namespace owns no catalog rule and is not
+`intent/` or `profile/` (agni issue 159). One more outcome, `covered-externally`, records an item
+that another tool's imported report answers clean. The section on importing explains why it never
+reads as a pass.
 
 The schema keeps that asymmetry on purpose. When a foreign tool's results are
 imported, they must arrive visibly weaker than a native run rather than having a coverage axis

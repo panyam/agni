@@ -37,7 +37,7 @@ public interface ReviewItemOrBuilder extends
   /**
    * <pre>
    * outcome is the review.Outcome string: pass | fail | not-applicable | not-automated |
-   * needs-data | needs-design-intent | computed-n/a | provisional | inconclusive |
+   * needs-data | needs-config | needs-design-intent | computed-n/a | provisional | inconclusive |
    * covered-externally. It is a string, not an enum, so
    * a new verdict is a review-layer change rather than a schema migration. Finding.severity takes
    * the same approach.
@@ -50,7 +50,7 @@ public interface ReviewItemOrBuilder extends
   /**
    * <pre>
    * outcome is the review.Outcome string: pass | fail | not-applicable | not-automated |
-   * needs-data | needs-design-intent | computed-n/a | provisional | inconclusive |
+   * needs-data | needs-config | needs-design-intent | computed-n/a | provisional | inconclusive |
    * covered-externally. It is a string, not an enum, so
    * a new verdict is a review-layer change rather than a schema migration. Finding.severity takes
    * the same approach.

@@ -484,9 +484,9 @@ pub struct ManifestScope {
 /// The review layer exists because a check that did not evaluate must not score as a pass. Its
 /// outcome vocabulary has no incumbent equivalent. A vendor's flat violation list can express two
 /// verdicts, pass and fail. Every other value records a distinct way the question went unanswered
-/// (not-applicable, not-automated, needs-data, needs-design-intent, computed-n/a), or an answer on
-/// data not yet trustworthy (provisional). A producer with no such axis must leave these values
-/// unused rather than manufacture them.
+/// (not-applicable, not-automated, needs-data, needs-config, needs-design-intent, computed-n/a), or
+/// an answer on data not yet trustworthy (provisional). A producer with no such axis must leave these
+/// values unused rather than manufacture them.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ReviewItem {
     #[prost(string, tag="1")]
@@ -494,7 +494,7 @@ pub struct ReviewItem {
     #[prost(string, tag="2")]
     pub title: ::prost::alloc::string::String,
     /// outcome is the review.Outcome string: pass | fail | not-applicable | not-automated |
-    /// needs-data | needs-design-intent | computed-n/a | provisional | inconclusive |
+    /// needs-data | needs-config | needs-design-intent | computed-n/a | provisional | inconclusive |
     /// covered-externally. It is a string, not an enum, so
     /// a new verdict is a review-layer change rather than a schema migration. Finding.severity takes
     /// the same approach.

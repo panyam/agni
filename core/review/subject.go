@@ -61,7 +61,7 @@ type EntityView struct {
 // that needs "blocked" should call this rather than enumerate the outcomes again.
 func blockedOutcome(o Outcome) bool {
 	switch o {
-	case NeedsData, NeedsDesignIntent, NotAutomated, Inconclusive:
+	case NeedsData, NeedsConfig, NeedsDesignIntent, NotAutomated, Inconclusive:
 		return true
 	}
 	return false

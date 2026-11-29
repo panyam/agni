@@ -132,3 +132,24 @@ func TestPowerPinMistyped_FormatGateKeepsItOutOfTheSet(t *testing.T) {
 		t.Fatalf("want no verdicts where the format cannot answer, got %d: %+v", len(vs), vs)
 	}
 }
+
+// KiCad types connector and test-point pins passive by convention, so a header's GND pin or a test
+// point named VCC is not a mistyped supply pin, even alone on its net (agni issue 163). The MCU beside
+// them is the positive control.
+func TestPowerPinMistyped_SkipsConnectorsAndTestPoints(t *testing.T) {
+	d := mistypedFixture()
+	pas := ir.PinDirection_PIN_DIRECTION_PASSIVE
+	d.Libraries[0].Parts = append(d.Libraries[0].Parts,
+		&ir.PartType{Name: "HDR", Pins: []*ir.Pin{{Name: "GND", Designator: "1", Direction: pas}}},
+		&ir.PartType{Name: "TP", Pins: []*ir.Pin{{Name: "VCC", Designator: "1", Direction: pas}}},
+	)
+	d.Components = append(d.Components, comp("J1", "HDR"), comp("TP1", "TP"))
+	d.Nets = append(d.Nets,
+		&ir.Net{Name: "N$5", Prov: &ir.Provenance{SourceFile: "t"}, Connections: []*ir.Connection{{ComponentRef: "J1", PinRef: "1"}}},
+		&ir.Net{Name: "N$6", Prov: &ir.Provenance{SourceFile: "t"}, Connections: []*ir.Connection{{ComponentRef: "TP1", PinRef: "1"}}},
+	)
+	fs := powerPinMistyped.Findings(context.Background(), check.NewModel(d))
+	if len(fs) != 1 || fs[0].Subject.Ref != "U1" {
+		t.Fatalf("want exactly the MCU's mistyped VDD, got %+v", fs)
+	}
+}
