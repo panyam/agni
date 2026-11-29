@@ -1,6 +1,7 @@
 package check
 
 import (
+	"github.com/panyam/agni/core/diff"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/internal/geomath"
 )
@@ -21,14 +22,27 @@ func WithBoard(bg *geom.BoardGeometry) ModelOption {
 
 // attachBoard builds the board tier from the geometry that WithBoard staged. It runs after the
 // netlist half of the model is built.
+//
+// A board net takes the schematic's name for the net with the same pads, as the served board does
+// (agni issue 1590). Glasgow revC3's board still names an unlabelled net as KiCad 7 did,
+// "Net-(C44-Pad1)", where the schematic says "Net-(U12-Vin-)". Without the rename a board rule names
+// a net no schematic finding or query can reach, and netclass-track-width looks up its class under
+// the wrong name (agni issue 1946). A net whose pads differ between the two keeps the board's name.
 func (m *irModel) attachBoard() {
 	bg := m.board
 	if bg == nil {
 		return
 	}
 	m.hasBoard = true
+	renames := diff.Views(m.d, bg).BoardRenames()
+	name := func(n string) string {
+		if to, ok := renames[n]; ok {
+			return to
+		}
+		return n
+	}
 	for _, nc := range bg.Nets {
-		bn := BoardNet{Net: nc.Net}
+		bn := BoardNet{Net: name(nc.Net)}
 		// An arc track becomes the chords of geomath.TrackPath, so the width and clearance rules,
 		// which measure straight runs, see the curve rather than the chord across it.
 		for _, s := range nc.Segments {
@@ -50,6 +64,6 @@ func (m *irModel) attachBoard() {
 		m.boardNets = append(m.boardNets, bn)
 	}
 	for _, z := range bg.Zones {
-		m.boardZones = append(m.boardZones, BoardZone{Net: z.Net, Layer: z.Layer, Outline: z.GetOutline().GetPoints()})
+		m.boardZones = append(m.boardZones, BoardZone{Net: name(z.Net), Layer: z.Layer, Outline: z.GetOutline().GetPoints()})
 	}
 }
