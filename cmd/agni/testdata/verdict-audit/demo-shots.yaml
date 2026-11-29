@@ -1,0 +1,80 @@
+# The shot list for the demo videos (agni issue 1933). Recording them is agni issue 1558.
+#
+# Each video names a board from the verdict audit, the commands or viewer journeys it shows, and
+# every verdict that appears on screen with the outcome the viewer sees. TestDemoShotsAreAudited
+# fails when a listed verdict has no row in the board's audit file, when its row names a bug, or
+# when the row's outcome differs from the one listed here. TestVerdictAudit then holds agni's
+# verdict to that row, so a video never shows a verdict nobody has checked.
+#
+# A journey is a name from web/browser/journeys.ts, which `make demo-video JOURNEY=<name>` records.
+# A command runs from the repo root.
+
+videos:
+  - name: check-a-real-board
+    title: Check an open-hardware board and read why each verdict holds
+    board: glasgow-revC3
+    commands:
+      - agni check --verdicts tools/samples/boards/glasgow-revC3
+      - agni check --verdicts --rule i2c-pull-up tools/samples/boards/glasgow-revC3
+    verdicts:
+      - id: i2c-pull-up:(net:/SCL)
+        outcome: pass
+        shows: the witness says /SCL reaches +3V3 through R2
+      - id: floating-input:(net:Net-%28U3-A1%29)
+        outcome: fail
+        shows: the EEPROM address pin whose only strap, R40, is not fitted
+      - id: bulk-cap:(net:/xVBUS)
+        outcome: fail
+        shows: USB-C VBUS before the ferrite bead carries no capacitor
+      - id: input-protection:(net:/IO_Banks/VIO_AUX)
+        outcome: fail
+        shows: a header pin feeds an FPGA bank supply with no fuse, clamp or diode
+
+  - name: a-mistake-erc-misses
+    title: A rule written in Datalog finds an EEPROM with its I2C lines swapped
+    board: jetson
+    commands:
+      - agni check --verdicts --rule dl/bus-lines-swapped --params examples/jetson-project/params tools/samples/boards/jetson-agx-thor-baseboard
+    verdicts:
+      - id: dl/bus-lines-swapped:(pin:U54.5)
+        outcome: fail
+        shows: U54's SDA pin sits on the SCL net beside seven parts' SCL pins
+      - id: dl/bus-lines-swapped:(pin:U54.6)
+        outcome: fail
+        shows: U54's SCL pin sits on the SDA net
+      - id: dl/bus-lines-swapped:(pin:U14.30)
+        outcome: pass
+        shows: a part on the same bus wired the right way round
+
+  - name: power-path-review
+    title: Two pull-ups on one bus, and a power input that skips the reverse-blocking FET
+    board: jetson
+    commands:
+      - agni check --verdicts --rule i2c-redundant-pull-up --rule reverse-blocking-absent --params examples/jetson-project/params tools/samples/boards/jetson-agx-thor-baseboard
+    verdicts:
+      - id: i2c-redundant-pull-up:(net:/I2C_{SYS}.SCL)
+        outcome: fail
+        shows: R377 2k2 and R103 4k7 both pull the bus to +3V3, joined through a 0R
+      - id: reverse-blocking-absent:(net:VCC_IN)
+        outcome: fail
+        shows: U65 takes VIN off VCC_IN beside the LTC4412 and its P-FET
+
+  - name: agree-with-kicad
+    title: The KiCad-mirrored rules give the verdicts kicad-cli gives
+    board: glasgow-revC3
+    commands:
+      - make exercise-checks
+    verdicts:
+      - id: netclass-track-width:(net:+3V3)
+        outcome: fail
+        shows: the board's +3V3 takes the schematic's name, so its Power class applies
+
+  - name: find-a-part
+    title: Click a part on the board and the schematic follows
+    board: jetson
+    journeys: [find-a-part]
+
+  - name: walk-a-signal
+    title: Follow a signal outwards to the rail it is pulled to
+    board: jetson
+    journeys: [walk-a-signal]
