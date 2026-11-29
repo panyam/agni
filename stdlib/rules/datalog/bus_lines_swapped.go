@@ -22,12 +22,15 @@ const busLines = `
 // the other line has at least as many parts as its own. A net with one part on each side fails both
 // pins, since the netlist cannot say which part is wired wrong.
 //
+// It is a warning rather than an error, because it infers the mistake from pin names, as
+// power-pin-mistyped does.
+//
 // A UART is left out. Its TX and RX cross by design, so a TX pin beside an RX pin is the correct
 // wiring and the comparison would run the other way.
 var busLinesSwappedQ = query.FindingQuery{
 	Rule: check.Rule{
 		Name:     "bus-lines-swapped",
-		Severity: "error",
+		Severity: "warning",
 		Summary:  "A pin named for one line of an I2C or SPI bus sits on the net the other parts use for the other line.",
 		Impact:   "A part with its clock and data lines swapped never answers on the bus. I2C sees a missing device, and SPI reads all ones or all zeros. The symbol and the wiring both look plausible on their own, so the mistake survives review until bring-up.",
 		Remedy:   "Check the part's pinout in its datasheet. If the symbol is right, swap the two wires at the part. If the symbol is wrong, fix the pin names in the symbol.",

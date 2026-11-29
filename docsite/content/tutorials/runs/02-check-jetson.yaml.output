@@ -1,5 +1,6 @@
 #agni-run 596dd2b7b1219e0f
 findings by rule:
+  dl/bus-lines-swapped   2
   esd-protection         4
   i2c-pull-up            2
   i2c-redundant-pull-up  4
@@ -8,7 +9,9 @@ findings by rule:
   single-pin-net         2
   test-point-coverage    20
 
-first 34:
+first 36:
+  [warning] dl/bus-lines-swapped: U54.5 (pin 5 names the SDA line, but net /I2C_{SYS}.SCL carries the SCL pin of 7 part(s) against the SDA pin of 1, so this part looks wired with its bus lines swapped)
+  [warning] dl/bus-lines-swapped: U54.6 (pin 6 names the SCL line, but net /I2C_{SYS}.SDA carries the SDA pin of 7 part(s) against the SCL pin of 1, so this part looks wired with its bus lines swapped)
   [info] esd-protection: /SFP/SFI_CONN_RX_N (externally-exposed signal net has no ESD protection)
   [info] esd-protection: /SFP/SFI_CONN_RX_P (externally-exposed signal net has no ESD protection)
   [info] esd-protection: /SFP/SFI_CONN_TX_N (externally-exposed signal net has no ESD protection)
@@ -44,5 +47,5 @@ first 34:
   [info] test-point-coverage: FLASH_PWR (rail carries no test point; bring-up and factory test cannot probe it)
   [info] test-point-coverage: VCC_IN (rail carries no test point; bring-up and factory test cannot probe it)
 
-34 finding(s) total
-24071 subject(s) considered by 35 rule(s), 656 not considered (--verdicts for the detail)
+36 finding(s) total
+24087 subject(s) considered by 36 rule(s), 656 not considered (--verdicts for the detail)

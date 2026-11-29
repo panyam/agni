@@ -38,6 +38,16 @@ crystal-load-caps  2 pass
 diff-pair-naming  1 pass
     pass            /USB_D+  the design carries the complementary net "/USB_D-"
 
+dl/bus-lines-swapped  4 pass
+    pass            J2.1  pin 1 names the SDA line, and more parts on net /SDA put their SDA pin
+                          there than the bus's other line
+    pass            J2.2  pin 2 names the SCL line, and more parts on net /SCL put their SCL pin
+                          there than the bus's other line
+    pass            U2.3  pin 3 names the SDA line, and more parts on net /SDA put their SDA pin
+                          there than the bus's other line
+    pass            U2.4  pin 4 names the SCL line, and more parts on net /SCL put their SCL pin
+                          there than the bus's other line
+
 duplicate-net-name  11 pass
     pass            +3V3     passes because claims is 1, not >= 2
     pass            /LED_A   passes because claims is 1, not >= 2
@@ -250,4 +260,4 @@ unspecified-pin-with-driver  4 pass
     pass            VBUS     passes because no net.connections where pin.electrical_type ==
                              "unspecified" and pin.declared and not (conn.virtual) (4 examined)
 
-154 verdicts across 26 rule(s), 141 pass, 10 fail, 3 not-considered
+158 verdicts across 27 rule(s), 145 pass, 10 fail, 3 not-considered

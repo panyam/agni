@@ -20,4 +20,4 @@ first 10:
   [info] test-point-coverage: VBUS (rail carries no test point; bring-up and factory test cannot probe it)
 
 10 finding(s) total
-151 subject(s) considered by 26 rule(s), 3 not considered (--verdicts for the detail)
+155 subject(s) considered by 27 rule(s), 3 not considered (--verdicts for the detail)
