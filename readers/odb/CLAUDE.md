@@ -22,3 +22,4 @@ This file covers the ODB++ job reader, ODB++X (ODX), and the Allegro export quir
 - **It puts each drill hit in a `Set` with no net**, so a via takes its land's net.
 - **It names a drill layer for its copper span** (`IPC2581DRILL_1-6`) in place of a `<Span>`.
 - **It names an unconnected pin's net `Unused_<8 hex>`.** Both IPC-2581 reads take that as no net.
+- **A plane net is a net whose `PLN` subnet owns copper on a `POWER_GROUND` layer** (agni 1991). A via's pad sits on every plane layer it crosses, under the via's own net, so counting any copper there marked 86 nets on pc069.
