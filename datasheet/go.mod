@@ -82,9 +82,9 @@ require (
 	github.com/panyam/goapplib/storage/drivers/gcs v0.7.39 // indirect
 	github.com/panyam/goapplib/storage/drivers/msgraph v0.7.39 // indirect
 	github.com/panyam/goapplib/storage/drivers/s3 v0.7.39 // indirect
-	github.com/panyam/gocurrent v0.1.3 // indirect
+	github.com/panyam/gocurrent v0.1.4 // indirect
 	github.com/panyam/goutils v0.1.15 // indirect
-	github.com/panyam/jaala v0.1.101 // indirect
+	github.com/panyam/jaala v0.1.110 // indirect
 	github.com/panyam/oneauth/grpc v0.3.22 // indirect
 	github.com/panyam/oneauth/oauth2 v0.3.22 // indirect
 	github.com/panyam/oneauth/stores/gae v0.3.22 // indirect

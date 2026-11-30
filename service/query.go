@@ -368,6 +368,13 @@ func (s *QueryService) answer(ctx context.Context, d *designRead, q query.Query,
 		plan = &query.ExplainReport{}
 		opts = append(opts, query.Explain(plan))
 	}
+	// An author who expected rows asks why there are none (agni issue 1965). jaala fills the absence
+	// only when the answer is empty, so a query that answers rows pays nothing.
+	var absent *query.Absence
+	if timing.AskingWhyNot(ctx) {
+		absent = &query.Absence{}
+		opts = append(opts, query.WhyNot(absent))
+	}
 	// A page of the answer says how many rows it left out (agni issue 896). Without an offset or a
 	// limit every row is returned, so nothing is counted.
 	total := -1
@@ -379,6 +386,9 @@ func (s *QueryService) answer(ctx context.Context, d *designRead, q query.Query,
 	endEval()
 	if plan != nil {
 		timing.Planned(ctx, queryText, plan.String())
+	}
+	if absent != nil && absent.Rows == 0 && (absent.Goal != nil || absent.Error != "") {
+		timing.Absent(ctx, queryText, absent.String())
 	}
 	if err != nil {
 		return nil, err

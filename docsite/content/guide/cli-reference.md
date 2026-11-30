@@ -499,6 +499,7 @@ Search the design as data with an ad-hoc datalog query. Each answer prints with 
 | `--timing` | print where the run's time went to stderr: each stage (resolving the project, reading each tier, building the model, the rules, locating), which cache tier answered each read, and the slowest rules, so the answer on stdout is unchanged. A served request reports the same breakdown when asked (see [Where a request's time goes](../running-the-server/#where-a-requests-time-goes)) |
 | `--timing-memory` | `--timing`, plus the process's memory as each stage ended (Sys and the heap) and what each rule allocated, to find which stage raised the peak |
 | `--explain` | print each query's evaluation plan to stderr: the order each rule body ran its literals in, the work and rows each produced, and how each relation was read and which index answered it. The tool for a query that is slower than it should be (see [Where a request's time goes](../running-the-server/#where-a-requests-time-goes)) |
+| `--why-not` | when the query answers no rows, print why to stderr: the first clause no binding got past, the bindings that reached it, and the same for each rule behind it, the query's own or a library member's, three deep. A query that answers rows prints nothing more. Refused with `--remote` (see [Querying](../querying/#see-why-an-answer-is-empty-why-not)) |
 
 ### `trace <file>`
 

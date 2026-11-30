@@ -66,6 +66,15 @@ type ExplainReport = datalog.Report
 // a query, not with its tuples, so `agni query --explain` and a timed request can afford it.
 func Explain(r *ExplainReport) datalog.Option { return datalog.Explain(r) }
 
+// Absence says why an evaluation answered no rows (jaala's WhyNot, panyam/jaala#589). It names the
+// first literal no binding got past and the bindings the literals before it reached. For a derived
+// relation it gives the same for each rule behind it, three rules deep.
+type Absence = datalog.Absence
+
+// WhyNot asks an evaluation that answers no rows to fill a with why (agni issue 1965). It costs one
+// more evaluation per literal, and only when the answer is empty.
+func WhyNot(a *Absence) datalog.Option { return datalog.WhyNot(a) }
+
 // Total asks an evaluation to set *n to its answer's row count before any offset and limit. A
 // caller showing the first rows can then say how many it left out (agni issue 896). Counting needs
 // every row, so a limit with no order by then solves the whole goal. It still keeps only the rows

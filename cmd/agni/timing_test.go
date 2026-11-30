@@ -60,3 +60,38 @@ func TestExplainPrintsEachQueryPlan(t *testing.T) {
 		t.Errorf("--explain alone printed the timings too:\n%s", errOut)
 	}
 }
+
+// TestWhyNotNamesTheLiteralThatStoppedAnEmptyAnswer holds query --why-not to naming, on stderr, the
+// literal no binding got past (agni issue 1965). The gateway has resistors and no part of class
+// "unobtainium", so the class literal stops the answer.
+func TestWhyNotNamesTheLiteralThatStoppedAnEmptyAnswer(t *testing.T) {
+	freshWorkspace(t)
+	q := `component.class(?r, "resistor"), component.class(?r, "unobtainium") => ?r`
+	plain, _ := runRootSplit(t, "query", timedGateway, q, "--format", "csv")
+	asked, errOut := runRootSplit(t, "query", timedGateway, q, "--format", "csv", "--why-not")
+	if plain != asked {
+		t.Error("--why-not changed the answer on stdout")
+	}
+	for _, want := range []string{"no rows for " + q, `component.class(?r, "unobtainium") matched nothing`, "after "} {
+		if !strings.Contains(errOut, want) {
+			t.Errorf("--why-not printed no %q:\n%s", want, errOut)
+		}
+	}
+
+	// A library member's rules are followed too (panyam/jaala#596). The 12V rail has no test point,
+	// so the answer goes into net.has_test_point and names its class clause.
+	lib := `net.rail(?n), str.prefix(?n, "PMIC_MAIN"), net.has_test_point(?n) => ?n`
+	_, errOut = runRootSplit(t, "query", timedGateway, lib, "--format", "csv", "--why-not")
+	for _, want := range []string{"in net.has_test_point(?n: net) :- ", `component.class(?tp, "test_point") matched nothing`} {
+		if !strings.Contains(errOut, want) {
+			t.Errorf("--why-not did not follow the library member, no %q:\n%s", want, errOut)
+		}
+	}
+
+	// A query that answers rows prints no absence.
+	found := `component.class(?r, "resistor") => ?r`
+	_, errOut = runRootSplit(t, "query", timedGateway, found, "--format", "csv", "--why-not")
+	if strings.Contains(errOut, "no rows for") {
+		t.Errorf("--why-not printed an absence for a query that answered rows:\n%s", errOut)
+	}
+}
