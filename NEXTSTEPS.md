@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-11-30, at `86ea77a6`.
+Last pruned 2026-11-30, at `7ecad215`.
 
 ## At a glance
 
@@ -71,7 +71,7 @@ Mission #1708's queue, by `~/.claude/skills/retriage/queue.sh`. Next are the P3 
 #420, #628 and #716, then #1960 (fet-vdss on the drain-source nets, and a note on a bare query) and
 #1996 (boards whose supplies are pours, not planes). #143 and #628 may move to #1709, and nobody has
 decided yet. A board read's plane nets are declared rails now (PR 1995), so bulk-cap judges
-BeagleBone-AI and pc069. PR 1999 (#1893, `companion_of` in `designs artifacts`) is open. A lossy read's gate now names the nets it cannot decide as `undecided` context
+BeagleBone-AI and pc069. A lossy read's gate now names the nets it cannot decide as `undecided` context
 (PR 1985). `agni results --compare --renames` now joins two runs' verdicts across
 a net rename, and a review document keeps each item's verdict outcomes (PRs 1979, 1983).
 
