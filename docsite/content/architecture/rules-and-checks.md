@@ -234,7 +234,7 @@ so the requirement is declared rather than inferred.
 | `ref_des_collisions` | the READER looked for duplicate reference designators | EDIF, gEDA, xschem | `duplicate-ref-des` | `reader.supplies("ref_des_collisions")` |
 | `junction_taps` | the READER examined wire ends landing on wire bodies and recorded both halves | every format except KiCad | `wire-no-junction` | `reader.supplies("junction_taps")` |
 | `dnp` | the READER kept its format's own do-not-populate flag, so a part with no DNP mark is fitted (agni issue 1964) | every format except a KiCad schematic, a KiCad board from version 20230410 on, and an IPC-2581 file with a BOM, whose `populate` flag it reads (agni issue 1970). A KiCad 7 board predates the footprint flag | every rule that reads `component.dnp`, whose credit passes note an assumed fit without it (agni issue 1944) | `reader.supplies("dnp")`, spec fact `design.supplies_dnp` |
-| `named_rails` | some net carries a named-rail mark, which is a power symbol, a power flag, a global or external rail, or a declared rail role | a plain EDIF netlist, and any design that marks no rail | `bulk-cap` | none, the gate reads the nets |
+| `named_rails` | some net carries a named-rail mark, which is a declared rail or ground role (a reader writes it from a power symbol, power port or POWER net class), a power flag, or a global or external label on a rail name (agni issue 1958) | a plain EDIF netlist, and any design that marks no rail | `bulk-cap` | `design.has_named_rails`, and `net.named_rail` per net |
 
 The eight fall into three kinds, and the kind decides where the gate looks. `design.types_power_out` is a
 property of the format's grammar and is decided from the source format alone. `nc_channel`,

@@ -22,8 +22,8 @@ under real load patterns.
 
 ### Scope note
 
-Rail identity is a power symbol on the net, a power flag, or a global or source-declared net that
-also reads as a rail, not pin directions, so a rail feeding only passives is still covered. A global label alone is
+Rail identity is a rail role the source declares, a power flag, or a global label on a net whose
+name reads as a rail, not pin directions, so a rail feeding only passives is still covered. A global label alone is
 not enough, because many boards draw signals with global labels, and on three public boards those
 signals were most of this rule's findings (agni issue 1252). decoupling-present quantifies over
 power-input pins instead, and the two deliberately overlap on a rail that has power pins and no caps.
@@ -31,12 +31,14 @@ Ground nets are excluded, by role or by name where no role was stamped. Every ra
 ON ground, so "ground has no bulk cap" is not a defect. Unresolved external nets are skipped (the cap
 may live in an unread sheet).
 
-The channels differ by format (agni issue 426). KiCad, xschem and gEDA mark a rail by its power
-symbol. An OrCAD Capture EDIF export draws a power symbol as a page port, and the reader marks its
-net global. IPC-2581 declares a power net with `netClass="POWER"`. A plain EDIF netlist marks no rail
-at all. On a design where no net carries any of these marks the rule reports not-applicable with a
-reason (the `named_rails` capability), because an empty considered set there would claim that
-nothing was in scope. Distinguishing
+Each format marks a rail in its own way, and the reader turns that mark into one IR fact, the net's
+declared role (agni issues 426 and 1958). KiCad, xschem and gEDA draw a power symbol. An OrCAD
+Capture design draws one too, and its EDIF export writes it as a page port. IPC-2581 declares a power
+net with `netClass="POWER"`. Each becomes a declared rail, or a declared ground on a ground name. A
+plain EDIF netlist marks no rail at all. On a design where no net carries any of these marks the rule
+reports not-applicable with a reason (the `named_rails` capability), because an empty considered set
+there would claim that nothing was in scope. `net.named_rail` lists the nets the rule treats as
+named, and `design.has_named_rails` is the capability's twin. Distinguishing
 bulk from local decoupling by value is a datasheet-joined refinement (WS10).
 
 A capacitor across a fitted zero-ohm link counts as on the rail, because the link joins two names

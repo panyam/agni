@@ -371,8 +371,9 @@ const (
 	// reader.supplies("dnp"), and the Spec fact is design.supplies_dnp.
 	CapDNP Capability = "dnp"
 
-	// CapNamedRails means some net in the design carries a named-rail mark: a power symbol, a power
-	// flag, a by-name rail connection or a declared rail role (MarksNamedRail). It depends on the
+	// CapNamedRails means some net in the design carries a named-rail mark: a declared rail or ground
+	// role, a power flag, or a by-name connection on a rail name (MarksNamedRail). The queryable twin
+	// is design.has_named_rails. It depends on the
 	// design's CONTENT, like CapNoConnectChannel. A plain EDIF netlist marks no rail, so bulk-cap would
 	// judge nothing there and read as a clean pass (agni issue 426).
 	CapNamedRails Capability = "named_rails"
