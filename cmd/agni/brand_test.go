@@ -67,6 +67,13 @@ func TestAnUnbrandedServerIsAgnisOwn(t *testing.T) {
 	if _, err := loadBrand("Acme", text, ""); err == nil {
 		t.Error("a text file was taken as a logo")
 	}
+	svg := filepath.Join(t.TempDir(), "logo")
+	if err := os.WriteFile(svg, []byte(`<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"/>`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if b, err := loadBrand("Acme", svg, ""); err != nil || b.logoType != "image/svg+xml" {
+		t.Errorf("an SVG with no extension gave %q, %v; want image/svg+xml", b.logoType, err)
+	}
 	if b, err := loadBrand("", "https://cdn.example.com/acme.svg", ""); err != nil || b.logo != "https://cdn.example.com/acme.svg" {
 		t.Errorf("a logo URL gave %q, %v", b.logo, err)
 	}

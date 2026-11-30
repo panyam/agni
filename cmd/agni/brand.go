@@ -44,7 +44,9 @@ func loadBrand(name, logo, note string) (brand, error) {
 			return brand{}, fmt.Errorf("--brand-logo: %s is %d bytes, over the %d a logo may be", logo, len(data), brandLogoMaxBytes)
 		}
 		ct := http.DetectContentType(data)
-		if strings.HasSuffix(strings.ToLower(logo), ".svg") {
+		// The sniffer reads an SVG as XML or text. A file named .svg, or one that opens an <svg>
+		// element, is one, as the chart's logo mounted with no extension is.
+		if strings.HasSuffix(strings.ToLower(logo), ".svg") || (strings.HasPrefix(ct, "text/") && isSVG(data)) {
 			ct = "image/svg+xml"
 		}
 		if !strings.HasPrefix(ct, "image/") {
@@ -53,6 +55,12 @@ func loadBrand(name, logo, note string) (brand, error) {
 		b.logo, b.logoBytes, b.logoType = authgate.BrandLogoPath, data, ct
 	}
 	return b, nil
+}
+
+// isSVG reports whether data opens an <svg> element within its first 1 KB, after any XML prologue.
+func isSVG(data []byte) bool {
+	head := strings.ToLower(string(data[:min(len(data), 1024)]))
+	return strings.Contains(head, "<svg")
 }
 
 // Name is the brand's name, or agni's own.
