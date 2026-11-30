@@ -639,6 +639,28 @@ The answer goes to stderr, so the empty table on stdout still pipes. A query tha
 nothing more. Asking costs one more evaluation per clause, and only when the answer is empty.
 `--remote` refuses the flag, since the server evaluates the query.
 
+### Warnings about a query that ran (lint)
+
+Say a rule asks for a part on two nets and forgets to say the nets differ:
+
+```
+pair(?r) :- component.net(?r, ?a), component.net(?r, ?b); pair(?r) => ?r
+```
+
+Datalog lets `?a` and `?b` bind the same net, so every part with one net matches. The query runs
+and answers, and the answer is wrong. agni prints a warning on stderr beside the answer:
+
+```
+warning: in rule "pair(?r) :- component.net(?r, ?a), component.net(?r, ?b)": ?a and ?b may bind the same value: component.net(?r, ?a) and component.net(?r, ?b) differ only there, and nothing compares them (write ?a != ?b if they must differ)
+```
+
+Any comparison between the two quiets it, `?a != ?b` or `?a < ?b` alike, since either shows the
+pair was thought about. A rule meant to pair a value with itself can write `?a = ?b` to say so. The
+check is jaala's lint (panyam/jaala#477). It covers the query's own rules and the project library's
+modules, and each library warning starts with the module's file. A warning changes no row.
+`--format json` carries the warnings as the answer's `warnings`, and so does
+`RunQueryResponse.warnings` over the API.
+
 ### Ask the same question about different things (bindings)
 
 Say a script asks about one part, then another. It should not build a new query string each time.

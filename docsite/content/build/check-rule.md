@@ -331,6 +331,12 @@ flowchart TB
 | **An enumerator that drops a subject must say so** | a pin that will not resolve, a net with no voltage in its name, a datasheet binding no row of the kind. Those used to skip silently, and they reported the same nothing as a rule that never looked. They are now `NOT_CONSIDERED` verdicts carrying the step that stopped them. Distinguish from OUT OF SCOPE, where a pin that is not a supply terminal yields no event at all |
 | **`StatesConsideredSet` is a declaration, not an inference** | a failures-only rule returns Fail verdicts structurally identical to a considered set whose every subject failed, so only the author can say which. Forgetting it under-reports a converted rule and can never over-report one |
 
+Before a new rule fails a net, check whether one of the shipped circuit shapes already explains it.
+A connector that is never fitted, a net with nothing a discharge can damage and a part's own bias
+supply each have a helper in `core/check` or `stdlib/rules/builtin`, and the rule answers
+not-considered with the helper's reason. [Circuit shapes a rule steps down on](../circuit-shapes/)
+lists them and the rules that read each one.
+
 ### Five outcomes, and the three that are not a pass
 
 A verdict's outcome is one of five. Three of them say why no pass was possible. Keeping those three

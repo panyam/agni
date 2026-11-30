@@ -85,7 +85,7 @@ func ReadSchematicHierarchyNetsWithSymbols(rootName string, rootContent []byte, 
 		DanglingEndpoints: hierDangles(dangles, w.srcs),
 		RefDesCollisions:  collisions,
 		// Declared even when empty, so an empty list reads as "looked, found none" (agni issue 309).
-		Supplied:              []string{"ref_des_collisions", "resolved_symbols", "junction_taps", "range_labels", "nets_missing_pins"},
+		Supplied:              []string{"ref_des_collisions", "resolved_symbols", "junction_taps", "range_labels", "nets_missing_pins", "dnp"},
 		NoJunctionEndpoints:   w.in.noJunction,
 		JoinedTaps:            w.in.joinedTaps,
 		UnmodeledBuses:        w.buses,

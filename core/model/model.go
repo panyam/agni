@@ -42,6 +42,10 @@ type Model interface {
 	// these diagnostics gates on it (check.Available). On a format whose reader cannot detect the
 	// construct, the rule then reports not-applicable rather than passing.
 	SuppliesDiagnostic(name string) bool
+	// Supplied lists every name SuppliesDiagnostic accepts, in the reader's order (agni issue 1964).
+	// The reader.supplies relation projects it, so a query can gate on a capability. Empty when the
+	// reader declared nothing.
+	Supplied() []string
 	// DanglingEndpoints, NoJunctionEndpoints and RefDesCollisions are reader-emitted input
 	// diagnostics (docsite/content/architecture/rules-and-checks.md#where-a-rule-runs). They report
 	// wire endpoints on nothing, and ref-des collisions. Empty for sources that carry none; a thin

@@ -366,4 +366,58 @@ io.github.panyam.agni.v1.webapi.QueryValue defaultValue);
    * @return The total.
    */
   int getTotal();
+
+  /**
+   * <pre>
+   * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+   * jaala's lint, such as two atoms that may bind one value because nothing compares their
+   * variables. They change no row.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.webapi.QueryWarning> 
+      getWarningsList();
+  /**
+   * <pre>
+   * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+   * jaala's lint, such as two atoms that may bind one value because nothing compares their
+   * variables. They change no row.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.QueryWarning getWarnings(int index);
+  /**
+   * <pre>
+   * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+   * jaala's lint, such as two atoms that may bind one value because nothing compares their
+   * variables. They change no row.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+   */
+  int getWarningsCount();
+  /**
+   * <pre>
+   * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+   * jaala's lint, such as two atoms that may bind one value because nothing compares their
+   * variables. They change no row.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.webapi.QueryWarningOrBuilder> 
+      getWarningsOrBuilderList();
+  /**
+   * <pre>
+   * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+   * jaala's lint, such as two atoms that may bind one value because nothing compares their
+   * variables. They change no row.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.QueryWarningOrBuilder getWarningsOrBuilder(
+      int index);
 }

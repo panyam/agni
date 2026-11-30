@@ -48,7 +48,9 @@ rails (agni 680). Some divider taps feed a sense pin and are named for the rail 
 shapes are excluded because neither is a board rail (agni 1914). One is a part's own bias supply, a
 supply-named pin typed passive or power_out with only capacitors beside it, as a SIC431 buck's
 `12V_VDD` is. The other is a rail-named control signal whose every part pin is an input, such as
-`VIN_PWR_ON` driving FET gates and an enable. Severity is info because DFT
+`VIN_PWR_ON` driving FET gates and an enable.
+[Circuit shapes a rule steps down on](https://panyam.github.io/agni/build/circuit-shapes/) lists both.
+Severity is info because DFT
 posture is a per-project policy. The reviewer decides, and the rule surfaces the rails.
 
 ### Query structure

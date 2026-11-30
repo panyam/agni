@@ -148,3 +148,21 @@ func mergeDocs(a, b map[string]string) map[string]string {
 	maps.Copy(out, b)
 	return out
 }
+
+// LibraryWarnings lints the overlay's own library modules (agni issue 1963). Each warning's message
+// starts with the module's source, so it names the file to fix. A module that does not parse is
+// skipped here, since Registry refuses it with the parse error. It is nil for an overlay with no
+// library.
+func (o Overlay) LibraryWarnings() []*webapi.QueryWarning {
+	var out []*webapi.QueryWarning
+	for _, m := range o.Library {
+		ws, err := query.LintModule(m.Text)
+		if err != nil {
+			continue
+		}
+		for _, w := range ws {
+			out = append(out, &webapi.QueryWarning{Rule: w.Rule, Message: m.Source + ": " + w.Message})
+		}
+	}
+	return out
+}

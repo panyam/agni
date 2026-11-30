@@ -232,6 +232,11 @@ A term is a ?variable, a "string", or a number; relations join on shared variabl
 			if err != nil {
 				return withCaret(rpcFailed(err))
 			}
+			// A warning names a likely mistake in a query that still ran (agni issue 1963). It goes to
+			// stderr, so the answer still pipes, and --format json carries it in the message too.
+			for _, w := range resp.GetWarnings() {
+				fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s\n", w.GetMessage())
+			}
 			// The link asks the same question again in the viewer (agni issue 634), with the values it
 			// was bound to, so it re-asks this question rather than a wider one.
 			if link := queryLinker(cmd, srvSpec, args[0]); link != nil {

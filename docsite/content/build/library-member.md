@@ -62,6 +62,11 @@ Say a member answers nothing for a net you expected it to hold for. Bind the net
 the net, one level per member, three deep (see
 [Querying](../../guide/querying/#see-why-an-answer-is-empty-why-not)).
 
+Every shipped member is held to jaala's lint by `TestShippedModulesLintClean`. Two atoms of one
+relation that differ only in one variable, with nothing comparing the variables, fail the test,
+since both may bind one value. A project's own module gets the same lint as a warning on each query
+(see [Querying](../../guide/querying/#warnings-about-a-query-that-ran-lint)).
+
 ## Its page
 
 Every member has a reference page, written in `stdlib/lib/docs/<path>.md` from

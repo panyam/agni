@@ -392,6 +392,21 @@ pub struct RunQueryResponse {
     /// row is in rows.
     #[prost(int32, tag="10")]
     pub total: i32,
+    /// warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+    /// jaala's lint, such as two atoms that may bind one value because nothing compares their
+    /// variables. They change no row.
+    #[prost(message, repeated, tag="11")]
+    pub warnings: ::prost::alloc::vec::Vec<QueryWarning>,
+}
+/// QueryWarning is one likely mistake in a query that still checks and runs.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct QueryWarning {
+    /// rule is the rule the warning is about, as written, or empty for the goal.
+    #[prost(string, tag="1")]
+    pub rule: ::prost::alloc::string::String,
+    /// message says what is likely wrong in one line.
+    #[prost(string, tag="2")]
+    pub message: ::prost::alloc::string::String,
 }
 /// QueryValue is a value bound to a query variable. The schema may type the variable's position.
 /// Then the engine reads the value as that type, whichever field holds it (panyam/jaala#65). Text

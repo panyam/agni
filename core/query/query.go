@@ -121,9 +121,29 @@ func MustParse(s string) Query { return datalog.MustParse(s) }
 // relation bind the same value with nothing separating them. See the engine's documentation.
 func NonInjectiveRules(q Query) []string { return datalog.NonInjectiveRules(q) }
 
+// LintWarning is one likely mistake in a query that still checks and runs (jaala's Warning).
+type LintWarning = datalog.Warning
+
+// Lint reports a query's likely mistakes, rules first in order, then the goal (agni issue 1963).
+// Today it finds one kind (panyam/jaala#477). Two atoms of one relation differ only in one
+// position's variable, and nothing compares the two, so both may bind one value. It accepts any
+// comparison between them, where NonInjectiveRules accepts only !=. A warning changes no answer.
+func Lint(q Query) []LintWarning { return datalog.Lint(q) }
+
 // CompileGlob compiles a shell-style glob the way the str.glob predicate does, for a Go caller that
 // must match the same pattern the same way.
 var CompileGlob = stdlib.CompileGlob
 
 // CompilePattern compiles a regular expression the way the str.match predicate does.
 var CompilePattern = stdlib.CompilePattern
+
+// LintModule lints a library module's rules, given as the module's text, the way Lint lints a query
+// (agni issue 1963). A module has no goal, so every warning names its rule. A text that does not
+// parse returns the parse error and no warnings, and composing the library reports that error.
+func LintModule(text string) ([]LintWarning, error) {
+	rules, err := datalog.ParseRules(text)
+	if err != nil {
+		return nil, err
+	}
+	return datalog.Lint(datalog.Build(rules, nil)), nil
+}

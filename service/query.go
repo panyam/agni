@@ -398,6 +398,7 @@ func (s *QueryService) answer(ctx context.Context, d *designRead, q query.Query,
 	if total >= 0 {
 		resp.Total = int32(total)
 	}
+	resp.Warnings = append(QueryWarnings(q), d.ov.LibraryWarnings()...)
 	return resp, nil
 }
 
@@ -816,4 +817,14 @@ func TextPositionOf(err error) *webapi.TextPosition {
 		return nil
 	}
 	return &webapi.TextPosition{Offset: num.Int32(p.Offset), Line: num.Int32(p.Line), Column: num.Int32(p.Column), Caret: p.Caret}
+}
+
+// QueryWarnings is q's lint as the wire carries it (agni issue 1963). A warning names what the query
+// likely got wrong although it ran, and changes no row. It is nil when the lint finds nothing.
+func QueryWarnings(q query.Query) []*webapi.QueryWarning {
+	var out []*webapi.QueryWarning
+	for _, w := range query.Lint(q) {
+		out = append(out, &webapi.QueryWarning{Rule: w.Rule, Message: w.Message})
+	}
+	return out
 }

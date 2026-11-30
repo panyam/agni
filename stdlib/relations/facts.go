@@ -132,6 +132,10 @@ const (
 	// rules alone.
 	RelRefDesCollision = "reader.ref_des_collision" // reader.ref_des_collision(ref_des): a designator shared by >1 part. doc: facts/docs/reader.ref_des_collision.md
 	RelPinNetConflict  = "reader.pin_net_conflict"  // reader.pin_net_conflict(ref_des, pin, net): the read put a pin on >1 net. doc: facts/docs/reader.pin_net_conflict.md
+	// RelReaderSupplies has one row per capability the reader declared in InputDiagnostics.supplied
+	// (agni issue 1964). An absent row means the reader never looked, so a query can tell "none
+	// found" from "not read", such as reader.supplies("dnp") before trusting not component.dnp(?c).
+	RelReaderSupplies = "reader.supplies" // reader.supplies(capability). doc: facts/docs/reader.supplies.md
 
 	// net.bus_like is a shared-distribution net. The series-reach walk stops at one (WS3-080). It
 	// differs from bus(label, kind), which is an unmodeled bus LABEL.
@@ -234,6 +238,7 @@ func Facts(m check.Model) []facts.Row {
 	out = append(out, unresolvedSymbolFacts(m)...)
 	out = append(out, refDesCollisionFacts(m)...)
 	out = append(out, pinNetConflictFacts(m)...)
+	out = append(out, readerSuppliesFacts(m)...)
 	out = append(out, netBusLikeFacts(m)...)
 	out = append(out, externalSignalNetFacts(m)...)
 	out = append(out, netBiasFacts(m)...)
@@ -1070,6 +1075,16 @@ func refDesCollisionFacts(m check.Model) []facts.Row {
 			}
 		}
 		out = append(out, facts.Row{Relation: RelRefDesCollision, Subject: c.GetRefDes(), Cites: cites})
+	}
+	return out
+}
+
+// readerSuppliesFacts emits reader.supplies(capability) once per name the reader declared in
+// InputDiagnostics.supplied (agni issue 1964).
+func readerSuppliesFacts(m check.Model) []facts.Row {
+	var out []facts.Row
+	for _, c := range m.Supplied() {
+		out = append(out, facts.Row{Relation: RelReaderSupplies, Subject: c, Cites: cite("design")})
 	}
 	return out
 }

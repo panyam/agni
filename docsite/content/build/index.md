@@ -7,6 +7,8 @@ These guides are for people extending Agni. Most assume you read Go.
 
 - **[Adding a format reader](format-reader/)** shows how to wire a new EDA format into the neutral IR.
 - **[Authoring a check rule](check-rule/)** follows one rule from a checklist item to a shipped rule.
+- **[Circuit shapes a rule steps down on](circuit-shapes/)** lists the shapes the built-in rules
+  recognise before they judge a net, and the reason each verdict gives.
 - **[Adding a library member](library-member/)** covers the derived relations agni ships in Datalog,
   when a question belongs there, and the edits that ship one.
 - **[Extending and embedding the engine](extending/)** builds a private module with your own readers and

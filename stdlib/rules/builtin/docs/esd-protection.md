@@ -64,7 +64,9 @@ series AC-coupling capacitor passes a fast edge. It stops at rails and grounds. 
 part it meets is a passive, a clamp or an exposed connector, nothing is left to protect. A USB-C shell
 tied to ground through an RC network is one case, and an SFP rate-select pin strapped to a rail by
 one resistor is another. An IC, an LED, a part with no class and a connector declared internal all
-count as damageable, so an SFP lane AC-coupled to a module socket is still judged.
+count as damageable, so an SFP lane AC-coupled to a module socket is still judged. Both shapes are
+listed with the rest on
+[Circuit shapes a rule steps down on](https://panyam.github.io/agni/build/circuit-shapes/).
 Severity is info because the approximation still cannot know whether a plain header is a real
 external interface or an unlabeled internal one. Since WS3-011
 the clamp may sit one series hop away (connector -> series R -> clamped node, the classic ESD

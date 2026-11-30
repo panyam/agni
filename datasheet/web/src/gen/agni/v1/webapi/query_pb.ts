@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/query.proto.
  */
 export const file_agni_v1_webapi_query: GenFile = /*@__PURE__*/
-  fileDesc("ChphZ25pL3YxL3dlYmFwaS9xdWVyeS5wcm90bxIOYWduaS52MS53ZWJhcGkiygIKD1J1blF1ZXJ5UmVxdWVzdBIQCghzbmFwc2hvdBgKIAEoCRINCgVxdWVyeRgBIAEoCRITCgt3b3JrX2J1ZGdldBgGIAEoAxI/CghiaW5kaW5ncxgHIAMoCzItLmFnbmkudjEud2ViYXBpLlJ1blF1ZXJ5UmVxdWVzdC5CaW5kaW5nc0VudHJ5EhYKDm9taXRfbG9jYXRpb25zGAggASgIEg0KBWxpbWl0GAkgASgFEhEKCXdpdG5lc3NlcxgLIAEoCBpLCg1CaW5kaW5nc0VudHJ5EgsKA2tleRgBIAEoCRIpCgV2YWx1ZRgCIAEoCzIaLmFnbmkudjEud2ViYXBpLlF1ZXJ5VmFsdWU6AjgBSgQIAhADSgQIAxAESgQIBBAFSgQIBRAGUgdvdmVybGF5Uglib2FyZF91cmlSA3VyaVIIYXNfbmFtZWQi4AEKCFF1ZXJ5Um93Eg0KBWNlbGxzGAEgAygJEhIKCmNlbGxfa2luZHMYBSADKAkSEQoJY2VsbF9yZWZzGAYgAygJEhMKC2NlbGxfZW50aXR5GAcgAygFEhIKCmNpdGVfaW5kZXgYCCADKAUSEAoIY2VsbF93aHkYCSADKAkSLwoJd2l0bmVzc2VzGAogAygLMhwuYWduaS52MS53ZWJhcGkuUXVlcnlXaXRuZXNzSgQIAhADSgQIAxAESgQIBBAFUgVjaXRlc1ILY2VsbF9zaGVldHNSDGNlbGxfcmVhc29ucyKpAQoMUXVlcnlXaXRuZXNzEhAKCHJlbGF0aW9uGAEgASgJEg4KBnZhbHVlcxgCIAMoCRIUCgx2YWx1ZV9lbnRpdHkYAyADKAUSDAoEcnVsZRgEIAEoCRIPCgduZWdhdGVkGAUgASgIEhIKCmNpdGVfaW5kZXgYBiADKAUSLgoIY2hpbGRyZW4YByADKAsyHC5hZ25pLnYxLndlYmFwaS5RdWVyeVdpdG5lc3MidwoMQW5zd2VyRW50aXR5EgwKBGtpbmQYASABKAkSCwoDcmVmGAIgASgJEgsKA3BpbhgDIAEoCRIRCglzaGVldF9pZHMYBCADKAkSLAoGcmVhc29uGAUgASgOMhwuYWduaS52MS5jaGVja3MuTG9jYXRlUmVhc29uIu0CChBSdW5RdWVyeVJlc3BvbnNlEg8KB2NvbHVtbnMYASADKAkSJgoEcm93cxgCIAMoCzIYLmFnbmkudjEud2ViYXBpLlF1ZXJ5Um93EhQKDGNvbHVtbl9raW5kcxgDIAMoCRINCgVxdWVyeRgEIAEoCRIOCgZzb3VyY2UYBSABKAkSDAoEd29yaxgGIAEoAxJACghiaW5kaW5ncxgHIAMoCzIuLmFnbmkudjEud2ViYXBpLlJ1blF1ZXJ5UmVzcG9uc2UuQmluZGluZ3NFbnRyeRIuCghlbnRpdGllcxgIIAMoCzIcLmFnbmkudjEud2ViYXBpLkFuc3dlckVudGl0eRIPCgdzb3VyY2VzGAkgAygJEg0KBXRvdGFsGAogASgFGksKDUJpbmRpbmdzRW50cnkSCwoDa2V5GAEgASgJEikKBXZhbHVlGAIgASgLMhouYWduaS52MS53ZWJhcGkuUXVlcnlWYWx1ZToCOAEiZgoKUXVlcnlWYWx1ZRIOCgR0ZXh0GAEgASgJSAASEAoGbnVtYmVyGAIgASgBSAASLgoEbGlzdBgDIAEoCzIeLmFnbmkudjEud2ViYXBpLlF1ZXJ5VmFsdWVMaXN0SABCBgoEa2luZCI8Cg5RdWVyeVZhbHVlTGlzdBIqCgZ2YWx1ZXMYASADKAsyGi5hZ25pLnYxLndlYmFwaS5RdWVyeVZhbHVlInEKFExpc3RSZWxhdGlvbnNSZXF1ZXN0EhAKCHNuYXBzaG90GAQgASgJEi4KB292ZXJsYXkYAyABKAsyHS5hZ25pLnYxLndlYmFwaS5PdmVybGF5Q29uZmlnEgwKBHBhdGgYASABKAlKBAgCEANSA3VyaSKAAQoMUmVsYXRpb25JbmZvEgwKBG5hbWUYASABKAkSDAoEYXJncxgCIAMoCRIPCgdzdW1tYXJ5GAMgASgJEgwKBGtpbmQYBCABKAkSDgoGZGV0YWlsGAUgASgJEhEKCXNpZ25hdHVyZRgGIAEoCRISCgpkZWZpbml0aW9uGAcgAygJItUBCg1SZWxhdGlvbkVudHJ5EgwKBHBhdGgYASABKAkSEgoKZW50cnlfa2luZBgCIAEoCRIRCglzaWduYXR1cmUYAyABKAkSCwoDZG9jGAQgASgJEg4KBmRldGFpbBgFIAEoCRIOCgZtb2R1bGUYBiABKAkSEgoKZGVmaW5pdGlvbhgHIAMoCRIQCghpbmZlcnJlZBgIIAMoCRIuCgdtZW1iZXJzGAkgAygLMh0uYWduaS52MS53ZWJhcGkuUmVsYXRpb25FbnRyeRIMCgRhcmdzGAogAygJIj0KDEV4YW1wbGVRdWVyeRINCgVsYWJlbBgBIAEoCRINCgVxdWVyeRgCIAEoCRIPCgd0ZWFjaGVzGAMgASgJIlkKC0VudGl0eVF1ZXJ5EgwKBGtpbmQYASABKAkSDQoFcXVlcnkYAiABKAkSDwoHdGVhY2hlcxgDIAEoCRINCgViaW5kcxgEIAMoCRINCgVsYWJlbBgFIAEoCSJMCgtTZWFyY2hRdWVyeRINCgVxdWVyeRgBIAEoCRIPCgd0ZWFjaGVzGAIgASgJEgwKBGJpbmQYAyABKAkSDwoHcGF0dGVybhgEIAEoCSKOAgoVTGlzdFJlbGF0aW9uc1Jlc3BvbnNlEi8KCXJlbGF0aW9ucxgBIAMoCzIcLmFnbmkudjEud2ViYXBpLlJlbGF0aW9uSW5mbxIuCghleGFtcGxlcxgCIAMoCzIcLmFnbmkudjEud2ViYXBpLkV4YW1wbGVRdWVyeRIzCg5lbnRpdHlfcXVlcmllcxgDIAMoCzIbLmFnbmkudjEud2ViYXBpLkVudGl0eVF1ZXJ5EjEKDHNlYXJjaF9xdWVyeRgEIAEoCzIbLmFnbmkudjEud2ViYXBpLlNlYXJjaFF1ZXJ5EiwKBWVudHJ5GAUgASgLMh0uYWduaS52MS53ZWJhcGkuUmVsYXRpb25FbnRyeSJYCghRdWVyeVNldBINCgV0aXRsZRgBIAEoCRIQCghwcmVhbWJsZRgCIAEoCRIrCgdxdWVyaWVzGAMgAygLMhouYWduaS52MS53ZWJhcGkuTmFtZWRRdWVyeSLHAQoKTmFtZWRRdWVyeRIMCgRuYW1lGAEgASgJEg0KBXF1ZXJ5GAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEjoKCGJpbmRpbmdzGAQgAygLMiguYWduaS52MS53ZWJhcGkuTmFtZWRRdWVyeS5CaW5kaW5nc0VudHJ5GksKDUJpbmRpbmdzRW50cnkSCwoDa2V5GAEgASgJEikKBXZhbHVlGAIgASgLMhouYWduaS52MS53ZWJhcGkuUXVlcnlWYWx1ZToCOAEixwEKEVJ1blF1ZXJpZXNSZXF1ZXN0EhAKCHNuYXBzaG90GAggASgJEiUKA3NldBgBIAEoCzIYLmFnbmkudjEud2ViYXBpLlF1ZXJ5U2V0EhMKC3dvcmtfYnVkZ2V0GAYgASgDEhYKDm9taXRfbG9jYXRpb25zGAcgASgIEhEKCXdpdG5lc3NlcxgJIAEoCEoECAIQA0oECAMQBEoECAQQBUoECAUQBlIDdXJpUgdvdmVybGF5Uglib2FyZF91cmlSCGFzX25hbWVkIngKElJ1blF1ZXJpZXNSZXNwb25zZRINCgV0aXRsZRgBIAEoCRIQCghwcmVhbWJsZRgCIAEoCRIOCgZzb3VyY2UYAyABKAkSMQoHcmVzdWx0cxgEIAMoCzIgLmFnbmkudjEud2ViYXBpLk5hbWVkUXVlcnlSZXN1bHQipgEKEE5hbWVkUXVlcnlSZXN1bHQSDAoEbmFtZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCRIwCgZyZXN1bHQYAyABKAsyIC5hZ25pLnYxLndlYmFwaS5SdW5RdWVyeVJlc3BvbnNlEg0KBWVycm9yGAQgASgJEi4KCGVycm9yX2F0GAUgASgLMhwuYWduaS52MS53ZWJhcGkuVGV4dFBvc2l0aW9uIksKDFRleHRQb3NpdGlvbhIOCgZvZmZzZXQYASABKAUSDAoEbGluZRgCIAEoBRIOCgZjb2x1bW4YAyABKAUSDQoFY2FyZXQYBCABKAkiOgoUTGlzdFF1ZXJ5U2V0c1JlcXVlc3QSEAoIc25hcHNob3QYAiABKAlKBAgBEAJSCmRlc2lnbl91cmkiWwoVTGlzdFF1ZXJ5U2V0c1Jlc3BvbnNlEg8KB3Byb2plY3QYASABKAkSMQoKcXVlcnlfc2V0cxgCIAMoCzIdLmFnbmkudjEud2ViYXBpLk5hbWVkUXVlcnlTZXQiVAoNTmFtZWRRdWVyeVNldBIMCgRuYW1lGAEgASgJEiUKA3NldBgCIAEoCzIYLmFnbmkudjEud2ViYXBpLlF1ZXJ5U2V0Eg4KBnNvdXJjZRgDIAEoCSIkChRQYXJzZVF1ZXJ5U2V0UmVxdWVzdBIMCgR0ZXh0GAEgASgJIj4KFVBhcnNlUXVlcnlTZXRSZXNwb25zZRIlCgNzZXQYASABKAsyGC5hZ25pLnYxLndlYmFwaS5RdWVyeVNldDLMAwoMUXVlcnlTZXJ2aWNlEk0KCFJ1blF1ZXJ5Eh8uYWduaS52MS53ZWJhcGkuUnVuUXVlcnlSZXF1ZXN0GiAuYWduaS52MS53ZWJhcGkuUnVuUXVlcnlSZXNwb25zZRJTCgpSdW5RdWVyaWVzEiEuYWduaS52MS53ZWJhcGkuUnVuUXVlcmllc1JlcXVlc3QaIi5hZ25pLnYxLndlYmFwaS5SdW5RdWVyaWVzUmVzcG9uc2USXAoNTGlzdFJlbGF0aW9ucxIkLmFnbmkudjEud2ViYXBpLkxpc3RSZWxhdGlvbnNSZXF1ZXN0GiUuYWduaS52MS53ZWJhcGkuTGlzdFJlbGF0aW9uc1Jlc3BvbnNlElwKDUxpc3RRdWVyeVNldHMSJC5hZ25pLnYxLndlYmFwaS5MaXN0UXVlcnlTZXRzUmVxdWVzdBolLmFnbmkudjEud2ViYXBpLkxpc3RRdWVyeVNldHNSZXNwb25zZRJcCg1QYXJzZVF1ZXJ5U2V0EiQuYWduaS52MS53ZWJhcGkuUGFyc2VRdWVyeVNldFJlcXVlc3QaJS5hZ25pLnYxLndlYmFwaS5QYXJzZVF1ZXJ5U2V0UmVzcG9uc2VCLlosZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS93ZWJhcGliBnByb3RvMw", [file_agni_v1_checks_checks, file_agni_v1_webapi_config]);
+  fileDesc("ChphZ25pL3YxL3dlYmFwaS9xdWVyeS5wcm90bxIOYWduaS52MS53ZWJhcGkiygIKD1J1blF1ZXJ5UmVxdWVzdBIQCghzbmFwc2hvdBgKIAEoCRINCgVxdWVyeRgBIAEoCRITCgt3b3JrX2J1ZGdldBgGIAEoAxI/CghiaW5kaW5ncxgHIAMoCzItLmFnbmkudjEud2ViYXBpLlJ1blF1ZXJ5UmVxdWVzdC5CaW5kaW5nc0VudHJ5EhYKDm9taXRfbG9jYXRpb25zGAggASgIEg0KBWxpbWl0GAkgASgFEhEKCXdpdG5lc3NlcxgLIAEoCBpLCg1CaW5kaW5nc0VudHJ5EgsKA2tleRgBIAEoCRIpCgV2YWx1ZRgCIAEoCzIaLmFnbmkudjEud2ViYXBpLlF1ZXJ5VmFsdWU6AjgBSgQIAhADSgQIAxAESgQIBBAFSgQIBRAGUgdvdmVybGF5Uglib2FyZF91cmlSA3VyaVIIYXNfbmFtZWQi4AEKCFF1ZXJ5Um93Eg0KBWNlbGxzGAEgAygJEhIKCmNlbGxfa2luZHMYBSADKAkSEQoJY2VsbF9yZWZzGAYgAygJEhMKC2NlbGxfZW50aXR5GAcgAygFEhIKCmNpdGVfaW5kZXgYCCADKAUSEAoIY2VsbF93aHkYCSADKAkSLwoJd2l0bmVzc2VzGAogAygLMhwuYWduaS52MS53ZWJhcGkuUXVlcnlXaXRuZXNzSgQIAhADSgQIAxAESgQIBBAFUgVjaXRlc1ILY2VsbF9zaGVldHNSDGNlbGxfcmVhc29ucyKpAQoMUXVlcnlXaXRuZXNzEhAKCHJlbGF0aW9uGAEgASgJEg4KBnZhbHVlcxgCIAMoCRIUCgx2YWx1ZV9lbnRpdHkYAyADKAUSDAoEcnVsZRgEIAEoCRIPCgduZWdhdGVkGAUgASgIEhIKCmNpdGVfaW5kZXgYBiADKAUSLgoIY2hpbGRyZW4YByADKAsyHC5hZ25pLnYxLndlYmFwaS5RdWVyeVdpdG5lc3MidwoMQW5zd2VyRW50aXR5EgwKBGtpbmQYASABKAkSCwoDcmVmGAIgASgJEgsKA3BpbhgDIAEoCRIRCglzaGVldF9pZHMYBCADKAkSLAoGcmVhc29uGAUgASgOMhwuYWduaS52MS5jaGVja3MuTG9jYXRlUmVhc29uIp0DChBSdW5RdWVyeVJlc3BvbnNlEg8KB2NvbHVtbnMYASADKAkSJgoEcm93cxgCIAMoCzIYLmFnbmkudjEud2ViYXBpLlF1ZXJ5Um93EhQKDGNvbHVtbl9raW5kcxgDIAMoCRINCgVxdWVyeRgEIAEoCRIOCgZzb3VyY2UYBSABKAkSDAoEd29yaxgGIAEoAxJACghiaW5kaW5ncxgHIAMoCzIuLmFnbmkudjEud2ViYXBpLlJ1blF1ZXJ5UmVzcG9uc2UuQmluZGluZ3NFbnRyeRIuCghlbnRpdGllcxgIIAMoCzIcLmFnbmkudjEud2ViYXBpLkFuc3dlckVudGl0eRIPCgdzb3VyY2VzGAkgAygJEg0KBXRvdGFsGAogASgFEi4KCHdhcm5pbmdzGAsgAygLMhwuYWduaS52MS53ZWJhcGkuUXVlcnlXYXJuaW5nGksKDUJpbmRpbmdzRW50cnkSCwoDa2V5GAEgASgJEikKBXZhbHVlGAIgASgLMhouYWduaS52MS53ZWJhcGkuUXVlcnlWYWx1ZToCOAEiLQoMUXVlcnlXYXJuaW5nEgwKBHJ1bGUYASABKAkSDwoHbWVzc2FnZRgCIAEoCSJmCgpRdWVyeVZhbHVlEg4KBHRleHQYASABKAlIABIQCgZudW1iZXIYAiABKAFIABIuCgRsaXN0GAMgASgLMh4uYWduaS52MS53ZWJhcGkuUXVlcnlWYWx1ZUxpc3RIAEIGCgRraW5kIjwKDlF1ZXJ5VmFsdWVMaXN0EioKBnZhbHVlcxgBIAMoCzIaLmFnbmkudjEud2ViYXBpLlF1ZXJ5VmFsdWUicQoUTGlzdFJlbGF0aW9uc1JlcXVlc3QSEAoIc25hcHNob3QYBCABKAkSLgoHb3ZlcmxheRgDIAEoCzIdLmFnbmkudjEud2ViYXBpLk92ZXJsYXlDb25maWcSDAoEcGF0aBgBIAEoCUoECAIQA1IDdXJpIoABCgxSZWxhdGlvbkluZm8SDAoEbmFtZRgBIAEoCRIMCgRhcmdzGAIgAygJEg8KB3N1bW1hcnkYAyABKAkSDAoEa2luZBgEIAEoCRIOCgZkZXRhaWwYBSABKAkSEQoJc2lnbmF0dXJlGAYgASgJEhIKCmRlZmluaXRpb24YByADKAki1QEKDVJlbGF0aW9uRW50cnkSDAoEcGF0aBgBIAEoCRISCgplbnRyeV9raW5kGAIgASgJEhEKCXNpZ25hdHVyZRgDIAEoCRILCgNkb2MYBCABKAkSDgoGZGV0YWlsGAUgASgJEg4KBm1vZHVsZRgGIAEoCRISCgpkZWZpbml0aW9uGAcgAygJEhAKCGluZmVycmVkGAggAygJEi4KB21lbWJlcnMYCSADKAsyHS5hZ25pLnYxLndlYmFwaS5SZWxhdGlvbkVudHJ5EgwKBGFyZ3MYCiADKAkiPQoMRXhhbXBsZVF1ZXJ5Eg0KBWxhYmVsGAEgASgJEg0KBXF1ZXJ5GAIgASgJEg8KB3RlYWNoZXMYAyABKAkiWQoLRW50aXR5UXVlcnkSDAoEa2luZBgBIAEoCRINCgVxdWVyeRgCIAEoCRIPCgd0ZWFjaGVzGAMgASgJEg0KBWJpbmRzGAQgAygJEg0KBWxhYmVsGAUgASgJIkwKC1NlYXJjaFF1ZXJ5Eg0KBXF1ZXJ5GAEgASgJEg8KB3RlYWNoZXMYAiABKAkSDAoEYmluZBgDIAEoCRIPCgdwYXR0ZXJuGAQgASgJIo4CChVMaXN0UmVsYXRpb25zUmVzcG9uc2USLwoJcmVsYXRpb25zGAEgAygLMhwuYWduaS52MS53ZWJhcGkuUmVsYXRpb25JbmZvEi4KCGV4YW1wbGVzGAIgAygLMhwuYWduaS52MS53ZWJhcGkuRXhhbXBsZVF1ZXJ5EjMKDmVudGl0eV9xdWVyaWVzGAMgAygLMhsuYWduaS52MS53ZWJhcGkuRW50aXR5UXVlcnkSMQoMc2VhcmNoX3F1ZXJ5GAQgASgLMhsuYWduaS52MS53ZWJhcGkuU2VhcmNoUXVlcnkSLAoFZW50cnkYBSABKAsyHS5hZ25pLnYxLndlYmFwaS5SZWxhdGlvbkVudHJ5IlgKCFF1ZXJ5U2V0Eg0KBXRpdGxlGAEgASgJEhAKCHByZWFtYmxlGAIgASgJEisKB3F1ZXJpZXMYAyADKAsyGi5hZ25pLnYxLndlYmFwaS5OYW1lZFF1ZXJ5IscBCgpOYW1lZFF1ZXJ5EgwKBG5hbWUYASABKAkSDQoFcXVlcnkYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSOgoIYmluZGluZ3MYBCADKAsyKC5hZ25pLnYxLndlYmFwaS5OYW1lZFF1ZXJ5LkJpbmRpbmdzRW50cnkaSwoNQmluZGluZ3NFbnRyeRILCgNrZXkYASABKAkSKQoFdmFsdWUYAiABKAsyGi5hZ25pLnYxLndlYmFwaS5RdWVyeVZhbHVlOgI4ASLHAQoRUnVuUXVlcmllc1JlcXVlc3QSEAoIc25hcHNob3QYCCABKAkSJQoDc2V0GAEgASgLMhguYWduaS52MS53ZWJhcGkuUXVlcnlTZXQSEwoLd29ya19idWRnZXQYBiABKAMSFgoOb21pdF9sb2NhdGlvbnMYByABKAgSEQoJd2l0bmVzc2VzGAkgASgISgQIAhADSgQIAxAESgQIBBAFSgQIBRAGUgN1cmlSB292ZXJsYXlSCWJvYXJkX3VyaVIIYXNfbmFtZWQieAoSUnVuUXVlcmllc1Jlc3BvbnNlEg0KBXRpdGxlGAEgASgJEhAKCHByZWFtYmxlGAIgASgJEg4KBnNvdXJjZRgDIAEoCRIxCgdyZXN1bHRzGAQgAygLMiAuYWduaS52MS53ZWJhcGkuTmFtZWRRdWVyeVJlc3VsdCKmAQoQTmFtZWRRdWVyeVJlc3VsdBIMCgRuYW1lGAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJEjAKBnJlc3VsdBgDIAEoCzIgLmFnbmkudjEud2ViYXBpLlJ1blF1ZXJ5UmVzcG9uc2USDQoFZXJyb3IYBCABKAkSLgoIZXJyb3JfYXQYBSABKAsyHC5hZ25pLnYxLndlYmFwaS5UZXh0UG9zaXRpb24iSwoMVGV4dFBvc2l0aW9uEg4KBm9mZnNldBgBIAEoBRIMCgRsaW5lGAIgASgFEg4KBmNvbHVtbhgDIAEoBRINCgVjYXJldBgEIAEoCSI6ChRMaXN0UXVlcnlTZXRzUmVxdWVzdBIQCghzbmFwc2hvdBgCIAEoCUoECAEQAlIKZGVzaWduX3VyaSJbChVMaXN0UXVlcnlTZXRzUmVzcG9uc2USDwoHcHJvamVjdBgBIAEoCRIxCgpxdWVyeV9zZXRzGAIgAygLMh0uYWduaS52MS53ZWJhcGkuTmFtZWRRdWVyeVNldCJUCg1OYW1lZFF1ZXJ5U2V0EgwKBG5hbWUYASABKAkSJQoDc2V0GAIgASgLMhguYWduaS52MS53ZWJhcGkuUXVlcnlTZXQSDgoGc291cmNlGAMgASgJIiQKFFBhcnNlUXVlcnlTZXRSZXF1ZXN0EgwKBHRleHQYASABKAkiPgoVUGFyc2VRdWVyeVNldFJlc3BvbnNlEiUKA3NldBgBIAEoCzIYLmFnbmkudjEud2ViYXBpLlF1ZXJ5U2V0MswDCgxRdWVyeVNlcnZpY2USTQoIUnVuUXVlcnkSHy5hZ25pLnYxLndlYmFwaS5SdW5RdWVyeVJlcXVlc3QaIC5hZ25pLnYxLndlYmFwaS5SdW5RdWVyeVJlc3BvbnNlElMKClJ1blF1ZXJpZXMSIS5hZ25pLnYxLndlYmFwaS5SdW5RdWVyaWVzUmVxdWVzdBoiLmFnbmkudjEud2ViYXBpLlJ1blF1ZXJpZXNSZXNwb25zZRJcCg1MaXN0UmVsYXRpb25zEiQuYWduaS52MS53ZWJhcGkuTGlzdFJlbGF0aW9uc1JlcXVlc3QaJS5hZ25pLnYxLndlYmFwaS5MaXN0UmVsYXRpb25zUmVzcG9uc2USXAoNTGlzdFF1ZXJ5U2V0cxIkLmFnbmkudjEud2ViYXBpLkxpc3RRdWVyeVNldHNSZXF1ZXN0GiUuYWduaS52MS53ZWJhcGkuTGlzdFF1ZXJ5U2V0c1Jlc3BvbnNlElwKDVBhcnNlUXVlcnlTZXQSJC5hZ25pLnYxLndlYmFwaS5QYXJzZVF1ZXJ5U2V0UmVxdWVzdBolLmFnbmkudjEud2ViYXBpLlBhcnNlUXVlcnlTZXRSZXNwb25zZUIuWixnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL3dlYmFwaWIGcHJvdG8z", [file_agni_v1_checks_checks, file_agni_v1_webapi_config]);
 
 /**
  * @generated from message agni.v1.webapi.RunQueryRequest
@@ -397,6 +397,15 @@ export type RunQueryResponse = Message<"agni.v1.webapi.RunQueryResponse"> & {
    * @generated from field: int32 total = 10;
    */
   total: number;
+
+  /**
+   * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+   * jaala's lint, such as two atoms that may bind one value because nothing compares their
+   * variables. They change no row.
+   *
+   * @generated from field: repeated agni.v1.webapi.QueryWarning warnings = 11;
+   */
+  warnings: QueryWarning[];
 };
 
 /**
@@ -405,6 +414,34 @@ export type RunQueryResponse = Message<"agni.v1.webapi.RunQueryResponse"> & {
  */
 export const RunQueryResponseSchema: GenMessage<RunQueryResponse> = /*@__PURE__*/
   messageDesc(file_agni_v1_webapi_query, 4);
+
+/**
+ * QueryWarning is one likely mistake in a query that still checks and runs.
+ *
+ * @generated from message agni.v1.webapi.QueryWarning
+ */
+export type QueryWarning = Message<"agni.v1.webapi.QueryWarning"> & {
+  /**
+   * rule is the rule the warning is about, as written, or empty for the goal.
+   *
+   * @generated from field: string rule = 1;
+   */
+  rule: string;
+
+  /**
+   * message says what is likely wrong in one line.
+   *
+   * @generated from field: string message = 2;
+   */
+  message: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.QueryWarning.
+ * Use `create(QueryWarningSchema)` to create a new message.
+ */
+export const QueryWarningSchema: GenMessage<QueryWarning> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_query, 5);
 
 /**
  * QueryValue is a value bound to a query variable. The schema may type the variable's position.
@@ -451,7 +488,7 @@ export type QueryValue = Message<"agni.v1.webapi.QueryValue"> & {
  * Use `create(QueryValueSchema)` to create a new message.
  */
 export const QueryValueSchema: GenMessage<QueryValue> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 5);
+  messageDesc(file_agni_v1_webapi_query, 6);
 
 /**
  * QueryValueList is the values one variable ranges over.
@@ -470,7 +507,7 @@ export type QueryValueList = Message<"agni.v1.webapi.QueryValueList"> & {
  * Use `create(QueryValueListSchema)` to create a new message.
  */
 export const QueryValueListSchema: GenMessage<QueryValueList> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 6);
+  messageDesc(file_agni_v1_webapi_query, 7);
 
 /**
  * @generated from message agni.v1.webapi.ListRelationsRequest
@@ -509,7 +546,7 @@ export type ListRelationsRequest = Message<"agni.v1.webapi.ListRelationsRequest"
  * Use `create(ListRelationsRequestSchema)` to create a new message.
  */
 export const ListRelationsRequestSchema: GenMessage<ListRelationsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 7);
+  messageDesc(file_agni_v1_webapi_query, 8);
 
 /**
  * RelationInfo is the discovery metadata for one relation or predicate. `name` is spelled as queries
@@ -572,7 +609,7 @@ export type RelationInfo = Message<"agni.v1.webapi.RelationInfo"> & {
  * Use `create(RelationInfoSchema)` to create a new message.
  */
 export const RelationInfoSchema: GenMessage<RelationInfo> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 8);
+  messageDesc(file_agni_v1_webapi_query, 9);
 
 /**
  * RelationEntry is one place in the namespace tree, for drill-down: a module listing what it holds,
@@ -659,7 +696,7 @@ export type RelationEntry = Message<"agni.v1.webapi.RelationEntry"> & {
  * Use `create(RelationEntrySchema)` to create a new message.
  */
 export const RelationEntrySchema: GenMessage<RelationEntry> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 9);
+  messageDesc(file_agni_v1_webapi_query, 10);
 
 /**
  * ExampleQuery is one runnable teaching query (WS14-002). `label` is plain language. `query` is the
@@ -690,7 +727,7 @@ export type ExampleQuery = Message<"agni.v1.webapi.ExampleQuery"> & {
  * Use `create(ExampleQuerySchema)` to create a new message.
  */
 export const ExampleQuerySchema: GenMessage<ExampleQuery> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 10);
+  messageDesc(file_agni_v1_webapi_query, 11);
 
 /**
  * EntityQuery is one question a viewer offers about a selected entity. It is the datalog that asks
@@ -751,7 +788,7 @@ export type EntityQuery = Message<"agni.v1.webapi.EntityQuery"> & {
  * Use `create(EntityQuerySchema)` to create a new message.
  */
 export const EntityQuerySchema: GenMessage<EntityQuery> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 11);
+  messageDesc(file_agni_v1_webapi_query, 12);
 
 /**
  * SearchQuery is the query the panel's search mode runs to find a design's entities by name (agni
@@ -798,7 +835,7 @@ export type SearchQuery = Message<"agni.v1.webapi.SearchQuery"> & {
  * Use `create(SearchQuerySchema)` to create a new message.
  */
 export const SearchQuerySchema: GenMessage<SearchQuery> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 12);
+  messageDesc(file_agni_v1_webapi_query, 13);
 
 /**
  * @generated from message agni.v1.webapi.ListRelationsResponse
@@ -848,7 +885,7 @@ export type ListRelationsResponse = Message<"agni.v1.webapi.ListRelationsRespons
  * Use `create(ListRelationsResponseSchema)` to create a new message.
  */
 export const ListRelationsResponseSchema: GenMessage<ListRelationsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 13);
+  messageDesc(file_agni_v1_webapi_query, 14);
 
 /**
  * QuerySet is a named list of queries sharing a preamble of derived relations. It travels as values
@@ -883,7 +920,7 @@ export type QuerySet = Message<"agni.v1.webapi.QuerySet"> & {
  * Use `create(QuerySetSchema)` to create a new message.
  */
 export const QuerySetSchema: GenMessage<QuerySet> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 14);
+  messageDesc(file_agni_v1_webapi_query, 15);
 
 /**
  * NamedQuery is one entry of a QuerySet. name is unique within the set and identifies the entry's
@@ -924,7 +961,7 @@ export type NamedQuery = Message<"agni.v1.webapi.NamedQuery"> & {
  * Use `create(NamedQuerySchema)` to create a new message.
  */
 export const NamedQuerySchema: GenMessage<NamedQuery> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 15);
+  messageDesc(file_agni_v1_webapi_query, 16);
 
 /**
  * @generated from message agni.v1.webapi.RunQueriesRequest
@@ -973,7 +1010,7 @@ export type RunQueriesRequest = Message<"agni.v1.webapi.RunQueriesRequest"> & {
  * Use `create(RunQueriesRequestSchema)` to create a new message.
  */
 export const RunQueriesRequestSchema: GenMessage<RunQueriesRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 16);
+  messageDesc(file_agni_v1_webapi_query, 17);
 
 /**
  * @generated from message agni.v1.webapi.RunQueriesResponse
@@ -1011,7 +1048,7 @@ export type RunQueriesResponse = Message<"agni.v1.webapi.RunQueriesResponse"> & 
  * Use `create(RunQueriesResponseSchema)` to create a new message.
  */
 export const RunQueriesResponseSchema: GenMessage<RunQueriesResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 17);
+  messageDesc(file_agni_v1_webapi_query, 18);
 
 /**
  * NamedQueryResult is one query's answer, or why it has none. Exactly one of result and error is set.
@@ -1057,7 +1094,7 @@ export type NamedQueryResult = Message<"agni.v1.webapi.NamedQueryResult"> & {
  * Use `create(NamedQueryResultSchema)` to create a new message.
  */
 export const NamedQueryResultSchema: GenMessage<NamedQueryResult> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 18);
+  messageDesc(file_agni_v1_webapi_query, 19);
 
 /**
  * TextPosition is where in a query's text a syntax error points. When a RunQuery's query does not
@@ -1103,7 +1140,7 @@ export type TextPosition = Message<"agni.v1.webapi.TextPosition"> & {
  * Use `create(TextPositionSchema)` to create a new message.
  */
 export const TextPositionSchema: GenMessage<TextPosition> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 19);
+  messageDesc(file_agni_v1_webapi_query, 20);
 
 /**
  * @generated from message agni.v1.webapi.ListQuerySetsRequest
@@ -1122,7 +1159,7 @@ export type ListQuerySetsRequest = Message<"agni.v1.webapi.ListQuerySetsRequest"
  * Use `create(ListQuerySetsRequestSchema)` to create a new message.
  */
 export const ListQuerySetsRequestSchema: GenMessage<ListQuerySetsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 20);
+  messageDesc(file_agni_v1_webapi_query, 21);
 
 /**
  * @generated from message agni.v1.webapi.ListQuerySetsResponse
@@ -1147,7 +1184,7 @@ export type ListQuerySetsResponse = Message<"agni.v1.webapi.ListQuerySetsRespons
  * Use `create(ListQuerySetsResponseSchema)` to create a new message.
  */
 export const ListQuerySetsResponseSchema: GenMessage<ListQuerySetsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 21);
+  messageDesc(file_agni_v1_webapi_query, 22);
 
 /**
  * NamedQuerySet is one query set a project keeps. name is its file's stem, and a viewer lists it by
@@ -1177,7 +1214,7 @@ export type NamedQuerySet = Message<"agni.v1.webapi.NamedQuerySet"> & {
  * Use `create(NamedQuerySetSchema)` to create a new message.
  */
 export const NamedQuerySetSchema: GenMessage<NamedQuerySet> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 22);
+  messageDesc(file_agni_v1_webapi_query, 23);
 
 /**
  * @generated from message agni.v1.webapi.ParseQuerySetRequest
@@ -1196,7 +1233,7 @@ export type ParseQuerySetRequest = Message<"agni.v1.webapi.ParseQuerySetRequest"
  * Use `create(ParseQuerySetRequestSchema)` to create a new message.
  */
 export const ParseQuerySetRequestSchema: GenMessage<ParseQuerySetRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 23);
+  messageDesc(file_agni_v1_webapi_query, 24);
 
 /**
  * @generated from message agni.v1.webapi.ParseQuerySetResponse
@@ -1213,7 +1250,7 @@ export type ParseQuerySetResponse = Message<"agni.v1.webapi.ParseQuerySetRespons
  * Use `create(ParseQuerySetResponseSchema)` to create a new message.
  */
 export const ParseQuerySetResponseSchema: GenMessage<ParseQuerySetResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_query, 24);
+  messageDesc(file_agni_v1_webapi_query, 25);
 
 /**
  * QueryService evaluates a declarative-datalog query over a design's fact relations and returns

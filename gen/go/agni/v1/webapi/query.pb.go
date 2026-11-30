@@ -503,7 +503,11 @@ type RunQueryResponse struct {
 	// request (agni issue 896). A caller showing the first rows can then say how many it left out.
 	// It is filled only when a limit or offset applied, and zero otherwise. Without either, every
 	// row is in rows.
-	Total         int32 `protobuf:"varint,10,opt,name=total,proto3" json:"total,omitempty"`
+	Total int32 `protobuf:"varint,10,opt,name=total,proto3" json:"total,omitempty"`
+	// warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+	// jaala's lint, such as two atoms that may bind one value because nothing compares their
+	// variables. They change no row.
+	Warnings      []*QueryWarning `protobuf:"bytes,11,rep,name=warnings,proto3" json:"warnings,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -608,6 +612,68 @@ func (x *RunQueryResponse) GetTotal() int32 {
 	return 0
 }
 
+func (x *RunQueryResponse) GetWarnings() []*QueryWarning {
+	if x != nil {
+		return x.Warnings
+	}
+	return nil
+}
+
+// QueryWarning is one likely mistake in a query that still checks and runs.
+type QueryWarning struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// rule is the rule the warning is about, as written, or empty for the goal.
+	Rule string `protobuf:"bytes,1,opt,name=rule,proto3" json:"rule,omitempty"`
+	// message says what is likely wrong in one line.
+	Message       string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QueryWarning) Reset() {
+	*x = QueryWarning{}
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QueryWarning) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QueryWarning) ProtoMessage() {}
+
+func (x *QueryWarning) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QueryWarning.ProtoReflect.Descriptor instead.
+func (*QueryWarning) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *QueryWarning) GetRule() string {
+	if x != nil {
+		return x.Rule
+	}
+	return ""
+}
+
+func (x *QueryWarning) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
 // QueryValue is a value bound to a query variable. The schema may type the variable's position.
 // Then the engine reads the value as that type, whichever field holds it (panyam/jaala#65). Text
 // that parses binds a number in a number position. Text that does not parse is refused. A number
@@ -633,7 +699,7 @@ type QueryValue struct {
 
 func (x *QueryValue) Reset() {
 	*x = QueryValue{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[5]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -645,7 +711,7 @@ func (x *QueryValue) String() string {
 func (*QueryValue) ProtoMessage() {}
 
 func (x *QueryValue) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[5]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -658,7 +724,7 @@ func (x *QueryValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryValue.ProtoReflect.Descriptor instead.
 func (*QueryValue) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{5}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *QueryValue) GetKind() isQueryValue_Kind {
@@ -727,7 +793,7 @@ type QueryValueList struct {
 
 func (x *QueryValueList) Reset() {
 	*x = QueryValueList{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[6]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -739,7 +805,7 @@ func (x *QueryValueList) String() string {
 func (*QueryValueList) ProtoMessage() {}
 
 func (x *QueryValueList) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[6]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -752,7 +818,7 @@ func (x *QueryValueList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryValueList.ProtoReflect.Descriptor instead.
 func (*QueryValueList) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{6}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *QueryValueList) GetValues() []*QueryValue {
@@ -782,7 +848,7 @@ type ListRelationsRequest struct {
 
 func (x *ListRelationsRequest) Reset() {
 	*x = ListRelationsRequest{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[7]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -794,7 +860,7 @@ func (x *ListRelationsRequest) String() string {
 func (*ListRelationsRequest) ProtoMessage() {}
 
 func (x *ListRelationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[7]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -807,7 +873,7 @@ func (x *ListRelationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRelationsRequest.ProtoReflect.Descriptor instead.
 func (*ListRelationsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{7}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ListRelationsRequest) GetSnapshot() string {
@@ -858,7 +924,7 @@ type RelationInfo struct {
 
 func (x *RelationInfo) Reset() {
 	*x = RelationInfo{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[8]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -870,7 +936,7 @@ func (x *RelationInfo) String() string {
 func (*RelationInfo) ProtoMessage() {}
 
 func (x *RelationInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[8]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -883,7 +949,7 @@ func (x *RelationInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RelationInfo.ProtoReflect.Descriptor instead.
 func (*RelationInfo) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{8}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *RelationInfo) GetName() string {
@@ -968,7 +1034,7 @@ type RelationEntry struct {
 
 func (x *RelationEntry) Reset() {
 	*x = RelationEntry{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[9]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -980,7 +1046,7 @@ func (x *RelationEntry) String() string {
 func (*RelationEntry) ProtoMessage() {}
 
 func (x *RelationEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[9]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -993,7 +1059,7 @@ func (x *RelationEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RelationEntry.ProtoReflect.Descriptor instead.
 func (*RelationEntry) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{9}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *RelationEntry) GetPath() string {
@@ -1080,7 +1146,7 @@ type ExampleQuery struct {
 
 func (x *ExampleQuery) Reset() {
 	*x = ExampleQuery{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[10]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1092,7 +1158,7 @@ func (x *ExampleQuery) String() string {
 func (*ExampleQuery) ProtoMessage() {}
 
 func (x *ExampleQuery) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[10]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1105,7 +1171,7 @@ func (x *ExampleQuery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExampleQuery.ProtoReflect.Descriptor instead.
 func (*ExampleQuery) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{10}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ExampleQuery) GetLabel() string {
@@ -1160,7 +1226,7 @@ type EntityQuery struct {
 
 func (x *EntityQuery) Reset() {
 	*x = EntityQuery{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[11]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1172,7 +1238,7 @@ func (x *EntityQuery) String() string {
 func (*EntityQuery) ProtoMessage() {}
 
 func (x *EntityQuery) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[11]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1185,7 +1251,7 @@ func (x *EntityQuery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EntityQuery.ProtoReflect.Descriptor instead.
 func (*EntityQuery) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{11}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *EntityQuery) GetKind() string {
@@ -1246,7 +1312,7 @@ type SearchQuery struct {
 
 func (x *SearchQuery) Reset() {
 	*x = SearchQuery{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[12]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1258,7 +1324,7 @@ func (x *SearchQuery) String() string {
 func (*SearchQuery) ProtoMessage() {}
 
 func (x *SearchQuery) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[12]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1271,7 +1337,7 @@ func (x *SearchQuery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchQuery.ProtoReflect.Descriptor instead.
 func (*SearchQuery) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{12}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *SearchQuery) GetQuery() string {
@@ -1323,7 +1389,7 @@ type ListRelationsResponse struct {
 
 func (x *ListRelationsResponse) Reset() {
 	*x = ListRelationsResponse{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[13]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1335,7 +1401,7 @@ func (x *ListRelationsResponse) String() string {
 func (*ListRelationsResponse) ProtoMessage() {}
 
 func (x *ListRelationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[13]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1348,7 +1414,7 @@ func (x *ListRelationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRelationsResponse.ProtoReflect.Descriptor instead.
 func (*ListRelationsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{13}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListRelationsResponse) GetRelations() []*RelationInfo {
@@ -1402,7 +1468,7 @@ type QuerySet struct {
 
 func (x *QuerySet) Reset() {
 	*x = QuerySet{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[14]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1414,7 +1480,7 @@ func (x *QuerySet) String() string {
 func (*QuerySet) ProtoMessage() {}
 
 func (x *QuerySet) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[14]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1427,7 +1493,7 @@ func (x *QuerySet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuerySet.ProtoReflect.Descriptor instead.
 func (*QuerySet) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{14}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *QuerySet) GetTitle() string {
@@ -1468,7 +1534,7 @@ type NamedQuery struct {
 
 func (x *NamedQuery) Reset() {
 	*x = NamedQuery{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[15]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1480,7 +1546,7 @@ func (x *NamedQuery) String() string {
 func (*NamedQuery) ProtoMessage() {}
 
 func (x *NamedQuery) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[15]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1493,7 +1559,7 @@ func (x *NamedQuery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamedQuery.ProtoReflect.Descriptor instead.
 func (*NamedQuery) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{15}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *NamedQuery) GetName() string {
@@ -1545,7 +1611,7 @@ type RunQueriesRequest struct {
 
 func (x *RunQueriesRequest) Reset() {
 	*x = RunQueriesRequest{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[16]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1557,7 +1623,7 @@ func (x *RunQueriesRequest) String() string {
 func (*RunQueriesRequest) ProtoMessage() {}
 
 func (x *RunQueriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[16]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1570,7 +1636,7 @@ func (x *RunQueriesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunQueriesRequest.ProtoReflect.Descriptor instead.
 func (*RunQueriesRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{16}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *RunQueriesRequest) GetSnapshot() string {
@@ -1623,7 +1689,7 @@ type RunQueriesResponse struct {
 
 func (x *RunQueriesResponse) Reset() {
 	*x = RunQueriesResponse{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[17]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1635,7 +1701,7 @@ func (x *RunQueriesResponse) String() string {
 func (*RunQueriesResponse) ProtoMessage() {}
 
 func (x *RunQueriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[17]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1648,7 +1714,7 @@ func (x *RunQueriesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunQueriesResponse.ProtoReflect.Descriptor instead.
 func (*RunQueriesResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{17}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *RunQueriesResponse) GetTitle() string {
@@ -1698,7 +1764,7 @@ type NamedQueryResult struct {
 
 func (x *NamedQueryResult) Reset() {
 	*x = NamedQueryResult{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[18]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1710,7 +1776,7 @@ func (x *NamedQueryResult) String() string {
 func (*NamedQueryResult) ProtoMessage() {}
 
 func (x *NamedQueryResult) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[18]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1723,7 +1789,7 @@ func (x *NamedQueryResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamedQueryResult.ProtoReflect.Descriptor instead.
 func (*NamedQueryResult) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{18}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *NamedQueryResult) GetName() string {
@@ -1782,7 +1848,7 @@ type TextPosition struct {
 
 func (x *TextPosition) Reset() {
 	*x = TextPosition{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[19]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1794,7 +1860,7 @@ func (x *TextPosition) String() string {
 func (*TextPosition) ProtoMessage() {}
 
 func (x *TextPosition) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[19]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1807,7 +1873,7 @@ func (x *TextPosition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TextPosition.ProtoReflect.Descriptor instead.
 func (*TextPosition) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{19}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *TextPosition) GetOffset() int32 {
@@ -1848,7 +1914,7 @@ type ListQuerySetsRequest struct {
 
 func (x *ListQuerySetsRequest) Reset() {
 	*x = ListQuerySetsRequest{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[20]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1860,7 +1926,7 @@ func (x *ListQuerySetsRequest) String() string {
 func (*ListQuerySetsRequest) ProtoMessage() {}
 
 func (x *ListQuerySetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[20]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1873,7 +1939,7 @@ func (x *ListQuerySetsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListQuerySetsRequest.ProtoReflect.Descriptor instead.
 func (*ListQuerySetsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{20}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ListQuerySetsRequest) GetSnapshot() string {
@@ -1895,7 +1961,7 @@ type ListQuerySetsResponse struct {
 
 func (x *ListQuerySetsResponse) Reset() {
 	*x = ListQuerySetsResponse{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[21]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1907,7 +1973,7 @@ func (x *ListQuerySetsResponse) String() string {
 func (*ListQuerySetsResponse) ProtoMessage() {}
 
 func (x *ListQuerySetsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[21]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1920,7 +1986,7 @@ func (x *ListQuerySetsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListQuerySetsResponse.ProtoReflect.Descriptor instead.
 func (*ListQuerySetsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{21}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListQuerySetsResponse) GetProject() string {
@@ -1950,7 +2016,7 @@ type NamedQuerySet struct {
 
 func (x *NamedQuerySet) Reset() {
 	*x = NamedQuerySet{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[22]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1962,7 +2028,7 @@ func (x *NamedQuerySet) String() string {
 func (*NamedQuerySet) ProtoMessage() {}
 
 func (x *NamedQuerySet) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[22]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1975,7 +2041,7 @@ func (x *NamedQuerySet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamedQuerySet.ProtoReflect.Descriptor instead.
 func (*NamedQuerySet) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{22}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *NamedQuerySet) GetName() string {
@@ -2009,7 +2075,7 @@ type ParseQuerySetRequest struct {
 
 func (x *ParseQuerySetRequest) Reset() {
 	*x = ParseQuerySetRequest{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[23]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2021,7 +2087,7 @@ func (x *ParseQuerySetRequest) String() string {
 func (*ParseQuerySetRequest) ProtoMessage() {}
 
 func (x *ParseQuerySetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[23]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2034,7 +2100,7 @@ func (x *ParseQuerySetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ParseQuerySetRequest.ProtoReflect.Descriptor instead.
 func (*ParseQuerySetRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{23}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ParseQuerySetRequest) GetText() string {
@@ -2053,7 +2119,7 @@ type ParseQuerySetResponse struct {
 
 func (x *ParseQuerySetResponse) Reset() {
 	*x = ParseQuerySetResponse{}
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[24]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2065,7 +2131,7 @@ func (x *ParseQuerySetResponse) String() string {
 func (*ParseQuerySetResponse) ProtoMessage() {}
 
 func (x *ParseQuerySetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_query_proto_msgTypes[24]
+	mi := &file_agni_v1_webapi_query_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2078,7 +2144,7 @@ func (x *ParseQuerySetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ParseQuerySetResponse.ProtoReflect.Descriptor instead.
 func (*ParseQuerySetResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{24}
+	return file_agni_v1_webapi_query_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ParseQuerySetResponse) GetSet() *QuerySet {
@@ -2132,7 +2198,7 @@ const file_agni_v1_webapi_query_proto_rawDesc = "" +
 	"\x03ref\x18\x02 \x01(\tR\x03ref\x12\x10\n" +
 	"\x03pin\x18\x03 \x01(\tR\x03pin\x12\x1b\n" +
 	"\tsheet_ids\x18\x04 \x03(\tR\bsheetIds\x124\n" +
-	"\x06reason\x18\x05 \x01(\x0e2\x1c.agni.v1.checks.LocateReasonR\x06reason\"\xce\x03\n" +
+	"\x06reason\x18\x05 \x01(\x0e2\x1c.agni.v1.checks.LocateReasonR\x06reason\"\x88\x04\n" +
 	"\x10RunQueryResponse\x12\x18\n" +
 	"\acolumns\x18\x01 \x03(\tR\acolumns\x12,\n" +
 	"\x04rows\x18\x02 \x03(\v2\x18.agni.v1.webapi.QueryRowR\x04rows\x12!\n" +
@@ -2144,10 +2210,14 @@ const file_agni_v1_webapi_query_proto_rawDesc = "" +
 	"\bentities\x18\b \x03(\v2\x1c.agni.v1.webapi.AnswerEntityR\bentities\x12\x18\n" +
 	"\asources\x18\t \x03(\tR\asources\x12\x14\n" +
 	"\x05total\x18\n" +
-	" \x01(\x05R\x05total\x1aW\n" +
+	" \x01(\x05R\x05total\x128\n" +
+	"\bwarnings\x18\v \x03(\v2\x1c.agni.v1.webapi.QueryWarningR\bwarnings\x1aW\n" +
 	"\rBindingsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x120\n" +
-	"\x05value\x18\x02 \x01(\v2\x1a.agni.v1.webapi.QueryValueR\x05value:\x028\x01\"z\n" +
+	"\x05value\x18\x02 \x01(\v2\x1a.agni.v1.webapi.QueryValueR\x05value:\x028\x01\"<\n" +
+	"\fQueryWarning\x12\x12\n" +
+	"\x04rule\x18\x01 \x01(\tR\x04rule\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"z\n" +
 	"\n" +
 	"QueryValue\x12\x14\n" +
 	"\x04text\x18\x01 \x01(\tH\x00R\x04text\x12\x18\n" +
@@ -2277,83 +2347,85 @@ func file_agni_v1_webapi_query_proto_rawDescGZIP() []byte {
 	return file_agni_v1_webapi_query_proto_rawDescData
 }
 
-var file_agni_v1_webapi_query_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
+var file_agni_v1_webapi_query_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_agni_v1_webapi_query_proto_goTypes = []any{
 	(*RunQueryRequest)(nil),       // 0: agni.v1.webapi.RunQueryRequest
 	(*QueryRow)(nil),              // 1: agni.v1.webapi.QueryRow
 	(*QueryWitness)(nil),          // 2: agni.v1.webapi.QueryWitness
 	(*AnswerEntity)(nil),          // 3: agni.v1.webapi.AnswerEntity
 	(*RunQueryResponse)(nil),      // 4: agni.v1.webapi.RunQueryResponse
-	(*QueryValue)(nil),            // 5: agni.v1.webapi.QueryValue
-	(*QueryValueList)(nil),        // 6: agni.v1.webapi.QueryValueList
-	(*ListRelationsRequest)(nil),  // 7: agni.v1.webapi.ListRelationsRequest
-	(*RelationInfo)(nil),          // 8: agni.v1.webapi.RelationInfo
-	(*RelationEntry)(nil),         // 9: agni.v1.webapi.RelationEntry
-	(*ExampleQuery)(nil),          // 10: agni.v1.webapi.ExampleQuery
-	(*EntityQuery)(nil),           // 11: agni.v1.webapi.EntityQuery
-	(*SearchQuery)(nil),           // 12: agni.v1.webapi.SearchQuery
-	(*ListRelationsResponse)(nil), // 13: agni.v1.webapi.ListRelationsResponse
-	(*QuerySet)(nil),              // 14: agni.v1.webapi.QuerySet
-	(*NamedQuery)(nil),            // 15: agni.v1.webapi.NamedQuery
-	(*RunQueriesRequest)(nil),     // 16: agni.v1.webapi.RunQueriesRequest
-	(*RunQueriesResponse)(nil),    // 17: agni.v1.webapi.RunQueriesResponse
-	(*NamedQueryResult)(nil),      // 18: agni.v1.webapi.NamedQueryResult
-	(*TextPosition)(nil),          // 19: agni.v1.webapi.TextPosition
-	(*ListQuerySetsRequest)(nil),  // 20: agni.v1.webapi.ListQuerySetsRequest
-	(*ListQuerySetsResponse)(nil), // 21: agni.v1.webapi.ListQuerySetsResponse
-	(*NamedQuerySet)(nil),         // 22: agni.v1.webapi.NamedQuerySet
-	(*ParseQuerySetRequest)(nil),  // 23: agni.v1.webapi.ParseQuerySetRequest
-	(*ParseQuerySetResponse)(nil), // 24: agni.v1.webapi.ParseQuerySetResponse
-	nil,                           // 25: agni.v1.webapi.RunQueryRequest.BindingsEntry
-	nil,                           // 26: agni.v1.webapi.RunQueryResponse.BindingsEntry
-	nil,                           // 27: agni.v1.webapi.NamedQuery.BindingsEntry
-	(checks.LocateReason)(0),      // 28: agni.v1.checks.LocateReason
-	(*OverlayConfig)(nil),         // 29: agni.v1.webapi.OverlayConfig
+	(*QueryWarning)(nil),          // 5: agni.v1.webapi.QueryWarning
+	(*QueryValue)(nil),            // 6: agni.v1.webapi.QueryValue
+	(*QueryValueList)(nil),        // 7: agni.v1.webapi.QueryValueList
+	(*ListRelationsRequest)(nil),  // 8: agni.v1.webapi.ListRelationsRequest
+	(*RelationInfo)(nil),          // 9: agni.v1.webapi.RelationInfo
+	(*RelationEntry)(nil),         // 10: agni.v1.webapi.RelationEntry
+	(*ExampleQuery)(nil),          // 11: agni.v1.webapi.ExampleQuery
+	(*EntityQuery)(nil),           // 12: agni.v1.webapi.EntityQuery
+	(*SearchQuery)(nil),           // 13: agni.v1.webapi.SearchQuery
+	(*ListRelationsResponse)(nil), // 14: agni.v1.webapi.ListRelationsResponse
+	(*QuerySet)(nil),              // 15: agni.v1.webapi.QuerySet
+	(*NamedQuery)(nil),            // 16: agni.v1.webapi.NamedQuery
+	(*RunQueriesRequest)(nil),     // 17: agni.v1.webapi.RunQueriesRequest
+	(*RunQueriesResponse)(nil),    // 18: agni.v1.webapi.RunQueriesResponse
+	(*NamedQueryResult)(nil),      // 19: agni.v1.webapi.NamedQueryResult
+	(*TextPosition)(nil),          // 20: agni.v1.webapi.TextPosition
+	(*ListQuerySetsRequest)(nil),  // 21: agni.v1.webapi.ListQuerySetsRequest
+	(*ListQuerySetsResponse)(nil), // 22: agni.v1.webapi.ListQuerySetsResponse
+	(*NamedQuerySet)(nil),         // 23: agni.v1.webapi.NamedQuerySet
+	(*ParseQuerySetRequest)(nil),  // 24: agni.v1.webapi.ParseQuerySetRequest
+	(*ParseQuerySetResponse)(nil), // 25: agni.v1.webapi.ParseQuerySetResponse
+	nil,                           // 26: agni.v1.webapi.RunQueryRequest.BindingsEntry
+	nil,                           // 27: agni.v1.webapi.RunQueryResponse.BindingsEntry
+	nil,                           // 28: agni.v1.webapi.NamedQuery.BindingsEntry
+	(checks.LocateReason)(0),      // 29: agni.v1.checks.LocateReason
+	(*OverlayConfig)(nil),         // 30: agni.v1.webapi.OverlayConfig
 }
 var file_agni_v1_webapi_query_proto_depIdxs = []int32{
-	25, // 0: agni.v1.webapi.RunQueryRequest.bindings:type_name -> agni.v1.webapi.RunQueryRequest.BindingsEntry
+	26, // 0: agni.v1.webapi.RunQueryRequest.bindings:type_name -> agni.v1.webapi.RunQueryRequest.BindingsEntry
 	2,  // 1: agni.v1.webapi.QueryRow.witnesses:type_name -> agni.v1.webapi.QueryWitness
 	2,  // 2: agni.v1.webapi.QueryWitness.children:type_name -> agni.v1.webapi.QueryWitness
-	28, // 3: agni.v1.webapi.AnswerEntity.reason:type_name -> agni.v1.checks.LocateReason
+	29, // 3: agni.v1.webapi.AnswerEntity.reason:type_name -> agni.v1.checks.LocateReason
 	1,  // 4: agni.v1.webapi.RunQueryResponse.rows:type_name -> agni.v1.webapi.QueryRow
-	26, // 5: agni.v1.webapi.RunQueryResponse.bindings:type_name -> agni.v1.webapi.RunQueryResponse.BindingsEntry
+	27, // 5: agni.v1.webapi.RunQueryResponse.bindings:type_name -> agni.v1.webapi.RunQueryResponse.BindingsEntry
 	3,  // 6: agni.v1.webapi.RunQueryResponse.entities:type_name -> agni.v1.webapi.AnswerEntity
-	6,  // 7: agni.v1.webapi.QueryValue.list:type_name -> agni.v1.webapi.QueryValueList
-	5,  // 8: agni.v1.webapi.QueryValueList.values:type_name -> agni.v1.webapi.QueryValue
-	29, // 9: agni.v1.webapi.ListRelationsRequest.overlay:type_name -> agni.v1.webapi.OverlayConfig
-	9,  // 10: agni.v1.webapi.RelationEntry.members:type_name -> agni.v1.webapi.RelationEntry
-	8,  // 11: agni.v1.webapi.ListRelationsResponse.relations:type_name -> agni.v1.webapi.RelationInfo
-	10, // 12: agni.v1.webapi.ListRelationsResponse.examples:type_name -> agni.v1.webapi.ExampleQuery
-	11, // 13: agni.v1.webapi.ListRelationsResponse.entity_queries:type_name -> agni.v1.webapi.EntityQuery
-	12, // 14: agni.v1.webapi.ListRelationsResponse.search_query:type_name -> agni.v1.webapi.SearchQuery
-	9,  // 15: agni.v1.webapi.ListRelationsResponse.entry:type_name -> agni.v1.webapi.RelationEntry
-	15, // 16: agni.v1.webapi.QuerySet.queries:type_name -> agni.v1.webapi.NamedQuery
-	27, // 17: agni.v1.webapi.NamedQuery.bindings:type_name -> agni.v1.webapi.NamedQuery.BindingsEntry
-	14, // 18: agni.v1.webapi.RunQueriesRequest.set:type_name -> agni.v1.webapi.QuerySet
-	18, // 19: agni.v1.webapi.RunQueriesResponse.results:type_name -> agni.v1.webapi.NamedQueryResult
-	4,  // 20: agni.v1.webapi.NamedQueryResult.result:type_name -> agni.v1.webapi.RunQueryResponse
-	19, // 21: agni.v1.webapi.NamedQueryResult.error_at:type_name -> agni.v1.webapi.TextPosition
-	22, // 22: agni.v1.webapi.ListQuerySetsResponse.query_sets:type_name -> agni.v1.webapi.NamedQuerySet
-	14, // 23: agni.v1.webapi.NamedQuerySet.set:type_name -> agni.v1.webapi.QuerySet
-	14, // 24: agni.v1.webapi.ParseQuerySetResponse.set:type_name -> agni.v1.webapi.QuerySet
-	5,  // 25: agni.v1.webapi.RunQueryRequest.BindingsEntry.value:type_name -> agni.v1.webapi.QueryValue
-	5,  // 26: agni.v1.webapi.RunQueryResponse.BindingsEntry.value:type_name -> agni.v1.webapi.QueryValue
-	5,  // 27: agni.v1.webapi.NamedQuery.BindingsEntry.value:type_name -> agni.v1.webapi.QueryValue
-	0,  // 28: agni.v1.webapi.QueryService.RunQuery:input_type -> agni.v1.webapi.RunQueryRequest
-	16, // 29: agni.v1.webapi.QueryService.RunQueries:input_type -> agni.v1.webapi.RunQueriesRequest
-	7,  // 30: agni.v1.webapi.QueryService.ListRelations:input_type -> agni.v1.webapi.ListRelationsRequest
-	20, // 31: agni.v1.webapi.QueryService.ListQuerySets:input_type -> agni.v1.webapi.ListQuerySetsRequest
-	23, // 32: agni.v1.webapi.QueryService.ParseQuerySet:input_type -> agni.v1.webapi.ParseQuerySetRequest
-	4,  // 33: agni.v1.webapi.QueryService.RunQuery:output_type -> agni.v1.webapi.RunQueryResponse
-	17, // 34: agni.v1.webapi.QueryService.RunQueries:output_type -> agni.v1.webapi.RunQueriesResponse
-	13, // 35: agni.v1.webapi.QueryService.ListRelations:output_type -> agni.v1.webapi.ListRelationsResponse
-	21, // 36: agni.v1.webapi.QueryService.ListQuerySets:output_type -> agni.v1.webapi.ListQuerySetsResponse
-	24, // 37: agni.v1.webapi.QueryService.ParseQuerySet:output_type -> agni.v1.webapi.ParseQuerySetResponse
-	33, // [33:38] is the sub-list for method output_type
-	28, // [28:33] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	5,  // 7: agni.v1.webapi.RunQueryResponse.warnings:type_name -> agni.v1.webapi.QueryWarning
+	7,  // 8: agni.v1.webapi.QueryValue.list:type_name -> agni.v1.webapi.QueryValueList
+	6,  // 9: agni.v1.webapi.QueryValueList.values:type_name -> agni.v1.webapi.QueryValue
+	30, // 10: agni.v1.webapi.ListRelationsRequest.overlay:type_name -> agni.v1.webapi.OverlayConfig
+	10, // 11: agni.v1.webapi.RelationEntry.members:type_name -> agni.v1.webapi.RelationEntry
+	9,  // 12: agni.v1.webapi.ListRelationsResponse.relations:type_name -> agni.v1.webapi.RelationInfo
+	11, // 13: agni.v1.webapi.ListRelationsResponse.examples:type_name -> agni.v1.webapi.ExampleQuery
+	12, // 14: agni.v1.webapi.ListRelationsResponse.entity_queries:type_name -> agni.v1.webapi.EntityQuery
+	13, // 15: agni.v1.webapi.ListRelationsResponse.search_query:type_name -> agni.v1.webapi.SearchQuery
+	10, // 16: agni.v1.webapi.ListRelationsResponse.entry:type_name -> agni.v1.webapi.RelationEntry
+	16, // 17: agni.v1.webapi.QuerySet.queries:type_name -> agni.v1.webapi.NamedQuery
+	28, // 18: agni.v1.webapi.NamedQuery.bindings:type_name -> agni.v1.webapi.NamedQuery.BindingsEntry
+	15, // 19: agni.v1.webapi.RunQueriesRequest.set:type_name -> agni.v1.webapi.QuerySet
+	19, // 20: agni.v1.webapi.RunQueriesResponse.results:type_name -> agni.v1.webapi.NamedQueryResult
+	4,  // 21: agni.v1.webapi.NamedQueryResult.result:type_name -> agni.v1.webapi.RunQueryResponse
+	20, // 22: agni.v1.webapi.NamedQueryResult.error_at:type_name -> agni.v1.webapi.TextPosition
+	23, // 23: agni.v1.webapi.ListQuerySetsResponse.query_sets:type_name -> agni.v1.webapi.NamedQuerySet
+	15, // 24: agni.v1.webapi.NamedQuerySet.set:type_name -> agni.v1.webapi.QuerySet
+	15, // 25: agni.v1.webapi.ParseQuerySetResponse.set:type_name -> agni.v1.webapi.QuerySet
+	6,  // 26: agni.v1.webapi.RunQueryRequest.BindingsEntry.value:type_name -> agni.v1.webapi.QueryValue
+	6,  // 27: agni.v1.webapi.RunQueryResponse.BindingsEntry.value:type_name -> agni.v1.webapi.QueryValue
+	6,  // 28: agni.v1.webapi.NamedQuery.BindingsEntry.value:type_name -> agni.v1.webapi.QueryValue
+	0,  // 29: agni.v1.webapi.QueryService.RunQuery:input_type -> agni.v1.webapi.RunQueryRequest
+	17, // 30: agni.v1.webapi.QueryService.RunQueries:input_type -> agni.v1.webapi.RunQueriesRequest
+	8,  // 31: agni.v1.webapi.QueryService.ListRelations:input_type -> agni.v1.webapi.ListRelationsRequest
+	21, // 32: agni.v1.webapi.QueryService.ListQuerySets:input_type -> agni.v1.webapi.ListQuerySetsRequest
+	24, // 33: agni.v1.webapi.QueryService.ParseQuerySet:input_type -> agni.v1.webapi.ParseQuerySetRequest
+	4,  // 34: agni.v1.webapi.QueryService.RunQuery:output_type -> agni.v1.webapi.RunQueryResponse
+	18, // 35: agni.v1.webapi.QueryService.RunQueries:output_type -> agni.v1.webapi.RunQueriesResponse
+	14, // 36: agni.v1.webapi.QueryService.ListRelations:output_type -> agni.v1.webapi.ListRelationsResponse
+	22, // 37: agni.v1.webapi.QueryService.ListQuerySets:output_type -> agni.v1.webapi.ListQuerySetsResponse
+	25, // 38: agni.v1.webapi.QueryService.ParseQuerySet:output_type -> agni.v1.webapi.ParseQuerySetResponse
+	34, // [34:39] is the sub-list for method output_type
+	29, // [29:34] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_query_proto_init() }
@@ -2362,7 +2434,7 @@ func file_agni_v1_webapi_query_proto_init() {
 		return
 	}
 	file_agni_v1_webapi_config_proto_init()
-	file_agni_v1_webapi_query_proto_msgTypes[5].OneofWrappers = []any{
+	file_agni_v1_webapi_query_proto_msgTypes[6].OneofWrappers = []any{
 		(*QueryValue_Text)(nil),
 		(*QueryValue_Number)(nil),
 		(*QueryValue_List)(nil),
@@ -2373,7 +2445,7 @@ func file_agni_v1_webapi_query_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_query_proto_rawDesc), len(file_agni_v1_webapi_query_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   28,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
