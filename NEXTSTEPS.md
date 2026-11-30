@@ -9,14 +9,14 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-11-30, at `7abaa42f`.
+Last pruned 2026-11-30, at `c001a29d`.
 
 ## At a glance
 
-**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 42 of
-48 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
+**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 43 of
+49 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
 verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`. It last ran on 2026-11-30
-at `f8baac5f`, after PR 1985, with every audited verdict matching and no false positive. It audits
+at `c001a29d`, after PR 1990, with every audited verdict matching and no false positive. It audits
 `check --verdicts` only, so a checklist item's outcome is outside it. It also
 holds the KiCad-mirrored rules to kicad-cli ERC and DRC (#1932). The oracles are
 `cmd/agni/testdata/verdict-audit/*.kicad.oracle`, and `hack/kicad_oracle.sh` regenerates them.
@@ -51,25 +51,25 @@ release.
   `is:closed label:waiting reason:"not planned"` finds them all. A mission moves its Later lines
   before it closes.
 - **Other missions.** #1611 (markup, starts at #1612 and #1613), and two whose first ticket
-  writes the exercise: #1709 (#1713; #1935 shipped `dl/bus-lines-swapped`, and #1948 is its UART sibling) and #1711 (#1715, which needs a datasheet PDF agni-samples
+  writes the exercise: #1709 (#1713, started 2026-11-30 on `rules/exercise-rules-1713`) and #1711 (#1715, which needs a datasheet PDF agni-samples
   may carry). #1710 has its exercise now, at 3 of 13, next #134.
-- **The circuit shapes move from Go into Datalog** (#1956, under #1709). The verdict audit's step-down
-  helpers (`NothingToProtect`, `UnfittedConnectors` and the rest) live in `core/check` today.
-  `agni query --why-not` (PR 1969, jaala v0.1.110) shipped first, so a ported shape can be debugged.
-  #1963 (run jaala's `Lint`) and #1964 (`reader.supplies` and a `dnp` capability) have closed, so
-  #1956 is next. PR 1980 documented today's helpers (#1957).
+- **Two circuit shapes are Datalog now** (PR 1990). A Go rule reads a `stdlib/lib` member
+  through `check.DerivedRows` (#739), and `build/circuit-shapes.md` teaches writing one. #1956 keeps
+  a project rule that steps down on a shape with its reason, and `NothingToProtect` and
+  `PullUpOffBoard` over `graph.closure`. It waits on #445 and #1713 deciding where a project's
+  rules live.
   `make exercise-formats` exits 1 at `b8ba5401`, because royalblue54L-feather does not read (#681).
 
 ## Open, ranked
 
 Mission #1708's queue, by `~/.claude/skills/retriage/queue.sh`. Next are the P3 tickets #143,
-#420, #628 and #716, then #1958 and #1960. #143 and #628 may move to #1709, and nobody has
+#420, #628 and #716, then #1960 and #1991 (rails a board read states by its planes). #143 and #628 may move to #1709, and nobody has
 decided yet. A lossy read's gate now names the nets it cannot decide as `undecided` context
 (PR 1985). `agni results --compare --renames` now joins two runs' verdicts across
 a net rename, and a review document keeps each item's verdict outcomes (PRs 1979, 1983).
 
 Later work is #370 then
-#373, #380, #456, #374, #716 and #739 (read a Datalog-derived relation from Go). The query language
+#373, #380, #456, #374, #716. The query language
 roadmap lives on panyam/jaala. Modules (jaala#3) and aggregation inside rules (jaala#4) have both shipped, and agni tracks the latest jaala, so a
 derived question goes in `stdlib/lib` before it becomes a Go relation.
 

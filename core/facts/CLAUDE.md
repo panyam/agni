@@ -30,4 +30,5 @@ This file covers the fact and relation layer, its registry, and the edits a new 
 - The wiring table in `CONTRIBUTING.md` ("Wiring, per subsystem") lists seven edits plus `make catalog-docs`. Two of them are easy to miss.
 - **The sixth edit is `service/testdata/columnkinds.golden`** (agni 687). It snapshots how every query column types. Regenerate it with `UPDATE_GOLDEN=1 go test ./service/ -run TestColumnKindsMatchGolden`.
 - READ the golden diff. A new relation only adds lines. Any other change means an existing column was retyped.
+- **A built-in projector also goes in `modelTiers`** in `stdlib/relations/facts.go`, under its relation's catalog Kind (agni 739). The engine projects one tier when a query first reads it, so a projector under the wrong tier hides its rows. `TestModelTiersMatchTheCatalog` catches it on the fixture's relations.
 - **The seventh edit is `dimensionlessNumericRelations` in `stdlib/relations/facts_test.go`**, for a relation whose number is a bare count (agni 727). `TestNoRelationPublishesAnUnlabelledNumber` fails until the count is listed there.

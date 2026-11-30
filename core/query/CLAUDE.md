@@ -16,6 +16,8 @@ This file covers agni's adapter over the jaala Datalog engine, and how queries b
 
 - **Every queryable name registers in `core/facts`** at a path of jaala's `ns.Vocabulary` (agni 751). The calls are `facts.RegisterRelation`, `facts.RegisterPredicate` and `facts.RegisterModules`. `core/facts/CLAUDE.md` covers that layer.
 - **A predicate is an `ns.Builtin`.** One example is the `net.reaches` generator in `stdlib/relations`. It reaches the design through `facts.EnvOf`.
+- **A base projects lazily, one `facts.Registry.Unit` at a time** (agni 739). A netlist query never reads the board or datasheet tier, and a timing stage around `NewBaseFrom` measures almost nothing.
+- **A Go rule reads a library member through `check.DerivedRows`**, which `derived.go` registers at init. A name that is not a derived member is `check.ErrUnknownDerived`. `build/library-member.md` covers the rule side.
 - **The shipped library of derived relations is `stdlib/lib`**, one `.dl` file per module (`component.probed_both`, `net.has_test_point`). `agni query --relations <path>` prints any member's signature and definition.
 - **The library's modules register as ONE batch.** The vocabulary is checked at every registration, so a module that reads another module's member is refused if it arrives first.
 - **A library reaches a query three ways** (agni 788). They are the shipped one, a project's `lib/`, and modules sent with a request (`AnalysisConfig.library_modules`, the CLI's `--lib`). All three compose in `Overlay.Registry`.
