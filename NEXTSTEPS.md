@@ -9,14 +9,14 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-11-30, at `a992eebf`.
+Last pruned 2026-11-30, at `f8baac5f`.
 
 ## At a glance
 
-**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 39 of
-47 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
+**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 42 of
+48 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
 verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`. It last ran on 2026-11-30
-at `a992eebf`, after PR 1983, with every audited verdict matching and no false positive. It audits
+at `f8baac5f`, after PR 1985, with every audited verdict matching and no false positive. It audits
 `check --verdicts` only, so a checklist item's outcome is outside it. It also
 holds the KiCad-mirrored rules to kicad-cli ERC and DRC (#1932). The oracles are
 `cmd/agni/testdata/verdict-audit/*.kicad.oracle`, and `hack/kicad_oracle.sh` regenerates them.
@@ -63,8 +63,9 @@ release.
 ## Open, ranked
 
 Mission #1708's queue, by `~/.claude/skills/retriage/queue.sh`. Next are the P3 tickets #143,
-#420, #628 and #716. #1978 holds what PR 1980 left: lossy-read net verdicts and a parent bus labelled
-only by a hierarchical label. `agni results --compare --renames` now joins two runs' verdicts across
+#420, #628 and #716, then #1958 and #1960. #143 and #628 may move to #1709, and nobody has
+decided yet. A lossy read's gate now names the nets it cannot decide as `undecided` context
+(PR 1985). `agni results --compare --renames` now joins two runs' verdicts across
 a net rename, and a review document keeps each item's verdict outcomes (PRs 1979, 1983).
 
 Later work is #370 then
