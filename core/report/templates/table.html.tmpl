@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>agni query{{if .Title}} — {{.Title}}{{end}}</title>
+<title>{{or .Product "agni"}} query{{if .Title}} — {{.Title}}{{end}}</title>
 <style>{{css}}</style>
 </head>
 <body>
 <div class="wrap">
 
-<h1>{{if .Title}}{{.Title}}{{else}}agni query{{end}}</h1>
+<h1>{{if .Title}}{{.Title}}{{else}}{{or .Product "agni"}} query{{end}}</h1>
 <div class="sub">
   {{if .Source}}{{.Source}}{{end}}
   {{if .Body}} · {{.Count}}{{end}}

@@ -114,4 +114,28 @@ public interface ServerInfoOrBuilder extends
    */
   com.google.protobuf.ByteString
       getFeaturesBytes(int index);
+
+  /**
+   * <pre>
+   * brand is what the host calls itself on its pages and in its reports, such as "Acme EDA" (agni
+   * issue 1988). Empty is agni's own name. A client that renders a page itself for this host, as
+   * `agni query --remote --format html` does, titles the page with it.
+   * </pre>
+   *
+   * <code>string brand = 4 [json_name = "brand"];</code>
+   * @return The brand.
+   */
+  java.lang.String getBrand();
+  /**
+   * <pre>
+   * brand is what the host calls itself on its pages and in its reports, such as "Acme EDA" (agni
+   * issue 1988). Empty is agni's own name. A client that renders a page itself for this host, as
+   * `agni query --remote --format html` does, titles the page with it.
+   * </pre>
+   *
+   * <code>string brand = 4 [json_name = "brand"];</code>
+   * @return The bytes for brand.
+   */
+  com.google.protobuf.ByteString
+      getBrandBytes();
 }

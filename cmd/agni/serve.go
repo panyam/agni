@@ -824,7 +824,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		Timing:     server.Timing{Slow: o.slowRequest, Log: budget.Log},
 		Hooks:      []connect.Interceptor{warmSeeds(seedCache)},
 		// The listener speaks gRPC beside Connect (newHTTPServer, agni issue 1626).
-		Info: &service.ServerInfoService{Version: version.Version(), Features: features, Projects: projectResolver},
+		Info: &service.ServerInfoService{Version: version.Version(), Features: features, Projects: projectResolver, Brand: o.brand.name},
 	}
 	apiPaths := api.Register(mux, budgeted)
 	if o.listener == nil && o.mcp != mcpStdio {

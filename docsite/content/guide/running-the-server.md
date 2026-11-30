@@ -1176,15 +1176,18 @@ agni serve --brand-name "Acme EDA" --brand-logo /etc/acme/logo.svg \
 ```
 
 - `--brand-name` replaces Agni in every page title, the landing page's heading, the way home on each
-  page, the sign-in page, and the check report the viewer downloads.
+  page, the sign-in page, and the check report the viewer downloads, whose file is then named like
+  `board.acme-eda-check.html`.
 - `--brand-logo` shows a logo beside the name. An `https://` URL is used as it is. A file of up to
   1 MB is read when the server starts and served at `/brand/logo`, which opens without signing in,
   since the sign-in page shows it. A file that isn't an image stops the server from starting.
 - `--brand-note` adds one line under the sign-in page's heading.
 
 The binary, its commands and its messages keep agni's name, so `agni token create` and
-`agni login` read the same everywhere. A report that `agni check --format html` writes on your own
-machine says agni too, since no server named it.
+`agni login` read the same everywhere. A page the CLI writes for a server's answer carries the
+server's name, as `agni check --format html --remote` and `agni query --format html --remote` do. The
+same command run on your own machine says agni, since no server named it. The server gives its name
+in `GetServerInfo`'s `brand`, so a client of your own can do the same.
 
 ## Analysing in the visitor's browser
 

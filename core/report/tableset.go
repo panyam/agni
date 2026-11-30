@@ -11,6 +11,8 @@ import (
 // Each section's table renders through the single-table renderer for its format, so a table in a set
 // and the same query asked alone come out the same.
 type TableSet struct {
+	// Product is what the page calls the tool that answered, as Table's is. Empty is "agni".
+	Product string
 	// Title names the set. Empty renders as "Query set".
 	Title string
 	// Source names the design every section ran against, once for the document.
@@ -124,7 +126,7 @@ func TableSetHTML(w io.Writer, s TableSet) error {
 
 // setView is the template's view of a set.
 func setView(s TableSet) tableSetView {
-	v := tableSetView{Title: s.title(), Source: s.Source, Preamble: s.Preamble}
+	v := tableSetView{Product: s.Product, Title: s.title(), Source: s.Source, Preamble: s.Preamble}
 	for _, sec := range s.Sections {
 		t := sec.body()
 		v.Sections = append(v.Sections, tableSetSectionView{
@@ -139,7 +141,7 @@ func setView(s TableSet) tableSetView {
 // tableSetView is the template's view, with every section's emitted header and rows precomputed so
 // the template does no assembly.
 type tableSetView struct {
-	Title, Source, Preamble string
+	Product, Title, Source, Preamble string
 	Sections                []tableSetSectionView
 }
 

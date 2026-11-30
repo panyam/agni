@@ -36,6 +36,7 @@ private static final long serialVersionUID = 0L;
     api_ = "";
     features_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
+    brand_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -227,6 +228,57 @@ private static final long serialVersionUID = 0L;
     return features_.getByteString(index);
   }
 
+  public static final int BRAND_FIELD_NUMBER = 4;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object brand_ = "";
+  /**
+   * <pre>
+   * brand is what the host calls itself on its pages and in its reports, such as "Acme EDA" (agni
+   * issue 1988). Empty is agni's own name. A client that renders a page itself for this host, as
+   * `agni query --remote --format html` does, titles the page with it.
+   * </pre>
+   *
+   * <code>string brand = 4 [json_name = "brand"];</code>
+   * @return The brand.
+   */
+  @java.lang.Override
+  public java.lang.String getBrand() {
+    java.lang.Object ref = brand_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      brand_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * brand is what the host calls itself on its pages and in its reports, such as "Acme EDA" (agni
+   * issue 1988). Empty is agni's own name. A client that renders a page itself for this host, as
+   * `agni query --remote --format html` does, titles the page with it.
+   * </pre>
+   *
+   * <code>string brand = 4 [json_name = "brand"];</code>
+   * @return The bytes for brand.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getBrandBytes() {
+    java.lang.Object ref = brand_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      brand_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -250,6 +302,9 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < features_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 3, features_.getRaw(i));
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(brand_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 4, brand_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -267,6 +322,9 @@ private static final long serialVersionUID = 0L;
       }
       size += dataSize;
       size += 1 * getFeaturesList().size();
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(brand_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(4, brand_);
     }
     return size;
   }
@@ -298,6 +356,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getApi())) return false;
     if (!getFeaturesList()
         .equals(other.getFeaturesList())) return false;
+    if (!getBrand()
+        .equals(other.getBrand())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -317,6 +377,8 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + FEATURES_FIELD_NUMBER;
       hash = (53 * hash) + getFeaturesList().hashCode();
     }
+    hash = (37 * hash) + BRAND_FIELD_NUMBER;
+    hash = (53 * hash) + getBrand().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -456,6 +518,7 @@ private static final long serialVersionUID = 0L;
       api_ = "";
       features_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      brand_ = "";
       return this;
     }
 
@@ -499,6 +562,9 @@ private static final long serialVersionUID = 0L;
         features_.makeImmutable();
         result.features_ = features_;
       }
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        result.brand_ = brand_;
+      }
     }
 
     @java.lang.Override
@@ -531,6 +597,11 @@ private static final long serialVersionUID = 0L;
           ensureFeaturesIsMutable();
           features_.addAll(other.features_);
         }
+        onChanged();
+      }
+      if (!other.getBrand().isEmpty()) {
+        brand_ = other.brand_;
+        bitField0_ |= 0x00000008;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -572,6 +643,11 @@ private static final long serialVersionUID = 0L;
               features_.add(input.readStringRequireUtf8());
               break;
             } // case 26
+            case 34: {
+              brand_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000008;
+              break;
+            } // case 34
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -971,6 +1047,108 @@ private static final long serialVersionUID = 0L;
       ensureFeaturesIsMutable();
       features_.add(value);
       bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object brand_ = "";
+    /**
+     * <pre>
+     * brand is what the host calls itself on its pages and in its reports, such as "Acme EDA" (agni
+     * issue 1988). Empty is agni's own name. A client that renders a page itself for this host, as
+     * `agni query --remote --format html` does, titles the page with it.
+     * </pre>
+     *
+     * <code>string brand = 4 [json_name = "brand"];</code>
+     * @return The brand.
+     */
+    public java.lang.String getBrand() {
+      java.lang.Object ref = brand_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        brand_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * brand is what the host calls itself on its pages and in its reports, such as "Acme EDA" (agni
+     * issue 1988). Empty is agni's own name. A client that renders a page itself for this host, as
+     * `agni query --remote --format html` does, titles the page with it.
+     * </pre>
+     *
+     * <code>string brand = 4 [json_name = "brand"];</code>
+     * @return The bytes for brand.
+     */
+    public com.google.protobuf.ByteString
+        getBrandBytes() {
+      java.lang.Object ref = brand_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        brand_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * brand is what the host calls itself on its pages and in its reports, such as "Acme EDA" (agni
+     * issue 1988). Empty is agni's own name. A client that renders a page itself for this host, as
+     * `agni query --remote --format html` does, titles the page with it.
+     * </pre>
+     *
+     * <code>string brand = 4 [json_name = "brand"];</code>
+     * @param value The brand to set.
+     * @return This builder for chaining.
+     */
+    public Builder setBrand(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      brand_ = value;
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * brand is what the host calls itself on its pages and in its reports, such as "Acme EDA" (agni
+     * issue 1988). Empty is agni's own name. A client that renders a page itself for this host, as
+     * `agni query --remote --format html` does, titles the page with it.
+     * </pre>
+     *
+     * <code>string brand = 4 [json_name = "brand"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearBrand() {
+      brand_ = getDefaultInstance().getBrand();
+      bitField0_ = (bitField0_ & ~0x00000008);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * brand is what the host calls itself on its pages and in its reports, such as "Acme EDA" (agni
+     * issue 1988). Empty is agni's own name. A client that renders a page itself for this host, as
+     * `agni query --remote --format html` does, titles the page with it.
+     * </pre>
+     *
+     * <code>string brand = 4 [json_name = "brand"];</code>
+     * @param value The bytes for brand to set.
+     * @return This builder for chaining.
+     */
+    public Builder setBrandBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      brand_ = value;
+      bitField0_ |= 0x00000008;
       onChanged();
       return this;
     }
