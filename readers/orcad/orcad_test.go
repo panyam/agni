@@ -2,11 +2,13 @@ package orcad
 
 import (
 	"encoding/binary"
+	"reflect"
 	"sort"
 	"strings"
 	"testing"
 
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"github.com/panyam/agni/internal/netgraph"
 )
 
 // A test design is built as the parsed structures, so each test states the one rule it checks.
@@ -244,5 +246,31 @@ func TestAFrameOfAnotherTypeMidChainIsAnError(t *testing.T) {
 	c.frame()
 	if c.err == nil || !strings.Contains(c.err.Error(), "another type") {
 		t.Errorf("err %v, want the mismatched prefix refused", c.err)
+	}
+}
+
+// A power symbol names its net, and the reader stamps the net a power port so the role pass reads it
+// as a rail the source declares, as it reads an EDIF power port (agni issue 1958). A net named by its
+// own page label carries no such stamp.
+func TestAPowerSymbolStampsItsNetAPowerPort(t *testing.T) {
+	pg := &page{
+		netName: map[uint32][]string{4: {"SDA"}},
+		wires: []wire{
+			{net: 3, a: point{0, 0}, b: point{0, 10}},
+			{net: 4, a: point{50, 0}, b: point{50, 10}},
+		},
+		parts:   []placedPart{resistor(1, "R1", point{0, 10}, point{50, 10})},
+		symbols: []pageSymbol{{kind: symGlobal, name: "VBAT", lo: point{-5, -5}, hi: point{5, 0}}},
+	}
+	d, err := flatten(testDesign("t.dsn", pg), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	for _, n := range d.GetNets() {
+		seen[n.GetName()] = n.GetAttributes()[netgraph.AttrPowerPort] == "true"
+	}
+	if want := map[string]bool{"VBAT": true, "SDA": false}; !reflect.DeepEqual(seen, want) {
+		t.Errorf("power_port by net = %v, want %v", seen, want)
 	}
 }
