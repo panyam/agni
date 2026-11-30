@@ -146,8 +146,12 @@ and agni checked nothing.
 
 An item's `pass` needs a judged subject as well as a missing finding (agni issue 1967). `runItem`
 reads the verdicts beside the findings. When every bound rule states its considered set and every
-verdict is `NOT_CONSIDERED` or `NO_LIMIT`, the item reads `Inconclusive`. A rule wrapped in
-`FailuresOnly` says nothing about what it judged, so an item that binds one keeps reading `pass`.
+verdict is `NOT_CONSIDERED` or `NO_LIMIT`, the item reads `Inconclusive`. When those rules emit no
+verdict at all, the design has nothing for them to look at, and the item reads `ComputedNA`, as an
+`applies_to_class` item does when no part of its class exists (agni issue 1974). A rule that states
+its considered set emits `NOT_CONSIDERED` for a subject it could not judge, so silence from it is
+an empty design and never a dropped subject. A rule wrapped in `FailuresOnly` says nothing about
+what it judged, so an item that binds one keeps reading `pass`.
 
 {{ includeFile "figures/covered-vs-answered.svg" }}
 

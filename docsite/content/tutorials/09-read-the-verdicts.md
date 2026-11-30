@@ -122,7 +122,8 @@ An item also reads `inconclusive` when its rule looked at subjects and judged no
 `input-protection` on a board where each connector's power pin reaches no load within three series
 hops. Every verdict is `not-considered`, and no finding fires. The item reads `inconclusive`, and
 its note counts the subjects and gives the first reason. One `pass` verdict among them is enough for
-the item to pass. A rule with no subject on the board at all still reads `pass` (agni issue 1967).
+the item to pass. A rule with no subject on the board at all, such as `crystal-load-caps` on a
+board with no crystal, reads `computed-n/a` (agni issues 1967, 1974).
 
 ## What is not on this list
 

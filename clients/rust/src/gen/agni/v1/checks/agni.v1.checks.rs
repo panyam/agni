@@ -634,6 +634,32 @@ pub struct CheckResults {
     /// TODAY. A run archived last quarter would then re-render against a checklist it never saw.
     #[prost(message, optional, tag="9")]
     pub manifest_snapshot: ::core::option::Option<ReviewManifest>,
+    /// verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+    /// verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+    /// report and a document written before the field existed.
+    ///
+    /// `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+    /// one release, and on the next marks two not-considered and says nothing about the third. Its
+    /// findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+    /// the two that changed and the one that went missing (agni issue 1974).
+    ///
+    /// It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+    /// baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+    /// the id and the outcome.
+    #[prost(message, repeated, tag="11")]
+    pub verdict_outcomes: ::prost::alloc::vec::Vec<VerdictOutcome>,
+}
+/// VerdictOutcome is one verdict reduced to what a comparison of two runs joins on.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VerdictOutcome {
+    /// id is Verdict.id, `<rule>:(<kind>:<ref>,...)`.
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(enumeration="Outcome", tag="2")]
+    pub outcome: i32,
+    /// reason is Verdict.reason, set on a not-considered outcome.
+    #[prost(string, tag="3")]
+    pub reason: ::prost::alloc::string::String,
 }
 /// ImportSummary accounts for an import. A foreign checker names the entity a violation is about in
 /// free text ("Pad 1 \[VCC\] of R1 on B.Cu"). Attaching it to our model is therefore a parse, and a

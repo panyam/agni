@@ -3,18 +3,18 @@
 
 Design: `boards/jetson`
 
-**8 pass, 5 fail, 1 n/a, 1 not-automated (of 15)**
+**7 pass, 5 fail, 1 n/a, 1 not-automated, 1 computed-n/a (of 15)**
 
 ## Power
 
-3 pass, 2 fail, 0 n/a, 0 not-automated (of 5)
+2 pass, 2 fail, 0 n/a, 0 not-automated, 1 computed-n/a (of 5)
 
 | # | Title | Outcome | Detail |
 |---|-------|---------|--------|
 | P1 | every rail carries a bulk capacitor | pass |  |
 | P2 | every rail carries decoupling | pass |  |
 | P3 | the input is protected against reverse polarity | fail | reverse-blocking-absent: VCC_IN (connector feeds a power input with no reverse-blocking element in the path) |
-| P4 | no part is operated above its absolute-maximum supply voltage | pass |  |
+| P4 | no part is operated above its absolute-maximum supply voltage | computed-n/a | no subject for supply-exceeds-abs-max on this design |
 | P5 | every rail is probeable during bring-up | fail | test-point-coverage: /CSI/CSIA_3V3 (rail carries no test point; bring-up and factory test cannot probe it); test-point-coverage: /CSI/CSIA_5V (rail carries no test point; bring-up and factory test cannot probe it); test-point-coverage: /CSI/CSIA_I2C_VCC (rail carries no test point; bring-up and factory test cannot probe it); (+26 more) |
 
 ## Interfaces

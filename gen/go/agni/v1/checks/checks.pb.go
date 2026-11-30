@@ -1887,8 +1887,21 @@ type CheckResults struct {
 	// enough either. A manifest is an editable file, so a name resolves to whatever that file says
 	// TODAY. A run archived last quarter would then re-render against a checklist it never saw.
 	ManifestSnapshot *ReviewManifest `protobuf:"bytes,9,opt,name=manifest_snapshot,json=manifestSnapshot,proto3" json:"manifest_snapshot,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+	// verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+	// report and a document written before the field existed.
+	//
+	// `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+	// one release, and on the next marks two not-considered and says nothing about the third. Its
+	// findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+	// the two that changed and the one that went missing (agni issue 1974).
+	//
+	// It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+	// baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+	// the id and the outcome.
+	VerdictOutcomes []*VerdictOutcome `protobuf:"bytes,11,rep,name=verdict_outcomes,json=verdictOutcomes,proto3" json:"verdict_outcomes,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *CheckResults) Reset() {
@@ -1991,6 +2004,76 @@ func (x *CheckResults) GetManifestSnapshot() *ReviewManifest {
 	return nil
 }
 
+func (x *CheckResults) GetVerdictOutcomes() []*VerdictOutcome {
+	if x != nil {
+		return x.VerdictOutcomes
+	}
+	return nil
+}
+
+// VerdictOutcome is one verdict reduced to what a comparison of two runs joins on.
+type VerdictOutcome struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// id is Verdict.id, `<rule>:(<kind>:<ref>,...)`.
+	Id      string  `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Outcome Outcome `protobuf:"varint,2,opt,name=outcome,proto3,enum=agni.v1.checks.Outcome" json:"outcome,omitempty"`
+	// reason is Verdict.reason, set on a not-considered outcome.
+	Reason        string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VerdictOutcome) Reset() {
+	*x = VerdictOutcome{}
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VerdictOutcome) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VerdictOutcome) ProtoMessage() {}
+
+func (x *VerdictOutcome) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VerdictOutcome.ProtoReflect.Descriptor instead.
+func (*VerdictOutcome) Descriptor() ([]byte, []int) {
+	return file_agni_v1_checks_checks_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *VerdictOutcome) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *VerdictOutcome) GetOutcome() Outcome {
+	if x != nil {
+		return x.Outcome
+	}
+	return Outcome_OUTCOME_UNSPECIFIED
+}
+
+func (x *VerdictOutcome) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
 // ImportSummary accounts for an import. A foreign checker names the entity a violation is about in
 // free text ("Pad 1 [VCC] of R1 on B.Cu"). Attaching it to our model is therefore a parse, and a
 // parse leaves a residue. For example, a wire whose description gives only its length and
@@ -2011,7 +2094,7 @@ type ImportSummary struct {
 
 func (x *ImportSummary) Reset() {
 	*x = ImportSummary{}
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[21]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2023,7 +2106,7 @@ func (x *ImportSummary) String() string {
 func (*ImportSummary) ProtoMessage() {}
 
 func (x *ImportSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[21]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2036,7 +2119,7 @@ func (x *ImportSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportSummary.ProtoReflect.Descriptor instead.
 func (*ImportSummary) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_checks_proto_rawDescGZIP(), []int{21}
+	return file_agni_v1_checks_checks_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ImportSummary) GetFindings() int32 {
@@ -2074,7 +2157,7 @@ type UnjoinedReason struct {
 
 func (x *UnjoinedReason) Reset() {
 	*x = UnjoinedReason{}
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[22]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2086,7 +2169,7 @@ func (x *UnjoinedReason) String() string {
 func (*UnjoinedReason) ProtoMessage() {}
 
 func (x *UnjoinedReason) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[22]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2099,7 +2182,7 @@ func (x *UnjoinedReason) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnjoinedReason.ProtoReflect.Descriptor instead.
 func (*UnjoinedReason) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_checks_proto_rawDescGZIP(), []int{22}
+	return file_agni_v1_checks_checks_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *UnjoinedReason) GetReason() string {
@@ -2152,7 +2235,7 @@ type ResultsMeta struct {
 
 func (x *ResultsMeta) Reset() {
 	*x = ResultsMeta{}
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[23]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2164,7 +2247,7 @@ func (x *ResultsMeta) String() string {
 func (*ResultsMeta) ProtoMessage() {}
 
 func (x *ResultsMeta) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[23]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2177,7 +2260,7 @@ func (x *ResultsMeta) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResultsMeta.ProtoReflect.Descriptor instead.
 func (*ResultsMeta) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_checks_proto_rawDescGZIP(), []int{23}
+	return file_agni_v1_checks_checks_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ResultsMeta) GetSchema() string {
@@ -2246,7 +2329,7 @@ type DesignRef struct {
 
 func (x *DesignRef) Reset() {
 	*x = DesignRef{}
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[24]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2258,7 +2341,7 @@ func (x *DesignRef) String() string {
 func (*DesignRef) ProtoMessage() {}
 
 func (x *DesignRef) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[24]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2271,7 +2354,7 @@ func (x *DesignRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DesignRef.ProtoReflect.Descriptor instead.
 func (*DesignRef) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_checks_proto_rawDescGZIP(), []int{24}
+	return file_agni_v1_checks_checks_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *DesignRef) GetSource() string {
@@ -2319,7 +2402,7 @@ type RunConfig struct {
 
 func (x *RunConfig) Reset() {
 	*x = RunConfig{}
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[25]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2331,7 +2414,7 @@ func (x *RunConfig) String() string {
 func (*RunConfig) ProtoMessage() {}
 
 func (x *RunConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[25]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2344,7 +2427,7 @@ func (x *RunConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunConfig.ProtoReflect.Descriptor instead.
 func (*RunConfig) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_checks_proto_rawDescGZIP(), []int{25}
+	return file_agni_v1_checks_checks_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *RunConfig) GetParams() bool {
@@ -2400,7 +2483,7 @@ type SkippedRule struct {
 
 func (x *SkippedRule) Reset() {
 	*x = SkippedRule{}
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[26]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2412,7 +2495,7 @@ func (x *SkippedRule) String() string {
 func (*SkippedRule) ProtoMessage() {}
 
 func (x *SkippedRule) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[26]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2425,7 +2508,7 @@ func (x *SkippedRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SkippedRule.ProtoReflect.Descriptor instead.
 func (*SkippedRule) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_checks_proto_rawDescGZIP(), []int{26}
+	return file_agni_v1_checks_checks_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *SkippedRule) GetName() string {
@@ -2458,7 +2541,7 @@ type RuleRecord struct {
 
 func (x *RuleRecord) Reset() {
 	*x = RuleRecord{}
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[27]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2470,7 +2553,7 @@ func (x *RuleRecord) String() string {
 func (*RuleRecord) ProtoMessage() {}
 
 func (x *RuleRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[27]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2483,7 +2566,7 @@ func (x *RuleRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RuleRecord.ProtoReflect.Descriptor instead.
 func (*RuleRecord) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_checks_proto_rawDescGZIP(), []int{27}
+	return file_agni_v1_checks_checks_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *RuleRecord) GetName() string {
@@ -2529,7 +2612,7 @@ type CheckReport_SeveritySection struct {
 
 func (x *CheckReport_SeveritySection) Reset() {
 	*x = CheckReport_SeveritySection{}
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[28]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2541,7 +2624,7 @@ func (x *CheckReport_SeveritySection) String() string {
 func (*CheckReport_SeveritySection) ProtoMessage() {}
 
 func (x *CheckReport_SeveritySection) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[28]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2589,7 +2672,7 @@ type CheckReport_RuleGroup struct {
 
 func (x *CheckReport_RuleGroup) Reset() {
 	*x = CheckReport_RuleGroup{}
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[29]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2601,7 +2684,7 @@ func (x *CheckReport_RuleGroup) String() string {
 func (*CheckReport_RuleGroup) ProtoMessage() {}
 
 func (x *CheckReport_RuleGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_checks_proto_msgTypes[29]
+	mi := &file_agni_v1_checks_checks_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2768,7 +2851,7 @@ const file_agni_v1_checks_checks_proto_rawDesc = "" +
 	"\n" +
 	"ReviewArea\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x120\n" +
-	"\x05items\x18\x02 \x03(\v2\x1a.agni.v1.checks.ReviewItemR\x05items\"\xa2\x04\n" +
+	"\x05items\x18\x02 \x03(\v2\x1a.agni.v1.checks.ReviewItemR\x05items\"\xed\x04\n" +
 	"\fCheckResults\x12/\n" +
 	"\x04meta\x18\x01 \x01(\v2\x1b.agni.v1.checks.ResultsMetaR\x04meta\x121\n" +
 	"\x06design\x18\x02 \x01(\v2\x19.agni.v1.checks.DesignRefR\x06design\x12+\n" +
@@ -2780,7 +2863,12 @@ const file_agni_v1_checks_checks_proto_rawDesc = "" +
 	"\bmanifest\x18\x06 \x01(\tR\bmanifest\x120\n" +
 	"\x05areas\x18\a \x03(\v2\x1a.agni.v1.checks.ReviewAreaR\x05areas\x12D\n" +
 	"\x0eimport_summary\x18\b \x01(\v2\x1d.agni.v1.checks.ImportSummaryR\rimportSummary\x12K\n" +
-	"\x11manifest_snapshot\x18\t \x01(\v2\x1e.agni.v1.checks.ReviewManifestR\x10manifestSnapshot\"\x7f\n" +
+	"\x11manifest_snapshot\x18\t \x01(\v2\x1e.agni.v1.checks.ReviewManifestR\x10manifestSnapshot\x12I\n" +
+	"\x10verdict_outcomes\x18\v \x03(\v2\x1e.agni.v1.checks.VerdictOutcomeR\x0fverdictOutcomes\"k\n" +
+	"\x0eVerdictOutcome\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x121\n" +
+	"\aoutcome\x18\x02 \x01(\x0e2\x17.agni.v1.checks.OutcomeR\aoutcome\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\"\x7f\n" +
 	"\rImportSummary\x12\x1a\n" +
 	"\bfindings\x18\x01 \x01(\x05R\bfindings\x12\x16\n" +
 	"\x06joined\x18\x02 \x01(\x05R\x06joined\x12:\n" +
@@ -2849,7 +2937,7 @@ func file_agni_v1_checks_checks_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_checks_checks_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_agni_v1_checks_checks_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
+var file_agni_v1_checks_checks_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
 var file_agni_v1_checks_checks_proto_goTypes = []any{
 	(LocateReason)(0),                   // 0: agni.v1.checks.LocateReason
 	(Outcome)(0),                        // 1: agni.v1.checks.Outcome
@@ -2874,23 +2962,24 @@ var file_agni_v1_checks_checks_proto_goTypes = []any{
 	(*UnmetDependency)(nil),             // 20: agni.v1.checks.UnmetDependency
 	(*ReviewArea)(nil),                  // 21: agni.v1.checks.ReviewArea
 	(*CheckResults)(nil),                // 22: agni.v1.checks.CheckResults
-	(*ImportSummary)(nil),               // 23: agni.v1.checks.ImportSummary
-	(*UnjoinedReason)(nil),              // 24: agni.v1.checks.UnjoinedReason
-	(*ResultsMeta)(nil),                 // 25: agni.v1.checks.ResultsMeta
-	(*DesignRef)(nil),                   // 26: agni.v1.checks.DesignRef
-	(*RunConfig)(nil),                   // 27: agni.v1.checks.RunConfig
-	(*SkippedRule)(nil),                 // 28: agni.v1.checks.SkippedRule
-	(*RuleRecord)(nil),                  // 29: agni.v1.checks.RuleRecord
-	(*CheckReport_SeveritySection)(nil), // 30: agni.v1.checks.CheckReport.SeveritySection
-	(*CheckReport_RuleGroup)(nil),       // 31: agni.v1.checks.CheckReport.RuleGroup
-	nil,                                 // 32: agni.v1.checks.RuleRecord.TagsEntry
-	(*ir.Provenance)(nil),               // 33: agni.v1.ir.Provenance
-	(*ir.UnexpandedHierarchy)(nil),      // 34: agni.v1.ir.UnexpandedHierarchy
+	(*VerdictOutcome)(nil),              // 23: agni.v1.checks.VerdictOutcome
+	(*ImportSummary)(nil),               // 24: agni.v1.checks.ImportSummary
+	(*UnjoinedReason)(nil),              // 25: agni.v1.checks.UnjoinedReason
+	(*ResultsMeta)(nil),                 // 26: agni.v1.checks.ResultsMeta
+	(*DesignRef)(nil),                   // 27: agni.v1.checks.DesignRef
+	(*RunConfig)(nil),                   // 28: agni.v1.checks.RunConfig
+	(*SkippedRule)(nil),                 // 29: agni.v1.checks.SkippedRule
+	(*RuleRecord)(nil),                  // 30: agni.v1.checks.RuleRecord
+	(*CheckReport_SeveritySection)(nil), // 31: agni.v1.checks.CheckReport.SeveritySection
+	(*CheckReport_RuleGroup)(nil),       // 32: agni.v1.checks.CheckReport.RuleGroup
+	nil,                                 // 33: agni.v1.checks.RuleRecord.TagsEntry
+	(*ir.Provenance)(nil),               // 34: agni.v1.ir.Provenance
+	(*ir.UnexpandedHierarchy)(nil),      // 35: agni.v1.ir.UnexpandedHierarchy
 }
 var file_agni_v1_checks_checks_proto_depIdxs = []int32{
 	2,  // 0: agni.v1.checks.ContextSubject.subject:type_name -> agni.v1.checks.Subject
 	2,  // 1: agni.v1.checks.Finding.subject:type_name -> agni.v1.checks.Subject
-	33, // 2: agni.v1.checks.Finding.provenance:type_name -> agni.v1.ir.Provenance
+	34, // 2: agni.v1.checks.Finding.provenance:type_name -> agni.v1.ir.Provenance
 	0,  // 3: agni.v1.checks.Finding.locate_reason:type_name -> agni.v1.checks.LocateReason
 	4,  // 4: agni.v1.checks.Finding.datasheets:type_name -> agni.v1.checks.DatasheetCitation
 	3,  // 5: agni.v1.checks.Finding.context:type_name -> agni.v1.checks.ContextSubject
@@ -2900,7 +2989,7 @@ var file_agni_v1_checks_checks_proto_depIdxs = []int32{
 	2,  // 9: agni.v1.checks.Verdict.subjects:type_name -> agni.v1.checks.Subject
 	7,  // 10: agni.v1.checks.Verdict.witness:type_name -> agni.v1.checks.Witness
 	3,  // 11: agni.v1.checks.Verdict.context:type_name -> agni.v1.checks.ContextSubject
-	30, // 12: agni.v1.checks.CheckReport.sections:type_name -> agni.v1.checks.CheckReport.SeveritySection
+	31, // 12: agni.v1.checks.CheckReport.sections:type_name -> agni.v1.checks.CheckReport.SeveritySection
 	11, // 13: agni.v1.checks.ReviewManifest.areas:type_name -> agni.v1.checks.ManifestArea
 	12, // 14: agni.v1.checks.ManifestArea.items:type_name -> agni.v1.checks.ManifestItem
 	13, // 15: agni.v1.checks.ManifestItem.binding:type_name -> agni.v1.checks.ItemBinding
@@ -2912,25 +3001,27 @@ var file_agni_v1_checks_checks_proto_depIdxs = []int32{
 	20, // 21: agni.v1.checks.ReviewItem.unmet:type_name -> agni.v1.checks.UnmetDependency
 	20, // 22: agni.v1.checks.WorkItem.dependency:type_name -> agni.v1.checks.UnmetDependency
 	18, // 23: agni.v1.checks.ReviewArea.items:type_name -> agni.v1.checks.ReviewItem
-	25, // 24: agni.v1.checks.CheckResults.meta:type_name -> agni.v1.checks.ResultsMeta
-	26, // 25: agni.v1.checks.CheckResults.design:type_name -> agni.v1.checks.DesignRef
-	27, // 26: agni.v1.checks.CheckResults.run:type_name -> agni.v1.checks.RunConfig
-	29, // 27: agni.v1.checks.CheckResults.catalog:type_name -> agni.v1.checks.RuleRecord
-	28, // 28: agni.v1.checks.CheckResults.skipped:type_name -> agni.v1.checks.SkippedRule
+	26, // 24: agni.v1.checks.CheckResults.meta:type_name -> agni.v1.checks.ResultsMeta
+	27, // 25: agni.v1.checks.CheckResults.design:type_name -> agni.v1.checks.DesignRef
+	28, // 26: agni.v1.checks.CheckResults.run:type_name -> agni.v1.checks.RunConfig
+	30, // 27: agni.v1.checks.CheckResults.catalog:type_name -> agni.v1.checks.RuleRecord
+	29, // 28: agni.v1.checks.CheckResults.skipped:type_name -> agni.v1.checks.SkippedRule
 	5,  // 29: agni.v1.checks.CheckResults.findings:type_name -> agni.v1.checks.Finding
 	21, // 30: agni.v1.checks.CheckResults.areas:type_name -> agni.v1.checks.ReviewArea
-	23, // 31: agni.v1.checks.CheckResults.import_summary:type_name -> agni.v1.checks.ImportSummary
+	24, // 31: agni.v1.checks.CheckResults.import_summary:type_name -> agni.v1.checks.ImportSummary
 	10, // 32: agni.v1.checks.CheckResults.manifest_snapshot:type_name -> agni.v1.checks.ReviewManifest
-	24, // 33: agni.v1.checks.ImportSummary.unjoined:type_name -> agni.v1.checks.UnjoinedReason
-	34, // 34: agni.v1.checks.DesignRef.unexpanded_hierarchy:type_name -> agni.v1.ir.UnexpandedHierarchy
-	32, // 35: agni.v1.checks.RuleRecord.tags:type_name -> agni.v1.checks.RuleRecord.TagsEntry
-	31, // 36: agni.v1.checks.CheckReport.SeveritySection.rules:type_name -> agni.v1.checks.CheckReport.RuleGroup
-	5,  // 37: agni.v1.checks.CheckReport.RuleGroup.findings:type_name -> agni.v1.checks.Finding
-	38, // [38:38] is the sub-list for method output_type
-	38, // [38:38] is the sub-list for method input_type
-	38, // [38:38] is the sub-list for extension type_name
-	38, // [38:38] is the sub-list for extension extendee
-	0,  // [0:38] is the sub-list for field type_name
+	23, // 33: agni.v1.checks.CheckResults.verdict_outcomes:type_name -> agni.v1.checks.VerdictOutcome
+	1,  // 34: agni.v1.checks.VerdictOutcome.outcome:type_name -> agni.v1.checks.Outcome
+	25, // 35: agni.v1.checks.ImportSummary.unjoined:type_name -> agni.v1.checks.UnjoinedReason
+	35, // 36: agni.v1.checks.DesignRef.unexpanded_hierarchy:type_name -> agni.v1.ir.UnexpandedHierarchy
+	33, // 37: agni.v1.checks.RuleRecord.tags:type_name -> agni.v1.checks.RuleRecord.TagsEntry
+	32, // 38: agni.v1.checks.CheckReport.SeveritySection.rules:type_name -> agni.v1.checks.CheckReport.RuleGroup
+	5,  // 39: agni.v1.checks.CheckReport.RuleGroup.findings:type_name -> agni.v1.checks.Finding
+	40, // [40:40] is the sub-list for method output_type
+	40, // [40:40] is the sub-list for method input_type
+	40, // [40:40] is the sub-list for extension type_name
+	40, // [40:40] is the sub-list for extension extendee
+	0,  // [0:40] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_checks_checks_proto_init() }
@@ -2944,7 +3035,7 @@ func file_agni_v1_checks_checks_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_checks_checks_proto_rawDesc), len(file_agni_v1_checks_checks_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   31,
+			NumMessages:   32,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

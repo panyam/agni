@@ -318,8 +318,9 @@ func runItem(ctx context.Context, p RunParams, it Item) ItemResult {
 				}
 			}
 		}
-		fs = filterToScope(fs, nets, comps)
-		vs = verdictsInScope(vs, nets, comps)
+		inScope := scopeTest(m, nets, comps)
+		fs = filterToScope(fs, inScope)
+		vs = verdictsInScope(vs, inScope)
 	}
 	// A subject the rule gave up on can make the item neither fail nor pass. Split before the fail
 	// branch so a rule may emit both kinds at once and the real defect still wins.
@@ -365,24 +366,30 @@ func runItem(ctx context.Context, p RunParams, it Item) ItemResult {
 	}
 	// No defect and nothing undecided, but a pass also needs a subject that was judged (agni issue
 	// 1967). A rule that considered subjects and compared none of them gives no pass.
-	if note, ok := judgedNobody(avail, vs); ok {
-		return ItemResult{Item: it, Outcome: Inconclusive, Note: note}
+	if outcome, note, ok := judgedNobody(avail, vs); ok {
+		return ItemResult{Item: it, Outcome: outcome, Note: note}
 	}
 	return ItemResult{Item: it, Outcome: Pass}
 }
 
-// judgedNobody reports whether the item's rules considered subjects and judged none of them, and
-// a note that says so. It answers only when every rule states its considered set, because an
-// unconverted rule's silence may hide a subject it checked clean. A run with no verdicts at all
-// had no subject to consider, and it keeps reading pass.
-func judgedNobody(rules []*check.Rule, vs []check.Verdict) (string, bool) {
-	if len(vs) == 0 {
-		return "", false
-	}
+// judgedNobody reports whether the item's rules judged no subject, with the outcome and a note that
+// says so. It answers only when every rule states its considered set, because an unconverted rule's
+// silence may hide a subject it checked clean.
+//
+// A rule that states its considered set emits not-considered for a subject it could not judge, rather
+// than dropping it. So no verdict at all means the design has nothing for the rule to look at, and the
+// item reads computed-n/a (agni issue 1974). Verdicts that reached no comparison read inconclusive
+// (agni issue 1967).
+func judgedNobody(rules []*check.Rule, vs []check.Verdict) (Outcome, string, bool) {
+	names := make([]string, 0, len(rules))
 	for _, r := range rules {
 		if !r.StatesConsideredSet {
-			return "", false
+			return "", "", false
 		}
+		names = append(names, r.Name)
+	}
+	if len(vs) == 0 {
+		return ComputedNA, "no subject for " + strings.Join(names, "/") + " on this design", true
 	}
 	notConsidered, noLimit := 0, 0
 	reason := ""
@@ -396,7 +403,7 @@ func judgedNobody(rules []*check.Rule, vs []check.Verdict) (string, bool) {
 		case check.NoLimit:
 			noLimit++
 		default:
-			return "", false
+			return "", "", false
 		}
 	}
 	var counts []string
@@ -410,7 +417,7 @@ func judgedNobody(rules []*check.Rule, vs []check.Verdict) (string, bool) {
 	if reason != "" {
 		note += " (" + reason + ")"
 	}
-	return note, true
+	return Inconclusive, note, true
 }
 
 // externalResult answers an external item from the reports its producer supplied. Several documents
@@ -623,33 +630,40 @@ func presentResult(m check.Model, it Item, pb *PresentBinding) ItemResult {
 	return ItemResult{Item: it, Outcome: Fail, Findings: []check.Finding{{Subject: check.Entity{Kind: check.KindComponent, Ref: pb.Class}, Rule: "present/" + pb.Class, Severity: "warning", Message: "no component of class " + pb.Class + " is present on the design"}}}
 }
 
-// filterToScope keeps a net-subject finding whose net is in nets, and a component-subject finding whose
-// subject RefDes is in comps. Any other kind, pins included, is dropped, because an interface scope
-// cannot place it (WS3-058).
-func filterToScope(fs []check.Finding, nets, comps map[string]bool) []check.Finding {
+// filterToScope keeps the findings whose subject is in scope (WS3-058). Any kind scopeTest cannot
+// place, such as a bus or a symbol, is dropped.
+func filterToScope(fs []check.Finding, in func(check.Entity) bool) []check.Finding {
 	kept := fs[:0]
 	for _, f := range fs {
-		switch f.Subject.Kind {
-		case check.KindNet:
-			if nets[f.Subject.Ref] {
-				kept = append(kept, f)
-			}
-		case check.KindComponent:
-			if comps[f.Subject.Ref] {
-				kept = append(kept, f)
-			}
+		if in(f.Subject) {
+			kept = append(kept, f)
 		}
 	}
 	return kept
 }
 
-// verdictsInScope keeps the verdicts with a subject on one of the named nets or parts, as
-// filterToScope keeps findings.
-func verdictsInScope(vs []check.Verdict, nets, comps map[string]bool) []check.Verdict {
+// scopeTest reports whether an entity sits on one of the named nets or parts. A pin is in scope when
+// its part is, or when the net it connects to is (agni issue 1974).
+func scopeTest(m check.Model, nets, comps map[string]bool) func(check.Entity) bool {
+	return func(e check.Entity) bool {
+		switch e.Kind {
+		case check.KindNet:
+			return nets[e.Ref]
+		case check.KindComponent:
+			return comps[e.Ref]
+		case check.KindPin:
+			return comps[e.Ref] || nets[m.PinNetName(e.Ref, e.Pin)]
+		}
+		return false
+	}
+}
+
+// verdictsInScope keeps the verdicts with a subject in scope, as filterToScope keeps findings.
+func verdictsInScope(vs []check.Verdict, in func(check.Entity) bool) []check.Verdict {
 	var kept []check.Verdict
 	for _, v := range vs {
 		for _, e := range v.Subjects {
-			if (e.Kind == check.KindNet && nets[e.Ref]) || (e.Kind == check.KindComponent && comps[e.Ref]) {
+			if in(e) {
 				kept = append(kept, v)
 				break
 			}

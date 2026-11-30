@@ -44,6 +44,7 @@ private static final long serialVersionUID = 0L;
     findings_ = java.util.Collections.emptyList();
     manifest_ = "";
     areas_ = java.util.Collections.emptyList();
+    verdictOutcomes_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -603,6 +604,122 @@ private static final long serialVersionUID = 0L;
     return manifestSnapshot_ == null ? io.github.panyam.agni.v1.checks.ReviewManifest.getDefaultInstance() : manifestSnapshot_;
   }
 
+  public static final int VERDICT_OUTCOMES_FIELD_NUMBER = 11;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.checks.VerdictOutcome> verdictOutcomes_;
+  /**
+   * <pre>
+   * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+   * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+   * report and a document written before the field existed.
+   *
+   * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+   * one release, and on the next marks two not-considered and says nothing about the third. Its
+   * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+   * the two that changed and the one that went missing (agni issue 1974).
+   *
+   * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+   * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+   * the id and the outcome.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.checks.VerdictOutcome> getVerdictOutcomesList() {
+    return verdictOutcomes_;
+  }
+  /**
+   * <pre>
+   * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+   * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+   * report and a document written before the field existed.
+   *
+   * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+   * one release, and on the next marks two not-considered and says nothing about the third. Its
+   * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+   * the two that changed and the one that went missing (agni issue 1974).
+   *
+   * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+   * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+   * the id and the outcome.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder> 
+      getVerdictOutcomesOrBuilderList() {
+    return verdictOutcomes_;
+  }
+  /**
+   * <pre>
+   * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+   * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+   * report and a document written before the field existed.
+   *
+   * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+   * one release, and on the next marks two not-considered and says nothing about the third. Its
+   * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+   * the two that changed and the one that went missing (agni issue 1974).
+   *
+   * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+   * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+   * the id and the outcome.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+   */
+  @java.lang.Override
+  public int getVerdictOutcomesCount() {
+    return verdictOutcomes_.size();
+  }
+  /**
+   * <pre>
+   * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+   * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+   * report and a document written before the field existed.
+   *
+   * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+   * one release, and on the next marks two not-considered and says nothing about the third. Its
+   * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+   * the two that changed and the one that went missing (agni issue 1974).
+   *
+   * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+   * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+   * the id and the outcome.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.checks.VerdictOutcome getVerdictOutcomes(int index) {
+    return verdictOutcomes_.get(index);
+  }
+  /**
+   * <pre>
+   * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+   * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+   * report and a document written before the field existed.
+   *
+   * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+   * one release, and on the next marks two not-considered and says nothing about the third. Its
+   * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+   * the two that changed and the one that went missing (agni issue 1974).
+   *
+   * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+   * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+   * the id and the outcome.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder getVerdictOutcomesOrBuilder(
+      int index) {
+    return verdictOutcomes_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -646,6 +763,9 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < skipped_.size(); i++) {
       output.writeMessage(10, skipped_.get(i));
+    }
+    for (int i = 0; i < verdictOutcomes_.size(); i++) {
+      output.writeMessage(11, verdictOutcomes_.get(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -710,6 +830,15 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
+
+        {
+          final int count = verdictOutcomes_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(verdictOutcomes_.get(i));
+          }
+          size += 1 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -769,6 +898,8 @@ private static final long serialVersionUID = 0L;
       if (!getManifestSnapshot()
           .equals(other.getManifestSnapshot())) return false;
     }
+    if (!getVerdictOutcomesList()
+        .equals(other.getVerdictOutcomesList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -817,6 +948,10 @@ private static final long serialVersionUID = 0L;
     if (hasManifestSnapshot()) {
       hash = (37 * hash) + MANIFEST_SNAPSHOT_FIELD_NUMBER;
       hash = (53 * hash) + getManifestSnapshot().hashCode();
+    }
+    if (getVerdictOutcomesCount() > 0) {
+      hash = (37 * hash) + VERDICT_OUTCOMES_FIELD_NUMBER;
+      hash = (53 * hash) + getVerdictOutcomesList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -968,6 +1103,7 @@ private static final long serialVersionUID = 0L;
         internalGetAreasFieldBuilder();
         internalGetImportSummaryFieldBuilder();
         internalGetManifestSnapshotFieldBuilder();
+        internalGetVerdictOutcomesFieldBuilder();
       }
     }
     @java.lang.Override
@@ -1028,6 +1164,13 @@ private static final long serialVersionUID = 0L;
         manifestSnapshotBuilder_.dispose();
         manifestSnapshotBuilder_ = null;
       }
+      if (verdictOutcomesBuilder_ == null) {
+        verdictOutcomes_ = java.util.Collections.emptyList();
+      } else {
+        verdictOutcomes_ = null;
+        verdictOutcomesBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000400);
       return this;
     }
 
@@ -1096,6 +1239,15 @@ private static final long serialVersionUID = 0L;
         result.areas_ = areas_;
       } else {
         result.areas_ = areasBuilder_.build();
+      }
+      if (verdictOutcomesBuilder_ == null) {
+        if (((bitField0_ & 0x00000400) != 0)) {
+          verdictOutcomes_ = java.util.Collections.unmodifiableList(verdictOutcomes_);
+          bitField0_ = (bitField0_ & ~0x00000400);
+        }
+        result.verdictOutcomes_ = verdictOutcomes_;
+      } else {
+        result.verdictOutcomes_ = verdictOutcomesBuilder_.build();
       }
     }
 
@@ -1274,6 +1426,32 @@ private static final long serialVersionUID = 0L;
       if (other.hasManifestSnapshot()) {
         mergeManifestSnapshot(other.getManifestSnapshot());
       }
+      if (verdictOutcomesBuilder_ == null) {
+        if (!other.verdictOutcomes_.isEmpty()) {
+          if (verdictOutcomes_.isEmpty()) {
+            verdictOutcomes_ = other.verdictOutcomes_;
+            bitField0_ = (bitField0_ & ~0x00000400);
+          } else {
+            ensureVerdictOutcomesIsMutable();
+            verdictOutcomes_.addAll(other.verdictOutcomes_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.verdictOutcomes_.isEmpty()) {
+          if (verdictOutcomesBuilder_.isEmpty()) {
+            verdictOutcomesBuilder_.dispose();
+            verdictOutcomesBuilder_ = null;
+            verdictOutcomes_ = other.verdictOutcomes_;
+            bitField0_ = (bitField0_ & ~0x00000400);
+            verdictOutcomesBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetVerdictOutcomesFieldBuilder() : null;
+          } else {
+            verdictOutcomesBuilder_.addAllMessages(other.verdictOutcomes_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -1390,6 +1568,19 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 82
+            case 90: {
+              io.github.panyam.agni.v1.checks.VerdictOutcome m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.checks.VerdictOutcome.parser(),
+                      extensionRegistry);
+              if (verdictOutcomesBuilder_ == null) {
+                ensureVerdictOutcomesIsMutable();
+                verdictOutcomes_.add(m);
+              } else {
+                verdictOutcomesBuilder_.addMessage(m);
+              }
+              break;
+            } // case 90
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -3700,6 +3891,510 @@ private static final long serialVersionUID = 0L;
         manifestSnapshot_ = null;
       }
       return manifestSnapshotBuilder_;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.checks.VerdictOutcome> verdictOutcomes_ =
+      java.util.Collections.emptyList();
+    private void ensureVerdictOutcomesIsMutable() {
+      if (!((bitField0_ & 0x00000400) != 0)) {
+        verdictOutcomes_ = new java.util.ArrayList<io.github.panyam.agni.v1.checks.VerdictOutcome>(verdictOutcomes_);
+        bitField0_ |= 0x00000400;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.checks.VerdictOutcome, io.github.panyam.agni.v1.checks.VerdictOutcome.Builder, io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder> verdictOutcomesBuilder_;
+
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.checks.VerdictOutcome> getVerdictOutcomesList() {
+      if (verdictOutcomesBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(verdictOutcomes_);
+      } else {
+        return verdictOutcomesBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public int getVerdictOutcomesCount() {
+      if (verdictOutcomesBuilder_ == null) {
+        return verdictOutcomes_.size();
+      } else {
+        return verdictOutcomesBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.VerdictOutcome getVerdictOutcomes(int index) {
+      if (verdictOutcomesBuilder_ == null) {
+        return verdictOutcomes_.get(index);
+      } else {
+        return verdictOutcomesBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder setVerdictOutcomes(
+        int index, io.github.panyam.agni.v1.checks.VerdictOutcome value) {
+      if (verdictOutcomesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureVerdictOutcomesIsMutable();
+        verdictOutcomes_.set(index, value);
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder setVerdictOutcomes(
+        int index, io.github.panyam.agni.v1.checks.VerdictOutcome.Builder builderForValue) {
+      if (verdictOutcomesBuilder_ == null) {
+        ensureVerdictOutcomesIsMutable();
+        verdictOutcomes_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder addVerdictOutcomes(io.github.panyam.agni.v1.checks.VerdictOutcome value) {
+      if (verdictOutcomesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureVerdictOutcomesIsMutable();
+        verdictOutcomes_.add(value);
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder addVerdictOutcomes(
+        int index, io.github.panyam.agni.v1.checks.VerdictOutcome value) {
+      if (verdictOutcomesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureVerdictOutcomesIsMutable();
+        verdictOutcomes_.add(index, value);
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder addVerdictOutcomes(
+        io.github.panyam.agni.v1.checks.VerdictOutcome.Builder builderForValue) {
+      if (verdictOutcomesBuilder_ == null) {
+        ensureVerdictOutcomesIsMutable();
+        verdictOutcomes_.add(builderForValue.build());
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder addVerdictOutcomes(
+        int index, io.github.panyam.agni.v1.checks.VerdictOutcome.Builder builderForValue) {
+      if (verdictOutcomesBuilder_ == null) {
+        ensureVerdictOutcomesIsMutable();
+        verdictOutcomes_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder addAllVerdictOutcomes(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.checks.VerdictOutcome> values) {
+      if (verdictOutcomesBuilder_ == null) {
+        ensureVerdictOutcomesIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, verdictOutcomes_);
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder clearVerdictOutcomes() {
+      if (verdictOutcomesBuilder_ == null) {
+        verdictOutcomes_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000400);
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder removeVerdictOutcomes(int index) {
+      if (verdictOutcomesBuilder_ == null) {
+        ensureVerdictOutcomesIsMutable();
+        verdictOutcomes_.remove(index);
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.VerdictOutcome.Builder getVerdictOutcomesBuilder(
+        int index) {
+      return internalGetVerdictOutcomesFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder getVerdictOutcomesOrBuilder(
+        int index) {
+      if (verdictOutcomesBuilder_ == null) {
+        return verdictOutcomes_.get(index);  } else {
+        return verdictOutcomesBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder> 
+         getVerdictOutcomesOrBuilderList() {
+      if (verdictOutcomesBuilder_ != null) {
+        return verdictOutcomesBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(verdictOutcomes_);
+      }
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.VerdictOutcome.Builder addVerdictOutcomesBuilder() {
+      return internalGetVerdictOutcomesFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.checks.VerdictOutcome.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.VerdictOutcome.Builder addVerdictOutcomesBuilder(
+        int index) {
+      return internalGetVerdictOutcomesFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.checks.VerdictOutcome.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+     * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+     * report and a document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+     * the two that changed and the one that went missing (agni issue 1974).
+     *
+     * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+     * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+     * the id and the outcome.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.checks.VerdictOutcome.Builder> 
+         getVerdictOutcomesBuilderList() {
+      return internalGetVerdictOutcomesFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.checks.VerdictOutcome, io.github.panyam.agni.v1.checks.VerdictOutcome.Builder, io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder> 
+        internalGetVerdictOutcomesFieldBuilder() {
+      if (verdictOutcomesBuilder_ == null) {
+        verdictOutcomesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.checks.VerdictOutcome, io.github.panyam.agni.v1.checks.VerdictOutcome.Builder, io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder>(
+                verdictOutcomes_,
+                ((bitField0_ & 0x00000400) != 0),
+                getParentForChildren(),
+                isClean());
+        verdictOutcomes_ = null;
+      }
+      return verdictOutcomesBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.checks.CheckResults)

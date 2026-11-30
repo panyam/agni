@@ -33,6 +33,26 @@ never seen the board, has no parameter corpus, and no profiles, and it renders t
 So the document is archival. A year from now, when the design file has moved and the tool has
 moved on several versions, the document still says what was checked and what was found.
 
+## Compare two runs subject by subject
+
+A check's document carries each verdict's id and outcome as well as its findings. The id is built
+from the rule and its subjects, so two documents can be joined on it. The witnesses stay out, since
+they would grow the Jetson baseboard's document from 56 KB to 13.8 MB. Picture an upgrade where a rule
+stops failing three nets. Two of them now read not-considered, and the third has no verdict at all.
+The findings list goes from three to none, which looks like a fix. The verdict join shows two
+changed outcomes and one subject the new run no longer judges.
+
+Rev B against the first gateway shows the same join:
+
+{{ agniRun "content/tutorials/runs/11-compare-verdicts.yaml" }}
+
+Rev B added the I2C pull-ups, so two fails became passes. It also renamed `XTAL_IN` and `XTAL_OUT`
+to `CLK_IN` and `CLK_OUT`. A verdict id names the net, so every rule lists the old names under
+"judged by theirs only" and the new names under "judged by ours only". A rename and a dropped
+subject look the same in this join, and [rung 10](../10-compare-revisions/)'s `agni diff` tells
+them apart. A document written before verdicts were recorded, or imported from another tool,
+carries none, and the comparison says it could not join them.
+
 ## A report a person can read
 
 The results document is for machines and for your future self. For a reviewer who wants to read the

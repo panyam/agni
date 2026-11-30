@@ -1,0 +1,16 @@
+#agni-run 7242b37fbdaeda22
+#agni-step
+verdicts, joined by rule and subject:
+  ours 272, theirs 264
+  changed outcome  3
+  ours only        33
+  theirs only      25
+
+changed outcome (theirs -> ours):
+  floating-input:(net:I2C_SCL)  pass -> not-considered
+  i2c-pull-up:(net:I2C_SCL)  fail -> pass
+  i2c-pull-up:(net:I2C_SDA)  fail -> pass
+
+judged by theirs only (a subject ours no longer judges):
+  annular-width:(net:XTAL_IN)  pass
+  annular-width:(net:XTAL_OUT)  pass

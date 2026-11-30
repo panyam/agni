@@ -142,6 +142,11 @@ public final class ChecksProto extends com.google.protobuf.GeneratedFile {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_checks_CheckResults_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_checks_VerdictOutcome_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_checks_VerdictOutcome_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_agni_v1_checks_ImportSummary_descriptor;
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -277,7 +282,7 @@ public final class ChecksProto extends com.google.protobuf.GeneratedFile {
       "acturer\022\026\n\006symbol\030\003 \001(\tR\006symbol\022\037\n\013spec_" +
       "absent\030\004 \001(\010R\nspecAbsent\"R\n\nReviewArea\022\022" +
       "\n\004name\030\001 \001(\tR\004name\0220\n\005items\030\002 \003(\0132\032.agni" +
-      ".v1.checks.ReviewItemR\005items\"\242\004\n\014CheckRe" +
+      ".v1.checks.ReviewItemR\005items\"\355\004\n\014CheckRe" +
       "sults\022/\n\004meta\030\001 \001(\0132\033.agni.v1.checks.Res" +
       "ultsMetaR\004meta\0221\n\006design\030\002 \001(\0132\031.agni.v1" +
       ".checks.DesignRefR\006design\022+\n\003run\030\003 \001(\0132\031" +
@@ -291,47 +296,52 @@ public final class ChecksProto extends com.google.protobuf.GeneratedFile {
       "_summary\030\010 \001(\0132\035.agni.v1.checks.ImportSu" +
       "mmaryR\rimportSummary\022K\n\021manifest_snapsho" +
       "t\030\t \001(\0132\036.agni.v1.checks.ReviewManifestR" +
-      "\020manifestSnapshot\"\177\n\rImportSummary\022\032\n\010fi" +
-      "ndings\030\001 \001(\005R\010findings\022\026\n\006joined\030\002 \001(\005R\006" +
-      "joined\022:\n\010unjoined\030\003 \003(\0132\036.agni.v1.check" +
-      "s.UnjoinedReasonR\010unjoined\"Z\n\016UnjoinedRe" +
-      "ason\022\026\n\006reason\030\001 \001(\tR\006reason\022\024\n\005count\030\002 " +
-      "\001(\005R\005count\022\032\n\010examples\030\003 \003(\tR\010examples\"\317" +
-      "\001\n\013ResultsMeta\022\026\n\006schema\030\001 \001(\tR\006schema\022\032" +
-      "\n\010producer\030\002 \001(\tR\010producer\022)\n\020producer_v" +
-      "ersion\030\003 \001(\tR\017producerVersion\022\035\n\ncreated" +
-      "_at\030\004 \001(\tR\tcreatedAt\022#\n\rcoverage_axis\030\005 " +
-      "\001(\010R\014coverageAxis\022\035\n\ncreated_by\030\006 \001(\tR\tc" +
-      "reatedBy\"\232\001\n\tDesignRef\022\026\n\006source\030\001 \001(\tR\006" +
-      "source\022!\n\014content_hash\030\002 \001(\tR\013contentHas" +
-      "h\022R\n\024unexpanded_hierarchy\030\003 \003(\0132\037.agni.v" +
-      "1.ir.UnexpandedHierarchyR\023unexpandedHier" +
-      "archy\"\240\001\n\tRunConfig\022\026\n\006params\030\001 \001(\010R\006par" +
-      "ams\022\032\n\010profiles\030\002 \001(\010R\010profiles\022\026\n\006inten" +
-      "t\030\003 \001(\010R\006intent\022 \n\013conventions\030\004 \001(\tR\013co" +
-      "nventions\022%\n\016ratified_floor\030\005 \001(\001R\rratif" +
-      "iedFloor\"9\n\013SkippedRule\022\022\n\004name\030\001 \001(\tR\004n" +
-      "ame\022\026\n\006reason\030\002 \001(\tR\006reason\"\311\001\n\nRuleReco" +
-      "rd\022\022\n\004name\030\001 \001(\tR\004name\022\032\n\010severity\030\002 \001(\t" +
-      "R\010severity\022\030\n\007summary\030\003 \001(\tR\007summary\0228\n\004" +
-      "tags\030\004 \003(\0132$.agni.v1.checks.RuleRecord.T" +
-      "agsEntryR\004tags\0327\n\tTagsEntry\022\020\n\003key\030\001 \001(\t" +
-      "R\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001*\376\001\n\014Loca" +
-      "teReason\022\035\n\031LOCATE_REASON_UNSPECIFIED\020\000\022" +
-      " \n\034LOCATE_REASON_VIRTUAL_SYMBOL\020\001\022$\n LOC" +
-      "ATE_REASON_POWER_RAIL_NO_WIRE\020\002\022\037\n\033LOCAT" +
-      "E_REASON_NOT_IN_DESIGN\020\003\022\035\n\031LOCATE_REASO" +
-      "N_NO_GEOMETRY\020\004\022\037\n\033LOCATE_REASON_BUS_NOT" +
-      "_DRAWN\020\005\022&\n\"LOCATE_REASON_SCHEMATIC_UNRE" +
-      "ADABLE\020\006*\222\001\n\007Outcome\022\027\n\023OUTCOME_UNSPECIF" +
-      "IED\020\000\022\020\n\014OUTCOME_PASS\020\001\022\020\n\014OUTCOME_FAIL\020" +
-      "\002\022\024\n\020OUTCOME_NO_LIMIT\020\003\022\032\n\026OUTCOME_NOT_C" +
-      "ONSIDERED\020\004\022\030\n\024OUTCOME_INCONCLUSIVE\020\005B\266\001" +
-      "\n\037io.github.panyam.agni.v1.checksB\013Check" +
-      "sProtoP\001Z,github.com/panyam/agni/gen/go/" +
-      "agni/v1/checks\242\002\003AVC\252\002\016Agni.V1.Checks\312\002\016" +
-      "Agni\\V1\\Checks\342\002\032Agni\\V1\\Checks\\GPBMetad" +
-      "ata\352\002\020Agni::V1::Checksb\006proto3"
+      "\020manifestSnapshot\022I\n\020verdict_outcomes\030\013 " +
+      "\003(\0132\036.agni.v1.checks.VerdictOutcomeR\017ver" +
+      "dictOutcomes\"k\n\016VerdictOutcome\022\016\n\002id\030\001 \001" +
+      "(\tR\002id\0221\n\007outcome\030\002 \001(\0162\027.agni.v1.checks" +
+      ".OutcomeR\007outcome\022\026\n\006reason\030\003 \001(\tR\006reaso" +
+      "n\"\177\n\rImportSummary\022\032\n\010findings\030\001 \001(\005R\010fi" +
+      "ndings\022\026\n\006joined\030\002 \001(\005R\006joined\022:\n\010unjoin" +
+      "ed\030\003 \003(\0132\036.agni.v1.checks.UnjoinedReason" +
+      "R\010unjoined\"Z\n\016UnjoinedReason\022\026\n\006reason\030\001" +
+      " \001(\tR\006reason\022\024\n\005count\030\002 \001(\005R\005count\022\032\n\010ex" +
+      "amples\030\003 \003(\tR\010examples\"\317\001\n\013ResultsMeta\022\026" +
+      "\n\006schema\030\001 \001(\tR\006schema\022\032\n\010producer\030\002 \001(\t" +
+      "R\010producer\022)\n\020producer_version\030\003 \001(\tR\017pr" +
+      "oducerVersion\022\035\n\ncreated_at\030\004 \001(\tR\tcreat" +
+      "edAt\022#\n\rcoverage_axis\030\005 \001(\010R\014coverageAxi" +
+      "s\022\035\n\ncreated_by\030\006 \001(\tR\tcreatedBy\"\232\001\n\tDes" +
+      "ignRef\022\026\n\006source\030\001 \001(\tR\006source\022!\n\014conten" +
+      "t_hash\030\002 \001(\tR\013contentHash\022R\n\024unexpanded_" +
+      "hierarchy\030\003 \003(\0132\037.agni.v1.ir.UnexpandedH" +
+      "ierarchyR\023unexpandedHierarchy\"\240\001\n\tRunCon" +
+      "fig\022\026\n\006params\030\001 \001(\010R\006params\022\032\n\010profiles\030" +
+      "\002 \001(\010R\010profiles\022\026\n\006intent\030\003 \001(\010R\006intent\022" +
+      " \n\013conventions\030\004 \001(\tR\013conventions\022%\n\016rat" +
+      "ified_floor\030\005 \001(\001R\rratifiedFloor\"9\n\013Skip" +
+      "pedRule\022\022\n\004name\030\001 \001(\tR\004name\022\026\n\006reason\030\002 " +
+      "\001(\tR\006reason\"\311\001\n\nRuleRecord\022\022\n\004name\030\001 \001(\t" +
+      "R\004name\022\032\n\010severity\030\002 \001(\tR\010severity\022\030\n\007su" +
+      "mmary\030\003 \001(\tR\007summary\0228\n\004tags\030\004 \003(\0132$.agn" +
+      "i.v1.checks.RuleRecord.TagsEntryR\004tags\0327" +
+      "\n\tTagsEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002" +
+      " \001(\tR\005value:\0028\001*\376\001\n\014LocateReason\022\035\n\031LOCA" +
+      "TE_REASON_UNSPECIFIED\020\000\022 \n\034LOCATE_REASON" +
+      "_VIRTUAL_SYMBOL\020\001\022$\n LOCATE_REASON_POWER" +
+      "_RAIL_NO_WIRE\020\002\022\037\n\033LOCATE_REASON_NOT_IN_" +
+      "DESIGN\020\003\022\035\n\031LOCATE_REASON_NO_GEOMETRY\020\004\022" +
+      "\037\n\033LOCATE_REASON_BUS_NOT_DRAWN\020\005\022&\n\"LOCA" +
+      "TE_REASON_SCHEMATIC_UNREADABLE\020\006*\222\001\n\007Out" +
+      "come\022\027\n\023OUTCOME_UNSPECIFIED\020\000\022\020\n\014OUTCOME" +
+      "_PASS\020\001\022\020\n\014OUTCOME_FAIL\020\002\022\024\n\020OUTCOME_NO_" +
+      "LIMIT\020\003\022\032\n\026OUTCOME_NOT_CONSIDERED\020\004\022\030\n\024O" +
+      "UTCOME_INCONCLUSIVE\020\005B\266\001\n\037io.github.pany" +
+      "am.agni.v1.checksB\013ChecksProtoP\001Z,github" +
+      ".com/panyam/agni/gen/go/agni/v1/checks\242\002" +
+      "\003AVC\252\002\016Agni.V1.Checks\312\002\016Agni\\V1\\Checks\342\002" +
+      "\032Agni\\V1\\Checks\\GPBMetadata\352\002\020Agni::V1::" +
+      "Checksb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -475,45 +485,51 @@ public final class ChecksProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_checks_CheckResults_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_CheckResults_descriptor,
-        new java.lang.String[] { "Meta", "Design", "Run", "Catalog", "Skipped", "Findings", "Manifest", "Areas", "ImportSummary", "ManifestSnapshot", });
-    internal_static_agni_v1_checks_ImportSummary_descriptor =
+        new java.lang.String[] { "Meta", "Design", "Run", "Catalog", "Skipped", "Findings", "Manifest", "Areas", "ImportSummary", "ManifestSnapshot", "VerdictOutcomes", });
+    internal_static_agni_v1_checks_VerdictOutcome_descriptor =
       getDescriptor().getMessageType(21);
+    internal_static_agni_v1_checks_VerdictOutcome_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_checks_VerdictOutcome_descriptor,
+        new java.lang.String[] { "Id", "Outcome", "Reason", });
+    internal_static_agni_v1_checks_ImportSummary_descriptor =
+      getDescriptor().getMessageType(22);
     internal_static_agni_v1_checks_ImportSummary_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_ImportSummary_descriptor,
         new java.lang.String[] { "Findings", "Joined", "Unjoined", });
     internal_static_agni_v1_checks_UnjoinedReason_descriptor =
-      getDescriptor().getMessageType(22);
+      getDescriptor().getMessageType(23);
     internal_static_agni_v1_checks_UnjoinedReason_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_UnjoinedReason_descriptor,
         new java.lang.String[] { "Reason", "Count", "Examples", });
     internal_static_agni_v1_checks_ResultsMeta_descriptor =
-      getDescriptor().getMessageType(23);
+      getDescriptor().getMessageType(24);
     internal_static_agni_v1_checks_ResultsMeta_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_ResultsMeta_descriptor,
         new java.lang.String[] { "Schema", "Producer", "ProducerVersion", "CreatedAt", "CoverageAxis", "CreatedBy", });
     internal_static_agni_v1_checks_DesignRef_descriptor =
-      getDescriptor().getMessageType(24);
+      getDescriptor().getMessageType(25);
     internal_static_agni_v1_checks_DesignRef_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_DesignRef_descriptor,
         new java.lang.String[] { "Source", "ContentHash", "UnexpandedHierarchy", });
     internal_static_agni_v1_checks_RunConfig_descriptor =
-      getDescriptor().getMessageType(25);
+      getDescriptor().getMessageType(26);
     internal_static_agni_v1_checks_RunConfig_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_RunConfig_descriptor,
         new java.lang.String[] { "Params", "Profiles", "Intent", "Conventions", "RatifiedFloor", });
     internal_static_agni_v1_checks_SkippedRule_descriptor =
-      getDescriptor().getMessageType(26);
+      getDescriptor().getMessageType(27);
     internal_static_agni_v1_checks_SkippedRule_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_SkippedRule_descriptor,
         new java.lang.String[] { "Name", "Reason", });
     internal_static_agni_v1_checks_RuleRecord_descriptor =
-      getDescriptor().getMessageType(27);
+      getDescriptor().getMessageType(28);
     internal_static_agni_v1_checks_RuleRecord_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_RuleRecord_descriptor,

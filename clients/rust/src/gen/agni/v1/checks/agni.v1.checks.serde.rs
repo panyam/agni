@@ -417,6 +417,9 @@ impl serde::Serialize for CheckResults {
         if self.manifest_snapshot.is_some() {
             len += 1;
         }
+        if !self.verdict_outcomes.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.checks.CheckResults", len)?;
         if let Some(v) = self.meta.as_ref() {
             struct_ser.serialize_field("meta", v)?;
@@ -448,6 +451,9 @@ impl serde::Serialize for CheckResults {
         if let Some(v) = self.manifest_snapshot.as_ref() {
             struct_ser.serialize_field("manifestSnapshot", v)?;
         }
+        if !self.verdict_outcomes.is_empty() {
+            struct_ser.serialize_field("verdictOutcomes", &self.verdict_outcomes)?;
+        }
         struct_ser.end()
     }
 }
@@ -470,6 +476,8 @@ impl<'de> serde::Deserialize<'de> for CheckResults {
             "importSummary",
             "manifest_snapshot",
             "manifestSnapshot",
+            "verdict_outcomes",
+            "verdictOutcomes",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -484,6 +492,7 @@ impl<'de> serde::Deserialize<'de> for CheckResults {
             Areas,
             ImportSummary,
             ManifestSnapshot,
+            VerdictOutcomes,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -515,6 +524,7 @@ impl<'de> serde::Deserialize<'de> for CheckResults {
                             "areas" => Ok(GeneratedField::Areas),
                             "importSummary" | "import_summary" => Ok(GeneratedField::ImportSummary),
                             "manifestSnapshot" | "manifest_snapshot" => Ok(GeneratedField::ManifestSnapshot),
+                            "verdictOutcomes" | "verdict_outcomes" => Ok(GeneratedField::VerdictOutcomes),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -544,6 +554,7 @@ impl<'de> serde::Deserialize<'de> for CheckResults {
                 let mut areas__ = None;
                 let mut import_summary__ = None;
                 let mut manifest_snapshot__ = None;
+                let mut verdict_outcomes__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Meta => {
@@ -606,6 +617,12 @@ impl<'de> serde::Deserialize<'de> for CheckResults {
                             }
                             manifest_snapshot__ = map_.next_value()?;
                         }
+                        GeneratedField::VerdictOutcomes => {
+                            if verdict_outcomes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("verdictOutcomes"));
+                            }
+                            verdict_outcomes__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(CheckResults {
@@ -619,6 +636,7 @@ impl<'de> serde::Deserialize<'de> for CheckResults {
                     areas: areas__.unwrap_or_default(),
                     import_summary: import_summary__,
                     manifest_snapshot: manifest_snapshot__,
+                    verdict_outcomes: verdict_outcomes__.unwrap_or_default(),
                 })
             }
         }
@@ -9046,6 +9064,133 @@ impl<'de> serde::Deserialize<'de> for Verdict {
             }
         }
         deserializer.deserialize_struct("agni.v1.checks.Verdict", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for VerdictOutcome {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.id.is_empty() {
+            len += 1;
+        }
+        if self.outcome != 0 {
+            len += 1;
+        }
+        if !self.reason.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.checks.VerdictOutcome", len)?;
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
+        }
+        if self.outcome != 0 {
+            let v = Outcome::try_from(self.outcome)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.outcome)))?;
+            struct_ser.serialize_field("outcome", &v)?;
+        }
+        if !self.reason.is_empty() {
+            struct_ser.serialize_field("reason", &self.reason)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for VerdictOutcome {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "id",
+            "outcome",
+            "reason",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Id,
+            Outcome,
+            Reason,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "id" => Ok(GeneratedField::Id),
+                            "outcome" => Ok(GeneratedField::Outcome),
+                            "reason" => Ok(GeneratedField::Reason),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = VerdictOutcome;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.checks.VerdictOutcome")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<VerdictOutcome, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut id__ = None;
+                let mut outcome__ = None;
+                let mut reason__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Outcome => {
+                            if outcome__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("outcome"));
+                            }
+                            outcome__ = Some(map_.next_value::<Outcome>()? as i32);
+                        }
+                        GeneratedField::Reason => {
+                            if reason__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("reason"));
+                            }
+                            reason__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(VerdictOutcome {
+                    id: id__.unwrap_or_default(),
+                    outcome: outcome__.unwrap_or_default(),
+                    reason: reason__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.checks.VerdictOutcome", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for Witness {

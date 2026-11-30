@@ -82,8 +82,9 @@ func TestReviewCmdBoardPathNonBoard(t *testing.T) {
 // TestReviewCmdMultiDesign checks that several designs produce a project rollup. The rollup has a
 // manifest-level automation header, stated ONCE and not summed across designs. It has a per-design
 // outcome summary and a per-item x design traceability matrix. The same item reads its own outcome
-// per design (202 fails on the broken design and passes on the other). A not-automated item is
-// not-automated in every column.
+// per design. 202 fails on the broken design, and reads computed-n/a on the other, which has no CAN
+// bus for the termination rule to judge (agni issue 1974). A not-automated item is not-automated in
+// every column.
 func TestReviewCmdMultiDesign(t *testing.T) {
 	freshWorkspace(t)
 	cmd := reviewCmd()
@@ -100,13 +101,13 @@ func TestReviewCmdMultiDesign(t *testing.T) {
 		"**5 of 6 items covered** (manifest-level), 1 not-automated.", // coverage stated once, not 10 of 12
 		"## Per-design outcomes",
 		// The leading cell is answered/total. It differs per design even though coverage does not.
-		// can-broken answers 3 of 6 (1 pass + 2 fail), and overlay-bus answers 2 (2 pass, 3
-		// not-applicable).
+		// can-broken answers 3 of 6 (1 pass + 2 fail), and overlay-bus answers 2 (1 pass, 1
+		// computed-n/a, 3 not-applicable).
 		"| `can-broken.edn` | 3/6 | 1 | 2 | 0 | 0 | 0 | 0 | 2 |",
-		"| `overlay-bus.edn` | 2/6 | 2 | 0 | 0 | 0 | 0 | 0 | 3 |",
+		"| `overlay-bus.edn` | 2/6 | 1 | 0 | 0 | 0 | 0 | 1 | 3 |",
 		"## Traceability matrix",
 		"### CAN Interface",
-		"| 202 | termination strategy | fail | pass |",                    // per-design outcome, same item
+		"| 202 | termination strategy | fail | computed-n/a |",            // per-design outcome, same item
 		"| 196 | transceiver selection | not-automated | not-automated |", // not-automated in every column
 	} {
 		if !strings.Contains(s, want) {

@@ -103,10 +103,10 @@ layer:
 
 {{ agniRun "content/tutorials/runs/13-review-broken-read.yaml" }}
 
-Seven passes, and they are the dangerous part. I3 and I4 pass because their rules found nothing on
-this sheet to judge, and an item whose rule fires on nothing reads as a pass.
-[Rung 9](../09-read-the-verdicts/) warned about this hollow pass, and `--verdicts` on the same read
-shows both rules with no subjects at all. P1 and P2 read inconclusive rather than pass. Their rules
+Three passes, and the other answers are the dangerous part. I3 and I4 read `computed-n/a`,
+because their rules found no exposed signal and no I2C bus on this sheet. That answer is right for
+the sheet and wrong for the board, since the buses run on sheets this read never opened. P1 and P2
+read inconclusive. Their rules
 reached every rail on the sheet, and each rail continues onto a sheet this read did not open, so
 the rules judged none of them. Only A2 says something is wrong. Its intent names
 connectors that are not in the design. The review layer is not a substitute for

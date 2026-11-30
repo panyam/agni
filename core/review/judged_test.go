@@ -94,16 +94,68 @@ func TestOnePassAmongNotConsideredStillPasses(t *testing.T) {
 	}
 }
 
-// A rule with no subject on the design emits no verdicts, and the item keeps reading pass for now.
-// An unconverted rule's silence also keeps reading pass, since it says nothing about what it judged.
-func TestSilenceKeepsReadingPass(t *testing.T) {
-	empty := statedRule("input-protection", nil)
-	if got := runOne(t, Item{ID: "1", Title: "ip", Binding: Binding{Rule: "input-protection"}}, RunParams{}, empty); got.Outcome != Pass {
-		t.Errorf("a stated rule with no subjects: got %s, want pass", got.Outcome)
+// A rule that states its considered set and emits no verdict had nothing on the design to judge, so
+// the design settles the item (agni issue 1974). This is crystal-load-caps on a board with no crystal.
+func TestAStatedRuleWithNoSubjectIsComputedNA(t *testing.T) {
+	empty := statedRule("crystal-load-caps", nil)
+	got := runOne(t, Item{ID: "1", Title: "crystal", Binding: Binding{Rule: "crystal-load-caps"}}, RunParams{}, empty)
+	if got.Outcome != ComputedNA {
+		t.Fatalf("a stated rule with no subjects: got %s, want computed-n/a", got.Outcome)
 	}
+	if !strings.Contains(got.Note, "crystal-load-caps") || !strings.Contains(got.Note, "no subject") {
+		t.Errorf("note %q does not name the rule and say it had no subject", got.Note)
+	}
+}
+
+// An unconverted rule's silence says nothing about what it judged, so it keeps reading pass.
+func TestAnUnconvertedSilentRuleKeepsReadingPass(t *testing.T) {
 	quiet := &check.Rule{Name: "quiet", Severity: "error", Summary: "q", Eval: check.FailuresOnly(func(context.Context, check.Model) []check.Finding { return nil })}
 	if got := runOne(t, Item{ID: "1", Title: "q", Binding: Binding{Rule: "quiet"}}, RunParams{}, quiet); got.Outcome != Pass {
 		t.Errorf("an unconverted silent rule: got %s, want pass", got.Outcome)
+	}
+	stated := statedRule("stated", nil)
+	stated.Tags = map[string]string{"group": "g"}
+	quiet.Tags = map[string]string{"group": "g"}
+	if got := runOne(t, Item{ID: "1", Title: "mixed", Binding: Binding{Tag: "group=g"}}, RunParams{}, stated, quiet); got.Outcome != Pass {
+		t.Errorf("a stated rule with no subjects beside an unconverted one: got %s, want pass", got.Outcome)
+	}
+}
+
+// A pin-subject fail on a part of the item's interface fails the item. Before agni issue 1974 the
+// scope filter kept nets and parts only, so the pin finding dropped out and the item read pass.
+func TestAScopedItemKeepsAPinOnItsOwnPart(t *testing.T) {
+	r := &check.Rule{Name: "pin-rule", Severity: "error", Summary: "p", StatesConsideredSet: true,
+		Eval: func(context.Context, check.Model) []check.Verdict {
+			f := check.Finding{Subject: check.PinEntity("U1", "1"), Message: "bad pin"}
+			return []check.Verdict{{Outcome: check.Fail, Subjects: []check.Entity{check.PinEntity("U1", "1")}, Witness: &check.Witness{Statement: "bad"}, Finding: &f}}
+		}}
+	it := Item{ID: "1", Title: "p", Binding: Binding{Rule: "pin-rule", Scope: ScopeBinding{Profiles: []string{"BUS"}}}}
+	own := func(name string) map[string]bool {
+		if name == "BUS" {
+			return map[string]bool{"U1": true}
+		}
+		return nil
+	}
+	if got := runOne(t, it, RunParams{CompScope: own}, r); got.Outcome != Fail {
+		t.Errorf("a pin fail on the interface's own part: got %s, want fail", got.Outcome)
+	}
+	byNet := func(name string) map[string]bool {
+		if name == "BUS" {
+			return map[string]bool{"SIG": true}
+		}
+		return nil
+	}
+	if got := runOne(t, it, RunParams{Scope: byNet}, r); got.Outcome != Fail {
+		t.Errorf("a pin fail on the interface's own net: got %s, want fail", got.Outcome)
+	}
+	other := func(name string) map[string]bool {
+		if name == "BUS" {
+			return map[string]bool{"U9": true}
+		}
+		return nil
+	}
+	if got := runOne(t, it, RunParams{CompScope: other}, r); got.Outcome == Fail {
+		t.Errorf("a pin fail on another interface's part failed the item")
 	}
 }
 

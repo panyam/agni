@@ -27,6 +27,31 @@ type Comparison struct {
 	// NotComparable counts findings on each side that named no entity, so a reader can tell a genuine
 	// disagreement from evidence the comparison could not use.
 	OursNotComparable, TheirsNotComparable int
+	// Verdicts compares the two considered sets by verdict id. It is nil when either document carries
+	// no verdicts, which is a review, an import, or a document written before the field existed.
+	Verdicts *VerdictComparison
+}
+
+// VerdictComparison joins two check runs' verdicts by id (agni issue 1974). An id names the rule and
+// its subjects and never the outcome, so the same question on two runs shares an id.
+//
+// When "theirs" is the earlier release, TheirsOnly lists the subjects a rule stopped judging. A
+// findings comparison cannot show them, since a dropped subject and a fixed one both leave no
+// finding.
+type VerdictComparison struct {
+	Ours, Theirs int
+	// Changed lists each id both runs judged with a different outcome, sorted by id.
+	Changed []VerdictChange
+	// OursOnly and TheirsOnly list each id one run judged and the other did not, sorted, with the
+	// outcome the one run gave it.
+	OursOnly, TheirsOnly []VerdictChange
+}
+
+// VerdictChange is one id and the outcome each side gave it. A side that did not judge the id has
+// an empty outcome.
+type VerdictChange struct {
+	ID           string
+	Ours, Theirs string
 }
 
 // DocSummary is the identity of one side of a comparison, enough to know what produced it and whether
@@ -93,7 +118,56 @@ func Compare(ours, theirs *checkspb.CheckResults) Comparison {
 		}
 		return c.CoOccurring[i].Theirs < c.CoOccurring[j].Theirs
 	})
+	c.Verdicts = compareVerdicts(ours.GetVerdictOutcomes(), theirs.GetVerdictOutcomes())
 	return c
+}
+
+// compareVerdicts joins two verdict lists by id, or returns nil when either list is empty.
+func compareVerdicts(ours, theirs []*checkspb.VerdictOutcome) *VerdictComparison {
+	if len(ours) == 0 || len(theirs) == 0 {
+		return nil
+	}
+	index := func(vs []*checkspb.VerdictOutcome) map[string]string {
+		by := make(map[string]string, len(vs))
+		for _, v := range vs {
+			by[v.GetId()] = outcomeName(v.GetOutcome())
+		}
+		return by
+	}
+	o, t := index(ours), index(theirs)
+	vc := &VerdictComparison{Ours: len(o), Theirs: len(t)}
+	for id, oo := range o {
+		to, shared := t[id]
+		switch {
+		case !shared:
+			vc.OursOnly = append(vc.OursOnly, VerdictChange{ID: id, Ours: oo})
+		case oo != to:
+			vc.Changed = append(vc.Changed, VerdictChange{ID: id, Ours: oo, Theirs: to})
+		}
+	}
+	for id, to := range t {
+		if _, shared := o[id]; !shared {
+			vc.TheirsOnly = append(vc.TheirsOnly, VerdictChange{ID: id, Theirs: to})
+		}
+	}
+	for _, l := range [][]VerdictChange{vc.Changed, vc.OursOnly, vc.TheirsOnly} {
+		sort.Slice(l, func(i, j int) bool { return l[i].ID < l[j].ID })
+	}
+	return vc
+}
+
+// VerdictOutcomes reduces a run's verdicts to the id and outcome a results document keeps.
+func VerdictOutcomes(vs []*checkspb.Verdict) []*checkspb.VerdictOutcome {
+	out := make([]*checkspb.VerdictOutcome, 0, len(vs))
+	for _, v := range vs {
+		out = append(out, &checkspb.VerdictOutcome{Id: v.GetId(), Outcome: v.GetOutcome(), Reason: v.GetReason()})
+	}
+	return out
+}
+
+// outcomeName spells an outcome as the CLI prints it, "not-considered" for OUTCOME_NOT_CONSIDERED.
+func outcomeName(o checkspb.Outcome) string {
+	return strings.ReplaceAll(strings.ToLower(strings.TrimPrefix(o.String(), "OUTCOME_")), "_", "-")
 }
 
 // entityRules indexes a document by the entity each finding names, returning the distinct rules that
@@ -209,5 +283,29 @@ func WriteComparison(w io.Writer, c Comparison) error {
 		fmt.Fprintf(w, "\nnot comparable (a finding naming no component or net): ours %d, theirs %d\n",
 			c.OursNotComparable, c.TheirsNotComparable)
 	}
+	writeVerdicts(w, c.Verdicts)
 	return nil
+}
+
+// writeVerdicts renders the verdict join, or says why there is none.
+func writeVerdicts(w io.Writer, vc *VerdictComparison) {
+	if vc == nil {
+		fmt.Fprintln(w, "\nverdicts: not compared, since one document carries none (a review, an import, or a")
+		fmt.Fprintln(w, "document written before check results carried verdicts)")
+		return
+	}
+	fmt.Fprintf(w, "\nverdicts, joined by rule and subject:\n  ours %d, theirs %d\n  changed outcome  %d\n  ours only        %d\n  theirs only      %d\n",
+		vc.Ours, vc.Theirs, len(vc.Changed), len(vc.OursOnly), len(vc.TheirsOnly))
+	list := func(label string, l []VerdictChange, line func(VerdictChange) string) {
+		if len(l) == 0 {
+			return
+		}
+		fmt.Fprintf(w, "\n%s:\n", label)
+		for _, v := range l {
+			fmt.Fprintf(w, "  %s  %s\n", v.ID, line(v))
+		}
+	}
+	list("changed outcome (theirs -> ours)", vc.Changed, func(v VerdictChange) string { return v.Theirs + " -> " + v.Ours })
+	list("judged by theirs only (a subject ours no longer judges)", vc.TheirsOnly, func(v VerdictChange) string { return v.Theirs })
+	list("judged by ours only", vc.OursOnly, func(v VerdictChange) string { return v.Ours })
 }
