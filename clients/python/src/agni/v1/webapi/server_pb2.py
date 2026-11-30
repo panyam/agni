@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1b\x61gni/v1/webapi/server.proto\x12\x0e\x61gni.v1.webapi\"\x16\n\x14GetServerInfoRequest\"T\n\nServerInfo\x12\x18\n\x07version\x18\x01 \x01(\tR\x07version\x12\x10\n\x03\x61pi\x18\x02 \x01(\tR\x03\x61pi\x12\x1a\n\x08\x66\x65\x61tures\x18\x03 \x03(\tR\x08\x66\x65\x61tures2b\n\rServerService\x12Q\n\rGetServerInfo\x12$.agni.v1.webapi.GetServerInfoRequest\x1a\x1a.agni.v1.webapi.ServerInfoB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1b\x61gni/v1/webapi/server.proto\x12\x0e\x61gni.v1.webapi\"\x16\n\x14GetServerInfoRequest\"j\n\nServerInfo\x12\x18\n\x07version\x18\x01 \x01(\tR\x07version\x12\x10\n\x03\x61pi\x18\x02 \x01(\tR\x03\x61pi\x12\x1a\n\x08\x66\x65\x61tures\x18\x03 \x03(\tR\x08\x66\x65\x61tures\x12\x14\n\x05\x62rand\x18\x04 \x01(\tR\x05\x62rand2b\n\rServerService\x12Q\n\rGetServerInfo\x12$.agni.v1.webapi.GetServerInfoRequest\x1a\x1a.agni.v1.webapi.ServerInfoB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -35,7 +35,7 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_GETSERVERINFOREQUEST']._serialized_start=47
   _globals['_GETSERVERINFOREQUEST']._serialized_end=69
   _globals['_SERVERINFO']._serialized_start=71
-  _globals['_SERVERINFO']._serialized_end=155
-  _globals['_SERVERSERVICE']._serialized_start=157
-  _globals['_SERVERSERVICE']._serialized_end=255
+  _globals['_SERVERINFO']._serialized_end=177
+  _globals['_SERVERSERVICE']._serialized_start=179
+  _globals['_SERVERSERVICE']._serialized_end=277
 # @@protoc_insertion_point(module_scope)

@@ -12,7 +12,6 @@ import (
 	"strings"
 	"testing/fstest"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/check/naming"
 	"github.com/panyam/agni/core/graph"
 	"github.com/panyam/agni/core/mesh"
@@ -20,9 +19,11 @@ import (
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"github.com/panyam/agni/internal/archivefs"
 	"github.com/panyam/agni/internal/expect"
 	"github.com/panyam/agni/readers/formats"
 	"github.com/panyam/agni/service"
+	"github.com/panyam/goapplib/storage/mounts"
 )
 
 // MemFS is an in-memory tree of the given files, keyed by slash-separated path. The wasm engine
@@ -88,6 +89,16 @@ func (h *Host) Design(ctx context.Context, uri mounts.URI, opts ...service.ReadO
 		return nil, err
 	}
 	return service.LoaderIn(ctx, h.loader, opts...).ReadDesign(n)
+}
+
+// InputBytes is the size of the files a read of uri takes in, for the design cache's budget (agni
+// issue 1972). archivefs.FSInputBytes says what it counts.
+func (h *Host) InputBytes(_ context.Context, uri mounts.URI) (int64, error) {
+	n, err := h.name(uri)
+	if err != nil {
+		return 0, err
+	}
+	return archivefs.FSInputBytes(h.root, n)
 }
 
 // Geometry draws a netlist's companion schematic where it has one, else the design's own geometry or

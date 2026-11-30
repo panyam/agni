@@ -35,7 +35,7 @@
   <div class="br-sidebar">
     <!-- The heading is the way back to the landing page. Without it "/" is reachable only by
          editing the URL, which is not a route. -->
-    <h1><a class="ld-home" href="/">Agni</a> / Files</h1>
+    <h1><a class="ld-home" href="/">{{ if .BrandLogo }}<img class="brand-logo" src="{{ .BrandLogo }}" alt="" />{{ end }}{{ .BrandName }}</a> / Files</h1>
     <!-- WS9-049: the same file-tree island the viewer uses, driven with an empty sheet state so
          no sheets nest under a file. Choosing a file previews it; the Open button leaves for the
          work page. -->

@@ -166,6 +166,23 @@ She holds no GitHub connection either, so she adds her own with `agni connection
 above. "Signing in with a local account" in the server guide covers `agni users ls`, `rm` and
 `passwd`.
 
+### Calling it by your own name
+
+The pages, the sign-in page and the check report people download can say "Acme EDA" in place of
+Agni (agni issue 1986). The `agni` commands people type keep their name.
+
+- With the bundle, set `AGNI_BRAND_NAME`, and optionally `AGNI_BRAND_NOTE`, in `.env`. For a logo,
+  put the image in `./brand` and set `AGNI_BRAND_LOGO=/etc/agni/brand/acme.svg`, or set it to an
+  `https://` URL.
+- With the chart, set `brand.name` and `brand.note`. For a logo, make a ConfigMap holding it under
+  the key `logo` and name it in `brand.logoConfigMap`, or set `brand.logo` to an `https://` URL.
+
+```bash
+kubectl create configmap agni-brand --from-file=logo=acme.svg
+helm upgrade agni deploy/helm/agni --reuse-values \
+  --set brand.name="Acme EDA" --set brand.logoConfigMap=agni-brand
+```
+
 ## Link a design and a pack
 
 The admin gives the server its own connection, so it can read the team's repos, and mounts the

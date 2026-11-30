@@ -15,6 +15,9 @@ import (
 // value renders as text, csv, markdown or html. It lives here rather than in cmd/ so the renderers
 // are not copied and left to drift (agni issue 380).
 type Table struct {
+	// Product is what the page calls the tool that answered, such as a deployment's own name for the
+	// server a --remote query asked (agni issue 1988). Empty is "agni".
+	Product string
 	// Title names the view, e.g. "Test point coverage". Empty for an ad-hoc query, the common CLI
 	// case.
 	Title string

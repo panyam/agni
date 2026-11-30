@@ -163,3 +163,27 @@ func TestRenderCheckReportCarriesTheQuerySetsItIsSent(t *testing.T) {
 		t.Error("a request sending no query sets renders a Queries section")
 	}
 }
+
+// A branded server's report names it in the page and in the file name to save under, for both
+// formats (agni issues 1986 and 1988).
+func TestABrandedServersReportNamesIt(t *testing.T) {
+	svc, run, snap := reportRun(t)
+	svc.WithBrand("Acme EDA")
+	for format, file := range map[webapi.CheckReportFormat]string{
+		webapi.CheckReportFormat_CHECK_REPORT_FORMAT_HTML:         "board.acme-eda-check.html",
+		webapi.CheckReportFormat_CHECK_REPORT_FORMAT_RESULTS_JSON: "board.acme-eda-check.json",
+	} {
+		resp, err := svc.RenderCheckReport(context.Background(), &webapi.RenderCheckReportRequest{
+			Snapshot: snap, Rules: []string{"i2c-pull-up"}, Run: run, Format: format,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if resp.GetFilename() != file {
+			t.Errorf("%s: the file is %q; want %q", format, resp.GetFilename(), file)
+		}
+		if format == webapi.CheckReportFormat_CHECK_REPORT_FORMAT_HTML && !strings.Contains(string(resp.GetContent()), "<h1>Acme EDA check — ") {
+			t.Errorf("the HTML report does not name Acme EDA in its heading")
+		}
+	}
+}

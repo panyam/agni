@@ -15,6 +15,7 @@ import { LOADED_PARAM, recordLoaded } from "./loaded.js";
 import { browserDropStore, dropOf, type DropStore, type SavedDrop } from "./drops.js";
 import { BROWSER_MOUNT, installDrop, proposeDrop, type DropDeps } from "./wasm/drop.js";
 import type { WasmEngine } from "./wasm/client.js";
+import { brandName } from "./brand.js";
 
 const MARKS: Record<LoadStep["state"], string> = { waiting: "○", running: "◐", done: "✓", failed: "✗" };
 
@@ -71,7 +72,7 @@ async function loadDesign(mount: string, path: string, drops: DropStore): Promis
   section.hidden = false;
   const title = document.getElementById("load-title");
   if (title) title.textContent = path.split("/").pop() || path;
-  document.title = `Loading ${path} — Agni`;
+  document.title = `Loading ${path} — ${brandName()}`;
   const uri = artifactUri(mount, path);
   const fail = (reason: string, viewer = true) => {
     failedEl.textContent = reason;
@@ -205,7 +206,7 @@ async function dropPage(drops: DropStore): Promise<void> {
   const listEl = document.getElementById("saved-drops");
   if (!section || !dialog || !button || !input || !listEl) return;
   section.hidden = false;
-  document.title = "Open your own design — Agni";
+  document.title = `Open your own design — ${brandName()}`;
   const engine = await startPageEngine();
   if (!engine) refuseBrowserMounts();
   const files = workspaceClient();

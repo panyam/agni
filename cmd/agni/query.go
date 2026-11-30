@@ -179,6 +179,8 @@ A term is a ?variable, a "string", or a number; relations join on shared variabl
 			var svc queryAPI
 			var snaps snapshotAPI
 			addr := cliArgURI
+			// product is the server's name for itself, for an html page of its answer.
+			product := ""
 			if remoteURL != "" {
 				if err := refuseLocalOnly(cmd, "params"); err != nil {
 					return err
@@ -188,6 +190,9 @@ A term is a ?variable, a "string", or a number; relations join on shared variabl
 					return err
 				}
 				svc, snaps, addr = r.query(), r.snapshots(), r.uri
+				if format == "html" {
+					product = r.brand(cmd.Context())
+				}
 			} else {
 				var specs param.ParamProvider
 				if paramsDir != "" {
@@ -218,7 +223,7 @@ A term is a ?variable, a "string", or a number; relations join on shared variabl
 				if queryLimit != 0 {
 					return fmt.Errorf("--limit caps one query's answer; a set's queries write their own limit")
 				}
-				return runQuerySet(cmd, svc, setPath, snap, format, title, budget, witnesses, queryLinker(cmd, srvSpec, args[0]))
+				return runQuerySet(cmd, svc, setPath, snap, format, title, product, budget, witnesses, queryLinker(cmd, srvSpec, args[0]))
 			}
 			resp, err := svc.RunQuery(cmd.Context(), &webapi.RunQueryRequest{
 				Snapshot: snap, Query: args[1],
@@ -244,7 +249,9 @@ A term is a ?variable, a "string", or a number; relations join on shared variabl
 					defer fmt.Fprintf(cmd.ErrOrStderr(), "\nlook at it: %s\n", u)
 				}
 			}
-			return renderTable(cmd.OutOrStdout(), format, resp, tableFromProto(resp, title, args[1], designURI), orderBy)
+			t := tableFromProto(resp, title, args[1], designURI)
+			t.Product = product
+			return renderTable(cmd.OutOrStdout(), format, resp, t, orderBy)
 		},
 	}
 	c.Flags().StringVar(&paramsDir, "params", "", "directory of seeded PartSpec textprotos (datasheet corpus), which enables the param relation")
@@ -444,7 +451,7 @@ func renderTable(w io.Writer, format string, resp *webapi.RunQueryResponse, t rp
 // path is a set file, - for stdin, or the name of a set in the queries/ directory of the design's
 // project (agni issue 745). ListQuerySets answers a name as it does for the viewer. Only a name
 // ending .yaml or .yml is read as a file, and --checklist follows the same rule.
-func runQuerySet(cmd *cobra.Command, svc queryAPI, path, snap, format, title string, budget int64, witnesses bool, link linker) error {
+func runQuerySet(cmd *cobra.Command, svc queryAPI, path, snap, format, title, product string, budget int64, witnesses bool, link linker) error {
 	named := path
 	set, path, err := readQuerySet(cmd, svc, path, snap)
 	if err != nil {
@@ -460,7 +467,7 @@ func runQuerySet(cmd *cobra.Command, svc queryAPI, path, snap, format, title str
 	if err != nil {
 		return rpcFailed(err)
 	}
-	if err := renderQuerySet(cmd.OutOrStdout(), format, set, resp); err != nil {
+	if err := renderQuerySet(cmd.OutOrStdout(), format, set, resp, product); err != nil {
 		return err
 	}
 	// One link per query. A set from the project is linked by its name and the query's, so the link
@@ -542,7 +549,7 @@ func projectQuerySet(cmd *cobra.Command, svc queryAPI, name, snap string) (query
 
 // renderQuerySet writes a set's answers in the requested format. json is the wire message, as for a
 // single query (C31); the others are one document with a section per query.
-func renderQuerySet(w io.Writer, format string, set query.QuerySet, resp *webapi.RunQueriesResponse) error {
+func renderQuerySet(w io.Writer, format string, set query.QuerySet, resp *webapi.RunQueriesResponse, product string) error {
 	if format == "json" {
 		b, err := protojson.MarshalOptions{Multiline: true, Indent: "  ", EmitUnpopulated: true}.Marshal(resp)
 		if err != nil {
@@ -554,6 +561,7 @@ func renderQuerySet(w io.Writer, format string, set query.QuerySet, resp *webapi
 	ts := service.QuerySetTable(resp, func(i int) rpt.Table {
 		return rpt.Table{Query: set.Queries[i].Query, Bindings: query.FormatBindings(set.Queries[i].Bind)}
 	})
+	ts.Product = product
 	switch format {
 	case "markdown":
 		return rpt.TableSetMarkdown(w, ts)

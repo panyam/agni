@@ -60,6 +60,18 @@ oidc:
 # With a store value set, pass that store instead. There is no self-signup.
 localAccounts: false
 
+# What the web pages, the sign-in page and the check report the viewer downloads call this server,
+# in place of Agni (agni issue 1986). The agni CLI and its commands keep agni's name. Empty is Agni.
+brand:
+  name: ""
+  # One line under the sign-in page's heading, such as whose server this is.
+  note: ""
+  # The logo beside the name, as an https:// URL. Or leave it empty and set logoConfigMap.
+  logo: ""
+  # A ConfigMap whose binaryData key "logo" holds the logo image, of up to 1 MB, such as one made
+  # with `kubectl create configmap agni-brand --from-file=logo=acme.svg`.
+  logoConfigMap: ""
+
 # The Secret holding connections-key (64 hex characters), github-client-secret and
 # github-webhook-secret, and oidc-client-secret when oidc.issuer is set.
 secretName: agni

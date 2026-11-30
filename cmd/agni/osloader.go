@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/check/naming"
 	"github.com/panyam/agni/core/graph"
 	"github.com/panyam/agni/core/mesh"
@@ -14,10 +13,12 @@ import (
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"github.com/panyam/agni/internal/archivefs"
 	"github.com/panyam/agni/internal/expect"
 	"github.com/panyam/agni/mountset"
 	"github.com/panyam/agni/readers/formats"
 	"github.com/panyam/agni/service"
+	"github.com/panyam/goapplib/storage/mounts"
 )
 
 // osLoader is the OS-backed service.Loader adapter. It resolves an mounts.URI to a host path under
@@ -143,4 +144,14 @@ func (l *osLoader) DesignHash(ctx context.Context, uri mounts.URI) (string, erro
 		return "", err
 	}
 	return hashSource(abs), nil
+}
+
+// InputBytes is the size of the files a read of uri takes in, for the design cache's budget (agni
+// issue 1972). archivefs.OSInputBytes says what it counts.
+func (l *osLoader) InputBytes(ctx context.Context, uri mounts.URI) (int64, error) {
+	abs, err := l.resolve(ctx, uri)
+	if err != nil {
+		return 0, err
+	}
+	return archivefs.OSInputBytes(abs)
 }

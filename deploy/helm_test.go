@@ -514,3 +514,32 @@ func TestTheChartSignsInWithLocalAccountsWhenAsked(t *testing.T) {
 		t.Errorf("with localAccounts=true, --local-accounts = %q; want true", v)
 	}
 }
+
+// The chart names the server through brand in serve.yaml, and a logo ConfigMap is mounted where
+// --brand-logo reads it (agni issue 1988). With brand unset the server is agni's own.
+func TestTheChartBrandsTheServerWhenAsked(t *testing.T) {
+	if v, ok := argValue(flagsOf(t, mustRender(t), "agni"), "--brand-name"); ok {
+		t.Errorf("with brand unset the chart passes --brand-name=%s; want none", v)
+	}
+	ms := mustRender(t, "brand.name=Acme EDA", "brand.note=Ask #eda-help", "brand.logoConfigMap=agni-brand")
+	flags := flagsOf(t, ms, "agni")
+	for flag, want := range map[string]string{"--brand-name": "Acme EDA", "--brand-note": "Ask #eda-help", "--brand-logo": "/etc/agni/brand/logo"} {
+		if v, _ := argValue(flags, flag); v != want {
+			t.Errorf("%s = %q; want %q", flag, v, want)
+		}
+	}
+	spec := find(t, ms, "Deployment", "agni").Spec.Template.Spec
+	fromMap, mounted := false, false
+	for _, v := range spec.Volumes {
+		fromMap = fromMap || (v.Name == "brand" && v.ConfigMap != nil && v.ConfigMap.Name == "agni-brand")
+	}
+	for _, m := range spec.Containers[0].VolumeMounts {
+		mounted = mounted || (m.Name == "brand" && m.MountPath == "/etc/agni/brand" && m.ReadOnly)
+	}
+	if !fromMap || !mounted {
+		t.Errorf("the logo ConfigMap is a volume %v and mounted at /etc/agni/brand %v; want both", fromMap, mounted)
+	}
+	if v, _ := argValue(flagsOf(t, mustRender(t, "brand.logo=https://cdn.example.com/acme.svg"), "agni"), "--brand-logo"); v != "https://cdn.example.com/acme.svg" {
+		t.Errorf("a logo URL gave --brand-logo=%q", v)
+	}
+}

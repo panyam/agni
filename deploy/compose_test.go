@@ -335,3 +335,30 @@ func TestTheEnterpriseBundleGrantsFromOneFileForBothServers(t *testing.T) {
 		t.Error("make compose-release doesn't pack enterprise/access.yaml beside compose.yaml")
 	}
 }
+
+// The enterprise bundle passes the brand from its env, empty unless the operator's .env sets it, and
+// mounts the folder a logo file sits in (agni issue 1988).
+func TestTheEnterpriseBundleBrandsTheServerFromItsEnv(t *testing.T) {
+	c := readComposeAt(t, "enterprise/compose.yaml")
+	for flag, want := range map[string]string{"--brand-name": "${AGNI_BRAND_NAME:-}", "--brand-note": "${AGNI_BRAND_NOTE:-}", "--brand-logo": "${AGNI_BRAND_LOGO:-}"} {
+		if v, _ := flagValue(c.Services["agni"].Command, flag); v != want {
+			t.Errorf("the agni service's %s = %q; want %s", flag, v, want)
+		}
+	}
+	b, err := os.ReadFile("enterprise/compose.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), "${AGNI_BRAND_DIR:-./brand}:/etc/agni/brand:ro") {
+		t.Error("the agni service doesn't mount AGNI_BRAND_DIR at /etc/agni/brand")
+	}
+	env, err := os.ReadFile("enterprise/env.example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range []string{"AGNI_BRAND_NAME=", "AGNI_BRAND_NOTE=", "AGNI_BRAND_LOGO=", "AGNI_BRAND_DIR=./brand"} {
+		if !regexp.MustCompile(`(?m)^` + regexp.QuoteMeta(v) + `$`).Match(env) {
+			t.Errorf("env.example doesn't name %s", v)
+		}
+	}
+}

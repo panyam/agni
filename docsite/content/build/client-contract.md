@@ -24,7 +24,8 @@ refuses a call without a good token as `unauthenticated`, in the call's own prot
 
 A client calls `ServerService.GetServerInfo` before anything else. It refuses a server whose `api` is
 not `agni.v1`, and says so plainly. It tests for each feature it needs by name, such as `grpc`, rather
-than comparing versions.
+than comparing versions. A page the client renders for the server's answer names the server by its
+`brand`, such as "Acme EDA", and says agni when `brand` is empty (agni issue 1988).
 
 ## Asking about a design
 

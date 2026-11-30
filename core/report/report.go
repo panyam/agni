@@ -24,6 +24,9 @@ import (
 // the clock, so a report built twice from the same run is identical and a committed one diffs cleanly
 // across board revisions.
 type Report struct {
+	// Product is what the page calls the tool that ran the check, such as a deployment's own name
+	// for its server (agni issue 1986). Empty is "agni".
+	Product     string
 	Design      string // the design this run read, as the caller names it
 	Generated   string // caller-supplied timestamp; empty is fine
 	ContentHash string // the bytes this run saw, so a stale link can be detected (issue 392)

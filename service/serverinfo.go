@@ -23,6 +23,9 @@ type ServerInfoService struct {
 	// Projects is the resolver the host's snapshots live on. It adds snapshot_recovery, and
 	// snapshot_store when its definitions outlive the process.
 	Projects *ProjectResolver
+	// Brand is what the host calls itself on its pages and in its reports, empty for agni's own name
+	// (agni issue 1988).
+	Brand string
 }
 
 // GetServerInfo answers the host's version, package and features. Features are sorted, so a client
@@ -33,5 +36,5 @@ func (s *ServerInfoService) GetServerInfo(context.Context, *webapi.GetServerInfo
 		features = append(features, "snapshot_store")
 	}
 	slices.Sort(features)
-	return &webapi.ServerInfo{Version: s.Version, Api: APIPackage, Features: slices.Compact(features)}, nil
+	return &webapi.ServerInfo{Version: s.Version, Api: APIPackage, Features: slices.Compact(features), Brand: s.Brand}, nil
 }

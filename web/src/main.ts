@@ -82,6 +82,7 @@ import { createConnectTransport } from "@connectrpc/connect-web";
 import { verdictItem } from "./document.js";
 import { defaultRenderMode } from "./rendercaps.js";
 import { baseName, noteOpen } from "@agni/web-shared/recents.js";
+import { brandName } from "./brand.js";
 
 // restoring is true while a URL is being replayed into the presenter (initial load or back/forward).
 // The presenter's location callback still fires then, and must not push a history entry for it.
@@ -106,7 +107,7 @@ function isTextEntry(target: EventTarget | null): boolean {
 // and pushes history only when the URL changed and no restore is running, so navigation builds a
 // back stack and a refresh or back/forward replay does not.
 function syncUrl(loc: ViewerLocation): void {
-  document.title = hasFile(loc) ? `${loc.path || loc.mount} — Agni` : "Agni viewer";
+  document.title = hasFile(loc) ? `${loc.path || loc.mount} — ${brandName()}` : `${brandName()} viewer`;
   void roomTab?.follow(loc);
   if (restoring) return;
   const url = withEngineParams(locationToUrl(loc));
@@ -1154,6 +1155,10 @@ class AppRoot extends BaseComponent {
                 selections.reset();
                 showAgreement({ agreement: null, busy: false, open: false });
               }
+              // A design with no board tier lists no board sheet, so there is nothing to compare, and
+              // the button says so rather than offering a comparison that cannot run (agni issue 1989).
+              const noBoard = st.sheets.length > 0 && !st.sheets.some((sh) => sh.id === "board");
+              if (noBoard !== !!agreementState.noBoard) showAgreement({ noBoard, open: noBoard ? false : agreementState.open });
               showSteps();
             },
           },

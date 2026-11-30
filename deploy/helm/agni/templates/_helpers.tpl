@@ -71,6 +71,12 @@ key in serve, since the pod's ports, mounts and Secret are built around it. */}}
 {{- $_ := set $cfg "oidc" $o -}}
 {{- end -}}
 {{- if .Values.localAccounts }}{{ $_ := set $cfg "local_accounts" true }}{{ end -}}
+{{- $brand := .Values.brand | default dict -}}
+{{- $b := dict -}}
+{{- with $brand.name }}{{ $_ := set $b "name" . }}{{ end -}}
+{{- with $brand.note }}{{ $_ := set $b "note" . }}{{ end -}}
+{{- if $brand.logoConfigMap }}{{ $_ := set $b "logo" "/etc/agni/brand/logo" }}{{ else if $brand.logo }}{{ $_ := set $b "logo" $brand.logo }}{{ end -}}
+{{- if $b }}{{ $_ := set $cfg "brand" $b }}{{ end -}}
 {{- $cfg = merge $cfg (deepCopy (.Values.serve | default dict)) -}}
 {{- with .Values.bootstrap }}{{ $_ := set $cfg "bootstrap" . }}{{ end -}}
 {{- toYaml $cfg -}}

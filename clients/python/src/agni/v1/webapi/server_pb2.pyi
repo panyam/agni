@@ -11,11 +11,13 @@ class GetServerInfoRequest(_message.Message):
     def __init__(self) -> None: ...
 
 class ServerInfo(_message.Message):
-    __slots__ = ("version", "api", "features")
+    __slots__ = ("version", "api", "features", "brand")
     VERSION_FIELD_NUMBER: _ClassVar[int]
     API_FIELD_NUMBER: _ClassVar[int]
     FEATURES_FIELD_NUMBER: _ClassVar[int]
+    BRAND_FIELD_NUMBER: _ClassVar[int]
     version: str
     api: str
     features: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, version: _Optional[str] = ..., api: _Optional[str] = ..., features: _Optional[_Iterable[str]] = ...) -> None: ...
+    brand: str
+    def __init__(self, version: _Optional[str] = ..., api: _Optional[str] = ..., features: _Optional[_Iterable[str]] = ..., brand: _Optional[str] = ...) -> None: ...

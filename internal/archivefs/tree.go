@@ -2,7 +2,6 @@ package archivefs
 
 import (
 	"archive/zip"
-	"bytes"
 	"io"
 	"io/fs"
 	"path"
@@ -11,8 +10,7 @@ import (
 )
 
 // tree is a read-only file system over an archive's members, with the directories their paths
-// imply. A member's bytes are held already for a 7z, which decodes whole. A zip and a tar read them
-// when the member opens.
+// imply. A member's bytes are read when the member opens, from the zip or from the decoded tier.
 type tree struct {
 	files map[string]leaf
 	dirs  map[string][]string // dir -> sorted child names
@@ -22,15 +20,6 @@ type leaf struct {
 	size int64
 	mod  time.Time
 	open func() (io.ReadCloser, error)
-}
-
-func newMemFS(files map[string][]byte) *tree {
-	leaves := make(map[string]leaf, len(files))
-	for name, b := range files {
-		b := b
-		leaves[name] = leaf{size: int64(len(b)), open: func() (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(b)), nil }}
-	}
-	return newTree(leaves)
 }
 
 func newZipFS(files map[string]*zip.File) *tree {

@@ -77,6 +77,16 @@ func dialRemote(ctx context.Context, raw string) (*remoteServer, error) {
 	return r, nil
 }
 
+// brand is what the server calls itself on its pages, or "" for agni's own name or a server too old
+// to say (agni issue 1988). A page this process renders for the server's answer carries it.
+func (r *remoteServer) brand(ctx context.Context) string {
+	resp, err := webapiconnect.NewServerServiceClient(r.http, r.url).GetServerInfo(ctx, connect.NewRequest(&webapi.GetServerInfoRequest{}))
+	if err != nil {
+		return ""
+	}
+	return resp.Msg.GetBrand()
+}
+
 // uri names a command-line argument as this process does (cliArgURI), with this machine's own
 // mounts. Under --remote the design's files are sent with the request (agni issue 1061). The server
 // then needs no mount of its own over the path, and every locator in the answer reads as a local

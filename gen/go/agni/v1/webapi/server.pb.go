@@ -72,7 +72,11 @@ type ServerInfo struct {
 	//   snapshot_store     the host keeps snapshot definitions across a restart, not only in memory
 	// A client tests for a name rather than comparing versions, so a feature can be turned off by
 	// configuration without a client mistaking the host's age.
-	Features      []string `protobuf:"bytes,3,rep,name=features,proto3" json:"features,omitempty"`
+	Features []string `protobuf:"bytes,3,rep,name=features,proto3" json:"features,omitempty"`
+	// brand is what the host calls itself on its pages and in its reports, such as "Acme EDA" (agni
+	// issue 1988). Empty is agni's own name. A client that renders a page itself for this host, as
+	// `agni query --remote --format html` does, titles the page with it.
+	Brand         string `protobuf:"bytes,4,opt,name=brand,proto3" json:"brand,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -128,17 +132,25 @@ func (x *ServerInfo) GetFeatures() []string {
 	return nil
 }
 
+func (x *ServerInfo) GetBrand() string {
+	if x != nil {
+		return x.Brand
+	}
+	return ""
+}
+
 var File_agni_v1_webapi_server_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_server_proto_rawDesc = "" +
 	"\n" +
 	"\x1bagni/v1/webapi/server.proto\x12\x0eagni.v1.webapi\"\x16\n" +
-	"\x14GetServerInfoRequest\"T\n" +
+	"\x14GetServerInfoRequest\"j\n" +
 	"\n" +
 	"ServerInfo\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12\x10\n" +
 	"\x03api\x18\x02 \x01(\tR\x03api\x12\x1a\n" +
-	"\bfeatures\x18\x03 \x03(\tR\bfeatures2b\n" +
+	"\bfeatures\x18\x03 \x03(\tR\bfeatures\x12\x14\n" +
+	"\x05brand\x18\x04 \x01(\tR\x05brand2b\n" +
 	"\rServerService\x12Q\n" +
 	"\rGetServerInfo\x12$.agni.v1.webapi.GetServerInfoRequest\x1a\x1a.agni.v1.webapi.ServerInfoB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
 

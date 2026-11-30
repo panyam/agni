@@ -1066,7 +1066,9 @@ agni serve --store file:///srv/agni/meta --uploads file:///srv/agni/files --auth
 agni login --remote https://agni.example.com
 ```
 
-- `/signin` offers "Sign in with GitHub" beside the token form. GitHub sends the browser back to
+- `/signin` leads with a "Sign in with GitHub" button that carries the GitHub mark. The token form
+  folds under "Sign in with a token" (agni issue 1986). An `--oidc-issuer` button shows Microsoft's
+  or Google's mark for those issuers, and a key for any other. GitHub sends the browser back to
   `--public-url`, and the server checks the person against `--github-allow`. It then sets the
   session cookie and goes on to the page they asked for.
 - `--github-allow` takes `org:<org>` for an org's members and `user:<login>` for one person, comma
@@ -1163,6 +1165,30 @@ agni serve --store file:///srv/agni/meta --uploads file:///srv/agni/files --auth
   `{"error"}` with a 401, a 429 or a 400. The JSON path shares the form's limits and its password
   check, and the form's own path is unchanged.
 
+### Your server's own name
+
+A company that runs agni for its people can call it by its own name, say Acme EDA, so nobody wonders
+what Agni is (agni issue 1986).
+
+```sh
+agni serve --brand-name "Acme EDA" --brand-logo /etc/acme/logo.svg \
+  --brand-note "Run by Acme's hardware team. Ask #eda-help for an account."
+```
+
+- `--brand-name` replaces Agni in every page title, the landing page's heading, the way home on each
+  page, the sign-in page, and the check report the viewer downloads, whose file is then named like
+  `board.acme-eda-check.html`.
+- `--brand-logo` shows a logo beside the name. An `https://` URL is used as it is. A file of up to
+  1 MB is read when the server starts and served at `/brand/logo`, which opens without signing in,
+  since the sign-in page shows it. A file that isn't an image stops the server from starting.
+- `--brand-note` adds one line under the sign-in page's heading.
+
+The binary, its commands and its messages keep agni's name, so `agni token create` and
+`agni login` read the same everywhere. A page the CLI writes for a server's answer carries the
+server's name, as `agni check --format html --remote` and `agni query --format html --remote` do. The
+same command run on your own machine says agni, since no server named it. The server gives its name
+in `GetServerInfo`'s `brand`, so a client of your own can do the same.
+
 ## Analysing in the visitor's browser
 
 The viewer's analysis can run in the visitor's browser instead of on the server. The engine is the
@@ -1202,14 +1228,27 @@ find: the entry, every sub-sheet, a declared companion, the board and the symbol
 of them and the next request reads the design again. A read whose project configuration cannot be
 identified is never kept. A check also keeps each rule's findings on the kept model, so a later
 check of the same design runs only the rules it has not run yet. `--design-cache <n>` sets how many
-reads are kept (default 12), and 0 keeps none.
+reads are kept (default 15), and 0 keeps none.
 
-An archive in a mount is kept apart from these reads (agni issue 1966). Listing a folder reads only
-the first block of each archive in it. A `.zip` or a `.tar.gz` that something opens is kept as its
-bytes on disk, up to 256 MB of archives per mount, and is opened again once it changes. A tar inside
-gzip, bzip2, xz or zstd can only be decoded from its front, so reading one member decodes it all.
-The decoded members are held for the reads that follow, at most 256 MB across the server, and let go
-a minute after the last one. A `.7z` is held decoded while it is kept.
+The kept reads also have a byte budget, so the server's memory grows with its container rather than
+with the designs people open (agni issue 1972). By default it is half of `GOMEMLIMIT`, or half of the
+container's cgroup memory limit when that is unset. With neither, nothing bounds it.
+`--design-cache-bytes <n>` sets it, and 0 turns it off. The sizes are estimates. A kept design or
+board counts five times its encoded size, and a model six times its design's and board's together,
+which is about what each held on two real boards. The fact base a query builds on a model adds three
+times more. Past the budget the least recently used reads go
+first. A read that cannot fit is refused with `resource_exhausted` before it runs. Before a parse,
+the server counts the design's files on disk, with an archive's members at their expanded size.
+Before a model, it counts the parsed design and board. Two large reads running at once each reserve
+their room, so the second is refused rather than both running.
+
+An archive in a mount is kept apart from these reads (agni issues 1966 and 1972). Listing a folder
+reads only the first block of each archive in it. An archive that something opens is kept as its
+member index, up to 256 MB of indexes per mount, and is opened again once it changes. A member read
+goes back to the file on disk. An archive inside another archive holds its bytes too, and is opened
+again when the outer one changes. A tar inside gzip, bzip2, xz or zstd can only be decoded from its
+front, and so can a solid `.7z`, so reading one member decodes it all. The decoded members are held
+for the reads that follow, at most 256 MB across the server, and let go a minute after the last one.
 
 ## Where a server's memory goes
 

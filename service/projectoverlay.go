@@ -31,6 +31,9 @@ type ProjectResolver struct {
 	// SnapshotLimit is how many snapshots the resolver holds before evicting the least recently asked
 	// (agni issue 1061). Zero means defaultSnapshots.
 	SnapshotLimit int
+	// Cache is the host's design cache. The cache each sent design reads through shares its byte
+	// budget (agni issue 1972). Nil leaves those caches unbounded by bytes.
+	Cache *DesignCache
 	// Uploads builds the host for reading a design that a client sends as files (see UploadHost).
 	// Nil means this host takes no files, and an ingest of one is refused.
 	Uploads UploadHost
