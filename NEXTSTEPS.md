@@ -30,10 +30,11 @@ server's verdicts on both boards to the CLI's, over `check --remote` and a store
 admin through it, and nobody has followed it by hand on a fresh VM yet. v0.14.0 is the latest
 release.
 
-- **agni is on goapplib v0.7.39, oneauth v0.3.22, servicekit v0.2.6 and ci-actions v0.1.5.**
+- **agni is on goapplib v0.7.46, oneauth v0.3.28, servicekit v0.2.8 and ci-actions v0.1.5.**
   `--trusted-proxy` reads through servicekit's `TrustedProxies` (PR 1829). `--oidc-*` signs people
   in through an OpenID Connect provider beside or instead of GitHub, and `agni login --with oidc`
-  uses its device flow (PR 1842). The exercise signs in through the App only. Its App lacks the
+  uses its device flow (PR 1842). On Entra ID, `domain:` needs the `xms_edov` optional claim or
+  `--oidc-allow-unverified-email` (PR 1994). The exercise signs in through the App only. Its App lacks the
   Members permission, so alice and mallory come in by name and bob's `org:acme` sign-in is refused.
 - **A checklist can be a folder of item files** (`items_dir`), in a descriptor (PR 1835) or a
   standalone manifest, and `--checklist checklist/` takes the folder itself (PR 1839). `agni
