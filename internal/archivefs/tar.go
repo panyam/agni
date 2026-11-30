@@ -10,30 +10,38 @@ import (
 	"time"
 )
 
-// A tar archive is indexed when it opens and decoded when a member is read (agni issue 1966). A tar
-// wrapped in gzip or another stream compressor can only be read from its front, so a member read
-// decodes the whole archive. The decoded members go to a process-wide tier, which holds them for a
-// burst of reads and gives them back once the reads stop. Opening an archive keeps only its own
-// bytes and its member names, so a listing or a kept folder costs the archive's size on disk.
+// A tar or a 7z is indexed when it opens and decoded when a member is read (agni issues 1966 and
+// 1972). A tar wrapped in gzip or another stream compressor, and a solid 7z, can only be read from
+// the front, so a member read decodes the whole archive. The decoded members go to a process-wide
+// tier, which holds them for a burst of reads and gives them back once the reads stop. Opening an
+// archive keeps only its member names, and its bytes when they were in memory already.
 
-// tarArchive is an indexed tar. stream opens the tar from its front, through its compressor if it
-// has one.
-type tarArchive struct {
-	stream  func() (io.ReadCloser, error)
-	members map[string]int64 // member name -> size
+// lazyArchive is an indexed archive whose members decode together. decodeAll reads them all.
+type lazyArchive struct {
+	decodeAll func() (map[string][]byte, int64, error)
 	// mu makes two reads of one archive decode it once.
 	mu sync.Mutex
 }
 
+// tree serves the members sizes lists, each read through the decoded tier.
+func (a *lazyArchive) tree(sizes map[string]int64) fs.FS {
+	leaves := make(map[string]leaf, len(sizes))
+	for name, size := range sizes {
+		name := name
+		leaves[name] = leaf{size: size, open: func() (io.ReadCloser, error) { return a.open(name) }}
+	}
+	return newTree(leaves)
+}
+
 // indexTar reads a tar's headers through the bounds and keeps no member's bytes. The stream is still
 // decoded to its end, so a truncated or corrupt archive fails here, as it did when it decoded whole.
-func indexTar(stream func() (io.ReadCloser, error)) (fs.FS, error) {
+func indexTar(stream func() (io.ReadCloser, error)) (fs.FS, int, error) {
 	rc, err := stream()
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer rc.Close()
-	a := &tarArchive{stream: stream, members: map[string]int64{}}
+	sizes := map[string]int64{}
 	var count int
 	var total int64
 	tr := tar.NewReader(rc)
@@ -43,7 +51,7 @@ func indexTar(stream func() (io.ReadCloser, error)) (fs.FS, error) {
 			break
 		}
 		if err != nil {
-			return nil, fmt.Errorf("archivefs: tar: %w", err)
+			return nil, 0, fmt.Errorf("archivefs: tar: %w", err)
 		}
 		if h.Typeflag != tar.TypeReg {
 			continue
@@ -51,35 +59,31 @@ func indexTar(stream func() (io.ReadCloser, error)) (fs.FS, error) {
 		// The tar reader reads exactly h.Size bytes for a member, so the header's size is the
 		// member's size and the bounds can be checked before any of it decodes.
 		if count++; count > maxMembers {
-			return nil, ErrTooMany
+			return nil, 0, ErrTooMany
 		}
 		if h.Size > maxMember {
-			return nil, ErrTooLarge
+			return nil, 0, ErrTooLarge
 		}
 		if total += h.Size; total > maxExpanded {
-			return nil, ErrTooLarge
+			return nil, 0, ErrTooLarge
 		}
 		if name, keep := member(h.Name); keep {
-			a.members[name] = h.Size
+			sizes[name] = h.Size
 		}
 	}
-	leaves := make(map[string]leaf, len(a.members))
-	for name, size := range a.members {
-		name := name
-		leaves[name] = leaf{size: size, open: func() (io.ReadCloser, error) { return a.open(name) }}
-	}
-	return newTree(leaves), nil
+	a := &lazyArchive{decodeAll: func() (map[string][]byte, int64, error) { return decodeTar(stream) }}
+	return a.tree(sizes), count, nil
 }
 
 // open returns one member, decoding the archive unless the tier still holds it.
-func (a *tarArchive) open(name string) (io.ReadCloser, error) {
+func (a *lazyArchive) open(name string) (io.ReadCloser, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	files := decoded.get(a)
 	if files == nil {
 		var held int64
 		var err error
-		if files, held, err = a.decode(); err != nil {
+		if files, held, err = a.decodeAll(); err != nil {
 			return nil, err
 		}
 		decoded.put(a, files, held)
@@ -93,8 +97,8 @@ func (a *tarArchive) open(name string) (io.ReadCloser, error) {
 
 // decode reads every member through the bounds, as the archive decoded whole before agni issue 1966.
 // A later member of the same name replaces an earlier one, as tar extraction does.
-func (a *tarArchive) decode() (map[string][]byte, int64, error) {
-	rc, err := a.stream()
+func decodeTar(stream func() (io.ReadCloser, error)) (map[string][]byte, int64, error) {
+	rc, err := stream()
 	if err != nil {
 		return nil, 0, err
 	}
@@ -140,11 +144,11 @@ var (
 	decodedIdle         = DecodedIdle
 )
 
-var decoded = &decodedTier{entries: map[*tarArchive]*decodedEntry{}}
+var decoded = &decodedTier{entries: map[*lazyArchive]*decodedEntry{}}
 
 type decodedTier struct {
 	mu      sync.Mutex
-	entries map[*tarArchive]*decodedEntry
+	entries map[*lazyArchive]*decodedEntry
 	held    int64
 	timer   *time.Timer
 }
@@ -156,7 +160,7 @@ type decodedEntry struct {
 }
 
 // get returns an archive's decoded members, or nil when the tier holds none.
-func (d *decodedTier) get(a *tarArchive) map[string][]byte {
+func (d *decodedTier) get(a *lazyArchive) map[string][]byte {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	e := d.entries[a]
@@ -169,7 +173,7 @@ func (d *decodedTier) get(a *tarArchive) map[string][]byte {
 
 // put holds an archive's decoded members, then drops the least recently read archives past the
 // budget, never the one just put.
-func (d *decodedTier) put(a *tarArchive, files map[string][]byte, held int64) {
+func (d *decodedTier) put(a *lazyArchive, files map[string][]byte, held int64) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if old := d.entries[a]; old != nil {
@@ -178,7 +182,7 @@ func (d *decodedTier) put(a *tarArchive, files map[string][]byte, held int64) {
 	d.entries[a] = &decodedEntry{files: files, held: held, used: time.Now()}
 	d.held += held
 	for d.held > decodedBudget && len(d.entries) > 1 {
-		var oldest *tarArchive
+		var oldest *lazyArchive
 		for k, e := range d.entries {
 			if k != a && (oldest == nil || e.used.Before(d.entries[oldest].used)) {
 				oldest = k
@@ -211,7 +215,7 @@ func (d *decodedTier) expire() {
 	d.timer = time.AfterFunc(next, d.expire)
 }
 
-func (d *decodedTier) drop(a *tarArchive) {
+func (d *decodedTier) drop(a *lazyArchive) {
 	d.held -= d.entries[a].held
 	delete(d.entries, a)
 }
