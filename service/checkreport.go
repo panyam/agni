@@ -78,7 +78,7 @@ func (s *CheckService) RenderCheckReport(ctx context.Context, req *webapi.Render
 			Catalog:  results.RuleRecords(cat.Filter(check.Facets{Names: req.GetRules()})),
 			Skipped:  SkippedRuleDocs(run.GetSkipped()),
 			Findings: run.GetFindings(),
-			Verdicts: run.GetVerdicts(),
+			VerdictOutcomes: results.VerdictOutcomes(run.GetVerdicts()),
 		}
 		b, err := results.Marshal(doc)
 		if err != nil {

@@ -118,16 +118,16 @@ func Compare(ours, theirs *checkspb.CheckResults) Comparison {
 		}
 		return c.CoOccurring[i].Theirs < c.CoOccurring[j].Theirs
 	})
-	c.Verdicts = compareVerdicts(ours.GetVerdicts(), theirs.GetVerdicts())
+	c.Verdicts = compareVerdicts(ours.GetVerdictOutcomes(), theirs.GetVerdictOutcomes())
 	return c
 }
 
 // compareVerdicts joins two verdict lists by id, or returns nil when either list is empty.
-func compareVerdicts(ours, theirs []*checkspb.Verdict) *VerdictComparison {
+func compareVerdicts(ours, theirs []*checkspb.VerdictOutcome) *VerdictComparison {
 	if len(ours) == 0 || len(theirs) == 0 {
 		return nil
 	}
-	index := func(vs []*checkspb.Verdict) map[string]string {
+	index := func(vs []*checkspb.VerdictOutcome) map[string]string {
 		by := make(map[string]string, len(vs))
 		for _, v := range vs {
 			by[v.GetId()] = outcomeName(v.GetOutcome())
@@ -154,6 +154,15 @@ func compareVerdicts(ours, theirs []*checkspb.Verdict) *VerdictComparison {
 		sort.Slice(l, func(i, j int) bool { return l[i].ID < l[j].ID })
 	}
 	return vc
+}
+
+// VerdictOutcomes reduces a run's verdicts to the id and outcome a results document keeps.
+func VerdictOutcomes(vs []*checkspb.Verdict) []*checkspb.VerdictOutcome {
+	out := make([]*checkspb.VerdictOutcome, 0, len(vs))
+	for _, v := range vs {
+		out = append(out, &checkspb.VerdictOutcome{Id: v.GetId(), Outcome: v.GetOutcome(), Reason: v.GetReason()})
+	}
+	return out
 }
 
 // outcomeName spells an outcome as the CLI prints it, "not-considered" for OUTCOME_NOT_CONSIDERED.

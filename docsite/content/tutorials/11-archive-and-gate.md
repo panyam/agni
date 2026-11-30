@@ -35,8 +35,9 @@ moved on several versions, the document still says what was checked and what was
 
 ## Compare two runs subject by subject
 
-A check's document carries its verdicts as well as its findings. Each verdict has an id built from
-the rule and its subjects, so two documents can be joined on it. Picture an upgrade where a rule
+A check's document carries each verdict's id and outcome as well as its findings. The id is built
+from the rule and its subjects, so two documents can be joined on it. The witnesses stay out, since
+they would grow the Jetson baseboard's document from 56 KB to 13.8 MB. Picture an upgrade where a rule
 stops failing three nets. Two of them now read not-considered, and the third has no verdict at all.
 The findings list goes from three to none, which looks like a fix. The verdict join shows two
 changed outcomes and one subject the new run no longer judges.

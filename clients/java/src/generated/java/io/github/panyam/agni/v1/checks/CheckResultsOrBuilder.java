@@ -400,80 +400,100 @@ public interface CheckResultsOrBuilder extends
 
   /**
    * <pre>
-   * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
-   * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
-   * document written before the field existed.
+   * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+   * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+   * report and a document written before the field existed.
    *
    * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
    * one release, and on the next marks two not-considered and says nothing about the third. Its
-   * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
-   * shows the two that changed outcome and the one that went missing (agni issue 1974).
+   * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+   * the two that changed and the one that went missing (agni issue 1974).
+   *
+   * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+   * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+   * the id and the outcome.
    * </pre>
    *
-   * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
    */
-  java.util.List<io.github.panyam.agni.v1.checks.Verdict> 
-      getVerdictsList();
+  java.util.List<io.github.panyam.agni.v1.checks.VerdictOutcome> 
+      getVerdictOutcomesList();
   /**
    * <pre>
-   * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
-   * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
-   * document written before the field existed.
+   * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+   * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+   * report and a document written before the field existed.
    *
    * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
    * one release, and on the next marks two not-considered and says nothing about the third. Its
-   * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
-   * shows the two that changed outcome and the one that went missing (agni issue 1974).
+   * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+   * the two that changed and the one that went missing (agni issue 1974).
+   *
+   * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+   * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+   * the id and the outcome.
    * </pre>
    *
-   * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
    */
-  io.github.panyam.agni.v1.checks.Verdict getVerdicts(int index);
+  io.github.panyam.agni.v1.checks.VerdictOutcome getVerdictOutcomes(int index);
   /**
    * <pre>
-   * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
-   * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
-   * document written before the field existed.
+   * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+   * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+   * report and a document written before the field existed.
    *
    * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
    * one release, and on the next marks two not-considered and says nothing about the third. Its
-   * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
-   * shows the two that changed outcome and the one that went missing (agni issue 1974).
+   * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+   * the two that changed and the one that went missing (agni issue 1974).
+   *
+   * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+   * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+   * the id and the outcome.
    * </pre>
    *
-   * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
    */
-  int getVerdictsCount();
+  int getVerdictOutcomesCount();
   /**
    * <pre>
-   * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
-   * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
-   * document written before the field existed.
+   * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+   * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+   * report and a document written before the field existed.
    *
    * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
    * one release, and on the next marks two not-considered and says nothing about the third. Its
-   * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
-   * shows the two that changed outcome and the one that went missing (agni issue 1974).
+   * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+   * the two that changed and the one that went missing (agni issue 1974).
+   *
+   * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+   * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+   * the id and the outcome.
    * </pre>
    *
-   * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
    */
-  java.util.List<? extends io.github.panyam.agni.v1.checks.VerdictOrBuilder> 
-      getVerdictsOrBuilderList();
+  java.util.List<? extends io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder> 
+      getVerdictOutcomesOrBuilderList();
   /**
    * <pre>
-   * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
-   * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
-   * document written before the field existed.
+   * verdict_outcomes is a CHECK run's considered set, passes included, as one id and outcome per
+   * verdict. A REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor
+   * report and a document written before the field existed.
    *
    * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
    * one release, and on the next marks two not-considered and says nothing about the third. Its
-   * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
-   * shows the two that changed outcome and the one that went missing (agni issue 1974).
+   * findings go from three to none, which reads as a fix. Joining two documents' outcomes by id shows
+   * the two that changed and the one that went missing (agni issue 1974).
+   *
+   * It holds no witness or context, which CheckDesignResponse.verdicts carries. On the Jetson
+   * baseboard the full verdicts would grow the document from 56 KB to 13.8 MB, and a join needs only
+   * the id and the outcome.
    * </pre>
    *
-   * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 11 [json_name = "verdictOutcomes"];</code>
    */
-  io.github.panyam.agni.v1.checks.VerdictOrBuilder getVerdictsOrBuilder(
+  io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder getVerdictOutcomesOrBuilder(
       int index);
 }

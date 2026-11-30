@@ -8,8 +8,8 @@ import (
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
 )
 
-func verdict(id string, o checkspb.Outcome) *checkspb.Verdict {
-	return &checkspb.Verdict{Id: id, Outcome: o}
+func verdict(id string, o checkspb.Outcome) *checkspb.VerdictOutcome {
+	return &checkspb.VerdictOutcome{Id: id, Outcome: o}
 }
 
 // The #1967 upgrade, in two documents. Three nets failed on the earlier release. The later one marks
@@ -17,13 +17,13 @@ func verdict(id string, o checkspb.Outcome) *checkspb.Verdict {
 // only the verdict join shows that nothing was fixed (agni issue 1974).
 func TestCompareShowsASubjectARuleStoppedJudging(t *testing.T) {
 	earlier := doc("agni", true, onNet("input-protection", "VIN"), onNet("input-protection", "VBUS"), onNet("input-protection", "VAUX"))
-	earlier.Verdicts = []*checkspb.Verdict{
+	earlier.VerdictOutcomes = []*checkspb.VerdictOutcome{
 		verdict("input-protection:(net:VAUX)", checkspb.Outcome_OUTCOME_FAIL),
 		verdict("input-protection:(net:VBUS)", checkspb.Outcome_OUTCOME_FAIL),
 		verdict("input-protection:(net:VIN)", checkspb.Outcome_OUTCOME_FAIL),
 	}
 	later := doc("agni", true)
-	later.Verdicts = []*checkspb.Verdict{
+	later.VerdictOutcomes = []*checkspb.VerdictOutcome{
 		verdict("input-protection:(net:VBUS)", checkspb.Outcome_OUTCOME_NOT_CONSIDERED),
 		verdict("input-protection:(net:VIN)", checkspb.Outcome_OUTCOME_NOT_CONSIDERED),
 		verdict("led-polarity:(component:D1)", checkspb.Outcome_OUTCOME_PASS),
@@ -59,7 +59,7 @@ func TestCompareShowsASubjectARuleStoppedJudging(t *testing.T) {
 // so rather than reading the empty side as every subject dropped.
 func TestCompareSaysWhenADocumentCarriesNoVerdicts(t *testing.T) {
 	ours := doc("agni", true)
-	ours.Verdicts = []*checkspb.Verdict{verdict("r:(net:A)", checkspb.Outcome_OUTCOME_PASS)}
+	ours.VerdictOutcomes = []*checkspb.VerdictOutcome{verdict("r:(net:A)", checkspb.Outcome_OUTCOME_PASS)}
 	c := Compare(ours, doc("kicad", false))
 	if c.Verdicts != nil {
 		t.Errorf("a side with no verdicts produced a join: %+v", c.Verdicts)

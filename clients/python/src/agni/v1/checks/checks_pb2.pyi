@@ -308,7 +308,7 @@ class ReviewArea(_message.Message):
     def __init__(self, name: _Optional[str] = ..., items: _Optional[_Iterable[_Union[ReviewItem, _Mapping]]] = ...) -> None: ...
 
 class CheckResults(_message.Message):
-    __slots__ = ("meta", "design", "run", "catalog", "skipped", "findings", "manifest", "areas", "import_summary", "manifest_snapshot", "verdicts")
+    __slots__ = ("meta", "design", "run", "catalog", "skipped", "findings", "manifest", "areas", "import_summary", "manifest_snapshot", "verdict_outcomes")
     META_FIELD_NUMBER: _ClassVar[int]
     DESIGN_FIELD_NUMBER: _ClassVar[int]
     RUN_FIELD_NUMBER: _ClassVar[int]
@@ -319,7 +319,7 @@ class CheckResults(_message.Message):
     AREAS_FIELD_NUMBER: _ClassVar[int]
     IMPORT_SUMMARY_FIELD_NUMBER: _ClassVar[int]
     MANIFEST_SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
-    VERDICTS_FIELD_NUMBER: _ClassVar[int]
+    VERDICT_OUTCOMES_FIELD_NUMBER: _ClassVar[int]
     meta: ResultsMeta
     design: DesignRef
     run: RunConfig
@@ -330,8 +330,18 @@ class CheckResults(_message.Message):
     areas: _containers.RepeatedCompositeFieldContainer[ReviewArea]
     import_summary: ImportSummary
     manifest_snapshot: ReviewManifest
-    verdicts: _containers.RepeatedCompositeFieldContainer[Verdict]
-    def __init__(self, meta: _Optional[_Union[ResultsMeta, _Mapping]] = ..., design: _Optional[_Union[DesignRef, _Mapping]] = ..., run: _Optional[_Union[RunConfig, _Mapping]] = ..., catalog: _Optional[_Iterable[_Union[RuleRecord, _Mapping]]] = ..., skipped: _Optional[_Iterable[_Union[SkippedRule, _Mapping]]] = ..., findings: _Optional[_Iterable[_Union[Finding, _Mapping]]] = ..., manifest: _Optional[str] = ..., areas: _Optional[_Iterable[_Union[ReviewArea, _Mapping]]] = ..., import_summary: _Optional[_Union[ImportSummary, _Mapping]] = ..., manifest_snapshot: _Optional[_Union[ReviewManifest, _Mapping]] = ..., verdicts: _Optional[_Iterable[_Union[Verdict, _Mapping]]] = ...) -> None: ...
+    verdict_outcomes: _containers.RepeatedCompositeFieldContainer[VerdictOutcome]
+    def __init__(self, meta: _Optional[_Union[ResultsMeta, _Mapping]] = ..., design: _Optional[_Union[DesignRef, _Mapping]] = ..., run: _Optional[_Union[RunConfig, _Mapping]] = ..., catalog: _Optional[_Iterable[_Union[RuleRecord, _Mapping]]] = ..., skipped: _Optional[_Iterable[_Union[SkippedRule, _Mapping]]] = ..., findings: _Optional[_Iterable[_Union[Finding, _Mapping]]] = ..., manifest: _Optional[str] = ..., areas: _Optional[_Iterable[_Union[ReviewArea, _Mapping]]] = ..., import_summary: _Optional[_Union[ImportSummary, _Mapping]] = ..., manifest_snapshot: _Optional[_Union[ReviewManifest, _Mapping]] = ..., verdict_outcomes: _Optional[_Iterable[_Union[VerdictOutcome, _Mapping]]] = ...) -> None: ...
+
+class VerdictOutcome(_message.Message):
+    __slots__ = ("id", "outcome", "reason")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    OUTCOME_FIELD_NUMBER: _ClassVar[int]
+    REASON_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    outcome: Outcome
+    reason: str
+    def __init__(self, id: _Optional[str] = ..., outcome: _Optional[_Union[Outcome, str]] = ..., reason: _Optional[str] = ...) -> None: ...
 
 class ImportSummary(_message.Message):
     __slots__ = ("findings", "joined", "unjoined")
