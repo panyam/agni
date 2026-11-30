@@ -144,6 +144,11 @@ question goes unasked. `NeedsData`, `NeedsDesignIntent` and `Inconclusive` are o
 side for the same reason. `CoveredExternally` is covered and unanswered. Another tool answered it,
 and agni checked nothing.
 
+An item's `pass` needs a judged subject as well as a missing finding (agni issue 1967). `runItem`
+reads the verdicts beside the findings. When every bound rule states its considered set and every
+verdict is `NOT_CONSIDERED` or `NO_LIMIT`, the item reads `Inconclusive`. A rule wrapped in
+`FailuresOnly` says nothing about what it judged, so an item that binds one keeps reading `pass`.
+
 {{ includeFile "figures/covered-vs-answered.svg" }}
 
 Both numbers are rendered, and `agni review` gates on the second (`--min-answered`). Gating on

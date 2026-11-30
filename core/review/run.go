@@ -294,7 +294,7 @@ func runItem(ctx context.Context, p RunParams, it Item) ItemResult {
 	if len(avail) == 0 {
 		return ItemResult{Item: it, Outcome: NotApplicable, Note: reason}
 	}
-	fs, err := check.Run(ctx, m, avail)
+	fs, vs, err := check.RunAll(ctx, m, avail)
 	if err != nil {
 		// Only a cancelled context fails check.Run, and Run returns that error after this item, so this
 		// result is never reported.
@@ -319,6 +319,7 @@ func runItem(ctx context.Context, p RunParams, it Item) ItemResult {
 			}
 		}
 		fs = filterToScope(fs, nets, comps)
+		vs = verdictsInScope(vs, nets, comps)
 	}
 	// A subject the rule gave up on can make the item neither fail nor pass. Split before the fail
 	// branch so a rule may emit both kinds at once and the real defect still wins.
@@ -362,7 +363,54 @@ func runItem(ctx context.Context, p RunParams, it Item) ItemResult {
 		return ItemResult{Item: it, Outcome: Inconclusive, Findings: undecided,
 			Note: "the check ran but could not decide for " + subjectList(undecided)}
 	}
+	// No defect and nothing undecided, but a pass also needs a subject that was judged (agni issue
+	// 1967). A rule that considered subjects and compared none of them gives no pass.
+	if note, ok := judgedNobody(avail, vs); ok {
+		return ItemResult{Item: it, Outcome: Inconclusive, Note: note}
+	}
 	return ItemResult{Item: it, Outcome: Pass}
+}
+
+// judgedNobody reports whether the item's rules considered subjects and judged none of them, and
+// a note that says so. It answers only when every rule states its considered set, because an
+// unconverted rule's silence may hide a subject it checked clean. A run with no verdicts at all
+// had no subject to consider, and it keeps reading pass.
+func judgedNobody(rules []*check.Rule, vs []check.Verdict) (string, bool) {
+	if len(vs) == 0 {
+		return "", false
+	}
+	for _, r := range rules {
+		if !r.StatesConsideredSet {
+			return "", false
+		}
+	}
+	notConsidered, noLimit := 0, 0
+	reason := ""
+	for _, v := range vs {
+		switch v.Outcome {
+		case check.NotConsidered:
+			notConsidered++
+			if reason == "" {
+				reason = v.Reason
+			}
+		case check.NoLimit:
+			noLimit++
+		default:
+			return "", false
+		}
+	}
+	var counts []string
+	if notConsidered > 0 {
+		counts = append(counts, fmt.Sprintf("%d not considered", notConsidered))
+	}
+	if noLimit > 0 {
+		counts = append(counts, fmt.Sprintf("%d with no stated limit", noLimit))
+	}
+	note := "the check judged no subject: " + strings.Join(counts, ", ")
+	if reason != "" {
+		note += " (" + reason + ")"
+	}
+	return note, true
 }
 
 // externalResult answers an external item from the reports its producer supplied. Several documents
@@ -589,6 +637,21 @@ func filterToScope(fs []check.Finding, nets, comps map[string]bool) []check.Find
 		case check.KindComponent:
 			if comps[f.Subject.Ref] {
 				kept = append(kept, f)
+			}
+		}
+	}
+	return kept
+}
+
+// verdictsInScope keeps the verdicts with a subject on one of the named nets or parts, as
+// filterToScope keeps findings.
+func verdictsInScope(vs []check.Verdict, nets, comps map[string]bool) []check.Verdict {
+	var kept []check.Verdict
+	for _, v := range vs {
+		for _, e := range v.Subjects {
+			if (e.Kind == check.KindNet && nets[e.Ref]) || (e.Kind == check.KindComponent && comps[e.Ref]) {
+				kept = append(kept, v)
+				break
 			}
 		}
 	}

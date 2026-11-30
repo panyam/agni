@@ -2,4 +2,4 @@
 name: Load switch budget (within the limit)
 intent:
   nets:
-    VOUT: {peak: 0.5}
+    /VOUT: {peak: 0.5}
