@@ -291,6 +291,22 @@ func (s *DesignService) stampCompanions(ctx context.Context, design, entryID str
 	return err == nil, err
 }
 
+// stampEntry calls stampCompanions for the artifact design reads as its entry. The design's
+// entry_uri names that artifact as its first path segment under the design's uri.
+func (s *DesignService) stampEntry(ctx context.Context, design string) error {
+	d, err := s.catalog.Design(ctx, design)
+	if err != nil {
+		return err
+	}
+	rest, ok := strings.CutPrefix(d.GetEntryUri(), d.GetUri()+"/")
+	if !ok {
+		return nil
+	}
+	id, _, _ := strings.Cut(rest, "/")
+	_, err = s.stampCompanions(ctx, design, id)
+	return err
+}
+
 // keepDeclared stores what a linked entry's design.yaml declares, as ImportDesignFiles does for a
 // pushed folder. The intent and flatten_hierarchy become the design's own (agni issues 1854, 1887),
 // and a descriptor with no intent: section or flatten_hierarchy line leaves the kept one, so it
@@ -447,7 +463,15 @@ func (s *DesignService) SyncDesign(ctx context.Context, req *webapi.SyncDesignRe
 			}
 		}
 	}
-	if len(writes) == 0 || req.GetValidateOnly() {
+	if req.GetValidateOnly() {
+		return resp, nil
+	}
+	if len(writes) == 0 {
+		// The entry did not move, so the sync writes nothing. An older link left its companions
+		// without companion_of, and stampEntry names the entry on them now (agni issue 1893).
+		if err := s.stampEntry(ctx, req.GetName()); err != nil {
+			return nil, err
+		}
 		return resp, nil
 	}
 	// A companion the descriptor declares now and the design lacks is linked with the entry, so a

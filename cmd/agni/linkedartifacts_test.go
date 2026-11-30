@@ -83,3 +83,43 @@ func TestTheDesignsCommandLinksSyncsAndUnlinksAGitHubArtifact(t *testing.T) {
 		t.Errorf("mounts rm after unlinking = %q, %v; want it removed", out, err)
 	}
 }
+
+// A link of an entry brings in its declared companions. designs artifacts names the entry on each
+// companion's line, so a person can see why a prune keeps it (agni issue 1893).
+func TestTheDesignsArtifactsListingNamesACompanionsEntry(t *testing.T) {
+	gh, _ := privateGitHubRepo(t)
+	gh.AddRepo("acme", "open", false, map[string]string{
+		"hw/design.yaml":  "name: gw\nentry: gw.kicad_sch\ncompanions: [gw.kicad_pcb]\n",
+		"hw/gw.kicad_sch": "(kicad_sch)",
+		"hw/gw.kicad_pcb": "(kicad_pcb)",
+		"hw/gw.kicad_pro": "{}",
+	})
+	dir := t.TempDir()
+	url := serveViewer(t, viewerOpts{store: testStore(t, filepath.Join(dir, "store")), uploadsDir: filepath.Join(dir, "uploads"), githubAPI: gh.URL, githubRaw: gh.RawURL()})
+	must := func(out string, err error) string {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("%v\n%s", err, out)
+		}
+		return out
+	}
+	must(runMounts(t, "add", "open", "github://acme/open", "--remote", url))
+	must(runDesigns(t, url, "create", "gw"))
+	must(runDesigns(t, url, "link", "gw", "schematic", "open/hw/gw.kicad_sch@main"))
+	out := must(runDesigns(t, url, "artifacts", "gw"))
+	var board, schematic string
+	for _, line := range strings.Split(out, "\n") {
+		switch {
+		case strings.Contains(line, "gw.kicad_pcb@main"):
+			board = line
+		case strings.Contains(line, "gw.kicad_sch@main"):
+			schematic = line
+		}
+	}
+	if board == "" || !strings.Contains(board, ", followed, companion of schematic") {
+		t.Errorf("designs artifacts =\n%s\nwant the board followed, as a companion of schematic", out)
+	}
+	if schematic == "" || strings.Contains(schematic, "companion of") {
+		t.Errorf("designs artifacts =\n%s\nwant the schematic listed with no companion of", out)
+	}
+}

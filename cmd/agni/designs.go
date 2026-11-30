@@ -656,6 +656,11 @@ func printArtifact(w io.Writer, a *webapi.Artifact) {
 		default:
 			fmt.Fprint(w, ", pinned")
 		}
+		// A link of an entry brings in its declared companions, and each one names that entry (agni
+		// issue 1893).
+		if of := src.GetCompanionOf(); of != "" {
+			fmt.Fprintf(w, ", companion of %s", of)
+		}
 		if v := src.GetNewerVersion(); v != "" {
 			fmt.Fprintf(w, "; newer at the source: %s", v)
 		}
