@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/config.proto.
  */
 export const file_agni_v1_webapi_config: GenFile = /*@__PURE__*/
-  fileDesc("ChthZ25pL3YxL3dlYmFwaS9jb25maWcucHJvdG8SDmFnbmkudjEud2ViYXBpIp0ECg5BbmFseXNpc0NvbmZpZxI1Cgtjb252ZW50aW9ucxgBIAEoCzIgLmFnbmkudjEuY29uZmlnLk5hbWluZ0NvbnZlbnRpb24SFAoMcHJvZmlsZV91cmlzGAMgAygJEhIKCnBhcmFtX3VyaXMYBCADKAkSMgoKY2hlY2tsaXN0cxgMIAMoCzIeLmFnbmkudjEud2ViYXBpLk5hbWVkQ2hlY2tsaXN0EiwKBmludGVudBgNIAEoCzIcLmFnbmkudjEuY29uZmlnLkRlc2lnbkludGVudBIPCgdleHRlbmRzGAcgASgJEhgKEHN5bWJvbF9wYXRoX3VyaXMYCCADKAkSFAoMbGlicmFyeV91cmlzGAkgAygJEhYKDnF1ZXJ5X3NldF91cmlzGA4gAygJEjYKD2xpYnJhcnlfbW9kdWxlcxgKIAMoCzIdLmFnbmkudjEud2ViYXBpLkxpYnJhcnlNb2R1bGUSRQoMbGlicmFyeV9kb2NzGAsgAygLMi8uYWduaS52MS53ZWJhcGkuQW5hbHlzaXNDb25maWcuTGlicmFyeURvY3NFbnRyeRoyChBMaWJyYXJ5RG9jc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFKBAgCEANKBAgFEAZKBAgGEAdSD2NvbnZlbnRpb25zX3VyaVINY2hlY2tsaXN0X3VyaVIKaW50ZW50X3VyaSJQCg5OYW1lZENoZWNrbGlzdBIMCgRuYW1lGAEgASgJEjAKCG1hbmlmZXN0GAIgASgLMh4uYWduaS52MS5jaGVja3MuUmV2aWV3TWFuaWZlc3QiTQoNTGlicmFyeU1vZHVsZRIMCgRwYXRoGAEgASgJEhAKCGxhbmd1YWdlGAIgASgJEgwKBHRleHQYAyABKAkSDgoGc291cmNlGAQgASgJImMKDU92ZXJsYXlDb25maWcSLgoGY29uZmlnGAQgASgLMh4uYWduaS52MS53ZWJhcGkuQW5hbHlzaXNDb25maWcSFgoOaWdub3JlX3Byb2plY3QYAyABKAhKBAgBEAJKBAgCEANCLlosZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS93ZWJhcGliBnByb3RvMw", [file_agni_v1_checks_checks, file_agni_v1_config_intent, file_agni_v1_config_naming]);
+  fileDesc("ChthZ25pL3YxL3dlYmFwaS9jb25maWcucHJvdG8SDmFnbmkudjEud2ViYXBpIrAECg5BbmFseXNpc0NvbmZpZxI1Cgtjb252ZW50aW9ucxgBIAEoCzIgLmFnbmkudjEuY29uZmlnLk5hbWluZ0NvbnZlbnRpb24SFAoMcHJvZmlsZV91cmlzGAMgAygJEhIKCnBhcmFtX3VyaXMYBCADKAkSMgoKY2hlY2tsaXN0cxgMIAMoCzIeLmFnbmkudjEud2ViYXBpLk5hbWVkQ2hlY2tsaXN0EiwKBmludGVudBgNIAEoCzIcLmFnbmkudjEuY29uZmlnLkRlc2lnbkludGVudBIPCgdleHRlbmRzGAcgASgJEhgKEHN5bWJvbF9wYXRoX3VyaXMYCCADKAkSFAoMbGlicmFyeV91cmlzGAkgAygJEhYKDnF1ZXJ5X3NldF91cmlzGA4gAygJEhEKCXJ1bGVfdXJpcxgPIAMoCRI2Cg9saWJyYXJ5X21vZHVsZXMYCiADKAsyHS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5TW9kdWxlEkUKDGxpYnJhcnlfZG9jcxgLIAMoCzIvLmFnbmkudjEud2ViYXBpLkFuYWx5c2lzQ29uZmlnLkxpYnJhcnlEb2NzRW50cnkaMgoQTGlicmFyeURvY3NFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBSgQIAhADSgQIBRAGSgQIBhAHUg9jb252ZW50aW9uc191cmlSDWNoZWNrbGlzdF91cmlSCmludGVudF91cmkiUAoOTmFtZWRDaGVja2xpc3QSDAoEbmFtZRgBIAEoCRIwCghtYW5pZmVzdBgCIAEoCzIeLmFnbmkudjEuY2hlY2tzLlJldmlld01hbmlmZXN0Ik0KDUxpYnJhcnlNb2R1bGUSDAoEcGF0aBgBIAEoCRIQCghsYW5ndWFnZRgCIAEoCRIMCgR0ZXh0GAMgASgJEg4KBnNvdXJjZRgEIAEoCSJjCg1PdmVybGF5Q29uZmlnEi4KBmNvbmZpZxgEIAEoCzIeLmFnbmkudjEud2ViYXBpLkFuYWx5c2lzQ29uZmlnEhYKDmlnbm9yZV9wcm9qZWN0GAMgASgISgQIARACSgQIAhADQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_agni_v1_checks_checks, file_agni_v1_config_intent, file_agni_v1_config_naming]);
 
 /**
  * This file defines AnalysisConfig. It is the one shape for the config that decides WHAT a design is
@@ -166,6 +166,17 @@ export type AnalysisConfig = Message<"agni.v1.webapi.AnalysisConfig"> & {
    * @generated from field: repeated string query_set_uris = 14;
    */
   querySetUris: string[];
+
+  /**
+   * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+   * issue 1713). Each `<name>.yaml` file is one rule: a match goal, the subject it names, a message,
+   * and optionally a domain goal that states the rule's considered set. The rules compile against
+   * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+   * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+   *
+   * @generated from field: repeated string rule_uris = 15;
+   */
+  ruleUris: string[];
 
   /**
    * library_modules are derived-relation modules sent as VALUES (agni issue 788). They serve a

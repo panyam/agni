@@ -1,0 +1,14 @@
+# A path question: a clamp sits BETWEEN each connector pin and the IC behind it. net.route gives the
+# route a walk took, and nothing says that a part lies on it, so this rule is written as an author
+# would write it once a path can be asked about (agni issue 374).
+name: clamp-between-connector-and-device
+severity: warning
+summary: A connector signal reaches an IC with no clamp on the path between them.
+kind: net
+match: |
+  exposed(?n) :- net.connector_signal(?n);
+  reaches_ic(?n, ?u) :- exposed(?n), net.reaches(?n, ?m, _), component.net(?u, ?m), component.class(?u, "ic");
+  unclamped(?n, ?u) :- reaches_ic(?n, ?u), not path.passes(?n, ?u, "tvs");
+  unclamped(?n, ?u) => ?n, ?u
+subject: n
+message: "{n} reaches {u} with no TVS between the connector and the part"

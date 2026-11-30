@@ -20,6 +20,7 @@ import (
 	"github.com/panyam/agni/service"
 	"github.com/panyam/agni/stdlib/lib"
 	"github.com/panyam/agni/stdlib/profiles"
+	"github.com/panyam/agni/stdlib/rulefiles"
 	"github.com/panyam/jaala/datalog"
 )
 
@@ -135,6 +136,28 @@ func (c *ConfigResolver) ResolveConfig(_ context.Context, cfg *webapi.AnalysisCo
 			s.Source = under(uri, d) + "/" + s.Source
 			out.QuerySets = append(out.QuerySets, s)
 		}
+	}
+	// A project's own check rules, one per `.yaml` or `.yml` file (agni issue 1713). They are parsed
+	// here, so a file that does not parse fails the run naming it, and compiled by the service against
+	// the run's vocabulary, which holds the library read above.
+	if uris := cfg.GetRuleUris(); len(uris) > 0 {
+		pr := service.ProjectRules{Source: RulesSourceName(namespace)}
+		for _, uri := range uris {
+			d, sub, err := c.source(uri)
+			if err != nil {
+				return service.ResolvedConfig{}, err
+			}
+			read = append(read, d)
+			defs, err := rulefiles.Read(sub)
+			if err != nil {
+				return service.ResolvedConfig{}, fmt.Errorf("%s rules %s: %w", namespace, uri, err)
+			}
+			for i := range defs {
+				defs[i].File = under(uri, d) + "/" + defs[i].File
+			}
+			pr.Defs = append(pr.Defs, defs...)
+		}
+		out.Rules = append(out.Rules, pr)
 	}
 	// A resolution that read nothing still gets a digest identifying it as such. Symbol paths go in
 	// as NAMES, since this call never opens them.
@@ -269,6 +292,19 @@ func ProfileSourceName(namespace string) string {
 	// A namespace that is not a project resource name is a request's. It keeps the `-profiles` suffix
 	// and cannot collide with a project's, because a project id can never be the literal "request".
 	return namespace + "-profiles"
+}
+
+// RulesSourceName names the catalog source for a project's own Datalog rules, so a rule reads
+// `rule-authoring/caps-per-power-pin` and says which project asked for it. A pack takes the name a
+// project of its id would, as ProfileSourceName does.
+func RulesSourceName(namespace string) string {
+	if id, ok := service.ProjectID(namespace); ok {
+		return id
+	}
+	if id, ok := service.PackID(namespace); ok {
+		return id
+	}
+	return namespace
 }
 
 // A config digest identifies the BYTES a config resolution read. An overlay composed from it can

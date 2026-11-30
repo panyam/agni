@@ -140,7 +140,7 @@ func packConfigURIs(p *webapi.Pack) (*webapi.AnalysisConfig, error) {
 		return out, nil
 	}
 	var err error
-	for _, refs := range []*[]string{&cfg.ProfileUris, &cfg.ParamUris, &cfg.SymbolPathUris, &cfg.LibraryUris, &cfg.QuerySetUris} {
+	for _, refs := range []*[]string{&cfg.ProfileUris, &cfg.ParamUris, &cfg.SymbolPathUris, &cfg.LibraryUris, &cfg.QuerySetUris, &cfg.RuleUris} {
 		if *refs, err = rewrite(*refs); err != nil {
 			return nil, err
 		}
@@ -159,7 +159,7 @@ func checkPack(p *webapi.Pack) error {
 	for _, f := range p.GetFiles() {
 		paths = append(paths, path.Clean(f.GetPath()))
 	}
-	for _, refs := range [][]string{cfg.GetProfileUris(), cfg.GetParamUris(), cfg.GetSymbolPathUris(), cfg.GetLibraryUris(), cfg.GetQuerySetUris()} {
+	for _, refs := range [][]string{cfg.GetProfileUris(), cfg.GetParamUris(), cfg.GetSymbolPathUris(), cfg.GetLibraryUris(), cfg.GetQuerySetUris(), cfg.GetRuleUris()} {
 		for _, r := range refs {
 			if strings.Contains(r, "://") {
 				continue

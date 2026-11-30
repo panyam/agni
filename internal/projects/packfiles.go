@@ -136,7 +136,7 @@ func PackFromFolder(list func(rel string) ([]string, error), read func(string) (
 	for _, t := range []struct {
 		refs []string
 		into *[]string
-	}{{src.Profiles, &cfg.ProfileUris}, {src.Params, &cfg.ParamUris}, {src.Symbols, &cfg.SymbolPathUris}, {src.Lib, &cfg.LibraryUris}, {src.Queries, &cfg.QuerySetUris}} {
+	}{{src.Profiles, &cfg.ProfileUris}, {src.Params, &cfg.ParamUris}, {src.Symbols, &cfg.SymbolPathUris}, {src.Lib, &cfg.LibraryUris}, {src.Queries, &cfg.QuerySetUris}, {src.Rules, &cfg.RuleUris}} {
 		if *t.into, err = tier(t.refs); err != nil {
 			return "", nil, nil, err
 		}

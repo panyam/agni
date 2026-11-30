@@ -1,0 +1,18 @@
+# A design-wide ratio, asked per rail: at least one capacitor for each IC power pin the rail feeds.
+name: caps-per-power-pin
+severity: warning
+summary: A supply rail carries fewer capacitors than the IC power pins it feeds.
+impact: An IC power pin with no capacitor near it draws its switching current through the rail's inductance, so its supply droops on every edge.
+remedy: Add a capacitor at each IC power pin, or note why the pin shares one.
+kind: net
+match: |
+  power_pin(?n, ?pin) :- net.supply_rail(?n), pin.net(?u, ?p, ?n), pin.role(?u, ?p, "power"), component.class(?u, "ic"), str.concat(?u, ".", ?up), str.concat(?up, ?p, ?pin);
+  pins(?n, ?k) :- power_pin(?n, _), ?k = count(distinct ?pin) : { power_pin(?n, ?pin) };
+  caps(?n, ?c) :- pins(?n, _), ?c = count(distinct ?r) : { component.net(?r, ?n), component.class(?r, "capacitor") };
+  short(?n, ?c, ?k) :- pins(?n, ?k), caps(?n, ?c), ?c < ?k;
+  short(?n, ?c, ?k) => ?n, ?c, ?k
+subject: n
+message: "{n} carries {c} capacitors for {k} IC power pins"
+domain: |
+  pins(?n, ?k), caps(?n, ?c) => ?n, ?c, ?k
+witness: "{n} carries {c} capacitors for {k} IC power pins"

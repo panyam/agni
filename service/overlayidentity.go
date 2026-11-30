@@ -108,7 +108,7 @@ func (id *overlayID) value() (string, bool) {
 // overlay can carry rather than comparing against a zero struct, because the unexported bookkeeping
 // fields are not part of what it contributes.
 func (o Overlay) isZero() bool {
-	return o.Lexicon == nil && len(o.Sources) == 0 && o.Specs == nil && len(o.SymbolPaths) == 0 && len(o.Library) == 0 && !o.FlattenHierarchy
+	return o.Lexicon == nil && len(o.Sources) == 0 && o.Specs == nil && len(o.SymbolPaths) == 0 && len(o.Library) == 0 && len(o.Rules) == 0 && !o.FlattenHierarchy
 }
 
 // Identity returns a value that differs whenever anything this overlay was composed FROM differs,

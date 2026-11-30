@@ -122,6 +122,9 @@ descriptor or `mount://` URIs, and each path is a file or a directory of files:
   [Querying](../querying/)).
 - `queries` names query sets. `agni query --set <name>` runs one, and the viewer's Sets menu opens
   one.
+- `rules` names the project's own check rules, one Datalog rule per `.yaml` file. `agni check` runs
+  them beside the built-in rules (see [Authoring a check
+  rule](../../build/check-rule/#a-projects-own-rules)).
 
 Nothing is read for its folder's name. If no descriptor names a folder called `profiles/`, that
 folder is not in the run, and to run without a tier you delete its line. A project written for an

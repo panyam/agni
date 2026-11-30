@@ -65,6 +65,8 @@ private static final long serialVersionUID = 0L;
         com.google.protobuf.LazyStringArrayList.emptyList();
     querySetUris_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
+    ruleUris_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
     libraryModules_ = java.util.Collections.emptyList();
   }
 
@@ -739,6 +741,75 @@ private static final long serialVersionUID = 0L;
     return querySetUris_.getByteString(index);
   }
 
+  public static final int RULE_URIS_FIELD_NUMBER = 15;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList ruleUris_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+   * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+   * and optionally a domain goal that states the rule's considered set. The rules compile against
+   * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+   * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+   * </pre>
+   *
+   * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+   * @return A list containing the ruleUris.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getRuleUrisList() {
+    return ruleUris_;
+  }
+  /**
+   * <pre>
+   * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+   * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+   * and optionally a domain goal that states the rule's considered set. The rules compile against
+   * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+   * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+   * </pre>
+   *
+   * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+   * @return The count of ruleUris.
+   */
+  public int getRuleUrisCount() {
+    return ruleUris_.size();
+  }
+  /**
+   * <pre>
+   * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+   * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+   * and optionally a domain goal that states the rule's considered set. The rules compile against
+   * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+   * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+   * </pre>
+   *
+   * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+   * @param index The index of the element to return.
+   * @return The ruleUris at the given index.
+   */
+  public java.lang.String getRuleUris(int index) {
+    return ruleUris_.get(index);
+  }
+  /**
+   * <pre>
+   * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+   * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+   * and optionally a domain goal that states the rule's considered set. The rules compile against
+   * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+   * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+   * </pre>
+   *
+   * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the ruleUris at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getRuleUrisBytes(int index) {
+    return ruleUris_.getByteString(index);
+  }
+
   public static final int LIBRARY_MODULES_FIELD_NUMBER = 10;
   @SuppressWarnings("serial")
   private java.util.List<io.github.panyam.agni.v1.webapi.LibraryModule> libraryModules_;
@@ -974,6 +1045,9 @@ java.lang.String defaultValue) {
     for (int i = 0; i < querySetUris_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 14, querySetUris_.getRaw(i));
     }
+    for (int i = 0; i < ruleUris_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 15, ruleUris_.getRaw(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -1057,6 +1131,14 @@ java.lang.String defaultValue) {
       size += dataSize;
       size += 1 * getQuerySetUrisList().size();
     }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < ruleUris_.size(); i++) {
+        dataSize += computeStringSizeNoTag(ruleUris_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getRuleUrisList().size();
+    }
     return size;
   }
   @java.lang.Override
@@ -1105,6 +1187,8 @@ java.lang.String defaultValue) {
         .equals(other.getLibraryUrisList())) return false;
     if (!getQuerySetUrisList()
         .equals(other.getQuerySetUrisList())) return false;
+    if (!getRuleUrisList()
+        .equals(other.getRuleUrisList())) return false;
     if (!getLibraryModulesList()
         .equals(other.getLibraryModulesList())) return false;
     if (!internalGetLibraryDocs().equals(
@@ -1153,6 +1237,10 @@ java.lang.String defaultValue) {
     if (getQuerySetUrisCount() > 0) {
       hash = (37 * hash) + QUERY_SET_URIS_FIELD_NUMBER;
       hash = (53 * hash) + getQuerySetUrisList().hashCode();
+    }
+    if (getRuleUrisCount() > 0) {
+      hash = (37 * hash) + RULE_URIS_FIELD_NUMBER;
+      hash = (53 * hash) + getRuleUrisList().hashCode();
     }
     if (getLibraryModulesCount() > 0) {
       hash = (37 * hash) + LIBRARY_MODULES_FIELD_NUMBER;
@@ -1377,13 +1465,15 @@ java.lang.String defaultValue) {
           com.google.protobuf.LazyStringArrayList.emptyList();
       querySetUris_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      ruleUris_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       if (libraryModulesBuilder_ == null) {
         libraryModules_ = java.util.Collections.emptyList();
       } else {
         libraryModules_ = null;
         libraryModulesBuilder_.clear();
       }
-      bitField0_ = (bitField0_ & ~0x00000200);
+      bitField0_ = (bitField0_ & ~0x00000400);
       internalGetMutableLibraryDocs().clear();
       return this;
     }
@@ -1428,9 +1518,9 @@ java.lang.String defaultValue) {
         result.checklists_ = checklistsBuilder_.build();
       }
       if (libraryModulesBuilder_ == null) {
-        if (((bitField0_ & 0x00000200) != 0)) {
+        if (((bitField0_ & 0x00000400) != 0)) {
           libraryModules_ = java.util.Collections.unmodifiableList(libraryModules_);
-          bitField0_ = (bitField0_ & ~0x00000200);
+          bitField0_ = (bitField0_ & ~0x00000400);
         }
         result.libraryModules_ = libraryModules_;
       } else {
@@ -1476,7 +1566,11 @@ java.lang.String defaultValue) {
         querySetUris_.makeImmutable();
         result.querySetUris_ = querySetUris_;
       }
-      if (((from_bitField0_ & 0x00000400) != 0)) {
+      if (((from_bitField0_ & 0x00000200) != 0)) {
+        ruleUris_.makeImmutable();
+        result.ruleUris_ = ruleUris_;
+      }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
         result.libraryDocs_ = internalGetLibraryDocs();
         result.libraryDocs_.makeImmutable();
       }
@@ -1582,11 +1676,21 @@ java.lang.String defaultValue) {
         }
         onChanged();
       }
+      if (!other.ruleUris_.isEmpty()) {
+        if (ruleUris_.isEmpty()) {
+          ruleUris_ = other.ruleUris_;
+          bitField0_ |= 0x00000200;
+        } else {
+          ensureRuleUrisIsMutable();
+          ruleUris_.addAll(other.ruleUris_);
+        }
+        onChanged();
+      }
       if (libraryModulesBuilder_ == null) {
         if (!other.libraryModules_.isEmpty()) {
           if (libraryModules_.isEmpty()) {
             libraryModules_ = other.libraryModules_;
-            bitField0_ = (bitField0_ & ~0x00000200);
+            bitField0_ = (bitField0_ & ~0x00000400);
           } else {
             ensureLibraryModulesIsMutable();
             libraryModules_.addAll(other.libraryModules_);
@@ -1599,7 +1703,7 @@ java.lang.String defaultValue) {
             libraryModulesBuilder_.dispose();
             libraryModulesBuilder_ = null;
             libraryModules_ = other.libraryModules_;
-            bitField0_ = (bitField0_ & ~0x00000200);
+            bitField0_ = (bitField0_ & ~0x00000400);
             libraryModulesBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetLibraryModulesFieldBuilder() : null;
@@ -1610,7 +1714,7 @@ java.lang.String defaultValue) {
       }
       internalGetMutableLibraryDocs().mergeFrom(
           other.internalGetLibraryDocs());
-      bitField0_ |= 0x00000400;
+      bitField0_ |= 0x00000800;
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -1686,7 +1790,7 @@ java.lang.String defaultValue) {
                   LibraryDocsDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
               internalGetMutableLibraryDocs().getMutableMap().put(
                   libraryDocs__.getKey(), libraryDocs__.getValue());
-              bitField0_ |= 0x00000400;
+              bitField0_ |= 0x00000800;
               break;
             } // case 90
             case 98: {
@@ -1714,6 +1818,11 @@ java.lang.String defaultValue) {
               querySetUris_.add(input.readStringRequireUtf8());
               break;
             } // case 114
+            case 122: {
+              ensureRuleUrisIsMutable();
+              ruleUris_.add(input.readStringRequireUtf8());
+              break;
+            } // case 122
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -3683,12 +3792,195 @@ java.lang.String defaultValue) {
       return this;
     }
 
+    private com.google.protobuf.LazyStringArrayList ruleUris_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureRuleUrisIsMutable() {
+      if (!ruleUris_.isModifiable()) {
+        ruleUris_ = new com.google.protobuf.LazyStringArrayList(ruleUris_);
+      }
+      bitField0_ |= 0x00000200;
+    }
+    /**
+     * <pre>
+     * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+     * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+     * and optionally a domain goal that states the rule's considered set. The rules compile against
+     * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+     * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+     * </pre>
+     *
+     * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+     * @return A list containing the ruleUris.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getRuleUrisList() {
+      ruleUris_.makeImmutable();
+      return ruleUris_;
+    }
+    /**
+     * <pre>
+     * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+     * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+     * and optionally a domain goal that states the rule's considered set. The rules compile against
+     * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+     * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+     * </pre>
+     *
+     * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+     * @return The count of ruleUris.
+     */
+    public int getRuleUrisCount() {
+      return ruleUris_.size();
+    }
+    /**
+     * <pre>
+     * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+     * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+     * and optionally a domain goal that states the rule's considered set. The rules compile against
+     * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+     * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+     * </pre>
+     *
+     * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+     * @param index The index of the element to return.
+     * @return The ruleUris at the given index.
+     */
+    public java.lang.String getRuleUris(int index) {
+      return ruleUris_.get(index);
+    }
+    /**
+     * <pre>
+     * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+     * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+     * and optionally a domain goal that states the rule's considered set. The rules compile against
+     * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+     * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+     * </pre>
+     *
+     * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the ruleUris at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getRuleUrisBytes(int index) {
+      return ruleUris_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+     * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+     * and optionally a domain goal that states the rule's considered set. The rules compile against
+     * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+     * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+     * </pre>
+     *
+     * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+     * @param index The index to set the value at.
+     * @param value The ruleUris to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRuleUris(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureRuleUrisIsMutable();
+      ruleUris_.set(index, value);
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+     * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+     * and optionally a domain goal that states the rule's considered set. The rules compile against
+     * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+     * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+     * </pre>
+     *
+     * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+     * @param value The ruleUris to add.
+     * @return This builder for chaining.
+     */
+    public Builder addRuleUris(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureRuleUrisIsMutable();
+      ruleUris_.add(value);
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+     * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+     * and optionally a domain goal that states the rule's considered set. The rules compile against
+     * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+     * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+     * </pre>
+     *
+     * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+     * @param values The ruleUris to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllRuleUris(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureRuleUrisIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, ruleUris_);
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+     * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+     * and optionally a domain goal that states the rule's considered set. The rules compile against
+     * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+     * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+     * </pre>
+     *
+     * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearRuleUris() {
+      ruleUris_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000200);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+     * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+     * and optionally a domain goal that states the rule's considered set. The rules compile against
+     * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+     * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+     * </pre>
+     *
+     * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+     * @param value The bytes of the ruleUris to add.
+     * @return This builder for chaining.
+     */
+    public Builder addRuleUrisBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureRuleUrisIsMutable();
+      ruleUris_.add(value);
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
+    }
+
     private java.util.List<io.github.panyam.agni.v1.webapi.LibraryModule> libraryModules_ =
       java.util.Collections.emptyList();
     private void ensureLibraryModulesIsMutable() {
-      if (!((bitField0_ & 0x00000200) != 0)) {
+      if (!((bitField0_ & 0x00000400) != 0)) {
         libraryModules_ = new java.util.ArrayList<io.github.panyam.agni.v1.webapi.LibraryModule>(libraryModules_);
-        bitField0_ |= 0x00000200;
+        bitField0_ |= 0x00000400;
        }
     }
 
@@ -3931,7 +4223,7 @@ java.lang.String defaultValue) {
     public Builder clearLibraryModules() {
       if (libraryModulesBuilder_ == null) {
         libraryModules_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00000200);
+        bitField0_ = (bitField0_ & ~0x00000400);
         onChanged();
       } else {
         libraryModulesBuilder_.clear();
@@ -4071,7 +4363,7 @@ java.lang.String defaultValue) {
         libraryModulesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             io.github.panyam.agni.v1.webapi.LibraryModule, io.github.panyam.agni.v1.webapi.LibraryModule.Builder, io.github.panyam.agni.v1.webapi.LibraryModuleOrBuilder>(
                 libraryModules_,
-                ((bitField0_ & 0x00000200) != 0),
+                ((bitField0_ & 0x00000400) != 0),
                 getParentForChildren(),
                 isClean());
         libraryModules_ = null;
@@ -4098,7 +4390,7 @@ java.lang.String defaultValue) {
       if (!libraryDocs_.isMutable()) {
         libraryDocs_ = libraryDocs_.copy();
       }
-      bitField0_ |= 0x00000400;
+      bitField0_ |= 0x00000800;
       onChanged();
       return libraryDocs_;
     }
@@ -4178,7 +4470,7 @@ java.lang.String defaultValue) {
       return map.get(key);
     }
     public Builder clearLibraryDocs() {
-      bitField0_ = (bitField0_ & ~0x00000400);
+      bitField0_ = (bitField0_ & ~0x00000800);
       internalGetMutableLibraryDocs().getMutableMap()
           .clear();
       return this;
@@ -4204,7 +4496,7 @@ java.lang.String defaultValue) {
     @java.lang.Deprecated
     public java.util.Map<java.lang.String, java.lang.String>
         getMutableLibraryDocs() {
-      bitField0_ |= 0x00000400;
+      bitField0_ |= 0x00000800;
       return internalGetMutableLibraryDocs().getMutableMap();
     }
     /**
@@ -4222,7 +4514,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value, "map value");
       internalGetMutableLibraryDocs().getMutableMap()
           .put(key, value);
-      bitField0_ |= 0x00000400;
+      bitField0_ |= 0x00000800;
       return this;
     }
     /**
@@ -4237,7 +4529,7 @@ java.lang.String defaultValue) {
         java.util.Map<java.lang.String, java.lang.String> values) {
       internalGetMutableLibraryDocs().getMutableMap()
           .putAll(values);
-      bitField0_ |= 0x00000400;
+      bitField0_ |= 0x00000800;
       return this;
     }
 

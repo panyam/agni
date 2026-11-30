@@ -343,6 +343,7 @@ func (s *FSStore) attachSources(t Tree, base mounts.URI, src Sources, cfg *webap
 		{"symbols", src.Symbols, &cfg.SymbolPathUris},
 		{"lib", src.Lib, &cfg.LibraryUris},
 		{"queries", src.Queries, &cfg.QuerySetUris},
+		{"rules", src.Rules, &cfg.RuleUris},
 	} {
 		for _, ref := range tier.refs {
 			uri, err := resolve(tier.field, ref)

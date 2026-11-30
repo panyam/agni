@@ -13,7 +13,7 @@ import (
 
 // tierFolders are the folder names a descriptor's file tiers were found by before agni 1136, in the
 // order a note lists them.
-var tierFolders = []string{"profiles", "params", "symbols", "lib", "queries"}
+var tierFolders = []string{"profiles", "params", "symbols", "lib", "queries", "rules"}
 
 // Unlisted is a descriptor that sits beside folders named like its file tiers and lists none of
 // them (agni issue 1861). Releases before agni 1136 found a profiles/ or params/ folder by its name,
@@ -57,7 +57,7 @@ func andList(items []string) string {
 // [lib/symbols]` lists lib/. A mount:// source names another place and lists nothing here.
 func unlistedTiers(src Sources, isDir func(name string) bool) []string {
 	var refs []string
-	for _, tier := range [][]string{src.Profiles, src.Params, src.Symbols, src.Lib, src.Queries} {
+	for _, tier := range [][]string{src.Profiles, src.Params, src.Symbols, src.Lib, src.Queries, src.Rules} {
 		for _, r := range tier {
 			if !strings.HasPrefix(strings.TrimSpace(r), mounts.Scheme) {
 				refs = append(refs, CleanRel(r))
