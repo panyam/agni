@@ -54,6 +54,9 @@ type bomItemEl struct {
 
 type refDesEl struct {
 	Name string `xml:"name,attr"`
+	// Populate is the BOM's fitted flag for this designator, an xsd:boolean that defaults to true
+	// when absent (agni issue 1970).
+	Populate string `xml:"populate,attr,omitempty"`
 }
 
 type layerEl struct {
@@ -260,6 +263,7 @@ func (f *ipcFile) toDesign(src string) *ir.Design {
 			d.Bom = append(d.Bom, bl)
 		}
 	}
+	markUnpopulated(d, f.Boms)
 	return d
 }
 
@@ -389,4 +393,46 @@ func packagePart(p pkgEl, prov func() *ir.Provenance) *ir.PartType {
 		pt.Pins = append(pt.Pins, &ir.Pin{Designator: pin.Number, Prov: prov()})
 	}
 	return pt
+}
+
+// markUnpopulated joins the BOM's fitted flags onto the components (agni issue 1970). A designator
+// the BOM marks populate="false" gets dnp=yes on the part and its section, the spelling the KiCad
+// readers write, so classify reads one key from any format. C21 allows this join, since it sets an
+// attribute and never adds or removes a part. A BOM designator that names no part changes nothing.
+//
+// A file with a BOM declares dnp, since its BOM says what is fitted. A file without one says
+// nothing, so it does not declare it.
+func markUnpopulated(d *ir.Design, boms []bomEl) {
+	if len(boms) == 0 {
+		return
+	}
+	byRef := map[string]*ir.Component{}
+	for _, c := range d.Components {
+		byRef[c.RefDes] = c
+	}
+	for _, b := range boms {
+		for _, it := range b.Items {
+			for _, rd := range it.RefDes {
+				c := byRef[rd.Name]
+				if c == nil || !unpopulated(rd.Populate) {
+					continue
+				}
+				c.Attributes["dnp"] = "yes"
+				for _, s := range c.Sections {
+					s.Attributes["dnp"] = "yes"
+				}
+			}
+		}
+	}
+	if d.InputDiagnostics == nil {
+		d.InputDiagnostics = &ir.InputDiagnostics{}
+	}
+	d.InputDiagnostics.Supplied = append(d.InputDiagnostics.Supplied, "dnp")
+}
+
+// unpopulated reads an xsd:boolean populate flag. Only false or 0 marks a part unfitted, since the
+// attribute defaults to true.
+func unpopulated(v string) bool {
+	v = strings.TrimSpace(v)
+	return strings.EqualFold(v, "false") || v == "0"
 }
