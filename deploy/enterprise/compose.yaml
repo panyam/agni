@@ -52,6 +52,9 @@ services:
       - --oidc-client-secret=${AGNI_OIDC_CLIENT_SECRET:-}
       - --oidc-allow=${AGNI_OIDC_ALLOW:-}
       - --oidc-label=${AGNI_OIDC_LABEL:-}
+      # A domain: rule may admit an unverified email, off unless AGNI_OIDC_ALLOW_UNVERIFIED_EMAIL is
+      # true (agni issue 1992). Safe only with a single-tenant issuer.
+      - --oidc-allow-unverified-email=${AGNI_OIDC_ALLOW_UNVERIFIED_EMAIL:-false}
       # Sign-in with a username and password that `agni users add` makes, beside GitHub, off unless
       # AGNI_LOCAL_ACCOUNTS is true (agni issues 1815 and 1879).
       - --local-accounts=${AGNI_LOCAL_ACCOUNTS:-false}

@@ -543,3 +543,15 @@ func TestTheChartBrandsTheServerWhenAsked(t *testing.T) {
 		t.Errorf("a logo URL gave --brand-logo=%q", v)
 	}
 }
+
+// oidc.allowUnverifiedEmail sets --oidc-allow-unverified-email through serve.yaml, and the chart
+// leaves it off by default (agni issue 1992).
+func TestTheChartLetsADomainRuleAdmitUnverifiedEmailWhenAsked(t *testing.T) {
+	oidc := []string{"oidc.issuer=https://login.microsoftonline.com/t/v2.0", "oidc.clientID=agni", "oidc.allow={domain:example.com}"}
+	if v, ok := argValue(flagsOf(t, mustRender(t, oidc...), "agni"), "--oidc-allow-unverified-email"); ok {
+		t.Errorf("with allowUnverifiedEmail unset the chart passes --oidc-allow-unverified-email=%s; want none", v)
+	}
+	if v, _ := argValue(flagsOf(t, mustRender(t, append(oidc, "oidc.allowUnverifiedEmail=true")...), "agni"), "--oidc-allow-unverified-email"); v != "true" {
+		t.Errorf("with allowUnverifiedEmail=true, --oidc-allow-unverified-email = %q; want true", v)
+	}
+}

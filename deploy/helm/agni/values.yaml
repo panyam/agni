@@ -49,6 +49,10 @@ oidc:
   clientSecret: true
   # Who may sign in: domain:<domain>, group:<id>, sub:<sub> or hd:<domain>.
   allow: []
+  # Let a domain: rule admit an email the provider didn't verify (agni issue 1992). Entra ID work
+  # accounts carry no email_verified unless the app registration adds the xms_edov optional claim.
+  # Safe only with a single-tenant issuer, where the tenant controls every address in its domains.
+  allowUnverifiedEmail: false
   # The provider's name on the sign-in button, such as Okta.
   label: ""
 

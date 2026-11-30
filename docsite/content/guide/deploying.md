@@ -127,6 +127,11 @@ flow if it has one.
 - With the chart, add `oidc-client-secret` to the `agni` Secret and set `oidc.issuer`,
   `oidc.clientID`, `oidc.allow` and `oidc.label`.
 
+On Entra ID, `domain:` admits a work account only when the app registration adds the `xms_edov`
+optional claim, or when `AGNI_OIDC_ALLOW_UNVERIFIED_EMAIL=true` (the chart's
+`oidc.allowUnverifiedEmail`) and the issuer is your own single tenant. The server guide's
+[Entra ID](../running-the-server/#entra-id) section walks through the registration.
+
 `/signin` then offers both, and `agni login --with oidc` signs in through the provider. Someone
 signed in this way holds no GitHub connection, so they add their own before linking from a private
 repo:
