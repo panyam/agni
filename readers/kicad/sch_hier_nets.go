@@ -71,7 +71,8 @@ func ReadSchematicHierarchyNetsWithSymbols(rootName string, rootContent []byte, 
 	d.Libraries = w.libs.libraries()
 
 	built, dangles, _, pointNets := netgraph.BuildWithPoints(w.in.wires, w.in.anchors, w.in.pins, w.in.terminals, kicadNaming)
-	lone := netgraph.LoneNets(w.in.wires, w.in.anchors, w.in.pins, w.in.terminals, pointNets)
+	lone := netgraph.UnionSorted(netgraph.LoneNets(w.in.wires, w.in.anchors, w.in.pins, w.in.terminals, pointNets),
+		netgraph.StrandedJunctionNets(w.in.wires, w.in.anchors, w.in.pins, w.in.terminals, pointNets, w.in.lostBoxes))
 	kept := built[:0]
 	for _, n := range built {
 		if len(n.Conns) > 0 {
@@ -263,8 +264,16 @@ func sheetBusNames(root *node, aliases map[string][]string) (names map[netgraph.
 			}
 		}
 	}
-	// A label sits ALONG a bus rather than at a segment end, so split the segments at every label and
-	// pin as the wire solve splits wires. Without the split every bus comes back anonymous.
+	// A junction dot joins a bus that ends on another bus's middle, as it joins wires. kicad-cli
+	// leaves such a T apart without the dot (agni issue 1978).
+	for _, j := range root.Children("junction") {
+		if at := sheetPt(j.Child("at")); at != nil {
+			onBus = append(onBus, gp(at))
+		}
+	}
+	// A label sits ALONG a bus rather than at a segment end, so split the segments at every label,
+	// pin and junction as the wire solve splits wires. Without the split every bus comes back
+	// anonymous.
 	adj := map[netgraph.Point][]netgraph.Point{}
 	for _, w := range splitWiresAt(segs, onBus) {
 		adj[w.A] = append(adj[w.A], w.B)

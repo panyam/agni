@@ -10,13 +10,14 @@ import (
 // partition the unprotected external-signal nets by what is present, so "clamped by a Zener" reads
 // distinctly from "no protection at all" and a review can weigh it per its ESD policy. See Detail.
 var esdClampNotTVS = &check.Rule{
-	Name:       "esd-clamp-not-tvs",
-	Severity:   "info",
-	Summary:    "An externally-exposed signal net is clamped by a Zener, not a fast ESD TVS.",
-	Impact:     "A Zener clamps slower and at higher energy than a TVS designed for ESD (IEC 61000-4-2 is ns-scale). It gives transient / load-dump protection, but a review targeting ESD specifically may still want a dedicated TVS on the exposed pin. This is informational: the net is not unprotected, it is protected by the wrong device class for ESD.",
-	Remedy:     "Replace the Zener with an ESD-rated TVS where the review targets ESD, or record that the Zener is there for transient clamping and that ESD is covered elsewhere.",
-	Primitives: []string{"reach", "select", "traverse", "exists", "pin-role", "pattern", "param-join"},
-	Reads:      []string{"component.class", "component.dnp", "net.attributes", "net.names", "on_net", "pin.electrical_type", "pin.no_connect", "param.esd_rating"},
+	Name:          "esd-clamp-not-tvs",
+	LostSelection: lostConnectorNet,
+	Severity:      "info",
+	Summary:       "An externally-exposed signal net is clamped by a Zener, not a fast ESD TVS.",
+	Impact:        "A Zener clamps slower and at higher energy than a TVS designed for ESD (IEC 61000-4-2 is ns-scale). It gives transient / load-dump protection, but a review targeting ESD specifically may still want a dedicated TVS on the exposed pin. This is informational: the net is not unprotected, it is protected by the wrong device class for ESD.",
+	Remedy:        "Replace the Zener with an ESD-rated TVS where the review targets ESD, or record that the Zener is there for transient clamping and that ESD is covered elsewhere.",
+	Primitives:    []string{"reach", "select", "traverse", "exists", "pin-role", "pattern", "param-join"},
+	Reads:         []string{"component.class", "component.dnp", "net.attributes", "net.names", "on_net", "pin.electrical_type", "pin.no_connect", "param.esd_rating"},
 	// The IC-ESD credit is an exemption rather than the finding basis, as on esd-protection, so the
 	// rule is still applicable over external nets with no --params.
 	OptionalReads: []string{"param.esd_rating"},

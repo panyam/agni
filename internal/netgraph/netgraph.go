@@ -625,3 +625,74 @@ func (u *unionFind) union(a, b Point) {
 		u.parent[rb] = ra
 	}
 }
+
+// Box is an axis-aligned rectangle of points, its corners included.
+type Box struct{ Min, Max Point }
+
+// Contains reports whether p lies inside b or on its edge.
+func (b Box) Contains(p Point) bool {
+	return p.X >= b.Min.X && p.X <= b.Max.X && p.Y >= b.Min.Y && p.Y <= b.Max.Y
+}
+
+// StrandedJunctionNets returns the sorted names of the nets that hold, inside one of boxes, a
+// terminal such as a junction dot where two or fewer wire ends, pins and anchors meet (agni issue
+// 1978). KiCad places a junction where three or more items meet. When a pin drawn onto a junction is
+// lost with its symbol, the dot stays, and LoneNets cannot see the point, since a terminal marks it
+// finished. A reader passes only the boxes around lost placements, so a stray dot elsewhere on the
+// sheet marks nothing.
+func StrandedJunctionNets(wires []Wire, anchors []Anchor, pins []Pin, terminals []Point, pointNets map[Point]NetRef, boxes []Box) []string {
+	if len(boxes) == 0 {
+		return nil
+	}
+	meet := map[Point]int{}
+	for _, w := range wires {
+		meet[w.A]++
+		meet[w.B]++
+	}
+	for _, a := range anchors {
+		meet[a.At]++
+	}
+	for _, p := range pins {
+		meet[p.At]++
+	}
+	seen := map[string]bool{}
+	var out []string
+	for _, tm := range terminals {
+		if meet[tm] > 2 {
+			continue
+		}
+		inside := false
+		for _, b := range boxes {
+			if b.Contains(tm) {
+				inside = true
+				break
+			}
+		}
+		if !inside {
+			continue
+		}
+		if ref, ok := pointNets[tm]; ok && ref.Name != "" && !seen[ref.Name] {
+			seen[ref.Name] = true
+			out = append(out, ref.Name)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// UnionSorted merges two sorted name lists into one sorted list without repeats.
+func UnionSorted(a, b []string) []string {
+	if len(b) == 0 {
+		return a
+	}
+	seen := map[string]bool{}
+	var out []string
+	for _, s := range append(append([]string(nil), a...), b...) {
+		if !seen[s] {
+			seen[s] = true
+			out = append(out, s)
+		}
+	}
+	sort.Strings(out)
+	return out
+}

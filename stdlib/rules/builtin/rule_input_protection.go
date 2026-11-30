@@ -12,13 +12,14 @@ import (
 
 // inputProtection flags a board power input a connector feeds with no fuse or TVS. See Detail.
 var inputProtection = &check.Rule{
-	Name:       "input-protection",
-	Severity:   "warning",
-	Summary:    "A connector feeds a power-input pin directly with no fuse or TVS in the path.",
-	Impact:     "An unprotected power input passes every upstream fault into the board: a shorted load takes out the cable or supply instead of a fuse, and a hot-plug transient or miswired adapter reaches the regulator unclamped. A classic review finding with real field consequences.",
-	Remedy:     "Put a fuse and a clamp in the path between the connector and the rail: a fuse for the sustained fault, a TVS for the transient.",
-	Primitives: []string{"select", "traverse", "exists", "pin-role", "pattern", "reach"},
-	Reads:      []string{"component.class", "component.device_class", "component.dnp", "net.attributes", "net.names", "on_net", "param.max", "pin.electrical_type"},
+	Name:          "input-protection",
+	LostSelection: lostPowerEntryNet,
+	Severity:      "warning",
+	Summary:       "A connector feeds a power-input pin directly with no fuse or TVS in the path.",
+	Impact:        "An unprotected power input passes every upstream fault into the board: a shorted load takes out the cable or supply instead of a fuse, and a hot-plug transient or miswired adapter reaches the regulator unclamped. A classic review finding with real field consequences.",
+	Remedy:        "Put a fuse and a clamp in the path between the connector and the rail: a fuse for the sustained fault, a TVS for the transient.",
+	Primitives:    []string{"select", "traverse", "exists", "pin-role", "pattern", "reach"},
+	Reads:         []string{"component.class", "component.device_class", "component.dnp", "net.attributes", "net.names", "on_net", "param.max", "pin.electrical_type"},
 	// A current-limiting switch is credited from its datasheet. A run without a corpus has no
 	// datasheet, so the rule still judges every entry then (agni issue 1248).
 	OptionalReads: []string{"component.device_class", "param.max"},

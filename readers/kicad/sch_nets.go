@@ -28,7 +28,8 @@ func schNets(root *node, src string, syms *symLibCache) ([]*ir.Net, []*ir.Dangli
 	var in netInputs
 	collectSheetNets(root, sheetScope{src: src, syms: syms}, &in)
 	built, dangles, _, pointNets := netgraph.BuildWithPoints(in.wires, in.anchors, in.pins, in.terminals, kicadNaming)
-	lone := netgraph.LoneNets(in.wires, in.anchors, in.pins, in.terminals, pointNets)
+	lone := netgraph.UnionSorted(netgraph.LoneNets(in.wires, in.anchors, in.pins, in.terminals, pointNets),
+		netgraph.StrandedJunctionNets(in.wires, in.anchors, in.pins, in.terminals, pointNets, in.lostBoxes))
 	// KiCad omits a named-but-pinless net (a label on a dangling wire), so drop it before emission.
 	kept := built[:0]
 	for _, n := range built {
@@ -167,6 +168,9 @@ type netInputs struct {
 	// joinedTaps lists the WS1-012 taps that something DOES join. They are the other half of
 	// noJunction, so the rule over them partitions rather than filters (agni issue 420).
 	joinedTaps []*ir.JoinedTap
+	// lostBoxes are the areas around placements whose symbol did not resolve, where a lost pin may
+	// have sat on a junction dot (agni issue 1978).
+	lostBoxes []netgraph.Box
 }
 
 // collectSheetNets gathers one sheet instance's wires, anchors, pins and terminals into in, placed
@@ -178,6 +182,7 @@ func collectSheetNets(root *node, sc sheetScope, in *netInputs) {
 	var anchors []netgraph.Anchor
 	var pins []netgraph.Pin
 	var terminals []netgraph.Point
+	var lostBoxes []netgraph.Box
 	var onWire []netgraph.Point // points that bind anywhere ALONG a wire, not only at its ends
 	// joins records WHAT binds at each on-wire point, for the joined-tap half of the T-tap diagnostic
 	// (agni issue 420). Junction dots are collected before labels and the label branches do not
@@ -310,6 +315,12 @@ func collectSheetNets(root *node, sc sheetScope, in *netInputs) {
 			}
 			continue
 		}
+		if len(local) == 0 && libPins.lost(symbolKey(ps)) {
+			if box, ok := lostPlacementBox(ps); ok {
+				lostBoxes = append(lostBoxes, box)
+			}
+			continue
+		}
 		multi := libPins.multiUnit(symbolKey(ps))
 		onBoard := ps.Child("on_board") == nil || atomOf(ps.Child("on_board").Arg(1)) != "no"
 		for _, pp := range local {
@@ -366,6 +377,9 @@ func collectSheetNets(root *node, sc sheetScope, in *netInputs) {
 	}
 	for _, t := range terminals {
 		in.terminals = append(in.terminals, sc.at(t))
+	}
+	for _, bx := range lostBoxes {
+		in.lostBoxes = append(in.lostBoxes, netgraph.Box{Min: sc.at(bx.Min), Max: sc.at(bx.Max)})
 	}
 }
 
@@ -689,6 +703,44 @@ func unitLetter(unit int) string {
 		unit /= 26
 	}
 	return string(out)
+}
+
+// lost reports whether libID resolved neither in the schematic's lib_symbols nor in the external
+// cache. forUnit caches such a miss as a nil entry. A symbol that resolved with no pins, such as a
+// logo, has an empty entry and is not lost.
+func (idx schPinIndex) lost(libID string) bool {
+	byUnit, ok := idx.byID[libID]
+	return ok && byUnit == nil
+}
+
+// lostPlacementBox returns the area around a placement whose symbol is lost (agni issue 1978). The
+// pins are unknown, so the box reaches as far from the placement's origin as its farthest visible
+// field, plus a 2.54 mm margin, and at least 5.08 mm. KiCad places a symbol's reference and value just
+// outside its body, so the box covers the body and the pin tips around it.
+func lostPlacementBox(ps *node) (netgraph.Box, bool) {
+	at := sheetPt(ps.Child("at"))
+	if at == nil {
+		return netgraph.Box{}, false
+	}
+	const margin, least = 2_540_000, 5_080_000 // nanometres
+	reach := int64(least - margin)
+	for _, prop := range ps.Children("property") {
+		if fieldHidden(prop) {
+			continue
+		}
+		if p := sheetPt(prop.Child("at")); p != nil {
+			reach = max(reach, absInt64(p.X-at.X), absInt64(p.Y-at.Y))
+		}
+	}
+	reach += margin
+	return netgraph.Box{Min: netgraph.Point{X: at.X - reach, Y: at.Y - reach}, Max: netgraph.Point{X: at.X + reach, Y: at.Y + reach}}, true
+}
+
+func absInt64(v int64) int64 {
+	if v < 0 {
+		return -v
+	}
+	return v
 }
 
 // forUnit returns the pins that a placement of the given unit exposes. Those are the common (unit 0)

@@ -101,11 +101,12 @@ func registerHasPull() {
 // net although its symbol marks it "do not connect".
 var rowNCConnected = matrixRow{
 	meta: check.Rule{
-		Name:     "nc-pin-connected",
-		Severity: "error",
-		Summary:  "A pin marked no-connect is wired into a net with other members.",
-		Impact:   "The symbol says the pin must not be used and the schematic uses it anyway. Either the wire is a capture slip landing on the wrong pad, or the part is being asked to do something its maker forbids (an internal test pin, a reserved pad). Both read as working designs until the part misbehaves.",
-		Remedy:   "Disconnect the pin and mark it no-connect. Where the connection is deliberate (a factory test pad, a vendor-documented exception), cite the datasheet section that allows it in a schematic note.",
+		Name:          "nc-pin-connected",
+		LostSelection: lostMultiPinNet,
+		Severity:      "error",
+		Summary:       "A pin marked no-connect is wired into a net with other members.",
+		Impact:        "The symbol says the pin must not be used and the schematic uses it anyway. Either the wire is a capture slip landing on the wrong pad, or the part is being asked to do something its maker forbids (an internal test pin, a reserved pad). Both read as working designs until the part misbehaves.",
+		Remedy:        "Disconnect the pin and mark it no-connect. Where the connection is deliberate (a factory test pad, a vendor-documented exception), cite the datasheet section that allows it in a schematic note.",
 		Tags: map[string]string{
 			check.KeyCategory:     check.CategoryConnectivity,
 			check.KeyTier:         "R",

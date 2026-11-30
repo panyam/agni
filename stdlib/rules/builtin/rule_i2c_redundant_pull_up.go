@@ -16,11 +16,12 @@ import (
 // however many resistors reach it, so a doubly-pulled bus and a correct one are the same answer, and
 // only AllPullUpPathsToRail can tell them apart.
 var i2cRedundantPullUp = &check.Rule{
-	Name:     "i2c-redundant-pull-up",
-	Severity: "warning",
-	Summary:  "An I2C net is pulled to one rail by more than one resistor.",
-	Impact:   "Pull-ups in parallel are one smaller resistor. Two 2.2k become an effective 1.1k, so the bus sinks roughly twice the current it was sized for and a device driving low may not reach its VOL, which reads as a bus that works on some parts and not others. It usually arrives when a module carries its own termination for a bus the board already pulls, which is the ordinary consequence of designing a mezzanine to work standalone.",
-	Remedy:   "Remove one of the pull-ups, or depopulate it. Which one is a board decision: keep the pull-up sized for the bus capacitance and clock rate this design actually runs at, and take out the one that came along with a module.",
+	Name:          "i2c-redundant-pull-up",
+	LostSelection: lostPulledI2CNet,
+	Severity:      "warning",
+	Summary:       "An I2C net is pulled to one rail by more than one resistor.",
+	Impact:        "Pull-ups in parallel are one smaller resistor. Two 2.2k become an effective 1.1k, so the bus sinks roughly twice the current it was sized for and a device driving low may not reach its VOL, which reads as a bus that works on some parts and not others. It usually arrives when a module carries its own termination for a bus the board already pulls, which is the ordinary consequence of designing a mezzanine to work standalone.",
+	Remedy:        "Remove one of the pull-ups, or depopulate it. Which one is a board decision: keep the pull-up sized for the bus capacitance and clock rate this design actually runs at, and take out the one that came along with a module.",
 	// A warning rather than an error, because a jumper-selectable or DNP termination is legal by
 	// design and the netlist cannot see the fit status.
 	Primitives: []string{"select", "pattern", "traverse", "exists", "reach"},
@@ -42,13 +43,14 @@ var i2cRedundantPullUp = &check.Rule{
 // to rather than removing a resistor. The two rules are mutually exclusive by construction, so a bus
 // is never reported twice (see pullUpCountVerdicts).
 var i2cPullUpSplitRail = &check.Rule{
-	Name:       "i2c-pull-up-split-rail",
-	Severity:   "warning",
-	Summary:    "An I2C net is pulled up to two different rails.",
-	Impact:     "The bus ties two supplies together through its pull-ups whenever one rail is up and the other is not, so a rail that is meant to be off is fed through the bus during sequencing. It also means the bus idles at whichever voltage wins, which may exceed the input rating of a device on the lower supply. Sequencing faults of this kind pass on the bench, where everything powers at once, and appear as a board that fails only on a particular power-up order.",
-	Remedy:     "Pull the bus to one rail. Where the bus genuinely crosses supply domains, that is a level translator's job rather than two pull-ups, and the translator's own pull-ups belong one per side of it.",
-	Primitives: []string{"select", "pattern", "traverse", "exists", "reach"},
-	Reads:      []string{"net.names", "on_net", "component.class", "component.dnp"},
+	Name:          "i2c-pull-up-split-rail",
+	LostSelection: lostPulledI2CNet,
+	Severity:      "warning",
+	Summary:       "An I2C net is pulled up to two different rails.",
+	Impact:        "The bus ties two supplies together through its pull-ups whenever one rail is up and the other is not, so a rail that is meant to be off is fed through the bus during sequencing. It also means the bus idles at whichever voltage wins, which may exceed the input rating of a device on the lower supply. Sequencing faults of this kind pass on the bench, where everything powers at once, and appear as a board that fails only on a particular power-up order.",
+	Remedy:        "Pull the bus to one rail. Where the bus genuinely crosses supply domains, that is a level translator's job rather than two pull-ups, and the translator's own pull-ups belong one per side of it.",
+	Primitives:    []string{"select", "pattern", "traverse", "exists", "reach"},
+	Reads:         []string{"net.names", "on_net", "component.class", "component.dnp"},
 	Tags: map[string]string{
 		check.KeyCategory:     check.CategoryConnectivity,
 		check.KeyTier:         "R",

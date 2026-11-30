@@ -1,0 +1,27 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(uuid "55555555-5555-5555-5555-555555555555")
+	(paper "A4")
+	(title_block (title "Root bus labelled locally above a hier-labelled middle sheet"))
+	(bus_alias "PAIR"
+		(members "SDA" "SCL"))
+	(lib_symbols
+		(symbol "test:R"
+			(pin_numbers (hide yes))
+			(pin_names (offset 0))
+			(property "Reference" "R")
+			(symbol "R_0_1" (rectangle (start -1.016 2.54) (end 1.016 -2.54) (fill (type background))))
+			(symbol "R_1_1"
+				(pin passive line (at 0 3.81 270) (length 1.27) (name "~") (number "1"))
+				(pin passive line (at 0 -3.81 90) (length 1.27) (name "~") (number "2")))))
+	(bus (pts (xy 40 40) (xy 60 40)) (uuid "hier_buslabelrootrbus"))
+	(label "X{PAIR}" (at 50 40 0) (effects (font (size 1.27 1.27))))
+	(sheet (at 20 35)
+		(size 20 20)
+		(uuid "eeee5555-0000-0000-0000-000000000000")
+		(property "Sheetname" "Mid" (at 20 34 0) (effects (font (size 1.27 1.27))))
+		(property "Sheetfile" "hier_buslabelroot_mid.kicad_sch" (at 20 56 0) (effects (font (size 1.27 1.27))))
+		(pin "X{PAIR}" bidirectional (at 40 40 0)
+			(effects (font (size 1.27 1.27)))
+			(uuid "hier_buslabelrootpinm"))))
