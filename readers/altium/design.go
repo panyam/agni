@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"github.com/panyam/agni/internal/netgraph"
 	"github.com/panyam/agni/internal/refdes"
 )
 
@@ -98,8 +99,12 @@ func (p *pcb) toDesign(src string) *ir.Design {
 		seen[pd.net][key] = true
 		n.Connections = append(n.Connections, &ir.Connection{ComponentRef: c.ref, PinRef: pd.name, Prov: prov()})
 	}
+	planes := p.planeNets()
 	for i := range p.nets {
 		if n := byNet[i]; n != nil {
+			if planes[n.GetName()] {
+				n.Attributes = map[string]string{netgraph.AttrPlaneNet: "true"}
+			}
 			d.Nets = append(d.Nets, n)
 		}
 	}
@@ -129,6 +134,22 @@ func (p *pcb) toDesign(src string) *ir.Design {
 		d.Layers = append(d.Layers, layer)
 	}
 	return d
+}
+
+// planeNets names the net each internal plane in the copper stack is assigned, from Board6's
+// PLANE<n>NETNAME (agni issue 1991). Internal plane n has layer id 38+n. A plane that is not in the
+// stack, or that Altium writes as "(No Net)", names nothing.
+func (p *pcb) planeNets() map[string]bool {
+	out := map[string]bool{}
+	for _, id := range p.stack {
+		if id < 39 || id > 54 {
+			continue
+		}
+		if net := p.board["PLANE"+itoa(id-38)+"NETNAME"]; net != "" && net != "(No Net)" {
+			out[net] = true
+		}
+	}
+	return out
 }
 
 func (b props) layerName(id int) string {

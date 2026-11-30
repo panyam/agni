@@ -894,11 +894,11 @@ func TestRelationBaseUnitsAreCanonical(t *testing.T) {
 		if u == "" {
 			continue // dimensionless (a count, or a non-numeric relation)
 		}
-		base, exp, ok := param.BaseUnit(u)
-		if !ok || base != u || exp != 0 {
+		base, scale, ok := param.BaseUnit(u)
+		if !ok || base != u || !scale.Identity() {
 			t.Errorf("relation %q publishes BaseUnit %q, which is not a canonical base symbol "+
-				"(param.BaseUnit gives %q exp %d ok %v); scale is normalized upstream, so this field "+
-				"must never carry a prefixed spelling", f.Relation, u, base, exp, ok)
+				"(param.BaseUnit gives %q scale %+v ok %v); scale is normalized upstream, so this field "+
+				"must never carry a prefixed spelling", f.Relation, u, base, scale, ok)
 		}
 		seen[u] = f.Relation
 	}

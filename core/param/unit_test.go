@@ -54,9 +54,9 @@ func TestBaseUnitReducesPrintedSpellings(t *testing.T) {
 		{"C", "C", 0},
 		{"°C", "C", 0},
 	} {
-		base, exp, ok := BaseUnit(tc.printed)
-		if !ok || base != tc.base || exp != tc.exp {
-			t.Errorf("BaseUnit(%q) = (%q, %d, %v), want (%q, %d, true)", tc.printed, base, exp, ok, tc.base, tc.exp)
+		base, scale, ok := BaseUnit(tc.printed)
+		if !ok || base != tc.base || scale != (Scale{Exp: tc.exp}) {
+			t.Errorf("BaseUnit(%q) = (%q, %+v, %v), want (%q, 10^%d, true)", tc.printed, base, scale, ok, tc.base, tc.exp)
 		}
 	}
 }
@@ -83,15 +83,15 @@ func TestBaseUnitReadsTemperatureSizeAndRatio(t *testing.T) {
 		{"ppm", "", -6},
 		{"%", "", -2},
 	} {
-		base, exp, ok := BaseUnit(tc.printed)
-		if !ok || base != tc.base || exp != tc.exp {
-			t.Errorf("BaseUnit(%q) = (%q, %d, %v), want (%q, %d, true)", tc.printed, base, exp, ok, tc.base, tc.exp)
+		base, scale, ok := BaseUnit(tc.printed)
+		if !ok || base != tc.base || scale.Exp != tc.exp || !(Scale{Mul: scale.Mul}).Identity() {
+			t.Errorf("BaseUnit(%q) = (%q, %+v, %v), want (%q, 10^%d, true)", tc.printed, base, scale, ok, tc.base, tc.exp)
 		}
 	}
-	// A size below one bit means nothing, and a byte is eight bits, which no power of ten states.
-	for _, printed := range []string{"mb", "µb", "nbit", "B", "MB", "KB", "Mib"} {
-		if base, exp, ok := BaseUnit(printed); ok {
-			t.Errorf("BaseUnit(%q) = (%q, %d, true), want refused", printed, base, exp)
+	// A size below one bit means nothing, and neither does a sub-byte one.
+	for _, printed := range []string{"mb", "µb", "nbit", "mB", "µB", "nbyte", "mib", "KIB"} {
+		if base, scale, ok := BaseUnit(printed); ok {
+			t.Errorf("BaseUnit(%q) = (%q, %+v, true), want refused", printed, base, scale)
 		}
 	}
 	q, ok := InBaseUnit(row("Mb", nil, nil, ptr(128)))
@@ -123,8 +123,8 @@ func TestUnconvertedUnit(t *testing.T) {
 // rather than a temperature. A compound or vendor unit has no single scale at all.
 func TestBaseUnitRefusesUnrecognized(t *testing.T) {
 	for _, printed := range []string{"", " ", "V ", "dBm", "A/µs", "KV", "mC", "K", "uV", "MV/m", "Vpp"} {
-		if base, exp, ok := BaseUnit(printed); ok {
-			t.Errorf("BaseUnit(%q) = (%q, %d, true), want refused", printed, base, exp)
+		if base, scale, ok := BaseUnit(printed); ok {
+			t.Errorf("BaseUnit(%q) = (%q, %+v, true), want refused", printed, base, scale)
 		}
 	}
 }
@@ -143,8 +143,8 @@ func TestBaseUnitCaseIsNormative(t *testing.T) {
 		if !okLo || !okHi {
 			t.Fatalf("both %q and %q must resolve, got %v/%v", tc.lower, tc.upper, okLo, okHi)
 		}
-		if lo != -3 || hi != 6 {
-			t.Errorf("%q/%q = %d/%d, want -3/6", tc.lower, tc.upper, lo, hi)
+		if lo != (Scale{Exp: -3}) || hi != (Scale{Exp: 6}) {
+			t.Errorf("%q/%q = %+v/%+v, want 10^-3/10^6", tc.lower, tc.upper, lo, hi)
 		}
 	}
 }
@@ -157,27 +157,32 @@ func TestUnitScalesHasNoCollisions(t *testing.T) {
 	seen := map[string]unitScale{}
 	claim := func(spelling string, s unitScale) {
 		if prev, dup := seen[spelling]; dup && prev != s {
-			t.Errorf("%q means both (%s, %d) and (%s, %d)", spelling, prev.base, prev.exp, s.base, s.exp)
+			t.Errorf("%q means both (%s, %+v) and (%s, %+v)", spelling, prev.base, prev.Scale, s.base, s.Scale)
 		}
 		seen[spelling] = s
 	}
 	for spelling, base := range prefixableUnits {
-		claim(spelling, unitScale{base, 0})
+		claim(spelling, unitScale{base, Scale{}})
 		for prefix, exp := range siPrefixes {
-			claim(prefix+spelling, unitScale{base, exp})
+			claim(prefix+spelling, unitScale{base, Scale{Exp: exp}})
 		}
 	}
 	for spelling, base := range unprefixedUnits {
-		claim(spelling, unitScale{base, 0})
+		claim(spelling, unitScale{base, Scale{}})
 	}
-	for _, spelling := range bitUnits {
-		claim(spelling, unitScale{"bit", 0})
-		for prefix, exp := range bitPrefixes {
-			claim(prefix+spelling, unitScale{"bit", exp})
+	for bits, spellings := range map[float64][]string{1: bitUnits, 8: byteUnits} {
+		for _, spelling := range spellings {
+			claim(spelling, unitScale{"bit", Scale{Mul: bits}})
+			for prefix, exp := range bitPrefixes {
+				claim(prefix+spelling, unitScale{"bit", Scale{Exp: exp, Mul: bits}})
+			}
+			for prefix, mul := range binaryPrefixes {
+				claim(prefix+spelling, unitScale{"bit", Scale{Mul: bits * mul}})
+			}
 		}
 	}
 	for spelling, exp := range ratioUnits {
-		claim(spelling, unitScale{"", exp})
+		claim(spelling, unitScale{"", Scale{Exp: exp}})
 	}
 	if len(seen) != len(unitScales) {
 		t.Errorf("generated %d distinct spellings but the table holds %d", len(seen), len(unitScales))
@@ -361,5 +366,37 @@ func TestInBaseUnitHandlesAValuelessRow(t *testing.T) {
 	}
 	if got.Unit != "V" || got.Value != nil {
 		t.Errorf("got unit %q value %v, want V and nil", got.Unit, got.Value)
+	}
+}
+
+// A byte is eight bits and an IEC binary prefix is a power of 1024, so a row printed in bytes or in
+// Mib reaches a comparison in bits (agni issue 1960). An SI prefix on a byte stays decimal, as it does
+// on a bit, and the multiplication is exact.
+func TestBaseUnitReadsBytesAndBinaryPrefixes(t *testing.T) {
+	for _, tc := range []struct {
+		printed string
+		bits    float64
+	}{
+		{"B", 8},
+		{"byte", 8},
+		{"kB", 8e3},
+		{"KB", 8e3},
+		{"MB", 8e6},
+		{"GB", 8e9},
+		{"Kib", 1 << 10},
+		{"Mib", 1 << 20},
+		{"Mibit", 1 << 20},
+		{"KiB", 8 << 10},
+		{"MiB", 8 << 20},
+		{"GiB", 8 << 30},
+		{"TiB", 8 << 40},
+	} {
+		q, ok := InBaseUnit(row(tc.printed, nil, nil, ptr(3)))
+		if !ok || q.GetUnit() != "bit" || q.GetValue().GetMax() != 3*tc.bits {
+			t.Errorf("3 %s = (%v %q, %v), want %v bit", tc.printed, q.GetValue().GetMax(), q.GetUnit(), ok, 3*tc.bits)
+		}
+	}
+	if q, ok := InBaseUnit(row("Mb", nil, nil, ptr(128))); !ok || q.GetValue().GetMax() != 128e6 {
+		t.Errorf("128 Mb = %v, want the decimal 1.28e8 bit", q.GetValue().GetMax())
 	}
 }

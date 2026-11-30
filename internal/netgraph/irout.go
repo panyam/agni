@@ -18,6 +18,10 @@ const (
 	// rather than as a virtual connection, as an EDIF page port does (agni issue 1958). The role pass
 	// reads it beside a KiCad-style #PWR connection, so both formats name the net a declared rail.
 	AttrPowerPort = "power_port"
+	// AttrPlaneNet marks a net that owns copper on a board's plane layer. A board format says which
+	// layers are planes and which net each plane's copper belongs to, so the role pass reads it as a
+	// power mark, the way it reads a power port (agni issue 1991).
+	AttrPlaneNet = "plane_net"
 	// AttrNoConnect marks a net where a pin carries a no-connect flag. The flag is the designer's
 	// own statement that the open pin is deliberate (see Net.NoConnect).
 	AttrNoConnect = "no_connect"

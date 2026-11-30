@@ -62,15 +62,22 @@ var unprefixedUnits = map[string]string{
 // bitUnits are the spellings of an information size, which reduces to bits. They take the SI
 // multipliers kilo and up, and kilo also as uppercase K, the JEDEC spelling a memory datasheet prints.
 // K is kelvin elsewhere, but no temperature is written "Kb". A sub-bit size means nothing, so milli and
-// below are refused. So is a byte, because eight is no power of ten, and so are the binary prefixes
-// (Mib), whose scale is a power of two.
+// below are refused.
 //
-// THE MULTIPLIER IS DECIMAL. A flash part sold as "128 Mb" holds 2^27 bits, but it reduces to 1.28e8
-// here, the SI reading. A threshold written from the same printed number compares equal.
+// THE SI MULTIPLIER IS DECIMAL. A flash part sold as "128 Mb" holds 2^27 bits, but it reduces to 1.28e8
+// here, the SI reading. A threshold written from the same printed number compares equal. Only an IEC
+// binary prefix (Ki, Mi, Gi, Ti) scales by a power of two.
 var bitUnits = []string{"b", "bit", "bits"}
 
-// bitPrefixes are the multipliers bitUnits accept.
+// byteUnits are the spellings of a byte, eight bits (agni issue 1960). They take the same multipliers
+// as bitUnits.
+var byteUnits = []string{"B", "byte", "bytes"}
+
+// bitPrefixes are the decimal multipliers bitUnits and byteUnits accept.
 var bitPrefixes = map[string]int{"k": 3, "K": 3, "M": 6, "G": 9, "T": 12}
+
+// binaryPrefixes are the IEC 80000-13 multipliers, each a power of 1024 (agni issue 1960).
+var binaryPrefixes = map[string]float64{"Ki": 1 << 10, "Mi": 1 << 20, "Gi": 1 << 30, "Ti": 1 << 40}
 
 // ratioUnits are dimensionless ratios. They reduce to a bare number with no base unit, the way a count
 // has none, so 50 ppm compares as 5e-05.
@@ -105,46 +112,76 @@ var siPrefixes = map[string]int{
 // spelling resolves by accident.
 var unitScales = func() map[string]unitScale {
 	out := make(map[string]unitScale, len(prefixableUnits)*(len(siPrefixes)+1)+len(unprefixedUnits)+
-		len(bitUnits)*(len(bitPrefixes)+1)+len(ratioUnits))
+		(len(bitUnits)+len(byteUnits))*(len(bitPrefixes)+len(binaryPrefixes)+1)+len(ratioUnits))
 	for spelling, base := range prefixableUnits {
-		out[spelling] = unitScale{base, 0}
+		out[spelling] = unitScale{base, Scale{}}
 		for prefix, exp := range siPrefixes {
-			out[prefix+spelling] = unitScale{base, exp}
+			out[prefix+spelling] = unitScale{base, Scale{Exp: exp}}
 		}
 	}
 	for spelling, base := range unprefixedUnits {
-		out[spelling] = unitScale{base, 0}
+		out[spelling] = unitScale{base, Scale{}}
 	}
-	for _, spelling := range bitUnits {
-		out[spelling] = unitScale{"bit", 0}
-		for prefix, exp := range bitPrefixes {
-			out[prefix+spelling] = unitScale{"bit", exp}
+	for bits, spellings := range map[float64][]string{1: bitUnits, 8: byteUnits} {
+		for _, spelling := range spellings {
+			out[spelling] = unitScale{"bit", Scale{Mul: bits}}
+			for prefix, exp := range bitPrefixes {
+				out[prefix+spelling] = unitScale{"bit", Scale{Exp: exp, Mul: bits}}
+			}
+			for prefix, mul := range binaryPrefixes {
+				out[prefix+spelling] = unitScale{"bit", Scale{Mul: bits * mul}}
+			}
 		}
 	}
 	for spelling, exp := range ratioUnits {
-		out[spelling] = unitScale{"", exp}
+		out[spelling] = unitScale{"", Scale{Exp: exp}}
 	}
 	return out
 }()
 
-// unitScale is a printed unit's canonical base symbol and the decimal exponent between them.
+// unitScale is a printed unit's canonical base symbol and the scale between them.
 type unitScale struct {
 	base string
-	exp  int
+	Scale
 }
 
-// BaseUnit reports the SI base unit a printed unit symbol reduces to, and the decimal exponent from
-// the printed unit to that base ("mV" -> "V", -3; "kΩ" -> "Ω", 3; "V" -> "V", 0).
+// Scale is the factor from a printed unit to its base unit, a power of ten times an exact multiplier.
+// A byte is eight bits and a binary prefix is a power of two, and no power of ten states either, so
+// those spellings carry Mul (agni issue 1960). A zero Mul means one, so the zero Scale is the
+// identity.
+type Scale struct {
+	Exp int
+	Mul float64
+}
+
+// Apply converts v from the printed unit to the base unit. It multiplies by Mul first, which is
+// exact for a power of two, then scales by ten through scalePow10.
+func (s Scale) Apply(v float64) float64 {
+	if s.Mul != 0 && s.Mul != 1 {
+		v *= s.Mul
+	}
+	if s.Exp == 0 {
+		return v
+	}
+	return scalePow10(v, s.Exp)
+}
+
+// Identity reports whether s leaves a value unchanged.
+func (s Scale) Identity() bool { return s.Exp == 0 && (s.Mul == 0 || s.Mul == 1) }
+
+// BaseUnit reports the SI base unit a printed unit symbol reduces to, and the scale from the printed
+// unit to that base ("mV" -> "V", 10^-3; "kΩ" -> "Ω", 10^3; "V" -> "V", identity; "KiB" -> "bit",
+// 8192).
 //
 // ok is false for a unit that this layer does not recognize, INCLUDING the empty one.
 // check.ComponentValueIn takes the same position on a bare component value. A caller must treat false
 // as "not comparable" and skip, never as "assume base".
-func BaseUnit(unit string) (base string, exp int, ok bool) {
+func BaseUnit(unit string) (base string, scale Scale, ok bool) {
 	s, hit := unitScales[unit]
 	if !hit {
-		return "", 0, false
+		return "", Scale{}, false
 	}
-	return s.base, s.exp, true
+	return s.base, s.Scale, true
 }
 
 // InBaseUnit returns p expressed in the SI base unit of whatever unit it was printed in, so a caller
@@ -166,28 +203,28 @@ func InBaseUnit(p *parampb.Parameter) (*parampb.Parameter, bool) {
 	if p == nil {
 		return nil, false
 	}
-	base, exp, ok := BaseUnit(p.GetUnit())
+	base, scale, ok := BaseUnit(p.GetUnit())
 	if !ok {
 		return nil, false
 	}
-	if exp == 0 && base == p.GetUnit() {
+	if scale.Identity() && base == p.GetUnit() {
 		return p, true
 	}
 	q := proto.Clone(p).(*parampb.Parameter)
 	q.Unit = base
 	if v := q.GetValue(); v != nil {
-		v.Min, v.Typ, v.Max = scaleBound(v.Min, exp), scaleBound(v.Typ, exp), scaleBound(v.Max, exp)
+		v.Min, v.Typ, v.Max = scaleBound(v.Min, scale), scaleBound(v.Typ, scale), scaleBound(v.Max, scale)
 	}
 	return q, true
 }
 
-// scaleBound applies the exponent to one optional bound. An absent bound is a real state (a row
+// scaleBound applies the scale to one optional bound. An absent bound is a real state (a row
 // stating only a max), so it is returned absent rather than as a scaled zero.
-func scaleBound(v *float64, exp int) *float64 {
-	if v == nil || exp == 0 {
+func scaleBound(v *float64, scale Scale) *float64 {
+	if v == nil || scale.Identity() {
 		return v
 	}
-	s := scalePow10(*v, exp)
+	s := scale.Apply(*v)
 	return &s
 }
 

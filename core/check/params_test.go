@@ -63,10 +63,10 @@ func TestUnitVocabulariesAgree(t *testing.T) {
 	// through the parameter layer unchanged. Otherwise a datasheet row in that unit could never be
 	// compared against a component carrying it.
 	for _, unit := range []string{classify.UnitOhm, "F", "H", "A", "V"} {
-		base, exp, ok := param.BaseUnit(unit)
-		if !ok || base != unit || exp != 0 {
-			t.Errorf("classify normalizes design values to %q, but param.BaseUnit gives (%q, %d, %v)",
-				unit, base, exp, ok)
+		base, scale, ok := param.BaseUnit(unit)
+		if !ok || base != unit || !scale.Identity() {
+			t.Errorf("classify normalizes design values to %q, but param.BaseUnit gives (%q, %+v, %v)",
+				unit, base, scale, ok)
 		}
 	}
 }

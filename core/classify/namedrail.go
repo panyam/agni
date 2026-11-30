@@ -1,6 +1,8 @@
 package classify
 
 import (
+	"strings"
+
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/internal/netgraph"
 )
@@ -17,7 +19,8 @@ import (
 
 // stampMarkedRails writes AttrDeclaredRole on each net a source-level power mark names and no reader
 // has given a declared role. The marks are a power symbol (a virtual connection, ref "#...", on a
-// power-input pin) and a power port a reader stamps (netgraph.AttrPowerPort). A net whose name reads
+// power-input pin), a power port a reader stamps (netgraph.AttrPowerPort), and a board net that owns
+// plane copper (netgraph.AttrPlaneNet, agni issue 1991). A net whose name reads
 // as ground gets the ground role and every other one gets the rail role, since a power symbol on GND
 // says the net is the return path. A reader that knows its format's role better writes the attribute itself, and
 // this pass leaves that net alone.
@@ -30,11 +33,15 @@ func stampMarkedRails(index map[string]*ir.PartType, components []*ir.Component,
 		comps[c.GetRefDes()] = c
 	}
 	for _, n := range nets {
-		if n.GetAttributes()[AttrDeclaredRole] != "" || !sourceMarksPower(index, comps, n) {
+		if n.GetAttributes()[AttrDeclaredRole] != "" {
+			continue
+		}
+		marked, groundSymbol := sourceMarksPower(index, comps, n)
+		if !marked {
 			continue
 		}
 		role := ir.Role_ROLE_RAIL
-		if v.IsGround(n.GetName()) {
+		if groundSymbol || v.IsGround(n.GetName()) {
 			role = ir.Role_ROLE_GROUND
 		}
 		if n.Attributes == nil {
@@ -45,23 +52,50 @@ func stampMarkedRails(index map[string]*ir.PartType, components []*ir.Component,
 }
 
 // sourceMarksPower reports whether the source draws n as a power net, by a power port or a power
-// symbol.
-func sourceMarksPower(index map[string]*ir.PartType, comps map[string]*ir.Component, n *ir.Net) bool {
-	if n.GetAttributes()[netgraph.AttrPowerPort] == "true" {
-		return true
-	}
+// symbol, or by copper on a board's plane layer. ground reports whether one of those symbols is a ground symbol by its library name.
+func sourceMarksPower(index map[string]*ir.PartType, comps map[string]*ir.Component, n *ir.Net) (marked, ground bool) {
+	marked = n.GetAttributes()[netgraph.AttrPowerPort] == "true" || n.GetAttributes()[netgraph.AttrPlaneNet] == "true"
 	for _, c := range n.GetConnections() {
 		ref := c.GetComponentRef()
 		if len(ref) == 0 || ref[0] != '#' {
 			continue
 		}
-		if c.GetAttributes()["direction"] == "power_in" {
-			return true
+		comp := comps[ref]
+		symbol := c.GetAttributes()["direction"] == "power_in"
+		if !symbol && comp != nil {
+			p := pinOf(index, comp, c.GetPinRef())
+			symbol = p != nil && p.GetDirection() == ir.PinDirection_PIN_DIRECTION_POWER_IN
 		}
-		if comp := comps[ref]; comp != nil {
-			if p := pinOf(index, comp, c.GetPinRef()); p != nil && p.GetDirection() == ir.PinDirection_PIN_DIRECTION_POWER_IN {
-				return true
-			}
+		if !symbol {
+			continue
+		}
+		marked = true
+		if isGroundSymbol(comp) {
+			ground = true
+		}
+	}
+	return marked, ground
+}
+
+// groundSymbols are the ground symbols of KiCad's shipped power library. A KiCad power symbol has no
+// ground type, so its library name is the only thing in the file that says the net is a return path.
+// Reading the name first keeps GND a ground under a lexicon that drops every ground pattern
+// (agni issue 1991).
+var groundSymbols = map[string]bool{
+	"GND": true, "GNDA": true, "GNDD": true, "GNDPWR": true, "GNDREF": true, "GNDS": true,
+	"Earth": true, "Earth_Clean": true, "Earth_Protective": true,
+}
+
+// isGroundSymbol reports whether c is drawn from a ground symbol. The library prefix ("power:") is
+// dropped, so a project that copied the symbol into a library of its own still matches.
+func isGroundSymbol(c *ir.Component) bool {
+	for _, s := range c.GetSections() {
+		name := s.GetPartRef()
+		if i := strings.LastIndexByte(name, ':'); i >= 0 {
+			name = name[i+1:]
+		}
+		if groundSymbols[name] {
+			return true
 		}
 	}
 	return false

@@ -2,6 +2,7 @@ package builtin
 
 import (
 	"context"
+	"slices"
 	"strings"
 
 	"github.com/panyam/agni/core/check"
@@ -53,29 +54,43 @@ func ledPolarityVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 	return vs
 }
 
-// ledTerminals is what the pin roles say about one LED's two ends.
+// ledTerminals is what the pin roles say about one LED's ends. An RGB LED has one anode or one
+// cathode per channel, so each role holds every net its pins sit on (agni issue 1960).
 type ledTerminals struct {
-	anodeNet, cathodeNet string
-	hasAnode, hasCathode bool
+	anodeNets, cathodeNets []string
+	hasAnode, hasCathode   bool
 }
 
-// ledTerminalsOf reads ref's pins by derived role. A pin with RoleUnknown sets neither flag.
+// ledTerminalsOf reads ref's pins by derived role. A pin with RoleUnknown sets neither flag, and a
+// pin on no net adds no net.
 func ledTerminalsOf(m check.Model, ref string) ledTerminals {
 	var t ledTerminals
 	for _, p := range m.Pins() {
 		if p.Component.RefDes != ref {
 			continue
 		}
+		net := m.PinNetName(ref, p.Designator)
 		switch m.PinRole(ref, p.Designator) {
 		case check.RoleAnode:
 			t.hasAnode = true
-			t.anodeNet = m.PinNetName(ref, p.Designator)
+			if net != "" {
+				t.anodeNets = append(t.anodeNets, net)
+			}
 		case check.RoleCathode:
 			t.hasCathode = true
-			t.cathodeNet = m.PinNetName(ref, p.Designator)
+			if net != "" {
+				t.cathodeNets = append(t.cathodeNets, net)
+			}
 		}
 	}
 	return t
+}
+
+// reversed reports whether some anode sits on ground while some cathode sits on a positive rail. One
+// such channel is enough, since that channel can never conduct.
+func (t ledTerminals) reversed(m check.Model) bool {
+	return slices.ContainsFunc(t.anodeNets, m.IsGroundName) &&
+		slices.ContainsFunc(t.cathodeNets, func(n string) bool { return m.IsPowerRailName(n) && !m.IsNegativeRailName(n) })
 }
 
 var ledPolaritySpec = &check.Spec{
@@ -111,9 +126,7 @@ func registerLedReversed() {
 		Reads:      []string{"net.names", "on_net", "pin.role"},
 		Primitives: []string{"pin-role", "traverse", "pattern"},
 		Fn: func(m check.Model, ents map[string]any, _ []any) any {
-			t := ledTerminalsOf(m, ents["component"].(*ir.Component).RefDes)
-			return t.anodeNet != "" && t.cathodeNet != "" &&
-				m.IsGroundName(t.anodeNet) && m.IsPowerRailName(t.cathodeNet) && !m.IsNegativeRailName(t.cathodeNet)
+			return ledTerminalsOf(m, ents["component"].(*ir.Component).RefDes).reversed(m)
 		},
 	})
 }

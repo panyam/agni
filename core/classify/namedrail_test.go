@@ -3,6 +3,7 @@ package classify
 import (
 	"testing"
 
+	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/internal/netgraph"
 )
@@ -51,5 +52,49 @@ func TestStampNetRolesDeclaresWhatAPowerSymbolOrPortNames(t *testing.T) {
 	}
 	if !DeclaresRole(main, ir.Role_ROLE_RAIL) || DeclaresRole(main, ir.Role_ROLE_GROUND) {
 		t.Error("DeclaresRole on MAIN_SUPPLY disagrees with its declared_role attribute")
+	}
+}
+
+// A KiCad GND symbol declares ground by its library name, so a house lexicon that replaces every
+// ground pattern still reads the GND symbol's net as ground and not as a rail (agni issue 1991).
+func TestStampNetRolesReadsAGroundSymbolByItsLibraryName(t *testing.T) {
+	role, err := BuildRoleVocab(&configpb.NamingLexicon{Net: &configpb.NetNameVocab{
+		Ground: &configpb.VocabPatterns{Patterns: []string{`^RETURN$`}, Replace: true},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	symbol := func(ref, part string) *ir.Component {
+		return &ir.Component{RefDes: ref, Sections: []*ir.ComponentSection{{PartRef: part}}}
+	}
+	pwr := func(ref string) *ir.Connection {
+		return &ir.Connection{ComponentRef: ref, PinRef: "1", Attributes: map[string]string{"direction": "power_in"}}
+	}
+	sig := &ir.Connection{ComponentRef: "U1", PinRef: "1"}
+	d := &ir.Design{
+		Components: []*ir.Component{
+			symbol("#PWR01", "power:GND"), symbol("#PWR02", "power:+3V3"),
+			symbol("#PWR03", "house:GNDA"), symbol("#PWR04", "power:GND"),
+		},
+		Nets: []*ir.Net{
+			{Name: "0V", Connections: []*ir.Connection{sig, pwr("#PWR01")}},
+			{Name: "+3V3", Connections: []*ir.Connection{sig, pwr("#PWR02")}},
+			{Name: "AGND", Connections: []*ir.Connection{sig, pwr("#PWR03")}},
+			{Name: "GND", Connections: []*ir.Connection{sig, pwr("#PWR04")}},
+		},
+	}
+	if role.IsGround("GND") || role.IsGround("0V") {
+		t.Fatal("the house lexicon still reads GND or 0V as ground by name, so this test proves nothing")
+	}
+	(&Lexicon{Role: role}).StampNetRoles(d)
+
+	want := map[string]string{"0V": "ground", "+3V3": "rail", "AGND": "ground", "GND": "ground"}
+	if len(d.GetNets()) != len(want) {
+		t.Fatalf("got %d nets, want %d", len(d.GetNets()), len(want))
+	}
+	for _, n := range d.GetNets() {
+		if got := n.GetAttributes()[AttrDeclaredRole]; got != want[n.GetName()] {
+			t.Errorf("%s declared_role = %q, want %q", n.GetName(), got, want[n.GetName()])
+		}
 	}
 }

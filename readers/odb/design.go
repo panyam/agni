@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"github.com/panyam/agni/internal/netgraph"
 	"github.com/panyam/agni/internal/refdes"
 )
 
@@ -111,7 +112,11 @@ func (p *parsedJob) toDesign(src string) *ir.Design {
 		}
 	}
 	sort.Ints(order)
+	planes := p.planeNets()
 	for _, i := range order {
+		if planes[i] {
+			byNet[i].Attributes = map[string]string{netgraph.AttrPlaneNet: "true"}
+		}
 		d.Nets = append(d.Nets, byNet[i])
 	}
 	if len(lib.Parts) > 0 {
@@ -145,6 +150,37 @@ func (p *parsedJob) toDesign(src string) *ir.Design {
 		d.Layers = append(d.Layers, layer)
 	}
 	return d
+}
+
+// planeNets reports, by eda/data net number, each net whose plane subnet (PLN) owns copper on a
+// POWER_GROUND layer of the matrix. The role pass reads such a net as a power net the board states
+// (agni issue 1991). A via's pad also sits on every plane layer it crosses, under the via's own net,
+// so a net's tracks and vias mark nothing. A MIXED layer carries signals beside its pours, so it
+// marks nothing either.
+func (p *parsedJob) planeNets() map[int]bool {
+	plane := map[string]bool{}
+	for _, l := range p.matrix.layers {
+		if l.context == "BOARD" && l.typ == "POWER_GROUND" {
+			plane[strings.ToLower(l.name)] = true
+		}
+	}
+	out := map[int]bool{}
+	if len(plane) == 0 {
+		return out
+	}
+	for i, n := range p.eda.nets {
+		for _, sn := range n.subnets {
+			if sn.typ != "PLN" {
+				continue
+			}
+			for _, f := range sn.fids {
+				if f.typ == 'C' && f.layer >= 0 && f.layer < len(p.eda.layers) && plane[strings.ToLower(p.eda.layers[f.layer])] {
+					out[i] = true
+				}
+			}
+		}
+	}
+	return out
 }
 
 // partLibrary names the library that holds a job's package part types.

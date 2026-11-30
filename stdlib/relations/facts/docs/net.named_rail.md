@@ -3,14 +3,14 @@
 ### What it is
 
 `net.named_rail(net)` yields one row for each net the source marks as a rail. A source marks a rail
-by a power symbol, a power port, a power flag or a declared role, or by a global label on a net whose
+by a power symbol, a power port, a board plane, a power flag or a declared role, or by a global label on a net whose
 name reads as a rail or a ground. A rail the naming lexicon guesses from the name alone holds no row.
 
 ### For hardware engineers
 
 Say a KiCad schematic draws a `+3V3` power symbol, an OrCAD export drops a `P5V` power port, and an
-IPC-2581 file puts `N$17` in its POWER net class. Each one is a rail the designer drew as a rail, and
-each holds a row here. A signal drawn with a global label, such as `DATA0`, holds none. `bulk-cap`
+IPC-2581 file puts `N$17` in its POWER net class. An Allegro board gives `VDD_CORE` a plane of its
+own (agni issue 1991). Each one is a rail the designer drew as a rail, and each holds a row here. A signal drawn with a global label, such as `DATA0`, holds none. `bulk-cap`
 judges these nets and leaves the rest alone (agni issues 426 and 1958).
 
 ### For software engineers
