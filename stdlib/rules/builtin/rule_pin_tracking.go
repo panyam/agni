@@ -129,19 +129,18 @@ type pinTracking struct {
 // tracking bound as "0.5 V", another as "100mV"), so rejecting everything but a bare "V" would
 // silently drop the millivolt half of the evidence.
 func differenceInVolts(rel *parampb.PinRelation) (*parampb.RangeValue, bool) {
-	base, exp, ok := param.BaseUnit(rel.GetUnit())
+	base, scale, ok := param.BaseUnit(rel.GetUnit())
 	if !ok || base != "V" {
 		return nil, false
 	}
-	scale := math.Pow(10, float64(exp))
 	d := rel.GetDifference()
 	out := &parampb.RangeValue{}
 	if d.Min != nil {
-		v := d.GetMin() * scale
+		v := scale.Apply(d.GetMin())
 		out.Min = &v
 	}
 	if d.Max != nil {
-		v := d.GetMax() * scale
+		v := scale.Apply(d.GetMax())
 		out.Max = &v
 	}
 	return out, true

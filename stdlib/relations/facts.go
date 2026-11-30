@@ -2,7 +2,6 @@ package relations
 
 import (
 	"fmt"
-	"math"
 	"sort"
 	"strconv"
 	"strings"
@@ -526,17 +525,16 @@ func specParamPinRelationRows(mpn string, spec *parampb.PartSpec) []facts.Row {
 			Conditions: conditionsText(r.GetConditions()),
 			Cites:      cite(check.RelationCitation(spec, r)),
 		}
-		if base, exp, ok := param.BaseUnit(r.GetUnit()); ok {
-			scale := math.Pow(10, float64(exp))
+		if base, scale, ok := param.BaseUnit(r.GetUnit()); ok {
 			f.BaseUnit = base
 			// BOTH bounds reduce together, as in specParamRangeRows.
 			if d := r.GetDifference(); d != nil {
 				if d.Min != nil {
-					v := d.GetMin() * scale
+					v := scale.Apply(d.GetMin())
 					f.Min = &v
 				}
 				if d.Max != nil {
-					v := d.GetMax() * scale
+					v := scale.Apply(d.GetMax())
 					f.Num = &v
 				}
 			}

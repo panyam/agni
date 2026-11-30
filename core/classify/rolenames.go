@@ -212,9 +212,10 @@ func defaultLexicon() *configpb.NamingLexicon {
 			Drain:  vp(`^D$`, `^DRAIN$`, `^DRN$`),
 			// exposedPad matches a package's exposed thermal pad, whole-name anchored (agni 935).
 			ExposedPad: vp(`^(EP|EPAD|EXP|PAD|EXPOSED_?PAD|THERMAL_?PAD)$`),
-			// Diode polarity, whole-name anchored, because CLKA must not read as an anode.
-			Anode:   vp(`^(A|AN|ANODE|\+)$`),
-			Cathode: vp(`^(K|C|KATHODE|CATHODE|CAT|-)$`),
+			// Diode polarity, whole-name anchored, because CLKA must not read as an anode. An RGB LED
+			// names its per-channel anodes RA, GA, BA or its cathodes RK, GK, BK (agni 1960).
+			Anode:   vp(`^(A|AN|ANODE|\+)$`, `^[RGB]A$`),
+			Cathode: vp(`^(K|C|KATHODE|CATHODE|CAT|-)$`, `^[RGB]K$`),
 			// A regulator's own pins, with an optional prefix and bank number (SW1, FB2, BUCK1_FB).
 			Feedback:  vp(`(^|_)(FB|VFB|FEEDBACK|VSENSE|SENSE|SNS)[0-9]*$`),
 			Switching: vp(`(^|_)(SW|BOOT|PHASE|LX)[0-9]*$`),

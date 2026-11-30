@@ -146,3 +146,35 @@ func TestPinNetConflictStillFiresOnRealRefDes(t *testing.T) {
 		})
 	}
 }
+
+// An RGB LED names a cathode per channel (RK, GK, BK) on a common-anode part, or an anode per channel
+// (RA, GA, BA) on a common-cathode one. Each reads by its roles rather than as not-considered, and a
+// reversed channel fails the part (agni issue 1960).
+func TestLedPolarityReadsAnRGBLEDByChannel(t *testing.T) {
+	pin := func(des, name string) *ir.Pin {
+		return &ir.Pin{Designator: des, Name: name, Direction: ir.PinDirection_PIN_DIRECTION_PASSIVE}
+	}
+	anodeCommon := &ir.PartType{Name: "LED_RGB_CA", Pins: []*ir.Pin{pin("1", "A"), pin("2", "RK"), pin("3", "GK"), pin("4", "BK")}}
+	cathodeCommon := &ir.PartType{Name: "LED_RGB_CC", Pins: []*ir.Pin{pin("1", "RA"), pin("2", "GA"), pin("3", "BA"), pin("4", "K")}}
+	comp := func(ref, part string) *ir.Component {
+		return &ir.Component{RefDes: ref, Prov: &ir.Provenance{SourceFile: "t"},
+			Sections: []*ir.ComponentSection{{PartRef: part, LibraryRef: "lib"}}}
+	}
+	d := &ir.Design{
+		Libraries:  []*ir.PartLibrary{{Name: "lib", Parts: []*ir.PartType{anodeCommon, cathodeCommon}}},
+		Components: []*ir.Component{comp("LED5", "LED_RGB_CA"), comp("LED6", "LED_RGB_CA"), comp("LED7", "LED_RGB_CC")},
+		Nets: []*ir.Net{
+			tnet("+3V3", "LED5.1", "LED6.3"),
+			tnet("GND", "LED6.1", "LED7.4"),
+			tnet("R_DRV", "LED5.2", "LED6.2", "LED7.1"),
+			tnet("G_DRV", "LED5.3", "LED7.2"),
+			tnet("B_DRV", "LED5.4", "LED6.4", "LED7.3"),
+		},
+	}
+	for ref, want := range map[string]check.Outcome{"LED5": check.Pass, "LED6": check.Fail, "LED7": check.Pass} {
+		v := ruleVerdictOn(ledPolarity, d, ref)
+		if v == nil || v.Outcome != want {
+			t.Errorf("%s: verdict %+v, want %s", ref, v, want)
+		}
+	}
+}
