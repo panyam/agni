@@ -9,15 +9,15 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-11-29, at `38d714a1`.
+Last pruned 2026-11-30, at `79c9836a`.
 
 ## At a glance
 
-**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 31 of
-40 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
-verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`. It last ran on 2026-11-29
-on PR 1952's branch, with every audited verdict matching (Glasgow 278 of 278, Jetson 602 of 602).
-PRs 1955, 1959, 1961 and 1969 merged since, so run it again before the next audit claim. It also
+**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 33 of
+44 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
+verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`. It last ran on 2026-11-30
+at `79c9836a`, after PR 1975, with every audited verdict matching and no false positive. It audits
+`check --verdicts` only, so a checklist item's outcome is outside it (#1974). It also
 holds the KiCad-mirrored rules to kicad-cli ERC and DRC (#1932). The oracles are
 `cmd/agni/testdata/verdict-audit/*.kicad.oracle`, and `hack/kicad_oracle.sh` regenerates them.
 Each disagreement needs an audit row or a line in `*.kicad-differences.tsv`. Every verdict the demo videos show (`verdict-audit/demo-shots.yaml`, #1933) needs an audit row too. `TestVerdictAuditServerParity` holds a
@@ -62,7 +62,9 @@ release.
 
 ## Open, ranked
 
-Mission #1708's queue, by `~/.claude/skills/retriage/queue.sh`. Next are #1954 and #1957, both P2.
+Mission #1708's queue, by `~/.claude/skills/retriage/queue.sh`. Next are #1954 and #1974, both P2.
+#1974 holds the checklist items that still pass with no judged subject, after PR 1975 fixed the
+judged-nobody case (#1967). #1957 documents the step-down helpers.
 #1953 holds the audit's residue: missed ESD findings, the name-based `power_in` stamp, and three
 twin or name gaps. #1944 holds what #88 left, verdicts a lossy read stops stating without saying
 so. #1964 shares its cause, a missing fact read as false.
@@ -77,15 +79,11 @@ derived question goes in `stdlib/lib` before it becomes a Go relation.
 issue 541 half-settled it), the `Witness.Statement` row that asks for a ticket, and the
 `agni version` row whose trigger is "never".
 
-One item is gated, #681.
+One item is gated, #681. Outside the mission, #1972 (P2) holds a byte budget for `agni serve`'s
+design cache and refusals in place of an OOM kill. PR 1973 (#1966) already stopped a listing from
+unpacking archives and bounded the archive caches, and added `agni serve --pprof`.
 
 ## Worth knowing before the next change
-
-- **Recheck jaala v0.1.110's root hash once the proxy serves it.** PR 1969 fetched it with
-  `GOPROXY=direct`, against CONTRIBUTING.md's rule, because proxy.golang.org answered 404. The three
-  frontends' go.sum lines match sum.golang.org. Compare the root's line with
-  `curl -s https://sum.golang.org/lookup/github.com/panyam/jaala@v0.1.110`, and delete this item
-  when they match.
 
 - **`reverse-blocking.undecided.kicad_sch` is the only fixture that reaches an inconclusive
   finding.** It is a barrel jack feeding an MCU through a P-FET, and `reverse-blocking-absent` cannot

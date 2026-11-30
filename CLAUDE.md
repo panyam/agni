@@ -47,7 +47,8 @@ These hold the detail. Each loads when a session reads files in its directory.
 - `service`, `internal/projects`: snapshots, tier resolution, caches, descriptors.
 - `mountset`: runtime mounts, lazy GitHub mounts past the cap, host paths.
 - `core/check`, `core/classify`, `core/ident`, `core/query`, `core/facts`, `core/report`,
-  `core/timing`: engine rules, classes, identifiers, datalog, reports, measuring.
+  `core/review`, `core/timing`: engine rules, classes, identifiers, datalog, reports, checklist
+  outcomes, measuring.
 - `readers` and each reader under it, `internal/sexpr`: per-format traps and oracles.
 - `web`, `web/browser`, `internal/wasmengine`, `internal/webbundle`: viewer, walks, browser engine.
 - `internal/mcpserver`, `intake`, `datasheet`, `protos`, `clients`, `examples`, `docsite`,

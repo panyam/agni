@@ -35,6 +35,7 @@ This file covers building, testing and previewing the docsite, its figures, and 
 - **Editing any tracked file inside a fixture restamps every capture over it.** `examples/tutorial-project` has 61 such captures, and `cmd/agni/testdata/conformance` has 25. Commit the fixture edit, then run `make tutorial-runs`, then check that the diff holds stamp lines alone.
 - Adding a file to `examples/common/boards` restamps 11 captures. `tutorial-runs-check` refuses an untracked file there, so commit it before `make tutorial-runs` (agni 1352).
 - A fixture under `tools/samples/` has nothing tracked, so its captures hash `hack/samples.pin` instead (agni 682).
+- **Reproduce a capture by hand in a scratch copy of its fixture.** A spec's `fetched_into` folder can hold a tracked file. `examples/jetson-project/boards/jetson/design.yaml` is one, and copying or linking the sample over it replaces that file.
 
 ## Naming flags in prose
 
