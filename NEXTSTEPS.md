@@ -9,14 +9,15 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-11-29, at `76945924`.
+Last pruned 2026-11-29, at `38d714a1`.
 
 ## At a glance
 
-**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 27 of
-37 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
+**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 31 of
+40 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
 verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`. It last ran on 2026-11-29
-on PR 1952's branch, with every audited verdict matching (Glasgow 278 of 278, Jetson 602 of 602). It also
+on PR 1952's branch, with every audited verdict matching (Glasgow 278 of 278, Jetson 602 of 602).
+PRs 1955, 1959, 1961 and 1969 merged since, so run it again before the next audit claim. It also
 holds the KiCad-mirrored rules to kicad-cli ERC and DRC (#1932). The oracles are
 `cmd/agni/testdata/verdict-audit/*.kicad.oracle`, and `hack/kicad_oracle.sh` regenerates them.
 Each disagreement needs an audit row or a line in `*.kicad-differences.tsv`. Every verdict the demo videos show (`verdict-audit/demo-shots.yaml`, #1933) needs an audit row too. `TestVerdictAuditServerParity` holds a
@@ -51,16 +52,20 @@ release.
   before it closes.
 - **Other missions.** #1611 (markup, starts at #1612 and #1613), and two whose first ticket
   writes the exercise: #1709 (#1713; #1935 shipped `dl/bus-lines-swapped`, and #1948 is its UART sibling) and #1711 (#1715, which needs a datasheet PDF agni-samples
-  may carry). #1710 has its exercise now, at 1 of 11, next #134.
+  may carry). #1710 has its exercise now, at 3 of 13, next #134.
+- **The circuit shapes move from Go into Datalog** (#1956, under #1709). The verdict audit's step-down
+  helpers (`NothingToProtect`, `UnfittedConnectors` and the rest) live in `core/check` today.
+  `agni query --why-not` (PR 1969, jaala v0.1.110) shipped first, so a ported shape can be debugged.
+  #1963 (run jaala's `Lint`) and #1964 (`reader.supplies` and a `dnp` capability) come next, then
+  #1956. #1957 documents today's helpers under #1708.
   `make exercise-formats` exits 1 at `b8ba5401`, because royalblue54L-feather does not read (#681).
 
 ## Open, ranked
 
-Mission #1708's queue, by `~/.claude/skills/retriage/queue.sh`. Next are #426, then #769 and #1113.
-PR 1952 closed #159 (a convention-bound checklist item reads `needs-config`) and #163 (rules gate
-on part class before pin direction). #1953 holds the audit's residue: missed ESD findings, the
-name-based `power_in` stamp, and three twin or name gaps. #1944 holds what #88 left, verdicts a
-lossy read stops stating without saying so.
+Mission #1708's queue, by `~/.claude/skills/retriage/queue.sh`. Next are #1954 and #1957, both P2.
+#1953 holds the audit's residue: missed ESD findings, the name-based `power_in` stamp, and three
+twin or name gaps. #1944 holds what #88 left, verdicts a lossy read stops stating without saying
+so. #1964 shares its cause, a missing fact read as false.
 
 Later work is #370 then
 #373, #380, #456, #374, #716 and #739 (read a Datalog-derived relation from Go). The query language
@@ -75,6 +80,12 @@ issue 541 half-settled it), the `Witness.Statement` row that asks for a ticket, 
 One item is gated, #681.
 
 ## Worth knowing before the next change
+
+- **Recheck jaala v0.1.110's root hash once the proxy serves it.** PR 1969 fetched it with
+  `GOPROXY=direct`, against CONTRIBUTING.md's rule, because proxy.golang.org answered 404. The three
+  frontends' go.sum lines match sum.golang.org. Compare the root's line with
+  `curl -s https://sum.golang.org/lookup/github.com/panyam/jaala@v0.1.110`, and delete this item
+  when they match.
 
 - **`reverse-blocking.undecided.kicad_sch` is the only fixture that reaches an inconclusive
   finding.** It is a barrel jack feeding an MCU through a P-FET, and `reverse-blocking-absent` cannot

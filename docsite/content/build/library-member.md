@@ -57,6 +57,11 @@ Four conventions hold for every member.
   `net.has_test_point(...)`. A member whose name starts with `_` is private to its module and gets no
   path.
 
+Say a member answers nothing for a net you expected it to hold for. Bind the net in a query and add
+`--why-not`. The answer follows the call into the member's rule and names the clause that refused
+the net, one level per member, three deep (see
+[Querying](../../guide/querying/#see-why-an-answer-is-empty-why-not)).
+
 ## Its page
 
 Every member has a reference page, written in `stdlib/lib/docs/<path>.md` from
