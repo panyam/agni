@@ -1,16 +1,26 @@
-#agni-run 7242b37fbdaeda22
+#agni-run 761d953f736168f5
 #agni-step
 verdicts, joined by rule and subject:
   ours 272, theirs 264
-  changed outcome  3
-  ours only        33
-  theirs only      25
+  changed outcome  5
+  ours only        8
+  theirs only      0
+  across a rename  25
 
 changed outcome (theirs -> ours):
   floating-input:(net:I2C_SCL)  pass -> not-considered
+  gateway/signal-net-naming:(net:CLK_IN)  fail -> pass
+  gateway/signal-net-naming:(net:CLK_OUT)  fail -> pass
   i2c-pull-up:(net:I2C_SCL)  fail -> pass
   i2c-pull-up:(net:I2C_SDA)  fail -> pass
 
-judged by theirs only (a subject ours no longer judges):
-  annular-width:(net:XTAL_IN)  pass
-  annular-width:(net:XTAL_OUT)  pass
+judged by ours only:
+  i2c-pull-up-split-rail:(net:I2C_SCL)  pass
+  i2c-pull-up-split-rail:(net:I2C_SDA)  pass
+  i2c-redundant-pull-up:(net:I2C_SCL)  pass
+  i2c-redundant-pull-up:(net:I2C_SDA)  pass
+  unannotated-components:(component:R4)  pass
+  unannotated-components:(component:R5)  pass
+  unconnected-component:(component:R4)  pass
+  unconnected-component:(component:R5)  pass
+

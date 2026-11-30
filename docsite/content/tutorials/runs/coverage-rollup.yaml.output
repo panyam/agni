@@ -1,17 +1,15 @@
-#agni-run e34adebd1d338e1a
+#agni-run 1042f50658c66210
 # Review coverage: Jetson baseboard design review
 
 Design: `boards/jetson`
 
-**14 of 15 covered**, **13 answered** (7 pass, 5 fail, 1 n/a; 1 not-automated)
-
-Of the covered: 0 provisional (awaiting datasheet data), 0 needs-design-intent (awaiting a declaration), 0 needs-data (awaiting a datasheet seed), 0 inconclusive (the check ran and could not decide), 1 computed-n/a
+**14 of 15 covered**, **13 answered** (8 pass, 5 fail, 1 n/a; 1 not-automated)
 
 | Area | Covered | Pass | Fail | Provisional | Needs-intent | Needs-data | Inconclusive | Computed-n/a | N/A | Not-automated |
 |------|---------|------|------|-------------|--------------|------------|--------------|--------------|-----|---------------|
-| Power | 5/5 | 2 | 2 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
+| Power | 5/5 | 3 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Interfaces | 4/4 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | House style | 2/3 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | Board | 1/1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Architecture | 2/2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | 14/15 | 7 | 5 | 0 | 0 | 0 | 0 | 1 | 1 | 1 |
+| **Total** | 14/15 | 8 | 5 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
