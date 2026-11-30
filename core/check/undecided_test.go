@@ -42,8 +42,8 @@ func TestTheGateNamesTheNetsItCannotDecide(t *testing.T) {
 	if !got["BUS"] || len(got) != 1 {
 		t.Fatalf("undecided = %v, want BUS alone", got)
 	}
-	if !strings.Contains(msg, "1 net") {
-		t.Errorf("message %q does not count the undecided net", msg)
+	if !strings.Contains(msg, "1 net") || !strings.Contains(msg, "(BUS)") {
+		t.Errorf("message %q does not count and name the undecided net", msg)
 	}
 	if got, _ := undecidedNets(t, twoPinInputNets(&LostSelection{Roles: in, MinPins: 2})); len(got) != 0 {
 		t.Errorf("a selection that restates BUS also named %v as undecided", got)

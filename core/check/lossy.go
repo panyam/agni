@@ -50,8 +50,12 @@ type LostSelection struct {
 // held and the lossy read cannot confirm (agni issue 1984).
 const UndecidedRole = "undecided"
 
-// maxUndecided caps the nets the gate's finding lists. The message still counts them all.
-const maxUndecided = 50
+// maxUndecided caps the nets the gate's finding lists as context, and maxUndecidedShown the names
+// its message prints. The message still counts them all.
+const (
+	maxUndecided      = 50
+	maxUndecidedShown = 5
+)
 
 // lostNets returns an inconclusive verdict for each net a lost pin joined that r's selection could
 // have held and r's verdicts leave out (agni issue 1981). It applies to a rule whose subject is one
@@ -148,7 +152,15 @@ func (p *pinLoss) undecidedFinding(f Finding, nets []string) Finding {
 	if len(nets) == 1 {
 		word, verb = "net", "is"
 	}
-	f.Message += fmt.Sprintf("; %d %s a lost pin may have brought into this rule's selection %s not stated, since the read cannot tell which pin landed where", len(nets), word, verb)
+	shown := nets
+	if len(shown) > maxUndecidedShown {
+		shown = shown[:maxUndecidedShown]
+	}
+	names := strings.Join(shown, ", ")
+	if more := len(nets) - len(shown); more > 0 {
+		names += fmt.Sprintf(" and %d more", more)
+	}
+	f.Message += fmt.Sprintf("; %d %s a lost pin may have brought into this rule's selection %s not stated (%s), since the read cannot tell which pin landed where", len(nets), word, verb, names)
 	for i, name := range nets {
 		if i == maxUndecided {
 			break
