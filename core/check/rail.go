@@ -6,23 +6,21 @@ import (
 	"github.com/panyam/agni/internal/netgraph"
 )
 
-// MarksNamedRail reports whether the source marks n as a named rail by any channel a reader writes
-// (agni issue 426). The channels are a power symbol (a virtual power_in connection), a power flag
-// (power_driven), a by-name rail connection (global, or external on a partial read), and a role the
-// source declares outright (IPC-2581's netClass POWER, as declared_role rail). A rail-like NAME is
-// not a mark, since the lexicon guesses it rather than the source saying it.
+// MarksNamedRail reports whether the source marks n as a named rail (agni issues 426, 1958). Three
+// marks count. The source declares the net a rail or a ground (classify.AttrDeclaredRole, which a
+// reader writes from its own format and the role pass writes from a power symbol or power port). A
+// power flag marks it fed (power_driven). Or a global label joins it by name and the name reads as a
+// rail, as MNT Reform's VIN does. A rail-like name alone is not a mark, since the lexicon guesses it
+// rather than the source saying it. A global label alone is not one either, since a signal net can
+// carry one (agni issue 1252).
 func MarksNamedRail(m Model, n *ir.Net) bool {
 	a := n.GetAttributes()
-	if a[netgraph.AttrGlobal] == "true" || a[netgraph.AttrExternal] == "true" || a[netgraph.AttrPowerDriven] == "true" ||
-		a[classify.AttrDeclaredRole] == classify.RoleToken(ir.Role_ROLE_RAIL) {
+	if classify.DeclaresRole(n, ir.Role_ROLE_RAIL) || classify.DeclaresRole(n, ir.Role_ROLE_GROUND) ||
+		a[netgraph.AttrPowerDriven] == "true" {
 		return true
 	}
-	for _, c := range n.GetConnections() {
-		if IsVirtualRef(c.GetComponentRef()) && ConnDir(m, c) == ir.PinDirection_PIN_DIRECTION_POWER_IN {
-			return true
-		}
-	}
-	return false
+	byName := a[netgraph.AttrGlobal] == "true" || a[netgraph.AttrExternal] == "true"
+	return byName && (m.IsRailNet(n) || m.IsGroundNet(n))
 }
 
 // NamesRails reports whether any net in m carries a named-rail mark (see MarksNamedRail). It answers
