@@ -1550,9 +1550,13 @@ type ReviewItem struct {
 	Findings []*Finding `protobuf:"bytes,5,rep,name=findings,proto3" json:"findings,omitempty"` // the rule firings that made the item fail
 	// The datasheet facts this item needed and did not find, when outcome is needs-data.
 	// Empty for every other outcome.
-	Unmet         []*UnmetDependency `protobuf:"bytes,6,rep,name=unmet,proto3" json:"unmet,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Unmet []*UnmetDependency `protobuf:"bytes,6,rep,name=unmet,proto3" json:"unmet,omitempty"`
+	// verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+	// id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+	// not-automated item. Two review documents join on it item by item (agni issue 1977).
+	VerdictOutcomes []*VerdictOutcome `protobuf:"bytes,7,rep,name=verdict_outcomes,json=verdictOutcomes,proto3" json:"verdict_outcomes,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ReviewItem) Reset() {
@@ -1623,6 +1627,13 @@ func (x *ReviewItem) GetFindings() []*Finding {
 func (x *ReviewItem) GetUnmet() []*UnmetDependency {
 	if x != nil {
 		return x.Unmet
+	}
+	return nil
+}
+
+func (x *ReviewItem) GetVerdictOutcomes() []*VerdictOutcome {
+	if x != nil {
+		return x.VerdictOutcomes
 	}
 	return nil
 }
@@ -2828,7 +2839,7 @@ const file_agni_v1_checks_checks_proto_rawDesc = "" +
 	"\x0fManifestPresent\x12\x14\n" +
 	"\x05class\x18\x01 \x01(\tR\x05class\"+\n" +
 	"\rManifestScope\x12\x1a\n" +
-	"\bprofiles\x18\x01 \x03(\tR\bprofiles\"\xcc\x01\n" +
+	"\bprofiles\x18\x01 \x03(\tR\bprofiles\"\x97\x02\n" +
 	"\n" +
 	"ReviewItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
@@ -2836,7 +2847,8 @@ const file_agni_v1_checks_checks_proto_rawDesc = "" +
 	"\aoutcome\x18\x03 \x01(\tR\aoutcome\x12\x12\n" +
 	"\x04note\x18\x04 \x01(\tR\x04note\x123\n" +
 	"\bfindings\x18\x05 \x03(\v2\x17.agni.v1.checks.FindingR\bfindings\x125\n" +
-	"\x05unmet\x18\x06 \x03(\v2\x1f.agni.v1.checks.UnmetDependencyR\x05unmet\"e\n" +
+	"\x05unmet\x18\x06 \x03(\v2\x1f.agni.v1.checks.UnmetDependencyR\x05unmet\x12I\n" +
+	"\x10verdict_outcomes\x18\a \x03(\v2\x1e.agni.v1.checks.VerdictOutcomeR\x0fverdictOutcomes\"e\n" +
 	"\bWorkItem\x12?\n" +
 	"\n" +
 	"dependency\x18\x01 \x01(\v2\x1f.agni.v1.checks.UnmetDependencyR\n" +
@@ -2999,29 +3011,30 @@ var file_agni_v1_checks_checks_proto_depIdxs = []int32{
 	14, // 19: agni.v1.checks.ItemBinding.external:type_name -> agni.v1.checks.ManifestExternal
 	5,  // 20: agni.v1.checks.ReviewItem.findings:type_name -> agni.v1.checks.Finding
 	20, // 21: agni.v1.checks.ReviewItem.unmet:type_name -> agni.v1.checks.UnmetDependency
-	20, // 22: agni.v1.checks.WorkItem.dependency:type_name -> agni.v1.checks.UnmetDependency
-	18, // 23: agni.v1.checks.ReviewArea.items:type_name -> agni.v1.checks.ReviewItem
-	26, // 24: agni.v1.checks.CheckResults.meta:type_name -> agni.v1.checks.ResultsMeta
-	27, // 25: agni.v1.checks.CheckResults.design:type_name -> agni.v1.checks.DesignRef
-	28, // 26: agni.v1.checks.CheckResults.run:type_name -> agni.v1.checks.RunConfig
-	30, // 27: agni.v1.checks.CheckResults.catalog:type_name -> agni.v1.checks.RuleRecord
-	29, // 28: agni.v1.checks.CheckResults.skipped:type_name -> agni.v1.checks.SkippedRule
-	5,  // 29: agni.v1.checks.CheckResults.findings:type_name -> agni.v1.checks.Finding
-	21, // 30: agni.v1.checks.CheckResults.areas:type_name -> agni.v1.checks.ReviewArea
-	24, // 31: agni.v1.checks.CheckResults.import_summary:type_name -> agni.v1.checks.ImportSummary
-	10, // 32: agni.v1.checks.CheckResults.manifest_snapshot:type_name -> agni.v1.checks.ReviewManifest
-	23, // 33: agni.v1.checks.CheckResults.verdict_outcomes:type_name -> agni.v1.checks.VerdictOutcome
-	1,  // 34: agni.v1.checks.VerdictOutcome.outcome:type_name -> agni.v1.checks.Outcome
-	25, // 35: agni.v1.checks.ImportSummary.unjoined:type_name -> agni.v1.checks.UnjoinedReason
-	35, // 36: agni.v1.checks.DesignRef.unexpanded_hierarchy:type_name -> agni.v1.ir.UnexpandedHierarchy
-	33, // 37: agni.v1.checks.RuleRecord.tags:type_name -> agni.v1.checks.RuleRecord.TagsEntry
-	32, // 38: agni.v1.checks.CheckReport.SeveritySection.rules:type_name -> agni.v1.checks.CheckReport.RuleGroup
-	5,  // 39: agni.v1.checks.CheckReport.RuleGroup.findings:type_name -> agni.v1.checks.Finding
-	40, // [40:40] is the sub-list for method output_type
-	40, // [40:40] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	23, // 22: agni.v1.checks.ReviewItem.verdict_outcomes:type_name -> agni.v1.checks.VerdictOutcome
+	20, // 23: agni.v1.checks.WorkItem.dependency:type_name -> agni.v1.checks.UnmetDependency
+	18, // 24: agni.v1.checks.ReviewArea.items:type_name -> agni.v1.checks.ReviewItem
+	26, // 25: agni.v1.checks.CheckResults.meta:type_name -> agni.v1.checks.ResultsMeta
+	27, // 26: agni.v1.checks.CheckResults.design:type_name -> agni.v1.checks.DesignRef
+	28, // 27: agni.v1.checks.CheckResults.run:type_name -> agni.v1.checks.RunConfig
+	30, // 28: agni.v1.checks.CheckResults.catalog:type_name -> agni.v1.checks.RuleRecord
+	29, // 29: agni.v1.checks.CheckResults.skipped:type_name -> agni.v1.checks.SkippedRule
+	5,  // 30: agni.v1.checks.CheckResults.findings:type_name -> agni.v1.checks.Finding
+	21, // 31: agni.v1.checks.CheckResults.areas:type_name -> agni.v1.checks.ReviewArea
+	24, // 32: agni.v1.checks.CheckResults.import_summary:type_name -> agni.v1.checks.ImportSummary
+	10, // 33: agni.v1.checks.CheckResults.manifest_snapshot:type_name -> agni.v1.checks.ReviewManifest
+	23, // 34: agni.v1.checks.CheckResults.verdict_outcomes:type_name -> agni.v1.checks.VerdictOutcome
+	1,  // 35: agni.v1.checks.VerdictOutcome.outcome:type_name -> agni.v1.checks.Outcome
+	25, // 36: agni.v1.checks.ImportSummary.unjoined:type_name -> agni.v1.checks.UnjoinedReason
+	35, // 37: agni.v1.checks.DesignRef.unexpanded_hierarchy:type_name -> agni.v1.ir.UnexpandedHierarchy
+	33, // 38: agni.v1.checks.RuleRecord.tags:type_name -> agni.v1.checks.RuleRecord.TagsEntry
+	32, // 39: agni.v1.checks.CheckReport.SeveritySection.rules:type_name -> agni.v1.checks.CheckReport.RuleGroup
+	5,  // 40: agni.v1.checks.CheckReport.RuleGroup.findings:type_name -> agni.v1.checks.Finding
+	41, // [41:41] is the sub-list for method output_type
+	41, // [41:41] is the sub-list for method input_type
+	41, // [41:41] is the sub-list for extension type_name
+	41, // [41:41] is the sub-list for extension extendee
+	0,  // [0:41] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_checks_checks_proto_init() }

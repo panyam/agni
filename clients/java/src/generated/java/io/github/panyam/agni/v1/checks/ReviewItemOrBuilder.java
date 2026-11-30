@@ -174,4 +174,58 @@ public interface ReviewItemOrBuilder extends
    */
   io.github.panyam.agni.v1.checks.UnmetDependencyOrBuilder getUnmetOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+   * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+   * not-automated item. Two review documents join on it item by item (agni issue 1977).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.checks.VerdictOutcome> 
+      getVerdictOutcomesList();
+  /**
+   * <pre>
+   * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+   * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+   * not-automated item. Two review documents join on it item by item (agni issue 1977).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+   */
+  io.github.panyam.agni.v1.checks.VerdictOutcome getVerdictOutcomes(int index);
+  /**
+   * <pre>
+   * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+   * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+   * not-automated item. Two review documents join on it item by item (agni issue 1977).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+   */
+  int getVerdictOutcomesCount();
+  /**
+   * <pre>
+   * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+   * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+   * not-automated item. Two review documents join on it item by item (agni issue 1977).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder> 
+      getVerdictOutcomesOrBuilderList();
+  /**
+   * <pre>
+   * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+   * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+   * not-automated item. Two review documents join on it item by item (agni issue 1977).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+   */
+  io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder getVerdictOutcomesOrBuilder(
+      int index);
 }

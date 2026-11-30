@@ -5,6 +5,7 @@ import (
 	"github.com/panyam/goapplib/storage/mounts"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 
@@ -488,4 +489,43 @@ func TestCreateReviewOverlayIsPerRequest(t *testing.T) {
 		}
 	}
 	wg.Wait()
+}
+
+// A review document records what each item's rules judged, so two reviews can be joined item by item
+// (agni issue 1977). b1 binds track-width, which states its considered set, and fails on the fires
+// board. 196 has no binding, so no rule ran and it carries nothing.
+func TestCreateReviewRecordsEachItemsVerdicts(t *testing.T) {
+	svc := newReviewSvc()
+	resp, err := svc.CreateReview(context.Background(), &webapi.CreateReviewRequest{
+		Manifest: fixtureManifest(t, "review/mini.yaml"),
+		Snapshot: ingestWith(t, svc.Snapshots(), &webapi.Snapshot{Uri: "mount://m/review/can-broken.edn", BoardUri: "mount://m/conformance/drc.fires.kicad_pcb"}),
+	})
+	if err != nil {
+		t.Fatalf("CreateReview: %v", err)
+	}
+	items := map[string]*checkspb.ReviewItem{}
+	for _, a := range resp.GetResults().GetAreas() {
+		for _, it := range a.GetItems() {
+			items[it.GetId()] = it
+		}
+	}
+	b1 := items["b1"].GetVerdictOutcomes()
+	if len(b1) == 0 {
+		t.Fatal("b1 ran track-width and its item carries no verdict outcome")
+	}
+	fails := 0
+	for _, v := range b1 {
+		if !strings.HasPrefix(v.GetId(), "track-width:(") {
+			t.Errorf("b1 outcome %q is not a track-width verdict id", v.GetId())
+		}
+		if v.GetOutcome() == checkspb.Outcome_OUTCOME_FAIL {
+			fails++
+		}
+	}
+	if fails == 0 {
+		t.Errorf("b1 failed, and none of its %d verdict outcomes is a fail", len(b1))
+	}
+	if n := len(items["196"].GetVerdictOutcomes()); n != 0 {
+		t.Errorf("196 has no binding and carries %d verdict outcomes", n)
+	}
 }

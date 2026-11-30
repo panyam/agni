@@ -5791,6 +5791,9 @@ impl serde::Serialize for ReviewItem {
         if !self.unmet.is_empty() {
             len += 1;
         }
+        if !self.verdict_outcomes.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.checks.ReviewItem", len)?;
         if !self.id.is_empty() {
             struct_ser.serialize_field("id", &self.id)?;
@@ -5810,6 +5813,9 @@ impl serde::Serialize for ReviewItem {
         if !self.unmet.is_empty() {
             struct_ser.serialize_field("unmet", &self.unmet)?;
         }
+        if !self.verdict_outcomes.is_empty() {
+            struct_ser.serialize_field("verdictOutcomes", &self.verdict_outcomes)?;
+        }
         struct_ser.end()
     }
 }
@@ -5826,6 +5832,8 @@ impl<'de> serde::Deserialize<'de> for ReviewItem {
             "note",
             "findings",
             "unmet",
+            "verdict_outcomes",
+            "verdictOutcomes",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -5836,6 +5844,7 @@ impl<'de> serde::Deserialize<'de> for ReviewItem {
             Note,
             Findings,
             Unmet,
+            VerdictOutcomes,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -5863,6 +5872,7 @@ impl<'de> serde::Deserialize<'de> for ReviewItem {
                             "note" => Ok(GeneratedField::Note),
                             "findings" => Ok(GeneratedField::Findings),
                             "unmet" => Ok(GeneratedField::Unmet),
+                            "verdictOutcomes" | "verdict_outcomes" => Ok(GeneratedField::VerdictOutcomes),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -5888,6 +5898,7 @@ impl<'de> serde::Deserialize<'de> for ReviewItem {
                 let mut note__ = None;
                 let mut findings__ = None;
                 let mut unmet__ = None;
+                let mut verdict_outcomes__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -5926,6 +5937,12 @@ impl<'de> serde::Deserialize<'de> for ReviewItem {
                             }
                             unmet__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::VerdictOutcomes => {
+                            if verdict_outcomes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("verdictOutcomes"));
+                            }
+                            verdict_outcomes__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(ReviewItem {
@@ -5935,6 +5952,7 @@ impl<'de> serde::Deserialize<'de> for ReviewItem {
                     note: note__.unwrap_or_default(),
                     findings: findings__.unwrap_or_default(),
                     unmet: unmet__.unwrap_or_default(),
+                    verdict_outcomes: verdict_outcomes__.unwrap_or_default(),
                 })
             }
         }

@@ -264,20 +264,22 @@ class ManifestScope(_message.Message):
     def __init__(self, profiles: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class ReviewItem(_message.Message):
-    __slots__ = ("id", "title", "outcome", "note", "findings", "unmet")
+    __slots__ = ("id", "title", "outcome", "note", "findings", "unmet", "verdict_outcomes")
     ID_FIELD_NUMBER: _ClassVar[int]
     TITLE_FIELD_NUMBER: _ClassVar[int]
     OUTCOME_FIELD_NUMBER: _ClassVar[int]
     NOTE_FIELD_NUMBER: _ClassVar[int]
     FINDINGS_FIELD_NUMBER: _ClassVar[int]
     UNMET_FIELD_NUMBER: _ClassVar[int]
+    VERDICT_OUTCOMES_FIELD_NUMBER: _ClassVar[int]
     id: str
     title: str
     outcome: str
     note: str
     findings: _containers.RepeatedCompositeFieldContainer[Finding]
     unmet: _containers.RepeatedCompositeFieldContainer[UnmetDependency]
-    def __init__(self, id: _Optional[str] = ..., title: _Optional[str] = ..., outcome: _Optional[str] = ..., note: _Optional[str] = ..., findings: _Optional[_Iterable[_Union[Finding, _Mapping]]] = ..., unmet: _Optional[_Iterable[_Union[UnmetDependency, _Mapping]]] = ...) -> None: ...
+    verdict_outcomes: _containers.RepeatedCompositeFieldContainer[VerdictOutcome]
+    def __init__(self, id: _Optional[str] = ..., title: _Optional[str] = ..., outcome: _Optional[str] = ..., note: _Optional[str] = ..., findings: _Optional[_Iterable[_Union[Finding, _Mapping]]] = ..., unmet: _Optional[_Iterable[_Union[UnmetDependency, _Mapping]]] = ..., verdict_outcomes: _Optional[_Iterable[_Union[VerdictOutcome, _Mapping]]] = ...) -> None: ...
 
 class WorkItem(_message.Message):
     __slots__ = ("dependency", "blocked")

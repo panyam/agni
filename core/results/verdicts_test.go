@@ -72,3 +72,72 @@ func TestCompareSaysWhenADocumentCarriesNoVerdicts(t *testing.T) {
 		t.Errorf("the report does not say the verdicts were not compared:\n%s", b.String())
 	}
 }
+
+// A net renamed between revisions pairs its two ids rather than reading as one subject dropped and
+// another added. The rename comes from agni diff, so nothing here guesses it (agni issue 1977).
+func TestCompareAcrossARenamePairsTheIDs(t *testing.T) {
+	earlier := doc("agni", true)
+	earlier.VerdictOutcomes = []*checkspb.VerdictOutcome{
+		verdict("i2c-pull-up:(net:XTAL_IN)", checkspb.Outcome_OUTCOME_PASS),
+		verdict("copper-clearance:(net:GND,net:XTAL_IN)", checkspb.Outcome_OUTCOME_FAIL),
+		verdict("r:(net:GONE)", checkspb.Outcome_OUTCOME_PASS),
+		verdict("copper-clearance:(net:GND,net:XTAL_OUT)", checkspb.Outcome_OUTCOME_FAIL),
+	}
+	later := doc("agni", true)
+	later.VerdictOutcomes = []*checkspb.VerdictOutcome{
+		verdict("i2c-pull-up:(net:CLK_IN)", checkspb.Outcome_OUTCOME_PASS),
+		verdict("copper-clearance:(net:GND,net:CLK_IN)", checkspb.Outcome_OUTCOME_PASS),
+		verdict("copper-clearance:(net:CLK_OUT,net:GND)", checkspb.Outcome_OUTCOME_FAIL),
+	}
+	vc := CompareAcross(later, earlier, map[string]string{"XTAL_IN": "CLK_IN", "XTAL_OUT": "CLK_OUT"}).Verdicts
+	if vc == nil {
+		t.Fatal("no verdict join")
+	}
+	// The clearance pair sorts CLK_OUT ahead of GND, so its renamed id pairs through the unordered key.
+	if len(vc.Renamed) != 3 || vc.Renamed[0].ID != "copper-clearance:(net:CLK_OUT,net:GND)" || vc.Renamed[0].TheirsID != "copper-clearance:(net:GND,net:XTAL_OUT)" ||
+		vc.Renamed[1].TheirsID != "copper-clearance:(net:GND,net:XTAL_IN)" || vc.Renamed[1].ID != "copper-clearance:(net:GND,net:CLK_IN)" {
+		t.Errorf("renamed = %+v, want the three renamed ids paired, the reordered clearance pair included", vc.Renamed)
+	}
+	if len(vc.Changed) != 1 || vc.Changed[0].ID != "copper-clearance:(net:GND,net:CLK_IN)" || vc.Changed[0].Theirs != "fail" || vc.Changed[0].Ours != "pass" {
+		t.Errorf("changed = %+v, want the clearance verdict from fail to pass across the rename", vc.Changed)
+	}
+	if len(vc.TheirsOnly) != 1 || vc.TheirsOnly[0].ID != "r:(net:GONE)" || len(vc.OursOnly) != 0 {
+		t.Errorf("theirs only %+v, ours only %+v, want only the dropped GONE", vc.TheirsOnly, vc.OursOnly)
+	}
+}
+
+// Two review documents join item by item. The same rule bound by two items gives two ids, one per
+// item, since each item ran its rule scoped to itself (agni issue 1977).
+func TestCompareJoinsReviewDocumentsPerItem(t *testing.T) {
+	review := func(o checkspb.Outcome) *checkspb.CheckResults {
+		d := doc("agni", true)
+		d.Manifest = "m"
+		d.Areas = []*checkspb.ReviewArea{{Name: "A", Items: []*checkspb.ReviewItem{
+			{Id: "P1", VerdictOutcomes: []*checkspb.VerdictOutcome{verdict("bulk:(net:VIN)", o)}},
+			{Id: "P2", VerdictOutcomes: []*checkspb.VerdictOutcome{verdict("bulk:(net:VIN)", checkspb.Outcome_OUTCOME_PASS)}},
+		}}}
+		return d
+	}
+	vc := Compare(review(checkspb.Outcome_OUTCOME_NOT_CONSIDERED), review(checkspb.Outcome_OUTCOME_FAIL)).Verdicts
+	if vc == nil {
+		t.Fatal("two review documents with outcomes joined nothing")
+	}
+	if vc.Ours != 2 || len(vc.Changed) != 1 || vc.Changed[0].ID != "P1 bulk:(net:VIN)" {
+		t.Errorf("ours %d, changed %+v, want 2 ids and P1's verdict changed", vc.Ours, vc.Changed)
+	}
+	c := Compare(review(checkspb.Outcome_OUTCOME_PASS), func() *checkspb.CheckResults {
+		d := doc("agni", true)
+		d.VerdictOutcomes = []*checkspb.VerdictOutcome{verdict("bulk:(net:VIN)", checkspb.Outcome_OUTCOME_PASS)}
+		return d
+	}())
+	if c.Verdicts != nil {
+		t.Errorf("a review document joined a check document: %+v", c.Verdicts)
+	}
+	var b bytes.Buffer
+	if err := WriteComparison(&b, c); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(b.String(), "one is a review and the other a check") {
+		t.Errorf("the report does not say why a review and a check were not joined:\n%s", b.String())
+	}
+}

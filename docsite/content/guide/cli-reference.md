@@ -467,6 +467,7 @@ The document is self-contained, so this works with the design deleted.
 |---|---|
 | `--format <fmt>` | the same output formats the live run offers. A review document's `json` is the same `Review` the live run emits, unnamed |
 | `--compare <file>` | compare against another results document and print the three-way entity split, plus a verdict join when both carry verdicts, instead of a report |
+| `--renames <file>` | with `--compare`, the output of `agni diff <theirs> <ours> --format json`. Each net it reports renamed is joined across the rename, and a near-match rename is left out |
 
 ### `import-results <report.json>`
 

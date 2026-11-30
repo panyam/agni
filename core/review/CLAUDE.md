@@ -7,3 +7,4 @@ This file covers how a checklist item resolves to an outcome. `docsite/content/a
 - **A scoped item narrows verdicts as it narrows findings, through `scopeTest`.** A pin is in scope when its part is, or when its net is (agni 1974).
 - **A fixture's intent must spell a net as the design does.** A hierarchical KiCad net is `/VOUT`, not `VOUT`. A misspelled net leaves the rule nothing to judge, and the item now reads computed-n/a or inconclusive where it used to read a hollow pass.
 - **The viewer reads the outcome off the wire.** `testdata/tally_twin.json` holds the client's tally to the engine's, so a new outcome needs a row there.
+- **Each item keeps the verdicts its rules gave inside its scope** (`ItemResult.Verdicts`, agni 1977). A review document writes them as `ReviewItem.verdict_outcomes`, and `agni results --compare` joins two reviews on them item by item.

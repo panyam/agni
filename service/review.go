@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/num"
+	"github.com/panyam/goapplib/storage/mounts"
 	"slices"
 	"strconv"
 	"strings"
@@ -535,6 +535,9 @@ func reviewAreaProtos(r review.Report) []*checkspb.ReviewArea {
 				Note:     review.JoinNonEmpty(it.Note, it.Item.Note),
 				Findings: FindingProtos(it.Findings),
 				Unmet:    unmetProtos(it.Unmet),
+				// Each item's own verdicts, so two review documents can be joined item by item (agni
+				// issue 1977).
+				VerdictOutcomes: results.VerdictOutcomes(VerdictProtos(it.Verdicts)),
 			})
 		}
 		out = append(out, area)
