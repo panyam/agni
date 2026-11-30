@@ -38,6 +38,7 @@ private static final long serialVersionUID = 0L;
     entities_ = java.util.Collections.emptyList();
     sources_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
+    warnings_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -601,6 +602,77 @@ io.github.panyam.agni.v1.webapi.QueryValue defaultValue) {
     return total_;
   }
 
+  public static final int WARNINGS_FIELD_NUMBER = 11;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.webapi.QueryWarning> warnings_;
+  /**
+   * <pre>
+   * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+   * jaala's lint, such as two atoms that may bind one value because nothing compares their
+   * variables. They change no row.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.webapi.QueryWarning> getWarningsList() {
+    return warnings_;
+  }
+  /**
+   * <pre>
+   * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+   * jaala's lint, such as two atoms that may bind one value because nothing compares their
+   * variables. They change no row.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.webapi.QueryWarningOrBuilder> 
+      getWarningsOrBuilderList() {
+    return warnings_;
+  }
+  /**
+   * <pre>
+   * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+   * jaala's lint, such as two atoms that may bind one value because nothing compares their
+   * variables. They change no row.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+   */
+  @java.lang.Override
+  public int getWarningsCount() {
+    return warnings_.size();
+  }
+  /**
+   * <pre>
+   * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+   * jaala's lint, such as two atoms that may bind one value because nothing compares their
+   * variables. They change no row.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.QueryWarning getWarnings(int index) {
+    return warnings_.get(index);
+  }
+  /**
+   * <pre>
+   * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+   * jaala's lint, such as two atoms that may bind one value because nothing compares their
+   * variables. They change no row.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.QueryWarningOrBuilder getWarningsOrBuilder(
+      int index) {
+    return warnings_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -647,6 +719,9 @@ io.github.panyam.agni.v1.webapi.QueryValue defaultValue) {
     }
     if (total_ != 0) {
       output.writeInt32(10, total_);
+    }
+    for (int i = 0; i < warnings_.size(); i++) {
+      output.writeMessage(11, warnings_.get(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -718,6 +793,15 @@ io.github.panyam.agni.v1.webapi.QueryValue defaultValue) {
       size += com.google.protobuf.CodedOutputStream
         .computeInt32Size(10, total_);
     }
+
+        {
+          final int count = warnings_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(warnings_.get(i));
+          }
+          size += 1 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -762,6 +846,8 @@ io.github.panyam.agni.v1.webapi.QueryValue defaultValue) {
         .equals(other.getSourcesList())) return false;
     if (getTotal()
         != other.getTotal()) return false;
+    if (!getWarningsList()
+        .equals(other.getWarningsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -806,6 +892,10 @@ io.github.panyam.agni.v1.webapi.QueryValue defaultValue) {
     }
     hash = (37 * hash) + TOTAL_FIELD_NUMBER;
     hash = (53 * hash) + getTotal();
+    if (getWarningsCount() > 0) {
+      hash = (37 * hash) + WARNINGS_FIELD_NUMBER;
+      hash = (53 * hash) + getWarningsList().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -984,6 +1074,13 @@ io.github.panyam.agni.v1.webapi.QueryValue defaultValue) {
       sources_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       total_ = 0;
+      if (warningsBuilder_ == null) {
+        warnings_ = java.util.Collections.emptyList();
+      } else {
+        warnings_ = null;
+        warningsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000400);
       return this;
     }
 
@@ -1034,6 +1131,15 @@ io.github.panyam.agni.v1.webapi.QueryValue defaultValue) {
         result.entities_ = entities_;
       } else {
         result.entities_ = entitiesBuilder_.build();
+      }
+      if (warningsBuilder_ == null) {
+        if (((bitField0_ & 0x00000400) != 0)) {
+          warnings_ = java.util.Collections.unmodifiableList(warnings_);
+          bitField0_ = (bitField0_ & ~0x00000400);
+        }
+        result.warnings_ = warnings_;
+      } else {
+        result.warnings_ = warningsBuilder_.build();
       }
     }
 
@@ -1181,6 +1287,32 @@ io.github.panyam.agni.v1.webapi.QueryValue defaultValue) {
       if (other.getTotal() != 0) {
         setTotal(other.getTotal());
       }
+      if (warningsBuilder_ == null) {
+        if (!other.warnings_.isEmpty()) {
+          if (warnings_.isEmpty()) {
+            warnings_ = other.warnings_;
+            bitField0_ = (bitField0_ & ~0x00000400);
+          } else {
+            ensureWarningsIsMutable();
+            warnings_.addAll(other.warnings_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.warnings_.isEmpty()) {
+          if (warningsBuilder_.isEmpty()) {
+            warningsBuilder_.dispose();
+            warningsBuilder_ = null;
+            warnings_ = other.warnings_;
+            bitField0_ = (bitField0_ & ~0x00000400);
+            warningsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetWarningsFieldBuilder() : null;
+          } else {
+            warningsBuilder_.addAllMessages(other.warnings_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -1275,6 +1407,19 @@ io.github.panyam.agni.v1.webapi.QueryValue defaultValue) {
               bitField0_ |= 0x00000200;
               break;
             } // case 80
+            case 90: {
+              io.github.panyam.agni.v1.webapi.QueryWarning m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.webapi.QueryWarning.parser(),
+                      extensionRegistry);
+              if (warningsBuilder_ == null) {
+                ensureWarningsIsMutable();
+                warnings_.add(m);
+              } else {
+                warningsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 90
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2858,6 +3003,348 @@ io.github.panyam.agni.v1.webapi.QueryValue defaultValue) {
       total_ = 0;
       onChanged();
       return this;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.webapi.QueryWarning> warnings_ =
+      java.util.Collections.emptyList();
+    private void ensureWarningsIsMutable() {
+      if (!((bitField0_ & 0x00000400) != 0)) {
+        warnings_ = new java.util.ArrayList<io.github.panyam.agni.v1.webapi.QueryWarning>(warnings_);
+        bitField0_ |= 0x00000400;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.webapi.QueryWarning, io.github.panyam.agni.v1.webapi.QueryWarning.Builder, io.github.panyam.agni.v1.webapi.QueryWarningOrBuilder> warningsBuilder_;
+
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.webapi.QueryWarning> getWarningsList() {
+      if (warningsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(warnings_);
+      } else {
+        return warningsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public int getWarningsCount() {
+      if (warningsBuilder_ == null) {
+        return warnings_.size();
+      } else {
+        return warningsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.QueryWarning getWarnings(int index) {
+      if (warningsBuilder_ == null) {
+        return warnings_.get(index);
+      } else {
+        return warningsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public Builder setWarnings(
+        int index, io.github.panyam.agni.v1.webapi.QueryWarning value) {
+      if (warningsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureWarningsIsMutable();
+        warnings_.set(index, value);
+        onChanged();
+      } else {
+        warningsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public Builder setWarnings(
+        int index, io.github.panyam.agni.v1.webapi.QueryWarning.Builder builderForValue) {
+      if (warningsBuilder_ == null) {
+        ensureWarningsIsMutable();
+        warnings_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        warningsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public Builder addWarnings(io.github.panyam.agni.v1.webapi.QueryWarning value) {
+      if (warningsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureWarningsIsMutable();
+        warnings_.add(value);
+        onChanged();
+      } else {
+        warningsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public Builder addWarnings(
+        int index, io.github.panyam.agni.v1.webapi.QueryWarning value) {
+      if (warningsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureWarningsIsMutable();
+        warnings_.add(index, value);
+        onChanged();
+      } else {
+        warningsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public Builder addWarnings(
+        io.github.panyam.agni.v1.webapi.QueryWarning.Builder builderForValue) {
+      if (warningsBuilder_ == null) {
+        ensureWarningsIsMutable();
+        warnings_.add(builderForValue.build());
+        onChanged();
+      } else {
+        warningsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public Builder addWarnings(
+        int index, io.github.panyam.agni.v1.webapi.QueryWarning.Builder builderForValue) {
+      if (warningsBuilder_ == null) {
+        ensureWarningsIsMutable();
+        warnings_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        warningsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public Builder addAllWarnings(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.webapi.QueryWarning> values) {
+      if (warningsBuilder_ == null) {
+        ensureWarningsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, warnings_);
+        onChanged();
+      } else {
+        warningsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public Builder clearWarnings() {
+      if (warningsBuilder_ == null) {
+        warnings_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000400);
+        onChanged();
+      } else {
+        warningsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public Builder removeWarnings(int index) {
+      if (warningsBuilder_ == null) {
+        ensureWarningsIsMutable();
+        warnings_.remove(index);
+        onChanged();
+      } else {
+        warningsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.QueryWarning.Builder getWarningsBuilder(
+        int index) {
+      return internalGetWarningsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.QueryWarningOrBuilder getWarningsOrBuilder(
+        int index) {
+      if (warningsBuilder_ == null) {
+        return warnings_.get(index);  } else {
+        return warningsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.webapi.QueryWarningOrBuilder> 
+         getWarningsOrBuilderList() {
+      if (warningsBuilder_ != null) {
+        return warningsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(warnings_);
+      }
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.QueryWarning.Builder addWarningsBuilder() {
+      return internalGetWarningsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.webapi.QueryWarning.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.QueryWarning.Builder addWarningsBuilder(
+        int index) {
+      return internalGetWarningsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.webapi.QueryWarning.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+     * jaala's lint, such as two atoms that may bind one value because nothing compares their
+     * variables. They change no row.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.QueryWarning warnings = 11 [json_name = "warnings"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.webapi.QueryWarning.Builder> 
+         getWarningsBuilderList() {
+      return internalGetWarningsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.webapi.QueryWarning, io.github.panyam.agni.v1.webapi.QueryWarning.Builder, io.github.panyam.agni.v1.webapi.QueryWarningOrBuilder> 
+        internalGetWarningsFieldBuilder() {
+      if (warningsBuilder_ == null) {
+        warningsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.webapi.QueryWarning, io.github.panyam.agni.v1.webapi.QueryWarning.Builder, io.github.panyam.agni.v1.webapi.QueryWarningOrBuilder>(
+                warnings_,
+                ((bitField0_ & 0x00000400) != 0),
+                getParentForChildren(),
+                isClean());
+        warnings_ = null;
+      }
+      return warningsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.RunQueryResponse)

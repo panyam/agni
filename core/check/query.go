@@ -416,6 +416,8 @@ func (m *irModel) SuppliesDiagnostic(name string) bool {
 	return slices.Contains(m.d.GetInputDiagnostics().GetSupplied(), name)
 }
 
+func (m *irModel) Supplied() []string { return m.d.GetInputDiagnostics().GetSupplied() }
+
 func (m *irModel) DanglingEndpoints() []*ir.DanglingEndpoint {
 	return m.d.GetInputDiagnostics().GetDanglingEndpoints()
 }

@@ -237,6 +237,18 @@ message RunQueryResponse {
   // It is filled only when a limit or offset applied, and zero otherwise. Without either, every
   // row is in rows.
   int32 total = 10;
+  // warnings name what the query likely got wrong although it ran (agni issue 1963). Each is
+  // jaala's lint, such as two atoms that may bind one value because nothing compares their
+  // variables. They change no row.
+  repeated QueryWarning warnings = 11;
+}
+
+// QueryWarning is one likely mistake in a query that still checks and runs.
+message QueryWarning {
+  // rule is the rule the warning is about, as written, or empty for the goal.
+  string rule = 1;
+  // message says what is likely wrong in one line.
+  string message = 2;
 }
 
 // QueryValue is a value bound to a query variable. The schema may type the variable's position.

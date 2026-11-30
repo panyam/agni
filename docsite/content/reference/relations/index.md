@@ -51,6 +51,7 @@ The relations a datalog query joins over. Each documented relation links to its 
 | [`pin.type(ref_des, pin, etype)`](pin.type/) | a pin's electrical type (power_in, input, output, ...) |
 | [`reader.pin_net_conflict(ref_des, pin, net)`](reader.pin_net_conflict/) | a pin the read placed on more than one net; one row per net (reader integrity diagnostic) |
 | [`reader.ref_des_collision(ref_des)`](reader.ref_des_collision/) | a reference designator used by more than one part (reader integrity diagnostic) |
+| [`reader.supplies(capability)`](reader.supplies/) | a capability the reader declared it computed, such as dnp, ref_des_collisions or junction_taps, so an absent row means the reader never looked rather than found nothing (agni issue 1964) |
 | [`reader.unresolved_symbol(ref_des, symref)`](reader.unresolved_symbol/) | a placement whose symbol did not resolve, so it carries no pins (WS1-052) |
 
 ## board

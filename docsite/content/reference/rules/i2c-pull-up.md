@@ -85,6 +85,9 @@ Two kinds of line with no pull-up are not considered, because the board alone ca
 - A line with one part on it and only test points beside it, such as a multiplexer's unused channel.
   No second device uses that bus, so nothing on it needs a pull-up.
 
+[Circuit shapes a rule steps down on](https://panyam.github.io/agni/build/circuit-shapes/) lists both
+cases beside the shapes other rules read.
+
 The lexicon's `i2c` vocabulary decides which nets are I2C, and a project extends or replaces it in
 its conventions (agni issue 1265). The built-in match is at a **token boundary**, not a substring
 (WS3-037): `SDA`, `SCL`, `I2C_SCL`, and `SCL0` match; `SPI_SCLK` (an SPI clock), `SCLK`, and `MCLK`

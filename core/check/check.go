@@ -336,7 +336,7 @@ const (
 	// CapRefDesCollisions means the READER checked this design for ref-des collisions. It is declared
 	// per read (ir.InputDiagnostics.supplied) because only the reader knows whether it looked, and
 	// duplicate-ref-des read as passing on formats where nothing looked (agni issue 309). The
-	// queryable twin is supplies_ref_des_collisions.
+	// queryable twin is reader.supplies("ref_des_collisions").
 	CapRefDesCollisions Capability = "ref_des_collisions"
 
 	// CapNetClassDefs means the design declares net-class DEFINITIONS, the clearance, track width and
@@ -357,6 +357,14 @@ const (
 	// spelling differs from the other formats'. Elsewhere bus-spelling-not-a-bus would find nothing
 	// and read as a pass.
 	CapRangeLabels Capability = "range_labels"
+
+	// CapDNP means the READER kept its format's own do-not-populate flag as a component attribute, so
+	// Model.IsFitted can tell a fitted part from an unfitted one (agni issue 1964). It is declared per
+	// read like CapRefDesCollisions. Without it every part reads as fitted, because nothing said
+	// otherwise. A house DNP field reaches IsFitted on any format whose reader keeps properties, but
+	// only a format's own flag lets a reader say it looked. The queryable twin is
+	// reader.supplies("dnp"), and the Spec fact is design.supplies_dnp.
+	CapDNP Capability = "dnp"
 
 	// CapNamedRails means some net in the design carries a named-rail mark: a power symbol, a power
 	// flag, a by-name rail connection or a declared rail role (MarksNamedRail). It depends on the

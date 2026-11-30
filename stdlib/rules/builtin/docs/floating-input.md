@@ -50,6 +50,8 @@ unfitted resistor runs to a supply rail and another runs to ground. The designer
 fitted neither, so floating is a position they chose. A four-level input, such as a TUSB1046 EQ
 pin, reads a floating pin as one of its levels. The part's datasheet says whether that level is
 valid, and a netlist does not, so the net is not-considered and the reason names both resistors.
+[Circuit shapes a rule steps down on](https://panyam.github.io/agni/build/circuit-shapes/) lists this
+shape beside the others.
 
 ### A diode terminal is not a logic input
 

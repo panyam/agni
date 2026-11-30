@@ -189,6 +189,7 @@ reader.pin_net_conflict	arg0=ref_des	kind="component"	kindVar=""	ref=-
 reader.pin_net_conflict	arg1=pin	kind="pin"	kindVar=""	ref=?a0
 reader.pin_net_conflict	arg2=net	kind="net"	kindVar=""	ref=-
 reader.ref_des_collision	arg0=ref_des	kind="component"	kindVar=""	ref=-
+reader.supplies	arg0=capability	kind=""	kindVar=""	ref=-
 reader.unresolved_symbol	arg0=ref_des	kind="component"	kindVar=""	ref=-
 reader.unresolved_symbol	arg1=symref	kind=""	kindVar=""	ref=-
 str.capitalize	arg0=string	kind=""	kindVar=""	ref=-

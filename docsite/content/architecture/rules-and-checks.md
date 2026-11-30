@@ -231,16 +231,23 @@ so the requirement is declared rather than inferred.
 | `nc_channel` | the design can mark a pin intentionally open, by a NO_CONNECT pin type, a no-connect flag (the net's `no_connect` attribute) or a net name in the `no_connect` vocabulary | EDIF netlists | `unconnected-pin`, `power-pin-mistyped` | `design.has_nc_channel`, spec fact `design.nc_channel` |
 | `netclass` | nets carry tool-assigned net-class membership (WS3-105) | EDIF, IPC-2581, a `.kicad_sch` or `.kicad_pcb` with no same-stem `.kicad_pro`, and a KiCad project that declares no classes | any rule scoped by net class | `design.has_netclass`, also a spec fact |
 | `netclass_defs` | the design declares what a class routes at, its clearance, track width and via sizes (WS3-111) | everything `netclass` is missing on, plus a project that assigns classes and defines none | `netclass-track-width`, `netclass-via-drill` | `design.has_netclass_defs` |
-| `ref_des_collisions` | the READER looked for duplicate reference designators | EDIF, gEDA, xschem | `duplicate-ref-des` | none, the gate reads `InputDiagnostics.supplied` |
-| `junction_taps` | the READER examined wire ends landing on wire bodies and recorded both halves | every format except KiCad | `wire-no-junction` | none, the gate reads `InputDiagnostics.supplied` |
+| `ref_des_collisions` | the READER looked for duplicate reference designators | EDIF, gEDA, xschem | `duplicate-ref-des` | `reader.supplies("ref_des_collisions")` |
+| `junction_taps` | the READER examined wire ends landing on wire bodies and recorded both halves | every format except KiCad | `wire-no-junction` | `reader.supplies("junction_taps")` |
+| `dnp` | the READER kept its format's own do-not-populate flag, so a part with no DNP mark is fitted (agni issue 1964) | every format except a KiCad schematic. IPC-2581 carries a populate flag, and its reader does not read it yet | none yet, since agni issue 1944 decides which rules gate on it | `reader.supplies("dnp")`, spec fact `design.supplies_dnp` |
 | `named_rails` | some net carries a named-rail mark, which is a power symbol, a power flag, a global or external rail, or a declared rail role | a plain EDIF netlist, and any design that marks no rail | `bulk-cap` | none, the gate reads the nets |
 
-The seven fall into three kinds, and the kind decides where the gate looks. `design.types_power_out` is a
+The eight fall into three kinds, and the kind decides where the gate looks. `design.types_power_out` is a
 property of the format's grammar and is decided from the source format alone. `nc_channel`,
 `netclass`, `netclass_defs` and `named_rails` are properties of the design's CONTENT, so a KiCad project with no
-classes lacks `netclass` as surely as an EDIF netlist does. `ref_des_collisions` and
-`junction_taps` are properties of the reader's implementation, so they are declared per read in
-`InputDiagnostics.supplied`, because only the reader knows whether it looked.
+classes lacks `netclass` as surely as an EDIF netlist does. `ref_des_collisions`, `junction_taps`
+and `dnp` are properties of the reader's implementation, so they are declared per read in
+`InputDiagnostics.supplied`, because only the reader knows whether it looked. `reader.supplies`
+lists every name a read declared, so a query can gate on one as a rule does.
+
+A reader without `dnp` makes every part read as fitted. A house field named DNP still reaches
+`component.dnp` on any format whose reader keeps properties, but the reader cannot say it looked
+for one. A credit rule, such as a pull-up walk, then counts a part the assembly never places. The
+step-down shapes never fire without DNP, so their rules judge the net, which errs toward a finding.
 
 An Allegro board supplies both from its physical constraint sets (agni issue 1359). Each named set
 is a class with its minimum track width, and a net is in the set its own field names, or else the
@@ -310,6 +317,19 @@ is not fitted. Two unfitted parts sharing a reference designator are still a net
 `floating-input` counts the assembled board, so an input whose only pull is unfitted is alone on its
 net and fails. A connector counts there whether or not it is fitted, since a board shipped with its
 header loose marks the header DNP and its pads are still the board's interface.
+
+### A rule steps down on a shape it recognises
+
+Some nets look like a rule's subject and are not. A USB-C shell tied to ground through a capacitor
+carries nothing ESD can damage. A SIC431's `12V_VDD` pin is named like a rail and is the part's own
+bias supply. A rule checks for such a shape before it judges the net. On a match most rules answer
+not-considered, and the reason names the parts the shape found. A few leave the net out of their
+scope instead. None answers pass, since the shape says only that the netlist cannot settle the
+question.
+
+Each shape is a Go helper. A rule reads it, and so does the rule's declarative twin, through a Spec
+fact or a registered function. [Circuit shapes a rule steps down on](../../build/circuit-shapes/)
+lists them, with the board each came from, the rules that read it and what still counts against it.
 
 ### Pins marked no-connect
 

@@ -404,6 +404,10 @@ var specFacts = map[string]factDef{
 		reads: []string{"pin.electrical_type"},
 		get:   func(ev *evalEnv) any { return ev.m.FormatTypesPowerOut() },
 	},
+	"design.supplies_dnp": { // design-level: the reader kept its format's do-not-populate flag (agni issue 1964)
+		reads: []string{"reader.supplies"},
+		get:   func(ev *evalEnv) any { return ev.m.SuppliesDiagnostic(string(CapDNP)) },
+	},
 	"design.has_netclass": { // design-level: some net carries a tool-assigned net class (WS3-105)
 		reads: []string{"net.netclass"},
 		get:   func(ev *evalEnv) any { return ev.m.HasNetClasses() },

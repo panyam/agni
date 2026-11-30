@@ -84,7 +84,7 @@ class AnswerEntity(_message.Message):
     def __init__(self, kind: _Optional[str] = ..., ref: _Optional[str] = ..., pin: _Optional[str] = ..., sheet_ids: _Optional[_Iterable[str]] = ..., reason: _Optional[_Union[_checks_pb2.LocateReason, str]] = ...) -> None: ...
 
 class RunQueryResponse(_message.Message):
-    __slots__ = ("columns", "rows", "column_kinds", "query", "source", "work", "bindings", "entities", "sources", "total")
+    __slots__ = ("columns", "rows", "column_kinds", "query", "source", "work", "bindings", "entities", "sources", "total", "warnings")
     class BindingsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -102,6 +102,7 @@ class RunQueryResponse(_message.Message):
     ENTITIES_FIELD_NUMBER: _ClassVar[int]
     SOURCES_FIELD_NUMBER: _ClassVar[int]
     TOTAL_FIELD_NUMBER: _ClassVar[int]
+    WARNINGS_FIELD_NUMBER: _ClassVar[int]
     columns: _containers.RepeatedScalarFieldContainer[str]
     rows: _containers.RepeatedCompositeFieldContainer[QueryRow]
     column_kinds: _containers.RepeatedScalarFieldContainer[str]
@@ -112,7 +113,16 @@ class RunQueryResponse(_message.Message):
     entities: _containers.RepeatedCompositeFieldContainer[AnswerEntity]
     sources: _containers.RepeatedScalarFieldContainer[str]
     total: int
-    def __init__(self, columns: _Optional[_Iterable[str]] = ..., rows: _Optional[_Iterable[_Union[QueryRow, _Mapping]]] = ..., column_kinds: _Optional[_Iterable[str]] = ..., query: _Optional[str] = ..., source: _Optional[str] = ..., work: _Optional[int] = ..., bindings: _Optional[_Mapping[str, QueryValue]] = ..., entities: _Optional[_Iterable[_Union[AnswerEntity, _Mapping]]] = ..., sources: _Optional[_Iterable[str]] = ..., total: _Optional[int] = ...) -> None: ...
+    warnings: _containers.RepeatedCompositeFieldContainer[QueryWarning]
+    def __init__(self, columns: _Optional[_Iterable[str]] = ..., rows: _Optional[_Iterable[_Union[QueryRow, _Mapping]]] = ..., column_kinds: _Optional[_Iterable[str]] = ..., query: _Optional[str] = ..., source: _Optional[str] = ..., work: _Optional[int] = ..., bindings: _Optional[_Mapping[str, QueryValue]] = ..., entities: _Optional[_Iterable[_Union[AnswerEntity, _Mapping]]] = ..., sources: _Optional[_Iterable[str]] = ..., total: _Optional[int] = ..., warnings: _Optional[_Iterable[_Union[QueryWarning, _Mapping]]] = ...) -> None: ...
+
+class QueryWarning(_message.Message):
+    __slots__ = ("rule", "message")
+    RULE_FIELD_NUMBER: _ClassVar[int]
+    MESSAGE_FIELD_NUMBER: _ClassVar[int]
+    rule: str
+    message: str
+    def __init__(self, rule: _Optional[str] = ..., message: _Optional[str] = ...) -> None: ...
 
 class QueryValue(_message.Message):
     __slots__ = ("text", "number", "list")

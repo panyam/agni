@@ -61,6 +61,8 @@ with a power flag. A Schottky from `+3V3_AON` and 2k2 from the coin cell feed it
 the module across J1, which holds its own reservoir. Passives, diodes and clamps on the net do not
 count as loads. An IC on the net, or a load across an exposed connector such as a USB VBUS output,
 keeps the rail judged.
+[Circuit shapes a rule steps down on](https://panyam.github.io/agni/build/circuit-shapes/) lists this
+shape beside the others.
 
 ### Query structure
 

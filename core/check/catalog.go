@@ -477,6 +477,8 @@ func capabilityMet(c Capability, m Model) bool {
 		return m.SuppliesDiagnostic(string(CapJunctionTaps))
 	case CapRangeLabels:
 		return m.SuppliesDiagnostic(string(CapRangeLabels))
+	case CapDNP:
+		return m.SuppliesDiagnostic(string(CapDNP))
 	case CapNamedRails:
 		return NamesRails(m)
 	}

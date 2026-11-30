@@ -88,8 +88,9 @@ func extractSch(root *node, src string, syms *symLibCache) *ir.Design {
 		RefDesCollisions:  collisions,
 		// Declared even when the slice is empty, because this reader looked. Here an empty list
 		// means "no collisions". On a reader that cannot look it would mean "nobody asked" (agni
-		// issue 309).
-		Supplied:              []string{"ref_des_collisions", "resolved_symbols", "junction_taps", "range_labels", "nets_missing_pins"},
+		// issue 309). Each symbol's (dnp yes) token becomes its dnp attribute, so "dnp" says a part
+		// with none is fitted (agni issue 1964).
+		Supplied:              []string{"ref_des_collisions", "resolved_symbols", "junction_taps", "range_labels", "nets_missing_pins", "dnp"},
 		NoJunctionEndpoints:   noJunction,
 		JoinedTaps:            joinedTaps,
 		UnmodeledBuses:        collectBuses(root, src, nil),

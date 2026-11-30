@@ -62,6 +62,11 @@ public final class QueryProto extends com.google.protobuf.GeneratedFile {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_webapi_RunQueryResponse_BindingsEntry_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_QueryWarning_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_QueryWarning_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_agni_v1_webapi_QueryValue_descriptor;
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -205,7 +210,7 @@ public final class QueryProto extends com.google.protobuf.GeneratedFile {
       "d\030\001 \001(\tR\004kind\022\020\n\003ref\030\002 \001(\tR\003ref\022\020\n\003pin\030\003" +
       " \001(\tR\003pin\022\033\n\tsheet_ids\030\004 \003(\tR\010sheetIds\0224" +
       "\n\006reason\030\005 \001(\0162\034.agni.v1.checks.LocateRe" +
-      "asonR\006reason\"\316\003\n\020RunQueryResponse\022\030\n\007col" +
+      "asonR\006reason\"\210\004\n\020RunQueryResponse\022\030\n\007col" +
       "umns\030\001 \003(\tR\007columns\022,\n\004rows\030\002 \003(\0132\030.agni" +
       ".v1.webapi.QueryRowR\004rows\022!\n\014column_kind" +
       "s\030\003 \003(\tR\013columnKinds\022\024\n\005query\030\004 \001(\tR\005que" +
@@ -214,9 +219,12 @@ public final class QueryProto extends com.google.protobuf.GeneratedFile {
       "i.RunQueryResponse.BindingsEntryR\010bindin" +
       "gs\0228\n\010entities\030\010 \003(\0132\034.agni.v1.webapi.An" +
       "swerEntityR\010entities\022\030\n\007sources\030\t \003(\tR\007s" +
-      "ources\022\024\n\005total\030\n \001(\005R\005total\032W\n\rBindings" +
-      "Entry\022\020\n\003key\030\001 \001(\tR\003key\0220\n\005value\030\002 \001(\0132\032" +
-      ".agni.v1.webapi.QueryValueR\005value:\0028\001\"z\n" +
+      "ources\022\024\n\005total\030\n \001(\005R\005total\0228\n\010warnings" +
+      "\030\013 \003(\0132\034.agni.v1.webapi.QueryWarningR\010wa" +
+      "rnings\032W\n\rBindingsEntry\022\020\n\003key\030\001 \001(\tR\003ke" +
+      "y\0220\n\005value\030\002 \001(\0132\032.agni.v1.webapi.QueryV" +
+      "alueR\005value:\0028\001\"<\n\014QueryWarning\022\022\n\004rule\030" +
+      "\001 \001(\tR\004rule\022\030\n\007message\030\002 \001(\tR\007message\"z\n" +
       "\nQueryValue\022\024\n\004text\030\001 \001(\tH\000R\004text\022\030\n\006num" +
       "ber\030\002 \001(\001H\000R\006number\0224\n\004list\030\003 \001(\0132\036.agni" +
       ".v1.webapi.QueryValueListH\000R\004listB\006\n\004kin" +
@@ -350,75 +358,81 @@ public final class QueryProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_RunQueryResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_RunQueryResponse_descriptor,
-        new java.lang.String[] { "Columns", "Rows", "ColumnKinds", "Query", "Source", "Work", "Bindings", "Entities", "Sources", "Total", });
+        new java.lang.String[] { "Columns", "Rows", "ColumnKinds", "Query", "Source", "Work", "Bindings", "Entities", "Sources", "Total", "Warnings", });
     internal_static_agni_v1_webapi_RunQueryResponse_BindingsEntry_descriptor =
       internal_static_agni_v1_webapi_RunQueryResponse_descriptor.getNestedType(0);
     internal_static_agni_v1_webapi_RunQueryResponse_BindingsEntry_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_RunQueryResponse_BindingsEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
-    internal_static_agni_v1_webapi_QueryValue_descriptor =
+    internal_static_agni_v1_webapi_QueryWarning_descriptor =
       getDescriptor().getMessageType(5);
+    internal_static_agni_v1_webapi_QueryWarning_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_QueryWarning_descriptor,
+        new java.lang.String[] { "Rule", "Message", });
+    internal_static_agni_v1_webapi_QueryValue_descriptor =
+      getDescriptor().getMessageType(6);
     internal_static_agni_v1_webapi_QueryValue_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_QueryValue_descriptor,
         new java.lang.String[] { "Text", "Number", "List", "Kind", });
     internal_static_agni_v1_webapi_QueryValueList_descriptor =
-      getDescriptor().getMessageType(6);
+      getDescriptor().getMessageType(7);
     internal_static_agni_v1_webapi_QueryValueList_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_QueryValueList_descriptor,
         new java.lang.String[] { "Values", });
     internal_static_agni_v1_webapi_ListRelationsRequest_descriptor =
-      getDescriptor().getMessageType(7);
+      getDescriptor().getMessageType(8);
     internal_static_agni_v1_webapi_ListRelationsRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_ListRelationsRequest_descriptor,
         new java.lang.String[] { "Snapshot", "Overlay", "Path", });
     internal_static_agni_v1_webapi_RelationInfo_descriptor =
-      getDescriptor().getMessageType(8);
+      getDescriptor().getMessageType(9);
     internal_static_agni_v1_webapi_RelationInfo_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_RelationInfo_descriptor,
         new java.lang.String[] { "Name", "Args", "Summary", "Kind", "Detail", "Signature", "Definition", });
     internal_static_agni_v1_webapi_RelationEntry_descriptor =
-      getDescriptor().getMessageType(9);
+      getDescriptor().getMessageType(10);
     internal_static_agni_v1_webapi_RelationEntry_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_RelationEntry_descriptor,
         new java.lang.String[] { "Path", "EntryKind", "Signature", "Doc", "Detail", "Module", "Definition", "Inferred", "Members", "Args", });
     internal_static_agni_v1_webapi_ExampleQuery_descriptor =
-      getDescriptor().getMessageType(10);
+      getDescriptor().getMessageType(11);
     internal_static_agni_v1_webapi_ExampleQuery_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_ExampleQuery_descriptor,
         new java.lang.String[] { "Label", "Query", "Teaches", });
     internal_static_agni_v1_webapi_EntityQuery_descriptor =
-      getDescriptor().getMessageType(11);
+      getDescriptor().getMessageType(12);
     internal_static_agni_v1_webapi_EntityQuery_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_EntityQuery_descriptor,
         new java.lang.String[] { "Kind", "Query", "Teaches", "Binds", "Label", });
     internal_static_agni_v1_webapi_SearchQuery_descriptor =
-      getDescriptor().getMessageType(12);
+      getDescriptor().getMessageType(13);
     internal_static_agni_v1_webapi_SearchQuery_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_SearchQuery_descriptor,
         new java.lang.String[] { "Query", "Teaches", "Bind", "Pattern", });
     internal_static_agni_v1_webapi_ListRelationsResponse_descriptor =
-      getDescriptor().getMessageType(13);
+      getDescriptor().getMessageType(14);
     internal_static_agni_v1_webapi_ListRelationsResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_ListRelationsResponse_descriptor,
         new java.lang.String[] { "Relations", "Examples", "EntityQueries", "SearchQuery", "Entry", });
     internal_static_agni_v1_webapi_QuerySet_descriptor =
-      getDescriptor().getMessageType(14);
+      getDescriptor().getMessageType(15);
     internal_static_agni_v1_webapi_QuerySet_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_QuerySet_descriptor,
         new java.lang.String[] { "Title", "Preamble", "Queries", });
     internal_static_agni_v1_webapi_NamedQuery_descriptor =
-      getDescriptor().getMessageType(15);
+      getDescriptor().getMessageType(16);
     internal_static_agni_v1_webapi_NamedQuery_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_NamedQuery_descriptor,
@@ -430,55 +444,55 @@ public final class QueryProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_webapi_NamedQuery_BindingsEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
     internal_static_agni_v1_webapi_RunQueriesRequest_descriptor =
-      getDescriptor().getMessageType(16);
+      getDescriptor().getMessageType(17);
     internal_static_agni_v1_webapi_RunQueriesRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_RunQueriesRequest_descriptor,
         new java.lang.String[] { "Snapshot", "Set", "WorkBudget", "OmitLocations", "Witnesses", });
     internal_static_agni_v1_webapi_RunQueriesResponse_descriptor =
-      getDescriptor().getMessageType(17);
+      getDescriptor().getMessageType(18);
     internal_static_agni_v1_webapi_RunQueriesResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_RunQueriesResponse_descriptor,
         new java.lang.String[] { "Title", "Preamble", "Source", "Results", });
     internal_static_agni_v1_webapi_NamedQueryResult_descriptor =
-      getDescriptor().getMessageType(18);
+      getDescriptor().getMessageType(19);
     internal_static_agni_v1_webapi_NamedQueryResult_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_NamedQueryResult_descriptor,
         new java.lang.String[] { "Name", "Description", "Result", "Error", "ErrorAt", });
     internal_static_agni_v1_webapi_TextPosition_descriptor =
-      getDescriptor().getMessageType(19);
+      getDescriptor().getMessageType(20);
     internal_static_agni_v1_webapi_TextPosition_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_TextPosition_descriptor,
         new java.lang.String[] { "Offset", "Line", "Column", "Caret", });
     internal_static_agni_v1_webapi_ListQuerySetsRequest_descriptor =
-      getDescriptor().getMessageType(20);
+      getDescriptor().getMessageType(21);
     internal_static_agni_v1_webapi_ListQuerySetsRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_ListQuerySetsRequest_descriptor,
         new java.lang.String[] { "Snapshot", });
     internal_static_agni_v1_webapi_ListQuerySetsResponse_descriptor =
-      getDescriptor().getMessageType(21);
+      getDescriptor().getMessageType(22);
     internal_static_agni_v1_webapi_ListQuerySetsResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_ListQuerySetsResponse_descriptor,
         new java.lang.String[] { "Project", "QuerySets", });
     internal_static_agni_v1_webapi_NamedQuerySet_descriptor =
-      getDescriptor().getMessageType(22);
+      getDescriptor().getMessageType(23);
     internal_static_agni_v1_webapi_NamedQuerySet_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_NamedQuerySet_descriptor,
         new java.lang.String[] { "Name", "Set", "Source", });
     internal_static_agni_v1_webapi_ParseQuerySetRequest_descriptor =
-      getDescriptor().getMessageType(23);
+      getDescriptor().getMessageType(24);
     internal_static_agni_v1_webapi_ParseQuerySetRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_ParseQuerySetRequest_descriptor,
         new java.lang.String[] { "Text", });
     internal_static_agni_v1_webapi_ParseQuerySetResponse_descriptor =
-      getDescriptor().getMessageType(24);
+      getDescriptor().getMessageType(25);
     internal_static_agni_v1_webapi_ParseQuerySetResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_ParseQuerySetResponse_descriptor,

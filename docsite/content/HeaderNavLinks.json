@@ -57,6 +57,7 @@
       { "name": "Developer guide", "url": "build/", "group": true },
       { "name": "Adding a format reader", "url": "build/format-reader/" },
       { "name": "Authoring a check rule", "url": "build/check-rule/" },
+      { "name": "Circuit shapes a rule steps down on", "url": "build/circuit-shapes/" },
       { "name": "Adding a library member", "url": "build/library-member/" },
       { "name": "Extending and embedding the engine", "url": "build/extending/" },
       { "name": "Calling agni from another language", "url": "build/other-languages/" },
