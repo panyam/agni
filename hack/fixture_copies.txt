@@ -157,6 +157,7 @@ web/vitest.config.ts
 # than leaving the example comparing against a schematic the layout was never drawn from.
 examples/common/boards/odb/gateway.edn
 examples/tutorial-project/boards/gateway/gateway.edn
+examples/rule-authoring/boards/gateway/gateway.edn
 
 # The agni plugin's manifest, once per tool. Claude Code reads .claude-plugin/plugin.json and Cursor
 # reads .cursor-plugin/plugin.json, and the two formats happen to agree on every field the plugin

@@ -1,0 +1,22 @@
+# The 3V3-to-1V8 LDO (U2). Synthetic part, synthetic datasheet. Only the output capacitance the
+# regulator-output-cap rule reads is seeded here.
+mpn: "ACME-LDO-1V8"
+manufacturer: "Agni Tutorial Works"
+device_class: "regulator"
+
+docs {
+  id: "acme-ldo-1v8-rev-a"
+  title: "ACME-LDO-1V8 Datasheet Rev A"
+  vendor: "Agni Tutorial Works"
+  locator: "synthetic"
+}
+
+parameters {
+  name: "Output capacitance"
+  symbol: "COUT"
+  limit_kind: LIMIT_KIND_RECOMMENDED_OPERATING
+  value { min: 1e-6 max: 100e-6 }
+  unit: "F"
+  condition_coverage: CONDITION_COVERAGE_COMPLETE
+  prov { doc_ref: "acme-ldo-1v8-rev-a" page: 6 table_or_figure: "Recommended Operating Conditions" method: "hand" confidence: 1 }
+}

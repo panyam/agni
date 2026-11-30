@@ -1,0 +1,11 @@
+# The verdicts this project's rules should state on boards/gateway, one per row. make exercise-rules
+# compares them with agni check --verdicts. A rule in rules-pending/ has one row with outcome
+# "blocked", naming the issue that would let it compile and the error it stops at today.
+#
+# rule	subject	outcome	blocked by	error today
+caps-per-power-pin	PMIC_CORE_3V3	fail
+caps-per-power-pin	PMIC_MAIN_12V0	fail
+caps-per-power-pin	PMIC_IO_1V8	pass
+regulator-output-cap	U1	fail
+regulator-output-cap	U2	pass
+clamp-between-connector-and-device	-	blocked	#374	path.passes

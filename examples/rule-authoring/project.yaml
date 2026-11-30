@@ -1,0 +1,19 @@
+# A project that writes three check rules the catalog lacks, in Datalog, and runs them with
+# `agni check` beside the built-in rules (agni issue 1713). `make exercise-rules` at the repo root
+# compiles every rule here and compares its verdicts to expected.tsv.
+name: rule-authoring
+title: Writing check rules in Datalog
+
+params: [params]
+# Each file in rules/ is one rule. rules-pending/ holds a rule the language cannot say yet, so it is
+# not listed here, and the exercise compiles it on its own to show what blocks it.
+rules: [rules]
+
+# The gateway names its rails function-first (PMIC_CORE_3V3), as the tutorial project does, so the
+# same rail pattern makes them rails here.
+conventions:
+  name: gateway
+  lexicon:
+    net:
+      rail:
+        patterns: ["_[0-9]+V[0-9]$"]

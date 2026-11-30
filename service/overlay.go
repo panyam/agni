@@ -15,6 +15,7 @@ import (
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/stdlib/profiles"
+	"github.com/panyam/agni/stdlib/rulefiles"
 	"github.com/panyam/agni/stdlib/rules/intent"
 )
 
@@ -54,6 +55,9 @@ type Overlay struct {
 	// a query vocabulary by Registry.
 	Library     []LibraryModule
 	LibraryDocs map[string]string
+	// Rules are the project's own Datalog check rules, read but not compiled (agni issue 1713).
+	// Catalog compiles them against Registry, so a rule can call the project's library.
+	Rules []ProjectRules
 	// FlattenHierarchy reads the design's hierarchical netlist as its whole schematic (agni issue
 	// 718). The snapshot chooses it, not a project's config. It sits on the overlay because every
 	// read and every cache key already goes through ReadOptions and Identity. Set it with
@@ -133,15 +137,48 @@ func ComposeOverlay(cfg *webapi.OverlayConfig, baseConvention string) (Overlay, 
 //
 // A name collision returns an error rather than panicking, since the sources come from a REQUEST.
 func (o Overlay) Catalog(base *check.Catalog) (*check.Catalog, error) {
-	if len(o.Sources) == 0 {
+	if len(o.Sources) == 0 && len(o.Rules) == 0 {
 		return base, nil
 	}
 	if o.baseConvention != "" {
 		base = base.Without(check.Facets{Tags: map[string][]string{check.KeySource: {o.baseConvention}}})
 	}
-	out, err := base.With(o.Sources...)
+	sources := o.Sources
+	if len(o.Rules) > 0 {
+		compiled, err := o.ruleSources()
+		if err != nil {
+			return nil, err
+		}
+		sources = append(slices.Clone(sources), compiled...)
+	}
+	out, err := base.With(sources...)
 	if err != nil {
 		return nil, o.explainCollision(err)
+	}
+	return out, nil
+}
+
+// ProjectRules are the rule files one config tier named, kept as definitions until a catalog is
+// composed. Source is the catalog source name, so a rule shows as `<source>/<rule>`.
+type ProjectRules struct {
+	Source string
+	Defs   []rulefiles.Def
+}
+
+// ruleSources compiles the overlay's project rules against its vocabulary. A rule that does not
+// compile is an invalid-argument error naming its file, since the file is the config's to fix.
+func (o Overlay) ruleSources() ([]check.RuleSource, error) {
+	reg, err := o.Registry()
+	if err != nil {
+		return nil, err
+	}
+	var out []check.RuleSource
+	for _, pr := range o.Rules {
+		src, err := rulefiles.Source(pr.Defs, reg, pr.Source)
+		if err != nil {
+			return nil, fmt.Errorf("%w: project rules: %v", ErrInvalidArgument, err)
+		}
+		out = append(out, src)
 	}
 	return out, nil
 }
@@ -289,6 +326,8 @@ type ResolvedConfig struct {
 	// run under this config reads them through Overlay.Registry.
 	Library     []LibraryModule
 	LibraryDocs map[string]string
+	// Rules are the project's own check rules, one entry per catalog source (agni issue 1713).
+	Rules []ProjectRules
 	// QuerySets are the project's query sets (agni issue 745), one per file of a query-set
 	// directory, in file order. Only ListQuerySets reads them.
 	QuerySets []NamedQuerySet
@@ -307,7 +346,7 @@ type ResolvedConfig struct {
 // loaded.
 func configNeedsResolver(cfg *webapi.AnalysisConfig) bool {
 	return len(cfg.GetProfileUris()) > 0 || len(cfg.GetParamUris()) > 0 ||
-		len(cfg.GetSymbolPathUris()) > 0 || len(cfg.GetLibraryUris()) > 0 || len(cfg.GetQuerySetUris()) > 0
+		len(cfg.GetSymbolPathUris()) > 0 || len(cfg.GetLibraryUris()) > 0 || len(cfg.GetQuerySetUris()) > 0 || len(cfg.GetRuleUris()) > 0
 }
 
 // NamedQuerySet is one query set a project keeps: its name (the file's stem), the set, and the file
@@ -377,6 +416,7 @@ func overlayFor(ctx context.Context, resolver ConfigResolver, store ProjectStore
 		o.InterfaceProfiles = cfg.InterfaceProfiles
 		o.SymbolPaths = cfg.SymbolPaths
 		o.Library, o.LibraryDocs = cfg.Library, cfg.LibraryDocs
+		o.Rules = cfg.Rules
 		id.addDigest("project-config", cfg.Digest)
 	} else if configNeedsResolver(merged) {
 		return Overlay{}, fmt.Errorf("%w: %s declares config this deployment cannot resolve (no config resolver wired)", ErrInvalidArgument, configNamespace(p, d))
@@ -465,6 +505,7 @@ func mergeConfig(a, b *webapi.AnalysisConfig) *webapi.AnalysisConfig {
 		SymbolPathUris: append(append([]string{}, a.GetSymbolPathUris()...), b.GetSymbolPathUris()...),
 		LibraryUris:    append(append([]string{}, a.GetLibraryUris()...), b.GetLibraryUris()...),
 		QuerySetUris:   append(append([]string{}, a.GetQuerySetUris()...), b.GetQuerySetUris()...),
+		RuleUris:       append(append([]string{}, a.GetRuleUris()...), b.GetRuleUris()...),
 		Checklists:     mergeChecklists(a.GetChecklists(), b.GetChecklists()),
 		Intent:         a.GetIntent(),
 	}
@@ -600,6 +641,7 @@ func overlayWithRequest(ctx context.Context, resolver ConfigResolver, req *webap
 	// composes them, as any two definers of one path are.
 	out.Library = append(append(append([]LibraryModule{}, out.Library...), reqResolved.Library...), reqOv.Library...)
 	out.LibraryDocs = mergeDocs(mergeDocs(out.LibraryDocs, reqResolved.LibraryDocs), reqOv.LibraryDocs)
+	out.Rules = append(slices.Clone(out.Rules), reqResolved.Rules...)
 	out.Profiles = out.Profiles || reqResolved.Profiles
 	out.InterfaceProfiles = append(append([]profiles.Profile{}, out.InterfaceProfiles...), reqResolved.InterfaceProfiles...)
 	out.Intent = out.Intent || reqResolved.Intent || reqIntent != nil

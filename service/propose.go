@@ -177,6 +177,7 @@ type projectSources struct {
 	Symbols  []string `yaml:"symbols"`
 	Lib      []string `yaml:"lib"`
 	Queries  []string `yaml:"queries"`
+	Rules    []string `yaml:"rules"`
 }
 
 func (p *proposer) projects() {
@@ -195,7 +196,7 @@ func (p *proposer) projects() {
 		if yaml.Unmarshal(text, &src) != nil {
 			continue
 		}
-		for _, list := range [][]string{src.Profiles, src.Params, src.Symbols, src.Lib, src.Queries} {
+		for _, list := range [][]string{src.Profiles, src.Params, src.Symbols, src.Lib, src.Queries, src.Rules} {
 			for _, ref := range list {
 				named := path.Clean(joinPath(d, ref))
 				for _, g := range p.files {

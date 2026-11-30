@@ -526,6 +526,63 @@ public interface AnalysisConfigOrBuilder extends
 
   /**
    * <pre>
+   * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+   * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+   * and optionally a domain goal that states the rule's considered set. The rules compile against
+   * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+   * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+   * </pre>
+   *
+   * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+   * @return A list containing the ruleUris.
+   */
+  java.util.List<java.lang.String>
+      getRuleUrisList();
+  /**
+   * <pre>
+   * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+   * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+   * and optionally a domain goal that states the rule's considered set. The rules compile against
+   * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+   * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+   * </pre>
+   *
+   * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+   * @return The count of ruleUris.
+   */
+  int getRuleUrisCount();
+  /**
+   * <pre>
+   * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+   * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+   * and optionally a domain goal that states the rule's considered set. The rules compile against
+   * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+   * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+   * </pre>
+   *
+   * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+   * @param index The index of the element to return.
+   * @return The ruleUris at the given index.
+   */
+  java.lang.String getRuleUris(int index);
+  /**
+   * <pre>
+   * rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+   * issue 1713). Each `&lt;name&gt;.yaml` file is one rule: a match goal, the subject it names, a message,
+   * and optionally a domain goal that states the rule's considered set. The rules compile against
+   * the run's vocabulary, the project's library included, and join the catalog beside the built-in
+   * rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+   * </pre>
+   *
+   * <code>repeated string rule_uris = 15 [json_name = "ruleUris"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the ruleUris at the given index.
+   */
+  com.google.protobuf.ByteString
+      getRuleUrisBytes(int index);
+
+  /**
+   * <pre>
    * library_modules are derived-relation modules sent as VALUES (agni issue 788). They serve a
    * caller whose modules live with it rather than on the server, such as a script calling a shared
    * server, a generated client's CLI transport, the viewer trying a module, or an embedder. They

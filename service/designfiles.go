@@ -90,7 +90,7 @@ func (s *WorkspaceService) ListDesignFiles(ctx context.Context, req *webapi.List
 		}
 		// What the design names itself, then each project up its extends chain, descriptor and sources.
 		addConfig := func(cfg *webapi.AnalysisConfig) error {
-			for _, list := range [][]string{cfg.GetProfileUris(), cfg.GetParamUris(), cfg.GetSymbolPathUris(), cfg.GetLibraryUris(), cfg.GetQuerySetUris()} {
+			for _, list := range [][]string{cfg.GetProfileUris(), cfg.GetParamUris(), cfg.GetSymbolPathUris(), cfg.GetLibraryUris(), cfg.GetQuerySetUris(), cfg.GetRuleUris()} {
 				for _, raw := range list {
 					cu, err := mounts.ParseURI(raw)
 					if err != nil {

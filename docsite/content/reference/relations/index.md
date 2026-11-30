@@ -18,6 +18,7 @@ The relations a datalog query joins over. Each documented relation links to its 
 | [`component.net(ref_des, net)`](component.net/) | a component sits on a net |
 | [`component.net_count(ref_des, count)`](component.net_count/) | the number of distinct nets a component touches (0 for a part wired to nothing) |
 | [`component.pin(ref_des, pin)`](component.pin/) | a part-type pin of a placed component |
+| [`component.value(ref_des, value)`](component.value/) | a part's value as a number in its SI base unit (farads, ohms, henries), read from its value field or its part name |
 | [`design.has_named_rails(present)`](design.has_named_rails/) | one row when any net carries a named-rail mark (the named_rails capability) |
 | [`design.has_nc_channel(present)`](design.has_nc_channel/) | one row when the design can express intentional no-connect |
 | [`design.has_netclass(present)`](design.has_netclass/) | one row when the design assigns net classes at all (absent it, a netclass-scoped rule selects nothing and reads clean) |
