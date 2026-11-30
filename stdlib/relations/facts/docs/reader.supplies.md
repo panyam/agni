@@ -15,9 +15,10 @@ the assembly house never places. `reader.supplies("dnp")` says whether the reade
 format's own DNP flag. When it holds, a part with no DNP mark really is fitted. When it is absent,
 the read cannot tell, and a careful check says so instead of trusting the silence.
 
-Only the KiCad schematic readers declare `dnp` today, since KiCad carries a `dnp` token on each
-symbol. A house field named DNP still reaches `component.dnp` on any format whose reader keeps
-properties, but the reader cannot say it looked for one.
+Three readers declare `dnp`. A KiCad schematic carries a `dnp` token on each symbol. A KiCad board
+from version 20230410 on carries one in each footprint's `attr` list. An IPC-2581 file with a BOM
+marks each designator `populate`. A house field named DNP still reaches `component.dnp` on any
+format whose reader keeps properties, but the reader cannot say it looked for one.
 
 ### For software engineers
 

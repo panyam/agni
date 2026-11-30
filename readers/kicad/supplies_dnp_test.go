@@ -36,3 +36,55 @@ func TestSchematicReadersSupplyDNP(t *testing.T) {
 		}
 	}
 }
+
+// boardWithDNP is a two-footprint board at the given file version. R1's attr list carries dnp, and
+// R2's does not.
+func boardWithDNP(version string) string {
+	return `(kicad_pcb (version ` + version + `) (generator "pcbnew")
+  (footprint "Resistor_SMD:R_0603" (property "Reference" "R1") (attr smd exclude_from_bom dnp)
+    (pad "1" smd rect (net 1 "N1")) (pad "2" smd rect (net 2 "N2")))
+  (footprint "Resistor_SMD:R_0603" (property "Reference" "R2") (attr smd)
+    (pad "1" smd rect (net 1 "N1")) (pad "2" smd rect (net 2 "N2"))))`
+}
+
+// TestBoardReaderSuppliesDNP holds the board reader to keeping a footprint's dnp attr token as
+// dnp=yes, the schematic's spelling, and to declaring dnp only on a file new enough to carry the
+// token (agni issue 1970). KiCad's board format added it at version 20230410.
+func TestBoardReaderSuppliesDNP(t *testing.T) {
+	for _, tc := range []struct {
+		version  string
+		supplied bool
+	}{
+		{"20240108", true},  // KiCad 8.0
+		{"20230410", true},  // the first version with the token
+		{"20221018", false}, // KiCad 7
+	} {
+		d, err := Read(bytes.NewReader([]byte(boardWithDNP(tc.version))), "b.kicad_pcb")
+		if err != nil {
+			t.Fatalf("%s: %v", tc.version, err)
+		}
+		if got := slices.Contains(d.GetInputDiagnostics().GetSupplied(), "dnp"); got != tc.supplied {
+			t.Errorf("version %s: supplies dnp = %v, want %v", tc.version, got, tc.supplied)
+		}
+		want := map[string]string{"R1": "yes", "R2": ""}
+		seen := 0
+		for _, c := range d.GetComponents() {
+			w, ok := want[c.GetRefDes()]
+			if !ok {
+				continue
+			}
+			seen++
+			if got := c.GetAttributes()["dnp"]; got != w {
+				t.Errorf("version %s: %s dnp = %q, want %q", tc.version, c.GetRefDes(), got, w)
+			}
+			for _, s := range c.GetSections() {
+				if got := s.GetAttributes()["dnp"]; got != w {
+					t.Errorf("version %s: %s section dnp = %q, want %q", tc.version, c.GetRefDes(), got, w)
+				}
+			}
+		}
+		if seen != 2 {
+			t.Errorf("version %s: read %d of 2 footprints", tc.version, seen)
+		}
+	}
+}

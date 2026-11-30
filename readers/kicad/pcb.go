@@ -3,6 +3,7 @@ package kicad
 import (
 	"fmt"
 	"io"
+	"strconv"
 	"strings"
 
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
@@ -87,6 +88,13 @@ func extractPCB(root *node, src string) *ir.Design {
 			}
 		}
 		sectionProps(fp, props)
+		// A footprint marks do-not-populate as a token in its attr list, (attr smd dnp) (agni issue
+		// 1970). It becomes the same dnp=yes the schematic reader writes from (dnp yes), on the part
+		// and its section, so classify reads one spelling from either file.
+		if footprintDNP(fp) {
+			comp.Attributes["dnp"] = "yes"
+			props["dnp"] = "yes"
+		}
 		// A placed footprint is one physical section (a board has no multi-unit split). Emit it
 		// so section-aware consumers (diff's per-section part_ref, check's pin walk) see the same
 		// structure they get from EDIF/schematic readers; the "part" is the footprint.
@@ -149,6 +157,11 @@ func extractPCB(root *node, src string) *ir.Design {
 				Prov:         &ir.Provenance{SourceFile: src},
 			})
 		}
+	}
+	// A board file from before the dnp token cannot mark a footprint unfitted, so only a newer one
+	// says the reader looked (agni issue 1970).
+	if boardCarriesDNP(d.Attributes["kicad_version"]) {
+		d.InputDiagnostics = &ir.InputDiagnostics{Supplied: []string{"dnp"}}
 	}
 	return d
 }
@@ -216,4 +229,30 @@ func libPrefix(id string) string {
 		return id[:i]
 	}
 	return ""
+}
+
+// firstDNPBoardVersion is the first board-file version whose footprint attr list can carry dnp.
+// KiCad's own history in pcb_io_kicad_sexpr.h reads "20230410 DNP attribute propagated from
+// schematic to attr". KiCad 8.0 files are 20240108 and carry it.
+const firstDNPBoardVersion = 20230410
+
+// boardCarriesDNP reports whether a board file of this (version ...) can mark a footprint
+// do-not-populate. A missing or unreadable version reads as too old.
+func boardCarriesDNP(version string) bool {
+	v, err := strconv.Atoi(strings.TrimSpace(version))
+	return err == nil && v >= firstDNPBoardVersion
+}
+
+// footprintDNP reports whether a footprint's attr list holds the dnp token.
+func footprintDNP(fp *node) bool {
+	attr := fp.Child("attr")
+	if attr == nil {
+		return false
+	}
+	for _, k := range attr.Kids[1:] {
+		if !k.IsList && k.Atom == "dnp" {
+			return true
+		}
+	}
+	return false
 }
