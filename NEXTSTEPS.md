@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-11-30, at `f8baac5f`.
+Last pruned 2026-11-30, at `7abaa42f`.
 
 ## At a glance
 
@@ -78,9 +78,9 @@ derived question goes in `stdlib/lib` before it becomes a Go relation.
 issue 541 half-settled it), the `Witness.Statement` row that asks for a ticket, and the
 `agni version` row whose trigger is "never".
 
-One item is gated, #681. Outside the mission, #1972 (P2) holds a byte budget for `agni serve`'s
-design cache and refusals in place of an OOM kill. PR 1973 (#1966) already stopped a listing from
-unpacking archives and bounded the archive caches, and added `agni serve --pprof`.
+One item is gated, #681. PR 1987 gave `agni serve`'s kept reads a byte budget
+(`--design-cache-bytes`, half the container's memory limit by default) that refuses a read past it,
+and `--brand-*` flags for a deployment's own name on its pages and reports.
 
 ## Worth knowing before the next change
 
