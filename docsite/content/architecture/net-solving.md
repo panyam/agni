@@ -106,7 +106,11 @@ and the bus takes its name from the best label on its chain (agni issue 1954). A
 bus keeps its own label only when that label is global or a power symbol.
 
 - **The parent labels the bus.** That label names the chain, and it competes as a local name on the
-  parent.
+  parent. A hierarchical label counts here too. A middle sheet whose bus carries only its
+  hierarchical label names the members after itself, so the net is `/Mid/X.SDA` and not a child's
+  `/Mid/Alpha/X.SDA` (agni issue 1978). The walk from a child's sheet pin to that label follows the
+  bus through a junction dot, since kicad-cli joins a bus that ends on another bus's middle only at a
+  junction.
 - **The parent's bus is bare.** Each child's hierarchical label for the bus is a candidate. The
   candidates sit at the same depth, so the alphabetically first sheet path wins. The Feather's root
   taps `SWD_TRG.~{RESET}` off a bare bus between its Debugger and nRF54L15 sheets, and the net is

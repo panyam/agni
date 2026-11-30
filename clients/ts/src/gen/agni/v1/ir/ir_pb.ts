@@ -309,8 +309,9 @@ export type InputDiagnostics = Message<"agni.v1.ir.InputDiagnostics"> & {
    * library gates the nets near its parts rather than the whole design.
    *
    * A real dangling wire end or an unconnected pin is alone at its point too, so the list can name
-   * more nets than the lost pins reach. It cannot see a lost pin drawn onto a bend between two wire
-   * ends. Empty when every symbol resolved. A reader that cannot compute it leaves the name out of
+   * more nets than the lost pins reach. A pin drawn where two wires meet leaves a junction dot joining
+   * only those two once it is lost, and a reader that knows where the lost part was placed lists that
+   * net too (agni issue 1978). Empty when every symbol resolved. A reader that cannot compute it leaves the name out of
    * `supplied`, and the gate then treats the whole design as affected.
    *
    * @generated from field: repeated string nets_missing_pins = 13;

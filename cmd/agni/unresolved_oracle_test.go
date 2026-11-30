@@ -26,9 +26,12 @@ import (
 // A verdict the lossy read no longer states is sorted by what the loss did to its subject (agni
 // issue 1944). KiCad names a net after one of its pins, so a lost pin can rename a net, and the
 // verdict comes back inconclusive under the new name. A net can lose every pin, a pin can belong to
-// a lost part the read cannot name, a net the gate reaches can fall out of a rule's selection, and
-// the reader can miss a net when a lost pin sits on a wire corner. The case fails on a verdict that
-// vanishes for none of these reasons. The last two counts are drops nothing reports yet.
+// a lost part the read cannot name, and a net the gate reaches can fall out of a rule's selection.
+// The case fails on a verdict that vanishes for none of these reasons, and on one whose net the
+// reader left out of nets_missing_pins (agni issue 1978). A net that falls out of a rule's selection
+// is still a drop nothing reports. On the lossy read nothing says what the lost pins were, so no
+// test separates the nets a rule would have selected from the many it never would. The spurious
+// count measures that cost for any future attempt, an inconclusive the full read never had.
 func TestTheUnresolvedGateCoversEveryVerdictALostLibraryChanges(t *testing.T) {
 	src := auditBoards[0].dir
 	if _, err := os.Stat(src); err != nil {
@@ -77,7 +80,7 @@ func TestTheUnresolvedGateCoversEveryVerdictALostLibraryChanges(t *testing.T) {
 						droppedNet++
 					case lc.touched[subj]:
 						missed++
-						t.Logf("the reader missed the net under %s, so the gate never reached it", id)
+						t.Errorf("%s: the reader left its net out of nets_missing_pins, so the gate never reached it", id)
 					default:
 						vanished = append(vanished, id)
 					}
@@ -92,7 +95,7 @@ func TestTheUnresolvedGateCoversEveryVerdictALostLibraryChanges(t *testing.T) {
 					kept++
 				}
 			}
-			restated := 0
+			restated, spurious := 0, 0
 			for id, got := range lost {
 				if _, ok := full[id]; ok || !gatedRule[ruleOfID(id)] {
 					continue
@@ -100,8 +103,13 @@ func TestTheUnresolvedGateCoversEveryVerdictALostLibraryChanges(t *testing.T) {
 				if got != "inconclusive" {
 					t.Errorf("%s: a subject only the lossy read has says %s, want inconclusive", id, got)
 				}
-				if subj := subjectOfID(id); strings.HasPrefix(subj, "component:") && lc.lostRef[strings.TrimPrefix(subj, "component:")] {
+				subj := subjectOfID(id)
+				switch {
+				case strings.HasPrefix(subj, "component:") && lc.lostRef[strings.TrimPrefix(subj, "component:")]:
 					restated++
+				case !lc.judgedOnFull(id, full):
+					spurious++
+					t.Logf("spurious: %s, which the full read never judged", id)
 				}
 			}
 			if gated == 0 {
@@ -111,7 +119,7 @@ func TestTheUnresolvedGateCoversEveryVerdictALostLibraryChanges(t *testing.T) {
 			for _, id := range vanished {
 				t.Errorf("%s: the full read states it, and with %s lost the check says nothing, though no lost pin reaches it", id, sym)
 			}
-			t.Logf("%s lost: %d verdicts kept, %d gated, %d on a renamed net and gated, %d on a net that lost every pin, %d on a pin of a lost part, %d on a net the gate reaches that a rule stopped stating, %d on a net the reader missed; %d lost parts stated inconclusive", sym, kept, gated, renamed, goneNet, lostPin, droppedNet, missed, restated)
+			t.Logf("%s lost: %d verdicts kept, %d gated, %d on a renamed net and gated, %d on a net that lost every pin, %d on a pin of a lost part, %d on a net the gate reaches that a rule stopped stating, %d on a net the reader missed; %d lost parts stated inconclusive, %d spurious inconclusives", sym, kept, gated, renamed, goneNet, lostPin, droppedNet, missed, restated, spurious)
 		})
 	}
 }
@@ -200,6 +208,24 @@ func lossClasses(t *testing.T, src, dir string) lossClass {
 		}
 	}
 	return lc
+}
+
+// judgedOnFull reports whether the full read has a verdict from the same rule on the subject a lossy
+// verdict id names, reading a renamed net under its old name.
+func (lc lossClass) judgedOnFull(id string, full map[string]string) bool {
+	if _, ok := full[id]; ok {
+		return true
+	}
+	for old, alt := range lc.renames {
+		for _, end := range []string{")", ","} {
+			if strings.Contains(id, alt+end) {
+				if _, ok := full[strings.ReplaceAll(id, alt+end, old+end)]; ok {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 // lostPin reports whether a subject is a pin of a part that lost its pins. The lossy read cannot name
