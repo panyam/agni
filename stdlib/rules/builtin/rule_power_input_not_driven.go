@@ -13,6 +13,7 @@ import (
 // powerInputNotDriven flags a power-input pin on a net with no power source. See Detail.
 var powerInputNotDriven = &check.Rule{
 	Name:               "power-input-not-driven",
+	LostSelection:      lostPowerInNet,
 	Severity:           "error",
 	Summary:            "A power-input pin sits on a net with no power source (no power-output and no power flag).",
 	Impact:             "A power-input pin (a chip's VCC/VDD) that nothing drives means the part is unpowered, or the rail was drawn but never tied to its regulator. The board either does not come up or a whole section is dead, and it is invisible until first power-on.",

@@ -275,6 +275,9 @@ type Rule struct {
 	// Scoping says how the rule answers a run asked about some nets or parts (agni issue 897). The
 	// zero value runs the rule whole and keeps what the scope covers; see Scoping.
 	Scoping Scoping
+	// LostSelection says what brings a net into this net rule's selection, so the unresolved-symbol
+	// gate can restate a net a lost pin may have brought in (agni issue 1981). Nil restates none.
+	LostSelection *LostSelection
 }
 
 // Findings projects the rule's verdicts onto the findings contract and keeps only the violations.
@@ -440,6 +443,10 @@ func run(ctx context.Context, m Model, rules []*Rule, wantFindings, wantVerdicts
 			// its verdict would vanish without a word (agni issue 1944). It comes back inconclusive
 			// before the scope narrows, so a scoped run gains nothing outside its scope.
 			evaluated = append(evaluated, loss.missing(m, r, evaluated)...)
+			// A net a lost pin joined can drop out of a net rule's selection the same way. It comes
+			// back inconclusive when the rule's declared selection could have held there (agni issue
+			// 1981).
+			evaluated = append(evaluated, loss.lostNets(m, r, evaluated)...)
 		}
 		if scope != nil {
 			// Narrowed before findings are projected, so a finding is kept exactly when its verdict
@@ -544,6 +551,7 @@ type pinLoss struct {
 	nets       map[string]bool // nets a lost pin may have joined, widened by PinLossReachHops
 	parts      map[string]bool // lost placements, and every part with a pin on one of those nets
 	pinNamed   map[string]bool // nets a lost pin may rename, since a pin named them (agni issue 1944)
+	direct     map[string]bool // nets a lost pin may have joined, before the widening (agni issue 1981)
 }
 
 // newPinLoss reads m's unresolved symbols, or returns nil when every symbol resolved.
@@ -569,7 +577,9 @@ func newPinLoss(m Model) *pinLoss {
 	for _, n := range m.Nets() {
 		byName[n.GetName()] = n
 	}
+	p.direct = map[string]bool{}
 	for _, name := range m.NetsMissingPins() {
+		p.direct[name] = true
 		if n := byName[name]; n != nil {
 			for _, rn := range m.PowerReach(n, PinLossReachHops).Nets {
 				p.nets[rn.GetName()] = true

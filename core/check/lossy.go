@@ -4,7 +4,127 @@ import (
 	"slices"
 	"sort"
 	"strings"
+
+	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 )
+
+// LostSelection declares what brings a net into a net rule's selection (agni issue 1981). Say a
+// resistor's symbol does not resolve. A net held an IC input and the resistor's pin, and now holds
+// the input alone. A rule that judges nets with an input and two pins stops stating it, and its
+// verdict vanishes from the lossy read without a word. The read cannot say what the lost pins were,
+// but the lost part keeps its class, and a resistor's pins are passive. So the gate restates a net a
+// lost pin joined only when the rule's selection could have held there.
+//
+// A net qualifies through Roles or Classes, and it must then pass MinPins and Net. A rule with
+// neither Roles nor Classes selects on the pin count and Net alone.
+type LostSelection struct {
+	// Roles are the pin directions the rule needs on a net, one of which a kept pin must carry, or a
+	// lost part whose class could carry it. A passive or diode carries passive pins only, and any
+	// other part may carry any direction.
+	Roles []ir.PinDirection
+	// Classes are the part classes whose pins bring a net in, such as a pull-up resistor or a
+	// connector. A lost part of one of them qualifies the net.
+	Classes []ComponentClass
+	// MinPins is the fewest connections the rule needs on a net. The lost pins add at least one.
+	MinPins int
+	// Net is any further condition on the net as the lossy read has it, such as an I2C name. Nil
+	// accepts every net.
+	Net func(Model, *ir.Net) bool
+	// KeptRoles says one of Roles must sit on a pin the read kept. A lost part whose class could carry
+	// the role does not qualify the net then. A rule sets it when a lost pin of unknown direction
+	// would bring in too many nets, as an IC's I/O pins would for an input rule.
+	KeptRoles bool
+	// Reach marks a rule that judges a net by what it reaches, such as a connector's path to a load.
+	// A lost pin up to PinLossReachHops away can then bring the net in, so the candidates are the
+	// nets the gate reaches rather than the nets a lost pin joined.
+	Reach bool
+}
+
+// lostNets returns an inconclusive verdict for each net a lost pin joined that r's selection could
+// have held and r's verdicts leave out (agni issue 1981). It applies to a rule whose subject is one
+// net and that declares a LostSelection.
+func (p *pinLoss) lostNets(m Model, r *Rule, vs []Verdict) []Verdict {
+	sel := r.LostSelection
+	if sel == nil || len(p.direct) == 0 || !netSubjects(r, vs) {
+		return nil
+	}
+	candidates := p.direct
+	if sel.Reach {
+		candidates = p.nets
+	}
+	named := map[string]bool{}
+	for _, v := range vs {
+		named[v.Subjects[0].Ref] = true
+	}
+	var out []Verdict
+	for _, n := range m.Nets() {
+		name := n.GetName()
+		// A net marked no-connect is open on purpose, so no lost pin was wired to it.
+		if !candidates[name] || named[name] || DeliberatelyOpen(m, n) {
+			continue
+		}
+		if len(n.GetConnections())+1 < sel.MinPins {
+			continue
+		}
+		if !p.selects(m, sel, n) {
+			continue
+		}
+		if sel.Net != nil && !sel.Net(m, n) {
+			continue
+		}
+		out = append(out, p.inconclusive(Verdict{Subjects: []Entity{{Kind: KindNet, Ref: name, NetID: n.GetId()}}}))
+	}
+	return out
+}
+
+// selects reports whether a net qualifies through sel's Roles or Classes, from a kept pin or a lost
+// part. A part that draws no supply carries no role but passive, so its kept pin counts only there.
+func (p *pinLoss) selects(m Model, sel *LostSelection, n *ir.Net) bool {
+	if len(sel.Roles) == 0 && len(sel.Classes) == 0 {
+		return true
+	}
+	for _, c := range n.GetConnections() {
+		if DrawsNoSupply(m, c.GetComponentRef()) {
+			continue
+		}
+		if slices.Contains(sel.Roles, ConnDir(m, c)) {
+			return true
+		}
+	}
+	for ref := range p.lost {
+		if slices.Contains(sel.Classes, m.ComponentClass(ref)) {
+			return true
+		}
+		if DrawsNoSupply(m, ref) {
+			if slices.Contains(sel.Roles, ir.PinDirection_PIN_DIRECTION_PASSIVE) {
+				return true
+			}
+			continue
+		}
+		if len(sel.Roles) > 0 && !sel.KeptRoles {
+			return true
+		}
+	}
+	return false
+}
+
+// netSubjects reports whether every verdict r states is about one net. A rule that declares a
+// LostSelection selects nets, so one that stated no verdict this run still counts, since a lost part
+// may be why it stated none.
+func netSubjects(r *Rule, vs []Verdict) bool {
+	switch {
+	case len(r.SubjectShape) > 1:
+		return false
+	case len(r.SubjectShape) == 1 && r.SubjectShape[0] != KindNet:
+		return false
+	}
+	for _, v := range vs {
+		if len(v.Subjects) != 1 || v.Subjects[0].Kind != KindNet {
+			return false
+		}
+	}
+	return true
+}
 
 // missing returns an inconclusive verdict for each lost part that r's verdicts leave out (agni issue
 // 1944). A part whose symbol did not resolve has no pins, so a rule that selects parts by their pins,

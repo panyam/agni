@@ -28,10 +28,11 @@ import (
 // verdict comes back inconclusive under the new name. A net can lose every pin, a pin can belong to
 // a lost part the read cannot name, and a net the gate reaches can fall out of a rule's selection.
 // The case fails on a verdict that vanishes for none of these reasons, and on one whose net the
-// reader left out of nets_missing_pins (agni issue 1978). A net that falls out of a rule's selection
-// is still a drop nothing reports. On the lossy read nothing says what the lost pins were, so no
-// test separates the nets a rule would have selected from the many it never would. The spurious
-// count measures that cost for any future attempt, an inconclusive the full read never had.
+// reader left out of nets_missing_pins (agni issue 1978). A net rule that declares a LostSelection
+// restates a net a lost pin may have brought into its selection (agni issue 1981). It fails on a
+// spurious inconclusive too, one on a subject the full read never judged, so a selection that
+// restates too much shows here. A net that falls out of a rule's selection and that no declaration
+// restates is still a drop nothing reports, and the log lists each one.
 func TestTheUnresolvedGateCoversEveryVerdictALostLibraryChanges(t *testing.T) {
 	src := auditBoards[0].dir
 	if _, err := os.Stat(src); err != nil {
@@ -78,6 +79,7 @@ func TestTheUnresolvedGateCoversEveryVerdictALostLibraryChanges(t *testing.T) {
 						renamed++
 					case lc.reached[subj] || lc.reached[lc.renames[subj]]:
 						droppedNet++
+						t.Logf("dropped: %s, %s on the full read", id, want)
 					case lc.touched[subj]:
 						missed++
 						t.Errorf("%s: the reader left its net out of nets_missing_pins, so the gate never reached it", id)
@@ -109,7 +111,7 @@ func TestTheUnresolvedGateCoversEveryVerdictALostLibraryChanges(t *testing.T) {
 					restated++
 				case !lc.judgedOnFull(id, full):
 					spurious++
-					t.Logf("spurious: %s, which the full read never judged", id)
+					t.Errorf("spurious: %s, which the full read never judged, says inconclusive", id)
 				}
 			}
 			if gated == 0 {

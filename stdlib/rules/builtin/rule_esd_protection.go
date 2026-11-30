@@ -7,13 +7,14 @@ import (
 
 // esdProtection flags an externally-exposed signal net with no TVS to clamp it. See Detail.
 var esdProtection = &check.Rule{
-	Name:       "esd-protection",
-	Severity:   "info",
-	Summary:    "An externally-exposed signal net (on a connector) has no TVS device.",
-	Impact:     "A signal that leaves the board through a connector is a direct ESD path into the IC behind it. Human contact discharges kilovolts; an unclamped data pin takes the hit. Failures are intermittent, latent, and appear in the field as flaky ports and dead interfaces.",
-	Remedy:     "Fit an ESD TVS from the exposed signal to ground on the connector side of everything it protects. A clamp placed behind the transceiver protects nothing.",
-	Primitives: []string{"reach", "select", "traverse", "exists", "pin-role", "pattern", "param-join"},
-	Reads:      []string{"component.class", "component.dnp", "net.attributes", "net.names", "on_net", "pin.electrical_type", "pin.no_connect", "param.esd_rating"},
+	Name:          "esd-protection",
+	LostSelection: lostConnectorNet,
+	Severity:      "info",
+	Summary:       "An externally-exposed signal net (on a connector) has no TVS device.",
+	Impact:        "A signal that leaves the board through a connector is a direct ESD path into the IC behind it. Human contact discharges kilovolts; an unclamped data pin takes the hit. Failures are intermittent, latent, and appear in the field as flaky ports and dead interfaces.",
+	Remedy:        "Fit an ESD TVS from the exposed signal to ground on the connector side of everything it protects. A clamp placed behind the transceiver protects nothing.",
+	Primitives:    []string{"reach", "select", "traverse", "exists", "pin-role", "pattern", "param-join"},
+	Reads:         []string{"component.class", "component.dnp", "net.attributes", "net.names", "on_net", "pin.electrical_type", "pin.no_connect", "param.esd_rating"},
 	// The IC-ESD credit is an exemption rather than the finding basis. esd-protection is a netlist
 	// rule. It is still applicable with no --params and reports over external nets. A datasheet
 	// rule differs, because its finding requires the seeded value.
