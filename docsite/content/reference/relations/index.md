@@ -17,6 +17,7 @@ The relations a datalog query joins over. Each documented relation links to its 
 | [`component.net(ref_des, net)`](component.net/) | a component sits on a net |
 | [`component.net_count(ref_des, count)`](component.net_count/) | the number of distinct nets a component touches (0 for a part wired to nothing) |
 | [`component.pin(ref_des, pin)`](component.pin/) | a part-type pin of a placed component |
+| [`design.has_named_rails(present)`](design.has_named_rails/) | one row when any net carries a named-rail mark (the named_rails capability) |
 | [`design.has_nc_channel(present)`](design.has_nc_channel/) | one row when the design can express intentional no-connect |
 | [`design.has_netclass(present)`](design.has_netclass/) | one row when the design assigns net classes at all (absent it, a netclass-scoped rule selects nothing and reads clean) |
 | [`design.has_netclass_defs(present)`](design.has_netclass_defs/) | one row when the design declares net-class definitions at all (absent it, a declared-vs-actual rule has no limit to compare against and reads clean) |
@@ -34,6 +35,7 @@ The relations a datalog query joins over. Each documented relation links to its 
 | [`net.ground(net)`](net.ground/) | the net is a ground rail (name-derived) |
 | [`net.group(group, kind, net)`](net.group/) | a differential pair (diff_pair) or match group (match_group) the design declares, one row per member net (Allegro boards) |
 | [`net.max_voltage(net, volts)`](net.max_voltage/) | a net's declared rail voltage |
+| [`net.named_rail(net)`](net.named_rail/) | the source marks the net a rail, by a power symbol, power port, power flag, declared role or a global label on a rail name |
 | [`net.netclass(net, class)`](net.netclass/) | the tool-assigned net class a net belongs to (KiCad net_settings; not the derived semantic role) |
 | [`net.no_connect(net)`](net.no_connect/) | the net is one pin the design marks unconnected on purpose, such as a KiCad pin under a no-connect X |
 | [`net.nominal_voltage(net, volts)`](net.nominal_voltage/) | a RAIL's nominal voltage derived from its net name (3V3 -> 3.3). Rails only; a non-rail net's name-derived level is net.signal_level, and a regulator internal (_FB, _SW, _BOOT) is on neither because the number in its name is another net's voltage |
