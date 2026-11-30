@@ -123,19 +123,27 @@ func (e *expanded) archive(cur fs.FS, name, prefix string) fs.FS {
 }
 
 // openIn opens the archive at name in fsys. A file that reads at an offset, as a host file does, is
-// kept open and read through on each member read, so the archive's bytes stay on disk. The runtime
-// closes it once nothing holds the archive. Any other file is read into memory.
+// read through again on each member read (see reopener), so the archive's bytes stay on disk and the
+// file stays closed. Any other file is read into memory.
 func openIn(fsys fs.FS, name string, size int64) (fs.FS, int64, error) {
 	f, err := fsys.Open(name)
 	if err != nil {
 		return nil, 0, err
 	}
-	if ra, ok := f.(io.ReaderAt); ok {
-		a, held, err := openAt(ra, size, false)
-		if err != nil {
-			f.Close()
-		}
-		return a, held, err
+	if _, ok := f.(io.ReaderAt); ok {
+		f.Close()
+		return openReopened(func() (readAtCloser, error) {
+			f, err := fsys.Open(name)
+			if err != nil {
+				return nil, err
+			}
+			ra, ok := f.(readAtCloser)
+			if !ok {
+				f.Close()
+				return nil, fs.ErrInvalid
+			}
+			return ra, nil
+		}, size)
 	}
 	defer f.Close()
 	b, err := io.ReadAll(f)
@@ -352,14 +360,11 @@ func osFS(archive string) (fs.FS, error) {
 		return a.fsys, nil
 	}
 	osMu.Unlock()
-	f, err := os.Open(archive) // #nosec G304 -- a host path the caller resolved through its mounts
+	// The file is opened only while something reads the archive (see reopener).
+	members, held, err := openReopened(func() (readAtCloser, error) {
+		return os.Open(archive) // #nosec G304 -- a host path the caller resolved through its mounts
+	}, st.Size())
 	if err != nil {
-		return nil, err
-	}
-	// The file stays open while the archive is kept, and the runtime closes it once nothing holds it.
-	members, held, err := openAt(f, st.Size(), false)
-	if err != nil {
-		f.Close()
 		return nil, err
 	}
 	fsys := Expand(members)

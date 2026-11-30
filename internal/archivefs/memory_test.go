@@ -423,3 +423,62 @@ func TestASevenZipDecodesWhenAMemberIsRead(t *testing.T) {
 	}
 	waitDecodedEmpty(t)
 }
+
+// countingFile counts the opens and closes of one file.
+type countingFile struct {
+	*os.File
+	closes *int
+}
+
+func (f countingFile) Close() error { *f.closes++; return f.File.Close() }
+
+// A kept archive leaves its file closed between reads, so Windows can delete or replace it while a
+// server keeps the archive (agni issue 1972). Every open of the file is closed once the open, a
+// member read or a 7z's decode is done.
+func TestAKeptArchiveLeavesItsFileClosed(t *testing.T) {
+	lowerDecodedIdle(t)
+	dir := t.TempDir()
+	zipAt := filepath.Join(dir, "job.zip")
+	if err := os.WriteFile(zipAt, zipOf(t, map[string]string{"a/m": "member"}, 0), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	seven, err := filepath.Abs(filepath.Join("..", "..", "readers", "formats", "testdata", "board.odb.7z"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, at := range []string{zipAt, seven} {
+		opens, closes := 0, 0
+		open := func() (readAtCloser, error) {
+			f, err := os.Open(at)
+			if err != nil {
+				return nil, err
+			}
+			opens++
+			return countingFile{File: f, closes: &closes}, nil
+		}
+		st, err := os.Stat(at)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fsys, _, err := openReopened(open, st.Size())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if opens == 0 || opens != closes {
+			t.Errorf("%s: opening it opened the file %d times and closed it %d", filepath.Base(at), opens, closes)
+		}
+		var first string
+		_ = fs.WalkDir(fsys, ".", func(p string, d fs.DirEntry, err error) error {
+			if err == nil && !d.IsDir() && first == "" {
+				first = p
+			}
+			return err
+		})
+		if _, err := fs.ReadFile(fsys, first); err != nil {
+			t.Fatalf("%s: reading %s: %v", filepath.Base(at), first, err)
+		}
+		if opens != closes {
+			t.Errorf("%s: after a member read the file is open %d times", filepath.Base(at), opens-closes)
+		}
+	}
+}
