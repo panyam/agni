@@ -1,6 +1,7 @@
 package check
 
 import (
+	"fmt"
 	"slices"
 	"sort"
 	"strings"
@@ -38,7 +39,23 @@ type LostSelection struct {
 	// A lost pin up to PinLossReachHops away can then bring the net in, so the candidates are the
 	// nets the gate reaches rather than the nets a lost pin joined.
 	Reach bool
+	// MayHold says whether a lost pin could make Net accept a net it rejects, as a lost supply pin
+	// could make a net with a bypass capacitor to ground read as a rail. A net it accepts is undecided
+	// rather than out (agni issue 1984). Nil leaves every net Net rejects out, which is right for a
+	// test on the net's own name, since a lost pin cannot change it.
+	MayHold func(Model, *ir.Net) bool
 }
+
+// UndecidedRole is the context role on the gate's finding for a net the rule's selection may have
+// held and the lossy read cannot confirm (agni issue 1984).
+const UndecidedRole = "undecided"
+
+// maxUndecided caps the nets the gate's finding lists as context, and maxUndecidedShown the names
+// its message prints. The message still counts them all.
+const (
+	maxUndecided      = 50
+	maxUndecidedShown = 5
+)
 
 // lostNets returns an inconclusive verdict for each net a lost pin joined that r's selection could
 // have held and r's verdicts leave out (agni issue 1981). It applies to a rule whose subject is one
@@ -75,6 +92,82 @@ func (p *pinLoss) lostNets(m Model, r *Rule, vs []Verdict) []Verdict {
 		out = append(out, p.inconclusive(Verdict{Subjects: []Entity{{Kind: KindNet, Ref: name, NetID: n.GetId()}}}))
 	}
 	return out
+}
+
+// undecided returns the nets a lost pin joined that r's selection may have held, and that the lossy
+// read can neither restate nor rule out (agni issue 1984). A lost IC's pin could be an input or an
+// output, and the read cannot tell which net it landed on, since the pin positions were in the lost
+// symbol. Restating each such net as inconclusive would add verdicts on nets the rule never judges.
+// So the gate names them on its finding instead, and their verdicts are not stated.
+//
+// A net is undecided when the selection holds once a lost part may carry any role, but not as
+// declared, or when the net test rejects it and MayHold says a lost pin could change that. A net lostNets restates, or
+// r's verdicts already name, is never undecided.
+func (p *pinLoss) undecided(m Model, r *Rule, vs []Verdict) []string {
+	sel := r.LostSelection
+	if sel == nil || len(p.direct) == 0 || !netSubjects(r, vs) {
+		return nil
+	}
+	candidates := p.direct
+	if sel.Reach {
+		candidates = p.nets
+	}
+	named := map[string]bool{}
+	for _, v := range vs {
+		named[v.Subjects[0].Ref] = true
+	}
+	anyRole := *sel
+	anyRole.KeptRoles = false
+	var out []string
+	for _, n := range m.Nets() {
+		name := n.GetName()
+		if !candidates[name] || named[name] || DeliberatelyOpen(m, n) {
+			continue
+		}
+		if len(n.GetConnections())+1 < sel.MinPins {
+			continue
+		}
+		if !p.selects(m, &anyRole, n) {
+			continue
+		}
+		passesNet := sel.Net == nil || sel.Net(m, n)
+		if !passesNet && (sel.MayHold == nil || !sel.MayHold(m, n)) {
+			continue
+		}
+		if passesNet && p.selects(m, sel, n) {
+			continue // lostNets restates it
+		}
+		out = append(out, name)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// undecidedFinding is the gate's finding for r, naming nets as undecided context.
+func (p *pinLoss) undecidedFinding(f Finding, nets []string) Finding {
+	if len(nets) == 0 {
+		return f
+	}
+	word, verb := "nets", "are"
+	if len(nets) == 1 {
+		word, verb = "net", "is"
+	}
+	shown := nets
+	if len(shown) > maxUndecidedShown {
+		shown = shown[:maxUndecidedShown]
+	}
+	names := strings.Join(shown, ", ")
+	if more := len(nets) - len(shown); more > 0 {
+		names += fmt.Sprintf(" and %d more", more)
+	}
+	f.Message += fmt.Sprintf("; %d %s a lost pin may have brought into this rule's selection %s not stated (%s), since the read cannot tell which pin landed where", len(nets), word, verb, names)
+	for i, name := range nets {
+		if i == maxUndecided {
+			break
+		}
+		f.Context = append(f.Context, Ctx(Entity{Kind: KindNet, Ref: name}, UndecidedRole))
+	}
+	return f
 }
 
 // selects reports whether a net qualifies through sel's Roles or Classes, from a kept pin or a lost

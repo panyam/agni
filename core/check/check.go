@@ -10,6 +10,7 @@ package check
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -438,7 +439,15 @@ func run(ctx context.Context, m Model, rules []*Rule, wantFindings, wantVerdicts
 		ruled := timing.BeginRule(ctx)
 		evaluated := r.Eval(ctx, m)
 		ruled(r.Name)
+		var undecided []string
 		if lossGates && r.StatesConsideredSet {
+			// A net the selection may have held that the read can neither restate nor rule out is
+			// named on the gate's finding (agni issue 1984). It is taken before the restatements
+			// below, which name the nets lostNets brings back.
+			undecided = loss.undecided(m, r, evaluated)
+			if scope != nil {
+				undecided = slices.DeleteFunc(undecided, func(name string) bool { return !scope.Covers(Entity{Kind: KindNet, Ref: name}) })
+			}
 			// A part that lost its pins can drop out of a rule that selects parts by their pins, and
 			// its verdict would vanish without a word (agni issue 1944). It comes back inconclusive
 			// before the scope narrows, so a scoped run gains nothing outside its scope.
@@ -462,11 +471,12 @@ func run(ctx context.Context, m Model, rules []*Rule, wantFindings, wantVerdicts
 				}
 			}
 		}
-		if wantFindings && !gated && lossHit {
+		if wantFindings && !gated && (lossHit || len(undecided) > 0) {
 			// One finding says the rule lost subjects to the gate, as the design-wide gate always
 			// said. The verdicts name each one, and a finding apiece would bury the rule's own
-			// failures under a copy of the same sentence per subject.
-			f := loss.finding()
+			// failures under a copy of the same sentence per subject. It also names the nets the
+			// gate could not decide (agni issue 1984).
+			f := loss.undecidedFinding(loss.finding(), undecided)
 			f.Rule, f.Severity = r.Name, r.Severity
 			fs = append(fs, f)
 		}

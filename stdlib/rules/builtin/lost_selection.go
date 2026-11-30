@@ -15,8 +15,9 @@ var (
 	// A lost IC's pin could be an input or an output, so only a kept input qualifies a net. A lost
 	// pin then counts only toward the two pins.
 	lostInputNet = &check.LostSelection{Roles: []ir.PinDirection{ir.PinDirection_PIN_DIRECTION_INPUT}, MinPins: 2, KeptRoles: true}
-	// lostPowerInNet is a net with a power input, the subject of the supply rules.
-	lostPowerInNet = &check.LostSelection{Roles: []ir.PinDirection{ir.PinDirection_PIN_DIRECTION_POWER_IN}, Net: railNet}
+	// lostPowerInNet is a net with a power input, the subject of the supply rules. railNet reads the
+	// net's pin names, so a lost supply pin may change its answer on a net that looks bypassed.
+	lostPowerInNet = &check.LostSelection{Roles: []ir.PinDirection{ir.PinDirection_PIN_DIRECTION_POWER_IN}, Net: railNet, MayHold: bypassedNet}
 	// lostPulledI2CNet is an I2C net whose pull-up resistors may be the lost parts.
 	lostPulledI2CNet = &check.LostSelection{Classes: []check.ComponentClass{check.ClassResistor}, Net: func(m check.Model, n *ir.Net) bool {
 		return m.IsI2CName(n.GetName())
@@ -31,6 +32,7 @@ var (
 		Roles:   []ir.PinDirection{ir.PinDirection_PIN_DIRECTION_POWER_IN},
 		Classes: []check.ComponentClass{check.ClassConnector},
 		Reach:   true,
+		MayHold: bypassedNet,
 		Net: func(m check.Model, n *ir.Net) bool {
 			return railNet(m, n) && check.Exists(n.Connections, func(c *ir.Connection) bool {
 				return m.ExposedConnector(c.ComponentRef)
@@ -58,4 +60,27 @@ func railNet(m check.Model, n *ir.Net) bool {
 		name := m.PinName(c.ComponentRef, c.PinRef)
 		return m.IsSupplyPinName(name) || m.IsCableSupplyPinName(name)
 	})
+}
+
+// bypassedNet accepts a net with a fitted capacitor whose other pin is on ground. A lost part's supply
+// pin may be what made such a net a rail, so a supply rule cannot rule it out (agni issue 1984). The
+// test runs only on a lossy read, over the nets a lost pin joined.
+func bypassedNet(m check.Model, n *ir.Net) bool {
+	for _, c := range n.GetConnections() {
+		ref := c.GetComponentRef()
+		if !m.HasClass(ref, check.ClassCapacitor) || !m.IsFitted(ref) {
+			continue
+		}
+		for _, g := range m.Nets() {
+			if g == n || !m.IsGroundNet(g) {
+				continue
+			}
+			if check.Exists(g.GetConnections(), func(gc *ir.Connection) bool {
+				return gc.GetComponentRef() == ref && gc.GetPinRef() != c.GetPinRef()
+			}) {
+				return true
+			}
+		}
+	}
+	return false
 }
