@@ -75,9 +75,9 @@ func (s *CheckService) RenderCheckReport(ctx context.Context, req *webapi.Render
 				Intent:      s.env.Intent,
 				Conventions: snap.Config.GetConfig().GetConventions().GetName(),
 			}), 0),
-			Catalog:  results.RuleRecords(cat.Filter(check.Facets{Names: req.GetRules()})),
-			Skipped:  SkippedRuleDocs(run.GetSkipped()),
-			Findings: run.GetFindings(),
+			Catalog:         results.RuleRecords(cat.Filter(check.Facets{Names: req.GetRules()})),
+			Skipped:         SkippedRuleDocs(run.GetSkipped()),
+			Findings:        run.GetFindings(),
 			VerdictOutcomes: results.VerdictOutcomes(run.GetVerdicts()),
 		}
 		b, err := results.Marshal(doc)
