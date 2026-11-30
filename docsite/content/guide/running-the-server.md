@@ -1204,6 +1204,27 @@ identified is never kept. A check also keeps each rule's findings on the kept mo
 check of the same design runs only the rules it has not run yet. `--design-cache <n>` sets how many
 reads are kept (default 12), and 0 keeps none.
 
+An archive in a mount is kept apart from these reads (agni issue 1966). Listing a folder reads only
+the first block of each archive in it. A `.zip` or a `.tar.gz` that something opens is kept as its
+bytes on disk, up to 256 MB of archives per mount, and is opened again once it changes. A tar inside
+gzip, bzip2, xz or zstd can only be decoded from its front, so reading one member decodes it all.
+The decoded members are held for the reads that follow, at most 256 MB across the server, and let go
+a minute after the last one. A `.7z` is held decoded while it is kept.
+
+## Where a server's memory goes
+
+`--pprof localhost:6060` serves Go's runtime profiles on a listener of its own. On a pod, forward
+the port and ask for the heap:
+
+```
+kubectl port-forward pod/agni-0 6060:6060
+go tool pprof -top http://localhost:6060/debug/pprof/heap
+```
+
+The profiles ask nobody who they are, and a heap profile shows what the server holds, so an address
+off loopback is refused. `GOMEMLIMIT` makes Go collect sooner as the process nears it, but cannot
+free what is still referenced, and a profile shows what references it.
+
 ## A work budget for served queries
 
 A query that joins two large relations can run for minutes on a big board, and a shared server

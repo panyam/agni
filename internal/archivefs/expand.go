@@ -13,15 +13,37 @@ import (
 
 // Expand presents every archive in fsys as a directory of the same name holding the archive's
 // members. It nests, so an archive inside an archive is a directory too. A file that has an archive's
-// name and does not open as one stays a file. An archive is read whole on first use and kept.
+// name and does not open as one stays a file. An archive is opened on first use and kept while its
+// size and modification time hold, up to KeptBytes across the archives this Expand has open. A
+// listing sniffs an archive's first block and opens none (agni issue 1966).
 func Expand(fsys fs.FS) fs.FS {
-	return &expanded{base: fsys, open: map[string]fs.FS{}}
+	return &expanded{base: fsys, open: map[string]*keptArchive{}}
 }
+
+// KeptBytes bounds what one Expand, and the host filesystem's archives, keep open. A zip or a tar
+// counts its size on disk and a 7z its expanded size, which is what each holds while kept (see
+// open). The most recently used archive is kept even when it alone is larger.
+const KeptBytes = 256 << 20
+
+// keptBytes is KeptBytes as the caches read it. A test lowers it.
+var keptBytes int64 = KeptBytes
 
 type expanded struct {
 	base fs.FS
 	mu   sync.Mutex
-	open map[string]fs.FS // archive path in base terms -> its members
+	open map[string]*keptArchive // archive path in base terms -> its members
+	held int64
+	tick uint64
+}
+
+// keptArchive is one opened archive. fsys is nil for a file with an archive's name that did not open
+// as one.
+type keptArchive struct {
+	fsys fs.FS
+	held int64
+	size int64
+	mod  time.Time
+	used uint64
 }
 
 // Resolve walks name one element at a time and descends into each archive on the way. It returns
@@ -54,30 +76,57 @@ func (e *expanded) resolve(op, name string) (fs.FS, string, error) {
 	return cur, inner, nil
 }
 
-// archive returns the archive at name in cur, read once and kept under its full path, or nil when
-// name is not a readable archive.
+// archive returns the archive at name in cur, or nil when name is not a readable archive. It is
+// opened once and kept under its full path while its size and modification time hold.
 func (e *expanded) archive(cur fs.FS, name, prefix string) fs.FS {
-	key := path.Join(prefix, name)
-	e.mu.Lock()
-	a, ok := e.open[key]
-	e.mu.Unlock()
-	if ok {
-		return a
-	}
-	if st, err := fs.Stat(cur, name); err != nil || st.IsDir() {
+	st, err := fs.Stat(cur, name)
+	if err != nil || st.IsDir() {
 		return nil
 	}
+	key := path.Join(prefix, name)
+	e.mu.Lock()
+	if k := e.open[key]; k != nil && k.size == st.Size() && k.mod.Equal(st.ModTime()) {
+		e.tick++
+		k.used = e.tick
+		e.mu.Unlock()
+		return k.fsys
+	}
+	e.mu.Unlock()
 	b, err := fs.ReadFile(cur, name)
 	if err != nil {
 		return nil
 	}
-	if a, err = Open(b); err != nil {
-		a = nil
+	a, held, err := open(b)
+	if err != nil {
+		a, held = nil, 0
 	}
 	e.mu.Lock()
-	e.open[key] = a
-	e.mu.Unlock()
+	defer e.mu.Unlock()
+	if old := e.open[key]; old != nil {
+		e.held -= old.held
+	}
+	e.tick++
+	e.open[key] = &keptArchive{fsys: a, held: held, size: st.Size(), mod: st.ModTime(), used: e.tick}
+	e.held += held
+	for e.held > keptBytes && len(e.open) > 1 {
+		oldest := ""
+		for k, v := range e.open {
+			if k != key && (oldest == "" || v.used < e.open[oldest].used) {
+				oldest = k
+			}
+		}
+		e.held -= e.open[oldest].held
+		delete(e.open, oldest)
+	}
 	return a
+}
+
+// failed reports whether the archive at key was opened and found not to be one.
+func (e *expanded) failed(key string) bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	k, ok := e.open[key]
+	return ok && k.fsys == nil
 }
 
 func (e *expanded) Open(name string) (fs.File, error) {
@@ -124,9 +173,14 @@ func (e *expanded) Stat(name string) (fs.FileInfo, error) {
 	return fs.Stat(fsys, inner)
 }
 
-// asDirs reports each readable archive in a listing as a directory.
+// asDirs reports each archive in a listing as a directory. It reads each archive's first block alone,
+// as IsArchiveFile does on the host, so listing a folder of large archives opens none of them. A file
+// that starts like an archive and does not open reads as a file once something tries to open it.
 func (e *expanded) asDirs(dir string, des []fs.DirEntry) []fs.DirEntry {
 	out := make([]fs.DirEntry, len(des))
+	var parent fs.FS
+	var inner string
+	resolved := false
 	for i, de := range des {
 		out[i] = de
 		if de.IsDir() || !Candidate(de.Name()) {
@@ -136,11 +190,30 @@ func (e *expanded) asDirs(dir string, des []fs.DirEntry) []fs.DirEntry {
 		if dir != "." {
 			full = dir + "/" + de.Name()
 		}
-		if fsys, inner, err := e.resolve("readdir", full); err == nil && inner == "." && fsys != e.base {
+		if e.failed(full) {
+			continue
+		}
+		if !resolved {
+			parent, inner, _ = e.resolve("readdir", dir)
+			resolved = true
+		}
+		if parent != nil && sniffIn(parent, path.Join(inner, de.Name())) {
 			out[i] = entry{name: de.Name(), dir: true}
 		}
 	}
 	return out
+}
+
+// sniffIn reports whether the file at name in fsys starts as an archive does.
+func sniffIn(fsys fs.FS, name string) bool {
+	f, err := fsys.Open(name)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	head := make([]byte, 512)
+	n, _ := io.ReadFull(f, head)
+	return Sniff(head[:n])
 }
 
 // dirFile is a directory opened through Expand. Reading it through the file, as fs.WalkDir does,
@@ -189,13 +262,11 @@ func (d *dirFile) ReadDir(n int) ([]fs.DirEntry, error) {
 
 // The host filesystem. The CLI and `agni serve` read designs by host path. A path that runs through
 // an archive, such as /boards/job.7z/odb/matrix/matrix, opens the archive's member. The archive is
-// kept while its size and modification time hold, a few at a time.
-
-// osKept is how many archives on the host filesystem stay open at once.
-const osKept = 8
+// kept while its size and modification time hold, up to KeptBytes across every host archive.
 
 type osArchive struct {
 	fsys fs.FS
+	held int64
 	size int64
 	mod  time.Time
 	used time.Time
@@ -204,6 +275,7 @@ type osArchive struct {
 var (
 	osMu   sync.Mutex
 	osOpen = map[string]*osArchive{}
+	osHeld int64
 )
 
 // Container returns the archive file a host path runs through, or "" when the path names a file or
@@ -260,21 +332,26 @@ func osFS(archive string) (fs.FS, error) {
 	if err != nil {
 		return nil, err
 	}
-	members, err := Open(b)
+	members, held, err := open(b)
 	if err != nil {
 		return nil, err
 	}
 	fsys := Expand(members)
 	osMu.Lock()
 	defer osMu.Unlock()
-	osOpen[archive] = &osArchive{fsys: fsys, size: st.Size(), mod: st.ModTime(), used: time.Now()}
-	for len(osOpen) > osKept {
+	if old := osOpen[archive]; old != nil {
+		osHeld -= old.held
+	}
+	osOpen[archive] = &osArchive{fsys: fsys, held: held, size: st.Size(), mod: st.ModTime(), used: time.Now()}
+	osHeld += held
+	for osHeld > keptBytes && len(osOpen) > 1 {
 		var oldest string
 		for k, v := range osOpen {
-			if oldest == "" || v.used.Before(osOpen[oldest].used) {
+			if k != archive && (oldest == "" || v.used.Before(osOpen[oldest].used)) {
 				oldest = k
 			}
 		}
+		osHeld -= osOpen[oldest].held
 		delete(osOpen, oldest)
 	}
 	return fsys, nil
