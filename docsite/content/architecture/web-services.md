@@ -232,7 +232,8 @@ The cache bounds its entries by count and, when the host sets one, by bytes (agn
 `DesignCache.WithBudget`). Go has no cheap way to measure what a value holds, so each entry carries an
 estimate. A proto layer counts `protoHeapFactor` times its `proto.Size`, and a model counts
 `modelHeapFactor` times its design's and board's `proto.Size` together, both measured on Glasgow
-revC3 and Jetson. The fact bases built on a model are not counted. A read is admitted before it runs
+revC3 and Jetson. A fact base built on a kept model later grows its entry by `factbaseHeapFactor`
+times the same design and board (agni issue 1988). A read is admitted before it runs
 (`DesignCache.Admit`). The parse and the board are sized by the host through `InputSizer`, since this
 package opens no files, and the model by the design and board it is about to be built from. An
 admitted read reserves its room until it finishes, and one that cannot fit fails with

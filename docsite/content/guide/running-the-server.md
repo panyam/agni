@@ -1232,7 +1232,8 @@ with the designs people open (agni issue 1972). By default it is half of `GOMEML
 container's cgroup memory limit when that is unset. With neither, nothing bounds it.
 `--design-cache-bytes <n>` sets it, and 0 turns it off. The sizes are estimates. A kept design or
 board counts five times its encoded size, and a model six times its design's and board's together,
-which is about what each held on two real boards. Past the budget the least recently used reads go
+which is about what each held on two real boards. The fact base a query builds on a model adds three
+times more. Past the budget the least recently used reads go
 first. A read that cannot fit is refused with `resource_exhausted` before it runs. Before a parse,
 the server counts the design's files on disk, with an archive's members at their expanded size.
 Before a model, it counts the parsed design and board. Two large reads running at once each reserve

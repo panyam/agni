@@ -540,6 +540,23 @@ func (c *DesignCache) evictLocked(keep string) {
 	}
 }
 
+// grow counts n more bytes toward key's entry while it still holds v, and evicts past the budget. A
+// fact base built on a kept model calls it, since the base is built after the entry was sized.
+func (c *DesignCache) grow(key string, v any, n int64) {
+	if n <= 0 {
+		return
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	e := c.entries[key]
+	if e == nil || e.val != v || e.bytes == 0 || c.bud == nil {
+		return
+	}
+	e.bytes += n
+	c.bud.add(n)
+	c.evictLocked(key)
+}
+
 // removeLocked drops e from the cache when it is still key's entry.
 func (c *DesignCache) removeLocked(key string, e *cacheEntry) {
 	if c.entries[key] != e {
@@ -557,6 +574,9 @@ func (c *DesignCache) removeLocked(key string, e *cacheEntry) {
 const (
 	protoHeapFactor = 5
 	modelHeapFactor = 6
+	// factbaseHeapFactor is a fact base over the default relations, which held 2.44 and 2.47 times
+	// its model's design and board on the same two boards.
+	factbaseHeapFactor = 3
 )
 
 // heapBytes estimates what v holds in memory. A model records its own estimate when it is built.
@@ -840,10 +860,16 @@ type builtModel struct {
 	results ruleResults
 	// bytes is what the model holds by estimate, recorded when it was built (agni issue 1972).
 	bytes int64
+	// source is the proto size of the design and board the model was built from. A fact base built
+	// on the model later is sized from it.
+	source int64
+	// grow counts a fact base's bytes toward the cache entry that keeps the model. Nil for a model
+	// no cache keeps, and while the budget is off.
+	grow func(int64)
 }
 
-// heapBytes is the model's estimate, for the cache's budget. The fact bases built on it later are
-// not counted.
+// heapBytes is the model's estimate when it was built, for the cache's budget. Each fact base built
+// on it later grows its entry through grow.
 func (b *builtModel) heapBytes() int64 { return b.bytes }
 
 // baseFor returns base. When it builds one, it times the projection as the request's "factbase"
@@ -857,6 +883,9 @@ func (b *builtModel) baseFor(ctx context.Context, reg *facts.Registry) *query.Ba
 	defer timing.Begin(ctx, "factbase")()
 	qb := query.NewBaseFrom(reg, b.model)
 	b.bases[reg] = qb
+	if b.grow != nil {
+		b.grow(factbaseHeapFactor * b.source)
+	}
 	return qb
 }
 
@@ -921,10 +950,16 @@ func buildModelEntry(ctx context.Context, loader ModelLoader, uri, boardURI moun
 		if err != nil {
 			return nil, err
 		}
-		return &builtModel{model: m, bases: map[*facts.Registry]*query.Base{}, kept: true, bytes: need}, nil
+		return &builtModel{model: m, bases: map[*facts.Registry]*query.Base{}, kept: true, bytes: need, source: need / modelHeapFactor}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return v.(*builtModel), nil
+	b := v.(*builtModel)
+	b.mu.Lock()
+	if b.grow == nil && c.budget() != nil {
+		b.grow = func(n int64) { c.grow(key, b, n) }
+	}
+	b.mu.Unlock()
+	return b, nil
 }

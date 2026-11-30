@@ -11,6 +11,7 @@ import (
 	"github.com/panyam/goapplib/storage/mounts"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/panyam/agni/core/facts"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/readers/formats"
 )
@@ -167,5 +168,28 @@ func TestARefusedReadStaysResourceExhausted(t *testing.T) {
 	err := ClassifyLoadErr(fmt.Errorf("%w: reading big.kicad_pcb needs about 81 MB", ErrResourceExhausted))
 	if !errors.Is(err, ErrResourceExhausted) || errors.Is(err, ErrInvalidArgument) {
 		t.Errorf("ClassifyLoadErr(refusal) = %v; want it kept as ErrResourceExhausted", err)
+	}
+}
+
+// A fact base built on a kept model counts toward the model's entry, at three times the design the
+// model was built from, so a server that answers queries holds what its budget says (agni issue 1988).
+func TestAFactBaseCountsTowardItsModel(t *testing.T) {
+	host := &sizedLoader{input: 1, design: sizedDesign(100 << 10)}
+	size := int64(proto.Size(host.design))
+	l := NewCachingLoader(host, NewDesignCache(10).WithBudget(1<<30))
+	uri := mounts.URI{Mount: "m", Path: "d.kicad_sch"}
+	_, base, err := BuildModelCachedTier(context.Background(), l, uri, mounts.URI{}, Overlay{}, nil, SkipBoard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, _ := l.Cache().Held()
+	base(facts.DefaultRegistry())
+	after, _ := l.Cache().Held()
+	if got := after - before; got != factbaseHeapFactor*size {
+		t.Errorf("a fact base grew the budget by %d; want %d", got, factbaseHeapFactor*size)
+	}
+	base(facts.DefaultRegistry())
+	if again, _ := l.Cache().Held(); again != after {
+		t.Errorf("asking for the same base again grew the budget from %d to %d", after, again)
 	}
 }
