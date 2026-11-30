@@ -10,6 +10,22 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.14.0] - 2026-11-30
+
+The circuit shapes behind the ESD and floating-input step-downs are Datalog library members, and a Go rule reads them through `check.DerivedRows` (PR 1990). A named rail is a declared role in every format, so EDIF and OrCAD DSN netlists mark rails as KiCad does. The verdicts on both audit boards are unchanged. The full write-up is [RELEASES/v0.14.0.md](RELEASES/v0.14.0.md).
+
+### Breaking
+
+- `check.UnfittedConnectors` and `check.UnfittedStrapPair` take a context and return an error (PR 1990).
+
+### Added
+
+- `check.DerivedRows`, four `net.*` shape members in `stdlib/lib`, and the base relations `component.exposed_connector`, `net.supply_rail`, `net.named_rail` and `design.has_named_rails` (PR 1990).
+
+### Changed
+
+- A power symbol or power port declares a net's rail role at ingestion, whatever the format, and a fact base projects one tier when a query first reads it (PR 1990).
+
 ## [v0.13.0] - 2026-11-30
 
 `agni serve`'s kept reads have a byte budget, by default half the container's memory limit, and a read that cannot fit is refused with `resource_exhausted` before it runs. A deployment can put its own name and logo on its pages and reports. Full write-up in [`RELEASES/v0.13.0.md`](RELEASES/v0.13.0.md).

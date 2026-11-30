@@ -27,7 +27,7 @@ server's verdicts on both boards to the CLI's, over `check --remote` and a store
 
 #1799 (enterprise) closed on 2026-11-23, and CI keeps running `make exercise-enterprise`,
 `exercise-enterprise-bundle` and `kind-up exercise-enterprise-helm`. `guide/deploying/` walks an
-admin through it, and nobody has followed it by hand on a fresh VM yet. v0.13.0 is the latest
+admin through it, and nobody has followed it by hand on a fresh VM yet. v0.14.0 is the latest
 release.
 
 - **agni is on goapplib v0.7.39, oneauth v0.3.22, servicekit v0.2.6 and ci-actions v0.1.5.**
