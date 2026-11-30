@@ -146,7 +146,7 @@ A query can ask it like any relation, and on Jetson's baseboard it names four ne
 agni query boards/jetson 'net.unfitted_strap_pair(?n, ?up, ?down) => ?n, ?up, ?down'
 ```
 
-`floating-input` reads the same member from Go. `check.UnfittedStrapPair` calls
+`floating-input` reads `net.unfitted_strap_pair` from Go. `check.UnfittedStrapPair` calls
 `check.DerivedRows`, groups the rows by net, and words the reason from the first pair. A shape that
 should match and doesn't can be debugged with `agni query --why-not`, which names the clause no
 binding got past.
