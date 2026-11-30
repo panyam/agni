@@ -42,10 +42,10 @@ type expanded struct {
 type keptArchive struct {
 	fsys   fs.FS
 	parent fs.FS
-	held int64
-	size int64
-	mod  time.Time
-	used uint64
+	held   int64
+	size   int64
+	mod    time.Time
+	used   uint64
 }
 
 // Resolve walks name one element at a time and descends into each archive on the way. It returns

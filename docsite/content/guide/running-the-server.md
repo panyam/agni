@@ -1204,14 +1204,26 @@ find: the entry, every sub-sheet, a declared companion, the board and the symbol
 of them and the next request reads the design again. A read whose project configuration cannot be
 identified is never kept. A check also keeps each rule's findings on the kept model, so a later
 check of the same design runs only the rules it has not run yet. `--design-cache <n>` sets how many
-reads are kept (default 12), and 0 keeps none.
+reads are kept (default 15), and 0 keeps none.
 
-An archive in a mount is kept apart from these reads (agni issue 1966). Listing a folder reads only
-the first block of each archive in it. A `.zip` or a `.tar.gz` that something opens is kept as its
-bytes on disk, up to 256 MB of archives per mount, and is opened again once it changes. A tar inside
-gzip, bzip2, xz or zstd can only be decoded from its front, so reading one member decodes it all.
-The decoded members are held for the reads that follow, at most 256 MB across the server, and let go
-a minute after the last one. A `.7z` is held decoded while it is kept.
+The kept reads also have a byte budget, so the server's memory grows with its container rather than
+with the designs people open (agni issue 1972). By default it is half of `GOMEMLIMIT`, or half of the
+container's cgroup memory limit when that is unset. With neither, nothing bounds it.
+`--design-cache-bytes <n>` sets it, and 0 turns it off. The sizes are estimates. A kept design or
+board counts five times its encoded size, and a model six times its design's and board's together,
+which is about what each held on two real boards. Past the budget the least recently used reads go
+first. A read that cannot fit is refused with `resource_exhausted` before it runs. Before a parse,
+the server counts the design's files on disk, with an archive's members at their expanded size.
+Before a model, it counts the parsed design and board. Two large reads running at once each reserve
+their room, so the second is refused rather than both running.
+
+An archive in a mount is kept apart from these reads (agni issues 1966 and 1972). Listing a folder
+reads only the first block of each archive in it. An archive that something opens is kept as its
+member index, up to 256 MB of indexes per mount, and is opened again once it changes. A member read
+goes back to the file on disk. An archive inside another archive holds its bytes too, and is opened
+again when the outer one changes. A tar inside gzip, bzip2, xz or zstd can only be decoded from its
+front, and so can a solid `.7z`, so reading one member decodes it all. The decoded members are held
+for the reads that follow, at most 256 MB across the server, and let go a minute after the last one.
 
 ## Where a server's memory goes
 

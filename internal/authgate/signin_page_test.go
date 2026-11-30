@@ -28,7 +28,7 @@ func TestTheSignInPageLeadsWithAMarkedGitHubButton(t *testing.T) {
 	if gh >= user || user >= token {
 		t.Errorf("the order is github %d, username %d, token %d; want the GitHub button first and the token form last", gh, user, token)
 	}
-	button := page[gh:strings.Index(page[gh:], "</a>")+gh]
+	button := page[gh : strings.Index(page[gh:], "</a>")+gh]
 	if !strings.Contains(button, "<svg") || !strings.Contains(button, "M8 0C3.58 0 0 3.58 0 8") {
 		t.Errorf("the GitHub button carries no GitHub mark: %s", button)
 	}

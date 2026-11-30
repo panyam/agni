@@ -228,6 +228,16 @@ stably, so a rule's results keep their order whichever rules ran beside them, an
 to new ones answers as one run would. On Jetson a second check of the whole catalog spends 17 ms in
 the engine rather than 103 ms.
 
+The cache bounds its entries by count and, when the host sets one, by bytes (agni issue 1972,
+`DesignCache.WithBudget`). Go has no cheap way to measure what a value holds, so each entry carries an
+estimate. A proto layer counts `protoHeapFactor` times its `proto.Size`, and a model counts
+`modelHeapFactor` times its design's and board's `proto.Size` together, both measured on Glasgow
+revC3 and Jetson. The fact bases built on a model are not counted. A read is admitted before it runs
+(`DesignCache.Admit`). The parse and the board are sized by the host through `InputSizer`, since this
+package opens no files, and the model by the design and board it is about to be built from. An
+admitted read reserves its room until it finishes, and one that cannot fit fails with
+`ErrResourceExhausted`, which the Connect layer answers as `resource_exhausted`.
+
 The browser engine also collects garbage each time the cache reads, builds or restores a layer
 (`DesignCache.AfterLoad`, agni issue 1000), shown as a `collect.<layer>` stage under `Agni-Timing`. A
 worker's wasm memory never shrinks, so without it the rules stage grew past what a board's parse left

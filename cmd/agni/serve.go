@@ -88,6 +88,7 @@ func serveCmd() *cobra.Command {
 	var wasmMaxBytes int64
 	var embedOrigins []string
 	var designCache int
+	var designCacheBytesFlag int64
 	var uploadMaxBytes int64
 	var mcp bool
 	var viewerRooms bool
@@ -259,6 +260,7 @@ func serveCmd() *cobra.Command {
 				wasmMaxBytes:   wasmMaxBytes,
 				embedOrigins:   embedOrigins,
 				designCache:    designCache,
+				designBytes:    designCacheBytes(designCacheBytesFlag),
 				uploadMaxBytes: uploadMaxBytes,
 				mcp:            mcpMode,
 				viewerRooms:    viewerRooms,
@@ -281,6 +283,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().Int64Var(&queryBudget, "query-budget", 0, "cap each query's work, in the units a fact base counts (comparisons, generator rows and the connections a circuit walk examines), for queries and query-backed rules alike; a request may ask for less but never more. 0 enforces nothing, so a deployment can watch what its queries cost first (see --query-budget-warn)")
 	c.Flags().Int64Var(&uploadMaxBytes, "upload-max-bytes", 1<<30, "how much of the designs clients send as files (agni query --remote and the like) the server keeps, the least recently used dropped past it; a client sends a file again when it is asked for. 0 takes no files from clients")
 	c.Flags().IntVar(&designCache, "design-cache", defaultDesignCache, "how many reads to keep between requests: a parse, a derived design, a drawing, a board or a built model each count once, so one design asked for by queries and the viewer holds about five. Each is checked against its files on every use and read again when one changed. 0 keeps none")
+	c.Flags().Int64Var(&designCacheBytesFlag, "design-cache-bytes", -1, "how many bytes the kept reads may hold, by estimate. Past it the least recently used go first, and a read that cannot fit is refused with resource_exhausted rather than run. The default, -1, is half of GOMEMLIMIT, or of the container's cgroup memory limit, and bounds nothing when neither is set. 0 bounds nothing")
 	c.Flags().Int64Var(&queryBudgetWarn, "query-budget-warn", defaultQueryBudgetWarn, "log each query whose work passes this, with a suggested --query-budget; 0 logs nothing")
 	c.Flags().StringVar(&pprofAddr, "pprof", "", "serve Go's runtime profiles at /debug/pprof/ on this loopback address, such as localhost:6060, on a listener of its own (agni issue 1966). go tool pprof http://localhost:6060/debug/pprof/heap shows where a live server's memory goes. A profile names the designs the server holds and the endpoint asks nobody who they are, so an address off loopback is refused; reach it on a pod with kubectl port-forward. Empty serves none")
 	c.Flags().DurationVar(&slowRequest, "slow-request", 0, "log each request that takes longer than this (e.g. 2s), with the stage that took the most, which cache tier answered each read, its slowest rules, and its query plan when evaluating was the slowest stage; 0 logs nothing. A client can ask for any request's breakdown with an Agni-Timing header")
@@ -402,6 +405,9 @@ type viewerOpts struct {
 	// designCache is how many reads the server keeps between requests (agni issue 895). A read is a
 	// parse, a derived design, a drawing, a board or a built model. 0 keeps none.
 	designCache int
+	// designBytes bounds the bytes the server's kept reads hold, by estimate, and refuses a read past
+	// it (agni issue 1972). 0 bounds nothing.
+	designBytes int64
 	// uploadMaxBytes caps how many bytes of uploaded designs the server keeps. A client uploads a
 	// design by sending its files (agni issue 1061). 0 takes none.
 	uploadMaxBytes int64
@@ -641,7 +647,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if o.auth != "" {
 		guard = service.NewAccessGuard(table, uploadsMount)
 	}
-	loader := service.NewCachingLoader(&osLoader{mounts: table, loader: newLoader(), guard: guard}, service.NewDesignCache(o.designCache)).WithGuard(guard)
+	loader := service.NewCachingLoader(&osLoader{mounts: table, loader: newLoader(), guard: guard}, service.NewDesignCache(o.designCache).WithBudget(o.designBytes)).WithGuard(guard)
 	// Tier-1 fallback, as in resolveWebDir. The flag wins OUTRIGHT. If an operator names renderers
 	// with it, those are the whole set, and agni.yaml cannot widen it.
 	if len(nativeTools) == 0 {
