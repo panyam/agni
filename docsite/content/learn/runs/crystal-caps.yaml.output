@@ -1,4 +1,4 @@
-#agni-run a70e84e7c8e54cda
+#agni-run 189b83a46687b8b6
 crystal-load-caps  1 fail, 1 pass
     fail  Y1.2  no capacitor sits on terminal net XTAL_OUT, and U1's datasheet was not read, so
                 whether it integrates the load capacitance is unverified

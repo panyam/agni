@@ -236,6 +236,11 @@ because a pin name carries no rail prefix for a pattern like `_FB$` to end on.
 power-entry rules judge it even when a load switch on the board also drives it. A name counts only
 when `pin.supply` matches it as well, so `VBUS_DET` stays out.
 
+`net.negative_rail` names a rail below ground, such as `VEE`, `VNEG` or `-12V` (agni issue 1953).
+Such a net is still a rail. A rule that reads a rail as above ground leaves it out. An LED from GND
+to VEE conducts, so `led-polarity` does not call it reversed. A house that spells its negative rail
+`VSS_NEG` adds `^VSS_NEG` to `net.negative_rail`.
+
 `pin.anode` and `pin.cathode` apply to the diode family alone, and they match the whole pin name
 rather than its leaf, so a pin named `A/K` is not read. A `diff_pair` entry names a suffix pair
 rather than a pattern, because a rule has to work out the complement of a name. Its suffixes match

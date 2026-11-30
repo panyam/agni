@@ -26,7 +26,7 @@ const busLines = `
 // power-pin-mistyped does.
 //
 // A UART is left out. Its TX and RX cross by design, so a TX pin beside an RX pin is the correct
-// wiring and the comparison would run the other way.
+// wiring and the comparison would run the other way. uartTxToTx runs it that way (agni issue 1948).
 var busLinesSwappedQ = query.FindingQuery{
 	Rule: check.Rule{
 		Name:     "bus-lines-swapped",

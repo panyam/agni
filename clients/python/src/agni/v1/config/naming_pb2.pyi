@@ -64,7 +64,7 @@ class AttributeKeys(_message.Message):
     def __init__(self, keys: _Optional[_Iterable[str]] = ..., replace: _Optional[bool] = ...) -> None: ...
 
 class NetNameVocab(_message.Message):
-    __slots__ = ("rail", "ground", "feedback", "switching", "control", "gate_drive", "i2c", "infer_rail_from_supply_pins", "no_connect", "diff_pair", "voltage")
+    __slots__ = ("rail", "ground", "feedback", "switching", "control", "gate_drive", "i2c", "infer_rail_from_supply_pins", "no_connect", "diff_pair", "voltage", "negative_rail")
     RAIL_FIELD_NUMBER: _ClassVar[int]
     GROUND_FIELD_NUMBER: _ClassVar[int]
     FEEDBACK_FIELD_NUMBER: _ClassVar[int]
@@ -76,6 +76,7 @@ class NetNameVocab(_message.Message):
     NO_CONNECT_FIELD_NUMBER: _ClassVar[int]
     DIFF_PAIR_FIELD_NUMBER: _ClassVar[int]
     VOLTAGE_FIELD_NUMBER: _ClassVar[int]
+    NEGATIVE_RAIL_FIELD_NUMBER: _ClassVar[int]
     rail: VocabPatterns
     ground: VocabPatterns
     feedback: VocabPatterns
@@ -87,7 +88,8 @@ class NetNameVocab(_message.Message):
     no_connect: VocabPatterns
     diff_pair: DiffPairVocab
     voltage: VocabPatterns
-    def __init__(self, rail: _Optional[_Union[VocabPatterns, _Mapping]] = ..., ground: _Optional[_Union[VocabPatterns, _Mapping]] = ..., feedback: _Optional[_Union[VocabPatterns, _Mapping]] = ..., switching: _Optional[_Union[VocabPatterns, _Mapping]] = ..., control: _Optional[_Union[VocabPatterns, _Mapping]] = ..., gate_drive: _Optional[_Union[VocabPatterns, _Mapping]] = ..., i2c: _Optional[_Union[VocabPatterns, _Mapping]] = ..., infer_rail_from_supply_pins: _Optional[bool] = ..., no_connect: _Optional[_Union[VocabPatterns, _Mapping]] = ..., diff_pair: _Optional[_Union[DiffPairVocab, _Mapping]] = ..., voltage: _Optional[_Union[VocabPatterns, _Mapping]] = ...) -> None: ...
+    negative_rail: VocabPatterns
+    def __init__(self, rail: _Optional[_Union[VocabPatterns, _Mapping]] = ..., ground: _Optional[_Union[VocabPatterns, _Mapping]] = ..., feedback: _Optional[_Union[VocabPatterns, _Mapping]] = ..., switching: _Optional[_Union[VocabPatterns, _Mapping]] = ..., control: _Optional[_Union[VocabPatterns, _Mapping]] = ..., gate_drive: _Optional[_Union[VocabPatterns, _Mapping]] = ..., i2c: _Optional[_Union[VocabPatterns, _Mapping]] = ..., infer_rail_from_supply_pins: _Optional[bool] = ..., no_connect: _Optional[_Union[VocabPatterns, _Mapping]] = ..., diff_pair: _Optional[_Union[DiffPairVocab, _Mapping]] = ..., voltage: _Optional[_Union[VocabPatterns, _Mapping]] = ..., negative_rail: _Optional[_Union[VocabPatterns, _Mapping]] = ...) -> None: ...
 
 class DiffPairVocab(_message.Message):
     __slots__ = ("pairs", "replace")

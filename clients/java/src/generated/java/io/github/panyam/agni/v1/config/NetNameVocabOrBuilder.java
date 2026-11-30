@@ -285,4 +285,37 @@ public interface NetNameVocabOrBuilder extends
    * <code>.agni.v1.config.VocabPatterns voltage = 11 [json_name = "voltage"];</code>
    */
   io.github.panyam.agni.v1.config.VocabPatternsOrBuilder getVoltageOrBuilder();
+
+  /**
+   * <pre>
+   * negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+   * reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+   * issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+   * </pre>
+   *
+   * <code>.agni.v1.config.VocabPatterns negative_rail = 12 [json_name = "negativeRail"];</code>
+   * @return Whether the negativeRail field is set.
+   */
+  boolean hasNegativeRail();
+  /**
+   * <pre>
+   * negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+   * reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+   * issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+   * </pre>
+   *
+   * <code>.agni.v1.config.VocabPatterns negative_rail = 12 [json_name = "negativeRail"];</code>
+   * @return The negativeRail.
+   */
+  io.github.panyam.agni.v1.config.VocabPatterns getNegativeRail();
+  /**
+   * <pre>
+   * negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+   * reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+   * issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+   * </pre>
+   *
+   * <code>.agni.v1.config.VocabPatterns negative_rail = 12 [json_name = "negativeRail"];</code>
+   */
+  io.github.panyam.agni.v1.config.VocabPatternsOrBuilder getNegativeRailOrBuilder();
 }

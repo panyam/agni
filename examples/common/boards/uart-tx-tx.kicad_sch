@@ -1,0 +1,36 @@
+(kicad_sch
+	(version 20240620)
+	(generator "test")
+	(lib_symbols
+		(symbol "ex:MCU"
+			(property "Reference" "U")
+			(symbol "MCU_0_1"
+				(pin output line (at -5.08 2.54 0) (length 2.54) (name "UART0_TXD") (number "1"))
+				(pin input line (at -5.08 0 0) (length 2.54) (name "UART0_RXD") (number "2"))))
+		(symbol "ex:GPS"
+			(property "Reference" "U")
+			(symbol "GPS_0_1"
+				(pin output line (at -5.08 2.54 0) (length 2.54) (name "TXD") (number "1"))
+				(pin input line (at -5.08 0 0) (length 2.54) (name "RXD") (number "2"))))
+		(symbol "ex:MODEM"
+			(property "Reference" "U")
+			(symbol "MODEM_0_1"
+				(pin output line (at -5.08 2.54 0) (length 2.54) (name "TXD") (number "3"))
+				(pin input line (at -5.08 0 0) (length 2.54) (name "RXD") (number "4")))))
+	(symbol (lib_id "ex:MCU") (at 50.8 50.8 0) (unit 1) (uuid "u1")
+		(property "Reference" "U1") (property "Value" "MCU"))
+	(symbol (lib_id "ex:GPS") (at 101.6 50.8 0) (unit 1) (uuid "u2")
+		(property "Reference" "U2") (property "Value" "GPS"))
+	(symbol (lib_id "ex:MCU") (at 50.8 101.6 0) (unit 1) (uuid "u3")
+		(property "Reference" "U3") (property "Value" "MCU"))
+	(symbol (lib_id "ex:MODEM") (at 101.6 101.6 0) (unit 1) (uuid "u4")
+		(property "Reference" "U4") (property "Value" "MODEM"))
+	(label "GPS_A" (at 45.72 48.26 0) (uuid "l1"))
+	(label "GPS_B" (at 45.72 50.8 0) (uuid "l2"))
+	(label "GPS_A" (at 96.52 48.26 0) (uuid "l3"))
+	(label "GPS_B" (at 96.52 50.8 0) (uuid "l4"))
+	(label "MODEM_A" (at 45.72 99.06 0) (uuid "l5"))
+	(label "MODEM_B" (at 45.72 101.6 0) (uuid "l6"))
+	(label "MODEM_B" (at 96.52 99.06 0) (uuid "l7"))
+	(label "MODEM_A" (at 96.52 101.6 0) (uuid "l8"))
+)

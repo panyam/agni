@@ -122,6 +122,6 @@ func TestGitHubIssueReproducers(t *testing.T) {
 	contains(out,
 		"i2c-pull-up,pass,net:SCL_MAIN",
 		"i2c-redundant-pull-up,fail,net:SCL_MAIN",
-		","+paths+",",
+		`,"`+paths+`|fitted=assumed for R_A, R_B, since the format carries no do-not-populate flag",`,
 		",pull-ups=2|"+paths+",")
 }

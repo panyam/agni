@@ -94,7 +94,7 @@ func registerBuiltinSpecFuncs() {
 		// reach a net's connections but not a connection's component's OTHER nets, so the
 		// second hop has nowhere to come from. See agni issue 374 for the surface that would
 		// make this expressible.
-		Reads:      []string{"component.class", "net.names", "on_net", "param.pin", "param.pin_range"},
+		Reads:      []string{"component.class", "component.dnp", "net.names", "on_net", "param.pin", "param.pin_range"},
 		Primitives: []string{"exists", "reach", "traverse"},
 		Fn: func(m Model, ents map[string]any, _ []any) any {
 			return PullUpReachesRail(m, ents["net"].(*ir.Net))

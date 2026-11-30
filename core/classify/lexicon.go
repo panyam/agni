@@ -100,8 +100,15 @@ func (l *Lexicon) StampPowerInPins(d *ir.Design) {
 		return
 	}
 	typesPowerIn := formatTypesPowerIn(d.GetSourceFormat())
+	noLoad := partsDrawingNoSupply(d)
 	for _, lib := range d.GetLibraries() {
 		for _, pt := range lib.GetParts() {
+			// A part type every instance of which is a connector, a test point, a passive or a diode
+			// draws no supply, so a VCC pin there names the signal it carries (agni issue 1953). Stamp
+			// has already classed the components, since it runs first.
+			if noLoad[pt] {
+				continue
+			}
 			for _, pin := range pt.GetPins() {
 				if underspecifiedInputDir(pin.GetDirection(), typesPowerIn) && v.IsSupplyPin(pin.GetName()) {
 					pin.Direction = ir.PinDirection_PIN_DIRECTION_POWER_IN
@@ -109,4 +116,49 @@ func (l *Lexicon) StampPowerInPins(d *ir.Design) {
 			}
 		}
 	}
+}
+
+// drawsNoSupplyClasses are the classes whose parts pass current or carry a signal off the board and
+// draw no supply: connectors, test points, two-terminal passives and the diode family.
+var drawsNoSupplyClasses = map[string]bool{
+	string(ClassConnector): true, string(ClassTestConnector): true, string(ClassTestPoint): true,
+	string(ClassResistor): true, string(ClassThermistor): true, string(ClassCapacitor): true,
+	string(ClassInductor): true, string(ClassFerrite): true, string(ClassFuse): true,
+	string(ClassDiode): true,
+}
+
+// partsDrawingNoSupply returns the part types whose every instance is in drawsNoSupplyClasses
+// (agni issue 1953). A part type with no instance is left out, so its pins keep the name-based
+// promotion. A part shared by a connector and an IC stays out too, since the IC may draw on the pin.
+func partsDrawingNoSupply(d *ir.Design) map[*ir.PartType]bool {
+	index := PartIndex(d)
+	noLoad := map[*ir.PartType]bool{}
+	load := map[*ir.PartType]bool{}
+	for _, c := range d.GetComponents() {
+		quiet := false
+		for _, name := range ClassNames(c) {
+			if drawsNoSupplyClasses[name] {
+				quiet = true
+				break
+			}
+		}
+		for _, s := range c.GetSections() {
+			p := index[s.GetLibraryRef()+"/"+s.GetPartRef()]
+			if p == nil {
+				p = index["/"+s.GetPartRef()]
+			}
+			if p == nil {
+				continue
+			}
+			if quiet {
+				noLoad[p] = true
+			} else {
+				load[p] = true
+			}
+		}
+	}
+	for p := range load {
+		delete(noLoad, p)
+	}
+	return noLoad
 }

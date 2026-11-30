@@ -109,6 +109,10 @@ message NetNameVocab {
   // that matches holds the fraction. So ^(\d+)V(\d+)$ reads 3V3 as 3.3. If a name's tokens state
   // two different voltages, the name reads as no voltage.
   VocabPatterns voltage = 11;
+  // negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+  // reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+  // issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+  VocabPatterns negative_rail = 12;
 }
 
 // DiffPairVocab lists the suffix pairs that name a differential pair. It is not a VocabPatterns. A

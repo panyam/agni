@@ -75,6 +75,7 @@ var builtinSchema = map[string][]facts.Field{
 	RelComponentClass:        {facts.FieldSubject, facts.FieldValue},                    // component.class(ref, class)
 	RelNetGround:             {facts.FieldSubject},                                      // net.ground(net)
 	RelNetExternal:           {facts.FieldSubject},                                      // net.external(net)
+	RelNetNoConnect:          {facts.FieldSubject},                                      // net.no_connect(net), agni 1953
 	RelEsdRated:              {facts.FieldSubject},                                      // component.esd_rated(ref), WS3-076, datasheet tier
 	RelComponentDNP:          {facts.FieldSubject},                                      // component.dnp(ref), agni 961
 	RelComponentDeviceClass:  {facts.FieldSubject, facts.FieldValue},                    // component.device_class(ref, class), WS10-013, datasheet tier
@@ -143,6 +144,7 @@ var builtinCatalog = []facts.RelationInfo{
 	{Name: "component.device_class", Args: []string{"ref_des", "class"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "the device class the part's datasheet declares (authoritative over the ref-des/keyword class; needs datasheet parameters)", Kind: facts.KindDatasheet},
 	{Name: "net.ground", Args: []string{"net"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "the net is a ground rail (name-derived)", Kind: facts.KindNetlist},
 	{Name: "net.external", Args: []string{"net"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "the net may extend onto an unread sheet (read-gap marker)", Kind: facts.KindNetlist},
+	{Name: "net.no_connect", Args: []string{"net"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "the net is one pin the design marks unconnected on purpose, such as a KiCad pin under a no-connect X", Kind: facts.KindNetlist},
 	{Name: "bus", Args: []string{"label", "kind"}, Summary: "a reader-detected bus not yet expanded into member nets (WS1-034)", Kind: facts.KindNetlist},
 	{Name: "reader.unresolved_symbol", Args: []string{"ref_des", "symref"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "a placement whose symbol did not resolve, so it carries no pins (WS1-052)", Kind: facts.KindNetlist},
 	{Name: "reader.ref_des_collision", Args: []string{"ref_des"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "a reference designator used by more than one part (reader integrity diagnostic)", Kind: facts.KindNetlist},

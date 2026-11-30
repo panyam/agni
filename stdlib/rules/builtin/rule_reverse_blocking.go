@@ -21,7 +21,7 @@ var reverseBlockingAbsent = &check.Rule{
 	Impact:     "Reverse polarity from a miswired connector, or backfeed from a parallel source into a switched-off rail, reaches the board unopposed. ISO 16750-2 makes reverse voltage a qualification requirement on a vehicle, and a fuse does not help: it opens on magnitude, not direction.",
 	Remedy:     "Add a directional element between the connector and the load: a series FET where the voltage drop matters, a diode where it does not, or a bridge where the input polarity is genuinely unknown.",
 	Primitives: []string{"select", "traverse", "reach", "pin-role"},
-	Reads:      []string{"component.class", "component.device_class", "net.attributes", "on_net", "param.max", "pin.electrical_type", "pin.role"},
+	Reads:      []string{"component.class", "component.device_class", "component.dnp", "net.attributes", "on_net", "param.max", "pin.electrical_type", "pin.role"},
 	// A current-limiting switch that blocks reverse current is credited from its datasheet. A run
 	// without a corpus has no datasheet, so the rule still judges every entry then (agni issue
 	// 1248).

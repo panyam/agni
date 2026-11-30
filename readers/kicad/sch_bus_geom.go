@@ -65,7 +65,7 @@ func drawnBuses(root *node, aliases map[string][]string, src string) []*geom.Wir
 			}
 		}
 	}
-	pinName, _ := sheetBusNames(root, aliases)
+	pinName, _, _ := sheetBusNames(root, aliases)
 	for p := range pinName {
 		cuts = append(cuts, p)
 	}

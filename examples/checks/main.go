@@ -109,6 +109,23 @@ func main() {
 		return nil
 	})
 
+	// The UART section reads its own fixture whatever design was picked, and runs the Datalog rule
+	// that flags a UART wired TX to TX.
+	demo.Bind("uart").Run(func(ctx demokit.StepContext) *demokit.StepResult {
+		d, err := common.Load("../common/boards/uart-tx-tx.kicad_sch")
+		if err != nil {
+			return demokit.Errf("load uart-tx-tx.kicad_sch: %v", err)
+		}
+		rule := check.DefaultCatalog().Lookup("dl/uart-tx-to-tx")
+		if rule == nil {
+			return demokit.Errf("the catalog has no dl/uart-tx-to-tx")
+		}
+		for _, v := range rule.Eval(context.Background(), check.NewModel(d)) {
+			fmt.Printf("  %-4s  %-5s  %s\n", v.Outcome, check.EntityRef(v.Subjects[0]), v.Witness.Statement)
+		}
+		return nil
+	})
+
 	// The termination section reads its own fixture whatever design was picked, and runs CAN's
 	// termination rule on two buses that share one terminator.
 	demo.Bind("termination").Run(func(ctx demokit.StepContext) *demokit.StepResult {

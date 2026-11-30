@@ -6,6 +6,7 @@ import (
 
 	"github.com/panyam/agni/core/check"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"github.com/panyam/agni/internal/netgraph"
 )
 
 func comp(ref, part string) *ir.Component {
@@ -151,5 +152,27 @@ func TestPowerPinMistyped_SkipsConnectorsAndTestPoints(t *testing.T) {
 	fs := powerPinMistyped.Findings(context.Background(), check.NewModel(d))
 	if len(fs) != 1 || fs[0].Subject.Ref != "U1" {
 		t.Fatalf("want exactly the MCU's mistyped VDD, got %+v", fs)
+	}
+}
+
+// A supply-named pin under a no-connect X sits alone on its net because the designer said it is
+// unused, so the rule leaves it out of both its findings and its considered set (agni issue 1953).
+// The same pin without the mark still fires.
+func TestPowerPinMistyped_SkipsANoConnectNet(t *testing.T) {
+	d := mistypedFixture()
+	d.Nets[0].Attributes = map[string]string{netgraph.AttrNoConnect: "true"}
+	m := check.NewModel(d)
+	if fs := powerPinMistyped.Findings(context.Background(), m); len(fs) != 0 {
+		t.Errorf("a VDD pin under a no-connect X fired: %+v", fs)
+	}
+	for _, v := range powerPinMistyped.Eval(context.Background(), m) {
+		for _, s := range v.Subjects {
+			if s.Ref == "U1" && s.Pin == "1" {
+				t.Errorf("a VDD pin under a no-connect X is in the considered set as %s", v.Outcome)
+			}
+		}
+	}
+	if fs := powerPinMistyped.Findings(context.Background(), check.NewModel(mistypedFixture())); len(fs) != 1 {
+		t.Errorf("the same pin without the mark gave %d findings, want 1", len(fs))
 	}
 }

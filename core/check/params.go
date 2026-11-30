@@ -655,8 +655,19 @@ func alnumUpper(s string) string {
 // rules quantify over this entity (supply-exceeds-abs-max, rail-nominal-out-of-recommended).
 // PinDir == POWER_IN suffices because classify.StampPowerInPins fills POWER_IN at ingestion on a
 // supply-named input pin that a reader (EDIF) left under-typed (WS3-072).
+//
+// A passive, a test point or a diode draws no supply whatever its pin is typed, so its pin is not a
+// supply input (agni issue 1953).
 func SupplyInputPin(m Model, refDes, designator string) bool {
-	return m.PinDir(refDes, designator) == ir.PinDirection_PIN_DIRECTION_POWER_IN
+	return m.PinDir(refDes, designator) == ir.PinDirection_PIN_DIRECTION_POWER_IN && !DrawsNoSupply(m, refDes)
+}
+
+// SupplyRatedPin reports whether a part's supply rating row applies to a pin. It is a supply input
+// whose name is not a cable's bus. An IC's VBUS sense pin typed power_in has its own rating, so the
+// part's lowest supply maximum does not bind it (agni issue 1953). The two datasheet rules that apply
+// a part-level supply row to every supply pin read this.
+func SupplyRatedPin(m Model, refDes, designator string) bool {
+	return SupplyInputPin(m, refDes, designator) && !m.IsCableSupplyPinName(m.PinName(refDes, designator))
 }
 
 // SupplyAbsMaxLimits selects a spec's supply-pin rows, kind ABSOLUTE_MAX, in volts. It is the datasheet

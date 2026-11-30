@@ -24,7 +24,7 @@ var i2cRedundantPullUp = &check.Rule{
 	// A warning rather than an error, because a jumper-selectable or DNP termination is legal by
 	// design and the netlist cannot see the fit status.
 	Primitives: []string{"select", "pattern", "traverse", "exists", "reach"},
-	Reads:      []string{"net.names", "on_net", "component.class"},
+	Reads:      []string{"net.names", "on_net", "component.class", "component.dnp"},
 	Tags: map[string]string{
 		check.KeyCategory:     check.CategoryConnectivity,
 		check.KeyTier:         "R",
@@ -48,7 +48,7 @@ var i2cPullUpSplitRail = &check.Rule{
 	Impact:     "The bus ties two supplies together through its pull-ups whenever one rail is up and the other is not, so a rail that is meant to be off is fed through the bus during sequencing. It also means the bus idles at whichever voltage wins, which may exceed the input rating of a device on the lower supply. Sequencing faults of this kind pass on the bench, where everything powers at once, and appear as a board that fails only on a particular power-up order.",
 	Remedy:     "Pull the bus to one rail. Where the bus genuinely crosses supply domains, that is a level translator's job rather than two pull-ups, and the translator's own pull-ups belong one per side of it.",
 	Primitives: []string{"select", "pattern", "traverse", "exists", "reach"},
-	Reads:      []string{"net.names", "on_net", "component.class"},
+	Reads:      []string{"net.names", "on_net", "component.class", "component.dnp"},
 	Tags: map[string]string{
 		check.KeyCategory:     check.CategoryConnectivity,
 		check.KeyTier:         "R",

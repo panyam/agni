@@ -16,7 +16,7 @@ Each finding carries a severity (info, warning, error), the rule that fired, a s
 
 ## Pick a design {#pick}
 
-> Give a path to any design (relative to this example folder), or your own file. The bundled designs live in ../common/boards: i2c-sensor/i2c-sensor.edn (built to trip one finding at each severity), two-resistors.edn (clean, no findings), demo-board.kicad_pcb, and demo-board.ipc2581.xml (each trips one rule). Four more exist for the sections below: dangling-wire.kicad_sch (wires drawn to empty space), driver-conflict.edn (pins that fight or float), duplicate-refdes.kicad_sch (two symbols claiming one designator),, bus-swapped.kicad_sch (a part with its I2C lines swapped), and two-can-buses.edn (two CAN buses and one terminator).
+> Give a path to any design (relative to this example folder), or your own file. The bundled designs live in ../common/boards: i2c-sensor/i2c-sensor.edn (built to trip one finding at each severity), two-resistors.edn (clean, no findings), demo-board.kicad_pcb, and demo-board.ipc2581.xml (each trips one rule). Four more exist for the sections below: dangling-wire.kicad_sch (wires drawn to empty space), driver-conflict.edn (pins that fight or float), duplicate-refdes.kicad_sch (two symbols claiming one designator),, bus-swapped.kicad_sch (a part with its I2C lines swapped), uart-tx-tx.kicad_sch (a UART wired TX to TX), and two-can-buses.edn (two CAN buses and one terminator).
 
 ## Run the checks {#run}
 
@@ -61,6 +61,12 @@ i2c-pull-up looks for a rail within three series resistors, because past three t
 > bus-swapped.kicad_sch has three parts on one I2C bus. U1 and U2 put their SCL pin on the SCL net and their SDA pin on the SDA net. U3 is an EEPROM whose symbol is right, but its SDA pin, pin 5, sits on SCL and its SCL pin, pin 6, sits on SDA. dl/bus-lines-swapped fails both of U3's pins and passes the other four.
 
 ERC cannot see this mistake, because every pin on both nets is bidirectional or an input and both nets are driven. The rule reads each pin's name instead. It counts the parts on each net by the bus line their pin names, and a pin fails when the other line has at least as many parts there as its own. It is written in Datalog rather than Go, so stdlib/rules/datalog/bus_lines_swapped.go is a short query over pin.name and pin.net. The same mistake is on Jetson AGX Thor's baseboard, at U54. The CLI form is agni check --verdicts --rule dl/bus-lines-swapped bus-swapped.kicad_sch.
+
+## TX wired to TX {#uart}
+
+> uart-tx-tx.kicad_sch has two UART links. U1, an MCU, and U2, a GPS module, are wired straight through, so U1's UART0_TXD meets U2's TXD on GPS_A and the two RXD pins meet on GPS_B. U3 and U4 are wired crossed, TX to RX. dl/uart-tx-to-tx fails the four pins of the first link and passes the four of the second.
+
+A UART crosses by design, so dl/bus-lines-swapped, which expects matching names on a net, leaves UARTs out. This rule runs the comparison the other way. A TX pin fails when its net carries a TX pin of a second IC and no RX pin, and an RX pin fails the same way. A net with a connector or test point on it is left out, since a connector pin named TX often names the cable's signal. The rule is a short query in stdlib/rules/datalog/uart_tx_to_tx.go. The CLI form is agni check --verdicts --rule dl/uart-tx-to-tx uart-tx-tx.kicad_sch.
 
 ## One terminator, two buses {#termination}
 

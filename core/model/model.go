@@ -155,6 +155,8 @@ type Model interface {
 	// role derivation. Each uses the lexicon the design was READ with (WS3-106), so a project's
 	// conventions reach a name match without a package global.
 	IsPowerRailName(name string) bool
+	// IsNegativeRailName asks whether a name is a rail below ground, such as VEE (agni issue 1953).
+	IsNegativeRailName(name string) bool
 	IsGroundName(name string) bool
 	IsFeedbackName(name string) bool
 	IsSwitchingName(name string) bool

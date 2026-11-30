@@ -17,6 +17,10 @@ const (
 	// AttrNoConnect marks a net where a pin carries a no-connect flag. The flag is the designer's
 	// own statement that the open pin is deliberate (see Net.NoConnect).
 	AttrNoConnect = "no_connect"
+	// AttrNameFromPin marks a net that a lost pin may have joined, whose name the tool took from one
+	// of its pins (agni issue 1944). A KiCad net with no label is named after a pin, so losing a
+	// symbol's pins can rename it, and its verdicts on the full read then carry another name.
+	AttrNameFromPin = "name_from_pin"
 	// AttrExternal marks a net that continues into something the read did NOT cover, a by-name
 	// connection (global label, power symbol) whose other ends may live in unread files. It is
 	// about READ SCOPE, not sheet membership, so a net spanning ten sheets of a completely-read

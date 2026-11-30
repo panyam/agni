@@ -106,13 +106,14 @@ func registerLedReversed() {
 	check.RegisterSpecFunc("led_reversed", &check.SpecFunc{
 		// Resolves the anode and cathode by derived role, then tests the nets they sit
 		// on against the rail-name conventions. Multi-clause and entity-shaped, so it
-		// lives behind the FFI.
+		// lives behind the FFI. A cathode on a rail below ground, such as VEE, is forward-biased from
+		// GND, so it is left out (agni issue 1953).
 		Reads:      []string{"net.names", "on_net", "pin.role"},
 		Primitives: []string{"pin-role", "traverse", "pattern"},
 		Fn: func(m check.Model, ents map[string]any, _ []any) any {
 			t := ledTerminalsOf(m, ents["component"].(*ir.Component).RefDes)
 			return t.anodeNet != "" && t.cathodeNet != "" &&
-				m.IsGroundName(t.anodeNet) && m.IsPowerRailName(t.cathodeNet)
+				m.IsGroundName(t.anodeNet) && m.IsPowerRailName(t.cathodeNet) && !m.IsNegativeRailName(t.cathodeNet)
 		},
 	})
 }

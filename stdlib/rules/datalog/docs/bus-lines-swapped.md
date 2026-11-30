@@ -41,4 +41,5 @@ name with `str.match`. A name that carries both lines of one bus, such as `SCL/S
 - A part whose pins are named by number, such as an EDIF netlist, has no `pin.name`, so nothing
   qualifies.
 - A UART is left out. Its TX and RX lines cross by design, so a TX pin beside an RX pin is correct.
+  `uart-tx-to-tx` checks UARTs the other way round.
 - A connector pin named for the net, such as `I2C_SYS`, names no line and is not counted.

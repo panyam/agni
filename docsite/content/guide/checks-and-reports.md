@@ -27,7 +27,7 @@ directory that holds its sample. Two samples appear, both checked into a clone o
 
 | Sample | Run from | What it is |
 |---|---|---|
-| `showcase.fires.*`, `showcase.passes.*` | `demo/` | one small board that trips several rules, and its clean twin |
+| `showcase.fires.*`, `showcase.passes.*` | `demo/` | one small board with a USB input and a barrel-jack input that trips several rules, and its clean twin |
 | `boards/gateway` | `examples/tutorial-project` | the tutorial's synthetic board, with a team's checklist wrapped around it |
 
 So the `agni check` lines below assume you are standing in `demo/`:

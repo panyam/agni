@@ -16,6 +16,7 @@ import (
 	"github.com/panyam/agni/core/timing"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
+	"github.com/panyam/agni/internal/netgraph"
 )
 
 // Finding is one rule violation. Prov locates it in the source, nil when the source carries no
@@ -403,6 +404,9 @@ func run(ctx context.Context, m Model, rules []*Rule, wantFindings, wantVerdicts
 	var vs []Verdict
 	loss := newPinLoss(m)
 	scope := SubjectScope(ctx)
+	// A read whose format carries no do-not-populate flag makes every part look fitted, so a pass
+	// that credits a part assumes the part is placed (agni issue 1944).
+	assumeFitted := m != nil && !m.SuppliesDiagnostic(string(CapDNP))
 	for _, r := range rules {
 		if err := ctx.Err(); err != nil {
 			return nil, nil, err
@@ -431,6 +435,12 @@ func run(ctx context.Context, m Model, rules []*Rule, wantFindings, wantVerdicts
 		ruled := timing.BeginRule(ctx)
 		evaluated := r.Eval(ctx, m)
 		ruled(r.Name)
+		if lossGates && r.StatesConsideredSet {
+			// A part that lost its pins can drop out of a rule that selects parts by their pins, and
+			// its verdict would vanish without a word (agni issue 1944). It comes back inconclusive
+			// before the scope narrows, so a scoped run gains nothing outside its scope.
+			evaluated = append(evaluated, loss.missing(m, r, evaluated)...)
+		}
 		if scope != nil {
 			// Narrowed before findings are projected, so a finding is kept exactly when its verdict
 			// is, whether or not the rule read the scope itself.
@@ -461,10 +471,14 @@ func run(ctx context.Context, m Model, rules []*Rule, wantFindings, wantVerdicts
 			}
 		}
 		if needVerdicts {
+			noteFitted := assumeFitted && readsDNP(r)
 			for _, v := range evaluated {
 				v.Rule = r.Name
 				if v.Witness != nil {
 					stampCorpus(m, v.Witness.Datasheet)
+				}
+				if noteFitted {
+					v = noteAssumedFitted(v)
 				}
 				vs = append(vs, v)
 			}
@@ -529,6 +543,7 @@ type pinLoss struct {
 	lost       map[string]bool // placements that lost their pins
 	nets       map[string]bool // nets a lost pin may have joined, widened by PinLossReachHops
 	parts      map[string]bool // lost placements, and every part with a pin on one of those nets
+	pinNamed   map[string]bool // nets a lost pin may rename, since a pin named them (agni issue 1944)
 }
 
 // newPinLoss reads m's unresolved symbols, or returns nil when every symbol resolved.
@@ -566,6 +581,12 @@ func newPinLoss(m Model) *pinLoss {
 			for _, c := range n.GetConnections() {
 				p.parts[c.GetComponentRef()] = true
 			}
+		}
+		if n.GetAttributes()[netgraph.AttrNameFromPin] == "true" {
+			if p.pinNamed == nil {
+				p.pinNamed = map[string]bool{}
+			}
+			p.pinNamed[n.GetName()] = true
 		}
 	}
 	return p
@@ -629,6 +650,11 @@ func (p *pinLoss) inconclusive(v Verdict) Verdict {
 	}
 	if p.plural {
 		v.Witness.Statement = "pins are unknown while " + p.symbols + " are unresolved, and a lost pin may connect to what this verdict rests on"
+	}
+	for _, e := range v.Subjects {
+		if e.Kind == KindNet && p.pinNamed[e.Ref] {
+			v.Witness.Terms = append(v.Witness.Terms, WitnessTerm{Label: "net name", Value: e.Ref + " is named after a pin, so the name may change when the symbol resolves"})
+		}
 	}
 	return v
 }

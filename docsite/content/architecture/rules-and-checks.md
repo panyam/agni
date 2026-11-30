@@ -233,7 +233,7 @@ so the requirement is declared rather than inferred.
 | `netclass_defs` | the design declares what a class routes at, its clearance, track width and via sizes (WS3-111) | everything `netclass` is missing on, plus a project that assigns classes and defines none | `netclass-track-width`, `netclass-via-drill` | `design.has_netclass_defs` |
 | `ref_des_collisions` | the READER looked for duplicate reference designators | EDIF, gEDA, xschem | `duplicate-ref-des` | `reader.supplies("ref_des_collisions")` |
 | `junction_taps` | the READER examined wire ends landing on wire bodies and recorded both halves | every format except KiCad | `wire-no-junction` | `reader.supplies("junction_taps")` |
-| `dnp` | the READER kept its format's own do-not-populate flag, so a part with no DNP mark is fitted (agni issue 1964) | every format except a KiCad schematic, a KiCad board from version 20230410 on, and an IPC-2581 file with a BOM, whose `populate` flag it reads (agni issue 1970). A KiCad 7 board predates the footprint flag | none yet, since agni issue 1944 decides which rules gate on it | `reader.supplies("dnp")`, spec fact `design.supplies_dnp` |
+| `dnp` | the READER kept its format's own do-not-populate flag, so a part with no DNP mark is fitted (agni issue 1964) | every format except a KiCad schematic, a KiCad board from version 20230410 on, and an IPC-2581 file with a BOM, whose `populate` flag it reads (agni issue 1970). A KiCad 7 board predates the footprint flag | every rule that reads `component.dnp`, whose credit passes note an assumed fit without it (agni issue 1944) | `reader.supplies("dnp")`, spec fact `design.supplies_dnp` |
 | `named_rails` | some net carries a named-rail mark, which is a power symbol, a power flag, a global or external rail, or a declared rail role | a plain EDIF netlist, and any design that marks no rail | `bulk-cap` | none, the gate reads the nets |
 
 The eight fall into three kinds, and the kind decides where the gate looks. `design.types_power_out` is a
@@ -248,6 +248,15 @@ A reader without `dnp` makes every part read as fitted. A house field named DNP 
 `component.dnp` on any format whose reader keeps properties, but the reader cannot say it looked
 for one. A credit rule, such as a pull-up walk, then counts a part the assembly never places. The
 step-down shapes never fire without DNP, so their rules judge the net, which errs toward a finding.
+
+Only a pass can be wrong this way, since a missing flag adds credit and never removes it. So on a
+read without `dnp`, a pass from a rule that reads `component.dnp` keeps its outcome and gains a
+witness term labelled `fitted`. The term names each part the proof credits, such as "assumed for
+C1, since the format carries no do-not-populate flag" on an EDIF crystal's load capacitor (agni
+issue 1944). A KiCad schematic carries the flag, so its passes carry no such term. Turning those
+passes inconclusive would gate nearly every credit pass on EDIF, Altium, OrCAD and Allegro, the
+design-wide gate agni issue 88 removed. `TestARuleThatAsksIsFittedReadsDNP` holds every rule that
+asks `Model.IsFitted` to declare `component.dnp`, so none credits a part without the note.
 
 An Allegro board supplies both from its physical constraint sets (agni issue 1359). Each named set
 is a class with its minimum track width, and a net is in the set its own field names, or else the

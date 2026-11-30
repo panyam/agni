@@ -103,6 +103,7 @@ const (
 	RelComponentClass = "component.class" // component.class(ref_des, class): a device class the part is in. doc: facts/docs/component.class.md
 	RelNetGround      = "net.ground"      // net.ground(net): the net is a ground rail (name-derived). doc: facts/docs/net.ground.md
 	RelNetExternal    = "net.external"    // net.external(net): the net may extend onto an unread sheet. doc: facts/docs/net.external.md
+	RelNetNoConnect   = "net.no_connect"  // net.no_connect(net): one pin the design marks unconnected on purpose. doc: facts/docs/net.no_connect.md
 
 	// component.esd_rated holds the esd-protection Go rule's credit. Both read the same
 	// EsdRatingLimits extractor. It is keyed by ref_des (WS3-076) and empty without --params.
@@ -234,6 +235,7 @@ func Facts(m check.Model) []facts.Row {
 	out = append(out, componentDeviceClassFacts(m)...)
 	out = append(out, netGroundFacts(m)...)
 	out = append(out, netExternalFacts(m)...)
+	out = append(out, netNoConnectFacts(m)...)
 	out = append(out, busFacts(m)...)
 	out = append(out, unresolvedSymbolFacts(m)...)
 	out = append(out, refDesCollisionFacts(m)...)
@@ -1023,6 +1025,19 @@ func netGroundFacts(m check.Model) []facts.Row {
 	for _, n := range m.Nets() {
 		if m.IsGroundNet(n) {
 			out = append(out, facts.Row{Relation: RelNetGround, Subject: n.Name, Cites: cite(irCite(n.Prov))})
+		}
+	}
+	return out
+}
+
+// netNoConnectFacts emits net.no_connect(net) for each net check.DeliberatelyOpen holds for, one pin
+// the design marks unconnected on purpose (agni issue 1953). A datalog rule then skips it as the Go
+// rules do (agni issue 1244).
+func netNoConnectFacts(m check.Model) []facts.Row {
+	var out []facts.Row
+	for _, n := range m.Nets() {
+		if check.DeliberatelyOpen(m, n) {
+			out = append(out, facts.Row{Relation: RelNetNoConnect, Subject: n.Name, Cites: cite(irCite(n.Prov))})
 		}
 	}
 	return out

@@ -86,6 +86,10 @@ sits between `error` and `info`. A rail with no {{ explainable "decoupling-capac
 since it often works on the bench and fails intermittently in the field. `info` is a note worth a
 look.
 
+The sample has two power inputs. Its barrel jack feeds a fan on `/DC_IN` with no diode in the path,
+so `reverse-blocking-absent` fails there, and its USB input is not considered, since a USB plug
+cannot mate with VBUS reversed.
+
 ## A clean run, and why "no findings" has a number in it
 
 Run the passing twin of that board:
