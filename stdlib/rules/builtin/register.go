@@ -8,6 +8,7 @@ package builtin
 
 import (
 	"github.com/panyam/agni/core/check"
+	_ "github.com/panyam/agni/stdlib/lib" // the circuit shapes the ESD and floating-input rules read (agni issue 1956)
 )
 
 // init installs the catalog with the engine, the way an extension suite calls check.RegisterSource.

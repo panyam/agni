@@ -9,6 +9,7 @@ import (
 	"github.com/panyam/agni/core/classify"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/internal/netgraph"
+	"github.com/panyam/agni/readers/formats"
 )
 
 // declaredRailDesign is an IPC-2581-style netlist. N$17 feeds U1 and its name says nothing, but the
@@ -95,8 +96,24 @@ func TestBulkCapGatedWhenNoNetIsMarkedARail(t *testing.T) {
 			}
 		}
 		classify.Stamp(d)
+		classify.StampNetRoles(d)
 		if ok, reason := check.Available(bulkCap, check.NewModel(d)); !ok {
 			t.Errorf("%s: bulk-cap gated (%q), want available once a net carries the mark", mark.name, reason)
+		}
+	}
+}
+
+// An OrCAD Capture power port named P5V marks a rail the lexicon cannot read from the name. The EDIF
+// reader stamps the port and the role pass declares the net a rail, so bulk-cap judges it as it
+// judges a KiCad net under a power symbol (agni issue 1958). The off-page SIGOUT stays unjudged.
+func TestBulkCapJudgesAnEDIFPowerPortWhateverItsName(t *testing.T) {
+	d, err := (&formats.Loader{}).ReadDesign("../../../readers/edif/testdata/power-ports.edf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for net, want := range map[string]bool{"VCC": true, "P5V": true, "SIGOUT": false} {
+		if got := verdictOn(t, bulkCap, d, net) != ""; got != want {
+			t.Errorf("bulk-cap judges %s = %v, want %v", net, got, want)
 		}
 	}
 }

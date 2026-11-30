@@ -5,3 +5,18 @@ has_test_point(?n: net) :- component.net(?tp, ?n), component.class(?tp, "test_po
 
 # How many test points sit on each net, 0 for a net with none, so every net answers one row.
 test_point_count(?n: net, ?c: number) :- entity(?n, "net"), ?c = count(distinct ?tp) : { component.net(?tp, ?n), component.class(?tp, "test_point") };
+
+# A net carrying an exposed connector the assembled board fits, so a cable can reach it.
+connector_fitted(?n: net) :- component.net(?j, ?n), component.exposed_connector(?j), not component.dnp(?j);
+
+# An exposed connector on a net whose exposed connectors are all marked do-not-populate, one row per
+# connector. The assembled board has no way in through any of them, so an ESD rule steps down.
+connectors_unfitted(?n: net, ?j: component) :- component.net(?j, ?n), component.exposed_connector(?j), component.dnp(?j), not connector_fitted(?n);
+
+# An unfitted resistor from the net to a supply rail (up) or to ground (down), one half of a strap.
+unfitted_pull(?n: net, ?r: component, ?dir: string) :- component.net(?r, ?n), component.class(?r, "resistor"), component.dnp(?r), component.net(?r, ?far), ?far != ?n, net.ground(?far), ?dir = "down";
+unfitted_pull(?n, ?r, ?dir) :- component.net(?r, ?n), component.class(?r, "resistor"), component.dnp(?r), component.net(?r, ?far), ?far != ?n, net.supply_rail(?far), not net.ground(?far), ?dir = "up";
+
+# A net with both strap positions drawn and neither fitted, naming the resistor up and the one down.
+# Floating is then a position the designer chose, and only the part's datasheet says it is valid.
+unfitted_strap_pair(?n: net, ?up: component, ?down: component) :- unfitted_pull(?n, ?up, "up"), unfitted_pull(?n, ?down, "down");

@@ -10,8 +10,10 @@ knows. On a match most rules answer not-considered, and the reason names the par
 A few rules leave the net out of their scope instead. No rule turns a match into a pass.
 
 The verdict audit on Glasgow revC3 and Jetson's baseboard added the shapes below (mission #1708).
-Each is a Go helper over `check.Model`. A rule's declarative twin reads the same answer through a
-Spec fact or a registered function, so the Go rule and its twin cannot disagree on a shape. The
+Each has a Go helper a rule calls. Two of them are defined in Datalog, as members of
+`stdlib/lib/net.dl`, and their Go helpers read the member (agni issue 1956). The other four are still
+written in Go over `check.Model`. A rule's declarative twin reads the same answer through a Spec fact
+or a registered function, so the Go rule and its twin cannot disagree on a shape. The
 [rules and checks](../../architecture/rules-and-checks/#a-rule-steps-down-on-a-shape-it-recognises)
 page says where shapes sit in the verdict model, and
 [Authoring a check rule](../check-rule/#say-what-you-looked-at-not-only-what-failed) says when a rule
@@ -20,7 +22,7 @@ should answer not-considered.
 ## Connectors that are never fitted
 
 `check.UnfittedConnectors` matches a net whose every exposed connector is marked do-not-populate
-(agni issue 1912). A board can carry a socket footprint and never fit the socket. Glasgow's IO buffer
+(agni issue 1912). It reads the library member `net.connectors_unfitted`. A board can carry a socket footprint and never fit the socket. Glasgow's IO buffer
 nets leave the board only through J6 to J9, 1x08 sockets marked DNP, and the PCA6408 behind them is
 fitted. The assembled board has no way in through an unfitted socket, so an ESD rule has nothing to
 judge.
@@ -114,7 +116,7 @@ the board sits on it, so a bulk capacitor there would hold up nothing the board 
 ## A strap with both positions unfitted
 
 `check.UnfittedStrapPair` matches an input whose unfitted resistors run to both a supply rail and
-ground (agni issue 1916). The designer drew both positions of a strap and fitted neither, so floating
+ground (agni issue 1916). It reads the library member `net.unfitted_strap_pair`. The designer drew both positions of a strap and fitted neither, so floating
 is one of the strap's positions. Jetson's three TUSB1046 EQ pins each have a pull-up and a pull-down
 drawn, both DNP. A four-level input reads a floating pin as its own level, and only the part's
 datasheet says whether that level is valid.
@@ -127,8 +129,34 @@ datasheet says whether that level is valid.
 - **Still judged** an input with one unfitted pull and nothing on the other side, which still floats
   (agni issue 1082).
 
-## Moving the shapes to Datalog
+## Writing a shape in Datalog
 
-Every shape here lives in Go, so a project cannot add one or reuse one in its own rule. Agni issue
-1956 tracks writing them as library members in `stdlib/lib`, where a project's Datalog file can call
-them and `agni query --why-not` can show which clause stopped a match.
+Say a rule should step down on a strap the designer drew both ways and fitted neither way. The shape
+reads four base relations, so it fits in a few clauses. `stdlib/lib/net.dl` defines it in two steps.
+
+```
+unfitted_pull(?n: net, ?r: component, ?dir: string) :- component.net(?r, ?n), component.class(?r, "resistor"), component.dnp(?r), component.net(?r, ?far), ?far != ?n, net.ground(?far), ?dir = "down";
+unfitted_pull(?n, ?r, ?dir) :- component.net(?r, ?n), component.class(?r, "resistor"), component.dnp(?r), component.net(?r, ?far), ?far != ?n, net.supply_rail(?far), not net.ground(?far), ?dir = "up";
+unfitted_strap_pair(?n: net, ?up: component, ?down: component) :- unfitted_pull(?n, ?up, "up"), unfitted_pull(?n, ?down, "down");
+```
+
+A query can ask it like any relation, and on Jetson's baseboard it names four nets.
+
+```
+agni query boards/jetson 'net.unfitted_strap_pair(?n, ?up, ?down) => ?n, ?up, ?down'
+```
+
+`floating-input` reads `net.unfitted_strap_pair` from Go. `check.UnfittedStrapPair` calls
+`check.DerivedRows`, groups the rows by net, and words the reason from the first pair. A shape that
+should match and doesn't can be debugged with `agni query --why-not`, which names the clause no
+binding got past.
+
+Each ported shape has a parity test in `stdlib/lib/shapes_parity_test.go`. The test holds the
+member to a copy of the Go helper it replaced, net by net, on Glasgow and Jetson. A member reads
+only base relations whose Go twin decides the same thing. `net.supply_rail` and
+`component.exposed_connector` were added for that reason, since `net.rail` and
+`component.class(?j, "connector")` are wider than `Model.IsRailNet` and `Model.ExposedConnector`.
+
+A project can define a shape in its own `lib/` and query it. A project rule cannot yet step down on
+a shape and print not-considered with its reason, since a Datalog rule reports failures only. Agni
+issue 1956 tracks that, with the walks behind `NothingToProtect` and `PullUpOffBoard`.

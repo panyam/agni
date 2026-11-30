@@ -13,10 +13,12 @@ The relations a datalog query joins over. Each documented relation links to its 
 | [`component.attr(ref_des, key, value)`](component.attr/) | a component-level attribute (e.g. interface, MPN) |
 | [`component.class(ref_des, class)`](component.class/) | a device class the part is in (a family tag too, e.g. a TVS is both tvs and diode) |
 | [`component.dnp(ref_des)`](component.dnp/) | the part is marked do-not-populate: it stays in the netlist but is not fitted, so nothing should credit it with a role |
+| [`component.exposed_connector(ref_des)`](component.exposed_connector/) | a connector the design intent does not declare internal, so the board exposes it to a cable or a hand |
 | [`component.mpn(ref_des, mpn)`](component.mpn/) | the design-side part identity (manufacturer part number) |
 | [`component.net(ref_des, net)`](component.net/) | a component sits on a net |
 | [`component.net_count(ref_des, count)`](component.net_count/) | the number of distinct nets a component touches (0 for a part wired to nothing) |
 | [`component.pin(ref_des, pin)`](component.pin/) | a part-type pin of a placed component |
+| [`design.has_named_rails(present)`](design.has_named_rails/) | one row when any net carries a named-rail mark (the named_rails capability) |
 | [`design.has_nc_channel(present)`](design.has_nc_channel/) | one row when the design can express intentional no-connect |
 | [`design.has_netclass(present)`](design.has_netclass/) | one row when the design assigns net classes at all (absent it, a netclass-scoped rule selects nothing and reads clean) |
 | [`design.has_netclass_defs(present)`](design.has_netclass_defs/) | one row when the design declares net-class definitions at all (absent it, a declared-vs-actual rule has no limit to compare against and reads clean) |
@@ -34,6 +36,7 @@ The relations a datalog query joins over. Each documented relation links to its 
 | [`net.ground(net)`](net.ground/) | the net is a ground rail (name-derived) |
 | [`net.group(group, kind, net)`](net.group/) | a differential pair (diff_pair) or match group (match_group) the design declares, one row per member net (Allegro boards) |
 | [`net.max_voltage(net, volts)`](net.max_voltage/) | a net's declared rail voltage |
+| [`net.named_rail(net)`](net.named_rail/) | the source marks the net a rail, by a power symbol, power port, power flag, declared role or a global label on a rail name |
 | [`net.netclass(net, class)`](net.netclass/) | the tool-assigned net class a net belongs to (KiCad net_settings; not the derived semantic role) |
 | [`net.no_connect(net)`](net.no_connect/) | the net is one pin the design marks unconnected on purpose, such as a KiCad pin under a no-connect X |
 | [`net.nominal_voltage(net, volts)`](net.nominal_voltage/) | a RAIL's nominal voltage derived from its net name (3V3 -> 3.3). Rails only; a non-rail net's name-derived level is net.signal_level, and a regulator internal (_FB, _SW, _BOOT) is on neither because the number in its name is another net's voltage |
@@ -41,6 +44,7 @@ The relations a datalog query joins over. Each documented relation links to its 
 | [`net.rail(net)`](net.rail/) | the net is a power or ground rail |
 | [`net.role(net, role)`](net.role/) | a role the net carries, derived from its name by the lexicon (rail, ground, feedback, switching, control, gate_drive); one row per role, the net-side twin of component.class |
 | [`net.signal_level(net, volts)`](net.signal_level/) | the signalling level a NON-RAIL net's name declares, the other half of net.nominal_voltage. A house convention that encodes a level into a signal net's name lands here rather than being read as a rail nominal; a regulator internal is on neither relation |
+| [`net.supply_rail(net)`](net.supply_rail/) | a power rail that is no regulator internal (no feedback tap, switch node or enable), the rails the Go rules judge |
 | [`net.switching(net)`](net.switching/) | the net is a regulator power-stage node, the switch node or its bootstrap (must not be probed); the twin of feedback |
 | [`netclass.clearance(class, mm)`](netclass.clearance/) | the clearance a net class declares its nets should route at (metres, shown in mm) |
 | [`netclass.track_width(class, mm)`](netclass.track_width/) | the track width a net class declares its nets should route at (metres, shown in mm) |
@@ -90,8 +94,12 @@ Defined in Datalog over the relations above rather than projected from the desig
 | [`component.probed_both(r)`](component.probed_both/) | A two-terminal part with a test point on both of its nets, so it can be measured in circuit. |
 | [`component.probed_one(r, probed, unprobed)`](component.probed_one/) | A two-terminal part with a test point on exactly one of its nets, naming the probed net and then the other, which is where a missing test point would go. |
 | [`component.two_terminal(r, a, b)`](component.two_terminal/) | A part on exactly two nets, with the nets in name order (?a < ?b) so each part answers once. The parts an in-circuit test measures across two nodes: resistors, capacitors, inductors, diodes. |
+| [`net.connector_fitted(n)`](net.connector_fitted/) | A net carrying an exposed connector the assembled board fits, so a cable can reach it. |
+| [`net.connectors_unfitted(n, j)`](net.connectors_unfitted/) | An exposed connector on a net whose exposed connectors are all marked do-not-populate, one row per connector. The assembled board has no way in through any of them, so an ESD rule steps down. |
 | [`net.has_test_point(n)`](net.has_test_point/) | A net at least one test point sits on, so a probe can land on it during bring-up or in-circuit test. |
 | [`net.test_point_count(n, c)`](net.test_point_count/) | How many test points sit on each net, 0 for a net with none, so every net answers one row. |
+| [`net.unfitted_pull(n, r, arg2)`](net.unfitted_pull/) | An unfitted resistor from the net to a supply rail (up) or to ground (down), one half of a strap. |
+| [`net.unfitted_strap_pair(n, up, down)`](net.unfitted_strap_pair/) | A net with both strap positions drawn and neither fitted, naming the resistor up and the one down. Floating is then a position the designer chose, and only the part's datasheet says it is valid. |
 
 ## predicate
 

@@ -1418,13 +1418,13 @@ Datalog, the future path shape) can read. A DERIVED relation is defined in Datal
 relations, and it is different in kind. It belongs to the engine that defines it the way a predicate
 does, and only that engine can read it. Two consequences follow.
 
-- Suppose a Go rule or a Spec needs a derived relation on every run. That relation is promoted to a
-  Go base relation rather than read across engines. `component.net_count` is the example, derivable
-  in Datalog once rules can aggregate (jaala#4), and a base relation anyway because Go rules want
-  it.
-- Reading a derived relation from Go, when it is worth doing, will go through an engine-neutral
-  interface in `core/facts` that the Datalog adapter implements (agni issue 739, open), so `core`
-  still names no engine.
+- Suppose many Go rules need a plain projection of the Model on every run. That relation is a Go
+  base relation. `component.net_count` is the example, derivable in Datalog once rules can
+  aggregate (jaala#4), and a base relation anyway because Go rules want it.
+- A Go rule or a Spec reads any other derived relation through `check.DerivedRows`, which the
+  Datalog adapter implements (agni issue 739), so `core` still names no engine. The hook sits in
+  `core/check` rather than `core/facts`, because a Spec fact reads it and `core/facts` imports
+  `core/check`. The circuit shapes are its first readers (agni issue 1956).
 
 In this sense, too, Datalog is a helper rather than a primitive here. Go extends it
 (relations and predicates), and Go can consume what it derives. The primitive is still the Model

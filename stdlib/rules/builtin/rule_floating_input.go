@@ -95,9 +95,9 @@ func floatingInputVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 
 		v := check.Verdict{Subjects: []check.Entity{check.Entity{Kind: check.KindNet, Ref: n.Name, NetID: n.GetId()}}}
 		passive := firstPassive(m, n)
-		strap := ""
+		strap, serr := "", error(nil)
 		if ncOrIn == pins {
-			strap = check.UnfittedStrapPair(m, n)
+			strap, serr = check.UnfittedStrapPair(ctx, m, n)
 		}
 		switch {
 		case logicInputs < 1:
@@ -110,6 +110,9 @@ func floatingInputVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 			v.Outcome = check.NotConsidered
 			v.Reason = "the net carries a passive part, which may be the pull that fixes it or a series element hiding the driver, so it is not provably floating"
 			v.Context = compContext(passive, "passive on the net")
+		case serr != nil:
+			v.Outcome = check.Inconclusive
+			v.Reason = serr.Error()
 		case strap != "":
 			v.Outcome = check.NotConsidered
 			v.Reason = strap
