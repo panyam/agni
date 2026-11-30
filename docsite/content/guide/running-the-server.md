@@ -1131,6 +1131,37 @@ agni login --remote https://agni.example.com --with oidc
   lines of its `.env`, and the chart its `oidc` values, and both offer GitHub alone while the issuer
   is empty.
 
+#### Entra ID
+
+Entra ID needs a few choices in the app registration that other providers make for you (agni issue
+1992). In the Entra admin center, under App registrations:
+
+1. **Register the app** for "Accounts in this organizational directory only". The issuer is then
+   `https://login.microsoftonline.com/<tenant-id>/v2.0`, which is `--oidc-issuer`, and the
+   Application (client) ID is `--oidc-client-id`.
+2. **Add the redirect URI** as a Web platform URI, `https://agni.example.com/signin/oidc/callback/`.
+   Keep the trailing slash, since Entra matches the URI exactly.
+3. **Make a client secret** under Certificates & secrets, and pass its Value, not its Secret ID,
+   through `--oidc-client-secret env:AGNI_OIDC_SECRET`.
+4. **Allow public client flows** under Authentication, so `agni login --with oidc` can use the device
+   flow.
+5. **Add the optional claims** under Token configuration, for the ID token: `email`, and `xms_edov`,
+   which says the tenant has verified the email's domain.
+
+Entra leaves `email_verified` out of a work account's ID token. So `domain:` admits a person only when
+the token carries `xms_edov`, and refuses everyone else with a page saying their email wasn't
+verified. A server whose issuer is your own single tenant can pass
+`--oidc-allow-unverified-email` instead, since the tenant controls every address in its domains.
+Don't use it with a multi-tenant issuer such as `/common/`, where anyone could claim an address.
+
+The other rules each need something of the registration.
+
+- `group:<object-id>` needs a groups claim, added under Token configuration. "Groups assigned to the
+  application" lists only the groups assigned to the app, so nobody runs past the 200-group limit.
+  Then each group allowed in has to be assigned to the enterprise app.
+- `sub:` matches one person, but Entra's `sub` differs for every app, so nobody knows theirs in
+  advance. Read it off `agni token ls` after the person's first sign-in under another rule.
+
 ### Signing in with a local account
 
 Say the server runs on a network with no way out, or the organisation won't approve an OAuth client,

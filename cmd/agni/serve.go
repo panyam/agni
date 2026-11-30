@@ -102,6 +102,7 @@ func serveCmd() *cobra.Command {
 	var githubAllow, trustedProxy []string
 	var oidcIssuer, oidcClientID, oidcSecretRef, oidcLabel string
 	var oidcAllow []string
+	var oidcAllowUnverified bool
 	var localAccounts bool
 	var grantFlags []string
 	var grantsFile string
@@ -194,7 +195,7 @@ func serveCmd() *cobra.Command {
 				signIn = &githubSignIn{clientID: githubClientID, clientSecret: string(secret), allow: githubAllow}
 			}
 			var oidcIn *oidcSignIn
-			if oidcIssuer != "" || oidcClientID != "" || oidcSecretRef != "" || len(oidcAllow) > 0 {
+			if oidcIssuer != "" || oidcClientID != "" || oidcSecretRef != "" || len(oidcAllow) > 0 || oidcAllowUnverified {
 				if oidcIssuer == "" || oidcClientID == "" {
 					return fmt.Errorf("signing in through OIDC needs both --oidc-issuer and --oidc-client-id")
 				}
@@ -207,7 +208,7 @@ func serveCmd() *cobra.Command {
 				if len(proxies) > 0 && publicURL == "" {
 					return fmt.Errorf("signing in through OIDC behind --trusted-proxy needs --public-url, the URL a browser reaches the proxy at, since the provider sends the browser back there")
 				}
-				oidcIn = &oidcSignIn{issuer: oidcIssuer, clientID: oidcClientID, allow: oidcAllow, label: oidcLabel}
+				oidcIn = &oidcSignIn{issuer: oidcIssuer, clientID: oidcClientID, allow: oidcAllow, label: oidcLabel, allowUnverifiedEmail: oidcAllowUnverified}
 				if oidcSecretRef != "" {
 					secret, err := secretFlag("--oidc-client-secret", oidcSecretRef)
 					if err != nil {
@@ -320,6 +321,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&oidcClientID, "oidc-client-id", "", "the client id registered with the --oidc-issuer provider, whose redirect URI is <public-url>/signin/oidc/callback/")
 	c.Flags().StringVar(&oidcSecretRef, "oidc-client-secret", "", "where that client's secret is, as env:NAME or file:/abs/path; empty for a public client")
 	c.Flags().StringSliceVar(&oidcAllow, "oidc-allow", nil, "who may sign in through --oidc-issuer, as domain:<domain> for a verified email in it, group:<id> for a value in the groups claim, sub:<sub> for one person, or hd:<domain> for a Google Workspace domain, comma-separated or repeated")
+	c.Flags().BoolVar(&oidcAllowUnverified, "oidc-allow-unverified-email", false, "let an --oidc-allow domain: rule admit an email the provider didn't verify, as Entra ID work accounts are unless the app registration adds the xms_edov optional claim (agni issue 1992). Safe only with a single-tenant issuer, where the tenant controls every address in its domains")
 	c.Flags().StringVar(&oidcLabel, "oidc-label", "", "the provider's name on the sign-in button, such as Okta. Empty is \"single sign-on\"")
 	c.Flags().BoolVar(&localAccounts, "local-accounts", false, "let people sign in at /signin with a username and password an operator made with agni users add (agni issue 1815). A person signs in as local:<username> and gets the same kind of token a GitHub or OIDC sign-in mints. Nobody can sign themselves up, and the form allows 5 tries per username and 20 per address before it asks them to wait. Needs --auth tokens")
 	c.Flags().StringArrayVar(&grantFlags, "grant", nil, "let people read a private source with no GitHub connection of their own, as source=pattern,pattern, such as github://acme/board=local:* (agni issue 1889); repeatable. A pattern is * for anyone signed in, a prefix and a final * such as local:*, oidc:* or github:*, one subject such as local:alice, oidc:group:<id> for a value of the OIDC groups claim, or github:org:<org> for a GitHub org's members, each as the person's sign-in saw it (agni issue 1896). The source is a mount's github:// source, spelt as agni mounts ls shows it. A serve.yaml gives the same as access: [{source, allow: [pattern]}]. Needs --auth tokens")
@@ -349,6 +351,8 @@ type githubSignIn struct {
 type oidcSignIn struct {
 	issuer, clientID, clientSecret, label string
 	allow                                 []string
+	// allowUnverifiedEmail is --oidc-allow-unverified-email (agni issue 1992).
+	allowUnverifiedEmail bool
 }
 
 // viewerOpts is everything the viewer server is built from, so `serve` and `open` compose the same
@@ -940,6 +944,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			}
 			gate, err = gate.WithOIDC(life, authgate.OIDC{
 				Issuer: oi.issuer, ClientID: oi.clientID, ClientSecret: oi.clientSecret, PublicURL: pub, Allow: oi.allow, Label: oi.label,
+				AllowUnverifiedEmail: oi.allowUnverifiedEmail,
 			})
 			if err != nil {
 				return err

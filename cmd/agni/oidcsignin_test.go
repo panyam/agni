@@ -30,6 +30,12 @@ const (
 // with GitHub too. It returns the server, the fake, and the store, so a test can list its tokens.
 func oidcServer(t *testing.T, gh *githubtest.Server) (string, *oidctest.Server, string) {
 	t.Helper()
+	return oidcServerWith(t, gh, false)
+}
+
+// oidcServerWith is oidcServer, with --oidc-allow-unverified-email when unverified is set.
+func oidcServerWith(t *testing.T, gh *githubtest.Server, unverified bool) (string, *oidctest.Server, string) {
+	t.Helper()
 	old := authgate.CacheTTL
 	authgate.CacheTTL = time.Millisecond
 	t.Cleanup(func() { authgate.CacheTTL = old })
@@ -46,7 +52,7 @@ func oidcServer(t *testing.T, gh *githubtest.Server) (string, *oidctest.Server, 
 	dir := t.TempDir()
 	store := filepath.Join(dir, "store")
 	o := viewerOpts{listener: ln, store: testStore(t, store), uploadsDir: filepath.Join(dir, "uploads"), auth: authgate.Tokens,
-		oidcSignIn: &oidcSignIn{issuer: iss.URL, clientID: oidcClientID, clientSecret: oidcSecret, allow: []string{"domain:example.com"}, label: "Okta"}}
+		oidcSignIn: &oidcSignIn{issuer: iss.URL, clientID: oidcClientID, clientSecret: oidcSecret, allow: []string{"domain:example.com"}, label: "Okta", allowUnverifiedEmail: unverified}}
 	if gh != nil {
 		gh.AddApp(appClientID, appSecret)
 		t.Setenv("AGNI_TEST_CONNECTIONS_KEY", strings.Repeat("5e", 32))
@@ -202,5 +208,34 @@ func TestServeRefusesABadOIDCSignIn(t *testing.T) {
 		if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("agni %s = %v; want an error saying %q", strings.Join(c.args, " "), err, c.want)
 		}
+	}
+}
+
+// Entra ID leaves email_verified out of a work account's ID token (agni issue 1992). With nothing
+// more, a domain: rule refuses the person and says the email was not verified, rather than that they
+// are not allowed. The xms_edov optional claim admits them, and so does
+// --oidc-allow-unverified-email on a single-tenant issuer.
+func TestADomainRuleAdmitsAnEntraWorkAccount(t *testing.T) {
+	server, iss, _ := oidcServer(t, nil)
+	iss.AddUser("u-entra", map[string]any{"email": "grace@example.com"})
+	iss.AddUser("u-edov", map[string]any{"email": "joan@example.com", "xms_edov": true})
+	_, code, body, session := oidcBrowserSignIn(t, iss, server, "u-entra", "/designs")
+	if session != "" || code != http.StatusForbidden {
+		t.Errorf("an Entra account with no verified email ended with %d and session %q; want 403 and none", code, session)
+	}
+	if !strings.Contains(body, "didn&#39;t say the email is verified") || !strings.Contains(body, "xms_edov") || strings.Contains(body, "isn&#39;t someone this server lets sign in") {
+		t.Errorf("the refusal does not say the email wasn't verified and name the fix:\n%s", body)
+	}
+	if path, _, body, session := oidcBrowserSignIn(t, iss, server, "u-edov", "/designs"); path != "/designs" || session == "" {
+		t.Errorf("an Entra account with xms_edov ended at %s with session %q:\n%s", path, session, body)
+	}
+
+	server, iss, _ = oidcServerWith(t, nil, true)
+	iss.AddUser("u-entra", map[string]any{"email": "grace@example.com"})
+	if path, _, body, session := oidcBrowserSignIn(t, iss, server, "u-entra", "/designs"); path != "/designs" || session == "" {
+		t.Errorf("with --oidc-allow-unverified-email an Entra account ended at %s with session %q:\n%s", path, session, body)
+	}
+	if _, code, _, session := oidcBrowserSignIn(t, iss, server, "u-eve", "/designs"); session != "" || code != http.StatusForbidden {
+		t.Errorf("control: with the opt-in, someone outside the domain ended with %d and session %q", code, session)
 	}
 }

@@ -68,6 +68,7 @@ key in serve, since the pod's ports, mounts and Secret are built around it. */}}
 {{- $o := dict "issuer" $oidc.issuer "client_id" $oidc.clientID "allow" $oidc.allow -}}
 {{- if $oidc.clientSecret }}{{ $_ := set $o "client_secret" "file:/run/secrets/agni/oidc-client-secret" }}{{ end -}}
 {{- with $oidc.label }}{{ $_ := set $o "label" . }}{{ end -}}
+{{- if $oidc.allowUnverifiedEmail }}{{ $_ := set $o "allow_unverified_email" true }}{{ end -}}
 {{- $_ := set $cfg "oidc" $o -}}
 {{- end -}}
 {{- if .Values.localAccounts }}{{ $_ := set $cfg "local_accounts" true }}{{ end -}}

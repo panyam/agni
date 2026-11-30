@@ -31,7 +31,7 @@ require (
 	github.com/panyam/massrelay v0.3.10 // indirect
 	github.com/panyam/mcpkit/experimental/ext/events v0.8.25 // indirect
 	github.com/panyam/mcpkit/experimental/integrations/roomsevents v0.8.25 // indirect
-	github.com/panyam/oneauth v0.3.26 // indirect
+	github.com/panyam/oneauth v0.3.28 // indirect
 	github.com/panyam/servicekit v0.2.8 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.1 // indirect
 	github.com/prometheus/client_golang v1.24.1 // indirect

@@ -35,8 +35,13 @@ type OIDC struct {
 	PublicURL string
 	// Allow names who may sign in: "domain:<domain>" for a verified email in a domain, "group:<id>" for
 	// a value in the groups claim, "sub:<sub>" for one person, "hd:<domain>" for a Google Workspace
-	// domain. It can't be empty, since anyone the provider knows could sign in otherwise.
+	// domain. It can't be empty, since anyone the provider knows could sign in otherwise. An email is
+	// verified when the token's email_verified is true, or Entra ID's optional xms_edov claim is.
 	Allow []string
+	// AllowUnverifiedEmail lets a domain: rule admit an email the provider did not verify (agni issue
+	// 1992). It is safe only with a single-tenant issuer, where the tenant controls every address in
+	// its domains. On Entra ID, adding the xms_edov optional claim is the narrower fix.
+	AllowUnverifiedEmail bool
 	// Label names the provider on the sign-in page's button. Empty is "single sign-on".
 	Label string
 	// TTL is how long a minted agni token works. Zero is 30 days.
@@ -113,6 +118,7 @@ func (g *Gate) WithOIDC(ctx context.Context, cfg OIDC) (*Gate, error) {
 	if cfg.Label == "" {
 		cfg.Label = "single sign-on"
 	}
+	allow.AllowUnverifiedEmail = cfg.AllowUnverifiedEmail
 	s := &oidcSignIns{cfg: cfg, keys: g.store, allow: allow, devices: map[string]*oauth2.DeviceAuthResponse{}}
 	s.p, err = oidc.New(ctx, oidc.Config{
 		Issuer: cfg.Issuer, ClientID: cfg.ClientID, ClientSecret: cfg.ClientSecret,
@@ -187,6 +193,11 @@ func (s *oidcSignIns) admit(ctx context.Context, claims map[string]any) (string,
 	}
 	d := s.allow.Decide(claims)
 	if !d.Allowed {
+		if d.EmailUnverified {
+			// The domain is on the list, so this is the provider's setup, not a refusal of the person
+			// (agni issue 1992). Entra ID leaves email_verified out of work account tokens.
+			return "", "", fmt.Errorf("%s is in a domain --oidc-allow lets in, but the identity provider didn't say the email is verified; on Entra ID, add the xms_edov optional claim to the app registration, or start the server with --oidc-allow-unverified-email if the issuer is your own single tenant", who)
+		}
 		if d.GroupsOverage {
 			return "", "", fmt.Errorf("%s is in too many groups for the identity provider to list them in the sign-in, so --oidc-allow group: can't be checked; ask the operator to allow them by domain or subject", who)
 		}

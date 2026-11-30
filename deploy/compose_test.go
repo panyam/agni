@@ -362,3 +362,19 @@ func TestTheEnterpriseBundleBrandsTheServerFromItsEnv(t *testing.T) {
 		}
 	}
 }
+
+// The enterprise bundle passes --oidc-allow-unverified-email from its env, off unless the
+// operator's .env turns it on, and env.example names the setting (agni issue 1992).
+func TestTheEnterpriseBundleKeepsUnverifiedEmailOffByDefault(t *testing.T) {
+	c := readComposeAt(t, "enterprise/compose.yaml")
+	if v, _ := flagValue(c.Services["agni"].Command, "--oidc-allow-unverified-email"); v != "${AGNI_OIDC_ALLOW_UNVERIFIED_EMAIL:-false}" {
+		t.Errorf("the agni service's --oidc-allow-unverified-email = %q; want ${AGNI_OIDC_ALLOW_UNVERIFIED_EMAIL:-false}", v)
+	}
+	b, err := os.ReadFile("enterprise/env.example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !regexp.MustCompile(`(?m)^AGNI_OIDC_ALLOW_UNVERIFIED_EMAIL=false$`).Match(b) {
+		t.Error("env.example doesn't set AGNI_OIDC_ALLOW_UNVERIFIED_EMAIL=false")
+	}
+}
