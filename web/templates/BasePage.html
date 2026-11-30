@@ -492,8 +492,11 @@
     /* agni issue 1590: the schematic and board agreement, and its panel of what did not match */
     .canvas-agreement { position: relative; }
     .agreement-off { color: #8a5a00; }
-    .agreement-pop { position: absolute; right: 0; top: 100%; z-index: 20; margin-top: 2px; max-height: 60vh; max-width: min(28em, 80vw); overflow: auto; background: #fff; border: 1px solid #bbb; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); padding: 6px 10px; min-width: 16em; font-size: 12px; }
+    /* The panel opens in the top layer (agni issue 1989), placed against the window by
+       placePopover, so no drawer covers it and the window's edge does not clip it. */
+    .agreement-pop { position: fixed; inset: auto; margin: 0; z-index: 20; max-height: 60vh; max-width: min(28em, 80vw); overflow: auto; background: #fff; border: 1px solid #bbb; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); padding: 6px 10px; min-width: 16em; font-size: 12px; }
     .agreement-pop[hidden] { display: none; }
+    .agreement-btn:disabled { cursor: not-allowed; opacity: 0.6; }
     .agreement-line { margin: 2px 0; }
     .agreement-section h4 { margin: 8px 0 2px; font-size: 12px; }
     .agreement-section ul { list-style: none; margin: 0; padding: 0; }

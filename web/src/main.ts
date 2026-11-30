@@ -1155,6 +1155,10 @@ class AppRoot extends BaseComponent {
                 selections.reset();
                 showAgreement({ agreement: null, busy: false, open: false });
               }
+              // A design with no board tier lists no board sheet, so there is nothing to compare, and
+              // the button says so rather than offering a comparison that cannot run (agni issue 1989).
+              const noBoard = st.sheets.length > 0 && !st.sheets.some((sh) => sh.id === "board");
+              if (noBoard !== !!agreementState.noBoard) showAgreement({ noBoard, open: noBoard ? false : agreementState.open });
               showSteps();
             },
           },
