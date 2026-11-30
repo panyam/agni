@@ -8,6 +8,19 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.12.1] - 2026-11-30
+
+This release moves agni onto the libraries released in this cascade. agni's own code has not changed since v0.12.0. It picks up oneauth v0.3.26, whose `stores/gae` builds against dsmigrate v0.7.42 and later.
+
+### Dependencies
+
+- goapplib v0.7.39 -> v0.7.46, with its `storage` modules, in the root, `datasheet` and the extension, ask-over-mcp, follow-a-bucket, keep-a-design, lexicon and resolve-design examples.
+- oneauth v0.3.22 -> v0.3.26, with `grpc`, `oauth2`, `stores/gae` and `stores/gorm`, in the root, `datasheet` and the examples that use it.
+- jaala v0.1.110 -> v0.1.111 and its front ends, in the root, `datasheet` and the examples.
+- mcpkit v0.8.23 -> v0.8.25, massrelay v0.3.7 -> v0.3.10, servicekit v0.2.6 -> v0.2.8, templar -> v0.1.4, goutils -> v0.1.16.
+- demokit -> v0.0.34 in every example. s3gen v0.1.6 -> v0.1.9 in `docsite`.
+- `web` and `datasheet/web`: `@panyam/tsappkit` -> 0.7.46, and `web`: `@panyam/mcpkit-rooms` -> 0.8.25.
+
 ## [Unreleased]
 
 ## [0.12.0] - 2026-11-30
