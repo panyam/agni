@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	github.com/panyam/agni v0.0.0
 	github.com/panyam/agni/examples/common v0.0.0
-	github.com/panyam/demokit v0.0.31
+	github.com/panyam/demokit v0.0.34
 )
 
 require (
@@ -38,7 +38,7 @@ require (
 	github.com/muesli/ansi v0.0.0-20230316100256-276c6243b2f6 // indirect
 	github.com/muesli/cancelreader v0.2.2 // indirect
 	github.com/muesli/termenv v0.16.0 // indirect
-	github.com/panyam/demokit/notebook v0.0.28 // indirect
+	github.com/panyam/demokit/notebook v0.0.34 // indirect
 	github.com/panyam/gocurrent v0.1.4 // indirect
 	github.com/pierrec/lz4/v4 v4.1.27 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect

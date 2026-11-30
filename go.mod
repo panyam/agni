@@ -13,30 +13,30 @@ require (
 	github.com/glebarez/sqlite v1.11.0
 	github.com/johannesboyne/gofakes3 v1.2.0
 	github.com/klauspost/compress v1.20.2
-	github.com/panyam/goapplib v0.7.39
-	github.com/panyam/goapplib/storage v0.7.39
-	github.com/panyam/goapplib/storage/backends/gae v0.7.39
-	github.com/panyam/goapplib/storage/backends/gorm v0.7.39
-	github.com/panyam/goapplib/storage/drivers/gcs v0.7.39
-	github.com/panyam/goapplib/storage/drivers/msgraph v0.7.39
-	github.com/panyam/goapplib/storage/drivers/s3 v0.7.39
-	github.com/panyam/goutils v0.1.15
-	github.com/panyam/jaala v0.1.110
-	github.com/panyam/jaala/frontends/mcp v0.1.110
-	github.com/panyam/jaala/frontends/nl v0.1.110
-	github.com/panyam/massrelay v0.3.7
-	github.com/panyam/mcpkit v0.8.23
-	github.com/panyam/mcpkit/experimental/ext/events v0.8.23
-	github.com/panyam/mcpkit/experimental/ext/events/clients/go v0.8.23
-	github.com/panyam/mcpkit/experimental/ext/rooms v0.8.23
-	github.com/panyam/mcpkit/experimental/ext/rooms/massrelay v0.8.23
-	github.com/panyam/mcpkit/experimental/integrations/roomsevents v0.8.23
-	github.com/panyam/oneauth v0.3.22
-	github.com/panyam/oneauth/grpc v0.3.22
-	github.com/panyam/oneauth/oauth2 v0.3.22
-	github.com/panyam/oneauth/stores/gae v0.3.22
-	github.com/panyam/oneauth/stores/gorm v0.3.22
-	github.com/panyam/servicekit v0.2.6
+	github.com/panyam/goapplib v0.7.46
+	github.com/panyam/goapplib/storage v0.7.46
+	github.com/panyam/goapplib/storage/backends/gae v0.7.46
+	github.com/panyam/goapplib/storage/backends/gorm v0.7.46
+	github.com/panyam/goapplib/storage/drivers/gcs v0.7.46
+	github.com/panyam/goapplib/storage/drivers/msgraph v0.7.46
+	github.com/panyam/goapplib/storage/drivers/s3 v0.7.46
+	github.com/panyam/goutils v0.1.16
+	github.com/panyam/jaala v0.1.111
+	github.com/panyam/jaala/frontends/mcp v0.1.111
+	github.com/panyam/jaala/frontends/nl v0.1.111
+	github.com/panyam/massrelay v0.3.10
+	github.com/panyam/mcpkit v0.8.25
+	github.com/panyam/mcpkit/experimental/ext/events v0.8.25
+	github.com/panyam/mcpkit/experimental/ext/events/clients/go v0.8.25
+	github.com/panyam/mcpkit/experimental/ext/rooms v0.8.25
+	github.com/panyam/mcpkit/experimental/ext/rooms/massrelay v0.8.25
+	github.com/panyam/mcpkit/experimental/integrations/roomsevents v0.8.25
+	github.com/panyam/oneauth v0.3.26
+	github.com/panyam/oneauth/grpc v0.3.26
+	github.com/panyam/oneauth/oauth2 v0.3.26
+	github.com/panyam/oneauth/stores/gae v0.3.26
+	github.com/panyam/oneauth/stores/gorm v0.3.26
+	github.com/panyam/servicekit v0.2.8
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.10
 	github.com/ulikunitz/xz v0.5.15
@@ -117,9 +117,10 @@ require (
 	github.com/jinzhu/now v1.1.5 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
+	github.com/panyam/goapplib/dsmigrate v0.7.45 // indirect
 	github.com/panyam/gocurrent v0.1.4 // indirect
-	github.com/panyam/jaala/frontends/cypher v0.1.110 // indirect
-	github.com/panyam/templar v0.1.2 // indirect
+	github.com/panyam/jaala/frontends/cypher v0.1.111 // indirect
+	github.com/panyam/templar v0.1.4 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.1 // indirect
 	github.com/pierrec/lz4/v4 v4.1.27 // indirect
 	github.com/pkg/xattr v0.4.12 // indirect
