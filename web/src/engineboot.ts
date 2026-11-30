@@ -242,6 +242,11 @@ export async function designListing(mount: string, path: string, drops: DropStor
   }
   const uri = artifactUri(mount, path);
   const resp = await sharedListing(uri, () => workspaceClient().listDesignFiles({ uri }));
+  if (resp.overCap) {
+    // A design over the cap lists no files, so its record is named by its size (agni issue 1998). The
+    // engine still checks every stored read by content.
+    return { stamp: `over the cap at ${resp.totalSize} bytes`, files: 0, bytes: Number(resp.totalSize), overCap: true, maxBytes: Number(resp.maxBytes) };
+  }
   return { stamp: filesStamp(resp.files), files: resp.files.length, bytes: Number(resp.totalSize) };
 }
 

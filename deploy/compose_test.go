@@ -378,3 +378,19 @@ func TestTheEnterpriseBundleKeepsUnverifiedEmailOffByDefault(t *testing.T) {
 		t.Error("env.example doesn't set AGNI_OIDC_ALLOW_UNVERIFIED_EMAIL=false")
 	}
 }
+
+// The enterprise bundle passes --design-files-max-bytes from its env, 256 MB unless the operator's
+// .env raises it, and env.example names the setting (agni issue 1998).
+func TestTheEnterpriseBundleSetsTheDesignFilesCapFromItsEnv(t *testing.T) {
+	c := readComposeAt(t, "enterprise/compose.yaml")
+	if v, _ := flagValue(c.Services["agni"].Command, "--design-files-max-bytes"); v != "${AGNI_DESIGN_FILES_MAX_BYTES:-268435456}" {
+		t.Errorf("the agni service's --design-files-max-bytes = %q; want ${AGNI_DESIGN_FILES_MAX_BYTES:-268435456}", v)
+	}
+	b, err := os.ReadFile("enterprise/env.example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !regexp.MustCompile(`(?m)^AGNI_DESIGN_FILES_MAX_BYTES=268435456$`).Match(b) {
+		t.Error("env.example doesn't set AGNI_DESIGN_FILES_MAX_BYTES=268435456")
+	}
+}

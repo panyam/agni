@@ -16491,6 +16491,12 @@ impl serde::Serialize for ListDesignFilesResponse {
         if self.total_size != 0 {
             len += 1;
         }
+        if self.over_cap {
+            len += 1;
+        }
+        if self.max_bytes != 0 {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.ListDesignFilesResponse", len)?;
         if !self.mount.is_empty() {
             struct_ser.serialize_field("mount", &self.mount)?;
@@ -16502,6 +16508,14 @@ impl serde::Serialize for ListDesignFilesResponse {
             #[allow(clippy::needless_borrow)]
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("totalSize", ToString::to_string(&self.total_size).as_str())?;
+        }
+        if self.over_cap {
+            struct_ser.serialize_field("overCap", &self.over_cap)?;
+        }
+        if self.max_bytes != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("maxBytes", ToString::to_string(&self.max_bytes).as_str())?;
         }
         struct_ser.end()
     }
@@ -16517,6 +16531,10 @@ impl<'de> serde::Deserialize<'de> for ListDesignFilesResponse {
             "files",
             "total_size",
             "totalSize",
+            "over_cap",
+            "overCap",
+            "max_bytes",
+            "maxBytes",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -16524,6 +16542,8 @@ impl<'de> serde::Deserialize<'de> for ListDesignFilesResponse {
             Mount,
             Files,
             TotalSize,
+            OverCap,
+            MaxBytes,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -16548,6 +16568,8 @@ impl<'de> serde::Deserialize<'de> for ListDesignFilesResponse {
                             "mount" => Ok(GeneratedField::Mount),
                             "files" => Ok(GeneratedField::Files),
                             "totalSize" | "total_size" => Ok(GeneratedField::TotalSize),
+                            "overCap" | "over_cap" => Ok(GeneratedField::OverCap),
+                            "maxBytes" | "max_bytes" => Ok(GeneratedField::MaxBytes),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -16570,6 +16592,8 @@ impl<'de> serde::Deserialize<'de> for ListDesignFilesResponse {
                 let mut mount__ = None;
                 let mut files__ = None;
                 let mut total_size__ = None;
+                let mut over_cap__ = None;
+                let mut max_bytes__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Mount => {
@@ -16592,12 +16616,28 @@ impl<'de> serde::Deserialize<'de> for ListDesignFilesResponse {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::OverCap => {
+                            if over_cap__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("overCap"));
+                            }
+                            over_cap__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::MaxBytes => {
+                            if max_bytes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("maxBytes"));
+                            }
+                            max_bytes__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
                     }
                 }
                 Ok(ListDesignFilesResponse {
                     mount: mount__.unwrap_or_default(),
                     files: files__.unwrap_or_default(),
                     total_size: total_size__.unwrap_or_default(),
+                    over_cap: over_cap__.unwrap_or_default(),
+                    max_bytes: max_bytes__.unwrap_or_default(),
                 })
             }
         }

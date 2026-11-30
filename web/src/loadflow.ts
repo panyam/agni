@@ -33,6 +33,10 @@ export interface Listing {
   stamp: string;
   files: number;
   bytes: number;
+  // overCap says the server listed no files, since they are more than maxBytes, so the design is
+  // read on the server and the browser fetches none of them (agni issue 1998).
+  overCap?: boolean;
+  maxBytes?: number;
 }
 
 // BoardRead is what reading the board found, from the Ingest answer's tiers.
@@ -69,7 +73,7 @@ export interface LoadDeps {
 // arrives, so the files step counts them.
 export class LoadFlow {
   private readonly list: LoadStep[];
-  private total = { files: 0, bytes: 0 };
+  private total: { files: number; bytes: number; overCap?: boolean; maxBytes?: number } = { files: 0, bytes: 0 };
   private got = new Map<string, number>();
 
   constructor(
@@ -101,7 +105,7 @@ export class LoadFlow {
     try {
       if (this.deps.fetches) this.set("files", { state: "running" });
       listing = await this.deps.listing();
-      this.total = { files: listing.files, bytes: listing.bytes };
+      this.total = { files: listing.files, bytes: listing.bytes, overCap: listing.overCap, maxBytes: listing.maxBytes };
       if (this.deps.fetches) this.set("files", { detail: this.filesDetail() });
       if (this.deps.drawing) {
         this.set("drawing", { state: "running" });
@@ -135,6 +139,7 @@ export class LoadFlow {
   private filesDetail(): string {
     const n = this.got.size;
     const mb = (b: number) => (b / (1 << 20)).toFixed(1);
+    if (this.total.overCap) return `over the ${Math.round((this.total.maxBytes ?? 0) / (1 << 20))} MB this server lets a browser fetch, so the server reads it`;
     const bytes = [...this.got.values()].reduce((a, b) => a + b, 0);
     if (!this.total.files) return n ? `${n} files, ${mb(bytes)} MB` : "";
     return `${Math.min(n, this.total.files)} of ${this.total.files} files, ${mb(Math.min(bytes, this.total.bytes))} of ${mb(this.total.bytes)} MB`;

@@ -204,8 +204,8 @@ func (r *ProjectResolver) uploaded(mount string, files []*webapi.SnapshotFile) (
 		seen[f.GetPath()] = true
 		total += f.GetSize()
 	}
-	if total > DesignFilesMaxBytes {
-		return nil, fmt.Errorf("%w: the design's files are %d bytes, over the %d a design sent as files may be", ErrInvalidArgument, total, int64(DesignFilesMaxBytes))
+	if limit := r.designFilesMax(); total > limit {
+		return nil, fmt.Errorf("%w: the design's files are %d bytes, over the %d a design sent as files may be (--design-files-max-bytes)", ErrInvalidArgument, total, limit)
 	}
 	key := manifestKey(mount, files)
 	u := r.uploadsOf()

@@ -100,7 +100,8 @@ func (s *seeds) get(ctx context.Context, mount, p, v string) ([]byte, error) {
 		return nil, errNoDesign
 	}
 	listed, err := s.ws.ListDesignFiles(ctx, &webapi.ListDesignFilesRequest{Uri: u.String()})
-	if err != nil {
+	if err != nil || listed.GetOverCap() {
+		// A design over the cap is never read in the browser, so it has no seed (agni issue 1998).
 		return nil, errNoDesign
 	}
 	id := []string{v, u.String()}

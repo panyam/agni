@@ -1240,6 +1240,16 @@ A design whose files add up to more than `--wasm-max-bytes` (128 MB by default) 
 engine instead, and the top bar says so. The default comes from measuring a 97 MB KiCad board, which
 the browser read in 2.4 s and checked in 8.8 s.
 
+The server lists a design's files for a browser up to `--design-files-max-bytes`, 256 MB by default
+(agni issue 1998). An archive in the design's folder counts at its unpacked size, since the browser
+fetches each member unpacked. A 32 MB `odb.tgz` that unpacks to 229 MB counts as 229 MB. A design over
+the cap opens on the server engine whichever engine the page asked for, and the Load page says why it
+fetched no file. `check --remote` cannot send such a design, so name it in a mount the server holds.
+The same cap bounds a design sent as files.
+
+When the Load page can't read a design but the viewer can still open it, **Open the viewer anyway**
+counts down from 5 and then opens the viewer. **Stay** keeps you on the page with the reason.
+
 With no server at all, `agni site <outdir> --base <path> --seed <name>=<folder>` writes the viewer,
 the engine and the seeded designs as static files for any web host to serve.
 [The public demo](../../demo/) runs this way, since the project hosts no server for it. It holds

@@ -106,3 +106,17 @@ describe("a load that opens on the board", () => {
     expect(h.last().map((s) => [s.id, s.state])).toEqual([["files", "done"], ["board", "done"]]);
   });
 });
+
+// A design over the server's cap lists no files, so the browser fetches none, the server reads it,
+// and the Load page still opens the viewer, saying why no file was fetched (agni issue 1998).
+describe("a design over the server's cap", () => {
+  it("reads on the server, records the read and opens the viewer, saying why", async () => {
+    const h = harness({ listing: async () => ({ stamp: "over the cap at 300 bytes", files: 0, bytes: 300 << 20, overCap: true, maxBytes: 256 << 20 }) });
+    expect(await h.flow.run()).toBe(true);
+    expect(h.failed).toEqual([]);
+    expect(h.order).toEqual(["drawing", "board", "record over the cap at 300 bytes", "open"]);
+    const files = h.last().find((s) => s.id === "files");
+    expect(files?.state).toBe("done");
+    expect(files?.detail).toBe("over the 256 MB this server lets a browser fetch, so the server reads it");
+  });
+});

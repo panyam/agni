@@ -4994,9 +4994,20 @@ pub struct ListDesignFilesResponse {
     /// files are the design's files, sorted by path, each listed once.
     #[prost(message, repeated, tag="2")]
     pub files: ::prost::alloc::vec::Vec<DesignFile>,
-    /// total_size is the sum of the files' sizes in bytes.
+    /// total_size is the sum of the files' sizes in bytes. With over_cap it counts the files read
+    /// before the listing stopped, which is already past max_bytes.
     #[prost(int64, tag="3")]
     pub total_size: i64,
+    /// over_cap says the design's files are more than max_bytes, an archive's members counted at their
+    /// unpacked size (agni issue 1998). files is then empty, since a partial set would analyse as a
+    /// design missing its board or its profiles and read clean. A client that would fetch the files
+    /// analyses the design on this host instead, as the server engine does.
+    #[prost(bool, tag="4")]
+    pub over_cap: bool,
+    /// max_bytes is the most a design's files may add up to on this host, so a client can say what it
+    /// was over.
+    #[prost(int64, tag="5")]
+    pub max_bytes: i64,
 }
 /// DesignFile is one file a design's analysis reads.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

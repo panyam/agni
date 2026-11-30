@@ -176,14 +176,18 @@ class ListDesignFilesRequest(_message.Message):
     def __init__(self, uri: _Optional[str] = ...) -> None: ...
 
 class ListDesignFilesResponse(_message.Message):
-    __slots__ = ("mount", "files", "total_size")
+    __slots__ = ("mount", "files", "total_size", "over_cap", "max_bytes")
     MOUNT_FIELD_NUMBER: _ClassVar[int]
     FILES_FIELD_NUMBER: _ClassVar[int]
     TOTAL_SIZE_FIELD_NUMBER: _ClassVar[int]
+    OVER_CAP_FIELD_NUMBER: _ClassVar[int]
+    MAX_BYTES_FIELD_NUMBER: _ClassVar[int]
     mount: str
     files: _containers.RepeatedCompositeFieldContainer[DesignFile]
     total_size: int
-    def __init__(self, mount: _Optional[str] = ..., files: _Optional[_Iterable[_Union[DesignFile, _Mapping]]] = ..., total_size: _Optional[int] = ...) -> None: ...
+    over_cap: bool
+    max_bytes: int
+    def __init__(self, mount: _Optional[str] = ..., files: _Optional[_Iterable[_Union[DesignFile, _Mapping]]] = ..., total_size: _Optional[int] = ..., over_cap: _Optional[bool] = ..., max_bytes: _Optional[int] = ...) -> None: ...
 
 class DesignFile(_message.Message):
     __slots__ = ("path", "size", "sha256", "board")

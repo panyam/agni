@@ -31,6 +31,10 @@ type ProjectResolver struct {
 	// SnapshotLimit is how many snapshots the resolver holds before evicting the least recently asked
 	// (agni issue 1061). Zero means defaultSnapshots.
 	SnapshotLimit int
+	// DesignFilesMaxBytes is the most a design's files may add up to, archive members counted
+	// unpacked (agni issue 1998). It bounds ListDesignFiles and a design a client sends as files. Zero
+	// takes DesignFilesMaxBytes.
+	DesignFilesMaxBytes int64
 	// Cache is the host's design cache. The cache each sent design reads through shares its byte
 	// budget (agni issue 1972). Nil leaves those caches unbounded by bytes.
 	Cache *DesignCache
@@ -349,4 +353,12 @@ func (r *ProjectResolver) TierURIs(ctx context.Context, u mounts.URI, boardOverr
 		}
 	}
 	return netlist, board, geometry, nil
+}
+
+// designFilesMax is r's bound on a design's files, DesignFilesMaxBytes when r sets none.
+func (r *ProjectResolver) designFilesMax() int64 {
+	if r == nil || r.DesignFilesMaxBytes <= 0 {
+		return DesignFilesMaxBytes
+	}
+	return r.DesignFilesMaxBytes
 }
