@@ -116,7 +116,7 @@ func aliasSupplyVerdicts(
 
 		seen := map[string]bool{} // rails this part has already filed a finding about
 		for _, pin := range m.Pins() {
-			if pin.Component.RefDes != c.RefDes || !check.SupplyInputPin(m, c.RefDes, pin.Designator) {
+			if pin.Component.RefDes != c.RefDes || !check.SupplyRatedPin(m, c.RefDes, pin.Designator) {
 				continue // not a supply terminal, so not a subject of these rules
 			}
 			ev := aliasSupplyEvent{comp: c, pin: pin.Designator, spec: spec}

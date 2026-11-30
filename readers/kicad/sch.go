@@ -101,6 +101,7 @@ func extractSch(root *node, src string, syms *symLibCache) *ir.Design {
 		ResolvedSymbols:       libs.resolvedSymbols(),
 		UnannotatedComponents: refdes.Unannotated(d.Components),
 	}
+	markPinNamedLossNets(d)
 
 	// Hierarchical sub-sheet references. Recorded so the hierarchy is visible; the sub-sheet
 	// files themselves are not recursively loaded here (needs multi-file I/O).

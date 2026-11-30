@@ -48,13 +48,19 @@ func schNets(root *node, src string, syms *symLibCache) ([]*ir.Net, []*ir.Dangli
 // sheet-scoped rank adds the sheet's depth, because KiCad prefers the name nearer the root at equal
 // priority. rankJoin names nothing and exists only to union a promoted bus member with its
 // parent's. See docsite/content/architecture/net-solving.md#name-scoping.
+//
+// rankBusMember names a member of a bus that crosses an unlabelled parent bus, group or vector (agni
+// issue 1954). KiCad names every net on such a bus after the bus's member, and the bus takes its
+// name from the best label on its chain. A net tapped off the bus keeps its own label only when that
+// label is global or a power symbol, so the rank sits between those and a local label.
 const (
-	rankGlobal   = 0   // global labels
-	rankPower    = 0   // power-symbol rails, design-wide like a global label
-	rankLocal    = 100 // local labels, plus sheet depth
-	rankHier     = 200 // hierarchical labels, plus sheet depth
-	rankSheetPin = 300 // a parent's sheet pin, plus sheet depth
-	rankJoin     = 900
+	rankGlobal    = 0   // global labels
+	rankPower     = 0   // power-symbol rails, design-wide like a global label
+	rankBusMember = 50  // a crossing bus's member, named after the bus's winning label
+	rankLocal     = 100 // local labels, plus sheet depth
+	rankHier      = 200 // hierarchical labels, plus sheet depth
+	rankSheetPin  = 300 // a parent's sheet pin, plus sheet depth
+	rankJoin      = 900
 )
 
 // kicadNaming is the netgraph naming every KiCad build uses, so a net's name is KiCad's own.
@@ -91,9 +97,13 @@ type sheetScope struct {
 // promotion holds the parent's name that a promoted bus member unions with, and that name's rank as
 // a candidate. The rank is a local label's when the parent draws a label for the bus. Otherwise it is
 // rankJoin, a join that names nothing.
+//
+// driver is the member's KiCad name when the parent's bus is unlabelled, such as "/Alpha/X.SDA" (agni
+// issue 1954). It names the net at rankBusMember beside the join, and it is empty otherwise.
 type promotion struct {
-	name string
-	rank int
+	name   string
+	rank   int
+	driver string
 }
 
 func (sc sheetScope) at(p netgraph.Point) netgraph.Point {
@@ -137,6 +147,9 @@ func (sc sheetScope) localAnchors(at netgraph.Point, name string, rank int, exte
 	out := []netgraph.Anchor{{At: at, Label: sc.local(name), External: external, Rank: rank + sc.depth()}}
 	if p, ok := sc.join(name); ok {
 		out = append(out, netgraph.Anchor{At: at, Label: p.name, Rank: p.rank})
+		if p.driver != "" {
+			out = append(out, netgraph.Anchor{At: at, Label: p.driver, Rank: rankBusMember})
+		}
 	}
 	return out
 }
@@ -770,4 +783,35 @@ func max64(a, b int64) int64 {
 		return a
 	}
 	return b
+}
+
+// markPinNamedLossNets sets netgraph.AttrNameFromPin on each net in d's nets_missing_pins whose
+// name pinNetNames made, "Net-(...)" or "unconnected-(...)" (agni issue 1944). A lost pin can have
+// named such a net on the full read, so the check can say the name may change. A read with every
+// symbol resolved lists no such net, so this changes nothing there.
+func markPinNamedLossNets(d *ir.Design) {
+	missing := map[string]bool{}
+	for _, n := range d.GetInputDiagnostics().GetNetsMissingPins() {
+		missing[n] = true
+	}
+	if len(missing) == 0 {
+		return
+	}
+	for _, n := range d.Nets {
+		if !missing[n.Name] || !(strings.HasPrefix(n.Name, "Net-(") || strings.HasPrefix(n.Name, "unconnected-(")) {
+			continue
+		}
+		if n.Attributes == nil {
+			n.Attributes = map[string]string{}
+		}
+		n.Attributes[netgraph.AttrNameFromPin] = "true"
+	}
+}
+
+// parentID is the sheet id a child's id is built from: "/" for the root, else the sheet's own prefix.
+func (sc sheetScope) parentID() string {
+	if sc.prefix == "" {
+		return "/"
+	}
+	return sc.prefix
 }

@@ -1,8 +1,8 @@
-#agni-run 6d39993601a5642a
+#agni-run 0d29dc96865da3bf
 design:              Showcase Board (fires)
 source format:       kicad-sch
 libraries:           2
-components:          13 (unique ref_des)
-sections:            13 (source instances)
+components:          15 (unique ref_des)
+sections:            15 (source instances)
 multi-section:       0 (one ref_des, several sections)
-nets:                11
+nets:                12

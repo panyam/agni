@@ -291,6 +291,11 @@ func (m *irModel) IsCableSupplyPinName(name string) bool {
 }
 
 func (m *irModel) IsPowerRailName(name string) bool { return m.lexicon().RoleVocab().IsRail(name) }
+
+// IsNegativeRailName implements Model.IsNegativeRailName from the read's lexicon (agni issue 1953).
+func (m *irModel) IsNegativeRailName(name string) bool {
+	return m.lexicon().RoleVocab().IsNegativeRail(name)
+}
 func (m *irModel) IsGroundName(name string) bool    { return m.lexicon().RoleVocab().IsGround(name) }
 func (m *irModel) IsFeedbackName(name string) bool  { return m.lexicon().RoleVocab().IsFeedback(name) }
 func (m *irModel) IsSwitchingName(name string) bool { return m.lexicon().RoleVocab().IsSwitching(name) }

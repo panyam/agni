@@ -1,13 +1,16 @@
-#agni-run ccf35319b2d1d259
-bulk-cap  2 fail
-    fail            +3V3  the rail carries no capacitor at all
-    fail            VBUS  the rail carries no capacitor at all
+#agni-run 97b671402db584b3
+bulk-cap  3 fail
+    fail            +3V3    the rail carries no capacitor at all
+    fail            /DC_IN  the rail carries no capacitor at all
+    fail            VBUS    the rail carries no capacitor at all
 
-decoupling-present  2 fail
-    fail            +3V3  no capacitor sits on the rail, which feeds at least one power-input
-                          pin
-    fail            VBUS  no capacitor sits on the rail, which feeds at least one power-input
-                          pin
+decoupling-present  3 fail
+    fail            +3V3    no capacitor sits on the rail, which feeds at least one power-input
+                            pin
+    fail            /DC_IN  no capacitor sits on the rail, which feeds at least one power-input
+                            pin
+    fail            VBUS    no capacitor sits on the rail, which feeds at least one power-input
+                            pin
 
 esd-protection  2 fail, 2 pass
     fail            /USB_D+  no TVS or Zener is in the net's series reach and no part on it
@@ -21,15 +24,27 @@ i2c-pull-up  1 fail, 1 pass
     fail            /SCL  no rail is reachable from /SCL through a resistor within 3 hops
     pass            /SDA  /SDA reaches rail +3V3 through R1
 
-input-protection  1 fail
-    fail            VBUS  the connector reaches power input VBUS with no fuse crossed and no
-                          clamp on the path, and U1's datasheet was not read, so whether it
-                          limits its current is unverified
+input-protection  2 fail
+    fail            /DC_IN  the connector reaches power input /DC_IN with no fuse crossed and no
+                            clamp on the path
+    fail            VBUS    the connector reaches power input VBUS with no fuse crossed and no
+                            clamp on the path, and U1's datasheet was not read, so whether it
+                            limits its current is unverified
 
-test-point-coverage  2 fail, 1 pass
-    fail            GND   rail carries no test point; bring-up and factory test cannot probe it
-    fail            VBUS  rail carries no test point; bring-up and factory test cannot probe it
-    pass            +3V3  passes because TP1.1 is component.class == "test_point"
+reverse-blocking-absent  1 fail, 1 not-considered
+    fail            /DC_IN  the connector reaches a power input through passives alone, so
+                            nothing in the path passes current one way
+    not-considered  VBUS    J1's VBUS is a USB bus supply, and a USB plug cannot mate with its
+                            VBUS reversed, so reverse polarity cannot arrive here
+
+test-point-coverage  3 fail, 1 pass
+    fail            /DC_IN  rail carries no test point; bring-up and factory test cannot probe
+                            it
+    fail            GND     rail carries no test point; bring-up and factory test cannot probe
+                            it
+    fail            VBUS    rail carries no test point; bring-up and factory test cannot probe
+                            it
+    pass            +3V3    passes because TP1.1 is component.class == "test_point"
 
 crystal-load-caps  2 pass
     pass            Y1.1  capacitor C3 sits on terminal net /XTAL1
@@ -48,8 +63,9 @@ dl/bus-lines-swapped  4 pass
     pass            U2.4  pin 4 names the SCL line, and more parts on net /SCL put their SCL pin
                           there than the bus's other line
 
-duplicate-net-name  11 pass
+duplicate-net-name  12 pass
     pass            +3V3     passes because claims is 1, not >= 2
+    pass            /DC_IN   passes because claims is 1, not >= 2
     pass            /LED_A   passes because claims is 1, not >= 2
     pass            /LED_EN  passes because claims is 1, not >= 2
     pass            /SCL     passes because claims is 1, not >= 2
@@ -61,7 +77,7 @@ duplicate-net-name  11 pass
     pass            GND      passes because claims is 1, not >= 2
     pass            VBUS     passes because claims is 1, not >= 2
 
-duplicate-ref-des  13 pass
+duplicate-ref-des  15 pass
     pass            C3   the reader found no second physical part claiming "C3"
     pass            C4   the reader found no second physical part claiming "C4"
     pass            D2   the reader found no second physical part claiming "D2"
@@ -69,6 +85,8 @@ duplicate-ref-des  13 pass
     pass            D7   the reader found no second physical part claiming "D7"
     pass            J1   the reader found no second physical part claiming "J1"
     pass            J2   the reader found no second physical part claiming "J2"
+    pass            J3   the reader found no second physical part claiming "J3"
+    pass            M1   the reader found no second physical part claiming "M1"
     pass            R1   the reader found no second physical part claiming "R1"
     pass            R3   the reader found no second physical part claiming "R3"
     pass            TP1  the reader found no second physical part claiming "TP1"
@@ -92,8 +110,9 @@ i2c-pull-up-split-rail  1 pass
 i2c-redundant-pull-up  1 pass
     pass            /SDA  /SDA is pulled to +3V3 by R1
 
-label-alias-conflict  11 pass
+label-alias-conflict  12 pass
     pass            +3V3     passes because labels is empty
+    pass            /DC_IN   passes because labels is empty
     pass            /LED_A   passes because labels is empty
     pass            /LED_EN  passes because labels is empty
     pass            /SCL     passes because labels is empty
@@ -108,9 +127,11 @@ label-alias-conflict  11 pass
 led-polarity  1 pass
     pass            D2  passes because led_reversed does not hold
 
-nc-pin-connected  11 pass
+nc-pin-connected  12 pass
     pass            +3V3     passes because no net.connections where pin.electrical_type ==
                              "no_connect" (8 examined)
+    pass            /DC_IN   passes because no net.connections where pin.electrical_type ==
+                             "no_connect" (3 examined)
     pass            /LED_A   passes because no net.connections where pin.electrical_type ==
                              "no_connect" (2 examined)
     pass            /LED_EN  passes because no net.connections where pin.electrical_type ==
@@ -128,12 +149,13 @@ nc-pin-connected  11 pass
     pass            /XTAL2   passes because no net.connections where pin.electrical_type ==
                              "no_connect" (3 examined)
     pass            GND      passes because no net.connections where pin.electrical_type ==
-                             "no_connect" (19 examined)
+                             "no_connect" (23 examined)
     pass            VBUS     passes because no net.connections where pin.electrical_type ==
                              "no_connect" (4 examined)
 
-output-output-conflict  11 pass
+output-output-conflict  12 pass
     pass            +3V3     passes because drivers is 1, not >= 2
+    pass            /DC_IN   passes because drivers is 1, not >= 2
     pass            /LED_A   passes because drivers is 0, not >= 2
     pass            /LED_EN  passes because drivers is 1, not >= 2
     pass            /SCL     passes because drivers is 0, not >= 2
@@ -145,15 +167,18 @@ output-output-conflict  11 pass
     pass            GND      passes because drivers is 1, not >= 2
     pass            VBUS     passes because drivers is 1, not >= 2
 
-power-input-not-driven  3 pass
-    pass            +3V3  1 driving pin(s) on the net feed its 5 power-input pin(s)
-    pass            GND   a power flag on the net asserts it is driven, feeding 11 power-input
-                          pin(s)
-    pass            VBUS  a power flag on the net asserts it is driven, feeding 2 power-input
-                          pin(s)
+power-input-not-driven  4 pass
+    pass            +3V3    1 driving pin(s) on the net feed its 5 power-input pin(s)
+    pass            /DC_IN  a power flag on the net asserts it is driven, feeding 1 power-input
+                            pin(s)
+    pass            GND     a power flag on the net asserts it is driven, feeding 14 power-input
+                            pin(s)
+    pass            VBUS    a power flag on the net asserts it is driven, feeding 2 power-input
+                            pin(s)
 
-power-tap-conflict  11 pass
+power-tap-conflict  12 pass
     pass            +3V3     passes because rails is empty
+    pass            /DC_IN   passes because rails is empty
     pass            /LED_A   passes because rails is empty
     pass            /LED_EN  passes because rails is empty
     pass            /SCL     passes because rails is empty
@@ -169,12 +194,9 @@ rail-not-classified  1 pass
     pass            +3V3  the net carries the rail role, so the rail rules and
                           net.nominal_voltage answer over it (3.3V, 1 supply pin(s))
 
-reverse-blocking-absent  1 not-considered
-    not-considered  VBUS  J1's VBUS is a USB bus supply, and a USB plug cannot mate with its
-                          VBUS reversed, so reverse polarity cannot arrive here
-
-single-pin-net  11 pass
+single-pin-net  12 pass
     pass            +3V3     net reaches 8 connections, so it is not a stub
+    pass            /DC_IN   net reaches 3 connections, so it is not a stub
     pass            /LED_A   net reaches 2 connections, so it is not a stub
     pass            /LED_EN  net reaches 2 connections, so it is not a stub
     pass            /SCL     net reaches 3 connections, so it is not a stub
@@ -183,10 +205,10 @@ single-pin-net  11 pass
     pass            /USB_D-  net reaches 2 connections, so it is not a stub
     pass            /XTAL1   net reaches 3 connections, so it is not a stub
     pass            /XTAL2   net reaches 3 connections, so it is not a stub
-    pass            GND      net reaches 19 connections, so it is not a stub
+    pass            GND      net reaches 23 connections, so it is not a stub
     pass            VBUS     net reaches 4 connections, so it is not a stub
 
-symbol-unresolved  16 pass
+symbol-unresolved  19 pass
     pass            power:+3V3       the reference resolved from the schematic's own lib_symbols
                                      and declares 1 pin(s)
     pass            power:GND        the reference resolved from the schematic's own lib_symbols
@@ -200,6 +222,12 @@ symbol-unresolved  16 pass
     pass            test:C           the reference resolved from the schematic's own lib_symbols
                                      and declares 2 pin(s)
     pass            test:Crystal     the reference resolved from the schematic's own lib_symbols
+                                     and declares 2 pin(s)
+    pass            test:DC_JACK     the reference resolved from the schematic's own lib_symbols
+                                     and declares 2 pin(s)
+    pass            test:D_SCHOTTKY  the reference resolved from the schematic's own lib_symbols
+                                     and declares 2 pin(s)
+    pass            test:FAN         the reference resolved from the schematic's own lib_symbols
                                      and declares 2 pin(s)
     pass            test:FUSE        the reference resolved from the schematic's own lib_symbols
                                      and declares 2 pin(s)
@@ -220,7 +248,7 @@ symbol-unresolved  16 pass
     pass            test:USB_CONN    the reference resolved from the schematic's own lib_symbols
                                      and declares 4 pin(s)
 
-unannotated-components  13 pass
+unannotated-components  15 pass
     pass            C3   designator "C3" is assigned, carrying no placeholder mark
     pass            C4   designator "C4" is assigned, carrying no placeholder mark
     pass            D2   designator "D2" is assigned, carrying no placeholder mark
@@ -228,6 +256,8 @@ unannotated-components  13 pass
     pass            D7   designator "D7" is assigned, carrying no placeholder mark
     pass            J1   designator "J1" is assigned, carrying no placeholder mark
     pass            J2   designator "J2" is assigned, carrying no placeholder mark
+    pass            J3   designator "J3" is assigned, carrying no placeholder mark
+    pass            M1   designator "M1" is assigned, carrying no placeholder mark
     pass            R1   designator "R1" is assigned, carrying no placeholder mark
     pass            R3   designator "R3" is assigned, carrying no placeholder mark
     pass            TP1  designator "TP1" is assigned, carrying no placeholder mark
@@ -235,7 +265,7 @@ unannotated-components  13 pass
     pass            U2   designator "U2" is assigned, carrying no placeholder mark
     pass            Y1   designator "Y1" is assigned, carrying no placeholder mark
 
-unconnected-component  13 pass
+unconnected-component  15 pass
     pass            C3   component's pins land on 2 net(s)
     pass            C4   component's pins land on 2 net(s)
     pass            D2   component's pins land on 2 net(s)
@@ -243,6 +273,8 @@ unconnected-component  13 pass
     pass            D7   component's pins land on 2 net(s)
     pass            J1   component's pins land on 4 net(s)
     pass            J2   component's pins land on 3 net(s)
+    pass            J3   component's pins land on 2 net(s)
+    pass            M1   component's pins land on 2 net(s)
     pass            R1   component's pins land on 2 net(s)
     pass            R3   component's pins land on 2 net(s)
     pass            TP1  component's pins land on 1 net(s)
@@ -250,14 +282,16 @@ unconnected-component  13 pass
     pass            U2   component's pins land on 9 net(s)
     pass            Y1   component's pins land on 2 net(s)
 
-unspecified-pin-with-driver  4 pass
+unspecified-pin-with-driver  5 pass
     pass            +3V3     passes because no net.connections where pin.electrical_type ==
                              "unspecified" and pin.declared and not (conn.virtual) (8 examined)
+    pass            /DC_IN   passes because no net.connections where pin.electrical_type ==
+                             "unspecified" and pin.declared and not (conn.virtual) (3 examined)
     pass            /LED_EN  passes because no net.connections where pin.electrical_type ==
                              "unspecified" and pin.declared and not (conn.virtual) (2 examined)
     pass            GND      passes because no net.connections where pin.electrical_type ==
-                             "unspecified" and pin.declared and not (conn.virtual) (19 examined)
+                             "unspecified" and pin.declared and not (conn.virtual) (23 examined)
     pass            VBUS     passes because no net.connections where pin.electrical_type ==
                              "unspecified" and pin.declared and not (conn.virtual) (4 examined)
 
-158 verdicts across 27 rule(s), 145 pass, 10 fail, 3 not-considered
+180 verdicts across 27 rule(s), 162 pass, 15 fail, 3 not-considered

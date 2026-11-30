@@ -61,3 +61,29 @@ func TestPowerInputNotDrivenGatedByFormat(t *testing.T) {
 		t.Errorf("kicad (types power-out): undriven power_in must fire, got %v", fs)
 	}
 }
+
+// TestPowerInStampSkipsAConnectorsSupplyNamedPin holds the stamp to promoting a supply-named pin only
+// on a part type with an instance that can draw supply (agni issue 1953). On EDIF a header's VCC pin
+// names the signal it carries off the board, so it stays an input. An IC's VCC pin is a load.
+func TestPowerInStampSkipsAConnectorsSupplyNamedPin(t *testing.T) {
+	in := ir.PinDirection_PIN_DIRECTION_INPUT
+	d := &ir.Design{
+		SourceFormat: "edif-2.0.0",
+		Libraries: []*ir.PartLibrary{{Name: "lib", Parts: []*ir.PartType{
+			{Name: "HEADER", Pins: []*ir.Pin{{Name: "VCC", Designator: "1", Direction: in}}},
+			{Name: "MCU", Pins: []*ir.Pin{{Name: "VCC", Designator: "1", Direction: in}}},
+		}}},
+		Components: []*ir.Component{
+			{RefDes: "J1", Sections: []*ir.ComponentSection{{PartRef: "HEADER", LibraryRef: "lib"}}, Prov: &ir.Provenance{SourceFile: "t"}},
+			{RefDes: "U1", Sections: []*ir.ComponentSection{{PartRef: "MCU", LibraryRef: "lib"}}, Prov: &ir.Provenance{SourceFile: "t"}},
+		},
+	}
+	classify.Stamp(d)
+	classify.StampPowerInPins(d)
+	want := map[string]ir.PinDirection{"HEADER": in, "MCU": ir.PinDirection_PIN_DIRECTION_POWER_IN}
+	for _, p := range d.Libraries[0].Parts {
+		if got := p.Pins[0].Direction; got != want[p.Name] {
+			t.Errorf("%s's VCC pin = %s, want %s", p.Name, got, want[p.Name])
+		}
+	}
+}

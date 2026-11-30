@@ -209,12 +209,16 @@ func BoardSource(m Model, n *ir.Net) string {
 // cableSupplyPin reports whether c is a pin that draws on a cable's bus. The symbol may type it
 // power_in, or leave it inout, passive or unspecified, since a vendor symbol often does. An input pin
 // is a sense pin in KiCad, such as an INA233's Vbus (agni issue 1939). A clamp is never a sink, so a
-// USB TVS array's VBUS pin does not count (agni issue 1257).
+// USB TVS array's VBUS pin does not count (agni issue 1257). Nor does a passive, a test point or a
+// diode, which passes current and draws none, though its pin may be named VBUS (agni issue 1953).
 func cableSupplyPin(m Model, c *ir.Connection) bool {
 	if d := ConnDir(m, c); d != ir.PinDirection_PIN_DIRECTION_POWER_IN && !underTypedSupplyDir(d) {
 		return false
 	}
-	return !m.HasClass(c.ComponentRef, ClassTVS) && m.IsCableSupplyPinName(m.PinName(c.ComponentRef, c.PinRef))
+	if m.HasClass(c.ComponentRef, ClassTVS) || DrawsNoSupply(m, c.ComponentRef) {
+		return false
+	}
+	return m.IsCableSupplyPinName(m.PinName(c.ComponentRef, c.PinRef))
 }
 
 // independentDriver names the first of drivers fed from a net where none of sinks has a power

@@ -100,9 +100,18 @@ fixture, regenerated with `hack/kicad_net_names.sh`. On the Jetson baseboard all
 - **A slash inside a label** is kept escaped, `FTDI_CBUS0{slash}SDA`, so a sheet path's `/` is never
   ambiguous.
 
-Say a bus member enters a sub-sheet through a bus sheet pin. It keeps its own sheet's name, as KiCad
-does, and joins the parent's member through an anchor that names nothing (`rankJoin`). If the parent
-draws a label for the bus, that label competes as a local name on the parent instead.
+Say a bus member enters a sub-sheet through a bus sheet pin. It joins the parent's member through an
+anchor that names nothing (`rankJoin`). KiCad then names every net on a bus after the bus's member,
+and the bus takes its name from the best label on its chain (agni issue 1954). A net tapped off the
+bus keeps its own label only when that label is global or a power symbol.
+
+- **The parent labels the bus.** That label names the chain, and it competes as a local name on the
+  parent.
+- **The parent's bus is bare.** Each child's hierarchical label for the bus is a candidate. The
+  candidates sit at the same depth, so the alphabetically first sheet path wins. The Feather's root
+  taps `SWD_TRG.~{RESET}` off a bare bus between its Debugger and nRF54L15 sheets, and the net is
+  `/Debugger/SWD_TRG.~{RESET}`. The member's name goes on an anchor at `rankBusMember`, which ranks
+  below a power name and above a local label. A vector bus follows the same rule, member by member.
 
 ## The hierarchy walk
 

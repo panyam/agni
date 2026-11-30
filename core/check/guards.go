@@ -306,6 +306,12 @@ func PowerPinReachable(m Model, n *ir.Net) bool {
 			if !m.IsFitted(c.ComponentRef) {
 				continue
 			}
+			// A passive, a test point or a diode passes current and draws no supply, so its pin typed
+			// power_in is a library annotation and not a load (agni issue 1953). A connector's pin
+			// still counts, since a VBUS pin typed power_in says the net carries power.
+			if DrawsNoSupply(m, c.ComponentRef) {
+				continue
+			}
 			if d := ConnDir(m, c); d == ir.PinDirection_PIN_DIRECTION_POWER_IN || d == ir.PinDirection_PIN_DIRECTION_POWER_OUT {
 				return true
 			}

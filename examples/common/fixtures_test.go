@@ -99,6 +99,36 @@ func TestI2CSensorFindings(t *testing.T) {
 	}
 }
 
+// TestUartTxTxVerdicts pins the checks example's UART fixture. U1 and U2 are wired TX to TX and RX
+// to RX, so their four pins fail dl/uart-tx-to-tx. U3 and U4 are wired crossed, so theirs pass (agni
+// issue 1948).
+func TestUartTxTxVerdicts(t *testing.T) {
+	d, err := ReadFixture("uart-tx-tx.kicad_sch")
+	if err != nil {
+		t.Fatalf("ReadFixture: %v", err)
+	}
+	rule := check.DefaultCatalog().Lookup("dl/uart-tx-to-tx")
+	if rule == nil {
+		t.Fatal("dl/uart-tx-to-tx is not in the catalog")
+	}
+	got := map[string]check.Outcome{}
+	for _, v := range rule.Eval(context.Background(), check.NewModel(d)) {
+		got[check.EntityRef(v.Subjects[0])] = v.Outcome
+	}
+	want := map[string]check.Outcome{
+		"U1.1": check.Fail, "U1.2": check.Fail, "U2.1": check.Fail, "U2.2": check.Fail,
+		"U3.1": check.Pass, "U3.2": check.Pass, "U4.3": check.Pass, "U4.4": check.Pass,
+	}
+	if len(got) != len(want) {
+		t.Fatalf("got %d verdicts %v, want %v", len(got), got, want)
+	}
+	for ref, o := range want {
+		if got[ref] != o {
+			t.Errorf("%s = %s, want %s", ref, got[ref], o)
+		}
+	}
+}
+
 // TestBusSwappedVerdicts pins the checks example's swapped-bus fixture. U3's two I2C pins fail
 // dl/bus-lines-swapped, and the four pins of U1 and U2 pass (agni issue 1935).
 func TestBusSwappedVerdicts(t *testing.T) {

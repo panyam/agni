@@ -52,7 +52,7 @@ func TestQueryDesignCLI(t *testing.T) {
 		t.Fatalf("query: %v", err)
 	}
 	s := out.String()
-	for _, want := range []string{"r", "provenance", "C1", "5 result(s)"} {
+	for _, want := range []string{"r", "provenance", "C1", "6 result(s)"} {
 		if !strings.Contains(s, want) {
 			t.Errorf("query output missing %q:\n%s", want, s)
 		}

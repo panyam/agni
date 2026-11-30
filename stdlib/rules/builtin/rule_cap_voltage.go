@@ -19,7 +19,7 @@ const capVoltageDerate = 1.25
 // FFI is registered inside this initializer; see rule_led_polarity.go for why.
 var capVoltage = func() *check.Rule {
 	check.RegisterSpecFunc("cap_voltage_detail", &check.SpecFunc{
-		Reads:      []string{"param.cap_rated_voltage", "net.max_voltage", "component.mpn", "on_net"},
+		Reads:      []string{"param.cap_rated_voltage", "net.max_voltage", "component.mpn", "component.dnp", "on_net"},
 		Primitives: []string{"param-join", "traverse"},
 		Fn: func(m check.Model, ents map[string]any, _ []any) any {
 			return capVoltageDetail(m, ents["component"].(*ir.Component))

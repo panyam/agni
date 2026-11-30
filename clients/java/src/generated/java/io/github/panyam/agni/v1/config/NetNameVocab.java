@@ -448,6 +448,50 @@ private static final long serialVersionUID = 0L;
     return voltage_ == null ? io.github.panyam.agni.v1.config.VocabPatterns.getDefaultInstance() : voltage_;
   }
 
+  public static final int NEGATIVE_RAIL_FIELD_NUMBER = 12;
+  private io.github.panyam.agni.v1.config.VocabPatterns negativeRail_;
+  /**
+   * <pre>
+   * negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+   * reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+   * issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+   * </pre>
+   *
+   * <code>.agni.v1.config.VocabPatterns negative_rail = 12 [json_name = "negativeRail"];</code>
+   * @return Whether the negativeRail field is set.
+   */
+  @java.lang.Override
+  public boolean hasNegativeRail() {
+    return ((bitField0_ & 0x00000800) != 0);
+  }
+  /**
+   * <pre>
+   * negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+   * reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+   * issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+   * </pre>
+   *
+   * <code>.agni.v1.config.VocabPatterns negative_rail = 12 [json_name = "negativeRail"];</code>
+   * @return The negativeRail.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.VocabPatterns getNegativeRail() {
+    return negativeRail_ == null ? io.github.panyam.agni.v1.config.VocabPatterns.getDefaultInstance() : negativeRail_;
+  }
+  /**
+   * <pre>
+   * negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+   * reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+   * issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+   * </pre>
+   *
+   * <code>.agni.v1.config.VocabPatterns negative_rail = 12 [json_name = "negativeRail"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.VocabPatternsOrBuilder getNegativeRailOrBuilder() {
+    return negativeRail_ == null ? io.github.panyam.agni.v1.config.VocabPatterns.getDefaultInstance() : negativeRail_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -494,6 +538,9 @@ private static final long serialVersionUID = 0L;
     }
     if (((bitField0_ & 0x00000400) != 0)) {
       output.writeMessage(11, getVoltage());
+    }
+    if (((bitField0_ & 0x00000800) != 0)) {
+      output.writeMessage(12, getNegativeRail());
     }
     getUnknownFields().writeTo(output);
   }
@@ -542,6 +589,10 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000400) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(11, getVoltage());
+    }
+    if (((bitField0_ & 0x00000800) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(12, getNegativeRail());
     }
     return size;
   }
@@ -622,6 +673,11 @@ private static final long serialVersionUID = 0L;
       if (!getVoltage()
           .equals(other.getVoltage())) return false;
     }
+    if (hasNegativeRail() != other.hasNegativeRail()) return false;
+    if (hasNegativeRail()) {
+      if (!getNegativeRail()
+          .equals(other.getNegativeRail())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -677,6 +733,10 @@ private static final long serialVersionUID = 0L;
     if (hasVoltage()) {
       hash = (37 * hash) + VOLTAGE_FIELD_NUMBER;
       hash = (53 * hash) + getVoltage().hashCode();
+    }
+    if (hasNegativeRail()) {
+      hash = (37 * hash) + NEGATIVE_RAIL_FIELD_NUMBER;
+      hash = (53 * hash) + getNegativeRail().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -823,6 +883,7 @@ private static final long serialVersionUID = 0L;
         internalGetNoConnectFieldBuilder();
         internalGetDiffPairFieldBuilder();
         internalGetVoltageFieldBuilder();
+        internalGetNegativeRailFieldBuilder();
       }
     }
     @java.lang.Override
@@ -879,6 +940,11 @@ private static final long serialVersionUID = 0L;
       if (voltageBuilder_ != null) {
         voltageBuilder_.dispose();
         voltageBuilder_ = null;
+      }
+      negativeRail_ = null;
+      if (negativeRailBuilder_ != null) {
+        negativeRailBuilder_.dispose();
+        negativeRailBuilder_ = null;
       }
       return this;
     }
@@ -978,6 +1044,12 @@ private static final long serialVersionUID = 0L;
             : voltageBuilder_.build();
         to_bitField0_ |= 0x00000400;
       }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        result.negativeRail_ = negativeRailBuilder_ == null
+            ? negativeRail_
+            : negativeRailBuilder_.build();
+        to_bitField0_ |= 0x00000800;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -1025,6 +1097,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasVoltage()) {
         mergeVoltage(other.getVoltage());
+      }
+      if (other.hasNegativeRail()) {
+        mergeNegativeRail(other.getNegativeRail());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1125,6 +1200,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000400;
               break;
             } // case 90
+            case 98: {
+              input.readMessage(
+                  internalGetNegativeRailFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 98
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2699,6 +2781,179 @@ private static final long serialVersionUID = 0L;
         voltage_ = null;
       }
       return voltageBuilder_;
+    }
+
+    private io.github.panyam.agni.v1.config.VocabPatterns negativeRail_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.config.VocabPatterns, io.github.panyam.agni.v1.config.VocabPatterns.Builder, io.github.panyam.agni.v1.config.VocabPatternsOrBuilder> negativeRailBuilder_;
+    /**
+     * <pre>
+     * negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+     * reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+     * issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+     * </pre>
+     *
+     * <code>.agni.v1.config.VocabPatterns negative_rail = 12 [json_name = "negativeRail"];</code>
+     * @return Whether the negativeRail field is set.
+     */
+    public boolean hasNegativeRail() {
+      return ((bitField0_ & 0x00000800) != 0);
+    }
+    /**
+     * <pre>
+     * negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+     * reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+     * issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+     * </pre>
+     *
+     * <code>.agni.v1.config.VocabPatterns negative_rail = 12 [json_name = "negativeRail"];</code>
+     * @return The negativeRail.
+     */
+    public io.github.panyam.agni.v1.config.VocabPatterns getNegativeRail() {
+      if (negativeRailBuilder_ == null) {
+        return negativeRail_ == null ? io.github.panyam.agni.v1.config.VocabPatterns.getDefaultInstance() : negativeRail_;
+      } else {
+        return negativeRailBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+     * reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+     * issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+     * </pre>
+     *
+     * <code>.agni.v1.config.VocabPatterns negative_rail = 12 [json_name = "negativeRail"];</code>
+     */
+    public Builder setNegativeRail(io.github.panyam.agni.v1.config.VocabPatterns value) {
+      if (negativeRailBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        negativeRail_ = value;
+      } else {
+        negativeRailBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+     * reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+     * issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+     * </pre>
+     *
+     * <code>.agni.v1.config.VocabPatterns negative_rail = 12 [json_name = "negativeRail"];</code>
+     */
+    public Builder setNegativeRail(
+        io.github.panyam.agni.v1.config.VocabPatterns.Builder builderForValue) {
+      if (negativeRailBuilder_ == null) {
+        negativeRail_ = builderForValue.build();
+      } else {
+        negativeRailBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+     * reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+     * issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+     * </pre>
+     *
+     * <code>.agni.v1.config.VocabPatterns negative_rail = 12 [json_name = "negativeRail"];</code>
+     */
+    public Builder mergeNegativeRail(io.github.panyam.agni.v1.config.VocabPatterns value) {
+      if (negativeRailBuilder_ == null) {
+        if (((bitField0_ & 0x00000800) != 0) &&
+          negativeRail_ != null &&
+          negativeRail_ != io.github.panyam.agni.v1.config.VocabPatterns.getDefaultInstance()) {
+          getNegativeRailBuilder().mergeFrom(value);
+        } else {
+          negativeRail_ = value;
+        }
+      } else {
+        negativeRailBuilder_.mergeFrom(value);
+      }
+      if (negativeRail_ != null) {
+        bitField0_ |= 0x00000800;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+     * reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+     * issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+     * </pre>
+     *
+     * <code>.agni.v1.config.VocabPatterns negative_rail = 12 [json_name = "negativeRail"];</code>
+     */
+    public Builder clearNegativeRail() {
+      bitField0_ = (bitField0_ & ~0x00000800);
+      negativeRail_ = null;
+      if (negativeRailBuilder_ != null) {
+        negativeRailBuilder_.dispose();
+        negativeRailBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+     * reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+     * issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+     * </pre>
+     *
+     * <code>.agni.v1.config.VocabPatterns negative_rail = 12 [json_name = "negativeRail"];</code>
+     */
+    public io.github.panyam.agni.v1.config.VocabPatterns.Builder getNegativeRailBuilder() {
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return internalGetNegativeRailFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+     * reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+     * issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+     * </pre>
+     *
+     * <code>.agni.v1.config.VocabPatterns negative_rail = 12 [json_name = "negativeRail"];</code>
+     */
+    public io.github.panyam.agni.v1.config.VocabPatternsOrBuilder getNegativeRailOrBuilder() {
+      if (negativeRailBuilder_ != null) {
+        return negativeRailBuilder_.getMessageOrBuilder();
+      } else {
+        return negativeRail_ == null ?
+            io.github.panyam.agni.v1.config.VocabPatterns.getDefaultInstance() : negativeRail_;
+      }
+    }
+    /**
+     * <pre>
+     * negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+     * reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+     * issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+     * </pre>
+     *
+     * <code>.agni.v1.config.VocabPatterns negative_rail = 12 [json_name = "negativeRail"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.config.VocabPatterns, io.github.panyam.agni.v1.config.VocabPatterns.Builder, io.github.panyam.agni.v1.config.VocabPatternsOrBuilder> 
+        internalGetNegativeRailFieldBuilder() {
+      if (negativeRailBuilder_ == null) {
+        negativeRailBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.config.VocabPatterns, io.github.panyam.agni.v1.config.VocabPatterns.Builder, io.github.panyam.agni.v1.config.VocabPatternsOrBuilder>(
+                getNegativeRail(),
+                getParentForChildren(),
+                isClean());
+        negativeRail_ = null;
+      }
+      return negativeRailBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.config.NetNameVocab)

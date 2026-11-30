@@ -18,7 +18,7 @@ var powerInputNotDriven = &check.Rule{
 	Impact:             "A power-input pin (a chip's VCC/VDD) that nothing drives means the part is unpowered, or the rail was drawn but never tied to its regulator. The board either does not come up or a whole section is dead, and it is invisible until first power-on.",
 	Remedy:             "Connect the supply pin to the rail that feeds it, and check that the rail itself reaches its regulator. An undriven VDD is usually a missed wire rather than a missing supply.",
 	Primitives:         []string{"select", "traverse", "exists", "pin-role"},
-	Reads:              []string{"net.attributes", "net.names", "on_net", "pin.electrical_type", "pin.no_connect"},
+	Reads:              []string{"component.class", "component.dnp", "net.attributes", "net.names", "on_net", "pin.electrical_type", "pin.no_connect"},
 	RequiresCapability: []check.Capability{check.CapTypesPowerOut},
 	Tags: map[string]string{
 		check.KeyCategory:     check.CategoryPower,
@@ -144,7 +144,9 @@ func powerSymbolNet(m check.Model, n *ir.Net) bool {
 }
 
 // powerInputNotDrivenSpec is the rule's declarative twin (WS3-003). A net with a power symbol
-// needs a power_out pin; any other net needs any driver, as the Go rule decides.
+// needs a power_out pin; any other net needs any driver, as the Go rule decides. Like the Go rule,
+// it counts only a fitted power-input pin (agni issue 1931) and leaves out a net notASupply names,
+// such as a lone exposed pad (agni issue 935). The twin skipped both until agni issue 1953.
 var powerInputNotDrivenSpec = &check.Spec{
 	Over: "nets",
 	Where: check.And{Xs: []check.Expr{
@@ -152,7 +154,11 @@ var powerInputNotDrivenSpec = &check.Spec{
 		check.Not{X: check.IsTrue{T: check.Fact{Name: "net.attr.power_driven"}}},
 		check.Not{X: check.IsTrue{T: check.Fact{Name: "net.attr.external"}}},
 		check.Not{X: check.IsTrue{T: check.Call{Fn: "deliberately_open"}}},
-		check.ExistsIn{Over: "net.connections", Where: check.Cmp{L: check.Fact{Name: "pin.electrical_type"}, Op: "==", R: check.Lit{V: "power_in"}}},
+		check.Not{X: check.IsTrue{T: check.Call{Fn: "not_a_supply"}}},
+		check.ExistsIn{Over: "net.connections", Where: check.And{Xs: []check.Expr{
+			check.Cmp{L: check.Fact{Name: "pin.electrical_type"}, Op: "==", R: check.Lit{V: "power_in"}},
+			check.Not{X: check.IsTrue{T: check.Fact{Name: "component.dnp"}}},
+		}}},
 		check.Or{Xs: []check.Expr{
 			check.And{Xs: []check.Expr{
 				check.ExistsIn{Over: "net.connections", Where: check.And{Xs: []check.Expr{check.IsTrue{T: check.Fact{Name: "conn.virtual"}}, check.Cmp{L: check.Fact{Name: "pin.electrical_type"}, Op: "==", R: check.Lit{V: "power_in"}}}}},

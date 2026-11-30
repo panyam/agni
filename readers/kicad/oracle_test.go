@@ -293,7 +293,8 @@ func TestBusMembersAscending(t *testing.T) {
 // header, MCU, PMIC and debugger sheets with groups whose members are listed in the braces, such as
 // `ANALOG{A[0..5]}`, over bare bus wires between sibling sheet pins. When the reader recognised only
 // alias groups, both sides of every crossing read as one-pin nets. The two spellings of one I2C bus,
-// `I2C{SCL, SDA}` and `I2C_54{SCL, SDA}`, are one net to KiCad because they share member names.
+// `I2C{SCL, SDA}` and `I2C_54{SCL, SDA}`, are one net to KiCad because they share member names. The
+// test compares the names as well as the partition.
 func TestInlineGroupBusesCrossTheFeathersSheets(t *testing.T) {
 	dir := filepath.Join("..", "..", "tools", "samples", "boards", "royalblue54L-feather")
 	root, err := os.ReadFile(filepath.Join(dir, "RoyalBlue54L-Feather.kicad_sch"))
@@ -321,5 +322,17 @@ func TestInlineGroupBusesCrossTheFeathersSheets(t *testing.T) {
 	}
 	if bad := disagreements(ours, ref); len(bad) > 0 {
 		t.Errorf("net partition disagrees with KiCad's:\n  %s", strings.Join(bad, "\n  "))
+	}
+	// Each crossing net carries KiCad's name too (agni issue 1954). SWD_TRG's members are tapped off a
+	// bare bus at the root with local labels, and KiCad names them after the Debugger sheet's
+	// hierarchical label, so the reset line is /Debugger/SWD_TRG.~{RESET} rather than the root's name.
+	misnamed := map[string]string{}
+	for p, name := range ref {
+		if got, ok := ours[p]; ok && got != name {
+			misnamed[name] = got
+		}
+	}
+	for want, got := range misnamed {
+		t.Errorf("net %q is named %q here", want, got)
 	}
 }

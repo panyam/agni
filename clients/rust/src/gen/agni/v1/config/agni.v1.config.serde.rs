@@ -1845,6 +1845,9 @@ impl serde::Serialize for NetNameVocab {
         if self.voltage.is_some() {
             len += 1;
         }
+        if self.negative_rail.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.config.NetNameVocab", len)?;
         if let Some(v) = self.rail.as_ref() {
             struct_ser.serialize_field("rail", v)?;
@@ -1879,6 +1882,9 @@ impl serde::Serialize for NetNameVocab {
         if let Some(v) = self.voltage.as_ref() {
             struct_ser.serialize_field("voltage", v)?;
         }
+        if let Some(v) = self.negative_rail.as_ref() {
+            struct_ser.serialize_field("negativeRail", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -1904,6 +1910,8 @@ impl<'de> serde::Deserialize<'de> for NetNameVocab {
             "diff_pair",
             "diffPair",
             "voltage",
+            "negative_rail",
+            "negativeRail",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1919,6 +1927,7 @@ impl<'de> serde::Deserialize<'de> for NetNameVocab {
             NoConnect,
             DiffPair,
             Voltage,
+            NegativeRail,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -1951,6 +1960,7 @@ impl<'de> serde::Deserialize<'de> for NetNameVocab {
                             "noConnect" | "no_connect" => Ok(GeneratedField::NoConnect),
                             "diffPair" | "diff_pair" => Ok(GeneratedField::DiffPair),
                             "voltage" => Ok(GeneratedField::Voltage),
+                            "negativeRail" | "negative_rail" => Ok(GeneratedField::NegativeRail),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -1981,6 +1991,7 @@ impl<'de> serde::Deserialize<'de> for NetNameVocab {
                 let mut no_connect__ = None;
                 let mut diff_pair__ = None;
                 let mut voltage__ = None;
+                let mut negative_rail__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Rail => {
@@ -2049,6 +2060,12 @@ impl<'de> serde::Deserialize<'de> for NetNameVocab {
                             }
                             voltage__ = map_.next_value()?;
                         }
+                        GeneratedField::NegativeRail => {
+                            if negative_rail__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("negativeRail"));
+                            }
+                            negative_rail__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(NetNameVocab {
@@ -2063,6 +2080,7 @@ impl<'de> serde::Deserialize<'de> for NetNameVocab {
                     no_connect: no_connect__,
                     diff_pair: diff_pair__,
                     voltage: voltage__,
+                    negative_rail: negative_rail__,
                 })
             }
         }

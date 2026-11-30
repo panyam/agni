@@ -41,11 +41,18 @@ A zener or TVS wired cathode-to-rail is correct usage; the
 general diode-orientation rule needs net-polarity facts and is tracked with the WS3-003
 corpus row, not here.
 
+### A rail below ground
+
+An LED from GND to VEE is forward-biased, since VEE sits below ground. The rule leaves a cathode
+on a rail the `net.negative_rail` vocabulary names, such as `VEE` or `-12V`, so it does not call
+that LED reversed (agni issue 1953).
+
 ### Query structure
 
 select LEDs whose role-resolved pins sit on opposing rails.
 
     select C in components where class(C) == led
       and ground_name(net_of(anode(C))) and rail_name(net_of(cathode(C)))
+      and not negative_rail_name(net_of(cathode(C)))
 
 Reads: component.class, net.names, on_net, pin.role. Tier R.

@@ -76,6 +76,7 @@ net.max_voltage	arg0=net	kind="net"	kindVar=""	ref=-
 net.max_voltage	arg1=volts	kind=""	kindVar=""	ref=-
 net.netclass	arg0=net	kind="net"	kindVar=""	ref=-
 net.netclass	arg1=class	kind=""	kindVar=""	ref=-
+net.no_connect	arg0=net	kind="net"	kindVar=""	ref=-
 net.nominal_voltage	arg0=net	kind="net"	kindVar=""	ref=-
 net.nominal_voltage	arg1=volts	kind=""	kindVar=""	ref=-
 net.pin_count	arg0=net	kind="net"	kindVar=""	ref=-

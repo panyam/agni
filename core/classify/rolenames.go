@@ -91,6 +91,8 @@ type RoleVocab struct {
 	// so it cannot go stale against them. Replace a vocabulary by building a new one, never by
 	// reaching in.
 	rail, ground, feedback, switching, control, gateDrive, i2c, supplyPin, exposedPad vocab
+	// negativeRail names a rail below ground (agni issue 1953). It is not subtracted from rail.
+	negativeRail vocab
 	// Transistor TERMINAL pin names (WS3-117), each its own vocabulary because a house can spell them
 	// independently. They are read ONLY where the component's class is a transistor (see classifyPinRole),
 	// because bare "S" and "D" mean something on almost every part and an ungated match would mis-role
@@ -164,6 +166,9 @@ func defaultLexicon() *configpb.NamingLexicon {
 			// gateDrive matches the gate driver's own supply. It is named after the converter rather
 			// than its voltage ("12V_VDRV" is commonly at 5V).
 			GateDrive: vp(`_VDRV$`, `_VDRIVE$`, `_VGATE$`),
+			// negativeRail matches a rail below ground: a VEE or VNEG prefix, or a "-" before the
+			// digits-then-V form ("-12V", "-5V0"), so an LED to it is not read as reversed (agni 1953).
+			NegativeRail: vp(`^VEE`, `^VNEG`, `^-[0-9]+V`),
 			// i2c matches SDA or SCL as a whole token, so SPI_SCLK and MISCL do not match. An I2S data
 			// line named after its SDA pin (I2S0_RX_SDA) is excluded (agni 1255).
 			I2C: &configpb.VocabPatterns{
@@ -251,7 +256,11 @@ func (v *RoleVocab) IsFeedback(name string) bool  { return v.feedback.match(name
 func (v *RoleVocab) IsSwitching(name string) bool { return v.switching.match(name) != "" }
 func (v *RoleVocab) IsControl(name string) bool   { return v.control.match(name) != "" }
 func (v *RoleVocab) IsGateDrive(name string) bool { return v.gateDrive.match(name) != "" }
-func (v *RoleVocab) IsSupplyPin(name string) bool { return v.supplyPin.match(name) != "" }
+
+// IsNegativeRail classifies a NET name as a rail below ground, such as VEE (agni issue 1953). Such a
+// name is usually a rail too, so a rule asks this only where the rail's polarity matters.
+func (v *RoleVocab) IsNegativeRail(name string) bool { return v.negativeRail.match(name) != "" }
+func (v *RoleVocab) IsSupplyPin(name string) bool    { return v.supplyPin.match(name) != "" }
 
 // IsI2C classifies a NET name as an I2C bus line, and IsExposedPad a PIN name as a package's exposed
 // pad. InfersRails reports whether a supply-fed net may be read as a rail by a later name token.
@@ -401,6 +410,7 @@ func BuildRoleVocab(over *configpb.NamingLexicon) (*RoleVocab, error) {
 		{"switching", net.GetSwitching(), &v.switching},
 		{"control", net.GetControl(), &v.control},
 		{"gate_drive", net.GetGateDrive(), &v.gateDrive},
+		{"negative_rail", net.GetNegativeRail(), &v.negativeRail},
 		{"i2c", net.GetI2C(), &v.i2c},
 		{"supply_pin", pin.GetSupply(), &v.supplyPin},
 		{"exposed_pad", pin.GetExposedPad(), &v.exposedPad},
@@ -454,16 +464,17 @@ func mergeLexicon(base, over *configpb.NamingLexicon) *configpb.NamingLexicon {
 	on, op := over.GetNet(), over.GetPin()
 	out := &configpb.NamingLexicon{
 		Net: &configpb.NetNameVocab{
-			Rail:      mergeVocab(bn.GetRail(), on.GetRail()),
-			Ground:    mergeVocab(bn.GetGround(), on.GetGround()),
-			Feedback:  mergeVocab(bn.GetFeedback(), on.GetFeedback()),
-			Switching: mergeVocab(bn.GetSwitching(), on.GetSwitching()),
-			Control:   mergeVocab(bn.GetControl(), on.GetControl()),
-			GateDrive: mergeVocab(bn.GetGateDrive(), on.GetGateDrive()),
-			I2C:       mergeVocab(bn.GetI2C(), on.GetI2C()),
-			NoConnect: mergeVocab(bn.GetNoConnect(), on.GetNoConnect()),
-			DiffPair:  mergeDiffPairs(bn.GetDiffPair(), on.GetDiffPair()),
-			Voltage:   mergeVocab(bn.GetVoltage(), on.GetVoltage()),
+			Rail:         mergeVocab(bn.GetRail(), on.GetRail()),
+			Ground:       mergeVocab(bn.GetGround(), on.GetGround()),
+			Feedback:     mergeVocab(bn.GetFeedback(), on.GetFeedback()),
+			Switching:    mergeVocab(bn.GetSwitching(), on.GetSwitching()),
+			Control:      mergeVocab(bn.GetControl(), on.GetControl()),
+			GateDrive:    mergeVocab(bn.GetGateDrive(), on.GetGateDrive()),
+			NegativeRail: mergeVocab(bn.GetNegativeRail(), on.GetNegativeRail()),
+			I2C:          mergeVocab(bn.GetI2C(), on.GetI2C()),
+			NoConnect:    mergeVocab(bn.GetNoConnect(), on.GetNoConnect()),
+			DiffPair:     mergeDiffPairs(bn.GetDiffPair(), on.GetDiffPair()),
+			Voltage:      mergeVocab(bn.GetVoltage(), on.GetVoltage()),
 			// A project that says nothing keeps the built-in setting; one that says false turns it off.
 			InferRailFromSupplyPins: bn.InferRailFromSupplyPins,
 		},

@@ -131,7 +131,7 @@
 
 ## Verdicts
 
-272 rows
+273 rows
 
 | verdict_id | url | rule | outcome | subjects | statement | context | terms | reason |
 |---|---|---|---|---|---|---|---|---|

@@ -356,7 +356,11 @@ type NetNameVocab struct {
 	// Each pattern needs a capture group. The first group holds the whole volts. The first later group
 	// that matches holds the fraction. So ^(\d+)V(\d+)$ reads 3V3 as 3.3. If a name's tokens state
 	// two different voltages, the name reads as no voltage.
-	Voltage       *VocabPatterns `protobuf:"bytes,11,opt,name=voltage,proto3" json:"voltage,omitempty"`
+	Voltage *VocabPatterns `protobuf:"bytes,11,opt,name=voltage,proto3" json:"voltage,omitempty"`
+	// negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+	// reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+	// issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+	NegativeRail  *VocabPatterns `protobuf:"bytes,12,opt,name=negative_rail,json=negativeRail,proto3" json:"negative_rail,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -464,6 +468,13 @@ func (x *NetNameVocab) GetDiffPair() *DiffPairVocab {
 func (x *NetNameVocab) GetVoltage() *VocabPatterns {
 	if x != nil {
 		return x.Voltage
+	}
+	return nil
+}
+
+func (x *NetNameVocab) GetNegativeRail() *VocabPatterns {
+	if x != nil {
+		return x.NegativeRail
 	}
 	return nil
 }
@@ -1107,7 +1118,7 @@ const file_agni_v1_config_naming_proto_rawDesc = "" +
 	"dnp_values\x18\x04 \x01(\v2\x1d.agni.v1.config.AttributeKeysR\tdnpValues\"=\n" +
 	"\rAttributeKeys\x12\x12\n" +
 	"\x04keys\x18\x01 \x03(\tR\x04keys\x12\x18\n" +
-	"\areplace\x18\x02 \x01(\bR\areplace\"\xae\x05\n" +
+	"\areplace\x18\x02 \x01(\bR\areplace\"\xf2\x05\n" +
 	"\fNetNameVocab\x121\n" +
 	"\x04rail\x18\x01 \x01(\v2\x1d.agni.v1.config.VocabPatternsR\x04rail\x125\n" +
 	"\x06ground\x18\x02 \x01(\v2\x1d.agni.v1.config.VocabPatternsR\x06ground\x129\n" +
@@ -1122,7 +1133,8 @@ const file_agni_v1_config_naming_proto_rawDesc = "" +
 	"no_connect\x18\t \x01(\v2\x1d.agni.v1.config.VocabPatternsR\tnoConnect\x12:\n" +
 	"\tdiff_pair\x18\n" +
 	" \x01(\v2\x1d.agni.v1.config.DiffPairVocabR\bdiffPair\x127\n" +
-	"\avoltage\x18\v \x01(\v2\x1d.agni.v1.config.VocabPatternsR\avoltageB\x1e\n" +
+	"\avoltage\x18\v \x01(\v2\x1d.agni.v1.config.VocabPatternsR\avoltage\x12B\n" +
+	"\rnegative_rail\x18\f \x01(\v2\x1d.agni.v1.config.VocabPatternsR\fnegativeRailB\x1e\n" +
 	"\x1c_infer_rail_from_supply_pins\"[\n" +
 	"\rDiffPairVocab\x120\n" +
 	"\x05pairs\x18\x01 \x03(\v2\x1a.agni.v1.config.DiffSuffixR\x05pairs\x12\x18\n" +
@@ -1224,25 +1236,26 @@ var file_agni_v1_config_naming_proto_depIdxs = []int32{
 	10, // 18: agni.v1.config.NetNameVocab.no_connect:type_name -> agni.v1.config.VocabPatterns
 	5,  // 19: agni.v1.config.NetNameVocab.diff_pair:type_name -> agni.v1.config.DiffPairVocab
 	10, // 20: agni.v1.config.NetNameVocab.voltage:type_name -> agni.v1.config.VocabPatterns
-	6,  // 21: agni.v1.config.DiffPairVocab.pairs:type_name -> agni.v1.config.DiffSuffix
-	10, // 22: agni.v1.config.PinNameVocab.supply:type_name -> agni.v1.config.VocabPatterns
-	10, // 23: agni.v1.config.PinNameVocab.gate:type_name -> agni.v1.config.VocabPatterns
-	10, // 24: agni.v1.config.PinNameVocab.source:type_name -> agni.v1.config.VocabPatterns
-	10, // 25: agni.v1.config.PinNameVocab.drain:type_name -> agni.v1.config.VocabPatterns
-	10, // 26: agni.v1.config.PinNameVocab.exposed_pad:type_name -> agni.v1.config.VocabPatterns
-	10, // 27: agni.v1.config.PinNameVocab.anode:type_name -> agni.v1.config.VocabPatterns
-	10, // 28: agni.v1.config.PinNameVocab.cathode:type_name -> agni.v1.config.VocabPatterns
-	10, // 29: agni.v1.config.PinNameVocab.feedback:type_name -> agni.v1.config.VocabPatterns
-	10, // 30: agni.v1.config.PinNameVocab.switching:type_name -> agni.v1.config.VocabPatterns
-	8,  // 31: agni.v1.config.PinNameVocab.through_pair:type_name -> agni.v1.config.PinPairVocab
-	10, // 32: agni.v1.config.PinNameVocab.cable_supply:type_name -> agni.v1.config.VocabPatterns
-	9,  // 33: agni.v1.config.PinPairVocab.pairs:type_name -> agni.v1.config.PinPair
-	11, // 34: agni.v1.config.NamingLexicon.ClassEntry.value:type_name -> agni.v1.config.ClassVocab
-	35, // [35:35] is the sub-list for method output_type
-	35, // [35:35] is the sub-list for method input_type
-	35, // [35:35] is the sub-list for extension type_name
-	35, // [35:35] is the sub-list for extension extendee
-	0,  // [0:35] is the sub-list for field type_name
+	10, // 21: agni.v1.config.NetNameVocab.negative_rail:type_name -> agni.v1.config.VocabPatterns
+	6,  // 22: agni.v1.config.DiffPairVocab.pairs:type_name -> agni.v1.config.DiffSuffix
+	10, // 23: agni.v1.config.PinNameVocab.supply:type_name -> agni.v1.config.VocabPatterns
+	10, // 24: agni.v1.config.PinNameVocab.gate:type_name -> agni.v1.config.VocabPatterns
+	10, // 25: agni.v1.config.PinNameVocab.source:type_name -> agni.v1.config.VocabPatterns
+	10, // 26: agni.v1.config.PinNameVocab.drain:type_name -> agni.v1.config.VocabPatterns
+	10, // 27: agni.v1.config.PinNameVocab.exposed_pad:type_name -> agni.v1.config.VocabPatterns
+	10, // 28: agni.v1.config.PinNameVocab.anode:type_name -> agni.v1.config.VocabPatterns
+	10, // 29: agni.v1.config.PinNameVocab.cathode:type_name -> agni.v1.config.VocabPatterns
+	10, // 30: agni.v1.config.PinNameVocab.feedback:type_name -> agni.v1.config.VocabPatterns
+	10, // 31: agni.v1.config.PinNameVocab.switching:type_name -> agni.v1.config.VocabPatterns
+	8,  // 32: agni.v1.config.PinNameVocab.through_pair:type_name -> agni.v1.config.PinPairVocab
+	10, // 33: agni.v1.config.PinNameVocab.cable_supply:type_name -> agni.v1.config.VocabPatterns
+	9,  // 34: agni.v1.config.PinPairVocab.pairs:type_name -> agni.v1.config.PinPair
+	11, // 35: agni.v1.config.NamingLexicon.ClassEntry.value:type_name -> agni.v1.config.ClassVocab
+	36, // [36:36] is the sub-list for method output_type
+	36, // [36:36] is the sub-list for method input_type
+	36, // [36:36] is the sub-list for extension type_name
+	36, // [36:36] is the sub-list for extension extendee
+	0,  // [0:36] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_config_naming_proto_init() }

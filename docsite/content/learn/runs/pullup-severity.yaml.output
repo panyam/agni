@@ -9,4 +9,4 @@ first 3:
   [error] i2c-pull-up: I2C_SDA (I2C net has no pull-up resistor to a rail)
 
 3 finding(s) total
-8 subject(s) considered by 3 rule(s), 4 not considered (--verdicts for the detail)
+8 subject(s) considered by 3 rule(s), 5 not considered (--verdicts for the detail)

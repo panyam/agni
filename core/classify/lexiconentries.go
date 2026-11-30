@@ -81,6 +81,7 @@ func roleVocabs(base, over *configpb.NamingLexicon) []namedVocab {
 		{"net.switching", bn.GetSwitching(), on.GetSwitching()},
 		{"net.control", bn.GetControl(), on.GetControl()},
 		{"net.gate_drive", bn.GetGateDrive(), on.GetGateDrive()},
+		{"net.negative_rail", bn.GetNegativeRail(), on.GetNegativeRail()},
 		{"net.i2c", bn.GetI2C(), on.GetI2C()},
 		{"net.no_connect", bn.GetNoConnect(), on.GetNoConnect()},
 		{"net.voltage", bn.GetVoltage(), on.GetVoltage()},

@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/panyam/agni/core/check"
+	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"google.golang.org/protobuf/encoding/protojson"
 )
@@ -20,9 +21,14 @@ import (
 // gate keeps over the design-wide one, which kept none.
 //
 // Only the rules the gate covers are compared, meaning those that read connectivity, less
-// symbol-unresolved, which reports the loss itself. A rule reading only net names judges the
-// names the lossy read has. KiCad names a net after one of its pins, so a lost pin can rename a
-// net. That rule then judges the new name, and the gate leaves it alone on purpose.
+// symbol-unresolved, which reports the loss itself.
+//
+// A verdict the lossy read no longer states is sorted by what the loss did to its subject (agni
+// issue 1944). KiCad names a net after one of its pins, so a lost pin can rename a net, and the
+// verdict comes back inconclusive under the new name. A net can lose every pin, a pin can belong to
+// a lost part the read cannot name, a net the gate reaches can fall out of a rule's selection, and
+// the reader can miss a net when a lost pin sits on a wire corner. The case fails on a verdict that
+// vanishes for none of these reasons. The last two counts are drops nothing reports yet.
 func TestTheUnresolvedGateCoversEveryVerdictALostLibraryChanges(t *testing.T) {
 	src := auditBoards[0].dir
 	if _, err := os.Stat(src); err != nil {
@@ -51,15 +57,33 @@ func TestTheUnresolvedGateCoversEveryVerdictALostLibraryChanges(t *testing.T) {
 		t.Run(sym, func(t *testing.T) {
 			dir := copyBoardWithout(t, src, sym)
 			lost := oracleVerdicts(t, dir)
-			kept, gated, vanished := 0, 0, 0
+			lc := lossClasses(t, src, dir)
+			kept, gated, renamed, goneNet, lostPin, droppedNet, missed := 0, 0, 0, 0, 0, 0, 0
+			var vanished []string
 			for id, want := range full {
 				if !gatedRule[ruleOfID(id)] {
 					continue
 				}
 				got, ok := lost[id]
+				if !ok {
+					switch subj := subjectOfID(id); {
+					case lc.wholly[subj]:
+						goneNet++
+					case lc.lostPin(subj):
+						lostPin++
+					case lc.renamed(id, lost):
+						renamed++
+					case lc.reached[subj] || lc.reached[lc.renames[subj]]:
+						droppedNet++
+					case lc.touched[subj]:
+						missed++
+						t.Logf("the reader missed the net under %s, so the gate never reached it", id)
+					default:
+						vanished = append(vanished, id)
+					}
+					continue
+				}
 				switch {
-				case !ok:
-					vanished++
 				case got == "inconclusive" && want != "inconclusive":
 					gated++
 				case got != want:
@@ -68,17 +92,146 @@ func TestTheUnresolvedGateCoversEveryVerdictALostLibraryChanges(t *testing.T) {
 					kept++
 				}
 			}
+			restated := 0
 			for id, got := range lost {
-				if _, ok := full[id]; !ok && gatedRule[ruleOfID(id)] && got != "inconclusive" {
+				if _, ok := full[id]; ok || !gatedRule[ruleOfID(id)] {
+					continue
+				}
+				if got != "inconclusive" {
 					t.Errorf("%s: a subject only the lossy read has says %s, want inconclusive", id, got)
+				}
+				if subj := subjectOfID(id); strings.HasPrefix(subj, "component:") && lc.lostRef[strings.TrimPrefix(subj, "component:")] {
+					restated++
 				}
 			}
 			if gated == 0 {
 				t.Errorf("removing %s gated no verdict, so the case proves nothing", sym)
 			}
-			t.Logf("%s lost: %d verdicts kept, %d gated, %d no longer stated", sym, kept, gated, vanished)
+			sort.Strings(vanished)
+			for _, id := range vanished {
+				t.Errorf("%s: the full read states it, and with %s lost the check says nothing, though no lost pin reaches it", id, sym)
+			}
+			t.Logf("%s lost: %d verdicts kept, %d gated, %d on a renamed net and gated, %d on a net that lost every pin, %d on a pin of a lost part, %d on a net the gate reaches that a rule stopped stating, %d on a net the reader missed; %d lost parts stated inconclusive", sym, kept, gated, renamed, goneNet, lostPin, droppedNet, missed, restated)
 		})
 	}
+}
+
+// lossClass sorts the verdicts a lossy read no longer states by what the loss did to their subject.
+type lossClass struct {
+	lostRef map[string]bool   // parts that lost their pins
+	wholly  map[string]bool   // net subjects, as a verdict id spells them, whose every pin was lost
+	renames map[string]string // pin-named net subjects renamed by the loss, old to new
+	reached map[string]bool   // net subjects the gate reaches on the lossy read
+	touched map[string]bool   // net subjects within reach of a lost part's pin on the full read
+}
+
+// lossClasses reads the board in src and its lossy copy in dir. It pairs each net the full read named
+// after a pin with the lossy net that holds the same connections, less those of the lost parts, since
+// a lost pin can rename such a net.
+func lossClasses(t *testing.T, src, dir string) lossClass {
+	t.Helper()
+	full, err := readDesign(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lossy, err := readDesign(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lc := lossClass{lostRef: map[string]bool{}, wholly: map[string]bool{}, renames: map[string]string{}, reached: map[string]bool{}, touched: map[string]bool{}}
+	for _, u := range lossy.GetInputDiagnostics().GetUnresolvedSymbols() {
+		for _, r := range u.GetRefDes() {
+			lc.lostRef[r] = true
+		}
+	}
+	key := func(n *ir.Net) string {
+		var cs []string
+		for _, c := range n.GetConnections() {
+			if !lc.lostRef[c.GetComponentRef()] {
+				cs = append(cs, c.GetComponentRef()+"."+c.GetPinRef())
+			}
+		}
+		sort.Strings(cs)
+		return strings.Join(cs, " ")
+	}
+	// spell writes a net subject the way a verdict id does, kind and percent-escapes included.
+	spell := func(name string) string {
+		return subjectOfID(check.VerdictID(check.Verdict{Subjects: []check.Entity{check.NetNameEntity(name)}}))
+	}
+	byKey := map[string]string{}
+	for _, n := range lossy.GetNets() {
+		byKey[key(n)] = n.GetName()
+	}
+	for _, n := range full.GetNets() {
+		k := key(n)
+		if k == "" {
+			lc.wholly[spell(n.GetName())] = true
+			continue
+		}
+		name := n.GetName()
+		if !strings.HasPrefix(name, "Net-(") && !strings.HasPrefix(name, "unconnected-(") {
+			continue
+		}
+		if alt, ok := byKey[k]; ok && alt != name {
+			lc.renames[spell(name)] = spell(alt)
+		}
+	}
+	fm := check.NewModel(full)
+	for _, n := range fm.Nets() {
+		for _, c := range n.GetConnections() {
+			if lc.lostRef[c.GetComponentRef()] {
+				for _, rn := range fm.PowerReach(n, check.PinLossReachHops).Nets {
+					lc.touched[spell(rn.GetName())] = true
+				}
+				break
+			}
+		}
+	}
+	m := check.NewModel(lossy)
+	byName := map[string]*ir.Net{}
+	for _, n := range m.Nets() {
+		byName[n.GetName()] = n
+	}
+	for _, name := range m.NetsMissingPins() {
+		if n := byName[name]; n != nil {
+			for _, rn := range m.PowerReach(n, check.PinLossReachHops).Nets {
+				lc.reached[spell(rn.GetName())] = true
+			}
+		}
+	}
+	return lc
+}
+
+// lostPin reports whether a subject is a pin of a part that lost its pins. The lossy read cannot name
+// such a pin, and symbol-unresolved names the part.
+func (lc lossClass) lostPin(subj string) bool {
+	rest, ok := strings.CutPrefix(subj, "pin:")
+	if !ok {
+		return false
+	}
+	ref, _, _ := strings.Cut(rest, ".")
+	return lc.lostRef[ref]
+}
+
+// renamed reports whether a verdict id names a net the loss renamed, and the lossy read states it
+// inconclusive under the new name.
+func (lc lossClass) renamed(id string, lost map[string]string) bool {
+	out, changed := id, false
+	for old, alt := range lc.renames {
+		for _, end := range []string{")", ","} {
+			if strings.Contains(out, old+end) {
+				out = strings.ReplaceAll(out, old+end, alt+end)
+				changed = true
+			}
+		}
+	}
+	return changed && lost[out] == "inconclusive"
+}
+
+// subjectOfID returns the subject tuple a verdict id names, without the parentheses.
+func subjectOfID(id string) string {
+	_, rest, _ := strings.Cut(id, ":(")
+	return strings.TrimSuffix(rest, ")")
 }
 
 // ruleOfID returns the rule name a verdict id starts with.

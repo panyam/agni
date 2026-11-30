@@ -306,6 +306,11 @@ pub struct NetNameVocab {
     /// two different voltages, the name reads as no voltage.
     #[prost(message, optional, tag="11")]
     pub voltage: ::core::option::Option<VocabPatterns>,
+    /// negative_rail names a rail below ground, such as VEE or -12V. It is still a rail. A rule that
+    /// reads a rail as above ground, such as led-polarity's reversed-LED test, leaves it out (agni
+    /// issue 1953). An LED from GND to VEE conducts, so a cathode on VEE is not reversed.
+    #[prost(message, optional, tag="12")]
+    pub negative_rail: ::core::option::Option<VocabPatterns>,
 }
 /// DiffPairVocab lists the suffix pairs that name a differential pair. It is not a VocabPatterns. A
 /// rule needs the complement of a name, and a pattern can only say whether a name matches. A

@@ -96,6 +96,7 @@ func ReadSchematicHierarchyNetsWithSymbols(rootName string, rootContent []byte, 
 		ResolvedSymbols:       w.libs.resolvedSymbols(),
 		UnannotatedComponents: refdes.Unannotated(d.Components),
 	}
+	markPinNamedLossNets(d)
 	return d, w.complete, nil
 }
 
@@ -226,7 +227,7 @@ func busMembersAscending(name string) []string {
 //
 // labelled reports, per pin, whether its branch's name is a bus LABEL drawn on this sheet rather than
 // one inferred from the sheet pins, since only a label gives the members a name on this sheet.
-func sheetBusNames(root *node, aliases map[string][]string) (names map[netgraph.Point]string, labelled map[netgraph.Point]bool) {
+func sheetBusNames(root *node, aliases map[string][]string) (names map[netgraph.Point]string, labelled map[netgraph.Point]bool, drivers map[netgraph.Point]busDriver) {
 	var segs []netgraph.Wire
 	for _, b := range root.Children("bus") {
 		pts := xyPoints(b.Child("pts"), sheetPt)
@@ -235,7 +236,7 @@ func sheetBusNames(root *node, aliases map[string][]string) (names map[netgraph.
 		}
 	}
 	if len(segs) == 0 {
-		return nil, nil
+		return nil, nil, nil
 	}
 	labelAt := map[netgraph.Point]string{}
 	var onBus []netgraph.Point
@@ -252,11 +253,13 @@ func sheetBusNames(root *node, aliases map[string][]string) (names map[netgraph.
 		}
 	}
 	pinAt := map[netgraph.Point]string{}
+	pinSheet := map[netgraph.Point]string{}
 	for _, sh := range root.Children("sheet") {
 		for _, p := range sh.Children("pin") {
 			if at := sheetPt(p.Child("at")); at != nil {
 				onBus = append(onBus, gp(at))
 				pinAt[gp(at)] = unescapeName(atomOf(p.Arg(1)))
+				pinSheet[gp(at)] = netName(propValue(sh, "Sheetname"))
 			}
 		}
 	}
@@ -270,6 +273,7 @@ func sheetBusNames(root *node, aliases map[string][]string) (names map[netgraph.
 
 	out := map[netgraph.Point]string{}
 	labelled = map[netgraph.Point]bool{}
+	drivers = map[netgraph.Point]busDriver{}
 	for pin, pinName := range pinAt {
 		if name, ok := nearestBusLabel(pin, adj, labelAt); ok {
 			out[pin] = name
@@ -283,10 +287,51 @@ func sheetBusNames(root *node, aliases map[string][]string) (names map[netgraph.
 			out[pin] = pinName
 			if _, _, ok := groupBus(pinName, aliases); ok {
 				out[pin] = groupBusNameOf(pin, adj, pinAt, aliases)
+				drivers[pin] = busDriverOf(pin, adj, pinAt, pinSheet, func(n string) bool { _, _, g := groupBus(n, aliases); return g })
+			} else if busMembersAscending(pinName) != nil {
+				drivers[pin] = busDriverOf(pin, adj, pinAt, pinSheet, func(n string) bool { return busMembersAscending(n) != nil })
 			}
 		}
 	}
-	return out, labelled
+	return out, labelled, drivers
+}
+
+// busDriver is the label that names an unlabelled bus in KiCad, the hierarchical label of one
+// sub-sheet on the bus. It holds that sheet's name and the label's text (agni issue 1954).
+type busDriver struct {
+	sheet string
+	label string
+}
+
+// busDriverOf picks the sub-sheet whose hierarchical label names an unlabelled bus, as KiCad's
+// connection graph does. kind keeps the candidates to start's own spelling, a group bus or a vector.
+// Each such pin reachable from start stands for its child's
+// hierarchical label. Those labels outrank the sheet pins, sit at the same depth, and so tie on
+// priority and path length. KiCad then keeps the alphabetically first full name, which compares
+// the sheet name before the label, so "/Alpha/X{PAIR}" beats "/Zed/X{PAIR}".
+func busDriverOf(start netgraph.Point, adj map[netgraph.Point][]netgraph.Point, pinAt, pinSheet map[netgraph.Point]string, kind func(string) bool) busDriver {
+	best := busDriver{sheet: pinSheet[start], label: pinAt[start]}
+	key := func(d busDriver) string { return d.sheet + "/" + d.label }
+	seen := map[netgraph.Point]bool{start: true}
+	frontier := []netgraph.Point{start}
+	for len(frontier) > 0 {
+		var next []netgraph.Point
+		for _, p := range frontier {
+			if name, ok := pinAt[p]; ok && kind(name) {
+				if d := (busDriver{sheet: pinSheet[p], label: name}); key(d) < key(best) {
+					best = d
+				}
+			}
+			for _, q := range adj[p] {
+				if !seen[q] {
+					seen[q] = true
+					next = append(next, q)
+				}
+			}
+		}
+		frontier = next
+	}
+	return best
 }
 
 // groupBusNameOf returns the name of an unlabelled bus. The bus connects every group-bus pin that is
@@ -365,7 +410,7 @@ func reusedSheetFiles(root *node) map[string]bool {
 // it would break that join. Promotion composes through nesting, since a member that this sheet
 // itself inherited joins the inherited name. See
 // docsite/content/architecture/net-solving.md#buses-cross-by-a-different-rule.
-func busPinPromotions(sub *node, sc sheetScope, busAt map[netgraph.Point]string, busLabelled map[netgraph.Point]bool, aliases map[string][]string, reused bool) map[string]promotion {
+func busPinPromotions(sub *node, sc sheetScope, busAt map[netgraph.Point]string, busLabelled map[netgraph.Point]bool, drivers map[netgraph.Point]busDriver, aliases map[string][]string, reused bool) map[string]promotion {
 	if reused {
 		return nil
 	}
@@ -402,8 +447,14 @@ func busPinPromotions(sub *node, sc sheetScope, busAt map[netgraph.Point]string,
 		pinName, busName, labelled := unescapeName(atomOf(p.Arg(1))), busAt[gp(at)], busLabelled[gp(at)]
 		// A VECTOR pairs by bit position, so a member renamed across the boundary still pairs.
 		if mine, theirs := busMembersAscending(pinName), busMembersAscending(busName); mine != nil && theirs != nil {
+			drv, hasDriver := drivers[gp(at)]
+			named := busMembersAscending(drv.label)
 			for j := 0; j < len(mine) && j < len(theirs); j++ {
-				set(mine[j], parentName(theirs[j], labelled))
+				pr := parentName(theirs[j], labelled)
+				if !labelled && hasDriver && j < len(named) && pr.rank == rankJoin {
+					pr.driver = sheetChildID(sc.parentID(), drv.sheet) + "/" + netName(named[j])
+				}
+				set(mine[j], pr)
 			}
 			continue
 		}
@@ -417,8 +468,16 @@ func busPinPromotions(sub *node, sc sheetScope, busAt map[netgraph.Point]string,
 		if !okChild || !okParent {
 			continue
 		}
+		// On an unlabelled parent bus, KiCad names each member after the bus's winning hierarchical
+		// label, and that name beats a local label tapped off the bus (agni issue 1954).
+		drv, hasDriver := drivers[gp(at)]
+		drvPrefix, _, okDrv := groupBus(drv.label, aliases)
 		for _, m := range members {
-			set(childPrefix+"."+m, parentName(parentPrefix+"."+m, labelled))
+			pr := parentName(parentPrefix+"."+m, labelled)
+			if !labelled && hasDriver && okDrv && pr.rank == rankJoin {
+				pr.driver = sheetChildID(sc.parentID(), drv.sheet) + "/" + netName(drvPrefix+"."+m)
+			}
+			set(childPrefix+"."+m, pr)
 		}
 	}
 	for k := range conflict {
@@ -553,7 +612,7 @@ func (w *hierNetWalker) walk(content []byte, src, id, instPath string, ancestors
 		sc.prefix = id
 		name = unescapeName(path.Base(id))
 	}
-	busAt, busLabelled := sheetBusNames(root, w.aliases)
+	busAt, busLabelled, busDrivers := sheetBusNames(root, w.aliases)
 	reusedSheet := reusedSheetFiles(root)
 	w.libs.collect(root, src)
 	w.comps.collect(root, src, instPath)
@@ -598,7 +657,7 @@ func (w *hierNetWalker) walk(content []byte, src, id, instPath string, ancestors
 		for a := range ancestors {
 			childAnc[a] = true
 		}
-		if err := w.walk(childBytes, file, childID, instPath+"/"+uuidOf(sub), childAnc, busPinPromotions(sub, sc, busAt, busLabelled, w.aliases, reusedSheet[propValue(sub, "Sheetfile")])); err != nil {
+		if err := w.walk(childBytes, file, childID, instPath+"/"+uuidOf(sub), childAnc, busPinPromotions(sub, sc, busAt, busLabelled, busDrivers, w.aliases, reusedSheet[propValue(sub, "Sheetfile")])); err != nil {
 			return err
 		}
 	}
@@ -630,7 +689,7 @@ func hierWireNets(rootName string, rootContent []byte, open, openSym func(string
 				instPath = "/" + u
 			}
 		}
-		busAt, busLabelled := sheetBusNames(root, aliases)
+		busAt, busLabelled, busDrivers := sheetBusNames(root, aliases)
 		reusedSheet := reusedSheetFiles(root)
 		sc := sheetScope{offset: netgraph.Point{X: k * instStep}, instPath: instPath, src: src, syms: syms, wirePfx: id, promoted: promoted}
 		if id != "/" {
@@ -657,7 +716,7 @@ func hierWireNets(rootName string, rootContent []byte, open, openSym func(string
 			for a := range ancestors {
 				childAnc[a] = true
 			}
-			walk(childBytes, file, childID, instPath+"/"+uuidOf(sub), childAnc, busPinPromotions(sub, sc, busAt, busLabelled, aliases, reusedSheet[propValue(sub, "Sheetfile")]))
+			walk(childBytes, file, childID, instPath+"/"+uuidOf(sub), childAnc, busPinPromotions(sub, sc, busAt, busLabelled, busDrivers, aliases, reusedSheet[propValue(sub, "Sheetfile")]))
 		}
 	}
 

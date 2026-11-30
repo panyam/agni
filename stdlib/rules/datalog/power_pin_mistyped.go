@@ -18,7 +18,8 @@ import (
 // fan-out (net.pin_count < 2), NOT net membership, because KiCad synthesizes a stub net for every
 // bare pin. Gated by design.has_nc_channel so it is silent on formats that cannot express
 // intentional no-connect. A connector or test-point pin is left out, since KiCad types those passive by
-// convention, so a pin named GND there is not mistyped (agni issue 163).
+// convention, so a pin named GND there is not mistyped (agni issue 163). A pin under a no-connect X
+// is left out too (net.no_connect), since the designer said it is unused (agni issue 1953).
 var powerPinMistypedQ = query.FindingQuery{
 	Rule: check.Rule{
 		Name:     "power-pin-mistyped",
@@ -26,7 +27,7 @@ var powerPinMistypedQ = query.FindingQuery{
 		Summary:  "A pin named like power/ground but not typed power_in sits alone on its net.",
 		Impact:   "power-input-not-driven catches an unconnected power pin only when the symbol types it as a power input. A pin the symbol author named VDD or GND but left typed as a plain signal slips through it; if that pin is also wired to nothing, the part loses a supply or a ground silently. This is the gap, expressed in datalog over the pin relations.",
 		Remedy:   "Type the pin as a power input in its symbol, then wire it to its rail. Fixing the symbol also restores power-input-not-driven over every other board that uses it.",
-		Reads:    []string{relations.RelComponentClass, relations.RelPinRole, relations.RelPinType, relations.RelPinNet, relations.RelNetPinCount, relations.RelHasNCChannel},
+		Reads:    []string{relations.RelComponentClass, relations.RelPinRole, relations.RelPinType, relations.RelPinNet, relations.RelNetPinCount, relations.RelHasNCChannel, relations.RelNetNoConnect},
 		Tags: map[string]string{
 			check.KeyCategory:     check.CategoryConnectivity,
 			check.KeyTier:         "R",
@@ -35,8 +36,8 @@ var powerPinMistypedQ = query.FindingQuery{
 		Detail: ruleDoc("power-pin-mistyped"),
 	},
 	Query: query.MustParse(`
-		bad(?ref, ?pin, ?net) :- pin.role(?ref, ?pin, "power"),  not pin.type(?ref, ?pin, "power_in"), pin.net(?ref, ?pin, ?net), net.pin_count(?net, ?c), ?c < 2, design.has_nc_channel(?nc), not component.class(?ref, "connector"), not component.class(?ref, "test_point");
-		bad(?ref, ?pin, ?net) :- pin.role(?ref, ?pin, "ground"), not pin.type(?ref, ?pin, "power_in"), pin.net(?ref, ?pin, ?net), net.pin_count(?net, ?c), ?c < 2, design.has_nc_channel(?nc), not component.class(?ref, "connector"), not component.class(?ref, "test_point");
+		bad(?ref, ?pin, ?net) :- pin.role(?ref, ?pin, "power"),  not pin.type(?ref, ?pin, "power_in"), pin.net(?ref, ?pin, ?net), net.pin_count(?net, ?c), ?c < 2, design.has_nc_channel(?nc), not net.no_connect(?net), not component.class(?ref, "connector"), not component.class(?ref, "test_point");
+		bad(?ref, ?pin, ?net) :- pin.role(?ref, ?pin, "ground"), not pin.type(?ref, ?pin, "power_in"), pin.net(?ref, ?pin, ?net), net.pin_count(?net, ?c), ?c < 2, design.has_nc_channel(?nc), not net.no_connect(?net), not component.class(?ref, "connector"), not component.class(?ref, "test_point");
 		bad(?ref, ?pin, ?net) => ?ref, ?pin, ?net`),
 	// The considered set is every pin the NAME says is a supply or ground, on a format that can
 	// express intentional no-connect. The type test and the fan-out test are both left out, since a
@@ -46,8 +47,8 @@ var powerPinMistypedQ = query.FindingQuery{
 	// docsite/content/architecture/rules-and-checks.md#source-format-capabilities.
 	Domain: &query.Domain{
 		Query: query.MustParse(`
-		scope(?ref, ?pin, ?net) :- pin.role(?ref, ?pin, "power"),  pin.net(?ref, ?pin, ?net), design.has_nc_channel(?nc), not component.class(?ref, "connector"), not component.class(?ref, "test_point");
-		scope(?ref, ?pin, ?net) :- pin.role(?ref, ?pin, "ground"), pin.net(?ref, ?pin, ?net), design.has_nc_channel(?nc), not component.class(?ref, "connector"), not component.class(?ref, "test_point");
+		scope(?ref, ?pin, ?net) :- pin.role(?ref, ?pin, "power"),  pin.net(?ref, ?pin, ?net), design.has_nc_channel(?nc), not net.no_connect(?net), not component.class(?ref, "connector"), not component.class(?ref, "test_point");
+		scope(?ref, ?pin, ?net) :- pin.role(?ref, ?pin, "ground"), pin.net(?ref, ?pin, ?net), design.has_nc_channel(?nc), not net.no_connect(?net), not component.class(?ref, "connector"), not component.class(?ref, "test_point");
 		scope(?ref, ?pin, ?net) => ?ref, ?pin, ?net`),
 		Witness: "pin {pin} is named like a power/ground pin and is either typed power_in or wired to a shared net",
 	},
@@ -63,7 +64,7 @@ var powerPinMistypedQ = query.FindingQuery{
 var powerPinMistyped = query.MustRuleFromQuery(powerPinMistypedQ)
 
 // dlRules is the rule set registered under the "dl" source.
-var dlRules = []*check.Rule{powerPinMistyped, busLinesSwapped}
+var dlRules = []*check.Rule{powerPinMistyped, busLinesSwapped, uartTxToTx}
 
 // DocRules returns the datalog source's documented rules for the docsite catalog generator
 // (tools/catalogdocs). It is the same slice the source registers; callers must not mutate the
@@ -75,7 +76,7 @@ func DocRules() []*check.Rule { return dlRules }
 // whose Eval closure has no wire form, so a round-trip has to start from the declaration rather
 // than the compiled rule. Callers must not mutate the returned values.
 func Queries() []query.FindingQuery {
-	return []query.FindingQuery{powerPinMistypedQ, crystalLoadCapsQ, busLinesSwappedQ}
+	return []query.FindingQuery{powerPinMistypedQ, crystalLoadCapsQ, busLinesSwappedQ, uartTxToTxQ}
 }
 
 func init() {

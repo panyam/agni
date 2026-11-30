@@ -1,13 +1,13 @@
-#agni-run e2fb31b07da58eec
+#agni-run 9e59554440213318
 # agni check of showcase.fires.kicad_pro
 
 | severity | findings |
 |---|---|
 | error | 1 |
-| warning | 5 |
-| info | 4 |
+| warning | 9 |
+| info | 5 |
 
-10 finding(s), 89 rule(s) run.
+15 finding(s), 90 rule(s) run.
 
 ## error
 
@@ -24,6 +24,7 @@ An I2C net (SDA/SCL) reaches no rail through a pull-up resistor.
 A named power rail carries no capacitor at all (no bulk reservoir).
 
 - `+3V3`: power rail has no bulk capacitor (showcase.fires.kicad_sch)
+- `/DC_IN`: power rail has no bulk capacitor (showcase.fires.kicad_sch)
 - `VBUS`: power rail has no bulk capacitor (showcase.fires.kicad_sch)
 
 ### decoupling-present
@@ -31,13 +32,21 @@ A named power rail carries no capacitor at all (no bulk reservoir).
 A power rail feeds power-input pins but has no decoupling capacitor on it.
 
 - `+3V3`: power rail has no decoupling capacitor (showcase.fires.kicad_sch)
+- `/DC_IN`: power rail has no decoupling capacitor (showcase.fires.kicad_sch)
 - `VBUS`: power rail has no decoupling capacitor (showcase.fires.kicad_sch)
 
 ### input-protection
 
 A connector feeds a power-input pin directly with no fuse or TVS in the path.
 
+- `/DC_IN`: connector feeds a power input with no fuse or TVS in the path (showcase.fires.kicad_sch)
 - `VBUS`: connector feeds a power input with no fuse or TVS in the path (showcase.fires.kicad_sch)
+
+### reverse-blocking-absent
+
+A connector feeds a power input with no directional element blocking reverse flow.
+
+- `/DC_IN`: connector feeds a power input with no reverse-blocking element in the path (showcase.fires.kicad_sch)
 
 ## info
 
@@ -52,5 +61,6 @@ An externally-exposed signal net (on a connector) has no TVS device.
 
 A power rail or ground net has no test point, on a board that uses them.
 
+- `/DC_IN`: rail carries no test point; bring-up and factory test cannot probe it (showcase.fires.kicad_sch)
 - `GND`: rail carries no test point; bring-up and factory test cannot probe it (showcase.fires.kicad_sch)
 - `VBUS`: rail carries no test point; bring-up and factory test cannot probe it (showcase.fires.kicad_sch)

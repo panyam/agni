@@ -35,6 +35,7 @@ The relations a datalog query joins over. Each documented relation links to its 
 | [`net.group(group, kind, net)`](net.group/) | a differential pair (diff_pair) or match group (match_group) the design declares, one row per member net (Allegro boards) |
 | [`net.max_voltage(net, volts)`](net.max_voltage/) | a net's declared rail voltage |
 | [`net.netclass(net, class)`](net.netclass/) | the tool-assigned net class a net belongs to (KiCad net_settings; not the derived semantic role) |
+| [`net.no_connect(net)`](net.no_connect/) | the net is one pin the design marks unconnected on purpose, such as a KiCad pin under a no-connect X |
 | [`net.nominal_voltage(net, volts)`](net.nominal_voltage/) | a RAIL's nominal voltage derived from its net name (3V3 -> 3.3). Rails only; a non-rail net's name-derived level is net.signal_level, and a regulator internal (_FB, _SW, _BOOT) is on neither because the number in its name is another net's voltage |
 | [`net.pin_count(net, count)`](net.pin_count/) | the number of connections on a net |
 | [`net.rail(net)`](net.rail/) | the net is a power or ground rail |
