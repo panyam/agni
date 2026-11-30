@@ -10,6 +10,26 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.13.0] - 2026-11-30
+
+`agni serve`'s kept reads have a byte budget, by default half the container's memory limit, and a read that cannot fit is refused with `resource_exhausted` before it runs. A deployment can put its own name and logo on its pages and reports. Full write-up in [`RELEASES/v0.13.0.md`](RELEASES/v0.13.0.md).
+
+### Added
+
+- `agni serve --design-cache-bytes` bounds the kept reads by estimate, sizing parses, boards, models and fact bases, and refuses a read past it (PR 1987).
+- `--brand-name`, `--brand-logo` and `--brand-note` name the server on its pages, sign-in page and check report, with `ServerInfo.brand` on the wire and settings in the Helm chart and enterprise bundle (PR 1987).
+
+### Changed
+
+- A server in a container with a memory limit, or with `GOMEMLIMIT` set, now has a design budget of half of it. `--design-cache-bytes 0` restores the old behaviour.
+- The sign-in page leads with marked provider buttons and folds the token form away (PR 1987).
+- A kept archive holds its member index, opening its file only while it is read. A `.7z` decodes on its first member read (PR 1987).
+
+### Fixed
+
+- A nested archive is read again when its outer archive changes (PR 1987).
+- The agreement button is greyed out on a design with no board, and its panel opens above the drawers (PR 1987).
+
 ## [v0.12.2] - 2026-11-30
 
 A lossy read's unresolved-symbol gate now names the nets it cannot decide, so no verdict vanishes from it without a word. Full write-up in [`RELEASES/v0.12.2.md`](RELEASES/v0.12.2.md).
