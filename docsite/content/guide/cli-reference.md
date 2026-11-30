@@ -466,7 +466,7 @@ The document is self-contained, so this works with the design deleted.
 | flag | what it does |
 |---|---|
 | `--format <fmt>` | the same output formats the live run offers. A review document's `json` is the same `Review` the live run emits, unnamed |
-| `--compare <file>` | compare against another results document and print the three-way entity split instead of a report |
+| `--compare <file>` | compare against another results document and print the three-way entity split, plus a verdict join when both carry verdicts, instead of a report |
 
 ### `import-results <report.json>`
 

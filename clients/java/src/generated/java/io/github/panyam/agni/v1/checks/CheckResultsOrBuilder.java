@@ -397,4 +397,83 @@ public interface CheckResultsOrBuilder extends
    * <code>.agni.v1.checks.ReviewManifest manifest_snapshot = 9 [json_name = "manifestSnapshot"];</code>
    */
   io.github.panyam.agni.v1.checks.ReviewManifestOrBuilder getManifestSnapshotOrBuilder();
+
+  /**
+   * <pre>
+   * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+   * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+   * document written before the field existed.
+   *
+   * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+   * one release, and on the next marks two not-considered and says nothing about the third. Its
+   * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+   * shows the two that changed outcome and the one that went missing (agni issue 1974).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.checks.Verdict> 
+      getVerdictsList();
+  /**
+   * <pre>
+   * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+   * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+   * document written before the field existed.
+   *
+   * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+   * one release, and on the next marks two not-considered and says nothing about the third. Its
+   * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+   * shows the two that changed outcome and the one that went missing (agni issue 1974).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+   */
+  io.github.panyam.agni.v1.checks.Verdict getVerdicts(int index);
+  /**
+   * <pre>
+   * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+   * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+   * document written before the field existed.
+   *
+   * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+   * one release, and on the next marks two not-considered and says nothing about the third. Its
+   * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+   * shows the two that changed outcome and the one that went missing (agni issue 1974).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+   */
+  int getVerdictsCount();
+  /**
+   * <pre>
+   * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+   * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+   * document written before the field existed.
+   *
+   * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+   * one release, and on the next marks two not-considered and says nothing about the third. Its
+   * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+   * shows the two that changed outcome and the one that went missing (agni issue 1974).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.checks.VerdictOrBuilder> 
+      getVerdictsOrBuilderList();
+  /**
+   * <pre>
+   * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+   * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+   * document written before the field existed.
+   *
+   * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+   * one release, and on the next marks two not-considered and says nothing about the third. Its
+   * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+   * shows the two that changed outcome and the one that went missing (agni issue 1974).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+   */
+  io.github.panyam.agni.v1.checks.VerdictOrBuilder getVerdictsOrBuilder(
+      int index);
 }

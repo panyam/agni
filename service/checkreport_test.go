@@ -68,6 +68,10 @@ func TestRenderCheckReportWritesTheResultsDocument(t *testing.T) {
 	if len(doc.GetFindings()) != len(run.GetFindings()) {
 		t.Errorf("the document carries %d findings, the run %d", len(doc.GetFindings()), len(run.GetFindings()))
 	}
+	// The verdicts let a later document be compared subject by subject (agni issue 1974).
+	if len(doc.GetVerdicts()) != len(run.GetVerdicts()) {
+		t.Errorf("the document carries %d verdicts, the run %d", len(doc.GetVerdicts()), len(run.GetVerdicts()))
+	}
 }
 
 // TestRenderCheckReportWritesTheVerdictPage checks that the HTML form lists the run's verdicts, and

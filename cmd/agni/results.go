@@ -40,7 +40,9 @@ func resultsCmd() *cobra.Command {
 			"--compare turns it into a differential harness: given another document (typically a vendor " +
 			"report brought in with `agni import-results`), it reports which entities each run flagged, " +
 			"ours only, theirs only or both, so a foreign checker becomes a gate rather than something a " +
-			"person reads side by side.",
+			"person reads side by side. When both documents are check runs that carry verdicts, it also " +
+			"joins them by verdict id and lists each subject whose outcome changed and each subject only " +
+			"one run judged, so a subject a rule stopped judging between releases shows up.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// As in review, the render switch tests coverage before format, so an explicit --format
@@ -79,7 +81,7 @@ func resultsCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&format, "format", "", "output format; defaults to text for a check document and markdown for a review one")
 	cmd.Flags().BoolVar(&coverage, "coverage", false, "for a review document, emit the per-area coverage rollup instead of the per-item report")
-	cmd.Flags().StringVar(&compare, "compare", "", "compare against another results document (e.g. an imported vendor report) and print the three-way entity split instead of a report")
+	cmd.Flags().StringVar(&compare, "compare", "", "compare against another results document (e.g. an imported vendor report) and print the three-way entity split, plus a verdict join when both carry verdicts, instead of a report")
 	return cmd
 }
 

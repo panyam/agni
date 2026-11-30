@@ -44,6 +44,7 @@ private static final long serialVersionUID = 0L;
     findings_ = java.util.Collections.emptyList();
     manifest_ = "";
     areas_ = java.util.Collections.emptyList();
+    verdicts_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -603,6 +604,102 @@ private static final long serialVersionUID = 0L;
     return manifestSnapshot_ == null ? io.github.panyam.agni.v1.checks.ReviewManifest.getDefaultInstance() : manifestSnapshot_;
   }
 
+  public static final int VERDICTS_FIELD_NUMBER = 11;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.checks.Verdict> verdicts_;
+  /**
+   * <pre>
+   * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+   * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+   * document written before the field existed.
+   *
+   * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+   * one release, and on the next marks two not-considered and says nothing about the third. Its
+   * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+   * shows the two that changed outcome and the one that went missing (agni issue 1974).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.checks.Verdict> getVerdictsList() {
+    return verdicts_;
+  }
+  /**
+   * <pre>
+   * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+   * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+   * document written before the field existed.
+   *
+   * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+   * one release, and on the next marks two not-considered and says nothing about the third. Its
+   * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+   * shows the two that changed outcome and the one that went missing (agni issue 1974).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.checks.VerdictOrBuilder> 
+      getVerdictsOrBuilderList() {
+    return verdicts_;
+  }
+  /**
+   * <pre>
+   * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+   * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+   * document written before the field existed.
+   *
+   * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+   * one release, and on the next marks two not-considered and says nothing about the third. Its
+   * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+   * shows the two that changed outcome and the one that went missing (agni issue 1974).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+   */
+  @java.lang.Override
+  public int getVerdictsCount() {
+    return verdicts_.size();
+  }
+  /**
+   * <pre>
+   * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+   * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+   * document written before the field existed.
+   *
+   * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+   * one release, and on the next marks two not-considered and says nothing about the third. Its
+   * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+   * shows the two that changed outcome and the one that went missing (agni issue 1974).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.checks.Verdict getVerdicts(int index) {
+    return verdicts_.get(index);
+  }
+  /**
+   * <pre>
+   * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+   * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+   * document written before the field existed.
+   *
+   * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+   * one release, and on the next marks two not-considered and says nothing about the third. Its
+   * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+   * shows the two that changed outcome and the one that went missing (agni issue 1974).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.checks.VerdictOrBuilder getVerdictsOrBuilder(
+      int index) {
+    return verdicts_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -646,6 +743,9 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < skipped_.size(); i++) {
       output.writeMessage(10, skipped_.get(i));
+    }
+    for (int i = 0; i < verdicts_.size(); i++) {
+      output.writeMessage(11, verdicts_.get(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -710,6 +810,15 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
+
+        {
+          final int count = verdicts_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(verdicts_.get(i));
+          }
+          size += 1 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -769,6 +878,8 @@ private static final long serialVersionUID = 0L;
       if (!getManifestSnapshot()
           .equals(other.getManifestSnapshot())) return false;
     }
+    if (!getVerdictsList()
+        .equals(other.getVerdictsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -817,6 +928,10 @@ private static final long serialVersionUID = 0L;
     if (hasManifestSnapshot()) {
       hash = (37 * hash) + MANIFEST_SNAPSHOT_FIELD_NUMBER;
       hash = (53 * hash) + getManifestSnapshot().hashCode();
+    }
+    if (getVerdictsCount() > 0) {
+      hash = (37 * hash) + VERDICTS_FIELD_NUMBER;
+      hash = (53 * hash) + getVerdictsList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -968,6 +1083,7 @@ private static final long serialVersionUID = 0L;
         internalGetAreasFieldBuilder();
         internalGetImportSummaryFieldBuilder();
         internalGetManifestSnapshotFieldBuilder();
+        internalGetVerdictsFieldBuilder();
       }
     }
     @java.lang.Override
@@ -1028,6 +1144,13 @@ private static final long serialVersionUID = 0L;
         manifestSnapshotBuilder_.dispose();
         manifestSnapshotBuilder_ = null;
       }
+      if (verdictsBuilder_ == null) {
+        verdicts_ = java.util.Collections.emptyList();
+      } else {
+        verdicts_ = null;
+        verdictsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000400);
       return this;
     }
 
@@ -1096,6 +1219,15 @@ private static final long serialVersionUID = 0L;
         result.areas_ = areas_;
       } else {
         result.areas_ = areasBuilder_.build();
+      }
+      if (verdictsBuilder_ == null) {
+        if (((bitField0_ & 0x00000400) != 0)) {
+          verdicts_ = java.util.Collections.unmodifiableList(verdicts_);
+          bitField0_ = (bitField0_ & ~0x00000400);
+        }
+        result.verdicts_ = verdicts_;
+      } else {
+        result.verdicts_ = verdictsBuilder_.build();
       }
     }
 
@@ -1274,6 +1406,32 @@ private static final long serialVersionUID = 0L;
       if (other.hasManifestSnapshot()) {
         mergeManifestSnapshot(other.getManifestSnapshot());
       }
+      if (verdictsBuilder_ == null) {
+        if (!other.verdicts_.isEmpty()) {
+          if (verdicts_.isEmpty()) {
+            verdicts_ = other.verdicts_;
+            bitField0_ = (bitField0_ & ~0x00000400);
+          } else {
+            ensureVerdictsIsMutable();
+            verdicts_.addAll(other.verdicts_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.verdicts_.isEmpty()) {
+          if (verdictsBuilder_.isEmpty()) {
+            verdictsBuilder_.dispose();
+            verdictsBuilder_ = null;
+            verdicts_ = other.verdicts_;
+            bitField0_ = (bitField0_ & ~0x00000400);
+            verdictsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetVerdictsFieldBuilder() : null;
+          } else {
+            verdictsBuilder_.addAllMessages(other.verdicts_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -1390,6 +1548,19 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 82
+            case 90: {
+              io.github.panyam.agni.v1.checks.Verdict m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.checks.Verdict.parser(),
+                      extensionRegistry);
+              if (verdictsBuilder_ == null) {
+                ensureVerdictsIsMutable();
+                verdicts_.add(m);
+              } else {
+                verdictsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 90
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -3700,6 +3871,438 @@ private static final long serialVersionUID = 0L;
         manifestSnapshot_ = null;
       }
       return manifestSnapshotBuilder_;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.checks.Verdict> verdicts_ =
+      java.util.Collections.emptyList();
+    private void ensureVerdictsIsMutable() {
+      if (!((bitField0_ & 0x00000400) != 0)) {
+        verdicts_ = new java.util.ArrayList<io.github.panyam.agni.v1.checks.Verdict>(verdicts_);
+        bitField0_ |= 0x00000400;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.checks.Verdict, io.github.panyam.agni.v1.checks.Verdict.Builder, io.github.panyam.agni.v1.checks.VerdictOrBuilder> verdictsBuilder_;
+
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.checks.Verdict> getVerdictsList() {
+      if (verdictsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(verdicts_);
+      } else {
+        return verdictsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public int getVerdictsCount() {
+      if (verdictsBuilder_ == null) {
+        return verdicts_.size();
+      } else {
+        return verdictsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.Verdict getVerdicts(int index) {
+      if (verdictsBuilder_ == null) {
+        return verdicts_.get(index);
+      } else {
+        return verdictsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public Builder setVerdicts(
+        int index, io.github.panyam.agni.v1.checks.Verdict value) {
+      if (verdictsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureVerdictsIsMutable();
+        verdicts_.set(index, value);
+        onChanged();
+      } else {
+        verdictsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public Builder setVerdicts(
+        int index, io.github.panyam.agni.v1.checks.Verdict.Builder builderForValue) {
+      if (verdictsBuilder_ == null) {
+        ensureVerdictsIsMutable();
+        verdicts_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        verdictsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public Builder addVerdicts(io.github.panyam.agni.v1.checks.Verdict value) {
+      if (verdictsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureVerdictsIsMutable();
+        verdicts_.add(value);
+        onChanged();
+      } else {
+        verdictsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public Builder addVerdicts(
+        int index, io.github.panyam.agni.v1.checks.Verdict value) {
+      if (verdictsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureVerdictsIsMutable();
+        verdicts_.add(index, value);
+        onChanged();
+      } else {
+        verdictsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public Builder addVerdicts(
+        io.github.panyam.agni.v1.checks.Verdict.Builder builderForValue) {
+      if (verdictsBuilder_ == null) {
+        ensureVerdictsIsMutable();
+        verdicts_.add(builderForValue.build());
+        onChanged();
+      } else {
+        verdictsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public Builder addVerdicts(
+        int index, io.github.panyam.agni.v1.checks.Verdict.Builder builderForValue) {
+      if (verdictsBuilder_ == null) {
+        ensureVerdictsIsMutable();
+        verdicts_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        verdictsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public Builder addAllVerdicts(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.checks.Verdict> values) {
+      if (verdictsBuilder_ == null) {
+        ensureVerdictsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, verdicts_);
+        onChanged();
+      } else {
+        verdictsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public Builder clearVerdicts() {
+      if (verdictsBuilder_ == null) {
+        verdicts_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000400);
+        onChanged();
+      } else {
+        verdictsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public Builder removeVerdicts(int index) {
+      if (verdictsBuilder_ == null) {
+        ensureVerdictsIsMutable();
+        verdicts_.remove(index);
+        onChanged();
+      } else {
+        verdictsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.Verdict.Builder getVerdictsBuilder(
+        int index) {
+      return internalGetVerdictsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.VerdictOrBuilder getVerdictsOrBuilder(
+        int index) {
+      if (verdictsBuilder_ == null) {
+        return verdicts_.get(index);  } else {
+        return verdictsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.checks.VerdictOrBuilder> 
+         getVerdictsOrBuilderList() {
+      if (verdictsBuilder_ != null) {
+        return verdictsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(verdicts_);
+      }
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.Verdict.Builder addVerdictsBuilder() {
+      return internalGetVerdictsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.checks.Verdict.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.Verdict.Builder addVerdictsBuilder(
+        int index) {
+      return internalGetVerdictsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.checks.Verdict.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+     * REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+     * document written before the field existed.
+     *
+     * `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+     * one release, and on the next marks two not-considered and says nothing about the third. Its
+     * findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+     * shows the two that changed outcome and the one that went missing (agni issue 1974).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.Verdict verdicts = 11 [json_name = "verdicts"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.checks.Verdict.Builder> 
+         getVerdictsBuilderList() {
+      return internalGetVerdictsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.checks.Verdict, io.github.panyam.agni.v1.checks.Verdict.Builder, io.github.panyam.agni.v1.checks.VerdictOrBuilder> 
+        internalGetVerdictsFieldBuilder() {
+      if (verdictsBuilder_ == null) {
+        verdictsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.checks.Verdict, io.github.panyam.agni.v1.checks.Verdict.Builder, io.github.panyam.agni.v1.checks.VerdictOrBuilder>(
+                verdicts_,
+                ((bitField0_ & 0x00000400) != 0),
+                getParentForChildren(),
+                isClean());
+        verdicts_ = null;
+      }
+      return verdictsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.checks.CheckResults)

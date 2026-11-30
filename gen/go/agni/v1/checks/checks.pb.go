@@ -1887,8 +1887,17 @@ type CheckResults struct {
 	// enough either. A manifest is an editable file, so a name resolves to whatever that file says
 	// TODAY. A run archived last quarter would then re-render against a checklist it never saw.
 	ManifestSnapshot *ReviewManifest `protobuf:"bytes,9,opt,name=manifest_snapshot,json=manifestSnapshot,proto3" json:"manifest_snapshot,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+	// REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+	// document written before the field existed.
+	//
+	// `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+	// one release, and on the next marks two not-considered and says nothing about the third. Its
+	// findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+	// shows the two that changed outcome and the one that went missing (agni issue 1974).
+	Verdicts      []*Verdict `protobuf:"bytes,11,rep,name=verdicts,proto3" json:"verdicts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CheckResults) Reset() {
@@ -1987,6 +1996,13 @@ func (x *CheckResults) GetImportSummary() *ImportSummary {
 func (x *CheckResults) GetManifestSnapshot() *ReviewManifest {
 	if x != nil {
 		return x.ManifestSnapshot
+	}
+	return nil
+}
+
+func (x *CheckResults) GetVerdicts() []*Verdict {
+	if x != nil {
+		return x.Verdicts
 	}
 	return nil
 }
@@ -2768,7 +2784,7 @@ const file_agni_v1_checks_checks_proto_rawDesc = "" +
 	"\n" +
 	"ReviewArea\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x120\n" +
-	"\x05items\x18\x02 \x03(\v2\x1a.agni.v1.checks.ReviewItemR\x05items\"\xa2\x04\n" +
+	"\x05items\x18\x02 \x03(\v2\x1a.agni.v1.checks.ReviewItemR\x05items\"\xd7\x04\n" +
 	"\fCheckResults\x12/\n" +
 	"\x04meta\x18\x01 \x01(\v2\x1b.agni.v1.checks.ResultsMetaR\x04meta\x121\n" +
 	"\x06design\x18\x02 \x01(\v2\x19.agni.v1.checks.DesignRefR\x06design\x12+\n" +
@@ -2780,7 +2796,8 @@ const file_agni_v1_checks_checks_proto_rawDesc = "" +
 	"\bmanifest\x18\x06 \x01(\tR\bmanifest\x120\n" +
 	"\x05areas\x18\a \x03(\v2\x1a.agni.v1.checks.ReviewAreaR\x05areas\x12D\n" +
 	"\x0eimport_summary\x18\b \x01(\v2\x1d.agni.v1.checks.ImportSummaryR\rimportSummary\x12K\n" +
-	"\x11manifest_snapshot\x18\t \x01(\v2\x1e.agni.v1.checks.ReviewManifestR\x10manifestSnapshot\"\x7f\n" +
+	"\x11manifest_snapshot\x18\t \x01(\v2\x1e.agni.v1.checks.ReviewManifestR\x10manifestSnapshot\x123\n" +
+	"\bverdicts\x18\v \x03(\v2\x17.agni.v1.checks.VerdictR\bverdicts\"\x7f\n" +
 	"\rImportSummary\x12\x1a\n" +
 	"\bfindings\x18\x01 \x01(\x05R\bfindings\x12\x16\n" +
 	"\x06joined\x18\x02 \x01(\x05R\x06joined\x12:\n" +
@@ -2921,16 +2938,17 @@ var file_agni_v1_checks_checks_proto_depIdxs = []int32{
 	21, // 30: agni.v1.checks.CheckResults.areas:type_name -> agni.v1.checks.ReviewArea
 	23, // 31: agni.v1.checks.CheckResults.import_summary:type_name -> agni.v1.checks.ImportSummary
 	10, // 32: agni.v1.checks.CheckResults.manifest_snapshot:type_name -> agni.v1.checks.ReviewManifest
-	24, // 33: agni.v1.checks.ImportSummary.unjoined:type_name -> agni.v1.checks.UnjoinedReason
-	34, // 34: agni.v1.checks.DesignRef.unexpanded_hierarchy:type_name -> agni.v1.ir.UnexpandedHierarchy
-	32, // 35: agni.v1.checks.RuleRecord.tags:type_name -> agni.v1.checks.RuleRecord.TagsEntry
-	31, // 36: agni.v1.checks.CheckReport.SeveritySection.rules:type_name -> agni.v1.checks.CheckReport.RuleGroup
-	5,  // 37: agni.v1.checks.CheckReport.RuleGroup.findings:type_name -> agni.v1.checks.Finding
-	38, // [38:38] is the sub-list for method output_type
-	38, // [38:38] is the sub-list for method input_type
-	38, // [38:38] is the sub-list for extension type_name
-	38, // [38:38] is the sub-list for extension extendee
-	0,  // [0:38] is the sub-list for field type_name
+	8,  // 33: agni.v1.checks.CheckResults.verdicts:type_name -> agni.v1.checks.Verdict
+	24, // 34: agni.v1.checks.ImportSummary.unjoined:type_name -> agni.v1.checks.UnjoinedReason
+	34, // 35: agni.v1.checks.DesignRef.unexpanded_hierarchy:type_name -> agni.v1.ir.UnexpandedHierarchy
+	32, // 36: agni.v1.checks.RuleRecord.tags:type_name -> agni.v1.checks.RuleRecord.TagsEntry
+	31, // 37: agni.v1.checks.CheckReport.SeveritySection.rules:type_name -> agni.v1.checks.CheckReport.RuleGroup
+	5,  // 38: agni.v1.checks.CheckReport.RuleGroup.findings:type_name -> agni.v1.checks.Finding
+	39, // [39:39] is the sub-list for method output_type
+	39, // [39:39] is the sub-list for method input_type
+	39, // [39:39] is the sub-list for extension type_name
+	39, // [39:39] is the sub-list for extension extendee
+	0,  // [0:39] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_checks_checks_proto_init() }

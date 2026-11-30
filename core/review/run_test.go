@@ -19,6 +19,10 @@ import (
 // A profile item whose interface is absent reads not-applicable, not a silent pass (WS3-051). The
 // binding resolves to the real CAN rules. The CLI derives the absent/present verdict from
 // profiles.Present, and a stub PresenceFunc supplies it here.
+//
+// A present or unknown interface runs the rules instead. The one-net design has no CAN subject, and
+// the CAN rules state their considered set, so they emit no verdict and the item reads computed-n/a
+// (agni issue 1974). Before that it read a pass that no subject backed.
 func TestProfileAbsentNotApplicable(t *testing.T) {
 	man := Manifest{Name: "t", Areas: []Area{{Name: "A", Items: []Item{
 		{ID: "x", Title: "CAN bus", Binding: Binding{Profile: "CAN"}},
@@ -29,11 +33,11 @@ func TestProfileAbsentNotApplicable(t *testing.T) {
 	if got := out(func(string) (Presence, bool) { return IfaceAbsent, true }); got != NotApplicable {
 		t.Errorf("absent interface: want not-applicable, got %s", got)
 	}
-	if got := out(func(string) (Presence, bool) { return IfacePresent, true }); got != Pass {
-		t.Errorf("present interface, no issue: want pass, got %s", got)
+	if got := out(func(string) (Presence, bool) { return IfacePresent, true }); got != ComputedNA {
+		t.Errorf("present interface, no CAN subject: want computed-n/a, got %s", got)
 	}
-	if got := out(nil); got != Pass {
-		t.Errorf("nil presence: want pass (unchanged behavior), got %s", got)
+	if got := out(nil); got != ComputedNA {
+		t.Errorf("nil presence, no CAN subject: want computed-n/a, got %s", got)
 	}
 }
 
@@ -659,7 +663,8 @@ func TestProfileRequirementSelector(t *testing.T) {
 }
 
 // filterToScope keeps a net finding whose net is in scope and a component finding whose subject is in
-// scope, and drops out-of-scope subjects of either kind plus every pin finding (no pin→component map).
+// scope, and drops out-of-scope subjects of either kind. The pin here names no part or net the scope
+// holds, so it drops too. TestAScopedItemKeepsAPinOnItsOwnPart covers a pin that is in scope.
 func TestFilterToScope(t *testing.T) {
 	fs := []check.Finding{
 		{Subject: check.Entity{Kind: check.KindNet, Ref: "SIG_A"}},
@@ -668,7 +673,7 @@ func TestFilterToScope(t *testing.T) {
 		{Subject: check.Entity{Kind: check.KindComponent, Ref: "U9"}},
 		{Subject: check.Entity{Kind: check.KindPin, Ref: "U1.1"}},
 	}
-	got := filterToScope(fs, map[string]bool{"SIG_A": true}, map[string]bool{"U1": true})
+	got := filterToScope(fs, scopeTest(check.NewModel(oneDesign()), map[string]bool{"SIG_A": true}, map[string]bool{"U1": true}))
 	if len(got) != 2 {
 		t.Fatalf("want 2 kept (SIG_A net + U1 component), got %d: %+v", len(got), got)
 	}

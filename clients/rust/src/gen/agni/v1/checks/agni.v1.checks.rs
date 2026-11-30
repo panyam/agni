@@ -634,6 +634,16 @@ pub struct CheckResults {
     /// TODAY. A run archived last quarter would then re-render against a checklist it never saw.
     #[prost(message, optional, tag="9")]
     pub manifest_snapshot: ::core::option::Option<ReviewManifest>,
+    /// verdicts is a CHECK run's considered set, passes included, as CheckDesignResponse carries it. A
+    /// REVIEW run leaves it empty, for the reason `findings` gives. So do an imported vendor report and a
+    /// document written before the field existed.
+    ///
+    /// `findings` cannot show a subject a rule stopped judging. Take a rule that failed three nets on
+    /// one release, and on the next marks two not-considered and says nothing about the third. Its
+    /// findings go from three to none, which reads as a fix. Comparing two documents' verdicts by id
+    /// shows the two that changed outcome and the one that went missing (agni issue 1974).
+    #[prost(message, repeated, tag="11")]
+    pub verdicts: ::prost::alloc::vec::Vec<Verdict>,
 }
 /// ImportSummary accounts for an import. A foreign checker names the entity a violation is about in
 /// free text ("Pad 1 \[VCC\] of R1 on B.Cu"). Attaching it to our model is therefore a parse, and a

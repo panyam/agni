@@ -417,6 +417,9 @@ impl serde::Serialize for CheckResults {
         if self.manifest_snapshot.is_some() {
             len += 1;
         }
+        if !self.verdicts.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.checks.CheckResults", len)?;
         if let Some(v) = self.meta.as_ref() {
             struct_ser.serialize_field("meta", v)?;
@@ -448,6 +451,9 @@ impl serde::Serialize for CheckResults {
         if let Some(v) = self.manifest_snapshot.as_ref() {
             struct_ser.serialize_field("manifestSnapshot", v)?;
         }
+        if !self.verdicts.is_empty() {
+            struct_ser.serialize_field("verdicts", &self.verdicts)?;
+        }
         struct_ser.end()
     }
 }
@@ -470,6 +476,7 @@ impl<'de> serde::Deserialize<'de> for CheckResults {
             "importSummary",
             "manifest_snapshot",
             "manifestSnapshot",
+            "verdicts",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -484,6 +491,7 @@ impl<'de> serde::Deserialize<'de> for CheckResults {
             Areas,
             ImportSummary,
             ManifestSnapshot,
+            Verdicts,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -515,6 +523,7 @@ impl<'de> serde::Deserialize<'de> for CheckResults {
                             "areas" => Ok(GeneratedField::Areas),
                             "importSummary" | "import_summary" => Ok(GeneratedField::ImportSummary),
                             "manifestSnapshot" | "manifest_snapshot" => Ok(GeneratedField::ManifestSnapshot),
+                            "verdicts" => Ok(GeneratedField::Verdicts),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -544,6 +553,7 @@ impl<'de> serde::Deserialize<'de> for CheckResults {
                 let mut areas__ = None;
                 let mut import_summary__ = None;
                 let mut manifest_snapshot__ = None;
+                let mut verdicts__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Meta => {
@@ -606,6 +616,12 @@ impl<'de> serde::Deserialize<'de> for CheckResults {
                             }
                             manifest_snapshot__ = map_.next_value()?;
                         }
+                        GeneratedField::Verdicts => {
+                            if verdicts__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("verdicts"));
+                            }
+                            verdicts__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(CheckResults {
@@ -619,6 +635,7 @@ impl<'de> serde::Deserialize<'de> for CheckResults {
                     areas: areas__.unwrap_or_default(),
                     import_summary: import_summary__,
                     manifest_snapshot: manifest_snapshot__,
+                    verdicts: verdicts__.unwrap_or_default(),
                 })
             }
         }
