@@ -9,15 +9,15 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-11-30, at `79c9836a`.
+Last pruned 2026-11-30, at `a992eebf`.
 
 ## At a glance
 
-**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 33 of
-44 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
+**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 39 of
+47 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
 verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`. It last ran on 2026-11-30
-at `79c9836a`, after PR 1975, with every audited verdict matching and no false positive. It audits
-`check --verdicts` only, so a checklist item's outcome is outside it (#1974). It also
+at `a992eebf`, after PR 1983, with every audited verdict matching and no false positive. It audits
+`check --verdicts` only, so a checklist item's outcome is outside it. It also
 holds the KiCad-mirrored rules to kicad-cli ERC and DRC (#1932). The oracles are
 `cmd/agni/testdata/verdict-audit/*.kicad.oracle`, and `hack/kicad_oracle.sh` regenerates them.
 Each disagreement needs an audit row or a line in `*.kicad-differences.tsv`. Every verdict the demo videos show (`verdict-audit/demo-shots.yaml`, #1933) needs an audit row too. `TestVerdictAuditServerParity` holds a
@@ -56,18 +56,16 @@ release.
 - **The circuit shapes move from Go into Datalog** (#1956, under #1709). The verdict audit's step-down
   helpers (`NothingToProtect`, `UnfittedConnectors` and the rest) live in `core/check` today.
   `agni query --why-not` (PR 1969, jaala v0.1.110) shipped first, so a ported shape can be debugged.
-  #1963 (run jaala's `Lint`) and #1964 (`reader.supplies` and a `dnp` capability) come next, then
-  #1956. #1957 documents today's helpers under #1708.
+  #1963 (run jaala's `Lint`) and #1964 (`reader.supplies` and a `dnp` capability) have closed, so
+  #1956 is next. PR 1980 documented today's helpers (#1957).
   `make exercise-formats` exits 1 at `b8ba5401`, because royalblue54L-feather does not read (#681).
 
 ## Open, ranked
 
-Mission #1708's queue, by `~/.claude/skills/retriage/queue.sh`. Next are #1954 and #1974, both P2.
-#1974 holds the checklist items that still pass with no judged subject, after PR 1975 fixed the
-judged-nobody case (#1967). #1957 documents the step-down helpers.
-#1953 holds the audit's residue: missed ESD findings, the name-based `power_in` stamp, and three
-twin or name gaps. #1944 holds what #88 left, verdicts a lossy read stops stating without saying
-so. #1964 shares its cause, a missing fact read as false.
+Mission #1708's queue, by `~/.claude/skills/retriage/queue.sh`. Next are the P3 tickets #143,
+#420, #628 and #716. #1978 holds what PR 1980 left: lossy-read net verdicts and a parent bus labelled
+only by a hierarchical label. `agni results --compare --renames` now joins two runs' verdicts across
+a net rename, and a review document keeps each item's verdict outcomes (PRs 1979, 1983).
 
 Later work is #370 then
 #373, #380, #456, #374, #716 and #739 (read a Datalog-derived relation from Go). The query language
