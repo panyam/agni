@@ -357,6 +357,12 @@ const (
 	// spelling differs from the other formats'. Elsewhere bus-spelling-not-a-bus would find nothing
 	// and read as a pass.
 	CapRangeLabels Capability = "range_labels"
+
+	// CapNamedRails means some net in the design carries a named-rail mark: a power symbol, a power
+	// flag, a by-name rail connection or a declared rail role (MarksNamedRail). It depends on the
+	// design's CONTENT, like CapNoConnectChannel. A plain EDIF netlist marks no rail, so bulk-cap would
+	// judge nothing there and read as a clean pass (agni issue 426).
+	CapNamedRails Capability = "named_rails"
 )
 
 // Run evaluates rules over a Model and returns findings sorted by rule, then subject. The caller

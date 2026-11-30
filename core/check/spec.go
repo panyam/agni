@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/panyam/agni/core/classify"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 )
 
@@ -345,6 +346,10 @@ var specFacts = map[string]factDef{
 	"net.attr.external":     netAttrFact("external"),
 	"net.attr.global":       netAttrFact("global"),
 	"net.attr.power_driven": netAttrFact("power_driven"),
+	"net.attr.declared_role": { // the role the source file states outright, such as IPC-2581's netClass (agni issue 426)
+		reads: []string{"net.attributes"},
+		get:   func(ev *evalEnv) any { return ev.ents["net"].(*ir.Net).Attributes[classify.AttrDeclaredRole] },
+	},
 	"pin.electrical_type": { // pin direction of the in-scope connection, or the in-scope pin
 		reads: []string{"pin.electrical_type"}, primitives: []string{"pin-role"},
 		get: func(ev *evalEnv) any {

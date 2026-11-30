@@ -9,6 +9,7 @@ import (
 	"github.com/panyam/agni/core/classify"
 	"github.com/panyam/agni/core/num"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"github.com/panyam/agni/internal/netgraph"
 	"github.com/panyam/agni/internal/refdes"
 )
 
@@ -200,8 +201,11 @@ func extract(root *node, src string, flatten bool) *ir.Design {
 	}
 
 	names := h.netNames()
+	power := powerPorts(scope, libs)
 	for i, g := range h.nets {
-		d.Nets = append(d.Nets, netOf(g, names[i], src, refByID, pinsByID, h.blockPaths))
+		net := netOf(g, names[i], src, refByID, pinsByID, h.blockPaths)
+		markPowerRail(net, power)
+		d.Nets = append(d.Nets, net)
 	}
 	// Build one struct for every diagnostic, once. A fresh InputDiagnostics per signal would
 	// drop the previous one. The struct is always set. This reader looks at every cell, so it
@@ -534,6 +538,97 @@ func addConnections(net *ir.Net, piece netPiece, src string, refByID map[string]
 				PinRef:       pin,
 				Prov:         &ir.Provenance{SourceFile: src, NativeId: occurrence(piece.path, inst), NativeIdKind: edifNativeIDKind},
 			})
+		}
+	}
+}
+
+// powerPorts returns the names of the page ports in scope that the export draws as power symbols
+// (agni issue 426). OrCAD Capture writes a power or ground symbol as a page-level portImplementation.
+// Its name displays as POWERTEXT, and its symbol cell draws a POWEROBJECT figure. A net joins it with
+// a bare (portRef VCC), the same shape as an off-page connector, so these drawing marks are the only
+// thing that tells the two apart. Either mark is enough. A netlist-only export draws no ports, so it
+// returns nil.
+func powerPorts(scope *node, libs []*node) map[string]bool {
+	var pis []*node
+	collect(scope, "portImplementation", &pis)
+	if len(pis) == 0 {
+		return nil
+	}
+	cells := map[string]*node{}
+	for _, l := range libs {
+		lib := parseName(l.Arg(1)).ID
+		for _, c := range l.Children("cell") {
+			cells[lib+"\x00"+parseName(c.Arg(1)).ID] = c
+		}
+	}
+	out := map[string]bool{}
+	for _, pi := range pis {
+		name := strings.TrimPrefix(parseName(pi.Arg(1)).ID, "&")
+		if name == "" {
+			continue
+		}
+		if powerText(pi.Child("name")) || drawsPowerObject(pi.Child("instance"), cells) {
+			out[name] = true
+		}
+	}
+	return out
+}
+
+// powerText reports whether a (name X (display POWERTEXT ...)) shows the name as a power label.
+func powerText(name *node) bool {
+	if name == nil {
+		return false
+	}
+	for _, d := range name.Children("display") {
+		if atom(d.Arg(1)) == "POWERTEXT" {
+			return true
+		}
+	}
+	return false
+}
+
+// drawsPowerObject reports whether the symbol cell an instance places draws a POWEROBJECT figure.
+func drawsPowerObject(in *node, cells map[string]*node) bool {
+	if in == nil {
+		return false
+	}
+	v := in.Child("viewRef")
+	if v == nil {
+		return false
+	}
+	cr := v.Child("cellRef")
+	if cr == nil {
+		return false
+	}
+	lib := ""
+	if lr := cr.Child("libraryRef"); lr != nil {
+		lib = atom(lr.Arg(1))
+	}
+	cell := cells[lib+"\x00"+cellRefName(cr)]
+	if cell == nil {
+		return false
+	}
+	var figs []*node
+	collect(cell, "figure", &figs)
+	for _, f := range figs {
+		if atom(f.Arg(1)) == "POWEROBJECT" {
+			return true
+		}
+	}
+	return false
+}
+
+// markPowerRail stamps AttrGlobal on a net that joins a power port, so the rules read it as a named
+// rail, as they read a KiCad net that a power symbol names. The read covers the whole page, so the
+// net is global rather than external. Only a connection with no component can be a page port.
+func markPowerRail(net *ir.Net, power map[string]bool) {
+	for _, c := range net.GetConnections() {
+		if c.GetComponentRef() == "" && power[c.GetPinRef()] {
+			if net.Attributes == nil {
+				net.Attributes = map[string]string{}
+			}
+			net.Attributes[netgraph.AttrGlobal] = "true"
+			return
 		}
 	}
 }

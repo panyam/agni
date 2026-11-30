@@ -91,7 +91,7 @@
 
 | area | id | title | outcome | note | findings | unmet |
 |---|---|---|---|---|---|---|
-| Power | P1 | every rail carries a bulk capacitor | pass |  |  |  |
+| Power | P1 | every rail carries a bulk capacitor | not-applicable | the design marks no net as a named rail (no power symbol, power flag, global rail or declared rail role), so there is no rail to judge |  |  |
 | Power | P2 | every rail carries decoupling | fail |  | decoupling-present=net:PMIC_MAIN_12V0 |  |
 | Power | P3 | the input rail is protected against reverse polarity | fail |  | reverse-blocking-absent=net:PMIC_MAIN_12V0 |  |
 | Power | P4 | no part is operated above its absolute-maximum supply voltage | provisional |  | supply-exceeds-abs-max=component:U2 |  |
@@ -103,7 +103,7 @@
 
 | total | covered | answered | pass | fail | provisional |
 |---|---|---|---|---|---|
-| 15 | 13 | 13 | 5 | 7 | 1 |
+| 15 | 13 | 12 | 4 | 7 | 1 |
 
 ## Findings
 
@@ -119,7 +119,7 @@
 
 ## Skipped rules
 
-7 rows
+8 rows
 
 | rule | reason |
 |---|---|
@@ -127,7 +127,7 @@
 | wire-no-junction | this format's reader does not examine wire geometry, so no T-tap was checked |
 | duplicate-ref-des | this format's reader does not detect ref-des collisions (nothing was checked) |
 | power-input-not-driven | source format does not type power-output pins (driver absence is not conclusive here) |
-| netclass-track-width | design declares no net-class definitions, so there is no declared limit to compare against |
+| bulk-cap | the design marks no net as a named rail (no power symbol, power flag, global rail or declared rail role), so there is no rail to judge |
 
 ## Verdicts
 

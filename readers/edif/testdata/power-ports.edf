@@ -1,0 +1,109 @@
+(edif POWERPORTS
+  (edifVersion 2 0 0)
+  (edifLevel 0)
+  (keywordMap
+    (keywordLevel 0))
+  (library CAPSYM
+    (edifLevel 0)
+    (cell VCC
+      (cellType GENERIC)
+      (view VCC
+        (viewType GRAPHIC)
+        (interface)
+        (contents
+          (figure POWEROBJECT
+            (path
+              (pointList
+                (pt 10 -6)
+                (pt 10 -10)))))))
+    (cell OFFPAGELEFT
+      (cellType GENERIC)
+      (view OFFPAGELEFT
+        (viewType GRAPHIC)
+        (interface)
+        (contents
+          (figure PARTBODY
+            (path
+              (pointList
+                (pt 0 0)
+                (pt 10 0))))))))
+  (library PARTS
+    (edifLevel 0)
+    (cell RES
+      (cellType GENERIC)
+      (view RES
+        (viewType NETLIST)
+        (interface
+          (port &1
+            (designator "1"))
+          (port &2
+            (designator "2")))))
+    (cell CAP
+      (cellType GENERIC)
+      (view CAP
+        (viewType NETLIST)
+        (interface
+          (port &1
+            (designator "1"))
+          (port &2
+            (designator "2"))))))
+  (library DESIGNS
+    (edifLevel 0)
+    (cell TOP
+      (cellType GENERIC)
+      (view TOP
+        (viewType SCHEMATIC)
+        (interface)
+        (contents
+          (page PAGE1
+            (instance I1
+              (viewRef RES
+                (cellRef RES
+                  (libraryRef PARTS)))
+              (designator "R1"))
+            (instance I2
+              (viewRef CAP
+                (cellRef CAP
+                  (libraryRef PARTS)))
+              (designator "C1"))
+            (portImplementation
+              (name VCC
+                (display POWERTEXT))
+              (instance VCC
+                (viewRef VCC
+                  (cellRef VCC
+                    (libraryRef CAPSYM)))))
+            (portImplementation
+              (name P5V
+                (display POWERTEXT))
+              (instance P5V
+                (viewRef OFFPAGELEFT
+                  (cellRef OFFPAGELEFT
+                    (libraryRef CAPSYM)))))
+            (portImplementation
+              (name SIGOUT
+                (display OFFPAGECONNECTORTEXT))
+              (instance SIGOUT
+                (viewRef OFFPAGELEFT
+                  (cellRef OFFPAGELEFT
+                    (libraryRef CAPSYM)))))
+            (net VCC
+              (joined
+                (portRef VCC)
+                (portRef &1
+                  (instanceRef I1))))
+            (net P5V
+              (joined
+                (portRef P5V)
+                (portRef &1
+                  (instanceRef I2))))
+            (net SIGOUT
+              (joined
+                (portRef SIGOUT)
+                (portRef &2
+                  (instanceRef I1))
+                (portRef &2
+                  (instanceRef I2)))))))))
+  (design POWERPORTS
+    (cellRef TOP
+      (libraryRef DESIGNS))))
