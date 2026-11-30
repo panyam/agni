@@ -20,11 +20,12 @@ import (
 // relations are registered before anything builds a Base.
 func init() {
 	facts.RegisterBuiltinFacts(facts.BuiltinFacts{
-		Schema:  builtinSchema,
-		Catalog: builtinCatalog,
-		Model:   Facts,
-		SpecLib: SpecLibFacts,
-		Doc:     RelationDoc,
+		Schema:    builtinSchema,
+		Catalog:   builtinCatalog,
+		Model:     Facts,
+		ModelTier: ModelTier,
+		SpecLib:   SpecLibFacts,
+		Doc:       RelationDoc,
 	})
 }
 
@@ -87,6 +88,8 @@ var builtinSchema = map[string][]facts.Field{
 	RelReaderSupplies:        {facts.FieldSubject},                                      // reader.supplies(capability), agni 1964
 	RelNetBusLike:            {facts.FieldSubject},                                      // net.bus_like(net), WS3-080
 	RelExternalSignalNet:     {facts.FieldSubject},                                      // net.connector_signal(net), WS3-061
+	RelExposedConnector:      {facts.FieldSubject},                                      // component.exposed_connector(ref_des), agni 1956
+	RelNetSupplyRail:         {facts.FieldSubject},                                      // net.supply_rail(net), agni 1956
 	RelNetBias:               {facts.FieldSubject, facts.FieldValue},                    // net.bias(net, level), WS3-088
 	RelNetACCoupled:          {facts.FieldSubject},                                      // net.ac_coupled(net), WS3-088
 	RelNetNetClass:           {facts.FieldSubject, facts.FieldValue},                    // net.netclass(net, class), WS3-105
@@ -151,6 +154,8 @@ var builtinCatalog = []facts.RelationInfo{
 	{Name: "reader.pin_net_conflict", Args: []string{"ref_des", "pin", "net"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}, "pin": {Entity: check.KindPin, OwnerArg: "ref_des"}, "net": {Entity: check.KindNet}}, Summary: "a pin the read placed on more than one net; one row per net (reader integrity diagnostic)", Kind: facts.KindNetlist},
 	{Name: "reader.supplies", Args: []string{"capability"}, Summary: "a capability the reader declared it computed, such as dnp, ref_des_collisions or junction_taps, so an absent row means the reader never looked rather than found nothing (agni issue 1964)", Kind: facts.KindNetlist},
 	{Name: "net.bus_like", Args: []string{"net"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "a shared-distribution net (ground plane, global rail, or rail-scale fan-out), the series-reach walk's stop predicate", Kind: facts.KindNetlist},
+	{Name: "component.exposed_connector", Args: []string{"ref_des"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "a connector the design intent does not declare internal, so the board exposes it to a cable or a hand", Kind: facts.KindNetlist},
+	{Name: "net.supply_rail", Args: []string{"net"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "a power rail that is no regulator internal (no feedback tap, switch node or enable), the rails the Go rules judge", Kind: facts.KindNetlist},
 	{Name: "net.connector_signal", Args: []string{"net"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "a connector-facing signal net (not a rail, ground, no-connect, or power path), the scope the ESD rules share", Kind: facts.KindNetlist},
 	{Name: "net.bias", Args: []string{"net", "level"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "a bias resistor holds the net at a rail (high) or ground (low); absent when unbiased or held by a divider", Kind: facts.KindNetlist},
 	{Name: "net.ac_coupled", Args: []string{"net"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "a SERIES capacitor carries the net (a decoupling cap to ground/rail does not count)", Kind: facts.KindNetlist},

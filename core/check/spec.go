@@ -324,9 +324,15 @@ var specFacts = map[string]factDef{
 		reads: []string{"component.dnp"},
 		get:   func(ev *evalEnv) any { return Unpopulated(ev.m, ev.ents["net"].(*ir.Net)) },
 	},
-	"net.connectors_unfitted": { // every exposed connector on the net is marked do-not-populate (agni issue 1912)
-		reads: []string{"component.class", "component.dnp"},
-		get:   func(ev *evalEnv) any { return len(UnfittedConnectors(ev.m, ev.ents["net"].(*ir.Net))) > 0 },
+	"net.connectors_unfitted": { // every exposed connector on the net is marked do-not-populate (agni issues 1912, 1956)
+		// It reads the stdlib/lib member of the same name. With no query engine installed it is
+		// false, so the Spec judges the net rather than stepping down on it, and agni.New refuses
+		// that composition anyway.
+		reads: []string{"component.net", "component.exposed_connector", "component.dnp"},
+		get: func(ev *evalEnv) any {
+			refs, err := UnfittedConnectors(context.Background(), ev.m, ev.ents["net"].(*ir.Net))
+			return err == nil && len(refs) > 0
+		},
 	},
 	"net.nothing_to_protect": { // a discharge into the net reaches no part it could damage (agni issue 1913)
 		reads: []string{"component.class", "component.dnp", "on_net"}, primitives: []string{"exists", "reach"},

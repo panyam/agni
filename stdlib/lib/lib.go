@@ -7,9 +7,9 @@
 // docsite/content/build/library-member.md is the how-to for adding one.
 //
 // A member belongs here when it is a general hardware question many queries ask. If only a single
-// report needs a member, it belongs in that report's query. If a Go rule or a Spec must read it, it
-// is promoted to a base relation in stdlib/relations instead (DECISIONS, "The Datalog engine lives
-// in jaala").
+// report needs a member, it belongs in that report's query. A Go rule or a Spec reads a member
+// through check.DerivedRows (agni issue 739), as the ESD and floating-input rules read the circuit
+// shapes in net.dl.
 //
 // The package imports core/query and stdlib/relations so the Datalog language and the relations these
 // modules read are registered before the modules are. The fact layer composes and checks the

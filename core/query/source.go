@@ -2,6 +2,7 @@ package query
 
 import (
 	"strconv"
+	"sync"
 
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/facts"
@@ -19,15 +20,51 @@ import (
 // the generators registered in the fact layer (facts.EnvOf). A spec-library base and a validation
 // base have no design, so env's Model is nil for them, and the circuit walks read nothing through
 // it.
+//
+// A design's rows are projected LAZILY, one facts.Registry unit at a time, the first time the engine
+// asks for a relation in that unit. A query over netlist relations then never projects the board or
+// the datasheet tier, and never reads them from the Model (agni issue 739). A base is shared by
+// every rule over one design, so the projection is guarded for concurrent rules.
 type modelSource struct {
 	reg   *facts.Registry
 	vocab *ns.Vocabulary
 	env   *facts.Env
+	m     check.Model // nil once every row is filed, and for a spec-library base
+
+	mu    sync.Mutex
 	rows  map[string][]facts.Row
+	units map[string]bool // the projection units already filed into rows
 }
 
 func newModelSource(reg *facts.Registry, m check.Model) *modelSource {
-	return &modelSource{reg: reg, vocab: reg.Vocabulary(), env: facts.NewEnv(m), rows: map[string][]facts.Row{}}
+	return &modelSource{reg: reg, vocab: reg.Vocabulary(), env: facts.NewEnv(m), m: m, rows: map[string][]facts.Row{}, units: map[string]bool{}}
+}
+
+// rowsOf returns rel's rows, projecting the unit that yields them on first use.
+func (s *modelSource) rowsOf(rel string) []facts.Row {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.m == nil {
+		return s.rows[rel]
+	}
+	unit, project, ok := s.reg.Unit(rel)
+	if !ok || s.units[unit] {
+		return s.rows[rel]
+	}
+	if unit == "" {
+		// The registry cannot project rel alone, so the whole base is filed at once.
+		clear(s.rows)
+		for _, f := range s.reg.Rows(s.m) {
+			s.rows[f.Relation] = append(s.rows[f.Relation], f)
+		}
+		s.m = nil
+		return s.rows[rel]
+	}
+	s.units[unit] = true
+	for _, f := range project(s.m) {
+		s.rows[f.Relation] = append(s.rows[f.Relation], f)
+	}
+	return s.rows[rel]
 }
 
 // Schema implements ns.Source with the vocabulary's own schema, so the Source and the vocabulary
@@ -42,7 +79,7 @@ func (s *modelSource) Schema(rel string) (ns.Schema, bool) {
 // Tuples implements ns.Source, reading each row's slots in the relation's declared order.
 func (s *modelSource) Tuples(rel string) []ns.Tuple {
 	fields, _ := s.reg.SchemaOf(rel)
-	rows := s.rows[rel]
+	rows := s.rowsOf(rel)
 	out := make([]ns.Tuple, len(rows))
 	for i, f := range rows {
 		vals := make([]Value, len(fields))
@@ -113,12 +150,10 @@ func NewBase(m check.Model) *Base { return NewBaseFrom(facts.DefaultRegistry(), 
 
 // NewBaseFrom projects a Model into its fact base over the given relation vocabulary and indexes it
 // for querying. The registry is captured, so what this base can answer is fixed at construction.
+//
+// Rows are projected when a query first reads a relation, not here (see modelSource).
 func NewBaseFrom(reg *facts.Registry, m check.Model) *Base {
-	s := newModelSource(reg, m)
-	for _, f := range reg.Rows(m) {
-		s.rows[f.Relation] = append(s.rows[f.Relation], f)
-	}
-	return mustBase(s)
+	return mustBase(newModelSource(reg, m))
 }
 
 // NewSpecLibBase builds a fact base over a whole seeded datasheet corpus with NO design (WS10-010).

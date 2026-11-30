@@ -17,7 +17,7 @@ var esdClampNotTVS = &check.Rule{
 	Impact:        "A Zener clamps slower and at higher energy than a TVS designed for ESD (IEC 61000-4-2 is ns-scale). It gives transient / load-dump protection, but a review targeting ESD specifically may still want a dedicated TVS on the exposed pin. This is informational: the net is not unprotected, it is protected by the wrong device class for ESD.",
 	Remedy:        "Replace the Zener with an ESD-rated TVS where the review targets ESD, or record that the Zener is there for transient clamping and that ESD is covered elsewhere.",
 	Primitives:    []string{"reach", "select", "traverse", "exists", "pin-role", "pattern", "param-join"},
-	Reads:         []string{"component.class", "component.dnp", "net.attributes", "net.names", "on_net", "pin.electrical_type", "pin.no_connect", "param.esd_rating"},
+	Reads:         []string{"component.class", "component.dnp", "component.exposed_connector", "component.net", "net.attributes", "net.names", "on_net", "pin.electrical_type", "pin.no_connect", "param.esd_rating"},
 	// The IC-ESD credit is an exemption rather than the finding basis, as on esd-protection, so the
 	// rule is still applicable over external nets with no --params.
 	OptionalReads: []string{"param.esd_rating"},
@@ -50,10 +50,14 @@ func esdClampNotTVSVerdicts(ctx context.Context, m check.Model) []check.Verdict 
 		tvs := check.ReachableOfClass(m, n, check.ClassTVS)
 		rated, ratedWitness := check.ICESDCredit(m, n)
 		zener := check.ReachableOfClass(m, n, check.ClassZener)
+		unfitted, uerr := check.UnfittedConnectors(ctx, m, n)
 		switch {
-		case len(check.UnfittedConnectors(m, n)) > 0:
+		case uerr != nil:
+			v.Outcome = check.Inconclusive
+			v.Reason = uerr.Error()
+		case len(unfitted) > 0:
 			v.Outcome = check.NotConsidered
-			v.Reason = check.UnfittedConnectorsReason(check.UnfittedConnectors(m, n))
+			v.Reason = check.UnfittedConnectorsReason(unfitted)
 		case tvs != "":
 			v.Outcome = check.Pass
 			v.Witness = &check.Witness{

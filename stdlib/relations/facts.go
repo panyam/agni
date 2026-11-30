@@ -147,6 +147,11 @@ const (
 	// of its guards gives a false FAIL on a rail or an unconnected pad.
 	RelExternalSignalNet = "net.connector_signal" // net.connector_signal(net): connector-facing signal net, the ESD scope. doc: facts/docs/net.connector_signal.md
 
+	// component.exposed_connector and net.supply_rail project two Model answers a circuit shape in
+	// stdlib/lib reads, so the shape and its Go twin decide alike (agni issue 1956).
+	RelExposedConnector = "component.exposed_connector" // component.exposed_connector(ref_des): a connector the intent does not declare internal. doc: facts/docs/component.exposed_connector.md
+	RelNetSupplyRail    = "net.supply_rail"             // net.supply_rail(net): a rail that is no regulator internal (Model.IsRailNet). doc: facts/docs/net.supply_rail.md
+
 	// Derived net properties (WS3-088) say what the DESIGN does, for comparing against an intent
 	// declaration.
 	RelNetBias      = "net.bias"       // net.bias(net, level): a bias resistor holds the net high or low. doc: facts/docs/net.bias.md
@@ -203,57 +208,95 @@ func metres(mm float64) *float64 {
 // fabricates.
 func Facts(m check.Model) []facts.Row {
 	var out []facts.Row
-	out = append(out, netMaxVoltageFacts(m)...)
-	out = append(out, netNominalVoltageFacts(m)...)
-	out = append(out, netSignalLevelFacts(m)...)
-	out = append(out, componentMPNFacts(m)...)
-	out = append(out, paramFacts(m)...)
-	out = append(out, paramRangeFacts(m)...)
-	out = append(out, paramTypFacts(m)...)
-	out = append(out, paramUnitFacts(m)...)
-	out = append(out, paramProvFacts(m)...)
-	out = append(out, paramPinFacts(m)...)
-	out = append(out, paramPinRangeFacts(m)...)
-	out = append(out, paramPinRelationFacts(m)...)
-	out = append(out, audienceFacts(m)...)
-	out = append(out, entityFacts(m)...)
-	out = append(out, componentOnNetFacts(m)...)
-	out = append(out, pinFacts(m)...)
-	out = append(out, netPinCountFacts(m)...)
-	out = append(out, componentNetCountFacts(m)...)
-	out = append(out, ncChannelFacts(m)...)
-	out = append(out, typesPowerOutFacts(m)...)
-	out = append(out, railFacts(m)...)
-	out = append(out, feedbackFacts(m)...)
-	out = append(out, switchingFacts(m)...)
-	out = append(out, netRoleFacts(m)...)
-	out = append(out, netAttrFacts(m)...)
-	out = append(out, componentAttrFacts(m)...)
-	out = append(out, componentClassFacts(m)...)
-	out = append(out, componentDNPFacts(m)...)
-	out = append(out, esdRatedFacts(m)...)
-	out = append(out, componentDeviceClassFacts(m)...)
-	out = append(out, netGroundFacts(m)...)
-	out = append(out, netExternalFacts(m)...)
-	out = append(out, netNoConnectFacts(m)...)
-	out = append(out, busFacts(m)...)
-	out = append(out, unresolvedSymbolFacts(m)...)
-	out = append(out, refDesCollisionFacts(m)...)
-	out = append(out, pinNetConflictFacts(m)...)
-	out = append(out, readerSuppliesFacts(m)...)
-	out = append(out, netBusLikeFacts(m)...)
-	out = append(out, externalSignalNetFacts(m)...)
-	out = append(out, netBiasFacts(m)...)
-	out = append(out, netACCoupledFacts(m)...)
-	out = append(out, netNetClassFacts(m)...)
-	out = append(out, netGroupFacts(m)...)
-	out = append(out, hasNetClassFacts(m)...)
-	out = append(out, netClassDefFacts(m)...)
-	out = append(out, hasNetClassDefsFacts(m)...)
-	out = append(out, netDeclaredFacts(m)...)
-	out = append(out, boardFacts(m)...)
+	for _, t := range modelTiers {
+		for _, project := range t.projectors {
+			out = append(out, project(m)...)
+		}
+	}
 	sortFacts(out)
 	return out
+}
+
+// ModelTier projects the relations whose catalog Kind is kind, and nothing else. It is the
+// registry's facts.BuiltinFacts.ModelTier, so a query over netlist relations never reads the board
+// or the datasheet tier (agni issue 739). TestModelTiersMatchTheCatalog holds every row to its
+// tier.
+func ModelTier(m check.Model, kind string) []facts.Row {
+	var out []facts.Row
+	for _, t := range modelTiers {
+		if t.kind != kind {
+			continue
+		}
+		for _, project := range t.projectors {
+			out = append(out, project(m)...)
+		}
+	}
+	sortFacts(out)
+	return out
+}
+
+// modelTiers lists each projector under the catalog Kind of the relations it emits.
+var modelTiers = []struct {
+	kind       string
+	projectors []facts.Projector
+}{
+	{facts.KindNetlist, []facts.Projector{
+		netMaxVoltageFacts,
+		netNominalVoltageFacts,
+		netSignalLevelFacts,
+		componentMPNFacts,
+		entityFacts,
+		componentOnNetFacts,
+		pinFacts,
+		netPinCountFacts,
+		componentNetCountFacts,
+		ncChannelFacts,
+		typesPowerOutFacts,
+		railFacts,
+		feedbackFacts,
+		switchingFacts,
+		netRoleFacts,
+		netAttrFacts,
+		componentAttrFacts,
+		componentClassFacts,
+		componentDNPFacts,
+		netGroundFacts,
+		netExternalFacts,
+		netNoConnectFacts,
+		busFacts,
+		unresolvedSymbolFacts,
+		refDesCollisionFacts,
+		pinNetConflictFacts,
+		readerSuppliesFacts,
+		netBusLikeFacts,
+		externalSignalNetFacts,
+		exposedConnectorFacts,
+		netSupplyRailFacts,
+		netBiasFacts,
+		netACCoupledFacts,
+		netNetClassFacts,
+		netGroupFacts,
+		hasNetClassFacts,
+		netClassDefFacts,
+		hasNetClassDefsFacts,
+		netDeclaredFacts,
+	}},
+	{facts.KindDatasheet, []facts.Projector{
+		paramFacts,
+		paramRangeFacts,
+		paramTypFacts,
+		paramUnitFacts,
+		paramProvFacts,
+		paramPinFacts,
+		paramPinRangeFacts,
+		paramPinRelationFacts,
+		audienceFacts,
+		esdRatedFacts,
+		componentDeviceClassFacts,
+	}},
+	{facts.KindBoard, []facts.Projector{
+		boardFacts,
+	}},
 }
 
 // sortFacts orders fact rows by (relation, subject, object), for both Facts and SpecLibFacts.
@@ -1123,6 +1166,32 @@ func netBusLikeFacts(m check.Model) []facts.Row {
 	for _, n := range m.Nets() {
 		if check.IsBusLike(m, n) {
 			out = append(out, facts.Row{Relation: RelNetBusLike, Subject: n.Name, Cites: cite(irCite(n.Prov))})
+		}
+	}
+	return out
+}
+
+// exposedConnectorFacts emits component.exposed_connector(ref) for each part Model.ExposedConnector
+// accepts, a connector the design intent does not declare internal. A discharge enters the board
+// through one, so the ESD shapes read it.
+func exposedConnectorFacts(m check.Model) []facts.Row {
+	var out []facts.Row
+	for _, c := range m.Components() {
+		if m.ExposedConnector(c.RefDes) {
+			out = append(out, facts.Row{Relation: RelExposedConnector, Subject: c.RefDes, Cites: cite(irCite(c.Prov))})
+		}
+	}
+	return out
+}
+
+// netSupplyRailFacts emits net.supply_rail(net) for each net Model.IsRailNet accepts. net.rail is
+// wider, since it also holds grounds, global nets and power-driven nets, and it keeps a regulator's
+// feedback tap. A shape asking whether a resistor pulls a net up to a supply reads this one.
+func netSupplyRailFacts(m check.Model) []facts.Row {
+	var out []facts.Row
+	for _, n := range m.Nets() {
+		if m.IsRailNet(n) {
+			out = append(out, facts.Row{Relation: RelNetSupplyRail, Subject: n.Name, Cites: cite(irCite(n.Prov))})
 		}
 	}
 	return out

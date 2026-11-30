@@ -50,8 +50,13 @@ type BuiltinFacts struct {
 	Schema  map[string][]Field
 	Catalog []RelationInfo
 	Model   Projector
-	SpecLib SpecLibProjector
-	Doc     func(name string) string
+	// ModelTier projects the rows of the relations whose catalog Kind is kind, and nothing else.
+	// Over every kind the catalog uses, its rows are exactly Model's. It is optional. When set, an
+	// engine projects one tier when a query first reads a relation of it, so a query over netlist
+	// relations never reads the board or the datasheet tier (agni issue 739).
+	ModelTier func(m check.Model, kind string) []Row
+	SpecLib   SpecLibProjector
+	Doc       func(name string) string
 }
 
 // Relation is one extension-supplied relation as a value. It holds the name that a query writes, its
@@ -67,6 +72,7 @@ type Relation struct {
 // have it change underneath them because something else registered later.
 type Registry struct {
 	schema    map[string][]Field // every relation, built-in and extension alike
+	kindOf    map[string]string  // each built-in relation's catalog Kind, for projecting one tier
 	extension []Relation         // in composition order, so a merge is deterministic
 	builtin   BuiltinFacts
 	vocab     *ns.Vocabulary    // every queryable name at its path: relations, predicates, modules
@@ -186,9 +192,12 @@ func NewRegistry(opts ...Option) (*Registry, error) {
 	for _, o := range opts {
 		o(b)
 	}
-	r := &Registry{schema: map[string][]Field{}, builtin: b.builtin}
+	r := &Registry{schema: map[string][]Field{}, kindOf: map[string]string{}, builtin: b.builtin}
 	for name, f := range b.builtin.Schema {
 		r.schema[name] = append([]Field(nil), f...)
+	}
+	for _, info := range b.builtin.Catalog {
+		r.kindOf[info.Name] = info.Kind
 	}
 	for _, rel := range b.extension {
 		if _, dup := r.schema[rel.Name]; dup {
@@ -449,6 +458,37 @@ func (r *Registry) Rows(m check.Model) []Row {
 		}
 	}
 	return out
+}
+
+// Unit names the projection that yields rel's rows, and returns that projection. Every relation
+// one call to project yields shares the unit, so an engine projects a unit once and files its
+// rows by relation. A built-in relation's unit is its catalog Kind when the catalog supplies
+// ModelTier, and an extension relation is a unit of its own. Unit returns "" and Rows when the
+// registry cannot project rel alone, and the caller then projects the whole base. ok is false for
+// a name the registry holds no relation for.
+func (r *Registry) Unit(rel string) (unit string, project Projector, ok bool) {
+	if _, ok := r.schema[rel]; !ok {
+		return "", nil, false
+	}
+	for _, ext := range r.extension {
+		if ext.Name == rel {
+			name := ext.Name
+			p := ext.Project
+			return "relation:" + name, func(m check.Model) []Row {
+				var out []Row
+				for _, row := range p(m) {
+					row.Relation = name
+					out = append(out, row)
+				}
+				return out
+			}, true
+		}
+	}
+	if kind, has := r.kindOf[rel]; has && r.builtin.ModelTier != nil {
+		tier := r.builtin.ModelTier
+		return "tier:" + kind, func(m check.Model) []Row { return tier(m, kind) }, true
+	}
+	return "", r.Rows, true
 }
 
 // SpecLibRows projects the datasheet spec library with no design attached.

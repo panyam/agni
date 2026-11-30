@@ -23,9 +23,13 @@ There are three places a derived question can live, and the library is the middl
 - **In the library**, when the question is general hardware practice that many queries ask, such as
   whether a net has a test point. A library member has a path, a typed signature, a doc page, and a
   place in the viewer's picker.
-- **As a Go base relation in `stdlib/relations`**, when a Go rule or a `check.Spec` needs the answer,
-  since those read base relations and never a derived one (DECISIONS.md, "The Datalog engine lives in
-  jaala"). `component.net_count` is a base relation for this reason, though Datalog could count it.
+- **As a Go base relation in `stdlib/relations`**, when the answer is a plain projection of the
+  Model that many Go rules ask for on every run. `component.net_count` is a base relation for this
+  reason, though Datalog could count it.
+
+A Go rule or a `check.Spec` can also read a library member, through `check.DerivedRows` (agni issue
+739). The circuit shapes `net.connectors_unfitted` and `net.unfitted_strap_pair` are read that way,
+and [Circuit shapes](../circuit-shapes/#writing-a-shape-in-datalog) walks through one.
 
 A module takes no parameters, so a question built from a profile's values cannot be a library
 member at all. A bus's signal suffixes and a clamp class are two such values. So `stdlib/profiles`
@@ -184,7 +188,18 @@ first moment the library is known. A misspelled member is still refused before a
 
 ## Reading the library from a shipped rule
 
-No shipped rule reads the library yet, and the first one has a trap waiting. Rules in
+A Go rule reads a member through `check.DerivedRows(ctx, m, "net.connectors_unfitted")`. Its rows
+come back as text, one value per argument, and the rule groups them itself. `core/check/shapes.go`
+memoizes the grouping on the model, so a rule asking per net evaluates the member once. With no
+query engine in the binary the call returns `check.ErrNoDerivedReader`, and a rule answers
+inconclusive rather than judging as though nothing matched. The rule's package imports `stdlib/lib`,
+as `stdlib/rules/builtin` does, so the library and the engine are always linked beside it.
+
+The fact base projects one catalog tier at a time, when a query first reads a relation in it. So a
+member over netlist relations never reads the board or the datasheet tier, and the rule declares
+only the relations the member reads.
+
+A query-backed rule has a trap of its own. Rules in
 `stdlib/rules/datalog` and `stdlib/profiles` are validated against the process-default vocabulary
 while the program starts, and nothing orders their package's init after `stdlib/lib`'s. The rule's
 package has to import `stdlib/lib` itself, the way `stdlib/lib` imports `stdlib/relations` for the
