@@ -10,6 +10,30 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.15.0] - 2026-11-30
+
+A project's own Datalog rules run in `agni check`, board formats read their plane nets as rails, and a design past the server's files cap opens on the server engine rather than failing with a 429. Full write-up in [`RELEASES/v0.15.0.md`](RELEASES/v0.15.0.md).
+
+### Breaking
+
+- `param.BaseUnit` returns a `Scale` in place of an exponent (PR 1995).
+
+### Added
+
+- A project's `rules/` folder of Datalog rules runs in `agni check`, with `component.value` and `make exercise-rules` (PR 1993).
+- `agni serve --design-files-max-bytes`, and `--oidc-allow-unverified-email` with an Entra ID guide (PRs 2000 and 1994).
+- `agni designs artifacts` shows `companion_of` (PR 1999).
+
+### Changed
+
+- `ListDesignFiles` flags a design over the cap rather than refusing it, and the Load page counts down to the viewer (PR 2000).
+- `--oidc-allow domain:` admits an Entra work account with `xms_edov`, through oneauth v0.3.28 (PR 1994).
+- Plane nets read as rails, ground symbols by name, RGB LEDs in `led-polarity`, and byte units in params (PR 1995).
+
+### Fixed
+
+- A sync that moves nothing stamps older companions (PR 1999).
+
 ## [v0.14.0] - 2026-11-30
 
 The circuit shapes behind the ESD and floating-input step-downs are Datalog library members, and a Go rule reads them through `check.DerivedRows` (PR 1990). A named rail is a declared role in every format, so EDIF and OrCAD DSN netlists mark rails as KiCad does. The verdicts on both audit boards are unchanged. The full write-up is [RELEASES/v0.14.0.md](RELEASES/v0.14.0.md).
