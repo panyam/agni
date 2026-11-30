@@ -18,8 +18,8 @@ var bulkCap = &check.Rule{
 	Summary:    "A named power rail carries no capacitor at all (no bulk reservoir).",
 	Impact:     "A rail with zero capacitance has no charge reservoir: every load transient sags the rail, and the regulator's feedback loop may oscillate. Boards usually survive the lab and fail under real load patterns.",
 	Remedy:     "Add a bulk reservoir capacitor where the rail enters, sized from the load step the rail has to absorb and from the regulator's own stability requirement.",
-	Primitives: []string{"select", "exists", "traverse", "pattern", "pin-role"},
-	Reads:      []string{"component.class", "component.dnp", "net.attributes", "net.names", "on_net", "pin.electrical_type"},
+	Primitives: []string{"select", "exists", "traverse", "pattern"},
+	Reads:      []string{"component.class", "component.dnp", "net.attributes", "net.names", "on_net"},
 	Tags: map[string]string{
 		check.KeyCategory:     check.CategoryPower,
 		check.KeyTier:         "R",
@@ -33,10 +33,10 @@ var bulkCap = &check.Rule{
 }
 
 // bulkCapVerdicts decides every NAMED power rail, and that set is the considered set. A net counts
-// as named when it carries a power symbol or a power flag, or is global or declared a rail by its
-// source and reads as a rail. So an ordinary signal net yields no verdict, even one drawn with a
-// global label (agni 1252). Neither does a ground, which is the return path rather than the
-// reservoir. IPC-2581 declares the role and marks no rail any other way (agni issue 426). A design
+// as named when its source declares it a rail, marks it with a power flag, or joins it by a global
+// label and it reads as a rail. A KiCad power symbol, an EDIF power port and an IPC-2581 POWER net
+// class all arrive as the declared role (agni issues 426, 1958). So an ordinary signal net yields no
+// verdict, even one drawn with a global label (agni 1252). Neither does a ground, which is the return path rather than the reservoir. A design
 // that marks no rail at all gates the rule through CapNamedRails.
 //
 // decoupling-present asks the same question about rails that reach a supply PIN, where this one asks
@@ -46,8 +46,8 @@ var bulkCap = &check.Rule{
 func bulkCapVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 	var out []check.Verdict
 	for _, n := range check.ScopedNets(ctx, m) {
-		byName := n.Attributes[netgraph.AttrGlobal] == "true" || n.Attributes[classify.AttrDeclaredRole] == railToken
-		named := powerSymbolNet(m, n) || n.Attributes[netgraph.AttrPowerDriven] == "true" || (byName && m.IsRailNet(n))
+		named := classify.DeclaresRole(n, ir.Role_ROLE_RAIL) || n.Attributes[netgraph.AttrPowerDriven] == "true" ||
+			(n.Attributes[netgraph.AttrGlobal] == "true" && m.IsRailNet(n))
 		if !named || m.IsGroundNet(n) {
 			continue
 		}
@@ -103,9 +103,6 @@ func moduleFedOnly(m check.Model, n *ir.Net) []string {
 	return refs
 }
 
-// railToken is the declared_role a reader writes for a source-declared rail.
-var railToken = classify.RoleToken(ir.Role_ROLE_RAIL)
-
 func init() {
 	check.RegisterSpecFunc("module_fed_only", &check.SpecFunc{
 		// A rail whose only load sits across an internal connector (see moduleFedOnly).
@@ -122,10 +119,9 @@ var bulkCapSpec = &check.Spec{
 	Over: "nets",
 	Where: check.And{Xs: []check.Expr{
 		check.Or{Xs: []check.Expr{
-			check.ExistsIn{Over: "net.connections", Where: check.And{Xs: []check.Expr{check.IsTrue{T: check.Fact{Name: "conn.virtual"}}, check.Cmp{L: check.Fact{Name: "pin.electrical_type"}, Op: "==", R: check.Lit{V: "power_in"}}}}},
+			check.Cmp{L: check.Fact{Name: "net.attr.declared_role"}, Op: "==", R: check.Lit{V: "rail"}},
 			check.IsTrue{T: check.Fact{Name: "net.attr.power_driven"}},
 			check.And{Xs: []check.Expr{check.IsTrue{T: check.Fact{Name: "net.attr.global"}}, check.IsTrue{T: check.Call{Fn: "rail_net"}}}},
-			check.And{Xs: []check.Expr{check.Cmp{L: check.Fact{Name: "net.attr.declared_role"}, Op: "==", R: check.Lit{V: "rail"}}, check.IsTrue{T: check.Call{Fn: "rail_net"}}}},
 		}},
 		check.Not{X: check.IsTrue{T: check.Fact{Name: "net.attr.external"}}},
 		check.Not{X: check.IsTrue{T: check.Fact{Name: "net.unpopulated"}}},

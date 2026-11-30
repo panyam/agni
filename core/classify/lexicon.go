@@ -86,6 +86,7 @@ func (l *Lexicon) Stamp(d *ir.Design) {
 // StampNetRoles fills each net's roles SET from this lexicon. See the package-level StampNetRoles.
 func (l *Lexicon) StampNetRoles(d *ir.Design) {
 	v := l.role()
+	stampMarkedRails(PartIndex(d), d.GetComponents(), d.GetNets(), v)
 	for _, n := range d.GetNets() {
 		n.Roles = rolesFor(v, n)
 	}

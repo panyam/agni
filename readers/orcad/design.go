@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"github.com/panyam/agni/internal/netgraph"
 )
 
 // sets is a union-find over node keys.
@@ -646,6 +647,11 @@ func (f *flattener) nets(src string) []*ir.Net {
 		f.netOf[root] = name
 		sort.Strings(ps)
 		net := &ir.Net{Name: name, Prov: &ir.Provenance{SourceFile: src}}
+		if n.global {
+			// A power symbol names the net. The role pass turns this into the declared rail or ground
+			// role, as it does for an EDIF power port or a KiCad power symbol (agni issue 1958).
+			net.Attributes = map[string]string{netgraph.AttrPowerPort: "true"}
+		}
 		for _, p := range ps {
 			rp := f.pins[p]
 			net.Connections = append(net.Connections, &ir.Connection{ComponentRef: rp[0], PinRef: rp[1], Prov: &ir.Provenance{SourceFile: src}})

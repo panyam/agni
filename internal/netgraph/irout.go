@@ -14,6 +14,10 @@ import (
 const (
 	// AttrPowerDriven marks a net asserted as fed (a PWR_FLAG or equivalent directive).
 	AttrPowerDriven = "power_driven"
+	// AttrPowerPort marks a net that joins a power port or power symbol a reader draws as an attribute
+	// rather than as a virtual connection, as an EDIF page port does (agni issue 1958). The role pass
+	// reads it beside a KiCad-style #PWR connection, so both formats name the net a declared rail.
+	AttrPowerPort = "power_port"
 	// AttrNoConnect marks a net where a pin carries a no-connect flag. The flag is the designer's
 	// own statement that the open pin is deliberate (see Net.NoConnect).
 	AttrNoConnect = "no_connect"

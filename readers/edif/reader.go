@@ -618,9 +618,11 @@ func drawsPowerObject(in *node, cells map[string]*node) bool {
 	return false
 }
 
-// markPowerRail stamps AttrGlobal on a net that joins a power port, so the rules read it as a named
-// rail, as they read a KiCad net that a power symbol names. The read covers the whole page, so the
-// net is global rather than external. Only a connection with no component can be a page port.
+// markPowerRail stamps AttrPowerPort on a net that joins a power port. The role pass turns that into
+// the declared rail role, or the ground role for a ground name, as it does for a KiCad power symbol
+// (agni issue 1958). The port also joins the net by name across the page, and the read covers the
+// whole page, so the net is global rather than external. Only a connection with no component can
+// be a page port.
 func markPowerRail(net *ir.Net, power map[string]bool) {
 	for _, c := range net.GetConnections() {
 		if c.GetComponentRef() == "" && power[c.GetPinRef()] {
@@ -628,6 +630,7 @@ func markPowerRail(net *ir.Net, power map[string]bool) {
 				net.Attributes = map[string]string{}
 			}
 			net.Attributes[netgraph.AttrGlobal] = "true"
+			net.Attributes[netgraph.AttrPowerPort] = "true"
 			return
 		}
 	}

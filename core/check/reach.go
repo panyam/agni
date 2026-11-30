@@ -1,6 +1,7 @@
 package check
 
 import (
+	"github.com/panyam/agni/core/classify"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/internal/netgraph"
 )
@@ -41,8 +42,10 @@ const SupplyPathReachHops = 1
 const PowerPathReachHops = 3
 
 // IsBusLike reports a shared-DISTRIBUTION net, which the series-reach walk must not cross INTO. It
-// is a ground, a net marked global, or one with more than maxWalkFan connections. A rail-looking NAME
-// is NOT bus-like, since protection rules walk through nodes like VBUS and 5V_PROT. The power_driven
+// is a ground, a net marked global, a net its source declares a rail, or one with more than
+// maxWalkFan connections. A declared rail stops the walk on a flat netlist that marks no net global,
+// as IPC-2581 does, where a KiCad read stops at the power symbol's global net (agni issue 1958). A
+// rail-looking NAME is NOT bus-like, since protection rules walk through nodes like VBUS and 5V_PROT. The power_driven
 // fact does not make a net bus-like either. A PWR_FLAG marks the power entry nets, and the walk
 // exists to reach those. The reach
 // walk and the net.bus_like relation share this ONE definition (WS3-080), and the walk's start net
@@ -54,7 +57,7 @@ const PowerPathReachHops = 3
 // signal nets out of the ESD rules and changed no power entry's outcome (agni issue 157).
 func IsBusLike(m Model, n *ir.Net) bool {
 	a := n.GetAttributes()
-	return a[netgraph.AttrGlobal] == "true" ||
+	return a[netgraph.AttrGlobal] == "true" || classify.DeclaresRole(n, ir.Role_ROLE_RAIL) ||
 		m.IsGroundNet(n) || len(n.Connections) > maxWalkFan
 }
 

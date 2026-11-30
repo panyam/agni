@@ -11,6 +11,7 @@ import (
 	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/classify"
 	"github.com/panyam/agni/core/param"
+	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/internal/projects"
 	"github.com/panyam/agni/service"
@@ -125,8 +126,17 @@ func TestAnotherConventionDerivesFromTheSameParse(t *testing.T) {
 	dir, l, c := hierCopy(t)
 	u := mounts.URI{Mount: "m", Path: "hier_root.kicad_sch"}
 	a := []service.ReadOption{service.WithIdentity("a", 0)}
-	// A vocabulary naming no role at all, so a design derived under the wrong one cannot pass.
-	lex := &classify.Lexicon{Role: &classify.RoleVocab{}, Class: classify.DefaultClassVocab(), Value: classify.DefaultValueVocab()}
+	// A vocabulary whose only ground is VCC and which names no rail, so VCC's power symbol declares a
+	// ground under it and a rail under the default (agni issue 1958). A design derived under the
+	// wrong one cannot pass.
+	roles, err := classify.BuildRoleVocab(&configpb.NamingLexicon{Net: &configpb.NetNameVocab{
+		Ground: &configpb.VocabPatterns{Patterns: []string{"^VCC$"}, Replace: true},
+		Rail:   &configpb.VocabPatterns{Replace: true},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	lex := &classify.Lexicon{Role: roles, Class: classify.DefaultClassVocab(), Value: classify.DefaultValueVocab()}
 	b := []service.ReadOption{service.WithLexicon(lex), service.WithIdentity("b", 1)}
 	da, err := l.Design(context.Background(), u, a...)
 	if err != nil {
@@ -142,11 +152,11 @@ func TestAnotherConventionDerivesFromTheSameParse(t *testing.T) {
 	if hits, misses := c.Stats(); hits != 1 || misses != 3 {
 		t.Fatalf("hits %d misses %d: the second overlay read the files again instead of deriving from the parse", hits, misses)
 	}
-	if roled(da) == 0 {
-		t.Fatal("the default vocabulary gave no net a role, so the other vocabulary's design cannot differ")
+	if got := roleOf(da, "VCC"); got != ir.Role_ROLE_RAIL {
+		t.Fatalf("VCC's role under the default vocabulary = %v, want rail, so the other vocabulary's design cannot differ", got)
 	}
-	if n := roled(db); n != 0 {
-		t.Errorf("%d nets carry a role under a vocabulary naming none, so the derive read the first overlay's design", n)
+	if got := roleOf(db, "VCC"); got != ir.Role_ROLE_GROUND {
+		t.Errorf("VCC's role under a vocabulary naming it ground = %v, so the derive read the first overlay's design", got)
 	}
 	uncached, err := New(Mount{Name: "m", FS: os.DirFS(dir)}).Design(context.Background(), u, b...)
 	if err != nil {
@@ -219,15 +229,16 @@ func TestAModelIsKeptWhenTheCorpusIsLocal(t *testing.T) {
 	}
 }
 
-func roled(d *ir.Design) int {
-	n := 0
+// roleOf returns the first role on the named net, or ROLE_UNSPECIFIED when it has none.
+func roleOf(d *ir.Design, name string) ir.Role {
 	for _, net := range d.GetNets() {
-		if len(net.GetRoles()) > 0 {
-			n++
+		if net.GetName() == name && len(net.GetRoles()) > 0 {
+			return net.GetRoles()[0].GetRoleKind()
 		}
 	}
-	return n
+	return ir.Role_ROLE_UNSPECIFIED
 }
+
 
 // TestAfterLoadRunsOncePerRead covers agni issue 1000. The browser engine collects after each layer
 // that the cache reads. A hit made nothing, so it collects nothing.
