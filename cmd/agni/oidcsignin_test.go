@@ -91,7 +91,8 @@ func TestSignInThroughOIDC(t *testing.T) {
 	}
 	page, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
-	if !strings.Contains(string(page), `href="/signin/oidc?next=%2f">Sign in with Okta`) || strings.Contains(string(page), "/signin/github") {
+	// The button carries a mark between its link and its label (agni issue 1986).
+	if !regexp.MustCompile(`href="/signin/oidc\?next=%2f">(<svg[^>]*>.*?</svg>)?Sign in with Okta</a>`).Match(page) || strings.Contains(string(page), "/signin/github") {
 		t.Errorf("/signin offers no OIDC sign-in labelled Okta, or offers GitHub:\n%s", page)
 	}
 
