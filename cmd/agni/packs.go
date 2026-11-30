@@ -259,7 +259,7 @@ func printPackDetail(w io.Writer, p *webapi.Pack) {
 	for _, t := range []struct {
 		name string
 		refs []string
-	}{{"profiles", cfg.GetProfileUris()}, {"params", cfg.GetParamUris()}, {"symbols", cfg.GetSymbolPathUris()}, {"lib", cfg.GetLibraryUris()}, {"queries", cfg.GetQuerySetUris()}} {
+	}{{"profiles", cfg.GetProfileUris()}, {"params", cfg.GetParamUris()}, {"symbols", cfg.GetSymbolPathUris()}, {"lib", cfg.GetLibraryUris()}, {"queries", cfg.GetQuerySetUris()}, {"rules", cfg.GetRuleUris()}} {
 		for _, r := range t.refs {
 			fmt.Fprintf(w, "  %s: %s\n", t.name, r)
 		}

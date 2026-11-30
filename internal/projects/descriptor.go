@@ -61,6 +61,7 @@ type descriptorYAML struct {
 	Symbols  []string `yaml:"symbols,omitempty"`
 	Lib      []string `yaml:"lib,omitempty"`
 	Queries  []string `yaml:"queries,omitempty"`
+	Rules    []string `yaml:"rules,omitempty"`
 	// The design's own files, relative to its folder.
 	Entry      string   `yaml:"entry,omitempty"`
 	Companions []string `yaml:"companions,omitempty"`
@@ -85,6 +86,7 @@ type Sources struct {
 	Symbols  []string
 	Lib      []string
 	Queries  []string
+	Rules    []string
 	// ChecklistDirs are the checklists written as a folder of item files (agni issue 1812). The
 	// config holds each one's name until ResolveChecklistDirs reads its folder.
 	ChecklistDirs []ChecklistDir
@@ -93,7 +95,7 @@ type Sources struct {
 func (y descriptorYAML) sources() Sources {
 	return Sources{
 		Extends: strings.TrimSpace(y.Extends), Profiles: y.Profiles, Params: y.Params,
-		Symbols: y.Symbols, Lib: y.Lib, Queries: y.Queries,
+		Symbols: y.Symbols, Lib: y.Lib, Queries: y.Queries, Rules: y.Rules,
 	}
 }
 
@@ -210,7 +212,7 @@ func parseDescriptor(r io.Reader, file string) (descriptorYAML, *webapi.Analysis
 			return fail(fmt.Errorf("extends %q must name a %s, the descriptor this one layers on", src.Extends, ProjectDescriptor))
 		}
 	}
-	for field, refs := range map[string][]string{"profiles": src.Profiles, "params": src.Params, "symbols": src.Symbols, "lib": src.Lib, "queries": src.Queries} {
+	for field, refs := range map[string][]string{"profiles": src.Profiles, "params": src.Params, "symbols": src.Symbols, "lib": src.Lib, "queries": src.Queries, "rules": src.Rules} {
 		for _, ref := range refs {
 			if err := validSource(field, ref); err != nil {
 				return fail(err)
@@ -443,7 +445,7 @@ func WriteDesign(w io.Writer, header, id, title, entry string, companions []stri
 
 func (y *descriptorYAML) setSources(src Sources) {
 	y.Extends = src.Extends
-	y.Profiles, y.Params, y.Symbols, y.Lib, y.Queries = src.Profiles, src.Params, src.Symbols, src.Lib, src.Queries
+	y.Profiles, y.Params, y.Symbols, y.Lib, y.Queries, y.Rules = src.Profiles, src.Params, src.Symbols, src.Lib, src.Queries, src.Rules
 }
 
 // writeDescriptor emits the optional comment header then the marshalled document.

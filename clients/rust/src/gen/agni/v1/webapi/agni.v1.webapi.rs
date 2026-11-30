@@ -110,6 +110,13 @@ pub struct AnalysisConfig {
     /// than leaving a set out.
     #[prost(string, repeated, tag="14")]
     pub query_set_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+    /// issue 1713). Each `<name>.yaml` file is one rule: a match goal, the subject it names, a message,
+    /// and optionally a domain goal that states the rule's considered set. The rules compile against
+    /// the run's vocabulary, the project's library included, and join the catalog beside the built-in
+    /// rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+    #[prost(string, repeated, tag="15")]
+    pub rule_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// library_modules are derived-relation modules sent as VALUES (agni issue 788). They serve a
     /// caller whose modules live with it rather than on the server, such as a script calling a shared
     /// server, a generated client's CLI transport, the viewer trying a module, or an embedder. They

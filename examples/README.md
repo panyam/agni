@@ -52,6 +52,14 @@ site tutorials run against it, and you can copy it as a starting point for your 
 
 It is not a Go module and has no `main.go`. Drive it with `make review` from inside the folder.
 
+## `rule-authoring/`, also off the ladder
+
+[`rule-authoring/`](rule-authoring/) is a project that writes its own check rules in Datalog, one per
+file under `rules/`, and `agni check` runs them beside the built-in rules. It holds three rules the
+catalog lacks: a capacitor-per-power-pin ratio, a regulator's output capacitance against its
+datasheet, and a clamp between a connector and the part behind it. The last one waits on a path
+question the language cannot ask yet. `make exercise-rules` at the repo root runs all three.
+
 ## Client examples, also off the ladder
 
 These are scripts over the Python client (`clients/python`) rather than Go walkthroughs, because their

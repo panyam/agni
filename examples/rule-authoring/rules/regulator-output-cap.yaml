@@ -1,0 +1,18 @@
+# A per-part-type question: each regulator's output capacitance meets its datasheet minimum.
+name: regulator-output-cap
+severity: error
+summary: A regulator's output rail carries less capacitance than its datasheet asks for.
+impact: A regulator below its minimum output capacitance can oscillate or overshoot on a load step.
+remedy: Add capacitance on the output rail up to the datasheet minimum, counting derating.
+kind: component
+match: |
+  out_cap(?u, ?n, ?f) :- component.class(?u, "regulator"), pin.name(?u, ?p, "VOUT"), pin.net(?u, ?p, ?n), ?f = sum(?v) : { component.net(?c, ?n), component.class(?c, "capacitor"), component.value(?c, ?v), num.unit(?v, "F") };
+  need(?u, ?n, ?f, ?min) :- out_cap(?u, ?n, ?f), component.mpn(?u, ?m), param.range(?m, "COUT", "recommended_operating", ?min, _);
+  need(?u, ?n, ?f, ?min), ?f < ?min => ?u, ?n, ?f, ?min
+subject: u
+message: "{u}'s output {n} carries less capacitance than the datasheet minimum of {min} F"
+domain: |
+  need(?u, ?n, ?f, ?min) => ?u, ?n, ?f, ?min
+witness: "{u}'s output {n} carries at least the datasheet minimum of {min} F"
+context:
+  - {var: n, kind: net, role: output rail}

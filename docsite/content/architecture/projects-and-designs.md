@@ -93,8 +93,8 @@ A naming vocabulary, checklists and intent are sections of a descriptor. `conven
 files, comes back from the parse holding only its name. The store fills its areas, since only the
 store can read the descriptor's folder, and every item file joins the descriptor's cache
 dependencies (agni issue 1812). The descriptor NAMES the files for interface
-profiles, seeded parameters, symbol libraries, derived relations and query sets, under `profiles`,
-`params`, `symbols`, `lib` and `queries`. Each is a list of paths relative to the descriptor or
+profiles, seeded parameters, symbol libraries, derived relations, query sets and check rules, under
+`profiles`, `params`, `symbols`, `lib`, `queries` and `rules`. Each is a list of paths relative to the descriptor or
 `mount://` URIs, and each path is a file or a directory of them.
 
 **Nothing is found by its folder's name.** Until agni issue 1136 those five were directories
@@ -641,6 +641,14 @@ schematic with every externally-symboled part missing.
 broken profile or library cannot hide a project's sets. The viewer's Sets menu and `agni query --set
 <name>` both read that list. A set file that does not parse fails the listing and names the file,
 since leaving it out would read as the project keeping no such set.
+
+**A project's own check rules resolve through the same edge and join the catalog** (agni issue
+1713). `rules/` holds one rule per `.yaml` file, written in Datalog, and travels as `rule_uris`. The
+config resolver parses them into `ResolvedConfig.Rules`, and `Overlay.Catalog` compiles them against
+`Overlay.Registry`, so a rule can call the project's library. They run as `<project>/<rule>`. A
+file that does not parse, or a rule that does not compile, fails the run naming the file, since
+leaving it out would read as a clean check. [Authoring a check
+rule](../../build/check-rule/#a-projects-own-rules) is the guide.
 
 **A project's own library of derived relations resolves through the same edge** (agni issue 773). A
 descriptor's `lib` paths travel as `library_uris`, and the config resolver reads them into module

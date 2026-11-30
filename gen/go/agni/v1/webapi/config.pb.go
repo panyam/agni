@@ -124,6 +124,12 @@ type AnalysisConfig struct {
 	// no run answers differently for having them. A file that does not parse fails the listing rather
 	// than leaving a set out.
 	QuerySetUris []string `protobuf:"bytes,14,rep,name=query_set_uris,json=querySetUris,proto3" json:"query_set_uris,omitempty"`
+	// rule_uris are files or directories of the project's own check rules, written in Datalog (agni
+	// issue 1713). Each `<name>.yaml` file is one rule: a match goal, the subject it names, a message,
+	// and optionally a domain goal that states the rule's considered set. The rules compile against
+	// the run's vocabulary, the project's library included, and join the catalog beside the built-in
+	// rules. A file that does not parse or compile fails the run rather than leaving its rule out.
+	RuleUris []string `protobuf:"bytes,15,rep,name=rule_uris,json=ruleUris,proto3" json:"rule_uris,omitempty"`
 	// library_modules are derived-relation modules sent as VALUES (agni issue 788). They serve a
 	// caller whose modules live with it rather than on the server, such as a script calling a shared
 	// server, a generated client's CLI transport, the viewer trying a module, or an embedder. They
@@ -227,6 +233,13 @@ func (x *AnalysisConfig) GetLibraryUris() []string {
 func (x *AnalysisConfig) GetQuerySetUris() []string {
 	if x != nil {
 		return x.QuerySetUris
+	}
+	return nil
+}
+
+func (x *AnalysisConfig) GetRuleUris() []string {
+	if x != nil {
+		return x.RuleUris
 	}
 	return nil
 }
@@ -461,7 +474,7 @@ var File_agni_v1_webapi_config_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_config_proto_rawDesc = "" +
 	"\n" +
-	"\x1bagni/v1/webapi/config.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x1bagni/v1/config/intent.proto\x1a\x1bagni/v1/config/naming.proto\"\xb3\x05\n" +
+	"\x1bagni/v1/webapi/config.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x1bagni/v1/config/intent.proto\x1a\x1bagni/v1/config/naming.proto\"\xd0\x05\n" +
 	"\x0eAnalysisConfig\x12B\n" +
 	"\vconventions\x18\x01 \x01(\v2 .agni.v1.config.NamingConventionR\vconventions\x12!\n" +
 	"\fprofile_uris\x18\x03 \x03(\tR\vprofileUris\x12\x1d\n" +
@@ -474,7 +487,8 @@ const file_agni_v1_webapi_config_proto_rawDesc = "" +
 	"\aextends\x18\a \x01(\tR\aextends\x12(\n" +
 	"\x10symbol_path_uris\x18\b \x03(\tR\x0esymbolPathUris\x12!\n" +
 	"\flibrary_uris\x18\t \x03(\tR\vlibraryUris\x12$\n" +
-	"\x0equery_set_uris\x18\x0e \x03(\tR\fquerySetUris\x12F\n" +
+	"\x0equery_set_uris\x18\x0e \x03(\tR\fquerySetUris\x12\x1b\n" +
+	"\trule_uris\x18\x0f \x03(\tR\bruleUris\x12F\n" +
 	"\x0flibrary_modules\x18\n" +
 	" \x03(\v2\x1d.agni.v1.webapi.LibraryModuleR\x0elibraryModules\x12R\n" +
 	"\flibrary_docs\x18\v \x03(\v2/.agni.v1.webapi.AnalysisConfig.LibraryDocsEntryR\vlibraryDocs\x1a>\n" +

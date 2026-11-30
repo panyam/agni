@@ -40,6 +40,8 @@ component.probed_one	arg2=unprobed	kind="net"	kindVar=""	ref=-
 component.two_terminal	arg0=r	kind="component"	kindVar=""	ref=-
 component.two_terminal	arg1=a	kind="net"	kindVar=""	ref=-
 component.two_terminal	arg2=b	kind="net"	kindVar=""	ref=-
+component.value	arg0=ref_des	kind="component"	kindVar=""	ref=-
+component.value	arg1=value	kind=""	kindVar=""	ref=-
 design.has_named_rails	arg0=present	kind=""	kindVar=""	ref=-
 design.has_nc_channel	arg0=present	kind=""	kindVar=""	ref=-
 design.has_netclass	arg0=present	kind=""	kindVar=""	ref=-

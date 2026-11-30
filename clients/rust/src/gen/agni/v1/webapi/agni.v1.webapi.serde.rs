@@ -586,6 +586,9 @@ impl serde::Serialize for AnalysisConfig {
         if !self.query_set_uris.is_empty() {
             len += 1;
         }
+        if !self.rule_uris.is_empty() {
+            len += 1;
+        }
         if !self.library_modules.is_empty() {
             len += 1;
         }
@@ -620,6 +623,9 @@ impl serde::Serialize for AnalysisConfig {
         if !self.query_set_uris.is_empty() {
             struct_ser.serialize_field("querySetUris", &self.query_set_uris)?;
         }
+        if !self.rule_uris.is_empty() {
+            struct_ser.serialize_field("ruleUris", &self.rule_uris)?;
+        }
         if !self.library_modules.is_empty() {
             struct_ser.serialize_field("libraryModules", &self.library_modules)?;
         }
@@ -650,6 +656,8 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
             "libraryUris",
             "query_set_uris",
             "querySetUris",
+            "rule_uris",
+            "ruleUris",
             "library_modules",
             "libraryModules",
             "library_docs",
@@ -667,6 +675,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
             SymbolPathUris,
             LibraryUris,
             QuerySetUris,
+            RuleUris,
             LibraryModules,
             LibraryDocs,
         }
@@ -699,6 +708,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                             "symbolPathUris" | "symbol_path_uris" => Ok(GeneratedField::SymbolPathUris),
                             "libraryUris" | "library_uris" => Ok(GeneratedField::LibraryUris),
                             "querySetUris" | "query_set_uris" => Ok(GeneratedField::QuerySetUris),
+                            "ruleUris" | "rule_uris" => Ok(GeneratedField::RuleUris),
                             "libraryModules" | "library_modules" => Ok(GeneratedField::LibraryModules),
                             "libraryDocs" | "library_docs" => Ok(GeneratedField::LibraryDocs),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
@@ -729,6 +739,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                 let mut symbol_path_uris__ = None;
                 let mut library_uris__ = None;
                 let mut query_set_uris__ = None;
+                let mut rule_uris__ = None;
                 let mut library_modules__ = None;
                 let mut library_docs__ = None;
                 while let Some(k) = map_.next_key()? {
@@ -787,6 +798,12 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                             }
                             query_set_uris__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::RuleUris => {
+                            if rule_uris__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ruleUris"));
+                            }
+                            rule_uris__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::LibraryModules => {
                             if library_modules__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("libraryModules"));
@@ -813,6 +830,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                     symbol_path_uris: symbol_path_uris__.unwrap_or_default(),
                     library_uris: library_uris__.unwrap_or_default(),
                     query_set_uris: query_set_uris__.unwrap_or_default(),
+                    rule_uris: rule_uris__.unwrap_or_default(),
                     library_modules: library_modules__.unwrap_or_default(),
                     library_docs: library_docs__.unwrap_or_default(),
                 })

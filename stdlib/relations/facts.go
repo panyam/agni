@@ -152,6 +152,7 @@ const (
 	// component.exposed_connector and net.supply_rail project two Model answers a circuit shape in
 	// stdlib/lib reads, so the shape and its Go twin decide alike (agni issue 1956).
 	RelExposedConnector = "component.exposed_connector" // component.exposed_connector(ref_des): a connector the intent does not declare internal. doc: facts/docs/component.exposed_connector.md
+	RelComponentValue   = "component.value"             // component.value(ref_des, value): the part's value as a number in its SI base unit. doc: facts/docs/component.value.md
 	RelNetSupplyRail    = "net.supply_rail"             // net.supply_rail(net): a rail that is no regulator internal (Model.IsRailNet). doc: facts/docs/net.supply_rail.md
 
 	// Derived net properties (WS3-088) say what the DESIGN does, for comparing against an intent
@@ -262,6 +263,7 @@ var modelTiers = []struct {
 		componentAttrFacts,
 		componentClassFacts,
 		componentDNPFacts,
+		componentValueFacts,
 		netGroundFacts,
 		netExternalFacts,
 		netNoConnectFacts,
@@ -1187,6 +1189,24 @@ func netBusLikeFacts(m check.Model) []facts.Row {
 		if check.IsBusLike(m, n) {
 			out = append(out, facts.Row{Relation: RelNetBusLike, Subject: n.Name, Cites: cite(irCite(n.Prov))})
 		}
+	}
+	return out
+}
+
+// componentValueFacts emits component.value(ref, value) for each part whose value ingestion read as
+// a number, in its unit's SI base, so a 22uF capacitor's value is 2.2e-05 F (agni issue 1713). It
+// reads the same ir.Quantity check.ComponentValue does. A bare number with no unit is left out,
+// since nothing says what it measures.
+func componentValueFacts(m check.Model) []facts.Row {
+	var out []facts.Row
+	for _, c := range m.Components() {
+		q := c.GetValue()
+		if q == nil || q.Value == nil || q.GetUnit() == "" {
+			continue
+		}
+		v, unit := q.GetValue(), q.GetUnit()
+		vv := v
+		out = append(out, facts.Row{Relation: RelComponentValue, Subject: c.RefDes, Value: fmt.Sprintf("%g%s", v, unit), Num: &vv, BaseUnit: unit, Cites: cite(irCite(c.Prov))})
 	}
 	return out
 }

@@ -616,6 +616,50 @@ names the issue when agni is wrong. It names none when the two tools scope the r
 as when unconnected-pin leaves a pin with a dangling wire to single-pin-net. A line that matches
 nothing fails, the same ratchet as the audit rows.
 
+## A project's own rules
+
+A shipped rule is Go or a Spec in this repo. A project can also write its own rule in Datalog,
+with no Go, and `agni check` runs it beside the built-in rules (agni issue 1713). Each file in the
+project's `rules/` folder is one rule, and `project.yaml` lists the folder under `rules:`.
+`examples/rule-authoring` holds three such rules, and `make exercise-rules` runs them.
+
+```yaml
+name: caps-per-power-pin
+severity: warning
+summary: A supply rail carries fewer capacitors than the IC power pins it feeds.
+kind: net
+match: |
+  power_pin(?n, ?pin) :- net.supply_rail(?n), pin.net(?u, ?p, ?n), pin.role(?u, ?p, "power"), component.class(?u, "ic"), str.concat(?u, ".", ?up), str.concat(?up, ?p, ?pin);
+  pins(?n, ?k) :- power_pin(?n, _), ?k = count(distinct ?pin) : { power_pin(?n, ?pin) };
+  caps(?n, ?c) :- pins(?n, _), ?c = count(distinct ?r) : { component.net(?r, ?n), component.class(?r, "capacitor") };
+  short(?n, ?c, ?k) :- pins(?n, ?k), caps(?n, ?c), ?c < ?k;
+  short(?n, ?c, ?k) => ?n, ?c, ?k
+subject: n
+message: "{n} carries {c} capacitors for {k} IC power pins"
+domain: |
+  pins(?n, ?k), caps(?n, ?c) => ?n, ?c, ?k
+witness: "{n} carries {c} capacitors for {k} IC power pins"
+```
+
+The `match` goal's rows are the subjects that fail, and `subject` names the variable that binds one.
+The `domain` goal's rows are every subject the rule looked at, so the rule says what it looked at,
+as the section above asks. A subject in the domain and not in the match passes, with the `witness`
+as its statement. The domain sees the clauses written ahead of the match's goal, so a helper
+relation is written once. A rule with no domain reports failures only. `kind` is `net`, `component`
+or `pin`, and a pin rule names its pin variable in `pin`. `context` lists further variables the
+message names, each with its kind and role.
+
+The rule runs under the project's name, so this one reads `rule-authoring/caps-per-power-pin`. It can
+call the project's `lib/` members and the shipped library, and `component.value` gives a part's value
+as a number in its SI base unit. A file that does not parse, or a rule that reads a relation nothing
+defines, fails the run and names the file. So a rule the language cannot say yet stays out of
+`rules/`, as `examples/rule-authoring/rules-pending/` keeps one waiting on a path question (agni
+issue 374). `agni query --why-not` shows which clause stopped a match that should have held.
+
+Two kinds of rule are still out of reach. A subject is a net, a part or a pin, so a ratio over the
+whole design is asked per rail (agni issue 370). A path question has no way to say a part lies on
+the path a walk took (agni issue 374).
+
 ## Ship it
 
 The PR carries the reviewer's guide, the hardware-context primer, the before/after transcript, and a
