@@ -73,11 +73,21 @@ spec:
               mountPath: /etc/agni/serve.yaml
               subPath: serve.yaml
               readOnly: true
+            {{- if (.Values.brand | default dict).logoConfigMap }}
+            - name: brand
+              mountPath: /etc/agni/brand
+              readOnly: true
+            {{- end }}
           {{- with .Values.resources }}
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
       volumes:
+        {{- with (.Values.brand | default dict).logoConfigMap }}
+        - name: brand
+          configMap:
+            name: {{ . }}
+        {{- end }}
         - name: data
           {{- if .Values.persistence.enabled }}
           persistentVolumeClaim:

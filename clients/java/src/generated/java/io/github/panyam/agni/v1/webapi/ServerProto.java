@@ -46,17 +46,17 @@ public final class ServerProto extends com.google.protobuf.GeneratedFile {
   static {
     java.lang.String[] descriptorData = {
       "\n\033agni/v1/webapi/server.proto\022\016agni.v1.w" +
-      "ebapi\"\026\n\024GetServerInfoRequest\"T\n\nServerI" +
+      "ebapi\"\026\n\024GetServerInfoRequest\"j\n\nServerI" +
       "nfo\022\030\n\007version\030\001 \001(\tR\007version\022\020\n\003api\030\002 \001" +
-      "(\tR\003api\022\032\n\010features\030\003 \003(\tR\010features2b\n\rS" +
-      "erverService\022Q\n\rGetServerInfo\022$.agni.v1." +
-      "webapi.GetServerInfoRequest\032\032.agni.v1.we" +
-      "bapi.ServerInfoB\266\001\n\037io.github.panyam.agn" +
-      "i.v1.webapiB\013ServerProtoP\001Z,github.com/p" +
-      "anyam/agni/gen/go/agni/v1/webapi\242\002\003AVW\252\002" +
-      "\016Agni.V1.Webapi\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\" +
-      "V1\\Webapi\\GPBMetadata\352\002\020Agni::V1::Webapi" +
-      "b\006proto3"
+      "(\tR\003api\022\032\n\010features\030\003 \003(\tR\010features\022\024\n\005b" +
+      "rand\030\004 \001(\tR\005brand2b\n\rServerService\022Q\n\rGe" +
+      "tServerInfo\022$.agni.v1.webapi.GetServerIn" +
+      "foRequest\032\032.agni.v1.webapi.ServerInfoB\266\001" +
+      "\n\037io.github.panyam.agni.v1.webapiB\013Serve" +
+      "rProtoP\001Z,github.com/panyam/agni/gen/go/" +
+      "agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016" +
+      "Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMetad" +
+      "ata\352\002\020Agni::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -73,7 +73,7 @@ public final class ServerProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_ServerInfo_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_ServerInfo_descriptor,
-        new java.lang.String[] { "Version", "Api", "Features", });
+        new java.lang.String[] { "Version", "Api", "Features", "Brand", });
     descriptor.resolveAllFeaturesImmutable();
   }
 

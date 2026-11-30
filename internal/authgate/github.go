@@ -204,7 +204,7 @@ func (s *githubSignIns) signedIn(_, _ string, tok *oauth2.Token, info map[string
 		if err != nil {
 			msg = err.Error()
 		}
-		_ = signInPage.Execute(w, signInView{Next: "/", Error: msg, GitHub: true})
+		_ = signInPage.Execute(w, g.branded(signInView{Next: "/", Error: msg, GitHub: true}))
 		return
 	}
 	next := "/"

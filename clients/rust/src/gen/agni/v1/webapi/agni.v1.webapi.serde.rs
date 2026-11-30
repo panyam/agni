@@ -28018,6 +28018,9 @@ impl serde::Serialize for ServerInfo {
         if !self.features.is_empty() {
             len += 1;
         }
+        if !self.brand.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.ServerInfo", len)?;
         if !self.version.is_empty() {
             struct_ser.serialize_field("version", &self.version)?;
@@ -28027,6 +28030,9 @@ impl serde::Serialize for ServerInfo {
         }
         if !self.features.is_empty() {
             struct_ser.serialize_field("features", &self.features)?;
+        }
+        if !self.brand.is_empty() {
+            struct_ser.serialize_field("brand", &self.brand)?;
         }
         struct_ser.end()
     }
@@ -28041,6 +28047,7 @@ impl<'de> serde::Deserialize<'de> for ServerInfo {
             "version",
             "api",
             "features",
+            "brand",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -28048,6 +28055,7 @@ impl<'de> serde::Deserialize<'de> for ServerInfo {
             Version,
             Api,
             Features,
+            Brand,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -28072,6 +28080,7 @@ impl<'de> serde::Deserialize<'de> for ServerInfo {
                             "version" => Ok(GeneratedField::Version),
                             "api" => Ok(GeneratedField::Api),
                             "features" => Ok(GeneratedField::Features),
+                            "brand" => Ok(GeneratedField::Brand),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -28094,6 +28103,7 @@ impl<'de> serde::Deserialize<'de> for ServerInfo {
                 let mut version__ = None;
                 let mut api__ = None;
                 let mut features__ = None;
+                let mut brand__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Version => {
@@ -28114,12 +28124,19 @@ impl<'de> serde::Deserialize<'de> for ServerInfo {
                             }
                             features__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Brand => {
+                            if brand__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("brand"));
+                            }
+                            brand__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(ServerInfo {
                     version: version__.unwrap_or_default(),
                     api: api__.unwrap_or_default(),
                     features: features__.unwrap_or_default(),
+                    brand: brand__.unwrap_or_default(),
                 })
             }
         }

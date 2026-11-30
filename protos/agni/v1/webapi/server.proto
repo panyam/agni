@@ -29,4 +29,8 @@ message ServerInfo {
   // A client tests for a name rather than comparing versions, so a feature can be turned off by
   // configuration without a client mistaking the host's age.
   repeated string features = 3;
+  // brand is what the host calls itself on its pages and in its reports, such as "Acme EDA" (agni
+  // issue 1988). Empty is agni's own name. A client that renders a page itself for this host, as
+  // `agni query --remote --format html` does, titles the page with it.
+  string brand = 4;
 }

@@ -6,11 +6,11 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"strings"
 	"sync"
 	"sync/atomic"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/facts"
 	"github.com/panyam/agni/core/mesh"
@@ -20,6 +20,7 @@ import (
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/readers/formats"
+	"github.com/panyam/goapplib/storage/mounts"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -45,9 +46,12 @@ import (
 // every mount change, and that drops its in-memory entries. The parse, the derived design, the
 // drawing and the board are also kept in a BlobStore that outlives the worker (see Persist).
 type DesignCache struct {
-	mu       sync.Mutex
-	max      int
-	entries  map[string]*cacheEntry
+	mu      sync.Mutex
+	max     int
+	entries map[string]*cacheEntry
+	// bud bounds the bytes the entries hold, by estimate, and nil bounds none (agni issue 1972).
+	// Several caches may share one (see ShareBudget).
+	bud      *byteBudget
 	tick     uint64
 	hits     atomic.Int64
 	misses   atomic.Int64
@@ -86,6 +90,9 @@ type cacheEntry struct {
 	used    uint64
 	// persisted is whether the persistent tier holds this value, restored from it or written to it.
 	persisted bool
+	// bytes is what the value holds in memory, by estimate (see heapBytes). It counts toward the
+	// cache's held bytes once the value is ready.
+	bytes int64
 }
 
 // NewDesignCache keeps at most max entries, evicting the least recently used. Each layer's entry
@@ -111,6 +118,123 @@ func (c *DesignCache) Persist(store BlobStore, check FingerprintCheck, version s
 	}
 	return c
 }
+
+// byteBudget is a byte bound one or more caches share (agni issue 1972). held is what their kept
+// entries hold, and reserved is what reads admitted and still running expect to hold. A cache's mu
+// is taken before the budget's, never after.
+type byteBudget struct {
+	mu       sync.Mutex
+	limit    int64
+	held     int64
+	reserved int64
+}
+
+// over reports whether the budget's entries and reservations are past its limit.
+func (b *byteBudget) over() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.held+b.reserved > b.limit
+}
+
+// add counts n more held bytes, or fewer when n is negative.
+func (b *byteBudget) add(n int64) {
+	b.mu.Lock()
+	b.held += n
+	b.mu.Unlock()
+}
+
+// WithBudget bounds the bytes the cache's entries hold, by estimate, and returns c (agni issue 1972).
+// The cache evicts the least recently used entries past it, as it does past its count. A read the
+// budget cannot fit is refused with ErrResourceExhausted before it runs (see Admit). bytes <= 0
+// bounds nothing.
+func (c *DesignCache) WithBudget(bytes int64) *DesignCache {
+	if c == nil {
+		return c
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.bud = nil
+	if bytes > 0 {
+		c.bud = &byteBudget{limit: bytes}
+		for _, e := range c.entries {
+			c.bud.held += e.bytes
+		}
+	}
+	return c
+}
+
+// ShareBudget makes c count against other's byte budget and returns c. A server keeps a cache for
+// each design a client sent as files, and those reads count against the same budget as the ones it
+// serves from its mounts. Each cache evicts only its own entries. Nil, or a cache with no budget,
+// leaves c unbounded.
+func (c *DesignCache) ShareBudget(other *DesignCache) *DesignCache {
+	if c == nil || other == nil {
+		return c
+	}
+	other.mu.Lock()
+	bud := other.bud
+	other.mu.Unlock()
+	c.mu.Lock()
+	c.bud = bud
+	c.mu.Unlock()
+	return c
+}
+
+// budget is c's byte budget, or nil.
+func (c *DesignCache) budget() *byteBudget {
+	if c == nil {
+		return nil
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.bud
+}
+
+// Held reports the bytes held by estimate under the cache's budget, across every cache sharing it,
+// and the budget, for a log line or a test.
+func (c *DesignCache) Held() (held, budget int64) {
+	b := c.budget()
+	if b == nil {
+		return 0, 0
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.held, b.limit
+}
+
+// Admit reserves room for a read expected to hold need bytes, and returns the release to call once
+// the read is done and its entry counts for itself. It evicts the least recently used entries to make
+// the room. A read larger than the budget, less what other running reads have reserved, is refused
+// with ErrResourceExhausted, so one large design is refused rather than taking the process down. With
+// no budget, or nothing to estimate, it admits every read.
+func (c *DesignCache) Admit(need int64, what string) (func(), error) {
+	b := c.budget()
+	if b == nil || need <= 0 {
+		return func() {}, nil
+	}
+	b.mu.Lock()
+	if free := b.limit - b.reserved; need > free {
+		b.mu.Unlock()
+		return nil, fmt.Errorf("%w: %s needs about %d MB, and this server has %d MB of its %d MB design budget free (--design-cache-bytes)",
+			ErrResourceExhausted, what, mb(need), mb(max(free, 0)), mb(b.limit))
+	}
+	b.reserved += need
+	b.mu.Unlock()
+	c.mu.Lock()
+	c.evictLocked("")
+	c.mu.Unlock()
+	var once sync.Once
+	return func() {
+		once.Do(func() {
+			b.mu.Lock()
+			b.reserved -= need
+			b.mu.Unlock()
+		})
+	}, nil
+}
+
+// mb is n bytes in whole megabytes, rounded up.
+func mb(n int64) int64 { return (n + 1<<20 - 1) >> 20 }
 
 // AfterLoad runs loaded after each layer the cache reads, builds or restores, before the value is
 // served. The browser engine passes runtime.GC (agni issue 1000). Wasm memory never shrinks, so the
@@ -209,9 +333,7 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 			}
 			// Stale, or the build failed: drop it, unless someone already replaced it, and go again.
 			c.mu.Lock()
-			if c.entries[key] == e {
-				delete(c.entries, key)
-			}
+			c.removeLocked(key, e)
 			c.mu.Unlock()
 			if e.err != nil {
 				// A build that stopped because ITS caller went away says nothing about the read, so a
@@ -229,7 +351,7 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 		c.tick++
 		e.used = c.tick
 		c.entries[key] = e
-		c.evictLocked()
+		c.evictLocked(key)
 		c.mu.Unlock()
 
 		// The build runs under the caller's context, so a cancelled request stops it. The entry it
@@ -262,15 +384,22 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 			// Nothing recorded, so nothing could say when this went stale. Serve it to this caller
 			// alone.
 			c.mu.Lock()
-			if c.entries[key] == e {
-				delete(c.entries, key)
-			}
+			c.removeLocked(key, e)
 			c.mu.Unlock()
 		}
 		if e.err != nil {
 			c.mu.Lock()
-			if c.entries[key] == e {
-				delete(c.entries, key)
+			c.removeLocked(key, e)
+			c.mu.Unlock()
+		}
+		if e.err == nil && c.budget() != nil {
+			// The entry counts for itself from here. The read's reservation is released by its caller.
+			n := heapBytes(e.val)
+			c.mu.Lock()
+			if c.entries[key] == e && c.bud != nil {
+				e.bytes = n
+				c.bud.add(n)
+				c.evictLocked(key)
 			}
 			c.mu.Unlock()
 		}
@@ -384,17 +513,81 @@ var (
 	boardCodec    = &protoCodec{empty: func() proto.Message { return &geom.BoardGeometry{} }}
 )
 
-func (c *DesignCache) evictLocked() {
-	for len(c.entries) > c.max {
+// evictLocked drops the least recently used entries past the cache's count, and past its budget less
+// what running reads have reserved. It never drops keep, the entry just added or built.
+func (c *DesignCache) evictLocked(keep string) {
+	for {
+		byCount := len(c.entries) > c.max
+		if !byCount && (c.bud == nil || !c.bud.over()) {
+			return
+		}
 		var oldest string
 		var at uint64
 		for k, e := range c.entries {
+			// Past the budget alone, only an entry that holds bytes frees any. A read still running
+			// holds none yet, and dropping it would only make its waiters read again.
+			if k == keep || (!byCount && e.bytes == 0) {
+				continue
+			}
 			if oldest == "" || e.used < at {
 				oldest, at = k, e.used
 			}
 		}
-		delete(c.entries, oldest)
+		if oldest == "" {
+			return
+		}
+		c.removeLocked(oldest, c.entries[oldest])
 	}
+}
+
+// grow counts n more bytes toward key's entry while it still holds v, and evicts past the budget. A
+// fact base built on a kept model calls it, since the base is built after the entry was sized.
+func (c *DesignCache) grow(key string, v any, n int64) {
+	if n <= 0 {
+		return
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	e := c.entries[key]
+	if e == nil || e.val != v || e.bytes == 0 || c.bud == nil {
+		return
+	}
+	e.bytes += n
+	c.bud.add(n)
+	c.evictLocked(key)
+}
+
+// removeLocked drops e from the cache when it is still key's entry.
+func (c *DesignCache) removeLocked(key string, e *cacheEntry) {
+	if c.entries[key] != e {
+		return
+	}
+	delete(c.entries, key)
+	if c.bud != nil && e.bytes != 0 {
+		c.bud.add(-e.bytes)
+	}
+}
+
+// The heap a kept value holds, as a multiple of what the value measures (agni issue 1972). Measured
+// on Glasgow revC3 and the Jetson baseboard, a design or board held 3 to 5.5 times its proto.Size, and
+// a model held 5.6 to 6 times its design's and board's proto.Size together.
+const (
+	protoHeapFactor = 5
+	modelHeapFactor = 6
+	// factbaseHeapFactor is a fact base over the default relations, which held 2.44 and 2.47 times
+	// its model's design and board on the same two boards.
+	factbaseHeapFactor = 3
+)
+
+// heapBytes estimates what v holds in memory. A model records its own estimate when it is built.
+func heapBytes(v any) int64 {
+	switch v := v.(type) {
+	case proto.Message:
+		return protoHeapFactor * int64(proto.Size(v))
+	case interface{ heapBytes() int64 }:
+		return v.heapBytes()
+	}
+	return 0
 }
 
 // cacheKey joins a key's parts. The separator is a byte no URI or identity carries.
@@ -419,6 +612,29 @@ type CacheableLoader interface {
 	Loader
 	ReviewLoader
 	ConventionLoader
+}
+
+// An InputSizer says how many bytes a read of uri takes in, before it runs (agni issue 1972). A
+// CachingLoader whose cache has a budget asks the loader it wraps, and refuses a read whose input
+// alone is past the budget. A host implements it over its own files, since this package opens none.
+// An error, or a loader that does not implement it, admits the read unmeasured.
+type InputSizer interface {
+	InputBytes(ctx context.Context, uri mounts.URI) (int64, error)
+}
+
+// admitInput reserves room in l's cache for a read of uri, sized by its input (see InputSizer). A
+// parsed design or board held 0.3 to 2.4 times its file's size on Glasgow and the Jetson baseboard,
+// so the input's own size is the estimate.
+func (l *CachingLoader) admitInput(ctx context.Context, uri mounts.URI) (func(), error) {
+	sz, ok := l.CacheableLoader.(InputSizer)
+	if !ok || l.cache.budget() == nil {
+		return func() {}, nil
+	}
+	n, err := sz.InputBytes(ctx, uri)
+	if err != nil {
+		return func() {}, nil
+	}
+	return l.cache.Admit(n, "reading "+uri.String())
 }
 
 // CachingLoader is a host's loader with its design, drawing and board reads kept in a DesignCache.
@@ -495,6 +711,11 @@ func (l *CachingLoader) parse(ctx context.Context, uri mounts.URI, symbolPaths [
 	}
 	key := cacheKey(parts...)
 	v, err := l.cache.getPersisted(ctx, key, designCodec, func(ctx context.Context) (any, error) {
+		release, err := l.admitInput(ctx, uri)
+		if err != nil {
+			return nil, err
+		}
+		defer release()
 		opts := []ReadOption{withParseOnly()}
 		if len(symbolPaths) > 0 {
 			opts = append(opts, WithSymbolPaths(symbolPaths))
@@ -546,6 +767,11 @@ func (l *CachingLoader) Board(ctx context.Context, uri mounts.URI) (*geom.BoardG
 		return l.CacheableLoader.Board(ctx, uri)
 	}
 	v, err := l.cache.getPersisted(ctx, key, boardCodec, func(ctx context.Context) (any, error) {
+		release, err := l.admitInput(ctx, uri)
+		if err != nil {
+			return nil, err
+		}
+		defer release()
 		return l.CacheableLoader.Board(ctx, uri)
 	})
 	if err != nil || v == nil {
@@ -592,6 +818,28 @@ func (l *CachingLoader) key(kind, what string, opts []ReadOption) (bool, string)
 	return true, cacheKey(kind, what, id)
 }
 
+// modelNeed estimates what a model of uri holds, from its design and board as the loader reads them
+// (agni issue 1972). The model holds a copy of each and its indexes over them. Both reads are kept,
+// so the model's own read of them hits the cache. With no budget it reads nothing and returns 0.
+func modelNeed(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI, board BoardTier, opts []ReadOption) (int64, error) {
+	if cacheOf(loader).budget() == nil {
+		return 0, nil
+	}
+	d, err := loader.Design(ctx, uri, opts...)
+	if err != nil {
+		return 0, ClassifyLoadErr(err)
+	}
+	size := proto.Size(d)
+	if board == ReadBoard {
+		bg, err := loader.Board(ctx, boardReadURI(uri, boardURI))
+		if err != nil {
+			return 0, ClassifyLoadErr(err)
+		}
+		size += proto.Size(bg)
+	}
+	return modelHeapFactor * int64(size), nil
+}
+
 // cacheOf is the DesignCache a service's loader reads through, or nil.
 func cacheOf(l any) *DesignCache {
 	if c, ok := l.(interface{ Cache() *DesignCache }); ok {
@@ -610,7 +858,19 @@ type builtModel struct {
 	// overlay finds it. Only a kept entry stores rule results.
 	kept    bool
 	results ruleResults
+	// bytes is what the model holds by estimate, recorded when it was built (agni issue 1972).
+	bytes int64
+	// source is the proto size of the design and board the model was built from. A fact base built
+	// on the model later is sized from it.
+	source int64
+	// grow counts a fact base's bytes toward the cache entry that keeps the model. Nil for a model
+	// no cache keeps, and while the budget is off.
+	grow func(int64)
 }
+
+// heapBytes is the model's estimate when it was built, for the cache's budget. Each fact base built
+// on it later grows its entry through grow.
+func (b *builtModel) heapBytes() int64 { return b.bytes }
 
 // baseFor returns base. When it builds one, it times the projection as the request's "factbase"
 // stage.
@@ -623,6 +883,9 @@ func (b *builtModel) baseFor(ctx context.Context, reg *facts.Registry) *query.Ba
 	defer timing.Begin(ctx, "factbase")()
 	qb := query.NewBaseFrom(reg, b.model)
 	b.bases[reg] = qb
+	if b.grow != nil {
+		b.grow(factbaseHeapFactor * b.source)
+	}
 	return qb
 }
 
@@ -674,14 +937,29 @@ func buildModelEntry(ctx context.Context, loader ModelLoader, uri, boardURI moun
 		key = cacheKey("model", uri.String(), "", id, "noboard")
 	}
 	v, err := c.get(ctx, key, func(ctx context.Context) (any, error) {
+		need, err := modelNeed(ctx, loader, uri, boardURI, board, opts)
+		if err != nil {
+			return nil, err
+		}
+		release, err := c.Admit(need, "building the model of "+uri.String())
+		if err != nil {
+			return nil, err
+		}
+		defer release()
 		m, err := BuildModelTier(ctx, loader, uri, boardURI, specs, board, opts...)
 		if err != nil {
 			return nil, err
 		}
-		return &builtModel{model: m, bases: map[*facts.Registry]*query.Base{}, kept: true}, nil
+		return &builtModel{model: m, bases: map[*facts.Registry]*query.Base{}, kept: true, bytes: need, source: need / modelHeapFactor}, nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return v.(*builtModel), nil
+	b := v.(*builtModel)
+	b.mu.Lock()
+	if b.grow == nil && c.budget() != nil {
+		b.grow = func(n int64) { c.grow(key, b, n) }
+	}
+	b.mu.Unlock()
+	return b, nil
 }

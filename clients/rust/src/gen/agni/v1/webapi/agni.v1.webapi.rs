@@ -4561,6 +4561,11 @@ pub struct ServerInfo {
     /// configuration without a client mistaking the host's age.
     #[prost(string, repeated, tag="3")]
     pub features: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// brand is what the host calls itself on its pages and in its reports, such as "Acme EDA" (agni
+    /// issue 1988). Empty is agni's own name. A client that renders a page itself for this host, as
+    /// `agni query --remote --format html` does, titles the page with it.
+    #[prost(string, tag="4")]
+    pub brand: ::prost::alloc::string::String,
 }
 // This file records where one request's time went (agni issue 914).
 //

@@ -61,6 +61,11 @@ services:
       # Who may read a private source with no GitHub connection of their own, from access.yaml
       # (agni issues 1889 and 1895). The workbench reads the same file.
       - --grants-file=/etc/agni/access.yaml
+      # What the pages and the sign-in page call this server, in place of Agni (agni issue 1986).
+      # Empty is Agni.
+      - --brand-name=${AGNI_BRAND_NAME:-}
+      - --brand-note=${AGNI_BRAND_NOTE:-}
+      - --brand-logo=${AGNI_BRAND_LOGO:-}
     ports:
       - "${AGNI_PORT:-8443}:8443"
     volumes:
@@ -73,6 +78,8 @@ services:
       - ${AGNI_CA_DIR:-./ca}:/etc/agni/ca:ro
       # The folder holding bootstrap.yaml, which AGNI_BOOTSTRAP names inside the container.
       - ${AGNI_BOOTSTRAP_DIR:-./bootstrap}:/etc/agni/bootstrap:ro
+      # The folder holding the logo, when AGNI_BRAND_LOGO names a file in it.
+      - ${AGNI_BRAND_DIR:-./brand}:/etc/agni/brand:ro
       # The operator's grants. The bundle ships it granting nothing.
       - ${AGNI_ACCESS_FILE:-./access.yaml}:/etc/agni/access.yaml:ro
     environment:

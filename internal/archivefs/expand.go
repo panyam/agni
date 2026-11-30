@@ -20,9 +20,10 @@ func Expand(fsys fs.FS) fs.FS {
 	return &expanded{base: fsys, open: map[string]*keptArchive{}}
 }
 
-// KeptBytes bounds what one Expand, and the host filesystem's archives, keep open. A zip or a tar
-// counts its size on disk and a 7z its expanded size, which is what each holds while kept (see
-// open). The most recently used archive is kept even when it alone is larger.
+// KeptBytes bounds what one Expand, and the host filesystem's archives, keep open. An archive read
+// through a file counts its member index, and an archive inside another counts its bytes as well,
+// which is what each holds while kept (see openAt). The most recently used archive is kept even when
+// it alone is larger.
 const KeptBytes = 256 << 20
 
 // keptBytes is KeptBytes as the caches read it. A test lowers it.
@@ -37,13 +38,14 @@ type expanded struct {
 }
 
 // keptArchive is one opened archive. fsys is nil for a file with an archive's name that did not open
-// as one.
+// as one. parent is the file system it was opened from.
 type keptArchive struct {
-	fsys fs.FS
-	held int64
-	size int64
-	mod  time.Time
-	used uint64
+	fsys   fs.FS
+	parent fs.FS
+	held   int64
+	size   int64
+	mod    time.Time
+	used   uint64
 }
 
 // Resolve walks name one element at a time and descends into each archive on the way. It returns
@@ -77,7 +79,9 @@ func (e *expanded) resolve(op, name string) (fs.FS, string, error) {
 }
 
 // archive returns the archive at name in cur, or nil when name is not a readable archive. It is
-// opened once and kept under its full path while its size and modification time hold.
+// opened once and kept under its full path while its size and modification time hold. An archive
+// inside another is kept only while the outer one is, since an outer archive read again can hold an
+// inner one of the same size and time with other bytes (agni issue 1972).
 func (e *expanded) archive(cur fs.FS, name, prefix string) fs.FS {
 	st, err := fs.Stat(cur, name)
 	if err != nil || st.IsDir() {
@@ -85,18 +89,15 @@ func (e *expanded) archive(cur fs.FS, name, prefix string) fs.FS {
 	}
 	key := path.Join(prefix, name)
 	e.mu.Lock()
-	if k := e.open[key]; k != nil && k.size == st.Size() && k.mod.Equal(st.ModTime()) {
+	// At the top, cur is the base, which may be a type no == can compare, such as fstest.MapFS.
+	if k := e.open[key]; k != nil && k.size == st.Size() && k.mod.Equal(st.ModTime()) && (prefix == "" || k.parent == cur) {
 		e.tick++
 		k.used = e.tick
 		e.mu.Unlock()
 		return k.fsys
 	}
 	e.mu.Unlock()
-	b, err := fs.ReadFile(cur, name)
-	if err != nil {
-		return nil
-	}
-	a, held, err := open(b)
+	a, held, err := openIn(cur, name, st.Size())
 	if err != nil {
 		a, held = nil, 0
 	}
@@ -106,7 +107,7 @@ func (e *expanded) archive(cur fs.FS, name, prefix string) fs.FS {
 		e.held -= old.held
 	}
 	e.tick++
-	e.open[key] = &keptArchive{fsys: a, held: held, size: st.Size(), mod: st.ModTime(), used: e.tick}
+	e.open[key] = &keptArchive{fsys: a, parent: cur, held: held, size: st.Size(), mod: st.ModTime(), used: e.tick}
 	e.held += held
 	for e.held > keptBytes && len(e.open) > 1 {
 		oldest := ""
@@ -119,6 +120,37 @@ func (e *expanded) archive(cur fs.FS, name, prefix string) fs.FS {
 		delete(e.open, oldest)
 	}
 	return a
+}
+
+// openIn opens the archive at name in fsys. A file that reads at an offset, as a host file does, is
+// read through again on each member read (see reopener), so the archive's bytes stay on disk and the
+// file stays closed. Any other file is read into memory.
+func openIn(fsys fs.FS, name string, size int64) (fs.FS, int64, error) {
+	f, err := fsys.Open(name)
+	if err != nil {
+		return nil, 0, err
+	}
+	if _, ok := f.(io.ReaderAt); ok {
+		f.Close()
+		return openReopened(func() (readAtCloser, error) {
+			f, err := fsys.Open(name)
+			if err != nil {
+				return nil, err
+			}
+			ra, ok := f.(readAtCloser)
+			if !ok {
+				f.Close()
+				return nil, fs.ErrInvalid
+			}
+			return ra, nil
+		}, size)
+	}
+	defer f.Close()
+	b, err := io.ReadAll(f)
+	if err != nil {
+		return nil, 0, err
+	}
+	return open(b)
 }
 
 // failed reports whether the archive at key was opened and found not to be one.
@@ -328,11 +360,10 @@ func osFS(archive string) (fs.FS, error) {
 		return a.fsys, nil
 	}
 	osMu.Unlock()
-	b, err := os.ReadFile(archive) // #nosec G304 -- a host path the caller resolved through its mounts
-	if err != nil {
-		return nil, err
-	}
-	members, held, err := open(b)
+	// The file is opened only while something reads the archive (see reopener).
+	members, held, err := openReopened(func() (readAtCloser, error) {
+		return os.Open(archive) // #nosec G304 -- a host path the caller resolved through its mounts
+	}, st.Size())
 	if err != nil {
 		return nil, err
 	}

@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/server.proto.
  */
 export const file_agni_v1_webapi_server: GenFile = /*@__PURE__*/
-  fileDesc("ChthZ25pL3YxL3dlYmFwaS9zZXJ2ZXIucHJvdG8SDmFnbmkudjEud2ViYXBpIhYKFEdldFNlcnZlckluZm9SZXF1ZXN0IjwKClNlcnZlckluZm8SDwoHdmVyc2lvbhgBIAEoCRILCgNhcGkYAiABKAkSEAoIZmVhdHVyZXMYAyADKAkyYgoNU2VydmVyU2VydmljZRJRCg1HZXRTZXJ2ZXJJbmZvEiQuYWduaS52MS53ZWJhcGkuR2V0U2VydmVySW5mb1JlcXVlc3QaGi5hZ25pLnYxLndlYmFwaS5TZXJ2ZXJJbmZvQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM");
+  fileDesc("ChthZ25pL3YxL3dlYmFwaS9zZXJ2ZXIucHJvdG8SDmFnbmkudjEud2ViYXBpIhYKFEdldFNlcnZlckluZm9SZXF1ZXN0IksKClNlcnZlckluZm8SDwoHdmVyc2lvbhgBIAEoCRILCgNhcGkYAiABKAkSEAoIZmVhdHVyZXMYAyADKAkSDQoFYnJhbmQYBCABKAkyYgoNU2VydmVyU2VydmljZRJRCg1HZXRTZXJ2ZXJJbmZvEiQuYWduaS52MS53ZWJhcGkuR2V0U2VydmVySW5mb1JlcXVlc3QaGi5hZ25pLnYxLndlYmFwaS5TZXJ2ZXJJbmZvQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM");
 
 /**
  * @generated from message agni.v1.webapi.GetServerInfoRequest
@@ -58,6 +58,15 @@ export type ServerInfo = Message<"agni.v1.webapi.ServerInfo"> & {
    * @generated from field: repeated string features = 3;
    */
   features: string[];
+
+  /**
+   * brand is what the host calls itself on its pages and in its reports, such as "Acme EDA" (agni
+   * issue 1988). Empty is agni's own name. A client that renders a page itself for this host, as
+   * `agni query --remote --format html` does, titles the page with it.
+   *
+   * @generated from field: string brand = 4;
+   */
+  brand: string;
 };
 
 /**

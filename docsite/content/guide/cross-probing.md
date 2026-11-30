@@ -102,7 +102,10 @@ Say you click a resistor on the schematic and nothing lights on the board. The b
 part, or the cross-probe may have failed, and the two look the same. Before you trust a click, open
 the agreement control at the right of the canvas bar. It compares the design's schematic with its
 board and says how much of each they share, such as "146 of 149 parts on the board". Afterwards the
-button reads the short form, such as "146/149 parts · 160/167 nets", until you open another design.
+button reads the short form, such as "146/149 parts · 160/167 nets", until you open another design. On a
+design with no board the button is greyed out, and its tooltip says there is no board to compare
+with (agni issue 1989). The panel opens above everything else on the page, drawers included, and
+stays inside the window.
 
 The comparison follows three rules.
 

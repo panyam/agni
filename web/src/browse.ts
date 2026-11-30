@@ -14,11 +14,12 @@ import { browseStage, type StageElements } from "./browsestage.js";
 import { designViewClient } from "./api.js";
 import { folderDesignsIsland } from "./folderdesigns.jsx";
 import { currentLocation, emptyLocation, hasDir, locationToUrl, type ViewerLocation } from "./router.js";
+import { brandName } from "./brand.js";
 
 // syncUrl reflects the browsed folder into the address bar. Only folders are addressable here. A
 // design's URL is its work page, so pushing one per preview would make Back walk through previews.
 function syncUrl(loc: ViewerLocation): void {
-  document.title = hasDir(loc) ? `${loc.path || loc.mount} — Agni designs` : "Agni designs";
+  document.title = hasDir(loc) ? `${loc.path || loc.mount} — ${brandName()} designs` : `${brandName()} designs`;
   const url = locationToUrl(loc);
   if (url !== window.location.pathname) window.history.pushState(null, "", url);
 }

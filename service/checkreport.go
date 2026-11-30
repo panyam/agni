@@ -7,6 +7,7 @@ import (
 	"path"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/report"
@@ -84,7 +85,7 @@ func (s *CheckService) RenderCheckReport(ctx context.Context, req *webapi.Render
 		if err != nil {
 			return nil, err
 		}
-		return &webapi.RenderCheckReportResponse{Content: b, ContentType: "application/json", Filename: name + ".agni-check.json"}, nil
+		return &webapi.RenderCheckReportResponse{Content: b, ContentType: "application/json", Filename: name + "." + s.fileTag() + "-check.json"}, nil
 	case webapi.CheckReportFormat_CHECK_REPORT_FORMAT_HTML:
 		links := req.GetLinks()
 		mountPath, err := linkMountPath(ctx, s.projects, links.GetDesignUri())
@@ -92,6 +93,7 @@ func (s *CheckService) RenderCheckReport(ctx context.Context, req *webapi.Render
 			return nil, err
 		}
 		meta := report.Report{
+			Product:       s.brand,
 			Design:        u.String(),
 			Generated:     time.Now().UTC().Format("2006-01-02 15:04:05 UTC"),
 			ContentHash:   hash,
@@ -112,7 +114,7 @@ func (s *CheckService) RenderCheckReport(ctx context.Context, req *webapi.Render
 		if err := report.HTML(&buf, page); err != nil {
 			return nil, err
 		}
-		return &webapi.RenderCheckReportResponse{Content: buf.Bytes(), ContentType: "text/html; charset=utf-8", Filename: name + ".agni-check.html"}, nil
+		return &webapi.RenderCheckReportResponse{Content: buf.Bytes(), ContentType: "text/html; charset=utf-8", Filename: name + "." + s.fileTag() + "-check.html"}, nil
 	default:
 		return nil, fmt.Errorf("%w: RenderCheckReport needs a format", ErrInvalidArgument)
 	}
@@ -154,4 +156,24 @@ func reportBaseName(p string) string {
 		b = strings.TrimSuffix(b, ext)
 	}
 	return b
+}
+
+// fileTag is the brand in a report's file name, such as "acme-eda" for "Acme EDA", so a file saved
+// from a branded server names that server (agni issue 1988). An unbranded server's is "agni".
+func (s *CheckService) fileTag() string {
+	var b strings.Builder
+	dash := false
+	for _, r := range strings.ToLower(s.brand) {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			b.WriteRune(r)
+			dash = false
+		} else if b.Len() > 0 && !dash {
+			b.WriteByte('-')
+			dash = true
+		}
+	}
+	if tag := strings.TrimSuffix(b.String(), "-"); tag != "" {
+		return tag
+	}
+	return "agni"
 }
