@@ -60,9 +60,9 @@ func TestTheUnresolvedGateCoversEveryVerdictALostLibraryChanges(t *testing.T) {
 	for _, sym := range victims {
 		t.Run(sym, func(t *testing.T) {
 			dir := copyBoardWithout(t, src, sym)
-			lost := oracleVerdicts(t, dir)
+			lost, undecided := oracleRun(t, dir)
 			lc := lossClasses(t, src, dir)
-			kept, gated, renamed, goneNet, lostPin, droppedNet, missed := 0, 0, 0, 0, 0, 0, 0
+			kept, gated, renamed, goneNet, lostPin, droppedNet, named, missed := 0, 0, 0, 0, 0, 0, 0, 0
 			var vanished []string
 			for id, want := range full {
 				if !gatedRule[ruleOfID(id)] {
@@ -77,9 +77,11 @@ func TestTheUnresolvedGateCoversEveryVerdictALostLibraryChanges(t *testing.T) {
 						lostPin++
 					case lc.renamed(id, lost):
 						renamed++
+					case undecided[ruleOfID(id)][subj] || undecided[ruleOfID(id)][lc.renames[subj]]:
+						named++
 					case lc.reached[subj] || lc.reached[lc.renames[subj]]:
 						droppedNet++
-						t.Logf("dropped: %s, %s on the full read", id, want)
+						t.Errorf("dropped: %s, %s on the full read, and the gate's finding does not name it as undecided", id, want)
 					case lc.touched[subj]:
 						missed++
 						t.Errorf("%s: the reader left its net out of nets_missing_pins, so the gate never reached it", id)
@@ -121,7 +123,7 @@ func TestTheUnresolvedGateCoversEveryVerdictALostLibraryChanges(t *testing.T) {
 			for _, id := range vanished {
 				t.Errorf("%s: the full read states it, and with %s lost the check says nothing, though no lost pin reaches it", id, sym)
 			}
-			t.Logf("%s lost: %d verdicts kept, %d gated, %d on a renamed net and gated, %d on a net that lost every pin, %d on a pin of a lost part, %d on a net the gate reaches that a rule stopped stating, %d on a net the reader missed; %d lost parts stated inconclusive, %d spurious inconclusives", sym, kept, gated, renamed, goneNet, lostPin, droppedNet, missed, restated, spurious)
+			t.Logf("%s lost: %d verdicts kept, %d gated, %d on a renamed net and gated, %d on a net that lost every pin, %d on a pin of a lost part, %d named undecided on the gate's finding (of %d nets it names), %d on a net the gate reaches that a rule stopped stating, %d on a net the reader missed; %d lost parts stated inconclusive, %d spurious inconclusives", sym, kept, gated, renamed, goneNet, lostPin, named, listed(undecided), droppedNet, missed, restated, spurious)
 		})
 	}
 }
@@ -271,6 +273,24 @@ func ruleOfID(id string) string {
 // oracleVerdicts checks the board in dir and returns each verdict's outcome by id.
 func oracleVerdicts(t *testing.T, dir string) map[string]string {
 	t.Helper()
+	out, _ := oracleRun(t, dir)
+	return out
+}
+
+// listed counts the undecided nets the gate's findings name, over every rule.
+func listed(undecided map[string]map[string]bool) int {
+	n := 0
+	for _, nets := range undecided {
+		n += len(nets)
+	}
+	return n
+}
+
+// oracleRun checks the board in dir and returns its verdicts by id, and for each rule the net
+// subjects the gate's finding names as undecided (agni issue 1984), spelled as a verdict id spells
+// them.
+func oracleRun(t *testing.T, dir string) (map[string]string, map[string]map[string]bool) {
+	t.Helper()
 	var resp webapi.CheckDesignResponse
 	if err := protojson.Unmarshal([]byte(runCheck(t, "--verdicts", "--format", "json", dir)), &resp); err != nil {
 		t.Fatal(err)
@@ -279,7 +299,19 @@ func oracleVerdicts(t *testing.T, dir string) map[string]string {
 	for _, v := range resp.GetVerdicts() {
 		out[v.GetId()] = auditOutcome(v.GetOutcome())
 	}
-	return out
+	undecided := map[string]map[string]bool{}
+	for _, f := range resp.GetFindings() {
+		for _, c := range f.GetContext() {
+			if c.GetRole() != check.UndecidedRole || c.GetSubject().GetKind() != check.KindNet {
+				continue
+			}
+			if undecided[f.GetRule()] == nil {
+				undecided[f.GetRule()] = map[string]bool{}
+			}
+			undecided[f.GetRule()][subjectOfID(check.VerdictID(check.Verdict{Subjects: []check.Entity{check.NetNameEntity(c.GetSubject().GetRef())}}))] = true
+		}
+	}
+	return out, undecided
 }
 
 // oracleVictims picks every fifth placed symbol from Glasgow's embedded library, so the cases spread
