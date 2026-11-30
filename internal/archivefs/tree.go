@@ -11,8 +11,8 @@ import (
 )
 
 // tree is a read-only file system over an archive's members, with the directories their paths
-// imply. A member's bytes are either held already, for an archive decoded whole, or read on open,
-// for a zip.
+// imply. A member's bytes are held already for a 7z, which decodes whole. A zip and a tar read them
+// when the member opens.
 type tree struct {
 	files map[string]leaf
 	dirs  map[string][]string // dir -> sorted child names

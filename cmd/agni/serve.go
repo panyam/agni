@@ -83,6 +83,7 @@ func serveCmd() *cobra.Command {
 	var webDir string
 	var queryBudget, queryBudgetWarn int64
 	var slowRequest time.Duration
+	var pprofAddr string
 	var engine string
 	var wasmMaxBytes int64
 	var embedOrigins []string
@@ -231,6 +232,11 @@ func serveCmd() *cobra.Command {
 			if len(granted) > 0 && auth == "" {
 				return fmt.Errorf("--grant opens a private source to people who sign in, so it needs --auth %s; without --auth every caller reads everything", authgate.Tokens)
 			}
+			if pprofAddr != "" {
+				if err := checkPprofAddr(pprofAddr); err != nil {
+					return err
+				}
+			}
 			if mountMaxBytes < 0 || mountMaxFiles < 0 {
 				return fmt.Errorf("--mount-max-bytes and --mount-max-files take 0 or more, got %d and %d", mountMaxBytes, mountMaxFiles)
 			}
@@ -248,6 +254,7 @@ func serveCmd() *cobra.Command {
 				githubRaw:      githubRaw,
 				budget:         server.Budget{Enforce: queryBudget, Warn: queryBudgetWarn},
 				slowRequest:    slowRequest,
+				pprof:          pprofAddr,
 				engine:         engine,
 				wasmMaxBytes:   wasmMaxBytes,
 				embedOrigins:   embedOrigins,
@@ -275,6 +282,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().Int64Var(&uploadMaxBytes, "upload-max-bytes", 1<<30, "how much of the designs clients send as files (agni query --remote and the like) the server keeps, the least recently used dropped past it; a client sends a file again when it is asked for. 0 takes no files from clients")
 	c.Flags().IntVar(&designCache, "design-cache", defaultDesignCache, "how many reads to keep between requests: a parse, a derived design, a drawing, a board or a built model each count once, so one design asked for by queries and the viewer holds about five. Each is checked against its files on every use and read again when one changed. 0 keeps none")
 	c.Flags().Int64Var(&queryBudgetWarn, "query-budget-warn", defaultQueryBudgetWarn, "log each query whose work passes this, with a suggested --query-budget; 0 logs nothing")
+	c.Flags().StringVar(&pprofAddr, "pprof", "", "serve Go's runtime profiles at /debug/pprof/ on this loopback address, such as localhost:6060, on a listener of its own (agni issue 1966). go tool pprof http://localhost:6060/debug/pprof/heap shows where a live server's memory goes. A profile names the designs the server holds and the endpoint asks nobody who they are, so an address off loopback is refused; reach it on a pod with kubectl port-forward. Empty serves none")
 	c.Flags().DurationVar(&slowRequest, "slow-request", 0, "log each request that takes longer than this (e.g. 2s), with the stage that took the most, which cache tier answered each read, its slowest rules, and its query plan when evaluating was the slowest stage; 0 logs nothing. A client can ask for any request's breakdown with an Agni-Timing header")
 	c.Flags().StringArrayVar(&nativeTools, "enable-native", nil, "allow a native golden renderer by tool name, e.g. kicad-cli (repeatable; off by default)")
 	c.Flags().StringVar(&datasheetsURL, "datasheets-url", "", "where the datasheets workbench is served, e.g. http://host:8090 for a running `agnids serve`; the landing page links its Datasheets card and datasheet recents there, and hides both when this is empty")
@@ -362,6 +370,8 @@ type viewerOpts struct {
 	budget server.Budget
 	// slowRequest is --slow-request: requests over it are logged with where their time went.
 	slowRequest time.Duration
+	// pprof is --pprof, a loopback address that serves the runtime profiles, or "" for none.
+	pprof string
 	// listener, when non-nil, is a listener the caller already BOUND, and the server serves on it
 	// instead of binding addr itself. `--server self` holds the port from the moment the flag is
 	// parsed, so a taken port fails before the command does its work and nothing can take the port
@@ -501,6 +511,13 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			defer background.Done()
 			run()
 		}()
+	}
+	if o.pprof != "" {
+		bound, err := servePprof(life, o.pprof, spawn, cmd.ErrOrStderr())
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(cmd.ErrOrStderr(), "runtime profiles at http://%s/debug/pprof/\n", bound)
 	}
 	if o.engine != "" && o.engine != engineServer && o.engine != engineWasm {
 		return fmt.Errorf("--engine %q: want %s or %s", o.engine, engineServer, engineWasm)
@@ -643,7 +660,10 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// knows that projects live in directories, so swapping in another service.ProjectStore changes
 	// this line alone.
 	// A project beside a tier folder it doesn't list is noted in the log when first read (agni 1861).
-	projectStore := projects.NewFSStoreFunc(liveTrees(table)).OnUnlisted(func(u projects.Unlisted) {
+	// The project store and MCP share one set of trees, so a mount's archives are kept once
+	// (agni issue 1966).
+	trees := liveTrees(table)
+	projectStore := projects.NewFSStoreFunc(trees).OnUnlisted(func(u projects.Unlisted) {
 		fmt.Fprintln(cmd.ErrOrStderr(), u.Note(u.Descriptor.String()))
 	})
 	// One resolver for every rule-running surface. Per-design config reaches a run through this,
@@ -808,7 +828,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	}
 	if o.mcp != "" {
 		// The tools name designs by path, so they list the designs the mounted folders declare too.
-		mcpOpts := mcpserver.Options{Version: version.Version(), Budget: budget.Enforce, Folders: projects.NewMountedDesignsFunc(liveTrees(table)), SignedIn: o.auth != "" && o.mcp == mcpHTTP}
+		mcpOpts := mcpserver.Options{Version: version.Version(), Budget: budget.Enforce, Folders: projects.NewMountedDesignsFunc(trees), SignedIn: o.auth != "" && o.mcp == mcpHTTP}
 		switch {
 		case o.mcp == mcpStdio && o.mcpLinks != "":
 			mcpOpts.URLBase = o.mcpLinks

@@ -11,7 +11,6 @@
 package archivefs
 
 import (
-	"archive/tar"
 	"archive/zip"
 	"bytes"
 	"compress/bzip2"
@@ -71,31 +70,44 @@ func Candidate(name string) bool {
 }
 
 // Open presents an archive's bytes as a file system holding its members. The archive's kind comes
-// from its bytes. A zip reads its members on demand. Every other kind decodes whole into memory,
-// since a tar and a solid 7z can only be read from the front.
+// from its bytes. A zip and a tar read their members on demand, and a tar decodes when a member is
+// first read (see tar.go). A 7z decodes whole into memory, since a solid 7z can only be read from the
+// front.
 func Open(b []byte) (fs.FS, error) {
+	fsys, _, err := open(b)
+	return fsys, err
+}
+
+// open is Open, and also says how many bytes the result holds while a cache keeps it. A zip and a
+// tar hold the archive's own bytes, and a 7z holds its expanded members.
+func open(b []byte) (fs.FS, int64, error) {
+	held := int64(len(b))
 	switch {
 	case bytes.HasPrefix(b, []byte("PK\x03\x04")) || bytes.HasPrefix(b, []byte("PK\x05\x06")):
-		return openZip(b)
+		fsys, err := openZip(b)
+		return fsys, held, err
 	case bytes.HasPrefix(b, []byte("7z\xbc\xaf\x27\x1c")):
 		return open7z(b)
 	case isTar(b):
-		return untar(bytes.NewReader(b))
+		fsys, err := indexTar(func() (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(b)), nil })
+		return fsys, held, err
 	}
 	r, err := decompressor(b)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	// The peeled stream must be a tar. Its first block says so before the rest is decoded.
 	head := make([]byte, 512)
 	n, err := io.ReadFull(r, head)
+	r.Close()
 	if err != nil && !errors.Is(err, io.ErrUnexpectedEOF) {
-		return nil, fmt.Errorf("archivefs: %w", err)
+		return nil, 0, fmt.Errorf("archivefs: %w", err)
 	}
 	if !isTar(head[:n]) {
-		return nil, ErrNotArchive
+		return nil, 0, ErrNotArchive
 	}
-	return untar(io.MultiReader(bytes.NewReader(head[:n]), r))
+	fsys, err := indexTar(func() (io.ReadCloser, error) { return decompressor(b) })
+	return fsys, held, err
 }
 
 // Sniff reports whether bytes start as an archive or a compressed stream does, from their first
@@ -115,7 +127,7 @@ func isTar(b []byte) bool {
 }
 
 // decompressor peels a stream compressor off b, or answers ErrNotArchive.
-func decompressor(b []byte) (io.Reader, error) {
+func decompressor(b []byte) (io.ReadCloser, error) {
 	br := bytes.NewReader(b)
 	switch {
 	case bytes.HasPrefix(b, []byte{0x1f, 0x8b}):
@@ -125,13 +137,13 @@ func decompressor(b []byte) (io.Reader, error) {
 		}
 		return r, nil
 	case bytes.HasPrefix(b, []byte("BZh")):
-		return bzip2.NewReader(br), nil
+		return io.NopCloser(bzip2.NewReader(br)), nil
 	case bytes.HasPrefix(b, []byte{0xfd, '7', 'z', 'X', 'Z', 0x00}):
 		r, err := xz.NewReader(br)
 		if err != nil {
 			return nil, fmt.Errorf("archivefs: xz: %w", err)
 		}
-		return r, nil
+		return io.NopCloser(r), nil
 	case bytes.HasPrefix(b, []byte{0x28, 0xb5, 0x2f, 0xfd}):
 		r, err := zstd.NewReader(br, zstd.WithDecoderConcurrency(1))
 		if err != nil {
@@ -172,32 +184,6 @@ func (b *budget) take(r io.Reader) ([]byte, error) {
 	return out, nil
 }
 
-func untar(r io.Reader) (fs.FS, error) {
-	files := map[string][]byte{}
-	var b budget
-	tr := tar.NewReader(r)
-	for {
-		h, err := tr.Next()
-		if err == io.EOF {
-			return newMemFS(files), nil
-		}
-		if err != nil {
-			return nil, fmt.Errorf("archivefs: tar: %w", err)
-		}
-		if h.Typeflag != tar.TypeReg {
-			continue
-		}
-		name, keep := member(h.Name)
-		data, err := b.take(tr)
-		if err != nil {
-			return nil, err
-		}
-		if keep {
-			files[name] = data
-		}
-	}
-}
-
 // openZip checks a zip's directory against the bounds and serves its members on demand. archive/zip
 // refuses to read past a member's declared size, so declared sizes within the bounds hold the reads
 // within them too.
@@ -232,19 +218,19 @@ func openZip(b []byte) (fs.FS, error) {
 	return newZipFS(files), nil
 }
 
-func open7z(b []byte) (fs.FS, error) {
+func open7z(b []byte) (fs.FS, int64, error) {
 	zr, err := sevenzip.NewReader(bytes.NewReader(b), int64(len(b)))
 	if err != nil {
-		return nil, sevenErr(err)
+		return nil, 0, sevenErr(err)
 	}
 	if len(zr.File) > maxMembers {
-		return nil, ErrTooMany
+		return nil, 0, ErrTooMany
 	}
 	var declared uint64
 	for _, f := range zr.File {
 		if !f.FileInfo().IsDir() {
 			if declared += f.UncompressedSize; declared > unsigned(maxExpanded) {
-				return nil, ErrTooLarge
+				return nil, 0, ErrTooLarge
 			}
 		}
 	}
@@ -258,18 +244,18 @@ func open7z(b []byte) (fs.FS, error) {
 		name, keep := member(f.Name)
 		rc, err := f.Open()
 		if err != nil {
-			return nil, sevenErr(err)
+			return nil, 0, sevenErr(err)
 		}
 		data, err := bud.take(rc)
 		rc.Close()
 		if err != nil {
-			return nil, sevenErr(err)
+			return nil, 0, sevenErr(err)
 		}
 		if keep {
 			files[name] = data
 		}
 	}
-	return newMemFS(files), nil
+	return newMemFS(files), bud.bytes, nil
 }
 
 // sevenErr names an encrypted 7z as such. The library hints at encryption on the error it wraps.
