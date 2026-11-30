@@ -8,6 +8,21 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [Unreleased]
+
+## [v0.12.2] - 2026-11-30
+
+A lossy read's unresolved-symbol gate now names the nets it cannot decide, so no verdict vanishes from it without a word. Full write-up in [`RELEASES/v0.12.2.md`](RELEASES/v0.12.2.md).
+
+### Added
+
+- The gate's inconclusive finding lists the nets a lost pin may have brought into a rule's selection, as `undecided` context, and names the first five in its message (PR 1985).
+- `check.LostSelection.MayHold` says which nets a selection's net test rejects that a lost pin can still change. The supply rules use a fitted capacitor to ground (PR 1985).
+
+### Changed
+
+- On a lossy read, a rule with undecided nets gains an inconclusive finding, and a checklist item bound to it reads inconclusive (PR 1985).
+
 ## [v0.12.1] - 2026-11-30
 
 This release moves agni onto the libraries released in this cascade. agni's own code has not changed since v0.12.0. It picks up oneauth v0.3.26, whose `stores/gae` builds against dsmigrate v0.7.42 and later.
@@ -20,8 +35,6 @@ This release moves agni onto the libraries released in this cascade. agni's own 
 - mcpkit v0.8.23 -> v0.8.25, massrelay v0.3.7 -> v0.3.10, servicekit v0.2.6 -> v0.2.8, templar -> v0.1.4, goutils -> v0.1.16.
 - demokit -> v0.0.34 in every example. s3gen v0.1.6 -> v0.1.9 in `docsite`.
 - `web` and `datasheet/web`: `@panyam/tsappkit` -> 0.7.46, and `web`: `@panyam/mcpkit-rooms` -> 0.8.25.
-
-## [Unreleased]
 
 ## [0.12.0] - 2026-11-30
 
