@@ -100,7 +100,7 @@ func (l *Lexicon) StampPowerInPins(d *ir.Design) {
 		return
 	}
 	typesPowerIn := formatTypesPowerIn(d.GetSourceFormat())
-	noLoad := partsDrawingNoSupply(d)
+	noLoad := partsDrawingNoSupply(PartIndex(d), d.GetComponents())
 	for _, lib := range d.GetLibraries() {
 		for _, pt := range lib.GetParts() {
 			// A part type every instance of which is a connector, a test point, a passive or a diode
@@ -130,11 +130,11 @@ var drawsNoSupplyClasses = map[string]bool{
 // partsDrawingNoSupply returns the part types whose every instance is in drawsNoSupplyClasses
 // (agni issue 1953). A part type with no instance is left out, so its pins keep the name-based
 // promotion. A part shared by a connector and an IC stays out too, since the IC may draw on the pin.
-func partsDrawingNoSupply(d *ir.Design) map[*ir.PartType]bool {
-	index := PartIndex(d)
+// It takes the design's part index and components, read by StampPowerInPins during ingestion.
+func partsDrawingNoSupply(index map[string]*ir.PartType, comps []*ir.Component) map[*ir.PartType]bool {
 	noLoad := map[*ir.PartType]bool{}
 	load := map[*ir.PartType]bool{}
-	for _, c := range d.GetComponents() {
+	for _, c := range comps {
 		quiet := false
 		for _, name := range ClassNames(c) {
 			if drawsNoSupplyClasses[name] {
