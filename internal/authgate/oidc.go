@@ -162,7 +162,7 @@ func (s *oidcSignIns) signedIn(_, _ string, _ *oauth2.Token, info map[string]any
 		if err != nil {
 			msg = err.Error()
 		}
-		_ = signInPage.Execute(w, signInView{Next: "/", Error: msg, OIDC: s.cfg.Label})
+		_ = signInPage.Execute(w, signInView{Next: "/", Error: msg, OIDC: s.cfg.Label, OIDCMark: issuerMark(s.cfg.Issuer)})
 		return
 	}
 	next := "/"

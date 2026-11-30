@@ -155,6 +155,11 @@ func (g *Gate) Wrap(next http.Handler) http.Handler {
 	})
 }
 
+// signInPage is the page a person signs in on (agni issue 1986). Provider buttons come first. The
+// username form follows, and the token form, which is mostly for operators and scripts, folds into a
+// <details> when another way to sign in is offered. The marks are inline SVG, so the page loads
+// nothing from elsewhere. The GitHub button follows GitHub's logo guidelines: the mark, "Sign in with
+// GitHub", and GitHub's dark button.
 var signInPage = template.Must(template.New("signin").Parse(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in to agni</title>
@@ -164,14 +169,23 @@ body { font: 15px/1.5 system-ui, sans-serif; max-width: 26rem; margin: 4rem auto
 input { width: 100%; box-sizing: border-box; padding: .5rem; font: inherit; }
 button { margin-top: .75rem; padding: .5rem 1rem; font: inherit; }
 .error { color: #c0392b; }
-a.github { display: inline-block; padding: .5rem 1rem; border: 1px solid currentColor; border-radius: 6px; text-decoration: none; }
+.providers { display: flex; flex-direction: column; gap: .75rem; margin: 1.5rem 0; }
+a.provider { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .65rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 600; }
+a.provider svg { width: 20px; height: 20px; flex: none; }
+a.github { background: #24292f; color: #fff; border: 1px solid #24292f; }
+a.github:hover { background: #32383f; }
+a.oidc { background: #fff; color: #1f2328; border: 1px solid #d0d7de; }
+a.oidc:hover { background: #f6f8fa; }
+details { margin-top: 1.5rem; }
+summary { cursor: pointer; }
 </style></head>
 <body>
 <h1>Sign in to agni</h1>
-<p>This server asks who you are.{{if or .GitHub .OIDC .Local}} Sign in below, or paste{{else}} Paste{{end}} the token its operator gave you, made with <code>agni token create</code>.</p>
 {{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
-{{if .GitHub}}<p><a class="github" href="/signin/github?next={{.Next}}">Sign in with GitHub</a></p>{{end}}
-{{if .OIDC}}<p><a class="github" href="/signin/oidc?next={{.Next}}">Sign in with {{.OIDC}}</a></p>{{end}}
+{{if or .GitHub .OIDC}}<div class="providers">
+{{if .GitHub}}<a class="provider github" href="/signin/github?next={{.Next}}"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Sign in with GitHub</a>{{end}}
+{{if .OIDC}}<a class="provider oidc" href="/signin/oidc?next={{.Next}}">{{if eq .OIDCMark "microsoft"}}<svg viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>{{else if eq .OIDCMark "google"}}<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2045c0-.6381-.0573-1.2518-.1636-1.8409H9v3.4814h4.8436c-.2086 1.125-.8427 2.0782-1.7959 2.7164v2.2581h2.9087c1.7018-1.5668 2.6836-3.874 2.6836-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.4673-.806 5.9564-2.1805l-2.9087-2.2581c-.8059.54-1.8368.859-3.0477.859-2.344 0-4.3282-1.5831-5.036-3.7104H.9574v2.3318C2.4382 15.9832 5.4818 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.2822-1.1168-.2822-1.71s.1023-1.17.2823-1.71V4.9582H.9573A8.9965 8.9965 0 0 0 0 9c0 1.4523.3477 2.8268.9573 4.0418L3.964 10.71z"/><path fill="#EA4335" d="M9 3.5795c1.3214 0 2.5077.4541 3.4405 1.346l2.5813-2.5814C13.4632.8918 11.426 0 9 0 5.4818 0 2.4382 2.0168.9573 4.9582L3.964 7.29C4.6718 5.1627 6.6559 3.5795 9 3.5795z"/></svg>{{else}}<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="5" cy="8" r="3"/><path d="M8 8h7M12.5 8v2.5M15 8v2"/></svg>{{end}}Sign in with {{.OIDC}}</a>{{end}}
+</div>{{end}}
 {{if .Local}}<form method="post" action="/signin/local">
 <input type="hidden" name="next" value="{{.Next}}">
 <label for="username">Username</label>
@@ -179,25 +193,45 @@ a.github { display: inline-block; padding: .5rem 1rem; border: 1px solid current
 <label for="password">Password</label>
 <input id="password" name="password" type="password" autocomplete="current-password" required>
 <button type="submit">Sign in</button>
-</form>
-<p>Or paste a token.</p>{{end}}
+</form>{{end}}
+{{if or .GitHub .OIDC .Local}}<details>
+<summary>Sign in with a token</summary>
+<p>Paste the token this server's operator gave you, made with <code>agni token create</code>.</p>{{else}}<p>This server asks who you are. Paste the token its operator gave you, made with <code>agni token create</code>.</p>{{end}}
 <form method="post" action="/signin">
 <input type="hidden" name="next" value="{{.Next}}">
 <label for="token">Token</label>
-<input id="token" name="token" type="password" autocomplete="off" required{{if not .Local}} autofocus{{end}}>
+<input id="token" name="token" type="password" autocomplete="off" required{{if not (or .GitHub .OIDC .Local)}} autofocus{{end}}>
 <button type="submit">Sign in</button>
 </form>
+{{if or .GitHub .OIDC .Local}}</details>{{end}}
 </body></html>
 `))
 
 // signInView is what the sign-in page shows. GitHub offers the GitHub button, a non-empty OIDC
 // offers the OIDC provider's button under that label, and Local offers the username and password
-// form.
+// form. OIDCMark picks the OIDC button's mark (see issuerMark).
 type signInView struct {
 	Next, Error string
 	GitHub      bool
 	OIDC        string
+	OIDCMark    string
 	Local       bool
+}
+
+// issuerMark names the mark the OIDC button shows for an issuer: "microsoft" for Microsoft Entra ID,
+// "google" for Google, and "" for a neutral key on any other provider.
+func issuerMark(issuer string) string {
+	u, err := url.Parse(issuer)
+	if err != nil {
+		return ""
+	}
+	switch strings.ToLower(u.Hostname()) {
+	case "login.microsoftonline.com", "sts.windows.net", "login.microsoft.com":
+		return "microsoft"
+	case "accounts.google.com":
+		return "google"
+	}
+	return ""
 }
 
 // signInView is the sign-in page for this gate's providers, going on to next.
@@ -205,6 +239,7 @@ func (g *Gate) signInView(next string) signInView {
 	page := signInView{Next: next, GitHub: g.github != nil, Local: g.local != nil}
 	if g.oidc != nil {
 		page.OIDC = g.oidc.cfg.Label
+		page.OIDCMark = issuerMark(g.oidc.cfg.Issuer)
 	}
 	return page
 }

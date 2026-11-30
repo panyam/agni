@@ -1066,7 +1066,9 @@ agni serve --store file:///srv/agni/meta --uploads file:///srv/agni/files --auth
 agni login --remote https://agni.example.com
 ```
 
-- `/signin` offers "Sign in with GitHub" beside the token form. GitHub sends the browser back to
+- `/signin` leads with a "Sign in with GitHub" button that carries the GitHub mark. The token form
+  folds under "Sign in with a token" (agni issue 1986). An `--oidc-issuer` button shows Microsoft's
+  or Google's mark for those issuers, and a key for any other. GitHub sends the browser back to
   `--public-url`, and the server checks the person against `--github-allow`. It then sets the
   session cookie and goes on to the page they asked for.
 - `--github-allow` takes `org:<org>` for an org's members and `user:<login>` for one person, comma
