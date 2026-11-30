@@ -89,6 +89,7 @@ func serveCmd() *cobra.Command {
 	var embedOrigins []string
 	var designCache int
 	var designCacheBytesFlag int64
+	var brandName, brandLogo, brandNote string
 	var uploadMaxBytes int64
 	var mcp bool
 	var viewerRooms bool
@@ -241,6 +242,10 @@ func serveCmd() *cobra.Command {
 			if mountMaxBytes < 0 || mountMaxFiles < 0 {
 				return fmt.Errorf("--mount-max-bytes and --mount-max-files take 0 or more, got %d and %d", mountMaxBytes, mountMaxFiles)
 			}
+			b, err := loadBrand(brandName, brandLogo, brandNote)
+			if err != nil {
+				return err
+			}
 			return runViewer(cmd, viewerOpts{
 				localAccounts: localAccounts,
 				grants:        granted,
@@ -261,6 +266,7 @@ func serveCmd() *cobra.Command {
 				embedOrigins:   embedOrigins,
 				designCache:    designCache,
 				designBytes:    designCacheBytes(designCacheBytesFlag),
+				brand:          b,
 				uploadMaxBytes: uploadMaxBytes,
 				mcp:            mcpMode,
 				viewerRooms:    viewerRooms,
@@ -283,6 +289,9 @@ func serveCmd() *cobra.Command {
 	c.Flags().Int64Var(&queryBudget, "query-budget", 0, "cap each query's work, in the units a fact base counts (comparisons, generator rows and the connections a circuit walk examines), for queries and query-backed rules alike; a request may ask for less but never more. 0 enforces nothing, so a deployment can watch what its queries cost first (see --query-budget-warn)")
 	c.Flags().Int64Var(&uploadMaxBytes, "upload-max-bytes", 1<<30, "how much of the designs clients send as files (agni query --remote and the like) the server keeps, the least recently used dropped past it; a client sends a file again when it is asked for. 0 takes no files from clients")
 	c.Flags().IntVar(&designCache, "design-cache", defaultDesignCache, "how many reads to keep between requests: a parse, a derived design, a drawing, a board or a built model each count once, so one design asked for by queries and the viewer holds about five. Each is checked against its files on every use and read again when one changed. 0 keeps none")
+	c.Flags().StringVar(&brandName, "brand-name", "", "what the web pages, the sign-in page and the reports call this server, in place of Agni, as a deployment names its own (agni issue 1986). The binary and the CLI keep agni's name")
+	c.Flags().StringVar(&brandLogo, "brand-logo", "", "a logo shown with --brand-name on the landing page, the viewer and the sign-in page: an https:// URL, or an image file of up to 1 MB, which the server serves at /brand/logo")
+	c.Flags().StringVar(&brandNote, "brand-note", "", "one line of text under the sign-in page's heading, such as whose server this is")
 	c.Flags().Int64Var(&designCacheBytesFlag, "design-cache-bytes", -1, "how many bytes the kept reads may hold, by estimate. Past it the least recently used go first, and a read that cannot fit is refused with resource_exhausted rather than run. The default, -1, is half of GOMEMLIMIT, or of the container's cgroup memory limit, and bounds nothing when neither is set. 0 bounds nothing")
 	c.Flags().Int64Var(&queryBudgetWarn, "query-budget-warn", defaultQueryBudgetWarn, "log each query whose work passes this, with a suggested --query-budget; 0 logs nothing")
 	c.Flags().StringVar(&pprofAddr, "pprof", "", "serve Go's runtime profiles at /debug/pprof/ on this loopback address, such as localhost:6060, on a listener of its own (agni issue 1966). go tool pprof http://localhost:6060/debug/pprof/heap shows where a live server's memory goes. A profile names the designs the server holds and the endpoint asks nobody who they are, so an address off loopback is refused; reach it on a pod with kubectl port-forward. Empty serves none")
@@ -408,6 +417,9 @@ type viewerOpts struct {
 	// designBytes bounds the bytes the server's kept reads hold, by estimate, and refuses a read past
 	// it (agni issue 1972). 0 bounds nothing.
 	designBytes int64
+	// brand is what the web pages, the sign-in page and the reports call this server (agni issue
+	// 1986).
+	brand brand
 	// uploadMaxBytes caps how many bytes of uploaded designs the server keeps. A client uploads a
 	// design by sending its files (agni issue 1061). 0 takes none.
 	uploadMaxBytes int64
@@ -716,6 +728,8 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if err != nil {
 		return err
 	}
+	// The report the viewer downloads names the deployment's server (agni issue 1986).
+	checkSvc.WithBrand(o.brand.name)
 	// Every service that evaluates queries runs under the deployment's budget and reports what its
 	// queries cost (agni issue 792). Without --query-budget nothing is enforced, and the log says so once.
 	budget := o.budget
@@ -878,6 +892,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// the query panel resolves a relation Detail's image refs.
 	mux.Handle("/relation-docs/", http.StripPrefix("/relation-docs/", relations.RelationDocImageHandler()))
 	mux.Handle("GET /healthz", healthHandler())
+	mux.Handle("GET "+authgate.BrandLogoPath, o.brand.logoHandler())
 	mux.Handle("GET /readyz", boot.readyHandler())
 	// A design's files, read-only, for a page analysing it in the browser (agni issue 853). The
 	// API already serves everything in a mount through its answers, so this exposes no file a client
@@ -891,7 +906,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		mux.Handle("/", apiOnlyHandler(apiPaths))
 		fmt.Fprintf(cmd.ErrOrStderr(), "note: no web dir was named and there is no ./%s here, so this serves the API without the viewer. Point --web-dir, web_dir in an agni.yaml, or %s at a built web/ directory for the viewer. %s.\n", defaultWebDir, envWebDir, assets.why)
 	default:
-		registerPages(newPageApp(dir, &serveApp{mounts: table, datasheetsURL: strings.TrimSuffix(o.datasheetsURL, "/"), engine: o.engine, wasmMaxBytes: o.wasmMaxBytes, embedOrigins: o.embedOrigins, viewerRooms: o.viewerRooms, designs: projectResolver.Designs}), mux)
+		registerPages(newPageApp(dir, &serveApp{mounts: table, datasheetsURL: strings.TrimSuffix(o.datasheetsURL, "/"), engine: o.engine, wasmMaxBytes: o.wasmMaxBytes, embedOrigins: o.embedOrigins, viewerRooms: o.viewerRooms, designs: projectResolver.Designs, brand: o.brand}), mux)
 	}
 
 	var handler http.Handler = mux
@@ -900,7 +915,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		if err != nil {
 			return err
 		}
-		gate := authgate.New(tokens, o.trustedProxies)
+		gate := authgate.New(tokens, o.trustedProxies).WithBrand(o.brand.gate())
 		spawn(func() { pruneTokens(life, tokens, cmd.ErrOrStderr()) })
 		if gs := o.githubSignIn; gs != nil {
 			pub := o.publicURL

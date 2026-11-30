@@ -42,6 +42,8 @@ type serveApp struct {
 	// designs looks up a design by name, so /designs/<id>/view opens its current files (agni issue
 	// 1697). Nil on a server that holds no designs by name.
 	designs service.DesignLookup
+	// brand is what the pages call this server (--brand-name, agni issue 1986).
+	brand brand
 }
 
 // ViewerPage is the server-rendered work page of the web viewer. Its template is
@@ -50,6 +52,7 @@ type serveApp struct {
 // (WS9-002+). goapplib maps this type to ViewerPage.html by name.
 type ViewerPage struct {
 	Title string
+	Branding
 	// Engine is the engine the page analyses its design on, written into the shell for the bundle
 	// to read. The mount in the URL says where the design's files live and this says who reads them,
 	// so a design keeps one URL under either (agni issue 853).
@@ -81,13 +84,14 @@ type ViewerPage struct {
 // Load populates the page before render. The shell is static and per-file data arrives over
 // the Connect API, so there is nothing to fetch here yet.
 func (p *ViewerPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*serveApp]) (error, bool) {
-	p.Title = "Agni viewer"
 	p.fill(app.Context)
+	p.Title = p.BrandName + " viewer"
 	return nil, false
 }
 
 // fill sets the shell fields the viewer and the Load page both carry.
 func (p *ViewerPage) fill(a *serveApp) {
+	p.Branding = a.branding()
 	p.Engine = a.engine
 	if p.Engine == "" {
 		p.Engine = engineServer
@@ -118,8 +122,8 @@ type LoadPage struct {
 // Load populates the Load page before render. Like the viewer's, the shell is the same for every
 // design, and the bundle reads the design from the URL.
 func (p *LoadPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*serveApp]) (error, bool) {
-	p.Title = "Agni: loading a design"
 	p.fill(app.Context)
+	p.Title = p.BrandName + ": loading a design"
 	return nil, false
 }
 
@@ -130,12 +134,14 @@ func (p *LoadPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*s
 // download. goapplib maps this type to BrowsePage.html by name.
 type BrowsePage struct {
 	Title string
+	Branding
 }
 
 // Load populates the browse page before render. The shell is static. The mount listing and each
 // preview arrive over the Connect API, and which folder is open lives in the URL.
 func (p *BrowsePage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*serveApp]) (error, bool) {
-	p.Title = "Agni files"
+	p.Branding = app.Context.branding()
+	p.Title = p.BrandName + " files"
 	return nil, false
 }
 
@@ -147,6 +153,7 @@ func (p *BrowsePage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[
 // LandingPage.html by name.
 type LandingPage struct {
 	Title string
+	Branding
 	// DatasheetsURL is the workbench's base URL, and the card and datasheet recents render only when
 	// it is set, since the workbench is a separate service (agni issue 744).
 	DatasheetsURL string
@@ -156,7 +163,8 @@ type LandingPage struct {
 // browser state the server cannot see and the project listing arrives over the Connect API. That
 // keeps the shell identical for every visitor and cacheable.
 func (p *LandingPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*serveApp]) (error, bool) {
-	p.Title = "Agni"
+	p.Branding = app.Context.branding()
+	p.Title = p.BrandName
 	p.DatasheetsURL = app.Context.datasheetsURL
 	return nil, false
 }
@@ -168,17 +176,19 @@ func (p *LandingPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App
 // the same for every path. goapplib maps this type to LibraryPage.html by name.
 type LibraryPage struct {
 	Title string
+	Branding
 }
 
 // Load populates the library page before render. The designs arrive over the Connect API.
 func (p *LibraryPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*serveApp]) (error, bool) {
+	p.Branding = app.Context.branding()
 	switch {
 	case strings.HasPrefix(r.URL.Path, projectsPrefix):
-		p.Title = "Agni projects"
+		p.Title = p.BrandName + " projects"
 	case strings.HasPrefix(r.URL.Path, packsPrefix):
-		p.Title = "Agni packs"
+		p.Title = p.BrandName + " packs"
 	default:
-		p.Title = "Agni designs"
+		p.Title = p.BrandName + " designs"
 	}
 	return nil, false
 }

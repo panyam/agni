@@ -48,6 +48,9 @@ func HTML(w io.Writer, r Report) error {
 	if err != nil {
 		return err
 	}
+	if r.Product == "" {
+		r.Product = "agni"
+	}
 	return t.Execute(w, r)
 }
 

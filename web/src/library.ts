@@ -6,6 +6,7 @@ import { BaseComponent, EventBus, LifecycleController, type LCMComponent } from 
 import { designIsland, libraryIsland } from "./librarypanels.jsx";
 import { packIsland, packsIsland, projectIsland, projectsIsland } from "./storepanels.jsx";
 import { storeRoute } from "./storepages.js";
+import { brandName } from "./brand.js";
 
 class LibraryRoot extends BaseComponent {
   override performLocalInit(): LCMComponent[] {
@@ -14,19 +15,19 @@ class LibraryRoot extends BaseComponent {
     const route = storeRoute(window.location.pathname);
     switch (route.kind) {
       case "design":
-        document.title = `${route.id} — Agni designs`;
+        document.title = `${route.id} — ${brandName()} designs`;
         return [designIsland(el, this._eventBus, route.id)];
       case "projects":
-        document.title = "Agni projects";
+        document.title = `${brandName()} projects`;
         return [projectsIsland(el, this._eventBus)];
       case "project":
-        document.title = `${route.id} — Agni projects`;
+        document.title = `${route.id} — ${brandName()} projects`;
         return [projectIsland(el, this._eventBus, route.id)];
       case "packs":
-        document.title = "Agni packs";
+        document.title = `${brandName()} packs`;
         return [packsIsland(el, this._eventBus)];
       case "pack":
-        document.title = `${route.id} — Agni packs`;
+        document.title = `${route.id} — ${brandName()} packs`;
         return [packIsland(el, this._eventBus, route.id)];
       default:
         return [libraryIsland(el, this._eventBus)];

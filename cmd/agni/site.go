@@ -65,6 +65,8 @@ type SitePage struct {
 	SocialImage string
 	Base        string
 	Seeds       []siteSeed
+	// Branding is agni's own, since the static demo is agni's site. BasePage reads it.
+	Branding
 }
 
 // Load fills the page from the site being written.
@@ -74,6 +76,7 @@ func (p *SitePage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*s
 	p.SocialImage = app.Context.socialImage
 	p.Base = app.Context.basePath()
 	p.Seeds = app.Context.siteSeeds
+	p.Branding = app.Context.branding()
 	return nil, false
 }
 

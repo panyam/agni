@@ -1,6 +1,8 @@
 package authgate
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"regexp"
 	"strings"
 	"testing"
@@ -83,5 +85,29 @@ func TestTheSignInPageLoadsNothingFromElsewhere(t *testing.T) {
 	page := renderSignIn(t, signInView{Next: "/", GitHub: true, OIDC: "Acme", Local: true})
 	if m := regexp.MustCompile(`(?i)(src|href)="(https?:)?//`).FindString(page); m != "" {
 		t.Errorf("the page reaches another origin: %s", m)
+	}
+}
+
+// A deployment's brand replaces agni's name on the sign-in page, with its logo and its line of text,
+// and the logo's path opens without a token (agni issue 1986).
+func TestTheSignInPageCarriesTheDeploymentsBrand(t *testing.T) {
+	g := New(nil, nil).WithBrand(Brand{Name: "Acme EDA", Logo: BrandLogoPath, Note: "Run by Acme's hardware team."})
+	page := renderSignIn(t, g.signInView("/"))
+	for _, want := range []string{"<title>Sign in to Acme EDA</title>", "<h1>Sign in to Acme EDA</h1>", `src="/brand/logo"`, "Run by Acme&#39;s hardware team."} {
+		if !strings.Contains(page, want) {
+			t.Errorf("the branded page lacks %s", want)
+		}
+	}
+	if strings.Contains(page, "Agni") {
+		t.Error("the branded page still says Agni")
+	}
+	if plain := renderSignIn(t, signInView{Next: "/"}); !strings.Contains(plain, "<h1>Sign in to Agni</h1>") || strings.Contains(plain, "brand-logo\" src") {
+		t.Error("control: an unbranded page lost agni's own heading or shows a logo")
+	}
+	served := false
+	h := g.Wrap(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { served = true }))
+	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, BrandLogoPath, nil))
+	if !served {
+		t.Error("the logo's path asked for a token")
 	}
 }

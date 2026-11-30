@@ -24,6 +24,9 @@ import (
 // the same injected Loader the design service uses (C13). It was split out of DesignViewService
 // (WS9-026) and knows no transport.
 type CheckService struct {
+	// brand is what the HTML report calls the tool that ran the check, set by WithBrand (agni issue
+	// 1986). Empty is "agni".
+	brand string
 	// projects resolves a design to its project's config, nil when the deployment declares none. See
 	// ProjectResolver.Overlay.
 	projects *ProjectResolver
@@ -78,6 +81,13 @@ type ConventionLoader interface {
 func NewCheckService(loader Loader, catalog *check.Catalog, specs param.ParamProvider, baseConvention string, conventions ConventionLoader, projects *ProjectResolver) *CheckService {
 	projects = orEmptyResolver(projects)
 	return &CheckService{loader: loader, catalog: catalog, specs: specs, baseConvention: baseConvention, conventions: conventions, projects: projects}
+}
+
+// WithBrand names the deployment's server in the reports it renders, in place of agni, and returns
+// s (agni issue 1986).
+func (s *CheckService) WithBrand(name string) *CheckService {
+	s.brand = name
+	return s
 }
 
 // GetNamingConvention resolves a stored convention config into the value an OverlayConfig carries.

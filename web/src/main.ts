@@ -82,6 +82,7 @@ import { createConnectTransport } from "@connectrpc/connect-web";
 import { verdictItem } from "./document.js";
 import { defaultRenderMode } from "./rendercaps.js";
 import { baseName, noteOpen } from "@agni/web-shared/recents.js";
+import { brandName } from "./brand.js";
 
 // restoring is true while a URL is being replayed into the presenter (initial load or back/forward).
 // The presenter's location callback still fires then, and must not push a history entry for it.
@@ -106,7 +107,7 @@ function isTextEntry(target: EventTarget | null): boolean {
 // and pushes history only when the URL changed and no restore is running, so navigation builds a
 // back stack and a refresh or back/forward replay does not.
 function syncUrl(loc: ViewerLocation): void {
-  document.title = hasFile(loc) ? `${loc.path || loc.mount} — Agni` : "Agni viewer";
+  document.title = hasFile(loc) ? `${loc.path || loc.mount} — ${brandName()}` : `${brandName()} viewer`;
   void roomTab?.follow(loc);
   if (restoring) return;
   const url = withEngineParams(locationToUrl(loc));

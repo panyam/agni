@@ -92,6 +92,7 @@ func (s *CheckService) RenderCheckReport(ctx context.Context, req *webapi.Render
 			return nil, err
 		}
 		meta := report.Report{
+			Product:       s.brand,
 			Design:        u.String(),
 			Generated:     time.Now().UTC().Format("2006-01-02 15:04:05 UTC"),
 			ContentHash:   hash,

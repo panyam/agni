@@ -9,8 +9,8 @@
   <div class="sheet-nav-bar">
     <!-- The way back. A design is the deepest page in the app and the only one you can reach by a
          shared link, so it is the page most likely to be somebody's first, and it had no route out
-         of itself. "Files" returns to the folder browser, "Agni" to the landing page. -->
-    <nav class="vw-crumb"><a class="ld-home" href="{{ .Base }}">Agni</a> / <a class="ld-home" href="{{ .Base }}mounts/">Files</a></nav>
+         of itself. "Files" returns to the folder browser, and the brand name to the landing page. -->
+    <nav class="vw-crumb"><a class="ld-home" href="{{ .Base }}">{{ if .BrandLogo }}<img class="brand-logo" src="{{ .BrandLogo }}" alt="" />{{ end }}{{ .BrandName }}</a> / <a class="ld-home" href="{{ .Base }}mounts/">Files</a></nav>
     <!-- agni issue 852: set when the page asked for the browser engine and a design went to the
          server instead, with the reason. -->
     <div id="engine-note" class="engine-note" role="status" hidden></div>

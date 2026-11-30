@@ -1165,6 +1165,27 @@ agni serve --store file:///srv/agni/meta --uploads file:///srv/agni/files --auth
   `{"error"}` with a 401, a 429 or a 400. The JSON path shares the form's limits and its password
   check, and the form's own path is unchanged.
 
+### Your server's own name
+
+A company that runs agni for its people can call it by its own name, say Acme EDA, so nobody wonders
+what Agni is (agni issue 1986).
+
+```sh
+agni serve --brand-name "Acme EDA" --brand-logo /etc/acme/logo.svg \
+  --brand-note "Run by Acme's hardware team. Ask #eda-help for an account."
+```
+
+- `--brand-name` replaces Agni in every page title, the landing page's heading, the way home on each
+  page, the sign-in page, and the check report the viewer downloads.
+- `--brand-logo` shows a logo beside the name. An `https://` URL is used as it is. A file of up to
+  1 MB is read when the server starts and served at `/brand/logo`, which opens without signing in,
+  since the sign-in page shows it. A file that isn't an image stops the server from starting.
+- `--brand-note` adds one line under the sign-in page's heading.
+
+The binary, its commands and its messages keep agni's name, so `agni token create` and
+`agni login` read the same everywhere. A report that `agni check --format html` writes on your own
+machine says agni too, since no server named it.
+
 ## Analysing in the visitor's browser
 
 The viewer's analysis can run in the visitor's browser instead of on the server. The engine is the

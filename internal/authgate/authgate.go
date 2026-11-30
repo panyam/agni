@@ -62,6 +62,8 @@ type Gate struct {
 	// local signs people in with a local username and password, and is set by WithLocalAccounts (agni
 	// issue 1815).
 	local *localSignIns
+	// brand is what the sign-in page calls this server, set by WithBrand (agni issue 1986).
+	brand Brand
 	// ownAuth are path prefixes whose handler checks a token of its own, and is set by WithOwnAuth
 	// (agni issue 1901).
 	ownAuth []string
@@ -132,10 +134,11 @@ func (g *Gate) Wrap(next http.Handler) http.Handler {
 		case r.URL.Path == "/signout":
 			g.signOut(w, r)
 			return
-		case r.URL.Path == "/healthz", r.URL.Path == "/readyz", strings.HasPrefix(r.URL.Path, "/static/"), r.URL.Path == "/hooks/github", r.URL.Path == "/hooks/msgraph":
+		case r.URL.Path == "/healthz", r.URL.Path == "/readyz", strings.HasPrefix(r.URL.Path, "/static/"), r.URL.Path == "/hooks/github", r.URL.Path == "/hooks/msgraph", r.URL.Path == BrandLogoPath:
 			// A load balancer checks health without a token, and the viewer's scripts and styles
 			// hold nothing a token protects. GitHub sends a webhook with no token, and its handler
-			// checks the delivery's signature instead (agni issue 1726).
+			// checks the delivery's signature instead (agni issue 1726). The sign-in page shows the
+			// brand's logo before anyone has signed in.
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -162,7 +165,7 @@ func (g *Gate) Wrap(next http.Handler) http.Handler {
 // GitHub", and GitHub's dark button.
 var signInPage = template.Must(template.New("signin").Parse(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in to agni</title>
+<title>Sign in to {{or .Brand "Agni"}}</title>
 <style>
 :root { color-scheme: light dark; }
 body { font: 15px/1.5 system-ui, sans-serif; max-width: 26rem; margin: 4rem auto; padding: 0 16px; }
@@ -177,10 +180,14 @@ a.github:hover { background: #32383f; }
 a.oidc { background: #fff; color: #1f2328; border: 1px solid #d0d7de; }
 a.oidc:hover { background: #f6f8fa; }
 details { margin-top: 1.5rem; }
+.brand-logo { display: block; max-height: 48px; max-width: 100%; margin-bottom: 1rem; }
+.note { color: #57606a; }
 summary { cursor: pointer; }
 </style></head>
 <body>
-<h1>Sign in to agni</h1>
+{{if .Logo}}<img class="brand-logo" src="{{.Logo}}" alt="">{{end}}
+<h1>Sign in to {{or .Brand "Agni"}}</h1>
+{{if .Note}}<p class="note">{{.Note}}</p>{{end}}
 {{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
 {{if or .GitHub .OIDC}}<div class="providers">
 {{if .GitHub}}<a class="provider github" href="/signin/github?next={{.Next}}"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Sign in with GitHub</a>{{end}}
@@ -212,6 +219,8 @@ summary { cursor: pointer; }
 // form. OIDCMark picks the OIDC button's mark (see issuerMark).
 type signInView struct {
 	Next, Error string
+	// Brand, Logo and Note are the deployment's own name, logo URL and line of text (see Brand).
+	Brand, Logo, Note string
 	GitHub      bool
 	OIDC        string
 	OIDCMark    string
@@ -234,9 +243,34 @@ func issuerMark(issuer string) string {
 	return ""
 }
 
+// Brand is what a deployment calls its server on the sign-in page (agni issue 1986). Name replaces
+// "Agni", Logo is the URL of an image shown above the heading, and Note is one line of text under it,
+// such as whose server this is. The zero value is agni's own page.
+type Brand struct {
+	Name, Logo, Note string
+}
+
+// BrandLogoPath is where a server serves the logo a Brand names by file. The gate lets anyone fetch
+// it, since the sign-in page shows it before anyone has signed in.
+const BrandLogoPath = "/brand/logo"
+
+// WithBrand shows b on the sign-in page, and returns g.
+func (g *Gate) WithBrand(b Brand) *Gate {
+	g.brand = b
+	return g
+}
+
+// branded is v with the gate's brand. A nil gate leaves it agni's own.
+func (g *Gate) branded(v signInView) signInView {
+	if g != nil {
+		v.Brand, v.Logo, v.Note = g.brand.Name, g.brand.Logo, g.brand.Note
+	}
+	return v
+}
+
 // signInView is the sign-in page for this gate's providers, going on to next.
 func (g *Gate) signInView(next string) signInView {
-	page := signInView{Next: next, GitHub: g.github != nil, Local: g.local != nil}
+	page := g.branded(signInView{Next: next, GitHub: g.github != nil, Local: g.local != nil})
 	if g.oidc != nil {
 		page.OIDC = g.oidc.cfg.Label
 		page.OIDCMark = issuerMark(g.oidc.cfg.Issuer)
