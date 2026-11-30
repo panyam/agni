@@ -144,11 +144,11 @@ func (p *pinLoss) undecidedFinding(f Finding, nets []string) Finding {
 	if len(nets) == 0 {
 		return f
 	}
-	word := "nets"
+	word, verb := "nets", "are"
 	if len(nets) == 1 {
-		word = "net"
+		word, verb = "net", "is"
 	}
-	f.Message += fmt.Sprintf("; %d %s a lost pin may have brought into this rule's selection are not stated, since the read cannot tell which pin landed on each", len(nets), word)
+	f.Message += fmt.Sprintf("; %d %s a lost pin may have brought into this rule's selection %s not stated, since the read cannot tell which pin landed where", len(nets), word, verb)
 	for i, name := range nets {
 		if i == maxUndecided {
 			break
