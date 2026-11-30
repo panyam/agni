@@ -10,6 +10,17 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-11-30
+
+`agni check --verdicts` on Glasgow revC3 and Jetson's baseboard is held to a hand audit of every
+fail and inconclusive verdict, and the gate fails on an unaudited finding (PRs 1921 and 1937). A
+rule that cannot judge a subject now says so instead of passing it, and a rule steps down on a
+circuit shape it cannot settle from the netlist (PR 1971). The KiCad reader names nets as KiCad 10
+does (PRs 1947, 1955, 1980 and 1982). `agni query --why-not` says why an answer is empty, and every
+query is linted (PRs 1969 and 1971). A lossy read restates what it lost as inconclusive (PRs 1945,
+1980 and 1982). It is a minor release, since `core/model.Model` gains six methods. Every proto
+change is additive. The full write-up is [RELEASES/v0.12.0.md](RELEASES/v0.12.0.md).
+
 ## [0.11.10] - 2026-11-25
 
 Several people share one `agni serve --mcp --viewer-rooms`, and each person's agent drives only
