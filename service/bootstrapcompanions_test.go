@@ -198,3 +198,46 @@ func TestALinkOrSyncOfTheEntryStampsAnOlderCompanion(t *testing.T) {
 		t.Errorf("apply after the sync = unnamed %v, pruned %v, failed %v; want nothing unnamed", r.Unnamed, r.Pruned, failures(r))
 	}
 }
+
+// An older link left a companion without companion_of. A sync finds the entry unchanged and still
+// stamps the companion. A validate_only sync writes nothing, and a sync after the stamp reads no
+// file (agni issue 1893).
+func TestASyncThatMovesNothingStampsAnOlderCompanion(t *testing.T) {
+	w := bootstrapWorld(t)
+	declaredNetlist(t, w, "c1", twoResistors(t))
+	ctx := context.Background()
+	if r := w.boot.Apply(ctx, gwPlan(t, false)); !r.OK() {
+		t.Fatal(failures(r))
+	}
+	unstamp(t, w, "designs/gw", "schematic")
+	sync := func(validateOnly bool) {
+		t.Helper()
+		resp, err := w.designs.SyncDesign(as("alice"), &webapi.SyncDesignRequest{Name: "designs/gw", ValidateOnly: validateOnly})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(resp.GetArtifacts()) != 2 {
+			t.Fatalf("sync = %v; want a row for the netlist and the schematic", resp.GetArtifacts())
+		}
+		for _, a := range resp.GetArtifacts() {
+			if a.GetChanged() {
+				t.Fatalf("sync = %v; want nothing changed, since the board repo did not move", resp.GetArtifacts())
+			}
+		}
+	}
+
+	sync(true)
+	if _, of := artifactsOf(t, w, "designs/gw"); of["schematic"] != "" {
+		t.Errorf("schematic after a validate_only sync names %q as its entry; want none, since it writes nothing", of["schematic"])
+	}
+	sync(false)
+	ids, of := artifactsOf(t, w, "designs/gw")
+	if !slices.Equal(ids, []string{"netlist", "schematic"}) || of["schematic"] != "netlist" || of["netlist"] != "" {
+		t.Fatalf("designs/gw after a sync that moved nothing holds %v, companion_of %v; want the schematic stamped with the netlist", ids, of)
+	}
+	fetched := len(w.board.fetches)
+	sync(false)
+	if len(w.board.fetches) != fetched {
+		t.Errorf("sync after the stamp fetched %v; want no file read again", w.board.fetches[fetched:])
+	}
+}
