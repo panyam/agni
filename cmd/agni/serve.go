@@ -674,7 +674,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	})
 	// One resolver for every rule-running surface. Per-design config reaches a run through this,
 	// and the startup flags below are only the DEFAULT for a design with no project (agni issue 173).
-	projectResolver := &service.ProjectResolver{Store: projectStore, Config: &osProjectConfig{mounts: table}, Guard: guard}
+	projectResolver := &service.ProjectResolver{Store: projectStore, Config: &osProjectConfig{mounts: table}, Guard: guard, Cache: loader.Cache()}
 	if o.uploadMaxBytes > 0 {
 		projectResolver.Uploads, projectResolver.UploadMaxBytes = uploadedHost, o.uploadMaxBytes
 	}

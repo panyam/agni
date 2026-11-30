@@ -146,69 +146,12 @@ func (l *osLoader) DesignHash(ctx context.Context, uri mounts.URI) (string, erro
 	return hashSource(abs), nil
 }
 
-// inputBytesMaxEntries bounds the walk InputBytes makes of a folder, so a mount root named as a design
-// costs a bounded walk.
-const inputBytesMaxEntries = 5000
-
 // InputBytes is the size of the files a read of uri takes in, for the design cache's budget (agni
-// issue 1972). A file counts with its siblings of the same extension, since a hierarchical design's
-// sheets sit beside its root. A folder, or an archive, counts every file under it, and an archive's
-// members count at their expanded size. It overcounts a folder holding several designs, so it can
-// refuse early and never late.
+// issue 1972). archivefs.OSInputBytes says what it counts.
 func (l *osLoader) InputBytes(ctx context.Context, uri mounts.URI) (int64, error) {
 	abs, err := l.resolve(ctx, uri)
 	if err != nil {
 		return 0, err
 	}
-	st, err := archivefs.OSStat(abs)
-	if err != nil {
-		return 0, err
-	}
-	if !st.IsDir() {
-		ext := filepath.Ext(abs)
-		des, err := archivefs.OSReadDir(filepath.Dir(abs))
-		if err != nil || ext == "" {
-			// The file alone is the estimate when its folder will not list.
-			return st.Size(), nil
-		}
-		var n int64
-		for _, de := range des {
-			if de.IsDir() || filepath.Ext(de.Name()) != ext {
-				continue
-			}
-			if fi, err := de.Info(); err == nil {
-				n += fi.Size()
-			}
-		}
-		return max(n, st.Size()), nil
-	}
-	var n int64
-	seen := 0
-	var walk func(dir string) error
-	walk = func(dir string) error {
-		des, err := archivefs.OSReadDir(dir)
-		if err != nil {
-			return err
-		}
-		for _, de := range des {
-			if seen++; seen > inputBytesMaxEntries {
-				return nil
-			}
-			p := filepath.Join(dir, de.Name())
-			if de.IsDir() {
-				if err := walk(p); err != nil {
-					return err
-				}
-				continue
-			}
-			if fi, err := de.Info(); err == nil {
-				n += fi.Size()
-			}
-		}
-		return nil
-	}
-	if err := walk(abs); err != nil {
-		return 0, err
-	}
-	return n, nil
+	return archivefs.OSInputBytes(abs)
 }

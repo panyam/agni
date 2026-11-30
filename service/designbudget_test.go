@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -132,5 +133,39 @@ func TestRunningReadsHoldTheirRoom(t *testing.T) {
 	}
 	if _, err := NewDesignCache(10).Admit(1<<40, "a read with no budget"); err != nil {
 		t.Errorf("a cache with no budget refused a read: %v", err)
+	}
+}
+
+// A cache that shares another's budget counts against it, so a design a client sent as files is
+// refused when the server's own reads hold the room, and its kept reads count in the server's total
+// (agni issue 1972).
+func TestASentDesignsCacheSharesTheServersBudget(t *testing.T) {
+	main := NewDesignCache(10).WithBudget(1 << 20)
+	sent := NewDesignCache(10).ShareBudget(main)
+	release, err := main.Admit(700<<10, "a read from a mount")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sent.Admit(700<<10, "a sent design"); !errors.Is(err, ErrResourceExhausted) {
+		t.Errorf("a 700 KB sent design beside a 700 KB mount read gave %v; want ErrResourceExhausted", err)
+	}
+	release()
+	if _, err := sent.get(context.Background(), "parse\x00s", readThrough(sizedDesign(40<<10))); err != nil {
+		t.Fatal(err)
+	}
+	if held, _ := main.Held(); held == 0 {
+		t.Error("the sent design's kept read does not count in the server's budget")
+	}
+	if _, err := NewDesignCache(10).ShareBudget(NewDesignCache(10)).Admit(1<<40, "unbounded"); err != nil {
+		t.Errorf("sharing a cache with no budget bounded the read: %v", err)
+	}
+}
+
+// A refusal keeps its kind through the load path, so a client hears resource_exhausted rather than
+// a complaint about its request.
+func TestARefusedReadStaysResourceExhausted(t *testing.T) {
+	err := ClassifyLoadErr(fmt.Errorf("%w: reading big.kicad_pcb needs about 81 MB", ErrResourceExhausted))
+	if !errors.Is(err, ErrResourceExhausted) || errors.Is(err, ErrInvalidArgument) {
+		t.Errorf("ClassifyLoadErr(refusal) = %v; want it kept as ErrResourceExhausted", err)
 	}
 }

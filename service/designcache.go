@@ -49,12 +49,9 @@ type DesignCache struct {
 	mu      sync.Mutex
 	max     int
 	entries map[string]*cacheEntry
-	// budget bounds the bytes the entries hold, by estimate, and 0 bounds none (agni issue 1972).
-	// held is what the kept entries hold, and reserved is what reads admitted and still running
-	// expect to hold.
-	budget   int64
-	held     int64
-	reserved int64
+	// bud bounds the bytes the entries hold, by estimate, and nil bounds none (agni issue 1972).
+	// Several caches may share one (see ShareBudget).
+	bud      *byteBudget
 	tick     uint64
 	hits     atomic.Int64
 	misses   atomic.Int64
@@ -122,26 +119,87 @@ func (c *DesignCache) Persist(store BlobStore, check FingerprintCheck, version s
 	return c
 }
 
+// byteBudget is a byte bound one or more caches share (agni issue 1972). held is what their kept
+// entries hold, and reserved is what reads admitted and still running expect to hold. A cache's mu
+// is taken before the budget's, never after.
+type byteBudget struct {
+	mu       sync.Mutex
+	limit    int64
+	held     int64
+	reserved int64
+}
+
+// over reports whether the budget's entries and reservations are past its limit.
+func (b *byteBudget) over() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.held+b.reserved > b.limit
+}
+
+// add counts n more held bytes, or fewer when n is negative.
+func (b *byteBudget) add(n int64) {
+	b.mu.Lock()
+	b.held += n
+	b.mu.Unlock()
+}
+
 // WithBudget bounds the bytes the cache's entries hold, by estimate, and returns c (agni issue 1972).
 // The cache evicts the least recently used entries past it, as it does past its count. A read the
 // budget cannot fit is refused with ErrResourceExhausted before it runs (see Admit). bytes <= 0
 // bounds nothing.
 func (c *DesignCache) WithBudget(bytes int64) *DesignCache {
-	if c != nil {
-		c.budget = max(bytes, 0)
+	if c == nil {
+		return c
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.bud = nil
+	if bytes > 0 {
+		c.bud = &byteBudget{limit: bytes}
+		for _, e := range c.entries {
+			c.bud.held += e.bytes
+		}
 	}
 	return c
 }
 
-// Held reports the bytes the cache's entries hold by estimate, and its budget, for a log line or a
-// test.
-func (c *DesignCache) Held() (held, budget int64) {
+// ShareBudget makes c count against other's byte budget and returns c. A server keeps a cache for
+// each design a client sent as files, and those reads count against the same budget as the ones it
+// serves from its mounts. Each cache evicts only its own entries. Nil, or a cache with no budget,
+// leaves c unbounded.
+func (c *DesignCache) ShareBudget(other *DesignCache) *DesignCache {
+	if c == nil || other == nil {
+		return c
+	}
+	other.mu.Lock()
+	bud := other.bud
+	other.mu.Unlock()
+	c.mu.Lock()
+	c.bud = bud
+	c.mu.Unlock()
+	return c
+}
+
+// budget is c's byte budget, or nil.
+func (c *DesignCache) budget() *byteBudget {
 	if c == nil {
-		return 0, 0
+		return nil
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.held, c.budget
+	return c.bud
+}
+
+// Held reports the bytes held by estimate under the cache's budget, across every cache sharing it,
+// and the budget, for a log line or a test.
+func (c *DesignCache) Held() (held, budget int64) {
+	b := c.budget()
+	if b == nil {
+		return 0, 0
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.held, b.limit
 }
 
 // Admit reserves room for a read expected to hold need bytes, and returns the release to call once
@@ -150,23 +208,27 @@ func (c *DesignCache) Held() (held, budget int64) {
 // with ErrResourceExhausted, so one large design is refused rather than taking the process down. With
 // no budget, or nothing to estimate, it admits every read.
 func (c *DesignCache) Admit(need int64, what string) (func(), error) {
-	if c == nil || c.budget <= 0 || need <= 0 {
+	b := c.budget()
+	if b == nil || need <= 0 {
 		return func() {}, nil
 	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if free := c.budget - c.reserved; need > free {
+	b.mu.Lock()
+	if free := b.limit - b.reserved; need > free {
+		b.mu.Unlock()
 		return nil, fmt.Errorf("%w: %s needs about %d MB, and this server has %d MB of its %d MB design budget free (--design-cache-bytes)",
-			ErrResourceExhausted, what, mb(need), mb(max(free, 0)), mb(c.budget))
+			ErrResourceExhausted, what, mb(need), mb(max(free, 0)), mb(b.limit))
 	}
-	c.reserved += need
+	b.reserved += need
+	b.mu.Unlock()
+	c.mu.Lock()
 	c.evictLocked("")
+	c.mu.Unlock()
 	var once sync.Once
 	return func() {
 		once.Do(func() {
-			c.mu.Lock()
-			c.reserved -= need
-			c.mu.Unlock()
+			b.mu.Lock()
+			b.reserved -= need
+			b.mu.Unlock()
 		})
 	}, nil
 }
@@ -330,12 +392,13 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 			c.removeLocked(key, e)
 			c.mu.Unlock()
 		}
-		if e.err == nil && c.budget > 0 {
+		if e.err == nil && c.budget() != nil {
 			// The entry counts for itself from here. The read's reservation is released by its caller.
+			n := heapBytes(e.val)
 			c.mu.Lock()
-			if c.entries[key] == e {
-				e.bytes = heapBytes(e.val)
-				c.held += e.bytes
+			if c.entries[key] == e && c.bud != nil {
+				e.bytes = n
+				c.bud.add(n)
 				c.evictLocked(key)
 			}
 			c.mu.Unlock()
@@ -455,7 +518,7 @@ var (
 func (c *DesignCache) evictLocked(keep string) {
 	for {
 		byCount := len(c.entries) > c.max
-		if !byCount && (c.budget <= 0 || c.held+c.reserved <= c.budget) {
+		if !byCount && (c.bud == nil || !c.bud.over()) {
 			return
 		}
 		var oldest string
@@ -483,7 +546,9 @@ func (c *DesignCache) removeLocked(key string, e *cacheEntry) {
 		return
 	}
 	delete(c.entries, key)
-	c.held -= e.bytes
+	if c.bud != nil && e.bytes != 0 {
+		c.bud.add(-e.bytes)
+	}
 }
 
 // The heap a kept value holds, as a multiple of what the value measures (agni issue 1972). Measured
@@ -542,7 +607,7 @@ type InputSizer interface {
 // so the input's own size is the estimate.
 func (l *CachingLoader) admitInput(ctx context.Context, uri mounts.URI) (func(), error) {
 	sz, ok := l.CacheableLoader.(InputSizer)
-	if !ok || l.cache == nil || l.cache.budget <= 0 {
+	if !ok || l.cache.budget() == nil {
 		return func() {}, nil
 	}
 	n, err := sz.InputBytes(ctx, uri)
@@ -737,7 +802,7 @@ func (l *CachingLoader) key(kind, what string, opts []ReadOption) (bool, string)
 // (agni issue 1972). The model holds a copy of each and its indexes over them. Both reads are kept,
 // so the model's own read of them hits the cache. With no budget it reads nothing and returns 0.
 func modelNeed(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI, board BoardTier, opts []ReadOption) (int64, error) {
-	if c := cacheOf(loader); c == nil || c.budget <= 0 {
+	if cacheOf(loader).budget() == nil {
 		return 0, nil
 	}
 	d, err := loader.Design(ctx, uri, opts...)

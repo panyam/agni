@@ -231,7 +231,7 @@ func (r *ProjectResolver) uploaded(mount string, files []*webapi.SnapshotFile) (
 		return nil, &BlobsMissingError{Hashes: slicesCompact(missing)}
 	}
 	loader, resolver := r.Uploads(mount, contents)
-	h := &uploadHost{key: key, loader: NewCachingLoader(loader, NewDesignCache(uploadCacheEntries)), resolver: resolver, used: u.tick}
+	h := &uploadHost{key: key, loader: NewCachingLoader(loader, NewDesignCache(uploadCacheEntries).ShareBudget(r.Cache)), resolver: resolver, used: u.tick}
 	u.hosts[key] = h
 	for len(u.hosts) > uploadHosts {
 		var oldest string
