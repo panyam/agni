@@ -50,14 +50,18 @@ release.
   those lists on 2026-11-21. Anything that fits no mission is on #1806, and
   `is:closed label:waiting reason:"not planned"` finds them all. A mission moves its Later lines
   before it closes.
-- **Other missions.** #1611 (markup, starts at #1612 and #1613), and two whose first ticket
-  writes the exercise: #1709 (#1713, started 2026-11-30 on `rules/exercise-rules-1713`) and #1711 (#1715, which needs a datasheet PDF agni-samples
+- **Other missions.** #1611 (markup, starts at #1612 and #1613), and one whose first ticket
+  writes the exercise: #1711 (#1715, which needs a datasheet PDF agni-samples
   may carry). #1710 has its exercise now, at 3 of 13, next #134.
+- **#1709 has its exercise** (PR 1993). `make exercise-rules` runs `examples/rule-authoring`'s three
+  Datalog rules, which a project lists under `rules:` and `agni check` runs as `<project>/<rule>`.
+  It last ran on 2026-11-30 at `1de00e52`: two rules match, and the path rule waits on #374. 7 of
+  15, next #370.
 - **Two circuit shapes are Datalog now** (PR 1990). A Go rule reads a `stdlib/lib` member
   through `check.DerivedRows` (#739), and `build/circuit-shapes.md` teaches writing one. #1956 keeps
   a project rule that steps down on a shape with its reason, and `NothingToProtect` and
-  `PullUpOffBoard` over `graph.closure`. It waits on #445 and #1713 deciding where a project's
-  rules live.
+  `PullUpOffBoard` over `graph.closure`. A project's rules now live in `rules/`
+  (PR 1993), so a not-considered head is the next design call, with #445.
   `make exercise-formats` exits 1 at `b8ba5401`, because royalblue54L-feather does not read (#681).
 
 ## Open, ranked

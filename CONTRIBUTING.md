@@ -162,6 +162,7 @@ names the gap so a reader sees it.
 | A format reader | see the page | `docsite/content/build/format-reader.md` | see the page |
 | A check rule | see the page | `docsite/content/build/check-rule.md` | see the page |
 | A query relation | 7, plus `make catalog-docs` | `stdlib/relations/facts/docs/_TEMPLATE.md` | `facts_docs_test.go`, `TestCatalogMatchesSchema`, `catalog-docs-check`, `TestColumnKindsMatchGolden` |
+| A project file tier (like `rules:`) | 10 (the `AnalysisConfig` URI field and `make proto*`, `descriptorYAML` and `Sources` in `internal/projects/descriptor.go`, `fsstore.go`, `packfiles.go`, `unlisted.go`, `service/{overlay,pack,designfiles,propose}.go`, `cmd/agni/packs.go`, the reader in `fshost/config.go`) | `architecture/projects-and-designs.md` | `grep GetQuerySetUris` finds every site; nothing fails when one is missed (agni 1713) |
 | A library member (derived relation) | 4 (the rule in a `stdlib/lib/*.dl` file with a `#` summary and typed head, its page in `stdlib/lib/docs/`, `columnkinds.golden`, `make catalog-docs`) | `docsite/content/build/library-member.md` | `TestEveryMemberIsDocumentedAndTyped`, `TestEveryMemberHasItsDoc`, `TestDocQueriesValidate`, `TestColumnKindsMatchGolden`, `catalog-docs-check` |
 | A glossary term | 2 (the term page, one index line) | `docsite/README.md` | `docsite/terms_test.go` |
 | A hand-written `agni …` fence | 1, plus `docCommandCount` | `docsite/README.md` | `cmd/agni/doccommands_test.go` |
