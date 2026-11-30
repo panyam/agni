@@ -16,6 +16,7 @@ import { browserDropStore, dropOf, type DropStore, type SavedDrop } from "./drop
 import { BROWSER_MOUNT, installDrop, proposeDrop, type DropDeps } from "./wasm/drop.js";
 import type { WasmEngine } from "./wasm/client.js";
 import { brandName } from "./brand.js";
+import { openingSoon } from "./loadcountdown.js";
 
 const MARKS: Record<LoadStep["state"], string> = { waiting: "○", running: "◐", done: "✓", failed: "✗" };
 
@@ -80,6 +81,10 @@ async function loadDesign(mount: string, path: string, drops: DropStore): Promis
     anyway.href = viewer ? viewerUrl() : dropPageUrl();
     anyway.textContent = viewer ? "Open the viewer anyway" : "Drop the files again";
     anyway.hidden = false;
+    // The viewer recovers from a read that failed here, so the page opens it by itself unless the
+    // reader stays (agni issue 1998). A failure only the reader can fix, such as files this browser
+    // no longer keeps, waits for them.
+    if (viewer) openingSoon(anyway, (href) => window.location.assign(href));
   };
   const wasm = pageEngine() === "wasm";
   // A dropped design's files are the page's own, so the engine is given them before anything asks.

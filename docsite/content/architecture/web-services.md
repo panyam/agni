@@ -326,7 +326,9 @@ checked on its first deploy.
 A design too big for the browser goes to the server engine instead, and the page says so in its top
 bar. The page learns a design's size from `ListDesignFiles` before it reads anything, and compares it
 with `agni serve --wasm-max-bytes` (default 128 MB), which a page's `?wasm-max-bytes=` overrides. A
-design whose listing fails goes to the server too. The default comes from measuring the engine in a
+design whose listing fails goes to the server too. So does one the listing flags `over_cap`, past
+`--design-files-max-bytes` with archive members counted unpacked, which lists no files rather than
+refusing with `resource_exhausted` (agni issue 1998). The default comes from measuring the engine in a
 Chromium worker against the same composition run natively (agni issue 852, `make wasm-bench
 BOARD=<folder> DESIGN=<path>`). On a 97 MB KiCad board of 1834 components the browser read it in
 2.4 s, ran the catalog in 8.8 s and peaked at 451 MB, four to five times the native time with the

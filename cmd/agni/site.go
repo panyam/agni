@@ -311,6 +311,10 @@ func markBoards(listing *webapi.ListDesignFilesResponse, root, mount string, des
 		if err != nil {
 			return err
 		}
+		if resp.GetOverCap() {
+			// A static site has no server engine to send it to (agni issue 1998).
+			return fmt.Errorf("%s: its files are over the %d MB a page may fetch, so a static site cannot serve it", d.uri, resp.GetMaxBytes()>>20)
+		}
 		for _, f := range resp.GetFiles() {
 			if f.GetBoard() {
 				boards[f.GetPath()] = true

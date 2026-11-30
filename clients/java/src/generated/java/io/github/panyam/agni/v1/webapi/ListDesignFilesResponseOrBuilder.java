@@ -78,11 +78,36 @@ public interface ListDesignFilesResponseOrBuilder extends
 
   /**
    * <pre>
-   * total_size is the sum of the files' sizes in bytes.
+   * total_size is the sum of the files' sizes in bytes. With over_cap it counts the files read
+   * before the listing stopped, which is already past max_bytes.
    * </pre>
    *
    * <code>int64 total_size = 3 [json_name = "totalSize"];</code>
    * @return The totalSize.
    */
   long getTotalSize();
+
+  /**
+   * <pre>
+   * over_cap says the design's files are more than max_bytes, an archive's members counted at their
+   * unpacked size (agni issue 1998). files is then empty, since a partial set would analyse as a
+   * design missing its board or its profiles and read clean. A client that would fetch the files
+   * analyses the design on this host instead, as the server engine does.
+   * </pre>
+   *
+   * <code>bool over_cap = 4 [json_name = "overCap"];</code>
+   * @return The overCap.
+   */
+  boolean getOverCap();
+
+  /**
+   * <pre>
+   * max_bytes is the most a design's files may add up to on this host, so a client can say what it
+   * was over.
+   * </pre>
+   *
+   * <code>int64 max_bytes = 5 [json_name = "maxBytes"];</code>
+   * @return The maxBytes.
+   */
+  long getMaxBytes();
 }

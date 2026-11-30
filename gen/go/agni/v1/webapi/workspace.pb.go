@@ -1080,8 +1080,17 @@ type ListDesignFilesResponse struct {
 	Mount string `protobuf:"bytes,1,opt,name=mount,proto3" json:"mount,omitempty"`
 	// files are the design's files, sorted by path, each listed once.
 	Files []*DesignFile `protobuf:"bytes,2,rep,name=files,proto3" json:"files,omitempty"`
-	// total_size is the sum of the files' sizes in bytes.
-	TotalSize     int64 `protobuf:"varint,3,opt,name=total_size,json=totalSize,proto3" json:"total_size,omitempty"`
+	// total_size is the sum of the files' sizes in bytes. With over_cap it counts the files read
+	// before the listing stopped, which is already past max_bytes.
+	TotalSize int64 `protobuf:"varint,3,opt,name=total_size,json=totalSize,proto3" json:"total_size,omitempty"`
+	// over_cap says the design's files are more than max_bytes, an archive's members counted at their
+	// unpacked size (agni issue 1998). files is then empty, since a partial set would analyse as a
+	// design missing its board or its profiles and read clean. A client that would fetch the files
+	// analyses the design on this host instead, as the server engine does.
+	OverCap bool `protobuf:"varint,4,opt,name=over_cap,json=overCap,proto3" json:"over_cap,omitempty"`
+	// max_bytes is the most a design's files may add up to on this host, so a client can say what it
+	// was over.
+	MaxBytes      int64 `protobuf:"varint,5,opt,name=max_bytes,json=maxBytes,proto3" json:"max_bytes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1133,6 +1142,20 @@ func (x *ListDesignFilesResponse) GetFiles() []*DesignFile {
 func (x *ListDesignFilesResponse) GetTotalSize() int64 {
 	if x != nil {
 		return x.TotalSize
+	}
+	return 0
+}
+
+func (x *ListDesignFilesResponse) GetOverCap() bool {
+	if x != nil {
+		return x.OverCap
+	}
+	return false
+}
+
+func (x *ListDesignFilesResponse) GetMaxBytes() int64 {
+	if x != nil {
+		return x.MaxBytes
 	}
 	return 0
 }
@@ -1665,12 +1688,14 @@ const file_agni_v1_webapi_workspace_proto_rawDesc = "" +
 	"\x0fListDirResponse\x122\n" +
 	"\aentries\x18\x01 \x03(\v2\x18.agni.v1.webapi.DirEntryR\aentries\"*\n" +
 	"\x16ListDesignFilesRequest\x12\x10\n" +
-	"\x03uri\x18\x01 \x01(\tR\x03uri\"\x80\x01\n" +
+	"\x03uri\x18\x01 \x01(\tR\x03uri\"\xb8\x01\n" +
 	"\x17ListDesignFilesResponse\x12\x14\n" +
 	"\x05mount\x18\x01 \x01(\tR\x05mount\x120\n" +
 	"\x05files\x18\x02 \x03(\v2\x1a.agni.v1.webapi.DesignFileR\x05files\x12\x1d\n" +
 	"\n" +
-	"total_size\x18\x03 \x01(\x03R\ttotalSize\"b\n" +
+	"total_size\x18\x03 \x01(\x03R\ttotalSize\x12\x19\n" +
+	"\bover_cap\x18\x04 \x01(\bR\aoverCap\x12\x1b\n" +
+	"\tmax_bytes\x18\x05 \x01(\x03R\bmaxBytes\"b\n" +
 	"\n" +
 	"DesignFile\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x12\n" +

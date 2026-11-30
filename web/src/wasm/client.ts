@@ -276,6 +276,10 @@ export interface DesignFiles {
   mount: string;
   files: { path: string; sha256: string; size?: bigint | number | string; board?: boolean }[];
   totalSize: bigint | number;
+  // overCap says the host listed no files, since they add up to more than maxBytes (agni issue
+  // 1998). The design is then analysed on the host.
+  overCap?: boolean;
+  maxBytes?: bigint | number;
 }
 
 // SUMS_FILE is the manifest the page writes at a mount's root beside the files it brings into a
@@ -417,6 +421,10 @@ export function mountingFetch(o: MountingOptions): typeof globalThis.fetch {
           set = await source.list(uri);
         } catch (err) {
           toServer(uri, `its files could not be listed for the browser (${String(err)})`);
+          return undefined;
+        }
+        if (set.overCap) {
+          toServer(uri, `its files are over the ${mb(Number(set.maxBytes ?? 0))} this server lets a browser fetch`);
           return undefined;
         }
         const size = Number(set.totalSize);

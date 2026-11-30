@@ -292,6 +292,9 @@ func sendFiles(ctx context.Context, def *webapi.Snapshot) (func(sha string) ([]b
 	if err != nil {
 		return nil, fmt.Errorf("--remote: listing %s's files to send: %w", def.GetUri(), err)
 	}
+	if listed.GetOverCap() {
+		return nil, fmt.Errorf("--remote: %s's files are over the %d MB a design sent as files may be (archive members count unpacked); put the design in a mount the server holds, and name it there", def.GetUri(), listed.GetMaxBytes()>>20)
+	}
 	byHash := map[string]string{}
 	have := map[string]bool{}
 	for _, f := range listed.GetFiles() {

@@ -25,11 +25,12 @@ type FileReader interface {
 // and a test there holds this copy to it, since this package cannot import that one.
 const ProjectDescriptorName = "project.yaml"
 
-// DesignFilesMaxBytes bounds a design's file set. A set over it is refused rather than truncated,
-// because a partial set analyses as a design missing its board or its profiles and reads clean. It
-// sits above the largest set the in-browser engine was measured to handle (a 97 MB KiCad board in
-// agni issue 852), so the page's own threshold, not this bound, decides which designs go to the
-// browser.
+// DesignFilesMaxBytes is the default bound on a design's file set, archive members counted unpacked.
+// A host sets its own through ProjectResolver.DesignFilesMaxBytes (agni issue 1998). A set over it is
+// listed as over the cap rather than truncated, because a partial set analyses as a design missing
+// its board or its profiles and reads clean. It sits above the largest set the in-browser engine was
+// measured to handle (a 97 MB KiCad board in agni issue 852), so the page's own threshold, not this
+// bound, decides which designs go to the browser.
 const DesignFilesMaxBytes = 256 << 20
 
 // designFilesMaxDirs bounds the walk, for a design folder that turns out to hold a vendored tree.
@@ -156,7 +157,7 @@ func (s *WorkspaceService) ListDesignFiles(ctx context.Context, req *webapi.List
 	}
 	sort.Strings(paths)
 
-	resp := &webapi.ListDesignFilesResponse{Mount: u.Mount}
+	resp := &webapi.ListDesignFilesResponse{Mount: u.Mount, MaxBytes: s.projects.designFilesMax()}
 	board := s.boardFile(ctx, u)
 	for _, p := range paths {
 		fu, err := mounts.NewURI(u.Mount, p)
@@ -171,8 +172,11 @@ func (s *WorkspaceService) ListDesignFiles(ctx context.Context, req *webapi.List
 			continue
 		}
 		resp.TotalSize += int64(len(b))
-		if resp.TotalSize > DesignFilesMaxBytes {
-			return nil, fmt.Errorf("%w: the design's files exceed %d MB", ErrResourceExhausted, DesignFilesMaxBytes>>20)
+		if resp.TotalSize > resp.MaxBytes {
+			// Over the cap is an answer rather than an error (agni issue 1998). The server engine still
+			// reads the design, and a client that would fetch the files sends it there instead.
+			resp.OverCap, resp.Files = true, nil
+			return resp, nil
 		}
 		sum := sha256.Sum256(b)
 		resp.Files = append(resp.Files, &webapi.DesignFile{Path: p, Size: int64(len(b)), Sha256: "sha256:" + hex.EncodeToString(sum[:]), Board: board != "" && p == board})

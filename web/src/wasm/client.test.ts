@@ -173,6 +173,21 @@ describe("mountingFetch", () => {
     expect(told[0].reason).toMatch(/over the/);
   });
 
+  // A host lists a design over its cap as over it, with no files, rather than refusing it (agni
+  // issue 1998). The browser engine sends it to the server, which reads it, even under a larger
+  // browser threshold, and says the host's cap.
+  it("sends a design the host lists as over its cap to the server", async () => {
+    const h = harness({ mount: "tut", files: [], totalSize: 300 << 20, overCap: true, maxBytes: 256 << 20 });
+    const told: ServerFallback[] = [];
+    const f = mountingFetch({ engine: h.engine, source: h.source, network: h.network, maxBytes: Number.POSITIVE_INFINITY, onServer: (x) => told.push(x) });
+    await ask(f, "DesignViewService/GetSummary", "mount://tut/designs/gateway");
+    expect(h.fetched).toEqual([]);
+    expect(h.engineCalls).toEqual([]);
+    expect(h.networkCalls).toEqual(["/agni.v1.webapi.DesignViewService/GetSummary"]);
+    expect(told).toHaveLength(1);
+    expect(told[0].reason).toMatch(/over the 256 MB this server lets a browser fetch/);
+  });
+
   it("sends a design whose listing fails to the server", async () => {
     const h = harness(new Error("resource exhausted"));
     const told: ServerFallback[] = [];

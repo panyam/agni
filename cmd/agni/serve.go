@@ -89,6 +89,7 @@ func serveCmd() *cobra.Command {
 	var embedOrigins []string
 	var designCache int
 	var designCacheBytesFlag int64
+	var designFilesMaxBytes int64
 	var brandName, brandLogo, brandNote string
 	var uploadMaxBytes int64
 	var mcp bool
@@ -267,6 +268,7 @@ func serveCmd() *cobra.Command {
 				embedOrigins:   embedOrigins,
 				designCache:    designCache,
 				designBytes:    designCacheBytes(designCacheBytesFlag),
+				designFilesMax: designFilesMaxBytes,
 				brand:          b,
 				uploadMaxBytes: uploadMaxBytes,
 				mcp:            mcpMode,
@@ -293,6 +295,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&brandName, "brand-name", "", "what the web pages, the sign-in page and the reports call this server, in place of Agni, as a deployment names its own (agni issue 1986). The binary and the CLI keep agni's name")
 	c.Flags().StringVar(&brandLogo, "brand-logo", "", "a logo shown with --brand-name on the landing page, the viewer and the sign-in page: an https:// URL, or an image file of up to 1 MB, which the server serves at /brand/logo")
 	c.Flags().StringVar(&brandNote, "brand-note", "", "one line of text under the sign-in page's heading, such as whose server this is")
+	c.Flags().Int64Var(&designFilesMaxBytes, "design-files-max-bytes", service.DesignFilesMaxBytes, "the most a design's files may add up to, an archive's members counted unpacked (agni issue 1998). A design over it opens on the server engine, since the browser would fetch every file, and `check --remote` cannot send it. 0 takes the default")
 	c.Flags().Int64Var(&designCacheBytesFlag, "design-cache-bytes", -1, "how many bytes the kept reads may hold, by estimate. Past it the least recently used go first, and a read that cannot fit is refused with resource_exhausted rather than run. The default, -1, is half of GOMEMLIMIT, or of the container's cgroup memory limit, and bounds nothing when neither is set. 0 bounds nothing")
 	c.Flags().Int64Var(&queryBudgetWarn, "query-budget-warn", defaultQueryBudgetWarn, "log each query whose work passes this, with a suggested --query-budget; 0 logs nothing")
 	c.Flags().StringVar(&pprofAddr, "pprof", "", "serve Go's runtime profiles at /debug/pprof/ on this loopback address, such as localhost:6060, on a listener of its own (agni issue 1966). go tool pprof http://localhost:6060/debug/pprof/heap shows where a live server's memory goes. A profile names the designs the server holds and the endpoint asks nobody who they are, so an address off loopback is refused; reach it on a pod with kubectl port-forward. Empty serves none")
@@ -421,6 +424,9 @@ type viewerOpts struct {
 	// designBytes bounds the bytes the server's kept reads hold, by estimate, and refuses a read past
 	// it (agni issue 1972). 0 bounds nothing.
 	designBytes int64
+	// designFilesMax bounds a design's files, archive members unpacked, for ListDesignFiles and a
+	// design sent as files (agni issue 1998). 0 takes service.DesignFilesMaxBytes.
+	designFilesMax int64
 	// brand is what the web pages, the sign-in page and the reports call this server (agni issue
 	// 1986).
 	brand brand
@@ -690,7 +696,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	})
 	// One resolver for every rule-running surface. Per-design config reaches a run through this,
 	// and the startup flags below are only the DEFAULT for a design with no project (agni issue 173).
-	projectResolver := &service.ProjectResolver{Store: projectStore, Config: &osProjectConfig{mounts: table}, Guard: guard, Cache: loader.Cache()}
+	projectResolver := &service.ProjectResolver{Store: projectStore, Config: &osProjectConfig{mounts: table}, Guard: guard, Cache: loader.Cache(), DesignFilesMaxBytes: o.designFilesMax}
 	if o.uploadMaxBytes > 0 {
 		projectResolver.Uploads, projectResolver.UploadMaxBytes = uploadedHost, o.uploadMaxBytes
 	}

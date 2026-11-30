@@ -164,7 +164,8 @@ private static final long serialVersionUID = 0L;
   private long totalSize_ = 0L;
   /**
    * <pre>
-   * total_size is the sum of the files' sizes in bytes.
+   * total_size is the sum of the files' sizes in bytes. With over_cap it counts the files read
+   * before the listing stopped, which is already past max_bytes.
    * </pre>
    *
    * <code>int64 total_size = 3 [json_name = "totalSize"];</code>
@@ -173,6 +174,40 @@ private static final long serialVersionUID = 0L;
   @java.lang.Override
   public long getTotalSize() {
     return totalSize_;
+  }
+
+  public static final int OVER_CAP_FIELD_NUMBER = 4;
+  private boolean overCap_ = false;
+  /**
+   * <pre>
+   * over_cap says the design's files are more than max_bytes, an archive's members counted at their
+   * unpacked size (agni issue 1998). files is then empty, since a partial set would analyse as a
+   * design missing its board or its profiles and read clean. A client that would fetch the files
+   * analyses the design on this host instead, as the server engine does.
+   * </pre>
+   *
+   * <code>bool over_cap = 4 [json_name = "overCap"];</code>
+   * @return The overCap.
+   */
+  @java.lang.Override
+  public boolean getOverCap() {
+    return overCap_;
+  }
+
+  public static final int MAX_BYTES_FIELD_NUMBER = 5;
+  private long maxBytes_ = 0L;
+  /**
+   * <pre>
+   * max_bytes is the most a design's files may add up to on this host, so a client can say what it
+   * was over.
+   * </pre>
+   *
+   * <code>int64 max_bytes = 5 [json_name = "maxBytes"];</code>
+   * @return The maxBytes.
+   */
+  @java.lang.Override
+  public long getMaxBytes() {
+    return maxBytes_;
   }
 
   private byte memoizedIsInitialized = -1;
@@ -198,6 +233,12 @@ private static final long serialVersionUID = 0L;
     if (totalSize_ != 0L) {
       output.writeInt64(3, totalSize_);
     }
+    if (overCap_ != false) {
+      output.writeBool(4, overCap_);
+    }
+    if (maxBytes_ != 0L) {
+      output.writeInt64(5, maxBytes_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -217,6 +258,14 @@ private static final long serialVersionUID = 0L;
     if (totalSize_ != 0L) {
       size += com.google.protobuf.CodedOutputStream
         .computeInt64Size(3, totalSize_);
+    }
+    if (overCap_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(4, overCap_);
+    }
+    if (maxBytes_ != 0L) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt64Size(5, maxBytes_);
     }
     return size;
   }
@@ -248,6 +297,10 @@ private static final long serialVersionUID = 0L;
         .equals(other.getFilesList())) return false;
     if (getTotalSize()
         != other.getTotalSize()) return false;
+    if (getOverCap()
+        != other.getOverCap()) return false;
+    if (getMaxBytes()
+        != other.getMaxBytes()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -268,6 +321,12 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + TOTAL_SIZE_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
         getTotalSize());
+    hash = (37 * hash) + OVER_CAP_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getOverCap());
+    hash = (37 * hash) + MAX_BYTES_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+        getMaxBytes());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -408,6 +467,8 @@ private static final long serialVersionUID = 0L;
       }
       bitField0_ = (bitField0_ & ~0x00000002);
       totalSize_ = 0L;
+      overCap_ = false;
+      maxBytes_ = 0L;
       return this;
     }
 
@@ -460,6 +521,12 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000004) != 0)) {
         result.totalSize_ = totalSize_;
       }
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        result.overCap_ = overCap_;
+      }
+      if (((from_bitField0_ & 0x00000010) != 0)) {
+        result.maxBytes_ = maxBytes_;
+      }
     }
 
     @java.lang.Override
@@ -508,6 +575,12 @@ private static final long serialVersionUID = 0L;
       if (other.getTotalSize() != 0L) {
         setTotalSize(other.getTotalSize());
       }
+      if (other.getOverCap() != false) {
+        setOverCap(other.getOverCap());
+      }
+      if (other.getMaxBytes() != 0L) {
+        setMaxBytes(other.getMaxBytes());
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -555,6 +628,16 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000004;
               break;
             } // case 24
+            case 32: {
+              overCap_ = input.readBool();
+              bitField0_ |= 0x00000008;
+              break;
+            } // case 32
+            case 40: {
+              maxBytes_ = input.readInt64();
+              bitField0_ |= 0x00000010;
+              break;
+            } // case 40
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -978,7 +1061,8 @@ private static final long serialVersionUID = 0L;
     private long totalSize_ ;
     /**
      * <pre>
-     * total_size is the sum of the files' sizes in bytes.
+     * total_size is the sum of the files' sizes in bytes. With over_cap it counts the files read
+     * before the listing stopped, which is already past max_bytes.
      * </pre>
      *
      * <code>int64 total_size = 3 [json_name = "totalSize"];</code>
@@ -990,7 +1074,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * total_size is the sum of the files' sizes in bytes.
+     * total_size is the sum of the files' sizes in bytes. With over_cap it counts the files read
+     * before the listing stopped, which is already past max_bytes.
      * </pre>
      *
      * <code>int64 total_size = 3 [json_name = "totalSize"];</code>
@@ -1006,7 +1091,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * total_size is the sum of the files' sizes in bytes.
+     * total_size is the sum of the files' sizes in bytes. With over_cap it counts the files read
+     * before the listing stopped, which is already past max_bytes.
      * </pre>
      *
      * <code>int64 total_size = 3 [json_name = "totalSize"];</code>
@@ -1015,6 +1101,106 @@ private static final long serialVersionUID = 0L;
     public Builder clearTotalSize() {
       bitField0_ = (bitField0_ & ~0x00000004);
       totalSize_ = 0L;
+      onChanged();
+      return this;
+    }
+
+    private boolean overCap_ ;
+    /**
+     * <pre>
+     * over_cap says the design's files are more than max_bytes, an archive's members counted at their
+     * unpacked size (agni issue 1998). files is then empty, since a partial set would analyse as a
+     * design missing its board or its profiles and read clean. A client that would fetch the files
+     * analyses the design on this host instead, as the server engine does.
+     * </pre>
+     *
+     * <code>bool over_cap = 4 [json_name = "overCap"];</code>
+     * @return The overCap.
+     */
+    @java.lang.Override
+    public boolean getOverCap() {
+      return overCap_;
+    }
+    /**
+     * <pre>
+     * over_cap says the design's files are more than max_bytes, an archive's members counted at their
+     * unpacked size (agni issue 1998). files is then empty, since a partial set would analyse as a
+     * design missing its board or its profiles and read clean. A client that would fetch the files
+     * analyses the design on this host instead, as the server engine does.
+     * </pre>
+     *
+     * <code>bool over_cap = 4 [json_name = "overCap"];</code>
+     * @param value The overCap to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOverCap(boolean value) {
+
+      overCap_ = value;
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * over_cap says the design's files are more than max_bytes, an archive's members counted at their
+     * unpacked size (agni issue 1998). files is then empty, since a partial set would analyse as a
+     * design missing its board or its profiles and read clean. A client that would fetch the files
+     * analyses the design on this host instead, as the server engine does.
+     * </pre>
+     *
+     * <code>bool over_cap = 4 [json_name = "overCap"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearOverCap() {
+      bitField0_ = (bitField0_ & ~0x00000008);
+      overCap_ = false;
+      onChanged();
+      return this;
+    }
+
+    private long maxBytes_ ;
+    /**
+     * <pre>
+     * max_bytes is the most a design's files may add up to on this host, so a client can say what it
+     * was over.
+     * </pre>
+     *
+     * <code>int64 max_bytes = 5 [json_name = "maxBytes"];</code>
+     * @return The maxBytes.
+     */
+    @java.lang.Override
+    public long getMaxBytes() {
+      return maxBytes_;
+    }
+    /**
+     * <pre>
+     * max_bytes is the most a design's files may add up to on this host, so a client can say what it
+     * was over.
+     * </pre>
+     *
+     * <code>int64 max_bytes = 5 [json_name = "maxBytes"];</code>
+     * @param value The maxBytes to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMaxBytes(long value) {
+
+      maxBytes_ = value;
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * max_bytes is the most a design's files may add up to on this host, so a client can say what it
+     * was over.
+     * </pre>
+     *
+     * <code>int64 max_bytes = 5 [json_name = "maxBytes"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearMaxBytes() {
+      bitField0_ = (bitField0_ & ~0x00000010);
+      maxBytes_ = 0L;
       onChanged();
       return this;
     }
