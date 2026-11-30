@@ -269,79 +269,81 @@ public final class ChecksProto extends com.google.protobuf.GeneratedFile {
       "verity\030\005 \001(\tR\010severity\022!\n\014param_symbol\030\006" +
       " \001(\tR\013paramSymbol\"\'\n\017ManifestPresent\022\024\n\005" +
       "class\030\001 \001(\tR\005class\"+\n\rManifestScope\022\032\n\010p" +
-      "rofiles\030\001 \003(\tR\010profiles\"\314\001\n\nReviewItem\022\016" +
+      "rofiles\030\001 \003(\tR\010profiles\"\227\002\n\nReviewItem\022\016" +
       "\n\002id\030\001 \001(\tR\002id\022\024\n\005title\030\002 \001(\tR\005title\022\030\n\007" +
       "outcome\030\003 \001(\tR\007outcome\022\022\n\004note\030\004 \001(\tR\004no" +
       "te\0223\n\010findings\030\005 \003(\0132\027.agni.v1.checks.Fi" +
       "ndingR\010findings\0225\n\005unmet\030\006 \003(\0132\037.agni.v1" +
-      ".checks.UnmetDependencyR\005unmet\"e\n\010WorkIt" +
-      "em\022?\n\ndependency\030\001 \001(\0132\037.agni.v1.checks." +
-      "UnmetDependencyR\ndependency\022\030\n\007blocked\030\002" +
-      " \003(\tR\007blocked\"\200\001\n\017UnmetDependency\022\020\n\003mpn" +
-      "\030\001 \001(\tR\003mpn\022\"\n\014manufacturer\030\002 \001(\tR\014manuf" +
-      "acturer\022\026\n\006symbol\030\003 \001(\tR\006symbol\022\037\n\013spec_" +
-      "absent\030\004 \001(\010R\nspecAbsent\"R\n\nReviewArea\022\022" +
-      "\n\004name\030\001 \001(\tR\004name\0220\n\005items\030\002 \003(\0132\032.agni" +
-      ".v1.checks.ReviewItemR\005items\"\355\004\n\014CheckRe" +
-      "sults\022/\n\004meta\030\001 \001(\0132\033.agni.v1.checks.Res" +
-      "ultsMetaR\004meta\0221\n\006design\030\002 \001(\0132\031.agni.v1" +
-      ".checks.DesignRefR\006design\022+\n\003run\030\003 \001(\0132\031" +
-      ".agni.v1.checks.RunConfigR\003run\0224\n\007catalo" +
-      "g\030\004 \003(\0132\032.agni.v1.checks.RuleRecordR\007cat" +
-      "alog\0225\n\007skipped\030\n \003(\0132\033.agni.v1.checks.S" +
-      "kippedRuleR\007skipped\0223\n\010findings\030\005 \003(\0132\027." +
-      "agni.v1.checks.FindingR\010findings\022\032\n\010mani" +
-      "fest\030\006 \001(\tR\010manifest\0220\n\005areas\030\007 \003(\0132\032.ag" +
-      "ni.v1.checks.ReviewAreaR\005areas\022D\n\016import" +
-      "_summary\030\010 \001(\0132\035.agni.v1.checks.ImportSu" +
-      "mmaryR\rimportSummary\022K\n\021manifest_snapsho" +
-      "t\030\t \001(\0132\036.agni.v1.checks.ReviewManifestR" +
-      "\020manifestSnapshot\022I\n\020verdict_outcomes\030\013 " +
-      "\003(\0132\036.agni.v1.checks.VerdictOutcomeR\017ver" +
-      "dictOutcomes\"k\n\016VerdictOutcome\022\016\n\002id\030\001 \001" +
-      "(\tR\002id\0221\n\007outcome\030\002 \001(\0162\027.agni.v1.checks" +
-      ".OutcomeR\007outcome\022\026\n\006reason\030\003 \001(\tR\006reaso" +
-      "n\"\177\n\rImportSummary\022\032\n\010findings\030\001 \001(\005R\010fi" +
-      "ndings\022\026\n\006joined\030\002 \001(\005R\006joined\022:\n\010unjoin" +
-      "ed\030\003 \003(\0132\036.agni.v1.checks.UnjoinedReason" +
-      "R\010unjoined\"Z\n\016UnjoinedReason\022\026\n\006reason\030\001" +
-      " \001(\tR\006reason\022\024\n\005count\030\002 \001(\005R\005count\022\032\n\010ex" +
-      "amples\030\003 \003(\tR\010examples\"\317\001\n\013ResultsMeta\022\026" +
-      "\n\006schema\030\001 \001(\tR\006schema\022\032\n\010producer\030\002 \001(\t" +
-      "R\010producer\022)\n\020producer_version\030\003 \001(\tR\017pr" +
-      "oducerVersion\022\035\n\ncreated_at\030\004 \001(\tR\tcreat" +
-      "edAt\022#\n\rcoverage_axis\030\005 \001(\010R\014coverageAxi" +
-      "s\022\035\n\ncreated_by\030\006 \001(\tR\tcreatedBy\"\232\001\n\tDes" +
-      "ignRef\022\026\n\006source\030\001 \001(\tR\006source\022!\n\014conten" +
-      "t_hash\030\002 \001(\tR\013contentHash\022R\n\024unexpanded_" +
-      "hierarchy\030\003 \003(\0132\037.agni.v1.ir.UnexpandedH" +
-      "ierarchyR\023unexpandedHierarchy\"\240\001\n\tRunCon" +
-      "fig\022\026\n\006params\030\001 \001(\010R\006params\022\032\n\010profiles\030" +
-      "\002 \001(\010R\010profiles\022\026\n\006intent\030\003 \001(\010R\006intent\022" +
-      " \n\013conventions\030\004 \001(\tR\013conventions\022%\n\016rat" +
-      "ified_floor\030\005 \001(\001R\rratifiedFloor\"9\n\013Skip" +
-      "pedRule\022\022\n\004name\030\001 \001(\tR\004name\022\026\n\006reason\030\002 " +
-      "\001(\tR\006reason\"\311\001\n\nRuleRecord\022\022\n\004name\030\001 \001(\t" +
-      "R\004name\022\032\n\010severity\030\002 \001(\tR\010severity\022\030\n\007su" +
-      "mmary\030\003 \001(\tR\007summary\0228\n\004tags\030\004 \003(\0132$.agn" +
-      "i.v1.checks.RuleRecord.TagsEntryR\004tags\0327" +
-      "\n\tTagsEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002" +
-      " \001(\tR\005value:\0028\001*\376\001\n\014LocateReason\022\035\n\031LOCA" +
-      "TE_REASON_UNSPECIFIED\020\000\022 \n\034LOCATE_REASON" +
-      "_VIRTUAL_SYMBOL\020\001\022$\n LOCATE_REASON_POWER" +
-      "_RAIL_NO_WIRE\020\002\022\037\n\033LOCATE_REASON_NOT_IN_" +
-      "DESIGN\020\003\022\035\n\031LOCATE_REASON_NO_GEOMETRY\020\004\022" +
-      "\037\n\033LOCATE_REASON_BUS_NOT_DRAWN\020\005\022&\n\"LOCA" +
-      "TE_REASON_SCHEMATIC_UNREADABLE\020\006*\222\001\n\007Out" +
-      "come\022\027\n\023OUTCOME_UNSPECIFIED\020\000\022\020\n\014OUTCOME" +
-      "_PASS\020\001\022\020\n\014OUTCOME_FAIL\020\002\022\024\n\020OUTCOME_NO_" +
-      "LIMIT\020\003\022\032\n\026OUTCOME_NOT_CONSIDERED\020\004\022\030\n\024O" +
-      "UTCOME_INCONCLUSIVE\020\005B\266\001\n\037io.github.pany" +
-      "am.agni.v1.checksB\013ChecksProtoP\001Z,github" +
-      ".com/panyam/agni/gen/go/agni/v1/checks\242\002" +
-      "\003AVC\252\002\016Agni.V1.Checks\312\002\016Agni\\V1\\Checks\342\002" +
-      "\032Agni\\V1\\Checks\\GPBMetadata\352\002\020Agni::V1::" +
-      "Checksb\006proto3"
+      ".checks.UnmetDependencyR\005unmet\022I\n\020verdic" +
+      "t_outcomes\030\007 \003(\0132\036.agni.v1.checks.Verdic" +
+      "tOutcomeR\017verdictOutcomes\"e\n\010WorkItem\022?\n" +
+      "\ndependency\030\001 \001(\0132\037.agni.v1.checks.Unmet" +
+      "DependencyR\ndependency\022\030\n\007blocked\030\002 \003(\tR" +
+      "\007blocked\"\200\001\n\017UnmetDependency\022\020\n\003mpn\030\001 \001(" +
+      "\tR\003mpn\022\"\n\014manufacturer\030\002 \001(\tR\014manufactur" +
+      "er\022\026\n\006symbol\030\003 \001(\tR\006symbol\022\037\n\013spec_absen" +
+      "t\030\004 \001(\010R\nspecAbsent\"R\n\nReviewArea\022\022\n\004nam" +
+      "e\030\001 \001(\tR\004name\0220\n\005items\030\002 \003(\0132\032.agni.v1.c" +
+      "hecks.ReviewItemR\005items\"\355\004\n\014CheckResults" +
+      "\022/\n\004meta\030\001 \001(\0132\033.agni.v1.checks.ResultsM" +
+      "etaR\004meta\0221\n\006design\030\002 \001(\0132\031.agni.v1.chec" +
+      "ks.DesignRefR\006design\022+\n\003run\030\003 \001(\0132\031.agni" +
+      ".v1.checks.RunConfigR\003run\0224\n\007catalog\030\004 \003" +
+      "(\0132\032.agni.v1.checks.RuleRecordR\007catalog\022" +
+      "5\n\007skipped\030\n \003(\0132\033.agni.v1.checks.Skippe" +
+      "dRuleR\007skipped\0223\n\010findings\030\005 \003(\0132\027.agni." +
+      "v1.checks.FindingR\010findings\022\032\n\010manifest\030" +
+      "\006 \001(\tR\010manifest\0220\n\005areas\030\007 \003(\0132\032.agni.v1" +
+      ".checks.ReviewAreaR\005areas\022D\n\016import_summ" +
+      "ary\030\010 \001(\0132\035.agni.v1.checks.ImportSummary" +
+      "R\rimportSummary\022K\n\021manifest_snapshot\030\t \001" +
+      "(\0132\036.agni.v1.checks.ReviewManifestR\020mani" +
+      "festSnapshot\022I\n\020verdict_outcomes\030\013 \003(\0132\036" +
+      ".agni.v1.checks.VerdictOutcomeR\017verdictO" +
+      "utcomes\"k\n\016VerdictOutcome\022\016\n\002id\030\001 \001(\tR\002i" +
+      "d\0221\n\007outcome\030\002 \001(\0162\027.agni.v1.checks.Outc" +
+      "omeR\007outcome\022\026\n\006reason\030\003 \001(\tR\006reason\"\177\n\r" +
+      "ImportSummary\022\032\n\010findings\030\001 \001(\005R\010finding" +
+      "s\022\026\n\006joined\030\002 \001(\005R\006joined\022:\n\010unjoined\030\003 " +
+      "\003(\0132\036.agni.v1.checks.UnjoinedReasonR\010unj" +
+      "oined\"Z\n\016UnjoinedReason\022\026\n\006reason\030\001 \001(\tR" +
+      "\006reason\022\024\n\005count\030\002 \001(\005R\005count\022\032\n\010example" +
+      "s\030\003 \003(\tR\010examples\"\317\001\n\013ResultsMeta\022\026\n\006sch" +
+      "ema\030\001 \001(\tR\006schema\022\032\n\010producer\030\002 \001(\tR\010pro" +
+      "ducer\022)\n\020producer_version\030\003 \001(\tR\017produce" +
+      "rVersion\022\035\n\ncreated_at\030\004 \001(\tR\tcreatedAt\022" +
+      "#\n\rcoverage_axis\030\005 \001(\010R\014coverageAxis\022\035\n\n" +
+      "created_by\030\006 \001(\tR\tcreatedBy\"\232\001\n\tDesignRe" +
+      "f\022\026\n\006source\030\001 \001(\tR\006source\022!\n\014content_has" +
+      "h\030\002 \001(\tR\013contentHash\022R\n\024unexpanded_hiera" +
+      "rchy\030\003 \003(\0132\037.agni.v1.ir.UnexpandedHierar" +
+      "chyR\023unexpandedHierarchy\"\240\001\n\tRunConfig\022\026" +
+      "\n\006params\030\001 \001(\010R\006params\022\032\n\010profiles\030\002 \001(\010" +
+      "R\010profiles\022\026\n\006intent\030\003 \001(\010R\006intent\022 \n\013co" +
+      "nventions\030\004 \001(\tR\013conventions\022%\n\016ratified" +
+      "_floor\030\005 \001(\001R\rratifiedFloor\"9\n\013SkippedRu" +
+      "le\022\022\n\004name\030\001 \001(\tR\004name\022\026\n\006reason\030\002 \001(\tR\006" +
+      "reason\"\311\001\n\nRuleRecord\022\022\n\004name\030\001 \001(\tR\004nam" +
+      "e\022\032\n\010severity\030\002 \001(\tR\010severity\022\030\n\007summary" +
+      "\030\003 \001(\tR\007summary\0228\n\004tags\030\004 \003(\0132$.agni.v1." +
+      "checks.RuleRecord.TagsEntryR\004tags\0327\n\tTag" +
+      "sEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR" +
+      "\005value:\0028\001*\376\001\n\014LocateReason\022\035\n\031LOCATE_RE" +
+      "ASON_UNSPECIFIED\020\000\022 \n\034LOCATE_REASON_VIRT" +
+      "UAL_SYMBOL\020\001\022$\n LOCATE_REASON_POWER_RAIL" +
+      "_NO_WIRE\020\002\022\037\n\033LOCATE_REASON_NOT_IN_DESIG" +
+      "N\020\003\022\035\n\031LOCATE_REASON_NO_GEOMETRY\020\004\022\037\n\033LO" +
+      "CATE_REASON_BUS_NOT_DRAWN\020\005\022&\n\"LOCATE_RE" +
+      "ASON_SCHEMATIC_UNREADABLE\020\006*\222\001\n\007Outcome\022" +
+      "\027\n\023OUTCOME_UNSPECIFIED\020\000\022\020\n\014OUTCOME_PASS" +
+      "\020\001\022\020\n\014OUTCOME_FAIL\020\002\022\024\n\020OUTCOME_NO_LIMIT" +
+      "\020\003\022\032\n\026OUTCOME_NOT_CONSIDERED\020\004\022\030\n\024OUTCOM" +
+      "E_INCONCLUSIVE\020\005B\266\001\n\037io.github.panyam.ag" +
+      "ni.v1.checksB\013ChecksProtoP\001Z,github.com/" +
+      "panyam/agni/gen/go/agni/v1/checks\242\002\003AVC\252" +
+      "\002\016Agni.V1.Checks\312\002\016Agni\\V1\\Checks\342\002\032Agni" +
+      "\\V1\\Checks\\GPBMetadata\352\002\020Agni::V1::Check" +
+      "sb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -461,7 +463,7 @@ public final class ChecksProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_checks_ReviewItem_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_ReviewItem_descriptor,
-        new java.lang.String[] { "Id", "Title", "Outcome", "Note", "Findings", "Unmet", });
+        new java.lang.String[] { "Id", "Title", "Outcome", "Note", "Findings", "Unmet", "VerdictOutcomes", });
     internal_static_agni_v1_checks_WorkItem_descriptor =
       getDescriptor().getMessageType(17);
     internal_static_agni_v1_checks_WorkItem_fieldAccessorTable = new

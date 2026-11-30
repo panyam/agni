@@ -27,7 +27,7 @@ import (
 // resultsCmd renders a written check-result document, the read half of --results-out. It loads no
 // design, composes no catalog and runs no rule, so anything it renders came out of the file.
 func resultsCmd() *cobra.Command {
-	var format, compare string
+	var format, compare, renamesPath string
 	var coverage bool
 	cmd := &cobra.Command{
 		Use:   "results <file>",
@@ -42,7 +42,8 @@ func resultsCmd() *cobra.Command {
 			"ours only, theirs only or both, so a foreign checker becomes a gate rather than something a " +
 			"person reads side by side. When both documents are check runs that carry verdicts, it also " +
 			"joins them by verdict id and lists each subject whose outcome changed and each subject only " +
-			"one run judged, so a subject a rule stopped judging between releases shows up.",
+			"one run judged, so a subject a rule stopped judging between releases shows up. --renames takes " +
+			"`agni diff <theirs> <ours> --format json` and joins a renamed net's verdicts across the rename.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// As in review, the render switch tests coverage before format, so an explicit --format
@@ -68,7 +69,14 @@ func resultsCmd() *cobra.Command {
 				if err != nil {
 					return fmt.Errorf("%s: %w", compare, err)
 				}
-				return results.WriteComparison(cmd.OutOrStdout(), results.Compare(doc, other))
+				renames, err := diffRenames(renamesPath)
+				if err != nil {
+					return err
+				}
+				return results.WriteComparison(cmd.OutOrStdout(), results.CompareAcross(doc, other, renames))
+			}
+			if renamesPath != "" {
+				return fmt.Errorf("--renames pairs ids across a --compare, so it needs --compare")
 			}
 			if doc.GetManifest() != "" {
 				return renderReviewResults(cmd.OutOrStdout(), "", doc, format, coverage)
@@ -82,7 +90,32 @@ func resultsCmd() *cobra.Command {
 	cmd.Flags().StringVar(&format, "format", "", "output format; defaults to text for a check document and markdown for a review one")
 	cmd.Flags().BoolVar(&coverage, "coverage", false, "for a review document, emit the per-area coverage rollup instead of the per-item report")
 	cmd.Flags().StringVar(&compare, "compare", "", "compare against another results document (e.g. an imported vendor report) and print the three-way entity split, plus a verdict join when both carry verdicts, instead of a report")
+	cmd.Flags().StringVar(&renamesPath, "renames", "", "with --compare, the output of `agni diff <theirs> <ours> --format json`; each net it reports renamed is joined across the rename")
 	return cmd
+}
+
+// diffRenames reads the exact net renames, old name to new, from a saved `agni diff --format json`.
+// A near-match rename ("renamed-approx") is left out, because the diff assigned it rather than
+// recovered it (agni issue 1977). An empty path returns no renames.
+func diffRenames(path string) (map[string]string, error) {
+	if path == "" {
+		return nil, nil
+	}
+	b, err := os.ReadFile(path) // #nosec G304 -- reads a file the user named
+	if err != nil {
+		return nil, err
+	}
+	var resp webapi.DiffDesignsResponse
+	if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(b, &resp); err != nil {
+		return nil, fmt.Errorf("%s: not the output of agni diff --format json: %w", path, err)
+	}
+	renames := map[string]string{}
+	for _, n := range resp.GetReport().GetNets() {
+		if n.GetKind() == "renamed" && n.GetOldName() != "" {
+			renames[n.GetOldName()] = n.GetName()
+		}
+	}
+	return renames, nil
 }
 
 // renderCheckResults writes a check document through the same writers `agni check` uses, so the two

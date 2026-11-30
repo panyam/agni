@@ -42,16 +42,18 @@ stops failing three nets. Two of them now read not-considered, and the third has
 The findings list goes from three to none, which looks like a fix. The verdict join shows two
 changed outcomes and one subject the new run no longer judges.
 
-Rev B against the first gateway shows the same join:
+Rev B renames two nets, so the join takes `agni diff`'s answer as well. `--renames` reads the
+diff's JSON, and each net it reports renamed is joined across the rename:
 
 {{ agniRun "content/tutorials/runs/11-compare-verdicts.yaml" }}
 
-Rev B added the I2C pull-ups, so two fails became passes. It also renamed `XTAL_IN` and `XTAL_OUT`
-to `CLK_IN` and `CLK_OUT`. A verdict id names the net, so every rule lists the old names under
-"judged by theirs only" and the new names under "judged by ours only". A rename and a dropped
-subject look the same in this join, and [rung 10](../10-compare-revisions/)'s `agni diff` tells
-them apart. A document written before verdicts were recorded, or imported from another tool,
-carries none, and the comparison says it could not join them.
+Rev B added the I2C pull-ups R4 and R5, so two fails became passes, and the two new parts and their
+pull-up rules are judged for the first time. It also renamed `XTAL_IN` and `XTAL_OUT` to `CLK_IN`
+and `CLK_OUT`, which fixed the house naming rule on both. Without `--renames` each of those 25
+verdicts reads as a subject dropped and another judged for the first time. A near-match rename that
+the diff assigned rather than recovered is left out. A document written before verdicts were
+recorded, or imported from another tool, carries none, and the comparison says it could not join
+them. Two review documents join item by item, since each item runs its rules scoped to itself.
 
 ## A report a person can read
 

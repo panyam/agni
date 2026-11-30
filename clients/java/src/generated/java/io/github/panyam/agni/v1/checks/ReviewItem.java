@@ -45,6 +45,7 @@ private static final long serialVersionUID = 0L;
     note_ = "";
     findings_ = java.util.Collections.emptyList();
     unmet_ = java.util.Collections.emptyList();
+    verdictOutcomes_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -372,6 +373,77 @@ private static final long serialVersionUID = 0L;
     return unmet_.get(index);
   }
 
+  public static final int VERDICT_OUTCOMES_FIELD_NUMBER = 7;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.checks.VerdictOutcome> verdictOutcomes_;
+  /**
+   * <pre>
+   * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+   * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+   * not-automated item. Two review documents join on it item by item (agni issue 1977).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.checks.VerdictOutcome> getVerdictOutcomesList() {
+    return verdictOutcomes_;
+  }
+  /**
+   * <pre>
+   * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+   * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+   * not-automated item. Two review documents join on it item by item (agni issue 1977).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder> 
+      getVerdictOutcomesOrBuilderList() {
+    return verdictOutcomes_;
+  }
+  /**
+   * <pre>
+   * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+   * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+   * not-automated item. Two review documents join on it item by item (agni issue 1977).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+   */
+  @java.lang.Override
+  public int getVerdictOutcomesCount() {
+    return verdictOutcomes_.size();
+  }
+  /**
+   * <pre>
+   * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+   * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+   * not-automated item. Two review documents join on it item by item (agni issue 1977).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.checks.VerdictOutcome getVerdictOutcomes(int index) {
+    return verdictOutcomes_.get(index);
+  }
+  /**
+   * <pre>
+   * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+   * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+   * not-automated item. Two review documents join on it item by item (agni issue 1977).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder getVerdictOutcomesOrBuilder(
+      int index) {
+    return verdictOutcomes_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -404,6 +476,9 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < unmet_.size(); i++) {
       output.writeMessage(6, unmet_.get(i));
     }
+    for (int i = 0; i < verdictOutcomes_.size(); i++) {
+      output.writeMessage(7, verdictOutcomes_.get(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -435,6 +510,15 @@ private static final long serialVersionUID = 0L;
           for (int i = 0; i < count; i++) {
             size += com.google.protobuf.CodedOutputStream
               .computeMessageSizeNoTag(unmet_.get(i));
+          }
+          size += 1 * count;
+        }
+
+        {
+          final int count = verdictOutcomes_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(verdictOutcomes_.get(i));
           }
           size += 1 * count;
         }
@@ -474,6 +558,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getFindingsList())) return false;
     if (!getUnmetList()
         .equals(other.getUnmetList())) return false;
+    if (!getVerdictOutcomesList()
+        .equals(other.getVerdictOutcomesList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -500,6 +586,10 @@ private static final long serialVersionUID = 0L;
     if (getUnmetCount() > 0) {
       hash = (37 * hash) + UNMET_FIELD_NUMBER;
       hash = (53 * hash) + getUnmetList().hashCode();
+    }
+    if (getVerdictOutcomesCount() > 0) {
+      hash = (37 * hash) + VERDICT_OUTCOMES_FIELD_NUMBER;
+      hash = (53 * hash) + getVerdictOutcomesList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -661,6 +751,13 @@ private static final long serialVersionUID = 0L;
         unmetBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000020);
+      if (verdictOutcomesBuilder_ == null) {
+        verdictOutcomes_ = java.util.Collections.emptyList();
+      } else {
+        verdictOutcomes_ = null;
+        verdictOutcomesBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000040);
       return this;
     }
 
@@ -711,6 +808,15 @@ private static final long serialVersionUID = 0L;
         result.unmet_ = unmet_;
       } else {
         result.unmet_ = unmetBuilder_.build();
+      }
+      if (verdictOutcomesBuilder_ == null) {
+        if (((bitField0_ & 0x00000040) != 0)) {
+          verdictOutcomes_ = java.util.Collections.unmodifiableList(verdictOutcomes_);
+          bitField0_ = (bitField0_ & ~0x00000040);
+        }
+        result.verdictOutcomes_ = verdictOutcomes_;
+      } else {
+        result.verdictOutcomes_ = verdictOutcomesBuilder_.build();
       }
     }
 
@@ -814,6 +920,32 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (verdictOutcomesBuilder_ == null) {
+        if (!other.verdictOutcomes_.isEmpty()) {
+          if (verdictOutcomes_.isEmpty()) {
+            verdictOutcomes_ = other.verdictOutcomes_;
+            bitField0_ = (bitField0_ & ~0x00000040);
+          } else {
+            ensureVerdictOutcomesIsMutable();
+            verdictOutcomes_.addAll(other.verdictOutcomes_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.verdictOutcomes_.isEmpty()) {
+          if (verdictOutcomesBuilder_.isEmpty()) {
+            verdictOutcomesBuilder_.dispose();
+            verdictOutcomesBuilder_ = null;
+            verdictOutcomes_ = other.verdictOutcomes_;
+            bitField0_ = (bitField0_ & ~0x00000040);
+            verdictOutcomesBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetVerdictOutcomesFieldBuilder() : null;
+          } else {
+            verdictOutcomesBuilder_.addAllMessages(other.verdictOutcomes_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -884,6 +1016,19 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 50
+            case 58: {
+              io.github.panyam.agni.v1.checks.VerdictOutcome m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.checks.VerdictOutcome.parser(),
+                      extensionRegistry);
+              if (verdictOutcomesBuilder_ == null) {
+                ensureVerdictOutcomesIsMutable();
+                verdictOutcomes_.add(m);
+              } else {
+                verdictOutcomesBuilder_.addMessage(m);
+              }
+              break;
+            } // case 58
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1877,6 +2022,348 @@ private static final long serialVersionUID = 0L;
         unmet_ = null;
       }
       return unmetBuilder_;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.checks.VerdictOutcome> verdictOutcomes_ =
+      java.util.Collections.emptyList();
+    private void ensureVerdictOutcomesIsMutable() {
+      if (!((bitField0_ & 0x00000040) != 0)) {
+        verdictOutcomes_ = new java.util.ArrayList<io.github.panyam.agni.v1.checks.VerdictOutcome>(verdictOutcomes_);
+        bitField0_ |= 0x00000040;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.checks.VerdictOutcome, io.github.panyam.agni.v1.checks.VerdictOutcome.Builder, io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder> verdictOutcomesBuilder_;
+
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.checks.VerdictOutcome> getVerdictOutcomesList() {
+      if (verdictOutcomesBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(verdictOutcomes_);
+      } else {
+        return verdictOutcomesBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public int getVerdictOutcomesCount() {
+      if (verdictOutcomesBuilder_ == null) {
+        return verdictOutcomes_.size();
+      } else {
+        return verdictOutcomesBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.VerdictOutcome getVerdictOutcomes(int index) {
+      if (verdictOutcomesBuilder_ == null) {
+        return verdictOutcomes_.get(index);
+      } else {
+        return verdictOutcomesBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder setVerdictOutcomes(
+        int index, io.github.panyam.agni.v1.checks.VerdictOutcome value) {
+      if (verdictOutcomesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureVerdictOutcomesIsMutable();
+        verdictOutcomes_.set(index, value);
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder setVerdictOutcomes(
+        int index, io.github.panyam.agni.v1.checks.VerdictOutcome.Builder builderForValue) {
+      if (verdictOutcomesBuilder_ == null) {
+        ensureVerdictOutcomesIsMutable();
+        verdictOutcomes_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder addVerdictOutcomes(io.github.panyam.agni.v1.checks.VerdictOutcome value) {
+      if (verdictOutcomesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureVerdictOutcomesIsMutable();
+        verdictOutcomes_.add(value);
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder addVerdictOutcomes(
+        int index, io.github.panyam.agni.v1.checks.VerdictOutcome value) {
+      if (verdictOutcomesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureVerdictOutcomesIsMutable();
+        verdictOutcomes_.add(index, value);
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder addVerdictOutcomes(
+        io.github.panyam.agni.v1.checks.VerdictOutcome.Builder builderForValue) {
+      if (verdictOutcomesBuilder_ == null) {
+        ensureVerdictOutcomesIsMutable();
+        verdictOutcomes_.add(builderForValue.build());
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder addVerdictOutcomes(
+        int index, io.github.panyam.agni.v1.checks.VerdictOutcome.Builder builderForValue) {
+      if (verdictOutcomesBuilder_ == null) {
+        ensureVerdictOutcomesIsMutable();
+        verdictOutcomes_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder addAllVerdictOutcomes(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.checks.VerdictOutcome> values) {
+      if (verdictOutcomesBuilder_ == null) {
+        ensureVerdictOutcomesIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, verdictOutcomes_);
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder clearVerdictOutcomes() {
+      if (verdictOutcomesBuilder_ == null) {
+        verdictOutcomes_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000040);
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public Builder removeVerdictOutcomes(int index) {
+      if (verdictOutcomesBuilder_ == null) {
+        ensureVerdictOutcomesIsMutable();
+        verdictOutcomes_.remove(index);
+        onChanged();
+      } else {
+        verdictOutcomesBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.VerdictOutcome.Builder getVerdictOutcomesBuilder(
+        int index) {
+      return internalGetVerdictOutcomesFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder getVerdictOutcomesOrBuilder(
+        int index) {
+      if (verdictOutcomesBuilder_ == null) {
+        return verdictOutcomes_.get(index);  } else {
+        return verdictOutcomesBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder> 
+         getVerdictOutcomesOrBuilderList() {
+      if (verdictOutcomesBuilder_ != null) {
+        return verdictOutcomesBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(verdictOutcomes_);
+      }
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.VerdictOutcome.Builder addVerdictOutcomesBuilder() {
+      return internalGetVerdictOutcomesFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.checks.VerdictOutcome.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.VerdictOutcome.Builder addVerdictOutcomesBuilder(
+        int index) {
+      return internalGetVerdictOutcomesFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.checks.VerdictOutcome.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+     * id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+     * not-automated item. Two review documents join on it item by item (agni issue 1977).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.checks.VerdictOutcome verdict_outcomes = 7 [json_name = "verdictOutcomes"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.checks.VerdictOutcome.Builder> 
+         getVerdictOutcomesBuilderList() {
+      return internalGetVerdictOutcomesFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.checks.VerdictOutcome, io.github.panyam.agni.v1.checks.VerdictOutcome.Builder, io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder> 
+        internalGetVerdictOutcomesFieldBuilder() {
+      if (verdictOutcomesBuilder_ == null) {
+        verdictOutcomesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.checks.VerdictOutcome, io.github.panyam.agni.v1.checks.VerdictOutcome.Builder, io.github.panyam.agni.v1.checks.VerdictOutcomeOrBuilder>(
+                verdictOutcomes_,
+                ((bitField0_ & 0x00000040) != 0),
+                getParentForChildren(),
+                isClean());
+        verdictOutcomes_ = null;
+      }
+      return verdictOutcomesBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.checks.ReviewItem)

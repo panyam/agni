@@ -73,8 +73,8 @@ checklists:
             rule: reverse-blocking-absent
           - id: "P4"
             title: no part is operated above its absolute-maximum supply voltage
-            description: Needs a seeded datasheet parameter for the part, else it cannot be decided.
-            rule: supply-exceeds-abs-max
+            description: Needs a seeded datasheet parameter for the part, else it cannot be decided. The tag covers a part rated as a whole and a part rated per pin.
+            tag: limit=abs-max
           - id: "P5"
             title: every rail is probeable during bring-up
             rule: test-point-coverage

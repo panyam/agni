@@ -271,6 +271,10 @@ var pinExceedsAbsMax = &check.Rule{
 		check.KeyTier:         "R",
 		check.KeyDistribution: check.DistOpen,
 		"evidence":            "datasheet",
+		// limit=abs-max groups the two rules that compare a supply against its absolute maximum. One
+		// judges a part rated as a whole and the other a part rated per pin, so a checklist item asking
+		// the question binds the tag to cover both (agni issue 1977).
+		"limit": "abs-max",
 	},
 	Detail:              ruleDoc("pin-exceeds-abs-max"),
 	Eval:                pinAbsMaxVerdicts,

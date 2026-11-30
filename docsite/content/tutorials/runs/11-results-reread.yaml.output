@@ -1,5 +1,5 @@
-#agni-run 67a9ef0b02f1a40b
+#agni-run 093ca52bb95b0f59
 #agni-step
 # Review: Jetson baseboard design review
 Design: `boards/jetson`
-**7 pass, 5 fail, 1 n/a, 1 not-automated, 1 computed-n/a (of 15)**
+**8 pass, 5 fail, 1 n/a, 1 not-automated (of 15)**

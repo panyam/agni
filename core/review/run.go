@@ -73,6 +73,9 @@ type ItemResult struct {
 	// Unmet names the datasheet facts this item needed and did not find, set only when Outcome is
 	// NeedsData. It is the machine-readable form of the Note.
 	Unmet []check.UnmetDependency
+	// Verdicts is what the item's rules concluded about each subject in its scope. It is empty when
+	// no rule ran, which is every outcome decided before the rules, such as not-applicable.
+	Verdicts []check.Verdict
 }
 
 // AreaResult groups the item results of one review area.
@@ -330,46 +333,53 @@ func runItem(ctx context.Context, p RunParams, it Item) ItemResult {
 		// Provisional. One ratified datasheet finding, or any netlist finding (no DatasheetProv), makes
 		// it a real Fail.
 		if allUnratified(fs, p.ratifiedFloor()) {
-			return ItemResult{Item: it, Outcome: Provisional, Findings: fs}
+			return withVerdicts(vs, ItemResult{Item: it, Outcome: Provisional, Findings: fs})
 		}
-		return ItemResult{Item: it, Outcome: Fail, Findings: fs}
+		return withVerdicts(vs, ItemResult{Item: it, Outcome: Fail, Findings: fs})
 	}
 	// Zero findings is only a pass if the check could evaluate (WS3-097). Only the datasheet case is
 	// gated. With --params supplied, check.Available did not gate, so a symbol seeded on no component
 	// is the silent gap. The general "all joined relations empty" case is not chased, because the
 	// params tier is the only one that is sparse by nature.
 	if syms := datasheetSymbols(it, avail); len(syms) > 0 && !check.SeedsAnySymbol(m, syms) {
-		return ItemResult{
+		return withVerdicts(vs, ItemResult{
 			Item:    it,
 			Outcome: NeedsData,
 			Note:    "no seeded datasheet value for " + strings.Join(syms, "/") + " on this design",
 			Unmet:   check.UnseededSymbols(m, syms, it.Binding.AppliesToClass),
-		}
+		})
 	}
 	// A seeded value in a unit the engine cannot convert has no number, so a comparison against it
 	// refused rather than passed (agni issue 1686). Naming the unit tells the reviewer what to re-seed.
 	if syms := datasheetSymbols(it, avail); len(syms) > 0 {
 		if bad := check.UnconvertedSymbols(m, syms, it.Binding.AppliesToClass); len(bad) > 0 {
-			return ItemResult{Item: it, Outcome: NeedsData, Note: unconvertedNote(bad)}
+			return withVerdicts(vs, ItemResult{Item: it, Outcome: NeedsData, Note: unconvertedNote(bad)})
 		}
 	}
 	// The unanchored interface (WS3-099) ran its secondary rules clean, but the completeness rule never
 	// evaluated. It reads not-automated rather than a needs-* state, because no shipped mechanism
 	// covers THIS design's naming. Scoring it covered would inflate the coverage axis.
 	if unmatched {
-		return ItemResult{Item: it, Outcome: NotAutomated, Note: "interface named but its completeness anchor signal is absent, so the convention check could not evaluate"}
+		return withVerdicts(vs, ItemResult{Item: it, Outcome: NotAutomated, Note: "interface named but its completeness anchor signal is absent, so the convention check could not evaluate"})
 	}
 	// No defect, but at least one undecided subject, so it does not read pass (agni issue 74).
 	if len(undecided) > 0 {
-		return ItemResult{Item: it, Outcome: Inconclusive, Findings: undecided,
-			Note: "the check ran but could not decide for " + subjectList(undecided)}
+		return withVerdicts(vs, ItemResult{Item: it, Outcome: Inconclusive, Findings: undecided,
+			Note: "the check ran but could not decide for " + subjectList(undecided)})
 	}
 	// No defect and nothing undecided, but a pass also needs a subject that was judged (agni issue
 	// 1967). A rule that considered subjects and compared none of them gives no pass.
 	if outcome, note, ok := judgedNobody(avail, vs); ok {
-		return ItemResult{Item: it, Outcome: outcome, Note: note}
+		return withVerdicts(vs, ItemResult{Item: it, Outcome: outcome, Note: note})
 	}
-	return ItemResult{Item: it, Outcome: Pass}
+	return withVerdicts(vs, ItemResult{Item: it, Outcome: Pass})
+}
+
+// withVerdicts attaches the verdicts an item's rules gave inside its scope, so a review document
+// records what each item judged as well as how it resolved (agni issue 1977).
+func withVerdicts(vs []check.Verdict, r ItemResult) ItemResult {
+	r.Verdicts = vs
+	return r
 }
 
 // judgedNobody reports whether the item's rules judged no subject, with the outcome and a note that

@@ -1,4 +1,4 @@
-#agni-run 818e3964e02f05ea
+#agni-run f1e44c522eb24931
 r   m              max  provenance
 U1  ACME-BUCK-3V3       boards/gateway/gateway.edn ; datasheet "ACME-BUCK-3V3 Datasheet Rev A" page 4, "Recommended Operating Conditions" (hand, confidence 1)
 U2  ACME-LDO-1V8        boards/gateway/gateway.edn ; datasheet "ACME-LDO-1V8 (placeholder, not transcribed)" page 0, "" (mock, confidence 0.3)

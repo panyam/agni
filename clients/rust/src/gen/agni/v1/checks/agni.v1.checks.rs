@@ -510,6 +510,11 @@ pub struct ReviewItem {
     /// Empty for every other outcome.
     #[prost(message, repeated, tag="6")]
     pub unmet: ::prost::alloc::vec::Vec<UnmetDependency>,
+    /// verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
+    /// id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
+    /// not-automated item. Two review documents join on it item by item (agni issue 1977).
+    #[prost(message, repeated, tag="7")]
+    pub verdict_outcomes: ::prost::alloc::vec::Vec<VerdictOutcome>,
 }
 /// WorkItem is one datasheet fact to go and find, and what finding it would unblock. It is the
 /// rollup of UnmetDependency across a run. An item lists the facts IT needs. Only a rollup can say

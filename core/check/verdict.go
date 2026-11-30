@@ -3,6 +3,7 @@ package check
 import (
 	"fmt"
 	"math"
+	"sort"
 	"strings"
 
 	"github.com/panyam/agni/core/param"
@@ -217,6 +218,39 @@ func VerdictID(v Verdict) string {
 		parts = append(parts, e.Kind+":"+encodeRef(EntityRef(e)))
 	}
 	return v.Rule + ":(" + strings.Join(parts, ",") + ")"
+}
+
+// RenameNetInID returns id with its net element for old spelled as new, for a comparison that joins
+// two revisions' verdicts across a net rename (agni issue 1977). It matches the whole escaped element
+// `net:<old>` between the tuple's own separators, so a component or a longer net that shares the
+// name is left alone. It is the one place outside VerdictID that knows the id's spelling.
+func RenameNetInID(id, old, new string) string {
+	open := strings.Index(id, ":(")
+	if open < 0 || !strings.HasSuffix(id, ")") {
+		return id
+	}
+	elems := strings.Split(id[open+2:len(id)-1], ",")
+	from, to := KindNet+":"+encodeRef(old), KindNet+":"+encodeRef(new)
+	for i, e := range elems {
+		if e == from {
+			elems[i] = to
+		}
+	}
+	return id[:open+2] + strings.Join(elems, ",") + ")"
+}
+
+// UnorderedIDKey spells id with its elements sorted, so two ids that differ only in element order
+// share a key. A symmetric relation sorts its subjects by name, so renaming a net can reorder them,
+// and a comparison across the rename falls back to this key when the exact id misses (agni issue
+// 1977).
+func UnorderedIDKey(id string) string {
+	open := strings.Index(id, ":(")
+	if open < 0 || !strings.HasSuffix(id, ")") {
+		return id
+	}
+	elems := strings.Split(id[open+2:len(id)-1], ",")
+	sort.Strings(elems)
+	return id[:open+2] + strings.Join(elems, ",") + ")"
 }
 
 // EntityRef is the kind-owned half of one element's name. A pin joins its ref-des and designator

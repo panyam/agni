@@ -1,4 +1,4 @@
-#agni-run aa21c70fd0a90da2
+#agni-run 9d5352a148152e55
 **3 pass, 2 fail, 3 n/a, 1 not-automated, 2 inconclusive, 4 computed-n/a (of 15)**
 | I3 | exposed signals have ESD protection | computed-n/a | no subject for esd-protection on this design |
 | I4 | every I2C bus has pull-ups | computed-n/a | no subject for i2c-pull-up on this design |

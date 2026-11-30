@@ -1,9 +1,11 @@
-# Rung 11: two archived runs compared subject by subject. The verdict join names every subject the
-# later run stopped judging, which a findings list cannot show (agni issue 1974).
+# Rung 11: two archived runs compared subject by subject, across the nets rev B renamed. The verdict
+# join names every subject only one run judged, which a findings list cannot show (agni issues 1974,
+# 1977).
 fixture: examples/tutorial-project
 steps:
   - script: |
       agni check boards/gateway --results-out gateway.results.json > /dev/null
       agni check boards/gateway-rev-b --results-out rev-b.results.json > /dev/null
-  - script: agni results rev-b.results.json --compare gateway.results.json | sed -n '/^verdicts/,/^  annular-width:(net:XTAL_OUT)/p'
-    show: agni results rev-b.results.json --compare gateway.results.json
+      agni diff boards/gateway boards/gateway-rev-b --format json > renames.json
+  - script: agni results rev-b.results.json --compare gateway.results.json --renames renames.json | sed -n '/^verdicts/,/^joined across/p' | sed '$d'
+    show: agni results rev-b.results.json --compare gateway.results.json --renames renames.json
