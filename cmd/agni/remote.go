@@ -118,6 +118,11 @@ func refuseLocalOnly(cmd *cobra.Command, flags ...string) error {
 			return fmt.Errorf("--%s times this process, and --remote's work happens on the server; start it with --slow-request, or send the Agni-Timing header", f)
 		}
 	}
+	// --why-not asks this process's evaluation, and a remote answer carries no absence yet (agni
+	// issue 1965).
+	if fl := cmd.Flags().Lookup("why-not"); fl != nil && fl.Changed {
+		return fmt.Errorf("--why-not explains an evaluation in this process, and --remote evaluates on the server; run the query locally")
+	}
 	for _, f := range flags {
 		if fl := cmd.Flags().Lookup(f); fl != nil && fl.Changed {
 			return fmt.Errorf("--%s configures the engine in this process, and --remote runs the server's; start the server with it instead", f)

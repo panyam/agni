@@ -1,0 +1,7 @@
+# Why an answer is empty (agni issue 1965). The 12V rail has no probe point, and --why-not follows
+# the project library's house.pmic_probe_point into the shipped net.has_test_point, down to the clause
+# that refused it. The answer goes to stdout, and the capture shows stderr, where the absence goes.
+fixture: examples/tutorial-project
+capture: stderr
+script: |
+  agni query boards/gateway/gateway.edn 'net.rail(?n), str.prefix(?n, "PMIC_MAIN"), house.pmic_probe_point(?n) => ?n' --why-not --as-named

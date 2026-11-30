@@ -619,6 +619,26 @@ file says today. A run older than the open design can name a finding that no lon
 panel says so rather than drawing nothing. A finding from a rule, a tag or a profile has no arrow yet
 (agni issue 1183).
 
+### See why an answer is empty (why-not)
+
+You expect the 12V rail to be one of the team's probe points, and the query answers nothing.
+`--why-not` names the first clause no binding got past, and the bindings that reached it:
+
+{{ agniRun "content/guide/runs/query-why-not.yaml" }}
+
+`net.rail` and `str.prefix` found `PMIC_MAIN_12V0`, and the project's `house.pmic_probe_point`
+refused it. The answer then asks that member's rule with `PMIC_MAIN_12V0`. Its `net.has_test_point`
+refused the net, so the answer asks the shipped member's rule in turn. No part on the net is a test
+point, and the last line lists the parts it tried.
+
+The answer follows a rule written in the query, in the project's `lib/`, or in the shipped library,
+up to three rules deep. A `not` that refused a binding shows the fact that refused it. A walk such as
+`graph.closure` shows how far it got.
+
+The answer goes to stderr, so the empty table on stdout still pipes. A query that answers rows prints
+nothing more. Asking costs one more evaluation per clause, and only when the answer is empty.
+`--remote` refuses the flag, since the server evaluates the query.
+
 ### Ask the same question about different things (bindings)
 
 Say a script asks about one part, then another. It should not build a new query string each time.

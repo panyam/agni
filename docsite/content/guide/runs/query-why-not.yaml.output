@@ -1,0 +1,9 @@
+#agni-run a742396a85e8c903
+no rows for net.rail(?n), str.prefix(?n, "PMIC_MAIN"), house.pmic_probe_point(?n) => ?n
+house.pmic_probe_point(?n) matched nothing (called as house.pmic_probe_point("PMIC_MAIN_12V0"))
+  after ?n = "PMIC_MAIN_12V0"
+  in house.pmic_probe_point(?n: net) :- house.pmic_rail(?n), net.has_test_point(?n), asked house.pmic_probe_point("PMIC_MAIN_12V0"):
+    net.has_test_point(?n) matched nothing (called as net.has_test_point("PMIC_MAIN_12V0"))
+      in net.has_test_point(?n: net) :- component.net(?tp, ?n), component.class(?tp, "test_point"), asked net.has_test_point("PMIC_MAIN_12V0"):
+        component.class(?tp, "test_point") matched nothing (called as component.class("D1", "test_point"))
+          after ?tp = "D1"; ?tp = "J1"; ?tp = "R2"; ?tp = "U1"

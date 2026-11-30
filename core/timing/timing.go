@@ -23,6 +23,9 @@ type Recorder struct {
 	// Explain asks query evaluations to record their plans (jaala's Explain), which costs time in
 	// proportion to the rules and literals a query runs.
 	Explain bool
+	// WhyNot asks a query evaluation that answers no rows to record why (jaala's WhyNot, agni issue
+	// 1965). It costs one more evaluation per literal, and only on an empty answer.
+	WhyNot bool
 	// Memory asks each stage to record the process's memory as it ends (agni issue 994). Reading it
 	// stops the world briefly, so only a request that asks for it is slowed. In wasm, memory only
 	// grows. So when a stage's end first shows a higher Sys, that stage raised the peak.
@@ -34,6 +37,7 @@ type Recorder struct {
 	lookups []Lookup
 	rules   []RuleTime
 	plans   []Plan
+	absent  []Plan
 }
 
 // Stage is one named span of a request. Stages nest, so a parent's duration includes its children's.
@@ -168,6 +172,21 @@ func Planned(ctx context.Context, query, plan string) {
 	}
 }
 
+// AskingWhyNot reports whether the request asked why an empty answer is empty.
+func AskingWhyNot(ctx context.Context) bool {
+	r := From(ctx)
+	return r != nil && r.WhyNot
+}
+
+// Absent records why one query evaluation answered no rows, as jaala's Absence renders it.
+func Absent(ctx context.Context, query, why string) {
+	if r := From(ctx); r != nil {
+		r.mu.Lock()
+		r.absent = append(r.absent, Plan{Query: query, Text: why})
+		r.mu.Unlock()
+	}
+}
+
 // Snapshot is a Recorder's contents at one moment, in the order a reader wants them.
 type Snapshot struct {
 	Total   time.Duration
@@ -175,6 +194,9 @@ type Snapshot struct {
 	Lookups []Lookup   // in the order the reads happened
 	Rules   []RuleTime // slowest first
 	Plans   []Plan     // in the order the queries ran
+	// Absent holds why each empty answer is empty, in the order the queries ran. Text is jaala's
+	// Absence as text.
+	Absent []Plan
 }
 
 // Snapshot returns what r has recorded, with the request's total taken now.
@@ -187,6 +209,7 @@ func (r *Recorder) Snapshot() Snapshot {
 		Lookups: append([]Lookup(nil), r.lookups...),
 		Rules:   append([]RuleTime(nil), r.rules...),
 		Plans:   append([]Plan(nil), r.plans...),
+		Absent:  append([]Plan(nil), r.absent...),
 	}
 	sort.SliceStable(s.Stages, func(i, j int) bool { return s.Stages[i].Start < s.Stages[j].Start })
 	sort.SliceStable(s.Rules, func(i, j int) bool { return s.Rules[i].Dur > s.Rules[j].Dur })
@@ -241,6 +264,12 @@ func (s Snapshot) Text(topRules int) string {
 	}
 	for _, p := range s.Plans {
 		fmt.Fprintf(&b, "  plan for %s\n", p.Query)
+		for _, line := range strings.Split(strings.TrimRight(p.Text, "\n"), "\n") {
+			fmt.Fprintf(&b, "    %s\n", line)
+		}
+	}
+	for _, p := range s.Absent {
+		fmt.Fprintf(&b, "  no rows for %s\n", p.Query)
 		for _, line := range strings.Split(strings.TrimRight(p.Text, "\n"), "\n") {
 			fmt.Fprintf(&b, "    %s\n", line)
 		}
