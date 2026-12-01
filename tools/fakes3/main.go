@@ -9,6 +9,7 @@ import (
 	"log"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/johannesboyne/gofakes3"
 	"github.com/johannesboyne/gofakes3/backend/s3mem"
@@ -25,5 +26,6 @@ func main() {
 		}
 	}
 	log.Printf("fakes3 listening on http://%s", *addr)
-	log.Fatal(http.ListenAndServe(*addr, gofakes3.New(backend).Server()))
+	srv := &http.Server{Addr: *addr, Handler: gofakes3.New(backend).Server(), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: time.Minute, WriteTimeout: time.Minute}
+	log.Fatal(srv.ListenAndServe())
 }
