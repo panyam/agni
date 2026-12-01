@@ -40,6 +40,7 @@ var i2cPullUp = &check.Rule{
 // A pass carries its PATH as the witness ("SCL reaches rail +3V3 through R7"), and the same hops are
 // the entities the viewer highlights.
 func i2cPullUpVerdicts(ctx context.Context, m check.Model) []check.Verdict {
+	goctx := ctx // the loop below names the verdict's context entities ctx
 	var out []check.Verdict
 	for _, n := range check.ScopedNets(ctx, m) {
 		if !m.IsI2CName(n.Name) {
@@ -51,7 +52,12 @@ func i2cPullUpVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 		}
 		outcome, w, ctx := check.PullUpVerdict(m, n)
 		if outcome == check.Fail {
-			if why := check.PullUpOffBoard(m, n); why != "" {
+			why, err := check.PullUpOffBoard(goctx, m, n)
+			switch {
+			case err != nil:
+				out = append(out, check.Verdict{Subjects: []check.Entity{check.Entity{Kind: check.KindNet, Ref: n.Name, NetID: n.GetId()}}, Rule: "i2c-pull-up", Outcome: check.Inconclusive, Reason: err.Error()})
+				continue
+			case why != "":
 				out = append(out, check.Verdict{Subjects: []check.Entity{check.Entity{Kind: check.KindNet, Ref: n.Name, NetID: n.GetId()}}, Rule: "i2c-pull-up", Outcome: check.NotConsidered, Reason: why})
 				continue
 			}

@@ -20,3 +20,68 @@ unfitted_pull(?n, ?r, ?dir) :- component.net(?r, ?n), component.class(?r, "resis
 # A net with both strap positions drawn and neither fitted, naming the resistor up and the one down.
 # Floating is then a position the designer chose, and only the part's datasheet says it is valid.
 unfitted_strap_pair(?n: net, ?up: component, ?down: component) :- unfitted_pull(?n, ?up, "up"), unfitted_pull(?n, ?down, "down");
+
+# A passive part by any of its classes: a resistor, capacitor, inductor, ferrite, fuse, thermistor or
+# test point.
+protect_passive(?p: component) :- component.class(?p, "resistor");
+protect_passive(?p) :- component.class(?p, "capacitor");
+protect_passive(?p) :- component.class(?p, "inductor");
+protect_passive(?p) :- component.class(?p, "ferrite");
+protect_passive(?p) :- component.class(?p, "fuse");
+protect_passive(?p) :- component.class(?p, "thermistor");
+protect_passive(?p) :- component.class(?p, "test_point");
+
+# A part a discharge walk crosses: a fitted part on two nets that is a passive other than a test
+# point, or a net tie. A series capacitor counts, since it passes a fast edge.
+protect_crossing(?p: component) :- protect_passive(?p), not component.class(?p, "test_point"), not component.dnp(?p), component.net_count(?p, 2);
+protect_crossing(?p) :- component.class(?p, "net_tie"), not component.dnp(?p), component.net_count(?p, 2);
+
+# One step of the walk, across a crossing part to a net that is neither a supply rail nor bus-like.
+protect_step(?a: net, ?b: net) :- component.net(?p, ?a), protect_crossing(?p), component.net(?p, ?b), ?a != ?b, not net.supply_rail(?b), not net.bus_like(?b);
+
+# The nets a discharge into a net reaches: the net itself and up to two crossings out.
+protect_reach(?n: net, ?n: net) :- entity(?n, "net");
+protect_reach(?n, ?o) :- graph.closure("protect_step", ?n, ?o, 1, 2, _);
+
+# A part a discharge cannot harm: a passive, a TVS or a Zener clamp.
+protect_harmless(?p: component) :- protect_passive(?p);
+protect_harmless(?p) :- component.class(?p, "tvs");
+protect_harmless(?p) :- component.class(?p, "zener");
+
+# A fitted connector a cable or a probe reaches, which the walk allows once.
+protect_connector(?p: component) :- component.exposed_connector(?p), not component.dnp(?p), not protect_harmless(?p);
+protect_connector(?p) :- component.class(?p, "test_connector"), not component.dnp(?p), not protect_harmless(?p);
+
+# A fitted part a discharge could damage: anything else, an IC, an LED or a part with no class.
+protect_damageable(?p: component) :- component.net(?p, _), not component.dnp(?p), not str.prefix(?p, "#"), not protect_harmless(?p), not protect_connector(?p);
+
+# A net whose reach holds a part a discharge could damage, or a second connector, which carries the
+# discharge on to whatever mates with it.
+protect_harmed(?n: net) :- protect_reach(?n, ?o), component.net(?p, ?o), protect_damageable(?p);
+protect_harmed(?n) :- entity(?n, "net"), ?k = count(distinct ?j) : { protect_reach(?n, ?o), component.net(?j, ?o), protect_connector(?j) }, ?k > 1;
+
+# A net where a discharge reaches no part it could damage: only passives, clamps, its one connector
+# and the rails beyond them. An ESD rule steps down on it (agni issues 1913, 1956).
+nothing_to_protect(?n: net) :- entity(?n, "net"), not protect_harmed(?n);
+
+# A fitted zero-ohm resistor. The netlist splits a net at it, and the circuit does not.
+zero_ohm_link(?r: component) :- component.class(?r, "resistor"), not component.class(?r, "thermistor"), not component.dnp(?r), component.value(?r, ?v), num.unit(?v, "Ω"), num.value(?v, ?x), ?x = 0;
+
+# One step across a zero-ohm link on two nets, never into a ground.
+zero_link_step(?a: net, ?b: net) :- component.net(?r, ?a), zero_ohm_link(?r), component.net_count(?r, 2), component.net(?r, ?b), ?a != ?b, not net.ground(?b);
+
+# A net and every net joined to it through zero-ohm links, the net itself included.
+joined(?n: net, ?n: net) :- entity(?n, "net");
+joined(?n, ?o) :- graph.closure("zero_link_step", ?n, ?o, 1, 0, _);
+
+# A fitted part on a net or on a net joined to it, leaving out virtual parts, the zero-ohm links
+# themselves and test points.
+pullup_part(?n: net, ?p: component) :- joined(?n, ?o), component.net(?p, ?o), not component.dnp(?p), not str.prefix(?p, "#"), not zero_ohm_link(?p), not component.class(?p, "test_point");
+
+# A connector on the line that the design declares internal, such as a module socket. The module
+# across it may carry the pull-up, so a pull-up rule steps down (agni issues 1911, 1956).
+pullup_internal_connector(?n: net, ?j: component) :- pullup_part(?n, ?j), component.class(?j, "connector"), not component.exposed_connector(?j);
+
+# The one part on a line that only test points share, such as a multiplexer's unused channel. No
+# second device uses the bus, so nothing on it needs a pull-up (agni issues 1911, 1956).
+pullup_lone_part(?n: net, ?p: component) :- pullup_part(?n, ?p), ?k = count(distinct ?q) : { pullup_part(?n, ?q) }, ?k = 1, joined(?n, ?o), component.net(?tp, ?o), component.class(?tp, "test_point"), not component.dnp(?tp);

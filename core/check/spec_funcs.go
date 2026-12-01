@@ -1,6 +1,10 @@
 package check
 
-import ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+import (
+	"context"
+
+	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+)
 
 // The built-in SpecFuncs are the Go escape hatches the rule specs call. Each wraps an existing
 // rule helper rather than reimplementing it, so the Go rules and the specs share one
@@ -33,7 +37,8 @@ func registerBuiltinSpecFuncs() {
 		Reads:      []string{"component.class", "on_net"},
 		Primitives: []string{"exists", "traverse"},
 		Fn: func(m Model, ents map[string]any, _ []any) any {
-			return PullUpOffBoard(m, ents["net"].(*ir.Net)) != ""
+			why, err := PullUpOffBoard(context.Background(), m, ents["net"].(*ir.Net))
+			return err == nil && why != ""
 		},
 	})
 	RegisterSpecFunc("unprotected_power_reach", &SpecFunc{

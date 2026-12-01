@@ -334,9 +334,14 @@ var specFacts = map[string]factDef{
 			return err == nil && len(refs) > 0
 		},
 	},
-	"net.nothing_to_protect": { // a discharge into the net reaches no part it could damage (agni issue 1913)
+	"net.nothing_to_protect": { // a discharge into the net reaches no part it could damage (agni issues 1913, 1956)
+		// It reads the stdlib/lib member of the same name, false with no query engine installed, as
+		// net.connectors_unfitted is.
 		reads: []string{"component.class", "component.dnp", "on_net"}, primitives: []string{"exists", "reach"},
-		get: func(ev *evalEnv) any { return NothingToProtect(ev.m, ev.ents["net"].(*ir.Net)) },
+		get: func(ev *evalEnv) any {
+			ok, err := NothingToProtect(context.Background(), ev.m, ev.ents["net"].(*ir.Net))
+			return err == nil && ok
+		},
 	},
 	"net.rail_capacitor": { // a fitted capacitor sits on the net or across a zero-ohm link from it (agni issue 1015)
 		reads: []string{"component.class", "component.dnp", "on_net"}, primitives: []string{"exists", "traverse"},
