@@ -65,15 +65,14 @@ release.
   place in the pack order so drawing and picking stay as today. PR 2007
   fixed three of its tickets: rotated EDIF fields (#2002), the canvas toolbar (#2001) and the
   Agreement dock panel (#2003). The exercise has no EDIF oracle row, so it does not cover #2002.
-- **#1709 has its exercise** (PR 1993). `make exercise-rules` runs `examples/rule-authoring`'s three
+- **#1709 has its exercise** (PR 1993). `make exercise-rules` runs `examples/rule-authoring`'s four
   Datalog rules, which a project lists under `rules:` and `agni check` runs as `<project>/<rule>`.
-  It last ran on 2026-11-30 at `1de00e52`: two rules match, and the path rule waits on #374. 7 of
-  15, next #370.
-- **Two circuit shapes are Datalog now** (PR 1990). A Go rule reads a `stdlib/lib` member
-  through `check.DerivedRows` (#739), and `build/circuit-shapes.md` teaches writing one. #1956 keeps
-  a project rule that steps down on a shape with its reason, and `NothingToProtect` and
-  `PullUpOffBoard` over `graph.closure`. A project's rules now live in `rules/`
-  (PR 1993), so a not-considered head is the next design call, with #445.
+  It last ran on 2026-12-01 at `61bea087`, after PR 2018: three rules match, `rail-test-point`
+  steps down with its reason, and the path rule waits on #374. 9 of 15, next #370.
+- **A Datalog rule steps down on a circuit shape** (PR 2018). A rule file's `step_down:` entries
+  answer not-considered with a reason, the wire `QueryRule` carries them with the domain (#445), and
+  all four `core/check` shape helpers read `stdlib/lib` members. `notASupply` and `moduleFedOnly`
+  are still Go.
   `make exercise-formats` exits 1 at `9a22ddb8`, because royalblue54L-feather does not read (#681).
 
 ## Open, ranked
