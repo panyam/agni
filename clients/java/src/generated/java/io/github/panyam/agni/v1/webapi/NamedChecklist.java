@@ -34,6 +34,7 @@ private static final long serialVersionUID = 0L;
   }
   private NamedChecklist() {
     name_ = "";
+    itemsDirUri_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -128,6 +129,59 @@ private static final long serialVersionUID = 0L;
     return manifest_ == null ? io.github.panyam.agni.v1.checks.ReviewManifest.getDefaultInstance() : manifest_;
   }
 
+  public static final int ITEMS_DIR_URI_FIELD_NUMBER = 3;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object itemsDirUri_ = "";
+  /**
+   * <pre>
+   * items_dir_uri is the mount:// URI of the folder of item files the checklist was read from, when
+   * project.yaml writes it as items_dir (agni issue 1812). The manifest already holds those items.
+   * A host that analyses the design elsewhere needs the folder too, because it reads project.yaml
+   * again (agni issue 2017). Empty for a checklist written inline.
+   * </pre>
+   *
+   * <code>string items_dir_uri = 3 [json_name = "itemsDirUri"];</code>
+   * @return The itemsDirUri.
+   */
+  @java.lang.Override
+  public java.lang.String getItemsDirUri() {
+    java.lang.Object ref = itemsDirUri_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      itemsDirUri_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * items_dir_uri is the mount:// URI of the folder of item files the checklist was read from, when
+   * project.yaml writes it as items_dir (agni issue 1812). The manifest already holds those items.
+   * A host that analyses the design elsewhere needs the folder too, because it reads project.yaml
+   * again (agni issue 2017). Empty for a checklist written inline.
+   * </pre>
+   *
+   * <code>string items_dir_uri = 3 [json_name = "itemsDirUri"];</code>
+   * @return The bytes for itemsDirUri.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getItemsDirUriBytes() {
+    java.lang.Object ref = itemsDirUri_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      itemsDirUri_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -148,6 +202,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(2, getManifest());
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(itemsDirUri_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 3, itemsDirUri_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -158,6 +215,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(2, getManifest());
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(itemsDirUri_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(3, itemsDirUri_);
     }
     return size;
   }
@@ -190,6 +250,8 @@ private static final long serialVersionUID = 0L;
       if (!getManifest()
           .equals(other.getManifest())) return false;
     }
+    if (!getItemsDirUri()
+        .equals(other.getItemsDirUri())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -207,6 +269,8 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + MANIFEST_FIELD_NUMBER;
       hash = (53 * hash) + getManifest().hashCode();
     }
+    hash = (37 * hash) + ITEMS_DIR_URI_FIELD_NUMBER;
+    hash = (53 * hash) + getItemsDirUri().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -355,6 +419,7 @@ private static final long serialVersionUID = 0L;
         manifestBuilder_.dispose();
         manifestBuilder_ = null;
       }
+      itemsDirUri_ = "";
       return this;
     }
 
@@ -398,6 +463,9 @@ private static final long serialVersionUID = 0L;
             : manifestBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        result.itemsDirUri_ = itemsDirUri_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -420,6 +488,11 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasManifest()) {
         mergeManifest(other.getManifest());
+      }
+      if (!other.getItemsDirUri().isEmpty()) {
+        itemsDirUri_ = other.itemsDirUri_;
+        bitField0_ |= 0x00000004;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -457,6 +530,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000002;
               break;
             } // case 18
+            case 26: {
+              itemsDirUri_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000004;
+              break;
+            } // case 26
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -683,6 +761,113 @@ private static final long serialVersionUID = 0L;
         manifest_ = null;
       }
       return manifestBuilder_;
+    }
+
+    private java.lang.Object itemsDirUri_ = "";
+    /**
+     * <pre>
+     * items_dir_uri is the mount:// URI of the folder of item files the checklist was read from, when
+     * project.yaml writes it as items_dir (agni issue 1812). The manifest already holds those items.
+     * A host that analyses the design elsewhere needs the folder too, because it reads project.yaml
+     * again (agni issue 2017). Empty for a checklist written inline.
+     * </pre>
+     *
+     * <code>string items_dir_uri = 3 [json_name = "itemsDirUri"];</code>
+     * @return The itemsDirUri.
+     */
+    public java.lang.String getItemsDirUri() {
+      java.lang.Object ref = itemsDirUri_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        itemsDirUri_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * items_dir_uri is the mount:// URI of the folder of item files the checklist was read from, when
+     * project.yaml writes it as items_dir (agni issue 1812). The manifest already holds those items.
+     * A host that analyses the design elsewhere needs the folder too, because it reads project.yaml
+     * again (agni issue 2017). Empty for a checklist written inline.
+     * </pre>
+     *
+     * <code>string items_dir_uri = 3 [json_name = "itemsDirUri"];</code>
+     * @return The bytes for itemsDirUri.
+     */
+    public com.google.protobuf.ByteString
+        getItemsDirUriBytes() {
+      java.lang.Object ref = itemsDirUri_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        itemsDirUri_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * items_dir_uri is the mount:// URI of the folder of item files the checklist was read from, when
+     * project.yaml writes it as items_dir (agni issue 1812). The manifest already holds those items.
+     * A host that analyses the design elsewhere needs the folder too, because it reads project.yaml
+     * again (agni issue 2017). Empty for a checklist written inline.
+     * </pre>
+     *
+     * <code>string items_dir_uri = 3 [json_name = "itemsDirUri"];</code>
+     * @param value The itemsDirUri to set.
+     * @return This builder for chaining.
+     */
+    public Builder setItemsDirUri(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      itemsDirUri_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * items_dir_uri is the mount:// URI of the folder of item files the checklist was read from, when
+     * project.yaml writes it as items_dir (agni issue 1812). The manifest already holds those items.
+     * A host that analyses the design elsewhere needs the folder too, because it reads project.yaml
+     * again (agni issue 2017). Empty for a checklist written inline.
+     * </pre>
+     *
+     * <code>string items_dir_uri = 3 [json_name = "itemsDirUri"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearItemsDirUri() {
+      itemsDirUri_ = getDefaultInstance().getItemsDirUri();
+      bitField0_ = (bitField0_ & ~0x00000004);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * items_dir_uri is the mount:// URI of the folder of item files the checklist was read from, when
+     * project.yaml writes it as items_dir (agni issue 1812). The manifest already holds those items.
+     * A host that analyses the design elsewhere needs the folder too, because it reads project.yaml
+     * again (agni issue 2017). Empty for a checklist written inline.
+     * </pre>
+     *
+     * <code>string items_dir_uri = 3 [json_name = "itemsDirUri"];</code>
+     * @param value The bytes for itemsDirUri to set.
+     * @return This builder for chaining.
+     */
+    public Builder setItemsDirUriBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      itemsDirUri_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.NamedChecklist)

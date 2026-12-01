@@ -44,4 +44,30 @@ public interface NamedChecklistOrBuilder extends
    * <code>.agni.v1.checks.ReviewManifest manifest = 2 [json_name = "manifest"];</code>
    */
   io.github.panyam.agni.v1.checks.ReviewManifestOrBuilder getManifestOrBuilder();
+
+  /**
+   * <pre>
+   * items_dir_uri is the mount:// URI of the folder of item files the checklist was read from, when
+   * project.yaml writes it as items_dir (agni issue 1812). The manifest already holds those items.
+   * A host that analyses the design elsewhere needs the folder too, because it reads project.yaml
+   * again (agni issue 2017). Empty for a checklist written inline.
+   * </pre>
+   *
+   * <code>string items_dir_uri = 3 [json_name = "itemsDirUri"];</code>
+   * @return The itemsDirUri.
+   */
+  java.lang.String getItemsDirUri();
+  /**
+   * <pre>
+   * items_dir_uri is the mount:// URI of the folder of item files the checklist was read from, when
+   * project.yaml writes it as items_dir (agni issue 1812). The manifest already holds those items.
+   * A host that analyses the design elsewhere needs the folder too, because it reads project.yaml
+   * again (agni issue 2017). Empty for a checklist written inline.
+   * </pre>
+   *
+   * <code>string items_dir_uri = 3 [json_name = "itemsDirUri"];</code>
+   * @return The bytes for itemsDirUri.
+   */
+  com.google.protobuf.ByteString
+      getItemsDirUriBytes();
 }

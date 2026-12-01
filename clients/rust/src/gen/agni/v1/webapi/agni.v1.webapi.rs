@@ -139,6 +139,12 @@ pub struct NamedChecklist {
     pub name: ::prost::alloc::string::String,
     #[prost(message, optional, tag="2")]
     pub manifest: ::core::option::Option<super::checks::ReviewManifest>,
+    /// items_dir_uri is the mount:// URI of the folder of item files the checklist was read from, when
+    /// project.yaml writes it as items_dir (agni issue 1812). The manifest already holds those items.
+    /// A host that analyses the design elsewhere needs the folder too, because it reads project.yaml
+    /// again (agni issue 2017). Empty for a checklist written inline.
+    #[prost(string, tag="3")]
+    pub items_dir_uri: ::prost::alloc::string::String,
 }
 /// LibraryModule is one module of derived relations sent as a value.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

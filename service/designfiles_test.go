@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/panyam/goapplib/storage/mounts"
+
 	"github.com/panyam/agni/fshost"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/projects"
@@ -160,4 +162,55 @@ func TestListDesignFilesFollowsTheExtendsChain(t *testing.T) {
 	if got != want {
 		t.Errorf("files = %s\nwant    %s", got, want)
 	}
+}
+
+// TestListDesignFilesListsAChecklistFolder covers a checklist written as items_dir (agni issue
+// 2017). The browser engine parses project.yaml again over the listed files, so a folder left out
+// fails the ingest with "open checklist: file does not exist".
+func TestListDesignFilesListsAChecklistFolder(t *testing.T) {
+	item := func(id string) []byte { return []byte("---\nid: \"" + id + "\"\ntitle: t\nrule: bulk-cap\n---\n") }
+	m := fshost.Mount{Name: "m", FS: fshost.MemFS(map[string][]byte{
+		"p/project.yaml":               []byte("name: p\nrules: [rules]\nchecklists:\n  power:\n    name: Power\n    items_dir: checklist\n"),
+		"p/checklist/01-power/p1.md":   item("P1"),
+		"p/checklist/01-power/p2.md":   item("P2"),
+		"p/checklist/02-io/deep/i1.md": item("I1"),
+		"p/rules/house.dl":             []byte("x"),
+		"p/b/b.edn":                    []byte("x"),
+		"p/b/design.yaml":              []byte("name: b\nextends: ../project.yaml\nentry: b.edn\n"),
+		"p/unrelated/notes.md":         []byte("x"),
+	})}
+	host := fshost.New(m)
+	resolver := &service.ProjectResolver{Store: projects.NewFSStore(projects.Tree{Mount: m.Name, FS: m.FS})}
+	svc := service.NewWorkspaceService(host.Workspace()).WithDesignFiles(resolver, host.Workspace())
+	got := strings.Join(filePaths(listDesignFiles(t, svc, "mount://m/p/b")), ",")
+	want := "p/b/b.edn,p/b/design.yaml,p/checklist/01-power/p1.md,p/checklist/01-power/p2.md,p/checklist/02-io/deep/i1.md,p/project.yaml,p/rules/house.dl"
+	if got != want {
+		t.Errorf("files = %s\nwant    %s", got, want)
+	}
+}
+
+// TestListDesignFilesRefusesAChecklistInAnotherMount holds a checklist folder to the design's
+// mount, as every other tier is held.
+func TestListDesignFilesRefusesAChecklistInAnotherMount(t *testing.T) {
+	m := fshost.Mount{Name: "m", FS: fshost.MemFS(map[string][]byte{"p/b/b.edn": []byte("x")})}
+	host := fshost.New(m)
+	store := &oneProjectStore{p: &webapi.Project{Name: "projects/p", Uri: "mount://m/p", Config: &webapi.AnalysisConfig{
+		Checklists: []*webapi.NamedChecklist{{Name: "power", ItemsDirUri: "mount://other/checklist"}},
+	}}}
+	svc := service.NewWorkspaceService(host.Workspace()).WithDesignFiles(&service.ProjectResolver{Store: store}, host.Workspace())
+	_, err := svc.ListDesignFiles(context.Background(), &webapi.ListDesignFilesRequest{Uri: "mount://m/p/b"})
+	if !errors.Is(err, service.ErrInvalidArgument) {
+		t.Fatalf("err = %v, want ErrInvalidArgument", err)
+	}
+}
+
+// oneProjectStore resolves every ref to one project, for a config no descriptor could write.
+type oneProjectStore struct{ p *webapi.Project }
+
+func (s *oneProjectStore) Project(context.Context, string) (*webapi.Project, error) { return s.p, nil }
+func (s *oneProjectStore) Projects(context.Context) ([]*webapi.Project, error) {
+	return []*webapi.Project{s.p}, nil
+}
+func (s *oneProjectStore) ResolveDesign(context.Context, mounts.URI) (*webapi.Design, *webapi.Project, error) {
+	return nil, s.p, nil
 }

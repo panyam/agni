@@ -47,9 +47,9 @@ func (s *WorkspaceService) WithDesignFiles(projects *ProjectResolver, files File
 // ListDesignFiles lists every file a design's analysis reads (agni issue 853). The list covers the
 // design's folder, recursively, which holds its entry, companions, revisions and descriptor. It
 // covers every file or directory the descriptor names. For each project up the extends chain, it
-// covers that project's descriptor and what it names (profiles, params, symbols, lib, queries). A
-// host that analyses the design somewhere else fetches this list, and the in-browser engine is the
-// first such host.
+// covers that project's descriptor and what it names (profiles, params, symbols, lib, queries,
+// rules, and each checklist's items_dir folder). A host that analyses the design somewhere else
+// fetches this list, and the in-browser engine is the first such host.
 //
 // Every listed path is in the design's own mount. A config URI naming another mount is refused,
 // since a client mounting the files under one name would resolve it to nothing and analyse the
@@ -91,7 +91,15 @@ func (s *WorkspaceService) ListDesignFiles(ctx context.Context, req *webapi.List
 		}
 		// What the design names itself, then each project up its extends chain, descriptor and sources.
 		addConfig := func(cfg *webapi.AnalysisConfig) error {
-			for _, list := range [][]string{cfg.GetProfileUris(), cfg.GetParamUris(), cfg.GetSymbolPathUris(), cfg.GetLibraryUris(), cfg.GetQuerySetUris(), cfg.GetRuleUris()} {
+			// A checklist written as items_dir holds its items already, but a host reading project.yaml
+			// again reads the folder too (agni issue 2017).
+			var checklistDirs []string
+			for _, c := range cfg.GetChecklists() {
+				if u := c.GetItemsDirUri(); u != "" {
+					checklistDirs = append(checklistDirs, u)
+				}
+			}
+			for _, list := range [][]string{cfg.GetProfileUris(), cfg.GetParamUris(), cfg.GetSymbolPathUris(), cfg.GetLibraryUris(), cfg.GetQuerySetUris(), cfg.GetRuleUris(), checklistDirs} {
 				for _, raw := range list {
 					cu, err := mounts.ParseURI(raw)
 					if err != nil {
