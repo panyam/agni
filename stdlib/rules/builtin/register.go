@@ -56,6 +56,7 @@ var rules = []*check.Rule{
 	check.OnFittedParts(supplyExceedsAbsMax),
 	check.OnFittedParts(regulatorOutputExceedsAbsMax),
 	check.OnFittedParts(fetVdssBelowRail),
+	check.OnFittedParts(fetVgsGateRail),
 	check.OnFittedParts(loadSwitchTripAboveFetRating),
 	reverseBlockingAbsent,
 	check.OnFittedParts(railNominalOutOfRecommended),

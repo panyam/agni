@@ -43,20 +43,18 @@ Two sources, preferred in this order:
 The message names which was used. A datasheet's `5V` deserves more trust than a `5V` inferred from
 a net name, and a report that flattened them would overstate what it knows.
 
-### Precision limit
+### Which rails it compares
 
-VDSS is a rating on the **drain-source** pair specifically, and the naming lexicon now resolves a
-transistor's gate, source and drain (WS3-117), but this rule does not read them yet. So it cannot
-tell which of the FET's nets actually sits across those terminals.
+VDSS is a rating on the **drain-source** pair. The naming lexicon resolves a transistor's gate,
+source and drain from its pin names (WS3-117), and the rule compares the rails on the drain and
+source pins, one verdict per (FET, rail) pair (agni issue 1960). Say a P-FET's gate is pulled to
+`+60V` and its drain feeds `+12V`. The rule judges the `+12V` pair, and leaves `+60V` alone, since
+on the gate the binding limit is VGSS rather than VDSS.
 
-It therefore compares against every **rail** the part touches, one verdict per (FET, rail) pair.
-Filtering to rails rather than every net is right, because a gate-drive net is not a rail. The
-obvious false pairing is then excluded structurally rather than by luck.
-
-The residual case is a gate deliberately tied to a rail (an always-on FET, or a P-FET gate pulled to
-its source). There the binding limit is VGSS, not VDSS, and VGSS is usually far lower. The
-condition is typically still a defect, but this rule would name the wrong parameter for it. Reading
-the WS3-117 terminal roles would make the rule exact.
+A FET whose pins name no drain or source, such as a part with pins numbered 1 to 3, is compared
+against every rail it touches, and the witness says so. A gate tied to a rail is the false pairing
+left there. Filtering to rails rather than every net still excludes a gate-drive net, since a
+gate-drive net is not a rail.
 
 ### For software readers
 

@@ -17,13 +17,11 @@ import (
 // block, or fail SHORT. The short is the direction that matters. A high-side switch that fails short
 // hands the full rail to whatever it was protecting, so the FET's failure becomes the load's failure.
 //
-// PRECISION LIMIT. VDSS is a DRAIN-SOURCE rating. The pin-role vocabulary resolves a FET's gate,
-// source and drain (WS3-117, core/check/pinrole.go), but this rule does not read them yet. It compares
-// against every RAIL the part touches. It compares rails rather than every net, because a gate-drive
-// net is not a rail. That excludes the common false pairing structurally. A gate intentionally tied
-// to a rail is the residual case. There the binding limit is VGSS rather than VDSS. So the finding
-// names the wrong parameter, for a condition that is usually still a defect. Reading the drain and
-// source nets alone would make it exact.
+// VDSS is a DRAIN-SOURCE rating, so the rule compares it against the rails on the FET's drain and
+// source pins, as the pin-role vocabulary resolves them (WS3-117, core/check/pinrole.go, agni issue
+// 1960). A rail on the gate alone is a VGSS question, and this rule leaves it alone. A FET whose pins
+// resolve no drain or source, such as one with numbered pins, is compared against every rail it
+// touches, and the witness says so. A gate tied to a rail is the residual false pairing there.
 var fetVdssBelowRail = &check.Rule{
 	Name:       "fet-vdss-below-switched-rail",
 	Severity:   "error",
@@ -86,9 +84,13 @@ func fetVdssVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 		if !m.HasClass(c.RefDes, check.ClassTransistor) && vdss == nil {
 			continue // neither the design nor a datasheet calls this a switching part
 		}
+		resolved := fetTerminalsResolve(m, c.RefDes)
 		for _, n := range m.Nets() {
 			if !onNet(n, c.RefDes) || !m.IsPowerRail(n.Name) || m.IsGroundNet(n) {
 				continue // not a rail this part sits on, so not a subject of this rule
+			}
+			if resolved && !onDrainOrSource(m, n, c.RefDes) {
+				continue // a rail on the gate alone is a VGSS question
 			}
 			v := check.Verdict{Subjects: []check.Entity{check.ComponentEntity(c.RefDes), check.NetEntity(n)}}
 			switch {
@@ -114,6 +116,9 @@ func fetVdssVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 						{Label: vdss.Symbol, Value: fmt.Sprintf("%gV", vdss.Value.GetMax())},
 					},
 					Datasheet: []*check.DatasheetCitation{check.DatasheetCitationOf(spec, vdss)},
+				}
+				if !resolved {
+					w.Terms = append(w.Terms, check.WitnessTerm{Label: "terminals", Value: "no pin names a drain or source, so every rail on the part is compared"})
 				}
 				if src.cite != nil {
 					w.Datasheet = append(w.Datasheet, src.cite)
@@ -156,6 +161,21 @@ func fetVdssVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 		}
 	}
 	return out
+}
+
+// fetTerminalsResolve reports whether any of ref's pins resolves to a drain or a source role.
+func fetTerminalsResolve(m check.Model, ref string) bool {
+	for _, n := range m.Nets() {
+		if onDrainOrSource(m, n, ref) {
+			return true
+		}
+	}
+	return false
+}
+
+// onDrainOrSource reports whether ref meets n on a drain or a source pin.
+func onDrainOrSource(m check.Model, n *ir.Net, ref string) bool {
+	return onRole(m, n, ref, check.RoleDrain) || onRole(m, n, ref, check.RoleSource)
 }
 
 // railEvidence records where a rail's voltage came from, as human-readable provenance for the

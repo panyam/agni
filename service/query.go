@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/facts"
 	"github.com/panyam/agni/core/num"
@@ -16,6 +16,7 @@ import (
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/jaala/ns"
 )
 
@@ -399,6 +400,7 @@ func (s *QueryService) answer(ctx context.Context, d *designRead, q query.Query,
 		resp.Total = int32(total)
 	}
 	resp.Warnings = append(QueryWarnings(q), d.ov.LibraryWarnings()...)
+	resp.Warnings = append(resp.Warnings, unconvertedWarnings(d.reg, q, queryText, d.model)...)
 	return resp, nil
 }
 
@@ -827,4 +829,39 @@ func QueryWarnings(q query.Query) []*webapi.QueryWarning {
 		out = append(out, &webapi.QueryWarning{Rule: w.Rule, Message: w.Message})
 	}
 	return out
+}
+
+// numericParamRelations publish a datasheet value as a number. A value seeded in a unit with no SI
+// conversion publishes an empty number in each of them.
+var numericParamRelations = map[string]bool{"param.max": true, "param.range": true, "param.typ": true, "param.pin_range": true}
+
+// unconvertedWarnings names each seeded value with no number that a query over a numeric param
+// relation reads (agni issue 1960). A threshold over such a value answers no rows, and a review item
+// says why in a note, so a bare query says the same in a warning. When the query text names a symbol
+// as a quoted string, only that symbol's values are named.
+func unconvertedWarnings(reg *facts.Registry, q query.Query, queryText string, m check.Model) []*webapi.QueryWarning {
+	if m == nil {
+		return nil
+	}
+	reads := false
+	for _, rel := range query.ReadsFrom(reg, q) {
+		reads = reads || numericParamRelations[rel]
+	}
+	if !reads {
+		return nil
+	}
+	bad := check.UnconvertedParams(m)
+	var named []check.UnconvertedParam
+	for _, b := range bad {
+		if strings.Contains(queryText, strconv.Quote(b.Symbol)) {
+			named = append(named, b)
+		}
+	}
+	if len(named) > 0 {
+		bad = named
+	}
+	if len(bad) == 0 {
+		return nil
+	}
+	return []*webapi.QueryWarning{{Message: check.UnconvertedNote(bad)}}
 }

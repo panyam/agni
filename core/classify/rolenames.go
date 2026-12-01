@@ -151,7 +151,11 @@ func defaultLexicon() *configpb.NamingLexicon {
 		Net: &configpb.NetNameVocab{
 			// rail matches a "+" prefix, the supply-name prefixes, or a "12V"/"3V3"/"5V0" digits-then-V form.
 			// PWR must end its token, so PWR_3V3 is a rail and PWRGOOD or PWRCTL_POL is not (agni 1245).
-			Rail: vp(`^\+`, `^(VCC|VDD|VEE|VBUS|VIN|VOUT|VBAT|VSUP)`, `^PWR([^A-Z]|$)`, `^[0-9]+V`),
+			// A "P1V8" form, an analog or digital supply prefix (AVDD, DVCC, CVCC, PVDD), a VTT
+			// termination supply and a SUPPLY prefix also read as rails (agni 2012). A supply word as a
+			// later token (CONN_VBUS) is a rail only with a second sign, as inferRails reads it.
+			Rail: vp(`^\+`, `^(VCC|VDD|VEE|VBUS|VIN|VOUT|VBAT|VSUP)`, `^PWR([^A-Z]|$)`, `^[0-9]+V`,
+				`^P[0-9]+V`, `^[ACDP]V(CC|DD)`, `^VTT`, `^SUPPLY(_|$)`),
 			// ground matches GND or EARTH anywhere, or a VSS prefix.
 			Ground: vp(`GND`, `EARTH`, `^VSS`),
 			// feedback matches a regulator sense node named with an _FB / feedback / sense suffix.
@@ -165,7 +169,7 @@ func defaultLexicon() *configpb.NamingLexicon {
 			Control: vp(`_EN$`, `_MODE\d*$`, `_SEL\d*$`),
 			// gateDrive matches the gate driver's own supply. It is named after the converter rather
 			// than its voltage ("12V_VDRV" is commonly at 5V).
-			GateDrive: vp(`_VDRV$`, `_VDRIVE$`, `_VGATE$`),
+			GateDrive: vp(`_VDRV$`, `_VDRIVE$`, `_VGATE$`, `_GATE$`),
 			// negativeRail matches a rail below ground: a VEE or VNEG prefix, or a "-" before the
 			// digits-then-V form ("-12V", "-5V0"), so an LED to it is not read as reversed (agni 1953).
 			NegativeRail: vp(`^VEE`, `^VNEG`, `^-[0-9]+V`),
