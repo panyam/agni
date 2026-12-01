@@ -163,7 +163,7 @@ func TestNeitherRuleFiresWhenTheSupplyIsNotRecognisedAsARail(t *testing.T) {
 	d := pullupCountFixture()
 	for _, n := range d.Nets {
 		if n.Name == "+3V3" {
-			n.Name = "P3V3_SOMETHING" // not a rail by the built-in vocabulary
+			n.Name = "BOARD_SOMETHING" // not a rail by the built-in vocabulary (P3V3 reads as one, agni 2012)
 			n.Attributes = nil
 			for _, other := range d.Nets {
 				_ = other
