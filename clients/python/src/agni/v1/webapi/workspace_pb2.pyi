@@ -84,10 +84,12 @@ class StatMountFilesRequest(_message.Message):
     def __init__(self, uri: _Optional[str] = ..., paths: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class StatMountFilesResponse(_message.Message):
-    __slots__ = ("files",)
+    __slots__ = ("files", "max_bytes")
     FILES_FIELD_NUMBER: _ClassVar[int]
+    MAX_BYTES_FIELD_NUMBER: _ClassVar[int]
     files: _containers.RepeatedCompositeFieldContainer[MountFileVersion]
-    def __init__(self, files: _Optional[_Iterable[_Union[MountFileVersion, _Mapping]]] = ...) -> None: ...
+    max_bytes: int
+    def __init__(self, files: _Optional[_Iterable[_Union[MountFileVersion, _Mapping]]] = ..., max_bytes: _Optional[int] = ...) -> None: ...
 
 class MountFileVersion(_message.Message):
     __slots__ = ("path", "version")

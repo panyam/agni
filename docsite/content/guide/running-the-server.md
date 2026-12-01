@@ -504,6 +504,20 @@ at most `--mount-max-bytes`. After the write, the designs that follow the folder
 Grid delivery would move them. `mounts writes` lists who published what, newest first, from the
 records the server keeps in `--store`. A GitHub mount takes a publish as one commit per file.
 
+S3 and Cloud Storage mounts take a publish too (agni issue 2005). One with no connection writes as
+the server: the AWS default chain for S3, and Application Default Credentials for Cloud Storage, as
+`--uploads` signs. `agni mounts ls` marks each mount you can publish into with "you can publish".
+
+People who don't use a terminal publish from the Files page (agni issue 2006). Say Priya opens
+`boards/jetson` there, and the mount's write grant names her. The folder shows "Publish here", where
+she drops the new release's folder. The page lists the files the publish adds and the ones it
+replaces, and she confirms. Each file goes up with the version the page read, so a file someone
+changed in the meantime refuses the whole publish, and nothing is written. The page then reads the
+folder again for her to check. A folder larger than `--design-files-max-bytes` is refused before
+anything is uploaded. The page doesn't delete files. `WorkspaceService.StatMountFiles` answers each
+file's version and the size cap, and `WriteMountFiles` takes each file's `if_match` or `if_absent`,
+and its contents by `sha256` after `UploadBlobs`, as the Load page sends a design.
+
 `ListMounts` and `GetMount` say how each mount is reached in `kind`, where it came from in `source`,
 `ref` and `commit`, and whether it is `fixed`. `ListMounts` also says in `can_create_mounts` whether
 the server can make one. `make exercise-mounts` makes a GitHub mount over

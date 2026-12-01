@@ -158,7 +158,7 @@ func (s *WorkspaceService) StatMountFiles(ctx context.Context, req *webapi.StatM
 	if err != nil {
 		return nil, err
 	}
-	resp := &webapi.StatMountFilesResponse{}
+	resp := &webapi.StatMountFilesResponse{MaxBytes: s.projects.designFilesMax()}
 	for i, p := range req.GetPaths() {
 		resp.Files = append(resp.Files, &webapi.MountFileVersion{Path: p, Version: versions[i]})
 	}

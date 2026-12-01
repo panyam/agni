@@ -199,121 +199,122 @@ public final class WorkspaceProto extends com.google.protobuf.GeneratedFile {
       "ten\030\001 \003(\tR\007written\022\030\n\007deleted\030\002 \003(\tR\007del" +
       "eted\022\030\n\007designs\030\003 \003(\tR\007designs\"?\n\025StatMo" +
       "untFilesRequest\022\020\n\003uri\030\001 \001(\tR\003uri\022\024\n\005pat" +
-      "hs\030\002 \003(\tR\005paths\"P\n\026StatMountFilesRespons" +
+      "hs\030\002 \003(\tR\005paths\"m\n\026StatMountFilesRespons" +
       "e\0226\n\005files\030\001 \003(\0132 .agni.v1.webapi.MountF" +
-      "ileVersionR\005files\"@\n\020MountFileVersion\022\022\n" +
-      "\004path\030\001 \001(\tR\004path\022\030\n\007version\030\002 \001(\tR\007vers" +
-      "ion\".\n\026ListMountWritesRequest\022\024\n\005mount\030\001" +
-      " \001(\tR\005mount\"\270\001\n\nMountWrite\022\024\n\005mount\030\001 \001(" +
-      "\tR\005mount\022\030\n\007subject\030\002 \001(\tR\007subject\022\022\n\004ti" +
-      "me\030\003 \001(\tR\004time\022\030\n\007written\030\004 \003(\tR\007written" +
-      "\022\030\n\007deleted\030\005 \003(\tR\007deleted\022\030\n\007designs\030\006 " +
-      "\003(\tR\007designs\022\030\n\007message\030\007 \001(\tR\007message\"M" +
-      "\n\027ListMountWritesResponse\0222\n\006writes\030\001 \003(" +
-      "\0132\032.agni.v1.webapi.MountWriteR\006writes\"\312\002" +
-      "\n\005Mount\022\022\n\004name\030\001 \001(\tR\004name\022\022\n\004root\030\002 \001(" +
-      "\tR\004root\022\020\n\003uri\030\003 \001(\tR\003uri\022-\n\004kind\030\004 \001(\0162" +
-      "\031.agni.v1.webapi.MountKindR\004kind\022\026\n\006sour" +
-      "ce\030\005 \001(\tR\006source\022\020\n\003ref\030\006 \001(\tR\003ref\022\026\n\006co" +
-      "mmit\030\007 \001(\tR\006commit\022\024\n\005fixed\030\010 \001(\010R\005fixed" +
-      "\022\032\n\010writable\030\t \001(\010R\010writable\022\036\n\nconnecti" +
-      "on\030\n \001(\tR\nconnection\022#\n\rsource_hidden\030\013 " +
-      "\001(\010R\014sourceHidden\022\037\n\013can_publish\030\014 \001(\010R\n" +
-      "canPublish\"r\n\022CreateMountRequest\022\022\n\004name" +
-      "\030\001 \001(\tR\004name\022\026\n\006source\030\002 \001(\tR\006source\022\020\n\003" +
-      "ref\030\003 \001(\tR\003ref\022\036\n\nconnection\030\004 \001(\tR\nconn" +
-      "ection\"(\n\022DeleteMountRequest\022\022\n\004name\030\001 \001" +
-      "(\tR\004name\"\025\n\023DeleteMountResponse\"A\n\031Creat" +
-      "eMountWebhookRequest\022\022\n\004name\030\001 \001(\tR\004name" +
-      "\022\020\n\003url\030\002 \001(\tR\003url\"\366\001\n\014MountWebhook\022\024\n\005m" +
-      "ount\030\001 \001(\tR\005mount\022\026\n\006source\030\002 \001(\tR\006sourc" +
-      "e\022\016\n\002id\030\003 \001(\003R\002id\022\020\n\003url\030\004 \001(\tR\003url\022\026\n\006e" +
-      "vents\030\005 \003(\tR\006events\022\030\n\007created\030\006 \001(\010R\007cr" +
-      "eated\022\'\n\017subscription_id\030\007 \001(\tR\016subscrip" +
-      "tionId\022;\n\013expire_time\030\010 \001(\0132\032.google.pro" +
-      "tobuf.TimestampR\nexpireTime\"%\n\017GetMountR" +
-      "equest\022\022\n\004name\030\001 \001(\tR\004name\"I\n\021ListMounts" +
-      "Request\022.\n\005opens\030\002 \003(\0162\030.agni.v1.webapi." +
-      "FileKindR\005opensJ\004\010\001\020\002\"\264\001\n\022ListMountsResp" +
-      "onse\022-\n\006mounts\030\001 \003(\0132\025.agni.v1.webapi.Mo" +
-      "untR\006mounts\022#\n\rpruned_mounts\030\002 \001(\005R\014prun" +
-      "edMounts\022*\n\021can_create_mounts\030\003 \001(\010R\017can" +
-      "CreateMounts\022\036\n\013sign_in_url\030\004 \001(\tR\tsignI" +
-      "nUrl\"\252\001\n\010DirEntry\022\022\n\004name\030\001 \001(\tR\004name\022\025\n" +
-      "\006is_dir\030\002 \001(\010R\005isDir\022\026\n\006format\030\003 \001(\tR\006fo" +
-      "rmat\022\020\n\003uri\030\004 \001(\tR\003uri\022,\n\004kind\030\005 \001(\0162\030.a" +
-      "gni.v1.webapi.FileKindR\004kind\022\033\n\tboard_ur" +
-      "i\030\006 \001(\tR\010boardUri\"y\n\016ListDirRequest\022\020\n\003u" +
-      "ri\030\001 \001(\tR\003uri\022.\n\005opens\030\003 \003(\0162\030.agni.v1.w" +
-      "ebapi.FileKindR\005opens\022\037\n\013mark_boards\030\004 \001" +
-      "(\010R\nmarkBoardsJ\004\010\002\020\003\"E\n\017ListDirResponse\022" +
-      "2\n\007entries\030\001 \003(\0132\030.agni.v1.webapi.DirEnt" +
-      "ryR\007entries\"*\n\026ListDesignFilesRequest\022\020\n" +
-      "\003uri\030\001 \001(\tR\003uri\"\270\001\n\027ListDesignFilesRespo" +
-      "nse\022\024\n\005mount\030\001 \001(\tR\005mount\0220\n\005files\030\002 \003(\013" +
-      "2\032.agni.v1.webapi.DesignFileR\005files\022\035\n\nt" +
-      "otal_size\030\003 \001(\003R\ttotalSize\022\031\n\010over_cap\030\004" +
-      " \001(\010R\007overCap\022\033\n\tmax_bytes\030\005 \001(\003R\010maxByt" +
-      "es\"b\n\nDesignFile\022\022\n\004path\030\001 \001(\tR\004path\022\022\n\004" +
-      "size\030\002 \001(\003R\004size\022\026\n\006sha256\030\003 \001(\tR\006sha256" +
-      "\022\024\n\005board\030\004 \001(\010R\005board\"]\n\027DeclareCompani" +
-      "onRequest\022\035\n\ndesign_uri\030\001 \001(\tR\tdesignUri" +
-      "\022#\n\rcompanion_uri\030\002 \001(\tR\014companionUri\"\226\001" +
-      "\n\030DeclareCompanionResponse\022%\n\016descriptor" +
-      "_uri\030\001 \001(\tR\rdescriptorUri\022\037\n\013design_yaml" +
-      "\030\002 \001(\tR\ndesignYaml\022\030\n\007existed\030\003 \001(\010R\007exi" +
-      "sted\022\030\n\007changed\030\004 \001(\010R\007changed\")\n\025Propos" +
-      "eDesignsRequest\022\020\n\003uri\030\001 \001(\tR\003uri\"\240\001\n\026Pr" +
-      "oposeDesignsResponse\0228\n\007designs\030\001 \003(\0132\036." +
-      "agni.v1.webapi.ProposedDesignR\007designs\0222" +
-      "\n\006unread\030\002 \003(\0132\032.agni.v1.webapi.UnreadFi" +
-      "leR\006unread\022\030\n\007support\030\003 \003(\tR\007support\"\277\001\n" +
-      "\016ProposedDesign\022\026\n\006folder\030\001 \001(\tR\006folder\022" +
-      ".\n\006design\030\002 \001(\0132\026.agni.v1.webapi.DesignR" +
-      "\006design\022\037\n\013design_yaml\030\003 \001(\tR\ndesignYaml" +
-      "\022\024\n\005files\030\004 \003(\tR\005files\022\022\n\004note\030\005 \001(\tR\004no" +
-      "te\022\032\n\010declared\030\006 \001(\010R\010declared\"8\n\nUnread" +
-      "File\022\022\n\004path\030\001 \001(\tR\004path\022\026\n\006reason\030\002 \001(\t" +
-      "R\006reason*\301\001\n\tMountKind\022\032\n\026MOUNT_KIND_UNS" +
-      "PECIFIED\020\000\022\023\n\017MOUNT_KIND_FILE\020\001\022\026\n\022MOUNT" +
-      "_KIND_UPLOADS\020\002\022\025\n\021MOUNT_KIND_GITHUB\020\003\022\021" +
-      "\n\rMOUNT_KIND_S3\020\004\022\022\n\016MOUNT_KIND_GCS\020\005\022\026\n" +
-      "\022MOUNT_KIND_MSGRAPH\020\006\022\025\n\021MOUNT_KIND_AZBL" +
-      "OB\020\007*T\n\010FileKind\022\031\n\025FILE_KIND_UNSPECIFIE" +
-      "D\020\000\022\024\n\020FILE_KIND_DESIGN\020\001\022\027\n\023FILE_KIND_D" +
-      "ATASHEET\020\0022\315\010\n\020WorkspaceService\022S\n\nListM" +
-      "ounts\022!.agni.v1.webapi.ListMountsRequest" +
-      "\032\".agni.v1.webapi.ListMountsResponse\022B\n\010" +
-      "GetMount\022\037.agni.v1.webapi.GetMountReques" +
-      "t\032\025.agni.v1.webapi.Mount\022H\n\013CreateMount\022" +
-      "\".agni.v1.webapi.CreateMountRequest\032\025.ag" +
-      "ni.v1.webapi.Mount\022V\n\013DeleteMount\022\".agni" +
-      ".v1.webapi.DeleteMountRequest\032#.agni.v1." +
-      "webapi.DeleteMountResponse\022]\n\022CreateMoun" +
-      "tWebhook\022).agni.v1.webapi.CreateMountWeb" +
-      "hookRequest\032\034.agni.v1.webapi.MountWebhoo" +
-      "k\022J\n\007ListDir\022\036.agni.v1.webapi.ListDirReq" +
-      "uest\032\037.agni.v1.webapi.ListDirResponse\022b\n" +
-      "\017ListDesignFiles\022&.agni.v1.webapi.ListDe" +
-      "signFilesRequest\032\'.agni.v1.webapi.ListDe" +
-      "signFilesResponse\022_\n\016ProposeDesigns\022%.ag" +
-      "ni.v1.webapi.ProposeDesignsRequest\032&.agn" +
-      "i.v1.webapi.ProposeDesignsResponse\022e\n\020De" +
-      "clareCompanion\022\'.agni.v1.webapi.DeclareC" +
-      "ompanionRequest\032(.agni.v1.webapi.Declare" +
-      "CompanionResponse\022b\n\017WriteMountFiles\022&.a" +
-      "gni.v1.webapi.WriteMountFilesRequest\032\'.a" +
-      "gni.v1.webapi.WriteMountFilesResponse\022b\n" +
-      "\017ListMountWrites\022&.agni.v1.webapi.ListMo" +
-      "untWritesRequest\032\'.agni.v1.webapi.ListMo" +
-      "untWritesResponse\022_\n\016StatMountFiles\022%.ag" +
-      "ni.v1.webapi.StatMountFilesRequest\032&.agn" +
-      "i.v1.webapi.StatMountFilesResponseB\271\001\n\037i" +
-      "o.github.panyam.agni.v1.webapiB\016Workspac" +
-      "eProtoP\001Z,github.com/panyam/agni/gen/go/" +
-      "agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016" +
-      "Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMetad" +
-      "ata\352\002\020Agni::V1::Webapib\006proto3"
+      "ileVersionR\005files\022\033\n\tmax_bytes\030\002 \001(\003R\010ma" +
+      "xBytes\"@\n\020MountFileVersion\022\022\n\004path\030\001 \001(\t" +
+      "R\004path\022\030\n\007version\030\002 \001(\tR\007version\".\n\026List" +
+      "MountWritesRequest\022\024\n\005mount\030\001 \001(\tR\005mount" +
+      "\"\270\001\n\nMountWrite\022\024\n\005mount\030\001 \001(\tR\005mount\022\030\n" +
+      "\007subject\030\002 \001(\tR\007subject\022\022\n\004time\030\003 \001(\tR\004t" +
+      "ime\022\030\n\007written\030\004 \003(\tR\007written\022\030\n\007deleted" +
+      "\030\005 \003(\tR\007deleted\022\030\n\007designs\030\006 \003(\tR\007design" +
+      "s\022\030\n\007message\030\007 \001(\tR\007message\"M\n\027ListMount" +
+      "WritesResponse\0222\n\006writes\030\001 \003(\0132\032.agni.v1" +
+      ".webapi.MountWriteR\006writes\"\312\002\n\005Mount\022\022\n\004" +
+      "name\030\001 \001(\tR\004name\022\022\n\004root\030\002 \001(\tR\004root\022\020\n\003" +
+      "uri\030\003 \001(\tR\003uri\022-\n\004kind\030\004 \001(\0162\031.agni.v1.w" +
+      "ebapi.MountKindR\004kind\022\026\n\006source\030\005 \001(\tR\006s" +
+      "ource\022\020\n\003ref\030\006 \001(\tR\003ref\022\026\n\006commit\030\007 \001(\tR" +
+      "\006commit\022\024\n\005fixed\030\010 \001(\010R\005fixed\022\032\n\010writabl" +
+      "e\030\t \001(\010R\010writable\022\036\n\nconnection\030\n \001(\tR\nc" +
+      "onnection\022#\n\rsource_hidden\030\013 \001(\010R\014source" +
+      "Hidden\022\037\n\013can_publish\030\014 \001(\010R\ncanPublish\"" +
+      "r\n\022CreateMountRequest\022\022\n\004name\030\001 \001(\tR\004nam" +
+      "e\022\026\n\006source\030\002 \001(\tR\006source\022\020\n\003ref\030\003 \001(\tR\003" +
+      "ref\022\036\n\nconnection\030\004 \001(\tR\nconnection\"(\n\022D" +
+      "eleteMountRequest\022\022\n\004name\030\001 \001(\tR\004name\"\025\n" +
+      "\023DeleteMountResponse\"A\n\031CreateMountWebho" +
+      "okRequest\022\022\n\004name\030\001 \001(\tR\004name\022\020\n\003url\030\002 \001" +
+      "(\tR\003url\"\366\001\n\014MountWebhook\022\024\n\005mount\030\001 \001(\tR" +
+      "\005mount\022\026\n\006source\030\002 \001(\tR\006source\022\016\n\002id\030\003 \001" +
+      "(\003R\002id\022\020\n\003url\030\004 \001(\tR\003url\022\026\n\006events\030\005 \003(\t" +
+      "R\006events\022\030\n\007created\030\006 \001(\010R\007created\022\'\n\017su" +
+      "bscription_id\030\007 \001(\tR\016subscriptionId\022;\n\013e" +
+      "xpire_time\030\010 \001(\0132\032.google.protobuf.Times" +
+      "tampR\nexpireTime\"%\n\017GetMountRequest\022\022\n\004n" +
+      "ame\030\001 \001(\tR\004name\"I\n\021ListMountsRequest\022.\n\005" +
+      "opens\030\002 \003(\0162\030.agni.v1.webapi.FileKindR\005o" +
+      "pensJ\004\010\001\020\002\"\264\001\n\022ListMountsResponse\022-\n\006mou" +
+      "nts\030\001 \003(\0132\025.agni.v1.webapi.MountR\006mounts" +
+      "\022#\n\rpruned_mounts\030\002 \001(\005R\014prunedMounts\022*\n" +
+      "\021can_create_mounts\030\003 \001(\010R\017canCreateMount" +
+      "s\022\036\n\013sign_in_url\030\004 \001(\tR\tsignInUrl\"\252\001\n\010Di" +
+      "rEntry\022\022\n\004name\030\001 \001(\tR\004name\022\025\n\006is_dir\030\002 \001" +
+      "(\010R\005isDir\022\026\n\006format\030\003 \001(\tR\006format\022\020\n\003uri" +
+      "\030\004 \001(\tR\003uri\022,\n\004kind\030\005 \001(\0162\030.agni.v1.weba" +
+      "pi.FileKindR\004kind\022\033\n\tboard_uri\030\006 \001(\tR\010bo" +
+      "ardUri\"y\n\016ListDirRequest\022\020\n\003uri\030\001 \001(\tR\003u" +
+      "ri\022.\n\005opens\030\003 \003(\0162\030.agni.v1.webapi.FileK" +
+      "indR\005opens\022\037\n\013mark_boards\030\004 \001(\010R\nmarkBoa" +
+      "rdsJ\004\010\002\020\003\"E\n\017ListDirResponse\0222\n\007entries\030" +
+      "\001 \003(\0132\030.agni.v1.webapi.DirEntryR\007entries" +
+      "\"*\n\026ListDesignFilesRequest\022\020\n\003uri\030\001 \001(\tR" +
+      "\003uri\"\270\001\n\027ListDesignFilesResponse\022\024\n\005moun" +
+      "t\030\001 \001(\tR\005mount\0220\n\005files\030\002 \003(\0132\032.agni.v1." +
+      "webapi.DesignFileR\005files\022\035\n\ntotal_size\030\003" +
+      " \001(\003R\ttotalSize\022\031\n\010over_cap\030\004 \001(\010R\007overC" +
+      "ap\022\033\n\tmax_bytes\030\005 \001(\003R\010maxBytes\"b\n\nDesig" +
+      "nFile\022\022\n\004path\030\001 \001(\tR\004path\022\022\n\004size\030\002 \001(\003R" +
+      "\004size\022\026\n\006sha256\030\003 \001(\tR\006sha256\022\024\n\005board\030\004" +
+      " \001(\010R\005board\"]\n\027DeclareCompanionRequest\022\035" +
+      "\n\ndesign_uri\030\001 \001(\tR\tdesignUri\022#\n\rcompani" +
+      "on_uri\030\002 \001(\tR\014companionUri\"\226\001\n\030DeclareCo" +
+      "mpanionResponse\022%\n\016descriptor_uri\030\001 \001(\tR" +
+      "\rdescriptorUri\022\037\n\013design_yaml\030\002 \001(\tR\ndes" +
+      "ignYaml\022\030\n\007existed\030\003 \001(\010R\007existed\022\030\n\007cha" +
+      "nged\030\004 \001(\010R\007changed\")\n\025ProposeDesignsReq" +
+      "uest\022\020\n\003uri\030\001 \001(\tR\003uri\"\240\001\n\026ProposeDesign" +
+      "sResponse\0228\n\007designs\030\001 \003(\0132\036.agni.v1.web" +
+      "api.ProposedDesignR\007designs\0222\n\006unread\030\002 " +
+      "\003(\0132\032.agni.v1.webapi.UnreadFileR\006unread\022" +
+      "\030\n\007support\030\003 \003(\tR\007support\"\277\001\n\016ProposedDe" +
+      "sign\022\026\n\006folder\030\001 \001(\tR\006folder\022.\n\006design\030\002" +
+      " \001(\0132\026.agni.v1.webapi.DesignR\006design\022\037\n\013" +
+      "design_yaml\030\003 \001(\tR\ndesignYaml\022\024\n\005files\030\004" +
+      " \003(\tR\005files\022\022\n\004note\030\005 \001(\tR\004note\022\032\n\010decla" +
+      "red\030\006 \001(\010R\010declared\"8\n\nUnreadFile\022\022\n\004pat" +
+      "h\030\001 \001(\tR\004path\022\026\n\006reason\030\002 \001(\tR\006reason*\301\001" +
+      "\n\tMountKind\022\032\n\026MOUNT_KIND_UNSPECIFIED\020\000\022" +
+      "\023\n\017MOUNT_KIND_FILE\020\001\022\026\n\022MOUNT_KIND_UPLOA" +
+      "DS\020\002\022\025\n\021MOUNT_KIND_GITHUB\020\003\022\021\n\rMOUNT_KIN" +
+      "D_S3\020\004\022\022\n\016MOUNT_KIND_GCS\020\005\022\026\n\022MOUNT_KIND" +
+      "_MSGRAPH\020\006\022\025\n\021MOUNT_KIND_AZBLOB\020\007*T\n\010Fil" +
+      "eKind\022\031\n\025FILE_KIND_UNSPECIFIED\020\000\022\024\n\020FILE" +
+      "_KIND_DESIGN\020\001\022\027\n\023FILE_KIND_DATASHEET\020\0022" +
+      "\315\010\n\020WorkspaceService\022S\n\nListMounts\022!.agn" +
+      "i.v1.webapi.ListMountsRequest\032\".agni.v1." +
+      "webapi.ListMountsResponse\022B\n\010GetMount\022\037." +
+      "agni.v1.webapi.GetMountRequest\032\025.agni.v1" +
+      ".webapi.Mount\022H\n\013CreateMount\022\".agni.v1.w" +
+      "ebapi.CreateMountRequest\032\025.agni.v1.webap" +
+      "i.Mount\022V\n\013DeleteMount\022\".agni.v1.webapi." +
+      "DeleteMountRequest\032#.agni.v1.webapi.Dele" +
+      "teMountResponse\022]\n\022CreateMountWebhook\022)." +
+      "agni.v1.webapi.CreateMountWebhookRequest" +
+      "\032\034.agni.v1.webapi.MountWebhook\022J\n\007ListDi" +
+      "r\022\036.agni.v1.webapi.ListDirRequest\032\037.agni" +
+      ".v1.webapi.ListDirResponse\022b\n\017ListDesign" +
+      "Files\022&.agni.v1.webapi.ListDesignFilesRe" +
+      "quest\032\'.agni.v1.webapi.ListDesignFilesRe" +
+      "sponse\022_\n\016ProposeDesigns\022%.agni.v1.webap" +
+      "i.ProposeDesignsRequest\032&.agni.v1.webapi" +
+      ".ProposeDesignsResponse\022e\n\020DeclareCompan" +
+      "ion\022\'.agni.v1.webapi.DeclareCompanionReq" +
+      "uest\032(.agni.v1.webapi.DeclareCompanionRe" +
+      "sponse\022b\n\017WriteMountFiles\022&.agni.v1.weba" +
+      "pi.WriteMountFilesRequest\032\'.agni.v1.weba" +
+      "pi.WriteMountFilesResponse\022b\n\017ListMountW" +
+      "rites\022&.agni.v1.webapi.ListMountWritesRe" +
+      "quest\032\'.agni.v1.webapi.ListMountWritesRe" +
+      "sponse\022_\n\016StatMountFiles\022%.agni.v1.webap" +
+      "i.StatMountFilesRequest\032&.agni.v1.webapi" +
+      ".StatMountFilesResponseB\271\001\n\037io.github.pa" +
+      "nyam.agni.v1.webapiB\016WorkspaceProtoP\001Z,g" +
+      "ithub.com/panyam/agni/gen/go/agni/v1/web" +
+      "api\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agni\\V1\\Web" +
+      "api\342\002\032Agni\\V1\\Webapi\\GPBMetadata\352\002\020Agni:" +
+      ":V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -350,7 +351,7 @@ public final class WorkspaceProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_StatMountFilesResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_StatMountFilesResponse_descriptor,
-        new java.lang.String[] { "Files", });
+        new java.lang.String[] { "Files", "MaxBytes", });
     internal_static_agni_v1_webapi_MountFileVersion_descriptor =
       getDescriptor().getMessageType(5);
     internal_static_agni_v1_webapi_MountFileVersion_fieldAccessorTable = new

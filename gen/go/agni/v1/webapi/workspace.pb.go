@@ -437,7 +437,10 @@ func (x *StatMountFilesRequest) GetPaths() []string {
 type StatMountFilesResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// files has one entry per requested path, in order.
-	Files         []*MountFileVersion `protobuf:"bytes,1,rep,name=files,proto3" json:"files,omitempty"`
+	Files []*MountFileVersion `protobuf:"bytes,1,rep,name=files,proto3" json:"files,omitempty"`
+	// max_bytes is the most one WriteMountFiles may carry, its files added up
+	// (--design-files-max-bytes), so a client refuses a larger publish before it uploads anything.
+	MaxBytes      int64 `protobuf:"varint,2,opt,name=max_bytes,json=maxBytes,proto3" json:"max_bytes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -477,6 +480,13 @@ func (x *StatMountFilesResponse) GetFiles() []*MountFileVersion {
 		return x.Files
 	}
 	return nil
+}
+
+func (x *StatMountFilesResponse) GetMaxBytes() int64 {
+	if x != nil {
+		return x.MaxBytes
+	}
+	return 0
 }
 
 // MountFileVersion is one file's current version, in the mount driver's own format, or empty when
@@ -2217,9 +2227,10 @@ const file_agni_v1_webapi_workspace_proto_rawDesc = "" +
 	"\adesigns\x18\x03 \x03(\tR\adesigns\"?\n" +
 	"\x15StatMountFilesRequest\x12\x10\n" +
 	"\x03uri\x18\x01 \x01(\tR\x03uri\x12\x14\n" +
-	"\x05paths\x18\x02 \x03(\tR\x05paths\"P\n" +
+	"\x05paths\x18\x02 \x03(\tR\x05paths\"m\n" +
 	"\x16StatMountFilesResponse\x126\n" +
-	"\x05files\x18\x01 \x03(\v2 .agni.v1.webapi.MountFileVersionR\x05files\"@\n" +
+	"\x05files\x18\x01 \x03(\v2 .agni.v1.webapi.MountFileVersionR\x05files\x12\x1b\n" +
+	"\tmax_bytes\x18\x02 \x01(\x03R\bmaxBytes\"@\n" +
 	"\x10MountFileVersion\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\tR\aversion\".\n" +

@@ -53,4 +53,15 @@ public interface StatMountFilesResponseOrBuilder extends
    */
   io.github.panyam.agni.v1.webapi.MountFileVersionOrBuilder getFilesOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * max_bytes is the most one WriteMountFiles may carry, its files added up
+   * (--design-files-max-bytes), so a client refuses a larger publish before it uploads anything.
+   * </pre>
+   *
+   * <code>int64 max_bytes = 2 [json_name = "maxBytes"];</code>
+   * @return The maxBytes.
+   */
+  long getMaxBytes();
 }

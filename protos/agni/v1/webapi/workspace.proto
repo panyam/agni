@@ -152,6 +152,9 @@ message StatMountFilesRequest {
 message StatMountFilesResponse {
   // files has one entry per requested path, in order.
   repeated MountFileVersion files = 1;
+  // max_bytes is the most one WriteMountFiles may carry, its files added up
+  // (--design-files-max-bytes), so a client refuses a larger publish before it uploads anything.
+  int64 max_bytes = 2;
 }
 
 // MountFileVersion is one file's current version, in the mount driver's own format, or empty when

@@ -4817,6 +4817,10 @@ pub struct StatMountFilesResponse {
     /// files has one entry per requested path, in order.
     #[prost(message, repeated, tag="1")]
     pub files: ::prost::alloc::vec::Vec<MountFileVersion>,
+    /// max_bytes is the most one WriteMountFiles may carry, its files added up
+    /// (--design-files-max-bytes), so a client refuses a larger publish before it uploads anything.
+    #[prost(int64, tag="2")]
+    pub max_bytes: i64,
 }
 /// MountFileVersion is one file's current version, in the mount driver's own format, or empty when
 /// the file doesn't exist.

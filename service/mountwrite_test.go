@@ -130,6 +130,9 @@ func TestWriteMountFilesTakesUploadedContentsAndGuards(t *testing.T) {
 	if len(stat.GetFiles()) != 2 || stat.GetFiles()[0].GetVersion() != `"0x8D1"` || stat.GetFiles()[1].GetVersion() != "" || stat.GetFiles()[0].GetPath() != "gw.kicad_sch" {
 		t.Errorf("StatMountFiles = %v; want the sheet's version and none for the new board", stat.GetFiles())
 	}
+	if stat.GetMaxBytes() != projects.designFilesMax() || stat.GetMaxBytes() <= 0 {
+		t.Errorf("StatMountFiles says the cap is %d; want this host's %d", stat.GetMaxBytes(), projects.designFilesMax())
+	}
 	if len(w.stats) != 2 || w.stats[0] != "gw/gw.kicad_sch" {
 		t.Errorf("the host was asked about %v; want paths under gw/", w.stats)
 	}

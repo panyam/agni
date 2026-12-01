@@ -13,6 +13,7 @@ import type { ProposedDesign } from "@panyam/agni-client/gen/agni/v1/webapi/work
 import { artifactUri } from "@agni/web-shared/uri.js";
 import { designClient, workspaceClient } from "./api.js";
 import { explain } from "./librarypanels.jsx";
+import { PublishHere } from "./publishpanel.jsx";
 
 // FolderTarget is the folder the panel shows, a mount and a path in it.
 export interface FolderTarget {
@@ -36,6 +37,8 @@ export function folderShown(folder: string, base: string): string {
 interface FolderData {
   designs: Design[];
   proposals: ProposedDesign[];
+  // canPublish says the caller may publish into the folder's mount (agni issue 2006).
+  canPublish: boolean;
 }
 
 async function load(t: FolderTarget): Promise<FolderData> {
@@ -54,8 +57,15 @@ async function load(t: FolderTarget): Promise<FolderData> {
     const arts = await c.listArtifacts({ parent: d.name });
     for (const a of arts.artifacts) if (a.source) sources.push(a.source);
   }
-  const proposed = await workspaceClient().proposeDesigns({ uri });
-  return { designs, proposals: unclaimed(proposed.designs, t.mount, sources) };
+  const ws = workspaceClient();
+  const proposed = await ws.proposeDesigns({ uri });
+  let canPublish = false;
+  try {
+    canPublish = (await ws.getMount({ name: t.mount })).canPublish;
+  } catch {
+    // A server that can't say offers no publishing.
+  }
+  return { designs, proposals: unclaimed(proposed.designs, t.mount, sources), canPublish };
 }
 
 function FolderDesigns(props: { target: Accessor<FolderTarget | null> }) {
@@ -64,7 +74,8 @@ function FolderDesigns(props: { target: Accessor<FolderTarget | null> }) {
   const [series, setSeries] = createSignal("");
   const [status, setStatus] = createSignal("");
   const [busy, setBusy] = createSignal(false);
-  const reload = () => {
+  // reload reads the folder again, and shows note once it has, such as what a publish did.
+  const reload = (note = "") => {
     const t = props.target();
     setData(null);
     setPicked([]);
@@ -73,11 +84,11 @@ function FolderDesigns(props: { target: Accessor<FolderTarget | null> }) {
     void load(t)
       .then((d) => {
         setData(d);
-        setStatus("");
+        setStatus(note);
       })
       .catch((err) => setStatus(explain(err)));
   };
-  createEffect(reload);
+  createEffect(() => reload());
   const add = async () => {
     const t = props.target();
     if (!t || picked().length === 0) return;
@@ -139,6 +150,9 @@ function FolderDesigns(props: { target: Accessor<FolderTarget | null> }) {
                       {picked().length ? `Add ${picked().length} as designs` : "Add as designs"}
                     </button>
                   </p>
+                </Show>
+                <Show when={d().canPublish}>
+                  <PublishHere mount={t().mount} path={t().path} onPublished={reload} />
                 </Show>
               </>
             )}

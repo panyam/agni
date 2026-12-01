@@ -110,6 +110,22 @@ private static final long serialVersionUID = 0L;
     return files_.get(index);
   }
 
+  public static final int MAX_BYTES_FIELD_NUMBER = 2;
+  private long maxBytes_ = 0L;
+  /**
+   * <pre>
+   * max_bytes is the most one WriteMountFiles may carry, its files added up
+   * (--design-files-max-bytes), so a client refuses a larger publish before it uploads anything.
+   * </pre>
+   *
+   * <code>int64 max_bytes = 2 [json_name = "maxBytes"];</code>
+   * @return The maxBytes.
+   */
+  @java.lang.Override
+  public long getMaxBytes() {
+    return maxBytes_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -127,6 +143,9 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < files_.size(); i++) {
       output.writeMessage(1, files_.get(i));
     }
+    if (maxBytes_ != 0L) {
+      output.writeInt64(2, maxBytes_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -140,6 +159,10 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
+    if (maxBytes_ != 0L) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt64Size(2, maxBytes_);
+    }
     return size;
   }
   @java.lang.Override
@@ -166,6 +189,8 @@ private static final long serialVersionUID = 0L;
 
     if (!getFilesList()
         .equals(other.getFilesList())) return false;
+    if (getMaxBytes()
+        != other.getMaxBytes()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -181,6 +206,9 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + FILES_FIELD_NUMBER;
       hash = (53 * hash) + getFilesList().hashCode();
     }
+    hash = (37 * hash) + MAX_BYTES_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+        getMaxBytes());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -319,6 +347,7 @@ private static final long serialVersionUID = 0L;
         filesBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000001);
+      maxBytes_ = 0L;
       return this;
     }
 
@@ -365,6 +394,9 @@ private static final long serialVersionUID = 0L;
 
     private void buildPartial0(io.github.panyam.agni.v1.webapi.StatMountFilesResponse result) {
       int from_bitField0_ = bitField0_;
+      if (((from_bitField0_ & 0x00000002) != 0)) {
+        result.maxBytes_ = maxBytes_;
+      }
     }
 
     @java.lang.Override
@@ -405,6 +437,9 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (other.getMaxBytes() != 0L) {
+        setMaxBytes(other.getMaxBytes());
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -442,6 +477,11 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 10
+            case 16: {
+              maxBytes_ = input.readInt64();
+              bitField0_ |= 0x00000002;
+              break;
+            } // case 16
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -763,6 +803,53 @@ private static final long serialVersionUID = 0L;
         files_ = null;
       }
       return filesBuilder_;
+    }
+
+    private long maxBytes_ ;
+    /**
+     * <pre>
+     * max_bytes is the most one WriteMountFiles may carry, its files added up
+     * (--design-files-max-bytes), so a client refuses a larger publish before it uploads anything.
+     * </pre>
+     *
+     * <code>int64 max_bytes = 2 [json_name = "maxBytes"];</code>
+     * @return The maxBytes.
+     */
+    @java.lang.Override
+    public long getMaxBytes() {
+      return maxBytes_;
+    }
+    /**
+     * <pre>
+     * max_bytes is the most one WriteMountFiles may carry, its files added up
+     * (--design-files-max-bytes), so a client refuses a larger publish before it uploads anything.
+     * </pre>
+     *
+     * <code>int64 max_bytes = 2 [json_name = "maxBytes"];</code>
+     * @param value The maxBytes to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMaxBytes(long value) {
+
+      maxBytes_ = value;
+      bitField0_ |= 0x00000002;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * max_bytes is the most one WriteMountFiles may carry, its files added up
+     * (--design-files-max-bytes), so a client refuses a larger publish before it uploads anything.
+     * </pre>
+     *
+     * <code>int64 max_bytes = 2 [json_name = "maxBytes"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearMaxBytes() {
+      bitField0_ = (bitField0_ & ~0x00000002);
+      maxBytes_ = 0L;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.StatMountFilesResponse)

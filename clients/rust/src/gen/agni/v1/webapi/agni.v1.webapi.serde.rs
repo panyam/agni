@@ -30495,9 +30495,17 @@ impl serde::Serialize for StatMountFilesResponse {
         if !self.files.is_empty() {
             len += 1;
         }
+        if self.max_bytes != 0 {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.StatMountFilesResponse", len)?;
         if !self.files.is_empty() {
             struct_ser.serialize_field("files", &self.files)?;
+        }
+        if self.max_bytes != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("maxBytes", ToString::to_string(&self.max_bytes).as_str())?;
         }
         struct_ser.end()
     }
@@ -30510,11 +30518,14 @@ impl<'de> serde::Deserialize<'de> for StatMountFilesResponse {
     {
         const FIELDS: &[&str] = &[
             "files",
+            "max_bytes",
+            "maxBytes",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Files,
+            MaxBytes,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -30537,6 +30548,7 @@ impl<'de> serde::Deserialize<'de> for StatMountFilesResponse {
                     {
                         match value {
                             "files" => Ok(GeneratedField::Files),
+                            "maxBytes" | "max_bytes" => Ok(GeneratedField::MaxBytes),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -30557,6 +30569,7 @@ impl<'de> serde::Deserialize<'de> for StatMountFilesResponse {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut files__ = None;
+                let mut max_bytes__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Files => {
@@ -30565,10 +30578,19 @@ impl<'de> serde::Deserialize<'de> for StatMountFilesResponse {
                             }
                             files__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::MaxBytes => {
+                            if max_bytes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("maxBytes"));
+                            }
+                            max_bytes__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
                     }
                 }
                 Ok(StatMountFilesResponse {
                     files: files__.unwrap_or_default(),
+                    max_bytes: max_bytes__.unwrap_or_default(),
                 })
             }
         }
