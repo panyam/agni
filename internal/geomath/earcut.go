@@ -99,7 +99,7 @@ type ecNode struct {
 	i            int // the vertex's index in data, in vertices
 	x, y         float64
 	prev, next   *ecNode
-	z            int32
+	z            uint32
 	prevZ, nextZ *ecNode
 	block        int // the block of the hole-bridge index that owns the edge from this node
 	steiner      bool
@@ -533,14 +533,14 @@ func (s *earcutState) sortNodes(arr []*ecNode) []*ecNode {
 	for shift := 0; shift < 32; shift += 8 {
 		clear(counts[:])
 		for _, p := range src {
-			counts[(uint32(p.z)>>shift)&0xff]++
+			counts[(p.z>>shift)&0xff]++
 		}
 		sum := 0
 		for b := range counts {
 			counts[b], sum = sum, sum+counts[b]
 		}
 		for _, p := range src {
-			d := (uint32(p.z) >> shift) & 0xff
+			d := (p.z >> shift) & 0xff
 			dst[counts[d]] = p
 			counts[d]++
 		}
@@ -551,9 +551,9 @@ func (s *earcutState) sortNodes(arr []*ecNode) []*ecNode {
 }
 
 // zOrder interleaves a point's scaled coordinates into a Morton code.
-func zOrder(x0, y0, minX, minY, invSize float64) int32 {
-	x := int32((x0 - minX) * invSize)
-	y := int32((y0 - minY) * invSize)
+func zOrder(x0, y0, minX, minY, invSize float64) uint32 {
+	x := uint32((x0 - minX) * invSize)
+	y := uint32((y0 - minY) * invSize)
 	x = (x | (x << 8)) & 0x00FF00FF
 	x = (x | (x << 4)) & 0x0F0F0F0F
 	x = (x | (x << 2)) & 0x33333333
