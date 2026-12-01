@@ -52,3 +52,4 @@ This file covers the viewer's TypeScript, the pnpm workspace it sits in, and how
 - **The visual diff draws in the canvas's renderer** (agni 1335). Each side is a `SheetSurface`.
 - The union draws the old sheet's removed parts as ghosts (`ghostOverlays` in `web/src/canvas.ts`).
 - Each packed sheet sits about its own origin. The two sides mirror pan and zoom in design coordinates (`getCentre`/`setCentre`).
+- **dockview shows a panel brought forward on the next animation frame.** Until then it reads no `innerText` and takes no focus. `ViewerDock.reveal` and `toggleAgreement` show it at once through `showNow`, so a spec that reads a panel right after opening it goes through one of them (agni 2003).

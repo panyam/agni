@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-11-30, at `da5d970e`.
+Last pruned 2026-11-30, at `9a22ddb8`.
 
 ## At a glance
 
@@ -58,7 +58,9 @@ release.
   before it closes.
 - **Other missions.** #1611 (markup, starts at #1612 and #1613), and one whose first ticket
   writes the exercise: #1711 (#1715, which needs a datasheet PDF agni-samples
-  may carry). #1710 has its exercise now, at 3 of 13, next #134.
+  may carry). #1710 has its exercise now, at 6 of 16, next #134. PR 2007
+  fixed three of its tickets: rotated EDIF fields (#2002), the canvas toolbar (#2001) and the
+  Agreement dock panel (#2003). The exercise has no EDIF oracle row, so it does not cover #2002.
 - **#1709 has its exercise** (PR 1993). `make exercise-rules` runs `examples/rule-authoring`'s three
   Datalog rules, which a project lists under `rules:` and `agni check` runs as `<project>/<rule>`.
   It last ran on 2026-11-30 at `1de00e52`: two rules match, and the path rule waits on #374. 7 of
@@ -68,7 +70,7 @@ release.
   a project rule that steps down on a shape with its reason, and `NothingToProtect` and
   `PullUpOffBoard` over `graph.closure`. A project's rules now live in `rules/`
   (PR 1993), so a not-considered head is the next design call, with #445.
-  `make exercise-formats` exits 1 at `b8ba5401`, because royalblue54L-feather does not read (#681).
+  `make exercise-formats` exits 1 at `9a22ddb8`, because royalblue54L-feather does not read (#681).
 
 ## Open, ranked
 
