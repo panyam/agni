@@ -15,3 +15,8 @@ regexes = [
   '''^YjF8ZjgwZGY3N2EyN2NhN2Q5MHwwfDA$''', '''^YjF8ZjgwZGY3N2EyN2NhN2Q5MHwwfDE$''',
   '''^YjF8ZTBjNTQyMDEwNzE5NDRlMnwwfDA$''', '''^YjF8ZTBjNTQyMDEwNzE5NDRlMnwwfDE$''',
 ]
+
+[[allowlists]]
+description = "Azurite's well-known account key for devstoreaccount1, which Microsoft publishes for the emulator and which signs nothing in Azure, in the Blob Storage tests (agni issue 1910)"
+regexTarget = "secret"
+regexes = ['''^Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==$''']

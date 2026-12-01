@@ -36,7 +36,8 @@ type manifest struct {
 	Kind     string            `yaml:"kind"`
 	Data     map[string]string `yaml:"data"`
 	Metadata struct {
-		Name string `yaml:"name"`
+		Name        string            `yaml:"name"`
+		Annotations map[string]string `yaml:"annotations"`
 	} `yaml:"metadata"`
 	Spec struct {
 		Replicas *int `yaml:"replicas"`
@@ -46,6 +47,7 @@ type manifest struct {
 		Template struct {
 			Metadata struct {
 				Annotations map[string]string `yaml:"annotations"`
+				Labels      map[string]string `yaml:"labels"`
 			} `yaml:"metadata"`
 			Spec podSpec `yaml:"spec"`
 		} `yaml:"template"`
@@ -53,6 +55,7 @@ type manifest struct {
 }
 
 type podSpec struct {
+	ServiceAccountName string `yaml:"serviceAccountName"`
 	Affinity *struct {
 		PodAffinity any `yaml:"podAffinity"`
 	} `yaml:"affinity"`
@@ -553,5 +556,48 @@ func TestTheChartLetsADomainRuleAdmitUnverifiedEmailWhenAsked(t *testing.T) {
 	}
 	if v, _ := argValue(flagsOf(t, mustRender(t, append(oidc, "oidc.allowUnverifiedEmail=true")...), "agni"), "--oidc-allow-unverified-email"); v != "true" {
 		t.Errorf("with allowUnverifiedEmail=true, --oidc-allow-unverified-email = %q; want true", v)
+	}
+}
+
+// azure.workloadIdentity.clientId gives the pod a ServiceAccount annotated with that managed
+// identity and labels it for AKS workload identity, so agni signs in to Blob Storage with no key.
+// azblobEndpoint and eventSecret reach serve.yaml, and the event secret is mounted from the Secret
+// (agni issue 1910). With none set the chart adds nothing.
+func TestTheChartRunsAsAnAzureWorkloadIdentityWhenAsked(t *testing.T) {
+	off := mustRender(t)
+	for _, m := range off {
+		if m.Kind == "ServiceAccount" {
+			t.Error("with no workload identity the chart makes a ServiceAccount")
+		}
+	}
+	if d := find(t, off, "Deployment", "agni").Spec.Template; d.Spec.ServiceAccountName != "" || d.Metadata.Labels["azure.workload.identity/use"] != "" {
+		t.Errorf("with no workload identity the pod runs as %q with labels %v", d.Spec.ServiceAccountName, d.Metadata.Labels)
+	}
+	ms := mustRender(t, "azure.workloadIdentity.clientId=11111111-2222-3333-4444-555555555555", "azure.azblobEndpoint=https://{account}.blob.core.chinacloudapi.cn", "azure.eventSecret=true")
+	sa := find(t, ms, "ServiceAccount", "agni")
+	if sa.Metadata.Annotations["azure.workload.identity/client-id"] != "11111111-2222-3333-4444-555555555555" {
+		t.Errorf("the ServiceAccount's annotations are %v; want the identity's client id", sa.Metadata.Annotations)
+	}
+	d := find(t, ms, "Deployment", "agni").Spec.Template
+	if d.Spec.ServiceAccountName != "agni" || d.Metadata.Labels["azure.workload.identity/use"] != "true" {
+		t.Errorf("the pod runs as %q with labels %v; want the agni ServiceAccount and the workload identity label", d.Spec.ServiceAccountName, d.Metadata.Labels)
+	}
+	flags := flagsOf(t, ms, "agni")
+	if v, _ := argValue(flags, "--azblob-endpoint"); v != "https://{account}.blob.core.chinacloudapi.cn" {
+		t.Errorf("--azblob-endpoint = %q", v)
+	}
+	if v, _ := argValue(flags, "--azure-event-secret"); v != "file:/run/secrets/agni/azure-event-secret" {
+		t.Errorf("--azure-event-secret = %q; want the mounted secret", v)
+	}
+	mounted := false
+	for _, v := range d.Spec.Volumes {
+		if v.Secret != nil {
+			for _, it := range v.Secret.Items {
+				mounted = mounted || it.Key == "azure-event-secret"
+			}
+		}
+	}
+	if !mounted {
+		t.Error("the chart doesn't mount azure-event-secret from the Secret")
 	}
 }

@@ -1,4 +1,6 @@
 {{- $oidc := .Values.oidc | default dict -}}
+{{- $azure := .Values.azure | default dict -}}
+{{- $wi := ($azure.workloadIdentity | default dict).clientId -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -19,10 +21,16 @@ spec:
     metadata:
       labels:
         {{- include "agni.selector" . | nindent 8 }}
+        {{- if $wi }}
+        azure.workload.identity/use: "true"
+        {{- end }}
       annotations:
         # A changed serve.yaml restarts the pod, so the server reads the new one.
         agni/serve-sha256: {{ include "agni.serveConfig" . | sha256sum }}
     spec:
+      {{- if $wi }}
+      serviceAccountName: {{ include "agni.name" . }}
+      {{- end }}
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -109,6 +117,10 @@ spec:
               {{- if and $oidc.issuer $oidc.clientSecret }}
               - key: oidc-client-secret
                 path: oidc-client-secret
+              {{- end }}
+              {{- if $azure.eventSecret }}
+              - key: azure-event-secret
+                path: azure-event-secret
               {{- end }}
         - name: ca
           {{- if .Values.caConfigMap }}

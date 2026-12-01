@@ -96,7 +96,8 @@ func serveCmd() *cobra.Command {
 	var viewerRooms bool
 	var auth, tlsCert, tlsKey, connectionsKey string
 	var webhookSecretRef, graphStateRef, uploadsCache string
-	var s3Endpoint, gcsEndpoint, graphAPI string
+	var s3Endpoint, gcsEndpoint, graphAPI, azblobEndpoint string
+	var azureEventRef string
 	var mountMaxBytes int64
 	var mountMaxFiles int
 	var githubClientID, githubSecretRef, publicURL string
@@ -106,6 +107,7 @@ func serveCmd() *cobra.Command {
 	var oidcAllowUnverified bool
 	var localAccounts bool
 	var grantFlags []string
+	var grantWriteFlags []string
 	var grantsFile string
 	var pollEvery time.Duration
 	var bootstrapPath, configPath string
@@ -133,7 +135,7 @@ func serveCmd() *cobra.Command {
 			if viewerRooms && !mcp {
 				return fmt.Errorf("--viewer-rooms needs --mcp, since agents reach the viewer's tabs through /mcp")
 			}
-			store, uploadsDir, err := storeurl.Open(storeURL, uploadsURL, storeurl.WithUploadsCache(uploadsCache), storeurl.WithEndpoints(s3Endpoint, gcsEndpoint))
+			store, uploadsDir, err := storeurl.Open(storeURL, uploadsURL, storeurl.WithUploadsCache(uploadsCache), storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint))
 			if err != nil {
 				return err
 			}
@@ -164,8 +166,13 @@ func serveCmd() *cobra.Command {
 			if pollEvery < 0 {
 				return fmt.Errorf("--poll %s: want a positive duration, such as 5m", pollEvery)
 			}
-			var hookSecret, graphState []byte
+			var hookSecret, graphState, azureSecret []byte
 			if graphStateRef != "" {
+				if azureEventRef != "" {
+					if azureSecret, err = secretFlag("--azure-event-secret", azureEventRef); err != nil {
+						return err
+					}
+				}
 				if graphState, err = secretFlag("--msgraph-client-state", graphStateRef); err != nil {
 					return err
 				}
@@ -225,13 +232,20 @@ func serveCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			writable, err := grants.ParseAllWrite(grantWriteFlags)
+			if err != nil {
+				return err
+			}
 			if grantsFile != "" {
-				if len(grantFlags) > 0 {
+				if len(grantFlags) > 0 || len(grantWriteFlags) > 0 {
 					return errors.New("--grants-file and --grant, or a serve.yaml's access:, both set grants; keep one")
 				}
-				if granted, err = grants.ReadFile(grantsFile); err != nil {
+				if granted, writable, err = grants.ReadFile(grantsFile); err != nil {
 					return err
 				}
+			}
+			if len(writable) > 0 && auth == "" {
+				return fmt.Errorf("--grant-write lets people publish into a source through agni, so it needs --auth %s to know who they are", authgate.Tokens)
 			}
 			if len(granted) > 0 && auth == "" {
 				return fmt.Errorf("--grant opens a private source to people who sign in, so it needs --auth %s; without --auth every caller reads everything", authgate.Tokens)
@@ -251,8 +265,9 @@ func serveCmd() *cobra.Command {
 			return runViewer(cmd, viewerOpts{
 				localAccounts: localAccounts,
 				grants:        granted,
+				writeGrants:   writable,
 				auth:          auth, tlsCert: tlsCert, tlsKey: tlsKey, trustedProxies: proxies, connectionsKey: connectionsKey, oidcSignIn: oidcIn,
-				webhookSecret: hookSecret, graphState: graphState, s3Endpoint: s3Endpoint, gcsEndpoint: gcsEndpoint, graphAPI: graphAPI, mountLimits: mounts.Limits{MaxBytes: mountMaxBytes, MaxFiles: mountMaxFiles}, poll: pollEvery, bootstrap: plan, githubSignIn: signIn, publicURL: publicURL,
+				webhookSecret: hookSecret, graphState: graphState, azureEventSecret: azureSecret, s3Endpoint: s3Endpoint, gcsEndpoint: gcsEndpoint, graphAPI: graphAPI, azblobEndpoint: azblobEndpoint, mountLimits: mounts.Limits{MaxBytes: mountMaxBytes, MaxFiles: mountMaxFiles}, poll: pollEvery, bootstrap: plan, githubSignIn: signIn, publicURL: publicURL,
 				addr: addr, webDir: webDir, mountRoot: mountRoot, nativeTools: nativeTools,
 				datasheetsURL: datasheetsURL, theme: theme, paramsDir: paramsDir, paramsURL: paramsURL,
 				profilePath: profilePath, conventions: conventions,
@@ -308,7 +323,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&conventions, "conventions", "", "an operator naming-convention config (YAML) used as this server's DEFAULT: its rules join the catalog every rule-running surface uses, and its lexicon becomes the default naming vocabulary. A request may carry its own, which REPLACES this one for that request (both halves); reusing this config's name is fine and is the natural way to refine it")
 	c.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations composed into the catalog every rule-running surface uses")
 	c.Flags().StringVar(&storeURL, "store", "", "where this server keeps its records, as a URL: file:///srv/agni/meta keeps them as files in that folder, created if absent (agni issue 1732); sqlite:///srv/agni/agni.db in one sqlite file; postgres://agni@db/agni in postgres, with the password in PGPASSWORD; datastore://project?namespace=agni in Cloud Datastore (agni issue 1733). The records are designs, each artifact's manifest of paths and hashes, projects, packs, each design's reports, snapshot definitions and review runs; they hold no file bytes. Without it, snapshots live in memory, review runs are not kept, and no design can be created. In a container, mount a volume here")
-	c.Flags().StringVar(&uploadsURL, "uploads", "", "where this server keeps the files of designs its users upload, as a URL: file:///srv/agni/files, created if absent (agni issue 1739), or a bucket, s3://<bucket>/<prefix> or gs://<bucket>/<prefix>, with a local copy in --uploads-cache (agni issue 1730). It keeps each file once, by hash, and never changes one, and serves each design's files as the mount \""+uploadsMount+"\". Needs --store. Without it, a design's files cannot be written")
+	c.Flags().StringVar(&uploadsURL, "uploads", "", "where this server keeps the files of designs its users upload, as a URL: file:///srv/agni/files, created if absent (agni issue 1739), or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, with a local copy in --uploads-cache (agni issues 1730, 1910). An azblob:// one signs with AZURE_STORAGE_KEY, or as the workload or managed identity the server runs as. It keeps each file once, by hash, and never changes one, and serves each design's files as the mount \""+uploadsMount+"\". Needs --store. Without it, a design's files cannot be written")
 	c.Flags().StringVar(&uploadsCache, "uploads-cache", "", "the local folder in front of an s3:// or gs:// --uploads, as a path or file:// URL. It keeps a copy of each file the server reads and every design's view, and refills from the bucket when lost. Empty takes a folder named for the bucket under the user's cache folder (agni issue 1730)")
 	c.Flags().StringVar(&githubAPI, "github-api", "", "the GitHub REST API the server reads github:// mounts through, signs people in with, and checks access against, such as https://github.example.com/api/v3 for a GitHub Enterprise Server (agni issue 1802). Sign-in goes through the same host. Empty is api.github.com")
 	c.Flags().StringVar(&githubRaw, "github-raw", "", "the host a linked github:// artifact's files are downloaded from; a test names its own")
@@ -327,11 +342,14 @@ func serveCmd() *cobra.Command {
 	c.Flags().BoolVar(&oidcAllowUnverified, "oidc-allow-unverified-email", false, "let an --oidc-allow domain: rule admit an email the provider didn't verify, as Entra ID work accounts are unless the app registration adds the xms_edov optional claim (agni issue 1992). Safe only with a single-tenant issuer, where the tenant controls every address in its domains")
 	c.Flags().StringVar(&oidcLabel, "oidc-label", "", "the provider's name on the sign-in button, such as Okta. Empty is \"single sign-on\"")
 	c.Flags().BoolVar(&localAccounts, "local-accounts", false, "let people sign in at /signin with a username and password an operator made with agni users add (agni issue 1815). A person signs in as local:<username> and gets the same kind of token a GitHub or OIDC sign-in mints. Nobody can sign themselves up, and the form allows 5 tries per username and 20 per address before it asks them to wait. Needs --auth tokens")
+	c.Flags().StringArrayVar(&grantWriteFlags, "grant-write", nil, "let people publish into a source through agni, as --grant names readers: source=pattern,pattern, such as azblob://acct/designs=github:org:hw-team (agni issue 1910); repeatable. agni writes with the mount's own connection, so the people it lets in need no role on the storage. Each write is checked against these, recorded with who made it, and moves the designs that follow the folder. The source is a mount's source, spelt as agni mounts ls shows it. A serve.yaml gives the same as write: [pattern] in an access: entry. Needs --auth tokens")
 	c.Flags().StringArrayVar(&grantFlags, "grant", nil, "let people read a private source with no GitHub connection of their own, as source=pattern,pattern, such as github://acme/board=local:* (agni issue 1889); repeatable. A pattern is * for anyone signed in, a prefix and a final * such as local:*, oidc:* or github:*, one subject such as local:alice, oidc:group:<id> for a value of the OIDC groups claim, or github:org:<org> for a GitHub org's members, each as the person's sign-in saw it (agni issue 1896). The source is a mount's github:// source, spelt as agni mounts ls shows it. A serve.yaml gives the same as access: [{source, allow: [pattern]}]. Needs --auth tokens")
 	c.Flags().StringVar(&publicURL, "public-url", "", "the server's URL as a browser reaches it, such as https://agni.example.com. GitHub sends a signed-in browser back to <public-url>/signin/github/callback/, which the GitHub App must list. Empty takes the address the server listens on, which works on localhost only")
 	c.Flags().StringVar(&graphStateRef, "msgraph-client-state", "", "where the secret Microsoft Graph echoes in each change notification is, as env:NAME or file:/abs/path (agni issue 1729). With it, the server takes notifications at "+graphHookPath+", agni mounts webhook subscribes a SharePoint mount's drive there, and the server renews each subscription before Graph ends it. A change in the drive syncs or marks the designs that follow a folder in it. Graph sends notifications only to a public https address. Needs --store and --uploads")
+	c.Flags().StringVar(&azureEventRef, "azure-event-secret", "", "where the secret an Event Grid subscription's endpoint carries as ?key= is, as env:NAME or file:/abs/path (agni issue 1910). With it, the server takes a storage account's BlobCreated and BlobDeleted events at "+azureHookPath+"?key=<secret>, answers the subscription's validation, and syncs or marks the designs that follow a prefix above each blob. Event Grid can't sign a delivery, so the secret proves it. Needs --store and --uploads")
 	c.Flags().StringVar(&s3Endpoint, "s3-endpoint", "", "the S3 API an s3:// mount reads, for an S3-compatible store such as MinIO. Empty is AWS (agni issue 1730)")
 	c.Flags().StringVar(&gcsEndpoint, "gcs-endpoint", "", "the Cloud Storage API a gs:// mount reads. Empty is Google's (agni issue 1730)")
+	c.Flags().StringVar(&azblobEndpoint, "azblob-endpoint", "", "the Blob service an azblob:// mount or --uploads reads, with {account} for the storage account, such as http://127.0.0.1:10000/{account} for Azurite or https://{account}.blob.core.chinacloudapi.cn for a national cloud. Empty is https://{account}.blob.core.windows.net (agni issue 1910)")
 	c.Flags().StringVar(&graphAPI, "graph-api", "", "the Microsoft Graph API a msgraph:// mount reads, for a national cloud. Empty is https://graph.microsoft.com/v1.0 (agni issue 1729)")
 	c.Flags().Int64Var(&mountMaxBytes, "mount-max-bytes", mounts.DefaultLimits.MaxBytes, "the most one read from a github://, s3://, gs:// or msgraph:// mount may download, in bytes, LFS objects counted at their own size (agni issue 1877). A GitHub mount fetches each folder as it is read, so this caps one board's folder, not the repo. A bucket or SharePoint mount downloads all of it when made, so this caps the whole mount. It also caps a file written through a mount. 0 takes the default")
 	c.Flags().IntVar(&mountMaxFiles, "mount-max-files", mounts.DefaultLimits.MaxFiles, "the most files one read from a github://, s3://, gs:// or msgraph:// mount may download, counted as --mount-max-bytes counts bytes (agni issue 1877). 0 takes the default")
@@ -465,6 +483,9 @@ type viewerOpts struct {
 	// grants are --grant, or a serve.yaml's access:, each validated. They let a signed-in caller read
 	// a private source with no connection of their own (agni issue 1889).
 	grants []connections.SourceGrant
+	// writeGrants are --grant-write, or write: in a serve.yaml's access:, each validated. They let a
+	// signed-in caller publish into a mount's source through agni (agni issue 1910).
+	writeGrants []connections.SourceGrant
 	// publicURL is --public-url, the server's URL as a browser reaches it. Empty takes the address it
 	// listens on.
 	publicURL string
@@ -473,8 +494,12 @@ type viewerOpts struct {
 	// graphState is --msgraph-client-state resolved. Empty serves no Graph notifications (agni
 	// issue 1729).
 	graphState []byte
-	// s3Endpoint, gcsEndpoint and graphAPI are --s3-endpoint, --gcs-endpoint and --graph-api.
-	s3Endpoint, gcsEndpoint, graphAPI string
+	// azureEventSecret is --azure-event-secret resolved. Empty serves no Event Grid deliveries (agni
+	// issue 1910).
+	azureEventSecret []byte
+	// s3Endpoint, gcsEndpoint, graphAPI and azblobEndpoint are --s3-endpoint, --gcs-endpoint,
+	// --graph-api and --azblob-endpoint.
+	s3Endpoint, gcsEndpoint, graphAPI, azblobEndpoint string
 	// mountLimits is --mount-max-bytes and --mount-max-files. A zero field takes goapplib's default.
 	mountLimits mounts.Limits
 	// poll is --poll, how often the server asks followed sources whether they moved. 0 never asks.
@@ -605,7 +630,8 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// The table serves the fixed mounts and, with --store and --uploads, the GitHub mounts
 	// CreateMount made, read back from --store so they outlive a restart (agni issues 1735, 1759).
 	cfg := mountset.Config{Fixed: fixed, UploadsMount: uploadsMount, GitHubAPI: o.githubAPI, GitHubRaw: o.githubRaw, Log: cmd.ErrOrStderr(),
-		S3Endpoint: o.s3Endpoint, GCSEndpoint: o.gcsEndpoint, GraphAPI: o.graphAPI, Limits: o.mountLimits, Grants: o.grants}
+		S3Endpoint: o.s3Endpoint, GCSEndpoint: o.gcsEndpoint, GraphAPI: o.graphAPI, AzBlobEndpoint: o.azblobEndpoint, Limits: o.mountLimits, Grants: o.grants,
+		WriteGrants: o.writeGrants}
 	runtime := o.store != nil && o.uploadsDir != ""
 	if runtime {
 		cfg.Uploads, cfg.ConnectionsKey = o.uploadsDir, o.connectionsKey
@@ -616,6 +642,10 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		// A SharePoint mount's Graph subscription is a record in --store (agni issue 1729).
 		if cfg.Subscriptions, err = storeRecords(o.store, storeSubscriptionsDir); err != nil {
+			return err
+		}
+		// Each write into a mount's source is an audit record in --store (agni issue 1910).
+		if cfg.Writes, err = storeRecords(o.store, storeMountWritesDir); err != nil {
 			return err
 		}
 		if cfg.Stores, err = o.store.TableStores(); err != nil {
@@ -785,6 +815,21 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			packs, err := packSvc.LinkedTo(ctx, mount)
 			return append(arts, packs...), err
 		})
+		// People publish into a mount's source through agni when a write grant names them (agni
+		// issue 1910). The designs and packs that follow the folder then move, as a change notice
+		// would move them.
+		workspace.WithMountWriter(table, func(ctx context.Context, changed string) ([]string, error) {
+			c := mounts.Change{Source: changed, Default: true}
+			if _, err := packSvc.SourceChanged(ctx, c); err != nil {
+				fmt.Fprintf(cmd.ErrOrStderr(), "a write into %s: moving packs: %v\n", changed, err)
+			}
+			moves, err := designSvc.SourceChanged(ctx, c)
+			var names []string
+			for _, m := range moves {
+				names = append(names, m.Design)
+			}
+			return names, err
+		})
 		// A push or a poll moves the designs and packs that follow a branch or a folder (agni
 		// issues 1726, 1801).
 		f := &follower{designs: designSvc, packs: packSvc, life: life, log: cmd.ErrOrStderr()}
@@ -796,6 +841,11 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}()
 		if len(o.webhookSecret) > 0 {
 			mux.Handle("POST "+githubHookPath, f.githubHook(o.webhookSecret))
+		}
+		if len(o.azureEventSecret) > 0 {
+			h := f.azureHook(o.azureEventSecret)
+			mux.Handle("POST "+azureHookPath, h)
+			mux.Handle("OPTIONS "+azureHookPath, h)
 		}
 		if len(o.graphState) > 0 {
 			mux.Handle("POST "+graphHookPath, f.graphHook(o.graphState))
@@ -1041,6 +1091,9 @@ const (
 	// storeSubscriptionsDir holds one record per SharePoint mount's Graph subscription (agni issue
 	// 1729).
 	storeSubscriptionsDir = "subscriptions"
+	// storeMountWritesDir holds the audit record of each write into a mount, under the mount's name
+	// (agni issue 1910).
+	storeMountWritesDir = "mount-writes"
 )
 
 // withUploadsMount adds --uploads' design views as the mount "uploads", creating the folder (agni

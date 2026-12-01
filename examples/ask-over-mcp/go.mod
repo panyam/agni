@@ -50,14 +50,14 @@ require (
 	github.com/muesli/cancelreader v0.2.2 // indirect
 	github.com/muesli/termenv v0.16.0 // indirect
 	github.com/panyam/demokit/notebook v0.0.34 // indirect
-	github.com/panyam/goapplib/storage v0.7.46 // indirect
+	github.com/panyam/goapplib/storage v0.7.47 // indirect
 	github.com/panyam/gocurrent v0.1.4 // indirect
 	github.com/panyam/goutils v0.1.16 // indirect
 	github.com/panyam/jaala v0.1.111 // indirect
 	github.com/panyam/oneauth v0.3.28 // indirect
 	github.com/panyam/servicekit v0.2.8 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.1 // indirect
-	github.com/pierrec/lz4/v4 v4.1.27 // indirect
+	github.com/pierrec/lz4/v4 v4.1.28 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect
 	github.com/spf13/afero v1.15.0 // indirect

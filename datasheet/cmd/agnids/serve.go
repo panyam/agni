@@ -339,7 +339,9 @@ func readGrants(flags []string, file string) ([]connections.SourceGrant, error) 
 	if len(flags) > 0 {
 		return nil, errors.New("--grants-file and --grant both set grants; keep one")
 	}
-	return grants.ReadFile(file)
+	// agnids never writes into a mount, so it keeps the read grants alone.
+	reads, _, err := grants.ReadFile(file)
+	return reads, err
 }
 
 // checks reports whether the server checks each caller's own connections, rather than hiding every

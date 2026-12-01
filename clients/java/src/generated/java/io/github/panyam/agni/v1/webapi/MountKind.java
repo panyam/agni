@@ -70,6 +70,15 @@ public enum MountKind
    * <code>MOUNT_KIND_MSGRAPH = 6;</code>
    */
   MOUNT_KIND_MSGRAPH(6),
+  /**
+   * <pre>
+   * MOUNT_KIND_AZBLOB is the same for an Azure Blob Storage container prefix, read through an Entra
+   * connection or with public access (agni issue 1910).
+   * </pre>
+   *
+   * <code>MOUNT_KIND_AZBLOB = 7;</code>
+   */
+  MOUNT_KIND_AZBLOB(7),
   UNRECOGNIZED(-1),
   ;
 
@@ -136,6 +145,15 @@ public enum MountKind
    * <code>MOUNT_KIND_MSGRAPH = 6;</code>
    */
   public static final int MOUNT_KIND_MSGRAPH_VALUE = 6;
+  /**
+   * <pre>
+   * MOUNT_KIND_AZBLOB is the same for an Azure Blob Storage container prefix, read through an Entra
+   * connection or with public access (agni issue 1910).
+   * </pre>
+   *
+   * <code>MOUNT_KIND_AZBLOB = 7;</code>
+   */
+  public static final int MOUNT_KIND_AZBLOB_VALUE = 7;
 
 
   public final int getNumber() {
@@ -169,6 +187,7 @@ public enum MountKind
       case 4: return MOUNT_KIND_S3;
       case 5: return MOUNT_KIND_GCS;
       case 6: return MOUNT_KIND_MSGRAPH;
+      case 7: return MOUNT_KIND_AZBLOB;
       default: return null;
     }
   }

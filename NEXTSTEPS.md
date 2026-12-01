@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-11-30, at `7ecad215`.
+Last pruned 2026-11-30, at `da5d970e`.
 
 ## At a glance
 
@@ -30,7 +30,7 @@ server's verdicts on both boards to the CLI's, over `check --remote` and a store
 admin through it, and nobody has followed it by hand on a fresh VM yet. v0.15.0 is the latest
 release.
 
-- **agni is on goapplib v0.7.46, oneauth v0.3.28, servicekit v0.2.8 and ci-actions v0.1.5.**
+- **agni is on goapplib v0.7.47, oneauth v0.3.28, servicekit v0.2.8 and ci-actions v0.1.5.**
   `--trusted-proxy` reads through servicekit's `TrustedProxies` (PR 1829). `--oidc-*` signs people
   in through an OpenID Connect provider beside or instead of GitHub, and `agni login --with oidc`
   uses its device flow (PR 1842). On Entra ID, `domain:` needs the `xms_edov` optional claim or
@@ -45,6 +45,11 @@ release.
 - **`--store` takes `file://`, `sqlite://`, `postgres://` and `datastore://`** (PRs 1822 and 1825),
   and two servers can share one store. `--uploads` takes `s3://` and `gs://` with a local
   `--uploads-cache` (PR 1834). The Helm chart takes either in place of its claim.
+  `azblob://` works as a mount and as `--uploads`. Event Grid reaches `/hooks/azure`, and
+  `agni designs publish` writes into a mount under `--grant-write` (PR 2004, off-mission for
+  an enterprise account). Next for it: #2006 (publish from the viewer, open for design) and #2005
+  (S3 and GCS writes, compose). Nothing evicts the uploads cache, so it grows on the chart's claim,
+  and nobody has filed that yet.
   `internal/authgate/keys.go` reads API keys through oneauth's `APIKeyAdmin`, and `agni users ls`
   and `rm` read accounts through its `ChannelAdmin` (oneauth v0.3.22).
 - **Parked work lives in each mission's `## Later` list.** The 62 `waiting` issues were closed into

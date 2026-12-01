@@ -51,6 +51,8 @@ func (t *Table) Info(m mounts.Mount) service.MountInfo {
 		kind = webapi.MountKind_MOUNT_KIND_GCS
 	case m.Kind == mounts.KindMSGraph:
 		kind = webapi.MountKind_MOUNT_KIND_MSGRAPH
+	case m.Kind == mounts.KindAzBlob:
+		kind = webapi.MountKind_MOUNT_KIND_AZBLOB
 	case m.Kind == mounts.KindFolder:
 		source = "file:///" + strings.TrimPrefix(filepath.ToSlash(m.Source), "/")
 	}

@@ -20,6 +20,7 @@ class MountKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     MOUNT_KIND_S3: _ClassVar[MountKind]
     MOUNT_KIND_GCS: _ClassVar[MountKind]
     MOUNT_KIND_MSGRAPH: _ClassVar[MountKind]
+    MOUNT_KIND_AZBLOB: _ClassVar[MountKind]
 
 class FileKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -33,9 +34,70 @@ MOUNT_KIND_GITHUB: MountKind
 MOUNT_KIND_S3: MountKind
 MOUNT_KIND_GCS: MountKind
 MOUNT_KIND_MSGRAPH: MountKind
+MOUNT_KIND_AZBLOB: MountKind
 FILE_KIND_UNSPECIFIED: FileKind
 FILE_KIND_DESIGN: FileKind
 FILE_KIND_DATASHEET: FileKind
+
+class WriteMountFilesRequest(_message.Message):
+    __slots__ = ("uri", "files", "delete", "message")
+    URI_FIELD_NUMBER: _ClassVar[int]
+    FILES_FIELD_NUMBER: _ClassVar[int]
+    DELETE_FIELD_NUMBER: _ClassVar[int]
+    MESSAGE_FIELD_NUMBER: _ClassVar[int]
+    uri: str
+    files: _containers.RepeatedCompositeFieldContainer[MountFileWrite]
+    delete: _containers.RepeatedScalarFieldContainer[str]
+    message: str
+    def __init__(self, uri: _Optional[str] = ..., files: _Optional[_Iterable[_Union[MountFileWrite, _Mapping]]] = ..., delete: _Optional[_Iterable[str]] = ..., message: _Optional[str] = ...) -> None: ...
+
+class MountFileWrite(_message.Message):
+    __slots__ = ("path", "content")
+    PATH_FIELD_NUMBER: _ClassVar[int]
+    CONTENT_FIELD_NUMBER: _ClassVar[int]
+    path: str
+    content: bytes
+    def __init__(self, path: _Optional[str] = ..., content: _Optional[bytes] = ...) -> None: ...
+
+class WriteMountFilesResponse(_message.Message):
+    __slots__ = ("written", "deleted", "designs")
+    WRITTEN_FIELD_NUMBER: _ClassVar[int]
+    DELETED_FIELD_NUMBER: _ClassVar[int]
+    DESIGNS_FIELD_NUMBER: _ClassVar[int]
+    written: _containers.RepeatedScalarFieldContainer[str]
+    deleted: _containers.RepeatedScalarFieldContainer[str]
+    designs: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, written: _Optional[_Iterable[str]] = ..., deleted: _Optional[_Iterable[str]] = ..., designs: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class ListMountWritesRequest(_message.Message):
+    __slots__ = ("mount",)
+    MOUNT_FIELD_NUMBER: _ClassVar[int]
+    mount: str
+    def __init__(self, mount: _Optional[str] = ...) -> None: ...
+
+class MountWrite(_message.Message):
+    __slots__ = ("mount", "subject", "time", "written", "deleted", "designs", "message")
+    MOUNT_FIELD_NUMBER: _ClassVar[int]
+    SUBJECT_FIELD_NUMBER: _ClassVar[int]
+    TIME_FIELD_NUMBER: _ClassVar[int]
+    WRITTEN_FIELD_NUMBER: _ClassVar[int]
+    DELETED_FIELD_NUMBER: _ClassVar[int]
+    DESIGNS_FIELD_NUMBER: _ClassVar[int]
+    MESSAGE_FIELD_NUMBER: _ClassVar[int]
+    mount: str
+    subject: str
+    time: str
+    written: _containers.RepeatedScalarFieldContainer[str]
+    deleted: _containers.RepeatedScalarFieldContainer[str]
+    designs: _containers.RepeatedScalarFieldContainer[str]
+    message: str
+    def __init__(self, mount: _Optional[str] = ..., subject: _Optional[str] = ..., time: _Optional[str] = ..., written: _Optional[_Iterable[str]] = ..., deleted: _Optional[_Iterable[str]] = ..., designs: _Optional[_Iterable[str]] = ..., message: _Optional[str] = ...) -> None: ...
+
+class ListMountWritesResponse(_message.Message):
+    __slots__ = ("writes",)
+    WRITES_FIELD_NUMBER: _ClassVar[int]
+    writes: _containers.RepeatedCompositeFieldContainer[MountWrite]
+    def __init__(self, writes: _Optional[_Iterable[_Union[MountWrite, _Mapping]]] = ...) -> None: ...
 
 class Mount(_message.Message):
     __slots__ = ("name", "root", "uri", "kind", "source", "ref", "commit", "fixed", "writable", "connection", "source_hidden")
