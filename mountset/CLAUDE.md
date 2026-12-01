@@ -20,3 +20,9 @@ registry holds, and the host paths the engine reads through.
   caller's subject and `Caller.Claims`. The claims are `oidc:group:` and `github:org:` values that
   sign-in wrote into the token's scopes, and `authgate.Claims` drops any other scope. agnids passes
   grants only with `--connections-key`, since it builds no connections service without one.
+- **A write grant is checked in `mayWrite` alone** (agni 1910). It asks a connections service built
+  from the `--grant-write` grants alone, so a caller no grant names is refused, and no subject means no write.
+  A Blob mount with no connection writes as the server (`azblob.DefaultCredentials`).
+- **A blob event moves a design only with `Default: true`** on its change, since a bucket has no
+  ref. The Azure tests skip unless `AZURITE_BLOB_URL` is set. `hack/test_stores.sh` starts Azurite,
+  and the bearer path needs https, so goapplib tests it with a TLS fake.
