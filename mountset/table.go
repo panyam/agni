@@ -115,6 +115,12 @@ type Config struct {
 	// serve.yaml's access: set them (agni issue 1889). CanRead checks them before the caller's
 	// connections. Each grant has passed SourceGrant.Validate, since a bad pattern matches nobody.
 	Grants []connections.SourceGrant
+	// WriteGrants let callers publish into a mount's source through agni, as --grant-write and
+	// write: in a serve.yaml's access: set them (agni issue 1910). Each has passed
+	// SourceGrant.Validate. Without any, nobody may write.
+	WriteGrants []connections.SourceGrant
+	// Writes keeps an audit record of each write into a mount. Nil keeps none, and refuses writes.
+	Writes records.Store
 }
 
 // Stores are the record stores a Table reads and writes in place of folders under --store. A nil
@@ -151,6 +157,12 @@ type Table struct {
 	// az is the Azure Blob Storage driver, nil without Uploads. MountsOf asks it whether a blob event
 	// lies under a mount (agni issue 1910).
 	az *bucket.Driver
+	// writeGrants answers whether a write grant admits a caller, and writes keeps the audit records
+	// (agni issue 1910). Each is nil when the server has none.
+	writeGrants *connections.Service
+	writes      records.Store
+	// limits bounds one file written through a mount, as --mount-max-bytes does a read.
+	limits mounts.Limits
 	// subs is Config.Subscriptions.
 	subs records.Store
 	// githubAPI is Config.GitHubAPI, the API a signed-in person's connection reads through.
@@ -293,6 +305,16 @@ func Open(cfg Config) (*Table, error) {
 	}
 	t.gh = gh
 	t.subs = cfg.Subscriptions
+	t.writes = cfg.Writes
+	t.limits = cfg.Limits
+	if t.limits.MaxBytes <= 0 {
+		t.limits.MaxBytes = mounts.DefaultLimits.MaxBytes
+	}
+	if len(cfg.WriteGrants) > 0 {
+		// A connections service holding only the write grants matches a caller against them the way
+		// read grants are matched, and has no read check to fall back on.
+		t.writeGrants = connections.NewService(nil, connections.WithSourceGrants(cfg.WriteGrants...))
+	}
 	t.githubAPI = cfg.GitHubAPI
 	t.reg = mounts.NewRegistry(store, drivers, opts...)
 	if store != nil {

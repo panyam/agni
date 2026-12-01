@@ -298,6 +298,68 @@ public final class WorkspaceServiceGrpc {
     return getDeclareCompanionMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.WriteMountFilesRequest,
+      io.github.panyam.agni.v1.webapi.WriteMountFilesResponse> getWriteMountFilesMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "WriteMountFiles",
+      requestType = io.github.panyam.agni.v1.webapi.WriteMountFilesRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.WriteMountFilesResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.WriteMountFilesRequest,
+      io.github.panyam.agni.v1.webapi.WriteMountFilesResponse> getWriteMountFilesMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.WriteMountFilesRequest, io.github.panyam.agni.v1.webapi.WriteMountFilesResponse> getWriteMountFilesMethod;
+    if ((getWriteMountFilesMethod = WorkspaceServiceGrpc.getWriteMountFilesMethod) == null) {
+      synchronized (WorkspaceServiceGrpc.class) {
+        if ((getWriteMountFilesMethod = WorkspaceServiceGrpc.getWriteMountFilesMethod) == null) {
+          WorkspaceServiceGrpc.getWriteMountFilesMethod = getWriteMountFilesMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.WriteMountFilesRequest, io.github.panyam.agni.v1.webapi.WriteMountFilesResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "WriteMountFiles"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.WriteMountFilesRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.WriteMountFilesResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new WorkspaceServiceMethodDescriptorSupplier("WriteMountFiles"))
+              .build();
+        }
+      }
+    }
+    return getWriteMountFilesMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListMountWritesRequest,
+      io.github.panyam.agni.v1.webapi.ListMountWritesResponse> getListMountWritesMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListMountWrites",
+      requestType = io.github.panyam.agni.v1.webapi.ListMountWritesRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.ListMountWritesResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListMountWritesRequest,
+      io.github.panyam.agni.v1.webapi.ListMountWritesResponse> getListMountWritesMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListMountWritesRequest, io.github.panyam.agni.v1.webapi.ListMountWritesResponse> getListMountWritesMethod;
+    if ((getListMountWritesMethod = WorkspaceServiceGrpc.getListMountWritesMethod) == null) {
+      synchronized (WorkspaceServiceGrpc.class) {
+        if ((getListMountWritesMethod = WorkspaceServiceGrpc.getListMountWritesMethod) == null) {
+          WorkspaceServiceGrpc.getListMountWritesMethod = getListMountWritesMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ListMountWritesRequest, io.github.panyam.agni.v1.webapi.ListMountWritesResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListMountWrites"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListMountWritesRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListMountWritesResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new WorkspaceServiceMethodDescriptorSupplier("ListMountWrites"))
+              .build();
+        }
+      }
+    }
+    return getListMountWritesMethod;
+  }
+
   /**
    * Creates a new async stub that supports all call types for the service
    */
@@ -495,6 +557,31 @@ public final class WorkspaceServiceGrpc {
         io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.DeclareCompanionResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getDeclareCompanionMethod(), responseObserver);
     }
+
+    /**
+     * <pre>
+     * WriteMountFiles publishes files into a mount's source through agni, so people who hold no role
+     * on the storage itself can still publish a board (agni issue 1910). The caller must match a write
+     * grant on the mount's source (--grant-write, or write: in an access: entry). The server writes
+     * with the mount's own connection, records who wrote what, and then moves the designs that follow
+     * the folder, as a change notice would. A mount whose driver can't write answers failed_precondition.
+     * </pre>
+     */
+    default void writeMountFiles(io.github.panyam.agni.v1.webapi.WriteMountFilesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.WriteMountFilesResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getWriteMountFilesMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ListMountWrites lists the writes WriteMountFiles made into a mount, newest first, as the audit
+     * record of who published what (agni issue 1910).
+     * </pre>
+     */
+    default void listMountWrites(io.github.panyam.agni.v1.webapi.ListMountWritesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListMountWritesResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListMountWritesMethod(), responseObserver);
+    }
   }
 
   /**
@@ -674,6 +761,33 @@ public final class WorkspaceServiceGrpc {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getDeclareCompanionMethod(), getCallOptions()), request, responseObserver);
     }
+
+    /**
+     * <pre>
+     * WriteMountFiles publishes files into a mount's source through agni, so people who hold no role
+     * on the storage itself can still publish a board (agni issue 1910). The caller must match a write
+     * grant on the mount's source (--grant-write, or write: in an access: entry). The server writes
+     * with the mount's own connection, records who wrote what, and then moves the designs that follow
+     * the folder, as a change notice would. A mount whose driver can't write answers failed_precondition.
+     * </pre>
+     */
+    public void writeMountFiles(io.github.panyam.agni.v1.webapi.WriteMountFilesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.WriteMountFilesResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getWriteMountFilesMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ListMountWrites lists the writes WriteMountFiles made into a mount, newest first, as the audit
+     * record of who published what (agni issue 1910).
+     * </pre>
+     */
+    public void listMountWrites(io.github.panyam.agni.v1.webapi.ListMountWritesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListMountWritesResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListMountWritesMethod(), getCallOptions()), request, responseObserver);
+    }
   }
 
   /**
@@ -826,6 +940,31 @@ public final class WorkspaceServiceGrpc {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getDeclareCompanionMethod(), getCallOptions(), request);
     }
+
+    /**
+     * <pre>
+     * WriteMountFiles publishes files into a mount's source through agni, so people who hold no role
+     * on the storage itself can still publish a board (agni issue 1910). The caller must match a write
+     * grant on the mount's source (--grant-write, or write: in an access: entry). The server writes
+     * with the mount's own connection, records who wrote what, and then moves the designs that follow
+     * the folder, as a change notice would. A mount whose driver can't write answers failed_precondition.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.WriteMountFilesResponse writeMountFiles(io.github.panyam.agni.v1.webapi.WriteMountFilesRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getWriteMountFilesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ListMountWrites lists the writes WriteMountFiles made into a mount, newest first, as the audit
+     * record of who published what (agni issue 1910).
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListMountWritesResponse listMountWrites(io.github.panyam.agni.v1.webapi.ListMountWritesRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListMountWritesMethod(), getCallOptions(), request);
+    }
   }
 
   /**
@@ -977,6 +1116,31 @@ public final class WorkspaceServiceGrpc {
     public io.github.panyam.agni.v1.webapi.DeclareCompanionResponse declareCompanion(io.github.panyam.agni.v1.webapi.DeclareCompanionRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getDeclareCompanionMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * WriteMountFiles publishes files into a mount's source through agni, so people who hold no role
+     * on the storage itself can still publish a board (agni issue 1910). The caller must match a write
+     * grant on the mount's source (--grant-write, or write: in an access: entry). The server writes
+     * with the mount's own connection, records who wrote what, and then moves the designs that follow
+     * the folder, as a change notice would. A mount whose driver can't write answers failed_precondition.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.WriteMountFilesResponse writeMountFiles(io.github.panyam.agni.v1.webapi.WriteMountFilesRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getWriteMountFilesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ListMountWrites lists the writes WriteMountFiles made into a mount, newest first, as the audit
+     * record of who published what (agni issue 1910).
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListMountWritesResponse listMountWrites(io.github.panyam.agni.v1.webapi.ListMountWritesRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListMountWritesMethod(), getCallOptions(), request);
     }
   }
 
@@ -1139,6 +1303,33 @@ public final class WorkspaceServiceGrpc {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getDeclareCompanionMethod(), getCallOptions()), request);
     }
+
+    /**
+     * <pre>
+     * WriteMountFiles publishes files into a mount's source through agni, so people who hold no role
+     * on the storage itself can still publish a board (agni issue 1910). The caller must match a write
+     * grant on the mount's source (--grant-write, or write: in an access: entry). The server writes
+     * with the mount's own connection, records who wrote what, and then moves the designs that follow
+     * the folder, as a change notice would. A mount whose driver can't write answers failed_precondition.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.WriteMountFilesResponse> writeMountFiles(
+        io.github.panyam.agni.v1.webapi.WriteMountFilesRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getWriteMountFilesMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * ListMountWrites lists the writes WriteMountFiles made into a mount, newest first, as the audit
+     * record of who published what (agni issue 1910).
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ListMountWritesResponse> listMountWrites(
+        io.github.panyam.agni.v1.webapi.ListMountWritesRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListMountWritesMethod(), getCallOptions()), request);
+    }
   }
 
   private static final int METHODID_LIST_MOUNTS = 0;
@@ -1150,6 +1341,8 @@ public final class WorkspaceServiceGrpc {
   private static final int METHODID_LIST_DESIGN_FILES = 6;
   private static final int METHODID_PROPOSE_DESIGNS = 7;
   private static final int METHODID_DECLARE_COMPANION = 8;
+  private static final int METHODID_WRITE_MOUNT_FILES = 9;
+  private static final int METHODID_LIST_MOUNT_WRITES = 10;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -1203,6 +1396,14 @@ public final class WorkspaceServiceGrpc {
         case METHODID_DECLARE_COMPANION:
           serviceImpl.declareCompanion((io.github.panyam.agni.v1.webapi.DeclareCompanionRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.DeclareCompanionResponse>) responseObserver);
+          break;
+        case METHODID_WRITE_MOUNT_FILES:
+          serviceImpl.writeMountFiles((io.github.panyam.agni.v1.webapi.WriteMountFilesRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.WriteMountFilesResponse>) responseObserver);
+          break;
+        case METHODID_LIST_MOUNT_WRITES:
+          serviceImpl.listMountWrites((io.github.panyam.agni.v1.webapi.ListMountWritesRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListMountWritesResponse>) responseObserver);
           break;
         default:
           throw new AssertionError();
@@ -1285,6 +1486,20 @@ public final class WorkspaceServiceGrpc {
               io.github.panyam.agni.v1.webapi.DeclareCompanionRequest,
               io.github.panyam.agni.v1.webapi.DeclareCompanionResponse>(
                 service, METHODID_DECLARE_COMPANION)))
+        .addMethod(
+          getWriteMountFilesMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.WriteMountFilesRequest,
+              io.github.panyam.agni.v1.webapi.WriteMountFilesResponse>(
+                service, METHODID_WRITE_MOUNT_FILES)))
+        .addMethod(
+          getListMountWritesMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.ListMountWritesRequest,
+              io.github.panyam.agni.v1.webapi.ListMountWritesResponse>(
+                service, METHODID_LIST_MOUNT_WRITES)))
         .build();
   }
 
@@ -1342,6 +1557,8 @@ public final class WorkspaceServiceGrpc {
               .addMethod(getListDesignFilesMethod())
               .addMethod(getProposeDesignsMethod())
               .addMethod(getDeclareCompanionMethod())
+              .addMethod(getWriteMountFilesMethod())
+              .addMethod(getListMountWritesMethod())
               .build();
         }
       }

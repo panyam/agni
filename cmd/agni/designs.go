@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"github.com/panyam/goapplib/storage/mounts"
 	"io"
 	"io/fs"
 	"maps"
@@ -57,6 +58,7 @@ to find its type, and reads the design from its netlist, else its schematic, els
 			designs: webapiconnect.NewDesignServiceClient(r.http, r.url),
 			snaps:   webapiconnect.NewSnapshotServiceClient(r.http, r.url),
 			packs:   webapiconnect.NewPackServiceClient(r.http, r.url),
+			ws:      webapiconnect.NewWorkspaceServiceClient(r.http, r.url),
 		}, nil
 	}
 
@@ -517,7 +519,54 @@ so the design stays at what someone reviewed until a person runs agni designs sy
 	revisions.Flags().BoolVar(&revTags, "tags", false, "list the linked repo's tags, read or not")
 	revisions.Flags().BoolVar(&revCommits, "commits", false, "list the commits on a branch of the linked repo, read or not")
 	revisions.Flags().StringVar(&revBranch, "branch", "", "the branch --commits lists; the one the design follows when empty")
-	cmd.AddCommand(create, list, get, update, artifacts, put, rm, push, add, link, unlink, sync, revisions)
+	var publishTo, publishMessage string
+	publish := &cobra.Command{
+		Use:   "publish <folder> --to <mount>/<path>",
+		Short: "Publish a board's files into a mount's storage through the server",
+		Long: `publish writes every file under a folder into a mount's source, under <path>, through the server
+(agni issue 1910). The server writes with the mount's own connection, so you need no role on the
+storage itself, only a write grant from the operator (--grant-write, or write: in access:). The
+designs that follow the folder then move, as if the source had changed on its own, and the server
+records who published what (agni mounts writes).
+
+  agni designs publish ./jetson-1.1.3 --to boards/jetson --remote https://agni.example.com`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if publishTo == "" {
+				return fmt.Errorf("--to names the mount and folder to publish into, such as boards/jetson")
+			}
+			mount, dir, _ := strings.Cut(strings.Trim(publishTo, "/"), "/")
+			uri, err := mounts.NewURI(mount, dir)
+			if err != nil {
+				return fmt.Errorf("--to %q: %w", publishTo, err)
+			}
+			c, err := client(cmd)
+			if err != nil {
+				return err
+			}
+			files, err := localFiles(args[0])
+			if err != nil {
+				return err
+			}
+			req := &webapi.WriteMountFilesRequest{Uri: uri.String(), Message: publishMessage}
+			for _, f := range files.files {
+				req.Files = append(req.Files, &webapi.MountFileWrite{Path: f.GetPath(), Content: files.byHash[f.GetSha256()]})
+			}
+			resp, err := unary(cmd.Context(), c.ws.WriteMountFiles, req)
+			if err != nil {
+				return err
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "published %d files to %s\n", len(resp.GetWritten()), uri.String())
+			for _, d := range resp.GetDesigns() {
+				fmt.Fprintf(cmd.OutOrStdout(), "moved %s\n", d)
+			}
+			return nil
+		},
+	}
+	publish.Flags().StringVar(&publishTo, "to", "", "the mount and folder to publish into, as <mount>/<path> (required)")
+	publish.Flags().StringVar(&publishMessage, "message", "", "what the publish is, kept in the server's write record and in a commit where the source commits")
+
+	cmd.AddCommand(create, list, get, update, artifacts, put, rm, push, add, link, unlink, sync, revisions, publish)
 	return cmd
 }
 
@@ -526,6 +575,7 @@ type designsClient struct {
 	designs webapiconnect.DesignServiceClient
 	snaps   webapiconnect.SnapshotServiceClient
 	packs   webapiconnect.PackServiceClient
+	ws      webapiconnect.WorkspaceServiceClient
 }
 
 // pushExtends keeps the project.yaml that dir's design.yaml extends as a pack, under the project's

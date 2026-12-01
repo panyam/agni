@@ -108,6 +108,10 @@ type WorkspaceService struct {
 	// projects and files serve ListDesignFiles, and are set by WithDesignFiles.
 	projects *ProjectResolver
 	files    FileReader
+	// writer and moved serve WriteMountFiles and ListMountWrites, and are set by WithMountWriter
+	// (agni issue 1910).
+	writer MountWriter
+	moved  MovedBy
 	// maker makes and deletes runtime mounts, and is set by WithMountMaker.
 	maker MountMaker
 	// hideRoots leaves every mount's root empty, and is set by WithHiddenRoots.
@@ -117,7 +121,7 @@ type WorkspaceService struct {
 	// guard refuses a read of a private source the caller can't read, and is set by WithGuard.
 	guard *AccessGuard
 	// hooks makes a mount's GitHub webhook with hookSecret, and both are set by WithWebhooks.
-	hooks      WebhookMaker
+	hooks       WebhookMaker
 	hookSecrets WebhookSecrets
 	// signInURL is where a person signs in with GitHub, and is set by WithSignInURL.
 	signInURL string

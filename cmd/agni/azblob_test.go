@@ -16,8 +16,10 @@ import (
 
 	sdk "github.com/Azure/azure-sdk-for-go/sdk/storage/azblob"
 	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob/container"
+	"github.com/panyam/goapplib/storage/connections"
 	"github.com/panyam/goapplib/storage/drivers/azblob"
 
+	"github.com/panyam/agni/internal/authgate"
 	"github.com/panyam/agni/internal/storeurl"
 )
 
@@ -258,5 +260,72 @@ func TestABlobMountFollowsEventGrid(t *testing.T) {
 			t.Fatalf("the design never moved after Event Grid's delivery:\n%s", now)
 		}
 		time.Sleep(50 * time.Millisecond)
+	}
+}
+
+// A person with a write grant publishes a board into a container through agni, with no role on the
+// storage. The blobs land, the design that follows the folder moves, and the write is recorded with
+// who made it. Someone without a grant is refused (agni issue 1910).
+func TestPublishingIntoAContainerThroughAgni(t *testing.T) {
+	endpoint, c := azurite(t)
+	t.Setenv("AZURE_STORAGE_KEY", azuriteKey)
+	name := newBlobContainer(t, c, true)
+	putBlob(t, c, name, "boards/gw/gw.kicad_sch", []byte("(kicad_sch)"))
+	dir := t.TempDir()
+	store := filepath.Join(dir, "store")
+	mint := func(who string) string {
+		t.Helper()
+		out, err := runCobra(t, tokenCmd(), "create", who, "--store", testStoreURL(t, store))
+		if err != nil {
+			t.Fatal(err)
+		}
+		tok, _, _ := strings.Cut(strings.TrimSpace(out), "\n")
+		return tok
+	}
+	alice, mallory := mint("alice"), mint("mallory")
+	source := "azblob://" + azuriteAccount + "/" + name + "/boards"
+	url := serveViewer(t, viewerOpts{store: testStore(t, store), uploadsDir: filepath.Join(dir, "uploads"), auth: authgate.Tokens,
+		azblobEndpoint: endpoint, writeGrants: []connections.SourceGrant{{Source: source, Viewers: []string{"alice"}}}})
+	must := func(out string, err error) string {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("%v\n%s", err, out)
+		}
+		return out
+	}
+	t.Setenv(envToken, alice)
+	must(runMounts(t, "add", "boards", source, "--remote", url))
+	must(runDesigns(t, url, "create", "gw"))
+	must(runDesigns(t, url, "link", "gw", "schematic", "boards/gw/gw.kicad_sch"))
+	before := must(runDesigns(t, url, "artifacts", "gw"))
+
+	folder := t.TempDir()
+	if err := os.WriteFile(filepath.Join(folder, "gw.kicad_sch"), []byte("(kicad_sch (version 2))"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(envToken, mallory)
+	if out, err := runDesigns(t, url, "publish", folder, "--to", "boards/gw"); err == nil || !strings.Contains(err.Error(), "may not publish") {
+		t.Fatalf("mallory, with no write grant, published: %q, %v", out, err)
+	}
+	t.Setenv(envToken, alice)
+	out := must(runDesigns(t, url, "publish", folder, "--to", "boards/gw", "--message", "rev 2"))
+	if !strings.Contains(out, "published 1 files") || !strings.Contains(out, "moved designs/gw") {
+		t.Fatalf("designs publish = %q; want one file written and designs/gw moved", out)
+	}
+	resp, err := c.DownloadStream(context.Background(), name, "boards/gw/gw.kicad_sch", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if string(got) != "(kicad_sch (version 2))" {
+		t.Errorf("the container holds %q; want the published sheet", got)
+	}
+	if now := must(runDesigns(t, url, "artifacts", "gw")); now == before {
+		t.Errorf("the design that follows the folder didn't move:\n%s", now)
+	}
+	writes := must(runMounts(t, "writes", "boards", "--remote", url))
+	if !strings.Contains(writes, "alice") || !strings.Contains(writes, "rev 2") || !strings.Contains(writes, "designs/gw") || strings.Contains(writes, "mallory") {
+		t.Errorf("mounts writes = %q; want alice's write of rev 2 that moved designs/gw, and no refused write", writes)
 	}
 }

@@ -72,6 +72,9 @@ key in serve, since the pod's ports, mounts and Secret are built around it. */}}
 {{- $_ := set $cfg "oidc" $o -}}
 {{- end -}}
 {{- if .Values.localAccounts }}{{ $_ := set $cfg "local_accounts" true }}{{ end -}}
+{{- $azure := .Values.azure | default dict -}}
+{{- with $azure.azblobEndpoint }}{{ $_ := set $cfg "azblob_endpoint" . }}{{ end -}}
+{{- if $azure.eventSecret }}{{ $_ := set $cfg "azure_event_secret" "file:/run/secrets/agni/azure-event-secret" }}{{ end -}}
 {{- $brand := .Values.brand | default dict -}}
 {{- $b := dict -}}
 {{- with $brand.name }}{{ $_ := set $b "name" . }}{{ end -}}

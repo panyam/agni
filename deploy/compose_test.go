@@ -323,9 +323,9 @@ func TestTheEnterpriseBundleGrantsFromOneFileForBothServers(t *testing.T) {
 			t.Errorf("%s mounts no read-only access.yaml that AGNI_ACCESS_FILE names (volumes %v)", service, svc.Volumes)
 		}
 	}
-	got, err := grants.ReadFile("enterprise/access.yaml")
-	if err != nil || len(got) != 0 {
-		t.Errorf("enterprise/access.yaml = %v, %v; want a file that grants nothing", got, err)
+	got, writes, err := grants.ReadFile("enterprise/access.yaml")
+	if err != nil || len(got) != 0 || len(writes) != 0 {
+		t.Errorf("enterprise/access.yaml = reads %v, writes %v, %v; want a file that grants nothing", got, writes, err)
 	}
 	mk, err := os.ReadFile("../Makefile")
 	if err != nil {

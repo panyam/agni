@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"text/tabwriter"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -155,7 +156,28 @@ follows it.`,
 	}
 	webhook.Flags().StringVar(&hookURL, "url", "", "where the host sends the changes: this server's /hooks/github or /hooks/msgraph as the host reaches it")
 
-	cmd.AddCommand(ls, add, rm, webhook)
+	writes := &cobra.Command{
+		Use:   "writes <name>",
+		Short: "List who published what into a mount through the server, newest first",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			c, err := client(cmd)
+			if err != nil {
+				return err
+			}
+			resp, err := unary(cmd.Context(), c.ListMountWrites, &webapi.ListMountWritesRequest{Mount: args[0]})
+			if err != nil {
+				return err
+			}
+			w := tabwriter.NewWriter(cmd.OutOrStdout(), 0, 4, 2, ' ', 0)
+			fmt.Fprintln(w, "TIME\tWHO\tWRITTEN\tDELETED\tDESIGNS\tMESSAGE")
+			for _, r := range resp.GetWrites() {
+				fmt.Fprintf(w, "%s\t%s\t%d\t%d\t%s\t%s\n", r.GetTime(), r.GetSubject(), len(r.GetWritten()), len(r.GetDeleted()), strings.Join(r.GetDesigns(), ","), r.GetMessage())
+			}
+			return w.Flush()
+		},
+	}
+	cmd.AddCommand(ls, add, rm, webhook, writes)
 	return cmd
 }
 
