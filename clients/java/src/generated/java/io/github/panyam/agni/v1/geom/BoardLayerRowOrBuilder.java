@@ -144,4 +144,16 @@ public interface BoardLayerRowOrBuilder extends
    */
   com.google.protobuf.ByteString
       getThicknessBytes();
+
+  /**
+   * <pre>
+   * hidden_by_default says a viewer opens the board with this row hidden until the reader chooses
+   * which rows to show (agni issue 2016). Today it marks the fab rows, whose text covers the copper
+   * on a dense board (agni 1486).
+   * </pre>
+   *
+   * <code>bool hidden_by_default = 8 [json_name = "hiddenByDefault"];</code>
+   * @return The hiddenByDefault.
+   */
+  boolean getHiddenByDefault();
 }

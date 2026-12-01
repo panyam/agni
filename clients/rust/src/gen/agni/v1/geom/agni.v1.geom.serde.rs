@@ -1286,6 +1286,9 @@ impl serde::Serialize for BoardLayerRow {
         if !self.thickness.is_empty() {
             len += 1;
         }
+        if self.hidden_by_default {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.BoardLayerRow", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -1308,6 +1311,9 @@ impl serde::Serialize for BoardLayerRow {
         if !self.thickness.is_empty() {
             struct_ser.serialize_field("thickness", &self.thickness)?;
         }
+        if self.hidden_by_default {
+            struct_ser.serialize_field("hiddenByDefault", &self.hidden_by_default)?;
+        }
         struct_ser.end()
     }
 }
@@ -1326,6 +1332,8 @@ impl<'de> serde::Deserialize<'de> for BoardLayerRow {
             "svgSelector",
             "groups",
             "thickness",
+            "hidden_by_default",
+            "hiddenByDefault",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1337,6 +1345,7 @@ impl<'de> serde::Deserialize<'de> for BoardLayerRow {
             SvgSelector,
             Groups,
             Thickness,
+            HiddenByDefault,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -1365,6 +1374,7 @@ impl<'de> serde::Deserialize<'de> for BoardLayerRow {
                             "svgSelector" | "svg_selector" => Ok(GeneratedField::SvgSelector),
                             "groups" => Ok(GeneratedField::Groups),
                             "thickness" => Ok(GeneratedField::Thickness),
+                            "hiddenByDefault" | "hidden_by_default" => Ok(GeneratedField::HiddenByDefault),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -1391,6 +1401,7 @@ impl<'de> serde::Deserialize<'de> for BoardLayerRow {
                 let mut svg_selector__ = None;
                 let mut groups__ = None;
                 let mut thickness__ = None;
+                let mut hidden_by_default__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -1438,6 +1449,12 @@ impl<'de> serde::Deserialize<'de> for BoardLayerRow {
                             }
                             thickness__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::HiddenByDefault => {
+                            if hidden_by_default__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("hiddenByDefault"));
+                            }
+                            hidden_by_default__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(BoardLayerRow {
@@ -1448,6 +1465,7 @@ impl<'de> serde::Deserialize<'de> for BoardLayerRow {
                     svg_selector: svg_selector__.unwrap_or_default(),
                     groups: groups__.unwrap_or_default(),
                     thickness: thickness__.unwrap_or_default(),
+                    hidden_by_default: hidden_by_default__.unwrap_or_default(),
                 })
             }
         }

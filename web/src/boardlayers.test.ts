@@ -27,17 +27,23 @@ describe("board layer presets", () => {
   });
 });
 
-// A board opens with its fab rows hidden, since their text covers a dense board (agni issue 1486).
+// A board opens with the rows the server marks hidden_by_default hidden, today its fab rows, since
+// their text covers a dense board (agni issues 1486 and 2016).
 describe("defaultHidden", () => {
-  it("hides the fab rows and nothing else", () => {
+  it("hides the rows the server marks and nothing else", () => {
     const withFab = [
       ...rows,
-      { name: "F.Fab", kind: "fab", side: "front", color: "", svgSelector: '[data-layer="F.Fab"]', groups: [16] },
-      { name: "B.Fab", kind: "fab", side: "back", color: "", svgSelector: '[data-layer="B.Fab"]', groups: [17] },
+      { name: "F.Fab", kind: "fab", side: "front", color: "", svgSelector: '[data-layer="F.Fab"]', groups: [16], hiddenByDefault: true },
+      { name: "B.Fab", kind: "fab", side: "back", color: "", svgSelector: '[data-layer="B.Fab"]', groups: [17], hiddenByDefault: true },
       { name: "F.CrtYd", kind: "courtyard", side: "front", color: "", svgSelector: '[data-layer="F.CrtYd"]', groups: [18] },
     ] as unknown as BoardLayerRow[];
     expect(sorted(defaultHidden(withFab))).toEqual(["B.Fab", "F.Fab"]);
     expect(defaultHidden(rows).size).toBe(0);
+  });
+
+  it("follows the server's mark rather than the row's kind", () => {
+    const unmarked = [{ name: "F.Fab", kind: "fab", side: "front", color: "", svgSelector: "", groups: [16] }] as unknown as BoardLayerRow[];
+    expect(defaultHidden(unmarked).size).toBe(0);
   });
 });
 

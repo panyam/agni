@@ -1653,6 +1653,11 @@ pub struct BoardLayerRow {
     /// when no stack row names the layer, as for Edge, Through and Zones, or a board with no stack.
     #[prost(string, tag="7")]
     pub thickness: ::prost::alloc::string::String,
+    /// hidden_by_default says a viewer opens the board with this row hidden until the reader chooses
+    /// which rows to show (agni issue 2016). Today it marks the fab rows, whose text covers the copper
+    /// on a dense board (agni 1486).
+    #[prost(bool, tag="8")]
+    pub hidden_by_default: bool,
 }
 /// BoardStackView is the board's physical layer stack as the viewer's layer list shows it (agni
 /// 1603). A dielectric draws nothing, so it has no BoardLayerRow, and a reader still wants to see it

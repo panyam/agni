@@ -103,7 +103,7 @@ class GetSummaryResponse(_message.Message):
     def __init__(self, name: _Optional[str] = ..., source_format: _Optional[str] = ..., component_count: _Optional[int] = ..., net_count: _Optional[int] = ..., undrawn: _Optional[_Iterable[_Union[_geom_pb2.UndrawnPlacement, _Mapping]]] = ..., layout: _Optional[str] = ..., sheets: _Optional[_Iterable[_Union[SheetRef, _Mapping]]] = ..., native_available: _Optional[bool] = ..., available_layouts: _Optional[_Iterable[str]] = ..., content_hash: _Optional[str] = ..., unexpanded_hierarchy: _Optional[_Iterable[_Union[_ir_pb2.UnexpandedHierarchy, _Mapping]]] = ..., design: _Optional[_Union[_ir_pb2.Design, _Mapping]] = ..., hierarchy_note: _Optional[str] = ..., drawing_note: _Optional[str] = ..., flatten_reads_more: _Optional[bool] = ...) -> None: ...
 
 class GetSheetRequest(_message.Message):
-    __slots__ = ("snapshot", "sheet", "layout", "format", "symbols", "layers", "layers_only")
+    __slots__ = ("snapshot", "sheet", "layout", "format", "symbols", "layers", "layers_only", "first_layers")
     SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
     SHEET_FIELD_NUMBER: _ClassVar[int]
     LAYOUT_FIELD_NUMBER: _ClassVar[int]
@@ -111,6 +111,7 @@ class GetSheetRequest(_message.Message):
     SYMBOLS_FIELD_NUMBER: _ClassVar[int]
     LAYERS_FIELD_NUMBER: _ClassVar[int]
     LAYERS_ONLY_FIELD_NUMBER: _ClassVar[int]
+    FIRST_LAYERS_FIELD_NUMBER: _ClassVar[int]
     snapshot: str
     sheet: str
     layout: str
@@ -118,7 +119,16 @@ class GetSheetRequest(_message.Message):
     symbols: SymbolSource
     layers: _containers.RepeatedScalarFieldContainer[str]
     layers_only: bool
-    def __init__(self, snapshot: _Optional[str] = ..., sheet: _Optional[str] = ..., layout: _Optional[str] = ..., format: _Optional[_Union[SheetFormat, str]] = ..., symbols: _Optional[_Union[SymbolSource, str]] = ..., layers: _Optional[_Iterable[str]] = ..., layers_only: _Optional[bool] = ...) -> None: ...
+    first_layers: FirstLayers
+    def __init__(self, snapshot: _Optional[str] = ..., sheet: _Optional[str] = ..., layout: _Optional[str] = ..., format: _Optional[_Union[SheetFormat, str]] = ..., symbols: _Optional[_Union[SymbolSource, str]] = ..., layers: _Optional[_Iterable[str]] = ..., layers_only: _Optional[bool] = ..., first_layers: _Optional[_Union[FirstLayers, _Mapping]] = ...) -> None: ...
+
+class FirstLayers(_message.Message):
+    __slots__ = ("chosen", "hidden")
+    CHOSEN_FIELD_NUMBER: _ClassVar[int]
+    HIDDEN_FIELD_NUMBER: _ClassVar[int]
+    chosen: bool
+    hidden: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, chosen: _Optional[bool] = ..., hidden: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class GetSheetResponse(_message.Message):
     __slots__ = ("packed", "svg", "board_layers", "board_stack", "layer_sheets")

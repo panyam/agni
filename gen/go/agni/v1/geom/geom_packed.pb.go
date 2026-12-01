@@ -1268,9 +1268,13 @@ type BoardLayerRow struct {
 	// thickness is the row's thickness as the board's stack gives it, such as "0.035 mm", or
 	// "thickness unknown" when the stack names the layer and gives no thickness (agni 1603). It is ""
 	// when no stack row names the layer, as for Edge, Through and Zones, or a board with no stack.
-	Thickness     string `protobuf:"bytes,7,opt,name=thickness,proto3" json:"thickness,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Thickness string `protobuf:"bytes,7,opt,name=thickness,proto3" json:"thickness,omitempty"`
+	// hidden_by_default says a viewer opens the board with this row hidden until the reader chooses
+	// which rows to show (agni issue 2016). Today it marks the fab rows, whose text covers the copper
+	// on a dense board (agni 1486).
+	HiddenByDefault bool `protobuf:"varint,8,opt,name=hidden_by_default,json=hiddenByDefault,proto3" json:"hidden_by_default,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *BoardLayerRow) Reset() {
@@ -1350,6 +1354,13 @@ func (x *BoardLayerRow) GetThickness() string {
 		return x.Thickness
 	}
 	return ""
+}
+
+func (x *BoardLayerRow) GetHiddenByDefault() bool {
+	if x != nil {
+		return x.HiddenByDefault
+	}
+	return false
 }
 
 // BoardStackView is the board's physical layer stack as the viewer's layer list shows it (agni
@@ -2153,7 +2164,7 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\x04runs\x18\x03 \x03(\v2\x1d.agni.v1.geom.PackedLabelRunsR\x04runs\"R\n" +
 	"\x0fPackedLabelRuns\x12\x14\n" +
 	"\x05label\x18\x01 \x01(\rR\x05label\x12)\n" +
-	"\x04runs\x18\x02 \x03(\v2\x15.agni.v1.geom.TextRunR\x04runs\"\xba\x01\n" +
+	"\x04runs\x18\x02 \x03(\v2\x15.agni.v1.geom.TextRunR\x04runs\"\xe6\x01\n" +
 	"\rBoardLayerRow\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x12\n" +
@@ -2161,7 +2172,8 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\x05color\x18\x04 \x01(\tR\x05color\x12!\n" +
 	"\fsvg_selector\x18\x05 \x01(\tR\vsvgSelector\x12\x16\n" +
 	"\x06groups\x18\x06 \x03(\rR\x06groups\x12\x1c\n" +
-	"\tthickness\x18\a \x01(\tR\tthickness\"\xc9\x03\n" +
+	"\tthickness\x18\a \x01(\tR\tthickness\x12*\n" +
+	"\x11hidden_by_default\x18\b \x01(\bR\x0fhiddenByDefault\"\xc9\x03\n" +
 	"\x0eBoardStackView\x12/\n" +
 	"\x04rows\x18\x01 \x03(\v2\x1b.agni.v1.geom.BoardStackRowR\x04rows\x12\x18\n" +
 	"\asummary\x18\x02 \x01(\tR\asummary\x12\x1c\n" +

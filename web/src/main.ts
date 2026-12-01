@@ -225,7 +225,7 @@ class AppRoot extends BaseComponent {
     };
     // The presenter hands its packed sheets and highlight to the surface.
     const canvasPort = {
-      showSheet: (sheet: PackedSheet) => void surface.showPacked(sheet),
+      showSheet: (sheet: PackedSheet, opts?: { keepStack?: boolean }) => void surface.showPacked(sheet, opts),
       setHighlights: (specs: HighlightSpec[]) => surface.setHighlights(specs),
     };
     // The visual diff (WS9-005) is two sides that mirror each other's pan and zoom. Each draws through

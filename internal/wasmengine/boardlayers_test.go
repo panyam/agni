@@ -3,6 +3,7 @@ package wasmengine
 import (
 	"context"
 	"net/http/httptest"
+	"slices"
 	"testing"
 
 	"connectrpc.com/connect"
@@ -146,5 +147,76 @@ func TestAnEditedBoardPacksItsLayersAgain(t *testing.T) {
 	}))
 	if _, rt := boardLayers(t, edited, snapAt(t, edited), layers...); sources(rt, "packedlayer")["built"] != len(layers) {
 		t.Errorf("an edited board's layers came from %v, want all built", sources(rt, "packedlayer"))
+	}
+}
+
+// first_layers answers the rows, the stack and the shown chunks in one answer (agni issue 2016), so
+// a viewer opening a board makes one request. A layer the choice hides is not packed.
+func TestFirstLayersAnswerRowsAndShownChunksAtOnce(t *testing.T) {
+	srv := serving(t, gatewayEngine(t, nil, "", nil))
+	snap := snapAt(t, srv)
+	c := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL)
+	first := func(f *webapi.FirstLayers) (*webapi.GetSheetResponse, *webapi.RequestTiming) {
+		return timed(t, c.GetSheet, &webapi.GetSheetRequest{Snapshot: snap, Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED, FirstLayers: f})
+	}
+	resp, _ := first(&webapi.FirstLayers{})
+	if len(resp.GetBoardLayers()) == 0 || resp.GetPacked() != nil || len(resp.GetLayerSheets()) == 0 {
+		t.Fatalf("first_layers answered %d rows, packed %v and %d chunks, want rows and chunks", len(resp.GetBoardLayers()), resp.GetPacked() != nil, len(resp.GetLayerSheets()))
+	}
+	// own lists the rows that hold their own chunk and draw something.
+	var own []string
+	for _, r := range resp.GetBoardLayers() {
+		switch r.GetKind() {
+		case "pours", "zones", "edge":
+		default:
+			own = append(own, r.GetName())
+		}
+	}
+	if len(own) < 2 {
+		t.Fatalf("the board has %d rows of its own, want two", len(own))
+	}
+	got := map[string]bool{}
+	for _, s := range resp.GetLayerSheets() {
+		got[s.GetLayer()] = true
+	}
+	byDefault := 0
+	for _, r := range resp.GetBoardLayers() {
+		if r.GetHiddenByDefault() {
+			byDefault++
+		}
+	}
+	if byDefault == 0 {
+		t.Fatal("no row is hidden by default, so the default answer proves nothing")
+	}
+	for _, r := range resp.GetBoardLayers() {
+		if l := r.GetName(); slices.Contains(own, l) && !r.GetHiddenByDefault() && !got[l] {
+			t.Errorf("the default answer has no %s chunk, from %v", l, got)
+		}
+		if r.GetHiddenByDefault() && got[r.GetName()] {
+			t.Errorf("the default answer sent %s, which opens hidden", r.GetName())
+		}
+	}
+	// A choice that hides a row the default showed, and shows the rows the default hid, packs only
+	// the rows never asked for.
+	var shown, hiddenFirst []string
+	for _, r := range resp.GetBoardLayers() {
+		if !slices.Contains(own, r.GetName()) {
+			continue
+		}
+		if r.GetHiddenByDefault() {
+			hiddenFirst = append(hiddenFirst, r.GetName())
+		} else {
+			shown = append(shown, r.GetName())
+		}
+	}
+	drop := shown[len(shown)-1]
+	resp, rt := first(&webapi.FirstLayers{Chosen: true, Hidden: []string{drop}})
+	for _, s := range resp.GetLayerSheets() {
+		if s.GetLayer() == drop {
+			t.Errorf("a choice hiding %s still sent its chunk", drop)
+		}
+	}
+	if got := sources(rt, "packedlayer"); got["built"] != len(hiddenFirst) {
+		t.Errorf("the second open's chunks came from %v, want %d built (%v) and the rest kept", got, len(hiddenFirst), hiddenFirst)
 	}
 }

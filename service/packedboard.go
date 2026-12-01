@@ -17,8 +17,9 @@ import (
 // added each row's thickness and the board's stack (agni 1603). Version 5 added the stack's drill
 // spans, outline and colours (agni 1593).
 // Version 6 added each body's class and colour, and the board look (agni 1653). Version 7 kept a
-// board's layers one at a time, with their runs (agni 2010).
-const packedBoardVersion = "7"
+// board's layers one at a time, with their runs (agni 2010). Version 8 marked the rows a viewer
+// opens hidden (agni issue 2016).
+const packedBoardVersion = "8"
 
 var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.GetSheetResponse{} }}
 
@@ -61,6 +62,21 @@ func (s *DesignViewService) packedBoardRows(ctx context.Context, snap Snap) (*we
 			BoardStack:  render.BoardStack(b, style, s.boardPartClasses(ctx, snap)),
 		}, nil
 	})
+}
+
+// packedBoardFirst answers GetSheet's first_layers for the board: its rows, its stack and the chunks
+// the viewer shows first, in one answer (agni issue 2016). It saves the viewer a round trip between
+// asking for the rows and asking for the chunks they show. render.FirstChunks picks the chunks.
+func (s *DesignViewService) packedBoardFirst(ctx context.Context, snap Snap, first *webapi.FirstLayers) (*webapi.GetSheetResponse, error) {
+	rows, err := s.packedBoardRows(ctx, snap)
+	if err != nil {
+		return nil, err
+	}
+	chunks, err := s.packedBoardLayers(ctx, snap, render.FirstChunks(rows.GetBoardLayers(), first.GetChosen(), first.GetHidden()))
+	if err != nil {
+		return nil, err
+	}
+	return &webapi.GetSheetResponse{BoardLayers: rows.GetBoardLayers(), BoardStack: rows.GetBoardStack(), LayerSheets: chunks}, nil
 }
 
 // packedBoardLayers answers GetSheet for the board's named layers, one chunk each (agni issue 2010).

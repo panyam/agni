@@ -325,6 +325,10 @@ message BoardLayerRow {
   // "thickness unknown" when the stack names the layer and gives no thickness (agni 1603). It is ""
   // when no stack row names the layer, as for Edge, Through and Zones, or a board with no stack.
   string thickness = 7;
+  // hidden_by_default says a viewer opens the board with this row hidden until the reader chooses
+  // which rows to show (agni issue 2016). Today it marks the fab rows, whose text covers the copper
+  // on a dense board (agni 1486).
+  bool hidden_by_default = 8;
 }
 
 // BoardStackView is the board's physical layer stack as the viewer's layer list shows it (agni

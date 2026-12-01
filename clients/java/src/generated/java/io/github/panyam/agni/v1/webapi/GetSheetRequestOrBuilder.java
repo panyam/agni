@@ -165,4 +165,46 @@ public interface GetSheetRequestOrBuilder extends
    * @return The layersOnly.
    */
   boolean getLayersOnly();
+
+  /**
+   * <pre>
+   * first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+   * first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+   * the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+   * every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+   * answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+   * schematic sheet and for SVG.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.FirstLayers first_layers = 10 [json_name = "firstLayers"];</code>
+   * @return Whether the firstLayers field is set.
+   */
+  boolean hasFirstLayers();
+  /**
+   * <pre>
+   * first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+   * first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+   * the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+   * every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+   * answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+   * schematic sheet and for SVG.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.FirstLayers first_layers = 10 [json_name = "firstLayers"];</code>
+   * @return The firstLayers.
+   */
+  io.github.panyam.agni.v1.webapi.FirstLayers getFirstLayers();
+  /**
+   * <pre>
+   * first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+   * first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+   * the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+   * every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+   * answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+   * schematic sheet and for SVG.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.FirstLayers first_layers = 10 [json_name = "firstLayers"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.FirstLayersOrBuilder getFirstLayersOrBuilder();
 }

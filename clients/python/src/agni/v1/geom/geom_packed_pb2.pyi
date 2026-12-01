@@ -224,7 +224,7 @@ class PackedLabelRuns(_message.Message):
     def __init__(self, label: _Optional[int] = ..., runs: _Optional[_Iterable[_Union[TextRun, _Mapping]]] = ...) -> None: ...
 
 class BoardLayerRow(_message.Message):
-    __slots__ = ("name", "kind", "side", "color", "svg_selector", "groups", "thickness")
+    __slots__ = ("name", "kind", "side", "color", "svg_selector", "groups", "thickness", "hidden_by_default")
     NAME_FIELD_NUMBER: _ClassVar[int]
     KIND_FIELD_NUMBER: _ClassVar[int]
     SIDE_FIELD_NUMBER: _ClassVar[int]
@@ -232,6 +232,7 @@ class BoardLayerRow(_message.Message):
     SVG_SELECTOR_FIELD_NUMBER: _ClassVar[int]
     GROUPS_FIELD_NUMBER: _ClassVar[int]
     THICKNESS_FIELD_NUMBER: _ClassVar[int]
+    HIDDEN_BY_DEFAULT_FIELD_NUMBER: _ClassVar[int]
     name: str
     kind: str
     side: str
@@ -239,7 +240,8 @@ class BoardLayerRow(_message.Message):
     svg_selector: str
     groups: _containers.RepeatedScalarFieldContainer[int]
     thickness: str
-    def __init__(self, name: _Optional[str] = ..., kind: _Optional[str] = ..., side: _Optional[str] = ..., color: _Optional[str] = ..., svg_selector: _Optional[str] = ..., groups: _Optional[_Iterable[int]] = ..., thickness: _Optional[str] = ...) -> None: ...
+    hidden_by_default: bool
+    def __init__(self, name: _Optional[str] = ..., kind: _Optional[str] = ..., side: _Optional[str] = ..., color: _Optional[str] = ..., svg_selector: _Optional[str] = ..., groups: _Optional[_Iterable[int]] = ..., thickness: _Optional[str] = ..., hidden_by_default: _Optional[bool] = ...) -> None: ...
 
 class BoardStackView(_message.Message):
     __slots__ = ("rows", "summary", "disagrees", "drills", "outline_tris", "units_per_mm", "bodies", "body_color", "default_body_color", "board_look", "total_mm")

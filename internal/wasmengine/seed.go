@@ -75,9 +75,10 @@ func Seed(ctx context.Context, mount, uri string, files []SeedFile, version stri
 		return nil, fmt.Errorf("reading %s for its seed: %w", uri, err)
 	}
 	if snap.Msg.GetTiers().GetBoardRead() {
-		// The viewer asks for a board's rows, then its layers one at a time (agni issue 2010), and a
-		// sheet view or ?layers=all asks for the whole board. A first visit holds the board only as a
-		// placeholder, so the seed keeps all three: the whole board, the rows and every layer.
+		// The viewer opens a board with first_layers, which reads the kept rows and the kept layers
+		// (agni issues 2010 and 2016), and a sheet view asks for the whole board. A first visit holds
+		// the board only as a placeholder, so the seed keeps all three: the whole board, the rows and
+		// every layer.
 		views := webapiconnect.NewDesignViewServiceClient(c, "http://seed")
 		if _, err := views.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap.Msg.GetName(), Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED})); err != nil {
 			return nil, fmt.Errorf("drawing %s's board for its seed: %w", uri, err)

@@ -9948,6 +9948,114 @@ impl<'de> serde::Deserialize<'de> for FileValidation {
         deserializer.deserialize_struct("agni.v1.webapi.FileValidation", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for FirstLayers {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.chosen {
+            len += 1;
+        }
+        if !self.hidden.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.FirstLayers", len)?;
+        if self.chosen {
+            struct_ser.serialize_field("chosen", &self.chosen)?;
+        }
+        if !self.hidden.is_empty() {
+            struct_ser.serialize_field("hidden", &self.hidden)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for FirstLayers {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "chosen",
+            "hidden",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Chosen,
+            Hidden,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "chosen" => Ok(GeneratedField::Chosen),
+                            "hidden" => Ok(GeneratedField::Hidden),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = FirstLayers;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.FirstLayers")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<FirstLayers, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut chosen__ = None;
+                let mut hidden__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Chosen => {
+                            if chosen__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("chosen"));
+                            }
+                            chosen__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Hidden => {
+                            if hidden__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("hidden"));
+                            }
+                            hidden__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(FirstLayers {
+                    chosen: chosen__.unwrap_or_default(),
+                    hidden: hidden__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.FirstLayers", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for GeometryCounts {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -13117,6 +13225,9 @@ impl serde::Serialize for GetSheetRequest {
         if self.layers_only {
             len += 1;
         }
+        if self.first_layers.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.GetSheetRequest", len)?;
         if !self.snapshot.is_empty() {
             struct_ser.serialize_field("snapshot", &self.snapshot)?;
@@ -13143,6 +13254,9 @@ impl serde::Serialize for GetSheetRequest {
         if self.layers_only {
             struct_ser.serialize_field("layersOnly", &self.layers_only)?;
         }
+        if let Some(v) = self.first_layers.as_ref() {
+            struct_ser.serialize_field("firstLayers", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -13161,6 +13275,8 @@ impl<'de> serde::Deserialize<'de> for GetSheetRequest {
             "layers",
             "layers_only",
             "layersOnly",
+            "first_layers",
+            "firstLayers",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -13172,6 +13288,7 @@ impl<'de> serde::Deserialize<'de> for GetSheetRequest {
             Symbols,
             Layers,
             LayersOnly,
+            FirstLayers,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -13200,6 +13317,7 @@ impl<'de> serde::Deserialize<'de> for GetSheetRequest {
                             "symbols" => Ok(GeneratedField::Symbols),
                             "layers" => Ok(GeneratedField::Layers),
                             "layersOnly" | "layers_only" => Ok(GeneratedField::LayersOnly),
+                            "firstLayers" | "first_layers" => Ok(GeneratedField::FirstLayers),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -13226,6 +13344,7 @@ impl<'de> serde::Deserialize<'de> for GetSheetRequest {
                 let mut symbols__ = None;
                 let mut layers__ = None;
                 let mut layers_only__ = None;
+                let mut first_layers__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Snapshot => {
@@ -13270,6 +13389,12 @@ impl<'de> serde::Deserialize<'de> for GetSheetRequest {
                             }
                             layers_only__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::FirstLayers => {
+                            if first_layers__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("firstLayers"));
+                            }
+                            first_layers__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(GetSheetRequest {
@@ -13280,6 +13405,7 @@ impl<'de> serde::Deserialize<'de> for GetSheetRequest {
                     symbols: symbols__.unwrap_or_default(),
                     layers: layers__.unwrap_or_default(),
                     layers_only: layers_only__.unwrap_or_default(),
+                    first_layers: first_layers__,
                 })
             }
         }
