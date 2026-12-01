@@ -22,8 +22,8 @@ type circuitShape struct {
 
 var circuitShapes = []circuitShape{
 	{helper: "check.UnfittedConnectors", source: "core/check/shapes.go", spec: "net.connectors_unfitted", member: "net.connectors_unfitted"},
-	{helper: "check.NothingToProtect", source: "core/check/guards.go", spec: "net.nothing_to_protect"},
-	{helper: "check.PullUpOffBoard", source: "core/check/pullup_scope.go", spec: "pullup_off_board"},
+	{helper: "check.NothingToProtect", source: "core/check/shapes.go", spec: "net.nothing_to_protect", member: "net.nothing_to_protect"},
+	{helper: "check.PullUpOffBoard", source: "core/check/pullup_scope.go", spec: "pullup_off_board", member: "net.pullup_internal_connector"},
 	{helper: "notASupply", source: "stdlib/rules/builtin/supply.go", spec: "not_a_supply"},
 	{helper: "moduleFedOnly", source: "stdlib/rules/builtin/rule_bulk_cap.go", spec: "module_fed_only"},
 	{helper: "check.UnfittedStrapPair", source: "core/check/shapes.go", member: "net.unfitted_strap_pair"},
