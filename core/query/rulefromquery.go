@@ -153,8 +153,14 @@ func RuleFromQuery(fq FindingQuery) (*check.Rule, error) {
 		return nil, err
 	}
 	if fq.Domain != nil {
+		if err := Validate(fq.Domain.Query, fq.vocabulary()); err != nil {
+			return nil, err
+		}
 		if err := fq.checkProjects(fq.Domain.Query, "domain"); err != nil {
 			return nil, err
+		}
+		if strings.TrimSpace(fq.Domain.Witness) == "" {
+			return nil, fmt.Errorf("query: %s: the domain has no witness, so every pass it yields would say nothing", fq.Rule.Name)
 		}
 	}
 	if len(fq.StepDowns) > 0 && fq.Domain == nil {

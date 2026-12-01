@@ -1260,7 +1260,18 @@ type QueryRule struct {
 	//
 	// subject_var already proves this authoring surface can say which projected variable plays which
 	// part. This field generalizes it from one variable to a list, and does nothing more.
-	ContextVars   []*ContextVar `protobuf:"bytes,8,rep,name=context_vars,json=contextVars,proto3" json:"context_vars,omitempty"`
+	ContextVars []*ContextVar `protobuf:"bytes,8,rep,name=context_vars,json=contextVars,proto3" json:"context_vars,omitempty"`
+	// domain declares the rule's considered set, a second goal whose rows are every subject the rule
+	// examined (agni issue 445). Without it the rule reports failures only and states no considered
+	// set. A domain with no witness is refused, since its passes would have nothing to say.
+	Domain *QueryDomain `protobuf:"bytes,9,opt,name=domain,proto3" json:"domain,omitempty"`
+	// tuple_vars are further projected variables that join subject_var to form the verdict's subject
+	// tuple, in the rule's order. Empty for the ordinary one-subject rule.
+	TupleVars []*TupleVar `protobuf:"bytes,10,rep,name=tuple_vars,json=tupleVars,proto3" json:"tuple_vars,omitempty"`
+	// step_downs are the circuit shapes the rule declines to judge, in order (agni issue 1956). A
+	// subject one names answers not-considered with its reason, even when the query says it fails,
+	// and the first that names it gives the reason. They need a domain.
+	StepDowns     []*QueryStepDown `protobuf:"bytes,11,rep,name=step_downs,json=stepDowns,proto3" json:"step_downs,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1351,6 +1362,200 @@ func (x *QueryRule) GetContextVars() []*ContextVar {
 	return nil
 }
 
+func (x *QueryRule) GetDomain() *QueryDomain {
+	if x != nil {
+		return x.Domain
+	}
+	return nil
+}
+
+func (x *QueryRule) GetTupleVars() []*TupleVar {
+	if x != nil {
+		return x.TupleVars
+	}
+	return nil
+}
+
+func (x *QueryRule) GetStepDowns() []*QueryStepDown {
+	if x != nil {
+		return x.StepDowns
+	}
+	return nil
+}
+
+// QueryDomain is a query rule's considered set. query's rows must project the rule's subject, pin
+// and tuple variables. witness is a passing subject's statement, with each {var} replaced from its
+// domain row. evidence, when set, is a third goal whose rows name the entities that prove a pass,
+// through the rule's context_vars.
+type QueryDomain struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Query         *DatalogQuery          `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	Witness       string                 `protobuf:"bytes,2,opt,name=witness,proto3" json:"witness,omitempty"`
+	Evidence      *DatalogQuery          `protobuf:"bytes,3,opt,name=evidence,proto3" json:"evidence,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QueryDomain) Reset() {
+	*x = QueryDomain{}
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QueryDomain) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QueryDomain) ProtoMessage() {}
+
+func (x *QueryDomain) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QueryDomain.ProtoReflect.Descriptor instead.
+func (*QueryDomain) Descriptor() ([]byte, []int) {
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *QueryDomain) GetQuery() *DatalogQuery {
+	if x != nil {
+		return x.Query
+	}
+	return nil
+}
+
+func (x *QueryDomain) GetWitness() string {
+	if x != nil {
+		return x.Witness
+	}
+	return ""
+}
+
+func (x *QueryDomain) GetEvidence() *DatalogQuery {
+	if x != nil {
+		return x.Evidence
+	}
+	return nil
+}
+
+// TupleVar binds one projected variable to an element of the verdict's subject tuple. It is part of
+// what the verdict is, so it carries a kind and no role, unlike a ContextVar.
+type TupleVar struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Var           string                 `protobuf:"bytes,1,opt,name=var,proto3" json:"var,omitempty"`
+	Kind          string                 `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"` // "net" | "component" | "pin" | "signal" | ...
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TupleVar) Reset() {
+	*x = TupleVar{}
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TupleVar) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TupleVar) ProtoMessage() {}
+
+func (x *TupleVar) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TupleVar.ProtoReflect.Descriptor instead.
+func (*TupleVar) Descriptor() ([]byte, []int) {
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *TupleVar) GetVar() string {
+	if x != nil {
+		return x.Var
+	}
+	return ""
+}
+
+func (x *TupleVar) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+// QueryStepDown is one circuit shape a query rule steps down on. query's rows name the subjects in
+// the shape, keyed as the domain's are, and reason is the not-considered verdict's reason, with each
+// {var} replaced from the step-down's row.
+type QueryStepDown struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Query         *DatalogQuery          `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QueryStepDown) Reset() {
+	*x = QueryStepDown{}
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QueryStepDown) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QueryStepDown) ProtoMessage() {}
+
+func (x *QueryStepDown) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QueryStepDown.ProtoReflect.Descriptor instead.
+func (*QueryStepDown) Descriptor() ([]byte, []int) {
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *QueryStepDown) GetQuery() *DatalogQuery {
+	if x != nil {
+		return x.Query
+	}
+	return nil
+}
+
+func (x *QueryStepDown) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
 // ContextVar binds one projected datalog variable to a context entity on every finding the rule
 // emits. `var` is the projected variable (no leading "?"), `kind` its subject kind, and `role` the
 // part it plays in the message.
@@ -1365,7 +1570,7 @@ type ContextVar struct {
 
 func (x *ContextVar) Reset() {
 	*x = ContextVar{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[16]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1377,7 +1582,7 @@ func (x *ContextVar) String() string {
 func (*ContextVar) ProtoMessage() {}
 
 func (x *ContextVar) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[16]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1390,7 +1595,7 @@ func (x *ContextVar) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContextVar.ProtoReflect.Descriptor instead.
 func (*ContextVar) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{16}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ContextVar) GetVar() string {
@@ -1440,7 +1645,7 @@ type DatalogQuery struct {
 
 func (x *DatalogQuery) Reset() {
 	*x = DatalogQuery{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[17]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1452,7 +1657,7 @@ func (x *DatalogQuery) String() string {
 func (*DatalogQuery) ProtoMessage() {}
 
 func (x *DatalogQuery) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[17]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1465,7 +1670,7 @@ func (x *DatalogQuery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatalogQuery.ProtoReflect.Descriptor instead.
 func (*DatalogQuery) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{17}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *DatalogQuery) GetRules() []*DatalogRule {
@@ -1535,7 +1740,7 @@ type DatalogOrder struct {
 
 func (x *DatalogOrder) Reset() {
 	*x = DatalogOrder{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[18]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1547,7 +1752,7 @@ func (x *DatalogOrder) String() string {
 func (*DatalogOrder) ProtoMessage() {}
 
 func (x *DatalogOrder) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[18]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1560,7 +1765,7 @@ func (x *DatalogOrder) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatalogOrder.ProtoReflect.Descriptor instead.
 func (*DatalogOrder) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{18}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *DatalogOrder) GetTerm() *DatalogTerm {
@@ -1593,7 +1798,7 @@ type DatalogRule struct {
 
 func (x *DatalogRule) Reset() {
 	*x = DatalogRule{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[19]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1605,7 +1810,7 @@ func (x *DatalogRule) String() string {
 func (*DatalogRule) ProtoMessage() {}
 
 func (x *DatalogRule) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[19]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1618,7 +1823,7 @@ func (x *DatalogRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatalogRule.ProtoReflect.Descriptor instead.
 func (*DatalogRule) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{19}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *DatalogRule) GetHead() *DatalogAtom {
@@ -1667,7 +1872,7 @@ type DatalogArgType struct {
 
 func (x *DatalogArgType) Reset() {
 	*x = DatalogArgType{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[20]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1679,7 +1884,7 @@ func (x *DatalogArgType) String() string {
 func (*DatalogArgType) ProtoMessage() {}
 
 func (x *DatalogArgType) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[20]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1692,7 +1897,7 @@ func (x *DatalogArgType) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatalogArgType.ProtoReflect.Descriptor instead.
 func (*DatalogArgType) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{20}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *DatalogArgType) GetKind() string {
@@ -1747,7 +1952,7 @@ type DatalogBody struct {
 
 func (x *DatalogBody) Reset() {
 	*x = DatalogBody{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[21]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1759,7 +1964,7 @@ func (x *DatalogBody) String() string {
 func (*DatalogBody) ProtoMessage() {}
 
 func (x *DatalogBody) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[21]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1772,7 +1977,7 @@ func (x *DatalogBody) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatalogBody.ProtoReflect.Descriptor instead.
 func (*DatalogBody) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{21}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *DatalogBody) GetLiterals() []*DatalogLiteral {
@@ -1800,7 +2005,7 @@ type DatalogLiteral struct {
 
 func (x *DatalogLiteral) Reset() {
 	*x = DatalogLiteral{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[22]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1812,7 +2017,7 @@ func (x *DatalogLiteral) String() string {
 func (*DatalogLiteral) ProtoMessage() {}
 
 func (x *DatalogLiteral) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[22]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1825,7 +2030,7 @@ func (x *DatalogLiteral) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatalogLiteral.ProtoReflect.Descriptor instead.
 func (*DatalogLiteral) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{22}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *DatalogLiteral) GetLiteral() isDatalogLiteral_Literal {
@@ -1931,7 +2136,7 @@ type DatalogBodyAggregate struct {
 
 func (x *DatalogBodyAggregate) Reset() {
 	*x = DatalogBodyAggregate{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[23]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1943,7 +2148,7 @@ func (x *DatalogBodyAggregate) String() string {
 func (*DatalogBodyAggregate) ProtoMessage() {}
 
 func (x *DatalogBodyAggregate) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[23]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1956,7 +2161,7 @@ func (x *DatalogBodyAggregate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatalogBodyAggregate.ProtoReflect.Descriptor instead.
 func (*DatalogBodyAggregate) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{23}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *DatalogBodyAggregate) GetResult() string {
@@ -1996,7 +2201,7 @@ type DatalogAtom struct {
 
 func (x *DatalogAtom) Reset() {
 	*x = DatalogAtom{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[24]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2008,7 +2213,7 @@ func (x *DatalogAtom) String() string {
 func (*DatalogAtom) ProtoMessage() {}
 
 func (x *DatalogAtom) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[24]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2021,7 +2226,7 @@ func (x *DatalogAtom) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatalogAtom.ProtoReflect.Descriptor instead.
 func (*DatalogAtom) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{24}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *DatalogAtom) GetRelation() string {
@@ -2058,7 +2263,7 @@ type DatalogCompare struct {
 
 func (x *DatalogCompare) Reset() {
 	*x = DatalogCompare{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[25]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2070,7 +2275,7 @@ func (x *DatalogCompare) String() string {
 func (*DatalogCompare) ProtoMessage() {}
 
 func (x *DatalogCompare) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[25]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2083,7 +2288,7 @@ func (x *DatalogCompare) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatalogCompare.ProtoReflect.Descriptor instead.
 func (*DatalogCompare) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{25}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *DatalogCompare) GetLeft() *DatalogTerm {
@@ -2125,7 +2330,7 @@ type DatalogTerm struct {
 
 func (x *DatalogTerm) Reset() {
 	*x = DatalogTerm{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[26]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2137,7 +2342,7 @@ func (x *DatalogTerm) String() string {
 func (*DatalogTerm) ProtoMessage() {}
 
 func (x *DatalogTerm) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[26]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2150,7 +2355,7 @@ func (x *DatalogTerm) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatalogTerm.ProtoReflect.Descriptor instead.
 func (*DatalogTerm) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{26}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *DatalogTerm) GetTerm() isDatalogTerm_Term {
@@ -2241,7 +2446,7 @@ type DatalogExpr struct {
 
 func (x *DatalogExpr) Reset() {
 	*x = DatalogExpr{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[27]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2253,7 +2458,7 @@ func (x *DatalogExpr) String() string {
 func (*DatalogExpr) ProtoMessage() {}
 
 func (x *DatalogExpr) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[27]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2266,7 +2471,7 @@ func (x *DatalogExpr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatalogExpr.ProtoReflect.Descriptor instead.
 func (*DatalogExpr) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{27}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *DatalogExpr) GetOp() string {
@@ -2316,7 +2521,7 @@ type DatalogValue struct {
 
 func (x *DatalogValue) Reset() {
 	*x = DatalogValue{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[28]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2328,7 +2533,7 @@ func (x *DatalogValue) String() string {
 func (*DatalogValue) ProtoMessage() {}
 
 func (x *DatalogValue) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[28]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2341,7 +2546,7 @@ func (x *DatalogValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatalogValue.ProtoReflect.Descriptor instead.
 func (*DatalogValue) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{28}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *DatalogValue) GetS() string {
@@ -2385,7 +2590,7 @@ type DatalogAggregate struct {
 
 func (x *DatalogAggregate) Reset() {
 	*x = DatalogAggregate{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[29]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2397,7 +2602,7 @@ func (x *DatalogAggregate) String() string {
 func (*DatalogAggregate) ProtoMessage() {}
 
 func (x *DatalogAggregate) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[29]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2410,7 +2615,7 @@ func (x *DatalogAggregate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatalogAggregate.ProtoReflect.Descriptor instead.
 func (*DatalogAggregate) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{29}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *DatalogAggregate) GetFunc() string {
@@ -2469,7 +2674,7 @@ type ProfileDef struct {
 
 func (x *ProfileDef) Reset() {
 	*x = ProfileDef{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[30]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2481,7 +2686,7 @@ func (x *ProfileDef) String() string {
 func (*ProfileDef) ProtoMessage() {}
 
 func (x *ProfileDef) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[30]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2494,7 +2699,7 @@ func (x *ProfileDef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProfileDef.ProtoReflect.Descriptor instead.
 func (*ProfileDef) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{30}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ProfileDef) GetName() string {
@@ -2558,7 +2763,7 @@ type ProfileHost struct {
 
 func (x *ProfileHost) Reset() {
 	*x = ProfileHost{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[31]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2570,7 +2775,7 @@ func (x *ProfileHost) String() string {
 func (*ProfileHost) ProtoMessage() {}
 
 func (x *ProfileHost) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[31]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2583,7 +2788,7 @@ func (x *ProfileHost) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProfileHost.ProtoReflect.Descriptor instead.
 func (*ProfileHost) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{31}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ProfileHost) GetAttr() string {
@@ -2623,7 +2828,7 @@ type ProfileNamingMap struct {
 
 func (x *ProfileNamingMap) Reset() {
 	*x = ProfileNamingMap{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[32]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2635,7 +2840,7 @@ func (x *ProfileNamingMap) String() string {
 func (*ProfileNamingMap) ProtoMessage() {}
 
 func (x *ProfileNamingMap) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[32]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2648,7 +2853,7 @@ func (x *ProfileNamingMap) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProfileNamingMap.ProtoReflect.Descriptor instead.
 func (*ProfileNamingMap) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{32}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ProfileNamingMap) GetOverride() string {
@@ -2688,7 +2893,7 @@ type ProfileSignal struct {
 
 func (x *ProfileSignal) Reset() {
 	*x = ProfileSignal{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[33]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2700,7 +2905,7 @@ func (x *ProfileSignal) String() string {
 func (*ProfileSignal) ProtoMessage() {}
 
 func (x *ProfileSignal) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[33]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2713,7 +2918,7 @@ func (x *ProfileSignal) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProfileSignal.ProtoReflect.Descriptor instead.
 func (*ProfileSignal) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{33}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ProfileSignal) GetName() string {
@@ -2778,7 +2983,7 @@ type ProfileRequirement struct {
 
 func (x *ProfileRequirement) Reset() {
 	*x = ProfileRequirement{}
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[34]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2790,7 +2995,7 @@ func (x *ProfileRequirement) String() string {
 func (*ProfileRequirement) ProtoMessage() {}
 
 func (x *ProfileRequirement) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[34]
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2803,7 +3008,7 @@ func (x *ProfileRequirement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProfileRequirement.ProtoReflect.Descriptor instead.
 func (*ProfileRequirement) Descriptor() ([]byte, []int) {
-	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{34}
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ProfileRequirement) GetType() string {
@@ -2901,7 +3106,7 @@ const file_agni_v1_checks_ruledef_proto_rawDesc = "" +
 	"\apattern\x18\x02 \x01(\tR\apattern\"R\n" +
 	"\fSpecExistsIn\x12\x12\n" +
 	"\x04over\x18\x01 \x01(\tR\x04over\x12.\n" +
-	"\x05where\x18\x02 \x01(\v2\x18.agni.v1.checks.SpecExprR\x05where\"\xb7\x02\n" +
+	"\x05where\x18\x02 \x01(\v2\x18.agni.v1.checks.SpecExprR\x05where\"\xe3\x03\n" +
 	"\tQueryRule\x12,\n" +
 	"\x04meta\x18\x01 \x01(\v2\x18.agni.v1.checks.RuleMetaR\x04meta\x122\n" +
 	"\x05query\x18\x02 \x01(\v2\x1c.agni.v1.checks.DatalogQueryR\x05query\x12\x12\n" +
@@ -2911,7 +3116,23 @@ const file_agni_v1_checks_ruledef_proto_rawDesc = "" +
 	"\apin_var\x18\x05 \x01(\tR\x06pinVar\x12\x18\n" +
 	"\amessage\x18\x06 \x01(\tR\amessage\x12!\n" +
 	"\fparam_symbol\x18\a \x01(\tR\vparamSymbol\x12=\n" +
-	"\fcontext_vars\x18\b \x03(\v2\x1a.agni.v1.checks.ContextVarR\vcontextVars\"F\n" +
+	"\fcontext_vars\x18\b \x03(\v2\x1a.agni.v1.checks.ContextVarR\vcontextVars\x123\n" +
+	"\x06domain\x18\t \x01(\v2\x1b.agni.v1.checks.QueryDomainR\x06domain\x127\n" +
+	"\n" +
+	"tuple_vars\x18\n" +
+	" \x03(\v2\x18.agni.v1.checks.TupleVarR\ttupleVars\x12<\n" +
+	"\n" +
+	"step_downs\x18\v \x03(\v2\x1d.agni.v1.checks.QueryStepDownR\tstepDowns\"\x95\x01\n" +
+	"\vQueryDomain\x122\n" +
+	"\x05query\x18\x01 \x01(\v2\x1c.agni.v1.checks.DatalogQueryR\x05query\x12\x18\n" +
+	"\awitness\x18\x02 \x01(\tR\awitness\x128\n" +
+	"\bevidence\x18\x03 \x01(\v2\x1c.agni.v1.checks.DatalogQueryR\bevidence\"0\n" +
+	"\bTupleVar\x12\x10\n" +
+	"\x03var\x18\x01 \x01(\tR\x03var\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\"[\n" +
+	"\rQueryStepDown\x122\n" +
+	"\x05query\x18\x01 \x01(\v2\x1c.agni.v1.checks.DatalogQueryR\x05query\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\"F\n" +
 	"\n" +
 	"ContextVar\x12\x10\n" +
 	"\x03var\x18\x01 \x01(\tR\x03var\x12\x12\n" +
@@ -3029,7 +3250,7 @@ func file_agni_v1_checks_ruledef_proto_rawDescGZIP() []byte {
 	return file_agni_v1_checks_ruledef_proto_rawDescData
 }
 
-var file_agni_v1_checks_ruledef_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
+var file_agni_v1_checks_ruledef_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
 var file_agni_v1_checks_ruledef_proto_goTypes = []any{
 	(*RuleDeck)(nil),             // 0: agni.v1.checks.RuleDeck
 	(*RuleDef)(nil),              // 1: agni.v1.checks.RuleDef
@@ -3047,39 +3268,42 @@ var file_agni_v1_checks_ruledef_proto_goTypes = []any{
 	(*SpecMatch)(nil),            // 13: agni.v1.checks.SpecMatch
 	(*SpecExistsIn)(nil),         // 14: agni.v1.checks.SpecExistsIn
 	(*QueryRule)(nil),            // 15: agni.v1.checks.QueryRule
-	(*ContextVar)(nil),           // 16: agni.v1.checks.ContextVar
-	(*DatalogQuery)(nil),         // 17: agni.v1.checks.DatalogQuery
-	(*DatalogOrder)(nil),         // 18: agni.v1.checks.DatalogOrder
-	(*DatalogRule)(nil),          // 19: agni.v1.checks.DatalogRule
-	(*DatalogArgType)(nil),       // 20: agni.v1.checks.DatalogArgType
-	(*DatalogBody)(nil),          // 21: agni.v1.checks.DatalogBody
-	(*DatalogLiteral)(nil),       // 22: agni.v1.checks.DatalogLiteral
-	(*DatalogBodyAggregate)(nil), // 23: agni.v1.checks.DatalogBodyAggregate
-	(*DatalogAtom)(nil),          // 24: agni.v1.checks.DatalogAtom
-	(*DatalogCompare)(nil),       // 25: agni.v1.checks.DatalogCompare
-	(*DatalogTerm)(nil),          // 26: agni.v1.checks.DatalogTerm
-	(*DatalogExpr)(nil),          // 27: agni.v1.checks.DatalogExpr
-	(*DatalogValue)(nil),         // 28: agni.v1.checks.DatalogValue
-	(*DatalogAggregate)(nil),     // 29: agni.v1.checks.DatalogAggregate
-	(*ProfileDef)(nil),           // 30: agni.v1.checks.ProfileDef
-	(*ProfileHost)(nil),          // 31: agni.v1.checks.ProfileHost
-	(*ProfileNamingMap)(nil),     // 32: agni.v1.checks.ProfileNamingMap
-	(*ProfileSignal)(nil),        // 33: agni.v1.checks.ProfileSignal
-	(*ProfileRequirement)(nil),   // 34: agni.v1.checks.ProfileRequirement
-	nil,                          // 35: agni.v1.checks.RuleMeta.TagsEntry
-	nil,                          // 36: agni.v1.checks.SpecBody.LetEntry
-	nil,                          // 37: agni.v1.checks.ProfileNamingMap.SuffixesEntry
-	nil,                          // 38: agni.v1.checks.ProfileRequirement.ParamsEntry
+	(*QueryDomain)(nil),          // 16: agni.v1.checks.QueryDomain
+	(*TupleVar)(nil),             // 17: agni.v1.checks.TupleVar
+	(*QueryStepDown)(nil),        // 18: agni.v1.checks.QueryStepDown
+	(*ContextVar)(nil),           // 19: agni.v1.checks.ContextVar
+	(*DatalogQuery)(nil),         // 20: agni.v1.checks.DatalogQuery
+	(*DatalogOrder)(nil),         // 21: agni.v1.checks.DatalogOrder
+	(*DatalogRule)(nil),          // 22: agni.v1.checks.DatalogRule
+	(*DatalogArgType)(nil),       // 23: agni.v1.checks.DatalogArgType
+	(*DatalogBody)(nil),          // 24: agni.v1.checks.DatalogBody
+	(*DatalogLiteral)(nil),       // 25: agni.v1.checks.DatalogLiteral
+	(*DatalogBodyAggregate)(nil), // 26: agni.v1.checks.DatalogBodyAggregate
+	(*DatalogAtom)(nil),          // 27: agni.v1.checks.DatalogAtom
+	(*DatalogCompare)(nil),       // 28: agni.v1.checks.DatalogCompare
+	(*DatalogTerm)(nil),          // 29: agni.v1.checks.DatalogTerm
+	(*DatalogExpr)(nil),          // 30: agni.v1.checks.DatalogExpr
+	(*DatalogValue)(nil),         // 31: agni.v1.checks.DatalogValue
+	(*DatalogAggregate)(nil),     // 32: agni.v1.checks.DatalogAggregate
+	(*ProfileDef)(nil),           // 33: agni.v1.checks.ProfileDef
+	(*ProfileHost)(nil),          // 34: agni.v1.checks.ProfileHost
+	(*ProfileNamingMap)(nil),     // 35: agni.v1.checks.ProfileNamingMap
+	(*ProfileSignal)(nil),        // 36: agni.v1.checks.ProfileSignal
+	(*ProfileRequirement)(nil),   // 37: agni.v1.checks.ProfileRequirement
+	nil,                          // 38: agni.v1.checks.RuleMeta.TagsEntry
+	nil,                          // 39: agni.v1.checks.SpecBody.LetEntry
+	nil,                          // 40: agni.v1.checks.ProfileNamingMap.SuffixesEntry
+	nil,                          // 41: agni.v1.checks.ProfileRequirement.ParamsEntry
 }
 var file_agni_v1_checks_ruledef_proto_depIdxs = []int32{
 	1,  // 0: agni.v1.checks.RuleDeck.rules:type_name -> agni.v1.checks.RuleDef
 	3,  // 1: agni.v1.checks.RuleDef.spec:type_name -> agni.v1.checks.SpecRule
 	15, // 2: agni.v1.checks.RuleDef.query:type_name -> agni.v1.checks.QueryRule
-	30, // 3: agni.v1.checks.RuleDef.profile:type_name -> agni.v1.checks.ProfileDef
-	35, // 4: agni.v1.checks.RuleMeta.tags:type_name -> agni.v1.checks.RuleMeta.TagsEntry
+	33, // 3: agni.v1.checks.RuleDef.profile:type_name -> agni.v1.checks.ProfileDef
+	38, // 4: agni.v1.checks.RuleMeta.tags:type_name -> agni.v1.checks.RuleMeta.TagsEntry
 	2,  // 5: agni.v1.checks.SpecRule.meta:type_name -> agni.v1.checks.RuleMeta
 	4,  // 6: agni.v1.checks.SpecRule.body:type_name -> agni.v1.checks.SpecBody
-	36, // 7: agni.v1.checks.SpecBody.let:type_name -> agni.v1.checks.SpecBody.LetEntry
+	39, // 7: agni.v1.checks.SpecBody.let:type_name -> agni.v1.checks.SpecBody.LetEntry
 	9,  // 8: agni.v1.checks.SpecBody.where:type_name -> agni.v1.checks.SpecExpr
 	9,  // 9: agni.v1.checks.SpecBody.scope:type_name -> agni.v1.checks.SpecExpr
 	6,  // 10: agni.v1.checks.SpecTerm.lit:type_name -> agni.v1.checks.SpecLit
@@ -3102,45 +3326,51 @@ var file_agni_v1_checks_ruledef_proto_depIdxs = []int32{
 	5,  // 27: agni.v1.checks.SpecMatch.t:type_name -> agni.v1.checks.SpecTerm
 	9,  // 28: agni.v1.checks.SpecExistsIn.where:type_name -> agni.v1.checks.SpecExpr
 	2,  // 29: agni.v1.checks.QueryRule.meta:type_name -> agni.v1.checks.RuleMeta
-	17, // 30: agni.v1.checks.QueryRule.query:type_name -> agni.v1.checks.DatalogQuery
-	16, // 31: agni.v1.checks.QueryRule.context_vars:type_name -> agni.v1.checks.ContextVar
-	19, // 32: agni.v1.checks.DatalogQuery.rules:type_name -> agni.v1.checks.DatalogRule
-	21, // 33: agni.v1.checks.DatalogQuery.goal:type_name -> agni.v1.checks.DatalogBody
-	26, // 34: agni.v1.checks.DatalogQuery.select:type_name -> agni.v1.checks.DatalogTerm
-	25, // 35: agni.v1.checks.DatalogQuery.having:type_name -> agni.v1.checks.DatalogCompare
-	18, // 36: agni.v1.checks.DatalogQuery.order_by:type_name -> agni.v1.checks.DatalogOrder
-	28, // 37: agni.v1.checks.DatalogQuery.after:type_name -> agni.v1.checks.DatalogValue
-	26, // 38: agni.v1.checks.DatalogOrder.term:type_name -> agni.v1.checks.DatalogTerm
-	24, // 39: agni.v1.checks.DatalogRule.head:type_name -> agni.v1.checks.DatalogAtom
-	21, // 40: agni.v1.checks.DatalogRule.body:type_name -> agni.v1.checks.DatalogBody
-	20, // 41: agni.v1.checks.DatalogRule.head_types:type_name -> agni.v1.checks.DatalogArgType
-	22, // 42: agni.v1.checks.DatalogBody.literals:type_name -> agni.v1.checks.DatalogLiteral
-	24, // 43: agni.v1.checks.DatalogLiteral.pos:type_name -> agni.v1.checks.DatalogAtom
-	24, // 44: agni.v1.checks.DatalogLiteral.neg:type_name -> agni.v1.checks.DatalogAtom
-	25, // 45: agni.v1.checks.DatalogLiteral.compare:type_name -> agni.v1.checks.DatalogCompare
-	23, // 46: agni.v1.checks.DatalogLiteral.agg:type_name -> agni.v1.checks.DatalogBodyAggregate
-	21, // 47: agni.v1.checks.DatalogLiteral.opt:type_name -> agni.v1.checks.DatalogBody
-	29, // 48: agni.v1.checks.DatalogBodyAggregate.agg:type_name -> agni.v1.checks.DatalogAggregate
-	21, // 49: agni.v1.checks.DatalogBodyAggregate.body:type_name -> agni.v1.checks.DatalogBody
-	26, // 50: agni.v1.checks.DatalogAtom.args:type_name -> agni.v1.checks.DatalogTerm
-	26, // 51: agni.v1.checks.DatalogCompare.left:type_name -> agni.v1.checks.DatalogTerm
-	26, // 52: agni.v1.checks.DatalogCompare.right:type_name -> agni.v1.checks.DatalogTerm
-	28, // 53: agni.v1.checks.DatalogTerm.constant:type_name -> agni.v1.checks.DatalogValue
-	29, // 54: agni.v1.checks.DatalogTerm.agg:type_name -> agni.v1.checks.DatalogAggregate
-	27, // 55: agni.v1.checks.DatalogTerm.expr:type_name -> agni.v1.checks.DatalogExpr
-	26, // 56: agni.v1.checks.DatalogExpr.args:type_name -> agni.v1.checks.DatalogTerm
-	33, // 57: agni.v1.checks.ProfileDef.signals:type_name -> agni.v1.checks.ProfileSignal
-	34, // 58: agni.v1.checks.ProfileDef.requirements:type_name -> agni.v1.checks.ProfileRequirement
-	31, // 59: agni.v1.checks.ProfileDef.host:type_name -> agni.v1.checks.ProfileHost
-	33, // 60: agni.v1.checks.ProfileDef.excludes:type_name -> agni.v1.checks.ProfileSignal
-	37, // 61: agni.v1.checks.ProfileNamingMap.suffixes:type_name -> agni.v1.checks.ProfileNamingMap.SuffixesEntry
-	38, // 62: agni.v1.checks.ProfileRequirement.params:type_name -> agni.v1.checks.ProfileRequirement.ParamsEntry
-	5,  // 63: agni.v1.checks.SpecBody.LetEntry.value:type_name -> agni.v1.checks.SpecTerm
-	64, // [64:64] is the sub-list for method output_type
-	64, // [64:64] is the sub-list for method input_type
-	64, // [64:64] is the sub-list for extension type_name
-	64, // [64:64] is the sub-list for extension extendee
-	0,  // [0:64] is the sub-list for field type_name
+	20, // 30: agni.v1.checks.QueryRule.query:type_name -> agni.v1.checks.DatalogQuery
+	19, // 31: agni.v1.checks.QueryRule.context_vars:type_name -> agni.v1.checks.ContextVar
+	16, // 32: agni.v1.checks.QueryRule.domain:type_name -> agni.v1.checks.QueryDomain
+	17, // 33: agni.v1.checks.QueryRule.tuple_vars:type_name -> agni.v1.checks.TupleVar
+	18, // 34: agni.v1.checks.QueryRule.step_downs:type_name -> agni.v1.checks.QueryStepDown
+	20, // 35: agni.v1.checks.QueryDomain.query:type_name -> agni.v1.checks.DatalogQuery
+	20, // 36: agni.v1.checks.QueryDomain.evidence:type_name -> agni.v1.checks.DatalogQuery
+	20, // 37: agni.v1.checks.QueryStepDown.query:type_name -> agni.v1.checks.DatalogQuery
+	22, // 38: agni.v1.checks.DatalogQuery.rules:type_name -> agni.v1.checks.DatalogRule
+	24, // 39: agni.v1.checks.DatalogQuery.goal:type_name -> agni.v1.checks.DatalogBody
+	29, // 40: agni.v1.checks.DatalogQuery.select:type_name -> agni.v1.checks.DatalogTerm
+	28, // 41: agni.v1.checks.DatalogQuery.having:type_name -> agni.v1.checks.DatalogCompare
+	21, // 42: agni.v1.checks.DatalogQuery.order_by:type_name -> agni.v1.checks.DatalogOrder
+	31, // 43: agni.v1.checks.DatalogQuery.after:type_name -> agni.v1.checks.DatalogValue
+	29, // 44: agni.v1.checks.DatalogOrder.term:type_name -> agni.v1.checks.DatalogTerm
+	27, // 45: agni.v1.checks.DatalogRule.head:type_name -> agni.v1.checks.DatalogAtom
+	24, // 46: agni.v1.checks.DatalogRule.body:type_name -> agni.v1.checks.DatalogBody
+	23, // 47: agni.v1.checks.DatalogRule.head_types:type_name -> agni.v1.checks.DatalogArgType
+	25, // 48: agni.v1.checks.DatalogBody.literals:type_name -> agni.v1.checks.DatalogLiteral
+	27, // 49: agni.v1.checks.DatalogLiteral.pos:type_name -> agni.v1.checks.DatalogAtom
+	27, // 50: agni.v1.checks.DatalogLiteral.neg:type_name -> agni.v1.checks.DatalogAtom
+	28, // 51: agni.v1.checks.DatalogLiteral.compare:type_name -> agni.v1.checks.DatalogCompare
+	26, // 52: agni.v1.checks.DatalogLiteral.agg:type_name -> agni.v1.checks.DatalogBodyAggregate
+	24, // 53: agni.v1.checks.DatalogLiteral.opt:type_name -> agni.v1.checks.DatalogBody
+	32, // 54: agni.v1.checks.DatalogBodyAggregate.agg:type_name -> agni.v1.checks.DatalogAggregate
+	24, // 55: agni.v1.checks.DatalogBodyAggregate.body:type_name -> agni.v1.checks.DatalogBody
+	29, // 56: agni.v1.checks.DatalogAtom.args:type_name -> agni.v1.checks.DatalogTerm
+	29, // 57: agni.v1.checks.DatalogCompare.left:type_name -> agni.v1.checks.DatalogTerm
+	29, // 58: agni.v1.checks.DatalogCompare.right:type_name -> agni.v1.checks.DatalogTerm
+	31, // 59: agni.v1.checks.DatalogTerm.constant:type_name -> agni.v1.checks.DatalogValue
+	32, // 60: agni.v1.checks.DatalogTerm.agg:type_name -> agni.v1.checks.DatalogAggregate
+	30, // 61: agni.v1.checks.DatalogTerm.expr:type_name -> agni.v1.checks.DatalogExpr
+	29, // 62: agni.v1.checks.DatalogExpr.args:type_name -> agni.v1.checks.DatalogTerm
+	36, // 63: agni.v1.checks.ProfileDef.signals:type_name -> agni.v1.checks.ProfileSignal
+	37, // 64: agni.v1.checks.ProfileDef.requirements:type_name -> agni.v1.checks.ProfileRequirement
+	34, // 65: agni.v1.checks.ProfileDef.host:type_name -> agni.v1.checks.ProfileHost
+	36, // 66: agni.v1.checks.ProfileDef.excludes:type_name -> agni.v1.checks.ProfileSignal
+	40, // 67: agni.v1.checks.ProfileNamingMap.suffixes:type_name -> agni.v1.checks.ProfileNamingMap.SuffixesEntry
+	41, // 68: agni.v1.checks.ProfileRequirement.params:type_name -> agni.v1.checks.ProfileRequirement.ParamsEntry
+	5,  // 69: agni.v1.checks.SpecBody.LetEntry.value:type_name -> agni.v1.checks.SpecTerm
+	70, // [70:70] is the sub-list for method output_type
+	70, // [70:70] is the sub-list for method input_type
+	70, // [70:70] is the sub-list for extension type_name
+	70, // [70:70] is the sub-list for extension extendee
+	0,  // [0:70] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_checks_ruledef_proto_init() }
@@ -3175,27 +3405,27 @@ func file_agni_v1_checks_ruledef_proto_init() {
 		(*SpecExpr_ExistsIn)(nil),
 		(*SpecExpr_IsTrue)(nil),
 	}
-	file_agni_v1_checks_ruledef_proto_msgTypes[22].OneofWrappers = []any{
+	file_agni_v1_checks_ruledef_proto_msgTypes[25].OneofWrappers = []any{
 		(*DatalogLiteral_Pos)(nil),
 		(*DatalogLiteral_Neg)(nil),
 		(*DatalogLiteral_Compare)(nil),
 		(*DatalogLiteral_Agg)(nil),
 		(*DatalogLiteral_Opt)(nil),
 	}
-	file_agni_v1_checks_ruledef_proto_msgTypes[26].OneofWrappers = []any{
+	file_agni_v1_checks_ruledef_proto_msgTypes[29].OneofWrappers = []any{
 		(*DatalogTerm_Var)(nil),
 		(*DatalogTerm_Constant)(nil),
 		(*DatalogTerm_Agg)(nil),
 		(*DatalogTerm_Expr)(nil),
 	}
-	file_agni_v1_checks_ruledef_proto_msgTypes[28].OneofWrappers = []any{}
+	file_agni_v1_checks_ruledef_proto_msgTypes[31].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_checks_ruledef_proto_rawDesc), len(file_agni_v1_checks_ruledef_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   39,
+			NumMessages:   42,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -1254,6 +1254,53 @@ pub struct QueryRule {
     /// part. This field generalizes it from one variable to a list, and does nothing more.
     #[prost(message, repeated, tag="8")]
     pub context_vars: ::prost::alloc::vec::Vec<ContextVar>,
+    /// domain declares the rule's considered set, a second goal whose rows are every subject the rule
+    /// examined (agni issue 445). Without it the rule reports failures only and states no considered
+    /// set. A domain with no witness is refused, since its passes would have nothing to say.
+    #[prost(message, optional, tag="9")]
+    pub domain: ::core::option::Option<QueryDomain>,
+    /// tuple_vars are further projected variables that join subject_var to form the verdict's subject
+    /// tuple, in the rule's order. Empty for the ordinary one-subject rule.
+    #[prost(message, repeated, tag="10")]
+    pub tuple_vars: ::prost::alloc::vec::Vec<TupleVar>,
+    /// step_downs are the circuit shapes the rule declines to judge, in order (agni issue 1956). A
+    /// subject one names answers not-considered with its reason, even when the query says it fails,
+    /// and the first that names it gives the reason. They need a domain.
+    #[prost(message, repeated, tag="11")]
+    pub step_downs: ::prost::alloc::vec::Vec<QueryStepDown>,
+}
+/// QueryDomain is a query rule's considered set. query's rows must project the rule's subject, pin
+/// and tuple variables. witness is a passing subject's statement, with each {var} replaced from its
+/// domain row. evidence, when set, is a third goal whose rows name the entities that prove a pass,
+/// through the rule's context_vars.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct QueryDomain {
+    #[prost(message, optional, tag="1")]
+    pub query: ::core::option::Option<DatalogQuery>,
+    #[prost(string, tag="2")]
+    pub witness: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub evidence: ::core::option::Option<DatalogQuery>,
+}
+/// TupleVar binds one projected variable to an element of the verdict's subject tuple. It is part of
+/// what the verdict is, so it carries a kind and no role, unlike a ContextVar.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TupleVar {
+    #[prost(string, tag="1")]
+    pub var: ::prost::alloc::string::String,
+    /// "net" | "component" | "pin" | "signal" | ...
+    #[prost(string, tag="2")]
+    pub kind: ::prost::alloc::string::String,
+}
+/// QueryStepDown is one circuit shape a query rule steps down on. query's rows name the subjects in
+/// the shape, keyed as the domain's are, and reason is the not-considered verdict's reason, with each
+/// {var} replaced from the step-down's row.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct QueryStepDown {
+    #[prost(message, optional, tag="1")]
+    pub query: ::core::option::Option<DatalogQuery>,
+    #[prost(string, tag="2")]
+    pub reason: ::prost::alloc::string::String,
 }
 /// ContextVar binds one projected datalog variable to a context entity on every finding the rule
 /// emits. `var` is the projected variable (no leading "?"), `kind` its subject kind, and `role` the

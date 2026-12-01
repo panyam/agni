@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/checks/ruledef.proto.
  */
 export const file_agni_v1_checks_ruledef: GenFile = /*@__PURE__*/
-  fileDesc("ChxhZ25pL3YxL2NoZWNrcy9ydWxlZGVmLnByb3RvEg5hZ25pLnYxLmNoZWNrcyJQCghSdWxlRGVjaxIMCgRuYW1lGAEgASgJEg4KBnNvdXJjZRgCIAEoCRImCgVydWxlcxgDIAMoCzIXLmFnbmkudjEuY2hlY2tzLlJ1bGVEZWYilgEKB1J1bGVEZWYSKAoEc3BlYxgBIAEoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNSdWxlSAASKgoFcXVlcnkYAiABKAsyGS5hZ25pLnYxLmNoZWNrcy5RdWVyeVJ1bGVIABItCgdwcm9maWxlGAMgASgLMhouYWduaS52MS5jaGVja3MuUHJvZmlsZURlZkgAQgYKBGJvZHki/wEKCFJ1bGVNZXRhEgwKBG5hbWUYASABKAkSEAoIc2V2ZXJpdHkYAiABKAkSDwoHc3VtbWFyeRgDIAEoCRIOCgZpbXBhY3QYBCABKAkSDgoGZGV0YWlsGAUgASgJEjAKBHRhZ3MYBiADKAsyIi5hZ25pLnYxLmNoZWNrcy5SdWxlTWV0YS5UYWdzRW50cnkSFgoOb3B0aW9uYWxfcmVhZHMYByADKAkSGwoTcmVxdWlyZXNfY2FwYWJpbGl0eRgIIAMoCRIOCgZyZW1lZHkYCSABKAkaKwoJVGFnc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiWgoIU3BlY1J1bGUSJgoEbWV0YRgBIAEoCzIYLmFnbmkudjEuY2hlY2tzLlJ1bGVNZXRhEiYKBGJvZHkYAiABKAsyGC5hZ25pLnYxLmNoZWNrcy5TcGVjQm9keSLxAQoIU3BlY0JvZHkSDAoEb3ZlchgBIAEoCRIuCgNsZXQYAiADKAsyIS5hZ25pLnYxLmNoZWNrcy5TcGVjQm9keS5MZXRFbnRyeRInCgV3aGVyZRgDIAEoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNFeHByEg8KB21lc3NhZ2UYBCABKAkSJwoFc2NvcGUYBSABKAsyGC5hZ25pLnYxLmNoZWNrcy5TcGVjRXhwchpECghMZXRFbnRyeRILCgNrZXkYASABKAkSJwoFdmFsdWUYAiABKAsyGC5hZ25pLnYxLmNoZWNrcy5TcGVjVGVybToCOAEitAEKCFNwZWNUZXJtEiYKA2xpdBgBIAEoCzIXLmFnbmkudjEuY2hlY2tzLlNwZWNMaXRIABIOCgRmYWN0GAIgASgJSAASDQoDdmFyGAMgASgJSAASKAoEY2FsbBgEIAEoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNDYWxsSAASLwoIY291bnRfb2YYBSABKAsyGy5hZ25pLnYxLmNoZWNrcy5TcGVjQ291bnRPZkgAQgYKBHRlcm0iOQoHU3BlY0xpdBILCgFzGAEgASgJSAASCwoBaRgCIAEoA0gAEgsKAWIYAyABKAhIAEIHCgV2YWx1ZSI+CghTcGVjQ2FsbBIKCgJmbhgBIAEoCRImCgRhcmdzGAIgAygLMhguYWduaS52MS5jaGVja3MuU3BlY1Rlcm0iRAoLU3BlY0NvdW50T2YSDAoEb3ZlchgBIAEoCRInCgV3aGVyZRgCIAEoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNFeHByIu4CCghTcGVjRXhwchIrCgNhbmQYASABKAsyHC5hZ25pLnYxLmNoZWNrcy5TcGVjRXhwckxpc3RIABIqCgJvchgCIAEoCzIcLmFnbmkudjEuY2hlY2tzLlNwZWNFeHByTGlzdEgAEicKA25vdBgDIAEoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNFeHBySAASJgoDY21wGAQgASgLMhcuYWduaS52MS5jaGVja3MuU3BlY0NtcEgAEiQKAmluGAUgASgLMhYuYWduaS52MS5jaGVja3MuU3BlY0luSAASKgoFbWF0Y2gYBiABKAsyGS5hZ25pLnYxLmNoZWNrcy5TcGVjTWF0Y2hIABIxCglleGlzdHNfaW4YByABKAsyHC5hZ25pLnYxLmNoZWNrcy5TcGVjRXhpc3RzSW5IABIrCgdpc190cnVlGAggASgLMhguYWduaS52MS5jaGVja3MuU3BlY1Rlcm1IAEIGCgRleHByIjQKDFNwZWNFeHByTGlzdBIkCgJ4cxgBIAMoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNFeHByIl8KB1NwZWNDbXASIwoBbBgBIAEoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNUZXJtEgoKAm9wGAIgASgJEiMKAXIYAyABKAsyGC5hZ25pLnYxLmNoZWNrcy5TcGVjVGVybSI6CgZTcGVjSW4SIwoBdBgBIAEoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNUZXJtEgsKA3NldBgCIAMoCSJBCglTcGVjTWF0Y2gSIwoBdBgBIAEoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNUZXJtEg8KB3BhdHRlcm4YAiABKAkiRQoMU3BlY0V4aXN0c0luEgwKBG92ZXIYASABKAkSJwoFd2hlcmUYAiABKAsyGC5hZ25pLnYxLmNoZWNrcy5TcGVjRXhwciLtAQoJUXVlcnlSdWxlEiYKBG1ldGEYASABKAsyGC5hZ25pLnYxLmNoZWNrcy5SdWxlTWV0YRIrCgVxdWVyeRgCIAEoCzIcLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dRdWVyeRIMCgRraW5kGAMgASgJEhMKC3N1YmplY3RfdmFyGAQgASgJEg8KB3Bpbl92YXIYBSABKAkSDwoHbWVzc2FnZRgGIAEoCRIUCgxwYXJhbV9zeW1ib2wYByABKAkSMAoMY29udGV4dF92YXJzGAggAygLMhouYWduaS52MS5jaGVja3MuQ29udGV4dFZhciI1CgpDb250ZXh0VmFyEgsKA3ZhchgBIAEoCRIMCgRraW5kGAIgASgJEgwKBHJvbGUYAyABKAkivgIKDERhdGFsb2dRdWVyeRIqCgVydWxlcxgBIAMoCzIbLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dSdWxlEikKBGdvYWwYAiABKAsyGy5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nQm9keRIrCgZzZWxlY3QYAyADKAsyGy5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nVGVybRIuCgZoYXZpbmcYBCADKAsyHi5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nQ29tcGFyZRIuCghvcmRlcl9ieRgFIAMoCzIcLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dPcmRlchIrCgVhZnRlchgGIAMoCzIcLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dWYWx1ZRINCgVsaW1pdBgHIAEoBRIOCgZvZmZzZXQYCCABKAUiRwoMRGF0YWxvZ09yZGVyEikKBHRlcm0YASABKAsyGy5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nVGVybRIMCgRkZXNjGAIgASgIIqUBCgtEYXRhbG9nUnVsZRIpCgRoZWFkGAEgASgLMhsuYWduaS52MS5jaGVja3MuRGF0YWxvZ0F0b20SKQoEYm9keRgCIAEoCzIbLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dCb2R5EgwKBGhvcHMYAyABKAUSMgoKaGVhZF90eXBlcxgEIAMoCzIeLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dBcmdUeXBlImwKDkRhdGFsb2dBcmdUeXBlEgwKBGtpbmQYASABKAkSEQoJa2luZF9mcm9tGAIgASgJEg0KBW93bmVyGAMgASgJEgwKBHR5cGUYBCABKAkSDAoEdW5pdBgFIAEoCRIOCgZkb21haW4YBiADKAkiPwoLRGF0YWxvZ0JvZHkSMAoIbGl0ZXJhbHMYASADKAsyHi5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nTGl0ZXJhbCKHAgoORGF0YWxvZ0xpdGVyYWwSKgoDcG9zGAEgASgLMhsuYWduaS52MS5jaGVja3MuRGF0YWxvZ0F0b21IABIqCgNuZWcYAiABKAsyGy5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nQXRvbUgAEjEKB2NvbXBhcmUYAyABKAsyHi5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nQ29tcGFyZUgAEjMKA2FnZxgEIAEoCzIkLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dCb2R5QWdncmVnYXRlSAASKgoDb3B0GAUgASgLMhsuYWduaS52MS5jaGVja3MuRGF0YWxvZ0JvZHlIAEIJCgdsaXRlcmFsIoABChREYXRhbG9nQm9keUFnZ3JlZ2F0ZRIOCgZyZXN1bHQYASABKAkSLQoDYWdnGAIgASgLMiAuYWduaS52MS5jaGVja3MuRGF0YWxvZ0FnZ3JlZ2F0ZRIpCgRib2R5GAMgASgLMhsuYWduaS52MS5jaGVja3MuRGF0YWxvZ0JvZHkiWAoLRGF0YWxvZ0F0b20SEAoIcmVsYXRpb24YASABKAkSKQoEYXJncxgCIAMoCzIbLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dUZXJtEgwKBGZhY3QYAyABKAkicwoORGF0YWxvZ0NvbXBhcmUSKQoEbGVmdBgBIAEoCzIbLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dUZXJtEgoKAm9wGAIgASgJEioKBXJpZ2h0GAMgASgLMhsuYWduaS52MS5jaGVja3MuRGF0YWxvZ1Rlcm0itAEKC0RhdGFsb2dUZXJtEg0KA3ZhchgBIAEoCUgAEjAKCGNvbnN0YW50GAIgASgLMhwuYWduaS52MS5jaGVja3MuRGF0YWxvZ1ZhbHVlSAASLwoDYWdnGAMgASgLMiAuYWduaS52MS5jaGVja3MuRGF0YWxvZ0FnZ3JlZ2F0ZUgAEisKBGV4cHIYBCABKAsyGy5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nRXhwckgAQgYKBHRlcm0iUgoLRGF0YWxvZ0V4cHISCgoCb3AYASABKAkSDAoEZnVuYxgCIAEoCRIpCgRhcmdzGAMgAygLMhsuYWduaS52MS5jaGVja3MuRGF0YWxvZ1Rlcm0iVgoMRGF0YWxvZ1ZhbHVlEgkKAXMYASABKAkSEAoDbnVtGAIgASgBSACIAQESDgoGYWJzZW50GAMgASgIEhEKCWJhc2VfdW5pdBgEIAEoCUIGCgRfbnVtIj8KEERhdGFsb2dBZ2dyZWdhdGUSDAoEZnVuYxgBIAEoCRILCgN2YXIYAiABKAkSEAoIZGlzdGluY3QYAyABKAgirgIKClByb2ZpbGVEZWYSDAoEbmFtZRgBIAEoCRIuCgdzaWduYWxzGAIgAygLMh0uYWduaS52MS5jaGVja3MuUHJvZmlsZVNpZ25hbBI4CgxyZXF1aXJlbWVudHMYBSADKAsyIi5hZ25pLnYxLmNoZWNrcy5Qcm9maWxlUmVxdWlyZW1lbnQSKQoEaG9zdBgHIAEoCzIbLmFnbmkudjEuY2hlY2tzLlByb2ZpbGVIb3N0EhAKCGluc3RhbmNlGAggASgJEi8KCGV4Y2x1ZGVzGAkgAygLMh0uYWduaS52MS5jaGVja3MuUHJvZmlsZVNpZ25hbEoECAMQBEoECAQQBUoECAYQB1INaG9zdF9hdHRyX2tleVINaG9zdF9hdHRyX3ZhbFIKaG9zdF9jbGFzcyI5CgtQcm9maWxlSG9zdBIMCgRhdHRyGAEgASgJEg0KBXZhbHVlGAIgASgJEg0KBWNsYXNzGAMgASgJIpcBChBQcm9maWxlTmFtaW5nTWFwEhAKCG92ZXJyaWRlGAEgASgJEkAKCHN1ZmZpeGVzGAIgAygLMi4uYWduaS52MS5jaGVja3MuUHJvZmlsZU5hbWluZ01hcC5TdWZmaXhlc0VudHJ5Gi8KDVN1ZmZpeGVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJ6Cg1Qcm9maWxlU2lnbmFsEgwKBG5hbWUYASABKAkSDgoGcHJlZml4GAIgASgJEg4KBnN1ZmZpeBgDIAEoCRIMCgRnbG9iGAQgASgJEg0KBXJlZ2V4GAUgASgJEg4KBnB1bGx1cBgGIAEoCBIOCgZhbmNob3IYByABKAgikQEKElByb2ZpbGVSZXF1aXJlbWVudBIMCgR0eXBlGAEgASgJEj4KBnBhcmFtcxgCIAMoCzIuLmFnbmkudjEuY2hlY2tzLlByb2ZpbGVSZXF1aXJlbWVudC5QYXJhbXNFbnRyeRotCgtQYXJhbXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvY2hlY2tzYgZwcm90bzM");
+  fileDesc("ChxhZ25pL3YxL2NoZWNrcy9ydWxlZGVmLnByb3RvEg5hZ25pLnYxLmNoZWNrcyJQCghSdWxlRGVjaxIMCgRuYW1lGAEgASgJEg4KBnNvdXJjZRgCIAEoCRImCgVydWxlcxgDIAMoCzIXLmFnbmkudjEuY2hlY2tzLlJ1bGVEZWYilgEKB1J1bGVEZWYSKAoEc3BlYxgBIAEoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNSdWxlSAASKgoFcXVlcnkYAiABKAsyGS5hZ25pLnYxLmNoZWNrcy5RdWVyeVJ1bGVIABItCgdwcm9maWxlGAMgASgLMhouYWduaS52MS5jaGVja3MuUHJvZmlsZURlZkgAQgYKBGJvZHki/wEKCFJ1bGVNZXRhEgwKBG5hbWUYASABKAkSEAoIc2V2ZXJpdHkYAiABKAkSDwoHc3VtbWFyeRgDIAEoCRIOCgZpbXBhY3QYBCABKAkSDgoGZGV0YWlsGAUgASgJEjAKBHRhZ3MYBiADKAsyIi5hZ25pLnYxLmNoZWNrcy5SdWxlTWV0YS5UYWdzRW50cnkSFgoOb3B0aW9uYWxfcmVhZHMYByADKAkSGwoTcmVxdWlyZXNfY2FwYWJpbGl0eRgIIAMoCRIOCgZyZW1lZHkYCSABKAkaKwoJVGFnc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiWgoIU3BlY1J1bGUSJgoEbWV0YRgBIAEoCzIYLmFnbmkudjEuY2hlY2tzLlJ1bGVNZXRhEiYKBGJvZHkYAiABKAsyGC5hZ25pLnYxLmNoZWNrcy5TcGVjQm9keSLxAQoIU3BlY0JvZHkSDAoEb3ZlchgBIAEoCRIuCgNsZXQYAiADKAsyIS5hZ25pLnYxLmNoZWNrcy5TcGVjQm9keS5MZXRFbnRyeRInCgV3aGVyZRgDIAEoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNFeHByEg8KB21lc3NhZ2UYBCABKAkSJwoFc2NvcGUYBSABKAsyGC5hZ25pLnYxLmNoZWNrcy5TcGVjRXhwchpECghMZXRFbnRyeRILCgNrZXkYASABKAkSJwoFdmFsdWUYAiABKAsyGC5hZ25pLnYxLmNoZWNrcy5TcGVjVGVybToCOAEitAEKCFNwZWNUZXJtEiYKA2xpdBgBIAEoCzIXLmFnbmkudjEuY2hlY2tzLlNwZWNMaXRIABIOCgRmYWN0GAIgASgJSAASDQoDdmFyGAMgASgJSAASKAoEY2FsbBgEIAEoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNDYWxsSAASLwoIY291bnRfb2YYBSABKAsyGy5hZ25pLnYxLmNoZWNrcy5TcGVjQ291bnRPZkgAQgYKBHRlcm0iOQoHU3BlY0xpdBILCgFzGAEgASgJSAASCwoBaRgCIAEoA0gAEgsKAWIYAyABKAhIAEIHCgV2YWx1ZSI+CghTcGVjQ2FsbBIKCgJmbhgBIAEoCRImCgRhcmdzGAIgAygLMhguYWduaS52MS5jaGVja3MuU3BlY1Rlcm0iRAoLU3BlY0NvdW50T2YSDAoEb3ZlchgBIAEoCRInCgV3aGVyZRgCIAEoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNFeHByIu4CCghTcGVjRXhwchIrCgNhbmQYASABKAsyHC5hZ25pLnYxLmNoZWNrcy5TcGVjRXhwckxpc3RIABIqCgJvchgCIAEoCzIcLmFnbmkudjEuY2hlY2tzLlNwZWNFeHByTGlzdEgAEicKA25vdBgDIAEoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNFeHBySAASJgoDY21wGAQgASgLMhcuYWduaS52MS5jaGVja3MuU3BlY0NtcEgAEiQKAmluGAUgASgLMhYuYWduaS52MS5jaGVja3MuU3BlY0luSAASKgoFbWF0Y2gYBiABKAsyGS5hZ25pLnYxLmNoZWNrcy5TcGVjTWF0Y2hIABIxCglleGlzdHNfaW4YByABKAsyHC5hZ25pLnYxLmNoZWNrcy5TcGVjRXhpc3RzSW5IABIrCgdpc190cnVlGAggASgLMhguYWduaS52MS5jaGVja3MuU3BlY1Rlcm1IAEIGCgRleHByIjQKDFNwZWNFeHByTGlzdBIkCgJ4cxgBIAMoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNFeHByIl8KB1NwZWNDbXASIwoBbBgBIAEoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNUZXJtEgoKAm9wGAIgASgJEiMKAXIYAyABKAsyGC5hZ25pLnYxLmNoZWNrcy5TcGVjVGVybSI6CgZTcGVjSW4SIwoBdBgBIAEoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNUZXJtEgsKA3NldBgCIAMoCSJBCglTcGVjTWF0Y2gSIwoBdBgBIAEoCzIYLmFnbmkudjEuY2hlY2tzLlNwZWNUZXJtEg8KB3BhdHRlcm4YAiABKAkiRQoMU3BlY0V4aXN0c0luEgwKBG92ZXIYASABKAkSJwoFd2hlcmUYAiABKAsyGC5hZ25pLnYxLmNoZWNrcy5TcGVjRXhwciL7AgoJUXVlcnlSdWxlEiYKBG1ldGEYASABKAsyGC5hZ25pLnYxLmNoZWNrcy5SdWxlTWV0YRIrCgVxdWVyeRgCIAEoCzIcLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dRdWVyeRIMCgRraW5kGAMgASgJEhMKC3N1YmplY3RfdmFyGAQgASgJEg8KB3Bpbl92YXIYBSABKAkSDwoHbWVzc2FnZRgGIAEoCRIUCgxwYXJhbV9zeW1ib2wYByABKAkSMAoMY29udGV4dF92YXJzGAggAygLMhouYWduaS52MS5jaGVja3MuQ29udGV4dFZhchIrCgZkb21haW4YCSABKAsyGy5hZ25pLnYxLmNoZWNrcy5RdWVyeURvbWFpbhIsCgp0dXBsZV92YXJzGAogAygLMhguYWduaS52MS5jaGVja3MuVHVwbGVWYXISMQoKc3RlcF9kb3ducxgLIAMoCzIdLmFnbmkudjEuY2hlY2tzLlF1ZXJ5U3RlcERvd24iewoLUXVlcnlEb21haW4SKwoFcXVlcnkYASABKAsyHC5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nUXVlcnkSDwoHd2l0bmVzcxgCIAEoCRIuCghldmlkZW5jZRgDIAEoCzIcLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dRdWVyeSIlCghUdXBsZVZhchILCgN2YXIYASABKAkSDAoEa2luZBgCIAEoCSJMCg1RdWVyeVN0ZXBEb3duEisKBXF1ZXJ5GAEgASgLMhwuYWduaS52MS5jaGVja3MuRGF0YWxvZ1F1ZXJ5Eg4KBnJlYXNvbhgCIAEoCSI1CgpDb250ZXh0VmFyEgsKA3ZhchgBIAEoCRIMCgRraW5kGAIgASgJEgwKBHJvbGUYAyABKAkivgIKDERhdGFsb2dRdWVyeRIqCgVydWxlcxgBIAMoCzIbLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dSdWxlEikKBGdvYWwYAiABKAsyGy5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nQm9keRIrCgZzZWxlY3QYAyADKAsyGy5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nVGVybRIuCgZoYXZpbmcYBCADKAsyHi5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nQ29tcGFyZRIuCghvcmRlcl9ieRgFIAMoCzIcLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dPcmRlchIrCgVhZnRlchgGIAMoCzIcLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dWYWx1ZRINCgVsaW1pdBgHIAEoBRIOCgZvZmZzZXQYCCABKAUiRwoMRGF0YWxvZ09yZGVyEikKBHRlcm0YASABKAsyGy5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nVGVybRIMCgRkZXNjGAIgASgIIqUBCgtEYXRhbG9nUnVsZRIpCgRoZWFkGAEgASgLMhsuYWduaS52MS5jaGVja3MuRGF0YWxvZ0F0b20SKQoEYm9keRgCIAEoCzIbLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dCb2R5EgwKBGhvcHMYAyABKAUSMgoKaGVhZF90eXBlcxgEIAMoCzIeLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dBcmdUeXBlImwKDkRhdGFsb2dBcmdUeXBlEgwKBGtpbmQYASABKAkSEQoJa2luZF9mcm9tGAIgASgJEg0KBW93bmVyGAMgASgJEgwKBHR5cGUYBCABKAkSDAoEdW5pdBgFIAEoCRIOCgZkb21haW4YBiADKAkiPwoLRGF0YWxvZ0JvZHkSMAoIbGl0ZXJhbHMYASADKAsyHi5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nTGl0ZXJhbCKHAgoORGF0YWxvZ0xpdGVyYWwSKgoDcG9zGAEgASgLMhsuYWduaS52MS5jaGVja3MuRGF0YWxvZ0F0b21IABIqCgNuZWcYAiABKAsyGy5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nQXRvbUgAEjEKB2NvbXBhcmUYAyABKAsyHi5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nQ29tcGFyZUgAEjMKA2FnZxgEIAEoCzIkLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dCb2R5QWdncmVnYXRlSAASKgoDb3B0GAUgASgLMhsuYWduaS52MS5jaGVja3MuRGF0YWxvZ0JvZHlIAEIJCgdsaXRlcmFsIoABChREYXRhbG9nQm9keUFnZ3JlZ2F0ZRIOCgZyZXN1bHQYASABKAkSLQoDYWdnGAIgASgLMiAuYWduaS52MS5jaGVja3MuRGF0YWxvZ0FnZ3JlZ2F0ZRIpCgRib2R5GAMgASgLMhsuYWduaS52MS5jaGVja3MuRGF0YWxvZ0JvZHkiWAoLRGF0YWxvZ0F0b20SEAoIcmVsYXRpb24YASABKAkSKQoEYXJncxgCIAMoCzIbLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dUZXJtEgwKBGZhY3QYAyABKAkicwoORGF0YWxvZ0NvbXBhcmUSKQoEbGVmdBgBIAEoCzIbLmFnbmkudjEuY2hlY2tzLkRhdGFsb2dUZXJtEgoKAm9wGAIgASgJEioKBXJpZ2h0GAMgASgLMhsuYWduaS52MS5jaGVja3MuRGF0YWxvZ1Rlcm0itAEKC0RhdGFsb2dUZXJtEg0KA3ZhchgBIAEoCUgAEjAKCGNvbnN0YW50GAIgASgLMhwuYWduaS52MS5jaGVja3MuRGF0YWxvZ1ZhbHVlSAASLwoDYWdnGAMgASgLMiAuYWduaS52MS5jaGVja3MuRGF0YWxvZ0FnZ3JlZ2F0ZUgAEisKBGV4cHIYBCABKAsyGy5hZ25pLnYxLmNoZWNrcy5EYXRhbG9nRXhwckgAQgYKBHRlcm0iUgoLRGF0YWxvZ0V4cHISCgoCb3AYASABKAkSDAoEZnVuYxgCIAEoCRIpCgRhcmdzGAMgAygLMhsuYWduaS52MS5jaGVja3MuRGF0YWxvZ1Rlcm0iVgoMRGF0YWxvZ1ZhbHVlEgkKAXMYASABKAkSEAoDbnVtGAIgASgBSACIAQESDgoGYWJzZW50GAMgASgIEhEKCWJhc2VfdW5pdBgEIAEoCUIGCgRfbnVtIj8KEERhdGFsb2dBZ2dyZWdhdGUSDAoEZnVuYxgBIAEoCRILCgN2YXIYAiABKAkSEAoIZGlzdGluY3QYAyABKAgirgIKClByb2ZpbGVEZWYSDAoEbmFtZRgBIAEoCRIuCgdzaWduYWxzGAIgAygLMh0uYWduaS52MS5jaGVja3MuUHJvZmlsZVNpZ25hbBI4CgxyZXF1aXJlbWVudHMYBSADKAsyIi5hZ25pLnYxLmNoZWNrcy5Qcm9maWxlUmVxdWlyZW1lbnQSKQoEaG9zdBgHIAEoCzIbLmFnbmkudjEuY2hlY2tzLlByb2ZpbGVIb3N0EhAKCGluc3RhbmNlGAggASgJEi8KCGV4Y2x1ZGVzGAkgAygLMh0uYWduaS52MS5jaGVja3MuUHJvZmlsZVNpZ25hbEoECAMQBEoECAQQBUoECAYQB1INaG9zdF9hdHRyX2tleVINaG9zdF9hdHRyX3ZhbFIKaG9zdF9jbGFzcyI5CgtQcm9maWxlSG9zdBIMCgRhdHRyGAEgASgJEg0KBXZhbHVlGAIgASgJEg0KBWNsYXNzGAMgASgJIpcBChBQcm9maWxlTmFtaW5nTWFwEhAKCG92ZXJyaWRlGAEgASgJEkAKCHN1ZmZpeGVzGAIgAygLMi4uYWduaS52MS5jaGVja3MuUHJvZmlsZU5hbWluZ01hcC5TdWZmaXhlc0VudHJ5Gi8KDVN1ZmZpeGVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJ6Cg1Qcm9maWxlU2lnbmFsEgwKBG5hbWUYASABKAkSDgoGcHJlZml4GAIgASgJEg4KBnN1ZmZpeBgDIAEoCRIMCgRnbG9iGAQgASgJEg0KBXJlZ2V4GAUgASgJEg4KBnB1bGx1cBgGIAEoCBIOCgZhbmNob3IYByABKAgikQEKElByb2ZpbGVSZXF1aXJlbWVudBIMCgR0eXBlGAEgASgJEj4KBnBhcmFtcxgCIAMoCzIuLmFnbmkudjEuY2hlY2tzLlByb2ZpbGVSZXF1aXJlbWVudC5QYXJhbXNFbnRyeRotCgtQYXJhbXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvY2hlY2tzYgZwcm90bzM");
 
 /**
  * PROVISIONAL. Nothing consumes this schema yet, so names and shape may change until a front-end or
@@ -651,6 +651,32 @@ export type QueryRule = Message<"agni.v1.checks.QueryRule"> & {
    * @generated from field: repeated agni.v1.checks.ContextVar context_vars = 8;
    */
   contextVars: ContextVar[];
+
+  /**
+   * domain declares the rule's considered set, a second goal whose rows are every subject the rule
+   * examined (agni issue 445). Without it the rule reports failures only and states no considered
+   * set. A domain with no witness is refused, since its passes would have nothing to say.
+   *
+   * @generated from field: agni.v1.checks.QueryDomain domain = 9;
+   */
+  domain?: QueryDomain | undefined;
+
+  /**
+   * tuple_vars are further projected variables that join subject_var to form the verdict's subject
+   * tuple, in the rule's order. Empty for the ordinary one-subject rule.
+   *
+   * @generated from field: repeated agni.v1.checks.TupleVar tuple_vars = 10;
+   */
+  tupleVars: TupleVar[];
+
+  /**
+   * step_downs are the circuit shapes the rule declines to judge, in order (agni issue 1956). A
+   * subject one names answers not-considered with its reason, even when the query says it fails,
+   * and the first that names it gives the reason. They need a domain.
+   *
+   * @generated from field: repeated agni.v1.checks.QueryStepDown step_downs = 11;
+   */
+  stepDowns: QueryStepDown[];
 };
 
 /**
@@ -659,6 +685,91 @@ export type QueryRule = Message<"agni.v1.checks.QueryRule"> & {
  */
 export const QueryRuleSchema: GenMessage<QueryRule> = /*@__PURE__*/
   messageDesc(file_agni_v1_checks_ruledef, 15);
+
+/**
+ * QueryDomain is a query rule's considered set. query's rows must project the rule's subject, pin
+ * and tuple variables. witness is a passing subject's statement, with each {var} replaced from its
+ * domain row. evidence, when set, is a third goal whose rows name the entities that prove a pass,
+ * through the rule's context_vars.
+ *
+ * @generated from message agni.v1.checks.QueryDomain
+ */
+export type QueryDomain = Message<"agni.v1.checks.QueryDomain"> & {
+  /**
+   * @generated from field: agni.v1.checks.DatalogQuery query = 1;
+   */
+  query?: DatalogQuery | undefined;
+
+  /**
+   * @generated from field: string witness = 2;
+   */
+  witness: string;
+
+  /**
+   * @generated from field: agni.v1.checks.DatalogQuery evidence = 3;
+   */
+  evidence?: DatalogQuery | undefined;
+};
+
+/**
+ * Describes the message agni.v1.checks.QueryDomain.
+ * Use `create(QueryDomainSchema)` to create a new message.
+ */
+export const QueryDomainSchema: GenMessage<QueryDomain> = /*@__PURE__*/
+  messageDesc(file_agni_v1_checks_ruledef, 16);
+
+/**
+ * TupleVar binds one projected variable to an element of the verdict's subject tuple. It is part of
+ * what the verdict is, so it carries a kind and no role, unlike a ContextVar.
+ *
+ * @generated from message agni.v1.checks.TupleVar
+ */
+export type TupleVar = Message<"agni.v1.checks.TupleVar"> & {
+  /**
+   * @generated from field: string var = 1;
+   */
+  var: string;
+
+  /**
+   * "net" | "component" | "pin" | "signal" | ...
+   *
+   * @generated from field: string kind = 2;
+   */
+  kind: string;
+};
+
+/**
+ * Describes the message agni.v1.checks.TupleVar.
+ * Use `create(TupleVarSchema)` to create a new message.
+ */
+export const TupleVarSchema: GenMessage<TupleVar> = /*@__PURE__*/
+  messageDesc(file_agni_v1_checks_ruledef, 17);
+
+/**
+ * QueryStepDown is one circuit shape a query rule steps down on. query's rows name the subjects in
+ * the shape, keyed as the domain's are, and reason is the not-considered verdict's reason, with each
+ * {var} replaced from the step-down's row.
+ *
+ * @generated from message agni.v1.checks.QueryStepDown
+ */
+export type QueryStepDown = Message<"agni.v1.checks.QueryStepDown"> & {
+  /**
+   * @generated from field: agni.v1.checks.DatalogQuery query = 1;
+   */
+  query?: DatalogQuery | undefined;
+
+  /**
+   * @generated from field: string reason = 2;
+   */
+  reason: string;
+};
+
+/**
+ * Describes the message agni.v1.checks.QueryStepDown.
+ * Use `create(QueryStepDownSchema)` to create a new message.
+ */
+export const QueryStepDownSchema: GenMessage<QueryStepDown> = /*@__PURE__*/
+  messageDesc(file_agni_v1_checks_ruledef, 18);
 
 /**
  * ContextVar binds one projected datalog variable to a context entity on every finding the rule
@@ -691,7 +802,7 @@ export type ContextVar = Message<"agni.v1.checks.ContextVar"> & {
  * Use `create(ContextVarSchema)` to create a new message.
  */
 export const ContextVarSchema: GenMessage<ContextVar> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 16);
+  messageDesc(file_agni_v1_checks_ruledef, 19);
 
 /**
  * DatalogQuery mirrors query.Query. rules define derived relations, goal is the conjunction to
@@ -758,7 +869,7 @@ export type DatalogQuery = Message<"agni.v1.checks.DatalogQuery"> & {
  * Use `create(DatalogQuerySchema)` to create a new message.
  */
 export const DatalogQuerySchema: GenMessage<DatalogQuery> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 17);
+  messageDesc(file_agni_v1_checks_ruledef, 20);
 
 /**
  * DatalogOrder is one order-by item: a select column, ascending unless desc.
@@ -782,7 +893,7 @@ export type DatalogOrder = Message<"agni.v1.checks.DatalogOrder"> & {
  * Use `create(DatalogOrderSchema)` to create a new message.
  */
 export const DatalogOrderSchema: GenMessage<DatalogOrder> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 18);
+  messageDesc(file_agni_v1_checks_ruledef, 21);
 
 /**
  * DatalogRule derives its head for every binding satisfying its body. Disjunction is several rules
@@ -822,7 +933,7 @@ export type DatalogRule = Message<"agni.v1.checks.DatalogRule"> & {
  * Use `create(DatalogRuleSchema)` to create a new message.
  */
 export const DatalogRuleSchema: GenMessage<DatalogRule> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 19);
+  messageDesc(file_agni_v1_checks_ruledef, 22);
 
 /**
  * DatalogArgType is a declared argument type, either an entity kind or a scalar type with its unit.
@@ -869,7 +980,7 @@ export type DatalogArgType = Message<"agni.v1.checks.DatalogArgType"> & {
  * Use `create(DatalogArgTypeSchema)` to create a new message.
  */
 export const DatalogArgTypeSchema: GenMessage<DatalogArgType> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 20);
+  messageDesc(file_agni_v1_checks_ruledef, 23);
 
 /**
  * DatalogBody is an implicit conjunction of literals.
@@ -888,7 +999,7 @@ export type DatalogBody = Message<"agni.v1.checks.DatalogBody"> & {
  * Use `create(DatalogBodySchema)` to create a new message.
  */
 export const DatalogBodySchema: GenMessage<DatalogBody> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 21);
+  messageDesc(file_agni_v1_checks_ruledef, 24);
 
 /**
  * DatalogLiteral is exactly one of a positive atom, a negated atom (stratified negation), a
@@ -941,7 +1052,7 @@ export type DatalogLiteral = Message<"agni.v1.checks.DatalogLiteral"> & {
  * Use `create(DatalogLiteralSchema)` to create a new message.
  */
 export const DatalogLiteralSchema: GenMessage<DatalogLiteral> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 22);
+  messageDesc(file_agni_v1_checks_ruledef, 25);
 
 /**
  * DatalogBodyAggregate binds result to an aggregate over the bindings of body. The aggregate is
@@ -975,7 +1086,7 @@ export type DatalogBodyAggregate = Message<"agni.v1.checks.DatalogBodyAggregate"
  * Use `create(DatalogBodyAggregateSchema)` to create a new message.
  */
 export const DatalogBodyAggregateSchema: GenMessage<DatalogBodyAggregate> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 23);
+  messageDesc(file_agni_v1_checks_ruledef, 26);
 
 /**
  * DatalogAtom applies a relation to argument terms. The relation is a fact relation, a built-in, or a
@@ -1009,7 +1120,7 @@ export type DatalogAtom = Message<"agni.v1.checks.DatalogAtom"> & {
  * Use `create(DatalogAtomSchema)` to create a new message.
  */
 export const DatalogAtomSchema: GenMessage<DatalogAtom> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 24);
+  messageDesc(file_agni_v1_checks_ruledef, 27);
 
 /**
  * DatalogCompare is a built-in predicate over two terms, evaluated once both are bound. It compares
@@ -1041,7 +1152,7 @@ export type DatalogCompare = Message<"agni.v1.checks.DatalogCompare"> & {
  * Use `create(DatalogCompareSchema)` to create a new message.
  */
 export const DatalogCompareSchema: GenMessage<DatalogCompare> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 25);
+  messageDesc(file_agni_v1_checks_ruledef, 28);
 
 /**
  * DatalogTerm is a variable, a constant, an aggregate, or an expression. An aggregate reduces over
@@ -1088,7 +1199,7 @@ export type DatalogTerm = Message<"agni.v1.checks.DatalogTerm"> & {
  * Use `create(DatalogTermSchema)` to create a new message.
  */
 export const DatalogTermSchema: GenMessage<DatalogTerm> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 26);
+  messageDesc(file_agni_v1_checks_ruledef, 29);
 
 /**
  * DatalogExpr is arithmetic over terms, or a call to a function relation, as a query writes it
@@ -1124,7 +1235,7 @@ export type DatalogExpr = Message<"agni.v1.checks.DatalogExpr"> & {
  * Use `create(DatalogExprSchema)` to create a new message.
  */
 export const DatalogExprSchema: GenMessage<DatalogExpr> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 27);
+  messageDesc(file_agni_v1_checks_ruledef, 30);
 
 /**
  * DatalogValue is a scalar fact value. A fact has a string and, when numeric, a number. A bound term
@@ -1173,7 +1284,7 @@ export type DatalogValue = Message<"agni.v1.checks.DatalogValue"> & {
  * Use `create(DatalogValueSchema)` to create a new message.
  */
 export const DatalogValueSchema: GenMessage<DatalogValue> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 28);
+  messageDesc(file_agni_v1_checks_ruledef, 31);
 
 /**
  * DatalogAggregate reduces a variable over each group of the projection's plain-variable columns.
@@ -1206,7 +1317,7 @@ export type DatalogAggregate = Message<"agni.v1.checks.DatalogAggregate"> & {
  * Use `create(DatalogAggregateSchema)` to create a new message.
  */
 export const DatalogAggregateSchema: GenMessage<DatalogAggregate> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 29);
+  messageDesc(file_agni_v1_checks_ruledef, 32);
 
 /**
  * ProfileDef is one interface definition (SPI-NOR, eMMC, CAN, ...). It holds the required signals,
@@ -1273,7 +1384,7 @@ export type ProfileDef = Message<"agni.v1.checks.ProfileDef"> & {
  * Use `create(ProfileDefSchema)` to create a new message.
  */
 export const ProfileDefSchema: GenMessage<ProfileDef> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 30);
+  messageDesc(file_agni_v1_checks_ruledef, 33);
 
 /**
  * ProfileHost binds an interface to its host component, by a declared attribute (interface=SPI_NOR),
@@ -1311,7 +1422,7 @@ export type ProfileHost = Message<"agni.v1.checks.ProfileHost"> & {
  * Use `create(ProfileHostSchema)` to create a new message.
  */
 export const ProfileHostSchema: GenMessage<ProfileHost> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 31);
+  messageDesc(file_agni_v1_checks_ruledef, 34);
 
 /**
  * ProfileNamingMap re-binds a built-in profile's signals to a project's net-name suffixes without
@@ -1342,7 +1453,7 @@ export type ProfileNamingMap = Message<"agni.v1.checks.ProfileNamingMap"> & {
  * Use `create(ProfileNamingMapSchema)` to create a new message.
  */
 export const ProfileNamingMapSchema: GenMessage<ProfileNamingMap> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 32);
+  messageDesc(file_agni_v1_checks_ruledef, 35);
 
 /**
  * ProfileSignal is one line of the interface. Exactly ONE matcher form matches it against net names.
@@ -1403,7 +1514,7 @@ export type ProfileSignal = Message<"agni.v1.checks.ProfileSignal"> & {
  * Use `create(ProfileSignalSchema)` to create a new message.
  */
 export const ProfileSignalSchema: GenMessage<ProfileSignal> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 33);
+  messageDesc(file_agni_v1_checks_ruledef, 36);
 
 /**
  * ProfileRequirement is one declared check: a registered requirement-type name plus its parameters.
@@ -1431,5 +1542,5 @@ export type ProfileRequirement = Message<"agni.v1.checks.ProfileRequirement"> & 
  * Use `create(ProfileRequirementSchema)` to create a new message.
  */
 export const ProfileRequirementSchema: GenMessage<ProfileRequirement> = /*@__PURE__*/
-  messageDesc(file_agni_v1_checks_ruledef, 34);
+  messageDesc(file_agni_v1_checks_ruledef, 37);
 

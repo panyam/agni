@@ -5263,6 +5263,131 @@ impl<'de> serde::Deserialize<'de> for ProfileSignal {
         deserializer.deserialize_struct("agni.v1.checks.ProfileSignal", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for QueryDomain {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.query.is_some() {
+            len += 1;
+        }
+        if !self.witness.is_empty() {
+            len += 1;
+        }
+        if self.evidence.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.checks.QueryDomain", len)?;
+        if let Some(v) = self.query.as_ref() {
+            struct_ser.serialize_field("query", v)?;
+        }
+        if !self.witness.is_empty() {
+            struct_ser.serialize_field("witness", &self.witness)?;
+        }
+        if let Some(v) = self.evidence.as_ref() {
+            struct_ser.serialize_field("evidence", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for QueryDomain {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "query",
+            "witness",
+            "evidence",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Query,
+            Witness,
+            Evidence,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "query" => Ok(GeneratedField::Query),
+                            "witness" => Ok(GeneratedField::Witness),
+                            "evidence" => Ok(GeneratedField::Evidence),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = QueryDomain;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.checks.QueryDomain")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<QueryDomain, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut query__ = None;
+                let mut witness__ = None;
+                let mut evidence__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Query => {
+                            if query__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("query"));
+                            }
+                            query__ = map_.next_value()?;
+                        }
+                        GeneratedField::Witness => {
+                            if witness__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("witness"));
+                            }
+                            witness__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Evidence => {
+                            if evidence__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("evidence"));
+                            }
+                            evidence__ = map_.next_value()?;
+                        }
+                    }
+                }
+                Ok(QueryDomain {
+                    query: query__,
+                    witness: witness__.unwrap_or_default(),
+                    evidence: evidence__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.checks.QueryDomain", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for QueryRule {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -5295,6 +5420,15 @@ impl serde::Serialize for QueryRule {
         if !self.context_vars.is_empty() {
             len += 1;
         }
+        if self.domain.is_some() {
+            len += 1;
+        }
+        if !self.tuple_vars.is_empty() {
+            len += 1;
+        }
+        if !self.step_downs.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.checks.QueryRule", len)?;
         if let Some(v) = self.meta.as_ref() {
             struct_ser.serialize_field("meta", v)?;
@@ -5320,6 +5454,15 @@ impl serde::Serialize for QueryRule {
         if !self.context_vars.is_empty() {
             struct_ser.serialize_field("contextVars", &self.context_vars)?;
         }
+        if let Some(v) = self.domain.as_ref() {
+            struct_ser.serialize_field("domain", v)?;
+        }
+        if !self.tuple_vars.is_empty() {
+            struct_ser.serialize_field("tupleVars", &self.tuple_vars)?;
+        }
+        if !self.step_downs.is_empty() {
+            struct_ser.serialize_field("stepDowns", &self.step_downs)?;
+        }
         struct_ser.end()
     }
 }
@@ -5342,6 +5485,11 @@ impl<'de> serde::Deserialize<'de> for QueryRule {
             "paramSymbol",
             "context_vars",
             "contextVars",
+            "domain",
+            "tuple_vars",
+            "tupleVars",
+            "step_downs",
+            "stepDowns",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -5354,6 +5502,9 @@ impl<'de> serde::Deserialize<'de> for QueryRule {
             Message,
             ParamSymbol,
             ContextVars,
+            Domain,
+            TupleVars,
+            StepDowns,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -5383,6 +5534,9 @@ impl<'de> serde::Deserialize<'de> for QueryRule {
                             "message" => Ok(GeneratedField::Message),
                             "paramSymbol" | "param_symbol" => Ok(GeneratedField::ParamSymbol),
                             "contextVars" | "context_vars" => Ok(GeneratedField::ContextVars),
+                            "domain" => Ok(GeneratedField::Domain),
+                            "tupleVars" | "tuple_vars" => Ok(GeneratedField::TupleVars),
+                            "stepDowns" | "step_downs" => Ok(GeneratedField::StepDowns),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -5410,6 +5564,9 @@ impl<'de> serde::Deserialize<'de> for QueryRule {
                 let mut message__ = None;
                 let mut param_symbol__ = None;
                 let mut context_vars__ = None;
+                let mut domain__ = None;
+                let mut tuple_vars__ = None;
+                let mut step_downs__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Meta => {
@@ -5460,6 +5617,24 @@ impl<'de> serde::Deserialize<'de> for QueryRule {
                             }
                             context_vars__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Domain => {
+                            if domain__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("domain"));
+                            }
+                            domain__ = map_.next_value()?;
+                        }
+                        GeneratedField::TupleVars => {
+                            if tuple_vars__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("tupleVars"));
+                            }
+                            tuple_vars__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::StepDowns => {
+                            if step_downs__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("stepDowns"));
+                            }
+                            step_downs__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(QueryRule {
@@ -5471,10 +5646,121 @@ impl<'de> serde::Deserialize<'de> for QueryRule {
                     message: message__.unwrap_or_default(),
                     param_symbol: param_symbol__.unwrap_or_default(),
                     context_vars: context_vars__.unwrap_or_default(),
+                    domain: domain__,
+                    tuple_vars: tuple_vars__.unwrap_or_default(),
+                    step_downs: step_downs__.unwrap_or_default(),
                 })
             }
         }
         deserializer.deserialize_struct("agni.v1.checks.QueryRule", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for QueryStepDown {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.query.is_some() {
+            len += 1;
+        }
+        if !self.reason.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.checks.QueryStepDown", len)?;
+        if let Some(v) = self.query.as_ref() {
+            struct_ser.serialize_field("query", v)?;
+        }
+        if !self.reason.is_empty() {
+            struct_ser.serialize_field("reason", &self.reason)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for QueryStepDown {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "query",
+            "reason",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Query,
+            Reason,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "query" => Ok(GeneratedField::Query),
+                            "reason" => Ok(GeneratedField::Reason),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = QueryStepDown;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.checks.QueryStepDown")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<QueryStepDown, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut query__ = None;
+                let mut reason__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Query => {
+                            if query__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("query"));
+                            }
+                            query__ = map_.next_value()?;
+                        }
+                        GeneratedField::Reason => {
+                            if reason__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("reason"));
+                            }
+                            reason__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(QueryStepDown {
+                    query: query__,
+                    reason: reason__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.checks.QueryStepDown", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for ResultsMeta {
@@ -8600,6 +8886,114 @@ impl<'de> serde::Deserialize<'de> for Subject {
             }
         }
         deserializer.deserialize_struct("agni.v1.checks.Subject", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for TupleVar {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.var.is_empty() {
+            len += 1;
+        }
+        if !self.kind.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.checks.TupleVar", len)?;
+        if !self.var.is_empty() {
+            struct_ser.serialize_field("var", &self.var)?;
+        }
+        if !self.kind.is_empty() {
+            struct_ser.serialize_field("kind", &self.kind)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for TupleVar {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "var",
+            "kind",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Var,
+            Kind,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "var" => Ok(GeneratedField::Var),
+                            "kind" => Ok(GeneratedField::Kind),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = TupleVar;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.checks.TupleVar")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<TupleVar, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut var__ = None;
+                let mut kind__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Var => {
+                            if var__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("var"));
+                            }
+                            var__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kind"));
+                            }
+                            kind__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(TupleVar {
+                    var: var__.unwrap_or_default(),
+                    kind: kind__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.checks.TupleVar", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for UnjoinedReason {

@@ -181,7 +181,7 @@ class SpecExistsIn(_message.Message):
     def __init__(self, over: _Optional[str] = ..., where: _Optional[_Union[SpecExpr, _Mapping]] = ...) -> None: ...
 
 class QueryRule(_message.Message):
-    __slots__ = ("meta", "query", "kind", "subject_var", "pin_var", "message", "param_symbol", "context_vars")
+    __slots__ = ("meta", "query", "kind", "subject_var", "pin_var", "message", "param_symbol", "context_vars", "domain", "tuple_vars", "step_downs")
     META_FIELD_NUMBER: _ClassVar[int]
     QUERY_FIELD_NUMBER: _ClassVar[int]
     KIND_FIELD_NUMBER: _ClassVar[int]
@@ -190,6 +190,9 @@ class QueryRule(_message.Message):
     MESSAGE_FIELD_NUMBER: _ClassVar[int]
     PARAM_SYMBOL_FIELD_NUMBER: _ClassVar[int]
     CONTEXT_VARS_FIELD_NUMBER: _ClassVar[int]
+    DOMAIN_FIELD_NUMBER: _ClassVar[int]
+    TUPLE_VARS_FIELD_NUMBER: _ClassVar[int]
+    STEP_DOWNS_FIELD_NUMBER: _ClassVar[int]
     meta: RuleMeta
     query: DatalogQuery
     kind: str
@@ -198,7 +201,36 @@ class QueryRule(_message.Message):
     message: str
     param_symbol: str
     context_vars: _containers.RepeatedCompositeFieldContainer[ContextVar]
-    def __init__(self, meta: _Optional[_Union[RuleMeta, _Mapping]] = ..., query: _Optional[_Union[DatalogQuery, _Mapping]] = ..., kind: _Optional[str] = ..., subject_var: _Optional[str] = ..., pin_var: _Optional[str] = ..., message: _Optional[str] = ..., param_symbol: _Optional[str] = ..., context_vars: _Optional[_Iterable[_Union[ContextVar, _Mapping]]] = ...) -> None: ...
+    domain: QueryDomain
+    tuple_vars: _containers.RepeatedCompositeFieldContainer[TupleVar]
+    step_downs: _containers.RepeatedCompositeFieldContainer[QueryStepDown]
+    def __init__(self, meta: _Optional[_Union[RuleMeta, _Mapping]] = ..., query: _Optional[_Union[DatalogQuery, _Mapping]] = ..., kind: _Optional[str] = ..., subject_var: _Optional[str] = ..., pin_var: _Optional[str] = ..., message: _Optional[str] = ..., param_symbol: _Optional[str] = ..., context_vars: _Optional[_Iterable[_Union[ContextVar, _Mapping]]] = ..., domain: _Optional[_Union[QueryDomain, _Mapping]] = ..., tuple_vars: _Optional[_Iterable[_Union[TupleVar, _Mapping]]] = ..., step_downs: _Optional[_Iterable[_Union[QueryStepDown, _Mapping]]] = ...) -> None: ...
+
+class QueryDomain(_message.Message):
+    __slots__ = ("query", "witness", "evidence")
+    QUERY_FIELD_NUMBER: _ClassVar[int]
+    WITNESS_FIELD_NUMBER: _ClassVar[int]
+    EVIDENCE_FIELD_NUMBER: _ClassVar[int]
+    query: DatalogQuery
+    witness: str
+    evidence: DatalogQuery
+    def __init__(self, query: _Optional[_Union[DatalogQuery, _Mapping]] = ..., witness: _Optional[str] = ..., evidence: _Optional[_Union[DatalogQuery, _Mapping]] = ...) -> None: ...
+
+class TupleVar(_message.Message):
+    __slots__ = ("var", "kind")
+    VAR_FIELD_NUMBER: _ClassVar[int]
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    var: str
+    kind: str
+    def __init__(self, var: _Optional[str] = ..., kind: _Optional[str] = ...) -> None: ...
+
+class QueryStepDown(_message.Message):
+    __slots__ = ("query", "reason")
+    QUERY_FIELD_NUMBER: _ClassVar[int]
+    REASON_FIELD_NUMBER: _ClassVar[int]
+    query: DatalogQuery
+    reason: str
+    def __init__(self, query: _Optional[_Union[DatalogQuery, _Mapping]] = ..., reason: _Optional[str] = ...) -> None: ...
 
 class ContextVar(_message.Message):
     __slots__ = ("var", "kind", "role")
