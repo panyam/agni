@@ -52,12 +52,18 @@ class WriteMountFilesRequest(_message.Message):
     def __init__(self, uri: _Optional[str] = ..., files: _Optional[_Iterable[_Union[MountFileWrite, _Mapping]]] = ..., delete: _Optional[_Iterable[str]] = ..., message: _Optional[str] = ...) -> None: ...
 
 class MountFileWrite(_message.Message):
-    __slots__ = ("path", "content")
+    __slots__ = ("path", "content", "sha256", "if_match", "if_absent")
     PATH_FIELD_NUMBER: _ClassVar[int]
     CONTENT_FIELD_NUMBER: _ClassVar[int]
+    SHA256_FIELD_NUMBER: _ClassVar[int]
+    IF_MATCH_FIELD_NUMBER: _ClassVar[int]
+    IF_ABSENT_FIELD_NUMBER: _ClassVar[int]
     path: str
     content: bytes
-    def __init__(self, path: _Optional[str] = ..., content: _Optional[bytes] = ...) -> None: ...
+    sha256: str
+    if_match: str
+    if_absent: bool
+    def __init__(self, path: _Optional[str] = ..., content: _Optional[bytes] = ..., sha256: _Optional[str] = ..., if_match: _Optional[str] = ..., if_absent: _Optional[bool] = ...) -> None: ...
 
 class WriteMountFilesResponse(_message.Message):
     __slots__ = ("written", "deleted", "designs")
@@ -68,6 +74,30 @@ class WriteMountFilesResponse(_message.Message):
     deleted: _containers.RepeatedScalarFieldContainer[str]
     designs: _containers.RepeatedScalarFieldContainer[str]
     def __init__(self, written: _Optional[_Iterable[str]] = ..., deleted: _Optional[_Iterable[str]] = ..., designs: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class StatMountFilesRequest(_message.Message):
+    __slots__ = ("uri", "paths")
+    URI_FIELD_NUMBER: _ClassVar[int]
+    PATHS_FIELD_NUMBER: _ClassVar[int]
+    uri: str
+    paths: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, uri: _Optional[str] = ..., paths: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class StatMountFilesResponse(_message.Message):
+    __slots__ = ("files", "max_bytes")
+    FILES_FIELD_NUMBER: _ClassVar[int]
+    MAX_BYTES_FIELD_NUMBER: _ClassVar[int]
+    files: _containers.RepeatedCompositeFieldContainer[MountFileVersion]
+    max_bytes: int
+    def __init__(self, files: _Optional[_Iterable[_Union[MountFileVersion, _Mapping]]] = ..., max_bytes: _Optional[int] = ...) -> None: ...
+
+class MountFileVersion(_message.Message):
+    __slots__ = ("path", "version")
+    PATH_FIELD_NUMBER: _ClassVar[int]
+    VERSION_FIELD_NUMBER: _ClassVar[int]
+    path: str
+    version: str
+    def __init__(self, path: _Optional[str] = ..., version: _Optional[str] = ...) -> None: ...
 
 class ListMountWritesRequest(_message.Message):
     __slots__ = ("mount",)
@@ -100,7 +130,7 @@ class ListMountWritesResponse(_message.Message):
     def __init__(self, writes: _Optional[_Iterable[_Union[MountWrite, _Mapping]]] = ...) -> None: ...
 
 class Mount(_message.Message):
-    __slots__ = ("name", "root", "uri", "kind", "source", "ref", "commit", "fixed", "writable", "connection", "source_hidden")
+    __slots__ = ("name", "root", "uri", "kind", "source", "ref", "commit", "fixed", "writable", "connection", "source_hidden", "can_publish")
     NAME_FIELD_NUMBER: _ClassVar[int]
     ROOT_FIELD_NUMBER: _ClassVar[int]
     URI_FIELD_NUMBER: _ClassVar[int]
@@ -112,6 +142,7 @@ class Mount(_message.Message):
     WRITABLE_FIELD_NUMBER: _ClassVar[int]
     CONNECTION_FIELD_NUMBER: _ClassVar[int]
     SOURCE_HIDDEN_FIELD_NUMBER: _ClassVar[int]
+    CAN_PUBLISH_FIELD_NUMBER: _ClassVar[int]
     name: str
     root: str
     uri: str
@@ -123,7 +154,8 @@ class Mount(_message.Message):
     writable: bool
     connection: str
     source_hidden: bool
-    def __init__(self, name: _Optional[str] = ..., root: _Optional[str] = ..., uri: _Optional[str] = ..., kind: _Optional[_Union[MountKind, str]] = ..., source: _Optional[str] = ..., ref: _Optional[str] = ..., commit: _Optional[str] = ..., fixed: _Optional[bool] = ..., writable: _Optional[bool] = ..., connection: _Optional[str] = ..., source_hidden: _Optional[bool] = ...) -> None: ...
+    can_publish: bool
+    def __init__(self, name: _Optional[str] = ..., root: _Optional[str] = ..., uri: _Optional[str] = ..., kind: _Optional[_Union[MountKind, str]] = ..., source: _Optional[str] = ..., ref: _Optional[str] = ..., commit: _Optional[str] = ..., fixed: _Optional[bool] = ..., writable: _Optional[bool] = ..., connection: _Optional[str] = ..., source_hidden: _Optional[bool] = ..., can_publish: _Optional[bool] = ...) -> None: ...
 
 class CreateMountRequest(_message.Message):
     __slots__ = ("name", "source", "ref", "connection")

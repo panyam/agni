@@ -12,6 +12,7 @@ const fake = vi.hoisted(() => ({
   proposals: [] as unknown[],
   added: [] as unknown[],
   filters: [] as string[],
+  canPublish: false,
 }));
 vi.mock("./api.js", () => ({
   designClient: () => ({
@@ -25,7 +26,10 @@ vi.mock("./api.js", () => ({
       return { designs: [] };
     },
   }),
-  workspaceClient: () => ({ proposeDesigns: async () => ({ designs: fake.proposals, unread: [], support: [] }) }),
+  workspaceClient: () => ({
+    proposeDesigns: async () => ({ designs: fake.proposals, unread: [], support: [] }),
+    getMount: async () => ({ canPublish: fake.canPublish }),
+  }),
   uploadsClient: () => ({}),
   packClient: () => ({}),
   projectClient: () => ({}),
@@ -38,6 +42,7 @@ beforeEach(() => {
   fake.proposals = [];
   fake.added = [];
   fake.filters = [];
+  fake.canPublish = false;
 });
 
 const src = (mount: string, path: string) => create(ArtifactSourceSchema, { mount, path });
@@ -87,5 +92,19 @@ describe("the folder panel", () => {
     expect(fake.added[0]).toEqual({ uri: "mount://lab/boards", designs: [{ folder: "boards/c", entry: "mount://lab/boards/c/usb.kicad_sch", series: "lab" }] });
     panel.show(null);
     expect(el.style.display).toBe("none");
+  });
+
+  it("offers publishing only on a folder whose mount the server says the caller can publish into (agni issue 2006)", async () => {
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const panel = folderDesignsIsland(el, null);
+    panel.island.activate();
+    panel.show({ mount: "lab", path: "boards" });
+    await vi.waitFor(() => expect(el.textContent).toContain("Boards found here"));
+    expect(el.querySelector('[data-testid="publish-here"]')).toBeNull();
+    fake.canPublish = true;
+    panel.show({ mount: "lab", path: "boards/a" });
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="publish-here"]')).not.toBeNull());
+    expect(el.querySelector('[data-testid="publish-files"]')?.textContent).toContain("publish into lab/boards/a");
   });
 });

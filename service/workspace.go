@@ -246,7 +246,11 @@ func (s *WorkspaceService) mountProto(m MountInfo) (*webapi.Mount, error) {
 // (agni issue 1772). A source that can't answer now hides them too, rather than failing the list.
 func (s *WorkspaceService) visibleMount(ctx context.Context, m MountInfo) (*webapi.Mount, error) {
 	if s.guard.Mount(ctx, m.Name) == nil {
-		return s.mountProto(m)
+		mp, err := s.mountProto(m)
+		if mp != nil && s.writer != nil {
+			mp.CanPublish = s.writer.CanPublish(ctx, m.Name)
+		}
+		return mp, err
 	}
 	m.Root, m.Source, m.Ref, m.Commit = "", "", "", ""
 	mp, err := mountProto(m)

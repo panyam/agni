@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"path"
+	"slices"
 	"time"
 
 	"github.com/panyam/goapplib/storage/mounts"
@@ -11,10 +12,14 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
-// PublishFile is one file a write puts into a mount, by its path in the mount.
+// PublishFile is one file a write puts into a mount, by its path in the mount. IfMatch, when set,
+// is the version the file must still have, and IfAbsent says it must not exist yet (agni issue
+// 2006). A host checks every file's guard before it writes any of them.
 type PublishFile struct {
-	Path string
-	Data []byte
+	Path     string
+	Data     []byte
+	IfMatch  string
+	IfAbsent bool
 }
 
 // MountWriteResult is what a host's write changed: the files written and deleted, as paths in the
@@ -36,6 +41,11 @@ type MountWriter interface {
 	RecordWrite(ctx context.Context, w *webapi.MountWrite) error
 	// ListWrites returns mount's audit records, newest first.
 	ListWrites(ctx context.Context, mount string) ([]*webapi.MountWrite, error)
+	// StatFiles returns each path's current version in mount, "" for a file that doesn't exist. It
+	// refuses a caller WriteFiles would refuse.
+	StatFiles(ctx context.Context, mount string, paths []string) ([]string, error)
+	// CanPublish reports whether WriteFiles into mount would admit the caller.
+	CanPublish(ctx context.Context, mount string) bool
 }
 
 // MovedBy moves the stored designs and packs that follow changed, a source a write touched, and
@@ -74,15 +84,30 @@ func (s *WorkspaceService) WriteMountFiles(ctx context.Context, req *webapi.Writ
 		return path.Join(folder.Path, clean), nil
 	}
 	files := make([]PublishFile, 0, len(req.GetFiles()))
+	var missing []string
 	for _, f := range req.GetFiles() {
 		p, err := under(f.GetPath())
 		if err != nil {
 			return nil, err
 		}
-		if total += int64(len(f.GetContent())); total > limit {
+		data := f.GetContent()
+		if h := f.GetSha256(); h != "" {
+			// Contents sent with UploadBlobs, as the Load page sends a folder (agni issue 2006).
+			b, ok := s.projects.Blob(ctx, h)
+			if !ok {
+				missing = append(missing, h)
+				continue
+			}
+			data = b
+		}
+		if total += int64(len(data)); total > limit {
 			return nil, fmt.Errorf("%w: the files add up to more than this host's %d MB (--design-files-max-bytes)", ErrResourceExhausted, limit>>20)
 		}
-		files = append(files, PublishFile{Path: p, Data: f.GetContent()})
+		files = append(files, PublishFile{Path: p, Data: data, IfMatch: f.GetIfMatch(), IfAbsent: f.GetIfAbsent()})
+	}
+	if len(missing) > 0 {
+		slices.Sort(missing)
+		return nil, &BlobsMissingError{Hashes: slices.Compact(missing)}
 	}
 	deletes := make([]string, 0, len(req.GetDelete()))
 	for _, d := range req.GetDelete() {
@@ -109,6 +134,35 @@ func (s *WorkspaceService) WriteMountFiles(ctx context.Context, req *webapi.Writ
 		return nil, fmt.Errorf("the files are written, but the audit record wasn't kept: %w", err)
 	}
 	return out, nil
+}
+
+// StatMountFiles answers each file's current version under a mount folder, so a client can say
+// which files a publish replaces and guard each write with its version (agni issue 2006).
+func (s *WorkspaceService) StatMountFiles(ctx context.Context, req *webapi.StatMountFilesRequest) (*webapi.StatMountFilesResponse, error) {
+	if s.writer == nil {
+		return nil, fmt.Errorf("%w: this host publishes into no mount", ErrFailedPrecondition)
+	}
+	folder, err := ParseArtifactURI(req.GetUri())
+	if err != nil {
+		return nil, err
+	}
+	paths := make([]string, 0, len(req.GetPaths()))
+	for _, p := range req.GetPaths() {
+		clean, err := mounts.CleanPath(p)
+		if err != nil || clean == "" || clean != p {
+			return nil, fmt.Errorf("%w: %q isn't a clean path under the folder", ErrInvalidPath, p)
+		}
+		paths = append(paths, path.Join(folder.Path, clean))
+	}
+	versions, err := s.writer.StatFiles(ctx, folder.Mount, paths)
+	if err != nil {
+		return nil, err
+	}
+	resp := &webapi.StatMountFilesResponse{MaxBytes: s.projects.designFilesMax()}
+	for i, p := range req.GetPaths() {
+		resp.Files = append(resp.Files, &webapi.MountFileVersion{Path: p, Version: versions[i]})
+	}
+	return resp, nil
 }
 
 // ListMountWrites lists the audit records of the writes into a mount, newest first (agni issue

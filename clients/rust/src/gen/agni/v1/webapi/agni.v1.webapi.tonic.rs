@@ -3749,5 +3749,31 @@ pub mod workspace_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        pub async fn stat_mount_files(
+            &mut self,
+            request: impl tonic::IntoRequest<super::StatMountFilesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::StatMountFilesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.WorkspaceService/StatMountFiles",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("agni.v1.webapi.WorkspaceService", "StatMountFiles"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
     }
 }

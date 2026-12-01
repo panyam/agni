@@ -23,8 +23,71 @@ public interface MountFileWriteOrBuilder extends
       getPathBytes();
 
   /**
+   * <pre>
+   * content is the file's bytes. A client sending a large folder sends sha256 instead.
+   * </pre>
+   *
    * <code>bytes content = 2 [json_name = "content"];</code>
    * @return The content.
    */
   com.google.protobuf.ByteString getContent();
+
+  /**
+   * <pre>
+   * sha256 names contents the client sent with UploadBlobs, as "sha256:&lt;hex&gt;", in place of content
+   * (agni issue 2006). A hash the server doesn't hold fails the write with a BlobsMissing detail,
+   * as ImportDesignFiles does, so the client sends those and writes again.
+   * </pre>
+   *
+   * <code>string sha256 = 3 [json_name = "sha256"];</code>
+   * @return The sha256.
+   */
+  java.lang.String getSha256();
+  /**
+   * <pre>
+   * sha256 names contents the client sent with UploadBlobs, as "sha256:&lt;hex&gt;", in place of content
+   * (agni issue 2006). A hash the server doesn't hold fails the write with a BlobsMissing detail,
+   * as ImportDesignFiles does, so the client sends those and writes again.
+   * </pre>
+   *
+   * <code>string sha256 = 3 [json_name = "sha256"];</code>
+   * @return The bytes for sha256.
+   */
+  com.google.protobuf.ByteString
+      getSha256Bytes();
+
+  /**
+   * <pre>
+   * if_match is the version StatMountFiles answered for the file. The write is refused with aborted,
+   * and nothing in the request is written, when the file has changed since. Empty writes whatever is
+   * there.
+   * </pre>
+   *
+   * <code>string if_match = 4 [json_name = "ifMatch"];</code>
+   * @return The ifMatch.
+   */
+  java.lang.String getIfMatch();
+  /**
+   * <pre>
+   * if_match is the version StatMountFiles answered for the file. The write is refused with aborted,
+   * and nothing in the request is written, when the file has changed since. Empty writes whatever is
+   * there.
+   * </pre>
+   *
+   * <code>string if_match = 4 [json_name = "ifMatch"];</code>
+   * @return The bytes for ifMatch.
+   */
+  com.google.protobuf.ByteString
+      getIfMatchBytes();
+
+  /**
+   * <pre>
+   * if_absent refuses the write, as if_match does, when the file exists. StatMountFiles answered no
+   * version for it.
+   * </pre>
+   *
+   * <code>bool if_absent = 5 [json_name = "ifAbsent"];</code>
+   * @return The ifAbsent.
+   */
+  boolean getIfAbsent();
 }

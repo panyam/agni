@@ -360,6 +360,37 @@ public final class WorkspaceServiceGrpc {
     return getListMountWritesMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.StatMountFilesRequest,
+      io.github.panyam.agni.v1.webapi.StatMountFilesResponse> getStatMountFilesMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "StatMountFiles",
+      requestType = io.github.panyam.agni.v1.webapi.StatMountFilesRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.StatMountFilesResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.StatMountFilesRequest,
+      io.github.panyam.agni.v1.webapi.StatMountFilesResponse> getStatMountFilesMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.StatMountFilesRequest, io.github.panyam.agni.v1.webapi.StatMountFilesResponse> getStatMountFilesMethod;
+    if ((getStatMountFilesMethod = WorkspaceServiceGrpc.getStatMountFilesMethod) == null) {
+      synchronized (WorkspaceServiceGrpc.class) {
+        if ((getStatMountFilesMethod = WorkspaceServiceGrpc.getStatMountFilesMethod) == null) {
+          WorkspaceServiceGrpc.getStatMountFilesMethod = getStatMountFilesMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.StatMountFilesRequest, io.github.panyam.agni.v1.webapi.StatMountFilesResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "StatMountFiles"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.StatMountFilesRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.StatMountFilesResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new WorkspaceServiceMethodDescriptorSupplier("StatMountFiles"))
+              .build();
+        }
+      }
+    }
+    return getStatMountFilesMethod;
+  }
+
   /**
    * Creates a new async stub that supports all call types for the service
    */
@@ -582,6 +613,18 @@ public final class WorkspaceServiceGrpc {
         io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListMountWritesResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListMountWritesMethod(), responseObserver);
     }
+
+    /**
+     * <pre>
+     * StatMountFiles answers the current version of each file under a mount folder, so a client can
+     * say which files a publish replaces and pass each version back as if_match (agni issue 2006). It
+     * needs the same write grant WriteMountFiles does.
+     * </pre>
+     */
+    default void statMountFiles(io.github.panyam.agni.v1.webapi.StatMountFilesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.StatMountFilesResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getStatMountFilesMethod(), responseObserver);
+    }
   }
 
   /**
@@ -788,6 +831,19 @@ public final class WorkspaceServiceGrpc {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getListMountWritesMethod(), getCallOptions()), request, responseObserver);
     }
+
+    /**
+     * <pre>
+     * StatMountFiles answers the current version of each file under a mount folder, so a client can
+     * say which files a publish replaces and pass each version back as if_match (agni issue 2006). It
+     * needs the same write grant WriteMountFiles does.
+     * </pre>
+     */
+    public void statMountFiles(io.github.panyam.agni.v1.webapi.StatMountFilesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.StatMountFilesResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getStatMountFilesMethod(), getCallOptions()), request, responseObserver);
+    }
   }
 
   /**
@@ -965,6 +1021,18 @@ public final class WorkspaceServiceGrpc {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getListMountWritesMethod(), getCallOptions(), request);
     }
+
+    /**
+     * <pre>
+     * StatMountFiles answers the current version of each file under a mount folder, so a client can
+     * say which files a publish replaces and pass each version back as if_match (agni issue 2006). It
+     * needs the same write grant WriteMountFiles does.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.StatMountFilesResponse statMountFiles(io.github.panyam.agni.v1.webapi.StatMountFilesRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getStatMountFilesMethod(), getCallOptions(), request);
+    }
   }
 
   /**
@@ -1141,6 +1209,18 @@ public final class WorkspaceServiceGrpc {
     public io.github.panyam.agni.v1.webapi.ListMountWritesResponse listMountWrites(io.github.panyam.agni.v1.webapi.ListMountWritesRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getListMountWritesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * StatMountFiles answers the current version of each file under a mount folder, so a client can
+     * say which files a publish replaces and pass each version back as if_match (agni issue 2006). It
+     * needs the same write grant WriteMountFiles does.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.StatMountFilesResponse statMountFiles(io.github.panyam.agni.v1.webapi.StatMountFilesRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getStatMountFilesMethod(), getCallOptions(), request);
     }
   }
 
@@ -1330,6 +1410,19 @@ public final class WorkspaceServiceGrpc {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getListMountWritesMethod(), getCallOptions()), request);
     }
+
+    /**
+     * <pre>
+     * StatMountFiles answers the current version of each file under a mount folder, so a client can
+     * say which files a publish replaces and pass each version back as if_match (agni issue 2006). It
+     * needs the same write grant WriteMountFiles does.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.StatMountFilesResponse> statMountFiles(
+        io.github.panyam.agni.v1.webapi.StatMountFilesRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getStatMountFilesMethod(), getCallOptions()), request);
+    }
   }
 
   private static final int METHODID_LIST_MOUNTS = 0;
@@ -1343,6 +1436,7 @@ public final class WorkspaceServiceGrpc {
   private static final int METHODID_DECLARE_COMPANION = 8;
   private static final int METHODID_WRITE_MOUNT_FILES = 9;
   private static final int METHODID_LIST_MOUNT_WRITES = 10;
+  private static final int METHODID_STAT_MOUNT_FILES = 11;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -1404,6 +1498,10 @@ public final class WorkspaceServiceGrpc {
         case METHODID_LIST_MOUNT_WRITES:
           serviceImpl.listMountWrites((io.github.panyam.agni.v1.webapi.ListMountWritesRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListMountWritesResponse>) responseObserver);
+          break;
+        case METHODID_STAT_MOUNT_FILES:
+          serviceImpl.statMountFiles((io.github.panyam.agni.v1.webapi.StatMountFilesRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.StatMountFilesResponse>) responseObserver);
           break;
         default:
           throw new AssertionError();
@@ -1500,6 +1598,13 @@ public final class WorkspaceServiceGrpc {
               io.github.panyam.agni.v1.webapi.ListMountWritesRequest,
               io.github.panyam.agni.v1.webapi.ListMountWritesResponse>(
                 service, METHODID_LIST_MOUNT_WRITES)))
+        .addMethod(
+          getStatMountFilesMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.StatMountFilesRequest,
+              io.github.panyam.agni.v1.webapi.StatMountFilesResponse>(
+                service, METHODID_STAT_MOUNT_FILES)))
         .build();
   }
 
@@ -1559,6 +1664,7 @@ public final class WorkspaceServiceGrpc {
               .addMethod(getDeclareCompanionMethod())
               .addMethod(getWriteMountFilesMethod())
               .addMethod(getListMountWritesMethod())
+              .addMethod(getStatMountFilesMethod())
               .build();
         }
       }

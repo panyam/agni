@@ -72,6 +72,11 @@ services:
       # The most a design's files may add up to for a browser, archive members unpacked (agni issue
       # 1998). A design over it opens on the server engine.
       - --design-files-max-bytes=${AGNI_DESIGN_FILES_MAX_BYTES:-268435456}
+      # Azure Blob Storage (agni issues 1910, 2005). The Blob service for a national cloud, empty for
+      # Azure's public cloud, and the secret an Event Grid subscription sends as ?key=, which serves
+      # /hooks/azure only while it is set. The secret is a file, as AGNI_OIDC_CLIENT_SECRET's is.
+      - --azblob-endpoint=${AGNI_AZBLOB_ENDPOINT:-}
+      - --azure-event-secret=${AGNI_AZURE_EVENT_SECRET:-}
     ports:
       - "${AGNI_PORT:-8443}:8443"
     volumes:
@@ -90,6 +95,9 @@ services:
       - ${AGNI_ACCESS_FILE:-./access.yaml}:/etc/agni/access.yaml:ro
     environment:
       SSL_CERT_DIR: /etc/ssl/certs:/etc/agni/ca
+      # A user-assigned managed identity's client id, for a VM with more than one. A VM's only
+      # identity needs none.
+      AZURE_CLIENT_ID: ${AZURE_CLIENT_ID:-}
     secrets:
       - tls_cert
       - tls_key

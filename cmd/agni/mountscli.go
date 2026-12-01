@@ -200,5 +200,9 @@ func printMount(w io.Writer, m *webapi.Mount) {
 	if c := m.GetConnection(); c != "" {
 		fmt.Fprintf(w, "\tvia %s", strings.TrimPrefix(c, "connections/"))
 	}
+	if m.GetCanPublish() {
+		// You may publish into it with `agni designs publish` (agni issue 2006).
+		fmt.Fprint(w, "\tyou can publish")
+	}
 	fmt.Fprintln(w)
 }

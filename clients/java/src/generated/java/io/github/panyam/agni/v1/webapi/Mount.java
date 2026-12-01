@@ -474,6 +474,23 @@ private static final long serialVersionUID = 0L;
     return sourceHidden_;
   }
 
+  public static final int CAN_PUBLISH_FIELD_NUMBER = 12;
+  private boolean canPublish_ = false;
+  /**
+   * <pre>
+   * can_publish says whether this caller may publish into the mount with WriteMountFiles: the
+   * server can write the mount's kind, the mount isn't fixed, and a write grant names the caller
+   * (agni issue 2006). A client offers publishing only where it is set.
+   * </pre>
+   *
+   * <code>bool can_publish = 12 [json_name = "canPublish"];</code>
+   * @return The canPublish.
+   */
+  @java.lang.Override
+  public boolean getCanPublish() {
+    return canPublish_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -521,6 +538,9 @@ private static final long serialVersionUID = 0L;
     if (sourceHidden_ != false) {
       output.writeBool(11, sourceHidden_);
     }
+    if (canPublish_ != false) {
+      output.writeBool(12, canPublish_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -561,6 +581,10 @@ private static final long serialVersionUID = 0L;
     if (sourceHidden_ != false) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(11, sourceHidden_);
+    }
+    if (canPublish_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(12, canPublish_);
     }
     return size;
   }
@@ -607,6 +631,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getConnection())) return false;
     if (getSourceHidden()
         != other.getSourceHidden()) return false;
+    if (getCanPublish()
+        != other.getCanPublish()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -643,6 +669,9 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + SOURCE_HIDDEN_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getSourceHidden());
+    hash = (37 * hash) + CAN_PUBLISH_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getCanPublish());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -790,6 +819,7 @@ private static final long serialVersionUID = 0L;
       writable_ = false;
       connection_ = "";
       sourceHidden_ = false;
+      canPublish_ = false;
       return this;
     }
 
@@ -856,6 +886,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000400) != 0)) {
         result.sourceHidden_ = sourceHidden_;
       }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        result.canPublish_ = canPublish_;
+      }
     }
 
     @java.lang.Override
@@ -916,6 +949,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getSourceHidden() != false) {
         setSourceHidden(other.getSourceHidden());
+      }
+      if (other.getCanPublish() != false) {
+        setCanPublish(other.getCanPublish());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -996,6 +1032,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000400;
               break;
             } // case 88
+            case 96: {
+              canPublish_ = input.readBool();
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 96
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1891,6 +1932,56 @@ private static final long serialVersionUID = 0L;
     public Builder clearSourceHidden() {
       bitField0_ = (bitField0_ & ~0x00000400);
       sourceHidden_ = false;
+      onChanged();
+      return this;
+    }
+
+    private boolean canPublish_ ;
+    /**
+     * <pre>
+     * can_publish says whether this caller may publish into the mount with WriteMountFiles: the
+     * server can write the mount's kind, the mount isn't fixed, and a write grant names the caller
+     * (agni issue 2006). A client offers publishing only where it is set.
+     * </pre>
+     *
+     * <code>bool can_publish = 12 [json_name = "canPublish"];</code>
+     * @return The canPublish.
+     */
+    @java.lang.Override
+    public boolean getCanPublish() {
+      return canPublish_;
+    }
+    /**
+     * <pre>
+     * can_publish says whether this caller may publish into the mount with WriteMountFiles: the
+     * server can write the mount's kind, the mount isn't fixed, and a write grant names the caller
+     * (agni issue 2006). A client offers publishing only where it is set.
+     * </pre>
+     *
+     * <code>bool can_publish = 12 [json_name = "canPublish"];</code>
+     * @param value The canPublish to set.
+     * @return This builder for chaining.
+     */
+    public Builder setCanPublish(boolean value) {
+
+      canPublish_ = value;
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * can_publish says whether this caller may publish into the mount with WriteMountFiles: the
+     * server can write the mount's kind, the mount isn't fixed, and a write grant names the caller
+     * (agni issue 2006). A client offers publishing only where it is set.
+     * </pre>
+     *
+     * <code>bool can_publish = 12 [json_name = "canPublish"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearCanPublish() {
+      bitField0_ = (bitField0_ & ~0x00000800);
+      canPublish_ = false;
       onChanged();
       return this;
     }

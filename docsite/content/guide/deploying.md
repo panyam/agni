@@ -191,6 +191,11 @@ helm upgrade agni deploy/helm/agni --reuse-values \
 - `serve.access` entries take `write:` beside `allow:`, which names who may publish into a source
   through agni.
 
+The compose bundle takes the same settings in `.env` (agni issue 2005). On an Azure VM, agni signs
+in as the VM's managed identity, and `AZURE_CLIENT_ID` picks one when the VM has several.
+`AGNI_AZBLOB_ENDPOINT` names a national cloud. `AGNI_AZURE_EVENT_SECRET` names a file holding the
+Event Grid secret, as `AGNI_OIDC_CLIENT_SECRET` does, and `access.yaml` takes `write:`.
+
 The server guide's [Azure Blob Storage](../running-the-server/#azure-blob-storage) section covers
 mounts, Event Grid and publishing.
 

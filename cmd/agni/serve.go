@@ -166,21 +166,9 @@ func serveCmd() *cobra.Command {
 			if pollEvery < 0 {
 				return fmt.Errorf("--poll %s: want a positive duration, such as 5m", pollEvery)
 			}
-			var hookSecret, graphState, azureSecret []byte
-			if graphStateRef != "" {
-				if azureEventRef != "" {
-					if azureSecret, err = secretFlag("--azure-event-secret", azureEventRef); err != nil {
-						return err
-					}
-				}
-				if graphState, err = secretFlag("--msgraph-client-state", graphStateRef); err != nil {
-					return err
-				}
-			}
-			if webhookSecretRef != "" {
-				if hookSecret, err = secretFlag("--github-webhook-secret", webhookSecretRef); err != nil {
-					return err
-				}
+			hookSecret, graphState, azureSecret, err := hookSecrets(webhookSecretRef, graphStateRef, azureEventRef)
+			if err != nil {
+				return err
 			}
 			var signIn *githubSignIn
 			if githubClientID != "" || githubSecretRef != "" || len(githubAllow) > 0 {
@@ -1095,6 +1083,22 @@ const (
 	// (agni issue 1910).
 	storeMountWritesDir = "mount-writes"
 )
+
+// hookSecrets resolves the secrets each change hook checks a delivery against: --github-webhook-secret,
+// --msgraph-client-state and --azure-event-secret. Each is read on its own, and an empty ref leaves
+// its hook unserved (agni issue 2005).
+func hookSecrets(github, graph, azure string) (gh, gr, az []byte, err error) {
+	out := make([][]byte, 3)
+	for i, f := range []struct{ flag, ref string }{{"--github-webhook-secret", github}, {"--msgraph-client-state", graph}, {"--azure-event-secret", azure}} {
+		if f.ref == "" {
+			continue
+		}
+		if out[i], err = secretFlag(f.flag, f.ref); err != nil {
+			return nil, nil, nil, err
+		}
+	}
+	return out[0], out[1], out[2], nil
+}
 
 // withUploadsMount adds --uploads' design views as the mount "uploads", creating the folder (agni
 // issue 1739). A mount already named "uploads" is refused, since the two would answer one name. An

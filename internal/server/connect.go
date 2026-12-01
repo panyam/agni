@@ -78,6 +78,8 @@ func ConnectError(err error) *connect.Error {
 		return connect.NewError(connect.CodeFailedPrecondition, err)
 	case errors.Is(err, service.ErrPermissionDenied):
 		return connect.NewError(connect.CodePermissionDenied, err)
+	case errors.Is(err, service.ErrConflict):
+		return connect.NewError(connect.CodeAborted, err)
 	case errors.Is(err, service.ErrUnavailable):
 		return connect.NewError(connect.CodeUnavailable, err)
 	case errors.Is(err, service.ErrInternal):
@@ -163,6 +165,14 @@ func (a *Workspace) ListDir(ctx context.Context, req *connect.Request[webapi.Lis
 
 func (a *Workspace) ListDesignFiles(ctx context.Context, req *connect.Request[webapi.ListDesignFilesRequest]) (*connect.Response[webapi.ListDesignFilesResponse], error) {
 	resp, err := a.svc.ListDesignFiles(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (a *Workspace) StatMountFiles(ctx context.Context, req *connect.Request[webapi.StatMountFilesRequest]) (*connect.Response[webapi.StatMountFilesResponse], error) {
+	resp, err := a.svc.StatMountFiles(ctx, req.Msg)
 	if err != nil {
 		return nil, toConnectErr(err)
 	}

@@ -9,7 +9,7 @@ require (
 	github.com/panyam/agni v0.0.0
 	github.com/panyam/agni/examples/common v0.0.0
 	github.com/panyam/demokit v0.0.34
-	github.com/panyam/goapplib/storage v0.7.47
+	github.com/panyam/goapplib/storage v0.7.48
 )
 
 require (
@@ -95,10 +95,10 @@ require (
 	github.com/muesli/cancelreader v0.2.2 // indirect
 	github.com/muesli/termenv v0.16.0 // indirect
 	github.com/panyam/demokit/notebook v0.0.34 // indirect
-	github.com/panyam/goapplib/storage/drivers/azblob v0.7.47 // indirect
-	github.com/panyam/goapplib/storage/drivers/gcs v0.7.47 // indirect
-	github.com/panyam/goapplib/storage/drivers/msgraph v0.7.47 // indirect
-	github.com/panyam/goapplib/storage/drivers/s3 v0.7.47 // indirect
+	github.com/panyam/goapplib/storage/drivers/azblob v0.7.48 // indirect
+	github.com/panyam/goapplib/storage/drivers/gcs v0.7.48 // indirect
+	github.com/panyam/goapplib/storage/drivers/msgraph v0.7.48 // indirect
+	github.com/panyam/goapplib/storage/drivers/s3 v0.7.48 // indirect
 	github.com/panyam/gocurrent v0.1.4 // indirect
 	github.com/panyam/goutils v0.1.16 // indirect
 	github.com/panyam/jaala v0.1.111 // indirect
