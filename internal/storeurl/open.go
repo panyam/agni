@@ -11,6 +11,8 @@ import (
 	"strings"
 
 	"github.com/panyam/goapplib/storage/blobs"
+	azdrv "github.com/panyam/goapplib/storage/drivers/azblob"
+	"github.com/panyam/goapplib/storage/drivers/azblob/azblobblobs"
 	gcsdrv "github.com/panyam/goapplib/storage/drivers/gcs"
 	"github.com/panyam/goapplib/storage/drivers/gcs/gcsblobs"
 	s3drv "github.com/panyam/goapplib/storage/drivers/s3"
@@ -65,6 +67,7 @@ type Store struct {
 type options struct {
 	uploadsCache            string
 	s3Endpoint, gcsEndpoint string
+	azblobEndpoint          string
 	readOnly                bool
 }
 
@@ -86,15 +89,26 @@ func WithEndpoints(s3Endpoint, gcsEndpoint string) Option {
 	return func(o *options) { o.s3Endpoint, o.gcsEndpoint = s3Endpoint, gcsEndpoint }
 }
 
-// uploadsLocal turns an s3:// or gs:// --uploads into the file:// URL of its local cache, and
+// WithAzBlobEndpoint points an azblob:// --uploads at another Blob service, as --azblob-endpoint
+// does for mounts. Empty takes Azure's public cloud.
+func WithAzBlobEndpoint(endpoint string) Option {
+	return func(o *options) { o.azblobEndpoint = endpoint }
+}
+
+// uploadsLocal turns an s3://, gs:// or azblob:// --uploads into the file:// URL of its local cache, and
 // returns the remote. A file:// or empty value comes back as it is, with no remote.
 func uploadsLocal(uploads string, o options) (local, remote string, err error) {
 	scheme, rest, _ := strings.Cut(uploads, "://")
-	if scheme != "s3" && scheme != "gs" {
+	if scheme != "s3" && scheme != "gs" && scheme != "azblob" {
 		return uploads, "", nil
 	}
 	if bucket, _, _ := strings.Cut(rest, "/"); bucket == "" || strings.ContainsAny(rest, "?#") {
 		return "", "", fmt.Errorf("--uploads %q names no bucket; write it as %s://<bucket>/<prefix>", uploads, scheme)
+	}
+	if _, after, _ := strings.Cut(rest, "/"); scheme == "azblob" {
+		if cont, _, _ := strings.Cut(after, "/"); cont == "" {
+			return "", "", fmt.Errorf("--uploads %q names no container; write it as azblob://<account>/<container>/<prefix>", uploads)
+		}
 	}
 	dir := o.uploadsCache
 	if dir == "" {
@@ -383,6 +397,18 @@ func (s *Store) UploadBlobs(ctx context.Context) (blobs.Linker, error) {
 			return nil, fmt.Errorf("--uploads %q: no Application Default Credentials: %w", s.UploadsRemote, tsErr)
 		}
 		remote, err = gcsblobs.New(ctx, s.UploadsRemote, creds, o...)
+	case "azblob":
+		var o []azblobblobs.Option
+		if s.opts.azblobEndpoint != "" {
+			o = append(o, azblobblobs.WithAzBlobOptions(azdrv.WithEndpoint(s.opts.azblobEndpoint)))
+		}
+		// The server signs as itself, with write access, since uploads put files: AZURE_STORAGE_KEY
+		// for Azurite, else a workload or managed identity (agni issue 1910).
+		account, _, _ := strings.Cut(strings.TrimPrefix(s.UploadsRemote, "azblob://"), "/")
+		var creds mounts.Credentials
+		if creds, err = azdrv.DefaultCredentials(account); err == nil {
+			remote, err = azblobblobs.New(ctx, s.UploadsRemote, creds, o...)
+		}
 	}
 	if err != nil {
 		return nil, fmt.Errorf("--uploads %q: %w", s.UploadsRemote, err)

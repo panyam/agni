@@ -141,6 +141,9 @@ enum MountKind {
   // MOUNT_KIND_MSGRAPH is a snapshot of a SharePoint or OneDrive folder through Microsoft Graph,
   // each file at the version it had, kept in --uploads (agni issue 1729).
   MOUNT_KIND_MSGRAPH = 6;
+  // MOUNT_KIND_AZBLOB is the same for an Azure Blob Storage container prefix, read through an Entra
+  // connection or with public access (agni issue 1910).
+  MOUNT_KIND_AZBLOB = 7;
 }
 
 message CreateMountRequest {

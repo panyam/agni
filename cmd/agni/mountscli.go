@@ -73,9 +73,12 @@ connections).`,
   s3://<bucket>/<prefix>                           an S3 bucket prefix (agni issue 1730)
   gs://<bucket>/<prefix>                           a Cloud Storage bucket prefix (agni issue 1730)
   msgraph://sites/<site>/drives/<drive>/root/<dir> a SharePoint or OneDrive folder (agni issue 1729)
+  azblob://<account>/<container>/<prefix>          an Azure Blob Storage container prefix (agni issue 1910)
 
 A bucket or a drive has no refs, so the snapshot pins each file at the version it has now. A
-private repo or bucket reads through --connection, and Microsoft Graph always does.`,
+private repo or bucket reads through --connection, and Microsoft Graph always does. An Entra
+connection reads a Blob container too, with a workload or managed identity that holds a Storage
+Blob Data role on it.`,
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := client(cmd)

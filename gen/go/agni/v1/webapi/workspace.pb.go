@@ -42,6 +42,9 @@ const (
 	// MOUNT_KIND_MSGRAPH is a snapshot of a SharePoint or OneDrive folder through Microsoft Graph,
 	// each file at the version it had, kept in --uploads (agni issue 1729).
 	MountKind_MOUNT_KIND_MSGRAPH MountKind = 6
+	// MOUNT_KIND_AZBLOB is the same for an Azure Blob Storage container prefix, read through an Entra
+	// connection or with public access (agni issue 1910).
+	MountKind_MOUNT_KIND_AZBLOB MountKind = 7
 )
 
 // Enum value maps for MountKind.
@@ -54,6 +57,7 @@ var (
 		4: "MOUNT_KIND_S3",
 		5: "MOUNT_KIND_GCS",
 		6: "MOUNT_KIND_MSGRAPH",
+		7: "MOUNT_KIND_AZBLOB",
 	}
 	MountKind_value = map[string]int32{
 		"MOUNT_KIND_UNSPECIFIED": 0,
@@ -63,6 +67,7 @@ var (
 		"MOUNT_KIND_S3":          4,
 		"MOUNT_KIND_GCS":         5,
 		"MOUNT_KIND_MSGRAPH":     6,
+		"MOUNT_KIND_AZBLOB":      7,
 	}
 )
 
@@ -1729,7 +1734,7 @@ const file_agni_v1_webapi_workspace_proto_rawDesc = "" +
 	"\n" +
 	"UnreadFile\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
-	"\x06reason\x18\x02 \x01(\tR\x06reason*\xaa\x01\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason*\xc1\x01\n" +
 	"\tMountKind\x12\x1a\n" +
 	"\x16MOUNT_KIND_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fMOUNT_KIND_FILE\x10\x01\x12\x16\n" +
@@ -1737,7 +1742,8 @@ const file_agni_v1_webapi_workspace_proto_rawDesc = "" +
 	"\x11MOUNT_KIND_GITHUB\x10\x03\x12\x11\n" +
 	"\rMOUNT_KIND_S3\x10\x04\x12\x12\n" +
 	"\x0eMOUNT_KIND_GCS\x10\x05\x12\x16\n" +
-	"\x12MOUNT_KIND_MSGRAPH\x10\x06*T\n" +
+	"\x12MOUNT_KIND_MSGRAPH\x10\x06\x12\x15\n" +
+	"\x11MOUNT_KIND_AZBLOB\x10\a*T\n" +
 	"\bFileKind\x12\x19\n" +
 	"\x15FILE_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10FILE_KIND_DESIGN\x10\x01\x12\x17\n" +

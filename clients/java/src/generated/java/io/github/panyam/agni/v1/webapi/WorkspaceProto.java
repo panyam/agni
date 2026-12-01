@@ -205,38 +205,39 @@ public final class WorkspaceProto extends com.google.protobuf.GeneratedFile {
       "l\022\024\n\005files\030\004 \003(\tR\005files\022\022\n\004note\030\005 \001(\tR\004n" +
       "ote\022\032\n\010declared\030\006 \001(\010R\010declared\"8\n\nUnrea" +
       "dFile\022\022\n\004path\030\001 \001(\tR\004path\022\026\n\006reason\030\002 \001(" +
-      "\tR\006reason*\252\001\n\tMountKind\022\032\n\026MOUNT_KIND_UN" +
+      "\tR\006reason*\301\001\n\tMountKind\022\032\n\026MOUNT_KIND_UN" +
       "SPECIFIED\020\000\022\023\n\017MOUNT_KIND_FILE\020\001\022\026\n\022MOUN" +
       "T_KIND_UPLOADS\020\002\022\025\n\021MOUNT_KIND_GITHUB\020\003\022" +
       "\021\n\rMOUNT_KIND_S3\020\004\022\022\n\016MOUNT_KIND_GCS\020\005\022\026" +
-      "\n\022MOUNT_KIND_MSGRAPH\020\006*T\n\010FileKind\022\031\n\025FI" +
-      "LE_KIND_UNSPECIFIED\020\000\022\024\n\020FILE_KIND_DESIG" +
-      "N\020\001\022\027\n\023FILE_KIND_DATASHEET\020\0022\244\006\n\020Workspa" +
-      "ceService\022S\n\nListMounts\022!.agni.v1.webapi" +
-      ".ListMountsRequest\032\".agni.v1.webapi.List" +
-      "MountsResponse\022B\n\010GetMount\022\037.agni.v1.web" +
-      "api.GetMountRequest\032\025.agni.v1.webapi.Mou" +
-      "nt\022H\n\013CreateMount\022\".agni.v1.webapi.Creat" +
-      "eMountRequest\032\025.agni.v1.webapi.Mount\022V\n\013" +
-      "DeleteMount\022\".agni.v1.webapi.DeleteMount" +
-      "Request\032#.agni.v1.webapi.DeleteMountResp" +
-      "onse\022]\n\022CreateMountWebhook\022).agni.v1.web" +
-      "api.CreateMountWebhookRequest\032\034.agni.v1." +
-      "webapi.MountWebhook\022J\n\007ListDir\022\036.agni.v1" +
-      ".webapi.ListDirRequest\032\037.agni.v1.webapi." +
-      "ListDirResponse\022b\n\017ListDesignFiles\022&.agn" +
-      "i.v1.webapi.ListDesignFilesRequest\032\'.agn" +
-      "i.v1.webapi.ListDesignFilesResponse\022_\n\016P" +
-      "roposeDesigns\022%.agni.v1.webapi.ProposeDe" +
-      "signsRequest\032&.agni.v1.webapi.ProposeDes" +
-      "ignsResponse\022e\n\020DeclareCompanion\022\'.agni." +
-      "v1.webapi.DeclareCompanionRequest\032(.agni" +
-      ".v1.webapi.DeclareCompanionResponseB\271\001\n\037" +
-      "io.github.panyam.agni.v1.webapiB\016Workspa" +
-      "ceProtoP\001Z,github.com/panyam/agni/gen/go" +
-      "/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002" +
-      "\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMeta" +
-      "data\352\002\020Agni::V1::Webapib\006proto3"
+      "\n\022MOUNT_KIND_MSGRAPH\020\006\022\025\n\021MOUNT_KIND_AZB" +
+      "LOB\020\007*T\n\010FileKind\022\031\n\025FILE_KIND_UNSPECIFI" +
+      "ED\020\000\022\024\n\020FILE_KIND_DESIGN\020\001\022\027\n\023FILE_KIND_" +
+      "DATASHEET\020\0022\244\006\n\020WorkspaceService\022S\n\nList" +
+      "Mounts\022!.agni.v1.webapi.ListMountsReques" +
+      "t\032\".agni.v1.webapi.ListMountsResponse\022B\n" +
+      "\010GetMount\022\037.agni.v1.webapi.GetMountReque" +
+      "st\032\025.agni.v1.webapi.Mount\022H\n\013CreateMount" +
+      "\022\".agni.v1.webapi.CreateMountRequest\032\025.a" +
+      "gni.v1.webapi.Mount\022V\n\013DeleteMount\022\".agn" +
+      "i.v1.webapi.DeleteMountRequest\032#.agni.v1" +
+      ".webapi.DeleteMountResponse\022]\n\022CreateMou" +
+      "ntWebhook\022).agni.v1.webapi.CreateMountWe" +
+      "bhookRequest\032\034.agni.v1.webapi.MountWebho" +
+      "ok\022J\n\007ListDir\022\036.agni.v1.webapi.ListDirRe" +
+      "quest\032\037.agni.v1.webapi.ListDirResponse\022b" +
+      "\n\017ListDesignFiles\022&.agni.v1.webapi.ListD" +
+      "esignFilesRequest\032\'.agni.v1.webapi.ListD" +
+      "esignFilesResponse\022_\n\016ProposeDesigns\022%.a" +
+      "gni.v1.webapi.ProposeDesignsRequest\032&.ag" +
+      "ni.v1.webapi.ProposeDesignsResponse\022e\n\020D" +
+      "eclareCompanion\022\'.agni.v1.webapi.Declare" +
+      "CompanionRequest\032(.agni.v1.webapi.Declar" +
+      "eCompanionResponseB\271\001\n\037io.github.panyam." +
+      "agni.v1.webapiB\016WorkspaceProtoP\001Z,github" +
+      ".com/panyam/agni/gen/go/agni/v1/webapi\242\002" +
+      "\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agni\\V1\\Webapi\342\002" +
+      "\032Agni\\V1\\Webapi\\GPBMetadata\352\002\020Agni::V1::" +
+      "Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

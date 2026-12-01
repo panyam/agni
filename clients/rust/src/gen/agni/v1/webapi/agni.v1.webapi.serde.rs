@@ -20239,6 +20239,7 @@ impl serde::Serialize for MountKind {
             Self::S3 => "MOUNT_KIND_S3",
             Self::Gcs => "MOUNT_KIND_GCS",
             Self::Msgraph => "MOUNT_KIND_MSGRAPH",
+            Self::Azblob => "MOUNT_KIND_AZBLOB",
         };
         serializer.serialize_str(variant)
     }
@@ -20257,6 +20258,7 @@ impl<'de> serde::Deserialize<'de> for MountKind {
             "MOUNT_KIND_S3",
             "MOUNT_KIND_GCS",
             "MOUNT_KIND_MSGRAPH",
+            "MOUNT_KIND_AZBLOB",
         ];
 
         struct GeneratedVisitor;
@@ -20304,6 +20306,7 @@ impl<'de> serde::Deserialize<'de> for MountKind {
                     "MOUNT_KIND_S3" => Ok(MountKind::S3),
                     "MOUNT_KIND_GCS" => Ok(MountKind::Gcs),
                     "MOUNT_KIND_MSGRAPH" => Ok(MountKind::Msgraph),
+                    "MOUNT_KIND_AZBLOB" => Ok(MountKind::Azblob),
                     _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
                 }
             }

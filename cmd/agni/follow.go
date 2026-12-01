@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/subtle"
 	"errors"
 	"fmt"
 	"io"
@@ -11,6 +12,7 @@ import (
 	"time"
 
 	"github.com/panyam/agni/mountset"
+	"github.com/panyam/goapplib/storage/drivers/azblob"
 	"github.com/panyam/goapplib/storage/drivers/msgraph"
 
 	"github.com/panyam/goapplib/storage/mounts"
@@ -127,6 +129,65 @@ func (f *follower) graphHook(clientState []byte) http.Handler {
 			})
 		}
 		w.WriteHeader(http.StatusAccepted)
+	})
+}
+
+// azureHookPath is where Event Grid sends a storage account's blob events (agni issue 1910). The
+// auth gate lets it through without a token. Event Grid can't sign a delivery, so the endpoint the
+// subscription names carries the server's secret as ?key=, and a delivery without it is refused.
+const azureHookPath = "/hooks/azure"
+
+// azureEventMaxBytes bounds one Event Grid delivery, which batches at most 5000 events of about 1 KB.
+const azureEventMaxBytes = 8 << 20
+
+// azureHook answers Event Grid. Its two subscription handshakes get their answers, and a batch of
+// BlobCreated and BlobDeleted events moves the designs and packs that follow a prefix above each
+// blob. A container has no refs, so each change is the source's default, as a SharePoint drive's is.
+func (f *follower) azureHook(secret []byte) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if subtle.ConstantTimeCompare([]byte(r.URL.Query().Get("key")), secret) != 1 {
+			http.Error(w, "the subscription's endpoint must carry this server's --azure-event-secret as ?key=", http.StatusUnauthorized)
+			return
+		}
+		if azblob.ValidateOptions(w, r) {
+			return
+		}
+		if r.Method != http.MethodPost {
+			w.Header().Set("Allow", "OPTIONS, POST")
+			http.Error(w, "an Event Grid delivery is a POST", http.StatusMethodNotAllowed)
+			return
+		}
+		body, err := io.ReadAll(io.LimitReader(r.Body, azureEventMaxBytes+1))
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		if len(body) > azureEventMaxBytes {
+			http.Error(w, "the delivery is too large", http.StatusRequestEntityTooLarge)
+			return
+		}
+		d, err := azblob.ParseEventGrid(body)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		if d.Validation != "" {
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write(azblob.ValidationResponse(d.Validation))
+			return
+		}
+		for _, c := range d.Changes {
+			c.Default = true
+			what := "change in " + c.Source
+			f.run(what, func(ctx context.Context) ([]service.SourceMove, error) {
+				if f.packs != nil {
+					moves, err := f.packs.SourceChanged(ctx, c)
+					f.reportPacks(what, moves, err)
+				}
+				return f.designs.SourceChanged(ctx, c)
+			})
+		}
+		w.WriteHeader(http.StatusOK)
 	})
 }
 

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/panyam/agni/internal/records"
+	"github.com/panyam/goapplib/storage/drivers/azblob"
 	"github.com/panyam/goapplib/storage/drivers/gcs"
 	"github.com/panyam/goapplib/storage/drivers/msgraph"
 	"github.com/panyam/goapplib/storage/drivers/s3"
@@ -21,6 +22,7 @@ import (
 	"github.com/panyam/goapplib/storage/connections"
 	connstore "github.com/panyam/goapplib/storage/connections/fsstore"
 	"github.com/panyam/goapplib/storage/mounts"
+	"github.com/panyam/goapplib/storage/mounts/bucket"
 	"github.com/panyam/goapplib/storage/mounts/folder"
 	"github.com/panyam/goapplib/storage/mounts/fsstore"
 	"github.com/panyam/goapplib/storage/mounts/github"
@@ -97,6 +99,10 @@ type Config struct {
 	// at another host: an S3-compatible store such as MinIO, a national cloud, or a test's fake.
 	// Empty takes each service's public endpoint (agni issues 1729, 1730).
 	S3Endpoint, GCSEndpoint, GraphAPI string
+	// AzBlobEndpoint is the Blob service URL an azblob:// mount reads, with {account} for the storage
+	// account, such as http://127.0.0.1:10000/{account} for Azurite. Empty is Azure's public cloud
+	// (agni issue 1910).
+	AzBlobEndpoint string
 	// Blobs is the blob store under Uploads, when the server opened one itself, such as a bucket
 	// behind the uploads folder for an s3:// or gs:// --uploads (agni issue 1730). Nil opens
 	// <Uploads>/blobs.
@@ -142,6 +148,9 @@ type Table struct {
 	// graph is the Microsoft Graph driver, nil without Uploads. MountsOf asks it whether a
 	// notification's drive holds a mount, and CreateWebhook subscribes through it.
 	graph *msgraph.Driver
+	// az is the Azure Blob Storage driver, nil without Uploads. MountsOf asks it whether a blob event
+	// lies under a mount (agni issue 1910).
+	az *bucket.Driver
 	// subs is Config.Subscriptions.
 	subs records.Store
 	// githubAPI is Config.GitHubAPI, the API a signed-in person's connection reads through.
@@ -207,7 +216,12 @@ func Open(cfg Config) (*Table, error) {
 			graphOpts = append(graphOpts, msgraph.WithBaseURL(cfg.GraphAPI))
 		}
 		t.graph = msgraph.New(b, graphOpts...)
-		drivers = append(drivers, s3.New(b, s3Opts...), gcs.New(b, gcsOpts...), t.graph)
+		azOpts := []azblob.Option{azblob.WithViews(views), azblob.WithLimits(cfg.Limits)}
+		if cfg.AzBlobEndpoint != "" {
+			azOpts = append(azOpts, azblob.WithEndpoint(cfg.AzBlobEndpoint))
+		}
+		t.az = azblob.New(b, azOpts...)
+		drivers = append(drivers, s3.New(b, s3Opts...), gcs.New(b, gcsOpts...), t.graph, t.az)
 		if cfg.Stores != nil {
 			store = cfg.Stores.Mounts
 		} else if cfg.Records != "" && cfg.ReadOnly {
@@ -338,6 +352,9 @@ func (t *Table) MountsOf(ctx context.Context, source string) ([]string, error) {
 			// Graph notifies per drive, so a change names the drive's root and holds every mount in
 			// that drive.
 			same = t.graph.ContainsSource(m.Source, source)
+		case m.Kind == mounts.KindAzBlob && t.az != nil:
+			// Event Grid names one blob, and a mount of any prefix above it follows it.
+			same = t.az.ContainsSource(m.Source, source)
 		}
 		if same {
 			out = append(out, m.Name)
@@ -418,6 +435,7 @@ var sourceKinds = map[string]mounts.Kind{
 	"s3":      mounts.KindS3,
 	"gs":      mounts.KindGCS,
 	"msgraph": mounts.KindMSGraph,
+	"azblob":  mounts.KindAzBlob,
 }
 
 // snapshotKind reports whether a mount of kind k is a snapshot CreateMount makes, with a view under
@@ -432,7 +450,7 @@ func snapshotKind(k mounts.Kind) bool {
 }
 
 // CreateMount snapshots a source and serves it as name: a github://<owner>/<repo> at ref, or an
-// s3://, gs:// or msgraph:// folder with each file pinned at the version it has now (agni issues
+// s3://, gs://, azblob:// or msgraph:// folder with each file pinned at the version it has now (agni issues
 // 1729, 1730). A bucket or a drive has no refs, so ref must be empty for one, and a Graph source
 // always reads through a connection. A file:// source is refused, because a client must not choose
 // which folder on the server's disk is served.
@@ -447,7 +465,7 @@ func (t *Table) CreateMount(ctx context.Context, name, source, ref, connection s
 	case scheme == "file":
 		return service.MountInfo{}, fmt.Errorf("%w: a folder on the server is mounted with --mount, not at runtime", service.ErrInvalidArgument)
 	case !ok:
-		return service.MountInfo{}, fmt.Errorf("%w: source %q: this build makes github://<owner>/<repo>, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> and msgraph://sites/<site>/drives/<drive>/root/<folder> mounts", service.ErrInvalidArgument, source)
+		return service.MountInfo{}, fmt.Errorf("%w: source %q: this build makes github://<owner>/<repo>, s3://<bucket>/<prefix>, gs://<bucket>/<prefix>, azblob://<account>/<container>/<prefix> and msgraph://sites/<site>/drives/<drive>/root/<folder> mounts", service.ErrInvalidArgument, source)
 	case kind != mounts.KindGitHub && ref != "":
 		return service.MountInfo{}, fmt.Errorf("%w: a %s:// source has no refs; leave ref empty, and the snapshot pins each file's version", service.ErrInvalidArgument, scheme)
 	case kind == mounts.KindMSGraph && connection == "":

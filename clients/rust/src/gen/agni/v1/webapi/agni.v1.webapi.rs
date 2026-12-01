@@ -5127,6 +5127,9 @@ pub enum MountKind {
     /// MOUNT_KIND_MSGRAPH is a snapshot of a SharePoint or OneDrive folder through Microsoft Graph,
     /// each file at the version it had, kept in --uploads (agni issue 1729).
     Msgraph = 6,
+    /// MOUNT_KIND_AZBLOB is the same for an Azure Blob Storage container prefix, read through an Entra
+    /// connection or with public access (agni issue 1910).
+    Azblob = 7,
 }
 impl MountKind {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -5142,6 +5145,7 @@ impl MountKind {
             Self::S3 => "MOUNT_KIND_S3",
             Self::Gcs => "MOUNT_KIND_GCS",
             Self::Msgraph => "MOUNT_KIND_MSGRAPH",
+            Self::Azblob => "MOUNT_KIND_AZBLOB",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -5154,6 +5158,7 @@ impl MountKind {
             "MOUNT_KIND_S3" => Some(Self::S3),
             "MOUNT_KIND_GCS" => Some(Self::Gcs),
             "MOUNT_KIND_MSGRAPH" => Some(Self::Msgraph),
+            "MOUNT_KIND_AZBLOB" => Some(Self::Azblob),
             _ => None,
         }
     }
