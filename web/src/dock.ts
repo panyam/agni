@@ -32,6 +32,9 @@ export const VIEWER_PANELS: readonly PanelDef[] = [
   // Diff (WS9-005) and its changed-item list (WS9-006) tab beside the canvas.
   { id: "diff", title: "Diff" },
   { id: "changes", title: "Changes" },
+  // How well the schematic and the board agree, and what did not match (agni issues 1590 and 2003).
+  // It tabs behind the canvas and opens as a rail beside it, so its lists sit next to the sheet.
+  { id: "agreement", title: "Agreement" },
   // The birds-eye sheet list (WS9-025), in the left drawer (agni issue 1542).
   { id: "overview", title: "Sheets", defaultPlacement: LEFT },
   // The findings with the Run button (WS9), the checklist verdict (WS9-052), and the references that
@@ -73,7 +76,7 @@ export function queryHeight(dockHeight: number): number {
 //
 //   west 15%     centre
 //   ┌──────────┬───────────────────────────────────────┐
-//   │Properties│ [Canvas] Diff  Changes                │
+//   │Properties│ [Canvas] Diff  Changes  Agreement     │
 //   │ Parts    │                                       │
 //   │          ├───────────────────────────────────────┤
 //   │          │ [Query] Trace Tables  20% h, ≥ 320px  │
@@ -90,6 +93,7 @@ export function defaultLayout(api: DockviewApi, whenReady: (apply: () => void) =
   api.addPanel({ id: "tables", component: "tables", title: "Tables", position: { direction: "within", referencePanel: "query" } });
   api.addPanel({ id: "diff", component: "diff", title: "Diff", position: { direction: "within", referencePanel: "canvas" } });
   api.addPanel({ id: "changes", component: "changes", title: "Changes", position: { direction: "within", referencePanel: "canvas" } });
+  api.addPanel({ id: "agreement", component: "agreement", title: "Agreement", position: { direction: "within", referencePanel: "canvas" } });
   // Each stack opens on its first tab, since dockview makes the last panel added the active one. This
   // runs at once rather than with the sizes, since a page that isn't in front gets no animation
   // frames, and a hidden Query tab would wait on a reader who never arrives.
@@ -166,6 +170,9 @@ export interface ViewerDock {
   reveal(id: string): boolean;
   // drawerOpen reports whether either drawer is open.
   drawerOpen(): boolean;
+  // toggleAgreement opens the Agreement panel beside the canvas or puts it away, and reports whether
+  // it is now open (toggleAgreementPanel).
+  toggleAgreement(): boolean;
 }
 
 // DRAWER_PANELS are the panels the header's drawer buttons show, each opening the drawer that holds
@@ -187,6 +194,16 @@ export function createViewerDock(container: HTMLElement, park: HTMLElement, menu
       holes.set(id, hole);
     }
     return hole;
+  };
+  // showNow shows a panel just brought forward at once. dockview shows it on the next animation
+  // frame, and until then a hidden field takes no focus and reads no text. The panel sits where its
+  // group's last tab sat, so it is shown now.
+  const showNow = (id: string): void => {
+    const overlay = container.querySelector<HTMLElement>(`[data-dock-panel="${id}"]`)?.closest<HTMLElement>(".dv-render-overlay");
+    if (overlay && dock.api.getPanel(id)?.api.isVisible) {
+      overlay.style.visibility = "";
+      overlay.style.pointerEvents = "";
+    }
   };
   const buttons: HTMLButtonElement[] = [];
   // fronts is the panel in front in each open drawer, as drawerChanged reports it.
@@ -260,14 +277,13 @@ export function createViewerDock(container: HTMLElement, park: HTMLElement, menu
     reveal: (id) => {
       if (!dock.show(id)) return false;
       if (dock.where(id)?.kind === "grid") for (const edge of ["left", "right"] as const) dock.toggleDrawer(edge, false);
-      // dockview shows a panel brought forward in its group on the next animation frame, and a hidden
-      // field takes no focus. The panel sits where its group's last tab sat, so it is shown now.
-      const overlay = container.querySelector<HTMLElement>(`[data-dock-panel="${id}"]`)?.closest<HTMLElement>(".dv-render-overlay");
-      if (overlay && dock.api.getPanel(id)?.api.isVisible) {
-        overlay.style.visibility = "";
-        overlay.style.pointerEvents = "";
-      }
+      showNow(id);
       return true;
+    },
+    toggleAgreement: () => {
+      const open = toggleAgreementPanel(dock, inFront);
+      if (open) showNow("agreement");
+      return open;
     },
     addSheetView: (id, title, element, closed) => {
       const open = [...sheetViews.keys()].filter((k) => k !== id && dock.where(k) !== null);
@@ -314,4 +330,40 @@ export function closeDiffPanel(dock: Dock): void {
     changes.api.moveTo({ group: diff, position: "center" });
   }
   dock.show("canvas");
+}
+
+// toggleAgreementPanel opens the Agreement panel beside the canvas, or puts it away when it is open
+// there, and reports whether it is now open (agni issue 2003). The default layout tabs it behind the
+// canvas, where it would hide the sheet its lists are about, so opening moves it to a rail at the
+// canvas's right, as openDiffPanel does for Changes. Putting it away tabs it back. A panel the reader
+// moved to a drawer or another group opens and closes where it is.
+//
+// inDrawerFront says whether a drawer panel is the one in front in its open drawer, which only the
+// viewer dock tracks.
+export function toggleAgreementPanel(dock: Dock, inDrawerFront: (id: string) => boolean = () => false): boolean {
+  const canvas = dock.api.getPanel("canvas")?.group;
+  const panel = dock.api.getPanel("agreement");
+  const at = dock.where("agreement");
+  if (at?.kind === "drawer") {
+    if (inDrawerFront("agreement")) {
+      dock.toggleDrawer(at.edge, false);
+      return false;
+    }
+    dock.show("agreement");
+    return true;
+  }
+  if (panel && at && panel.group !== canvas && panel.api.isVisible) {
+    if (canvas && panel.group.panels.length === 1) panel.api.moveTo({ group: canvas, position: "center" });
+    dock.show("canvas");
+    return false;
+  }
+  if (!at) dock.show("agreement");
+  const opened = dock.api.getPanel("agreement");
+  if (canvas && opened && opened.group === canvas) {
+    opened.api.moveTo({ group: canvas, position: "right" });
+    whenSized(dock.api, () => opened.api.group?.api.setSize({ width: Math.max(RAIL_MIN_PX, 320) }));
+  }
+  dock.show("agreement");
+  dock.show("canvas");
+  return true;
 }

@@ -136,8 +136,27 @@
        notes at a measured 48px, so a canvas narrowed by a view beside it drew the controls over the
        readout. The column takes no pointer events, so a drag anywhere else still pans. */
     .canvas-top { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 10; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
-    .canvas-bar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 8px; }
-    #readout { padding: 4px 8px; background: rgba(255, 255, 255, 0.85); border: 1px solid #ccc; border-radius: 4px; pointer-events: none; }
+    /* agni issue 2001: the readout takes what width is left and truncates, and the controls sit in
+       fixed slots with the step bar at the right edge, so a sheet whose name is long moves nothing. On
+       a narrow canvas the readout takes a row of its own, and the controls wrap below it. Their widths
+       do not depend on the readout, so they wrap the same way on every sheet. */
+    .canvas-top { container-type: inline-size; }
+    .canvas-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-areas: "readout controls agreement steps"; align-items: start; gap: 4px 8px; }
+    .canvas-bar > #readout { grid-area: readout; justify-self: start; max-width: 100%; }
+    .canvas-bar > #controls { grid-area: controls; }
+    .canvas-bar > #agreement { grid-area: agreement; }
+    .canvas-bar > #steps { grid-area: steps; }
+    @container (max-width: 760px) {
+      /* The ::before is an empty full-width item that breaks the row after the readout. The readout
+         stays as wide as its text, since it takes pointer events for its tooltip and a full-width box
+         would block clicks on the sheet under the whole row. */
+      .canvas-bar { display: flex; flex-wrap: wrap; align-items: flex-start; }
+      .canvas-bar::before { content: ""; order: 1; flex-basis: 100%; height: 0; }
+      .canvas-bar > #readout { order: 0; flex: 0 1 auto; }
+      .canvas-bar > #controls, .canvas-bar > #agreement, .canvas-bar > #steps { order: 2; }
+      .canvas-bar > #steps { margin-left: auto; }
+    }
+    #readout { padding: 4px 8px; background: rgba(255, 255, 255, 0.85); border: 1px solid #ccc; border-radius: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: auto; }
     .expect-caption { position: absolute; left: 8px; bottom: 8px; z-index: 10; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; pointer-events: none; display: none; }
     .expect-caption.on { display: block; }
     /* The canvas notes, which say what this open cannot be trusted for. They stack in one column
@@ -494,15 +513,14 @@
     .agreement-off { color: #8a5a00; }
     /* The panel opens in the top layer (agni issue 1989), placed against the window by
        placePopover, so no drawer covers it and the window's edge does not clip it. */
-    .agreement-pop { position: fixed; inset: auto; margin: 0; z-index: 20; max-height: 60vh; max-width: min(28em, 80vw); overflow: auto; background: #fff; border: 1px solid #bbb; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); padding: 6px 10px; min-width: 16em; font-size: 12px; }
-    .agreement-pop[hidden] { display: none; }
     .agreement-btn:disabled { cursor: not-allowed; opacity: 0.6; }
+    .agreement-panel { padding: 6px 10px; font-size: 12px; overflow: auto; height: 100%; box-sizing: border-box; }
     .agreement-line { margin: 2px 0; }
     .agreement-section h4 { margin: 8px 0 2px; font-size: 12px; }
     .agreement-section ul { list-style: none; margin: 0; padding: 0; }
     .agreement-entry { font: inherit; border: 0; background: none; padding: 1px 2px; cursor: pointer; text-align: left; color: #1a4fa0; }
     .agreement-entry:hover { text-decoration: underline; }
-    .step-place, .sheetview-place { min-width: 4.5em; text-align: center; font-size: 12px; color: #444; white-space: nowrap; }
+    .step-place, .sheetview-place { min-width: 4.5em; text-align: center; font-size: 12px; color: #444; white-space: nowrap; font-variant-numeric: tabular-nums; }
     /* WS9-025 sheet overview: name tiles with violation-count badges */
     .sheet-tiles { list-style: none; margin: 0; padding: 0; }
     .sheet-tile { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; border: 1px solid transparent; background: none; font: inherit; color: inherit; padding: 5px 8px; border-radius: 4px; cursor: pointer; }

@@ -58,5 +58,5 @@
 <polyline fill="none" stroke="#222222" stroke-width="0.8" points="560.0,800.0 560.0,840.0" data-kind="component" data-ref="R1"/>
 <text x="48.0" y="1310.4" font-size="25.6" text-anchor="end" dominant-baseline="text-before-edge" fill="#555555" transform="rotate(-90 48.0 1310.4)">HELLO</text>
 <text x="520.0" y="680.0" font-size="25.6" text-anchor="middle" dominant-baseline="central" fill="#1560bd" transform="rotate(-90 520.0 680.0)">R1</text>
-<text x="552.0" y="648.0" font-size="25.6" text-anchor="end" dominant-baseline="central" fill="#1560bd" transform="rotate(-90 552.0 648.0)">10k</text>
+<text x="552.0" y="648.0" font-size="25.6" text-anchor="start" dominant-baseline="central" fill="#1560bd">10k</text>
 </svg>

@@ -46,6 +46,7 @@ import { bodyGeometry, bodyTopZ, pickWithBodies, type BodyFaces, type BodyGeomet
 import { meshGeometry, StackMeshes, type MeshSet } from "./stackmeshes.js";
 import { boardLookPlan, padPrimitives, type BoardLookPlan, type StackLook } from "./stacklook.js";
 import { mmOfWorld, worldOfMm, type BoardMeasurer } from "./measure.js";
+import { writeReadout } from "./readout.js";
 
 type Rgba = [number, number, number, number];
 
@@ -1191,7 +1192,7 @@ export class CanvasComponent extends BaseComponent {
 
   private setReadout(text: string): void {
     const readout = this.readout === undefined ? document.getElementById("readout") : this.readout;
-    if (readout) readout.textContent = text;
+    if (readout) writeReadout(readout, text);
   }
 }
 
