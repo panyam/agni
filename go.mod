@@ -4,6 +4,7 @@ go 1.27.4
 
 require (
 	cloud.google.com/go/datastore v1.22.0
+	cloud.google.com/go/storage v1.71.0
 	connectrpc.com/connect v1.21.1
 	github.com/Azure/azure-sdk-for-go/sdk/storage/azblob v1.8.3
 	github.com/aws/aws-sdk-go-v2 v1.48.0
@@ -14,14 +15,14 @@ require (
 	github.com/glebarez/sqlite v1.11.0
 	github.com/johannesboyne/gofakes3 v1.2.0
 	github.com/klauspost/compress v1.20.2
-	github.com/panyam/goapplib v0.7.47
-	github.com/panyam/goapplib/storage v0.7.47
-	github.com/panyam/goapplib/storage/backends/gae v0.7.47
-	github.com/panyam/goapplib/storage/backends/gorm v0.7.47
-	github.com/panyam/goapplib/storage/drivers/azblob v0.7.47
-	github.com/panyam/goapplib/storage/drivers/gcs v0.7.47
-	github.com/panyam/goapplib/storage/drivers/msgraph v0.7.47
-	github.com/panyam/goapplib/storage/drivers/s3 v0.7.47
+	github.com/panyam/goapplib v0.7.48
+	github.com/panyam/goapplib/storage v0.7.48
+	github.com/panyam/goapplib/storage/backends/gae v0.7.48
+	github.com/panyam/goapplib/storage/backends/gorm v0.7.48
+	github.com/panyam/goapplib/storage/drivers/azblob v0.7.48
+	github.com/panyam/goapplib/storage/drivers/gcs v0.7.48
+	github.com/panyam/goapplib/storage/drivers/msgraph v0.7.48
+	github.com/panyam/goapplib/storage/drivers/s3 v0.7.48
 	github.com/panyam/goutils v0.1.16
 	github.com/panyam/jaala v0.1.111
 	github.com/panyam/jaala/frontends/mcp v0.1.111
@@ -60,7 +61,6 @@ require (
 	cloud.google.com/go/iam v1.15.1 // indirect
 	cloud.google.com/go/monitoring v1.30.0 // indirect
 	cloud.google.com/go/pubsub/v2 v2.6.2 // indirect
-	cloud.google.com/go/storage v1.71.0 // indirect
 	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.24.0 // indirect
 	github.com/Azure/azure-sdk-for-go/sdk/azidentity v1.15.0 // indirect
 	github.com/Azure/azure-sdk-for-go/sdk/internal v1.13.0 // indirect
@@ -130,7 +130,7 @@ require (
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/ncruces/go-strftime v1.0.0 // indirect
-	github.com/panyam/goapplib/dsmigrate v0.7.47 // indirect
+	github.com/panyam/goapplib/dsmigrate v0.7.48 // indirect
 	github.com/panyam/gocurrent v0.1.4 // indirect
 	github.com/panyam/jaala/frontends/cypher v0.1.111 // indirect
 	github.com/panyam/templar v0.1.4 // indirect

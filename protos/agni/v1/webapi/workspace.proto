@@ -97,6 +97,11 @@ service WorkspaceService {
   // ListMountWrites lists the writes WriteMountFiles made into a mount, newest first, as the audit
   // record of who published what (agni issue 1910).
   rpc ListMountWrites(ListMountWritesRequest) returns (ListMountWritesResponse);
+
+  // StatMountFiles answers the current version of each file under a mount folder, so a client can
+  // say which files a publish replaces and pass each version back as if_match (agni issue 2006). It
+  // needs the same write grant WriteMountFiles does.
+  rpc StatMountFiles(StatMountFilesRequest) returns (StatMountFilesResponse);
 }
 
 message WriteMountFilesRequest {
@@ -114,7 +119,19 @@ message WriteMountFilesRequest {
 // MountFileWrite is one file to write, by its path under the request's folder.
 message MountFileWrite {
   string path = 1;
+  // content is the file's bytes. A client sending a large folder sends sha256 instead.
   bytes content = 2;
+  // sha256 names contents the client sent with UploadBlobs, as "sha256:<hex>", in place of content
+  // (agni issue 2006). A hash the server doesn't hold fails the write with a BlobsMissing detail,
+  // as ImportDesignFiles does, so the client sends those and writes again.
+  string sha256 = 3;
+  // if_match is the version StatMountFiles answered for the file. The write is refused with aborted,
+  // and nothing in the request is written, when the file has changed since. Empty writes whatever is
+  // there.
+  string if_match = 4;
+  // if_absent refuses the write, as if_match does, when the file exists. StatMountFiles answered no
+  // version for it.
+  bool if_absent = 5;
 }
 
 message WriteMountFilesResponse {
@@ -123,6 +140,25 @@ message WriteMountFilesResponse {
   repeated string deleted = 2;
   // designs are the stored designs that moved because they follow the folder.
   repeated string designs = 3;
+}
+
+message StatMountFilesRequest {
+  // uri is the folder, as mount://<mount>/<path>.
+  string uri = 1;
+  // paths are files under uri, relative to it.
+  repeated string paths = 2;
+}
+
+message StatMountFilesResponse {
+  // files has one entry per requested path, in order.
+  repeated MountFileVersion files = 1;
+}
+
+// MountFileVersion is one file's current version, in the mount driver's own format, or empty when
+// the file doesn't exist.
+message MountFileVersion {
+  string path = 1;
+  string version = 2;
 }
 
 message ListMountWritesRequest {
@@ -180,6 +216,10 @@ message Mount {
   // commit are left out. The name and kind stay, so the caller can tell the mount is there (agni
   // issue 1772).
   bool source_hidden = 11;
+  // can_publish says whether this caller may publish into the mount with WriteMountFiles: the
+  // server can write the mount's kind, the mount isn't fixed, and a write grant names the caller
+  // (agni issue 2006). A client offers publishing only where it is set.
+  bool can_publish = 12;
 }
 
 // MountKind is how a mount's files are reached. S3, GCS and SharePoint come with agni issues 1729

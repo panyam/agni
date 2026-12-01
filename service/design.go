@@ -57,6 +57,9 @@ var (
 	// ErrPermissionDenied marks a request for something read from a private source the caller's own
 	// connections can't read (agni issue 1728). It names the source, never the files.
 	ErrPermissionDenied = errors.New("permission denied")
+	// ErrConflict is a write guarded by a version that no longer holds, such as a publish whose files
+	// changed since the client read them (agni issue 2006). The client reads again and asks again.
+	ErrConflict = errors.New("conflict")
 )
 
 // Loader materializes a design's read model from an mounts.URI. osLoader in cmd/agni is the

@@ -211,4 +211,16 @@ public interface MountOrBuilder extends
    * @return The sourceHidden.
    */
   boolean getSourceHidden();
+
+  /**
+   * <pre>
+   * can_publish says whether this caller may publish into the mount with WriteMountFiles: the
+   * server can write the mount's kind, the mount isn't fixed, and a write grant names the caller
+   * (agni issue 2006). A client offers publishing only where it is set.
+   * </pre>
+   *
+   * <code>bool can_publish = 12 [json_name = "canPublish"];</code>
+   * @return The canPublish.
+   */
+  boolean getCanPublish();
 }

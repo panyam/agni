@@ -66,6 +66,9 @@ const (
 	// WorkspaceServiceListMountWritesProcedure is the fully-qualified name of the WorkspaceService's
 	// ListMountWrites RPC.
 	WorkspaceServiceListMountWritesProcedure = "/agni.v1.webapi.WorkspaceService/ListMountWrites"
+	// WorkspaceServiceStatMountFilesProcedure is the fully-qualified name of the WorkspaceService's
+	// StatMountFiles RPC.
+	WorkspaceServiceStatMountFilesProcedure = "/agni.v1.webapi.WorkspaceService/StatMountFiles"
 )
 
 // WorkspaceServiceClient is a client for the agni.v1.webapi.WorkspaceService service.
@@ -136,6 +139,10 @@ type WorkspaceServiceClient interface {
 	// ListMountWrites lists the writes WriteMountFiles made into a mount, newest first, as the audit
 	// record of who published what (agni issue 1910).
 	ListMountWrites(context.Context, *connect.Request[webapi.ListMountWritesRequest]) (*connect.Response[webapi.ListMountWritesResponse], error)
+	// StatMountFiles answers the current version of each file under a mount folder, so a client can
+	// say which files a publish replaces and pass each version back as if_match (agni issue 2006). It
+	// needs the same write grant WriteMountFiles does.
+	StatMountFiles(context.Context, *connect.Request[webapi.StatMountFilesRequest]) (*connect.Response[webapi.StatMountFilesResponse], error)
 }
 
 // NewWorkspaceServiceClient constructs a client for the agni.v1.webapi.WorkspaceService service. By
@@ -215,6 +222,12 @@ func NewWorkspaceServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(workspaceServiceMethods.ByName("ListMountWrites")),
 			connect.WithClientOptions(opts...),
 		),
+		statMountFiles: connect.NewClient[webapi.StatMountFilesRequest, webapi.StatMountFilesResponse](
+			httpClient,
+			baseURL+WorkspaceServiceStatMountFilesProcedure,
+			connect.WithSchema(workspaceServiceMethods.ByName("StatMountFiles")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -231,6 +244,7 @@ type workspaceServiceClient struct {
 	declareCompanion   *connect.Client[webapi.DeclareCompanionRequest, webapi.DeclareCompanionResponse]
 	writeMountFiles    *connect.Client[webapi.WriteMountFilesRequest, webapi.WriteMountFilesResponse]
 	listMountWrites    *connect.Client[webapi.ListMountWritesRequest, webapi.ListMountWritesResponse]
+	statMountFiles     *connect.Client[webapi.StatMountFilesRequest, webapi.StatMountFilesResponse]
 }
 
 // ListMounts calls agni.v1.webapi.WorkspaceService.ListMounts.
@@ -286,6 +300,11 @@ func (c *workspaceServiceClient) WriteMountFiles(ctx context.Context, req *conne
 // ListMountWrites calls agni.v1.webapi.WorkspaceService.ListMountWrites.
 func (c *workspaceServiceClient) ListMountWrites(ctx context.Context, req *connect.Request[webapi.ListMountWritesRequest]) (*connect.Response[webapi.ListMountWritesResponse], error) {
 	return c.listMountWrites.CallUnary(ctx, req)
+}
+
+// StatMountFiles calls agni.v1.webapi.WorkspaceService.StatMountFiles.
+func (c *workspaceServiceClient) StatMountFiles(ctx context.Context, req *connect.Request[webapi.StatMountFilesRequest]) (*connect.Response[webapi.StatMountFilesResponse], error) {
+	return c.statMountFiles.CallUnary(ctx, req)
 }
 
 // WorkspaceServiceHandler is an implementation of the agni.v1.webapi.WorkspaceService service.
@@ -356,6 +375,10 @@ type WorkspaceServiceHandler interface {
 	// ListMountWrites lists the writes WriteMountFiles made into a mount, newest first, as the audit
 	// record of who published what (agni issue 1910).
 	ListMountWrites(context.Context, *connect.Request[webapi.ListMountWritesRequest]) (*connect.Response[webapi.ListMountWritesResponse], error)
+	// StatMountFiles answers the current version of each file under a mount folder, so a client can
+	// say which files a publish replaces and pass each version back as if_match (agni issue 2006). It
+	// needs the same write grant WriteMountFiles does.
+	StatMountFiles(context.Context, *connect.Request[webapi.StatMountFilesRequest]) (*connect.Response[webapi.StatMountFilesResponse], error)
 }
 
 // NewWorkspaceServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -431,6 +454,12 @@ func NewWorkspaceServiceHandler(svc WorkspaceServiceHandler, opts ...connect.Han
 		connect.WithSchema(workspaceServiceMethods.ByName("ListMountWrites")),
 		connect.WithHandlerOptions(opts...),
 	)
+	workspaceServiceStatMountFilesHandler := connect.NewUnaryHandler(
+		WorkspaceServiceStatMountFilesProcedure,
+		svc.StatMountFiles,
+		connect.WithSchema(workspaceServiceMethods.ByName("StatMountFiles")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/agni.v1.webapi.WorkspaceService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case WorkspaceServiceListMountsProcedure:
@@ -455,6 +484,8 @@ func NewWorkspaceServiceHandler(svc WorkspaceServiceHandler, opts ...connect.Han
 			workspaceServiceWriteMountFilesHandler.ServeHTTP(w, r)
 		case WorkspaceServiceListMountWritesProcedure:
 			workspaceServiceListMountWritesHandler.ServeHTTP(w, r)
+		case WorkspaceServiceStatMountFilesProcedure:
+			workspaceServiceStatMountFilesHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -506,4 +537,8 @@ func (UnimplementedWorkspaceServiceHandler) WriteMountFiles(context.Context, *co
 
 func (UnimplementedWorkspaceServiceHandler) ListMountWrites(context.Context, *connect.Request[webapi.ListMountWritesRequest]) (*connect.Response[webapi.ListMountWritesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.WorkspaceService.ListMountWrites is not implemented"))
+}
+
+func (UnimplementedWorkspaceServiceHandler) StatMountFiles(context.Context, *connect.Request[webapi.StatMountFilesRequest]) (*connect.Response[webapi.StatMountFilesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.WorkspaceService.StatMountFiles is not implemented"))
 }

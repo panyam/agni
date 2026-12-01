@@ -249,3 +249,16 @@ func TestServeNarratesOnlyTheEnvironment(t *testing.T) {
 		t.Errorf("source = %q, want the environment so serve narrates it", source)
 	}
 }
+
+// Each change hook's secret is read on its own, so --azure-event-secret alone serves /hooks/azure
+// with no --msgraph-client-state beside it (agni issue 2005).
+func TestEachHookSecretIsReadOnItsOwn(t *testing.T) {
+	t.Setenv("AGNI_TEST_AZURE_EVENTS", "s3cret")
+	gh, gr, az, err := hookSecrets("", "", "env:AGNI_TEST_AZURE_EVENTS")
+	if err != nil || string(az) != "s3cret" || gh != nil || gr != nil {
+		t.Errorf("hookSecrets with --azure-event-secret alone = %q, %q, %q, %v; want only the Azure secret", gh, gr, az, err)
+	}
+	if _, _, _, err := hookSecrets("", "", "env:AGNI_TEST_UNSET_SECRET"); err == nil || !strings.Contains(err.Error(), "--azure-event-secret") {
+		t.Errorf("an unset --azure-event-secret gave %v; want an error naming the flag", err)
+	}
+}

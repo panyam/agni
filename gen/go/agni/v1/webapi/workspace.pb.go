@@ -234,9 +234,21 @@ func (x *WriteMountFilesRequest) GetMessage() string {
 
 // MountFileWrite is one file to write, by its path under the request's folder.
 type MountFileWrite struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
-	Content       []byte                 `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Path  string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	// content is the file's bytes. A client sending a large folder sends sha256 instead.
+	Content []byte `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
+	// sha256 names contents the client sent with UploadBlobs, as "sha256:<hex>", in place of content
+	// (agni issue 2006). A hash the server doesn't hold fails the write with a BlobsMissing detail,
+	// as ImportDesignFiles does, so the client sends those and writes again.
+	Sha256 string `protobuf:"bytes,3,opt,name=sha256,proto3" json:"sha256,omitempty"`
+	// if_match is the version StatMountFiles answered for the file. The write is refused with aborted,
+	// and nothing in the request is written, when the file has changed since. Empty writes whatever is
+	// there.
+	IfMatch string `protobuf:"bytes,4,opt,name=if_match,json=ifMatch,proto3" json:"if_match,omitempty"`
+	// if_absent refuses the write, as if_match does, when the file exists. StatMountFiles answered no
+	// version for it.
+	IfAbsent      bool `protobuf:"varint,5,opt,name=if_absent,json=ifAbsent,proto3" json:"if_absent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -283,6 +295,27 @@ func (x *MountFileWrite) GetContent() []byte {
 		return x.Content
 	}
 	return nil
+}
+
+func (x *MountFileWrite) GetSha256() string {
+	if x != nil {
+		return x.Sha256
+	}
+	return ""
+}
+
+func (x *MountFileWrite) GetIfMatch() string {
+	if x != nil {
+		return x.IfMatch
+	}
+	return ""
+}
+
+func (x *MountFileWrite) GetIfAbsent() bool {
+	if x != nil {
+		return x.IfAbsent
+	}
+	return false
 }
 
 type WriteMountFilesResponse struct {
@@ -347,6 +380,159 @@ func (x *WriteMountFilesResponse) GetDesigns() []string {
 	return nil
 }
 
+type StatMountFilesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// uri is the folder, as mount://<mount>/<path>.
+	Uri string `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"`
+	// paths are files under uri, relative to it.
+	Paths         []string `protobuf:"bytes,2,rep,name=paths,proto3" json:"paths,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StatMountFilesRequest) Reset() {
+	*x = StatMountFilesRequest{}
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StatMountFilesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StatMountFilesRequest) ProtoMessage() {}
+
+func (x *StatMountFilesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StatMountFilesRequest.ProtoReflect.Descriptor instead.
+func (*StatMountFilesRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *StatMountFilesRequest) GetUri() string {
+	if x != nil {
+		return x.Uri
+	}
+	return ""
+}
+
+func (x *StatMountFilesRequest) GetPaths() []string {
+	if x != nil {
+		return x.Paths
+	}
+	return nil
+}
+
+type StatMountFilesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// files has one entry per requested path, in order.
+	Files         []*MountFileVersion `protobuf:"bytes,1,rep,name=files,proto3" json:"files,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StatMountFilesResponse) Reset() {
+	*x = StatMountFilesResponse{}
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StatMountFilesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StatMountFilesResponse) ProtoMessage() {}
+
+func (x *StatMountFilesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StatMountFilesResponse.ProtoReflect.Descriptor instead.
+func (*StatMountFilesResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *StatMountFilesResponse) GetFiles() []*MountFileVersion {
+	if x != nil {
+		return x.Files
+	}
+	return nil
+}
+
+// MountFileVersion is one file's current version, in the mount driver's own format, or empty when
+// the file doesn't exist.
+type MountFileVersion struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	Version       string                 `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MountFileVersion) Reset() {
+	*x = MountFileVersion{}
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MountFileVersion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MountFileVersion) ProtoMessage() {}
+
+func (x *MountFileVersion) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MountFileVersion.ProtoReflect.Descriptor instead.
+func (*MountFileVersion) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *MountFileVersion) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *MountFileVersion) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
 type ListMountWritesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// mount is the mount's name.
@@ -357,7 +543,7 @@ type ListMountWritesRequest struct {
 
 func (x *ListMountWritesRequest) Reset() {
 	*x = ListMountWritesRequest{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[3]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -369,7 +555,7 @@ func (x *ListMountWritesRequest) String() string {
 func (*ListMountWritesRequest) ProtoMessage() {}
 
 func (x *ListMountWritesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[3]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -382,7 +568,7 @@ func (x *ListMountWritesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMountWritesRequest.ProtoReflect.Descriptor instead.
 func (*ListMountWritesRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{3}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ListMountWritesRequest) GetMount() string {
@@ -410,7 +596,7 @@ type MountWrite struct {
 
 func (x *MountWrite) Reset() {
 	*x = MountWrite{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[4]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -422,7 +608,7 @@ func (x *MountWrite) String() string {
 func (*MountWrite) ProtoMessage() {}
 
 func (x *MountWrite) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[4]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -435,7 +621,7 @@ func (x *MountWrite) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MountWrite.ProtoReflect.Descriptor instead.
 func (*MountWrite) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{4}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *MountWrite) GetMount() string {
@@ -496,7 +682,7 @@ type ListMountWritesResponse struct {
 
 func (x *ListMountWritesResponse) Reset() {
 	*x = ListMountWritesResponse{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[5]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -508,7 +694,7 @@ func (x *ListMountWritesResponse) String() string {
 func (*ListMountWritesResponse) ProtoMessage() {}
 
 func (x *ListMountWritesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[5]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -521,7 +707,7 @@ func (x *ListMountWritesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMountWritesResponse.ProtoReflect.Descriptor instead.
 func (*ListMountWritesResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{5}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ListMountWritesResponse) GetWrites() []*MountWrite {
@@ -564,14 +750,18 @@ type Mount struct {
 	// source_hidden says the caller can't read the mount's private source, so root, source, ref and
 	// commit are left out. The name and kind stay, so the caller can tell the mount is there (agni
 	// issue 1772).
-	SourceHidden  bool `protobuf:"varint,11,opt,name=source_hidden,json=sourceHidden,proto3" json:"source_hidden,omitempty"`
+	SourceHidden bool `protobuf:"varint,11,opt,name=source_hidden,json=sourceHidden,proto3" json:"source_hidden,omitempty"`
+	// can_publish says whether this caller may publish into the mount with WriteMountFiles: the
+	// server can write the mount's kind, the mount isn't fixed, and a write grant names the caller
+	// (agni issue 2006). A client offers publishing only where it is set.
+	CanPublish    bool `protobuf:"varint,12,opt,name=can_publish,json=canPublish,proto3" json:"can_publish,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Mount) Reset() {
 	*x = Mount{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[6]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -583,7 +773,7 @@ func (x *Mount) String() string {
 func (*Mount) ProtoMessage() {}
 
 func (x *Mount) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[6]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -596,7 +786,7 @@ func (x *Mount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Mount.ProtoReflect.Descriptor instead.
 func (*Mount) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{6}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Mount) GetName() string {
@@ -676,6 +866,13 @@ func (x *Mount) GetSourceHidden() bool {
 	return false
 }
 
+func (x *Mount) GetCanPublish() bool {
+	if x != nil {
+		return x.CanPublish
+	}
+	return false
+}
+
 type CreateMountRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// name is the new mount's handle. It follows the rules of a mount:// authority.
@@ -699,7 +896,7 @@ type CreateMountRequest struct {
 
 func (x *CreateMountRequest) Reset() {
 	*x = CreateMountRequest{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[7]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -711,7 +908,7 @@ func (x *CreateMountRequest) String() string {
 func (*CreateMountRequest) ProtoMessage() {}
 
 func (x *CreateMountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[7]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -724,7 +921,7 @@ func (x *CreateMountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateMountRequest.ProtoReflect.Descriptor instead.
 func (*CreateMountRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{7}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CreateMountRequest) GetName() string {
@@ -765,7 +962,7 @@ type DeleteMountRequest struct {
 
 func (x *DeleteMountRequest) Reset() {
 	*x = DeleteMountRequest{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[8]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -777,7 +974,7 @@ func (x *DeleteMountRequest) String() string {
 func (*DeleteMountRequest) ProtoMessage() {}
 
 func (x *DeleteMountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[8]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -790,7 +987,7 @@ func (x *DeleteMountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMountRequest.ProtoReflect.Descriptor instead.
 func (*DeleteMountRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{8}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *DeleteMountRequest) GetName() string {
@@ -808,7 +1005,7 @@ type DeleteMountResponse struct {
 
 func (x *DeleteMountResponse) Reset() {
 	*x = DeleteMountResponse{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[9]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -820,7 +1017,7 @@ func (x *DeleteMountResponse) String() string {
 func (*DeleteMountResponse) ProtoMessage() {}
 
 func (x *DeleteMountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[9]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -833,7 +1030,7 @@ func (x *DeleteMountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMountResponse.ProtoReflect.Descriptor instead.
 func (*DeleteMountResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{9}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{12}
 }
 
 type CreateMountWebhookRequest struct {
@@ -851,7 +1048,7 @@ type CreateMountWebhookRequest struct {
 
 func (x *CreateMountWebhookRequest) Reset() {
 	*x = CreateMountWebhookRequest{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[10]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -863,7 +1060,7 @@ func (x *CreateMountWebhookRequest) String() string {
 func (*CreateMountWebhookRequest) ProtoMessage() {}
 
 func (x *CreateMountWebhookRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[10]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -876,7 +1073,7 @@ func (x *CreateMountWebhookRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateMountWebhookRequest.ProtoReflect.Descriptor instead.
 func (*CreateMountWebhookRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{10}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *CreateMountWebhookRequest) GetName() string {
@@ -921,7 +1118,7 @@ type MountWebhook struct {
 
 func (x *MountWebhook) Reset() {
 	*x = MountWebhook{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[11]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -933,7 +1130,7 @@ func (x *MountWebhook) String() string {
 func (*MountWebhook) ProtoMessage() {}
 
 func (x *MountWebhook) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[11]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -946,7 +1143,7 @@ func (x *MountWebhook) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MountWebhook.ProtoReflect.Descriptor instead.
 func (*MountWebhook) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{11}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *MountWebhook) GetMount() string {
@@ -1015,7 +1212,7 @@ type GetMountRequest struct {
 
 func (x *GetMountRequest) Reset() {
 	*x = GetMountRequest{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[12]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1027,7 +1224,7 @@ func (x *GetMountRequest) String() string {
 func (*GetMountRequest) ProtoMessage() {}
 
 func (x *GetMountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[12]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1040,7 +1237,7 @@ func (x *GetMountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMountRequest.ProtoReflect.Descriptor instead.
 func (*GetMountRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{12}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *GetMountRequest) GetName() string {
@@ -1068,7 +1265,7 @@ type ListMountsRequest struct {
 
 func (x *ListMountsRequest) Reset() {
 	*x = ListMountsRequest{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[13]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1080,7 +1277,7 @@ func (x *ListMountsRequest) String() string {
 func (*ListMountsRequest) ProtoMessage() {}
 
 func (x *ListMountsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[13]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1093,7 +1290,7 @@ func (x *ListMountsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMountsRequest.ProtoReflect.Descriptor instead.
 func (*ListMountsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{13}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ListMountsRequest) GetOpens() []FileKind {
@@ -1123,7 +1320,7 @@ type ListMountsResponse struct {
 
 func (x *ListMountsResponse) Reset() {
 	*x = ListMountsResponse{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[14]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1135,7 +1332,7 @@ func (x *ListMountsResponse) String() string {
 func (*ListMountsResponse) ProtoMessage() {}
 
 func (x *ListMountsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[14]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1148,7 +1345,7 @@ func (x *ListMountsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMountsResponse.ProtoReflect.Descriptor instead.
 func (*ListMountsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{14}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ListMountsResponse) GetMounts() []*Mount {
@@ -1213,7 +1410,7 @@ type DirEntry struct {
 
 func (x *DirEntry) Reset() {
 	*x = DirEntry{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[15]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1225,7 +1422,7 @@ func (x *DirEntry) String() string {
 func (*DirEntry) ProtoMessage() {}
 
 func (x *DirEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[15]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1238,7 +1435,7 @@ func (x *DirEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DirEntry.ProtoReflect.Descriptor instead.
 func (*DirEntry) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{15}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *DirEntry) GetName() string {
@@ -1310,7 +1507,7 @@ type ListDirRequest struct {
 
 func (x *ListDirRequest) Reset() {
 	*x = ListDirRequest{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[16]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1322,7 +1519,7 @@ func (x *ListDirRequest) String() string {
 func (*ListDirRequest) ProtoMessage() {}
 
 func (x *ListDirRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[16]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1335,7 +1532,7 @@ func (x *ListDirRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDirRequest.ProtoReflect.Descriptor instead.
 func (*ListDirRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{16}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ListDirRequest) GetUri() string {
@@ -1370,7 +1567,7 @@ type ListDirResponse struct {
 
 func (x *ListDirResponse) Reset() {
 	*x = ListDirResponse{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[17]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1382,7 +1579,7 @@ func (x *ListDirResponse) String() string {
 func (*ListDirResponse) ProtoMessage() {}
 
 func (x *ListDirResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[17]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1395,7 +1592,7 @@ func (x *ListDirResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDirResponse.ProtoReflect.Descriptor instead.
 func (*ListDirResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{17}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ListDirResponse) GetEntries() []*DirEntry {
@@ -1415,7 +1612,7 @@ type ListDesignFilesRequest struct {
 
 func (x *ListDesignFilesRequest) Reset() {
 	*x = ListDesignFilesRequest{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[18]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1427,7 +1624,7 @@ func (x *ListDesignFilesRequest) String() string {
 func (*ListDesignFilesRequest) ProtoMessage() {}
 
 func (x *ListDesignFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[18]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1440,7 +1637,7 @@ func (x *ListDesignFilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDesignFilesRequest.ProtoReflect.Descriptor instead.
 func (*ListDesignFilesRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{18}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ListDesignFilesRequest) GetUri() string {
@@ -1474,7 +1671,7 @@ type ListDesignFilesResponse struct {
 
 func (x *ListDesignFilesResponse) Reset() {
 	*x = ListDesignFilesResponse{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[19]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1486,7 +1683,7 @@ func (x *ListDesignFilesResponse) String() string {
 func (*ListDesignFilesResponse) ProtoMessage() {}
 
 func (x *ListDesignFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[19]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1499,7 +1696,7 @@ func (x *ListDesignFilesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDesignFilesResponse.ProtoReflect.Descriptor instead.
 func (*ListDesignFilesResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{19}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListDesignFilesResponse) GetMount() string {
@@ -1555,7 +1752,7 @@ type DesignFile struct {
 
 func (x *DesignFile) Reset() {
 	*x = DesignFile{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[20]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1567,7 +1764,7 @@ func (x *DesignFile) String() string {
 func (*DesignFile) ProtoMessage() {}
 
 func (x *DesignFile) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[20]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1580,7 +1777,7 @@ func (x *DesignFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DesignFile.ProtoReflect.Descriptor instead.
 func (*DesignFile) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{20}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *DesignFile) GetPath() string {
@@ -1624,7 +1821,7 @@ type DeclareCompanionRequest struct {
 
 func (x *DeclareCompanionRequest) Reset() {
 	*x = DeclareCompanionRequest{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[21]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1636,7 +1833,7 @@ func (x *DeclareCompanionRequest) String() string {
 func (*DeclareCompanionRequest) ProtoMessage() {}
 
 func (x *DeclareCompanionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[21]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1649,7 +1846,7 @@ func (x *DeclareCompanionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeclareCompanionRequest.ProtoReflect.Descriptor instead.
 func (*DeclareCompanionRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{21}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *DeclareCompanionRequest) GetDesignUri() string {
@@ -1684,7 +1881,7 @@ type DeclareCompanionResponse struct {
 
 func (x *DeclareCompanionResponse) Reset() {
 	*x = DeclareCompanionResponse{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[22]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1696,7 +1893,7 @@ func (x *DeclareCompanionResponse) String() string {
 func (*DeclareCompanionResponse) ProtoMessage() {}
 
 func (x *DeclareCompanionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[22]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1709,7 +1906,7 @@ func (x *DeclareCompanionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeclareCompanionResponse.ProtoReflect.Descriptor instead.
 func (*DeclareCompanionResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{22}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *DeclareCompanionResponse) GetDescriptorUri() string {
@@ -1751,7 +1948,7 @@ type ProposeDesignsRequest struct {
 
 func (x *ProposeDesignsRequest) Reset() {
 	*x = ProposeDesignsRequest{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[23]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1763,7 +1960,7 @@ func (x *ProposeDesignsRequest) String() string {
 func (*ProposeDesignsRequest) ProtoMessage() {}
 
 func (x *ProposeDesignsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[23]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1776,7 +1973,7 @@ func (x *ProposeDesignsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProposeDesignsRequest.ProtoReflect.Descriptor instead.
 func (*ProposeDesignsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{23}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ProposeDesignsRequest) GetUri() string {
@@ -1801,7 +1998,7 @@ type ProposeDesignsResponse struct {
 
 func (x *ProposeDesignsResponse) Reset() {
 	*x = ProposeDesignsResponse{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[24]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1813,7 +2010,7 @@ func (x *ProposeDesignsResponse) String() string {
 func (*ProposeDesignsResponse) ProtoMessage() {}
 
 func (x *ProposeDesignsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[24]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1826,7 +2023,7 @@ func (x *ProposeDesignsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProposeDesignsResponse.ProtoReflect.Descriptor instead.
 func (*ProposeDesignsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{24}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ProposeDesignsResponse) GetDesigns() []*ProposedDesign {
@@ -1875,7 +2072,7 @@ type ProposedDesign struct {
 
 func (x *ProposedDesign) Reset() {
 	*x = ProposedDesign{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[25]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1887,7 +2084,7 @@ func (x *ProposedDesign) String() string {
 func (*ProposedDesign) ProtoMessage() {}
 
 func (x *ProposedDesign) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[25]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1900,7 +2097,7 @@ func (x *ProposedDesign) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProposedDesign.ProtoReflect.Descriptor instead.
 func (*ProposedDesign) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{25}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ProposedDesign) GetFolder() string {
@@ -1956,7 +2153,7 @@ type UnreadFile struct {
 
 func (x *UnreadFile) Reset() {
 	*x = UnreadFile{}
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[26]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1968,7 +2165,7 @@ func (x *UnreadFile) String() string {
 func (*UnreadFile) ProtoMessage() {}
 
 func (x *UnreadFile) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[26]
+	mi := &file_agni_v1_webapi_workspace_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1981,7 +2178,7 @@ func (x *UnreadFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnreadFile.ProtoReflect.Descriptor instead.
 func (*UnreadFile) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{26}
+	return file_agni_v1_webapi_workspace_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *UnreadFile) GetPath() string {
@@ -2007,14 +2204,25 @@ const file_agni_v1_webapi_workspace_proto_rawDesc = "" +
 	"\x03uri\x18\x01 \x01(\tR\x03uri\x124\n" +
 	"\x05files\x18\x02 \x03(\v2\x1e.agni.v1.webapi.MountFileWriteR\x05files\x12\x16\n" +
 	"\x06delete\x18\x03 \x03(\tR\x06delete\x12\x18\n" +
-	"\amessage\x18\x04 \x01(\tR\amessage\">\n" +
+	"\amessage\x18\x04 \x01(\tR\amessage\"\x8e\x01\n" +
 	"\x0eMountFileWrite\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x18\n" +
-	"\acontent\x18\x02 \x01(\fR\acontent\"g\n" +
+	"\acontent\x18\x02 \x01(\fR\acontent\x12\x16\n" +
+	"\x06sha256\x18\x03 \x01(\tR\x06sha256\x12\x19\n" +
+	"\bif_match\x18\x04 \x01(\tR\aifMatch\x12\x1b\n" +
+	"\tif_absent\x18\x05 \x01(\bR\bifAbsent\"g\n" +
 	"\x17WriteMountFilesResponse\x12\x18\n" +
 	"\awritten\x18\x01 \x03(\tR\awritten\x12\x18\n" +
 	"\adeleted\x18\x02 \x03(\tR\adeleted\x12\x18\n" +
-	"\adesigns\x18\x03 \x03(\tR\adesigns\".\n" +
+	"\adesigns\x18\x03 \x03(\tR\adesigns\"?\n" +
+	"\x15StatMountFilesRequest\x12\x10\n" +
+	"\x03uri\x18\x01 \x01(\tR\x03uri\x12\x14\n" +
+	"\x05paths\x18\x02 \x03(\tR\x05paths\"P\n" +
+	"\x16StatMountFilesResponse\x126\n" +
+	"\x05files\x18\x01 \x03(\v2 .agni.v1.webapi.MountFileVersionR\x05files\"@\n" +
+	"\x10MountFileVersion\x12\x12\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\tR\aversion\".\n" +
 	"\x16ListMountWritesRequest\x12\x14\n" +
 	"\x05mount\x18\x01 \x01(\tR\x05mount\"\xb8\x01\n" +
 	"\n" +
@@ -2027,7 +2235,7 @@ const file_agni_v1_webapi_workspace_proto_rawDesc = "" +
 	"\adesigns\x18\x06 \x03(\tR\adesigns\x12\x18\n" +
 	"\amessage\x18\a \x01(\tR\amessage\"M\n" +
 	"\x17ListMountWritesResponse\x122\n" +
-	"\x06writes\x18\x01 \x03(\v2\x1a.agni.v1.webapi.MountWriteR\x06writes\"\xa9\x02\n" +
+	"\x06writes\x18\x01 \x03(\v2\x1a.agni.v1.webapi.MountWriteR\x06writes\"\xca\x02\n" +
 	"\x05Mount\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04root\x18\x02 \x01(\tR\x04root\x12\x10\n" +
@@ -2042,7 +2250,9 @@ const file_agni_v1_webapi_workspace_proto_rawDesc = "" +
 	"connection\x18\n" +
 	" \x01(\tR\n" +
 	"connection\x12#\n" +
-	"\rsource_hidden\x18\v \x01(\bR\fsourceHidden\"r\n" +
+	"\rsource_hidden\x18\v \x01(\bR\fsourceHidden\x12\x1f\n" +
+	"\vcan_publish\x18\f \x01(\bR\n" +
+	"canPublish\"r\n" +
 	"\x12CreateMountRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
 	"\x06source\x18\x02 \x01(\tR\x06source\x12\x10\n" +
@@ -2144,7 +2354,7 @@ const file_agni_v1_webapi_workspace_proto_rawDesc = "" +
 	"\bFileKind\x12\x19\n" +
 	"\x15FILE_KIND_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10FILE_KIND_DESIGN\x10\x01\x12\x17\n" +
-	"\x13FILE_KIND_DATASHEET\x10\x022\xec\a\n" +
+	"\x13FILE_KIND_DATASHEET\x10\x022\xcd\b\n" +
 	"\x10WorkspaceService\x12S\n" +
 	"\n" +
 	"ListMounts\x12!.agni.v1.webapi.ListMountsRequest\x1a\".agni.v1.webapi.ListMountsResponse\x12B\n" +
@@ -2157,7 +2367,8 @@ const file_agni_v1_webapi_workspace_proto_rawDesc = "" +
 	"\x0eProposeDesigns\x12%.agni.v1.webapi.ProposeDesignsRequest\x1a&.agni.v1.webapi.ProposeDesignsResponse\x12e\n" +
 	"\x10DeclareCompanion\x12'.agni.v1.webapi.DeclareCompanionRequest\x1a(.agni.v1.webapi.DeclareCompanionResponse\x12b\n" +
 	"\x0fWriteMountFiles\x12&.agni.v1.webapi.WriteMountFilesRequest\x1a'.agni.v1.webapi.WriteMountFilesResponse\x12b\n" +
-	"\x0fListMountWrites\x12&.agni.v1.webapi.ListMountWritesRequest\x1a'.agni.v1.webapi.ListMountWritesResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
+	"\x0fListMountWrites\x12&.agni.v1.webapi.ListMountWritesRequest\x1a'.agni.v1.webapi.ListMountWritesResponse\x12_\n" +
+	"\x0eStatMountFiles\x12%.agni.v1.webapi.StatMountFilesRequest\x1a&.agni.v1.webapi.StatMountFilesResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
 
 var (
 	file_agni_v1_webapi_workspace_proto_rawDescOnce sync.Once
@@ -2172,81 +2383,87 @@ func file_agni_v1_webapi_workspace_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_webapi_workspace_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_agni_v1_webapi_workspace_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
+var file_agni_v1_webapi_workspace_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
 var file_agni_v1_webapi_workspace_proto_goTypes = []any{
 	(MountKind)(0),                    // 0: agni.v1.webapi.MountKind
 	(FileKind)(0),                     // 1: agni.v1.webapi.FileKind
 	(*WriteMountFilesRequest)(nil),    // 2: agni.v1.webapi.WriteMountFilesRequest
 	(*MountFileWrite)(nil),            // 3: agni.v1.webapi.MountFileWrite
 	(*WriteMountFilesResponse)(nil),   // 4: agni.v1.webapi.WriteMountFilesResponse
-	(*ListMountWritesRequest)(nil),    // 5: agni.v1.webapi.ListMountWritesRequest
-	(*MountWrite)(nil),                // 6: agni.v1.webapi.MountWrite
-	(*ListMountWritesResponse)(nil),   // 7: agni.v1.webapi.ListMountWritesResponse
-	(*Mount)(nil),                     // 8: agni.v1.webapi.Mount
-	(*CreateMountRequest)(nil),        // 9: agni.v1.webapi.CreateMountRequest
-	(*DeleteMountRequest)(nil),        // 10: agni.v1.webapi.DeleteMountRequest
-	(*DeleteMountResponse)(nil),       // 11: agni.v1.webapi.DeleteMountResponse
-	(*CreateMountWebhookRequest)(nil), // 12: agni.v1.webapi.CreateMountWebhookRequest
-	(*MountWebhook)(nil),              // 13: agni.v1.webapi.MountWebhook
-	(*GetMountRequest)(nil),           // 14: agni.v1.webapi.GetMountRequest
-	(*ListMountsRequest)(nil),         // 15: agni.v1.webapi.ListMountsRequest
-	(*ListMountsResponse)(nil),        // 16: agni.v1.webapi.ListMountsResponse
-	(*DirEntry)(nil),                  // 17: agni.v1.webapi.DirEntry
-	(*ListDirRequest)(nil),            // 18: agni.v1.webapi.ListDirRequest
-	(*ListDirResponse)(nil),           // 19: agni.v1.webapi.ListDirResponse
-	(*ListDesignFilesRequest)(nil),    // 20: agni.v1.webapi.ListDesignFilesRequest
-	(*ListDesignFilesResponse)(nil),   // 21: agni.v1.webapi.ListDesignFilesResponse
-	(*DesignFile)(nil),                // 22: agni.v1.webapi.DesignFile
-	(*DeclareCompanionRequest)(nil),   // 23: agni.v1.webapi.DeclareCompanionRequest
-	(*DeclareCompanionResponse)(nil),  // 24: agni.v1.webapi.DeclareCompanionResponse
-	(*ProposeDesignsRequest)(nil),     // 25: agni.v1.webapi.ProposeDesignsRequest
-	(*ProposeDesignsResponse)(nil),    // 26: agni.v1.webapi.ProposeDesignsResponse
-	(*ProposedDesign)(nil),            // 27: agni.v1.webapi.ProposedDesign
-	(*UnreadFile)(nil),                // 28: agni.v1.webapi.UnreadFile
-	(*timestamppb.Timestamp)(nil),     // 29: google.protobuf.Timestamp
-	(*Design)(nil),                    // 30: agni.v1.webapi.Design
+	(*StatMountFilesRequest)(nil),     // 5: agni.v1.webapi.StatMountFilesRequest
+	(*StatMountFilesResponse)(nil),    // 6: agni.v1.webapi.StatMountFilesResponse
+	(*MountFileVersion)(nil),          // 7: agni.v1.webapi.MountFileVersion
+	(*ListMountWritesRequest)(nil),    // 8: agni.v1.webapi.ListMountWritesRequest
+	(*MountWrite)(nil),                // 9: agni.v1.webapi.MountWrite
+	(*ListMountWritesResponse)(nil),   // 10: agni.v1.webapi.ListMountWritesResponse
+	(*Mount)(nil),                     // 11: agni.v1.webapi.Mount
+	(*CreateMountRequest)(nil),        // 12: agni.v1.webapi.CreateMountRequest
+	(*DeleteMountRequest)(nil),        // 13: agni.v1.webapi.DeleteMountRequest
+	(*DeleteMountResponse)(nil),       // 14: agni.v1.webapi.DeleteMountResponse
+	(*CreateMountWebhookRequest)(nil), // 15: agni.v1.webapi.CreateMountWebhookRequest
+	(*MountWebhook)(nil),              // 16: agni.v1.webapi.MountWebhook
+	(*GetMountRequest)(nil),           // 17: agni.v1.webapi.GetMountRequest
+	(*ListMountsRequest)(nil),         // 18: agni.v1.webapi.ListMountsRequest
+	(*ListMountsResponse)(nil),        // 19: agni.v1.webapi.ListMountsResponse
+	(*DirEntry)(nil),                  // 20: agni.v1.webapi.DirEntry
+	(*ListDirRequest)(nil),            // 21: agni.v1.webapi.ListDirRequest
+	(*ListDirResponse)(nil),           // 22: agni.v1.webapi.ListDirResponse
+	(*ListDesignFilesRequest)(nil),    // 23: agni.v1.webapi.ListDesignFilesRequest
+	(*ListDesignFilesResponse)(nil),   // 24: agni.v1.webapi.ListDesignFilesResponse
+	(*DesignFile)(nil),                // 25: agni.v1.webapi.DesignFile
+	(*DeclareCompanionRequest)(nil),   // 26: agni.v1.webapi.DeclareCompanionRequest
+	(*DeclareCompanionResponse)(nil),  // 27: agni.v1.webapi.DeclareCompanionResponse
+	(*ProposeDesignsRequest)(nil),     // 28: agni.v1.webapi.ProposeDesignsRequest
+	(*ProposeDesignsResponse)(nil),    // 29: agni.v1.webapi.ProposeDesignsResponse
+	(*ProposedDesign)(nil),            // 30: agni.v1.webapi.ProposedDesign
+	(*UnreadFile)(nil),                // 31: agni.v1.webapi.UnreadFile
+	(*timestamppb.Timestamp)(nil),     // 32: google.protobuf.Timestamp
+	(*Design)(nil),                    // 33: agni.v1.webapi.Design
 }
 var file_agni_v1_webapi_workspace_proto_depIdxs = []int32{
 	3,  // 0: agni.v1.webapi.WriteMountFilesRequest.files:type_name -> agni.v1.webapi.MountFileWrite
-	6,  // 1: agni.v1.webapi.ListMountWritesResponse.writes:type_name -> agni.v1.webapi.MountWrite
-	0,  // 2: agni.v1.webapi.Mount.kind:type_name -> agni.v1.webapi.MountKind
-	29, // 3: agni.v1.webapi.MountWebhook.expire_time:type_name -> google.protobuf.Timestamp
-	1,  // 4: agni.v1.webapi.ListMountsRequest.opens:type_name -> agni.v1.webapi.FileKind
-	8,  // 5: agni.v1.webapi.ListMountsResponse.mounts:type_name -> agni.v1.webapi.Mount
-	1,  // 6: agni.v1.webapi.DirEntry.kind:type_name -> agni.v1.webapi.FileKind
-	1,  // 7: agni.v1.webapi.ListDirRequest.opens:type_name -> agni.v1.webapi.FileKind
-	17, // 8: agni.v1.webapi.ListDirResponse.entries:type_name -> agni.v1.webapi.DirEntry
-	22, // 9: agni.v1.webapi.ListDesignFilesResponse.files:type_name -> agni.v1.webapi.DesignFile
-	27, // 10: agni.v1.webapi.ProposeDesignsResponse.designs:type_name -> agni.v1.webapi.ProposedDesign
-	28, // 11: agni.v1.webapi.ProposeDesignsResponse.unread:type_name -> agni.v1.webapi.UnreadFile
-	30, // 12: agni.v1.webapi.ProposedDesign.design:type_name -> agni.v1.webapi.Design
-	15, // 13: agni.v1.webapi.WorkspaceService.ListMounts:input_type -> agni.v1.webapi.ListMountsRequest
-	14, // 14: agni.v1.webapi.WorkspaceService.GetMount:input_type -> agni.v1.webapi.GetMountRequest
-	9,  // 15: agni.v1.webapi.WorkspaceService.CreateMount:input_type -> agni.v1.webapi.CreateMountRequest
-	10, // 16: agni.v1.webapi.WorkspaceService.DeleteMount:input_type -> agni.v1.webapi.DeleteMountRequest
-	12, // 17: agni.v1.webapi.WorkspaceService.CreateMountWebhook:input_type -> agni.v1.webapi.CreateMountWebhookRequest
-	18, // 18: agni.v1.webapi.WorkspaceService.ListDir:input_type -> agni.v1.webapi.ListDirRequest
-	20, // 19: agni.v1.webapi.WorkspaceService.ListDesignFiles:input_type -> agni.v1.webapi.ListDesignFilesRequest
-	25, // 20: agni.v1.webapi.WorkspaceService.ProposeDesigns:input_type -> agni.v1.webapi.ProposeDesignsRequest
-	23, // 21: agni.v1.webapi.WorkspaceService.DeclareCompanion:input_type -> agni.v1.webapi.DeclareCompanionRequest
-	2,  // 22: agni.v1.webapi.WorkspaceService.WriteMountFiles:input_type -> agni.v1.webapi.WriteMountFilesRequest
-	5,  // 23: agni.v1.webapi.WorkspaceService.ListMountWrites:input_type -> agni.v1.webapi.ListMountWritesRequest
-	16, // 24: agni.v1.webapi.WorkspaceService.ListMounts:output_type -> agni.v1.webapi.ListMountsResponse
-	8,  // 25: agni.v1.webapi.WorkspaceService.GetMount:output_type -> agni.v1.webapi.Mount
-	8,  // 26: agni.v1.webapi.WorkspaceService.CreateMount:output_type -> agni.v1.webapi.Mount
-	11, // 27: agni.v1.webapi.WorkspaceService.DeleteMount:output_type -> agni.v1.webapi.DeleteMountResponse
-	13, // 28: agni.v1.webapi.WorkspaceService.CreateMountWebhook:output_type -> agni.v1.webapi.MountWebhook
-	19, // 29: agni.v1.webapi.WorkspaceService.ListDir:output_type -> agni.v1.webapi.ListDirResponse
-	21, // 30: agni.v1.webapi.WorkspaceService.ListDesignFiles:output_type -> agni.v1.webapi.ListDesignFilesResponse
-	26, // 31: agni.v1.webapi.WorkspaceService.ProposeDesigns:output_type -> agni.v1.webapi.ProposeDesignsResponse
-	24, // 32: agni.v1.webapi.WorkspaceService.DeclareCompanion:output_type -> agni.v1.webapi.DeclareCompanionResponse
-	4,  // 33: agni.v1.webapi.WorkspaceService.WriteMountFiles:output_type -> agni.v1.webapi.WriteMountFilesResponse
-	7,  // 34: agni.v1.webapi.WorkspaceService.ListMountWrites:output_type -> agni.v1.webapi.ListMountWritesResponse
-	24, // [24:35] is the sub-list for method output_type
-	13, // [13:24] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	7,  // 1: agni.v1.webapi.StatMountFilesResponse.files:type_name -> agni.v1.webapi.MountFileVersion
+	9,  // 2: agni.v1.webapi.ListMountWritesResponse.writes:type_name -> agni.v1.webapi.MountWrite
+	0,  // 3: agni.v1.webapi.Mount.kind:type_name -> agni.v1.webapi.MountKind
+	32, // 4: agni.v1.webapi.MountWebhook.expire_time:type_name -> google.protobuf.Timestamp
+	1,  // 5: agni.v1.webapi.ListMountsRequest.opens:type_name -> agni.v1.webapi.FileKind
+	11, // 6: agni.v1.webapi.ListMountsResponse.mounts:type_name -> agni.v1.webapi.Mount
+	1,  // 7: agni.v1.webapi.DirEntry.kind:type_name -> agni.v1.webapi.FileKind
+	1,  // 8: agni.v1.webapi.ListDirRequest.opens:type_name -> agni.v1.webapi.FileKind
+	20, // 9: agni.v1.webapi.ListDirResponse.entries:type_name -> agni.v1.webapi.DirEntry
+	25, // 10: agni.v1.webapi.ListDesignFilesResponse.files:type_name -> agni.v1.webapi.DesignFile
+	30, // 11: agni.v1.webapi.ProposeDesignsResponse.designs:type_name -> agni.v1.webapi.ProposedDesign
+	31, // 12: agni.v1.webapi.ProposeDesignsResponse.unread:type_name -> agni.v1.webapi.UnreadFile
+	33, // 13: agni.v1.webapi.ProposedDesign.design:type_name -> agni.v1.webapi.Design
+	18, // 14: agni.v1.webapi.WorkspaceService.ListMounts:input_type -> agni.v1.webapi.ListMountsRequest
+	17, // 15: agni.v1.webapi.WorkspaceService.GetMount:input_type -> agni.v1.webapi.GetMountRequest
+	12, // 16: agni.v1.webapi.WorkspaceService.CreateMount:input_type -> agni.v1.webapi.CreateMountRequest
+	13, // 17: agni.v1.webapi.WorkspaceService.DeleteMount:input_type -> agni.v1.webapi.DeleteMountRequest
+	15, // 18: agni.v1.webapi.WorkspaceService.CreateMountWebhook:input_type -> agni.v1.webapi.CreateMountWebhookRequest
+	21, // 19: agni.v1.webapi.WorkspaceService.ListDir:input_type -> agni.v1.webapi.ListDirRequest
+	23, // 20: agni.v1.webapi.WorkspaceService.ListDesignFiles:input_type -> agni.v1.webapi.ListDesignFilesRequest
+	28, // 21: agni.v1.webapi.WorkspaceService.ProposeDesigns:input_type -> agni.v1.webapi.ProposeDesignsRequest
+	26, // 22: agni.v1.webapi.WorkspaceService.DeclareCompanion:input_type -> agni.v1.webapi.DeclareCompanionRequest
+	2,  // 23: agni.v1.webapi.WorkspaceService.WriteMountFiles:input_type -> agni.v1.webapi.WriteMountFilesRequest
+	8,  // 24: agni.v1.webapi.WorkspaceService.ListMountWrites:input_type -> agni.v1.webapi.ListMountWritesRequest
+	5,  // 25: agni.v1.webapi.WorkspaceService.StatMountFiles:input_type -> agni.v1.webapi.StatMountFilesRequest
+	19, // 26: agni.v1.webapi.WorkspaceService.ListMounts:output_type -> agni.v1.webapi.ListMountsResponse
+	11, // 27: agni.v1.webapi.WorkspaceService.GetMount:output_type -> agni.v1.webapi.Mount
+	11, // 28: agni.v1.webapi.WorkspaceService.CreateMount:output_type -> agni.v1.webapi.Mount
+	14, // 29: agni.v1.webapi.WorkspaceService.DeleteMount:output_type -> agni.v1.webapi.DeleteMountResponse
+	16, // 30: agni.v1.webapi.WorkspaceService.CreateMountWebhook:output_type -> agni.v1.webapi.MountWebhook
+	22, // 31: agni.v1.webapi.WorkspaceService.ListDir:output_type -> agni.v1.webapi.ListDirResponse
+	24, // 32: agni.v1.webapi.WorkspaceService.ListDesignFiles:output_type -> agni.v1.webapi.ListDesignFilesResponse
+	29, // 33: agni.v1.webapi.WorkspaceService.ProposeDesigns:output_type -> agni.v1.webapi.ProposeDesignsResponse
+	27, // 34: agni.v1.webapi.WorkspaceService.DeclareCompanion:output_type -> agni.v1.webapi.DeclareCompanionResponse
+	4,  // 35: agni.v1.webapi.WorkspaceService.WriteMountFiles:output_type -> agni.v1.webapi.WriteMountFilesResponse
+	10, // 36: agni.v1.webapi.WorkspaceService.ListMountWrites:output_type -> agni.v1.webapi.ListMountWritesResponse
+	6,  // 37: agni.v1.webapi.WorkspaceService.StatMountFiles:output_type -> agni.v1.webapi.StatMountFilesResponse
+	26, // [26:38] is the sub-list for method output_type
+	14, // [14:26] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_workspace_proto_init() }
@@ -2261,7 +2478,7 @@ func file_agni_v1_webapi_workspace_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_workspace_proto_rawDesc), len(file_agni_v1_webapi_workspace_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   27,
+			NumMessages:   30,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

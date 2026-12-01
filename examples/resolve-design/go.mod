@@ -6,7 +6,7 @@ require (
 	github.com/panyam/agni v0.0.0
 	github.com/panyam/agni/examples/common v0.0.0
 	github.com/panyam/demokit v0.0.34
-	github.com/panyam/goapplib/storage v0.7.47
+	github.com/panyam/goapplib/storage v0.7.48
 )
 
 require (

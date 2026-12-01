@@ -157,6 +157,9 @@ type Table struct {
 	// az is the Azure Blob Storage driver, nil without Uploads. MountsOf asks it whether a blob event
 	// lies under a mount (agni issue 1910).
 	az *bucket.Driver
+	// s3 and gcs are the S3 and Cloud Storage drivers, which publishing writes through (agni issue
+	// 2005).
+	s3, gcs *bucket.Driver
 	// writeGrants answers whether a write grant admits a caller, and writes keeps the audit records
 	// (agni issue 1910). Each is nil when the server has none.
 	writeGrants *connections.Service
@@ -233,7 +236,8 @@ func Open(cfg Config) (*Table, error) {
 			azOpts = append(azOpts, azblob.WithEndpoint(cfg.AzBlobEndpoint))
 		}
 		t.az = azblob.New(b, azOpts...)
-		drivers = append(drivers, s3.New(b, s3Opts...), gcs.New(b, gcsOpts...), t.graph, t.az)
+		t.s3, t.gcs = s3.New(b, s3Opts...), gcs.New(b, gcsOpts...)
+		drivers = append(drivers, t.s3, t.gcs, t.graph, t.az)
 		if cfg.Stores != nil {
 			store = cfg.Stores.Mounts
 		} else if cfg.Records != "" && cfg.ReadOnly {
@@ -377,6 +381,12 @@ func (t *Table) MountsOf(ctx context.Context, source string) ([]string, error) {
 		case m.Kind == mounts.KindAzBlob && t.az != nil:
 			// Event Grid names one blob, and a mount of any prefix above it follows it.
 			same = t.az.ContainsSource(m.Source, source)
+		case m.Kind == mounts.KindS3 && t.s3 != nil:
+			// A publish names the folder it wrote, and a mount of any prefix above it follows it
+			// (agni issue 2005).
+			same = t.s3.ContainsSource(m.Source, source)
+		case m.Kind == mounts.KindGCS && t.gcs != nil:
+			same = t.gcs.ContainsSource(m.Source, source)
 		}
 		if same {
 			out = append(out, m.Name)

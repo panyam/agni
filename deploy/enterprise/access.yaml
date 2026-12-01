@@ -10,6 +10,10 @@
 #   github:org:hw anyone who was in the GitHub org hw when they signed in
 # A person's groups and orgs are read at sign-in, so a change reaches them when they sign in again.
 #
+# write: names who may publish into the source through agni, with `agni designs publish` or the
+# viewer's "Publish here", beside or in place of allow: (agni issues 1910, 2006).
+#
 # access:
 #   - {source: github://acme/board, allow: ["local:*", "oidc:*"]}
+#   - {source: azblob://acmeboards/designs/boards, allow: ["*"], write: ["oidc:group:hw"]}
 access: []

@@ -4774,8 +4774,23 @@ pub struct WriteMountFilesRequest {
 pub struct MountFileWrite {
     #[prost(string, tag="1")]
     pub path: ::prost::alloc::string::String,
+    /// content is the file's bytes. A client sending a large folder sends sha256 instead.
     #[prost(bytes="vec", tag="2")]
     pub content: ::prost::alloc::vec::Vec<u8>,
+    /// sha256 names contents the client sent with UploadBlobs, as "sha256:<hex>", in place of content
+    /// (agni issue 2006). A hash the server doesn't hold fails the write with a BlobsMissing detail,
+    /// as ImportDesignFiles does, so the client sends those and writes again.
+    #[prost(string, tag="3")]
+    pub sha256: ::prost::alloc::string::String,
+    /// if_match is the version StatMountFiles answered for the file. The write is refused with aborted,
+    /// and nothing in the request is written, when the file has changed since. Empty writes whatever is
+    /// there.
+    #[prost(string, tag="4")]
+    pub if_match: ::prost::alloc::string::String,
+    /// if_absent refuses the write, as if_match does, when the file exists. StatMountFiles answered no
+    /// version for it.
+    #[prost(bool, tag="5")]
+    pub if_absent: bool,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct WriteMountFilesResponse {
@@ -4787,6 +4802,30 @@ pub struct WriteMountFilesResponse {
     /// designs are the stored designs that moved because they follow the folder.
     #[prost(string, repeated, tag="3")]
     pub designs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StatMountFilesRequest {
+    /// uri is the folder, as mount://<mount>/<path>.
+    #[prost(string, tag="1")]
+    pub uri: ::prost::alloc::string::String,
+    /// paths are files under uri, relative to it.
+    #[prost(string, repeated, tag="2")]
+    pub paths: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct StatMountFilesResponse {
+    /// files has one entry per requested path, in order.
+    #[prost(message, repeated, tag="1")]
+    pub files: ::prost::alloc::vec::Vec<MountFileVersion>,
+}
+/// MountFileVersion is one file's current version, in the mount driver's own format, or empty when
+/// the file doesn't exist.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MountFileVersion {
+    #[prost(string, tag="1")]
+    pub path: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub version: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListMountWritesRequest {
@@ -4864,6 +4903,11 @@ pub struct Mount {
     /// issue 1772).
     #[prost(bool, tag="11")]
     pub source_hidden: bool,
+    /// can_publish says whether this caller may publish into the mount with WriteMountFiles: the
+    /// server can write the mount's kind, the mount isn't fixed, and a write grant names the caller
+    /// (agni issue 2006). A client offers publishing only where it is set.
+    #[prost(bool, tag="12")]
+    pub can_publish: bool,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateMountRequest {

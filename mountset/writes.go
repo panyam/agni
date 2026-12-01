@@ -8,9 +8,11 @@ import (
 	"strings"
 	"time"
 
+	"cloud.google.com/go/storage"
 	"github.com/panyam/goapplib/storage/connections"
 	"github.com/panyam/goapplib/storage/drivers/azblob"
 	"github.com/panyam/goapplib/storage/mounts"
+	"golang.org/x/oauth2/google"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/service"
@@ -29,12 +31,102 @@ func (t *Table) writer(k mounts.Kind) mounts.Writer {
 		if t.az != nil {
 			return t.az
 		}
+	case mounts.KindS3:
+		if t.s3 != nil {
+			return t.s3
+		}
+	case mounts.KindGCS:
+		if t.gcs != nil {
+			return t.gcs
+		}
 	case mounts.KindGitHub:
 		if t.gh != nil {
 			return t.gh
 		}
 	}
 	return nil
+}
+
+// publishable is the mount named name and its writer, when the caller may publish into it.
+func (t *Table) publishable(ctx context.Context, name string) (mounts.Mount, mounts.Writer, error) {
+	m, ok := t.Find(name)
+	if !ok {
+		return m, nil, fmt.Errorf("%w: no mount %q", service.ErrNotFound, name)
+	}
+	w := t.writer(m.Kind)
+	if w == nil || t.Fixed(name) {
+		return m, nil, fmt.Errorf("%w: agni can't publish into the %s mount %q; it writes into azblob://, s3://, gs:// and github:// mounts", service.ErrFailedPrecondition, m.Kind, name)
+	}
+	if !t.mayWrite(ctx, m.Source) {
+		who := service.CallerFrom(ctx).Subject
+		if who == "" {
+			who = "a caller who isn't signed in"
+		}
+		return m, nil, fmt.Errorf("%w: %s may not publish into %s; an operator grants it with --grant-write %s=<pattern>", service.ErrPermissionDenied, who, m.Source, m.Source)
+	}
+	return m, w, nil
+}
+
+// CanPublish reports whether WriteFiles into the mount named name would admit the caller.
+func (t *Table) CanPublish(ctx context.Context, name string) bool {
+	_, _, err := t.publishable(ctx, name)
+	return err == nil
+}
+
+// StatFiles returns each path's current version in the mount named name, "" for a missing file.
+func (t *Table) StatFiles(ctx context.Context, name string, paths []string) ([]string, error) {
+	m, w, err := t.publishable(ctx, name)
+	if err != nil {
+		return nil, err
+	}
+	creds, err := t.writeCredentials(ctx, m)
+	if err != nil {
+		return nil, err
+	}
+	live := m
+	live.Mode = mounts.ModeLive
+	out := make([]string, len(paths))
+	for i, p := range paths {
+		v, err := w.Stat(ctx, live, creds, p)
+		switch {
+		case errors.Is(err, mounts.ErrNotFound):
+		case err != nil:
+			return nil, fmt.Errorf("reading %s: %w", p, Err(err))
+		default:
+			out[i] = string(v)
+		}
+	}
+	return out, nil
+}
+
+// changed names the guarded files whose version no longer holds, checked before any is written, so
+// a refused publish writes nothing.
+func changed(ctx context.Context, w mounts.Writer, live mounts.Mount, creds mounts.Credentials, files []service.PublishFile) ([]string, error) {
+	var out []string
+	for _, f := range files {
+		if f.IfMatch == "" && !f.IfAbsent {
+			continue
+		}
+		v, err := w.Stat(ctx, live, creds, f.Path)
+		if err != nil && !errors.Is(err, mounts.ErrNotFound) {
+			return nil, fmt.Errorf("reading %s: %w", f.Path, Err(err))
+		}
+		if string(v) != f.IfMatch || (f.IfAbsent && v != "") {
+			out = append(out, f.Path)
+		}
+	}
+	return out, nil
+}
+
+// guard is the IfMatch a Put of f passes: f's version, "" for a file that must not exist, or any.
+func guard(f service.PublishFile) mounts.FileVersion {
+	switch {
+	case f.IfAbsent:
+		return ""
+	case f.IfMatch != "":
+		return mounts.FileVersion(f.IfMatch)
+	}
+	return mounts.AnyVersion
 }
 
 // mayWrite reports whether a write grant on source admits the caller, by their subject or a claim.
@@ -54,20 +146,9 @@ func (t *Table) mayWrite(ctx context.Context, source string) bool {
 // copy of itself, so the source changes and the designs that follow it then move. It returns the
 // source a change notice would name for the folder.
 func (t *Table) WriteFiles(ctx context.Context, name string, files []service.PublishFile, deletes []string, message string) (service.MountWriteResult, error) {
-	m, ok := t.Find(name)
-	if !ok {
-		return service.MountWriteResult{}, fmt.Errorf("%w: no mount %q", service.ErrNotFound, name)
-	}
-	w := t.writer(m.Kind)
-	if w == nil || t.Fixed(name) {
-		return service.MountWriteResult{}, fmt.Errorf("%w: agni can't publish into the %s mount %q; it writes into azblob:// and github:// mounts", service.ErrFailedPrecondition, m.Kind, name)
-	}
-	if !t.mayWrite(ctx, m.Source) {
-		who := service.CallerFrom(ctx).Subject
-		if who == "" {
-			who = "a caller who isn't signed in"
-		}
-		return service.MountWriteResult{}, fmt.Errorf("%w: %s may not publish into %s; an operator grants it with --grant-write %s=<pattern>", service.ErrPermissionDenied, who, m.Source, m.Source)
+	m, w, err := t.publishable(ctx, name)
+	if err != nil {
+		return service.MountWriteResult{}, err
 	}
 	creds, err := t.writeCredentials(ctx, m)
 	if err != nil {
@@ -80,7 +161,20 @@ func (t *Table) WriteFiles(ctx context.Context, name string, files []service.Pub
 		if int64(len(f.Data)) > t.limits.MaxBytes {
 			return res, fmt.Errorf("%w: %s is %d bytes, over --mount-max-bytes", service.ErrResourceExhausted, f.Path, len(f.Data))
 		}
-		if _, err := w.Put(ctx, live, creds, mounts.PutRequest{Path: f.Path, Data: f.Data, IfMatch: mounts.AnyVersion, Message: message}); err != nil {
+	}
+	stale, err := changed(ctx, w, live, creds, files)
+	if err != nil {
+		return res, err
+	}
+	if len(stale) > 0 {
+		return res, fmt.Errorf("%w: %d files changed since they were read, and nothing was written: %s", service.ErrConflict, len(stale), strings.Join(stale, ", "))
+	}
+	for _, f := range files {
+		if _, err := w.Put(ctx, live, creds, mounts.PutRequest{Path: f.Path, Data: f.Data, IfMatch: guard(f), Message: message}); err != nil {
+			if errors.Is(err, mounts.ErrConflict) {
+				// Someone wrote between the check and this write. The files before it are written.
+				return res, fmt.Errorf("%w: %s changed while it was being written; %d files before it were written", service.ErrConflict, f.Path, len(res.Written))
+			}
 			return res, fmt.Errorf("writing %s: %w", f.Path, Err(err))
 		}
 		res.Written = append(res.Written, f.Path)
@@ -97,15 +191,14 @@ func (t *Table) WriteFiles(ctx context.Context, name string, files []service.Pub
 	res.Changed = m.Source
 	// A bucket's change names the folder, so only the mounts above it move. A GitHub source matches
 	// by its repo alone.
-	if p := commonDir(append(slices.Clone(res.Written), res.Deleted...)); p != "" && m.Kind == mounts.KindAzBlob {
+	if p := commonDir(append(slices.Clone(res.Written), res.Deleted...)); p != "" && m.Kind != mounts.KindGitHub {
 		res.Changed = strings.TrimSuffix(m.Source, "/") + "/" + p
 	}
 	return res, nil
 }
 
-// writeCredentials are what a write into m signs with: the mount's connection, or, for a Blob
-// Storage mount with none, the server itself (azblob.DefaultCredentials), the identity its
-// --uploads signs with. That identity is the one holding the role on the container when agni is its
+// writeCredentials are what a write into m signs with: the mount's connection, or, for a bucket
+// mount with none, the server itself, the identity its --uploads signs with. That identity is the one holding the role on the container when agni is its
 // only writer.
 func (t *Table) writeCredentials(ctx context.Context, m mounts.Mount) (mounts.Credentials, error) {
 	switch {
@@ -122,6 +215,16 @@ func (t *Table) writeCredentials(ctx context.Context, m mounts.Mount) (mounts.Cr
 			return nil, Err(err)
 		}
 		return c, nil
+	case m.Kind == mounts.KindS3:
+		// The AWS default chain, as --uploads s3:// signs (agni issue 2005).
+		return mounts.AWSCredentials{DefaultChain: true}, nil
+	case m.Kind == mounts.KindGCS:
+		// Application Default Credentials, as --uploads gs:// signs.
+		ts, err := google.DefaultTokenSource(ctx, storage.ScopeReadWrite)
+		if err != nil {
+			return nil, fmt.Errorf("%w: Application Default Credentials: %v", service.ErrUnavailable, err)
+		}
+		return mounts.Bearer(ts), nil
 	}
 	return nil, nil
 }

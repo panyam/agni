@@ -34,6 +34,8 @@ private static final long serialVersionUID = 0L;
   private MountFileWrite() {
     path_ = "";
     content_ = com.google.protobuf.ByteString.EMPTY;
+    sha256_ = "";
+    ifMatch_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -96,12 +98,134 @@ private static final long serialVersionUID = 0L;
   public static final int CONTENT_FIELD_NUMBER = 2;
   private com.google.protobuf.ByteString content_ = com.google.protobuf.ByteString.EMPTY;
   /**
+   * <pre>
+   * content is the file's bytes. A client sending a large folder sends sha256 instead.
+   * </pre>
+   *
    * <code>bytes content = 2 [json_name = "content"];</code>
    * @return The content.
    */
   @java.lang.Override
   public com.google.protobuf.ByteString getContent() {
     return content_;
+  }
+
+  public static final int SHA256_FIELD_NUMBER = 3;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object sha256_ = "";
+  /**
+   * <pre>
+   * sha256 names contents the client sent with UploadBlobs, as "sha256:&lt;hex&gt;", in place of content
+   * (agni issue 2006). A hash the server doesn't hold fails the write with a BlobsMissing detail,
+   * as ImportDesignFiles does, so the client sends those and writes again.
+   * </pre>
+   *
+   * <code>string sha256 = 3 [json_name = "sha256"];</code>
+   * @return The sha256.
+   */
+  @java.lang.Override
+  public java.lang.String getSha256() {
+    java.lang.Object ref = sha256_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      sha256_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * sha256 names contents the client sent with UploadBlobs, as "sha256:&lt;hex&gt;", in place of content
+   * (agni issue 2006). A hash the server doesn't hold fails the write with a BlobsMissing detail,
+   * as ImportDesignFiles does, so the client sends those and writes again.
+   * </pre>
+   *
+   * <code>string sha256 = 3 [json_name = "sha256"];</code>
+   * @return The bytes for sha256.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getSha256Bytes() {
+    java.lang.Object ref = sha256_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      sha256_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int IF_MATCH_FIELD_NUMBER = 4;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object ifMatch_ = "";
+  /**
+   * <pre>
+   * if_match is the version StatMountFiles answered for the file. The write is refused with aborted,
+   * and nothing in the request is written, when the file has changed since. Empty writes whatever is
+   * there.
+   * </pre>
+   *
+   * <code>string if_match = 4 [json_name = "ifMatch"];</code>
+   * @return The ifMatch.
+   */
+  @java.lang.Override
+  public java.lang.String getIfMatch() {
+    java.lang.Object ref = ifMatch_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      ifMatch_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * if_match is the version StatMountFiles answered for the file. The write is refused with aborted,
+   * and nothing in the request is written, when the file has changed since. Empty writes whatever is
+   * there.
+   * </pre>
+   *
+   * <code>string if_match = 4 [json_name = "ifMatch"];</code>
+   * @return The bytes for ifMatch.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getIfMatchBytes() {
+    java.lang.Object ref = ifMatch_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      ifMatch_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int IF_ABSENT_FIELD_NUMBER = 5;
+  private boolean ifAbsent_ = false;
+  /**
+   * <pre>
+   * if_absent refuses the write, as if_match does, when the file exists. StatMountFiles answered no
+   * version for it.
+   * </pre>
+   *
+   * <code>bool if_absent = 5 [json_name = "ifAbsent"];</code>
+   * @return The ifAbsent.
+   */
+  @java.lang.Override
+  public boolean getIfAbsent() {
+    return ifAbsent_;
   }
 
   private byte memoizedIsInitialized = -1;
@@ -124,6 +248,15 @@ private static final long serialVersionUID = 0L;
     if (!content_.isEmpty()) {
       output.writeBytes(2, content_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(sha256_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 3, sha256_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(ifMatch_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 4, ifMatch_);
+    }
+    if (ifAbsent_ != false) {
+      output.writeBool(5, ifAbsent_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -134,6 +267,16 @@ private static final long serialVersionUID = 0L;
     if (!content_.isEmpty()) {
       size += com.google.protobuf.CodedOutputStream
         .computeBytesSize(2, content_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(sha256_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(3, sha256_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(ifMatch_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(4, ifMatch_);
+    }
+    if (ifAbsent_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(5, ifAbsent_);
     }
     return size;
   }
@@ -163,6 +306,12 @@ private static final long serialVersionUID = 0L;
         .equals(other.getPath())) return false;
     if (!getContent()
         .equals(other.getContent())) return false;
+    if (!getSha256()
+        .equals(other.getSha256())) return false;
+    if (!getIfMatch()
+        .equals(other.getIfMatch())) return false;
+    if (getIfAbsent()
+        != other.getIfAbsent()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -178,6 +327,13 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getPath().hashCode();
     hash = (37 * hash) + CONTENT_FIELD_NUMBER;
     hash = (53 * hash) + getContent().hashCode();
+    hash = (37 * hash) + SHA256_FIELD_NUMBER;
+    hash = (53 * hash) + getSha256().hashCode();
+    hash = (37 * hash) + IF_MATCH_FIELD_NUMBER;
+    hash = (53 * hash) + getIfMatch().hashCode();
+    hash = (37 * hash) + IF_ABSENT_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getIfAbsent());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -315,6 +471,9 @@ private static final long serialVersionUID = 0L;
       bitField0_ = 0;
       path_ = "";
       content_ = com.google.protobuf.ByteString.EMPTY;
+      sha256_ = "";
+      ifMatch_ = "";
+      ifAbsent_ = false;
       return this;
     }
 
@@ -354,6 +513,15 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000002) != 0)) {
         result.content_ = content_;
       }
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        result.sha256_ = sha256_;
+      }
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        result.ifMatch_ = ifMatch_;
+      }
+      if (((from_bitField0_ & 0x00000010) != 0)) {
+        result.ifAbsent_ = ifAbsent_;
+      }
     }
 
     @java.lang.Override
@@ -375,6 +543,19 @@ private static final long serialVersionUID = 0L;
       }
       if (!other.getContent().isEmpty()) {
         setContent(other.getContent());
+      }
+      if (!other.getSha256().isEmpty()) {
+        sha256_ = other.sha256_;
+        bitField0_ |= 0x00000004;
+        onChanged();
+      }
+      if (!other.getIfMatch().isEmpty()) {
+        ifMatch_ = other.ifMatch_;
+        bitField0_ |= 0x00000008;
+        onChanged();
+      }
+      if (other.getIfAbsent() != false) {
+        setIfAbsent(other.getIfAbsent());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -410,6 +591,21 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000002;
               break;
             } // case 18
+            case 26: {
+              sha256_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000004;
+              break;
+            } // case 26
+            case 34: {
+              ifMatch_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000008;
+              break;
+            } // case 34
+            case 40: {
+              ifAbsent_ = input.readBool();
+              bitField0_ |= 0x00000010;
+              break;
+            } // case 40
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -501,6 +697,10 @@ private static final long serialVersionUID = 0L;
 
     private com.google.protobuf.ByteString content_ = com.google.protobuf.ByteString.EMPTY;
     /**
+     * <pre>
+     * content is the file's bytes. A client sending a large folder sends sha256 instead.
+     * </pre>
+     *
      * <code>bytes content = 2 [json_name = "content"];</code>
      * @return The content.
      */
@@ -509,6 +709,10 @@ private static final long serialVersionUID = 0L;
       return content_;
     }
     /**
+     * <pre>
+     * content is the file's bytes. A client sending a large folder sends sha256 instead.
+     * </pre>
+     *
      * <code>bytes content = 2 [json_name = "content"];</code>
      * @param value The content to set.
      * @return This builder for chaining.
@@ -521,12 +725,267 @@ private static final long serialVersionUID = 0L;
       return this;
     }
     /**
+     * <pre>
+     * content is the file's bytes. A client sending a large folder sends sha256 instead.
+     * </pre>
+     *
      * <code>bytes content = 2 [json_name = "content"];</code>
      * @return This builder for chaining.
      */
     public Builder clearContent() {
       bitField0_ = (bitField0_ & ~0x00000002);
       content_ = getDefaultInstance().getContent();
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object sha256_ = "";
+    /**
+     * <pre>
+     * sha256 names contents the client sent with UploadBlobs, as "sha256:&lt;hex&gt;", in place of content
+     * (agni issue 2006). A hash the server doesn't hold fails the write with a BlobsMissing detail,
+     * as ImportDesignFiles does, so the client sends those and writes again.
+     * </pre>
+     *
+     * <code>string sha256 = 3 [json_name = "sha256"];</code>
+     * @return The sha256.
+     */
+    public java.lang.String getSha256() {
+      java.lang.Object ref = sha256_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        sha256_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * sha256 names contents the client sent with UploadBlobs, as "sha256:&lt;hex&gt;", in place of content
+     * (agni issue 2006). A hash the server doesn't hold fails the write with a BlobsMissing detail,
+     * as ImportDesignFiles does, so the client sends those and writes again.
+     * </pre>
+     *
+     * <code>string sha256 = 3 [json_name = "sha256"];</code>
+     * @return The bytes for sha256.
+     */
+    public com.google.protobuf.ByteString
+        getSha256Bytes() {
+      java.lang.Object ref = sha256_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        sha256_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * sha256 names contents the client sent with UploadBlobs, as "sha256:&lt;hex&gt;", in place of content
+     * (agni issue 2006). A hash the server doesn't hold fails the write with a BlobsMissing detail,
+     * as ImportDesignFiles does, so the client sends those and writes again.
+     * </pre>
+     *
+     * <code>string sha256 = 3 [json_name = "sha256"];</code>
+     * @param value The sha256 to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSha256(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      sha256_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * sha256 names contents the client sent with UploadBlobs, as "sha256:&lt;hex&gt;", in place of content
+     * (agni issue 2006). A hash the server doesn't hold fails the write with a BlobsMissing detail,
+     * as ImportDesignFiles does, so the client sends those and writes again.
+     * </pre>
+     *
+     * <code>string sha256 = 3 [json_name = "sha256"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearSha256() {
+      sha256_ = getDefaultInstance().getSha256();
+      bitField0_ = (bitField0_ & ~0x00000004);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * sha256 names contents the client sent with UploadBlobs, as "sha256:&lt;hex&gt;", in place of content
+     * (agni issue 2006). A hash the server doesn't hold fails the write with a BlobsMissing detail,
+     * as ImportDesignFiles does, so the client sends those and writes again.
+     * </pre>
+     *
+     * <code>string sha256 = 3 [json_name = "sha256"];</code>
+     * @param value The bytes for sha256 to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSha256Bytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      sha256_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object ifMatch_ = "";
+    /**
+     * <pre>
+     * if_match is the version StatMountFiles answered for the file. The write is refused with aborted,
+     * and nothing in the request is written, when the file has changed since. Empty writes whatever is
+     * there.
+     * </pre>
+     *
+     * <code>string if_match = 4 [json_name = "ifMatch"];</code>
+     * @return The ifMatch.
+     */
+    public java.lang.String getIfMatch() {
+      java.lang.Object ref = ifMatch_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        ifMatch_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * if_match is the version StatMountFiles answered for the file. The write is refused with aborted,
+     * and nothing in the request is written, when the file has changed since. Empty writes whatever is
+     * there.
+     * </pre>
+     *
+     * <code>string if_match = 4 [json_name = "ifMatch"];</code>
+     * @return The bytes for ifMatch.
+     */
+    public com.google.protobuf.ByteString
+        getIfMatchBytes() {
+      java.lang.Object ref = ifMatch_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        ifMatch_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * if_match is the version StatMountFiles answered for the file. The write is refused with aborted,
+     * and nothing in the request is written, when the file has changed since. Empty writes whatever is
+     * there.
+     * </pre>
+     *
+     * <code>string if_match = 4 [json_name = "ifMatch"];</code>
+     * @param value The ifMatch to set.
+     * @return This builder for chaining.
+     */
+    public Builder setIfMatch(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ifMatch_ = value;
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * if_match is the version StatMountFiles answered for the file. The write is refused with aborted,
+     * and nothing in the request is written, when the file has changed since. Empty writes whatever is
+     * there.
+     * </pre>
+     *
+     * <code>string if_match = 4 [json_name = "ifMatch"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearIfMatch() {
+      ifMatch_ = getDefaultInstance().getIfMatch();
+      bitField0_ = (bitField0_ & ~0x00000008);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * if_match is the version StatMountFiles answered for the file. The write is refused with aborted,
+     * and nothing in the request is written, when the file has changed since. Empty writes whatever is
+     * there.
+     * </pre>
+     *
+     * <code>string if_match = 4 [json_name = "ifMatch"];</code>
+     * @param value The bytes for ifMatch to set.
+     * @return This builder for chaining.
+     */
+    public Builder setIfMatchBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ifMatch_ = value;
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+
+    private boolean ifAbsent_ ;
+    /**
+     * <pre>
+     * if_absent refuses the write, as if_match does, when the file exists. StatMountFiles answered no
+     * version for it.
+     * </pre>
+     *
+     * <code>bool if_absent = 5 [json_name = "ifAbsent"];</code>
+     * @return The ifAbsent.
+     */
+    @java.lang.Override
+    public boolean getIfAbsent() {
+      return ifAbsent_;
+    }
+    /**
+     * <pre>
+     * if_absent refuses the write, as if_match does, when the file exists. StatMountFiles answered no
+     * version for it.
+     * </pre>
+     *
+     * <code>bool if_absent = 5 [json_name = "ifAbsent"];</code>
+     * @param value The ifAbsent to set.
+     * @return This builder for chaining.
+     */
+    public Builder setIfAbsent(boolean value) {
+
+      ifAbsent_ = value;
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * if_absent refuses the write, as if_match does, when the file exists. StatMountFiles answered no
+     * version for it.
+     * </pre>
+     *
+     * <code>bool if_absent = 5 [json_name = "ifAbsent"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearIfAbsent() {
+      bitField0_ = (bitField0_ & ~0x00000010);
+      ifAbsent_ = false;
       onChanged();
       return this;
     }

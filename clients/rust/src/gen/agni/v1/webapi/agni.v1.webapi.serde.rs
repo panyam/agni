@@ -20184,6 +20184,9 @@ impl serde::Serialize for Mount {
         if self.source_hidden {
             len += 1;
         }
+        if self.can_publish {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.Mount", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -20220,6 +20223,9 @@ impl serde::Serialize for Mount {
         if self.source_hidden {
             struct_ser.serialize_field("sourceHidden", &self.source_hidden)?;
         }
+        if self.can_publish {
+            struct_ser.serialize_field("canPublish", &self.can_publish)?;
+        }
         struct_ser.end()
     }
 }
@@ -20242,6 +20248,8 @@ impl<'de> serde::Deserialize<'de> for Mount {
             "connection",
             "source_hidden",
             "sourceHidden",
+            "can_publish",
+            "canPublish",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -20257,6 +20265,7 @@ impl<'de> serde::Deserialize<'de> for Mount {
             Writable,
             Connection,
             SourceHidden,
+            CanPublish,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -20289,6 +20298,7 @@ impl<'de> serde::Deserialize<'de> for Mount {
                             "writable" => Ok(GeneratedField::Writable),
                             "connection" => Ok(GeneratedField::Connection),
                             "sourceHidden" | "source_hidden" => Ok(GeneratedField::SourceHidden),
+                            "canPublish" | "can_publish" => Ok(GeneratedField::CanPublish),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -20319,6 +20329,7 @@ impl<'de> serde::Deserialize<'de> for Mount {
                 let mut writable__ = None;
                 let mut connection__ = None;
                 let mut source_hidden__ = None;
+                let mut can_publish__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -20387,6 +20398,12 @@ impl<'de> serde::Deserialize<'de> for Mount {
                             }
                             source_hidden__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::CanPublish => {
+                            if can_publish__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("canPublish"));
+                            }
+                            can_publish__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(Mount {
@@ -20401,10 +20418,119 @@ impl<'de> serde::Deserialize<'de> for Mount {
                     writable: writable__.unwrap_or_default(),
                     connection: connection__.unwrap_or_default(),
                     source_hidden: source_hidden__.unwrap_or_default(),
+                    can_publish: can_publish__.unwrap_or_default(),
                 })
             }
         }
         deserializer.deserialize_struct("agni.v1.webapi.Mount", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for MountFileVersion {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.path.is_empty() {
+            len += 1;
+        }
+        if !self.version.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.MountFileVersion", len)?;
+        if !self.path.is_empty() {
+            struct_ser.serialize_field("path", &self.path)?;
+        }
+        if !self.version.is_empty() {
+            struct_ser.serialize_field("version", &self.version)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for MountFileVersion {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "path",
+            "version",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Path,
+            Version,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "path" => Ok(GeneratedField::Path),
+                            "version" => Ok(GeneratedField::Version),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = MountFileVersion;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.MountFileVersion")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<MountFileVersion, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut path__ = None;
+                let mut version__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Path => {
+                            if path__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("path"));
+                            }
+                            path__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Version => {
+                            if version__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("version"));
+                            }
+                            version__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(MountFileVersion {
+                    path: path__.unwrap_or_default(),
+                    version: version__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.MountFileVersion", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for MountFileWrite {
@@ -20421,6 +20547,15 @@ impl serde::Serialize for MountFileWrite {
         if !self.content.is_empty() {
             len += 1;
         }
+        if !self.sha256.is_empty() {
+            len += 1;
+        }
+        if !self.if_match.is_empty() {
+            len += 1;
+        }
+        if self.if_absent {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.MountFileWrite", len)?;
         if !self.path.is_empty() {
             struct_ser.serialize_field("path", &self.path)?;
@@ -20429,6 +20564,15 @@ impl serde::Serialize for MountFileWrite {
             #[allow(clippy::needless_borrow)]
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("content", pbjson::private::base64::encode(&self.content).as_str())?;
+        }
+        if !self.sha256.is_empty() {
+            struct_ser.serialize_field("sha256", &self.sha256)?;
+        }
+        if !self.if_match.is_empty() {
+            struct_ser.serialize_field("ifMatch", &self.if_match)?;
+        }
+        if self.if_absent {
+            struct_ser.serialize_field("ifAbsent", &self.if_absent)?;
         }
         struct_ser.end()
     }
@@ -20442,12 +20586,20 @@ impl<'de> serde::Deserialize<'de> for MountFileWrite {
         const FIELDS: &[&str] = &[
             "path",
             "content",
+            "sha256",
+            "if_match",
+            "ifMatch",
+            "if_absent",
+            "ifAbsent",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Path,
             Content,
+            Sha256,
+            IfMatch,
+            IfAbsent,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -20471,6 +20623,9 @@ impl<'de> serde::Deserialize<'de> for MountFileWrite {
                         match value {
                             "path" => Ok(GeneratedField::Path),
                             "content" => Ok(GeneratedField::Content),
+                            "sha256" => Ok(GeneratedField::Sha256),
+                            "ifMatch" | "if_match" => Ok(GeneratedField::IfMatch),
+                            "ifAbsent" | "if_absent" => Ok(GeneratedField::IfAbsent),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -20492,6 +20647,9 @@ impl<'de> serde::Deserialize<'de> for MountFileWrite {
             {
                 let mut path__ = None;
                 let mut content__ = None;
+                let mut sha256__ = None;
+                let mut if_match__ = None;
+                let mut if_absent__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Path => {
@@ -20508,11 +20666,32 @@ impl<'de> serde::Deserialize<'de> for MountFileWrite {
                                 Some(map_.next_value::<::pbjson::private::BytesDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::Sha256 => {
+                            if sha256__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sha256"));
+                            }
+                            sha256__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::IfMatch => {
+                            if if_match__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ifMatch"));
+                            }
+                            if_match__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::IfAbsent => {
+                            if if_absent__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ifAbsent"));
+                            }
+                            if_absent__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(MountFileWrite {
                     path: path__.unwrap_or_default(),
                     content: content__.unwrap_or_default(),
+                    sha256: sha256__.unwrap_or_default(),
+                    if_match: if_match__.unwrap_or_default(),
+                    if_absent: if_absent__.unwrap_or_default(),
                 })
             }
         }
@@ -30195,6 +30374,205 @@ impl<'de> serde::Deserialize<'de> for SourceChange {
             }
         }
         deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
+impl serde::Serialize for StatMountFilesRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.uri.is_empty() {
+            len += 1;
+        }
+        if !self.paths.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.StatMountFilesRequest", len)?;
+        if !self.uri.is_empty() {
+            struct_ser.serialize_field("uri", &self.uri)?;
+        }
+        if !self.paths.is_empty() {
+            struct_ser.serialize_field("paths", &self.paths)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for StatMountFilesRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "uri",
+            "paths",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Uri,
+            Paths,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "uri" => Ok(GeneratedField::Uri),
+                            "paths" => Ok(GeneratedField::Paths),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = StatMountFilesRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.StatMountFilesRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<StatMountFilesRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut uri__ = None;
+                let mut paths__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Uri => {
+                            if uri__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("uri"));
+                            }
+                            uri__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Paths => {
+                            if paths__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("paths"));
+                            }
+                            paths__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(StatMountFilesRequest {
+                    uri: uri__.unwrap_or_default(),
+                    paths: paths__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.StatMountFilesRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for StatMountFilesResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.files.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.StatMountFilesResponse", len)?;
+        if !self.files.is_empty() {
+            struct_ser.serialize_field("files", &self.files)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for StatMountFilesResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "files",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Files,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "files" => Ok(GeneratedField::Files),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = StatMountFilesResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.StatMountFilesResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<StatMountFilesResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut files__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Files => {
+                            if files__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("files"));
+                            }
+                            files__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(StatMountFilesResponse {
+                    files: files__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.StatMountFilesResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for SubjectSheets {

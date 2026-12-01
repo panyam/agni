@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/workspace.proto.
  */
 export const file_agni_v1_webapi_workspace: GenFile = /*@__PURE__*/
-  fileDesc("Ch5hZ25pL3YxL3dlYmFwaS93b3Jrc3BhY2UucHJvdG8SDmFnbmkudjEud2ViYXBpInUKFldyaXRlTW91bnRGaWxlc1JlcXVlc3QSCwoDdXJpGAEgASgJEi0KBWZpbGVzGAIgAygLMh4uYWduaS52MS53ZWJhcGkuTW91bnRGaWxlV3JpdGUSDgoGZGVsZXRlGAMgAygJEg8KB21lc3NhZ2UYBCABKAkiLwoOTW91bnRGaWxlV3JpdGUSDAoEcGF0aBgBIAEoCRIPCgdjb250ZW50GAIgASgMIkwKF1dyaXRlTW91bnRGaWxlc1Jlc3BvbnNlEg8KB3dyaXR0ZW4YASADKAkSDwoHZGVsZXRlZBgCIAMoCRIPCgdkZXNpZ25zGAMgAygJIicKFkxpc3RNb3VudFdyaXRlc1JlcXVlc3QSDQoFbW91bnQYASABKAkifgoKTW91bnRXcml0ZRINCgVtb3VudBgBIAEoCRIPCgdzdWJqZWN0GAIgASgJEgwKBHRpbWUYAyABKAkSDwoHd3JpdHRlbhgEIAMoCRIPCgdkZWxldGVkGAUgAygJEg8KB2Rlc2lnbnMYBiADKAkSDwoHbWVzc2FnZRgHIAEoCSJFChdMaXN0TW91bnRXcml0ZXNSZXNwb25zZRIqCgZ3cml0ZXMYASADKAsyGi5hZ25pLnYxLndlYmFwaS5Nb3VudFdyaXRlItIBCgVNb3VudBIMCgRuYW1lGAEgASgJEgwKBHJvb3QYAiABKAkSCwoDdXJpGAMgASgJEicKBGtpbmQYBCABKA4yGS5hZ25pLnYxLndlYmFwaS5Nb3VudEtpbmQSDgoGc291cmNlGAUgASgJEgsKA3JlZhgGIAEoCRIOCgZjb21taXQYByABKAkSDQoFZml4ZWQYCCABKAgSEAoId3JpdGFibGUYCSABKAgSEgoKY29ubmVjdGlvbhgKIAEoCRIVCg1zb3VyY2VfaGlkZGVuGAsgASgIIlMKEkNyZWF0ZU1vdW50UmVxdWVzdBIMCgRuYW1lGAEgASgJEg4KBnNvdXJjZRgCIAEoCRILCgNyZWYYAyABKAkSEgoKY29ubmVjdGlvbhgEIAEoCSIiChJEZWxldGVNb3VudFJlcXVlc3QSDAoEbmFtZRgBIAEoCSIVChNEZWxldGVNb3VudFJlc3BvbnNlIjYKGUNyZWF0ZU1vdW50V2ViaG9va1JlcXVlc3QSDAoEbmFtZRgBIAEoCRILCgN1cmwYAiABKAkisQEKDE1vdW50V2ViaG9vaxINCgVtb3VudBgBIAEoCRIOCgZzb3VyY2UYAiABKAkSCgoCaWQYAyABKAMSCwoDdXJsGAQgASgJEg4KBmV2ZW50cxgFIAMoCRIPCgdjcmVhdGVkGAYgASgIEhcKD3N1YnNjcmlwdGlvbl9pZBgHIAEoCRIvCgtleHBpcmVfdGltZRgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiHwoPR2V0TW91bnRSZXF1ZXN0EgwKBG5hbWUYASABKAkiQgoRTGlzdE1vdW50c1JlcXVlc3QSJwoFb3BlbnMYAiADKA4yGC5hZ25pLnYxLndlYmFwaS5GaWxlS2luZEoECAEQAiKCAQoSTGlzdE1vdW50c1Jlc3BvbnNlEiUKBm1vdW50cxgBIAMoCzIVLmFnbmkudjEud2ViYXBpLk1vdW50EhUKDXBydW5lZF9tb3VudHMYAiABKAUSGQoRY2FuX2NyZWF0ZV9tb3VudHMYAyABKAgSEwoLc2lnbl9pbl91cmwYBCABKAkigAEKCERpckVudHJ5EgwKBG5hbWUYASABKAkSDgoGaXNfZGlyGAIgASgIEg4KBmZvcm1hdBgDIAEoCRILCgN1cmkYBCABKAkSJgoEa2luZBgFIAEoDjIYLmFnbmkudjEud2ViYXBpLkZpbGVLaW5kEhEKCWJvYXJkX3VyaRgGIAEoCSJhCg5MaXN0RGlyUmVxdWVzdBILCgN1cmkYASABKAkSJwoFb3BlbnMYAyADKA4yGC5hZ25pLnYxLndlYmFwaS5GaWxlS2luZBITCgttYXJrX2JvYXJkcxgEIAEoCEoECAIQAyI8Cg9MaXN0RGlyUmVzcG9uc2USKQoHZW50cmllcxgBIAMoCzIYLmFnbmkudjEud2ViYXBpLkRpckVudHJ5IiUKFkxpc3REZXNpZ25GaWxlc1JlcXVlc3QSCwoDdXJpGAEgASgJIowBChdMaXN0RGVzaWduRmlsZXNSZXNwb25zZRINCgVtb3VudBgBIAEoCRIpCgVmaWxlcxgCIAMoCzIaLmFnbmkudjEud2ViYXBpLkRlc2lnbkZpbGUSEgoKdG90YWxfc2l6ZRgDIAEoAxIQCghvdmVyX2NhcBgEIAEoCBIRCgltYXhfYnl0ZXMYBSABKAMiRwoKRGVzaWduRmlsZRIMCgRwYXRoGAEgASgJEgwKBHNpemUYAiABKAMSDgoGc2hhMjU2GAMgASgJEg0KBWJvYXJkGAQgASgIIkQKF0RlY2xhcmVDb21wYW5pb25SZXF1ZXN0EhIKCmRlc2lnbl91cmkYASABKAkSFQoNY29tcGFuaW9uX3VyaRgCIAEoCSJpChhEZWNsYXJlQ29tcGFuaW9uUmVzcG9uc2USFgoOZGVzY3JpcHRvcl91cmkYASABKAkSEwoLZGVzaWduX3lhbWwYAiABKAkSDwoHZXhpc3RlZBgDIAEoCBIPCgdjaGFuZ2VkGAQgASgIIiQKFVByb3Bvc2VEZXNpZ25zUmVxdWVzdBILCgN1cmkYASABKAkihgEKFlByb3Bvc2VEZXNpZ25zUmVzcG9uc2USLwoHZGVzaWducxgBIAMoCzIeLmFnbmkudjEud2ViYXBpLlByb3Bvc2VkRGVzaWduEioKBnVucmVhZBgCIAMoCzIaLmFnbmkudjEud2ViYXBpLlVucmVhZEZpbGUSDwoHc3VwcG9ydBgDIAMoCSKMAQoOUHJvcG9zZWREZXNpZ24SDgoGZm9sZGVyGAEgASgJEiYKBmRlc2lnbhgCIAEoCzIWLmFnbmkudjEud2ViYXBpLkRlc2lnbhITCgtkZXNpZ25feWFtbBgDIAEoCRINCgVmaWxlcxgEIAMoCRIMCgRub3RlGAUgASgJEhAKCGRlY2xhcmVkGAYgASgIIioKClVucmVhZEZpbGUSDAoEcGF0aBgBIAEoCRIOCgZyZWFzb24YAiABKAkqwQEKCU1vdW50S2luZBIaChZNT1VOVF9LSU5EX1VOU1BFQ0lGSUVEEAASEwoPTU9VTlRfS0lORF9GSUxFEAESFgoSTU9VTlRfS0lORF9VUExPQURTEAISFQoRTU9VTlRfS0lORF9HSVRIVUIQAxIRCg1NT1VOVF9LSU5EX1MzEAQSEgoOTU9VTlRfS0lORF9HQ1MQBRIWChJNT1VOVF9LSU5EX01TR1JBUEgQBhIVChFNT1VOVF9LSU5EX0FaQkxPQhAHKlQKCEZpbGVLaW5kEhkKFUZJTEVfS0lORF9VTlNQRUNJRklFRBAAEhQKEEZJTEVfS0lORF9ERVNJR04QARIXChNGSUxFX0tJTkRfREFUQVNIRUVUEAIy7AcKEFdvcmtzcGFjZVNlcnZpY2USUwoKTGlzdE1vdW50cxIhLmFnbmkudjEud2ViYXBpLkxpc3RNb3VudHNSZXF1ZXN0GiIuYWduaS52MS53ZWJhcGkuTGlzdE1vdW50c1Jlc3BvbnNlEkIKCEdldE1vdW50Eh8uYWduaS52MS53ZWJhcGkuR2V0TW91bnRSZXF1ZXN0GhUuYWduaS52MS53ZWJhcGkuTW91bnQSSAoLQ3JlYXRlTW91bnQSIi5hZ25pLnYxLndlYmFwaS5DcmVhdGVNb3VudFJlcXVlc3QaFS5hZ25pLnYxLndlYmFwaS5Nb3VudBJWCgtEZWxldGVNb3VudBIiLmFnbmkudjEud2ViYXBpLkRlbGV0ZU1vdW50UmVxdWVzdBojLmFnbmkudjEud2ViYXBpLkRlbGV0ZU1vdW50UmVzcG9uc2USXQoSQ3JlYXRlTW91bnRXZWJob29rEikuYWduaS52MS53ZWJhcGkuQ3JlYXRlTW91bnRXZWJob29rUmVxdWVzdBocLmFnbmkudjEud2ViYXBpLk1vdW50V2ViaG9vaxJKCgdMaXN0RGlyEh4uYWduaS52MS53ZWJhcGkuTGlzdERpclJlcXVlc3QaHy5hZ25pLnYxLndlYmFwaS5MaXN0RGlyUmVzcG9uc2USYgoPTGlzdERlc2lnbkZpbGVzEiYuYWduaS52MS53ZWJhcGkuTGlzdERlc2lnbkZpbGVzUmVxdWVzdBonLmFnbmkudjEud2ViYXBpLkxpc3REZXNpZ25GaWxlc1Jlc3BvbnNlEl8KDlByb3Bvc2VEZXNpZ25zEiUuYWduaS52MS53ZWJhcGkuUHJvcG9zZURlc2lnbnNSZXF1ZXN0GiYuYWduaS52MS53ZWJhcGkuUHJvcG9zZURlc2lnbnNSZXNwb25zZRJlChBEZWNsYXJlQ29tcGFuaW9uEicuYWduaS52MS53ZWJhcGkuRGVjbGFyZUNvbXBhbmlvblJlcXVlc3QaKC5hZ25pLnYxLndlYmFwaS5EZWNsYXJlQ29tcGFuaW9uUmVzcG9uc2USYgoPV3JpdGVNb3VudEZpbGVzEiYuYWduaS52MS53ZWJhcGkuV3JpdGVNb3VudEZpbGVzUmVxdWVzdBonLmFnbmkudjEud2ViYXBpLldyaXRlTW91bnRGaWxlc1Jlc3BvbnNlEmIKD0xpc3RNb3VudFdyaXRlcxImLmFnbmkudjEud2ViYXBpLkxpc3RNb3VudFdyaXRlc1JlcXVlc3QaJy5hZ25pLnYxLndlYmFwaS5MaXN0TW91bnRXcml0ZXNSZXNwb25zZUIuWixnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL3dlYmFwaWIGcHJvdG8z", [file_google_protobuf_timestamp, file_agni_v1_webapi_project]);
+  fileDesc("Ch5hZ25pL3YxL3dlYmFwaS93b3Jrc3BhY2UucHJvdG8SDmFnbmkudjEud2ViYXBpInUKFldyaXRlTW91bnRGaWxlc1JlcXVlc3QSCwoDdXJpGAEgASgJEi0KBWZpbGVzGAIgAygLMh4uYWduaS52MS53ZWJhcGkuTW91bnRGaWxlV3JpdGUSDgoGZGVsZXRlGAMgAygJEg8KB21lc3NhZ2UYBCABKAkiZAoOTW91bnRGaWxlV3JpdGUSDAoEcGF0aBgBIAEoCRIPCgdjb250ZW50GAIgASgMEg4KBnNoYTI1NhgDIAEoCRIQCghpZl9tYXRjaBgEIAEoCRIRCglpZl9hYnNlbnQYBSABKAgiTAoXV3JpdGVNb3VudEZpbGVzUmVzcG9uc2USDwoHd3JpdHRlbhgBIAMoCRIPCgdkZWxldGVkGAIgAygJEg8KB2Rlc2lnbnMYAyADKAkiMwoVU3RhdE1vdW50RmlsZXNSZXF1ZXN0EgsKA3VyaRgBIAEoCRINCgVwYXRocxgCIAMoCSJJChZTdGF0TW91bnRGaWxlc1Jlc3BvbnNlEi8KBWZpbGVzGAEgAygLMiAuYWduaS52MS53ZWJhcGkuTW91bnRGaWxlVmVyc2lvbiIxChBNb3VudEZpbGVWZXJzaW9uEgwKBHBhdGgYASABKAkSDwoHdmVyc2lvbhgCIAEoCSInChZMaXN0TW91bnRXcml0ZXNSZXF1ZXN0Eg0KBW1vdW50GAEgASgJIn4KCk1vdW50V3JpdGUSDQoFbW91bnQYASABKAkSDwoHc3ViamVjdBgCIAEoCRIMCgR0aW1lGAMgASgJEg8KB3dyaXR0ZW4YBCADKAkSDwoHZGVsZXRlZBgFIAMoCRIPCgdkZXNpZ25zGAYgAygJEg8KB21lc3NhZ2UYByABKAkiRQoXTGlzdE1vdW50V3JpdGVzUmVzcG9uc2USKgoGd3JpdGVzGAEgAygLMhouYWduaS52MS53ZWJhcGkuTW91bnRXcml0ZSLnAQoFTW91bnQSDAoEbmFtZRgBIAEoCRIMCgRyb290GAIgASgJEgsKA3VyaRgDIAEoCRInCgRraW5kGAQgASgOMhkuYWduaS52MS53ZWJhcGkuTW91bnRLaW5kEg4KBnNvdXJjZRgFIAEoCRILCgNyZWYYBiABKAkSDgoGY29tbWl0GAcgASgJEg0KBWZpeGVkGAggASgIEhAKCHdyaXRhYmxlGAkgASgIEhIKCmNvbm5lY3Rpb24YCiABKAkSFQoNc291cmNlX2hpZGRlbhgLIAEoCBITCgtjYW5fcHVibGlzaBgMIAEoCCJTChJDcmVhdGVNb3VudFJlcXVlc3QSDAoEbmFtZRgBIAEoCRIOCgZzb3VyY2UYAiABKAkSCwoDcmVmGAMgASgJEhIKCmNvbm5lY3Rpb24YBCABKAkiIgoSRGVsZXRlTW91bnRSZXF1ZXN0EgwKBG5hbWUYASABKAkiFQoTRGVsZXRlTW91bnRSZXNwb25zZSI2ChlDcmVhdGVNb3VudFdlYmhvb2tSZXF1ZXN0EgwKBG5hbWUYASABKAkSCwoDdXJsGAIgASgJIrEBCgxNb3VudFdlYmhvb2sSDQoFbW91bnQYASABKAkSDgoGc291cmNlGAIgASgJEgoKAmlkGAMgASgDEgsKA3VybBgEIAEoCRIOCgZldmVudHMYBSADKAkSDwoHY3JlYXRlZBgGIAEoCBIXCg9zdWJzY3JpcHRpb25faWQYByABKAkSLwoLZXhwaXJlX3RpbWUYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIh8KD0dldE1vdW50UmVxdWVzdBIMCgRuYW1lGAEgASgJIkIKEUxpc3RNb3VudHNSZXF1ZXN0EicKBW9wZW5zGAIgAygOMhguYWduaS52MS53ZWJhcGkuRmlsZUtpbmRKBAgBEAIiggEKEkxpc3RNb3VudHNSZXNwb25zZRIlCgZtb3VudHMYASADKAsyFS5hZ25pLnYxLndlYmFwaS5Nb3VudBIVCg1wcnVuZWRfbW91bnRzGAIgASgFEhkKEWNhbl9jcmVhdGVfbW91bnRzGAMgASgIEhMKC3NpZ25faW5fdXJsGAQgASgJIoABCghEaXJFbnRyeRIMCgRuYW1lGAEgASgJEg4KBmlzX2RpchgCIAEoCBIOCgZmb3JtYXQYAyABKAkSCwoDdXJpGAQgASgJEiYKBGtpbmQYBSABKA4yGC5hZ25pLnYxLndlYmFwaS5GaWxlS2luZBIRCglib2FyZF91cmkYBiABKAkiYQoOTGlzdERpclJlcXVlc3QSCwoDdXJpGAEgASgJEicKBW9wZW5zGAMgAygOMhguYWduaS52MS53ZWJhcGkuRmlsZUtpbmQSEwoLbWFya19ib2FyZHMYBCABKAhKBAgCEAMiPAoPTGlzdERpclJlc3BvbnNlEikKB2VudHJpZXMYASADKAsyGC5hZ25pLnYxLndlYmFwaS5EaXJFbnRyeSIlChZMaXN0RGVzaWduRmlsZXNSZXF1ZXN0EgsKA3VyaRgBIAEoCSKMAQoXTGlzdERlc2lnbkZpbGVzUmVzcG9uc2USDQoFbW91bnQYASABKAkSKQoFZmlsZXMYAiADKAsyGi5hZ25pLnYxLndlYmFwaS5EZXNpZ25GaWxlEhIKCnRvdGFsX3NpemUYAyABKAMSEAoIb3Zlcl9jYXAYBCABKAgSEQoJbWF4X2J5dGVzGAUgASgDIkcKCkRlc2lnbkZpbGUSDAoEcGF0aBgBIAEoCRIMCgRzaXplGAIgASgDEg4KBnNoYTI1NhgDIAEoCRINCgVib2FyZBgEIAEoCCJEChdEZWNsYXJlQ29tcGFuaW9uUmVxdWVzdBISCgpkZXNpZ25fdXJpGAEgASgJEhUKDWNvbXBhbmlvbl91cmkYAiABKAkiaQoYRGVjbGFyZUNvbXBhbmlvblJlc3BvbnNlEhYKDmRlc2NyaXB0b3JfdXJpGAEgASgJEhMKC2Rlc2lnbl95YW1sGAIgASgJEg8KB2V4aXN0ZWQYAyABKAgSDwoHY2hhbmdlZBgEIAEoCCIkChVQcm9wb3NlRGVzaWduc1JlcXVlc3QSCwoDdXJpGAEgASgJIoYBChZQcm9wb3NlRGVzaWduc1Jlc3BvbnNlEi8KB2Rlc2lnbnMYASADKAsyHi5hZ25pLnYxLndlYmFwaS5Qcm9wb3NlZERlc2lnbhIqCgZ1bnJlYWQYAiADKAsyGi5hZ25pLnYxLndlYmFwaS5VbnJlYWRGaWxlEg8KB3N1cHBvcnQYAyADKAkijAEKDlByb3Bvc2VkRGVzaWduEg4KBmZvbGRlchgBIAEoCRImCgZkZXNpZ24YAiABKAsyFi5hZ25pLnYxLndlYmFwaS5EZXNpZ24SEwoLZGVzaWduX3lhbWwYAyABKAkSDQoFZmlsZXMYBCADKAkSDAoEbm90ZRgFIAEoCRIQCghkZWNsYXJlZBgGIAEoCCIqCgpVbnJlYWRGaWxlEgwKBHBhdGgYASABKAkSDgoGcmVhc29uGAIgASgJKsEBCglNb3VudEtpbmQSGgoWTU9VTlRfS0lORF9VTlNQRUNJRklFRBAAEhMKD01PVU5UX0tJTkRfRklMRRABEhYKEk1PVU5UX0tJTkRfVVBMT0FEUxACEhUKEU1PVU5UX0tJTkRfR0lUSFVCEAMSEQoNTU9VTlRfS0lORF9TMxAEEhIKDk1PVU5UX0tJTkRfR0NTEAUSFgoSTU9VTlRfS0lORF9NU0dSQVBIEAYSFQoRTU9VTlRfS0lORF9BWkJMT0IQBypUCghGaWxlS2luZBIZChVGSUxFX0tJTkRfVU5TUEVDSUZJRUQQABIUChBGSUxFX0tJTkRfREVTSUdOEAESFwoTRklMRV9LSU5EX0RBVEFTSEVFVBACMs0IChBXb3Jrc3BhY2VTZXJ2aWNlElMKCkxpc3RNb3VudHMSIS5hZ25pLnYxLndlYmFwaS5MaXN0TW91bnRzUmVxdWVzdBoiLmFnbmkudjEud2ViYXBpLkxpc3RNb3VudHNSZXNwb25zZRJCCghHZXRNb3VudBIfLmFnbmkudjEud2ViYXBpLkdldE1vdW50UmVxdWVzdBoVLmFnbmkudjEud2ViYXBpLk1vdW50EkgKC0NyZWF0ZU1vdW50EiIuYWduaS52MS53ZWJhcGkuQ3JlYXRlTW91bnRSZXF1ZXN0GhUuYWduaS52MS53ZWJhcGkuTW91bnQSVgoLRGVsZXRlTW91bnQSIi5hZ25pLnYxLndlYmFwaS5EZWxldGVNb3VudFJlcXVlc3QaIy5hZ25pLnYxLndlYmFwaS5EZWxldGVNb3VudFJlc3BvbnNlEl0KEkNyZWF0ZU1vdW50V2ViaG9vaxIpLmFnbmkudjEud2ViYXBpLkNyZWF0ZU1vdW50V2ViaG9va1JlcXVlc3QaHC5hZ25pLnYxLndlYmFwaS5Nb3VudFdlYmhvb2sSSgoHTGlzdERpchIeLmFnbmkudjEud2ViYXBpLkxpc3REaXJSZXF1ZXN0Gh8uYWduaS52MS53ZWJhcGkuTGlzdERpclJlc3BvbnNlEmIKD0xpc3REZXNpZ25GaWxlcxImLmFnbmkudjEud2ViYXBpLkxpc3REZXNpZ25GaWxlc1JlcXVlc3QaJy5hZ25pLnYxLndlYmFwaS5MaXN0RGVzaWduRmlsZXNSZXNwb25zZRJfCg5Qcm9wb3NlRGVzaWducxIlLmFnbmkudjEud2ViYXBpLlByb3Bvc2VEZXNpZ25zUmVxdWVzdBomLmFnbmkudjEud2ViYXBpLlByb3Bvc2VEZXNpZ25zUmVzcG9uc2USZQoQRGVjbGFyZUNvbXBhbmlvbhInLmFnbmkudjEud2ViYXBpLkRlY2xhcmVDb21wYW5pb25SZXF1ZXN0GiguYWduaS52MS53ZWJhcGkuRGVjbGFyZUNvbXBhbmlvblJlc3BvbnNlEmIKD1dyaXRlTW91bnRGaWxlcxImLmFnbmkudjEud2ViYXBpLldyaXRlTW91bnRGaWxlc1JlcXVlc3QaJy5hZ25pLnYxLndlYmFwaS5Xcml0ZU1vdW50RmlsZXNSZXNwb25zZRJiCg9MaXN0TW91bnRXcml0ZXMSJi5hZ25pLnYxLndlYmFwaS5MaXN0TW91bnRXcml0ZXNSZXF1ZXN0GicuYWduaS52MS53ZWJhcGkuTGlzdE1vdW50V3JpdGVzUmVzcG9uc2USXwoOU3RhdE1vdW50RmlsZXMSJS5hZ25pLnYxLndlYmFwaS5TdGF0TW91bnRGaWxlc1JlcXVlc3QaJi5hZ25pLnYxLndlYmFwaS5TdGF0TW91bnRGaWxlc1Jlc3BvbnNlQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_google_protobuf_timestamp, file_agni_v1_webapi_project]);
 
 /**
  * @generated from message agni.v1.webapi.WriteMountFilesRequest
@@ -69,9 +69,37 @@ export type MountFileWrite = Message<"agni.v1.webapi.MountFileWrite"> & {
   path: string;
 
   /**
+   * content is the file's bytes. A client sending a large folder sends sha256 instead.
+   *
    * @generated from field: bytes content = 2;
    */
   content: Uint8Array;
+
+  /**
+   * sha256 names contents the client sent with UploadBlobs, as "sha256:<hex>", in place of content
+   * (agni issue 2006). A hash the server doesn't hold fails the write with a BlobsMissing detail,
+   * as ImportDesignFiles does, so the client sends those and writes again.
+   *
+   * @generated from field: string sha256 = 3;
+   */
+  sha256: string;
+
+  /**
+   * if_match is the version StatMountFiles answered for the file. The write is refused with aborted,
+   * and nothing in the request is written, when the file has changed since. Empty writes whatever is
+   * there.
+   *
+   * @generated from field: string if_match = 4;
+   */
+  ifMatch: string;
+
+  /**
+   * if_absent refuses the write, as if_match does, when the file exists. StatMountFiles answered no
+   * version for it.
+   *
+   * @generated from field: bool if_absent = 5;
+   */
+  ifAbsent: boolean;
 };
 
 /**
@@ -113,6 +141,76 @@ export const WriteMountFilesResponseSchema: GenMessage<WriteMountFilesResponse> 
   messageDesc(file_agni_v1_webapi_workspace, 2);
 
 /**
+ * @generated from message agni.v1.webapi.StatMountFilesRequest
+ */
+export type StatMountFilesRequest = Message<"agni.v1.webapi.StatMountFilesRequest"> & {
+  /**
+   * uri is the folder, as mount://<mount>/<path>.
+   *
+   * @generated from field: string uri = 1;
+   */
+  uri: string;
+
+  /**
+   * paths are files under uri, relative to it.
+   *
+   * @generated from field: repeated string paths = 2;
+   */
+  paths: string[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.StatMountFilesRequest.
+ * Use `create(StatMountFilesRequestSchema)` to create a new message.
+ */
+export const StatMountFilesRequestSchema: GenMessage<StatMountFilesRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_workspace, 3);
+
+/**
+ * @generated from message agni.v1.webapi.StatMountFilesResponse
+ */
+export type StatMountFilesResponse = Message<"agni.v1.webapi.StatMountFilesResponse"> & {
+  /**
+   * files has one entry per requested path, in order.
+   *
+   * @generated from field: repeated agni.v1.webapi.MountFileVersion files = 1;
+   */
+  files: MountFileVersion[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.StatMountFilesResponse.
+ * Use `create(StatMountFilesResponseSchema)` to create a new message.
+ */
+export const StatMountFilesResponseSchema: GenMessage<StatMountFilesResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_workspace, 4);
+
+/**
+ * MountFileVersion is one file's current version, in the mount driver's own format, or empty when
+ * the file doesn't exist.
+ *
+ * @generated from message agni.v1.webapi.MountFileVersion
+ */
+export type MountFileVersion = Message<"agni.v1.webapi.MountFileVersion"> & {
+  /**
+   * @generated from field: string path = 1;
+   */
+  path: string;
+
+  /**
+   * @generated from field: string version = 2;
+   */
+  version: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.MountFileVersion.
+ * Use `create(MountFileVersionSchema)` to create a new message.
+ */
+export const MountFileVersionSchema: GenMessage<MountFileVersion> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_workspace, 5);
+
+/**
  * @generated from message agni.v1.webapi.ListMountWritesRequest
  */
 export type ListMountWritesRequest = Message<"agni.v1.webapi.ListMountWritesRequest"> & {
@@ -129,7 +227,7 @@ export type ListMountWritesRequest = Message<"agni.v1.webapi.ListMountWritesRequ
  * Use `create(ListMountWritesRequestSchema)` to create a new message.
  */
 export const ListMountWritesRequestSchema: GenMessage<ListMountWritesRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 3);
+  messageDesc(file_agni_v1_webapi_workspace, 6);
 
 /**
  * MountWrite is one audit record of a write into a mount.
@@ -182,7 +280,7 @@ export type MountWrite = Message<"agni.v1.webapi.MountWrite"> & {
  * Use `create(MountWriteSchema)` to create a new message.
  */
 export const MountWriteSchema: GenMessage<MountWrite> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 4);
+  messageDesc(file_agni_v1_webapi_workspace, 7);
 
 /**
  * @generated from message agni.v1.webapi.ListMountWritesResponse
@@ -199,7 +297,7 @@ export type ListMountWritesResponse = Message<"agni.v1.webapi.ListMountWritesRes
  * Use `create(ListMountWritesResponseSchema)` to create a new message.
  */
 export const ListMountWritesResponseSchema: GenMessage<ListMountWritesResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 5);
+  messageDesc(file_agni_v1_webapi_workspace, 8);
 
 /**
  * Mount is one configured root folder. Clients reference it by name in later calls. root is a
@@ -292,6 +390,15 @@ export type Mount = Message<"agni.v1.webapi.Mount"> & {
    * @generated from field: bool source_hidden = 11;
    */
   sourceHidden: boolean;
+
+  /**
+   * can_publish says whether this caller may publish into the mount with WriteMountFiles: the
+   * server can write the mount's kind, the mount isn't fixed, and a write grant names the caller
+   * (agni issue 2006). A client offers publishing only where it is set.
+   *
+   * @generated from field: bool can_publish = 12;
+   */
+  canPublish: boolean;
 };
 
 /**
@@ -299,7 +406,7 @@ export type Mount = Message<"agni.v1.webapi.Mount"> & {
  * Use `create(MountSchema)` to create a new message.
  */
 export const MountSchema: GenMessage<Mount> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 6);
+  messageDesc(file_agni_v1_webapi_workspace, 9);
 
 /**
  * @generated from message agni.v1.webapi.CreateMountRequest
@@ -346,7 +453,7 @@ export type CreateMountRequest = Message<"agni.v1.webapi.CreateMountRequest"> & 
  * Use `create(CreateMountRequestSchema)` to create a new message.
  */
 export const CreateMountRequestSchema: GenMessage<CreateMountRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 7);
+  messageDesc(file_agni_v1_webapi_workspace, 10);
 
 /**
  * @generated from message agni.v1.webapi.DeleteMountRequest
@@ -365,7 +472,7 @@ export type DeleteMountRequest = Message<"agni.v1.webapi.DeleteMountRequest"> & 
  * Use `create(DeleteMountRequestSchema)` to create a new message.
  */
 export const DeleteMountRequestSchema: GenMessage<DeleteMountRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 8);
+  messageDesc(file_agni_v1_webapi_workspace, 11);
 
 /**
  * @generated from message agni.v1.webapi.DeleteMountResponse
@@ -378,7 +485,7 @@ export type DeleteMountResponse = Message<"agni.v1.webapi.DeleteMountResponse"> 
  * Use `create(DeleteMountResponseSchema)` to create a new message.
  */
 export const DeleteMountResponseSchema: GenMessage<DeleteMountResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 9);
+  messageDesc(file_agni_v1_webapi_workspace, 12);
 
 /**
  * @generated from message agni.v1.webapi.CreateMountWebhookRequest
@@ -407,7 +514,7 @@ export type CreateMountWebhookRequest = Message<"agni.v1.webapi.CreateMountWebho
  * Use `create(CreateMountWebhookRequestSchema)` to create a new message.
  */
 export const CreateMountWebhookRequestSchema: GenMessage<CreateMountWebhookRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 10);
+  messageDesc(file_agni_v1_webapi_workspace, 13);
 
 /**
  * MountWebhook is a GitHub webhook that sends a mount's repo's pushes to the server, or a Microsoft
@@ -479,7 +586,7 @@ export type MountWebhook = Message<"agni.v1.webapi.MountWebhook"> & {
  * Use `create(MountWebhookSchema)` to create a new message.
  */
 export const MountWebhookSchema: GenMessage<MountWebhook> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 11);
+  messageDesc(file_agni_v1_webapi_workspace, 14);
 
 /**
  * @generated from message agni.v1.webapi.GetMountRequest
@@ -498,7 +605,7 @@ export type GetMountRequest = Message<"agni.v1.webapi.GetMountRequest"> & {
  * Use `create(GetMountRequestSchema)` to create a new message.
  */
 export const GetMountRequestSchema: GenMessage<GetMountRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 12);
+  messageDesc(file_agni_v1_webapi_workspace, 15);
 
 /**
  * @generated from message agni.v1.webapi.ListMountsRequest
@@ -525,7 +632,7 @@ export type ListMountsRequest = Message<"agni.v1.webapi.ListMountsRequest"> & {
  * Use `create(ListMountsRequestSchema)` to create a new message.
  */
 export const ListMountsRequestSchema: GenMessage<ListMountsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 13);
+  messageDesc(file_agni_v1_webapi_workspace, 16);
 
 /**
  * @generated from message agni.v1.webapi.ListMountsResponse
@@ -568,7 +675,7 @@ export type ListMountsResponse = Message<"agni.v1.webapi.ListMountsResponse"> & 
  * Use `create(ListMountsResponseSchema)` to create a new message.
  */
 export const ListMountsResponseSchema: GenMessage<ListMountsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 14);
+  messageDesc(file_agni_v1_webapi_workspace, 17);
 
 /**
  * DirEntry is one item in a directory listing: a subdirectory or a supported design file.
@@ -637,7 +744,7 @@ export type DirEntry = Message<"agni.v1.webapi.DirEntry"> & {
  * Use `create(DirEntrySchema)` to create a new message.
  */
 export const DirEntrySchema: GenMessage<DirEntry> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 15);
+  messageDesc(file_agni_v1_webapi_workspace, 18);
 
 /**
  * @generated from message agni.v1.webapi.ListDirRequest
@@ -683,7 +790,7 @@ export type ListDirRequest = Message<"agni.v1.webapi.ListDirRequest"> & {
  * Use `create(ListDirRequestSchema)` to create a new message.
  */
 export const ListDirRequestSchema: GenMessage<ListDirRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 16);
+  messageDesc(file_agni_v1_webapi_workspace, 19);
 
 /**
  * @generated from message agni.v1.webapi.ListDirResponse
@@ -703,7 +810,7 @@ export type ListDirResponse = Message<"agni.v1.webapi.ListDirResponse"> & {
  * Use `create(ListDirResponseSchema)` to create a new message.
  */
 export const ListDirResponseSchema: GenMessage<ListDirResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 17);
+  messageDesc(file_agni_v1_webapi_workspace, 20);
 
 /**
  * @generated from message agni.v1.webapi.ListDesignFilesRequest
@@ -722,7 +829,7 @@ export type ListDesignFilesRequest = Message<"agni.v1.webapi.ListDesignFilesRequ
  * Use `create(ListDesignFilesRequestSchema)` to create a new message.
  */
 export const ListDesignFilesRequestSchema: GenMessage<ListDesignFilesRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 18);
+  messageDesc(file_agni_v1_webapi_workspace, 21);
 
 /**
  * @generated from message agni.v1.webapi.ListDesignFilesResponse
@@ -775,7 +882,7 @@ export type ListDesignFilesResponse = Message<"agni.v1.webapi.ListDesignFilesRes
  * Use `create(ListDesignFilesResponseSchema)` to create a new message.
  */
 export const ListDesignFilesResponseSchema: GenMessage<ListDesignFilesResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 19);
+  messageDesc(file_agni_v1_webapi_workspace, 22);
 
 /**
  * DesignFile is one file a design's analysis reads.
@@ -817,7 +924,7 @@ export type DesignFile = Message<"agni.v1.webapi.DesignFile"> & {
  * Use `create(DesignFileSchema)` to create a new message.
  */
 export const DesignFileSchema: GenMessage<DesignFile> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 20);
+  messageDesc(file_agni_v1_webapi_workspace, 23);
 
 /**
  * @generated from message agni.v1.webapi.DeclareCompanionRequest
@@ -844,7 +951,7 @@ export type DeclareCompanionRequest = Message<"agni.v1.webapi.DeclareCompanionRe
  * Use `create(DeclareCompanionRequestSchema)` to create a new message.
  */
 export const DeclareCompanionRequestSchema: GenMessage<DeclareCompanionRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 21);
+  messageDesc(file_agni_v1_webapi_workspace, 24);
 
 /**
  * @generated from message agni.v1.webapi.DeclareCompanionResponse
@@ -886,7 +993,7 @@ export type DeclareCompanionResponse = Message<"agni.v1.webapi.DeclareCompanionR
  * Use `create(DeclareCompanionResponseSchema)` to create a new message.
  */
 export const DeclareCompanionResponseSchema: GenMessage<DeclareCompanionResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 22);
+  messageDesc(file_agni_v1_webapi_workspace, 25);
 
 /**
  * @generated from message agni.v1.webapi.ProposeDesignsRequest
@@ -906,7 +1013,7 @@ export type ProposeDesignsRequest = Message<"agni.v1.webapi.ProposeDesignsReques
  * Use `create(ProposeDesignsRequestSchema)` to create a new message.
  */
 export const ProposeDesignsRequestSchema: GenMessage<ProposeDesignsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 23);
+  messageDesc(file_agni_v1_webapi_workspace, 26);
 
 /**
  * @generated from message agni.v1.webapi.ProposeDesignsResponse
@@ -940,7 +1047,7 @@ export type ProposeDesignsResponse = Message<"agni.v1.webapi.ProposeDesignsRespo
  * Use `create(ProposeDesignsResponseSchema)` to create a new message.
  */
 export const ProposeDesignsResponseSchema: GenMessage<ProposeDesignsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 24);
+  messageDesc(file_agni_v1_webapi_workspace, 27);
 
 /**
  * ProposedDesign is one design a folder's files make.
@@ -1000,7 +1107,7 @@ export type ProposedDesign = Message<"agni.v1.webapi.ProposedDesign"> & {
  * Use `create(ProposedDesignSchema)` to create a new message.
  */
 export const ProposedDesignSchema: GenMessage<ProposedDesign> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 25);
+  messageDesc(file_agni_v1_webapi_workspace, 28);
 
 /**
  * UnreadFile is a file no proposed design reads.
@@ -1024,7 +1131,7 @@ export type UnreadFile = Message<"agni.v1.webapi.UnreadFile"> & {
  * Use `create(UnreadFileSchema)` to create a new message.
  */
 export const UnreadFileSchema: GenMessage<UnreadFile> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_workspace, 26);
+  messageDesc(file_agni_v1_webapi_workspace, 29);
 
 /**
  * MountKind is how a mount's files are reached. S3, GCS and SharePoint come with agni issues 1729
@@ -1302,6 +1409,18 @@ export const WorkspaceService: GenService<{
     methodKind: "unary";
     input: typeof ListMountWritesRequestSchema;
     output: typeof ListMountWritesResponseSchema;
+  },
+  /**
+   * StatMountFiles answers the current version of each file under a mount folder, so a client can
+   * say which files a publish replaces and pass each version back as if_match (agni issue 2006). It
+   * needs the same write grant WriteMountFiles does.
+   *
+   * @generated from rpc agni.v1.webapi.WorkspaceService.StatMountFiles
+   */
+  statMountFiles: {
+    methodKind: "unary";
+    input: typeof StatMountFilesRequestSchema;
+    output: typeof StatMountFilesResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_agni_v1_webapi_workspace, 0);
