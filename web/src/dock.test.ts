@@ -22,7 +22,7 @@ describe("panel registry", () => {
     const ids = VIEWER_PANELS.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect([...ids].sort()).toEqual(
-      ["canvas", "changes", "checks", "coverage", "diff", "lexicon", "overview", "parts", "properties", "query", "review", "rules", "tables", "trace"].sort(),
+      ["agreement", "canvas", "changes", "checks", "coverage", "diff", "lexicon", "overview", "parts", "properties", "query", "review", "rules", "tables", "trace"].sort(),
     );
     expect(ids).not.toContain("files");
     expect(ids).not.toContain("details");
@@ -74,6 +74,7 @@ describe("defaultLayout", () => {
       { id: "tables", direction: "within", ref: "query" },
       { id: "diff", direction: "within", ref: "canvas" },
       { id: "changes", direction: "within", ref: "canvas" },
+      { id: "agreement", direction: "within", ref: "canvas" },
     ]);
   });
 
@@ -185,6 +186,32 @@ describe("the viewer's dock", () => {
     closeDiffPanel(v.dock);
     expect(group("changes")).toBe(group("diff"));
     expect(group("canvas")?.activePanel?.id).toBe("canvas");
+  });
+
+  // The agreement chip opens its lists beside the sheet they are about, and puts them away on a second
+  // click (agni issue 2003).
+  it("opens Agreement in a rail beside the canvas, and tabs it back behind the canvas on a second click", () => {
+    const { v } = boot();
+    const group = (id: string) => v.dock.api.getPanel(id)?.group;
+    expect(group("agreement"), "the default layout tabs Agreement behind the canvas").toBe(group("canvas"));
+    expect(group("canvas")?.activePanel?.id).toBe("canvas");
+    expect(v.toggleAgreement()).toBe(true);
+    expect(group("agreement")).not.toBe(group("canvas"));
+    expect(group("agreement")?.panels.map((p) => p.id)).toEqual(["agreement"]);
+    expect(group("canvas")?.activePanel?.id, "the sheet stays in front beside the lists").toBe("canvas");
+    expect(v.toggleAgreement()).toBe(false);
+    expect(group("agreement")).toBe(group("canvas"));
+    expect(group("canvas")?.activePanel?.id).toBe("canvas");
+  });
+
+  it("opens an Agreement the reader moved to a drawer in its drawer, and leaves it there", () => {
+    const { v } = boot();
+    v.dock.place("agreement", { kind: "drawer", edge: "right" });
+    v.hideDrawerOf("agreement");
+    const shown = vi.spyOn(v.dock, "show");
+    expect(v.toggleAgreement()).toBe(true);
+    expect(shown).toHaveBeenCalledWith("agreement");
+    expect(v.dock.where("agreement")).toEqual({ kind: "drawer", edge: "right" });
   });
 
   it("leaves a Changes the reader moved where they put it", () => {

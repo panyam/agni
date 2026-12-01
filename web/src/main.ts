@@ -8,7 +8,7 @@ import { CanvasComponent } from "./canvas.js";
 import { type CompareTarget, comparePickerIsland } from "./comparepicker.js";
 import { controlBarIsland } from "./controlbar.js";
 import { stepBarIsland } from "./stepbar.js";
-import { agreementBarIsland, type AgreementBarState } from "./agreementbar.js";
+import { agreementIslands, type AgreementBarState } from "./agreementbar.js";
 import { notCompared, readAgreement, type AgreementEntry } from "./agreement.js";
 import { SelectionHistory } from "./selectionhistory.js";
 import { sheetStep, stepLabel } from "./sheetstep.js";
@@ -449,12 +449,15 @@ class AppRoot extends BaseComponent {
       propertiesPresenter.selectEntity(e.sel);
       if (onCanvas) void followOnCanvas(e.sel);
     };
+    // The chip opens the Agreement dock panel beside the canvas, and closes it there (agni issue
+    // 2003). A page with no dock shows nothing more than the chip.
     const agreementEl = document.getElementById("agreement");
     const agreementBar = agreementEl
-      ? agreementBarIsland(agreementEl, {
+      ? agreementIslands(agreementEl, document.getElementById("agreement-panel"), {
           onToggle: () => {
-            showAgreement({ open: !agreementState.open });
-            if (agreementState.open) void refreshAgreement();
+            const open = viewerDock ? viewerDock.toggleAgreement() : !agreementState.open;
+            showAgreement({ open });
+            if (open) void refreshAgreement();
           },
           onPick: (e) => void pickAgreement(e),
         })
@@ -1151,15 +1154,18 @@ class AppRoot extends BaseComponent {
             setState: (st) => {
               const design = `${st.mount}/${st.path}`;
               canvasSheets = { order: st.sheets.map((s) => s.id), current: st.activeId };
-              if (design !== stepsDesign) {
+              const newDesign = design !== stepsDesign;
+              if (newDesign) {
                 stepsDesign = design;
                 selections.reset();
-                showAgreement({ agreement: null, busy: false, open: false });
+                showAgreement({ agreement: null, busy: false });
               }
               // A design with no board tier lists no board sheet, so there is nothing to compare, and
               // the button says so rather than offering a comparison that cannot run (agni issue 1989).
               const noBoard = st.sheets.length > 0 && !st.sheets.some((sh) => sh.id === "board");
-              if (noBoard !== !!agreementState.noBoard) showAgreement({ noBoard, open: noBoard ? false : agreementState.open });
+              if (noBoard !== !!agreementState.noBoard) showAgreement({ noBoard });
+              // The Agreement panel can stay open across designs, so it compares the next one too.
+              if (newDesign && agreementState.open && !noBoard) void refreshAgreement();
               showSteps();
             },
           },
@@ -1261,7 +1267,7 @@ class AppRoot extends BaseComponent {
       sheetTabs.island,
       controls.island,
       ...(stepBar ? [stepBar.island] : []),
-      ...(agreementBar ? [agreementBar.island] : []),
+      ...(agreementBar ? agreementBar.islands : []),
       findings.island,
       rules.island,
       diffPanel.island,
