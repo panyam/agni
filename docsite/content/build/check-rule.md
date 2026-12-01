@@ -258,6 +258,13 @@ KIND rather than writing it at the builder. The fix for a missing OV clamp is th
 every rail that declares one. See `docRemedies` in `stdlib/rules/intent/docs.go` and
 `requirementCaption` in `stdlib/profiles/docs.go`.
 
+Most profile requirement types compile to a query, and the query derives the rule's `Reads`. A type
+that compiles to Go declares `Reads` by hand, as `missing-pullup` does. The gates key on those
+strings, so `stdlib/profiles/reads_audit_test.go` runs every compiled profile rule against recording
+fixtures. A rule that never asks for a datalog fact base counts as Go-bodied, and its `Reads` must
+match the tiers it reads in both directions (agni issue 628). A new Go-bodied type joins the audit
+without being listed, provided the fixtures drive its body.
+
 ## Scope and Where, for a spec rule
 
 A spec has two predicates and they are not interchangeable. Both filter. They differ in where each

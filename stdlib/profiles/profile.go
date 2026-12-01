@@ -585,7 +585,8 @@ func (p Profile) missingFindingQuery(nameSuffix string, q query.Query, kind, sub
 // coverage.go's reachesRail calls the same predicate.
 //
 // C30 allows a requirement type to produce a Go body. The cost is that Reads and Primitives are
-// hand-declared here rather than derived from a query body, so they can drift from what the rule does.
+// hand-declared here rather than derived from a query body. reads_audit_test.go holds the Reads to
+// what the body reads, in both directions (agni issue 628).
 func (p Profile) pullupRule() *check.Rule {
 	var pullups []Signal
 	for _, s := range p.Signals {
