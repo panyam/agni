@@ -60,9 +60,10 @@ release.
 - **Other missions.** #1611 (markup, starts at #1612 and #1613), and one whose first ticket
   writes the exercise: #1711 (#1715, which needs a datasheet PDF agni-samples
   may carry). #1710 has its exercise now, at 7 of 19, next #134. PR 2013 made a plane's
-  hole bridging linear (#2009), and #2014 holds the ear-clipping cost left over. #2010 packs a board's
-  layers on demand, in progress on `board/layers-on-demand-2010`, with each layer's chunk tagged by its
-  place in the pack order so drawing and picking stay as today. PR 2007
+  hole bridging linear (#2009), PR 2019 restored the both-ways ear scan, and #2014 holds the
+  ear-clipping cost left over. PR 2015 packs a board's layers on demand (#2010), and #2016 decides
+  which layers hide by default, without which a layered first draw saves little. #2017 (P1) keeps the
+  browser engine from opening a design whose checklist is an `items_dir` folder. PR 2007
   fixed three of its tickets: rotated EDIF fields (#2002), the canvas toolbar (#2001) and the
   Agreement dock panel (#2003). The exercise has no EDIF oracle row, so it does not cover #2002.
 - **#1709 has its exercise** (PR 1993). `make exercise-rules` runs `examples/rule-authoring`'s four
