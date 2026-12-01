@@ -9,6 +9,7 @@ import (
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
+	"github.com/panyam/goapplib/wasmhost"
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
@@ -114,5 +115,36 @@ func TestASecondBoardHighlightDoesNotPackAgain(t *testing.T) {
 	}
 	if got := sources(rt, "board"); len(got) != 0 {
 		t.Errorf("the second highlight looked up the board (%v), so it packed the board again", got)
+	}
+}
+
+// A kept layer goes stale with its board, the layers built from another layer's pass included. A
+// worker over the same store, with the board's file edited, packs every layer again.
+func TestAnEditedBoardPacksItsLayersAgain(t *testing.T) {
+	store := &wasmhost.MemCache{}
+	first := serving(t, gatewayEngine(t, store, "v1", withSums))
+	c := webapiconnect.NewDesignViewServiceClient(first.Client(), first.URL)
+	snap := snapAt(t, first)
+	rows, _ := timed(t, c.GetSheet, &webapi.GetSheetRequest{Snapshot: snap, Sheet: "board", LayersOnly: true})
+	layers := []string{"(other)"}
+	for _, r := range rows.GetBoardLayers() {
+		layers = append(layers, r.GetName())
+	}
+	if len(layers) < 3 {
+		t.Fatalf("the board has %d layers to ask for, want several", len(layers))
+	}
+	if _, rt := boardLayers(t, first, snap, layers...); sources(rt, "packedlayer")["built"] != len(layers) {
+		t.Fatalf("the first layers came from %v, want all built", sources(rt, "packedlayer"))
+	}
+	same := serving(t, gatewayEngine(t, store, "v1", withSums))
+	if _, rt := boardLayers(t, same, snapAt(t, same), layers...); sources(rt, "packedlayer")["store"] != len(layers) {
+		t.Errorf("an unchanged board's layers came from %v, want all from the store", sources(rt, "packedlayer"))
+	}
+	edited := serving(t, gatewayEngine(t, store, "v1", func(f map[string][]byte) {
+		f[gatewayBoard] = append(append([]byte{}, f[gatewayBoard]...), '\n')
+		withSums(f)
+	}))
+	if _, rt := boardLayers(t, edited, snapAt(t, edited), layers...); sources(rt, "packedlayer")["built"] != len(layers) {
+		t.Errorf("an edited board's layers came from %v, want all built", sources(rt, "packedlayer"))
 	}
 }

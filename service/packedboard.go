@@ -69,22 +69,42 @@ func (s *DesignViewService) packedBoardRows(ctx context.Context, snap Snap) (*we
 func (s *DesignViewService) packedBoardLayers(ctx context.Context, snap Snap, layers []string) ([]*geom.PackedSheet, error) {
 	var out []*geom.PackedSheet
 	seen := map[string]bool{}
+	// packed holds the chunks of one pass over the board. The first layer the cache misses packs
+	// every layer asked for in that pass, and a later miss takes its chunk from it, so a cold open
+	// walks the board once rather than once per layer. A later build reads the first layer's kept
+	// entry, which records the board and netlist that entry read, without copying the board again.
+	var packed map[string]*geom.PackedSheet
+	first := ""
+	var build func(layer string) func(context.Context) (any, error)
+	build = func(layer string) func(context.Context) (any, error) {
+		return func(ctx context.Context) (any, error) {
+			if packed != nil && first != layer {
+				if _, err := s.keptBoardAnswer(ctx, snap, "packedlayer", first, build(first)); err != nil {
+					return nil, err
+				}
+			} else {
+				b, err := s.boardFor(ctx, snap)
+				if err != nil {
+					return nil, err
+				}
+				packed, first = map[string]*geom.PackedSheet{}, layer
+				for _, c := range render.PackBoardLayers(b, layers, render.WithStyle(s.styleOrDefault()), s.boardNetIDs(ctx, snap)) {
+					packed[c.GetLayer()] = c
+				}
+			}
+			c := packed[layer]
+			if c == nil {
+				return &webapi.GetSheetResponse{}, nil
+			}
+			return &webapi.GetSheetResponse{Content: &webapi.GetSheetResponse_Packed{Packed: c}}, nil
+		}
+	}
 	for _, layer := range layers {
 		if seen[layer] {
 			continue
 		}
 		seen[layer] = true
-		resp, err := s.keptBoardAnswer(ctx, snap, "packedlayer", layer, func(ctx context.Context) (any, error) {
-			b, err := s.boardFor(ctx, snap)
-			if err != nil {
-				return nil, err
-			}
-			chunks := render.PackBoardLayers(b, []string{layer}, render.WithStyle(s.styleOrDefault()), s.boardNetIDs(ctx, snap))
-			if len(chunks) == 0 {
-				return &webapi.GetSheetResponse{}, nil
-			}
-			return &webapi.GetSheetResponse{Content: &webapi.GetSheetResponse_Packed{Packed: chunks[0]}}, nil
-		})
+		resp, err := s.keptBoardAnswer(ctx, snap, "packedlayer", layer, build(layer))
 		if err != nil {
 			return nil, err
 		}
