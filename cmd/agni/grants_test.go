@@ -248,7 +248,7 @@ func TestServeRefusesAMalformedGrant(t *testing.T) {
 	for _, c := range []struct{ yml, want string }{
 		{"access:\n  - {source: github://acme/board, allow: [\"lo*cal\"]}\n", `access[0] at line 2: connections: invalid source grant: viewer pattern "lo*cal"`},
 		{"access:\n  - {source: github://acme/board, allow: [\"*\"]}\n  - {source: acme/board, allow: [local:*]}\n", `access[1] at line 3: connections: invalid source grant: source "acme/board"`},
-		{"access:\n  - {source: github://acme/board, allow: []}\n", `access[0] at line 2: source "github://acme/board" names nobody under allow: or write:`},
+		{"access:\n  - {source: github://acme/board, allow: []}\n", `access[0] at line 2: neither allow nor write names anyone for source "github://acme/board"`},
 		{"access:\n  - {source: github://acme/board, alow: [\"*\"]}\n", "access[0] at line 2: want {source, allow, write}"},
 		{"access:\n  - {source: github://acme/board, allow: [\"a,b\"]}\n", `pattern "a,b" has a comma`},
 		{"access: github://acme/board\n", "want a list of {source, allow, write}"},

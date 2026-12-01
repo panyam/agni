@@ -98,7 +98,7 @@ func Access(n *yaml.Node) (reads, writes []string, err error) {
 			return nil, nil, fmt.Errorf("access[%d] at line %d: want {source, allow, write}: %w", i, it.Line, err)
 		}
 		if len(e.Allow) == 0 && len(e.Write) == 0 {
-			return nil, nil, fmt.Errorf("access[%d] at line %d: source %q names nobody under allow: or write:", i, it.Line, e.Source)
+			return nil, nil, fmt.Errorf("access[%d] at line %d: neither allow nor write names anyone for source %q", i, it.Line, e.Source)
 		}
 		if strings.Contains(e.Source, "=") {
 			return nil, nil, fmt.Errorf("access[%d] at line %d: source %q has an '=', which --grant would split", i, it.Line, e.Source)

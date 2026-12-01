@@ -45,7 +45,7 @@ func TestReadFileRefusesAnythingButAccess(t *testing.T) {
 		{"grant: [\"github://acme/board=*\"]\n", "want only access:"},
 		{"access:\n  - {source: github://acme/board, allow: [\"lo*cal\"]}\n", `access[0] at line 2: connections: invalid source grant: viewer pattern "lo*cal"`},
 		{"access: github://acme/board\n", "want a list of {source, allow, write}"},
-		{"access:\n  - {source: azblob://acct/designs}\n", "names nobody under allow: or write:"},
+		{"access:\n  - {source: azblob://acct/designs}\n", "neither allow nor write names anyone for source \"azblob://acct/designs\""},
 	} {
 		p := write(t, c.body)
 		if _, _, err := ReadFile(p); err == nil || !strings.Contains(err.Error(), c.want) || !strings.Contains(err.Error(), p) {
