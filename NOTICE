@@ -22,3 +22,7 @@ internal/geomath/earcut.go ports mapbox's earcut (https://github.com/mapbox/earc
 and internal/geomath/testdata/earcut holds that release's test fixtures and expected.json,
 unchanged. Copyright (c) 2026, Mapbox, licensed under the ISC License, whose text is in
 internal/geomath/testdata/earcut/LICENSE and at the head of earcut.go.
+
+internal/geomath/testdata/jetson-plane-ring.json is one inner plane fill from kicad-cli's ODB++
+export of the same Antmicro Jetson AGX Thor baseboard, as one ring of points in nanometres, under
+the same copyright and licence.

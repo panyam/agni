@@ -1,9 +1,12 @@
 package geomath
 
 import (
+	"encoding/json"
 	"fmt"
 	"math"
 	"math/rand"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -68,5 +71,47 @@ func BenchmarkEarcutManyHoles(b *testing.B) {
 				Earcut(data, holes)
 			}
 		})
+	}
+}
+
+// jetsonPlaneRing is one inner plane fill from KiCad's ODB++ export of Antmicro's Jetson AGX Thor
+// baseboard, in nanometres from its first point. KiCad writes a zone fill as one ring, with each
+// clearance joined to the outline by a zero-width slit, so the ring has no holes (agni 2014).
+func jetsonPlaneRing(t testing.TB) []float64 {
+	raw, err := os.ReadFile(filepath.Join("testdata", "jetson-plane-ring.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var data []float64
+	if err := json.Unmarshal(raw, &data); err != nil {
+		t.Fatal(err)
+	}
+	if len(data) != 2*5962 {
+		t.Fatalf("the ring holds %d points, want 5962", len(data)/2)
+	}
+	return data
+}
+
+// isEarHashed checks few points per ear on a ring of slits. It scans the z-order list both ways at
+// once, so a point inside the ear on either side stops it early. Scanning all of one side first
+// checked 246 points per ear on this ring, and the interleaved scan checks 177 (agni 2014).
+func TestEarcutSlitRingChecksFewPointsPerEar(t *testing.T) {
+	data := jetsonPlaneRing(t)
+	var st earcutStats
+	tris := earcut(data, nil, &st)
+	ears := len(tris) / 3
+	if ears == 0 {
+		t.Fatal("no triangles")
+	}
+	if per := float64(st.earChecks) / float64(ears); per > 210 {
+		t.Errorf("isEarHashed checked %.0f points per ear over %d ears, want at most 210", per, ears)
+	}
+}
+
+func BenchmarkEarcutSlitRing(b *testing.B) {
+	data := jetsonPlaneRing(b)
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		Earcut(data, nil)
 	}
 }
