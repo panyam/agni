@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"strings"
 
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/facts"
@@ -67,6 +68,22 @@ type FindingQuery struct {
 	// comparison. Deriving its domain would report the failures AS the considered set.
 	// StatesConsideredSet exists to prevent that false coverage claim.
 	Domain *Domain
+	// StepDowns are the circuit shapes on which the rule declines to judge, in order. A subject the
+	// domain or the finding goal names, and a step-down's goal also names, answers not-considered
+	// with that step-down's reason, even when the finding goal says it fails. Each fix in the
+	// verdict audit took that form: the shape means the netlist cannot settle the question (agni
+	// issues 1956, 445). The FIRST step-down that names a subject gives its reason, so an author
+	// orders them from the most specific shape to the most general. A step-down needs a Domain,
+	// since a rule that states no considered set has nothing to step down from.
+	StepDowns []StepDown
+}
+
+// StepDown is one circuit shape a rule steps down on. Query's rows name the subjects in the shape,
+// and must project SubjectVar, PinVar and every TupleVar, as a Domain row does. Reason is the
+// not-considered verdict's reason, interpolated from the step-down's row. It is required.
+type StepDown struct {
+	Query  Query
+	Reason string
 }
 
 // Domain is a rule's considered set, expressed as a goal over the same datalog program as the rule.
@@ -137,6 +154,20 @@ func RuleFromQuery(fq FindingQuery) (*check.Rule, error) {
 	}
 	if fq.Domain != nil {
 		if err := fq.checkProjects(fq.Domain.Query, "domain"); err != nil {
+			return nil, err
+		}
+	}
+	if len(fq.StepDowns) > 0 && fq.Domain == nil {
+		return nil, fmt.Errorf("query: %s: a step-down needs a domain, since a rule that states no considered set has nothing to step down from", fq.Rule.Name)
+	}
+	for i, sd := range fq.StepDowns {
+		if strings.TrimSpace(sd.Reason) == "" {
+			return nil, fmt.Errorf("query: %s: step-down %d has no reason, so its not-considered verdict would say nothing", fq.Rule.Name, i+1)
+		}
+		if err := Validate(sd.Query, fq.vocabulary()); err != nil {
+			return nil, err
+		}
+		if err := fq.checkProjects(sd.Query, fmt.Sprintf("step-down %d", i+1)); err != nil {
 			return nil, err
 		}
 	}
@@ -280,6 +311,20 @@ func buildRule(fq FindingQuery) *check.Rule {
 		base := sharedBase(fq.vocabulary(), m)
 		var vs []check.Verdict
 		failed := map[string]bool{}
+		stepped := fq.steppedDown(ctx, base, opts)
+		decided := map[string]bool{}
+		stepDown := func(subjects []check.Entity) bool {
+			key := tupleKey(subjects)
+			reason, ok := stepped[key]
+			if !ok {
+				return false
+			}
+			if !decided[key] {
+				decided[key] = true
+				vs = append(vs, check.Verdict{Outcome: check.NotConsidered, Subjects: subjects, Reason: reason})
+			}
+			return true
+		}
 		rows, err := Default.Eval(ctx, q, base, opts...)
 		if err != nil {
 			// The failing half never ran, so any considered set would report every subject as passing
@@ -293,13 +338,16 @@ func buildRule(fq FindingQuery) *check.Rule {
 			}}
 		}
 		for _, row := range rows {
+			subjects := fq.tuple(row)
+			failed[tupleKey(subjects)] = true
+			if stepDown(subjects) {
+				continue
+			}
 			f := findingFor(m, row)
 			outcome := check.Fail
 			if f.Inconclusive {
 				outcome = check.Inconclusive
 			}
-			subjects := fq.tuple(row)
-			failed[tupleKey(subjects)] = true
 			// The FAILING verdict gets a witness too, which check.FailuresOnly omits. Here the
 			// answer row IS the proof, and the message states it. Verdict.Witness is REQUIRED on
 			// Pass and Fail. The wire Verdict holds no Finding, since a defect travels once, in the
@@ -341,7 +389,7 @@ func buildRule(fq FindingQuery) *check.Rule {
 		}
 		for _, row := range drows {
 			subjects := fq.tuple(row)
-			if len(subjects) == 0 || failed[tupleKey(subjects)] {
+			if len(subjects) == 0 || failed[tupleKey(subjects)] || stepDown(subjects) {
 				continue
 			}
 			vs = append(vs, check.Verdict{
@@ -354,6 +402,30 @@ func buildRule(fq FindingQuery) *check.Rule {
 		return vs
 	}
 	return &r
+}
+
+// steppedDown evaluates the rule's step-downs and maps each subject tuple a step-down names to the
+// reason of the FIRST step-down that names it. A step-down that fails to evaluate names nothing, so
+// the rule judges those subjects as it would without it, and a defect never disappears because a
+// shape could not be read.
+func (fq FindingQuery) steppedDown(ctx context.Context, base *Base, opts []datalog.Option) map[string]string {
+	out := map[string]string{}
+	for _, sd := range fq.StepDowns {
+		rows, err := Default.Eval(ctx, sd.Query, base, opts...)
+		if err != nil {
+			continue
+		}
+		for _, row := range rows {
+			subjects := fq.tuple(row)
+			if len(subjects) == 0 {
+				continue
+			}
+			if key := tupleKey(subjects); out[key] == "" {
+				out[key] = interpolate(sd.Reason, row)
+			}
+		}
+	}
+	return out
 }
 
 // contextOf projects a row's declared ContextVars as context entities, in the author's order. That
