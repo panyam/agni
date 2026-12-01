@@ -145,5 +145,54 @@ public interface GetSheetResponseOrBuilder extends
    */
   io.github.panyam.agni.v1.geom.BoardStackViewOrBuilder getBoardStackOrBuilder();
 
+  /**
+   * <pre>
+   * layer_sheets holds one chunk per layer the request named, for a request that named layers
+   * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.geom.PackedSheet> 
+      getLayerSheetsList();
+  /**
+   * <pre>
+   * layer_sheets holds one chunk per layer the request named, for a request that named layers
+   * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+   */
+  io.github.panyam.agni.v1.geom.PackedSheet getLayerSheets(int index);
+  /**
+   * <pre>
+   * layer_sheets holds one chunk per layer the request named, for a request that named layers
+   * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+   */
+  int getLayerSheetsCount();
+  /**
+   * <pre>
+   * layer_sheets holds one chunk per layer the request named, for a request that named layers
+   * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.geom.PackedSheetOrBuilder> 
+      getLayerSheetsOrBuilderList();
+  /**
+   * <pre>
+   * layer_sheets holds one chunk per layer the request named, for a request that named layers
+   * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+   */
+  io.github.panyam.agni.v1.geom.PackedSheetOrBuilder getLayerSheetsOrBuilder(
+      int index);
+
   io.github.panyam.agni.v1.webapi.GetSheetResponse.ContentCase getContentCase();
 }

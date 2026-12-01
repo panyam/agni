@@ -1,0 +1,118 @@
+package wasmengine
+
+import (
+	"context"
+	"net/http/httptest"
+	"testing"
+
+	"connectrpc.com/connect"
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
+	"google.golang.org/protobuf/encoding/protojson"
+)
+
+// The tests here cover a board asked for one layer at a time (agni issue 2010), and a packed board
+// highlight resolved against the kept pack.
+
+func timed[Q, R any](t *testing.T, call func(context.Context, *connect.Request[Q]) (*connect.Response[R], error), msg *Q) (*R, *webapi.RequestTiming) {
+	t.Helper()
+	req := connect.NewRequest(msg)
+	req.Header().Set("Agni-Timing", "1")
+	resp, err := call(context.Background(), req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rt webapi.RequestTiming
+	if err := protojson.Unmarshal([]byte(resp.Header().Get("Agni-Timing")), &rt); err != nil {
+		t.Fatalf("the Agni-Timing header is not a RequestTiming: %v", err)
+	}
+	return resp.Msg, &rt
+}
+
+// sources counts which tier served each lookup of layer.
+func sources(rt *webapi.RequestTiming, layer string) map[string]int {
+	out := map[string]int{}
+	for _, l := range rt.GetLookups() {
+		if l.GetLayer() == layer {
+			out[l.GetSource()]++
+		}
+	}
+	return out
+}
+
+func boardLayers(t *testing.T, srv *httptest.Server, snap string, layers ...string) (*webapi.GetSheetResponse, *webapi.RequestTiming) {
+	t.Helper()
+	c := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL)
+	return timed(t, c.GetSheet, &webapi.GetSheetRequest{Snapshot: snap, Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED, Layers: layers})
+}
+
+// layers_only answers the rows and stack with no geometry. A request naming layers answers one
+// chunk per layer and no rows, keeps each layer on its own, and a later request packs only the
+// layer it never asked for.
+func TestABoardsLayersAreKeptOneAtATime(t *testing.T) {
+	srv := serving(t, gatewayEngine(t, nil, "", nil))
+	snap := snapAt(t, srv)
+	c := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL)
+	rows, _ := timed(t, c.GetSheet, &webapi.GetSheetRequest{Snapshot: snap, Sheet: "board", LayersOnly: true})
+	if len(rows.GetBoardLayers()) == 0 || rows.GetPacked() != nil || len(rows.GetLayerSheets()) != 0 {
+		t.Fatalf("layers_only answered %d rows, packed %v and %d chunks, want rows alone", len(rows.GetBoardLayers()), rows.GetPacked() != nil, len(rows.GetLayerSheets()))
+	}
+	// copper lists the rows that hold their own chunk, the copper first.
+	var copper []string
+	for _, r := range rows.GetBoardLayers() {
+		switch r.GetKind() {
+		case "pours", "zones", "edge":
+		default:
+			copper = append(copper, r.GetName())
+		}
+	}
+	if len(copper) < 2 {
+		t.Fatalf("the board has %d rows of its own, want two to ask for apart", len(copper))
+	}
+	first, rt := boardLayers(t, srv, snap, copper[0], "Edge")
+	if got := sources(rt, "packedlayer"); got["built"] != 2 {
+		t.Fatalf("the first two layers came from %v, want both built", got)
+	}
+	if len(first.GetLayerSheets()) != 2 || first.GetPacked() != nil || len(first.GetBoardLayers()) != 0 {
+		t.Fatalf("asked for two layers, got %d chunks, packed %v and %d rows", len(first.GetLayerSheets()), first.GetPacked() != nil, len(first.GetBoardLayers()))
+	}
+	for i, want := range []string{copper[0], "Edge"} {
+		if got := first.GetLayerSheets()[i].GetLayer(); got != want || len(first.GetLayerSheets()[i].GetRuns()) == 0 {
+			t.Errorf("chunk %d is %q with %d runs, want %q with runs", i, got, len(first.GetLayerSheets()[i].GetRuns()), want)
+		}
+	}
+	_, rt = boardLayers(t, srv, snap, copper[0], copper[1])
+	if got := sources(rt, "packedlayer"); got["memory"] != 1 || got["built"] != 1 {
+		t.Errorf("a kept layer and a new one came from %v, want one from memory and one built", got)
+	}
+}
+
+// A second packed highlight on the board resolves against the kept packed board, and does not pack
+// the board again.
+func TestASecondBoardHighlightDoesNotPackAgain(t *testing.T) {
+	srv := serving(t, gatewayEngine(t, nil, "", nil))
+	snap := snapAt(t, srv)
+	c := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL)
+	whole, _ := boardLayers(t, srv, snap)
+	keys := whole.GetPacked().GetKeyColumns()
+	if keys == nil || len(keys.GetStrings()) < 2 {
+		t.Fatal("the packed board has no keys to highlight")
+	}
+	spec := &webapi.HighlightSheetRequest{Snapshot: snap, Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED,
+		Specs: []*geom.HighlightSpec{{Nets: []string{keys.GetStrings()[1]}, Components: []string{keys.GetStrings()[1]}}}}
+	hl, rt := timed(t, c.HighlightSheet, spec)
+	if got := sources(rt, "packedboard"); got["memory"] != 1 {
+		t.Errorf("the first highlight's packed board came from %v, want memory", got)
+	}
+	if len(hl.GetPacked().GetGroups()) != 1 || len(hl.GetPacked().GetGroups()[0].GetPrimitives()) == 0 {
+		t.Fatalf("the highlight lit nothing, so it proves nothing")
+	}
+	_, rt = timed(t, c.HighlightSheet, spec)
+	if got := sources(rt, "packedboard"); got["memory"] != 1 {
+		t.Errorf("the second highlight's packed board came from %v, want memory", got)
+	}
+	if got := sources(rt, "board"); len(got) != 0 {
+		t.Errorf("the second highlight looked up the board (%v), so it packed the board again", got)
+	}
+}

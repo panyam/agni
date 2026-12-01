@@ -42,5 +42,54 @@ public interface HighlightSheetResponseOrBuilder extends
   com.google.protobuf.ByteString
       getSvgBytes();
 
+  /**
+   * <pre>
+   * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+   * same layers, in the same order, with indices into that chunk (agni issue 2010).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.geom.PackedHighlight> 
+      getLayerHighlightsList();
+  /**
+   * <pre>
+   * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+   * same layers, in the same order, with indices into that chunk (agni issue 2010).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+   */
+  io.github.panyam.agni.v1.geom.PackedHighlight getLayerHighlights(int index);
+  /**
+   * <pre>
+   * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+   * same layers, in the same order, with indices into that chunk (agni issue 2010).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+   */
+  int getLayerHighlightsCount();
+  /**
+   * <pre>
+   * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+   * same layers, in the same order, with indices into that chunk (agni issue 2010).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.geom.PackedHighlightOrBuilder> 
+      getLayerHighlightsOrBuilderList();
+  /**
+   * <pre>
+   * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+   * same layers, in the same order, with indices into that chunk (agni issue 2010).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+   */
+  io.github.panyam.agni.v1.geom.PackedHighlightOrBuilder getLayerHighlightsOrBuilder(
+      int index);
+
   io.github.panyam.agni.v1.webapi.HighlightSheetResponse.ContentCase getContentCase();
 }

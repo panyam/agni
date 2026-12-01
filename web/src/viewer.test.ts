@@ -2,6 +2,8 @@ import { emptyLocation } from "./router.js";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { TextPositionSchema } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
 import { describe, it, expect, vi } from "vitest";
+import { create } from "@bufbuild/protobuf";
+import { PackedRunSchema, PackedSheetSchema } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { artifactUri } from "@agni/web-shared/uri.js";
 import { ViewerPresenter, summaryLine, type RenderView } from "./viewer.js";
 import { stubQueryView } from "./testviews.js";
@@ -1438,6 +1440,95 @@ describe("board layer visibility (agni 1351)", () => {
     await h.presenter.openFile("m", "y.kicad_pcb");
     await h.presenter.showSheet("board");
     expect(lastHidden(h)).toEqual(["In1.Cu"]);
+  });
+});
+
+// A board drawn in WebGL comes one layer at a time (agni issue 2010). The view asks for the rows
+// first, then only the layers it shows, and a row shown later fetches its layer then.
+describe("a board's layers on demand (agni 2010)", () => {
+  const rows = [
+    { name: "F.Cu", kind: "copper", side: "front", color: "#c83434", svgSelector: '[data-layer="F.Cu"]', groups: [6] },
+    { name: "B.Cu", kind: "copper", side: "back", color: "#3050c8", svgSelector: '[data-layer="B.Cu"]', groups: [7] },
+    { name: "Zones", kind: "zones", side: "", color: "#c83434", svgSelector: ".zones-front", groups: [14] },
+    { name: "Edge", kind: "edge", side: "", color: "#8a6d3b", svgSelector: ".edge", groups: [5] },
+    { name: "F.Fab", kind: "fab", side: "front", color: "#afafaf", svgSelector: '[data-layer="F.Fab"]', groups: [16] },
+  ];
+  // chunk is a layer's packed sheet holding one line at its place in the board's order.
+  const chunk = (layer: string, start: number) => {
+    const records = new Uint8Array(12);
+    new DataView(records.buffer).setUint8(0, 1);
+    new DataView(records.buffer).setUint32(8, 1, true);
+    return create(PackedSheetSchema, { sheetId: "board", layer, originX: BigInt(start), originY: 0n, vertices: new Uint8Array(8), primitives: records, runs: [create(PackedRunSchema, { start, count: 1 })] });
+  };
+  const order = ["(other)", "F.Cu", "B.Cu", "Edge", "F.Fab"];
+  function layeredHarness() {
+    const h = harness();
+    h.getSummary.mockImplementation(async (req: { layout?: string }) => ({
+      name: "B", layout: req.layout || "grid", sourceFormat: "kicad", componentCount: 0, netCount: 0,
+      sheets: [{ id: "graph", name: "netlist graph" }, { id: "board", name: "Board" }],
+      nativeAvailable: false, availableLayouts: ["grid"],
+    }));
+    h.getSheet.mockImplementation((async (req: { sheet?: string; layersOnly?: boolean; layers?: string[] }) => {
+      if (req.sheet !== "board") return { content: { case: "packed", value: { sheetId: "graph" } } };
+      if (req.layersOnly) return { content: { case: undefined }, boardLayers: rows };
+      if (req.layers?.length) return { content: { case: undefined }, boardLayers: [], layerSheets: req.layers.filter((l) => l !== "(other)").map((l) => chunk(l, order.indexOf(l))) };
+      return { content: { case: "packed", value: { sheetId: "board" } }, boardLayers: rows };
+    }) as never);
+    return h;
+  }
+  const boardCalls = (h: ReturnType<typeof harness>) =>
+    h.getSheet.mock.calls.map((c) => c[0] as { sheet?: string; layersOnly?: boolean; layers?: string[] }).filter((r) => r.sheet === "board");
+  const drawnLines = (h: ReturnType<typeof harness>) => {
+    const calls = (h.canvas.showSheet as ReturnType<typeof vi.fn>).mock.calls;
+    return calls[calls.length - 1][0].primitives.byteLength / 12;
+  };
+
+  it("asks for the rows, then only the layers the view shows", async () => {
+    const h = layeredHarness();
+    await h.presenter.openFile("m", "x.kicad_pcb");
+    await h.presenter.setMode("webgl");
+    await h.presenter.showSheet("board");
+    const calls = boardCalls(h);
+    expect(calls[0].layersOnly).toBe(true);
+    expect(calls[1].layers).toEqual(["(other)", "F.Cu", "B.Cu", "Edge"]);
+    expect(calls.flatMap((c) => c.layers ?? [])).not.toContain("F.Fab");
+    expect(drawnLines(h)).toBe(3);
+    expect(h.render.setBoardLayers).toHaveBeenLastCalledWith(rows, new Set(["F.Fab"]));
+  });
+
+  it("fetches a hidden layer when the reader shows it, and keeps the view", async () => {
+    const h = layeredHarness();
+    await h.presenter.openFile("m", "x.kicad_pcb");
+    await h.presenter.setMode("webgl");
+    await h.presenter.showSheet("board");
+    (h.render.setView as ReturnType<typeof vi.fn>).mockClear();
+    h.presenter.toggleBoardLayer("F.Fab");
+    await vi.waitFor(() => expect(drawnLines(h)).toBe(4));
+    const all = boardCalls(h);
+    expect(all[all.length - 1].layers).toEqual(["F.Fab"]);
+    expect(h.render.setView).toHaveBeenCalledWith("webgl", "view-webgl");
+    // Hiding and showing it again asks for nothing more.
+    const asked = boardCalls(h).length;
+    h.presenter.toggleBoardLayer("F.Fab");
+    h.presenter.toggleBoardLayer("F.Fab");
+    await Promise.resolve();
+    expect(boardCalls(h).length).toBe(asked);
+  });
+
+  it("asks for the whole board under ?layers=all", async () => {
+    vi.stubGlobal("location", { search: "?layers=all" });
+    try {
+      const h = layeredHarness();
+      await h.presenter.openFile("m", "x.kicad_pcb");
+      await h.presenter.setMode("webgl");
+      await h.presenter.showSheet("board");
+      const calls = boardCalls(h);
+      expect(calls).toHaveLength(1);
+      expect(calls[0].layersOnly ?? false).toBe(false);
+      expect(calls[0].layers ?? []).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

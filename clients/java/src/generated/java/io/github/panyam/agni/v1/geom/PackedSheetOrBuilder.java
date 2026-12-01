@@ -322,4 +322,136 @@ public interface PackedSheetOrBuilder extends
    * @return The unitsPerMm.
    */
   double getUnitsPerMm();
+
+  /**
+   * <pre>
+   * layer names the board chunk this sheet holds, when GetSheet asked for a board's layers one at a
+   * time (agni issue 2010). It is a BoardLayerRow's name, or "(other)" for what no row hides. Empty
+   * means the whole sheet.
+   * </pre>
+   *
+   * <code>string layer = 17 [json_name = "layer"];</code>
+   * @return The layer.
+   */
+  java.lang.String getLayer();
+  /**
+   * <pre>
+   * layer names the board chunk this sheet holds, when GetSheet asked for a board's layers one at a
+   * time (agni issue 2010). It is a BoardLayerRow's name, or "(other)" for what no row hides. Empty
+   * means the whole sheet.
+   * </pre>
+   *
+   * <code>string layer = 17 [json_name = "layer"];</code>
+   * @return The bytes for layer.
+   */
+  com.google.protobuf.ByteString
+      getLayerBytes();
+
+  /**
+   * <pre>
+   * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+   * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+   * their runs by start and lays out each run's primitives in that order, which gives exactly the
+   * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+   * its primitive count. Empty on a whole sheet.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.geom.PackedRun> 
+      getRunsList();
+  /**
+   * <pre>
+   * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+   * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+   * their runs by start and lays out each run's primitives in that order, which gives exactly the
+   * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+   * its primitive count. Empty on a whole sheet.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+   */
+  io.github.panyam.agni.v1.geom.PackedRun getRuns(int index);
+  /**
+   * <pre>
+   * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+   * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+   * their runs by start and lays out each run's primitives in that order, which gives exactly the
+   * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+   * its primitive count. Empty on a whole sheet.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+   */
+  int getRunsCount();
+  /**
+   * <pre>
+   * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+   * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+   * their runs by start and lays out each run's primitives in that order, which gives exactly the
+   * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+   * its primitive count. Empty on a whole sheet.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.geom.PackedRunOrBuilder> 
+      getRunsOrBuilderList();
+  /**
+   * <pre>
+   * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+   * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+   * their runs by start and lays out each run's primitives in that order, which gives exactly the
+   * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+   * its primitive count. Empty on a whole sheet.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+   */
+  io.github.panyam.agni.v1.geom.PackedRunOrBuilder getRunsOrBuilder(
+      int index);
+
+  /**
+   * <pre>
+   * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.geom.PackedRun> 
+      getLabelRunsList();
+  /**
+   * <pre>
+   * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+   */
+  io.github.panyam.agni.v1.geom.PackedRun getLabelRuns(int index);
+  /**
+   * <pre>
+   * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+   */
+  int getLabelRunsCount();
+  /**
+   * <pre>
+   * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.geom.PackedRunOrBuilder> 
+      getLabelRunsOrBuilderList();
+  /**
+   * <pre>
+   * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+   */
+  io.github.panyam.agni.v1.geom.PackedRunOrBuilder getLabelRunsOrBuilder(
+      int index);
 }

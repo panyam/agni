@@ -152,7 +152,7 @@ class PackedImage(_message.Message):
     def __init__(self, x: _Optional[int] = ..., y: _Optional[int] = ..., w: _Optional[int] = ..., h: _Optional[int] = ..., mime: _Optional[str] = ..., data: _Optional[bytes] = ..., rotation_deg: _Optional[int] = ..., mirror: _Optional[bool] = ...) -> None: ...
 
 class PackedSheet(_message.Message):
-    __slots__ = ("sheet_id", "layout_version", "origin_x", "origin_y", "vertices", "primitives", "font_family", "group_colors", "background_color", "images", "group_alphas", "key_columns", "label_columns", "units_per_mm")
+    __slots__ = ("sheet_id", "layout_version", "origin_x", "origin_y", "vertices", "primitives", "font_family", "group_colors", "background_color", "images", "group_alphas", "key_columns", "label_columns", "units_per_mm", "layer", "runs", "label_runs")
     SHEET_ID_FIELD_NUMBER: _ClassVar[int]
     LAYOUT_VERSION_FIELD_NUMBER: _ClassVar[int]
     ORIGIN_X_FIELD_NUMBER: _ClassVar[int]
@@ -167,6 +167,9 @@ class PackedSheet(_message.Message):
     KEY_COLUMNS_FIELD_NUMBER: _ClassVar[int]
     LABEL_COLUMNS_FIELD_NUMBER: _ClassVar[int]
     UNITS_PER_MM_FIELD_NUMBER: _ClassVar[int]
+    LAYER_FIELD_NUMBER: _ClassVar[int]
+    RUNS_FIELD_NUMBER: _ClassVar[int]
+    LABEL_RUNS_FIELD_NUMBER: _ClassVar[int]
     sheet_id: str
     layout_version: int
     origin_x: int
@@ -181,7 +184,18 @@ class PackedSheet(_message.Message):
     key_columns: PackedKeys
     label_columns: PackedLabels
     units_per_mm: float
-    def __init__(self, sheet_id: _Optional[str] = ..., layout_version: _Optional[int] = ..., origin_x: _Optional[int] = ..., origin_y: _Optional[int] = ..., vertices: _Optional[bytes] = ..., primitives: _Optional[bytes] = ..., font_family: _Optional[str] = ..., group_colors: _Optional[_Iterable[str]] = ..., background_color: _Optional[str] = ..., images: _Optional[_Iterable[_Union[PackedImage, _Mapping]]] = ..., group_alphas: _Optional[_Iterable[float]] = ..., key_columns: _Optional[_Union[PackedKeys, _Mapping]] = ..., label_columns: _Optional[_Union[PackedLabels, _Mapping]] = ..., units_per_mm: _Optional[float] = ...) -> None: ...
+    layer: str
+    runs: _containers.RepeatedCompositeFieldContainer[PackedRun]
+    label_runs: _containers.RepeatedCompositeFieldContainer[PackedRun]
+    def __init__(self, sheet_id: _Optional[str] = ..., layout_version: _Optional[int] = ..., origin_x: _Optional[int] = ..., origin_y: _Optional[int] = ..., vertices: _Optional[bytes] = ..., primitives: _Optional[bytes] = ..., font_family: _Optional[str] = ..., group_colors: _Optional[_Iterable[str]] = ..., background_color: _Optional[str] = ..., images: _Optional[_Iterable[_Union[PackedImage, _Mapping]]] = ..., group_alphas: _Optional[_Iterable[float]] = ..., key_columns: _Optional[_Union[PackedKeys, _Mapping]] = ..., label_columns: _Optional[_Union[PackedLabels, _Mapping]] = ..., units_per_mm: _Optional[float] = ..., layer: _Optional[str] = ..., runs: _Optional[_Iterable[_Union[PackedRun, _Mapping]]] = ..., label_runs: _Optional[_Iterable[_Union[PackedRun, _Mapping]]] = ...) -> None: ...
+
+class PackedRun(_message.Message):
+    __slots__ = ("start", "count")
+    START_FIELD_NUMBER: _ClassVar[int]
+    COUNT_FIELD_NUMBER: _ClassVar[int]
+    start: int
+    count: int
+    def __init__(self, start: _Optional[int] = ..., count: _Optional[int] = ...) -> None: ...
 
 class PackedKeys(_message.Message):
     __slots__ = ("strings", "records")

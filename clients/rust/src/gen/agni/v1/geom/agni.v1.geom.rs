@@ -1552,6 +1552,33 @@ pub struct PackedSheet {
     /// (agni issue 133).
     #[prost(double, tag="16")]
     pub units_per_mm: f64,
+    /// layer names the board chunk this sheet holds, when GetSheet asked for a board's layers one at a
+    /// time (agni issue 2010). It is a BoardLayerRow's name, or "(other)" for what no row hides. Empty
+    /// means the whole sheet.
+    #[prost(string, tag="17")]
+    pub layer: ::prost::alloc::string::String,
+    /// runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+    /// in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+    /// their runs by start and lays out each run's primitives in that order, which gives exactly the
+    /// whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+    /// its primitive count. Empty on a whole sheet.
+    #[prost(message, repeated, tag="18")]
+    pub runs: ::prost::alloc::vec::Vec<PackedRun>,
+    /// label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+    #[prost(message, repeated, tag="19")]
+    pub label_runs: ::prost::alloc::vec::Vec<PackedRun>,
+}
+/// PackedRun is a stretch of a board chunk's primitives, or labels, that sits together in the whole
+/// board's order (agni issue 2010). The packer numbers every element it considers in one pass over
+/// the board, whichever chunk it lands in, and start is the number of the run's first element. No
+/// two chunks of one board share a number, so sorting runs by start puts each in the place the whole
+/// board packs it.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PackedRun {
+    #[prost(uint32, tag="1")]
+    pub start: u32,
+    #[prost(uint32, tag="2")]
+    pub count: u32,
 }
 /// PackedKeys is a sheet's PrimitiveKeys as columns (agni issue 1532). A board's keys repeat a
 /// few thousand names tens of thousands of times, so each name goes into strings once and a record

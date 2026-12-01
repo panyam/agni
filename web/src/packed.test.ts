@@ -34,7 +34,7 @@ describe("decodePackedSheet, sample.pb fixture from the Go packer", () => {
 
   it("decodes the sheet header", () => {
     expect(sheet.sheetId).toBe("P1");
-    expect(sheet.layoutVersion).toBe(2); // 2 sends keys and labels as columns (agni issue 1532)
+    expect(sheet.layoutVersion).toBe(3); // 3 adds a board chunk's layer and runs (agni issue 2010)
     expect(sheet.originX).toBe(1);
     expect(sheet.originY).toBe(2);
   });

@@ -22,6 +22,7 @@ import type { SheetsView } from "./sheets.js";
 import type { ControlsView } from "./controls.js";
 import type { BoardLayerRow, BoardStackView } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { type LayerPreset, type LayerStore, defaultHidden, presetHidden, soloHidden, toggled } from "./boardlayers.js";
+import { OTHER_CHUNK, boardOrigin, mergeBoardChunks, wholeBoardAsked, type Origin } from "./boardchunks.js";
 import { type SubjectRef, type ViewerLocation, againstTarget, bindsFromLink, emptyLocation, subjectFromParam, subjectParam } from "./router.js";
 import { DocumentStore, messageOf } from "./document.js";
 import { type FindingItem, type FindingsState, type FindingsView, type SheetBadge, type VerdictItem, subjectsToSpecs, findingSpec, entitySpecs, focusStack, selectionFromFinding, contextFromWire, outcomeWord, verdictProofStack } from "./findings.js";
@@ -778,6 +779,10 @@ export class ViewerPresenter {
   private boardStack: BoardStackView | undefined;
   private hiddenLayers = new Set<string>();
   private layersFor = "";
+  // boardChunks holds the board's layers fetched one at a time (agni issue 2010): the snapshot they
+  // belong to, each layer's chunk, every layer asked for, which a layer with nothing to draw never
+  // answers, and the origin the first merge used. It is null when the board was drawn whole.
+  private boardChunks: { snapshot: string; sheets: Map<string, PackedSheet>; asked: Set<string>; origin: Origin | null } | null = null;
   // layerStore keeps a design's hidden layers in this browser. The composition root sets it, and
   // a presenter without one keeps the choice for the page alone.
   layerStore: LayerStore | null = null;
@@ -810,6 +815,54 @@ export class ViewerPresenter {
     this.layerStore?.save(this.doc.mount, this.doc.path, [...hidden].sort());
     if (this.currentSheet === "board") this.render.setBoardLayers(this.boardRows, this.hiddenLayers);
     this.pushOverview();
+    void this.fetchShownLayers();
+  }
+
+  // layersToFetch names the board layers the view shows and has not asked for yet: each shown row
+  // that holds its own chunk, and the chunk no row hides. The Pours and Zones rows hide groups of
+  // the copper layers' chunks, so they hold none of their own.
+  private layersToFetch(): string[] {
+    const chunks = this.boardChunks;
+    if (!chunks) return [];
+    const want = [OTHER_CHUNK, ...this.boardRows.filter((r) => r.kind !== "pours" && r.kind !== "zones" && !this.hiddenLayers.has(r.name)).map((r) => r.name)];
+    return want.filter((n) => !chunks.asked.has(n));
+  }
+
+  // fetchBoardLayers asks for the named layers and keeps their chunks.
+  private async fetchBoardLayers(names: string[]): Promise<void> {
+    const chunks = this.boardChunks;
+    if (!chunks || names.length === 0) return;
+    for (const n of names) chunks.asked.add(n);
+    const resp = await this.client.getSheet({ snapshot: chunks.snapshot, sheet: "board", format: SheetFormat.PACKED, layers: names });
+    for (const c of resp.layerSheets ?? []) chunks.sheets.set(c.layer, c);
+  }
+
+  // mergedBoard is every fetched chunk merged in the whole board's order, about the origin the first
+  // merge used, so a view kept across a merge still points at the same place.
+  private mergedBoard(): PackedSheet {
+    const chunks = this.boardChunks!;
+    const sheets = [...chunks.sheets.values()];
+    chunks.origin ??= boardOrigin(sheets);
+    return mergeBoardChunks(sheets, chunks.origin ?? undefined);
+  }
+
+  // fetchShownLayers fetches the layers a newly shown row needs, and redraws the board with them,
+  // keeping the reader's view. The board drawn whole, or another sheet drawn since, needs nothing.
+  private async fetchShownLayers(): Promise<void> {
+    const chunks = this.boardChunks;
+    const missing = this.layersToFetch();
+    if (!chunks || missing.length === 0 || this.currentSheet !== "board") return;
+    try {
+      await this.fetchBoardLayers(missing);
+    } catch (e) {
+      this.views.summary(`error: ${String(e)}`);
+      return;
+    }
+    if (this.boardChunks !== chunks || this.currentSheet !== "board") return;
+    const view = this.render.getView("webgl");
+    this.canvas.showSheet(this.mergedBoard());
+    if (view != null) this.render.setView("webgl", view);
+    this.render.setBoardLayers(this.boardRows, this.hiddenLayers);
   }
 
   // adoptBoardRows takes a board's rows from its sheet and loads the design's kept choice the first
@@ -2297,15 +2350,30 @@ export class ViewerPresenter {
   // native slot's view (native and SVG share the SVG host). Throws on RPC failure.
   private async renderSheet(sheetId: string, format: SheetFormat): Promise<void> {
     const symbols = this.faithfulSymbols ? SymbolSource.FAITHFUL : SymbolSource.GLYPH;
-    const resp = await this.client.getSheet({ snapshot: await this.drawn(), sheet: sheetId, layout: this.currentLayout, format, symbols });
-    switch (resp.content.case) {
-      case "packed":
-        this.canvas.showSheet(resp.content.value);
-        this.render.showWebgl();
-        break;
-      case "svg":
-        this.render.showSvg(resp.content.value);
-        break;
+    const snapshot = await this.drawn();
+    this.boardChunks = null;
+    let resp: Pick<Awaited<ReturnType<DesignClient["getSheet"]>>, "content" | "boardLayers" | "boardStack">;
+    if (sheetId === "board" && format === SheetFormat.PACKED && !wholeBoardAsked()) {
+      // A board in WebGL comes a layer at a time (agni issue 2010). Its rows come first, so the
+      // view's hidden layers are known, then the layers it shows. ?layers=all asks for it whole.
+      const rows = await this.client.getSheet({ snapshot, sheet: sheetId, layout: this.currentLayout, format, symbols, layersOnly: true });
+      this.adoptBoardRows(rows.boardLayers);
+      this.boardChunks = { snapshot, sheets: new Map(), asked: new Set(), origin: null };
+      await this.fetchBoardLayers(this.layersToFetch());
+      this.canvas.showSheet(this.mergedBoard());
+      this.render.showWebgl();
+      resp = rows;
+    } else {
+      resp = await this.client.getSheet({ snapshot, sheet: sheetId, layout: this.currentLayout, format, symbols });
+      switch (resp.content.case) {
+        case "packed":
+          this.canvas.showSheet(resp.content.value);
+          this.render.showWebgl();
+          break;
+        case "svg":
+          this.render.showSvg(resp.content.value);
+          break;
+      }
     }
     const key = this.viewKey(this.mode, sheetId);
     const saved = this.viewMemory.get(key);

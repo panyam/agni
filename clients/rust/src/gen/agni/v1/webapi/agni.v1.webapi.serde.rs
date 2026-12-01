@@ -13111,6 +13111,12 @@ impl serde::Serialize for GetSheetRequest {
         if self.symbols != 0 {
             len += 1;
         }
+        if !self.layers.is_empty() {
+            len += 1;
+        }
+        if self.layers_only {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.GetSheetRequest", len)?;
         if !self.snapshot.is_empty() {
             struct_ser.serialize_field("snapshot", &self.snapshot)?;
@@ -13131,6 +13137,12 @@ impl serde::Serialize for GetSheetRequest {
                 .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.symbols)))?;
             struct_ser.serialize_field("symbols", &v)?;
         }
+        if !self.layers.is_empty() {
+            struct_ser.serialize_field("layers", &self.layers)?;
+        }
+        if self.layers_only {
+            struct_ser.serialize_field("layersOnly", &self.layers_only)?;
+        }
         struct_ser.end()
     }
 }
@@ -13146,6 +13158,9 @@ impl<'de> serde::Deserialize<'de> for GetSheetRequest {
             "layout",
             "format",
             "symbols",
+            "layers",
+            "layers_only",
+            "layersOnly",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -13155,6 +13170,8 @@ impl<'de> serde::Deserialize<'de> for GetSheetRequest {
             Layout,
             Format,
             Symbols,
+            Layers,
+            LayersOnly,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -13181,6 +13198,8 @@ impl<'de> serde::Deserialize<'de> for GetSheetRequest {
                             "layout" => Ok(GeneratedField::Layout),
                             "format" => Ok(GeneratedField::Format),
                             "symbols" => Ok(GeneratedField::Symbols),
+                            "layers" => Ok(GeneratedField::Layers),
+                            "layersOnly" | "layers_only" => Ok(GeneratedField::LayersOnly),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -13205,6 +13224,8 @@ impl<'de> serde::Deserialize<'de> for GetSheetRequest {
                 let mut layout__ = None;
                 let mut format__ = None;
                 let mut symbols__ = None;
+                let mut layers__ = None;
+                let mut layers_only__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Snapshot => {
@@ -13237,6 +13258,18 @@ impl<'de> serde::Deserialize<'de> for GetSheetRequest {
                             }
                             symbols__ = Some(map_.next_value::<SymbolSource>()? as i32);
                         }
+                        GeneratedField::Layers => {
+                            if layers__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("layers"));
+                            }
+                            layers__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LayersOnly => {
+                            if layers_only__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("layersOnly"));
+                            }
+                            layers_only__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(GetSheetRequest {
@@ -13245,6 +13278,8 @@ impl<'de> serde::Deserialize<'de> for GetSheetRequest {
                     layout: layout__.unwrap_or_default(),
                     format: format__.unwrap_or_default(),
                     symbols: symbols__.unwrap_or_default(),
+                    layers: layers__.unwrap_or_default(),
+                    layers_only: layers_only__.unwrap_or_default(),
                 })
             }
         }
@@ -13265,6 +13300,9 @@ impl serde::Serialize for GetSheetResponse {
         if self.board_stack.is_some() {
             len += 1;
         }
+        if !self.layer_sheets.is_empty() {
+            len += 1;
+        }
         if self.content.is_some() {
             len += 1;
         }
@@ -13274,6 +13312,9 @@ impl serde::Serialize for GetSheetResponse {
         }
         if let Some(v) = self.board_stack.as_ref() {
             struct_ser.serialize_field("boardStack", v)?;
+        }
+        if !self.layer_sheets.is_empty() {
+            struct_ser.serialize_field("layerSheets", &self.layer_sheets)?;
         }
         if let Some(v) = self.content.as_ref() {
             match v {
@@ -13299,6 +13340,8 @@ impl<'de> serde::Deserialize<'de> for GetSheetResponse {
             "boardLayers",
             "board_stack",
             "boardStack",
+            "layer_sheets",
+            "layerSheets",
             "packed",
             "svg",
         ];
@@ -13307,6 +13350,7 @@ impl<'de> serde::Deserialize<'de> for GetSheetResponse {
         enum GeneratedField {
             BoardLayers,
             BoardStack,
+            LayerSheets,
             Packed,
             Svg,
         }
@@ -13332,6 +13376,7 @@ impl<'de> serde::Deserialize<'de> for GetSheetResponse {
                         match value {
                             "boardLayers" | "board_layers" => Ok(GeneratedField::BoardLayers),
                             "boardStack" | "board_stack" => Ok(GeneratedField::BoardStack),
+                            "layerSheets" | "layer_sheets" => Ok(GeneratedField::LayerSheets),
                             "packed" => Ok(GeneratedField::Packed),
                             "svg" => Ok(GeneratedField::Svg),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
@@ -13355,6 +13400,7 @@ impl<'de> serde::Deserialize<'de> for GetSheetResponse {
             {
                 let mut board_layers__ = None;
                 let mut board_stack__ = None;
+                let mut layer_sheets__ = None;
                 let mut content__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
@@ -13369,6 +13415,12 @@ impl<'de> serde::Deserialize<'de> for GetSheetResponse {
                                 return Err(serde::de::Error::duplicate_field("boardStack"));
                             }
                             board_stack__ = map_.next_value()?;
+                        }
+                        GeneratedField::LayerSheets => {
+                            if layer_sheets__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("layerSheets"));
+                            }
+                            layer_sheets__ = Some(map_.next_value()?);
                         }
                         GeneratedField::Packed => {
                             if content__.is_some() {
@@ -13388,6 +13440,7 @@ impl<'de> serde::Deserialize<'de> for GetSheetResponse {
                 Ok(GetSheetResponse {
                     board_layers: board_layers__.unwrap_or_default(),
                     board_stack: board_stack__,
+                    layer_sheets: layer_sheets__.unwrap_or_default(),
                     content: content__,
                 })
             }
@@ -14016,6 +14069,9 @@ impl serde::Serialize for HighlightSheetRequest {
         if !self.specs.is_empty() {
             len += 1;
         }
+        if !self.layers.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.HighlightSheetRequest", len)?;
         if !self.snapshot.is_empty() {
             struct_ser.serialize_field("snapshot", &self.snapshot)?;
@@ -14039,6 +14095,9 @@ impl serde::Serialize for HighlightSheetRequest {
         if !self.specs.is_empty() {
             struct_ser.serialize_field("specs", &self.specs)?;
         }
+        if !self.layers.is_empty() {
+            struct_ser.serialize_field("layers", &self.layers)?;
+        }
         struct_ser.end()
     }
 }
@@ -14055,6 +14114,7 @@ impl<'de> serde::Deserialize<'de> for HighlightSheetRequest {
             "symbols",
             "format",
             "specs",
+            "layers",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -14065,6 +14125,7 @@ impl<'de> serde::Deserialize<'de> for HighlightSheetRequest {
             Symbols,
             Format,
             Specs,
+            Layers,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -14092,6 +14153,7 @@ impl<'de> serde::Deserialize<'de> for HighlightSheetRequest {
                             "symbols" => Ok(GeneratedField::Symbols),
                             "format" => Ok(GeneratedField::Format),
                             "specs" => Ok(GeneratedField::Specs),
+                            "layers" => Ok(GeneratedField::Layers),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -14117,6 +14179,7 @@ impl<'de> serde::Deserialize<'de> for HighlightSheetRequest {
                 let mut symbols__ = None;
                 let mut format__ = None;
                 let mut specs__ = None;
+                let mut layers__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Snapshot => {
@@ -14155,6 +14218,12 @@ impl<'de> serde::Deserialize<'de> for HighlightSheetRequest {
                             }
                             specs__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Layers => {
+                            if layers__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("layers"));
+                            }
+                            layers__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(HighlightSheetRequest {
@@ -14164,6 +14233,7 @@ impl<'de> serde::Deserialize<'de> for HighlightSheetRequest {
                     symbols: symbols__.unwrap_or_default(),
                     format: format__.unwrap_or_default(),
                     specs: specs__.unwrap_or_default(),
+                    layers: layers__.unwrap_or_default(),
                 })
             }
         }
@@ -14178,10 +14248,16 @@ impl serde::Serialize for HighlightSheetResponse {
     {
         use serde::ser::SerializeStruct;
         let mut len = 0;
+        if !self.layer_highlights.is_empty() {
+            len += 1;
+        }
         if self.content.is_some() {
             len += 1;
         }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.HighlightSheetResponse", len)?;
+        if !self.layer_highlights.is_empty() {
+            struct_ser.serialize_field("layerHighlights", &self.layer_highlights)?;
+        }
         if let Some(v) = self.content.as_ref() {
             match v {
                 highlight_sheet_response::Content::Packed(v) => {
@@ -14202,12 +14278,15 @@ impl<'de> serde::Deserialize<'de> for HighlightSheetResponse {
         D: serde::Deserializer<'de>,
     {
         const FIELDS: &[&str] = &[
+            "layer_highlights",
+            "layerHighlights",
             "packed",
             "svg",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
+            LayerHighlights,
             Packed,
             Svg,
         }
@@ -14231,6 +14310,7 @@ impl<'de> serde::Deserialize<'de> for HighlightSheetResponse {
                         E: serde::de::Error,
                     {
                         match value {
+                            "layerHighlights" | "layer_highlights" => Ok(GeneratedField::LayerHighlights),
                             "packed" => Ok(GeneratedField::Packed),
                             "svg" => Ok(GeneratedField::Svg),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
@@ -14252,9 +14332,16 @@ impl<'de> serde::Deserialize<'de> for HighlightSheetResponse {
                 where
                     V: serde::de::MapAccess<'de>,
             {
+                let mut layer_highlights__ = None;
                 let mut content__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
+                        GeneratedField::LayerHighlights => {
+                            if layer_highlights__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("layerHighlights"));
+                            }
+                            layer_highlights__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::Packed => {
                             if content__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("packed"));
@@ -14271,6 +14358,7 @@ impl<'de> serde::Deserialize<'de> for HighlightSheetResponse {
                     }
                 }
                 Ok(HighlightSheetResponse {
+                    layer_highlights: layer_highlights__.unwrap_or_default(),
                     content: content__,
                 })
             }
