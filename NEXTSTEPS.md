@@ -13,8 +13,13 @@ Last pruned 2026-12-01, at `461560eb`.
 
 ## At a glance
 
-**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 47 of
-51 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
+**Mission #2032 is active** (2026-12-01), to find anything on a board by typing and measure it, as
+fast as the board's own tool, at 0 of 9. Start with #2034, which writes its exercise,
+`make exercise-board-analysis`. How find matches a typed string (#2035) is still open. Mission
+#2033 (onboarding, import from GitHub at import time only) is next in a second worktree, at #2036.
+
+**Mission #1708 is paused** at 47 of 51, four P3 tickets left, to run agni check on a real board
+and trust every verdict. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
 verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`. It last ran on 2026-12-01
 at `a571109e`, after PR 2011, with every audited verdict matching and no false positive. Its six
 `fet-vgs-gate-rail` verdicts on Jetson are not audited yet. It audits
