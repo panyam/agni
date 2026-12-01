@@ -99,11 +99,14 @@ func (p *pcb) toDesign(src string) *ir.Design {
 		seen[pd.net][key] = true
 		n.Connections = append(n.Connections, &ir.Connection{ComponentRef: c.ref, PinRef: pd.name, Prov: prov()})
 	}
-	planes := p.planeNets()
+	planes, pours := p.planeNets(), p.pourNets()
 	for i := range p.nets {
 		if n := byNet[i]; n != nil {
-			if planes[n.GetName()] {
+			switch {
+			case planes[n.GetName()]:
 				n.Attributes = map[string]string{netgraph.AttrPlaneNet: "true"}
+			case pours[i]:
+				n.Attributes = map[string]string{netgraph.AttrPourNet: "true"}
 			}
 			d.Nets = append(d.Nets, n)
 		}
@@ -147,6 +150,19 @@ func (p *pcb) planeNets() map[string]bool {
 		}
 		if net := p.board["PLANE"+itoa(id-38)+"NETNAME"]; net != "" && net != "(No Net)" {
 			out[net] = true
+		}
+	}
+	return out
+}
+
+// pourNets reports, by net index, each net that owns a polygon pour (Polygons6). A pour on a signal
+// layer marks a power net only when its name reads as one, which the role pass decides (agni issue
+// 1996).
+func (p *pcb) pourNets() map[int]bool {
+	out := map[int]bool{}
+	for _, poly := range p.polygons {
+		if n, ok := poly.int("NET"); ok && n >= 0 && n < len(p.nets) {
+			out[n] = true
 		}
 	}
 	return out

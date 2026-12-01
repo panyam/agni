@@ -68,3 +68,48 @@ func TestAnAbsentAggregateSaysWhy(t *testing.T) {
 		}
 	}
 }
+
+// A bare query over a datasheet value seeded in a unit agni cannot convert answers nothing for that
+// value, so the response warns and names the unit, as a review item's note does (agni issue 1960). A
+// query naming a symbol hears about that symbol alone, and a query that reads no numeric param
+// relation gets no such warning.
+func TestAQueryOverAnUnconvertedValueWarns(t *testing.T) {
+	project := filepath.Join("..", "examples", "tutorial-project")
+	specs, err := param.LoadSet(os.DirFS(filepath.Join(project, "params")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, spec := range specs {
+		for _, p := range spec.GetParameters() {
+			p.Unit = "K"
+		}
+	}
+	svc := NewQueryService(fsQueryLoader{base: project}, specs, nil)
+	snap := snapOf(t, svc.Snapshots(), "mount://m/boards/gateway/gateway.edn")
+	warned := func(q string) string {
+		resp, err := svc.RunQuery(context.Background(), &webapi.RunQueryRequest{Snapshot: snap, Query: q})
+		if err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+		for _, w := range resp.GetWarnings() {
+			if strings.Contains(w.GetMessage(), "cannot convert") {
+				return w.GetMessage()
+			}
+		}
+		return ""
+	}
+	all := warned(`param.max(?m, ?s, ?v), ?v > 1 => ?m`)
+	parts := strings.Split(strings.TrimSuffix(all, ", which agni cannot convert to an SI base unit, so nothing was compared"), "; ")
+	if len(parts) < 2 || !strings.Contains(all, `seeded in "K"`) {
+		t.Fatalf("warning = %q, want at least two values seeded in K named", all)
+	}
+	sym := strings.SplitN(parts[0], " on ", 2)[0]
+	for _, part := range strings.Split(strings.TrimSuffix(warned(`param.max(?m, "`+sym+`", ?v), ?v > 1 => ?m`), ", which agni cannot convert to an SI base unit, so nothing was compared"), "; ") {
+		if !strings.HasPrefix(part, sym+" on ") {
+			t.Errorf("a query naming %s was warned about %q", sym, part)
+		}
+	}
+	if msg := warned(`net.max_voltage(?n, ?v) => ?n`); msg != "" {
+		t.Errorf("a query that reads no param value warned %q", msg)
+	}
+}

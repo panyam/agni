@@ -10,7 +10,7 @@ name reads as a rail or a ground. A rail the naming lexicon guesses from the nam
 
 Say a KiCad schematic draws a `+3V3` power symbol, an OrCAD export drops a `P5V` power port, and an
 IPC-2581 file puts `N$17` in its POWER net class. An Allegro board gives `VDD_CORE` a plane of its
-own (agni issue 1991). Each one is a rail the designer drew as a rail, and each holds a row here. A signal drawn with a global label, such as `DATA0`, holds none. `bulk-cap`
+own (agni issue 1991), and an Altium board pours `+3V3_A` on an inner layer (agni issue 1996). Each one is a rail the designer drew as a rail, and each holds a row here. A signal drawn with a global label, such as `DATA0`, holds none. `bulk-cap`
 judges these nets and leaves the rest alone (agni issues 426 and 1958).
 
 ### For software engineers

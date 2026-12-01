@@ -98,3 +98,49 @@ func TestStampNetRolesReadsAGroundSymbolByItsLibraryName(t *testing.T) {
 		}
 	}
 }
+
+// A pour marks a net only when its name reads as a supply or a ground (agni issue 1996). A poured
+// sense line or a regulator's poured switch node keeps no declared role, and a supply name with no
+// pour gets none from this pass.
+func TestStampNetRolesReadsAPourOnlyOnASupplyName(t *testing.T) {
+	sig := &ir.Connection{ComponentRef: "U1", PinRef: "1"}
+	d := &ir.Design{Nets: []*ir.Net{
+		{Name: "+3V3", Connections: []*ir.Connection{sig}, Attributes: map[string]string{netgraph.AttrPourNet: "true"}},
+		{Name: "GND_ISO", Connections: []*ir.Connection{sig}, Attributes: map[string]string{netgraph.AttrPourNet: "true"}},
+		{Name: "CELL0_SENSE+", Connections: []*ir.Connection{sig}, Attributes: map[string]string{netgraph.AttrPourNet: "true"}},
+		{Name: "12V_SW", Connections: []*ir.Connection{sig}, Attributes: map[string]string{netgraph.AttrPourNet: "true"}},
+		{Name: "5V_FB", Connections: []*ir.Connection{sig}, Attributes: map[string]string{netgraph.AttrPourNet: "true"}},
+		{Name: "VDD_IO", Connections: []*ir.Connection{sig}},
+		{Name: "TYPEC_VBUS", Connections: []*ir.Connection{sig}, Attributes: map[string]string{netgraph.AttrPourNet: "true"}},
+		{Name: "ISO_GPIO_SUPPLY", Connections: []*ir.Connection{sig}, Attributes: map[string]string{netgraph.AttrPourNet: "true"}},
+		{Name: "FUSED_VBAT-", Connections: []*ir.Connection{sig}, Attributes: map[string]string{netgraph.AttrPourNet: "true"}},
+		{Name: "SFP_VEER", Connections: []*ir.Connection{sig}, Attributes: map[string]string{netgraph.AttrPourNet: "true"}},
+		{Name: "30V_GATE", Connections: []*ir.Connection{sig}, Attributes: map[string]string{netgraph.AttrPourNet: "true"}},
+	}}
+	DefaultLexicon().StampNetRoles(d)
+	want := map[string]string{"+3V3": "rail", "GND_ISO": "ground", "CELL0_SENSE+": "", "12V_SW": "", "5V_FB": "", "VDD_IO": "",
+		"TYPEC_VBUS": "rail", "ISO_GPIO_SUPPLY": "rail", "FUSED_VBAT-": "", "SFP_VEER": "", "30V_GATE": ""}
+	for _, n := range d.GetNets() {
+		if got := n.GetAttributes()[AttrDeclaredRole]; got != want[n.GetName()] {
+			t.Errorf("%s declared_role = %q, want %q", n.GetName(), got, want[n.GetName()])
+		}
+	}
+}
+
+// The rail vocabulary reads a P1V8 form, an analog or digital supply prefix, a VTT termination supply
+// and a SUPPLY prefix (agni issue 2012). A supply word as a later token stays a rail only with a
+// second sign, so CONN_VBUS alone is none, and a _GATE node is gate drive.
+func TestTheRailVocabularyReadsMoreSupplyNames(t *testing.T) {
+	v := DefaultLexicon().role()
+	for name, want := range map[string]bool{
+		"P1V8": true, "P3V3_AUX": true, "AVDD": true, "DVDD_1V2": true, "CVCC": true, "PVDD": true,
+		"VTT": true, "SUPPLY_EXT_0": true, "CONN_VBUS": false, "PB1VALID": false, "SUPPLYING": false,
+	} {
+		if got := v.IsRail(name); got != want {
+			t.Errorf("IsRail(%q) = %v, want %v", name, got, want)
+		}
+	}
+	if !v.IsGateDrive("30V_GATE") {
+		t.Error("30V_GATE does not read as gate drive")
+	}
+}

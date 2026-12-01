@@ -202,3 +202,64 @@ func TestFetVdssClaimsOnlySwitchingParts(t *testing.T) {
 		t.Error("an unseeded transistor on a rail must still be a subject, or the scope fix went too far")
 	}
 }
+
+// fetPinnedDesign places Q1, a FET whose pins are named, with its gate, source and drain on the given
+// nets. A pin named "1", "2" or "3" resolves no terminal role.
+func fetPinnedDesign(names [3]string, nets [3]string) *ir.Design {
+	part := &ir.PartType{Name: "FET"}
+	d := &ir.Design{
+		Libraries: []*ir.PartLibrary{{Name: "lib", Parts: []*ir.PartType{part}}},
+		Components: []*ir.Component{{
+			RefDes: "Q1", Mpn: "ACME-FET",
+			Sections: []*ir.ComponentSection{{PartRef: "FET", LibraryRef: "lib"}},
+			Prov:     &ir.Provenance{SourceFile: "t"},
+		}},
+	}
+	for i := range names {
+		des := string(rune('1' + i))
+		part.Pins = append(part.Pins, &ir.Pin{Name: names[i], Designator: des})
+		d.Nets = append(d.Nets, &ir.Net{Name: nets[i], Prov: &ir.Provenance{SourceFile: "t"},
+			Connections: []*ir.Connection{{ComponentRef: "Q1", PinRef: des}}})
+	}
+	return d
+}
+
+// VDSS bounds the drain-source pair, so a rail on the gate alone is no subject of this rule, and a
+// rail on the drain still is (agni issue 1960).
+func TestFetVdssComparesTheDrainAndSourceRailsOnly(t *testing.T) {
+	d := fetPinnedDesign([3]string{"G", "S", "D"}, [3]string{"+60V", "GND", "+12V"})
+	m := check.NewModel(d, check.WithParamProvider(param.ParamSet{"ACME-FET": fetSpec("ACME-FET", 50)}))
+	vs := fetVdssVerdicts(context.Background(), m)
+	if len(vs) != 1 {
+		t.Fatalf("want 1 verdict (the drain rail), got %d: %+v", len(vs), vs)
+	}
+	if got := check.EntityRef(vs[0].Subjects[1]); got != "+12V" {
+		t.Errorf("subject rail = %q, want +12V", got)
+	}
+	if vs[0].Outcome != check.Pass {
+		t.Errorf("a 50V FET draining a 12V rail = %v, want pass", vs[0].Outcome)
+	}
+}
+
+// A FET whose pins resolve no drain or source is compared against every rail it touches, as before,
+// and the witness says why (agni issue 1960).
+func TestFetVdssComparesEveryRailWhenNoTerminalResolves(t *testing.T) {
+	d := fetPinnedDesign([3]string{"1", "2", "3"}, [3]string{"+60V", "GND", "+12V"})
+	m := check.NewModel(d, check.WithParamProvider(param.ParamSet{"ACME-FET": fetSpec("ACME-FET", 50)}))
+	vs := fetVdssVerdicts(context.Background(), m)
+	if len(vs) != 2 {
+		t.Fatalf("want 2 verdicts (both rails), got %d: %+v", len(vs), vs)
+	}
+	for _, v := range vs {
+		if v.Witness == nil {
+			t.Fatalf("%s: no witness", check.EntityRef(v.Subjects[1]))
+		}
+		found := false
+		for _, term := range v.Witness.Terms {
+			found = found || term.Label == "terminals"
+		}
+		if !found {
+			t.Errorf("%s: the witness must say no terminal resolved", check.EntityRef(v.Subjects[1]))
+		}
+	}
+}

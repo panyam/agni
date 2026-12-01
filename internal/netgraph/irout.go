@@ -22,6 +22,10 @@ const (
 	// layers are planes and which net each plane's copper belongs to, so the role pass reads it as a
 	// power mark, the way it reads a power port (agni issue 1991).
 	AttrPlaneNet = "plane_net"
+	// AttrPourNet marks a net that owns filled copper on a signal layer, such as an Altium polygon
+	// pour or an Allegro ETCH shape. A guard ring or a shield can own a pour too, so the role pass
+	// reads it as a power mark only on a net whose name reads as a rail or ground (agni issue 1996).
+	AttrPourNet = "pour_net"
 	// AttrNoConnect marks a net where a pin carries a no-connect flag. The flag is the designer's
 	// own statement that the open pin is deliberate (see Net.NoConnect).
 	AttrNoConnect = "no_connect"

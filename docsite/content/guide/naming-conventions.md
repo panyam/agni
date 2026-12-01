@@ -198,13 +198,19 @@ one. The reason travels with the net's roles in the design's IR, so
 
 ### Rails inferred from the pins they feed
 
+The built-in `rail` patterns read a supply word at the start of a name (`VCC`, `VDD`, `VIN`), a `+`,
+a voltage such as `3V3` or `P1V8`, an analog or digital supply such as `AVDD` or `CVCC`, a `VTT`
+termination supply and a `SUPPLY_` prefix (agni issue 2012). `agni lexicon` prints every pattern.
+
 A rail named after its consumer, such as `LPC_VCC` or `FAN_VDD`, does not start with a supply word,
 so the `rail` patterns miss it. With `infer_rail_from_supply_pins` on, which is the default, a net is
 also a rail when a later token of its name matches the `supply` pin vocabulary AND the net feeds a
 `power_in` pin of a fitted part that is not a connector. The role's reason names that pin. Both halves
 are needed. `EN_VCC` feeds no supply pin and is still a signal, a USB receptacle's own VBUS pin marks
 where a cable delivers power rather than a load, and a supply pin left unwired on its own stub is no
-rail at all. Voltage-named rails such as `CSIA_3V3` are not inferred. `rail-not-classified` still
+rail at all. A pour on a board is the other second sign. A net poured on a signal layer with a supply
+word as a later token, such as `TYPEC_VBUS` or `ISO_GPIO_SUPPLY`, is a declared rail, unless its name
+ends in `-` or the word is `VEE` (agni issue 2012). Voltage-named rails such as `CSIA_3V3` are not inferred. `rail-not-classified` still
 reports them, and you still declare them as the section below describes.
 
 ### The four roles that mean "named after a rail, but not a rail"
@@ -219,7 +225,7 @@ roles, `feedback`, `switching`, `control` and `gate_drive`. A net carrying any o
 | `feedback` | `_FB`, `_VSENSE` | the divider tap setting the output | no, probing shifts regulation |
 | `switching` | `_SW`, `_BOOT`, `_PHASE`, `_LX` | the power-stage node | no, highest dV/dt net on the board |
 | `control` | `_EN`, `_MODE1`, `_SEL` | enable and configuration inputs | yes |
-| `gate_drive` | `_VDRV`, `_VGATE` | the gate driver's own supply | yes |
+| `gate_drive` | `_VDRV`, `_VGATE`, `_GATE` | the gate driver's own supply, or a gate node such as `30V_GATE` | yes |
 
 The first two are excluded from probe-point rules because probing them is harmful. The last two are
 excluded because they are not rails, so a rule quantifying over rails would be naming the wrong

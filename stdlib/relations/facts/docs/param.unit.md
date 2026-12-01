@@ -56,6 +56,11 @@ param.unit(?mpn, ?sym, ?unit), param.max(?mpn, ?sym, ?max), absent(?max) => ?mpn
 `not param.range(...)` does NOT find them, because the row exists and negation asks whether a
 ROW exists. Only its number is missing, and `absent` asks about the number.
 
+A query that reads `param.max`, `param.range`, `param.typ` or `param.pin_range` over such a row warns,
+naming the part, the symbol and the printed unit, so an empty answer does not read as a clean one
+(agni issue 1960). When the query names a symbol in quotes, the warning names that symbol's rows only.
+`agni query` prints the warning on stderr.
+
 ### Go projector
 
 `paramUnitFacts` in `stdlib/relations/facts.go` iterates `Model.Components()`, reads each component's

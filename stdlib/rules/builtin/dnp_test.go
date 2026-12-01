@@ -231,7 +231,7 @@ func TestAnUnfittedStrapPairIsNotConsidered(t *testing.T) {
 func TestTheRatingRulesJudgeFittedPartsOnly(t *testing.T) {
 	want := map[string]bool{
 		"supply-exceeds-abs-max": true, "regulator-output-exceeds-abs-max": true,
-		"fet-vdss-below-switched-rail": true, "load-switch-trip-above-fet-rating": true,
+		"fet-vdss-below-switched-rail": true, "fet-vgs-gate-rail": true, "load-switch-trip-above-fet-rating": true,
 		"rail-nominal-out-of-recommended": true, "pin-exceeds-abs-max": true,
 		"pin-out-of-recommended": true, "pin-tracking-violated": true, "pin-tracking-advisory": true,
 		"cap-voltage": true, "led-polarity": true,

@@ -9,14 +9,15 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-11-30, at `9a22ddb8`.
+Last pruned 2026-12-01, at `a571109e`.
 
 ## At a glance
 
-**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 44 of
-50 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
-verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`. It last ran on 2026-11-30
-at `86ea77a6`, after PR 1995, with every audited verdict matching and no false positive. It audits
+**Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 47 of
+51 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
+verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`. It last ran on 2026-12-01
+at `a571109e`, after PR 2011, with every audited verdict matching and no false positive. Its six
+`fet-vgs-gate-rail` verdicts on Jetson are not audited yet. It audits
 `check --verdicts` only, so a checklist item's outcome is outside it. It also
 holds the KiCad-mirrored rules to kicad-cli ERC and DRC (#1932). The oracles are
 `cmd/agni/testdata/verdict-audit/*.kicad.oracle`, and `hack/kicad_oracle.sh` regenerates them.
@@ -58,7 +59,10 @@ release.
   before it closes.
 - **Other missions.** #1611 (markup, starts at #1612 and #1613), and one whose first ticket
   writes the exercise: #1711 (#1715, which needs a datasheet PDF agni-samples
-  may carry). #1710 has its exercise now, at 6 of 16, next #134. PR 2007
+  may carry). #1710 has its exercise now, at 7 of 19, next #134. PR 2013 made a plane's
+  hole bridging linear (#2009), and #2014 holds the ear-clipping cost left over. #2010 packs a board's
+  layers on demand, in progress on `board/layers-on-demand-2010`, with each layer's chunk tagged by its
+  place in the pack order so drawing and picking stay as today. PR 2007
   fixed three of its tickets: rotated EDIF fields (#2002), the canvas toolbar (#2001) and the
   Agreement dock panel (#2003). The exercise has no EDIF oracle row, so it does not cover #2002.
 - **#1709 has its exercise** (PR 1993). `make exercise-rules` runs `examples/rule-authoring`'s three
@@ -75,10 +79,11 @@ release.
 ## Open, ranked
 
 Mission #1708's queue, by `~/.claude/skills/retriage/queue.sh`. Next are the P3 tickets #143,
-#420, #628 and #716, then #1960 (fet-vdss on the drain-source nets, and a note on a bare query) and
-#1996 (boards whose supplies are pours, not planes). #143 and #628 may move to #1709, and nobody has
-decided yet. A board read's plane nets are declared rails now (PR 1995), so bulk-cap judges
-BeagleBone-AI and pc069. A lossy read's gate now names the nets it cannot decide as `undecided` context
+#420, #628 and #716. #143 and #628 may move to #1709, and nobody has decided yet. A board read's
+plane nets are declared rails (PR 1995), and so are its poured nets whose names read as supplies
+(PR 2011), so bulk-cap judges BeagleBone-AI, pc069, OSP and foxbms. On both foxbms boards it fails
+`SUPPLY_EXT_2`, an external supply with no capacitor on the board, and nobody has audited that yet.
+fet-vdss judges a FET's drain and source rails, and `fet-vgs-gate-rail` judges its gate rail. A lossy read's gate now names the nets it cannot decide as `undecided` context
 (PR 1985). `agni results --compare --renames` now joins two runs' verdicts across
 a net rename, and a review document keeps each item's verdict outcomes (PRs 1979, 1983).
 
