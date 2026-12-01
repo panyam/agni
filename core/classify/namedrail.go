@@ -25,6 +25,11 @@ import (
 // says the net is the return path. A reader that knows its format's role better writes the attribute itself, and
 // this pass leaves that net alone.
 //
+// A pour on a signal layer (netgraph.AttrPourNet) is a mark only on a net whose name reads as a rail
+// or ground, and not as a regulator's own feedback, switch, control or gate-drive node. A sense line
+// or a guard ring can own a pour, as foxbms pours its cell-feedback nets on an inner layer, and a
+// buck's switch node is poured on most boards (agni issue 1996).
+//
 // A global label is not a mark. It joins nets by name across sheets, and a signal net can carry one
 // (agni issue 1252). A net running onto a sheet the read did not open is not a mark either.
 func stampMarkedRails(index map[string]*ir.PartType, components []*ir.Component, nets []*ir.Net, v *RoleVocab) {
@@ -37,6 +42,9 @@ func stampMarkedRails(index map[string]*ir.PartType, components []*ir.Component,
 			continue
 		}
 		marked, groundSymbol := sourceMarksPower(index, comps, n)
+		if !marked && pourOnSupplyName(n, v) {
+			marked = true
+		}
 		if !marked {
 			continue
 		}
@@ -49,6 +57,18 @@ func stampMarkedRails(index map[string]*ir.PartType, components []*ir.Component,
 		}
 		n.Attributes[AttrDeclaredRole] = RoleToken(role)
 	}
+}
+
+// pourOnSupplyName reports whether n owns a pour and its name reads as a supply or a ground.
+func pourOnSupplyName(n *ir.Net, v *RoleVocab) bool {
+	if n.GetAttributes()[netgraph.AttrPourNet] != "true" {
+		return false
+	}
+	name := n.GetName()
+	if !v.IsRail(name) && !v.IsGround(name) {
+		return false
+	}
+	return !v.IsFeedback(name) && !v.IsSwitching(name) && !v.IsControl(name) && !v.IsGateDrive(name)
 }
 
 // sourceMarksPower reports whether the source draws n as a power net, by a power port or a power

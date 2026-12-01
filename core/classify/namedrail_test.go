@@ -98,3 +98,25 @@ func TestStampNetRolesReadsAGroundSymbolByItsLibraryName(t *testing.T) {
 		}
 	}
 }
+
+// A pour marks a net only when its name reads as a supply or a ground (agni issue 1996). A poured
+// sense line or a regulator's poured switch node keeps no declared role, and a supply name with no
+// pour gets none from this pass.
+func TestStampNetRolesReadsAPourOnlyOnASupplyName(t *testing.T) {
+	sig := &ir.Connection{ComponentRef: "U1", PinRef: "1"}
+	d := &ir.Design{Nets: []*ir.Net{
+		{Name: "+3V3", Connections: []*ir.Connection{sig}, Attributes: map[string]string{netgraph.AttrPourNet: "true"}},
+		{Name: "GND_ISO", Connections: []*ir.Connection{sig}, Attributes: map[string]string{netgraph.AttrPourNet: "true"}},
+		{Name: "CELL0_SENSE+", Connections: []*ir.Connection{sig}, Attributes: map[string]string{netgraph.AttrPourNet: "true"}},
+		{Name: "12V_SW", Connections: []*ir.Connection{sig}, Attributes: map[string]string{netgraph.AttrPourNet: "true"}},
+		{Name: "5V_FB", Connections: []*ir.Connection{sig}, Attributes: map[string]string{netgraph.AttrPourNet: "true"}},
+		{Name: "VDD_IO", Connections: []*ir.Connection{sig}},
+	}}
+	DefaultLexicon().StampNetRoles(d)
+	want := map[string]string{"+3V3": "rail", "GND_ISO": "ground", "CELL0_SENSE+": "", "12V_SW": "", "5V_FB": "", "VDD_IO": ""}
+	for _, n := range d.GetNets() {
+		if got := n.GetAttributes()[AttrDeclaredRole]; got != want[n.GetName()] {
+			t.Errorf("%s declared_role = %q, want %q", n.GetName(), got, want[n.GetName()])
+		}
+	}
+}

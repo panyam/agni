@@ -56,3 +56,64 @@ func TestABoardsPlaneNetsAreRailsItStates(t *testing.T) {
 		}
 	}
 }
+
+// TestAPourOnASupplyNameIsARailTheBoardStates reads boards whose supplies are pours on signal layers
+// rather than planes, and holds the nets a pour marks to the ones whose names read as supplies (agni
+// issue 1996). foxbms's slave board pours its cell-feedback and fused-cell sense nets on inner layers
+// too, so a reader that took every pour as a rail would mark those. The count guard holds the pours
+// read, so an empty read cannot pass.
+func TestAPourOnASupplyNameIsARailTheBoardStates(t *testing.T) {
+	roles := func(rails []string, grounds ...string) map[string]string {
+		m := map[string]string{}
+		for _, n := range rails {
+			m[n] = "rail"
+		}
+		for _, n := range grounds {
+			m[n] = "ground"
+		}
+		return m
+	}
+	for _, tc := range []struct {
+		file      string
+		want      map[string]string
+		minPoured int
+	}{
+		{"../../tools/samples/altium/osp-carrier-v8/OSP_Carrier_V8.PcbDoc",
+			roles([]string{"+3V3_A", "+3V3_D", "+3V3_F", "+3V7", "+3V7_BATT"}, "AGND", "GND"), 7},
+		{filepath.Join(altiumBoards, "hw-master", "master.PcbDoc"),
+			roles([]string{"+3.3V_0", "+3.3V_1"}, "GND_0", "GND_1", "GND_EXT_0", "GND_EXT_2"), 10},
+		{filepath.Join(altiumBoards, "hw-slave-12-ltc6811-1", "slave.PcbDoc"),
+			roles([]string{"+5.0V_VREG_0", "+5.0V_VREG_1", "VIN_0", "VIN_1"}), 40},
+		{filepath.Join(allegroBoards, "beaglebone-ai", "BeagleBone-AI.brd"),
+			roles([]string{"1V8_PHY_HDMI", "1V8_PHY_SATA", "1V8_PLL", "3V3_USB", "VDD_CAPE_5V", "VDD_TYPE C"}), 19},
+		{"../../tools/samples/odb/allegro/opencellular-breakout/opencellular-breakout.odb.tgz",
+			roles([]string{"PWR_IN_12V"}), 5},
+	} {
+		d, err := (&Loader{}).ReadDesign(tc.file)
+		if err != nil {
+			t.Fatalf("%s: %v; run `make samples-oracle`", filepath.Base(tc.file), err)
+		}
+		got, poured := map[string]string{}, 0
+		for _, n := range d.GetNets() {
+			if n.GetAttributes()[netgraph.AttrPourNet] != "true" {
+				continue
+			}
+			poured++
+			if r := n.GetAttributes()[classify.AttrDeclaredRole]; r != "" {
+				got[n.GetName()] = r
+			}
+		}
+		if poured < tc.minPoured {
+			t.Errorf("%s: %d poured nets, want at least %d", filepath.Base(tc.file), poured, tc.minPoured)
+		}
+		if len(got) != len(tc.want) {
+			t.Errorf("%s: pours declared %d nets %v, want %d %v", filepath.Base(tc.file), len(got), got, len(tc.want), tc.want)
+			continue
+		}
+		for name, role := range tc.want {
+			if got[name] != role {
+				t.Errorf("%s: %s declared_role = %q, want %q", filepath.Base(tc.file), name, got[name], role)
+			}
+		}
+	}
+}

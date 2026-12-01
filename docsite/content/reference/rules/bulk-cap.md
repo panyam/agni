@@ -42,9 +42,11 @@ Each format marks a rail in its own way, and the reader turns that mark into one
 declared role (agni issues 426 and 1958). KiCad, xschem and gEDA draw a power symbol. An OrCAD
 Capture design draws one too, and its EDIF export writes it as a page port. IPC-2581 declares a power
 net with `netClass="POWER"`. An Allegro `.brd`, an ODB++ job and an Altium `.PcbDoc` each say which
-net owns a power or ground plane (agni issue 1991). Each becomes a declared rail, or a declared ground
-on a ground name or a KiCad ground symbol such as `power:GND`. A plain EDIF netlist marks no rail at
-all. On a design where no net carries any of these marks the rule
+net owns a power or ground plane (agni issue 1991). Many boards have no plane and pour their supplies
+on signal layers instead. A pour counts only on a net whose name reads as a rail or ground, because a
+sense line or a guard ring can own a pour too, and foxbms pours its cell-feedback nets on an inner
+layer (agni issue 1996). Each becomes a declared rail, or a declared ground on a ground name or a
+KiCad ground symbol such as `power:GND`. A plain EDIF netlist marks no rail at all. On a design where no net carries any of these marks the rule
 reports not-applicable with a reason (the `named_rails` capability), because an empty considered set
 there would claim that nothing was in scope. `net.named_rail` lists the nets the rule treats as
 named, and `design.has_named_rails` is the capability's twin. Distinguishing

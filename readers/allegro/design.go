@@ -231,7 +231,8 @@ func (p *board) toDesign(src string) *ir.Design {
 
 	// A net is built from the placed pads on it, as the ODB++ and KiCad board readers build one. An
 	// unnamed net holds an unconnected pin, so it is left out and the pin reads as unconnected. A net
-	// with ETCH copper on a plane layer is marked as a plane net (agni issue 1991).
+	// with ETCH copper on a plane layer is marked as a plane net (agni issue 1991), and one with an ETCH
+	// shape on a signal layer as a pour net (agni issue 1996).
 	layers := p.copperLayers()
 	p.list(listNets, func(net int) {
 		name := p.str(p.u32(net, 12))
@@ -249,8 +250,13 @@ func (p *board) toDesign(src string) *ir.Design {
 				return
 			}
 			p.chain(p.u32(asg, 16), p.u32(asg, 4), next8, func(item int) {
-				if p.b[item] == tagShape && p.b[item+2] == classEtch && int(p.b[item+3]) < len(layers) && layers[p.b[item+3]].plane {
-					n.Attributes = map[string]string{netgraph.AttrPlaneNet: "true"}
+				if p.b[item] == tagShape && p.b[item+2] == classEtch && int(p.b[item+3]) < len(layers) {
+					switch {
+					case layers[p.b[item+3]].plane:
+						n.Attributes = map[string]string{netgraph.AttrPlaneNet: "true"}
+					case n.Attributes[netgraph.AttrPlaneNet] == "":
+						n.Attributes = map[string]string{netgraph.AttrPourNet: "true"}
+					}
 				}
 				if p.b[item] != tagPlacedPad {
 					return
