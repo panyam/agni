@@ -60,14 +60,19 @@ func applyServeConfig(cmd *cobra.Command, path string) (*service.BootstrapPlan, 
 			}
 		}
 	}
-	if access != nil && !cmd.Flags().Changed("grant") {
-		grants, err := grants.Access(access.Raw)
+	if access != nil && !cmd.Flags().Changed("grant") && !cmd.Flags().Changed("grant-write") {
+		reads, writes, err := grants.Access(access.Raw)
 		if err != nil {
 			return nil, fmt.Errorf("--config %s: %w", path, err)
 		}
-		for _, g := range grants {
-			if err := local.Set("grant", g); err != nil {
-				return nil, fmt.Errorf("--config %s: %s: %w", path, access.Key, err)
+		for _, set := range []struct {
+			flag string
+			vs   []string
+		}{{"grant", reads}, {"grant-write", writes}} {
+			for _, g := range set.vs {
+				if err := local.Set(set.flag, g); err != nil {
+					return nil, fmt.Errorf("--config %s: %s: %w", path, access.Key, err)
+				}
 			}
 		}
 	}

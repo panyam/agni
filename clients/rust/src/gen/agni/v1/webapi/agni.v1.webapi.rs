@@ -4753,6 +4753,72 @@ pub struct JoinViewerRoomResponse {
     #[prost(string, repeated, tag="5")]
     pub bridge_subjects: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WriteMountFilesRequest {
+    /// uri is the folder the files go under, as mount://<mount>/<path>. The mount's root is
+    /// mount://<mount>.
+    #[prost(string, tag="1")]
+    pub uri: ::prost::alloc::string::String,
+    /// files are written under uri, each replacing what is there.
+    #[prost(message, repeated, tag="2")]
+    pub files: ::prost::alloc::vec::Vec<MountFileWrite>,
+    /// delete names files under uri to remove, relative to it.
+    #[prost(string, repeated, tag="3")]
+    pub delete: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// message describes the write, for a source that commits and for the audit record.
+    #[prost(string, tag="4")]
+    pub message: ::prost::alloc::string::String,
+}
+/// MountFileWrite is one file to write, by its path under the request's folder.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MountFileWrite {
+    #[prost(string, tag="1")]
+    pub path: ::prost::alloc::string::String,
+    #[prost(bytes="vec", tag="2")]
+    pub content: ::prost::alloc::vec::Vec<u8>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WriteMountFilesResponse {
+    /// written and deleted are the files changed, as paths in the mount.
+    #[prost(string, repeated, tag="1")]
+    pub written: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="2")]
+    pub deleted: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// designs are the stored designs that moved because they follow the folder.
+    #[prost(string, repeated, tag="3")]
+    pub designs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListMountWritesRequest {
+    /// mount is the mount's name.
+    #[prost(string, tag="1")]
+    pub mount: ::prost::alloc::string::String,
+}
+/// MountWrite is one audit record of a write into a mount.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MountWrite {
+    #[prost(string, tag="1")]
+    pub mount: ::prost::alloc::string::String,
+    /// subject is who wrote, as their sign-in names them, such as github:alice.
+    #[prost(string, tag="2")]
+    pub subject: ::prost::alloc::string::String,
+    /// time is when, in RFC 3339.
+    #[prost(string, tag="3")]
+    pub time: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="4")]
+    pub written: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="5")]
+    pub deleted: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="6")]
+    pub designs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag="7")]
+    pub message: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListMountWritesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub writes: ::prost::alloc::vec::Vec<MountWrite>,
+}
 /// Mount is one configured root folder. Clients reference it by name in later calls. root is a
 /// human-readable display path and is not a capability.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -5127,6 +5193,9 @@ pub enum MountKind {
     /// MOUNT_KIND_MSGRAPH is a snapshot of a SharePoint or OneDrive folder through Microsoft Graph,
     /// each file at the version it had, kept in --uploads (agni issue 1729).
     Msgraph = 6,
+    /// MOUNT_KIND_AZBLOB is the same for an Azure Blob Storage container prefix, read through an Entra
+    /// connection or with public access (agni issue 1910).
+    Azblob = 7,
 }
 impl MountKind {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -5142,6 +5211,7 @@ impl MountKind {
             Self::S3 => "MOUNT_KIND_S3",
             Self::Gcs => "MOUNT_KIND_GCS",
             Self::Msgraph => "MOUNT_KIND_MSGRAPH",
+            Self::Azblob => "MOUNT_KIND_AZBLOB",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -5154,6 +5224,7 @@ impl MountKind {
             "MOUNT_KIND_S3" => Some(Self::S3),
             "MOUNT_KIND_GCS" => Some(Self::Gcs),
             "MOUNT_KIND_MSGRAPH" => Some(Self::Msgraph),
+            "MOUNT_KIND_AZBLOB" => Some(Self::Azblob),
             _ => None,
         }
     }

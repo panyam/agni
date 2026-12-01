@@ -455,6 +455,55 @@ can a folder from `--mount`. The server reads it through its own connection, and
 Storage know no viewer to check. A private GitHub repo is different, as "Who can open a design
 linked from a private repo" below says.
 
+### Azure Blob Storage
+
+Say the platform team hands the hardware group a Blob Storage container, and agni runs on AKS as a
+workload identity (agni issue 1910). A mount reads a prefix in the container:
+
+```bash
+agni connections add azure --entra-tenant contoso.onmicrosoft.com --entra-client <client-id> \
+  --entra-auth workload-identity --key file:/var/run/secrets/azure/tokens/azure-identity-token \
+  --remote https://agni.example.com
+agni mounts add boards azblob://acmeboards/designs/boards --connection azure --remote https://agni.example.com
+```
+
+The source names the storage account, the container and the prefix. An Entra connection signs for
+Blob Storage as well as Microsoft Graph, so a workload or managed identity reads the container with
+no key. Grant that identity a Storage Blob Data role on the container, and nothing else. A container
+with public access needs no connection. `--azblob-endpoint` names a national cloud, such as
+`https://{account}.blob.core.chinacloudapi.cn`, or Azurite at `http://127.0.0.1:10000/{account}`.
+`--uploads azblob://<account>/<container>/<prefix>` keeps uploaded files in a container too. It
+signs as the server itself: the pod's workload or managed identity, or `AZURE_STORAGE_KEY` on
+Azurite.
+
+A linked design follows its prefix on `--poll`. For changes within seconds, start the server with
+`--azure-event-secret env:AGNI_AZURE_EVENT_SECRET` and subscribe the storage account's
+`Microsoft.Storage.BlobCreated` and `BlobDeleted` events to
+`https://agni.example.com/hooks/azure?key=<the secret>`. The server answers Event Grid's validation,
+refuses a delivery without the secret, and syncs or marks the designs that follow a prefix above each
+blob.
+
+#### Publishing through agni
+
+Say only agni's identity holds a role on the container, and the people who publish boards hold
+none. They publish through agni instead, and a write grant decides who may:
+
+```bash
+agni serve --store file:///srv/agni/meta --uploads file:///srv/agni/files --auth tokens \
+  --grant-write azblob://acmeboards/designs/boards=github:org:hw-team
+agni designs publish ./jetson-1.1.3 --to boards/jetson --message "rev 1.1.3" --remote https://agni.example.com
+agni mounts writes boards --remote https://agni.example.com
+```
+
+`designs publish` sends every file under a folder, and the server writes them under the mount's
+folder with the mount's own connection, or as itself when the mount has none. A serve.yaml gives the
+grant as `write:` in an `access:` entry, beside or in place of `allow:`. The source is the mount's,
+spelt as `agni mounts ls` shows it. Someone no write grant names is refused, and a server without
+`--auth` lets nobody write. The files add up to at most `--design-files-max-bytes`, and each one to
+at most `--mount-max-bytes`. After the write, the designs that follow the folder move, as an Event
+Grid delivery would move them. `mounts writes` lists who published what, newest first, from the
+records the server keeps in `--store`. A GitHub mount takes a publish as one commit per file.
+
 `ListMounts` and `GetMount` say how each mount is reached in `kind`, where it came from in `source`,
 `ref` and `commit`, and whether it is `fixed`. `ListMounts` also says in `can_create_mounts` whether
 the server can make one. `make exercise-mounts` makes a GitHub mount over

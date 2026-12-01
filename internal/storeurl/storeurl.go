@@ -26,6 +26,9 @@ var uploadsSchemes = map[string]string{
 	"file": "",
 	"s3":   "",
 	"gs":   "",
+	// azblob:// keeps uploads in a Blob Storage container prefix, azblob://<account>/<container>/<prefix>
+	// (agni issue 1910).
+	"azblob": "",
 }
 
 // folderOf reads a --store or --uploads value and returns the folder a file:// URL names. An empty

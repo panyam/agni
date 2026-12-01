@@ -86,6 +86,65 @@ service WorkspaceService {
   // any other the reader commits it. An existing descriptor keeps its comments and other keys, and
   // a new one names the design's entry and extends a project.yaml above it.
   rpc DeclareCompanion(DeclareCompanionRequest) returns (DeclareCompanionResponse);
+
+  // WriteMountFiles publishes files into a mount's source through agni, so people who hold no role
+  // on the storage itself can still publish a board (agni issue 1910). The caller must match a write
+  // grant on the mount's source (--grant-write, or write: in an access: entry). The server writes
+  // with the mount's own connection, records who wrote what, and then moves the designs that follow
+  // the folder, as a change notice would. A mount whose driver can't write answers failed_precondition.
+  rpc WriteMountFiles(WriteMountFilesRequest) returns (WriteMountFilesResponse);
+
+  // ListMountWrites lists the writes WriteMountFiles made into a mount, newest first, as the audit
+  // record of who published what (agni issue 1910).
+  rpc ListMountWrites(ListMountWritesRequest) returns (ListMountWritesResponse);
+}
+
+message WriteMountFilesRequest {
+  // uri is the folder the files go under, as mount://<mount>/<path>. The mount's root is
+  // mount://<mount>.
+  string uri = 1;
+  // files are written under uri, each replacing what is there.
+  repeated MountFileWrite files = 2;
+  // delete names files under uri to remove, relative to it.
+  repeated string delete = 3;
+  // message describes the write, for a source that commits and for the audit record.
+  string message = 4;
+}
+
+// MountFileWrite is one file to write, by its path under the request's folder.
+message MountFileWrite {
+  string path = 1;
+  bytes content = 2;
+}
+
+message WriteMountFilesResponse {
+  // written and deleted are the files changed, as paths in the mount.
+  repeated string written = 1;
+  repeated string deleted = 2;
+  // designs are the stored designs that moved because they follow the folder.
+  repeated string designs = 3;
+}
+
+message ListMountWritesRequest {
+  // mount is the mount's name.
+  string mount = 1;
+}
+
+// MountWrite is one audit record of a write into a mount.
+message MountWrite {
+  string mount = 1;
+  // subject is who wrote, as their sign-in names them, such as github:alice.
+  string subject = 2;
+  // time is when, in RFC 3339.
+  string time = 3;
+  repeated string written = 4;
+  repeated string deleted = 5;
+  repeated string designs = 6;
+  string message = 7;
+}
+
+message ListMountWritesResponse {
+  repeated MountWrite writes = 1;
 }
 
 // Mount is one configured root folder. Clients reference it by name in later calls. root is a
@@ -141,6 +200,9 @@ enum MountKind {
   // MOUNT_KIND_MSGRAPH is a snapshot of a SharePoint or OneDrive folder through Microsoft Graph,
   // each file at the version it had, kept in --uploads (agni issue 1729).
   MOUNT_KIND_MSGRAPH = 6;
+  // MOUNT_KIND_AZBLOB is the same for an Azure Blob Storage container prefix, read through an Entra
+  // connection or with public access (agni issue 1910).
+  MOUNT_KIND_AZBLOB = 7;
 }
 
 message CreateMountRequest {

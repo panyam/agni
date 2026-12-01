@@ -171,6 +171,29 @@ She holds no GitHub connection either, so she adds her own with `agni connection
 above. "Signing in with a local account" in the server guide covers `agni users ls`, `rm` and
 `passwd`.
 
+### Running on Azure
+
+On AKS, agni signs in to Blob Storage as a workload identity, with no key (agni issue 1910). Make a
+user-assigned managed identity, federate it with the release's ServiceAccount, and give it a Storage
+Blob Data role on the containers agni reads and writes. Then set the chart's `azure` values:
+
+```bash
+helm upgrade agni deploy/helm/agni --reuse-values \
+  --set azure.workloadIdentity.clientId=<client-id> \
+  --set uploads=azblob://acmeboards/agni/uploads
+```
+
+- `azure.workloadIdentity.clientId` makes the ServiceAccount, annotated with the identity, and labels
+  the pod for workload identity.
+- `azure.eventSecret: true` mounts `azure-event-secret` from the chart's Secret and serves
+  `/hooks/azure`, where an Event Grid subscription sends blob events.
+- `azure.azblobEndpoint` names a national cloud's Blob service.
+- `serve.access` entries take `write:` beside `allow:`, which names who may publish into a source
+  through agni.
+
+The server guide's [Azure Blob Storage](../running-the-server/#azure-blob-storage) section covers
+mounts, Event Grid and publishing.
+
 ### Calling it by your own name
 
 The pages, the sign-in page and the check report people download can say "Acme EDA" in place of

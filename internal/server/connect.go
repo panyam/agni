@@ -169,6 +169,22 @@ func (a *Workspace) ListDesignFiles(ctx context.Context, req *connect.Request[we
 	return connect.NewResponse(resp), nil
 }
 
+func (a *Workspace) WriteMountFiles(ctx context.Context, req *connect.Request[webapi.WriteMountFilesRequest]) (*connect.Response[webapi.WriteMountFilesResponse], error) {
+	resp, err := a.svc.WriteMountFiles(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (a *Workspace) ListMountWrites(ctx context.Context, req *connect.Request[webapi.ListMountWritesRequest]) (*connect.Response[webapi.ListMountWritesResponse], error) {
+	resp, err := a.svc.ListMountWrites(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
 func (a *Workspace) DeclareCompanion(ctx context.Context, req *connect.Request[webapi.DeclareCompanionRequest]) (*connect.Response[webapi.DeclareCompanionResponse], error) {
 	resp, err := a.svc.DeclareCompanion(ctx, req.Msg)
 	if err != nil {

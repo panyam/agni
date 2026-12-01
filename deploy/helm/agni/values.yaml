@@ -124,8 +124,21 @@ serve: {}
 store: ""
 # Where uploaded files live. Empty keeps them on the claim, at file:///var/lib/agni/files.
 # s3://<bucket>/<prefix> and gs://<bucket>/<prefix> keep them in a bucket, with a local cache on the
-# claim, and read the cloud's usual credentials, which env can set.
+# claim, and read the cloud's usual credentials, which env can set. azblob://<account>/<container>/<prefix>
+# keeps them in a Blob Storage container, signed by the workload identity below.
 uploads: ""
+
+# Azure (agni issue 1910). workloadIdentity.clientId makes a ServiceAccount for the pod, annotated
+# with that managed identity's client id, and labels the pod for AKS workload identity, so agni
+# signs in to Blob Storage as that identity with no key. Give the identity a Storage Blob Data role
+# on the containers agni reads and writes. azblobEndpoint is the Blob service for a national cloud,
+# with {account} for the storage account. eventSecret takes the Secret's azure-event-secret, which
+# an Event Grid subscription's endpoint carries as ?key=, and serves /hooks/azure.
+azure:
+  workloadIdentity:
+    clientId: ""
+  azblobEndpoint: ""
+  eventSecret: false
 
 persistence:
   # The claim the store, the uploads and their cache live on. One agni pod writes it.
