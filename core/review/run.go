@@ -3,7 +3,6 @@ package review
 import (
 	"context"
 	"fmt"
-	"strconv"
 	"strings"
 
 	"github.com/panyam/agni/core/check"
@@ -353,7 +352,7 @@ func runItem(ctx context.Context, p RunParams, it Item) ItemResult {
 	// refused rather than passed (agni issue 1686). Naming the unit tells the reviewer what to re-seed.
 	if syms := datasheetSymbols(it, avail); len(syms) > 0 {
 		if bad := check.UnconvertedSymbols(m, syms, it.Binding.AppliesToClass); len(bad) > 0 {
-			return withVerdicts(vs, ItemResult{Item: it, Outcome: NeedsData, Note: unconvertedNote(bad)})
+			return withVerdicts(vs, ItemResult{Item: it, Outcome: NeedsData, Note: check.UnconvertedNote(bad)})
 		}
 	}
 	// The unanchored interface (WS3-099) ran its secondary rules clean, but the completeness rule never
@@ -500,19 +499,6 @@ func subjectList(fs []check.Finding) string {
 		}
 	}
 	return strings.Join(out, ", ")
-}
-
-// unconvertedNote states each seeded value that never reached a comparison, with its printed unit.
-func unconvertedNote(bad []check.UnconvertedParam) string {
-	parts := make([]string, 0, len(bad))
-	for _, b := range bad {
-		unit := strconv.Quote(b.Unit)
-		if b.Unit == "" {
-			unit = "no unit"
-		}
-		parts = append(parts, b.Symbol+" on "+b.MPN+" is seeded in "+unit)
-	}
-	return strings.Join(parts, "; ") + ", which agni cannot convert to an SI base unit, so nothing was compared"
 }
 
 // datasheetSymbols returns the datasheet symbols an item's check joins against, deduplicated, from an
