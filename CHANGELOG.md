@@ -10,6 +10,15 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.15.4] - 2026-12-01
+
+The release images rebuild on refreshed base digests, and CI moves to ci-actions v0.1.6. The Go code is the same as v0.15.3. Full write-up in [`RELEASES/v0.15.4.md`](RELEASES/v0.15.4.md).
+
+### Changed
+
+- The images build on the current digests of their Go, Node, Debian and Python base images (PR 2023).
+- CI runs on panyam/ci-actions v0.1.6 and ossf/scorecard-action v2.6.0 (PR 2022).
+
 ## [v0.15.3] - 2026-12-01
 
 The server answers a board one layer at a time and the viewer triangulates planes far faster, checks read poured supplies as rails and gain `fet-vgs-gate-rail`, a Datalog rule can step down with a reason, and the browser engine opens a design whose checklist is a folder again. Full write-up in [`RELEASES/v0.15.3.md`](RELEASES/v0.15.3.md).
