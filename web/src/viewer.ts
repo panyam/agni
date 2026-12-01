@@ -22,7 +22,7 @@ import type { SheetsView } from "./sheets.js";
 import type { ControlsView } from "./controls.js";
 import type { BoardLayerRow, BoardStackView } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { type LayerPreset, type LayerStore, defaultHidden, presetHidden, soloHidden, toggled } from "./boardlayers.js";
-import { OTHER_CHUNK, boardOrigin, mergeBoardChunks, wholeBoardAsked, type Origin } from "./boardchunks.js";
+import { OTHER_CHUNK, boardOrigin, mergeBoardChunks, layeredBoardAsked, type Origin } from "./boardchunks.js";
 import { type SubjectRef, type ViewerLocation, againstTarget, bindsFromLink, emptyLocation, subjectFromParam, subjectParam } from "./router.js";
 import { DocumentStore, messageOf } from "./document.js";
 import { type FindingItem, type FindingsState, type FindingsView, type SheetBadge, type VerdictItem, subjectsToSpecs, findingSpec, entitySpecs, focusStack, selectionFromFinding, contextFromWire, outcomeWord, verdictProofStack } from "./findings.js";
@@ -2353,9 +2353,9 @@ export class ViewerPresenter {
     const snapshot = await this.drawn();
     this.boardChunks = null;
     let resp: Pick<Awaited<ReturnType<DesignClient["getSheet"]>>, "content" | "boardLayers" | "boardStack">;
-    if (sheetId === "board" && format === SheetFormat.PACKED && !wholeBoardAsked()) {
-      // A board in WebGL comes a layer at a time (agni issue 2010). Its rows come first, so the
-      // view's hidden layers are known, then the layers it shows. ?layers=all asks for it whole.
+    if (sheetId === "board" && format === SheetFormat.PACKED && layeredBoardAsked()) {
+      // Under ?layers=on a board in WebGL comes a layer at a time (agni issue 2010). Its rows come
+      // first, so the view's hidden layers are known, then the layers it shows.
       const rows = await this.client.getSheet({ snapshot, sheet: sheetId, layout: this.currentLayout, format, symbols, layersOnly: true });
       this.adoptBoardRows(rows.boardLayers);
       this.boardChunks = { snapshot, sheets: new Map(), asked: new Set(), origin: null };

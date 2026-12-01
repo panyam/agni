@@ -94,8 +94,9 @@ sheet, primitive for primitive. An empty `layers` answers the whole board in `pa
 
 `core/render/testdata/board_chunks_twin` holds the Jetson cut packed whole and one file per chunk.
 `TestBoardChunksTwin` rewrites it under `-update`, and `web/src/boardchunks.test.ts` merges the
-chunks in either order and holds the result to the whole board. agni's viewer asks this way by
-default, and `?layers=all` on its address asks for the whole board for one release.
+chunks in either order and holds the result to the whole board. agni's viewer asks this way under
+`?layers=on` on its address, and asks for the whole board otherwise, until a first draw skips heavy
+layers by default (agni issue 2016).
 
 ## Choosing a sheet and stepping through sheets
 

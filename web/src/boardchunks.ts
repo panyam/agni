@@ -24,11 +24,13 @@ const RECORD = 12; // bytes per primitive record (packed.ts PRIMITIVE_RECORD_SIZ
 const KEY_WORDS = 7; // primitive, ref_des, net, net_id, pin, bus_id, placement
 const LABEL_WORDS = 11; // x, y, height, rotation_deg, max_width, width, text, justify, color, group, mirror
 
-// wholeBoardAsked says the page's address carries ?layers=all, which draws a board from one whole
-// answer, as before agni issue 2010. It stays for a release, so a reader can tell a fault in the
-// chunks from any other.
-export function wholeBoardAsked(search: string = globalThis.location?.search ?? ""): boolean {
-  return new URLSearchParams(search).get("layers") === "all";
+// layeredBoardAsked says the page's address carries ?layers=on, which fetches a board a layer at a
+// time (agni issue 2010). Without it the viewer asks for the whole board in one answer. Today it
+// hides only fab rows by default, so a layered first draw fetches nearly every layer and pays an
+// extra round trip for the rows. It becomes the default once a first draw skips heavy layers (agni
+// issue 2016).
+export function layeredBoardAsked(search: string = globalThis.location?.search ?? ""): boolean {
+  return new URLSearchParams(search).get("layers") === "on";
 }
 
 // Origin is the corner a merged board's vertices are relative to.
