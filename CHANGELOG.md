@@ -10,6 +10,32 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.15.3] - 2026-12-01
+
+The viewer fetches a board's layers on demand and triangulates planes far faster, checks read poured supplies as rails and gain `fet-vgs-gate-rail`, a Datalog rule can step down with a reason, and the browser engine opens a design whose checklist is a folder again. Full write-up in [`RELEASES/v0.15.3.md`](RELEASES/v0.15.3.md).
+
+### Added
+
+- `fet-vgs-gate-rail` (PR 2011).
+- `step_down:` in a Datalog rule, and `QueryRule`'s domain, tuple variables and step-downs (PR 2018).
+- `GetSheet`'s `layers_only` and `layers` for a board one layer at a time (PR 2015).
+
+### Changed
+
+- The viewer fetches a board's layers on demand, and `?layers=all` asks for the whole board (PR 2015).
+- A poured net named as a supply is a rail, the rail vocabulary reads more supply names, and fet-vdss compares the drain and source rails (PR 2011).
+- `NothingToProtect` and `PullUpOffBoard` are Datalog members of `stdlib/lib` (PR 2018).
+- Plane triangulation runs on earcut v3.2.4, about linear in the hole count (PR 2013).
+
+### Fixed
+
+- The browser engine opens a design whose checklist is an `items_dir` folder (PR 2020).
+- arm64 triangulates as amd64 does (PR 2013), and KiCad zone fills pack as fast as before (PR 2019).
+
+## [v0.15.2] - 2026-11-30
+
+The same commit as v0.15.1, tagged again so the release has a version of its own.
+
 ## [v0.15.1] - 2026-11-30
 
 Azure Blob Storage containers mount, keep uploads and follow Event Grid, people publish into a Blob, S3 or Cloud Storage mount through agni from the CLI or the Files page, and the viewer fixes rotated EDIF fields, the canvas toolbar and the agreement lists. Full write-up in [`RELEASES/v0.15.1.md`](RELEASES/v0.15.1.md).
