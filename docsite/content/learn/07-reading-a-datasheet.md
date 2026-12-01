@@ -118,6 +118,7 @@ Remember [chapter 3's](../03-why-every-chip-needs-capacitors/#the-numbers-ee5) c
 | [`supply-exceeds-abs-max`](../../reference/rules/supply-exceeds-abs-max/) | error | a supply pin above the part's absolute-maximum input |
 | [`cap-voltage`](../../reference/rules/cap-voltage/) | error | a capacitor's rated voltage below its rail, with derating |
 | [`fet-vdss-below-switched-rail`](../../reference/rules/fet-vdss-below-switched-rail/) | error | a FET on a rail at or above its drain-source breakdown voltage |
+| [`fet-vgs-gate-rail`](../../reference/rules/fet-vgs-gate-rail/) | error | a FET whose gate rail puts its gate-source voltage at or above VGSS |
 | [`regulator-output-exceeds-abs-max`](../../reference/rules/regulator-output-exceeds-abs-max/) | error | a regulator driving a rail above what a part it feeds can survive |
 | [`load-switch-trip-above-fet-rating`](../../reference/rules/load-switch-trip-above-fet-rating/) | error | a load switch that trips above its pass FET's continuous rating |
 

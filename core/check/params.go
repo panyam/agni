@@ -248,6 +248,33 @@ func FetBreakdownLimits(spec *parampb.PartSpec) []*parampb.Parameter {
 	return out
 }
 
+// fetGateSourceSymbols is the alias set for a MOSFET's gate-source rating. VGS(th) is a threshold,
+// a characteristic rather than a limit, so the absolute-max kind keeps it out.
+var fetGateSourceSymbols = map[string]bool{
+	"VGSS": true, "VGS": true, "V(GS)": true, "VGS(MAX)": true,
+}
+
+// FetGateSourceLimits selects a spec's gate-source rating rows, kind ABSOLUTE_MAX, in volts (agni
+// issue 2012). A datasheet prints VGSS as a symmetric bound such as +/-20 V, and Value.Max holds its
+// magnitude.
+func FetGateSourceLimits(spec *parampb.PartSpec) []*parampb.Parameter {
+	var out []*parampb.Parameter
+	for _, p := range spec.GetParameters() {
+		sym := strings.ToUpper(strings.ReplaceAll(p.Symbol, " ", ""))
+		if !fetGateSourceSymbols[sym] {
+			continue
+		}
+		q, ok := param.InBaseUnit(p)
+		if !ok || q.LimitKind != parampb.LimitKind_LIMIT_KIND_ABSOLUTE_MAX ||
+			q.Unit != "V" || q.Value == nil || q.Value.Max == nil ||
+			param.UnderSpecified(q) || !param.MachineComparable(q) {
+			continue
+		}
+		out = append(out, q)
+	}
+	return out
+}
+
 // ocpThresholdSymbols is the alias set for a switch controller's OVERCURRENT-PROTECTION sense
 // threshold, the voltage across the external sense resistor at which the controller trips.
 //

@@ -175,15 +175,7 @@ func fetTerminalsResolve(m check.Model, ref string) bool {
 
 // onDrainOrSource reports whether ref meets n on a drain or a source pin.
 func onDrainOrSource(m check.Model, n *ir.Net, ref string) bool {
-	for _, conn := range n.GetConnections() {
-		if conn.GetComponentRef() != ref {
-			continue
-		}
-		if r := m.PinRole(ref, conn.GetPinRef()); r == check.RoleDrain || r == check.RoleSource {
-			return true
-		}
-	}
-	return false
+	return onRole(m, n, ref, check.RoleDrain) || onRole(m, n, ref, check.RoleSource)
 }
 
 // railEvidence records where a rail's voltage came from, as human-readable provenance for the
