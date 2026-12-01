@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-01, at `9812c0c3`.
+Last pruned 2026-12-01, at `461560eb`.
 
 ## At a glance
 
@@ -61,8 +61,10 @@ release.
   writes the exercise: #1711 (#1715, which needs a datasheet PDF agni-samples
   may carry). #1710 has its exercise now, at 9 of 22, next #134. PR 2013 made a plane's
   hole bridging linear (#2009), PR 2019 restored the both-ways ear scan, and #2014 holds the
-  ear-clipping cost left over. PR 2015 packs a board's layers on demand (#2010), and #2016 decides
-  which layers hide by default, without which a layered first draw saves little. PR 2020 lists a
+  ear-clipping cost left over. PR 2015 packs a board's layers on demand (#2010), under `?layers=on`
+  since PR 2024. The viewer fetches a board whole by default until #2016 hides heavy layers and folds
+  the rows round trip into the first answer. PR 2025 lights a finding's pin on a lit net (#2021), so
+  `exercise-webgl`'s findings step passes on Jetson. PR 2020 lists a
   checklist's `items_dir` folder for the browser engine (#2017), so Jetson opens there again.
   `make exercise-board-open` at `9812c0c3`'s branch opened it cold and reloaded on wasm, but missed
   three timing targets on one run at load average 4.6, so rerun it unloaded before blaming #2010. PR 2007
