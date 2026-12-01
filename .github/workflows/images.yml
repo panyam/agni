@@ -125,7 +125,7 @@ jobs:
       # gateway, which the pods reach.
       - name: A kind cluster with ingress-nginx and this image
         id: kind
-        uses: panyam/ci-actions/kind-ingress@06676ee1a59ebad76f679e595168fc74f4626281 # v0.1.5
+        uses: panyam/ci-actions/kind-ingress@41941c639c5e7856b0ab00b76ebc91b66625a0e8 # v0.1.6
         with:
           images: agni-ci/agni:ci
 
@@ -144,7 +144,7 @@ jobs:
 
       # The release's own lint and package of the chart, with nothing pushed.
       - name: Lint and package the chart
-        uses: panyam/ci-actions/helm-oci-publish@06676ee1a59ebad76f679e595168fc74f4626281 # v0.1.5
+        uses: panyam/ci-actions/helm-oci-publish@41941c639c5e7856b0ab00b76ebc91b66625a0e8 # v0.1.6
         with:
           chart: deploy/helm/agni
           values: deploy/helm/ci-values.yaml

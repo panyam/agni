@@ -217,7 +217,7 @@ jobs:
       - name: A kind cluster with ingress-nginx
         id: kind
         if: matrix.kind == 'agni'
-        uses: panyam/ci-actions/kind-ingress@06676ee1a59ebad76f679e595168fc74f4626281 # v0.1.5
+        uses: panyam/ci-actions/kind-ingress@41941c639c5e7856b0ab00b76ebc91b66625a0e8 # v0.1.6
 
       - name: Verify the Helm chart runs on the published image
         if: matrix.kind == 'agni'
@@ -229,7 +229,7 @@ jobs:
 
       - name: Publish the Helm chart
         if: matrix.kind == 'agni'
-        uses: panyam/ci-actions/helm-oci-publish@06676ee1a59ebad76f679e595168fc74f4626281 # v0.1.5
+        uses: panyam/ci-actions/helm-oci-publish@41941c639c5e7856b0ab00b76ebc91b66625a0e8 # v0.1.6
         with:
           chart: deploy/helm/agni
           values: deploy/helm/ci-values.yaml

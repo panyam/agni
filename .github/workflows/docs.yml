@@ -69,7 +69,7 @@ jobs:
         working-directory: .
 
       # A browser for the demo's spec, as ci.yml sets one up for the gate's.
-      - uses: panyam/ci-actions/setup-browser@06676ee1a59ebad76f679e595168fc74f4626281 # v0.1.5
+      - uses: panyam/ci-actions/setup-browser@41941c639c5e7856b0ab00b76ebc91b66625a0e8 # v0.1.6
         with:
           working-directory: web
 
