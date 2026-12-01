@@ -195,6 +195,16 @@ export function createViewerDock(container: HTMLElement, park: HTMLElement, menu
     }
     return hole;
   };
+  // showNow shows a panel just brought forward at once. dockview shows it on the next animation
+  // frame, and until then a hidden field takes no focus and reads no text. The panel sits where its
+  // group's last tab sat, so it is shown now.
+  const showNow = (id: string): void => {
+    const overlay = container.querySelector<HTMLElement>(`[data-dock-panel="${id}"]`)?.closest<HTMLElement>(".dv-render-overlay");
+    if (overlay && dock.api.getPanel(id)?.api.isVisible) {
+      overlay.style.visibility = "";
+      overlay.style.pointerEvents = "";
+    }
+  };
   const buttons: HTMLButtonElement[] = [];
   // fronts is the panel in front in each open drawer, as drawerChanged reports it.
   const fronts = new Map<string, string>();
@@ -264,18 +274,16 @@ export function createViewerDock(container: HTMLElement, park: HTMLElement, menu
       if (at?.kind === "drawer") dock.toggleDrawer(at.edge, false);
     },
     drawerOpen: () => fronts.size > 0,
-    toggleAgreement: () => toggleAgreementPanel(dock, inFront),
     reveal: (id) => {
       if (!dock.show(id)) return false;
       if (dock.where(id)?.kind === "grid") for (const edge of ["left", "right"] as const) dock.toggleDrawer(edge, false);
-      // dockview shows a panel brought forward in its group on the next animation frame, and a hidden
-      // field takes no focus. The panel sits where its group's last tab sat, so it is shown now.
-      const overlay = container.querySelector<HTMLElement>(`[data-dock-panel="${id}"]`)?.closest<HTMLElement>(".dv-render-overlay");
-      if (overlay && dock.api.getPanel(id)?.api.isVisible) {
-        overlay.style.visibility = "";
-        overlay.style.pointerEvents = "";
-      }
+      showNow(id);
       return true;
+    },
+    toggleAgreement: () => {
+      const open = toggleAgreementPanel(dock, inFront);
+      if (open) showNow("agreement");
+      return open;
     },
     addSheetView: (id, title, element, closed) => {
       const open = [...sheetViews.keys()].filter((k) => k !== id && dock.where(k) !== null);

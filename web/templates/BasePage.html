@@ -138,7 +138,8 @@
     .canvas-top { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 10; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
     /* agni issue 2001: the readout takes what width is left and truncates, and the controls sit in
        fixed slots with the step bar at the right edge, so a sheet whose name is long moves nothing. On
-       a narrow canvas the readout takes a row of its own, the same on every sheet. */
+       a narrow canvas the readout takes a row of its own, and the controls wrap below it. Their widths
+       do not depend on the readout, so they wrap the same way on every sheet. */
     .canvas-top { container-type: inline-size; }
     .canvas-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-areas: "readout controls agreement steps"; align-items: start; gap: 4px 8px; }
     .canvas-bar > #readout { grid-area: readout; justify-self: start; max-width: 100%; }
@@ -146,8 +147,14 @@
     .canvas-bar > #agreement { grid-area: agreement; }
     .canvas-bar > #steps { grid-area: steps; }
     @container (max-width: 760px) {
-      .canvas-bar { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "readout readout readout" "controls agreement steps"; }
-      .canvas-bar > #controls { justify-self: start; }
+      /* The ::before is an empty full-width item that breaks the row after the readout. The readout
+         stays as wide as its text, since it takes pointer events for its tooltip and a full-width box
+         would block clicks on the sheet under the whole row. */
+      .canvas-bar { display: flex; flex-wrap: wrap; align-items: flex-start; }
+      .canvas-bar::before { content: ""; order: 1; flex-basis: 100%; height: 0; }
+      .canvas-bar > #readout { order: 0; flex: 0 1 auto; }
+      .canvas-bar > #controls, .canvas-bar > #agreement, .canvas-bar > #steps { order: 2; }
+      .canvas-bar > #steps { margin-left: auto; }
     }
     #readout { padding: 4px 8px; background: rgba(255, 255, 255, 0.85); border: 1px solid #ccc; border-radius: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: auto; }
     .expect-caption { position: absolute; left: 8px; bottom: 8px; z-index: 10; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; pointer-events: none; display: none; }

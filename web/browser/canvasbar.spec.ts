@@ -54,6 +54,10 @@ describe("the canvas toolbar", () => {
         await setReadout(page, "sheet a — 1 primitives");
         const short = await boxes(page);
         const shortHeight = await page.locator("#readout").evaluate((el) => el.getBoundingClientRect().height);
+        // The readout takes pointer events for its tooltip, so its box must stay as wide as its text.
+        // A row-wide box blocked clicks on the sheet under it.
+        const shortWidth = await page.locator("#readout").evaluate((el) => el.getBoundingClientRect().width);
+        expect(shortWidth, "a short readout spans the bar").toBeLessThan(300);
         await setReadout(page, `sheet ${"a_long_hierarchical_sheet_identifier/".repeat(6)} — 12345 primitives, 67890 vertices`);
         expect(await boxes(page)).toBe(short);
         const longHeight = await page.locator("#readout").evaluate((el) => el.getBoundingClientRect().height);
