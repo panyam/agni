@@ -9,14 +9,14 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-11-30, at `9a22ddb8`.
+Last pruned 2026-12-01, at `1774e490`.
 
 ## At a glance
 
 **Mission #1708 is active**, to run agni check on a real board and trust every verdict, at 44 of
 50 tickets. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
 verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`. It last ran on 2026-11-30
-at `86ea77a6`, after PR 1995, with every audited verdict matching and no false positive. It audits
+at `86ea77a6`, after PR 1995, with every audited verdict matching and no false positive. Six PRs have merged since, so run it before picking the next #1708 ticket. It audits
 `check --verdicts` only, so a checklist item's outcome is outside it. It also
 holds the KiCad-mirrored rules to kicad-cli ERC and DRC (#1932). The oracles are
 `cmd/agni/testdata/verdict-audit/*.kicad.oracle`, and `hack/kicad_oracle.sh` regenerates them.
@@ -58,7 +58,10 @@ release.
   before it closes.
 - **Other missions.** #1611 (markup, starts at #1612 and #1613), and one whose first ticket
   writes the exercise: #1711 (#1715, which needs a datasheet PDF agni-samples
-  may carry). #1710 has its exercise now, at 6 of 16, next #134. PR 2007
+  may carry). #1710 has its exercise now, at 7 of 19, next #134. PR 2013 made a plane's
+  hole bridging linear (#2009), and #2014 holds the ear-clipping cost left over. #2010 packs a board's
+  layers on demand, in progress on `board/layers-on-demand-2010`, with each layer's chunk tagged by its
+  place in the pack order so drawing and picking stay as today. PR 2007
   fixed three of its tickets: rotated EDIF fields (#2002), the canvas toolbar (#2001) and the
   Agreement dock panel (#2003). The exercise has no EDIF oracle row, so it does not cover #2002.
 - **#1709 has its exercise** (PR 1993). `make exercise-rules` runs `examples/rule-authoring`'s three
