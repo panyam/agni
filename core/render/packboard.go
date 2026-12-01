@@ -84,12 +84,12 @@ func PackBoardLayers(b *geom.BoardGeometry, layers []string, opts ...Option) []*
 	return out
 }
 
-// boardChunk gathers one chunk's primitives and labels, and the runs that place them.
+// boardChunk gathers one chunk's primitives, the runs that place them, and its labels with their
+// numbers, which become its label runs.
 type boardChunk struct {
-	c         primCollector
-	labels    []boardLabel
-	runs      []*geom.PackedRun
-	labelRuns []*geom.PackedRun
+	c      primCollector
+	labels []boardLabel
+	runs   []*geom.PackedRun
 }
 
 type boardLabel struct {
@@ -139,11 +139,9 @@ func packBoard(b *geom.BoardGeometry, want map[string]bool, opts []Option) []*ge
 	// A footprint's pick area hides with its side's outer copper row.
 	pickChunk := map[uint8]string{}
 	for _, r := range strata.rows {
-		for _, g := range r.GetGroups() {
-			if g == uint32(groupBoardPickFront) || g == uint32(groupBoardPickBack) {
-				if _, ok := pickChunk[uint8(g)]; !ok {
-					pickChunk[uint8(g)] = r.GetName()
-				}
+		for _, g := range []uint8{groupBoardPickFront, groupBoardPickBack} {
+			if _, ok := pickChunk[g]; !ok && rowGroups[r.GetName()][g] {
+				pickChunk[g] = r.GetName()
 			}
 		}
 	}
