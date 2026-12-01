@@ -83,6 +83,7 @@ import { verdictItem } from "./document.js";
 import { defaultRenderMode } from "./rendercaps.js";
 import { baseName, noteOpen } from "@agni/web-shared/recents.js";
 import { brandName } from "./brand.js";
+import { writeReadout } from "./readout.js";
 
 // restoring is true while a URL is being replayed into the presenter (initial load or back/forward).
 // The presenter's location callback still fires then, and must not push a history entry for it.
@@ -1408,5 +1409,5 @@ void admitted()
   .catch((err) => {
     console.error(err);
     const readout = document.getElementById("readout");
-    if (readout) readout.textContent = `error: ${String(err)}`;
+    if (readout) writeReadout(readout, `error: ${String(err)}`);
   });

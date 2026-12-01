@@ -20,6 +20,7 @@ import { DrawProfile, pageEnv } from "./drawprofile.js";
 import { timingMode } from "./api.js";
 import { MeasureTool } from "./measuretool.js";
 import type { BoardMeasurer } from "./measure.js";
+import { writeReadout } from "./readout.js";
 
 // SurfaceMode is the renderer a surface draws in. Native draws the tool's own SVG into the SVG host,
 // so a surface sees it as "svg".
@@ -166,7 +167,7 @@ export class SheetSurface {
     const view = this.parts.markView;
     requestAnimationFrame(() => requestAnimationFrame(() => performance.mark(SHEET_DRAWN, { detail: { mode: "svg", view } })));
     if (this.parts.readout) {
-      this.parts.readout.textContent = `SVG — ${this.svg.stats().elements} elements`;
+      writeReadout(this.parts.readout, `SVG — ${this.svg.stats().elements} elements`);
       this.parts.readout.style.display = "";
     }
   }

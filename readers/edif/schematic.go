@@ -549,15 +549,16 @@ func sheetOf(p *node, src string, cellByID, libByID, viewByID, backRef map[strin
 		pl := placementOf(in, src, cellByID, libByID, viewByID, backRef)
 		// Suppose only back-annotation gives the ref-des. It keys the placement and draws nothing.
 		// The page gives it no position, and the tool that wrote the page printed no label there.
+		placed := pl.GetTransform().GetRotationDeg()
 		if in.Child("designator") != nil {
-			if f := refDesField(in, pl.RefDes, placementOrigin(pl), fgh); f != nil {
+			if f := refDesField(in, pl.RefDes, placementOrigin(pl), placed, fgh); f != nil {
 				pl.Fields = append(pl.Fields, f)
 			}
 		}
-		if f := cellNameField(in, pl.CellRef, fgh); f != nil {
+		if f := cellNameField(in, pl.CellRef, placed, fgh); f != nil {
 			pl.Fields = append(pl.Fields, f)
 		}
-		pl.Fields = append(pl.Fields, placedFields(in, fgh)...)
+		pl.Fields = append(pl.Fields, placedFields(in, placed, fgh)...)
 		sh.Placements = append(sh.Placements, pl)
 	}
 	for _, nn := range p.Children("net") {
@@ -637,7 +638,7 @@ func placementOf(in *node, src string, cellByID, libByID, viewByID, backRef map[
 // The authoring tool records a display origin for nearly every property. It marks most of them
 // (visible (false)) and draws only a few, typically Value. So hidden properties are skipped.
 // A missing textHeight inherits the overridden figureGroup's default (fgh).
-func placedFields(in *node, fgh map[string]int64) []*geom.Field {
+func placedFields(in *node, placed int32, fgh map[string]int64) []*geom.Field {
 	var out []*geom.Field
 	for _, p := range in.Children("property") {
 		id, disp := nameParts(p.Arg(1))
@@ -658,7 +659,7 @@ func placedFields(in *node, fgh map[string]int64) []*geom.Field {
 		if !labelVisible(d) {
 			continue
 		}
-		if f := fieldFromDisplay(name, atom(sd.Arg(1)), d, fgh); f != nil {
+		if f := fieldFromDisplay(name, atom(sd.Arg(1)), d, placed, fgh); f != nil {
 			out = append(out, f)
 		}
 	}
@@ -670,7 +671,12 @@ func placedFields(in *node, fgh map[string]int64) []*geom.Field {
 // inherits the overridden figureGroup's default. It returns nil when the display has no origin (an
 // unplaced value) or the source marks it hidden. placedFields, refDesField and cellNameField share
 // it, since each reads the same display grammar off a different parent.
-func fieldFromDisplay(name, value string, d *node, fgh map[string]int64) *geom.Field {
+//
+// An instance's display states its origin and angle on the sheet. A renderer draws a field at the
+// placement's rotation plus the field's own, as KiCad stores a field, so the Field's angle is the
+// display's minus placed, the placement's rotation. A renderer never mirrors a field, so mirroring
+// needs nothing here (agni issue 2002).
+func fieldFromDisplay(name, value string, d *node, placed int32, fgh map[string]int64) *geom.Field {
 	o := d.Child("origin")
 	if o == nil || !labelVisible(d) {
 		return nil
@@ -682,6 +688,7 @@ func fieldFromDisplay(name, value string, d *node, fgh map[string]int64) *geom.F
 	if or := d.Child("orientation"); or != nil {
 		f.RotationDeg = orientationDeg(atom(or.Arg(1)))
 	}
+	f.RotationDeg = ((f.RotationDeg-placed)%360 + 360) % 360
 	f.Height = displayHeight(d, fgh)
 	return f
 }
@@ -706,12 +713,12 @@ func displayHeight(d *node, fgh map[string]int64) int64 {
 // A display is authoritative when present, including its visibility flag, so a hidden designator
 // is still hidden and does not fall back. The fallback origin is only for a bare
 // (designator REF) with no display at all.
-func refDesField(in *node, refDes string, fallback *geom.Point, fgh map[string]int64) *geom.Field {
+func refDesField(in *node, refDes string, fallback *geom.Point, placed int32, fgh map[string]int64) *geom.Field {
 	if refDes == "" {
 		return nil
 	}
 	if d := in.Child("designator").Child("stringDisplay").Child("display"); d != nil {
-		return fieldFromDisplay("Reference", refDes, d, fgh)
+		return fieldFromDisplay("Reference", refDes, d, placed, fgh)
 	}
 	if fallback == nil {
 		return nil
@@ -727,7 +734,7 @@ func refDesField(in *node, refDes string, fallback *geom.Point, fgh map[string]i
 // Most instances mark it hidden. Honoring the visibility flag limits the field to the few parts
 // that a schematic captions by MPN. It returns nil for the common (cellRef NAME) form, which has no
 // display.
-func cellNameField(in *node, cellRef string, fgh map[string]int64) *geom.Field {
+func cellNameField(in *node, cellRef string, placed int32, fgh map[string]int64) *geom.Field {
 	cr := in.Child("viewRef").Child("cellRef")
 	if cr == nil {
 		return nil
@@ -745,7 +752,7 @@ func cellNameField(in *node, cellRef string, fgh map[string]int64) *geom.Field {
 	}
 	// The VALUE is the placement's resolved cell name, since the raw target may be an internal
 	// &id. Only the POSITION comes off this node.
-	return fieldFromDisplay("Cell", cellRef, d, fgh)
+	return fieldFromDisplay("Cell", cellRef, d, placed, fgh)
 }
 
 // placementOrigin is a placement's transform origin, or nil when it has none.
