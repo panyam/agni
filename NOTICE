@@ -17,3 +17,8 @@ with the board's footprints and copper around them, cut by tools/kicadcut, which
 artwork on the User layers and renames the board's nets to the cut schematic's.
 examples/cross-probe-project/boards/jetson-cut-odb/jetson-cut.odb.7z is that cut's board, exported
 by kicad-cli as an ODB++ job and packed by 7-Zip. All four are under the same copyright and licence.
+
+internal/geomath/earcut.go ports mapbox's earcut (https://github.com/mapbox/earcut) v3.2.4 to Go,
+and internal/geomath/testdata/earcut holds that release's test fixtures and expected.json,
+unchanged. Copyright (c) 2026, Mapbox, licensed under the ISC License, whose text is in
+internal/geomath/testdata/earcut/LICENSE and at the head of earcut.go.
