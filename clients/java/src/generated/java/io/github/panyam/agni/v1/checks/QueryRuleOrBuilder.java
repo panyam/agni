@@ -214,4 +214,140 @@ public interface QueryRuleOrBuilder extends
    */
   io.github.panyam.agni.v1.checks.ContextVarOrBuilder getContextVarsOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * domain declares the rule's considered set, a second goal whose rows are every subject the rule
+   * examined (agni issue 445). Without it the rule reports failures only and states no considered
+   * set. A domain with no witness is refused, since its passes would have nothing to say.
+   * </pre>
+   *
+   * <code>.agni.v1.checks.QueryDomain domain = 9 [json_name = "domain"];</code>
+   * @return Whether the domain field is set.
+   */
+  boolean hasDomain();
+  /**
+   * <pre>
+   * domain declares the rule's considered set, a second goal whose rows are every subject the rule
+   * examined (agni issue 445). Without it the rule reports failures only and states no considered
+   * set. A domain with no witness is refused, since its passes would have nothing to say.
+   * </pre>
+   *
+   * <code>.agni.v1.checks.QueryDomain domain = 9 [json_name = "domain"];</code>
+   * @return The domain.
+   */
+  io.github.panyam.agni.v1.checks.QueryDomain getDomain();
+  /**
+   * <pre>
+   * domain declares the rule's considered set, a second goal whose rows are every subject the rule
+   * examined (agni issue 445). Without it the rule reports failures only and states no considered
+   * set. A domain with no witness is refused, since its passes would have nothing to say.
+   * </pre>
+   *
+   * <code>.agni.v1.checks.QueryDomain domain = 9 [json_name = "domain"];</code>
+   */
+  io.github.panyam.agni.v1.checks.QueryDomainOrBuilder getDomainOrBuilder();
+
+  /**
+   * <pre>
+   * tuple_vars are further projected variables that join subject_var to form the verdict's subject
+   * tuple, in the rule's order. Empty for the ordinary one-subject rule.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.TupleVar tuple_vars = 10 [json_name = "tupleVars"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.checks.TupleVar> 
+      getTupleVarsList();
+  /**
+   * <pre>
+   * tuple_vars are further projected variables that join subject_var to form the verdict's subject
+   * tuple, in the rule's order. Empty for the ordinary one-subject rule.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.TupleVar tuple_vars = 10 [json_name = "tupleVars"];</code>
+   */
+  io.github.panyam.agni.v1.checks.TupleVar getTupleVars(int index);
+  /**
+   * <pre>
+   * tuple_vars are further projected variables that join subject_var to form the verdict's subject
+   * tuple, in the rule's order. Empty for the ordinary one-subject rule.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.TupleVar tuple_vars = 10 [json_name = "tupleVars"];</code>
+   */
+  int getTupleVarsCount();
+  /**
+   * <pre>
+   * tuple_vars are further projected variables that join subject_var to form the verdict's subject
+   * tuple, in the rule's order. Empty for the ordinary one-subject rule.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.TupleVar tuple_vars = 10 [json_name = "tupleVars"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.checks.TupleVarOrBuilder> 
+      getTupleVarsOrBuilderList();
+  /**
+   * <pre>
+   * tuple_vars are further projected variables that join subject_var to form the verdict's subject
+   * tuple, in the rule's order. Empty for the ordinary one-subject rule.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.TupleVar tuple_vars = 10 [json_name = "tupleVars"];</code>
+   */
+  io.github.panyam.agni.v1.checks.TupleVarOrBuilder getTupleVarsOrBuilder(
+      int index);
+
+  /**
+   * <pre>
+   * step_downs are the circuit shapes the rule declines to judge, in order (agni issue 1956). A
+   * subject one names answers not-considered with its reason, even when the query says it fails,
+   * and the first that names it gives the reason. They need a domain.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.QueryStepDown step_downs = 11 [json_name = "stepDowns"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.checks.QueryStepDown> 
+      getStepDownsList();
+  /**
+   * <pre>
+   * step_downs are the circuit shapes the rule declines to judge, in order (agni issue 1956). A
+   * subject one names answers not-considered with its reason, even when the query says it fails,
+   * and the first that names it gives the reason. They need a domain.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.QueryStepDown step_downs = 11 [json_name = "stepDowns"];</code>
+   */
+  io.github.panyam.agni.v1.checks.QueryStepDown getStepDowns(int index);
+  /**
+   * <pre>
+   * step_downs are the circuit shapes the rule declines to judge, in order (agni issue 1956). A
+   * subject one names answers not-considered with its reason, even when the query says it fails,
+   * and the first that names it gives the reason. They need a domain.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.QueryStepDown step_downs = 11 [json_name = "stepDowns"];</code>
+   */
+  int getStepDownsCount();
+  /**
+   * <pre>
+   * step_downs are the circuit shapes the rule declines to judge, in order (agni issue 1956). A
+   * subject one names answers not-considered with its reason, even when the query says it fails,
+   * and the first that names it gives the reason. They need a domain.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.QueryStepDown step_downs = 11 [json_name = "stepDowns"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.checks.QueryStepDownOrBuilder> 
+      getStepDownsOrBuilderList();
+  /**
+   * <pre>
+   * step_downs are the circuit shapes the rule declines to judge, in order (agni issue 1956). A
+   * subject one names answers not-considered with its reason, even when the query says it fails,
+   * and the first that names it gives the reason. They need a domain.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.checks.QueryStepDown step_downs = 11 [json_name = "stepDowns"];</code>
+   */
+  io.github.panyam.agni.v1.checks.QueryStepDownOrBuilder getStepDownsOrBuilder(
+      int index);
 }

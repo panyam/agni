@@ -229,6 +229,42 @@ message QueryRule {
   // subject_var already proves this authoring surface can say which projected variable plays which
   // part. This field generalizes it from one variable to a list, and does nothing more.
   repeated ContextVar context_vars = 8;
+  // domain declares the rule's considered set, a second goal whose rows are every subject the rule
+  // examined (agni issue 445). Without it the rule reports failures only and states no considered
+  // set. A domain with no witness is refused, since its passes would have nothing to say.
+  QueryDomain domain = 9;
+  // tuple_vars are further projected variables that join subject_var to form the verdict's subject
+  // tuple, in the rule's order. Empty for the ordinary one-subject rule.
+  repeated TupleVar tuple_vars = 10;
+  // step_downs are the circuit shapes the rule declines to judge, in order (agni issue 1956). A
+  // subject one names answers not-considered with its reason, even when the query says it fails,
+  // and the first that names it gives the reason. They need a domain.
+  repeated QueryStepDown step_downs = 11;
+}
+
+// QueryDomain is a query rule's considered set. query's rows must project the rule's subject, pin
+// and tuple variables. witness is a passing subject's statement, with each {var} replaced from its
+// domain row. evidence, when set, is a third goal whose rows name the entities that prove a pass,
+// through the rule's context_vars.
+message QueryDomain {
+  DatalogQuery query = 1;
+  string witness = 2;
+  DatalogQuery evidence = 3;
+}
+
+// TupleVar binds one projected variable to an element of the verdict's subject tuple. It is part of
+// what the verdict is, so it carries a kind and no role, unlike a ContextVar.
+message TupleVar {
+  string var = 1;
+  string kind = 2; // "net" | "component" | "pin" | "signal" | ...
+}
+
+// QueryStepDown is one circuit shape a query rule steps down on. query's rows name the subjects in
+// the shape, keyed as the domain's are, and reason is the not-considered verdict's reason, with each
+// {var} replaced from the step-down's row.
+message QueryStepDown {
+  DatalogQuery query = 1;
+  string reason = 2;
 }
 
 // ContextVar binds one projected datalog variable to a context entity on every finding the rule

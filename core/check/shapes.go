@@ -10,7 +10,7 @@ import (
 )
 
 // A circuit shape is a pattern a rule recognises and cannot settle from the netlist, so the rule
-// steps down with the shape's reason (build/circuit-shapes.md). These two are defined in Datalog,
+// steps down with the shape's reason (build/circuit-shapes.md). These are defined in Datalog,
 // in stdlib/lib/net.dl, and read here through DerivedRows (agni issue 1956). A project can call
 // the same members from its own queries.
 
@@ -18,7 +18,30 @@ import (
 const (
 	MemberConnectorsUnfitted = "net.connectors_unfitted"
 	MemberUnfittedStrapPair  = "net.unfitted_strap_pair"
+	MemberNothingToProtect   = "net.nothing_to_protect"
+	// MemberPullUpInternalConnector and MemberPullUpLonePart are PullUpOffBoard's two shapes.
+	MemberPullUpInternalConnector = "net.pullup_internal_connector"
+	MemberPullUpLonePart          = "net.pullup_lone_part"
 )
+
+// NothingToProtect reports whether a discharge into n can reach no part that it could damage (agni
+// issue 1913). It reads net.nothing_to_protect, which walks up to two crossings out across fitted
+// two-terminal passives, capacitors included, since a series AC-coupling capacitor passes a fast
+// edge. The walk stops at a rail or a bus-like net. Every fitted part it meets must be a passive, a
+// TVS or Zener clamp, or the one connector the walk allows. A USB-C shell tied to ground through a
+// capacitor and a resistor is one case, and a connector pin strapped to a rail by one resistor is
+// another. An IC, an LED, a part with no class and a second connector all count as damageable. It
+// returns ErrNoDerivedReader's error when no query engine is installed.
+func NothingToProtect(ctx context.Context, m Model, n *ir.Net) (bool, error) {
+	if n == nil {
+		return false, nil
+	}
+	by, err := derivedByFirst(ctx, m, MemberNothingToProtect)
+	if err != nil {
+		return false, fmt.Errorf("reading %s: %w", MemberNothingToProtect, err)
+	}
+	return len(by[n.GetName()]) > 0, nil
+}
 
 // UnfittedConnectors returns the exposed connectors on n, sorted, when every one of them is marked
 // do-not-populate, and nil when any is fitted or the net has none (agni issue 1912). A board can

@@ -52,9 +52,21 @@ type Def struct {
 	Witness string `yaml:"witness,omitempty"`
 	// Context names further projected variables, each shown on the finding as a context entity.
 	Context []Context `yaml:"context,omitempty"`
+	// StepDown lists the circuit shapes the rule declines to judge, in order (agni issue 1956). A
+	// subject a step-down's query names answers not-considered with its reason, even when the match
+	// says it fails, and the first step-down that names a subject gives its reason. It needs Domain.
+	StepDown []StepDown `yaml:"step_down,omitempty"`
 
 	// File is where the rule came from, for an error message. It is not read from the YAML.
 	File string `yaml:"-"`
+}
+
+// StepDown is one circuit shape a rule steps down on. When is a Datalog query whose rows name the
+// subjects in the shape. It sees the match's clauses, and it must project Subject, and Pin when
+// set. Reason is the not-considered verdict's reason, with {var} replaced from the When row.
+type StepDown struct {
+	When   string `yaml:"when"`
+	Reason string `yaml:"reason"`
 }
 
 // Context binds a projected variable to a context entity on every finding.
@@ -88,6 +100,13 @@ func Parse(b []byte, file string) (Def, error) {
 		return Def{}, fmt.Errorf("%s: rule %s declares a domain and no witness, so a passing subject would have nothing to say", file, d.Name)
 	case d.Domain == "" && d.Witness != "":
 		return Def{}, fmt.Errorf("%s: rule %s has a witness and no domain, and only a domain yields passing subjects", file, d.Name)
+	case len(d.StepDown) > 0 && d.Domain == "":
+		return Def{}, fmt.Errorf("%s: rule %s has a step_down and no domain, and a rule that states no considered set has nothing to step down from", file, d.Name)
+	}
+	for i, sd := range d.StepDown {
+		if strings.TrimSpace(sd.When) == "" || strings.TrimSpace(sd.Reason) == "" {
+			return Def{}, fmt.Errorf("%s: rule %s: step_down %d needs both when and reason", file, d.Name, i+1)
+		}
 	}
 	if !slices.Contains([]string{"", "error", "warning", "info"}, d.Severity) {
 		return Def{}, fmt.Errorf("%s: rule %s has severity %q, want error, warning or info", file, d.Name, d.Severity)
@@ -173,6 +192,16 @@ func Compile(d Def, reg *facts.Registry) (*check.Rule, error) {
 				fq.Rule.Reads = append(fq.Rule.Reads, r)
 			}
 		}
+	}
+	// A step-down sees the match's clauses too, so a project defines a shape once and both reads
+	// it. Its reads stay out of Reads, since a shape it cannot read only leaves a subject judged.
+	for i, sd := range d.StepDown {
+		sq, err := query.Parse(sd.When)
+		if err != nil {
+			return nil, fmt.Errorf("%s: step_down %d: %w", d.File, i+1, err)
+		}
+		sq.Rules = append(slices.Clone(q.Rules), sq.Rules...)
+		fq.StepDowns = append(fq.StepDowns, query.StepDown{Query: sq, Reason: sd.Reason})
 	}
 	r, err := query.RuleFromQuery(fq)
 	if err != nil {

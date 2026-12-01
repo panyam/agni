@@ -358,7 +358,81 @@ func FindingQueryProto(fq FindingQuery) *checkspb.QueryRule {
 		Message:     fq.Message,
 		ParamSymbol: fq.ParamSymbol,
 		ContextVars: contextVarProtos(fq.ContextVars),
+		Domain:      domainProto(fq.Domain),
+		TupleVars:   tupleVarProtos(fq.TupleVars),
+		StepDowns:   stepDownProtos(fq.StepDowns),
 	}
+}
+
+// FindingQueryFromProto decodes a rule's datalog body and every part of its row mapping, the domain,
+// tuple variables and step-downs included (agni issue 445). It leaves Rule and Vocabulary for the
+// caller to set. An error names the goal that did not decode.
+func FindingQueryFromProto(p *checkspb.QueryRule) (FindingQuery, error) {
+	q, err := QueryFromProto(p.GetQuery())
+	if err != nil {
+		return FindingQuery{}, err
+	}
+	fq := FindingQuery{
+		Query:       q,
+		Kind:        p.GetKind(),
+		SubjectVar:  p.GetSubjectVar(),
+		PinVar:      p.GetPinVar(),
+		Message:     p.GetMessage(),
+		ParamSymbol: p.GetParamSymbol(),
+		ContextVars: ContextVarsFromProto(p.GetContextVars()),
+	}
+	for _, tv := range p.GetTupleVars() {
+		fq.TupleVars = append(fq.TupleVars, TupleVar{Var: tv.GetVar(), Kind: tv.GetKind()})
+	}
+	if d := p.GetDomain(); d != nil {
+		dq, err := QueryFromProto(d.GetQuery())
+		if err != nil {
+			return FindingQuery{}, fmt.Errorf("domain: %w", err)
+		}
+		fq.Domain = &Domain{Query: dq, Witness: d.GetWitness()}
+		if d.GetEvidence() != nil {
+			eq, err := QueryFromProto(d.GetEvidence())
+			if err != nil {
+				return FindingQuery{}, fmt.Errorf("domain evidence: %w", err)
+			}
+			fq.Domain.Evidence = &eq
+		}
+	}
+	for i, sd := range p.GetStepDowns() {
+		sq, err := QueryFromProto(sd.GetQuery())
+		if err != nil {
+			return FindingQuery{}, fmt.Errorf("step-down %d: %w", i+1, err)
+		}
+		fq.StepDowns = append(fq.StepDowns, StepDown{Query: sq, Reason: sd.GetReason()})
+	}
+	return fq, nil
+}
+
+func domainProto(d *Domain) *checkspb.QueryDomain {
+	if d == nil {
+		return nil
+	}
+	out := &checkspb.QueryDomain{Query: QueryProto(d.Query), Witness: d.Witness}
+	if d.Evidence != nil {
+		out.Evidence = QueryProto(*d.Evidence)
+	}
+	return out
+}
+
+func tupleVarProtos(tvs []TupleVar) []*checkspb.TupleVar {
+	var out []*checkspb.TupleVar
+	for _, tv := range tvs {
+		out = append(out, &checkspb.TupleVar{Var: tv.Var, Kind: tv.Kind})
+	}
+	return out
+}
+
+func stepDownProtos(sds []StepDown) []*checkspb.QueryStepDown {
+	var out []*checkspb.QueryStepDown
+	for _, sd := range sds {
+		out = append(out, &checkspb.QueryStepDown{Query: QueryProto(sd.Query), Reason: sd.Reason})
+	}
+	return out
 }
 
 // contextVarProtos encodes a rule's context-variable bindings, preserving the author's order.

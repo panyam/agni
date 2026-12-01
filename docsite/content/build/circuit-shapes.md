@@ -10,8 +10,8 @@ knows. On a match most rules answer not-considered, and the reason names the par
 A few rules leave the net out of their scope instead. No rule turns a match into a pass.
 
 The verdict audit on Glasgow revC3 and Jetson's baseboard added the shapes below (mission #1708).
-Each has a Go helper a rule calls. Two of them are defined in Datalog, as members of
-`stdlib/lib/net.dl`, and their Go helpers read the member (agni issue 1956). The other four are still
+Each has a Go helper a rule calls. Four of them are defined in Datalog, as members of
+`stdlib/lib/net.dl`, and their Go helpers read the member (agni issue 1956). The other two are still
 written in Go over `check.Model`. A rule's declarative twin reads the same answer through a Spec fact
 or a registered function, so the Go rule and its twin cannot disagree on a shape. The
 [rules and checks](../../architecture/rules-and-checks/#a-rule-steps-down-on-a-shape-it-recognises)
@@ -38,9 +38,10 @@ judge.
 ## Nothing a discharge can damage
 
 `check.NothingToProtect` matches a connector net whose discharge reaches no part it could damage
-(agni issue 1913). It walks `ProtectionReachHops`, two hops, across fitted two-terminal passives,
-capacitors included, since a series AC-coupling capacitor passes a fast edge. The walk stops at a
-rail, a ground or a bus-like net. The shape holds when every fitted part on the walk is a passive, a
+(agni issue 1913). It reads the library member `net.nothing_to_protect`, which walks two hops with
+`graph.closure` across fitted two-terminal passives, capacitors included, since a series
+AC-coupling capacitor passes a fast edge. The walk stops at a supply rail, a ground or a bus-like
+net. The shape holds when every fitted part on the walk is a passive, a
 TVS or Zener clamp, or the net's one exposed connector.
 
 Glasgow's USB-C shell `/SHLD` goes to ground through C13 and R3, and its `/CC1` and `/CC2` go to
@@ -59,8 +60,9 @@ rate-select pin `Net-(J12-RS0)` meets only R188, 1k to +3V3.
 ## A bus line this board cannot judge
 
 `check.PullUpOffBoard` matches an I2C line with no pull-up that the board alone cannot judge (agni
-issue 1911). `i2c-pull-up` asks it only after `check.PullUpVerdict` fails. It reads the net and every
-net joined to it through a zero-ohm link, since a 0 Ohm link splits a net in the netlist and not in
+issue 1911). `i2c-pull-up` asks it only after `check.PullUpVerdict` fails. It reads the library
+members `net.pullup_internal_connector` and `net.pullup_lone_part`, which read the net and every net
+`net.joined` joins to it through a zero-ohm link, since a 0 Ohm link splits a net in the netlist and not in
 the circuit. Two cases match.
 
 - **A line that leaves through an internal connector.** Jetson's `/Expansion connector/I2C7.SCL`
@@ -157,6 +159,8 @@ only base relations whose Go twin decides the same thing. `net.supply_rail` and
 `component.exposed_connector` were added for that reason, since `net.rail` and
 `component.class(?j, "connector")` are wider than `Model.IsRailNet` and `Model.ExposedConnector`.
 
-A project can define a shape in its own `lib/` and query it. A project rule cannot yet step down on
-a shape and print not-considered with its reason, since a Datalog rule reports failures only. Agni
-issue 1956 tracks that, with the walks behind `NothingToProtect` and `PullUpOffBoard`.
+A project defines a shape in its own `lib/`, or in the clauses of a rule file, and a project rule
+steps down on it with `step_down` (agni issue 1956). The subjects it names answer not-considered
+with its reason, and `agni check --verdicts` prints that reason. [Stepping down on a
+shape](../check-rule/#stepping-down-on-a-shape) has the worked example, and
+`examples/rule-authoring/rules/rail-test-point.yaml` runs it in `make exercise-rules`.

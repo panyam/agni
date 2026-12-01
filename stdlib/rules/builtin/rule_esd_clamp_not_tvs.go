@@ -51,6 +51,7 @@ func esdClampNotTVSVerdicts(ctx context.Context, m check.Model) []check.Verdict 
 		rated, ratedWitness := check.ICESDCredit(m, n)
 		zener := check.ReachableOfClass(m, n, check.ClassZener)
 		unfitted, uerr := check.UnfittedConnectors(ctx, m, n)
+		nothing, nerr := check.NothingToProtect(ctx, m, n)
 		switch {
 		case uerr != nil:
 			v.Outcome = check.Inconclusive
@@ -69,7 +70,10 @@ func esdClampNotTVSVerdicts(ctx context.Context, m check.Model) []check.Verdict 
 			v.Outcome = check.Pass
 			v.Witness = ratedWitness
 			v.Context = compContext(rated, "ESD-rated part")
-		case zener != "" && check.NothingToProtect(m, n):
+		case zener != "" && nerr != nil:
+			v.Outcome = check.Inconclusive
+			v.Reason = nerr.Error()
+		case zener != "" && nothing:
 			v.Outcome = check.NotConsidered
 			v.Reason = check.NothingToProtectReason
 		case zener != "":

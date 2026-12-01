@@ -54,6 +54,7 @@ func esdProtectionVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 		rated, ratedWitness := check.ICESDCredit(m, n)
 		zener := check.ReachableOfClass(m, n, check.ClassZener)
 		unfitted, uerr := check.UnfittedConnectors(ctx, m, n)
+		nothing, nerr := check.NothingToProtect(ctx, m, n)
 		switch {
 		case check.Unpopulated(m, n):
 			v.Outcome = check.NotConsidered
@@ -81,7 +82,10 @@ func esdProtectionVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 			v.Outcome = check.NotConsidered
 			v.Reason = "the net is clamped by Zener " + zener + " rather than left bare, which esd-clamp-not-tvs characterises rather than this rule"
 			v.Context = compContext(zener, "Zener clamp in reach")
-		case check.NothingToProtect(m, n):
+		case nerr != nil:
+			v.Outcome = check.Inconclusive
+			v.Reason = nerr.Error()
+		case nothing:
 			v.Outcome = check.NotConsidered
 			v.Reason = check.NothingToProtectReason
 		default:

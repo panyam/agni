@@ -117,6 +117,21 @@ public final class RuledefProto extends com.google.protobuf.GeneratedFile {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_checks_QueryRule_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_checks_QueryDomain_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_checks_QueryDomain_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_checks_TupleVar_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_checks_TupleVar_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_checks_QueryStepDown_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_checks_QueryStepDown_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_agni_v1_checks_ContextVar_descriptor;
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -288,7 +303,7 @@ public final class RuledefProto extends com.google.protobuf.GeneratedFile {
       "1.checks.SpecTermR\001t\022\030\n\007pattern\030\002 \001(\tR\007p" +
       "attern\"R\n\014SpecExistsIn\022\022\n\004over\030\001 \001(\tR\004ov" +
       "er\022.\n\005where\030\002 \001(\0132\030.agni.v1.checks.SpecE" +
-      "xprR\005where\"\267\002\n\tQueryRule\022,\n\004meta\030\001 \001(\0132\030" +
+      "xprR\005where\"\343\003\n\tQueryRule\022,\n\004meta\030\001 \001(\0132\030" +
       ".agni.v1.checks.RuleMetaR\004meta\0222\n\005query\030" +
       "\002 \001(\0132\034.agni.v1.checks.DatalogQueryR\005que" +
       "ry\022\022\n\004kind\030\003 \001(\tR\004kind\022\037\n\013subject_var\030\004 " +
@@ -296,90 +311,102 @@ public final class RuledefProto extends com.google.protobuf.GeneratedFile {
       "\022\030\n\007message\030\006 \001(\tR\007message\022!\n\014param_symb" +
       "ol\030\007 \001(\tR\013paramSymbol\022=\n\014context_vars\030\010 " +
       "\003(\0132\032.agni.v1.checks.ContextVarR\013context" +
-      "Vars\"F\n\nContextVar\022\020\n\003var\030\001 \001(\tR\003var\022\022\n\004" +
-      "kind\030\002 \001(\tR\004kind\022\022\n\004role\030\003 \001(\tR\004role\"\372\002\n" +
-      "\014DatalogQuery\0221\n\005rules\030\001 \003(\0132\033.agni.v1.c" +
-      "hecks.DatalogRuleR\005rules\022/\n\004goal\030\002 \001(\0132\033" +
-      ".agni.v1.checks.DatalogBodyR\004goal\0223\n\006sel" +
-      "ect\030\003 \003(\0132\033.agni.v1.checks.DatalogTermR\006" +
-      "select\0226\n\006having\030\004 \003(\0132\036.agni.v1.checks." +
-      "DatalogCompareR\006having\0227\n\010order_by\030\005 \003(\013" +
-      "2\034.agni.v1.checks.DatalogOrderR\007orderBy\022" +
-      "2\n\005after\030\006 \003(\0132\034.agni.v1.checks.DatalogV" +
-      "alueR\005after\022\024\n\005limit\030\007 \001(\005R\005limit\022\026\n\006off" +
-      "set\030\010 \001(\005R\006offset\"S\n\014DatalogOrder\022/\n\004ter" +
-      "m\030\001 \001(\0132\033.agni.v1.checks.DatalogTermR\004te" +
-      "rm\022\022\n\004desc\030\002 \001(\010R\004desc\"\302\001\n\013DatalogRule\022/" +
-      "\n\004head\030\001 \001(\0132\033.agni.v1.checks.DatalogAto" +
-      "mR\004head\022/\n\004body\030\002 \001(\0132\033.agni.v1.checks.D" +
-      "atalogBodyR\004body\022\022\n\004hops\030\003 \001(\005R\004hops\022=\n\n" +
-      "head_types\030\004 \003(\0132\036.agni.v1.checks.Datalo" +
-      "gArgTypeR\theadTypes\"\227\001\n\016DatalogArgType\022\022" +
-      "\n\004kind\030\001 \001(\tR\004kind\022\033\n\tkind_from\030\002 \001(\tR\010k" +
-      "indFrom\022\024\n\005owner\030\003 \001(\tR\005owner\022\022\n\004type\030\004 " +
-      "\001(\tR\004type\022\022\n\004unit\030\005 \001(\tR\004unit\022\026\n\006domain\030" +
-      "\006 \003(\tR\006domain\"I\n\013DatalogBody\022:\n\010literals" +
-      "\030\001 \003(\0132\036.agni.v1.checks.DatalogLiteralR\010" +
-      "literals\"\244\002\n\016DatalogLiteral\022/\n\003pos\030\001 \001(\013" +
-      "2\033.agni.v1.checks.DatalogAtomH\000R\003pos\022/\n\003" +
-      "neg\030\002 \001(\0132\033.agni.v1.checks.DatalogAtomH\000" +
-      "R\003neg\022:\n\007compare\030\003 \001(\0132\036.agni.v1.checks." +
-      "DatalogCompareH\000R\007compare\0228\n\003agg\030\004 \001(\0132$" +
-      ".agni.v1.checks.DatalogBodyAggregateH\000R\003" +
-      "agg\022/\n\003opt\030\005 \001(\0132\033.agni.v1.checks.Datalo" +
-      "gBodyH\000R\003optB\t\n\007literal\"\223\001\n\024DatalogBodyA" +
-      "ggregate\022\026\n\006result\030\001 \001(\tR\006result\0222\n\003agg\030" +
-      "\002 \001(\0132 .agni.v1.checks.DatalogAggregateR" +
-      "\003agg\022/\n\004body\030\003 \001(\0132\033.agni.v1.checks.Data" +
-      "logBodyR\004body\"n\n\013DatalogAtom\022\032\n\010relation" +
-      "\030\001 \001(\tR\010relation\022/\n\004args\030\002 \003(\0132\033.agni.v1" +
-      ".checks.DatalogTermR\004args\022\022\n\004fact\030\003 \001(\tR" +
-      "\004fact\"\204\001\n\016DatalogCompare\022/\n\004left\030\001 \001(\0132\033" +
-      ".agni.v1.checks.DatalogTermR\004left\022\016\n\002op\030" +
-      "\002 \001(\tR\002op\0221\n\005right\030\003 \001(\0132\033.agni.v1.check" +
-      "s.DatalogTermR\005right\"\316\001\n\013DatalogTerm\022\022\n\003" +
-      "var\030\001 \001(\tH\000R\003var\022:\n\010constant\030\002 \001(\0132\034.agn" +
-      "i.v1.checks.DatalogValueH\000R\010constant\0224\n\003" +
-      "agg\030\003 \001(\0132 .agni.v1.checks.DatalogAggreg" +
-      "ateH\000R\003agg\0221\n\004expr\030\004 \001(\0132\033.agni.v1.check" +
-      "s.DatalogExprH\000R\004exprB\006\n\004term\"b\n\013Datalog" +
-      "Expr\022\016\n\002op\030\001 \001(\tR\002op\022\022\n\004func\030\002 \001(\tR\004func" +
-      "\022/\n\004args\030\003 \003(\0132\033.agni.v1.checks.DatalogT" +
-      "ermR\004args\"p\n\014DatalogValue\022\014\n\001s\030\001 \001(\tR\001s\022" +
-      "\025\n\003num\030\002 \001(\001H\000R\003num\210\001\001\022\026\n\006absent\030\003 \001(\010R\006" +
-      "absent\022\033\n\tbase_unit\030\004 \001(\tR\010baseUnitB\006\n\004_" +
-      "num\"T\n\020DatalogAggregate\022\022\n\004func\030\001 \001(\tR\004f" +
-      "unc\022\020\n\003var\030\002 \001(\tR\003var\022\032\n\010distinct\030\003 \001(\010R" +
-      "\010distinct\"\345\002\n\nProfileDef\022\022\n\004name\030\001 \001(\tR\004" +
-      "name\0227\n\007signals\030\002 \003(\0132\035.agni.v1.checks.P" +
-      "rofileSignalR\007signals\022F\n\014requirements\030\005 " +
-      "\003(\0132\".agni.v1.checks.ProfileRequirementR" +
-      "\014requirements\022/\n\004host\030\007 \001(\0132\033.agni.v1.ch" +
-      "ecks.ProfileHostR\004host\022\032\n\010instance\030\010 \001(\t" +
-      "R\010instance\0229\n\010excludes\030\t \003(\0132\035.agni.v1.c" +
-      "hecks.ProfileSignalR\010excludesJ\004\010\003\020\004J\004\010\004\020" +
-      "\005J\004\010\006\020\007R\rhost_attr_keyR\rhost_attr_valR\nh" +
-      "ost_class\"M\n\013ProfileHost\022\022\n\004attr\030\001 \001(\tR\004" +
-      "attr\022\024\n\005value\030\002 \001(\tR\005value\022\024\n\005class\030\003 \001(" +
-      "\tR\005class\"\267\001\n\020ProfileNamingMap\022\032\n\010overrid" +
-      "e\030\001 \001(\tR\010override\022J\n\010suffixes\030\002 \003(\0132..ag" +
-      "ni.v1.checks.ProfileNamingMap.SuffixesEn" +
-      "tryR\010suffixes\032;\n\rSuffixesEntry\022\020\n\003key\030\001 " +
-      "\001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"\255\001\n\rP" +
-      "rofileSignal\022\022\n\004name\030\001 \001(\tR\004name\022\026\n\006pref" +
-      "ix\030\002 \001(\tR\006prefix\022\026\n\006suffix\030\003 \001(\tR\006suffix" +
-      "\022\022\n\004glob\030\004 \001(\tR\004glob\022\024\n\005regex\030\005 \001(\tR\005reg" +
-      "ex\022\026\n\006pullup\030\006 \001(\010R\006pullup\022\026\n\006anchor\030\007 \001" +
-      "(\010R\006anchor\"\253\001\n\022ProfileRequirement\022\022\n\004typ" +
-      "e\030\001 \001(\tR\004type\022F\n\006params\030\002 \003(\0132..agni.v1." +
-      "checks.ProfileRequirement.ParamsEntryR\006p" +
-      "arams\0329\n\013ParamsEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024" +
-      "\n\005value\030\002 \001(\tR\005value:\0028\001B\267\001\n\037io.github.p" +
-      "anyam.agni.v1.checksB\014RuledefProtoP\001Z,gi" +
-      "thub.com/panyam/agni/gen/go/agni/v1/chec" +
-      "ks\242\002\003AVC\252\002\016Agni.V1.Checks\312\002\016Agni\\V1\\Chec" +
-      "ks\342\002\032Agni\\V1\\Checks\\GPBMetadata\352\002\020Agni::" +
-      "V1::Checksb\006proto3"
+      "Vars\0223\n\006domain\030\t \001(\0132\033.agni.v1.checks.Qu" +
+      "eryDomainR\006domain\0227\n\ntuple_vars\030\n \003(\0132\030." +
+      "agni.v1.checks.TupleVarR\ttupleVars\022<\n\nst" +
+      "ep_downs\030\013 \003(\0132\035.agni.v1.checks.QuerySte" +
+      "pDownR\tstepDowns\"\225\001\n\013QueryDomain\0222\n\005quer" +
+      "y\030\001 \001(\0132\034.agni.v1.checks.DatalogQueryR\005q" +
+      "uery\022\030\n\007witness\030\002 \001(\tR\007witness\0228\n\010eviden" +
+      "ce\030\003 \001(\0132\034.agni.v1.checks.DatalogQueryR\010" +
+      "evidence\"0\n\010TupleVar\022\020\n\003var\030\001 \001(\tR\003var\022\022" +
+      "\n\004kind\030\002 \001(\tR\004kind\"[\n\rQueryStepDown\0222\n\005q" +
+      "uery\030\001 \001(\0132\034.agni.v1.checks.DatalogQuery" +
+      "R\005query\022\026\n\006reason\030\002 \001(\tR\006reason\"F\n\nConte" +
+      "xtVar\022\020\n\003var\030\001 \001(\tR\003var\022\022\n\004kind\030\002 \001(\tR\004k" +
+      "ind\022\022\n\004role\030\003 \001(\tR\004role\"\372\002\n\014DatalogQuery" +
+      "\0221\n\005rules\030\001 \003(\0132\033.agni.v1.checks.Datalog" +
+      "RuleR\005rules\022/\n\004goal\030\002 \001(\0132\033.agni.v1.chec" +
+      "ks.DatalogBodyR\004goal\0223\n\006select\030\003 \003(\0132\033.a" +
+      "gni.v1.checks.DatalogTermR\006select\0226\n\006hav" +
+      "ing\030\004 \003(\0132\036.agni.v1.checks.DatalogCompar" +
+      "eR\006having\0227\n\010order_by\030\005 \003(\0132\034.agni.v1.ch" +
+      "ecks.DatalogOrderR\007orderBy\0222\n\005after\030\006 \003(" +
+      "\0132\034.agni.v1.checks.DatalogValueR\005after\022\024" +
+      "\n\005limit\030\007 \001(\005R\005limit\022\026\n\006offset\030\010 \001(\005R\006of" +
+      "fset\"S\n\014DatalogOrder\022/\n\004term\030\001 \001(\0132\033.agn" +
+      "i.v1.checks.DatalogTermR\004term\022\022\n\004desc\030\002 " +
+      "\001(\010R\004desc\"\302\001\n\013DatalogRule\022/\n\004head\030\001 \001(\0132" +
+      "\033.agni.v1.checks.DatalogAtomR\004head\022/\n\004bo" +
+      "dy\030\002 \001(\0132\033.agni.v1.checks.DatalogBodyR\004b" +
+      "ody\022\022\n\004hops\030\003 \001(\005R\004hops\022=\n\nhead_types\030\004 " +
+      "\003(\0132\036.agni.v1.checks.DatalogArgTypeR\thea" +
+      "dTypes\"\227\001\n\016DatalogArgType\022\022\n\004kind\030\001 \001(\tR" +
+      "\004kind\022\033\n\tkind_from\030\002 \001(\tR\010kindFrom\022\024\n\005ow" +
+      "ner\030\003 \001(\tR\005owner\022\022\n\004type\030\004 \001(\tR\004type\022\022\n\004" +
+      "unit\030\005 \001(\tR\004unit\022\026\n\006domain\030\006 \003(\tR\006domain" +
+      "\"I\n\013DatalogBody\022:\n\010literals\030\001 \003(\0132\036.agni" +
+      ".v1.checks.DatalogLiteralR\010literals\"\244\002\n\016" +
+      "DatalogLiteral\022/\n\003pos\030\001 \001(\0132\033.agni.v1.ch" +
+      "ecks.DatalogAtomH\000R\003pos\022/\n\003neg\030\002 \001(\0132\033.a" +
+      "gni.v1.checks.DatalogAtomH\000R\003neg\022:\n\007comp" +
+      "are\030\003 \001(\0132\036.agni.v1.checks.DatalogCompar" +
+      "eH\000R\007compare\0228\n\003agg\030\004 \001(\0132$.agni.v1.chec" +
+      "ks.DatalogBodyAggregateH\000R\003agg\022/\n\003opt\030\005 " +
+      "\001(\0132\033.agni.v1.checks.DatalogBodyH\000R\003optB" +
+      "\t\n\007literal\"\223\001\n\024DatalogBodyAggregate\022\026\n\006r" +
+      "esult\030\001 \001(\tR\006result\0222\n\003agg\030\002 \001(\0132 .agni." +
+      "v1.checks.DatalogAggregateR\003agg\022/\n\004body\030" +
+      "\003 \001(\0132\033.agni.v1.checks.DatalogBodyR\004body" +
+      "\"n\n\013DatalogAtom\022\032\n\010relation\030\001 \001(\tR\010relat" +
+      "ion\022/\n\004args\030\002 \003(\0132\033.agni.v1.checks.Datal" +
+      "ogTermR\004args\022\022\n\004fact\030\003 \001(\tR\004fact\"\204\001\n\016Dat" +
+      "alogCompare\022/\n\004left\030\001 \001(\0132\033.agni.v1.chec" +
+      "ks.DatalogTermR\004left\022\016\n\002op\030\002 \001(\tR\002op\0221\n\005" +
+      "right\030\003 \001(\0132\033.agni.v1.checks.DatalogTerm" +
+      "R\005right\"\316\001\n\013DatalogTerm\022\022\n\003var\030\001 \001(\tH\000R\003" +
+      "var\022:\n\010constant\030\002 \001(\0132\034.agni.v1.checks.D" +
+      "atalogValueH\000R\010constant\0224\n\003agg\030\003 \001(\0132 .a" +
+      "gni.v1.checks.DatalogAggregateH\000R\003agg\0221\n" +
+      "\004expr\030\004 \001(\0132\033.agni.v1.checks.DatalogExpr" +
+      "H\000R\004exprB\006\n\004term\"b\n\013DatalogExpr\022\016\n\002op\030\001 " +
+      "\001(\tR\002op\022\022\n\004func\030\002 \001(\tR\004func\022/\n\004args\030\003 \003(" +
+      "\0132\033.agni.v1.checks.DatalogTermR\004args\"p\n\014" +
+      "DatalogValue\022\014\n\001s\030\001 \001(\tR\001s\022\025\n\003num\030\002 \001(\001H" +
+      "\000R\003num\210\001\001\022\026\n\006absent\030\003 \001(\010R\006absent\022\033\n\tbas" +
+      "e_unit\030\004 \001(\tR\010baseUnitB\006\n\004_num\"T\n\020Datalo" +
+      "gAggregate\022\022\n\004func\030\001 \001(\tR\004func\022\020\n\003var\030\002 " +
+      "\001(\tR\003var\022\032\n\010distinct\030\003 \001(\010R\010distinct\"\345\002\n" +
+      "\nProfileDef\022\022\n\004name\030\001 \001(\tR\004name\0227\n\007signa" +
+      "ls\030\002 \003(\0132\035.agni.v1.checks.ProfileSignalR" +
+      "\007signals\022F\n\014requirements\030\005 \003(\0132\".agni.v1" +
+      ".checks.ProfileRequirementR\014requirements" +
+      "\022/\n\004host\030\007 \001(\0132\033.agni.v1.checks.ProfileH" +
+      "ostR\004host\022\032\n\010instance\030\010 \001(\tR\010instance\0229\n" +
+      "\010excludes\030\t \003(\0132\035.agni.v1.checks.Profile" +
+      "SignalR\010excludesJ\004\010\003\020\004J\004\010\004\020\005J\004\010\006\020\007R\rhost" +
+      "_attr_keyR\rhost_attr_valR\nhost_class\"M\n\013" +
+      "ProfileHost\022\022\n\004attr\030\001 \001(\tR\004attr\022\024\n\005value" +
+      "\030\002 \001(\tR\005value\022\024\n\005class\030\003 \001(\tR\005class\"\267\001\n\020" +
+      "ProfileNamingMap\022\032\n\010override\030\001 \001(\tR\010over" +
+      "ride\022J\n\010suffixes\030\002 \003(\0132..agni.v1.checks." +
+      "ProfileNamingMap.SuffixesEntryR\010suffixes" +
+      "\032;\n\rSuffixesEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005v" +
+      "alue\030\002 \001(\tR\005value:\0028\001\"\255\001\n\rProfileSignal\022" +
+      "\022\n\004name\030\001 \001(\tR\004name\022\026\n\006prefix\030\002 \001(\tR\006pre" +
+      "fix\022\026\n\006suffix\030\003 \001(\tR\006suffix\022\022\n\004glob\030\004 \001(" +
+      "\tR\004glob\022\024\n\005regex\030\005 \001(\tR\005regex\022\026\n\006pullup\030" +
+      "\006 \001(\010R\006pullup\022\026\n\006anchor\030\007 \001(\010R\006anchor\"\253\001" +
+      "\n\022ProfileRequirement\022\022\n\004type\030\001 \001(\tR\004type" +
+      "\022F\n\006params\030\002 \003(\0132..agni.v1.checks.Profil" +
+      "eRequirement.ParamsEntryR\006params\0329\n\013Para" +
+      "msEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\t" +
+      "R\005value:\0028\001B\267\001\n\037io.github.panyam.agni.v1" +
+      ".checksB\014RuledefProtoP\001Z,github.com/pany" +
+      "am/agni/gen/go/agni/v1/checks\242\002\003AVC\252\002\016Ag" +
+      "ni.V1.Checks\312\002\016Agni\\V1\\Checks\342\002\032Agni\\V1\\" +
+      "Checks\\GPBMetadata\352\002\020Agni::V1::Checksb\006p" +
+      "roto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -492,105 +519,123 @@ public final class RuledefProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_checks_QueryRule_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_QueryRule_descriptor,
-        new java.lang.String[] { "Meta", "Query", "Kind", "SubjectVar", "PinVar", "Message", "ParamSymbol", "ContextVars", });
-    internal_static_agni_v1_checks_ContextVar_descriptor =
+        new java.lang.String[] { "Meta", "Query", "Kind", "SubjectVar", "PinVar", "Message", "ParamSymbol", "ContextVars", "Domain", "TupleVars", "StepDowns", });
+    internal_static_agni_v1_checks_QueryDomain_descriptor =
       getDescriptor().getMessageType(16);
+    internal_static_agni_v1_checks_QueryDomain_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_checks_QueryDomain_descriptor,
+        new java.lang.String[] { "Query", "Witness", "Evidence", });
+    internal_static_agni_v1_checks_TupleVar_descriptor =
+      getDescriptor().getMessageType(17);
+    internal_static_agni_v1_checks_TupleVar_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_checks_TupleVar_descriptor,
+        new java.lang.String[] { "Var", "Kind", });
+    internal_static_agni_v1_checks_QueryStepDown_descriptor =
+      getDescriptor().getMessageType(18);
+    internal_static_agni_v1_checks_QueryStepDown_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_checks_QueryStepDown_descriptor,
+        new java.lang.String[] { "Query", "Reason", });
+    internal_static_agni_v1_checks_ContextVar_descriptor =
+      getDescriptor().getMessageType(19);
     internal_static_agni_v1_checks_ContextVar_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_ContextVar_descriptor,
         new java.lang.String[] { "Var", "Kind", "Role", });
     internal_static_agni_v1_checks_DatalogQuery_descriptor =
-      getDescriptor().getMessageType(17);
+      getDescriptor().getMessageType(20);
     internal_static_agni_v1_checks_DatalogQuery_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_DatalogQuery_descriptor,
         new java.lang.String[] { "Rules", "Goal", "Select", "Having", "OrderBy", "After", "Limit", "Offset", });
     internal_static_agni_v1_checks_DatalogOrder_descriptor =
-      getDescriptor().getMessageType(18);
+      getDescriptor().getMessageType(21);
     internal_static_agni_v1_checks_DatalogOrder_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_DatalogOrder_descriptor,
         new java.lang.String[] { "Term", "Desc", });
     internal_static_agni_v1_checks_DatalogRule_descriptor =
-      getDescriptor().getMessageType(19);
+      getDescriptor().getMessageType(22);
     internal_static_agni_v1_checks_DatalogRule_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_DatalogRule_descriptor,
         new java.lang.String[] { "Head", "Body", "Hops", "HeadTypes", });
     internal_static_agni_v1_checks_DatalogArgType_descriptor =
-      getDescriptor().getMessageType(20);
+      getDescriptor().getMessageType(23);
     internal_static_agni_v1_checks_DatalogArgType_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_DatalogArgType_descriptor,
         new java.lang.String[] { "Kind", "KindFrom", "Owner", "Type", "Unit", "Domain", });
     internal_static_agni_v1_checks_DatalogBody_descriptor =
-      getDescriptor().getMessageType(21);
+      getDescriptor().getMessageType(24);
     internal_static_agni_v1_checks_DatalogBody_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_DatalogBody_descriptor,
         new java.lang.String[] { "Literals", });
     internal_static_agni_v1_checks_DatalogLiteral_descriptor =
-      getDescriptor().getMessageType(22);
+      getDescriptor().getMessageType(25);
     internal_static_agni_v1_checks_DatalogLiteral_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_DatalogLiteral_descriptor,
         new java.lang.String[] { "Pos", "Neg", "Compare", "Agg", "Opt", "Literal", });
     internal_static_agni_v1_checks_DatalogBodyAggregate_descriptor =
-      getDescriptor().getMessageType(23);
+      getDescriptor().getMessageType(26);
     internal_static_agni_v1_checks_DatalogBodyAggregate_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_DatalogBodyAggregate_descriptor,
         new java.lang.String[] { "Result", "Agg", "Body", });
     internal_static_agni_v1_checks_DatalogAtom_descriptor =
-      getDescriptor().getMessageType(24);
+      getDescriptor().getMessageType(27);
     internal_static_agni_v1_checks_DatalogAtom_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_DatalogAtom_descriptor,
         new java.lang.String[] { "Relation", "Args", "Fact", });
     internal_static_agni_v1_checks_DatalogCompare_descriptor =
-      getDescriptor().getMessageType(25);
+      getDescriptor().getMessageType(28);
     internal_static_agni_v1_checks_DatalogCompare_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_DatalogCompare_descriptor,
         new java.lang.String[] { "Left", "Op", "Right", });
     internal_static_agni_v1_checks_DatalogTerm_descriptor =
-      getDescriptor().getMessageType(26);
+      getDescriptor().getMessageType(29);
     internal_static_agni_v1_checks_DatalogTerm_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_DatalogTerm_descriptor,
         new java.lang.String[] { "Var", "Constant", "Agg", "Expr", "Term", });
     internal_static_agni_v1_checks_DatalogExpr_descriptor =
-      getDescriptor().getMessageType(27);
+      getDescriptor().getMessageType(30);
     internal_static_agni_v1_checks_DatalogExpr_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_DatalogExpr_descriptor,
         new java.lang.String[] { "Op", "Func", "Args", });
     internal_static_agni_v1_checks_DatalogValue_descriptor =
-      getDescriptor().getMessageType(28);
+      getDescriptor().getMessageType(31);
     internal_static_agni_v1_checks_DatalogValue_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_DatalogValue_descriptor,
         new java.lang.String[] { "S", "Num", "Absent", "BaseUnit", });
     internal_static_agni_v1_checks_DatalogAggregate_descriptor =
-      getDescriptor().getMessageType(29);
+      getDescriptor().getMessageType(32);
     internal_static_agni_v1_checks_DatalogAggregate_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_DatalogAggregate_descriptor,
         new java.lang.String[] { "Func", "Var", "Distinct", });
     internal_static_agni_v1_checks_ProfileDef_descriptor =
-      getDescriptor().getMessageType(30);
+      getDescriptor().getMessageType(33);
     internal_static_agni_v1_checks_ProfileDef_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_ProfileDef_descriptor,
         new java.lang.String[] { "Name", "Signals", "Requirements", "Host", "Instance", "Excludes", });
     internal_static_agni_v1_checks_ProfileHost_descriptor =
-      getDescriptor().getMessageType(31);
+      getDescriptor().getMessageType(34);
     internal_static_agni_v1_checks_ProfileHost_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_ProfileHost_descriptor,
         new java.lang.String[] { "Attr", "Value", "Class_", });
     internal_static_agni_v1_checks_ProfileNamingMap_descriptor =
-      getDescriptor().getMessageType(32);
+      getDescriptor().getMessageType(35);
     internal_static_agni_v1_checks_ProfileNamingMap_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_ProfileNamingMap_descriptor,
@@ -602,13 +647,13 @@ public final class RuledefProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_checks_ProfileNamingMap_SuffixesEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
     internal_static_agni_v1_checks_ProfileSignal_descriptor =
-      getDescriptor().getMessageType(33);
+      getDescriptor().getMessageType(36);
     internal_static_agni_v1_checks_ProfileSignal_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_ProfileSignal_descriptor,
         new java.lang.String[] { "Name", "Prefix", "Suffix", "Glob", "Regex", "Pullup", "Anchor", });
     internal_static_agni_v1_checks_ProfileRequirement_descriptor =
-      getDescriptor().getMessageType(34);
+      getDescriptor().getMessageType(37);
     internal_static_agni_v1_checks_ProfileRequirement_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_ProfileRequirement_descriptor,

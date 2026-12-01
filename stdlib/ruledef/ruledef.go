@@ -65,20 +65,12 @@ func Compile(def *checkspb.RuleDef) ([]*check.Rule, error) {
 
 	case *checkspb.RuleDef_Query:
 		meta := check.RuleMetaFromProto(b.Query.GetMeta())
-		q, err := query.QueryFromProto(b.Query.GetQuery())
+		fq, err := query.FindingQueryFromProto(b.Query)
 		if err != nil {
 			return nil, fmt.Errorf("rule %q: %w", meta.Name, err)
 		}
-		r, err := query.RuleFromQuery(query.FindingQuery{
-			Rule:        meta,
-			Query:       q,
-			Kind:        b.Query.GetKind(),
-			SubjectVar:  b.Query.GetSubjectVar(),
-			PinVar:      b.Query.GetPinVar(),
-			Message:     b.Query.GetMessage(),
-			ParamSymbol: b.Query.GetParamSymbol(),
-			ContextVars: query.ContextVarsFromProto(b.Query.GetContextVars()),
-		})
+		fq.Rule = meta
+		r, err := query.RuleFromQuery(fq)
 		if err != nil {
 			return nil, fmt.Errorf("rule %q: %w", meta.Name, err)
 		}

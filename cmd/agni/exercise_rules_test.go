@@ -26,7 +26,7 @@ import (
 const ruleProject = "../../examples/rule-authoring"
 
 type expectedVerdict struct {
-	rule, subject, outcome, blockedBy, errorToday string
+	rule, subject, outcome, blockedBy, errorToday, reason string
 }
 
 func readExpectedVerdicts(t *testing.T) []expectedVerdict {
@@ -43,8 +43,8 @@ func readExpectedVerdicts(t *testing.T) []expectedVerdict {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
-		cols := append(strings.Split(line, "\t"), "", "", "", "")
-		out = append(out, expectedVerdict{rule: cols[0], subject: cols[1], outcome: cols[2], blockedBy: cols[3], errorToday: cols[4]})
+		cols := append(strings.Split(line, "\t"), "", "", "", "", "")
+		out = append(out, expectedVerdict{rule: cols[0], subject: cols[1], outcome: cols[2], blockedBy: cols[3], errorToday: cols[4], reason: cols[5]})
 	}
 	return out
 }
@@ -68,8 +68,8 @@ func TestExerciseRules(t *testing.T) {
 	want := readExpectedVerdicts(t)
 	ready := compileRuleDir(t, "rules")
 	pending := compileRuleDir(t, "rules-pending")
-	if len(ready)+len(pending) != 3 {
-		t.Fatalf("the project writes %d rules, want the mission's three", len(ready)+len(pending))
+	if len(ready)+len(pending) != 4 {
+		t.Fatalf("the project writes %d rules, want the mission's three and the step-down example (agni issue 1956)", len(ready)+len(pending))
 	}
 
 	var resp webapi.CheckDesignResponse
@@ -77,13 +77,14 @@ func TestExerciseRules(t *testing.T) {
 	if err := protojson.Unmarshal([]byte(out), &resp); err != nil {
 		t.Fatal(err)
 	}
-	got := map[string]string{}
+	got, reasons := map[string]string{}, map[string]string{}
 	for _, v := range resp.GetVerdicts() {
 		rule, ok := strings.CutPrefix(v.GetRule(), "rule-authoring/")
 		if !ok || len(v.GetSubjects()) == 0 {
 			continue
 		}
 		got[rule+"\t"+v.GetSubjects()[0].GetRef()] = auditOutcome(v.GetOutcome())
+		reasons[rule+"\t"+v.GetSubjects()[0].GetRef()] = v.GetReason()
 	}
 
 	type row struct{ compiles, matched, stated int }
@@ -118,10 +119,14 @@ func TestExerciseRules(t *testing.T) {
 		}
 		r.compiles = 1
 		r.stated++
-		if g := got[w.rule+"\t"+w.subject]; g == w.outcome {
-			r.matched++
-		} else {
+		g, why := got[w.rule+"\t"+w.subject], reasons[w.rule+"\t"+w.subject]
+		switch {
+		case g != w.outcome:
 			t.Errorf("%s on %s: agni says %q, expected.tsv says %q", w.rule, w.subject, g, w.outcome)
+		case w.reason != "" && why != w.reason:
+			t.Errorf("%s on %s: agni gives the reason %q, expected.tsv says %q", w.rule, w.subject, why, w.reason)
+		default:
+			r.matched++
 		}
 	}
 	for key := range got {

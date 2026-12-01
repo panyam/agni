@@ -1,0 +1,19 @@
+# A rule with a circuit shape of its own: each supply rail carries a test point, unless a connector
+# brings the rail onto the board, where a probe lands on the connector pin (agni issue 1956).
+name: rail-test-point
+severity: info
+summary: A supply rail has no test point to probe during bring-up.
+impact: Measuring a rail with no test point means probing a fine-pitch pin or lifting a part.
+remedy: Add a test point on the rail.
+kind: net
+match: |
+  entry_connector(?n, ?j) :- net.supply_rail(?n), component.net(?j, ?n), component.exposed_connector(?j);
+  net.supply_rail(?n), not net.has_test_point(?n) => ?n
+subject: n
+message: "{n} has no test point"
+domain: |
+  net.supply_rail(?n) => ?n
+witness: "{n} carries a test point"
+step_down:
+  - when: "entry_connector(?n, ?j) => ?n, ?j"
+    reason: "{n} enters the board through {j}, so a probe lands on the connector pin"

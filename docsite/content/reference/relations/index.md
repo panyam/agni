@@ -98,9 +98,24 @@ Defined in Datalog over the relations above rather than projected from the desig
 | [`net.connector_fitted(n)`](net.connector_fitted/) | A net carrying an exposed connector the assembled board fits, so a cable can reach it. |
 | [`net.connectors_unfitted(n, j)`](net.connectors_unfitted/) | An exposed connector on a net whose exposed connectors are all marked do-not-populate, one row per connector. The assembled board has no way in through any of them, so an ESD rule steps down. |
 | [`net.has_test_point(n)`](net.has_test_point/) | A net at least one test point sits on, so a probe can land on it during bring-up or in-circuit test. |
+| [`net.joined(n, arg1)`](net.joined/) | A net and every net joined to it through zero-ohm links, the net itself included. |
+| [`net.nothing_to_protect(n)`](net.nothing_to_protect/) | A net where a discharge reaches no part it could damage: only passives, clamps, its one connector and the rails beyond them. An ESD rule steps down on it (agni issues 1913, 1956). |
+| [`net.protect_connector(p)`](net.protect_connector/) | A fitted connector a cable or a probe reaches, which the walk allows once. |
+| [`net.protect_crossing(p)`](net.protect_crossing/) | A part a discharge walk crosses: a fitted part on two nets that is a passive other than a test point, or a net tie. A series capacitor counts, since it passes a fast edge. |
+| [`net.protect_damageable(p)`](net.protect_damageable/) | A fitted part a discharge could damage: anything else, an IC, an LED or a part with no class. |
+| [`net.protect_harmed(n)`](net.protect_harmed/) | A net whose reach holds a part a discharge could damage, or a second connector, which carries the discharge on to whatever mates with it. |
+| [`net.protect_harmless(p)`](net.protect_harmless/) | A part a discharge cannot harm: a passive, a TVS or a Zener clamp. |
+| [`net.protect_passive(p)`](net.protect_passive/) | A passive part by any of its classes: a resistor, capacitor, inductor, ferrite, fuse, thermistor or test point. |
+| [`net.protect_reach(n, arg1)`](net.protect_reach/) | The nets a discharge into a net reaches: the net itself and up to two crossings out. |
+| [`net.protect_step(a, b)`](net.protect_step/) | One step of the walk, across a crossing part to a net that is neither a supply rail nor bus-like. |
+| [`net.pullup_internal_connector(n, j)`](net.pullup_internal_connector/) | A connector on the line that the design declares internal, such as a module socket. The module across it may carry the pull-up, so a pull-up rule steps down (agni issues 1911, 1956). |
+| [`net.pullup_lone_part(n, p)`](net.pullup_lone_part/) | The one part on a line that only test points share, such as a multiplexer's unused channel. No second device uses the bus, so nothing on it needs a pull-up (agni issues 1911, 1956). |
+| [`net.pullup_part(n, p)`](net.pullup_part/) | A fitted part on a net or on a net joined to it, leaving out virtual parts, the zero-ohm links themselves and test points. |
 | [`net.test_point_count(n, c)`](net.test_point_count/) | How many test points sit on each net, 0 for a net with none, so every net answers one row. |
 | [`net.unfitted_pull(n, r, arg2)`](net.unfitted_pull/) | An unfitted resistor from the net to a supply rail (up) or to ground (down), one half of a strap. |
 | [`net.unfitted_strap_pair(n, up, down)`](net.unfitted_strap_pair/) | A net with both strap positions drawn and neither fitted, naming the resistor up and the one down. Floating is then a position the designer chose, and only the part's datasheet says it is valid. |
+| [`net.zero_link_step(a, b)`](net.zero_link_step/) | One step across a zero-ohm link on two nets, never into a ground. |
+| [`net.zero_ohm_link(r)`](net.zero_ohm_link/) | A fitted zero-ohm resistor. The netlist splits a net at it, and the circuit does not. |
 
 ## predicate
 

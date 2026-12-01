@@ -621,7 +621,7 @@ nothing fails, the same ratchet as the audit rows.
 A shipped rule is Go or a Spec in this repo. A project can also write its own rule in Datalog,
 with no Go, and `agni check` runs it beside the built-in rules (agni issue 1713). Each file in the
 project's `rules/` folder is one rule, and `project.yaml` lists the folder under `rules:`.
-`examples/rule-authoring` holds three such rules, and `make exercise-rules` runs them.
+`examples/rule-authoring` holds four such rules, and `make exercise-rules` runs them.
 
 ```yaml
 name: caps-per-power-pin
@@ -655,6 +655,35 @@ as a number in its SI base unit. A file that does not parse, or a rule that read
 defines, fails the run and names the file. So a rule the language cannot say yet stays out of
 `rules/`, as `examples/rule-authoring/rules-pending/` keeps one waiting on a path question (agni
 issue 374). `agni query --why-not` shows which clause stopped a match that should have held.
+
+### Stepping down on a shape
+
+Say a rule asks whether each supply rail carries a test point, and one rail enters the board through
+a connector. A probe lands on the connector pin there, so the rule has nothing to judge. A
+`step_down` entry names that circuit shape, and the subjects it names answer not-considered with its
+reason, even when the match says they fail (agni issue 1956).
+
+```yaml
+match: |
+  entry_connector(?n, ?j) :- net.supply_rail(?n), component.net(?j, ?n), component.exposed_connector(?j);
+  net.supply_rail(?n), not net.has_test_point(?n) => ?n
+subject: n
+message: "{n} has no test point"
+domain: |
+  net.supply_rail(?n) => ?n
+witness: "{n} carries a test point"
+step_down:
+  - when: "entry_connector(?n, ?j) => ?n, ?j"
+    reason: "{n} enters the board through {j}, so a probe lands on the connector pin"
+```
+
+Each `when` is a goal that sees the match's clauses, so the shape is written once, and it must
+project the subject. The first step-down that names a subject gives its reason, so list the most
+specific shape first. A step-down needs a domain, since a rule that states no considered set has
+nothing to step down from. `agni check --verdicts` prints the reason beside the subject.
+[Circuit shapes](../circuit-shapes/) lists the shapes the shipped library defines, and a rule can step
+down on those too. A rule sent as data, a `QueryRule`, carries the same `domain`, `tuple_vars` and
+`step_downs` (agni issue 445).
 
 Two kinds of rule are still out of reach. A subject is a net, a part or a pin, so a ratio over the
 whole design is asked per rail (agni issue 370). A path question has no way to say a part lies on
