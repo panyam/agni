@@ -25,3 +25,4 @@ This file covers the engine as it runs in the browser, and the traps in its work
 - **A browser worker replaced after every request keeps nothing in memory.** `DesignCache`'s memory entries die with the worker, and its replacement fetches the design's files again.
 - So the serve lane replaces a worker past its limit only when `wouldShrink` in `web/src/wasm/client.ts` says a fresh worker would come back smaller. It judges on the live Go heap that goapplib reports (agni 990).
 - The symptom of a bad limit is the console line `the serve worker held N MB, M MB of it live, and was replaced` after every query. Measure with `make wasm-bench` before tightening `SERVE_LANE_MAX_BYTES` or `SHRINK_RATIO`.
+- **A plain `go build` of `agni` from a dirty tree answers `/seed` with 204** (`StoreVersion` returns ""). Commit first or build with `make agni` before reading a seed's status as the change's result.

@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-01, at `a571109e`.
+Last pruned 2026-12-01, at `9812c0c3`.
 
 ## At a glance
 
@@ -59,11 +59,13 @@ release.
   before it closes.
 - **Other missions.** #1611 (markup, starts at #1612 and #1613), and one whose first ticket
   writes the exercise: #1711 (#1715, which needs a datasheet PDF agni-samples
-  may carry). #1710 has its exercise now, at 7 of 19, next #134. PR 2013 made a plane's
+  may carry). #1710 has its exercise now, at 9 of 22, next #134. PR 2013 made a plane's
   hole bridging linear (#2009), PR 2019 restored the both-ways ear scan, and #2014 holds the
   ear-clipping cost left over. PR 2015 packs a board's layers on demand (#2010), and #2016 decides
-  which layers hide by default, without which a layered first draw saves little. #2017 (P1) keeps the
-  browser engine from opening a design whose checklist is an `items_dir` folder. PR 2007
+  which layers hide by default, without which a layered first draw saves little. PR 2020 lists a
+  checklist's `items_dir` folder for the browser engine (#2017), so Jetson opens there again.
+  `make exercise-board-open` at `9812c0c3`'s branch opened it cold and reloaded on wasm, but missed
+  three timing targets on one run at load average 4.6, so rerun it unloaded before blaming #2010. PR 2007
   fixed three of its tickets: rotated EDIF fields (#2002), the canvas toolbar (#2001) and the
   Agreement dock panel (#2003). The exercise has no EDIF oracle row, so it does not cover #2002.
 - **#1709 has its exercise** (PR 1993). `make exercise-rules` runs `examples/rule-authoring`'s four
