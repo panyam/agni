@@ -1,7 +1,7 @@
 import { emptyLocation } from "./router.js";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { TextPositionSchema } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { PackedRunSchema, PackedSheetSchema } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { artifactUri } from "@agni/web-shared/uri.js";
@@ -1461,6 +1461,7 @@ describe("a board's layers on demand (agni 2010)", () => {
     return create(PackedSheetSchema, { sheetId: "board", layer, originX: BigInt(start), originY: 0n, vertices: new Uint8Array(8), primitives: records, runs: [create(PackedRunSchema, { start, count: 1 })] });
   };
   const order = ["(other)", "F.Cu", "B.Cu", "Edge", "F.Fab"];
+  afterEach(() => vi.unstubAllGlobals());
   function layeredHarness() {
     const h = harness();
     h.getSummary.mockImplementation(async (req: { layout?: string }) => ({
@@ -1484,6 +1485,7 @@ describe("a board's layers on demand (agni 2010)", () => {
   };
 
   it("asks for the rows, then only the layers the view shows", async () => {
+    vi.stubGlobal("location", { search: "?layers=on" });
     const h = layeredHarness();
     await h.presenter.openFile("m", "x.kicad_pcb");
     await h.presenter.setMode("webgl");
@@ -1497,6 +1499,7 @@ describe("a board's layers on demand (agni 2010)", () => {
   });
 
   it("fetches a hidden layer when the reader shows it, and keeps the view", async () => {
+    vi.stubGlobal("location", { search: "?layers=on" });
     const h = layeredHarness();
     await h.presenter.openFile("m", "x.kicad_pcb");
     await h.presenter.setMode("webgl");
@@ -1515,20 +1518,16 @@ describe("a board's layers on demand (agni 2010)", () => {
     expect(boardCalls(h).length).toBe(asked);
   });
 
-  it("asks for the whole board under ?layers=all", async () => {
-    vi.stubGlobal("location", { search: "?layers=all" });
-    try {
-      const h = layeredHarness();
-      await h.presenter.openFile("m", "x.kicad_pcb");
-      await h.presenter.setMode("webgl");
-      await h.presenter.showSheet("board");
-      const calls = boardCalls(h);
-      expect(calls).toHaveLength(1);
-      expect(calls[0].layersOnly ?? false).toBe(false);
-      expect(calls[0].layers ?? []).toEqual([]);
-    } finally {
-      vi.unstubAllGlobals();
-    }
+  it("asks for the whole board by default", async () => {
+    vi.stubGlobal("location", { search: "" });
+    const h = layeredHarness();
+    await h.presenter.openFile("m", "x.kicad_pcb");
+    await h.presenter.setMode("webgl");
+    await h.presenter.showSheet("board");
+    const calls = boardCalls(h);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].layersOnly ?? false).toBe(false);
+    expect(calls[0].layers ?? []).toEqual([]);
   });
 });
 
