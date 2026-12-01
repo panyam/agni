@@ -5917,6 +5917,118 @@ impl<'de> serde::Deserialize<'de> for PackedLabels {
         deserializer.deserialize_struct("agni.v1.geom.PackedLabels", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for PackedRun {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.start != 0 {
+            len += 1;
+        }
+        if self.count != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.geom.PackedRun", len)?;
+        if self.start != 0 {
+            struct_ser.serialize_field("start", &self.start)?;
+        }
+        if self.count != 0 {
+            struct_ser.serialize_field("count", &self.count)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PackedRun {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "start",
+            "count",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Start,
+            Count,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "start" => Ok(GeneratedField::Start),
+                            "count" => Ok(GeneratedField::Count),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PackedRun;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.geom.PackedRun")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PackedRun, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut start__ = None;
+                let mut count__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Start => {
+                            if start__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("start"));
+                            }
+                            start__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Count => {
+                            if count__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("count"));
+                            }
+                            count__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                    }
+                }
+                Ok(PackedRun {
+                    start: start__.unwrap_or_default(),
+                    count: count__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.geom.PackedRun", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for PackedSheet {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -5965,6 +6077,15 @@ impl serde::Serialize for PackedSheet {
             len += 1;
         }
         if self.units_per_mm != 0. {
+            len += 1;
+        }
+        if !self.layer.is_empty() {
+            len += 1;
+        }
+        if !self.runs.is_empty() {
+            len += 1;
+        }
+        if !self.label_runs.is_empty() {
             len += 1;
         }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.PackedSheet", len)?;
@@ -6018,6 +6139,15 @@ impl serde::Serialize for PackedSheet {
         if self.units_per_mm != 0. {
             struct_ser.serialize_field("unitsPerMm", &self.units_per_mm)?;
         }
+        if !self.layer.is_empty() {
+            struct_ser.serialize_field("layer", &self.layer)?;
+        }
+        if !self.runs.is_empty() {
+            struct_ser.serialize_field("runs", &self.runs)?;
+        }
+        if !self.label_runs.is_empty() {
+            struct_ser.serialize_field("labelRuns", &self.label_runs)?;
+        }
         struct_ser.end()
     }
 }
@@ -6053,6 +6183,10 @@ impl<'de> serde::Deserialize<'de> for PackedSheet {
             "labelColumns",
             "units_per_mm",
             "unitsPerMm",
+            "layer",
+            "runs",
+            "label_runs",
+            "labelRuns",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -6071,6 +6205,9 @@ impl<'de> serde::Deserialize<'de> for PackedSheet {
             KeyColumns,
             LabelColumns,
             UnitsPerMm,
+            Layer,
+            Runs,
+            LabelRuns,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -6106,6 +6243,9 @@ impl<'de> serde::Deserialize<'de> for PackedSheet {
                             "keyColumns" | "key_columns" => Ok(GeneratedField::KeyColumns),
                             "labelColumns" | "label_columns" => Ok(GeneratedField::LabelColumns),
                             "unitsPerMm" | "units_per_mm" => Ok(GeneratedField::UnitsPerMm),
+                            "layer" => Ok(GeneratedField::Layer),
+                            "runs" => Ok(GeneratedField::Runs),
+                            "labelRuns" | "label_runs" => Ok(GeneratedField::LabelRuns),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -6139,6 +6279,9 @@ impl<'de> serde::Deserialize<'de> for PackedSheet {
                 let mut key_columns__ = None;
                 let mut label_columns__ = None;
                 let mut units_per_mm__ = None;
+                let mut layer__ = None;
+                let mut runs__ = None;
+                let mut label_runs__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::SheetId => {
@@ -6240,6 +6383,24 @@ impl<'de> serde::Deserialize<'de> for PackedSheet {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::Layer => {
+                            if layer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("layer"));
+                            }
+                            layer__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Runs => {
+                            if runs__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("runs"));
+                            }
+                            runs__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LabelRuns => {
+                            if label_runs__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("labelRuns"));
+                            }
+                            label_runs__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(PackedSheet {
@@ -6257,6 +6418,9 @@ impl<'de> serde::Deserialize<'de> for PackedSheet {
                     key_columns: key_columns__,
                     label_columns: label_columns__,
                     units_per_mm: units_per_mm__.unwrap_or_default(),
+                    layer: layer__.unwrap_or_default(),
+                    runs: runs__.unwrap_or_default(),
+                    label_runs: label_runs__.unwrap_or_default(),
                 })
             }
         }

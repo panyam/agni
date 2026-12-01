@@ -278,196 +278,202 @@ public final class DesignViewProto extends com.google.protobuf.GeneratedFile {
       "n\030\014 \001(\0132\022.agni.v1.ir.DesignR\006design\022%\n\016h" +
       "ierarchy_note\030\r \001(\tR\rhierarchyNote\022!\n\014dr" +
       "awing_note\030\016 \001(\tR\013drawingNote\022,\n\022flatten" +
-      "_reads_more\030\017 \001(\010R\020flattenReadsMore\"\343\001\n\017" +
+      "_reads_more\030\017 \001(\010R\020flattenReadsMore\"\234\002\n\017" +
       "GetSheetRequest\022\032\n\010snapshot\030\007 \001(\tR\010snaps" +
       "hot\022\024\n\005sheet\030\001 \001(\tR\005sheet\022\026\n\006layout\030\002 \001(" +
       "\tR\006layout\0223\n\006format\030\003 \001(\0162\033.agni.v1.weba" +
       "pi.SheetFormatR\006format\0226\n\007symbols\030\004 \001(\0162" +
-      "\034.agni.v1.webapi.SymbolSourceR\007symbolsJ\004" +
-      "\010\005\020\006J\004\010\006\020\007R\003uriR\010as_named\"\345\001\n\020GetSheetRe" +
-      "sponse\0223\n\006packed\030\001 \001(\0132\031.agni.v1.geom.Pa" +
-      "ckedSheetH\000R\006packed\022\022\n\003svg\030\002 \001(\tH\000R\003svg\022" +
-      ">\n\014board_layers\030\003 \003(\0132\033.agni.v1.geom.Boa" +
-      "rdLayerRowR\013boardLayers\022=\n\013board_stack\030\004" +
-      " \001(\0132\034.agni.v1.geom.BoardStackViewR\nboar" +
-      "dStackB\t\n\007content\"\234\002\n\025HighlightSheetRequ" +
-      "est\022\032\n\010snapshot\030\010 \001(\tR\010snapshot\022\024\n\005sheet" +
-      "\030\001 \001(\tR\005sheet\022\026\n\006layout\030\002 \001(\tR\006layout\0226\n" +
-      "\007symbols\030\003 \001(\0162\034.agni.v1.webapi.SymbolSo" +
-      "urceR\007symbols\0223\n\006format\030\004 \001(\0162\033.agni.v1." +
-      "webapi.SheetFormatR\006format\0221\n\005specs\030\005 \003(" +
-      "\0132\033.agni.v1.geom.HighlightSpecR\005specsJ\004\010" +
-      "\006\020\007J\004\010\007\020\010R\003uriR\010as_named\"p\n\026HighlightShe" +
-      "etResponse\0227\n\006packed\030\001 \001(\0132\035.agni.v1.geo" +
-      "m.PackedHighlightH\000R\006packed\022\022\n\003svg\030\002 \001(\t" +
-      "H\000R\003svgB\t\n\007content\"q\n\027GetBoardGeometryRe" +
-      "quest\022\032\n\010snapshot\030\001 \001(\tR\010snapshot\022\033\n\tmax" +
-      "_bytes\030\002 \001(\003R\010maxBytes\022\035\n\npage_token\030\003 \001" +
-      "(\tR\tpageToken\"\224\001\n\025GetBoardMeshesRequest\022" +
-      "\032\n\010snapshot\030\001 \001(\tR\010snapshot\022#\n\rmax_trian" +
-      "gles\030\002 \001(\003R\014maxTriangles\022\033\n\tmax_bytes\030\003 " +
-      "\001(\003R\010maxBytes\022\035\n\npage_token\030\004 \001(\tR\tpageT" +
-      "oken\"\372\001\n\026GetBoardMeshesResponse\022/\n\006meshe" +
-      "s\030\001 \003(\0132\027.agni.v1.geom.ModelMeshR\006meshes" +
-      "\022\036\n\nsimplified\030\002 \003(\tR\nsimplified\022\026\n\006bloc" +
-      "ks\030\003 \003(\tR\006blocks\0221\n\006unread\030\004 \003(\0132\031.agni." +
-      "v1.geom.UnreadModelR\006unread\022\034\n\ttriangles" +
-      "\030\005 \001(\003R\ttriangles\022&\n\017next_page_token\030\006 \001" +
-      "(\tR\rnextPageToken\"u\n\030GetBoardGeometryRes" +
-      "ponse\0221\n\005board\030\001 \001(\0132\033.agni.v1.geom.Boar" +
-      "dGeometryR\005board\022&\n\017next_page_token\030\002 \001(" +
-      "\tR\rnextPageToken\"\207\001\n\026GetLayoutReportRequ" +
-      "est\022\032\n\010snapshot\030\004 \001(\tR\010snapshot\0226\n\007symbo" +
-      "ls\030\001 \001(\0162\034.agni.v1.webapi.SymbolSourceR\007" +
-      "symbolsJ\004\010\002\020\003J\004\010\003\020\004R\003uriR\010as_named\"S\n\027Ge" +
-      "tLayoutReportResponse\0228\n\006report\030\001 \001(\0132 ." +
-      "agni.v1.webapi.ConversionReportR\006report\"" +
-      "\301\001\n\022TraceDesignRequest\022\032\n\010snapshot\030\006 \001(\t" +
-      "R\010snapshot\0221\n\004from\030\002 \001(\0132\035.agni.v1.webap" +
-      "i.TraceEndpointR\004from\022-\n\002to\030\003 \001(\0132\035.agni" +
-      ".v1.webapi.TraceEndpointR\002to\022\022\n\004hops\030\004 \001" +
-      "(\005R\004hopsJ\004\010\001\020\002J\004\010\005\020\006R\003uriR\010as_named\":\n\rT" +
-      "raceEndpoint\022\027\n\007ref_des\030\001 \001(\tR\006refDes\022\020\n" +
-      "\003pin\030\002 \001(\tR\003pin\"y\n\024ReachablePinsRequest\022" +
-      "\032\n\010snapshot\030\001 \001(\tR\010snapshot\0221\n\004from\030\002 \001(" +
-      "\0132\035.agni.v1.webapi.TraceEndpointR\004from\022\022" +
-      "\n\004hops\030\003 \001(\005R\004hops\"\332\001\n\025ReachablePinsResp" +
-      "onse\022,\n\004from\030\001 \001(\0132\030.agni.v1.webapi.Trac" +
-      "eEndR\004from\022\026\n\006reason\030\002 \001(\tR\006reason\022\026\n\006ra" +
-      "dius\030\003 \001(\005R\006radius\0220\n\004pins\030\004 \003(\0132\034.agni." +
-      "v1.webapi.ReachablePinR\004pins\0221\n\005rails\030\005 " +
-      "\003(\0132\033.agni.v1.webapi.ReachedRailR\005rails\"" +
-      "P\n\014ReachablePin\022*\n\003end\030\001 \001(\0132\030.agni.v1.w" +
-      "ebapi.TraceEndR\003end\022\024\n\005depth\030\002 \001(\005R\005dept" +
-      "h\"I\n\013ReachedRail\022\020\n\003net\030\001 \001(\tR\003net\022\024\n\005de" +
-      "pth\030\002 \001(\005R\005depth\022\022\n\004pins\030\003 \001(\005R\004pins\"B\n\023" +
-      "TraceDesignResponse\022+\n\005trace\030\001 \001(\0132\025.agn" +
-      "i.v1.webapi.TraceR\005trace\"\257\002\n\005Trace\022,\n\004fr" +
-      "om\030\001 \001(\0132\030.agni.v1.webapi.TraceEndR\004from" +
-      "\022(\n\002to\030\002 \001(\0132\030.agni.v1.webapi.TraceEndR\002" +
-      "to\0226\n\007outcome\030\003 \001(\0162\034.agni.v1.webapi.Tra" +
-      "ceOutcomeR\007outcome\022\026\n\006reason\030\004 \001(\tR\006reas" +
-      "on\022\026\n\006radius\030\005 \001(\005R\006radius\0228\n\tcrossings\030" +
-      "\006 \003(\0132\032.agni.v1.webapi.TraceCrossR\tcross" +
-      "ings\022,\n\004nets\030\007 \003(\0132\030.agni.v1.webapi.Trac" +
-      "eNetR\004nets\"\217\001\n\010TraceEnd\0229\n\010endpoint\030\001 \001(" +
-      "\0132\035.agni.v1.webapi.TraceEndpointR\010endpoi" +
-      "nt\022\031\n\010pin_name\030\002 \001(\tR\007pinName\022\020\n\003net\030\003 \001" +
-      "(\tR\003net\022\033\n\tsheet_ids\030\004 \003(\tR\010sheetIds\"\275\001\n" +
-      "\nTraceCross\022\027\n\007ref_des\030\001 \001(\tR\006refDes\022\024\n\005" +
-      "class\030\002 \001(\tR\005class\022\033\n\tenter_pin\030\003 \001(\tR\010e" +
-      "nterPin\022\031\n\010exit_pin\030\004 \001(\tR\007exitPin\022\031\n\010fr" +
-      "om_net\030\005 \001(\tR\007fromNet\022\025\n\006to_net\030\006 \001(\tR\005t" +
-      "oNet\022\026\n\006paired\030\007 \001(\010R\006paired\"\252\001\n\010TraceNe" +
-      "t\022\022\n\004name\030\001 \001(\tR\004name\022/\n\005stubs\030\002 \003(\0132\031.a" +
-      "gni.v1.webapi.TraceStubR\005stubs\022!\n\014stubs_" +
-      "elided\030\003 \001(\005R\013stubsElided\022\031\n\010bus_like\030\004 " +
-      "\001(\010R\007busLike\022\033\n\tsheet_ids\030\005 \003(\tR\010sheetId" +
-      "s\"\322\001\n\021WalkDesignRequest\022\032\n\010snapshot\030\001 \001(" +
-      "\tR\010snapshot\0221\n\004from\030\002 \001(\0132\035.agni.v1.weba" +
-      "pi.TraceEndpointR\004from\022\022\n\004kind\030\003 \001(\tR\004ki" +
-      "nd\022\022\n\004hops\030\004 \001(\005R\004hops\022\030\n\007through\030\005 \003(\tR" +
-      "\007through\022,\n\004goal\030\006 \001(\0132\030.agni.v1.webapi." +
-      "WalkGoalR\004goal\"q\n\010WalkGoal\022\022\n\004kind\030\001 \001(\t" +
-      "R\004kind\022\016\n\002at\030\002 \001(\tR\002at\022-\n\002to\030\003 \001(\0132\035.agn" +
-      "i.v1.webapi.TraceEndpointR\002to\022\022\n\004hops\030\004 " +
-      "\001(\005R\004hops\"\371\001\n\016WalkGoalAnswer\022\022\n\004kind\030\001 \001" +
-      "(\tR\004kind\022\016\n\002at\030\002 \001(\tR\002at\022(\n\002to\030\003 \001(\0132\030.a" +
-      "gni.v1.webapi.TraceEndR\002to\0226\n\007outcome\030\004 " +
-      "\001(\0162\034.agni.v1.webapi.TraceOutcomeR\007outco" +
-      "me\022\026\n\006reason\030\005 \001(\tR\006reason\022\026\n\006radius\030\006 \001" +
-      "(\005R\006radius\0221\n\006routes\030\007 \003(\0132\031.agni.v1.web" +
-      "api.WalkRouteR\006routes\"\240\001\n\tWalkRoute\0228\n\tc" +
-      "rossings\030\001 \003(\0132\032.agni.v1.webapi.TraceCro" +
-      "ssR\tcrossings\022,\n\004nets\030\002 \003(\0132\030.agni.v1.we" +
-      "bapi.TraceNetR\004nets\022\027\n\007ends_at\030\003 \001(\tR\006en" +
-      "dsAt\022\022\n\004note\030\004 \001(\tR\004note\">\n\022WalkDesignRe" +
-      "sponse\022(\n\004walk\030\001 \001(\0132\024.agni.v1.webapi.Wa" +
-      "lkR\004walk\"\307\002\n\004Walk\022,\n\004from\030\001 \001(\0132\030.agni.v" +
-      "1.webapi.TraceEndR\004from\022\022\n\004kind\030\002 \001(\tR\004k" +
-      "ind\022\026\n\006radius\030\003 \001(\005R\006radius\022\026\n\006reason\030\004 " +
-      "\001(\tR\006reason\022+\n\004nets\030\005 \003(\0132\027.agni.v1.weba" +
-      "pi.WalkNetR\004nets\0228\n\010boundary\030\006 \003(\0132\034.agn" +
-      "i.v1.webapi.WalkBoundaryR\010boundary\0222\n\006el" +
-      "ided\030\007 \003(\0132\032.agni.v1.webapi.WalkElidedR\006" +
-      "elided\0222\n\004goal\030\010 \001(\0132\036.agni.v1.webapi.Wa" +
-      "lkGoalAnswerR\004goal\"\322\001\n\007WalkNet\022\020\n\003hop\030\001 " +
-      "\001(\005R\003hop\022*\n\003net\030\002 \001(\0132\030.agni.v1.webapi.T" +
-      "raceNetR\003net\0224\n\007entered\030\003 \001(\0132\032.agni.v1." +
-      "webapi.TraceCrossR\007entered\022\024\n\005ended\030\004 \001(" +
-      "\tR\005ended\022=\n\014also_entered\030\005 \003(\0132\032.agni.v1" +
-      ".webapi.TraceCrossR\013alsoEntered\"y\n\014WalkB" +
-      "oundary\022\027\n\007ref_des\030\001 \001(\tR\006refDes\022\024\n\005clas" +
-      "s\030\002 \001(\tR\005class\022\020\n\003hop\030\003 \001(\005R\003hop\022\020\n\003net\030" +
-      "\004 \001(\tR\003net\022\026\n\006reason\030\005 \001(\tR\006reason\"2\n\nWa" +
-      "lkElided\022\020\n\003hop\030\001 \001(\005R\003hop\022\022\n\004nets\030\002 \001(\005" +
-      "R\004nets\"\026\n\024ListWalkKindsRequest\"G\n\025ListWa" +
-      "lkKindsResponse\022.\n\005kinds\030\001 \003(\0132\030.agni.v1" +
-      ".webapi.WalkKindR\005kinds\"N\n\010WalkKind\022\022\n\004n" +
-      "ame\030\001 \001(\tR\004name\022\024\n\005title\030\002 \001(\tR\005title\022\030\n" +
-      "\007summary\030\003 \001(\tR\007summary\"L\n\tTraceStub\022\027\n\007" +
-      "ref_des\030\001 \001(\tR\006refDes\022\020\n\003pin\030\002 \001(\tR\003pin\022" +
-      "\024\n\005class\030\003 \001(\tR\005class\"S\n\020ConversionRepor" +
-      "t\022?\n\ncomponents\030\001 \003(\0132\037.agni.v1.webapi.C" +
-      "omponentReportR\ncomponents\"\243\001\n\017Component" +
-      "Report\022\027\n\007ref_des\030\001 \001(\tR\006refDes\022\026\n\006symbo" +
-      "l\030\002 \001(\tR\006symbol\022!\n\014device_class\030\003 \001(\tR\013d" +
-      "eviceClass\022\022\n\004cell\030\004 \001(\tR\004cell\022\022\n\004kind\030\005" +
-      " \001(\tR\004kind\022\024\n\005label\030\006 \001(\tR\005label\"~\n\025Loca" +
-      "teSubjectsRequest\022\032\n\010snapshot\030\001 \001(\tR\010sna" +
-      "pshot\0223\n\010subjects\030\002 \003(\0132\027.agni.v1.checks" +
-      ".SubjectR\010subjects\022\024\n\005board\030\003 \001(\010R\005board" +
-      "\"\223\001\n\026LocateSubjectsResponse\0229\n\010subjects\030" +
-      "\001 \003(\0132\035.agni.v1.webapi.SubjectSheetsR\010su" +
-      "bjects\022>\n\014board_follow\030\002 \001(\0132\033.agni.v1.w" +
-      "ebapi.BoardFollowR\013boardFollow\"9\n\013BoardF" +
-      "ollow\022\022\n\004side\030\001 \001(\tR\004side\022\026\n\006layers\030\002 \003(" +
-      "\tR\006layers\"\344\001\n\rSubjectSheets\0221\n\007subject\030\001" +
-      " \001(\0132\027.agni.v1.checks.SubjectR\007subject\022\033" +
-      "\n\tsheet_ids\030\002 \003(\tR\010sheetIds\022A\n\rlocate_re" +
-      "ason\030\003 \001(\0162\034.agni.v1.checks.LocateReason" +
-      "R\014locateReason\022\035\n\nboard_side\030\004 \001(\tR\tboar" +
-      "dSide\022!\n\014board_layers\030\005 \003(\tR\013boardLayers" +
-      "*s\n\013SheetFormat\022\034\n\030SHEET_FORMAT_UNSPECIF" +
-      "IED\020\000\022\027\n\023SHEET_FORMAT_PACKED\020\001\022\024\n\020SHEET_" +
-      "FORMAT_SVG\020\002\022\027\n\023SHEET_FORMAT_NATIVE\020\003*b\n" +
-      "\014SymbolSource\022\035\n\031SYMBOL_SOURCE_UNSPECIFI" +
-      "ED\020\000\022\027\n\023SYMBOL_SOURCE_GLYPH\020\001\022\032\n\026SYMBOL_" +
-      "SOURCE_FAITHFUL\020\002*\201\001\n\014TraceOutcome\022\035\n\031TR" +
-      "ACE_OUTCOME_UNSPECIFIED\020\000\022\030\n\024TRACE_OUTCO" +
-      "ME_ROUTED\020\001\022\032\n\026TRACE_OUTCOME_NO_ROUTE\020\002\022" +
-      "\034\n\030TRACE_OUTCOME_UNRESOLVED\020\0032\216\010\n\021Design" +
-      "ViewService\022S\n\nGetSummary\022!.agni.v1.weba" +
-      "pi.GetSummaryRequest\032\".agni.v1.webapi.Ge" +
-      "tSummaryResponse\022M\n\010GetSheet\022\037.agni.v1.w" +
-      "ebapi.GetSheetRequest\032 .agni.v1.webapi.G" +
-      "etSheetResponse\022_\n\016HighlightSheet\022%.agni" +
-      ".v1.webapi.HighlightSheetRequest\032&.agni." +
-      "v1.webapi.HighlightSheetResponse\022b\n\017GetL" +
-      "ayoutReport\022&.agni.v1.webapi.GetLayoutRe" +
-      "portRequest\032\'.agni.v1.webapi.GetLayoutRe" +
-      "portResponse\022e\n\020GetBoardGeometry\022\'.agni." +
-      "v1.webapi.GetBoardGeometryRequest\032(.agni" +
-      ".v1.webapi.GetBoardGeometryResponse\022_\n\016G" +
-      "etBoardMeshes\022%.agni.v1.webapi.GetBoardM" +
-      "eshesRequest\032&.agni.v1.webapi.GetBoardMe" +
-      "shesResponse\022_\n\016LocateSubjects\022%.agni.v1" +
-      ".webapi.LocateSubjectsRequest\032&.agni.v1." +
-      "webapi.LocateSubjectsResponse\022V\n\013TraceDe" +
-      "sign\022\".agni.v1.webapi.TraceDesignRequest" +
-      "\032#.agni.v1.webapi.TraceDesignResponse\022\\\n" +
-      "\rReachablePins\022$.agni.v1.webapi.Reachabl" +
-      "ePinsRequest\032%.agni.v1.webapi.ReachableP" +
-      "insResponse\022S\n\nWalkDesign\022!.agni.v1.weba" +
-      "pi.WalkDesignRequest\032\".agni.v1.webapi.Wa" +
-      "lkDesignResponse\022\\\n\rListWalkKinds\022$.agni" +
-      ".v1.webapi.ListWalkKindsRequest\032%.agni.v" +
-      "1.webapi.ListWalkKindsResponseB\272\001\n\037io.gi" +
-      "thub.panyam.agni.v1.webapiB\017DesignViewPr" +
-      "otoP\001Z,github.com/panyam/agni/gen/go/agn" +
-      "i/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agn" +
-      "i\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMetadata" +
-      "\352\002\020Agni::V1::Webapib\006proto3"
+      "\034.agni.v1.webapi.SymbolSourceR\007symbols\022\026" +
+      "\n\006layers\030\010 \003(\tR\006layers\022\037\n\013layers_only\030\t " +
+      "\001(\010R\nlayersOnlyJ\004\010\005\020\006J\004\010\006\020\007R\003uriR\010as_nam" +
+      "ed\"\243\002\n\020GetSheetResponse\0223\n\006packed\030\001 \001(\0132" +
+      "\031.agni.v1.geom.PackedSheetH\000R\006packed\022\022\n\003" +
+      "svg\030\002 \001(\tH\000R\003svg\022>\n\014board_layers\030\003 \003(\0132\033" +
+      ".agni.v1.geom.BoardLayerRowR\013boardLayers" +
+      "\022=\n\013board_stack\030\004 \001(\0132\034.agni.v1.geom.Boa" +
+      "rdStackViewR\nboardStack\022<\n\014layer_sheets\030" +
+      "\005 \003(\0132\031.agni.v1.geom.PackedSheetR\013layerS" +
+      "heetsB\t\n\007content\"\264\002\n\025HighlightSheetReque" +
+      "st\022\032\n\010snapshot\030\010 \001(\tR\010snapshot\022\024\n\005sheet\030" +
+      "\001 \001(\tR\005sheet\022\026\n\006layout\030\002 \001(\tR\006layout\0226\n\007" +
+      "symbols\030\003 \001(\0162\034.agni.v1.webapi.SymbolSou" +
+      "rceR\007symbols\0223\n\006format\030\004 \001(\0162\033.agni.v1.w" +
+      "ebapi.SheetFormatR\006format\0221\n\005specs\030\005 \003(\013" +
+      "2\033.agni.v1.geom.HighlightSpecR\005specs\022\026\n\006" +
+      "layers\030\t \003(\tR\006layersJ\004\010\006\020\007J\004\010\007\020\010R\003uriR\010a" +
+      "s_named\"\272\001\n\026HighlightSheetResponse\0227\n\006pa" +
+      "cked\030\001 \001(\0132\035.agni.v1.geom.PackedHighligh" +
+      "tH\000R\006packed\022\022\n\003svg\030\002 \001(\tH\000R\003svg\022H\n\020layer" +
+      "_highlights\030\003 \003(\0132\035.agni.v1.geom.PackedH" +
+      "ighlightR\017layerHighlightsB\t\n\007content\"q\n\027" +
+      "GetBoardGeometryRequest\022\032\n\010snapshot\030\001 \001(" +
+      "\tR\010snapshot\022\033\n\tmax_bytes\030\002 \001(\003R\010maxBytes" +
+      "\022\035\n\npage_token\030\003 \001(\tR\tpageToken\"\224\001\n\025GetB" +
+      "oardMeshesRequest\022\032\n\010snapshot\030\001 \001(\tR\010sna" +
+      "pshot\022#\n\rmax_triangles\030\002 \001(\003R\014maxTriangl" +
+      "es\022\033\n\tmax_bytes\030\003 \001(\003R\010maxBytes\022\035\n\npage_" +
+      "token\030\004 \001(\tR\tpageToken\"\372\001\n\026GetBoardMeshe" +
+      "sResponse\022/\n\006meshes\030\001 \003(\0132\027.agni.v1.geom" +
+      ".ModelMeshR\006meshes\022\036\n\nsimplified\030\002 \003(\tR\n" +
+      "simplified\022\026\n\006blocks\030\003 \003(\tR\006blocks\0221\n\006un" +
+      "read\030\004 \003(\0132\031.agni.v1.geom.UnreadModelR\006u" +
+      "nread\022\034\n\ttriangles\030\005 \001(\003R\ttriangles\022&\n\017n" +
+      "ext_page_token\030\006 \001(\tR\rnextPageToken\"u\n\030G" +
+      "etBoardGeometryResponse\0221\n\005board\030\001 \001(\0132\033" +
+      ".agni.v1.geom.BoardGeometryR\005board\022&\n\017ne" +
+      "xt_page_token\030\002 \001(\tR\rnextPageToken\"\207\001\n\026G" +
+      "etLayoutReportRequest\022\032\n\010snapshot\030\004 \001(\tR" +
+      "\010snapshot\0226\n\007symbols\030\001 \001(\0162\034.agni.v1.web" +
+      "api.SymbolSourceR\007symbolsJ\004\010\002\020\003J\004\010\003\020\004R\003u" +
+      "riR\010as_named\"S\n\027GetLayoutReportResponse\022" +
+      "8\n\006report\030\001 \001(\0132 .agni.v1.webapi.Convers" +
+      "ionReportR\006report\"\301\001\n\022TraceDesignRequest" +
+      "\022\032\n\010snapshot\030\006 \001(\tR\010snapshot\0221\n\004from\030\002 \001" +
+      "(\0132\035.agni.v1.webapi.TraceEndpointR\004from\022" +
+      "-\n\002to\030\003 \001(\0132\035.agni.v1.webapi.TraceEndpoi" +
+      "ntR\002to\022\022\n\004hops\030\004 \001(\005R\004hopsJ\004\010\001\020\002J\004\010\005\020\006R\003" +
+      "uriR\010as_named\":\n\rTraceEndpoint\022\027\n\007ref_de" +
+      "s\030\001 \001(\tR\006refDes\022\020\n\003pin\030\002 \001(\tR\003pin\"y\n\024Rea" +
+      "chablePinsRequest\022\032\n\010snapshot\030\001 \001(\tR\010sna" +
+      "pshot\0221\n\004from\030\002 \001(\0132\035.agni.v1.webapi.Tra" +
+      "ceEndpointR\004from\022\022\n\004hops\030\003 \001(\005R\004hops\"\332\001\n" +
+      "\025ReachablePinsResponse\022,\n\004from\030\001 \001(\0132\030.a" +
+      "gni.v1.webapi.TraceEndR\004from\022\026\n\006reason\030\002" +
+      " \001(\tR\006reason\022\026\n\006radius\030\003 \001(\005R\006radius\0220\n\004" +
+      "pins\030\004 \003(\0132\034.agni.v1.webapi.ReachablePin" +
+      "R\004pins\0221\n\005rails\030\005 \003(\0132\033.agni.v1.webapi.R" +
+      "eachedRailR\005rails\"P\n\014ReachablePin\022*\n\003end" +
+      "\030\001 \001(\0132\030.agni.v1.webapi.TraceEndR\003end\022\024\n" +
+      "\005depth\030\002 \001(\005R\005depth\"I\n\013ReachedRail\022\020\n\003ne" +
+      "t\030\001 \001(\tR\003net\022\024\n\005depth\030\002 \001(\005R\005depth\022\022\n\004pi" +
+      "ns\030\003 \001(\005R\004pins\"B\n\023TraceDesignResponse\022+\n" +
+      "\005trace\030\001 \001(\0132\025.agni.v1.webapi.TraceR\005tra" +
+      "ce\"\257\002\n\005Trace\022,\n\004from\030\001 \001(\0132\030.agni.v1.web" +
+      "api.TraceEndR\004from\022(\n\002to\030\002 \001(\0132\030.agni.v1" +
+      ".webapi.TraceEndR\002to\0226\n\007outcome\030\003 \001(\0162\034." +
+      "agni.v1.webapi.TraceOutcomeR\007outcome\022\026\n\006" +
+      "reason\030\004 \001(\tR\006reason\022\026\n\006radius\030\005 \001(\005R\006ra" +
+      "dius\0228\n\tcrossings\030\006 \003(\0132\032.agni.v1.webapi" +
+      ".TraceCrossR\tcrossings\022,\n\004nets\030\007 \003(\0132\030.a" +
+      "gni.v1.webapi.TraceNetR\004nets\"\217\001\n\010TraceEn" +
+      "d\0229\n\010endpoint\030\001 \001(\0132\035.agni.v1.webapi.Tra" +
+      "ceEndpointR\010endpoint\022\031\n\010pin_name\030\002 \001(\tR\007" +
+      "pinName\022\020\n\003net\030\003 \001(\tR\003net\022\033\n\tsheet_ids\030\004" +
+      " \003(\tR\010sheetIds\"\275\001\n\nTraceCross\022\027\n\007ref_des" +
+      "\030\001 \001(\tR\006refDes\022\024\n\005class\030\002 \001(\tR\005class\022\033\n\t" +
+      "enter_pin\030\003 \001(\tR\010enterPin\022\031\n\010exit_pin\030\004 " +
+      "\001(\tR\007exitPin\022\031\n\010from_net\030\005 \001(\tR\007fromNet\022" +
+      "\025\n\006to_net\030\006 \001(\tR\005toNet\022\026\n\006paired\030\007 \001(\010R\006" +
+      "paired\"\252\001\n\010TraceNet\022\022\n\004name\030\001 \001(\tR\004name\022" +
+      "/\n\005stubs\030\002 \003(\0132\031.agni.v1.webapi.TraceStu" +
+      "bR\005stubs\022!\n\014stubs_elided\030\003 \001(\005R\013stubsEli" +
+      "ded\022\031\n\010bus_like\030\004 \001(\010R\007busLike\022\033\n\tsheet_" +
+      "ids\030\005 \003(\tR\010sheetIds\"\322\001\n\021WalkDesignReques" +
+      "t\022\032\n\010snapshot\030\001 \001(\tR\010snapshot\0221\n\004from\030\002 " +
+      "\001(\0132\035.agni.v1.webapi.TraceEndpointR\004from" +
+      "\022\022\n\004kind\030\003 \001(\tR\004kind\022\022\n\004hops\030\004 \001(\005R\004hops" +
+      "\022\030\n\007through\030\005 \003(\tR\007through\022,\n\004goal\030\006 \001(\013" +
+      "2\030.agni.v1.webapi.WalkGoalR\004goal\"q\n\010Walk" +
+      "Goal\022\022\n\004kind\030\001 \001(\tR\004kind\022\016\n\002at\030\002 \001(\tR\002at" +
+      "\022-\n\002to\030\003 \001(\0132\035.agni.v1.webapi.TraceEndpo" +
+      "intR\002to\022\022\n\004hops\030\004 \001(\005R\004hops\"\371\001\n\016WalkGoal" +
+      "Answer\022\022\n\004kind\030\001 \001(\tR\004kind\022\016\n\002at\030\002 \001(\tR\002" +
+      "at\022(\n\002to\030\003 \001(\0132\030.agni.v1.webapi.TraceEnd" +
+      "R\002to\0226\n\007outcome\030\004 \001(\0162\034.agni.v1.webapi.T" +
+      "raceOutcomeR\007outcome\022\026\n\006reason\030\005 \001(\tR\006re" +
+      "ason\022\026\n\006radius\030\006 \001(\005R\006radius\0221\n\006routes\030\007" +
+      " \003(\0132\031.agni.v1.webapi.WalkRouteR\006routes\"" +
+      "\240\001\n\tWalkRoute\0228\n\tcrossings\030\001 \003(\0132\032.agni." +
+      "v1.webapi.TraceCrossR\tcrossings\022,\n\004nets\030" +
+      "\002 \003(\0132\030.agni.v1.webapi.TraceNetR\004nets\022\027\n" +
+      "\007ends_at\030\003 \001(\tR\006endsAt\022\022\n\004note\030\004 \001(\tR\004no" +
+      "te\">\n\022WalkDesignResponse\022(\n\004walk\030\001 \001(\0132\024" +
+      ".agni.v1.webapi.WalkR\004walk\"\307\002\n\004Walk\022,\n\004f" +
+      "rom\030\001 \001(\0132\030.agni.v1.webapi.TraceEndR\004fro" +
+      "m\022\022\n\004kind\030\002 \001(\tR\004kind\022\026\n\006radius\030\003 \001(\005R\006r" +
+      "adius\022\026\n\006reason\030\004 \001(\tR\006reason\022+\n\004nets\030\005 " +
+      "\003(\0132\027.agni.v1.webapi.WalkNetR\004nets\0228\n\010bo" +
+      "undary\030\006 \003(\0132\034.agni.v1.webapi.WalkBounda" +
+      "ryR\010boundary\0222\n\006elided\030\007 \003(\0132\032.agni.v1.w" +
+      "ebapi.WalkElidedR\006elided\0222\n\004goal\030\010 \001(\0132\036" +
+      ".agni.v1.webapi.WalkGoalAnswerR\004goal\"\322\001\n" +
+      "\007WalkNet\022\020\n\003hop\030\001 \001(\005R\003hop\022*\n\003net\030\002 \001(\0132" +
+      "\030.agni.v1.webapi.TraceNetR\003net\0224\n\007entere" +
+      "d\030\003 \001(\0132\032.agni.v1.webapi.TraceCrossR\007ent" +
+      "ered\022\024\n\005ended\030\004 \001(\tR\005ended\022=\n\014also_enter" +
+      "ed\030\005 \003(\0132\032.agni.v1.webapi.TraceCrossR\013al" +
+      "soEntered\"y\n\014WalkBoundary\022\027\n\007ref_des\030\001 \001" +
+      "(\tR\006refDes\022\024\n\005class\030\002 \001(\tR\005class\022\020\n\003hop\030" +
+      "\003 \001(\005R\003hop\022\020\n\003net\030\004 \001(\tR\003net\022\026\n\006reason\030\005" +
+      " \001(\tR\006reason\"2\n\nWalkElided\022\020\n\003hop\030\001 \001(\005R" +
+      "\003hop\022\022\n\004nets\030\002 \001(\005R\004nets\"\026\n\024ListWalkKind" +
+      "sRequest\"G\n\025ListWalkKindsResponse\022.\n\005kin" +
+      "ds\030\001 \003(\0132\030.agni.v1.webapi.WalkKindR\005kind" +
+      "s\"N\n\010WalkKind\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005tit" +
+      "le\030\002 \001(\tR\005title\022\030\n\007summary\030\003 \001(\tR\007summar" +
+      "y\"L\n\tTraceStub\022\027\n\007ref_des\030\001 \001(\tR\006refDes\022" +
+      "\020\n\003pin\030\002 \001(\tR\003pin\022\024\n\005class\030\003 \001(\tR\005class\"" +
+      "S\n\020ConversionReport\022?\n\ncomponents\030\001 \003(\0132" +
+      "\037.agni.v1.webapi.ComponentReportR\ncompon" +
+      "ents\"\243\001\n\017ComponentReport\022\027\n\007ref_des\030\001 \001(" +
+      "\tR\006refDes\022\026\n\006symbol\030\002 \001(\tR\006symbol\022!\n\014dev" +
+      "ice_class\030\003 \001(\tR\013deviceClass\022\022\n\004cell\030\004 \001" +
+      "(\tR\004cell\022\022\n\004kind\030\005 \001(\tR\004kind\022\024\n\005label\030\006 " +
+      "\001(\tR\005label\"~\n\025LocateSubjectsRequest\022\032\n\010s" +
+      "napshot\030\001 \001(\tR\010snapshot\0223\n\010subjects\030\002 \003(" +
+      "\0132\027.agni.v1.checks.SubjectR\010subjects\022\024\n\005" +
+      "board\030\003 \001(\010R\005board\"\223\001\n\026LocateSubjectsRes" +
+      "ponse\0229\n\010subjects\030\001 \003(\0132\035.agni.v1.webapi" +
+      ".SubjectSheetsR\010subjects\022>\n\014board_follow" +
+      "\030\002 \001(\0132\033.agni.v1.webapi.BoardFollowR\013boa" +
+      "rdFollow\"9\n\013BoardFollow\022\022\n\004side\030\001 \001(\tR\004s" +
+      "ide\022\026\n\006layers\030\002 \003(\tR\006layers\"\344\001\n\rSubjectS" +
+      "heets\0221\n\007subject\030\001 \001(\0132\027.agni.v1.checks." +
+      "SubjectR\007subject\022\033\n\tsheet_ids\030\002 \003(\tR\010she" +
+      "etIds\022A\n\rlocate_reason\030\003 \001(\0162\034.agni.v1.c" +
+      "hecks.LocateReasonR\014locateReason\022\035\n\nboar" +
+      "d_side\030\004 \001(\tR\tboardSide\022!\n\014board_layers\030" +
+      "\005 \003(\tR\013boardLayers*s\n\013SheetFormat\022\034\n\030SHE" +
+      "ET_FORMAT_UNSPECIFIED\020\000\022\027\n\023SHEET_FORMAT_" +
+      "PACKED\020\001\022\024\n\020SHEET_FORMAT_SVG\020\002\022\027\n\023SHEET_" +
+      "FORMAT_NATIVE\020\003*b\n\014SymbolSource\022\035\n\031SYMBO" +
+      "L_SOURCE_UNSPECIFIED\020\000\022\027\n\023SYMBOL_SOURCE_" +
+      "GLYPH\020\001\022\032\n\026SYMBOL_SOURCE_FAITHFUL\020\002*\201\001\n\014" +
+      "TraceOutcome\022\035\n\031TRACE_OUTCOME_UNSPECIFIE" +
+      "D\020\000\022\030\n\024TRACE_OUTCOME_ROUTED\020\001\022\032\n\026TRACE_O" +
+      "UTCOME_NO_ROUTE\020\002\022\034\n\030TRACE_OUTCOME_UNRES" +
+      "OLVED\020\0032\216\010\n\021DesignViewService\022S\n\nGetSumm" +
+      "ary\022!.agni.v1.webapi.GetSummaryRequest\032\"" +
+      ".agni.v1.webapi.GetSummaryResponse\022M\n\010Ge" +
+      "tSheet\022\037.agni.v1.webapi.GetSheetRequest\032" +
+      " .agni.v1.webapi.GetSheetResponse\022_\n\016Hig" +
+      "hlightSheet\022%.agni.v1.webapi.HighlightSh" +
+      "eetRequest\032&.agni.v1.webapi.HighlightShe" +
+      "etResponse\022b\n\017GetLayoutReport\022&.agni.v1." +
+      "webapi.GetLayoutReportRequest\032\'.agni.v1." +
+      "webapi.GetLayoutReportResponse\022e\n\020GetBoa" +
+      "rdGeometry\022\'.agni.v1.webapi.GetBoardGeom" +
+      "etryRequest\032(.agni.v1.webapi.GetBoardGeo" +
+      "metryResponse\022_\n\016GetBoardMeshes\022%.agni.v" +
+      "1.webapi.GetBoardMeshesRequest\032&.agni.v1" +
+      ".webapi.GetBoardMeshesResponse\022_\n\016Locate" +
+      "Subjects\022%.agni.v1.webapi.LocateSubjects" +
+      "Request\032&.agni.v1.webapi.LocateSubjectsR" +
+      "esponse\022V\n\013TraceDesign\022\".agni.v1.webapi." +
+      "TraceDesignRequest\032#.agni.v1.webapi.Trac" +
+      "eDesignResponse\022\\\n\rReachablePins\022$.agni." +
+      "v1.webapi.ReachablePinsRequest\032%.agni.v1" +
+      ".webapi.ReachablePinsResponse\022S\n\nWalkDes" +
+      "ign\022!.agni.v1.webapi.WalkDesignRequest\032\"" +
+      ".agni.v1.webapi.WalkDesignResponse\022\\\n\rLi" +
+      "stWalkKinds\022$.agni.v1.webapi.ListWalkKin" +
+      "dsRequest\032%.agni.v1.webapi.ListWalkKinds" +
+      "ResponseB\272\001\n\037io.github.panyam.agni.v1.we" +
+      "bapiB\017DesignViewProtoP\001Z,github.com/pany" +
+      "am/agni/gen/go/agni/v1/webapi\242\002\003AVW\252\002\016Ag" +
+      "ni.V1.Webapi\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\" +
+      "Webapi\\GPBMetadata\352\002\020Agni::V1::Webapib\006p" +
+      "roto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -502,25 +508,25 @@ public final class DesignViewProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_GetSheetRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_GetSheetRequest_descriptor,
-        new java.lang.String[] { "Snapshot", "Sheet", "Layout", "Format", "Symbols", });
+        new java.lang.String[] { "Snapshot", "Sheet", "Layout", "Format", "Symbols", "Layers", "LayersOnly", });
     internal_static_agni_v1_webapi_GetSheetResponse_descriptor =
       getDescriptor().getMessageType(4);
     internal_static_agni_v1_webapi_GetSheetResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_GetSheetResponse_descriptor,
-        new java.lang.String[] { "Packed", "Svg", "BoardLayers", "BoardStack", "Content", });
+        new java.lang.String[] { "Packed", "Svg", "BoardLayers", "BoardStack", "LayerSheets", "Content", });
     internal_static_agni_v1_webapi_HighlightSheetRequest_descriptor =
       getDescriptor().getMessageType(5);
     internal_static_agni_v1_webapi_HighlightSheetRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_HighlightSheetRequest_descriptor,
-        new java.lang.String[] { "Snapshot", "Sheet", "Layout", "Symbols", "Format", "Specs", });
+        new java.lang.String[] { "Snapshot", "Sheet", "Layout", "Symbols", "Format", "Specs", "Layers", });
     internal_static_agni_v1_webapi_HighlightSheetResponse_descriptor =
       getDescriptor().getMessageType(6);
     internal_static_agni_v1_webapi_HighlightSheetResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_HighlightSheetResponse_descriptor,
-        new java.lang.String[] { "Packed", "Svg", "Content", });
+        new java.lang.String[] { "Packed", "Svg", "LayerHighlights", "Content", });
     internal_static_agni_v1_webapi_GetBoardGeometryRequest_descriptor =
       getDescriptor().getMessageType(7);
     internal_static_agni_v1_webapi_GetBoardGeometryRequest_fieldAccessorTable = new

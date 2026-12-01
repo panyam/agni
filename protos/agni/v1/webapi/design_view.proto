@@ -245,6 +245,14 @@ message GetSheetRequest {
   SymbolSource symbols = 4;
   reserved 5, 6;
   reserved "uri", "as_named";
+  // layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+  // layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+  // hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+  // whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+  repeated string layers = 8;
+  // layers_only answers the board sheet's board_layers and board_stack with no geometry, so a client
+  // can choose which layers to ask for. Ignored on a schematic sheet.
+  bool layers_only = 9;
 }
 
 message GetSheetResponse {
@@ -260,6 +268,9 @@ message GetSheetResponse {
   // board_stack is the board sheet's physical layer stack, for either format (agni 1603). It is
   // unset for a schematic sheet and for a board whose file states no stack.
   agni.v1.geom.BoardStackView board_stack = 4;
+  // layer_sheets holds one chunk per layer the request named, for a request that named layers
+  // (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+  repeated agni.v1.geom.PackedSheet layer_sheets = 5;
 }
 
 message HighlightSheetRequest {
@@ -276,6 +287,9 @@ message HighlightSheetRequest {
   repeated agni.v1.geom.HighlightSpec specs = 5;
   reserved 6, 7;
   reserved "uri", "as_named";
+  // layers resolves a board's PACKED highlight against these layers' chunks, as GetSheet's layers
+  // names them, into layer_highlights (agni issue 2010). Empty means the whole board.
+  repeated string layers = 9;
 }
 
 message HighlightSheetResponse {
@@ -285,6 +299,9 @@ message HighlightSheetResponse {
     agni.v1.geom.PackedHighlight packed = 1;
     string svg = 2;
   }
+  // layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+  // same layers, in the same order, with indices into that chunk (agni issue 2010).
+  repeated agni.v1.geom.PackedHighlight layer_highlights = 3;
 }
 
 message GetBoardGeometryRequest {

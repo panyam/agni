@@ -15,8 +15,8 @@ import (
 // records, so the browser can make typed-array views and upload once (C4).
 
 // packLayoutVersion names the layout of the blobs and columns. 2 sends keys and labels as columns
-// (agni issue 1532).
-const packLayoutVersion = 2
+// (agni issue 1532). 3 adds a board chunk's layer and its runs (agni issue 2010).
+const packLayoutVersion = 3
 
 // Primitive kinds, the GPU draw mode for a primitive's vertex range.
 const (

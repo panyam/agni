@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/geom/geom_packed.proto.
  */
 export const file_agni_v1_geom_geom_packed: GenFile = /*@__PURE__*/
-  fileDesc("Ch5hZ25pL3YxL2dlb20vZ2VvbV9wYWNrZWQucHJvdG8SDGFnbmkudjEuZ2VvbSJ/CgxQcmltaXRpdmVLZXkSEQoJcHJpbWl0aXZlGAEgASgNEg8KB3JlZl9kZXMYAiABKAkSCwoDbmV0GAMgASgJEgsKA3BpbhgEIAEoCRIOCgZuZXRfaWQYBSABKAkSDgoGYnVzX2lkGAYgASgJEhEKCXBsYWNlbWVudBgHIAEoDSImCgZQaW5SZWYSDwoHcmVmX2RlcxgBIAEoCRILCgNwaW4YAiABKAki2AEKDUhpZ2hsaWdodFNwZWMSEgoKY29tcG9uZW50cxgBIAMoCRIMCgRuZXRzGAIgAygJEiIKBHBpbnMYAyADKAsyFC5hZ25pLnYxLmdlb20uUGluUmVmEg8KB25ldF9pZHMYCCADKAkSDwoHYnVzX2lkcxgJIAMoCRINCgVjb2xvchgEIAEoCRINCgVhbHBoYRgFIAEoAhIrCgVzaGFwZRgGIAEoDjIcLmFnbmkudjEuZ2VvbS5IaWdobGlnaHRTaGFwZRIUCgxzdHJva2Vfc2NhbGUYByABKAIirgEKD1BhY2tlZEhpZ2hsaWdodBIzCgZncm91cHMYASADKAsyIy5hZ25pLnYxLmdlb20uUGFja2VkSGlnaGxpZ2h0Lkdyb3VwGmYKBUdyb3VwEg0KBWNvbG9yGAEgASgJEg0KBWFscGhhGAIgASgCEhIKCnByaW1pdGl2ZXMYAyADKA0SKwoFc2hhcGUYBCABKA4yHC5hZ25pLnYxLmdlb20uSGlnaGxpZ2h0U2hhcGUilQEKB1RleHRSdW4SDAoEdGV4dBgBIAEoCRIoCgRraW5kGAIgASgOMhouYWduaS52MS5nZW9tLlRleHRSdW4uS2luZCJSCgRLaW5kEg4KCktJTkRfUExBSU4QABIQCgxLSU5EX09WRVJCQVIQARISCg5LSU5EX1NVQlNDUklQVBACEhQKEEtJTkRfU1VQRVJTQ1JJUFQQAyLdAQoLUGFja2VkTGFiZWwSCQoBeBgBIAEoBRIJCgF5GAIgASgFEgwKBHRleHQYAyABKAkSDgoGaGVpZ2h0GAQgASgFEhQKDHJvdGF0aW9uX2RlZxgFIAEoBRIPCgdqdXN0aWZ5GAYgASgJEg0KBWNvbG9yGAcgASgJEhEKCW1heF93aWR0aBgIIAEoBRIjCgRydW5zGAkgAygLMhUuYWduaS52MS5nZW9tLlRleHRSdW4SDQoFZ3JvdXAYCiABKA0SDgoGbWlycm9yGAsgASgIEg0KBXdpZHRoGAwgASgFInsKC1BhY2tlZEltYWdlEgkKAXgYASABKAUSCQoBeRgCIAEoBRIJCgF3GAMgASgFEgkKAWgYBCABKAUSDAoEbWltZRgFIAEoCRIMCgRkYXRhGAYgASgMEhQKDHJvdGF0aW9uX2RlZxgHIAEoBRIOCgZtaXJyb3IYCCABKAgimQMKC1BhY2tlZFNoZWV0EhAKCHNoZWV0X2lkGAEgASgJEhYKDmxheW91dF92ZXJzaW9uGAIgASgFEhAKCG9yaWdpbl94GAMgASgDEhAKCG9yaWdpbl95GAQgASgDEhAKCHZlcnRpY2VzGAUgASgMEhIKCnByaW1pdGl2ZXMYBiABKAwSEwoLZm9udF9mYW1pbHkYCSABKAkSFAoMZ3JvdXBfY29sb3JzGAogAygJEhgKEGJhY2tncm91bmRfY29sb3IYCyABKAkSKQoGaW1hZ2VzGAwgAygLMhkuYWduaS52MS5nZW9tLlBhY2tlZEltYWdlEhQKDGdyb3VwX2FscGhhcxgNIAMoAhItCgtrZXlfY29sdW1ucxgOIAEoCzIYLmFnbmkudjEuZ2VvbS5QYWNrZWRLZXlzEjEKDWxhYmVsX2NvbHVtbnMYDyABKAsyGi5hZ25pLnYxLmdlb20uUGFja2VkTGFiZWxzEhQKDHVuaXRzX3Blcl9tbRgQIAEoAUoECAcQCEoECAgQCVIEa2V5c1IGbGFiZWxzIi4KClBhY2tlZEtleXMSDwoHc3RyaW5ncxgBIAMoCRIPCgdyZWNvcmRzGAIgASgMIl0KDFBhY2tlZExhYmVscxIPCgdzdHJpbmdzGAEgAygJEg8KB3JlY29yZHMYAiABKAwSKwoEcnVucxgDIAMoCzIdLmFnbmkudjEuZ2VvbS5QYWNrZWRMYWJlbFJ1bnMiRQoPUGFja2VkTGFiZWxSdW5zEg0KBWxhYmVsGAEgASgNEiMKBHJ1bnMYAiADKAsyFS5hZ25pLnYxLmdlb20uVGV4dFJ1biKBAQoNQm9hcmRMYXllclJvdxIMCgRuYW1lGAEgASgJEgwKBGtpbmQYAiABKAkSDAoEc2lkZRgDIAEoCRINCgVjb2xvchgEIAEoCRIUCgxzdmdfc2VsZWN0b3IYBSABKAkSDgoGZ3JvdXBzGAYgAygNEhEKCXRoaWNrbmVzcxgHIAEoCSLVAgoOQm9hcmRTdGFja1ZpZXcSKQoEcm93cxgBIAMoCzIbLmFnbmkudjEuZ2VvbS5Cb2FyZFN0YWNrUm93Eg8KB3N1bW1hcnkYAiABKAkSEQoJZGlzYWdyZWVzGAMgASgIEiwKBmRyaWxscxgEIAMoCzIcLmFnbmkudjEuZ2VvbS5Cb2FyZERyaWxsU3BhbhIUCgxvdXRsaW5lX3RyaXMYBSADKAESFAoMdW5pdHNfcGVyX21tGAYgASgBEisKBmJvZGllcxgHIAMoCzIbLmFnbmkudjEuZ2VvbS5Cb2FyZFBhcnRCb2R5EhIKCmJvZHlfY29sb3IYCCABKAkSGgoSZGVmYXVsdF9ib2R5X2NvbG9yGAkgASgJEisKCmJvYXJkX2xvb2sYCiABKAsyFy5hZ25pLnYxLmdlb20uQm9hcmRMb29rEhAKCHRvdGFsX21tGAsgASgBIlUKCUJvYXJkTG9vaxIMCgRtYXNrGAEgASgJEhgKEG1hc2tfb3Zlcl9jb3BwZXIYAiABKAkSEgoKcGFkX2ZpbmlzaBgDIAEoCRIMCgRzaWxrGAQgASgJIuQBCg1Cb2FyZFBhcnRCb2R5Eg8KB3JlZl9kZXMYASABKAkSDAoEc2lkZRgCIAEoCRIPCgdvdXRsaW5lGAMgAygBEhYKCWhlaWdodF9tbRgEIAEoAUgAiAEBEhIKCnBhcnRfY2xhc3MYBSABKAkSDQoFY29sb3IYBiABKAkSFwoPZHJhd25faGVpZ2h0X21tGAcgASgBEhgKEGhlaWdodF9kZWZhdWx0ZWQYCCABKAgSJwoGbW9kZWxzGAkgAygLMhcuYWduaS52MS5nZW9tLkJvZHlNb2RlbEIMCgpfaGVpZ2h0X21tIiwKCUJvZHlNb2RlbBIMCgRtZXNoGAEgASgJEhEKCXRyYW5zZm9ybRgCIAMoASKnAQoOQm9hcmREcmlsbFNwYW4SEgoKbGF5ZXJfZnJvbRgBIAEoCRIQCghsYXllcl90bxgCIAEoCRIKCgJ4eRgDIAMoARIQCghkaWFtZXRlchgEIAMoARILCgNuZXQYBSADKAkSEwoGdG9wX21tGAYgASgBSACIAQESFgoJYm90dG9tX21tGAcgASgBSAGIAQFCCQoHX3RvcF9tbUIMCgpfYm90dG9tX21tItoBCg1Cb2FyZFN0YWNrUm93EgwKBG5hbWUYASABKAkSDAoEa2luZBgCIAEoCRINCgVsYXllchgDIAEoCRIRCgl0aGlja25lc3MYBCABKAkSGQoMdGhpY2tuZXNzX21tGAUgASgBSACIAQESEAoIbWF0ZXJpYWwYBiABKAkSDQoFY29sb3IYByABKAkSDgoGdG9wX21tGAggASgBEhEKCWJvdHRvbV9tbRgJIAEoARIbChN0aGlja25lc3NfZGVmYXVsdGVkGAogASgIQg8KDV90aGlja25lc3NfbW0qsAEKDkhpZ2hsaWdodFNoYXBlEh8KG0hJR0hMSUdIVF9TSEFQRV9VTlNQRUNJRklFRBAAEhsKF0hJR0hMSUdIVF9TSEFQRV9PVVRMSU5FEAESIQodSElHSExJR0hUX1NIQVBFX0JPVU5ESU5HX1JFQ1QQAhIjCh9ISUdITElHSFRfU0hBUEVfQk9VTkRJTkdfQ0lSQ0xFEAMSGAoUSElHSExJR0hUX1NIQVBFX1BBVEgQBEIsWipnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL2dlb21iBnByb3RvMw");
+  fileDesc("Ch5hZ25pL3YxL2dlb20vZ2VvbV9wYWNrZWQucHJvdG8SDGFnbmkudjEuZ2VvbSJ/CgxQcmltaXRpdmVLZXkSEQoJcHJpbWl0aXZlGAEgASgNEg8KB3JlZl9kZXMYAiABKAkSCwoDbmV0GAMgASgJEgsKA3BpbhgEIAEoCRIOCgZuZXRfaWQYBSABKAkSDgoGYnVzX2lkGAYgASgJEhEKCXBsYWNlbWVudBgHIAEoDSImCgZQaW5SZWYSDwoHcmVmX2RlcxgBIAEoCRILCgNwaW4YAiABKAki2AEKDUhpZ2hsaWdodFNwZWMSEgoKY29tcG9uZW50cxgBIAMoCRIMCgRuZXRzGAIgAygJEiIKBHBpbnMYAyADKAsyFC5hZ25pLnYxLmdlb20uUGluUmVmEg8KB25ldF9pZHMYCCADKAkSDwoHYnVzX2lkcxgJIAMoCRINCgVjb2xvchgEIAEoCRINCgVhbHBoYRgFIAEoAhIrCgVzaGFwZRgGIAEoDjIcLmFnbmkudjEuZ2VvbS5IaWdobGlnaHRTaGFwZRIUCgxzdHJva2Vfc2NhbGUYByABKAIirgEKD1BhY2tlZEhpZ2hsaWdodBIzCgZncm91cHMYASADKAsyIy5hZ25pLnYxLmdlb20uUGFja2VkSGlnaGxpZ2h0Lkdyb3VwGmYKBUdyb3VwEg0KBWNvbG9yGAEgASgJEg0KBWFscGhhGAIgASgCEhIKCnByaW1pdGl2ZXMYAyADKA0SKwoFc2hhcGUYBCABKA4yHC5hZ25pLnYxLmdlb20uSGlnaGxpZ2h0U2hhcGUilQEKB1RleHRSdW4SDAoEdGV4dBgBIAEoCRIoCgRraW5kGAIgASgOMhouYWduaS52MS5nZW9tLlRleHRSdW4uS2luZCJSCgRLaW5kEg4KCktJTkRfUExBSU4QABIQCgxLSU5EX09WRVJCQVIQARISCg5LSU5EX1NVQlNDUklQVBACEhQKEEtJTkRfU1VQRVJTQ1JJUFQQAyLdAQoLUGFja2VkTGFiZWwSCQoBeBgBIAEoBRIJCgF5GAIgASgFEgwKBHRleHQYAyABKAkSDgoGaGVpZ2h0GAQgASgFEhQKDHJvdGF0aW9uX2RlZxgFIAEoBRIPCgdqdXN0aWZ5GAYgASgJEg0KBWNvbG9yGAcgASgJEhEKCW1heF93aWR0aBgIIAEoBRIjCgRydW5zGAkgAygLMhUuYWduaS52MS5nZW9tLlRleHRSdW4SDQoFZ3JvdXAYCiABKA0SDgoGbWlycm9yGAsgASgIEg0KBXdpZHRoGAwgASgFInsKC1BhY2tlZEltYWdlEgkKAXgYASABKAUSCQoBeRgCIAEoBRIJCgF3GAMgASgFEgkKAWgYBCABKAUSDAoEbWltZRgFIAEoCRIMCgRkYXRhGAYgASgMEhQKDHJvdGF0aW9uX2RlZxgHIAEoBRIOCgZtaXJyb3IYCCABKAgi/AMKC1BhY2tlZFNoZWV0EhAKCHNoZWV0X2lkGAEgASgJEhYKDmxheW91dF92ZXJzaW9uGAIgASgFEhAKCG9yaWdpbl94GAMgASgDEhAKCG9yaWdpbl95GAQgASgDEhAKCHZlcnRpY2VzGAUgASgMEhIKCnByaW1pdGl2ZXMYBiABKAwSEwoLZm9udF9mYW1pbHkYCSABKAkSFAoMZ3JvdXBfY29sb3JzGAogAygJEhgKEGJhY2tncm91bmRfY29sb3IYCyABKAkSKQoGaW1hZ2VzGAwgAygLMhkuYWduaS52MS5nZW9tLlBhY2tlZEltYWdlEhQKDGdyb3VwX2FscGhhcxgNIAMoAhItCgtrZXlfY29sdW1ucxgOIAEoCzIYLmFnbmkudjEuZ2VvbS5QYWNrZWRLZXlzEjEKDWxhYmVsX2NvbHVtbnMYDyABKAsyGi5hZ25pLnYxLmdlb20uUGFja2VkTGFiZWxzEhQKDHVuaXRzX3Blcl9tbRgQIAEoARINCgVsYXllchgRIAEoCRIlCgRydW5zGBIgAygLMhcuYWduaS52MS5nZW9tLlBhY2tlZFJ1bhIrCgpsYWJlbF9ydW5zGBMgAygLMhcuYWduaS52MS5nZW9tLlBhY2tlZFJ1bkoECAcQCEoECAgQCVIEa2V5c1IGbGFiZWxzIikKCVBhY2tlZFJ1bhINCgVzdGFydBgBIAEoDRINCgVjb3VudBgCIAEoDSIuCgpQYWNrZWRLZXlzEg8KB3N0cmluZ3MYASADKAkSDwoHcmVjb3JkcxgCIAEoDCJdCgxQYWNrZWRMYWJlbHMSDwoHc3RyaW5ncxgBIAMoCRIPCgdyZWNvcmRzGAIgASgMEisKBHJ1bnMYAyADKAsyHS5hZ25pLnYxLmdlb20uUGFja2VkTGFiZWxSdW5zIkUKD1BhY2tlZExhYmVsUnVucxINCgVsYWJlbBgBIAEoDRIjCgRydW5zGAIgAygLMhUuYWduaS52MS5nZW9tLlRleHRSdW4igQEKDUJvYXJkTGF5ZXJSb3cSDAoEbmFtZRgBIAEoCRIMCgRraW5kGAIgASgJEgwKBHNpZGUYAyABKAkSDQoFY29sb3IYBCABKAkSFAoMc3ZnX3NlbGVjdG9yGAUgASgJEg4KBmdyb3VwcxgGIAMoDRIRCgl0aGlja25lc3MYByABKAki1QIKDkJvYXJkU3RhY2tWaWV3EikKBHJvd3MYASADKAsyGy5hZ25pLnYxLmdlb20uQm9hcmRTdGFja1JvdxIPCgdzdW1tYXJ5GAIgASgJEhEKCWRpc2FncmVlcxgDIAEoCBIsCgZkcmlsbHMYBCADKAsyHC5hZ25pLnYxLmdlb20uQm9hcmREcmlsbFNwYW4SFAoMb3V0bGluZV90cmlzGAUgAygBEhQKDHVuaXRzX3Blcl9tbRgGIAEoARIrCgZib2RpZXMYByADKAsyGy5hZ25pLnYxLmdlb20uQm9hcmRQYXJ0Qm9keRISCgpib2R5X2NvbG9yGAggASgJEhoKEmRlZmF1bHRfYm9keV9jb2xvchgJIAEoCRIrCgpib2FyZF9sb29rGAogASgLMhcuYWduaS52MS5nZW9tLkJvYXJkTG9vaxIQCgh0b3RhbF9tbRgLIAEoASJVCglCb2FyZExvb2sSDAoEbWFzaxgBIAEoCRIYChBtYXNrX292ZXJfY29wcGVyGAIgASgJEhIKCnBhZF9maW5pc2gYAyABKAkSDAoEc2lsaxgEIAEoCSLkAQoNQm9hcmRQYXJ0Qm9keRIPCgdyZWZfZGVzGAEgASgJEgwKBHNpZGUYAiABKAkSDwoHb3V0bGluZRgDIAMoARIWCgloZWlnaHRfbW0YBCABKAFIAIgBARISCgpwYXJ0X2NsYXNzGAUgASgJEg0KBWNvbG9yGAYgASgJEhcKD2RyYXduX2hlaWdodF9tbRgHIAEoARIYChBoZWlnaHRfZGVmYXVsdGVkGAggASgIEicKBm1vZGVscxgJIAMoCzIXLmFnbmkudjEuZ2VvbS5Cb2R5TW9kZWxCDAoKX2hlaWdodF9tbSIsCglCb2R5TW9kZWwSDAoEbWVzaBgBIAEoCRIRCgl0cmFuc2Zvcm0YAiADKAEipwEKDkJvYXJkRHJpbGxTcGFuEhIKCmxheWVyX2Zyb20YASABKAkSEAoIbGF5ZXJfdG8YAiABKAkSCgoCeHkYAyADKAESEAoIZGlhbWV0ZXIYBCADKAESCwoDbmV0GAUgAygJEhMKBnRvcF9tbRgGIAEoAUgAiAEBEhYKCWJvdHRvbV9tbRgHIAEoAUgBiAEBQgkKB190b3BfbW1CDAoKX2JvdHRvbV9tbSLaAQoNQm9hcmRTdGFja1JvdxIMCgRuYW1lGAEgASgJEgwKBGtpbmQYAiABKAkSDQoFbGF5ZXIYAyABKAkSEQoJdGhpY2tuZXNzGAQgASgJEhkKDHRoaWNrbmVzc19tbRgFIAEoAUgAiAEBEhAKCG1hdGVyaWFsGAYgASgJEg0KBWNvbG9yGAcgASgJEg4KBnRvcF9tbRgIIAEoARIRCglib3R0b21fbW0YCSABKAESGwoTdGhpY2tuZXNzX2RlZmF1bHRlZBgKIAEoCEIPCg1fdGhpY2tuZXNzX21tKrABCg5IaWdobGlnaHRTaGFwZRIfChtISUdITElHSFRfU0hBUEVfVU5TUEVDSUZJRUQQABIbChdISUdITElHSFRfU0hBUEVfT1VUTElORRABEiEKHUhJR0hMSUdIVF9TSEFQRV9CT1VORElOR19SRUNUEAISIwofSElHSExJR0hUX1NIQVBFX0JPVU5ESU5HX0NJUkNMRRADEhgKFEhJR0hMSUdIVF9TSEFQRV9QQVRIEARCLFoqZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS9nZW9tYgZwcm90bzM");
 
 /**
  * PrimitiveKey maps a primitive (by index into the primitives table) back to the IR
@@ -635,6 +635,33 @@ export type PackedSheet = Message<"agni.v1.geom.PackedSheet"> & {
    * @generated from field: double units_per_mm = 16;
    */
   unitsPerMm: number;
+
+  /**
+   * layer names the board chunk this sheet holds, when GetSheet asked for a board's layers one at a
+   * time (agni issue 2010). It is a BoardLayerRow's name, or "(other)" for what no row hides. Empty
+   * means the whole sheet.
+   *
+   * @generated from field: string layer = 17;
+   */
+  layer: string;
+
+  /**
+   * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+   * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+   * their runs by start and lays out each run's primitives in that order, which gives exactly the
+   * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+   * its primitive count. Empty on a whole sheet.
+   *
+   * @generated from field: repeated agni.v1.geom.PackedRun runs = 18;
+   */
+  runs: PackedRun[];
+
+  /**
+   * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+   *
+   * @generated from field: repeated agni.v1.geom.PackedRun label_runs = 19;
+   */
+  labelRuns: PackedRun[];
 };
 
 /**
@@ -643,6 +670,34 @@ export type PackedSheet = Message<"agni.v1.geom.PackedSheet"> & {
  */
 export const PackedSheetSchema: GenMessage<PackedSheet> = /*@__PURE__*/
   messageDesc(file_agni_v1_geom_geom_packed, 7);
+
+/**
+ * PackedRun is a stretch of a board chunk's primitives, or labels, that sits together in the whole
+ * board's order (agni issue 2010). The packer numbers every element it considers in one pass over
+ * the board, whichever chunk it lands in, and start is the number of the run's first element. No
+ * two chunks of one board share a number, so sorting runs by start puts each in the place the whole
+ * board packs it.
+ *
+ * @generated from message agni.v1.geom.PackedRun
+ */
+export type PackedRun = Message<"agni.v1.geom.PackedRun"> & {
+  /**
+   * @generated from field: uint32 start = 1;
+   */
+  start: number;
+
+  /**
+   * @generated from field: uint32 count = 2;
+   */
+  count: number;
+};
+
+/**
+ * Describes the message agni.v1.geom.PackedRun.
+ * Use `create(PackedRunSchema)` to create a new message.
+ */
+export const PackedRunSchema: GenMessage<PackedRun> = /*@__PURE__*/
+  messageDesc(file_agni_v1_geom_geom_packed, 8);
 
 /**
  * PackedKeys is a sheet's PrimitiveKeys as columns (agni issue 1532). A board's keys repeat a
@@ -673,7 +728,7 @@ export type PackedKeys = Message<"agni.v1.geom.PackedKeys"> & {
  * Use `create(PackedKeysSchema)` to create a new message.
  */
 export const PackedKeysSchema: GenMessage<PackedKeys> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_packed, 8);
+  messageDesc(file_agni_v1_geom_geom_packed, 9);
 
 /**
  * PackedLabels is a sheet's PackedLabels as columns (agni issue 1532). Index 0 of strings is
@@ -710,7 +765,7 @@ export type PackedLabels = Message<"agni.v1.geom.PackedLabels"> & {
  * Use `create(PackedLabelsSchema)` to create a new message.
  */
 export const PackedLabelsSchema: GenMessage<PackedLabels> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_packed, 9);
+  messageDesc(file_agni_v1_geom_geom_packed, 10);
 
 /**
  * PackedLabelRuns is one label's markup runs, for PackedLabels.runs.
@@ -736,7 +791,7 @@ export type PackedLabelRuns = Message<"agni.v1.geom.PackedLabelRuns"> & {
  * Use `create(PackedLabelRunsSchema)` to create a new message.
  */
 export const PackedLabelRunsSchema: GenMessage<PackedLabelRuns> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_packed, 10);
+  messageDesc(file_agni_v1_geom_geom_packed, 11);
 
 /**
  * BoardLayerRow is one row of a board sheet's layer list, which the viewer shows as checkboxes
@@ -807,7 +862,7 @@ export type BoardLayerRow = Message<"agni.v1.geom.BoardLayerRow"> & {
  * Use `create(BoardLayerRowSchema)` to create a new message.
  */
 export const BoardLayerRowSchema: GenMessage<BoardLayerRow> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_packed, 11);
+  messageDesc(file_agni_v1_geom_geom_packed, 12);
 
 /**
  * BoardStackView is the board's physical layer stack as the viewer's layer list shows it (agni
@@ -899,7 +954,7 @@ export type BoardStackView = Message<"agni.v1.geom.BoardStackView"> & {
  * Use `create(BoardStackViewSchema)` to create a new message.
  */
 export const BoardStackViewSchema: GenMessage<BoardStackView> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_packed, 12);
+  messageDesc(file_agni_v1_geom_geom_packed, 13);
 
 /**
  * BoardLook is the palette of a stack view's board look, which draws the board as it is made (agni
@@ -936,7 +991,7 @@ export type BoardLook = Message<"agni.v1.geom.BoardLook"> & {
  * Use `create(BoardLookSchema)` to create a new message.
  */
 export const BoardLookSchema: GenMessage<BoardLook> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_packed, 13);
+  messageDesc(file_agni_v1_geom_geom_packed, 14);
 
 /**
  * BoardPartBody is one placed part drawn as a solid on its side's face of the board (agni 1352).
@@ -1013,7 +1068,7 @@ export type BoardPartBody = Message<"agni.v1.geom.BoardPartBody"> & {
  * Use `create(BoardPartBodySchema)` to create a new message.
  */
 export const BoardPartBodySchema: GenMessage<BoardPartBody> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_packed, 14);
+  messageDesc(file_agni_v1_geom_geom_packed, 15);
 
 /**
  * BodyModel places one model mesh on the stack view (agni issue 1652). mesh is the mesh's key, as
@@ -1042,7 +1097,7 @@ export type BodyModel = Message<"agni.v1.geom.BodyModel"> & {
  * Use `create(BodyModelSchema)` to create a new message.
  */
 export const BodyModelSchema: GenMessage<BodyModel> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_packed, 15);
+  messageDesc(file_agni_v1_geom_geom_packed, 16);
 
 /**
  * BoardDrillSpan is the plated holes that join one pair of copper layers, such as a blind via from
@@ -1100,7 +1155,7 @@ export type BoardDrillSpan = Message<"agni.v1.geom.BoardDrillSpan"> & {
  * Use `create(BoardDrillSpanSchema)` to create a new message.
  */
 export const BoardDrillSpanSchema: GenMessage<BoardDrillSpan> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_packed, 16);
+  messageDesc(file_agni_v1_geom_geom_packed, 17);
 
 /**
  * BoardStackRow is one row of a BoardStackView. name, kind and layer are the geom.StackLayer's.
@@ -1173,7 +1228,7 @@ export type BoardStackRow = Message<"agni.v1.geom.BoardStackRow"> & {
  * Use `create(BoardStackRowSchema)` to create a new message.
  */
 export const BoardStackRowSchema: GenMessage<BoardStackRow> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_packed, 17);
+  messageDesc(file_agni_v1_geom_geom_packed, 18);
 
 /**
  * HighlightShape selects HOW a highlight layer draws its matched entities (WS9-017).

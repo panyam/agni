@@ -1571,6 +1571,16 @@ pub struct GetSheetRequest {
     /// layout ignores it, since it always draws the design's own symbols.
     #[prost(enumeration="SymbolSource", tag="4")]
     pub symbols: i32,
+    /// layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+    /// layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+    /// hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+    /// whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+    #[prost(string, repeated, tag="8")]
+    pub layers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// layers_only answers the board sheet's board_layers and board_stack with no geometry, so a client
+    /// can choose which layers to ask for. Ignored on a schematic sheet.
+    #[prost(bool, tag="9")]
+    pub layers_only: bool,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetSheetResponse {
@@ -1582,6 +1592,10 @@ pub struct GetSheetResponse {
     /// unset for a schematic sheet and for a board whose file states no stack.
     #[prost(message, optional, tag="4")]
     pub board_stack: ::core::option::Option<super::geom::BoardStackView>,
+    /// layer_sheets holds one chunk per layer the request named, for a request that named layers
+    /// (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+    #[prost(message, repeated, tag="5")]
+    pub layer_sheets: ::prost::alloc::vec::Vec<super::geom::PackedSheet>,
     /// content holds exactly one rendering, matching the requested format. PACKED gets packed
     /// geometry, and SVG or NATIVE gets an SVG document.
     #[prost(oneof="get_sheet_response::Content", tags="1, 2")]
@@ -1620,9 +1634,17 @@ pub struct HighlightSheetRequest {
     /// specs are the highlight layers to resolve, in paint order (a later spec wins overlaps).
     #[prost(message, repeated, tag="5")]
     pub specs: ::prost::alloc::vec::Vec<super::geom::HighlightSpec>,
+    /// layers resolves a board's PACKED highlight against these layers' chunks, as GetSheet's layers
+    /// names them, into layer_highlights (agni issue 2010). Empty means the whole board.
+    #[prost(string, repeated, tag="9")]
+    pub layers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct HighlightSheetResponse {
+    /// layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+    /// same layers, in the same order, with indices into that chunk (agni issue 2010).
+    #[prost(message, repeated, tag="3")]
+    pub layer_highlights: ::prost::alloc::vec::Vec<super::geom::PackedHighlight>,
     /// content matches the requested format: index groups for PACKED, a transparent standalone
     /// SVG overlay document for SVG.
     #[prost(oneof="highlight_sheet_response::Content", tags="1, 2")]

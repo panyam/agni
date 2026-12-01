@@ -101,4 +101,68 @@ public interface GetSheetRequestOrBuilder extends
    * @return The symbols.
    */
   io.github.panyam.agni.v1.webapi.SymbolSource getSymbols();
+
+  /**
+   * <pre>
+   * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+   * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+   * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+   * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+   * </pre>
+   *
+   * <code>repeated string layers = 8 [json_name = "layers"];</code>
+   * @return A list containing the layers.
+   */
+  java.util.List<java.lang.String>
+      getLayersList();
+  /**
+   * <pre>
+   * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+   * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+   * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+   * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+   * </pre>
+   *
+   * <code>repeated string layers = 8 [json_name = "layers"];</code>
+   * @return The count of layers.
+   */
+  int getLayersCount();
+  /**
+   * <pre>
+   * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+   * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+   * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+   * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+   * </pre>
+   *
+   * <code>repeated string layers = 8 [json_name = "layers"];</code>
+   * @param index The index of the element to return.
+   * @return The layers at the given index.
+   */
+  java.lang.String getLayers(int index);
+  /**
+   * <pre>
+   * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+   * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+   * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+   * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+   * </pre>
+   *
+   * <code>repeated string layers = 8 [json_name = "layers"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the layers at the given index.
+   */
+  com.google.protobuf.ByteString
+      getLayersBytes(int index);
+
+  /**
+   * <pre>
+   * layers_only answers the board sheet's board_layers and board_stack with no geometry, so a client
+   * can choose which layers to ask for. Ignored on a schematic sheet.
+   * </pre>
+   *
+   * <code>bool layers_only = 9 [json_name = "layersOnly"];</code>
+   * @return The layersOnly.
+   */
+  boolean getLayersOnly();
 }

@@ -29,6 +29,7 @@ private static final long serialVersionUID = 0L;
   }
   private GetSheetResponse() {
     boardLayers_ = java.util.Collections.emptyList();
+    layerSheets_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -302,6 +303,72 @@ private static final long serialVersionUID = 0L;
     return boardStack_ == null ? io.github.panyam.agni.v1.geom.BoardStackView.getDefaultInstance() : boardStack_;
   }
 
+  public static final int LAYER_SHEETS_FIELD_NUMBER = 5;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.geom.PackedSheet> layerSheets_;
+  /**
+   * <pre>
+   * layer_sheets holds one chunk per layer the request named, for a request that named layers
+   * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.geom.PackedSheet> getLayerSheetsList() {
+    return layerSheets_;
+  }
+  /**
+   * <pre>
+   * layer_sheets holds one chunk per layer the request named, for a request that named layers
+   * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.geom.PackedSheetOrBuilder> 
+      getLayerSheetsOrBuilderList() {
+    return layerSheets_;
+  }
+  /**
+   * <pre>
+   * layer_sheets holds one chunk per layer the request named, for a request that named layers
+   * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+   */
+  @java.lang.Override
+  public int getLayerSheetsCount() {
+    return layerSheets_.size();
+  }
+  /**
+   * <pre>
+   * layer_sheets holds one chunk per layer the request named, for a request that named layers
+   * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.PackedSheet getLayerSheets(int index) {
+    return layerSheets_.get(index);
+  }
+  /**
+   * <pre>
+   * layer_sheets holds one chunk per layer the request named, for a request that named layers
+   * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.PackedSheetOrBuilder getLayerSheetsOrBuilder(
+      int index) {
+    return layerSheets_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -328,6 +395,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(4, getBoardStack());
     }
+    for (int i = 0; i < layerSheets_.size(); i++) {
+      output.writeMessage(5, layerSheets_.get(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -352,6 +422,15 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(4, getBoardStack());
     }
+
+        {
+          final int count = layerSheets_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(layerSheets_.get(i));
+          }
+          size += 1 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -383,6 +462,8 @@ private static final long serialVersionUID = 0L;
       if (!getBoardStack()
           .equals(other.getBoardStack())) return false;
     }
+    if (!getLayerSheetsList()
+        .equals(other.getLayerSheetsList())) return false;
     if (!getContentCase().equals(other.getContentCase())) return false;
     switch (contentCase_) {
       case 1:
@@ -414,6 +495,10 @@ private static final long serialVersionUID = 0L;
     if (hasBoardStack()) {
       hash = (37 * hash) + BOARD_STACK_FIELD_NUMBER;
       hash = (53 * hash) + getBoardStack().hashCode();
+    }
+    if (getLayerSheetsCount() > 0) {
+      hash = (37 * hash) + LAYER_SHEETS_FIELD_NUMBER;
+      hash = (53 * hash) + getLayerSheetsList().hashCode();
     }
     switch (contentCase_) {
       case 1:
@@ -559,6 +644,7 @@ private static final long serialVersionUID = 0L;
               .alwaysUseFieldBuilders) {
         internalGetBoardLayersFieldBuilder();
         internalGetBoardStackFieldBuilder();
+        internalGetLayerSheetsFieldBuilder();
       }
     }
     @java.lang.Override
@@ -580,6 +666,13 @@ private static final long serialVersionUID = 0L;
         boardStackBuilder_.dispose();
         boardStackBuilder_ = null;
       }
+      if (layerSheetsBuilder_ == null) {
+        layerSheets_ = java.util.Collections.emptyList();
+      } else {
+        layerSheets_ = null;
+        layerSheetsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000010);
       contentCase_ = 0;
       content_ = null;
       return this;
@@ -624,6 +717,15 @@ private static final long serialVersionUID = 0L;
         result.boardLayers_ = boardLayers_;
       } else {
         result.boardLayers_ = boardLayersBuilder_.build();
+      }
+      if (layerSheetsBuilder_ == null) {
+        if (((bitField0_ & 0x00000010) != 0)) {
+          layerSheets_ = java.util.Collections.unmodifiableList(layerSheets_);
+          bitField0_ = (bitField0_ & ~0x00000010);
+        }
+        result.layerSheets_ = layerSheets_;
+      } else {
+        result.layerSheets_ = layerSheetsBuilder_.build();
       }
     }
 
@@ -688,6 +790,32 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasBoardStack()) {
         mergeBoardStack(other.getBoardStack());
+      }
+      if (layerSheetsBuilder_ == null) {
+        if (!other.layerSheets_.isEmpty()) {
+          if (layerSheets_.isEmpty()) {
+            layerSheets_ = other.layerSheets_;
+            bitField0_ = (bitField0_ & ~0x00000010);
+          } else {
+            ensureLayerSheetsIsMutable();
+            layerSheets_.addAll(other.layerSheets_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.layerSheets_.isEmpty()) {
+          if (layerSheetsBuilder_.isEmpty()) {
+            layerSheetsBuilder_.dispose();
+            layerSheetsBuilder_ = null;
+            layerSheets_ = other.layerSheets_;
+            bitField0_ = (bitField0_ & ~0x00000010);
+            layerSheetsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetLayerSheetsFieldBuilder() : null;
+          } else {
+            layerSheetsBuilder_.addAllMessages(other.layerSheets_);
+          }
+        }
       }
       switch (other.getContentCase()) {
         case PACKED: {
@@ -760,6 +888,19 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000008;
               break;
             } // case 34
+            case 42: {
+              io.github.panyam.agni.v1.geom.PackedSheet m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.geom.PackedSheet.parser(),
+                      extensionRegistry);
+              if (layerSheetsBuilder_ == null) {
+                ensureLayerSheetsIsMutable();
+                layerSheets_.add(m);
+              } else {
+                layerSheetsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 42
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1567,6 +1708,330 @@ private static final long serialVersionUID = 0L;
         boardStack_ = null;
       }
       return boardStackBuilder_;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.geom.PackedSheet> layerSheets_ =
+      java.util.Collections.emptyList();
+    private void ensureLayerSheetsIsMutable() {
+      if (!((bitField0_ & 0x00000010) != 0)) {
+        layerSheets_ = new java.util.ArrayList<io.github.panyam.agni.v1.geom.PackedSheet>(layerSheets_);
+        bitField0_ |= 0x00000010;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.PackedSheet, io.github.panyam.agni.v1.geom.PackedSheet.Builder, io.github.panyam.agni.v1.geom.PackedSheetOrBuilder> layerSheetsBuilder_;
+
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.PackedSheet> getLayerSheetsList() {
+      if (layerSheetsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(layerSheets_);
+      } else {
+        return layerSheetsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public int getLayerSheetsCount() {
+      if (layerSheetsBuilder_ == null) {
+        return layerSheets_.size();
+      } else {
+        return layerSheetsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedSheet getLayerSheets(int index) {
+      if (layerSheetsBuilder_ == null) {
+        return layerSheets_.get(index);
+      } else {
+        return layerSheetsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public Builder setLayerSheets(
+        int index, io.github.panyam.agni.v1.geom.PackedSheet value) {
+      if (layerSheetsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureLayerSheetsIsMutable();
+        layerSheets_.set(index, value);
+        onChanged();
+      } else {
+        layerSheetsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public Builder setLayerSheets(
+        int index, io.github.panyam.agni.v1.geom.PackedSheet.Builder builderForValue) {
+      if (layerSheetsBuilder_ == null) {
+        ensureLayerSheetsIsMutable();
+        layerSheets_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        layerSheetsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public Builder addLayerSheets(io.github.panyam.agni.v1.geom.PackedSheet value) {
+      if (layerSheetsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureLayerSheetsIsMutable();
+        layerSheets_.add(value);
+        onChanged();
+      } else {
+        layerSheetsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public Builder addLayerSheets(
+        int index, io.github.panyam.agni.v1.geom.PackedSheet value) {
+      if (layerSheetsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureLayerSheetsIsMutable();
+        layerSheets_.add(index, value);
+        onChanged();
+      } else {
+        layerSheetsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public Builder addLayerSheets(
+        io.github.panyam.agni.v1.geom.PackedSheet.Builder builderForValue) {
+      if (layerSheetsBuilder_ == null) {
+        ensureLayerSheetsIsMutable();
+        layerSheets_.add(builderForValue.build());
+        onChanged();
+      } else {
+        layerSheetsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public Builder addLayerSheets(
+        int index, io.github.panyam.agni.v1.geom.PackedSheet.Builder builderForValue) {
+      if (layerSheetsBuilder_ == null) {
+        ensureLayerSheetsIsMutable();
+        layerSheets_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        layerSheetsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public Builder addAllLayerSheets(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.geom.PackedSheet> values) {
+      if (layerSheetsBuilder_ == null) {
+        ensureLayerSheetsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, layerSheets_);
+        onChanged();
+      } else {
+        layerSheetsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public Builder clearLayerSheets() {
+      if (layerSheetsBuilder_ == null) {
+        layerSheets_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000010);
+        onChanged();
+      } else {
+        layerSheetsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public Builder removeLayerSheets(int index) {
+      if (layerSheetsBuilder_ == null) {
+        ensureLayerSheetsIsMutable();
+        layerSheets_.remove(index);
+        onChanged();
+      } else {
+        layerSheetsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedSheet.Builder getLayerSheetsBuilder(
+        int index) {
+      return internalGetLayerSheetsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedSheetOrBuilder getLayerSheetsOrBuilder(
+        int index) {
+      if (layerSheetsBuilder_ == null) {
+        return layerSheets_.get(index);  } else {
+        return layerSheetsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.geom.PackedSheetOrBuilder> 
+         getLayerSheetsOrBuilderList() {
+      if (layerSheetsBuilder_ != null) {
+        return layerSheetsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(layerSheets_);
+      }
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedSheet.Builder addLayerSheetsBuilder() {
+      return internalGetLayerSheetsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.geom.PackedSheet.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedSheet.Builder addLayerSheetsBuilder(
+        int index) {
+      return internalGetLayerSheetsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.geom.PackedSheet.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * layer_sheets holds one chunk per layer the request named, for a request that named layers
+     * (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 5 [json_name = "layerSheets"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.PackedSheet.Builder> 
+         getLayerSheetsBuilderList() {
+      return internalGetLayerSheetsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.PackedSheet, io.github.panyam.agni.v1.geom.PackedSheet.Builder, io.github.panyam.agni.v1.geom.PackedSheetOrBuilder> 
+        internalGetLayerSheetsFieldBuilder() {
+      if (layerSheetsBuilder_ == null) {
+        layerSheetsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.geom.PackedSheet, io.github.panyam.agni.v1.geom.PackedSheet.Builder, io.github.panyam.agni.v1.geom.PackedSheetOrBuilder>(
+                layerSheets_,
+                ((bitField0_ & 0x00000010) != 0),
+                getParentForChildren(),
+                isClean());
+        layerSheets_ = null;
+      }
+      return layerSheetsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.GetSheetResponse)

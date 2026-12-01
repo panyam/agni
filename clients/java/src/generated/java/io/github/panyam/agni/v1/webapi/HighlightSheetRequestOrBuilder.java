@@ -137,4 +137,49 @@ public interface HighlightSheetRequestOrBuilder extends
    */
   io.github.panyam.agni.v1.geom.HighlightSpecOrBuilder getSpecsOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * layers resolves a board's PACKED highlight against these layers' chunks, as GetSheet's layers
+   * names them, into layer_highlights (agni issue 2010). Empty means the whole board.
+   * </pre>
+   *
+   * <code>repeated string layers = 9 [json_name = "layers"];</code>
+   * @return A list containing the layers.
+   */
+  java.util.List<java.lang.String>
+      getLayersList();
+  /**
+   * <pre>
+   * layers resolves a board's PACKED highlight against these layers' chunks, as GetSheet's layers
+   * names them, into layer_highlights (agni issue 2010). Empty means the whole board.
+   * </pre>
+   *
+   * <code>repeated string layers = 9 [json_name = "layers"];</code>
+   * @return The count of layers.
+   */
+  int getLayersCount();
+  /**
+   * <pre>
+   * layers resolves a board's PACKED highlight against these layers' chunks, as GetSheet's layers
+   * names them, into layer_highlights (agni issue 2010). Empty means the whole board.
+   * </pre>
+   *
+   * <code>repeated string layers = 9 [json_name = "layers"];</code>
+   * @param index The index of the element to return.
+   * @return The layers at the given index.
+   */
+  java.lang.String getLayers(int index);
+  /**
+   * <pre>
+   * layers resolves a board's PACKED highlight against these layers' chunks, as GetSheet's layers
+   * names them, into layer_highlights (agni issue 2010). Empty means the whole board.
+   * </pre>
+   *
+   * <code>repeated string layers = 9 [json_name = "layers"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the layers at the given index.
+   */
+  com.google.protobuf.ByteString
+      getLayersBytes(int index);
 }

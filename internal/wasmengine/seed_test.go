@@ -77,6 +77,24 @@ func TestAFirstVisitRestoresTheSeedWithoutTheBoard(t *testing.T) {
 	if len(got.GetPacked().GetPrimitives()) == 0 {
 		t.Error("the seeded Board sheet drew nothing")
 	}
+	// The viewer's own path asks for the rows, then layers (agni issue 2010), and the seed answers
+	// both with no board.
+	c := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL)
+	rows, rt := timed(t, c.GetSheet, &webapi.GetSheetRequest{Snapshot: snapAt(t, srv), Sheet: "board", LayersOnly: true})
+	if src := lookup(rt, "packedboardrows"); src != "store" {
+		t.Errorf("the seeded worker's board rows came from %q, want the store", src)
+	}
+	layers := []string{"(other)"}
+	for _, r := range rows.GetBoardLayers() {
+		layers = append(layers, r.GetName())
+	}
+	chunks, rt := boardLayers(t, srv, snapAt(t, srv), layers...)
+	if got := sources(rt, "packedlayer"); got["store"] != len(layers) {
+		t.Errorf("the seeded worker's %d layers came from %v, want all from the store", len(layers), got)
+	}
+	if len(chunks.GetLayerSheets()) == 0 || lookup(rt, "board") != "" {
+		t.Errorf("the seeded layers drew %d chunks and looked up the board (%q)", len(chunks.GetLayerSheets()), lookup(rt, "board"))
+	}
 
 	_, err = visit(t, false)
 	var ce *connect.Error

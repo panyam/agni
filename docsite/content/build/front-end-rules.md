@@ -73,6 +73,30 @@ board lacks. Its keys list each primitive's packed group, so a front end's test 
 cases without the packed sheet. `TestHighlightTwin` rewrites the file under `-update`, and
 `web/src/highlights.test.ts` holds the viewer's `highlightSheet` to it.
 
+## Asking for a board one layer at a time
+
+Say a front end opens a dense board with its documentation layers hidden. Packing and sending those
+layers costs most of the board's bytes, and the reader may never show them. So the board sheet can
+come a layer at a time (agni issue 2010).
+
+1. `GetSheet` with `layers_only` answers the board's rows and stack, with no geometry.
+2. `GetSheet` with `layers` naming rows answers one `PackedSheet` per row in `layer_sheets`. Each
+   is a chunk, with its own primitive indices, its own origin and its own string tables. Ask for
+   `(other)` too, which holds what no row hides. The Pours and Zones rows hide groups inside the
+   copper rows' chunks, so they have no chunk of their own.
+3. A row the reader shows later is one more `GetSheet` naming that row.
+
+A board draws and picks in one pack order, and that order interleaves layers. So a front end that
+draws the chunks merges them first. Each chunk's `runs` give the place of its stretches of
+primitives in the whole board's order, and `label_runs` do the same for its labels. Sorting every
+held run by `start` and laying each run's primitives out in that order gives the whole board's
+sheet, primitive for primitive. An empty `layers` answers the whole board in `packed`, as before.
+
+`core/render/testdata/board_chunks_twin` holds the Jetson cut packed whole and one file per chunk.
+`TestBoardChunksTwin` rewrites it under `-update`, and `web/src/boardchunks.test.ts` merges the
+chunks in either order and holds the result to the whole board. agni's viewer asks this way by
+default, and `?layers=all` on its address asks for the whole board for one release.
+
 ## Choosing a sheet and stepping through sheets
 
 Both rules depend on the sheet a view shows right now, so the front end applies them. The sheets

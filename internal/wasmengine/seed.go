@@ -15,6 +15,7 @@ import (
 	"sync"
 
 	"connectrpc.com/connect"
+	"github.com/panyam/agni/core/render"
 	"github.com/panyam/agni/fshost"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
@@ -22,8 +23,8 @@ import (
 )
 
 // A seed is the store a browser worker would write reading a design, built ahead of the visit
-// (agni issue 1525). A first wasm visit then restores the parsed board, the drawing and the packed
-// Board sheet, instead of fetching the board's bytes and parsing them in the browser. On Jetson the
+// (agni issue 1525). A first wasm visit then restores the parsed board, the drawing and the Board
+// sheet's layers, instead of fetching the board's bytes and parsing them in the browser. On Jetson the
 // whole store is about 14 MB against an 85 MB board file, and a native engine builds it in about
 // 0.6 s against wasm's 1.7 s parse of the board alone.
 //
@@ -74,7 +75,22 @@ func Seed(ctx context.Context, mount, uri string, files []SeedFile, version stri
 		return nil, fmt.Errorf("reading %s for its seed: %w", uri, err)
 	}
 	if snap.Msg.GetTiers().GetBoardRead() {
-		if _, err := webapiconnect.NewDesignViewServiceClient(c, "http://seed").GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap.Msg.GetName(), Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED})); err != nil {
+		// The viewer asks for a board's rows, then its layers one at a time (agni issue 2010), and a
+		// sheet view or ?layers=all asks for the whole board. A first visit holds the board only as a
+		// placeholder, so the seed keeps all three: the whole board, the rows and every layer.
+		views := webapiconnect.NewDesignViewServiceClient(c, "http://seed")
+		if _, err := views.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap.Msg.GetName(), Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED})); err != nil {
+			return nil, fmt.Errorf("drawing %s's board for its seed: %w", uri, err)
+		}
+		rows, err := views.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap.Msg.GetName(), Sheet: "board", LayersOnly: true}))
+		if err != nil {
+			return nil, fmt.Errorf("listing %s's board layers for its seed: %w", uri, err)
+		}
+		layers := []string{render.OtherChunk}
+		for _, r := range rows.Msg.GetBoardLayers() {
+			layers = append(layers, r.GetName())
+		}
+		if _, err := views.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap.Msg.GetName(), Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED, Layers: layers})); err != nil {
 			return nil, fmt.Errorf("drawing %s's board for its seed: %w", uri, err)
 		}
 	}

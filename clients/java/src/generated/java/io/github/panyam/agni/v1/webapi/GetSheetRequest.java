@@ -33,6 +33,8 @@ private static final long serialVersionUID = 0L;
     layout_ = "";
     format_ = 0;
     symbols_ = 0;
+    layers_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -240,6 +242,87 @@ private static final long serialVersionUID = 0L;
     return result == null ? io.github.panyam.agni.v1.webapi.SymbolSource.UNRECOGNIZED : result;
   }
 
+  public static final int LAYERS_FIELD_NUMBER = 8;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList layers_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+   * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+   * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+   * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+   * </pre>
+   *
+   * <code>repeated string layers = 8 [json_name = "layers"];</code>
+   * @return A list containing the layers.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getLayersList() {
+    return layers_;
+  }
+  /**
+   * <pre>
+   * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+   * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+   * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+   * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+   * </pre>
+   *
+   * <code>repeated string layers = 8 [json_name = "layers"];</code>
+   * @return The count of layers.
+   */
+  public int getLayersCount() {
+    return layers_.size();
+  }
+  /**
+   * <pre>
+   * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+   * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+   * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+   * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+   * </pre>
+   *
+   * <code>repeated string layers = 8 [json_name = "layers"];</code>
+   * @param index The index of the element to return.
+   * @return The layers at the given index.
+   */
+  public java.lang.String getLayers(int index) {
+    return layers_.get(index);
+  }
+  /**
+   * <pre>
+   * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+   * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+   * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+   * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+   * </pre>
+   *
+   * <code>repeated string layers = 8 [json_name = "layers"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the layers at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getLayersBytes(int index) {
+    return layers_.getByteString(index);
+  }
+
+  public static final int LAYERS_ONLY_FIELD_NUMBER = 9;
+  private boolean layersOnly_ = false;
+  /**
+   * <pre>
+   * layers_only answers the board sheet's board_layers and board_stack with no geometry, so a client
+   * can choose which layers to ask for. Ignored on a schematic sheet.
+   * </pre>
+   *
+   * <code>bool layers_only = 9 [json_name = "layersOnly"];</code>
+   * @return The layersOnly.
+   */
+  @java.lang.Override
+  public boolean getLayersOnly() {
+    return layersOnly_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -269,6 +352,12 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(snapshot_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 7, snapshot_);
     }
+    for (int i = 0; i < layers_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 8, layers_.getRaw(i));
+    }
+    if (layersOnly_ != false) {
+      output.writeBool(9, layersOnly_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -289,6 +378,18 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(snapshot_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(7, snapshot_);
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < layers_.size(); i++) {
+        dataSize += computeStringSizeNoTag(layers_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getLayersList().size();
+    }
+    if (layersOnly_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(9, layersOnly_);
     }
     return size;
   }
@@ -322,6 +423,10 @@ private static final long serialVersionUID = 0L;
         .equals(other.getLayout())) return false;
     if (format_ != other.format_) return false;
     if (symbols_ != other.symbols_) return false;
+    if (!getLayersList()
+        .equals(other.getLayersList())) return false;
+    if (getLayersOnly()
+        != other.getLayersOnly()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -343,6 +448,13 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + format_;
     hash = (37 * hash) + SYMBOLS_FIELD_NUMBER;
     hash = (53 * hash) + symbols_;
+    if (getLayersCount() > 0) {
+      hash = (37 * hash) + LAYERS_FIELD_NUMBER;
+      hash = (53 * hash) + getLayersList().hashCode();
+    }
+    hash = (37 * hash) + LAYERS_ONLY_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getLayersOnly());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -479,6 +591,9 @@ private static final long serialVersionUID = 0L;
       layout_ = "";
       format_ = 0;
       symbols_ = 0;
+      layers_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
+      layersOnly_ = false;
       return this;
     }
 
@@ -527,6 +642,13 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000010) != 0)) {
         result.symbols_ = symbols_;
       }
+      if (((from_bitField0_ & 0x00000020) != 0)) {
+        layers_.makeImmutable();
+        result.layers_ = layers_;
+      }
+      if (((from_bitField0_ & 0x00000040) != 0)) {
+        result.layersOnly_ = layersOnly_;
+      }
     }
 
     @java.lang.Override
@@ -561,6 +683,19 @@ private static final long serialVersionUID = 0L;
       }
       if (other.symbols_ != 0) {
         setSymbolsValue(other.getSymbolsValue());
+      }
+      if (!other.layers_.isEmpty()) {
+        if (layers_.isEmpty()) {
+          layers_ = other.layers_;
+          bitField0_ |= 0x00000020;
+        } else {
+          ensureLayersIsMutable();
+          layers_.addAll(other.layers_);
+        }
+        onChanged();
+      }
+      if (other.getLayersOnly() != false) {
+        setLayersOnly(other.getLayersOnly());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -611,6 +746,16 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000001;
               break;
             } // case 58
+            case 66: {
+              ensureLayersIsMutable();
+              layers_.add(input.readStringRequireUtf8());
+              break;
+            } // case 66
+            case 72: {
+              layersOnly_ = input.readBool();
+              bitField0_ |= 0x00000040;
+              break;
+            } // case 72
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1029,6 +1174,227 @@ private static final long serialVersionUID = 0L;
     public Builder clearSymbols() {
       bitField0_ = (bitField0_ & ~0x00000010);
       symbols_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList layers_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureLayersIsMutable() {
+      if (!layers_.isModifiable()) {
+        layers_ = new com.google.protobuf.LazyStringArrayList(layers_);
+      }
+      bitField0_ |= 0x00000020;
+    }
+    /**
+     * <pre>
+     * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+     * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+     * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+     * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>repeated string layers = 8 [json_name = "layers"];</code>
+     * @return A list containing the layers.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getLayersList() {
+      layers_.makeImmutable();
+      return layers_;
+    }
+    /**
+     * <pre>
+     * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+     * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+     * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+     * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>repeated string layers = 8 [json_name = "layers"];</code>
+     * @return The count of layers.
+     */
+    public int getLayersCount() {
+      return layers_.size();
+    }
+    /**
+     * <pre>
+     * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+     * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+     * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+     * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>repeated string layers = 8 [json_name = "layers"];</code>
+     * @param index The index of the element to return.
+     * @return The layers at the given index.
+     */
+    public java.lang.String getLayers(int index) {
+      return layers_.get(index);
+    }
+    /**
+     * <pre>
+     * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+     * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+     * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+     * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>repeated string layers = 8 [json_name = "layers"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the layers at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getLayersBytes(int index) {
+      return layers_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+     * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+     * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+     * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>repeated string layers = 8 [json_name = "layers"];</code>
+     * @param index The index to set the value at.
+     * @param value The layers to set.
+     * @return This builder for chaining.
+     */
+    public Builder setLayers(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureLayersIsMutable();
+      layers_.set(index, value);
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+     * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+     * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+     * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>repeated string layers = 8 [json_name = "layers"];</code>
+     * @param value The layers to add.
+     * @return This builder for chaining.
+     */
+    public Builder addLayers(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureLayersIsMutable();
+      layers_.add(value);
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+     * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+     * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+     * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>repeated string layers = 8 [json_name = "layers"];</code>
+     * @param values The layers to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllLayers(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureLayersIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, layers_);
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+     * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+     * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+     * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>repeated string layers = 8 [json_name = "layers"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearLayers() {
+      layers_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000020);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * layers asks the board sheet's PACKED answer for these layers only, one chunk each, in
+     * layer_sheets (agni issue 2010). A name is a BoardLayerRow's name, or "(other)" for what no row
+     * hides. A client that draws the board asks for "(other)" with its first layers. Empty means the
+     * whole board in packed, as before. Ignored on a schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>repeated string layers = 8 [json_name = "layers"];</code>
+     * @param value The bytes of the layers to add.
+     * @return This builder for chaining.
+     */
+    public Builder addLayersBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureLayersIsMutable();
+      layers_.add(value);
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+
+    private boolean layersOnly_ ;
+    /**
+     * <pre>
+     * layers_only answers the board sheet's board_layers and board_stack with no geometry, so a client
+     * can choose which layers to ask for. Ignored on a schematic sheet.
+     * </pre>
+     *
+     * <code>bool layers_only = 9 [json_name = "layersOnly"];</code>
+     * @return The layersOnly.
+     */
+    @java.lang.Override
+    public boolean getLayersOnly() {
+      return layersOnly_;
+    }
+    /**
+     * <pre>
+     * layers_only answers the board sheet's board_layers and board_stack with no geometry, so a client
+     * can choose which layers to ask for. Ignored on a schematic sheet.
+     * </pre>
+     *
+     * <code>bool layers_only = 9 [json_name = "layersOnly"];</code>
+     * @param value The layersOnly to set.
+     * @return This builder for chaining.
+     */
+    public Builder setLayersOnly(boolean value) {
+
+      layersOnly_ = value;
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * layers_only answers the board sheet's board_layers and board_stack with no geometry, so a client
+     * can choose which layers to ask for. Ignored on a schematic sheet.
+     * </pre>
+     *
+     * <code>bool layers_only = 9 [json_name = "layersOnly"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearLayersOnly() {
+      bitField0_ = (bitField0_ & ~0x00000040);
+      layersOnly_ = false;
       onChanged();
       return this;
     }

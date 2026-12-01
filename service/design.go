@@ -461,8 +461,20 @@ func (s *DesignViewService) GetSheet(ctx context.Context, req *webapi.GetSheetRe
 	// envelope matches the schematic pack, so the canvas draws it with one extra draw mode.
 	// NATIVE has no board pages and answers with the SVG document.
 	if req.GetSheet() == boardSheetID {
+		if req.GetLayersOnly() {
+			return s.packedBoardRows(ctx, snap)
+		}
 		if f := req.GetFormat(); f != webapi.SheetFormat_SHEET_FORMAT_SVG && f != webapi.SheetFormat_SHEET_FORMAT_NATIVE {
-			return s.packedBoard(ctx, snap)
+			if len(req.GetLayers()) == 0 {
+				return s.packedBoard(ctx, snap)
+			}
+			// A client that names layers asked for the rows already, through layers_only, so the
+			// answer carries the chunks alone (agni issue 2010).
+			chunks, err := s.packedBoardLayers(ctx, snap, req.GetLayers())
+			if err != nil {
+				return nil, err
+			}
+			return &webapi.GetSheetResponse{LayerSheets: chunks}, nil
 		}
 		b, err := s.boardFor(ctx, snap)
 		if err != nil {
@@ -549,17 +561,34 @@ func (s *DesignViewService) HighlightSheet(ctx context.Context, req *webapi.High
 	// transparent SVG framed exactly like the BoardSVG base or as primitive-index groups over the
 	// SAME PackBoard primitive table that the PACKED GetSheet returned.
 	if req.GetSheet() == boardSheetID {
-		b, err := s.boardFor(ctx, snap)
-		if err != nil {
-			return nil, err
-		}
 		if req.GetFormat() == webapi.SheetFormat_SHEET_FORMAT_SVG {
+			b, err := s.boardFor(ctx, snap)
+			if err != nil {
+				return nil, err
+			}
 			return &webapi.HighlightSheetResponse{
 				Content: &webapi.HighlightSheetResponse_Svg{Svg: render.HighlightBoardSVG(b, req.GetSpecs(), s.boardNetIDs(ctx, snap))},
 			}, nil
 		}
+		// The packed answer resolves against the kept packed board, or the kept chunks, rather than
+		// packing the board again for every highlight (agni issue 2010).
+		if len(req.GetLayers()) > 0 {
+			chunks, err := s.packedBoardLayers(ctx, snap, req.GetLayers())
+			if err != nil {
+				return nil, err
+			}
+			out := &webapi.HighlightSheetResponse{}
+			for _, c := range chunks {
+				out.LayerHighlights = append(out.LayerHighlights, render.HighlightPacked(c, req.GetSpecs()))
+			}
+			return out, nil
+		}
+		whole, err := s.packedBoard(ctx, snap)
+		if err != nil {
+			return nil, err
+		}
 		return &webapi.HighlightSheetResponse{
-			Content: &webapi.HighlightSheetResponse_Packed{Packed: render.HighlightPacked(render.PackBoard(b, s.boardNetIDs(ctx, snap)), req.GetSpecs())},
+			Content: &webapi.HighlightSheetResponse_Packed{Packed: render.HighlightPacked(whole.GetPacked(), req.GetSpecs())},
 		}, nil
 	}
 	faithful := req.GetSymbols() == webapi.SymbolSource_SYMBOL_SOURCE_FAITHFUL

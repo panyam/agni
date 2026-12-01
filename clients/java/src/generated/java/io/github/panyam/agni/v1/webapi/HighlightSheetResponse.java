@@ -28,6 +28,7 @@ private static final long serialVersionUID = 0L;
     super(builder);
   }
   private HighlightSheetResponse() {
+    layerHighlights_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -169,6 +170,72 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int LAYER_HIGHLIGHTS_FIELD_NUMBER = 3;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.geom.PackedHighlight> layerHighlights_;
+  /**
+   * <pre>
+   * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+   * same layers, in the same order, with indices into that chunk (agni issue 2010).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.geom.PackedHighlight> getLayerHighlightsList() {
+    return layerHighlights_;
+  }
+  /**
+   * <pre>
+   * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+   * same layers, in the same order, with indices into that chunk (agni issue 2010).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.geom.PackedHighlightOrBuilder> 
+      getLayerHighlightsOrBuilderList() {
+    return layerHighlights_;
+  }
+  /**
+   * <pre>
+   * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+   * same layers, in the same order, with indices into that chunk (agni issue 2010).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+   */
+  @java.lang.Override
+  public int getLayerHighlightsCount() {
+    return layerHighlights_.size();
+  }
+  /**
+   * <pre>
+   * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+   * same layers, in the same order, with indices into that chunk (agni issue 2010).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.PackedHighlight getLayerHighlights(int index) {
+    return layerHighlights_.get(index);
+  }
+  /**
+   * <pre>
+   * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+   * same layers, in the same order, with indices into that chunk (agni issue 2010).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.PackedHighlightOrBuilder getLayerHighlightsOrBuilder(
+      int index) {
+    return layerHighlights_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -189,6 +256,9 @@ private static final long serialVersionUID = 0L;
     if (contentCase_ == 2) {
       com.google.protobuf.GeneratedMessage.writeString(output, 2, content_);
     }
+    for (int i = 0; i < layerHighlights_.size(); i++) {
+      output.writeMessage(3, layerHighlights_.get(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -200,6 +270,15 @@ private static final long serialVersionUID = 0L;
     if (contentCase_ == 2) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(2, content_);
     }
+
+        {
+          final int count = layerHighlights_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(layerHighlights_.get(i));
+          }
+          size += 1 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -224,6 +303,8 @@ private static final long serialVersionUID = 0L;
     }
     io.github.panyam.agni.v1.webapi.HighlightSheetResponse other = (io.github.panyam.agni.v1.webapi.HighlightSheetResponse) obj;
 
+    if (!getLayerHighlightsList()
+        .equals(other.getLayerHighlightsList())) return false;
     if (!getContentCase().equals(other.getContentCase())) return false;
     switch (contentCase_) {
       case 1:
@@ -248,6 +329,10 @@ private static final long serialVersionUID = 0L;
     }
     int hash = 41;
     hash = (19 * hash) + getDescriptor().hashCode();
+    if (getLayerHighlightsCount() > 0) {
+      hash = (37 * hash) + LAYER_HIGHLIGHTS_FIELD_NUMBER;
+      hash = (53 * hash) + getLayerHighlightsList().hashCode();
+    }
     switch (contentCase_) {
       case 1:
         hash = (37 * hash) + PACKED_FIELD_NUMBER;
@@ -394,6 +479,13 @@ private static final long serialVersionUID = 0L;
       if (packedBuilder_ != null) {
         packedBuilder_.clear();
       }
+      if (layerHighlightsBuilder_ == null) {
+        layerHighlights_ = java.util.Collections.emptyList();
+      } else {
+        layerHighlights_ = null;
+        layerHighlightsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000004);
       contentCase_ = 0;
       content_ = null;
       return this;
@@ -422,10 +514,23 @@ private static final long serialVersionUID = 0L;
     @java.lang.Override
     public io.github.panyam.agni.v1.webapi.HighlightSheetResponse buildPartial() {
       io.github.panyam.agni.v1.webapi.HighlightSheetResponse result = new io.github.panyam.agni.v1.webapi.HighlightSheetResponse(this);
+      buildPartialRepeatedFields(result);
       if (bitField0_ != 0) { buildPartial0(result); }
       buildPartialOneofs(result);
       onBuilt();
       return result;
+    }
+
+    private void buildPartialRepeatedFields(io.github.panyam.agni.v1.webapi.HighlightSheetResponse result) {
+      if (layerHighlightsBuilder_ == null) {
+        if (((bitField0_ & 0x00000004) != 0)) {
+          layerHighlights_ = java.util.Collections.unmodifiableList(layerHighlights_);
+          bitField0_ = (bitField0_ & ~0x00000004);
+        }
+        result.layerHighlights_ = layerHighlights_;
+      } else {
+        result.layerHighlights_ = layerHighlightsBuilder_.build();
+      }
     }
 
     private void buildPartial0(io.github.panyam.agni.v1.webapi.HighlightSheetResponse result) {
@@ -453,6 +558,32 @@ private static final long serialVersionUID = 0L;
 
     public Builder mergeFrom(io.github.panyam.agni.v1.webapi.HighlightSheetResponse other) {
       if (other == io.github.panyam.agni.v1.webapi.HighlightSheetResponse.getDefaultInstance()) return this;
+      if (layerHighlightsBuilder_ == null) {
+        if (!other.layerHighlights_.isEmpty()) {
+          if (layerHighlights_.isEmpty()) {
+            layerHighlights_ = other.layerHighlights_;
+            bitField0_ = (bitField0_ & ~0x00000004);
+          } else {
+            ensureLayerHighlightsIsMutable();
+            layerHighlights_.addAll(other.layerHighlights_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.layerHighlights_.isEmpty()) {
+          if (layerHighlightsBuilder_.isEmpty()) {
+            layerHighlightsBuilder_.dispose();
+            layerHighlightsBuilder_ = null;
+            layerHighlights_ = other.layerHighlights_;
+            bitField0_ = (bitField0_ & ~0x00000004);
+            layerHighlightsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetLayerHighlightsFieldBuilder() : null;
+          } else {
+            layerHighlightsBuilder_.addAllMessages(other.layerHighlights_);
+          }
+        }
+      }
       switch (other.getContentCase()) {
         case PACKED: {
           mergePacked(other.getPacked());
@@ -504,6 +635,19 @@ private static final long serialVersionUID = 0L;
               content_ = input.readStringRequireUtf8();
               break;
             } // case 18
+            case 26: {
+              io.github.panyam.agni.v1.geom.PackedHighlight m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.geom.PackedHighlight.parser(),
+                      extensionRegistry);
+              if (layerHighlightsBuilder_ == null) {
+                ensureLayerHighlightsIsMutable();
+                layerHighlights_.add(m);
+              } else {
+                layerHighlightsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 26
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -763,6 +907,330 @@ private static final long serialVersionUID = 0L;
       content_ = value;
       onChanged();
       return this;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.geom.PackedHighlight> layerHighlights_ =
+      java.util.Collections.emptyList();
+    private void ensureLayerHighlightsIsMutable() {
+      if (!((bitField0_ & 0x00000004) != 0)) {
+        layerHighlights_ = new java.util.ArrayList<io.github.panyam.agni.v1.geom.PackedHighlight>(layerHighlights_);
+        bitField0_ |= 0x00000004;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.PackedHighlight, io.github.panyam.agni.v1.geom.PackedHighlight.Builder, io.github.panyam.agni.v1.geom.PackedHighlightOrBuilder> layerHighlightsBuilder_;
+
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.PackedHighlight> getLayerHighlightsList() {
+      if (layerHighlightsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(layerHighlights_);
+      } else {
+        return layerHighlightsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public int getLayerHighlightsCount() {
+      if (layerHighlightsBuilder_ == null) {
+        return layerHighlights_.size();
+      } else {
+        return layerHighlightsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedHighlight getLayerHighlights(int index) {
+      if (layerHighlightsBuilder_ == null) {
+        return layerHighlights_.get(index);
+      } else {
+        return layerHighlightsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public Builder setLayerHighlights(
+        int index, io.github.panyam.agni.v1.geom.PackedHighlight value) {
+      if (layerHighlightsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureLayerHighlightsIsMutable();
+        layerHighlights_.set(index, value);
+        onChanged();
+      } else {
+        layerHighlightsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public Builder setLayerHighlights(
+        int index, io.github.panyam.agni.v1.geom.PackedHighlight.Builder builderForValue) {
+      if (layerHighlightsBuilder_ == null) {
+        ensureLayerHighlightsIsMutable();
+        layerHighlights_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        layerHighlightsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public Builder addLayerHighlights(io.github.panyam.agni.v1.geom.PackedHighlight value) {
+      if (layerHighlightsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureLayerHighlightsIsMutable();
+        layerHighlights_.add(value);
+        onChanged();
+      } else {
+        layerHighlightsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public Builder addLayerHighlights(
+        int index, io.github.panyam.agni.v1.geom.PackedHighlight value) {
+      if (layerHighlightsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureLayerHighlightsIsMutable();
+        layerHighlights_.add(index, value);
+        onChanged();
+      } else {
+        layerHighlightsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public Builder addLayerHighlights(
+        io.github.panyam.agni.v1.geom.PackedHighlight.Builder builderForValue) {
+      if (layerHighlightsBuilder_ == null) {
+        ensureLayerHighlightsIsMutable();
+        layerHighlights_.add(builderForValue.build());
+        onChanged();
+      } else {
+        layerHighlightsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public Builder addLayerHighlights(
+        int index, io.github.panyam.agni.v1.geom.PackedHighlight.Builder builderForValue) {
+      if (layerHighlightsBuilder_ == null) {
+        ensureLayerHighlightsIsMutable();
+        layerHighlights_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        layerHighlightsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public Builder addAllLayerHighlights(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.geom.PackedHighlight> values) {
+      if (layerHighlightsBuilder_ == null) {
+        ensureLayerHighlightsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, layerHighlights_);
+        onChanged();
+      } else {
+        layerHighlightsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public Builder clearLayerHighlights() {
+      if (layerHighlightsBuilder_ == null) {
+        layerHighlights_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000004);
+        onChanged();
+      } else {
+        layerHighlightsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public Builder removeLayerHighlights(int index) {
+      if (layerHighlightsBuilder_ == null) {
+        ensureLayerHighlightsIsMutable();
+        layerHighlights_.remove(index);
+        onChanged();
+      } else {
+        layerHighlightsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedHighlight.Builder getLayerHighlightsBuilder(
+        int index) {
+      return internalGetLayerHighlightsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedHighlightOrBuilder getLayerHighlightsOrBuilder(
+        int index) {
+      if (layerHighlightsBuilder_ == null) {
+        return layerHighlights_.get(index);  } else {
+        return layerHighlightsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.geom.PackedHighlightOrBuilder> 
+         getLayerHighlightsOrBuilderList() {
+      if (layerHighlightsBuilder_ != null) {
+        return layerHighlightsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(layerHighlights_);
+      }
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedHighlight.Builder addLayerHighlightsBuilder() {
+      return internalGetLayerHighlightsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.geom.PackedHighlight.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedHighlight.Builder addLayerHighlightsBuilder(
+        int index) {
+      return internalGetLayerHighlightsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.geom.PackedHighlight.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * layer_highlights holds one highlight per chunk GetSheet's layer_sheets would return for the
+     * same layers, in the same order, with indices into that chunk (agni issue 2010).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedHighlight layer_highlights = 3 [json_name = "layerHighlights"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.PackedHighlight.Builder> 
+         getLayerHighlightsBuilderList() {
+      return internalGetLayerHighlightsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.PackedHighlight, io.github.panyam.agni.v1.geom.PackedHighlight.Builder, io.github.panyam.agni.v1.geom.PackedHighlightOrBuilder> 
+        internalGetLayerHighlightsFieldBuilder() {
+      if (layerHighlightsBuilder_ == null) {
+        layerHighlightsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.geom.PackedHighlight, io.github.panyam.agni.v1.geom.PackedHighlight.Builder, io.github.panyam.agni.v1.geom.PackedHighlightOrBuilder>(
+                layerHighlights_,
+                ((bitField0_ & 0x00000004) != 0),
+                getParentForChildren(),
+                isClean());
+        layerHighlights_ = null;
+      }
+      return layerHighlightsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.HighlightSheetResponse)

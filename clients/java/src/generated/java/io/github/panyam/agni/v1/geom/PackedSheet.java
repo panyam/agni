@@ -43,6 +43,9 @@ private static final long serialVersionUID = 0L;
     backgroundColor_ = "";
     images_ = java.util.Collections.emptyList();
     groupAlphas_ = emptyFloatList();
+    layer_ = "";
+    runs_ = java.util.Collections.emptyList();
+    labelRuns_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -552,6 +555,199 @@ private static final long serialVersionUID = 0L;
     return unitsPerMm_;
   }
 
+  public static final int LAYER_FIELD_NUMBER = 17;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object layer_ = "";
+  /**
+   * <pre>
+   * layer names the board chunk this sheet holds, when GetSheet asked for a board's layers one at a
+   * time (agni issue 2010). It is a BoardLayerRow's name, or "(other)" for what no row hides. Empty
+   * means the whole sheet.
+   * </pre>
+   *
+   * <code>string layer = 17 [json_name = "layer"];</code>
+   * @return The layer.
+   */
+  @java.lang.Override
+  public java.lang.String getLayer() {
+    java.lang.Object ref = layer_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      layer_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * layer names the board chunk this sheet holds, when GetSheet asked for a board's layers one at a
+   * time (agni issue 2010). It is a BoardLayerRow's name, or "(other)" for what no row hides. Empty
+   * means the whole sheet.
+   * </pre>
+   *
+   * <code>string layer = 17 [json_name = "layer"];</code>
+   * @return The bytes for layer.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getLayerBytes() {
+    java.lang.Object ref = layer_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      layer_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int RUNS_FIELD_NUMBER = 18;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.geom.PackedRun> runs_;
+  /**
+   * <pre>
+   * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+   * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+   * their runs by start and lays out each run's primitives in that order, which gives exactly the
+   * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+   * its primitive count. Empty on a whole sheet.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.geom.PackedRun> getRunsList() {
+    return runs_;
+  }
+  /**
+   * <pre>
+   * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+   * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+   * their runs by start and lays out each run's primitives in that order, which gives exactly the
+   * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+   * its primitive count. Empty on a whole sheet.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.geom.PackedRunOrBuilder> 
+      getRunsOrBuilderList() {
+    return runs_;
+  }
+  /**
+   * <pre>
+   * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+   * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+   * their runs by start and lays out each run's primitives in that order, which gives exactly the
+   * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+   * its primitive count. Empty on a whole sheet.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+   */
+  @java.lang.Override
+  public int getRunsCount() {
+    return runs_.size();
+  }
+  /**
+   * <pre>
+   * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+   * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+   * their runs by start and lays out each run's primitives in that order, which gives exactly the
+   * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+   * its primitive count. Empty on a whole sheet.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.PackedRun getRuns(int index) {
+    return runs_.get(index);
+  }
+  /**
+   * <pre>
+   * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+   * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+   * their runs by start and lays out each run's primitives in that order, which gives exactly the
+   * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+   * its primitive count. Empty on a whole sheet.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.PackedRunOrBuilder getRunsOrBuilder(
+      int index) {
+    return runs_.get(index);
+  }
+
+  public static final int LABEL_RUNS_FIELD_NUMBER = 19;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.geom.PackedRun> labelRuns_;
+  /**
+   * <pre>
+   * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.geom.PackedRun> getLabelRunsList() {
+    return labelRuns_;
+  }
+  /**
+   * <pre>
+   * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.geom.PackedRunOrBuilder> 
+      getLabelRunsOrBuilderList() {
+    return labelRuns_;
+  }
+  /**
+   * <pre>
+   * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+   */
+  @java.lang.Override
+  public int getLabelRunsCount() {
+    return labelRuns_.size();
+  }
+  /**
+   * <pre>
+   * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.PackedRun getLabelRuns(int index) {
+    return labelRuns_.get(index);
+  }
+  /**
+   * <pre>
+   * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.PackedRunOrBuilder getLabelRunsOrBuilder(
+      int index) {
+    return labelRuns_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -612,6 +808,15 @@ private static final long serialVersionUID = 0L;
     }
     if (java.lang.Double.doubleToRawLongBits(unitsPerMm_) != 0) {
       output.writeDouble(16, unitsPerMm_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(layer_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 17, layer_);
+    }
+    for (int i = 0; i < runs_.size(); i++) {
+      output.writeMessage(18, runs_.get(i));
+    }
+    for (int i = 0; i < labelRuns_.size(); i++) {
+      output.writeMessage(19, labelRuns_.get(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -686,6 +891,27 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeDoubleSize(16, unitsPerMm_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(layer_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(17, layer_);
+    }
+
+        {
+          final int count = runs_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(runs_.get(i));
+          }
+          size += 2 * count;
+        }
+
+        {
+          final int count = labelRuns_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(labelRuns_.get(i));
+          }
+          size += 2 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -745,6 +971,12 @@ private static final long serialVersionUID = 0L;
     if (java.lang.Double.doubleToLongBits(getUnitsPerMm())
         != java.lang.Double.doubleToLongBits(
             other.getUnitsPerMm())) return false;
+    if (!getLayer()
+        .equals(other.getLayer())) return false;
+    if (!getRunsList()
+        .equals(other.getRunsList())) return false;
+    if (!getLabelRunsList()
+        .equals(other.getLabelRunsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -797,6 +1029,16 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + UNITS_PER_MM_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
         java.lang.Double.doubleToLongBits(getUnitsPerMm()));
+    hash = (37 * hash) + LAYER_FIELD_NUMBER;
+    hash = (53 * hash) + getLayer().hashCode();
+    if (getRunsCount() > 0) {
+      hash = (37 * hash) + RUNS_FIELD_NUMBER;
+      hash = (53 * hash) + getRunsList().hashCode();
+    }
+    if (getLabelRunsCount() > 0) {
+      hash = (37 * hash) + LABEL_RUNS_FIELD_NUMBER;
+      hash = (53 * hash) + getLabelRunsList().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -936,6 +1178,8 @@ private static final long serialVersionUID = 0L;
         internalGetImagesFieldBuilder();
         internalGetKeyColumnsFieldBuilder();
         internalGetLabelColumnsFieldBuilder();
+        internalGetRunsFieldBuilder();
+        internalGetLabelRunsFieldBuilder();
       }
     }
     @java.lang.Override
@@ -971,6 +1215,21 @@ private static final long serialVersionUID = 0L;
         labelColumnsBuilder_ = null;
       }
       unitsPerMm_ = 0D;
+      layer_ = "";
+      if (runsBuilder_ == null) {
+        runs_ = java.util.Collections.emptyList();
+      } else {
+        runs_ = null;
+        runsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00008000);
+      if (labelRunsBuilder_ == null) {
+        labelRuns_ = java.util.Collections.emptyList();
+      } else {
+        labelRuns_ = null;
+        labelRunsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00010000);
       return this;
     }
 
@@ -1012,6 +1271,24 @@ private static final long serialVersionUID = 0L;
         result.images_ = images_;
       } else {
         result.images_ = imagesBuilder_.build();
+      }
+      if (runsBuilder_ == null) {
+        if (((bitField0_ & 0x00008000) != 0)) {
+          runs_ = java.util.Collections.unmodifiableList(runs_);
+          bitField0_ = (bitField0_ & ~0x00008000);
+        }
+        result.runs_ = runs_;
+      } else {
+        result.runs_ = runsBuilder_.build();
+      }
+      if (labelRunsBuilder_ == null) {
+        if (((bitField0_ & 0x00010000) != 0)) {
+          labelRuns_ = java.util.Collections.unmodifiableList(labelRuns_);
+          bitField0_ = (bitField0_ & ~0x00010000);
+        }
+        result.labelRuns_ = labelRuns_;
+      } else {
+        result.labelRuns_ = labelRunsBuilder_.build();
       }
     }
 
@@ -1064,6 +1341,9 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00002000) != 0)) {
         result.unitsPerMm_ = unitsPerMm_;
+      }
+      if (((from_bitField0_ & 0x00004000) != 0)) {
+        result.layer_ = layer_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -1165,6 +1445,63 @@ private static final long serialVersionUID = 0L;
       }
       if (java.lang.Double.doubleToRawLongBits(other.getUnitsPerMm()) != 0) {
         setUnitsPerMm(other.getUnitsPerMm());
+      }
+      if (!other.getLayer().isEmpty()) {
+        layer_ = other.layer_;
+        bitField0_ |= 0x00004000;
+        onChanged();
+      }
+      if (runsBuilder_ == null) {
+        if (!other.runs_.isEmpty()) {
+          if (runs_.isEmpty()) {
+            runs_ = other.runs_;
+            bitField0_ = (bitField0_ & ~0x00008000);
+          } else {
+            ensureRunsIsMutable();
+            runs_.addAll(other.runs_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.runs_.isEmpty()) {
+          if (runsBuilder_.isEmpty()) {
+            runsBuilder_.dispose();
+            runsBuilder_ = null;
+            runs_ = other.runs_;
+            bitField0_ = (bitField0_ & ~0x00008000);
+            runsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetRunsFieldBuilder() : null;
+          } else {
+            runsBuilder_.addAllMessages(other.runs_);
+          }
+        }
+      }
+      if (labelRunsBuilder_ == null) {
+        if (!other.labelRuns_.isEmpty()) {
+          if (labelRuns_.isEmpty()) {
+            labelRuns_ = other.labelRuns_;
+            bitField0_ = (bitField0_ & ~0x00010000);
+          } else {
+            ensureLabelRunsIsMutable();
+            labelRuns_.addAll(other.labelRuns_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.labelRuns_.isEmpty()) {
+          if (labelRunsBuilder_.isEmpty()) {
+            labelRunsBuilder_.dispose();
+            labelRunsBuilder_ = null;
+            labelRuns_ = other.labelRuns_;
+            bitField0_ = (bitField0_ & ~0x00010000);
+            labelRunsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetLabelRunsFieldBuilder() : null;
+          } else {
+            labelRunsBuilder_.addAllMessages(other.labelRuns_);
+          }
+        }
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1284,6 +1621,37 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00002000;
               break;
             } // case 129
+            case 138: {
+              layer_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00004000;
+              break;
+            } // case 138
+            case 146: {
+              io.github.panyam.agni.v1.geom.PackedRun m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.geom.PackedRun.parser(),
+                      extensionRegistry);
+              if (runsBuilder_ == null) {
+                ensureRunsIsMutable();
+                runs_.add(m);
+              } else {
+                runsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 146
+            case 154: {
+              io.github.panyam.agni.v1.geom.PackedRun m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.geom.PackedRun.parser(),
+                      extensionRegistry);
+              if (labelRunsBuilder_ == null) {
+                ensureLabelRunsIsMutable();
+                labelRuns_.add(m);
+              } else {
+                labelRunsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 154
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2788,6 +3156,792 @@ private static final long serialVersionUID = 0L;
       unitsPerMm_ = 0D;
       onChanged();
       return this;
+    }
+
+    private java.lang.Object layer_ = "";
+    /**
+     * <pre>
+     * layer names the board chunk this sheet holds, when GetSheet asked for a board's layers one at a
+     * time (agni issue 2010). It is a BoardLayerRow's name, or "(other)" for what no row hides. Empty
+     * means the whole sheet.
+     * </pre>
+     *
+     * <code>string layer = 17 [json_name = "layer"];</code>
+     * @return The layer.
+     */
+    public java.lang.String getLayer() {
+      java.lang.Object ref = layer_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        layer_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * layer names the board chunk this sheet holds, when GetSheet asked for a board's layers one at a
+     * time (agni issue 2010). It is a BoardLayerRow's name, or "(other)" for what no row hides. Empty
+     * means the whole sheet.
+     * </pre>
+     *
+     * <code>string layer = 17 [json_name = "layer"];</code>
+     * @return The bytes for layer.
+     */
+    public com.google.protobuf.ByteString
+        getLayerBytes() {
+      java.lang.Object ref = layer_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        layer_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * layer names the board chunk this sheet holds, when GetSheet asked for a board's layers one at a
+     * time (agni issue 2010). It is a BoardLayerRow's name, or "(other)" for what no row hides. Empty
+     * means the whole sheet.
+     * </pre>
+     *
+     * <code>string layer = 17 [json_name = "layer"];</code>
+     * @param value The layer to set.
+     * @return This builder for chaining.
+     */
+    public Builder setLayer(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      layer_ = value;
+      bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * layer names the board chunk this sheet holds, when GetSheet asked for a board's layers one at a
+     * time (agni issue 2010). It is a BoardLayerRow's name, or "(other)" for what no row hides. Empty
+     * means the whole sheet.
+     * </pre>
+     *
+     * <code>string layer = 17 [json_name = "layer"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearLayer() {
+      layer_ = getDefaultInstance().getLayer();
+      bitField0_ = (bitField0_ & ~0x00004000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * layer names the board chunk this sheet holds, when GetSheet asked for a board's layers one at a
+     * time (agni issue 2010). It is a BoardLayerRow's name, or "(other)" for what no row hides. Empty
+     * means the whole sheet.
+     * </pre>
+     *
+     * <code>string layer = 17 [json_name = "layer"];</code>
+     * @param value The bytes for layer to set.
+     * @return This builder for chaining.
+     */
+    public Builder setLayerBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      layer_ = value;
+      bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.geom.PackedRun> runs_ =
+      java.util.Collections.emptyList();
+    private void ensureRunsIsMutable() {
+      if (!((bitField0_ & 0x00008000) != 0)) {
+        runs_ = new java.util.ArrayList<io.github.panyam.agni.v1.geom.PackedRun>(runs_);
+        bitField0_ |= 0x00008000;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.PackedRun, io.github.panyam.agni.v1.geom.PackedRun.Builder, io.github.panyam.agni.v1.geom.PackedRunOrBuilder> runsBuilder_;
+
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.PackedRun> getRunsList() {
+      if (runsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(runs_);
+      } else {
+        return runsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public int getRunsCount() {
+      if (runsBuilder_ == null) {
+        return runs_.size();
+      } else {
+        return runsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedRun getRuns(int index) {
+      if (runsBuilder_ == null) {
+        return runs_.get(index);
+      } else {
+        return runsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public Builder setRuns(
+        int index, io.github.panyam.agni.v1.geom.PackedRun value) {
+      if (runsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureRunsIsMutable();
+        runs_.set(index, value);
+        onChanged();
+      } else {
+        runsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public Builder setRuns(
+        int index, io.github.panyam.agni.v1.geom.PackedRun.Builder builderForValue) {
+      if (runsBuilder_ == null) {
+        ensureRunsIsMutable();
+        runs_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        runsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public Builder addRuns(io.github.panyam.agni.v1.geom.PackedRun value) {
+      if (runsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureRunsIsMutable();
+        runs_.add(value);
+        onChanged();
+      } else {
+        runsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public Builder addRuns(
+        int index, io.github.panyam.agni.v1.geom.PackedRun value) {
+      if (runsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureRunsIsMutable();
+        runs_.add(index, value);
+        onChanged();
+      } else {
+        runsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public Builder addRuns(
+        io.github.panyam.agni.v1.geom.PackedRun.Builder builderForValue) {
+      if (runsBuilder_ == null) {
+        ensureRunsIsMutable();
+        runs_.add(builderForValue.build());
+        onChanged();
+      } else {
+        runsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public Builder addRuns(
+        int index, io.github.panyam.agni.v1.geom.PackedRun.Builder builderForValue) {
+      if (runsBuilder_ == null) {
+        ensureRunsIsMutable();
+        runs_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        runsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public Builder addAllRuns(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.geom.PackedRun> values) {
+      if (runsBuilder_ == null) {
+        ensureRunsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, runs_);
+        onChanged();
+      } else {
+        runsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public Builder clearRuns() {
+      if (runsBuilder_ == null) {
+        runs_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00008000);
+        onChanged();
+      } else {
+        runsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public Builder removeRuns(int index) {
+      if (runsBuilder_ == null) {
+        ensureRunsIsMutable();
+        runs_.remove(index);
+        onChanged();
+      } else {
+        runsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedRun.Builder getRunsBuilder(
+        int index) {
+      return internalGetRunsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedRunOrBuilder getRunsOrBuilder(
+        int index) {
+      if (runsBuilder_ == null) {
+        return runs_.get(index);  } else {
+        return runsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.geom.PackedRunOrBuilder> 
+         getRunsOrBuilderList() {
+      if (runsBuilder_ != null) {
+        return runsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(runs_);
+      }
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedRun.Builder addRunsBuilder() {
+      return internalGetRunsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.geom.PackedRun.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedRun.Builder addRunsBuilder(
+        int index) {
+      return internalGetRunsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.geom.PackedRun.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * runs place a chunk's primitives in the whole board's pack order. A whole board draws and picks
+     * in pack order, and that order interleaves layers. A client that holds several chunks sorts all
+     * their runs by start and lays out each run's primitives in that order, which gives exactly the
+     * whole board's order. A chunk's runs list its primitives in order, and their counts add up to
+     * its primitive count. Empty on a whole sheet.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun runs = 18 [json_name = "runs"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.PackedRun.Builder> 
+         getRunsBuilderList() {
+      return internalGetRunsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.PackedRun, io.github.panyam.agni.v1.geom.PackedRun.Builder, io.github.panyam.agni.v1.geom.PackedRunOrBuilder> 
+        internalGetRunsFieldBuilder() {
+      if (runsBuilder_ == null) {
+        runsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.geom.PackedRun, io.github.panyam.agni.v1.geom.PackedRun.Builder, io.github.panyam.agni.v1.geom.PackedRunOrBuilder>(
+                runs_,
+                ((bitField0_ & 0x00008000) != 0),
+                getParentForChildren(),
+                isClean());
+        runs_ = null;
+      }
+      return runsBuilder_;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.geom.PackedRun> labelRuns_ =
+      java.util.Collections.emptyList();
+    private void ensureLabelRunsIsMutable() {
+      if (!((bitField0_ & 0x00010000) != 0)) {
+        labelRuns_ = new java.util.ArrayList<io.github.panyam.agni.v1.geom.PackedRun>(labelRuns_);
+        bitField0_ |= 0x00010000;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.PackedRun, io.github.panyam.agni.v1.geom.PackedRun.Builder, io.github.panyam.agni.v1.geom.PackedRunOrBuilder> labelRunsBuilder_;
+
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.PackedRun> getLabelRunsList() {
+      if (labelRunsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(labelRuns_);
+      } else {
+        return labelRunsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public int getLabelRunsCount() {
+      if (labelRunsBuilder_ == null) {
+        return labelRuns_.size();
+      } else {
+        return labelRunsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedRun getLabelRuns(int index) {
+      if (labelRunsBuilder_ == null) {
+        return labelRuns_.get(index);
+      } else {
+        return labelRunsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public Builder setLabelRuns(
+        int index, io.github.panyam.agni.v1.geom.PackedRun value) {
+      if (labelRunsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureLabelRunsIsMutable();
+        labelRuns_.set(index, value);
+        onChanged();
+      } else {
+        labelRunsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public Builder setLabelRuns(
+        int index, io.github.panyam.agni.v1.geom.PackedRun.Builder builderForValue) {
+      if (labelRunsBuilder_ == null) {
+        ensureLabelRunsIsMutable();
+        labelRuns_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        labelRunsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public Builder addLabelRuns(io.github.panyam.agni.v1.geom.PackedRun value) {
+      if (labelRunsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureLabelRunsIsMutable();
+        labelRuns_.add(value);
+        onChanged();
+      } else {
+        labelRunsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public Builder addLabelRuns(
+        int index, io.github.panyam.agni.v1.geom.PackedRun value) {
+      if (labelRunsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureLabelRunsIsMutable();
+        labelRuns_.add(index, value);
+        onChanged();
+      } else {
+        labelRunsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public Builder addLabelRuns(
+        io.github.panyam.agni.v1.geom.PackedRun.Builder builderForValue) {
+      if (labelRunsBuilder_ == null) {
+        ensureLabelRunsIsMutable();
+        labelRuns_.add(builderForValue.build());
+        onChanged();
+      } else {
+        labelRunsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public Builder addLabelRuns(
+        int index, io.github.panyam.agni.v1.geom.PackedRun.Builder builderForValue) {
+      if (labelRunsBuilder_ == null) {
+        ensureLabelRunsIsMutable();
+        labelRuns_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        labelRunsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public Builder addAllLabelRuns(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.geom.PackedRun> values) {
+      if (labelRunsBuilder_ == null) {
+        ensureLabelRunsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, labelRuns_);
+        onChanged();
+      } else {
+        labelRunsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public Builder clearLabelRuns() {
+      if (labelRunsBuilder_ == null) {
+        labelRuns_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00010000);
+        onChanged();
+      } else {
+        labelRunsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public Builder removeLabelRuns(int index) {
+      if (labelRunsBuilder_ == null) {
+        ensureLabelRunsIsMutable();
+        labelRuns_.remove(index);
+        onChanged();
+      } else {
+        labelRunsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedRun.Builder getLabelRunsBuilder(
+        int index) {
+      return internalGetLabelRunsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedRunOrBuilder getLabelRunsOrBuilder(
+        int index) {
+      if (labelRunsBuilder_ == null) {
+        return labelRuns_.get(index);  } else {
+        return labelRunsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.geom.PackedRunOrBuilder> 
+         getLabelRunsOrBuilderList() {
+      if (labelRunsBuilder_ != null) {
+        return labelRunsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(labelRuns_);
+      }
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedRun.Builder addLabelRunsBuilder() {
+      return internalGetLabelRunsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.geom.PackedRun.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedRun.Builder addLabelRunsBuilder(
+        int index) {
+      return internalGetLabelRunsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.geom.PackedRun.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * label_runs place a chunk's labels in the whole board's label order, as runs place primitives.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedRun label_runs = 19 [json_name = "labelRuns"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.PackedRun.Builder> 
+         getLabelRunsBuilderList() {
+      return internalGetLabelRunsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.PackedRun, io.github.panyam.agni.v1.geom.PackedRun.Builder, io.github.panyam.agni.v1.geom.PackedRunOrBuilder> 
+        internalGetLabelRunsFieldBuilder() {
+      if (labelRunsBuilder_ == null) {
+        labelRunsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.geom.PackedRun, io.github.panyam.agni.v1.geom.PackedRun.Builder, io.github.panyam.agni.v1.geom.PackedRunOrBuilder>(
+                labelRuns_,
+                ((bitField0_ & 0x00010000) != 0),
+                getParentForChildren(),
+                isClean());
+        labelRuns_ = null;
+      }
+      return labelRunsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.geom.PackedSheet)

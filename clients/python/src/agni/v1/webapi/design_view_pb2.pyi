@@ -103,54 +103,64 @@ class GetSummaryResponse(_message.Message):
     def __init__(self, name: _Optional[str] = ..., source_format: _Optional[str] = ..., component_count: _Optional[int] = ..., net_count: _Optional[int] = ..., undrawn: _Optional[_Iterable[_Union[_geom_pb2.UndrawnPlacement, _Mapping]]] = ..., layout: _Optional[str] = ..., sheets: _Optional[_Iterable[_Union[SheetRef, _Mapping]]] = ..., native_available: _Optional[bool] = ..., available_layouts: _Optional[_Iterable[str]] = ..., content_hash: _Optional[str] = ..., unexpanded_hierarchy: _Optional[_Iterable[_Union[_ir_pb2.UnexpandedHierarchy, _Mapping]]] = ..., design: _Optional[_Union[_ir_pb2.Design, _Mapping]] = ..., hierarchy_note: _Optional[str] = ..., drawing_note: _Optional[str] = ..., flatten_reads_more: _Optional[bool] = ...) -> None: ...
 
 class GetSheetRequest(_message.Message):
-    __slots__ = ("snapshot", "sheet", "layout", "format", "symbols")
+    __slots__ = ("snapshot", "sheet", "layout", "format", "symbols", "layers", "layers_only")
     SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
     SHEET_FIELD_NUMBER: _ClassVar[int]
     LAYOUT_FIELD_NUMBER: _ClassVar[int]
     FORMAT_FIELD_NUMBER: _ClassVar[int]
     SYMBOLS_FIELD_NUMBER: _ClassVar[int]
+    LAYERS_FIELD_NUMBER: _ClassVar[int]
+    LAYERS_ONLY_FIELD_NUMBER: _ClassVar[int]
     snapshot: str
     sheet: str
     layout: str
     format: SheetFormat
     symbols: SymbolSource
-    def __init__(self, snapshot: _Optional[str] = ..., sheet: _Optional[str] = ..., layout: _Optional[str] = ..., format: _Optional[_Union[SheetFormat, str]] = ..., symbols: _Optional[_Union[SymbolSource, str]] = ...) -> None: ...
+    layers: _containers.RepeatedScalarFieldContainer[str]
+    layers_only: bool
+    def __init__(self, snapshot: _Optional[str] = ..., sheet: _Optional[str] = ..., layout: _Optional[str] = ..., format: _Optional[_Union[SheetFormat, str]] = ..., symbols: _Optional[_Union[SymbolSource, str]] = ..., layers: _Optional[_Iterable[str]] = ..., layers_only: _Optional[bool] = ...) -> None: ...
 
 class GetSheetResponse(_message.Message):
-    __slots__ = ("packed", "svg", "board_layers", "board_stack")
+    __slots__ = ("packed", "svg", "board_layers", "board_stack", "layer_sheets")
     PACKED_FIELD_NUMBER: _ClassVar[int]
     SVG_FIELD_NUMBER: _ClassVar[int]
     BOARD_LAYERS_FIELD_NUMBER: _ClassVar[int]
     BOARD_STACK_FIELD_NUMBER: _ClassVar[int]
+    LAYER_SHEETS_FIELD_NUMBER: _ClassVar[int]
     packed: _geom_packed_pb2.PackedSheet
     svg: str
     board_layers: _containers.RepeatedCompositeFieldContainer[_geom_packed_pb2.BoardLayerRow]
     board_stack: _geom_packed_pb2.BoardStackView
-    def __init__(self, packed: _Optional[_Union[_geom_packed_pb2.PackedSheet, _Mapping]] = ..., svg: _Optional[str] = ..., board_layers: _Optional[_Iterable[_Union[_geom_packed_pb2.BoardLayerRow, _Mapping]]] = ..., board_stack: _Optional[_Union[_geom_packed_pb2.BoardStackView, _Mapping]] = ...) -> None: ...
+    layer_sheets: _containers.RepeatedCompositeFieldContainer[_geom_packed_pb2.PackedSheet]
+    def __init__(self, packed: _Optional[_Union[_geom_packed_pb2.PackedSheet, _Mapping]] = ..., svg: _Optional[str] = ..., board_layers: _Optional[_Iterable[_Union[_geom_packed_pb2.BoardLayerRow, _Mapping]]] = ..., board_stack: _Optional[_Union[_geom_packed_pb2.BoardStackView, _Mapping]] = ..., layer_sheets: _Optional[_Iterable[_Union[_geom_packed_pb2.PackedSheet, _Mapping]]] = ...) -> None: ...
 
 class HighlightSheetRequest(_message.Message):
-    __slots__ = ("snapshot", "sheet", "layout", "symbols", "format", "specs")
+    __slots__ = ("snapshot", "sheet", "layout", "symbols", "format", "specs", "layers")
     SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
     SHEET_FIELD_NUMBER: _ClassVar[int]
     LAYOUT_FIELD_NUMBER: _ClassVar[int]
     SYMBOLS_FIELD_NUMBER: _ClassVar[int]
     FORMAT_FIELD_NUMBER: _ClassVar[int]
     SPECS_FIELD_NUMBER: _ClassVar[int]
+    LAYERS_FIELD_NUMBER: _ClassVar[int]
     snapshot: str
     sheet: str
     layout: str
     symbols: SymbolSource
     format: SheetFormat
     specs: _containers.RepeatedCompositeFieldContainer[_geom_packed_pb2.HighlightSpec]
-    def __init__(self, snapshot: _Optional[str] = ..., sheet: _Optional[str] = ..., layout: _Optional[str] = ..., symbols: _Optional[_Union[SymbolSource, str]] = ..., format: _Optional[_Union[SheetFormat, str]] = ..., specs: _Optional[_Iterable[_Union[_geom_packed_pb2.HighlightSpec, _Mapping]]] = ...) -> None: ...
+    layers: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, snapshot: _Optional[str] = ..., sheet: _Optional[str] = ..., layout: _Optional[str] = ..., symbols: _Optional[_Union[SymbolSource, str]] = ..., format: _Optional[_Union[SheetFormat, str]] = ..., specs: _Optional[_Iterable[_Union[_geom_packed_pb2.HighlightSpec, _Mapping]]] = ..., layers: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class HighlightSheetResponse(_message.Message):
-    __slots__ = ("packed", "svg")
+    __slots__ = ("packed", "svg", "layer_highlights")
     PACKED_FIELD_NUMBER: _ClassVar[int]
     SVG_FIELD_NUMBER: _ClassVar[int]
+    LAYER_HIGHLIGHTS_FIELD_NUMBER: _ClassVar[int]
     packed: _geom_packed_pb2.PackedHighlight
     svg: str
-    def __init__(self, packed: _Optional[_Union[_geom_packed_pb2.PackedHighlight, _Mapping]] = ..., svg: _Optional[str] = ...) -> None: ...
+    layer_highlights: _containers.RepeatedCompositeFieldContainer[_geom_packed_pb2.PackedHighlight]
+    def __init__(self, packed: _Optional[_Union[_geom_packed_pb2.PackedHighlight, _Mapping]] = ..., svg: _Optional[str] = ..., layer_highlights: _Optional[_Iterable[_Union[_geom_packed_pb2.PackedHighlight, _Mapping]]] = ...) -> None: ...
 
 class GetBoardGeometryRequest(_message.Message):
     __slots__ = ("snapshot", "max_bytes", "page_token")
