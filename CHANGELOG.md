@@ -10,6 +10,25 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.15.1] - 2026-11-30
+
+Azure Blob Storage containers mount, keep uploads and follow Event Grid, people publish into a Blob, S3 or Cloud Storage mount through agni from the CLI or the Files page, and the viewer fixes rotated EDIF fields, the canvas toolbar and the agreement lists. Full write-up in [`RELEASES/v0.15.1.md`](RELEASES/v0.15.1.md).
+
+### Added
+
+- `azblob://` mounts, `--uploads azblob://`, `/hooks/azure` for Event Grid, and an AKS workload identity in the chart (PR 2004).
+- `WriteMountFiles`, `ListMountWrites`, `--grant-write`, `agni designs publish` and `agni mounts writes` (PR 2004).
+- Publishing into S3 and Cloud Storage mounts, from the Files page, guarded by each file's version, with `StatMountFiles` and `Mount.can_publish` (PR 2008).
+
+### Changed
+
+- The agreement lists open as an Agreement dock panel beside the canvas (PR 2007).
+
+### Fixed
+
+- A rotated EDIF part's fields draw at their display's angle, and the canvas toolbar stays put between sheets (PR 2007).
+- `--azure-event-secret` serves `/hooks/azure` without `--msgraph-client-state` (PR 2008).
+
 ## [v0.15.0] - 2026-11-30
 
 A project's own Datalog rules run in `agni check`, board formats read their plane nets as rails, and a design past the server's files cap opens on the server engine rather than failing with a 429. Full write-up in [`RELEASES/v0.15.0.md`](RELEASES/v0.15.0.md).
