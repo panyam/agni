@@ -557,11 +557,13 @@ async function readLit(page: Page, mode: Mode): Promise<string[]> {
       for (const el of drawn.querySelectorAll("[data-kind]")) {
         const ref = el.getAttribute("data-ref") ?? "", net = el.getAttribute("data-net") ?? "", id = el.getAttribute("data-net-id") ?? "";
         const bus = el.getAttribute("data-bus") ?? "", pin = el.getAttribute("data-pin") ?? "";
+        // An element names every subject it matches, as resolveHighlights does: a pad on a lit
+        // net is lit as its pin too (agni issue 2021).
         if (ref && comps.has(ref)) lit.add(`component:${ref}`);
-        else if (id && ids.has(id)) lit.add(`net:${net || id}`);
+        if (id && ids.has(id)) lit.add(`net:${net || id}`);
         else if (net && nets.has(net)) lit.add(`net:${net}`);
-        else if (bus && buses.has(bus)) lit.add(`bus:${bus}`);
-        else if (ref && pin && pins.has(`${ref}.${pin}`)) lit.add(`pin:${ref}.${pin}`);
+        if (bus && buses.has(bus)) lit.add(`bus:${bus}`);
+        if (ref && pin && pins.has(`${ref}.${pin}`)) lit.add(`pin:${ref}.${pin}`);
       }
     }
     return [...lit].sort();

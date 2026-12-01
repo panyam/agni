@@ -46,6 +46,20 @@ describe("resolveHighlights", () => {
     expect(resolveHighlights(keys, [{ nets: ["NOSUCH"] }])[0].subjects).toEqual([]);
   });
 
+  // A board pad keys its net and its pin. A finding on that pin, shown beside a finding on its net,
+  // lights the pad once, as a pin and as part of the net, and marks it as a pin (agni issue 2021).
+  it("names a pad on a listed net as its listed pin too, and marks it as a pin", () => {
+    const pad: PrimitiveKey[] = [
+      { primitive: 0, refDes: "", net: "SCL", netId: "", pin: "", busId: "" },
+      { primitive: 1, refDes: "U54", net: "SCL", netId: "", pin: "5", busId: "" },
+    ];
+    const [g] = resolveHighlights(pad, [{ nets: ["SCL"], pins: [{ refDes: "U54", pin: "5" }] }]);
+    expect(g.subjects).toEqual(["net:SCL", "pin:U54.5"]);
+    expect([...g.primitives].sort()).toEqual([0, 1]);
+    expect(g.entities).toEqual([[0, 1], [1]]);
+    expect(g.pins).toEqual([false, true]);
+  });
+
   it("yields no primitives for a subject absent from the sheet keys", () => {
     expect(resolveHighlights(keys, [{ nets: ["NET1"] }])[0].primitives.size).toBeGreaterThan(0);
     expect(resolveHighlights(keys, [{ nets: ["NOSUCH"] }])[0].primitives.size).toBe(0);

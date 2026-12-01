@@ -148,33 +148,34 @@ export function resolveHighlights(keys: PrimitiveKey[], specs: HighlightSpec[]):
     const byEntity = new Map<string, number[]>();
     const subjects = new Set<string>();
     for (const k of keys) {
-      let entity: string;
-      let subject: string;
+      // A key joins every entity it matches. A board pad keys its net and its pin, so a listed pin
+      // on a listed net is both a part of the net and a pin with its own mark (agni issue 2021).
+      const matched: [entity: string, subject: string][] = [];
       if (k.refDes !== "" && comps.has(k.refDes)) {
-        entity = `c\u0000${k.refDes}\u0000${k.placement ?? 0}`;
-        subject = `component:${k.refDes}`;
-      } else if (k.netId !== "" && netIds.has(k.netId)) {
-        entity = `n\u0000${k.netId}`; // per-instance: two same-named nets are two entities
-        subject = `net:${k.net || k.netId}`;
-      } else if (k.net !== "" && (nets.has(k.net) || (k.netId === "" && netIdNames.has(k.net)))) {
-        entity = `n\u0000${k.net}`;
-        subject = `net:${k.net}`;
-      } else if (k.busId !== "" && buses.has(k.busId)) {
-        entity = `b\u0000${k.busId}`; // a bus joins by source id, having no net (WS7-042b)
-        subject = `bus:${k.busId}`;
-      } else if (k.pin !== "" && pins.has(`${k.refDes}\u0000${k.pin}`)) {
-        entity = `p\u0000${k.refDes}\u0000${k.pin}\u0000${k.placement ?? 0}`;
-        subject = `pin:${k.refDes}.${k.pin}`;
-      } else {
-        continue;
+        matched.push([`c\u0000${k.refDes}\u0000${k.placement ?? 0}`, `component:${k.refDes}`]);
       }
-      subjects.add(subject);
-      primitives.add(k.primitive);
-      const group = byEntity.get(entity);
-      if (group) {
-        group.push(k.primitive);
-      } else {
-        byEntity.set(entity, [k.primitive]);
+      if (k.netId !== "" && netIds.has(k.netId)) {
+        // per-instance: two same-named nets are two entities
+        matched.push([`n\u0000${k.netId}`, `net:${k.net || k.netId}`]);
+      } else if (k.net !== "" && (nets.has(k.net) || (k.netId === "" && netIdNames.has(k.net)))) {
+        matched.push([`n\u0000${k.net}`, `net:${k.net}`]);
+      }
+      if (k.busId !== "" && buses.has(k.busId)) {
+        // a bus joins by source id, having no net (WS7-042b)
+        matched.push([`b\u0000${k.busId}`, `bus:${k.busId}`]);
+      }
+      if (k.pin !== "" && pins.has(`${k.refDes}\u0000${k.pin}`)) {
+        matched.push([`p\u0000${k.refDes}\u0000${k.pin}\u0000${k.placement ?? 0}`, `pin:${k.refDes}.${k.pin}`]);
+      }
+      if (matched.length > 0) primitives.add(k.primitive);
+      for (const [entity, subject] of matched) {
+        subjects.add(subject);
+        const group = byEntity.get(entity);
+        if (group) {
+          group.push(k.primitive);
+        } else {
+          byEntity.set(entity, [k.primitive]);
+        }
       }
     }
     const shape = spec.shape || HighlightShape.OUTLINE;
