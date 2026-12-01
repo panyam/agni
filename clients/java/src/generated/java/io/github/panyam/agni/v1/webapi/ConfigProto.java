@@ -81,20 +81,21 @@ public final class ConfigProto extends com.google.protobuf.GeneratedFile {
       "braryDocs\032>\n\020LibraryDocsEntry\022\020\n\003key\030\001 \001" +
       "(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001J\004\010\002\020\003J" +
       "\004\010\005\020\006J\004\010\006\020\007R\017conventions_uriR\rchecklist_" +
-      "uriR\nintent_uri\"`\n\016NamedChecklist\022\022\n\004nam" +
-      "e\030\001 \001(\tR\004name\022:\n\010manifest\030\002 \001(\0132\036.agni.v" +
-      "1.checks.ReviewManifestR\010manifest\"k\n\rLib" +
-      "raryModule\022\022\n\004path\030\001 \001(\tR\004path\022\032\n\010langua" +
-      "ge\030\002 \001(\tR\010language\022\022\n\004text\030\003 \001(\tR\004text\022\026" +
-      "\n\006source\030\004 \001(\tR\006source\"z\n\rOverlayConfig\022" +
-      "6\n\006config\030\004 \001(\0132\036.agni.v1.webapi.Analysi" +
-      "sConfigR\006config\022%\n\016ignore_project\030\003 \001(\010R" +
-      "\rignoreProjectJ\004\010\001\020\002J\004\010\002\020\003B\266\001\n\037io.github" +
-      ".panyam.agni.v1.webapiB\013ConfigProtoP\001Z,g" +
-      "ithub.com/panyam/agni/gen/go/agni/v1/web" +
-      "api\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agni\\V1\\Web" +
-      "api\342\002\032Agni\\V1\\Webapi\\GPBMetadata\352\002\020Agni:" +
-      ":V1::Webapib\006proto3"
+      "uriR\nintent_uri\"\204\001\n\016NamedChecklist\022\022\n\004na" +
+      "me\030\001 \001(\tR\004name\022:\n\010manifest\030\002 \001(\0132\036.agni." +
+      "v1.checks.ReviewManifestR\010manifest\022\"\n\rit" +
+      "ems_dir_uri\030\003 \001(\tR\013itemsDirUri\"k\n\rLibrar" +
+      "yModule\022\022\n\004path\030\001 \001(\tR\004path\022\032\n\010language\030" +
+      "\002 \001(\tR\010language\022\022\n\004text\030\003 \001(\tR\004text\022\026\n\006s" +
+      "ource\030\004 \001(\tR\006source\"z\n\rOverlayConfig\0226\n\006" +
+      "config\030\004 \001(\0132\036.agni.v1.webapi.AnalysisCo" +
+      "nfigR\006config\022%\n\016ignore_project\030\003 \001(\010R\rig" +
+      "noreProjectJ\004\010\001\020\002J\004\010\002\020\003B\266\001\n\037io.github.pa" +
+      "nyam.agni.v1.webapiB\013ConfigProtoP\001Z,gith" +
+      "ub.com/panyam/agni/gen/go/agni/v1/webapi" +
+      "\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agni\\V1\\Webapi" +
+      "\342\002\032Agni\\V1\\Webapi\\GPBMetadata\352\002\020Agni::V1" +
+      "::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -120,7 +121,7 @@ public final class ConfigProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_NamedChecklist_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_NamedChecklist_descriptor,
-        new java.lang.String[] { "Name", "Manifest", });
+        new java.lang.String[] { "Name", "Manifest", "ItemsDirUri", });
     internal_static_agni_v1_webapi_LibraryModule_descriptor =
       getDescriptor().getMessageType(2);
     internal_static_agni_v1_webapi_LibraryModule_fieldAccessorTable = new

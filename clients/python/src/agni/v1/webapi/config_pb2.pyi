@@ -45,12 +45,14 @@ class AnalysisConfig(_message.Message):
     def __init__(self, conventions: _Optional[_Union[_naming_pb2.NamingConvention, _Mapping]] = ..., profile_uris: _Optional[_Iterable[str]] = ..., param_uris: _Optional[_Iterable[str]] = ..., checklists: _Optional[_Iterable[_Union[NamedChecklist, _Mapping]]] = ..., intent: _Optional[_Union[_intent_pb2.DesignIntent, _Mapping]] = ..., extends: _Optional[str] = ..., symbol_path_uris: _Optional[_Iterable[str]] = ..., library_uris: _Optional[_Iterable[str]] = ..., query_set_uris: _Optional[_Iterable[str]] = ..., rule_uris: _Optional[_Iterable[str]] = ..., library_modules: _Optional[_Iterable[_Union[LibraryModule, _Mapping]]] = ..., library_docs: _Optional[_Mapping[str, str]] = ...) -> None: ...
 
 class NamedChecklist(_message.Message):
-    __slots__ = ("name", "manifest")
+    __slots__ = ("name", "manifest", "items_dir_uri")
     NAME_FIELD_NUMBER: _ClassVar[int]
     MANIFEST_FIELD_NUMBER: _ClassVar[int]
+    ITEMS_DIR_URI_FIELD_NUMBER: _ClassVar[int]
     name: str
     manifest: _checks_pb2.ReviewManifest
-    def __init__(self, name: _Optional[str] = ..., manifest: _Optional[_Union[_checks_pb2.ReviewManifest, _Mapping]] = ...) -> None: ...
+    items_dir_uri: str
+    def __init__(self, name: _Optional[str] = ..., manifest: _Optional[_Union[_checks_pb2.ReviewManifest, _Mapping]] = ..., items_dir_uri: _Optional[str] = ...) -> None: ...
 
 class LibraryModule(_message.Message):
     __slots__ = ("path", "language", "text", "source")

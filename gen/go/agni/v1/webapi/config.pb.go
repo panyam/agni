@@ -263,8 +263,13 @@ func (x *AnalysisConfig) GetLibraryDocs() map[string]string {
 type NamedChecklist struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// name is the checklist's key in project.yaml, such as "review" or "house".
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Manifest      *checks.ReviewManifest `protobuf:"bytes,2,opt,name=manifest,proto3" json:"manifest,omitempty"`
+	Name     string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Manifest *checks.ReviewManifest `protobuf:"bytes,2,opt,name=manifest,proto3" json:"manifest,omitempty"`
+	// items_dir_uri is the mount:// URI of the folder of item files the checklist was read from, when
+	// project.yaml writes it as items_dir (agni issue 1812). The manifest already holds those items.
+	// A host that analyses the design elsewhere needs the folder too, because it reads project.yaml
+	// again (agni issue 2017). Empty for a checklist written inline.
+	ItemsDirUri   string `protobuf:"bytes,3,opt,name=items_dir_uri,json=itemsDirUri,proto3" json:"items_dir_uri,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -311,6 +316,13 @@ func (x *NamedChecklist) GetManifest() *checks.ReviewManifest {
 		return x.Manifest
 	}
 	return nil
+}
+
+func (x *NamedChecklist) GetItemsDirUri() string {
+	if x != nil {
+		return x.ItemsDirUri
+	}
+	return ""
 }
 
 // LibraryModule is one module of derived relations sent as a value.
@@ -495,10 +507,11 @@ const file_agni_v1_webapi_config_proto_rawDesc = "" +
 	"\x10LibraryDocsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01J\x04\b\x02\x10\x03J\x04\b\x05\x10\x06J\x04\b\x06\x10\aR\x0fconventions_uriR\rchecklist_uriR\n" +
-	"intent_uri\"`\n" +
+	"intent_uri\"\x84\x01\n" +
 	"\x0eNamedChecklist\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12:\n" +
-	"\bmanifest\x18\x02 \x01(\v2\x1e.agni.v1.checks.ReviewManifestR\bmanifest\"k\n" +
+	"\bmanifest\x18\x02 \x01(\v2\x1e.agni.v1.checks.ReviewManifestR\bmanifest\x12\"\n" +
+	"\ritems_dir_uri\x18\x03 \x01(\tR\vitemsDirUri\"k\n" +
 	"\rLibraryModule\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x1a\n" +
 	"\blanguage\x18\x02 \x01(\tR\blanguage\x12\x12\n" +

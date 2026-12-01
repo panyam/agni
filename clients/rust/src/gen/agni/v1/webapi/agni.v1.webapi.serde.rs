@@ -21298,12 +21298,18 @@ impl serde::Serialize for NamedChecklist {
         if self.manifest.is_some() {
             len += 1;
         }
+        if !self.items_dir_uri.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.NamedChecklist", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
         }
         if let Some(v) = self.manifest.as_ref() {
             struct_ser.serialize_field("manifest", v)?;
+        }
+        if !self.items_dir_uri.is_empty() {
+            struct_ser.serialize_field("itemsDirUri", &self.items_dir_uri)?;
         }
         struct_ser.end()
     }
@@ -21317,12 +21323,15 @@ impl<'de> serde::Deserialize<'de> for NamedChecklist {
         const FIELDS: &[&str] = &[
             "name",
             "manifest",
+            "items_dir_uri",
+            "itemsDirUri",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Name,
             Manifest,
+            ItemsDirUri,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -21346,6 +21355,7 @@ impl<'de> serde::Deserialize<'de> for NamedChecklist {
                         match value {
                             "name" => Ok(GeneratedField::Name),
                             "manifest" => Ok(GeneratedField::Manifest),
+                            "itemsDirUri" | "items_dir_uri" => Ok(GeneratedField::ItemsDirUri),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -21367,6 +21377,7 @@ impl<'de> serde::Deserialize<'de> for NamedChecklist {
             {
                 let mut name__ = None;
                 let mut manifest__ = None;
+                let mut items_dir_uri__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -21381,11 +21392,18 @@ impl<'de> serde::Deserialize<'de> for NamedChecklist {
                             }
                             manifest__ = map_.next_value()?;
                         }
+                        GeneratedField::ItemsDirUri => {
+                            if items_dir_uri__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("itemsDirUri"));
+                            }
+                            items_dir_uri__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(NamedChecklist {
                     name: name__.unwrap_or_default(),
                     manifest: manifest__,
+                    items_dir_uri: items_dir_uri__.unwrap_or_default(),
                 })
             }
         }

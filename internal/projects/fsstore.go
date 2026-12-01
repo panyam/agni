@@ -532,7 +532,7 @@ func isDir(fsys fs.FS, name string) bool {
 
 // readChecklistDirs reads the folder checklists src declares from the descriptor's folder, dir, and
 // adds every file and folder it read to deps, so an edited, added or removed item file rereads the
-// descriptor (agni issue 1812).
+// descriptor (agni issue 1812). It sets each one's items_dir_uri to the folder.
 func readChecklistDirs(t Tree, dir string, src Sources, cfg *webapi.AnalysisConfig, deps *[]string) error {
 	if len(src.ChecklistDirs) == 0 {
 		return nil
@@ -558,6 +558,15 @@ func readChecklistDirs(t Tree, dir string, src Sources, cfg *webapi.AnalysisConf
 	files, err := ResolveChecklistDirs(cfg, src.ChecklistDirs, list, read)
 	if err != nil {
 		return err
+	}
+	// A host that analyses the design elsewhere reads project.yaml again, so it needs the folder as
+	// well as the items (agni issue 2017).
+	for _, d := range src.ChecklistDirs {
+		u, err := mounts.NewURI(t.Mount, path.Join(normalizeDir(dir), d.Dir))
+		if err != nil {
+			return err
+		}
+		cfg.Checklists[d.Index].ItemsDirUri = u.String()
 	}
 	for _, f := range files {
 		*deps = append(*deps, path.Join(base, f))

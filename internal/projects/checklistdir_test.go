@@ -56,8 +56,15 @@ func TestAFolderChecklistReadsAsItsInlineTwin(t *testing.T) {
 		t.Fatal(err)
 	}
 	wantMan, gotMan := want.GetConfig().GetChecklists()[0], got.GetConfig().GetChecklists()[0]
-	if !proto.Equal(wantMan, gotMan) {
+	if gotMan.GetName() != wantMan.GetName() || !proto.Equal(wantMan.GetManifest(), gotMan.GetManifest()) {
 		t.Errorf("the folder checklist reads as\n%v\nwant its inline twin\n%v", gotMan, wantMan)
+	}
+	// The folder rides along, so a host reading project.yaml again can mount it (agni issue 2017).
+	if got, want := gotMan.GetItemsDirUri(), "mount://m/checklist"; got != want {
+		t.Errorf("items_dir_uri = %q, want %q", got, want)
+	}
+	if u := wantMan.GetItemsDirUri(); u != "" {
+		t.Errorf("an inline checklist has items_dir_uri %q, want none", u)
 	}
 
 	var paths []string
