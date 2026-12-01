@@ -158,6 +158,20 @@ func extractPCB(root *node, src string) *ir.Design {
 			})
 		}
 	}
+	// A zone names the net its copper fills. The role pass reads that as a power mark on a net whose
+	// name reads as a supply, as it reads an Altium pour (agni issue 2012).
+	for _, z := range root.Children("zone") {
+		var name string
+		if nn := z.Child("net_name"); nn != nil {
+			name = atomOf(nn.Arg(1))
+		}
+		if net := netByName[name]; net != nil && name != "" {
+			if net.Attributes == nil {
+				net.Attributes = map[string]string{}
+			}
+			net.Attributes[netgraph.AttrPourNet] = "true"
+		}
+	}
 	// A board file from before the dnp token cannot mark a footprint unfitted, so only a newer one
 	// says the reader looked (agni issue 1970).
 	if boardCarriesDNP(d.Attributes["kicad_version"]) {

@@ -59,16 +59,36 @@ func stampMarkedRails(index map[string]*ir.PartType, components []*ir.Component,
 	}
 }
 
-// pourOnSupplyName reports whether n owns a pour and its name reads as a supply or a ground.
+// pourOnSupplyName reports whether n owns a pour and its name reads as a supply or a ground. A supply
+// word as a later token (TYPEC_VBUS, ISO_GPIO_SUPPLY) counts here, since the pour is the second sign
+// that inferRails takes from a fed supply pin (agni issue 2012).
 func pourOnSupplyName(n *ir.Net, v *RoleVocab) bool {
 	if n.GetAttributes()[netgraph.AttrPourNet] != "true" {
 		return false
 	}
 	name := n.GetName()
-	if !v.IsRail(name) && !v.IsGround(name) {
+	if !v.IsRail(name) && !v.IsGround(name) && !laterSupplyName(v, name) {
 		return false
 	}
 	return !v.IsFeedback(name) && !v.IsSwitching(name) && !v.IsControl(name) && !v.IsGateDrive(name)
+}
+
+// laterSupplyName reports whether name carries a supply word as a later token, or a SUPPLY token. A
+// name ending in "-" is a negative terminal, such as foxbms's FUSED_VBAT-, and a VEE token is a
+// ground on an SFP module's VEER, so neither counts.
+func laterSupplyName(v *RoleVocab, name string) bool {
+	if strings.HasSuffix(name, "-") {
+		return false
+	}
+	if w := laterSupplyToken(v, name); w != "" && !strings.HasPrefix(strings.ToUpper(w), "VEE") {
+		return true
+	}
+	for _, t := range nameTokens.FindAllString(roleLeaf(name), -1) {
+		if strings.EqualFold(t, "SUPPLY") {
+			return true
+		}
+	}
+	return false
 }
 
 // sourceMarksPower reports whether the source draws n as a power net, by a power port or a power
