@@ -75,7 +75,8 @@ layer, the smallest annular ring and the layers the hole joins. On a pour it giv
 Each reading ends with the distance from the copper's edge to the board's edge. A point snaps to a
 pad's or a via's centre, or to the nearest point on a track's centreline. Hold **Alt** to set a point
 where the cursor is, as a clearance to the board's edge wants. Copper on a layer you hide reads
-nothing.
+nothing. A board view beside the canvas reads the copper too, whatever sheet the canvas shows, and
+reads only the layers that view shows (agni issue 2056).
 
 The **mm** button switches to mils. **Escape** puts the tool away, and while it is on a click
 measures and selects nothing. It works in WebGL and in SVG, on the canvas and in each board view,

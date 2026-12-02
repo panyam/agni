@@ -48,6 +48,12 @@ export interface FeatureSet {
   outline: BoardPoint[][];
 }
 
+// featureOnShow says a feature sits on a board row the reader shows, for a measuring tool to read only
+// the copper on show. A pour also needs the Pours row, which hides every pour at once.
+export function featureOnShow(f: Feature, rowShown: (row: string) => boolean): boolean {
+  return rowShown(f.layer) && (f.kind !== "pour" || rowShown("Pours"));
+}
+
 const KINDS: Record<number, FeatureKind> = {
   [BoardFeature_Kind.TRACK]: "track",
   [BoardFeature_Kind.ARC]: "arc",

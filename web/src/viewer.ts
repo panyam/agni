@@ -892,6 +892,14 @@ export class ViewerPresenter {
   // and a browser keeps the answer. It answers null when the canvas shows no board.
   async boardFeatures(): Promise<FeatureSet | null> {
     if (this.currentSheet !== "board") return null;
+    return this.designBoardFeatures();
+  }
+
+  // designBoardFeatures asks for the same features whatever sheet the canvas shows, for the measuring
+  // tool of a board view beside it (agni issue 2056). A reader often keeps a schematic on the canvas
+  // and the board in a view. The board catalog names the geometry's key by the design's snapshot, so
+  // the canvas and every view ask under one key, and a browser answers the second ask from its cache.
+  async designBoardFeatures(): Promise<FeatureSet> {
     const snapshot = await this.drawn();
     let chunks = this.boardChunks?.snapshot === snapshot ? this.boardChunks : null;
     if (!chunks) chunks = this.boardChunks = await this.boardCatalog(snapshot);
