@@ -27,7 +27,10 @@ func ProfileProto(p Profile) *checkspb.ProfileDef {
 		out.Excludes = append(out.Excludes, signalProto(s))
 	}
 	for _, r := range p.Requirements {
-		out.Requirements = append(out.Requirements, &checkspb.ProfileRequirement{Type: r.Type, Params: r.Params})
+		out.Requirements = append(out.Requirements, &checkspb.ProfileRequirement{Id: r.ID, Type: r.Type, Params: r.Params})
+	}
+	if p.OverBroad != (OverBroad{}) {
+		out.OverBroad = &checkspb.ProfileOverBroad{Share: p.OverBroad.Share, Floor: p.OverBroad.Floor}
 	}
 	return out
 }
@@ -41,6 +44,7 @@ func ProfileFromProto(p *checkspb.ProfileDef) Profile {
 		HostAttrVal: p.GetHost().GetValue(),
 		HostClass:   p.GetHost().GetClass(),
 		Instance:    p.GetInstance(),
+		OverBroad:   OverBroad{Share: p.GetOverBroad().GetShare(), Floor: p.GetOverBroad().GetFloor()},
 	}
 	for _, s := range p.GetSignals() {
 		out.Signals = append(out.Signals, signalFromProto(s))
@@ -49,7 +53,7 @@ func ProfileFromProto(p *checkspb.ProfileDef) Profile {
 		out.Excludes = append(out.Excludes, signalFromProto(s))
 	}
 	for _, r := range p.GetRequirements() {
-		out.Requirements = append(out.Requirements, Requirement{Type: r.GetType(), Params: r.GetParams()})
+		out.Requirements = append(out.Requirements, Requirement{ID: r.GetId(), Type: r.GetType(), Params: r.GetParams()})
 	}
 	return out
 }

@@ -2667,7 +2667,10 @@ type ProfileDef struct {
 	// bus with one of these signals is not in use, so nothing on it is required or judged. Excludes
 	// need an instance key, since such a line rules out only its own bus, and they take no pullup or
 	// anchor.
-	Excludes      []*ProfileSignal `protobuf:"bytes,9,rep,name=excludes,proto3" json:"excludes,omitempty"`
+	Excludes []*ProfileSignal `protobuf:"bytes,9,rep,name=excludes,proto3" json:"excludes,omitempty"`
+	// over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+	// for a --profile-path profile. Absent keeps the defaults.
+	OverBroad     *ProfileOverBroad `protobuf:"bytes,10,opt,name=over_broad,json=overBroad,proto3" json:"over_broad,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2740,6 +2743,13 @@ func (x *ProfileDef) GetInstance() string {
 func (x *ProfileDef) GetExcludes() []*ProfileSignal {
 	if x != nil {
 		return x.Excludes
+	}
+	return nil
+}
+
+func (x *ProfileDef) GetOverBroad() *ProfileOverBroad {
+	if x != nil {
+		return x.OverBroad
 	}
 	return nil
 }
@@ -2974,9 +2984,16 @@ func (x *ProfileSignal) GetAnchor() bool {
 // The composition is data rather than a hardcoded compile step. So a new interface, or a new
 // requirement type, can be a declaration instead of engine code.
 type ProfileRequirement struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Type          string                 `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"` // signal-missing | host-incomplete | missing-pullup | signal-dangling | termination | an overlay's own
-	Params        map[string]string      `protobuf:"bytes,2,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Type  string                 `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"` // signal-missing | host-incomplete | missing-pullup | signal-dangling | termination | an overlay's own
+	// params are the type's own settings. Each type declares the keys it accepts, and a key outside
+	// that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+	Params map[string]string `protobuf:"bytes,2,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// id names this requirement within its profile, so a profile can carry two of one type, such as
+	// two termination pairs on a multi-drop bus. The generated rule's name gains "-<id>", and its
+	// requirement tag holds the id, so a review binding selects it by the same key. Empty means the
+	// type is the key, and two requirements of one type then fail at load (agni issue 143).
+	Id            string `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3023,6 +3040,73 @@ func (x *ProfileRequirement) GetParams() map[string]string {
 		return x.Params
 	}
 	return nil
+}
+
+func (x *ProfileRequirement) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+// ProfileOverBroad tunes the over-broad matcher diagnostic for one profile. The diagnostic warns
+// when one signal matches an implausible share of a design's nets. A board that legitimately carries
+// many instances of an interface, such as 16 LIN channels, can raise the bar here. Zero keeps the
+// default for that field.
+type ProfileOverBroad struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// share is the fraction of a design's nets one signal may match before it is reported, in (0, 1].
+	// The default is 0.25.
+	Share float64 `protobuf:"fixed64,1,opt,name=share,proto3" json:"share,omitempty"`
+	// floor is the fewest matched nets worth reporting at all, so a small design does not warn on a
+	// single match. The default is 8.
+	Floor         uint32 `protobuf:"varint,2,opt,name=floor,proto3" json:"floor,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ProfileOverBroad) Reset() {
+	*x = ProfileOverBroad{}
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProfileOverBroad) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProfileOverBroad) ProtoMessage() {}
+
+func (x *ProfileOverBroad) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_checks_ruledef_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProfileOverBroad.ProtoReflect.Descriptor instead.
+func (*ProfileOverBroad) Descriptor() ([]byte, []int) {
+	return file_agni_v1_checks_ruledef_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *ProfileOverBroad) GetShare() float64 {
+	if x != nil {
+		return x.Share
+	}
+	return 0
+}
+
+func (x *ProfileOverBroad) GetFloor() uint32 {
+	if x != nil {
+		return x.Floor
+	}
+	return 0
 }
 
 var File_agni_v1_checks_ruledef_proto protoreflect.FileDescriptor
@@ -3203,7 +3287,7 @@ const file_agni_v1_checks_ruledef_proto_rawDesc = "" +
 	"\x10DatalogAggregate\x12\x12\n" +
 	"\x04func\x18\x01 \x01(\tR\x04func\x12\x10\n" +
 	"\x03var\x18\x02 \x01(\tR\x03var\x12\x1a\n" +
-	"\bdistinct\x18\x03 \x01(\bR\bdistinct\"\xe5\x02\n" +
+	"\bdistinct\x18\x03 \x01(\bR\bdistinct\"\xa6\x03\n" +
 	"\n" +
 	"ProfileDef\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x127\n" +
@@ -3211,7 +3295,10 @@ const file_agni_v1_checks_ruledef_proto_rawDesc = "" +
 	"\frequirements\x18\x05 \x03(\v2\".agni.v1.checks.ProfileRequirementR\frequirements\x12/\n" +
 	"\x04host\x18\a \x01(\v2\x1b.agni.v1.checks.ProfileHostR\x04host\x12\x1a\n" +
 	"\binstance\x18\b \x01(\tR\binstance\x129\n" +
-	"\bexcludes\x18\t \x03(\v2\x1d.agni.v1.checks.ProfileSignalR\bexcludesJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05J\x04\b\x06\x10\aR\rhost_attr_keyR\rhost_attr_valR\n" +
+	"\bexcludes\x18\t \x03(\v2\x1d.agni.v1.checks.ProfileSignalR\bexcludes\x12?\n" +
+	"\n" +
+	"over_broad\x18\n" +
+	" \x01(\v2 .agni.v1.checks.ProfileOverBroadR\toverBroadJ\x04\b\x03\x10\x04J\x04\b\x04\x10\x05J\x04\b\x06\x10\aR\rhost_attr_keyR\rhost_attr_valR\n" +
 	"host_class\"M\n" +
 	"\vProfileHost\x12\x12\n" +
 	"\x04attr\x18\x01 \x01(\tR\x04attr\x12\x14\n" +
@@ -3230,13 +3317,17 @@ const file_agni_v1_checks_ruledef_proto_rawDesc = "" +
 	"\x04glob\x18\x04 \x01(\tR\x04glob\x12\x14\n" +
 	"\x05regex\x18\x05 \x01(\tR\x05regex\x12\x16\n" +
 	"\x06pullup\x18\x06 \x01(\bR\x06pullup\x12\x16\n" +
-	"\x06anchor\x18\a \x01(\bR\x06anchor\"\xab\x01\n" +
+	"\x06anchor\x18\a \x01(\bR\x06anchor\"\xbb\x01\n" +
 	"\x12ProfileRequirement\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12F\n" +
-	"\x06params\x18\x02 \x03(\v2..agni.v1.checks.ProfileRequirement.ParamsEntryR\x06params\x1a9\n" +
+	"\x06params\x18\x02 \x03(\v2..agni.v1.checks.ProfileRequirement.ParamsEntryR\x06params\x12\x0e\n" +
+	"\x02id\x18\x03 \x01(\tR\x02id\x1a9\n" +
 	"\vParamsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B.Z,github.com/panyam/agni/gen/go/agni/v1/checksb\x06proto3"
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\">\n" +
+	"\x10ProfileOverBroad\x12\x14\n" +
+	"\x05share\x18\x01 \x01(\x01R\x05share\x12\x14\n" +
+	"\x05floor\x18\x02 \x01(\rR\x05floorB.Z,github.com/panyam/agni/gen/go/agni/v1/checksb\x06proto3"
 
 var (
 	file_agni_v1_checks_ruledef_proto_rawDescOnce sync.Once
@@ -3250,7 +3341,7 @@ func file_agni_v1_checks_ruledef_proto_rawDescGZIP() []byte {
 	return file_agni_v1_checks_ruledef_proto_rawDescData
 }
 
-var file_agni_v1_checks_ruledef_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
+var file_agni_v1_checks_ruledef_proto_msgTypes = make([]protoimpl.MessageInfo, 43)
 var file_agni_v1_checks_ruledef_proto_goTypes = []any{
 	(*RuleDeck)(nil),             // 0: agni.v1.checks.RuleDeck
 	(*RuleDef)(nil),              // 1: agni.v1.checks.RuleDef
@@ -3290,20 +3381,21 @@ var file_agni_v1_checks_ruledef_proto_goTypes = []any{
 	(*ProfileNamingMap)(nil),     // 35: agni.v1.checks.ProfileNamingMap
 	(*ProfileSignal)(nil),        // 36: agni.v1.checks.ProfileSignal
 	(*ProfileRequirement)(nil),   // 37: agni.v1.checks.ProfileRequirement
-	nil,                          // 38: agni.v1.checks.RuleMeta.TagsEntry
-	nil,                          // 39: agni.v1.checks.SpecBody.LetEntry
-	nil,                          // 40: agni.v1.checks.ProfileNamingMap.SuffixesEntry
-	nil,                          // 41: agni.v1.checks.ProfileRequirement.ParamsEntry
+	(*ProfileOverBroad)(nil),     // 38: agni.v1.checks.ProfileOverBroad
+	nil,                          // 39: agni.v1.checks.RuleMeta.TagsEntry
+	nil,                          // 40: agni.v1.checks.SpecBody.LetEntry
+	nil,                          // 41: agni.v1.checks.ProfileNamingMap.SuffixesEntry
+	nil,                          // 42: agni.v1.checks.ProfileRequirement.ParamsEntry
 }
 var file_agni_v1_checks_ruledef_proto_depIdxs = []int32{
 	1,  // 0: agni.v1.checks.RuleDeck.rules:type_name -> agni.v1.checks.RuleDef
 	3,  // 1: agni.v1.checks.RuleDef.spec:type_name -> agni.v1.checks.SpecRule
 	15, // 2: agni.v1.checks.RuleDef.query:type_name -> agni.v1.checks.QueryRule
 	33, // 3: agni.v1.checks.RuleDef.profile:type_name -> agni.v1.checks.ProfileDef
-	38, // 4: agni.v1.checks.RuleMeta.tags:type_name -> agni.v1.checks.RuleMeta.TagsEntry
+	39, // 4: agni.v1.checks.RuleMeta.tags:type_name -> agni.v1.checks.RuleMeta.TagsEntry
 	2,  // 5: agni.v1.checks.SpecRule.meta:type_name -> agni.v1.checks.RuleMeta
 	4,  // 6: agni.v1.checks.SpecRule.body:type_name -> agni.v1.checks.SpecBody
-	39, // 7: agni.v1.checks.SpecBody.let:type_name -> agni.v1.checks.SpecBody.LetEntry
+	40, // 7: agni.v1.checks.SpecBody.let:type_name -> agni.v1.checks.SpecBody.LetEntry
 	9,  // 8: agni.v1.checks.SpecBody.where:type_name -> agni.v1.checks.SpecExpr
 	9,  // 9: agni.v1.checks.SpecBody.scope:type_name -> agni.v1.checks.SpecExpr
 	6,  // 10: agni.v1.checks.SpecTerm.lit:type_name -> agni.v1.checks.SpecLit
@@ -3363,14 +3455,15 @@ var file_agni_v1_checks_ruledef_proto_depIdxs = []int32{
 	37, // 64: agni.v1.checks.ProfileDef.requirements:type_name -> agni.v1.checks.ProfileRequirement
 	34, // 65: agni.v1.checks.ProfileDef.host:type_name -> agni.v1.checks.ProfileHost
 	36, // 66: agni.v1.checks.ProfileDef.excludes:type_name -> agni.v1.checks.ProfileSignal
-	40, // 67: agni.v1.checks.ProfileNamingMap.suffixes:type_name -> agni.v1.checks.ProfileNamingMap.SuffixesEntry
-	41, // 68: agni.v1.checks.ProfileRequirement.params:type_name -> agni.v1.checks.ProfileRequirement.ParamsEntry
-	5,  // 69: agni.v1.checks.SpecBody.LetEntry.value:type_name -> agni.v1.checks.SpecTerm
-	70, // [70:70] is the sub-list for method output_type
-	70, // [70:70] is the sub-list for method input_type
-	70, // [70:70] is the sub-list for extension type_name
-	70, // [70:70] is the sub-list for extension extendee
-	0,  // [0:70] is the sub-list for field type_name
+	38, // 67: agni.v1.checks.ProfileDef.over_broad:type_name -> agni.v1.checks.ProfileOverBroad
+	41, // 68: agni.v1.checks.ProfileNamingMap.suffixes:type_name -> agni.v1.checks.ProfileNamingMap.SuffixesEntry
+	42, // 69: agni.v1.checks.ProfileRequirement.params:type_name -> agni.v1.checks.ProfileRequirement.ParamsEntry
+	5,  // 70: agni.v1.checks.SpecBody.LetEntry.value:type_name -> agni.v1.checks.SpecTerm
+	71, // [71:71] is the sub-list for method output_type
+	71, // [71:71] is the sub-list for method input_type
+	71, // [71:71] is the sub-list for extension type_name
+	71, // [71:71] is the sub-list for extension extendee
+	0,  // [0:71] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_checks_ruledef_proto_init() }
@@ -3425,7 +3518,7 @@ func file_agni_v1_checks_ruledef_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_checks_ruledef_proto_rawDesc), len(file_agni_v1_checks_ruledef_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   42,
+			NumMessages:   43,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

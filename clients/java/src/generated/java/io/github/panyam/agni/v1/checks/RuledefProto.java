@@ -236,6 +236,11 @@ public final class RuledefProto extends com.google.protobuf.GeneratedFile {
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_checks_ProfileRequirement_ParamsEntry_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_checks_ProfileOverBroad_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_checks_ProfileOverBroad_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -376,7 +381,7 @@ public final class RuledefProto extends com.google.protobuf.GeneratedFile {
       "\000R\003num\210\001\001\022\026\n\006absent\030\003 \001(\010R\006absent\022\033\n\tbas" +
       "e_unit\030\004 \001(\tR\010baseUnitB\006\n\004_num\"T\n\020Datalo" +
       "gAggregate\022\022\n\004func\030\001 \001(\tR\004func\022\020\n\003var\030\002 " +
-      "\001(\tR\003var\022\032\n\010distinct\030\003 \001(\010R\010distinct\"\345\002\n" +
+      "\001(\tR\003var\022\032\n\010distinct\030\003 \001(\010R\010distinct\"\246\003\n" +
       "\nProfileDef\022\022\n\004name\030\001 \001(\tR\004name\0227\n\007signa" +
       "ls\030\002 \003(\0132\035.agni.v1.checks.ProfileSignalR" +
       "\007signals\022F\n\014requirements\030\005 \003(\0132\".agni.v1" +
@@ -384,29 +389,32 @@ public final class RuledefProto extends com.google.protobuf.GeneratedFile {
       "\022/\n\004host\030\007 \001(\0132\033.agni.v1.checks.ProfileH" +
       "ostR\004host\022\032\n\010instance\030\010 \001(\tR\010instance\0229\n" +
       "\010excludes\030\t \003(\0132\035.agni.v1.checks.Profile" +
-      "SignalR\010excludesJ\004\010\003\020\004J\004\010\004\020\005J\004\010\006\020\007R\rhost" +
-      "_attr_keyR\rhost_attr_valR\nhost_class\"M\n\013" +
-      "ProfileHost\022\022\n\004attr\030\001 \001(\tR\004attr\022\024\n\005value" +
-      "\030\002 \001(\tR\005value\022\024\n\005class\030\003 \001(\tR\005class\"\267\001\n\020" +
-      "ProfileNamingMap\022\032\n\010override\030\001 \001(\tR\010over" +
-      "ride\022J\n\010suffixes\030\002 \003(\0132..agni.v1.checks." +
-      "ProfileNamingMap.SuffixesEntryR\010suffixes" +
-      "\032;\n\rSuffixesEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005v" +
-      "alue\030\002 \001(\tR\005value:\0028\001\"\255\001\n\rProfileSignal\022" +
-      "\022\n\004name\030\001 \001(\tR\004name\022\026\n\006prefix\030\002 \001(\tR\006pre" +
-      "fix\022\026\n\006suffix\030\003 \001(\tR\006suffix\022\022\n\004glob\030\004 \001(" +
-      "\tR\004glob\022\024\n\005regex\030\005 \001(\tR\005regex\022\026\n\006pullup\030" +
-      "\006 \001(\010R\006pullup\022\026\n\006anchor\030\007 \001(\010R\006anchor\"\253\001" +
-      "\n\022ProfileRequirement\022\022\n\004type\030\001 \001(\tR\004type" +
-      "\022F\n\006params\030\002 \003(\0132..agni.v1.checks.Profil" +
-      "eRequirement.ParamsEntryR\006params\0329\n\013Para" +
-      "msEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\t" +
-      "R\005value:\0028\001B\267\001\n\037io.github.panyam.agni.v1" +
-      ".checksB\014RuledefProtoP\001Z,github.com/pany" +
-      "am/agni/gen/go/agni/v1/checks\242\002\003AVC\252\002\016Ag" +
-      "ni.V1.Checks\312\002\016Agni\\V1\\Checks\342\002\032Agni\\V1\\" +
-      "Checks\\GPBMetadata\352\002\020Agni::V1::Checksb\006p" +
-      "roto3"
+      "SignalR\010excludes\022?\n\nover_broad\030\n \001(\0132 .a" +
+      "gni.v1.checks.ProfileOverBroadR\toverBroa" +
+      "dJ\004\010\003\020\004J\004\010\004\020\005J\004\010\006\020\007R\rhost_attr_keyR\rhost" +
+      "_attr_valR\nhost_class\"M\n\013ProfileHost\022\022\n\004" +
+      "attr\030\001 \001(\tR\004attr\022\024\n\005value\030\002 \001(\tR\005value\022\024" +
+      "\n\005class\030\003 \001(\tR\005class\"\267\001\n\020ProfileNamingMa" +
+      "p\022\032\n\010override\030\001 \001(\tR\010override\022J\n\010suffixe" +
+      "s\030\002 \003(\0132..agni.v1.checks.ProfileNamingMa" +
+      "p.SuffixesEntryR\010suffixes\032;\n\rSuffixesEnt" +
+      "ry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005val" +
+      "ue:\0028\001\"\255\001\n\rProfileSignal\022\022\n\004name\030\001 \001(\tR\004" +
+      "name\022\026\n\006prefix\030\002 \001(\tR\006prefix\022\026\n\006suffix\030\003" +
+      " \001(\tR\006suffix\022\022\n\004glob\030\004 \001(\tR\004glob\022\024\n\005rege" +
+      "x\030\005 \001(\tR\005regex\022\026\n\006pullup\030\006 \001(\010R\006pullup\022\026" +
+      "\n\006anchor\030\007 \001(\010R\006anchor\"\273\001\n\022ProfileRequir" +
+      "ement\022\022\n\004type\030\001 \001(\tR\004type\022F\n\006params\030\002 \003(" +
+      "\0132..agni.v1.checks.ProfileRequirement.Pa" +
+      "ramsEntryR\006params\022\016\n\002id\030\003 \001(\tR\002id\0329\n\013Par" +
+      "amsEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(" +
+      "\tR\005value:\0028\001\">\n\020ProfileOverBroad\022\024\n\005shar" +
+      "e\030\001 \001(\001R\005share\022\024\n\005floor\030\002 \001(\rR\005floorB\267\001\n" +
+      "\037io.github.panyam.agni.v1.checksB\014Rulede" +
+      "fProtoP\001Z,github.com/panyam/agni/gen/go/" +
+      "agni/v1/checks\242\002\003AVC\252\002\016Agni.V1.Checks\312\002\016" +
+      "Agni\\V1\\Checks\342\002\032Agni\\V1\\Checks\\GPBMetad" +
+      "ata\352\002\020Agni::V1::Checksb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -627,7 +635,7 @@ public final class RuledefProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_checks_ProfileDef_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_ProfileDef_descriptor,
-        new java.lang.String[] { "Name", "Signals", "Requirements", "Host", "Instance", "Excludes", });
+        new java.lang.String[] { "Name", "Signals", "Requirements", "Host", "Instance", "Excludes", "OverBroad", });
     internal_static_agni_v1_checks_ProfileHost_descriptor =
       getDescriptor().getMessageType(34);
     internal_static_agni_v1_checks_ProfileHost_fieldAccessorTable = new
@@ -657,13 +665,19 @@ public final class RuledefProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_checks_ProfileRequirement_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_ProfileRequirement_descriptor,
-        new java.lang.String[] { "Type", "Params", });
+        new java.lang.String[] { "Type", "Params", "Id", });
     internal_static_agni_v1_checks_ProfileRequirement_ParamsEntry_descriptor =
       internal_static_agni_v1_checks_ProfileRequirement_descriptor.getNestedType(0);
     internal_static_agni_v1_checks_ProfileRequirement_ParamsEntry_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_checks_ProfileRequirement_ParamsEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
+    internal_static_agni_v1_checks_ProfileOverBroad_descriptor =
+      getDescriptor().getMessageType(38);
+    internal_static_agni_v1_checks_ProfileOverBroad_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_checks_ProfileOverBroad_descriptor,
+        new java.lang.String[] { "Share", "Floor", });
     descriptor.resolveAllFeaturesImmutable();
   }
 

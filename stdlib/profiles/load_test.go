@@ -378,14 +378,15 @@ func TestCompilePanicsOnIncompleteRequirementParams(t *testing.T) {
 // An overlay registering its own requirement type can ship a validator with it, so its params get the
 // same load-time teaching error the built-in gets. A customer extends the engine through this hook.
 func TestRegisterRequirementWithValidatorRejectsAtLoad(t *testing.T) {
-	RegisterRequirementWithValidator("house-rule",
-		func(p Profile, _ Requirement) *check.Rule { return nil },
-		func(params map[string]string) error {
+	RegisterRequirement("house-rule", RequirementType{
+		Compile: func(p Profile, _ Requirement) *check.Rule { return nil },
+		Params:  []string{"mode"},
+		Validate: func(params map[string]string) error {
 			if params["mode"] == "" {
 				return fmt.Errorf("needs a \"mode\" param (one of: strict, lax)")
 			}
 			return nil
-		})
+		}})
 	defer delete(requirementRegistry, "house-rule")
 
 	base := "name: MYBUS\nsignals: [{name: H, suffix: _H, anchor: true}]\n"

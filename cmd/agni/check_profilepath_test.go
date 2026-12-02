@@ -153,6 +153,44 @@ requirements:
 	}
 }
 
+// agni review runs the same diagnostic once per design, since a matcher can claim too much of one
+// board and be fine on another (agni issue 143). Over several designs each line names its design.
+func TestReviewProfilePathWarnsPerDesign(t *testing.T) {
+	dir := t.TempDir()
+	yaml := `
+name: COLLIDE
+signals:
+  - {name: A, suffix: _TBA, anchor: true}
+  - {name: B, suffix: A}
+requirements:
+  - {type: signal-dangling}
+`
+	if err := os.WriteFile(filepath.Join(dir, "collide.yaml"), []byte(yaml), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cmd := reviewCmd()
+	var out, errOut bytes.Buffer
+	cmd.SetOut(&out)
+	cmd.SetErr(&errOut)
+	bus, other := "testdata/profiles/overlay-bus.edn", "testdata/review/conv-demo.edn"
+	cmd.SetArgs([]string{"--checklist", "testdata/review/mini.yaml", "--profile-path", dir, bus, other})
+	if err := cmd.Execute(); err != nil {
+		t.Fatalf("a config warning must not fail the run: %v", err)
+	}
+	var warned []string
+	for _, line := range strings.Split(errOut.String(), "\n") {
+		if strings.Contains(line, "cannot tell these two roles apart") {
+			warned = append(warned, line)
+		}
+	}
+	if len(warned) != 1 || !strings.HasPrefix(warned[0], "warning: "+bus+": ") {
+		t.Errorf("want one collision warning, labelled with %s, got %q\nstderr: %s", bus, warned, errOut.String())
+	}
+	if strings.Contains(out.String(), "cannot tell these two roles apart") {
+		t.Errorf("the warning must not reach stdout: %s", out.String())
+	}
+}
+
 // A sound overlay profile produces no warning at all, or the diagnostic is noise from the first run.
 func TestCheckProfilePathQuietOnSoundProfile(t *testing.T) {
 	dir := t.TempDir()

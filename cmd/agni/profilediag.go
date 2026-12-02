@@ -32,8 +32,9 @@ func noteSupersededRules(w io.Writer, c *check.Catalog) {
 // Finding or change the exit code.
 //
 // It reads the design a second time, so it runs only under --profile-path, and a read error is
-// swallowed because the service's own read will report it.
-func warnOverBroadProfiles(w io.Writer, path string, ps []profiles.Profile) {
+// swallowed because the service's own read will report it. label prefixes each line, so `agni review`
+// over several designs says which design each warning is about. "" prints no prefix.
+func warnOverBroadProfiles(w io.Writer, path, label string, ps []profiles.Profile) {
 	if len(ps) == 0 {
 		return
 	}
@@ -47,9 +48,13 @@ func warnOverBroadProfiles(w io.Writer, path string, ps []profiles.Profile) {
 	for _, n := range d.GetNets() {
 		names = append(names, n.GetName())
 	}
+	prefix := "warning: "
+	if label != "" {
+		prefix += label + ": "
+	}
 	for _, p := range ps {
 		for _, msg := range profiles.Diagnose(names, p) {
-			fmt.Fprintln(w, "warning: "+msg)
+			fmt.Fprintln(w, prefix+msg)
 		}
 	}
 }

@@ -1570,6 +1570,10 @@ pub struct ProfileDef {
     /// anchor.
     #[prost(message, repeated, tag="9")]
     pub excludes: ::prost::alloc::vec::Vec<ProfileSignal>,
+    /// over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+    /// for a --profile-path profile. Absent keeps the defaults.
+    #[prost(message, optional, tag="10")]
+    pub over_broad: ::core::option::Option<ProfileOverBroad>,
 }
 /// ProfileHost binds an interface to its host component, by a declared attribute (interface=SPI_NOR),
 /// by the datasheet's device class (WS3-044), or both. A declared host gives a precise anchor and can
@@ -1636,8 +1640,31 @@ pub struct ProfileRequirement {
     /// signal-missing | host-incomplete | missing-pullup | signal-dangling | termination | an overlay's own
     #[prost(string, tag="1")]
     pub r#type: ::prost::alloc::string::String,
+    /// params are the type's own settings. Each type declares the keys it accepts, and a key outside
+    /// that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
     #[prost(map="string, string", tag="2")]
     pub params: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// id names this requirement within its profile, so a profile can carry two of one type, such as
+    /// two termination pairs on a multi-drop bus. The generated rule's name gains "-<id>", and its
+    /// requirement tag holds the id, so a review binding selects it by the same key. Empty means the
+    /// type is the key, and two requirements of one type then fail at load (agni issue 143).
+    #[prost(string, tag="3")]
+    pub id: ::prost::alloc::string::String,
+}
+/// ProfileOverBroad tunes the over-broad matcher diagnostic for one profile. The diagnostic warns
+/// when one signal matches an implausible share of a design's nets. A board that legitimately carries
+/// many instances of an interface, such as 16 LIN channels, can raise the bar here. Zero keeps the
+/// default for that field.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct ProfileOverBroad {
+    /// share is the fraction of a design's nets one signal may match before it is reported, in (0, 1].
+    /// The default is 0.25.
+    #[prost(double, tag="1")]
+    pub share: f64,
+    /// floor is the fewest matched nets worth reporting at all, so a small design does not warn on a
+    /// single match. The default is 8.
+    #[prost(uint32, tag="2")]
+    pub floor: u32,
 }
 include!("agni.v1.checks.serde.rs");
 // @@protoc_insertion_point(module)

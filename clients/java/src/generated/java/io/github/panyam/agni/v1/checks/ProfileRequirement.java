@@ -35,6 +35,7 @@ private static final long serialVersionUID = 0L;
   }
   private ProfileRequirement() {
     type_ = "";
+    id_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -141,6 +142,11 @@ private static final long serialVersionUID = 0L;
     return internalGetParams().getMap().size();
   }
   /**
+   * <pre>
+   * params are the type's own settings. Each type declares the keys it accepts, and a key outside
+   * that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+   * </pre>
+   *
    * <code>map&lt;string, string&gt; params = 2 [json_name = "params"];</code>
    */
   @java.lang.Override
@@ -158,6 +164,11 @@ private static final long serialVersionUID = 0L;
     return getParamsMap();
   }
   /**
+   * <pre>
+   * params are the type's own settings. Each type declares the keys it accepts, and a key outside
+   * that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+   * </pre>
+   *
    * <code>map&lt;string, string&gt; params = 2 [json_name = "params"];</code>
    */
   @java.lang.Override
@@ -165,6 +176,11 @@ private static final long serialVersionUID = 0L;
     return internalGetParams().getMap();
   }
   /**
+   * <pre>
+   * params are the type's own settings. Each type declares the keys it accepts, and a key outside
+   * that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+   * </pre>
+   *
    * <code>map&lt;string, string&gt; params = 2 [json_name = "params"];</code>
    */
   @java.lang.Override
@@ -179,6 +195,11 @@ java.lang.String defaultValue) {
     return map.containsKey(key) ? map.get(key) : defaultValue;
   }
   /**
+   * <pre>
+   * params are the type's own settings. Each type declares the keys it accepts, and a key outside
+   * that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+   * </pre>
+   *
    * <code>map&lt;string, string&gt; params = 2 [json_name = "params"];</code>
    */
   @java.lang.Override
@@ -191,6 +212,59 @@ java.lang.String defaultValue) {
       throw new java.lang.IllegalArgumentException();
     }
     return map.get(key);
+  }
+
+  public static final int ID_FIELD_NUMBER = 3;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object id_ = "";
+  /**
+   * <pre>
+   * id names this requirement within its profile, so a profile can carry two of one type, such as
+   * two termination pairs on a multi-drop bus. The generated rule's name gains "-&lt;id&gt;", and its
+   * requirement tag holds the id, so a review binding selects it by the same key. Empty means the
+   * type is the key, and two requirements of one type then fail at load (agni issue 143).
+   * </pre>
+   *
+   * <code>string id = 3 [json_name = "id"];</code>
+   * @return The id.
+   */
+  @java.lang.Override
+  public java.lang.String getId() {
+    java.lang.Object ref = id_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      id_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * id names this requirement within its profile, so a profile can carry two of one type, such as
+   * two termination pairs on a multi-drop bus. The generated rule's name gains "-&lt;id&gt;", and its
+   * requirement tag holds the id, so a review binding selects it by the same key. Empty means the
+   * type is the key, and two requirements of one type then fail at load (agni issue 143).
+   * </pre>
+   *
+   * <code>string id = 3 [json_name = "id"];</code>
+   * @return The bytes for id.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getIdBytes() {
+    java.lang.Object ref = id_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      id_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
   }
 
   private byte memoizedIsInitialized = -1;
@@ -216,6 +290,9 @@ java.lang.String defaultValue) {
         internalGetParams(),
         ParamsDefaultEntryHolder.defaultEntry,
         2);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(id_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 3, id_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -232,6 +309,9 @@ java.lang.String defaultValue) {
           .buildPartial();
       size += com.google.protobuf.CodedOutputStream
           .computeMessageSize(2, params__);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(id_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(3, id_);
     }
     return size;
   }
@@ -261,6 +341,8 @@ java.lang.String defaultValue) {
         .equals(other.getType())) return false;
     if (!internalGetParams().equals(
         other.internalGetParams())) return false;
+    if (!getId()
+        .equals(other.getId())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -278,6 +360,8 @@ java.lang.String defaultValue) {
       hash = (37 * hash) + PARAMS_FIELD_NUMBER;
       hash = (53 * hash) + internalGetParams().hashCode();
     }
+    hash = (37 * hash) + ID_FIELD_NUMBER;
+    hash = (53 * hash) + getId().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -439,6 +523,7 @@ java.lang.String defaultValue) {
       bitField0_ = 0;
       type_ = "";
       internalGetMutableParams().clear();
+      id_ = "";
       return this;
     }
 
@@ -479,6 +564,9 @@ java.lang.String defaultValue) {
         result.params_ = internalGetParams();
         result.params_.makeImmutable();
       }
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        result.id_ = id_;
+      }
     }
 
     @java.lang.Override
@@ -501,6 +589,11 @@ java.lang.String defaultValue) {
       internalGetMutableParams().mergeFrom(
           other.internalGetParams());
       bitField0_ |= 0x00000002;
+      if (!other.getId().isEmpty()) {
+        id_ = other.id_;
+        bitField0_ |= 0x00000004;
+        onChanged();
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -539,6 +632,11 @@ java.lang.String defaultValue) {
               bitField0_ |= 0x00000002;
               break;
             } // case 18
+            case 26: {
+              id_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000004;
+              break;
+            } // case 26
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -675,6 +773,11 @@ java.lang.String defaultValue) {
       return internalGetParams().getMap().size();
     }
     /**
+     * <pre>
+     * params are the type's own settings. Each type declares the keys it accepts, and a key outside
+     * that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+     * </pre>
+     *
      * <code>map&lt;string, string&gt; params = 2 [json_name = "params"];</code>
      */
     @java.lang.Override
@@ -692,6 +795,11 @@ java.lang.String defaultValue) {
       return getParamsMap();
     }
     /**
+     * <pre>
+     * params are the type's own settings. Each type declares the keys it accepts, and a key outside
+     * that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+     * </pre>
+     *
      * <code>map&lt;string, string&gt; params = 2 [json_name = "params"];</code>
      */
     @java.lang.Override
@@ -699,6 +807,11 @@ java.lang.String defaultValue) {
       return internalGetParams().getMap();
     }
     /**
+     * <pre>
+     * params are the type's own settings. Each type declares the keys it accepts, and a key outside
+     * that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+     * </pre>
+     *
      * <code>map&lt;string, string&gt; params = 2 [json_name = "params"];</code>
      */
     @java.lang.Override
@@ -713,6 +826,11 @@ java.lang.String defaultValue) {
       return map.containsKey(key) ? map.get(key) : defaultValue;
     }
     /**
+     * <pre>
+     * params are the type's own settings. Each type declares the keys it accepts, and a key outside
+     * that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+     * </pre>
+     *
      * <code>map&lt;string, string&gt; params = 2 [json_name = "params"];</code>
      */
     @java.lang.Override
@@ -733,6 +851,11 @@ java.lang.String defaultValue) {
       return this;
     }
     /**
+     * <pre>
+     * params are the type's own settings. Each type declares the keys it accepts, and a key outside
+     * that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+     * </pre>
+     *
      * <code>map&lt;string, string&gt; params = 2 [json_name = "params"];</code>
      */
     public Builder removeParams(
@@ -752,6 +875,11 @@ java.lang.String defaultValue) {
       return internalGetMutableParams().getMutableMap();
     }
     /**
+     * <pre>
+     * params are the type's own settings. Each type declares the keys it accepts, and a key outside
+     * that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+     * </pre>
+     *
      * <code>map&lt;string, string&gt; params = 2 [json_name = "params"];</code>
      */
     public Builder putParams(
@@ -765,6 +893,11 @@ java.lang.String defaultValue) {
       return this;
     }
     /**
+     * <pre>
+     * params are the type's own settings. Each type declares the keys it accepts, and a key outside
+     * that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+     * </pre>
+     *
      * <code>map&lt;string, string&gt; params = 2 [json_name = "params"];</code>
      */
     public Builder putAllParams(
@@ -772,6 +905,113 @@ java.lang.String defaultValue) {
       internalGetMutableParams().getMutableMap()
           .putAll(values);
       bitField0_ |= 0x00000002;
+      return this;
+    }
+
+    private java.lang.Object id_ = "";
+    /**
+     * <pre>
+     * id names this requirement within its profile, so a profile can carry two of one type, such as
+     * two termination pairs on a multi-drop bus. The generated rule's name gains "-&lt;id&gt;", and its
+     * requirement tag holds the id, so a review binding selects it by the same key. Empty means the
+     * type is the key, and two requirements of one type then fail at load (agni issue 143).
+     * </pre>
+     *
+     * <code>string id = 3 [json_name = "id"];</code>
+     * @return The id.
+     */
+    public java.lang.String getId() {
+      java.lang.Object ref = id_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        id_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * id names this requirement within its profile, so a profile can carry two of one type, such as
+     * two termination pairs on a multi-drop bus. The generated rule's name gains "-&lt;id&gt;", and its
+     * requirement tag holds the id, so a review binding selects it by the same key. Empty means the
+     * type is the key, and two requirements of one type then fail at load (agni issue 143).
+     * </pre>
+     *
+     * <code>string id = 3 [json_name = "id"];</code>
+     * @return The bytes for id.
+     */
+    public com.google.protobuf.ByteString
+        getIdBytes() {
+      java.lang.Object ref = id_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        id_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * id names this requirement within its profile, so a profile can carry two of one type, such as
+     * two termination pairs on a multi-drop bus. The generated rule's name gains "-&lt;id&gt;", and its
+     * requirement tag holds the id, so a review binding selects it by the same key. Empty means the
+     * type is the key, and two requirements of one type then fail at load (agni issue 143).
+     * </pre>
+     *
+     * <code>string id = 3 [json_name = "id"];</code>
+     * @param value The id to set.
+     * @return This builder for chaining.
+     */
+    public Builder setId(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      id_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * id names this requirement within its profile, so a profile can carry two of one type, such as
+     * two termination pairs on a multi-drop bus. The generated rule's name gains "-&lt;id&gt;", and its
+     * requirement tag holds the id, so a review binding selects it by the same key. Empty means the
+     * type is the key, and two requirements of one type then fail at load (agni issue 143).
+     * </pre>
+     *
+     * <code>string id = 3 [json_name = "id"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearId() {
+      id_ = getDefaultInstance().getId();
+      bitField0_ = (bitField0_ & ~0x00000004);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * id names this requirement within its profile, so a profile can carry two of one type, such as
+     * two termination pairs on a multi-drop bus. The generated rule's name gains "-&lt;id&gt;", and its
+     * requirement tag holds the id, so a review binding selects it by the same key. Empty means the
+     * type is the key, and two requirements of one type then fail at load (agni issue 143).
+     * </pre>
+     *
+     * <code>string id = 3 [json_name = "id"];</code>
+     * @param value The bytes for id to set.
+     * @return This builder for chaining.
+     */
+    public Builder setIdBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      id_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
       return this;
     }
 

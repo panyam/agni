@@ -31,10 +31,20 @@ public interface ProfileRequirementOrBuilder extends
       getTypeBytes();
 
   /**
+   * <pre>
+   * params are the type's own settings. Each type declares the keys it accepts, and a key outside
+   * that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+   * </pre>
+   *
    * <code>map&lt;string, string&gt; params = 2 [json_name = "params"];</code>
    */
   int getParamsCount();
   /**
+   * <pre>
+   * params are the type's own settings. Each type declares the keys it accepts, and a key outside
+   * that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+   * </pre>
+   *
    * <code>map&lt;string, string&gt; params = 2 [json_name = "params"];</code>
    */
   boolean containsParams(
@@ -46,11 +56,21 @@ public interface ProfileRequirementOrBuilder extends
   java.util.Map<java.lang.String, java.lang.String>
   getParams();
   /**
+   * <pre>
+   * params are the type's own settings. Each type declares the keys it accepts, and a key outside
+   * that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+   * </pre>
+   *
    * <code>map&lt;string, string&gt; params = 2 [json_name = "params"];</code>
    */
   java.util.Map<java.lang.String, java.lang.String>
   getParamsMap();
   /**
+   * <pre>
+   * params are the type's own settings. Each type declares the keys it accepts, and a key outside
+   * that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+   * </pre>
+   *
    * <code>map&lt;string, string&gt; params = 2 [json_name = "params"];</code>
    */
   /* nullable */
@@ -59,8 +79,39 @@ java.lang.String getParamsOrDefault(
       /* nullable */
 java.lang.String defaultValue);
   /**
+   * <pre>
+   * params are the type's own settings. Each type declares the keys it accepts, and a key outside
+   * that set fails at load with the accepted keys listed, so a typo never reaches the compiler.
+   * </pre>
+   *
    * <code>map&lt;string, string&gt; params = 2 [json_name = "params"];</code>
    */
   java.lang.String getParamsOrThrow(
       java.lang.String key);
+
+  /**
+   * <pre>
+   * id names this requirement within its profile, so a profile can carry two of one type, such as
+   * two termination pairs on a multi-drop bus. The generated rule's name gains "-&lt;id&gt;", and its
+   * requirement tag holds the id, so a review binding selects it by the same key. Empty means the
+   * type is the key, and two requirements of one type then fail at load (agni issue 143).
+   * </pre>
+   *
+   * <code>string id = 3 [json_name = "id"];</code>
+   * @return The id.
+   */
+  java.lang.String getId();
+  /**
+   * <pre>
+   * id names this requirement within its profile, so a profile can carry two of one type, such as
+   * two termination pairs on a multi-drop bus. The generated rule's name gains "-&lt;id&gt;", and its
+   * requirement tag holds the id, so a review binding selects it by the same key. Empty means the
+   * type is the key, and two requirements of one type then fail at load (agni issue 143).
+   * </pre>
+   *
+   * <code>string id = 3 [json_name = "id"];</code>
+   * @return The bytes for id.
+   */
+  com.google.protobuf.ByteString
+      getIdBytes();
 }

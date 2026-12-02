@@ -188,7 +188,10 @@ func Load(r io.Reader) (Manifest, error) {
 // ValidateOption adjusts what Validate checks a manifest against.
 type ValidateOption func(*validateConfig)
 
-type validateConfig struct{ vocabulary *facts.Registry }
+type validateConfig struct {
+	vocabulary       *facts.Registry
+	requirementKnown func(profile, requirement string) bool
+}
 
 // WithVocabulary checks each inline query against reg rather than the process default, so a query
 // naming the run's own library (a project's lib/, or modules sent with the request) validates as it
@@ -197,8 +200,21 @@ func WithVocabulary(reg *facts.Registry) ValidateOption {
 	return func(c *validateConfig) { c.vocabulary = reg }
 }
 
-// Validate checks a manifest's structure with ValidateStructure. Then it compiles each inline query
-// against the vocabulary the review will run with. A malformed or misspelled query then fails before
+// WithRequirementKnown checks each item's `requirement:` against the profile it narrows. known reports
+// whether the named profile declares a requirement with that key, its id or else its type. A typo'd
+// requirement used to resolve to no rule and read not-automated, which looks the same as a check
+// nobody has written yet (agni issue 143).
+//
+// The check is injected rather than imported because review does not depend on stdlib/profiles, as
+// RunParams.IntentRuleKnown is. known should answer true for a profile it does not know, since an
+// unknown profile is not this check's business. Without the option nothing is checked.
+func WithRequirementKnown(known func(profile, requirement string) bool) ValidateOption {
+	return func(c *validateConfig) { c.requirementKnown = known }
+}
+
+// Validate checks a manifest's structure with ValidateStructure. Then it checks each requirement
+// against WithRequirementKnown, when given, and compiles each inline query against the vocabulary
+// the review will run with. A malformed or misspelled query then fails before
 // anything runs, rather than reading as an empty answer.
 //
 // Validate is exported separately from Load for two reasons. A manifest travels as a request VALUE
@@ -215,6 +231,9 @@ func Validate(m Manifest, opts ...ValidateOption) error {
 	}
 	for _, a := range m.Areas {
 		for _, it := range a.Items {
+			if b := it.Binding; c.requirementKnown != nil && b.Requirement != "" && !c.requirementKnown(b.Profile, b.Requirement) {
+				return fmt.Errorf("review manifest item %q: profile %q declares no requirement %q", it.ID, b.Profile, b.Requirement)
+			}
 			if it.Binding.Query == nil {
 				continue
 			}
