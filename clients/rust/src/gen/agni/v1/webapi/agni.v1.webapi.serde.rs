@@ -11474,12 +11474,18 @@ impl serde::Serialize for GetBoardKeysResponse {
         if self.board_stack.is_some() {
             len += 1;
         }
+        if self.stack_keys.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.GetBoardKeysResponse", len)?;
         if !self.layer_keys.is_empty() {
             struct_ser.serialize_field("layerKeys", &self.layer_keys)?;
         }
         if let Some(v) = self.board_stack.as_ref() {
             struct_ser.serialize_field("boardStack", v)?;
+        }
+        if let Some(v) = self.stack_keys.as_ref() {
+            struct_ser.serialize_field("stackKeys", v)?;
         }
         struct_ser.end()
     }
@@ -11495,12 +11501,15 @@ impl<'de> serde::Deserialize<'de> for GetBoardKeysResponse {
             "layerKeys",
             "board_stack",
             "boardStack",
+            "stack_keys",
+            "stackKeys",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             LayerKeys,
             BoardStack,
+            StackKeys,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -11524,6 +11533,7 @@ impl<'de> serde::Deserialize<'de> for GetBoardKeysResponse {
                         match value {
                             "layerKeys" | "layer_keys" => Ok(GeneratedField::LayerKeys),
                             "boardStack" | "board_stack" => Ok(GeneratedField::BoardStack),
+                            "stackKeys" | "stack_keys" => Ok(GeneratedField::StackKeys),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -11545,6 +11555,7 @@ impl<'de> serde::Deserialize<'de> for GetBoardKeysResponse {
             {
                 let mut layer_keys__ = None;
                 let mut board_stack__ = None;
+                let mut stack_keys__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::LayerKeys => {
@@ -11559,11 +11570,18 @@ impl<'de> serde::Deserialize<'de> for GetBoardKeysResponse {
                             }
                             board_stack__ = map_.next_value()?;
                         }
+                        GeneratedField::StackKeys => {
+                            if stack_keys__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("stackKeys"));
+                            }
+                            stack_keys__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(GetBoardKeysResponse {
                     layer_keys: layer_keys__.unwrap_or_default(),
                     board_stack: board_stack__,
+                    stack_keys: stack_keys__,
                 })
             }
         }
@@ -11584,12 +11602,18 @@ impl serde::Serialize for GetBoardLayersRequest {
         if !self.layers.is_empty() {
             len += 1;
         }
+        if self.stack_data {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.GetBoardLayersRequest", len)?;
         if !self.geometry_key.is_empty() {
             struct_ser.serialize_field("geometryKey", &self.geometry_key)?;
         }
         if !self.layers.is_empty() {
             struct_ser.serialize_field("layers", &self.layers)?;
+        }
+        if self.stack_data {
+            struct_ser.serialize_field("stackData", &self.stack_data)?;
         }
         struct_ser.end()
     }
@@ -11604,12 +11628,15 @@ impl<'de> serde::Deserialize<'de> for GetBoardLayersRequest {
             "geometry_key",
             "geometryKey",
             "layers",
+            "stack_data",
+            "stackData",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             GeometryKey,
             Layers,
+            StackData,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -11633,6 +11660,7 @@ impl<'de> serde::Deserialize<'de> for GetBoardLayersRequest {
                         match value {
                             "geometryKey" | "geometry_key" => Ok(GeneratedField::GeometryKey),
                             "layers" => Ok(GeneratedField::Layers),
+                            "stackData" | "stack_data" => Ok(GeneratedField::StackData),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -11654,6 +11682,7 @@ impl<'de> serde::Deserialize<'de> for GetBoardLayersRequest {
             {
                 let mut geometry_key__ = None;
                 let mut layers__ = None;
+                let mut stack_data__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::GeometryKey => {
@@ -11668,11 +11697,18 @@ impl<'de> serde::Deserialize<'de> for GetBoardLayersRequest {
                             }
                             layers__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::StackData => {
+                            if stack_data__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("stackData"));
+                            }
+                            stack_data__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(GetBoardLayersRequest {
                     geometry_key: geometry_key__.unwrap_or_default(),
                     layers: layers__.unwrap_or_default(),
+                    stack_data: stack_data__.unwrap_or_default(),
                 })
             }
         }
@@ -11690,9 +11726,15 @@ impl serde::Serialize for GetBoardLayersResponse {
         if !self.layer_sheets.is_empty() {
             len += 1;
         }
+        if self.stack_data.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.GetBoardLayersResponse", len)?;
         if !self.layer_sheets.is_empty() {
             struct_ser.serialize_field("layerSheets", &self.layer_sheets)?;
+        }
+        if let Some(v) = self.stack_data.as_ref() {
+            struct_ser.serialize_field("stackData", v)?;
         }
         struct_ser.end()
     }
@@ -11706,11 +11748,14 @@ impl<'de> serde::Deserialize<'de> for GetBoardLayersResponse {
         const FIELDS: &[&str] = &[
             "layer_sheets",
             "layerSheets",
+            "stack_data",
+            "stackData",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             LayerSheets,
+            StackData,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -11733,6 +11778,7 @@ impl<'de> serde::Deserialize<'de> for GetBoardLayersResponse {
                     {
                         match value {
                             "layerSheets" | "layer_sheets" => Ok(GeneratedField::LayerSheets),
+                            "stackData" | "stack_data" => Ok(GeneratedField::StackData),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -11753,6 +11799,7 @@ impl<'de> serde::Deserialize<'de> for GetBoardLayersResponse {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut layer_sheets__ = None;
+                let mut stack_data__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::LayerSheets => {
@@ -11761,10 +11808,17 @@ impl<'de> serde::Deserialize<'de> for GetBoardLayersResponse {
                             }
                             layer_sheets__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::StackData => {
+                            if stack_data__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("stackData"));
+                            }
+                            stack_data__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(GetBoardLayersResponse {
                     layer_sheets: layer_sheets__.unwrap_or_default(),
+                    stack_data: stack_data__,
                 })
             }
         }

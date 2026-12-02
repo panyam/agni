@@ -55,13 +55,15 @@ service DesignViewService {
   // alone, so an edit to the schematic leaves its key, and its cached answer, as they were. It is a
   // lookup by content rather than a question about a design, so it names no snapshot (C22). A key
   // the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
-  // FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
+  // FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again. It answers the board's
+  // stack as its file reads too, when asked (agni issue 2051).
   rpc GetBoardLayers(GetBoardLayersRequest) returns (GetBoardLayersResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
 
   // GetBoardKeys answers the keys of a set of a board's layers, which part, net, net id and pin each
-  // primitive draws, and the board's stack when asked, by keys_key (agni issue 2048). The keys join
+  // primitive draws, and what the schematic adds to the board's stack when asked, by keys_key (agni
+  // issues 2048 and 2051). The keys join
   // the board with its schematic: a net the board names differently takes the schematic's name, and
   // a net carries the schematic's id. So a schematic edit changes keys_key and nothing else, and the
   // client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
@@ -348,7 +350,9 @@ message GetBoardCatalogResponse {
   // bytes, in hex. The same board file packed by the same build has the same key on any server, in
   // the browser engine, and under any schematic.
   string geometry_key = 3;
-  // keys_key names the content of the board's keys joined with its schematic, and of its stack.
+  // keys_key names the content of the board's keys joined with its schematic, and of what the
+  // schematic adds to its stack. geometry_key covers the stack as the board file reads (agni issue
+  // 2051).
   string keys_key = 4;
   // layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
   // the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
@@ -365,6 +369,9 @@ message GetBoardLayersRequest {
   repeated string layers = 2;
   reserved 3;
   reserved "stack";
+  // stack_data adds the board's stack as its file reads, which the Layers panel and the stack view
+  // read (agni issue 2051). GetBoardKeys' stack_keys holds what the schematic adds to it.
+  bool stack_data = 4;
 }
 
 message GetBoardLayersResponse {
@@ -373,6 +380,10 @@ message GetBoardLayersResponse {
   repeated agni.v1.geom.PackedSheet layer_sheets = 1;
   reserved 2;
   reserved "board_stack";
+  // stack_data is the board's stack as its file reads, when the request asked for it and the file
+  // states a stack. Its bodies carry no part class, and its drills carry the board's own net names.
+  // A client puts GetBoardKeys' stack_keys back in it with the BoardStackKeys rules.
+  agni.v1.geom.BoardStackView stack_data = 3;
 }
 
 message GetBoardKeysRequest {
@@ -380,16 +391,20 @@ message GetBoardKeysRequest {
   string keys_key = 1;
   // layers names the chunks whose keys to answer, as GetBoardLayersRequest.layers does.
   repeated string layers = 2;
-  // stack adds the board's stack view, which the Layers panel and the stack view read. Its part
-  // bodies carry classes from the design, so it travels with the keys.
+  // stack adds what the schematic adds to the board's stack, in stack_keys (agni issue 2051).
   bool stack = 3;
 }
 
 message GetBoardKeysResponse {
   // layer_keys holds the keys of each named layer that draws anything, in the order asked.
   repeated LayerKeys layer_keys = 1;
-  // board_stack is the board's stack, when the request asked for it.
+  // board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+  // below hold the stack between them.
   agni.v1.geom.BoardStackView board_stack = 2;
+  // stack_keys is each part body's class and colour and each drill's nets under the schematic's
+  // names, when the request asked for the stack and the board states one. A client joins it with
+  // GetBoardLayers' stack_data by the BoardStackKeys rules.
+  agni.v1.geom.BoardStackKeys stack_keys = 3;
 }
 
 message GetBoardFeaturesRequest {

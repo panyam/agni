@@ -282,6 +282,28 @@ class BoardStackView(_message.Message):
     total_mm: float
     def __init__(self, rows: _Optional[_Iterable[_Union[BoardStackRow, _Mapping]]] = ..., summary: _Optional[str] = ..., disagrees: _Optional[bool] = ..., drills: _Optional[_Iterable[_Union[BoardDrillSpan, _Mapping]]] = ..., outline_tris: _Optional[_Iterable[float]] = ..., units_per_mm: _Optional[float] = ..., bodies: _Optional[_Iterable[_Union[BoardPartBody, _Mapping]]] = ..., body_color: _Optional[str] = ..., default_body_color: _Optional[str] = ..., board_look: _Optional[_Union[BoardLook, _Mapping]] = ..., total_mm: _Optional[float] = ...) -> None: ...
 
+class BoardStackKeys(_message.Message):
+    __slots__ = ("bodies", "drills")
+    BODIES_FIELD_NUMBER: _ClassVar[int]
+    DRILLS_FIELD_NUMBER: _ClassVar[int]
+    bodies: _containers.RepeatedCompositeFieldContainer[BoardBodyKey]
+    drills: _containers.RepeatedCompositeFieldContainer[BoardDrillNets]
+    def __init__(self, bodies: _Optional[_Iterable[_Union[BoardBodyKey, _Mapping]]] = ..., drills: _Optional[_Iterable[_Union[BoardDrillNets, _Mapping]]] = ...) -> None: ...
+
+class BoardBodyKey(_message.Message):
+    __slots__ = ("part_class", "color")
+    PART_CLASS_FIELD_NUMBER: _ClassVar[int]
+    COLOR_FIELD_NUMBER: _ClassVar[int]
+    part_class: str
+    color: str
+    def __init__(self, part_class: _Optional[str] = ..., color: _Optional[str] = ...) -> None: ...
+
+class BoardDrillNets(_message.Message):
+    __slots__ = ("net",)
+    NET_FIELD_NUMBER: _ClassVar[int]
+    net: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, net: _Optional[_Iterable[str]] = ...) -> None: ...
+
 class BoardLook(_message.Message):
     __slots__ = ("mask", "mask_over_copper", "pad_finish", "silk")
     MASK_FIELD_NUMBER: _ClassVar[int]

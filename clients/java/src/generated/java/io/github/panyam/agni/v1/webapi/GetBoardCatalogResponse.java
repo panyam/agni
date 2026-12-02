@@ -180,7 +180,9 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object keysKey_ = "";
   /**
    * <pre>
-   * keys_key names the content of the board's keys joined with its schematic, and of its stack.
+   * keys_key names the content of the board's keys joined with its schematic, and of what the
+   * schematic adds to its stack. geometry_key covers the stack as the board file reads (agni issue
+   * 2051).
    * </pre>
    *
    * <code>string keys_key = 4 [json_name = "keysKey"];</code>
@@ -201,7 +203,9 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * keys_key names the content of the board's keys joined with its schematic, and of its stack.
+   * keys_key names the content of the board's keys joined with its schematic, and of what the
+   * schematic adds to its stack. geometry_key covers the stack as the board file reads (agni issue
+   * 2051).
    * </pre>
    *
    * <code>string keys_key = 4 [json_name = "keysKey"];</code>
@@ -1193,7 +1197,9 @@ io.github.panyam.agni.v1.geom.PayloadStats defaultValue) {
     private java.lang.Object keysKey_ = "";
     /**
      * <pre>
-     * keys_key names the content of the board's keys joined with its schematic, and of its stack.
+     * keys_key names the content of the board's keys joined with its schematic, and of what the
+     * schematic adds to its stack. geometry_key covers the stack as the board file reads (agni issue
+     * 2051).
      * </pre>
      *
      * <code>string keys_key = 4 [json_name = "keysKey"];</code>
@@ -1213,7 +1219,9 @@ io.github.panyam.agni.v1.geom.PayloadStats defaultValue) {
     }
     /**
      * <pre>
-     * keys_key names the content of the board's keys joined with its schematic, and of its stack.
+     * keys_key names the content of the board's keys joined with its schematic, and of what the
+     * schematic adds to its stack. geometry_key covers the stack as the board file reads (agni issue
+     * 2051).
      * </pre>
      *
      * <code>string keys_key = 4 [json_name = "keysKey"];</code>
@@ -1234,7 +1242,9 @@ io.github.panyam.agni.v1.geom.PayloadStats defaultValue) {
     }
     /**
      * <pre>
-     * keys_key names the content of the board's keys joined with its schematic, and of its stack.
+     * keys_key names the content of the board's keys joined with its schematic, and of what the
+     * schematic adds to its stack. geometry_key covers the stack as the board file reads (agni issue
+     * 2051).
      * </pre>
      *
      * <code>string keys_key = 4 [json_name = "keysKey"];</code>
@@ -1251,7 +1261,9 @@ io.github.panyam.agni.v1.geom.PayloadStats defaultValue) {
     }
     /**
      * <pre>
-     * keys_key names the content of the board's keys joined with its schematic, and of its stack.
+     * keys_key names the content of the board's keys joined with its schematic, and of what the
+     * schematic adds to its stack. geometry_key covers the stack as the board file reads (agni issue
+     * 2051).
      * </pre>
      *
      * <code>string keys_key = 4 [json_name = "keysKey"];</code>
@@ -1265,7 +1277,9 @@ io.github.panyam.agni.v1.geom.PayloadStats defaultValue) {
     }
     /**
      * <pre>
-     * keys_key names the content of the board's keys joined with its schematic, and of its stack.
+     * keys_key names the content of the board's keys joined with its schematic, and of what the
+     * schematic adds to its stack. geometry_key covers the stack as the board file reads (agni issue
+     * 2051).
      * </pre>
      *
      * <code>string keys_key = 4 [json_name = "keysKey"];</code>

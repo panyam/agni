@@ -456,6 +456,206 @@ impl<'de> serde::Deserialize<'de> for BackAnnotatedPlacement {
         deserializer.deserialize_struct("agni.v1.geom.BackAnnotatedPlacement", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for BoardBodyKey {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.part_class.is_empty() {
+            len += 1;
+        }
+        if !self.color.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.geom.BoardBodyKey", len)?;
+        if !self.part_class.is_empty() {
+            struct_ser.serialize_field("partClass", &self.part_class)?;
+        }
+        if !self.color.is_empty() {
+            struct_ser.serialize_field("color", &self.color)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for BoardBodyKey {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "part_class",
+            "partClass",
+            "color",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            PartClass,
+            Color,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "partClass" | "part_class" => Ok(GeneratedField::PartClass),
+                            "color" => Ok(GeneratedField::Color),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = BoardBodyKey;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.geom.BoardBodyKey")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<BoardBodyKey, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut part_class__ = None;
+                let mut color__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::PartClass => {
+                            if part_class__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("partClass"));
+                            }
+                            part_class__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Color => {
+                            if color__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("color"));
+                            }
+                            color__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(BoardBodyKey {
+                    part_class: part_class__.unwrap_or_default(),
+                    color: color__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.geom.BoardBodyKey", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for BoardDrillNets {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.net.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.geom.BoardDrillNets", len)?;
+        if !self.net.is_empty() {
+            struct_ser.serialize_field("net", &self.net)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for BoardDrillNets {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "net",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Net,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "net" => Ok(GeneratedField::Net),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = BoardDrillNets;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.geom.BoardDrillNets")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<BoardDrillNets, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut net__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Net => {
+                            if net__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("net"));
+                            }
+                            net__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(BoardDrillNets {
+                    net: net__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.geom.BoardDrillNets", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for BoardDrillSpan {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -2565,6 +2765,114 @@ impl<'de> serde::Deserialize<'de> for BoardPartBody {
             }
         }
         deserializer.deserialize_struct("agni.v1.geom.BoardPartBody", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for BoardStackKeys {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.bodies.is_empty() {
+            len += 1;
+        }
+        if !self.drills.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.geom.BoardStackKeys", len)?;
+        if !self.bodies.is_empty() {
+            struct_ser.serialize_field("bodies", &self.bodies)?;
+        }
+        if !self.drills.is_empty() {
+            struct_ser.serialize_field("drills", &self.drills)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for BoardStackKeys {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "bodies",
+            "drills",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Bodies,
+            Drills,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "bodies" => Ok(GeneratedField::Bodies),
+                            "drills" => Ok(GeneratedField::Drills),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = BoardStackKeys;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.geom.BoardStackKeys")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<BoardStackKeys, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut bodies__ = None;
+                let mut drills__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Bodies => {
+                            if bodies__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("bodies"));
+                            }
+                            bodies__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Drills => {
+                            if drills__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("drills"));
+                            }
+                            drills__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(BoardStackKeys {
+                    bodies: bodies__.unwrap_or_default(),
+                    drills: drills__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.geom.BoardStackKeys", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for BoardStackRow {

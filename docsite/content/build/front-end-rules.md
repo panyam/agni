@@ -119,14 +119,21 @@ holds that on the Jetson cut and on the sample boards.
    goes in `RequestTiming` instead.
 2. `GetBoardLayers` names `geometry_key` and the layers, and answers the chunks with no
    `key_columns`. `GetBoardKeys` names `keys_key` and the same layers, and answers each layer's
-   `PackedKeys`, with the board's stack under `stack`. The stack's part bodies carry classes from the
-   design, so it travels with the keys. The front end asks for both at once and puts each chunk's
-   keys back in it before it merges the chunks.
-3. Neither names a snapshot. Each is a lookup by content, not a question about a design (C22). The
+   `PackedKeys`. The front end asks for both at once and puts each chunk's keys back in it before it
+   merges the chunks.
+3. The board's stack splits the same way (agni issue 2051). With `stack_data`, `GetBoardLayers`
+   also answers the stack as the board file reads, about 270 KB on Jetson. Its bodies carry no part
+   class, and its drills carry the board's own net names. With `stack`, `GetBoardKeys` answers
+   `stack_keys`, one class and colour per body and the renamed nets per drill span. The front end
+   sets each body's `part_class` and `color` from its entry, and replaces a span's `net` with its
+   entry's when the entry holds any. `web/src/boardstack.ts` does this, and
+   `core/render/testdata/stack_join_twin` holds it to `render.JoinStack`. A schematic edit then
+   sends the stack's keys alone, and `geometry_key` covers the stack as read.
+4. Neither names a snapshot. Each is a lookup by content, not a question about a design (C22). The
    methods have no side effects, so Connect sends each as a GET whose URL names the content alone.
    The server marks the answers `private, max-age=31536000, immutable`, so a reload reads them from
    the browser's cache.
-4. A host answers a key its catalog handed out. After a restart or an eviction it answers
+5. A host answers a key its catalog handed out. After a restart or an eviction it answers
    `NOT_FOUND`, and after the board changed `FAILED_PRECONDITION`. Either way the front end asks
    the catalog again and fetches what it held under the keys the catalog names. An unchanged board
    file keeps its geometry key, so after a schematic edit the browser's cache still answers the

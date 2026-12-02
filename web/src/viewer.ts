@@ -23,6 +23,7 @@ import type { ControlsView } from "./controls.js";
 import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { type LayerPreset, type LayerStore, defaultHidden, presetHidden, soloHidden, toggled } from "./boardlayers.js";
 import { OTHER_CHUNK, boardOrigin, mergeBoardChunks, type Origin } from "./boardchunks.js";
+import { joinStack } from "./boardstack.js";
 import { featureSet, type FeatureSet } from "./measurefeatures.js";
 import { type SubjectRef, type ViewerLocation, againstTarget, bindsFromLink, emptyLocation, subjectFromParam, subjectParam } from "./router.js";
 import { DocumentStore, messageOf } from "./document.js";
@@ -880,14 +881,16 @@ export class ViewerPresenter {
 
   // askBoardHalves asks for the layers' geometry and their keys at once, each by its content key alone,
   // so each request is the same cacheable GET on every open (agni issues 2044 and 2048), and puts each
-  // chunk's keys back in it.
+  // chunk's keys back in it. The stack comes in the same two halves, the stack as the board reads with
+  // the geometry and what the schematic adds with the keys, and joinStack puts them back (agni issue
+  // 2051).
   private async askBoardHalves(chunks: BoardChunks, layers: string[], stack: boolean): Promise<{ sheets: PackedSheet[]; stack: BoardStackView | undefined }> {
     const [geometry, keys] = await Promise.all([
-      this.client.getBoardLayers({ geometryKey: chunks.geometryKey, layers }),
+      this.client.getBoardLayers({ geometryKey: chunks.geometryKey, layers, stackData: stack }),
       this.client.getBoardKeys({ keysKey: chunks.keysKey, layers, stack }),
     ]);
     const keyed = new Map((keys.layerKeys ?? []).map((k) => [k.layer, k.keys]));
-    return { sheets: (geometry.layerSheets ?? []).map((c) => ({ ...c, keyColumns: keyed.get(c.layer) })), stack: keys.boardStack };
+    return { sheets: (geometry.layerSheets ?? []).map((c) => ({ ...c, keyColumns: keyed.get(c.layer) })), stack: joinStack(geometry.stackData, keys.stackKeys) };
   }
 
   // boardFeatures asks for the board's copper features, by the geometry's key, for the measuring tool

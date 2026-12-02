@@ -651,7 +651,8 @@ public final class DesignViewServiceGrpc {
      * alone, so an edit to the schematic leaves its key, and its cached answer, as they were. It is a
      * lookup by content rather than a question about a design, so it names no snapshot (C22). A key
      * the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
-     * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
+     * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again. It answers the board's
+     * stack as its file reads too, when asked (agni issue 2051).
      * </pre>
      */
     default void getBoardLayers(io.github.panyam.agni.v1.webapi.GetBoardLayersRequest request,
@@ -662,7 +663,8 @@ public final class DesignViewServiceGrpc {
     /**
      * <pre>
      * GetBoardKeys answers the keys of a set of a board's layers, which part, net, net id and pin each
-     * primitive draws, and the board's stack when asked, by keys_key (agni issue 2048). The keys join
+     * primitive draws, and what the schematic adds to the board's stack when asked, by keys_key (agni
+     * issues 2048 and 2051). The keys join
      * the board with its schematic: a net the board names differently takes the schematic's name, and
      * a net carries the schematic's id. So a schematic edit changes keys_key and nothing else, and the
      * client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
@@ -927,7 +929,8 @@ public final class DesignViewServiceGrpc {
      * alone, so an edit to the schematic leaves its key, and its cached answer, as they were. It is a
      * lookup by content rather than a question about a design, so it names no snapshot (C22). A key
      * the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
-     * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
+     * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again. It answers the board's
+     * stack as its file reads too, when asked (agni issue 2051).
      * </pre>
      */
     public void getBoardLayers(io.github.panyam.agni.v1.webapi.GetBoardLayersRequest request,
@@ -939,7 +942,8 @@ public final class DesignViewServiceGrpc {
     /**
      * <pre>
      * GetBoardKeys answers the keys of a set of a board's layers, which part, net, net id and pin each
-     * primitive draws, and the board's stack when asked, by keys_key (agni issue 2048). The keys join
+     * primitive draws, and what the schematic adds to the board's stack when asked, by keys_key (agni
+     * issues 2048 and 2051). The keys join
      * the board with its schematic: a net the board names differently takes the schematic's name, and
      * a net carries the schematic's id. So a schematic edit changes keys_key and nothing else, and the
      * client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
@@ -1194,7 +1198,8 @@ public final class DesignViewServiceGrpc {
      * alone, so an edit to the schematic leaves its key, and its cached answer, as they were. It is a
      * lookup by content rather than a question about a design, so it names no snapshot (C22). A key
      * the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
-     * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
+     * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again. It answers the board's
+     * stack as its file reads too, when asked (agni issue 2051).
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.GetBoardLayersResponse getBoardLayers(io.github.panyam.agni.v1.webapi.GetBoardLayersRequest request) throws io.grpc.StatusException {
@@ -1205,7 +1210,8 @@ public final class DesignViewServiceGrpc {
     /**
      * <pre>
      * GetBoardKeys answers the keys of a set of a board's layers, which part, net, net id and pin each
-     * primitive draws, and the board's stack when asked, by keys_key (agni issue 2048). The keys join
+     * primitive draws, and what the schematic adds to the board's stack when asked, by keys_key (agni
+     * issues 2048 and 2051). The keys join
      * the board with its schematic: a net the board names differently takes the schematic's name, and
      * a net carries the schematic's id. So a schematic edit changes keys_key and nothing else, and the
      * client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
@@ -1449,7 +1455,8 @@ public final class DesignViewServiceGrpc {
      * alone, so an edit to the schematic leaves its key, and its cached answer, as they were. It is a
      * lookup by content rather than a question about a design, so it names no snapshot (C22). A key
      * the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
-     * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
+     * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again. It answers the board's
+     * stack as its file reads too, when asked (agni issue 2051).
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.GetBoardLayersResponse getBoardLayers(io.github.panyam.agni.v1.webapi.GetBoardLayersRequest request) {
@@ -1460,7 +1467,8 @@ public final class DesignViewServiceGrpc {
     /**
      * <pre>
      * GetBoardKeys answers the keys of a set of a board's layers, which part, net, net id and pin each
-     * primitive draws, and the board's stack when asked, by keys_key (agni issue 2048). The keys join
+     * primitive draws, and what the schematic adds to the board's stack when asked, by keys_key (agni
+     * issues 2048 and 2051). The keys join
      * the board with its schematic: a net the board names differently takes the schematic's name, and
      * a net carries the schematic's id. So a schematic edit changes keys_key and nothing else, and the
      * client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
@@ -1708,7 +1716,8 @@ public final class DesignViewServiceGrpc {
      * alone, so an edit to the schematic leaves its key, and its cached answer, as they were. It is a
      * lookup by content rather than a question about a design, so it names no snapshot (C22). A key
      * the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
-     * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
+     * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again. It answers the board's
+     * stack as its file reads too, when asked (agni issue 2051).
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.GetBoardLayersResponse> getBoardLayers(
@@ -1720,7 +1729,8 @@ public final class DesignViewServiceGrpc {
     /**
      * <pre>
      * GetBoardKeys answers the keys of a set of a board's layers, which part, net, net id and pin each
-     * primitive draws, and the board's stack when asked, by keys_key (agni issue 2048). The keys join
+     * primitive draws, and what the schematic adds to the board's stack when asked, by keys_key (agni
+     * issues 2048 and 2051). The keys join
      * the board with its schematic: a net the board names differently takes the schematic's name, and
      * a net carries the schematic's id. So a schematic edit changes keys_key and nothing else, and the
      * client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
