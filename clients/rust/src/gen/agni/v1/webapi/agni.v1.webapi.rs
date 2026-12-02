@@ -1619,6 +1619,10 @@ pub struct GetSheetResponse {
     /// (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
     #[prost(message, repeated, tag="5")]
     pub layer_sheets: ::prost::alloc::vec::Vec<super::geom::PackedSheet>,
+    /// layers_key names the content of layer_sheets, as GetBoardCatalog's does, on the board's kept
+    /// layers (agni issue 2044). It is unset otherwise.
+    #[prost(string, tag="6")]
+    pub layers_key: ::prost::alloc::string::String,
     /// content holds exactly one rendering, matching the requested format. PACKED gets packed
     /// geometry, and SVG or NATIVE gets an SVG document.
     #[prost(oneof="get_sheet_response::Content", tags="1, 2")]
@@ -1637,6 +1641,46 @@ pub mod get_sheet_response {
         #[prost(string, tag="2")]
         Svg(::prost::alloc::string::String),
     }
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetBoardCatalogRequest {
+    /// snapshot names the design whose board to describe, "snapshots/{snapshot}".
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetBoardCatalogResponse {
+    /// board_layers lists the board's rows, as GetSheet does.
+    #[prost(message, repeated, tag="1")]
+    pub board_layers: ::prost::alloc::vec::Vec<super::geom::BoardLayerRow>,
+    /// layers_key names the content of the board's packed layers: a SHA-256 of their bytes, in hex.
+    /// The same board packed by the same build has the same key on any server and in the browser
+    /// engine, and an edited board has another.
+    #[prost(string, tag="2")]
+    pub layers_key: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetBoardLayersRequest {
+    /// layers_key is GetBoardCatalog's key for the board.
+    #[prost(string, tag="1")]
+    pub layers_key: ::prost::alloc::string::String,
+    /// layers names the chunks to answer, as GetSheet's layers does: a BoardLayerRow name, or
+    /// "(other)" for what no row hides. A client names them in a stable order, so one set of shown
+    /// layers is one URL.
+    #[prost(string, repeated, tag="2")]
+    pub layers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// stack adds the board's stack view, which the Layers panel and the stack view read.
+    #[prost(bool, tag="3")]
+    pub stack: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetBoardLayersResponse {
+    /// layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+    #[prost(message, repeated, tag="1")]
+    pub layer_sheets: ::prost::alloc::vec::Vec<super::geom::PackedSheet>,
+    /// board_stack is the board's stack, when the request asked for it.
+    #[prost(message, optional, tag="2")]
+    pub board_stack: ::core::option::Option<super::geom::BoardStackView>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct HighlightSheetRequest {

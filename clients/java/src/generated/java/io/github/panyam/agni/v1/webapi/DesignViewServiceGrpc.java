@@ -111,6 +111,69 @@ public final class DesignViewServiceGrpc {
     return getHighlightSheetMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest,
+      io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse> getGetBoardCatalogMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetBoardCatalog",
+      requestType = io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest,
+      io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse> getGetBoardCatalogMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest, io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse> getGetBoardCatalogMethod;
+    if ((getGetBoardCatalogMethod = DesignViewServiceGrpc.getGetBoardCatalogMethod) == null) {
+      synchronized (DesignViewServiceGrpc.class) {
+        if ((getGetBoardCatalogMethod = DesignViewServiceGrpc.getGetBoardCatalogMethod) == null) {
+          DesignViewServiceGrpc.getGetBoardCatalogMethod = getGetBoardCatalogMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest, io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetBoardCatalog"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new DesignViewServiceMethodDescriptorSupplier("GetBoardCatalog"))
+              .build();
+        }
+      }
+    }
+    return getGetBoardCatalogMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetBoardLayersRequest,
+      io.github.panyam.agni.v1.webapi.GetBoardLayersResponse> getGetBoardLayersMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetBoardLayers",
+      requestType = io.github.panyam.agni.v1.webapi.GetBoardLayersRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.GetBoardLayersResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetBoardLayersRequest,
+      io.github.panyam.agni.v1.webapi.GetBoardLayersResponse> getGetBoardLayersMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetBoardLayersRequest, io.github.panyam.agni.v1.webapi.GetBoardLayersResponse> getGetBoardLayersMethod;
+    if ((getGetBoardLayersMethod = DesignViewServiceGrpc.getGetBoardLayersMethod) == null) {
+      synchronized (DesignViewServiceGrpc.class) {
+        if ((getGetBoardLayersMethod = DesignViewServiceGrpc.getGetBoardLayersMethod) == null) {
+          DesignViewServiceGrpc.getGetBoardLayersMethod = getGetBoardLayersMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetBoardLayersRequest, io.github.panyam.agni.v1.webapi.GetBoardLayersResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetBoardLayers"))
+              .setSafe(true)
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetBoardLayersRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetBoardLayersResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new DesignViewServiceMethodDescriptorSupplier("GetBoardLayers"))
+              .build();
+        }
+      }
+    }
+    return getGetBoardLayersMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLayoutReportRequest,
       io.github.panyam.agni.v1.webapi.GetLayoutReportResponse> getGetLayoutReportMethod;
 
@@ -472,6 +535,34 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
+     * GetBoardCatalog answers a board's layer rows and its layers_key, the name of its packed layers'
+     * content (agni issue 2044). It is small, about 1 KB on Jetson, so it is asked on every open, and
+     * the key it returns lets GetBoardLayers be cached.
+     * </pre>
+     */
+    default void getBoardCatalog(io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetBoardCatalogMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
+     * request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
+     * make the same request on every open, and Connect sends it as an HTTP GET. The server marks the
+     * answer immutable, so a browser keeps it and a reload reads it from the browser's cache. It is a
+     * lookup by content rather than a question about a design, so it names no snapshot (C22). A key
+     * the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
+     * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
+     * </pre>
+     */
+    default void getBoardLayers(io.github.panyam.agni.v1.webapi.GetBoardLayersRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardLayersResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetBoardLayersMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
      * GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
      * device class, and says whether the node is a glyph, the generic box, the design's own symbol,
      * or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -675,6 +766,36 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
+     * GetBoardCatalog answers a board's layer rows and its layers_key, the name of its packed layers'
+     * content (agni issue 2044). It is small, about 1 KB on Jetson, so it is asked on every open, and
+     * the key it returns lets GetBoardLayers be cached.
+     * </pre>
+     */
+    public void getBoardCatalog(io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetBoardCatalogMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
+     * request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
+     * make the same request on every open, and Connect sends it as an HTTP GET. The server marks the
+     * answer immutable, so a browser keeps it and a reload reads it from the browser's cache. It is a
+     * lookup by content rather than a question about a design, so it names no snapshot (C22). A key
+     * the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
+     * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
+     * </pre>
+     */
+    public void getBoardLayers(io.github.panyam.agni.v1.webapi.GetBoardLayersRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardLayersResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetBoardLayersMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
      * GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
      * device class, and says whether the node is a glyph, the generic box, the design's own symbol,
      * or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -866,6 +987,34 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
+     * GetBoardCatalog answers a board's layer rows and its layers_key, the name of its packed layers'
+     * content (agni issue 2044). It is small, about 1 KB on Jetson, so it is asked on every open, and
+     * the key it returns lets GetBoardLayers be cached.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse getBoardCatalog(io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetBoardCatalogMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
+     * request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
+     * make the same request on every open, and Connect sends it as an HTTP GET. The server marks the
+     * answer immutable, so a browser keeps it and a reload reads it from the browser's cache. It is a
+     * lookup by content rather than a question about a design, so it names no snapshot (C22). A key
+     * the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
+     * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.GetBoardLayersResponse getBoardLayers(io.github.panyam.agni.v1.webapi.GetBoardLayersRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetBoardLayersMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
      * GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
      * device class, and says whether the node is a glyph, the generic box, the design's own symbol,
      * or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -1045,6 +1194,34 @@ public final class DesignViewServiceGrpc {
     public io.github.panyam.agni.v1.webapi.HighlightSheetResponse highlightSheet(io.github.panyam.agni.v1.webapi.HighlightSheetRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getHighlightSheetMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetBoardCatalog answers a board's layer rows and its layers_key, the name of its packed layers'
+     * content (agni issue 2044). It is small, about 1 KB on Jetson, so it is asked on every open, and
+     * the key it returns lets GetBoardLayers be cached.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse getBoardCatalog(io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetBoardCatalogMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
+     * request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
+     * make the same request on every open, and Connect sends it as an HTTP GET. The server marks the
+     * answer immutable, so a browser keeps it and a reload reads it from the browser's cache. It is a
+     * lookup by content rather than a question about a design, so it names no snapshot (C22). A key
+     * the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
+     * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.GetBoardLayersResponse getBoardLayers(io.github.panyam.agni.v1.webapi.GetBoardLayersRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetBoardLayersMethod(), getCallOptions(), request);
     }
 
     /**
@@ -1235,6 +1412,36 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
+     * GetBoardCatalog answers a board's layer rows and its layers_key, the name of its packed layers'
+     * content (agni issue 2044). It is small, about 1 KB on Jetson, so it is asked on every open, and
+     * the key it returns lets GetBoardLayers be cached.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse> getBoardCatalog(
+        io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetBoardCatalogMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
+     * request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
+     * make the same request on every open, and Connect sends it as an HTTP GET. The server marks the
+     * answer immutable, so a browser keeps it and a reload reads it from the browser's cache. It is a
+     * lookup by content rather than a question about a design, so it names no snapshot (C22). A key
+     * the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
+     * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.GetBoardLayersResponse> getBoardLayers(
+        io.github.panyam.agni.v1.webapi.GetBoardLayersRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetBoardLayersMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
      * GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
      * device class, and says whether the node is a glyph, the generic box, the design's own symbol,
      * or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -1363,14 +1570,16 @@ public final class DesignViewServiceGrpc {
   private static final int METHODID_GET_SUMMARY = 0;
   private static final int METHODID_GET_SHEET = 1;
   private static final int METHODID_HIGHLIGHT_SHEET = 2;
-  private static final int METHODID_GET_LAYOUT_REPORT = 3;
-  private static final int METHODID_GET_BOARD_GEOMETRY = 4;
-  private static final int METHODID_GET_BOARD_MESHES = 5;
-  private static final int METHODID_LOCATE_SUBJECTS = 6;
-  private static final int METHODID_TRACE_DESIGN = 7;
-  private static final int METHODID_REACHABLE_PINS = 8;
-  private static final int METHODID_WALK_DESIGN = 9;
-  private static final int METHODID_LIST_WALK_KINDS = 10;
+  private static final int METHODID_GET_BOARD_CATALOG = 3;
+  private static final int METHODID_GET_BOARD_LAYERS = 4;
+  private static final int METHODID_GET_LAYOUT_REPORT = 5;
+  private static final int METHODID_GET_BOARD_GEOMETRY = 6;
+  private static final int METHODID_GET_BOARD_MESHES = 7;
+  private static final int METHODID_LOCATE_SUBJECTS = 8;
+  private static final int METHODID_TRACE_DESIGN = 9;
+  private static final int METHODID_REACHABLE_PINS = 10;
+  private static final int METHODID_WALK_DESIGN = 11;
+  private static final int METHODID_LIST_WALK_KINDS = 12;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -1400,6 +1609,14 @@ public final class DesignViewServiceGrpc {
         case METHODID_HIGHLIGHT_SHEET:
           serviceImpl.highlightSheet((io.github.panyam.agni.v1.webapi.HighlightSheetRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.HighlightSheetResponse>) responseObserver);
+          break;
+        case METHODID_GET_BOARD_CATALOG:
+          serviceImpl.getBoardCatalog((io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse>) responseObserver);
+          break;
+        case METHODID_GET_BOARD_LAYERS:
+          serviceImpl.getBoardLayers((io.github.panyam.agni.v1.webapi.GetBoardLayersRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardLayersResponse>) responseObserver);
           break;
         case METHODID_GET_LAYOUT_REPORT:
           serviceImpl.getLayoutReport((io.github.panyam.agni.v1.webapi.GetLayoutReportRequest) request,
@@ -1472,6 +1689,20 @@ public final class DesignViewServiceGrpc {
               io.github.panyam.agni.v1.webapi.HighlightSheetRequest,
               io.github.panyam.agni.v1.webapi.HighlightSheetResponse>(
                 service, METHODID_HIGHLIGHT_SHEET)))
+        .addMethod(
+          getGetBoardCatalogMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest,
+              io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse>(
+                service, METHODID_GET_BOARD_CATALOG)))
+        .addMethod(
+          getGetBoardLayersMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.GetBoardLayersRequest,
+              io.github.panyam.agni.v1.webapi.GetBoardLayersResponse>(
+                service, METHODID_GET_BOARD_LAYERS)))
         .addMethod(
           getGetLayoutReportMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
@@ -1579,6 +1810,8 @@ public final class DesignViewServiceGrpc {
               .addMethod(getGetSummaryMethod())
               .addMethod(getGetSheetMethod())
               .addMethod(getHighlightSheetMethod())
+              .addMethod(getGetBoardCatalogMethod())
+              .addMethod(getGetBoardLayersMethod())
               .addMethod(getGetLayoutReportMethod())
               .addMethod(getGetBoardGeometryMethod())
               .addMethod(getGetBoardMeshesMethod())

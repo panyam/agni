@@ -15,8 +15,10 @@ import (
 // the design a second way.
 //
 // The analysis services are swept by descriptor. The exempt methods ask about something other than a
-// loaded design: a stored convention or checklist, a set's text, a stored review, or a review the
-// caller already holds.
+// loaded design: a stored convention or checklist, a set's text, a stored review, a review the caller
+// already holds, or a board's packed layers looked up by their content key (GetBoardLayers, agni
+// issue 2044). That key names the bytes, and a snapshot in the request would make each reload a new
+// URL a browser could not answer from its cache.
 func TestC22AnalysisRequestsNameASnapshot(t *testing.T) {
 	services := []protoreflect.ServiceDescriptor{
 		webapi.File_agni_v1_webapi_checks_proto.Services().ByName("CheckService"),
@@ -29,7 +31,7 @@ func TestC22AnalysisRequestsNameASnapshot(t *testing.T) {
 	exempt := map[string]bool{
 		"GetNamingConvention": true, "GetReviewManifest": true, "ParseQuerySet": true,
 		"GetReview": true, "ListReviews": true, "DeleteReview": true, "RenderReviewReport": true, "RenderConvention": true,
-		"ListWalkKinds": true,
+		"ListWalkKinds": true, "GetBoardLayers": true,
 	}
 	// ListRelations keeps an overlay for the vocabulary asked about before any design is read, and
 	// refuses one beside a snapshot.

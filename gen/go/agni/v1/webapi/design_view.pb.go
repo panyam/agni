@@ -741,7 +741,10 @@ type GetSheetResponse struct {
 	BoardStack *geom.BoardStackView `protobuf:"bytes,4,opt,name=board_stack,json=boardStack,proto3" json:"board_stack,omitempty"`
 	// layer_sheets holds one chunk per layer the request named, for a request that named layers
 	// (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
-	LayerSheets   []*geom.PackedSheet `protobuf:"bytes,5,rep,name=layer_sheets,json=layerSheets,proto3" json:"layer_sheets,omitempty"`
+	LayerSheets []*geom.PackedSheet `protobuf:"bytes,5,rep,name=layer_sheets,json=layerSheets,proto3" json:"layer_sheets,omitempty"`
+	// layers_key names the content of layer_sheets, as GetBoardCatalog's does, on the board's kept
+	// layers (agni issue 2044). It is unset otherwise.
+	LayersKey     string `protobuf:"bytes,6,opt,name=layers_key,json=layersKey,proto3" json:"layers_key,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -822,6 +825,13 @@ func (x *GetSheetResponse) GetLayerSheets() []*geom.PackedSheet {
 	return nil
 }
 
+func (x *GetSheetResponse) GetLayersKey() string {
+	if x != nil {
+		return x.LayersKey
+	}
+	return ""
+}
+
 type isGetSheetResponse_Content interface {
 	isGetSheetResponse_Content()
 }
@@ -837,6 +847,226 @@ type GetSheetResponse_Svg struct {
 func (*GetSheetResponse_Packed) isGetSheetResponse_Content() {}
 
 func (*GetSheetResponse_Svg) isGetSheetResponse_Content() {}
+
+type GetBoardCatalogRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// snapshot names the design whose board to describe, "snapshots/{snapshot}".
+	Snapshot      string `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetBoardCatalogRequest) Reset() {
+	*x = GetBoardCatalogRequest{}
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBoardCatalogRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBoardCatalogRequest) ProtoMessage() {}
+
+func (x *GetBoardCatalogRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBoardCatalogRequest.ProtoReflect.Descriptor instead.
+func (*GetBoardCatalogRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *GetBoardCatalogRequest) GetSnapshot() string {
+	if x != nil {
+		return x.Snapshot
+	}
+	return ""
+}
+
+type GetBoardCatalogResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// board_layers lists the board's rows, as GetSheet does.
+	BoardLayers []*geom.BoardLayerRow `protobuf:"bytes,1,rep,name=board_layers,json=boardLayers,proto3" json:"board_layers,omitempty"`
+	// layers_key names the content of the board's packed layers: a SHA-256 of their bytes, in hex.
+	// The same board packed by the same build has the same key on any server and in the browser
+	// engine, and an edited board has another.
+	LayersKey     string `protobuf:"bytes,2,opt,name=layers_key,json=layersKey,proto3" json:"layers_key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetBoardCatalogResponse) Reset() {
+	*x = GetBoardCatalogResponse{}
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBoardCatalogResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBoardCatalogResponse) ProtoMessage() {}
+
+func (x *GetBoardCatalogResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBoardCatalogResponse.ProtoReflect.Descriptor instead.
+func (*GetBoardCatalogResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *GetBoardCatalogResponse) GetBoardLayers() []*geom.BoardLayerRow {
+	if x != nil {
+		return x.BoardLayers
+	}
+	return nil
+}
+
+func (x *GetBoardCatalogResponse) GetLayersKey() string {
+	if x != nil {
+		return x.LayersKey
+	}
+	return ""
+}
+
+type GetBoardLayersRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// layers_key is GetBoardCatalog's key for the board.
+	LayersKey string `protobuf:"bytes,1,opt,name=layers_key,json=layersKey,proto3" json:"layers_key,omitempty"`
+	// layers names the chunks to answer, as GetSheet's layers does: a BoardLayerRow name, or
+	// "(other)" for what no row hides. A client names them in a stable order, so one set of shown
+	// layers is one URL.
+	Layers []string `protobuf:"bytes,2,rep,name=layers,proto3" json:"layers,omitempty"`
+	// stack adds the board's stack view, which the Layers panel and the stack view read.
+	Stack         bool `protobuf:"varint,3,opt,name=stack,proto3" json:"stack,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetBoardLayersRequest) Reset() {
+	*x = GetBoardLayersRequest{}
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBoardLayersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBoardLayersRequest) ProtoMessage() {}
+
+func (x *GetBoardLayersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBoardLayersRequest.ProtoReflect.Descriptor instead.
+func (*GetBoardLayersRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *GetBoardLayersRequest) GetLayersKey() string {
+	if x != nil {
+		return x.LayersKey
+	}
+	return ""
+}
+
+func (x *GetBoardLayersRequest) GetLayers() []string {
+	if x != nil {
+		return x.Layers
+	}
+	return nil
+}
+
+func (x *GetBoardLayersRequest) GetStack() bool {
+	if x != nil {
+		return x.Stack
+	}
+	return false
+}
+
+type GetBoardLayersResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+	LayerSheets []*geom.PackedSheet `protobuf:"bytes,1,rep,name=layer_sheets,json=layerSheets,proto3" json:"layer_sheets,omitempty"`
+	// board_stack is the board's stack, when the request asked for it.
+	BoardStack    *geom.BoardStackView `protobuf:"bytes,2,opt,name=board_stack,json=boardStack,proto3" json:"board_stack,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetBoardLayersResponse) Reset() {
+	*x = GetBoardLayersResponse{}
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBoardLayersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBoardLayersResponse) ProtoMessage() {}
+
+func (x *GetBoardLayersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBoardLayersResponse.ProtoReflect.Descriptor instead.
+func (*GetBoardLayersResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *GetBoardLayersResponse) GetLayerSheets() []*geom.PackedSheet {
+	if x != nil {
+		return x.LayerSheets
+	}
+	return nil
+}
+
+func (x *GetBoardLayersResponse) GetBoardStack() *geom.BoardStackView {
+	if x != nil {
+		return x.BoardStack
+	}
+	return nil
+}
 
 type HighlightSheetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -860,7 +1090,7 @@ type HighlightSheetRequest struct {
 
 func (x *HighlightSheetRequest) Reset() {
 	*x = HighlightSheetRequest{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[6]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -872,7 +1102,7 @@ func (x *HighlightSheetRequest) String() string {
 func (*HighlightSheetRequest) ProtoMessage() {}
 
 func (x *HighlightSheetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[6]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -885,7 +1115,7 @@ func (x *HighlightSheetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HighlightSheetRequest.ProtoReflect.Descriptor instead.
 func (*HighlightSheetRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{6}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *HighlightSheetRequest) GetSnapshot() string {
@@ -956,7 +1186,7 @@ type HighlightSheetResponse struct {
 
 func (x *HighlightSheetResponse) Reset() {
 	*x = HighlightSheetResponse{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[7]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -968,7 +1198,7 @@ func (x *HighlightSheetResponse) String() string {
 func (*HighlightSheetResponse) ProtoMessage() {}
 
 func (x *HighlightSheetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[7]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -981,7 +1211,7 @@ func (x *HighlightSheetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HighlightSheetResponse.ProtoReflect.Descriptor instead.
 func (*HighlightSheetResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{7}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *HighlightSheetResponse) GetContent() isHighlightSheetResponse_Content {
@@ -1050,7 +1280,7 @@ type GetBoardGeometryRequest struct {
 
 func (x *GetBoardGeometryRequest) Reset() {
 	*x = GetBoardGeometryRequest{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[8]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1062,7 +1292,7 @@ func (x *GetBoardGeometryRequest) String() string {
 func (*GetBoardGeometryRequest) ProtoMessage() {}
 
 func (x *GetBoardGeometryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[8]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1075,7 +1305,7 @@ func (x *GetBoardGeometryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBoardGeometryRequest.ProtoReflect.Descriptor instead.
 func (*GetBoardGeometryRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{8}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetBoardGeometryRequest) GetSnapshot() string {
@@ -1120,7 +1350,7 @@ type GetBoardMeshesRequest struct {
 
 func (x *GetBoardMeshesRequest) Reset() {
 	*x = GetBoardMeshesRequest{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[9]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1132,7 +1362,7 @@ func (x *GetBoardMeshesRequest) String() string {
 func (*GetBoardMeshesRequest) ProtoMessage() {}
 
 func (x *GetBoardMeshesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[9]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1145,7 +1375,7 @@ func (x *GetBoardMeshesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBoardMeshesRequest.ProtoReflect.Descriptor instead.
 func (*GetBoardMeshesRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{9}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetBoardMeshesRequest) GetSnapshot() string {
@@ -1200,7 +1430,7 @@ type GetBoardMeshesResponse struct {
 
 func (x *GetBoardMeshesResponse) Reset() {
 	*x = GetBoardMeshesResponse{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[10]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1212,7 +1442,7 @@ func (x *GetBoardMeshesResponse) String() string {
 func (*GetBoardMeshesResponse) ProtoMessage() {}
 
 func (x *GetBoardMeshesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[10]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1225,7 +1455,7 @@ func (x *GetBoardMeshesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBoardMeshesResponse.ProtoReflect.Descriptor instead.
 func (*GetBoardMeshesResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{10}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GetBoardMeshesResponse) GetMeshes() []*geom.ModelMesh {
@@ -1283,7 +1513,7 @@ type GetBoardGeometryResponse struct {
 
 func (x *GetBoardGeometryResponse) Reset() {
 	*x = GetBoardGeometryResponse{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[11]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1295,7 +1525,7 @@ func (x *GetBoardGeometryResponse) String() string {
 func (*GetBoardGeometryResponse) ProtoMessage() {}
 
 func (x *GetBoardGeometryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[11]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1308,7 +1538,7 @@ func (x *GetBoardGeometryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBoardGeometryResponse.ProtoReflect.Descriptor instead.
 func (*GetBoardGeometryResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{11}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *GetBoardGeometryResponse) GetBoard() *geom.BoardGeometry {
@@ -1337,7 +1567,7 @@ type GetLayoutReportRequest struct {
 
 func (x *GetLayoutReportRequest) Reset() {
 	*x = GetLayoutReportRequest{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[12]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1349,7 +1579,7 @@ func (x *GetLayoutReportRequest) String() string {
 func (*GetLayoutReportRequest) ProtoMessage() {}
 
 func (x *GetLayoutReportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[12]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1362,7 +1592,7 @@ func (x *GetLayoutReportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLayoutReportRequest.ProtoReflect.Descriptor instead.
 func (*GetLayoutReportRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{12}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetLayoutReportRequest) GetSnapshot() string {
@@ -1388,7 +1618,7 @@ type GetLayoutReportResponse struct {
 
 func (x *GetLayoutReportResponse) Reset() {
 	*x = GetLayoutReportResponse{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[13]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1400,7 +1630,7 @@ func (x *GetLayoutReportResponse) String() string {
 func (*GetLayoutReportResponse) ProtoMessage() {}
 
 func (x *GetLayoutReportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[13]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1413,7 +1643,7 @@ func (x *GetLayoutReportResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLayoutReportResponse.ProtoReflect.Descriptor instead.
 func (*GetLayoutReportResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{13}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GetLayoutReportResponse) GetReport() *ConversionReport {
@@ -1441,7 +1671,7 @@ type TraceDesignRequest struct {
 
 func (x *TraceDesignRequest) Reset() {
 	*x = TraceDesignRequest{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[14]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1453,7 +1683,7 @@ func (x *TraceDesignRequest) String() string {
 func (*TraceDesignRequest) ProtoMessage() {}
 
 func (x *TraceDesignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[14]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1466,7 +1696,7 @@ func (x *TraceDesignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TraceDesignRequest.ProtoReflect.Descriptor instead.
 func (*TraceDesignRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{14}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *TraceDesignRequest) GetSnapshot() string {
@@ -1508,7 +1738,7 @@ type TraceEndpoint struct {
 
 func (x *TraceEndpoint) Reset() {
 	*x = TraceEndpoint{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[15]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1520,7 +1750,7 @@ func (x *TraceEndpoint) String() string {
 func (*TraceEndpoint) ProtoMessage() {}
 
 func (x *TraceEndpoint) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[15]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1533,7 +1763,7 @@ func (x *TraceEndpoint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TraceEndpoint.ProtoReflect.Descriptor instead.
 func (*TraceEndpoint) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{15}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *TraceEndpoint) GetRefDes() string {
@@ -1564,7 +1794,7 @@ type ReachablePinsRequest struct {
 
 func (x *ReachablePinsRequest) Reset() {
 	*x = ReachablePinsRequest{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[16]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1576,7 +1806,7 @@ func (x *ReachablePinsRequest) String() string {
 func (*ReachablePinsRequest) ProtoMessage() {}
 
 func (x *ReachablePinsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[16]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1589,7 +1819,7 @@ func (x *ReachablePinsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReachablePinsRequest.ProtoReflect.Descriptor instead.
 func (*ReachablePinsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{16}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ReachablePinsRequest) GetSnapshot() string {
@@ -1632,7 +1862,7 @@ type ReachablePinsResponse struct {
 
 func (x *ReachablePinsResponse) Reset() {
 	*x = ReachablePinsResponse{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[17]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1644,7 +1874,7 @@ func (x *ReachablePinsResponse) String() string {
 func (*ReachablePinsResponse) ProtoMessage() {}
 
 func (x *ReachablePinsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[17]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1657,7 +1887,7 @@ func (x *ReachablePinsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReachablePinsResponse.ProtoReflect.Descriptor instead.
 func (*ReachablePinsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{17}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ReachablePinsResponse) GetFrom() *TraceEnd {
@@ -1707,7 +1937,7 @@ type ReachablePin struct {
 
 func (x *ReachablePin) Reset() {
 	*x = ReachablePin{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[18]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1719,7 +1949,7 @@ func (x *ReachablePin) String() string {
 func (*ReachablePin) ProtoMessage() {}
 
 func (x *ReachablePin) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[18]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1732,7 +1962,7 @@ func (x *ReachablePin) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReachablePin.ProtoReflect.Descriptor instead.
 func (*ReachablePin) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{18}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ReachablePin) GetEnd() *TraceEnd {
@@ -1762,7 +1992,7 @@ type ReachedRail struct {
 
 func (x *ReachedRail) Reset() {
 	*x = ReachedRail{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[19]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1774,7 +2004,7 @@ func (x *ReachedRail) String() string {
 func (*ReachedRail) ProtoMessage() {}
 
 func (x *ReachedRail) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[19]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1787,7 +2017,7 @@ func (x *ReachedRail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReachedRail.ProtoReflect.Descriptor instead.
 func (*ReachedRail) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{19}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ReachedRail) GetNet() string {
@@ -1820,7 +2050,7 @@ type TraceDesignResponse struct {
 
 func (x *TraceDesignResponse) Reset() {
 	*x = TraceDesignResponse{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[20]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1832,7 +2062,7 @@ func (x *TraceDesignResponse) String() string {
 func (*TraceDesignResponse) ProtoMessage() {}
 
 func (x *TraceDesignResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[20]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1845,7 +2075,7 @@ func (x *TraceDesignResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TraceDesignResponse.ProtoReflect.Descriptor instead.
 func (*TraceDesignResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{20}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *TraceDesignResponse) GetTrace() *Trace {
@@ -1873,7 +2103,7 @@ type Trace struct {
 
 func (x *Trace) Reset() {
 	*x = Trace{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[21]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1885,7 +2115,7 @@ func (x *Trace) String() string {
 func (*Trace) ProtoMessage() {}
 
 func (x *Trace) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[21]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1898,7 +2128,7 @@ func (x *Trace) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Trace.ProtoReflect.Descriptor instead.
 func (*Trace) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{21}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *Trace) GetFrom() *TraceEnd {
@@ -1973,7 +2203,7 @@ type TraceEnd struct {
 
 func (x *TraceEnd) Reset() {
 	*x = TraceEnd{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[22]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1985,7 +2215,7 @@ func (x *TraceEnd) String() string {
 func (*TraceEnd) ProtoMessage() {}
 
 func (x *TraceEnd) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[22]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1998,7 +2228,7 @@ func (x *TraceEnd) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TraceEnd.ProtoReflect.Descriptor instead.
 func (*TraceEnd) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{22}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *TraceEnd) GetEndpoint() *TraceEndpoint {
@@ -2047,7 +2277,7 @@ type TraceCross struct {
 
 func (x *TraceCross) Reset() {
 	*x = TraceCross{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[23]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2059,7 +2289,7 @@ func (x *TraceCross) String() string {
 func (*TraceCross) ProtoMessage() {}
 
 func (x *TraceCross) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[23]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2072,7 +2302,7 @@ func (x *TraceCross) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TraceCross.ProtoReflect.Descriptor instead.
 func (*TraceCross) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{23}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *TraceCross) GetRefDes() string {
@@ -2148,7 +2378,7 @@ type TraceNet struct {
 
 func (x *TraceNet) Reset() {
 	*x = TraceNet{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[24]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2160,7 +2390,7 @@ func (x *TraceNet) String() string {
 func (*TraceNet) ProtoMessage() {}
 
 func (x *TraceNet) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[24]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2173,7 +2403,7 @@ func (x *TraceNet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TraceNet.ProtoReflect.Descriptor instead.
 func (*TraceNet) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{24}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *TraceNet) GetName() string {
@@ -2233,7 +2463,7 @@ type WalkDesignRequest struct {
 
 func (x *WalkDesignRequest) Reset() {
 	*x = WalkDesignRequest{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[25]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2245,7 +2475,7 @@ func (x *WalkDesignRequest) String() string {
 func (*WalkDesignRequest) ProtoMessage() {}
 
 func (x *WalkDesignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[25]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2258,7 +2488,7 @@ func (x *WalkDesignRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WalkDesignRequest.ProtoReflect.Descriptor instead.
 func (*WalkDesignRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{25}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *WalkDesignRequest) GetSnapshot() string {
@@ -2323,7 +2553,7 @@ type WalkGoal struct {
 
 func (x *WalkGoal) Reset() {
 	*x = WalkGoal{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[26]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2335,7 +2565,7 @@ func (x *WalkGoal) String() string {
 func (*WalkGoal) ProtoMessage() {}
 
 func (x *WalkGoal) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[26]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2348,7 +2578,7 @@ func (x *WalkGoal) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WalkGoal.ProtoReflect.Descriptor instead.
 func (*WalkGoal) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{26}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *WalkGoal) GetKind() string {
@@ -2403,7 +2633,7 @@ type WalkGoalAnswer struct {
 
 func (x *WalkGoalAnswer) Reset() {
 	*x = WalkGoalAnswer{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[27]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2415,7 +2645,7 @@ func (x *WalkGoalAnswer) String() string {
 func (*WalkGoalAnswer) ProtoMessage() {}
 
 func (x *WalkGoalAnswer) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[27]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2428,7 +2658,7 @@ func (x *WalkGoalAnswer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WalkGoalAnswer.ProtoReflect.Descriptor instead.
 func (*WalkGoalAnswer) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{27}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *WalkGoalAnswer) GetKind() string {
@@ -2497,7 +2727,7 @@ type WalkRoute struct {
 
 func (x *WalkRoute) Reset() {
 	*x = WalkRoute{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[28]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2509,7 +2739,7 @@ func (x *WalkRoute) String() string {
 func (*WalkRoute) ProtoMessage() {}
 
 func (x *WalkRoute) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[28]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2522,7 +2752,7 @@ func (x *WalkRoute) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WalkRoute.ProtoReflect.Descriptor instead.
 func (*WalkRoute) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{28}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *WalkRoute) GetCrossings() []*TraceCross {
@@ -2562,7 +2792,7 @@ type WalkDesignResponse struct {
 
 func (x *WalkDesignResponse) Reset() {
 	*x = WalkDesignResponse{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[29]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2574,7 +2804,7 @@ func (x *WalkDesignResponse) String() string {
 func (*WalkDesignResponse) ProtoMessage() {}
 
 func (x *WalkDesignResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[29]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2587,7 +2817,7 @@ func (x *WalkDesignResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WalkDesignResponse.ProtoReflect.Descriptor instead.
 func (*WalkDesignResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{29}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *WalkDesignResponse) GetWalk() *Walk {
@@ -2622,7 +2852,7 @@ type Walk struct {
 
 func (x *Walk) Reset() {
 	*x = Walk{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[30]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2634,7 +2864,7 @@ func (x *Walk) String() string {
 func (*Walk) ProtoMessage() {}
 
 func (x *Walk) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[30]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2647,7 +2877,7 @@ func (x *Walk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Walk.ProtoReflect.Descriptor instead.
 func (*Walk) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{30}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *Walk) GetFrom() *TraceEnd {
@@ -2727,7 +2957,7 @@ type WalkNet struct {
 
 func (x *WalkNet) Reset() {
 	*x = WalkNet{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[31]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2739,7 +2969,7 @@ func (x *WalkNet) String() string {
 func (*WalkNet) ProtoMessage() {}
 
 func (x *WalkNet) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[31]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2752,7 +2982,7 @@ func (x *WalkNet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WalkNet.ProtoReflect.Descriptor instead.
 func (*WalkNet) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{31}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *WalkNet) GetHop() int32 {
@@ -2805,7 +3035,7 @@ type WalkBoundary struct {
 
 func (x *WalkBoundary) Reset() {
 	*x = WalkBoundary{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[32]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2817,7 +3047,7 @@ func (x *WalkBoundary) String() string {
 func (*WalkBoundary) ProtoMessage() {}
 
 func (x *WalkBoundary) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[32]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2830,7 +3060,7 @@ func (x *WalkBoundary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WalkBoundary.ProtoReflect.Descriptor instead.
 func (*WalkBoundary) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{32}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *WalkBoundary) GetRefDes() string {
@@ -2879,7 +3109,7 @@ type WalkElided struct {
 
 func (x *WalkElided) Reset() {
 	*x = WalkElided{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[33]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2891,7 +3121,7 @@ func (x *WalkElided) String() string {
 func (*WalkElided) ProtoMessage() {}
 
 func (x *WalkElided) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[33]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2904,7 +3134,7 @@ func (x *WalkElided) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WalkElided.ProtoReflect.Descriptor instead.
 func (*WalkElided) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{33}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *WalkElided) GetHop() int32 {
@@ -2929,7 +3159,7 @@ type ListWalkKindsRequest struct {
 
 func (x *ListWalkKindsRequest) Reset() {
 	*x = ListWalkKindsRequest{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[34]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2941,7 +3171,7 @@ func (x *ListWalkKindsRequest) String() string {
 func (*ListWalkKindsRequest) ProtoMessage() {}
 
 func (x *ListWalkKindsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[34]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2954,7 +3184,7 @@ func (x *ListWalkKindsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWalkKindsRequest.ProtoReflect.Descriptor instead.
 func (*ListWalkKindsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{34}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{38}
 }
 
 type ListWalkKindsResponse struct {
@@ -2966,7 +3196,7 @@ type ListWalkKindsResponse struct {
 
 func (x *ListWalkKindsResponse) Reset() {
 	*x = ListWalkKindsResponse{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[35]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2978,7 +3208,7 @@ func (x *ListWalkKindsResponse) String() string {
 func (*ListWalkKindsResponse) ProtoMessage() {}
 
 func (x *ListWalkKindsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[35]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2991,7 +3221,7 @@ func (x *ListWalkKindsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWalkKindsResponse.ProtoReflect.Descriptor instead.
 func (*ListWalkKindsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{35}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ListWalkKindsResponse) GetKinds() []*WalkKind {
@@ -3014,7 +3244,7 @@ type WalkKind struct {
 
 func (x *WalkKind) Reset() {
 	*x = WalkKind{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[36]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3026,7 +3256,7 @@ func (x *WalkKind) String() string {
 func (*WalkKind) ProtoMessage() {}
 
 func (x *WalkKind) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[36]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3039,7 +3269,7 @@ func (x *WalkKind) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WalkKind.ProtoReflect.Descriptor instead.
 func (*WalkKind) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{36}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *WalkKind) GetName() string {
@@ -3077,7 +3307,7 @@ type TraceStub struct {
 
 func (x *TraceStub) Reset() {
 	*x = TraceStub{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[37]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3089,7 +3319,7 @@ func (x *TraceStub) String() string {
 func (*TraceStub) ProtoMessage() {}
 
 func (x *TraceStub) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[37]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3102,7 +3332,7 @@ func (x *TraceStub) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TraceStub.ProtoReflect.Descriptor instead.
 func (*TraceStub) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{37}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *TraceStub) GetRefDes() string {
@@ -3136,7 +3366,7 @@ type ConversionReport struct {
 
 func (x *ConversionReport) Reset() {
 	*x = ConversionReport{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[38]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3148,7 +3378,7 @@ func (x *ConversionReport) String() string {
 func (*ConversionReport) ProtoMessage() {}
 
 func (x *ConversionReport) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[38]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3161,7 +3391,7 @@ func (x *ConversionReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConversionReport.ProtoReflect.Descriptor instead.
 func (*ConversionReport) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{38}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *ConversionReport) GetComponents() []*ComponentReport {
@@ -3189,7 +3419,7 @@ type ComponentReport struct {
 
 func (x *ComponentReport) Reset() {
 	*x = ComponentReport{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[39]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3201,7 +3431,7 @@ func (x *ComponentReport) String() string {
 func (*ComponentReport) ProtoMessage() {}
 
 func (x *ComponentReport) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[39]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3214,7 +3444,7 @@ func (x *ComponentReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ComponentReport.ProtoReflect.Descriptor instead.
 func (*ComponentReport) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{39}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *ComponentReport) GetRefDes() string {
@@ -3279,7 +3509,7 @@ type LocateSubjectsRequest struct {
 
 func (x *LocateSubjectsRequest) Reset() {
 	*x = LocateSubjectsRequest{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[40]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3291,7 +3521,7 @@ func (x *LocateSubjectsRequest) String() string {
 func (*LocateSubjectsRequest) ProtoMessage() {}
 
 func (x *LocateSubjectsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[40]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3304,7 +3534,7 @@ func (x *LocateSubjectsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LocateSubjectsRequest.ProtoReflect.Descriptor instead.
 func (*LocateSubjectsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{40}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *LocateSubjectsRequest) GetSnapshot() string {
@@ -3342,7 +3572,7 @@ type LocateSubjectsResponse struct {
 
 func (x *LocateSubjectsResponse) Reset() {
 	*x = LocateSubjectsResponse{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[41]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3354,7 +3584,7 @@ func (x *LocateSubjectsResponse) String() string {
 func (*LocateSubjectsResponse) ProtoMessage() {}
 
 func (x *LocateSubjectsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[41]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3367,7 +3597,7 @@ func (x *LocateSubjectsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LocateSubjectsResponse.ProtoReflect.Descriptor instead.
 func (*LocateSubjectsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{41}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *LocateSubjectsResponse) GetSubjects() []*SubjectSheets {
@@ -3401,7 +3631,7 @@ type BoardFollow struct {
 
 func (x *BoardFollow) Reset() {
 	*x = BoardFollow{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[42]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3413,7 +3643,7 @@ func (x *BoardFollow) String() string {
 func (*BoardFollow) ProtoMessage() {}
 
 func (x *BoardFollow) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[42]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3426,7 +3656,7 @@ func (x *BoardFollow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BoardFollow.ProtoReflect.Descriptor instead.
 func (*BoardFollow) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{42}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *BoardFollow) GetSide() string {
@@ -3468,7 +3698,7 @@ type SubjectSheets struct {
 
 func (x *SubjectSheets) Reset() {
 	*x = SubjectSheets{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[43]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3480,7 +3710,7 @@ func (x *SubjectSheets) String() string {
 func (*SubjectSheets) ProtoMessage() {}
 
 func (x *SubjectSheets) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[43]
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3493,7 +3723,7 @@ func (x *SubjectSheets) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubjectSheets.ProtoReflect.Descriptor instead.
 func (*SubjectSheets) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{43}
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *SubjectSheets) GetSubject() *checks.Subject {
@@ -3576,15 +3806,32 @@ const file_agni_v1_webapi_design_view_proto_rawDesc = "" +
 	" \x01(\v2\x1b.agni.v1.webapi.FirstLayersR\vfirstLayersJ\x04\b\x05\x10\x06J\x04\b\x06\x10\aR\x03uriR\bas_named\"=\n" +
 	"\vFirstLayers\x12\x16\n" +
 	"\x06chosen\x18\x01 \x01(\bR\x06chosen\x12\x16\n" +
-	"\x06hidden\x18\x02 \x03(\tR\x06hidden\"\xa3\x02\n" +
+	"\x06hidden\x18\x02 \x03(\tR\x06hidden\"\xc2\x02\n" +
 	"\x10GetSheetResponse\x123\n" +
 	"\x06packed\x18\x01 \x01(\v2\x19.agni.v1.geom.PackedSheetH\x00R\x06packed\x12\x12\n" +
 	"\x03svg\x18\x02 \x01(\tH\x00R\x03svg\x12>\n" +
 	"\fboard_layers\x18\x03 \x03(\v2\x1b.agni.v1.geom.BoardLayerRowR\vboardLayers\x12=\n" +
 	"\vboard_stack\x18\x04 \x01(\v2\x1c.agni.v1.geom.BoardStackViewR\n" +
 	"boardStack\x12<\n" +
-	"\flayer_sheets\x18\x05 \x03(\v2\x19.agni.v1.geom.PackedSheetR\vlayerSheetsB\t\n" +
-	"\acontent\"\xb4\x02\n" +
+	"\flayer_sheets\x18\x05 \x03(\v2\x19.agni.v1.geom.PackedSheetR\vlayerSheets\x12\x1d\n" +
+	"\n" +
+	"layers_key\x18\x06 \x01(\tR\tlayersKeyB\t\n" +
+	"\acontent\"4\n" +
+	"\x16GetBoardCatalogRequest\x12\x1a\n" +
+	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\"x\n" +
+	"\x17GetBoardCatalogResponse\x12>\n" +
+	"\fboard_layers\x18\x01 \x03(\v2\x1b.agni.v1.geom.BoardLayerRowR\vboardLayers\x12\x1d\n" +
+	"\n" +
+	"layers_key\x18\x02 \x01(\tR\tlayersKey\"d\n" +
+	"\x15GetBoardLayersRequest\x12\x1d\n" +
+	"\n" +
+	"layers_key\x18\x01 \x01(\tR\tlayersKey\x12\x16\n" +
+	"\x06layers\x18\x02 \x03(\tR\x06layers\x12\x14\n" +
+	"\x05stack\x18\x03 \x01(\bR\x05stack\"\x95\x01\n" +
+	"\x16GetBoardLayersResponse\x12<\n" +
+	"\flayer_sheets\x18\x01 \x03(\v2\x19.agni.v1.geom.PackedSheetR\vlayerSheets\x12=\n" +
+	"\vboard_stack\x18\x02 \x01(\v2\x1c.agni.v1.geom.BoardStackViewR\n" +
+	"boardStack\"\xb4\x02\n" +
 	"\x15HighlightSheetRequest\x12\x1a\n" +
 	"\bsnapshot\x18\b \x01(\tR\bsnapshot\x12\x14\n" +
 	"\x05sheet\x18\x01 \x01(\tR\x05sheet\x12\x16\n" +
@@ -3785,12 +4032,14 @@ const file_agni_v1_webapi_design_view_proto_rawDesc = "" +
 	"\x19TRACE_OUTCOME_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14TRACE_OUTCOME_ROUTED\x10\x01\x12\x1a\n" +
 	"\x16TRACE_OUTCOME_NO_ROUTE\x10\x02\x12\x1c\n" +
-	"\x18TRACE_OUTCOME_UNRESOLVED\x10\x032\x8e\b\n" +
+	"\x18TRACE_OUTCOME_UNRESOLVED\x10\x032\xd8\t\n" +
 	"\x11DesignViewService\x12S\n" +
 	"\n" +
 	"GetSummary\x12!.agni.v1.webapi.GetSummaryRequest\x1a\".agni.v1.webapi.GetSummaryResponse\x12M\n" +
 	"\bGetSheet\x12\x1f.agni.v1.webapi.GetSheetRequest\x1a .agni.v1.webapi.GetSheetResponse\x12_\n" +
 	"\x0eHighlightSheet\x12%.agni.v1.webapi.HighlightSheetRequest\x1a&.agni.v1.webapi.HighlightSheetResponse\x12b\n" +
+	"\x0fGetBoardCatalog\x12&.agni.v1.webapi.GetBoardCatalogRequest\x1a'.agni.v1.webapi.GetBoardCatalogResponse\x12d\n" +
+	"\x0eGetBoardLayers\x12%.agni.v1.webapi.GetBoardLayersRequest\x1a&.agni.v1.webapi.GetBoardLayersResponse\"\x03\x90\x02\x01\x12b\n" +
 	"\x0fGetLayoutReport\x12&.agni.v1.webapi.GetLayoutReportRequest\x1a'.agni.v1.webapi.GetLayoutReportResponse\x12e\n" +
 	"\x10GetBoardGeometry\x12'.agni.v1.webapi.GetBoardGeometryRequest\x1a(.agni.v1.webapi.GetBoardGeometryResponse\x12_\n" +
 	"\x0eGetBoardMeshes\x12%.agni.v1.webapi.GetBoardMeshesRequest\x1a&.agni.v1.webapi.GetBoardMeshesResponse\x12_\n" +
@@ -3814,7 +4063,7 @@ func file_agni_v1_webapi_design_view_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_webapi_design_view_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_agni_v1_webapi_design_view_proto_msgTypes = make([]protoimpl.MessageInfo, 44)
+var file_agni_v1_webapi_design_view_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
 var file_agni_v1_webapi_design_view_proto_goTypes = []any{
 	(SheetFormat)(0),                 // 0: agni.v1.webapi.SheetFormat
 	(SymbolSource)(0),                // 1: agni.v1.webapi.SymbolSource
@@ -3825,148 +4074,159 @@ var file_agni_v1_webapi_design_view_proto_goTypes = []any{
 	(*GetSheetRequest)(nil),          // 6: agni.v1.webapi.GetSheetRequest
 	(*FirstLayers)(nil),              // 7: agni.v1.webapi.FirstLayers
 	(*GetSheetResponse)(nil),         // 8: agni.v1.webapi.GetSheetResponse
-	(*HighlightSheetRequest)(nil),    // 9: agni.v1.webapi.HighlightSheetRequest
-	(*HighlightSheetResponse)(nil),   // 10: agni.v1.webapi.HighlightSheetResponse
-	(*GetBoardGeometryRequest)(nil),  // 11: agni.v1.webapi.GetBoardGeometryRequest
-	(*GetBoardMeshesRequest)(nil),    // 12: agni.v1.webapi.GetBoardMeshesRequest
-	(*GetBoardMeshesResponse)(nil),   // 13: agni.v1.webapi.GetBoardMeshesResponse
-	(*GetBoardGeometryResponse)(nil), // 14: agni.v1.webapi.GetBoardGeometryResponse
-	(*GetLayoutReportRequest)(nil),   // 15: agni.v1.webapi.GetLayoutReportRequest
-	(*GetLayoutReportResponse)(nil),  // 16: agni.v1.webapi.GetLayoutReportResponse
-	(*TraceDesignRequest)(nil),       // 17: agni.v1.webapi.TraceDesignRequest
-	(*TraceEndpoint)(nil),            // 18: agni.v1.webapi.TraceEndpoint
-	(*ReachablePinsRequest)(nil),     // 19: agni.v1.webapi.ReachablePinsRequest
-	(*ReachablePinsResponse)(nil),    // 20: agni.v1.webapi.ReachablePinsResponse
-	(*ReachablePin)(nil),             // 21: agni.v1.webapi.ReachablePin
-	(*ReachedRail)(nil),              // 22: agni.v1.webapi.ReachedRail
-	(*TraceDesignResponse)(nil),      // 23: agni.v1.webapi.TraceDesignResponse
-	(*Trace)(nil),                    // 24: agni.v1.webapi.Trace
-	(*TraceEnd)(nil),                 // 25: agni.v1.webapi.TraceEnd
-	(*TraceCross)(nil),               // 26: agni.v1.webapi.TraceCross
-	(*TraceNet)(nil),                 // 27: agni.v1.webapi.TraceNet
-	(*WalkDesignRequest)(nil),        // 28: agni.v1.webapi.WalkDesignRequest
-	(*WalkGoal)(nil),                 // 29: agni.v1.webapi.WalkGoal
-	(*WalkGoalAnswer)(nil),           // 30: agni.v1.webapi.WalkGoalAnswer
-	(*WalkRoute)(nil),                // 31: agni.v1.webapi.WalkRoute
-	(*WalkDesignResponse)(nil),       // 32: agni.v1.webapi.WalkDesignResponse
-	(*Walk)(nil),                     // 33: agni.v1.webapi.Walk
-	(*WalkNet)(nil),                  // 34: agni.v1.webapi.WalkNet
-	(*WalkBoundary)(nil),             // 35: agni.v1.webapi.WalkBoundary
-	(*WalkElided)(nil),               // 36: agni.v1.webapi.WalkElided
-	(*ListWalkKindsRequest)(nil),     // 37: agni.v1.webapi.ListWalkKindsRequest
-	(*ListWalkKindsResponse)(nil),    // 38: agni.v1.webapi.ListWalkKindsResponse
-	(*WalkKind)(nil),                 // 39: agni.v1.webapi.WalkKind
-	(*TraceStub)(nil),                // 40: agni.v1.webapi.TraceStub
-	(*ConversionReport)(nil),         // 41: agni.v1.webapi.ConversionReport
-	(*ComponentReport)(nil),          // 42: agni.v1.webapi.ComponentReport
-	(*LocateSubjectsRequest)(nil),    // 43: agni.v1.webapi.LocateSubjectsRequest
-	(*LocateSubjectsResponse)(nil),   // 44: agni.v1.webapi.LocateSubjectsResponse
-	(*BoardFollow)(nil),              // 45: agni.v1.webapi.BoardFollow
-	(*SubjectSheets)(nil),            // 46: agni.v1.webapi.SubjectSheets
-	(*fieldmaskpb.FieldMask)(nil),    // 47: google.protobuf.FieldMask
-	(*geom.UndrawnPlacement)(nil),    // 48: agni.v1.geom.UndrawnPlacement
-	(*ir.UnexpandedHierarchy)(nil),   // 49: agni.v1.ir.UnexpandedHierarchy
-	(*ir.Design)(nil),                // 50: agni.v1.ir.Design
-	(*geom.PackedSheet)(nil),         // 51: agni.v1.geom.PackedSheet
-	(*geom.BoardLayerRow)(nil),       // 52: agni.v1.geom.BoardLayerRow
-	(*geom.BoardStackView)(nil),      // 53: agni.v1.geom.BoardStackView
-	(*geom.HighlightSpec)(nil),       // 54: agni.v1.geom.HighlightSpec
-	(*geom.PackedHighlight)(nil),     // 55: agni.v1.geom.PackedHighlight
-	(*geom.ModelMesh)(nil),           // 56: agni.v1.geom.ModelMesh
-	(*geom.UnreadModel)(nil),         // 57: agni.v1.geom.UnreadModel
-	(*geom.BoardGeometry)(nil),       // 58: agni.v1.geom.BoardGeometry
-	(*checks.Subject)(nil),           // 59: agni.v1.checks.Subject
-	(checks.LocateReason)(0),         // 60: agni.v1.checks.LocateReason
+	(*GetBoardCatalogRequest)(nil),   // 9: agni.v1.webapi.GetBoardCatalogRequest
+	(*GetBoardCatalogResponse)(nil),  // 10: agni.v1.webapi.GetBoardCatalogResponse
+	(*GetBoardLayersRequest)(nil),    // 11: agni.v1.webapi.GetBoardLayersRequest
+	(*GetBoardLayersResponse)(nil),   // 12: agni.v1.webapi.GetBoardLayersResponse
+	(*HighlightSheetRequest)(nil),    // 13: agni.v1.webapi.HighlightSheetRequest
+	(*HighlightSheetResponse)(nil),   // 14: agni.v1.webapi.HighlightSheetResponse
+	(*GetBoardGeometryRequest)(nil),  // 15: agni.v1.webapi.GetBoardGeometryRequest
+	(*GetBoardMeshesRequest)(nil),    // 16: agni.v1.webapi.GetBoardMeshesRequest
+	(*GetBoardMeshesResponse)(nil),   // 17: agni.v1.webapi.GetBoardMeshesResponse
+	(*GetBoardGeometryResponse)(nil), // 18: agni.v1.webapi.GetBoardGeometryResponse
+	(*GetLayoutReportRequest)(nil),   // 19: agni.v1.webapi.GetLayoutReportRequest
+	(*GetLayoutReportResponse)(nil),  // 20: agni.v1.webapi.GetLayoutReportResponse
+	(*TraceDesignRequest)(nil),       // 21: agni.v1.webapi.TraceDesignRequest
+	(*TraceEndpoint)(nil),            // 22: agni.v1.webapi.TraceEndpoint
+	(*ReachablePinsRequest)(nil),     // 23: agni.v1.webapi.ReachablePinsRequest
+	(*ReachablePinsResponse)(nil),    // 24: agni.v1.webapi.ReachablePinsResponse
+	(*ReachablePin)(nil),             // 25: agni.v1.webapi.ReachablePin
+	(*ReachedRail)(nil),              // 26: agni.v1.webapi.ReachedRail
+	(*TraceDesignResponse)(nil),      // 27: agni.v1.webapi.TraceDesignResponse
+	(*Trace)(nil),                    // 28: agni.v1.webapi.Trace
+	(*TraceEnd)(nil),                 // 29: agni.v1.webapi.TraceEnd
+	(*TraceCross)(nil),               // 30: agni.v1.webapi.TraceCross
+	(*TraceNet)(nil),                 // 31: agni.v1.webapi.TraceNet
+	(*WalkDesignRequest)(nil),        // 32: agni.v1.webapi.WalkDesignRequest
+	(*WalkGoal)(nil),                 // 33: agni.v1.webapi.WalkGoal
+	(*WalkGoalAnswer)(nil),           // 34: agni.v1.webapi.WalkGoalAnswer
+	(*WalkRoute)(nil),                // 35: agni.v1.webapi.WalkRoute
+	(*WalkDesignResponse)(nil),       // 36: agni.v1.webapi.WalkDesignResponse
+	(*Walk)(nil),                     // 37: agni.v1.webapi.Walk
+	(*WalkNet)(nil),                  // 38: agni.v1.webapi.WalkNet
+	(*WalkBoundary)(nil),             // 39: agni.v1.webapi.WalkBoundary
+	(*WalkElided)(nil),               // 40: agni.v1.webapi.WalkElided
+	(*ListWalkKindsRequest)(nil),     // 41: agni.v1.webapi.ListWalkKindsRequest
+	(*ListWalkKindsResponse)(nil),    // 42: agni.v1.webapi.ListWalkKindsResponse
+	(*WalkKind)(nil),                 // 43: agni.v1.webapi.WalkKind
+	(*TraceStub)(nil),                // 44: agni.v1.webapi.TraceStub
+	(*ConversionReport)(nil),         // 45: agni.v1.webapi.ConversionReport
+	(*ComponentReport)(nil),          // 46: agni.v1.webapi.ComponentReport
+	(*LocateSubjectsRequest)(nil),    // 47: agni.v1.webapi.LocateSubjectsRequest
+	(*LocateSubjectsResponse)(nil),   // 48: agni.v1.webapi.LocateSubjectsResponse
+	(*BoardFollow)(nil),              // 49: agni.v1.webapi.BoardFollow
+	(*SubjectSheets)(nil),            // 50: agni.v1.webapi.SubjectSheets
+	(*fieldmaskpb.FieldMask)(nil),    // 51: google.protobuf.FieldMask
+	(*geom.UndrawnPlacement)(nil),    // 52: agni.v1.geom.UndrawnPlacement
+	(*ir.UnexpandedHierarchy)(nil),   // 53: agni.v1.ir.UnexpandedHierarchy
+	(*ir.Design)(nil),                // 54: agni.v1.ir.Design
+	(*geom.PackedSheet)(nil),         // 55: agni.v1.geom.PackedSheet
+	(*geom.BoardLayerRow)(nil),       // 56: agni.v1.geom.BoardLayerRow
+	(*geom.BoardStackView)(nil),      // 57: agni.v1.geom.BoardStackView
+	(*geom.HighlightSpec)(nil),       // 58: agni.v1.geom.HighlightSpec
+	(*geom.PackedHighlight)(nil),     // 59: agni.v1.geom.PackedHighlight
+	(*geom.ModelMesh)(nil),           // 60: agni.v1.geom.ModelMesh
+	(*geom.UnreadModel)(nil),         // 61: agni.v1.geom.UnreadModel
+	(*geom.BoardGeometry)(nil),       // 62: agni.v1.geom.BoardGeometry
+	(*checks.Subject)(nil),           // 63: agni.v1.checks.Subject
+	(checks.LocateReason)(0),         // 64: agni.v1.checks.LocateReason
 }
 var file_agni_v1_webapi_design_view_proto_depIdxs = []int32{
-	47, // 0: agni.v1.webapi.GetSummaryRequest.read_mask:type_name -> google.protobuf.FieldMask
-	48, // 1: agni.v1.webapi.GetSummaryResponse.undrawn:type_name -> agni.v1.geom.UndrawnPlacement
+	51, // 0: agni.v1.webapi.GetSummaryRequest.read_mask:type_name -> google.protobuf.FieldMask
+	52, // 1: agni.v1.webapi.GetSummaryResponse.undrawn:type_name -> agni.v1.geom.UndrawnPlacement
 	3,  // 2: agni.v1.webapi.GetSummaryResponse.sheets:type_name -> agni.v1.webapi.SheetRef
-	49, // 3: agni.v1.webapi.GetSummaryResponse.unexpanded_hierarchy:type_name -> agni.v1.ir.UnexpandedHierarchy
-	50, // 4: agni.v1.webapi.GetSummaryResponse.design:type_name -> agni.v1.ir.Design
+	53, // 3: agni.v1.webapi.GetSummaryResponse.unexpanded_hierarchy:type_name -> agni.v1.ir.UnexpandedHierarchy
+	54, // 4: agni.v1.webapi.GetSummaryResponse.design:type_name -> agni.v1.ir.Design
 	0,  // 5: agni.v1.webapi.GetSheetRequest.format:type_name -> agni.v1.webapi.SheetFormat
 	1,  // 6: agni.v1.webapi.GetSheetRequest.symbols:type_name -> agni.v1.webapi.SymbolSource
 	7,  // 7: agni.v1.webapi.GetSheetRequest.first_layers:type_name -> agni.v1.webapi.FirstLayers
-	51, // 8: agni.v1.webapi.GetSheetResponse.packed:type_name -> agni.v1.geom.PackedSheet
-	52, // 9: agni.v1.webapi.GetSheetResponse.board_layers:type_name -> agni.v1.geom.BoardLayerRow
-	53, // 10: agni.v1.webapi.GetSheetResponse.board_stack:type_name -> agni.v1.geom.BoardStackView
-	51, // 11: agni.v1.webapi.GetSheetResponse.layer_sheets:type_name -> agni.v1.geom.PackedSheet
-	1,  // 12: agni.v1.webapi.HighlightSheetRequest.symbols:type_name -> agni.v1.webapi.SymbolSource
-	0,  // 13: agni.v1.webapi.HighlightSheetRequest.format:type_name -> agni.v1.webapi.SheetFormat
-	54, // 14: agni.v1.webapi.HighlightSheetRequest.specs:type_name -> agni.v1.geom.HighlightSpec
-	55, // 15: agni.v1.webapi.HighlightSheetResponse.packed:type_name -> agni.v1.geom.PackedHighlight
-	55, // 16: agni.v1.webapi.HighlightSheetResponse.layer_highlights:type_name -> agni.v1.geom.PackedHighlight
-	56, // 17: agni.v1.webapi.GetBoardMeshesResponse.meshes:type_name -> agni.v1.geom.ModelMesh
-	57, // 18: agni.v1.webapi.GetBoardMeshesResponse.unread:type_name -> agni.v1.geom.UnreadModel
-	58, // 19: agni.v1.webapi.GetBoardGeometryResponse.board:type_name -> agni.v1.geom.BoardGeometry
-	1,  // 20: agni.v1.webapi.GetLayoutReportRequest.symbols:type_name -> agni.v1.webapi.SymbolSource
-	41, // 21: agni.v1.webapi.GetLayoutReportResponse.report:type_name -> agni.v1.webapi.ConversionReport
-	18, // 22: agni.v1.webapi.TraceDesignRequest.from:type_name -> agni.v1.webapi.TraceEndpoint
-	18, // 23: agni.v1.webapi.TraceDesignRequest.to:type_name -> agni.v1.webapi.TraceEndpoint
-	18, // 24: agni.v1.webapi.ReachablePinsRequest.from:type_name -> agni.v1.webapi.TraceEndpoint
-	25, // 25: agni.v1.webapi.ReachablePinsResponse.from:type_name -> agni.v1.webapi.TraceEnd
-	21, // 26: agni.v1.webapi.ReachablePinsResponse.pins:type_name -> agni.v1.webapi.ReachablePin
-	22, // 27: agni.v1.webapi.ReachablePinsResponse.rails:type_name -> agni.v1.webapi.ReachedRail
-	25, // 28: agni.v1.webapi.ReachablePin.end:type_name -> agni.v1.webapi.TraceEnd
-	24, // 29: agni.v1.webapi.TraceDesignResponse.trace:type_name -> agni.v1.webapi.Trace
-	25, // 30: agni.v1.webapi.Trace.from:type_name -> agni.v1.webapi.TraceEnd
-	25, // 31: agni.v1.webapi.Trace.to:type_name -> agni.v1.webapi.TraceEnd
-	2,  // 32: agni.v1.webapi.Trace.outcome:type_name -> agni.v1.webapi.TraceOutcome
-	26, // 33: agni.v1.webapi.Trace.crossings:type_name -> agni.v1.webapi.TraceCross
-	27, // 34: agni.v1.webapi.Trace.nets:type_name -> agni.v1.webapi.TraceNet
-	18, // 35: agni.v1.webapi.TraceEnd.endpoint:type_name -> agni.v1.webapi.TraceEndpoint
-	40, // 36: agni.v1.webapi.TraceNet.stubs:type_name -> agni.v1.webapi.TraceStub
-	18, // 37: agni.v1.webapi.WalkDesignRequest.from:type_name -> agni.v1.webapi.TraceEndpoint
-	29, // 38: agni.v1.webapi.WalkDesignRequest.goal:type_name -> agni.v1.webapi.WalkGoal
-	18, // 39: agni.v1.webapi.WalkGoal.to:type_name -> agni.v1.webapi.TraceEndpoint
-	25, // 40: agni.v1.webapi.WalkGoalAnswer.to:type_name -> agni.v1.webapi.TraceEnd
-	2,  // 41: agni.v1.webapi.WalkGoalAnswer.outcome:type_name -> agni.v1.webapi.TraceOutcome
-	31, // 42: agni.v1.webapi.WalkGoalAnswer.routes:type_name -> agni.v1.webapi.WalkRoute
-	26, // 43: agni.v1.webapi.WalkRoute.crossings:type_name -> agni.v1.webapi.TraceCross
-	27, // 44: agni.v1.webapi.WalkRoute.nets:type_name -> agni.v1.webapi.TraceNet
-	33, // 45: agni.v1.webapi.WalkDesignResponse.walk:type_name -> agni.v1.webapi.Walk
-	25, // 46: agni.v1.webapi.Walk.from:type_name -> agni.v1.webapi.TraceEnd
-	34, // 47: agni.v1.webapi.Walk.nets:type_name -> agni.v1.webapi.WalkNet
-	35, // 48: agni.v1.webapi.Walk.boundary:type_name -> agni.v1.webapi.WalkBoundary
-	36, // 49: agni.v1.webapi.Walk.elided:type_name -> agni.v1.webapi.WalkElided
-	30, // 50: agni.v1.webapi.Walk.goal:type_name -> agni.v1.webapi.WalkGoalAnswer
-	27, // 51: agni.v1.webapi.WalkNet.net:type_name -> agni.v1.webapi.TraceNet
-	26, // 52: agni.v1.webapi.WalkNet.entered:type_name -> agni.v1.webapi.TraceCross
-	26, // 53: agni.v1.webapi.WalkNet.also_entered:type_name -> agni.v1.webapi.TraceCross
-	39, // 54: agni.v1.webapi.ListWalkKindsResponse.kinds:type_name -> agni.v1.webapi.WalkKind
-	42, // 55: agni.v1.webapi.ConversionReport.components:type_name -> agni.v1.webapi.ComponentReport
-	59, // 56: agni.v1.webapi.LocateSubjectsRequest.subjects:type_name -> agni.v1.checks.Subject
-	46, // 57: agni.v1.webapi.LocateSubjectsResponse.subjects:type_name -> agni.v1.webapi.SubjectSheets
-	45, // 58: agni.v1.webapi.LocateSubjectsResponse.board_follow:type_name -> agni.v1.webapi.BoardFollow
-	59, // 59: agni.v1.webapi.SubjectSheets.subject:type_name -> agni.v1.checks.Subject
-	60, // 60: agni.v1.webapi.SubjectSheets.locate_reason:type_name -> agni.v1.checks.LocateReason
-	4,  // 61: agni.v1.webapi.DesignViewService.GetSummary:input_type -> agni.v1.webapi.GetSummaryRequest
-	6,  // 62: agni.v1.webapi.DesignViewService.GetSheet:input_type -> agni.v1.webapi.GetSheetRequest
-	9,  // 63: agni.v1.webapi.DesignViewService.HighlightSheet:input_type -> agni.v1.webapi.HighlightSheetRequest
-	15, // 64: agni.v1.webapi.DesignViewService.GetLayoutReport:input_type -> agni.v1.webapi.GetLayoutReportRequest
-	11, // 65: agni.v1.webapi.DesignViewService.GetBoardGeometry:input_type -> agni.v1.webapi.GetBoardGeometryRequest
-	12, // 66: agni.v1.webapi.DesignViewService.GetBoardMeshes:input_type -> agni.v1.webapi.GetBoardMeshesRequest
-	43, // 67: agni.v1.webapi.DesignViewService.LocateSubjects:input_type -> agni.v1.webapi.LocateSubjectsRequest
-	17, // 68: agni.v1.webapi.DesignViewService.TraceDesign:input_type -> agni.v1.webapi.TraceDesignRequest
-	19, // 69: agni.v1.webapi.DesignViewService.ReachablePins:input_type -> agni.v1.webapi.ReachablePinsRequest
-	28, // 70: agni.v1.webapi.DesignViewService.WalkDesign:input_type -> agni.v1.webapi.WalkDesignRequest
-	37, // 71: agni.v1.webapi.DesignViewService.ListWalkKinds:input_type -> agni.v1.webapi.ListWalkKindsRequest
-	5,  // 72: agni.v1.webapi.DesignViewService.GetSummary:output_type -> agni.v1.webapi.GetSummaryResponse
-	8,  // 73: agni.v1.webapi.DesignViewService.GetSheet:output_type -> agni.v1.webapi.GetSheetResponse
-	10, // 74: agni.v1.webapi.DesignViewService.HighlightSheet:output_type -> agni.v1.webapi.HighlightSheetResponse
-	16, // 75: agni.v1.webapi.DesignViewService.GetLayoutReport:output_type -> agni.v1.webapi.GetLayoutReportResponse
-	14, // 76: agni.v1.webapi.DesignViewService.GetBoardGeometry:output_type -> agni.v1.webapi.GetBoardGeometryResponse
-	13, // 77: agni.v1.webapi.DesignViewService.GetBoardMeshes:output_type -> agni.v1.webapi.GetBoardMeshesResponse
-	44, // 78: agni.v1.webapi.DesignViewService.LocateSubjects:output_type -> agni.v1.webapi.LocateSubjectsResponse
-	23, // 79: agni.v1.webapi.DesignViewService.TraceDesign:output_type -> agni.v1.webapi.TraceDesignResponse
-	20, // 80: agni.v1.webapi.DesignViewService.ReachablePins:output_type -> agni.v1.webapi.ReachablePinsResponse
-	32, // 81: agni.v1.webapi.DesignViewService.WalkDesign:output_type -> agni.v1.webapi.WalkDesignResponse
-	38, // 82: agni.v1.webapi.DesignViewService.ListWalkKinds:output_type -> agni.v1.webapi.ListWalkKindsResponse
-	72, // [72:83] is the sub-list for method output_type
-	61, // [61:72] is the sub-list for method input_type
-	61, // [61:61] is the sub-list for extension type_name
-	61, // [61:61] is the sub-list for extension extendee
-	0,  // [0:61] is the sub-list for field type_name
+	55, // 8: agni.v1.webapi.GetSheetResponse.packed:type_name -> agni.v1.geom.PackedSheet
+	56, // 9: agni.v1.webapi.GetSheetResponse.board_layers:type_name -> agni.v1.geom.BoardLayerRow
+	57, // 10: agni.v1.webapi.GetSheetResponse.board_stack:type_name -> agni.v1.geom.BoardStackView
+	55, // 11: agni.v1.webapi.GetSheetResponse.layer_sheets:type_name -> agni.v1.geom.PackedSheet
+	56, // 12: agni.v1.webapi.GetBoardCatalogResponse.board_layers:type_name -> agni.v1.geom.BoardLayerRow
+	55, // 13: agni.v1.webapi.GetBoardLayersResponse.layer_sheets:type_name -> agni.v1.geom.PackedSheet
+	57, // 14: agni.v1.webapi.GetBoardLayersResponse.board_stack:type_name -> agni.v1.geom.BoardStackView
+	1,  // 15: agni.v1.webapi.HighlightSheetRequest.symbols:type_name -> agni.v1.webapi.SymbolSource
+	0,  // 16: agni.v1.webapi.HighlightSheetRequest.format:type_name -> agni.v1.webapi.SheetFormat
+	58, // 17: agni.v1.webapi.HighlightSheetRequest.specs:type_name -> agni.v1.geom.HighlightSpec
+	59, // 18: agni.v1.webapi.HighlightSheetResponse.packed:type_name -> agni.v1.geom.PackedHighlight
+	59, // 19: agni.v1.webapi.HighlightSheetResponse.layer_highlights:type_name -> agni.v1.geom.PackedHighlight
+	60, // 20: agni.v1.webapi.GetBoardMeshesResponse.meshes:type_name -> agni.v1.geom.ModelMesh
+	61, // 21: agni.v1.webapi.GetBoardMeshesResponse.unread:type_name -> agni.v1.geom.UnreadModel
+	62, // 22: agni.v1.webapi.GetBoardGeometryResponse.board:type_name -> agni.v1.geom.BoardGeometry
+	1,  // 23: agni.v1.webapi.GetLayoutReportRequest.symbols:type_name -> agni.v1.webapi.SymbolSource
+	45, // 24: agni.v1.webapi.GetLayoutReportResponse.report:type_name -> agni.v1.webapi.ConversionReport
+	22, // 25: agni.v1.webapi.TraceDesignRequest.from:type_name -> agni.v1.webapi.TraceEndpoint
+	22, // 26: agni.v1.webapi.TraceDesignRequest.to:type_name -> agni.v1.webapi.TraceEndpoint
+	22, // 27: agni.v1.webapi.ReachablePinsRequest.from:type_name -> agni.v1.webapi.TraceEndpoint
+	29, // 28: agni.v1.webapi.ReachablePinsResponse.from:type_name -> agni.v1.webapi.TraceEnd
+	25, // 29: agni.v1.webapi.ReachablePinsResponse.pins:type_name -> agni.v1.webapi.ReachablePin
+	26, // 30: agni.v1.webapi.ReachablePinsResponse.rails:type_name -> agni.v1.webapi.ReachedRail
+	29, // 31: agni.v1.webapi.ReachablePin.end:type_name -> agni.v1.webapi.TraceEnd
+	28, // 32: agni.v1.webapi.TraceDesignResponse.trace:type_name -> agni.v1.webapi.Trace
+	29, // 33: agni.v1.webapi.Trace.from:type_name -> agni.v1.webapi.TraceEnd
+	29, // 34: agni.v1.webapi.Trace.to:type_name -> agni.v1.webapi.TraceEnd
+	2,  // 35: agni.v1.webapi.Trace.outcome:type_name -> agni.v1.webapi.TraceOutcome
+	30, // 36: agni.v1.webapi.Trace.crossings:type_name -> agni.v1.webapi.TraceCross
+	31, // 37: agni.v1.webapi.Trace.nets:type_name -> agni.v1.webapi.TraceNet
+	22, // 38: agni.v1.webapi.TraceEnd.endpoint:type_name -> agni.v1.webapi.TraceEndpoint
+	44, // 39: agni.v1.webapi.TraceNet.stubs:type_name -> agni.v1.webapi.TraceStub
+	22, // 40: agni.v1.webapi.WalkDesignRequest.from:type_name -> agni.v1.webapi.TraceEndpoint
+	33, // 41: agni.v1.webapi.WalkDesignRequest.goal:type_name -> agni.v1.webapi.WalkGoal
+	22, // 42: agni.v1.webapi.WalkGoal.to:type_name -> agni.v1.webapi.TraceEndpoint
+	29, // 43: agni.v1.webapi.WalkGoalAnswer.to:type_name -> agni.v1.webapi.TraceEnd
+	2,  // 44: agni.v1.webapi.WalkGoalAnswer.outcome:type_name -> agni.v1.webapi.TraceOutcome
+	35, // 45: agni.v1.webapi.WalkGoalAnswer.routes:type_name -> agni.v1.webapi.WalkRoute
+	30, // 46: agni.v1.webapi.WalkRoute.crossings:type_name -> agni.v1.webapi.TraceCross
+	31, // 47: agni.v1.webapi.WalkRoute.nets:type_name -> agni.v1.webapi.TraceNet
+	37, // 48: agni.v1.webapi.WalkDesignResponse.walk:type_name -> agni.v1.webapi.Walk
+	29, // 49: agni.v1.webapi.Walk.from:type_name -> agni.v1.webapi.TraceEnd
+	38, // 50: agni.v1.webapi.Walk.nets:type_name -> agni.v1.webapi.WalkNet
+	39, // 51: agni.v1.webapi.Walk.boundary:type_name -> agni.v1.webapi.WalkBoundary
+	40, // 52: agni.v1.webapi.Walk.elided:type_name -> agni.v1.webapi.WalkElided
+	34, // 53: agni.v1.webapi.Walk.goal:type_name -> agni.v1.webapi.WalkGoalAnswer
+	31, // 54: agni.v1.webapi.WalkNet.net:type_name -> agni.v1.webapi.TraceNet
+	30, // 55: agni.v1.webapi.WalkNet.entered:type_name -> agni.v1.webapi.TraceCross
+	30, // 56: agni.v1.webapi.WalkNet.also_entered:type_name -> agni.v1.webapi.TraceCross
+	43, // 57: agni.v1.webapi.ListWalkKindsResponse.kinds:type_name -> agni.v1.webapi.WalkKind
+	46, // 58: agni.v1.webapi.ConversionReport.components:type_name -> agni.v1.webapi.ComponentReport
+	63, // 59: agni.v1.webapi.LocateSubjectsRequest.subjects:type_name -> agni.v1.checks.Subject
+	50, // 60: agni.v1.webapi.LocateSubjectsResponse.subjects:type_name -> agni.v1.webapi.SubjectSheets
+	49, // 61: agni.v1.webapi.LocateSubjectsResponse.board_follow:type_name -> agni.v1.webapi.BoardFollow
+	63, // 62: agni.v1.webapi.SubjectSheets.subject:type_name -> agni.v1.checks.Subject
+	64, // 63: agni.v1.webapi.SubjectSheets.locate_reason:type_name -> agni.v1.checks.LocateReason
+	4,  // 64: agni.v1.webapi.DesignViewService.GetSummary:input_type -> agni.v1.webapi.GetSummaryRequest
+	6,  // 65: agni.v1.webapi.DesignViewService.GetSheet:input_type -> agni.v1.webapi.GetSheetRequest
+	13, // 66: agni.v1.webapi.DesignViewService.HighlightSheet:input_type -> agni.v1.webapi.HighlightSheetRequest
+	9,  // 67: agni.v1.webapi.DesignViewService.GetBoardCatalog:input_type -> agni.v1.webapi.GetBoardCatalogRequest
+	11, // 68: agni.v1.webapi.DesignViewService.GetBoardLayers:input_type -> agni.v1.webapi.GetBoardLayersRequest
+	19, // 69: agni.v1.webapi.DesignViewService.GetLayoutReport:input_type -> agni.v1.webapi.GetLayoutReportRequest
+	15, // 70: agni.v1.webapi.DesignViewService.GetBoardGeometry:input_type -> agni.v1.webapi.GetBoardGeometryRequest
+	16, // 71: agni.v1.webapi.DesignViewService.GetBoardMeshes:input_type -> agni.v1.webapi.GetBoardMeshesRequest
+	47, // 72: agni.v1.webapi.DesignViewService.LocateSubjects:input_type -> agni.v1.webapi.LocateSubjectsRequest
+	21, // 73: agni.v1.webapi.DesignViewService.TraceDesign:input_type -> agni.v1.webapi.TraceDesignRequest
+	23, // 74: agni.v1.webapi.DesignViewService.ReachablePins:input_type -> agni.v1.webapi.ReachablePinsRequest
+	32, // 75: agni.v1.webapi.DesignViewService.WalkDesign:input_type -> agni.v1.webapi.WalkDesignRequest
+	41, // 76: agni.v1.webapi.DesignViewService.ListWalkKinds:input_type -> agni.v1.webapi.ListWalkKindsRequest
+	5,  // 77: agni.v1.webapi.DesignViewService.GetSummary:output_type -> agni.v1.webapi.GetSummaryResponse
+	8,  // 78: agni.v1.webapi.DesignViewService.GetSheet:output_type -> agni.v1.webapi.GetSheetResponse
+	14, // 79: agni.v1.webapi.DesignViewService.HighlightSheet:output_type -> agni.v1.webapi.HighlightSheetResponse
+	10, // 80: agni.v1.webapi.DesignViewService.GetBoardCatalog:output_type -> agni.v1.webapi.GetBoardCatalogResponse
+	12, // 81: agni.v1.webapi.DesignViewService.GetBoardLayers:output_type -> agni.v1.webapi.GetBoardLayersResponse
+	20, // 82: agni.v1.webapi.DesignViewService.GetLayoutReport:output_type -> agni.v1.webapi.GetLayoutReportResponse
+	18, // 83: agni.v1.webapi.DesignViewService.GetBoardGeometry:output_type -> agni.v1.webapi.GetBoardGeometryResponse
+	17, // 84: agni.v1.webapi.DesignViewService.GetBoardMeshes:output_type -> agni.v1.webapi.GetBoardMeshesResponse
+	48, // 85: agni.v1.webapi.DesignViewService.LocateSubjects:output_type -> agni.v1.webapi.LocateSubjectsResponse
+	27, // 86: agni.v1.webapi.DesignViewService.TraceDesign:output_type -> agni.v1.webapi.TraceDesignResponse
+	24, // 87: agni.v1.webapi.DesignViewService.ReachablePins:output_type -> agni.v1.webapi.ReachablePinsResponse
+	36, // 88: agni.v1.webapi.DesignViewService.WalkDesign:output_type -> agni.v1.webapi.WalkDesignResponse
+	42, // 89: agni.v1.webapi.DesignViewService.ListWalkKinds:output_type -> agni.v1.webapi.ListWalkKindsResponse
+	77, // [77:90] is the sub-list for method output_type
+	64, // [64:77] is the sub-list for method input_type
+	64, // [64:64] is the sub-list for extension type_name
+	64, // [64:64] is the sub-list for extension extendee
+	0,  // [0:64] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_design_view_proto_init() }
@@ -3978,7 +4238,7 @@ func file_agni_v1_webapi_design_view_proto_init() {
 		(*GetSheetResponse_Packed)(nil),
 		(*GetSheetResponse_Svg)(nil),
 	}
-	file_agni_v1_webapi_design_view_proto_msgTypes[7].OneofWrappers = []any{
+	file_agni_v1_webapi_design_view_proto_msgTypes[11].OneofWrappers = []any{
 		(*HighlightSheetResponse_Packed)(nil),
 		(*HighlightSheetResponse_Svg)(nil),
 	}
@@ -3988,7 +4248,7 @@ func file_agni_v1_webapi_design_view_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_design_view_proto_rawDesc), len(file_agni_v1_webapi_design_view_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   44,
+			NumMessages:   48,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

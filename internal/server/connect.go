@@ -236,6 +236,27 @@ func (a *DesignView) GetSheet(ctx context.Context, req *connect.Request[webapi.G
 	return connect.NewResponse(resp), nil
 }
 
+func (a *DesignView) GetBoardCatalog(ctx context.Context, req *connect.Request[webapi.GetBoardCatalogRequest]) (*connect.Response[webapi.GetBoardCatalogResponse], error) {
+	resp, err := a.svc.GetBoardCatalog(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+// GetBoardLayers marks its answer immutable for a year. Its URL names the layers' content key, so
+// what it names cannot change. The answer is private, so a shared proxy never keeps a board a
+// server serves only to people signed in.
+func (a *DesignView) GetBoardLayers(ctx context.Context, req *connect.Request[webapi.GetBoardLayersRequest]) (*connect.Response[webapi.GetBoardLayersResponse], error) {
+	resp, err := a.svc.GetBoardLayers(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	out := connect.NewResponse(resp)
+	out.Header().Set("Cache-Control", "private, max-age=31536000, immutable")
+	return out, nil
+}
+
 func (a *DesignView) HighlightSheet(ctx context.Context, req *connect.Request[webapi.HighlightSheetRequest]) (*connect.Response[webapi.HighlightSheetResponse], error) {
 	resp, err := a.svc.HighlightSheet(ctx, req.Msg)
 	if err != nil {

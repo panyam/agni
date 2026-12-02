@@ -99,8 +99,11 @@ export function refuseBrowserMounts(): void {
   const reason = "A dropped design is analysed in the browser and never sent to the server, so it needs the browser engine";
   const network = globalThis.fetch.bind(globalThis);
   if (currentLocation().mount === BROWSER_MOUNT) showEngineNote(`${reason}.`);
-  useEngineFetch(async (input, init) => {
+  const refuse = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const req = new Request(input, init);
+    // A GET names a board by its content and no design URI (GetBoardLayers, agni issue 2044), so it
+    // goes on, and the browser may answer it from its cache.
+    if (req.method === "GET") return network(req);
     // The body in its JSON form, whichever codec it came in (wirecodec.ts, agni issue 1502).
     const body = JSON.stringify((await requestJson(req)) ?? {});
     if (body.includes(`"mount://${BROWSER_MOUNT}/`) || body.includes(`"mount://${BROWSER_MOUNT}"`)) {
@@ -111,7 +114,8 @@ export function refuseBrowserMounts(): void {
       });
     }
     return network(req);
-  });
+  };
+  useEngineFetch(refuse, { httpGet: true });
 }
 
 // SERVE_LANE_MAX_BYTES is the serve worker's memory limit (agni issues 911, 974, 990). A worker can

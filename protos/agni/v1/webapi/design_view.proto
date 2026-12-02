@@ -41,6 +41,22 @@ service DesignViewService {
   // two layers describe the same geometry.
   rpc HighlightSheet(HighlightSheetRequest) returns (HighlightSheetResponse);
 
+  // GetBoardCatalog answers a board's layer rows and its layers_key, the name of its packed layers'
+  // content (agni issue 2044). It is small, about 1 KB on Jetson, so it is asked on every open, and
+  // the key it returns lets GetBoardLayers be cached.
+  rpc GetBoardCatalog(GetBoardCatalogRequest) returns (GetBoardCatalogResponse);
+
+  // GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
+  // request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
+  // make the same request on every open, and Connect sends it as an HTTP GET. The server marks the
+  // answer immutable, so a browser keeps it and a reload reads it from the browser's cache. It is a
+  // lookup by content rather than a question about a design, so it names no snapshot (C22). A key
+  // the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
+  // FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
+  rpc GetBoardLayers(GetBoardLayersRequest) returns (GetBoardLayersResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
   // GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
   // device class, and says whether the node is a glyph, the generic box, the design's own symbol,
   // or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -285,6 +301,41 @@ message GetSheetResponse {
   // layer_sheets holds one chunk per layer the request named, for a request that named layers
   // (agni issue 2010). A layer with nothing to draw is left out. content is unset then.
   repeated agni.v1.geom.PackedSheet layer_sheets = 5;
+  // layers_key names the content of layer_sheets, as GetBoardCatalog's does, on the board's kept
+  // layers (agni issue 2044). It is unset otherwise.
+  string layers_key = 6;
+}
+
+message GetBoardCatalogRequest {
+  // snapshot names the design whose board to describe, "snapshots/{snapshot}".
+  string snapshot = 1;
+}
+
+message GetBoardCatalogResponse {
+  // board_layers lists the board's rows, as GetSheet does.
+  repeated agni.v1.geom.BoardLayerRow board_layers = 1;
+  // layers_key names the content of the board's packed layers: a SHA-256 of their bytes, in hex.
+  // The same board packed by the same build has the same key on any server and in the browser
+  // engine, and an edited board has another.
+  string layers_key = 2;
+}
+
+message GetBoardLayersRequest {
+  // layers_key is GetBoardCatalog's key for the board.
+  string layers_key = 1;
+  // layers names the chunks to answer, as GetSheet's layers does: a BoardLayerRow name, or
+  // "(other)" for what no row hides. A client names them in a stable order, so one set of shown
+  // layers is one URL.
+  repeated string layers = 2;
+  // stack adds the board's stack view, which the Layers panel and the stack view read.
+  bool stack = 3;
+}
+
+message GetBoardLayersResponse {
+  // layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+  repeated agni.v1.geom.PackedSheet layer_sheets = 1;
+  // board_stack is the board's stack, when the request asked for it.
+  agni.v1.geom.BoardStackView board_stack = 2;
 }
 
 message HighlightSheetRequest {

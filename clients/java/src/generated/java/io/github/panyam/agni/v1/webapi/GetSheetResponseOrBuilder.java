@@ -194,5 +194,27 @@ public interface GetSheetResponseOrBuilder extends
   io.github.panyam.agni.v1.geom.PackedSheetOrBuilder getLayerSheetsOrBuilder(
       int index);
 
+  /**
+   * <pre>
+   * layers_key names the content of layer_sheets, as GetBoardCatalog's does, on the board's kept
+   * layers (agni issue 2044). It is unset otherwise.
+   * </pre>
+   *
+   * <code>string layers_key = 6 [json_name = "layersKey"];</code>
+   * @return The layersKey.
+   */
+  java.lang.String getLayersKey();
+  /**
+   * <pre>
+   * layers_key names the content of layer_sheets, as GetBoardCatalog's does, on the board's kept
+   * layers (agni issue 2044). It is unset otherwise.
+   * </pre>
+   *
+   * <code>string layers_key = 6 [json_name = "layersKey"];</code>
+   * @return The bytes for layersKey.
+   */
+  com.google.protobuf.ByteString
+      getLayersKeyBytes();
+
   io.github.panyam.agni.v1.webapi.GetSheetResponse.ContentCase getContentCase();
 }
