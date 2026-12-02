@@ -42,6 +42,12 @@ const (
 	// DesignViewServiceHighlightSheetProcedure is the fully-qualified name of the DesignViewService's
 	// HighlightSheet RPC.
 	DesignViewServiceHighlightSheetProcedure = "/agni.v1.webapi.DesignViewService/HighlightSheet"
+	// DesignViewServiceGetBoardCatalogProcedure is the fully-qualified name of the DesignViewService's
+	// GetBoardCatalog RPC.
+	DesignViewServiceGetBoardCatalogProcedure = "/agni.v1.webapi.DesignViewService/GetBoardCatalog"
+	// DesignViewServiceGetBoardLayersProcedure is the fully-qualified name of the DesignViewService's
+	// GetBoardLayers RPC.
+	DesignViewServiceGetBoardLayersProcedure = "/agni.v1.webapi.DesignViewService/GetBoardLayers"
 	// DesignViewServiceGetLayoutReportProcedure is the fully-qualified name of the DesignViewService's
 	// GetLayoutReport RPC.
 	DesignViewServiceGetLayoutReportProcedure = "/agni.v1.webapi.DesignViewService/GetLayoutReport"
@@ -88,6 +94,18 @@ type DesignViewServiceClient interface {
 	// sheet/layout/symbols must match the GetSheet call that produced the base render. Then the
 	// two layers describe the same geometry.
 	HighlightSheet(context.Context, *connect.Request[webapi.HighlightSheetRequest]) (*connect.Response[webapi.HighlightSheetResponse], error)
+	// GetBoardCatalog answers a board's layer rows and its layers_key, the name of its packed layers'
+	// content (agni issue 2044). It is small, about 1 KB on Jetson, so it is asked on every open, and
+	// the key it returns lets GetBoardLayers be cached.
+	GetBoardCatalog(context.Context, *connect.Request[webapi.GetBoardCatalogRequest]) (*connect.Response[webapi.GetBoardCatalogResponse], error)
+	// GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
+	// request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
+	// make the same request on every open, and Connect sends it as an HTTP GET. The server marks a
+	// matching answer immutable, so a browser keeps it and a reload reads it from the browser's cache.
+	// The snapshot to build from comes in the Agni-Snapshot header, which is not part of the URL. A
+	// key that no longer matches that snapshot's board, as after an edit, answers FAILED_PRECONDITION,
+	// and the client asks GetBoardCatalog again.
+	GetBoardLayers(context.Context, *connect.Request[webapi.GetBoardLayersRequest]) (*connect.Response[webapi.GetBoardLayersResponse], error)
 	// GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
 	// device class, and says whether the node is a glyph, the generic box, the design's own symbol,
 	// or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -176,6 +194,19 @@ func NewDesignViewServiceClient(httpClient connect.HTTPClient, baseURL string, o
 			connect.WithSchema(designViewServiceMethods.ByName("HighlightSheet")),
 			connect.WithClientOptions(opts...),
 		),
+		getBoardCatalog: connect.NewClient[webapi.GetBoardCatalogRequest, webapi.GetBoardCatalogResponse](
+			httpClient,
+			baseURL+DesignViewServiceGetBoardCatalogProcedure,
+			connect.WithSchema(designViewServiceMethods.ByName("GetBoardCatalog")),
+			connect.WithClientOptions(opts...),
+		),
+		getBoardLayers: connect.NewClient[webapi.GetBoardLayersRequest, webapi.GetBoardLayersResponse](
+			httpClient,
+			baseURL+DesignViewServiceGetBoardLayersProcedure,
+			connect.WithSchema(designViewServiceMethods.ByName("GetBoardLayers")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 		getLayoutReport: connect.NewClient[webapi.GetLayoutReportRequest, webapi.GetLayoutReportResponse](
 			httpClient,
 			baseURL+DesignViewServiceGetLayoutReportProcedure,
@@ -232,6 +263,8 @@ type designViewServiceClient struct {
 	getSummary       *connect.Client[webapi.GetSummaryRequest, webapi.GetSummaryResponse]
 	getSheet         *connect.Client[webapi.GetSheetRequest, webapi.GetSheetResponse]
 	highlightSheet   *connect.Client[webapi.HighlightSheetRequest, webapi.HighlightSheetResponse]
+	getBoardCatalog  *connect.Client[webapi.GetBoardCatalogRequest, webapi.GetBoardCatalogResponse]
+	getBoardLayers   *connect.Client[webapi.GetBoardLayersRequest, webapi.GetBoardLayersResponse]
 	getLayoutReport  *connect.Client[webapi.GetLayoutReportRequest, webapi.GetLayoutReportResponse]
 	getBoardGeometry *connect.Client[webapi.GetBoardGeometryRequest, webapi.GetBoardGeometryResponse]
 	getBoardMeshes   *connect.Client[webapi.GetBoardMeshesRequest, webapi.GetBoardMeshesResponse]
@@ -255,6 +288,16 @@ func (c *designViewServiceClient) GetSheet(ctx context.Context, req *connect.Req
 // HighlightSheet calls agni.v1.webapi.DesignViewService.HighlightSheet.
 func (c *designViewServiceClient) HighlightSheet(ctx context.Context, req *connect.Request[webapi.HighlightSheetRequest]) (*connect.Response[webapi.HighlightSheetResponse], error) {
 	return c.highlightSheet.CallUnary(ctx, req)
+}
+
+// GetBoardCatalog calls agni.v1.webapi.DesignViewService.GetBoardCatalog.
+func (c *designViewServiceClient) GetBoardCatalog(ctx context.Context, req *connect.Request[webapi.GetBoardCatalogRequest]) (*connect.Response[webapi.GetBoardCatalogResponse], error) {
+	return c.getBoardCatalog.CallUnary(ctx, req)
+}
+
+// GetBoardLayers calls agni.v1.webapi.DesignViewService.GetBoardLayers.
+func (c *designViewServiceClient) GetBoardLayers(ctx context.Context, req *connect.Request[webapi.GetBoardLayersRequest]) (*connect.Response[webapi.GetBoardLayersResponse], error) {
+	return c.getBoardLayers.CallUnary(ctx, req)
 }
 
 // GetLayoutReport calls agni.v1.webapi.DesignViewService.GetLayoutReport.
@@ -317,6 +360,18 @@ type DesignViewServiceHandler interface {
 	// sheet/layout/symbols must match the GetSheet call that produced the base render. Then the
 	// two layers describe the same geometry.
 	HighlightSheet(context.Context, *connect.Request[webapi.HighlightSheetRequest]) (*connect.Response[webapi.HighlightSheetResponse], error)
+	// GetBoardCatalog answers a board's layer rows and its layers_key, the name of its packed layers'
+	// content (agni issue 2044). It is small, about 1 KB on Jetson, so it is asked on every open, and
+	// the key it returns lets GetBoardLayers be cached.
+	GetBoardCatalog(context.Context, *connect.Request[webapi.GetBoardCatalogRequest]) (*connect.Response[webapi.GetBoardCatalogResponse], error)
+	// GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
+	// request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
+	// make the same request on every open, and Connect sends it as an HTTP GET. The server marks a
+	// matching answer immutable, so a browser keeps it and a reload reads it from the browser's cache.
+	// The snapshot to build from comes in the Agni-Snapshot header, which is not part of the URL. A
+	// key that no longer matches that snapshot's board, as after an edit, answers FAILED_PRECONDITION,
+	// and the client asks GetBoardCatalog again.
+	GetBoardLayers(context.Context, *connect.Request[webapi.GetBoardLayersRequest]) (*connect.Response[webapi.GetBoardLayersResponse], error)
 	// GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
 	// device class, and says whether the node is a glyph, the generic box, the design's own symbol,
 	// or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -401,6 +456,19 @@ func NewDesignViewServiceHandler(svc DesignViewServiceHandler, opts ...connect.H
 		connect.WithSchema(designViewServiceMethods.ByName("HighlightSheet")),
 		connect.WithHandlerOptions(opts...),
 	)
+	designViewServiceGetBoardCatalogHandler := connect.NewUnaryHandler(
+		DesignViewServiceGetBoardCatalogProcedure,
+		svc.GetBoardCatalog,
+		connect.WithSchema(designViewServiceMethods.ByName("GetBoardCatalog")),
+		connect.WithHandlerOptions(opts...),
+	)
+	designViewServiceGetBoardLayersHandler := connect.NewUnaryHandler(
+		DesignViewServiceGetBoardLayersProcedure,
+		svc.GetBoardLayers,
+		connect.WithSchema(designViewServiceMethods.ByName("GetBoardLayers")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	designViewServiceGetLayoutReportHandler := connect.NewUnaryHandler(
 		DesignViewServiceGetLayoutReportProcedure,
 		svc.GetLayoutReport,
@@ -457,6 +525,10 @@ func NewDesignViewServiceHandler(svc DesignViewServiceHandler, opts ...connect.H
 			designViewServiceGetSheetHandler.ServeHTTP(w, r)
 		case DesignViewServiceHighlightSheetProcedure:
 			designViewServiceHighlightSheetHandler.ServeHTTP(w, r)
+		case DesignViewServiceGetBoardCatalogProcedure:
+			designViewServiceGetBoardCatalogHandler.ServeHTTP(w, r)
+		case DesignViewServiceGetBoardLayersProcedure:
+			designViewServiceGetBoardLayersHandler.ServeHTTP(w, r)
 		case DesignViewServiceGetLayoutReportProcedure:
 			designViewServiceGetLayoutReportHandler.ServeHTTP(w, r)
 		case DesignViewServiceGetBoardGeometryProcedure:
@@ -492,6 +564,14 @@ func (UnimplementedDesignViewServiceHandler) GetSheet(context.Context, *connect.
 
 func (UnimplementedDesignViewServiceHandler) HighlightSheet(context.Context, *connect.Request[webapi.HighlightSheetRequest]) (*connect.Response[webapi.HighlightSheetResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.HighlightSheet is not implemented"))
+}
+
+func (UnimplementedDesignViewServiceHandler) GetBoardCatalog(context.Context, *connect.Request[webapi.GetBoardCatalogRequest]) (*connect.Response[webapi.GetBoardCatalogResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.GetBoardCatalog is not implemented"))
+}
+
+func (UnimplementedDesignViewServiceHandler) GetBoardLayers(context.Context, *connect.Request[webapi.GetBoardLayersRequest]) (*connect.Response[webapi.GetBoardLayersResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.GetBoardLayers is not implemented"))
 }
 
 func (UnimplementedDesignViewServiceHandler) GetLayoutReport(context.Context, *connect.Request[webapi.GetLayoutReportRequest]) (*connect.Response[webapi.GetLayoutReportResponse], error) {

@@ -30,6 +30,7 @@ private static final long serialVersionUID = 0L;
   private GetSheetResponse() {
     boardLayers_ = java.util.Collections.emptyList();
     layerSheets_ = java.util.Collections.emptyList();
+    layersKey_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -369,6 +370,55 @@ private static final long serialVersionUID = 0L;
     return layerSheets_.get(index);
   }
 
+  public static final int LAYERS_KEY_FIELD_NUMBER = 6;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object layersKey_ = "";
+  /**
+   * <pre>
+   * layers_key names the content of layer_sheets, as GetBoardCatalog's does, on the board's kept
+   * layers (agni issue 2044). It is unset otherwise.
+   * </pre>
+   *
+   * <code>string layers_key = 6 [json_name = "layersKey"];</code>
+   * @return The layersKey.
+   */
+  @java.lang.Override
+  public java.lang.String getLayersKey() {
+    java.lang.Object ref = layersKey_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      layersKey_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * layers_key names the content of layer_sheets, as GetBoardCatalog's does, on the board's kept
+   * layers (agni issue 2044). It is unset otherwise.
+   * </pre>
+   *
+   * <code>string layers_key = 6 [json_name = "layersKey"];</code>
+   * @return The bytes for layersKey.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getLayersKeyBytes() {
+    java.lang.Object ref = layersKey_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      layersKey_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -397,6 +447,9 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < layerSheets_.size(); i++) {
       output.writeMessage(5, layerSheets_.get(i));
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(layersKey_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 6, layersKey_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -431,6 +484,9 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(layersKey_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(6, layersKey_);
+    }
     return size;
   }
   @java.lang.Override
@@ -464,6 +520,8 @@ private static final long serialVersionUID = 0L;
     }
     if (!getLayerSheetsList()
         .equals(other.getLayerSheetsList())) return false;
+    if (!getLayersKey()
+        .equals(other.getLayersKey())) return false;
     if (!getContentCase().equals(other.getContentCase())) return false;
     switch (contentCase_) {
       case 1:
@@ -500,6 +558,8 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + LAYER_SHEETS_FIELD_NUMBER;
       hash = (53 * hash) + getLayerSheetsList().hashCode();
     }
+    hash = (37 * hash) + LAYERS_KEY_FIELD_NUMBER;
+    hash = (53 * hash) + getLayersKey().hashCode();
     switch (contentCase_) {
       case 1:
         hash = (37 * hash) + PACKED_FIELD_NUMBER;
@@ -673,6 +733,7 @@ private static final long serialVersionUID = 0L;
         layerSheetsBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000010);
+      layersKey_ = "";
       contentCase_ = 0;
       content_ = null;
       return this;
@@ -737,6 +798,9 @@ private static final long serialVersionUID = 0L;
             ? boardStack_
             : boardStackBuilder_.build();
         to_bitField0_ |= 0x00000001;
+      }
+      if (((from_bitField0_ & 0x00000020) != 0)) {
+        result.layersKey_ = layersKey_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -816,6 +880,11 @@ private static final long serialVersionUID = 0L;
             layerSheetsBuilder_.addAllMessages(other.layerSheets_);
           }
         }
+      }
+      if (!other.getLayersKey().isEmpty()) {
+        layersKey_ = other.layersKey_;
+        bitField0_ |= 0x00000020;
+        onChanged();
       }
       switch (other.getContentCase()) {
         case PACKED: {
@@ -901,6 +970,11 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 42
+            case 50: {
+              layersKey_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000020;
+              break;
+            } // case 50
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2032,6 +2106,103 @@ private static final long serialVersionUID = 0L;
         layerSheets_ = null;
       }
       return layerSheetsBuilder_;
+    }
+
+    private java.lang.Object layersKey_ = "";
+    /**
+     * <pre>
+     * layers_key names the content of layer_sheets, as GetBoardCatalog's does, on the board's kept
+     * layers (agni issue 2044). It is unset otherwise.
+     * </pre>
+     *
+     * <code>string layers_key = 6 [json_name = "layersKey"];</code>
+     * @return The layersKey.
+     */
+    public java.lang.String getLayersKey() {
+      java.lang.Object ref = layersKey_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        layersKey_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * layers_key names the content of layer_sheets, as GetBoardCatalog's does, on the board's kept
+     * layers (agni issue 2044). It is unset otherwise.
+     * </pre>
+     *
+     * <code>string layers_key = 6 [json_name = "layersKey"];</code>
+     * @return The bytes for layersKey.
+     */
+    public com.google.protobuf.ByteString
+        getLayersKeyBytes() {
+      java.lang.Object ref = layersKey_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        layersKey_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * layers_key names the content of layer_sheets, as GetBoardCatalog's does, on the board's kept
+     * layers (agni issue 2044). It is unset otherwise.
+     * </pre>
+     *
+     * <code>string layers_key = 6 [json_name = "layersKey"];</code>
+     * @param value The layersKey to set.
+     * @return This builder for chaining.
+     */
+    public Builder setLayersKey(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      layersKey_ = value;
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * layers_key names the content of layer_sheets, as GetBoardCatalog's does, on the board's kept
+     * layers (agni issue 2044). It is unset otherwise.
+     * </pre>
+     *
+     * <code>string layers_key = 6 [json_name = "layersKey"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearLayersKey() {
+      layersKey_ = getDefaultInstance().getLayersKey();
+      bitField0_ = (bitField0_ & ~0x00000020);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * layers_key names the content of layer_sheets, as GetBoardCatalog's does, on the board's kept
+     * layers (agni issue 2044). It is unset otherwise.
+     * </pre>
+     *
+     * <code>string layers_key = 6 [json_name = "layersKey"];</code>
+     * @param value The bytes for layersKey to set.
+     * @return This builder for chaining.
+     */
+    public Builder setLayersKeyBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      layersKey_ = value;
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.GetSheetResponse)

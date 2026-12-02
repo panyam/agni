@@ -26,11 +26,15 @@ import { pageBoard, pageDesign, pageFlattens } from "./router.js";
 // When engineFetch is set, it answers every client's requests in place of the network. The
 // in-browser engine uses it to serve the same clients `agni serve` does (agni issue 178).
 let engineFetch: typeof globalThis.fetch | undefined;
+// engineGets says engineFetch sends a GET on to the network, so a method with no side effects may go
+// as one (agni issue 2044). The server engine's wrapper does. The browser engine's worker takes POSTs.
+let engineGets = false;
 
 // useEngineFetch routes every client created after it through f. Call it before the page builds its
-// clients.
-export function useEngineFetch(f: typeof globalThis.fetch): void {
+// clients. httpGet says f passes a GET on to the network unchanged.
+export function useEngineFetch(f: typeof globalThis.fetch, opts: { httpGet?: boolean } = {}): void {
   engineFetch = f;
+  engineGets = opts.httpGet ?? false;
 }
 
 // timingMode returns the page address's ?timing value. It is "" when absent. "explain" asks for
@@ -92,8 +96,11 @@ export function newTransport(baseUrl = "/", recover = true) {
   if (recover) interceptors.push(recoveringInterceptor(() => registry));
   // Binary Connect (agni issue 1502). A board's packed geometry is mostly an int32 blob, which JSON
   // sends as base64 and decodes twice. A page-side reader of request bodies goes through wirecodec.ts.
-  if (engineFetch) return createConnectTransport({ baseUrl: new URL(baseUrl, location.href).href, fetch: engineFetch, interceptors, useBinaryFormat: true });
-  return createConnectTransport({ baseUrl, interceptors, useBinaryFormat: true });
+  // A method with no side effects goes as an HTTP GET, which a browser may cache. GetBoardLayers marks
+  // its answer immutable, so a reload reads a board's layers from the cache (agni issue 2044). The
+  // browser engine's worker keeps its own store, so its requests stay POSTs.
+  if (engineFetch) return createConnectTransport({ baseUrl: new URL(baseUrl, location.href).href, fetch: engineFetch, interceptors, useBinaryFormat: true, useHttpGet: engineGets });
+  return createConnectTransport({ baseUrl, interceptors, useBinaryFormat: true, useHttpGet: true });
 }
 
 let registry: SnapshotRegistry | undefined;
@@ -189,3 +196,7 @@ export function tableClient(baseUrl?: string): Client<typeof TableService> {
 export function reviewClient(baseUrl?: string): Client<typeof ReviewService> {
   return createClient(ReviewService, newTransport(baseUrl));
 }
+
+// SNAPSHOT_HEADER carries GetBoardLayers' snapshot (internal/server.SnapshotHeader, agni issue 2044).
+// A header is not part of a GET's URL, so the same layers make the same URL on every open.
+export const SNAPSHOT_HEADER = "Agni-Snapshot";

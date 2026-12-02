@@ -78,7 +78,9 @@ function harness() {
   }));
   // Two mock clients mirror the WS9-026 service split, with rendering RPCs on the design client,
   // rules/findings/expectations on the checks client.
-  const client = { getSummary, getSheet, getLayoutReport, highlightSheet } as any;
+  const getBoardCatalog = vi.fn(async (_req?: unknown) => ({ boardLayers: [] as unknown[], layersKey: "k" }));
+  const getBoardLayers = vi.fn(async (_req?: unknown, _opts?: unknown) => ({ layerSheets: [] as unknown[] }));
+  const client = { getSummary, getSheet, getLayoutReport, highlightSheet, getBoardCatalog, getBoardLayers } as any;
   // readBoard answers like an engine that persisted the board; the open never waits on it.
   const fake = fakeSnapshots();
   const readBoard = vi.fn(fake.readBoard);
@@ -159,7 +161,7 @@ function harness() {
     // port being present changes nothing else.
     conventionBar: { setState: vi.fn() },
   }, { runQuery, runQueries, listQuerySets, listRelations } as any, undefined, undefined, undefined, snaps);
-  return { presenter, runQuery, runQueries, listQuerySets, listRelations, onUndrawnNote, onStaleLinkNote, onHierarchyNote, onDrawingNote, getSummary, getSheet, checkDesign, readBoard, listRules, getLayoutReport, highlightSheet, getExpectations, canvas, query, navA, navB, render, onControls, onSummary, onFindings, onExpectCaption, onRules, onReport, onLocation, onOverview, onCompare, onShowPanel, onCloseSheetViews };
+  return { presenter, runQuery, runQueries, listQuerySets, listRelations, onUndrawnNote, onStaleLinkNote, onHierarchyNote, onDrawingNote, getSummary, getSheet, getBoardCatalog, getBoardLayers, checkDesign, readBoard, listRules, getLayoutReport, highlightSheet, getExpectations, canvas, query, navA, navB, render, onControls, onSummary, onFindings, onExpectCaption, onRules, onReport, onLocation, onOverview, onCompare, onShowPanel, onCloseSheetViews };
 }
 
 // openAndCheck opens a file and then runs the on-demand checks, the two-step the app does when the
@@ -1445,7 +1447,7 @@ describe("board layer visibility (agni 1351)", () => {
 
 // A board drawn in WebGL comes one layer at a time (agni issues 2010 and 2016). One answer holds the
 // rows and the layers the view shows first, and a row shown later fetches its layer then.
-describe("a board's layers on demand (agni 2010)", () => {
+describe("a board's layers on demand (agni 2010, 2044)", () => {
   const rows = [
     { name: "F.Cu", kind: "copper", side: "front", color: "#c83434", svgSelector: '[data-layer="F.Cu"]', groups: [6] },
     { name: "B.Cu", kind: "copper", side: "back", color: "#3050c8", svgSelector: '[data-layer="B.Cu"]', groups: [7] },
@@ -1461,56 +1463,57 @@ describe("a board's layers on demand (agni 2010)", () => {
     return create(PackedSheetSchema, { sheetId: "board", layer, originX: BigInt(start), originY: 0n, vertices: new Uint8Array(8), primitives: records, runs: [create(PackedRunSchema, { start, count: 1 })] });
   };
   const order = ["(other)", "F.Cu", "B.Cu", "Edge", "F.Fab"];
-  type BoardReq = { sheet?: string; layersOnly?: boolean; layers?: string[]; firstLayers?: { chosen: boolean; hidden: string[] } };
-  function layeredHarness() {
+  type LayersReq = { layersKey: string; layers: string[]; stack: boolean };
+  function layeredHarness(keys: string[] = ["k1"]) {
     const h = harness();
     h.getSummary.mockImplementation(async (req: { layout?: string }) => ({
       name: "B", layout: req.layout || "grid", sourceFormat: "kicad", componentCount: 0, netCount: 0,
       sheets: [{ id: "graph", name: "netlist graph" }, { id: "board", name: "Board" }],
       nativeAvailable: false, availableLayouts: ["grid"],
     }));
-    h.getSheet.mockImplementation((async (req: BoardReq) => {
-      if (req.sheet !== "board") return { content: { case: "packed", value: { sheetId: "graph" } } };
-      if (req.layersOnly) return { content: { case: undefined }, boardLayers: rows };
-      if (req.firstLayers) {
-        // render.FirstChunks' rule, as the server answers it.
-        const f = req.firstLayers;
-        const shown = rows.filter((r) => r.kind !== "pours" && r.kind !== "zones" && (f.chosen ? !f.hidden.includes(r.name) : !r.hiddenByDefault));
-        return { content: { case: undefined }, boardLayers: rows, layerSheets: shown.map((r) => chunk(r.name, order.indexOf(r.name))) };
-      }
-      if (req.layers?.length) return { content: { case: undefined }, boardLayers: [], layerSheets: req.layers.filter((l) => l !== "(other)").map((l) => chunk(l, order.indexOf(l))) };
-      return { content: { case: "packed", value: { sheetId: "board" } }, boardLayers: rows };
+    h.getSheet.mockImplementation((async (req: { sheet?: string }) =>
+      req.sheet === "board" ? { content: { case: "svg", value: "<svg/>" }, boardLayers: rows } : { content: { case: "packed", value: { sheetId: "graph" } } }) as never);
+    // The catalog answers the next key each time it is asked, and the layers refuse any other key.
+    let asked = 0;
+    let key = keys[0];
+    h.getBoardCatalog.mockImplementation((async () => {
+      key = keys[Math.min(asked++, keys.length - 1)];
+      return { boardLayers: rows, layersKey: key };
+    }) as never);
+    h.getBoardLayers.mockImplementation((async (req: LayersReq) => {
+      if (req.layersKey !== key) throw new ConnectError("stale", Code.FailedPrecondition);
+      return { layerSheets: req.layers.filter((l) => l !== "(other)").map((l) => chunk(l, order.indexOf(l))), boardStack: req.stack ? { rows: [] } : undefined };
     }) as never);
     return h;
   }
-  const boardCalls = (h: ReturnType<typeof harness>) => h.getSheet.mock.calls.map((c) => c[0] as BoardReq).filter((r) => r.sheet === "board");
+  const layerCalls = (h: ReturnType<typeof harness>) => h.getBoardLayers.mock.calls.map((c) => c[0] as unknown as LayersReq);
   const drawnLines = (h: ReturnType<typeof harness>) => {
     const calls = (h.canvas.showSheet as ReturnType<typeof vi.fn>).mock.calls;
     return calls[calls.length - 1][0].primitives.byteLength / 12;
   };
 
-  it("opens the board in one answer holding the rows and the layers the view shows", async () => {
+  it("opens the board from the catalog and one request for the shown layers by their key", async () => {
     const h = layeredHarness();
     await h.presenter.openFile("m", "x.kicad_pcb");
     await h.presenter.setMode("webgl");
     await h.presenter.showSheet("board");
-    const calls = boardCalls(h);
-    expect(calls).toHaveLength(1);
-    expect(calls[0].firstLayers).toEqual({ chosen: false, hidden: [] });
+    expect(h.getBoardCatalog).toHaveBeenCalledTimes(1);
+    expect(layerCalls(h)).toEqual([{ layersKey: "k1", layers: ["(other)", "F.Cu", "B.Cu", "Edge"], stack: true }]);
+    // The snapshot rides in a header, so the request's URL names the content alone.
+    const opts = h.getBoardLayers.mock.calls[0][1] as unknown as { headers: Record<string, string> };
+    expect(Object.keys(opts.headers)).toEqual(["Agni-Snapshot"]);
+    expect(h.getSheet.mock.calls.filter((c) => (c[0] as { sheet?: string }).sheet === "board")).toEqual([]);
     expect(drawnLines(h)).toBe(3);
     expect(h.render.setBoardLayers).toHaveBeenLastCalledWith(rows, new Set(["F.Fab"]));
   });
 
   it("opens with the reader's kept choice", async () => {
     const h = layeredHarness();
-    const store = { load: vi.fn(() => ["B.Cu"]), save: vi.fn() };
-    h.presenter.layerStore = store;
+    h.presenter.layerStore = { load: vi.fn(() => ["B.Cu"]), save: vi.fn() };
     await h.presenter.openFile("m", "x.kicad_pcb");
     await h.presenter.setMode("webgl");
     await h.presenter.showSheet("board");
-    const calls = boardCalls(h);
-    expect(calls).toHaveLength(1);
-    expect(calls[0].firstLayers).toEqual({ chosen: true, hidden: ["B.Cu"] });
+    expect(layerCalls(h).map((c) => c.layers)).toEqual([["(other)", "F.Cu", "Edge", "F.Fab"]]);
     expect(drawnLines(h)).toBe(3);
   });
 
@@ -1522,17 +1525,17 @@ describe("a board's layers on demand (agni 2010)", () => {
     (h.render.setView as ReturnType<typeof vi.fn>).mockClear();
     h.presenter.toggleBoardLayer("F.Fab");
     await vi.waitFor(() => expect(drawnLines(h)).toBe(4));
-    const all = boardCalls(h);
-    expect(all[all.length - 1].layers).toEqual(["F.Fab"]);
+    const all = layerCalls(h);
+    expect(all[all.length - 1]).toEqual({ layersKey: "k1", layers: ["F.Fab"], stack: false });
     const shows = (h.canvas.showSheet as ReturnType<typeof vi.fn>).mock.calls;
     expect(shows[shows.length - 1][1]).toEqual({ keepStack: true });
     expect(h.render.setView).toHaveBeenCalledWith("webgl", "view-webgl");
     // Hiding and showing it again asks for nothing more.
-    const asked = boardCalls(h).length;
+    const asked = layerCalls(h).length;
     h.presenter.toggleBoardLayer("F.Fab");
     h.presenter.toggleBoardLayer("F.Fab");
     await Promise.resolve();
-    expect(boardCalls(h).length).toBe(asked);
+    expect(layerCalls(h).length).toBe(asked);
   });
 
   it("draws a sheet view's board from the canvas's chunks, fetching only the layers the canvas hid", async () => {
@@ -1540,16 +1543,16 @@ describe("a board's layers on demand (agni 2010)", () => {
     await h.presenter.openFile("m", "x.kicad_pcb");
     await h.presenter.setMode("webgl");
     await h.presenter.showSheet("board");
-    const before = boardCalls(h).length;
+    const before = layerCalls(h).length;
     const view = await h.presenter.boardForView();
-    const after = boardCalls(h);
+    const after = layerCalls(h);
     expect(after.length).toBe(before + 1);
     expect(after[after.length - 1].layers).toEqual(["F.Fab"]);
     expect(view.packed.primitives.byteLength / 12).toBe(4);
     expect(view.boardLayers).toBe(rows);
     // A second view asks for nothing.
     await h.presenter.boardForView();
-    expect(boardCalls(h).length).toBe(before + 1);
+    expect(layerCalls(h).length).toBe(before + 1);
   });
 
   it("opens the canvas's board from the chunks a sheet view fetched", async () => {
@@ -1557,13 +1560,26 @@ describe("a board's layers on demand (agni 2010)", () => {
     await h.presenter.openFile("m", "x.kicad_pcb");
     await h.presenter.setMode("webgl");
     await h.presenter.boardForView();
-    const calls = boardCalls(h);
-    expect(calls).toHaveLength(1);
-    expect(calls[0].firstLayers).toEqual({ chosen: true, hidden: [] });
+    expect(layerCalls(h)).toEqual([{ layersKey: "k1", layers: ["(other)", "F.Cu", "B.Cu", "Edge", "F.Fab"], stack: true }]);
     await h.presenter.showSheet("board");
-    expect(boardCalls(h)).toHaveLength(1);
+    expect(layerCalls(h)).toHaveLength(1);
+    expect(h.getBoardCatalog).toHaveBeenCalledTimes(1);
     expect(drawnLines(h)).toBe(4);
     expect(h.render.setBoardLayers).toHaveBeenLastCalledWith(rows, new Set(["F.Fab"]));
+  });
+
+  it("asks the catalog again when the board's key changed, and fetches the layers under the new key", async () => {
+    const h = layeredHarness(["k1", "k2"]);
+    await h.presenter.openFile("m", "x.kicad_pcb");
+    await h.presenter.setMode("webgl");
+    await h.presenter.showSheet("board");
+    // The catalog's next answer names a new key, as after an edit, so the next request is refused.
+    await h.getBoardCatalog();
+    h.presenter.toggleBoardLayer("F.Fab");
+    await vi.waitFor(() => expect(layerCalls(h).some((c) => c.layersKey === "k2")).toBe(true));
+    const last = layerCalls(h)[layerCalls(h).length - 1];
+    expect(last).toEqual({ layersKey: "k2", layers: ["(other)", "F.Cu", "B.Cu", "Edge", "F.Fab"], stack: true });
+    await vi.waitFor(() => expect(drawnLines(h)).toBe(4));
   });
 
   it("asks for the whole board in SVG", async () => {
@@ -1571,10 +1587,8 @@ describe("a board's layers on demand (agni 2010)", () => {
     await h.presenter.openFile("m", "x.kicad_pcb");
     await h.presenter.setMode("svg");
     await h.presenter.showSheet("board");
-    const calls = boardCalls(h);
-    expect(calls).toHaveLength(1);
-    expect(calls[0].firstLayers).toBeUndefined();
-    expect(calls[0].layers ?? []).toEqual([]);
+    expect(h.getBoardCatalog).not.toHaveBeenCalled();
+    expect(h.getBoardLayers).not.toHaveBeenCalled();
   });
 });
 

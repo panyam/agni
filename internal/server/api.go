@@ -1,7 +1,9 @@
 package server
 
 import (
+	"compress/gzip"
 	"context"
+	"io"
 	"net/http"
 	"strings"
 
@@ -56,7 +58,10 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 		paths = append(paths, p)
 	}
 	// Timing wraps every handler, outermost, so a request's total includes the budget's own work.
-	timed := connect.WithInterceptors(append([]connect.Interceptor{a.Timing.Interceptor(), refreshedHeader()}, a.Hooks...)...)
+	timed := connect.WithHandlerOptions(
+		connect.WithInterceptors(append([]connect.Interceptor{a.Timing.Interceptor(), refreshedHeader()}, a.Hooks...)...),
+		fastGzip(),
+	)
 	queried := append([]connect.HandlerOption{timed}, queryOpts...)
 	// A service the host left nil answers UNIMPLEMENTED, rather than a wrapper calling a nil service
 	// and panicking in the handler (agni issue 1753).
@@ -78,7 +83,8 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 	add(pick(a.DesignView == nil, func() (string, http.Handler) {
 		return webapiconnect.NewDesignViewServiceHandler(webapiconnect.UnimplementedDesignViewServiceHandler{}, timed)
 	}, func() (string, http.Handler) {
-		return webapiconnect.NewDesignViewServiceHandler(NewDesignView(a.DesignView), timed)
+		p, h := webapiconnect.NewDesignViewServiceHandler(NewDesignView(a.DesignView), timed)
+		return p, newImmutableCache(immutableCacheBytes).wrap(h)
 	}))
 	design := a.Design
 	if design == nil {
@@ -155,4 +161,16 @@ func pick(nilService bool, none, some func() (string, http.Handler)) (string, ht
 		return none()
 	}
 	return some()
+}
+
+// fastGzip compresses answers at gzip's fastest level (agni issue 2044). Connect's default level took
+// 71 ms on Jetson's 7.6 MB board answer and level 1 took 38 ms, for 3.1 MB against 2.6 MB. Level 1
+// drew Jetson's reload sooner at every network speed measured, from a local socket to 50 Mbps.
+func fastGzip() connect.HandlerOption {
+	return connect.WithCompression("gzip",
+		func() connect.Decompressor { return &gzip.Reader{} },
+		func() connect.Compressor {
+			w, _ := gzip.NewWriterLevel(io.Discard, gzip.BestSpeed)
+			return w
+		})
 }

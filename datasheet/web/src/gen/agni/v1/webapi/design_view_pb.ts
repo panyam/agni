@@ -22,7 +22,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/design_view.proto.
  */
 export const file_agni_v1_webapi_design_view: GenFile = /*@__PURE__*/
-  fileDesc("CiBhZ25pL3YxL3dlYmFwaS9kZXNpZ25fdmlldy5wcm90bxIOYWduaS52MS53ZWJhcGkiNwoIU2hlZXRSZWYSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIRCglwYXJlbnRfaWQYAyABKAkingEKEUdldFN1bW1hcnlSZXF1ZXN0EhAKCHNuYXBzaG90GAcgASgJEg4KBmxheW91dBgBIAEoCRItCglyZWFkX21hc2sYBCABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrEgwKBG5ldHMYBSADKAkSDwoHcmVmX2RlcxgGIAMoCUoECAIQA0oECAMQBFIDdXJpUghhc19uYW1lZCLIAwoSR2V0U3VtbWFyeVJlc3BvbnNlEgwKBG5hbWUYASABKAkSFQoNc291cmNlX2Zvcm1hdBgCIAEoCRIXCg9jb21wb25lbnRfY291bnQYAyABKAUSEQoJbmV0X2NvdW50GAQgASgFEi8KB3VuZHJhd24YCSADKAsyHi5hZ25pLnYxLmdlb20uVW5kcmF3blBsYWNlbWVudBIOCgZsYXlvdXQYBSABKAkSKAoGc2hlZXRzGAYgAygLMhguYWduaS52MS53ZWJhcGkuU2hlZXRSZWYSGAoQbmF0aXZlX2F2YWlsYWJsZRgHIAEoCBIZChFhdmFpbGFibGVfbGF5b3V0cxgIIAMoCRIUCgxjb250ZW50X2hhc2gYCiABKAkSPQoUdW5leHBhbmRlZF9oaWVyYXJjaHkYCyADKAsyHy5hZ25pLnYxLmlyLlVuZXhwYW5kZWRIaWVyYXJjaHkSIgoGZGVzaWduGAwgASgLMhIuYWduaS52MS5pci5EZXNpZ24SFgoOaGllcmFyY2h5X25vdGUYDSABKAkSFAoMZHJhd2luZ19ub3RlGA4gASgJEhoKEmZsYXR0ZW5fcmVhZHNfbW9yZRgPIAEoCCKRAgoPR2V0U2hlZXRSZXF1ZXN0EhAKCHNuYXBzaG90GAcgASgJEg0KBXNoZWV0GAEgASgJEg4KBmxheW91dBgCIAEoCRIrCgZmb3JtYXQYAyABKA4yGy5hZ25pLnYxLndlYmFwaS5TaGVldEZvcm1hdBItCgdzeW1ib2xzGAQgASgOMhwuYWduaS52MS53ZWJhcGkuU3ltYm9sU291cmNlEg4KBmxheWVycxgIIAMoCRITCgtsYXllcnNfb25seRgJIAEoCBIxCgxmaXJzdF9sYXllcnMYCiABKAsyGy5hZ25pLnYxLndlYmFwaS5GaXJzdExheWVyc0oECAUQBkoECAYQB1IDdXJpUghhc19uYW1lZCItCgtGaXJzdExheWVycxIOCgZjaG9zZW4YASABKAgSDgoGaGlkZGVuGAIgAygJIvABChBHZXRTaGVldFJlc3BvbnNlEisKBnBhY2tlZBgBIAEoCzIZLmFnbmkudjEuZ2VvbS5QYWNrZWRTaGVldEgAEg0KA3N2ZxgCIAEoCUgAEjEKDGJvYXJkX2xheWVycxgDIAMoCzIbLmFnbmkudjEuZ2VvbS5Cb2FyZExheWVyUm93EjEKC2JvYXJkX3N0YWNrGAQgASgLMhwuYWduaS52MS5nZW9tLkJvYXJkU3RhY2tWaWV3Ei8KDGxheWVyX3NoZWV0cxgFIAMoCzIZLmFnbmkudjEuZ2VvbS5QYWNrZWRTaGVldEIJCgdjb250ZW50IvsBChVIaWdobGlnaHRTaGVldFJlcXVlc3QSEAoIc25hcHNob3QYCCABKAkSDQoFc2hlZXQYASABKAkSDgoGbGF5b3V0GAIgASgJEi0KB3N5bWJvbHMYAyABKA4yHC5hZ25pLnYxLndlYmFwaS5TeW1ib2xTb3VyY2USKwoGZm9ybWF0GAQgASgOMhsuYWduaS52MS53ZWJhcGkuU2hlZXRGb3JtYXQSKgoFc3BlY3MYBSADKAsyGy5hZ25pLnYxLmdlb20uSGlnaGxpZ2h0U3BlYxIOCgZsYXllcnMYCSADKAlKBAgGEAdKBAgHEAhSA3VyaVIIYXNfbmFtZWQinAEKFkhpZ2hsaWdodFNoZWV0UmVzcG9uc2USLwoGcGFja2VkGAEgASgLMh0uYWduaS52MS5nZW9tLlBhY2tlZEhpZ2hsaWdodEgAEg0KA3N2ZxgCIAEoCUgAEjcKEGxheWVyX2hpZ2hsaWdodHMYAyADKAsyHS5hZ25pLnYxLmdlb20uUGFja2VkSGlnaGxpZ2h0QgkKB2NvbnRlbnQiUgoXR2V0Qm9hcmRHZW9tZXRyeVJlcXVlc3QSEAoIc25hcHNob3QYASABKAkSEQoJbWF4X2J5dGVzGAIgASgDEhIKCnBhZ2VfdG9rZW4YAyABKAkiZwoVR2V0Qm9hcmRNZXNoZXNSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEhUKDW1heF90cmlhbmdsZXMYAiABKAMSEQoJbWF4X2J5dGVzGAMgASgDEhIKCnBhZ2VfdG9rZW4YBCABKAkivAEKFkdldEJvYXJkTWVzaGVzUmVzcG9uc2USJwoGbWVzaGVzGAEgAygLMhcuYWduaS52MS5nZW9tLk1vZGVsTWVzaBISCgpzaW1wbGlmaWVkGAIgAygJEg4KBmJsb2NrcxgDIAMoCRIpCgZ1bnJlYWQYBCADKAsyGS5hZ25pLnYxLmdlb20uVW5yZWFkTW9kZWwSEQoJdHJpYW5nbGVzGAUgASgDEhcKD25leHRfcGFnZV90b2tlbhgGIAEoCSJfChhHZXRCb2FyZEdlb21ldHJ5UmVzcG9uc2USKgoFYm9hcmQYASABKAsyGy5hZ25pLnYxLmdlb20uQm9hcmRHZW9tZXRyeRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkidAoWR2V0TGF5b3V0UmVwb3J0UmVxdWVzdBIQCghzbmFwc2hvdBgEIAEoCRItCgdzeW1ib2xzGAEgASgOMhwuYWduaS52MS53ZWJhcGkuU3ltYm9sU291cmNlSgQIAhADSgQIAxAEUgN1cmlSCGFzX25hbWVkIksKF0dldExheW91dFJlcG9ydFJlc3BvbnNlEjAKBnJlcG9ydBgBIAEoCzIgLmFnbmkudjEud2ViYXBpLkNvbnZlcnNpb25SZXBvcnQipwEKElRyYWNlRGVzaWduUmVxdWVzdBIQCghzbmFwc2hvdBgGIAEoCRIrCgRmcm9tGAIgASgLMh0uYWduaS52MS53ZWJhcGkuVHJhY2VFbmRwb2ludBIpCgJ0bxgDIAEoCzIdLmFnbmkudjEud2ViYXBpLlRyYWNlRW5kcG9pbnQSDAoEaG9wcxgEIAEoBUoECAEQAkoECAUQBlIDdXJpUghhc19uYW1lZCItCg1UcmFjZUVuZHBvaW50Eg8KB3JlZl9kZXMYASABKAkSCwoDcGluGAIgASgJImMKFFJlYWNoYWJsZVBpbnNSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEisKBGZyb20YAiABKAsyHS5hZ25pLnYxLndlYmFwaS5UcmFjZUVuZHBvaW50EgwKBGhvcHMYAyABKAUitwEKFVJlYWNoYWJsZVBpbnNSZXNwb25zZRImCgRmcm9tGAEgASgLMhguYWduaS52MS53ZWJhcGkuVHJhY2VFbmQSDgoGcmVhc29uGAIgASgJEg4KBnJhZGl1cxgDIAEoBRIqCgRwaW5zGAQgAygLMhwuYWduaS52MS53ZWJhcGkuUmVhY2hhYmxlUGluEioKBXJhaWxzGAUgAygLMhsuYWduaS52MS53ZWJhcGkuUmVhY2hlZFJhaWwiRAoMUmVhY2hhYmxlUGluEiUKA2VuZBgBIAEoCzIYLmFnbmkudjEud2ViYXBpLlRyYWNlRW5kEg0KBWRlcHRoGAIgASgFIjcKC1JlYWNoZWRSYWlsEgsKA25ldBgBIAEoCRINCgVkZXB0aBgCIAEoBRIMCgRwaW5zGAMgASgFIjsKE1RyYWNlRGVzaWduUmVzcG9uc2USJAoFdHJhY2UYASABKAsyFS5hZ25pLnYxLndlYmFwaS5UcmFjZSL7AQoFVHJhY2USJgoEZnJvbRgBIAEoCzIYLmFnbmkudjEud2ViYXBpLlRyYWNlRW5kEiQKAnRvGAIgASgLMhguYWduaS52MS53ZWJhcGkuVHJhY2VFbmQSLQoHb3V0Y29tZRgDIAEoDjIcLmFnbmkudjEud2ViYXBpLlRyYWNlT3V0Y29tZRIOCgZyZWFzb24YBCABKAkSDgoGcmFkaXVzGAUgASgFEi0KCWNyb3NzaW5ncxgGIAMoCzIaLmFnbmkudjEud2ViYXBpLlRyYWNlQ3Jvc3MSJgoEbmV0cxgHIAMoCzIYLmFnbmkudjEud2ViYXBpLlRyYWNlTmV0Im0KCFRyYWNlRW5kEi8KCGVuZHBvaW50GAEgASgLMh0uYWduaS52MS53ZWJhcGkuVHJhY2VFbmRwb2ludBIQCghwaW5fbmFtZRgCIAEoCRILCgNuZXQYAyABKAkSEQoJc2hlZXRfaWRzGAQgAygJIoMBCgpUcmFjZUNyb3NzEg8KB3JlZl9kZXMYASABKAkSDQoFY2xhc3MYAiABKAkSEQoJZW50ZXJfcGluGAMgASgJEhAKCGV4aXRfcGluGAQgASgJEhAKCGZyb21fbmV0GAUgASgJEg4KBnRvX25ldBgGIAEoCRIOCgZwYWlyZWQYByABKAgifQoIVHJhY2VOZXQSDAoEbmFtZRgBIAEoCRIoCgVzdHVicxgCIAMoCzIZLmFnbmkudjEud2ViYXBpLlRyYWNlU3R1YhIUCgxzdHVic19lbGlkZWQYAyABKAUSEAoIYnVzX2xpa2UYBCABKAgSEQoJc2hlZXRfaWRzGAUgAygJIqcBChFXYWxrRGVzaWduUmVxdWVzdBIQCghzbmFwc2hvdBgBIAEoCRIrCgRmcm9tGAIgASgLMh0uYWduaS52MS53ZWJhcGkuVHJhY2VFbmRwb2ludBIMCgRraW5kGAMgASgJEgwKBGhvcHMYBCABKAUSDwoHdGhyb3VnaBgFIAMoCRImCgRnb2FsGAYgASgLMhguYWduaS52MS53ZWJhcGkuV2Fsa0dvYWwiXQoIV2Fsa0dvYWwSDAoEa2luZBgBIAEoCRIKCgJhdBgCIAEoCRIpCgJ0bxgDIAEoCzIdLmFnbmkudjEud2ViYXBpLlRyYWNlRW5kcG9pbnQSDAoEaG9wcxgEIAEoBSLKAQoOV2Fsa0dvYWxBbnN3ZXISDAoEa2luZBgBIAEoCRIKCgJhdBgCIAEoCRIkCgJ0bxgDIAEoCzIYLmFnbmkudjEud2ViYXBpLlRyYWNlRW5kEi0KB291dGNvbWUYBCABKA4yHC5hZ25pLnYxLndlYmFwaS5UcmFjZU91dGNvbWUSDgoGcmVhc29uGAUgASgJEg4KBnJhZGl1cxgGIAEoBRIpCgZyb3V0ZXMYByADKAsyGS5hZ25pLnYxLndlYmFwaS5XYWxrUm91dGUigQEKCVdhbGtSb3V0ZRItCgljcm9zc2luZ3MYASADKAsyGi5hZ25pLnYxLndlYmFwaS5UcmFjZUNyb3NzEiYKBG5ldHMYAiADKAsyGC5hZ25pLnYxLndlYmFwaS5UcmFjZU5ldBIPCgdlbmRzX2F0GAMgASgJEgwKBG5vdGUYBCABKAkiOAoSV2Fsa0Rlc2lnblJlc3BvbnNlEiIKBHdhbGsYASABKAsyFC5hZ25pLnYxLndlYmFwaS5XYWxrIo0CCgRXYWxrEiYKBGZyb20YASABKAsyGC5hZ25pLnYxLndlYmFwaS5UcmFjZUVuZBIMCgRraW5kGAIgASgJEg4KBnJhZGl1cxgDIAEoBRIOCgZyZWFzb24YBCABKAkSJQoEbmV0cxgFIAMoCzIXLmFnbmkudjEud2ViYXBpLldhbGtOZXQSLgoIYm91bmRhcnkYBiADKAsyHC5hZ25pLnYxLndlYmFwaS5XYWxrQm91bmRhcnkSKgoGZWxpZGVkGAcgAygLMhouYWduaS52MS53ZWJhcGkuV2Fsa0VsaWRlZBIsCgRnb2FsGAggASgLMh4uYWduaS52MS53ZWJhcGkuV2Fsa0dvYWxBbnN3ZXIiqwEKB1dhbGtOZXQSCwoDaG9wGAEgASgFEiUKA25ldBgCIAEoCzIYLmFnbmkudjEud2ViYXBpLlRyYWNlTmV0EisKB2VudGVyZWQYAyABKAsyGi5hZ25pLnYxLndlYmFwaS5UcmFjZUNyb3NzEg0KBWVuZGVkGAQgASgJEjAKDGFsc29fZW50ZXJlZBgFIAMoCzIaLmFnbmkudjEud2ViYXBpLlRyYWNlQ3Jvc3MiWAoMV2Fsa0JvdW5kYXJ5Eg8KB3JlZl9kZXMYASABKAkSDQoFY2xhc3MYAiABKAkSCwoDaG9wGAMgASgFEgsKA25ldBgEIAEoCRIOCgZyZWFzb24YBSABKAkiJwoKV2Fsa0VsaWRlZBILCgNob3AYASABKAUSDAoEbmV0cxgCIAEoBSIWChRMaXN0V2Fsa0tpbmRzUmVxdWVzdCJAChVMaXN0V2Fsa0tpbmRzUmVzcG9uc2USJwoFa2luZHMYASADKAsyGC5hZ25pLnYxLndlYmFwaS5XYWxrS2luZCI4CghXYWxrS2luZBIMCgRuYW1lGAEgASgJEg0KBXRpdGxlGAIgASgJEg8KB3N1bW1hcnkYAyABKAkiOAoJVHJhY2VTdHViEg8KB3JlZl9kZXMYASABKAkSCwoDcGluGAIgASgJEg0KBWNsYXNzGAMgASgJIkcKEENvbnZlcnNpb25SZXBvcnQSMwoKY29tcG9uZW50cxgBIAMoCzIfLmFnbmkudjEud2ViYXBpLkNvbXBvbmVudFJlcG9ydCJzCg9Db21wb25lbnRSZXBvcnQSDwoHcmVmX2RlcxgBIAEoCRIOCgZzeW1ib2wYAiABKAkSFAoMZGV2aWNlX2NsYXNzGAMgASgJEgwKBGNlbGwYBCABKAkSDAoEa2luZBgFIAEoCRINCgVsYWJlbBgGIAEoCSJjChVMb2NhdGVTdWJqZWN0c1JlcXVlc3QSEAoIc25hcHNob3QYASABKAkSKQoIc3ViamVjdHMYAiADKAsyFy5hZ25pLnYxLmNoZWNrcy5TdWJqZWN0Eg0KBWJvYXJkGAMgASgIInwKFkxvY2F0ZVN1YmplY3RzUmVzcG9uc2USLwoIc3ViamVjdHMYASADKAsyHS5hZ25pLnYxLndlYmFwaS5TdWJqZWN0U2hlZXRzEjEKDGJvYXJkX2ZvbGxvdxgCIAEoCzIbLmFnbmkudjEud2ViYXBpLkJvYXJkRm9sbG93IisKC0JvYXJkRm9sbG93EgwKBHNpZGUYASABKAkSDgoGbGF5ZXJzGAIgAygJIqsBCg1TdWJqZWN0U2hlZXRzEigKB3N1YmplY3QYASABKAsyFy5hZ25pLnYxLmNoZWNrcy5TdWJqZWN0EhEKCXNoZWV0X2lkcxgCIAMoCRIzCg1sb2NhdGVfcmVhc29uGAMgASgOMhwuYWduaS52MS5jaGVja3MuTG9jYXRlUmVhc29uEhIKCmJvYXJkX3NpZGUYBCABKAkSFAoMYm9hcmRfbGF5ZXJzGAUgAygJKnMKC1NoZWV0Rm9ybWF0EhwKGFNIRUVUX0ZPUk1BVF9VTlNQRUNJRklFRBAAEhcKE1NIRUVUX0ZPUk1BVF9QQUNLRUQQARIUChBTSEVFVF9GT1JNQVRfU1ZHEAISFwoTU0hFRVRfRk9STUFUX05BVElWRRADKmIKDFN5bWJvbFNvdXJjZRIdChlTWU1CT0xfU09VUkNFX1VOU1BFQ0lGSUVEEAASFwoTU1lNQk9MX1NPVVJDRV9HTFlQSBABEhoKFlNZTUJPTF9TT1VSQ0VfRkFJVEhGVUwQAiqBAQoMVHJhY2VPdXRjb21lEh0KGVRSQUNFX09VVENPTUVfVU5TUEVDSUZJRUQQABIYChRUUkFDRV9PVVRDT01FX1JPVVRFRBABEhoKFlRSQUNFX09VVENPTUVfTk9fUk9VVEUQAhIcChhUUkFDRV9PVVRDT01FX1VOUkVTT0xWRUQQAzKOCAoRRGVzaWduVmlld1NlcnZpY2USUwoKR2V0U3VtbWFyeRIhLmFnbmkudjEud2ViYXBpLkdldFN1bW1hcnlSZXF1ZXN0GiIuYWduaS52MS53ZWJhcGkuR2V0U3VtbWFyeVJlc3BvbnNlEk0KCEdldFNoZWV0Eh8uYWduaS52MS53ZWJhcGkuR2V0U2hlZXRSZXF1ZXN0GiAuYWduaS52MS53ZWJhcGkuR2V0U2hlZXRSZXNwb25zZRJfCg5IaWdobGlnaHRTaGVldBIlLmFnbmkudjEud2ViYXBpLkhpZ2hsaWdodFNoZWV0UmVxdWVzdBomLmFnbmkudjEud2ViYXBpLkhpZ2hsaWdodFNoZWV0UmVzcG9uc2USYgoPR2V0TGF5b3V0UmVwb3J0EiYuYWduaS52MS53ZWJhcGkuR2V0TGF5b3V0UmVwb3J0UmVxdWVzdBonLmFnbmkudjEud2ViYXBpLkdldExheW91dFJlcG9ydFJlc3BvbnNlEmUKEEdldEJvYXJkR2VvbWV0cnkSJy5hZ25pLnYxLndlYmFwaS5HZXRCb2FyZEdlb21ldHJ5UmVxdWVzdBooLmFnbmkudjEud2ViYXBpLkdldEJvYXJkR2VvbWV0cnlSZXNwb25zZRJfCg5HZXRCb2FyZE1lc2hlcxIlLmFnbmkudjEud2ViYXBpLkdldEJvYXJkTWVzaGVzUmVxdWVzdBomLmFnbmkudjEud2ViYXBpLkdldEJvYXJkTWVzaGVzUmVzcG9uc2USXwoOTG9jYXRlU3ViamVjdHMSJS5hZ25pLnYxLndlYmFwaS5Mb2NhdGVTdWJqZWN0c1JlcXVlc3QaJi5hZ25pLnYxLndlYmFwaS5Mb2NhdGVTdWJqZWN0c1Jlc3BvbnNlElYKC1RyYWNlRGVzaWduEiIuYWduaS52MS53ZWJhcGkuVHJhY2VEZXNpZ25SZXF1ZXN0GiMuYWduaS52MS53ZWJhcGkuVHJhY2VEZXNpZ25SZXNwb25zZRJcCg1SZWFjaGFibGVQaW5zEiQuYWduaS52MS53ZWJhcGkuUmVhY2hhYmxlUGluc1JlcXVlc3QaJS5hZ25pLnYxLndlYmFwaS5SZWFjaGFibGVQaW5zUmVzcG9uc2USUwoKV2Fsa0Rlc2lnbhIhLmFnbmkudjEud2ViYXBpLldhbGtEZXNpZ25SZXF1ZXN0GiIuYWduaS52MS53ZWJhcGkuV2Fsa0Rlc2lnblJlc3BvbnNlElwKDUxpc3RXYWxrS2luZHMSJC5hZ25pLnYxLndlYmFwaS5MaXN0V2Fsa0tpbmRzUmVxdWVzdBolLmFnbmkudjEud2ViYXBpLkxpc3RXYWxrS2luZHNSZXNwb25zZUIuWixnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL3dlYmFwaWIGcHJvdG8z", [file_agni_v1_checks_checks, file_agni_v1_geom_geom, file_agni_v1_geom_geom_board, file_agni_v1_geom_geom_packed, file_agni_v1_ir_ir, file_google_protobuf_field_mask]);
+  fileDesc("CiBhZ25pL3YxL3dlYmFwaS9kZXNpZ25fdmlldy5wcm90bxIOYWduaS52MS53ZWJhcGkiNwoIU2hlZXRSZWYSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIRCglwYXJlbnRfaWQYAyABKAkingEKEUdldFN1bW1hcnlSZXF1ZXN0EhAKCHNuYXBzaG90GAcgASgJEg4KBmxheW91dBgBIAEoCRItCglyZWFkX21hc2sYBCABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrEgwKBG5ldHMYBSADKAkSDwoHcmVmX2RlcxgGIAMoCUoECAIQA0oECAMQBFIDdXJpUghhc19uYW1lZCLIAwoSR2V0U3VtbWFyeVJlc3BvbnNlEgwKBG5hbWUYASABKAkSFQoNc291cmNlX2Zvcm1hdBgCIAEoCRIXCg9jb21wb25lbnRfY291bnQYAyABKAUSEQoJbmV0X2NvdW50GAQgASgFEi8KB3VuZHJhd24YCSADKAsyHi5hZ25pLnYxLmdlb20uVW5kcmF3blBsYWNlbWVudBIOCgZsYXlvdXQYBSABKAkSKAoGc2hlZXRzGAYgAygLMhguYWduaS52MS53ZWJhcGkuU2hlZXRSZWYSGAoQbmF0aXZlX2F2YWlsYWJsZRgHIAEoCBIZChFhdmFpbGFibGVfbGF5b3V0cxgIIAMoCRIUCgxjb250ZW50X2hhc2gYCiABKAkSPQoUdW5leHBhbmRlZF9oaWVyYXJjaHkYCyADKAsyHy5hZ25pLnYxLmlyLlVuZXhwYW5kZWRIaWVyYXJjaHkSIgoGZGVzaWduGAwgASgLMhIuYWduaS52MS5pci5EZXNpZ24SFgoOaGllcmFyY2h5X25vdGUYDSABKAkSFAoMZHJhd2luZ19ub3RlGA4gASgJEhoKEmZsYXR0ZW5fcmVhZHNfbW9yZRgPIAEoCCKRAgoPR2V0U2hlZXRSZXF1ZXN0EhAKCHNuYXBzaG90GAcgASgJEg0KBXNoZWV0GAEgASgJEg4KBmxheW91dBgCIAEoCRIrCgZmb3JtYXQYAyABKA4yGy5hZ25pLnYxLndlYmFwaS5TaGVldEZvcm1hdBItCgdzeW1ib2xzGAQgASgOMhwuYWduaS52MS53ZWJhcGkuU3ltYm9sU291cmNlEg4KBmxheWVycxgIIAMoCRITCgtsYXllcnNfb25seRgJIAEoCBIxCgxmaXJzdF9sYXllcnMYCiABKAsyGy5hZ25pLnYxLndlYmFwaS5GaXJzdExheWVyc0oECAUQBkoECAYQB1IDdXJpUghhc19uYW1lZCItCgtGaXJzdExheWVycxIOCgZjaG9zZW4YASABKAgSDgoGaGlkZGVuGAIgAygJIoQCChBHZXRTaGVldFJlc3BvbnNlEisKBnBhY2tlZBgBIAEoCzIZLmFnbmkudjEuZ2VvbS5QYWNrZWRTaGVldEgAEg0KA3N2ZxgCIAEoCUgAEjEKDGJvYXJkX2xheWVycxgDIAMoCzIbLmFnbmkudjEuZ2VvbS5Cb2FyZExheWVyUm93EjEKC2JvYXJkX3N0YWNrGAQgASgLMhwuYWduaS52MS5nZW9tLkJvYXJkU3RhY2tWaWV3Ei8KDGxheWVyX3NoZWV0cxgFIAMoCzIZLmFnbmkudjEuZ2VvbS5QYWNrZWRTaGVldBISCgpsYXllcnNfa2V5GAYgASgJQgkKB2NvbnRlbnQiKgoWR2V0Qm9hcmRDYXRhbG9nUmVxdWVzdBIQCghzbmFwc2hvdBgBIAEoCSJgChdHZXRCb2FyZENhdGFsb2dSZXNwb25zZRIxCgxib2FyZF9sYXllcnMYASADKAsyGy5hZ25pLnYxLmdlb20uQm9hcmRMYXllclJvdxISCgpsYXllcnNfa2V5GAIgASgJIkoKFUdldEJvYXJkTGF5ZXJzUmVxdWVzdBISCgpsYXllcnNfa2V5GAEgASgJEg4KBmxheWVycxgCIAMoCRINCgVzdGFjaxgDIAEoCCJ8ChZHZXRCb2FyZExheWVyc1Jlc3BvbnNlEi8KDGxheWVyX3NoZWV0cxgBIAMoCzIZLmFnbmkudjEuZ2VvbS5QYWNrZWRTaGVldBIxCgtib2FyZF9zdGFjaxgCIAEoCzIcLmFnbmkudjEuZ2VvbS5Cb2FyZFN0YWNrVmlldyL7AQoVSGlnaGxpZ2h0U2hlZXRSZXF1ZXN0EhAKCHNuYXBzaG90GAggASgJEg0KBXNoZWV0GAEgASgJEg4KBmxheW91dBgCIAEoCRItCgdzeW1ib2xzGAMgASgOMhwuYWduaS52MS53ZWJhcGkuU3ltYm9sU291cmNlEisKBmZvcm1hdBgEIAEoDjIbLmFnbmkudjEud2ViYXBpLlNoZWV0Rm9ybWF0EioKBXNwZWNzGAUgAygLMhsuYWduaS52MS5nZW9tLkhpZ2hsaWdodFNwZWMSDgoGbGF5ZXJzGAkgAygJSgQIBhAHSgQIBxAIUgN1cmlSCGFzX25hbWVkIpwBChZIaWdobGlnaHRTaGVldFJlc3BvbnNlEi8KBnBhY2tlZBgBIAEoCzIdLmFnbmkudjEuZ2VvbS5QYWNrZWRIaWdobGlnaHRIABINCgNzdmcYAiABKAlIABI3ChBsYXllcl9oaWdobGlnaHRzGAMgAygLMh0uYWduaS52MS5nZW9tLlBhY2tlZEhpZ2hsaWdodEIJCgdjb250ZW50IlIKF0dldEJvYXJkR2VvbWV0cnlSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEhEKCW1heF9ieXRlcxgCIAEoAxISCgpwYWdlX3Rva2VuGAMgASgJImcKFUdldEJvYXJkTWVzaGVzUmVxdWVzdBIQCghzbmFwc2hvdBgBIAEoCRIVCg1tYXhfdHJpYW5nbGVzGAIgASgDEhEKCW1heF9ieXRlcxgDIAEoAxISCgpwYWdlX3Rva2VuGAQgASgJIrwBChZHZXRCb2FyZE1lc2hlc1Jlc3BvbnNlEicKBm1lc2hlcxgBIAMoCzIXLmFnbmkudjEuZ2VvbS5Nb2RlbE1lc2gSEgoKc2ltcGxpZmllZBgCIAMoCRIOCgZibG9ja3MYAyADKAkSKQoGdW5yZWFkGAQgAygLMhkuYWduaS52MS5nZW9tLlVucmVhZE1vZGVsEhEKCXRyaWFuZ2xlcxgFIAEoAxIXCg9uZXh0X3BhZ2VfdG9rZW4YBiABKAkiXwoYR2V0Qm9hcmRHZW9tZXRyeVJlc3BvbnNlEioKBWJvYXJkGAEgASgLMhsuYWduaS52MS5nZW9tLkJvYXJkR2VvbWV0cnkSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJInQKFkdldExheW91dFJlcG9ydFJlcXVlc3QSEAoIc25hcHNob3QYBCABKAkSLQoHc3ltYm9scxgBIAEoDjIcLmFnbmkudjEud2ViYXBpLlN5bWJvbFNvdXJjZUoECAIQA0oECAMQBFIDdXJpUghhc19uYW1lZCJLChdHZXRMYXlvdXRSZXBvcnRSZXNwb25zZRIwCgZyZXBvcnQYASABKAsyIC5hZ25pLnYxLndlYmFwaS5Db252ZXJzaW9uUmVwb3J0IqcBChJUcmFjZURlc2lnblJlcXVlc3QSEAoIc25hcHNob3QYBiABKAkSKwoEZnJvbRgCIAEoCzIdLmFnbmkudjEud2ViYXBpLlRyYWNlRW5kcG9pbnQSKQoCdG8YAyABKAsyHS5hZ25pLnYxLndlYmFwaS5UcmFjZUVuZHBvaW50EgwKBGhvcHMYBCABKAVKBAgBEAJKBAgFEAZSA3VyaVIIYXNfbmFtZWQiLQoNVHJhY2VFbmRwb2ludBIPCgdyZWZfZGVzGAEgASgJEgsKA3BpbhgCIAEoCSJjChRSZWFjaGFibGVQaW5zUmVxdWVzdBIQCghzbmFwc2hvdBgBIAEoCRIrCgRmcm9tGAIgASgLMh0uYWduaS52MS53ZWJhcGkuVHJhY2VFbmRwb2ludBIMCgRob3BzGAMgASgFIrcBChVSZWFjaGFibGVQaW5zUmVzcG9uc2USJgoEZnJvbRgBIAEoCzIYLmFnbmkudjEud2ViYXBpLlRyYWNlRW5kEg4KBnJlYXNvbhgCIAEoCRIOCgZyYWRpdXMYAyABKAUSKgoEcGlucxgEIAMoCzIcLmFnbmkudjEud2ViYXBpLlJlYWNoYWJsZVBpbhIqCgVyYWlscxgFIAMoCzIbLmFnbmkudjEud2ViYXBpLlJlYWNoZWRSYWlsIkQKDFJlYWNoYWJsZVBpbhIlCgNlbmQYASABKAsyGC5hZ25pLnYxLndlYmFwaS5UcmFjZUVuZBINCgVkZXB0aBgCIAEoBSI3CgtSZWFjaGVkUmFpbBILCgNuZXQYASABKAkSDQoFZGVwdGgYAiABKAUSDAoEcGlucxgDIAEoBSI7ChNUcmFjZURlc2lnblJlc3BvbnNlEiQKBXRyYWNlGAEgASgLMhUuYWduaS52MS53ZWJhcGkuVHJhY2Ui+wEKBVRyYWNlEiYKBGZyb20YASABKAsyGC5hZ25pLnYxLndlYmFwaS5UcmFjZUVuZBIkCgJ0bxgCIAEoCzIYLmFnbmkudjEud2ViYXBpLlRyYWNlRW5kEi0KB291dGNvbWUYAyABKA4yHC5hZ25pLnYxLndlYmFwaS5UcmFjZU91dGNvbWUSDgoGcmVhc29uGAQgASgJEg4KBnJhZGl1cxgFIAEoBRItCgljcm9zc2luZ3MYBiADKAsyGi5hZ25pLnYxLndlYmFwaS5UcmFjZUNyb3NzEiYKBG5ldHMYByADKAsyGC5hZ25pLnYxLndlYmFwaS5UcmFjZU5ldCJtCghUcmFjZUVuZBIvCghlbmRwb2ludBgBIAEoCzIdLmFnbmkudjEud2ViYXBpLlRyYWNlRW5kcG9pbnQSEAoIcGluX25hbWUYAiABKAkSCwoDbmV0GAMgASgJEhEKCXNoZWV0X2lkcxgEIAMoCSKDAQoKVHJhY2VDcm9zcxIPCgdyZWZfZGVzGAEgASgJEg0KBWNsYXNzGAIgASgJEhEKCWVudGVyX3BpbhgDIAEoCRIQCghleGl0X3BpbhgEIAEoCRIQCghmcm9tX25ldBgFIAEoCRIOCgZ0b19uZXQYBiABKAkSDgoGcGFpcmVkGAcgASgIIn0KCFRyYWNlTmV0EgwKBG5hbWUYASABKAkSKAoFc3R1YnMYAiADKAsyGS5hZ25pLnYxLndlYmFwaS5UcmFjZVN0dWISFAoMc3R1YnNfZWxpZGVkGAMgASgFEhAKCGJ1c19saWtlGAQgASgIEhEKCXNoZWV0X2lkcxgFIAMoCSKnAQoRV2Fsa0Rlc2lnblJlcXVlc3QSEAoIc25hcHNob3QYASABKAkSKwoEZnJvbRgCIAEoCzIdLmFnbmkudjEud2ViYXBpLlRyYWNlRW5kcG9pbnQSDAoEa2luZBgDIAEoCRIMCgRob3BzGAQgASgFEg8KB3Rocm91Z2gYBSADKAkSJgoEZ29hbBgGIAEoCzIYLmFnbmkudjEud2ViYXBpLldhbGtHb2FsIl0KCFdhbGtHb2FsEgwKBGtpbmQYASABKAkSCgoCYXQYAiABKAkSKQoCdG8YAyABKAsyHS5hZ25pLnYxLndlYmFwaS5UcmFjZUVuZHBvaW50EgwKBGhvcHMYBCABKAUiygEKDldhbGtHb2FsQW5zd2VyEgwKBGtpbmQYASABKAkSCgoCYXQYAiABKAkSJAoCdG8YAyABKAsyGC5hZ25pLnYxLndlYmFwaS5UcmFjZUVuZBItCgdvdXRjb21lGAQgASgOMhwuYWduaS52MS53ZWJhcGkuVHJhY2VPdXRjb21lEg4KBnJlYXNvbhgFIAEoCRIOCgZyYWRpdXMYBiABKAUSKQoGcm91dGVzGAcgAygLMhkuYWduaS52MS53ZWJhcGkuV2Fsa1JvdXRlIoEBCglXYWxrUm91dGUSLQoJY3Jvc3NpbmdzGAEgAygLMhouYWduaS52MS53ZWJhcGkuVHJhY2VDcm9zcxImCgRuZXRzGAIgAygLMhguYWduaS52MS53ZWJhcGkuVHJhY2VOZXQSDwoHZW5kc19hdBgDIAEoCRIMCgRub3RlGAQgASgJIjgKEldhbGtEZXNpZ25SZXNwb25zZRIiCgR3YWxrGAEgASgLMhQuYWduaS52MS53ZWJhcGkuV2FsayKNAgoEV2FsaxImCgRmcm9tGAEgASgLMhguYWduaS52MS53ZWJhcGkuVHJhY2VFbmQSDAoEa2luZBgCIAEoCRIOCgZyYWRpdXMYAyABKAUSDgoGcmVhc29uGAQgASgJEiUKBG5ldHMYBSADKAsyFy5hZ25pLnYxLndlYmFwaS5XYWxrTmV0Ei4KCGJvdW5kYXJ5GAYgAygLMhwuYWduaS52MS53ZWJhcGkuV2Fsa0JvdW5kYXJ5EioKBmVsaWRlZBgHIAMoCzIaLmFnbmkudjEud2ViYXBpLldhbGtFbGlkZWQSLAoEZ29hbBgIIAEoCzIeLmFnbmkudjEud2ViYXBpLldhbGtHb2FsQW5zd2VyIqsBCgdXYWxrTmV0EgsKA2hvcBgBIAEoBRIlCgNuZXQYAiABKAsyGC5hZ25pLnYxLndlYmFwaS5UcmFjZU5ldBIrCgdlbnRlcmVkGAMgASgLMhouYWduaS52MS53ZWJhcGkuVHJhY2VDcm9zcxINCgVlbmRlZBgEIAEoCRIwCgxhbHNvX2VudGVyZWQYBSADKAsyGi5hZ25pLnYxLndlYmFwaS5UcmFjZUNyb3NzIlgKDFdhbGtCb3VuZGFyeRIPCgdyZWZfZGVzGAEgASgJEg0KBWNsYXNzGAIgASgJEgsKA2hvcBgDIAEoBRILCgNuZXQYBCABKAkSDgoGcmVhc29uGAUgASgJIicKCldhbGtFbGlkZWQSCwoDaG9wGAEgASgFEgwKBG5ldHMYAiABKAUiFgoUTGlzdFdhbGtLaW5kc1JlcXVlc3QiQAoVTGlzdFdhbGtLaW5kc1Jlc3BvbnNlEicKBWtpbmRzGAEgAygLMhguYWduaS52MS53ZWJhcGkuV2Fsa0tpbmQiOAoIV2Fsa0tpbmQSDAoEbmFtZRgBIAEoCRINCgV0aXRsZRgCIAEoCRIPCgdzdW1tYXJ5GAMgASgJIjgKCVRyYWNlU3R1YhIPCgdyZWZfZGVzGAEgASgJEgsKA3BpbhgCIAEoCRINCgVjbGFzcxgDIAEoCSJHChBDb252ZXJzaW9uUmVwb3J0EjMKCmNvbXBvbmVudHMYASADKAsyHy5hZ25pLnYxLndlYmFwaS5Db21wb25lbnRSZXBvcnQicwoPQ29tcG9uZW50UmVwb3J0Eg8KB3JlZl9kZXMYASABKAkSDgoGc3ltYm9sGAIgASgJEhQKDGRldmljZV9jbGFzcxgDIAEoCRIMCgRjZWxsGAQgASgJEgwKBGtpbmQYBSABKAkSDQoFbGFiZWwYBiABKAkiYwoVTG9jYXRlU3ViamVjdHNSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEikKCHN1YmplY3RzGAIgAygLMhcuYWduaS52MS5jaGVja3MuU3ViamVjdBINCgVib2FyZBgDIAEoCCJ8ChZMb2NhdGVTdWJqZWN0c1Jlc3BvbnNlEi8KCHN1YmplY3RzGAEgAygLMh0uYWduaS52MS53ZWJhcGkuU3ViamVjdFNoZWV0cxIxCgxib2FyZF9mb2xsb3cYAiABKAsyGy5hZ25pLnYxLndlYmFwaS5Cb2FyZEZvbGxvdyIrCgtCb2FyZEZvbGxvdxIMCgRzaWRlGAEgASgJEg4KBmxheWVycxgCIAMoCSKrAQoNU3ViamVjdFNoZWV0cxIoCgdzdWJqZWN0GAEgASgLMhcuYWduaS52MS5jaGVja3MuU3ViamVjdBIRCglzaGVldF9pZHMYAiADKAkSMwoNbG9jYXRlX3JlYXNvbhgDIAEoDjIcLmFnbmkudjEuY2hlY2tzLkxvY2F0ZVJlYXNvbhISCgpib2FyZF9zaWRlGAQgASgJEhQKDGJvYXJkX2xheWVycxgFIAMoCSpzCgtTaGVldEZvcm1hdBIcChhTSEVFVF9GT1JNQVRfVU5TUEVDSUZJRUQQABIXChNTSEVFVF9GT1JNQVRfUEFDS0VEEAESFAoQU0hFRVRfRk9STUFUX1NWRxACEhcKE1NIRUVUX0ZPUk1BVF9OQVRJVkUQAypiCgxTeW1ib2xTb3VyY2USHQoZU1lNQk9MX1NPVVJDRV9VTlNQRUNJRklFRBAAEhcKE1NZTUJPTF9TT1VSQ0VfR0xZUEgQARIaChZTWU1CT0xfU09VUkNFX0ZBSVRIRlVMEAIqgQEKDFRyYWNlT3V0Y29tZRIdChlUUkFDRV9PVVRDT01FX1VOU1BFQ0lGSUVEEAASGAoUVFJBQ0VfT1VUQ09NRV9ST1VURUQQARIaChZUUkFDRV9PVVRDT01FX05PX1JPVVRFEAISHAoYVFJBQ0VfT1VUQ09NRV9VTlJFU09MVkVEEAMy2AkKEURlc2lnblZpZXdTZXJ2aWNlElMKCkdldFN1bW1hcnkSIS5hZ25pLnYxLndlYmFwaS5HZXRTdW1tYXJ5UmVxdWVzdBoiLmFnbmkudjEud2ViYXBpLkdldFN1bW1hcnlSZXNwb25zZRJNCghHZXRTaGVldBIfLmFnbmkudjEud2ViYXBpLkdldFNoZWV0UmVxdWVzdBogLmFnbmkudjEud2ViYXBpLkdldFNoZWV0UmVzcG9uc2USXwoOSGlnaGxpZ2h0U2hlZXQSJS5hZ25pLnYxLndlYmFwaS5IaWdobGlnaHRTaGVldFJlcXVlc3QaJi5hZ25pLnYxLndlYmFwaS5IaWdobGlnaHRTaGVldFJlc3BvbnNlEmIKD0dldEJvYXJkQ2F0YWxvZxImLmFnbmkudjEud2ViYXBpLkdldEJvYXJkQ2F0YWxvZ1JlcXVlc3QaJy5hZ25pLnYxLndlYmFwaS5HZXRCb2FyZENhdGFsb2dSZXNwb25zZRJkCg5HZXRCb2FyZExheWVycxIlLmFnbmkudjEud2ViYXBpLkdldEJvYXJkTGF5ZXJzUmVxdWVzdBomLmFnbmkudjEud2ViYXBpLkdldEJvYXJkTGF5ZXJzUmVzcG9uc2UiA5ACARJiCg9HZXRMYXlvdXRSZXBvcnQSJi5hZ25pLnYxLndlYmFwaS5HZXRMYXlvdXRSZXBvcnRSZXF1ZXN0GicuYWduaS52MS53ZWJhcGkuR2V0TGF5b3V0UmVwb3J0UmVzcG9uc2USZQoQR2V0Qm9hcmRHZW9tZXRyeRInLmFnbmkudjEud2ViYXBpLkdldEJvYXJkR2VvbWV0cnlSZXF1ZXN0GiguYWduaS52MS53ZWJhcGkuR2V0Qm9hcmRHZW9tZXRyeVJlc3BvbnNlEl8KDkdldEJvYXJkTWVzaGVzEiUuYWduaS52MS53ZWJhcGkuR2V0Qm9hcmRNZXNoZXNSZXF1ZXN0GiYuYWduaS52MS53ZWJhcGkuR2V0Qm9hcmRNZXNoZXNSZXNwb25zZRJfCg5Mb2NhdGVTdWJqZWN0cxIlLmFnbmkudjEud2ViYXBpLkxvY2F0ZVN1YmplY3RzUmVxdWVzdBomLmFnbmkudjEud2ViYXBpLkxvY2F0ZVN1YmplY3RzUmVzcG9uc2USVgoLVHJhY2VEZXNpZ24SIi5hZ25pLnYxLndlYmFwaS5UcmFjZURlc2lnblJlcXVlc3QaIy5hZ25pLnYxLndlYmFwaS5UcmFjZURlc2lnblJlc3BvbnNlElwKDVJlYWNoYWJsZVBpbnMSJC5hZ25pLnYxLndlYmFwaS5SZWFjaGFibGVQaW5zUmVxdWVzdBolLmFnbmkudjEud2ViYXBpLlJlYWNoYWJsZVBpbnNSZXNwb25zZRJTCgpXYWxrRGVzaWduEiEuYWduaS52MS53ZWJhcGkuV2Fsa0Rlc2lnblJlcXVlc3QaIi5hZ25pLnYxLndlYmFwaS5XYWxrRGVzaWduUmVzcG9uc2USXAoNTGlzdFdhbGtLaW5kcxIkLmFnbmkudjEud2ViYXBpLkxpc3RXYWxrS2luZHNSZXF1ZXN0GiUuYWduaS52MS53ZWJhcGkuTGlzdFdhbGtLaW5kc1Jlc3BvbnNlQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_agni_v1_checks_checks, file_agni_v1_geom_geom, file_agni_v1_geom_geom_board, file_agni_v1_geom_geom_packed, file_agni_v1_ir_ir, file_google_protobuf_field_mask]);
 
 /**
  * SheetRef identifies a drawable sheet within a design.
@@ -419,6 +419,14 @@ export type GetSheetResponse = Message<"agni.v1.webapi.GetSheetResponse"> & {
    * @generated from field: repeated agni.v1.geom.PackedSheet layer_sheets = 5;
    */
   layerSheets: PackedSheet[];
+
+  /**
+   * layers_key names the content of layer_sheets, as GetBoardCatalog's does, on the board's kept
+   * layers (agni issue 2044). It is unset otherwise.
+   *
+   * @generated from field: string layers_key = 6;
+   */
+  layersKey: string;
 };
 
 /**
@@ -427,6 +435,114 @@ export type GetSheetResponse = Message<"agni.v1.webapi.GetSheetResponse"> & {
  */
 export const GetSheetResponseSchema: GenMessage<GetSheetResponse> = /*@__PURE__*/
   messageDesc(file_agni_v1_webapi_design_view, 5);
+
+/**
+ * @generated from message agni.v1.webapi.GetBoardCatalogRequest
+ */
+export type GetBoardCatalogRequest = Message<"agni.v1.webapi.GetBoardCatalogRequest"> & {
+  /**
+   * snapshot names the design whose board to describe, "snapshots/{snapshot}".
+   *
+   * @generated from field: string snapshot = 1;
+   */
+  snapshot: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.GetBoardCatalogRequest.
+ * Use `create(GetBoardCatalogRequestSchema)` to create a new message.
+ */
+export const GetBoardCatalogRequestSchema: GenMessage<GetBoardCatalogRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_design_view, 6);
+
+/**
+ * @generated from message agni.v1.webapi.GetBoardCatalogResponse
+ */
+export type GetBoardCatalogResponse = Message<"agni.v1.webapi.GetBoardCatalogResponse"> & {
+  /**
+   * board_layers lists the board's rows, as GetSheet does.
+   *
+   * @generated from field: repeated agni.v1.geom.BoardLayerRow board_layers = 1;
+   */
+  boardLayers: BoardLayerRow[];
+
+  /**
+   * layers_key names the content of the board's packed layers: a SHA-256 of their bytes, in hex.
+   * The same board packed by the same build has the same key on any server and in the browser
+   * engine, and an edited board has another.
+   *
+   * @generated from field: string layers_key = 2;
+   */
+  layersKey: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.GetBoardCatalogResponse.
+ * Use `create(GetBoardCatalogResponseSchema)` to create a new message.
+ */
+export const GetBoardCatalogResponseSchema: GenMessage<GetBoardCatalogResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_design_view, 7);
+
+/**
+ * @generated from message agni.v1.webapi.GetBoardLayersRequest
+ */
+export type GetBoardLayersRequest = Message<"agni.v1.webapi.GetBoardLayersRequest"> & {
+  /**
+   * layers_key is GetBoardCatalog's key for the board.
+   *
+   * @generated from field: string layers_key = 1;
+   */
+  layersKey: string;
+
+  /**
+   * layers names the chunks to answer, as GetSheet's layers does: a BoardLayerRow name, or
+   * "(other)" for what no row hides. A client names them in a stable order, so one set of shown
+   * layers is one URL.
+   *
+   * @generated from field: repeated string layers = 2;
+   */
+  layers: string[];
+
+  /**
+   * stack adds the board's stack view, which the Layers panel and the stack view read.
+   *
+   * @generated from field: bool stack = 3;
+   */
+  stack: boolean;
+};
+
+/**
+ * Describes the message agni.v1.webapi.GetBoardLayersRequest.
+ * Use `create(GetBoardLayersRequestSchema)` to create a new message.
+ */
+export const GetBoardLayersRequestSchema: GenMessage<GetBoardLayersRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_design_view, 8);
+
+/**
+ * @generated from message agni.v1.webapi.GetBoardLayersResponse
+ */
+export type GetBoardLayersResponse = Message<"agni.v1.webapi.GetBoardLayersResponse"> & {
+  /**
+   * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+   *
+   * @generated from field: repeated agni.v1.geom.PackedSheet layer_sheets = 1;
+   */
+  layerSheets: PackedSheet[];
+
+  /**
+   * board_stack is the board's stack, when the request asked for it.
+   *
+   * @generated from field: agni.v1.geom.BoardStackView board_stack = 2;
+   */
+  boardStack?: BoardStackView | undefined;
+};
+
+/**
+ * Describes the message agni.v1.webapi.GetBoardLayersResponse.
+ * Use `create(GetBoardLayersResponseSchema)` to create a new message.
+ */
+export const GetBoardLayersResponseSchema: GenMessage<GetBoardLayersResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_design_view, 9);
 
 /**
  * @generated from message agni.v1.webapi.HighlightSheetRequest
@@ -485,7 +601,7 @@ export type HighlightSheetRequest = Message<"agni.v1.webapi.HighlightSheetReques
  * Use `create(HighlightSheetRequestSchema)` to create a new message.
  */
 export const HighlightSheetRequestSchema: GenMessage<HighlightSheetRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 6);
+  messageDesc(file_agni_v1_webapi_design_view, 10);
 
 /**
  * @generated from message agni.v1.webapi.HighlightSheetResponse
@@ -525,7 +641,7 @@ export type HighlightSheetResponse = Message<"agni.v1.webapi.HighlightSheetRespo
  * Use `create(HighlightSheetResponseSchema)` to create a new message.
  */
 export const HighlightSheetResponseSchema: GenMessage<HighlightSheetResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 7);
+  messageDesc(file_agni_v1_webapi_design_view, 11);
 
 /**
  * @generated from message agni.v1.webapi.GetBoardGeometryRequest
@@ -562,7 +678,7 @@ export type GetBoardGeometryRequest = Message<"agni.v1.webapi.GetBoardGeometryRe
  * Use `create(GetBoardGeometryRequestSchema)` to create a new message.
  */
 export const GetBoardGeometryRequestSchema: GenMessage<GetBoardGeometryRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 8);
+  messageDesc(file_agni_v1_webapi_design_view, 12);
 
 /**
  * @generated from message agni.v1.webapi.GetBoardMeshesRequest
@@ -607,7 +723,7 @@ export type GetBoardMeshesRequest = Message<"agni.v1.webapi.GetBoardMeshesReques
  * Use `create(GetBoardMeshesRequestSchema)` to create a new message.
  */
 export const GetBoardMeshesRequestSchema: GenMessage<GetBoardMeshesRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 9);
+  messageDesc(file_agni_v1_webapi_design_view, 13);
 
 /**
  * @generated from message agni.v1.webapi.GetBoardMeshesResponse
@@ -665,7 +781,7 @@ export type GetBoardMeshesResponse = Message<"agni.v1.webapi.GetBoardMeshesRespo
  * Use `create(GetBoardMeshesResponseSchema)` to create a new message.
  */
 export const GetBoardMeshesResponseSchema: GenMessage<GetBoardMeshesResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 10);
+  messageDesc(file_agni_v1_webapi_design_view, 14);
 
 /**
  * @generated from message agni.v1.webapi.GetBoardGeometryResponse
@@ -692,7 +808,7 @@ export type GetBoardGeometryResponse = Message<"agni.v1.webapi.GetBoardGeometryR
  * Use `create(GetBoardGeometryResponseSchema)` to create a new message.
  */
 export const GetBoardGeometryResponseSchema: GenMessage<GetBoardGeometryResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 11);
+  messageDesc(file_agni_v1_webapi_design_view, 15);
 
 /**
  * @generated from message agni.v1.webapi.GetLayoutReportRequest
@@ -718,7 +834,7 @@ export type GetLayoutReportRequest = Message<"agni.v1.webapi.GetLayoutReportRequ
  * Use `create(GetLayoutReportRequestSchema)` to create a new message.
  */
 export const GetLayoutReportRequestSchema: GenMessage<GetLayoutReportRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 12);
+  messageDesc(file_agni_v1_webapi_design_view, 16);
 
 /**
  * @generated from message agni.v1.webapi.GetLayoutReportResponse
@@ -735,7 +851,7 @@ export type GetLayoutReportResponse = Message<"agni.v1.webapi.GetLayoutReportRes
  * Use `create(GetLayoutReportResponseSchema)` to create a new message.
  */
 export const GetLayoutReportResponseSchema: GenMessage<GetLayoutReportResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 13);
+  messageDesc(file_agni_v1_webapi_design_view, 17);
 
 /**
  * @generated from message agni.v1.webapi.TraceDesignRequest
@@ -776,7 +892,7 @@ export type TraceDesignRequest = Message<"agni.v1.webapi.TraceDesignRequest"> & 
  * Use `create(TraceDesignRequestSchema)` to create a new message.
  */
 export const TraceDesignRequestSchema: GenMessage<TraceDesignRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 14);
+  messageDesc(file_agni_v1_webapi_design_view, 18);
 
 /**
  * TraceEndpoint names one pin of one component.
@@ -800,7 +916,7 @@ export type TraceEndpoint = Message<"agni.v1.webapi.TraceEndpoint"> & {
  * Use `create(TraceEndpointSchema)` to create a new message.
  */
 export const TraceEndpointSchema: GenMessage<TraceEndpoint> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 15);
+  messageDesc(file_agni_v1_webapi_design_view, 19);
 
 /**
  * @generated from message agni.v1.webapi.ReachablePinsRequest
@@ -833,7 +949,7 @@ export type ReachablePinsRequest = Message<"agni.v1.webapi.ReachablePinsRequest"
  * Use `create(ReachablePinsRequestSchema)` to create a new message.
  */
 export const ReachablePinsRequestSchema: GenMessage<ReachablePinsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 16);
+  messageDesc(file_agni_v1_webapi_design_view, 20);
 
 /**
  * @generated from message agni.v1.webapi.ReachablePinsResponse
@@ -881,7 +997,7 @@ export type ReachablePinsResponse = Message<"agni.v1.webapi.ReachablePinsRespons
  * Use `create(ReachablePinsResponseSchema)` to create a new message.
  */
 export const ReachablePinsResponseSchema: GenMessage<ReachablePinsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 17);
+  messageDesc(file_agni_v1_webapi_design_view, 21);
 
 /**
  * ReachablePin is one pin a trace reaches. end carries its net and functional name, with no sheets.
@@ -907,7 +1023,7 @@ export type ReachablePin = Message<"agni.v1.webapi.ReachablePin"> & {
  * Use `create(ReachablePinSchema)` to create a new message.
  */
 export const ReachablePinSchema: GenMessage<ReachablePin> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 18);
+  messageDesc(file_agni_v1_webapi_design_view, 22);
 
 /**
  * ReachedRail is a bus-like net the walk reached. A trace may end on one and never crosses it.
@@ -938,7 +1054,7 @@ export type ReachedRail = Message<"agni.v1.webapi.ReachedRail"> & {
  * Use `create(ReachedRailSchema)` to create a new message.
  */
 export const ReachedRailSchema: GenMessage<ReachedRail> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 19);
+  messageDesc(file_agni_v1_webapi_design_view, 23);
 
 /**
  * @generated from message agni.v1.webapi.TraceDesignResponse
@@ -955,7 +1071,7 @@ export type TraceDesignResponse = Message<"agni.v1.webapi.TraceDesignResponse"> 
  * Use `create(TraceDesignResponseSchema)` to create a new message.
  */
 export const TraceDesignResponseSchema: GenMessage<TraceDesignResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 20);
+  messageDesc(file_agni_v1_webapi_design_view, 24);
 
 /**
  * Trace is one pin-to-pin question and its whole answer.
@@ -1008,7 +1124,7 @@ export type Trace = Message<"agni.v1.webapi.Trace"> & {
  * Use `create(TraceSchema)` to create a new message.
  */
 export const TraceSchema: GenMessage<Trace> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 21);
+  messageDesc(file_agni_v1_webapi_design_view, 25);
 
 /**
  * TraceEnd is one resolved endpoint of a trace.
@@ -1055,7 +1171,7 @@ export type TraceEnd = Message<"agni.v1.webapi.TraceEnd"> & {
  * Use `create(TraceEndSchema)` to create a new message.
  */
 export const TraceEndSchema: GenMessage<TraceEnd> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 22);
+  messageDesc(file_agni_v1_webapi_design_view, 26);
 
 /**
  * TraceCross is one series element crossed on the route, with its own pins on each side.
@@ -1107,7 +1223,7 @@ export type TraceCross = Message<"agni.v1.webapi.TraceCross"> & {
  * Use `create(TraceCrossSchema)` to create a new message.
  */
 export const TraceCrossSchema: GenMessage<TraceCross> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 23);
+  messageDesc(file_agni_v1_webapi_design_view, 27);
 
 /**
  * TraceNet is one net on the route, with what else sits on it.
@@ -1159,7 +1275,7 @@ export type TraceNet = Message<"agni.v1.webapi.TraceNet"> & {
  * Use `create(TraceNetSchema)` to create a new message.
  */
 export const TraceNetSchema: GenMessage<TraceNet> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 24);
+  messageDesc(file_agni_v1_webapi_design_view, 28);
 
 /**
  * @generated from message agni.v1.webapi.WalkDesignRequest
@@ -1215,7 +1331,7 @@ export type WalkDesignRequest = Message<"agni.v1.webapi.WalkDesignRequest"> & {
  * Use `create(WalkDesignRequestSchema)` to create a new message.
  */
 export const WalkDesignRequestSchema: GenMessage<WalkDesignRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 25);
+  messageDesc(file_agni_v1_webapi_design_view, 29);
 
 /**
  * WalkGoal is a goal question asked from a walk: to a pin, to the pull-up, or to the rail.
@@ -1260,7 +1376,7 @@ export type WalkGoal = Message<"agni.v1.webapi.WalkGoal"> & {
  * Use `create(WalkGoalSchema)` to create a new message.
  */
 export const WalkGoalSchema: GenMessage<WalkGoal> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 26);
+  messageDesc(file_agni_v1_webapi_design_view, 30);
 
 /**
  * WalkGoalAnswer answers a goal question. It keeps trace's three outcomes apart: TRACE_OUTCOME_ROUTED
@@ -1322,7 +1438,7 @@ export type WalkGoalAnswer = Message<"agni.v1.webapi.WalkGoalAnswer"> & {
  * Use `create(WalkGoalAnswerSchema)` to create a new message.
  */
 export const WalkGoalAnswerSchema: GenMessage<WalkGoalAnswer> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 27);
+  messageDesc(file_agni_v1_webapi_design_view, 31);
 
 /**
  * WalkRoute is one route a goal found. It runs from the walk's start along the walk's own path to
@@ -1362,7 +1478,7 @@ export type WalkRoute = Message<"agni.v1.webapi.WalkRoute"> & {
  * Use `create(WalkRouteSchema)` to create a new message.
  */
 export const WalkRouteSchema: GenMessage<WalkRoute> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 28);
+  messageDesc(file_agni_v1_webapi_design_view, 32);
 
 /**
  * @generated from message agni.v1.webapi.WalkDesignResponse
@@ -1379,7 +1495,7 @@ export type WalkDesignResponse = Message<"agni.v1.webapi.WalkDesignResponse"> & 
  * Use `create(WalkDesignResponseSchema)` to create a new message.
  */
 export const WalkDesignResponseSchema: GenMessage<WalkDesignResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 29);
+  messageDesc(file_agni_v1_webapi_design_view, 33);
 
 /**
  * Walk is one walk outwards from a part or pin, and its whole answer.
@@ -1448,7 +1564,7 @@ export type Walk = Message<"agni.v1.webapi.Walk"> & {
  * Use `create(WalkSchema)` to create a new message.
  */
 export const WalkSchema: GenMessage<Walk> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 30);
+  messageDesc(file_agni_v1_webapi_design_view, 34);
 
 /**
  * WalkNet is one net a walk reached.
@@ -1498,7 +1614,7 @@ export type WalkNet = Message<"agni.v1.webapi.WalkNet"> & {
  * Use `create(WalkNetSchema)` to create a new message.
  */
 export const WalkNetSchema: GenMessage<WalkNet> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 31);
+  messageDesc(file_agni_v1_webapi_design_view, 35);
 
 /**
  * WalkBoundary is a part the walk did not cross, and why. Naming it in `through` crosses it.
@@ -1539,7 +1655,7 @@ export type WalkBoundary = Message<"agni.v1.webapi.WalkBoundary"> & {
  * Use `create(WalkBoundarySchema)` to create a new message.
  */
 export const WalkBoundarySchema: GenMessage<WalkBoundary> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 32);
+  messageDesc(file_agni_v1_webapi_design_view, 36);
 
 /**
  * WalkElided counts the nets one hop left out.
@@ -1563,7 +1679,7 @@ export type WalkElided = Message<"agni.v1.webapi.WalkElided"> & {
  * Use `create(WalkElidedSchema)` to create a new message.
  */
 export const WalkElidedSchema: GenMessage<WalkElided> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 33);
+  messageDesc(file_agni_v1_webapi_design_view, 37);
 
 /**
  * @generated from message agni.v1.webapi.ListWalkKindsRequest
@@ -1576,7 +1692,7 @@ export type ListWalkKindsRequest = Message<"agni.v1.webapi.ListWalkKindsRequest"
  * Use `create(ListWalkKindsRequestSchema)` to create a new message.
  */
 export const ListWalkKindsRequestSchema: GenMessage<ListWalkKindsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 34);
+  messageDesc(file_agni_v1_webapi_design_view, 38);
 
 /**
  * @generated from message agni.v1.webapi.ListWalkKindsResponse
@@ -1593,7 +1709,7 @@ export type ListWalkKindsResponse = Message<"agni.v1.webapi.ListWalkKindsRespons
  * Use `create(ListWalkKindsResponseSchema)` to create a new message.
  */
 export const ListWalkKindsResponseSchema: GenMessage<ListWalkKindsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 35);
+  messageDesc(file_agni_v1_webapi_design_view, 39);
 
 /**
  * WalkKind is one walk a viewer can offer for a part.
@@ -1624,7 +1740,7 @@ export type WalkKind = Message<"agni.v1.webapi.WalkKind"> & {
  * Use `create(WalkKindSchema)` to create a new message.
  */
 export const WalkKindSchema: GenMessage<WalkKind> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 36);
+  messageDesc(file_agni_v1_webapi_design_view, 40);
 
 /**
  * TraceStub is a part on one of the route's nets, which the route does not pass through. Test points
@@ -1655,7 +1771,7 @@ export type TraceStub = Message<"agni.v1.webapi.TraceStub"> & {
  * Use `create(TraceStubSchema)` to create a new message.
  */
 export const TraceStubSchema: GenMessage<TraceStub> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 37);
+  messageDesc(file_agni_v1_webapi_design_view, 41);
 
 /**
  * ConversionReport is how an auto-layout mapped each component to a drawn node.
@@ -1674,7 +1790,7 @@ export type ConversionReport = Message<"agni.v1.webapi.ConversionReport"> & {
  * Use `create(ConversionReportSchema)` to create a new message.
  */
 export const ConversionReportSchema: GenMessage<ConversionReport> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 38);
+  messageDesc(file_agni_v1_webapi_design_view, 42);
 
 /**
  * ComponentReport is one component's mapping in the conversion report.
@@ -1730,7 +1846,7 @@ export type ComponentReport = Message<"agni.v1.webapi.ComponentReport"> & {
  * Use `create(ComponentReportSchema)` to create a new message.
  */
 export const ComponentReportSchema: GenMessage<ComponentReport> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 39);
+  messageDesc(file_agni_v1_webapi_design_view, 43);
 
 /**
  * LocateSubjectsRequest names the entities to locate in one snapshot.
@@ -1770,7 +1886,7 @@ export type LocateSubjectsRequest = Message<"agni.v1.webapi.LocateSubjectsReques
  * Use `create(LocateSubjectsRequestSchema)` to create a new message.
  */
 export const LocateSubjectsRequestSchema: GenMessage<LocateSubjectsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 40);
+  messageDesc(file_agni_v1_webapi_design_view, 44);
 
 /**
  * LocateSubjectsResponse answers each subject in request order.
@@ -1798,7 +1914,7 @@ export type LocateSubjectsResponse = Message<"agni.v1.webapi.LocateSubjectsRespo
  * Use `create(LocateSubjectsResponseSchema)` to create a new message.
  */
 export const LocateSubjectsResponseSchema: GenMessage<LocateSubjectsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 41);
+  messageDesc(file_agni_v1_webapi_design_view, 45);
 
 /**
  * BoardFollow is how a board view follows a selection: the side to show and the layer rows to turn
@@ -1830,7 +1946,7 @@ export type BoardFollow = Message<"agni.v1.webapi.BoardFollow"> & {
  * Use `create(BoardFollowSchema)` to create a new message.
  */
 export const BoardFollowSchema: GenMessage<BoardFollow> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 42);
+  messageDesc(file_agni_v1_webapi_design_view, 46);
 
 /**
  * SubjectSheets is where one subject is drawn.
@@ -1884,7 +2000,7 @@ export type SubjectSheets = Message<"agni.v1.webapi.SubjectSheets"> & {
  * Use `create(SubjectSheetsSchema)` to create a new message.
  */
 export const SubjectSheetsSchema: GenMessage<SubjectSheets> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_design_view, 43);
+  messageDesc(file_agni_v1_webapi_design_view, 47);
 
 /**
  * SheetFormat selects which renderer draws a sheet. It is a separate axis from
@@ -2057,6 +2173,34 @@ export const DesignViewService: GenService<{
     methodKind: "unary";
     input: typeof HighlightSheetRequestSchema;
     output: typeof HighlightSheetResponseSchema;
+  },
+  /**
+   * GetBoardCatalog answers a board's layer rows and its layers_key, the name of its packed layers'
+   * content (agni issue 2044). It is small, about 1 KB on Jetson, so it is asked on every open, and
+   * the key it returns lets GetBoardLayers be cached.
+   *
+   * @generated from rpc agni.v1.webapi.DesignViewService.GetBoardCatalog
+   */
+  getBoardCatalog: {
+    methodKind: "unary";
+    input: typeof GetBoardCatalogRequestSchema;
+    output: typeof GetBoardCatalogResponseSchema;
+  },
+  /**
+   * GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
+   * request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
+   * make the same request on every open, and Connect sends it as an HTTP GET. The server marks a
+   * matching answer immutable, so a browser keeps it and a reload reads it from the browser's cache.
+   * The snapshot to build from comes in the Agni-Snapshot header, which is not part of the URL. A
+   * key that no longer matches that snapshot's board, as after an edit, answers FAILED_PRECONDITION,
+   * and the client asks GetBoardCatalog again.
+   *
+   * @generated from rpc agni.v1.webapi.DesignViewService.GetBoardLayers
+   */
+  getBoardLayers: {
+    methodKind: "unary";
+    input: typeof GetBoardLayersRequestSchema;
+    output: typeof GetBoardLayersResponseSchema;
   },
   /**
    * GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the

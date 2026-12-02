@@ -18,8 +18,9 @@ import (
 // spans, outline and colours (agni 1593).
 // Version 6 added each body's class and colour, and the board look (agni 1653). Version 7 kept a
 // board's layers one at a time, with their runs (agni 2010). Version 8 marked the rows a viewer
-// opens hidden, and kept every layer's chunk in one entry (agni issue 2016).
-const packedBoardVersion = "8"
+// opens hidden, and kept every layer's chunk in one entry (agni issue 2016). Version 9 added the
+// entry's layers_key (agni issue 2044).
+const packedBoardVersion = "9"
 
 var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.GetSheetResponse{} }}
 
@@ -80,23 +81,56 @@ func (s *DesignViewService) packedBoardFirst(ctx context.Context, snap Snap, fir
 }
 
 // packedBoardLayers answers GetSheet for the board's named layers, one chunk each (agni issue 2010).
-// The first request packs every layer of the board in one pass and keeps the chunks as one entry, so
-// a later request for any mix of layers packs nothing. One entry matters because the design cache
-// keeps a count of entries, and an entry per layer pushed a design's drawing and model out of it on a
-// board with dozens of layers (agni issue 2016). A layer with nothing to draw is left out.
+// It reads them from packedLayersAll. A layer with nothing to draw is left out, and a layer named
+// twice is answered once.
 func (s *DesignViewService) packedBoardLayers(ctx context.Context, snap Snap, layers []string) ([]*geom.PackedSheet, error) {
-	all, err := s.keptBoardAnswer(ctx, snap, "packedlayers", "", func(ctx context.Context) (any, error) {
+	all, err := s.packedLayersAll(ctx, snap)
+	if err != nil {
+		return nil, err
+	}
+	return pickLayers(all, layers), nil
+}
+
+// packedLayersAll packs every layer of the board in one pass and keeps the chunks as one entry, so
+// a later request for any mix of layers packs nothing. One entry matters because the design cache
+// keeps a count of entries, and an entry per layer pushed a design's drawing and model out of it on
+// a board with dozens of layers (agni issue 2016). The entry carries layers_key, a SHA-256 of the
+// chunks' bytes, worked out once as they are packed (agni issue 2044).
+func (s *DesignViewService) packedLayersAll(ctx context.Context, snap Snap) (*webapi.GetSheetResponse, error) {
+	return s.keptBoardAnswer(ctx, snap, "packedlayers", "", func(ctx context.Context) (any, error) {
 		b, err := s.boardFor(ctx, snap)
 		if err != nil {
 			return nil, err
 		}
 		style := render.WithStyle(s.styleOrDefault())
 		every := render.FirstChunks(render.BoardLayers(b, style), true, nil)
-		return &webapi.GetSheetResponse{LayerSheets: render.PackBoardLayers(b, every, style, s.boardNetIDs(ctx, snap))}, nil
+		resp := &webapi.GetSheetResponse{LayerSheets: render.PackBoardLayers(b, every, style, s.boardNetIDs(ctx, snap))}
+		key, err := layersKey(resp.GetLayerSheets())
+		if err != nil {
+			return nil, err
+		}
+		resp.LayersKey = key
+		return resp, nil
 	})
-	if err != nil {
-		return nil, err
+}
+
+// layersKey is the hex SHA-256 of the chunks' bytes, marshalled deterministically, so the same
+// chunks name the same key on any server and in the browser engine.
+func layersKey(chunks []*geom.PackedSheet) (string, error) {
+	h := sha256.New()
+	opts := proto.MarshalOptions{Deterministic: true}
+	for _, c := range chunks {
+		b, err := opts.Marshal(c)
+		if err != nil {
+			return "", err
+		}
+		h.Write(b)
 	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
+// pickLayers returns the kept answer's chunks for the named layers, in the order named.
+func pickLayers(all *webapi.GetSheetResponse, layers []string) []*geom.PackedSheet {
 	byLayer := map[string]*geom.PackedSheet{}
 	for _, c := range all.GetLayerSheets() {
 		byLayer[c.GetLayer()] = c
@@ -108,6 +142,51 @@ func (s *DesignViewService) packedBoardLayers(ctx context.Context, snap Snap, la
 			out = append(out, c)
 		}
 		seen[layer] = true
+	}
+	return out
+}
+
+// GetBoardCatalog answers a board's rows and the key of its packed layers (agni issue 2044). It
+// packs the board's layers when nothing has yet, so the key it returns names layers already kept.
+func (s *DesignViewService) GetBoardCatalog(ctx context.Context, req *webapi.GetBoardCatalogRequest) (*webapi.GetBoardCatalogResponse, error) {
+	ctx, snap, err := s.projects.Snapshot(ctx, req.GetSnapshot())
+	if err != nil {
+		return nil, err
+	}
+	rows, err := s.packedBoardRows(ctx, snap)
+	if err != nil {
+		return nil, err
+	}
+	all, err := s.packedLayersAll(ctx, snap)
+	if err != nil {
+		return nil, err
+	}
+	return &webapi.GetBoardCatalogResponse{BoardLayers: rows.GetBoardLayers(), LayersKey: all.GetLayersKey()}, nil
+}
+
+// GetBoardLayers answers the named layers of the board snapshot draws, and its stack when asked
+// (agni issue 2044). The request names layers_key rather than the snapshot, so its answer can be
+// cached by the key alone. A key that is not the snapshot's board's key now is ErrFailedPrecondition,
+// which tells the client to ask GetBoardCatalog again, as after an edit.
+func (s *DesignViewService) GetBoardLayers(ctx context.Context, snapshot string, req *webapi.GetBoardLayersRequest) (*webapi.GetBoardLayersResponse, error) {
+	ctx, snap, err := s.projects.Snapshot(ctx, snapshot)
+	if err != nil {
+		return nil, err
+	}
+	all, err := s.packedLayersAll(ctx, snap)
+	if err != nil {
+		return nil, err
+	}
+	if req.GetLayersKey() != all.GetLayersKey() {
+		return nil, fmt.Errorf("%w: the board's layers are now %s, not %s; ask GetBoardCatalog again", ErrFailedPrecondition, all.GetLayersKey(), req.GetLayersKey())
+	}
+	out := &webapi.GetBoardLayersResponse{LayerSheets: pickLayers(all, req.GetLayers())}
+	if req.GetStack() {
+		rows, err := s.packedBoardRows(ctx, snap)
+		if err != nil {
+			return nil, err
+		}
+		out.BoardStack = rows.GetBoardStack()
 	}
 	return out, nil
 }

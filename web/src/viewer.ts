@@ -1,5 +1,5 @@
 import type { Reach } from "./tracepick.js";
-import { snapshots } from "./api.js";
+import { SNAPSHOT_HEADER, snapshots } from "./api.js";
 import type { SnapshotSource } from "./snapshots.js";
 import type { Busy } from "./busy.js";
 import { Code, ConnectError, type Client } from "@connectrpc/connect";
@@ -120,6 +120,9 @@ export interface RenderView {
 // BoardChunks is the board's layers the page holds, shared by the canvas and the sheet views.
 interface BoardChunks {
   snapshot: string;
+  // key names the board's packed layers by their content (GetBoardCatalog's layers_key, agni issue
+  // 2044), so a GetBoardLayers for the same layers is the same cached GET on every open.
+  key: string;
   rows: BoardLayerRow[];
   stack: BoardStackView | undefined;
   sheets: Map<string, PackedSheet>;
@@ -842,12 +845,37 @@ export class ViewerPresenter {
   }
 
   // fetchBoardLayers asks for the named layers and keeps their chunks.
-  private async fetchBoardLayers(names: string[]): Promise<void> {
+  private async fetchBoardLayers(names: string[], stack = false): Promise<void> {
     const chunks = this.boardChunks;
-    if (!chunks || names.length === 0) return;
+    if (!chunks || (names.length === 0 && !stack)) return;
     for (const n of names) chunks.asked.add(n);
-    const resp = await this.client.getSheet({ snapshot: chunks.snapshot, sheet: "board", format: SheetFormat.PACKED, layers: names });
+    let resp;
+    try {
+      resp = await this.askBoardLayers(chunks, names, stack);
+    } catch (e) {
+      if (ConnectError.from(e).code !== Code.FailedPrecondition) throw e;
+      // The board changed under the snapshot, so its key did. Every layer held is from the old board,
+      // so they go, and the layers asked so far come again under the new key.
+      const fresh = await this.boardCatalog(chunks.snapshot);
+      const again = [...new Set([...chunks.asked, ...names])];
+      Object.assign(chunks, { key: fresh.key, rows: fresh.rows, sheets: new Map(), asked: new Set(again), origin: null });
+      this.adoptBoardRows(fresh.rows);
+      resp = await this.askBoardLayers(chunks, again, true);
+    }
     for (const c of resp.layerSheets ?? []) chunks.sheets.set(c.layer, c);
+    if (resp.boardStack) chunks.stack = resp.boardStack;
+  }
+
+  // askBoardLayers asks for layers by the board's key, with the snapshot in a header, so the request is
+  // the same cacheable GET on every open (agni issue 2044).
+  private askBoardLayers(chunks: BoardChunks, layers: string[], stack: boolean) {
+    return this.client.getBoardLayers({ layersKey: chunks.key, layers, stack }, { headers: { [SNAPSHOT_HEADER]: chunks.snapshot } });
+  }
+
+  // boardCatalog asks for a board's rows and the key of its layers, and starts its chunks.
+  private async boardCatalog(snapshot: string): Promise<BoardChunks> {
+    const cat = await this.client.getBoardCatalog({ snapshot });
+    return { snapshot, key: cat.layersKey, rows: cat.boardLayers, stack: undefined, sheets: new Map(), asked: new Set(), origin: null };
   }
 
   // mergedBoard is every fetched chunk merged in the whole board's order, about the origin the first
@@ -885,24 +913,10 @@ export class ViewerPresenter {
   async boardForView(): Promise<{ packed: PackedSheet; boardLayers: BoardLayerRow[]; boardStack: BoardStackView | undefined }> {
     const snapshot = await this.drawn();
     let chunks = this.boardChunks?.snapshot === snapshot ? this.boardChunks : null;
-    if (!chunks) {
-      const symbols = this.faithfulSymbols ? SymbolSource.FAITHFUL : SymbolSource.GLYPH;
-      const every = await this.client.getSheet({ snapshot, sheet: "board", layout: this.currentLayout, format: SheetFormat.PACKED, symbols, firstLayers: { chosen: true, hidden: [] } });
-      chunks = { snapshot, rows: every.boardLayers, stack: every.boardStack, sheets: new Map((every.layerSheets ?? []).map((c) => [c.layer, c])), asked: new Set(), origin: null };
-      for (const n of everyChunk(chunks.rows)) chunks.asked.add(n);
-      this.boardChunks = chunks;
-    } else {
-      await this.fetchBoardLayers(everyChunk(chunks.rows).filter((n) => !chunks!.asked.has(n)));
-    }
-    return { packed: this.mergedBoard(), boardLayers: chunks.rows, boardStack: chunks.stack };
-  }
-
-  // firstLayerChoice is the layer choice the viewer opens the board with: the hidden rows it holds for
-  // this design, or the design's kept choice, or none, which leaves the server's default.
-  private firstLayerChoice(): { chosen: boolean; hidden: string[] } {
-    if (this.layersFor === `${this.doc.mount}/${this.doc.path}`) return { chosen: true, hidden: [...this.hiddenLayers] };
-    const kept = this.layerStore?.load(this.doc.mount, this.doc.path) ?? null;
-    return kept ? { chosen: true, hidden: [...kept] } : { chosen: false, hidden: [] };
+    if (!chunks) chunks = this.boardChunks = await this.boardCatalog(snapshot);
+    const held = chunks;
+    await this.fetchBoardLayers(everyChunk(held.rows).filter((n) => !held.asked.has(n)), held.stack === undefined);
+    return { packed: this.mergedBoard(), boardLayers: held.rows, boardStack: held.stack };
   }
 
   // adoptBoardRows takes a board's rows from its sheet and loads the design's kept choice the first
@@ -2396,19 +2410,11 @@ export class ViewerPresenter {
       // A board in WebGL comes a layer at a time (agni issues 2010 and 2016). Chunks a sheet view or
       // an earlier draw fetched are kept, so the canvas asks only for the layers it lacks.
       const kept = this.boardChunks?.snapshot === snapshot ? this.boardChunks : null;
-      if (kept) {
-        this.adoptBoardRows(kept.rows);
-        await this.fetchBoardLayers(this.layersToFetch());
-      } else {
-        // One answer holds the rows and the layers the view shows first, as render.FirstChunks
-        // picks them. layersToFetch follows the same rule, so it names those layers as asked and
-        // fetches any the answer lacks.
-        const first = await this.client.getSheet({ snapshot, sheet: sheetId, layout: this.currentLayout, format, symbols, firstLayers: this.firstLayerChoice() });
-        this.adoptBoardRows(first.boardLayers);
-        const shown = new Map((first.layerSheets ?? []).map((c) => [c.layer, c]));
-        this.boardChunks = { snapshot, rows: first.boardLayers, stack: first.boardStack, sheets: shown, asked: new Set(), origin: null };
-        for (const n of this.layersToFetch()) this.boardChunks.asked.add(n);
-      }
+      // The catalog is small and asked on every open. The layers come by their content key, so a
+      // reload reads them from the browser's cache (agni issue 2044).
+      if (!kept) this.boardChunks = await this.boardCatalog(snapshot);
+      this.adoptBoardRows(this.boardChunks!.rows);
+      await this.fetchBoardLayers(this.layersToFetch(), this.boardChunks!.stack === undefined);
       const chunks = this.boardChunks!;
       this.canvas.showSheet(this.mergedBoard());
       this.render.showWebgl();
