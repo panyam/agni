@@ -135,3 +135,44 @@ func TestWireNoJunctionSegmentsInTerms(t *testing.T) {
 		t.Errorf("wire ends term = %q, want 4", got)
 	}
 }
+
+// Two instances of one sheet draw the same tap at the same x,y. The sheet keeps their verdicts
+// apart, for the silent taps, the joined ones and the Spec twin alike (agni issue 2043). A tap on
+// the root keeps the bare "x,y".
+func TestWireNoJunctionSubjectNamesTheSheet(t *testing.T) {
+	m := check.NewModel(tapDesign(
+		[]*ir.JoinedTap{
+			{X: 7, Y: 7, JoinKind: "junction", Segments: 3, Sheet: "/dota"},
+			{X: 7, Y: 7, JoinKind: "junction", Segments: 3, Sheet: "/dotb"},
+		},
+		&ir.DanglingEndpoint{X: 5, Y: 5},
+		&ir.DanglingEndpoint{X: 5, Y: 5, Sheet: "/tapa"},
+		&ir.DanglingEndpoint{X: 5, Y: 5, Sheet: "/tapb"},
+	))
+	got := map[string]check.Outcome{}
+	vs := wireNoJunction.Eval(context.Background(), m)
+	for _, v := range vs {
+		got[check.EntityRef(v.Subjects[0])] = v.Outcome
+	}
+	want := map[string]check.Outcome{
+		"5,5": check.Fail, "/tapa@5,5": check.Fail, "/tapb@5,5": check.Fail,
+		"/dota@7,7": check.Pass, "/dotb@7,7": check.Pass,
+	}
+	if len(vs) != len(want) {
+		t.Fatalf("verdicts = %d, want %d, one per tap", len(vs), len(want))
+	}
+	for ref, o := range want {
+		if got[ref] != o {
+			t.Errorf("%s = %q, want %q (got %v)", ref, got[ref], o, got)
+		}
+	}
+	twin := map[string]bool{}
+	for _, f := range wireNoJunctionSpec.Rule(check.Rule{Name: "wire-no-junction"}).Findings(context.Background(), m) {
+		twin[check.EntityRef(f.Subject)] = true
+	}
+	for _, ref := range []string{"5,5", "/tapa@5,5", "/tapb@5,5"} {
+		if !twin[ref] {
+			t.Errorf("the Spec twin reports no finding about %s, got %v", ref, twin)
+		}
+	}
+}

@@ -377,13 +377,13 @@ func collectSheetNets(root *node, sc sheetScope, in *netInputs) {
 		segments[w.A]++
 		segments[w.B]++
 	}
-	in.joinedTaps = append(in.joinedTaps, joinedTaps(preSplit, joins, segments, sc.src)...)
+	in.joinedTaps = append(in.joinedTaps, joinedTapsOnSheet(joinedTaps(preSplit, joins, segments, sc.src), sc.prefix)...)
 
 	// WS1-012: after the split a dotted or labeled touch point is an endpoint of both wires, so an
 	// endpoint still INTERIOR to another segment's body is the silent T-tap, drawn as connected and
 	// electrically two nets. Crossings with no endpoint at the meet never flag, since KiCad does not
 	// connect crossings and the drawing does not suggest it.
-	noJunction := noJunctionEndpoints(wires, sc.src)
+	noJunction := onSheet(noJunctionEndpoints(wires, sc.src), sc.prefix)
 	in.noJunction = append(in.noJunction, noJunction...)
 	// The on-body endpoints also become solver terminals, so the dangling check leaves them to
 	// wire-no-junction's more specific diagnosis instead of both rules reporting the same point.
@@ -909,4 +909,21 @@ func (sc sheetScope) parentID() string {
 		return "/"
 	}
 	return sc.prefix
+}
+
+// onSheet stamps a sheet instance id on wire-end diagnostics, so two instances of one sheet report
+// their taps as two subjects (agni issue 2043). sheet is "" on the root, which leaves them bare.
+func onSheet(es []*ir.DanglingEndpoint, sheet string) []*ir.DanglingEndpoint {
+	for _, e := range es {
+		e.Sheet = sheet
+	}
+	return es
+}
+
+// joinedTapsOnSheet is onSheet for the joined taps, wire-no-junction's passes.
+func joinedTapsOnSheet(ts []*ir.JoinedTap, sheet string) []*ir.JoinedTap {
+	for _, t := range ts {
+		t.Sheet = sheet
+	}
+	return ts
 }

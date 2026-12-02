@@ -30,6 +30,11 @@ already split the segment there, so labeled taps do not flag either. Only the Ki
 reader supplies the diagnostic, so on every other format the rule reports not-applicable rather
 than a clean pass.
 
+A tap on a sheet other than the root carries its sheet in the subject ("/IO_Banks@x,y"), as a
+dangling-endpoint subject does. Two instances of one reused sheet draw the same tap at one x,y, and
+the sheet keeps their verdicts apart. A verdict's sheets name that sheet, so the viewer opens it
+(agni issue 2043).
+
 ### Query structure
 
 the reader computes endpoint-on-body from wire geometry after

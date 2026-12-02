@@ -43,6 +43,7 @@ private static final long serialVersionUID = 0L;
   private JoinedTap() {
     joinKind_ = "";
     label_ = "";
+    sheet_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -217,6 +218,57 @@ private static final long serialVersionUID = 0L;
     return prov_ == null ? io.github.panyam.agni.v1.ir.Provenance.getDefaultInstance() : prov_;
   }
 
+  public static final int SHEET_FIELD_NUMBER = 7;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object sheet_ = "";
+  /**
+   * <pre>
+   * sheet is the id (ir.Sheet.id) of the sheet instance the tap is drawn on, set by a reader that
+   * solves several sheets at once and empty on the root and otherwise, as on DanglingEndpoint
+   * (agni issue 2043).
+   * </pre>
+   *
+   * <code>string sheet = 7 [json_name = "sheet"];</code>
+   * @return The sheet.
+   */
+  @java.lang.Override
+  public java.lang.String getSheet() {
+    java.lang.Object ref = sheet_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      sheet_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * sheet is the id (ir.Sheet.id) of the sheet instance the tap is drawn on, set by a reader that
+   * solves several sheets at once and empty on the root and otherwise, as on DanglingEndpoint
+   * (agni issue 2043).
+   * </pre>
+   *
+   * <code>string sheet = 7 [json_name = "sheet"];</code>
+   * @return The bytes for sheet.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getSheetBytes() {
+    java.lang.Object ref = sheet_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      sheet_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -249,6 +301,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(6, getProv());
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(sheet_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 7, sheet_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -274,6 +329,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(6, getProv());
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(sheet_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(7, sheet_);
     }
     return size;
   }
@@ -314,6 +372,8 @@ private static final long serialVersionUID = 0L;
       if (!getProv()
           .equals(other.getProv())) return false;
     }
+    if (!getSheet()
+        .equals(other.getSheet())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -341,6 +401,8 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + PROV_FIELD_NUMBER;
       hash = (53 * hash) + getProv().hashCode();
     }
+    hash = (37 * hash) + SHEET_FIELD_NUMBER;
+    hash = (53 * hash) + getSheet().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -501,6 +563,7 @@ private static final long serialVersionUID = 0L;
         provBuilder_.dispose();
         provBuilder_ = null;
       }
+      sheet_ = "";
       return this;
     }
 
@@ -556,6 +619,9 @@ private static final long serialVersionUID = 0L;
             : provBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
+      if (((from_bitField0_ & 0x00000040) != 0)) {
+        result.sheet_ = sheet_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -592,6 +658,11 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasProv()) {
         mergeProv(other.getProv());
+      }
+      if (!other.getSheet().isEmpty()) {
+        sheet_ = other.sheet_;
+        bitField0_ |= 0x00000040;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -649,6 +720,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000020;
               break;
             } // case 50
+            case 58: {
+              sheet_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000040;
+              break;
+            } // case 58
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1063,6 +1139,108 @@ private static final long serialVersionUID = 0L;
         prov_ = null;
       }
       return provBuilder_;
+    }
+
+    private java.lang.Object sheet_ = "";
+    /**
+     * <pre>
+     * sheet is the id (ir.Sheet.id) of the sheet instance the tap is drawn on, set by a reader that
+     * solves several sheets at once and empty on the root and otherwise, as on DanglingEndpoint
+     * (agni issue 2043).
+     * </pre>
+     *
+     * <code>string sheet = 7 [json_name = "sheet"];</code>
+     * @return The sheet.
+     */
+    public java.lang.String getSheet() {
+      java.lang.Object ref = sheet_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        sheet_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * sheet is the id (ir.Sheet.id) of the sheet instance the tap is drawn on, set by a reader that
+     * solves several sheets at once and empty on the root and otherwise, as on DanglingEndpoint
+     * (agni issue 2043).
+     * </pre>
+     *
+     * <code>string sheet = 7 [json_name = "sheet"];</code>
+     * @return The bytes for sheet.
+     */
+    public com.google.protobuf.ByteString
+        getSheetBytes() {
+      java.lang.Object ref = sheet_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        sheet_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * sheet is the id (ir.Sheet.id) of the sheet instance the tap is drawn on, set by a reader that
+     * solves several sheets at once and empty on the root and otherwise, as on DanglingEndpoint
+     * (agni issue 2043).
+     * </pre>
+     *
+     * <code>string sheet = 7 [json_name = "sheet"];</code>
+     * @param value The sheet to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSheet(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      sheet_ = value;
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * sheet is the id (ir.Sheet.id) of the sheet instance the tap is drawn on, set by a reader that
+     * solves several sheets at once and empty on the root and otherwise, as on DanglingEndpoint
+     * (agni issue 2043).
+     * </pre>
+     *
+     * <code>string sheet = 7 [json_name = "sheet"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearSheet() {
+      sheet_ = getDefaultInstance().getSheet();
+      bitField0_ = (bitField0_ & ~0x00000040);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * sheet is the id (ir.Sheet.id) of the sheet instance the tap is drawn on, set by a reader that
+     * solves several sheets at once and empty on the root and otherwise, as on DanglingEndpoint
+     * (agni issue 2043).
+     * </pre>
+     *
+     * <code>string sheet = 7 [json_name = "sheet"];</code>
+     * @param value The bytes for sheet to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSheetBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      sheet_ = value;
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.ir.JoinedTap)

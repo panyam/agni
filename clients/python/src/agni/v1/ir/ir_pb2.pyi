@@ -286,20 +286,22 @@ class BusNotModeled(_message.Message):
     def __init__(self, label: _Optional[str] = ..., kind: _Optional[str] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ..., members: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class JoinedTap(_message.Message):
-    __slots__ = ("x", "y", "join_kind", "label", "segments", "prov")
+    __slots__ = ("x", "y", "join_kind", "label", "segments", "prov", "sheet")
     X_FIELD_NUMBER: _ClassVar[int]
     Y_FIELD_NUMBER: _ClassVar[int]
     JOIN_KIND_FIELD_NUMBER: _ClassVar[int]
     LABEL_FIELD_NUMBER: _ClassVar[int]
     SEGMENTS_FIELD_NUMBER: _ClassVar[int]
     PROV_FIELD_NUMBER: _ClassVar[int]
+    SHEET_FIELD_NUMBER: _ClassVar[int]
     x: int
     y: int
     join_kind: str
     label: str
     segments: int
     prov: Provenance
-    def __init__(self, x: _Optional[int] = ..., y: _Optional[int] = ..., join_kind: _Optional[str] = ..., label: _Optional[str] = ..., segments: _Optional[int] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
+    sheet: str
+    def __init__(self, x: _Optional[int] = ..., y: _Optional[int] = ..., join_kind: _Optional[str] = ..., label: _Optional[str] = ..., segments: _Optional[int] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ..., sheet: _Optional[str] = ...) -> None: ...
 
 class RangeLabel(_message.Message):
     __slots__ = ("label", "reads_as_bus", "prov")

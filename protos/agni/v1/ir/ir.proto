@@ -396,6 +396,10 @@ message JoinedTap {
   string label = 4;      // the label text when join_kind is "label", else empty
   int32 segments = 5;
   Provenance prov = 6;
+  // sheet is the id (ir.Sheet.id) of the sheet instance the tap is drawn on, set by a reader that
+  // solves several sheets at once and empty on the root and otherwise, as on DanglingEndpoint
+  // (agni issue 2043).
+  string sheet = 7;
 }
 
 // RangeLabel is one label whose name includes an index range, as the source spells it. reads_as_bus

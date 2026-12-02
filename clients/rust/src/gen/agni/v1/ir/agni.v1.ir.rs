@@ -422,6 +422,11 @@ pub struct JoinedTap {
     pub segments: i32,
     #[prost(message, optional, tag="6")]
     pub prov: ::core::option::Option<Provenance>,
+    /// sheet is the id (ir.Sheet.id) of the sheet instance the tap is drawn on, set by a reader that
+    /// solves several sheets at once and empty on the root and otherwise, as on DanglingEndpoint
+    /// (agni issue 2043).
+    #[prost(string, tag="7")]
+    pub sheet: ::prost::alloc::string::String,
 }
 /// RangeLabel is one label whose name includes an index range, as the source spells it. reads_as_bus
 /// says whether this format's own tool treats it as a bus. If it does, the range names separate

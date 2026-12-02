@@ -2463,6 +2463,9 @@ impl serde::Serialize for JoinedTap {
         if self.prov.is_some() {
             len += 1;
         }
+        if !self.sheet.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.ir.JoinedTap", len)?;
         if self.x != 0 {
             #[allow(clippy::needless_borrow)]
@@ -2486,6 +2489,9 @@ impl serde::Serialize for JoinedTap {
         if let Some(v) = self.prov.as_ref() {
             struct_ser.serialize_field("prov", v)?;
         }
+        if !self.sheet.is_empty() {
+            struct_ser.serialize_field("sheet", &self.sheet)?;
+        }
         struct_ser.end()
     }
 }
@@ -2503,6 +2509,7 @@ impl<'de> serde::Deserialize<'de> for JoinedTap {
             "label",
             "segments",
             "prov",
+            "sheet",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -2513,6 +2520,7 @@ impl<'de> serde::Deserialize<'de> for JoinedTap {
             Label,
             Segments,
             Prov,
+            Sheet,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -2540,6 +2548,7 @@ impl<'de> serde::Deserialize<'de> for JoinedTap {
                             "label" => Ok(GeneratedField::Label),
                             "segments" => Ok(GeneratedField::Segments),
                             "prov" => Ok(GeneratedField::Prov),
+                            "sheet" => Ok(GeneratedField::Sheet),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -2565,6 +2574,7 @@ impl<'de> serde::Deserialize<'de> for JoinedTap {
                 let mut label__ = None;
                 let mut segments__ = None;
                 let mut prov__ = None;
+                let mut sheet__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::X => {
@@ -2609,6 +2619,12 @@ impl<'de> serde::Deserialize<'de> for JoinedTap {
                             }
                             prov__ = map_.next_value()?;
                         }
+                        GeneratedField::Sheet => {
+                            if sheet__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sheet"));
+                            }
+                            sheet__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(JoinedTap {
@@ -2618,6 +2634,7 @@ impl<'de> serde::Deserialize<'de> for JoinedTap {
                     label: label__.unwrap_or_default(),
                     segments: segments__.unwrap_or_default(),
                     prov: prov__,
+                    sheet: sheet__.unwrap_or_default(),
                 })
             }
         }

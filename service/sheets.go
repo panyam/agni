@@ -1,6 +1,8 @@
 package service
 
 import (
+	"strings"
+
 	"github.com/panyam/agni/core/check"
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -42,6 +44,12 @@ type sheetIndex struct {
 	pins  map[string][]string
 	nets  map[string][]string // net KEY -> sheet ids, in sheet order (a spanning net lists each)
 	buses map[string][]string // bus name -> sheet ids where a KIND_BUS wire of that name is drawn (WS7-042c)
+	// sheets holds every sheet id the geometry draws. An endpoint subject names its sheet in its ref,
+	// and this says whether that sheet is one a viewer can open (agni issue 2043).
+	sheets map[string]bool
+	// root is the sheet a bare "x,y" endpoint sits on. It is the hierarchy's root "/", or the only
+	// sheet of a single-sheet read, and "" when neither identifies one.
+	root string
 	// wireIDs says the geometry stamps a net id on its wires. Only then does a net subject's id have
 	// anything to match, so without them a net resolves by its name (agni issue 1230).
 	wireIDs bool
@@ -95,6 +103,16 @@ func indexSheets(g *geom.SchematicGeometry, m NetSource) sheetIndex {
 			return
 		}
 		m[key] = append(m[key], sheetID)
+	}
+	ix.sheets = map[string]bool{}
+	for _, sh := range g.GetSheets() {
+		ix.sheets[sh.GetId()] = true
+	}
+	switch {
+	case ix.sheets[check.RootSheetID]:
+		ix.root = check.RootSheetID
+	case len(g.GetSheets()) == 1:
+		ix.root = g.GetSheets()[0].GetId()
 	}
 	for _, sh := range g.GetSheets() {
 		for _, pl := range sh.GetPlacements() {
@@ -171,8 +189,24 @@ func (ix sheetIndex) schematicSheetsFor(s *checkspb.Subject) []string {
 		return ix.nets[s.GetRef()]
 	case check.KindBus:
 		return ix.buses[s.GetRef()]
+	case check.KindEndpoint:
+		return ix.endpointSheets(s.GetRef())
 	}
 	return ix.comps[s.GetRef()]
+}
+
+// endpointSheets answers the sheet a wire-end subject is drawn on. The subject carries it, as
+// "<sheet>@x,y" (check.SheetEndpointEntity), and a bare "x,y" sits on the root. A sheet the geometry
+// does not draw answers nil, as an unknown subject does.
+func (ix sheetIndex) endpointSheets(ref string) []string {
+	sheet := ix.root
+	if i := strings.LastIndex(ref, "@"); i >= 0 {
+		sheet = ref[:i]
+	}
+	if sheet == "" || !ix.sheets[sheet] {
+		return nil
+	}
+	return []string{sheet}
 }
 
 // locateReasonProto maps a check locate code to its wire enum. The two vocabularies are declared

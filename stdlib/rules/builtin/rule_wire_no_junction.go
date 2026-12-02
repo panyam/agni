@@ -57,7 +57,7 @@ func wireNoJunctionVerdicts(ctx context.Context, m check.Model) []check.Verdict 
 	var out []check.Verdict
 	for _, e := range m.NoJunctionEndpoints() {
 		v := check.Verdict{
-			Subjects: []check.Entity{check.EndpointEntity(e.GetX(), e.GetY())},
+			Subjects: []check.Entity{check.SheetEndpointEntity(e.GetSheet(), e.GetX(), e.GetY())},
 			Outcome:  check.Fail,
 			Witness: &check.Witness{
 				Statement: "the endpoint lands on another wire's body and nothing joins them there, so the drawing shows one net where the netlist has two",
@@ -65,7 +65,7 @@ func wireNoJunctionVerdicts(ctx context.Context, m check.Model) []check.Verdict 
 			},
 		}
 		v.Finding = &check.Finding{
-			Subject: check.EndpointEntity(e.GetX(), e.GetY()),
+			Subject: check.SheetEndpointEntity(e.GetSheet(), e.GetX(), e.GetY()),
 			Message: "wire endpoint touches another wire mid-span with no junction dot",
 			Prov:    e.GetProv(),
 		}
@@ -73,7 +73,7 @@ func wireNoJunctionVerdicts(ctx context.Context, m check.Model) []check.Verdict 
 	}
 	for _, t := range m.JoinedTaps() {
 		out = append(out, check.Verdict{
-			Subjects: []check.Entity{check.EndpointEntity(t.GetX(), t.GetY())},
+			Subjects: []check.Entity{check.SheetEndpointEntity(t.GetSheet(), t.GetX(), t.GetY())},
 			Outcome:  check.Pass,
 			Witness: &check.Witness{
 				Statement: fmt.Sprintf("the endpoint lands on another wire's body and %s joins them, so the %d wire ends meeting here are one net",
