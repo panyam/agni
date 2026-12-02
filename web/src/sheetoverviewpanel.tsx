@@ -108,6 +108,7 @@ function SheetOverviewPanel(props: {
             rows={() => props.state().boardLayers ?? []}
             hidden={hiddenLayers}
             stack={() => props.state().boardStack}
+            stats={() => props.state().boardStats}
             layers={props.layers!}
             indent={(p.depth + 1) * 12}
           />

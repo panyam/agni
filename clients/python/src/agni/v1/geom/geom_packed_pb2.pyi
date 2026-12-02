@@ -224,6 +224,18 @@ class PackedLabelRuns(_message.Message):
     runs: _containers.RepeatedCompositeFieldContainer[TextRun]
     def __init__(self, label: _Optional[int] = ..., runs: _Optional[_Iterable[_Union[TextRun, _Mapping]]] = ...) -> None: ...
 
+class PayloadStats(_message.Message):
+    __slots__ = ("bytes", "vertices", "primitives", "labels")
+    BYTES_FIELD_NUMBER: _ClassVar[int]
+    VERTICES_FIELD_NUMBER: _ClassVar[int]
+    PRIMITIVES_FIELD_NUMBER: _ClassVar[int]
+    LABELS_FIELD_NUMBER: _ClassVar[int]
+    bytes: int
+    vertices: int
+    primitives: int
+    labels: int
+    def __init__(self, bytes: _Optional[int] = ..., vertices: _Optional[int] = ..., primitives: _Optional[int] = ..., labels: _Optional[int] = ...) -> None: ...
+
 class BoardLayerRow(_message.Message):
     __slots__ = ("name", "kind", "side", "color", "svg_selector", "groups", "thickness", "hidden_by_default")
     NAME_FIELD_NUMBER: _ClassVar[int]

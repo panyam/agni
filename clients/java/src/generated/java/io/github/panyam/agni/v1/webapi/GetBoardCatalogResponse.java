@@ -43,6 +43,18 @@ private static final long serialVersionUID = 0L;
     return io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_GetBoardCatalogResponse_descriptor;
   }
 
+  @SuppressWarnings({"rawtypes"})
+  @java.lang.Override
+  protected com.google.protobuf.MapFieldReflectionAccessor internalGetMapFieldReflection(
+      int number) {
+    switch (number) {
+      case 5:
+        return internalGetLayerStats();
+      default:
+        throw new RuntimeException(
+            "Invalid map field number: " + number);
+    }
+  }
   @java.lang.Override
   protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internalGetFieldAccessorTable() {
@@ -210,6 +222,109 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int LAYER_STATS_FIELD_NUMBER = 5;
+  private static final class LayerStatsDefaultEntryHolder {
+    static final com.google.protobuf.MapEntry<
+        java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats> defaultEntry =
+            com.google.protobuf.MapEntry
+            .<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats>newDefaultInstance(
+                io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_GetBoardCatalogResponse_LayerStatsEntry_descriptor, 
+                com.google.protobuf.WireFormat.FieldType.STRING,
+                "",
+                com.google.protobuf.WireFormat.FieldType.MESSAGE,
+                io.github.panyam.agni.v1.geom.PayloadStats.getDefaultInstance());
+  }
+  @SuppressWarnings("serial")
+  private com.google.protobuf.MapField<
+      java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats> layerStats_;
+  private com.google.protobuf.MapField<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats>
+  internalGetLayerStats() {
+    if (layerStats_ == null) {
+      return com.google.protobuf.MapField.emptyMapField(
+          LayerStatsDefaultEntryHolder.defaultEntry);
+    }
+    return layerStats_;
+  }
+  public int getLayerStatsCount() {
+    return internalGetLayerStats().getMap().size();
+  }
+  /**
+   * <pre>
+   * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+   * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+   * Pours, has no entry (agni issue 2038).
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+   */
+  @java.lang.Override
+  public boolean containsLayerStats(
+      java.lang.String key) {
+    java.util.Objects.requireNonNull(key, "map key");
+    return internalGetLayerStats().getMap().containsKey(key);
+  }
+  /**
+   * Use {@link #getLayerStatsMap()} instead.
+   */
+  @java.lang.Override
+  @java.lang.Deprecated
+  public java.util.Map<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats> getLayerStats() {
+    return getLayerStatsMap();
+  }
+  /**
+   * <pre>
+   * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+   * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+   * Pours, has no entry (agni issue 2038).
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+   */
+  @java.lang.Override
+  public java.util.Map<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats> getLayerStatsMap() {
+    return internalGetLayerStats().getMap();
+  }
+  /**
+   * <pre>
+   * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+   * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+   * Pours, has no entry (agni issue 2038).
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+   */
+  @java.lang.Override
+  public /* nullable */
+io.github.panyam.agni.v1.geom.PayloadStats getLayerStatsOrDefault(
+      java.lang.String key,
+      /* nullable */
+io.github.panyam.agni.v1.geom.PayloadStats defaultValue) {
+    java.util.Objects.requireNonNull(key, "map key");
+    java.util.Map<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats> map =
+        internalGetLayerStats().getMap();
+    return map.containsKey(key) ? map.get(key) : defaultValue;
+  }
+  /**
+   * <pre>
+   * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+   * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+   * Pours, has no entry (agni issue 2038).
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.PayloadStats getLayerStatsOrThrow(
+      java.lang.String key) {
+    java.util.Objects.requireNonNull(key, "map key");
+    java.util.Map<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats> map =
+        internalGetLayerStats().getMap();
+    if (!map.containsKey(key)) {
+      throw new java.lang.IllegalArgumentException();
+    }
+    return map.get(key);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -233,6 +348,12 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(keysKey_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 4, keysKey_);
     }
+    com.google.protobuf.GeneratedMessage
+      .serializeStringMapTo(
+        output,
+        internalGetLayerStats(),
+        LayerStatsDefaultEntryHolder.defaultEntry,
+        5);
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -251,6 +372,16 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(keysKey_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(4, keysKey_);
+    }
+    for (java.util.Map.Entry<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats> entry
+         : internalGetLayerStats().getMap().entrySet()) {
+      com.google.protobuf.MapEntry<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats>
+      layerStats__ = LayerStatsDefaultEntryHolder.defaultEntry.newBuilderForType()
+          .setKey(entry.getKey())
+          .setValue(entry.getValue())
+          .buildPartial();
+      size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(5, layerStats__);
     }
     return size;
   }
@@ -282,6 +413,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getGeometryKey())) return false;
     if (!getKeysKey()
         .equals(other.getKeysKey())) return false;
+    if (!internalGetLayerStats().equals(
+        other.internalGetLayerStats())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -301,6 +434,10 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getGeometryKey().hashCode();
     hash = (37 * hash) + KEYS_KEY_FIELD_NUMBER;
     hash = (53 * hash) + getKeysKey().hashCode();
+    if (!internalGetLayerStats().getMap().isEmpty()) {
+      hash = (37 * hash) + LAYER_STATS_FIELD_NUMBER;
+      hash = (53 * hash) + internalGetLayerStats().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -410,6 +547,28 @@ private static final long serialVersionUID = 0L;
       return io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_GetBoardCatalogResponse_descriptor;
     }
 
+    @SuppressWarnings({"rawtypes"})
+    protected com.google.protobuf.MapFieldReflectionAccessor internalGetMapFieldReflection(
+        int number) {
+      switch (number) {
+        case 5:
+          return internalGetLayerStats();
+        default:
+          throw new RuntimeException(
+              "Invalid map field number: " + number);
+      }
+    }
+    @SuppressWarnings({"rawtypes"})
+    protected com.google.protobuf.MapFieldReflectionAccessor internalGetMutableMapFieldReflection(
+        int number) {
+      switch (number) {
+        case 5:
+          return internalGetMutableLayerStats();
+        default:
+          throw new RuntimeException(
+              "Invalid map field number: " + number);
+      }
+    }
     @java.lang.Override
     protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
         internalGetFieldAccessorTable() {
@@ -441,6 +600,7 @@ private static final long serialVersionUID = 0L;
       bitField0_ = (bitField0_ & ~0x00000001);
       geometryKey_ = "";
       keysKey_ = "";
+      internalGetMutableLayerStats().clear();
       return this;
     }
 
@@ -493,6 +653,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000004) != 0)) {
         result.keysKey_ = keysKey_;
       }
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        result.layerStats_ = internalGetLayerStats().build(LayerStatsDefaultEntryHolder.defaultEntry);
+      }
     }
 
     @java.lang.Override
@@ -543,6 +706,9 @@ private static final long serialVersionUID = 0L;
         bitField0_ |= 0x00000004;
         onChanged();
       }
+      internalGetMutableLayerStats().mergeFrom(
+          other.internalGetLayerStats());
+      bitField0_ |= 0x00000008;
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -590,6 +756,15 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000004;
               break;
             } // case 34
+            case 42: {
+              com.google.protobuf.MapEntry<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats>
+              layerStats__ = input.readMessage(
+                  LayerStatsDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
+              internalGetMutableLayerStats().ensureBuilderMap().put(
+                  layerStats__.getKey(), layerStats__.getValue());
+              bitField0_ |= 0x00000008;
+              break;
+            } // case 42
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1105,6 +1280,208 @@ private static final long serialVersionUID = 0L;
       bitField0_ |= 0x00000004;
       onChanged();
       return this;
+    }
+
+    private static final class LayerStatsConverter implements com.google.protobuf.MapFieldBuilder.Converter<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStatsOrBuilder, io.github.panyam.agni.v1.geom.PayloadStats> {
+      @java.lang.Override
+      public io.github.panyam.agni.v1.geom.PayloadStats build(io.github.panyam.agni.v1.geom.PayloadStatsOrBuilder val) {
+        if (val instanceof io.github.panyam.agni.v1.geom.PayloadStats) { return (io.github.panyam.agni.v1.geom.PayloadStats) val; }
+        return ((io.github.panyam.agni.v1.geom.PayloadStats.Builder) val).build();
+      }
+
+      @java.lang.Override
+      public com.google.protobuf.MapEntry<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats> defaultEntry() {
+        return LayerStatsDefaultEntryHolder.defaultEntry;
+      }
+    };
+    private static final LayerStatsConverter layerStatsConverter = new LayerStatsConverter();
+
+    private com.google.protobuf.MapFieldBuilder<
+        java.lang.String, io.github.panyam.agni.v1.geom.PayloadStatsOrBuilder, io.github.panyam.agni.v1.geom.PayloadStats, io.github.panyam.agni.v1.geom.PayloadStats.Builder> layerStats_;
+    private com.google.protobuf.MapFieldBuilder<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStatsOrBuilder, io.github.panyam.agni.v1.geom.PayloadStats, io.github.panyam.agni.v1.geom.PayloadStats.Builder>
+        internalGetLayerStats() {
+      if (layerStats_ == null) {
+        return new com.google.protobuf.MapFieldBuilder<>(layerStatsConverter);
+      }
+      return layerStats_;
+    }
+    private com.google.protobuf.MapFieldBuilder<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStatsOrBuilder, io.github.panyam.agni.v1.geom.PayloadStats, io.github.panyam.agni.v1.geom.PayloadStats.Builder>
+        internalGetMutableLayerStats() {
+      if (layerStats_ == null) {
+        layerStats_ = new com.google.protobuf.MapFieldBuilder<>(layerStatsConverter);
+      }
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return layerStats_;
+    }
+    public int getLayerStatsCount() {
+      return internalGetLayerStats().ensureBuilderMap().size();
+    }
+    /**
+     * <pre>
+     * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+     * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+     * Pours, has no entry (agni issue 2038).
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+     */
+    @java.lang.Override
+    public boolean containsLayerStats(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      return internalGetLayerStats().ensureBuilderMap().containsKey(key);
+    }
+    /**
+     * Use {@link #getLayerStatsMap()} instead.
+     */
+    @java.lang.Override
+    @java.lang.Deprecated
+    public java.util.Map<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats> getLayerStats() {
+      return getLayerStatsMap();
+    }
+    /**
+     * <pre>
+     * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+     * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+     * Pours, has no entry (agni issue 2038).
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+     */
+    @java.lang.Override
+    public java.util.Map<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats> getLayerStatsMap() {
+      return internalGetLayerStats().getImmutableMap();
+    }
+    /**
+     * <pre>
+     * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+     * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+     * Pours, has no entry (agni issue 2038).
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+     */
+    @java.lang.Override
+    public /* nullable */
+io.github.panyam.agni.v1.geom.PayloadStats getLayerStatsOrDefault(
+        java.lang.String key,
+        /* nullable */
+io.github.panyam.agni.v1.geom.PayloadStats defaultValue) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Map<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStatsOrBuilder> map = internalGetMutableLayerStats().ensureBuilderMap();
+      return map.containsKey(key) ? layerStatsConverter.build(map.get(key)) : defaultValue;
+    }
+    /**
+     * <pre>
+     * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+     * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+     * Pours, has no entry (agni issue 2038).
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.geom.PayloadStats getLayerStatsOrThrow(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Map<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStatsOrBuilder> map = internalGetMutableLayerStats().ensureBuilderMap();
+      if (!map.containsKey(key)) {
+        throw new java.lang.IllegalArgumentException();
+      }
+      return layerStatsConverter.build(map.get(key));
+    }
+    public Builder clearLayerStats() {
+      bitField0_ = (bitField0_ & ~0x00000008);
+      internalGetMutableLayerStats().clear();
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+     * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+     * Pours, has no entry (agni issue 2038).
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+     */
+    public Builder removeLayerStats(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      internalGetMutableLayerStats().ensureBuilderMap()
+          .remove(key);
+      return this;
+    }
+    /**
+     * Use alternate mutation accessors instead.
+     */
+    @java.lang.Deprecated
+    public java.util.Map<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats>
+        getMutableLayerStats() {
+      bitField0_ |= 0x00000008;
+      return internalGetMutableLayerStats().ensureMessageMap();
+    }
+    /**
+     * <pre>
+     * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+     * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+     * Pours, has no entry (agni issue 2038).
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+     */
+    public Builder putLayerStats(
+        java.lang.String key,
+        io.github.panyam.agni.v1.geom.PayloadStats value) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Objects.requireNonNull(value, "map value");
+      internalGetMutableLayerStats().ensureBuilderMap()
+          .put(key, value);
+      bitField0_ |= 0x00000008;
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+     * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+     * Pours, has no entry (agni issue 2038).
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+     */
+    public Builder putAllLayerStats(
+        java.util.Map<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats> values) {
+      for (java.util.Map.Entry<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats> e : values.entrySet()) {
+        java.util.Objects.requireNonNull(e.getKey());
+        java.util.Objects.requireNonNull(e.getValue());
+      }
+      internalGetMutableLayerStats().ensureBuilderMap()
+          .putAll(values);
+      bitField0_ |= 0x00000008;
+      return this;
+    }
+    /**
+     * <pre>
+     * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+     * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+     * Pours, has no entry (agni issue 2038).
+     * </pre>
+     *
+     * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PayloadStats.Builder putLayerStatsBuilderIfAbsent(
+        java.lang.String key) {
+      java.util.Map<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStatsOrBuilder> builderMap = internalGetMutableLayerStats().ensureBuilderMap();
+      io.github.panyam.agni.v1.geom.PayloadStatsOrBuilder entry = builderMap.get(key);
+      if (entry == null) {
+        entry = io.github.panyam.agni.v1.geom.PayloadStats.newBuilder();
+        builderMap.put(key, entry);
+      }
+      if (entry instanceof io.github.panyam.agni.v1.geom.PayloadStats) {
+        entry = ((io.github.panyam.agni.v1.geom.PayloadStats) entry).toBuilder();
+        builderMap.put(key, entry);
+      }
+      return (io.github.panyam.agni.v1.geom.PayloadStats.Builder) entry;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.GetBoardCatalogResponse)

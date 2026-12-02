@@ -11,6 +11,7 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/goapplib/wasmhost"
+	"google.golang.org/protobuf/proto"
 )
 
 // The tests here cover a board's geometry and keys asked for by their content keys over a GET (agni
@@ -196,5 +197,43 @@ func TestBoardFeaturesAnswerByTheGeometrysKey(t *testing.T) {
 	}
 	if got := resp.Header().Get("Cache-Control"); got != "private, max-age=31536000, immutable" {
 		t.Errorf("Cache-Control %q, want private and immutable", got)
+	}
+}
+
+// The catalog counts each chunk as GetBoardLayers answers it, so a reader sees which layer makes a
+// board's answer large before asking for it (agni issue 2038).
+func TestTheCatalogCountsEachLayersChunk(t *testing.T) {
+	srv := serving(t, gatewayEngine(t, nil, "", nil))
+	c := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL, connect.WithHTTPGet())
+	cat := catalog(t, c, snapAt(t, srv))
+	stats := cat.GetLayerStats()
+	var names []string
+	for name := range stats {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	if len(names) < 2 {
+		t.Fatalf("the catalog counted chunks %v, want each row's chunk", names)
+	}
+	layers, err := c.GetBoardLayers(context.Background(), connect.NewRequest(&webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: names}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(layers.Msg.GetLayerSheets()) != len(names) {
+		t.Fatalf("GetBoardLayers answered %d chunks for %d counted", len(layers.Msg.GetLayerSheets()), len(names))
+	}
+	for _, ch := range layers.Msg.GetLayerSheets() {
+		st := stats[ch.GetLayer()]
+		if want := int64(proto.Size(ch)); st.GetBytes() != want || want == 0 {
+			t.Errorf("%s: counted %d bytes, GetBoardLayers sent %d", ch.GetLayer(), st.GetBytes(), want)
+		}
+		if want := int64(len(ch.GetVertices()) / 8); st.GetVertices() != want {
+			t.Errorf("%s: counted %d vertices, want %d", ch.GetLayer(), st.GetVertices(), want)
+		}
+	}
+	for _, r := range cat.GetBoardLayers() {
+		if (r.GetKind() == "pours" || r.GetKind() == "zones") && stats[r.GetName()] != nil {
+			t.Errorf("row %s has no chunk of its own, but the catalog counts one", r.GetName())
+		}
 	}
 }

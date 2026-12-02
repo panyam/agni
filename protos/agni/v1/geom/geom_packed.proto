@@ -301,6 +301,21 @@ message PackedLabelRuns {
   repeated TextRun runs = 2;
 }
 
+// PayloadStats counts what one answer, or one part of an answer, holds, so a reader can see where a
+// large answer's size comes from (agni issue 2038). It holds only numbers derived from the content,
+// such as sizes and counts. Answers that carry it are kept and stored, and the same input must make
+// the same answer, so a time, a memory figure or a cache hit never goes here. Those go in the
+// request's RequestTiming.
+message PayloadStats {
+  // bytes is the part's encoded protobuf size, before any compression in transit.
+  int64 bytes = 1;
+  // vertices, primitives and labels count PackedSheet's vertex pairs, primitive records and label
+  // records.
+  int64 vertices = 2;
+  int64 primitives = 3;
+  int64 labels = 4;
+}
+
 // BoardLayerRow is one row of a board sheet's layer list, which the viewer shows as checkboxes
 // under the Board entry in its Sheets panel (agni 1351). The rows come in the order a reader
 // expects, copper in stackup order from the front, then the edge, the through copper, the zones,

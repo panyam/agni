@@ -350,6 +350,10 @@ message GetBoardCatalogResponse {
   string geometry_key = 3;
   // keys_key names the content of the board's keys joined with its schematic, and of its stack.
   string keys_key = 4;
+  // layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+  // the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+  // Pours, has no entry (agni issue 2038).
+  map<string, agni.v1.geom.PayloadStats> layer_stats = 5;
 }
 
 message GetBoardLayersRequest {

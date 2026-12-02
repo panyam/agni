@@ -20,7 +20,7 @@ import { WorkspaceService } from "@panyam/agni-client/gen/agni/v1/webapi/workspa
 import type { PackedSheet } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import type { SheetsView } from "./sheets.js";
 import type { ControlsView } from "./controls.js";
-import type { BoardLayerRow, BoardStackView } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
+import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { type LayerPreset, type LayerStore, defaultHidden, presetHidden, soloHidden, toggled } from "./boardlayers.js";
 import { OTHER_CHUNK, boardOrigin, mergeBoardChunks, type Origin } from "./boardchunks.js";
 import { featureSet, type FeatureSet } from "./measurefeatures.js";
@@ -129,6 +129,8 @@ interface BoardChunks {
   keysKey: string;
   rows: BoardLayerRow[];
   stack: BoardStackView | undefined;
+  // stats counts each layer's chunk, by row name (agni issue 2038).
+  stats: Record<string, PayloadStats>;
   sheets: Map<string, PackedSheet>;
   asked: Set<string>;
   origin: Origin | null;
@@ -785,6 +787,7 @@ export class ViewerPresenter {
       ranCount: this.doc.selectedRules.filter((n) => this.doc.ran(n)).length,
       boardLayers: this.boardRows,
       boardStack: this.boardStack,
+      boardStats: this.boardChunks?.stats,
       hiddenLayers: [...this.hiddenLayers],
     });
   }
@@ -866,7 +869,7 @@ export class ViewerPresenter {
       const fresh = await this.boardCatalog(chunks.snapshot);
       const again = [...new Set([...chunks.asked, ...names])];
       const sameGeometry = fresh.geometryKey === chunks.geometryKey;
-      Object.assign(chunks, { geometryKey: fresh.geometryKey, keysKey: fresh.keysKey, rows: fresh.rows, asked: new Set(again) });
+      Object.assign(chunks, { geometryKey: fresh.geometryKey, keysKey: fresh.keysKey, rows: fresh.rows, stats: fresh.stats, asked: new Set(again) });
       if (!sameGeometry) Object.assign(chunks, { sheets: new Map(), origin: null });
       this.adoptBoardRows(fresh.rows);
       got = await this.askBoardHalves(chunks, again, true);
@@ -925,7 +928,7 @@ export class ViewerPresenter {
   // boardCatalog asks for a board's rows and the keys of its two halves, and starts its chunks.
   private async boardCatalog(snapshot: string): Promise<BoardChunks> {
     const cat = await this.client.getBoardCatalog({ snapshot });
-    return { snapshot, geometryKey: cat.geometryKey, keysKey: cat.keysKey, rows: cat.boardLayers, stack: undefined, sheets: new Map(), asked: new Set(), origin: null };
+    return { snapshot, geometryKey: cat.geometryKey, keysKey: cat.keysKey, rows: cat.boardLayers, stack: undefined, stats: cat.layerStats, sheets: new Map(), asked: new Set(), origin: null };
   }
 
   // mergedBoard is every fetched chunk merged in the whole board's order, about the origin the first
@@ -960,13 +963,13 @@ export class ViewerPresenter {
   // 2016). A view hides layers on its own, so it draws every layer, and only the layers the canvas
   // never fetched go over the network. A design whose board the canvas never drew in WebGL asks for
   // every layer in one answer.
-  async boardForView(): Promise<{ packed: PackedSheet; boardLayers: BoardLayerRow[]; boardStack: BoardStackView | undefined }> {
+  async boardForView(): Promise<{ packed: PackedSheet; boardLayers: BoardLayerRow[]; boardStack: BoardStackView | undefined; boardStats: Record<string, PayloadStats> }> {
     const snapshot = await this.drawn();
     let chunks = this.boardChunks?.snapshot === snapshot ? this.boardChunks : null;
     if (!chunks) chunks = this.boardChunks = await this.boardCatalog(snapshot);
     const held = chunks;
     await this.fetchBoardLayers(everyChunk(held.rows).filter((n) => !held.asked.has(n)), held.stack === undefined);
-    return { packed: this.mergedBoard(), boardLayers: held.rows, boardStack: held.stack };
+    return { packed: this.mergedBoard(), boardLayers: held.rows, boardStack: held.stack, boardStats: held.stats };
   }
 
   // adoptBoardRows takes a board's rows from its sheet and loads the design's kept choice the first

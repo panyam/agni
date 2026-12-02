@@ -97,4 +97,68 @@ public interface GetBoardCatalogResponseOrBuilder extends
    */
   com.google.protobuf.ByteString
       getKeysKeyBytes();
+
+  /**
+   * <pre>
+   * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+   * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+   * Pours, has no entry (agni issue 2038).
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+   */
+  int getLayerStatsCount();
+  /**
+   * <pre>
+   * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+   * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+   * Pours, has no entry (agni issue 2038).
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+   */
+  boolean containsLayerStats(
+      java.lang.String key);
+  /**
+   * Use {@link #getLayerStatsMap()} instead.
+   */
+  @java.lang.Deprecated
+  java.util.Map<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats>
+  getLayerStats();
+  /**
+   * <pre>
+   * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+   * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+   * Pours, has no entry (agni issue 2038).
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+   */
+  java.util.Map<java.lang.String, io.github.panyam.agni.v1.geom.PayloadStats>
+  getLayerStatsMap();
+  /**
+   * <pre>
+   * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+   * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+   * Pours, has no entry (agni issue 2038).
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+   */
+  /* nullable */
+io.github.panyam.agni.v1.geom.PayloadStats getLayerStatsOrDefault(
+      java.lang.String key,
+      /* nullable */
+io.github.panyam.agni.v1.geom.PayloadStats defaultValue);
+  /**
+   * <pre>
+   * layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+   * the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+   * Pours, has no entry (agni issue 2038).
+   * </pre>
+   *
+   * <code>map&lt;string, .agni.v1.geom.PayloadStats&gt; layer_stats = 5 [json_name = "layerStats"];</code>
+   */
+  io.github.panyam.agni.v1.geom.PayloadStats getLayerStatsOrThrow(
+      java.lang.String key);
 }

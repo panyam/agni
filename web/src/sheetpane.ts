@@ -14,7 +14,7 @@ import { labelFor, pinOf, type Selection } from "./selection.js";
 import type { HighlightSpec } from "./highlights.js";
 import { chooseSheet, LINKS, type Link } from "./sheetfollow.js";
 import { UPRIGHT, flip, flipped, fromBelow, rotateBy, type Orientation } from "./orient.js";
-import type { BoardLayerRow, BoardStackView } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
+import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { defaultHidden, presetHidden, soloHidden, toggled } from "./boardlayers.js";
 import { boardLayerListIsland } from "./boardlayerlist.js";
 import type { BoardFollow } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
@@ -99,6 +99,9 @@ export interface SheetDrawing {
   packed?: PackedSheet;
   boardLayers: BoardLayerRow[];
   boardStack?: BoardStackView;
+  // boardStats counts each layer's chunk, by row name (agni issue 2038). Unset where the drawing
+  // came from GetSheet rather than the board catalog.
+  boardStats?: Record<string, PayloadStats>;
 }
 
 // GlFactory builds a pane's WebGL drawing on its canvas and text host, or returns null where WebGL2
@@ -209,6 +212,7 @@ export class SheetPane {
   private readonly layerList: ReturnType<typeof boardLayerListIsland>;
   private layerRows: BoardLayerRow[] = [];
   private layerStack: BoardStackView | undefined;
+  private layerStats: Record<string, PayloadStats> | undefined;
   private hiddenLayers = new Set<string>();
   // layersChosen says the reader picked this view's layers, so a board drawn again keeps them rather
   // than going back to defaultHidden.
@@ -719,6 +723,7 @@ export class SheetPane {
     }
     this.layerRows = sheetId === BOARD_SHEET ? drawing.boardLayers : [];
     this.layerStack = sheetId === BOARD_SHEET ? drawing.boardStack : undefined;
+    this.layerStats = sheetId === BOARD_SHEET ? drawing.boardStats : undefined;
     this.meshSets.clear();
     // Drawing a sheet again ends the stack view, since the canvas draws the new sheet flat.
     if (this.exploded) this.setExploded(false);
@@ -1042,7 +1047,7 @@ export class SheetPane {
   // and every other view keep theirs.
   private applyLayers(): void {
     this.surface.setBoardLayers(this.layerRows, this.hiddenLayers);
-    this.layerList.setState({ rows: this.layerRows, hidden: this.hiddenLayers, stack: this.layerStack });
+    this.layerList.setState({ rows: this.layerRows, hidden: this.hiddenLayers, stack: this.layerStack, stats: this.layerStats });
   }
 
   private nameOf(id: string): string {

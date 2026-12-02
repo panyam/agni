@@ -199,7 +199,7 @@ func (x BoardFeature_Kind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use BoardFeature_Kind.Descriptor instead.
 func (BoardFeature_Kind) EnumDescriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{19, 0}
+	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{20, 0}
 }
 
 // PrimitiveKey maps a primitive (by index into the primitives table) back to the IR
@@ -1300,6 +1300,82 @@ func (x *PackedLabelRuns) GetRuns() []*TextRun {
 	return nil
 }
 
+// PayloadStats counts what one answer, or one part of an answer, holds, so a reader can see where a
+// large answer's size comes from (agni issue 2038). It holds only numbers derived from the content,
+// such as sizes and counts. Answers that carry it are kept and stored, and the same input must make
+// the same answer, so a time, a memory figure or a cache hit never goes here. Those go in the
+// request's RequestTiming.
+type PayloadStats struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// bytes is the part's encoded protobuf size, before any compression in transit.
+	Bytes int64 `protobuf:"varint,1,opt,name=bytes,proto3" json:"bytes,omitempty"`
+	// vertices, primitives and labels count PackedSheet's vertex pairs, primitive records and label
+	// records.
+	Vertices      int64 `protobuf:"varint,2,opt,name=vertices,proto3" json:"vertices,omitempty"`
+	Primitives    int64 `protobuf:"varint,3,opt,name=primitives,proto3" json:"primitives,omitempty"`
+	Labels        int64 `protobuf:"varint,4,opt,name=labels,proto3" json:"labels,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PayloadStats) Reset() {
+	*x = PayloadStats{}
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PayloadStats) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PayloadStats) ProtoMessage() {}
+
+func (x *PayloadStats) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PayloadStats.ProtoReflect.Descriptor instead.
+func (*PayloadStats) Descriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *PayloadStats) GetBytes() int64 {
+	if x != nil {
+		return x.Bytes
+	}
+	return 0
+}
+
+func (x *PayloadStats) GetVertices() int64 {
+	if x != nil {
+		return x.Vertices
+	}
+	return 0
+}
+
+func (x *PayloadStats) GetPrimitives() int64 {
+	if x != nil {
+		return x.Primitives
+	}
+	return 0
+}
+
+func (x *PayloadStats) GetLabels() int64 {
+	if x != nil {
+		return x.Labels
+	}
+	return 0
+}
+
 // BoardLayerRow is one row of a board sheet's layer list, which the viewer shows as checkboxes
 // under the Board entry in its Sheets panel (agni 1351). The rows come in the order a reader
 // expects, copper in stackup order from the front, then the edge, the through copper, the zones,
@@ -1337,7 +1413,7 @@ type BoardLayerRow struct {
 
 func (x *BoardLayerRow) Reset() {
 	*x = BoardLayerRow{}
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[12]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1349,7 +1425,7 @@ func (x *BoardLayerRow) String() string {
 func (*BoardLayerRow) ProtoMessage() {}
 
 func (x *BoardLayerRow) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[12]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1362,7 +1438,7 @@ func (x *BoardLayerRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BoardLayerRow.ProtoReflect.Descriptor instead.
 func (*BoardLayerRow) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{12}
+	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *BoardLayerRow) GetName() string {
@@ -1459,7 +1535,7 @@ type BoardStackView struct {
 
 func (x *BoardStackView) Reset() {
 	*x = BoardStackView{}
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[13]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1471,7 +1547,7 @@ func (x *BoardStackView) String() string {
 func (*BoardStackView) ProtoMessage() {}
 
 func (x *BoardStackView) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[13]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1484,7 +1560,7 @@ func (x *BoardStackView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BoardStackView.ProtoReflect.Descriptor instead.
 func (*BoardStackView) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{13}
+	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *BoardStackView) GetRows() []*BoardStackRow {
@@ -1580,7 +1656,7 @@ type BoardLook struct {
 
 func (x *BoardLook) Reset() {
 	*x = BoardLook{}
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[14]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1592,7 +1668,7 @@ func (x *BoardLook) String() string {
 func (*BoardLook) ProtoMessage() {}
 
 func (x *BoardLook) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[14]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1605,7 +1681,7 @@ func (x *BoardLook) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BoardLook.ProtoReflect.Descriptor instead.
 func (*BoardLook) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{14}
+	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *BoardLook) GetMask() string {
@@ -1669,7 +1745,7 @@ type BoardPartBody struct {
 
 func (x *BoardPartBody) Reset() {
 	*x = BoardPartBody{}
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[15]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1681,7 +1757,7 @@ func (x *BoardPartBody) String() string {
 func (*BoardPartBody) ProtoMessage() {}
 
 func (x *BoardPartBody) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[15]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1694,7 +1770,7 @@ func (x *BoardPartBody) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BoardPartBody.ProtoReflect.Descriptor instead.
 func (*BoardPartBody) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{15}
+	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *BoardPartBody) GetRefDes() string {
@@ -1776,7 +1852,7 @@ type BodyModel struct {
 
 func (x *BodyModel) Reset() {
 	*x = BodyModel{}
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[16]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1788,7 +1864,7 @@ func (x *BodyModel) String() string {
 func (*BodyModel) ProtoMessage() {}
 
 func (x *BodyModel) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[16]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1801,7 +1877,7 @@ func (x *BodyModel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BodyModel.ProtoReflect.Descriptor instead.
 func (*BodyModel) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{16}
+	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *BodyModel) GetMesh() string {
@@ -1842,7 +1918,7 @@ type BoardDrillSpan struct {
 
 func (x *BoardDrillSpan) Reset() {
 	*x = BoardDrillSpan{}
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[17]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1854,7 +1930,7 @@ func (x *BoardDrillSpan) String() string {
 func (*BoardDrillSpan) ProtoMessage() {}
 
 func (x *BoardDrillSpan) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[17]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1867,7 +1943,7 @@ func (x *BoardDrillSpan) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BoardDrillSpan.ProtoReflect.Descriptor instead.
 func (*BoardDrillSpan) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{17}
+	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *BoardDrillSpan) GetLayerFrom() string {
@@ -1953,7 +2029,7 @@ type BoardStackRow struct {
 
 func (x *BoardStackRow) Reset() {
 	*x = BoardStackRow{}
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[18]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1965,7 +2041,7 @@ func (x *BoardStackRow) String() string {
 func (*BoardStackRow) ProtoMessage() {}
 
 func (x *BoardStackRow) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[18]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1978,7 +2054,7 @@ func (x *BoardStackRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BoardStackRow.ProtoReflect.Descriptor instead.
 func (*BoardStackRow) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{18}
+	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *BoardStackRow) GetName() string {
@@ -2124,7 +2200,7 @@ type BoardFeature struct {
 
 func (x *BoardFeature) Reset() {
 	*x = BoardFeature{}
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[19]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2136,7 +2212,7 @@ func (x *BoardFeature) String() string {
 func (*BoardFeature) ProtoMessage() {}
 
 func (x *BoardFeature) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[19]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2149,7 +2225,7 @@ func (x *BoardFeature) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BoardFeature.ProtoReflect.Descriptor instead.
 func (*BoardFeature) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{19}
+	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *BoardFeature) GetKind() BoardFeature_Kind {
@@ -2331,7 +2407,7 @@ type ViaLand struct {
 
 func (x *ViaLand) Reset() {
 	*x = ViaLand{}
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[20]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2343,7 +2419,7 @@ func (x *ViaLand) String() string {
 func (*ViaLand) ProtoMessage() {}
 
 func (x *ViaLand) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[20]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2356,7 +2432,7 @@ func (x *ViaLand) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ViaLand.ProtoReflect.Descriptor instead.
 func (*ViaLand) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{20}
+	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ViaLand) GetLayer() string {
@@ -2388,7 +2464,7 @@ type PackedHighlight_Group struct {
 
 func (x *PackedHighlight_Group) Reset() {
 	*x = PackedHighlight_Group{}
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[21]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2400,7 +2476,7 @@ func (x *PackedHighlight_Group) String() string {
 func (*PackedHighlight_Group) ProtoMessage() {}
 
 func (x *PackedHighlight_Group) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[21]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2551,7 +2627,14 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\x04runs\x18\x03 \x03(\v2\x1d.agni.v1.geom.PackedLabelRunsR\x04runs\"R\n" +
 	"\x0fPackedLabelRuns\x12\x14\n" +
 	"\x05label\x18\x01 \x01(\rR\x05label\x12)\n" +
-	"\x04runs\x18\x02 \x03(\v2\x15.agni.v1.geom.TextRunR\x04runs\"\xe6\x01\n" +
+	"\x04runs\x18\x02 \x03(\v2\x15.agni.v1.geom.TextRunR\x04runs\"x\n" +
+	"\fPayloadStats\x12\x14\n" +
+	"\x05bytes\x18\x01 \x01(\x03R\x05bytes\x12\x1a\n" +
+	"\bvertices\x18\x02 \x01(\x03R\bvertices\x12\x1e\n" +
+	"\n" +
+	"primitives\x18\x03 \x01(\x03R\n" +
+	"primitives\x12\x16\n" +
+	"\x06labels\x18\x04 \x01(\x03R\x06labels\"\xe6\x01\n" +
 	"\rBoardLayerRow\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x12\n" +
@@ -2688,7 +2771,7 @@ func file_agni_v1_geom_geom_packed_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_geom_geom_packed_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_agni_v1_geom_geom_packed_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_agni_v1_geom_geom_packed_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_agni_v1_geom_geom_packed_proto_goTypes = []any{
 	(HighlightShape)(0),           // 0: agni.v1.geom.HighlightShape
 	(TextRun_Kind)(0),             // 1: agni.v1.geom.TextRun.Kind
@@ -2705,22 +2788,23 @@ var file_agni_v1_geom_geom_packed_proto_goTypes = []any{
 	(*PackedKeys)(nil),            // 12: agni.v1.geom.PackedKeys
 	(*PackedLabels)(nil),          // 13: agni.v1.geom.PackedLabels
 	(*PackedLabelRuns)(nil),       // 14: agni.v1.geom.PackedLabelRuns
-	(*BoardLayerRow)(nil),         // 15: agni.v1.geom.BoardLayerRow
-	(*BoardStackView)(nil),        // 16: agni.v1.geom.BoardStackView
-	(*BoardLook)(nil),             // 17: agni.v1.geom.BoardLook
-	(*BoardPartBody)(nil),         // 18: agni.v1.geom.BoardPartBody
-	(*BodyModel)(nil),             // 19: agni.v1.geom.BodyModel
-	(*BoardDrillSpan)(nil),        // 20: agni.v1.geom.BoardDrillSpan
-	(*BoardStackRow)(nil),         // 21: agni.v1.geom.BoardStackRow
-	(*BoardFeature)(nil),          // 22: agni.v1.geom.BoardFeature
-	(*ViaLand)(nil),               // 23: agni.v1.geom.ViaLand
-	(*PackedHighlight_Group)(nil), // 24: agni.v1.geom.PackedHighlight.Group
-	(*CopperShape)(nil),           // 25: agni.v1.geom.CopperShape
+	(*PayloadStats)(nil),          // 15: agni.v1.geom.PayloadStats
+	(*BoardLayerRow)(nil),         // 16: agni.v1.geom.BoardLayerRow
+	(*BoardStackView)(nil),        // 17: agni.v1.geom.BoardStackView
+	(*BoardLook)(nil),             // 18: agni.v1.geom.BoardLook
+	(*BoardPartBody)(nil),         // 19: agni.v1.geom.BoardPartBody
+	(*BodyModel)(nil),             // 20: agni.v1.geom.BodyModel
+	(*BoardDrillSpan)(nil),        // 21: agni.v1.geom.BoardDrillSpan
+	(*BoardStackRow)(nil),         // 22: agni.v1.geom.BoardStackRow
+	(*BoardFeature)(nil),          // 23: agni.v1.geom.BoardFeature
+	(*ViaLand)(nil),               // 24: agni.v1.geom.ViaLand
+	(*PackedHighlight_Group)(nil), // 25: agni.v1.geom.PackedHighlight.Group
+	(*CopperShape)(nil),           // 26: agni.v1.geom.CopperShape
 }
 var file_agni_v1_geom_geom_packed_proto_depIdxs = []int32{
 	4,  // 0: agni.v1.geom.HighlightSpec.pins:type_name -> agni.v1.geom.PinRef
 	0,  // 1: agni.v1.geom.HighlightSpec.shape:type_name -> agni.v1.geom.HighlightShape
-	24, // 2: agni.v1.geom.PackedHighlight.groups:type_name -> agni.v1.geom.PackedHighlight.Group
+	25, // 2: agni.v1.geom.PackedHighlight.groups:type_name -> agni.v1.geom.PackedHighlight.Group
 	1,  // 3: agni.v1.geom.TextRun.kind:type_name -> agni.v1.geom.TextRun.Kind
 	7,  // 4: agni.v1.geom.PackedLabel.runs:type_name -> agni.v1.geom.TextRun
 	9,  // 5: agni.v1.geom.PackedSheet.images:type_name -> agni.v1.geom.PackedImage
@@ -2730,14 +2814,14 @@ var file_agni_v1_geom_geom_packed_proto_depIdxs = []int32{
 	11, // 9: agni.v1.geom.PackedSheet.label_runs:type_name -> agni.v1.geom.PackedRun
 	14, // 10: agni.v1.geom.PackedLabels.runs:type_name -> agni.v1.geom.PackedLabelRuns
 	7,  // 11: agni.v1.geom.PackedLabelRuns.runs:type_name -> agni.v1.geom.TextRun
-	21, // 12: agni.v1.geom.BoardStackView.rows:type_name -> agni.v1.geom.BoardStackRow
-	20, // 13: agni.v1.geom.BoardStackView.drills:type_name -> agni.v1.geom.BoardDrillSpan
-	18, // 14: agni.v1.geom.BoardStackView.bodies:type_name -> agni.v1.geom.BoardPartBody
-	17, // 15: agni.v1.geom.BoardStackView.board_look:type_name -> agni.v1.geom.BoardLook
-	19, // 16: agni.v1.geom.BoardPartBody.models:type_name -> agni.v1.geom.BodyModel
+	22, // 12: agni.v1.geom.BoardStackView.rows:type_name -> agni.v1.geom.BoardStackRow
+	21, // 13: agni.v1.geom.BoardStackView.drills:type_name -> agni.v1.geom.BoardDrillSpan
+	19, // 14: agni.v1.geom.BoardStackView.bodies:type_name -> agni.v1.geom.BoardPartBody
+	18, // 15: agni.v1.geom.BoardStackView.board_look:type_name -> agni.v1.geom.BoardLook
+	20, // 16: agni.v1.geom.BoardPartBody.models:type_name -> agni.v1.geom.BodyModel
 	2,  // 17: agni.v1.geom.BoardFeature.kind:type_name -> agni.v1.geom.BoardFeature.Kind
-	23, // 18: agni.v1.geom.BoardFeature.lands:type_name -> agni.v1.geom.ViaLand
-	25, // 19: agni.v1.geom.BoardFeature.pour:type_name -> agni.v1.geom.CopperShape
+	24, // 18: agni.v1.geom.BoardFeature.lands:type_name -> agni.v1.geom.ViaLand
+	26, // 19: agni.v1.geom.BoardFeature.pour:type_name -> agni.v1.geom.CopperShape
 	0,  // 20: agni.v1.geom.PackedHighlight.Group.shape:type_name -> agni.v1.geom.HighlightShape
 	21, // [21:21] is the sub-list for method output_type
 	21, // [21:21] is the sub-list for method input_type
@@ -2752,16 +2836,16 @@ func file_agni_v1_geom_geom_packed_proto_init() {
 		return
 	}
 	file_agni_v1_geom_geom_board_proto_init()
-	file_agni_v1_geom_geom_packed_proto_msgTypes[15].OneofWrappers = []any{}
-	file_agni_v1_geom_geom_packed_proto_msgTypes[17].OneofWrappers = []any{}
+	file_agni_v1_geom_geom_packed_proto_msgTypes[16].OneofWrappers = []any{}
 	file_agni_v1_geom_geom_packed_proto_msgTypes[18].OneofWrappers = []any{}
+	file_agni_v1_geom_geom_packed_proto_msgTypes[19].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_geom_geom_packed_proto_rawDesc), len(file_agni_v1_geom_geom_packed_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   22,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
