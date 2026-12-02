@@ -14,12 +14,14 @@ Last pruned 2026-12-01, at `461560eb`.
 ## At a glance
 
 **Mission #2032 is active** (2026-12-01), to find anything on a board by typing and measure it, as
-fast as the board's own tool, at 3 of 11. Its exercise is `make exercise-board-analysis` (PR 2041),
-which last ran on 2026-12-02 at `ce30d89c`: every open and find step passes on Jetson, and the measure
-steps wait on #2027, #2028 and #2029. Next is #2027. The browser engine's opens pass within 40 ms of
-their targets, and #2040 holds that work. A cold visit starts `agni.wasm` in four workers. Fuzzy
-matching in the find box waits on the user's rules. Mission #2033 (onboarding, import from GitHub at
-import time only) is next in a second worktree, at #2036.
+fast as the board's own tool, at 4 of 14. Its exercise, `make exercise-board-analysis`, last ran on
+2026-12-02 at `397cf6a2`: every open and find step passes on Jetson but the wasm reload, which runs
+0.49 to 0.53 s against 500 ms on every run, so it passes or fails by noise (#2040). The measure steps
+wait on #2027, #2028 and #2029. PR 2046 serves a board's layers by content key over a cacheable GET,
+so a server reload draws Jetson at 263 ms. Next is #2048 (split the layers into board geometry and
+netlist keys, proof test first), then #2027. #2045 keeps prepared answers in a durable store.
+Fuzzy matching in the find box waits on the user's rules. Mission #2033 (onboarding, import from
+GitHub at import time only) is next in a second worktree, at #2036.
 
 **Mission #1708 is paused** at 47 of 51, four P3 tickets left, to run agni check on a real board
 and trust every verdict. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
