@@ -43,7 +43,8 @@ services:
       - --github-api=${AGNI_GITHUB_API:-https://api.github.com}
       - --github-client-id=${AGNI_GITHUB_CLIENT_ID:?set AGNI_GITHUB_CLIENT_ID in .env, the GitHub App's client id}
       - --github-client-secret=file:/run/secrets/github_client_secret
-      - --github-allow=${AGNI_GITHUB_ALLOW:?set AGNI_GITHUB_ALLOW in .env, such as org:acme}
+      # Empty, the App signs no one in and only connects GitHub for an import (agni issue 2071).
+      - --github-allow=${AGNI_GITHUB_ALLOW:-}
       - --github-webhook-secret=file:/run/secrets/github_webhook_secret
       # Sign-in through your OpenID Connect provider beside GitHub, off while AGNI_OIDC_ISSUER is empty
       # (agni issue 1811).

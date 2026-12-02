@@ -1,12 +1,21 @@
 package main
 
 import (
+	"context"
+	"net/http"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"connectrpc.com/connect"
+	"github.com/panyam/goapplib/storage/mounts/github/githubtest"
+
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/internal/authgate"
+	"github.com/panyam/agni/internal/grants"
 )
 
 // alice imports a private repo at a tag through her own GitHub connection. bob has no connection
@@ -85,5 +94,162 @@ func TestAnImportOpensForEveryoneAndKeepsEachCommit(t *testing.T) {
 	}
 	if out = must(runDesigns(t, url, "import", "bb", "acme/board@rev-c", "--folder", "hw")); !strings.HasPrefix(out, "designs/bb\tunchanged\n") {
 		t.Errorf("alice's second import at rev-c = %q; want designs/bb unchanged", out)
+	}
+}
+
+// A design whose design.yaml extends the repo's project imports with the project kept as a pack, and
+// bob, with no GitHub connection, opens and checks it under that pack (agni issue 2071).
+func TestAnImportKeepsTheProjectItsDesignExtends(t *testing.T) {
+	old := authgate.CacheTTL
+	authgate.CacheTTL = time.Millisecond
+	t.Cleanup(func() { authgate.CacheTTL = old })
+	gh := githubtest.New(t)
+	repo := gh.AddRepo("acme", "boards", true, map[string]string{
+		"project.yaml":            "name: acme\ntitle: Acme boards\n",
+		"designs/bb/design.yaml":  "name: bb\nextends: ../../project.yaml\ntitle: Baseboard\nentry: bb.kicad_sch\n",
+		"designs/bb/bb.kicad_sch": "(kicad_sch)",
+	})
+	const aliceGitHub = "ghp_alice_reads_acme"
+	gh.AddToken(aliceGitHub)
+	repo.Grant(aliceGitHub)
+	t.Setenv("AGNI_TEST_ALICE_GITHUB", aliceGitHub)
+	t.Setenv("AGNI_TEST_CONNECTIONS_KEY", strings.Repeat("5e", 32))
+	dir := t.TempDir()
+	store := filepath.Join(dir, "store")
+	tokens := map[string]string{}
+	for _, who := range []string{"alice", "bob"} {
+		out, err := runCobra(t, tokenCmd(), "create", who, "--store", testStoreURL(t, store))
+		if err != nil {
+			t.Fatalf("agni token create %s: %v", who, err)
+		}
+		tokens[who], _, _ = strings.Cut(strings.TrimSpace(out), "\n")
+	}
+	url := serveViewer(t, viewerOpts{store: testStore(t, store), uploadsDir: filepath.Join(dir, "uploads"), auth: authgate.Tokens,
+		connectionsKey: "env:AGNI_TEST_CONNECTIONS_KEY", githubAPI: gh.URL, githubRaw: gh.RawURL()})
+	must := func(out string, err error) string {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("%v\n%s", err, out)
+		}
+		return out
+	}
+
+	t.Setenv(envToken, tokens["alice"])
+	must(runCobra(t, connectionsCmd(), "add", "alice-gh", "--mine", "--github-token", "env:AGNI_TEST_ALICE_GITHUB", "--remote", url))
+	if out := must(runDesigns(t, url, "import", "bb", "acme/boards", "--folder", "designs/bb")); !strings.HasPrefix(out, "designs/bb\tadded\n") {
+		t.Fatalf("alice's import = %q; want designs/bb added", out)
+	}
+
+	t.Setenv(envToken, tokens["bob"])
+	d, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, url, bearer(tokens["bob"])).GetDesign(context.Background(), connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/bb"}))
+	if err != nil || !slices.Equal(d.Msg.GetPacks(), []string{"packs/acme"}) || len(d.Msg.GetAccessSources()) != 0 {
+		t.Errorf("bob's GetDesign bb = %v, %v; want the design under packs/acme, guarded by nothing", d, err)
+	}
+	if out, err := runCobra(t, packsCmd(), "get", "acme", "--remote", url); err != nil || strings.Contains(out, "opens for who can read") {
+		t.Errorf("bob's packs get acme = %q, %v; want the project's pack, open to him", out, err)
+	}
+	must(runAgni(t, "check", "designs/bb", "--remote", url))
+
+	// A commit that changes only the project leaves the design's files as they were, and a re-import
+	// still moves the pack to it (agni issue 2076).
+	repo.Commit("main", map[string]string{"project.yaml": "name: acme\ntitle: Acme boards, rev 2\nconventions:\n  name: acme-rev2\n"}, nil)
+	t.Setenv(envToken, tokens["alice"])
+	if out := must(runDesigns(t, url, "import", "bb", "acme/boards", "--folder", "designs/bb")); !strings.HasPrefix(out, "designs/bb\tunchanged\n") {
+		t.Errorf("alice's re-import after a project-only commit = %q; want designs/bb unchanged", out)
+	}
+	pack, err := webapiconnect.NewPackServiceClient(http.DefaultClient, url, bearer(tokens["bob"])).GetPack(context.Background(), connect.NewRequest(&webapi.GetPackRequest{Name: "packs/acme"}))
+	if err != nil || pack.Msg.GetTitle() != "Acme boards, rev 2" || pack.Msg.GetConfig().GetConventions().GetName() != "acme-rev2" {
+		t.Errorf("bob's GetPack acme after the re-import = %v, %v; want the title and conventions the new commit gives", pack, err)
+	}
+}
+
+// bob holds an operator's grant on the repo and no GitHub connection. The grant lets him read the
+// repo's mounts, and his import says it gives no import (agni issue 2071).
+func TestAGrantSaysItGivesNoImport(t *testing.T) {
+	old := authgate.CacheTTL
+	authgate.CacheTTL = time.Millisecond
+	t.Cleanup(func() { authgate.CacheTTL = old })
+	gh, _ := privateGitHubRepo(t)
+	t.Setenv("AGNI_TEST_CONNECTIONS_KEY", strings.Repeat("5e", 32))
+	dir := t.TempDir()
+	store := filepath.Join(dir, "store")
+	out, err := runCobra(t, tokenCmd(), "create", "bob", "--store", testStoreURL(t, store))
+	if err != nil {
+		t.Fatalf("agni token create bob: %v", err)
+	}
+	bob, _, _ := strings.Cut(strings.TrimSpace(out), "\n")
+	parsed, err := grants.ParseAll([]string{"github://acme/board=bob"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	url := serveViewer(t, viewerOpts{store: testStore(t, store), uploadsDir: filepath.Join(dir, "uploads"), auth: authgate.Tokens,
+		connectionsKey: "env:AGNI_TEST_CONNECTIONS_KEY", githubAPI: gh.URL, githubRaw: gh.RawURL(), grants: parsed})
+
+	t.Setenv(envToken, bob)
+	out, err = runDesigns(t, url, "import", "bb", "acme/board", "--folder", "hw")
+	if err == nil || !strings.Contains(err.Error(), "an operator's grant lets you read github://acme/board, but an import reads it through a GitHub connection of your own") {
+		t.Errorf("bob's import under a grant = %q, %v; want it to say the grant gives no import", out, err)
+	}
+}
+
+// A push to the branch a design was imported from marks the design with the new commit and reads
+// nothing, since no one's GitHub connection is in play. A push to another branch marks nothing.
+// Importing again reads the new commit and clears the mark (agni issue 2076).
+func TestAPushMarksAnImportAndAReimportClearsIt(t *testing.T) {
+	gh, repo := privateGitHubRepo(t)
+	const aliceGitHub = "ghp_alice_reads_acme"
+	repo.Grant(aliceGitHub)
+	t.Setenv("AGNI_TEST_ALICE_GITHUB", aliceGitHub)
+	t.Setenv("AGNI_TEST_CONNECTIONS_KEY", strings.Repeat("5e", 32))
+	dir := t.TempDir()
+	secret := []byte("hook-secret")
+	var f *follower
+	store := filepath.Join(dir, "store")
+	out, err := runCobra(t, tokenCmd(), "create", "alice", "--store", testStoreURL(t, store))
+	if err != nil {
+		t.Fatalf("agni token create alice: %v", err)
+	}
+	alice, _, _ := strings.Cut(strings.TrimSpace(out), "\n")
+	t.Setenv(envToken, alice)
+	url := serveViewer(t, viewerOpts{store: testStore(t, store), uploadsDir: filepath.Join(dir, "uploads"), auth: authgate.Tokens,
+		connectionsKey: "env:AGNI_TEST_CONNECTIONS_KEY", githubAPI: gh.URL, githubRaw: gh.RawURL(),
+		webhookSecret: secret, follow: func(fl *follower) { f = fl }})
+	must := func(out string, err error) string {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("%v\n%s", err, out)
+		}
+		return out
+	}
+	push := func(branch string) {
+		t.Helper()
+		resp, err := http.DefaultClient.Do(repo.PushRequest(url+githubHookPath, secret, branch))
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		f.wg.Wait()
+		if resp.StatusCode != http.StatusAccepted {
+			t.Fatalf("a signed push to %s = %d; want 202", branch, resp.StatusCode)
+		}
+	}
+
+	must(runCobra(t, connectionsCmd(), "add", "alice-gh", "--mine", "--github-token", "env:AGNI_TEST_ALICE_GITHUB", "--remote", url))
+	first := repo.Head("main")
+	must(runDesigns(t, url, "import", "bb", "acme/board@main", "--folder", "hw"))
+	repo.Commit("dev", map[string]string{"hw/power.kicad_sch": "(kicad_sch (version 1))"}, nil)
+	push("dev")
+	if arts := must(runDesigns(t, url, "artifacts", "bb")); strings.Contains(arts, "newer at the source") {
+		t.Errorf("after a push to dev, designs artifacts bb =\n%s\nwant no mark, since bb was imported from main", arts)
+	}
+	next := repo.Commit("main", map[string]string{"hw/power.kicad_sch": "(kicad_sch (version 2))"}, nil)
+	push("main")
+	arts := must(runDesigns(t, url, "artifacts", "bb"))
+	if !strings.Contains(arts, "imported from github://acme/board@main at "+first) || !strings.Contains(arts, "newer at the source: "+next) {
+		t.Errorf("after a push to main, designs artifacts bb =\n%s\nwant it still at %s, marked with %s", arts, first, next)
+	}
+	must(runDesigns(t, url, "import", "bb", "acme/board@main", "--folder", "hw"))
+	if arts := must(runDesigns(t, url, "artifacts", "bb")); !strings.Contains(arts, "at "+next) || strings.Contains(arts, "newer at the source") {
+		t.Errorf("after importing again, designs artifacts bb =\n%s\nwant it at %s with no mark", arts, next)
 	}
 }

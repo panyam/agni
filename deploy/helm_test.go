@@ -509,6 +509,26 @@ func TestTheChartPassesTheServeAccessList(t *testing.T) {
 
 // The chart signs people in with local accounts only when localAccounts is true, through
 // local_accounts in serve.yaml (agni issue 1879).
+// With no github.allow the chart renders, and the server's GitHub App only connects GitHub for an
+// import, so people sign in with local accounts (agni issue 2071).
+func TestTheChartConnectsGitHubWithNoAllowList(t *testing.T) {
+	if v, _ := argValue(flagsOf(t, mustRender(t), "agni"), "--github-allow"); v != "org:acme" {
+		t.Errorf("with github.allow={org:acme}, --github-allow = %q; want org:acme", v)
+	}
+	sets := slices.DeleteFunc(slices.Clone(required), func(s string) bool { return strings.HasPrefix(s, "github.allow=") })
+	ms, err := render(t, append(sets, "localAccounts=true")...)
+	if err != nil {
+		t.Fatalf("helm template with no github.allow: %v", err)
+	}
+	flags := flagsOf(t, ms, "agni")
+	if v, ok := argValue(flags, "--github-allow"); ok {
+		t.Errorf("with no github.allow the chart passes --github-allow=%s; want none", v)
+	}
+	if v, _ := argValue(flags, "--github-client-id"); v != "Iv1.example" {
+		t.Errorf("with no github.allow, --github-client-id = %q; want the App's, so it still connects", v)
+	}
+}
+
 func TestTheChartSignsInWithLocalAccountsWhenAsked(t *testing.T) {
 	if v, ok := argValue(flagsOf(t, mustRender(t), "agni"), "--local-accounts"); ok {
 		t.Errorf("with localAccounts unset the chart passes --local-accounts=%s; want none", v)

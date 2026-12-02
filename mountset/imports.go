@@ -39,7 +39,9 @@ func (t *Table) ImportMount(ctx context.Context, source, ref string) (service.Im
 	vctx := connections.WithViewer(ctx, owner)
 	id, err := t.svc.CanRead(vctx, source)
 	switch {
-	case errors.Is(err, connections.ErrNoAccess), errors.Is(err, connections.ErrReconnect), err == nil && id == connections.GrantedBySource:
+	case err == nil && id == connections.GrantedBySource:
+		return service.ImportedMount{}, nil, service.ErrGrantNoImport
+	case errors.Is(err, connections.ErrNoAccess), errors.Is(err, connections.ErrReconnect):
 		return service.ImportedMount{}, nil, service.ErrNeedsConnection
 	case err != nil:
 		return service.ImportedMount{}, nil, service.ConnectionErr(err)

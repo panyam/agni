@@ -149,6 +149,8 @@ func TestServeTakesAGitHubAppThatOnlyConnects(t *testing.T) {
 	}{
 		{join(base, key), "listen"},
 		{join(base, key, tokens), "listen"},
+		// The enterprise bundle passes an empty --github-allow= when its .env leaves it empty.
+		{join(base, key, tokens, []string{"--github-allow="}), "listen"},
 		{base, "needs --connections-key"},
 		{join(base, key, []string{"--github-allow", "org:acme"}), "--github-allow needs --auth tokens"},
 	} {
