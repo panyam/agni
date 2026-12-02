@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-02, at `f8cfed35`.
+Last pruned 2026-12-02, at `13e548a1`.
 
 ## At a glance
 
@@ -20,7 +20,10 @@ Time it headed: a headless run draws WebGL in software and reads the open steps 
 slower (#2053). Net lengths (PR 2060), net names (PR 2064), a supplied stackup (PR 2063) and the
 find box's gap matching (PR 2072) closed #2028, #2029, #2030 and #2052. PR 2070 shows each board
 layer's size from the catalog, the first half of #2038. Its second half has each reader mark its
-documentation layers. #2040 holds the browser engine's start, the slowest part of a wasm reload.
+documentation layers. PR 2081 closed #2040 and #2078: each page compiles `agni.wasm` once, the jobs
+worker starts after the first draw, and `agni serve` sends remote browsers a 9.5 MB brotli copy and
+loopback the plain file. #2080 holds the rest of the start, one engine per visit and a board page
+that draws before the schematic's geometry.
 Mission #2033 (onboarding) closed with PR 2073, and PR 2077 closed its follow-ups #2071 and #2076.
 An import now brings its project as a pack, a push marks an imported design, and the chart and
 bundle run connect-only. PR 2069 closed #2031, so a `postgres://` store signs in with an Entra ID
@@ -42,7 +45,7 @@ audited yet. `cmd/agni/CLAUDE.md` and `build/check-rule.md` cover the oracles an
 admin through it, and nobody has followed it by hand on a fresh VM yet. v0.15.5 is the latest
 release.
 
-- **agni is on goapplib v0.7.48, oneauth v0.3.28, servicekit v0.2.8 and ci-actions v0.1.5.**
+- **agni is on goapplib v0.7.51, oneauth v0.3.28, servicekit v0.2.8 and ci-actions v0.1.5.**
   `--trusted-proxy` reads through servicekit's `TrustedProxies` (PR 1829). `--oidc-*` signs people
   in through an OpenID Connect provider beside or instead of GitHub, and `agni login --with oidc`
   uses its device flow (PR 1842). On Entra ID, `domain:` needs the `xms_edov` optional claim or
