@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { find, findEntries, isPattern, matcher, membersOfMatches } from "./findindex.js";
+import { find, findEntries, isPattern, litCount, matcher, membersOfMatches, score } from "./findindex.js";
 import type { Inventory } from "./properties.js";
 
 function inventory(): Inventory {
@@ -58,5 +58,50 @@ describe("find (agni issue 2035)", () => {
     const r = find(findEntries(inventory()), "*U1*");
     expect(r.pattern).toBe(true);
     expect(membersOfMatches(r.matches)).toEqual({ refs: ["U1", "U12"], pins: ["U1.5", "U1.6"], wires: [] });
+  });
+});
+
+describe("fuzzy find (agni issue 2052)", () => {
+  it("finds a name by its letters in order with gaps", () => {
+    expect(labels("usbc4dp")).toEqual(["/USB Hub/USBC4_D+"]);
+    expect(labels("usbc4dn")).toEqual(["/USB Hub/USBC4_D-"]);
+    expect(labels("usbc0dp")).toEqual(["/USB Debug, PD/USBC0_D_P"]);
+  });
+
+  it("ranks a prefix, then a last segment, then a word start, then anywhere, then gaps", () => {
+    expect(score("usb", "usb3")).toBe(1);
+    expect(score("usbc4", "/USB Hub/USBC4_D+")).toBe(2);
+    expect(score("hub", "/USB Hub/USBC4_D+")).toBe(3);
+    expect(score("sbc", "/USB Hub/USBC4_D+")).toBe(4);
+    expect(score("ub4", "/USB Hub/USBC4_D+")).toBe(5 + 2);
+  });
+
+  it("puts a match with fewer gaps first", () => {
+    expect(score("usbc4dp", "/USB Hub/USBC4_D+")).toBe(5);
+    expect(score("usbd", "/USB Hub/USBC4_D+")).toBeLessThan(score("ubd", "/USB Hub/USBC4_D+") ?? 0);
+  });
+
+  it("needs three letters before it matches with gaps", () => {
+    expect(score("u5", "U1.5")).toBeNull();
+    expect(score("u15", "U1.5")).toBe(5);
+  });
+
+  it("lists a gap match after every closer match", () => {
+    expect(labels("j3a")).toEqual(["J3.A6"]);
+    expect(labels("usbc4")).not.toContain("/USB Debug, PD/USBC0_D_P");
+  });
+
+  it("matches a pattern as before", () => {
+    expect(score("*usbc*_d*", "/USB Hub/USBC4_D+")).toBe(0);
+    expect(score("u1", "U12")).toBe(1);
+    expect(score("u1?", "U12")).toBe(0);
+    expect(score("u1?", "U1")).toBeNull();
+  });
+});
+
+describe("litCount (agni issue 2052)", () => {
+  it("counts a pattern's matches on the sheet on show and on the others", () => {
+    expect(litCount("s1", [["s1"], ["s1", "s2"], ["s2"], ["s3", "s2"], []])).toEqual({ here: 2, elsewhere: 2, sheets: 2 });
+    expect(litCount("board", [["s1"]])).toEqual({ here: 0, elsewhere: 1, sheets: 1 });
   });
 });

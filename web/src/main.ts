@@ -40,7 +40,7 @@ import type { HighlightSpec } from "./highlights.js";
 import type { PackedSheet } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { type Members, areaSelection, emptyMembers, membersIn, membersOf, size, toggle } from "./area.js";
 import { FindBox } from "./findbox.js";
-import { findEntries, membersOfMatches } from "./findindex.js";
+import { findEntries, litCount, membersOfMatches } from "./findindex.js";
 import { compareButton } from "./compare.js";
 import { designListing, loadedKey, onStaticHost, showEngineNote, startPageEngine, withEngineParams } from "./engineboot.js";
 import { fetchMeshes } from "./stackmeshes.js";
@@ -563,13 +563,26 @@ class AppRoot extends BaseComponent {
         viewerDock?.dock.show("canvas");
         void followOnCanvas(m.sel).then(() => propertiesPresenter.selectEntity(m.sel));
       },
-      chooseAll: (ms) => {
+      // A pattern lights its matches on the sheet on show (agni issue 2052). When that sheet draws
+      // none, the canvas opens the first sheet that does, and the board stays the board. The box then
+      // says how many matches lie on other sheets, which the canvas's sheet steps go through.
+      chooseAll: async (ms) => {
         const sel = areaSelection(membersOfMatches(ms), (ref) => propertiesPresenter.pinNets(ref));
         viewerDock?.dock.show("canvas");
-        void presenter.locateArea(sel).then(() => {
-          frameLocated(sel);
-          propertiesPresenter.selectEntity(sel);
-        });
+        const subjects = ms.map((m) => subjectOf(m.sel)).filter((s): s is NonNullable<typeof s> => s !== null);
+        const current = presenter.currentSheetId();
+        const drawnOn = await designViewClient()
+          .locateSubjects({ snapshot: await presenter.drawing().snapshot, subjects, board: current === "board" })
+          .then((resp) => resp.subjects.map((s) => s.sheetIds))
+          .catch(() => null);
+        if (drawnOn && litCount(current, drawnOn).here === 0) {
+          const { open } = chooseSheet(current, [...new Set(drawnOn.flat())]);
+          if (open) await presenter.showSheet(open);
+        }
+        await presenter.locateArea(sel);
+        frameLocated(sel);
+        propertiesPresenter.selectEntity(sel);
+        return drawnOn && litCount(presenter.currentSheetId(), drawnOn);
       },
     });
     tools.append(findBox.element);

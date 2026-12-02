@@ -8,15 +8,16 @@
 // nobody searches. A click on the button or / opens it, and it closes again once it loses the focus
 // with nothing typed.
 
-import { find, type FindEntry, type FindResult } from "./findindex.js";
+import { find, type FindEntry, type FindResult, type LitCount } from "./findindex.js";
 
 // SHOWN is how many rows the list draws. The count above it says how many matched.
 const SHOWN = 50;
 
 export interface FindBoxHost {
-  // choose goes to one match, and chooseAll to every match of a pattern.
+  // choose goes to one match, and chooseAll to every match of a pattern. chooseAll answers where the
+  // matches are drawn, for the count line, or null when it cannot say.
   choose(entry: FindEntry): void;
-  chooseAll(entries: FindEntry[]): void;
+  chooseAll(entries: FindEntry[]): Promise<LitCount | null>;
 }
 
 export class FindBox {
@@ -28,6 +29,7 @@ export class FindBox {
   private entries: FindEntry[] = [];
   private result: FindResult = { matches: [], pattern: false };
   private active = 0;
+  private lit: LitCount | null = null;
 
   constructor(
     private readonly host: FindBoxHost,
@@ -93,6 +95,7 @@ export class FindBox {
   private update(): void {
     this.result = find(this.entries, this.input.value);
     this.active = 0;
+    this.lit = null;
     this.render();
   }
 
@@ -118,8 +121,14 @@ export class FindBox {
   private go(i: number): void {
     const { matches } = this.result;
     if (!matches.length) return;
-    if (i < 0) this.host.chooseAll(matches);
-    else if (matches[i]) this.host.choose(matches[i]);
+    if (i < 0) {
+      const result = this.result;
+      void this.host.chooseAll(matches).then((lit) => {
+        if (this.result !== result) return;
+        this.lit = lit;
+        this.render();
+      });
+    } else if (matches[i]) this.host.choose(matches[i]);
     this.list.hidden = true;
   }
 
@@ -129,7 +138,9 @@ export class FindBox {
     this.element.dataset.findCount = String(typed ? matches.length : 0);
     const n = matches.length;
     const counted = `${n} ${n === 1 ? "match" : "matches"}`;
-    this.count.textContent = !typed ? "" : n === 0 ? "no match" : pattern ? `${counted}, Enter lights all` : counted;
+    this.count.textContent = !typed ? "" : n === 0 ? "no match" : this.lit ? litLine(this.lit) : pattern ? `${counted}, Enter lights all` : counted;
+    if (this.lit) this.element.dataset.findLit = `${this.lit.here}/${this.lit.elsewhere}/${this.lit.sheets}`;
+    else delete this.element.dataset.findLit;
     this.list.replaceChildren(
       ...matches.slice(0, SHOWN).map((m, i) => {
         const li = this.list.ownerDocument.createElement("li");
@@ -149,4 +160,12 @@ export class FindBox {
     );
     this.list.hidden = !typed || matches.length === 0 || this.input.ownerDocument.activeElement !== this.input;
   }
+}
+
+// litLine says where a pattern's matches lit, such as "6 lit here, 14 on 3 other sheets". The canvas's
+// sheet steps go to those sheets.
+export function litLine(lit: LitCount): string {
+  const here = `${lit.here} lit here`;
+  if (lit.elsewhere === 0) return here;
+  return `${here}, ${lit.elsewhere} on ${lit.sheets} other ${lit.sheets === 1 ? "sheet" : "sheets"}`;
 }

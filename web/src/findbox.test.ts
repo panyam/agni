@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
+import type { LitCount } from "./findindex.js";
 import { FindBox } from "./findbox.js";
 import type { FindEntry } from "./findindex.js";
 
@@ -11,7 +12,7 @@ const entries: FindEntry[] = [
 ];
 
 function setup() {
-  const host = { choose: vi.fn(), chooseAll: vi.fn() };
+  const host = { choose: vi.fn(), chooseAll: vi.fn(async (): Promise<LitCount | null> => null) };
   const box = new FindBox(host);
   document.body.replaceChildren(box.element);
   box.setEntries(entries);
@@ -56,6 +57,35 @@ describe("FindBox (agni issue 2035)", () => {
     h.key("Enter");
     expect(h.host.chooseAll).toHaveBeenCalledWith([entries[3], entries[2]]);
     expect(h.host.choose).not.toHaveBeenCalled();
+  });
+
+  it("says where a pattern lit once the host answers (agni issue 2052)", async () => {
+    const h = setup();
+    h.host.chooseAll.mockResolvedValueOnce({ here: 6, elsewhere: 14, sheets: 3 });
+    h.box.focus();
+    h.type("*USBC4_D*");
+    h.key("Enter");
+    await vi.waitFor(() => expect(h.box.element.querySelector(".find-count")!.textContent).toBe("6 lit here, 14 on 3 other sheets"));
+    expect(h.box.element.dataset.findLit).toBe("6/14/3");
+    h.type("*USBC4*");
+    expect(h.box.element.querySelector(".find-count")!.textContent).toBe("2 matches, Enter lights all");
+    expect(h.box.element.dataset.findLit).toBeUndefined();
+  });
+
+  it("says a pattern lit here alone without other sheets", async () => {
+    const h = setup();
+    h.host.chooseAll.mockResolvedValueOnce({ here: 1, elsewhere: 0, sheets: 0 });
+    h.box.focus();
+    h.type("*USBC4_D*");
+    h.key("Enter");
+    await vi.waitFor(() => expect(h.box.element.querySelector(".find-count")!.textContent).toBe("1 lit here"));
+  });
+
+  it("finds a net by its letters with gaps (agni issue 2052)", () => {
+    const h = setup();
+    h.box.focus();
+    h.type("usbc4dp");
+    expect([...h.box.element.querySelectorAll(".find-label")].map((e) => e.textContent)).toEqual(["/USB Hub/USBC4_D+"]);
   });
 
   it("goes to a row the reader clicks", () => {
