@@ -648,10 +648,7 @@ func (b *boardBuilder) copper() error {
 					if len(isl) == 0 {
 						continue
 					}
-					sh := &geom.CopperShape{Layer: layer, Outline: closedPolyline(isl[0].pts)}
-					for _, h := range isl[1:] {
-						sh.Holes = append(sh.Holes, closedPolyline(h.pts))
-					}
+					sh := b.copperShape(upper, layer, isl)
 					nc := get(ref.net)
 					nc.Shapes = append(nc.Shapes, sh)
 				}
@@ -672,6 +669,45 @@ func (b *boardBuilder) copper() error {
 		}
 	}
 	return nil
+}
+
+// copperShape is one island of a copper surface as a shape with its holes. KiCad's export writes a
+// plane fill as one outline that reaches each clearance through a zero-width slit, with no hole
+// contours, so the outline goes through geomath.Unslit and its holes come back as holes (agni 2014).
+// An outline whose slits do not split into an outline around holes stays as written, with a read
+// note.
+func (b *boardBuilder) copperShape(upper, layer string, isl []contour) *geom.CopperShape {
+	outline := isl[0].pts
+	var holes [][]pt
+	ring := make([][2]int64, len(outline))
+	for i, p := range outline {
+		ring[i] = [2]int64{p.x, p.y}
+	}
+	outer, rebuilt, err := geomath.Unslit(ring)
+	if err != nil {
+		b.g.ReadNotes = append(b.g.ReadNotes, &geom.ReadNote{File: b.p.layerFile(upper, "features"), Field: "surface", Reason: err.Error()})
+	} else if len(rebuilt) > 0 {
+		outline = toPts(outer)
+		for _, h := range rebuilt {
+			holes = append(holes, toPts(h))
+		}
+	}
+	sh := &geom.CopperShape{Layer: layer, Outline: closedPolyline(outline)}
+	for _, h := range isl[1:] {
+		sh.Holes = append(sh.Holes, closedPolyline(h.pts))
+	}
+	for _, h := range holes {
+		sh.Holes = append(sh.Holes, closedPolyline(h))
+	}
+	return sh
+}
+
+func toPts(r [][2]int64) []pt {
+	out := make([]pt, len(r))
+	for i, p := range r {
+		out[i] = pt{p[0], p[1]}
+	}
+	return out
 }
 
 // vias builds one Via per VIA subnet. Each sits at its drill hit and is drilled to the hit's size.

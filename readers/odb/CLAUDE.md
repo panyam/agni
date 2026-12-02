@@ -23,3 +23,4 @@ This file covers the ODB++ job reader, ODB++X (ODX), and the Allegro export quir
 - **It names a drill layer for its copper span** (`IPC2581DRILL_1-6`) in place of a `<Span>`.
 - **It names an unconnected pin's net `Unused_<8 hex>`.** Both IPC-2581 reads take that as no net.
 - **A plane net is a net whose `PLN` subnet owns copper on a `POWER_GROUND` layer** (agni 1991). A via's pad sits on every plane layer it crosses, under the via's own net, so counting any copper there marked 86 nets on pc069.
+- **KiCad's export writes a plane fill as one contour, with a zero-width slit to each clearance and no hole contours.** `copperShape` splits it back with `geomath.Unslit`, and a contour that does not split stays as written with a read note (agni 2014).
