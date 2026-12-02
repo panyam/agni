@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Runs the module's Go tests, with cmd/agni's tests split across TEST_SHARDS processes (agni issue
+# 2049). cmd/agni runs the CLI in-process, and the CLI keeps per-run state in package globals and the
+# environment, so its tests cannot run in parallel inside one process. Each shard is its own process
+# with its own globals and environment. The other packages run beside the shards in one `go test`.
+#
+#   hack/go_test.sh [go test flags...]     run everything; extra flags go to every go test
+#   hack/go_test.sh --plan N < names       print "shard<TAB>name" for N shards, one name per line
+#   hack/go_test.sh --weigh < go-test.json print the weights file from `go test -json` output
+#
+# hack/cmd_agni_test_weights.txt names the slow tests and their seconds, so the packing spreads them.
+# A test missing from it counts as 0.05 s. A stale file only unbalances the shards, and
+# `make test-weights` rewrites it. TEST_SHARDS=1 runs `go test ./...` as one command.
+set -uo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+weights="$here/cmd_agni_test_weights.txt"
+GO=${GO:-go}
+
+# plan packs the names on stdin into $1 shards, slowest first, each onto the lightest shard so far.
+plan() {
+	awk -v n="$1" -v wf="$weights" '
+		BEGIN { while ((getline l < wf) > 0) if (l !~ /^#/ && split(l, f, " ") == 2) w[f[1]] = f[2] }
+		NF { names[++k] = $1; t[$1] = ($1 in w) ? w[$1] : 0.05 }
+		END {
+			for (i = 1; i <= k; i++) for (j = i + 1; j <= k; j++)
+				if (t[names[j]] > t[names[i]] || (t[names[j]] == t[names[i]] && names[j] < names[i])) { x = names[i]; names[i] = names[j]; names[j] = x }
+			for (s = 0; s < n; s++) load[s] = 0
+			for (i = 1; i <= k; i++) {
+				b = 0
+				for (s = 1; s < n; s++) if (load[s] < load[b]) b = s
+				load[b] += t[names[i]]
+				print b "\t" names[i]
+			}
+		}'
+}
+
+# weigh reads `go test -json` on stdin and prints "name seconds" for each top-level test that took
+# 0.2 s or more, slowest first.
+weigh() {
+	echo "# cmd/agni tests that take 0.2 s or more, read by hack/go_test.sh. make test-weights rewrites it."
+	grep -E '"Action":"(pass|fail)"' | grep -E '"Test":"[^"/]+"' |
+		sed -E 's/.*"Test":"([^"]+)".*"Elapsed":([0-9.]+).*/\1 \2/' |
+		awk '$2 >= 0.2' | sort -k2,2nr -k1,1
+}
+
+case "${1:-}" in
+--plan)
+	plan "$2"
+	exit
+	;;
+--weigh)
+	weigh
+	exit
+	;;
+esac
+
+shards=${TEST_SHARDS:-4}
+if [ "$shards" -le 1 ]; then
+	exec $GO test "$@" ./...
+fi
+
+cmdpkg=$($GO list ./cmd/agni) || exit 1
+others=$($GO list ./... | grep -vxF "$cmdpkg") || exit 1
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+
+# The test names, examples and fuzz seeds that `go test` runs in cmd/agni.
+if ! $GO test -list . ./cmd/agni >"$out/list" 2>&1; then
+	cat "$out/list"
+	exit 1
+fi
+grep -E '^(Test|Example|Fuzz)' "$out/list" | plan "$shards" >"$out/plan"
+if [ "$(wc -l <"$out/plan")" -eq 0 ]; then
+	echo "go_test.sh: listed no tests in ./cmd/agni" >&2
+	exit 1
+fi
+
+pids=()
+# shellcheck disable=SC2086 # $others is a list of package paths
+$GO test "$@" $others >"$out/others" 2>&1 &
+pids+=($!)
+for ((s = 0; s < shards; s++)); do
+	re=$(awk -F'\t' -v s="$s" '$1 == s { printf "%s%s", (n++ ? "|" : ""), $2 }' "$out/plan")
+	[ -n "$re" ] || continue
+	$GO test "$@" -run "^($re)\$" ./cmd/agni >"$out/shard$s" 2>&1 &
+	pids+=($!)
+done
+
+status=0
+for p in "${pids[@]}"; do
+	wait "$p" || status=1
+done
+cat "$out/others"
+for ((s = 0; s < shards; s++)); do
+	[ -f "$out/shard$s" ] || continue
+	echo "# ./cmd/agni shard $((s + 1)) of $shards"
+	cat "$out/shard$s"
+done
+exit $status

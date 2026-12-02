@@ -160,7 +160,6 @@ func TestSignInThroughAnAppWithoutMembersNamesThePermission(t *testing.T) {
 func TestAgniLoginSignsInFromATerminal(t *testing.T) {
 	gh := githubtest.New(t)
 	alice := gh.AddUser("alice", "acme")
-	gh.SetDeviceInterval(10 * time.Millisecond)
 	server, _ := signInServer(t, gh)
 
 	pr, pw := io.Pipe()

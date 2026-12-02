@@ -1,6 +1,6 @@
 GO ?= go
 
-.PHONY: test-stores testall-stores exercise-design-store exercise-mounts exercise-linked-sources exercise-enterprise exercise-enterprise-bundle exercise-enterprise-helm kind-up image-present binaries-check fetch-remote-check nul-check exercise-formats-check exercise-formats samples-clean samples-revisions hooks dist dist-check testall-core testall-test testall-go testall-web testall-dist testall-scan testall-docs lint vulncheck seccheck secrets audit compose-release compose-smoke all proto proto-web proto-py proto-check python-venv python-test python-dist python-dist-check exercise-revision-audit exercise-odb exercise-allegro exercise-altium odb-fixtures exercise-public-demo exercise-browser-review exercise-cross-probe exercise-clients wire-fixtures exercise-walk try exercise-webgl exercise-board-open exercise-board-analysis exercise-mcp-ask exercise-pin-functions exercise-checks exercise-rules exercise-naming exercise-viewer-page exercise-viewer-rooms agnids dsserve datasheet-test tidy tidyall tidyall-check build agni install vet ir-model-check fixture-copies-check samples samples-oracle oracle odb-oracle test web-test browser-test web-install testall wasm wasm-test wasm-bench wasm-layers seed-triage demo-site docs-site docs-deploy examples-test docsite-test catalog-docs catalog-docs-check tutorial-runs tutorial-runs-check docsite-images-check serve demo ghserve ghbuild ui natimage natup natdown natlogs natrender natopen image dsimage dockserve dockstop tag tag-push tutorial-runs setup datasheet-models pdf2doc pdf2doc-all datasheets-status
+.PHONY: test-weights go-test-check test-stores testall-stores exercise-design-store exercise-mounts exercise-linked-sources exercise-enterprise exercise-enterprise-bundle exercise-enterprise-helm kind-up image-present binaries-check fetch-remote-check nul-check exercise-formats-check exercise-formats samples-clean samples-revisions hooks dist dist-check testall-core testall-test testall-go testall-web testall-dist testall-scan testall-docs lint vulncheck seccheck secrets audit compose-release compose-smoke all proto proto-web proto-py proto-check python-venv python-test python-dist python-dist-check exercise-revision-audit exercise-odb exercise-allegro exercise-altium odb-fixtures exercise-public-demo exercise-browser-review exercise-cross-probe exercise-clients wire-fixtures exercise-walk try exercise-webgl exercise-board-open exercise-board-analysis exercise-mcp-ask exercise-pin-functions exercise-checks exercise-rules exercise-naming exercise-viewer-page exercise-viewer-rooms agnids dsserve datasheet-test tidy tidyall tidyall-check build agni install vet ir-model-check fixture-copies-check samples samples-oracle oracle odb-oracle test web-test browser-test web-install testall wasm wasm-test wasm-bench wasm-layers seed-triage demo-site docs-site docs-deploy examples-test docsite-test catalog-docs catalog-docs-check tutorial-runs tutorial-runs-check docsite-images-check serve demo ghserve ghbuild ui natimage natup natdown natlogs natrender natopen image dsimage dockserve dockstop tag tag-push tutorial-runs setup datasheet-models pdf2doc pdf2doc-all datasheets-status
 
 all: proto build
 
@@ -305,9 +305,20 @@ odb-oracle: samples-oracle
 	AGNI_ODB_ORACLE=1 $(GO) test ./readers/formats/ -run TestODBOracleCorpus -count=1 -v
 	AGNI_ODB_ORACLE=1 $(GO) test ./stdlib/rules/builtin/ -run TestPourClearanceFindsKiCadsZonePairs -count=1 -v
 
-# Engine (Go) tests. The example modules have their own go.mod; see examples-test.
+# Engine (Go) tests. The example modules have their own go.mod; see examples-test. cmd/agni's tests
+# run as TEST_SHARDS processes beside the other packages (agni issue 2049), and TEST_SHARDS=1 runs one
+# `go test ./...`.
 test:
-	$(GO) test ./...
+	GO=$(GO) hack/go_test.sh
+
+# test-weights rewrites the slow-test list go_test.sh packs cmd/agni's shards by. Run it when a slow
+# test is added or removed and the shards' times drift apart.
+test-weights:
+	$(GO) test -count=1 -json ./cmd/agni | hack/go_test.sh --weigh > hack/cmd_agni_test_weights.txt
+
+# The shard plan of go_test.sh, over made-up names, so it needs no build.
+go-test-check:
+	hack/go_test_test.sh
 
 # The store tests again on each backend --store takes besides a folder: sqlite, postgres and
 # Datastore (agni issue 1733). recordstest.BackendEnv picks the backend. The script starts postgres
@@ -950,7 +961,7 @@ testall-web: samples-oracle ui wasm-test web-test
 testall-dist: samples-oracle ui examples-test python-test python-dist-check dist-check
 
 # testall-scan is the static scanners. They read source alone, so they need no build and no corpus.
-testall-scan: vet lint seccheck secrets binaries-check fetch-remote-check nul-check exercise-formats-check
+testall-scan: vet lint seccheck secrets binaries-check fetch-remote-check nul-check exercise-formats-check go-test-check
 
 # testall-docs regenerates what the docsite captures and draws, and checks the committed copies still
 # match. tutorial-runs-check is the slowest single step of the gate, which is why this is a job of its

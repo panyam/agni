@@ -175,6 +175,7 @@ func TestDatalogRulesRoundTripThroughTheDefinitionContract(t *testing.T) {
 // comparing each rule's findings. A trip that silently dropped a requirement would otherwise look
 // clean, and a dropped requirement is a check that no longer exists.
 func TestProfilesRoundTripThroughTheDefinitionContract(t *testing.T) {
+	t.Parallel()
 	models := conformanceModels(t)
 	if len(profiles.Profiles) == 0 {
 		t.Fatal("no built-in profiles")

@@ -238,6 +238,7 @@ func runBoardVerdicts(t *testing.T, b auditBoard) []*checks.Verdict {
 }
 
 func TestVerdictAudit(t *testing.T) {
+	t.Parallel()
 	exercise := os.Getenv("AGNI_EXERCISE_CHECKS") == "1"
 	for _, b := range auditBoards {
 		t.Run(b.name, func(t *testing.T) {

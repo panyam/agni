@@ -46,7 +46,7 @@ func oidcServerWith(t *testing.T, gh *githubtest.Server, unverified bool) (strin
 		t.Fatal(err)
 	}
 	base := "http://" + ln.Addr().String()
-	iss := oidctest.New(t, oidctest.WithClient(oidcClientID, oidcSecret, base+authgate.OIDCSignInPath+"/callback/"), oidctest.WithDeviceInterval(10*time.Millisecond))
+	iss := oidctest.New(t, oidctest.WithClient(oidcClientID, oidcSecret, base+authgate.OIDCSignInPath+"/callback/"))
 	iss.AddUser("u-ada", map[string]any{"email": "ada@example.com", "email_verified": true})
 	iss.AddUser("u-eve", map[string]any{"email": "eve@other.example", "email_verified": true})
 	dir := t.TempDir()

@@ -339,6 +339,7 @@ func (rep kicadReport) table(board string) string {
 }
 
 func TestVerdictAuditAgainstKiCad(t *testing.T) {
+	t.Parallel()
 	exercise := os.Getenv("AGNI_EXERCISE_CHECKS") == "1"
 	for _, b := range auditBoards {
 		t.Run(b.name, func(t *testing.T) {
