@@ -711,6 +711,28 @@ func TestLoadValidation(t *testing.T) {
 	}
 }
 
+// TestValidateChecksRequirementsWhenAsked (agni issue 143). With WithRequirementKnown a requirement
+// the hook rejects fails the manifest, naming the item. Without it nothing is checked, so a caller
+// that wires no hook keeps the old behavior.
+func TestValidateChecksRequirementsWhenAsked(t *testing.T) {
+	man, err := Load(strings.NewReader("name: t\nareas: [{name: A, items: [{id: i, profile: CAN, requirement: terminaton}]}]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	known := func(profile, req string) bool { return profile == "CAN" && req == "termination" }
+	err = Validate(man, WithRequirementKnown(known))
+	if err == nil || !strings.Contains(err.Error(), `"i"`) || !strings.Contains(err.Error(), `"terminaton"`) || !strings.Contains(err.Error(), `"CAN"`) {
+		t.Errorf("want an error naming the item, profile and requirement, got %v", err)
+	}
+	if err := Validate(man); err != nil {
+		t.Errorf("with no hook the requirement is unchecked, got %v", err)
+	}
+	man.Areas[0].Items[0].Binding.Requirement = "termination"
+	if err := Validate(man, WithRequirementKnown(known)); err != nil {
+		t.Errorf("a known requirement should validate, got %v", err)
+	}
+}
+
 // TestValidateRejectsMalformedValues applies Load's rules to a manifest that never saw YAML
 // (WS9-050). Every case here is built as a struct. A manifest arrives that way when it comes as a
 // request value. No parser ran, so Load's checks would never have fired. Without this test, the wire

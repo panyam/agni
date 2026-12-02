@@ -13,25 +13,58 @@ import (
 // judgement belongs here rather than in Parse or Compile (WS3-101).
 //
 // These thresholds are permissive. A config warning that cries wolf gets ignored, so the bar is "no
-// interface could plausibly look like this" rather than "this looks suspicious".
+// interface could plausibly look like this" rather than "this looks suspicious". A profile can move
+// either one through its over_broad block, and a zero field keeps the default.
 const (
-	// overBroadShare is the fraction of a design's nets one signal may claim before the matcher is
-	// reported. It is a SHARE rather than a count because designs differ by orders of magnitude and a
-	// role legitimately matches one net per interface INSTANCE. A board carrying 16 LIN channels has 16
-	// nets matching _TX, which is correct rather than broken. A quarter of every net on the board cannot
-	// be one role of one interface even at that instance count.
-	overBroadShare = 0.25
+	// defaultOverBroadShare is the fraction of a design's nets one signal may claim before the matcher
+	// is reported. It is a SHARE rather than a count because designs differ by orders of magnitude and
+	// a role legitimately matches one net per interface INSTANCE. A board carrying 16 LIN channels has
+	// 16 nets matching _TX, which is correct rather than broken. A quarter of every net on the board
+	// cannot be one role of one interface even at that instance count.
+	defaultOverBroadShare = 0.25
 
-	// overBroadFloor is the smallest number of matched nets worth reporting at all. On a small design
-	// (a test fixture, a demo with a handful of nets) a single match is already a large share, so the
-	// share test alone would fire on correct profiles. The floor holds the report back until the
-	// share means something.
-	overBroadFloor = 8
+	// defaultOverBroadFloor is the smallest number of matched nets worth reporting at all. On a small
+	// design (a test fixture, a demo with a handful of nets) a single match is already a large share,
+	// so the share test alone would fire on correct profiles. The floor holds the report back until
+	// the share means something.
+	defaultOverBroadFloor = 8
 )
 
+// OverBroad holds a profile's over-broad matcher thresholds, the profile YAML's over_broad block
+// (agni issue 143). They live on the profile because the right bar depends on the interface. A
+// profile for a part a board carries many of can declare a looser share than one for a single bus.
+type OverBroad struct {
+	// Share is the fraction of a design's nets one signal may match before it is reported, in
+	// (0, 1]. Zero means 0.25.
+	Share float64
+	// Floor is the fewest matched nets worth reporting. Zero means 8.
+	Floor uint32
+}
+
+// limits returns the thresholds in effect, with the defaults filled in for zero fields.
+func (o OverBroad) limits() (share float64, floor int) {
+	share, floor = defaultOverBroadShare, defaultOverBroadFloor
+	if o.Share > 0 {
+		share = o.Share
+	}
+	if o.Floor > 0 {
+		floor = int(o.Floor)
+	}
+	return share, floor
+}
+
+// validateOverBroad rejects a share outside (0, 1], the only values that can mean a fraction of a
+// design's nets. A share above 1 would silence the diagnostic for good without saying so.
+func validateOverBroad(p Profile) error {
+	if s := p.OverBroad.Share; s < 0 || s > 1 {
+		return fmt.Errorf("profile %q: over_broad.share must be a fraction in (0, 1], got %g", p.Name, s)
+	}
+	return nil
+}
+
 // Diagnose reports config-quality problems with profile p as applied to a design's net names. It
-// flags a matcher claiming an implausible share of the board, and two of the profile's own signals
-// resolving to the same net. It returns human-readable lines, empty when the profile looks sound.
+// flags a matcher claiming an implausible share of the board, by the thresholds in p.OverBroad, and
+// two of the profile's own signals resolving to the same net. It returns human-readable lines, empty when the profile looks sound.
 //
 // These are NOT design findings, and must never be reported as any. An over-broad matcher is a
 // mistake in the profile the author wrote, so emitting it as a Finding would put a config problem
@@ -53,6 +86,7 @@ func Diagnose(netNames []string, p Profile) []string {
 // overBroadSignals reports each signal matching an implausible share of the design's nets. Signals
 // are reported in declaration order so the output is stable across runs.
 func overBroadSignals(netNames []string, p Profile) []string {
+	share, floor := p.OverBroad.limits()
 	var out []string
 	for _, s := range p.Signals {
 		n := 0
@@ -61,7 +95,7 @@ func overBroadSignals(netNames []string, p Profile) []string {
 				n++
 			}
 		}
-		if n < overBroadFloor || float64(n) < overBroadShare*float64(len(netNames)) {
+		if n < floor || float64(n) < share*float64(len(netNames)) {
 			continue
 		}
 		out = append(out, fmt.Sprintf(

@@ -194,6 +194,7 @@ A read can succeed and still be worth complaining about. A reader records what i
 | Field | What it records |
 |---|---|
 | `dangling_endpoints` | a wire end touching nothing |
+| `wire_endpoints` | every distinct wire end the reader examined, with what it landed on and the sheet instance it is drawn on |
 | `no_junction_endpoints` | a wire end dropped mid-span of another with no junction dot |
 | `joined_taps` | a wire end dropped mid-span of another WITH something joining them |
 | `ref_des_collisions` | one designator claimed by placements that are not sections of one part |
@@ -247,6 +248,8 @@ A T-tap with no junction dot is drawn as a connection, but the netlist does not 
 The reader had the answer. `splitWiresAt` runs at every junction dot and mid-span label BEFORE the detection pass, so a joined tap is an endpoint of both wires by the time anything looks. Running the same detection once more before the split recovers the set.
 
 </details>
+
+`wire_endpoints` does the same for `dangling_endpoints` (agni issue 420). `netgraph.Endpoints` classifies every distinct wire end by what shares its point, a pin, a terminal the reader named (a junction dot, a no-connect flag, a bus entry, a sheet pin, another wire's body), a label or another wire end. The ends that landed on nothing are exactly the dangling endpoints, because `netgraph`'s own `dangling` filters that list. Each reader places an end through its own dangling conversion, so an end and a dangle at one point share a frame and provenance. An end also names its sheet instance. Glasgow draws 481 ends at an x,y that another sheet, or another instance of a reused sheet, also uses. xschem and gEDA record the ends only when every symbol resolved, under the same gate as their dangles.
 
 `nets_missing_pins` lets the check gate only the subjects a lost pin may change (agni issue 88). The net solver finds each point that holds exactly one wire end, label or pin, with `netgraph.LoneNets`, and the reader keeps the list while a symbol is unresolved. A reader that leaves the name out of `supplied` keeps the gate design-wide, so a new reader loses nothing by not computing it.
 

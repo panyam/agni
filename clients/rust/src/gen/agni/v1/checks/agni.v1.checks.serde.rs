@@ -4575,6 +4575,9 @@ impl serde::Serialize for ProfileDef {
         if !self.excludes.is_empty() {
             len += 1;
         }
+        if self.over_broad.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.checks.ProfileDef", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -4594,6 +4597,9 @@ impl serde::Serialize for ProfileDef {
         if !self.excludes.is_empty() {
             struct_ser.serialize_field("excludes", &self.excludes)?;
         }
+        if let Some(v) = self.over_broad.as_ref() {
+            struct_ser.serialize_field("overBroad", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -4610,6 +4616,8 @@ impl<'de> serde::Deserialize<'de> for ProfileDef {
             "host",
             "instance",
             "excludes",
+            "over_broad",
+            "overBroad",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -4620,6 +4628,7 @@ impl<'de> serde::Deserialize<'de> for ProfileDef {
             Host,
             Instance,
             Excludes,
+            OverBroad,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -4647,6 +4656,7 @@ impl<'de> serde::Deserialize<'de> for ProfileDef {
                             "host" => Ok(GeneratedField::Host),
                             "instance" => Ok(GeneratedField::Instance),
                             "excludes" => Ok(GeneratedField::Excludes),
+                            "overBroad" | "over_broad" => Ok(GeneratedField::OverBroad),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -4672,6 +4682,7 @@ impl<'de> serde::Deserialize<'de> for ProfileDef {
                 let mut host__ = None;
                 let mut instance__ = None;
                 let mut excludes__ = None;
+                let mut over_broad__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -4710,6 +4721,12 @@ impl<'de> serde::Deserialize<'de> for ProfileDef {
                             }
                             excludes__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::OverBroad => {
+                            if over_broad__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("overBroad"));
+                            }
+                            over_broad__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(ProfileDef {
@@ -4719,6 +4736,7 @@ impl<'de> serde::Deserialize<'de> for ProfileDef {
                     host: host__,
                     instance: instance__.unwrap_or_default(),
                     excludes: excludes__.unwrap_or_default(),
+                    over_broad: over_broad__,
                 })
             }
         }
@@ -4960,6 +4978,118 @@ impl<'de> serde::Deserialize<'de> for ProfileNamingMap {
         deserializer.deserialize_struct("agni.v1.checks.ProfileNamingMap", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for ProfileOverBroad {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.share != 0. {
+            len += 1;
+        }
+        if self.floor != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.checks.ProfileOverBroad", len)?;
+        if self.share != 0. {
+            struct_ser.serialize_field("share", &self.share)?;
+        }
+        if self.floor != 0 {
+            struct_ser.serialize_field("floor", &self.floor)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ProfileOverBroad {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "share",
+            "floor",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Share,
+            Floor,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "share" => Ok(GeneratedField::Share),
+                            "floor" => Ok(GeneratedField::Floor),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ProfileOverBroad;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.checks.ProfileOverBroad")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ProfileOverBroad, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut share__ = None;
+                let mut floor__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Share => {
+                            if share__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("share"));
+                            }
+                            share__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Floor => {
+                            if floor__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("floor"));
+                            }
+                            floor__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                    }
+                }
+                Ok(ProfileOverBroad {
+                    share: share__.unwrap_or_default(),
+                    floor: floor__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.checks.ProfileOverBroad", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ProfileRequirement {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -4974,12 +5104,18 @@ impl serde::Serialize for ProfileRequirement {
         if !self.params.is_empty() {
             len += 1;
         }
+        if !self.id.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.checks.ProfileRequirement", len)?;
         if !self.r#type.is_empty() {
             struct_ser.serialize_field("type", &self.r#type)?;
         }
         if !self.params.is_empty() {
             struct_ser.serialize_field("params", &self.params)?;
+        }
+        if !self.id.is_empty() {
+            struct_ser.serialize_field("id", &self.id)?;
         }
         struct_ser.end()
     }
@@ -4993,12 +5129,14 @@ impl<'de> serde::Deserialize<'de> for ProfileRequirement {
         const FIELDS: &[&str] = &[
             "type",
             "params",
+            "id",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Type,
             Params,
+            Id,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -5022,6 +5160,7 @@ impl<'de> serde::Deserialize<'de> for ProfileRequirement {
                         match value {
                             "type" => Ok(GeneratedField::Type),
                             "params" => Ok(GeneratedField::Params),
+                            "id" => Ok(GeneratedField::Id),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -5043,6 +5182,7 @@ impl<'de> serde::Deserialize<'de> for ProfileRequirement {
             {
                 let mut r#type__ = None;
                 let mut params__ = None;
+                let mut id__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Type => {
@@ -5059,11 +5199,18 @@ impl<'de> serde::Deserialize<'de> for ProfileRequirement {
                                 map_.next_value::<std::collections::HashMap<_, _>>()?
                             );
                         }
+                        GeneratedField::Id => {
+                            if id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("id"));
+                            }
+                            id__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(ProfileRequirement {
                     r#type: r#type__.unwrap_or_default(),
                     params: params__.unwrap_or_default(),
+                    id: id__.unwrap_or_default(),
                 })
             }
         }

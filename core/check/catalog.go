@@ -475,6 +475,8 @@ func capabilityMet(c Capability, m Model) bool {
 		return len(m.NetClassDefs()) > 0
 	case CapJunctionTaps:
 		return m.SuppliesDiagnostic(string(CapJunctionTaps))
+	case CapWireEndpoints:
+		return m.SuppliesDiagnostic(string(CapWireEndpoints))
 	case CapRangeLabels:
 		return m.SuppliesDiagnostic(string(CapRangeLabels))
 	case CapDNP:
@@ -501,6 +503,8 @@ func capabilityReason(c Capability) string {
 		return "design declares no net-class definitions, so there is no declared limit to compare against"
 	case CapJunctionTaps:
 		return "this format's reader does not examine wire geometry, so no T-tap was checked"
+	case CapWireEndpoints:
+		return "this read did not record the wire ends it examined (the format has no wire geometry, or a symbol did not resolve), so no wire end was checked"
 	case CapRangeLabels:
 		return "this format's reader does not record how it reads a bus-spelled label, so no label was checked"
 	case CapNamedRails:

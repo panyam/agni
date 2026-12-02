@@ -221,7 +221,11 @@ func extract(objs []object, src string, open SymbolOpener) *ir.Design {
 			d.InputDiagnostics.NetsMissingPins = netgraph.LoneNets(wires, anchors, pins, nil, pointNets)
 		}
 		if len(unresolved) == 0 {
-			d.InputDiagnostics.DanglingEndpoints = geomDangles(dangles, src)
+			place := func(ds []netgraph.Dangle) []*ir.DanglingEndpoint { return geomDangles(ds, src) }
+			d.InputDiagnostics.DanglingEndpoints = place(dangles)
+			// Every wire end it examined, under the same gate (agni issue 420).
+			d.InputDiagnostics.WireEndpoints = netgraph.IRWireEndpoints(netgraph.Endpoints(wires, anchors, pins, nil, nil), place)
+			d.InputDiagnostics.Supplied = append(d.InputDiagnostics.Supplied, "wire_endpoints")
 		}
 	} else {
 		for _, n := range symread.NameOnlyNets(wires, anchors) {

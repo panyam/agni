@@ -102,6 +102,11 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_ir_DanglingEndpoint_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_ir_WireEndpoint_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_ir_WireEndpoint_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_agni_v1_ir_RefDesCollision_descriptor;
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -292,196 +297,204 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
       "fidelity\022*\n\004prov\030\020 \001(\0132\026.agni.v1.ir.Prov" +
       "enanceR\004prov\032=\n\017AttributesEntry\022\020\n\003key\030\001" +
       " \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001J\004\010\n\020" +
-      "\013R\007stackup\"\363\006\n\020InputDiagnostics\022K\n\022dangl" +
+      "\013R\007stackup\"\264\007\n\020InputDiagnostics\022K\n\022dangl" +
       "ing_endpoints\030\001 \003(\0132\034.agni.v1.ir.Danglin" +
-      "gEndpointR\021danglingEndpoints\022I\n\022ref_des_" +
-      "collisions\030\002 \003(\0132\033.agni.v1.ir.RefDesColl" +
-      "isionR\020refDesCollisions\022P\n\025no_junction_e" +
-      "ndpoints\030\003 \003(\0132\034.agni.v1.ir.DanglingEndp" +
-      "ointR\023noJunctionEndpoints\022B\n\017unmodeled_b" +
-      "uses\030\004 \003(\0132\031.agni.v1.ir.BusNotModeledR\016u" +
-      "nmodeledBuses\022K\n\022unresolved_symbols\030\005 \003(" +
-      "\0132\034.agni.v1.ir.UnresolvedSymbolR\021unresol" +
-      "vedSymbols\022*\n\021nets_missing_pins\030\r \003(\tR\017n" +
-      "etsMissingPins\022E\n\020resolved_symbols\030\010 \003(\013" +
-      "2\032.agni.v1.ir.ResolvedSymbolR\017resolvedSy" +
-      "mbols\0226\n\013joined_taps\030\t \003(\0132\025.agni.v1.ir." +
-      "JoinedTapR\njoinedTaps\022W\n\026unannotated_com" +
-      "ponents\030\006 \003(\0132 .agni.v1.ir.UnannotatedCo" +
-      "mponentR\025unannotatedComponents\022R\n\024unexpa" +
-      "nded_hierarchy\030\n \003(\0132\037.agni.v1.ir.Unexpa" +
-      "ndedHierarchyR\023unexpandedHierarchy\0229\n\014ra" +
-      "nge_labels\030\013 \003(\0132\026.agni.v1.ir.RangeLabel" +
-      "R\013rangeLabels\0225\n\013group_buses\030\014 \003(\0132\024.agn" +
-      "i.v1.ir.GroupBusR\ngroupBuses\022\032\n\010supplied" +
-      "\030\007 \003(\tR\010supplied\"\306\001\n\023UnexpandedHierarchy" +
-      "\022\022\n\004name\030\001 \001(\tR\004name\022\022\n\004kind\030\002 \001(\tR\004kind" +
-      "\022%\n\016instance_count\030\003 \001(\005R\rinstanceCount\022" +
-      "*\n\004prov\030\004 \001(\0132\026.agni.v1.ir.ProvenanceR\004p" +
-      "rov\0224\n\006reason\030\005 \001(\0162\034.agni.v1.ir.Unexpan" +
-      "dedReasonR\006reason\"e\n\024UnannotatedComponen" +
-      "t\022\027\n\007ref_des\030\001 \001(\tR\006refDes\0224\n\tinstances\030" +
-      "\002 \003(\0132\026.agni.v1.ir.ProvenanceR\tinstances" +
-      "\"Y\n\016ResolvedSymbol\022\026\n\006symref\030\001 \001(\tR\006symr" +
-      "ef\022\022\n\004kind\030\002 \001(\tR\004kind\022\033\n\tpin_count\030\003 \001(" +
-      "\005R\010pinCount\"\203\001\n\020UnresolvedSymbol\022\026\n\006symr" +
-      "ef\030\001 \001(\tR\006symref\022\022\n\004kind\030\002 \001(\tR\004kind\022\027\n\007" +
-      "ref_des\030\003 \003(\tR\006refDes\022*\n\004prov\030\004 \001(\0132\026.ag" +
-      "ni.v1.ir.ProvenanceR\004prov\"f\n\010GroupBus\022\024\n" +
-      "\005label\030\001 \001(\tR\005label\022\030\n\007members\030\002 \003(\tR\007me" +
-      "mbers\022*\n\004prov\030\003 \001(\0132\026.agni.v1.ir.Provena" +
-      "nceR\004prov\"\177\n\rBusNotModeled\022\024\n\005label\030\001 \001(" +
-      "\tR\005label\022\022\n\004kind\030\002 \001(\tR\004kind\022*\n\004prov\030\003 \001" +
-      "(\0132\026.agni.v1.ir.ProvenanceR\004prov\022\030\n\007memb" +
-      "ers\030\004 \003(\tR\007members\"\242\001\n\tJoinedTap\022\014\n\001x\030\001 " +
-      "\001(\003R\001x\022\014\n\001y\030\002 \001(\003R\001y\022\033\n\tjoin_kind\030\003 \001(\tR" +
-      "\010joinKind\022\024\n\005label\030\004 \001(\tR\005label\022\032\n\010segme" +
-      "nts\030\005 \001(\005R\010segments\022*\n\004prov\030\006 \001(\0132\026.agni" +
-      ".v1.ir.ProvenanceR\004prov\"p\n\nRangeLabel\022\024\n" +
-      "\005label\030\001 \001(\tR\005label\022 \n\014reads_as_bus\030\002 \001(" +
-      "\010R\nreadsAsBus\022*\n\004prov\030\003 \001(\0132\026.agni.v1.ir" +
-      ".ProvenanceR\004prov\"Z\n\020DanglingEndpoint\022\014\n" +
-      "\001x\030\001 \001(\003R\001x\022\014\n\001y\030\002 \001(\003R\001y\022*\n\004prov\030\003 \001(\0132" +
-      "\026.agni.v1.ir.ProvenanceR\004prov\"`\n\017RefDesC" +
-      "ollision\022\027\n\007ref_des\030\001 \001(\tR\006refDes\0224\n\tins" +
-      "tances\030\002 \003(\0132\026.agni.v1.ir.ProvenanceR\tin" +
-      "stances\"\201\002\n\013PartLibrary\022\022\n\004name\030\001 \001(\tR\004n" +
-      "ame\022*\n\005parts\030\002 \003(\0132\024.agni.v1.ir.PartType" +
-      "R\005parts\022G\n\nattributes\030\016 \003(\0132\'.agni.v1.ir" +
-      ".PartLibrary.AttributesEntryR\nattributes" +
-      "\022*\n\004prov\030\020 \001(\0132\026.agni.v1.ir.ProvenanceR\004" +
-      "prov\032=\n\017AttributesEntry\022\020\n\003key\030\001 \001(\tR\003ke" +
-      "y\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"\307\002\n\010PartType" +
-      "\022\022\n\004name\030\001 \001(\tR\004name\022\022\n\004kind\030\002 \001(\tR\004kind" +
-      "\022+\n\021designator_prefix\030\003 \001(\tR\020designatorP" +
-      "refix\022#\n\004pins\030\004 \003(\0132\017.agni.v1.ir.PinR\004pi" +
-      "ns\022\020\n\003mpn\030\005 \001(\tR\003mpn\022D\n\nattributes\030\016 \003(\013" +
-      "2$.agni.v1.ir.PartType.AttributesEntryR\n" +
+      "gEndpointR\021danglingEndpoints\022?\n\016wire_end" +
+      "points\030\016 \003(\0132\030.agni.v1.ir.WireEndpointR\r" +
+      "wireEndpoints\022I\n\022ref_des_collisions\030\002 \003(" +
+      "\0132\033.agni.v1.ir.RefDesCollisionR\020refDesCo" +
+      "llisions\022P\n\025no_junction_endpoints\030\003 \003(\0132" +
+      "\034.agni.v1.ir.DanglingEndpointR\023noJunctio" +
+      "nEndpoints\022B\n\017unmodeled_buses\030\004 \003(\0132\031.ag" +
+      "ni.v1.ir.BusNotModeledR\016unmodeledBuses\022K" +
+      "\n\022unresolved_symbols\030\005 \003(\0132\034.agni.v1.ir." +
+      "UnresolvedSymbolR\021unresolvedSymbols\022*\n\021n" +
+      "ets_missing_pins\030\r \003(\tR\017netsMissingPins\022" +
+      "E\n\020resolved_symbols\030\010 \003(\0132\032.agni.v1.ir.R" +
+      "esolvedSymbolR\017resolvedSymbols\0226\n\013joined" +
+      "_taps\030\t \003(\0132\025.agni.v1.ir.JoinedTapR\njoin" +
+      "edTaps\022W\n\026unannotated_components\030\006 \003(\0132 " +
+      ".agni.v1.ir.UnannotatedComponentR\025unanno" +
+      "tatedComponents\022R\n\024unexpanded_hierarchy\030" +
+      "\n \003(\0132\037.agni.v1.ir.UnexpandedHierarchyR\023" +
+      "unexpandedHierarchy\0229\n\014range_labels\030\013 \003(" +
+      "\0132\026.agni.v1.ir.RangeLabelR\013rangeLabels\0225" +
+      "\n\013group_buses\030\014 \003(\0132\024.agni.v1.ir.GroupBu" +
+      "sR\ngroupBuses\022\032\n\010supplied\030\007 \003(\tR\010supplie" +
+      "d\"\306\001\n\023UnexpandedHierarchy\022\022\n\004name\030\001 \001(\tR" +
+      "\004name\022\022\n\004kind\030\002 \001(\tR\004kind\022%\n\016instance_co" +
+      "unt\030\003 \001(\005R\rinstanceCount\022*\n\004prov\030\004 \001(\0132\026" +
+      ".agni.v1.ir.ProvenanceR\004prov\0224\n\006reason\030\005" +
+      " \001(\0162\034.agni.v1.ir.UnexpandedReasonR\006reas" +
+      "on\"e\n\024UnannotatedComponent\022\027\n\007ref_des\030\001 " +
+      "\001(\tR\006refDes\0224\n\tinstances\030\002 \003(\0132\026.agni.v1" +
+      ".ir.ProvenanceR\tinstances\"Y\n\016ResolvedSym" +
+      "bol\022\026\n\006symref\030\001 \001(\tR\006symref\022\022\n\004kind\030\002 \001(" +
+      "\tR\004kind\022\033\n\tpin_count\030\003 \001(\005R\010pinCount\"\203\001\n" +
+      "\020UnresolvedSymbol\022\026\n\006symref\030\001 \001(\tR\006symre" +
+      "f\022\022\n\004kind\030\002 \001(\tR\004kind\022\027\n\007ref_des\030\003 \003(\tR\006" +
+      "refDes\022*\n\004prov\030\004 \001(\0132\026.agni.v1.ir.Proven" +
+      "anceR\004prov\"f\n\010GroupBus\022\024\n\005label\030\001 \001(\tR\005l" +
+      "abel\022\030\n\007members\030\002 \003(\tR\007members\022*\n\004prov\030\003" +
+      " \001(\0132\026.agni.v1.ir.ProvenanceR\004prov\"\177\n\rBu" +
+      "sNotModeled\022\024\n\005label\030\001 \001(\tR\005label\022\022\n\004kin" +
+      "d\030\002 \001(\tR\004kind\022*\n\004prov\030\003 \001(\0132\026.agni.v1.ir" +
+      ".ProvenanceR\004prov\022\030\n\007members\030\004 \003(\tR\007memb" +
+      "ers\"\242\001\n\tJoinedTap\022\014\n\001x\030\001 \001(\003R\001x\022\014\n\001y\030\002 \001" +
+      "(\003R\001y\022\033\n\tjoin_kind\030\003 \001(\tR\010joinKind\022\024\n\005la" +
+      "bel\030\004 \001(\tR\005label\022\032\n\010segments\030\005 \001(\005R\010segm" +
+      "ents\022*\n\004prov\030\006 \001(\0132\026.agni.v1.ir.Provenan" +
+      "ceR\004prov\"p\n\nRangeLabel\022\024\n\005label\030\001 \001(\tR\005l" +
+      "abel\022 \n\014reads_as_bus\030\002 \001(\010R\nreadsAsBus\022*" +
+      "\n\004prov\030\003 \001(\0132\026.agni.v1.ir.ProvenanceR\004pr" +
+      "ov\"p\n\020DanglingEndpoint\022\014\n\001x\030\001 \001(\003R\001x\022\014\n\001" +
+      "y\030\002 \001(\003R\001y\022*\n\004prov\030\003 \001(\0132\026.agni.v1.ir.Pr" +
+      "ovenanceR\004prov\022\024\n\005sheet\030\004 \001(\tR\005sheet\"\313\001\n" +
+      "\014WireEndpoint\022\014\n\001x\030\001 \001(\003R\001x\022\014\n\001y\030\002 \001(\003R\001" +
+      "y\022\037\n\013landed_kind\030\003 \001(\tR\nlandedKind\022\035\n\nla" +
+      "nded_ref\030\004 \001(\tR\tlandedRef\022\035\n\nlanded_pin\030" +
+      "\005 \001(\tR\tlandedPin\022*\n\004prov\030\006 \001(\0132\026.agni.v1" +
+      ".ir.ProvenanceR\004prov\022\024\n\005sheet\030\007 \001(\tR\005she" +
+      "et\"`\n\017RefDesCollision\022\027\n\007ref_des\030\001 \001(\tR\006" +
+      "refDes\0224\n\tinstances\030\002 \003(\0132\026.agni.v1.ir.P" +
+      "rovenanceR\tinstances\"\201\002\n\013PartLibrary\022\022\n\004" +
+      "name\030\001 \001(\tR\004name\022*\n\005parts\030\002 \003(\0132\024.agni.v" +
+      "1.ir.PartTypeR\005parts\022G\n\nattributes\030\016 \003(\013" +
+      "2\'.agni.v1.ir.PartLibrary.AttributesEntr" +
+      "yR\nattributes\022*\n\004prov\030\020 \001(\0132\026.agni.v1.ir" +
+      ".ProvenanceR\004prov\032=\n\017AttributesEntry\022\020\n\003" +
+      "key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001" +
+      "\"\307\002\n\010PartType\022\022\n\004name\030\001 \001(\tR\004name\022\022\n\004kin" +
+      "d\030\002 \001(\tR\004kind\022+\n\021designator_prefix\030\003 \001(\t" +
+      "R\020designatorPrefix\022#\n\004pins\030\004 \003(\0132\017.agni." +
+      "v1.ir.PinR\004pins\022\020\n\003mpn\030\005 \001(\tR\003mpn\022D\n\natt" +
+      "ributes\030\016 \003(\0132$.agni.v1.ir.PartType.Attr" +
+      "ibutesEntryR\nattributes\022*\n\004prov\030\020 \001(\0132\026." +
+      "agni.v1.ir.ProvenanceR\004prov\032=\n\017Attribute" +
+      "sEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR" +
+      "\005value:\0028\001\"\235\002\n\003Pin\022\022\n\004name\030\001 \001(\tR\004name\022\036" +
+      "\n\ndesignator\030\002 \001(\tR\ndesignator\0226\n\tdirect" +
+      "ion\030\003 \001(\0162\030.agni.v1.ir.PinDirectionR\tdir" +
+      "ection\022?\n\nattributes\030\016 \003(\0132\037.agni.v1.ir." +
+      "Pin.AttributesEntryR\nattributes\022*\n\004prov\030" +
+      "\020 \001(\0132\026.agni.v1.ir.ProvenanceR\004prov\032=\n\017A" +
+      "ttributesEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005valu" +
+      "e\030\002 \001(\tR\005value:\0028\001\"\277\003\n\tComponent\022\027\n\007ref_" +
+      "des\030\001 \001(\tR\006refDes\0228\n\010sections\030\002 \003(\0132\034.ag" +
+      "ni.v1.ir.ComponentSectionR\010sections\022#\n\rf" +
+      "ootprint_ref\030\003 \001(\tR\014footprintRef\022D\n\016devi" +
+      "ce_classes\030\007 \003(\0132\035.agni.v1.ir.ComponentC" +
+      "lassTagR\rdeviceClasses\022*\n\005value\030\005 \001(\0132\024." +
+      "agni.v1.ir.QuantityR\005value\022\020\n\003mpn\030\006 \001(\tR" +
+      "\003mpn\022E\n\nattributes\030\016 \003(\0132%.agni.v1.ir.Co" +
+      "mponent.AttributesEntryR\nattributes\022*\n\004p" +
+      "rov\030\020 \001(\0132\026.agni.v1.ir.ProvenanceR\004prov\032" +
+      "=\n\017AttributesEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005" +
+      "value\030\002 \001(\tR\005value:\0028\001J\004\010\004\020\005\"Z\n\021Componen" +
+      "tClassTag\022\024\n\005class\030\001 \001(\tR\005class\022/\n\006sourc" +
+      "e\030\002 \001(\0162\027.agni.v1.ir.ClassSourceR\006source" +
+      "\"Y\n\010Quantity\022\024\n\005input\030\001 \001(\tR\005input\022\031\n\005va" +
+      "lue\030\002 \001(\001H\000R\005value\210\001\001\022\022\n\004unit\030\003 \001(\tR\004uni" +
+      "tB\010\n\006_value\"\235\002\n\020ComponentSection\022\024\n\005inde" +
+      "x\030\001 \001(\005R\005index\022\031\n\010part_ref\030\002 \001(\tR\007partRe" +
+      "f\022\037\n\013library_ref\030\003 \001(\tR\nlibraryRef\022L\n\nat" +
+      "tributes\030\016 \003(\0132,.agni.v1.ir.ComponentSec" +
+      "tion.AttributesEntryR\nattributes\022*\n\004prov" +
+      "\030\020 \001(\0132\026.agni.v1.ir.ProvenanceR\004prov\032=\n\017" +
+      "AttributesEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005val" +
+      "ue\030\002 \001(\tR\005value:\0028\001\"\214\001\n\007NetRole\022-\n\trole_" +
+      "kind\030\003 \001(\0162\020.agni.v1.ir.RoleR\010roleKind\022." +
+      "\n\006source\030\002 \001(\0162\026.agni.v1.ir.RoleSourceR\006" +
+      "source\022\026\n\006reason\030\004 \001(\tR\006reasonJ\004\010\001\020\002R\004ro" +
+      "le\"\214\001\n\010NetGroup\022\022\n\004name\030\001 \001(\tR\004name\022,\n\004k" +
+      "ind\030\002 \001(\0162\030.agni.v1.ir.NetGroupKindR\004kin" +
+      "d\022\022\n\004nets\030\003 \003(\tR\004nets\022*\n\004prov\030\020 \001(\0132\026.ag" +
+      "ni.v1.ir.ProvenanceR\004prov\"\341\002\n\003Net\022\022\n\004nam" +
+      "e\030\001 \001(\tR\004name\022\037\n\013net_classes\030\002 \003(\tR\nnetC" +
+      "lasses\0228\n\013connections\030\003 \003(\0132\026.agni.v1.ir" +
+      ".ConnectionR\013connections\022\016\n\002id\030\004 \001(\tR\002id" +
+      "\022)\n\005roles\030\006 \003(\0132\023.agni.v1.ir.NetRoleR\005ro" +
+      "les\022?\n\nattributes\030\016 \003(\0132\037.agni.v1.ir.Net" +
+      ".AttributesEntryR\nattributes\022*\n\004prov\030\020 \001" +
+      "(\0132\026.agni.v1.ir.ProvenanceR\004prov\032=\n\017Attr" +
+      "ibutesEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002" +
+      " \001(\tR\005value:\0028\001J\004\010\005\020\006\"\375\001\n\nConnection\022#\n\r" +
+      "component_ref\030\001 \001(\tR\014componentRef\022\027\n\007pin" +
+      "_ref\030\002 \001(\tR\006pinRef\022F\n\nattributes\030\016 \003(\0132&" +
+      ".agni.v1.ir.Connection.AttributesEntryR\n" +
       "attributes\022*\n\004prov\030\020 \001(\0132\026.agni.v1.ir.Pr" +
       "ovenanceR\004prov\032=\n\017AttributesEntry\022\020\n\003key" +
-      "\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"\235\002" +
-      "\n\003Pin\022\022\n\004name\030\001 \001(\tR\004name\022\036\n\ndesignator\030" +
-      "\002 \001(\tR\ndesignator\0226\n\tdirection\030\003 \001(\0162\030.a" +
-      "gni.v1.ir.PinDirectionR\tdirection\022?\n\natt" +
-      "ributes\030\016 \003(\0132\037.agni.v1.ir.Pin.Attribute" +
-      "sEntryR\nattributes\022*\n\004prov\030\020 \001(\0132\026.agni." +
-      "v1.ir.ProvenanceR\004prov\032=\n\017AttributesEntr" +
-      "y\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005valu" +
-      "e:\0028\001\"\277\003\n\tComponent\022\027\n\007ref_des\030\001 \001(\tR\006re" +
-      "fDes\0228\n\010sections\030\002 \003(\0132\034.agni.v1.ir.Comp" +
-      "onentSectionR\010sections\022#\n\rfootprint_ref\030" +
-      "\003 \001(\tR\014footprintRef\022D\n\016device_classes\030\007 " +
-      "\003(\0132\035.agni.v1.ir.ComponentClassTagR\rdevi" +
-      "ceClasses\022*\n\005value\030\005 \001(\0132\024.agni.v1.ir.Qu" +
-      "antityR\005value\022\020\n\003mpn\030\006 \001(\tR\003mpn\022E\n\nattri" +
-      "butes\030\016 \003(\0132%.agni.v1.ir.Component.Attri" +
-      "butesEntryR\nattributes\022*\n\004prov\030\020 \001(\0132\026.a" +
-      "gni.v1.ir.ProvenanceR\004prov\032=\n\017Attributes" +
+      "\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"\331\001" +
+      "\n\005Sheet\022\016\n\002id\030\001 \001(\tR\002id\022\022\n\004name\030\002 \001(\tR\004n" +
+      "ame\022A\n\nattributes\030\016 \003(\0132!.agni.v1.ir.She" +
+      "et.AttributesEntryR\nattributes\022*\n\004prov\030\020" +
+      " \001(\0132\026.agni.v1.ir.ProvenanceR\004prov\032=\n\017At" +
+      "tributesEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value" +
+      "\030\002 \001(\tR\005value:\0028\001\"\353\001\n\tFootprint\022\022\n\004name\030" +
+      "\001 \001(\tR\004name\022\030\n\007library\030\002 \001(\tR\007library\022E\n" +
+      "\nattributes\030\016 \003(\0132%.agni.v1.ir.Footprint" +
+      ".AttributesEntryR\nattributes\022*\n\004prov\030\020 \001" +
+      "(\0132\026.agni.v1.ir.ProvenanceR\004prov\032=\n\017Attr" +
+      "ibutesEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002" +
+      " \001(\tR\005value:\0028\001\"\226\002\n\005Layer\022\022\n\004name\030\001 \001(\tR" +
+      "\004name\022\024\n\005index\030\002 \001(\005R\005index\0225\n\010function\030" +
+      "\003 \001(\0162\031.agni.v1.ir.LayerFunctionR\010functi" +
+      "on\022A\n\nattributes\030\016 \003(\0132!.agni.v1.ir.Laye" +
+      "r.AttributesEntryR\nattributes\022*\n\004prov\030\020 " +
+      "\001(\0132\026.agni.v1.ir.ProvenanceR\004prov\032=\n\017Att" +
+      "ributesEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030" +
+      "\002 \001(\tR\005value:\0028\001\"\336\002\n\nConstraint\022\022\n\004name\030" +
+      "\001 \001(\tR\004name\022\022\n\004kind\030\002 \001(\tR\004kind\022:\n\006param" +
+      "s\030\003 \003(\0132\".agni.v1.ir.Constraint.ParamsEn" +
+      "tryR\006params\022F\n\nattributes\030\016 \003(\0132&.agni.v" +
+      "1.ir.Constraint.AttributesEntryR\nattribu" +
+      "tes\022*\n\004prov\030\020 \001(\0132\026.agni.v1.ir.Provenanc" +
+      "eR\004prov\0329\n\013ParamsEntry\022\020\n\003key\030\001 \001(\tR\003key" +
+      "\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\032=\n\017Attributes" +
       "Entry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005" +
-      "value:\0028\001J\004\010\004\020\005\"Z\n\021ComponentClassTag\022\024\n\005" +
-      "class\030\001 \001(\tR\005class\022/\n\006source\030\002 \001(\0162\027.agn" +
-      "i.v1.ir.ClassSourceR\006source\"Y\n\010Quantity\022" +
-      "\024\n\005input\030\001 \001(\tR\005input\022\031\n\005value\030\002 \001(\001H\000R\005" +
-      "value\210\001\001\022\022\n\004unit\030\003 \001(\tR\004unitB\010\n\006_value\"\235" +
-      "\002\n\020ComponentSection\022\024\n\005index\030\001 \001(\005R\005inde" +
-      "x\022\031\n\010part_ref\030\002 \001(\tR\007partRef\022\037\n\013library_" +
-      "ref\030\003 \001(\tR\nlibraryRef\022L\n\nattributes\030\016 \003(" +
-      "\0132,.agni.v1.ir.ComponentSection.Attribut" +
-      "esEntryR\nattributes\022*\n\004prov\030\020 \001(\0132\026.agni" +
-      ".v1.ir.ProvenanceR\004prov\032=\n\017AttributesEnt" +
-      "ry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005val" +
-      "ue:\0028\001\"\214\001\n\007NetRole\022-\n\trole_kind\030\003 \001(\0162\020." +
-      "agni.v1.ir.RoleR\010roleKind\022.\n\006source\030\002 \001(" +
-      "\0162\026.agni.v1.ir.RoleSourceR\006source\022\026\n\006rea" +
-      "son\030\004 \001(\tR\006reasonJ\004\010\001\020\002R\004role\"\214\001\n\010NetGro" +
-      "up\022\022\n\004name\030\001 \001(\tR\004name\022,\n\004kind\030\002 \001(\0162\030.a" +
-      "gni.v1.ir.NetGroupKindR\004kind\022\022\n\004nets\030\003 \003" +
-      "(\tR\004nets\022*\n\004prov\030\020 \001(\0132\026.agni.v1.ir.Prov" +
-      "enanceR\004prov\"\341\002\n\003Net\022\022\n\004name\030\001 \001(\tR\004name" +
-      "\022\037\n\013net_classes\030\002 \003(\tR\nnetClasses\0228\n\013con" +
-      "nections\030\003 \003(\0132\026.agni.v1.ir.ConnectionR\013" +
-      "connections\022\016\n\002id\030\004 \001(\tR\002id\022)\n\005roles\030\006 \003" +
-      "(\0132\023.agni.v1.ir.NetRoleR\005roles\022?\n\nattrib" +
-      "utes\030\016 \003(\0132\037.agni.v1.ir.Net.AttributesEn" +
-      "tryR\nattributes\022*\n\004prov\030\020 \001(\0132\026.agni.v1." +
-      "ir.ProvenanceR\004prov\032=\n\017AttributesEntry\022\020" +
-      "\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\002" +
-      "8\001J\004\010\005\020\006\"\375\001\n\nConnection\022#\n\rcomponent_ref" +
-      "\030\001 \001(\tR\014componentRef\022\027\n\007pin_ref\030\002 \001(\tR\006p" +
-      "inRef\022F\n\nattributes\030\016 \003(\0132&.agni.v1.ir.C" +
-      "onnection.AttributesEntryR\nattributes\022*\n" +
+      "value:\0028\001\"\244\002\n\007BomLine\022\027\n\007ref_des\030\001 \003(\tR\006" +
+      "refDes\022\020\n\003mpn\030\002 \001(\tR\003mpn\022\"\n\014manufacturer" +
+      "\030\003 \001(\tR\014manufacturer\022\032\n\010quantity\030\004 \001(\005R\010" +
+      "quantity\022C\n\nattributes\030\016 \003(\0132#.agni.v1.i" +
+      "r.BomLine.AttributesEntryR\nattributes\022*\n" +
       "\004prov\030\020 \001(\0132\026.agni.v1.ir.ProvenanceR\004pro" +
       "v\032=\n\017AttributesEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024" +
-      "\n\005value\030\002 \001(\tR\005value:\0028\001\"\331\001\n\005Sheet\022\016\n\002id" +
-      "\030\001 \001(\tR\002id\022\022\n\004name\030\002 \001(\tR\004name\022A\n\nattrib" +
-      "utes\030\016 \003(\0132!.agni.v1.ir.Sheet.Attributes" +
-      "EntryR\nattributes\022*\n\004prov\030\020 \001(\0132\026.agni.v" +
-      "1.ir.ProvenanceR\004prov\032=\n\017AttributesEntry" +
-      "\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value" +
-      ":\0028\001\"\353\001\n\tFootprint\022\022\n\004name\030\001 \001(\tR\004name\022\030" +
-      "\n\007library\030\002 \001(\tR\007library\022E\n\nattributes\030\016" +
-      " \003(\0132%.agni.v1.ir.Footprint.AttributesEn" +
-      "tryR\nattributes\022*\n\004prov\030\020 \001(\0132\026.agni.v1." +
-      "ir.ProvenanceR\004prov\032=\n\017AttributesEntry\022\020" +
-      "\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\002" +
-      "8\001\"\226\002\n\005Layer\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005inde" +
-      "x\030\002 \001(\005R\005index\0225\n\010function\030\003 \001(\0162\031.agni." +
-      "v1.ir.LayerFunctionR\010function\022A\n\nattribu" +
-      "tes\030\016 \003(\0132!.agni.v1.ir.Layer.AttributesE" +
-      "ntryR\nattributes\022*\n\004prov\030\020 \001(\0132\026.agni.v1" +
-      ".ir.ProvenanceR\004prov\032=\n\017AttributesEntry\022" +
-      "\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:" +
-      "\0028\001\"\336\002\n\nConstraint\022\022\n\004name\030\001 \001(\tR\004name\022\022" +
-      "\n\004kind\030\002 \001(\tR\004kind\022:\n\006params\030\003 \003(\0132\".agn" +
-      "i.v1.ir.Constraint.ParamsEntryR\006params\022F" +
-      "\n\nattributes\030\016 \003(\0132&.agni.v1.ir.Constrai" +
-      "nt.AttributesEntryR\nattributes\022*\n\004prov\030\020" +
-      " \001(\0132\026.agni.v1.ir.ProvenanceR\004prov\0329\n\013Pa" +
-      "ramsEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001" +
-      "(\tR\005value:\0028\001\032=\n\017AttributesEntry\022\020\n\003key\030" +
-      "\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"\244\002\n" +
-      "\007BomLine\022\027\n\007ref_des\030\001 \003(\tR\006refDes\022\020\n\003mpn" +
-      "\030\002 \001(\tR\003mpn\022\"\n\014manufacturer\030\003 \001(\tR\014manuf" +
-      "acturer\022\032\n\010quantity\030\004 \001(\005R\010quantity\022C\n\na" +
-      "ttributes\030\016 \003(\0132#.agni.v1.ir.BomLine.Att" +
-      "ributesEntryR\nattributes\022*\n\004prov\030\020 \001(\0132\026" +
-      ".agni.v1.ir.ProvenanceR\004prov\032=\n\017Attribut" +
-      "esEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\t" +
-      "R\005value:\0028\001*\342\002\n\014PinDirection\022\035\n\031PIN_DIRE" +
-      "CTION_UNSPECIFIED\020\000\022\027\n\023PIN_DIRECTION_INP" +
-      "UT\020\001\022\030\n\024PIN_DIRECTION_OUTPUT\020\002\022\027\n\023PIN_DI" +
-      "RECTION_INOUT\020\003\022\031\n\025PIN_DIRECTION_PASSIVE" +
-      "\020\004\022\027\n\023PIN_DIRECTION_POWER\020\005\022\034\n\030PIN_DIREC" +
-      "TION_NO_CONNECT\020\006\022\032\n\026PIN_DIRECTION_POWER" +
-      "_IN\020\007\022\033\n\027PIN_DIRECTION_POWER_OUT\020\010\022\032\n\026PI" +
-      "N_DIRECTION_TRISTATE\020\t\022 \n\034PIN_DIRECTION_" +
-      "OPEN_COLLECTOR\020\n\022\036\n\032PIN_DIRECTION_OPEN_E" +
-      "MITTER\020\013*\230\001\n\020UnexpandedReason\022!\n\035UNEXPAN" +
-      "DED_REASON_UNSPECIFIED\020\000\022 \n\034UNEXPANDED_R" +
-      "EASON_NOT_WALKED\020\001\022\033\n\027UNEXPANDED_REASON_" +
-      "CYCLE\020\002\022\"\n\036UNEXPANDED_REASON_FILE_MISSIN" +
-      "G\020\003*j\n\013ClassSource\022\034\n\030CLASS_SOURCE_UNSPE" +
-      "CIFIED\020\000\022\033\n\027CLASS_SOURCE_CONVENTION\020\001\022\032\n" +
-      "\026CLASS_SOURCE_DATASHEET\020\003\"\004\010\002\020\002*z\n\nRoleS" +
-      "ource\022\033\n\027ROLE_SOURCE_UNSPECIFIED\020\000\022\032\n\026RO" +
-      "LE_SOURCE_CONVENTION\020\001\022\030\n\024ROLE_SOURCE_DE" +
-      "CLARED\020\002\022\031\n\025ROLE_SOURCE_DATASHEET\020\003*\212\001\n\004" +
-      "Role\022\024\n\020ROLE_UNSPECIFIED\020\000\022\r\n\tROLE_RAIL\020" +
-      "\001\022\017\n\013ROLE_GROUND\020\002\022\021\n\rROLE_FEEDBACK\020\003\022\022\n" +
-      "\016ROLE_SWITCHING\020\004\022\020\n\014ROLE_CONTROL\020\005\022\023\n\017R" +
-      "OLE_GATE_DRIVE\020\006*l\n\014NetGroupKind\022\036\n\032NET_" +
-      "GROUP_KIND_UNSPECIFIED\020\000\022\034\n\030NET_GROUP_KI" +
-      "ND_DIFF_PAIR\020\001\022\036\n\032NET_GROUP_KIND_MATCH_G" +
-      "ROUP\020\002*\334\001\n\rLayerFunction\022\036\n\032LAYER_FUNCTI" +
-      "ON_UNSPECIFIED\020\000\022\031\n\025LAYER_FUNCTION_SIGNA" +
-      "L\020\001\022\030\n\024LAYER_FUNCTION_PLANE\020\002\022\035\n\031LAYER_F" +
-      "UNCTION_DIELECTRIC\020\003\022\036\n\032LAYER_FUNCTION_S" +
-      "OLDER_MASK\020\004\022\035\n\031LAYER_FUNCTION_SILKSCREE" +
-      "N\020\005\022\030\n\024LAYER_FUNCTION_PASTE\020\006B\232\001\n\033io.git" +
-      "hub.panyam.agni.v1.irB\007IrProtoP\001Z(github" +
-      ".com/panyam/agni/gen/go/agni/v1/ir\242\002\003AVI" +
-      "\252\002\nAgni.V1.Ir\312\002\nAgni\\V1\\Ir\342\002\026Agni\\V1\\Ir\\" +
-      "GPBMetadata\352\002\014Agni::V1::Irb\006proto3"
+      "\n\005value\030\002 \001(\tR\005value:\0028\001*\342\002\n\014PinDirectio" +
+      "n\022\035\n\031PIN_DIRECTION_UNSPECIFIED\020\000\022\027\n\023PIN_" +
+      "DIRECTION_INPUT\020\001\022\030\n\024PIN_DIRECTION_OUTPU" +
+      "T\020\002\022\027\n\023PIN_DIRECTION_INOUT\020\003\022\031\n\025PIN_DIRE" +
+      "CTION_PASSIVE\020\004\022\027\n\023PIN_DIRECTION_POWER\020\005" +
+      "\022\034\n\030PIN_DIRECTION_NO_CONNECT\020\006\022\032\n\026PIN_DI" +
+      "RECTION_POWER_IN\020\007\022\033\n\027PIN_DIRECTION_POWE" +
+      "R_OUT\020\010\022\032\n\026PIN_DIRECTION_TRISTATE\020\t\022 \n\034P" +
+      "IN_DIRECTION_OPEN_COLLECTOR\020\n\022\036\n\032PIN_DIR" +
+      "ECTION_OPEN_EMITTER\020\013*\230\001\n\020UnexpandedReas" +
+      "on\022!\n\035UNEXPANDED_REASON_UNSPECIFIED\020\000\022 \n" +
+      "\034UNEXPANDED_REASON_NOT_WALKED\020\001\022\033\n\027UNEXP" +
+      "ANDED_REASON_CYCLE\020\002\022\"\n\036UNEXPANDED_REASO" +
+      "N_FILE_MISSING\020\003*j\n\013ClassSource\022\034\n\030CLASS" +
+      "_SOURCE_UNSPECIFIED\020\000\022\033\n\027CLASS_SOURCE_CO" +
+      "NVENTION\020\001\022\032\n\026CLASS_SOURCE_DATASHEET\020\003\"\004" +
+      "\010\002\020\002*z\n\nRoleSource\022\033\n\027ROLE_SOURCE_UNSPEC" +
+      "IFIED\020\000\022\032\n\026ROLE_SOURCE_CONVENTION\020\001\022\030\n\024R" +
+      "OLE_SOURCE_DECLARED\020\002\022\031\n\025ROLE_SOURCE_DAT" +
+      "ASHEET\020\003*\212\001\n\004Role\022\024\n\020ROLE_UNSPECIFIED\020\000\022" +
+      "\r\n\tROLE_RAIL\020\001\022\017\n\013ROLE_GROUND\020\002\022\021\n\rROLE_" +
+      "FEEDBACK\020\003\022\022\n\016ROLE_SWITCHING\020\004\022\020\n\014ROLE_C" +
+      "ONTROL\020\005\022\023\n\017ROLE_GATE_DRIVE\020\006*l\n\014NetGrou" +
+      "pKind\022\036\n\032NET_GROUP_KIND_UNSPECIFIED\020\000\022\034\n" +
+      "\030NET_GROUP_KIND_DIFF_PAIR\020\001\022\036\n\032NET_GROUP" +
+      "_KIND_MATCH_GROUP\020\002*\334\001\n\rLayerFunction\022\036\n" +
+      "\032LAYER_FUNCTION_UNSPECIFIED\020\000\022\031\n\025LAYER_F" +
+      "UNCTION_SIGNAL\020\001\022\030\n\024LAYER_FUNCTION_PLANE" +
+      "\020\002\022\035\n\031LAYER_FUNCTION_DIELECTRIC\020\003\022\036\n\032LAY" +
+      "ER_FUNCTION_SOLDER_MASK\020\004\022\035\n\031LAYER_FUNCT" +
+      "ION_SILKSCREEN\020\005\022\030\n\024LAYER_FUNCTION_PASTE" +
+      "\020\006B\232\001\n\033io.github.panyam.agni.v1.irB\007IrPr" +
+      "otoP\001Z(github.com/panyam/agni/gen/go/agn" +
+      "i/v1/ir\242\002\003AVI\252\002\nAgni.V1.Ir\312\002\nAgni\\V1\\Ir\342" +
+      "\002\026Agni\\V1\\Ir\\GPBMetadata\352\002\014Agni::V1::Irb" +
+      "\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -522,7 +535,7 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_ir_InputDiagnostics_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_InputDiagnostics_descriptor,
-        new java.lang.String[] { "DanglingEndpoints", "RefDesCollisions", "NoJunctionEndpoints", "UnmodeledBuses", "UnresolvedSymbols", "NetsMissingPins", "ResolvedSymbols", "JoinedTaps", "UnannotatedComponents", "UnexpandedHierarchy", "RangeLabels", "GroupBuses", "Supplied", });
+        new java.lang.String[] { "DanglingEndpoints", "WireEndpoints", "RefDesCollisions", "NoJunctionEndpoints", "UnmodeledBuses", "UnresolvedSymbols", "NetsMissingPins", "ResolvedSymbols", "JoinedTaps", "UnannotatedComponents", "UnexpandedHierarchy", "RangeLabels", "GroupBuses", "Supplied", });
     internal_static_agni_v1_ir_UnexpandedHierarchy_descriptor =
       getDescriptor().getMessageType(5);
     internal_static_agni_v1_ir_UnexpandedHierarchy_fieldAccessorTable = new
@@ -576,15 +589,21 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_ir_DanglingEndpoint_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_DanglingEndpoint_descriptor,
-        new java.lang.String[] { "X", "Y", "Prov", });
-    internal_static_agni_v1_ir_RefDesCollision_descriptor =
+        new java.lang.String[] { "X", "Y", "Prov", "Sheet", });
+    internal_static_agni_v1_ir_WireEndpoint_descriptor =
       getDescriptor().getMessageType(14);
+    internal_static_agni_v1_ir_WireEndpoint_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_ir_WireEndpoint_descriptor,
+        new java.lang.String[] { "X", "Y", "LandedKind", "LandedRef", "LandedPin", "Prov", "Sheet", });
+    internal_static_agni_v1_ir_RefDesCollision_descriptor =
+      getDescriptor().getMessageType(15);
     internal_static_agni_v1_ir_RefDesCollision_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_RefDesCollision_descriptor,
         new java.lang.String[] { "RefDes", "Instances", });
     internal_static_agni_v1_ir_PartLibrary_descriptor =
-      getDescriptor().getMessageType(15);
+      getDescriptor().getMessageType(16);
     internal_static_agni_v1_ir_PartLibrary_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_PartLibrary_descriptor,
@@ -596,7 +615,7 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_ir_PartLibrary_AttributesEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
     internal_static_agni_v1_ir_PartType_descriptor =
-      getDescriptor().getMessageType(16);
+      getDescriptor().getMessageType(17);
     internal_static_agni_v1_ir_PartType_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_PartType_descriptor,
@@ -608,7 +627,7 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_ir_PartType_AttributesEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
     internal_static_agni_v1_ir_Pin_descriptor =
-      getDescriptor().getMessageType(17);
+      getDescriptor().getMessageType(18);
     internal_static_agni_v1_ir_Pin_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_Pin_descriptor,
@@ -620,7 +639,7 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_ir_Pin_AttributesEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
     internal_static_agni_v1_ir_Component_descriptor =
-      getDescriptor().getMessageType(18);
+      getDescriptor().getMessageType(19);
     internal_static_agni_v1_ir_Component_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_Component_descriptor,
@@ -632,19 +651,19 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_ir_Component_AttributesEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
     internal_static_agni_v1_ir_ComponentClassTag_descriptor =
-      getDescriptor().getMessageType(19);
+      getDescriptor().getMessageType(20);
     internal_static_agni_v1_ir_ComponentClassTag_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_ComponentClassTag_descriptor,
         new java.lang.String[] { "Class_", "Source", });
     internal_static_agni_v1_ir_Quantity_descriptor =
-      getDescriptor().getMessageType(20);
+      getDescriptor().getMessageType(21);
     internal_static_agni_v1_ir_Quantity_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_Quantity_descriptor,
         new java.lang.String[] { "Input", "Value", "Unit", });
     internal_static_agni_v1_ir_ComponentSection_descriptor =
-      getDescriptor().getMessageType(21);
+      getDescriptor().getMessageType(22);
     internal_static_agni_v1_ir_ComponentSection_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_ComponentSection_descriptor,
@@ -656,19 +675,19 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_ir_ComponentSection_AttributesEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
     internal_static_agni_v1_ir_NetRole_descriptor =
-      getDescriptor().getMessageType(22);
+      getDescriptor().getMessageType(23);
     internal_static_agni_v1_ir_NetRole_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_NetRole_descriptor,
         new java.lang.String[] { "RoleKind", "Source", "Reason", });
     internal_static_agni_v1_ir_NetGroup_descriptor =
-      getDescriptor().getMessageType(23);
+      getDescriptor().getMessageType(24);
     internal_static_agni_v1_ir_NetGroup_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_NetGroup_descriptor,
         new java.lang.String[] { "Name", "Kind", "Nets", "Prov", });
     internal_static_agni_v1_ir_Net_descriptor =
-      getDescriptor().getMessageType(24);
+      getDescriptor().getMessageType(25);
     internal_static_agni_v1_ir_Net_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_Net_descriptor,
@@ -680,7 +699,7 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_ir_Net_AttributesEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
     internal_static_agni_v1_ir_Connection_descriptor =
-      getDescriptor().getMessageType(25);
+      getDescriptor().getMessageType(26);
     internal_static_agni_v1_ir_Connection_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_Connection_descriptor,
@@ -692,7 +711,7 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_ir_Connection_AttributesEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
     internal_static_agni_v1_ir_Sheet_descriptor =
-      getDescriptor().getMessageType(26);
+      getDescriptor().getMessageType(27);
     internal_static_agni_v1_ir_Sheet_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_Sheet_descriptor,
@@ -704,7 +723,7 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_ir_Sheet_AttributesEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
     internal_static_agni_v1_ir_Footprint_descriptor =
-      getDescriptor().getMessageType(27);
+      getDescriptor().getMessageType(28);
     internal_static_agni_v1_ir_Footprint_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_Footprint_descriptor,
@@ -716,7 +735,7 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_ir_Footprint_AttributesEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
     internal_static_agni_v1_ir_Layer_descriptor =
-      getDescriptor().getMessageType(28);
+      getDescriptor().getMessageType(29);
     internal_static_agni_v1_ir_Layer_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_Layer_descriptor,
@@ -728,7 +747,7 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_ir_Layer_AttributesEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
     internal_static_agni_v1_ir_Constraint_descriptor =
-      getDescriptor().getMessageType(29);
+      getDescriptor().getMessageType(30);
     internal_static_agni_v1_ir_Constraint_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_Constraint_descriptor,
@@ -746,7 +765,7 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_ir_Constraint_AttributesEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
     internal_static_agni_v1_ir_BomLine_descriptor =
-      getDescriptor().getMessageType(30);
+      getDescriptor().getMessageType(31);
     internal_static_agni_v1_ir_BomLine_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_BomLine_descriptor,

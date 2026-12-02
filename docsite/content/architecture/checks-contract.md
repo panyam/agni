@@ -500,8 +500,12 @@ to that profile, and every one of them starts reporting a defect it does not des
 than one item shares an interface, its checks are effectively frozen. Selecting narrows the item to
 its own requirement without giving up the profile's presence gate. A bare rule binding gives that
 gate up, and an absent interface then reads as a hollow pass instead of not-applicable. A
-requirement the profile does not declare resolves to no rule and reads not-automated, on the same
-discipline as everything else here.
+registered requirement type the profile does not declare resolves to no rule and reads
+not-automated, on the same discipline as everything else here. A name that is neither a declared
+requirement nor a registered type is a typo, and the run refuses the manifest naming the item
+(agni issue 143). The tag holds the requirement's `id` when it declares one and its type
+otherwise. A profile with two requirements of one type gives each an id, and each rule's name
+gains the id as a suffix, so the name and the tag stay one key.
 
 ### The FFI boundary keeps a rule definition serializable
 

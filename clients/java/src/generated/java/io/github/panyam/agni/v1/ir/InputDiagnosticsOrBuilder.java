@@ -35,6 +35,70 @@ public interface InputDiagnosticsOrBuilder extends
       int index);
 
   /**
+   * <pre>
+   * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+   * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+   * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+   * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+   * unresolved.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.ir.WireEndpoint> 
+      getWireEndpointsList();
+  /**
+   * <pre>
+   * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+   * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+   * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+   * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+   * unresolved.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+   */
+  io.github.panyam.agni.v1.ir.WireEndpoint getWireEndpoints(int index);
+  /**
+   * <pre>
+   * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+   * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+   * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+   * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+   * unresolved.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+   */
+  int getWireEndpointsCount();
+  /**
+   * <pre>
+   * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+   * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+   * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+   * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+   * unresolved.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.ir.WireEndpointOrBuilder> 
+      getWireEndpointsOrBuilderList();
+  /**
+   * <pre>
+   * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+   * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+   * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+   * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+   * unresolved.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+   */
+  io.github.panyam.agni.v1.ir.WireEndpointOrBuilder getWireEndpointsOrBuilder(
+      int index);
+
+  /**
    * <code>repeated .agni.v1.ir.RefDesCollision ref_des_collisions = 2 [json_name = "refDesCollisions"];</code>
    */
   java.util.List<io.github.panyam.agni.v1.ir.RefDesCollision> 

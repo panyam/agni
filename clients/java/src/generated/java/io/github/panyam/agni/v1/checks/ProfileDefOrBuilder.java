@@ -200,4 +200,34 @@ public interface ProfileDefOrBuilder extends
    */
   io.github.panyam.agni.v1.checks.ProfileSignalOrBuilder getExcludesOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+   * for a --profile-path profile. Absent keeps the defaults.
+   * </pre>
+   *
+   * <code>.agni.v1.checks.ProfileOverBroad over_broad = 10 [json_name = "overBroad"];</code>
+   * @return Whether the overBroad field is set.
+   */
+  boolean hasOverBroad();
+  /**
+   * <pre>
+   * over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+   * for a --profile-path profile. Absent keeps the defaults.
+   * </pre>
+   *
+   * <code>.agni.v1.checks.ProfileOverBroad over_broad = 10 [json_name = "overBroad"];</code>
+   * @return The overBroad.
+   */
+  io.github.panyam.agni.v1.checks.ProfileOverBroad getOverBroad();
+  /**
+   * <pre>
+   * over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+   * for a --profile-path profile. Absent keeps the defaults.
+   * </pre>
+   *
+   * <code>.agni.v1.checks.ProfileOverBroad over_broad = 10 [json_name = "overBroad"];</code>
+   */
+  io.github.panyam.agni.v1.checks.ProfileOverBroadOrBuilder getOverBroadOrBuilder();
 }

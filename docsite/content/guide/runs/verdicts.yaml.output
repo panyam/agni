@@ -50,6 +50,29 @@ crystal-load-caps  2 pass
     pass            Y1.1  capacitor C3 sits on terminal net /XTAL1
     pass            Y1.2  capacitor C4 sits on terminal net /XTAL2
 
+dangling-endpoint  31 pass
+    pass            100000000,-52460000  the wire end terminates on another wire end
+    pass            105000000,-55000000  the wire end terminates on another wire end
+    pass            122380000,-52460000  the wire end terminates on U2 pin 5
+    pass            122380000,-55000000  the wire end terminates on U2 pin 6
+    pass            127460000,-65160000  the wire end terminates on U2 pin 7
+    pass            127460000,-70240000  the wire end terminates on Y1 pin 1
+    pass            132540000,-65160000  the wire end terminates on U2 pin 8
+    pass            132540000,-70240000  the wire end terminates on another wire end
+    pass            135080000,-70240000  the wire end terminates on Y1 pin 2
+    pass            137620000,-49920000  the wire end terminates on U2 pin 3
+    pass            137620000,-52460000  the wire end terminates on U2 pin 4
+    pass            137620000,-60080000  the wire end terminates on U2 pin 9
+    pass            145000000,-60080000  the wire end terminates on R3 pin 1
+    pass            150000000,-49920000  the wire end terminates on R1 pin 2
+    pass            155000000,-52460000  the wire end terminates on label "/SCL"
+    pass            160000000,-49920000  the wire end terminates on D6 pin 1
+    pass            162500000,-52460000  the wire end terminates on D7 pin 1
+    pass            170000000,-49920000  the wire end terminates on J2 pin 1
+    pass            170000000,-52460000  the wire end terminates on J2 pin 2
+    pass            30000000,-60000000   the wire end terminates on J1 pin 1
+    ... and 11 more, not shown here. The tally beside the rule name is the full count.
+
 diff-pair-naming  1 pass
     pass            /USB_D+  the design carries the complementary net "/USB_D-"
 
@@ -294,4 +317,4 @@ unspecified-pin-with-driver  5 pass
     pass            VBUS     passes because no net.connections where pin.electrical_type ==
                              "unspecified" and pin.declared and not (conn.virtual) (4 examined)
 
-180 verdicts across 27 rule(s), 162 pass, 15 fail, 3 not-considered
+211 verdicts across 28 rule(s), 193 pass, 15 fail, 3 not-considered

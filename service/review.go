@@ -99,6 +99,29 @@ func NewReviewService(loader ReviewLoader, store ReviewStore, catalog *check.Cat
 	return &ReviewService{loader: loader, store: store, catalog: catalog, byName: byName, specs: specs, env: env, baseConvention: baseConvention, projects: projects}
 }
 
+// requirementKnown reports whether req can name a requirement of profile. A profile name byName does
+// not hold answers true, since review resolves an unknown profile on its own terms.
+//
+// A registered requirement TYPE the profile does not declare also answers true. The item then reads
+// not-automated, which is accurate, since the profile has no such check. Anything else is a key no
+// profile could carry, a typo, and fails the manifest (agni issue 143).
+func requirementKnown(byName map[string][]profiles.Profile) func(profile, req string) bool {
+	return func(profile, req string) bool {
+		ps, ok := byName[profile]
+		if !ok || slices.Contains(profiles.RequirementTypes(), req) {
+			return true
+		}
+		for _, p := range ps {
+			for _, r := range p.Requirements {
+				if r.Key() == req {
+					return true
+				}
+			}
+		}
+		return false
+	}
+}
+
 // reviewStore returns the configured store or ErrReviewStoreNotConfigured. Every resource method
 // goes through it.
 func (s *ReviewService) reviewStore() (ReviewStore, error) {
@@ -157,7 +180,9 @@ func (s *ReviewService) CreateReview(ctx context.Context, req *webapi.CreateRevi
 	if err != nil {
 		return nil, err
 	}
-	if err := review.Validate(man, review.WithVocabulary(vocab)); err != nil {
+	// A requirement is checked against the run's own profiles, overlay included, so a typo'd one fails
+	// here rather than reading not-automated (agni issue 143).
+	if err := review.Validate(man, review.WithVocabulary(vocab), review.WithRequirementKnown(requirementKnown(ov.ProfileIndex(s.byName)))); err != nil {
 		return nil, fmt.Errorf("%w: %s", ErrInvalidArgument, err)
 	}
 	// The review reads the snapshot's tiers, as CheckDesign does. So a review in the browser scores

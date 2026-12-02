@@ -673,7 +673,7 @@ func checkCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
-				warnOverBroadProfiles(cmd.ErrOrStderr(), args[0], ps)
+				warnOverBroadProfiles(cmd.ErrOrStderr(), args[0], "", ps)
 				extra = append(extra, profiles.Source("profile-overlay", ps))
 			}
 			// --intent-path travels on the request as a VALUE, as the design's own intent: section does.
@@ -1136,7 +1136,11 @@ func reviewCmd() *cobra.Command {
 			}
 			// A thin client of the in-process ReviewService, the same service the web calls (WS9-048).
 			// The CLI composes the design-independent inputs and renders the proto response.
-			catalog, byName, err := composeReviewInputs(profilePath)
+			overlayProfiles, err := loadOverlayProfiles(profilePath)
+			if err != nil {
+				return err
+			}
+			catalog, byName, err := composeReviewInputsFrom(overlayProfiles)
 			if err != nil {
 				return err
 			}
@@ -1236,6 +1240,16 @@ func reviewCmd() *cobra.Command {
 						noted[line] = true
 						fmt.Fprint(cmd.ErrOrStderr(), line)
 					}
+				}
+				// A review runs over several designs, and a matcher can be too broad on one board and fine
+				// on another, so each design gets its own diagnostic, labelled with the design (agni issue
+				// 143). A remote run refuses --profile-path above, so this reads only local files.
+				if !remote {
+					label := ""
+					if len(args) > 1 {
+						label = design
+					}
+					warnOverBroadProfiles(cmd.ErrOrStderr(), design, label, overlayProfiles)
 				}
 				designURI, err := addr(design)
 				if err != nil {
@@ -1363,7 +1377,7 @@ func reviewCmd() *cobra.Command {
 	cmd.Flags().StringVar(&checklist, "checklist", "", "which checklist to run: a name the project declares, a review manifest file (.yaml, or - for stdin), or a folder of item files written as a path, such as checklist/ (agni issue 1836)")
 	cmd.Flags().StringArrayVar(&reviewLibs, "lib", nil, "a directory of derived-relation modules (<module.path>.dl, optional docs/<member.path>.md) sent with the run, beside any the design's project carries, so a checklist's inline query can call them. Repeatable")
 	cmd.Flags().StringVar(&paramsDir, "params", "", "directory of seeded PartSpec textprotos; enables datasheet-backed rules")
-	cmd.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations added to the catalog")
+	cmd.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations added to the catalog; each design is checked for profile matchers too broad for it, with a warning on stderr")
 	cmd.Flags().StringVar(&intentPath, "intent-path", "", "a YAML design-intent declaration (expected modules, voltage domains); its rules join the catalog so intent-bound items resolve")
 	cmd.Flags().StringVar(&conventions, "conventions", "", "an operator naming-convention config (YAML); its rules join the catalog namespaced as <config name>/<rule name>, and its lexicon teaches the run which net names are this project's power rails, grounds, and feedback nodes")
 	cmd.Flags().StringVar(&boardPath, "board-path", "", "a board-geometry file (.kicad_pcb / IPC-2581 .xml|.cvg) attached to the netlist design so board-tier DRC items resolve pass/fail instead of not-applicable")

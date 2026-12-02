@@ -188,8 +188,9 @@ class Design(_message.Message):
     def __init__(self, name: _Optional[str] = ..., ir_version: _Optional[str] = ..., source_format: _Optional[str] = ..., libraries: _Optional[_Iterable[_Union[PartLibrary, _Mapping]]] = ..., components: _Optional[_Iterable[_Union[Component, _Mapping]]] = ..., nets: _Optional[_Iterable[_Union[Net, _Mapping]]] = ..., sheets: _Optional[_Iterable[_Union[Sheet, _Mapping]]] = ..., input_diagnostics: _Optional[_Union[InputDiagnostics, _Mapping]] = ..., footprints: _Optional[_Iterable[_Union[Footprint, _Mapping]]] = ..., layers: _Optional[_Iterable[_Union[Layer, _Mapping]]] = ..., constraints: _Optional[_Iterable[_Union[Constraint, _Mapping]]] = ..., bom: _Optional[_Iterable[_Union[BomLine, _Mapping]]] = ..., net_groups: _Optional[_Iterable[_Union[NetGroup, _Mapping]]] = ..., attributes: _Optional[_Mapping[str, str]] = ..., fidelity: _Optional[_Iterable[_Union[FidelityFragment, _Mapping]]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
 
 class InputDiagnostics(_message.Message):
-    __slots__ = ("dangling_endpoints", "ref_des_collisions", "no_junction_endpoints", "unmodeled_buses", "unresolved_symbols", "nets_missing_pins", "resolved_symbols", "joined_taps", "unannotated_components", "unexpanded_hierarchy", "range_labels", "group_buses", "supplied")
+    __slots__ = ("dangling_endpoints", "wire_endpoints", "ref_des_collisions", "no_junction_endpoints", "unmodeled_buses", "unresolved_symbols", "nets_missing_pins", "resolved_symbols", "joined_taps", "unannotated_components", "unexpanded_hierarchy", "range_labels", "group_buses", "supplied")
     DANGLING_ENDPOINTS_FIELD_NUMBER: _ClassVar[int]
+    WIRE_ENDPOINTS_FIELD_NUMBER: _ClassVar[int]
     REF_DES_COLLISIONS_FIELD_NUMBER: _ClassVar[int]
     NO_JUNCTION_ENDPOINTS_FIELD_NUMBER: _ClassVar[int]
     UNMODELED_BUSES_FIELD_NUMBER: _ClassVar[int]
@@ -203,6 +204,7 @@ class InputDiagnostics(_message.Message):
     GROUP_BUSES_FIELD_NUMBER: _ClassVar[int]
     SUPPLIED_FIELD_NUMBER: _ClassVar[int]
     dangling_endpoints: _containers.RepeatedCompositeFieldContainer[DanglingEndpoint]
+    wire_endpoints: _containers.RepeatedCompositeFieldContainer[WireEndpoint]
     ref_des_collisions: _containers.RepeatedCompositeFieldContainer[RefDesCollision]
     no_junction_endpoints: _containers.RepeatedCompositeFieldContainer[DanglingEndpoint]
     unmodeled_buses: _containers.RepeatedCompositeFieldContainer[BusNotModeled]
@@ -215,7 +217,7 @@ class InputDiagnostics(_message.Message):
     range_labels: _containers.RepeatedCompositeFieldContainer[RangeLabel]
     group_buses: _containers.RepeatedCompositeFieldContainer[GroupBus]
     supplied: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, dangling_endpoints: _Optional[_Iterable[_Union[DanglingEndpoint, _Mapping]]] = ..., ref_des_collisions: _Optional[_Iterable[_Union[RefDesCollision, _Mapping]]] = ..., no_junction_endpoints: _Optional[_Iterable[_Union[DanglingEndpoint, _Mapping]]] = ..., unmodeled_buses: _Optional[_Iterable[_Union[BusNotModeled, _Mapping]]] = ..., unresolved_symbols: _Optional[_Iterable[_Union[UnresolvedSymbol, _Mapping]]] = ..., nets_missing_pins: _Optional[_Iterable[str]] = ..., resolved_symbols: _Optional[_Iterable[_Union[ResolvedSymbol, _Mapping]]] = ..., joined_taps: _Optional[_Iterable[_Union[JoinedTap, _Mapping]]] = ..., unannotated_components: _Optional[_Iterable[_Union[UnannotatedComponent, _Mapping]]] = ..., unexpanded_hierarchy: _Optional[_Iterable[_Union[UnexpandedHierarchy, _Mapping]]] = ..., range_labels: _Optional[_Iterable[_Union[RangeLabel, _Mapping]]] = ..., group_buses: _Optional[_Iterable[_Union[GroupBus, _Mapping]]] = ..., supplied: _Optional[_Iterable[str]] = ...) -> None: ...
+    def __init__(self, dangling_endpoints: _Optional[_Iterable[_Union[DanglingEndpoint, _Mapping]]] = ..., wire_endpoints: _Optional[_Iterable[_Union[WireEndpoint, _Mapping]]] = ..., ref_des_collisions: _Optional[_Iterable[_Union[RefDesCollision, _Mapping]]] = ..., no_junction_endpoints: _Optional[_Iterable[_Union[DanglingEndpoint, _Mapping]]] = ..., unmodeled_buses: _Optional[_Iterable[_Union[BusNotModeled, _Mapping]]] = ..., unresolved_symbols: _Optional[_Iterable[_Union[UnresolvedSymbol, _Mapping]]] = ..., nets_missing_pins: _Optional[_Iterable[str]] = ..., resolved_symbols: _Optional[_Iterable[_Union[ResolvedSymbol, _Mapping]]] = ..., joined_taps: _Optional[_Iterable[_Union[JoinedTap, _Mapping]]] = ..., unannotated_components: _Optional[_Iterable[_Union[UnannotatedComponent, _Mapping]]] = ..., unexpanded_hierarchy: _Optional[_Iterable[_Union[UnexpandedHierarchy, _Mapping]]] = ..., range_labels: _Optional[_Iterable[_Union[RangeLabel, _Mapping]]] = ..., group_buses: _Optional[_Iterable[_Union[GroupBus, _Mapping]]] = ..., supplied: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class UnexpandedHierarchy(_message.Message):
     __slots__ = ("name", "kind", "instance_count", "prov", "reason")
@@ -310,14 +312,34 @@ class RangeLabel(_message.Message):
     def __init__(self, label: _Optional[str] = ..., reads_as_bus: _Optional[bool] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
 
 class DanglingEndpoint(_message.Message):
-    __slots__ = ("x", "y", "prov")
+    __slots__ = ("x", "y", "prov", "sheet")
     X_FIELD_NUMBER: _ClassVar[int]
     Y_FIELD_NUMBER: _ClassVar[int]
     PROV_FIELD_NUMBER: _ClassVar[int]
+    SHEET_FIELD_NUMBER: _ClassVar[int]
     x: int
     y: int
     prov: Provenance
-    def __init__(self, x: _Optional[int] = ..., y: _Optional[int] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
+    sheet: str
+    def __init__(self, x: _Optional[int] = ..., y: _Optional[int] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ..., sheet: _Optional[str] = ...) -> None: ...
+
+class WireEndpoint(_message.Message):
+    __slots__ = ("x", "y", "landed_kind", "landed_ref", "landed_pin", "prov", "sheet")
+    X_FIELD_NUMBER: _ClassVar[int]
+    Y_FIELD_NUMBER: _ClassVar[int]
+    LANDED_KIND_FIELD_NUMBER: _ClassVar[int]
+    LANDED_REF_FIELD_NUMBER: _ClassVar[int]
+    LANDED_PIN_FIELD_NUMBER: _ClassVar[int]
+    PROV_FIELD_NUMBER: _ClassVar[int]
+    SHEET_FIELD_NUMBER: _ClassVar[int]
+    x: int
+    y: int
+    landed_kind: str
+    landed_ref: str
+    landed_pin: str
+    prov: Provenance
+    sheet: str
+    def __init__(self, x: _Optional[int] = ..., y: _Optional[int] = ..., landed_kind: _Optional[str] = ..., landed_ref: _Optional[str] = ..., landed_pin: _Optional[str] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ..., sheet: _Optional[str] = ...) -> None: ...
 
 class RefDesCollision(_message.Message):
     __slots__ = ("ref_des", "instances")

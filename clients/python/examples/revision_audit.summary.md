@@ -119,19 +119,19 @@
 
 ## Skipped rules
 
-8 rows
+9 rows
 
 | rule | reason |
 |---|---|
 | unconnected-pin | source format cannot express intentional no-connect |
+| dangling-endpoint | this read did not record the wire ends it examined (the format has no wire geometry, or a symbol did not resolve), so no wire end was checked |
 | wire-no-junction | this format's reader does not examine wire geometry, so no T-tap was checked |
 | duplicate-ref-des | this format's reader does not detect ref-des collisions (nothing was checked) |
 | power-input-not-driven | source format does not type power-output pins (driver absence is not conclusive here) |
-| bulk-cap | the design marks no net as a named rail (no power symbol, power flag, global rail or declared rail role), so there is no rail to judge |
 
 ## Verdicts
 
-273 rows
+279 rows
 
 | verdict_id | url | rule | outcome | subjects | statement | context | terms | reason |
 |---|---|---|---|---|---|---|---|---|
@@ -143,12 +143,12 @@
 
 ## Verdicts by rule
 
-38 rows
+39 rows
 
 | rule | pass | fail | inconclusive | no-limit | not-considered | total |
 |---|---|---|---|---|---|---|
 | annular-width | 15 | 0 | 0 | 0 | 0 | 15 |
+| cap-voltage | 0 | 0 | 0 | 0 | 6 | 6 |
 | copper-clearance | 0 | 9 | 0 | 0 | 0 | 9 |
 | crystal-load-caps | 2 | 0 | 0 | 0 | 0 | 2 |
 | decoupling-present | 2 | 1 | 0 | 0 | 0 | 3 |
-| dl/bus-lines-swapped | 4 | 0 | 0 | 0 | 0 | 4 |

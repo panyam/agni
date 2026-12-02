@@ -138,6 +138,26 @@ requirements:
 Those files are the built-ins themselves, not copies of them, so they are safe to read as
 examples.
 
+Each type accepts only the params in its row. A key outside them fails at load with the accepted
+keys listed, so `lo:` typed beside `low:` is an error rather than a line that does nothing.
+
+### Two requirements of one type
+
+Imagine a multi-drop bus with two termination pairs. One `termination` requirement covers one pair,
+so the profile needs two. Give each an `id`:
+
+```yaml
+requirements:
+  - {id: pair-a, type: termination, params: {high: AH, low: AL}}
+  - {id: pair-b, type: termination, params: {high: BH, low: BL}}
+```
+
+The id becomes part of the rule name, so these compile to `<profile>-termination-missing-pair-a`
+and `<profile>-termination-missing-pair-b`. A review item selects one with `requirement: pair-a`.
+Without ids the second requirement would compile to the same rule name as the first, so load
+refuses two requirements of one type unless each has an id. An id is lowercase letters, digits,
+`-` and `_`.
+
 ## A profile with no host, and signals that differ from each other
 
 Suppose you check exported boards and nobody is going to annotate them for you. Then copy the
@@ -284,15 +304,15 @@ role as missing. [Extending and embedding the engine](../../build/extending/) co
 
 `--profile-path` takes a directory of these YAML files, and three surfaces accept it:
 `agni check`, `agni review`, and `agni serve`, where the composed profiles reach the web check
-panel too. The interface-coverage matrix in the viewer is the exception. It projects the
-built-in profiles only, so an overlay profile's findings appear while its coverage row does not.
+panel and the viewer's interface-coverage matrix too. An overlay profile gets a coverage row
+alongside its findings (agni issue 838).
 
 ## What the tooling tells you when the declaration is wrong
 
 A profile that cannot do what it says is refused at load, with the error naming what was available.
 
 <details>
-<summary>The four load-time refusals, verbatim</summary>
+<summary>The load-time refusals, verbatim</summary>
 
 A key missing from the file's schema. The schema is the `ProfileDef` message in
 `protos/agni/v1/checks/ruledef.proto`, so a misspelled key fails with its line rather than leaving
@@ -314,6 +334,18 @@ A requirement missing a param it cannot work without:
 error: profiles: mybus.yaml: profile "MYBUS": requirement "termination": needs the low param, naming the two bridged net-name suffixes (e.g. high: _CANH, low: _CANL); got map[high:_H]
 ```
 
+A param the requirement's type does not accept:
+
+```
+error: profiles: mybus.yaml: profile "MYBUS": requirement "termination": unknown param lo; the termination requirement takes: high, low
+```
+
+Two requirements of one type with no ids to tell them apart:
+
+```
+error: profiles: mybus.yaml: profile "MYBUS": two requirements of type "termination"; give each an "id" so they compile to two rules
+```
+
 A signal declaring more than one matcher form:
 
 ```
@@ -323,8 +355,9 @@ error: profiles: mybus.yaml: profile "MYBUS": signal "H" declares 2 matcher form
 </details>
 
 Load cannot catch a matcher that is merely too loose, because whether `_H` names one
-role or half the board depends on the board. `check` judges that against the design in front of
-it. A profile whose signals claim an implausible share of the nets:
+role or half the board depends on the board. `check` and `review` judge that against the design in
+front of them. `review` over several designs judges each one and prefixes each warning with its
+design. A profile whose signals claim an implausible share of the nets:
 
 ```
 warning: profile "ETH100": signal "AP" (regex "_H") matches 8 of 32 nets (25%). The matcher looks too broad to name one role; narrow it with a prefix, a glob, or an anchored regex
@@ -334,6 +367,15 @@ And a profile that cannot tell two of its own roles apart:
 
 ```
 warning: profile "MYBUS": signals "DATA" and "CLK" both match net "CAN_CANH". The profile cannot tell these two roles apart, so whichever rule runs first claims the net
+```
+
+The share warning fires when one signal matches at least 8 nets and at least a quarter of the
+design's nets. A board that carries many copies of one interface, such as 16 LIN channels, can
+match more than that correctly. Such a profile raises its own bar with an `over_broad` block, and a
+field left out keeps its default:
+
+```yaml
+over_broad: {share: 0.5, floor: 20}
 ```
 
 Both describe the profile you wrote, not the board, so neither is a finding. They go to stderr,

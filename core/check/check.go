@@ -131,6 +131,18 @@ func EndpointEntity(x, y int64) Entity {
 	return Entity{Kind: KindEndpoint, Ref: fmt.Sprintf("%d,%d", x, y)}
 }
 
+// SheetEndpointEntity names a wire end on one sheet instance. Two sheets, or two instances of one
+// reused sheet, can draw an end at the same x,y, so a multi-sheet read needs the sheet to keep the
+// ends apart (agni issue 420). An end on the root sheet "/", or on a read with no sheets, keeps the
+// bare "x,y" Ref that EndpointEntity gives. Any other end reads "<sheet>@x,y".
+func SheetEndpointEntity(sheet string, x, y int64) Entity {
+	e := EndpointEntity(x, y)
+	if sheet != "" && sheet != "/" {
+		e.Ref = sheet + "@" + e.Ref
+	}
+	return e
+}
+
 // DatasheetCitation records which document, page and section a datasheet-backed value came from, and
 // how it was extracted. The built-in datasheet rules put a Citation string in a message, and this is
 // its typed twin. A renderer can show it in columns and surface a low Confidence as "verify before
@@ -171,8 +183,9 @@ const (
 	KindNet       = "net"
 	KindComponent = "component"
 	KindPin       = "pin"
-	// KindEndpoint is a geometric location rather than a captured entity. Its Ref is a dangling wire
-	// endpoint's "x,y" in the sheet geometry frame.
+	// KindEndpoint is a geometric location rather than a captured entity. Its Ref is a wire
+	// endpoint's "x,y" in the sheet geometry frame, prefixed "<sheet>@" for an end on a sheet other
+	// than the root (SheetEndpointEntity).
 	KindEndpoint = "endpoint"
 	// KindBus is a source bus construct, not a net. Its Ref is the display label and its geometry
 	// join key is the construct's uuid (Finding.Prov.NativeId), sent to the client as
@@ -356,6 +369,12 @@ const (
 	// the JOINED half, since a reader recording only the silent taps (the KiCad reader until agni issue
 	// 420) has not examined the considered set.
 	CapJunctionTaps Capability = "junction_taps"
+
+	// CapWireEndpoints means the READER recorded every wire end it examined and what each landed on,
+	// declared per read like CapRefDesCollisions (agni issue 420). The KiCad reader always does. The
+	// xschem and gEDA readers do only when every symbol resolved, since a lost pin turns a real wire
+	// end into a phantom dangle. Elsewhere dangling-endpoint would find nothing and read as a pass.
+	CapWireEndpoints Capability = "wire_endpoints"
 
 	// CapRangeLabels means the READER recorded every label spelled with an index range and whether
 	// its format reads that spelling as a bus. Only the KiCad reader does, because KiCad's bus

@@ -33,11 +33,21 @@ because the wire produced no net. KiCad's ERC, like most, ships a dangling-end c
 The rule reports an endpoint on nothing, and only that. wire-no-junction (WS1-012) reports the
 disguised sibling, a wire end that touches another wire's body mid-span with no junction dot.
 
+### What a pass says
+
+Every wire end the reader examined gets a verdict (agni issue 420). An end that landed on something
+passes and names it: a pin ("U3 pin 7"), a label, a junction dot, a no-connect flag, a bus entry, a
+hierarchical sheet pin, or another wire end. An end on another wire's body with no junction dot also
+passes here and names that, since wire-no-junction reports it. An end on a sheet other than the root
+carries its sheet in the subject ("/IO_Banks@x,y"), because two sheets can draw an end at one x,y.
+
+A read that recorded no wire ends reports not-applicable with a reason. That covers a format with no
+wire geometry, and an xschem or gEDA read with an unresolved symbol, whose dangles are withheld.
+
 ### Query structure
 
-the reader computes the dangling endpoints from wire geometry; the rule
-reports them.
+The reader classifies every wire end from its geometry, and the rule maps each one to a verdict.
 
-    select E in dangling_endpoints
+    select E in wire_endpoints   // fail where landed_kind is empty
 
 Reads: wire.endpoint, wire.junction. Tier P.

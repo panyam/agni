@@ -225,3 +225,23 @@ func IRDangles(ds []Dangle, src, idKind string) []*ir.DanglingEndpoint {
 	}
 	return out
 }
+
+// IRWireEndpoints converts classified ends to the IR. place is the reader's own Dangle conversion,
+// such as IRDangles or a hierarchy walk's frame mapping, so an end lands in exactly the frame and
+// provenance and sheet a dangling endpoint at the same point gets (agni issue 420).
+func IRWireEndpoints(es []Endpoint, place func([]Dangle) []*ir.DanglingEndpoint) []*ir.WireEndpoint {
+	ds := make([]Dangle, len(es))
+	for i, e := range es {
+		ds[i] = Dangle{At: e.At, WireId: e.WireId}
+	}
+	placed := place(ds)
+	out := make([]*ir.WireEndpoint, len(es))
+	for i, e := range es {
+		out[i] = &ir.WireEndpoint{
+			X: placed[i].GetX(), Y: placed[i].GetY(),
+			LandedKind: e.Kind, LandedRef: e.Ref, LandedPin: e.Pin,
+			Prov: placed[i].GetProv(), Sheet: placed[i].GetSheet(),
+		}
+	}
+	return out
+}

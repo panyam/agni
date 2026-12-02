@@ -393,20 +393,22 @@ class DatalogAggregate(_message.Message):
     def __init__(self, func: _Optional[str] = ..., var: _Optional[str] = ..., distinct: _Optional[bool] = ...) -> None: ...
 
 class ProfileDef(_message.Message):
-    __slots__ = ("name", "signals", "requirements", "host", "instance", "excludes")
+    __slots__ = ("name", "signals", "requirements", "host", "instance", "excludes", "over_broad")
     NAME_FIELD_NUMBER: _ClassVar[int]
     SIGNALS_FIELD_NUMBER: _ClassVar[int]
     REQUIREMENTS_FIELD_NUMBER: _ClassVar[int]
     HOST_FIELD_NUMBER: _ClassVar[int]
     INSTANCE_FIELD_NUMBER: _ClassVar[int]
     EXCLUDES_FIELD_NUMBER: _ClassVar[int]
+    OVER_BROAD_FIELD_NUMBER: _ClassVar[int]
     name: str
     signals: _containers.RepeatedCompositeFieldContainer[ProfileSignal]
     requirements: _containers.RepeatedCompositeFieldContainer[ProfileRequirement]
     host: ProfileHost
     instance: str
     excludes: _containers.RepeatedCompositeFieldContainer[ProfileSignal]
-    def __init__(self, name: _Optional[str] = ..., signals: _Optional[_Iterable[_Union[ProfileSignal, _Mapping]]] = ..., requirements: _Optional[_Iterable[_Union[ProfileRequirement, _Mapping]]] = ..., host: _Optional[_Union[ProfileHost, _Mapping]] = ..., instance: _Optional[str] = ..., excludes: _Optional[_Iterable[_Union[ProfileSignal, _Mapping]]] = ...) -> None: ...
+    over_broad: ProfileOverBroad
+    def __init__(self, name: _Optional[str] = ..., signals: _Optional[_Iterable[_Union[ProfileSignal, _Mapping]]] = ..., requirements: _Optional[_Iterable[_Union[ProfileRequirement, _Mapping]]] = ..., host: _Optional[_Union[ProfileHost, _Mapping]] = ..., instance: _Optional[str] = ..., excludes: _Optional[_Iterable[_Union[ProfileSignal, _Mapping]]] = ..., over_broad: _Optional[_Union[ProfileOverBroad, _Mapping]] = ...) -> None: ...
 
 class ProfileHost(_message.Message):
     __slots__ = ("attr", "value")
@@ -451,7 +453,7 @@ class ProfileSignal(_message.Message):
     def __init__(self, name: _Optional[str] = ..., prefix: _Optional[str] = ..., suffix: _Optional[str] = ..., glob: _Optional[str] = ..., regex: _Optional[str] = ..., pullup: _Optional[bool] = ..., anchor: _Optional[bool] = ...) -> None: ...
 
 class ProfileRequirement(_message.Message):
-    __slots__ = ("type", "params")
+    __slots__ = ("type", "params", "id")
     class ParamsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -461,6 +463,16 @@ class ProfileRequirement(_message.Message):
         def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
     TYPE_FIELD_NUMBER: _ClassVar[int]
     PARAMS_FIELD_NUMBER: _ClassVar[int]
+    ID_FIELD_NUMBER: _ClassVar[int]
     type: str
     params: _containers.ScalarMap[str, str]
-    def __init__(self, type: _Optional[str] = ..., params: _Optional[_Mapping[str, str]] = ...) -> None: ...
+    id: str
+    def __init__(self, type: _Optional[str] = ..., params: _Optional[_Mapping[str, str]] = ..., id: _Optional[str] = ...) -> None: ...
+
+class ProfileOverBroad(_message.Message):
+    __slots__ = ("share", "floor")
+    SHARE_FIELD_NUMBER: _ClassVar[int]
+    FLOOR_FIELD_NUMBER: _ClassVar[int]
+    share: float
+    floor: int
+    def __init__(self, share: _Optional[float] = ..., floor: _Optional[int] = ...) -> None: ...

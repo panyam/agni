@@ -130,6 +130,13 @@ pub struct Design {
 pub struct InputDiagnostics {
     #[prost(message, repeated, tag="1")]
     pub dangling_endpoints: ::prost::alloc::vec::Vec<DanglingEndpoint>,
+    /// Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+    /// ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+    /// a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+    /// that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+    /// unresolved.
+    #[prost(message, repeated, tag="14")]
+    pub wire_endpoints: ::prost::alloc::vec::Vec<WireEndpoint>,
     #[prost(message, repeated, tag="2")]
     pub ref_des_collisions: ::prost::alloc::vec::Vec<RefDesCollision>,
     /// A wire endpoint dropped onto the BODY (mid-span) of another wire with no junction dot
@@ -448,6 +455,36 @@ pub struct DanglingEndpoint {
     pub y: i64,
     #[prost(message, optional, tag="3")]
     pub prov: ::core::option::Option<Provenance>,
+    /// sheet is the id (ir.Sheet.id) of the sheet instance the end is drawn on, set by a reader that
+    /// solves several sheets at once and empty otherwise (agni issue 420). Two sheets, or two
+    /// instances of one reused sheet, can draw an end at the same x,y.
+    #[prost(string, tag="4")]
+    pub sheet: ::prost::alloc::string::String,
+}
+/// WireEndpoint is one distinct wire end and what it landed on, in the frame and with the provenance
+/// a DanglingEndpoint at the same point would have. landed_kind is one of "pin", "label",
+/// "power_flag", "junction", "no_connect", "bus_entry", "sheet_pin", "wire_body", "terminal" (a
+/// terminal the reader did not name) or "wire" (another wire end, or a polyline corner). It is empty
+/// for an end that landed on nothing, which is a dangling endpoint. landed_ref is the component
+/// reference for a pin and the label text for a label. landed_pin is the pin designator for a pin.
+/// When several things share the point, a pin wins, then a terminal, then a label, then a wire.
+/// sheet is as on DanglingEndpoint, and is part of the end's identity.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WireEndpoint {
+    #[prost(int64, tag="1")]
+    pub x: i64,
+    #[prost(int64, tag="2")]
+    pub y: i64,
+    #[prost(string, tag="3")]
+    pub landed_kind: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub landed_ref: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub landed_pin: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="6")]
+    pub prov: ::core::option::Option<Provenance>,
+    #[prost(string, tag="7")]
+    pub sheet: ::prost::alloc::string::String,
 }
 /// RefDesCollision is a reference designator claimed by more than one distinct physical placement.
 /// It is a genuine duplicate, not the legitimate multi-section grouping of a multi-unit part. The IR

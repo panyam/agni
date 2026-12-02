@@ -79,19 +79,36 @@ type Profile struct {
 	// required or judged. They need an Instance, and they never appear in Signals, so a loop over the
 	// required signals cannot pick one up.
 	Excludes []Signal
+	// OverBroad tunes the over-broad matcher diagnostic for this profile (Diagnose). The zero value
+	// keeps the defaults.
+	OverBroad OverBroad
 }
 
 // Requirement is one declared check in a Profile, a registered compiler Type (signal-missing,
 // missing-pullup, signal-dangling, host-incomplete, termination, esd) plus its Params (empty for
 // most; termination names the two bridged net suffixes). Adding a requirement TYPE is registering one
 // compiler, and adding a requirement to a profile is one slice entry.
+//
+// ID optionally names the requirement within its profile, so a profile can carry two of one type,
+// such as two termination pairs on a multi-drop bus. Key returns it, or the Type when it is empty.
 type Requirement struct {
+	ID     string
 	Type   string
 	Params map[string]string
 }
 
-// TagRequirement is the tag key Compile stamps on every generated rule, valued with the Type of the
-// Requirement that produced it. The "profile" tag says which interface a rule belongs to and this one
+// Key is the name a requirement goes by within its profile. It is the ID when one is declared, else
+// the Type. Compile stamps it as the TagRequirement value, a review binding's `requirement:` selects
+// on it, and Validate holds it unique within a profile.
+func (r Requirement) Key() string {
+	if r.ID != "" {
+		return r.ID
+	}
+	return r.Type
+}
+
+// TagRequirement is the tag key Compile stamps on every generated rule, valued with the Key of the
+// Requirement that produced it, its ID when it declares one and its Type otherwise. The "profile" tag says which interface a rule belongs to and this one
 // says which requirement of that interface it answers, so a consumer can select one requirement's
 // rule instead of the profile's whole compiled set (WS3-115).
 //
@@ -99,8 +116,9 @@ type Requirement struct {
 // to "<profile>-termination-missing", esd to "<profile>-esd-missing"), so it drifts when a compiler
 // picks a different suffix.
 //
-// The type is unique within a profile, since two requirements of one type compile to the same rule
-// name and catalog composition rejects a duplicate composed name.
+// The key is unique within a profile, since Validate rejects two requirements with one key. A profile
+// that needs two requirements of one type gives each an ID. The rule name then gains "-<id>" and the
+// tag holds the ID, so the name and the tag stay one key (agni issue 143).
 const TagRequirement = "requirement"
 
 // TagProfile is the tag key every generated rule carries, valued with the profile's Name. WS9-041
@@ -123,28 +141,30 @@ type requirementCompiler func(Profile, Requirement) *check.Rule
 // compiler. Most requirement types take no params and register none.
 type requirementValidator func(params map[string]string) error
 
-// requirementEntry pairs a requirement type's compiler with its optional param validator, which stops
-// an incomplete declaration reaching the compiler.
+// requirementEntry pairs a requirement type's compiler with the params it accepts and its optional
+// param validator, which stops an incomplete declaration reaching the compiler.
 type requirementEntry struct {
-	compile  requirementCompiler
-	validate requirementValidator // nil when the type takes no params
+	compile requirementCompiler
+	// params are the keys the type accepts. ValidateRequirements rejects any other key, so a typo'd
+	// key such as `lo:` beside `low:` fails at load rather than being ignored (agni issue 143).
+	params   []string
+	validate requirementValidator // nil when the type needs no check beyond its accepted keys
 	// against checks the params against the profile they sit in, after validate passes. It is nil
 	// for every type but termination, whose params may name the profile's signals.
 	against func(Profile, Requirement) error
 }
 
-// requirementRegistry maps a requirement Type to its compiler and optional param validator. The
-// built-ins are a package var, initialized before register.go's init calls Compile, so there is no
-// ordering hazard. An overlay adds its own through RegisterRequirement or
-// RegisterRequirementWithValidator. termination is the only built-in taking params, so it is the only
-// one with a validator.
+// requirementRegistry maps a requirement Type to its compiler, its accepted params and its optional
+// param validator. The built-ins are a package var, initialized before register.go's init calls
+// Compile, so there is no ordering hazard. An overlay adds its own through RegisterRequirement.
+// termination is the only built-in taking params, so it is the only one with a validator.
 var requirementRegistry = map[string]requirementEntry{
 	"signal-missing":  {compile: func(p Profile, _ Requirement) *check.Rule { return p.onSignalNets(p.signalMissingRule()) }},
 	"host-incomplete": {compile: func(p Profile, _ Requirement) *check.Rule { return p.hostIncompleteRule() }},
 	"missing-pullup":  {compile: func(p Profile, _ Requirement) *check.Rule { return p.pullupRule() }},
 	"signal-dangling": {compile: func(p Profile, _ Requirement) *check.Rule { return p.onSignalNets(p.danglingRule()) }},
 	"termination": {compile: func(p Profile, r Requirement) *check.Rule { return p.onSignalNets(terminationRule(p, r)) },
-		validate: validateTermination, against: validateTerminationSignals},
+		params: []string{"high", "low"}, validate: validateTermination, against: validateTerminationSignals},
 	"esd": {compile: func(p Profile, r Requirement) *check.Rule { return p.onSignalNets(esdRule(p, r)) }},
 }
 
@@ -170,23 +190,27 @@ func (p Profile) onSignalNets(r *check.Rule) *check.Rule {
 	return r
 }
 
-// RegisterRequirement adds a requirement-type compiler under name, overwriting any existing entry.
-// It is the extension hook for an out-of-module overlay to ship its own requirement type, like
-// check.RegisterSource and formats.Register.
-//
-// A type registered this way declares no params, and any params a profile gives it reach the compiler
-// unchecked. Use RegisterRequirementWithValidator when the type needs params, so an incomplete
-// declaration is an error at load rather than a surprise inside Compile.
-func RegisterRequirement(name string, c func(Profile, Requirement) *check.Rule) {
-	requirementRegistry[name] = requirementEntry{compile: c}
+// RequirementType describes one requirement type for RegisterRequirement.
+type RequirementType struct {
+	// Compile turns one declared Requirement on a Profile into a rule, or nil when the requirement
+	// does not apply to that profile. Compile stamps the requirement tag and the ID suffix, so the
+	// compiler names the rule as if the requirement had no ID.
+	Compile func(Profile, Requirement) *check.Rule
+	// Params are the param keys the type accepts. A profile giving any other key fails at load with
+	// these listed. Nil means the type takes no params.
+	Params []string
+	// Validate checks the accepted params' values (WS3-047), for example that both of a pair are
+	// set. It runs at LOAD time for a YAML-authored profile and at Compile time for a Go-literal one.
+	// Its error text is shown to the profile author verbatim, so it should name the params it wanted.
+	// Nil means any values of the accepted keys will do.
+	Validate func(params map[string]string) error
 }
 
-// RegisterRequirementWithValidator registers a requirement-type compiler together with a validator for
-// its params (WS3-047). The validator runs at LOAD time for a YAML-authored profile and at Compile time
-// for a Go-literal one. Its error text is shown to the profile author verbatim, so it should name the
-// params it wanted. It is separate from RegisterRequirement to keep that public signature unchanged.
-func RegisterRequirementWithValidator(name string, c func(Profile, Requirement) *check.Rule, v func(params map[string]string) error) {
-	requirementRegistry[name] = requirementEntry{compile: c, validate: v}
+// RegisterRequirement adds a requirement type under name, overwriting any existing entry. It is the
+// extension hook for an out-of-module overlay to ship its own requirement type, like
+// check.RegisterSource and formats.Register.
+func RegisterRequirement(name string, t RequirementType) {
+	requirementRegistry[name] = requirementEntry{compile: t.Compile, params: t.Params, validate: t.Validate}
 }
 
 // HasHost reports whether this profile is host-bound (WS3-042), by attribute or by device class. A
@@ -334,6 +358,9 @@ func Compile(p Profile) []*check.Rule {
 	if err := validateInstance(p); err != nil {
 		panic("profiles: " + err.Error())
 	}
+	if err := validateRequirementKeys(p); err != nil {
+		panic("profiles: " + err.Error())
+	}
 	// Params that cannot produce the check their type promises (WS3-047). A Go literal never passes
 	// Load, so this repeats Load's check rather than replacing it.
 	if err := ValidateRequirements(p); err != nil {
@@ -342,7 +369,10 @@ func Compile(p Profile) []*check.Rule {
 	var rules []*check.Rule
 	for _, req := range p.Requirements {
 		if r := requirementRegistry[req.Type].compile(p, req); r != nil {
-			rules = append(rules, stampRequirement(r, req.Type))
+			if req.ID != "" {
+				r.Name += "-" + req.ID
+			}
+			rules = append(rules, stampRequirement(r, req))
 		}
 	}
 	return rules
@@ -355,12 +385,12 @@ func Compile(p Profile) []*check.Rule {
 // The tag map is REPLACED with a copy rather than written in place. An out-of-module compiler may
 // hand back a package-level map shared by every rule it emits, and writing through that would make
 // the last requirement's type win for all of them.
-func stampRequirement(r *check.Rule, reqType string) *check.Rule {
+func stampRequirement(r *check.Rule, req Requirement) *check.Rule {
 	tags := make(map[string]string, len(r.Tags)+1)
 	maps.Copy(tags, r.Tags)
-	tags[TagRequirement] = reqType
+	tags[TagRequirement] = req.Key()
 	r.Tags = tags
-	r.DocPage = docPage(reqType)
+	r.DocPage = docPage(req.Type)
 	return r
 }
 
@@ -585,7 +615,8 @@ func (p Profile) missingFindingQuery(nameSuffix string, q query.Query, kind, sub
 // coverage.go's reachesRail calls the same predicate.
 //
 // C30 allows a requirement type to produce a Go body. The cost is that Reads and Primitives are
-// hand-declared here rather than derived from a query body, so they can drift from what the rule does.
+// hand-declared here rather than derived from a query body. reads_audit_test.go holds the Reads to
+// what the body reads, in both directions (agni issue 628).
 func (p Profile) pullupRule() *check.Rule {
 	var pullups []Signal
 	for _, s := range p.Signals {

@@ -3,6 +3,8 @@ package profiles
 import (
 	"fmt"
 	"io"
+	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -98,6 +100,12 @@ func Validate(p Profile) error {
 			return fmt.Errorf("profile %q: a requirement is missing its \"type\"", p.Name)
 		}
 	}
+	if err := validateRequirementKeys(p); err != nil {
+		return err
+	}
+	if err := validateOverBroad(p); err != nil {
+		return err
+	}
 	if err := validateAnchorDeclared(p); err != nil {
 		return fmt.Errorf("profile: %w", err)
 	}
@@ -151,20 +159,71 @@ func ValidateRequirements(p Profile) error {
 			return fmt.Errorf("profile %q: unknown requirement type %q (known: %s)",
 				p.Name, req.Type, strings.Join(knownRequirementTypes(), ", "))
 		}
+		if err := checkParamKeys(req, entry.params); err != nil {
+			return fmt.Errorf("profile %q: requirement %q: %w", p.Name, req.Key(), err)
+		}
 		if entry.validate == nil {
 			continue
 		}
 		if err := entry.validate(req.Params); err != nil {
-			return fmt.Errorf("profile %q: requirement %q: %w", p.Name, req.Type, err)
+			return fmt.Errorf("profile %q: requirement %q: %w", p.Name, req.Key(), err)
 		}
 		if entry.against == nil {
 			continue
 		}
 		if err := entry.against(p, req); err != nil {
-			return fmt.Errorf("profile %q: requirement %q: %w", p.Name, req.Type, err)
+			return fmt.Errorf("profile %q: requirement %q: %w", p.Name, req.Key(), err)
 		}
 	}
 	return nil
+}
+
+// validateRequirementKeys checks each requirement's ID and that no two requirements share a Key.
+// Two with one key compile to one rule name, and the second is unreachable (agni issue 143). Catalog
+// composition would reject the duplicate name later, without saying which declaration to change.
+func validateRequirementKeys(p Profile) error {
+	keys := map[string]bool{}
+	for _, r := range p.Requirements {
+		if r.ID != "" && !requirementIDPattern.MatchString(r.ID) {
+			return fmt.Errorf("profile %q: requirement id %q must be lowercase letters, digits, '-' and '_', starting with a letter or digit, since it becomes part of a rule name", p.Name, r.ID)
+		}
+		if keys[r.Key()] {
+			if r.ID == "" {
+				return fmt.Errorf("profile %q: two requirements of type %q; give each an \"id\" so they compile to two rules", p.Name, r.Type)
+			}
+			return fmt.Errorf("profile %q: two requirements share the id %q", p.Name, r.ID)
+		}
+		keys[r.Key()] = true
+	}
+	return nil
+}
+
+// requirementIDPattern is the shape of a Requirement.ID. The ID becomes a rule-name suffix, so it uses
+// the characters rule names already use.
+var requirementIDPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]*$`)
+
+// checkParamKeys rejects a param key the requirement's type does not accept. Without it a typo'd key
+// passes silently. `params: {high: _CANH, lo: _CANL}` beside a correct `low:` would load, and the
+// author would never learn the line did nothing (agni issue 143).
+func checkParamKeys(req Requirement, accepted []string) error {
+	var unknown []string
+	for k := range req.Params {
+		if !slices.Contains(accepted, k) {
+			unknown = append(unknown, k)
+		}
+	}
+	if len(unknown) == 0 {
+		return nil
+	}
+	sort.Strings(unknown)
+	noun := "param"
+	if len(unknown) > 1 {
+		noun = "params"
+	}
+	if len(accepted) == 0 {
+		return fmt.Errorf("unknown %s %s; the %s requirement takes no params", noun, strings.Join(unknown, ", "), req.Type)
+	}
+	return fmt.Errorf("unknown %s %s; the %s requirement takes: %s", noun, strings.Join(unknown, ", "), req.Type, strings.Join(accepted, ", "))
 }
 
 // loadNamingMap resolves a naming map against a built-in profile and applies the suffix remap. Errors

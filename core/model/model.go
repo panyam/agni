@@ -88,6 +88,12 @@ type Model interface {
 	// Gate on SuppliesDiagnostic("junction_taps") before reading an empty slice as "no tap was
 	// silent", since a reader that never looked at wire geometry returns the same nothing.
 	JoinedTaps() []*ir.JoinedTap
+	// WireEndpoints are every distinct wire end the reader examined, with what each landed on (agni
+	// issue 420). The ends with an empty landed_kind are exactly DanglingEndpoints.
+	//
+	// Gate on SuppliesDiagnostic("wire_endpoints") before reading an empty slice as "every wire end
+	// landed somewhere", since a reader that never looked returns the same nothing.
+	WireEndpoints() []*ir.WireEndpoint
 	// UnannotatedComponents are the placeholder designators the source has not assigned yet ("R?",
 	// "C?"), one entry per placeholder with every placement wearing it. Unlike UnresolvedSymbols
 	// nothing was LOST in the read, since the parts and their pins are all present. Only an identity is

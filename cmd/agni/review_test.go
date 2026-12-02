@@ -701,6 +701,52 @@ areas:
 	}
 }
 
+// TestReviewRejectsATypoedRequirement (agni issue 143). A requirement no profile could carry used to
+// resolve to no rule and read not-automated, the same as a check nobody had written. It is now a
+// manifest error that names the item, the profile and the key. A registered type the profile does not
+// declare still reads not-automated, which TestReviewProfileRequirementSelector holds.
+func TestReviewRejectsATypoedRequirement(t *testing.T) {
+	dir := t.TempDir()
+	profiles := filepath.Join(dir, "profiles")
+	if err := os.Mkdir(profiles, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(profiles, "testbus.yaml"), []byte(`
+name: TESTBUS
+signals:
+  - {name: A, suffix: _TBA, anchor: true}
+  - {name: B, suffix: _TBB}
+requirements:
+  - {type: signal-missing}
+  - {type: signal-dangling}
+`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	checklist := filepath.Join(dir, "checklist.yaml")
+	if err := os.WriteFile(checklist, []byte(`
+name: Typo
+areas:
+  - name: Bus
+    items:
+      - {id: "d", title: signals wired through, profile: TESTBUS, requirement: signal-dangle}
+`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cmd := reviewCmd()
+	cmd.SetOut(&bytes.Buffer{})
+	cmd.SetErr(&bytes.Buffer{})
+	cmd.SetArgs([]string{"--checklist", checklist, "--profile-path", profiles, "testdata/profiles/overlay-bus.edn"})
+	err := cmd.Execute()
+	if err == nil {
+		t.Fatal("a typo'd requirement should fail the review, got a report")
+	}
+	for _, want := range []string{`"d"`, `"TESTBUS"`, `"signal-dangle"`} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("error should name %s, got: %v", want, err)
+		}
+	}
+}
+
 // TestReviewOverlayTiersCoexistWithoutAConvention is the control. The bug only triggered when the
 // convention had RULES. A lexicon-only config composes no sources, and it took an early return that
 // was always correct. So without a convention at all, the same two items must already resolve. If

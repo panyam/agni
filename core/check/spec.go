@@ -3,6 +3,7 @@ package check
 import (
 	"context"
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"sort"
@@ -147,11 +148,26 @@ type Spec struct {
 // Spec's derived metadata includes them.
 //
 // Fn receives the Model, the entities in scope keyed by scope name ("net", "conn",
-// "component", ...), and the evaluated Args. It returns a string, int, or bool.
+// "component", ...), and the evaluated Args. It returns a string, int, or bool, or NoData when it
+// had nothing to compare.
 type SpecFunc struct {
 	Reads      []string
 	Primitives []string
 	Fn         func(m Model, ents map[string]any, args []any) any
+}
+
+// NoData is what a SpecFunc returns when it had nothing to compare, as distinct from finding nothing
+// wrong. A Spec whose Where reads a Let binding that evaluated to NoData gives that subject a verdict
+// with this Outcome and Reason and never a Pass or Fail (agni issue 716).
+//
+// Imagine a capacitor with no seeded datasheet. Its SpecFunc can return "" for "no violation", and
+// the subject reads as a Pass, a rating check that never happened. NoData lets it say so instead.
+//
+// Outcome must be NotConsidered or NoLimit. Any other value is read as NotConsidered, so a mistyped
+// carrier can never turn into a Pass. Reason is required, in the rule author's words.
+type NoData struct {
+	Outcome Outcome
+	Reason  string
 }
 
 // specFuncs is the Call registry. Built-ins live in spec_funcs.go; RegisterSpecFunc adds
@@ -218,8 +234,11 @@ var specOvers = map[string]overDef{
 		scope: "endpoint", kind: KindEndpoint,
 		reads:   []string{"wire.endpoint", "wire.junction"},
 		elems:   func(m Model) []any { return anySlice(m.DanglingEndpoints()) },
-		subject: func(e any) string { p := e.(*ir.DanglingEndpoint); return fmt.Sprintf("%d,%d", p.X, p.Y) },
-		prov:    func(e any) *ir.Provenance { return e.(*ir.DanglingEndpoint).Prov },
+		subject: func(e any) string {
+			p := e.(*ir.DanglingEndpoint)
+			return SheetEndpointEntity(p.GetSheet(), p.GetX(), p.GetY()).Ref
+		},
+		prov: func(e any) *ir.Provenance { return e.(*ir.DanglingEndpoint).Prov },
 	},
 	"no_junction_endpoints": {
 		scope: "endpoint", kind: KindEndpoint,
@@ -582,7 +601,13 @@ func (s *Spec) Verdicts(ctx context.Context, m Model) []Verdict {
 			continue // out of scope, so no verdict
 		}
 		v := Verdict{Subjects: []Entity{subj}}
-		if s.Where == nil || ev.expr(s.Where) {
+		violated := s.Where == nil || ev.expr(s.Where)
+		if nd, ok := ev.noData(); ok {
+			v.Outcome, v.Reason = nd.Outcome, nd.Reason
+			if v.Outcome != NoLimit {
+				v.Outcome = NotConsidered
+			}
+		} else if violated {
 			v.Outcome = Fail
 			f := Finding{Subject: subj, Message: ev.interpolate(s.Message), Prov: over.prov(e)}
 			v.Finding = &f
@@ -594,6 +619,17 @@ func (s *Spec) Verdicts(ctx context.Context, m Model) []Verdict {
 		out = append(out, v)
 	}
 	return out
+}
+
+// noData reports the first Let binding, in name order, that Where's evaluation memoized as NoData. Only
+// bindings Where actually read count, so a Let consulted only by the Message cannot veto the outcome.
+func (ev *evalEnv) noData() (NoData, bool) {
+	for _, name := range slices.Sorted(maps.Keys(ev.lets)) {
+		if nd, ok := ev.lets[name].(NoData); ok {
+			return nd, true
+		}
+	}
+	return NoData{}, false
 }
 
 // why names the clause that made a violation condition false, in the reader's terms.
@@ -693,7 +729,7 @@ func (ev *evalEnv) holds(e Expr) string {
 //
 // An argument-LESS call (`intentionally_unconnected`, `tvs_reach`) takes the whole scope, so there
 // is no value to print and the statement says so. Closing that needs a SpecFunc that returns what
-// it observed, which cap-voltage needs too (OUT_OF_SCOPE.md).
+// it observed (OUT_OF_SCOPE.md).
 func (ev *evalEnv) holdsTrue(t Term) string {
 	c, ok := t.(Call)
 	if !ok {

@@ -17,21 +17,30 @@ whose limit is the vendor's number with provenance, not a rule-of-thumb constant
 The finding cites the datasheet page/table so the margin is verifiable. That follows the
 datasheet layer's whole posture (architecture/datasheet-layer.md).
 
-### What it skips rather than guesses
+### What it reports for a capacitor it cannot judge
 
-Every untrusted input is a skip, never a guess: no MPN / unseeded MPN / no seeded corpus; no
-machine-comparable rated-voltage row (architecture/datasheet-layer.md, "Comparison semantics");
-units other than "V"; a rail with neither a max_voltage attribute nor a name-derived nominal. The
-worst (highest) known rail among the cap's nets governs. Because a skip and a pass look the same to
-the spec, the rule reports violations only and states no considered set.
+Every capacitor gets a verdict, so the rule states a considered set (agni issue 716). A cap it could
+not judge reads as one of two outcomes and never as a pass.
+
+- **Not considered.** The cap has no MPN, an unseeded MPN, or no seeded corpus at all. Or its
+  datasheet has no machine-comparable rated-voltage row (architecture/datasheet-layer.md,
+  "Comparison semantics"), which includes a unit other than "V". A missing document is a gap in the
+  corpus, as in fet-vdss-below-rail.
+- **No limit.** The cap's datasheet has a rating, but none of its nets states a voltage, by a
+  max_voltage attribute or a name-derived nominal.
+
+The worst (highest) known rail among the cap's nets governs. A pass quotes the rating, the required
+voltage, the rail and the datasheet page it compared.
 
 ### Query structure
 
-Spec-authored (architecture/rules-and-checks.md, "A rule is a value"). The join and float
-compare live in the cap_voltage_detail SpecFunc. It returns the violation sentence or "", so
-the rule body is still an AST and the derived Reads carry the param join as named relations.
+Spec-authored (architecture/rules-and-checks.md, "A rule is a value"). The join and float compare
+live in the cap_voltage_detail SpecFunc. It returns a pass statement, the violation sentence, or
+`check.NoData` with the outcome and reason. The rule body is still an AST, and the derived Reads
+carry the param join as named relations.
 
     select C in components where class(C) == capacitor
-      and cap_voltage_detail(C) != ""    // Vrated < worst_rail_V x 1.25, seeded and comparable
+      and not cap_voltage_detail(C) matches /^rated \S+ clears /   // Vrated < worst_rail_V x 1.25
+      // cap_voltage_detail returning NoData gives C a not-considered or no-limit verdict
 
 Reads: param.cap_rated_voltage, net.max_voltage, component.mpn, component.class, on_net. Tier R.

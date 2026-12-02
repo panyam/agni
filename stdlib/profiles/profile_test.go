@@ -134,9 +134,9 @@ func TestCompileStampsRequirement(t *testing.T) {
 func TestCompileStampsSharedTagMap(t *testing.T) {
 	shared := map[string]string{"profile": "SHARED"}
 	for _, name := range []string{"shared-a", "shared-b"} {
-		RegisterRequirement(name, func(p Profile, req Requirement) *check.Rule {
+		RegisterRequirement(name, RequirementType{Compile: func(p Profile, req Requirement) *check.Rule {
 			return &check.Rule{Name: p.lname() + "-" + req.Type, Tags: shared}
-		})
+		}})
 		defer delete(requirementRegistry, name)
 	}
 	rules := Compile(Profile{

@@ -118,7 +118,7 @@ func TestSpecPassWitnessNamesWhatACallAccepted(t *testing.T) {
 // This test pins the residue, so it is still a recorded gap rather than an oversight. An
 // argument-less call takes the whole scope and returns a verdict, so there is nothing here to read
 // and nothing to print beyond the fact that it accepted. Closing it needs a SpecFunc able to hand
-// back what it observed, which cap-voltage needs for the same reason (OUT_OF_SCOPE.md).
+// back what it observed (OUT_OF_SCOPE.md).
 func TestSpecPassWitnessAdmitsAnArgumentLessCallStatesNoValue(t *testing.T) {
 	where := Not{X: IsTrue{T: Call{Fn: "intentionally_unconnected"}}}
 	want := "passes because intentionally_unconnected accepts this subject, which states no value it read"

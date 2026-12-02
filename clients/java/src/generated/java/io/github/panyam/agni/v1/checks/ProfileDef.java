@@ -370,6 +370,47 @@ private static final long serialVersionUID = 0L;
     return excludes_.get(index);
   }
 
+  public static final int OVER_BROAD_FIELD_NUMBER = 10;
+  private io.github.panyam.agni.v1.checks.ProfileOverBroad overBroad_;
+  /**
+   * <pre>
+   * over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+   * for a --profile-path profile. Absent keeps the defaults.
+   * </pre>
+   *
+   * <code>.agni.v1.checks.ProfileOverBroad over_broad = 10 [json_name = "overBroad"];</code>
+   * @return Whether the overBroad field is set.
+   */
+  @java.lang.Override
+  public boolean hasOverBroad() {
+    return ((bitField0_ & 0x00000002) != 0);
+  }
+  /**
+   * <pre>
+   * over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+   * for a --profile-path profile. Absent keeps the defaults.
+   * </pre>
+   *
+   * <code>.agni.v1.checks.ProfileOverBroad over_broad = 10 [json_name = "overBroad"];</code>
+   * @return The overBroad.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.checks.ProfileOverBroad getOverBroad() {
+    return overBroad_ == null ? io.github.panyam.agni.v1.checks.ProfileOverBroad.getDefaultInstance() : overBroad_;
+  }
+  /**
+   * <pre>
+   * over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+   * for a --profile-path profile. Absent keeps the defaults.
+   * </pre>
+   *
+   * <code>.agni.v1.checks.ProfileOverBroad over_broad = 10 [json_name = "overBroad"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.checks.ProfileOverBroadOrBuilder getOverBroadOrBuilder() {
+    return overBroad_ == null ? io.github.panyam.agni.v1.checks.ProfileOverBroad.getDefaultInstance() : overBroad_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -401,6 +442,9 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < excludes_.size(); i++) {
       output.writeMessage(9, excludes_.get(i));
+    }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      output.writeMessage(10, getOverBroad());
     }
     getUnknownFields().writeTo(output);
   }
@@ -443,6 +487,10 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(10, getOverBroad());
+    }
     return size;
   }
   @java.lang.Override
@@ -482,6 +530,11 @@ private static final long serialVersionUID = 0L;
         .equals(other.getInstance())) return false;
     if (!getExcludesList()
         .equals(other.getExcludesList())) return false;
+    if (hasOverBroad() != other.hasOverBroad()) return false;
+    if (hasOverBroad()) {
+      if (!getOverBroad()
+          .equals(other.getOverBroad())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -512,6 +565,10 @@ private static final long serialVersionUID = 0L;
     if (getExcludesCount() > 0) {
       hash = (37 * hash) + EXCLUDES_FIELD_NUMBER;
       hash = (53 * hash) + getExcludesList().hashCode();
+    }
+    if (hasOverBroad()) {
+      hash = (37 * hash) + OVER_BROAD_FIELD_NUMBER;
+      hash = (53 * hash) + getOverBroad().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -656,6 +713,7 @@ private static final long serialVersionUID = 0L;
         internalGetRequirementsFieldBuilder();
         internalGetHostFieldBuilder();
         internalGetExcludesFieldBuilder();
+        internalGetOverBroadFieldBuilder();
       }
     }
     @java.lang.Override
@@ -690,6 +748,11 @@ private static final long serialVersionUID = 0L;
         excludesBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000020);
+      overBroad_ = null;
+      if (overBroadBuilder_ != null) {
+        overBroadBuilder_.dispose();
+        overBroadBuilder_ = null;
+      }
       return this;
     }
 
@@ -766,6 +829,12 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00000010) != 0)) {
         result.instance_ = instance_;
+      }
+      if (((from_bitField0_ & 0x00000040) != 0)) {
+        result.overBroad_ = overBroadBuilder_ == null
+            ? overBroad_
+            : overBroadBuilder_.build();
+        to_bitField0_ |= 0x00000002;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -873,6 +942,9 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (other.hasOverBroad()) {
+        mergeOverBroad(other.getOverBroad());
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -953,6 +1025,13 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 74
+            case 82: {
+              input.readMessage(
+                  internalGetOverBroadFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000040;
+              break;
+            } // case 82
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2189,6 +2268,170 @@ private static final long serialVersionUID = 0L;
         excludes_ = null;
       }
       return excludesBuilder_;
+    }
+
+    private io.github.panyam.agni.v1.checks.ProfileOverBroad overBroad_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.checks.ProfileOverBroad, io.github.panyam.agni.v1.checks.ProfileOverBroad.Builder, io.github.panyam.agni.v1.checks.ProfileOverBroadOrBuilder> overBroadBuilder_;
+    /**
+     * <pre>
+     * over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+     * for a --profile-path profile. Absent keeps the defaults.
+     * </pre>
+     *
+     * <code>.agni.v1.checks.ProfileOverBroad over_broad = 10 [json_name = "overBroad"];</code>
+     * @return Whether the overBroad field is set.
+     */
+    public boolean hasOverBroad() {
+      return ((bitField0_ & 0x00000040) != 0);
+    }
+    /**
+     * <pre>
+     * over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+     * for a --profile-path profile. Absent keeps the defaults.
+     * </pre>
+     *
+     * <code>.agni.v1.checks.ProfileOverBroad over_broad = 10 [json_name = "overBroad"];</code>
+     * @return The overBroad.
+     */
+    public io.github.panyam.agni.v1.checks.ProfileOverBroad getOverBroad() {
+      if (overBroadBuilder_ == null) {
+        return overBroad_ == null ? io.github.panyam.agni.v1.checks.ProfileOverBroad.getDefaultInstance() : overBroad_;
+      } else {
+        return overBroadBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+     * for a --profile-path profile. Absent keeps the defaults.
+     * </pre>
+     *
+     * <code>.agni.v1.checks.ProfileOverBroad over_broad = 10 [json_name = "overBroad"];</code>
+     */
+    public Builder setOverBroad(io.github.panyam.agni.v1.checks.ProfileOverBroad value) {
+      if (overBroadBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        overBroad_ = value;
+      } else {
+        overBroadBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+     * for a --profile-path profile. Absent keeps the defaults.
+     * </pre>
+     *
+     * <code>.agni.v1.checks.ProfileOverBroad over_broad = 10 [json_name = "overBroad"];</code>
+     */
+    public Builder setOverBroad(
+        io.github.panyam.agni.v1.checks.ProfileOverBroad.Builder builderForValue) {
+      if (overBroadBuilder_ == null) {
+        overBroad_ = builderForValue.build();
+      } else {
+        overBroadBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+     * for a --profile-path profile. Absent keeps the defaults.
+     * </pre>
+     *
+     * <code>.agni.v1.checks.ProfileOverBroad over_broad = 10 [json_name = "overBroad"];</code>
+     */
+    public Builder mergeOverBroad(io.github.panyam.agni.v1.checks.ProfileOverBroad value) {
+      if (overBroadBuilder_ == null) {
+        if (((bitField0_ & 0x00000040) != 0) &&
+          overBroad_ != null &&
+          overBroad_ != io.github.panyam.agni.v1.checks.ProfileOverBroad.getDefaultInstance()) {
+          getOverBroadBuilder().mergeFrom(value);
+        } else {
+          overBroad_ = value;
+        }
+      } else {
+        overBroadBuilder_.mergeFrom(value);
+      }
+      if (overBroad_ != null) {
+        bitField0_ |= 0x00000040;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+     * for a --profile-path profile. Absent keeps the defaults.
+     * </pre>
+     *
+     * <code>.agni.v1.checks.ProfileOverBroad over_broad = 10 [json_name = "overBroad"];</code>
+     */
+    public Builder clearOverBroad() {
+      bitField0_ = (bitField0_ & ~0x00000040);
+      overBroad_ = null;
+      if (overBroadBuilder_ != null) {
+        overBroadBuilder_.dispose();
+        overBroadBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+     * for a --profile-path profile. Absent keeps the defaults.
+     * </pre>
+     *
+     * <code>.agni.v1.checks.ProfileOverBroad over_broad = 10 [json_name = "overBroad"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.ProfileOverBroad.Builder getOverBroadBuilder() {
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return internalGetOverBroadFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+     * for a --profile-path profile. Absent keeps the defaults.
+     * </pre>
+     *
+     * <code>.agni.v1.checks.ProfileOverBroad over_broad = 10 [json_name = "overBroad"];</code>
+     */
+    public io.github.panyam.agni.v1.checks.ProfileOverBroadOrBuilder getOverBroadOrBuilder() {
+      if (overBroadBuilder_ != null) {
+        return overBroadBuilder_.getMessageOrBuilder();
+      } else {
+        return overBroad_ == null ?
+            io.github.panyam.agni.v1.checks.ProfileOverBroad.getDefaultInstance() : overBroad_;
+      }
+    }
+    /**
+     * <pre>
+     * over_broad tunes the over-broad matcher diagnostic that `agni check` and `agni review` print
+     * for a --profile-path profile. Absent keeps the defaults.
+     * </pre>
+     *
+     * <code>.agni.v1.checks.ProfileOverBroad over_broad = 10 [json_name = "overBroad"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.checks.ProfileOverBroad, io.github.panyam.agni.v1.checks.ProfileOverBroad.Builder, io.github.panyam.agni.v1.checks.ProfileOverBroadOrBuilder> 
+        internalGetOverBroadFieldBuilder() {
+      if (overBroadBuilder_ == null) {
+        overBroadBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.checks.ProfileOverBroad, io.github.panyam.agni.v1.checks.ProfileOverBroad.Builder, io.github.panyam.agni.v1.checks.ProfileOverBroadOrBuilder>(
+                getOverBroad(),
+                getParentForChildren(),
+                isClean());
+        overBroad_ = null;
+      }
+      return overBroadBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.checks.ProfileDef)

@@ -431,6 +431,10 @@ func (m *irModel) NoJunctionEndpoints() []*ir.DanglingEndpoint {
 	return m.d.GetInputDiagnostics().GetNoJunctionEndpoints()
 }
 
+func (m *irModel) WireEndpoints() []*ir.WireEndpoint {
+	return m.d.GetInputDiagnostics().GetWireEndpoints()
+}
+
 func (m *irModel) JoinedTaps() []*ir.JoinedTap {
 	return m.d.GetInputDiagnostics().GetJoinedTaps()
 }
