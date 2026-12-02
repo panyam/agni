@@ -148,6 +148,30 @@ describe("the viewer's dock", () => {
     expect(buttons[0].classList.contains("active")).toBe(false);
   });
 
+  it("puts each drawer button in the rail on its drawer's edge when the page has rails", () => {
+    const container = document.createElement("div");
+    const park = document.createElement("div");
+    const menu = document.createElement("div");
+    const left = document.createElement("div");
+    const right = document.createElement("div");
+    for (const p of VIEWER_PANELS) {
+      const hole = document.createElement("div");
+      hole.dataset.dockPanel = p.id;
+      park.appendChild(hole);
+    }
+    document.body.append(left, container, right, park, menu);
+    made = createViewerDock(container, park, menu, null, { left, right });
+    const texts = (el: HTMLElement) => [...el.querySelectorAll<HTMLButtonElement>(".dock-drawer-btn")].map((b) => b.textContent);
+    expect(texts(left)).toEqual(["Sheets"]);
+    expect(texts(right)).toEqual(["Checks", "Review"]);
+    expect(texts(menu)).toEqual([]);
+    expect(menu.querySelector(".dock-panels-btn")).not.toBeNull();
+    const checks = right.querySelector<HTMLButtonElement>('[data-panel="checks"]')!;
+    checks.click();
+    expect(made.dock.where("checks")).toEqual({ kind: "drawer", edge: "right" });
+    expect(checks.classList.contains("active")).toBe(true);
+  });
+
   it("closes a panel's drawer for a chosen sheet, and leaves a grid panel alone", () => {
     const { v } = boot();
     v.dock.show("overview");

@@ -3,6 +3,10 @@
 // that match. A pattern goes to every match at once. / puts the cursor in the box from anywhere on
 // the page, and Escape clears it. The matching lives in findindex.ts, and the host decides what going
 // to a match does.
+//
+// The box shows as a small Find button until the reader opens it, so it covers no drawing while
+// nobody searches. A click on the button or / opens it, and it closes again once it loses the focus
+// with nothing typed.
 
 import { find, type FindEntry, type FindResult } from "./findindex.js";
 
@@ -18,6 +22,7 @@ export interface FindBoxHost {
 export class FindBox {
   readonly element: HTMLElement;
   private readonly input: HTMLInputElement;
+  private readonly opener: HTMLButtonElement;
   private readonly list: HTMLElement;
   private readonly count: HTMLElement;
   private entries: FindEntry[] = [];
@@ -30,6 +35,14 @@ export class FindBox {
   ) {
     this.element = doc.createElement("div");
     this.element.className = "find-box";
+    this.element.dataset.open = "false";
+    this.opener = doc.createElement("button");
+    this.opener.type = "button";
+    this.opener.className = "mode-btn find-open";
+    this.opener.dataset.action = "find";
+    this.opener.textContent = "Find  /";
+    this.opener.title = "find a part, net or pin by name (/)";
+    this.opener.addEventListener("click", () => this.focus());
     this.input = doc.createElement("input");
     this.input.type = "search";
     this.input.className = "find-input";
@@ -43,12 +56,16 @@ export class FindBox {
     this.list.className = "find-results";
     this.list.setAttribute("role", "listbox");
     this.list.hidden = true;
-    this.element.append(this.input, this.count, this.list);
+    this.element.append(this.opener, this.input, this.count, this.list);
+    this.setOpen(false);
     this.input.addEventListener("input", () => this.update());
     this.input.addEventListener("keydown", (e) => this.key(e));
     this.input.addEventListener("focus", () => this.render());
     // The list closes once the field loses focus. A press on a row keeps the focus, so its click lands.
-    this.input.addEventListener("blur", () => (this.list.hidden = true));
+    this.input.addEventListener("blur", () => {
+      this.list.hidden = true;
+      if (this.input.value.trim() === "") this.setOpen(false);
+    });
     this.list.addEventListener("mousedown", (e) => e.preventDefault());
   }
 
@@ -60,8 +77,17 @@ export class FindBox {
 
   // focus puts the cursor in the box and selects what it holds, for the / shortcut.
   focus(): void {
+    this.setOpen(true);
     this.input.focus();
     this.input.select();
+  }
+
+  // setOpen shows the field or the button that opens it.
+  private setOpen(open: boolean): void {
+    this.element.dataset.open = String(open);
+    this.opener.hidden = open;
+    this.input.hidden = !open;
+    this.count.hidden = !open;
   }
 
   private update(): void {

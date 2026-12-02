@@ -14,6 +14,16 @@
     .app { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: clip; }
     /* WS9-021 dock shell: dockview fills the page below the top bar; each panel hole fills its dockview panel */
     .dock { flex: 1 1 auto; min-height: 0; position: relative; }
+    /* agni issue 2029: the drawer buttons stand in a narrow rail down each edge of the page, their text
+       turned a quarter turn, beside the drawer each opens. */
+    .dock-row { flex: 1 1 auto; min-height: 0; display: flex; }
+    .dock-row > .dock { min-width: 0; }
+    .dock-rail { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; padding: 6px 1px; background: #f3f4f6; }
+    .dock-rail:empty { display: none; }
+    .dock-rail-left { border-right: 1px solid #ddd; }
+    .dock-rail-right { border-left: 1px solid #ddd; }
+    .dock-rail .dock-rail-btn { writing-mode: vertical-rl; padding: 10px 3px; }
+    .dock-rail-left .dock-rail-btn { transform: rotate(180deg); }
     .dock-body { width: 100%; height: 100%; overflow: auto; padding: 8px; background: #fafafa; }
     /* The two menus keep their size, so a crowded bar never wraps a caret under its label (agni issue 1132). */
     .panels-menu { position: relative; flex: 0 0 auto; margin-left: auto; padding: 4px 6px; }
@@ -125,10 +135,23 @@
     .measure-lines circle { fill: #fff; stroke: #d81b60; stroke-width: 2; }
     .measure-readout { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 10px; align-items: center; padding: 4px 8px; background: rgba(255, 255, 255, 0.92); border: 1px solid #d81b60; border-radius: 4px; font: 12px ui-monospace, Menlo, monospace; pointer-events: auto; }
     .measure-readout button { font: inherit; padding: 0 6px; }
+    /* agni issue 2029: the unit button holds the chip's bottom-left corner. The chip sits on the
+       stage's bottom edge, so in a narrow view a reading that wraps grows the chip upward. The button
+       moved with it as the pointer arrived, and the press missed. */
+    .measure-readout { padding-left: 52px; min-height: 18px; }
+    .measure-readout [data-action="measure-unit"] { position: absolute; left: 6px; bottom: 4px; }
     .measuring, .measuring * { cursor: crosshair; }
-    .canvas-measure { pointer-events: auto; align-self: flex-start; }
+    /* agni issue 2029: Measure, Nets and Find share one row under the canvas's bar, each as wide as
+       its content. A control inside the bar's grid with no slot of its own stretched across the
+       grid's wide first column. */
+    .canvas-tools { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px; pointer-events: none; }
+    .canvas-tools > * { pointer-events: auto; }
+    .canvas-measure, .canvas-nets { flex: none; }
+    .net-labels { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 5; }
+    .net-labels text { font-family: system-ui, sans-serif; font-weight: 600; fill: #fff; stroke: rgba(0, 0, 0, 0.75); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; text-anchor: middle; dominant-baseline: central; }
     /* agni issue 2035: the find box, in the canvas's top column under the controls */
     .find-box { position: relative; pointer-events: auto; align-self: flex-start; width: 300px; max-width: 100%; }
+    .find-box[data-open="false"] { width: auto; }
     .find-input { width: 100%; box-sizing: border-box; padding: 4px 8px; font: 13px system-ui, sans-serif; border: 1px solid #cbd5e1; border-radius: 4px; background: rgba(255, 255, 255, 0.95); }
     .find-count { font: 11px system-ui, sans-serif; color: #475569; min-height: 0; }
     .find-count:empty { display: none; }

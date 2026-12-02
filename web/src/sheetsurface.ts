@@ -19,6 +19,7 @@ import { SHEET_DRAWN } from "./drawmark.js";
 import { DrawProfile, pageEnv } from "./drawprofile.js";
 import { timingMode } from "./api.js";
 import { MeasureTool } from "./measuretool.js";
+import { NetLabelOverlay } from "./netlabeloverlay.js";
 import type { BoardMeasurer } from "./measure.js";
 import { writeReadout } from "./readout.js";
 
@@ -72,6 +73,8 @@ export class SheetSurface {
   // measure is the board measuring tool over this surface (agni issue 133). It takes clicks before
   // they pick while it is on, and redraws when the view moves.
   readonly measure: MeasureTool;
+  // netLabels draws net names on the board's copper over this surface (agni issue 2029).
+  readonly netLabels: NetLabelOverlay;
 
   // profile times pan and zoom on this surface when the page's address carries ?timing, and logs an
   // "agni draw" line per burst (drawprofile.ts, agni issue 1331). It is null otherwise.
@@ -88,6 +91,7 @@ export class SheetSurface {
     this.svg.onViewChange = () => this.viewChanged();
     this.svg.onClick = (x, y) => this.measure.click(x, y);
     this.measure = new MeasureTool(parts.svgHost.parentElement ?? parts.svgHost, () => this.boardMeasurer());
+    this.netLabels = new NetLabelOverlay(parts.svgHost.parentElement ?? parts.svgHost, () => this.boardMeasurer());
     this.svg.onArea = (r) => {
       this.svg.wake();
       const doc = parts.svgHost.querySelector("svg");
@@ -114,6 +118,7 @@ export class SheetSurface {
   private viewChanged(): void {
     this.profile?.input();
     this.measure.redraw();
+    this.netLabels.redraw();
     this.onViewChange?.();
   }
 
@@ -151,6 +156,7 @@ export class SheetSurface {
     this.svg.hide();
     gl.showText();
     this.measure.sheetChanged();
+    this.netLabels.redraw();
     return true;
   }
 
@@ -164,6 +170,7 @@ export class SheetSurface {
     this.svg.setSvg(markup);
     this.applyTurn();
     this.measure.sheetChanged();
+    this.netLabels.redraw();
     this.profile?.sheet("svg", { elements: this.svg.stats().elements, buildMs: performance.now() - built });
     const view = this.parts.markView;
     requestAnimationFrame(() => requestAnimationFrame(() => performance.mark(SHEET_DRAWN, { detail: { mode: "svg", view } })));
@@ -273,6 +280,7 @@ export class SheetSurface {
     this.parkCss = layerHiding(rows, hidden, "").css;
     this.hiddenGroups = h.groups;
     this.parts.gl(false)?.setHiddenGroups(h.groups);
+    this.netLabels.redraw();
   }
 
   // drawn lists the parts and nets the drawing on screen draws, or null before one is drawn.
