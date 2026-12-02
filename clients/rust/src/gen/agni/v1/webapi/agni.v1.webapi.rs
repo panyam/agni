@@ -2340,6 +2340,10 @@ pub struct MeasureNetLengthsRequest {
     /// compared without case when no name matches exactly, and empty asks for no skew.
     #[prost(string, tag="3")]
     pub reference: ::prost::alloc::string::String,
+    /// add_partners measures each named net's differential-pair partner too (agni issue 2061). A pair
+    /// the design declares comes first, then the naming convention's suffixes, such as _P and _N.
+    #[prost(bool, tag="4")]
+    pub add_partners: bool,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MeasureNetLengthsResponse {
@@ -2354,6 +2358,9 @@ pub struct MeasureNetLengthsResponse {
     /// reference_missing is true when reference names no measured net, so no row has a skew.
     #[prost(bool, tag="4")]
     pub reference_missing: bool,
+    /// unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+    #[prost(string, repeated, tag="5")]
+    pub unpaired: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// NetLengthRow is one measured net. Lengths are millimetres along the copper from pad centre to pad
 /// centre. chain_length and chain_vias add the copper of every net in chain.
@@ -2385,6 +2392,15 @@ pub struct NetLengthRow {
     /// constants. It is unset when a layer the chain routes on lacks a value the estimate needs.
     #[prost(double, optional, tag="10")]
     pub delay_ps: ::core::option::Option<f64>,
+    /// barrel_mm adds the barrels of the net's vias, each from the middle of its from-layer's copper to
+    /// the middle of its to-layer's copper through the stack's thicknesses (agni issue 2061).
+    /// chain_barrel_mm adds the barrels of every via along chain. length_mm and chain_length_mm leave
+    /// the barrels out, as KiCad's length tuner does. Each is unset when a via's span is unknown, because
+    /// the stack lacks a thickness in it or does not name the via's layers. A net with no via has 0.
+    #[prost(double, optional, tag="11")]
+    pub barrel_mm: ::core::option::Option<f64>,
+    #[prost(double, optional, tag="12")]
+    pub chain_barrel_mm: ::core::option::Option<f64>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct LayerLength {

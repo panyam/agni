@@ -653,29 +653,33 @@ class SubjectSheets(_message.Message):
     def __init__(self, subject: _Optional[_Union[_checks_pb2.Subject, _Mapping]] = ..., sheet_ids: _Optional[_Iterable[str]] = ..., locate_reason: _Optional[_Union[_checks_pb2.LocateReason, str]] = ..., board_side: _Optional[str] = ..., board_layers: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class MeasureNetLengthsRequest(_message.Message):
-    __slots__ = ("snapshot", "nets", "reference")
+    __slots__ = ("snapshot", "nets", "reference", "add_partners")
     SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
     NETS_FIELD_NUMBER: _ClassVar[int]
     REFERENCE_FIELD_NUMBER: _ClassVar[int]
+    ADD_PARTNERS_FIELD_NUMBER: _ClassVar[int]
     snapshot: str
     nets: _containers.RepeatedScalarFieldContainer[str]
     reference: str
-    def __init__(self, snapshot: _Optional[str] = ..., nets: _Optional[_Iterable[str]] = ..., reference: _Optional[str] = ...) -> None: ...
+    add_partners: bool
+    def __init__(self, snapshot: _Optional[str] = ..., nets: _Optional[_Iterable[str]] = ..., reference: _Optional[str] = ..., add_partners: _Optional[bool] = ...) -> None: ...
 
 class MeasureNetLengthsResponse(_message.Message):
-    __slots__ = ("rows", "unmatched", "has_board", "reference_missing")
+    __slots__ = ("rows", "unmatched", "has_board", "reference_missing", "unpaired")
     ROWS_FIELD_NUMBER: _ClassVar[int]
     UNMATCHED_FIELD_NUMBER: _ClassVar[int]
     HAS_BOARD_FIELD_NUMBER: _ClassVar[int]
     REFERENCE_MISSING_FIELD_NUMBER: _ClassVar[int]
+    UNPAIRED_FIELD_NUMBER: _ClassVar[int]
     rows: _containers.RepeatedCompositeFieldContainer[NetLengthRow]
     unmatched: _containers.RepeatedScalarFieldContainer[str]
     has_board: bool
     reference_missing: bool
-    def __init__(self, rows: _Optional[_Iterable[_Union[NetLengthRow, _Mapping]]] = ..., unmatched: _Optional[_Iterable[str]] = ..., has_board: _Optional[bool] = ..., reference_missing: _Optional[bool] = ...) -> None: ...
+    unpaired: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, rows: _Optional[_Iterable[_Union[NetLengthRow, _Mapping]]] = ..., unmatched: _Optional[_Iterable[str]] = ..., has_board: _Optional[bool] = ..., reference_missing: _Optional[bool] = ..., unpaired: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class NetLengthRow(_message.Message):
-    __slots__ = ("net", "length_mm", "vias", "layers", "chain", "through", "chain_length_mm", "chain_vias", "skew_mm", "delay_ps")
+    __slots__ = ("net", "length_mm", "vias", "layers", "chain", "through", "chain_length_mm", "chain_vias", "skew_mm", "delay_ps", "barrel_mm", "chain_barrel_mm")
     NET_FIELD_NUMBER: _ClassVar[int]
     LENGTH_MM_FIELD_NUMBER: _ClassVar[int]
     VIAS_FIELD_NUMBER: _ClassVar[int]
@@ -686,6 +690,8 @@ class NetLengthRow(_message.Message):
     CHAIN_VIAS_FIELD_NUMBER: _ClassVar[int]
     SKEW_MM_FIELD_NUMBER: _ClassVar[int]
     DELAY_PS_FIELD_NUMBER: _ClassVar[int]
+    BARREL_MM_FIELD_NUMBER: _ClassVar[int]
+    CHAIN_BARREL_MM_FIELD_NUMBER: _ClassVar[int]
     net: str
     length_mm: float
     vias: int
@@ -696,7 +702,9 @@ class NetLengthRow(_message.Message):
     chain_vias: int
     skew_mm: float
     delay_ps: float
-    def __init__(self, net: _Optional[str] = ..., length_mm: _Optional[float] = ..., vias: _Optional[int] = ..., layers: _Optional[_Iterable[_Union[LayerLength, _Mapping]]] = ..., chain: _Optional[_Iterable[str]] = ..., through: _Optional[_Iterable[str]] = ..., chain_length_mm: _Optional[float] = ..., chain_vias: _Optional[int] = ..., skew_mm: _Optional[float] = ..., delay_ps: _Optional[float] = ...) -> None: ...
+    barrel_mm: float
+    chain_barrel_mm: float
+    def __init__(self, net: _Optional[str] = ..., length_mm: _Optional[float] = ..., vias: _Optional[int] = ..., layers: _Optional[_Iterable[_Union[LayerLength, _Mapping]]] = ..., chain: _Optional[_Iterable[str]] = ..., through: _Optional[_Iterable[str]] = ..., chain_length_mm: _Optional[float] = ..., chain_vias: _Optional[int] = ..., skew_mm: _Optional[float] = ..., delay_ps: _Optional[float] = ..., barrel_mm: _Optional[float] = ..., chain_barrel_mm: _Optional[float] = ...) -> None: ...
 
 class LayerLength(_message.Message):
     __slots__ = ("layer", "length_mm")

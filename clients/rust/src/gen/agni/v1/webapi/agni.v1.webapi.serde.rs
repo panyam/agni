@@ -22131,6 +22131,9 @@ impl serde::Serialize for MeasureNetLengthsRequest {
         if !self.reference.is_empty() {
             len += 1;
         }
+        if self.add_partners {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.MeasureNetLengthsRequest", len)?;
         if !self.snapshot.is_empty() {
             struct_ser.serialize_field("snapshot", &self.snapshot)?;
@@ -22140,6 +22143,9 @@ impl serde::Serialize for MeasureNetLengthsRequest {
         }
         if !self.reference.is_empty() {
             struct_ser.serialize_field("reference", &self.reference)?;
+        }
+        if self.add_partners {
+            struct_ser.serialize_field("addPartners", &self.add_partners)?;
         }
         struct_ser.end()
     }
@@ -22154,6 +22160,8 @@ impl<'de> serde::Deserialize<'de> for MeasureNetLengthsRequest {
             "snapshot",
             "nets",
             "reference",
+            "add_partners",
+            "addPartners",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -22161,6 +22169,7 @@ impl<'de> serde::Deserialize<'de> for MeasureNetLengthsRequest {
             Snapshot,
             Nets,
             Reference,
+            AddPartners,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -22185,6 +22194,7 @@ impl<'de> serde::Deserialize<'de> for MeasureNetLengthsRequest {
                             "snapshot" => Ok(GeneratedField::Snapshot),
                             "nets" => Ok(GeneratedField::Nets),
                             "reference" => Ok(GeneratedField::Reference),
+                            "addPartners" | "add_partners" => Ok(GeneratedField::AddPartners),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -22207,6 +22217,7 @@ impl<'de> serde::Deserialize<'de> for MeasureNetLengthsRequest {
                 let mut snapshot__ = None;
                 let mut nets__ = None;
                 let mut reference__ = None;
+                let mut add_partners__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Snapshot => {
@@ -22227,12 +22238,19 @@ impl<'de> serde::Deserialize<'de> for MeasureNetLengthsRequest {
                             }
                             reference__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::AddPartners => {
+                            if add_partners__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("addPartners"));
+                            }
+                            add_partners__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(MeasureNetLengthsRequest {
                     snapshot: snapshot__.unwrap_or_default(),
                     nets: nets__.unwrap_or_default(),
                     reference: reference__.unwrap_or_default(),
+                    add_partners: add_partners__.unwrap_or_default(),
                 })
             }
         }
@@ -22259,6 +22277,9 @@ impl serde::Serialize for MeasureNetLengthsResponse {
         if self.reference_missing {
             len += 1;
         }
+        if !self.unpaired.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.MeasureNetLengthsResponse", len)?;
         if !self.rows.is_empty() {
             struct_ser.serialize_field("rows", &self.rows)?;
@@ -22271,6 +22292,9 @@ impl serde::Serialize for MeasureNetLengthsResponse {
         }
         if self.reference_missing {
             struct_ser.serialize_field("referenceMissing", &self.reference_missing)?;
+        }
+        if !self.unpaired.is_empty() {
+            struct_ser.serialize_field("unpaired", &self.unpaired)?;
         }
         struct_ser.end()
     }
@@ -22288,6 +22312,7 @@ impl<'de> serde::Deserialize<'de> for MeasureNetLengthsResponse {
             "hasBoard",
             "reference_missing",
             "referenceMissing",
+            "unpaired",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -22296,6 +22321,7 @@ impl<'de> serde::Deserialize<'de> for MeasureNetLengthsResponse {
             Unmatched,
             HasBoard,
             ReferenceMissing,
+            Unpaired,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -22321,6 +22347,7 @@ impl<'de> serde::Deserialize<'de> for MeasureNetLengthsResponse {
                             "unmatched" => Ok(GeneratedField::Unmatched),
                             "hasBoard" | "has_board" => Ok(GeneratedField::HasBoard),
                             "referenceMissing" | "reference_missing" => Ok(GeneratedField::ReferenceMissing),
+                            "unpaired" => Ok(GeneratedField::Unpaired),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -22344,6 +22371,7 @@ impl<'de> serde::Deserialize<'de> for MeasureNetLengthsResponse {
                 let mut unmatched__ = None;
                 let mut has_board__ = None;
                 let mut reference_missing__ = None;
+                let mut unpaired__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Rows => {
@@ -22370,6 +22398,12 @@ impl<'de> serde::Deserialize<'de> for MeasureNetLengthsResponse {
                             }
                             reference_missing__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Unpaired => {
+                            if unpaired__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("unpaired"));
+                            }
+                            unpaired__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(MeasureNetLengthsResponse {
@@ -22377,6 +22411,7 @@ impl<'de> serde::Deserialize<'de> for MeasureNetLengthsResponse {
                     unmatched: unmatched__.unwrap_or_default(),
                     has_board: has_board__.unwrap_or_default(),
                     reference_missing: reference_missing__.unwrap_or_default(),
+                    unpaired: unpaired__.unwrap_or_default(),
                 })
             }
         }
@@ -24241,6 +24276,12 @@ impl serde::Serialize for NetLengthRow {
         if self.delay_ps.is_some() {
             len += 1;
         }
+        if self.barrel_mm.is_some() {
+            len += 1;
+        }
+        if self.chain_barrel_mm.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.NetLengthRow", len)?;
         if !self.net.is_empty() {
             struct_ser.serialize_field("net", &self.net)?;
@@ -24272,6 +24313,12 @@ impl serde::Serialize for NetLengthRow {
         if let Some(v) = self.delay_ps.as_ref() {
             struct_ser.serialize_field("delayPs", v)?;
         }
+        if let Some(v) = self.barrel_mm.as_ref() {
+            struct_ser.serialize_field("barrelMm", v)?;
+        }
+        if let Some(v) = self.chain_barrel_mm.as_ref() {
+            struct_ser.serialize_field("chainBarrelMm", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -24297,6 +24344,10 @@ impl<'de> serde::Deserialize<'de> for NetLengthRow {
             "skewMm",
             "delay_ps",
             "delayPs",
+            "barrel_mm",
+            "barrelMm",
+            "chain_barrel_mm",
+            "chainBarrelMm",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -24311,6 +24362,8 @@ impl<'de> serde::Deserialize<'de> for NetLengthRow {
             ChainVias,
             SkewMm,
             DelayPs,
+            BarrelMm,
+            ChainBarrelMm,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -24342,6 +24395,8 @@ impl<'de> serde::Deserialize<'de> for NetLengthRow {
                             "chainVias" | "chain_vias" => Ok(GeneratedField::ChainVias),
                             "skewMm" | "skew_mm" => Ok(GeneratedField::SkewMm),
                             "delayPs" | "delay_ps" => Ok(GeneratedField::DelayPs),
+                            "barrelMm" | "barrel_mm" => Ok(GeneratedField::BarrelMm),
+                            "chainBarrelMm" | "chain_barrel_mm" => Ok(GeneratedField::ChainBarrelMm),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -24371,6 +24426,8 @@ impl<'de> serde::Deserialize<'de> for NetLengthRow {
                 let mut chain_vias__ = None;
                 let mut skew_mm__ = None;
                 let mut delay_ps__ = None;
+                let mut barrel_mm__ = None;
+                let mut chain_barrel_mm__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Net => {
@@ -24445,6 +24502,22 @@ impl<'de> serde::Deserialize<'de> for NetLengthRow {
                                 map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
                             ;
                         }
+                        GeneratedField::BarrelMm => {
+                            if barrel_mm__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("barrelMm"));
+                            }
+                            barrel_mm__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::ChainBarrelMm => {
+                            if chain_barrel_mm__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("chainBarrelMm"));
+                            }
+                            chain_barrel_mm__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
                     }
                 }
                 Ok(NetLengthRow {
@@ -24458,6 +24531,8 @@ impl<'de> serde::Deserialize<'de> for NetLengthRow {
                     chain_vias: chain_vias__.unwrap_or_default(),
                     skew_mm: skew_mm__,
                     delay_ps: delay_ps__,
+                    barrel_mm: barrel_mm__,
+                    chain_barrel_mm: chain_barrel_mm__,
                 })
             }
         }

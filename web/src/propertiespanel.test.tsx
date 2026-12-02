@@ -8,12 +8,13 @@ function mount(state: PropertiesState) {
   const onFocus = vi.fn();
   const onAsk = vi.fn();
   const onTrace = vi.fn();
+  const onLengths = vi.fn();
   const el = document.createElement("div");
   document.body.appendChild(el);
-  const panel = propertiesPanelIsland(el, null, { onFocus, onAsk, onTrace });
+  const panel = propertiesPanelIsland(el, null, { onFocus, onAsk, onTrace, onLengths });
   panel.island.activate();
   panel.view.setState(state);
-  return { el, onFocus, onAsk, onTrace };
+  return { el, onFocus, onAsk, onTrace, onLengths };
 }
 
 const QUESTIONS: EntityQueryItem[] = [
@@ -100,5 +101,18 @@ describe("tracing from the selection (agni issue 1133)", () => {
   it("offers nothing for a net, which is not an end a trace starts from", () => {
     const { el } = mount({ crumbs: [], kind: "net", title: "SDA", rows: [], groups: [], sel: { kind: "net", net: "SDA" } });
     expect(el.querySelector(".pr-trace")).toBeNull();
+  });
+});
+
+describe("measuring a net's length from the selection (agni issue 2061)", () => {
+  it("offers a selected net's lengths with its pair", () => {
+    const { el, onLengths } = mount({ crumbs: [], kind: "net", title: "USB_P", rows: [], groups: [], sel: { kind: "net", net: "USB_P" } });
+    el.querySelector<HTMLButtonElement>(".pr-lengths-go")!.click();
+    expect(onLengths).toHaveBeenCalledWith("USB_P");
+  });
+
+  it("offers nothing for a part", () => {
+    const { el } = mount({ crumbs: [], kind: "component", title: "U1", rows: [], groups: [], sel: { kind: "component", ref: "U1" } });
+    expect(el.querySelector(".pr-lengths")).toBeNull();
   });
 });

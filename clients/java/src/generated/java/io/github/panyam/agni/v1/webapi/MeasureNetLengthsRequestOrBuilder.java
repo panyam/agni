@@ -100,4 +100,15 @@ public interface MeasureNetLengthsRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getReferenceBytes();
+
+  /**
+   * <pre>
+   * add_partners measures each named net's differential-pair partner too (agni issue 2061). A pair
+   * the design declares comes first, then the naming convention's suffixes, such as _P and _N.
+   * </pre>
+   *
+   * <code>bool add_partners = 4 [json_name = "addPartners"];</code>
+   * @return The addPartners.
+   */
+  boolean getAddPartners();
 }

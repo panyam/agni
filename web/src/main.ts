@@ -24,7 +24,7 @@ import { tracePanelIsland } from "./tracepanel.js";
 import { DEFAULT_WALK_HOPS } from "./walk.js";
 import { tracePicks, TRACE_HOPS } from "./tracepick.js";
 import { tablesPanelIsland } from "./tablespanel.js";
-import { TablesPresenter, lengthPatterns, type LengthsOptions, type TablesSourceKey } from "./tables.js";
+import { TablesPresenter, lengthPatterns, measuredLengths, type LengthsOptions, type TablesSourceKey } from "./tables.js";
 import { reviewPanelIsland } from "./reviewpanel.js";
 import { conventionBarIsland } from "./conventionbar.js";
 import { lexiconPanelIsland } from "./lexiconpanel.js";
@@ -381,16 +381,18 @@ class AppRoot extends BaseComponent {
         snapshot: await presenter.drawing().snapshot,
         nets: lengthPatterns(asked.nets),
         reference: asked.reference.trim(),
+        addPartners: asked.partners ?? false,
       });
       if (!resp.hasBoard) return { label: "Lengths", stem: "", reason: "This design has no board, so no net has a routed length.", lengths: asked };
       const notes = resp.unmatched.map((p) => `${p} names no net.`);
+      notes.push(...resp.unpaired.map((n) => `${n} has no differential partner.`));
       if (resp.referenceMissing) notes.push(`${asked.reference.trim()} is not one of the measured nets, so no row has a skew.`);
       return {
         answer: { case: "lengths" as const, value: resp },
         label: `Lengths of ${resp.rows.length} net(s)`,
         stem: `${presenter.designStem()}-lengths`,
         note: notes.join(" "),
-        lengths: asked,
+        lengths: measuredLengths(asked, resp.rows),
       };
     };
     const tablesPresenter = new TablesPresenter(
@@ -782,6 +784,12 @@ class AppRoot extends BaseComponent {
         viewerDock?.dock.show("trace");
         const start = sel.kind === "pin" ? `${sel.ref}.${sel.pin}` : (sel.ref ?? "");
         void presenter.runWalk({ start, kind, hops: DEFAULT_WALK_HOPS, through: [] });
+      },
+      // Lengths measures the selected net and its differential partner in the Tables panel (agni
+      // issue 2061).
+      onLengths: (net) => {
+        viewerDock?.reveal("tables");
+        void tablesPresenter.measurePair(net);
       },
     });
     // Command-F (Ctrl-F off a Mac) opens Find by name in the Query panel, so a part is found by its
