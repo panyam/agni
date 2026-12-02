@@ -29,11 +29,19 @@ export async function serve(): Promise<Server> {
   return start({
     what: "agni serve (board-open)",
     command: inject("agniBin"),
-    args: ["serve", "--addr", `:${port}`, "--mount", "jetson=examples/jetson-project", "--mount", "probe=examples/cross-probe-project", "--web-dir", "web"],
+    args: ["serve", "--addr", `:${port}`, "--mount", "jetson=examples/jetson-project", "--mount", "probe=examples/cross-probe-project", "--web-dir", "web", ...answersStore()],
     cwd: repoRoot,
     base,
     health: base,
   });
+}
+
+// answersStore passes ANSWERS_STORE to the server as --answers-store (agni issue 2045). Each server
+// the exercise starts then restores the board answers an earlier one stored, so a cold open measures
+// a restore. Unset, the server keeps its answers in memory, as before.
+function answersStore(): string[] {
+  const store = process.env.ANSWERS_STORE;
+  return store ? ["--answers-store", store] : [];
 }
 
 export interface Open {

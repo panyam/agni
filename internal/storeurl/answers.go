@@ -1,0 +1,180 @@
+package storeurl
+
+import (
+	"context"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
+
+	azdrv "github.com/panyam/goapplib/storage/drivers/azblob"
+	gcsdrv "github.com/panyam/goapplib/storage/drivers/gcs"
+	s3drv "github.com/panyam/goapplib/storage/drivers/s3"
+	"github.com/panyam/goapplib/storage/mounts"
+	"golang.org/x/oauth2/google"
+)
+
+// answersSchemes are the --answers-store schemes this build knows, the same as --uploads'.
+var answersSchemes = uploadsSchemes
+
+// Answers keeps a server's prepared answers by key, for service.DesignCache's persistent tier (agni
+// issue 2045). It has service.BlobStore's shape. Get of a key it does not hold is an error, and Put
+// replaces what a key held. A key is 64 lowercase hex digits, and the entry sits at
+// <first two digits>/<key> under the folder or prefix.
+type Answers interface {
+	Get(ctx context.Context, key string) ([]byte, error)
+	Put(ctx context.Context, key string, b []byte) error
+}
+
+// OpenAnswers opens --answers-store: file:///srv/agni/answers keeps the answers as files in that
+// folder, created if absent, and s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or
+// azblob://<account>/<container>/<prefix> keeps them as objects under the prefix. A bucket signs in
+// as --uploads does, with the server's own credentials, and WithEndpoints and WithAzBlobEndpoint
+// point it at another API. An empty value returns nil, which keeps nothing.
+func OpenAnswers(ctx context.Context, value string, opts ...Option) (Answers, error) {
+	if value == "" {
+		return nil, nil
+	}
+	var o options
+	for _, f := range opts {
+		f(&o)
+	}
+	scheme, rest, _ := strings.Cut(value, "://")
+	var m mounts.Mount
+	var creds mounts.Credentials
+	var drv mounts.Writer
+	switch scheme {
+	case "s3", "gs", "azblob":
+		if bucket, _, _ := strings.Cut(rest, "/"); bucket == "" || strings.ContainsAny(rest, "?#") {
+			return nil, fmt.Errorf("--answers-store %q names no bucket; write it as %s://<bucket>/<prefix>", value, scheme)
+		}
+		m = mounts.Mount{Name: "answers", Source: strings.TrimSuffix(value, "/"), Mode: mounts.ModeLive}
+	default:
+		dir, err := folderOf("answers-store", value, answersSchemes)
+		if err != nil {
+			return nil, err
+		}
+		if err := os.MkdirAll(dir, 0o750); err != nil {
+			return nil, fmt.Errorf("--answers-store %q: %w", value, err)
+		}
+		return answersDir(dir), nil
+	}
+	switch scheme {
+	case "s3":
+		var so []s3drv.Option
+		if o.s3Endpoint != "" {
+			so = append(so, s3drv.WithEndpoint(o.s3Endpoint))
+		}
+		m.Kind, creds, drv = mounts.KindS3, mounts.AWSCredentials{DefaultChain: true}, s3drv.New(nil, so...)
+	case "gs":
+		var gopts []gcsdrv.Option
+		if o.gcsEndpoint != "" {
+			gopts = append(gopts, gcsdrv.WithEndpoint(o.gcsEndpoint))
+		}
+		// Application Default Credentials sign the requests, with write access, since the server puts
+		// answers. A fake at --gcs-endpoint takes no token.
+		if ts, err := google.DefaultTokenSource(ctx, gcsReadWrite); err == nil {
+			creds = mounts.Bearer(ts)
+		} else if o.gcsEndpoint == "" {
+			return nil, fmt.Errorf("--answers-store %q: no Application Default Credentials: %w", value, err)
+		}
+		m.Kind, drv = mounts.KindGCS, gcsdrv.New(nil, gopts...)
+	case "azblob":
+		_, after, _ := strings.Cut(rest, "/")
+		if cont, _, _ := strings.Cut(after, "/"); cont == "" {
+			return nil, fmt.Errorf("--answers-store %q names no container; write it as azblob://<account>/<container>/<prefix>", value)
+		}
+		var aopts []azdrv.Option
+		if o.azblobEndpoint != "" {
+			aopts = append(aopts, azdrv.WithEndpoint(o.azblobEndpoint))
+		}
+		account, _, _ := strings.Cut(rest, "/")
+		c, err := azdrv.DefaultCredentials(account)
+		if err != nil {
+			return nil, fmt.Errorf("--answers-store %q: %w", value, err)
+		}
+		m.Kind, creds, drv = mounts.KindAzBlob, c, azdrv.New(nil, aopts...)
+	}
+	return &answersBucket{drv: drv, m: m, creds: creds}, nil
+}
+
+// answerPath is where key's entry sits under the folder or prefix. It refuses anything but 64
+// lowercase hex digits, so a key never names a path outside.
+func answerPath(key string) (string, error) {
+	if len(key) != 64 || strings.Trim(key, "0123456789abcdef") != "" {
+		return "", fmt.Errorf("%q is not an answers key", key)
+	}
+	return key[:2] + "/" + key, nil
+}
+
+// answersDir keeps the answers as files under a folder.
+type answersDir string
+
+func (d answersDir) Get(_ context.Context, key string) ([]byte, error) {
+	p, err := answerPath(key)
+	if err != nil {
+		return nil, err
+	}
+	return os.ReadFile(filepath.Join(string(d), filepath.FromSlash(p))) // #nosec G304 -- answerPath allows only hex digits under the folder
+}
+
+// Put writes the entry to a temporary file beside it and renames it into place, so a reader never
+// sees half an entry.
+func (d answersDir) Put(_ context.Context, key string, b []byte) error {
+	p, err := answerPath(key)
+	if err != nil {
+		return err
+	}
+	dst := filepath.Join(string(d), filepath.FromSlash(p))
+	if err := os.MkdirAll(filepath.Dir(dst), 0o750); err != nil {
+		return err
+	}
+	f, err := os.CreateTemp(filepath.Dir(dst), key+".*")
+	if err != nil {
+		return err
+	}
+	if _, err := f.Write(b); err != nil {
+		f.Close()
+		os.Remove(f.Name())
+		return err
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(f.Name())
+		return err
+	}
+	if err := os.Rename(f.Name(), dst); err != nil {
+		os.Remove(f.Name())
+		return err
+	}
+	return nil
+}
+
+// answersBucket keeps the answers as objects under a bucket prefix, through the bucket driver's live
+// mount, which reads and writes one object at a time.
+type answersBucket struct {
+	drv   mounts.Writer
+	m     mounts.Mount
+	creds mounts.Credentials
+}
+
+func (b *answersBucket) Get(ctx context.Context, key string) ([]byte, error) {
+	p, err := answerPath(key)
+	if err != nil {
+		return nil, err
+	}
+	fsys, err := b.drv.Open(ctx, b.m, b.creds)
+	if err != nil {
+		return nil, err
+	}
+	return fs.ReadFile(fsys, p)
+}
+
+func (b *answersBucket) Put(ctx context.Context, key string, data []byte) error {
+	p, err := answerPath(key)
+	if err != nil {
+		return err
+	}
+	_, err = b.drv.Put(ctx, b.m, b.creds, mounts.PutRequest{Path: p, Data: data, IfMatch: mounts.AnyVersion})
+	return err
+}

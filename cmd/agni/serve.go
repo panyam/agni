@@ -46,6 +46,7 @@ import (
 	"github.com/panyam/agni/internal/storeurl"
 	"github.com/panyam/agni/internal/version"
 	"github.com/panyam/agni/mountset"
+	"github.com/panyam/agni/readers/formats"
 	"github.com/panyam/agni/service"
 	"github.com/panyam/agni/stdlib/profiles"
 	"github.com/panyam/agni/stdlib/relations"
@@ -79,7 +80,7 @@ func serveCmd() *cobra.Command {
 	var theme string
 	var paramsDir, paramsURL, profilePath, conventions string
 	var githubAPI, githubRaw string
-	var storeURL, uploadsURL string
+	var storeURL, uploadsURL, answersURL string
 	var webDir string
 	var queryBudget, queryBudgetWarn int64
 	var slowRequest time.Duration
@@ -140,6 +141,10 @@ func serveCmd() *cobra.Command {
 				return err
 			}
 			defer store.Close()
+			answers, err := storeurl.OpenAnswers(cmd.Context(), answersURL, storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint))
+			if err != nil {
+				return err
+			}
 			proxies, err := authgate.ParseProxies(trustedProxy)
 			if err != nil {
 				return err
@@ -263,6 +268,8 @@ func serveCmd() *cobra.Command {
 				profilePath: profilePath, conventions: conventions,
 				store:          store,
 				uploadsDir:     uploadsDir,
+				answers:        answers,
+				answersVersion: answersVersion(),
 				githubAPI:      githubAPI,
 				githubRaw:      githubRaw,
 				budget:         server.Budget{Enforce: queryBudget, Warn: queryBudgetWarn},
@@ -314,6 +321,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations composed into the catalog every rule-running surface uses")
 	c.Flags().StringVar(&storeURL, "store", "", "where this server keeps its records, as a URL: file:///srv/agni/meta keeps them as files in that folder, created if absent (agni issue 1732); sqlite:///srv/agni/agni.db in one sqlite file; postgres://agni@db/agni in postgres, with the password in PGPASSWORD; datastore://project?namespace=agni in Cloud Datastore (agni issue 1733). The records are designs, each artifact's manifest of paths and hashes, projects, packs, each design's reports, snapshot definitions and review runs; they hold no file bytes. Without it, snapshots live in memory, review runs are not kept, and no design can be created. In a container, mount a volume here")
 	c.Flags().StringVar(&uploadsURL, "uploads", "", "where this server keeps the files of designs its users upload, as a URL: file:///srv/agni/files, created if absent (agni issue 1739), or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, with a local copy in --uploads-cache (agni issues 1730, 1910). An azblob:// one signs with AZURE_STORAGE_KEY, or as the workload or managed identity the server runs as. It keeps each file once, by hash, and never changes one, and serves each design's files as the mount \""+uploadsMount+"\". Needs --store. Without it, a design's files cannot be written")
+	c.Flags().StringVar(&answersURL, "answers-store", "", "where this server keeps the answers it prepares for a design, as a URL: file:///srv/agni/answers, created if absent, or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, signed in as --uploads is (agni issue 2045). The answers are a design's parse, drawings, board, packed board layers and their keys, each keyed by the files it read and by this build, so a restart or a second replica over the same store restores them rather than building them, and a new release builds its own. With it, a design written to --store is prepared in the background, so its first open restores. Empty keeps them in memory alone")
 	c.Flags().StringVar(&uploadsCache, "uploads-cache", "", "the local folder in front of an s3:// or gs:// --uploads, as a path or file:// URL. It keeps a copy of each file the server reads and every design's view, and refills from the bucket when lost. Empty takes a folder named for the bucket under the user's cache folder (agni issue 1730)")
 	c.Flags().StringVar(&githubAPI, "github-api", "", "the GitHub REST API the server reads github:// mounts through, signs people in with, and checks access against, such as https://github.example.com/api/v3 for a GitHub Enterprise Server (agni issue 1802). Sign-in goes through the same host. Empty is api.github.com")
 	c.Flags().StringVar(&githubRaw, "github-raw", "", "the host a linked github:// artifact's files are downloaded from; a test names its own")
@@ -501,6 +509,28 @@ type viewerOpts struct {
 	bootstrap *service.BootstrapPlan
 	// follow, when non-nil, receives the server's follower, for a test to wait on its moves.
 	follow func(*follower)
+
+	// answers is the opened --answers-store, where the design cache keeps what it builds past the
+	// process (agni issue 2045). Nil keeps it in memory alone, and prepares nothing in the background.
+	answers storeurl.Answers
+	// answersVersion names this build in every key the answers store holds, so another build never
+	// reads them. Empty keeps nothing in the store (see answersVersion).
+	answersVersion string
+	// prepared, when non-nil, receives the server's design cache and its background preparer, for a
+	// test to read their counters.
+	prepared func(*service.DesignCache, *service.Preparer)
+}
+
+// answersVersion is the version a server's answers are stored under: the browser engine's store
+// version, which changes with every release and every uncommitted build that make agni stamps. A
+// build that cannot name its version, such as a plain go build from a dirty tree, returns "" and
+// keeps nothing in the store.
+func answersVersion() string {
+	v := wasmengine.StoreVersion()
+	if v == "" {
+		return ""
+	}
+	return "serve " + v
 }
 
 // proxyList names the trusted proxies for the startup note.
@@ -697,7 +727,19 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if o.auth != "" {
 		guard = service.NewAccessGuard(table, uploadsMount)
 	}
-	loader := service.NewCachingLoader(&osLoader{mounts: table, loader: newLoader(), guard: guard}, service.NewDesignCache(o.designCache).WithBudget(o.designBytes)).WithGuard(guard)
+	cache := service.NewDesignCache(o.designCache).WithBudget(o.designBytes)
+	// --answers-store keeps what the cache builds past a restart, and for every replica over the same
+	// store (agni issue 2045). The server reads its files by host path, so an entry is checked against
+	// those paths' contents.
+	if o.answers != nil {
+		if o.answersVersion == "" {
+			fmt.Fprintln(cmd.ErrOrStderr(), "note: --answers-store keeps nothing, since this build names no version; build it with make agni")
+		}
+		cache.PersistHost(o.answers, func(fp []byte) (*formats.Touched, bool) {
+			return formats.CheckHostFingerprint(nil, fp)
+		}, o.answersVersion)
+	}
+	loader := service.NewCachingLoader(&osLoader{mounts: table, loader: newLoader(), guard: guard}, cache).WithGuard(guard)
 	// Tier-1 fallback, as in resolveWebDir. The flag wins OUTRIGHT. If an operator names renderers
 	// with it, those are the whole set, and agni.yaml cannot widen it.
 	if len(nativeTools) == 0 {
@@ -798,6 +840,19 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if err != nil {
 		return err
 	}
+	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver)
+	// With --answers-store, a design written to --store is prepared in the background: ingested
+	// with its board, and its board packed, so the cache and the store hold its answers before anyone
+	// opens it (agni issue 2045). Every write reaches the catalog, so the one hook hears them all.
+	var prep *service.Preparer
+	if o.answers != nil {
+		prep = service.NewPreparer(life, checkSvc.Snapshots(), designView, budget.Log)
+		defer prep.Close()
+		designSvc.OnChange(prep.Arrived)
+	}
+	if o.prepared != nil {
+		o.prepared(cache, prep)
+	}
 	connSvc := service.NewConnectionService(table.Connections(), table.MountsUsing).WithUserTokens(table).WithBaseURL(o.githubAPI)
 	var boot *bootstrapper
 	if runtime {
@@ -882,7 +937,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		// A private source is read through a connection the server keeps (agni issue 1724).
 		Connection: connSvc,
 		Snapshot:   checkSvc.Snapshots(),
-		DesignView: service.NewDesignViewService(loader, nativeR, style, projectResolver),
+		DesignView: designView,
 		Check:      checkSvc,
 		Diff:       service.NewDiffService(loader, projectResolver),
 		Query:      service.NewQueryService(loader, specs, projectResolver),

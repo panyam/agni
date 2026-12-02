@@ -259,6 +259,26 @@ never kept either. A new host must read through `LoaderIn`, or its reads are sim
 The server and the browser engine run the same cache. The browser engine is rebuilt on every mount
 change, which drops it. The wire contract is still stateless, so no client holds a session.
 
+A server keeps its entries past the process with `--answers-store` (agni issue 2045). The browser
+engine reads its files through a Loader's FS, and `formats.Touched.Fingerprint` records those names
+by content. The server reads by absolute host path. `Fingerprint` refuses a host path, since another
+process may resolve it to another file, so the server calls `DesignCache.PersistHost`. It
+fingerprints with `Touched.FingerprintHost` and checks with `formats.CheckHostFingerprint`, and both
+record a host name by its path and its content. A restart restores what it stored. A replica
+restores it too when it mounts the same folders at the same paths, and any other replica misses and
+builds. The version is `serve` and `wasmengine.StoreVersion`, which changes with every build, so a
+new release never restores an older release's entries. `storeurl.OpenAnswers` opens the store. A
+folder keeps one file per entry, and a bucket keeps one object per entry, written through goapplib's
+bucket driver as a live mount.
+
+A design written to a server's store is prepared in the background by `service.Preparer`.
+`DesignCatalog.OnChange` hears every write that changes a stored design's record or files, and every
+rpc that writes a design goes through the catalog. The preparer ingests the design with
+`read_board`, then calls `GetBoardCatalog`, which packs the board's rows, layers and keys. It runs
+one design at a time. A design written again while it waits is prepared once, and one written while
+it is being prepared is prepared once more afterwards. A test reads `DesignCache.Tally` to tell a
+restored layer from a built one.
+
 ## The same contract in the browser
 
 `agni serve` is one host for these services and the browser is another. `cmd/agni-wasm` builds the
