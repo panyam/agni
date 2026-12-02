@@ -9,17 +9,17 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-02, at `b056dcec`.
+Last pruned 2026-12-02, at `49d1cef9`.
 
 ## At a glance
 
 **Mission #2032 is active** (2026-12-01), to find anything on a board by typing and measure it, as
-fast as the board's own tool. Its exercise, `make exercise-board-analysis WAIT_IDLE=1`, last ran on
-2026-12-02 at `5c3a9857`: every judged step passes on Jetson in both engines, and a step run over
-load 6 reads not judged (#2053). The measure tool reads the copper under its cursor, on the canvas
-(PR 2055) and in each board view beside it (PR 2062), and the exercise holds a trace's width to the
-board file. #2028 (net length, skew, delay), #2029 (net names on the copper) and #2030 are in
-progress in other sessions. #2052 holds the find box's open decisions (fuzzy rules, patterns across sheets, Command-F),
+fast as the board's own tool, at 12 of 19. Its exercise, `make exercise-board-analysis WAIT_IDLE=1`,
+last ran on 2026-12-02 at `cb85c9fc`. Every functional step passes on Jetson in both engines, net
+names on the copper included, and a step run over load 6 reads not judged (#2053). Net lengths
+(PR 2060), net names (PR 2064) and a supplied stackup (PR 2063) closed #2028, #2029 and #2030. PR
+2067 merged after that run, and it packs only ODB++ planes faster, so the exercise's numbers do not
+move. #2052 holds the find box's open decisions (fuzzy rules, patterns across sheets, Command-F),
 and #2040 the browser engine's start. Mission #2033 (onboarding, import from GitHub at import time
 only) is next in a second worktree, at #2036.
 
@@ -67,8 +67,10 @@ release.
 - **Other missions.** #1611 (markup, starts at #1612 and #1613), and one whose first ticket
   writes the exercise: #1711 (#1715, which needs a datasheet PDF agni-samples
   may carry). #1710 has its exercise now, at 9 of 22, next #134. PR 2013 made a plane's
-  hole bridging linear (#2009), PR 2019 restored the both-ways ear scan, and #2014 holds the
-  ear-clipping cost left over. PR 2015 packs a board's layers on demand (#2010), and PRs 2037 and
+  hole bridging linear (#2009). PR 2067 splits a KiCad ODB++ plane's slits back into holes and
+  tiles a large polygon before ear clipping (#2014), so Jetson's ODB++ export packs in about 0.3 s
+  rather than 1.77 s. #2066 holds the earcut time left, and #2068 the slotted drills that every
+  reader takes as round holes. PR 2015 packs a board's layers on demand (#2010), and PRs 2037 and
   2039 made that the viewer's default (#2016). PR 2025 lights a finding's pin on a lit net (#2021), so
   `exercise-webgl`'s findings step passes on Jetson. PR 2020 lists a
   checklist's `items_dir` folder for the browser engine (#2017), so Jetson opens there again.

@@ -545,6 +545,11 @@ changes, the circuit, the hardware primer, prerequisite knowledge, then the revi
   in an HTML page, serve it locally, and screenshot it in a browser. `BoardSVG` has no option to
   show one layer, but each layer draws in its own `<g data-layer="...">`, so a `<style>` hiding the
   others shows one.
+  A change to how the packer triangulates shows only in the viewer's WebGL view, since the SVG view
+  draws a copper shape as one even-odd path (agni 2014). KiCad's copper-layer plot draws the layer's
+  lands and drills too, so show the Through row beside it, or a missing drill reads as a fill bug.
+  When the Playwright MCP browser is busy in another session, `web/node_modules/playwright-core`
+  launches a headless Chromium of its own.
 - **A rendering before/after carries a third frame, from the format's own tool, whenever one
   exists.** That means `kicad-cli sch export svg` or `pcb export svg` for KiCad, xschem and Lepton
   for their schematics through `make natrender`, and gerbv for Gerbers. Render the same fixture
