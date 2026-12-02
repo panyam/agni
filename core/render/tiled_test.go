@@ -109,3 +109,12 @@ func TestJetsonsODBPlanesCoverTheirArea(t *testing.T) {
 		t.Errorf("%d shapes tiled, want at least the four GND planes", tiled)
 	}
 }
+
+// BenchmarkPackJetsonODB packs Jetson's ODB++ export, its tiled planes included (agni issue 2066).
+func BenchmarkPackJetsonODB(b *testing.B) {
+	board := readSplitBoard(b, "../../tools/samples/odb/kicad/jetson-agx-thor-baseboard.odb.tgz")
+	b.ReportAllocs()
+	for b.Loop() {
+		PackBoard(board)
+	}
+}

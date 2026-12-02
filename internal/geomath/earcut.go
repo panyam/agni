@@ -21,6 +21,7 @@ package geomath
 
 import (
 	"math"
+	"slices"
 	"sort"
 )
 
@@ -57,7 +58,56 @@ type earcutState struct {
 	sortArr    []*ecNode
 	sortBuf    []*ecNode
 	stats      *earcutStats
+	// pool hands out the call's nodes. EarcutTiled runs every cell of a shape through one state, so
+	// the cells reuse the same blocks of nodes (agni issue 2066).
+	pool ecPool
 }
+
+// ecPool hands out ring nodes from blocks it allocates and keeps. A block never moves once made,
+// so a node's address stays valid, and reset hands the same nodes out again for the next call.
+// Allocating a node at a time cost a heap object per vertex, and on Jetson's ODB++ planes the
+// allocation and its collection outweighed the clipping (agni issue 2066).
+type ecPool struct {
+	blocks [][]ecNode
+	b, n   int // the block in use, and the next free node in it
+}
+
+// ecPoolMin is the fewest nodes a new block holds, so a small ring does not allocate many blocks.
+const ecPoolMin = 64
+
+// reserve makes sure the pool can hand out want more nodes without allocating mid-call where it
+// can, by adding one block of at least that size when the free nodes fall short.
+func (p *ecPool) reserve(want int) {
+	free := 0
+	for b := p.b; b < len(p.blocks); b++ {
+		free += len(p.blocks[b])
+		if b == p.b {
+			free -= p.n
+		}
+	}
+	if free < want {
+		p.blocks = append(p.blocks, make([]ecNode, max(want, ecPoolMin)))
+	}
+}
+
+func (p *ecPool) node(i int, x, y float64) *ecNode {
+	for p.b < len(p.blocks) && p.n == len(p.blocks[p.b]) {
+		p.b, p.n = p.b+1, 0
+	}
+	if p.b == len(p.blocks) {
+		last := ecPoolMin
+		if len(p.blocks) > 0 {
+			last = len(p.blocks[len(p.blocks)-1])
+		}
+		p.blocks = append(p.blocks, make([]ecNode, max(last/2, ecPoolMin)))
+	}
+	nd := &p.blocks[p.b][p.n]
+	*nd = ecNode{i: i, x: x, y: y}
+	p.n++
+	return nd
+}
+
+func (p *ecPool) reset() { p.b, p.n = 0, 0 }
 
 // ecBlock is the edges per block of the hole-bridge index, upstream's tuned K.
 const ecBlock = 16
@@ -70,14 +120,23 @@ func earcut(data []float64, holes []int, stats *earcutStats) []int {
 // even where they are collinear, as upstream keeps a Steiner point. EarcutTiled keeps the points on a
 // cut, so a corner the piece across the cut has stays a corner here (agni 2014).
 func earcutKeeping(data []float64, holes []int, keep []bool, stats *earcutStats) []int {
-	const dim = 2
 	s := &earcutState{stats: stats}
+	return s.run(data, holes, keep, nil)
+}
+
+// run triangulates one polygon through s and appends its triangles to tris. A state runs one
+// polygon at a time, and each run reuses the nodes and buffers the last one left.
+func (s *earcutState) run(data []float64, holes []int, keep []bool, tris []int) []int {
+	const dim = 2
+	s.filteredOut, s.indexActive = false, false
+	s.pool.reset()
+	// A ring of n points takes n nodes, and each hole's bridge takes two more.
+	s.pool.reserve(len(data)/dim + 2*len(holes))
 	outerLen := len(data)
 	if len(holes) > 0 {
 		outerLen = holes[0] * dim
 	}
-	outer := linkedList(data, 0, outerLen, dim, true)
-	var tris []int
+	outer := s.linkedList(data, 0, outerLen, dim, true)
 	if outer == nil || outer.next == outer.prev {
 		return tris
 	}
@@ -124,15 +183,15 @@ type ecNode struct {
 }
 
 // linkedList makes a circular doubly linked list from the ring's points, in the winding asked for.
-func linkedList(data []float64, start, end, dim int, clockwise bool) *ecNode {
+func (s *earcutState) linkedList(data []float64, start, end, dim int, clockwise bool) *ecNode {
 	var last *ecNode
 	if clockwise == (signedArea(data, start, end, dim) > 0) {
 		for i := start; i < end; i += dim {
-			last = insertNode(i/dim, data[i], data[i+1], last)
+			last = s.insertNode(i/dim, data[i], data[i+1], last)
 		}
 	} else {
 		for i := end - dim; i >= start; i -= dim {
-			last = insertNode(i/dim, data[i], data[i+1], last)
+			last = s.insertNode(i/dim, data[i], data[i+1], last)
 		}
 	}
 	if last != nil && equals(last, last.next) {
@@ -286,7 +345,7 @@ func (s *earcutState) splitEarcut(start *ecNode, tris *[]int, minX, minY, invSiz
 	for {
 		for b := a.next.next; b != a.prev; b = b.next {
 			if a.i != b.i && isValidDiagonal(a, b) {
-				c := splitPolygon(a, b)
+				c := s.splitPolygon(a, b)
 				a = s.filterPoints(a, a.next)
 				c = s.filterPoints(c, c.next)
 				s.earcutLinked(a, tris, minX, minY, invSize)
@@ -310,7 +369,7 @@ func (s *earcutState) eliminateHoles(data []float64, holes []int, outer *ecNode,
 		if i < len(holes)-1 {
 			end = holes[i+1] * dim
 		}
-		list := linkedList(data, start, end, dim, false)
+		list := s.linkedList(data, start, end, dim, false)
 		if list == nil {
 			continue
 		}
@@ -324,9 +383,9 @@ func (s *earcutState) eliminateHoles(data []float64, holes []int, outer *ecNode,
 	// The index starts with the outer ring, and each merged hole appends its run.
 	n := len(data)/dim + 2*len(holes)
 	blocks := (n+ecBlock-1)/ecBlock + len(holes) + 2
-	s.blockBBox = make([]float64, 0, 4*blocks)
-	s.blockAt = append(make([]int, 0, blocks+1), 0)
-	s.blockNodes = make([]*ecNode, 0, n)
+	s.blockBBox = slices.Grow(s.blockBBox[:0], 4*blocks)
+	s.blockAt = append(slices.Grow(s.blockAt[:0], blocks+1), 0)
+	s.blockNodes = slices.Grow(s.blockNodes[:0], n)
 	s.indexSegment(outer, outer)
 
 	s.indexActive = true
@@ -355,7 +414,7 @@ func (s *earcutState) eliminateHole(hole, outer *ecNode) *ecNode {
 	if bridge == nil {
 		return outer
 	}
-	bridgeReverse := splitPolygon(bridge, hole)
+	bridgeReverse := s.splitPolygon(bridge, hole)
 	// In ring order the splice runs bridge, the hole, bridgeReverse, bridge2, then bridge's old
 	// next. filterPoints only drops points, so these boxes still cover what is left.
 	bridge2 := bridgeReverse.next
@@ -696,9 +755,9 @@ func middleInside(a, b *ecNode) bool {
 }
 
 // splitPolygon links a to b with a bridge, splitting the ring in two or joining a hole to it.
-func splitPolygon(a, b *ecNode) *ecNode {
-	a2 := &ecNode{i: a.i, x: a.x, y: a.y}
-	b2 := &ecNode{i: b.i, x: b.x, y: b.y}
+func (s *earcutState) splitPolygon(a, b *ecNode) *ecNode {
+	a2 := s.pool.node(a.i, a.x, a.y)
+	b2 := s.pool.node(b.i, b.x, b.y)
 	an, bp := a.next, b.prev
 	a.next = b
 	b.prev = a
@@ -711,8 +770,8 @@ func splitPolygon(a, b *ecNode) *ecNode {
 	return b2
 }
 
-func insertNode(i int, x, y float64, last *ecNode) *ecNode {
-	p := &ecNode{i: i, x: x, y: y}
+func (s *earcutState) insertNode(i int, x, y float64, last *ecNode) *ecNode {
+	p := s.pool.node(i, x, y)
 	if last == nil {
 		p.prev = p
 		p.next = p

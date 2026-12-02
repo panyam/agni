@@ -25,7 +25,7 @@ var splitBoards = []string{
 	"../../tools/samples/odb/kicad/glasgow-revC3.odb.tgz",
 }
 
-func readSplitBoard(t *testing.T, path string) *geom.BoardGeometry {
+func readSplitBoard(t testing.TB, path string) *geom.BoardGeometry {
 	t.Helper()
 	raw, err := os.ReadFile(path)
 	if err != nil {
