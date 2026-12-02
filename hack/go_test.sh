@@ -7,10 +7,12 @@
 #   hack/go_test.sh [go test flags...]     run everything; extra flags go to every go test
 #   hack/go_test.sh --plan N < names       print "shard<TAB>name" for N shards, one name per line
 #   hack/go_test.sh --weigh < go-test.json print the weights file from `go test -json` output
+#   hack/go_test.sh --shards-for N         print the default shard count for N cores
 #
 # hack/cmd_agni_test_weights.txt names the slow tests and their seconds, so the packing spreads them.
 # A test missing from it counts as 0.05 s. A stale file only unbalances the shards, and
-# `make test-weights` rewrites it. TEST_SHARDS=1 runs `go test ./...` as one command.
+# `make test-weights` rewrites it. TEST_SHARDS defaults to one process per 4 cores, from 1 to 4, and
+# TEST_SHARDS=1 runs `go test ./...` as one command.
 set -uo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -44,7 +46,21 @@ weigh() {
 		awk '$2 >= 0.2' | sort -k2,2nr -k1,1
 }
 
+# shards_for prints how many cmd/agni processes suit $1 cores: one per 4 cores, from 1 to 4. On a
+# 4-core CI runner the other packages already fill every core, and four shards slowed the Go tests
+# from 2m43s to 3m52s (agni issue 2058).
+shards_for() {
+	n=$(($1 / 4))
+	[ "$n" -ge 1 ] || n=1
+	[ "$n" -le 4 ] || n=4
+	echo "$n"
+}
+
 case "${1:-}" in
+--shards-for)
+	shards_for "$2"
+	exit
+	;;
 --plan)
 	plan "$2"
 	exit
@@ -55,7 +71,7 @@ case "${1:-}" in
 	;;
 esac
 
-shards=${TEST_SHARDS:-4}
+shards=${TEST_SHARDS:-$(shards_for "$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)")}
 if [ "$shards" -le 1 ]; then
 	exec $GO test "$@" ./...
 fi
