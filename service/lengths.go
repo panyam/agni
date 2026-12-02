@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/panyam/agni/core/check"
+	"github.com/panyam/agni/core/num"
 	rpt "github.com/panyam/agni/core/report"
 	webapi "github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
@@ -125,8 +126,8 @@ func globRegexp(p string) *regexp.Regexp {
 // it lacks follows them in name order.
 func netLengthProto(r check.NetLength, order []string) *webapi.NetLengthRow {
 	row := &webapi.NetLengthRow{
-		Net: r.Net, LengthMm: r.Length, Vias: int32(r.Vias), Chain: r.Chain, Through: r.Through,
-		ChainLengthMm: r.ChainLength, ChainVias: int32(r.ChainVias), SkewMm: r.Skew, DelayPs: r.DelayPs,
+		Net: r.Net, LengthMm: r.Length, Vias: num.Int32(r.Vias), Chain: r.Chain, Through: r.Through,
+		ChainLengthMm: r.ChainLength, ChainVias: num.Int32(r.ChainVias), SkewMm: r.Skew, DelayPs: r.DelayPs,
 	}
 	rank := map[string]int{}
 	for i, l := range order {
