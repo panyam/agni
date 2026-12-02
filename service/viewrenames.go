@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 
-	"google.golang.org/protobuf/proto"
 
 	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/diff"
@@ -79,33 +78,6 @@ func readRenames(ctx context.Context, loader DesignLoader, snap Snap, b *geom.Bo
 // be.
 type boardReader interface {
 	Board(context.Context, mounts.URI) (*geom.BoardGeometry, error)
-}
-
-// renamedBoard is b with each net in renames under its schematic name. It copies the board only
-// when there is a net to rename, since the cache shares b with every request.
-func renamedBoard(b *geom.BoardGeometry, renames map[string]string) *geom.BoardGeometry {
-	if len(renames) == 0 || b == nil {
-		return b
-	}
-	out := proto.Clone(b).(*geom.BoardGeometry)
-	name := func(n string) string {
-		if to, ok := renames[n]; ok {
-			return to
-		}
-		return n
-	}
-	for _, pl := range out.GetPlacements() {
-		for _, pad := range pl.GetPads() {
-			pad.Net = name(pad.GetNet())
-		}
-	}
-	for _, nc := range out.GetNets() {
-		nc.Net = name(nc.GetNet())
-	}
-	for _, z := range out.GetZones() {
-		z.Net = name(z.GetNet())
-	}
-	return out
 }
 
 // schematicToBoard inverts renames, so a schematic net's name finds the board's.

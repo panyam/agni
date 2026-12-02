@@ -131,20 +131,22 @@ class FirstLayers(_message.Message):
     def __init__(self, chosen: _Optional[bool] = ..., hidden: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class GetSheetResponse(_message.Message):
-    __slots__ = ("packed", "svg", "board_layers", "board_stack", "layer_sheets", "layers_key")
+    __slots__ = ("packed", "svg", "board_layers", "board_stack", "layer_sheets", "geometry_key", "keys_key")
     PACKED_FIELD_NUMBER: _ClassVar[int]
     SVG_FIELD_NUMBER: _ClassVar[int]
     BOARD_LAYERS_FIELD_NUMBER: _ClassVar[int]
     BOARD_STACK_FIELD_NUMBER: _ClassVar[int]
     LAYER_SHEETS_FIELD_NUMBER: _ClassVar[int]
-    LAYERS_KEY_FIELD_NUMBER: _ClassVar[int]
+    GEOMETRY_KEY_FIELD_NUMBER: _ClassVar[int]
+    KEYS_KEY_FIELD_NUMBER: _ClassVar[int]
     packed: _geom_packed_pb2.PackedSheet
     svg: str
     board_layers: _containers.RepeatedCompositeFieldContainer[_geom_packed_pb2.BoardLayerRow]
     board_stack: _geom_packed_pb2.BoardStackView
     layer_sheets: _containers.RepeatedCompositeFieldContainer[_geom_packed_pb2.PackedSheet]
-    layers_key: str
-    def __init__(self, packed: _Optional[_Union[_geom_packed_pb2.PackedSheet, _Mapping]] = ..., svg: _Optional[str] = ..., board_layers: _Optional[_Iterable[_Union[_geom_packed_pb2.BoardLayerRow, _Mapping]]] = ..., board_stack: _Optional[_Union[_geom_packed_pb2.BoardStackView, _Mapping]] = ..., layer_sheets: _Optional[_Iterable[_Union[_geom_packed_pb2.PackedSheet, _Mapping]]] = ..., layers_key: _Optional[str] = ...) -> None: ...
+    geometry_key: str
+    keys_key: str
+    def __init__(self, packed: _Optional[_Union[_geom_packed_pb2.PackedSheet, _Mapping]] = ..., svg: _Optional[str] = ..., board_layers: _Optional[_Iterable[_Union[_geom_packed_pb2.BoardLayerRow, _Mapping]]] = ..., board_stack: _Optional[_Union[_geom_packed_pb2.BoardStackView, _Mapping]] = ..., layer_sheets: _Optional[_Iterable[_Union[_geom_packed_pb2.PackedSheet, _Mapping]]] = ..., geometry_key: _Optional[str] = ..., keys_key: _Optional[str] = ...) -> None: ...
 
 class GetBoardCatalogRequest(_message.Message):
     __slots__ = ("snapshot",)
@@ -153,30 +155,54 @@ class GetBoardCatalogRequest(_message.Message):
     def __init__(self, snapshot: _Optional[str] = ...) -> None: ...
 
 class GetBoardCatalogResponse(_message.Message):
-    __slots__ = ("board_layers", "layers_key")
+    __slots__ = ("board_layers", "geometry_key", "keys_key")
     BOARD_LAYERS_FIELD_NUMBER: _ClassVar[int]
-    LAYERS_KEY_FIELD_NUMBER: _ClassVar[int]
+    GEOMETRY_KEY_FIELD_NUMBER: _ClassVar[int]
+    KEYS_KEY_FIELD_NUMBER: _ClassVar[int]
     board_layers: _containers.RepeatedCompositeFieldContainer[_geom_packed_pb2.BoardLayerRow]
-    layers_key: str
-    def __init__(self, board_layers: _Optional[_Iterable[_Union[_geom_packed_pb2.BoardLayerRow, _Mapping]]] = ..., layers_key: _Optional[str] = ...) -> None: ...
+    geometry_key: str
+    keys_key: str
+    def __init__(self, board_layers: _Optional[_Iterable[_Union[_geom_packed_pb2.BoardLayerRow, _Mapping]]] = ..., geometry_key: _Optional[str] = ..., keys_key: _Optional[str] = ...) -> None: ...
 
 class GetBoardLayersRequest(_message.Message):
-    __slots__ = ("layers_key", "layers", "stack")
-    LAYERS_KEY_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("geometry_key", "layers")
+    GEOMETRY_KEY_FIELD_NUMBER: _ClassVar[int]
     LAYERS_FIELD_NUMBER: _ClassVar[int]
-    STACK_FIELD_NUMBER: _ClassVar[int]
-    layers_key: str
+    geometry_key: str
     layers: _containers.RepeatedScalarFieldContainer[str]
-    stack: bool
-    def __init__(self, layers_key: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ..., stack: _Optional[bool] = ...) -> None: ...
+    def __init__(self, geometry_key: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class GetBoardLayersResponse(_message.Message):
-    __slots__ = ("layer_sheets", "board_stack")
+    __slots__ = ("layer_sheets",)
     LAYER_SHEETS_FIELD_NUMBER: _ClassVar[int]
-    BOARD_STACK_FIELD_NUMBER: _ClassVar[int]
     layer_sheets: _containers.RepeatedCompositeFieldContainer[_geom_packed_pb2.PackedSheet]
+    def __init__(self, layer_sheets: _Optional[_Iterable[_Union[_geom_packed_pb2.PackedSheet, _Mapping]]] = ...) -> None: ...
+
+class GetBoardKeysRequest(_message.Message):
+    __slots__ = ("keys_key", "layers", "stack")
+    KEYS_KEY_FIELD_NUMBER: _ClassVar[int]
+    LAYERS_FIELD_NUMBER: _ClassVar[int]
+    STACK_FIELD_NUMBER: _ClassVar[int]
+    keys_key: str
+    layers: _containers.RepeatedScalarFieldContainer[str]
+    stack: bool
+    def __init__(self, keys_key: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ..., stack: _Optional[bool] = ...) -> None: ...
+
+class GetBoardKeysResponse(_message.Message):
+    __slots__ = ("layer_keys", "board_stack")
+    LAYER_KEYS_FIELD_NUMBER: _ClassVar[int]
+    BOARD_STACK_FIELD_NUMBER: _ClassVar[int]
+    layer_keys: _containers.RepeatedCompositeFieldContainer[LayerKeys]
     board_stack: _geom_packed_pb2.BoardStackView
-    def __init__(self, layer_sheets: _Optional[_Iterable[_Union[_geom_packed_pb2.PackedSheet, _Mapping]]] = ..., board_stack: _Optional[_Union[_geom_packed_pb2.BoardStackView, _Mapping]] = ...) -> None: ...
+    def __init__(self, layer_keys: _Optional[_Iterable[_Union[LayerKeys, _Mapping]]] = ..., board_stack: _Optional[_Union[_geom_packed_pb2.BoardStackView, _Mapping]] = ...) -> None: ...
+
+class LayerKeys(_message.Message):
+    __slots__ = ("layer", "keys")
+    LAYER_FIELD_NUMBER: _ClassVar[int]
+    KEYS_FIELD_NUMBER: _ClassVar[int]
+    layer: str
+    keys: _geom_packed_pb2.PackedKeys
+    def __init__(self, layer: _Optional[str] = ..., keys: _Optional[_Union[_geom_packed_pb2.PackedKeys, _Mapping]] = ...) -> None: ...
 
 class HighlightSheetRequest(_message.Message):
     __slots__ = ("snapshot", "sheet", "layout", "symbols", "format", "specs", "layers")

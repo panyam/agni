@@ -48,6 +48,9 @@ const (
 	// DesignViewServiceGetBoardLayersProcedure is the fully-qualified name of the DesignViewService's
 	// GetBoardLayers RPC.
 	DesignViewServiceGetBoardLayersProcedure = "/agni.v1.webapi.DesignViewService/GetBoardLayers"
+	// DesignViewServiceGetBoardKeysProcedure is the fully-qualified name of the DesignViewService's
+	// GetBoardKeys RPC.
+	DesignViewServiceGetBoardKeysProcedure = "/agni.v1.webapi.DesignViewService/GetBoardKeys"
 	// DesignViewServiceGetLayoutReportProcedure is the fully-qualified name of the DesignViewService's
 	// GetLayoutReport RPC.
 	DesignViewServiceGetLayoutReportProcedure = "/agni.v1.webapi.DesignViewService/GetLayoutReport"
@@ -94,18 +97,28 @@ type DesignViewServiceClient interface {
 	// sheet/layout/symbols must match the GetSheet call that produced the base render. Then the
 	// two layers describe the same geometry.
 	HighlightSheet(context.Context, *connect.Request[webapi.HighlightSheetRequest]) (*connect.Response[webapi.HighlightSheetResponse], error)
-	// GetBoardCatalog answers a board's layer rows and its layers_key, the name of its packed layers'
-	// content (agni issue 2044). It is small, about 1 KB on Jetson, so it is asked on every open, and
-	// the key it returns lets GetBoardLayers be cached.
+	// GetBoardCatalog answers a board's layer rows and the keys of its two halves (agni issues 2044
+	// and 2048). geometry_key names what the board file alone draws, and keys_key names what the board
+	// joined with its schematic says each primitive is. It is small, about 1 KB on Jetson, so it is
+	// asked on every open, and the keys it returns let GetBoardLayers and GetBoardKeys be cached.
 	GetBoardCatalog(context.Context, *connect.Request[webapi.GetBoardCatalogRequest]) (*connect.Response[webapi.GetBoardCatalogResponse], error)
-	// GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
-	// request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
-	// make the same request on every open, and Connect sends it as an HTTP GET. The server marks the
-	// answer immutable, so a browser keeps it and a reload reads it from the browser's cache. It is a
+	// GetBoardLayers answers a set of a board's layers, their geometry and labels with no keys, by the
+	// content they hold (agni issues 2044 and 2048). The request names the geometry_key from
+	// GetBoardCatalog and no snapshot, so the same board and layers make the same request on every
+	// open, and Connect sends it as an HTTP GET. The server marks the answer immutable, so a browser
+	// keeps it and a reload reads it from the browser's cache. The geometry comes from the board file
+	// alone, so an edit to the schematic leaves its key, and its cached answer, as they were. It is a
 	// lookup by content rather than a question about a design, so it names no snapshot (C22). A key
 	// the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
 	// FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
 	GetBoardLayers(context.Context, *connect.Request[webapi.GetBoardLayersRequest]) (*connect.Response[webapi.GetBoardLayersResponse], error)
+	// GetBoardKeys answers the keys of a set of a board's layers, which part, net, net id and pin each
+	// primitive draws, and the board's stack when asked, by keys_key (agni issue 2048). The keys join
+	// the board with its schematic: a net the board names differently takes the schematic's name, and
+	// a net carries the schematic's id. So a schematic edit changes keys_key and nothing else, and the
+	// client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
+	// are as GetBoardLayers'.
+	GetBoardKeys(context.Context, *connect.Request[webapi.GetBoardKeysRequest]) (*connect.Response[webapi.GetBoardKeysResponse], error)
 	// GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
 	// device class, and says whether the node is a glyph, the generic box, the design's own symbol,
 	// or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -207,6 +220,13 @@ func NewDesignViewServiceClient(httpClient connect.HTTPClient, baseURL string, o
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		getBoardKeys: connect.NewClient[webapi.GetBoardKeysRequest, webapi.GetBoardKeysResponse](
+			httpClient,
+			baseURL+DesignViewServiceGetBoardKeysProcedure,
+			connect.WithSchema(designViewServiceMethods.ByName("GetBoardKeys")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 		getLayoutReport: connect.NewClient[webapi.GetLayoutReportRequest, webapi.GetLayoutReportResponse](
 			httpClient,
 			baseURL+DesignViewServiceGetLayoutReportProcedure,
@@ -265,6 +285,7 @@ type designViewServiceClient struct {
 	highlightSheet   *connect.Client[webapi.HighlightSheetRequest, webapi.HighlightSheetResponse]
 	getBoardCatalog  *connect.Client[webapi.GetBoardCatalogRequest, webapi.GetBoardCatalogResponse]
 	getBoardLayers   *connect.Client[webapi.GetBoardLayersRequest, webapi.GetBoardLayersResponse]
+	getBoardKeys     *connect.Client[webapi.GetBoardKeysRequest, webapi.GetBoardKeysResponse]
 	getLayoutReport  *connect.Client[webapi.GetLayoutReportRequest, webapi.GetLayoutReportResponse]
 	getBoardGeometry *connect.Client[webapi.GetBoardGeometryRequest, webapi.GetBoardGeometryResponse]
 	getBoardMeshes   *connect.Client[webapi.GetBoardMeshesRequest, webapi.GetBoardMeshesResponse]
@@ -298,6 +319,11 @@ func (c *designViewServiceClient) GetBoardCatalog(ctx context.Context, req *conn
 // GetBoardLayers calls agni.v1.webapi.DesignViewService.GetBoardLayers.
 func (c *designViewServiceClient) GetBoardLayers(ctx context.Context, req *connect.Request[webapi.GetBoardLayersRequest]) (*connect.Response[webapi.GetBoardLayersResponse], error) {
 	return c.getBoardLayers.CallUnary(ctx, req)
+}
+
+// GetBoardKeys calls agni.v1.webapi.DesignViewService.GetBoardKeys.
+func (c *designViewServiceClient) GetBoardKeys(ctx context.Context, req *connect.Request[webapi.GetBoardKeysRequest]) (*connect.Response[webapi.GetBoardKeysResponse], error) {
+	return c.getBoardKeys.CallUnary(ctx, req)
 }
 
 // GetLayoutReport calls agni.v1.webapi.DesignViewService.GetLayoutReport.
@@ -360,18 +386,28 @@ type DesignViewServiceHandler interface {
 	// sheet/layout/symbols must match the GetSheet call that produced the base render. Then the
 	// two layers describe the same geometry.
 	HighlightSheet(context.Context, *connect.Request[webapi.HighlightSheetRequest]) (*connect.Response[webapi.HighlightSheetResponse], error)
-	// GetBoardCatalog answers a board's layer rows and its layers_key, the name of its packed layers'
-	// content (agni issue 2044). It is small, about 1 KB on Jetson, so it is asked on every open, and
-	// the key it returns lets GetBoardLayers be cached.
+	// GetBoardCatalog answers a board's layer rows and the keys of its two halves (agni issues 2044
+	// and 2048). geometry_key names what the board file alone draws, and keys_key names what the board
+	// joined with its schematic says each primitive is. It is small, about 1 KB on Jetson, so it is
+	// asked on every open, and the keys it returns let GetBoardLayers and GetBoardKeys be cached.
 	GetBoardCatalog(context.Context, *connect.Request[webapi.GetBoardCatalogRequest]) (*connect.Response[webapi.GetBoardCatalogResponse], error)
-	// GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
-	// request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
-	// make the same request on every open, and Connect sends it as an HTTP GET. The server marks the
-	// answer immutable, so a browser keeps it and a reload reads it from the browser's cache. It is a
+	// GetBoardLayers answers a set of a board's layers, their geometry and labels with no keys, by the
+	// content they hold (agni issues 2044 and 2048). The request names the geometry_key from
+	// GetBoardCatalog and no snapshot, so the same board and layers make the same request on every
+	// open, and Connect sends it as an HTTP GET. The server marks the answer immutable, so a browser
+	// keeps it and a reload reads it from the browser's cache. The geometry comes from the board file
+	// alone, so an edit to the schematic leaves its key, and its cached answer, as they were. It is a
 	// lookup by content rather than a question about a design, so it names no snapshot (C22). A key
 	// the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
 	// FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
 	GetBoardLayers(context.Context, *connect.Request[webapi.GetBoardLayersRequest]) (*connect.Response[webapi.GetBoardLayersResponse], error)
+	// GetBoardKeys answers the keys of a set of a board's layers, which part, net, net id and pin each
+	// primitive draws, and the board's stack when asked, by keys_key (agni issue 2048). The keys join
+	// the board with its schematic: a net the board names differently takes the schematic's name, and
+	// a net carries the schematic's id. So a schematic edit changes keys_key and nothing else, and the
+	// client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
+	// are as GetBoardLayers'.
+	GetBoardKeys(context.Context, *connect.Request[webapi.GetBoardKeysRequest]) (*connect.Response[webapi.GetBoardKeysResponse], error)
 	// GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
 	// device class, and says whether the node is a glyph, the generic box, the design's own symbol,
 	// or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -469,6 +505,13 @@ func NewDesignViewServiceHandler(svc DesignViewServiceHandler, opts ...connect.H
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	designViewServiceGetBoardKeysHandler := connect.NewUnaryHandler(
+		DesignViewServiceGetBoardKeysProcedure,
+		svc.GetBoardKeys,
+		connect.WithSchema(designViewServiceMethods.ByName("GetBoardKeys")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	designViewServiceGetLayoutReportHandler := connect.NewUnaryHandler(
 		DesignViewServiceGetLayoutReportProcedure,
 		svc.GetLayoutReport,
@@ -529,6 +572,8 @@ func NewDesignViewServiceHandler(svc DesignViewServiceHandler, opts ...connect.H
 			designViewServiceGetBoardCatalogHandler.ServeHTTP(w, r)
 		case DesignViewServiceGetBoardLayersProcedure:
 			designViewServiceGetBoardLayersHandler.ServeHTTP(w, r)
+		case DesignViewServiceGetBoardKeysProcedure:
+			designViewServiceGetBoardKeysHandler.ServeHTTP(w, r)
 		case DesignViewServiceGetLayoutReportProcedure:
 			designViewServiceGetLayoutReportHandler.ServeHTTP(w, r)
 		case DesignViewServiceGetBoardGeometryProcedure:
@@ -572,6 +617,10 @@ func (UnimplementedDesignViewServiceHandler) GetBoardCatalog(context.Context, *c
 
 func (UnimplementedDesignViewServiceHandler) GetBoardLayers(context.Context, *connect.Request[webapi.GetBoardLayersRequest]) (*connect.Response[webapi.GetBoardLayersResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.GetBoardLayers is not implemented"))
+}
+
+func (UnimplementedDesignViewServiceHandler) GetBoardKeys(context.Context, *connect.Request[webapi.GetBoardKeysRequest]) (*connect.Response[webapi.GetBoardKeysResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.GetBoardKeys is not implemented"))
 }
 
 func (UnimplementedDesignViewServiceHandler) GetLayoutReport(context.Context, *connect.Request[webapi.GetLayoutReportRequest]) (*connect.Response[webapi.GetLayoutReportResponse], error) {

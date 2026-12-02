@@ -49,13 +49,13 @@ private static final long serialVersionUID = 0L;
             io.github.panyam.agni.v1.webapi.GetBoardLayersResponse.class, io.github.panyam.agni.v1.webapi.GetBoardLayersResponse.Builder.class);
   }
 
-  private int bitField0_;
   public static final int LAYER_SHEETS_FIELD_NUMBER = 1;
   @SuppressWarnings("serial")
   private java.util.List<io.github.panyam.agni.v1.geom.PackedSheet> layerSheets_;
   /**
    * <pre>
-   * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+   * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+   * key_columns. GetBoardKeys answers those for the same layers.
    * </pre>
    *
    * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -66,7 +66,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+   * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+   * key_columns. GetBoardKeys answers those for the same layers.
    * </pre>
    *
    * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -78,7 +79,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+   * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+   * key_columns. GetBoardKeys answers those for the same layers.
    * </pre>
    *
    * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -89,7 +91,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+   * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+   * key_columns. GetBoardKeys answers those for the same layers.
    * </pre>
    *
    * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -100,7 +103,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+   * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+   * key_columns. GetBoardKeys answers those for the same layers.
    * </pre>
    *
    * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -109,44 +113,6 @@ private static final long serialVersionUID = 0L;
   public io.github.panyam.agni.v1.geom.PackedSheetOrBuilder getLayerSheetsOrBuilder(
       int index) {
     return layerSheets_.get(index);
-  }
-
-  public static final int BOARD_STACK_FIELD_NUMBER = 2;
-  private io.github.panyam.agni.v1.geom.BoardStackView boardStack_;
-  /**
-   * <pre>
-   * board_stack is the board's stack, when the request asked for it.
-   * </pre>
-   *
-   * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
-   * @return Whether the boardStack field is set.
-   */
-  @java.lang.Override
-  public boolean hasBoardStack() {
-    return ((bitField0_ & 0x00000001) != 0);
-  }
-  /**
-   * <pre>
-   * board_stack is the board's stack, when the request asked for it.
-   * </pre>
-   *
-   * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
-   * @return The boardStack.
-   */
-  @java.lang.Override
-  public io.github.panyam.agni.v1.geom.BoardStackView getBoardStack() {
-    return boardStack_ == null ? io.github.panyam.agni.v1.geom.BoardStackView.getDefaultInstance() : boardStack_;
-  }
-  /**
-   * <pre>
-   * board_stack is the board's stack, when the request asked for it.
-   * </pre>
-   *
-   * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
-   */
-  @java.lang.Override
-  public io.github.panyam.agni.v1.geom.BoardStackViewOrBuilder getBoardStackOrBuilder() {
-    return boardStack_ == null ? io.github.panyam.agni.v1.geom.BoardStackView.getDefaultInstance() : boardStack_;
   }
 
   private byte memoizedIsInitialized = -1;
@@ -166,9 +132,6 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < layerSheets_.size(); i++) {
       output.writeMessage(1, layerSheets_.get(i));
     }
-    if (((bitField0_ & 0x00000001) != 0)) {
-      output.writeMessage(2, getBoardStack());
-    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -182,10 +145,6 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
-    if (((bitField0_ & 0x00000001) != 0)) {
-      size += com.google.protobuf.CodedOutputStream
-        .computeMessageSize(2, getBoardStack());
-    }
     return size;
   }
   @java.lang.Override
@@ -212,11 +171,6 @@ private static final long serialVersionUID = 0L;
 
     if (!getLayerSheetsList()
         .equals(other.getLayerSheetsList())) return false;
-    if (hasBoardStack() != other.hasBoardStack()) return false;
-    if (hasBoardStack()) {
-      if (!getBoardStack()
-          .equals(other.getBoardStack())) return false;
-    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -231,10 +185,6 @@ private static final long serialVersionUID = 0L;
     if (getLayerSheetsCount() > 0) {
       hash = (37 * hash) + LAYER_SHEETS_FIELD_NUMBER;
       hash = (53 * hash) + getLayerSheetsList().hashCode();
-    }
-    if (hasBoardStack()) {
-      hash = (37 * hash) + BOARD_STACK_FIELD_NUMBER;
-      hash = (53 * hash) + getBoardStack().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -355,20 +305,13 @@ private static final long serialVersionUID = 0L;
 
     // Construct using io.github.panyam.agni.v1.webapi.GetBoardLayersResponse.newBuilder()
     private Builder() {
-      maybeForceBuilderInitialization();
+
     }
 
     private Builder(
         com.google.protobuf.GeneratedMessage.BuilderParent parent) {
       super(parent);
-      maybeForceBuilderInitialization();
-    }
-    private void maybeForceBuilderInitialization() {
-      if (com.google.protobuf.GeneratedMessage
-              .alwaysUseFieldBuilders) {
-        internalGetLayerSheetsFieldBuilder();
-        internalGetBoardStackFieldBuilder();
-      }
+
     }
     @java.lang.Override
     public Builder clear() {
@@ -381,11 +324,6 @@ private static final long serialVersionUID = 0L;
         layerSheetsBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000001);
-      boardStack_ = null;
-      if (boardStackBuilder_ != null) {
-        boardStackBuilder_.dispose();
-        boardStackBuilder_ = null;
-      }
       return this;
     }
 
@@ -432,14 +370,6 @@ private static final long serialVersionUID = 0L;
 
     private void buildPartial0(io.github.panyam.agni.v1.webapi.GetBoardLayersResponse result) {
       int from_bitField0_ = bitField0_;
-      int to_bitField0_ = 0;
-      if (((from_bitField0_ & 0x00000002) != 0)) {
-        result.boardStack_ = boardStackBuilder_ == null
-            ? boardStack_
-            : boardStackBuilder_.build();
-        to_bitField0_ |= 0x00000001;
-      }
-      result.bitField0_ |= to_bitField0_;
     }
 
     @java.lang.Override
@@ -480,9 +410,6 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
-      if (other.hasBoardStack()) {
-        mergeBoardStack(other.getBoardStack());
-      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -520,13 +447,6 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 10
-            case 18: {
-              input.readMessage(
-                  internalGetBoardStackFieldBuilder().getBuilder(),
-                  extensionRegistry);
-              bitField0_ |= 0x00000002;
-              break;
-            } // case 18
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -558,7 +478,8 @@ private static final long serialVersionUID = 0L;
 
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -572,7 +493,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -586,7 +508,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -600,7 +523,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -619,7 +543,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -637,7 +562,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -655,7 +581,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -674,7 +601,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -692,7 +620,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -710,7 +639,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -729,7 +659,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -746,7 +677,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -763,7 +695,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -774,7 +707,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -788,7 +722,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -803,7 +738,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -814,7 +750,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -826,7 +763,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+     * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+     * key_columns. GetBoardKeys answers those for the same layers.
      * </pre>
      *
      * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -848,161 +786,6 @@ private static final long serialVersionUID = 0L;
         layerSheets_ = null;
       }
       return layerSheetsBuilder_;
-    }
-
-    private io.github.panyam.agni.v1.geom.BoardStackView boardStack_;
-    private com.google.protobuf.SingleFieldBuilder<
-        io.github.panyam.agni.v1.geom.BoardStackView, io.github.panyam.agni.v1.geom.BoardStackView.Builder, io.github.panyam.agni.v1.geom.BoardStackViewOrBuilder> boardStackBuilder_;
-    /**
-     * <pre>
-     * board_stack is the board's stack, when the request asked for it.
-     * </pre>
-     *
-     * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
-     * @return Whether the boardStack field is set.
-     */
-    public boolean hasBoardStack() {
-      return ((bitField0_ & 0x00000002) != 0);
-    }
-    /**
-     * <pre>
-     * board_stack is the board's stack, when the request asked for it.
-     * </pre>
-     *
-     * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
-     * @return The boardStack.
-     */
-    public io.github.panyam.agni.v1.geom.BoardStackView getBoardStack() {
-      if (boardStackBuilder_ == null) {
-        return boardStack_ == null ? io.github.panyam.agni.v1.geom.BoardStackView.getDefaultInstance() : boardStack_;
-      } else {
-        return boardStackBuilder_.getMessage();
-      }
-    }
-    /**
-     * <pre>
-     * board_stack is the board's stack, when the request asked for it.
-     * </pre>
-     *
-     * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
-     */
-    public Builder setBoardStack(io.github.panyam.agni.v1.geom.BoardStackView value) {
-      if (boardStackBuilder_ == null) {
-        java.util.Objects.requireNonNull(value);
-        boardStack_ = value;
-      } else {
-        boardStackBuilder_.setMessage(value);
-      }
-      bitField0_ |= 0x00000002;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * board_stack is the board's stack, when the request asked for it.
-     * </pre>
-     *
-     * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
-     */
-    public Builder setBoardStack(
-        io.github.panyam.agni.v1.geom.BoardStackView.Builder builderForValue) {
-      if (boardStackBuilder_ == null) {
-        boardStack_ = builderForValue.build();
-      } else {
-        boardStackBuilder_.setMessage(builderForValue.build());
-      }
-      bitField0_ |= 0x00000002;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * board_stack is the board's stack, when the request asked for it.
-     * </pre>
-     *
-     * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
-     */
-    public Builder mergeBoardStack(io.github.panyam.agni.v1.geom.BoardStackView value) {
-      if (boardStackBuilder_ == null) {
-        if (((bitField0_ & 0x00000002) != 0) &&
-          boardStack_ != null &&
-          boardStack_ != io.github.panyam.agni.v1.geom.BoardStackView.getDefaultInstance()) {
-          getBoardStackBuilder().mergeFrom(value);
-        } else {
-          boardStack_ = value;
-        }
-      } else {
-        boardStackBuilder_.mergeFrom(value);
-      }
-      if (boardStack_ != null) {
-        bitField0_ |= 0x00000002;
-        onChanged();
-      }
-      return this;
-    }
-    /**
-     * <pre>
-     * board_stack is the board's stack, when the request asked for it.
-     * </pre>
-     *
-     * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
-     */
-    public Builder clearBoardStack() {
-      bitField0_ = (bitField0_ & ~0x00000002);
-      boardStack_ = null;
-      if (boardStackBuilder_ != null) {
-        boardStackBuilder_.dispose();
-        boardStackBuilder_ = null;
-      }
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * board_stack is the board's stack, when the request asked for it.
-     * </pre>
-     *
-     * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
-     */
-    public io.github.panyam.agni.v1.geom.BoardStackView.Builder getBoardStackBuilder() {
-      bitField0_ |= 0x00000002;
-      onChanged();
-      return internalGetBoardStackFieldBuilder().getBuilder();
-    }
-    /**
-     * <pre>
-     * board_stack is the board's stack, when the request asked for it.
-     * </pre>
-     *
-     * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
-     */
-    public io.github.panyam.agni.v1.geom.BoardStackViewOrBuilder getBoardStackOrBuilder() {
-      if (boardStackBuilder_ != null) {
-        return boardStackBuilder_.getMessageOrBuilder();
-      } else {
-        return boardStack_ == null ?
-            io.github.panyam.agni.v1.geom.BoardStackView.getDefaultInstance() : boardStack_;
-      }
-    }
-    /**
-     * <pre>
-     * board_stack is the board's stack, when the request asked for it.
-     * </pre>
-     *
-     * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
-     */
-    private com.google.protobuf.SingleFieldBuilder<
-        io.github.panyam.agni.v1.geom.BoardStackView, io.github.panyam.agni.v1.geom.BoardStackView.Builder, io.github.panyam.agni.v1.geom.BoardStackViewOrBuilder> 
-        internalGetBoardStackFieldBuilder() {
-      if (boardStackBuilder_ == null) {
-        boardStackBuilder_ = new com.google.protobuf.SingleFieldBuilder<
-            io.github.panyam.agni.v1.geom.BoardStackView, io.github.panyam.agni.v1.geom.BoardStackView.Builder, io.github.panyam.agni.v1.geom.BoardStackViewOrBuilder>(
-                getBoardStack(),
-                getParentForChildren(),
-                isClean());
-        boardStack_ = null;
-      }
-      return boardStackBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.GetBoardLayersResponse)

@@ -12,7 +12,8 @@ public interface GetBoardLayersResponseOrBuilder extends
 
   /**
    * <pre>
-   * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+   * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+   * key_columns. GetBoardKeys answers those for the same layers.
    * </pre>
    *
    * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -21,7 +22,8 @@ public interface GetBoardLayersResponseOrBuilder extends
       getLayerSheetsList();
   /**
    * <pre>
-   * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+   * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+   * key_columns. GetBoardKeys answers those for the same layers.
    * </pre>
    *
    * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -29,7 +31,8 @@ public interface GetBoardLayersResponseOrBuilder extends
   io.github.panyam.agni.v1.geom.PackedSheet getLayerSheets(int index);
   /**
    * <pre>
-   * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+   * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+   * key_columns. GetBoardKeys answers those for the same layers.
    * </pre>
    *
    * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -37,7 +40,8 @@ public interface GetBoardLayersResponseOrBuilder extends
   int getLayerSheetsCount();
   /**
    * <pre>
-   * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+   * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+   * key_columns. GetBoardKeys answers those for the same layers.
    * </pre>
    *
    * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
@@ -46,38 +50,12 @@ public interface GetBoardLayersResponseOrBuilder extends
       getLayerSheetsOrBuilderList();
   /**
    * <pre>
-   * layer_sheets holds one chunk per named layer that draws anything, in the order asked.
+   * layer_sheets holds one chunk per named layer that draws anything, in the order asked, with no
+   * key_columns. GetBoardKeys answers those for the same layers.
    * </pre>
    *
    * <code>repeated .agni.v1.geom.PackedSheet layer_sheets = 1 [json_name = "layerSheets"];</code>
    */
   io.github.panyam.agni.v1.geom.PackedSheetOrBuilder getLayerSheetsOrBuilder(
       int index);
-
-  /**
-   * <pre>
-   * board_stack is the board's stack, when the request asked for it.
-   * </pre>
-   *
-   * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
-   * @return Whether the boardStack field is set.
-   */
-  boolean hasBoardStack();
-  /**
-   * <pre>
-   * board_stack is the board's stack, when the request asked for it.
-   * </pre>
-   *
-   * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
-   * @return The boardStack.
-   */
-  io.github.panyam.agni.v1.geom.BoardStackView getBoardStack();
-  /**
-   * <pre>
-   * board_stack is the board's stack, when the request asked for it.
-   * </pre>
-   *
-   * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
-   */
-  io.github.panyam.agni.v1.geom.BoardStackViewOrBuilder getBoardStackOrBuilder();
 }

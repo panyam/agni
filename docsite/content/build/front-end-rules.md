@@ -99,22 +99,34 @@ sheet, primitive for primitive. An empty `layers` answers the whole board in `pa
 
 ### Layers a browser can cache
 
-`GetBoardCatalog` and `GetBoardLayers` ask for the same chunks so a browser can keep them (agni
-issue 2044). Say a reader reloads a board page. Every page load ingests a new snapshot with a random
-id, so a request naming the snapshot is a new request each time. And Connect compressed the same
-chunks again on every answer, 71 ms of a Jetson reload.
+`GetBoardCatalog`, `GetBoardLayers` and `GetBoardKeys` ask for the same chunks so a browser can keep
+them (agni issues 2044 and 2048). Say a reader reloads a board page. Every page load ingests a new
+snapshot with a random id, so a request naming the snapshot is a new request each time. And Connect
+compressed the same chunks again on every answer, 71 ms of a Jetson reload.
 
-1. `GetBoardCatalog` answers the rows and `layers_key`, a SHA-256 of the board's packed layers. It
-   is about 1 KB, and the front end asks it on every open.
-2. `GetBoardLayers` names `layers_key` and the layers, and no snapshot. It is a lookup by
-   content, not a question about a design (C22). The method has no side effects, so Connect sends it
-   as a GET whose URL names the content alone. The server marks the answer `private,
-   max-age=31536000, immutable`, so a reload reads it from the browser's cache. `stack` adds the
-   board's stack.
-3. A host answers a key its catalog handed out. After a restart or an eviction it answers
+A chunk comes in two halves. Its geometry and labels come from the board file alone. Its keys, which
+part, net, net id and pin each primitive draws, join the board with its schematic: a net the board
+names differently takes the schematic's name, and a net carries the schematic's id. A schematic edit
+changes only the keys, about 160 KB on Jetson against 3.0 MB of geometry, and the server rewrites the
+keys rather than packing the board again. `TestTheSchematicReachesAPackedBoardThroughItsKeysAlone`
+holds that on the Jetson cut and on the sample boards.
+
+1. `GetBoardCatalog` answers the rows, `geometry_key` and `keys_key`, each a SHA-256 of its half's
+   bytes. It is about 1 KB, and the front end asks it on every open.
+2. `GetBoardLayers` names `geometry_key` and the layers, and answers the chunks with no
+   `key_columns`. `GetBoardKeys` names `keys_key` and the same layers, and answers each layer's
+   `PackedKeys`, with the board's stack under `stack`. The stack's part bodies carry classes from the
+   design, so it travels with the keys. The front end asks for both at once and puts each chunk's
+   keys back in it before it merges the chunks.
+3. Neither names a snapshot. Each is a lookup by content, not a question about a design (C22). The
+   methods have no side effects, so Connect sends each as a GET whose URL names the content alone.
+   The server marks the answers `private, max-age=31536000, immutable`, so a reload reads them from
+   the browser's cache.
+4. A host answers a key its catalog handed out. After a restart or an eviction it answers
    `NOT_FOUND`, and after the board changed `FAILED_PRECONDITION`. Either way the front end asks
-   the catalog again and fetches what it held under the key the catalog names. An unchanged board
-   gets the same key, so the browser's cache still answers.
+   the catalog again and fetches what it held under the keys the catalog names. An unchanged board
+   file keeps its geometry key, so after a schematic edit the browser's cache still answers the
+   geometry, and only the keys come again.
 
 Name the layers in a stable order, so one set of shown layers is one URL. The server also keeps each
 compressed answer, so the next browser to ask for the same URL costs it no compression.

@@ -1,6 +1,6 @@
-// A board's layers come by their content key over a GET the server marks immutable (agni issue 2044),
-// so a reload reads them from the browser's cache. jsdom has no HTTP cache, so only a browser shows
-// the second open sending nothing for them. The design is the gate's cut of Jetson in WebGL.
+// A board's layers and keys come by their content keys over GETs the server marks immutable (agni
+// issues 2044 and 2048), so a reload reads them from the browser's cache. jsdom has no HTTP cache, so
+// only a browser shows the second open sending nothing for them. The design is the gate's cut of Jetson in WebGL.
 
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import type { Browser, Page } from "playwright-core";
@@ -23,7 +23,7 @@ async function layerFetches(page: Page): Promise<{ method: string; transferred: 
   return page.evaluate(() =>
     performance
       .getEntriesByType("resource")
-      .filter((e) => e.name.includes("/GetBoardLayers"))
+      .filter((e) => e.name.includes("/GetBoardLayers") || e.name.includes("/GetBoardKeys"))
       .map((e) => ({ method: e.name.includes("?") ? "GET" : "POST", transferred: (e as PerformanceResourceTiming).transferSize })),
   );
 }

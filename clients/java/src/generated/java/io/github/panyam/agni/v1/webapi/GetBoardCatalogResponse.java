@@ -29,7 +29,8 @@ private static final long serialVersionUID = 0L;
   }
   private GetBoardCatalogResponse() {
     boardLayers_ = java.util.Collections.emptyList();
-    layersKey_ = "";
+    geometryKey_ = "";
+    keysKey_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -111,51 +112,98 @@ private static final long serialVersionUID = 0L;
     return boardLayers_.get(index);
   }
 
-  public static final int LAYERS_KEY_FIELD_NUMBER = 2;
+  public static final int GEOMETRY_KEY_FIELD_NUMBER = 3;
   @SuppressWarnings("serial")
-  private volatile java.lang.Object layersKey_ = "";
+  private volatile java.lang.Object geometryKey_ = "";
   /**
    * <pre>
-   * layers_key names the content of the board's packed layers: a SHA-256 of their bytes, in hex.
-   * The same board packed by the same build has the same key on any server and in the browser
-   * engine, and an edited board has another.
+   * geometry_key names the content of the board's packed geometry and labels: a SHA-256 of their
+   * bytes, in hex. The same board file packed by the same build has the same key on any server, in
+   * the browser engine, and under any schematic.
    * </pre>
    *
-   * <code>string layers_key = 2 [json_name = "layersKey"];</code>
-   * @return The layersKey.
+   * <code>string geometry_key = 3 [json_name = "geometryKey"];</code>
+   * @return The geometryKey.
    */
   @java.lang.Override
-  public java.lang.String getLayersKey() {
-    java.lang.Object ref = layersKey_;
+  public java.lang.String getGeometryKey() {
+    java.lang.Object ref = geometryKey_;
     if (ref instanceof java.lang.String) {
       return (java.lang.String) ref;
     } else {
       com.google.protobuf.ByteString bs = 
           (com.google.protobuf.ByteString) ref;
       java.lang.String s = bs.toStringUtf8();
-      layersKey_ = s;
+      geometryKey_ = s;
       return s;
     }
   }
   /**
    * <pre>
-   * layers_key names the content of the board's packed layers: a SHA-256 of their bytes, in hex.
-   * The same board packed by the same build has the same key on any server and in the browser
-   * engine, and an edited board has another.
+   * geometry_key names the content of the board's packed geometry and labels: a SHA-256 of their
+   * bytes, in hex. The same board file packed by the same build has the same key on any server, in
+   * the browser engine, and under any schematic.
    * </pre>
    *
-   * <code>string layers_key = 2 [json_name = "layersKey"];</code>
-   * @return The bytes for layersKey.
+   * <code>string geometry_key = 3 [json_name = "geometryKey"];</code>
+   * @return The bytes for geometryKey.
    */
   @java.lang.Override
   public com.google.protobuf.ByteString
-      getLayersKeyBytes() {
-    java.lang.Object ref = layersKey_;
+      getGeometryKeyBytes() {
+    java.lang.Object ref = geometryKey_;
     if (ref instanceof java.lang.String) {
       com.google.protobuf.ByteString b = 
           com.google.protobuf.ByteString.copyFromUtf8(
               (java.lang.String) ref);
-      layersKey_ = b;
+      geometryKey_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int KEYS_KEY_FIELD_NUMBER = 4;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object keysKey_ = "";
+  /**
+   * <pre>
+   * keys_key names the content of the board's keys joined with its schematic, and of its stack.
+   * </pre>
+   *
+   * <code>string keys_key = 4 [json_name = "keysKey"];</code>
+   * @return The keysKey.
+   */
+  @java.lang.Override
+  public java.lang.String getKeysKey() {
+    java.lang.Object ref = keysKey_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      keysKey_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * keys_key names the content of the board's keys joined with its schematic, and of its stack.
+   * </pre>
+   *
+   * <code>string keys_key = 4 [json_name = "keysKey"];</code>
+   * @return The bytes for keysKey.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getKeysKeyBytes() {
+    java.lang.Object ref = keysKey_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      keysKey_ = b;
       return b;
     } else {
       return (com.google.protobuf.ByteString) ref;
@@ -179,8 +227,11 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < boardLayers_.size(); i++) {
       output.writeMessage(1, boardLayers_.get(i));
     }
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(layersKey_)) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 2, layersKey_);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(geometryKey_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 3, geometryKey_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(keysKey_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 4, keysKey_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -195,8 +246,11 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(layersKey_)) {
-      size += com.google.protobuf.GeneratedMessage.computeStringSize(2, layersKey_);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(geometryKey_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(3, geometryKey_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(keysKey_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(4, keysKey_);
     }
     return size;
   }
@@ -224,8 +278,10 @@ private static final long serialVersionUID = 0L;
 
     if (!getBoardLayersList()
         .equals(other.getBoardLayersList())) return false;
-    if (!getLayersKey()
-        .equals(other.getLayersKey())) return false;
+    if (!getGeometryKey()
+        .equals(other.getGeometryKey())) return false;
+    if (!getKeysKey()
+        .equals(other.getKeysKey())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -241,8 +297,10 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + BOARD_LAYERS_FIELD_NUMBER;
       hash = (53 * hash) + getBoardLayersList().hashCode();
     }
-    hash = (37 * hash) + LAYERS_KEY_FIELD_NUMBER;
-    hash = (53 * hash) + getLayersKey().hashCode();
+    hash = (37 * hash) + GEOMETRY_KEY_FIELD_NUMBER;
+    hash = (53 * hash) + getGeometryKey().hashCode();
+    hash = (37 * hash) + KEYS_KEY_FIELD_NUMBER;
+    hash = (53 * hash) + getKeysKey().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -381,7 +439,8 @@ private static final long serialVersionUID = 0L;
         boardLayersBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000001);
-      layersKey_ = "";
+      geometryKey_ = "";
+      keysKey_ = "";
       return this;
     }
 
@@ -429,7 +488,10 @@ private static final long serialVersionUID = 0L;
     private void buildPartial0(io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse result) {
       int from_bitField0_ = bitField0_;
       if (((from_bitField0_ & 0x00000002) != 0)) {
-        result.layersKey_ = layersKey_;
+        result.geometryKey_ = geometryKey_;
+      }
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        result.keysKey_ = keysKey_;
       }
     }
 
@@ -471,9 +533,14 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
-      if (!other.getLayersKey().isEmpty()) {
-        layersKey_ = other.layersKey_;
+      if (!other.getGeometryKey().isEmpty()) {
+        geometryKey_ = other.geometryKey_;
         bitField0_ |= 0x00000002;
+        onChanged();
+      }
+      if (!other.getKeysKey().isEmpty()) {
+        keysKey_ = other.keysKey_;
+        bitField0_ |= 0x00000004;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -513,11 +580,16 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 10
-            case 18: {
-              layersKey_ = input.readStringRequireUtf8();
+            case 26: {
+              geometryKey_ = input.readStringRequireUtf8();
               bitField0_ |= 0x00000002;
               break;
-            } // case 18
+            } // case 26
+            case 34: {
+              keysKey_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000004;
+              break;
+            } // case 34
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -841,24 +913,24 @@ private static final long serialVersionUID = 0L;
       return boardLayersBuilder_;
     }
 
-    private java.lang.Object layersKey_ = "";
+    private java.lang.Object geometryKey_ = "";
     /**
      * <pre>
-     * layers_key names the content of the board's packed layers: a SHA-256 of their bytes, in hex.
-     * The same board packed by the same build has the same key on any server and in the browser
-     * engine, and an edited board has another.
+     * geometry_key names the content of the board's packed geometry and labels: a SHA-256 of their
+     * bytes, in hex. The same board file packed by the same build has the same key on any server, in
+     * the browser engine, and under any schematic.
      * </pre>
      *
-     * <code>string layers_key = 2 [json_name = "layersKey"];</code>
-     * @return The layersKey.
+     * <code>string geometry_key = 3 [json_name = "geometryKey"];</code>
+     * @return The geometryKey.
      */
-    public java.lang.String getLayersKey() {
-      java.lang.Object ref = layersKey_;
+    public java.lang.String getGeometryKey() {
+      java.lang.Object ref = geometryKey_;
       if (!(ref instanceof java.lang.String)) {
         com.google.protobuf.ByteString bs =
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        layersKey_ = s;
+        geometryKey_ = s;
         return s;
       } else {
         return (java.lang.String) ref;
@@ -866,22 +938,22 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layers_key names the content of the board's packed layers: a SHA-256 of their bytes, in hex.
-     * The same board packed by the same build has the same key on any server and in the browser
-     * engine, and an edited board has another.
+     * geometry_key names the content of the board's packed geometry and labels: a SHA-256 of their
+     * bytes, in hex. The same board file packed by the same build has the same key on any server, in
+     * the browser engine, and under any schematic.
      * </pre>
      *
-     * <code>string layers_key = 2 [json_name = "layersKey"];</code>
-     * @return The bytes for layersKey.
+     * <code>string geometry_key = 3 [json_name = "geometryKey"];</code>
+     * @return The bytes for geometryKey.
      */
     public com.google.protobuf.ByteString
-        getLayersKeyBytes() {
-      java.lang.Object ref = layersKey_;
+        getGeometryKeyBytes() {
+      java.lang.Object ref = geometryKey_;
       if (ref instanceof String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        layersKey_ = b;
+        geometryKey_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -889,56 +961,148 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layers_key names the content of the board's packed layers: a SHA-256 of their bytes, in hex.
-     * The same board packed by the same build has the same key on any server and in the browser
-     * engine, and an edited board has another.
+     * geometry_key names the content of the board's packed geometry and labels: a SHA-256 of their
+     * bytes, in hex. The same board file packed by the same build has the same key on any server, in
+     * the browser engine, and under any schematic.
      * </pre>
      *
-     * <code>string layers_key = 2 [json_name = "layersKey"];</code>
-     * @param value The layersKey to set.
+     * <code>string geometry_key = 3 [json_name = "geometryKey"];</code>
+     * @param value The geometryKey to set.
      * @return This builder for chaining.
      */
-    public Builder setLayersKey(
+    public Builder setGeometryKey(
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
-      layersKey_ = value;
+      geometryKey_ = value;
       bitField0_ |= 0x00000002;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * layers_key names the content of the board's packed layers: a SHA-256 of their bytes, in hex.
-     * The same board packed by the same build has the same key on any server and in the browser
-     * engine, and an edited board has another.
+     * geometry_key names the content of the board's packed geometry and labels: a SHA-256 of their
+     * bytes, in hex. The same board file packed by the same build has the same key on any server, in
+     * the browser engine, and under any schematic.
      * </pre>
      *
-     * <code>string layers_key = 2 [json_name = "layersKey"];</code>
+     * <code>string geometry_key = 3 [json_name = "geometryKey"];</code>
      * @return This builder for chaining.
      */
-    public Builder clearLayersKey() {
-      layersKey_ = getDefaultInstance().getLayersKey();
+    public Builder clearGeometryKey() {
+      geometryKey_ = getDefaultInstance().getGeometryKey();
       bitField0_ = (bitField0_ & ~0x00000002);
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * layers_key names the content of the board's packed layers: a SHA-256 of their bytes, in hex.
-     * The same board packed by the same build has the same key on any server and in the browser
-     * engine, and an edited board has another.
+     * geometry_key names the content of the board's packed geometry and labels: a SHA-256 of their
+     * bytes, in hex. The same board file packed by the same build has the same key on any server, in
+     * the browser engine, and under any schematic.
      * </pre>
      *
-     * <code>string layers_key = 2 [json_name = "layersKey"];</code>
-     * @param value The bytes for layersKey to set.
+     * <code>string geometry_key = 3 [json_name = "geometryKey"];</code>
+     * @param value The bytes for geometryKey to set.
      * @return This builder for chaining.
      */
-    public Builder setLayersKeyBytes(
+    public Builder setGeometryKeyBytes(
         com.google.protobuf.ByteString value) {
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
-      layersKey_ = value;
+      geometryKey_ = value;
       bitField0_ |= 0x00000002;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object keysKey_ = "";
+    /**
+     * <pre>
+     * keys_key names the content of the board's keys joined with its schematic, and of its stack.
+     * </pre>
+     *
+     * <code>string keys_key = 4 [json_name = "keysKey"];</code>
+     * @return The keysKey.
+     */
+    public java.lang.String getKeysKey() {
+      java.lang.Object ref = keysKey_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        keysKey_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * keys_key names the content of the board's keys joined with its schematic, and of its stack.
+     * </pre>
+     *
+     * <code>string keys_key = 4 [json_name = "keysKey"];</code>
+     * @return The bytes for keysKey.
+     */
+    public com.google.protobuf.ByteString
+        getKeysKeyBytes() {
+      java.lang.Object ref = keysKey_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        keysKey_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * keys_key names the content of the board's keys joined with its schematic, and of its stack.
+     * </pre>
+     *
+     * <code>string keys_key = 4 [json_name = "keysKey"];</code>
+     * @param value The keysKey to set.
+     * @return This builder for chaining.
+     */
+    public Builder setKeysKey(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      keysKey_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * keys_key names the content of the board's keys joined with its schematic, and of its stack.
+     * </pre>
+     *
+     * <code>string keys_key = 4 [json_name = "keysKey"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearKeysKey() {
+      keysKey_ = getDefaultInstance().getKeysKey();
+      bitField0_ = (bitField0_ & ~0x00000004);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * keys_key names the content of the board's keys joined with its schematic, and of its stack.
+     * </pre>
+     *
+     * <code>string keys_key = 4 [json_name = "keysKey"];</code>
+     * @param value The bytes for keysKey to set.
+     * @return This builder for chaining.
+     */
+    public Builder setKeysKeyBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      keysKey_ = value;
+      bitField0_ |= 0x00000004;
       onChanged();
       return this;
     }

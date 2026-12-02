@@ -12,23 +12,23 @@ public interface GetBoardLayersRequestOrBuilder extends
 
   /**
    * <pre>
-   * layers_key is GetBoardCatalog's key for the board.
+   * geometry_key is GetBoardCatalog's key for the board's geometry.
    * </pre>
    *
-   * <code>string layers_key = 1 [json_name = "layersKey"];</code>
-   * @return The layersKey.
+   * <code>string geometry_key = 1 [json_name = "geometryKey"];</code>
+   * @return The geometryKey.
    */
-  java.lang.String getLayersKey();
+  java.lang.String getGeometryKey();
   /**
    * <pre>
-   * layers_key is GetBoardCatalog's key for the board.
+   * geometry_key is GetBoardCatalog's key for the board's geometry.
    * </pre>
    *
-   * <code>string layers_key = 1 [json_name = "layersKey"];</code>
-   * @return The bytes for layersKey.
+   * <code>string geometry_key = 1 [json_name = "geometryKey"];</code>
+   * @return The bytes for geometryKey.
    */
   com.google.protobuf.ByteString
-      getLayersKeyBytes();
+      getGeometryKeyBytes();
 
   /**
    * <pre>
@@ -78,14 +78,4 @@ public interface GetBoardLayersRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getLayersBytes(int index);
-
-  /**
-   * <pre>
-   * stack adds the board's stack view, which the Layers panel and the stack view read.
-   * </pre>
-   *
-   * <code>bool stack = 3 [json_name = "stack"];</code>
-   * @return The stack.
-   */
-  boolean getStack();
 }
