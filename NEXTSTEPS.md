@@ -21,7 +21,9 @@ names on the copper included, and a step run over load 6 reads not judged (#2053
 2067 merged after that run, and it packs only ODB++ planes faster, so the exercise's numbers do not
 move. #2052 holds the find box's open decisions (fuzzy rules, patterns across sheets, Command-F),
 and #2040 the browser engine's start. Mission #2033 (onboarding, import from GitHub at import time
-only) is next in a second worktree, at #2036.
+only) is next in a second worktree, at #2036. PR 2069 closed #2031 for it, so a `postgres://` store
+signs in with an Entra ID token (`?azure_auth=entra`). panyam/goapplib#267 (waiting) holds a matching
+test in goapplib and oneauth.
 
 **Mission #1708 is paused** with all 52 tickets closed, the last in PRs 2042 and 2047. It aims at
 running agni check on a real board and trusting every verdict. Its exercise, `make exercise-checks` (#1712), holds Glasgow revC3's and
@@ -35,7 +37,7 @@ audited yet. `cmd/agni/CLAUDE.md` and `build/check-rule.md` cover the oracles an
 
 #1799 (enterprise) closed on 2026-11-23, and CI keeps running `make exercise-enterprise`,
 `exercise-enterprise-bundle` and `kind-up exercise-enterprise-helm`. `guide/deploying/` walks an
-admin through it, and nobody has followed it by hand on a fresh VM yet. v0.15.1 is the latest
+admin through it, and nobody has followed it by hand on a fresh VM yet. v0.15.5 is the latest
 release.
 
 - **agni is on goapplib v0.7.48, oneauth v0.3.28, servicekit v0.2.8 and ci-actions v0.1.5.**
