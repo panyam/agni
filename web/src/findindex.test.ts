@@ -91,6 +91,19 @@ describe("fuzzy find (agni issue 2052)", () => {
     expect(labels("usbc4")).not.toContain("/USB Debug, PD/USBC0_D_P");
   });
 
+  it("lists gap matches only when no name holds the query (agni issue 2074)", () => {
+    const entries = findEntries({
+      ...inventory(),
+      components: new Map([["J14", { refDes: "J14", value: { input: "" } }], ["J1", { refDes: "J1", value: { input: "" } }]]) as never,
+      pinsOf: new Map([
+        ["J14", [{ pin: "1", name: "", net: "GND" }]],
+        ["J1", [{ pin: "A14", name: "", net: "GND" }, { pin: "4", name: "", net: "GND" }]],
+      ]),
+    });
+    expect(find(entries, "j14").matches.map((m) => m.label)).toEqual(["J14", "J14.1"]);
+    expect(find(entries, "j1a14").matches.map((m) => m.label)).toEqual(["J1.A14"]);
+  });
+
   it("matches a pattern as before", () => {
     expect(score("*usbc*_d*", "/USB Hub/USBC4_D+")).toBe(0);
     expect(score("u1", "U12")).toBe(1);
