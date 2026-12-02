@@ -495,7 +495,6 @@ describe("the checks table's severity marks", () => {
   it("paints a defect's dot and an undecided row's mark, and does not paint them the same", async () => {
     await withPage(browser, async (page) => {
       await openViewer(page, "conformance", "reverse-blocking.undecided.kicad_sch");
-      await page.getByText("Checks", { exact: true }).first().click();
       await showPanel(page, "checks");
       await page.click(".checks-run");
       await page.waitForSelector(".check-row", { timeout: 60_000 });
