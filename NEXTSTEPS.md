@@ -16,10 +16,10 @@ Last pruned 2026-12-02, at `b056dcec`.
 **Mission #2032 is active** (2026-12-01), to find anything on a board by typing and measure it, as
 fast as the board's own tool. Its exercise, `make exercise-board-analysis WAIT_IDLE=1`, last ran on
 2026-12-02 at `5c3a9857`: every judged step passes on Jetson in both engines, and a step run over
-load 6 reads not judged (#2053). The measure tool reads the copper under its cursor (PR 2055), and
-the exercise holds a trace's width to the board file. Next is #2028 (net length, skew, delay), then
-#2029 (net names on the copper) and #2030. #2056 gives board views beside the canvas the same
-readout. #2052 holds the find box's open decisions (fuzzy rules, patterns across sheets, Command-F),
+load 6 reads not judged (#2053). The measure tool reads the copper under its cursor, on the canvas
+(PR 2055) and in each board view beside it (PR 2062), and the exercise holds a trace's width to the
+board file. #2028 (net length, skew, delay), #2029 (net names on the copper) and #2030 are in
+progress in other sessions. #2052 holds the find box's open decisions (fuzzy rules, patterns across sheets, Command-F),
 and #2040 the browser engine's start. Mission #2033 (onboarding, import from GitHub at import time
 only) is next in a second worktree, at #2036.
 
