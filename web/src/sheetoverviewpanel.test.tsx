@@ -220,6 +220,25 @@ describe("the Board tile's layers", () => {
     expect(summary.textContent).toContain("the file states a board thickness of 1.6 mm");
   });
 
+  // agni issue 2030
+  it("marks each value the stackup table beside the board supplied, and shows each dielectric's er", () => {
+    const { el, view, tiles } = mountLayers();
+    const boardStack = {
+      rows: [
+        { name: "F.SilkS", kind: "silk", layer: "F.SilkS", thickness: "0.01 mm", material: "", supplied: ["thickness"] },
+        { name: "dielectric 1", kind: "dielectric", layer: "", thickness: "0.12 mm", material: "PR2116", epsilonR: 4.1, supplied: [] },
+        { name: "dielectric 3", kind: "dielectric", layer: "", thickness: "0.2 mm", material: "PR2116", epsilonR: 4.1, supplied: ["material", "epsilon_r"] },
+      ],
+      summary: "",
+      disagrees: false,
+    } as unknown as OverviewState["boardStack"];
+    view.setState(state({ tiles, activeId: "board", boardLayers: rows, boardStack, hiddenLayers: [] }));
+    const marks = [...el.querySelectorAll<HTMLElement>("[data-stack-supplied]")].map((m) => `${m.closest("tr")?.querySelector(".board-stack-name")?.textContent} ${m.dataset.stackSupplied}`);
+    expect(marks).toEqual(["F.SilkS thickness", "dielectric 3 material", "dielectric 3 epsilon_r"]);
+    expect([...el.querySelectorAll<HTMLElement>("[data-stack-er]")].map((n) => n.dataset.stackEr)).toEqual(["", "4.1", "4.1"]);
+    expect(el.querySelector(".board-stack-supplied-note")?.textContent).toContain("stackup table beside the board");
+  });
+
   it("lists no layers while a schematic sheet is shown", () => {
     const { el, view, tiles } = mountLayers();
     view.setState(state({ tiles, activeId: "s1", boardLayers: rows, hiddenLayers: [] }));

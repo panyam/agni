@@ -73,9 +73,14 @@ B.Cu          copper      0.035 mm
 The file states a board thickness of 1.711 mm. The layers sum to 1.711 mm.
 ```
 
+A stackup table saved beside the board as `<board file>.stackup.csv` fills the values the file
+leaves out. Each supplied value prints with a `*`, and a line under the table names the file.
+[Seeing the board's layer stack](../board-stack/#fill-in-what-the-file-leaves-out) says how to write
+one. `--format csv` writes the stack as that table, with its gaps empty.
+
 | flag | what it does |
 |---|---|
-| `--format <fmt>` | `text` (the table above, the default) or `json`, the board geometry's `Stackup` message |
+| `--format <fmt>` | `text` (the table above, the default), `json`, the board geometry's `Stackup` message, or `csv`, the stack as a stackup table to fill in |
 
 
 ### `board <design>`

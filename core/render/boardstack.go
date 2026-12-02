@@ -22,7 +22,8 @@ func BoardStack(b *geom.BoardGeometry, opts ...Option) *geom.BoardStackView {
 	v := &geom.BoardStackView{UnitsPerMm: 1e6 / float64(unit)}
 	for _, l := range s.GetLayers() {
 		row := &geom.BoardStackRow{Name: l.GetName(), Kind: l.GetKind(), Layer: l.GetLayer(),
-			Thickness: thicknessText(l, unit), Material: l.GetMaterial(), Color: stackColor(style, copperColor, l)}
+			Thickness: thicknessText(l, unit), Material: l.GetMaterial(), Color: stackColor(style, copperColor, l),
+			Supplied: l.GetSupplied(), EpsilonR: l.EpsilonR, LossTangent: l.LossTangent}
 		drawn, defaulted := TypicalMm[l.GetKind()], true
 		if l.Thickness != nil {
 			mm := float64(l.GetThickness()*unit) / 1e6

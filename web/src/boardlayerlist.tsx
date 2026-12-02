@@ -78,8 +78,10 @@ export function BoardLayerList(props: {
 
 // BoardStackTable is the board's physical stack, top to bottom, then how the layers compare with
 // the board thickness the file states. A row the file gives no thickness also says the typical
-// thickness the stack view draws it at (agni issue 1593).
+// thickness the stack view draws it at (agni issue 1593). A value a stackup table beside the board
+// supplied is marked *, and a line under the table says where it came from (agni issue 2030).
 function BoardStackTable(props: { stack: BoardStackView }) {
+  const anySupplied = () => props.stack.rows.some((r) => (r.supplied ?? []).length > 0);
   return (
     <div class="board-stack" data-board-stack>
       <div class="board-stack-title">Stack</div>
@@ -87,10 +89,11 @@ function BoardStackTable(props: { stack: BoardStackView }) {
         <tbody>
           <For each={props.stack.rows}>
             {(r) => (
-              <tr data-kind={r.kind}>
+              <tr data-kind={r.kind} data-supplied={(r.supplied ?? []).join(" ")}>
                 <td class="board-stack-name">{r.name}</td>
                 <td class="board-stack-thickness" data-stack-thickness={r.thickness}>
                   {r.thickness}
+                  <SuppliedMark row={r} field="thickness" />
                   <Show when={r.thicknessDefaulted}>
                     <span
                       class="board-stack-default"
@@ -101,18 +104,44 @@ function BoardStackTable(props: { stack: BoardStackView }) {
                     </span>
                   </Show>
                 </td>
-                <td class="board-stack-material">{r.material}</td>
+                <td class="board-stack-material">
+                  {r.material}
+                  <Show when={r.material}>
+                    <SuppliedMark row={r} field="material" />
+                  </Show>
+                </td>
+                <td class="board-stack-er" data-stack-er={r.epsilonR ?? ""}>
+                  <Show when={r.epsilonR !== undefined}>
+                    εr {r.epsilonR}
+                    <SuppliedMark row={r} field="epsilon_r" />
+                  </Show>
+                </td>
               </tr>
             )}
           </For>
         </tbody>
       </table>
+      <Show when={anySupplied()}>
+        <div class="board-stack-supplied-note">* from the stackup table beside the board, since its file left the value empty</div>
+      </Show>
       <Show when={props.stack.summary}>
         <div class="board-stack-summary" data-disagrees={String(props.stack.disagrees)}>
           {props.stack.summary}
         </div>
       </Show>
     </div>
+  );
+}
+
+// SuppliedMark is the * after a value a stackup table supplied, for a row the table supplied whole
+// or for the one field.
+function SuppliedMark(props: { row: BoardStackView["rows"][number]; field: string }) {
+  return (
+    <Show when={(props.row.supplied ?? []).some((f) => f === props.field || f === "row")}>
+      <span class="board-stack-supplied" data-stack-supplied={props.field} title="from the stackup table beside the board">
+        *
+      </span>
+    </Show>
   );
 }
 

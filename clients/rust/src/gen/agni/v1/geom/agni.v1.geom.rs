@@ -887,6 +887,8 @@ pub struct BoardLayer {
 /// board to the bottom. thickness is the board's total as the file states it, in unit_nm units,
 /// and is unset when the file states none. A reader never computes a total from the layers, and
 /// never fills a value the file does not give. A consumer that needs a default applies it itself.
+/// The one exception is a stackup table supplied beside the board file, `<board>.stackup.csv`. It
+/// fills values the file left empty, and each row's supplied field names them (agni issue 2030).
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Stackup {
     #[prost(message, repeated, tag="1")]
@@ -920,6 +922,12 @@ pub struct StackLayer {
     pub epsilon_r: ::core::option::Option<f64>,
     #[prost(double, optional, tag="8")]
     pub loss_tangent: ::core::option::Option<f64>,
+    /// supplied names the values a supplied stackup table filled because the file left them empty
+    /// (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+    /// "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+    /// means every value is the file's. stackup.Supply fills it.
+    #[prost(string, repeated, tag="9")]
+    pub supplied: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// BoardOutline is the board edge, as the closed or to-be-closed paths of the outline layer.
 /// Paths are as authored. Sources commonly draw the edge as disconnected lines and arcs. So a
@@ -1825,6 +1833,16 @@ pub struct BoardStackRow {
     pub bottom_mm: f64,
     #[prost(bool, tag="10")]
     pub thickness_defaulted: bool,
+    /// supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+    /// can mark them (agni issue 2030).
+    #[prost(string, repeated, tag="11")]
+    pub supplied: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// epsilon_r and loss_tangent are the row's dielectric values, unset where neither the file nor a
+    /// supplied table gives one.
+    #[prost(double, optional, tag="12")]
+    pub epsilon_r: ::core::option::Option<f64>,
+    #[prost(double, optional, tag="13")]
+    pub loss_tangent: ::core::option::Option<f64>,
 }
 /// BoardFeature is one copper feature of a board, as the measuring tool reads it (agni issue 2027): a
 /// track, an arc, a pad, a via or a pour. It comes from the board file alone, so it travels with a

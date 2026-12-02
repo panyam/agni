@@ -115,3 +115,34 @@ Each layer draws as thick as the board's file says. A layer with no thickness dr
 value for its kind, 0.035 mm for copper and 0.1 mm for a dielectric. The **Stack** table under the
 **Layers** list says so on that row, as "(drawn at 0.1 mm)". Silkscreen and paste draw on the
 surface, since KiCad gives them no thickness and a board's stated thickness leaves them out.
+
+## Fill in what the file leaves out
+
+Say a board file gives every layer's thickness but no dielectric constant for the bottom prepreg.
+The **Stack** table shows that row with no εr. The lengths table then leaves the delay blank for any
+net routed on B.Cu, since the estimate needs the εr of the dielectric next to it. The fab house's
+stackup sheet usually has the value (agni issue 2030).
+
+Write the board's stack out as a table, fill in the gaps, and save it beside the board:
+
+```bash
+agni stackup examples/cross-probe-project/boards/jetson-cut --format csv > jetson-cut.kicad_pcb.stackup.csv
+```
+
+The table has one row per layer, with the columns `layer`, `kind`, `thickness_mm`, `material`,
+`type`, `epsilon_r` and `loss_tangent`. The cells the file leaves out come out empty. Fill them
+from the fab's sheet in a spreadsheet, and save the file next to the board as
+`<board file>.stackup.csv`. For an ODB++ job in an archive the table goes beside the archive, as
+`job.odb.7z.stackup.csv`, and for an unpacked job beside the job's folder.
+
+Every read of the board picks the table up, on the command line, on a server and in the browser
+engine. A value the file states stays as the file states it. The table fills only the empty
+cells. `agni stackup` marks each value the table supplied with `*`, and says on its own line when
+the table gives a different value from the file. The **Stack** table marks the same values, and
+shows each dielectric's εr. The lengths table's delays use the filled stack.
+
+A row finds its layer by the name in the stack's first column. KiCad names the sublayers of one
+dielectric alike, as two rows called `dielectric 1`, so rows sharing a name fill the stack's rows of
+that name in order. A row naming a layer the stack lacks, or giving a layer a different kind, fails
+the read with its line number. A board whose file states no stack takes the table as its whole
+stack, and then each row needs its kind.

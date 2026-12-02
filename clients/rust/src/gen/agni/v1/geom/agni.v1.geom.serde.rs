@@ -2605,6 +2605,15 @@ impl serde::Serialize for BoardStackRow {
         if self.thickness_defaulted {
             len += 1;
         }
+        if !self.supplied.is_empty() {
+            len += 1;
+        }
+        if self.epsilon_r.is_some() {
+            len += 1;
+        }
+        if self.loss_tangent.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.BoardStackRow", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -2636,6 +2645,15 @@ impl serde::Serialize for BoardStackRow {
         if self.thickness_defaulted {
             struct_ser.serialize_field("thicknessDefaulted", &self.thickness_defaulted)?;
         }
+        if !self.supplied.is_empty() {
+            struct_ser.serialize_field("supplied", &self.supplied)?;
+        }
+        if let Some(v) = self.epsilon_r.as_ref() {
+            struct_ser.serialize_field("epsilonR", v)?;
+        }
+        if let Some(v) = self.loss_tangent.as_ref() {
+            struct_ser.serialize_field("lossTangent", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -2660,6 +2678,11 @@ impl<'de> serde::Deserialize<'de> for BoardStackRow {
             "bottomMm",
             "thickness_defaulted",
             "thicknessDefaulted",
+            "supplied",
+            "epsilon_r",
+            "epsilonR",
+            "loss_tangent",
+            "lossTangent",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -2674,6 +2697,9 @@ impl<'de> serde::Deserialize<'de> for BoardStackRow {
             TopMm,
             BottomMm,
             ThicknessDefaulted,
+            Supplied,
+            EpsilonR,
+            LossTangent,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -2705,6 +2731,9 @@ impl<'de> serde::Deserialize<'de> for BoardStackRow {
                             "topMm" | "top_mm" => Ok(GeneratedField::TopMm),
                             "bottomMm" | "bottom_mm" => Ok(GeneratedField::BottomMm),
                             "thicknessDefaulted" | "thickness_defaulted" => Ok(GeneratedField::ThicknessDefaulted),
+                            "supplied" => Ok(GeneratedField::Supplied),
+                            "epsilonR" | "epsilon_r" => Ok(GeneratedField::EpsilonR),
+                            "lossTangent" | "loss_tangent" => Ok(GeneratedField::LossTangent),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -2734,6 +2763,9 @@ impl<'de> serde::Deserialize<'de> for BoardStackRow {
                 let mut top_mm__ = None;
                 let mut bottom_mm__ = None;
                 let mut thickness_defaulted__ = None;
+                let mut supplied__ = None;
+                let mut epsilon_r__ = None;
+                let mut loss_tangent__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -2802,6 +2834,28 @@ impl<'de> serde::Deserialize<'de> for BoardStackRow {
                             }
                             thickness_defaulted__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Supplied => {
+                            if supplied__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("supplied"));
+                            }
+                            supplied__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::EpsilonR => {
+                            if epsilon_r__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("epsilonR"));
+                            }
+                            epsilon_r__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::LossTangent => {
+                            if loss_tangent__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("lossTangent"));
+                            }
+                            loss_tangent__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
                     }
                 }
                 Ok(BoardStackRow {
@@ -2815,6 +2869,9 @@ impl<'de> serde::Deserialize<'de> for BoardStackRow {
                     top_mm: top_mm__.unwrap_or_default(),
                     bottom_mm: bottom_mm__.unwrap_or_default(),
                     thickness_defaulted: thickness_defaulted__.unwrap_or_default(),
+                    supplied: supplied__.unwrap_or_default(),
+                    epsilon_r: epsilon_r__,
+                    loss_tangent: loss_tangent__,
                 })
             }
         }
@@ -9629,6 +9686,9 @@ impl serde::Serialize for StackLayer {
         if self.loss_tangent.is_some() {
             len += 1;
         }
+        if !self.supplied.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.StackLayer", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -9656,6 +9716,9 @@ impl serde::Serialize for StackLayer {
         if let Some(v) = self.loss_tangent.as_ref() {
             struct_ser.serialize_field("lossTangent", v)?;
         }
+        if !self.supplied.is_empty() {
+            struct_ser.serialize_field("supplied", &self.supplied)?;
+        }
         struct_ser.end()
     }
 }
@@ -9677,6 +9740,7 @@ impl<'de> serde::Deserialize<'de> for StackLayer {
             "epsilonR",
             "loss_tangent",
             "lossTangent",
+            "supplied",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -9689,6 +9753,7 @@ impl<'de> serde::Deserialize<'de> for StackLayer {
             DielectricType,
             EpsilonR,
             LossTangent,
+            Supplied,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -9718,6 +9783,7 @@ impl<'de> serde::Deserialize<'de> for StackLayer {
                             "dielectricType" | "dielectric_type" => Ok(GeneratedField::DielectricType),
                             "epsilonR" | "epsilon_r" => Ok(GeneratedField::EpsilonR),
                             "lossTangent" | "loss_tangent" => Ok(GeneratedField::LossTangent),
+                            "supplied" => Ok(GeneratedField::Supplied),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -9745,6 +9811,7 @@ impl<'de> serde::Deserialize<'de> for StackLayer {
                 let mut dielectric_type__ = None;
                 let mut epsilon_r__ = None;
                 let mut loss_tangent__ = None;
+                let mut supplied__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -9801,6 +9868,12 @@ impl<'de> serde::Deserialize<'de> for StackLayer {
                                 map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
                             ;
                         }
+                        GeneratedField::Supplied => {
+                            if supplied__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("supplied"));
+                            }
+                            supplied__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(StackLayer {
@@ -9812,6 +9885,7 @@ impl<'de> serde::Deserialize<'de> for StackLayer {
                     dielectric_type: dielectric_type__.unwrap_or_default(),
                     epsilon_r: epsilon_r__,
                     loss_tangent: loss_tangent__,
+                    supplied: supplied__.unwrap_or_default(),
                 })
             }
         }

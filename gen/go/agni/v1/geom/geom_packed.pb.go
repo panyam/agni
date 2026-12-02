@@ -1940,8 +1940,15 @@ type BoardStackRow struct {
 	TopMm              float64 `protobuf:"fixed64,8,opt,name=top_mm,json=topMm,proto3" json:"top_mm,omitempty"`
 	BottomMm           float64 `protobuf:"fixed64,9,opt,name=bottom_mm,json=bottomMm,proto3" json:"bottom_mm,omitempty"`
 	ThicknessDefaulted bool    `protobuf:"varint,10,opt,name=thickness_defaulted,json=thicknessDefaulted,proto3" json:"thickness_defaulted,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+	// can mark them (agni issue 2030).
+	Supplied []string `protobuf:"bytes,11,rep,name=supplied,proto3" json:"supplied,omitempty"`
+	// epsilon_r and loss_tangent are the row's dielectric values, unset where neither the file nor a
+	// supplied table gives one.
+	EpsilonR      *float64 `protobuf:"fixed64,12,opt,name=epsilon_r,json=epsilonR,proto3,oneof" json:"epsilon_r,omitempty"`
+	LossTangent   *float64 `protobuf:"fixed64,13,opt,name=loss_tangent,json=lossTangent,proto3,oneof" json:"loss_tangent,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *BoardStackRow) Reset() {
@@ -2042,6 +2049,27 @@ func (x *BoardStackRow) GetThicknessDefaulted() bool {
 		return x.ThicknessDefaulted
 	}
 	return false
+}
+
+func (x *BoardStackRow) GetSupplied() []string {
+	if x != nil {
+		return x.Supplied
+	}
+	return nil
+}
+
+func (x *BoardStackRow) GetEpsilonR() float64 {
+	if x != nil && x.EpsilonR != nil {
+		return *x.EpsilonR
+	}
+	return 0
+}
+
+func (x *BoardStackRow) GetLossTangent() float64 {
+	if x != nil && x.LossTangent != nil {
+		return *x.LossTangent
+	}
+	return 0
 }
 
 // BoardFeature is one copper feature of a board, as the measuring tool reads it (agni issue 2027): a
@@ -2582,7 +2610,7 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\tbottom_mm\x18\a \x01(\x01H\x01R\bbottomMm\x88\x01\x01B\t\n" +
 	"\a_top_mmB\f\n" +
 	"\n" +
-	"_bottom_mm\"\xbb\x02\n" +
+	"_bottom_mm\"\xc0\x03\n" +
 	"\rBoardStackRow\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x14\n" +
@@ -2594,8 +2622,14 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\x06top_mm\x18\b \x01(\x01R\x05topMm\x12\x1b\n" +
 	"\tbottom_mm\x18\t \x01(\x01R\bbottomMm\x12/\n" +
 	"\x13thickness_defaulted\x18\n" +
-	" \x01(\bR\x12thicknessDefaultedB\x0f\n" +
-	"\r_thickness_mm\"\xca\x05\n" +
+	" \x01(\bR\x12thicknessDefaulted\x12\x1a\n" +
+	"\bsupplied\x18\v \x03(\tR\bsupplied\x12 \n" +
+	"\tepsilon_r\x18\f \x01(\x01H\x01R\bepsilonR\x88\x01\x01\x12&\n" +
+	"\floss_tangent\x18\r \x01(\x01H\x02R\vlossTangent\x88\x01\x01B\x0f\n" +
+	"\r_thickness_mmB\f\n" +
+	"\n" +
+	"_epsilon_rB\x0f\n" +
+	"\r_loss_tangent\"\xca\x05\n" +
 	"\fBoardFeature\x123\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1f.agni.v1.geom.BoardFeature.KindR\x04kind\x12\x14\n" +
 	"\x05layer\x18\x02 \x01(\tR\x05layer\x12\x10\n" +

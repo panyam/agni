@@ -48,3 +48,22 @@ func TestLengthsReportsAPatternThatNamesNothing(t *testing.T) {
 		t.Errorf("err = %v, want no net matches NOPE", err)
 	}
 }
+
+// BOTTOM's dielectric has no er in the file, so its delay is blank until a stackup table beside the
+// board supplies one (agni issue 2030).
+func TestLengthsDelayUsesTheSuppliedStack(t *testing.T) {
+	bare, err := runLengths(t, "--format", "csv", "--net", "BOTTOM", stackupBoardWithTable(t, ""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasSuffix(strings.TrimSpace(bare), ",,") {
+		t.Fatalf("BOTTOM with no table = %q, want no skew and no delay", bare)
+	}
+	filled, err := runLengths(t, "--format", "csv", "--net", "BOTTOM", stackupBoardWithTable(t, "layer,epsilon_r\ndielectric 3,4.1\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "BOTTOM,30.000,0,B.Cu 30.000,,BOTTOM,30.000,0,,178.8\n"; !strings.HasSuffix(filled, want) {
+		t.Errorf("BOTTOM with a table = %q, want it ending %q", filled, want)
+	}
+}

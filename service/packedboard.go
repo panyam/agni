@@ -22,8 +22,9 @@ import (
 // board's layers one at a time, with their runs (agni 2010). Version 8 marked the rows a viewer
 // opens hidden, and kept every layer's chunk in one entry (agni issue 2016). Version 9 added the
 // entry's layers_key (agni issue 2044). Version 10 split the layers into the board as read and its
-// keys joined with the schematic (agni issue 2048).
-const packedBoardVersion = "10"
+// keys joined with the schematic (agni issue 2048). Version 11 added each stack row's supplied
+// values, epsilon_r and loss tangent (agni issue 2030).
+const packedBoardVersion = "11"
 
 var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.GetSheetResponse{} }}
 

@@ -44,6 +44,8 @@ private static final long serialVersionUID = 0L;
     layer_ = "";
     material_ = "";
     dielectricType_ = "";
+    supplied_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -317,6 +319,71 @@ private static final long serialVersionUID = 0L;
     return lossTangent_;
   }
 
+  public static final int SUPPLIED_FIELD_NUMBER = 9;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList supplied_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * supplied names the values a supplied stackup table filled because the file left them empty
+   * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+   * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+   * means every value is the file's. stackup.Supply fills it.
+   * </pre>
+   *
+   * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+   * @return A list containing the supplied.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getSuppliedList() {
+    return supplied_;
+  }
+  /**
+   * <pre>
+   * supplied names the values a supplied stackup table filled because the file left them empty
+   * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+   * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+   * means every value is the file's. stackup.Supply fills it.
+   * </pre>
+   *
+   * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+   * @return The count of supplied.
+   */
+  public int getSuppliedCount() {
+    return supplied_.size();
+  }
+  /**
+   * <pre>
+   * supplied names the values a supplied stackup table filled because the file left them empty
+   * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+   * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+   * means every value is the file's. stackup.Supply fills it.
+   * </pre>
+   *
+   * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+   * @param index The index of the element to return.
+   * @return The supplied at the given index.
+   */
+  public java.lang.String getSupplied(int index) {
+    return supplied_.get(index);
+  }
+  /**
+   * <pre>
+   * supplied names the values a supplied stackup table filled because the file left them empty
+   * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+   * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+   * means every value is the file's. stackup.Supply fills it.
+   * </pre>
+   *
+   * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the supplied at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getSuppliedBytes(int index) {
+    return supplied_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -355,6 +422,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000004) != 0)) {
       output.writeDouble(8, lossTangent_);
     }
+    for (int i = 0; i < supplied_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 9, supplied_.getRaw(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -385,6 +455,14 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000004) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeDoubleSize(8, lossTangent_);
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < supplied_.size(); i++) {
+        dataSize += computeStringSizeNoTag(supplied_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getSuppliedList().size();
     }
     return size;
   }
@@ -437,6 +515,8 @@ private static final long serialVersionUID = 0L;
           != java.lang.Double.doubleToLongBits(
               other.getLossTangent())) return false;
     }
+    if (!getSuppliedList()
+        .equals(other.getSuppliedList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -472,6 +552,10 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + LOSS_TANGENT_FIELD_NUMBER;
       hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
           java.lang.Double.doubleToLongBits(getLossTangent()));
+    }
+    if (getSuppliedCount() > 0) {
+      hash = (37 * hash) + SUPPLIED_FIELD_NUMBER;
+      hash = (53 * hash) + getSuppliedList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -623,6 +707,8 @@ private static final long serialVersionUID = 0L;
       dielectricType_ = "";
       epsilonR_ = 0D;
       lossTangent_ = 0D;
+      supplied_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -684,6 +770,10 @@ private static final long serialVersionUID = 0L;
         result.lossTangent_ = lossTangent_;
         to_bitField0_ |= 0x00000004;
       }
+      if (((from_bitField0_ & 0x00000100) != 0)) {
+        supplied_.makeImmutable();
+        result.supplied_ = supplied_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -732,6 +822,16 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasLossTangent()) {
         setLossTangent(other.getLossTangent());
+      }
+      if (!other.supplied_.isEmpty()) {
+        if (supplied_.isEmpty()) {
+          supplied_ = other.supplied_;
+          bitField0_ |= 0x00000100;
+        } else {
+          ensureSuppliedIsMutable();
+          supplied_.addAll(other.supplied_);
+        }
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -797,6 +897,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000080;
               break;
             } // case 65
+            case 74: {
+              ensureSuppliedIsMutable();
+              supplied_.add(input.readStringRequireUtf8());
+              break;
+            } // case 74
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1290,6 +1395,180 @@ private static final long serialVersionUID = 0L;
     public Builder clearLossTangent() {
       bitField0_ = (bitField0_ & ~0x00000080);
       lossTangent_ = 0D;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList supplied_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureSuppliedIsMutable() {
+      if (!supplied_.isModifiable()) {
+        supplied_ = new com.google.protobuf.LazyStringArrayList(supplied_);
+      }
+      bitField0_ |= 0x00000100;
+    }
+    /**
+     * <pre>
+     * supplied names the values a supplied stackup table filled because the file left them empty
+     * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+     * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+     * means every value is the file's. stackup.Supply fills it.
+     * </pre>
+     *
+     * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+     * @return A list containing the supplied.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getSuppliedList() {
+      supplied_.makeImmutable();
+      return supplied_;
+    }
+    /**
+     * <pre>
+     * supplied names the values a supplied stackup table filled because the file left them empty
+     * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+     * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+     * means every value is the file's. stackup.Supply fills it.
+     * </pre>
+     *
+     * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+     * @return The count of supplied.
+     */
+    public int getSuppliedCount() {
+      return supplied_.size();
+    }
+    /**
+     * <pre>
+     * supplied names the values a supplied stackup table filled because the file left them empty
+     * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+     * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+     * means every value is the file's. stackup.Supply fills it.
+     * </pre>
+     *
+     * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+     * @param index The index of the element to return.
+     * @return The supplied at the given index.
+     */
+    public java.lang.String getSupplied(int index) {
+      return supplied_.get(index);
+    }
+    /**
+     * <pre>
+     * supplied names the values a supplied stackup table filled because the file left them empty
+     * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+     * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+     * means every value is the file's. stackup.Supply fills it.
+     * </pre>
+     *
+     * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the supplied at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getSuppliedBytes(int index) {
+      return supplied_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * supplied names the values a supplied stackup table filled because the file left them empty
+     * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+     * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+     * means every value is the file's. stackup.Supply fills it.
+     * </pre>
+     *
+     * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+     * @param index The index to set the value at.
+     * @param value The supplied to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSupplied(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureSuppliedIsMutable();
+      supplied_.set(index, value);
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * supplied names the values a supplied stackup table filled because the file left them empty
+     * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+     * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+     * means every value is the file's. stackup.Supply fills it.
+     * </pre>
+     *
+     * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+     * @param value The supplied to add.
+     * @return This builder for chaining.
+     */
+    public Builder addSupplied(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureSuppliedIsMutable();
+      supplied_.add(value);
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * supplied names the values a supplied stackup table filled because the file left them empty
+     * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+     * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+     * means every value is the file's. stackup.Supply fills it.
+     * </pre>
+     *
+     * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+     * @param values The supplied to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllSupplied(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureSuppliedIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, supplied_);
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * supplied names the values a supplied stackup table filled because the file left them empty
+     * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+     * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+     * means every value is the file's. stackup.Supply fills it.
+     * </pre>
+     *
+     * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearSupplied() {
+      supplied_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000100);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * supplied names the values a supplied stackup table filled because the file left them empty
+     * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+     * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+     * means every value is the file's. stackup.Supply fills it.
+     * </pre>
+     *
+     * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+     * @param value The bytes of the supplied to add.
+     * @return This builder for chaining.
+     */
+    public Builder addSuppliedBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureSuppliedIsMutable();
+      supplied_.add(value);
+      bitField0_ |= 0x00000100;
       onChanged();
       return this;
     }
