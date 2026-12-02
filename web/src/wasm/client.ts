@@ -15,8 +15,13 @@
 // a worker of its own that ends once it has answered, so no long-lived worker keeps the peak memory
 // of the board's parse. The jobs worker restores the parsed board from the shared store. Jobs
 // requests wait while a prepare is under way, so the two never parse one board side by side.
+//
+// The jobs worker starts once the page has drawn its first sheet, or when the first jobs request
+// comes, whichever is sooner (agni issue 2040). Before, it started beside the serve worker, and the
+// two compiled and started agni.wasm at the same time while the reader waited for the first draw.
 import { requestJson } from "../wirecodec.js";
-import { startLane, startWorker, workerFetch, workerMemory, workerStats, addFiles, type Files, type Lane, type WorkerStats } from "@panyam/tsappkit/wasmhost";
+import { SHEET_DRAWN } from "../drawmark.js";
+import { compileWasm, startLane, startWorker, workerFetch, workerMemory, workerStats, addFiles, type Files, type Lane, type WorkerStats } from "@panyam/tsappkit/wasmhost";
 
 export type { Files, WorkerStats };
 
@@ -129,9 +134,13 @@ export interface EngineOptions {
   onServeStats?: (stats: WorkerStats, replaced: boolean) => void;
 }
 
-// startEngine starts the lanes and resolves once each has loaded, or rejects with why one could not.
+// startEngine starts the serve lane and resolves once it has loaded, or rejects with why it could not.
+// The jobs lane starts after the first draw or on its first request, as deferredLane says.
 export async function startEngine(assets: EngineAssets, opts: EngineOptions = {}): Promise<WasmEngine> {
-  const start = { ...assets, ns: namespace };
+  // The page compiles agni.wasm once and hands the module to every worker it starts, the serve and
+  // jobs lanes, each prepare worker and any replacement after an abort (agni issue 2078). Each
+  // worker fetched and compiled the 55 MB module on its own before.
+  const start = { ...assets, wasm: compileWasm(assets.wasm), ns: namespace };
   const kept = new Map<string, Files>(); // mount -> path -> bytes, the page's own copy
   const keptIn = new WeakMap<object, Map<string, Set<string>>>(); // worker -> mount -> paths it was given
 
@@ -179,7 +188,17 @@ export async function startEngine(assets: EngineAssets, opts: EngineOptions = {}
           },
     ),
   );
-  const jobs = opts.oneLane ? serve : engineLane(startLane(start));
+  const jobs: EngineLane | DeferredLane = opts.oneLane
+    ? serve
+    : deferredLane(() => {
+        const lane = engineLane(startLane(start));
+        lane.holder().then(
+          () => opts.onReady?.("jobs", performance.now()),
+          () => {},
+        );
+        return lane;
+      });
+  if (jobs !== serve) whenSheetDrawn(() => (jobs as DeferredLane).start());
 
   // The prepare lane's worker answers one request and ends. Its answer is read whole before the
   // worker goes, which suits LoadDesign's few bytes.
@@ -226,15 +245,15 @@ export async function startEngine(assets: EngineAssets, opts: EngineOptions = {}
         stats: async () => ({ memoryBytes: 0 }),
       };
   const lanes: Record<LaneName, EngineLane> = { serve, jobs, prepare };
-  const ready = (lane: LaneName, l: EngineLane) => l.holder().then(() => opts.onReady?.(lane, performance.now()));
-  await Promise.all(jobs === serve ? [ready("serve", serve)] : [ready("serve", serve), ready("jobs", jobs)]);
+  await serve.holder();
+  opts.onReady?.("serve", performance.now());
 
   return {
     fetch: (input, init) => lanes[laneFor(new URL(input instanceof Request ? input.url : String(input), location.href))].fetch(input, init),
     add: async (name, files) => {
       kept.set(name, { ...(kept.get(name) ?? {}), ...files });
       await Promise.all(
-        [...new Set([serve, jobs])].map(async (l) => {
+        [...new Set([serve, jobs])].filter(started).map(async (l) => {
           // A rewritten path must reach a worker that already has the old one.
           const w = (await l.holder()) as Worker;
           const given = keptIn.get(w)?.get(name);
@@ -253,6 +272,50 @@ export async function startEngine(assets: EngineAssets, opts: EngineOptions = {}
       return { serve: s, jobs: jobs === serve ? s : await jobs.stats(), prepare: { memoryBytes: 0 } };
     },
   };
+}
+
+// A DeferredLane starts its worker when something first needs one, or when start is called. Until
+// then it holds no worker: memoryBytes and stats read 0, and started is false, so the engine's add
+// leaves its files to ensureKept, which gives a new worker every file kept.
+export interface DeferredLane extends EngineLane {
+  started(): boolean;
+  start(): void;
+}
+
+// deferredLane wraps the lane make returns so that make runs on first use (agni issue 2040).
+export function deferredLane(make: () => EngineLane): DeferredLane {
+  let lane: EngineLane | undefined;
+  const get = () => (lane ??= make());
+  return {
+    started: () => lane !== undefined,
+    start: () => void get(),
+    fetch: (input, init) => get().fetch(input, init),
+    holder: () => get().holder(),
+    add: (holder, name, files) => get().add(holder, name, files),
+    memoryBytes: async () => (lane ? lane.memoryBytes() : 0),
+    stats: async () => (lane ? lane.stats() : { memoryBytes: 0 }),
+  };
+}
+
+// started is false for a deferred lane that has no worker yet, and true for any other lane.
+function started(l: EngineLane): boolean {
+  return !("started" in l) || (l as DeferredLane).started();
+}
+
+// whenSheetDrawn calls f once the page records its first SHEET_DRAWN mark, or at once when it has
+// already. A page that never draws, such as the Load page, never calls f.
+export function whenSheetDrawn(f: () => void): void {
+  if (typeof performance === "undefined" || typeof PerformanceObserver === "undefined") return;
+  if (performance.getEntriesByName(SHEET_DRAWN, "mark").length > 0) {
+    f();
+    return;
+  }
+  const seen = new PerformanceObserver((list) => {
+    if (list.getEntriesByName(SHEET_DRAWN).length === 0) return;
+    seen.disconnect();
+    f();
+  });
+  seen.observe({ type: "mark", buffered: true });
 }
 
 // SHRINK_RATIO is how small a worker's live heap must be beside its memory before replacing the
