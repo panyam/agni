@@ -24,7 +24,7 @@ import (
 //
 // The last return is the nets holding a lone point, which a pin lost to an unresolved symbol may have
 // joined (netgraph.LoneNets, agni issue 88).
-func schNets(root *node, src string, syms *symLibCache) ([]*ir.Net, []*ir.DanglingEndpoint, []*ir.DanglingEndpoint, []*ir.JoinedTap, []string) {
+func schNets(root *node, src string, syms *symLibCache) ([]*ir.Net, []*ir.DanglingEndpoint, []*ir.DanglingEndpoint, []*ir.JoinedTap, []string, []*ir.WireEndpoint) {
 	var in netInputs
 	collectSheetNets(root, sheetScope{src: src, syms: syms}, &in)
 	built, dangles, _, pointNets := netgraph.BuildWithPoints(in.wires, in.anchors, in.pins, in.terminals, kicadNaming)
@@ -37,7 +37,9 @@ func schNets(root *node, src string, syms *symLibCache) ([]*ir.Net, []*ir.Dangli
 			kept = append(kept, n)
 		}
 	}
-	return netgraph.IRNets(kept, src), netgraph.IRDangles(dangles, src, "kicad-uuid"), in.noJunction, in.joinedTaps, lone
+	place := func(ds []netgraph.Dangle) []*ir.DanglingEndpoint { return netgraph.IRDangles(ds, src, "kicad-uuid") }
+	return netgraph.IRNets(kept, src), place(dangles), in.noJunction, in.joinedTaps, lone,
+		netgraph.IRWireEndpoints(in.endpoints(), place)
 }
 
 // Anchor ranks for KiCad net naming, which netgraph resolves lowest first and, between equal
@@ -162,6 +164,12 @@ type netInputs struct {
 	anchors   []netgraph.Anchor
 	pins      []netgraph.Pin
 	terminals []netgraph.Point
+	// terminalKinds names each terminal ("junction", "no_connect", ...) so a wire end that lands on
+	// one can say which (agni issue 420).
+	terminalKinds map[netgraph.Point]string
+	// drawnEnds holds the wire ends as drawn, before splitting. A split point mid-span is an end of
+	// both halves but no wire end anybody drew, so the examined endpoints leave it out.
+	drawnEnds map[netgraph.Point]bool
 	// noJunction holds the WS1-012 endpoint-on-body diagnostics in SHEET-frame coordinates,
 	// collected before the walk's offset.
 	noJunction []*ir.DanglingEndpoint
@@ -173,6 +181,19 @@ type netInputs struct {
 	lostBoxes []netgraph.Box
 }
 
+// endpoints classifies every drawn wire end once the walk has collected all its sheets. A point
+// that splitting made an end of two halves is left out, since nobody drew a wire end there. An end
+// that landed on nothing is always kept, so the ends with no landing are exactly Build's dangles.
+func (in *netInputs) endpoints() []netgraph.Endpoint {
+	var out []netgraph.Endpoint
+	for _, e := range netgraph.Endpoints(in.wires, in.anchors, in.pins, in.terminals, in.terminalKinds) {
+		if e.Kind == "" || in.drawnEnds[e.At] {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
 // collectSheetNets gathers one sheet instance's wires, anchors, pins and terminals into in, placed
 // by sc. Both the single-sheet read (schNets, zero scope) and the hierarchy walk go through it, so
 // the two cannot drift. Everything is collected in SHEET-frame coordinates and offset on append,
@@ -182,6 +203,7 @@ func collectSheetNets(root *node, sc sheetScope, in *netInputs) {
 	var anchors []netgraph.Anchor
 	var pins []netgraph.Pin
 	var terminals []netgraph.Point
+	termKinds := map[netgraph.Point]string{}
 	var lostBoxes []netgraph.Box
 	var onWire []netgraph.Point // points that bind anywhere ALONG a wire, not only at its ends
 	// joins records WHAT binds at each on-wire point, for the joined-tap half of the T-tap diagnostic
@@ -209,6 +231,9 @@ func collectSheetNets(root *node, sc sheetScope, in *netInputs) {
 			if at := sheetPt(t.Child("at")); at != nil {
 				p := gp(at)
 				terminals = append(terminals, p)
+				if _, named := termKinds[p]; !named {
+					termKinds[p] = tag
+				}
 				if tag == "no_connect" {
 					ncPts[p] = true
 				} else {
@@ -225,6 +250,9 @@ func collectSheetNets(root *node, sc sheetScope, in *netInputs) {
 	for _, e := range root.Children("bus_entry") {
 		for _, p := range busEntryPoints(e) {
 			terminals = append(terminals, gp(p))
+			if _, named := termKinds[gp(p)]; !named {
+				termKinds[gp(p)] = "bus_entry"
+			}
 		}
 	}
 	// A hierarchical sheet's pins are ports to its sub-sheet, so a wire ending on one is not
@@ -234,6 +262,9 @@ func collectSheetNets(root *node, sc sheetScope, in *netInputs) {
 		for _, p := range sh.Children("pin") {
 			if at := sheetPt(p.Child("at")); at != nil {
 				terminals = append(terminals, gp(at))
+				if _, named := termKinds[gp(at)]; !named {
+					termKinds[gp(at)] = "sheet_pin"
+				}
 			}
 		}
 	}
@@ -358,6 +389,9 @@ func collectSheetNets(root *node, sc sheetScope, in *netInputs) {
 	// wire-no-junction's more specific diagnosis instead of both rules reporting the same point.
 	for _, e := range noJunction {
 		terminals = append(terminals, netgraph.Point{X: e.X, Y: e.Y})
+		if _, named := termKinds[netgraph.Point{X: e.X, Y: e.Y}]; !named {
+			termKinds[netgraph.Point{X: e.X, Y: e.Y}] = "wire_body"
+		}
 	}
 
 	for _, w := range wires {
@@ -375,8 +409,17 @@ func collectSheetNets(root *node, sc sheetScope, in *netInputs) {
 		p.At = sc.at(p.At)
 		in.pins = append(in.pins, p)
 	}
+	if in.terminalKinds == nil {
+		in.terminalKinds, in.drawnEnds = map[netgraph.Point]string{}, map[netgraph.Point]bool{}
+	}
 	for _, t := range terminals {
 		in.terminals = append(in.terminals, sc.at(t))
+		if k, ok := termKinds[t]; ok {
+			in.terminalKinds[sc.at(t)] = k
+		}
+	}
+	for _, w := range preSplit {
+		in.drawnEnds[sc.at(w.A)], in.drawnEnds[sc.at(w.B)] = true, true
 	}
 	for _, bx := range lostBoxes {
 		in.lostBoxes = append(in.lostBoxes, netgraph.Box{Min: sc.at(bx.Min), Max: sc.at(bx.Max)})

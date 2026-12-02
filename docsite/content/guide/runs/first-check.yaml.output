@@ -1,4 +1,4 @@
-#agni-run be1499f545ab6705
+#agni-run 47a83754449f431a
 findings by rule:
   bulk-cap               3
   decoupling-present     3
@@ -26,4 +26,4 @@ first 15:
   [info] test-point-coverage: VBUS (rail carries no test point; bring-up and factory test cannot probe it)
 
 15 finding(s) total
-177 subject(s) considered by 27 rule(s), 3 not considered (--verdicts for the detail)
+208 subject(s) considered by 28 rule(s), 3 not considered (--verdicts for the detail)

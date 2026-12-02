@@ -234,8 +234,11 @@ var specOvers = map[string]overDef{
 		scope: "endpoint", kind: KindEndpoint,
 		reads:   []string{"wire.endpoint", "wire.junction"},
 		elems:   func(m Model) []any { return anySlice(m.DanglingEndpoints()) },
-		subject: func(e any) string { p := e.(*ir.DanglingEndpoint); return fmt.Sprintf("%d,%d", p.X, p.Y) },
-		prov:    func(e any) *ir.Provenance { return e.(*ir.DanglingEndpoint).Prov },
+		subject: func(e any) string {
+			p := e.(*ir.DanglingEndpoint)
+			return SheetEndpointEntity(p.GetSheet(), p.GetX(), p.GetY()).Ref
+		},
+		prov: func(e any) *ir.Provenance { return e.(*ir.DanglingEndpoint).Prov },
 	},
 	"no_junction_endpoints": {
 		scope: "endpoint", kind: KindEndpoint,

@@ -37,7 +37,7 @@ func auditModel() *check.RecordingModel {
 	if d.InputDiagnostics == nil {
 		d.InputDiagnostics = &ir.InputDiagnostics{}
 	}
-	d.InputDiagnostics.Supplied = append(d.InputDiagnostics.Supplied, "ref_des_collisions", "junction_taps", "range_labels")
+	d.InputDiagnostics.Supplied = append(d.InputDiagnostics.Supplied, "ref_des_collisions", "junction_taps", "range_labels", "wire_endpoints")
 	return check.NewRecordingModel(check.NewModel(d, check.WithBoard(drcBoard()), check.WithParamProvider(param.ParamSet{})))
 }
 

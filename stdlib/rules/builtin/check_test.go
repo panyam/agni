@@ -261,10 +261,17 @@ func TestDuplicateRefDes(t *testing.T) {
 // TestDanglingEndpoint checks that the rule reports each dangling endpoint the reader recorded,
 // with the endpoint location as the subject and KindEndpoint, and is silent when there are none.
 func TestDanglingEndpoint(t *testing.T) {
-	d := &ir.Design{InputDiagnostics: &ir.InputDiagnostics{DanglingEndpoints: []*ir.DanglingEndpoint{
-		{X: 0, Y: 0, Prov: &ir.Provenance{SourceFile: "t", NativeId: "w1", NativeIdKind: "kicad-uuid"}},
-		{X: 10, Y: -20, Prov: &ir.Provenance{SourceFile: "t"}},
-	}}}
+	d := &ir.Design{InputDiagnostics: &ir.InputDiagnostics{
+		DanglingEndpoints: []*ir.DanglingEndpoint{
+			{X: 0, Y: 0, Prov: &ir.Provenance{SourceFile: "t", NativeId: "w1", NativeIdKind: "kicad-uuid"}},
+			{X: 10, Y: -20, Prov: &ir.Provenance{SourceFile: "t"}},
+		},
+		WireEndpoints: []*ir.WireEndpoint{
+			{X: 0, Y: 0, Prov: &ir.Provenance{SourceFile: "t", NativeId: "w1", NativeIdKind: "kicad-uuid"}},
+			{X: 10, Y: -20, Prov: &ir.Provenance{SourceFile: "t"}},
+		},
+		Supplied: []string{"wire_endpoints"},
+	}}
 	f := indexFindings(d)
 	got, ok := f["dangling-endpoint|0,0"]
 	if !ok {

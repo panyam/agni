@@ -77,7 +77,7 @@ func extractSch(root *node, src string, syms *symLibCache) *ir.Design {
 
 	// Nets are computed from the schematic geometry (wires + pins + labels); see sch_nets.go.
 	// The same geometry pass surfaces dangling wire endpoints (connections drawn but not completed).
-	nets, dangles, noJunction, joinedTaps, lone := schNets(root, src, syms)
+	nets, dangles, noJunction, joinedTaps, lone, ends := schNets(root, src, syms)
 	d.Nets = nets
 	// Unlike the board readers, this one KEEPS a placeholder-designated symbol. Such a symbol is
 	// real circuitry that somebody has not named yet, and dropping it would make the design read
@@ -85,12 +85,13 @@ func extractSch(root *node, src string, syms *symLibCache) *ir.Design {
 	// nothing downstream can tell that their names are missing.
 	d.InputDiagnostics = &ir.InputDiagnostics{
 		DanglingEndpoints: dangles,
+		WireEndpoints:     ends,
 		RefDesCollisions:  collisions,
 		// Declared even when the slice is empty, because this reader looked. Here an empty list
 		// means "no collisions". On a reader that cannot look it would mean "nobody asked" (agni
 		// issue 309). Each symbol's (dnp yes) token becomes its dnp attribute, so "dnp" says a part
 		// with none is fitted (agni issue 1964).
-		Supplied:              []string{"ref_des_collisions", "resolved_symbols", "junction_taps", "range_labels", "nets_missing_pins", "dnp"},
+		Supplied:              []string{"ref_des_collisions", "resolved_symbols", "junction_taps", "range_labels", "nets_missing_pins", "dnp", "wire_endpoints"},
 		NoJunctionEndpoints:   noJunction,
 		JoinedTaps:            joinedTaps,
 		UnmodeledBuses:        collectBuses(root, src, nil),

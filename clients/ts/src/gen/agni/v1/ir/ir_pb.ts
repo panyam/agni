@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/ir/ir.proto.
  */
 export const file_agni_v1_ir_ir: GenFile = /*@__PURE__*/
-  fileDesc("ChNhZ25pL3YxL2lyL2lyLnByb3RvEgphZ25pLnYxLmlyIk4KBFNwYW4SEwoLYnl0ZV9vZmZzZXQYASABKAMSEwoLYnl0ZV9sZW5ndGgYAiABKAMSDAoEbGluZRgDIAEoBRIOCgZjb2x1bW4YBCABKAUibAoKUHJvdmVuYW5jZRITCgtzb3VyY2VfZmlsZRgBIAEoCRIeCgRzcGFuGAIgASgLMhAuYWduaS52MS5pci5TcGFuEhEKCW5hdGl2ZV9pZBgDIAEoCRIWCg5uYXRpdmVfaWRfa2luZBgEIAEoCSJjChBGaWRlbGl0eUZyYWdtZW50EiQKBHByb3YYASABKAsyFi5hZ25pLnYxLmlyLlByb3ZlbmFuY2USDgoGZm9ybWF0GAIgASgJEgsKA3JhdxgDIAEoDBIMCgRub3RlGAQgASgJIqoFCgZEZXNpZ24SDAoEbmFtZRgBIAEoCRISCgppcl92ZXJzaW9uGAIgASgJEhUKDXNvdXJjZV9mb3JtYXQYAyABKAkSKgoJbGlicmFyaWVzGAQgAygLMhcuYWduaS52MS5pci5QYXJ0TGlicmFyeRIpCgpjb21wb25lbnRzGAUgAygLMhUuYWduaS52MS5pci5Db21wb25lbnQSHQoEbmV0cxgGIAMoCzIPLmFnbmkudjEuaXIuTmV0EiEKBnNoZWV0cxgHIAMoCzIRLmFnbmkudjEuaXIuU2hlZXQSNwoRaW5wdXRfZGlhZ25vc3RpY3MYESABKAsyHC5hZ25pLnYxLmlyLklucHV0RGlhZ25vc3RpY3MSKQoKZm9vdHByaW50cxgIIAMoCzIVLmFnbmkudjEuaXIuRm9vdHByaW50EiEKBmxheWVycxgJIAMoCzIRLmFnbmkudjEuaXIuTGF5ZXISKwoLY29uc3RyYWludHMYCyADKAsyFi5hZ25pLnYxLmlyLkNvbnN0cmFpbnQSIAoDYm9tGAwgAygLMhMuYWduaS52MS5pci5Cb21MaW5lEigKCm5ldF9ncm91cHMYEiADKAsyFC5hZ25pLnYxLmlyLk5ldEdyb3VwEjYKCmF0dHJpYnV0ZXMYDiADKAsyIi5hZ25pLnYxLmlyLkRlc2lnbi5BdHRyaWJ1dGVzRW50cnkSLgoIZmlkZWxpdHkYDyADKAsyHC5hZ25pLnYxLmlyLkZpZGVsaXR5RnJhZ21lbnQSJAoEcHJvdhgQIAEoCzIWLmFnbmkudjEuaXIuUHJvdmVuYW5jZRoxCg9BdHRyaWJ1dGVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUoECAoQC1IHc3RhY2t1cCKZBQoQSW5wdXREaWFnbm9zdGljcxI4ChJkYW5nbGluZ19lbmRwb2ludHMYASADKAsyHC5hZ25pLnYxLmlyLkRhbmdsaW5nRW5kcG9pbnQSNwoScmVmX2Rlc19jb2xsaXNpb25zGAIgAygLMhsuYWduaS52MS5pci5SZWZEZXNDb2xsaXNpb24SOwoVbm9fanVuY3Rpb25fZW5kcG9pbnRzGAMgAygLMhwuYWduaS52MS5pci5EYW5nbGluZ0VuZHBvaW50EjIKD3VubW9kZWxlZF9idXNlcxgEIAMoCzIZLmFnbmkudjEuaXIuQnVzTm90TW9kZWxlZBI4ChJ1bnJlc29sdmVkX3N5bWJvbHMYBSADKAsyHC5hZ25pLnYxLmlyLlVucmVzb2x2ZWRTeW1ib2wSGQoRbmV0c19taXNzaW5nX3BpbnMYDSADKAkSNAoQcmVzb2x2ZWRfc3ltYm9scxgIIAMoCzIaLmFnbmkudjEuaXIuUmVzb2x2ZWRTeW1ib2wSKgoLam9pbmVkX3RhcHMYCSADKAsyFS5hZ25pLnYxLmlyLkpvaW5lZFRhcBJAChZ1bmFubm90YXRlZF9jb21wb25lbnRzGAYgAygLMiAuYWduaS52MS5pci5VbmFubm90YXRlZENvbXBvbmVudBI9ChR1bmV4cGFuZGVkX2hpZXJhcmNoeRgKIAMoCzIfLmFnbmkudjEuaXIuVW5leHBhbmRlZEhpZXJhcmNoeRIsCgxyYW5nZV9sYWJlbHMYCyADKAsyFi5hZ25pLnYxLmlyLlJhbmdlTGFiZWwSKQoLZ3JvdXBfYnVzZXMYDCADKAsyFC5hZ25pLnYxLmlyLkdyb3VwQnVzEhAKCHN1cHBsaWVkGAcgAygJIp0BChNVbmV4cGFuZGVkSGllcmFyY2h5EgwKBG5hbWUYASABKAkSDAoEa2luZBgCIAEoCRIWCg5pbnN0YW5jZV9jb3VudBgDIAEoBRIkCgRwcm92GAQgASgLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlEiwKBnJlYXNvbhgFIAEoDjIcLmFnbmkudjEuaXIuVW5leHBhbmRlZFJlYXNvbiJSChRVbmFubm90YXRlZENvbXBvbmVudBIPCgdyZWZfZGVzGAEgASgJEikKCWluc3RhbmNlcxgCIAMoCzIWLmFnbmkudjEuaXIuUHJvdmVuYW5jZSJBCg5SZXNvbHZlZFN5bWJvbBIOCgZzeW1yZWYYASABKAkSDAoEa2luZBgCIAEoCRIRCglwaW5fY291bnQYAyABKAUiZwoQVW5yZXNvbHZlZFN5bWJvbBIOCgZzeW1yZWYYASABKAkSDAoEa2luZBgCIAEoCRIPCgdyZWZfZGVzGAMgAygJEiQKBHByb3YYBCABKAsyFi5hZ25pLnYxLmlyLlByb3ZlbmFuY2UiUAoIR3JvdXBCdXMSDQoFbGFiZWwYASABKAkSDwoHbWVtYmVycxgCIAMoCRIkCgRwcm92GAMgASgLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlImMKDUJ1c05vdE1vZGVsZWQSDQoFbGFiZWwYASABKAkSDAoEa2luZBgCIAEoCRIkCgRwcm92GAMgASgLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlEg8KB21lbWJlcnMYBCADKAkiewoJSm9pbmVkVGFwEgkKAXgYASABKAMSCQoBeRgCIAEoAxIRCglqb2luX2tpbmQYAyABKAkSDQoFbGFiZWwYBCABKAkSEAoIc2VnbWVudHMYBSABKAUSJAoEcHJvdhgGIAEoCzIWLmFnbmkudjEuaXIuUHJvdmVuYW5jZSJXCgpSYW5nZUxhYmVsEg0KBWxhYmVsGAEgASgJEhQKDHJlYWRzX2FzX2J1cxgCIAEoCBIkCgRwcm92GAMgASgLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlIk4KEERhbmdsaW5nRW5kcG9pbnQSCQoBeBgBIAEoAxIJCgF5GAIgASgDEiQKBHByb3YYAyABKAsyFi5hZ25pLnYxLmlyLlByb3ZlbmFuY2UiTQoPUmVmRGVzQ29sbGlzaW9uEg8KB3JlZl9kZXMYASABKAkSKQoJaW5zdGFuY2VzGAIgAygLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlItYBCgtQYXJ0TGlicmFyeRIMCgRuYW1lGAEgASgJEiMKBXBhcnRzGAIgAygLMhQuYWduaS52MS5pci5QYXJ0VHlwZRI7CgphdHRyaWJ1dGVzGA4gAygLMicuYWduaS52MS5pci5QYXJ0TGlicmFyeS5BdHRyaWJ1dGVzRW50cnkSJAoEcHJvdhgQIAEoCzIWLmFnbmkudjEuaXIuUHJvdmVuYW5jZRoxCg9BdHRyaWJ1dGVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKAAgoIUGFydFR5cGUSDAoEbmFtZRgBIAEoCRIMCgRraW5kGAIgASgJEhkKEWRlc2lnbmF0b3JfcHJlZml4GAMgASgJEh0KBHBpbnMYBCADKAsyDy5hZ25pLnYxLmlyLlBpbhILCgNtcG4YBSABKAkSOAoKYXR0cmlidXRlcxgOIAMoCzIkLmFnbmkudjEuaXIuUGFydFR5cGUuQXR0cmlidXRlc0VudHJ5EiQKBHByb3YYECABKAsyFi5hZ25pLnYxLmlyLlByb3ZlbmFuY2UaMQoPQXR0cmlidXRlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEi4gEKA1BpbhIMCgRuYW1lGAEgASgJEhIKCmRlc2lnbmF0b3IYAiABKAkSKwoJZGlyZWN0aW9uGAMgASgOMhguYWduaS52MS5pci5QaW5EaXJlY3Rpb24SMwoKYXR0cmlidXRlcxgOIAMoCzIfLmFnbmkudjEuaXIuUGluLkF0dHJpYnV0ZXNFbnRyeRIkCgRwcm92GBAgASgLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlGjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIuYCCglDb21wb25lbnQSDwoHcmVmX2RlcxgBIAEoCRIuCghzZWN0aW9ucxgCIAMoCzIcLmFnbmkudjEuaXIuQ29tcG9uZW50U2VjdGlvbhIVCg1mb290cHJpbnRfcmVmGAMgASgJEjUKDmRldmljZV9jbGFzc2VzGAcgAygLMh0uYWduaS52MS5pci5Db21wb25lbnRDbGFzc1RhZxIjCgV2YWx1ZRgFIAEoCzIULmFnbmkudjEuaXIuUXVhbnRpdHkSCwoDbXBuGAYgASgJEjkKCmF0dHJpYnV0ZXMYDiADKAsyJS5hZ25pLnYxLmlyLkNvbXBvbmVudC5BdHRyaWJ1dGVzRW50cnkSJAoEcHJvdhgQIAEoCzIWLmFnbmkudjEuaXIuUHJvdmVuYW5jZRoxCg9BdHRyaWJ1dGVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUoECAQQBSJLChFDb21wb25lbnRDbGFzc1RhZxINCgVjbGFzcxgBIAEoCRInCgZzb3VyY2UYAiABKA4yFy5hZ25pLnYxLmlyLkNsYXNzU291cmNlIkUKCFF1YW50aXR5Eg0KBWlucHV0GAEgASgJEhIKBXZhbHVlGAIgASgBSACIAQESDAoEdW5pdBgDIAEoCUIICgZfdmFsdWUi4wEKEENvbXBvbmVudFNlY3Rpb24SDQoFaW5kZXgYASABKAUSEAoIcGFydF9yZWYYAiABKAkSEwoLbGlicmFyeV9yZWYYAyABKAkSQAoKYXR0cmlidXRlcxgOIAMoCzIsLmFnbmkudjEuaXIuQ29tcG9uZW50U2VjdGlvbi5BdHRyaWJ1dGVzRW50cnkSJAoEcHJvdhgQIAEoCzIWLmFnbmkudjEuaXIuUHJvdmVuYW5jZRoxCg9BdHRyaWJ1dGVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJyCgdOZXRSb2xlEiMKCXJvbGVfa2luZBgDIAEoDjIQLmFnbmkudjEuaXIuUm9sZRImCgZzb3VyY2UYAiABKA4yFi5hZ25pLnYxLmlyLlJvbGVTb3VyY2USDgoGcmVhc29uGAQgASgJSgQIARACUgRyb2xlInQKCE5ldEdyb3VwEgwKBG5hbWUYASABKAkSJgoEa2luZBgCIAEoDjIYLmFnbmkudjEuaXIuTmV0R3JvdXBLaW5kEgwKBG5ldHMYAyADKAkSJAoEcHJvdhgQIAEoCzIWLmFnbmkudjEuaXIuUHJvdmVuYW5jZSKZAgoDTmV0EgwKBG5hbWUYASABKAkSEwoLbmV0X2NsYXNzZXMYAiADKAkSKwoLY29ubmVjdGlvbnMYAyADKAsyFi5hZ25pLnYxLmlyLkNvbm5lY3Rpb24SCgoCaWQYBCABKAkSIgoFcm9sZXMYBiADKAsyEy5hZ25pLnYxLmlyLk5ldFJvbGUSMwoKYXR0cmlidXRlcxgOIAMoCzIfLmFnbmkudjEuaXIuTmV0LkF0dHJpYnV0ZXNFbnRyeRIkCgRwcm92GBAgASgLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlGjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBSgQIBRAGIskBCgpDb25uZWN0aW9uEhUKDWNvbXBvbmVudF9yZWYYASABKAkSDwoHcGluX3JlZhgCIAEoCRI6CgphdHRyaWJ1dGVzGA4gAygLMiYuYWduaS52MS5pci5Db25uZWN0aW9uLkF0dHJpYnV0ZXNFbnRyeRIkCgRwcm92GBAgASgLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlGjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIrEBCgVTaGVldBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEjUKCmF0dHJpYnV0ZXMYDiADKAsyIS5hZ25pLnYxLmlyLlNoZWV0LkF0dHJpYnV0ZXNFbnRyeRIkCgRwcm92GBAgASgLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlGjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIr4BCglGb290cHJpbnQSDAoEbmFtZRgBIAEoCRIPCgdsaWJyYXJ5GAIgASgJEjkKCmF0dHJpYnV0ZXMYDiADKAsyJS5hZ25pLnYxLmlyLkZvb3RwcmludC5BdHRyaWJ1dGVzRW50cnkSJAoEcHJvdhgQIAEoCzIWLmFnbmkudjEuaXIuUHJvdmVuYW5jZRoxCg9BdHRyaWJ1dGVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASLhAQoFTGF5ZXISDAoEbmFtZRgBIAEoCRINCgVpbmRleBgCIAEoBRIrCghmdW5jdGlvbhgDIAEoDjIZLmFnbmkudjEuaXIuTGF5ZXJGdW5jdGlvbhI1CgphdHRyaWJ1dGVzGA4gAygLMiEuYWduaS52MS5pci5MYXllci5BdHRyaWJ1dGVzRW50cnkSJAoEcHJvdhgQIAEoCzIWLmFnbmkudjEuaXIuUHJvdmVuYW5jZRoxCg9BdHRyaWJ1dGVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKgAgoKQ29uc3RyYWludBIMCgRuYW1lGAEgASgJEgwKBGtpbmQYAiABKAkSMgoGcGFyYW1zGAMgAygLMiIuYWduaS52MS5pci5Db25zdHJhaW50LlBhcmFtc0VudHJ5EjoKCmF0dHJpYnV0ZXMYDiADKAsyJi5hZ25pLnYxLmlyLkNvbnN0cmFpbnQuQXR0cmlidXRlc0VudHJ5EiQKBHByb3YYECABKAsyFi5hZ25pLnYxLmlyLlByb3ZlbmFuY2UaLQoLUGFyYW1zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ARoxCg9BdHRyaWJ1dGVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASLhAQoHQm9tTGluZRIPCgdyZWZfZGVzGAEgAygJEgsKA21wbhgCIAEoCRIUCgxtYW51ZmFjdHVyZXIYAyABKAkSEAoIcXVhbnRpdHkYBCABKAUSNwoKYXR0cmlidXRlcxgOIAMoCzIjLmFnbmkudjEuaXIuQm9tTGluZS5BdHRyaWJ1dGVzRW50cnkSJAoEcHJvdhgQIAEoCzIWLmFnbmkudjEuaXIuUHJvdmVuYW5jZRoxCg9BdHRyaWJ1dGVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASriAgoMUGluRGlyZWN0aW9uEh0KGVBJTl9ESVJFQ1RJT05fVU5TUEVDSUZJRUQQABIXChNQSU5fRElSRUNUSU9OX0lOUFVUEAESGAoUUElOX0RJUkVDVElPTl9PVVRQVVQQAhIXChNQSU5fRElSRUNUSU9OX0lOT1VUEAMSGQoVUElOX0RJUkVDVElPTl9QQVNTSVZFEAQSFwoTUElOX0RJUkVDVElPTl9QT1dFUhAFEhwKGFBJTl9ESVJFQ1RJT05fTk9fQ09OTkVDVBAGEhoKFlBJTl9ESVJFQ1RJT05fUE9XRVJfSU4QBxIbChdQSU5fRElSRUNUSU9OX1BPV0VSX09VVBAIEhoKFlBJTl9ESVJFQ1RJT05fVFJJU1RBVEUQCRIgChxQSU5fRElSRUNUSU9OX09QRU5fQ09MTEVDVE9SEAoSHgoaUElOX0RJUkVDVElPTl9PUEVOX0VNSVRURVIQCyqYAQoQVW5leHBhbmRlZFJlYXNvbhIhCh1VTkVYUEFOREVEX1JFQVNPTl9VTlNQRUNJRklFRBAAEiAKHFVORVhQQU5ERURfUkVBU09OX05PVF9XQUxLRUQQARIbChdVTkVYUEFOREVEX1JFQVNPTl9DWUNMRRACEiIKHlVORVhQQU5ERURfUkVBU09OX0ZJTEVfTUlTU0lORxADKmoKC0NsYXNzU291cmNlEhwKGENMQVNTX1NPVVJDRV9VTlNQRUNJRklFRBAAEhsKF0NMQVNTX1NPVVJDRV9DT05WRU5USU9OEAESGgoWQ0xBU1NfU09VUkNFX0RBVEFTSEVFVBADIgQIAhACKnoKClJvbGVTb3VyY2USGwoXUk9MRV9TT1VSQ0VfVU5TUEVDSUZJRUQQABIaChZST0xFX1NPVVJDRV9DT05WRU5USU9OEAESGAoUUk9MRV9TT1VSQ0VfREVDTEFSRUQQAhIZChVST0xFX1NPVVJDRV9EQVRBU0hFRVQQAyqKAQoEUm9sZRIUChBST0xFX1VOU1BFQ0lGSUVEEAASDQoJUk9MRV9SQUlMEAESDwoLUk9MRV9HUk9VTkQQAhIRCg1ST0xFX0ZFRURCQUNLEAMSEgoOUk9MRV9TV0lUQ0hJTkcQBBIQCgxST0xFX0NPTlRST0wQBRITCg9ST0xFX0dBVEVfRFJJVkUQBipsCgxOZXRHcm91cEtpbmQSHgoaTkVUX0dST1VQX0tJTkRfVU5TUEVDSUZJRUQQABIcChhORVRfR1JPVVBfS0lORF9ESUZGX1BBSVIQARIeChpORVRfR1JPVVBfS0lORF9NQVRDSF9HUk9VUBACKtwBCg1MYXllckZ1bmN0aW9uEh4KGkxBWUVSX0ZVTkNUSU9OX1VOU1BFQ0lGSUVEEAASGQoVTEFZRVJfRlVOQ1RJT05fU0lHTkFMEAESGAoUTEFZRVJfRlVOQ1RJT05fUExBTkUQAhIdChlMQVlFUl9GVU5DVElPTl9ESUVMRUNUUklDEAMSHgoaTEFZRVJfRlVOQ1RJT05fU09MREVSX01BU0sQBBIdChlMQVlFUl9GVU5DVElPTl9TSUxLU0NSRUVOEAUSGAoUTEFZRVJfRlVOQ1RJT05fUEFTVEUQBkIqWihnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL2lyYgZwcm90bzM");
+  fileDesc("ChNhZ25pL3YxL2lyL2lyLnByb3RvEgphZ25pLnYxLmlyIk4KBFNwYW4SEwoLYnl0ZV9vZmZzZXQYASABKAMSEwoLYnl0ZV9sZW5ndGgYAiABKAMSDAoEbGluZRgDIAEoBRIOCgZjb2x1bW4YBCABKAUibAoKUHJvdmVuYW5jZRITCgtzb3VyY2VfZmlsZRgBIAEoCRIeCgRzcGFuGAIgASgLMhAuYWduaS52MS5pci5TcGFuEhEKCW5hdGl2ZV9pZBgDIAEoCRIWCg5uYXRpdmVfaWRfa2luZBgEIAEoCSJjChBGaWRlbGl0eUZyYWdtZW50EiQKBHByb3YYASABKAsyFi5hZ25pLnYxLmlyLlByb3ZlbmFuY2USDgoGZm9ybWF0GAIgASgJEgsKA3JhdxgDIAEoDBIMCgRub3RlGAQgASgJIqoFCgZEZXNpZ24SDAoEbmFtZRgBIAEoCRISCgppcl92ZXJzaW9uGAIgASgJEhUKDXNvdXJjZV9mb3JtYXQYAyABKAkSKgoJbGlicmFyaWVzGAQgAygLMhcuYWduaS52MS5pci5QYXJ0TGlicmFyeRIpCgpjb21wb25lbnRzGAUgAygLMhUuYWduaS52MS5pci5Db21wb25lbnQSHQoEbmV0cxgGIAMoCzIPLmFnbmkudjEuaXIuTmV0EiEKBnNoZWV0cxgHIAMoCzIRLmFnbmkudjEuaXIuU2hlZXQSNwoRaW5wdXRfZGlhZ25vc3RpY3MYESABKAsyHC5hZ25pLnYxLmlyLklucHV0RGlhZ25vc3RpY3MSKQoKZm9vdHByaW50cxgIIAMoCzIVLmFnbmkudjEuaXIuRm9vdHByaW50EiEKBmxheWVycxgJIAMoCzIRLmFnbmkudjEuaXIuTGF5ZXISKwoLY29uc3RyYWludHMYCyADKAsyFi5hZ25pLnYxLmlyLkNvbnN0cmFpbnQSIAoDYm9tGAwgAygLMhMuYWduaS52MS5pci5Cb21MaW5lEigKCm5ldF9ncm91cHMYEiADKAsyFC5hZ25pLnYxLmlyLk5ldEdyb3VwEjYKCmF0dHJpYnV0ZXMYDiADKAsyIi5hZ25pLnYxLmlyLkRlc2lnbi5BdHRyaWJ1dGVzRW50cnkSLgoIZmlkZWxpdHkYDyADKAsyHC5hZ25pLnYxLmlyLkZpZGVsaXR5RnJhZ21lbnQSJAoEcHJvdhgQIAEoCzIWLmFnbmkudjEuaXIuUHJvdmVuYW5jZRoxCg9BdHRyaWJ1dGVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUoECAoQC1IHc3RhY2t1cCLLBQoQSW5wdXREaWFnbm9zdGljcxI4ChJkYW5nbGluZ19lbmRwb2ludHMYASADKAsyHC5hZ25pLnYxLmlyLkRhbmdsaW5nRW5kcG9pbnQSMAoOd2lyZV9lbmRwb2ludHMYDiADKAsyGC5hZ25pLnYxLmlyLldpcmVFbmRwb2ludBI3ChJyZWZfZGVzX2NvbGxpc2lvbnMYAiADKAsyGy5hZ25pLnYxLmlyLlJlZkRlc0NvbGxpc2lvbhI7ChVub19qdW5jdGlvbl9lbmRwb2ludHMYAyADKAsyHC5hZ25pLnYxLmlyLkRhbmdsaW5nRW5kcG9pbnQSMgoPdW5tb2RlbGVkX2J1c2VzGAQgAygLMhkuYWduaS52MS5pci5CdXNOb3RNb2RlbGVkEjgKEnVucmVzb2x2ZWRfc3ltYm9scxgFIAMoCzIcLmFnbmkudjEuaXIuVW5yZXNvbHZlZFN5bWJvbBIZChFuZXRzX21pc3NpbmdfcGlucxgNIAMoCRI0ChByZXNvbHZlZF9zeW1ib2xzGAggAygLMhouYWduaS52MS5pci5SZXNvbHZlZFN5bWJvbBIqCgtqb2luZWRfdGFwcxgJIAMoCzIVLmFnbmkudjEuaXIuSm9pbmVkVGFwEkAKFnVuYW5ub3RhdGVkX2NvbXBvbmVudHMYBiADKAsyIC5hZ25pLnYxLmlyLlVuYW5ub3RhdGVkQ29tcG9uZW50Ej0KFHVuZXhwYW5kZWRfaGllcmFyY2h5GAogAygLMh8uYWduaS52MS5pci5VbmV4cGFuZGVkSGllcmFyY2h5EiwKDHJhbmdlX2xhYmVscxgLIAMoCzIWLmFnbmkudjEuaXIuUmFuZ2VMYWJlbBIpCgtncm91cF9idXNlcxgMIAMoCzIULmFnbmkudjEuaXIuR3JvdXBCdXMSEAoIc3VwcGxpZWQYByADKAkinQEKE1VuZXhwYW5kZWRIaWVyYXJjaHkSDAoEbmFtZRgBIAEoCRIMCgRraW5kGAIgASgJEhYKDmluc3RhbmNlX2NvdW50GAMgASgFEiQKBHByb3YYBCABKAsyFi5hZ25pLnYxLmlyLlByb3ZlbmFuY2USLAoGcmVhc29uGAUgASgOMhwuYWduaS52MS5pci5VbmV4cGFuZGVkUmVhc29uIlIKFFVuYW5ub3RhdGVkQ29tcG9uZW50Eg8KB3JlZl9kZXMYASABKAkSKQoJaW5zdGFuY2VzGAIgAygLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlIkEKDlJlc29sdmVkU3ltYm9sEg4KBnN5bXJlZhgBIAEoCRIMCgRraW5kGAIgASgJEhEKCXBpbl9jb3VudBgDIAEoBSJnChBVbnJlc29sdmVkU3ltYm9sEg4KBnN5bXJlZhgBIAEoCRIMCgRraW5kGAIgASgJEg8KB3JlZl9kZXMYAyADKAkSJAoEcHJvdhgEIAEoCzIWLmFnbmkudjEuaXIuUHJvdmVuYW5jZSJQCghHcm91cEJ1cxINCgVsYWJlbBgBIAEoCRIPCgdtZW1iZXJzGAIgAygJEiQKBHByb3YYAyABKAsyFi5hZ25pLnYxLmlyLlByb3ZlbmFuY2UiYwoNQnVzTm90TW9kZWxlZBINCgVsYWJlbBgBIAEoCRIMCgRraW5kGAIgASgJEiQKBHByb3YYAyABKAsyFi5hZ25pLnYxLmlyLlByb3ZlbmFuY2USDwoHbWVtYmVycxgEIAMoCSJ7CglKb2luZWRUYXASCQoBeBgBIAEoAxIJCgF5GAIgASgDEhEKCWpvaW5fa2luZBgDIAEoCRINCgVsYWJlbBgEIAEoCRIQCghzZWdtZW50cxgFIAEoBRIkCgRwcm92GAYgASgLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlIlcKClJhbmdlTGFiZWwSDQoFbGFiZWwYASABKAkSFAoMcmVhZHNfYXNfYnVzGAIgASgIEiQKBHByb3YYAyABKAsyFi5hZ25pLnYxLmlyLlByb3ZlbmFuY2UiXQoQRGFuZ2xpbmdFbmRwb2ludBIJCgF4GAEgASgDEgkKAXkYAiABKAMSJAoEcHJvdhgDIAEoCzIWLmFnbmkudjEuaXIuUHJvdmVuYW5jZRINCgVzaGVldBgEIAEoCSKWAQoMV2lyZUVuZHBvaW50EgkKAXgYASABKAMSCQoBeRgCIAEoAxITCgtsYW5kZWRfa2luZBgDIAEoCRISCgpsYW5kZWRfcmVmGAQgASgJEhIKCmxhbmRlZF9waW4YBSABKAkSJAoEcHJvdhgGIAEoCzIWLmFnbmkudjEuaXIuUHJvdmVuYW5jZRINCgVzaGVldBgHIAEoCSJNCg9SZWZEZXNDb2xsaXNpb24SDwoHcmVmX2RlcxgBIAEoCRIpCglpbnN0YW5jZXMYAiADKAsyFi5hZ25pLnYxLmlyLlByb3ZlbmFuY2Ui1gEKC1BhcnRMaWJyYXJ5EgwKBG5hbWUYASABKAkSIwoFcGFydHMYAiADKAsyFC5hZ25pLnYxLmlyLlBhcnRUeXBlEjsKCmF0dHJpYnV0ZXMYDiADKAsyJy5hZ25pLnYxLmlyLlBhcnRMaWJyYXJ5LkF0dHJpYnV0ZXNFbnRyeRIkCgRwcm92GBAgASgLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlGjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIoACCghQYXJ0VHlwZRIMCgRuYW1lGAEgASgJEgwKBGtpbmQYAiABKAkSGQoRZGVzaWduYXRvcl9wcmVmaXgYAyABKAkSHQoEcGlucxgEIAMoCzIPLmFnbmkudjEuaXIuUGluEgsKA21wbhgFIAEoCRI4CgphdHRyaWJ1dGVzGA4gAygLMiQuYWduaS52MS5pci5QYXJ0VHlwZS5BdHRyaWJ1dGVzRW50cnkSJAoEcHJvdhgQIAEoCzIWLmFnbmkudjEuaXIuUHJvdmVuYW5jZRoxCg9BdHRyaWJ1dGVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASLiAQoDUGluEgwKBG5hbWUYASABKAkSEgoKZGVzaWduYXRvchgCIAEoCRIrCglkaXJlY3Rpb24YAyABKA4yGC5hZ25pLnYxLmlyLlBpbkRpcmVjdGlvbhIzCgphdHRyaWJ1dGVzGA4gAygLMh8uYWduaS52MS5pci5QaW4uQXR0cmlidXRlc0VudHJ5EiQKBHByb3YYECABKAsyFi5hZ25pLnYxLmlyLlByb3ZlbmFuY2UaMQoPQXR0cmlidXRlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEi5gIKCUNvbXBvbmVudBIPCgdyZWZfZGVzGAEgASgJEi4KCHNlY3Rpb25zGAIgAygLMhwuYWduaS52MS5pci5Db21wb25lbnRTZWN0aW9uEhUKDWZvb3RwcmludF9yZWYYAyABKAkSNQoOZGV2aWNlX2NsYXNzZXMYByADKAsyHS5hZ25pLnYxLmlyLkNvbXBvbmVudENsYXNzVGFnEiMKBXZhbHVlGAUgASgLMhQuYWduaS52MS5pci5RdWFudGl0eRILCgNtcG4YBiABKAkSOQoKYXR0cmlidXRlcxgOIAMoCzIlLmFnbmkudjEuaXIuQ29tcG9uZW50LkF0dHJpYnV0ZXNFbnRyeRIkCgRwcm92GBAgASgLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlGjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBSgQIBBAFIksKEUNvbXBvbmVudENsYXNzVGFnEg0KBWNsYXNzGAEgASgJEicKBnNvdXJjZRgCIAEoDjIXLmFnbmkudjEuaXIuQ2xhc3NTb3VyY2UiRQoIUXVhbnRpdHkSDQoFaW5wdXQYASABKAkSEgoFdmFsdWUYAiABKAFIAIgBARIMCgR1bml0GAMgASgJQggKBl92YWx1ZSLjAQoQQ29tcG9uZW50U2VjdGlvbhINCgVpbmRleBgBIAEoBRIQCghwYXJ0X3JlZhgCIAEoCRITCgtsaWJyYXJ5X3JlZhgDIAEoCRJACgphdHRyaWJ1dGVzGA4gAygLMiwuYWduaS52MS5pci5Db21wb25lbnRTZWN0aW9uLkF0dHJpYnV0ZXNFbnRyeRIkCgRwcm92GBAgASgLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlGjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBInIKB05ldFJvbGUSIwoJcm9sZV9raW5kGAMgASgOMhAuYWduaS52MS5pci5Sb2xlEiYKBnNvdXJjZRgCIAEoDjIWLmFnbmkudjEuaXIuUm9sZVNvdXJjZRIOCgZyZWFzb24YBCABKAlKBAgBEAJSBHJvbGUidAoITmV0R3JvdXASDAoEbmFtZRgBIAEoCRImCgRraW5kGAIgASgOMhguYWduaS52MS5pci5OZXRHcm91cEtpbmQSDAoEbmV0cxgDIAMoCRIkCgRwcm92GBAgASgLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlIpkCCgNOZXQSDAoEbmFtZRgBIAEoCRITCgtuZXRfY2xhc3NlcxgCIAMoCRIrCgtjb25uZWN0aW9ucxgDIAMoCzIWLmFnbmkudjEuaXIuQ29ubmVjdGlvbhIKCgJpZBgEIAEoCRIiCgVyb2xlcxgGIAMoCzITLmFnbmkudjEuaXIuTmV0Um9sZRIzCgphdHRyaWJ1dGVzGA4gAygLMh8uYWduaS52MS5pci5OZXQuQXR0cmlidXRlc0VudHJ5EiQKBHByb3YYECABKAsyFi5hZ25pLnYxLmlyLlByb3ZlbmFuY2UaMQoPQXR0cmlidXRlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFKBAgFEAYiyQEKCkNvbm5lY3Rpb24SFQoNY29tcG9uZW50X3JlZhgBIAEoCRIPCgdwaW5fcmVmGAIgASgJEjoKCmF0dHJpYnV0ZXMYDiADKAsyJi5hZ25pLnYxLmlyLkNvbm5lY3Rpb24uQXR0cmlidXRlc0VudHJ5EiQKBHByb3YYECABKAsyFi5hZ25pLnYxLmlyLlByb3ZlbmFuY2UaMQoPQXR0cmlidXRlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEisQEKBVNoZWV0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSNQoKYXR0cmlidXRlcxgOIAMoCzIhLmFnbmkudjEuaXIuU2hlZXQuQXR0cmlidXRlc0VudHJ5EiQKBHByb3YYECABKAsyFi5hZ25pLnYxLmlyLlByb3ZlbmFuY2UaMQoPQXR0cmlidXRlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEivgEKCUZvb3RwcmludBIMCgRuYW1lGAEgASgJEg8KB2xpYnJhcnkYAiABKAkSOQoKYXR0cmlidXRlcxgOIAMoCzIlLmFnbmkudjEuaXIuRm9vdHByaW50LkF0dHJpYnV0ZXNFbnRyeRIkCgRwcm92GBAgASgLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlGjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIuEBCgVMYXllchIMCgRuYW1lGAEgASgJEg0KBWluZGV4GAIgASgFEisKCGZ1bmN0aW9uGAMgASgOMhkuYWduaS52MS5pci5MYXllckZ1bmN0aW9uEjUKCmF0dHJpYnV0ZXMYDiADKAsyIS5hZ25pLnYxLmlyLkxheWVyLkF0dHJpYnV0ZXNFbnRyeRIkCgRwcm92GBAgASgLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlGjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIqACCgpDb25zdHJhaW50EgwKBG5hbWUYASABKAkSDAoEa2luZBgCIAEoCRIyCgZwYXJhbXMYAyADKAsyIi5hZ25pLnYxLmlyLkNvbnN0cmFpbnQuUGFyYW1zRW50cnkSOgoKYXR0cmlidXRlcxgOIAMoCzImLmFnbmkudjEuaXIuQ29uc3RyYWludC5BdHRyaWJ1dGVzRW50cnkSJAoEcHJvdhgQIAEoCzIWLmFnbmkudjEuaXIuUHJvdmVuYW5jZRotCgtQYXJhbXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBGjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIuEBCgdCb21MaW5lEg8KB3JlZl9kZXMYASADKAkSCwoDbXBuGAIgASgJEhQKDG1hbnVmYWN0dXJlchgDIAEoCRIQCghxdWFudGl0eRgEIAEoBRI3CgphdHRyaWJ1dGVzGA4gAygLMiMuYWduaS52MS5pci5Cb21MaW5lLkF0dHJpYnV0ZXNFbnRyeRIkCgRwcm92GBAgASgLMhYuYWduaS52MS5pci5Qcm92ZW5hbmNlGjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBKuICCgxQaW5EaXJlY3Rpb24SHQoZUElOX0RJUkVDVElPTl9VTlNQRUNJRklFRBAAEhcKE1BJTl9ESVJFQ1RJT05fSU5QVVQQARIYChRQSU5fRElSRUNUSU9OX09VVFBVVBACEhcKE1BJTl9ESVJFQ1RJT05fSU5PVVQQAxIZChVQSU5fRElSRUNUSU9OX1BBU1NJVkUQBBIXChNQSU5fRElSRUNUSU9OX1BPV0VSEAUSHAoYUElOX0RJUkVDVElPTl9OT19DT05ORUNUEAYSGgoWUElOX0RJUkVDVElPTl9QT1dFUl9JThAHEhsKF1BJTl9ESVJFQ1RJT05fUE9XRVJfT1VUEAgSGgoWUElOX0RJUkVDVElPTl9UUklTVEFURRAJEiAKHFBJTl9ESVJFQ1RJT05fT1BFTl9DT0xMRUNUT1IQChIeChpQSU5fRElSRUNUSU9OX09QRU5fRU1JVFRFUhALKpgBChBVbmV4cGFuZGVkUmVhc29uEiEKHVVORVhQQU5ERURfUkVBU09OX1VOU1BFQ0lGSUVEEAASIAocVU5FWFBBTkRFRF9SRUFTT05fTk9UX1dBTEtFRBABEhsKF1VORVhQQU5ERURfUkVBU09OX0NZQ0xFEAISIgoeVU5FWFBBTkRFRF9SRUFTT05fRklMRV9NSVNTSU5HEAMqagoLQ2xhc3NTb3VyY2USHAoYQ0xBU1NfU09VUkNFX1VOU1BFQ0lGSUVEEAASGwoXQ0xBU1NfU09VUkNFX0NPTlZFTlRJT04QARIaChZDTEFTU19TT1VSQ0VfREFUQVNIRUVUEAMiBAgCEAIqegoKUm9sZVNvdXJjZRIbChdST0xFX1NPVVJDRV9VTlNQRUNJRklFRBAAEhoKFlJPTEVfU09VUkNFX0NPTlZFTlRJT04QARIYChRST0xFX1NPVVJDRV9ERUNMQVJFRBACEhkKFVJPTEVfU09VUkNFX0RBVEFTSEVFVBADKooBCgRSb2xlEhQKEFJPTEVfVU5TUEVDSUZJRUQQABINCglST0xFX1JBSUwQARIPCgtST0xFX0dST1VORBACEhEKDVJPTEVfRkVFREJBQ0sQAxISCg5ST0xFX1NXSVRDSElORxAEEhAKDFJPTEVfQ09OVFJPTBAFEhMKD1JPTEVfR0FURV9EUklWRRAGKmwKDE5ldEdyb3VwS2luZBIeChpORVRfR1JPVVBfS0lORF9VTlNQRUNJRklFRBAAEhwKGE5FVF9HUk9VUF9LSU5EX0RJRkZfUEFJUhABEh4KGk5FVF9HUk9VUF9LSU5EX01BVENIX0dST1VQEAIq3AEKDUxheWVyRnVuY3Rpb24SHgoaTEFZRVJfRlVOQ1RJT05fVU5TUEVDSUZJRUQQABIZChVMQVlFUl9GVU5DVElPTl9TSUdOQUwQARIYChRMQVlFUl9GVU5DVElPTl9QTEFORRACEh0KGUxBWUVSX0ZVTkNUSU9OX0RJRUxFQ1RSSUMQAxIeChpMQVlFUl9GVU5DVElPTl9TT0xERVJfTUFTSxAEEh0KGUxBWUVSX0ZVTkNUSU9OX1NJTEtTQ1JFRU4QBRIYChRMQVlFUl9GVU5DVElPTl9QQVNURRAGQipaKGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvaXJiBnByb3RvMw");
 
 /**
  * Span locates a node within its source file, for lossless reconstruction and surgical
@@ -253,6 +253,17 @@ export type InputDiagnostics = Message<"agni.v1.ir.InputDiagnostics"> & {
    * @generated from field: repeated agni.v1.ir.DanglingEndpoint dangling_endpoints = 1;
    */
   danglingEndpoints: DanglingEndpoint[];
+
+  /**
+   * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+   * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+   * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+   * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+   * unresolved.
+   *
+   * @generated from field: repeated agni.v1.ir.WireEndpoint wire_endpoints = 14;
+   */
+  wireEndpoints: WireEndpoint[];
 
   /**
    * @generated from field: repeated agni.v1.ir.RefDesCollision ref_des_collisions = 2;
@@ -811,6 +822,15 @@ export type DanglingEndpoint = Message<"agni.v1.ir.DanglingEndpoint"> & {
    * @generated from field: agni.v1.ir.Provenance prov = 3;
    */
   prov?: Provenance | undefined;
+
+  /**
+   * sheet is the id (ir.Sheet.id) of the sheet instance the end is drawn on, set by a reader that
+   * solves several sheets at once and empty otherwise (agni issue 420). Two sheets, or two
+   * instances of one reused sheet, can draw an end at the same x,y.
+   *
+   * @generated from field: string sheet = 4;
+   */
+  sheet: string;
 };
 
 /**
@@ -819,6 +839,62 @@ export type DanglingEndpoint = Message<"agni.v1.ir.DanglingEndpoint"> & {
  */
 export const DanglingEndpointSchema: GenMessage<DanglingEndpoint> = /*@__PURE__*/
   messageDesc(file_agni_v1_ir_ir, 13);
+
+/**
+ * WireEndpoint is one distinct wire end and what it landed on, in the frame and with the provenance
+ * a DanglingEndpoint at the same point would have. landed_kind is one of "pin", "label",
+ * "power_flag", "junction", "no_connect", "bus_entry", "sheet_pin", "wire_body", "terminal" (a
+ * terminal the reader did not name) or "wire" (another wire end, or a polyline corner). It is empty
+ * for an end that landed on nothing, which is a dangling endpoint. landed_ref is the component
+ * reference for a pin and the label text for a label. landed_pin is the pin designator for a pin.
+ * When several things share the point, a pin wins, then a terminal, then a label, then a wire.
+ * sheet is as on DanglingEndpoint, and is part of the end's identity.
+ *
+ * @generated from message agni.v1.ir.WireEndpoint
+ */
+export type WireEndpoint = Message<"agni.v1.ir.WireEndpoint"> & {
+  /**
+   * @generated from field: int64 x = 1;
+   */
+  x: bigint;
+
+  /**
+   * @generated from field: int64 y = 2;
+   */
+  y: bigint;
+
+  /**
+   * @generated from field: string landed_kind = 3;
+   */
+  landedKind: string;
+
+  /**
+   * @generated from field: string landed_ref = 4;
+   */
+  landedRef: string;
+
+  /**
+   * @generated from field: string landed_pin = 5;
+   */
+  landedPin: string;
+
+  /**
+   * @generated from field: agni.v1.ir.Provenance prov = 6;
+   */
+  prov?: Provenance | undefined;
+
+  /**
+   * @generated from field: string sheet = 7;
+   */
+  sheet: string;
+};
+
+/**
+ * Describes the message agni.v1.ir.WireEndpoint.
+ * Use `create(WireEndpointSchema)` to create a new message.
+ */
+export const WireEndpointSchema: GenMessage<WireEndpoint> = /*@__PURE__*/
+  messageDesc(file_agni_v1_ir_ir, 14);
 
 /**
  * RefDesCollision is a reference designator claimed by more than one distinct physical placement.
@@ -848,7 +924,7 @@ export type RefDesCollision = Message<"agni.v1.ir.RefDesCollision"> & {
  * Use `create(RefDesCollisionSchema)` to create a new message.
  */
 export const RefDesCollisionSchema: GenMessage<RefDesCollision> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 14);
+  messageDesc(file_agni_v1_ir_ir, 15);
 
 /**
  * PartLibrary groups PartType definitions (EDIF library, KiCad symbol library).
@@ -882,7 +958,7 @@ export type PartLibrary = Message<"agni.v1.ir.PartLibrary"> & {
  * Use `create(PartLibrarySchema)` to create a new message.
  */
 export const PartLibrarySchema: GenMessage<PartLibrary> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 15);
+  messageDesc(file_agni_v1_ir_ir, 16);
 
 /**
  * PartType is a part/component definition (EDIF cell, KiCad symbol). Named "PartType"
@@ -944,7 +1020,7 @@ export type PartType = Message<"agni.v1.ir.PartType"> & {
  * Use `create(PartTypeSchema)` to create a new message.
  */
 export const PartTypeSchema: GenMessage<PartType> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 16);
+  messageDesc(file_agni_v1_ir_ir, 17);
 
 /**
  * Pin is a terminal on a PartType (EDIF port, KiCad pin).
@@ -987,7 +1063,7 @@ export type Pin = Message<"agni.v1.ir.Pin"> & {
  * Use `create(PinSchema)` to create a new message.
  */
 export const PinSchema: GenMessage<Pin> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 17);
+  messageDesc(file_agni_v1_ir_ir, 18);
 
 /**
  * Component is a placed physical component, keyed by its reference designator. One
@@ -1077,7 +1153,7 @@ export type Component = Message<"agni.v1.ir.Component"> & {
  * Use `create(ComponentSchema)` to create a new message.
  */
 export const ComponentSchema: GenMessage<Component> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 18);
+  messageDesc(file_agni_v1_ir_ir, 19);
 
 /**
  * ComponentClassTag is one device-class membership, with the evidence that established it. Unlike
@@ -1108,7 +1184,7 @@ export type ComponentClassTag = Message<"agni.v1.ir.ComponentClassTag"> & {
  * Use `create(ComponentClassTagSchema)` to create a new message.
  */
 export const ComponentClassTagSchema: GenMessage<ComponentClassTag> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 19);
+  messageDesc(file_agni_v1_ir_ir, 20);
 
 /**
  * Quantity is a physical quantity read off a design. It holds a number, its unit, and the source text
@@ -1174,7 +1250,7 @@ export type Quantity = Message<"agni.v1.ir.Quantity"> & {
  * Use `create(QuantitySchema)` to create a new message.
  */
 export const QuantitySchema: GenMessage<Quantity> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 20);
+  messageDesc(file_agni_v1_ir_ir, 21);
 
 /**
  * ComponentSection is one section/unit of a Component (one EDIF instance, one KiCad
@@ -1225,7 +1301,7 @@ export type ComponentSection = Message<"agni.v1.ir.ComponentSection"> & {
  * Use `create(ComponentSectionSchema)` to create a new message.
  */
 export const ComponentSectionSchema: GenMessage<ComponentSection> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 21);
+  messageDesc(file_agni_v1_ir_ir, 22);
 
 /**
  * NetRole is one role of a net, with the evidence that established it. Two facts about the same net
@@ -1261,7 +1337,7 @@ export type NetRole = Message<"agni.v1.ir.NetRole"> & {
  * Use `create(NetRoleSchema)` to create a new message.
  */
 export const NetRoleSchema: GenMessage<NetRole> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 22);
+  messageDesc(file_agni_v1_ir_ir, 23);
 
 /**
  * NetGroup is a set of nets that a design tool declares belong together, so a rule can pair nets
@@ -1299,7 +1375,7 @@ export type NetGroup = Message<"agni.v1.ir.NetGroup"> & {
  * Use `create(NetGroupSchema)` to create a new message.
  */
 export const NetGroupSchema: GenMessage<NetGroup> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 23);
+  messageDesc(file_agni_v1_ir_ir, 24);
 
 /**
  * Net is a set of electrically connected pins.
@@ -1373,7 +1449,7 @@ export type Net = Message<"agni.v1.ir.Net"> & {
  * Use `create(NetSchema)` to create a new message.
  */
 export const NetSchema: GenMessage<Net> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 24);
+  messageDesc(file_agni_v1_ir_ir, 25);
 
 /**
  * Connection is one pin's membership in a Net: (component ref_des, pin designator). This
@@ -1419,7 +1495,7 @@ export type Connection = Message<"agni.v1.ir.Connection"> & {
  * Use `create(ConnectionSchema)` to create a new message.
  */
 export const ConnectionSchema: GenMessage<Connection> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 25);
+  messageDesc(file_agni_v1_ir_ir, 26);
 
 /**
  * Sheet is a logical schematic page reference. The drawn geometry lives in the geometry
@@ -1454,7 +1530,7 @@ export type Sheet = Message<"agni.v1.ir.Sheet"> & {
  * Use `create(SheetSchema)` to create a new message.
  */
 export const SheetSchema: GenMessage<Sheet> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 26);
+  messageDesc(file_agni_v1_ir_ir, 27);
 
 /**
  * Footprint is a physical land pattern / package (KiCad footprint, IPC-2581/ODB++
@@ -1490,7 +1566,7 @@ export type Footprint = Message<"agni.v1.ir.Footprint"> & {
  * Use `create(FootprintSchema)` to create a new message.
  */
 export const FootprintSchema: GenMessage<Footprint> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 27);
+  messageDesc(file_agni_v1_ir_ir, 28);
 
 /**
  * @generated from message agni.v1.ir.Layer
@@ -1529,7 +1605,7 @@ export type Layer = Message<"agni.v1.ir.Layer"> & {
  * Use `create(LayerSchema)` to create a new message.
  */
 export const LayerSchema: GenMessage<Layer> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 28);
+  messageDesc(file_agni_v1_ir_ir, 29);
 
 /**
  * Constraint is a design rule/gate. Its class is `kind`. The rules DSL (WS3) owns the
@@ -1569,7 +1645,7 @@ export type Constraint = Message<"agni.v1.ir.Constraint"> & {
  * Use `create(ConstraintSchema)` to create a new message.
  */
 export const ConstraintSchema: GenMessage<Constraint> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 29);
+  messageDesc(file_agni_v1_ir_ir, 30);
 
 /**
  * BomLine is one bill-of-materials line covering one or more ref_des.
@@ -1613,7 +1689,7 @@ export type BomLine = Message<"agni.v1.ir.BomLine"> & {
  * Use `create(BomLineSchema)` to create a new message.
  */
 export const BomLineSchema: GenMessage<BomLine> = /*@__PURE__*/
-  messageDesc(file_agni_v1_ir_ir, 30);
+  messageDesc(file_agni_v1_ir_ir, 31);
 
 /**
  * PinDirection is the normalized electrical direction of a pin. Readers map their native

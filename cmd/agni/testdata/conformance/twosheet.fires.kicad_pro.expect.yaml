@@ -6,7 +6,8 @@
 # on the root; amp2's is left unwired, so /amp2/CTRL is a genuine one-pin net. The root's
 # own local SIG is a one-pin net too, and distinct from /amp1/SIG and /amp2/SIG (which have
 # two pins each and stay quiet) — the sheet-scoped naming in action. The sub-sheet's stray
-# wire dangles at both ends in both instances: four findings, sheet-frame coordinates.
+# wire dangles at both ends in both instances: four findings, sheet-frame coordinates, each
+# named by its sheet instance so the two instances' ends stay apart (agni issue 420).
 fires:
   bulk-cap:
     subjects: [VCC]
@@ -15,5 +16,5 @@ fires:
     subjects: ["/SIG", "/amp2/CTRL"]
     why: "the root's local SIG (scoped apart from each instance's /ampN/SIG) and the amp2 port no root wire reaches"
   dangling-endpoint:
-    subjects: ["200000000,-100000000", "200000000,-100000000", "205000000,-100000000", "205000000,-100000000"]
-    why: "the sub-sheet's stray wire, reported once per instance, in sheet-frame coordinates"
+    subjects: ["/amp1@200000000,-100000000", "/amp1@205000000,-100000000", "/amp2@200000000,-100000000", "/amp2@205000000,-100000000"]
+    why: "the sub-sheet's stray wire, reported once per instance, in sheet-frame coordinates under each instance's sheet"

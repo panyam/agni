@@ -434,35 +434,71 @@ func betterAutoName(a, cur string) bool {
 	return a < cur
 }
 
-// dangling finds the wire endpoints that terminate on nothing. A grid point is "occupied" if a
-// pin, an anchor/label, or a terminal (junction dot or no-connect flag) sits there; an endpoint is
-// dangling when it is the sole wire endpoint at its point (degree 1) and that point is unoccupied.
-// Two wires meeting end-to-end (degree 2) or a polyline's interior vertex are therefore connected.
-// Results are sorted by point.
-func dangling(wires []Wire, anchors []Anchor, pins []Pin, terminals []Point) []Dangle {
+// Endpoint is one distinct wire end and what it landed on (agni issue 420). Kind is "pin",
+// "label", "power_flag", a terminal kind the caller named, "terminal" for one it did not, or
+// "wire" for another wire end. Kind is empty for an end that landed on nothing, which is a Dangle.
+// Ref is the component for a pin and the label text for a label, and Pin is the pin designator.
+type Endpoint struct {
+	At       Point
+	WireId   string
+	Kind     string
+	Ref, Pin string
+}
+
+// Endpoints classifies every distinct wire end by what shares its grid point. The inputs are the
+// ones Build takes. terminalKinds names each terminal, such as "junction" or "no_connect", and a
+// terminal it leaves out reads as "terminal". A pin wins over a terminal, a terminal over an anchor,
+// and an anchor over another wire end. Results are sorted by point.
+//
+// The ends with an empty Kind are exactly the Dangles that Build returns, because dangling filters
+// this list.
+func Endpoints(wires []Wire, anchors []Anchor, pins []Pin, terminals []Point, terminalKinds map[Point]string) []Endpoint {
 	degree := map[Point]int{}
 	for _, w := range wires {
 		degree[w.A]++
 		degree[w.B]++
 	}
-	occupied := map[Point]bool{}
-	for _, a := range anchors {
-		occupied[a.At] = true
-	}
+	pinAt := map[Point]Pin{}
 	for _, p := range pins {
-		occupied[p.At] = true
+		if _, ok := pinAt[p.At]; !ok {
+			pinAt[p.At] = p
+		}
 	}
+	anchorAt := map[Point]Anchor{}
+	for _, a := range anchors {
+		if _, ok := anchorAt[a.At]; !ok {
+			anchorAt[a.At] = a
+		}
+	}
+	terminal := map[Point]bool{}
 	for _, tm := range terminals {
-		occupied[tm] = true
+		terminal[tm] = true
 	}
-	var out []Dangle
+	var out []Endpoint
 	seen := map[Point]bool{}
 	for _, w := range wires {
 		for _, e := range [2]Point{w.A, w.B} {
-			if degree[e] == 1 && !occupied[e] && !seen[e] {
-				seen[e] = true
-				out = append(out, Dangle{At: e, WireId: w.Id})
+			if seen[e] {
+				continue
 			}
+			seen[e] = true
+			ep := Endpoint{At: e, WireId: w.Id}
+			if p, ok := pinAt[e]; ok {
+				ep.Kind, ep.Ref, ep.Pin = "pin", p.Comp, p.Pin
+			} else if terminal[e] {
+				ep.Kind = "terminal"
+				if k := terminalKinds[e]; k != "" {
+					ep.Kind = k
+				}
+			} else if a, ok := anchorAt[e]; ok {
+				ep.Kind, ep.Ref = "label", a.Label
+				if a.Label == "" {
+					ep.Kind = "power_flag"
+				}
+			} else if degree[e] > 1 {
+				ep.Kind = "wire"
+			}
+			out = append(out, ep)
 		}
 	}
 	sort.Slice(out, func(i, j int) bool {
@@ -471,6 +507,21 @@ func dangling(wires []Wire, anchors []Anchor, pins []Pin, terminals []Point) []D
 		}
 		return out[i].At.Y < out[j].At.Y
 	})
+	return out
+}
+
+// dangling finds the wire endpoints that terminate on nothing. A grid point is "occupied" if a
+// pin, an anchor/label, or a terminal (junction dot or no-connect flag) sits there; an endpoint is
+// dangling when it is the sole wire endpoint at its point (degree 1) and that point is unoccupied.
+// Two wires meeting end-to-end (degree 2) or a polyline's interior vertex are therefore connected.
+// Results are sorted by point.
+func dangling(wires []Wire, anchors []Anchor, pins []Pin, terminals []Point) []Dangle {
+	var out []Dangle
+	for _, e := range Endpoints(wires, anchors, pins, terminals, nil) {
+		if e.Kind == "" {
+			out = append(out, Dangle{At: e.At, WireId: e.WireId})
+		}
+	}
 	return out
 }
 

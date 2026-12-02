@@ -371,25 +371,23 @@ other, a design sat comfortably under a stated maximum. `check.CompareToBound` r
 `Bound` with neither side stated, so a rule that compares through it gets the distinction without
 asking.
 
-### The rule that still declines
+### Every rule in the catalog states a considered set
 
-| Rule | How it declines | Why |
-|---|---|---|
-| `dangling-endpoint` | `check.FailuresOnly`, conspicuous at the call site | it reads a diagnostic list holding the offenders and nothing else. `internal/netgraph`'s `dangling` already decides per endpoint against an `occupied` map and discards it into a bool, so the obstacle is volume rather than the reader. The showcase fixture has 28 distinct endpoints for 20 wires, against 132 subjects across the whole catalog (agni issue 420) |
-
-Converting a rule means deleting the wrapper,
-writing the map, and setting `StatesConsideredSet`. The diagnostic rule `bus-not-modeled` always CAN
-state a set. `unmodeled_buses` holds every bus construct the reader saw. So the rule partitions it, and
-a resolved bus is a countable pass.
+`dangling-endpoint` and `cap-voltage` were the last two that declined. `dangling-endpoint` read a
+list holding only the offenders, and the reader now records every wire end it examined. `cap-voltage`
+answered `""` for a pass and for a capacitor with no datasheet, and its SpecFunc now returns
+`check.NoData` for the second (agni issues 420 and 716). `check.FailuresOnly` stays for a rule
+written outside the catalog, such as one compiled from a query.
 
 ### The general fix is usually the READER
 
-Two rules were in that position and left it by changing what the reader records.
+Three rules were in that position and left it by changing what the reader records.
 
 | Rule | What the reader now records | Why it makes a pass evidence |
 |---|---|---|
 | `symbol-unresolved` (agni issue 418) | the references that DID resolve, with the pin count each supplied | a stale library entry resolves as successfully as the real symbol, answers with no pins, and costs the netlist as much as a missing file. The count moves when the library does |
 | `wire-no-junction` (agni issue 420) | the taps something JOINS, beside the ones nothing does | `splitWiresAt` runs at every junction dot and mid-span label before the detection pass, so running the same detection once more before the split recovers the set |
+| `dangling-endpoint` (agni issue 420) | every wire end it examined, with what the end landed on | `netgraph`'s `dangling` already decided each end against what shares its point, then kept only the failures. A pass names what the end landed on, such as `U3 pin 7`, so it moves when the drawing does |
 
 `wire-no-junction` was the most expensive silence in the catalog. Its own `Impact` calls a dotless T-tap
 the most dangerous silent connectivity slip in schematic capture. Yet a sheet with a dot on every tap
@@ -399,7 +397,9 @@ reported exactly what a sheet with no tap reported.
 geometry, so `wire-no-junction` declares `RequiresCapability: CapJunctionTaps` and reports
 not-applicable with a reason on xschem, gEDA and EDIF. Without that it would contribute a considered
 set of nothing on three formats. An empty considered set reads as a clean sheet. `symbol-unresolved`
-needed no gate, because all three symbol-resolving readers supply the diagnostic.
+needed no gate, because all three symbol-resolving readers supply the diagnostic. `dangling-endpoint`
+declares `CapWireEndpoints`. The KiCad reader always supplies it. The xschem and gEDA readers supply
+it only when every symbol resolved, since a lost pin turns a real wire end into a phantom dangle.
 
 **When a rule seems to have no fixed arity, it is usually being asked the wrong question.**
 `strap-address-collision` declined because its subject was the SET of devices sharing an address. That

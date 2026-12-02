@@ -93,9 +93,17 @@ func specParityFixture() *ir.Design {
 		},
 		InputDiagnostics: &ir.InputDiagnostics{
 			DanglingEndpoints: []*ir.DanglingEndpoint{
-				{X: 10, Y: -20, Prov: &ir.Provenance{SourceFile: "p"}},
 				{X: 0, Y: 0},
+				{X: 10, Y: -20, Prov: &ir.Provenance{SourceFile: "p"}},
 			},
+			// The same two ends as the reader would record them, beside one that landed on a pin
+			// (agni issue 420).
+			WireEndpoints: []*ir.WireEndpoint{
+				{X: 0, Y: 0},
+				{X: 5, Y: 5, LandedKind: "pin", LandedRef: "R1", LandedPin: "1"},
+				{X: 10, Y: -20, Prov: &ir.Provenance{SourceFile: "p"}},
+			},
+			Supplied: []string{"wire_endpoints"},
 			RefDesCollisions: []*ir.RefDesCollision{
 				{RefDes: "U7", Instances: []*ir.Provenance{{SourceFile: "a"}, {SourceFile: "b"}}},
 				{RefDes: "U8"}, // no instances: prov must come out nil on both paths

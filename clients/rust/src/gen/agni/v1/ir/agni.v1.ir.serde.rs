@@ -1212,6 +1212,9 @@ impl serde::Serialize for DanglingEndpoint {
         if self.prov.is_some() {
             len += 1;
         }
+        if !self.sheet.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.ir.DanglingEndpoint", len)?;
         if self.x != 0 {
             #[allow(clippy::needless_borrow)]
@@ -1226,6 +1229,9 @@ impl serde::Serialize for DanglingEndpoint {
         if let Some(v) = self.prov.as_ref() {
             struct_ser.serialize_field("prov", v)?;
         }
+        if !self.sheet.is_empty() {
+            struct_ser.serialize_field("sheet", &self.sheet)?;
+        }
         struct_ser.end()
     }
 }
@@ -1239,6 +1245,7 @@ impl<'de> serde::Deserialize<'de> for DanglingEndpoint {
             "x",
             "y",
             "prov",
+            "sheet",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1246,6 +1253,7 @@ impl<'de> serde::Deserialize<'de> for DanglingEndpoint {
             X,
             Y,
             Prov,
+            Sheet,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -1270,6 +1278,7 @@ impl<'de> serde::Deserialize<'de> for DanglingEndpoint {
                             "x" => Ok(GeneratedField::X),
                             "y" => Ok(GeneratedField::Y),
                             "prov" => Ok(GeneratedField::Prov),
+                            "sheet" => Ok(GeneratedField::Sheet),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -1292,6 +1301,7 @@ impl<'de> serde::Deserialize<'de> for DanglingEndpoint {
                 let mut x__ = None;
                 let mut y__ = None;
                 let mut prov__ = None;
+                let mut sheet__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::X => {
@@ -1316,12 +1326,19 @@ impl<'de> serde::Deserialize<'de> for DanglingEndpoint {
                             }
                             prov__ = map_.next_value()?;
                         }
+                        GeneratedField::Sheet => {
+                            if sheet__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sheet"));
+                            }
+                            sheet__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(DanglingEndpoint {
                     x: x__.unwrap_or_default(),
                     y: y__.unwrap_or_default(),
                     prov: prov__,
+                    sheet: sheet__.unwrap_or_default(),
                 })
             }
         }
@@ -2106,6 +2123,9 @@ impl serde::Serialize for InputDiagnostics {
         if !self.dangling_endpoints.is_empty() {
             len += 1;
         }
+        if !self.wire_endpoints.is_empty() {
+            len += 1;
+        }
         if !self.ref_des_collisions.is_empty() {
             len += 1;
         }
@@ -2145,6 +2165,9 @@ impl serde::Serialize for InputDiagnostics {
         let mut struct_ser = serializer.serialize_struct("agni.v1.ir.InputDiagnostics", len)?;
         if !self.dangling_endpoints.is_empty() {
             struct_ser.serialize_field("danglingEndpoints", &self.dangling_endpoints)?;
+        }
+        if !self.wire_endpoints.is_empty() {
+            struct_ser.serialize_field("wireEndpoints", &self.wire_endpoints)?;
         }
         if !self.ref_des_collisions.is_empty() {
             struct_ser.serialize_field("refDesCollisions", &self.ref_des_collisions)?;
@@ -2194,6 +2217,8 @@ impl<'de> serde::Deserialize<'de> for InputDiagnostics {
         const FIELDS: &[&str] = &[
             "dangling_endpoints",
             "danglingEndpoints",
+            "wire_endpoints",
+            "wireEndpoints",
             "ref_des_collisions",
             "refDesCollisions",
             "no_junction_endpoints",
@@ -2222,6 +2247,7 @@ impl<'de> serde::Deserialize<'de> for InputDiagnostics {
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             DanglingEndpoints,
+            WireEndpoints,
             RefDesCollisions,
             NoJunctionEndpoints,
             UnmodeledBuses,
@@ -2256,6 +2282,7 @@ impl<'de> serde::Deserialize<'de> for InputDiagnostics {
                     {
                         match value {
                             "danglingEndpoints" | "dangling_endpoints" => Ok(GeneratedField::DanglingEndpoints),
+                            "wireEndpoints" | "wire_endpoints" => Ok(GeneratedField::WireEndpoints),
                             "refDesCollisions" | "ref_des_collisions" => Ok(GeneratedField::RefDesCollisions),
                             "noJunctionEndpoints" | "no_junction_endpoints" => Ok(GeneratedField::NoJunctionEndpoints),
                             "unmodeledBuses" | "unmodeled_buses" => Ok(GeneratedField::UnmodeledBuses),
@@ -2288,6 +2315,7 @@ impl<'de> serde::Deserialize<'de> for InputDiagnostics {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut dangling_endpoints__ = None;
+                let mut wire_endpoints__ = None;
                 let mut ref_des_collisions__ = None;
                 let mut no_junction_endpoints__ = None;
                 let mut unmodeled_buses__ = None;
@@ -2307,6 +2335,12 @@ impl<'de> serde::Deserialize<'de> for InputDiagnostics {
                                 return Err(serde::de::Error::duplicate_field("danglingEndpoints"));
                             }
                             dangling_endpoints__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::WireEndpoints => {
+                            if wire_endpoints__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("wireEndpoints"));
+                            }
+                            wire_endpoints__ = Some(map_.next_value()?);
                         }
                         GeneratedField::RefDesCollisions => {
                             if ref_des_collisions__.is_some() {
@@ -2384,6 +2418,7 @@ impl<'de> serde::Deserialize<'de> for InputDiagnostics {
                 }
                 Ok(InputDiagnostics {
                     dangling_endpoints: dangling_endpoints__.unwrap_or_default(),
+                    wire_endpoints: wire_endpoints__.unwrap_or_default(),
                     ref_des_collisions: ref_des_collisions__.unwrap_or_default(),
                     no_junction_endpoints: no_junction_endpoints__.unwrap_or_default(),
                     unmodeled_buses: unmodeled_buses__.unwrap_or_default(),
@@ -5577,5 +5612,209 @@ impl<'de> serde::Deserialize<'de> for UnresolvedSymbol {
             }
         }
         deserializer.deserialize_struct("agni.v1.ir.UnresolvedSymbol", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for WireEndpoint {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.x != 0 {
+            len += 1;
+        }
+        if self.y != 0 {
+            len += 1;
+        }
+        if !self.landed_kind.is_empty() {
+            len += 1;
+        }
+        if !self.landed_ref.is_empty() {
+            len += 1;
+        }
+        if !self.landed_pin.is_empty() {
+            len += 1;
+        }
+        if self.prov.is_some() {
+            len += 1;
+        }
+        if !self.sheet.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.ir.WireEndpoint", len)?;
+        if self.x != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("x", ToString::to_string(&self.x).as_str())?;
+        }
+        if self.y != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("y", ToString::to_string(&self.y).as_str())?;
+        }
+        if !self.landed_kind.is_empty() {
+            struct_ser.serialize_field("landedKind", &self.landed_kind)?;
+        }
+        if !self.landed_ref.is_empty() {
+            struct_ser.serialize_field("landedRef", &self.landed_ref)?;
+        }
+        if !self.landed_pin.is_empty() {
+            struct_ser.serialize_field("landedPin", &self.landed_pin)?;
+        }
+        if let Some(v) = self.prov.as_ref() {
+            struct_ser.serialize_field("prov", v)?;
+        }
+        if !self.sheet.is_empty() {
+            struct_ser.serialize_field("sheet", &self.sheet)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WireEndpoint {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "x",
+            "y",
+            "landed_kind",
+            "landedKind",
+            "landed_ref",
+            "landedRef",
+            "landed_pin",
+            "landedPin",
+            "prov",
+            "sheet",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            X,
+            Y,
+            LandedKind,
+            LandedRef,
+            LandedPin,
+            Prov,
+            Sheet,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "x" => Ok(GeneratedField::X),
+                            "y" => Ok(GeneratedField::Y),
+                            "landedKind" | "landed_kind" => Ok(GeneratedField::LandedKind),
+                            "landedRef" | "landed_ref" => Ok(GeneratedField::LandedRef),
+                            "landedPin" | "landed_pin" => Ok(GeneratedField::LandedPin),
+                            "prov" => Ok(GeneratedField::Prov),
+                            "sheet" => Ok(GeneratedField::Sheet),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WireEndpoint;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.ir.WireEndpoint")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WireEndpoint, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut x__ = None;
+                let mut y__ = None;
+                let mut landed_kind__ = None;
+                let mut landed_ref__ = None;
+                let mut landed_pin__ = None;
+                let mut prov__ = None;
+                let mut sheet__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::X => {
+                            if x__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("x"));
+                            }
+                            x__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Y => {
+                            if y__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("y"));
+                            }
+                            y__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::LandedKind => {
+                            if landed_kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("landedKind"));
+                            }
+                            landed_kind__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LandedRef => {
+                            if landed_ref__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("landedRef"));
+                            }
+                            landed_ref__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LandedPin => {
+                            if landed_pin__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("landedPin"));
+                            }
+                            landed_pin__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Prov => {
+                            if prov__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("prov"));
+                            }
+                            prov__ = map_.next_value()?;
+                        }
+                        GeneratedField::Sheet => {
+                            if sheet__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sheet"));
+                            }
+                            sheet__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(WireEndpoint {
+                    x: x__.unwrap_or_default(),
+                    y: y__.unwrap_or_default(),
+                    landed_kind: landed_kind__.unwrap_or_default(),
+                    landed_ref: landed_ref__.unwrap_or_default(),
+                    landed_pin: landed_pin__.unwrap_or_default(),
+                    prov: prov__,
+                    sheet: sheet__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.ir.WireEndpoint", FIELDS, GeneratedVisitor)
     }
 }

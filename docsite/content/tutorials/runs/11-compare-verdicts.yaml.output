@@ -1,7 +1,7 @@
 #agni-run 761d953f736168f5
 #agni-step
 verdicts, joined by rule and subject:
-  ours 273, theirs 265
+  ours 279, theirs 271
   changed outcome  5
   ours only        8
   theirs only      0

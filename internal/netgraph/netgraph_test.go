@@ -201,6 +201,56 @@ func TestBuildDangling(t *testing.T) {
 	}
 }
 
+// Every distinct wire end gets exactly one landing, and the ends that landed on nothing are the
+// Dangles Build returns (agni issue 420). The geometry is TestBuildDangling's plus a power flag and
+// an unnamed terminal, so each kind appears once.
+func TestEndpointsPartition(t *testing.T) {
+	wires := []Wire{
+		{A: Point{0, 0}, B: Point{10, 0}, Id: "w1"},
+		{A: Point{10, 0}, B: Point{10, 10}, Id: "w2"},
+		{A: Point{20, 0}, B: Point{20, 10}, Id: "w3"},
+		{A: Point{30, 0}, B: Point{40, 0}, Id: "w4"},
+		{A: Point{50, 0}, B: Point{50, 10}, Id: "w5"},
+	}
+	pins := []Pin{{At: Point{10, 10}, Comp: "R1", Pin: "1"}}
+	anchors := []Anchor{{At: Point{40, 0}, Label: "VCC"}, {At: Point{50, 0}, Driver: true}}
+	terminals := []Point{{20, 10}, {50, 10}}
+	kinds := map[Point]string{{20, 10}: "junction"}
+
+	got := map[Point]Endpoint{}
+	for _, e := range Endpoints(wires, anchors, pins, terminals, kinds) {
+		if _, dup := got[e.At]; dup {
+			t.Fatalf("%v classified twice", e.At)
+		}
+		got[e.At] = e
+	}
+	want := map[Point]Endpoint{
+		{0, 0}:   {At: Point{0, 0}, WireId: "w1"},
+		{10, 0}:  {At: Point{10, 0}, WireId: "w1", Kind: "wire"},
+		{10, 10}: {At: Point{10, 10}, WireId: "w2", Kind: "pin", Ref: "R1", Pin: "1"},
+		{20, 0}:  {At: Point{20, 0}, WireId: "w3"},
+		{20, 10}: {At: Point{20, 10}, WireId: "w3", Kind: "junction"},
+		{30, 0}:  {At: Point{30, 0}, WireId: "w4"},
+		{40, 0}:  {At: Point{40, 0}, WireId: "w4", Kind: "label", Ref: "VCC"},
+		{50, 0}:  {At: Point{50, 0}, WireId: "w5", Kind: "power_flag"},
+		{50, 10}: {At: Point{50, 10}, WireId: "w5", Kind: "terminal"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("endpoints\n got: %+v\nwant: %+v", got, want)
+	}
+
+	_, dangles, _ := Build(wires, anchors, pins, terminals)
+	var empty []Dangle
+	for _, e := range Endpoints(wires, anchors, pins, terminals, kinds) {
+		if e.Kind == "" {
+			empty = append(empty, Dangle{At: e.At, WireId: e.WireId})
+		}
+	}
+	if len(dangles) != 3 || !reflect.DeepEqual(empty, dangles) {
+		t.Errorf("the ends that landed on nothing must be Build's dangles\n got: %v\nwant: %v", empty, dangles)
+	}
+}
+
 // A node carrying two labels aliases them, so every cluster under EITHER name folds into one
 // net. Before label-union, merging used only each node's single chosen name, so the
 // two-label node joined one group and abandoned the other. The hierarchy walk needs a

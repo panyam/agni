@@ -36,4 +36,28 @@ public interface DanglingEndpointOrBuilder extends
    * <code>.agni.v1.ir.Provenance prov = 3 [json_name = "prov"];</code>
    */
   io.github.panyam.agni.v1.ir.ProvenanceOrBuilder getProvOrBuilder();
+
+  /**
+   * <pre>
+   * sheet is the id (ir.Sheet.id) of the sheet instance the end is drawn on, set by a reader that
+   * solves several sheets at once and empty otherwise (agni issue 420). Two sheets, or two
+   * instances of one reused sheet, can draw an end at the same x,y.
+   * </pre>
+   *
+   * <code>string sheet = 4 [json_name = "sheet"];</code>
+   * @return The sheet.
+   */
+  java.lang.String getSheet();
+  /**
+   * <pre>
+   * sheet is the id (ir.Sheet.id) of the sheet instance the end is drawn on, set by a reader that
+   * solves several sheets at once and empty otherwise (agni issue 420). Two sheets, or two
+   * instances of one reused sheet, can draw an end at the same x,y.
+   * </pre>
+   *
+   * <code>string sheet = 4 [json_name = "sheet"];</code>
+   * @return The bytes for sheet.
+   */
+  com.google.protobuf.ByteString
+      getSheetBytes();
 }

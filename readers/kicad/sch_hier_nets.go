@@ -83,10 +83,13 @@ func ReadSchematicHierarchyNetsWithSymbols(rootName string, rootContent []byte, 
 	stampNetSheets(d.Nets, pointNets, d.Sheets)
 	carriedBy(w.groupBuses, w.buses, kept)
 	d.InputDiagnostics = &ir.InputDiagnostics{
-		DanglingEndpoints: hierDangles(dangles, w.srcs),
-		RefDesCollisions:  collisions,
+		DanglingEndpoints: hierDangles(dangles, w.srcs, d.Sheets),
+		WireEndpoints: netgraph.IRWireEndpoints(w.in.endpoints(), func(ds []netgraph.Dangle) []*ir.DanglingEndpoint {
+			return hierDangles(ds, w.srcs, d.Sheets)
+		}),
+		RefDesCollisions: collisions,
 		// Declared even when empty, so an empty list reads as "looked, found none" (agni issue 309).
-		Supplied:              []string{"ref_des_collisions", "resolved_symbols", "junction_taps", "range_labels", "nets_missing_pins", "dnp"},
+		Supplied:              []string{"ref_des_collisions", "resolved_symbols", "junction_taps", "range_labels", "nets_missing_pins", "dnp", "wire_endpoints"},
 		NoJunctionEndpoints:   w.in.noJunction,
 		JoinedTaps:            w.in.joinedTaps,
 		UnmodeledBuses:        w.buses,
@@ -796,7 +799,7 @@ func stampNetSheets(nets []*ir.Net, pointNets map[netgraph.Point]netgraph.NetRef
 // hierDangles translates dangling endpoints back out of their instance offset bands into
 // sheet-frame coordinates (the viewer draws these on the sheet), attributing each to its
 // instance's source file.
-func hierDangles(dangles []netgraph.Dangle, srcs []string) []*ir.DanglingEndpoint {
+func hierDangles(dangles []netgraph.Dangle, srcs []string, sheets []*ir.Sheet) []*ir.DanglingEndpoint {
 	var out []*ir.DanglingEndpoint
 	for _, dg := range dangles {
 		k := floorDiv(dg.At.X+instStep/2, instStep)
@@ -808,9 +811,19 @@ func hierDangles(dangles []netgraph.Dangle, srcs []string) []*ir.DanglingEndpoin
 		if dg.WireId != "" {
 			prov.NativeId, prov.NativeIdKind = dg.WireId, kicadNativeIDKind
 		}
-		out = append(out, &ir.DanglingEndpoint{X: dg.At.X - k*instStep, Y: dg.At.Y, Prov: prov})
+		out = append(out, &ir.DanglingEndpoint{X: dg.At.X - k*instStep, Y: dg.At.Y, Prov: prov, Sheet: bandSheet(dg.At, sheets)})
 	}
 	return out
+}
+
+// bandSheet is the id of the sheet instance whose grid band holds p, the band hierDangles and
+// stampNetSheets read. It is "" when p falls outside every band.
+func bandSheet(p netgraph.Point, sheets []*ir.Sheet) string {
+	k := floorDiv(p.X+instStep/2, instStep)
+	if k < 0 || k >= int64(len(sheets)) {
+		return ""
+	}
+	return sheets[k].GetId()
 }
 
 func floorDiv(a, b int64) int64 {

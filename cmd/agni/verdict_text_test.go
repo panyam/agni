@@ -74,12 +74,17 @@ func TestVerdictTextLeadsWithWhatFailed(t *testing.T) {
 }
 
 // A findings-only rule's rows are what it FOUND, not what it checked. Without the note a reader
-// scanning a column of outcomes reads them as coverage. The verdict work removes that claim.
+// scanning a column of outcomes reads them as coverage. The verdict work removes that claim. No
+// catalog rule declines any more (agni issues 420 and 716), and a rule compiled from a query still
+// can, so the note is held on a built section.
 func TestVerdictTextMarksAFindingsOnlyRule(t *testing.T) {
-	out := runCheck(t, "--verdicts", "testdata/conformance/dangling.fires.kicad_sch")
-	sec := section(t, out, "dangling-endpoint")
-	if !strings.Contains(sec, "violations only") {
-		t.Errorf("dangling-endpoint states no considered set and must say so:\n%s", sec)
+	r := bigRule(0, 0, 2)
+	r.StatesConsideredSet = false
+	if out := renderRule(r); !strings.Contains(out, "violations only") {
+		t.Errorf("a rule that states no considered set must say so:\n%s", out)
+	}
+	if out := renderRule(bigRule(1, 0, 2)); strings.Contains(out, "violations only") {
+		t.Errorf("a rule that states its considered set must not carry the note:\n%s", out)
 	}
 }
 

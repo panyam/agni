@@ -40,6 +40,7 @@ private static final long serialVersionUID = 0L;
   }
   private InputDiagnostics() {
     danglingEndpoints_ = java.util.Collections.emptyList();
+    wireEndpoints_ = java.util.Collections.emptyList();
     refDesCollisions_ = java.util.Collections.emptyList();
     noJunctionEndpoints_ = java.util.Collections.emptyList();
     unmodeledBuses_ = java.util.Collections.emptyList();
@@ -113,6 +114,87 @@ private static final long serialVersionUID = 0L;
   public io.github.panyam.agni.v1.ir.DanglingEndpointOrBuilder getDanglingEndpointsOrBuilder(
       int index) {
     return danglingEndpoints_.get(index);
+  }
+
+  public static final int WIRE_ENDPOINTS_FIELD_NUMBER = 14;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.ir.WireEndpoint> wireEndpoints_;
+  /**
+   * <pre>
+   * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+   * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+   * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+   * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+   * unresolved.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.ir.WireEndpoint> getWireEndpointsList() {
+    return wireEndpoints_;
+  }
+  /**
+   * <pre>
+   * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+   * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+   * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+   * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+   * unresolved.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.ir.WireEndpointOrBuilder> 
+      getWireEndpointsOrBuilderList() {
+    return wireEndpoints_;
+  }
+  /**
+   * <pre>
+   * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+   * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+   * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+   * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+   * unresolved.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+   */
+  @java.lang.Override
+  public int getWireEndpointsCount() {
+    return wireEndpoints_.size();
+  }
+  /**
+   * <pre>
+   * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+   * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+   * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+   * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+   * unresolved.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.ir.WireEndpoint getWireEndpoints(int index) {
+    return wireEndpoints_.get(index);
+  }
+  /**
+   * <pre>
+   * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+   * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+   * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+   * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+   * unresolved.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.ir.WireEndpointOrBuilder getWireEndpointsOrBuilder(
+      int index) {
+    return wireEndpoints_.get(index);
   }
 
   public static final int REF_DES_COLLISIONS_FIELD_NUMBER = 2;
@@ -1391,6 +1473,9 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < netsMissingPins_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 13, netsMissingPins_.getRaw(i));
     }
+    for (int i = 0; i < wireEndpoints_.size(); i++) {
+      output.writeMessage(14, wireEndpoints_.get(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -1510,6 +1595,15 @@ private static final long serialVersionUID = 0L;
       size += dataSize;
       size += 1 * getNetsMissingPinsList().size();
     }
+
+        {
+          final int count = wireEndpoints_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(wireEndpoints_.get(i));
+          }
+          size += 1 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -1536,6 +1630,8 @@ private static final long serialVersionUID = 0L;
 
     if (!getDanglingEndpointsList()
         .equals(other.getDanglingEndpointsList())) return false;
+    if (!getWireEndpointsList()
+        .equals(other.getWireEndpointsList())) return false;
     if (!getRefDesCollisionsList()
         .equals(other.getRefDesCollisionsList())) return false;
     if (!getNoJunctionEndpointsList()
@@ -1574,6 +1670,10 @@ private static final long serialVersionUID = 0L;
     if (getDanglingEndpointsCount() > 0) {
       hash = (37 * hash) + DANGLING_ENDPOINTS_FIELD_NUMBER;
       hash = (53 * hash) + getDanglingEndpointsList().hashCode();
+    }
+    if (getWireEndpointsCount() > 0) {
+      hash = (37 * hash) + WIRE_ENDPOINTS_FIELD_NUMBER;
+      hash = (53 * hash) + getWireEndpointsList().hashCode();
     }
     if (getRefDesCollisionsCount() > 0) {
       hash = (37 * hash) + REF_DES_COLLISIONS_FIELD_NUMBER;
@@ -1772,34 +1872,41 @@ private static final long serialVersionUID = 0L;
         danglingEndpointsBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000001);
+      if (wireEndpointsBuilder_ == null) {
+        wireEndpoints_ = java.util.Collections.emptyList();
+      } else {
+        wireEndpoints_ = null;
+        wireEndpointsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000002);
       if (refDesCollisionsBuilder_ == null) {
         refDesCollisions_ = java.util.Collections.emptyList();
       } else {
         refDesCollisions_ = null;
         refDesCollisionsBuilder_.clear();
       }
-      bitField0_ = (bitField0_ & ~0x00000002);
+      bitField0_ = (bitField0_ & ~0x00000004);
       if (noJunctionEndpointsBuilder_ == null) {
         noJunctionEndpoints_ = java.util.Collections.emptyList();
       } else {
         noJunctionEndpoints_ = null;
         noJunctionEndpointsBuilder_.clear();
       }
-      bitField0_ = (bitField0_ & ~0x00000004);
+      bitField0_ = (bitField0_ & ~0x00000008);
       if (unmodeledBusesBuilder_ == null) {
         unmodeledBuses_ = java.util.Collections.emptyList();
       } else {
         unmodeledBuses_ = null;
         unmodeledBusesBuilder_.clear();
       }
-      bitField0_ = (bitField0_ & ~0x00000008);
+      bitField0_ = (bitField0_ & ~0x00000010);
       if (unresolvedSymbolsBuilder_ == null) {
         unresolvedSymbols_ = java.util.Collections.emptyList();
       } else {
         unresolvedSymbols_ = null;
         unresolvedSymbolsBuilder_.clear();
       }
-      bitField0_ = (bitField0_ & ~0x00000010);
+      bitField0_ = (bitField0_ & ~0x00000020);
       netsMissingPins_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       if (resolvedSymbolsBuilder_ == null) {
@@ -1808,42 +1915,42 @@ private static final long serialVersionUID = 0L;
         resolvedSymbols_ = null;
         resolvedSymbolsBuilder_.clear();
       }
-      bitField0_ = (bitField0_ & ~0x00000040);
+      bitField0_ = (bitField0_ & ~0x00000080);
       if (joinedTapsBuilder_ == null) {
         joinedTaps_ = java.util.Collections.emptyList();
       } else {
         joinedTaps_ = null;
         joinedTapsBuilder_.clear();
       }
-      bitField0_ = (bitField0_ & ~0x00000080);
+      bitField0_ = (bitField0_ & ~0x00000100);
       if (unannotatedComponentsBuilder_ == null) {
         unannotatedComponents_ = java.util.Collections.emptyList();
       } else {
         unannotatedComponents_ = null;
         unannotatedComponentsBuilder_.clear();
       }
-      bitField0_ = (bitField0_ & ~0x00000100);
+      bitField0_ = (bitField0_ & ~0x00000200);
       if (unexpandedHierarchyBuilder_ == null) {
         unexpandedHierarchy_ = java.util.Collections.emptyList();
       } else {
         unexpandedHierarchy_ = null;
         unexpandedHierarchyBuilder_.clear();
       }
-      bitField0_ = (bitField0_ & ~0x00000200);
+      bitField0_ = (bitField0_ & ~0x00000400);
       if (rangeLabelsBuilder_ == null) {
         rangeLabels_ = java.util.Collections.emptyList();
       } else {
         rangeLabels_ = null;
         rangeLabelsBuilder_.clear();
       }
-      bitField0_ = (bitField0_ & ~0x00000400);
+      bitField0_ = (bitField0_ & ~0x00000800);
       if (groupBusesBuilder_ == null) {
         groupBuses_ = java.util.Collections.emptyList();
       } else {
         groupBuses_ = null;
         groupBusesBuilder_.clear();
       }
-      bitField0_ = (bitField0_ & ~0x00000800);
+      bitField0_ = (bitField0_ & ~0x00001000);
       supplied_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
@@ -1888,91 +1995,100 @@ private static final long serialVersionUID = 0L;
       } else {
         result.danglingEndpoints_ = danglingEndpointsBuilder_.build();
       }
-      if (refDesCollisionsBuilder_ == null) {
+      if (wireEndpointsBuilder_ == null) {
         if (((bitField0_ & 0x00000002) != 0)) {
-          refDesCollisions_ = java.util.Collections.unmodifiableList(refDesCollisions_);
+          wireEndpoints_ = java.util.Collections.unmodifiableList(wireEndpoints_);
           bitField0_ = (bitField0_ & ~0x00000002);
+        }
+        result.wireEndpoints_ = wireEndpoints_;
+      } else {
+        result.wireEndpoints_ = wireEndpointsBuilder_.build();
+      }
+      if (refDesCollisionsBuilder_ == null) {
+        if (((bitField0_ & 0x00000004) != 0)) {
+          refDesCollisions_ = java.util.Collections.unmodifiableList(refDesCollisions_);
+          bitField0_ = (bitField0_ & ~0x00000004);
         }
         result.refDesCollisions_ = refDesCollisions_;
       } else {
         result.refDesCollisions_ = refDesCollisionsBuilder_.build();
       }
       if (noJunctionEndpointsBuilder_ == null) {
-        if (((bitField0_ & 0x00000004) != 0)) {
+        if (((bitField0_ & 0x00000008) != 0)) {
           noJunctionEndpoints_ = java.util.Collections.unmodifiableList(noJunctionEndpoints_);
-          bitField0_ = (bitField0_ & ~0x00000004);
+          bitField0_ = (bitField0_ & ~0x00000008);
         }
         result.noJunctionEndpoints_ = noJunctionEndpoints_;
       } else {
         result.noJunctionEndpoints_ = noJunctionEndpointsBuilder_.build();
       }
       if (unmodeledBusesBuilder_ == null) {
-        if (((bitField0_ & 0x00000008) != 0)) {
+        if (((bitField0_ & 0x00000010) != 0)) {
           unmodeledBuses_ = java.util.Collections.unmodifiableList(unmodeledBuses_);
-          bitField0_ = (bitField0_ & ~0x00000008);
+          bitField0_ = (bitField0_ & ~0x00000010);
         }
         result.unmodeledBuses_ = unmodeledBuses_;
       } else {
         result.unmodeledBuses_ = unmodeledBusesBuilder_.build();
       }
       if (unresolvedSymbolsBuilder_ == null) {
-        if (((bitField0_ & 0x00000010) != 0)) {
+        if (((bitField0_ & 0x00000020) != 0)) {
           unresolvedSymbols_ = java.util.Collections.unmodifiableList(unresolvedSymbols_);
-          bitField0_ = (bitField0_ & ~0x00000010);
+          bitField0_ = (bitField0_ & ~0x00000020);
         }
         result.unresolvedSymbols_ = unresolvedSymbols_;
       } else {
         result.unresolvedSymbols_ = unresolvedSymbolsBuilder_.build();
       }
       if (resolvedSymbolsBuilder_ == null) {
-        if (((bitField0_ & 0x00000040) != 0)) {
+        if (((bitField0_ & 0x00000080) != 0)) {
           resolvedSymbols_ = java.util.Collections.unmodifiableList(resolvedSymbols_);
-          bitField0_ = (bitField0_ & ~0x00000040);
+          bitField0_ = (bitField0_ & ~0x00000080);
         }
         result.resolvedSymbols_ = resolvedSymbols_;
       } else {
         result.resolvedSymbols_ = resolvedSymbolsBuilder_.build();
       }
       if (joinedTapsBuilder_ == null) {
-        if (((bitField0_ & 0x00000080) != 0)) {
+        if (((bitField0_ & 0x00000100) != 0)) {
           joinedTaps_ = java.util.Collections.unmodifiableList(joinedTaps_);
-          bitField0_ = (bitField0_ & ~0x00000080);
+          bitField0_ = (bitField0_ & ~0x00000100);
         }
         result.joinedTaps_ = joinedTaps_;
       } else {
         result.joinedTaps_ = joinedTapsBuilder_.build();
       }
       if (unannotatedComponentsBuilder_ == null) {
-        if (((bitField0_ & 0x00000100) != 0)) {
+        if (((bitField0_ & 0x00000200) != 0)) {
           unannotatedComponents_ = java.util.Collections.unmodifiableList(unannotatedComponents_);
-          bitField0_ = (bitField0_ & ~0x00000100);
+          bitField0_ = (bitField0_ & ~0x00000200);
         }
         result.unannotatedComponents_ = unannotatedComponents_;
       } else {
         result.unannotatedComponents_ = unannotatedComponentsBuilder_.build();
       }
       if (unexpandedHierarchyBuilder_ == null) {
-        if (((bitField0_ & 0x00000200) != 0)) {
+        if (((bitField0_ & 0x00000400) != 0)) {
           unexpandedHierarchy_ = java.util.Collections.unmodifiableList(unexpandedHierarchy_);
-          bitField0_ = (bitField0_ & ~0x00000200);
+          bitField0_ = (bitField0_ & ~0x00000400);
         }
         result.unexpandedHierarchy_ = unexpandedHierarchy_;
       } else {
         result.unexpandedHierarchy_ = unexpandedHierarchyBuilder_.build();
       }
       if (rangeLabelsBuilder_ == null) {
-        if (((bitField0_ & 0x00000400) != 0)) {
+        if (((bitField0_ & 0x00000800) != 0)) {
           rangeLabels_ = java.util.Collections.unmodifiableList(rangeLabels_);
-          bitField0_ = (bitField0_ & ~0x00000400);
+          bitField0_ = (bitField0_ & ~0x00000800);
         }
         result.rangeLabels_ = rangeLabels_;
       } else {
         result.rangeLabels_ = rangeLabelsBuilder_.build();
       }
       if (groupBusesBuilder_ == null) {
-        if (((bitField0_ & 0x00000800) != 0)) {
+        if (((bitField0_ & 0x00001000) != 0)) {
           groupBuses_ = java.util.Collections.unmodifiableList(groupBuses_);
-          bitField0_ = (bitField0_ & ~0x00000800);
+          bitField0_ = (bitField0_ & ~0x00001000);
         }
         result.groupBuses_ = groupBuses_;
       } else {
@@ -1982,11 +2098,11 @@ private static final long serialVersionUID = 0L;
 
     private void buildPartial0(io.github.panyam.agni.v1.ir.InputDiagnostics result) {
       int from_bitField0_ = bitField0_;
-      if (((from_bitField0_ & 0x00000020) != 0)) {
+      if (((from_bitField0_ & 0x00000040) != 0)) {
         netsMissingPins_.makeImmutable();
         result.netsMissingPins_ = netsMissingPins_;
       }
-      if (((from_bitField0_ & 0x00001000) != 0)) {
+      if (((from_bitField0_ & 0x00002000) != 0)) {
         supplied_.makeImmutable();
         result.supplied_ = supplied_;
       }
@@ -2030,11 +2146,37 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (wireEndpointsBuilder_ == null) {
+        if (!other.wireEndpoints_.isEmpty()) {
+          if (wireEndpoints_.isEmpty()) {
+            wireEndpoints_ = other.wireEndpoints_;
+            bitField0_ = (bitField0_ & ~0x00000002);
+          } else {
+            ensureWireEndpointsIsMutable();
+            wireEndpoints_.addAll(other.wireEndpoints_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.wireEndpoints_.isEmpty()) {
+          if (wireEndpointsBuilder_.isEmpty()) {
+            wireEndpointsBuilder_.dispose();
+            wireEndpointsBuilder_ = null;
+            wireEndpoints_ = other.wireEndpoints_;
+            bitField0_ = (bitField0_ & ~0x00000002);
+            wireEndpointsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetWireEndpointsFieldBuilder() : null;
+          } else {
+            wireEndpointsBuilder_.addAllMessages(other.wireEndpoints_);
+          }
+        }
+      }
       if (refDesCollisionsBuilder_ == null) {
         if (!other.refDesCollisions_.isEmpty()) {
           if (refDesCollisions_.isEmpty()) {
             refDesCollisions_ = other.refDesCollisions_;
-            bitField0_ = (bitField0_ & ~0x00000002);
+            bitField0_ = (bitField0_ & ~0x00000004);
           } else {
             ensureRefDesCollisionsIsMutable();
             refDesCollisions_.addAll(other.refDesCollisions_);
@@ -2047,7 +2189,7 @@ private static final long serialVersionUID = 0L;
             refDesCollisionsBuilder_.dispose();
             refDesCollisionsBuilder_ = null;
             refDesCollisions_ = other.refDesCollisions_;
-            bitField0_ = (bitField0_ & ~0x00000002);
+            bitField0_ = (bitField0_ & ~0x00000004);
             refDesCollisionsBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetRefDesCollisionsFieldBuilder() : null;
@@ -2060,7 +2202,7 @@ private static final long serialVersionUID = 0L;
         if (!other.noJunctionEndpoints_.isEmpty()) {
           if (noJunctionEndpoints_.isEmpty()) {
             noJunctionEndpoints_ = other.noJunctionEndpoints_;
-            bitField0_ = (bitField0_ & ~0x00000004);
+            bitField0_ = (bitField0_ & ~0x00000008);
           } else {
             ensureNoJunctionEndpointsIsMutable();
             noJunctionEndpoints_.addAll(other.noJunctionEndpoints_);
@@ -2073,7 +2215,7 @@ private static final long serialVersionUID = 0L;
             noJunctionEndpointsBuilder_.dispose();
             noJunctionEndpointsBuilder_ = null;
             noJunctionEndpoints_ = other.noJunctionEndpoints_;
-            bitField0_ = (bitField0_ & ~0x00000004);
+            bitField0_ = (bitField0_ & ~0x00000008);
             noJunctionEndpointsBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetNoJunctionEndpointsFieldBuilder() : null;
@@ -2086,7 +2228,7 @@ private static final long serialVersionUID = 0L;
         if (!other.unmodeledBuses_.isEmpty()) {
           if (unmodeledBuses_.isEmpty()) {
             unmodeledBuses_ = other.unmodeledBuses_;
-            bitField0_ = (bitField0_ & ~0x00000008);
+            bitField0_ = (bitField0_ & ~0x00000010);
           } else {
             ensureUnmodeledBusesIsMutable();
             unmodeledBuses_.addAll(other.unmodeledBuses_);
@@ -2099,7 +2241,7 @@ private static final long serialVersionUID = 0L;
             unmodeledBusesBuilder_.dispose();
             unmodeledBusesBuilder_ = null;
             unmodeledBuses_ = other.unmodeledBuses_;
-            bitField0_ = (bitField0_ & ~0x00000008);
+            bitField0_ = (bitField0_ & ~0x00000010);
             unmodeledBusesBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetUnmodeledBusesFieldBuilder() : null;
@@ -2112,7 +2254,7 @@ private static final long serialVersionUID = 0L;
         if (!other.unresolvedSymbols_.isEmpty()) {
           if (unresolvedSymbols_.isEmpty()) {
             unresolvedSymbols_ = other.unresolvedSymbols_;
-            bitField0_ = (bitField0_ & ~0x00000010);
+            bitField0_ = (bitField0_ & ~0x00000020);
           } else {
             ensureUnresolvedSymbolsIsMutable();
             unresolvedSymbols_.addAll(other.unresolvedSymbols_);
@@ -2125,7 +2267,7 @@ private static final long serialVersionUID = 0L;
             unresolvedSymbolsBuilder_.dispose();
             unresolvedSymbolsBuilder_ = null;
             unresolvedSymbols_ = other.unresolvedSymbols_;
-            bitField0_ = (bitField0_ & ~0x00000010);
+            bitField0_ = (bitField0_ & ~0x00000020);
             unresolvedSymbolsBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetUnresolvedSymbolsFieldBuilder() : null;
@@ -2137,7 +2279,7 @@ private static final long serialVersionUID = 0L;
       if (!other.netsMissingPins_.isEmpty()) {
         if (netsMissingPins_.isEmpty()) {
           netsMissingPins_ = other.netsMissingPins_;
-          bitField0_ |= 0x00000020;
+          bitField0_ |= 0x00000040;
         } else {
           ensureNetsMissingPinsIsMutable();
           netsMissingPins_.addAll(other.netsMissingPins_);
@@ -2148,7 +2290,7 @@ private static final long serialVersionUID = 0L;
         if (!other.resolvedSymbols_.isEmpty()) {
           if (resolvedSymbols_.isEmpty()) {
             resolvedSymbols_ = other.resolvedSymbols_;
-            bitField0_ = (bitField0_ & ~0x00000040);
+            bitField0_ = (bitField0_ & ~0x00000080);
           } else {
             ensureResolvedSymbolsIsMutable();
             resolvedSymbols_.addAll(other.resolvedSymbols_);
@@ -2161,7 +2303,7 @@ private static final long serialVersionUID = 0L;
             resolvedSymbolsBuilder_.dispose();
             resolvedSymbolsBuilder_ = null;
             resolvedSymbols_ = other.resolvedSymbols_;
-            bitField0_ = (bitField0_ & ~0x00000040);
+            bitField0_ = (bitField0_ & ~0x00000080);
             resolvedSymbolsBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetResolvedSymbolsFieldBuilder() : null;
@@ -2174,7 +2316,7 @@ private static final long serialVersionUID = 0L;
         if (!other.joinedTaps_.isEmpty()) {
           if (joinedTaps_.isEmpty()) {
             joinedTaps_ = other.joinedTaps_;
-            bitField0_ = (bitField0_ & ~0x00000080);
+            bitField0_ = (bitField0_ & ~0x00000100);
           } else {
             ensureJoinedTapsIsMutable();
             joinedTaps_.addAll(other.joinedTaps_);
@@ -2187,7 +2329,7 @@ private static final long serialVersionUID = 0L;
             joinedTapsBuilder_.dispose();
             joinedTapsBuilder_ = null;
             joinedTaps_ = other.joinedTaps_;
-            bitField0_ = (bitField0_ & ~0x00000080);
+            bitField0_ = (bitField0_ & ~0x00000100);
             joinedTapsBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetJoinedTapsFieldBuilder() : null;
@@ -2200,7 +2342,7 @@ private static final long serialVersionUID = 0L;
         if (!other.unannotatedComponents_.isEmpty()) {
           if (unannotatedComponents_.isEmpty()) {
             unannotatedComponents_ = other.unannotatedComponents_;
-            bitField0_ = (bitField0_ & ~0x00000100);
+            bitField0_ = (bitField0_ & ~0x00000200);
           } else {
             ensureUnannotatedComponentsIsMutable();
             unannotatedComponents_.addAll(other.unannotatedComponents_);
@@ -2213,7 +2355,7 @@ private static final long serialVersionUID = 0L;
             unannotatedComponentsBuilder_.dispose();
             unannotatedComponentsBuilder_ = null;
             unannotatedComponents_ = other.unannotatedComponents_;
-            bitField0_ = (bitField0_ & ~0x00000100);
+            bitField0_ = (bitField0_ & ~0x00000200);
             unannotatedComponentsBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetUnannotatedComponentsFieldBuilder() : null;
@@ -2226,7 +2368,7 @@ private static final long serialVersionUID = 0L;
         if (!other.unexpandedHierarchy_.isEmpty()) {
           if (unexpandedHierarchy_.isEmpty()) {
             unexpandedHierarchy_ = other.unexpandedHierarchy_;
-            bitField0_ = (bitField0_ & ~0x00000200);
+            bitField0_ = (bitField0_ & ~0x00000400);
           } else {
             ensureUnexpandedHierarchyIsMutable();
             unexpandedHierarchy_.addAll(other.unexpandedHierarchy_);
@@ -2239,7 +2381,7 @@ private static final long serialVersionUID = 0L;
             unexpandedHierarchyBuilder_.dispose();
             unexpandedHierarchyBuilder_ = null;
             unexpandedHierarchy_ = other.unexpandedHierarchy_;
-            bitField0_ = (bitField0_ & ~0x00000200);
+            bitField0_ = (bitField0_ & ~0x00000400);
             unexpandedHierarchyBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetUnexpandedHierarchyFieldBuilder() : null;
@@ -2252,7 +2394,7 @@ private static final long serialVersionUID = 0L;
         if (!other.rangeLabels_.isEmpty()) {
           if (rangeLabels_.isEmpty()) {
             rangeLabels_ = other.rangeLabels_;
-            bitField0_ = (bitField0_ & ~0x00000400);
+            bitField0_ = (bitField0_ & ~0x00000800);
           } else {
             ensureRangeLabelsIsMutable();
             rangeLabels_.addAll(other.rangeLabels_);
@@ -2265,7 +2407,7 @@ private static final long serialVersionUID = 0L;
             rangeLabelsBuilder_.dispose();
             rangeLabelsBuilder_ = null;
             rangeLabels_ = other.rangeLabels_;
-            bitField0_ = (bitField0_ & ~0x00000400);
+            bitField0_ = (bitField0_ & ~0x00000800);
             rangeLabelsBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetRangeLabelsFieldBuilder() : null;
@@ -2278,7 +2420,7 @@ private static final long serialVersionUID = 0L;
         if (!other.groupBuses_.isEmpty()) {
           if (groupBuses_.isEmpty()) {
             groupBuses_ = other.groupBuses_;
-            bitField0_ = (bitField0_ & ~0x00000800);
+            bitField0_ = (bitField0_ & ~0x00001000);
           } else {
             ensureGroupBusesIsMutable();
             groupBuses_.addAll(other.groupBuses_);
@@ -2291,7 +2433,7 @@ private static final long serialVersionUID = 0L;
             groupBusesBuilder_.dispose();
             groupBusesBuilder_ = null;
             groupBuses_ = other.groupBuses_;
-            bitField0_ = (bitField0_ & ~0x00000800);
+            bitField0_ = (bitField0_ & ~0x00001000);
             groupBusesBuilder_ = 
               com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                  internalGetGroupBusesFieldBuilder() : null;
@@ -2303,7 +2445,7 @@ private static final long serialVersionUID = 0L;
       if (!other.supplied_.isEmpty()) {
         if (supplied_.isEmpty()) {
           supplied_ = other.supplied_;
-          bitField0_ |= 0x00001000;
+          bitField0_ |= 0x00002000;
         } else {
           ensureSuppliedIsMutable();
           supplied_.addAll(other.supplied_);
@@ -2487,6 +2629,19 @@ private static final long serialVersionUID = 0L;
               netsMissingPins_.add(input.readStringRequireUtf8());
               break;
             } // case 106
+            case 114: {
+              io.github.panyam.agni.v1.ir.WireEndpoint m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.ir.WireEndpoint.parser(),
+                      extensionRegistry);
+              if (wireEndpointsBuilder_ == null) {
+                ensureWireEndpointsIsMutable();
+                wireEndpoints_.add(m);
+              } else {
+                wireEndpointsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 114
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2738,12 +2893,390 @@ private static final long serialVersionUID = 0L;
       return danglingEndpointsBuilder_;
     }
 
+    private java.util.List<io.github.panyam.agni.v1.ir.WireEndpoint> wireEndpoints_ =
+      java.util.Collections.emptyList();
+    private void ensureWireEndpointsIsMutable() {
+      if (!((bitField0_ & 0x00000002) != 0)) {
+        wireEndpoints_ = new java.util.ArrayList<io.github.panyam.agni.v1.ir.WireEndpoint>(wireEndpoints_);
+        bitField0_ |= 0x00000002;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.ir.WireEndpoint, io.github.panyam.agni.v1.ir.WireEndpoint.Builder, io.github.panyam.agni.v1.ir.WireEndpointOrBuilder> wireEndpointsBuilder_;
+
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.ir.WireEndpoint> getWireEndpointsList() {
+      if (wireEndpointsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(wireEndpoints_);
+      } else {
+        return wireEndpointsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public int getWireEndpointsCount() {
+      if (wireEndpointsBuilder_ == null) {
+        return wireEndpoints_.size();
+      } else {
+        return wireEndpointsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.WireEndpoint getWireEndpoints(int index) {
+      if (wireEndpointsBuilder_ == null) {
+        return wireEndpoints_.get(index);
+      } else {
+        return wireEndpointsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public Builder setWireEndpoints(
+        int index, io.github.panyam.agni.v1.ir.WireEndpoint value) {
+      if (wireEndpointsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureWireEndpointsIsMutable();
+        wireEndpoints_.set(index, value);
+        onChanged();
+      } else {
+        wireEndpointsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public Builder setWireEndpoints(
+        int index, io.github.panyam.agni.v1.ir.WireEndpoint.Builder builderForValue) {
+      if (wireEndpointsBuilder_ == null) {
+        ensureWireEndpointsIsMutable();
+        wireEndpoints_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        wireEndpointsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public Builder addWireEndpoints(io.github.panyam.agni.v1.ir.WireEndpoint value) {
+      if (wireEndpointsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureWireEndpointsIsMutable();
+        wireEndpoints_.add(value);
+        onChanged();
+      } else {
+        wireEndpointsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public Builder addWireEndpoints(
+        int index, io.github.panyam.agni.v1.ir.WireEndpoint value) {
+      if (wireEndpointsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureWireEndpointsIsMutable();
+        wireEndpoints_.add(index, value);
+        onChanged();
+      } else {
+        wireEndpointsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public Builder addWireEndpoints(
+        io.github.panyam.agni.v1.ir.WireEndpoint.Builder builderForValue) {
+      if (wireEndpointsBuilder_ == null) {
+        ensureWireEndpointsIsMutable();
+        wireEndpoints_.add(builderForValue.build());
+        onChanged();
+      } else {
+        wireEndpointsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public Builder addWireEndpoints(
+        int index, io.github.panyam.agni.v1.ir.WireEndpoint.Builder builderForValue) {
+      if (wireEndpointsBuilder_ == null) {
+        ensureWireEndpointsIsMutable();
+        wireEndpoints_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        wireEndpointsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public Builder addAllWireEndpoints(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.ir.WireEndpoint> values) {
+      if (wireEndpointsBuilder_ == null) {
+        ensureWireEndpointsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, wireEndpoints_);
+        onChanged();
+      } else {
+        wireEndpointsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public Builder clearWireEndpoints() {
+      if (wireEndpointsBuilder_ == null) {
+        wireEndpoints_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000002);
+        onChanged();
+      } else {
+        wireEndpointsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public Builder removeWireEndpoints(int index) {
+      if (wireEndpointsBuilder_ == null) {
+        ensureWireEndpointsIsMutable();
+        wireEndpoints_.remove(index);
+        onChanged();
+      } else {
+        wireEndpointsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.WireEndpoint.Builder getWireEndpointsBuilder(
+        int index) {
+      return internalGetWireEndpointsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.WireEndpointOrBuilder getWireEndpointsOrBuilder(
+        int index) {
+      if (wireEndpointsBuilder_ == null) {
+        return wireEndpoints_.get(index);  } else {
+        return wireEndpointsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.ir.WireEndpointOrBuilder> 
+         getWireEndpointsOrBuilderList() {
+      if (wireEndpointsBuilder_ != null) {
+        return wireEndpointsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(wireEndpoints_);
+      }
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.WireEndpoint.Builder addWireEndpointsBuilder() {
+      return internalGetWireEndpointsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.ir.WireEndpoint.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.WireEndpoint.Builder addWireEndpointsBuilder(
+        int index) {
+      return internalGetWireEndpointsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.ir.WireEndpoint.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * Every distinct wire end the reader examined, with what each one landed on (agni issue 420). The
+     * ends that landed on nothing are exactly dangling_endpoints, in the same frame and provenance, so
+     * a passing end is evidence rather than a gap. Declared by "wire_endpoints" in supplied. A reader
+     * that suppresses dangling_endpoints leaves both out, as xschem and gEDA do while a symbol is
+     * unresolved.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.WireEndpoint wire_endpoints = 14 [json_name = "wireEndpoints"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.ir.WireEndpoint.Builder> 
+         getWireEndpointsBuilderList() {
+      return internalGetWireEndpointsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.ir.WireEndpoint, io.github.panyam.agni.v1.ir.WireEndpoint.Builder, io.github.panyam.agni.v1.ir.WireEndpointOrBuilder> 
+        internalGetWireEndpointsFieldBuilder() {
+      if (wireEndpointsBuilder_ == null) {
+        wireEndpointsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.ir.WireEndpoint, io.github.panyam.agni.v1.ir.WireEndpoint.Builder, io.github.panyam.agni.v1.ir.WireEndpointOrBuilder>(
+                wireEndpoints_,
+                ((bitField0_ & 0x00000002) != 0),
+                getParentForChildren(),
+                isClean());
+        wireEndpoints_ = null;
+      }
+      return wireEndpointsBuilder_;
+    }
+
     private java.util.List<io.github.panyam.agni.v1.ir.RefDesCollision> refDesCollisions_ =
       java.util.Collections.emptyList();
     private void ensureRefDesCollisionsIsMutable() {
-      if (!((bitField0_ & 0x00000002) != 0)) {
+      if (!((bitField0_ & 0x00000004) != 0)) {
         refDesCollisions_ = new java.util.ArrayList<io.github.panyam.agni.v1.ir.RefDesCollision>(refDesCollisions_);
-        bitField0_ |= 0x00000002;
+        bitField0_ |= 0x00000004;
        }
     }
 
@@ -2887,7 +3420,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearRefDesCollisions() {
       if (refDesCollisionsBuilder_ == null) {
         refDesCollisions_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00000002);
+        bitField0_ = (bitField0_ & ~0x00000004);
         onChanged();
       } else {
         refDesCollisionsBuilder_.clear();
@@ -2964,7 +3497,7 @@ private static final long serialVersionUID = 0L;
         refDesCollisionsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             io.github.panyam.agni.v1.ir.RefDesCollision, io.github.panyam.agni.v1.ir.RefDesCollision.Builder, io.github.panyam.agni.v1.ir.RefDesCollisionOrBuilder>(
                 refDesCollisions_,
-                ((bitField0_ & 0x00000002) != 0),
+                ((bitField0_ & 0x00000004) != 0),
                 getParentForChildren(),
                 isClean());
         refDesCollisions_ = null;
@@ -2975,9 +3508,9 @@ private static final long serialVersionUID = 0L;
     private java.util.List<io.github.panyam.agni.v1.ir.DanglingEndpoint> noJunctionEndpoints_ =
       java.util.Collections.emptyList();
     private void ensureNoJunctionEndpointsIsMutable() {
-      if (!((bitField0_ & 0x00000004) != 0)) {
+      if (!((bitField0_ & 0x00000008) != 0)) {
         noJunctionEndpoints_ = new java.util.ArrayList<io.github.panyam.agni.v1.ir.DanglingEndpoint>(noJunctionEndpoints_);
-        bitField0_ |= 0x00000004;
+        bitField0_ |= 0x00000008;
        }
     }
 
@@ -3220,7 +3753,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearNoJunctionEndpoints() {
       if (noJunctionEndpointsBuilder_ == null) {
         noJunctionEndpoints_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00000004);
+        bitField0_ = (bitField0_ & ~0x00000008);
         onChanged();
       } else {
         noJunctionEndpointsBuilder_.clear();
@@ -3360,7 +3893,7 @@ private static final long serialVersionUID = 0L;
         noJunctionEndpointsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             io.github.panyam.agni.v1.ir.DanglingEndpoint, io.github.panyam.agni.v1.ir.DanglingEndpoint.Builder, io.github.panyam.agni.v1.ir.DanglingEndpointOrBuilder>(
                 noJunctionEndpoints_,
-                ((bitField0_ & 0x00000004) != 0),
+                ((bitField0_ & 0x00000008) != 0),
                 getParentForChildren(),
                 isClean());
         noJunctionEndpoints_ = null;
@@ -3371,9 +3904,9 @@ private static final long serialVersionUID = 0L;
     private java.util.List<io.github.panyam.agni.v1.ir.BusNotModeled> unmodeledBuses_ =
       java.util.Collections.emptyList();
     private void ensureUnmodeledBusesIsMutable() {
-      if (!((bitField0_ & 0x00000008) != 0)) {
+      if (!((bitField0_ & 0x00000010) != 0)) {
         unmodeledBuses_ = new java.util.ArrayList<io.github.panyam.agni.v1.ir.BusNotModeled>(unmodeledBuses_);
-        bitField0_ |= 0x00000008;
+        bitField0_ |= 0x00000010;
        }
     }
 
@@ -3627,7 +4160,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearUnmodeledBuses() {
       if (unmodeledBusesBuilder_ == null) {
         unmodeledBuses_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00000008);
+        bitField0_ = (bitField0_ & ~0x00000010);
         onChanged();
       } else {
         unmodeledBusesBuilder_.clear();
@@ -3774,7 +4307,7 @@ private static final long serialVersionUID = 0L;
         unmodeledBusesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             io.github.panyam.agni.v1.ir.BusNotModeled, io.github.panyam.agni.v1.ir.BusNotModeled.Builder, io.github.panyam.agni.v1.ir.BusNotModeledOrBuilder>(
                 unmodeledBuses_,
-                ((bitField0_ & 0x00000008) != 0),
+                ((bitField0_ & 0x00000010) != 0),
                 getParentForChildren(),
                 isClean());
         unmodeledBuses_ = null;
@@ -3785,9 +4318,9 @@ private static final long serialVersionUID = 0L;
     private java.util.List<io.github.panyam.agni.v1.ir.UnresolvedSymbol> unresolvedSymbols_ =
       java.util.Collections.emptyList();
     private void ensureUnresolvedSymbolsIsMutable() {
-      if (!((bitField0_ & 0x00000010) != 0)) {
+      if (!((bitField0_ & 0x00000020) != 0)) {
         unresolvedSymbols_ = new java.util.ArrayList<io.github.panyam.agni.v1.ir.UnresolvedSymbol>(unresolvedSymbols_);
-        bitField0_ |= 0x00000010;
+        bitField0_ |= 0x00000020;
        }
     }
 
@@ -4085,7 +4618,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearUnresolvedSymbols() {
       if (unresolvedSymbolsBuilder_ == null) {
         unresolvedSymbols_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00000010);
+        bitField0_ = (bitField0_ & ~0x00000020);
         onChanged();
       } else {
         unresolvedSymbolsBuilder_.clear();
@@ -4260,7 +4793,7 @@ private static final long serialVersionUID = 0L;
         unresolvedSymbolsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             io.github.panyam.agni.v1.ir.UnresolvedSymbol, io.github.panyam.agni.v1.ir.UnresolvedSymbol.Builder, io.github.panyam.agni.v1.ir.UnresolvedSymbolOrBuilder>(
                 unresolvedSymbols_,
-                ((bitField0_ & 0x00000010) != 0),
+                ((bitField0_ & 0x00000020) != 0),
                 getParentForChildren(),
                 isClean());
         unresolvedSymbols_ = null;
@@ -4274,7 +4807,7 @@ private static final long serialVersionUID = 0L;
       if (!netsMissingPins_.isModifiable()) {
         netsMissingPins_ = new com.google.protobuf.LazyStringArrayList(netsMissingPins_);
       }
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
     }
     /**
      * <pre>
@@ -4390,7 +4923,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureNetsMissingPinsIsMutable();
       netsMissingPins_.set(index, value);
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -4418,7 +4951,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureNetsMissingPinsIsMutable();
       netsMissingPins_.add(value);
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -4446,7 +4979,7 @@ private static final long serialVersionUID = 0L;
       ensureNetsMissingPinsIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, netsMissingPins_);
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -4471,7 +5004,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearNetsMissingPins() {
       netsMissingPins_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00000020);;
+      bitField0_ = (bitField0_ & ~0x00000040);;
       onChanged();
       return this;
     }
@@ -4500,7 +5033,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensureNetsMissingPinsIsMutable();
       netsMissingPins_.add(value);
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -4508,9 +5041,9 @@ private static final long serialVersionUID = 0L;
     private java.util.List<io.github.panyam.agni.v1.ir.ResolvedSymbol> resolvedSymbols_ =
       java.util.Collections.emptyList();
     private void ensureResolvedSymbolsIsMutable() {
-      if (!((bitField0_ & 0x00000040) != 0)) {
+      if (!((bitField0_ & 0x00000080) != 0)) {
         resolvedSymbols_ = new java.util.ArrayList<io.github.panyam.agni.v1.ir.ResolvedSymbol>(resolvedSymbols_);
-        bitField0_ |= 0x00000040;
+        bitField0_ |= 0x00000080;
        }
     }
 
@@ -4852,7 +5385,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearResolvedSymbols() {
       if (resolvedSymbolsBuilder_ == null) {
         resolvedSymbols_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00000040);
+        bitField0_ = (bitField0_ & ~0x00000080);
         onChanged();
       } else {
         resolvedSymbolsBuilder_.clear();
@@ -5055,7 +5588,7 @@ private static final long serialVersionUID = 0L;
         resolvedSymbolsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             io.github.panyam.agni.v1.ir.ResolvedSymbol, io.github.panyam.agni.v1.ir.ResolvedSymbol.Builder, io.github.panyam.agni.v1.ir.ResolvedSymbolOrBuilder>(
                 resolvedSymbols_,
-                ((bitField0_ & 0x00000040) != 0),
+                ((bitField0_ & 0x00000080) != 0),
                 getParentForChildren(),
                 isClean());
         resolvedSymbols_ = null;
@@ -5066,9 +5599,9 @@ private static final long serialVersionUID = 0L;
     private java.util.List<io.github.panyam.agni.v1.ir.JoinedTap> joinedTaps_ =
       java.util.Collections.emptyList();
     private void ensureJoinedTapsIsMutable() {
-      if (!((bitField0_ & 0x00000080) != 0)) {
+      if (!((bitField0_ & 0x00000100) != 0)) {
         joinedTaps_ = new java.util.ArrayList<io.github.panyam.agni.v1.ir.JoinedTap>(joinedTaps_);
-        bitField0_ |= 0x00000080;
+        bitField0_ |= 0x00000100;
        }
     }
 
@@ -5377,7 +5910,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearJoinedTaps() {
       if (joinedTapsBuilder_ == null) {
         joinedTaps_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00000080);
+        bitField0_ = (bitField0_ & ~0x00000100);
         onChanged();
       } else {
         joinedTapsBuilder_.clear();
@@ -5559,7 +6092,7 @@ private static final long serialVersionUID = 0L;
         joinedTapsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             io.github.panyam.agni.v1.ir.JoinedTap, io.github.panyam.agni.v1.ir.JoinedTap.Builder, io.github.panyam.agni.v1.ir.JoinedTapOrBuilder>(
                 joinedTaps_,
-                ((bitField0_ & 0x00000080) != 0),
+                ((bitField0_ & 0x00000100) != 0),
                 getParentForChildren(),
                 isClean());
         joinedTaps_ = null;
@@ -5570,9 +6103,9 @@ private static final long serialVersionUID = 0L;
     private java.util.List<io.github.panyam.agni.v1.ir.UnannotatedComponent> unannotatedComponents_ =
       java.util.Collections.emptyList();
     private void ensureUnannotatedComponentsIsMutable() {
-      if (!((bitField0_ & 0x00000100) != 0)) {
+      if (!((bitField0_ & 0x00000200) != 0)) {
         unannotatedComponents_ = new java.util.ArrayList<io.github.panyam.agni.v1.ir.UnannotatedComponent>(unannotatedComponents_);
-        bitField0_ |= 0x00000100;
+        bitField0_ |= 0x00000200;
        }
     }
 
@@ -5881,7 +6414,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearUnannotatedComponents() {
       if (unannotatedComponentsBuilder_ == null) {
         unannotatedComponents_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00000100);
+        bitField0_ = (bitField0_ & ~0x00000200);
         onChanged();
       } else {
         unannotatedComponentsBuilder_.clear();
@@ -6063,7 +6596,7 @@ private static final long serialVersionUID = 0L;
         unannotatedComponentsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             io.github.panyam.agni.v1.ir.UnannotatedComponent, io.github.panyam.agni.v1.ir.UnannotatedComponent.Builder, io.github.panyam.agni.v1.ir.UnannotatedComponentOrBuilder>(
                 unannotatedComponents_,
-                ((bitField0_ & 0x00000100) != 0),
+                ((bitField0_ & 0x00000200) != 0),
                 getParentForChildren(),
                 isClean());
         unannotatedComponents_ = null;
@@ -6074,9 +6607,9 @@ private static final long serialVersionUID = 0L;
     private java.util.List<io.github.panyam.agni.v1.ir.UnexpandedHierarchy> unexpandedHierarchy_ =
       java.util.Collections.emptyList();
     private void ensureUnexpandedHierarchyIsMutable() {
-      if (!((bitField0_ & 0x00000200) != 0)) {
+      if (!((bitField0_ & 0x00000400) != 0)) {
         unexpandedHierarchy_ = new java.util.ArrayList<io.github.panyam.agni.v1.ir.UnexpandedHierarchy>(unexpandedHierarchy_);
-        bitField0_ |= 0x00000200;
+        bitField0_ |= 0x00000400;
        }
     }
 
@@ -6429,7 +6962,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearUnexpandedHierarchy() {
       if (unexpandedHierarchyBuilder_ == null) {
         unexpandedHierarchy_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00000200);
+        bitField0_ = (bitField0_ & ~0x00000400);
         onChanged();
       } else {
         unexpandedHierarchyBuilder_.clear();
@@ -6639,7 +7172,7 @@ private static final long serialVersionUID = 0L;
         unexpandedHierarchyBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             io.github.panyam.agni.v1.ir.UnexpandedHierarchy, io.github.panyam.agni.v1.ir.UnexpandedHierarchy.Builder, io.github.panyam.agni.v1.ir.UnexpandedHierarchyOrBuilder>(
                 unexpandedHierarchy_,
-                ((bitField0_ & 0x00000200) != 0),
+                ((bitField0_ & 0x00000400) != 0),
                 getParentForChildren(),
                 isClean());
         unexpandedHierarchy_ = null;
@@ -6650,9 +7183,9 @@ private static final long serialVersionUID = 0L;
     private java.util.List<io.github.panyam.agni.v1.ir.RangeLabel> rangeLabels_ =
       java.util.Collections.emptyList();
     private void ensureRangeLabelsIsMutable() {
-      if (!((bitField0_ & 0x00000400) != 0)) {
+      if (!((bitField0_ & 0x00000800) != 0)) {
         rangeLabels_ = new java.util.ArrayList<io.github.panyam.agni.v1.ir.RangeLabel>(rangeLabels_);
-        bitField0_ |= 0x00000400;
+        bitField0_ |= 0x00000800;
        }
     }
 
@@ -6928,7 +7461,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearRangeLabels() {
       if (rangeLabelsBuilder_ == null) {
         rangeLabels_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00000400);
+        bitField0_ = (bitField0_ & ~0x00000800);
         onChanged();
       } else {
         rangeLabelsBuilder_.clear();
@@ -7089,7 +7622,7 @@ private static final long serialVersionUID = 0L;
         rangeLabelsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             io.github.panyam.agni.v1.ir.RangeLabel, io.github.panyam.agni.v1.ir.RangeLabel.Builder, io.github.panyam.agni.v1.ir.RangeLabelOrBuilder>(
                 rangeLabels_,
-                ((bitField0_ & 0x00000400) != 0),
+                ((bitField0_ & 0x00000800) != 0),
                 getParentForChildren(),
                 isClean());
         rangeLabels_ = null;
@@ -7100,9 +7633,9 @@ private static final long serialVersionUID = 0L;
     private java.util.List<io.github.panyam.agni.v1.ir.GroupBus> groupBuses_ =
       java.util.Collections.emptyList();
     private void ensureGroupBusesIsMutable() {
-      if (!((bitField0_ & 0x00000800) != 0)) {
+      if (!((bitField0_ & 0x00001000) != 0)) {
         groupBuses_ = new java.util.ArrayList<io.github.panyam.agni.v1.ir.GroupBus>(groupBuses_);
-        bitField0_ |= 0x00000800;
+        bitField0_ |= 0x00001000;
        }
     }
 
@@ -7323,7 +7856,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearGroupBuses() {
       if (groupBusesBuilder_ == null) {
         groupBuses_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00000800);
+        bitField0_ = (bitField0_ & ~0x00001000);
         onChanged();
       } else {
         groupBusesBuilder_.clear();
@@ -7449,7 +7982,7 @@ private static final long serialVersionUID = 0L;
         groupBusesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
             io.github.panyam.agni.v1.ir.GroupBus, io.github.panyam.agni.v1.ir.GroupBus.Builder, io.github.panyam.agni.v1.ir.GroupBusOrBuilder>(
                 groupBuses_,
-                ((bitField0_ & 0x00000800) != 0),
+                ((bitField0_ & 0x00001000) != 0),
                 getParentForChildren(),
                 isClean());
         groupBuses_ = null;
@@ -7463,7 +7996,7 @@ private static final long serialVersionUID = 0L;
       if (!supplied_.isModifiable()) {
         supplied_ = new com.google.protobuf.LazyStringArrayList(supplied_);
       }
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00002000;
     }
     /**
      * <pre>
@@ -7619,7 +8152,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureSuppliedIsMutable();
       supplied_.set(index, value);
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }
@@ -7655,7 +8188,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureSuppliedIsMutable();
       supplied_.add(value);
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }
@@ -7691,7 +8224,7 @@ private static final long serialVersionUID = 0L;
       ensureSuppliedIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, supplied_);
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }
@@ -7724,7 +8257,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearSupplied() {
       supplied_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00001000);;
+      bitField0_ = (bitField0_ & ~0x00002000);;
       onChanged();
       return this;
     }
@@ -7761,7 +8294,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensureSuppliedIsMutable();
       supplied_.add(value);
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }
