@@ -117,6 +117,16 @@ export interface RenderView {
   setBoardLayers(rows: BoardLayerRow[], hidden: ReadonlySet<string>): void;
 }
 
+// BoardChunks is the board's layers the page holds, shared by the canvas and the sheet views.
+interface BoardChunks {
+  snapshot: string;
+  rows: BoardLayerRow[];
+  stack: BoardStackView | undefined;
+  sheets: Map<string, PackedSheet>;
+  asked: Set<string>;
+  origin: Origin | null;
+}
+
 // SheetCanvas is what the presenter hands a packed sheet and its highlight to. The page backs it with
 // the canvas's SheetSurface (sheetsurface.ts), so the canvas draws as every sheet view draws.
 export interface SheetCanvas {
@@ -782,9 +792,11 @@ export class ViewerPresenter {
   private hiddenLayers = new Set<string>();
   private layersFor = "";
   // boardChunks holds the board's layers fetched one at a time (agni issue 2010): the snapshot they
-  // belong to, each layer's chunk, every layer asked for, which a layer with nothing to draw never
-  // answers, and the origin the first merge used. It is null when the board was drawn whole.
-  private boardChunks: { snapshot: string; sheets: Map<string, PackedSheet>; asked: Set<string>; origin: Origin | null } | null = null;
+  // belong to, the board's rows and stack, each layer's chunk, every layer asked for, which a layer
+  // with nothing to draw never answers, and the origin the first merge used. The canvas and the sheet
+  // views draw from the same chunks (agni issue 2016), so it outlives the canvas showing another
+  // sheet. It is null until a board is drawn in WebGL, and a new snapshot replaces it.
+  private boardChunks: BoardChunks | null = null;
   // layerStore keeps a design's hidden layers in this browser. The composition root sets it, and
   // a presenter without one keeps the choice for the page alone.
   layerStore: LayerStore | null = null;
@@ -826,8 +838,7 @@ export class ViewerPresenter {
   private layersToFetch(): string[] {
     const chunks = this.boardChunks;
     if (!chunks) return [];
-    const want = [OTHER_CHUNK, ...this.boardRows.filter((r) => r.kind !== "pours" && r.kind !== "zones" && !this.hiddenLayers.has(r.name)).map((r) => r.name)];
-    return want.filter((n) => !chunks.asked.has(n));
+    return everyChunk(this.boardRows.filter((r) => !this.hiddenLayers.has(r.name))).filter((n) => !chunks.asked.has(n));
   }
 
   // fetchBoardLayers asks for the named layers and keeps their chunks.
@@ -865,6 +876,25 @@ export class ViewerPresenter {
     this.canvas.showSheet(this.mergedBoard(), { keepStack: true });
     if (view != null) this.render.setView("webgl", view);
     this.render.setBoardLayers(this.boardRows, this.hiddenLayers);
+  }
+
+  // boardForView answers a sheet view's WebGL board from the chunks the canvas holds (agni issue
+  // 2016). A view hides layers on its own, so it draws every layer, and only the layers the canvas
+  // never fetched go over the network. A design whose board the canvas never drew in WebGL asks for
+  // every layer in one answer.
+  async boardForView(): Promise<{ packed: PackedSheet; boardLayers: BoardLayerRow[]; boardStack: BoardStackView | undefined }> {
+    const snapshot = await this.drawn();
+    let chunks = this.boardChunks?.snapshot === snapshot ? this.boardChunks : null;
+    if (!chunks) {
+      const symbols = this.faithfulSymbols ? SymbolSource.FAITHFUL : SymbolSource.GLYPH;
+      const every = await this.client.getSheet({ snapshot, sheet: "board", layout: this.currentLayout, format: SheetFormat.PACKED, symbols, firstLayers: { chosen: true, hidden: [] } });
+      chunks = { snapshot, rows: every.boardLayers, stack: every.boardStack, sheets: new Map((every.layerSheets ?? []).map((c) => [c.layer, c])), asked: new Set(), origin: null };
+      for (const n of everyChunk(chunks.rows)) chunks.asked.add(n);
+      this.boardChunks = chunks;
+    } else {
+      await this.fetchBoardLayers(everyChunk(chunks.rows).filter((n) => !chunks!.asked.has(n)));
+    }
+    return { packed: this.mergedBoard(), boardLayers: chunks.rows, boardStack: chunks.stack };
   }
 
   // firstLayerChoice is the layer choice the viewer opens the board with: the hidden rows it holds for
@@ -2361,20 +2391,28 @@ export class ViewerPresenter {
   private async renderSheet(sheetId: string, format: SheetFormat): Promise<void> {
     const symbols = this.faithfulSymbols ? SymbolSource.FAITHFUL : SymbolSource.GLYPH;
     const snapshot = await this.drawn();
-    this.boardChunks = null;
     let resp: Pick<Awaited<ReturnType<DesignClient["getSheet"]>>, "content" | "boardLayers" | "boardStack">;
     if (sheetId === "board" && format === SheetFormat.PACKED) {
-      // A board in WebGL comes a layer at a time (agni issues 2010 and 2016). One answer holds its
-      // rows and the layers the view shows first, as render.FirstChunks picks them. layersToFetch
-      // follows the same rule, so it names those layers as asked and fetches any the answer lacks.
-      const first = await this.client.getSheet({ snapshot, sheet: sheetId, layout: this.currentLayout, format, symbols, firstLayers: this.firstLayerChoice() });
-      this.adoptBoardRows(first.boardLayers);
-      const shown = new Map((first.layerSheets ?? []).map((c) => [c.layer, c]));
-      this.boardChunks = { snapshot, sheets: shown, asked: new Set(), origin: null };
-      for (const n of this.layersToFetch()) this.boardChunks.asked.add(n);
+      // A board in WebGL comes a layer at a time (agni issues 2010 and 2016). Chunks a sheet view or
+      // an earlier draw fetched are kept, so the canvas asks only for the layers it lacks.
+      const kept = this.boardChunks?.snapshot === snapshot ? this.boardChunks : null;
+      if (kept) {
+        this.adoptBoardRows(kept.rows);
+        await this.fetchBoardLayers(this.layersToFetch());
+      } else {
+        // One answer holds the rows and the layers the view shows first, as render.FirstChunks
+        // picks them. layersToFetch follows the same rule, so it names those layers as asked and
+        // fetches any the answer lacks.
+        const first = await this.client.getSheet({ snapshot, sheet: sheetId, layout: this.currentLayout, format, symbols, firstLayers: this.firstLayerChoice() });
+        this.adoptBoardRows(first.boardLayers);
+        const shown = new Map((first.layerSheets ?? []).map((c) => [c.layer, c]));
+        this.boardChunks = { snapshot, rows: first.boardLayers, stack: first.boardStack, sheets: shown, asked: new Set(), origin: null };
+        for (const n of this.layersToFetch()) this.boardChunks.asked.add(n);
+      }
+      const chunks = this.boardChunks!;
       this.canvas.showSheet(this.mergedBoard());
       this.render.showWebgl();
-      resp = first;
+      resp = { content: { case: undefined }, boardLayers: chunks.rows, boardStack: chunks.stack };
     } else {
       resp = await this.client.getSheet({ snapshot, sheet: sheetId, layout: this.currentLayout, format, symbols });
       switch (resp.content.case) {
@@ -2510,4 +2548,10 @@ export function areaSubjects(area: Selection): { kind: string; subject: string; 
   }
   for (const net of area.wires ?? []) out.push({ kind: "net", subject: net, pin: "" });
   return out;
+}
+
+// everyChunk names the chunks that draw rows: "(other)", and each row's own chunk. The Pours and
+// Zones rows hide groups of the copper layers' chunks, so they hold none of their own.
+function everyChunk(rows: readonly BoardLayerRow[]): string[] {
+  return [OTHER_CHUNK, ...rows.filter((r) => r.kind !== "pours" && r.kind !== "zones").map((r) => r.name)];
 }

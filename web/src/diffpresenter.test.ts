@@ -5,7 +5,7 @@ import { DIFF_COLORS } from "./diff.js";
 import { fakeSnapshots, snapName } from "./testsnaps.js";
 import { create } from "@bufbuild/protobuf";
 import { OverlayConfigSchema, type OverlayConfig } from "@panyam/agni-client/gen/agni/v1/webapi/config_pb";
-import { PackedSheetSchema, type PackedSheet } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
+import { PackedRunSchema, PackedSheetSchema, type PackedSheet } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { SheetFormat } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 
 // packedSheet is a packed sheet naming the side and sheet it came from, 1000 by 800 world units.
@@ -577,6 +577,26 @@ describe("DiffPresenter in WebGL", () => {
     expect(aSpecs.flatMap((s) => s.components ?? [])).toEqual(expect.arrayContaining(["R2", "R3"]));
     expect(bSpecs.flatMap((s) => s.components ?? [])).toEqual(expect.arrayContaining(["R3", "R4"]));
     expect(last(h.states).overlayOk).toBe(true);
+  });
+
+  // A board comes as chunks, every layer in one answer, and each side draws them merged (agni issue
+  // 2016), so a first visit on the browser engine needs no whole packed board.
+  it("asks for a board's layers in one answer and draws them merged", async () => {
+    const h = harness({ renderer: "webgl" });
+    h.getSummary.mockImplementation((async () => ({ layout: "faithful", sheets: [{ id: "board", name: "Board" }] })) as never);
+    const record = new Uint8Array(12);
+    new DataView(record.buffer).setUint32(8, 1, true); // one vertex
+    h.getSheet.mockImplementation((async (req: { snapshot: string }) => ({
+      content: { case: undefined },
+      layerSheets: [create(PackedSheetSchema, { sheetId: `${snapPath(req.snapshot)}/board`, layer: "F.Cu", originX: 5n, vertices: new Uint8Array(8), primitives: record, runs: [create(PackedRunSchema, { start: 0, count: 1 })] })],
+    })) as never);
+    await h.presenter.open(h.A, h.B);
+    const reqs = h.getSheet.mock.calls.map((c) => c[0] as { sheet: string; firstLayers?: { chosen: boolean; hidden: string[] } });
+    expect(reqs.length).toBeGreaterThan(0);
+    for (const r of reqs) expect(r.firstLayers).toEqual({ chosen: true, hidden: [] });
+    const drawn = h.a.packed.mock.lastCall?.[0] as PackedSheet;
+    expect(drawn.originX).toBe(5n);
+    expect(drawn.primitives.byteLength).toBe(12);
   });
 
   it("draws the union as b's sheet, b's changes, and a's removed parts as a ghost", async () => {

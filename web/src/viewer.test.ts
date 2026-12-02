@@ -1535,6 +1535,37 @@ describe("a board's layers on demand (agni 2010)", () => {
     expect(boardCalls(h).length).toBe(asked);
   });
 
+  it("draws a sheet view's board from the canvas's chunks, fetching only the layers the canvas hid", async () => {
+    const h = layeredHarness();
+    await h.presenter.openFile("m", "x.kicad_pcb");
+    await h.presenter.setMode("webgl");
+    await h.presenter.showSheet("board");
+    const before = boardCalls(h).length;
+    const view = await h.presenter.boardForView();
+    const after = boardCalls(h);
+    expect(after.length).toBe(before + 1);
+    expect(after[after.length - 1].layers).toEqual(["F.Fab"]);
+    expect(view.packed.primitives.byteLength / 12).toBe(4);
+    expect(view.boardLayers).toBe(rows);
+    // A second view asks for nothing.
+    await h.presenter.boardForView();
+    expect(boardCalls(h).length).toBe(before + 1);
+  });
+
+  it("opens the canvas's board from the chunks a sheet view fetched", async () => {
+    const h = layeredHarness();
+    await h.presenter.openFile("m", "x.kicad_pcb");
+    await h.presenter.setMode("webgl");
+    await h.presenter.boardForView();
+    const calls = boardCalls(h);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].firstLayers).toEqual({ chosen: true, hidden: [] });
+    await h.presenter.showSheet("board");
+    expect(boardCalls(h)).toHaveLength(1);
+    expect(drawnLines(h)).toBe(4);
+    expect(h.render.setBoardLayers).toHaveBeenLastCalledWith(rows, new Set(["F.Fab"]));
+  });
+
   it("asks for the whole board in SVG", async () => {
     const h = layeredHarness();
     await h.presenter.openFile("m", "x.kicad_pcb");

@@ -70,30 +70,23 @@ func TestAFirstVisitRestoresTheSeedWithoutTheBoard(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reading the design with its board from the seed: %v", err)
 	}
-	got, rt := timedBoardSheet(t, srv, snapAt(t, srv))
-	if src := lookup(rt, "packedboard"); src != "store" {
-		t.Errorf("the seeded worker's packed board came from %q, want the store", src)
-	}
-	if len(got.GetPacked().GetPrimitives()) == 0 {
-		t.Error("the seeded Board sheet drew nothing")
-	}
-	// The viewer's own path asks for the rows, then layers (agni issue 2010), and the seed answers
-	// both with no board.
+	// The viewer opens the Board sheet with first_layers (agni issue 2016), and the seed answers its
+	// rows and layers with no board and no packing.
 	c := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL)
-	rows, rt := timed(t, c.GetSheet, &webapi.GetSheetRequest{Snapshot: snapAt(t, srv), Sheet: "board", LayersOnly: true})
+	first, rt := timed(t, c.GetSheet, &webapi.GetSheetRequest{Snapshot: snapAt(t, srv), Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED, FirstLayers: &webapi.FirstLayers{}})
 	if src := lookup(rt, "packedboardrows"); src != "store" {
 		t.Errorf("the seeded worker's board rows came from %q, want the store", src)
 	}
-	layers := []string{"(other)"}
-	for _, r := range rows.GetBoardLayers() {
-		layers = append(layers, r.GetName())
-	}
-	chunks, rt := boardLayers(t, srv, snapAt(t, srv), layers...)
 	if got := sources(rt, "packedlayers"); got["store"] != 1 {
-		t.Errorf("the seeded worker's %d layers came from %v, want the store", len(layers), got)
+		t.Errorf("the seeded worker's layers came from %v, want the store", got)
 	}
-	if len(chunks.GetLayerSheets()) == 0 || lookup(rt, "board") != "" {
-		t.Errorf("the seeded layers drew %d chunks and looked up the board (%q)", len(chunks.GetLayerSheets()), lookup(rt, "board"))
+	if len(first.GetBoardLayers()) == 0 || len(first.GetLayerSheets()) == 0 || lookup(rt, "board") != "" {
+		t.Errorf("the seeded Board sheet answered %d rows and %d chunks and looked up the board (%q)", len(first.GetBoardLayers()), len(first.GetLayerSheets()), lookup(rt, "board"))
+	}
+	// A sheet view asks for every layer, and the seed answers that too.
+	every, rt := timed(t, c.GetSheet, &webapi.GetSheetRequest{Snapshot: snapAt(t, srv), Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED, FirstLayers: &webapi.FirstLayers{Chosen: true}})
+	if len(every.GetLayerSheets()) <= len(first.GetLayerSheets()) || lookup(rt, "board") != "" {
+		t.Errorf("every layer answered %d chunks against the default's %d, and looked up the board (%q)", len(every.GetLayerSheets()), len(first.GetLayerSheets()), lookup(rt, "board"))
 	}
 
 	_, err = visit(t, false)

@@ -16,6 +16,7 @@ import { DiffService, type DiffDesignsResponse } from "@panyam/agni-client/gen/a
 import type { PackedSheet } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import type { HighlightSpec } from "./highlights.js";
 import { toRenderable } from "./packed.js";
+import { mergeBoardChunks } from "./boardchunks.js";
 import { boundsOfVertices } from "./camera.js";
 import {
   changedItems,
@@ -401,14 +402,21 @@ export class DiffPresenter {
     let err = `no sheet "${p.name}" in ${side.toUpperCase()}`;
     if (sheetId) {
       try {
+        // A packed board comes as chunks, every layer in one answer (agni issue 2016), and draws
+        // merged, as the canvas draws it.
+        const board = this.gl && sheetId === "board";
         const resp = await this.designs.getSheet({
           snapshot: await this.snap(ref),
           sheet: sheetId,
           layout,
           format: this.gl ? SheetFormat.PACKED : SheetFormat.SVG,
           symbols: SymbolSource.GLYPH,
+          ...(board ? { firstLayers: { chosen: true, hidden: [] } } : {}),
         });
-        if (resp.content.case === "packed") {
+        if (board) {
+          packed = mergeBoardChunks(resp.layerSheets ?? []);
+          doc = "";
+        } else if (resp.content.case === "packed") {
           packed = resp.content.value;
           doc = "";
         } else {

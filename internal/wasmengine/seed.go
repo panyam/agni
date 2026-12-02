@@ -15,7 +15,6 @@ import (
 	"sync"
 
 	"connectrpc.com/connect"
-	"github.com/panyam/agni/core/render"
 	"github.com/panyam/agni/fshost"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
@@ -75,23 +74,13 @@ func Seed(ctx context.Context, mount, uri string, files []SeedFile, version stri
 		return nil, fmt.Errorf("reading %s for its seed: %w", uri, err)
 	}
 	if snap.Msg.GetTiers().GetBoardRead() {
-		// The viewer opens a board with first_layers, which reads the kept rows and the kept layers
-		// (agni issues 2010 and 2016), and a sheet view asks for the whole board. A first visit holds
-		// the board only as a placeholder, so the seed keeps all three: the whole board, the rows and
-		// every layer.
+		// The canvas, the sheet views and the visual diff each draw a packed board from its chunks,
+		// asked for with first_layers (agni issues 2010 and 2016). A first visit holds the board only
+		// as a placeholder, so the seed keeps the rows and every layer, which one first_layers
+		// answer naming no hidden row builds. It keeps no whole packed board, which nothing asks for.
 		views := webapiconnect.NewDesignViewServiceClient(c, "http://seed")
-		if _, err := views.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap.Msg.GetName(), Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED})); err != nil {
-			return nil, fmt.Errorf("drawing %s's board for its seed: %w", uri, err)
-		}
-		rows, err := views.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap.Msg.GetName(), Sheet: "board", LayersOnly: true}))
-		if err != nil {
-			return nil, fmt.Errorf("listing %s's board layers for its seed: %w", uri, err)
-		}
-		layers := []string{render.OtherChunk}
-		for _, r := range rows.Msg.GetBoardLayers() {
-			layers = append(layers, r.GetName())
-		}
-		if _, err := views.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap.Msg.GetName(), Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED, Layers: layers})); err != nil {
+		if _, err := views.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap.Msg.GetName(), Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED,
+			FirstLayers: &webapi.FirstLayers{Chosen: true}})); err != nil {
 			return nil, fmt.Errorf("drawing %s's board for its seed: %w", uri, err)
 		}
 	}
