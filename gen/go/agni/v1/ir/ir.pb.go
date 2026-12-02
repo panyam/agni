@@ -1621,13 +1621,17 @@ func (x *BusNotModeled) GetMembers() []string {
 // segments is how many wire ends meet at the point after the split. It separates an ordinary T
 // (three) from a crossing (four), and a reader compares it against the drawing.
 type JoinedTap struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	X             int64                  `protobuf:"varint,1,opt,name=x,proto3" json:"x,omitempty"`
-	Y             int64                  `protobuf:"varint,2,opt,name=y,proto3" json:"y,omitempty"`
-	JoinKind      string                 `protobuf:"bytes,3,opt,name=join_kind,json=joinKind,proto3" json:"join_kind,omitempty"` // "junction" | "label"
-	Label         string                 `protobuf:"bytes,4,opt,name=label,proto3" json:"label,omitempty"`                       // the label text when join_kind is "label", else empty
-	Segments      int32                  `protobuf:"varint,5,opt,name=segments,proto3" json:"segments,omitempty"`
-	Prov          *Provenance            `protobuf:"bytes,6,opt,name=prov,proto3" json:"prov,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	X        int64                  `protobuf:"varint,1,opt,name=x,proto3" json:"x,omitempty"`
+	Y        int64                  `protobuf:"varint,2,opt,name=y,proto3" json:"y,omitempty"`
+	JoinKind string                 `protobuf:"bytes,3,opt,name=join_kind,json=joinKind,proto3" json:"join_kind,omitempty"` // "junction" | "label"
+	Label    string                 `protobuf:"bytes,4,opt,name=label,proto3" json:"label,omitempty"`                       // the label text when join_kind is "label", else empty
+	Segments int32                  `protobuf:"varint,5,opt,name=segments,proto3" json:"segments,omitempty"`
+	Prov     *Provenance            `protobuf:"bytes,6,opt,name=prov,proto3" json:"prov,omitempty"`
+	// sheet is the id (ir.Sheet.id) of the sheet instance the tap is drawn on, set by a reader that
+	// solves several sheets at once and empty on the root and otherwise, as on DanglingEndpoint
+	// (agni issue 2043).
+	Sheet         string `protobuf:"bytes,7,opt,name=sheet,proto3" json:"sheet,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1702,6 +1706,13 @@ func (x *JoinedTap) GetProv() *Provenance {
 		return x.Prov
 	}
 	return nil
+}
+
+func (x *JoinedTap) GetSheet() string {
+	if x != nil {
+		return x.Sheet
+	}
+	return ""
 }
 
 // RangeLabel is one label whose name includes an index range, as the source spells it. reads_as_bus
@@ -3429,14 +3440,15 @@ const file_agni_v1_ir_ir_proto_rawDesc = "" +
 	"\x05label\x18\x01 \x01(\tR\x05label\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12*\n" +
 	"\x04prov\x18\x03 \x01(\v2\x16.agni.v1.ir.ProvenanceR\x04prov\x12\x18\n" +
-	"\amembers\x18\x04 \x03(\tR\amembers\"\xa2\x01\n" +
+	"\amembers\x18\x04 \x03(\tR\amembers\"\xb8\x01\n" +
 	"\tJoinedTap\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x03R\x01x\x12\f\n" +
 	"\x01y\x18\x02 \x01(\x03R\x01y\x12\x1b\n" +
 	"\tjoin_kind\x18\x03 \x01(\tR\bjoinKind\x12\x14\n" +
 	"\x05label\x18\x04 \x01(\tR\x05label\x12\x1a\n" +
 	"\bsegments\x18\x05 \x01(\x05R\bsegments\x12*\n" +
-	"\x04prov\x18\x06 \x01(\v2\x16.agni.v1.ir.ProvenanceR\x04prov\"p\n" +
+	"\x04prov\x18\x06 \x01(\v2\x16.agni.v1.ir.ProvenanceR\x04prov\x12\x14\n" +
+	"\x05sheet\x18\a \x01(\tR\x05sheet\"p\n" +
 	"\n" +
 	"RangeLabel\x12\x14\n" +
 	"\x05label\x18\x01 \x01(\tR\x05label\x12 \n" +

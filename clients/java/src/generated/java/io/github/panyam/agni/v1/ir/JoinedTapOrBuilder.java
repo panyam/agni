@@ -82,4 +82,28 @@ public interface JoinedTapOrBuilder extends
    * <code>.agni.v1.ir.Provenance prov = 6 [json_name = "prov"];</code>
    */
   io.github.panyam.agni.v1.ir.ProvenanceOrBuilder getProvOrBuilder();
+
+  /**
+   * <pre>
+   * sheet is the id (ir.Sheet.id) of the sheet instance the tap is drawn on, set by a reader that
+   * solves several sheets at once and empty on the root and otherwise, as on DanglingEndpoint
+   * (agni issue 2043).
+   * </pre>
+   *
+   * <code>string sheet = 7 [json_name = "sheet"];</code>
+   * @return The sheet.
+   */
+  java.lang.String getSheet();
+  /**
+   * <pre>
+   * sheet is the id (ir.Sheet.id) of the sheet instance the tap is drawn on, set by a reader that
+   * solves several sheets at once and empty on the root and otherwise, as on DanglingEndpoint
+   * (agni issue 2043).
+   * </pre>
+   *
+   * <code>string sheet = 7 [json_name = "sheet"];</code>
+   * @return The bytes for sheet.
+   */
+  com.google.protobuf.ByteString
+      getSheetBytes();
 }

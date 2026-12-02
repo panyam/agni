@@ -1,0 +1,44 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(uuid "22222222-2222-2222-2222-222222222222")
+	(paper "A4")
+	(title_block
+		(title "A T-tap sheet and its dotted twin, each instanced twice"))
+	(lib_symbols)
+	(sheet (at 70 40)
+		(size 15 15)
+		(uuid "cccc1111-0000-0000-0000-000000000000")
+		(property "Sheetname" "tapa"
+			(at 70 39 0)
+			(effects (font (size 1.27 1.27))))
+		(property "Sheetfile" "tjunc.kicad_sch"
+			(at 70 56 0)
+			(effects (font (size 1.27 1.27)))))
+	(sheet (at 90 40)
+		(size 15 15)
+		(uuid "dddd2222-0000-0000-0000-000000000000")
+		(property "Sheetname" "tapb"
+			(at 90 39 0)
+			(effects (font (size 1.27 1.27))))
+		(property "Sheetfile" "tjunc.kicad_sch"
+			(at 90 56 0)
+			(effects (font (size 1.27 1.27)))))
+	(sheet (at 70 70)
+		(size 15 15)
+		(uuid "eeee3333-0000-0000-0000-000000000000")
+		(property "Sheetname" "dota"
+			(at 70 69 0)
+			(effects (font (size 1.27 1.27))))
+		(property "Sheetfile" "tjunc_dotted.kicad_sch"
+			(at 70 86 0)
+			(effects (font (size 1.27 1.27)))))
+	(sheet (at 90 70)
+		(size 15 15)
+		(uuid "ffff4444-0000-0000-0000-000000000000")
+		(property "Sheetname" "dotb"
+			(at 90 69 0)
+			(effects (font (size 1.27 1.27))))
+		(property "Sheetfile" "tjunc_dotted.kicad_sch"
+			(at 90 86 0)
+			(effects (font (size 1.27 1.27))))))

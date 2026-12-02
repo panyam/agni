@@ -232,8 +232,8 @@ var specOvers = map[string]overDef{
 	},
 	"dangling_endpoints": {
 		scope: "endpoint", kind: KindEndpoint,
-		reads:   []string{"wire.endpoint", "wire.junction"},
-		elems:   func(m Model) []any { return anySlice(m.DanglingEndpoints()) },
+		reads: []string{"wire.endpoint", "wire.junction"},
+		elems: func(m Model) []any { return anySlice(m.DanglingEndpoints()) },
 		subject: func(e any) string {
 			p := e.(*ir.DanglingEndpoint)
 			return SheetEndpointEntity(p.GetSheet(), p.GetX(), p.GetY()).Ref
@@ -242,10 +242,13 @@ var specOvers = map[string]overDef{
 	},
 	"no_junction_endpoints": {
 		scope: "endpoint", kind: KindEndpoint,
-		reads:   []string{"wire.endpoint", "wire.junction"},
-		elems:   func(m Model) []any { return anySlice(m.NoJunctionEndpoints()) },
-		subject: func(e any) string { p := e.(*ir.DanglingEndpoint); return fmt.Sprintf("%d,%d", p.X, p.Y) },
-		prov:    func(e any) *ir.Provenance { return e.(*ir.DanglingEndpoint).Prov },
+		reads: []string{"wire.endpoint", "wire.junction"},
+		elems: func(m Model) []any { return anySlice(m.NoJunctionEndpoints()) },
+		subject: func(e any) string {
+			p := e.(*ir.DanglingEndpoint)
+			return SheetEndpointEntity(p.GetSheet(), p.GetX(), p.GetY()).Ref
+		},
+		prov: func(e any) *ir.Provenance { return e.(*ir.DanglingEndpoint).Prov },
 	},
 	"ref_des_collisions": {
 		scope: "collision", kind: KindComponent,

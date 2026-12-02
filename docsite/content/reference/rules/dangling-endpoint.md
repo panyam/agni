@@ -40,6 +40,7 @@ passes and names it: a pin ("U3 pin 7"), a label, a junction dot, a no-connect f
 hierarchical sheet pin, or another wire end. An end on another wire's body with no junction dot also
 passes here and names that, since wire-no-junction reports it. An end on a sheet other than the root
 carries its sheet in the subject ("/IO_Banks@x,y"), because two sheets can draw an end at one x,y.
+A verdict's sheets name that sheet, so the viewer opens it (agni issue 2043).
 
 A read that recorded no wire ends reports not-applicable with a reason. That covers a format with no
 wire geometry, and an xschem or gEDA read with an unresolved symbol, whose dangles are withheld.

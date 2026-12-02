@@ -131,13 +131,17 @@ func EndpointEntity(x, y int64) Entity {
 	return Entity{Kind: KindEndpoint, Ref: fmt.Sprintf("%d,%d", x, y)}
 }
 
+// RootSheetID is the id a hierarchical read gives its root sheet, in the IR and in the geometry alike.
+// An endpoint subject on it carries no sheet prefix.
+const RootSheetID = "/"
+
 // SheetEndpointEntity names a wire end on one sheet instance. Two sheets, or two instances of one
 // reused sheet, can draw an end at the same x,y, so a multi-sheet read needs the sheet to keep the
 // ends apart (agni issue 420). An end on the root sheet "/", or on a read with no sheets, keeps the
 // bare "x,y" Ref that EndpointEntity gives. Any other end reads "<sheet>@x,y".
 func SheetEndpointEntity(sheet string, x, y int64) Entity {
 	e := EndpointEntity(x, y)
-	if sheet != "" && sheet != "/" {
+	if sheet != "" && sheet != RootSheetID {
 		e.Ref = sheet + "@" + e.Ref
 	}
 	return e
