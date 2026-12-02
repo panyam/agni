@@ -9,21 +9,21 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-02, at `49d1cef9`.
+Last pruned 2026-12-02, at `f8cfed35`.
 
 ## At a glance
 
 **Mission #2032 is active** (2026-12-01), to find anything on a board by typing and measure it, as
-fast as the board's own tool, at 12 of 19. Its exercise, `make exercise-board-analysis WAIT_IDLE=1`,
-last ran on 2026-12-02 at `cb85c9fc`. Every functional step passes on Jetson in both engines, net
-names on the copper included, and a step run over load 6 reads not judged (#2053). Net lengths
-(PR 2060), net names (PR 2064) and a supplied stackup (PR 2063) closed #2028, #2029 and #2030. PR
-2067 merged after that run, and it packs only ODB++ planes faster, so the exercise's numbers do not
-move. #2052 holds the find box's open decisions (fuzzy rules, patterns across sheets, Command-F),
-and #2040 the browser engine's start. Mission #2033 (onboarding, import from GitHub at import time
-only) is next in a second worktree, at #2036. PR 2069 closed #2031 for it, so a `postgres://` store
-signs in with an Entra ID token (`?azure_auth=entra`). panyam/goapplib#267 (waiting) holds a matching
-test in goapplib and oneauth.
+fast as the board's own tool, at 13 of 19. Its exercise, `make exercise-board-analysis WAIT_IDLE=1`,
+last ran headed on 2026-12-02 at `c1689311`, and every step passed in both engines under target.
+Time it headed: a headless run draws WebGL in software and reads the open steps three to four times
+slower (#2053). Net lengths (PR 2060), net names (PR 2064), a supplied stackup (PR 2063) and the
+find box's gap matching (PR 2072) closed #2028, #2029, #2030 and #2052. PR 2070 shows each board
+layer's size from the catalog, the first half of #2038. Its second half has each reader mark its
+documentation layers. #2040 holds the browser engine's start, the slowest part of a wasm reload.
+Mission #2033 (onboarding) closed with PR 2073. PR 2069 closed #2031, so a `postgres://` store signs
+in with an Entra ID token (`?azure_auth=entra`). panyam/goapplib#267 (waiting) holds a matching test
+in goapplib and oneauth.
 
 **Mission #1708 is paused** with all 52 tickets closed, the last in PRs 2042 and 2047. It aims at
 running agni check on a real board and trusting every verdict. Its exercise, `make exercise-checks` (#1712), holds Glasgow revC3's and
