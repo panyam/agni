@@ -14,13 +14,14 @@ Last pruned 2026-12-01, at `461560eb`.
 ## At a glance
 
 **Mission #2032 is active** (2026-12-01), to find anything on a board by typing and measure it, as
-fast as the board's own tool, at 4 of 14. Its exercise, `make exercise-board-analysis`, last ran on
-2026-12-02 at `397cf6a2`: every open and find step passes on Jetson but the wasm reload, which runs
-0.49 to 0.53 s against 500 ms on every run, so it passes or fails by noise (#2040). The measure steps
-wait on #2027, #2028 and #2029. PR 2046 serves a board's layers by content key over a cacheable GET,
-so a server reload draws Jetson at 263 ms. Next is #2048 (split the layers into board geometry and
-netlist keys, proof test first), then #2027. #2045 keeps prepared answers in a durable store.
-Fuzzy matching in the find box waits on the user's rules. Mission #2033 (onboarding, import from
+fast as the board's own tool, at 5 of 16. Its exercise, `make exercise-board-analysis`, last ran
+clean on 2026-12-02 at `397cf6a2`: every open and find step passed on Jetson but the wasm reload,
+which runs 0.49 to 0.53 s against 500 ms (#2040). Two runs after PR 2050 could not run cleanly under
+load from other work; #2053 makes the exercise skip judging on a loaded machine. PRs 2046 and 2050
+serve a board's geometry and its schematic-joined keys by content key over cacheable GETs, so a
+reload reads both from the browser's cache and a schematic edit refetches only the keys. Next is
+#2027, whose engine-call-or-layer-data question is on the issue. #2052 holds the find box's open
+decisions (fuzzy rules, patterns across sheets, Command-F). Mission #2033 (onboarding, import from
 GitHub at import time only) is next in a second worktree, at #2036.
 
 **Mission #1708 is paused** at 47 of 51, four P3 tickets left, to run agni check on a real board
