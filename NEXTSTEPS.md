@@ -14,12 +14,12 @@ Last pruned 2026-12-01, at `461560eb`.
 ## At a glance
 
 **Mission #2032 is active** (2026-12-01), to find anything on a board by typing and measure it, as
-fast as the board's own tool, at 1 of 10. Start with #2034, which writes its exercise,
-`make exercise-board-analysis`. How find matches a typed string (#2035) is still open. PRs 2037
-and 2039 closed #2016: a board opens layer by layer in one answer, and sheet views and the diff
-share its chunks. On Jetson that is level with fetching it whole, since its hidden fab rows are
-small, and #2038 decides whether documentation rows open hidden too. Mission #2033 (onboarding,
-import from GitHub at import time only) is next in a second worktree, at #2036.
+fast as the board's own tool, at 3 of 11. Its exercise is `make exercise-board-analysis` (PR 2041),
+which last ran on 2026-12-02 at `ce30d89c`: every open and find step passes on Jetson, and the measure
+steps wait on #2027, #2028 and #2029. Next is #2027. The browser engine's opens pass within 40 ms of
+their targets, and #2040 holds that work. A cold visit starts `agni.wasm` in four workers. Fuzzy
+matching in the find box waits on the user's rules. Mission #2033 (onboarding, import from GitHub at
+import time only) is next in a second worktree, at #2036.
 
 **Mission #1708 is paused** at 47 of 51, four P3 tickets left, to run agni check on a real board
 and trust every verdict. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
