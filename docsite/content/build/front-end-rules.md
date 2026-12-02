@@ -99,8 +99,10 @@ sheet, primitive for primitive. An empty `layers` answers the whole board in `pa
 
 `core/render/testdata/board_chunks_twin` holds the Jetson cut packed whole and one file per chunk.
 `TestBoardChunksTwin` rewrites it under `-update`, and `web/src/boardchunks.test.ts` merges the
-chunks in either order and holds the result to the whole board. agni's viewer opens a board this
-way in WebGL. In SVG, and in a sheet view beside the canvas, it still asks for the whole board.
+chunks in either order and holds the result to the whole board. agni's viewer draws a packed board
+this way everywhere: the canvas, a sheet view beside it and the visual diff. The canvas and the
+sheet views share the chunks they hold, so a view fetches only the layers the canvas hid. SVG asks
+for the whole board's SVG.
 
 ## Choosing a sheet and stepping through sheets
 

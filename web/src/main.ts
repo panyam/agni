@@ -915,6 +915,11 @@ class AppRoot extends BaseComponent {
         render: async (sheetId, mode) => {
           if (sheetId === "board") void refreshAgreement();
           const d = presenter.drawing();
+          // A WebGL board view draws from the canvas's chunks (agni issue 2016).
+          if (sheetId === "board" && mode === "webgl") {
+            const b = await presenter.boardForView();
+            return { svg: "", packed: b.packed, boardLayers: b.boardLayers, boardStack: b.boardStack };
+          }
           const format = mode === "webgl" ? SheetFormat.PACKED : SheetFormat.SVG;
           const resp = await designViewClient().getSheet({ snapshot: await d.snapshot, sheet: sheetId, layout: d.layout, symbols: d.symbols, format });
           return {
