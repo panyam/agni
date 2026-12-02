@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-01, at `461560eb`.
+Last pruned 2026-12-02, at `b056dcec`.
 
 ## At a glance
 
@@ -24,18 +24,16 @@ reload reads both from the browser's cache and a schematic edit refetches only t
 decisions (fuzzy rules, patterns across sheets, Command-F). Mission #2033 (onboarding, import from
 GitHub at import time only) is next in a second worktree, at #2036.
 
-**Mission #1708 is paused** at 47 of 51, four P3 tickets left, to run agni check on a real board
-and trust every verdict. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
-verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`. It last ran on 2026-12-01
-at `a571109e`, after PR 2011, with every audited verdict matching and no false positive. Its six
-`fet-vgs-gate-rail` verdicts on Jetson are not audited yet. It audits
-`check --verdicts` only, so a checklist item's outcome is outside it. It also
-holds the KiCad-mirrored rules to kicad-cli ERC and DRC (#1932). The oracles are
-`cmd/agni/testdata/verdict-audit/*.kicad.oracle`, and `hack/kicad_oracle.sh` regenerates them.
-Each disagreement needs an audit row or a line in `*.kicad-differences.tsv`. Every verdict the demo videos show (`verdict-audit/demo-shots.yaml`, #1933) needs an audit row too. `TestVerdictAuditServerParity` holds a
-server's verdicts on both boards to the CLI's, over `check --remote` and a stored design (#1922). The audit runs Jetson with
-`examples/jetson-project/params`. Before blaming a clamp or a connector in an audit row, check
-`component.dnp`, since two of the first rows were parts never fitted (`build/check-rule.md`).
+**Mission #1708 is paused** with all 52 tickets closed, the last in PRs 2042 and 2047. It aims at
+running agni check on a real board and trusting every verdict. Its exercise, `make exercise-checks` (#1712), holds Glasgow revC3's and
+Jetson's verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`, and last ran clean
+on 2026-12-01 at `6cb3a205`. Closing it waits on the user's own look at the verdicts and on moving
+its 11 `## Later` lines to other missions or #1806. Its six `fet-vgs-gate-rail` verdicts on Jetson are not
+audited yet. `cmd/agni/CLAUDE.md` and `build/check-rule.md` cover the oracles and audit rows.
+
+**`make test` runs `cmd/agni` as four processes** (PR 2057). That halves it on a many-core machine
+and slowed CI's 4-core `testall-go` by about a minute. #2058 (P1) holds the fix options. #2054
+(waiting) holds the CLI-globals refactor.
 
 #1799 (enterprise) closed on 2026-11-23, and CI keeps running `make exercise-enterprise`,
 `exercise-enterprise-bundle` and `kind-up exercise-enterprise-helm`. `guide/deploying/` walks an
@@ -92,17 +90,11 @@ release.
 
 ## Open, ranked
 
-Mission #1708's queue, by `~/.claude/skills/retriage/queue.sh`. Next are the P3 tickets #143,
-#420, #628 and #716. #143 and #628 may move to #1709, and nobody has decided yet. A board read's
-plane nets are declared rails (PR 1995), and so are its poured nets whose names read as supplies
-(PR 2011), so bulk-cap judges BeagleBone-AI, pc069, OSP and foxbms. On both foxbms boards it fails
+bulk-cap judges BeagleBone-AI, pc069, OSP and foxbms. On both foxbms boards it fails
 `SUPPLY_EXT_2`, an external supply with no capacitor on the board, and nobody has audited that yet.
-fet-vdss judges a FET's drain and source rails, and `fet-vgs-gate-rail` judges its gate rail. A lossy read's gate now names the nets it cannot decide as `undecided` context
-(PR 1985). `agni results --compare --renames` now joins two runs' verdicts across
-a net rename, and a review document keeps each item's verdict outcomes (PRs 1979, 1983).
 
 Later work is #370 then
-#373, #380, #456, #374, #716. The query language
+#373, #380, #456, #374. The query language
 roadmap lives on panyam/jaala. Modules (jaala#3) and aggregation inside rules (jaala#4) have both shipped, and agni tracks the latest jaala, so a
 derived question goes in `stdlib/lib` before it becomes a Go relation.
 
