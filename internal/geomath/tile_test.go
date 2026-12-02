@@ -210,3 +210,15 @@ func TestACellKeepsOnlyThePointsOnItsOwnCuts(t *testing.T) {
 		t.Error("no point lies on a cut outside its own cell, so the test shows nothing")
 	}
 }
+
+// A tiled plane's cells share one pool of ring nodes, so tiling allocates far fewer objects than
+// the plane has vertices (agni issue 2066). One heap node per vertex made the allocation and its
+// collection cost more than the clipping on Jetson's ODB++ planes.
+func TestEarcutTiledAllocatesNoNodePerVertex(t *testing.T) {
+	data, holes, _ := antipadPlane(1000)
+	n := len(data) / 2
+	allocs := testing.AllocsPerRun(3, func() { EarcutTiled(data, holes, nil) })
+	if allocs > float64(n)/4 {
+		t.Errorf("tiling a %d-vertex plane allocated %.0f times, want under %d", n, allocs, n/4)
+	}
+}

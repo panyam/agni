@@ -2,6 +2,7 @@ package geomath
 
 import (
 	"math"
+	"slices"
 	"sort"
 )
 
@@ -91,18 +92,22 @@ func earcutTiled(data []float64, holes []int, above, cell int, stats *TileStats,
 	st.Cells = 0
 	st.LargestCell = 0
 	var out []int
+	// One state, and one set of buffers, serve every cell (agni issue 2066).
+	ecs := &earcutState{stats: es}
+	var local []float64
+	var global, lh, cellTris []int
 	for _, c := range t.leaves {
 		if len(c.ring) < 3 {
 			continue
 		}
-		local := make([]float64, 0, 2*c.size(t))
-		global := make([]int, 0, c.size(t))
+		local = slices.Grow(local[:0], 2*c.size(t))
+		global = slices.Grow(global[:0], c.size(t))
 		keep := c.keeps()
 		for _, v := range c.ring {
 			local = append(local, v.x, v.y)
 			global = append(global, v.i)
 		}
-		var lh []int
+		lh = lh[:0]
 		for _, k := range c.holes {
 			h := t.holes[k]
 			lh = append(lh, len(global))
@@ -113,7 +118,8 @@ func earcutTiled(data []float64, holes []int, above, cell int, stats *TileStats,
 		}
 		st.Cells++
 		st.LargestCell = max(st.LargestCell, len(global))
-		for _, i := range earcutKeeping(local, lh, keep, es) {
+		cellTris = ecs.run(local, lh, keep, cellTris[:0])
+		for _, i := range cellTris {
 			out = append(out, global[i])
 		}
 	}
