@@ -38,6 +38,7 @@ type Recorder struct {
 	rules   []RuleTime
 	plans   []Plan
 	absent  []Plan
+	tiled   []TiledShape
 }
 
 // Stage is one named span of a request. Stages nest, so a parent's duration includes its children's.
@@ -187,6 +188,37 @@ func Absent(ctx context.Context, query, why string) {
 	}
 }
 
+// TiledShape is one copper shape that packing cut into cells before triangulating, because it had
+// too many vertices to triangulate whole quickly (agni 2014). render.WithTiled reports it, so a slow
+// board shows which shape cost the time and whether tiling worked on it.
+//
+// Uncut counts cells left larger than the target because every cut across them would have crossed
+// a hole. Such a cell costs what the whole shape cost before tiling. SlitPairs counts outline edges
+// the ring walks both ways, the zero-width slits of a format whose reader did not split them into
+// holes. Either one above zero means the shape's format needs a look.
+type TiledShape struct {
+	Layer, Net  string
+	Vertices    int // outline and holes
+	Holes       int
+	Cells       int
+	LargestCell int // vertices in the biggest cell, holes included
+	Uncut       int
+	SlitPairs   int
+	Dur         time.Duration // triangulating the shape, cells and cuts included
+}
+
+// Flagged reports whether the shape hit a case tiling handles badly, an uncut cell or a slit.
+func (s TiledShape) Flagged() bool { return s.Uncut > 0 || s.SlitPairs > 0 }
+
+// Tiled records one shape that packing cut into cells.
+func Tiled(ctx context.Context, s TiledShape) {
+	if r := From(ctx); r != nil {
+		r.mu.Lock()
+		r.tiled = append(r.tiled, s)
+		r.mu.Unlock()
+	}
+}
+
 // Snapshot is a Recorder's contents at one moment, in the order a reader wants them.
 type Snapshot struct {
 	Total   time.Duration
@@ -197,6 +229,7 @@ type Snapshot struct {
 	// Absent holds why each empty answer is empty, in the order the queries ran. Text is jaala's
 	// Absence as text.
 	Absent []Plan
+	Tiled  []TiledShape // in the order they finished
 }
 
 // Snapshot returns what r has recorded, with the request's total taken now.
@@ -210,6 +243,7 @@ func (r *Recorder) Snapshot() Snapshot {
 		Rules:   append([]RuleTime(nil), r.rules...),
 		Plans:   append([]Plan(nil), r.plans...),
 		Absent:  append([]Plan(nil), r.absent...),
+		Tiled:   append([]TiledShape(nil), r.tiled...),
 	}
 	sort.SliceStable(s.Stages, func(i, j int) bool { return s.Stages[i].Start < s.Stages[j].Start })
 	sort.SliceStable(s.Rules, func(i, j int) bool { return s.Rules[i].Dur > s.Rules[j].Dur })
@@ -274,7 +308,26 @@ func (s Snapshot) Text(topRules int) string {
 			fmt.Fprintf(&b, "    %s\n", line)
 		}
 	}
+	if len(s.Tiled) > 0 {
+		fmt.Fprintf(&b, "  tiled shapes (%d):\n", len(s.Tiled))
+		for _, t := range s.Tiled {
+			fmt.Fprintf(&b, "    %s\n", t)
+		}
+	}
 	return b.String()
+}
+
+// String is one line naming the shape, its size, its cells and its time, with uncut cells and slits
+// when there are any.
+func (s TiledShape) String() string {
+	line := fmt.Sprintf("%s %s: %d vertices, %d holes, %d cells, largest %d, %s", s.Layer, s.Net, s.Vertices, s.Holes, s.Cells, s.LargestCell, round(s.Dur))
+	if s.Uncut > 0 {
+		line += fmt.Sprintf(", %d uncut", s.Uncut)
+	}
+	if s.SlitPairs > 0 {
+		line += fmt.Sprintf(", %d slits", s.SlitPairs)
+	}
+	return line
 }
 
 // round drops a duration's digits past what a reader compares by.

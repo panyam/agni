@@ -37,6 +37,7 @@ private static final long serialVersionUID = 0L;
     lookups_ = java.util.Collections.emptyList();
     rules_ = java.util.Collections.emptyList();
     plans_ = java.util.Collections.emptyList();
+    tiledShapes_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -398,6 +399,77 @@ private static final long serialVersionUID = 0L;
     return plans_.get(index);
   }
 
+  public static final int TILED_SHAPES_FIELD_NUMBER = 8;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.webapi.TiledShape> tiledShapes_;
+  /**
+   * <pre>
+   * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+   * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+   * later request reads the kept answer.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.webapi.TiledShape> getTiledShapesList() {
+    return tiledShapes_;
+  }
+  /**
+   * <pre>
+   * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+   * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+   * later request reads the kept answer.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.webapi.TiledShapeOrBuilder> 
+      getTiledShapesOrBuilderList() {
+    return tiledShapes_;
+  }
+  /**
+   * <pre>
+   * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+   * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+   * later request reads the kept answer.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+   */
+  @java.lang.Override
+  public int getTiledShapesCount() {
+    return tiledShapes_.size();
+  }
+  /**
+   * <pre>
+   * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+   * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+   * later request reads the kept answer.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.TiledShape getTiledShapes(int index) {
+    return tiledShapes_.get(index);
+  }
+  /**
+   * <pre>
+   * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+   * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+   * later request reads the kept answer.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.TiledShapeOrBuilder getTiledShapesOrBuilder(
+      int index) {
+    return tiledShapes_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -432,6 +504,9 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < plans_.size(); i++) {
       output.writeMessage(7, plans_.get(i));
+    }
+    for (int i = 0; i < tiledShapes_.size(); i++) {
+      output.writeMessage(8, tiledShapes_.get(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -484,6 +559,15 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
+
+        {
+          final int count = tiledShapes_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(tiledShapes_.get(i));
+          }
+          size += 1 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -522,6 +606,8 @@ private static final long serialVersionUID = 0L;
         != other.getRulesEvaluated()) return false;
     if (!getPlansList()
         .equals(other.getPlansList())) return false;
+    if (!getTiledShapesList()
+        .equals(other.getTiledShapesList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -555,6 +641,10 @@ private static final long serialVersionUID = 0L;
     if (getPlansCount() > 0) {
       hash = (37 * hash) + PLANS_FIELD_NUMBER;
       hash = (53 * hash) + getPlansList().hashCode();
+    }
+    if (getTiledShapesCount() > 0) {
+      hash = (37 * hash) + TILED_SHAPES_FIELD_NUMBER;
+      hash = (53 * hash) + getTiledShapesList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -722,6 +812,13 @@ private static final long serialVersionUID = 0L;
         plansBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000040);
+      if (tiledShapesBuilder_ == null) {
+        tiledShapes_ = java.util.Collections.emptyList();
+      } else {
+        tiledShapes_ = null;
+        tiledShapesBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000080);
       return this;
     }
 
@@ -790,6 +887,15 @@ private static final long serialVersionUID = 0L;
         result.plans_ = plans_;
       } else {
         result.plans_ = plansBuilder_.build();
+      }
+      if (tiledShapesBuilder_ == null) {
+        if (((bitField0_ & 0x00000080) != 0)) {
+          tiledShapes_ = java.util.Collections.unmodifiableList(tiledShapes_);
+          bitField0_ = (bitField0_ & ~0x00000080);
+        }
+        result.tiledShapes_ = tiledShapes_;
+      } else {
+        result.tiledShapes_ = tiledShapesBuilder_.build();
       }
     }
 
@@ -933,6 +1039,32 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (tiledShapesBuilder_ == null) {
+        if (!other.tiledShapes_.isEmpty()) {
+          if (tiledShapes_.isEmpty()) {
+            tiledShapes_ = other.tiledShapes_;
+            bitField0_ = (bitField0_ & ~0x00000080);
+          } else {
+            ensureTiledShapesIsMutable();
+            tiledShapes_.addAll(other.tiledShapes_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.tiledShapes_.isEmpty()) {
+          if (tiledShapesBuilder_.isEmpty()) {
+            tiledShapesBuilder_.dispose();
+            tiledShapesBuilder_ = null;
+            tiledShapes_ = other.tiledShapes_;
+            bitField0_ = (bitField0_ & ~0x00000080);
+            tiledShapesBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetTiledShapesFieldBuilder() : null;
+          } else {
+            tiledShapesBuilder_.addAllMessages(other.tiledShapes_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -1024,6 +1156,19 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 58
+            case 66: {
+              io.github.panyam.agni.v1.webapi.TiledShape m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.webapi.TiledShape.parser(),
+                      extensionRegistry);
+              if (tiledShapesBuilder_ == null) {
+                ensureTiledShapesIsMutable();
+                tiledShapes_.add(m);
+              } else {
+                tiledShapesBuilder_.addMessage(m);
+              }
+              break;
+            } // case 66
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2515,6 +2660,348 @@ private static final long serialVersionUID = 0L;
         plans_ = null;
       }
       return plansBuilder_;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.webapi.TiledShape> tiledShapes_ =
+      java.util.Collections.emptyList();
+    private void ensureTiledShapesIsMutable() {
+      if (!((bitField0_ & 0x00000080) != 0)) {
+        tiledShapes_ = new java.util.ArrayList<io.github.panyam.agni.v1.webapi.TiledShape>(tiledShapes_);
+        bitField0_ |= 0x00000080;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.webapi.TiledShape, io.github.panyam.agni.v1.webapi.TiledShape.Builder, io.github.panyam.agni.v1.webapi.TiledShapeOrBuilder> tiledShapesBuilder_;
+
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.webapi.TiledShape> getTiledShapesList() {
+      if (tiledShapesBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(tiledShapes_);
+      } else {
+        return tiledShapesBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public int getTiledShapesCount() {
+      if (tiledShapesBuilder_ == null) {
+        return tiledShapes_.size();
+      } else {
+        return tiledShapesBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.TiledShape getTiledShapes(int index) {
+      if (tiledShapesBuilder_ == null) {
+        return tiledShapes_.get(index);
+      } else {
+        return tiledShapesBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public Builder setTiledShapes(
+        int index, io.github.panyam.agni.v1.webapi.TiledShape value) {
+      if (tiledShapesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureTiledShapesIsMutable();
+        tiledShapes_.set(index, value);
+        onChanged();
+      } else {
+        tiledShapesBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public Builder setTiledShapes(
+        int index, io.github.panyam.agni.v1.webapi.TiledShape.Builder builderForValue) {
+      if (tiledShapesBuilder_ == null) {
+        ensureTiledShapesIsMutable();
+        tiledShapes_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        tiledShapesBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public Builder addTiledShapes(io.github.panyam.agni.v1.webapi.TiledShape value) {
+      if (tiledShapesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureTiledShapesIsMutable();
+        tiledShapes_.add(value);
+        onChanged();
+      } else {
+        tiledShapesBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public Builder addTiledShapes(
+        int index, io.github.panyam.agni.v1.webapi.TiledShape value) {
+      if (tiledShapesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureTiledShapesIsMutable();
+        tiledShapes_.add(index, value);
+        onChanged();
+      } else {
+        tiledShapesBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public Builder addTiledShapes(
+        io.github.panyam.agni.v1.webapi.TiledShape.Builder builderForValue) {
+      if (tiledShapesBuilder_ == null) {
+        ensureTiledShapesIsMutable();
+        tiledShapes_.add(builderForValue.build());
+        onChanged();
+      } else {
+        tiledShapesBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public Builder addTiledShapes(
+        int index, io.github.panyam.agni.v1.webapi.TiledShape.Builder builderForValue) {
+      if (tiledShapesBuilder_ == null) {
+        ensureTiledShapesIsMutable();
+        tiledShapes_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        tiledShapesBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public Builder addAllTiledShapes(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.webapi.TiledShape> values) {
+      if (tiledShapesBuilder_ == null) {
+        ensureTiledShapesIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, tiledShapes_);
+        onChanged();
+      } else {
+        tiledShapesBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public Builder clearTiledShapes() {
+      if (tiledShapesBuilder_ == null) {
+        tiledShapes_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000080);
+        onChanged();
+      } else {
+        tiledShapesBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public Builder removeTiledShapes(int index) {
+      if (tiledShapesBuilder_ == null) {
+        ensureTiledShapesIsMutable();
+        tiledShapes_.remove(index);
+        onChanged();
+      } else {
+        tiledShapesBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.TiledShape.Builder getTiledShapesBuilder(
+        int index) {
+      return internalGetTiledShapesFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.TiledShapeOrBuilder getTiledShapesOrBuilder(
+        int index) {
+      if (tiledShapesBuilder_ == null) {
+        return tiledShapes_.get(index);  } else {
+        return tiledShapesBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.webapi.TiledShapeOrBuilder> 
+         getTiledShapesOrBuilderList() {
+      if (tiledShapesBuilder_ != null) {
+        return tiledShapesBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(tiledShapes_);
+      }
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.TiledShape.Builder addTiledShapesBuilder() {
+      return internalGetTiledShapesFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.webapi.TiledShape.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.TiledShape.Builder addTiledShapesBuilder(
+        int index) {
+      return internalGetTiledShapesFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.webapi.TiledShape.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+     * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+     * later request reads the kept answer.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.webapi.TiledShape.Builder> 
+         getTiledShapesBuilderList() {
+      return internalGetTiledShapesFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.webapi.TiledShape, io.github.panyam.agni.v1.webapi.TiledShape.Builder, io.github.panyam.agni.v1.webapi.TiledShapeOrBuilder> 
+        internalGetTiledShapesFieldBuilder() {
+      if (tiledShapesBuilder_ == null) {
+        tiledShapesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.webapi.TiledShape, io.github.panyam.agni.v1.webapi.TiledShape.Builder, io.github.panyam.agni.v1.webapi.TiledShapeOrBuilder>(
+                tiledShapes_,
+                ((bitField0_ & 0x00000080) != 0),
+                getParentForChildren(),
+                isClean());
+        tiledShapes_ = null;
+      }
+      return tiledShapesBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.RequestTiming)

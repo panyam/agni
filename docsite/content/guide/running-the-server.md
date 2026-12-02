@@ -1426,6 +1426,15 @@ as it ended, and each rule what it allocated.
 Stages nest, so `build.model` includes the reads beneath it (`read.netlist`, `read.board`) and the
 model it builds, and the stage list says when each started as well as how long it took.
 
+A request that packs a board also lists each copper plane too large to triangulate whole (agni
+2014). The packer cuts such a plane into cells, and `tiled_shapes` gives each one's layer, net,
+vertex count, holes, cells, its largest cell and its time. Two numbers say tiling fell short.
+`uncut` counts cells that no cut could split without crossing a hole, and each one costs what the
+whole plane cost before. `slit_pairs` counts zero-width slits that the format's reader left in the
+outline. The `--slow-request` line names a plane only when one of them is above zero, as
+`tiling fell short on In2.Cu +3V3: 63507 vertices, 1169 holes, 42 cells, largest 10753, 31.8ms, 1 uncut`.
+The packed board is kept, so only the request that packed it lists its planes.
+
 `?timing` also times the drawing (agni issue 1331). Say a board lags when you pan it. Open the page
 with `?timing`, open the board, and pan and zoom for a few seconds. Each drawing logs one line when
 it opens a sheet and one more each time you stop moving it. Each line covers every pan since the

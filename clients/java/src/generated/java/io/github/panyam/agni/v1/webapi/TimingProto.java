@@ -51,6 +51,11 @@ public final class TimingProto extends com.google.protobuf.GeneratedFile {
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_webapi_QueryPlan_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_TiledShape_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_TiledShape_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -61,7 +66,7 @@ public final class TimingProto extends com.google.protobuf.GeneratedFile {
   static {
     java.lang.String[] descriptorData = {
       "\n\033agni/v1/webapi/timing.proto\022\016agni.v1.w" +
-      "ebapi\"\307\002\n\rRequestTiming\022\034\n\tprocedure\030\001 \001" +
+      "ebapi\"\206\003\n\rRequestTiming\022\034\n\tprocedure\030\001 \001" +
       "(\tR\tprocedure\022!\n\014total_micros\030\002 \001(\003R\013tot" +
       "alMicros\0222\n\006stages\030\003 \003(\0132\032.agni.v1.webap" +
       "i.TimedStageR\006stages\0225\n\007lookups\030\004 \003(\0132\033." +
@@ -69,21 +74,28 @@ public final class TimingProto extends com.google.protobuf.GeneratedFile {
       "ules\030\005 \003(\0132\032.agni.v1.webapi.RuleTimingR\005" +
       "rules\022\'\n\017rules_evaluated\030\006 \001(\005R\016rulesEva" +
       "luated\022/\n\005plans\030\007 \003(\0132\031.agni.v1.webapi.Q" +
-      "ueryPlanR\005plans\"\227\001\n\nTimedStage\022\022\n\004name\030\001" +
-      " \001(\tR\004name\022!\n\014start_micros\030\002 \001(\003R\013startM" +
-      "icros\022\026\n\006micros\030\003 \001(\003R\006micros\022\033\n\tsys_byt" +
-      "es\030\004 \001(\003R\010sysBytes\022\035\n\nheap_bytes\030\005 \001(\003R\t" +
-      "heapBytes\";\n\013CacheLookup\022\024\n\005layer\030\001 \001(\tR" +
-      "\005layer\022\026\n\006source\030\002 \001(\tR\006source\"Y\n\nRuleTi" +
-      "ming\022\022\n\004rule\030\001 \001(\tR\004rule\022\026\n\006micros\030\002 \001(\003" +
-      "R\006micros\022\037\n\013alloc_bytes\030\003 \001(\003R\nallocByte" +
-      "s\"5\n\tQueryPlan\022\024\n\005query\030\001 \001(\tR\005query\022\022\n\004" +
-      "plan\030\002 \001(\tR\004planB\266\001\n\037io.github.panyam.ag" +
-      "ni.v1.webapiB\013TimingProtoP\001Z,github.com/" +
-      "panyam/agni/gen/go/agni/v1/webapi\242\002\003AVW\252" +
-      "\002\016Agni.V1.Webapi\312\002\016Agni\\V1\\Webapi\342\002\032Agni" +
-      "\\V1\\Webapi\\GPBMetadata\352\002\020Agni::V1::Webap" +
-      "ib\006proto3"
+      "ueryPlanR\005plans\022=\n\014tiled_shapes\030\010 \003(\0132\032." +
+      "agni.v1.webapi.TiledShapeR\013tiledShapes\"\227" +
+      "\001\n\nTimedStage\022\022\n\004name\030\001 \001(\tR\004name\022!\n\014sta" +
+      "rt_micros\030\002 \001(\003R\013startMicros\022\026\n\006micros\030\003" +
+      " \001(\003R\006micros\022\033\n\tsys_bytes\030\004 \001(\003R\010sysByte" +
+      "s\022\035\n\nheap_bytes\030\005 \001(\003R\theapBytes\";\n\013Cach" +
+      "eLookup\022\024\n\005layer\030\001 \001(\tR\005layer\022\026\n\006source\030" +
+      "\002 \001(\tR\006source\"Y\n\nRuleTiming\022\022\n\004rule\030\001 \001(" +
+      "\tR\004rule\022\026\n\006micros\030\002 \001(\003R\006micros\022\037\n\013alloc" +
+      "_bytes\030\003 \001(\003R\nallocBytes\"5\n\tQueryPlan\022\024\n" +
+      "\005query\030\001 \001(\tR\005query\022\022\n\004plan\030\002 \001(\tR\004plan\"" +
+      "\354\001\n\nTiledShape\022\024\n\005layer\030\001 \001(\tR\005layer\022\020\n\003" +
+      "net\030\002 \001(\tR\003net\022\032\n\010vertices\030\003 \001(\005R\010vertic" +
+      "es\022\024\n\005holes\030\004 \001(\005R\005holes\022\024\n\005cells\030\005 \001(\005R" +
+      "\005cells\022!\n\014largest_cell\030\006 \001(\005R\013largestCel" +
+      "l\022\024\n\005uncut\030\007 \001(\005R\005uncut\022\035\n\nslit_pairs\030\010 " +
+      "\001(\005R\tslitPairs\022\026\n\006micros\030\t \001(\003R\006microsB\266" +
+      "\001\n\037io.github.panyam.agni.v1.webapiB\013Timi" +
+      "ngProtoP\001Z,github.com/panyam/agni/gen/go" +
+      "/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002" +
+      "\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMeta" +
+      "data\352\002\020Agni::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -94,7 +106,7 @@ public final class TimingProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_RequestTiming_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_RequestTiming_descriptor,
-        new java.lang.String[] { "Procedure", "TotalMicros", "Stages", "Lookups", "Rules", "RulesEvaluated", "Plans", });
+        new java.lang.String[] { "Procedure", "TotalMicros", "Stages", "Lookups", "Rules", "RulesEvaluated", "Plans", "TiledShapes", });
     internal_static_agni_v1_webapi_TimedStage_descriptor =
       getDescriptor().getMessageType(1);
     internal_static_agni_v1_webapi_TimedStage_fieldAccessorTable = new
@@ -119,6 +131,12 @@ public final class TimingProto extends com.google.protobuf.GeneratedFile {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_QueryPlan_descriptor,
         new java.lang.String[] { "Query", "Plan", });
+    internal_static_agni_v1_webapi_TiledShape_descriptor =
+      getDescriptor().getMessageType(5);
+    internal_static_agni_v1_webapi_TiledShape_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_TiledShape_descriptor,
+        new java.lang.String[] { "Layer", "Net", "Vertices", "Holes", "Cells", "LargestCell", "Uncut", "SlitPairs", "Micros", });
     descriptor.resolveAllFeaturesImmutable();
   }
 

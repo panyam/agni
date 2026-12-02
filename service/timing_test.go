@@ -28,3 +28,17 @@ func TestARequestListsTheRulesThatAllocateMost(t *testing.T) {
 		t.Errorf("with no allocation recorded, listed %d rules, want %d", n, timedRules)
 	}
 }
+
+// The timing record a client reads carries each tiled shape (agni 2014).
+func TestTheTimingRecordCarriesTiledShapes(t *testing.T) {
+	s := timing.Snapshot{Tiled: []timing.TiledShape{{Layer: "In1.Cu", Net: "GND", Vertices: 82000, Holes: 1230, Cells: 32, LargestCell: 3900, Uncut: 1, SlitPairs: 2, Dur: 15 * time.Millisecond}}}
+	got := TimingProto("p", s).GetTiledShapes()
+	if len(got) != 1 {
+		t.Fatalf("%d tiled shapes, want 1", len(got))
+	}
+	g := got[0]
+	if g.GetLayer() != "In1.Cu" || g.GetNet() != "GND" || g.GetVertices() != 82000 || g.GetHoles() != 1230 || g.GetCells() != 32 ||
+		g.GetLargestCell() != 3900 || g.GetUncut() != 1 || g.GetSlitPairs() != 2 || g.GetMicros() != 15000 {
+		t.Errorf("tiled shape %v, want every field of the snapshot's", g)
+	}
+}

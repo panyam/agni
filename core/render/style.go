@@ -89,6 +89,8 @@ type Style struct {
 	// partClasses lists a placed part's classes, most specific first (WithPartClasses). nil gives
 	// every part no class.
 	partClasses *PartClassFunc
+	// tiled receives each copper shape that packing cut into cells (WithTiled). nil reports none.
+	tiled *TiledFunc
 }
 
 // GroupColor returns the geometry color for a schematic primitive group (groupSymbol through
@@ -289,6 +291,9 @@ func WithStyle(s Style) Option {
 		dst.PickTargets = dst.PickTargets || kept.PickTargets
 		if dst.netIDs == nil {
 			dst.netIDs = kept.netIDs
+		}
+		if dst.tiled == nil {
+			dst.tiled = kept.tiled
 		}
 	}
 }

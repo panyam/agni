@@ -84,6 +84,15 @@ func SlowLine(procedure string, over time.Duration, s timing.Snapshot) string {
 		}
 		fmt.Fprintf(&b, "; slowest rules %s", strings.Join(parts, ", "))
 	}
+	var flagged []string
+	for _, t := range s.Tiled {
+		if t.Flagged() {
+			flagged = append(flagged, t.String())
+		}
+	}
+	if len(flagged) > 0 {
+		fmt.Fprintf(&b, "; tiling fell short on %s", strings.Join(flagged, "; "))
+	}
 	if st, ok := s.Slowest(); ok && st.Name == "evaluate" {
 		for _, p := range s.Plans {
 			fmt.Fprintf(&b, "\n  plan for %s\n    %s", p.Query, strings.ReplaceAll(strings.TrimRight(p.Text, "\n"), "\n", "\n    "))

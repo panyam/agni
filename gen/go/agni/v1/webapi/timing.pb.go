@@ -41,7 +41,11 @@ type RequestTiming struct {
 	RulesEvaluated int32 `protobuf:"varint,6,opt,name=rules_evaluated,json=rulesEvaluated,proto3" json:"rules_evaluated,omitempty"`
 	// plans holds the plan of each query evaluation in the request. It is set only when the request
 	// asked for plans.
-	Plans         []*QueryPlan `protobuf:"bytes,7,rep,name=plans,proto3" json:"plans,omitempty"`
+	Plans []*QueryPlan `protobuf:"bytes,7,rep,name=plans,proto3" json:"plans,omitempty"`
+	// tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+	// in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+	// later request reads the kept answer.
+	TiledShapes   []*TiledShape `protobuf:"bytes,8,rep,name=tiled_shapes,json=tiledShapes,proto3" json:"tiled_shapes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -121,6 +125,13 @@ func (x *RequestTiming) GetRulesEvaluated() int32 {
 func (x *RequestTiming) GetPlans() []*QueryPlan {
 	if x != nil {
 		return x.Plans
+	}
+	return nil
+}
+
+func (x *RequestTiming) GetTiledShapes() []*TiledShape {
+	if x != nil {
+		return x.TiledShapes
 	}
 	return nil
 }
@@ -377,11 +388,128 @@ func (x *QueryPlan) GetPlan() string {
 	return ""
 }
 
+// TiledShape is one copper shape that packing cut into cells, because it had too many vertices to
+// triangulate whole quickly (agni 2014).
+type TiledShape struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Layer string                 `protobuf:"bytes,1,opt,name=layer,proto3" json:"layer,omitempty"`
+	Net   string                 `protobuf:"bytes,2,opt,name=net,proto3" json:"net,omitempty"`
+	// vertices counts the outline's and the holes' vertices.
+	Vertices int32 `protobuf:"varint,3,opt,name=vertices,proto3" json:"vertices,omitempty"`
+	Holes    int32 `protobuf:"varint,4,opt,name=holes,proto3" json:"holes,omitempty"`
+	Cells    int32 `protobuf:"varint,5,opt,name=cells,proto3" json:"cells,omitempty"`
+	// largest_cell is the vertex count of the biggest cell, holes included.
+	LargestCell int32 `protobuf:"varint,6,opt,name=largest_cell,json=largestCell,proto3" json:"largest_cell,omitempty"`
+	// uncut counts cells left larger than the target because every cut across them would have crossed
+	// a hole. Such a cell costs what the whole shape cost before tiling.
+	Uncut int32 `protobuf:"varint,7,opt,name=uncut,proto3" json:"uncut,omitempty"`
+	// slit_pairs counts outline edges the ring walks both ways. They are zero-width slits to holes
+	// that the format's reader did not split out.
+	SlitPairs int32 `protobuf:"varint,8,opt,name=slit_pairs,json=slitPairs,proto3" json:"slit_pairs,omitempty"`
+	// micros is the time to triangulate the shape, cells and cuts included.
+	Micros        int64 `protobuf:"varint,9,opt,name=micros,proto3" json:"micros,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TiledShape) Reset() {
+	*x = TiledShape{}
+	mi := &file_agni_v1_webapi_timing_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TiledShape) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TiledShape) ProtoMessage() {}
+
+func (x *TiledShape) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_timing_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TiledShape.ProtoReflect.Descriptor instead.
+func (*TiledShape) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_timing_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *TiledShape) GetLayer() string {
+	if x != nil {
+		return x.Layer
+	}
+	return ""
+}
+
+func (x *TiledShape) GetNet() string {
+	if x != nil {
+		return x.Net
+	}
+	return ""
+}
+
+func (x *TiledShape) GetVertices() int32 {
+	if x != nil {
+		return x.Vertices
+	}
+	return 0
+}
+
+func (x *TiledShape) GetHoles() int32 {
+	if x != nil {
+		return x.Holes
+	}
+	return 0
+}
+
+func (x *TiledShape) GetCells() int32 {
+	if x != nil {
+		return x.Cells
+	}
+	return 0
+}
+
+func (x *TiledShape) GetLargestCell() int32 {
+	if x != nil {
+		return x.LargestCell
+	}
+	return 0
+}
+
+func (x *TiledShape) GetUncut() int32 {
+	if x != nil {
+		return x.Uncut
+	}
+	return 0
+}
+
+func (x *TiledShape) GetSlitPairs() int32 {
+	if x != nil {
+		return x.SlitPairs
+	}
+	return 0
+}
+
+func (x *TiledShape) GetMicros() int64 {
+	if x != nil {
+		return x.Micros
+	}
+	return 0
+}
+
 var File_agni_v1_webapi_timing_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_timing_proto_rawDesc = "" +
 	"\n" +
-	"\x1bagni/v1/webapi/timing.proto\x12\x0eagni.v1.webapi\"\xc7\x02\n" +
+	"\x1bagni/v1/webapi/timing.proto\x12\x0eagni.v1.webapi\"\x86\x03\n" +
 	"\rRequestTiming\x12\x1c\n" +
 	"\tprocedure\x18\x01 \x01(\tR\tprocedure\x12!\n" +
 	"\ftotal_micros\x18\x02 \x01(\x03R\vtotalMicros\x122\n" +
@@ -389,7 +517,8 @@ const file_agni_v1_webapi_timing_proto_rawDesc = "" +
 	"\alookups\x18\x04 \x03(\v2\x1b.agni.v1.webapi.CacheLookupR\alookups\x120\n" +
 	"\x05rules\x18\x05 \x03(\v2\x1a.agni.v1.webapi.RuleTimingR\x05rules\x12'\n" +
 	"\x0frules_evaluated\x18\x06 \x01(\x05R\x0erulesEvaluated\x12/\n" +
-	"\x05plans\x18\a \x03(\v2\x19.agni.v1.webapi.QueryPlanR\x05plans\"\x97\x01\n" +
+	"\x05plans\x18\a \x03(\v2\x19.agni.v1.webapi.QueryPlanR\x05plans\x12=\n" +
+	"\ftiled_shapes\x18\b \x03(\v2\x1a.agni.v1.webapi.TiledShapeR\vtiledShapes\"\x97\x01\n" +
 	"\n" +
 	"TimedStage\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
@@ -409,7 +538,19 @@ const file_agni_v1_webapi_timing_proto_rawDesc = "" +
 	"allocBytes\"5\n" +
 	"\tQueryPlan\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x12\n" +
-	"\x04plan\x18\x02 \x01(\tR\x04planB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
+	"\x04plan\x18\x02 \x01(\tR\x04plan\"\xec\x01\n" +
+	"\n" +
+	"TiledShape\x12\x14\n" +
+	"\x05layer\x18\x01 \x01(\tR\x05layer\x12\x10\n" +
+	"\x03net\x18\x02 \x01(\tR\x03net\x12\x1a\n" +
+	"\bvertices\x18\x03 \x01(\x05R\bvertices\x12\x14\n" +
+	"\x05holes\x18\x04 \x01(\x05R\x05holes\x12\x14\n" +
+	"\x05cells\x18\x05 \x01(\x05R\x05cells\x12!\n" +
+	"\flargest_cell\x18\x06 \x01(\x05R\vlargestCell\x12\x14\n" +
+	"\x05uncut\x18\a \x01(\x05R\x05uncut\x12\x1d\n" +
+	"\n" +
+	"slit_pairs\x18\b \x01(\x05R\tslitPairs\x12\x16\n" +
+	"\x06micros\x18\t \x01(\x03R\x06microsB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
 
 var (
 	file_agni_v1_webapi_timing_proto_rawDescOnce sync.Once
@@ -423,24 +564,26 @@ func file_agni_v1_webapi_timing_proto_rawDescGZIP() []byte {
 	return file_agni_v1_webapi_timing_proto_rawDescData
 }
 
-var file_agni_v1_webapi_timing_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_agni_v1_webapi_timing_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_agni_v1_webapi_timing_proto_goTypes = []any{
 	(*RequestTiming)(nil), // 0: agni.v1.webapi.RequestTiming
 	(*TimedStage)(nil),    // 1: agni.v1.webapi.TimedStage
 	(*CacheLookup)(nil),   // 2: agni.v1.webapi.CacheLookup
 	(*RuleTiming)(nil),    // 3: agni.v1.webapi.RuleTiming
 	(*QueryPlan)(nil),     // 4: agni.v1.webapi.QueryPlan
+	(*TiledShape)(nil),    // 5: agni.v1.webapi.TiledShape
 }
 var file_agni_v1_webapi_timing_proto_depIdxs = []int32{
 	1, // 0: agni.v1.webapi.RequestTiming.stages:type_name -> agni.v1.webapi.TimedStage
 	2, // 1: agni.v1.webapi.RequestTiming.lookups:type_name -> agni.v1.webapi.CacheLookup
 	3, // 2: agni.v1.webapi.RequestTiming.rules:type_name -> agni.v1.webapi.RuleTiming
 	4, // 3: agni.v1.webapi.RequestTiming.plans:type_name -> agni.v1.webapi.QueryPlan
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	5, // 4: agni.v1.webapi.RequestTiming.tiled_shapes:type_name -> agni.v1.webapi.TiledShape
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_timing_proto_init() }
@@ -454,7 +597,7 @@ func file_agni_v1_webapi_timing_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_timing_proto_rawDesc), len(file_agni_v1_webapi_timing_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -28345,6 +28345,9 @@ impl serde::Serialize for RequestTiming {
         if !self.plans.is_empty() {
             len += 1;
         }
+        if !self.tiled_shapes.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.RequestTiming", len)?;
         if !self.procedure.is_empty() {
             struct_ser.serialize_field("procedure", &self.procedure)?;
@@ -28369,6 +28372,9 @@ impl serde::Serialize for RequestTiming {
         if !self.plans.is_empty() {
             struct_ser.serialize_field("plans", &self.plans)?;
         }
+        if !self.tiled_shapes.is_empty() {
+            struct_ser.serialize_field("tiledShapes", &self.tiled_shapes)?;
+        }
         struct_ser.end()
     }
 }
@@ -28388,6 +28394,8 @@ impl<'de> serde::Deserialize<'de> for RequestTiming {
             "rules_evaluated",
             "rulesEvaluated",
             "plans",
+            "tiled_shapes",
+            "tiledShapes",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -28399,6 +28407,7 @@ impl<'de> serde::Deserialize<'de> for RequestTiming {
             Rules,
             RulesEvaluated,
             Plans,
+            TiledShapes,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -28427,6 +28436,7 @@ impl<'de> serde::Deserialize<'de> for RequestTiming {
                             "rules" => Ok(GeneratedField::Rules),
                             "rulesEvaluated" | "rules_evaluated" => Ok(GeneratedField::RulesEvaluated),
                             "plans" => Ok(GeneratedField::Plans),
+                            "tiledShapes" | "tiled_shapes" => Ok(GeneratedField::TiledShapes),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -28453,6 +28463,7 @@ impl<'de> serde::Deserialize<'de> for RequestTiming {
                 let mut rules__ = None;
                 let mut rules_evaluated__ = None;
                 let mut plans__ = None;
+                let mut tiled_shapes__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Procedure => {
@@ -28501,6 +28512,12 @@ impl<'de> serde::Deserialize<'de> for RequestTiming {
                             }
                             plans__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::TiledShapes => {
+                            if tiled_shapes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("tiledShapes"));
+                            }
+                            tiled_shapes__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(RequestTiming {
@@ -28511,6 +28528,7 @@ impl<'de> serde::Deserialize<'de> for RequestTiming {
                     rules: rules__.unwrap_or_default(),
                     rules_evaluated: rules_evaluated__.unwrap_or_default(),
                     plans: plans__.unwrap_or_default(),
+                    tiled_shapes: tiled_shapes__.unwrap_or_default(),
                 })
             }
         }
@@ -34105,6 +34123,251 @@ impl<'de> serde::Deserialize<'de> for TextPosition {
             }
         }
         deserializer.deserialize_struct("agni.v1.webapi.TextPosition", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for TiledShape {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.layer.is_empty() {
+            len += 1;
+        }
+        if !self.net.is_empty() {
+            len += 1;
+        }
+        if self.vertices != 0 {
+            len += 1;
+        }
+        if self.holes != 0 {
+            len += 1;
+        }
+        if self.cells != 0 {
+            len += 1;
+        }
+        if self.largest_cell != 0 {
+            len += 1;
+        }
+        if self.uncut != 0 {
+            len += 1;
+        }
+        if self.slit_pairs != 0 {
+            len += 1;
+        }
+        if self.micros != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.TiledShape", len)?;
+        if !self.layer.is_empty() {
+            struct_ser.serialize_field("layer", &self.layer)?;
+        }
+        if !self.net.is_empty() {
+            struct_ser.serialize_field("net", &self.net)?;
+        }
+        if self.vertices != 0 {
+            struct_ser.serialize_field("vertices", &self.vertices)?;
+        }
+        if self.holes != 0 {
+            struct_ser.serialize_field("holes", &self.holes)?;
+        }
+        if self.cells != 0 {
+            struct_ser.serialize_field("cells", &self.cells)?;
+        }
+        if self.largest_cell != 0 {
+            struct_ser.serialize_field("largestCell", &self.largest_cell)?;
+        }
+        if self.uncut != 0 {
+            struct_ser.serialize_field("uncut", &self.uncut)?;
+        }
+        if self.slit_pairs != 0 {
+            struct_ser.serialize_field("slitPairs", &self.slit_pairs)?;
+        }
+        if self.micros != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("micros", ToString::to_string(&self.micros).as_str())?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for TiledShape {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "layer",
+            "net",
+            "vertices",
+            "holes",
+            "cells",
+            "largest_cell",
+            "largestCell",
+            "uncut",
+            "slit_pairs",
+            "slitPairs",
+            "micros",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Layer,
+            Net,
+            Vertices,
+            Holes,
+            Cells,
+            LargestCell,
+            Uncut,
+            SlitPairs,
+            Micros,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "layer" => Ok(GeneratedField::Layer),
+                            "net" => Ok(GeneratedField::Net),
+                            "vertices" => Ok(GeneratedField::Vertices),
+                            "holes" => Ok(GeneratedField::Holes),
+                            "cells" => Ok(GeneratedField::Cells),
+                            "largestCell" | "largest_cell" => Ok(GeneratedField::LargestCell),
+                            "uncut" => Ok(GeneratedField::Uncut),
+                            "slitPairs" | "slit_pairs" => Ok(GeneratedField::SlitPairs),
+                            "micros" => Ok(GeneratedField::Micros),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = TiledShape;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.TiledShape")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<TiledShape, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut layer__ = None;
+                let mut net__ = None;
+                let mut vertices__ = None;
+                let mut holes__ = None;
+                let mut cells__ = None;
+                let mut largest_cell__ = None;
+                let mut uncut__ = None;
+                let mut slit_pairs__ = None;
+                let mut micros__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Layer => {
+                            if layer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("layer"));
+                            }
+                            layer__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Net => {
+                            if net__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("net"));
+                            }
+                            net__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Vertices => {
+                            if vertices__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("vertices"));
+                            }
+                            vertices__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Holes => {
+                            if holes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("holes"));
+                            }
+                            holes__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Cells => {
+                            if cells__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("cells"));
+                            }
+                            cells__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::LargestCell => {
+                            if largest_cell__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("largestCell"));
+                            }
+                            largest_cell__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Uncut => {
+                            if uncut__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("uncut"));
+                            }
+                            uncut__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::SlitPairs => {
+                            if slit_pairs__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("slitPairs"));
+                            }
+                            slit_pairs__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Micros => {
+                            if micros__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("micros"));
+                            }
+                            micros__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                    }
+                }
+                Ok(TiledShape {
+                    layer: layer__.unwrap_or_default(),
+                    net: net__.unwrap_or_default(),
+                    vertices: vertices__.unwrap_or_default(),
+                    holes: holes__.unwrap_or_default(),
+                    cells: cells__.unwrap_or_default(),
+                    largest_cell: largest_cell__.unwrap_or_default(),
+                    uncut: uncut__.unwrap_or_default(),
+                    slit_pairs: slit_pairs__.unwrap_or_default(),
+                    micros: micros__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.TiledShape", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for TimedStage {

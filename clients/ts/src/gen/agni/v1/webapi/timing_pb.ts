@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/timing.proto.
  */
 export const file_agni_v1_webapi_timing: GenFile = /*@__PURE__*/
-  fileDesc("ChthZ25pL3YxL3dlYmFwaS90aW1pbmcucHJvdG8SDmFnbmkudjEud2ViYXBpIoACCg1SZXF1ZXN0VGltaW5nEhEKCXByb2NlZHVyZRgBIAEoCRIUCgx0b3RhbF9taWNyb3MYAiABKAMSKgoGc3RhZ2VzGAMgAygLMhouYWduaS52MS53ZWJhcGkuVGltZWRTdGFnZRIsCgdsb29rdXBzGAQgAygLMhsuYWduaS52MS53ZWJhcGkuQ2FjaGVMb29rdXASKQoFcnVsZXMYBSADKAsyGi5hZ25pLnYxLndlYmFwaS5SdWxlVGltaW5nEhcKD3J1bGVzX2V2YWx1YXRlZBgGIAEoBRIoCgVwbGFucxgHIAMoCzIZLmFnbmkudjEud2ViYXBpLlF1ZXJ5UGxhbiJnCgpUaW1lZFN0YWdlEgwKBG5hbWUYASABKAkSFAoMc3RhcnRfbWljcm9zGAIgASgDEg4KBm1pY3JvcxgDIAEoAxIRCglzeXNfYnl0ZXMYBCABKAMSEgoKaGVhcF9ieXRlcxgFIAEoAyIsCgtDYWNoZUxvb2t1cBINCgVsYXllchgBIAEoCRIOCgZzb3VyY2UYAiABKAkiPwoKUnVsZVRpbWluZxIMCgRydWxlGAEgASgJEg4KBm1pY3JvcxgCIAEoAxITCgthbGxvY19ieXRlcxgDIAEoAyIoCglRdWVyeVBsYW4SDQoFcXVlcnkYASABKAkSDAoEcGxhbhgCIAEoCUIuWixnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL3dlYmFwaWIGcHJvdG8z");
+  fileDesc("ChthZ25pL3YxL3dlYmFwaS90aW1pbmcucHJvdG8SDmFnbmkudjEud2ViYXBpIrICCg1SZXF1ZXN0VGltaW5nEhEKCXByb2NlZHVyZRgBIAEoCRIUCgx0b3RhbF9taWNyb3MYAiABKAMSKgoGc3RhZ2VzGAMgAygLMhouYWduaS52MS53ZWJhcGkuVGltZWRTdGFnZRIsCgdsb29rdXBzGAQgAygLMhsuYWduaS52MS53ZWJhcGkuQ2FjaGVMb29rdXASKQoFcnVsZXMYBSADKAsyGi5hZ25pLnYxLndlYmFwaS5SdWxlVGltaW5nEhcKD3J1bGVzX2V2YWx1YXRlZBgGIAEoBRIoCgVwbGFucxgHIAMoCzIZLmFnbmkudjEud2ViYXBpLlF1ZXJ5UGxhbhIwCgx0aWxlZF9zaGFwZXMYCCADKAsyGi5hZ25pLnYxLndlYmFwaS5UaWxlZFNoYXBlImcKClRpbWVkU3RhZ2USDAoEbmFtZRgBIAEoCRIUCgxzdGFydF9taWNyb3MYAiABKAMSDgoGbWljcm9zGAMgASgDEhEKCXN5c19ieXRlcxgEIAEoAxISCgpoZWFwX2J5dGVzGAUgASgDIiwKC0NhY2hlTG9va3VwEg0KBWxheWVyGAEgASgJEg4KBnNvdXJjZRgCIAEoCSI/CgpSdWxlVGltaW5nEgwKBHJ1bGUYASABKAkSDgoGbWljcm9zGAIgASgDEhMKC2FsbG9jX2J5dGVzGAMgASgDIigKCVF1ZXJ5UGxhbhINCgVxdWVyeRgBIAEoCRIMCgRwbGFuGAIgASgJIqEBCgpUaWxlZFNoYXBlEg0KBWxheWVyGAEgASgJEgsKA25ldBgCIAEoCRIQCgh2ZXJ0aWNlcxgDIAEoBRINCgVob2xlcxgEIAEoBRINCgVjZWxscxgFIAEoBRIUCgxsYXJnZXN0X2NlbGwYBiABKAUSDQoFdW5jdXQYByABKAUSEgoKc2xpdF9wYWlycxgIIAEoBRIOCgZtaWNyb3MYCSABKANCLlosZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS93ZWJhcGliBnByb3RvMw");
 
 /**
  * RequestTiming is one request's breakdown.
@@ -70,6 +70,15 @@ export type RequestTiming = Message<"agni.v1.webapi.RequestTiming"> & {
    * @generated from field: repeated agni.v1.webapi.QueryPlan plans = 7;
    */
   plans: QueryPlan[];
+
+  /**
+   * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+   * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+   * later request reads the kept answer.
+   *
+   * @generated from field: repeated agni.v1.webapi.TiledShape tiled_shapes = 8;
+   */
+  tiledShapes: TiledShape[];
 };
 
 /**
@@ -203,4 +212,76 @@ export type QueryPlan = Message<"agni.v1.webapi.QueryPlan"> & {
  */
 export const QueryPlanSchema: GenMessage<QueryPlan> = /*@__PURE__*/
   messageDesc(file_agni_v1_webapi_timing, 4);
+
+/**
+ * TiledShape is one copper shape that packing cut into cells, because it had too many vertices to
+ * triangulate whole quickly (agni 2014).
+ *
+ * @generated from message agni.v1.webapi.TiledShape
+ */
+export type TiledShape = Message<"agni.v1.webapi.TiledShape"> & {
+  /**
+   * @generated from field: string layer = 1;
+   */
+  layer: string;
+
+  /**
+   * @generated from field: string net = 2;
+   */
+  net: string;
+
+  /**
+   * vertices counts the outline's and the holes' vertices.
+   *
+   * @generated from field: int32 vertices = 3;
+   */
+  vertices: number;
+
+  /**
+   * @generated from field: int32 holes = 4;
+   */
+  holes: number;
+
+  /**
+   * @generated from field: int32 cells = 5;
+   */
+  cells: number;
+
+  /**
+   * largest_cell is the vertex count of the biggest cell, holes included.
+   *
+   * @generated from field: int32 largest_cell = 6;
+   */
+  largestCell: number;
+
+  /**
+   * uncut counts cells left larger than the target because every cut across them would have crossed
+   * a hole. Such a cell costs what the whole shape cost before tiling.
+   *
+   * @generated from field: int32 uncut = 7;
+   */
+  uncut: number;
+
+  /**
+   * slit_pairs counts outline edges the ring walks both ways. They are zero-width slits to holes
+   * that the format's reader did not split out.
+   *
+   * @generated from field: int32 slit_pairs = 8;
+   */
+  slitPairs: number;
+
+  /**
+   * micros is the time to triangulate the shape, cells and cuts included.
+   *
+   * @generated from field: int64 micros = 9;
+   */
+  micros: bigint;
+};
+
+/**
+ * Describes the message agni.v1.webapi.TiledShape.
+ * Use `create(TiledShapeSchema)` to create a new message.
+ */
+export const TiledShapeSchema: GenMessage<TiledShape> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_timing, 5);
 
