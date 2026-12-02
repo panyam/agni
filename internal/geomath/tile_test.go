@@ -165,3 +165,48 @@ func itoa(n int) string {
 	}
 	return s
 }
+
+// A cell keeps only the points on its own cuts. The plane gets an outline point on its bottom edge
+// at the x of a cut that stops short of that edge, so the point lies on a cut's line in a cell that
+// cut does not bound. Earcut may drop it there.
+func TestACellKeepsOnlyThePointsOnItsOwnCuts(t *testing.T) {
+	d, h, _ := antipadPlane(1000)
+	_, _, first := earcutTiled(d, h, 500, 300, nil, nil)
+	x := math.Inf(1)
+	for c := range first.onCut[0] {
+		reaches := false
+		for _, l := range first.leaves {
+			if (l.box[0] == c || l.box[2] == c) && math.IsInf(l.box[1], -1) {
+				reaches = true
+			}
+		}
+		if !reaches {
+			x = min(x, c)
+		}
+	}
+	if math.IsInf(x, 1) {
+		t.Fatal("every vertical cut reaches the bottom edge")
+	}
+	// The outline runs (0,0), (w,0), (w,h), (0,h). The new point goes between the first two.
+	data := append([]float64{d[0], d[1], x, 0}, d[2:]...)
+	holes := make([]int, len(h))
+	for k := range h {
+		holes[k] = h[k] + 1
+	}
+	_, _, tl := earcutTiled(data, holes, 500, 300, nil, nil)
+	elsewhere := 0
+	for _, c := range tl.leaves {
+		for k, keep := range c.keeps() {
+			v := c.ring[k]
+			if keep && !c.onEdge(v) {
+				t.Fatalf("cell %v keeps (%.0f, %.0f), which is on none of its own cuts", c.box, v.x, v.y)
+			}
+			if !c.onEdge(v) && (tl.onCut[0][v.x] || tl.onCut[1][v.y]) {
+				elsewhere++
+			}
+		}
+	}
+	if elsewhere == 0 {
+		t.Error("no point lies on a cut outside its own cell, so the test shows nothing")
+	}
+}

@@ -66,7 +66,7 @@ func earcutTiled(data []float64, holes []int, above, cell int, stats *TileStats,
 	}
 	st.SlitPairs = reversedEdgePairs(data, outerEnd)
 	t := &tiler{cell: cell, data: data, verts: append([]float64(nil), data...), newAt: map[[2]float64]int{}, onCut: [2]map[float64]bool{{}, {}}}
-	root := tcell{}
+	root := tcell{box: [4]float64{math.Inf(-1), math.Inf(-1), math.Inf(1), math.Inf(1)}}
 	for i := range outerEnd {
 		root.ring = append(root.ring, tv{data[2*i], data[2*i+1], i})
 	}
@@ -97,18 +97,10 @@ func earcutTiled(data []float64, holes []int, above, cell int, stats *TileStats,
 		}
 		local := make([]float64, 0, 2*c.size(t))
 		global := make([]int, 0, c.size(t))
-		// A point on a cut is kept even where it is collinear, so a corner of the piece across the cut
-		// stays a corner here. A point the ring passes twice, at the ends of a zero-width run along
-		// the cut, is left to earcut, which cannot fill past two kept points at one spot.
-		at := make(map[[2]float64]int, len(c.ring))
-		for _, v := range c.ring {
-			at[[2]float64{v.x, v.y}]++
-		}
-		keep := make([]bool, len(c.ring))
+		keep := c.keeps()
 		for _, v := range c.ring {
 			local = append(local, v.x, v.y)
 			global = append(global, v.i)
-			keep[len(global)-1] = (t.onCut[0][v.x] || t.onCut[1][v.y]) && at[[2]float64{v.x, v.y}] == 1
 		}
 		var lh []int
 		for _, k := range c.holes {
@@ -148,10 +140,34 @@ type thole struct {
 	box        [4]float64
 }
 
-// tcell is one piece of the polygon: its clipped outline and the holes inside it.
+// tcell is one piece of the polygon: its clipped outline, the holes inside it, and the box the cuts
+// left it, minX, minY, maxX, maxY. A side no cut has bounded is infinite.
 type tcell struct {
 	ring  []tv
 	holes []int
+	box   [4]float64
+}
+
+// keeps marks the ring points earcut must keep even where they are collinear. A point on one of the
+// cuts that bound c is kept, so a corner of the piece across that cut stays a corner here. A point
+// on a cut elsewhere on the plane is not, since no piece across it shares the point (agni 2014). A
+// point the ring passes twice, at the ends of a zero-width run along a cut, is left to earcut, which
+// cannot fill past two kept points at one spot.
+func (c tcell) keeps() []bool {
+	at := make(map[[2]float64]int, len(c.ring))
+	for _, v := range c.ring {
+		at[[2]float64{v.x, v.y}]++
+	}
+	keep := make([]bool, len(c.ring))
+	for k, v := range c.ring {
+		keep[k] = c.onEdge(v) && at[[2]float64{v.x, v.y}] == 1
+	}
+	return keep
+}
+
+// onEdge reports whether v lies on one of the cuts that bound c.
+func (c tcell) onEdge(v tv) bool {
+	return v.x == c.box[0] || v.x == c.box[2] || v.y == c.box[1] || v.y == c.box[3]
 }
 
 func (c tcell) size(t *tiler) int {
@@ -187,7 +203,8 @@ func (t *tiler) split(c tcell) {
 		return
 	}
 	t.onCut[axis][at] = true
-	lo, hi := tcell{ring: t.clip(c.ring, axis, at, -1)}, tcell{ring: t.clip(c.ring, axis, at, 1)}
+	lo, hi := tcell{ring: t.clip(c.ring, axis, at, -1), box: c.box}, tcell{ring: t.clip(c.ring, axis, at, 1), box: c.box}
+	lo.box[2+axis], hi.box[axis] = at, at
 	for _, k := range c.holes {
 		if t.holes[k].box[2+axis] < at {
 			lo.holes = append(lo.holes, k)
@@ -365,7 +382,7 @@ func (t *tiler) splice() {
 			ring = append(ring, p)
 			q := c.ring[(i+1)%len(c.ring)]
 			for a := range 2 {
-				if p.at(a) != q.at(a) || !t.onCut[a][p.at(a)] {
+				if e := p.at(a); e != q.at(a) || (e != c.box[a] && e != c.box[2+a]) {
 					continue
 				}
 				o := 1 - a
