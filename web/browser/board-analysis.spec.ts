@@ -6,7 +6,8 @@
 //             rest, and the server's first read split into the netlist and the board (agni issue
 //             2040)
 //   find      a part, a net and a pattern in the find box (agni issue 2035), timed from the first
-//             keystroke to the list, and from Enter to the match lit on the board
+//             keystroke to the list, and from Enter to the match lit on the board, on the server's
+//             page and again in the browser engine
 //   measure   a trace's width under the cursor (#2027), held to the board file, then a net's routed
 //             length and vias (#2028) and the net names on the copper (#2029), which wait on their
 //             tickets and say so.
@@ -156,7 +157,7 @@ async function findOnce(page: Page, query: string, want: (shown: string[]) => st
 // measureTrace turns Measure on, zooms in on a known track, and reads its width under the cursor
 // (agni issue 2027). The width comes from the board file, so a wrong reading fails on any machine,
 // and the time it reports, from Measure on to the features loaded, is not judged.
-async function measureTrace(page: Page): Promise<Row> {
+async function measureTrace(page: Page, step = "measure a trace's width"): Promise<Row> {
   const t = TRACE[chosen];
   const stage = ".canvas-wrap";
   const t0 = Date.now();
@@ -179,7 +180,7 @@ async function measureTrace(page: Page): Promise<Row> {
   await page.keyboard.press("Escape");
   const ok = (facts.kind === "track" || facts.kind === "arc") && Math.abs((facts.width ?? 0) - t.width) < 1e-6 && facts.net === t.net;
   return {
-    step: "measure a trace's width",
+    step,
     design: chosen,
     status: ok ? "ok" : "fail",
     ms: loadMs,
@@ -228,6 +229,15 @@ it(
         contexts.push(c.context);
         seen.get("wasm, cold")!.push(await timedOpen(c.page, "wasm, cold", () => c.page.goto(`${url}&engine=wasm`, { waitUntil: "commit" })));
         seen.get("wasm, reload")!.push(await timedOpen(c.page, "wasm, reload", () => c.page.reload({ waitUntil: "commit" })));
+        // The same finds and the same reading in the browser engine, whose worker answers the
+        // inventory and GetBoardFeatures itself (agni issue 2027).
+        if (i === 0) {
+          await c.page.waitForFunction(() => document.querySelector(".find-box") !== null, null, { timeout: 30_000 });
+          rows.push(findRow("find a part (wasm)", await findOnce(c.page, s.part, () => [s.part])));
+          rows.push(findRow("find a net (wasm)", await findOnce(c.page, s.netQuery, () => [s.net])));
+          rows.push(findRow("find a pattern (wasm)", await findOnce(c.page, s.pattern, (shown) => shown, s.patternAtLeast)));
+          rows.push(await measureTrace(c.page, "measure a trace's width (wasm)"));
+        }
         server.assertAlive();
       } finally {
         for (const ctx of contexts) await ctx.close();
@@ -272,7 +282,7 @@ it(
     // agni.wasm download, and each find listed what it typed.
     expect(openRows.filter((r) => r.detail.includes("no timed requests")).map((r) => r.step)).toEqual([]);
     expect(openRows.filter((r) => r.step.includes("wasm, cold") && !r.detail.includes("agni.wasm fetched")).map((r) => r.step)).toEqual([]);
-    expect(rows).toHaveLength(4);
+    expect(rows).toHaveLength(8);
     expect(couldNotRun(all)).toBe("");
     expect(exitCode(all)).toBe(0);
   },
