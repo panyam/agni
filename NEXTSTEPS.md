@@ -14,9 +14,12 @@ Last pruned 2026-12-01, at `461560eb`.
 ## At a glance
 
 **Mission #2032 is active** (2026-12-01), to find anything on a board by typing and measure it, as
-fast as the board's own tool, at 0 of 9. Start with #2034, which writes its exercise,
-`make exercise-board-analysis`. How find matches a typed string (#2035) is still open. Mission
-#2033 (onboarding, import from GitHub at import time only) is next in a second worktree, at #2036.
+fast as the board's own tool, at 1 of 10. Start with #2034, which writes its exercise,
+`make exercise-board-analysis`. How find matches a typed string (#2035) is still open. PRs 2037
+and 2039 closed #2016: a board opens layer by layer in one answer, and sheet views and the diff
+share its chunks. On Jetson that is level with fetching it whole, since its hidden fab rows are
+small, and #2038 decides whether documentation rows open hidden too. Mission #2033 (onboarding,
+import from GitHub at import time only) is next in a second worktree, at #2036.
 
 **Mission #1708 is paused** at 47 of 51, four P3 tickets left, to run agni check on a real board
 and trust every verdict. Its exercise is `make exercise-checks` (#1712), which holds Glasgow revC3's and Jetson's
@@ -66,9 +69,8 @@ release.
   writes the exercise: #1711 (#1715, which needs a datasheet PDF agni-samples
   may carry). #1710 has its exercise now, at 9 of 22, next #134. PR 2013 made a plane's
   hole bridging linear (#2009), PR 2019 restored the both-ways ear scan, and #2014 holds the
-  ear-clipping cost left over. PR 2015 packs a board's layers on demand (#2010), under `?layers=on`
-  since PR 2024. The viewer fetches a board whole by default until #2016 hides heavy layers and folds
-  the rows round trip into the first answer. PR 2025 lights a finding's pin on a lit net (#2021), so
+  ear-clipping cost left over. PR 2015 packs a board's layers on demand (#2010), and PRs 2037 and
+  2039 made that the viewer's default (#2016). PR 2025 lights a finding's pin on a lit net (#2021), so
   `exercise-webgl`'s findings step passes on Jetson. PR 2020 lists a
   checklist's `items_dir` folder for the browser engine (#2017), so Jetson opens there again.
   `make exercise-board-open` at `9812c0c3`'s branch opened it cold and reloaded on wasm, but missed
