@@ -67,7 +67,10 @@
        "already open", not "selected", so it reads as unavailable rather than highlighted. */
     .compare-tree .node.active { background: none; color: #999; font-weight: 400; cursor: default; }
     .summary { color: #333; font-size: 12px; white-space: pre-wrap; }
-    .sheet-nav-bar { flex: 0 0 auto; min-height: 0; border-bottom: 1px solid #ddd; background: #f4f4f4; display: flex; align-items: flex-end; gap: 8px; }
+    /* The bar holds its full height from the first paint, as the drawer buttons once gave it (agni
+       issue 2029). Its controls mount after the dock lays out, and a bar that grew then shrank the dock,
+       and dockview scaled the Query strip down with it. */
+    .sheet-nav-bar { flex: 0 0 auto; min-height: 32px; border-bottom: 1px solid #ddd; background: #f4f4f4; display: flex; align-items: flex-end; gap: 8px; }
     /* The viewer's breadcrumb, at the head of the same strip. Sized to its content so the tab
        strip keeps the bar's free width, and bottom-padded to sit on the tabs' baseline. */
     .vw-crumb { flex: 0 0 auto; padding: 0 0 5px 8px; color: #999; font-size: 12px; white-space: nowrap; }
