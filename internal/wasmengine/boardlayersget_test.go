@@ -170,3 +170,31 @@ func TestBoardLayersKeyIsHeldOnlyWhereItWasHandedOut(t *testing.T) {
 		t.Errorf("after its catalog the second engine answered %v", err)
 	}
 }
+
+// GetBoardFeatures answers a board's copper features and its outline by the geometry's key, over a
+// cacheable GET, for the measuring tool (agni issue 2027).
+func TestBoardFeaturesAnswerByTheGeometrysKey(t *testing.T) {
+	srv := serving(t, gatewayEngine(t, nil, "", nil))
+	c := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL, connect.WithHTTPGet())
+	cat := catalog(t, c, snapAt(t, srv))
+	resp, err := c.GetBoardFeatures(context.Background(), connect.NewRequest(&webapi.GetBoardFeaturesRequest{GeometryKey: cat.GetGeometryKey(), Layers: []string{"F.Cu", "Through"}}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	kinds := map[string]int{}
+	for _, f := range resp.Msg.GetFeatures() {
+		if f.GetLayer() != "F.Cu" && f.GetLayer() != "Through" {
+			t.Errorf("a feature on %q, which the request did not name", f.GetLayer())
+		}
+		kinds[f.GetKind().String()]++
+	}
+	if kinds["KIND_TRACK"] == 0 || kinds["KIND_PAD"] == 0 {
+		t.Errorf("features by kind %v, want tracks and pads", kinds)
+	}
+	if len(resp.Msg.GetOutline()) == 0 || resp.Msg.GetUnitsPerMm() != 1e6 {
+		t.Errorf("outline %d paths at %g units per mm, want the outline in KiCad's nanometres", len(resp.Msg.GetOutline()), resp.Msg.GetUnitsPerMm())
+	}
+	if got := resp.Header().Get("Cache-Control"); got != "private, max-age=31536000, immutable" {
+		t.Errorf("Cache-Control %q, want private and immutable", got)
+	}
+}

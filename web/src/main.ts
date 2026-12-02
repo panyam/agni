@@ -487,6 +487,13 @@ class AppRoot extends BaseComponent {
     surface.measure.onChange = (on) => {
       measureButton.setAttribute("aria-pressed", String(on));
       measureButton.classList.toggle("active", on);
+      // The board's features come once Measure turns on, so a reader who never measures never fetches
+      // them (agni issue 2027). The tool reads only the copper of the rows on show.
+      if (!on) return;
+      void presenter
+        .boardFeatures()
+        .then((set) => surface.measure.setFeatures(set, (f) => presenter.boardRowShown(f.layer) && (f.kind !== "pour" || presenter.boardRowShown("Pours"))))
+        .catch((e) => console.warn("agni: the board's features did not load", e));
     };
     // The find box sits under the canvas's bar and finds a part, net or pin by name as the reader types (agni
     // issue 2035). / puts the cursor in it from anywhere on the page. Going to one match does what a

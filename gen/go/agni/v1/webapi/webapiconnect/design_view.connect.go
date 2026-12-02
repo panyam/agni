@@ -51,6 +51,9 @@ const (
 	// DesignViewServiceGetBoardKeysProcedure is the fully-qualified name of the DesignViewService's
 	// GetBoardKeys RPC.
 	DesignViewServiceGetBoardKeysProcedure = "/agni.v1.webapi.DesignViewService/GetBoardKeys"
+	// DesignViewServiceGetBoardFeaturesProcedure is the fully-qualified name of the DesignViewService's
+	// GetBoardFeatures RPC.
+	DesignViewServiceGetBoardFeaturesProcedure = "/agni.v1.webapi.DesignViewService/GetBoardFeatures"
 	// DesignViewServiceGetLayoutReportProcedure is the fully-qualified name of the DesignViewService's
 	// GetLayoutReport RPC.
 	DesignViewServiceGetLayoutReportProcedure = "/agni.v1.webapi.DesignViewService/GetLayoutReport"
@@ -119,6 +122,11 @@ type DesignViewServiceClient interface {
 	// client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
 	// are as GetBoardLayers'.
 	GetBoardKeys(context.Context, *connect.Request[webapi.GetBoardKeysRequest]) (*connect.Response[webapi.GetBoardKeysResponse], error)
+	// GetBoardFeatures answers the copper features of a set of a board's layers, and the board's
+	// outline, by geometry_key, for the measuring tool (agni issue 2027). A feature comes from the board
+	// file alone, so it shares the geometry's key, and the viewer asks for it once, when Measure turns
+	// on. Caching and refusals are as GetBoardLayers'.
+	GetBoardFeatures(context.Context, *connect.Request[webapi.GetBoardFeaturesRequest]) (*connect.Response[webapi.GetBoardFeaturesResponse], error)
 	// GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
 	// device class, and says whether the node is a glyph, the generic box, the design's own symbol,
 	// or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -227,6 +235,13 @@ func NewDesignViewServiceClient(httpClient connect.HTTPClient, baseURL string, o
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		getBoardFeatures: connect.NewClient[webapi.GetBoardFeaturesRequest, webapi.GetBoardFeaturesResponse](
+			httpClient,
+			baseURL+DesignViewServiceGetBoardFeaturesProcedure,
+			connect.WithSchema(designViewServiceMethods.ByName("GetBoardFeatures")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 		getLayoutReport: connect.NewClient[webapi.GetLayoutReportRequest, webapi.GetLayoutReportResponse](
 			httpClient,
 			baseURL+DesignViewServiceGetLayoutReportProcedure,
@@ -286,6 +301,7 @@ type designViewServiceClient struct {
 	getBoardCatalog  *connect.Client[webapi.GetBoardCatalogRequest, webapi.GetBoardCatalogResponse]
 	getBoardLayers   *connect.Client[webapi.GetBoardLayersRequest, webapi.GetBoardLayersResponse]
 	getBoardKeys     *connect.Client[webapi.GetBoardKeysRequest, webapi.GetBoardKeysResponse]
+	getBoardFeatures *connect.Client[webapi.GetBoardFeaturesRequest, webapi.GetBoardFeaturesResponse]
 	getLayoutReport  *connect.Client[webapi.GetLayoutReportRequest, webapi.GetLayoutReportResponse]
 	getBoardGeometry *connect.Client[webapi.GetBoardGeometryRequest, webapi.GetBoardGeometryResponse]
 	getBoardMeshes   *connect.Client[webapi.GetBoardMeshesRequest, webapi.GetBoardMeshesResponse]
@@ -324,6 +340,11 @@ func (c *designViewServiceClient) GetBoardLayers(ctx context.Context, req *conne
 // GetBoardKeys calls agni.v1.webapi.DesignViewService.GetBoardKeys.
 func (c *designViewServiceClient) GetBoardKeys(ctx context.Context, req *connect.Request[webapi.GetBoardKeysRequest]) (*connect.Response[webapi.GetBoardKeysResponse], error) {
 	return c.getBoardKeys.CallUnary(ctx, req)
+}
+
+// GetBoardFeatures calls agni.v1.webapi.DesignViewService.GetBoardFeatures.
+func (c *designViewServiceClient) GetBoardFeatures(ctx context.Context, req *connect.Request[webapi.GetBoardFeaturesRequest]) (*connect.Response[webapi.GetBoardFeaturesResponse], error) {
+	return c.getBoardFeatures.CallUnary(ctx, req)
 }
 
 // GetLayoutReport calls agni.v1.webapi.DesignViewService.GetLayoutReport.
@@ -408,6 +429,11 @@ type DesignViewServiceHandler interface {
 	// client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
 	// are as GetBoardLayers'.
 	GetBoardKeys(context.Context, *connect.Request[webapi.GetBoardKeysRequest]) (*connect.Response[webapi.GetBoardKeysResponse], error)
+	// GetBoardFeatures answers the copper features of a set of a board's layers, and the board's
+	// outline, by geometry_key, for the measuring tool (agni issue 2027). A feature comes from the board
+	// file alone, so it shares the geometry's key, and the viewer asks for it once, when Measure turns
+	// on. Caching and refusals are as GetBoardLayers'.
+	GetBoardFeatures(context.Context, *connect.Request[webapi.GetBoardFeaturesRequest]) (*connect.Response[webapi.GetBoardFeaturesResponse], error)
 	// GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
 	// device class, and says whether the node is a glyph, the generic box, the design's own symbol,
 	// or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -512,6 +538,13 @@ func NewDesignViewServiceHandler(svc DesignViewServiceHandler, opts ...connect.H
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	designViewServiceGetBoardFeaturesHandler := connect.NewUnaryHandler(
+		DesignViewServiceGetBoardFeaturesProcedure,
+		svc.GetBoardFeatures,
+		connect.WithSchema(designViewServiceMethods.ByName("GetBoardFeatures")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	designViewServiceGetLayoutReportHandler := connect.NewUnaryHandler(
 		DesignViewServiceGetLayoutReportProcedure,
 		svc.GetLayoutReport,
@@ -574,6 +607,8 @@ func NewDesignViewServiceHandler(svc DesignViewServiceHandler, opts ...connect.H
 			designViewServiceGetBoardLayersHandler.ServeHTTP(w, r)
 		case DesignViewServiceGetBoardKeysProcedure:
 			designViewServiceGetBoardKeysHandler.ServeHTTP(w, r)
+		case DesignViewServiceGetBoardFeaturesProcedure:
+			designViewServiceGetBoardFeaturesHandler.ServeHTTP(w, r)
 		case DesignViewServiceGetLayoutReportProcedure:
 			designViewServiceGetLayoutReportHandler.ServeHTTP(w, r)
 		case DesignViewServiceGetBoardGeometryProcedure:
@@ -621,6 +656,10 @@ func (UnimplementedDesignViewServiceHandler) GetBoardLayers(context.Context, *co
 
 func (UnimplementedDesignViewServiceHandler) GetBoardKeys(context.Context, *connect.Request[webapi.GetBoardKeysRequest]) (*connect.Response[webapi.GetBoardKeysResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.GetBoardKeys is not implemented"))
+}
+
+func (UnimplementedDesignViewServiceHandler) GetBoardFeatures(context.Context, *connect.Request[webapi.GetBoardFeaturesRequest]) (*connect.Response[webapi.GetBoardFeaturesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.GetBoardFeatures is not implemented"))
 }
 
 func (UnimplementedDesignViewServiceHandler) GetLayoutReport(context.Context, *connect.Request[webapi.GetLayoutReportRequest]) (*connect.Response[webapi.GetLayoutReportResponse], error) {

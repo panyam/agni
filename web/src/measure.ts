@@ -15,17 +15,20 @@ export interface BoardPoint {
 }
 
 // MeasurePoint is a point the reader set or is hovering over. pad names the pad it snapped to, as
-// "U1.3", and is null for a free point.
+// "U1.3", and is null for a free point. centre says it snapped to a pad's or a via's centre, so a
+// span between two such points reads centre to centre (agni issue 2027).
 export interface MeasurePoint {
   at: BoardPoint;
   pad: string | null;
+  centre?: boolean;
 }
 
 // BoardMeasurer is what a renderer gives the tool. at maps a client point to the board, snapping to
-// the centre of a pad under it, and returns null off the drawing. client maps a board point back to
-// client coordinates, for drawing the line, and returns null when the view cannot place it.
+// the centre of a pad under it unless snap is false, and returns null off the drawing. client maps a
+// board point back to client coordinates, for drawing the line, and returns null when the view
+// cannot place it.
 export interface BoardMeasurer {
-  at(clientX: number, clientY: number): MeasurePoint | null;
+  at(clientX: number, clientY: number, snap?: boolean): MeasurePoint | null;
   client(p: BoardPoint): { x: number; y: number } | null;
 }
 
@@ -63,9 +66,10 @@ export function spanOf(a: BoardPoint, b: BoardPoint): Span {
   return { dx, dy, d: Math.hypot(dx, dy) };
 }
 
-// formatSpan writes a span as its distance and its two steps.
-export function formatSpan(s: Span, unit: LengthUnit): string {
-  return `${formatLength(s.d, unit)}  (Δx ${formatNumber(s.dx, unit)}, Δy ${formatNumber(s.dy, unit)})`;
+// formatSpan writes a span as its distance and its two steps. centres says both ends snapped to
+// centres, and the span says so, so a reader tells it from an edge-to-edge gap.
+export function formatSpan(s: Span, unit: LengthUnit, centres = false): string {
+  return `${formatLength(s.d, unit)}${centres ? " centre to centre" : ""}  (Δx ${formatNumber(s.dx, unit)}, Δy ${formatNumber(s.dy, unit)})`;
 }
 
 // Measurement holds the points the reader set. A click sets the first point, the next sets the
@@ -88,6 +92,11 @@ export class Measurement {
   // span is the measured step, once both points are set.
   span(): Span | null {
     return this.pts.length === 2 ? spanOf(this.pts[0].at, this.pts[1].at) : null;
+  }
+
+  // centres says both points snapped to centres.
+  centres(): boolean {
+    return this.pts.length === 2 && this.pts.every((p) => p.centre === true);
   }
 }
 

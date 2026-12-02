@@ -4,6 +4,8 @@ package agni.v1.geom;
 
 option go_package = "github.com/panyam/agni/gen/go/agni/v1/geom";
 
+import "agni/v1/geom/geom_board.proto";
+
 // Tier 2 is the columnar transport for schematic geometry (CONSTRAINTS C8).
 //
 // This is a DERIVED PROJECTION of the tier-1 logical contract in geom.proto, not a
@@ -453,4 +455,65 @@ message BoardStackRow {
   double top_mm = 8;
   double bottom_mm = 9;
   bool thickness_defaulted = 10;
+}
+
+// BoardFeature is one copper feature of a board, as the measuring tool reads it (agni issue 2027): a
+// track, an arc, a pad, a via or a pour. It comes from the board file alone, so it travels with a
+// board's geometry and its geometry_key. Positions and lengths are board units, as a board's
+// BoardGeometry states them and before a PackedSheet's origin comes off. units_per_mm on the answer
+// that carries it turns them into millimetres.
+message BoardFeature {
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    KIND_TRACK = 1;
+    KIND_ARC = 2;
+    KIND_PAD = 3;
+    KIND_VIA = 4;
+    KIND_POUR = 5;
+  }
+  Kind kind = 1;
+  // layer is the BoardLayerRow the feature draws in: a copper layer's name, or "Through" for a via or
+  // a pad through the board.
+  string layer = 2;
+  // net is the net's name as the board file states it.
+  string net = 3;
+  // ref_des and pin name a pad's part and pad number.
+  string ref_des = 4;
+  string pin = 5;
+  // (ax, ay) is a track's or an arc's start, and a pad's or a via's centre. (bx, by) is a track's or an
+  // arc's end, and (cx, cy) an arc's centre.
+  int64 ax = 6;
+  int64 ay = 7;
+  int64 bx = 8;
+  int64 by = 9;
+  int64 cx = 10;
+  int64 cy = 11;
+  // width is a track's or an arc's width. radius is an arc's, to its centreline. length runs along a
+  // track's or an arc's centreline.
+  int64 width = 12;
+  double radius = 13;
+  double length = 14;
+  // size_x and size_y are a pad's extents before rotation_deg turns it, in degrees counterclockwise,
+  // and shape is its source word ("rect", "circle", "roundrect", ...).
+  int64 size_x = 15;
+  int64 size_y = 16;
+  double rotation_deg = 17;
+  string shape = 18;
+  // drill is a pad's or a via's hole diameter, 0 for none.
+  int64 drill = 19;
+  // lands are a via's pads, one per copper layer it has one on. from_layer and to_layer are the copper
+  // layers its hole joins.
+  repeated ViaLand lands = 20;
+  string from_layer = 21;
+  string to_layer = 22;
+  // area is a pour's copper area, its outline less its holes, in square board units.
+  double area = 23;
+  // pour is a pour's outline and holes, for telling whether a point lies on it.
+  CopperShape pour = 24;
+}
+
+// ViaLand is a via's pad on one copper layer, its diameter in board units.
+message ViaLand {
+  string layer = 1;
+  int64 size = 2;
 }

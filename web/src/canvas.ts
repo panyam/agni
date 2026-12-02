@@ -1165,9 +1165,10 @@ export class CanvasComponent extends BaseComponent {
     const camera = this.camera;
     const canvas = this.rootElement as HTMLCanvasElement;
     return {
-      at: (clientX, clientY) => {
+      at: (clientX, clientY, snap = true) => {
         const rect = canvas.getBoundingClientRect();
         const w = camera.pixelToWorld((clientX - rect.left) * this.dpr(), (clientY - rect.top) * this.dpr());
+        if (!snap) return { at: mmOfWorld(w, sheet.originX, sheet.originY, perMm), pad: null };
         this.picks ??= new PickIndex(sheet);
         const hidden = new Set(this.hidden);
         const sel = this.picks.pick(w.x, w.y, this.dpr() * camera.worldPerDevicePixel(), hidden, this.depth);
@@ -1175,6 +1176,7 @@ export class CanvasComponent extends BaseComponent {
         return {
           at: mmOfWorld(centre ?? w, sheet.originX, sheet.originY, perMm),
           pad: centre && sel ? `${sel.ref}.${sel.pin}` : null,
+          centre: centre !== null,
         };
       },
       client: (p) => {

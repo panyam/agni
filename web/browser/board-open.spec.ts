@@ -24,7 +24,7 @@ import { loadavg } from "node:os";
 import { join } from "node:path";
 import { launch } from "./browser.js";
 import { designs, freshPage, serve, timed, type Open } from "./boardopen.js";
-import { exitCode, median, openDetail, table, type Row } from "./exercise-report.js";
+import { couldNotRun, exitCode, judgeTimed, median, openDetail, table, type Row } from "./exercise-report.js";
 
 const chosen = (process.env.WALK_DESIGN ?? "cut") as keyof typeof designs;
 if (!(chosen in designs)) throw new Error(`WALK_DESIGN=${chosen} names no design; use one of ${Object.keys(designs).join(", ")}`);
@@ -82,11 +82,12 @@ it(
       // The detail comes from the run nearest the median, so its stages add up to the time shown.
       const nearest = [...opens].sort((x, y) => Math.abs(x.ms - ms) - Math.abs(y.ms - ms))[0];
       const all = opens.length > 1 ? `median of ${opens.map((o) => `${(o.ms / 1000).toFixed(2)} s`).join(", ")}; ` : "";
-      const judge = judged ? `target ${(target(k) / 1000).toFixed(1)} s; ` : "not judged on the cut; ";
+      const verdict = judgeTimed(ms, target(k), opens.flatMap((o) => o.loads));
+      const judge = !judged ? "not judged on the cut; " : verdict.note ? `${verdict.note}; ` : `target ${(target(k) / 1000).toFixed(1)} s; `;
       return {
         step: k,
         design: chosen,
-        status: judged && ms > target(k) ? "fail" : "ok",
+        status: judged ? verdict.status : "ok",
         ms,
         detail: `${judge}${all}${openDetail(nearest.lines, nearest.drawnMs)}; ${(nearest.rawBytes / 1e6).toFixed(1)} MB of files over the network; load average ${load}`,
       };
@@ -107,6 +108,7 @@ it(
     expect(rows.filter((r) => !r.detail.includes("viewer page: scripts")).map((r) => r.step)).toEqual([]);
     expect(rows.filter((r) => r.step.startsWith("wasm") && !/viewer page: [^;]*serve worker [^;]*engine /.test(r.detail)).map((r) => r.step)).toEqual([]);
     expect(rows).toHaveLength(KINDS.length);
+    expect(couldNotRun(rows)).toBe("");
     expect(exitCode(rows)).toBe(0);
   },
   1_800_000,

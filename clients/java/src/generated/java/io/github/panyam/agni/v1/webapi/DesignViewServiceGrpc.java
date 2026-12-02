@@ -206,6 +206,38 @@ public final class DesignViewServiceGrpc {
     return getGetBoardKeysMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetBoardFeaturesRequest,
+      io.github.panyam.agni.v1.webapi.GetBoardFeaturesResponse> getGetBoardFeaturesMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetBoardFeatures",
+      requestType = io.github.panyam.agni.v1.webapi.GetBoardFeaturesRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.GetBoardFeaturesResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetBoardFeaturesRequest,
+      io.github.panyam.agni.v1.webapi.GetBoardFeaturesResponse> getGetBoardFeaturesMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetBoardFeaturesRequest, io.github.panyam.agni.v1.webapi.GetBoardFeaturesResponse> getGetBoardFeaturesMethod;
+    if ((getGetBoardFeaturesMethod = DesignViewServiceGrpc.getGetBoardFeaturesMethod) == null) {
+      synchronized (DesignViewServiceGrpc.class) {
+        if ((getGetBoardFeaturesMethod = DesignViewServiceGrpc.getGetBoardFeaturesMethod) == null) {
+          DesignViewServiceGrpc.getGetBoardFeaturesMethod = getGetBoardFeaturesMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetBoardFeaturesRequest, io.github.panyam.agni.v1.webapi.GetBoardFeaturesResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetBoardFeatures"))
+              .setSafe(true)
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetBoardFeaturesRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetBoardFeaturesResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new DesignViewServiceMethodDescriptorSupplier("GetBoardFeatures"))
+              .build();
+        }
+      }
+    }
+    return getGetBoardFeaturesMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLayoutReportRequest,
       io.github.panyam.agni.v1.webapi.GetLayoutReportResponse> getGetLayoutReportMethod;
 
@@ -613,6 +645,19 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
+     * GetBoardFeatures answers the copper features of a set of a board's layers, and the board's
+     * outline, by geometry_key, for the measuring tool (agni issue 2027). A feature comes from the board
+     * file alone, so it shares the geometry's key, and the viewer asks for it once, when Measure turns
+     * on. Caching and refusals are as GetBoardLayers'.
+     * </pre>
+     */
+    default void getBoardFeatures(io.github.panyam.agni.v1.webapi.GetBoardFeaturesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardFeaturesResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetBoardFeaturesMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
      * GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
      * device class, and says whether the node is a glyph, the generic box, the design's own symbol,
      * or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -865,6 +910,20 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
+     * GetBoardFeatures answers the copper features of a set of a board's layers, and the board's
+     * outline, by geometry_key, for the measuring tool (agni issue 2027). A feature comes from the board
+     * file alone, so it shares the geometry's key, and the viewer asks for it once, when Measure turns
+     * on. Caching and refusals are as GetBoardLayers'.
+     * </pre>
+     */
+    public void getBoardFeatures(io.github.panyam.agni.v1.webapi.GetBoardFeaturesRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardFeaturesResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetBoardFeaturesMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
      * GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
      * device class, and says whether the node is a glyph, the generic box, the design's own symbol,
      * or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -1102,6 +1161,19 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
+     * GetBoardFeatures answers the copper features of a set of a board's layers, and the board's
+     * outline, by geometry_key, for the measuring tool (agni issue 2027). A feature comes from the board
+     * file alone, so it shares the geometry's key, and the viewer asks for it once, when Measure turns
+     * on. Caching and refusals are as GetBoardLayers'.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.GetBoardFeaturesResponse getBoardFeatures(io.github.panyam.agni.v1.webapi.GetBoardFeaturesRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetBoardFeaturesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
      * GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
      * device class, and says whether the node is a glyph, the generic box, the design's own symbol,
      * or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -1327,6 +1399,19 @@ public final class DesignViewServiceGrpc {
     public io.github.panyam.agni.v1.webapi.GetBoardKeysResponse getBoardKeys(io.github.panyam.agni.v1.webapi.GetBoardKeysRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getGetBoardKeysMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetBoardFeatures answers the copper features of a set of a board's layers, and the board's
+     * outline, by geometry_key, for the measuring tool (agni issue 2027). A feature comes from the board
+     * file alone, so it shares the geometry's key, and the viewer asks for it once, when Measure turns
+     * on. Caching and refusals are as GetBoardLayers'.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.GetBoardFeaturesResponse getBoardFeatures(io.github.panyam.agni.v1.webapi.GetBoardFeaturesRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetBoardFeaturesMethod(), getCallOptions(), request);
     }
 
     /**
@@ -1566,6 +1651,20 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
+     * GetBoardFeatures answers the copper features of a set of a board's layers, and the board's
+     * outline, by geometry_key, for the measuring tool (agni issue 2027). A feature comes from the board
+     * file alone, so it shares the geometry's key, and the viewer asks for it once, when Measure turns
+     * on. Caching and refusals are as GetBoardLayers'.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.GetBoardFeaturesResponse> getBoardFeatures(
+        io.github.panyam.agni.v1.webapi.GetBoardFeaturesRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetBoardFeaturesMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
      * GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
      * device class, and says whether the node is a glyph, the generic box, the design's own symbol,
      * or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -1697,14 +1796,15 @@ public final class DesignViewServiceGrpc {
   private static final int METHODID_GET_BOARD_CATALOG = 3;
   private static final int METHODID_GET_BOARD_LAYERS = 4;
   private static final int METHODID_GET_BOARD_KEYS = 5;
-  private static final int METHODID_GET_LAYOUT_REPORT = 6;
-  private static final int METHODID_GET_BOARD_GEOMETRY = 7;
-  private static final int METHODID_GET_BOARD_MESHES = 8;
-  private static final int METHODID_LOCATE_SUBJECTS = 9;
-  private static final int METHODID_TRACE_DESIGN = 10;
-  private static final int METHODID_REACHABLE_PINS = 11;
-  private static final int METHODID_WALK_DESIGN = 12;
-  private static final int METHODID_LIST_WALK_KINDS = 13;
+  private static final int METHODID_GET_BOARD_FEATURES = 6;
+  private static final int METHODID_GET_LAYOUT_REPORT = 7;
+  private static final int METHODID_GET_BOARD_GEOMETRY = 8;
+  private static final int METHODID_GET_BOARD_MESHES = 9;
+  private static final int METHODID_LOCATE_SUBJECTS = 10;
+  private static final int METHODID_TRACE_DESIGN = 11;
+  private static final int METHODID_REACHABLE_PINS = 12;
+  private static final int METHODID_WALK_DESIGN = 13;
+  private static final int METHODID_LIST_WALK_KINDS = 14;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -1746,6 +1846,10 @@ public final class DesignViewServiceGrpc {
         case METHODID_GET_BOARD_KEYS:
           serviceImpl.getBoardKeys((io.github.panyam.agni.v1.webapi.GetBoardKeysRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardKeysResponse>) responseObserver);
+          break;
+        case METHODID_GET_BOARD_FEATURES:
+          serviceImpl.getBoardFeatures((io.github.panyam.agni.v1.webapi.GetBoardFeaturesRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardFeaturesResponse>) responseObserver);
           break;
         case METHODID_GET_LAYOUT_REPORT:
           serviceImpl.getLayoutReport((io.github.panyam.agni.v1.webapi.GetLayoutReportRequest) request,
@@ -1839,6 +1943,13 @@ public final class DesignViewServiceGrpc {
               io.github.panyam.agni.v1.webapi.GetBoardKeysRequest,
               io.github.panyam.agni.v1.webapi.GetBoardKeysResponse>(
                 service, METHODID_GET_BOARD_KEYS)))
+        .addMethod(
+          getGetBoardFeaturesMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.GetBoardFeaturesRequest,
+              io.github.panyam.agni.v1.webapi.GetBoardFeaturesResponse>(
+                service, METHODID_GET_BOARD_FEATURES)))
         .addMethod(
           getGetLayoutReportMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
@@ -1949,6 +2060,7 @@ public final class DesignViewServiceGrpc {
               .addMethod(getGetBoardCatalogMethod())
               .addMethod(getGetBoardLayersMethod())
               .addMethod(getGetBoardKeysMethod())
+              .addMethod(getGetBoardFeaturesMethod())
               .addMethod(getGetLayoutReportMethod())
               .addMethod(getGetBoardGeometryMethod())
               .addMethod(getGetBoardMeshesMethod())

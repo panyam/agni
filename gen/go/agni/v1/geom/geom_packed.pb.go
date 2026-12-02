@@ -144,6 +144,64 @@ func (TextRun_Kind) EnumDescriptor() ([]byte, []int) {
 	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{4, 0}
 }
 
+type BoardFeature_Kind int32
+
+const (
+	BoardFeature_KIND_UNSPECIFIED BoardFeature_Kind = 0
+	BoardFeature_KIND_TRACK       BoardFeature_Kind = 1
+	BoardFeature_KIND_ARC         BoardFeature_Kind = 2
+	BoardFeature_KIND_PAD         BoardFeature_Kind = 3
+	BoardFeature_KIND_VIA         BoardFeature_Kind = 4
+	BoardFeature_KIND_POUR        BoardFeature_Kind = 5
+)
+
+// Enum value maps for BoardFeature_Kind.
+var (
+	BoardFeature_Kind_name = map[int32]string{
+		0: "KIND_UNSPECIFIED",
+		1: "KIND_TRACK",
+		2: "KIND_ARC",
+		3: "KIND_PAD",
+		4: "KIND_VIA",
+		5: "KIND_POUR",
+	}
+	BoardFeature_Kind_value = map[string]int32{
+		"KIND_UNSPECIFIED": 0,
+		"KIND_TRACK":       1,
+		"KIND_ARC":         2,
+		"KIND_PAD":         3,
+		"KIND_VIA":         4,
+		"KIND_POUR":        5,
+	}
+)
+
+func (x BoardFeature_Kind) Enum() *BoardFeature_Kind {
+	p := new(BoardFeature_Kind)
+	*p = x
+	return p
+}
+
+func (x BoardFeature_Kind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (BoardFeature_Kind) Descriptor() protoreflect.EnumDescriptor {
+	return file_agni_v1_geom_geom_packed_proto_enumTypes[2].Descriptor()
+}
+
+func (BoardFeature_Kind) Type() protoreflect.EnumType {
+	return &file_agni_v1_geom_geom_packed_proto_enumTypes[2]
+}
+
+func (x BoardFeature_Kind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use BoardFeature_Kind.Descriptor instead.
+func (BoardFeature_Kind) EnumDescriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{19, 0}
+}
+
 // PrimitiveKey maps a primitive (by index into the primitives table) back to the IR
 // element it belongs to, for view-local picking/highlight. A PackedSheet carries its keys as
 // PackedKeys columns, and a reader decodes them into these (agni issue 1532).
@@ -1986,6 +2044,307 @@ func (x *BoardStackRow) GetThicknessDefaulted() bool {
 	return false
 }
 
+// BoardFeature is one copper feature of a board, as the measuring tool reads it (agni issue 2027): a
+// track, an arc, a pad, a via or a pour. It comes from the board file alone, so it travels with a
+// board's geometry and its geometry_key. Positions and lengths are board units, as a board's
+// BoardGeometry states them and before a PackedSheet's origin comes off. units_per_mm on the answer
+// that carries it turns them into millimetres.
+type BoardFeature struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Kind  BoardFeature_Kind      `protobuf:"varint,1,opt,name=kind,proto3,enum=agni.v1.geom.BoardFeature_Kind" json:"kind,omitempty"`
+	// layer is the BoardLayerRow the feature draws in: a copper layer's name, or "Through" for a via or
+	// a pad through the board.
+	Layer string `protobuf:"bytes,2,opt,name=layer,proto3" json:"layer,omitempty"`
+	// net is the net's name as the board file states it.
+	Net string `protobuf:"bytes,3,opt,name=net,proto3" json:"net,omitempty"`
+	// ref_des and pin name a pad's part and pad number.
+	RefDes string `protobuf:"bytes,4,opt,name=ref_des,json=refDes,proto3" json:"ref_des,omitempty"`
+	Pin    string `protobuf:"bytes,5,opt,name=pin,proto3" json:"pin,omitempty"`
+	// (ax, ay) is a track's or an arc's start, and a pad's or a via's centre. (bx, by) is a track's or an
+	// arc's end, and (cx, cy) an arc's centre.
+	Ax int64 `protobuf:"varint,6,opt,name=ax,proto3" json:"ax,omitempty"`
+	Ay int64 `protobuf:"varint,7,opt,name=ay,proto3" json:"ay,omitempty"`
+	Bx int64 `protobuf:"varint,8,opt,name=bx,proto3" json:"bx,omitempty"`
+	By int64 `protobuf:"varint,9,opt,name=by,proto3" json:"by,omitempty"`
+	Cx int64 `protobuf:"varint,10,opt,name=cx,proto3" json:"cx,omitempty"`
+	Cy int64 `protobuf:"varint,11,opt,name=cy,proto3" json:"cy,omitempty"`
+	// width is a track's or an arc's width. radius is an arc's, to its centreline. length runs along a
+	// track's or an arc's centreline.
+	Width  int64   `protobuf:"varint,12,opt,name=width,proto3" json:"width,omitempty"`
+	Radius float64 `protobuf:"fixed64,13,opt,name=radius,proto3" json:"radius,omitempty"`
+	Length float64 `protobuf:"fixed64,14,opt,name=length,proto3" json:"length,omitempty"`
+	// size_x and size_y are a pad's extents before rotation_deg turns it, in degrees counterclockwise,
+	// and shape is its source word ("rect", "circle", "roundrect", ...).
+	SizeX       int64   `protobuf:"varint,15,opt,name=size_x,json=sizeX,proto3" json:"size_x,omitempty"`
+	SizeY       int64   `protobuf:"varint,16,opt,name=size_y,json=sizeY,proto3" json:"size_y,omitempty"`
+	RotationDeg float64 `protobuf:"fixed64,17,opt,name=rotation_deg,json=rotationDeg,proto3" json:"rotation_deg,omitempty"`
+	Shape       string  `protobuf:"bytes,18,opt,name=shape,proto3" json:"shape,omitempty"`
+	// drill is a pad's or a via's hole diameter, 0 for none.
+	Drill int64 `protobuf:"varint,19,opt,name=drill,proto3" json:"drill,omitempty"`
+	// lands are a via's pads, one per copper layer it has one on. from_layer and to_layer are the copper
+	// layers its hole joins.
+	Lands     []*ViaLand `protobuf:"bytes,20,rep,name=lands,proto3" json:"lands,omitempty"`
+	FromLayer string     `protobuf:"bytes,21,opt,name=from_layer,json=fromLayer,proto3" json:"from_layer,omitempty"`
+	ToLayer   string     `protobuf:"bytes,22,opt,name=to_layer,json=toLayer,proto3" json:"to_layer,omitempty"`
+	// area is a pour's copper area, its outline less its holes, in square board units.
+	Area float64 `protobuf:"fixed64,23,opt,name=area,proto3" json:"area,omitempty"`
+	// pour is a pour's outline and holes, for telling whether a point lies on it.
+	Pour          *CopperShape `protobuf:"bytes,24,opt,name=pour,proto3" json:"pour,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BoardFeature) Reset() {
+	*x = BoardFeature{}
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BoardFeature) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BoardFeature) ProtoMessage() {}
+
+func (x *BoardFeature) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BoardFeature.ProtoReflect.Descriptor instead.
+func (*BoardFeature) Descriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *BoardFeature) GetKind() BoardFeature_Kind {
+	if x != nil {
+		return x.Kind
+	}
+	return BoardFeature_KIND_UNSPECIFIED
+}
+
+func (x *BoardFeature) GetLayer() string {
+	if x != nil {
+		return x.Layer
+	}
+	return ""
+}
+
+func (x *BoardFeature) GetNet() string {
+	if x != nil {
+		return x.Net
+	}
+	return ""
+}
+
+func (x *BoardFeature) GetRefDes() string {
+	if x != nil {
+		return x.RefDes
+	}
+	return ""
+}
+
+func (x *BoardFeature) GetPin() string {
+	if x != nil {
+		return x.Pin
+	}
+	return ""
+}
+
+func (x *BoardFeature) GetAx() int64 {
+	if x != nil {
+		return x.Ax
+	}
+	return 0
+}
+
+func (x *BoardFeature) GetAy() int64 {
+	if x != nil {
+		return x.Ay
+	}
+	return 0
+}
+
+func (x *BoardFeature) GetBx() int64 {
+	if x != nil {
+		return x.Bx
+	}
+	return 0
+}
+
+func (x *BoardFeature) GetBy() int64 {
+	if x != nil {
+		return x.By
+	}
+	return 0
+}
+
+func (x *BoardFeature) GetCx() int64 {
+	if x != nil {
+		return x.Cx
+	}
+	return 0
+}
+
+func (x *BoardFeature) GetCy() int64 {
+	if x != nil {
+		return x.Cy
+	}
+	return 0
+}
+
+func (x *BoardFeature) GetWidth() int64 {
+	if x != nil {
+		return x.Width
+	}
+	return 0
+}
+
+func (x *BoardFeature) GetRadius() float64 {
+	if x != nil {
+		return x.Radius
+	}
+	return 0
+}
+
+func (x *BoardFeature) GetLength() float64 {
+	if x != nil {
+		return x.Length
+	}
+	return 0
+}
+
+func (x *BoardFeature) GetSizeX() int64 {
+	if x != nil {
+		return x.SizeX
+	}
+	return 0
+}
+
+func (x *BoardFeature) GetSizeY() int64 {
+	if x != nil {
+		return x.SizeY
+	}
+	return 0
+}
+
+func (x *BoardFeature) GetRotationDeg() float64 {
+	if x != nil {
+		return x.RotationDeg
+	}
+	return 0
+}
+
+func (x *BoardFeature) GetShape() string {
+	if x != nil {
+		return x.Shape
+	}
+	return ""
+}
+
+func (x *BoardFeature) GetDrill() int64 {
+	if x != nil {
+		return x.Drill
+	}
+	return 0
+}
+
+func (x *BoardFeature) GetLands() []*ViaLand {
+	if x != nil {
+		return x.Lands
+	}
+	return nil
+}
+
+func (x *BoardFeature) GetFromLayer() string {
+	if x != nil {
+		return x.FromLayer
+	}
+	return ""
+}
+
+func (x *BoardFeature) GetToLayer() string {
+	if x != nil {
+		return x.ToLayer
+	}
+	return ""
+}
+
+func (x *BoardFeature) GetArea() float64 {
+	if x != nil {
+		return x.Area
+	}
+	return 0
+}
+
+func (x *BoardFeature) GetPour() *CopperShape {
+	if x != nil {
+		return x.Pour
+	}
+	return nil
+}
+
+// ViaLand is a via's pad on one copper layer, its diameter in board units.
+type ViaLand struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Layer         string                 `protobuf:"bytes,1,opt,name=layer,proto3" json:"layer,omitempty"`
+	Size          int64                  `protobuf:"varint,2,opt,name=size,proto3" json:"size,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ViaLand) Reset() {
+	*x = ViaLand{}
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ViaLand) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ViaLand) ProtoMessage() {}
+
+func (x *ViaLand) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ViaLand.ProtoReflect.Descriptor instead.
+func (*ViaLand) Descriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_packed_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *ViaLand) GetLayer() string {
+	if x != nil {
+		return x.Layer
+	}
+	return ""
+}
+
+func (x *ViaLand) GetSize() int64 {
+	if x != nil {
+		return x.Size
+	}
+	return 0
+}
+
 type PackedHighlight_Group struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	Color      string                 `protobuf:"bytes,1,opt,name=color,proto3" json:"color,omitempty"`                   // "#rrggbb"; empty means the renderer's default
@@ -2001,7 +2360,7 @@ type PackedHighlight_Group struct {
 
 func (x *PackedHighlight_Group) Reset() {
 	*x = PackedHighlight_Group{}
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[19]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2013,7 +2372,7 @@ func (x *PackedHighlight_Group) String() string {
 func (*PackedHighlight_Group) ProtoMessage() {}
 
 func (x *PackedHighlight_Group) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[19]
+	mi := &file_agni_v1_geom_geom_packed_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2061,7 +2420,7 @@ var File_agni_v1_geom_geom_packed_proto protoreflect.FileDescriptor
 
 const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\n" +
-	"\x1eagni/v1/geom/geom_packed.proto\x12\fagni.v1.geom\"\xb5\x01\n" +
+	"\x1eagni/v1/geom/geom_packed.proto\x12\fagni.v1.geom\x1a\x1dagni/v1/geom/geom_board.proto\"\xb5\x01\n" +
 	"\fPrimitiveKey\x12\x1c\n" +
 	"\tprimitive\x18\x01 \x01(\rR\tprimitive\x12\x17\n" +
 	"\aref_des\x18\x02 \x01(\tR\x06refDes\x12\x10\n" +
@@ -2236,7 +2595,45 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\tbottom_mm\x18\t \x01(\x01R\bbottomMm\x12/\n" +
 	"\x13thickness_defaulted\x18\n" +
 	" \x01(\bR\x12thicknessDefaultedB\x0f\n" +
-	"\r_thickness_mm*\xb0\x01\n" +
+	"\r_thickness_mm\"\xca\x05\n" +
+	"\fBoardFeature\x123\n" +
+	"\x04kind\x18\x01 \x01(\x0e2\x1f.agni.v1.geom.BoardFeature.KindR\x04kind\x12\x14\n" +
+	"\x05layer\x18\x02 \x01(\tR\x05layer\x12\x10\n" +
+	"\x03net\x18\x03 \x01(\tR\x03net\x12\x17\n" +
+	"\aref_des\x18\x04 \x01(\tR\x06refDes\x12\x10\n" +
+	"\x03pin\x18\x05 \x01(\tR\x03pin\x12\x0e\n" +
+	"\x02ax\x18\x06 \x01(\x03R\x02ax\x12\x0e\n" +
+	"\x02ay\x18\a \x01(\x03R\x02ay\x12\x0e\n" +
+	"\x02bx\x18\b \x01(\x03R\x02bx\x12\x0e\n" +
+	"\x02by\x18\t \x01(\x03R\x02by\x12\x0e\n" +
+	"\x02cx\x18\n" +
+	" \x01(\x03R\x02cx\x12\x0e\n" +
+	"\x02cy\x18\v \x01(\x03R\x02cy\x12\x14\n" +
+	"\x05width\x18\f \x01(\x03R\x05width\x12\x16\n" +
+	"\x06radius\x18\r \x01(\x01R\x06radius\x12\x16\n" +
+	"\x06length\x18\x0e \x01(\x01R\x06length\x12\x15\n" +
+	"\x06size_x\x18\x0f \x01(\x03R\x05sizeX\x12\x15\n" +
+	"\x06size_y\x18\x10 \x01(\x03R\x05sizeY\x12!\n" +
+	"\frotation_deg\x18\x11 \x01(\x01R\vrotationDeg\x12\x14\n" +
+	"\x05shape\x18\x12 \x01(\tR\x05shape\x12\x14\n" +
+	"\x05drill\x18\x13 \x01(\x03R\x05drill\x12+\n" +
+	"\x05lands\x18\x14 \x03(\v2\x15.agni.v1.geom.ViaLandR\x05lands\x12\x1d\n" +
+	"\n" +
+	"from_layer\x18\x15 \x01(\tR\tfromLayer\x12\x19\n" +
+	"\bto_layer\x18\x16 \x01(\tR\atoLayer\x12\x12\n" +
+	"\x04area\x18\x17 \x01(\x01R\x04area\x12-\n" +
+	"\x04pour\x18\x18 \x01(\v2\x19.agni.v1.geom.CopperShapeR\x04pour\"e\n" +
+	"\x04Kind\x12\x14\n" +
+	"\x10KIND_UNSPECIFIED\x10\x00\x12\x0e\n" +
+	"\n" +
+	"KIND_TRACK\x10\x01\x12\f\n" +
+	"\bKIND_ARC\x10\x02\x12\f\n" +
+	"\bKIND_PAD\x10\x03\x12\f\n" +
+	"\bKIND_VIA\x10\x04\x12\r\n" +
+	"\tKIND_POUR\x10\x05\"3\n" +
+	"\aViaLand\x12\x14\n" +
+	"\x05layer\x18\x01 \x01(\tR\x05layer\x12\x12\n" +
+	"\x04size\x18\x02 \x01(\x03R\x04size*\xb0\x01\n" +
 	"\x0eHighlightShape\x12\x1f\n" +
 	"\x1bHIGHLIGHT_SHAPE_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17HIGHLIGHT_SHAPE_OUTLINE\x10\x01\x12!\n" +
@@ -2256,56 +2653,63 @@ func file_agni_v1_geom_geom_packed_proto_rawDescGZIP() []byte {
 	return file_agni_v1_geom_geom_packed_proto_rawDescData
 }
 
-var file_agni_v1_geom_geom_packed_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_agni_v1_geom_geom_packed_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_agni_v1_geom_geom_packed_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_agni_v1_geom_geom_packed_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_agni_v1_geom_geom_packed_proto_goTypes = []any{
 	(HighlightShape)(0),           // 0: agni.v1.geom.HighlightShape
 	(TextRun_Kind)(0),             // 1: agni.v1.geom.TextRun.Kind
-	(*PrimitiveKey)(nil),          // 2: agni.v1.geom.PrimitiveKey
-	(*PinRef)(nil),                // 3: agni.v1.geom.PinRef
-	(*HighlightSpec)(nil),         // 4: agni.v1.geom.HighlightSpec
-	(*PackedHighlight)(nil),       // 5: agni.v1.geom.PackedHighlight
-	(*TextRun)(nil),               // 6: agni.v1.geom.TextRun
-	(*PackedLabel)(nil),           // 7: agni.v1.geom.PackedLabel
-	(*PackedImage)(nil),           // 8: agni.v1.geom.PackedImage
-	(*PackedSheet)(nil),           // 9: agni.v1.geom.PackedSheet
-	(*PackedRun)(nil),             // 10: agni.v1.geom.PackedRun
-	(*PackedKeys)(nil),            // 11: agni.v1.geom.PackedKeys
-	(*PackedLabels)(nil),          // 12: agni.v1.geom.PackedLabels
-	(*PackedLabelRuns)(nil),       // 13: agni.v1.geom.PackedLabelRuns
-	(*BoardLayerRow)(nil),         // 14: agni.v1.geom.BoardLayerRow
-	(*BoardStackView)(nil),        // 15: agni.v1.geom.BoardStackView
-	(*BoardLook)(nil),             // 16: agni.v1.geom.BoardLook
-	(*BoardPartBody)(nil),         // 17: agni.v1.geom.BoardPartBody
-	(*BodyModel)(nil),             // 18: agni.v1.geom.BodyModel
-	(*BoardDrillSpan)(nil),        // 19: agni.v1.geom.BoardDrillSpan
-	(*BoardStackRow)(nil),         // 20: agni.v1.geom.BoardStackRow
-	(*PackedHighlight_Group)(nil), // 21: agni.v1.geom.PackedHighlight.Group
+	(BoardFeature_Kind)(0),        // 2: agni.v1.geom.BoardFeature.Kind
+	(*PrimitiveKey)(nil),          // 3: agni.v1.geom.PrimitiveKey
+	(*PinRef)(nil),                // 4: agni.v1.geom.PinRef
+	(*HighlightSpec)(nil),         // 5: agni.v1.geom.HighlightSpec
+	(*PackedHighlight)(nil),       // 6: agni.v1.geom.PackedHighlight
+	(*TextRun)(nil),               // 7: agni.v1.geom.TextRun
+	(*PackedLabel)(nil),           // 8: agni.v1.geom.PackedLabel
+	(*PackedImage)(nil),           // 9: agni.v1.geom.PackedImage
+	(*PackedSheet)(nil),           // 10: agni.v1.geom.PackedSheet
+	(*PackedRun)(nil),             // 11: agni.v1.geom.PackedRun
+	(*PackedKeys)(nil),            // 12: agni.v1.geom.PackedKeys
+	(*PackedLabels)(nil),          // 13: agni.v1.geom.PackedLabels
+	(*PackedLabelRuns)(nil),       // 14: agni.v1.geom.PackedLabelRuns
+	(*BoardLayerRow)(nil),         // 15: agni.v1.geom.BoardLayerRow
+	(*BoardStackView)(nil),        // 16: agni.v1.geom.BoardStackView
+	(*BoardLook)(nil),             // 17: agni.v1.geom.BoardLook
+	(*BoardPartBody)(nil),         // 18: agni.v1.geom.BoardPartBody
+	(*BodyModel)(nil),             // 19: agni.v1.geom.BodyModel
+	(*BoardDrillSpan)(nil),        // 20: agni.v1.geom.BoardDrillSpan
+	(*BoardStackRow)(nil),         // 21: agni.v1.geom.BoardStackRow
+	(*BoardFeature)(nil),          // 22: agni.v1.geom.BoardFeature
+	(*ViaLand)(nil),               // 23: agni.v1.geom.ViaLand
+	(*PackedHighlight_Group)(nil), // 24: agni.v1.geom.PackedHighlight.Group
+	(*CopperShape)(nil),           // 25: agni.v1.geom.CopperShape
 }
 var file_agni_v1_geom_geom_packed_proto_depIdxs = []int32{
-	3,  // 0: agni.v1.geom.HighlightSpec.pins:type_name -> agni.v1.geom.PinRef
+	4,  // 0: agni.v1.geom.HighlightSpec.pins:type_name -> agni.v1.geom.PinRef
 	0,  // 1: agni.v1.geom.HighlightSpec.shape:type_name -> agni.v1.geom.HighlightShape
-	21, // 2: agni.v1.geom.PackedHighlight.groups:type_name -> agni.v1.geom.PackedHighlight.Group
+	24, // 2: agni.v1.geom.PackedHighlight.groups:type_name -> agni.v1.geom.PackedHighlight.Group
 	1,  // 3: agni.v1.geom.TextRun.kind:type_name -> agni.v1.geom.TextRun.Kind
-	6,  // 4: agni.v1.geom.PackedLabel.runs:type_name -> agni.v1.geom.TextRun
-	8,  // 5: agni.v1.geom.PackedSheet.images:type_name -> agni.v1.geom.PackedImage
-	11, // 6: agni.v1.geom.PackedSheet.key_columns:type_name -> agni.v1.geom.PackedKeys
-	12, // 7: agni.v1.geom.PackedSheet.label_columns:type_name -> agni.v1.geom.PackedLabels
-	10, // 8: agni.v1.geom.PackedSheet.runs:type_name -> agni.v1.geom.PackedRun
-	10, // 9: agni.v1.geom.PackedSheet.label_runs:type_name -> agni.v1.geom.PackedRun
-	13, // 10: agni.v1.geom.PackedLabels.runs:type_name -> agni.v1.geom.PackedLabelRuns
-	6,  // 11: agni.v1.geom.PackedLabelRuns.runs:type_name -> agni.v1.geom.TextRun
-	20, // 12: agni.v1.geom.BoardStackView.rows:type_name -> agni.v1.geom.BoardStackRow
-	19, // 13: agni.v1.geom.BoardStackView.drills:type_name -> agni.v1.geom.BoardDrillSpan
-	17, // 14: agni.v1.geom.BoardStackView.bodies:type_name -> agni.v1.geom.BoardPartBody
-	16, // 15: agni.v1.geom.BoardStackView.board_look:type_name -> agni.v1.geom.BoardLook
-	18, // 16: agni.v1.geom.BoardPartBody.models:type_name -> agni.v1.geom.BodyModel
-	0,  // 17: agni.v1.geom.PackedHighlight.Group.shape:type_name -> agni.v1.geom.HighlightShape
-	18, // [18:18] is the sub-list for method output_type
-	18, // [18:18] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	7,  // 4: agni.v1.geom.PackedLabel.runs:type_name -> agni.v1.geom.TextRun
+	9,  // 5: agni.v1.geom.PackedSheet.images:type_name -> agni.v1.geom.PackedImage
+	12, // 6: agni.v1.geom.PackedSheet.key_columns:type_name -> agni.v1.geom.PackedKeys
+	13, // 7: agni.v1.geom.PackedSheet.label_columns:type_name -> agni.v1.geom.PackedLabels
+	11, // 8: agni.v1.geom.PackedSheet.runs:type_name -> agni.v1.geom.PackedRun
+	11, // 9: agni.v1.geom.PackedSheet.label_runs:type_name -> agni.v1.geom.PackedRun
+	14, // 10: agni.v1.geom.PackedLabels.runs:type_name -> agni.v1.geom.PackedLabelRuns
+	7,  // 11: agni.v1.geom.PackedLabelRuns.runs:type_name -> agni.v1.geom.TextRun
+	21, // 12: agni.v1.geom.BoardStackView.rows:type_name -> agni.v1.geom.BoardStackRow
+	20, // 13: agni.v1.geom.BoardStackView.drills:type_name -> agni.v1.geom.BoardDrillSpan
+	18, // 14: agni.v1.geom.BoardStackView.bodies:type_name -> agni.v1.geom.BoardPartBody
+	17, // 15: agni.v1.geom.BoardStackView.board_look:type_name -> agni.v1.geom.BoardLook
+	19, // 16: agni.v1.geom.BoardPartBody.models:type_name -> agni.v1.geom.BodyModel
+	2,  // 17: agni.v1.geom.BoardFeature.kind:type_name -> agni.v1.geom.BoardFeature.Kind
+	23, // 18: agni.v1.geom.BoardFeature.lands:type_name -> agni.v1.geom.ViaLand
+	25, // 19: agni.v1.geom.BoardFeature.pour:type_name -> agni.v1.geom.CopperShape
+	0,  // 20: agni.v1.geom.PackedHighlight.Group.shape:type_name -> agni.v1.geom.HighlightShape
+	21, // [21:21] is the sub-list for method output_type
+	21, // [21:21] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_geom_geom_packed_proto_init() }
@@ -2313,6 +2717,7 @@ func file_agni_v1_geom_geom_packed_proto_init() {
 	if File_agni_v1_geom_geom_packed_proto != nil {
 		return
 	}
+	file_agni_v1_geom_geom_board_proto_init()
 	file_agni_v1_geom_geom_packed_proto_msgTypes[15].OneofWrappers = []any{}
 	file_agni_v1_geom_geom_packed_proto_msgTypes[17].OneofWrappers = []any{}
 	file_agni_v1_geom_geom_packed_proto_msgTypes[18].OneofWrappers = []any{}
@@ -2321,8 +2726,8 @@ func file_agni_v1_geom_geom_packed_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_geom_geom_packed_proto_rawDesc), len(file_agni_v1_geom_geom_packed_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   20,
+			NumEnums:      3,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

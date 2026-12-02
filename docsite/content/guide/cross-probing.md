@@ -64,8 +64,18 @@ view's bar, or press **M** on the canvas. A box in the view's corner shows where
 millimetres on the board, with Y up as the file places it. Click a point, then another, and the box
 shows the distance between them and its steps along x and y. A third click starts a new
 measurement. A click on a pad sets the pad's centre rather than the point under the cursor, so two
-pins read their exact pitch. Two pins of a 2.54 mm header read "2.540 mm". The box names the pad it
+pins read their exact pitch. Two pins of a 2.54 mm header read "2.540 mm centre to centre", which
+says both ends sat on centres, so you can tell it from an edge-to-edge gap. The box names the pad it
 snapped to, as "J1.2".
+
+The box also reads the copper under the cursor (agni issue 2027). On a track it gives the track's
+width and length, and on an arc its radius too. On a pad it gives the pad's size and shape, and its
+drill and annular ring for a pad through the board. On a via it gives the drill, the pad on each
+layer, the smallest annular ring and the layers the hole joins. On a pour it gives the copper's area.
+Each reading ends with the distance from the copper's edge to the board's edge. A point snaps to a
+pad's or a via's centre, or to the nearest point on a track's centreline. Hold **Alt** to set a point
+where the cursor is, as a clearance to the board's edge wants. Copper on a layer you hide reads
+nothing.
 
 The **mm** button switches to mils. **Escape** puts the tool away, and while it is on a click
 measures and selects nothing. It works in WebGL and in SVG, on the canvas and in each board view,

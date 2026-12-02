@@ -196,6 +196,24 @@ class GetBoardKeysResponse(_message.Message):
     board_stack: _geom_packed_pb2.BoardStackView
     def __init__(self, layer_keys: _Optional[_Iterable[_Union[LayerKeys, _Mapping]]] = ..., board_stack: _Optional[_Union[_geom_packed_pb2.BoardStackView, _Mapping]] = ...) -> None: ...
 
+class GetBoardFeaturesRequest(_message.Message):
+    __slots__ = ("geometry_key", "layers")
+    GEOMETRY_KEY_FIELD_NUMBER: _ClassVar[int]
+    LAYERS_FIELD_NUMBER: _ClassVar[int]
+    geometry_key: str
+    layers: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, geometry_key: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class GetBoardFeaturesResponse(_message.Message):
+    __slots__ = ("features", "outline", "units_per_mm")
+    FEATURES_FIELD_NUMBER: _ClassVar[int]
+    OUTLINE_FIELD_NUMBER: _ClassVar[int]
+    UNITS_PER_MM_FIELD_NUMBER: _ClassVar[int]
+    features: _containers.RepeatedCompositeFieldContainer[_geom_packed_pb2.BoardFeature]
+    outline: _containers.RepeatedCompositeFieldContainer[_geom_pb2.Polyline]
+    units_per_mm: float
+    def __init__(self, features: _Optional[_Iterable[_Union[_geom_packed_pb2.BoardFeature, _Mapping]]] = ..., outline: _Optional[_Iterable[_Union[_geom_pb2.Polyline, _Mapping]]] = ..., units_per_mm: _Optional[float] = ...) -> None: ...
+
 class LayerKeys(_message.Message):
     __slots__ = ("layer", "keys")
     LAYER_FIELD_NUMBER: _ClassVar[int]

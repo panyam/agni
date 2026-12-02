@@ -5,6 +5,8 @@
 import { inject } from "vitest";
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import { fileURLToPath } from "node:url";
+import { loadavg } from "node:os";
+import { LOAD_CAP } from "./exercise-report.js";
 import { viewportFor } from "./browser.js";
 import { freePort, start, type Server } from "./childserver.js";
 
@@ -42,6 +44,17 @@ export interface Open {
   rawBytes: number;
   // drawnMs is the draw on the drawing page's own clock, for its startup timeline (agni issue 1524).
   drawnMs: number;
+  // loads are the one-minute load averages before and after the open, for judgeTimed (agni issue 2053).
+  loads: number[];
+}
+
+// waitIdle waits, under WAIT_IDLE=1, until the one-minute load average falls to cap, for at most
+// thirty minutes, so a judged step runs on a quiet machine (agni issue 2053). It returns at once
+// without WAIT_IDLE, and after the thirty minutes judgeTimed leaves a loaded step unjudged.
+export async function waitIdle(cap: number = LOAD_CAP): Promise<void> {
+  if (process.env.WAIT_IDLE !== "1") return;
+  const deadline = Date.now() + 30 * 60_000;
+  while (loadavg()[0] > cap && Date.now() < deadline) await new Promise((r) => setTimeout(r, 15_000));
 }
 
 // timed runs a navigation and waits for the canvas's first WebGL draw in the document it lands on.
@@ -78,6 +91,8 @@ export async function timed(page: Page, navigate: () => Promise<unknown>): Promi
       .catch(() => {});
   };
   page.on("requestfinished", onFinished);
+  await waitIdle();
+  const loadBefore = loadavg()[0];
   const t0 = Date.now();
   await navigate();
   const deadline = t0 + 300_000;
@@ -97,7 +112,7 @@ export async function timed(page: Page, navigate: () => Promise<unknown>): Promi
       if (at !== null) {
         // A request that started before the draw may answer after it. Give those a moment to log.
         await new Promise((r) => setTimeout(r, 1000));
-        return { ms: at.wall - t0, lines: before(at.wall), rawBytes, drawnMs: at.page };
+        return { ms: at.wall - t0, lines: before(at.wall), rawBytes, drawnMs: at.page, loads: [loadBefore, loadavg()[0]] };
       }
       await new Promise((r) => setTimeout(r, 25));
     }

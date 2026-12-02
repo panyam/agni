@@ -342,6 +342,45 @@ func (s *DesignViewService) GetBoardKeys(ctx context.Context, req *webapi.GetBoa
 	return out, nil
 }
 
+// GetBoardFeatures answers the copper features of the named layers and the board's outline, by
+// geometry_key, for the measuring tool (agni issue 2027). The features come from the board file
+// alone, as the geometry does, so they share its key, and a feature is worked out from the board as
+// read each time, which is quick next to packing. Its errors are GetBoardLayers'.
+func (s *DesignViewService) GetBoardFeatures(ctx context.Context, req *webapi.GetBoardFeaturesRequest) (*webapi.GetBoardFeaturesResponse, error) {
+	ctx, snap, err := s.heldSnapshot(ctx, "geometry", req.GetGeometryKey())
+	if err != nil {
+		return nil, err
+	}
+	read, err := s.packedBoardRead(ctx, snap)
+	if err != nil {
+		return nil, err
+	}
+	if read.GetGeometryKey() != req.GetGeometryKey() {
+		return nil, s.stale("geometry", req.GetGeometryKey(), read.GetGeometryKey())
+	}
+	b, err := s.rawBoardFor(ctx, snap)
+	if err != nil {
+		return nil, err
+	}
+	wanted := map[string]int{}
+	for i, l := range req.GetLayers() {
+		if _, ok := wanted[l]; !ok {
+			wanted[l] = i
+		}
+	}
+	byLayer := make([][]*geom.BoardFeature, len(req.GetLayers()))
+	for _, f := range render.BoardFeatures(b) {
+		if i, ok := wanted[f.GetLayer()]; ok {
+			byLayer[i] = append(byLayer[i], f)
+		}
+	}
+	out := &webapi.GetBoardFeaturesResponse{Outline: b.GetOutline().GetPaths(), UnitsPerMm: render.BoardUnitsPerMm(b)}
+	for _, fs := range byLayer {
+		out.Features = append(out.Features, fs...)
+	}
+	return out, nil
+}
+
 // keyRegistry maps each key GetBoardCatalog handed out, as "geometry:<key>" or "keys:<key>", to the
 // snapshot it came from, and forgets the oldest past keyRegistryMax. Its zero value is ready to use.
 type keyRegistry struct {

@@ -1,3 +1,4 @@
+from agni.v1.geom import geom_board_pb2 as _geom_board_pb2
 from google.protobuf.internal import containers as _containers
 from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
 from google.protobuf import descriptor as _descriptor
@@ -352,3 +353,77 @@ class BoardStackRow(_message.Message):
     bottom_mm: float
     thickness_defaulted: bool
     def __init__(self, name: _Optional[str] = ..., kind: _Optional[str] = ..., layer: _Optional[str] = ..., thickness: _Optional[str] = ..., thickness_mm: _Optional[float] = ..., material: _Optional[str] = ..., color: _Optional[str] = ..., top_mm: _Optional[float] = ..., bottom_mm: _Optional[float] = ..., thickness_defaulted: _Optional[bool] = ...) -> None: ...
+
+class BoardFeature(_message.Message):
+    __slots__ = ("kind", "layer", "net", "ref_des", "pin", "ax", "ay", "bx", "by", "cx", "cy", "width", "radius", "length", "size_x", "size_y", "rotation_deg", "shape", "drill", "lands", "from_layer", "to_layer", "area", "pour")
+    class Kind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+        __slots__ = ()
+        KIND_UNSPECIFIED: _ClassVar[BoardFeature.Kind]
+        KIND_TRACK: _ClassVar[BoardFeature.Kind]
+        KIND_ARC: _ClassVar[BoardFeature.Kind]
+        KIND_PAD: _ClassVar[BoardFeature.Kind]
+        KIND_VIA: _ClassVar[BoardFeature.Kind]
+        KIND_POUR: _ClassVar[BoardFeature.Kind]
+    KIND_UNSPECIFIED: BoardFeature.Kind
+    KIND_TRACK: BoardFeature.Kind
+    KIND_ARC: BoardFeature.Kind
+    KIND_PAD: BoardFeature.Kind
+    KIND_VIA: BoardFeature.Kind
+    KIND_POUR: BoardFeature.Kind
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    LAYER_FIELD_NUMBER: _ClassVar[int]
+    NET_FIELD_NUMBER: _ClassVar[int]
+    REF_DES_FIELD_NUMBER: _ClassVar[int]
+    PIN_FIELD_NUMBER: _ClassVar[int]
+    AX_FIELD_NUMBER: _ClassVar[int]
+    AY_FIELD_NUMBER: _ClassVar[int]
+    BX_FIELD_NUMBER: _ClassVar[int]
+    BY_FIELD_NUMBER: _ClassVar[int]
+    CX_FIELD_NUMBER: _ClassVar[int]
+    CY_FIELD_NUMBER: _ClassVar[int]
+    WIDTH_FIELD_NUMBER: _ClassVar[int]
+    RADIUS_FIELD_NUMBER: _ClassVar[int]
+    LENGTH_FIELD_NUMBER: _ClassVar[int]
+    SIZE_X_FIELD_NUMBER: _ClassVar[int]
+    SIZE_Y_FIELD_NUMBER: _ClassVar[int]
+    ROTATION_DEG_FIELD_NUMBER: _ClassVar[int]
+    SHAPE_FIELD_NUMBER: _ClassVar[int]
+    DRILL_FIELD_NUMBER: _ClassVar[int]
+    LANDS_FIELD_NUMBER: _ClassVar[int]
+    FROM_LAYER_FIELD_NUMBER: _ClassVar[int]
+    TO_LAYER_FIELD_NUMBER: _ClassVar[int]
+    AREA_FIELD_NUMBER: _ClassVar[int]
+    POUR_FIELD_NUMBER: _ClassVar[int]
+    kind: BoardFeature.Kind
+    layer: str
+    net: str
+    ref_des: str
+    pin: str
+    ax: int
+    ay: int
+    bx: int
+    by: int
+    cx: int
+    cy: int
+    width: int
+    radius: float
+    length: float
+    size_x: int
+    size_y: int
+    rotation_deg: float
+    shape: str
+    drill: int
+    lands: _containers.RepeatedCompositeFieldContainer[ViaLand]
+    from_layer: str
+    to_layer: str
+    area: float
+    pour: _geom_board_pb2.CopperShape
+    def __init__(self, kind: _Optional[_Union[BoardFeature.Kind, str]] = ..., layer: _Optional[str] = ..., net: _Optional[str] = ..., ref_des: _Optional[str] = ..., pin: _Optional[str] = ..., ax: _Optional[int] = ..., ay: _Optional[int] = ..., bx: _Optional[int] = ..., by: _Optional[int] = ..., cx: _Optional[int] = ..., cy: _Optional[int] = ..., width: _Optional[int] = ..., radius: _Optional[float] = ..., length: _Optional[float] = ..., size_x: _Optional[int] = ..., size_y: _Optional[int] = ..., rotation_deg: _Optional[float] = ..., shape: _Optional[str] = ..., drill: _Optional[int] = ..., lands: _Optional[_Iterable[_Union[ViaLand, _Mapping]]] = ..., from_layer: _Optional[str] = ..., to_layer: _Optional[str] = ..., area: _Optional[float] = ..., pour: _Optional[_Union[_geom_board_pb2.CopperShape, _Mapping]] = ...) -> None: ...
+
+class ViaLand(_message.Message):
+    __slots__ = ("layer", "size")
+    LAYER_FIELD_NUMBER: _ClassVar[int]
+    SIZE_FIELD_NUMBER: _ClassVar[int]
+    layer: str
+    size: int
+    def __init__(self, layer: _Optional[str] = ..., size: _Optional[int] = ...) -> None: ...
