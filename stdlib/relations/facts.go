@@ -2,6 +2,7 @@ package relations
 
 import (
 	"fmt"
+	"math"
 	"sort"
 	"strconv"
 	"strings"
@@ -73,6 +74,8 @@ const (
 	// publish no raw geometry.
 	RelBoardTrackWidth = "board.track_width" // board.track_width(net, mm): the net's MINIMUM copper width. doc: facts/docs/board.track_width.md
 	RelBoardViaDrill   = "board.via_drill"   // board.via_drill(net, mm): the net's MINIMUM via drill. doc: facts/docs/board.via_drill.md
+	RelBoardLength     = "board.length"      // board.length(net, mm): the net's routed copper length. doc: facts/docs/board.length.md
+	RelBoardViaCount   = "board.via_count"   // board.via_count(net, n): how many vias the net uses. doc: facts/docs/board.via_count.md
 	RelBoardLayer      = "board.layer"       // board.layer(net, layer): a layer the net's copper occupies. doc: facts/docs/board.layer.md
 	RelBoardCopper     = "board.copper"      // board.copper(net, layer, kind): the net has copper of a kind (track, via, pour) on a layer. doc: facts/docs/board.copper.md
 	RelBoardZone       = "board.zone"        // board.zone(net, layer): a zone the designer drew for the net on a layer. doc: facts/docs/board.zone.md
@@ -1338,6 +1341,14 @@ func boardFacts(m check.Model) []facts.Row {
 		if d, ok := minViaDrillNm(bn.Vias); ok {
 			mm := nmToMM(d)
 			out = append(out, facts.Row{Relation: RelBoardViaDrill, Subject: bn.Net, Value: mmStr(mm), Num: metres(mm), BaseUnit: unitMetre, Cites: cites})
+		}
+		if total, _ := check.RoutedLength(bn); total > 0 {
+			mm := total / 1e6
+			out = append(out, facts.Row{Relation: RelBoardLength, Subject: bn.Net, Value: mmStr(math.Round(mm*1000) / 1000), Num: metres(mm), BaseUnit: unitMetre, Cites: cites})
+		}
+		if len(bn.Vias) > 0 {
+			n := float64(len(bn.Vias))
+			out = append(out, facts.Row{Relation: RelBoardViaCount, Subject: bn.Net, Value: strconv.Itoa(len(bn.Vias)), Num: &n, Cites: cites})
 		}
 		for _, layer := range netLayers(bn.Segments) {
 			out = append(out, facts.Row{Relation: RelBoardLayer, Subject: bn.Net, Object: layer, Cites: cites})

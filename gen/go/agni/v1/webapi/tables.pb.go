@@ -515,6 +515,7 @@ type TabulateRequest struct {
 	//	*TabulateRequest_Diff
 	//	*TabulateRequest_Review
 	//	*TabulateRequest_Walk
+	//	*TabulateRequest_Lengths
 	Answer isTabulateRequest_Answer `protobuf_oneof:"answer"`
 	// order_by sorts each table by these columns, in priority order. A plain name sorts ascending, and
 	// a name with a leading "-" sorts descending, as in ["rule", "-outcome", "subjects"]. The sort is
@@ -619,6 +620,15 @@ func (x *TabulateRequest) GetWalk() *WalkDesignResponse {
 	return nil
 }
 
+func (x *TabulateRequest) GetLengths() *MeasureNetLengthsResponse {
+	if x != nil {
+		if x, ok := x.Answer.(*TabulateRequest_Lengths); ok {
+			return x.Lengths
+		}
+	}
+	return nil
+}
+
 func (x *TabulateRequest) GetOrderBy() []string {
 	if x != nil {
 		return x.OrderBy
@@ -673,6 +683,12 @@ type TabulateRequest_Walk struct {
 	Walk *WalkDesignResponse `protobuf:"bytes,8,opt,name=walk,proto3,oneof"`
 }
 
+type TabulateRequest_Lengths struct {
+	// lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+	// 2028).
+	Lengths *MeasureNetLengthsResponse `protobuf:"bytes,9,opt,name=lengths,proto3,oneof"`
+}
+
 func (*TabulateRequest_Check) isTabulateRequest_Answer() {}
 
 func (*TabulateRequest_Query) isTabulateRequest_Answer() {}
@@ -684,6 +700,8 @@ func (*TabulateRequest_Diff) isTabulateRequest_Answer() {}
 func (*TabulateRequest_Review) isTabulateRequest_Answer() {}
 
 func (*TabulateRequest_Walk) isTabulateRequest_Answer() {}
+
+func (*TabulateRequest_Lengths) isTabulateRequest_Answer() {}
 
 type TabulateResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -757,14 +775,15 @@ const file_agni_v1_webapi_tables_proto_rawDesc = "" +
 	"\x05Table\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x125\n" +
 	"\acolumns\x18\x02 \x03(\v2\x1b.agni.v1.webapi.TableColumnR\acolumns\x12,\n" +
-	"\x04rows\x18\x03 \x03(\v2\x18.agni.v1.webapi.TableRowR\x04rows\"\xc8\x04\n" +
+	"\x04rows\x18\x03 \x03(\v2\x18.agni.v1.webapi.TableRowR\x04rows\"\x8f\x05\n" +
 	"\x0fTabulateRequest\x12;\n" +
 	"\x05check\x18\x01 \x01(\v2#.agni.v1.webapi.CheckDesignResponseH\x00R\x05check\x128\n" +
 	"\x05query\x18\x02 \x01(\v2 .agni.v1.webapi.RunQueryResponseH\x00R\x05query\x12A\n" +
 	"\tquery_set\x18\x03 \x01(\v2\".agni.v1.webapi.RunQueriesResponseH\x00R\bquerySet\x129\n" +
 	"\x04diff\x18\x06 \x01(\v2#.agni.v1.webapi.DiffDesignsResponseH\x00R\x04diff\x120\n" +
 	"\x06review\x18\a \x01(\v2\x16.agni.v1.webapi.ReviewH\x00R\x06review\x128\n" +
-	"\x04walk\x18\b \x01(\v2\".agni.v1.webapi.WalkDesignResponseH\x00R\x04walk\x12\x19\n" +
+	"\x04walk\x18\b \x01(\v2\".agni.v1.webapi.WalkDesignResponseH\x00R\x04walk\x12E\n" +
+	"\alengths\x18\t \x01(\v2).agni.v1.webapi.MeasureNetLengthsResponseH\x00R\alengths\x12\x19\n" +
 	"\border_by\x18\x04 \x03(\tR\aorderBy\x12S\n" +
 	"\fcolumn_types\x18\x05 \x03(\v20.agni.v1.webapi.TabulateRequest.ColumnTypesEntryR\vcolumnTypes\x1aZ\n" +
 	"\x10ColumnTypesEntry\x12\x10\n" +
@@ -801,23 +820,24 @@ func file_agni_v1_webapi_tables_proto_rawDescGZIP() []byte {
 var file_agni_v1_webapi_tables_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_agni_v1_webapi_tables_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_agni_v1_webapi_tables_proto_goTypes = []any{
-	(TableEncoding)(0),           // 0: agni.v1.webapi.TableEncoding
-	(ColumnType)(0),              // 1: agni.v1.webapi.ColumnType
-	(*EncodeTablesRequest)(nil),  // 2: agni.v1.webapi.EncodeTablesRequest
-	(*EncodedTable)(nil),         // 3: agni.v1.webapi.EncodedTable
-	(*EncodeTablesResponse)(nil), // 4: agni.v1.webapi.EncodeTablesResponse
-	(*TableColumn)(nil),          // 5: agni.v1.webapi.TableColumn
-	(*TableRow)(nil),             // 6: agni.v1.webapi.TableRow
-	(*Table)(nil),                // 7: agni.v1.webapi.Table
-	(*TabulateRequest)(nil),      // 8: agni.v1.webapi.TabulateRequest
-	(*TabulateResponse)(nil),     // 9: agni.v1.webapi.TabulateResponse
-	nil,                          // 10: agni.v1.webapi.TabulateRequest.ColumnTypesEntry
-	(*CheckDesignResponse)(nil),  // 11: agni.v1.webapi.CheckDesignResponse
-	(*RunQueryResponse)(nil),     // 12: agni.v1.webapi.RunQueryResponse
-	(*RunQueriesResponse)(nil),   // 13: agni.v1.webapi.RunQueriesResponse
-	(*DiffDesignsResponse)(nil),  // 14: agni.v1.webapi.DiffDesignsResponse
-	(*Review)(nil),               // 15: agni.v1.webapi.Review
-	(*WalkDesignResponse)(nil),   // 16: agni.v1.webapi.WalkDesignResponse
+	(TableEncoding)(0),                // 0: agni.v1.webapi.TableEncoding
+	(ColumnType)(0),                   // 1: agni.v1.webapi.ColumnType
+	(*EncodeTablesRequest)(nil),       // 2: agni.v1.webapi.EncodeTablesRequest
+	(*EncodedTable)(nil),              // 3: agni.v1.webapi.EncodedTable
+	(*EncodeTablesResponse)(nil),      // 4: agni.v1.webapi.EncodeTablesResponse
+	(*TableColumn)(nil),               // 5: agni.v1.webapi.TableColumn
+	(*TableRow)(nil),                  // 6: agni.v1.webapi.TableRow
+	(*Table)(nil),                     // 7: agni.v1.webapi.Table
+	(*TabulateRequest)(nil),           // 8: agni.v1.webapi.TabulateRequest
+	(*TabulateResponse)(nil),          // 9: agni.v1.webapi.TabulateResponse
+	nil,                               // 10: agni.v1.webapi.TabulateRequest.ColumnTypesEntry
+	(*CheckDesignResponse)(nil),       // 11: agni.v1.webapi.CheckDesignResponse
+	(*RunQueryResponse)(nil),          // 12: agni.v1.webapi.RunQueryResponse
+	(*RunQueriesResponse)(nil),        // 13: agni.v1.webapi.RunQueriesResponse
+	(*DiffDesignsResponse)(nil),       // 14: agni.v1.webapi.DiffDesignsResponse
+	(*Review)(nil),                    // 15: agni.v1.webapi.Review
+	(*WalkDesignResponse)(nil),        // 16: agni.v1.webapi.WalkDesignResponse
+	(*MeasureNetLengthsResponse)(nil), // 17: agni.v1.webapi.MeasureNetLengthsResponse
 }
 var file_agni_v1_webapi_tables_proto_depIdxs = []int32{
 	7,  // 0: agni.v1.webapi.EncodeTablesRequest.tables:type_name -> agni.v1.webapi.Table
@@ -832,18 +852,19 @@ var file_agni_v1_webapi_tables_proto_depIdxs = []int32{
 	14, // 9: agni.v1.webapi.TabulateRequest.diff:type_name -> agni.v1.webapi.DiffDesignsResponse
 	15, // 10: agni.v1.webapi.TabulateRequest.review:type_name -> agni.v1.webapi.Review
 	16, // 11: agni.v1.webapi.TabulateRequest.walk:type_name -> agni.v1.webapi.WalkDesignResponse
-	10, // 12: agni.v1.webapi.TabulateRequest.column_types:type_name -> agni.v1.webapi.TabulateRequest.ColumnTypesEntry
-	7,  // 13: agni.v1.webapi.TabulateResponse.tables:type_name -> agni.v1.webapi.Table
-	1,  // 14: agni.v1.webapi.TabulateRequest.ColumnTypesEntry.value:type_name -> agni.v1.webapi.ColumnType
-	8,  // 15: agni.v1.webapi.TableService.Tabulate:input_type -> agni.v1.webapi.TabulateRequest
-	2,  // 16: agni.v1.webapi.TableService.Encode:input_type -> agni.v1.webapi.EncodeTablesRequest
-	9,  // 17: agni.v1.webapi.TableService.Tabulate:output_type -> agni.v1.webapi.TabulateResponse
-	4,  // 18: agni.v1.webapi.TableService.Encode:output_type -> agni.v1.webapi.EncodeTablesResponse
-	17, // [17:19] is the sub-list for method output_type
-	15, // [15:17] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	17, // 12: agni.v1.webapi.TabulateRequest.lengths:type_name -> agni.v1.webapi.MeasureNetLengthsResponse
+	10, // 13: agni.v1.webapi.TabulateRequest.column_types:type_name -> agni.v1.webapi.TabulateRequest.ColumnTypesEntry
+	7,  // 14: agni.v1.webapi.TabulateResponse.tables:type_name -> agni.v1.webapi.Table
+	1,  // 15: agni.v1.webapi.TabulateRequest.ColumnTypesEntry.value:type_name -> agni.v1.webapi.ColumnType
+	8,  // 16: agni.v1.webapi.TableService.Tabulate:input_type -> agni.v1.webapi.TabulateRequest
+	2,  // 17: agni.v1.webapi.TableService.Encode:input_type -> agni.v1.webapi.EncodeTablesRequest
+	9,  // 18: agni.v1.webapi.TableService.Tabulate:output_type -> agni.v1.webapi.TabulateResponse
+	4,  // 19: agni.v1.webapi.TableService.Encode:output_type -> agni.v1.webapi.EncodeTablesResponse
+	18, // [18:20] is the sub-list for method output_type
+	16, // [16:18] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_tables_proto_init() }
@@ -863,6 +884,7 @@ func file_agni_v1_webapi_tables_proto_init() {
 		(*TabulateRequest_Diff)(nil),
 		(*TabulateRequest_Review)(nil),
 		(*TabulateRequest_Walk)(nil),
+		(*TabulateRequest_Lengths)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

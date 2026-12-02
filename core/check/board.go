@@ -1,6 +1,8 @@
 package check
 
 import (
+	"math"
+
 	"github.com/panyam/agni/core/diff"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/internal/geomath"
@@ -47,8 +49,9 @@ func (m *irModel) attachBoard() {
 		// which measure straight runs, see the curve rather than the chord across it.
 		for _, s := range nc.Segments {
 			pts := geomath.TrackPath(s)
+			run := geomath.TrackLength(s) / float64(len(pts)-1)
 			for i := 1; i < len(pts); i++ {
-				bn.Segments = append(bn.Segments, BoardSeg{Layer: s.Layer, A: pts[i-1], B: pts[i], Width: s.Width})
+				bn.Segments = append(bn.Segments, BoardSeg{Layer: s.Layer, A: pts[i-1], B: pts[i], Width: s.Width, Run: run})
 			}
 		}
 		for _, v := range nc.Vias {
@@ -66,4 +69,21 @@ func (m *irModel) attachBoard() {
 	for _, z := range bg.Zones {
 		m.boardZones = append(m.boardZones, BoardZone{Net: name(z.Net), Layer: z.Layer, Outline: z.GetOutline().GetPoints()})
 	}
+}
+
+// RoutedLength is a board net's copper length along its tracks, in the board's units, in all and on
+// each layer (agni issue 2028). It adds each segment's Run, so an arc counts along its curve. A
+// segment built without a Run counts as the straight line between its ends. board.length and the
+// lengths table both read it, so a check and the table cannot drift apart.
+func RoutedLength(bn BoardNet) (total float64, byLayer map[string]float64) {
+	byLayer = map[string]float64{}
+	for _, s := range bn.Segments {
+		l := s.Run
+		if l == 0 && s.A != nil && s.B != nil {
+			l = math.Hypot(float64(s.B.X-s.A.X), float64(s.B.Y-s.A.Y))
+		}
+		total += l
+		byLayer[s.Layer] += l
+	}
+	return total, byLayer
 }

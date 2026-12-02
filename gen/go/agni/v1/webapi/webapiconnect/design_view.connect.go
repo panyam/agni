@@ -78,6 +78,9 @@ const (
 	// DesignViewServiceListWalkKindsProcedure is the fully-qualified name of the DesignViewService's
 	// ListWalkKinds RPC.
 	DesignViewServiceListWalkKindsProcedure = "/agni.v1.webapi.DesignViewService/ListWalkKinds"
+	// DesignViewServiceMeasureNetLengthsProcedure is the fully-qualified name of the
+	// DesignViewService's MeasureNetLengths RPC.
+	DesignViewServiceMeasureNetLengthsProcedure = "/agni.v1.webapi.DesignViewService/MeasureNetLengths"
 )
 
 // DesignViewServiceClient is a client for the agni.v1.webapi.DesignViewService service.
@@ -184,6 +187,11 @@ type DesignViewServiceClient interface {
 	// ListWalkKinds lists the walk kinds WalkDesign takes, in the order a viewer offers them. It reads
 	// no design, so it names no snapshot.
 	ListWalkKinds(context.Context, *connect.Request[webapi.ListWalkKindsRequest]) (*connect.Response[webapi.ListWalkKindsResponse], error)
+	// MeasureNetLengths measures the routed length and via count of each net a pattern names, follows
+	// it through series parts, and states its skew against a reference net and a delay estimate from
+	// the board's stack (agni issue 2028). board.length and board.via_count read the same lengths, so
+	// a check and this table agree. `agni lengths` prints the same answer.
+	MeasureNetLengths(context.Context, *connect.Request[webapi.MeasureNetLengthsRequest]) (*connect.Response[webapi.MeasureNetLengthsResponse], error)
 }
 
 // NewDesignViewServiceClient constructs a client for the agni.v1.webapi.DesignViewService service.
@@ -290,26 +298,33 @@ func NewDesignViewServiceClient(httpClient connect.HTTPClient, baseURL string, o
 			connect.WithSchema(designViewServiceMethods.ByName("ListWalkKinds")),
 			connect.WithClientOptions(opts...),
 		),
+		measureNetLengths: connect.NewClient[webapi.MeasureNetLengthsRequest, webapi.MeasureNetLengthsResponse](
+			httpClient,
+			baseURL+DesignViewServiceMeasureNetLengthsProcedure,
+			connect.WithSchema(designViewServiceMethods.ByName("MeasureNetLengths")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // designViewServiceClient implements DesignViewServiceClient.
 type designViewServiceClient struct {
-	getSummary       *connect.Client[webapi.GetSummaryRequest, webapi.GetSummaryResponse]
-	getSheet         *connect.Client[webapi.GetSheetRequest, webapi.GetSheetResponse]
-	highlightSheet   *connect.Client[webapi.HighlightSheetRequest, webapi.HighlightSheetResponse]
-	getBoardCatalog  *connect.Client[webapi.GetBoardCatalogRequest, webapi.GetBoardCatalogResponse]
-	getBoardLayers   *connect.Client[webapi.GetBoardLayersRequest, webapi.GetBoardLayersResponse]
-	getBoardKeys     *connect.Client[webapi.GetBoardKeysRequest, webapi.GetBoardKeysResponse]
-	getBoardFeatures *connect.Client[webapi.GetBoardFeaturesRequest, webapi.GetBoardFeaturesResponse]
-	getLayoutReport  *connect.Client[webapi.GetLayoutReportRequest, webapi.GetLayoutReportResponse]
-	getBoardGeometry *connect.Client[webapi.GetBoardGeometryRequest, webapi.GetBoardGeometryResponse]
-	getBoardMeshes   *connect.Client[webapi.GetBoardMeshesRequest, webapi.GetBoardMeshesResponse]
-	locateSubjects   *connect.Client[webapi.LocateSubjectsRequest, webapi.LocateSubjectsResponse]
-	traceDesign      *connect.Client[webapi.TraceDesignRequest, webapi.TraceDesignResponse]
-	reachablePins    *connect.Client[webapi.ReachablePinsRequest, webapi.ReachablePinsResponse]
-	walkDesign       *connect.Client[webapi.WalkDesignRequest, webapi.WalkDesignResponse]
-	listWalkKinds    *connect.Client[webapi.ListWalkKindsRequest, webapi.ListWalkKindsResponse]
+	getSummary        *connect.Client[webapi.GetSummaryRequest, webapi.GetSummaryResponse]
+	getSheet          *connect.Client[webapi.GetSheetRequest, webapi.GetSheetResponse]
+	highlightSheet    *connect.Client[webapi.HighlightSheetRequest, webapi.HighlightSheetResponse]
+	getBoardCatalog   *connect.Client[webapi.GetBoardCatalogRequest, webapi.GetBoardCatalogResponse]
+	getBoardLayers    *connect.Client[webapi.GetBoardLayersRequest, webapi.GetBoardLayersResponse]
+	getBoardKeys      *connect.Client[webapi.GetBoardKeysRequest, webapi.GetBoardKeysResponse]
+	getBoardFeatures  *connect.Client[webapi.GetBoardFeaturesRequest, webapi.GetBoardFeaturesResponse]
+	getLayoutReport   *connect.Client[webapi.GetLayoutReportRequest, webapi.GetLayoutReportResponse]
+	getBoardGeometry  *connect.Client[webapi.GetBoardGeometryRequest, webapi.GetBoardGeometryResponse]
+	getBoardMeshes    *connect.Client[webapi.GetBoardMeshesRequest, webapi.GetBoardMeshesResponse]
+	locateSubjects    *connect.Client[webapi.LocateSubjectsRequest, webapi.LocateSubjectsResponse]
+	traceDesign       *connect.Client[webapi.TraceDesignRequest, webapi.TraceDesignResponse]
+	reachablePins     *connect.Client[webapi.ReachablePinsRequest, webapi.ReachablePinsResponse]
+	walkDesign        *connect.Client[webapi.WalkDesignRequest, webapi.WalkDesignResponse]
+	listWalkKinds     *connect.Client[webapi.ListWalkKindsRequest, webapi.ListWalkKindsResponse]
+	measureNetLengths *connect.Client[webapi.MeasureNetLengthsRequest, webapi.MeasureNetLengthsResponse]
 }
 
 // GetSummary calls agni.v1.webapi.DesignViewService.GetSummary.
@@ -385,6 +400,11 @@ func (c *designViewServiceClient) WalkDesign(ctx context.Context, req *connect.R
 // ListWalkKinds calls agni.v1.webapi.DesignViewService.ListWalkKinds.
 func (c *designViewServiceClient) ListWalkKinds(ctx context.Context, req *connect.Request[webapi.ListWalkKindsRequest]) (*connect.Response[webapi.ListWalkKindsResponse], error) {
 	return c.listWalkKinds.CallUnary(ctx, req)
+}
+
+// MeasureNetLengths calls agni.v1.webapi.DesignViewService.MeasureNetLengths.
+func (c *designViewServiceClient) MeasureNetLengths(ctx context.Context, req *connect.Request[webapi.MeasureNetLengthsRequest]) (*connect.Response[webapi.MeasureNetLengthsResponse], error) {
+	return c.measureNetLengths.CallUnary(ctx, req)
 }
 
 // DesignViewServiceHandler is an implementation of the agni.v1.webapi.DesignViewService service.
@@ -491,6 +511,11 @@ type DesignViewServiceHandler interface {
 	// ListWalkKinds lists the walk kinds WalkDesign takes, in the order a viewer offers them. It reads
 	// no design, so it names no snapshot.
 	ListWalkKinds(context.Context, *connect.Request[webapi.ListWalkKindsRequest]) (*connect.Response[webapi.ListWalkKindsResponse], error)
+	// MeasureNetLengths measures the routed length and via count of each net a pattern names, follows
+	// it through series parts, and states its skew against a reference net and a delay estimate from
+	// the board's stack (agni issue 2028). board.length and board.via_count read the same lengths, so
+	// a check and this table agree. `agni lengths` prints the same answer.
+	MeasureNetLengths(context.Context, *connect.Request[webapi.MeasureNetLengthsRequest]) (*connect.Response[webapi.MeasureNetLengthsResponse], error)
 }
 
 // NewDesignViewServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -593,6 +618,12 @@ func NewDesignViewServiceHandler(svc DesignViewServiceHandler, opts ...connect.H
 		connect.WithSchema(designViewServiceMethods.ByName("ListWalkKinds")),
 		connect.WithHandlerOptions(opts...),
 	)
+	designViewServiceMeasureNetLengthsHandler := connect.NewUnaryHandler(
+		DesignViewServiceMeasureNetLengthsProcedure,
+		svc.MeasureNetLengths,
+		connect.WithSchema(designViewServiceMethods.ByName("MeasureNetLengths")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/agni.v1.webapi.DesignViewService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case DesignViewServiceGetSummaryProcedure:
@@ -625,6 +656,8 @@ func NewDesignViewServiceHandler(svc DesignViewServiceHandler, opts ...connect.H
 			designViewServiceWalkDesignHandler.ServeHTTP(w, r)
 		case DesignViewServiceListWalkKindsProcedure:
 			designViewServiceListWalkKindsHandler.ServeHTTP(w, r)
+		case DesignViewServiceMeasureNetLengthsProcedure:
+			designViewServiceMeasureNetLengthsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -692,4 +725,8 @@ func (UnimplementedDesignViewServiceHandler) WalkDesign(context.Context, *connec
 
 func (UnimplementedDesignViewServiceHandler) ListWalkKinds(context.Context, *connect.Request[webapi.ListWalkKindsRequest]) (*connect.Response[webapi.ListWalkKindsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.ListWalkKinds is not implemented"))
+}
+
+func (UnimplementedDesignViewServiceHandler) MeasureNetLengths(context.Context, *connect.Request[webapi.MeasureNetLengthsRequest]) (*connect.Response[webapi.MeasureNetLengthsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignViewService.MeasureNetLengths is not implemented"))
 }

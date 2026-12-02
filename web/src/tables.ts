@@ -25,8 +25,24 @@ export interface SavedTable {
 }
 
 // TablesSourceKey names where the panel's tables come from. The comparison and the two sides' check
-// runs exist only while a comparison is open.
-export type TablesSourceKey = "checks" | "compare" | "compare-a" | "compare-b";
+// runs exist only while a comparison is open. lengths measures the nets the panel names (agni issue
+// 2028).
+export type TablesSourceKey = "checks" | "compare" | "compare-a" | "compare-b" | "lengths";
+
+// LengthsOptions is what the lengths source measures. nets holds net names or patterns separated by
+// commas, since a net name may hold a space, and reference names the net skew is against.
+export interface LengthsOptions {
+  nets: string;
+  reference: string;
+}
+
+// lengthPatterns splits LengthsOptions.nets into its patterns.
+export function lengthPatterns(nets: string): string[] {
+  return nets
+    .split(",")
+    .map((p) => p.trim())
+    .filter((p) => p !== "");
+}
 
 // CompareOptions holds two diff options. A comparison's table reports near-renames and equal entries
 // only when asked, as `agni diff --rename-approx --include-equal` does.
@@ -47,6 +63,7 @@ export interface TablesState {
   error: string;
   compareOpen: boolean;
   compare: CompareOptions;
+  lengths: LengthsOptions;
   note: string;
 }
 
@@ -65,6 +82,7 @@ export function emptyTables(): TablesState {
     error: "",
     compareOpen: false,
     compare: { nearRenames: false, equal: false },
+    lengths: { nets: "", reference: "" },
     note: "",
   };
 }
@@ -73,7 +91,11 @@ export function emptyTables(): TablesState {
 // presenters that hold the answers, so this presenter reads nothing itself. Each returns undefined
 // with a reason when there is no answer to show yet, such as a run that has not happened.
 export interface TableAnswers {
-  answer(source: TablesSourceKey, compare: CompareOptions): Promise<{ answer?: TableAnswer; label: string; stem: string; reason?: string }>;
+  answer(
+    source: TablesSourceKey,
+    compare: CompareOptions,
+    lengths: LengthsOptions,
+  ): Promise<{ answer?: TableAnswer; label: string; stem: string; reason?: string; note?: string; lengths?: LengthsOptions }>;
 }
 
 // nextOrder returns the order for a click on a column header. The first click asks for ascending, a
@@ -120,10 +142,12 @@ export class TablesPresenter {
 
   // show asks Tabulate for a source's tables and shows the first. A source with no answer yet says why
   // in the panel rather than showing an empty table.
-  async show(source: TablesSourceKey, compare: CompareOptions = this.state.compare): Promise<void> {
-    this.push({ source, loading: true, error: "", note: "", compare, orderBy: "" });
+  async show(source: TablesSourceKey, compare: CompareOptions = this.state.compare, lengths: LengthsOptions = this.state.lengths): Promise<void> {
+    this.push({ source, loading: true, error: "", note: "", compare, lengths, orderBy: "" });
     try {
-      const got = await this.answers.answer(source, compare);
+      const got = await this.answers.answer(source, compare, lengths);
+      // A source may fill in what it measured, such as the selected net when no net was named.
+      if (got.lengths) this.push({ lengths: got.lengths });
       if (!got.answer) {
         this.answer = undefined;
         this.push({ label: got.label, tables: [], active: 0, loading: false, error: got.reason ?? "Nothing to show yet." });
@@ -132,10 +156,15 @@ export class TablesPresenter {
       this.answer = got.answer;
       this.stem = got.stem;
       const resp = await this.client.tabulate({ answer: got.answer });
-      this.push({ label: got.label, tables: resp.tables, active: 0, loading: false });
+      this.push({ label: got.label, tables: resp.tables, active: 0, loading: false, note: got.note ?? "" });
     } catch (e) {
       this.push({ tables: [], loading: false, error: e instanceof Error ? e.message : String(e) });
     }
+  }
+
+  // measureLengths shows the lengths of the nets named, against the reference (agni issue 2028).
+  measureLengths(lengths: LengthsOptions): Promise<void> {
+    return this.show("lengths", this.state.compare, lengths);
   }
 
   // select shows another of the answer's tables, in the order the panel already asked for.

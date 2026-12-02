@@ -24,7 +24,7 @@ import { tracePanelIsland } from "./tracepanel.js";
 import { DEFAULT_WALK_HOPS } from "./walk.js";
 import { tracePicks, TRACE_HOPS } from "./tracepick.js";
 import { tablesPanelIsland } from "./tablespanel.js";
-import { TablesPresenter, type TablesSourceKey } from "./tables.js";
+import { TablesPresenter, lengthPatterns, type LengthsOptions, type TablesSourceKey } from "./tables.js";
 import { reviewPanelIsland } from "./reviewpanel.js";
 import { conventionBarIsland } from "./conventionbar.js";
 import { lexiconPanelIsland } from "./lexiconpanel.js";
@@ -344,6 +344,7 @@ class AppRoot extends BaseComponent {
     // diff options.
     const tables = tablesPanelIsland(tablesEl, this._eventBus, {
       onSource: (key, opts) => void tablesPresenter.show(key, opts),
+      onLengths: (lengths) => void tablesPresenter.measureLengths(lengths),
       onSelect: (i) => tablesPresenter.select(i),
       onSort: (col) => void tablesPresenter.sortBy(col),
       onSave: () => void tablesPresenter.saveActive(),
@@ -361,11 +362,38 @@ class AppRoot extends BaseComponent {
       },
     });
     const sideLabel = (r: { path: string }) => r.path.split("/").filter(Boolean).pop() ?? r.path;
+    // lengthsAnswer measures the nets the Lengths source names, or the selected net when it names
+    // none (agni issue 2028).
+    const lengthsAnswer = async (lengths: LengthsOptions) => {
+      let asked = lengths;
+      if (lengthPatterns(asked.nets).length === 0) {
+        const focus = propertiesPresenter.currentFocus();
+        const net = focus.level === "entity" && focus.sel.kind === "net" ? focus.sel.net : "";
+        if (!net) return { label: "Lengths", stem: "", reason: "Name the nets to measure, such as *USBC*_D*, or select a net." };
+        asked = { ...asked, nets: net };
+      }
+      const resp = await designViewClient().measureNetLengths({
+        snapshot: await presenter.drawing().snapshot,
+        nets: lengthPatterns(asked.nets),
+        reference: asked.reference.trim(),
+      });
+      if (!resp.hasBoard) return { label: "Lengths", stem: "", reason: "This design has no board, so no net has a routed length.", lengths: asked };
+      const notes = resp.unmatched.map((p) => `${p} names no net.`);
+      if (resp.referenceMissing) notes.push(`${asked.reference.trim()} is not one of the measured nets, so no row has a skew.`);
+      return {
+        answer: { case: "lengths" as const, value: resp },
+        label: `Lengths of ${resp.rows.length} net(s)`,
+        stem: `${presenter.designStem()}-lengths`,
+        note: notes.join(" "),
+        lengths: asked,
+      };
+    };
     const tablesPresenter = new TablesPresenter(
       tableClient(),
       tables.view,
       {
-        answer: async (source: TablesSourceKey, opts) => {
+        answer: async (source: TablesSourceKey, opts, lengths) => {
+          if (source === "lengths") return lengthsAnswer(lengths);
           if (source === "checks") {
             const answer = presenter.checksAnswer();
             return { answer, label: "Checks", stem: presenter.designStem(), reason: "Run the checks first. The tables are the run on screen." };

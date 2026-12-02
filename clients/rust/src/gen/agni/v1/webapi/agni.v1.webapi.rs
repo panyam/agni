@@ -2321,6 +2321,73 @@ pub struct SubjectSheets {
     #[prost(string, repeated, tag="5")]
     pub board_layers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MeasureNetLengthsRequest {
+    /// snapshot names the design to measure, "snapshots/{snapshot}".
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+    /// nets names the nets to measure. Each is a net name or a pattern, where * matches any run of
+    /// characters and ? matches one, compared without case, such as "USBC*_D*". A row comes once per
+    /// net, in name order, however many patterns name it.
+    #[prost(string, repeated, tag="2")]
+    pub nets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// reference names the net each row's skew is against. It must be one of the measured nets,
+    /// compared without case when no name matches exactly, and empty asks for no skew.
+    #[prost(string, tag="3")]
+    pub reference: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct MeasureNetLengthsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub rows: ::prost::alloc::vec::Vec<NetLengthRow>,
+    /// unmatched lists the patterns that named no net of the design, so a misspelling is visible.
+    #[prost(string, repeated, tag="2")]
+    pub unmatched: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// has_board is false when the design has no board, and then no row has a length.
+    #[prost(bool, tag="3")]
+    pub has_board: bool,
+    /// reference_missing is true when reference names no measured net, so no row has a skew.
+    #[prost(bool, tag="4")]
+    pub reference_missing: bool,
+}
+/// NetLengthRow is one measured net. Lengths are millimetres along the copper from pad centre to pad
+/// centre. chain_length and chain_vias add the copper of every net in chain.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NetLengthRow {
+    #[prost(string, tag="1")]
+    pub net: ::prost::alloc::string::String,
+    #[prost(double, tag="2")]
+    pub length_mm: f64,
+    #[prost(int32, tag="3")]
+    pub vias: i32,
+    /// layers is the net's own length per copper layer, in stack order where the stack names the layer.
+    #[prost(message, repeated, tag="4")]
+    pub layers: ::prost::alloc::vec::Vec<LayerLength>,
+    /// chain is the nets the signal runs through in order, net among them, and through the series parts
+    /// crossed between them. A net with no series part has a chain of itself.
+    #[prost(string, repeated, tag="5")]
+    pub chain: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag="6")]
+    pub through: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(double, tag="7")]
+    pub chain_length_mm: f64,
+    #[prost(int32, tag="8")]
+    pub chain_vias: i32,
+    /// skew_mm is chain_length_mm minus the reference's, unset without a reference.
+    #[prost(double, optional, tag="9")]
+    pub skew_mm: ::core::option::Option<f64>,
+    /// delay_ps estimates the chain's propagation delay from the stack's thicknesses and dielectric
+    /// constants. It is unset when a layer the chain routes on lacks a value the estimate needs.
+    #[prost(double, optional, tag="10")]
+    pub delay_ps: ::core::option::Option<f64>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LayerLength {
+    #[prost(string, tag="1")]
+    pub layer: ::prost::alloc::string::String,
+    #[prost(double, tag="2")]
+    pub length_mm: f64,
+}
 /// SheetFormat selects which renderer draws a sheet. It is a separate axis from
 /// GetSheetRequest.layout, which picks faithful or auto-layout geometry. layout chooses the
 /// geometry, and format chooses how it is rendered.
@@ -4274,7 +4341,7 @@ pub struct TabulateRequest {
     #[prost(map="string, enumeration(ColumnType)", tag="5")]
     pub column_types: ::std::collections::HashMap<::prost::alloc::string::String, i32>,
     /// answer is what to project. The caller sends back the message an analysis rpc returned.
-    #[prost(oneof="tabulate_request::Answer", tags="1, 2, 3, 6, 7, 8")]
+    #[prost(oneof="tabulate_request::Answer", tags="1, 2, 3, 6, 7, 8, 9")]
     pub answer: ::core::option::Option<tabulate_request::Answer>,
 }
 /// Nested message and enum types in `TabulateRequest`.
@@ -4306,6 +4373,10 @@ pub mod tabulate_request {
         /// route, empty when the walk asked no goal (agni issue 1340).
         #[prost(message, tag="8")]
         Walk(super::WalkDesignResponse),
+        /// lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+        /// 2028).
+        #[prost(message, tag="9")]
+        Lengths(super::MeasureNetLengthsResponse),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]

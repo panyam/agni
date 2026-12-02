@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { TableSchema, TableEncoding, type EncodeTablesRequest, type TabulateRequest } from "@panyam/agni-client/gen/agni/v1/webapi/tables_pb";
 import { CheckDesignResponseSchema } from "@panyam/agni-client/gen/agni/v1/webapi/checks_pb";
-import { type SavedTable, type TableAnswer, type TableClient, type TablesState, TablesPresenter, nextOrder } from "./tables.js";
+import { type LengthsOptions, type SavedTable, type TableAnswer, type TableClient, type TablesState, TablesPresenter, lengthPatterns, nextOrder } from "./tables.js";
 
 // The tests here cover agni issues 898 and 956: the panel shows Tabulate's tables for an answer the
 // page holds, orders them by asking Tabulate again, and saves through Encode.
@@ -103,6 +103,36 @@ describe("TablesPresenter", () => {
     await h.p.show("checks");
     h.p.setCompareOpen(false);
     expect(h.state().tables).toHaveLength(2);
+  });
+});
+
+// agni issue 2028: the Lengths source hands the answer what was typed, keeps what the answer says it
+// measured, and shows its note.
+describe("TablesPresenter lengths", () => {
+  it("asks for the nets typed and keeps the nets the answer measured", async () => {
+    const asked: LengthsOptions[] = [];
+    let state: TablesState | undefined;
+    const client = { tabulate: async () => ({ tables: [table("lengths", [["/USB Hub/USBC4_D+"]])] }) } as unknown as TableClient;
+    const p = new TablesPresenter(
+      client,
+      { setState: (s) => (state = s) },
+      {
+        answer: async (_source, _compare, lengths) => {
+          asked.push(lengths);
+          return { answer, label: "Lengths of 1 net(s)", stem: "jetson-lengths", note: "NOPE names no net.", lengths: { ...lengths, nets: "/USB Hub/USBC4_D+" } };
+        },
+      },
+    );
+    await p.measureLengths({ nets: "", reference: "" });
+    expect(asked).toEqual([{ nets: "", reference: "" }]);
+    expect(state!.source).toBe("lengths");
+    expect(state!.lengths.nets).toBe("/USB Hub/USBC4_D+");
+    expect(state!.note).toBe("NOPE names no net.");
+    expect(state!.tables.map((t) => t.name)).toEqual(["lengths"]);
+  });
+
+  it("splits the nets on commas only, since a net name may hold a space", () => {
+    expect(lengthPatterns(" /USB Hub/USBC4_D+ , *PCIE*TX*,, ")).toEqual(["/USB Hub/USBC4_D+", "*PCIE*TX*"]);
   });
 });
 

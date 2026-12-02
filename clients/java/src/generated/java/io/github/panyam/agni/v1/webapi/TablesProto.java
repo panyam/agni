@@ -101,7 +101,7 @@ public final class TablesProto extends com.google.protobuf.GeneratedFile {
       "s\030\003 \003(\tR\tcellKinds\"\200\001\n\005Table\022\022\n\004name\030\001 \001" +
       "(\tR\004name\0225\n\007columns\030\002 \003(\0132\033.agni.v1.weba" +
       "pi.TableColumnR\007columns\022,\n\004rows\030\003 \003(\0132\030." +
-      "agni.v1.webapi.TableRowR\004rows\"\310\004\n\017Tabula" +
+      "agni.v1.webapi.TableRowR\004rows\"\217\005\n\017Tabula" +
       "teRequest\022;\n\005check\030\001 \001(\0132#.agni.v1.webap" +
       "i.CheckDesignResponseH\000R\005check\0228\n\005query\030" +
       "\002 \001(\0132 .agni.v1.webapi.RunQueryResponseH" +
@@ -111,28 +111,29 @@ public final class TablesProto extends com.google.protobuf.GeneratedFile {
       "sponseH\000R\004diff\0220\n\006review\030\007 \001(\0132\026.agni.v1" +
       ".webapi.ReviewH\000R\006review\0228\n\004walk\030\010 \001(\0132\"" +
       ".agni.v1.webapi.WalkDesignResponseH\000R\004wa" +
-      "lk\022\031\n\010order_by\030\004 \003(\tR\007orderBy\022S\n\014column_" +
-      "types\030\005 \003(\01320.agni.v1.webapi.TabulateReq" +
-      "uest.ColumnTypesEntryR\013columnTypes\032Z\n\020Co" +
-      "lumnTypesEntry\022\020\n\003key\030\001 \001(\tR\003key\0220\n\005valu" +
-      "e\030\002 \001(\0162\032.agni.v1.webapi.ColumnTypeR\005val" +
-      "ue:\0028\001B\010\n\006answer\"A\n\020TabulateResponse\022-\n\006" +
-      "tables\030\001 \003(\0132\025.agni.v1.webapi.TableR\006tab" +
-      "les*G\n\rTableEncoding\022\036\n\032TABLE_ENCODING_U" +
-      "NSPECIFIED\020\000\022\026\n\022TABLE_ENCODING_CSV\020\001*m\n\n" +
-      "ColumnType\022\033\n\027COLUMN_TYPE_UNSPECIFIED\020\000\022" +
-      "\024\n\020COLUMN_TYPE_TEXT\020\001\022\024\n\020COLUMN_TYPE_NAM" +
-      "E\020\002\022\026\n\022COLUMN_TYPE_NUMBER\020\0032\262\001\n\014TableSer" +
-      "vice\022M\n\010Tabulate\022\037.agni.v1.webapi.Tabula" +
-      "teRequest\032 .agni.v1.webapi.TabulateRespo" +
-      "nse\022S\n\006Encode\022#.agni.v1.webapi.EncodeTab" +
-      "lesRequest\032$.agni.v1.webapi.EncodeTables" +
-      "ResponseB\266\001\n\037io.github.panyam.agni.v1.we" +
-      "bapiB\013TablesProtoP\001Z,github.com/panyam/a" +
-      "gni/gen/go/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V" +
-      "1.Webapi\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Weba" +
-      "pi\\GPBMetadata\352\002\020Agni::V1::Webapib\006proto" +
-      "3"
+      "lk\022E\n\007lengths\030\t \001(\0132).agni.v1.webapi.Mea" +
+      "sureNetLengthsResponseH\000R\007lengths\022\031\n\010ord" +
+      "er_by\030\004 \003(\tR\007orderBy\022S\n\014column_types\030\005 \003" +
+      "(\01320.agni.v1.webapi.TabulateRequest.Colu" +
+      "mnTypesEntryR\013columnTypes\032Z\n\020ColumnTypes" +
+      "Entry\022\020\n\003key\030\001 \001(\tR\003key\0220\n\005value\030\002 \001(\0162\032" +
+      ".agni.v1.webapi.ColumnTypeR\005value:\0028\001B\010\n" +
+      "\006answer\"A\n\020TabulateResponse\022-\n\006tables\030\001 " +
+      "\003(\0132\025.agni.v1.webapi.TableR\006tables*G\n\rTa" +
+      "bleEncoding\022\036\n\032TABLE_ENCODING_UNSPECIFIE" +
+      "D\020\000\022\026\n\022TABLE_ENCODING_CSV\020\001*m\n\nColumnTyp" +
+      "e\022\033\n\027COLUMN_TYPE_UNSPECIFIED\020\000\022\024\n\020COLUMN" +
+      "_TYPE_TEXT\020\001\022\024\n\020COLUMN_TYPE_NAME\020\002\022\026\n\022CO" +
+      "LUMN_TYPE_NUMBER\020\0032\262\001\n\014TableService\022M\n\010T" +
+      "abulate\022\037.agni.v1.webapi.TabulateRequest" +
+      "\032 .agni.v1.webapi.TabulateResponse\022S\n\006En" +
+      "code\022#.agni.v1.webapi.EncodeTablesReques" +
+      "t\032$.agni.v1.webapi.EncodeTablesResponseB" +
+      "\266\001\n\037io.github.panyam.agni.v1.webapiB\013Tab" +
+      "lesProtoP\001Z,github.com/panyam/agni/gen/g" +
+      "o/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312" +
+      "\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMet" +
+      "adata\352\002\020Agni::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -184,7 +185,7 @@ public final class TablesProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_TabulateRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_TabulateRequest_descriptor,
-        new java.lang.String[] { "Check", "Query", "QuerySet", "Diff", "Review", "Walk", "OrderBy", "ColumnTypes", "Answer", });
+        new java.lang.String[] { "Check", "Query", "QuerySet", "Diff", "Review", "Walk", "Lengths", "OrderBy", "ColumnTypes", "Answer", });
     internal_static_agni_v1_webapi_TabulateRequest_ColumnTypesEntry_descriptor =
       internal_static_agni_v1_webapi_TabulateRequest_descriptor.getNestedType(0);
     internal_static_agni_v1_webapi_TabulateRequest_ColumnTypesEntry_fieldAccessorTable = new

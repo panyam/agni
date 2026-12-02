@@ -67,6 +67,18 @@ export interface Design {
   findPitch: string;
   compare?: Compare;
   walk?: Walk;
+  lengths?: Lengths;
+}
+
+// Lengths is what the measure-a-net-length journey measures (agni issue 2028): a pattern, the net
+// whose row it reads, and that row's length, vias and the series part its chain crosses, as the
+// board file gives them.
+export interface Lengths {
+  nets: string;
+  net: string;
+  length: string;
+  vias: string;
+  through: string;
 }
 
 export const designs: Record<string, Design> = {
@@ -88,6 +100,7 @@ export const designs: Record<string, Design> = {
       wider: "Net-(D21-A)",
       widerNote: "reaches a second LED through R120",
     },
+    lengths: { nets: "*UART3_DEBUG*", net: "/USB Debug, PD/UART3_DEBUG.TX", length: "34.734", vias: "2", through: "R123" },
   },
   // The tutorial's gateway board, whose rev C the gate compares it with, since the cut has no
   // revision.
@@ -123,6 +136,7 @@ export const designs: Record<string, Design> = {
     findSheet: "SoM_IO",
     testPoint: "TP76",
     testPointSheet: "Power",
+    lengths: { nets: "*USBC4_D*", net: "/USB Hub/USBC4_D+", length: "40.768", vias: "5", through: "" },
     // Rev 1.1.3, Antmicro's current revision, fetched by `make samples-revisions` and copied in by
     // `make -C examples/jetson-project revision` (agni issues 1559 and 1560).
     compare: {
@@ -541,7 +555,68 @@ export const journeys: Journey[] = [
       },
     ],
   },
+  {
+    name: "measure-a-net-length",
+    title: "Measure a net's length",
+    steps: [
+      {
+        caption: "Open the schematic",
+        run: async (r, d) => {
+          await r.page.goto(`${r.base}/mounts/${d.mount}/${d.path}/view?mode=svg`, { waitUntil: "networkidle" });
+          await r.page.waitForSelector(`${SHEET} svg`, { timeout: 60_000 });
+        },
+      },
+      {
+        caption: "Open the Tables panel and choose Lengths",
+        run: async (r) => {
+          await clickOn(r, r.page.locator(".dv-default-tab-content", { hasText: /^Tables$/ }).first());
+          await clickOn(r, r.page.locator('.tables-source[data-source="lengths"]'));
+          await r.page.waitForSelector(".tables-lengths-nets", { timeout: 10_000 });
+        },
+      },
+      {
+        caption: (d) => `Type ${lengthsOf(d).nets} and press Measure. Each row gives a net's length along its copper, from pad centre to pad centre, and its vias`,
+        run: async (r, d) => {
+          const l = lengthsOf(d);
+          await clickOn(r, r.page.locator(".tables-lengths-nets"));
+          await r.type(l.nets);
+          await clickOn(r, r.page.locator(".tables-lengths-measure"));
+          const row = await lengthsRow(r.page, l.net);
+          if (row.length_mm !== l.length || row.vias !== l.vias) {
+            throw new Error(`${l.net} reads ${row.length_mm} mm and ${row.vias} vias, not ${l.length} mm and ${l.vias}`);
+          }
+        },
+      },
+      {
+        caption: (d) => `The chain columns follow the net through its series resistor ${lengthsOf(d).through}, and add up both sides`,
+        skip: (d) => !d.lengths?.through,
+        run: async (r, d) => {
+          const l = lengthsOf(d);
+          const row = await lengthsRow(r.page, l.net);
+          if (row.through !== l.through || !(Number(row.chain_length_mm) > Number(row.length_mm))) {
+            throw new Error(`${l.net} goes through ${JSON.stringify(row.through)} with a chain of ${row.chain_length_mm} mm, want ${l.through} and more than ${row.length_mm} mm`);
+          }
+        },
+      },
+    ],
+  },
 ];
+
+// lengthsOf returns what the design's lengths journey measures.
+function lengthsOf(d: Design): Lengths {
+  if (!d.lengths) throw new Error(`${d.label} has no net to measure`);
+  return d.lengths;
+}
+
+// lengthsRow waits for the lengths table and returns the named net's row, keyed by column.
+async function lengthsRow(page: Page, net: string): Promise<Record<string, string>> {
+  await page.waitForSelector('.tables-tab[data-table="lengths"]', { timeout: 60_000 });
+  const cols = await page.locator(".tables-table th").evaluateAll((ths) => ths.map((th) => th.getAttribute("data-column") ?? ""));
+  const rows = await page.locator(".tables-row").evaluateAll((trs) => trs.map((tr) => [...tr.querySelectorAll("td")].map((td) => td.textContent ?? "")));
+  const row = rows.find((r) => r[cols.indexOf("net")] === net);
+  if (!row) throw new Error(`the lengths table has no row for ${net}`);
+  return Object.fromEntries(cols.map((c, i) => [c, row[i]]));
+}
 
 // walkOf returns the design's walk, which the walk journey needs.
 function walkOf(d: Design): Walk {

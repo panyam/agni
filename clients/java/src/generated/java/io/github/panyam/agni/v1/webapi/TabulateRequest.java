@@ -74,6 +74,7 @@ private static final long serialVersionUID = 0L;
     DIFF(6),
     REVIEW(7),
     WALK(8),
+    LENGTHS(9),
     ANSWER_NOT_SET(0);
     private final int value;
     private AnswerCase(int value) {
@@ -97,6 +98,7 @@ private static final long serialVersionUID = 0L;
         case 6: return DIFF;
         case 7: return REVIEW;
         case 8: return WALK;
+        case 9: return LENGTHS;
         case 0: return ANSWER_NOT_SET;
         default: return null;
       }
@@ -368,6 +370,52 @@ private static final long serialVersionUID = 0L;
        return (io.github.panyam.agni.v1.webapi.WalkDesignResponse) answer_;
     }
     return io.github.panyam.agni.v1.webapi.WalkDesignResponse.getDefaultInstance();
+  }
+
+  public static final int LENGTHS_FIELD_NUMBER = 9;
+  /**
+   * <pre>
+   * lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+   * 2028).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.MeasureNetLengthsResponse lengths = 9 [json_name = "lengths"];</code>
+   * @return Whether the lengths field is set.
+   */
+  @java.lang.Override
+  public boolean hasLengths() {
+    return answerCase_ == 9;
+  }
+  /**
+   * <pre>
+   * lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+   * 2028).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.MeasureNetLengthsResponse lengths = 9 [json_name = "lengths"];</code>
+   * @return The lengths.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse getLengths() {
+    if (answerCase_ == 9) {
+       return (io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse) answer_;
+    }
+    return io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse.getDefaultInstance();
+  }
+  /**
+   * <pre>
+   * lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+   * 2028).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.MeasureNetLengthsResponse lengths = 9 [json_name = "lengths"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponseOrBuilder getLengthsOrBuilder() {
+    if (answerCase_ == 9) {
+       return (io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse) answer_;
+    }
+    return io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse.getDefaultInstance();
   }
 
   public static final int ORDER_BY_FIELD_NUMBER = 4;
@@ -650,6 +698,9 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
     if (answerCase_ == 8) {
       output.writeMessage(8, (io.github.panyam.agni.v1.webapi.WalkDesignResponse) answer_);
     }
+    if (answerCase_ == 9) {
+      output.writeMessage(9, (io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse) answer_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -695,6 +746,10 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
     if (answerCase_ == 8) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(8, (io.github.panyam.agni.v1.webapi.WalkDesignResponse) answer_);
+    }
+    if (answerCase_ == 9) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(9, (io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse) answer_);
     }
     return size;
   }
@@ -750,6 +805,10 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
         if (!getWalk()
             .equals(other.getWalk())) return false;
         break;
+      case 9:
+        if (!getLengths()
+            .equals(other.getLengths())) return false;
+        break;
       case 0:
       default:
     }
@@ -796,6 +855,10 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
       case 8:
         hash = (37 * hash) + WALK_FIELD_NUMBER;
         hash = (53 * hash) + getWalk().hashCode();
+        break;
+      case 9:
+        hash = (37 * hash) + LENGTHS_FIELD_NUMBER;
+        hash = (53 * hash) + getLengths().hashCode();
         break;
       case 0:
       default:
@@ -971,6 +1034,9 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
       if (walkBuilder_ != null) {
         walkBuilder_.clear();
       }
+      if (lengthsBuilder_ != null) {
+        lengthsBuilder_.clear();
+      }
       orderBy_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       internalGetMutableColumnTypes().clear();
@@ -1010,11 +1076,11 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
 
     private void buildPartial0(io.github.panyam.agni.v1.webapi.TabulateRequest result) {
       int from_bitField0_ = bitField0_;
-      if (((from_bitField0_ & 0x00000040) != 0)) {
+      if (((from_bitField0_ & 0x00000080) != 0)) {
         orderBy_.makeImmutable();
         result.orderBy_ = orderBy_;
       }
-      if (((from_bitField0_ & 0x00000080) != 0)) {
+      if (((from_bitField0_ & 0x00000100) != 0)) {
         result.columnTypes_ = internalGetColumnTypes();
         result.columnTypes_.makeImmutable();
       }
@@ -1047,6 +1113,10 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
           walkBuilder_ != null) {
         result.answer_ = walkBuilder_.build();
       }
+      if (answerCase_ == 9 &&
+          lengthsBuilder_ != null) {
+        result.answer_ = lengthsBuilder_.build();
+      }
     }
 
     @java.lang.Override
@@ -1064,7 +1134,7 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
       if (!other.orderBy_.isEmpty()) {
         if (orderBy_.isEmpty()) {
           orderBy_ = other.orderBy_;
-          bitField0_ |= 0x00000040;
+          bitField0_ |= 0x00000080;
         } else {
           ensureOrderByIsMutable();
           orderBy_.addAll(other.orderBy_);
@@ -1073,7 +1143,7 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
       }
       internalGetMutableColumnTypes().mergeFrom(
           other.internalGetColumnTypes());
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
       switch (other.getAnswerCase()) {
         case CHECK: {
           mergeCheck(other.getCheck());
@@ -1097,6 +1167,10 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
         }
         case WALK: {
           mergeWalk(other.getWalk());
+          break;
+        }
+        case LENGTHS: {
+          mergeLengths(other.getLengths());
           break;
         }
         case ANSWER_NOT_SET: {
@@ -1159,7 +1233,7 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
                   ColumnTypesDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
               internalGetMutableColumnTypes().getMutableMap().put(
                   columnTypes__.getKey(), columnTypes__.getValue());
-              bitField0_ |= 0x00000080;
+              bitField0_ |= 0x00000100;
               break;
             } // case 42
             case 50: {
@@ -1183,6 +1257,13 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
               answerCase_ = 8;
               break;
             } // case 66
+            case 74: {
+              input.readMessage(
+                  internalGetLengthsFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              answerCase_ = 9;
+              break;
+            } // case 74
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2271,13 +2352,198 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
       return walkBuilder_;
     }
 
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse, io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse.Builder, io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponseOrBuilder> lengthsBuilder_;
+    /**
+     * <pre>
+     * lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+     * 2028).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.MeasureNetLengthsResponse lengths = 9 [json_name = "lengths"];</code>
+     * @return Whether the lengths field is set.
+     */
+    @java.lang.Override
+    public boolean hasLengths() {
+      return answerCase_ == 9;
+    }
+    /**
+     * <pre>
+     * lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+     * 2028).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.MeasureNetLengthsResponse lengths = 9 [json_name = "lengths"];</code>
+     * @return The lengths.
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse getLengths() {
+      if (lengthsBuilder_ == null) {
+        if (answerCase_ == 9) {
+          return (io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse) answer_;
+        }
+        return io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse.getDefaultInstance();
+      } else {
+        if (answerCase_ == 9) {
+          return lengthsBuilder_.getMessage();
+        }
+        return io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse.getDefaultInstance();
+      }
+    }
+    /**
+     * <pre>
+     * lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+     * 2028).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.MeasureNetLengthsResponse lengths = 9 [json_name = "lengths"];</code>
+     */
+    public Builder setLengths(io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse value) {
+      if (lengthsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        answer_ = value;
+        onChanged();
+      } else {
+        lengthsBuilder_.setMessage(value);
+      }
+      answerCase_ = 9;
+      return this;
+    }
+    /**
+     * <pre>
+     * lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+     * 2028).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.MeasureNetLengthsResponse lengths = 9 [json_name = "lengths"];</code>
+     */
+    public Builder setLengths(
+        io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse.Builder builderForValue) {
+      if (lengthsBuilder_ == null) {
+        answer_ = builderForValue.build();
+        onChanged();
+      } else {
+        lengthsBuilder_.setMessage(builderForValue.build());
+      }
+      answerCase_ = 9;
+      return this;
+    }
+    /**
+     * <pre>
+     * lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+     * 2028).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.MeasureNetLengthsResponse lengths = 9 [json_name = "lengths"];</code>
+     */
+    public Builder mergeLengths(io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse value) {
+      if (lengthsBuilder_ == null) {
+        if (answerCase_ == 9 &&
+            answer_ != io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse.getDefaultInstance()) {
+          answer_ = io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse.newBuilder((io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse) answer_)
+              .mergeFrom(value).buildPartial();
+        } else {
+          answer_ = value;
+        }
+        onChanged();
+      } else {
+        if (answerCase_ == 9) {
+          lengthsBuilder_.mergeFrom(value);
+        } else {
+          lengthsBuilder_.setMessage(value);
+        }
+      }
+      answerCase_ = 9;
+      return this;
+    }
+    /**
+     * <pre>
+     * lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+     * 2028).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.MeasureNetLengthsResponse lengths = 9 [json_name = "lengths"];</code>
+     */
+    public Builder clearLengths() {
+      if (lengthsBuilder_ == null) {
+        if (answerCase_ == 9) {
+          answerCase_ = 0;
+          answer_ = null;
+          onChanged();
+        }
+      } else {
+        if (answerCase_ == 9) {
+          answerCase_ = 0;
+          answer_ = null;
+        }
+        lengthsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+     * 2028).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.MeasureNetLengthsResponse lengths = 9 [json_name = "lengths"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse.Builder getLengthsBuilder() {
+      return internalGetLengthsFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+     * 2028).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.MeasureNetLengthsResponse lengths = 9 [json_name = "lengths"];</code>
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponseOrBuilder getLengthsOrBuilder() {
+      if ((answerCase_ == 9) && (lengthsBuilder_ != null)) {
+        return lengthsBuilder_.getMessageOrBuilder();
+      } else {
+        if (answerCase_ == 9) {
+          return (io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse) answer_;
+        }
+        return io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse.getDefaultInstance();
+      }
+    }
+    /**
+     * <pre>
+     * lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+     * 2028).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.MeasureNetLengthsResponse lengths = 9 [json_name = "lengths"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse, io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse.Builder, io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponseOrBuilder> 
+        internalGetLengthsFieldBuilder() {
+      if (lengthsBuilder_ == null) {
+        if (!(answerCase_ == 9)) {
+          answer_ = io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse.getDefaultInstance();
+        }
+        lengthsBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse, io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse.Builder, io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponseOrBuilder>(
+                (io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse) answer_,
+                getParentForChildren(),
+                isClean());
+        answer_ = null;
+      }
+      answerCase_ = 9;
+      onChanged();
+      return lengthsBuilder_;
+    }
+
     private com.google.protobuf.LazyStringArrayList orderBy_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
     private void ensureOrderByIsMutable() {
       if (!orderBy_.isModifiable()) {
         orderBy_ = new com.google.protobuf.LazyStringArrayList(orderBy_);
       }
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000080;
     }
     /**
      * <pre>
@@ -2358,7 +2624,7 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureOrderByIsMutable();
       orderBy_.set(index, value);
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -2379,7 +2645,7 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureOrderByIsMutable();
       orderBy_.add(value);
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -2400,7 +2666,7 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
       ensureOrderByIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, orderBy_);
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -2418,7 +2684,7 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
     public Builder clearOrderBy() {
       orderBy_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00000040);;
+      bitField0_ = (bitField0_ & ~0x00000080);;
       onChanged();
       return this;
     }
@@ -2440,7 +2706,7 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
       checkByteStringIsUtf8(value);
       ensureOrderByIsMutable();
       orderBy_.add(value);
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -2464,7 +2730,7 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
       if (!columnTypes_.isMutable()) {
         columnTypes_ = columnTypes_.copy();
       }
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
       onChanged();
       return columnTypes_;
     }
@@ -2606,7 +2872,7 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
       return map.get(key);
     }
     public Builder clearColumnTypes() {
-      bitField0_ = (bitField0_ & ~0x00000080);
+      bitField0_ = (bitField0_ & ~0x00000100);
       internalGetMutableColumnTypes().getMutableMap()
           .clear();
       return this;
@@ -2632,7 +2898,7 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
     @java.lang.Deprecated
     public java.util.Map<java.lang.String, io.github.panyam.agni.v1.webapi.ColumnType>
         getMutableColumnTypes() {
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
       return internalGetAdaptedColumnTypesMap(
            internalGetMutableColumnTypes().getMutableMap());
     }
@@ -2651,7 +2917,7 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
 
       internalGetMutableColumnTypes().getMutableMap()
           .put(key, columnTypesValueConverter.doBackward(value));
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
       return this;
     }
     /**
@@ -2667,7 +2933,7 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
       internalGetAdaptedColumnTypesMap(
           internalGetMutableColumnTypes().getMutableMap())
               .putAll(values);
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
       return this;
     }
     /**
@@ -2676,7 +2942,7 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
     @java.lang.Deprecated
     public java.util.Map<java.lang.String, java.lang.Integer>
     getMutableColumnTypesValue() {
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
       return internalGetMutableColumnTypes().getMutableMap();
     }
     /**
@@ -2694,7 +2960,7 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
 
       internalGetMutableColumnTypes().getMutableMap()
           .put(key, value);
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
       return this;
     }
     /**
@@ -2709,7 +2975,7 @@ io.github.panyam.agni.v1.webapi.ColumnType defaultValue) {
         java.util.Map<java.lang.String, java.lang.Integer> values) {
       internalGetMutableColumnTypes().getMutableMap()
           .putAll(values);
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
       return this;
     }
 

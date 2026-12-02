@@ -142,6 +142,12 @@ service DesignViewService {
   // ListWalkKinds lists the walk kinds WalkDesign takes, in the order a viewer offers them. It reads
   // no design, so it names no snapshot.
   rpc ListWalkKinds(ListWalkKindsRequest) returns (ListWalkKindsResponse);
+
+  // MeasureNetLengths measures the routed length and via count of each net a pattern names, follows
+  // it through series parts, and states its skew against a reference net and a delay estimate from
+  // the board's stack (agni issue 2028). board.length and board.via_count read the same lengths, so
+  // a check and this table agree. `agni lengths` prints the same answer.
+  rpc MeasureNetLengths(MeasureNetLengthsRequest) returns (MeasureNetLengthsResponse);
 }
 
 // SheetFormat selects which renderer draws a sheet. It is a separate axis from
@@ -855,4 +861,52 @@ message SubjectSheets {
   // Through-hole pads and vias add no layer, because each spans the stack and the board view's
   // Through row draws it. Empty when the request did not read the board.
   repeated string board_layers = 5;
+}
+
+message MeasureNetLengthsRequest {
+  // snapshot names the design to measure, "snapshots/{snapshot}".
+  string snapshot = 1;
+  // nets names the nets to measure. Each is a net name or a pattern, where * matches any run of
+  // characters and ? matches one, compared without case, such as "USBC*_D*". A row comes once per
+  // net, in name order, however many patterns name it.
+  repeated string nets = 2;
+  // reference names the net each row's skew is against. It must be one of the measured nets,
+  // compared without case when no name matches exactly, and empty asks for no skew.
+  string reference = 3;
+}
+
+message MeasureNetLengthsResponse {
+  repeated NetLengthRow rows = 1;
+  // unmatched lists the patterns that named no net of the design, so a misspelling is visible.
+  repeated string unmatched = 2;
+  // has_board is false when the design has no board, and then no row has a length.
+  bool has_board = 3;
+  // reference_missing is true when reference names no measured net, so no row has a skew.
+  bool reference_missing = 4;
+}
+
+// NetLengthRow is one measured net. Lengths are millimetres along the copper from pad centre to pad
+// centre. chain_length and chain_vias add the copper of every net in chain.
+message NetLengthRow {
+  string net = 1;
+  double length_mm = 2;
+  int32 vias = 3;
+  // layers is the net's own length per copper layer, in stack order where the stack names the layer.
+  repeated LayerLength layers = 4;
+  // chain is the nets the signal runs through in order, net among them, and through the series parts
+  // crossed between them. A net with no series part has a chain of itself.
+  repeated string chain = 5;
+  repeated string through = 6;
+  double chain_length_mm = 7;
+  int32 chain_vias = 8;
+  // skew_mm is chain_length_mm minus the reference's, unset without a reference.
+  optional double skew_mm = 9;
+  // delay_ps estimates the chain's propagation delay from the stack's thicknesses and dielectric
+  // constants. It is unset when a layer the chain routes on lacks a value the estimate needs.
+  optional double delay_ps = 10;
+}
+
+message LayerLength {
+  string layer = 1;
+  double length_mm = 2;
 }

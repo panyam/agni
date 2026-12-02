@@ -163,6 +163,9 @@ type (
 	walkAPI interface {
 		WalkDesign(context.Context, *webapi.WalkDesignRequest) (*webapi.WalkDesignResponse, error)
 	}
+	lengthsAPI interface {
+		MeasureNetLengths(context.Context, *webapi.MeasureNetLengthsRequest) (*webapi.MeasureNetLengthsResponse, error)
+	}
 	reviewAPI interface {
 		CreateReview(context.Context, *webapi.CreateReviewRequest) (*webapi.Review, error)
 		RenderReviewReport(context.Context, *webapi.RenderReviewReportRequest) (*webapi.RenderReviewReportResponse, error)
@@ -425,6 +428,14 @@ func (r *remoteServer) walk() walkAPI {
 
 func (r remoteTrace) WalkDesign(ctx context.Context, req *webapi.WalkDesignRequest) (*webapi.WalkDesignResponse, error) {
 	return unary(ctx, r.c.WalkDesign, req)
+}
+
+func (r *remoteServer) lengths() lengthsAPI {
+	return remoteTrace{webapiconnect.NewDesignViewServiceClient(r.http, r.url)}
+}
+
+func (r remoteTrace) MeasureNetLengths(ctx context.Context, req *webapi.MeasureNetLengthsRequest) (*webapi.MeasureNetLengthsResponse, error) {
+	return unary(ctx, r.c.MeasureNetLengths, req)
 }
 
 type remoteReview struct {

@@ -174,6 +174,36 @@ public interface TabulateRequestOrBuilder extends
 
   /**
    * <pre>
+   * lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+   * 2028).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.MeasureNetLengthsResponse lengths = 9 [json_name = "lengths"];</code>
+   * @return Whether the lengths field is set.
+   */
+  boolean hasLengths();
+  /**
+   * <pre>
+   * lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+   * 2028).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.MeasureNetLengthsResponse lengths = 9 [json_name = "lengths"];</code>
+   * @return The lengths.
+   */
+  io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse getLengths();
+  /**
+   * <pre>
+   * lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+   * 2028).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.MeasureNetLengthsResponse lengths = 9 [json_name = "lengths"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponseOrBuilder getLengthsOrBuilder();
+
+  /**
+   * <pre>
    * order_by sorts each table by these columns, in priority order. A plain name sorts ascending, and
    * a name with a leading "-" sorts descending, as in ["rule", "-outcome", "subjects"]. The sort is
    * stable and empty cells sort last. A table lacking a named column ignores that entry. A name that

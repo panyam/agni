@@ -1,0 +1,198 @@
+package service
+
+import (
+	"context"
+	"regexp"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/panyam/agni/core/check"
+	rpt "github.com/panyam/agni/core/report"
+	webapi "github.com/panyam/agni/gen/go/agni/v1/webapi"
+)
+
+// MeasureNetLengths measures each net the request's patterns name (agni issue 2028). It builds the
+// same model a check run does, so board.length and this answer read one length. The design's
+// datasheet tier plays no part, so the model reads none.
+func (s *DesignViewService) MeasureNetLengths(ctx context.Context, req *webapi.MeasureNetLengthsRequest) (*webapi.MeasureNetLengthsResponse, error) {
+	ctx, snap, err := s.projects.Snapshot(ctx, req.GetSnapshot())
+	if err != nil {
+		return nil, err
+	}
+	loader := LoaderOr(snap, s.loader)
+	m, _, err := BuildModelCachedTier(ctx, loader, snap.Netlist, snap.Board, snap.Overlay, nil, ReadBoard)
+	if err != nil {
+		return nil, err
+	}
+	resp := &webapi.MeasureNetLengthsResponse{HasBoard: m.HasBoard()}
+	names, unmatched := MatchNetNames(m, req.GetNets())
+	resp.Unmatched = unmatched
+	ref := req.GetReference()
+	if ref != "" && !slices.Contains(names, ref) {
+		// A reference compares without case, as a pattern does, when that names one measured net.
+		var hits []string
+		for _, n := range names {
+			if strings.EqualFold(n, ref) {
+				hits = append(hits, n)
+			}
+		}
+		ref = ""
+		if len(hits) == 1 {
+			ref = hits[0]
+		}
+		resp.ReferenceMissing = ref == ""
+	}
+	var order []string
+	if m.HasBoard() {
+		bg, err := loader.Board(ctx, snap.BoardRead())
+		if err != nil {
+			return nil, ClassifyLoadErr(err)
+		}
+		for _, l := range bg.GetStackup().GetLayers() {
+			if l.GetKind() == "copper" {
+				order = append(order, l.GetLayer())
+			}
+		}
+		for _, r := range check.NetLengths(m, bg.GetStackup(), names, ref) {
+			resp.Rows = append(resp.Rows, netLengthProto(r, order))
+		}
+		return resp, nil
+	}
+	for _, r := range check.NetLengths(m, nil, names, ref) {
+		resp.Rows = append(resp.Rows, netLengthProto(r, nil))
+	}
+	return resp, nil
+}
+
+// MatchNetNames resolves net patterns to the design's net names, in name order and each once. It
+// reads the netlist's nets and the board's, since a net with copper and no pad is on the board alone.
+// A pattern matches a whole name without case, where * matches any run and ? one character. The
+// second result lists the patterns that matched nothing.
+func MatchNetNames(m check.Model, patterns []string) (names, unmatched []string) {
+	var all []string
+	for _, n := range m.Nets() {
+		all = append(all, n.GetName())
+	}
+	for _, bn := range m.BoardNets() {
+		all = append(all, bn.Net)
+	}
+	seen := map[string]bool{}
+	for _, p := range patterns {
+		p = strings.TrimSpace(p)
+		if p == "" {
+			continue
+		}
+		re := globRegexp(p)
+		hit := false
+		for _, n := range all {
+			if re.MatchString(n) {
+				hit = true
+				if !seen[n] {
+					seen[n] = true
+					names = append(names, n)
+				}
+			}
+		}
+		if !hit {
+			unmatched = append(unmatched, p)
+		}
+	}
+	sort.Strings(names)
+	return names, unmatched
+}
+
+// globRegexp compiles a net pattern to an anchored, case-blind regular expression.
+func globRegexp(p string) *regexp.Regexp {
+	var b strings.Builder
+	b.WriteString("(?i)^")
+	for _, r := range p {
+		switch r {
+		case '*':
+			b.WriteString(".*")
+		case '?':
+			b.WriteString(".")
+		default:
+			b.WriteString(regexp.QuoteMeta(string(r)))
+		}
+	}
+	b.WriteString("$")
+	return regexp.MustCompile(b.String())
+}
+
+// netLengthProto is one row on the wire. order lists the copper layers top to bottom, and a layer
+// it lacks follows them in name order.
+func netLengthProto(r check.NetLength, order []string) *webapi.NetLengthRow {
+	row := &webapi.NetLengthRow{
+		Net: r.Net, LengthMm: r.Length, Vias: int32(r.Vias), Chain: r.Chain, Through: r.Through,
+		ChainLengthMm: r.ChainLength, ChainVias: int32(r.ChainVias), SkewMm: r.Skew, DelayPs: r.DelayPs,
+	}
+	rank := map[string]int{}
+	for i, l := range order {
+		rank[l] = i
+	}
+	layers := make([]string, 0, len(r.ByLayer))
+	for l := range r.ByLayer {
+		layers = append(layers, l)
+	}
+	sort.Slice(layers, func(i, j int) bool {
+		ri, iok := rank[layers[i]]
+		rj, jok := rank[layers[j]]
+		switch {
+		case iok && jok:
+			return ri < rj
+		case iok != jok:
+			return iok
+		}
+		return layers[i] < layers[j]
+	})
+	for _, l := range layers {
+		row.Layers = append(row.Layers, &webapi.LayerLength{Layer: l, LengthMm: r.ByLayer[l]})
+	}
+	return row
+}
+
+// LengthsColumns is the lengths table's header (agni issue 2028). Lengths are millimetres to three
+// places and delay picoseconds to one. layers reads "F.Cu 12.345|In1.Cu 4.000". skew and delay are
+// empty where the answer has none.
+var LengthsColumns = []webapi.TableColumn{
+	{Name: "net", Type: webapi.ColumnType_COLUMN_TYPE_NAME},
+	{Name: "length_mm", Type: webapi.ColumnType_COLUMN_TYPE_NUMBER},
+	{Name: "vias", Type: webapi.ColumnType_COLUMN_TYPE_NUMBER},
+	{Name: "layers"},
+	{Name: "through", Type: webapi.ColumnType_COLUMN_TYPE_NAME},
+	{Name: "chain", Type: webapi.ColumnType_COLUMN_TYPE_NAME},
+	{Name: "chain_length_mm", Type: webapi.ColumnType_COLUMN_TYPE_NUMBER},
+	{Name: "chain_vias", Type: webapi.ColumnType_COLUMN_TYPE_NUMBER},
+	{Name: "skew_mm", Type: webapi.ColumnType_COLUMN_TYPE_NUMBER},
+	{Name: "delay_ps", Type: webapi.ColumnType_COLUMN_TYPE_NUMBER},
+}
+
+// LengthsTable is the "lengths" table, one row per measured net in the answer's order.
+func LengthsTable(a *webapi.MeasureNetLengthsResponse) *webapi.Table {
+	t := &webapi.Table{Name: "lengths", Columns: columns(LengthsColumns)}
+	mm := func(v float64) string { return strconv.FormatFloat(v, 'f', 3, 64) }
+	for _, r := range a.GetRows() {
+		var layers []string
+		for _, l := range r.GetLayers() {
+			layers = append(layers, l.GetLayer()+" "+mm(l.GetLengthMm()))
+		}
+		skew, delay := "", ""
+		if r.SkewMm != nil {
+			skew = mm(r.GetSkewMm())
+		}
+		if r.DelayPs != nil {
+			delay = strconv.FormatFloat(r.GetDelayPs(), 'f', 1, 64)
+		}
+		kinds := make([]string, len(LengthsColumns))
+		kinds[0] = check.KindNet
+		t.Rows = append(t.Rows, &webapi.TableRow{
+			Cells: []string{r.GetNet(), mm(r.GetLengthMm()), strconv.Itoa(int(r.GetVias())), strings.Join(layers, rpt.MultiValueSep),
+				strings.Join(r.GetThrough(), rpt.MultiValueSep), strings.Join(r.GetChain(), rpt.MultiValueSep), mm(r.GetChainLengthMm()),
+				strconv.Itoa(int(r.GetChainVias())), skew, delay},
+			CellKinds: kinds,
+		})
+	}
+	return t
+}
