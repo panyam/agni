@@ -52,15 +52,15 @@ var encodings = []encoding{
 // write compresses name into name+ext unless that copy is already newer than name. It writes to a
 // temporary file and renames it, so a server never sends a half-written copy.
 func write(name string, enc encoding) error {
-	src, err := os.Stat(name)
+	src, err := os.Stat(name) // #nosec G703 -- a build input the Makefile names
 	if err != nil {
 		return err
 	}
 	out := name + enc.ext
-	if dst, err := os.Stat(out); err == nil && !dst.ModTime().Before(src.ModTime()) {
+	if dst, err := os.Stat(out); err == nil && !dst.ModTime().Before(src.ModTime()) { // #nosec G703 -- the copy beside a build input the Makefile names
 		return nil
 	}
-	in, err := os.Open(name) // #nosec G304 -- a build input the Makefile names
+	in, err := os.Open(name) // #nosec G304 G703 -- a build input the Makefile names
 	if err != nil {
 		return err
 	}
@@ -82,8 +82,8 @@ func write(name string, enc encoding) error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	if err := os.Chmod(tmp.Name(), 0o644); err != nil { // #nosec G302 -- a public static asset
+	if err := os.Chmod(tmp.Name(), 0o644); err != nil { // #nosec G302 G703 -- a public static asset beside a build input
 		return err
 	}
-	return os.Rename(tmp.Name(), out)
+	return os.Rename(tmp.Name(), out) // #nosec G703 -- the copy beside a build input the Makefile names
 }
