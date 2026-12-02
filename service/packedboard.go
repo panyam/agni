@@ -25,8 +25,9 @@ import (
 // entry's layers_key (agni issue 2044). Version 10 split the layers into the board as read and its
 // keys joined with the schematic (agni issue 2048). Version 11 added each stack row's supplied
 // values, epsilon_r and loss tangent (agni issue 2030). Version 12 triangulates a large plane in
-// cells, with a KiCad ODB++ plane's slits read back as holes (agni issue 2014).
-const packedBoardVersion = "12"
+// cells, with a KiCad ODB++ plane's slits read back as holes (agni issue 2014). Version 13 draws a
+// slotted drill as a slot (agni issue 2068).
+const packedBoardVersion = "13"
 
 var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.GetSheetResponse{} }}
 

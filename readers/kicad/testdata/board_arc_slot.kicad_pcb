@@ -21,5 +21,18 @@
 			(layers "*.Cu" "*.Mask")
 			(net 1 "SHLD"))
 	)
+	(footprint "Connector_USB:USB_C_Shield"
+		(layer "F.Cu")
+		(at 20 10 30)
+		(property "Reference" "J2"
+			(at 0 -2 30)
+			(layer "F.SilkS"))
+		(pad "S1" thru_hole oval
+			(at 0 0 30)
+			(size 2.05 1)
+			(drill oval 1.65 0.6)
+			(layers "*.Cu" "*.Mask")
+			(net 1 "SHLD"))
+	)
 	(arc (start 10 10) (mid 12 12) (end 14 10) (width 0.2) (layer "F.Cu") (net 1) (uuid "a1"))
 )

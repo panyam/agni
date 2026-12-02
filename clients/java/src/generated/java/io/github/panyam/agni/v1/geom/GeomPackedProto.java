@@ -262,7 +262,7 @@ public final class GeomPackedProto extends com.google.protobuf.GeneratedFile {
       "ied\030\013 \003(\tR\010supplied\022 \n\tepsilon_r\030\014 \001(\001H\001" +
       "R\010epsilonR\210\001\001\022&\n\014loss_tangent\030\r \001(\001H\002R\013l" +
       "ossTangent\210\001\001B\017\n\r_thickness_mmB\014\n\n_epsil" +
-      "on_rB\017\n\r_loss_tangent\"\312\005\n\014BoardFeature\0223" +
+      "on_rB\017\n\r_loss_tangent\"\202\006\n\014BoardFeature\0223" +
       "\n\004kind\030\001 \001(\0162\037.agni.v1.geom.BoardFeature" +
       ".KindR\004kind\022\024\n\005layer\030\002 \001(\tR\005layer\022\020\n\003net" +
       "\030\003 \001(\tR\003net\022\027\n\007ref_des\030\004 \001(\tR\006refDes\022\020\n\003" +
@@ -277,20 +277,22 @@ public final class GeomPackedProto extends com.google.protobuf.GeneratedFile {
       "2\025.agni.v1.geom.ViaLandR\005lands\022\035\n\nfrom_l" +
       "ayer\030\025 \001(\tR\tfromLayer\022\031\n\010to_layer\030\026 \001(\tR" +
       "\007toLayer\022\022\n\004area\030\027 \001(\001R\004area\022-\n\004pour\030\030 \001" +
-      "(\0132\031.agni.v1.geom.CopperShapeR\004pour\"e\n\004K" +
-      "ind\022\024\n\020KIND_UNSPECIFIED\020\000\022\016\n\nKIND_TRACK\020" +
-      "\001\022\014\n\010KIND_ARC\020\002\022\014\n\010KIND_PAD\020\003\022\014\n\010KIND_VI" +
-      "A\020\004\022\r\n\tKIND_POUR\020\005\"3\n\007ViaLand\022\024\n\005layer\030\001" +
-      " \001(\tR\005layer\022\022\n\004size\030\002 \001(\003R\004size*\260\001\n\016High" +
-      "lightShape\022\037\n\033HIGHLIGHT_SHAPE_UNSPECIFIE" +
-      "D\020\000\022\033\n\027HIGHLIGHT_SHAPE_OUTLINE\020\001\022!\n\035HIGH" +
-      "LIGHT_SHAPE_BOUNDING_RECT\020\002\022#\n\037HIGHLIGHT" +
-      "_SHAPE_BOUNDING_CIRCLE\020\003\022\030\n\024HIGHLIGHT_SH" +
-      "APE_PATH\020\004B\256\001\n\035io.github.panyam.agni.v1." +
-      "geomB\017GeomPackedProtoP\001Z*github.com/pany" +
-      "am/agni/gen/go/agni/v1/geom\242\002\003AVG\252\002\014Agni" +
-      ".V1.Geom\312\002\014Agni\\V1\\Geom\342\002\030Agni\\V1\\Geom\\G" +
-      "PBMetadata\352\002\016Agni::V1::Geomb\006proto3"
+      "(\0132\031.agni.v1.geom.CopperShapeR\004pour\0226\n\nd" +
+      "rill_slot\030\031 \001(\0132\027.agni.v1.geom.DrillSlot" +
+      "R\tdrillSlot\"e\n\004Kind\022\024\n\020KIND_UNSPECIFIED\020" +
+      "\000\022\016\n\nKIND_TRACK\020\001\022\014\n\010KIND_ARC\020\002\022\014\n\010KIND_" +
+      "PAD\020\003\022\014\n\010KIND_VIA\020\004\022\r\n\tKIND_POUR\020\005\"3\n\007Vi" +
+      "aLand\022\024\n\005layer\030\001 \001(\tR\005layer\022\022\n\004size\030\002 \001(" +
+      "\003R\004size*\260\001\n\016HighlightShape\022\037\n\033HIGHLIGHT_" +
+      "SHAPE_UNSPECIFIED\020\000\022\033\n\027HIGHLIGHT_SHAPE_O" +
+      "UTLINE\020\001\022!\n\035HIGHLIGHT_SHAPE_BOUNDING_REC" +
+      "T\020\002\022#\n\037HIGHLIGHT_SHAPE_BOUNDING_CIRCLE\020\003" +
+      "\022\030\n\024HIGHLIGHT_SHAPE_PATH\020\004B\256\001\n\035io.github" +
+      ".panyam.agni.v1.geomB\017GeomPackedProtoP\001Z" +
+      "*github.com/panyam/agni/gen/go/agni/v1/g" +
+      "eom\242\002\003AVG\252\002\014Agni.V1.Geom\312\002\014Agni\\V1\\Geom\342" +
+      "\002\030Agni\\V1\\Geom\\GPBMetadata\352\002\016Agni::V1::G" +
+      "eomb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -428,7 +430,7 @@ public final class GeomPackedProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_geom_BoardFeature_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_BoardFeature_descriptor,
-        new java.lang.String[] { "Kind", "Layer", "Net", "RefDes", "Pin", "Ax", "Ay", "Bx", "By", "Cx", "Cy", "Width", "Radius", "Length", "SizeX", "SizeY", "RotationDeg", "Shape", "Drill", "Lands", "FromLayer", "ToLayer", "Area", "Pour", });
+        new java.lang.String[] { "Kind", "Layer", "Net", "RefDes", "Pin", "Ax", "Ay", "Bx", "By", "Cx", "Cy", "Width", "Radius", "Length", "SizeX", "SizeY", "RotationDeg", "Shape", "Drill", "Lands", "FromLayer", "ToLayer", "Area", "Pour", "DrillSlot", });
     internal_static_agni_v1_geom_ViaLand_descriptor =
       getDescriptor().getMessageType(21);
     internal_static_agni_v1_geom_ViaLand_fieldAccessorTable = new

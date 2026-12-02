@@ -37,7 +37,7 @@ public interface ViaOrBuilder extends
 
   /**
    * <pre>
-   * hole diameter
+   * hole diameter; a slot's width when drill_slot is set
    * </pre>
    *
    * <code>int64 drill = 3 [json_name = "drill"];</code>
@@ -88,4 +88,34 @@ public interface ViaOrBuilder extends
    */
   com.google.protobuf.ByteString
       getPadstackBytes();
+
+  /**
+   * <pre>
+   * drill_slot makes the hole a slot, as Pad.drill_slot does, turned in the board's frame. drill
+   * is then the slot's width (agni 2068).
+   * </pre>
+   *
+   * <code>.agni.v1.geom.DrillSlot drill_slot = 7 [json_name = "drillSlot"];</code>
+   * @return Whether the drillSlot field is set.
+   */
+  boolean hasDrillSlot();
+  /**
+   * <pre>
+   * drill_slot makes the hole a slot, as Pad.drill_slot does, turned in the board's frame. drill
+   * is then the slot's width (agni 2068).
+   * </pre>
+   *
+   * <code>.agni.v1.geom.DrillSlot drill_slot = 7 [json_name = "drillSlot"];</code>
+   * @return The drillSlot.
+   */
+  io.github.panyam.agni.v1.geom.DrillSlot getDrillSlot();
+  /**
+   * <pre>
+   * drill_slot makes the hole a slot, as Pad.drill_slot does, turned in the board's frame. drill
+   * is then the slot's width (agni 2068).
+   * </pre>
+   *
+   * <code>.agni.v1.geom.DrillSlot drill_slot = 7 [json_name = "drillSlot"];</code>
+   */
+  io.github.panyam.agni.v1.geom.DrillSlotOrBuilder getDrillSlotOrBuilder();
 }

@@ -144,6 +144,38 @@ func drawShape(b *Bitmap, cx, cy float64, shape string, w, h, angle float64) {
 	}
 }
 
+// DrawBoardDrills draws every drilled hole of a board's geometry into b: each via's and each pad's
+// hole, through every layer. A round hole is a disc of its drill. A slot is a stadium of the drill's
+// width, its DrillSlot's length long, turned to its axis (agni 2068). DrawBoardLayer draws copper as
+// a Gerber film plots it, uncut, so a caller cuts the holes by clearing these pixels or compares them
+// with a drill file.
+func DrawBoardDrills(g *geom.BoardGeometry, b *Bitmap) {
+	scale := float64(g.GetUnitNm())
+	if scale == 0 {
+		scale = 1
+	}
+	hole := func(cx, cy float64, drill int64, slot *geom.DrillSlot, deg float64) {
+		if drill <= 0 {
+			return
+		}
+		ax, ay, bx, by := geomath.SlotEnds(cx, cy, drill, slot.GetLength(), deg)
+		b.Line(ax*scale, ay*scale, bx*scale, by*scale, float64(drill)*scale)
+	}
+	for _, nc := range g.GetNets() {
+		for _, v := range nc.GetVias() {
+			if v.GetAt() != nil {
+				hole(float64(v.GetAt().GetX()), float64(v.GetAt().GetY()), v.GetDrill(), v.GetDrillSlot(), v.GetDrillSlot().GetRotationDeg())
+			}
+		}
+	}
+	for _, pl := range g.GetPlacements() {
+		for _, pad := range pl.GetPads() {
+			p := geomath.ComposePlacement(pl.GetAt(), pl.GetRotationDeg(), pl.GetMirror(), pad.GetAt())
+			hole(float64(p.GetX()), float64(p.GetY()), pad.GetDrill(), pad.GetDrillSlot(), geomath.SlotAngle(pl, pad))
+		}
+	}
+}
+
 // LandOn is a padstack's land on one copper layer, or nil where it has none.
 func LandOn(ps *geom.Padstack, layer string) *geom.PadShape {
 	for _, l := range ps.GetLayers() {
