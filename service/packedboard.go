@@ -149,7 +149,12 @@ func (s *DesignViewService) packedBoardKeys(ctx context.Context, snap Snap) (*we
 		for _, c := range read.GetLayerSheets() {
 			resp.LayerSheets = append(resp.LayerSheets, &geom.PackedSheet{Layer: c.GetLayer(), KeyColumns: join.Keys(c.GetKeyColumns())})
 		}
-		resp.BoardStack = render.BoardStack(render.RenameBoardNets(b, renames), style, s.boardPartClasses(ctx, snap))
+		// The stack is the one packedBoardRows keeps, built from the joined board.
+		rows, err := s.packedBoardRows(ctx, snap)
+		if err != nil {
+			return nil, err
+		}
+		resp.BoardStack = rows.GetBoardStack()
 		key, err := contentKey(func(add func(proto.Message) error) error {
 			for _, c := range resp.GetLayerSheets() {
 				if err := add(c); err != nil {

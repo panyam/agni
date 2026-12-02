@@ -54,15 +54,13 @@ type KeyJoin struct {
 // to the schematic's, and opts may carry WithNetIDs. With no renames and no net ids it leaves keys as
 // they are.
 func NewKeyJoin(b *geom.BoardGeometry, renames map[string]string, opts ...Option) *KeyJoin {
-	return &KeyJoin{
-		rename: func(n string) string {
-			if to, ok := renames[n]; ok {
-				return to
-			}
-			return n
-		},
-		netID: boardNetIDs(RenameBoardNets(b, renames), resolveStyle(opts)),
+	rename := func(n string) string {
+		if to, ok := renames[n]; ok {
+			return to
+		}
+		return n
 	}
+	return &KeyJoin{rename: rename, netID: boardNetIDsNamed(b, resolveStyle(opts), rename)}
 }
 
 // Keys returns raw rewritten: each key's net renamed, and its net id the joined net's. The records

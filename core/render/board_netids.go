@@ -24,19 +24,28 @@ type NetIDFunc func(BoardNet) string
 // the lookup a render keys with. It answers "" for every net when the render was given no
 // NetIDFunc.
 func boardNetIDs(b *geom.BoardGeometry, style Style) func(net string) string {
+	return boardNetIDsNamed(b, style, func(n string) string { return n })
+}
+
+// boardNetIDsNamed is boardNetIDs for b with each net under name(net), as RenameBoardNets would
+// name it, without copying the board (agni issue 2048).
+func boardNetIDsNamed(b *geom.BoardGeometry, style Style, name func(string) string) func(net string) string {
 	if style.netIDs == nil || *style.netIDs == nil {
 		return func(string) string { return "" }
 	}
 	pins := map[string][][2]string{}
 	note := func(net string) {
-		if _, ok := pins[net]; !ok && net != "" {
-			pins[net] = nil
+		if net == "" {
+			return
+		}
+		if _, ok := pins[name(net)]; !ok {
+			pins[name(net)] = nil
 		}
 	}
 	for _, pl := range b.GetPlacements() {
 		for _, pad := range pl.GetPads() {
 			if n := pad.GetNet(); n != "" {
-				pins[n] = append(pins[n], [2]string{pl.GetRefDes(), pad.GetNumber()})
+				pins[name(n)] = append(pins[name(n)], [2]string{pl.GetRefDes(), pad.GetNumber()})
 			}
 		}
 	}
