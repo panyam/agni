@@ -1481,7 +1481,7 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
       return { boardLayers: rows, layersKey: key };
     }) as never);
     h.getBoardLayers.mockImplementation((async (req: LayersReq) => {
-      if (req.layersKey !== key) throw new ConnectError("stale", Code.FailedPrecondition);
+      if (req.layersKey !== key) throw new ConnectError("not held", Code.NotFound);
       return { layerSheets: req.layers.filter((l) => l !== "(other)").map((l) => chunk(l, order.indexOf(l))), boardStack: req.stack ? { rows: [] } : undefined };
     }) as never);
     return h;
@@ -1499,9 +1499,8 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     await h.presenter.showSheet("board");
     expect(h.getBoardCatalog).toHaveBeenCalledTimes(1);
     expect(layerCalls(h)).toEqual([{ layersKey: "k1", layers: ["(other)", "F.Cu", "B.Cu", "Edge"], stack: true }]);
-    // The snapshot rides in a header, so the request's URL names the content alone.
-    const opts = h.getBoardLayers.mock.calls[0][1] as unknown as { headers: Record<string, string> };
-    expect(Object.keys(opts.headers)).toEqual(["Agni-Snapshot"]);
+    // The request names the content alone, with no snapshot in it or beside it.
+    expect(h.getBoardLayers.mock.calls[0][1]).toBeUndefined();
     expect(h.getSheet.mock.calls.filter((c) => (c[0] as { sheet?: string }).sheet === "board")).toEqual([]);
     expect(drawnLines(h)).toBe(3);
     expect(h.render.setBoardLayers).toHaveBeenLastCalledWith(rows, new Set(["F.Fab"]));
@@ -1568,12 +1567,12 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     expect(h.render.setBoardLayers).toHaveBeenLastCalledWith(rows, new Set(["F.Fab"]));
   });
 
-  it("asks the catalog again when the board's key changed, and fetches the layers under the new key", async () => {
+  it("asks the catalog again when the host no longer holds the key, and fetches the layers under the key it names", async () => {
     const h = layeredHarness(["k1", "k2"]);
     await h.presenter.openFile("m", "x.kicad_pcb");
     await h.presenter.setMode("webgl");
     await h.presenter.showSheet("board");
-    // The catalog's next answer names a new key, as after an edit, so the next request is refused.
+    // The catalog's next answer names a new key, so the host refuses the old one.
     await h.getBoardCatalog();
     h.presenter.toggleBoardLayer("F.Fab");
     await vi.waitFor(() => expect(layerCalls(h).some((c) => c.layersKey === "k2")).toBe(true));

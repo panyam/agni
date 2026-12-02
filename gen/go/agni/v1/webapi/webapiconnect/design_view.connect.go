@@ -100,11 +100,11 @@ type DesignViewServiceClient interface {
 	GetBoardCatalog(context.Context, *connect.Request[webapi.GetBoardCatalogRequest]) (*connect.Response[webapi.GetBoardCatalogResponse], error)
 	// GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
 	// request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
-	// make the same request on every open, and Connect sends it as an HTTP GET. The server marks a
-	// matching answer immutable, so a browser keeps it and a reload reads it from the browser's cache.
-	// The snapshot to build from comes in the Agni-Snapshot header, which is not part of the URL. A
-	// key that no longer matches that snapshot's board, as after an edit, answers FAILED_PRECONDITION,
-	// and the client asks GetBoardCatalog again.
+	// make the same request on every open, and Connect sends it as an HTTP GET. The server marks the
+	// answer immutable, so a browser keeps it and a reload reads it from the browser's cache. It is a
+	// lookup by content rather than a question about a design, so it names no snapshot (C22). A key
+	// the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
+	// FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
 	GetBoardLayers(context.Context, *connect.Request[webapi.GetBoardLayersRequest]) (*connect.Response[webapi.GetBoardLayersResponse], error)
 	// GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
 	// device class, and says whether the node is a glyph, the generic box, the design's own symbol,
@@ -366,11 +366,11 @@ type DesignViewServiceHandler interface {
 	GetBoardCatalog(context.Context, *connect.Request[webapi.GetBoardCatalogRequest]) (*connect.Response[webapi.GetBoardCatalogResponse], error)
 	// GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
 	// request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
-	// make the same request on every open, and Connect sends it as an HTTP GET. The server marks a
-	// matching answer immutable, so a browser keeps it and a reload reads it from the browser's cache.
-	// The snapshot to build from comes in the Agni-Snapshot header, which is not part of the URL. A
-	// key that no longer matches that snapshot's board, as after an edit, answers FAILED_PRECONDITION,
-	// and the client asks GetBoardCatalog again.
+	// make the same request on every open, and Connect sends it as an HTTP GET. The server marks the
+	// answer immutable, so a browser keeps it and a reload reads it from the browser's cache. It is a
+	// lookup by content rather than a question about a design, so it names no snapshot (C22). A key
+	// the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
+	// FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
 	GetBoardLayers(context.Context, *connect.Request[webapi.GetBoardLayersRequest]) (*connect.Response[webapi.GetBoardLayersResponse], error)
 	// GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
 	// device class, and says whether the node is a glyph, the generic box, the design's own symbol,

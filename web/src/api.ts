@@ -196,7 +196,3 @@ export function tableClient(baseUrl?: string): Client<typeof TableService> {
 export function reviewClient(baseUrl?: string): Client<typeof ReviewService> {
   return createClient(ReviewService, newTransport(baseUrl));
 }
-
-// SNAPSHOT_HEADER carries GetBoardLayers' snapshot (internal/server.SnapshotHeader, agni issue 2044).
-// A header is not part of a GET's URL, so the same layers make the same URL on every open.
-export const SNAPSHOT_HEADER = "Agni-Snapshot";

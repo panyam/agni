@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"sync"
 
 	"github.com/panyam/agni/core/render"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -147,7 +148,8 @@ func pickLayers(all *webapi.GetSheetResponse, layers []string) []*geom.PackedShe
 }
 
 // GetBoardCatalog answers a board's rows and the key of its packed layers (agni issue 2044). It
-// packs the board's layers when nothing has yet, so the key it returns names layers already kept.
+// packs the board's layers when nothing has yet, so the key it returns names layers already kept, and
+// it remembers the snapshot it packed them from under that key.
 func (s *DesignViewService) GetBoardCatalog(ctx context.Context, req *webapi.GetBoardCatalogRequest) (*webapi.GetBoardCatalogResponse, error) {
 	ctx, snap, err := s.projects.Snapshot(ctx, req.GetSnapshot())
 	if err != nil {
@@ -161,24 +163,34 @@ func (s *DesignViewService) GetBoardCatalog(ctx context.Context, req *webapi.Get
 	if err != nil {
 		return nil, err
 	}
+	s.layerKeys.put(all.GetLayersKey(), req.GetSnapshot())
 	return &webapi.GetBoardCatalogResponse{BoardLayers: rows.GetBoardLayers(), LayersKey: all.GetLayersKey()}, nil
 }
 
-// GetBoardLayers answers the named layers of the board snapshot draws, and its stack when asked
-// (agni issue 2044). The request names layers_key rather than the snapshot, so its answer can be
-// cached by the key alone. A key that is not the snapshot's board's key now is ErrFailedPrecondition,
-// which tells the client to ask GetBoardCatalog again, as after an edit.
-func (s *DesignViewService) GetBoardLayers(ctx context.Context, snapshot string, req *webapi.GetBoardLayersRequest) (*webapi.GetBoardLayersResponse, error) {
+// GetBoardLayers answers the named layers of the board a layers_key names, and its stack when asked
+// (agni issue 2044). The request names the content alone, so the same layers make the same request on
+// every open. The key is looked up among those GetBoardCatalog handed out. ErrNotFound means this
+// host no longer holds it, after a restart or an eviction, and ErrFailedPrecondition that the board
+// it came from has changed since. Either way the client asks GetBoardCatalog again.
+func (s *DesignViewService) GetBoardLayers(ctx context.Context, req *webapi.GetBoardLayersRequest) (*webapi.GetBoardLayersResponse, error) {
+	key := req.GetLayersKey()
+	snapshot, ok := s.layerKeys.get(key)
+	if !ok {
+		return nil, fmt.Errorf("%w: this host holds no board layers under %q; ask GetBoardCatalog again", ErrNotFound, key)
+	}
 	ctx, snap, err := s.projects.Snapshot(ctx, snapshot)
 	if err != nil {
-		return nil, err
+		// The snapshot the key came from has gone, so the key has too.
+		s.layerKeys.drop(key)
+		return nil, fmt.Errorf("%w: the board layers under %q are no longer held; ask GetBoardCatalog again", ErrNotFound, key)
 	}
 	all, err := s.packedLayersAll(ctx, snap)
 	if err != nil {
 		return nil, err
 	}
-	if req.GetLayersKey() != all.GetLayersKey() {
-		return nil, fmt.Errorf("%w: the board's layers are now %s, not %s; ask GetBoardCatalog again", ErrFailedPrecondition, all.GetLayersKey(), req.GetLayersKey())
+	if all.GetLayersKey() != key {
+		s.layerKeys.drop(key)
+		return nil, fmt.Errorf("%w: the board under %q has changed and is now %s; ask GetBoardCatalog again", ErrFailedPrecondition, key, all.GetLayersKey())
 	}
 	out := &webapi.GetBoardLayersResponse{LayerSheets: pickLayers(all, req.GetLayers())}
 	if req.GetStack() {
@@ -189,6 +201,46 @@ func (s *DesignViewService) GetBoardLayers(ctx context.Context, snapshot string,
 		out.BoardStack = rows.GetBoardStack()
 	}
 	return out, nil
+}
+
+// keyRegistry maps each layers_key GetBoardCatalog handed out to the snapshot it was packed from, the
+// most recent first, and forgets the oldest past keyRegistryMax. Its zero value is ready to use.
+type keyRegistry struct {
+	mu    sync.Mutex
+	at    map[string]string
+	order []string
+}
+
+// keyRegistryMax is how many keys a host remembers, many more boards than its design cache holds.
+const keyRegistryMax = 1024
+
+func (r *keyRegistry) put(key, snapshot string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.at == nil {
+		r.at = map[string]string{}
+	}
+	if _, ok := r.at[key]; !ok {
+		r.order = append(r.order, key)
+	}
+	r.at[key] = snapshot
+	for len(r.order) > keyRegistryMax {
+		delete(r.at, r.order[0])
+		r.order = r.order[1:]
+	}
+}
+
+func (r *keyRegistry) get(key string) (string, bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	s, ok := r.at[key]
+	return s, ok
+}
+
+func (r *keyRegistry) drop(key string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	delete(r.at, key)
 }
 
 // keptBoardAnswer builds a board answer through the design cache, persisted like the packed board,

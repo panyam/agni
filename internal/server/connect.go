@@ -244,15 +244,11 @@ func (a *DesignView) GetBoardCatalog(ctx context.Context, req *connect.Request[w
 	return connect.NewResponse(resp), nil
 }
 
-// SnapshotHeader carries GetBoardLayers' snapshot (agni issue 2044). A header is not part of the URL
-// Connect sends the request to as a GET, so the same layers make the same URL on every open.
-const SnapshotHeader = "Agni-Snapshot"
-
 // GetBoardLayers marks its answer immutable for a year. Its URL names the layers' content key, so
 // what it names cannot change. The answer is private, so a shared proxy never keeps a board a
 // server serves only to people signed in.
 func (a *DesignView) GetBoardLayers(ctx context.Context, req *connect.Request[webapi.GetBoardLayersRequest]) (*connect.Response[webapi.GetBoardLayersResponse], error) {
-	resp, err := a.svc.GetBoardLayers(ctx, req.Header().Get(SnapshotHeader), req.Msg)
+	resp, err := a.svc.GetBoardLayers(ctx, req.Msg)
 	if err != nil {
 		return nil, toConnectErr(err)
 	}

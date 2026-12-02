@@ -106,13 +106,15 @@ chunks again on every answer, 71 ms of a Jetson reload.
 
 1. `GetBoardCatalog` answers the rows and `layers_key`, a SHA-256 of the board's packed layers. It
    is about 1 KB, and the front end asks it on every open.
-2. `GetBoardLayers` names `layers_key` and the layers, with the snapshot in the `Agni-Snapshot`
-   header. The method has no side effects, so Connect sends it as a GET, and its URL names the
-   content alone. The server marks the answer `private, max-age=31536000, immutable`, so a reload
-   reads it from the browser's cache. `stack` adds the board's stack.
-3. A key that no longer matches the snapshot's board, as after an edit, answers
-   `FAILED_PRECONDITION`. The front end asks the catalog again and fetches what it held under the
-   new key.
+2. `GetBoardLayers` names `layers_key` and the layers, and no snapshot. It is a lookup by
+   content, not a question about a design (C22). The method has no side effects, so Connect sends it
+   as a GET whose URL names the content alone. The server marks the answer `private,
+   max-age=31536000, immutable`, so a reload reads it from the browser's cache. `stack` adds the
+   board's stack.
+3. A host answers a key its catalog handed out. After a restart or an eviction it answers
+   `NOT_FOUND`, and after the board changed `FAILED_PRECONDITION`. Either way the front end asks
+   the catalog again and fetches what it held under the key the catalog names. An unchanged board
+   gets the same key, so the browser's cache still answers.
 
 Name the layers in a stable order, so one set of shown layers is one URL. The server also keeps each
 compressed answer, so the next browser to ask for the same URL costs it no compression.

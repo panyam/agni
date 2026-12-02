@@ -9,7 +9,6 @@ import (
 	"connectrpc.com/connect"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
-	"github.com/panyam/agni/internal/server"
 	"github.com/panyam/goapplib/wasmhost"
 )
 
@@ -50,17 +49,15 @@ func TestABoardsLayersKeyNamesItsContent(t *testing.T) {
 	}
 }
 
-// GetBoardLayers goes as a GET, answers by key with the snapshot in a header, and marks the answer
-// immutable. A key the snapshot's board no longer has is refused, with nothing for a cache to keep.
+// GetBoardLayers goes as a GET naming the key alone, and marks the answer immutable. A key the host
+// never handed out is not found, with nothing for a cache to keep.
 func TestBoardLayersAnswerByKeyOverAGet(t *testing.T) {
 	srv := serving(t, gatewayEngine(t, nil, "", nil))
 	snap := snapAt(t, srv)
 	c := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL, connect.WithHTTPGet())
 	cat := catalog(t, c, snap)
 	ask := func(key string) (*connect.Response[webapi.GetBoardLayersResponse], error) {
-		req := connect.NewRequest(&webapi.GetBoardLayersRequest{LayersKey: key, Layers: []string{"(other)", cat.GetBoardLayers()[0].GetName()}, Stack: true})
-		req.Header().Set(server.SnapshotHeader, snap)
-		return c.GetBoardLayers(context.Background(), req)
+		return c.GetBoardLayers(context.Background(), connect.NewRequest(&webapi.GetBoardLayersRequest{LayersKey: key, Layers: []string{"(other)", cat.GetBoardLayers()[0].GetName()}, Stack: true}))
 	}
 	resp, err := ask(cat.GetLayersKey())
 	if err != nil {
@@ -78,10 +75,32 @@ func TestBoardLayersAnswerByKeyOverAGet(t *testing.T) {
 	}
 	_, err = ask("0000")
 	var ce *connect.Error
-	if !errors.As(err, &ce) || ce.Code() != connect.CodeFailedPrecondition {
-		t.Fatalf("a stale key answered %v, want FAILED_PRECONDITION", err)
+	if !errors.As(err, &ce) || ce.Code() != connect.CodeNotFound {
+		t.Fatalf("a key never handed out answered %v, want NOT_FOUND", err)
 	}
 	if got := ce.Meta().Get("Cache-Control"); got != "" {
 		t.Errorf("a refusal carried Cache-Control %q", got)
+	}
+}
+
+// A host that never handed out a key does not hold it, so a second engine over the same files answers
+// NOT_FOUND until its own catalog hands the key out, and then answers it.
+func TestBoardLayersKeyIsHeldOnlyWhereItWasHandedOut(t *testing.T) {
+	first := serving(t, gatewayEngine(t, nil, "", nil))
+	key := catalog(t, webapiconnect.NewDesignViewServiceClient(first.Client(), first.URL), snapAt(t, first)).GetLayersKey()
+	second := serving(t, gatewayEngine(t, nil, "", nil))
+	c := webapiconnect.NewDesignViewServiceClient(second.Client(), second.URL, connect.WithHTTPGet())
+	req := func() error {
+		_, err := c.GetBoardLayers(context.Background(), connect.NewRequest(&webapi.GetBoardLayersRequest{LayersKey: key, Layers: []string{"(other)"}}))
+		return err
+	}
+	if err := req(); connect.CodeOf(err) != connect.CodeNotFound {
+		t.Fatalf("a key the second engine never handed out answered %v, want NOT_FOUND", err)
+	}
+	if again := catalog(t, webapiconnect.NewDesignViewServiceClient(second.Client(), second.URL), snapAt(t, second)).GetLayersKey(); again != key {
+		t.Fatalf("the second engine's catalog named %s, want the same key %s", again, key)
+	}
+	if err := req(); err != nil {
+		t.Errorf("after its catalog the second engine answered %v", err)
 	}
 }

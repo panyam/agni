@@ -1,5 +1,5 @@
 import type { Reach } from "./tracepick.js";
-import { SNAPSHOT_HEADER, snapshots } from "./api.js";
+import { snapshots } from "./api.js";
 import type { SnapshotSource } from "./snapshots.js";
 import type { Busy } from "./busy.js";
 import { Code, ConnectError, type Client } from "@connectrpc/connect";
@@ -853,9 +853,11 @@ export class ViewerPresenter {
     try {
       resp = await this.askBoardLayers(chunks, names, stack);
     } catch (e) {
-      if (ConnectError.from(e).code !== Code.FailedPrecondition) throw e;
-      // The board changed under the snapshot, so its key did. Every layer held is from the old board,
-      // so they go, and the layers asked so far come again under the new key.
+      const code = ConnectError.from(e).code;
+      if (code !== Code.NotFound && code !== Code.FailedPrecondition) throw e;
+      // The host no longer holds the key, after a restart or an eviction, or the board changed so its
+      // key did. The catalog hands out the key again. Every layer held may be from an old board, so
+      // they go, and the layers asked so far come again under the key the catalog names.
       const fresh = await this.boardCatalog(chunks.snapshot);
       const again = [...new Set([...chunks.asked, ...names])];
       Object.assign(chunks, { key: fresh.key, rows: fresh.rows, sheets: new Map(), asked: new Set(again), origin: null });
@@ -866,10 +868,10 @@ export class ViewerPresenter {
     if (resp.boardStack) chunks.stack = resp.boardStack;
   }
 
-  // askBoardLayers asks for layers by the board's key, with the snapshot in a header, so the request is
-  // the same cacheable GET on every open (agni issue 2044).
+  // askBoardLayers asks for layers by the board's content key alone, so the request is the same
+  // cacheable GET on every open (agni issue 2044).
   private askBoardLayers(chunks: BoardChunks, layers: string[], stack: boolean) {
-    return this.client.getBoardLayers({ layersKey: chunks.key, layers, stack }, { headers: { [SNAPSHOT_HEADER]: chunks.snapshot } });
+    return this.client.getBoardLayers({ layersKey: chunks.key, layers, stack });
   }
 
   // boardCatalog asks for a board's rows and the key of its layers, and starts its chunks.

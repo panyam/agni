@@ -173,6 +173,9 @@ type DesignViewService struct {
 	projects *ProjectResolver
 	// meshes keeps GetBoardMeshes' fitted sets, so the pages of one request read the models once.
 	meshes meshCache
+	// layerKeys remembers which snapshot each layers_key GetBoardCatalog handed out came from, so
+	// GetBoardLayers finds the layers by the key alone (agni issue 2044).
+	layerKeys keyRegistry
 }
 
 // NewDesignViewService returns a DesignViewService backed by the given ports and render style. A nil
