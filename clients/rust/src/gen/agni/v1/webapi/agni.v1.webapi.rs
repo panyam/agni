@@ -1663,6 +1663,11 @@ pub struct GetBoardCatalogResponse {
     /// keys_key names the content of the board's keys joined with its schematic, and of its stack.
     #[prost(string, tag="4")]
     pub keys_key: ::prost::alloc::string::String,
+    /// layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
+    /// the chunk's name: a BoardLayerRow's name, or "(other)". A row with no chunk of its own, such as
+    /// Pours, has no entry (agni issue 2038).
+    #[prost(map="string, message", tag="5")]
+    pub layer_stats: ::std::collections::HashMap<::prost::alloc::string::String, super::geom::PayloadStats>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetBoardLayersRequest {

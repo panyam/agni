@@ -1627,6 +1627,25 @@ pub struct PackedLabelRuns {
     #[prost(message, repeated, tag="2")]
     pub runs: ::prost::alloc::vec::Vec<TextRun>,
 }
+/// PayloadStats counts what one answer, or one part of an answer, holds, so a reader can see where a
+/// large answer's size comes from (agni issue 2038). It holds only numbers derived from the content,
+/// such as sizes and counts. Answers that carry it are kept and stored, and the same input must make
+/// the same answer, so a time, a memory figure or a cache hit never goes here. Those go in the
+/// request's RequestTiming.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PayloadStats {
+    /// bytes is the part's encoded protobuf size, before any compression in transit.
+    #[prost(int64, tag="1")]
+    pub bytes: i64,
+    /// vertices, primitives and labels count PackedSheet's vertex pairs, primitive records and label
+    /// records.
+    #[prost(int64, tag="2")]
+    pub vertices: i64,
+    #[prost(int64, tag="3")]
+    pub primitives: i64,
+    #[prost(int64, tag="4")]
+    pub labels: i64,
+}
 /// BoardLayerRow is one row of a board sheet's layer list, which the viewer shows as checkboxes
 /// under the Board entry in its Sheets panel (agni 1351). The rows come in the order a reader
 /// expects, copper in stackup order from the front, then the edge, the through copper, the zones,

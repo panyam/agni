@@ -507,7 +507,9 @@
     .board-layer-row { display: flex; align-items: center; gap: 6px; padding: 1px 0; cursor: pointer; user-select: none; }
     .board-layer-swatch { width: 10px; height: 10px; border-radius: 2px; flex: none; border: 1px solid rgba(0,0,0,.25); }
     /* agni issue 1603: each row's thickness, and the board's whole stack under the rows */
-    .board-layer-thickness { margin-left: auto; padding-left: 8px; color: #666; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .board-layer-thickness { margin-left: auto; padding-left: 8px; color: #666; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .board-layer-size { margin-left: auto; padding-left: 8px; color: #888; font-size: 90%; font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
+    .board-layer-thickness ~ .board-layer-size { margin-left: 0; }
     .board-stack { margin-top: 6px; border-top: 1px solid #ddd; padding-top: 4px; }
     .board-stack-title { font-weight: bold; margin-bottom: 2px; }
     .board-stack-rows { border-collapse: collapse; width: 100%; }

@@ -4,7 +4,7 @@
 
 import type { SheetRef } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import type { FindingItem } from "./findings.js";
-import type { BoardLayerRow, BoardStackView } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
+import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 
 // SheetTile is one row of the overview, a sheet and how many current findings live on it. A zero
 // count draws no badge, so only a sheet with something on it carries a number (agni issue 1132).
@@ -44,6 +44,8 @@ export interface OverviewState {
   hiddenLayers?: string[];
   // boardStack is the board's physical stack, listed under the rows (agni 1603).
   boardStack?: BoardStackView;
+  // boardStats counts each layer's chunk, by row name, from the board catalog (agni issue 2038).
+  boardStats?: Record<string, PayloadStats>;
 }
 
 // OverviewView is the command-down surface the presenter pushes OverviewState to.

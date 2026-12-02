@@ -155,14 +155,23 @@ class GetBoardCatalogRequest(_message.Message):
     def __init__(self, snapshot: _Optional[str] = ...) -> None: ...
 
 class GetBoardCatalogResponse(_message.Message):
-    __slots__ = ("board_layers", "geometry_key", "keys_key")
+    __slots__ = ("board_layers", "geometry_key", "keys_key", "layer_stats")
+    class LayerStatsEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: _geom_packed_pb2.PayloadStats
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[_Union[_geom_packed_pb2.PayloadStats, _Mapping]] = ...) -> None: ...
     BOARD_LAYERS_FIELD_NUMBER: _ClassVar[int]
     GEOMETRY_KEY_FIELD_NUMBER: _ClassVar[int]
     KEYS_KEY_FIELD_NUMBER: _ClassVar[int]
+    LAYER_STATS_FIELD_NUMBER: _ClassVar[int]
     board_layers: _containers.RepeatedCompositeFieldContainer[_geom_packed_pb2.BoardLayerRow]
     geometry_key: str
     keys_key: str
-    def __init__(self, board_layers: _Optional[_Iterable[_Union[_geom_packed_pb2.BoardLayerRow, _Mapping]]] = ..., geometry_key: _Optional[str] = ..., keys_key: _Optional[str] = ...) -> None: ...
+    layer_stats: _containers.MessageMap[str, _geom_packed_pb2.PayloadStats]
+    def __init__(self, board_layers: _Optional[_Iterable[_Union[_geom_packed_pb2.BoardLayerRow, _Mapping]]] = ..., geometry_key: _Optional[str] = ..., keys_key: _Optional[str] = ..., layer_stats: _Optional[_Mapping[str, _geom_packed_pb2.PayloadStats]] = ...) -> None: ...
 
 class GetBoardLayersRequest(_message.Message):
     __slots__ = ("geometry_key", "layers")

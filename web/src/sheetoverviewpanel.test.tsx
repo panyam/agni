@@ -220,6 +220,20 @@ describe("the Board tile's layers", () => {
     expect(summary.textContent).toContain("the file states a board thickness of 1.6 mm");
   });
 
+  // agni issue 2038
+  it("states each layer's size from the catalog's counts, and nothing for a row with no chunk", () => {
+    const { el, view, tiles } = mountLayers();
+    const boardStats = {
+      "F.Cu": { bytes: BigInt(3 * 1024 * 1024 + 400 * 1024), vertices: BigInt(120000), primitives: BigInt(9000), labels: BigInt(12) },
+    } as unknown as OverviewState["boardStats"];
+    view.setState(state({ tiles, activeId: "board", boardLayers: rows, boardStats, hiddenLayers: [] }));
+    const sizes = [...el.querySelectorAll<HTMLElement>("[data-bytes]")];
+    expect(sizes.map((n) => `${n.closest(".board-layer-row")?.querySelector(".board-layer-name")?.textContent} ${n.textContent} ${n.dataset.bytes}`)).toEqual([
+      `F.Cu 3.4 MB ${3 * 1024 * 1024 + 400 * 1024}`,
+    ]);
+    expect(sizes[0].title).toBe("120000 vertices, 9000 primitives, 12 labels");
+  });
+
   // agni issue 2030
   it("marks each value the stackup table beside the board supplied, shows each dielectric's er, and says unknown for a missing thickness", () => {
     const { el, view, tiles } = mountLayers();

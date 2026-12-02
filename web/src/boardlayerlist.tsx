@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js";
 import { SolidIsland, signalView } from "@panyam/tsappkit-solid";
-import type { BoardLayerRow, BoardStackView } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
+import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import type { LayerPreset } from "./boardlayers.js";
 
 // LayerControl is what a board layer list asks of its owner (agni 1351). A click on a row toggles
@@ -22,12 +22,15 @@ const PRESETS: { preset: LayerPreset; label: string; title: string }[] = [
 // it under the Board tile for the canvas, and a sheet view beside the canvas shows it in a popover
 // over its own hidden set (agni issue 1401), so both lists behave alike. A row the board's stack
 // names shows its thickness, and the board's whole stack follows the rows, dielectrics included,
-// since a dielectric draws nothing and has no row to toggle (agni 1603).
+// since a dielectric draws nothing and has no row to toggle (agni 1603). A row the board catalog
+// counted shows its chunk's size, so a reader sees which layer makes the board slow to fetch (agni
+// issue 2038).
 export function BoardLayerList(props: {
   rows: () => BoardLayerRow[];
   hidden: () => ReadonlySet<string>;
   layers: LayerControl;
   stack?: () => BoardStackView | undefined;
+  stats?: () => Record<string, PayloadStats> | undefined;
   indent?: number;
 }) {
   return (
@@ -63,6 +66,17 @@ export function BoardLayerList(props: {
                   <span class="board-layer-thickness" data-thickness={r.thickness}>
                     {r.thickness}
                   </span>
+                </Show>
+                <Show when={props.stats?.()?.[r.name]}>
+                  {(st) => (
+                    <span
+                      class="board-layer-size"
+                      data-bytes={String(st().bytes)}
+                      title={`${st().vertices} vertices, ${st().primitives} primitives, ${st().labels} labels`}
+                    >
+                      {sizeLabel(Number(st().bytes))}
+                    </span>
+                  )}
                 </Show>
               </div>
             </li>
@@ -152,11 +166,19 @@ function drawnMm(r: { topMm: number; bottomMm: number }): number {
   return Number((r.bottomMm - r.topMm).toFixed(4));
 }
 
+// sizeLabel is a byte count as a reader compares sizes, to one decimal place in KB or MB.
+export function sizeLabel(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1 << 20) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1 << 20)).toFixed(1)} MB`;
+}
+
 // LayerListState is what a mounted list draws.
 export interface LayerListState {
   rows: BoardLayerRow[];
   hidden: ReadonlySet<string>;
   stack?: BoardStackView;
+  stats?: Record<string, PayloadStats>;
 }
 
 // boardLayerListIsland mounts a list into an element that plain DOM code owns, such as a sheet
@@ -166,7 +188,7 @@ export function boardLayerListIsland(el: HTMLElement, layers: LayerControl): { i
   const island = new SolidIsland(
     "board-layer-list",
     el,
-    () => <BoardLayerList rows={() => state().rows} hidden={() => state().hidden} stack={() => state().stack} layers={layers} />,
+    () => <BoardLayerList rows={() => state().rows} hidden={() => state().hidden} stack={() => state().stack} stats={() => state().stats} layers={layers} />,
     null,
   );
   return { island, setState };

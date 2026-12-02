@@ -112,7 +112,11 @@ keys rather than packing the board again. `TestTheSchematicReachesAPackedBoardTh
 holds that on the Jetson cut and on the sample boards.
 
 1. `GetBoardCatalog` answers the rows, `geometry_key` and `keys_key`, each a SHA-256 of its half's
-   bytes. It is about 1 KB, and the front end asks it on every open.
+   bytes. It is about 1 KB, and the front end asks it on every open. Its `layer_stats` counts each
+   chunk as `GetBoardLayers` sends it, in bytes, vertices, primitives and labels, and the layer list
+   shows each row's size from it (agni issue 2038). A row with no chunk of its own, such as Pours, has
+   no entry. `PayloadStats` holds only numbers that come from the content, so a time or a cache hit
+   goes in `RequestTiming` instead.
 2. `GetBoardLayers` names `geometry_key` and the layers, and answers the chunks with no
    `key_columns`. `GetBoardKeys` names `keys_key` and the same layers, and answers each layer's
    `PackedKeys`, with the board's stack under `stack`. The stack's part bodies carry classes from the

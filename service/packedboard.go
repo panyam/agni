@@ -256,8 +256,8 @@ func pickLayers(all *webapi.GetSheetResponse, layers []string) []*geom.PackedShe
 	return out
 }
 
-// GetBoardCatalog answers a board's rows and the keys of its geometry and its keys (agni issues 2044
-// and 2048). It packs the board and joins its keys when nothing has yet, so the keys it returns name
+// GetBoardCatalog answers a board's rows, the keys of its geometry and its keys (agni issues 2044
+// and 2048), and how much each layer's chunk holds (agni issue 2038). It packs the board and joins its keys when nothing has yet, so the keys it returns name
 // answers already kept, and it remembers the snapshot it worked from under each key.
 func (s *DesignViewService) GetBoardCatalog(ctx context.Context, req *webapi.GetBoardCatalogRequest) (*webapi.GetBoardCatalogResponse, error) {
 	ctx, snap, err := s.projects.Snapshot(ctx, req.GetSnapshot())
@@ -278,7 +278,11 @@ func (s *DesignViewService) GetBoardCatalog(ctx context.Context, req *webapi.Get
 	}
 	s.layerKeys.put("geometry:"+read.GetGeometryKey(), req.GetSnapshot())
 	s.layerKeys.put("keys:"+keys.GetKeysKey(), req.GetSnapshot())
-	return &webapi.GetBoardCatalogResponse{BoardLayers: rows.GetBoardLayers(), GeometryKey: read.GetGeometryKey(), KeysKey: keys.GetKeysKey()}, nil
+	stats := map[string]*geom.PayloadStats{}
+	for _, c := range read.GetLayerSheets() {
+		stats[c.GetLayer()] = render.PayloadStatsOf(withoutKeys(c))
+	}
+	return &webapi.GetBoardCatalogResponse{BoardLayers: rows.GetBoardLayers(), GeometryKey: read.GetGeometryKey(), KeysKey: keys.GetKeysKey(), LayerStats: stats}, nil
 }
 
 // heldSnapshot finds the snapshot a key GetBoardCatalog handed out came from. ErrNotFound means this
