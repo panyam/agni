@@ -87,6 +87,7 @@ import { baseName, noteOpen } from "@agni/web-shared/recents.js";
 import { brandName } from "./brand.js";
 import { writeReadout } from "./readout.js";
 import { featureOnShow } from "./measurefeatures.js";
+import { NetNamesSetting, netNamesKey } from "./netlabeloverlay.js";
 
 // restoring is true while a URL is being replayed into the presenter (initial load or back/forward).
 // The presenter's location callback still fires then, and must not push a history entry for it.
@@ -196,6 +197,9 @@ class AppRoot extends BaseComponent {
       boardLayerStyle.id = "board-layer-style";
       document.head.appendChild(boardLayerStyle);
     }
+    // netNames says whether the design's boards draw net names on their copper (agni issue 2029). The
+    // canvas and every board view beside it follow it.
+    const netNames = new NetNamesSetting(storage() ?? null, netNamesKey(location.pathname));
     // The canvas draws through a SheetSurface, as every sheet view does (agni issue 1368). Its WebGL
     // drawing is the lifecycle's CanvasComponent on #view, and its SVG drawing the #svg-view host over it.
     const surface = new SheetSurface({
@@ -511,8 +515,33 @@ class AppRoot extends BaseComponent {
     measureButton.hidden = true;
     measureButton.setAttribute("aria-pressed", "false");
     measureButton.addEventListener("click", () => surface.measure.toggle());
-    controlsEl.after(measureButton);
-    surface.measure.onSheet = (available) => (measureButton.hidden = !available);
+    // Measure, Nets and Find sit in one row under the canvas's bar, outside the bar's grid, so the
+    // step controls keep their places (agni issue 2001) and Measure takes its own width (agni 2029).
+    const tools = document.createElement("div");
+    tools.className = "canvas-tools";
+    (controlsEl.closest(".canvas-bar") ?? controlsEl).after(tools);
+    // Nets draws each net's name on the board's copper (agni issue 2029). N turns it on and off, and
+    // every board on the page follows the one setting, kept for the design across reloads.
+    const netsButton = document.createElement("button");
+    netsButton.type = "button";
+    netsButton.className = "mode-btn canvas-nets";
+    netsButton.dataset.action = "net-names";
+    netsButton.textContent = "Nets";
+    netsButton.title = "draw net names on the copper (N)";
+    netsButton.hidden = true;
+    netsButton.addEventListener("click", () => netNames.toggle());
+    tools.append(measureButton, netsButton);
+    surface.measure.onSheet = (available) => {
+      measureButton.hidden = !available;
+      netsButton.hidden = !available;
+    };
+    surface.netLabels.load = () => presenter.boardFeatures();
+    surface.netLabels.setFeatures(null, (f) => featureOnShow(f, (row) => presenter.boardRowShown(row)));
+    netNames.subscribe((on) => {
+      netsButton.setAttribute("aria-pressed", String(on));
+      netsButton.classList.toggle("active", on);
+      surface.netLabels.setActive(on);
+    });
     surface.measure.onChange = (on) => {
       measureButton.setAttribute("aria-pressed", String(on));
       measureButton.classList.toggle("active", on);
@@ -543,9 +572,7 @@ class AppRoot extends BaseComponent {
         });
       },
     });
-    // The box goes in the canvas's top column under the bar, not in the bar's grid, so the step
-    // controls keep their places (agni issue 2001).
-    (controlsEl.closest(".canvas-bar") ?? measureButton).after(findBox.element);
+    tools.append(findBox.element);
     document.addEventListener("keydown", (e) => {
       if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || isTextEntry(e.target)) return;
       e.preventDefault();
@@ -556,6 +583,11 @@ class AppRoot extends BaseComponent {
       if (!surface.measure.available()) return;
       e.preventDefault();
       surface.measure.toggle();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key.toLowerCase() !== "n" || e.metaKey || e.ctrlKey || e.altKey || isTextEntry(e.target)) return;
+      e.preventDefault();
+      netNames.toggle();
     });
     // Escape clears the highlight. It lives here and not in pagegestures, which routes only the
     // datasheet workbench's keys and never sees this canvas (agni issue 348). An open picker owns
@@ -797,6 +829,8 @@ class AppRoot extends BaseComponent {
       onInventory: (inv) => {
         trace.view.setPicks(tracePicks(inv));
         findBox.setEntries(inv ? findEntries(inv) : []);
+        // A newly read design has a board of its own, so the names forget the old one's features.
+        surface.netLabels.setFeatures(null, (f) => featureOnShow(f, (row) => presenter.boardRowShown(row)));
       },
       // Under --viewer-rooms the tab lets agents in, and it tells them what the reader selected.
       onSelect: (focus) => {
@@ -1017,6 +1051,7 @@ class AppRoot extends BaseComponent {
         // The view's measuring tool reads the same copper as the canvas's, by one geometry key, whatever
         // the canvas shows (agni issue 2056).
         features: () => presenter.designBoardFeatures(),
+        netNames,
         stops: (sel) => stopsOf(sel),
         history: { back: () => stepHistory(-1), forward: () => stepHistory(1) },
         // A sheet's turn is kept per design and sheet in this browser (agni issue 1327), so a board
@@ -1386,7 +1421,10 @@ const parkEl = document.getElementById("panel-park");
 const menuEl = document.getElementById("panels-menu");
 // viewerDock is kept so a panel can be brought forward, a comparison can open the Diff panel
 // (WS9-005), and the shortcuts can open the drawers (agni issue 1542).
-const viewerDock = dockEl && parkEl && menuEl ? createViewerDock(dockEl, parkEl, menuEl, storage() ?? null) : null;
+const railLeft = document.getElementById("dock-rail-left");
+const railRight = document.getElementById("dock-rail-right");
+const viewerDock =
+  dockEl && parkEl && menuEl ? createViewerDock(dockEl, parkEl, menuEl, storage() ?? null, railLeft && railRight ? { left: railLeft, right: railRight } : undefined) : null;
 
 // drops are the files dropped into this browser, which the Load page kept (agni issue 1072).
 const drops = browserDropStore();

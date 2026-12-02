@@ -179,9 +179,17 @@ export interface ViewerDock {
 // it (agni issue 1542).
 export const DRAWER_PANELS = ["overview", "checks", "review"] as const;
 
+// DrawerRails are the strips down the page's left and right edges that hold the drawer buttons, each
+// beside the drawer it opens (agni issue 2029).
+export interface DrawerRails {
+  left: HTMLElement;
+  right: HTMLElement;
+}
+
 // createViewerDock boots the dock, restoring the saved layout when there is one, and adds the Panels
-// menu and the drawer buttons to menuHost.
-export function createViewerDock(container: HTMLElement, park: HTMLElement, menuHost: HTMLElement, storage: Storage | null): ViewerDock {
+// menu to menuHost. Each drawer button goes in the rail on its drawer's edge, or beside the Panels
+// menu when the page has no rails.
+export function createViewerDock(container: HTMLElement, park: HTMLElement, menuHost: HTMLElement, storage: Storage | null, rails?: DrawerRails): ViewerDock {
   const doc = container.ownerDocument;
   const sheetViews = new Map<string, SheetViewEntry>();
   const holes = new Map<string, HTMLElement>();
@@ -232,7 +240,10 @@ export function createViewerDock(container: HTMLElement, park: HTMLElement, menu
     b.title = id === "overview" ? `Show or hide ${def.title} (⌘/Ctrl+G)` : `Show or hide ${def.title}`;
     b.addEventListener("click", () => toggleShown(id));
     buttons.push(b);
-    menuHost.appendChild(b);
+    const edge = def.defaultPlacement?.kind === "drawer" ? def.defaultPlacement.edge : null;
+    const rail = edge === "left" || edge === "right" ? rails?.[edge] : undefined;
+    if (rail) b.classList.add("dock-rail-btn");
+    (rail ?? menuHost).appendChild(b);
   }
   const dock: Dock = createDock({
     container,

@@ -25,6 +25,7 @@ import { defaultedNote } from "./stackbodies.js";
 import { defaultQuality, meshNote, QUALITY_TRIANGLES, type MeshSet, type Quality } from "./stackmeshes.js";
 import type { StackLook } from "./stacklook.js";
 import { featureOnShow, type FeatureSet } from "./measurefeatures.js";
+import type { NetNamesSetting } from "./netlabeloverlay.js";
 
 // ViewTurn is how a view is turned for a sheet, kept per design and sheet so a view opened on the
 // board again comes back the way the bench has it (agni issue 1327). A board flipped an odd number of
@@ -180,6 +181,9 @@ export interface SheetPaneDeps {
   // the same set the canvas's tool reads, asked for by the geometry's key. When unset, the tool
   // measures spans and snaps to pad centres and reads no copper.
   features?: () => Promise<FeatureSet>;
+  // netNames is the page's choice of drawing net names on the copper (agni issue 2029). Every board
+  // view follows it, as the canvas does. When unset, the view has no Nets button.
+  netNames?: NetNamesSetting;
 }
 
 // PARK_AFTER_MS is how long a view's SVG drawing sits with the pointer away before the view shows
@@ -247,6 +251,10 @@ export class SheetPane {
   private readonly stackButton: HTMLButtonElement;
   // measureButton turns the board measuring tool on and off (agni issue 133).
   private readonly measureButton: HTMLButtonElement;
+  // netsButton turns net names on the copper on and off for every board on the page (agni issue 2029).
+  private readonly netsButton: HTMLButtonElement;
+  private stopNetNames: (() => void) | null = null;
+  private netNames: NetNamesSetting | null = null;
   private readonly stackBar: HTMLElement;
   private readonly explodeInput: HTMLInputElement;
   // bodiesBox shows and hides the parts' bodies (agni issue 1352), and bodiesNote says how many parts
@@ -374,6 +382,9 @@ export class SheetPane {
     this.stackButton.setAttribute("aria-pressed", "false");
     this.measureButton = button("sheetview-measure", "measure", "Measure", "measure on the board: click two points, or two pads (Esc stops)", () => this.surface.measure.toggle());
     this.measureButton.setAttribute("aria-pressed", "false");
+    this.netsButton = button("sheetview-nets", "net-names", "Nets", "draw net names on the copper (N)", () => this.netNames?.toggle());
+    this.netsButton.setAttribute("aria-pressed", "false");
+    this.netsButton.hidden = true;
     this.stackBar = el("span", "sheetview-stack-bar");
     this.stackBar.hidden = true;
     this.explodeInput = el("input", "sheetview-explode") as HTMLInputElement;
@@ -440,6 +451,7 @@ export class SheetPane {
       renderer,
       this.layersButton,
       this.measureButton,
+      this.netsButton,
       this.stackButton,
       this.stackBar,
       rotate,
@@ -505,6 +517,10 @@ export class SheetPane {
         .then((set) => this.surface.measure.setFeatures(set, (f) => featureOnShow(f, (row) => !this.hiddenLayers.has(row))))
         .catch((e) => console.warn("agni: the board's features did not load", e));
     };
+    // The names read the same copper as Measure, and only the rows this view shows.
+    this.surface.netLabels.load = () => this.deps.features?.() ?? Promise.resolve(null);
+    this.surface.netLabels.setFeatures(null, (f) => featureOnShow(f, (row) => !this.hiddenLayers.has(row)));
+    if (this.deps.netNames) this.followNetNames(this.deps.netNames);
     this.surface.onViewChange = () => this.deps.onViewChange(this, this.surface.svg.getView());
     this.surface.setMode(this.deps.renderer?.("") ?? "svg");
     this.surface.parkWhenIdle(this.deps.parkAfterMs ?? PARK_AFTER_MS);
@@ -512,6 +528,7 @@ export class SheetPane {
     this.element.dataset.exploded = "false";
     this.stackButton.style.display = "none";
     this.measureButton.style.display = "none";
+    this.netsButton.style.display = "none";
   }
 
   // toggleStack shows the board's stack apart, or puts it back (agni issue 1593). The stack draws in
@@ -617,6 +634,7 @@ export class SheetPane {
     // The stack view is 3D, so the 2D measuring tool stops while it shows.
     if (on) this.surface.measure.setActive(false);
     this.measureButton.disabled = on;
+    this.netsButton.disabled = on;
     this.exploded = on;
     this.element.dataset.exploded = String(on);
     this.stackBar.hidden = !on;
@@ -727,6 +745,7 @@ export class SheetPane {
     this.followLabel.style.display = this.layerRows.length > 0 ? "" : "none";
     this.stackButton.style.display = this.layerRows.length > 0 ? "" : "none";
     this.measureButton.style.display = this.layerRows.length > 0 ? "" : "none";
+    this.netsButton.style.display = this.layerRows.length > 0 ? "" : "none";
     this.showStackButton();
     if (this.layerRows.length === 0) this.showLayerPop(false);
     this.showPlace();
@@ -975,7 +994,26 @@ export class SheetPane {
   }
 
   // dispose unmounts the layer list and frees the WebGL drawing, for a view the dock has closed.
+  // followNetNames makes the view draw net names on its board's copper while setting is on, and shows
+  // the Nets button that turns it on and off for every board on the page (agni issue 2029).
+  followNetNames(setting: NetNamesSetting): void {
+    this.stopNetNames?.();
+    this.netNames = setting;
+    this.netsButton.hidden = false;
+    this.stopNetNames = setting.subscribe((on) => {
+      this.netsButton.setAttribute("aria-pressed", String(on));
+      this.netsButton.classList.toggle("active", on);
+      this.surface.netLabels.setActive(on);
+    });
+  }
+
+  // netLabelsActive says whether the view draws net names now.
+  netLabelsActive(): boolean {
+    return this.surface.netLabels.active;
+  }
+
   dispose(): void {
+    this.stopNetNames?.();
     this.surface.svg.dispose();
     this.layerList.island.deactivate();
     this.gl?.dispose();

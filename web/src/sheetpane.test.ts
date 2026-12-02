@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { create } from "@bufbuild/protobuf";
+import { NetNamesSetting, netNamesKey } from "./netlabeloverlay.js";
 import { SheetPane, parseTurn, heavyDrawing, HEAVY_DRAWING_BYTES, FOLLOW_SIDE_KEY, PARK_AFTER_MS, type Located, type SheetPaneDeps } from "./sheetpane.js";
 import type { Selection } from "./selection.js";
 import type { HighlightSpec } from "./highlights.js";
@@ -309,6 +310,41 @@ describe("a sheet view", () => {
     expect(shown!(at("In1.Cu"))).toBe(false);
     expect(shown!(at("F.Cu", "pour"))).toBe(true);
     handed.mockRestore();
+  });
+
+  // agni issue 2029: every board view follows the page's one Nets setting, and the names load the
+  // board's features the first time they show over a board.
+  it("draws net names on the copper while the page's setting is on, in every board view", async () => {
+    const set = { features: [], outline: [] };
+    const features = vi.fn(async () => set);
+    const store = new Map<string, string>();
+    const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } as unknown as Storage;
+    const netNames = new NetNamesSetting(storage, netNamesKey("/mounts/x/boards/b/view"));
+    const board = async (id: string) => ({ svg: `<svg width="100" height="100" data-sheet="${id}" data-mm-per-px="0.1" data-mm-x0="0" data-mm-y0="10"></svg>`, boardLayers: ROWS });
+    const { p, deps } = pane([]);
+    const { p: other, deps: otherDeps } = pane([]);
+    for (const d of [deps, otherDeps]) {
+      d.features = features;
+      d.render = board;
+    }
+    p.followNetNames(netNames);
+    other.followNetNames(netNames);
+    await p.open("board");
+    await other.open("board");
+    const button = (v: SheetPane) => v.element.querySelector<HTMLButtonElement>('[data-action="net-names"]')!;
+    expect(button(p).hidden).toBe(false);
+    expect(button(p).getAttribute("aria-pressed")).toBe("false");
+    button(p).click();
+    expect(netNames.on).toBe(true);
+    expect(store.get("agni.netNames:/mounts/x/boards/b")).toBe("1");
+    for (const v of [p, other]) {
+      expect(button(v).getAttribute("aria-pressed")).toBe("true");
+      expect(v.netLabelsActive()).toBe(true);
+    }
+    await vi.waitFor(() => expect(features).toHaveBeenCalled());
+    button(other).click();
+    expect(p.netLabelsActive()).toBe(false);
+    expect(store.has("agni.netNames:/mounts/x/boards/b")).toBe(false);
   });
 
   it("hides a layer in its own drawing and no other", async () => {

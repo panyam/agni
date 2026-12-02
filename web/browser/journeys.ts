@@ -68,6 +68,8 @@ export interface Design {
   compare?: Compare;
   walk?: Walk;
   lengths?: Lengths;
+  // netName is a net the see-net-names journey frames and reads on the copper (agni issue 2029).
+  netName?: string;
 }
 
 // Lengths is what the measure-a-net-length journey measures (agni issue 2028): a pattern, the net
@@ -101,6 +103,7 @@ export const designs: Record<string, Design> = {
       widerNote: "reaches a second LED through R120",
     },
     lengths: { nets: "*UART3_DEBUG*", net: "/USB Debug, PD/UART3_DEBUG.TX", length: "34.734", vias: "2", through: "R123" },
+    netName: "/USB Debug, PD/FTDI_3V3",
   },
   // The tutorial's gateway board, whose rev C the gate compares it with, since the cut has no
   // revision.
@@ -600,7 +603,59 @@ export const journeys: Journey[] = [
       },
     ],
   },
+  {
+    name: "see-net-names",
+    title: "See net names on the copper",
+    steps: [
+      {
+        caption: "Open the board on the canvas",
+        run: async (r, d) => {
+          await r.page.goto(`${r.base}/mounts/${d.mount}/${d.path}/view?mode=svg&sheet=board`, { waitUntil: "networkidle" });
+          await r.page.waitForSelector(`${SHEET} svg`, { timeout: 60_000 });
+          await r.page.waitForSelector(".canvas-nets:not([hidden])", { timeout: 60_000 });
+        },
+      },
+      {
+        caption: (d) => `Press / and find ${netNameOf(d).short}. Enter frames the net on the board`,
+        run: async (r, d) => {
+          const { net, short } = netNameOf(d);
+          await r.press("/");
+          await r.type(short.toLowerCase());
+          await r.page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".find-box")?.dataset.findCount ?? 0) > 0, null, { timeout: 30_000 });
+          await r.press("Enter");
+          await r.page.waitForFunction((n) => ((document.querySelector("[data-highlight]") as HTMLElement | null)?.dataset.highlight ?? "").includes(JSON.stringify(n)), net, { timeout: 30_000 });
+          await r.press("Escape");
+        },
+      },
+      {
+        caption: "Press N, and zoom in. Each track takes its net's name along it once the track can hold it",
+        run: async (r, d) => {
+          const { net } = netNameOf(d);
+          await r.page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+          await r.press("n");
+          await r.page.waitForFunction(() => document.querySelector<HTMLElement>(".canvas-wrap .net-labels")?.dataset.netLabelsMs !== undefined, null, { timeout: 60_000 });
+          const box = await r.page.locator(".canvas-wrap").boundingBox();
+          if (!box) throw new Error("the canvas is not on screen");
+          await r.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: r.pace.moveSteps });
+          const named = () =>
+            r.page.evaluate((n) => [...document.querySelectorAll<SVGTextElement>(".canvas-wrap .net-labels text")].filter((t) => t.dataset.net === n && t.dataset.kind === "track").length, net);
+          for (let i = 0; i < 12 && (await named()) === 0; i++) {
+            await r.page.mouse.wheel(0, -240);
+            await r.page.waitForTimeout(Math.max(300, r.pace.settle / 4));
+          }
+          if ((await named()) === 0) throw new Error(`no ${net} track carries its name`);
+        },
+      },
+    ],
+  },
 ];
+
+// netNameOf returns the net the see-net-names journey reads, and its last segment, which the copper
+// carries.
+function netNameOf(d: Design): { net: string; short: string } {
+  if (!d.netName) throw new Error(`${d.label} has no net to name`);
+  return { net: d.netName, short: d.netName.slice(d.netName.lastIndexOf("/") + 1) };
+}
 
 // lengthsOf returns what the design's lengths journey measures.
 function lengthsOf(d: Design): Lengths {

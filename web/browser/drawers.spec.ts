@@ -49,6 +49,30 @@ describe("the drawer buttons", () => {
     }, 90_000);
   }
 
+  // agni issue 2029: the buttons stand in rails down the page's edges, Sheets on the left beside the
+  // drawer it opens, and Checks and Review on the right. Each is taller than it is wide, its text
+  // turned, and an open drawer leaves its button in view.
+  it("stand in rails down the page's left and right edges", async () => {
+    await withPage(browser, async (page) => {
+      await open(page);
+      const at = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>(".dock-drawer-btn")].map((b) => {
+            const r = b.getBoundingClientRect();
+            return { id: b.dataset.panel, left: Math.round(r.left), right: Math.round(innerWidth - r.right), tall: r.height > r.width, visible: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b };
+          }),
+        );
+      const before = await at();
+      expect(before.map((b) => b.id)).toEqual(["overview", "checks", "review"]);
+      expect(before[0].left).toBeLessThan(4);
+      for (const b of before.slice(1)) expect(b.right).toBeLessThan(4);
+      for (const b of before) expect(b.tall, `${b.id} stands upright`).toBe(true);
+      await page.locator('.dock-drawer-btn[data-panel="checks"]').click();
+      await expect.poll(() => shown(page, "checks")).toBe(true);
+      expect((await at()).find((b) => b.id === "checks")?.visible, "the open drawer covers its button").toBe(true);
+    });
+  }, 90_000);
+
   // goapplib issue 148. A drawer left open came back open on the next page, and its scrim took
   // every click on the drawing.
   it("brings a drawer left open back closed after a reload, with its tab still in front", async () => {

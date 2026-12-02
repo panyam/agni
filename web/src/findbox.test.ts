@@ -77,4 +77,23 @@ describe("FindBox (agni issue 2035)", () => {
     expect(h.input.value).toBe("");
     expect(h.box.element.dataset.findCount).toBe("0");
   });
+
+  it("shows as a Find button until opened, and closes when left empty", () => {
+    const h = setup();
+    const opener = h.box.element.querySelector<HTMLButtonElement>(".find-open")!;
+    expect(h.box.element.dataset.open).toBe("false");
+    expect(opener.hidden).toBe(false);
+    expect(h.input.hidden).toBe(true);
+    opener.click();
+    expect(h.box.element.dataset.open).toBe("true");
+    expect(h.input.hidden).toBe(false);
+    expect(document.activeElement).toBe(h.input);
+    h.type("U1");
+    h.input.blur();
+    expect(h.box.element.dataset.open).toBe("true");
+    h.box.focus();
+    h.key("Escape");
+    expect(h.box.element.dataset.open).toBe("false");
+    expect(opener.hidden).toBe(false);
+  });
 });

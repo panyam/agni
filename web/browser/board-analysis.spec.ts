@@ -9,8 +9,8 @@
 //             keystroke to the list, and from Enter to the match lit on the board, on the server's
 //             page and again in the browser engine
 //   measure   a trace's width under the cursor (#2027) and a net's routed length, vias and skew in
-//             the Tables panel's Lengths source (#2028), each held to the board file, in both engines.
-//             The net names on the copper (#2029) wait on their ticket and say so.
+//             the Tables panel's Lengths source (#2028), each held to the board file, in both engines,
+//             and the found net's name drawn on its copper once N turns names on (#2029)
 //
 // `make exercise-board-analysis` walks Jetson, headed, and judges each time against its target. The
 // gate walks the cut once and judges nothing, so the walk itself cannot rot. The table goes to
@@ -24,7 +24,7 @@ import { join } from "node:path";
 import { launch } from "./browser.js";
 import { screenOf } from "./boardscreen.js";
 import { designs, freshPage, serve, timed, waitIdle, type DesignName, type Open } from "./boardopen.js";
-import { couldNotRun, exitCode, judgeTimed, loadNote, median, openDetail, stageMs, table, waitedOn, type Row } from "./exercise-report.js";
+import { couldNotRun, exitCode, judgeTimed, loadNote, median, openDetail, stageMs, table, type Row } from "./exercise-report.js";
 
 const chosen = (process.env.WALK_DESIGN ?? "cut") as DesignName;
 if (!(chosen in designs)) throw new Error(`WALK_DESIGN=${chosen} names no design; use one of ${Object.keys(designs).join(", ")}`);
@@ -236,6 +236,45 @@ async function measureLengths(page: Page, step = "measure a net's length and via
   };
 }
 
+// netNamesOnCopper frames SEARCH's net with the find box, turns net names on with N, and zooms in about
+// the middle of the view until a track of that net carries its name (agni issue 2029). The time from N
+// to the first names drawn, which loads the board's features, is shown and not judged.
+async function netNamesOnCopper(page: Page, step = "net names on the copper"): Promise<Row> {
+  const s = SEARCH[chosen];
+  const found = await findOnce(page, s.netQuery, () => [s.net]);
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  const t0 = Date.now();
+  await page.keyboard.press("n");
+  await page.waitForFunction(() => document.querySelector<HTMLElement>(".canvas-wrap .net-labels")?.dataset.netLabelsMs !== undefined, null, { timeout: 60_000 });
+  const loadMs = Date.now() - t0;
+  const box = (await page.locator(".canvas-wrap").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const named = () =>
+    page.evaluate((net) => [...document.querySelectorAll<SVGTextElement>(".canvas-wrap .net-labels text")].filter((t) => t.dataset.net === net && t.dataset.kind === "track").length, s.net);
+  let wheels = 0;
+  let tracks = await named();
+  while (tracks === 0 && wheels < 12) {
+    await page.mouse.wheel(0, -240);
+    await page.waitForTimeout(300);
+    wheels++;
+    tracks = await named();
+  }
+  const drawn = await page.locator(".canvas-wrap .net-labels").getAttribute("data-net-labels");
+  const placeMs = await page.locator(".canvas-wrap .net-labels").getAttribute("data-net-labels-ms");
+  await page.keyboard.press("n");
+  const ok = found.ok && tracks > 0;
+  return {
+    step,
+    design: chosen,
+    status: ok ? "ok" : "fail",
+    ms: loadMs,
+    detail: ok
+      ? `${tracks} ${s.net} track names among ${drawn} after ${wheels} zoom steps; names in ${loadMs} ms, placed in ${placeMs} ms, not judged`
+      : `${found.ok ? "" : "the find box did not frame the net; "}no ${s.net} track carried its name after ${wheels} zoom steps, ${drawn} names drawn`,
+  };
+}
+
 function findRow(step: string, f: Found): Row {
   const busy = loadNote(f.loads);
   const slow = f.listMs > LIST_MS || f.goMs > GO_MS;
@@ -273,6 +312,7 @@ it(
           rows.push(findRow("find a pattern", await findOnce(a.page, s.pattern, (shown) => shown, s.patternAtLeast)));
           rows.push(await measureTrace(a.page));
           rows.push(await measureLengths(a.page));
+          rows.push(await netNamesOnCopper(a.page));
         }
         const c = await freshPage(browser);
         contexts.push(c.context);
@@ -287,6 +327,7 @@ it(
           rows.push(findRow("find a pattern (wasm)", await findOnce(c.page, s.pattern, (shown) => shown, s.patternAtLeast)));
           rows.push(await measureTrace(c.page, "measure a trace's width (wasm)"));
           rows.push(await measureLengths(c.page, "measure a net's length and vias (wasm)"));
+          rows.push(await netNamesOnCopper(c.page, "net names on the copper (wasm)"));
         }
         server.assertAlive();
       } finally {
@@ -312,11 +353,7 @@ it(
         detail: `${judge}${all}${openDetail(nearest.lines, nearest.drawnMs)}${extra}; load average ${load}`,
       };
     });
-    // The steps still to build wait on their tickets. The PR that lands one replaces its row here
-    // with the real reading.
-    const waiting = (step: string, ticket: string, what: string): Row => ({ step, design: chosen, ...waitedOn(false, [ticket], what) });
-    const measureRows: Row[] = [waiting("net names on the copper", "#2029", "a USBC4_D+ track should carry its name")];
-    const all = [...openRows, ...rows, ...measureRows];
+    const all = [...openRows, ...rows];
     const report = `## Board analysis, ${design.about}\n\n${table(all)}\n`;
     console.log(`\n${report}`);
     const out = process.env.EXERCISE_OUT;
@@ -329,7 +366,7 @@ it(
     // agni.wasm download, and each find listed what it typed.
     expect(openRows.filter((r) => r.detail.includes("no timed requests")).map((r) => r.step)).toEqual([]);
     expect(openRows.filter((r) => r.step.includes("wasm, cold") && !r.detail.includes("agni.wasm fetched")).map((r) => r.step)).toEqual([]);
-    expect(rows).toHaveLength(10);
+    expect(rows).toHaveLength(12);
     expect(couldNotRun(all)).toBe("");
     expect(exitCode(all)).toBe(0);
   },

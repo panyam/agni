@@ -10,8 +10,14 @@ The capacitor sits on the bottom of the board, so the board view turns over to s
 ## Open the board beside the schematic
 
 Open the design in the viewer with `agni open <design>` or from the server's file browser. The
-canvas shows a schematic sheet. In the Sheets panel, open the Board tile beside the canvas. The board
-now sits in a view of its own, and you can dock or float it anywhere.
+canvas shows a schematic sheet. Press **Sheets** on the rail down the page's left edge, and open the
+Board tile beside the canvas. The board now sits in a view of its own, and you can dock or float it
+anywhere. **Checks** and **Review** stand on the rail down the right edge, beside the drawer each
+opens.
+
+To jump to a part, a net or a pin by name, press **Find** under the canvas's bar, or press **/**.
+Type part of the name, and Enter goes to the first match. A pattern such as `RGMII*TXD*` lights every
+match. The box folds back into its button once you leave it empty.
 
 A click on a part, a pin or a net in either view selects it in both. The other view opens a sheet
 that draws it and centres on it. A view whose link is `off` lights the selection where it is and
@@ -82,6 +88,23 @@ The **mm** button switches to mils. **Escape** puts the tool away, and while it 
 measures and selects nothing. It works in WebGL and in SVG, on the canvas and in each board view,
 and it stops while the Stack view shows. `make try JOURNEY=measure-a-board` plays it (agni issue
 133).
+
+## See net names on the copper
+
+Say you zoom into a dense corner of the board and want to know which net each track carries. Press
+**Nets** in the board view's bar, or press **N**. Each track then carries its net's name along it,
+turned so it never reads upside down. A pad or a via carries the name at its centre, and a pour
+carries a few names spread across its copper (agni issue 2029).
+
+A name shows only where its copper can hold it. Zoomed out, a thin track carries nothing. As you zoom
+in, the wider tracks take their names first, then the thinner ones and the pads. A name that would
+cover another one stays off, and one net's names keep apart along a long track. A net named in a
+hierarchy, such as `/USB Hub/USBC4_D+`, carries its last part, `USBC4_D+`, as KiCad's board editor
+shows it. A subscript or an overbar in the name draws as one.
+
+The copper on a layer you hide carries no names. The canvas and every board view beside it follow one
+**Nets** setting, and the page keeps it for the design when you reload. The names draw in WebGL and in
+SVG, and they stay off while the Stack view shows.
 
 ## Measure a net's length
 
@@ -192,6 +215,9 @@ draws beside the schematic.
 | `]` | Step forward to the next selection |
 | `,` | Open the previous sheet that draws the selection |
 | `.` | Open the next sheet that draws the selection |
+| `/` | Open the find box |
+| `M` | Turn the measuring tool on or off, on a board |
+| `N` | Draw net names on the board's copper, or stop |
 | Escape | Clear the selection |
 
 None of these keys does anything while you are typing in a text field, such as the query box. A key
