@@ -14,16 +14,20 @@ Last pruned 2026-12-02, at `13e548a1`.
 ## At a glance
 
 **Mission #2032 is active** (2026-12-01), to find anything on a board by typing and measure it, as
-fast as the board's own tool, at 13 of 19. Its exercise, `make exercise-board-analysis WAIT_IDLE=1`,
-last ran headed on 2026-12-02 at `c1689311`, and every step passed in both engines under target.
-Time it headed: a headless run draws WebGL in software and reads the open steps three to four times
-slower (#2053). Net lengths (PR 2060), net names (PR 2064), a supplied stackup (PR 2063) and the
-find box's gap matching (PR 2072) closed #2028, #2029, #2030 and #2052. PR 2070 shows each board
-layer's size from the catalog, the first half of #2038. Its second half has each reader mark its
-documentation layers. PR 2081 closed #2040 and #2078: each page compiles `agni.wasm` once, the jobs
-worker starts after the first draw, and `agni serve` sends remote browsers a 9.5 MB brotli copy and
-loopback the plain file. #2080 holds the rest of the start, one engine per visit and a board page
-that draws before the schematic's geometry.
+fast as the board's own tool, at 17 of 22. Its exercise, `make exercise-board-analysis WAIT_IDLE=1`,
+last ran on 2026-12-02 at `1edef9fd`, and every step passed in both engines. Time it headed: a
+headless run draws WebGL in software and reads the open steps three to four times slower (#2053).
+Net lengths (PR 2060), net names (PR 2064), a supplied stackup (PR 2063) and the find box's gap
+matching (PRs 2072, 2075) closed #2028, #2029, #2030, #2052 and #2074. Gap matches list only when
+no name holds the query, so `J14` lists 106 rows on Jetson. PR 2070 shows each board layer's size.
+#2038 closed without its second half, since only KiCad's small user layers reach a first draw.
+Drawing the other formats' documentation layers moved to #2079 on #1710. #144 went to P3 and
+waiting, off the mission, since a KiCad board cannot name two nets alike. PR 2081 closed #2040
+and #2078: each page compiles `agni.wasm` once, the jobs worker starts after the first draw, and
+`agni serve` sends remote browsers a 9.5 MB brotli copy. #2080 holds the rest of the start. PR 2082
+pools earcut's nodes, so a pack of Jetson's ODB++ export allocates 394,000 times, not 931,000.
+#2066 keeps earcut's share, still about 67%, and the In2.Cu +3V3 cell that 41 overlapping holes
+leave uncut. #2045, #2051, #2061 and #2068 are in progress in other sessions.
 Mission #2033 (onboarding) closed with PR 2073, and PR 2077 closed its follow-ups #2071 and #2076.
 An import now brings its project as a pack, a push marks an imported design, and the chart and
 bundle run connect-only. PR 2069 closed #2031, so a `postgres://` store signs in with an Entra ID
