@@ -54,6 +54,9 @@ type Rgba = [number, number, number, number];
 // hidden layers wait untouched while it lasts, so leaving the stack view finds them as they were.
 interface StackState {
   view: BoardStackView;
+  // rows are the board's layer rows the stack was laid out from, for redrawing it over a sheet that
+  // gained a layer.
+  rows: BoardLayerRow[];
   layout: StackLayout;
   depths: GroupDepths;
   camera: StackCamera;
@@ -185,12 +188,14 @@ export class CanvasComponent extends BaseComponent {
 
   // showSheet renders a packed sheet delivered by the design API (GetSheet). Safe to call
   // repeatedly to switch sheets.
-  showSheet(sheet: PackedSheet): void {
+  // keepStack keeps a stack view open across the redraw (agni issue 2016). The viewer passes it when
+  // it draws the same board again with a layer it fetched since, so the sheet keeps its origin.
+  showSheet(sheet: PackedSheet, opts: { keepStack?: boolean } = {}): void {
     if (!this.gl) return;
     const t = performance.now();
     const decoded = toRenderable(sheet);
     this.stages = { renderableMs: performance.now() - t };
-    this.draw(decoded);
+    this.draw(decoded, opts.keepStack ?? false);
   }
   // pendingText is the sheet whose labels and images wait for its first frame (agni issue 1503).
   private pendingText: DecodedSheet | null = null;
@@ -362,6 +367,7 @@ export class CanvasComponent extends BaseComponent {
     const centre = { x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 };
     this.stack = {
       view,
+      rows,
       layout,
       depths,
       camera: new StackCamera({ ...centre, z: 0 }, width),
@@ -745,11 +751,13 @@ export class CanvasComponent extends BaseComponent {
     this.camera?.fit(canvas.width, canvas.height);
   }
 
-  private draw(sheet: DecodedSheet): void {
+  private draw(sheet: DecodedSheet, keepStack = false): void {
     const gl = this.gl!;
     const canvas = this.rootElement as HTMLCanvasElement;
-    // A new sheet's groups and origin are its own, so a stack view of the old one ends.
-    if (this.stack) this.leaveStack();
+    // A new sheet's groups and origin are its own, so a stack view of the old one ends. The same
+    // board drawn with more layers keeps it, and the stack takes the new sheet's groups below.
+    const kept = keepStack ? this.stack : null;
+    if (this.stack && !kept) this.leaveStack();
     this.sheet = sheet;
     this.picks = undefined;
     const built = performance.now();
@@ -779,6 +787,11 @@ export class CanvasComponent extends BaseComponent {
     this.pendingText = sheet;
     this.applyHighlights(); // highlights chosen before this sheet was (re)drawn are reapplied
     lap("highlightsMs");
+    if (kept) {
+      kept.groups = new Set(sheet.primitives.map((p) => p.group));
+      kept.candidates = probeCandidates(sheet, kept.rows);
+      this.applyLook(kept, sheet, this.renderer);
+    }
     this.resize();
     this.camera.fit(canvas.width, canvas.height);
     this.marked = false;
@@ -790,6 +803,8 @@ export class CanvasComponent extends BaseComponent {
       buildMs: performance.now() - built,
     });
     this.setReadout(`sheet ${sheet.sheetId} — ${sheet.primitives.length} primitives, ${sheet.vertices.length / 2} vertices`);
+    // A kept stack view draws no flat frame, which is where the text goes in, so it goes in now.
+    if (kept) this.fillText(null);
     this.start();
   }
 

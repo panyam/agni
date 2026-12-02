@@ -17,8 +17,9 @@ import (
 // added each row's thickness and the board's stack (agni 1603). Version 5 added the stack's drill
 // spans, outline and colours (agni 1593).
 // Version 6 added each body's class and colour, and the board look (agni 1653). Version 7 kept a
-// board's layers one at a time, with their runs (agni 2010).
-const packedBoardVersion = "7"
+// board's layers one at a time, with their runs (agni 2010). Version 8 marked the rows a viewer
+// opens hidden, and kept every layer's chunk in one entry (agni issue 2016).
+const packedBoardVersion = "8"
 
 var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.GetSheetResponse{} }}
 
@@ -63,54 +64,50 @@ func (s *DesignViewService) packedBoardRows(ctx context.Context, snap Snap) (*we
 	})
 }
 
-// packedBoardLayers answers GetSheet for the board's named layers, one chunk each (agni issue 2010).
-// Each layer is kept on its own, so a later request for any mix of layers packs only the ones never
-// asked for. A layer with nothing to draw is kept as an empty answer and left out.
-func (s *DesignViewService) packedBoardLayers(ctx context.Context, snap Snap, layers []string) ([]*geom.PackedSheet, error) {
-	var out []*geom.PackedSheet
-	seen := map[string]bool{}
-	// packed holds the chunks of one pass over the board. The first layer the cache misses packs
-	// every layer asked for in that pass, and a later miss takes its chunk from it, so a cold open
-	// walks the board once rather than once per layer. A later build reads the first layer's kept
-	// entry, which records the board and netlist that entry read, without copying the board again.
-	var packed map[string]*geom.PackedSheet
-	first := ""
-	var build func(layer string) func(context.Context) (any, error)
-	build = func(layer string) func(context.Context) (any, error) {
-		return func(ctx context.Context) (any, error) {
-			if packed != nil && first != layer {
-				if _, err := s.keptBoardAnswer(ctx, snap, "packedlayer", first, build(first)); err != nil {
-					return nil, err
-				}
-			} else {
-				b, err := s.boardFor(ctx, snap)
-				if err != nil {
-					return nil, err
-				}
-				packed, first = map[string]*geom.PackedSheet{}, layer
-				for _, c := range render.PackBoardLayers(b, layers, render.WithStyle(s.styleOrDefault()), s.boardNetIDs(ctx, snap)) {
-					packed[c.GetLayer()] = c
-				}
-			}
-			c := packed[layer]
-			if c == nil {
-				return &webapi.GetSheetResponse{}, nil
-			}
-			return &webapi.GetSheetResponse{Content: &webapi.GetSheetResponse_Packed{Packed: c}}, nil
-		}
+// packedBoardFirst answers GetSheet's first_layers for the board: its rows, its stack and the chunks
+// the viewer shows first, in one answer (agni issue 2016). It saves the viewer a round trip between
+// asking for the rows and asking for the chunks they show. render.FirstChunks picks the chunks.
+func (s *DesignViewService) packedBoardFirst(ctx context.Context, snap Snap, first *webapi.FirstLayers) (*webapi.GetSheetResponse, error) {
+	rows, err := s.packedBoardRows(ctx, snap)
+	if err != nil {
+		return nil, err
 	}
-	for _, layer := range layers {
-		if seen[layer] {
-			continue
-		}
-		seen[layer] = true
-		resp, err := s.keptBoardAnswer(ctx, snap, "packedlayer", layer, build(layer))
+	chunks, err := s.packedBoardLayers(ctx, snap, render.FirstChunks(rows.GetBoardLayers(), first.GetChosen(), first.GetHidden()))
+	if err != nil {
+		return nil, err
+	}
+	return &webapi.GetSheetResponse{BoardLayers: rows.GetBoardLayers(), BoardStack: rows.GetBoardStack(), LayerSheets: chunks}, nil
+}
+
+// packedBoardLayers answers GetSheet for the board's named layers, one chunk each (agni issue 2010).
+// The first request packs every layer of the board in one pass and keeps the chunks as one entry, so
+// a later request for any mix of layers packs nothing. One entry matters because the design cache
+// keeps a count of entries, and an entry per layer pushed a design's drawing and model out of it on a
+// board with dozens of layers (agni issue 2016). A layer with nothing to draw is left out.
+func (s *DesignViewService) packedBoardLayers(ctx context.Context, snap Snap, layers []string) ([]*geom.PackedSheet, error) {
+	all, err := s.keptBoardAnswer(ctx, snap, "packedlayers", "", func(ctx context.Context) (any, error) {
+		b, err := s.boardFor(ctx, snap)
 		if err != nil {
 			return nil, err
 		}
-		if p := resp.GetPacked(); p != nil {
-			out = append(out, p)
+		style := render.WithStyle(s.styleOrDefault())
+		every := render.FirstChunks(render.BoardLayers(b, style), true, nil)
+		return &webapi.GetSheetResponse{LayerSheets: render.PackBoardLayers(b, every, style, s.boardNetIDs(ctx, snap))}, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	byLayer := map[string]*geom.PackedSheet{}
+	for _, c := range all.GetLayerSheets() {
+		byLayer[c.GetLayer()] = c
+	}
+	var out []*geom.PackedSheet
+	seen := map[string]bool{}
+	for _, layer := range layers {
+		if c := byLayer[layer]; c != nil && !seen[layer] {
+			out = append(out, c)
 		}
+		seen[layer] = true
 	}
 	return out, nil
 }

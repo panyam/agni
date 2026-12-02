@@ -378,6 +378,23 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int HIDDEN_BY_DEFAULT_FIELD_NUMBER = 8;
+  private boolean hiddenByDefault_ = false;
+  /**
+   * <pre>
+   * hidden_by_default says a viewer opens the board with this row hidden until the reader chooses
+   * which rows to show (agni issue 2016). Today it marks the fab rows, whose text covers the copper
+   * on a dense board (agni 1486).
+   * </pre>
+   *
+   * <code>bool hidden_by_default = 8 [json_name = "hiddenByDefault"];</code>
+   * @return The hiddenByDefault.
+   */
+  @java.lang.Override
+  public boolean getHiddenByDefault() {
+    return hiddenByDefault_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -418,6 +435,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(thickness_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 7, thickness_);
     }
+    if (hiddenByDefault_ != false) {
+      output.writeBool(8, hiddenByDefault_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -453,6 +473,10 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(thickness_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(7, thickness_);
+    }
+    if (hiddenByDefault_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(8, hiddenByDefault_);
     }
     return size;
   }
@@ -492,6 +516,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getGroupsList())) return false;
     if (!getThickness()
         .equals(other.getThickness())) return false;
+    if (getHiddenByDefault()
+        != other.getHiddenByDefault()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -519,6 +545,9 @@ private static final long serialVersionUID = 0L;
     }
     hash = (37 * hash) + THICKNESS_FIELD_NUMBER;
     hash = (53 * hash) + getThickness().hashCode();
+    hash = (37 * hash) + HIDDEN_BY_DEFAULT_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getHiddenByDefault());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -670,6 +699,7 @@ private static final long serialVersionUID = 0L;
       svgSelector_ = "";
       groups_ = emptyIntList();
       thickness_ = "";
+      hiddenByDefault_ = false;
       return this;
     }
 
@@ -725,6 +755,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000040) != 0)) {
         result.thickness_ = thickness_;
       }
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        result.hiddenByDefault_ = hiddenByDefault_;
+      }
     }
 
     @java.lang.Override
@@ -779,6 +812,9 @@ private static final long serialVersionUID = 0L;
         thickness_ = other.thickness_;
         bitField0_ |= 0x00000040;
         onChanged();
+      }
+      if (other.getHiddenByDefault() != false) {
+        setHiddenByDefault(other.getHiddenByDefault());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -850,6 +886,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000040;
               break;
             } // case 58
+            case 64: {
+              hiddenByDefault_ = input.readBool();
+              bitField0_ |= 0x00000080;
+              break;
+            } // case 64
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1494,6 +1535,56 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       thickness_ = value;
       bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+
+    private boolean hiddenByDefault_ ;
+    /**
+     * <pre>
+     * hidden_by_default says a viewer opens the board with this row hidden until the reader chooses
+     * which rows to show (agni issue 2016). Today it marks the fab rows, whose text covers the copper
+     * on a dense board (agni 1486).
+     * </pre>
+     *
+     * <code>bool hidden_by_default = 8 [json_name = "hiddenByDefault"];</code>
+     * @return The hiddenByDefault.
+     */
+    @java.lang.Override
+    public boolean getHiddenByDefault() {
+      return hiddenByDefault_;
+    }
+    /**
+     * <pre>
+     * hidden_by_default says a viewer opens the board with this row hidden until the reader chooses
+     * which rows to show (agni issue 2016). Today it marks the fab rows, whose text covers the copper
+     * on a dense board (agni 1486).
+     * </pre>
+     *
+     * <code>bool hidden_by_default = 8 [json_name = "hiddenByDefault"];</code>
+     * @param value The hiddenByDefault to set.
+     * @return This builder for chaining.
+     */
+    public Builder setHiddenByDefault(boolean value) {
+
+      hiddenByDefault_ = value;
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * hidden_by_default says a viewer opens the board with this row hidden until the reader chooses
+     * which rows to show (agni issue 2016). Today it marks the fab rows, whose text covers the copper
+     * on a dense board (agni 1486).
+     * </pre>
+     *
+     * <code>bool hidden_by_default = 8 [json_name = "hiddenByDefault"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearHiddenByDefault() {
+      bitField0_ = (bitField0_ & ~0x00000080);
+      hiddenByDefault_ = false;
       onChanged();
       return this;
     }

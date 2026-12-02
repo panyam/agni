@@ -3,6 +3,7 @@ package wasmengine
 import (
 	"context"
 	"net/http/httptest"
+	"slices"
 	"testing"
 
 	"connectrpc.com/connect"
@@ -49,9 +50,9 @@ func boardLayers(t *testing.T, srv *httptest.Server, snap string, layers ...stri
 }
 
 // layers_only answers the rows and stack with no geometry. A request naming layers answers one
-// chunk per layer and no rows, keeps each layer on its own, and a later request packs only the
-// layer it never asked for.
-func TestABoardsLayersAreKeptOneAtATime(t *testing.T) {
+// chunk per layer and no rows. The first packs every layer at once and keeps them together (agni
+// issue 2016), so a later request for a layer never asked for packs nothing.
+func TestABoardsLayersAreKeptTogether(t *testing.T) {
 	srv := serving(t, gatewayEngine(t, nil, "", nil))
 	snap := snapAt(t, srv)
 	c := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL)
@@ -72,8 +73,8 @@ func TestABoardsLayersAreKeptOneAtATime(t *testing.T) {
 		t.Fatalf("the board has %d rows of its own, want two to ask for apart", len(copper))
 	}
 	first, rt := boardLayers(t, srv, snap, copper[0], "Edge")
-	if got := sources(rt, "packedlayer"); got["built"] != 2 {
-		t.Fatalf("the first two layers came from %v, want both built", got)
+	if got := sources(rt, "packedlayers"); got["built"] != 1 {
+		t.Fatalf("the first two layers came from %v, want the board's layers built once", got)
 	}
 	if len(first.GetLayerSheets()) != 2 || first.GetPacked() != nil || len(first.GetBoardLayers()) != 0 {
 		t.Fatalf("asked for two layers, got %d chunks, packed %v and %d rows", len(first.GetLayerSheets()), first.GetPacked() != nil, len(first.GetBoardLayers()))
@@ -83,9 +84,12 @@ func TestABoardsLayersAreKeptOneAtATime(t *testing.T) {
 			t.Errorf("chunk %d is %q with %d runs, want %q with runs", i, got, len(first.GetLayerSheets()[i].GetRuns()), want)
 		}
 	}
-	_, rt = boardLayers(t, srv, snap, copper[0], copper[1])
-	if got := sources(rt, "packedlayer"); got["memory"] != 1 || got["built"] != 1 {
-		t.Errorf("a kept layer and a new one came from %v, want one from memory and one built", got)
+	second, rt := boardLayers(t, srv, snap, copper[0], copper[1])
+	if got := sources(rt, "packedlayers"); got["memory"] != 1 || got["built"] != 0 {
+		t.Errorf("a kept layer and a new one came from %v, want the kept layers from memory", got)
+	}
+	if len(second.GetLayerSheets()) != 2 || second.GetLayerSheets()[1].GetLayer() != copper[1] {
+		t.Errorf("the second request answered %d chunks, want %s's among two", len(second.GetLayerSheets()), copper[1])
 	}
 }
 
@@ -118,8 +122,8 @@ func TestASecondBoardHighlightDoesNotPackAgain(t *testing.T) {
 	}
 }
 
-// A kept layer goes stale with its board, the layers built from another layer's pass included. A
-// worker over the same store, with the board's file edited, packs every layer again.
+// The kept layers go stale with their board. A worker over the same store restores them, and with
+// the board's file edited it packs them again.
 func TestAnEditedBoardPacksItsLayersAgain(t *testing.T) {
 	store := &wasmhost.MemCache{}
 	first := serving(t, gatewayEngine(t, store, "v1", withSums))
@@ -133,18 +137,114 @@ func TestAnEditedBoardPacksItsLayersAgain(t *testing.T) {
 	if len(layers) < 3 {
 		t.Fatalf("the board has %d layers to ask for, want several", len(layers))
 	}
-	if _, rt := boardLayers(t, first, snap, layers...); sources(rt, "packedlayer")["built"] != len(layers) {
-		t.Fatalf("the first layers came from %v, want all built", sources(rt, "packedlayer"))
+	if _, rt := boardLayers(t, first, snap, layers...); sources(rt, "packedlayers")["built"] != 1 {
+		t.Fatalf("the first layers came from %v, want them built", sources(rt, "packedlayers"))
 	}
 	same := serving(t, gatewayEngine(t, store, "v1", withSums))
-	if _, rt := boardLayers(t, same, snapAt(t, same), layers...); sources(rt, "packedlayer")["store"] != len(layers) {
-		t.Errorf("an unchanged board's layers came from %v, want all from the store", sources(rt, "packedlayer"))
+	if _, rt := boardLayers(t, same, snapAt(t, same), layers...); sources(rt, "packedlayers")["store"] != 1 {
+		t.Errorf("an unchanged board's layers came from %v, want the store", sources(rt, "packedlayers"))
 	}
 	edited := serving(t, gatewayEngine(t, store, "v1", func(f map[string][]byte) {
 		f[gatewayBoard] = append(append([]byte{}, f[gatewayBoard]...), '\n')
 		withSums(f)
 	}))
-	if _, rt := boardLayers(t, edited, snapAt(t, edited), layers...); sources(rt, "packedlayer")["built"] != len(layers) {
-		t.Errorf("an edited board's layers came from %v, want all built", sources(rt, "packedlayer"))
+	if _, rt := boardLayers(t, edited, snapAt(t, edited), layers...); sources(rt, "packedlayers")["built"] != 1 {
+		t.Errorf("an edited board's layers came from %v, want them built", sources(rt, "packedlayers"))
+	}
+}
+
+// first_layers answers the rows, the stack and the shown chunks in one answer (agni issue 2016), so
+// a viewer opening a board makes one request. A layer the choice hides is not packed.
+func TestFirstLayersAnswerRowsAndShownChunksAtOnce(t *testing.T) {
+	srv := serving(t, gatewayEngine(t, nil, "", nil))
+	snap := snapAt(t, srv)
+	c := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL)
+	first := func(f *webapi.FirstLayers) (*webapi.GetSheetResponse, *webapi.RequestTiming) {
+		return timed(t, c.GetSheet, &webapi.GetSheetRequest{Snapshot: snap, Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED, FirstLayers: f})
+	}
+	resp, _ := first(&webapi.FirstLayers{})
+	if len(resp.GetBoardLayers()) == 0 || resp.GetPacked() != nil || len(resp.GetLayerSheets()) == 0 {
+		t.Fatalf("first_layers answered %d rows, packed %v and %d chunks, want rows and chunks", len(resp.GetBoardLayers()), resp.GetPacked() != nil, len(resp.GetLayerSheets()))
+	}
+	// own lists the rows that hold their own chunk and draw something.
+	var own []string
+	for _, r := range resp.GetBoardLayers() {
+		switch r.GetKind() {
+		case "pours", "zones", "edge":
+		default:
+			own = append(own, r.GetName())
+		}
+	}
+	if len(own) < 2 {
+		t.Fatalf("the board has %d rows of its own, want two", len(own))
+	}
+	got := map[string]bool{}
+	for _, s := range resp.GetLayerSheets() {
+		got[s.GetLayer()] = true
+	}
+	byDefault := 0
+	for _, r := range resp.GetBoardLayers() {
+		if r.GetHiddenByDefault() {
+			byDefault++
+		}
+	}
+	if byDefault == 0 {
+		t.Fatal("no row is hidden by default, so the default answer proves nothing")
+	}
+	for _, r := range resp.GetBoardLayers() {
+		if l := r.GetName(); slices.Contains(own, l) && !r.GetHiddenByDefault() && !got[l] {
+			t.Errorf("the default answer has no %s chunk, from %v", l, got)
+		}
+		if r.GetHiddenByDefault() && got[r.GetName()] {
+			t.Errorf("the default answer sent %s, which opens hidden", r.GetName())
+		}
+	}
+	// A choice that hides a row the default showed, and shows the rows the default hid, packs nothing,
+	// since the first answer packed every layer.
+	var shown, hiddenFirst []string
+	for _, r := range resp.GetBoardLayers() {
+		if !slices.Contains(own, r.GetName()) {
+			continue
+		}
+		if r.GetHiddenByDefault() {
+			hiddenFirst = append(hiddenFirst, r.GetName())
+		} else {
+			shown = append(shown, r.GetName())
+		}
+	}
+	drop := shown[len(shown)-1]
+	resp, rt := first(&webapi.FirstLayers{Chosen: true, Hidden: []string{drop}})
+	for _, s := range resp.GetLayerSheets() {
+		if s.GetLayer() == drop {
+			t.Errorf("a choice hiding %s still sent its chunk", drop)
+		}
+	}
+	if got := sources(rt, "packedlayers"); got["memory"] != 1 || got["built"] != 0 {
+		t.Errorf("the second open's chunks came from %v, want memory", got)
+	}
+	for _, l := range hiddenFirst {
+		if !slices.ContainsFunc(resp.GetLayerSheets(), func(c *geom.PackedSheet) bool { return c.GetLayer() == l }) {
+			t.Errorf("the second open shows %s and sent no chunk for it", l)
+		}
+	}
+}
+
+// A board's chunks take one place in the design cache, whatever the number of layers (agni issue
+// 2016). The cache keeps a count of entries, and an entry per layer pushed the drawing out of it, so a
+// reload read the schematic's geometry again.
+func TestABoardsLayersLeaveTheDrawingInTheCache(t *testing.T) {
+	srv := serving(t, gatewayEngine(t, nil, "", nil))
+	snap := snapAt(t, srv)
+	c := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL)
+	timed(t, c.GetSummary, &webapi.GetSummaryRequest{Snapshot: snap})
+	resp, _ := timed(t, c.GetSheet, &webapi.GetSheetRequest{Snapshot: snap, Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED, FirstLayers: &webapi.FirstLayers{}})
+	var every []string
+	for _, r := range resp.GetBoardLayers() {
+		every = append(every, r.GetName())
+	}
+	boardLayers(t, srv, snap, every...)
+	_, rt := timed(t, c.GetSummary, &webapi.GetSummaryRequest{Snapshot: snap})
+	if got := sources(rt, "geometry"); got["memory"] == 0 || got["built"] != 0 {
+		t.Errorf("the drawing came from %v after the board's layers, want memory", got)
 	}
 }

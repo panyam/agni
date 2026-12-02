@@ -22,7 +22,7 @@ import type { SheetsView } from "./sheets.js";
 import type { ControlsView } from "./controls.js";
 import type { BoardLayerRow, BoardStackView } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { type LayerPreset, type LayerStore, defaultHidden, presetHidden, soloHidden, toggled } from "./boardlayers.js";
-import { OTHER_CHUNK, boardOrigin, mergeBoardChunks, layeredBoardAsked, type Origin } from "./boardchunks.js";
+import { OTHER_CHUNK, boardOrigin, mergeBoardChunks, type Origin } from "./boardchunks.js";
 import { type SubjectRef, type ViewerLocation, againstTarget, bindsFromLink, emptyLocation, subjectFromParam, subjectParam } from "./router.js";
 import { DocumentStore, messageOf } from "./document.js";
 import { type FindingItem, type FindingsState, type FindingsView, type SheetBadge, type VerdictItem, subjectsToSpecs, findingSpec, entitySpecs, focusStack, selectionFromFinding, contextFromWire, outcomeWord, verdictProofStack } from "./findings.js";
@@ -120,7 +120,9 @@ export interface RenderView {
 // SheetCanvas is what the presenter hands a packed sheet and its highlight to. The page backs it with
 // the canvas's SheetSurface (sheetsurface.ts), so the canvas draws as every sheet view draws.
 export interface SheetCanvas {
-  showSheet(sheet: PackedSheet): void;
+  // showSheet draws sheet in place of the one drawn. keepStack keeps a stack view of the board open
+  // across the redraw, for the same board drawn again with more of its layers (agni issue 2016).
+  showSheet(sheet: PackedSheet, opts?: { keepStack?: boolean }): void;
   setHighlights(specs: HighlightSpec[]): void;
 }
 
@@ -860,9 +862,17 @@ export class ViewerPresenter {
     }
     if (this.boardChunks !== chunks || this.currentSheet !== "board") return;
     const view = this.render.getView("webgl");
-    this.canvas.showSheet(this.mergedBoard());
+    this.canvas.showSheet(this.mergedBoard(), { keepStack: true });
     if (view != null) this.render.setView("webgl", view);
     this.render.setBoardLayers(this.boardRows, this.hiddenLayers);
+  }
+
+  // firstLayerChoice is the layer choice the viewer opens the board with: the hidden rows it holds for
+  // this design, or the design's kept choice, or none, which leaves the server's default.
+  private firstLayerChoice(): { chosen: boolean; hidden: string[] } {
+    if (this.layersFor === `${this.doc.mount}/${this.doc.path}`) return { chosen: true, hidden: [...this.hiddenLayers] };
+    const kept = this.layerStore?.load(this.doc.mount, this.doc.path) ?? null;
+    return kept ? { chosen: true, hidden: [...kept] } : { chosen: false, hidden: [] };
   }
 
   // adoptBoardRows takes a board's rows from its sheet and loads the design's kept choice the first
@@ -2353,16 +2363,18 @@ export class ViewerPresenter {
     const snapshot = await this.drawn();
     this.boardChunks = null;
     let resp: Pick<Awaited<ReturnType<DesignClient["getSheet"]>>, "content" | "boardLayers" | "boardStack">;
-    if (sheetId === "board" && format === SheetFormat.PACKED && layeredBoardAsked()) {
-      // Under ?layers=on a board in WebGL comes a layer at a time (agni issue 2010). Its rows come
-      // first, so the view's hidden layers are known, then the layers it shows.
-      const rows = await this.client.getSheet({ snapshot, sheet: sheetId, layout: this.currentLayout, format, symbols, layersOnly: true });
-      this.adoptBoardRows(rows.boardLayers);
-      this.boardChunks = { snapshot, sheets: new Map(), asked: new Set(), origin: null };
-      await this.fetchBoardLayers(this.layersToFetch());
+    if (sheetId === "board" && format === SheetFormat.PACKED) {
+      // A board in WebGL comes a layer at a time (agni issues 2010 and 2016). One answer holds its
+      // rows and the layers the view shows first, as render.FirstChunks picks them. layersToFetch
+      // follows the same rule, so it names those layers as asked and fetches any the answer lacks.
+      const first = await this.client.getSheet({ snapshot, sheet: sheetId, layout: this.currentLayout, format, symbols, firstLayers: this.firstLayerChoice() });
+      this.adoptBoardRows(first.boardLayers);
+      const shown = new Map((first.layerSheets ?? []).map((c) => [c.layer, c]));
+      this.boardChunks = { snapshot, sheets: shown, asked: new Set(), origin: null };
+      for (const n of this.layersToFetch()) this.boardChunks.asked.add(n);
       this.canvas.showSheet(this.mergedBoard());
       this.render.showWebgl();
-      resp = rows;
+      resp = first;
     } else {
       resp = await this.client.getSheet({ snapshot, sheet: sheetId, layout: this.currentLayout, format, symbols });
       switch (resp.content.case) {

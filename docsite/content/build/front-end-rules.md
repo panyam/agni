@@ -79,7 +79,12 @@ Say a front end opens a dense board with its documentation layers hidden. Packin
 layers costs most of the board's bytes, and the reader may never show them. So the board sheet can
 come a layer at a time (agni issue 2010).
 
-1. `GetSheet` with `layers_only` answers the board's rows and stack, with no geometry.
+1. `GetSheet` with `first_layers` answers the board's rows, its stack and the chunks a viewer
+   shows first, in one answer (agni issue 2016). With `chosen`, the shown rows are the rows
+   `hidden` does not name. Without it, they are the rows whose `hidden_by_default` is false, which
+   today leaves out the fab rows. `render.FirstChunks` picks the chunks, and a front end that wants
+   to know which chunks it holds follows the same rule. `layers_only` still answers the rows and
+   stack alone, for a front end that picks its layers some other way.
 2. `GetSheet` with `layers` naming rows answers one `PackedSheet` per row in `layer_sheets`. Each
    is a chunk, with its own primitive indices, its own origin and its own string tables. Ask for
    `(other)` too, which holds what no row hides. The Pours and Zones rows hide groups inside the
@@ -94,9 +99,8 @@ sheet, primitive for primitive. An empty `layers` answers the whole board in `pa
 
 `core/render/testdata/board_chunks_twin` holds the Jetson cut packed whole and one file per chunk.
 `TestBoardChunksTwin` rewrites it under `-update`, and `web/src/boardchunks.test.ts` merges the
-chunks in either order and holds the result to the whole board. agni's viewer asks this way under
-`?layers=on` on its address, and asks for the whole board otherwise, until a first draw skips heavy
-layers by default (agni issue 2016).
+chunks in either order and holds the result to the whole board. agni's viewer opens a board this
+way in WebGL. In SVG, and in a sheet view beside the canvas, it still asks for the whole board.
 
 ## Choosing a sheet and stepping through sheets
 

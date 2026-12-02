@@ -27,12 +27,12 @@ export function presetHidden(rows: BoardLayerRow[], preset: LayerPreset): Set<st
   return new Set(rows.filter(hide).map((r) => r.name));
 }
 
-// defaultHidden is the set of rows a board opens with hidden, before a reader has chosen any. It
-// hides the fab rows. Their text is each part's value and reference, often long, and on a dense
-// board it covers the copper and runs past the edges. On Jetson's board most of the 5,732 texts are
-// fab text (agni issue 1486). A reader turns them on in the layer list or with the "all" preset.
+// defaultHidden is the set of rows a board opens with hidden, before a reader has chosen any: the
+// rows the server marks hidden_by_default (agni issue 2016). Today those are the fab rows, whose
+// text covers the copper on a dense board (agni 1486). A reader turns them on in the layer list or
+// with the "all" preset.
 export function defaultHidden(rows: BoardLayerRow[]): Set<string> {
-  return new Set(rows.filter((r) => r.kind === "fab").map((r) => r.name));
+  return new Set(rows.filter((r) => r.hiddenByDefault).map((r) => r.name));
 }
 
 // soloHidden shows one row alone.

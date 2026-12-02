@@ -137,15 +137,16 @@ export class SheetSurface {
   }
 
   // showPacked draws a packed sheet in WebGL. It returns false where WebGL2 is missing, and then the
-  // caller draws the sheet as SVG instead.
-  showPacked(sheet: PackedSheet): boolean {
+  // caller draws the sheet as SVG instead. keepStack keeps a stack view open across the redraw, for
+  // the same board drawn again with more of its layers (agni issue 2016).
+  showPacked(sheet: PackedSheet, opts: { keepStack?: boolean } = {}): boolean {
     const gl = this.webgl();
     if (!gl) return false;
     this.drawnBy = "webgl";
     gl.setHiddenGroups(this.hiddenGroups);
     gl.setHighlights(this.highlights);
     gl.setOrientation(this.orientation);
-    gl.showSheet(sheet);
+    gl.showSheet(sheet, opts);
     gl.setStrata(this.strata, this.fromBelow);
     this.svg.hide();
     gl.showText();

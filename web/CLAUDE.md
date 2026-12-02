@@ -39,7 +39,7 @@ This file covers the viewer's TypeScript, the pnpm workspace it sits in, and how
 - **A zone fill blends** (`enableBlending` in `web/src/webgl.ts`, agni 1334). The canvas must stay OPAQUE. The browser composites a WebGL canvas as premultiplied alpha, so a translucent canvas pixel draws white over the page.
 - **A board's outlines carry their width in the packed record's `stroke_um`.** WebGL draws a line as triangles once that width spans a canvas pixel.
 - Outlines stay line primitives below that width. The picker reads a part's triangles as the part, so a triangle outline would take clicks meant for the pick area.
-- **A board opens with its fab rows hidden.** Storage keeps "show every layer" as `[]`, and `null` means never chosen (agni 1486).
+- **A board opens with the rows the server marks `hidden_by_default` hidden**, today the fab rows. Storage keeps "show every layer" as `[]`, and `null` means never chosen (agni 1486, 2016).
 - **An idle SVG board view parks as an `<img>`** (`SvgView.parkWhenIdle`, agni 1482). After a second with no pointer over it, the view serialises the svg into a blob image and hides the live svg. Chrome's layerization of a live board svg slows every canvas pan.
 - The parked svg remains in the DOM, so a spec finds it as `img.svg-parked + svg`. A pointer or a reveal wakes it.
 - **A board's `.kicad_pcb` path opens its whole design**, on the schematic's first sheet. Add `&sheet=board` to a URL that should land on the board.

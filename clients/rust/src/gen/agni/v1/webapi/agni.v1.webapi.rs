@@ -1587,6 +1587,23 @@ pub struct GetSheetRequest {
     /// can choose which layers to ask for. Ignored on a schematic sheet.
     #[prost(bool, tag="9")]
     pub layers_only: bool,
+    /// first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+    /// first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+    /// the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+    /// every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+    /// answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+    /// schematic sheet and for SVG.
+    #[prost(message, optional, tag="10")]
+    pub first_layers: ::core::option::Option<FirstLayers>,
+}
+/// FirstLayers is the layer choice a viewer opens a board with. chosen says the reader picked the
+/// hidden rows before, as hidden names them. An empty hidden with chosen shows every row.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct FirstLayers {
+    #[prost(bool, tag="1")]
+    pub chosen: bool,
+    #[prost(string, repeated, tag="2")]
+    pub hidden: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetSheetResponse {

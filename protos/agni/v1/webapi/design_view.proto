@@ -253,6 +253,20 @@ message GetSheetRequest {
   // layers_only answers the board sheet's board_layers and board_stack with no geometry, so a client
   // can choose which layers to ask for. Ignored on a schematic sheet.
   bool layers_only = 9;
+  // first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+  // first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+  // the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+  // every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+  // answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+  // schematic sheet and for SVG.
+  FirstLayers first_layers = 10;
+}
+
+// FirstLayers is the layer choice a viewer opens a board with. chosen says the reader picked the
+// hidden rows before, as hidden names them. An empty hidden with chosen shows every row.
+message FirstLayers {
+  bool chosen = 1;
+  repeated string hidden = 2;
 }
 
 message GetSheetResponse {

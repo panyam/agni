@@ -269,7 +269,7 @@ describe("a sheet view", () => {
   // agni issue 1486: a board view opens with the fab rows hidden, as the canvas does, and keeps the
   // reader's choice when the board is drawn again.
   it("opens the board with its fab rows hidden until the reader chooses", async () => {
-    const fab = { name: "F.Fab", kind: "fab", color: "#888", svgSelector: '[data-layer="F.Fab"]', groups: [] } as unknown as BoardLayerRow;
+    const fab = { name: "F.Fab", kind: "fab", color: "#888", svgSelector: '[data-layer="F.Fab"]', groups: [], hiddenByDefault: true } as unknown as BoardLayerRow;
     const { p } = pane([], [...ROWS, fab]);
     await p.open("board");
     expect(p.hiddenLayersOf()).toEqual(new Set(["F.Fab"]));

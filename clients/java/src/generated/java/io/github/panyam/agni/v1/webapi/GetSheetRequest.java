@@ -55,6 +55,7 @@ private static final long serialVersionUID = 0L;
             io.github.panyam.agni.v1.webapi.GetSheetRequest.class, io.github.panyam.agni.v1.webapi.GetSheetRequest.Builder.class);
   }
 
+  private int bitField0_;
   public static final int SNAPSHOT_FIELD_NUMBER = 7;
   @SuppressWarnings("serial")
   private volatile java.lang.Object snapshot_ = "";
@@ -323,6 +324,59 @@ private static final long serialVersionUID = 0L;
     return layersOnly_;
   }
 
+  public static final int FIRST_LAYERS_FIELD_NUMBER = 10;
+  private io.github.panyam.agni.v1.webapi.FirstLayers firstLayers_;
+  /**
+   * <pre>
+   * first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+   * first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+   * the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+   * every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+   * answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+   * schematic sheet and for SVG.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.FirstLayers first_layers = 10 [json_name = "firstLayers"];</code>
+   * @return Whether the firstLayers field is set.
+   */
+  @java.lang.Override
+  public boolean hasFirstLayers() {
+    return ((bitField0_ & 0x00000001) != 0);
+  }
+  /**
+   * <pre>
+   * first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+   * first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+   * the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+   * every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+   * answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+   * schematic sheet and for SVG.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.FirstLayers first_layers = 10 [json_name = "firstLayers"];</code>
+   * @return The firstLayers.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.FirstLayers getFirstLayers() {
+    return firstLayers_ == null ? io.github.panyam.agni.v1.webapi.FirstLayers.getDefaultInstance() : firstLayers_;
+  }
+  /**
+   * <pre>
+   * first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+   * first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+   * the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+   * every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+   * answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+   * schematic sheet and for SVG.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.FirstLayers first_layers = 10 [json_name = "firstLayers"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.FirstLayersOrBuilder getFirstLayersOrBuilder() {
+    return firstLayers_ == null ? io.github.panyam.agni.v1.webapi.FirstLayers.getDefaultInstance() : firstLayers_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -358,6 +412,9 @@ private static final long serialVersionUID = 0L;
     if (layersOnly_ != false) {
       output.writeBool(9, layersOnly_);
     }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      output.writeMessage(10, getFirstLayers());
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -390,6 +447,10 @@ private static final long serialVersionUID = 0L;
     if (layersOnly_ != false) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(9, layersOnly_);
+    }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(10, getFirstLayers());
     }
     return size;
   }
@@ -427,6 +488,11 @@ private static final long serialVersionUID = 0L;
         .equals(other.getLayersList())) return false;
     if (getLayersOnly()
         != other.getLayersOnly()) return false;
+    if (hasFirstLayers() != other.hasFirstLayers()) return false;
+    if (hasFirstLayers()) {
+      if (!getFirstLayers()
+          .equals(other.getFirstLayers())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -455,6 +521,10 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + LAYERS_ONLY_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getLayersOnly());
+    if (hasFirstLayers()) {
+      hash = (37 * hash) + FIRST_LAYERS_FIELD_NUMBER;
+      hash = (53 * hash) + getFirstLayers().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -574,13 +644,19 @@ private static final long serialVersionUID = 0L;
 
     // Construct using io.github.panyam.agni.v1.webapi.GetSheetRequest.newBuilder()
     private Builder() {
-
+      maybeForceBuilderInitialization();
     }
 
     private Builder(
         com.google.protobuf.GeneratedMessage.BuilderParent parent) {
       super(parent);
-
+      maybeForceBuilderInitialization();
+    }
+    private void maybeForceBuilderInitialization() {
+      if (com.google.protobuf.GeneratedMessage
+              .alwaysUseFieldBuilders) {
+        internalGetFirstLayersFieldBuilder();
+      }
     }
     @java.lang.Override
     public Builder clear() {
@@ -594,6 +670,11 @@ private static final long serialVersionUID = 0L;
       layers_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       layersOnly_ = false;
+      firstLayers_ = null;
+      if (firstLayersBuilder_ != null) {
+        firstLayersBuilder_.dispose();
+        firstLayersBuilder_ = null;
+      }
       return this;
     }
 
@@ -649,6 +730,14 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000040) != 0)) {
         result.layersOnly_ = layersOnly_;
       }
+      int to_bitField0_ = 0;
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        result.firstLayers_ = firstLayersBuilder_ == null
+            ? firstLayers_
+            : firstLayersBuilder_.build();
+        to_bitField0_ |= 0x00000001;
+      }
+      result.bitField0_ |= to_bitField0_;
     }
 
     @java.lang.Override
@@ -696,6 +785,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getLayersOnly() != false) {
         setLayersOnly(other.getLayersOnly());
+      }
+      if (other.hasFirstLayers()) {
+        mergeFirstLayers(other.getFirstLayers());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -756,6 +848,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000040;
               break;
             } // case 72
+            case 82: {
+              input.readMessage(
+                  internalGetFirstLayersFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000080;
+              break;
+            } // case 82
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1397,6 +1496,206 @@ private static final long serialVersionUID = 0L;
       layersOnly_ = false;
       onChanged();
       return this;
+    }
+
+    private io.github.panyam.agni.v1.webapi.FirstLayers firstLayers_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.FirstLayers, io.github.panyam.agni.v1.webapi.FirstLayers.Builder, io.github.panyam.agni.v1.webapi.FirstLayersOrBuilder> firstLayersBuilder_;
+    /**
+     * <pre>
+     * first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+     * first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+     * the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+     * every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+     * answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+     * schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.FirstLayers first_layers = 10 [json_name = "firstLayers"];</code>
+     * @return Whether the firstLayers field is set.
+     */
+    public boolean hasFirstLayers() {
+      return ((bitField0_ & 0x00000080) != 0);
+    }
+    /**
+     * <pre>
+     * first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+     * first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+     * the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+     * every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+     * answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+     * schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.FirstLayers first_layers = 10 [json_name = "firstLayers"];</code>
+     * @return The firstLayers.
+     */
+    public io.github.panyam.agni.v1.webapi.FirstLayers getFirstLayers() {
+      if (firstLayersBuilder_ == null) {
+        return firstLayers_ == null ? io.github.panyam.agni.v1.webapi.FirstLayers.getDefaultInstance() : firstLayers_;
+      } else {
+        return firstLayersBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+     * first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+     * the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+     * every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+     * answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+     * schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.FirstLayers first_layers = 10 [json_name = "firstLayers"];</code>
+     */
+    public Builder setFirstLayers(io.github.panyam.agni.v1.webapi.FirstLayers value) {
+      if (firstLayersBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        firstLayers_ = value;
+      } else {
+        firstLayersBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+     * first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+     * the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+     * every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+     * answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+     * schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.FirstLayers first_layers = 10 [json_name = "firstLayers"];</code>
+     */
+    public Builder setFirstLayers(
+        io.github.panyam.agni.v1.webapi.FirstLayers.Builder builderForValue) {
+      if (firstLayersBuilder_ == null) {
+        firstLayers_ = builderForValue.build();
+      } else {
+        firstLayersBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+     * first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+     * the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+     * every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+     * answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+     * schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.FirstLayers first_layers = 10 [json_name = "firstLayers"];</code>
+     */
+    public Builder mergeFirstLayers(io.github.panyam.agni.v1.webapi.FirstLayers value) {
+      if (firstLayersBuilder_ == null) {
+        if (((bitField0_ & 0x00000080) != 0) &&
+          firstLayers_ != null &&
+          firstLayers_ != io.github.panyam.agni.v1.webapi.FirstLayers.getDefaultInstance()) {
+          getFirstLayersBuilder().mergeFrom(value);
+        } else {
+          firstLayers_ = value;
+        }
+      } else {
+        firstLayersBuilder_.mergeFrom(value);
+      }
+      if (firstLayers_ != null) {
+        bitField0_ |= 0x00000080;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+     * first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+     * the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+     * every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+     * answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+     * schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.FirstLayers first_layers = 10 [json_name = "firstLayers"];</code>
+     */
+    public Builder clearFirstLayers() {
+      bitField0_ = (bitField0_ & ~0x00000080);
+      firstLayers_ = null;
+      if (firstLayersBuilder_ != null) {
+        firstLayersBuilder_.dispose();
+        firstLayersBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+     * first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+     * the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+     * every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+     * answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+     * schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.FirstLayers first_layers = 10 [json_name = "firstLayers"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.FirstLayers.Builder getFirstLayersBuilder() {
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return internalGetFirstLayersFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+     * first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+     * the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+     * every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+     * answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+     * schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.FirstLayers first_layers = 10 [json_name = "firstLayers"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.FirstLayersOrBuilder getFirstLayersOrBuilder() {
+      if (firstLayersBuilder_ != null) {
+        return firstLayersBuilder_.getMessageOrBuilder();
+      } else {
+        return firstLayers_ == null ?
+            io.github.panyam.agni.v1.webapi.FirstLayers.getDefaultInstance() : firstLayers_;
+      }
+    }
+    /**
+     * <pre>
+     * first_layers asks a board's PACKED answer for its rows, its stack and the chunks a viewer shows
+     * first, in one answer (agni issue 2016). The chunks are "(other)" and each row's own chunk that
+     * the viewer shows. Pours and Zones hold no chunk of their own. With chosen, the shown rows are
+     * every row not in hidden. Without it, they are every row whose hidden_by_default is false. The
+     * answer fills board_layers, board_stack and layer_sheets, and leaves content unset. Ignored on a
+     * schematic sheet and for SVG.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.FirstLayers first_layers = 10 [json_name = "firstLayers"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.FirstLayers, io.github.panyam.agni.v1.webapi.FirstLayers.Builder, io.github.panyam.agni.v1.webapi.FirstLayersOrBuilder> 
+        internalGetFirstLayersFieldBuilder() {
+      if (firstLayersBuilder_ == null) {
+        firstLayersBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.FirstLayers, io.github.panyam.agni.v1.webapi.FirstLayers.Builder, io.github.panyam.agni.v1.webapi.FirstLayersOrBuilder>(
+                getFirstLayers(),
+                getParentForChildren(),
+                isClean());
+        firstLayers_ = null;
+      }
+      return firstLayersBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.GetSheetRequest)

@@ -465,6 +465,9 @@ func (s *DesignViewService) GetSheet(ctx context.Context, req *webapi.GetSheetRe
 			return s.packedBoardRows(ctx, snap)
 		}
 		if f := req.GetFormat(); f != webapi.SheetFormat_SHEET_FORMAT_SVG && f != webapi.SheetFormat_SHEET_FORMAT_NATIVE {
+			if first := req.GetFirstLayers(); first != nil {
+				return s.packedBoardFirst(ctx, snap, first)
+			}
 			if len(req.GetLayers()) == 0 {
 				return s.packedBoard(ctx, snap)
 			}

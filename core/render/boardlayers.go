@@ -146,8 +146,10 @@ func planBoardStrata(b *geom.BoardGeometry, style Style) *boardStrata {
 			SvgSelector: ".zones-front, .zones-back, .zones-inner", Groups: groups})
 	}
 	for _, ly := range artLayers(b) {
-		s.rows = append(s.rows, &geom.BoardLayerRow{Name: ly, Kind: artKind(ly), Side: artSide(ly),
-			Color: boardArtColor(style, ly), SvgSelector: layerSelector(ly), Groups: []uint32{uint32(s.art[ly])}})
+		kind := artKind(ly)
+		s.rows = append(s.rows, &geom.BoardLayerRow{Name: ly, Kind: kind, Side: artSide(ly),
+			Color: boardArtColor(style, ly), SvgSelector: layerSelector(ly), Groups: []uint32{uint32(s.art[ly])},
+			HiddenByDefault: hiddenByDefault(kind)})
 	}
 	return s
 }
@@ -303,6 +305,35 @@ func artKind(layer string) string {
 		return "courtyard"
 	}
 	return "graphic"
+}
+
+// hiddenByDefault says a viewer opens the board with a row of this kind hidden (agni issue 2016). A
+// fab row's text is each part's value and reference, and on a dense board it covers the copper (agni
+// 1486).
+func hiddenByDefault(kind string) bool {
+	return kind == "fab"
+}
+
+// FirstChunks names the chunks a viewer asks for first, given the board's rows and its layer choice
+// (agni issue 2016): OtherChunk, then each shown row's own chunk, in row order. With chosen, a row
+// shows unless hidden names it. Without it, a row shows unless it is hidden by default. Pours and
+// Zones hold no chunk of their own, since they hide groups of the copper layers' chunks.
+func FirstChunks(rows []*geom.BoardLayerRow, chosen bool, hidden []string) []string {
+	off := map[string]bool{}
+	for _, h := range hidden {
+		off[h] = true
+	}
+	out := []string{OtherChunk}
+	for _, r := range rows {
+		if r.GetKind() == "pours" || r.GetKind() == "zones" {
+			continue
+		}
+		if chosen && off[r.GetName()] || !chosen && r.GetHiddenByDefault() {
+			continue
+		}
+		out = append(out, r.GetName())
+	}
+	return out
 }
 
 func artSide(layer string) string {

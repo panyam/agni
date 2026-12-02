@@ -89,8 +89,8 @@ func TestAFirstVisitRestoresTheSeedWithoutTheBoard(t *testing.T) {
 		layers = append(layers, r.GetName())
 	}
 	chunks, rt := boardLayers(t, srv, snapAt(t, srv), layers...)
-	if got := sources(rt, "packedlayer"); got["store"] != len(layers) {
-		t.Errorf("the seeded worker's %d layers came from %v, want all from the store", len(layers), got)
+	if got := sources(rt, "packedlayers"); got["store"] != 1 {
+		t.Errorf("the seeded worker's %d layers came from %v, want the store", len(layers), got)
 	}
 	if len(chunks.GetLayerSheets()) == 0 || lookup(rt, "board") != "" {
 		t.Errorf("the seeded layers drew %d chunks and looked up the board (%q)", len(chunks.GetLayerSheets()), lookup(rt, "board"))
