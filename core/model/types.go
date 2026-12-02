@@ -165,6 +165,10 @@ type BoardSeg struct {
 	Layer string
 	A, B  *geom.Point
 	Width int64
+	// Run is the length of copper this piece stands for, in the board's units. It is |AB| for a
+	// straight run. An arc is cut into equal chords, and each carries an equal share of the arc's
+	// length, so a net's Runs add up to its length along the curve (agni issue 2028).
+	Run float64
 }
 
 // BoardVia is one via. Annular returns the copper ring width around the drill. The

@@ -567,6 +567,38 @@ names nothing, such as a net the walk never reached, exits non-zero. See
 | `-o, --out <file>` | write the `--format` output to this file |
 | `--timing` | print where the run's time went to stderr, as on `trace` |
 
+### `lengths <file>`
+
+Measure each net `--net` names along its copper, from pad centre to pad centre, with its vias, its
+length on each layer and a delay estimate from the board's stack (agni issue 2028). A pattern
+matches whole names without case, `*` any run and `?` one character. A net continues through one
+series resistor, capacitor, inductor, ferrite or net tie at a time, and the chain columns add up the
+nets it runs through. A chain stops at a ground, a supply, or a net a third part joins. The Tables
+panel's **Lengths** source shows the same table, as [Cross-probing](../cross-probing/#measure-a-nets-length)
+describes, and `board.length` and `board.via_count` answer the same numbers in a query.
+
+```bash
+agni lengths examples/cross-probe-project/boards/jetson-cut --net '*UART3_DEBUG*'
+```
+
+```text
+NET                            LENGTH     VIAS  THROUGH  CHAIN LENGTH  CHAIN VIAS  SKEW  DELAY     LAYERS
+/USB Debug, PD/UART3_DEBUG.RX  33.776 mm  2     R124     35.203 mm     3                 236.5 ps  F.Cu 0.556 mm, In2.Cu 20.672 mm, In7.Cu 12.549 mm
+/USB Debug, PD/UART3_DEBUG.TX  34.734 mm  2     R123     38.963 mm     3                 258.3 ps  F.Cu 1.253 mm, In2.Cu 21.341 mm, In7.Cu 12.140 mm
+```
+
+A pattern that names no net is listed after the table. A run that measures no net, or a design with
+no board, exits non-zero.
+
+| flag | what it does |
+|---|---|
+| `--net <pattern>` | a net name or pattern to measure; repeat it for more |
+| `--ref <net>` | the net each row's skew is measured against, compared without case when no name matches exactly |
+| `--format <fmt>` | `text` (default), `json`, the `MeasureNetLengths` rpc's response in protojson, or `csv`, the `lengths` table that `Tabulate` projects |
+| `--order-by <cols>` | with `--format csv`, sort by these columns, a leading `-` for descending |
+| `-o <file>` | write to a file rather than stdout |
+| `--remote <url>` | ask a running server rather than reading locally |
+
 ### `pinmap <file>`
 
 Draft a pin map for one device from the netlist (agni issue 1238). It lists every pin of `--device`

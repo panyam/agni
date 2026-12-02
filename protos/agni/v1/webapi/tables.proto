@@ -136,6 +136,9 @@ message TabulateRequest {
     // per part the walk did not cross (agni issue 1339), and "walk_goal", one row per net of each goal
     // route, empty when the walk asked no goal (agni issue 1340).
     WalkDesignResponse walk = 8;
+    // lengths gives the "lengths" table, one row per measured net in the answer's order (agni issue
+    // 2028).
+    MeasureNetLengthsResponse lengths = 9;
   }
   // order_by sorts each table by these columns, in priority order. A plain name sorts ascending, and
   // a name with a leading "-" sorts descending, as in ["rule", "-outcome", "subjects"]. The sort is

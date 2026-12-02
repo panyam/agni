@@ -8,9 +8,9 @@
 //   find      a part, a net and a pattern in the find box (agni issue 2035), timed from the first
 //             keystroke to the list, and from Enter to the match lit on the board, on the server's
 //             page and again in the browser engine
-//   measure   a trace's width under the cursor (#2027), held to the board file, then a net's routed
-//             length and vias (#2028) and the net names on the copper (#2029), which wait on their
-//             tickets and say so.
+//   measure   a trace's width under the cursor (#2027) and a net's routed length, vias and skew in
+//             the Tables panel's Lengths source (#2028), each held to the board file, in both engines.
+//             The net names on the copper (#2029) wait on their ticket and say so.
 //
 // `make exercise-board-analysis` walks Jetson, headed, and judges each time against its target. The
 // gate walks the cut once and judges nothing, so the walk itself cannot rot. The table goes to
@@ -51,8 +51,20 @@ const SEARCH: Record<DesignName, { part: string; net: string; netQuery: string; 
 // no pad, via or other track within half a millimetre, so the cursor lands on it alone: on Jetson a
 // 1.0 mm +12V run, and on the cut a 0.1 mm stub. Its middle is in the tool's millimetres, Y up, so a
 // point's file Y comes negated.
-const MEASURE = {
-  viaCount: 5,
+// What the lengths step measures (agni issue 2028), worked out from each board file. On Jetson the
+// USB-C 4 pair: D+ runs 40.768 mm with 5 vias and D- 4.371 mm shorter. On the cut the debug UART's
+// TX, which continues through R123.
+const LENGTHS: Record<DesignName, { nets: string; ref: string; net: string; length: string; vias: string; through: string; skewOf?: { net: string; skew: string } }> = {
+  jetson: {
+    nets: "*USBC4_D*",
+    ref: "/USB Hub/USBC4_D+",
+    net: "/USB Hub/USBC4_D+",
+    length: "40.768",
+    vias: "5",
+    through: "",
+    skewOf: { net: "/USB Hub/USBC4_D-", skew: "-4.371" },
+  },
+  cut: { nets: "*UART3_DEBUG.TX", ref: "", net: "/USB Debug, PD/UART3_DEBUG.TX", length: "34.734", vias: "2", through: "R123" },
 };
 const TRACE: Record<DesignName, { at: { x: number; y: number }; width: number; net: string }> = {
   jetson: { at: { x: 111.625, y: -152.026 }, width: 1.0, net: "+12V" },
@@ -188,6 +200,42 @@ async function measureTrace(page: Page, step = "measure a trace's width"): Promi
   };
 }
 
+// measureLengths asks the Tables panel's Lengths source for LENGTHS' nets and reads its rows. The
+// time from Measure to the rows is shown and not judged.
+async function measureLengths(page: Page, step = "measure a net's length and vias"): Promise<Row> {
+  const want = LENGTHS[chosen];
+  await page.locator(".dv-default-tab-content", { hasText: /^Tables$/ }).first().click();
+  await page.click('.tables-source[data-source="lengths"]', { timeout: 30_000 });
+  await page.fill(".tables-lengths-nets", want.nets);
+  await page.fill(".tables-lengths-ref", want.ref);
+  const t0 = Date.now();
+  await page.click(".tables-lengths-measure");
+  await page.waitForSelector('.tables-tab[data-table="lengths"]', { timeout: 60_000 });
+  const ms = Date.now() - t0;
+  const columns = await page.locator(".tables-table th").evaluateAll((ths) => ths.map((th) => th.getAttribute("data-column") ?? ""));
+  const rows = await page.locator(".tables-row").evaluateAll((trs) => trs.map((tr) => [...tr.querySelectorAll("td")].map((td) => td.textContent ?? "")));
+  const cell = (row: string[] | undefined, col: string) => row?.[columns.indexOf(col)] ?? "";
+  const row = rows.find((r) => cell(r, "net") === want.net);
+  const other = want.skewOf ? rows.find((r) => cell(r, "net") === want.skewOf!.net) : undefined;
+  const got = `${cell(row, "length_mm")} mm, ${cell(row, "vias")} vias${cell(row, "through") ? ` through ${cell(row, "through")}` : ""}, delay ${cell(row, "delay_ps") || "unknown"} ps`;
+  const ok =
+    !!row &&
+    cell(row, "length_mm") === want.length &&
+    cell(row, "vias") === want.vias &&
+    cell(row, "through") === want.through &&
+    (!want.skewOf || cell(other, "skew_mm") === want.skewOf.skew);
+  const skew = want.skewOf ? `; ${want.skewOf.net} skew ${cell(other, "skew_mm")} mm` : "";
+  return {
+    step,
+    design: chosen,
+    status: ok ? "ok" : "fail",
+    ms,
+    detail: ok
+      ? `${want.net} ${got}${skew}; ${rows.length} rows in ${ms} ms, not judged`
+      : `read ${row ? got : "no row"}${skew}, want ${want.length} mm and ${want.vias} vias${want.through ? ` through ${want.through}` : ""}`,
+  };
+}
+
 function findRow(step: string, f: Found): Row {
   const busy = loadNote(f.loads);
   const slow = f.listMs > LIST_MS || f.goMs > GO_MS;
@@ -224,6 +272,7 @@ it(
           rows.push(findRow("find a net", await findOnce(a.page, s.netQuery, () => [s.net])));
           rows.push(findRow("find a pattern", await findOnce(a.page, s.pattern, (shown) => shown, s.patternAtLeast)));
           rows.push(await measureTrace(a.page));
+          rows.push(await measureLengths(a.page));
         }
         const c = await freshPage(browser);
         contexts.push(c.context);
@@ -237,6 +286,7 @@ it(
           rows.push(findRow("find a net (wasm)", await findOnce(c.page, s.netQuery, () => [s.net])));
           rows.push(findRow("find a pattern (wasm)", await findOnce(c.page, s.pattern, (shown) => shown, s.patternAtLeast)));
           rows.push(await measureTrace(c.page, "measure a trace's width (wasm)"));
+          rows.push(await measureLengths(c.page, "measure a net's length and vias (wasm)"));
         }
         server.assertAlive();
       } finally {
@@ -262,13 +312,10 @@ it(
         detail: `${judge}${all}${openDetail(nearest.lines, nearest.drawnMs)}${extra}; load average ${load}`,
       };
     });
-    // The measure steps wait on the tickets that build them. Each PR that lands one replaces its
-    // row here with the real reading, held to MEASURE.
+    // The steps still to build wait on their tickets. The PR that lands one replaces its row here
+    // with the real reading.
     const waiting = (step: string, ticket: string, what: string): Row => ({ step, design: chosen, ...waitedOn(false, [ticket], what) });
-    const measureRows: Row[] = [
-      waiting("measure a net's length and vias", "#2028", `USBC4_D+ should report its routed length and ${MEASURE.viaCount} vias`),
-      waiting("net names on the copper", "#2029", "a USBC4_D+ track should carry its name"),
-    ];
+    const measureRows: Row[] = [waiting("net names on the copper", "#2029", "a USBC4_D+ track should carry its name")];
     const all = [...openRows, ...rows, ...measureRows];
     const report = `## Board analysis, ${design.about}\n\n${table(all)}\n`;
     console.log(`\n${report}`);
@@ -282,7 +329,7 @@ it(
     // agni.wasm download, and each find listed what it typed.
     expect(openRows.filter((r) => r.detail.includes("no timed requests")).map((r) => r.step)).toEqual([]);
     expect(openRows.filter((r) => r.step.includes("wasm, cold") && !r.detail.includes("agni.wasm fetched")).map((r) => r.step)).toEqual([]);
-    expect(rows).toHaveLength(8);
+    expect(rows).toHaveLength(10);
     expect(couldNotRun(all)).toBe("");
     expect(exitCode(all)).toBe(0);
   },

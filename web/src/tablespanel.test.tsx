@@ -9,7 +9,7 @@ import { type TablesState, emptyTables } from "./tables.js";
 // rather than sorting, and locates a cell that names a net or a part.
 
 function mount(state?: Partial<TablesState>) {
-  const handlers = { onSource: vi.fn(), onSelect: vi.fn(), onSort: vi.fn(), onSave: vi.fn(), onLocate: vi.fn() };
+  const handlers = { onSource: vi.fn(), onLengths: vi.fn(), onSelect: vi.fn(), onSort: vi.fn(), onSave: vi.fn(), onLocate: vi.fn() };
   const el = document.createElement("div");
   document.body.appendChild(el);
   const panel = tablesPanelIsland(el, null, handlers);
@@ -52,9 +52,20 @@ describe("tablesPanel", () => {
 
   it("offers the comparison's sources only while a comparison is open", () => {
     const sources = (el: HTMLElement) => [...el.querySelectorAll(".tables-source")].map((b) => b.getAttribute("data-source"));
-    expect(sources(mount().el)).toEqual(["checks"]);
+    expect(sources(mount().el)).toEqual(["checks", "lengths"]);
     document.body.replaceChildren();
-    expect(sources(mount({ compareOpen: true }).el)).toEqual(["checks", "compare", "compare-a", "compare-b"]);
+    expect(sources(mount({ compareOpen: true }).el)).toEqual(["checks", "compare", "compare-a", "compare-b", "lengths"]);
+  });
+
+  // agni issue 2028: the Lengths source asks for the nets and reference typed, and shows the note
+  // that names a pattern matching nothing.
+  it("measures the nets typed against the reference, and shows the answer's note", () => {
+    const { el, onLengths } = mount({ source: "lengths", lengths: { nets: "", reference: "" }, note: "NOPE names no net." });
+    el.querySelector<HTMLInputElement>(".tables-lengths-nets")!.value = "*USBC4_D*, NOPE";
+    el.querySelector<HTMLInputElement>(".tables-lengths-ref")!.value = "/USB Hub/USBC4_D+";
+    el.querySelector<HTMLButtonElement>(".tables-lengths-measure")!.click();
+    expect(onLengths).toHaveBeenCalledWith({ nets: "*USBC4_D*, NOPE", reference: "/USB Hub/USBC4_D+" });
+    expect(el.querySelector(".tables-note")?.textContent).toBe("NOPE names no net.");
   });
 
   it("asks for the comparison again with near-renames when the box is ticked", () => {

@@ -589,6 +589,8 @@ func (TableService) Tabulate(_ context.Context, req *webapi.TabulateRequest) (*w
 		tables = append(tables, ReviewTables(a.Review)...)
 	case *webapi.TabulateRequest_Walk:
 		tables = append(tables, WalkTables(a.Walk.GetWalk())...)
+	case *webapi.TabulateRequest_Lengths:
+		tables = append(tables, LengthsTable(a.Lengths))
 	case *webapi.TabulateRequest_Query:
 		tables = append(tables, QueryTable("query", a.Query))
 	case *webapi.TabulateRequest_QuerySet:

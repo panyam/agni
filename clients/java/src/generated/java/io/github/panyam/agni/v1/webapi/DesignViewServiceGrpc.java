@@ -486,6 +486,37 @@ public final class DesignViewServiceGrpc {
     return getListWalkKindsMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.MeasureNetLengthsRequest,
+      io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse> getMeasureNetLengthsMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "MeasureNetLengths",
+      requestType = io.github.panyam.agni.v1.webapi.MeasureNetLengthsRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.MeasureNetLengthsRequest,
+      io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse> getMeasureNetLengthsMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.MeasureNetLengthsRequest, io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse> getMeasureNetLengthsMethod;
+    if ((getMeasureNetLengthsMethod = DesignViewServiceGrpc.getMeasureNetLengthsMethod) == null) {
+      synchronized (DesignViewServiceGrpc.class) {
+        if ((getMeasureNetLengthsMethod = DesignViewServiceGrpc.getMeasureNetLengthsMethod) == null) {
+          DesignViewServiceGrpc.getMeasureNetLengthsMethod = getMeasureNetLengthsMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.MeasureNetLengthsRequest, io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "MeasureNetLengths"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.MeasureNetLengthsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new DesignViewServiceMethodDescriptorSupplier("MeasureNetLengths"))
+              .build();
+        }
+      }
+    }
+    return getMeasureNetLengthsMethod;
+  }
+
   /**
    * Creates a new async stub that supports all call types for the service
    */
@@ -773,6 +804,19 @@ public final class DesignViewServiceGrpc {
         io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListWalkKindsResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListWalkKindsMethod(), responseObserver);
     }
+
+    /**
+     * <pre>
+     * MeasureNetLengths measures the routed length and via count of each net a pattern names, follows
+     * it through series parts, and states its skew against a reference net and a delay estimate from
+     * the board's stack (agni issue 2028). board.length and board.via_count read the same lengths, so
+     * a check and this table agree. `agni lengths` prints the same answer.
+     * </pre>
+     */
+    default void measureNetLengths(io.github.panyam.agni.v1.webapi.MeasureNetLengthsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getMeasureNetLengthsMethod(), responseObserver);
+    }
   }
 
   /**
@@ -1047,6 +1091,20 @@ public final class DesignViewServiceGrpc {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getListWalkKindsMethod(), getCallOptions()), request, responseObserver);
     }
+
+    /**
+     * <pre>
+     * MeasureNetLengths measures the routed length and via count of each net a pattern names, follows
+     * it through series parts, and states its skew against a reference net and a delay estimate from
+     * the board's stack (agni issue 2028). board.length and board.via_count read the same lengths, so
+     * a check and this table agree. `agni lengths` prints the same answer.
+     * </pre>
+     */
+    public void measureNetLengths(io.github.panyam.agni.v1.webapi.MeasureNetLengthsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getMeasureNetLengthsMethod(), getCallOptions()), request, responseObserver);
+    }
   }
 
   /**
@@ -1289,6 +1347,19 @@ public final class DesignViewServiceGrpc {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getListWalkKindsMethod(), getCallOptions(), request);
     }
+
+    /**
+     * <pre>
+     * MeasureNetLengths measures the routed length and via count of each net a pattern names, follows
+     * it through series parts, and states its skew against a reference net and a delay estimate from
+     * the board's stack (agni issue 2028). board.length and board.via_count read the same lengths, so
+     * a check and this table agree. `agni lengths` prints the same answer.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse measureNetLengths(io.github.panyam.agni.v1.webapi.MeasureNetLengthsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getMeasureNetLengthsMethod(), getCallOptions(), request);
+    }
   }
 
   /**
@@ -1530,6 +1601,19 @@ public final class DesignViewServiceGrpc {
     public io.github.panyam.agni.v1.webapi.ListWalkKindsResponse listWalkKinds(io.github.panyam.agni.v1.webapi.ListWalkKindsRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getListWalkKindsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * MeasureNetLengths measures the routed length and via count of each net a pattern names, follows
+     * it through series parts, and states its skew against a reference net and a delay estimate from
+     * the board's stack (agni issue 2028). board.length and board.via_count read the same lengths, so
+     * a check and this table agree. `agni lengths` prints the same answer.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse measureNetLengths(io.github.panyam.agni.v1.webapi.MeasureNetLengthsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getMeasureNetLengthsMethod(), getCallOptions(), request);
     }
   }
 
@@ -1788,6 +1872,20 @@ public final class DesignViewServiceGrpc {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getListWalkKindsMethod(), getCallOptions()), request);
     }
+
+    /**
+     * <pre>
+     * MeasureNetLengths measures the routed length and via count of each net a pattern names, follows
+     * it through series parts, and states its skew against a reference net and a delay estimate from
+     * the board's stack (agni issue 2028). board.length and board.via_count read the same lengths, so
+     * a check and this table agree. `agni lengths` prints the same answer.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse> measureNetLengths(
+        io.github.panyam.agni.v1.webapi.MeasureNetLengthsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getMeasureNetLengthsMethod(), getCallOptions()), request);
+    }
   }
 
   private static final int METHODID_GET_SUMMARY = 0;
@@ -1805,6 +1903,7 @@ public final class DesignViewServiceGrpc {
   private static final int METHODID_REACHABLE_PINS = 12;
   private static final int METHODID_WALK_DESIGN = 13;
   private static final int METHODID_LIST_WALK_KINDS = 14;
+  private static final int METHODID_MEASURE_NET_LENGTHS = 15;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -1882,6 +1981,10 @@ public final class DesignViewServiceGrpc {
         case METHODID_LIST_WALK_KINDS:
           serviceImpl.listWalkKinds((io.github.panyam.agni.v1.webapi.ListWalkKindsRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListWalkKindsResponse>) responseObserver);
+          break;
+        case METHODID_MEASURE_NET_LENGTHS:
+          serviceImpl.measureNetLengths((io.github.panyam.agni.v1.webapi.MeasureNetLengthsRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse>) responseObserver);
           break;
         default:
           throw new AssertionError();
@@ -2006,6 +2109,13 @@ public final class DesignViewServiceGrpc {
               io.github.panyam.agni.v1.webapi.ListWalkKindsRequest,
               io.github.panyam.agni.v1.webapi.ListWalkKindsResponse>(
                 service, METHODID_LIST_WALK_KINDS)))
+        .addMethod(
+          getMeasureNetLengthsMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.MeasureNetLengthsRequest,
+              io.github.panyam.agni.v1.webapi.MeasureNetLengthsResponse>(
+                service, METHODID_MEASURE_NET_LENGTHS)))
         .build();
   }
 
@@ -2069,6 +2179,7 @@ public final class DesignViewServiceGrpc {
               .addMethod(getReachablePinsMethod())
               .addMethod(getWalkDesignMethod())
               .addMethod(getListWalkKindsMethod())
+              .addMethod(getMeasureNetLengthsMethod())
               .build();
         }
       }

@@ -108,6 +108,8 @@ var builtinSchema = map[string][]facts.Field{
 	// Board tier, queryable with no evaluator change (tier-generality).
 	RelBoardTrackWidth: {facts.FieldSubject, facts.FieldNum},                      // board.track_width(net, mm)
 	RelBoardViaDrill:   {facts.FieldSubject, facts.FieldNum},                      // board.via_drill(net, mm)
+	RelBoardLength:     {facts.FieldSubject, facts.FieldNum},                      // board.length(net, mm)
+	RelBoardViaCount:   {facts.FieldSubject, facts.FieldNum},                      // board.via_count(net, n)
 	RelBoardLayer:      {facts.FieldSubject, facts.FieldObject},                   // board.layer(net, layer)
 	RelBoardCopper:     {facts.FieldSubject, facts.FieldObject, facts.FieldValue}, // board.copper(net, layer, kind)
 	RelBoardZone:       {facts.FieldSubject, facts.FieldObject},                   // board.zone(net, layer)
@@ -129,6 +131,8 @@ var builtinCatalog = []facts.RelationInfo{
 	{Name: "board.zone", Args: []string{"net", "layer"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "the designer drew a zone to be filled with a net on a board layer; intent, not copper", Kind: facts.KindBoard},
 	{Name: "board.track_width", Args: []string{"net", "mm"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}, "mm": {Unit: unitMetre}}, Summary: "a copper track's width on a net (metres, shown in mm)", Kind: facts.KindBoard},
 	{Name: "board.via_drill", Args: []string{"net", "mm"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}, "mm": {Unit: unitMetre}}, Summary: "a via's drill diameter on a net (metres, shown in mm)", Kind: facts.KindBoard},
+	{Name: "board.length", Args: []string{"net", "mm"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}, "mm": {Unit: unitMetre}}, Summary: "a net's routed copper length along its tracks (metres, shown in mm)", Kind: facts.KindBoard},
+	{Name: "board.via_count", Args: []string{"net", "n"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "how many vias a net's copper uses", Kind: facts.KindBoard},
 	{Name: "component.pin", Args: []string{"ref_des", "pin"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}, "pin": {Entity: check.KindPin, OwnerArg: "ref_des"}}, Summary: "a part-type pin of a placed component", Kind: facts.KindNetlist},
 	{Name: "pin.role", Args: []string{"ref_des", "pin", "role"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}, "pin": {Entity: check.KindPin, OwnerArg: "ref_des"}}, Summary: "a pin's derived role (power/ground/anode/cathode)", Kind: facts.KindNetlist},
 	{Name: "pin.type", Args: []string{"ref_des", "pin", "etype"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}, "pin": {Entity: check.KindPin, OwnerArg: "ref_des"}, "etype": {ValidOptions: pinTypeValues()}}, Summary: "a pin's electrical type (power_in, input, output, ...)", Kind: facts.KindNetlist},

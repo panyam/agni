@@ -2,7 +2,7 @@ import { For, Show } from "solid-js";
 import { SolidIsland, signalView } from "@panyam/tsappkit-solid";
 import type { EventBus } from "@panyam/tsappkit";
 import type { Table, TableRow } from "@panyam/agni-client/gen/agni/v1/webapi/tables_pb";
-import { type CompareOptions, type TablesSourceKey, type TablesState, type TablesView, emptyTables } from "./tables.js";
+import { type CompareOptions, type LengthsOptions, type TablesSourceKey, type TablesState, type TablesView, emptyTables } from "./tables.js";
 
 // LOCATABLE are the column kinds a cell click can find on the drawing by the cell alone. A pin needs
 // its part as well as its name, so a pin column stays text, and locateTarget finds a pin finding.
@@ -45,6 +45,7 @@ const SOURCES: { key: TablesSourceKey; label: string; title: string; compare: bo
   { key: "compare", label: "Comparison", title: "What changed between the two revisions, a row per change", compare: true },
   { key: "compare-a", label: "Checks, old", title: "The checks run over the comparison's old side", compare: true },
   { key: "compare-b", label: "Checks, new", title: "The checks run over the comparison's new side", compare: true },
+  { key: "lengths", label: "Lengths", title: "Each net's routed length, vias, skew and delay on the board, as agni lengths measures them", compare: false },
 ];
 
 // TablesPanel renders the tables TableService.Tabulate projects from one answer (agni issue 898). It
@@ -53,11 +54,15 @@ const SOURCES: { key: TablesSourceKey; label: string; title: string; compare: bo
 function TablesPanel(props: {
   state: () => TablesState;
   onSource: (key: TablesSourceKey, compare: CompareOptions) => void;
+  onLengths: (lengths: LengthsOptions) => void;
   onSelect: (i: number) => void;
   onSort: (column: string) => void;
   onSave: () => void;
   onLocate: (kind: string, subject: string, pin?: string) => void;
 }) {
+  let netsEl: HTMLInputElement | undefined;
+  let refEl: HTMLInputElement | undefined;
+  const measure = () => props.onLengths({ nets: netsEl?.value ?? "", reference: refEl?.value ?? "" });
   const active = () => props.state().tables[props.state().active];
   const arrow = (col: string) => (props.state().orderBy === col ? " ▲" : props.state().orderBy === `-${col}` ? " ▼" : "");
   // The options show only beside the comparison, so a change asks for the comparison again.
@@ -91,6 +96,30 @@ function TablesPanel(props: {
           </label>
         </Show>
       </div>
+      <Show when={props.state().source === "lengths"}>
+        <form
+          class="tables-lengths"
+          onSubmit={(e) => {
+            e.preventDefault();
+            measure();
+          }}
+        >
+          <label class="tables-option" title="Net names or patterns, separated by commas. * matches any run and ? one character, without case. Empty measures the selected net.">
+            nets
+            <input type="text" class="tables-lengths-nets" placeholder="*USBC*_D*, or the selected net" value={props.state().lengths.nets} ref={netsEl} />
+          </label>
+          <label class="tables-option" title="The net each row's skew is measured against">
+            against
+            <input type="text" class="tables-lengths-ref" placeholder="reference net" value={props.state().lengths.reference} ref={refEl} />
+          </label>
+          <button type="submit" class="tables-lengths-measure" disabled={props.state().loading}>
+            Measure
+          </button>
+        </form>
+      </Show>
+      <Show when={props.state().note !== ""}>
+        <p class="tables-note">{props.state().note}</p>
+      </Show>
       <Show when={props.state().source === ""}>
         <p class="tables-empty">Choose an answer to see it as the tables a csv carries.</p>
       </Show>
@@ -176,6 +205,7 @@ export function tablesPanelIsland(
   eventBus: EventBus | null,
   handlers: {
     onSource: (key: TablesSourceKey, compare: CompareOptions) => void;
+    onLengths: (lengths: LengthsOptions) => void;
     onSelect: (i: number) => void;
     onSort: (column: string) => void;
     onSave: () => void;
@@ -186,7 +216,7 @@ export function tablesPanelIsland(
   const island = new SolidIsland(
     "tables",
     el,
-    () => <TablesPanel state={state} onSource={handlers.onSource} onSelect={handlers.onSelect} onSort={handlers.onSort} onSave={handlers.onSave} onLocate={handlers.onLocate} />,
+    () => <TablesPanel state={state} onSource={handlers.onSource} onLengths={handlers.onLengths} onSelect={handlers.onSelect} onSort={handlers.onSort} onSave={handlers.onSave} onLocate={handlers.onLocate} />,
     eventBus,
   );
   return { island, view: { setState } };

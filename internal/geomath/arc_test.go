@@ -98,6 +98,7 @@ var segmentRangeAllowed = map[string]string{
 	"stdlib/rules/builtin/rule_copper_clearance.go":     "ranges over check.BoardNet's BoardSegs, chorded by the model",
 	"stdlib/relations/facts.go":                         "ranges over check.BoardNet's BoardSegs for their width and layer, chorded by the model",
 	"service/boardindex.go":                             "ranges over a net's segments for their layer alone, and draws nothing (agni 1587)",
+	"core/check/lengths.go":                             "ranges over check.BoardNet's BoardSegs, chorded by the model, and adds each one's Run, its share of the arc (agni 2028)",
 }
 
 func TestEveryTrackSegmentConsumerSeesArcs(t *testing.T) {

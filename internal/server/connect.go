@@ -345,6 +345,14 @@ func (a *DesignView) WalkDesign(ctx context.Context, req *connect.Request[webapi
 	return connect.NewResponse(resp), nil
 }
 
+func (a *DesignView) MeasureNetLengths(ctx context.Context, req *connect.Request[webapi.MeasureNetLengthsRequest]) (*connect.Response[webapi.MeasureNetLengthsResponse], error) {
+	resp, err := a.svc.MeasureNetLengths(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
 func (a *DesignView) ListWalkKinds(ctx context.Context, req *connect.Request[webapi.ListWalkKindsRequest]) (*connect.Response[webapi.ListWalkKindsResponse], error) {
 	resp, err := a.svc.ListWalkKinds(ctx, req.Msg)
 	if err != nil {

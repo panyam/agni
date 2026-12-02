@@ -4,8 +4,12 @@ board.copper	arg1=layer	kind=""	kindVar=""	ref=-
 board.copper	arg2=kind	kind=""	kindVar=""	ref=-
 board.layer	arg0=net	kind="net"	kindVar=""	ref=-
 board.layer	arg1=layer	kind=""	kindVar=""	ref=-
+board.length	arg0=net	kind="net"	kindVar=""	ref=-
+board.length	arg1=mm	kind=""	kindVar=""	ref=-
 board.track_width	arg0=net	kind="net"	kindVar=""	ref=-
 board.track_width	arg1=mm	kind=""	kindVar=""	ref=-
+board.via_count	arg0=net	kind="net"	kindVar=""	ref=-
+board.via_count	arg1=n	kind=""	kindVar=""	ref=-
 board.via_drill	arg0=net	kind="net"	kindVar=""	ref=-
 board.via_drill	arg1=mm	kind=""	kindVar=""	ref=-
 board.zone	arg0=net	kind="net"	kindVar=""	ref=-

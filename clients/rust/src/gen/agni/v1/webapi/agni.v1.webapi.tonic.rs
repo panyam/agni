@@ -1226,6 +1226,35 @@ pub mod design_view_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        pub async fn measure_net_lengths(
+            &mut self,
+            request: impl tonic::IntoRequest<super::MeasureNetLengthsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::MeasureNetLengthsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.DesignViewService/MeasureNetLengths",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.DesignViewService",
+                        "MeasureNetLengths",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
     }
 }
 /// Generated client implementations.

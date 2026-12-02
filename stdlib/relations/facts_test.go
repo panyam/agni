@@ -387,6 +387,40 @@ func TestBoardFacts(t *testing.T) {
 	}
 }
 
+// board.length adds a net's tracks end to end, on every layer, and follows an arc along its curve
+// rather than its chord. board.via_count counts the net's vias (agni issue 2028).
+func TestBoardLengthFollowsTheCopper(t *testing.T) {
+	bg := drcBoard()
+	// A half circle of radius 1 mm from (50,50) to (52,50) through (51,51): pi mm along the curve, 2 mm
+	// across the chord.
+	bg.Nets = append(bg.Nets, &geom.NetCopper{Net: "ARC", Segments: []*geom.TrackSegment{
+		{A: mm(50, 50), Mid: mm(51, 51), B: mm(52, 50), Width: 150_000, Layer: "F.Cu"},
+	}})
+	byRel := factsByRelation(Facts(check.NewModel(&ir.Design{}, check.WithBoard(bg))))
+	length := map[string]float64{}
+	for _, f := range byRel[RelBoardLength] {
+		if f.BaseUnit != "m" {
+			t.Errorf("%s length published in %q, want m", f.Subject, f.BaseUnit)
+		}
+		length[f.Subject] = *f.Num * 1000
+	}
+	if len(length) != 6 {
+		t.Errorf("board.length rows = %d (%v), want 6, one per net with a track", len(length), length)
+	}
+	for net, want := range map[string]float64{"THIN": 4, "CLOSE_B": 8, "CLEAN": 4, "ARC": math.Pi} {
+		if math.Abs(length[net]-want) > 0.001 {
+			t.Errorf("%s length = %.4f mm, want %.4f", net, length[net], want)
+		}
+	}
+	vias := map[string]float64{}
+	for _, f := range byRel[RelBoardViaCount] {
+		vias[f.Subject] = *f.Num
+	}
+	if len(vias) != 3 || vias["CLEAN"] != 1 || vias["SMALLHOLE"] != 1 {
+		t.Errorf("board.via_count = %v, want CLEAN, SMALLHOLE and THINRING at 1 each", vias)
+	}
+}
+
 // TestComponentClassAndNetAttrFacts (WS3-074) checks that the class + net-attribute relations
 // project the datalog reads a class-quantified rule needs. component.class holds each component's
 // established device class and OMITS ClassUnknown, since a class is never guessed. net.rail covers
@@ -1010,6 +1044,7 @@ func TestParamProvPageIsNotAQuantity(t *testing.T) {
 var dimensionlessNumericRelations = map[string]bool{
 	RelNetPinCount:       true, // a count of connections
 	RelComponentNetCount: true, // a count of distinct nets
+	RelBoardViaCount:     true, // a count of vias (agni issue 2028)
 }
 
 // numericRelationControl is the positive control for the sweep below. A projector that emits no rows
