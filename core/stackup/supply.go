@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/panyam/agni/core/num"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 )
 
@@ -157,7 +158,7 @@ func Supply(b *geom.BoardGeometry, rows []Row, source string) error {
 // already states differently.
 func fill(l *geom.StackLayer, r Row, unit int64, source string, b *geom.BoardGeometry) {
 	stood := func(field, given, kept string) {
-		b.ReadNotes = append(b.ReadNotes, &geom.ReadNote{File: source, Line: int32(min(r.Line, math.MaxInt32)), Field: r.Layer + " " + field, Value: given,
+		b.ReadNotes = append(b.ReadNotes, &geom.ReadNote{File: source, Line: num.Int32(r.Line), Field: r.Layer + " " + field, Value: given,
 			Reason: "the board's file states " + kept + ", and that value stands"})
 	}
 	if r.ThicknessMm != nil {

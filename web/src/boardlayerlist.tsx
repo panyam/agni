@@ -92,7 +92,8 @@ function BoardStackTable(props: { stack: BoardStackView }) {
               <tr data-kind={r.kind} data-supplied={(r.supplied ?? []).join(" ")}>
                 <td class="board-stack-name">{r.name}</td>
                 <td class="board-stack-thickness" data-stack-thickness={r.thickness}>
-                  {r.thickness}
+                  {/* The column already says thickness, so a narrow drawer keeps every column in view. */}
+                  {r.thicknessMm === undefined ? "unknown" : r.thickness}
                   <SuppliedMark row={r} field="thickness" />
                   <Show when={r.thicknessDefaulted}>
                     <span
