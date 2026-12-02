@@ -216,7 +216,9 @@ form it meant.
 - `--store postgres://agni@db.internal:5432/agni?sslmode=require` keeps them as rows in a postgres
   database, which must exist. The password comes from `PGPASSWORD` or a passfile (`PGPASSFILE`, or
   `~/.pgpass`), and a URL with a password in it is refused, since it would show in `ps`. Options
-  such as `sslmode` and `search_path` pass through to the driver.
+  such as `sslmode` and `search_path` pass through to the driver. `azure_auth=entra` signs in with an
+  Entra ID access token in place of a password, for an Azure server that takes Entra ID sign-in only.
+  The [deploying guide](../deploying/#a-postgres-server-that-takes-entra-id-sign-in-only) sets one up.
 - `--store datastore://my-project?namespace=agni` keeps them as entities in Cloud Datastore, or
   Firestore in Datastore mode, in that namespace. It signs in with Application Default Credentials,
   and `datastore://?namespace=agni` takes the project from them. `DATASTORE_EMULATOR_HOST` points it

@@ -199,6 +199,38 @@ Event Grid secret, as `AGNI_OIDC_CLIENT_SECRET` does, and `access.yaml` takes `w
 The server guide's [Azure Blob Storage](../running-the-server/#azure-blob-storage) section covers
 mounts, Event Grid and publishing.
 
+#### A Postgres server that takes Entra ID sign-in only
+
+Many Azure Database for PostgreSQL Flexible Servers turn password sign-in off. agni signs in to one
+with an Entra ID access token as its password, fetched as the same workload identity that reaches
+Blob Storage (agni issue 2031). Add `azure_auth=entra` to the store URL, and leave `PGPASSWORD` unset.
+
+```bash
+helm upgrade agni deploy/helm/agni --reuse-values \
+  --set azure.workloadIdentity.clientId=<client-id> \
+  --set store='postgres://agni-app@acme-pg.postgres.database.azure.com:5432/agni?sslmode=require&search_path=agni&azure_auth=entra'
+```
+
+The URL's user is the Postgres role the identity signs in as, and agni sends it as written. That
+role is often an Entra group with the identity in it. An Entra administrator on the server makes the
+role in the `postgres` database, and makes a schema for agni in its own database.
+
+```sql
+-- in the postgres database
+SELECT * FROM pgaadauth_create_principal('agni-app', false, false);
+-- in the agni database
+CREATE SCHEMA agni;
+GRANT USAGE, CREATE ON SCHEMA agni TO "agni-app";
+```
+
+agni creates its tables in the schema `search_path` names, and never creates a schema. So the role
+needs `CREATE` on that one schema, and nothing on the database or on `public`.
+
+Each new connection fetches a current token, and the pool retires a connection after 45 minutes,
+so a server keeps running past the first token's hour. An operator runs `agni users` or `agni token`
+from their own machine with the same URL. With no workload identity there, agni falls back to the
+signed-in Azure CLI, so the operator runs `az login` first, as a member of the role's group.
+
 ### Calling it by your own name
 
 The pages, the sign-in page and the check report people download can say "Acme EDA" in place of

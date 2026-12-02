@@ -10,6 +10,9 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
+	"github.com/Azure/azure-sdk-for-go/sdk/azcore/policy"
+	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
 	"github.com/panyam/goapplib/storage/blobs"
 	azdrv "github.com/panyam/goapplib/storage/drivers/azblob"
 	"github.com/panyam/goapplib/storage/drivers/azblob/azblobblobs"
@@ -69,6 +72,7 @@ type options struct {
 	s3Endpoint, gcsEndpoint string
 	azblobEndpoint          string
 	readOnly                bool
+	azureCredential         azcore.TokenCredential
 }
 
 // Option sets one of Open's optional settings.
@@ -93,6 +97,13 @@ func WithEndpoints(s3Endpoint, gcsEndpoint string) Option {
 // does for mounts. Empty takes Azure's public cloud.
 func WithAzBlobEndpoint(endpoint string) Option {
 	return func(o *options) { o.azblobEndpoint = endpoint }
+}
+
+// WithAzureCredential signs a postgres:// store that names azure_auth=entra in with cred's tokens,
+// in place of the default chain (workload identity, managed identity, then the Azure CLI). A test
+// passes a fake here.
+func WithAzureCredential(cred azcore.TokenCredential) Option {
+	return func(o *options) { o.azureCredential = cred }
 }
 
 // uploadsLocal turns an s3://, gs:// or azblob:// --uploads into the file:// URL of its local cache, and
@@ -195,10 +206,21 @@ func open(store, uploads string, o options) (*Store, string, error) {
 			return nil, "", fmt.Errorf("--store %q: %w", store, err)
 		}
 	} else {
-		if err := checkPostgres(store); err != nil {
+		dsn, entra, err := postgresDSN(store)
+		if err != nil {
 			return nil, "", err
 		}
-		if db, err = sqlrecords.OpenPostgres(store); err != nil {
+		var popts []sqlrecords.PostgresOption
+		if entra {
+			cred := o.azureCredential
+			if cred == nil {
+				if cred, err = azidentity.NewDefaultAzureCredential(nil); err != nil {
+					return nil, "", fmt.Errorf("--store %s asks for azure_auth=entra and finds no Azure credential (a workload identity, a managed identity, or `az login`): %w", redact(store), err)
+				}
+			}
+			popts = append(popts, sqlrecords.WithPassword(entraToken(cred)))
+		}
+		if db, err = sqlrecords.OpenPostgres(dsn, popts...); err != nil {
 			return nil, "", fmt.Errorf("--store %s: %w", redact(store), err)
 		}
 	}
@@ -210,22 +232,54 @@ func open(store, uploads string, o options) (*Store, string, error) {
 	return &Store{URL: store, DB: db, Records: recs}, up, nil
 }
 
-// checkPostgres refuses a postgres:// URL with no host or with a password in it. A password on the
-// command line shows in ps and in shell history, so it comes from PGPASSWORD or a passfile
-// (PGPASSFILE, or ~/.pgpass), which pgx reads as libpq does. Query options such as sslmode pass
-// through to pgx.
-func checkPostgres(store string) error {
+// postgresDSN reads a postgres:// URL into the DSN pgx opens. It refuses a URL with no host or with
+// a password in it. A password on the command line shows in ps and in shell history, so it comes from
+// PGPASSWORD or a passfile (PGPASSFILE, or ~/.pgpass), which pgx reads as libpq does. azure_auth=entra
+// instead signs in with an Entra ID access token as the password (agni issue 2031), and postgresDSN
+// takes that option out, since pgx would send it to the server as a setting. Other query options,
+// such as sslmode and search_path, pass through to pgx.
+func postgresDSN(store string) (dsn string, entra bool, err error) {
 	u, err := url.Parse(store)
 	if err != nil {
-		return fmt.Errorf("--store %s: %w", redact(store), err)
+		return "", false, fmt.Errorf("--store %s: %w", redact(store), err)
 	}
 	if _, has := u.User.Password(); has {
-		return fmt.Errorf("--store %s names a password; put it in PGPASSWORD or a passfile (PGPASSFILE), so it doesn't show in ps or shell history", redact(store))
+		return "", false, fmt.Errorf("--store %s names a password; put it in PGPASSWORD or a passfile (PGPASSFILE), so it doesn't show in ps or shell history", redact(store))
 	}
 	if u.Host == "" || strings.Trim(u.Path, "/") == "" {
-		return fmt.Errorf("--store %q names no host or database; write it as postgres://agni@db.internal:5432/agni", store)
+		return "", false, fmt.Errorf("--store %q names no host or database; write it as postgres://agni@db.internal:5432/agni", store)
 	}
-	return nil
+	q := u.Query()
+	if !q.Has(azureAuthParam) {
+		return store, false, nil
+	}
+	if v := q.Get(azureAuthParam); v != "entra" {
+		return "", false, fmt.Errorf("--store %q: %s takes entra, not %q", store, azureAuthParam, v)
+	}
+	if u.User == nil || u.User.Username() == "" {
+		return "", false, fmt.Errorf("--store %q names no user; with %s=entra the user is the Postgres role the identity signs in as, such as the Entra group's name", store, azureAuthParam)
+	}
+	q.Del(azureAuthParam)
+	u.RawQuery = q.Encode()
+	return u.String(), true, nil
+}
+
+// azureAuthParam is the postgres:// query option that picks Entra ID sign-in.
+const azureAuthParam = "azure_auth"
+
+// entraScope is the OAuth scope of an access token Azure Database for PostgreSQL takes as a password.
+const entraScope = "https://ossrdbms-aad.database.windows.net/.default"
+
+// entraToken fetches a current Entra ID access token from cred for each new connection. The Azure
+// credentials cache a token until it nears expiry, so a burst of connections asks once.
+func entraToken(cred azcore.TokenCredential) func(context.Context) (string, error) {
+	return func(ctx context.Context) (string, error) {
+		tok, err := cred.GetToken(ctx, policy.TokenRequestOptions{Scopes: []string{entraScope}})
+		if err != nil {
+			return "", fmt.Errorf("entra ID token: %w", err)
+		}
+		return tok.Token, nil
+	}
 }
 
 // redact is store with any password in it replaced, for an error message.

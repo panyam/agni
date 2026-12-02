@@ -1,12 +1,16 @@
 package sqlrecords
 
 import (
+	"context"
 	"fmt"
 	"net/url"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/glebarez/sqlite"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/stdlib"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -43,11 +47,55 @@ func OpenSQLite(path string) (*gorm.DB, error) {
 
 // OpenPostgres opens the postgres database dsn names, a postgres:// URL or a key=value string as
 // pgx reads them. The password comes from PGPASSWORD or a passfile, as libpq's do, so it never
-// sits on a command line. The pure-Go pgx driver needs no cgo either.
-func OpenPostgres(dsn string) (*gorm.DB, error) {
-	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{Logger: logger.Discard})
+// sits on a command line. WithPassword replaces that with a password fetched for each new
+// connection. The pure-Go pgx driver needs no cgo either.
+func OpenPostgres(dsn string, opts ...PostgresOption) (*gorm.DB, error) {
+	var o postgresOptions
+	for _, f := range opts {
+		f(&o)
+	}
+	dialector := postgres.Open(dsn)
+	if o.password != nil {
+		cfg, err := pgx.ParseConfig(dsn)
+		if err != nil {
+			return nil, fmt.Errorf("postgres: %w", err)
+		}
+		password := o.password
+		sqlDB := stdlib.OpenDB(*cfg, stdlib.OptionBeforeConnect(func(ctx context.Context, c *pgx.ConnConfig) error {
+			p, err := password(ctx)
+			if err != nil {
+				return fmt.Errorf("postgres password: %w", err)
+			}
+			c.Password = p
+			return nil
+		}))
+		// An open connection outlives its token, and a new one needs a current token. Retiring
+		// each connection before a token's hour is up keeps a long-idle pool from holding one
+		// whose token the server would refuse on a reconnect.
+		sqlDB.SetConnMaxLifetime(TokenConnLifetime)
+		dialector = postgres.New(postgres.Config{Conn: sqlDB})
+	}
+	db, err := gorm.Open(dialector, &gorm.Config{Logger: logger.Discard})
 	if err != nil {
 		return nil, fmt.Errorf("postgres: %w", err)
 	}
 	return db, nil
+}
+
+// TokenConnLifetime is how long a connection opened WithPassword lives before the pool retires
+// it. An Entra ID access token lasts about an hour, so this sits under it.
+const TokenConnLifetime = 45 * time.Minute
+
+// PostgresOption sets one of OpenPostgres's optional settings.
+type PostgresOption func(*postgresOptions)
+
+type postgresOptions struct {
+	password func(context.Context) (string, error)
+}
+
+// WithPassword makes every new connection in the pool sign in with the password fetch returns at
+// that moment, such as a short-lived access token (agni issue 2031). It replaces PGPASSWORD and the
+// passfile, and keeps the DSN's user as written. An error from fetch fails that connection.
+func WithPassword(fetch func(context.Context) (string, error)) PostgresOption {
+	return func(o *postgresOptions) { o.password = fetch }
 }
