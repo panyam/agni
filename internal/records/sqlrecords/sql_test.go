@@ -2,10 +2,14 @@ package sqlrecords_test
 
 import (
 	"context"
+	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/internal/records/recordstest"
@@ -79,4 +83,81 @@ func TestPostgresContract(t *testing.T) {
 	}
 	t.Setenv(recordstest.BackendEnv, "postgres")
 	recordstest.Run(t, func(t *testing.T) records.Store { return recordstest.New(t) })
+}
+
+// A pool opened WithPassword signs each new connection in with the password fetched at that moment,
+// so it keeps working after the server stops taking the first one, as when an Entra ID token
+// expires (agni issue 2031).
+func TestPostgresPasswordPerConnection(t *testing.T) {
+	base := os.Getenv(recordstest.PostgresEnv)
+	if base == "" {
+		t.Skipf("%s names no postgres; make test-stores runs this", recordstest.PostgresEnv)
+	}
+	admin, err := sqlrecords.OpenPostgres(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	role := fmt.Sprintf("agni_pw_%d", time.Now().UnixNano())
+	if err := admin.Exec("CREATE ROLE " + role + " LOGIN PASSWORD 'token-1'").Error; err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		admin.Exec("DROP ROLE IF EXISTS " + role)
+		if sqlDB, err := admin.DB(); err == nil {
+			sqlDB.Close()
+		}
+	})
+	u, err := url.Parse(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	u.User = url.User(role)
+	dsn := u.String()
+	t.Setenv("PGPASSWORD", "")
+
+	var mu sync.Mutex
+	current, fetches := "token-1", 0
+	db, err := sqlrecords.OpenPostgres(dsn, sqlrecords.WithPassword(func(context.Context) (string, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		fetches++
+		return current, nil
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sqlDB, err := db.DB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { sqlDB.Close() })
+	if err := sqlDB.Ping(); err != nil {
+		t.Fatalf("first connection: %v", err)
+	}
+
+	if err := admin.Exec("ALTER ROLE " + role + " PASSWORD 'token-2'").Error; err != nil {
+		t.Fatal(err)
+	}
+	mu.Lock()
+	current = "token-2"
+	mu.Unlock()
+	// No idle connections, so the next query dials a new one.
+	sqlDB.SetMaxIdleConns(0)
+	if err := sqlDB.Ping(); err != nil {
+		t.Fatalf("a new connection after the password changed: %v", err)
+	}
+	mu.Lock()
+	n := fetches
+	mu.Unlock()
+	if n < 2 {
+		t.Fatalf("fetched the password %d times; want one per new connection", n)
+	}
+
+	// The positive control: the server refuses the old password, so the ping above signed in with
+	// the new one.
+	if _, err := sqlrecords.OpenPostgres(dsn, sqlrecords.WithPassword(func(context.Context) (string, error) {
+		return "token-1", nil
+	})); err == nil {
+		t.Fatal("the server took the old password; this test can't tell a fetch per connection from one at start")
+	}
 }
