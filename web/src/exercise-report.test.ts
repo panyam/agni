@@ -1,7 +1,7 @@
 // The public demo exercise's report logic (web/browser/exercise-report.ts), tested here because
 // the unit run reads src/ and its config is held identical to the workbench's (hack/fixture_copies.txt).
 import { describe, expect, it } from "vitest";
-import { bootTimeline, breakdownDetail, checksBreakdown, classify, exitCode, leaks, loadDetail, loadSplit, markersFrom, median, openDetail, pendingFiles, slowestFetch, sumSplits, table, waitedOn, type Row } from "../browser/exercise-report.js";
+import { bootTimeline, breakdownDetail, checksBreakdown, classify, exitCode, leaks, loadDetail, loadSplit, markersFrom, median, openDetail, pendingFiles, slowestFetch, stageMs, sumSplits, table, waitedOn, type Row } from "../browser/exercise-report.js";
 
 const row = (status: Row["status"]): Row => ({ step: "s", design: "d", status, detail: "" });
 
@@ -231,5 +231,18 @@ describe("an open's startup timeline", () => {
 
   it("says nothing when no page logged a boot line", () => {
     expect(bootTimeline([timed("GetSheet", 70)], 412)).toBe("");
+  });
+});
+
+// The board analysis exercise splits a cold Ingest into its netlist and board reads (agni issue 2040).
+describe("stageMs", () => {
+  const ingest = `agni timing Ingest: ${JSON.stringify({ totalMicros: "372336", stages: [{ name: "build.model", startMicros: "3591", micros: "361284" }, { name: "read.netlist", startMicros: "3592", micros: "176642" }, { name: "read.board", startMicros: "180235", micros: "175006" }] })}`;
+  it("reads a nested stage of the named rpc", () => {
+    expect(stageMs(["agni boot: {}", ingest], "Ingest", "read.netlist")).toBeCloseTo(176.642);
+    expect(stageMs([ingest], "Ingest", "read.board")).toBeCloseTo(175.006);
+  });
+  it("is undefined for another rpc or a stage no line names", () => {
+    expect(stageMs([ingest], "GetSheet", "read.board")).toBeUndefined();
+    expect(stageMs([ingest], "Ingest", "read.params")).toBeUndefined();
   });
 });

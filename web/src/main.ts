@@ -39,6 +39,8 @@ import { SheetSurface } from "./sheetsurface.js";
 import type { HighlightSpec } from "./highlights.js";
 import type { PackedSheet } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { type Members, areaSelection, emptyMembers, membersIn, membersOf, size, toggle } from "./area.js";
+import { FindBox } from "./findbox.js";
+import { findEntries, membersOfMatches } from "./findindex.js";
 import { compareButton } from "./compare.js";
 import { designListing, loadedKey, onStaticHost, showEngineNote, startPageEngine, withEngineParams } from "./engineboot.js";
 import { fetchMeshes } from "./stackmeshes.js";
@@ -486,6 +488,33 @@ class AppRoot extends BaseComponent {
       measureButton.setAttribute("aria-pressed", String(on));
       measureButton.classList.toggle("active", on);
     };
+    // The find box sits under the canvas's bar and finds a part, net or pin by name as the reader types (agni
+    // issue 2035). / puts the cursor in it from anywhere on the page. Going to one match does what a
+    // table cell's locate does: it opens a sheet that draws the match, lights it and frames it. A
+    // pattern's matches light together on the sheet on show, as an area does, since they may share
+    // no sheet.
+    const findBox = new FindBox({
+      choose: (m) => {
+        viewerDock?.dock.show("canvas");
+        void followOnCanvas(m.sel).then(() => propertiesPresenter.selectEntity(m.sel));
+      },
+      chooseAll: (ms) => {
+        const sel = areaSelection(membersOfMatches(ms), (ref) => propertiesPresenter.pinNets(ref));
+        viewerDock?.dock.show("canvas");
+        void presenter.locateArea(sel).then(() => {
+          frameLocated(sel);
+          propertiesPresenter.selectEntity(sel);
+        });
+      },
+    });
+    // The box goes in the canvas's top column under the bar, not in the bar's grid, so the step
+    // controls keep their places (agni issue 2001).
+    (controlsEl.closest(".canvas-bar") ?? measureButton).after(findBox.element);
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || isTextEntry(e.target)) return;
+      e.preventDefault();
+      findBox.focus();
+    });
     document.addEventListener("keydown", (e) => {
       if (e.key.toLowerCase() !== "m" || e.metaKey || e.ctrlKey || e.altKey || isTextEntry(e.target)) return;
       if (!surface.measure.available()) return;
@@ -729,7 +758,10 @@ class AppRoot extends BaseComponent {
       },
       checkKey: () => presenter.checkKey(),
       // The trace pickers list the parts and pins Properties has already read.
-      onInventory: (inv) => trace.view.setPicks(tracePicks(inv)),
+      onInventory: (inv) => {
+        trace.view.setPicks(tracePicks(inv));
+        findBox.setEntries(inv ? findEntries(inv) : []);
+      },
       // Under --viewer-rooms the tab lets agents in, and it tells them what the reader selected.
       onSelect: (focus) => {
         const from = pickedIn;
