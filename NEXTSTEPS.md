@@ -30,9 +30,8 @@ on 2026-12-01 at `6cb3a205`. Closing it waits on the user's own look at the verd
 its 11 `## Later` lines to other missions or #1806. Its six `fet-vgs-gate-rail` verdicts on Jetson are not
 audited yet. `cmd/agni/CLAUDE.md` and `build/check-rule.md` cover the oracles and audit rows.
 
-**`make test` runs `cmd/agni` as four processes** (PR 2057). That halves it on a many-core machine
-and slowed CI's 4-core `testall-go` by about a minute. #2058 (P1) holds the fix options. #2054
-(waiting) holds the CLI-globals refactor.
+**`make test` runs `cmd/agni` as one process per 4 cores, up to 4** (PRs 2057 and 2059), so CI's
+4-core runner keeps one. #2054 (waiting) holds the CLI-globals refactor and CI-runner shards.
 
 #1799 (enterprise) closed on 2026-11-23, and CI keeps running `make exercise-enterprise`,
 `exercise-enterprise-bundle` and `kind-up exercise-enterprise-helm`. `guide/deploying/` walks an
