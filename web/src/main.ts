@@ -488,7 +488,7 @@ class AppRoot extends BaseComponent {
       measureButton.setAttribute("aria-pressed", String(on));
       measureButton.classList.toggle("active", on);
     };
-    // The find box sits under Measure and finds a part, net or pin by name as the reader types (agni
+    // The find box sits under the canvas's bar and finds a part, net or pin by name as the reader types (agni
     // issue 2035). / puts the cursor in it from anywhere on the page. Going to one match does what a
     // table cell's locate does: it opens a sheet that draws the match, lights it and frames it. A
     // pattern's matches light together on the sheet on show, as an area does, since they may share
@@ -507,7 +507,9 @@ class AppRoot extends BaseComponent {
         });
       },
     });
-    measureButton.after(findBox.element);
+    // The box goes in the canvas's top column under the bar, not in the bar's grid, so the step
+    // controls keep their places (agni issue 2001).
+    (controlsEl.closest(".canvas-bar") ?? measureButton).after(findBox.element);
     document.addEventListener("keydown", (e) => {
       if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || isTextEntry(e.target)) return;
       e.preventDefault();
