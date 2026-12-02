@@ -137,7 +137,7 @@ public interface PadOrBuilder extends
 
   /**
    * <pre>
-   * drill diameter, 0 for SMD
+   * drill diameter, 0 for SMD; a slot's width when drill_slot is set
    * </pre>
    *
    * <code>int64 drill = 7 [json_name = "drill"];</code>
@@ -180,4 +180,34 @@ public interface PadOrBuilder extends
    */
   com.google.protobuf.ByteString
       getPadstackBytes();
+
+  /**
+   * <pre>
+   * drill_slot makes the hole a slot (agni 2068). Its rotation_deg is in the pad's own frame, so it
+   * turns with the pad. Unset means the hole is round.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.DrillSlot drill_slot = 10 [json_name = "drillSlot"];</code>
+   * @return Whether the drillSlot field is set.
+   */
+  boolean hasDrillSlot();
+  /**
+   * <pre>
+   * drill_slot makes the hole a slot (agni 2068). Its rotation_deg is in the pad's own frame, so it
+   * turns with the pad. Unset means the hole is round.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.DrillSlot drill_slot = 10 [json_name = "drillSlot"];</code>
+   * @return The drillSlot.
+   */
+  io.github.panyam.agni.v1.geom.DrillSlot getDrillSlot();
+  /**
+   * <pre>
+   * drill_slot makes the hole a slot (agni 2068). Its rotation_deg is in the pad's own frame, so it
+   * turns with the pad. Unset means the hole is round.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.DrillSlot drill_slot = 10 [json_name = "drillSlot"];</code>
+   */
+  io.github.panyam.agni.v1.geom.DrillSlotOrBuilder getDrillSlotOrBuilder();
 }

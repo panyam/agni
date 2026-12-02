@@ -23,7 +23,8 @@ import (
 // Fidelity: lossy-bounded (render/DRC subset, CONSTRAINTS C6). Silkscreen/legend text and
 // silk/fab body graphics (the footprint ref-des and value, free gr_text, and the fp_*/gr_*
 // outlines) ARE carried (WS7); zone fill polygons, teardrops, and 3D references are not. An arc
-// track is kept as an arc, with the file's own mid point (agni 1358). A KiCad 9 pad with a
+// track is kept as an arc, with the file's own mid point (agni 1358). A pad's (drill oval w h) is
+// a slot, its width in drill and its length and angle in drill_slot (agni 2068). A KiCad 9 pad with a
 // (padstack) block gets a padstack entry with its shape on each copper layer (agni 1407). The
 // stackup in (setup (stackup ...)) is carried, one row per ply, with the board thickness from
 // (general (thickness ...)) (agni 1592). Outline
@@ -471,19 +472,23 @@ func pcbPoint(n *node) *geom.Point {
 	return &geom.Point{X: mmToNm(atomOf(n.Arg(1))), Y: -mmToNm(atomOf(n.Arg(2)))}
 }
 
-// drillOf reads a pad's (drill d) or slotted (drill oval w h) hole as one diameter, because the
-// contract has room for one. For a slot that is the narrow width, the size of the bit that cuts it.
-// The reader once read the slotted form's "oval" keyword as the size, so every slot came through
-// undrilled.
-func drillOf(dr *node) int64 {
+// drillOf reads a pad's (drill d) or slotted (drill oval w h) hole. A slot's diameter is its narrow
+// width, the size of the bit that cuts it, and its DrillSlot holds the long side (agni 2068). w runs
+// along the pad's own x and h along its y, so a slot taller than it is wide turns 90 degrees in the
+// pad's frame. The reader once read the slotted form's "oval" keyword as the size, so every slot
+// came through undrilled.
+func drillOf(dr *node) (int64, *geom.DrillSlot) {
 	if atomOf(dr.Arg(1)) != "oval" {
-		return mmToNm(atomOf(dr.Arg(1)))
+		return mmToNm(atomOf(dr.Arg(1))), nil
 	}
 	w, h := mmToNm(atomOf(dr.Arg(2))), mmToNm(atomOf(dr.Arg(3)))
-	if h > 0 && h < w {
-		return h
+	switch {
+	case h > w:
+		return w, &geom.DrillSlot{Length: h, RotationDeg: 90}
+	case h > 0 && h < w:
+		return h, &geom.DrillSlot{Length: w}
 	}
-	return w
+	return w, nil
 }
 
 // placementAngle is a footprint's angle in the contract's frame. KiCad's angle is counter-clockwise
@@ -638,7 +643,7 @@ func boardPlacement(fp *node, src string, stacks *padstacks) *geom.ComponentPlac
 			g.Size = &geom.Point{X: mmToNm(atomOf(sz.Arg(1))), Y: mmToNm(atomOf(sz.Arg(2)))}
 		}
 		if dr := pad.Child("drill"); dr != nil {
-			g.Drill = drillOf(dr)
+			g.Drill, g.DrillSlot = drillOf(dr)
 		}
 		if ls := pad.Child("layers"); ls != nil {
 			for i := 1; ls.Arg(i) != nil; i++ {

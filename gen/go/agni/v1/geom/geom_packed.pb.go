@@ -2183,7 +2183,7 @@ type BoardFeature struct {
 	SizeY       int64   `protobuf:"varint,16,opt,name=size_y,json=sizeY,proto3" json:"size_y,omitempty"`
 	RotationDeg float64 `protobuf:"fixed64,17,opt,name=rotation_deg,json=rotationDeg,proto3" json:"rotation_deg,omitempty"`
 	Shape       string  `protobuf:"bytes,18,opt,name=shape,proto3" json:"shape,omitempty"`
-	// drill is a pad's or a via's hole diameter, 0 for none.
+	// drill is a pad's or a via's hole diameter, 0 for none, or a slot's width.
 	Drill int64 `protobuf:"varint,19,opt,name=drill,proto3" json:"drill,omitempty"`
 	// lands are a via's pads, one per copper layer it has one on. from_layer and to_layer are the copper
 	// layers its hole joins.
@@ -2193,7 +2193,10 @@ type BoardFeature struct {
 	// area is a pour's copper area, its outline less its holes, in square board units.
 	Area float64 `protobuf:"fixed64,23,opt,name=area,proto3" json:"area,omitempty"`
 	// pour is a pour's outline and holes, for telling whether a point lies on it.
-	Pour          *CopperShape `protobuf:"bytes,24,opt,name=pour,proto3" json:"pour,omitempty"`
+	Pour *CopperShape `protobuf:"bytes,24,opt,name=pour,proto3" json:"pour,omitempty"`
+	// drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+	// is then the slot's width (agni 2068).
+	DrillSlot     *DrillSlot `protobuf:"bytes,25,opt,name=drill_slot,json=drillSlot,proto3" json:"drill_slot,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2392,6 +2395,13 @@ func (x *BoardFeature) GetArea() float64 {
 func (x *BoardFeature) GetPour() *CopperShape {
 	if x != nil {
 		return x.Pour
+	}
+	return nil
+}
+
+func (x *BoardFeature) GetDrillSlot() *DrillSlot {
+	if x != nil {
+		return x.DrillSlot
 	}
 	return nil
 }
@@ -2712,7 +2722,7 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\r_thickness_mmB\f\n" +
 	"\n" +
 	"_epsilon_rB\x0f\n" +
-	"\r_loss_tangent\"\xca\x05\n" +
+	"\r_loss_tangent\"\x82\x06\n" +
 	"\fBoardFeature\x123\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1f.agni.v1.geom.BoardFeature.KindR\x04kind\x12\x14\n" +
 	"\x05layer\x18\x02 \x01(\tR\x05layer\x12\x10\n" +
@@ -2739,7 +2749,9 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"from_layer\x18\x15 \x01(\tR\tfromLayer\x12\x19\n" +
 	"\bto_layer\x18\x16 \x01(\tR\atoLayer\x12\x12\n" +
 	"\x04area\x18\x17 \x01(\x01R\x04area\x12-\n" +
-	"\x04pour\x18\x18 \x01(\v2\x19.agni.v1.geom.CopperShapeR\x04pour\"e\n" +
+	"\x04pour\x18\x18 \x01(\v2\x19.agni.v1.geom.CopperShapeR\x04pour\x126\n" +
+	"\n" +
+	"drill_slot\x18\x19 \x01(\v2\x17.agni.v1.geom.DrillSlotR\tdrillSlot\"e\n" +
 	"\x04Kind\x12\x14\n" +
 	"\x10KIND_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +
@@ -2800,6 +2812,7 @@ var file_agni_v1_geom_geom_packed_proto_goTypes = []any{
 	(*ViaLand)(nil),               // 24: agni.v1.geom.ViaLand
 	(*PackedHighlight_Group)(nil), // 25: agni.v1.geom.PackedHighlight.Group
 	(*CopperShape)(nil),           // 26: agni.v1.geom.CopperShape
+	(*DrillSlot)(nil),             // 27: agni.v1.geom.DrillSlot
 }
 var file_agni_v1_geom_geom_packed_proto_depIdxs = []int32{
 	4,  // 0: agni.v1.geom.HighlightSpec.pins:type_name -> agni.v1.geom.PinRef
@@ -2822,12 +2835,13 @@ var file_agni_v1_geom_geom_packed_proto_depIdxs = []int32{
 	2,  // 17: agni.v1.geom.BoardFeature.kind:type_name -> agni.v1.geom.BoardFeature.Kind
 	24, // 18: agni.v1.geom.BoardFeature.lands:type_name -> agni.v1.geom.ViaLand
 	26, // 19: agni.v1.geom.BoardFeature.pour:type_name -> agni.v1.geom.CopperShape
-	0,  // 20: agni.v1.geom.PackedHighlight.Group.shape:type_name -> agni.v1.geom.HighlightShape
-	21, // [21:21] is the sub-list for method output_type
-	21, // [21:21] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	27, // 20: agni.v1.geom.BoardFeature.drill_slot:type_name -> agni.v1.geom.DrillSlot
+	0,  // 21: agni.v1.geom.PackedHighlight.Group.shape:type_name -> agni.v1.geom.HighlightShape
+	22, // [22:22] is the sub-list for method output_type
+	22, // [22:22] is the sub-list for method input_type
+	22, // [22:22] is the sub-list for extension type_name
+	22, // [22:22] is the sub-list for extension extendee
+	0,  // [0:22] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_geom_geom_packed_proto_init() }

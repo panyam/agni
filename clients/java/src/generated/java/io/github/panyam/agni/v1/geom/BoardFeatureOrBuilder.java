@@ -196,7 +196,7 @@ public interface BoardFeatureOrBuilder extends
 
   /**
    * <pre>
-   * drill is a pad's or a via's hole diameter, 0 for none.
+   * drill is a pad's or a via's hole diameter, 0 for none, or a slot's width.
    * </pre>
    *
    * <code>int64 drill = 19 [json_name = "drill"];</code>
@@ -313,4 +313,34 @@ public interface BoardFeatureOrBuilder extends
    * <code>.agni.v1.geom.CopperShape pour = 24 [json_name = "pour"];</code>
    */
   io.github.panyam.agni.v1.geom.CopperShapeOrBuilder getPourOrBuilder();
+
+  /**
+   * <pre>
+   * drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+   * is then the slot's width (agni 2068).
+   * </pre>
+   *
+   * <code>.agni.v1.geom.DrillSlot drill_slot = 25 [json_name = "drillSlot"];</code>
+   * @return Whether the drillSlot field is set.
+   */
+  boolean hasDrillSlot();
+  /**
+   * <pre>
+   * drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+   * is then the slot's width (agni 2068).
+   * </pre>
+   *
+   * <code>.agni.v1.geom.DrillSlot drill_slot = 25 [json_name = "drillSlot"];</code>
+   * @return The drillSlot.
+   */
+  io.github.panyam.agni.v1.geom.DrillSlot getDrillSlot();
+  /**
+   * <pre>
+   * drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+   * is then the slot's width (agni 2068).
+   * </pre>
+   *
+   * <code>.agni.v1.geom.DrillSlot drill_slot = 25 [json_name = "drillSlot"];</code>
+   */
+  io.github.panyam.agni.v1.geom.DrillSlotOrBuilder getDrillSlotOrBuilder();
 }

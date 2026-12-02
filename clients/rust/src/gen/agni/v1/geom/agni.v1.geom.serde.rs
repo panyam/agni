@@ -743,6 +743,9 @@ impl serde::Serialize for BoardFeature {
         if self.pour.is_some() {
             len += 1;
         }
+        if self.drill_slot.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.BoardFeature", len)?;
         if self.kind != 0 {
             let v = board_feature::Kind::try_from(self.kind)
@@ -838,6 +841,9 @@ impl serde::Serialize for BoardFeature {
         if let Some(v) = self.pour.as_ref() {
             struct_ser.serialize_field("pour", v)?;
         }
+        if let Some(v) = self.drill_slot.as_ref() {
+            struct_ser.serialize_field("drillSlot", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -878,6 +884,8 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
             "toLayer",
             "area",
             "pour",
+            "drill_slot",
+            "drillSlot",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -906,6 +914,7 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
             ToLayer,
             Area,
             Pour,
+            DrillSlot,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -951,6 +960,7 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
                             "toLayer" | "to_layer" => Ok(GeneratedField::ToLayer),
                             "area" => Ok(GeneratedField::Area),
                             "pour" => Ok(GeneratedField::Pour),
+                            "drillSlot" | "drill_slot" => Ok(GeneratedField::DrillSlot),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -994,6 +1004,7 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
                 let mut to_layer__ = None;
                 let mut area__ = None;
                 let mut pour__ = None;
+                let mut drill_slot__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Kind => {
@@ -1168,6 +1179,12 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
                             }
                             pour__ = map_.next_value()?;
                         }
+                        GeneratedField::DrillSlot => {
+                            if drill_slot__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("drillSlot"));
+                            }
+                            drill_slot__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(BoardFeature {
@@ -1195,6 +1212,7 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
                     to_layer: to_layer__.unwrap_or_default(),
                     area: area__.unwrap_or_default(),
                     pour: pour__,
+                    drill_slot: drill_slot__,
                 })
             }
         }
@@ -3895,6 +3913,121 @@ impl<'de> serde::Deserialize<'de> for CopperShape {
             }
         }
         deserializer.deserialize_struct("agni.v1.geom.CopperShape", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for DrillSlot {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.length != 0 {
+            len += 1;
+        }
+        if self.rotation_deg != 0. {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.geom.DrillSlot", len)?;
+        if self.length != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("length", ToString::to_string(&self.length).as_str())?;
+        }
+        if self.rotation_deg != 0. {
+            struct_ser.serialize_field("rotationDeg", &self.rotation_deg)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for DrillSlot {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "length",
+            "rotation_deg",
+            "rotationDeg",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Length,
+            RotationDeg,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "length" => Ok(GeneratedField::Length),
+                            "rotationDeg" | "rotation_deg" => Ok(GeneratedField::RotationDeg),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = DrillSlot;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.geom.DrillSlot")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<DrillSlot, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut length__ = None;
+                let mut rotation_deg__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Length => {
+                            if length__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("length"));
+                            }
+                            length__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::RotationDeg => {
+                            if rotation_deg__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("rotationDeg"));
+                            }
+                            rotation_deg__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                    }
+                }
+                Ok(DrillSlot {
+                    length: length__.unwrap_or_default(),
+                    rotation_deg: rotation_deg__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.geom.DrillSlot", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for Field {
@@ -7158,6 +7291,9 @@ impl serde::Serialize for Pad {
         if !self.padstack.is_empty() {
             len += 1;
         }
+        if self.drill_slot.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.Pad", len)?;
         if !self.number.is_empty() {
             struct_ser.serialize_field("number", &self.number)?;
@@ -7188,6 +7324,9 @@ impl serde::Serialize for Pad {
         if !self.padstack.is_empty() {
             struct_ser.serialize_field("padstack", &self.padstack)?;
         }
+        if let Some(v) = self.drill_slot.as_ref() {
+            struct_ser.serialize_field("drillSlot", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -7208,6 +7347,8 @@ impl<'de> serde::Deserialize<'de> for Pad {
             "drill",
             "net",
             "padstack",
+            "drill_slot",
+            "drillSlot",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -7221,6 +7362,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
             Drill,
             Net,
             Padstack,
+            DrillSlot,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -7251,6 +7393,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
                             "drill" => Ok(GeneratedField::Drill),
                             "net" => Ok(GeneratedField::Net),
                             "padstack" => Ok(GeneratedField::Padstack),
+                            "drillSlot" | "drill_slot" => Ok(GeneratedField::DrillSlot),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -7279,6 +7422,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
                 let mut drill__ = None;
                 let mut net__ = None;
                 let mut padstack__ = None;
+                let mut drill_slot__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Number => {
@@ -7339,6 +7483,12 @@ impl<'de> serde::Deserialize<'de> for Pad {
                             }
                             padstack__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::DrillSlot => {
+                            if drill_slot__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("drillSlot"));
+                            }
+                            drill_slot__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(Pad {
@@ -7351,6 +7501,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
                     drill: drill__.unwrap_or_default(),
                     net: net__.unwrap_or_default(),
                     padstack: padstack__.unwrap_or_default(),
+                    drill_slot: drill_slot__,
                 })
             }
         }
@@ -11674,6 +11825,9 @@ impl serde::Serialize for Via {
         if !self.padstack.is_empty() {
             len += 1;
         }
+        if self.drill_slot.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.Via", len)?;
         if let Some(v) = self.at.as_ref() {
             struct_ser.serialize_field("at", v)?;
@@ -11697,6 +11851,9 @@ impl serde::Serialize for Via {
         if !self.padstack.is_empty() {
             struct_ser.serialize_field("padstack", &self.padstack)?;
         }
+        if let Some(v) = self.drill_slot.as_ref() {
+            struct_ser.serialize_field("drillSlot", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -11715,6 +11872,8 @@ impl<'de> serde::Deserialize<'de> for Via {
             "layer_to",
             "layerTo",
             "padstack",
+            "drill_slot",
+            "drillSlot",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -11725,6 +11884,7 @@ impl<'de> serde::Deserialize<'de> for Via {
             LayerFrom,
             LayerTo,
             Padstack,
+            DrillSlot,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -11752,6 +11912,7 @@ impl<'de> serde::Deserialize<'de> for Via {
                             "layerFrom" | "layer_from" => Ok(GeneratedField::LayerFrom),
                             "layerTo" | "layer_to" => Ok(GeneratedField::LayerTo),
                             "padstack" => Ok(GeneratedField::Padstack),
+                            "drillSlot" | "drill_slot" => Ok(GeneratedField::DrillSlot),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -11777,6 +11938,7 @@ impl<'de> serde::Deserialize<'de> for Via {
                 let mut layer_from__ = None;
                 let mut layer_to__ = None;
                 let mut padstack__ = None;
+                let mut drill_slot__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::At => {
@@ -11819,6 +11981,12 @@ impl<'de> serde::Deserialize<'de> for Via {
                             }
                             padstack__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::DrillSlot => {
+                            if drill_slot__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("drillSlot"));
+                            }
+                            drill_slot__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(Via {
@@ -11828,6 +11996,7 @@ impl<'de> serde::Deserialize<'de> for Via {
                     layer_from: layer_from__.unwrap_or_default(),
                     layer_to: layer_to__.unwrap_or_default(),
                     padstack: padstack__.unwrap_or_default(),
+                    drill_slot: drill_slot__,
                 })
             }
         }

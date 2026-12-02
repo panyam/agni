@@ -77,6 +77,11 @@ per copper layer in `BoardGeometry.padstacks`, and a back-side part names an ent
 already turned over. A `drill` of 0 means a surface pad. A pad with a drill and no `number` is a
 mechanical hole, such as an unplated mounting hole. It is no pin, so a click on it picks its part.
 
+A hole can be a slot (agni issue 2068). A pad or a via with a `drill_slot` has a slot `drill` wide
+and `drill_slot.length` long, with round ends. Its `rotation_deg` turns the slot's axis from +x. A
+pad's slot turns in the pad's own frame, so add the pad's angle and the part's, and negate the sum
+on a mirrored part. A via's slot turns in the board's frame. A hole with no `drill_slot` is round.
+
 A part with a 3D model also lists its meshes in `model_instances` (agni issue 1652). Each names a
 mesh by key and gives a transform, 12 numbers of a 3x4 matrix in row order, from the mesh's frame to
 the footprint's, in millimetres with Z above the board. `GetBoardMeshes` returns the meshes, a page

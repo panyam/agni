@@ -198,7 +198,7 @@ class MeshPart(_message.Message):
     def __init__(self, positions: _Optional[_Iterable[float]] = ..., indices: _Optional[_Iterable[int]] = ..., rgba: _Optional[int] = ...) -> None: ...
 
 class Pad(_message.Message):
-    __slots__ = ("number", "at", "rotation_deg", "size", "shape", "layers", "drill", "net", "padstack")
+    __slots__ = ("number", "at", "rotation_deg", "size", "shape", "layers", "drill", "net", "padstack", "drill_slot")
     NUMBER_FIELD_NUMBER: _ClassVar[int]
     AT_FIELD_NUMBER: _ClassVar[int]
     ROTATION_DEG_FIELD_NUMBER: _ClassVar[int]
@@ -208,6 +208,7 @@ class Pad(_message.Message):
     DRILL_FIELD_NUMBER: _ClassVar[int]
     NET_FIELD_NUMBER: _ClassVar[int]
     PADSTACK_FIELD_NUMBER: _ClassVar[int]
+    DRILL_SLOT_FIELD_NUMBER: _ClassVar[int]
     number: str
     at: _geom_pb2.Point
     rotation_deg: float
@@ -217,7 +218,16 @@ class Pad(_message.Message):
     drill: int
     net: str
     padstack: str
-    def __init__(self, number: _Optional[str] = ..., at: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., rotation_deg: _Optional[float] = ..., size: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., shape: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ..., drill: _Optional[int] = ..., net: _Optional[str] = ..., padstack: _Optional[str] = ...) -> None: ...
+    drill_slot: DrillSlot
+    def __init__(self, number: _Optional[str] = ..., at: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., rotation_deg: _Optional[float] = ..., size: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., shape: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ..., drill: _Optional[int] = ..., net: _Optional[str] = ..., padstack: _Optional[str] = ..., drill_slot: _Optional[_Union[DrillSlot, _Mapping]] = ...) -> None: ...
+
+class DrillSlot(_message.Message):
+    __slots__ = ("length", "rotation_deg")
+    LENGTH_FIELD_NUMBER: _ClassVar[int]
+    ROTATION_DEG_FIELD_NUMBER: _ClassVar[int]
+    length: int
+    rotation_deg: float
+    def __init__(self, length: _Optional[int] = ..., rotation_deg: _Optional[float] = ...) -> None: ...
 
 class Padstack(_message.Message):
     __slots__ = ("id", "name", "layers")
@@ -290,20 +300,22 @@ class TrackSegment(_message.Message):
     def __init__(self, a: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., b: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., width: _Optional[int] = ..., layer: _Optional[str] = ..., mid: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ...) -> None: ...
 
 class Via(_message.Message):
-    __slots__ = ("at", "size", "drill", "layer_from", "layer_to", "padstack")
+    __slots__ = ("at", "size", "drill", "layer_from", "layer_to", "padstack", "drill_slot")
     AT_FIELD_NUMBER: _ClassVar[int]
     SIZE_FIELD_NUMBER: _ClassVar[int]
     DRILL_FIELD_NUMBER: _ClassVar[int]
     LAYER_FROM_FIELD_NUMBER: _ClassVar[int]
     LAYER_TO_FIELD_NUMBER: _ClassVar[int]
     PADSTACK_FIELD_NUMBER: _ClassVar[int]
+    DRILL_SLOT_FIELD_NUMBER: _ClassVar[int]
     at: _geom_pb2.Point
     size: int
     drill: int
     layer_from: str
     layer_to: str
     padstack: str
-    def __init__(self, at: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., size: _Optional[int] = ..., drill: _Optional[int] = ..., layer_from: _Optional[str] = ..., layer_to: _Optional[str] = ..., padstack: _Optional[str] = ...) -> None: ...
+    drill_slot: DrillSlot
+    def __init__(self, at: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., size: _Optional[int] = ..., drill: _Optional[int] = ..., layer_from: _Optional[str] = ..., layer_to: _Optional[str] = ..., padstack: _Optional[str] = ..., drill_slot: _Optional[_Union[DrillSlot, _Mapping]] = ...) -> None: ...
 
 class Zone(_message.Message):
     __slots__ = ("net", "layer", "outline")

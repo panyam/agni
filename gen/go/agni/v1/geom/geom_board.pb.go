@@ -1157,12 +1157,15 @@ type Pad struct {
 	Size        *Point                 `protobuf:"bytes,4,opt,name=size,proto3" json:"size,omitempty"`                                    // bounding extents (x = width, y = height)
 	Shape       string                 `protobuf:"bytes,5,opt,name=shape,proto3" json:"shape,omitempty"`                                  // source word, verbatim: "rect", "roundrect", "circle", "oval", ...
 	Layers      []string               `protobuf:"bytes,6,rep,name=layers,proto3" json:"layers,omitempty"`                                // layer names, wildcards as printed ("*.Cu")
-	Drill       int64                  `protobuf:"varint,7,opt,name=drill,proto3" json:"drill,omitempty"`                                 // drill diameter, 0 for SMD
+	Drill       int64                  `protobuf:"varint,7,opt,name=drill,proto3" json:"drill,omitempty"`                                 // drill diameter, 0 for SMD; a slot's width when drill_slot is set
 	Net         string                 `protobuf:"bytes,8,opt,name=net,proto3" json:"net,omitempty"`
 	// padstack names the BoardGeometry.padstacks entry that holds this pad's shape on each copper
 	// layer (agni 1356). "" when the reader read none, and then shape and size are the pad's only
 	// land. shape and size stay set either way, as the land on the pad's first layer.
-	Padstack      string `protobuf:"bytes,9,opt,name=padstack,proto3" json:"padstack,omitempty"`
+	Padstack string `protobuf:"bytes,9,opt,name=padstack,proto3" json:"padstack,omitempty"`
+	// drill_slot makes the hole a slot (agni 2068). Its rotation_deg is in the pad's own frame, so it
+	// turns with the pad. Unset means the hole is round.
+	DrillSlot     *DrillSlot `protobuf:"bytes,10,opt,name=drill_slot,json=drillSlot,proto3" json:"drill_slot,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1260,6 +1263,70 @@ func (x *Pad) GetPadstack() string {
 	return ""
 }
 
+func (x *Pad) GetDrillSlot() *DrillSlot {
+	if x != nil {
+		return x.DrillSlot
+	}
+	return nil
+}
+
+// DrillSlot is a hole milled as a slot, a stadium rather than a circle (agni 2068). The owner's
+// drill field keeps the slot's width, its narrow side, so a consumer that reads drill alone sees the
+// bit that cuts it. length is the slot's extent end to end along its axis, and is at least the
+// width. rotation_deg turns the axis from +x, counter-clockwise, in the owner's frame: a Pad's own
+// frame, or the board's for a Via. A consumer places a pad's slot through geomath.SlotAngle.
+type DrillSlot struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Length        int64                  `protobuf:"varint,1,opt,name=length,proto3" json:"length,omitempty"`
+	RotationDeg   float64                `protobuf:"fixed64,2,opt,name=rotation_deg,json=rotationDeg,proto3" json:"rotation_deg,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DrillSlot) Reset() {
+	*x = DrillSlot{}
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DrillSlot) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DrillSlot) ProtoMessage() {}
+
+func (x *DrillSlot) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DrillSlot.ProtoReflect.Descriptor instead.
+func (*DrillSlot) Descriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *DrillSlot) GetLength() int64 {
+	if x != nil {
+		return x.Length
+	}
+	return 0
+}
+
+func (x *DrillSlot) GetRotationDeg() float64 {
+	if x != nil {
+		return x.RotationDeg
+	}
+	return 0
+}
+
 // Padstack is a pad's shape on each copper layer, as the board has it (agni 1356). A through-hole
 // pad is often larger on the outer layers than on the inner ones, and a plane layer cuts an
 // antipad around a hole whose net it does not join.
@@ -1280,7 +1347,7 @@ type Padstack struct {
 
 func (x *Padstack) Reset() {
 	*x = Padstack{}
-	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[14]
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1292,7 +1359,7 @@ func (x *Padstack) String() string {
 func (*Padstack) ProtoMessage() {}
 
 func (x *Padstack) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[14]
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1305,7 +1372,7 @@ func (x *Padstack) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Padstack.ProtoReflect.Descriptor instead.
 func (*Padstack) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{14}
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *Padstack) GetId() string {
@@ -1346,7 +1413,7 @@ type PadstackLayer struct {
 
 func (x *PadstackLayer) Reset() {
 	*x = PadstackLayer{}
-	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[15]
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1358,7 +1425,7 @@ func (x *PadstackLayer) String() string {
 func (*PadstackLayer) ProtoMessage() {}
 
 func (x *PadstackLayer) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[15]
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1371,7 +1438,7 @@ func (x *PadstackLayer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PadstackLayer.ProtoReflect.Descriptor instead.
 func (*PadstackLayer) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{15}
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *PadstackLayer) GetLayer() string {
@@ -1419,7 +1486,7 @@ type PadShape struct {
 
 func (x *PadShape) Reset() {
 	*x = PadShape{}
-	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[16]
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1431,7 +1498,7 @@ func (x *PadShape) String() string {
 func (*PadShape) ProtoMessage() {}
 
 func (x *PadShape) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[16]
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1444,7 +1511,7 @@ func (x *PadShape) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PadShape.ProtoReflect.Descriptor instead.
 func (*PadShape) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{16}
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *PadShape) GetShape() string {
@@ -1491,7 +1558,7 @@ type NetCopper struct {
 
 func (x *NetCopper) Reset() {
 	*x = NetCopper{}
-	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[17]
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1503,7 +1570,7 @@ func (x *NetCopper) String() string {
 func (*NetCopper) ProtoMessage() {}
 
 func (x *NetCopper) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[17]
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1516,7 +1583,7 @@ func (x *NetCopper) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetCopper.ProtoReflect.Descriptor instead.
 func (*NetCopper) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{17}
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *NetCopper) GetNet() string {
@@ -1563,7 +1630,7 @@ type CopperShape struct {
 
 func (x *CopperShape) Reset() {
 	*x = CopperShape{}
-	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[18]
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1575,7 +1642,7 @@ func (x *CopperShape) String() string {
 func (*CopperShape) ProtoMessage() {}
 
 func (x *CopperShape) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[18]
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1588,7 +1655,7 @@ func (x *CopperShape) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CopperShape.ProtoReflect.Descriptor instead.
 func (*CopperShape) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{18}
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *CopperShape) GetLayer() string {
@@ -1630,7 +1697,7 @@ type TrackSegment struct {
 
 func (x *TrackSegment) Reset() {
 	*x = TrackSegment{}
-	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[19]
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1642,7 +1709,7 @@ func (x *TrackSegment) String() string {
 func (*TrackSegment) ProtoMessage() {}
 
 func (x *TrackSegment) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[19]
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1655,7 +1722,7 @@ func (x *TrackSegment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrackSegment.ProtoReflect.Descriptor instead.
 func (*TrackSegment) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{19}
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *TrackSegment) GetA() *Point {
@@ -1699,18 +1766,21 @@ type Via struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	At        *Point                 `protobuf:"bytes,1,opt,name=at,proto3" json:"at,omitempty"`
 	Size      int64                  `protobuf:"varint,2,opt,name=size,proto3" json:"size,omitempty"`   // annular pad diameter
-	Drill     int64                  `protobuf:"varint,3,opt,name=drill,proto3" json:"drill,omitempty"` // hole diameter
+	Drill     int64                  `protobuf:"varint,3,opt,name=drill,proto3" json:"drill,omitempty"` // hole diameter; a slot's width when drill_slot is set
 	LayerFrom string                 `protobuf:"bytes,4,opt,name=layer_from,json=layerFrom,proto3" json:"layer_from,omitempty"`
 	LayerTo   string                 `protobuf:"bytes,5,opt,name=layer_to,json=layerTo,proto3" json:"layer_to,omitempty"`
 	// padstack names the via's BoardGeometry.padstacks entry, as Pad.padstack does (agni 1356).
-	Padstack      string `protobuf:"bytes,6,opt,name=padstack,proto3" json:"padstack,omitempty"`
+	Padstack string `protobuf:"bytes,6,opt,name=padstack,proto3" json:"padstack,omitempty"`
+	// drill_slot makes the hole a slot, as Pad.drill_slot does, turned in the board's frame. drill
+	// is then the slot's width (agni 2068).
+	DrillSlot     *DrillSlot `protobuf:"bytes,7,opt,name=drill_slot,json=drillSlot,proto3" json:"drill_slot,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Via) Reset() {
 	*x = Via{}
-	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[20]
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1722,7 +1792,7 @@ func (x *Via) String() string {
 func (*Via) ProtoMessage() {}
 
 func (x *Via) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[20]
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1735,7 +1805,7 @@ func (x *Via) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Via.ProtoReflect.Descriptor instead.
 func (*Via) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{20}
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *Via) GetAt() *Point {
@@ -1780,6 +1850,13 @@ func (x *Via) GetPadstack() string {
 	return ""
 }
 
+func (x *Via) GetDrillSlot() *DrillSlot {
+	if x != nil {
+		return x.DrillSlot
+	}
+	return nil
+}
+
 // Zone is a region the designer drew to be filled with a net's copper, with its net, its layer, and
 // its AUTHORED outline (KiCad's zone, Allegro's shape boundary). It states intent, not copper. The
 // outline overlaps other nets' tracks, which the fill clears. A fill the source stores as copper is
@@ -1796,7 +1873,7 @@ type Zone struct {
 
 func (x *Zone) Reset() {
 	*x = Zone{}
-	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[21]
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1808,7 +1885,7 @@ func (x *Zone) String() string {
 func (*Zone) ProtoMessage() {}
 
 func (x *Zone) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[21]
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1821,7 +1898,7 @@ func (x *Zone) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Zone.ProtoReflect.Descriptor instead.
 func (*Zone) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{21}
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *Zone) GetNet() string {
@@ -1947,7 +2024,7 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\bMeshPart\x12\x1c\n" +
 	"\tpositions\x18\x01 \x03(\x02R\tpositions\x12\x18\n" +
 	"\aindices\x18\x02 \x03(\rR\aindices\x12\x12\n" +
-	"\x04rgba\x18\x03 \x01(\aR\x04rgba\"\x80\x02\n" +
+	"\x04rgba\x18\x03 \x01(\aR\x04rgba\"\xb8\x02\n" +
 	"\x03Pad\x12\x16\n" +
 	"\x06number\x18\x01 \x01(\tR\x06number\x12#\n" +
 	"\x02at\x18\x02 \x01(\v2\x13.agni.v1.geom.PointR\x02at\x12!\n" +
@@ -1957,7 +2034,13 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\x06layers\x18\x06 \x03(\tR\x06layers\x12\x14\n" +
 	"\x05drill\x18\a \x01(\x03R\x05drill\x12\x10\n" +
 	"\x03net\x18\b \x01(\tR\x03net\x12\x1a\n" +
-	"\bpadstack\x18\t \x01(\tR\bpadstack\"c\n" +
+	"\bpadstack\x18\t \x01(\tR\bpadstack\x126\n" +
+	"\n" +
+	"drill_slot\x18\n" +
+	" \x01(\v2\x17.agni.v1.geom.DrillSlotR\tdrillSlot\"F\n" +
+	"\tDrillSlot\x12\x16\n" +
+	"\x06length\x18\x01 \x01(\x03R\x06length\x12!\n" +
+	"\frotation_deg\x18\x02 \x01(\x01R\vrotationDeg\"c\n" +
 	"\bPadstack\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x123\n" +
@@ -1986,7 +2069,7 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\x01b\x18\x02 \x01(\v2\x13.agni.v1.geom.PointR\x01b\x12\x14\n" +
 	"\x05width\x18\x03 \x01(\x03R\x05width\x12\x14\n" +
 	"\x05layer\x18\x04 \x01(\tR\x05layer\x12%\n" +
-	"\x03mid\x18\x05 \x01(\v2\x13.agni.v1.geom.PointR\x03mid\"\xaa\x01\n" +
+	"\x03mid\x18\x05 \x01(\v2\x13.agni.v1.geom.PointR\x03mid\"\xe2\x01\n" +
 	"\x03Via\x12#\n" +
 	"\x02at\x18\x01 \x01(\v2\x13.agni.v1.geom.PointR\x02at\x12\x12\n" +
 	"\x04size\x18\x02 \x01(\x03R\x04size\x12\x14\n" +
@@ -1994,7 +2077,9 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\n" +
 	"layer_from\x18\x04 \x01(\tR\tlayerFrom\x12\x19\n" +
 	"\blayer_to\x18\x05 \x01(\tR\alayerTo\x12\x1a\n" +
-	"\bpadstack\x18\x06 \x01(\tR\bpadstack\"`\n" +
+	"\bpadstack\x18\x06 \x01(\tR\bpadstack\x126\n" +
+	"\n" +
+	"drill_slot\x18\a \x01(\v2\x17.agni.v1.geom.DrillSlotR\tdrillSlot\"`\n" +
 	"\x04Zone\x12\x10\n" +
 	"\x03net\x18\x01 \x01(\tR\x03net\x12\x14\n" +
 	"\x05layer\x18\x02 \x01(\tR\x05layer\x120\n" +
@@ -2012,7 +2097,7 @@ func file_agni_v1_geom_geom_board_proto_rawDescGZIP() []byte {
 	return file_agni_v1_geom_geom_board_proto_rawDescData
 }
 
-var file_agni_v1_geom_geom_board_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_agni_v1_geom_geom_board_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_agni_v1_geom_geom_board_proto_goTypes = []any{
 	(*BoardGeometry)(nil),      // 0: agni.v1.geom.BoardGeometry
 	(*BoardText)(nil),          // 1: agni.v1.geom.BoardText
@@ -2028,65 +2113,68 @@ var file_agni_v1_geom_geom_board_proto_goTypes = []any{
 	(*ModelMesh)(nil),          // 11: agni.v1.geom.ModelMesh
 	(*MeshPart)(nil),           // 12: agni.v1.geom.MeshPart
 	(*Pad)(nil),                // 13: agni.v1.geom.Pad
-	(*Padstack)(nil),           // 14: agni.v1.geom.Padstack
-	(*PadstackLayer)(nil),      // 15: agni.v1.geom.PadstackLayer
-	(*PadShape)(nil),           // 16: agni.v1.geom.PadShape
-	(*NetCopper)(nil),          // 17: agni.v1.geom.NetCopper
-	(*CopperShape)(nil),        // 18: agni.v1.geom.CopperShape
-	(*TrackSegment)(nil),       // 19: agni.v1.geom.TrackSegment
-	(*Via)(nil),                // 20: agni.v1.geom.Via
-	(*Zone)(nil),               // 21: agni.v1.geom.Zone
-	(*Provenance)(nil),         // 22: agni.v1.geom.Provenance
-	(*Point)(nil),              // 23: agni.v1.geom.Point
-	(*Shape)(nil),              // 24: agni.v1.geom.Shape
-	(*Polyline)(nil),           // 25: agni.v1.geom.Polyline
+	(*DrillSlot)(nil),          // 14: agni.v1.geom.DrillSlot
+	(*Padstack)(nil),           // 15: agni.v1.geom.Padstack
+	(*PadstackLayer)(nil),      // 16: agni.v1.geom.PadstackLayer
+	(*PadShape)(nil),           // 17: agni.v1.geom.PadShape
+	(*NetCopper)(nil),          // 18: agni.v1.geom.NetCopper
+	(*CopperShape)(nil),        // 19: agni.v1.geom.CopperShape
+	(*TrackSegment)(nil),       // 20: agni.v1.geom.TrackSegment
+	(*Via)(nil),                // 21: agni.v1.geom.Via
+	(*Zone)(nil),               // 22: agni.v1.geom.Zone
+	(*Provenance)(nil),         // 23: agni.v1.geom.Provenance
+	(*Point)(nil),              // 24: agni.v1.geom.Point
+	(*Shape)(nil),              // 25: agni.v1.geom.Shape
+	(*Polyline)(nil),           // 26: agni.v1.geom.Polyline
 }
 var file_agni_v1_geom_geom_board_proto_depIdxs = []int32{
 	3,  // 0: agni.v1.geom.BoardGeometry.layers:type_name -> agni.v1.geom.BoardLayer
 	6,  // 1: agni.v1.geom.BoardGeometry.outline:type_name -> agni.v1.geom.BoardOutline
 	9,  // 2: agni.v1.geom.BoardGeometry.placements:type_name -> agni.v1.geom.ComponentPlacement
-	17, // 3: agni.v1.geom.BoardGeometry.nets:type_name -> agni.v1.geom.NetCopper
-	21, // 4: agni.v1.geom.BoardGeometry.zones:type_name -> agni.v1.geom.Zone
+	18, // 3: agni.v1.geom.BoardGeometry.nets:type_name -> agni.v1.geom.NetCopper
+	22, // 4: agni.v1.geom.BoardGeometry.zones:type_name -> agni.v1.geom.Zone
 	1,  // 5: agni.v1.geom.BoardGeometry.texts:type_name -> agni.v1.geom.BoardText
 	2,  // 6: agni.v1.geom.BoardGeometry.graphics:type_name -> agni.v1.geom.BoardGraphic
-	14, // 7: agni.v1.geom.BoardGeometry.padstacks:type_name -> agni.v1.geom.Padstack
+	15, // 7: agni.v1.geom.BoardGeometry.padstacks:type_name -> agni.v1.geom.Padstack
 	4,  // 8: agni.v1.geom.BoardGeometry.stackup:type_name -> agni.v1.geom.Stackup
 	7,  // 9: agni.v1.geom.BoardGeometry.unread_models:type_name -> agni.v1.geom.UnreadModel
 	8,  // 10: agni.v1.geom.BoardGeometry.read_notes:type_name -> agni.v1.geom.ReadNote
-	22, // 11: agni.v1.geom.BoardGeometry.prov:type_name -> agni.v1.geom.Provenance
-	23, // 12: agni.v1.geom.BoardText.at:type_name -> agni.v1.geom.Point
-	24, // 13: agni.v1.geom.BoardGraphic.shape:type_name -> agni.v1.geom.Shape
+	23, // 11: agni.v1.geom.BoardGeometry.prov:type_name -> agni.v1.geom.Provenance
+	24, // 12: agni.v1.geom.BoardText.at:type_name -> agni.v1.geom.Point
+	25, // 13: agni.v1.geom.BoardGraphic.shape:type_name -> agni.v1.geom.Shape
 	5,  // 14: agni.v1.geom.Stackup.layers:type_name -> agni.v1.geom.StackLayer
-	25, // 15: agni.v1.geom.BoardOutline.paths:type_name -> agni.v1.geom.Polyline
-	23, // 16: agni.v1.geom.ComponentPlacement.at:type_name -> agni.v1.geom.Point
+	26, // 15: agni.v1.geom.BoardOutline.paths:type_name -> agni.v1.geom.Polyline
+	24, // 16: agni.v1.geom.ComponentPlacement.at:type_name -> agni.v1.geom.Point
 	13, // 17: agni.v1.geom.ComponentPlacement.pads:type_name -> agni.v1.geom.Pad
 	10, // 18: agni.v1.geom.ComponentPlacement.model_instances:type_name -> agni.v1.geom.ModelInstance
-	22, // 19: agni.v1.geom.ComponentPlacement.prov:type_name -> agni.v1.geom.Provenance
+	23, // 19: agni.v1.geom.ComponentPlacement.prov:type_name -> agni.v1.geom.Provenance
 	12, // 20: agni.v1.geom.ModelMesh.parts:type_name -> agni.v1.geom.MeshPart
-	23, // 21: agni.v1.geom.Pad.at:type_name -> agni.v1.geom.Point
-	23, // 22: agni.v1.geom.Pad.size:type_name -> agni.v1.geom.Point
-	15, // 23: agni.v1.geom.Padstack.layers:type_name -> agni.v1.geom.PadstackLayer
-	16, // 24: agni.v1.geom.PadstackLayer.pad:type_name -> agni.v1.geom.PadShape
-	16, // 25: agni.v1.geom.PadstackLayer.thermal:type_name -> agni.v1.geom.PadShape
-	16, // 26: agni.v1.geom.PadstackLayer.antipad:type_name -> agni.v1.geom.PadShape
-	23, // 27: agni.v1.geom.PadShape.size:type_name -> agni.v1.geom.Point
-	23, // 28: agni.v1.geom.PadShape.offset:type_name -> agni.v1.geom.Point
-	23, // 29: agni.v1.geom.PadShape.outline:type_name -> agni.v1.geom.Point
-	19, // 30: agni.v1.geom.NetCopper.segments:type_name -> agni.v1.geom.TrackSegment
-	20, // 31: agni.v1.geom.NetCopper.vias:type_name -> agni.v1.geom.Via
-	18, // 32: agni.v1.geom.NetCopper.shapes:type_name -> agni.v1.geom.CopperShape
-	25, // 33: agni.v1.geom.CopperShape.outline:type_name -> agni.v1.geom.Polyline
-	25, // 34: agni.v1.geom.CopperShape.holes:type_name -> agni.v1.geom.Polyline
-	23, // 35: agni.v1.geom.TrackSegment.a:type_name -> agni.v1.geom.Point
-	23, // 36: agni.v1.geom.TrackSegment.b:type_name -> agni.v1.geom.Point
-	23, // 37: agni.v1.geom.TrackSegment.mid:type_name -> agni.v1.geom.Point
-	23, // 38: agni.v1.geom.Via.at:type_name -> agni.v1.geom.Point
-	25, // 39: agni.v1.geom.Zone.outline:type_name -> agni.v1.geom.Polyline
-	40, // [40:40] is the sub-list for method output_type
-	40, // [40:40] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	24, // 21: agni.v1.geom.Pad.at:type_name -> agni.v1.geom.Point
+	24, // 22: agni.v1.geom.Pad.size:type_name -> agni.v1.geom.Point
+	14, // 23: agni.v1.geom.Pad.drill_slot:type_name -> agni.v1.geom.DrillSlot
+	16, // 24: agni.v1.geom.Padstack.layers:type_name -> agni.v1.geom.PadstackLayer
+	17, // 25: agni.v1.geom.PadstackLayer.pad:type_name -> agni.v1.geom.PadShape
+	17, // 26: agni.v1.geom.PadstackLayer.thermal:type_name -> agni.v1.geom.PadShape
+	17, // 27: agni.v1.geom.PadstackLayer.antipad:type_name -> agni.v1.geom.PadShape
+	24, // 28: agni.v1.geom.PadShape.size:type_name -> agni.v1.geom.Point
+	24, // 29: agni.v1.geom.PadShape.offset:type_name -> agni.v1.geom.Point
+	24, // 30: agni.v1.geom.PadShape.outline:type_name -> agni.v1.geom.Point
+	20, // 31: agni.v1.geom.NetCopper.segments:type_name -> agni.v1.geom.TrackSegment
+	21, // 32: agni.v1.geom.NetCopper.vias:type_name -> agni.v1.geom.Via
+	19, // 33: agni.v1.geom.NetCopper.shapes:type_name -> agni.v1.geom.CopperShape
+	26, // 34: agni.v1.geom.CopperShape.outline:type_name -> agni.v1.geom.Polyline
+	26, // 35: agni.v1.geom.CopperShape.holes:type_name -> agni.v1.geom.Polyline
+	24, // 36: agni.v1.geom.TrackSegment.a:type_name -> agni.v1.geom.Point
+	24, // 37: agni.v1.geom.TrackSegment.b:type_name -> agni.v1.geom.Point
+	24, // 38: agni.v1.geom.TrackSegment.mid:type_name -> agni.v1.geom.Point
+	24, // 39: agni.v1.geom.Via.at:type_name -> agni.v1.geom.Point
+	14, // 40: agni.v1.geom.Via.drill_slot:type_name -> agni.v1.geom.DrillSlot
+	26, // 41: agni.v1.geom.Zone.outline:type_name -> agni.v1.geom.Polyline
+	42, // [42:42] is the sub-list for method output_type
+	42, // [42:42] is the sub-list for method input_type
+	42, // [42:42] is the sub-list for extension type_name
+	42, // [42:42] is the sub-list for extension extendee
+	0,  // [0:42] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_geom_geom_board_proto_init() }
@@ -2104,7 +2192,7 @@ func file_agni_v1_geom_geom_board_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_geom_geom_board_proto_rawDesc), len(file_agni_v1_geom_geom_board_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   22,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

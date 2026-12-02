@@ -61,6 +61,9 @@ func BoardFeatures(b *geom.BoardGeometry) []*geom.BoardFeature {
 				Ax: v.GetAt().X, Ay: v.GetAt().Y, Drill: v.GetDrill(),
 				FromLayer: v.GetLayerFrom(), ToLayer: v.GetLayerTo(), SizeX: v.GetSize(), SizeY: v.GetSize(), Shape: "circle",
 			}
+			if sl := v.GetDrillSlot(); sl != nil {
+				f.DrillSlot = &geom.DrillSlot{Length: sl.GetLength(), RotationDeg: sl.GetRotationDeg()}
+			}
 			if st := stacks.of(v.GetPadstack()); st != nil {
 				for _, l := range st.ps.GetLayers() {
 					if sz := l.GetPad().GetSize(); sz != nil {
@@ -84,6 +87,10 @@ func BoardFeatures(b *geom.BoardGeometry) []*geom.BoardFeature {
 				Kind: geom.BoardFeature_KIND_PAD, Net: pad.GetNet(), RefDes: pl.GetRefDes(), Pin: pad.GetNumber(),
 				Ax: wx, Ay: wy, SizeX: pad.GetSize().GetX(), SizeY: pad.GetSize().GetY(),
 				RotationDeg: geomath.PadAngle(pl, pad), Shape: pad.GetShape(), Drill: pad.GetDrill(),
+			}
+			if sl := pad.GetDrillSlot(); sl != nil {
+				// A feature is in the board's frame, so the slot's angle is too (agni 2068).
+				f.DrillSlot = &geom.DrillSlot{Length: sl.GetLength(), RotationDeg: geomath.SlotAngle(pl, pad)}
 			}
 			switch side := padSide(pad); {
 			case side == "through" || pad.GetDrill() > 0:

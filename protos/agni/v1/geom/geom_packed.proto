@@ -521,7 +521,7 @@ message BoardFeature {
   int64 size_y = 16;
   double rotation_deg = 17;
   string shape = 18;
-  // drill is a pad's or a via's hole diameter, 0 for none.
+  // drill is a pad's or a via's hole diameter, 0 for none, or a slot's width.
   int64 drill = 19;
   // lands are a via's pads, one per copper layer it has one on. from_layer and to_layer are the copper
   // layers its hole joins.
@@ -532,6 +532,9 @@ message BoardFeature {
   double area = 23;
   // pour is a pour's outline and holes, for telling whether a point lies on it.
   CopperShape pour = 24;
+  // drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+  // is then the slot's width (agni 2068).
+  DrillSlot drill_slot = 25;
 }
 
 // ViaLand is a via's pad on one copper layer, its diameter in board units.

@@ -129,8 +129,14 @@ func padItems(g *geom.BoardGeometry) []placed {
 				size = "-"
 			}
 			w := geomath.ComposePlacement(pl.GetAt(), pl.GetRotationDeg(), pl.GetMirror(), p.GetAt())
+			drill := fmt.Sprint(p.GetDrill())
+			if sl := p.GetDrillSlot(); sl != nil {
+				// A slot matches by its length and its axis on the board, which a half turn
+				// leaves alone (agni 2068).
+				drill += fmt.Sprintf(" slot %d at %.0f", sl.GetLength(), math.Mod(math.Round(geomath.SlotAngle(pl, p)), 180))
+			}
 			out = append(out, placed{
-				key: fmt.Sprintf("%s.%s net=%s %s %s drill=%d side=%s", pl.GetRefDes(), num, odbName(p.GetNet()), p.GetShape(), size, p.GetDrill(), pl.GetLayer()),
+				key: fmt.Sprintf("%s.%s net=%s %s %s drill=%s side=%s", pl.GetRefDes(), num, odbName(p.GetNet()), p.GetShape(), size, drill, pl.GetLayer()),
 				pts: [][2]int64{{w.GetX(), w.GetY()}},
 			})
 		}

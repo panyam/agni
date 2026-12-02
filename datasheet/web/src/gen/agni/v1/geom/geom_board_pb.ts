@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/geom/geom_board.proto.
  */
 export const file_agni_v1_geom_geom_board: GenFile = /*@__PURE__*/
-  fileDesc("Ch1hZ25pL3YxL2dlb20vZ2VvbV9ib2FyZC5wcm90bxIMYWduaS52MS5nZW9tIroECg1Cb2FyZEdlb21ldHJ5EhIKCmRlc2lnbl9yZWYYASABKAkSDwoHdW5pdF9ubRgCIAEoAxIoCgZsYXllcnMYAyADKAsyGC5hZ25pLnYxLmdlb20uQm9hcmRMYXllchIrCgdvdXRsaW5lGAQgASgLMhouYWduaS52MS5nZW9tLkJvYXJkT3V0bGluZRI0CgpwbGFjZW1lbnRzGAUgAygLMiAuYWduaS52MS5nZW9tLkNvbXBvbmVudFBsYWNlbWVudBIlCgRuZXRzGAYgAygLMhcuYWduaS52MS5nZW9tLk5ldENvcHBlchIhCgV6b25lcxgHIAMoCzISLmFnbmkudjEuZ2VvbS5ab25lEiYKBXRleHRzGAggAygLMhcuYWduaS52MS5nZW9tLkJvYXJkVGV4dBIsCghncmFwaGljcxgJIAMoCzIaLmFnbmkudjEuZ2VvbS5Cb2FyZEdyYXBoaWMSKQoJcGFkc3RhY2tzGAogAygLMhYuYWduaS52MS5nZW9tLlBhZHN0YWNrEiYKB3N0YWNrdXAYCyABKAsyFS5hZ25pLnYxLmdlb20uU3RhY2t1cBIwCg11bnJlYWRfbW9kZWxzGAwgAygLMhkuYWduaS52MS5nZW9tLlVucmVhZE1vZGVsEioKCnJlYWRfbm90ZXMYDSADKAsyFi5hZ25pLnYxLmdlb20uUmVhZE5vdGUSJgoEcHJvdhgQIAEoCzIYLmFnbmkudjEuZ2VvbS5Qcm92ZW5hbmNlItABCglCb2FyZFRleHQSDAoEdGV4dBgBIAEoCRIfCgJhdBgCIAEoCzITLmFnbmkudjEuZ2VvbS5Qb2ludBIUCgxyb3RhdGlvbl9kZWcYAyABKAESDgoGaGVpZ2h0GAQgASgDEg0KBWxheWVyGAUgASgJEg4KBm1pcnJvchgGIAEoCBIPCgdqdXN0aWZ5GAcgASgJEg8KB3JlZl9kZXMYCCABKAkSDAoEa2luZBgJIAEoCRIMCgRmb250GAogASgJEhEKCXRoaWNrbmVzcxgLIAEoAyJhCgxCb2FyZEdyYXBoaWMSIgoFc2hhcGUYASABKAsyEy5hZ25pLnYxLmdlb20uU2hhcGUSDQoFbGF5ZXIYAiABKAkSDwoHcmVmX2RlcxgDIAEoCRINCgV3aWR0aBgEIAEoAyI4CgpCb2FyZExheWVyEg4KBm51bWJlchgBIAEoBRIMCgRuYW1lGAIgASgJEgwKBGtpbmQYAyABKAkiWQoHU3RhY2t1cBIoCgZsYXllcnMYASADKAsyGC5hZ25pLnYxLmdlb20uU3RhY2tMYXllchIWCgl0aGlja25lc3MYAiABKANIAIgBAUIMCgpfdGhpY2tuZXNzIuwBCgpTdGFja0xheWVyEgwKBG5hbWUYASABKAkSDAoEa2luZBgCIAEoCRINCgVsYXllchgDIAEoCRIWCgl0aGlja25lc3MYBCABKANIAIgBARIQCghtYXRlcmlhbBgFIAEoCRIXCg9kaWVsZWN0cmljX3R5cGUYBiABKAkSFgoJZXBzaWxvbl9yGAcgASgBSAGIAQESGQoMbG9zc190YW5nZW50GAggASgBSAKIAQESEAoIc3VwcGxpZWQYCSADKAlCDAoKX3RoaWNrbmVzc0IMCgpfZXBzaWxvbl9yQg8KDV9sb3NzX3RhbmdlbnQiNQoMQm9hcmRPdXRsaW5lEiUKBXBhdGhzGAEgAygLMhYuYWduaS52MS5nZW9tLlBvbHlsaW5lIjoKC1VucmVhZE1vZGVsEgwKBHBhdGgYASABKAkSDgoGcmVhc29uGAIgASgJEg0KBXBhcnRzGAMgASgFIlQKCFJlYWROb3RlEgwKBGZpbGUYASABKAkSDAoEbGluZRgCIAEoBRINCgVmaWVsZBgDIAEoCRINCgV2YWx1ZRgEIAEoCRIOCgZyZWFzb24YBSABKAkimgIKEkNvbXBvbmVudFBsYWNlbWVudBIPCgdyZWZfZGVzGAEgASgJEh8KAmF0GAIgASgLMhMuYWduaS52MS5nZW9tLlBvaW50EhQKDHJvdGF0aW9uX2RlZxgDIAEoARINCgVsYXllchgEIAEoCRIfCgRwYWRzGAUgAygLMhEuYWduaS52MS5nZW9tLlBhZBIOCgZtaXJyb3IYBiABKAgSEwoGaGVpZ2h0GAcgASgDSACIAQESNAoPbW9kZWxfaW5zdGFuY2VzGAggAygLMhsuYWduaS52MS5nZW9tLk1vZGVsSW5zdGFuY2USJgoEcHJvdhgQIAEoCzIYLmFnbmkudjEuZ2VvbS5Qcm92ZW5hbmNlQgkKB19oZWlnaHQiMAoNTW9kZWxJbnN0YW5jZRIMCgRtZXNoGAEgASgJEhEKCXRyYW5zZm9ybRgCIAMoASJZCglNb2RlbE1lc2gSCwoDa2V5GAEgASgJEiUKBXBhcnRzGAIgAygLMhYuYWduaS52MS5nZW9tLk1lc2hQYXJ0EhgKEHNvdXJjZV90cmlhbmdsZXMYAyABKAUiPAoITWVzaFBhcnQSEQoJcG9zaXRpb25zGAEgAygCEg8KB2luZGljZXMYAiADKA0SDAoEcmdiYRgDIAEoByK8AQoDUGFkEg4KBm51bWJlchgBIAEoCRIfCgJhdBgCIAEoCzITLmFnbmkudjEuZ2VvbS5Qb2ludBIUCgxyb3RhdGlvbl9kZWcYAyABKAESIQoEc2l6ZRgEIAEoCzITLmFnbmkudjEuZ2VvbS5Qb2ludBINCgVzaGFwZRgFIAEoCRIOCgZsYXllcnMYBiADKAkSDQoFZHJpbGwYByABKAMSCwoDbmV0GAggASgJEhAKCHBhZHN0YWNrGAkgASgJIlEKCFBhZHN0YWNrEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSKwoGbGF5ZXJzGAMgAygLMhsuYWduaS52MS5nZW9tLlBhZHN0YWNrTGF5ZXIilQEKDVBhZHN0YWNrTGF5ZXISDQoFbGF5ZXIYASABKAkSIwoDcGFkGAIgASgLMhYuYWduaS52MS5nZW9tLlBhZFNoYXBlEicKB3RoZXJtYWwYAyABKAsyFi5hZ25pLnYxLmdlb20uUGFkU2hhcGUSJwoHYW50aXBhZBgEIAEoCzIWLmFnbmkudjEuZ2VvbS5QYWRTaGFwZSKHAQoIUGFkU2hhcGUSDQoFc2hhcGUYASABKAkSIQoEc2l6ZRgCIAEoCzITLmFnbmkudjEuZ2VvbS5Qb2ludBIjCgZvZmZzZXQYAyABKAsyEy5hZ25pLnYxLmdlb20uUG9pbnQSJAoHb3V0bGluZRgEIAMoCzITLmFnbmkudjEuZ2VvbS5Qb2ludCKSAQoJTmV0Q29wcGVyEgsKA25ldBgBIAEoCRIsCghzZWdtZW50cxgCIAMoCzIaLmFnbmkudjEuZ2VvbS5UcmFja1NlZ21lbnQSHwoEdmlhcxgDIAMoCzIRLmFnbmkudjEuZ2VvbS5WaWESKQoGc2hhcGVzGAQgAygLMhkuYWduaS52MS5nZW9tLkNvcHBlclNoYXBlImwKC0NvcHBlclNoYXBlEg0KBWxheWVyGAEgASgJEicKB291dGxpbmUYAiABKAsyFi5hZ25pLnYxLmdlb20uUG9seWxpbmUSJQoFaG9sZXMYAyADKAsyFi5hZ25pLnYxLmdlb20uUG9seWxpbmUijgEKDFRyYWNrU2VnbWVudBIeCgFhGAEgASgLMhMuYWduaS52MS5nZW9tLlBvaW50Eh4KAWIYAiABKAsyEy5hZ25pLnYxLmdlb20uUG9pbnQSDQoFd2lkdGgYAyABKAMSDQoFbGF5ZXIYBCABKAkSIAoDbWlkGAUgASgLMhMuYWduaS52MS5nZW9tLlBvaW50InsKA1ZpYRIfCgJhdBgBIAEoCzITLmFnbmkudjEuZ2VvbS5Qb2ludBIMCgRzaXplGAIgASgDEg0KBWRyaWxsGAMgASgDEhIKCmxheWVyX2Zyb20YBCABKAkSEAoIbGF5ZXJfdG8YBSABKAkSEAoIcGFkc3RhY2sYBiABKAkiSwoEWm9uZRILCgNuZXQYASABKAkSDQoFbGF5ZXIYAiABKAkSJwoHb3V0bGluZRgDIAEoCzIWLmFnbmkudjEuZ2VvbS5Qb2x5bGluZUIsWipnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL2dlb21iBnByb3RvMw", [file_agni_v1_geom_geom]);
+  fileDesc("Ch1hZ25pL3YxL2dlb20vZ2VvbV9ib2FyZC5wcm90bxIMYWduaS52MS5nZW9tIroECg1Cb2FyZEdlb21ldHJ5EhIKCmRlc2lnbl9yZWYYASABKAkSDwoHdW5pdF9ubRgCIAEoAxIoCgZsYXllcnMYAyADKAsyGC5hZ25pLnYxLmdlb20uQm9hcmRMYXllchIrCgdvdXRsaW5lGAQgASgLMhouYWduaS52MS5nZW9tLkJvYXJkT3V0bGluZRI0CgpwbGFjZW1lbnRzGAUgAygLMiAuYWduaS52MS5nZW9tLkNvbXBvbmVudFBsYWNlbWVudBIlCgRuZXRzGAYgAygLMhcuYWduaS52MS5nZW9tLk5ldENvcHBlchIhCgV6b25lcxgHIAMoCzISLmFnbmkudjEuZ2VvbS5ab25lEiYKBXRleHRzGAggAygLMhcuYWduaS52MS5nZW9tLkJvYXJkVGV4dBIsCghncmFwaGljcxgJIAMoCzIaLmFnbmkudjEuZ2VvbS5Cb2FyZEdyYXBoaWMSKQoJcGFkc3RhY2tzGAogAygLMhYuYWduaS52MS5nZW9tLlBhZHN0YWNrEiYKB3N0YWNrdXAYCyABKAsyFS5hZ25pLnYxLmdlb20uU3RhY2t1cBIwCg11bnJlYWRfbW9kZWxzGAwgAygLMhkuYWduaS52MS5nZW9tLlVucmVhZE1vZGVsEioKCnJlYWRfbm90ZXMYDSADKAsyFi5hZ25pLnYxLmdlb20uUmVhZE5vdGUSJgoEcHJvdhgQIAEoCzIYLmFnbmkudjEuZ2VvbS5Qcm92ZW5hbmNlItABCglCb2FyZFRleHQSDAoEdGV4dBgBIAEoCRIfCgJhdBgCIAEoCzITLmFnbmkudjEuZ2VvbS5Qb2ludBIUCgxyb3RhdGlvbl9kZWcYAyABKAESDgoGaGVpZ2h0GAQgASgDEg0KBWxheWVyGAUgASgJEg4KBm1pcnJvchgGIAEoCBIPCgdqdXN0aWZ5GAcgASgJEg8KB3JlZl9kZXMYCCABKAkSDAoEa2luZBgJIAEoCRIMCgRmb250GAogASgJEhEKCXRoaWNrbmVzcxgLIAEoAyJhCgxCb2FyZEdyYXBoaWMSIgoFc2hhcGUYASABKAsyEy5hZ25pLnYxLmdlb20uU2hhcGUSDQoFbGF5ZXIYAiABKAkSDwoHcmVmX2RlcxgDIAEoCRINCgV3aWR0aBgEIAEoAyI4CgpCb2FyZExheWVyEg4KBm51bWJlchgBIAEoBRIMCgRuYW1lGAIgASgJEgwKBGtpbmQYAyABKAkiWQoHU3RhY2t1cBIoCgZsYXllcnMYASADKAsyGC5hZ25pLnYxLmdlb20uU3RhY2tMYXllchIWCgl0aGlja25lc3MYAiABKANIAIgBAUIMCgpfdGhpY2tuZXNzIuwBCgpTdGFja0xheWVyEgwKBG5hbWUYASABKAkSDAoEa2luZBgCIAEoCRINCgVsYXllchgDIAEoCRIWCgl0aGlja25lc3MYBCABKANIAIgBARIQCghtYXRlcmlhbBgFIAEoCRIXCg9kaWVsZWN0cmljX3R5cGUYBiABKAkSFgoJZXBzaWxvbl9yGAcgASgBSAGIAQESGQoMbG9zc190YW5nZW50GAggASgBSAKIAQESEAoIc3VwcGxpZWQYCSADKAlCDAoKX3RoaWNrbmVzc0IMCgpfZXBzaWxvbl9yQg8KDV9sb3NzX3RhbmdlbnQiNQoMQm9hcmRPdXRsaW5lEiUKBXBhdGhzGAEgAygLMhYuYWduaS52MS5nZW9tLlBvbHlsaW5lIjoKC1VucmVhZE1vZGVsEgwKBHBhdGgYASABKAkSDgoGcmVhc29uGAIgASgJEg0KBXBhcnRzGAMgASgFIlQKCFJlYWROb3RlEgwKBGZpbGUYASABKAkSDAoEbGluZRgCIAEoBRINCgVmaWVsZBgDIAEoCRINCgV2YWx1ZRgEIAEoCRIOCgZyZWFzb24YBSABKAkimgIKEkNvbXBvbmVudFBsYWNlbWVudBIPCgdyZWZfZGVzGAEgASgJEh8KAmF0GAIgASgLMhMuYWduaS52MS5nZW9tLlBvaW50EhQKDHJvdGF0aW9uX2RlZxgDIAEoARINCgVsYXllchgEIAEoCRIfCgRwYWRzGAUgAygLMhEuYWduaS52MS5nZW9tLlBhZBIOCgZtaXJyb3IYBiABKAgSEwoGaGVpZ2h0GAcgASgDSACIAQESNAoPbW9kZWxfaW5zdGFuY2VzGAggAygLMhsuYWduaS52MS5nZW9tLk1vZGVsSW5zdGFuY2USJgoEcHJvdhgQIAEoCzIYLmFnbmkudjEuZ2VvbS5Qcm92ZW5hbmNlQgkKB19oZWlnaHQiMAoNTW9kZWxJbnN0YW5jZRIMCgRtZXNoGAEgASgJEhEKCXRyYW5zZm9ybRgCIAMoASJZCglNb2RlbE1lc2gSCwoDa2V5GAEgASgJEiUKBXBhcnRzGAIgAygLMhYuYWduaS52MS5nZW9tLk1lc2hQYXJ0EhgKEHNvdXJjZV90cmlhbmdsZXMYAyABKAUiPAoITWVzaFBhcnQSEQoJcG9zaXRpb25zGAEgAygCEg8KB2luZGljZXMYAiADKA0SDAoEcmdiYRgDIAEoByLpAQoDUGFkEg4KBm51bWJlchgBIAEoCRIfCgJhdBgCIAEoCzITLmFnbmkudjEuZ2VvbS5Qb2ludBIUCgxyb3RhdGlvbl9kZWcYAyABKAESIQoEc2l6ZRgEIAEoCzITLmFnbmkudjEuZ2VvbS5Qb2ludBINCgVzaGFwZRgFIAEoCRIOCgZsYXllcnMYBiADKAkSDQoFZHJpbGwYByABKAMSCwoDbmV0GAggASgJEhAKCHBhZHN0YWNrGAkgASgJEisKCmRyaWxsX3Nsb3QYCiABKAsyFy5hZ25pLnYxLmdlb20uRHJpbGxTbG90IjEKCURyaWxsU2xvdBIOCgZsZW5ndGgYASABKAMSFAoMcm90YXRpb25fZGVnGAIgASgBIlEKCFBhZHN0YWNrEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSKwoGbGF5ZXJzGAMgAygLMhsuYWduaS52MS5nZW9tLlBhZHN0YWNrTGF5ZXIilQEKDVBhZHN0YWNrTGF5ZXISDQoFbGF5ZXIYASABKAkSIwoDcGFkGAIgASgLMhYuYWduaS52MS5nZW9tLlBhZFNoYXBlEicKB3RoZXJtYWwYAyABKAsyFi5hZ25pLnYxLmdlb20uUGFkU2hhcGUSJwoHYW50aXBhZBgEIAEoCzIWLmFnbmkudjEuZ2VvbS5QYWRTaGFwZSKHAQoIUGFkU2hhcGUSDQoFc2hhcGUYASABKAkSIQoEc2l6ZRgCIAEoCzITLmFnbmkudjEuZ2VvbS5Qb2ludBIjCgZvZmZzZXQYAyABKAsyEy5hZ25pLnYxLmdlb20uUG9pbnQSJAoHb3V0bGluZRgEIAMoCzITLmFnbmkudjEuZ2VvbS5Qb2ludCKSAQoJTmV0Q29wcGVyEgsKA25ldBgBIAEoCRIsCghzZWdtZW50cxgCIAMoCzIaLmFnbmkudjEuZ2VvbS5UcmFja1NlZ21lbnQSHwoEdmlhcxgDIAMoCzIRLmFnbmkudjEuZ2VvbS5WaWESKQoGc2hhcGVzGAQgAygLMhkuYWduaS52MS5nZW9tLkNvcHBlclNoYXBlImwKC0NvcHBlclNoYXBlEg0KBWxheWVyGAEgASgJEicKB291dGxpbmUYAiABKAsyFi5hZ25pLnYxLmdlb20uUG9seWxpbmUSJQoFaG9sZXMYAyADKAsyFi5hZ25pLnYxLmdlb20uUG9seWxpbmUijgEKDFRyYWNrU2VnbWVudBIeCgFhGAEgASgLMhMuYWduaS52MS5nZW9tLlBvaW50Eh4KAWIYAiABKAsyEy5hZ25pLnYxLmdlb20uUG9pbnQSDQoFd2lkdGgYAyABKAMSDQoFbGF5ZXIYBCABKAkSIAoDbWlkGAUgASgLMhMuYWduaS52MS5nZW9tLlBvaW50IqgBCgNWaWESHwoCYXQYASABKAsyEy5hZ25pLnYxLmdlb20uUG9pbnQSDAoEc2l6ZRgCIAEoAxINCgVkcmlsbBgDIAEoAxISCgpsYXllcl9mcm9tGAQgASgJEhAKCGxheWVyX3RvGAUgASgJEhAKCHBhZHN0YWNrGAYgASgJEisKCmRyaWxsX3Nsb3QYByABKAsyFy5hZ25pLnYxLmdlb20uRHJpbGxTbG90IksKBFpvbmUSCwoDbmV0GAEgASgJEg0KBWxheWVyGAIgASgJEicKB291dGxpbmUYAyABKAsyFi5hZ25pLnYxLmdlb20uUG9seWxpbmVCLFoqZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS9nZW9tYgZwcm90bzM", [file_agni_v1_geom_geom]);
 
 /**
  * BoardGeometry is the root, with one message per board. It is the layout analogue of
@@ -744,7 +744,7 @@ export type Pad = Message<"agni.v1.geom.Pad"> & {
   layers: string[];
 
   /**
-   * drill diameter, 0 for SMD
+   * drill diameter, 0 for SMD; a slot's width when drill_slot is set
    *
    * @generated from field: int64 drill = 7;
    */
@@ -763,6 +763,14 @@ export type Pad = Message<"agni.v1.geom.Pad"> & {
    * @generated from field: string padstack = 9;
    */
   padstack: string;
+
+  /**
+   * drill_slot makes the hole a slot (agni 2068). Its rotation_deg is in the pad's own frame, so it
+   * turns with the pad. Unset means the hole is round.
+   *
+   * @generated from field: agni.v1.geom.DrillSlot drill_slot = 10;
+   */
+  drillSlot?: DrillSlot | undefined;
 };
 
 /**
@@ -771,6 +779,34 @@ export type Pad = Message<"agni.v1.geom.Pad"> & {
  */
 export const PadSchema: GenMessage<Pad> = /*@__PURE__*/
   messageDesc(file_agni_v1_geom_geom_board, 13);
+
+/**
+ * DrillSlot is a hole milled as a slot, a stadium rather than a circle (agni 2068). The owner's
+ * drill field keeps the slot's width, its narrow side, so a consumer that reads drill alone sees the
+ * bit that cuts it. length is the slot's extent end to end along its axis, and is at least the
+ * width. rotation_deg turns the axis from +x, counter-clockwise, in the owner's frame: a Pad's own
+ * frame, or the board's for a Via. A consumer places a pad's slot through geomath.SlotAngle.
+ *
+ * @generated from message agni.v1.geom.DrillSlot
+ */
+export type DrillSlot = Message<"agni.v1.geom.DrillSlot"> & {
+  /**
+   * @generated from field: int64 length = 1;
+   */
+  length: bigint;
+
+  /**
+   * @generated from field: double rotation_deg = 2;
+   */
+  rotationDeg: number;
+};
+
+/**
+ * Describes the message agni.v1.geom.DrillSlot.
+ * Use `create(DrillSlotSchema)` to create a new message.
+ */
+export const DrillSlotSchema: GenMessage<DrillSlot> = /*@__PURE__*/
+  messageDesc(file_agni_v1_geom_geom_board, 14);
 
 /**
  * Padstack is a pad's shape on each copper layer, as the board has it (agni 1356). A through-hole
@@ -807,7 +843,7 @@ export type Padstack = Message<"agni.v1.geom.Padstack"> & {
  * Use `create(PadstackSchema)` to create a new message.
  */
 export const PadstackSchema: GenMessage<Padstack> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_board, 14);
+  messageDesc(file_agni_v1_geom_geom_board, 15);
 
 /**
  * PadstackLayer is a padstack on one copper layer. pad is the land, unset where the padstack has
@@ -845,7 +881,7 @@ export type PadstackLayer = Message<"agni.v1.geom.PadstackLayer"> & {
  * Use `create(PadstackLayerSchema)` to create a new message.
  */
 export const PadstackLayerSchema: GenMessage<PadstackLayer> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_board, 15);
+  messageDesc(file_agni_v1_geom_geom_board, 16);
 
 /**
  * PadShape is one shape of a padstack, turned with the pad. shape is the source word, as Pad.shape
@@ -883,7 +919,7 @@ export type PadShape = Message<"agni.v1.geom.PadShape"> & {
  * Use `create(PadShapeSchema)` to create a new message.
  */
 export const PadShapeSchema: GenMessage<PadShape> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_board, 16);
+  messageDesc(file_agni_v1_geom_geom_board, 17);
 
 /**
  * NetCopper is the copper of one net, with its track segments, vias and filled shapes. They are
@@ -924,7 +960,7 @@ export type NetCopper = Message<"agni.v1.geom.NetCopper"> & {
  * Use `create(NetCopperSchema)` to create a new message.
  */
 export const NetCopperSchema: GenMessage<NetCopper> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_board, 17);
+  messageDesc(file_agni_v1_geom_geom_board, 18);
 
 /**
  * CopperShape is a filled copper polygon on one layer, as the board is etched (agni 1357). It is
@@ -957,7 +993,7 @@ export type CopperShape = Message<"agni.v1.geom.CopperShape"> & {
  * Use `create(CopperShapeSchema)` to create a new message.
  */
 export const CopperShapeSchema: GenMessage<CopperShape> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_board, 18);
+  messageDesc(file_agni_v1_geom_geom_board, 19);
 
 /**
  * TrackSegment is one copper run on one layer, from a to b. A straight run leaves mid unset. An
@@ -1004,7 +1040,7 @@ export type TrackSegment = Message<"agni.v1.geom.TrackSegment"> & {
  * Use `create(TrackSegmentSchema)` to create a new message.
  */
 export const TrackSegmentSchema: GenMessage<TrackSegment> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_board, 19);
+  messageDesc(file_agni_v1_geom_geom_board, 20);
 
 /**
  * Via is one drilled inter-layer connection. layer_from and layer_to bound the span, and a
@@ -1026,7 +1062,7 @@ export type Via = Message<"agni.v1.geom.Via"> & {
   size: bigint;
 
   /**
-   * hole diameter
+   * hole diameter; a slot's width when drill_slot is set
    *
    * @generated from field: int64 drill = 3;
    */
@@ -1048,6 +1084,14 @@ export type Via = Message<"agni.v1.geom.Via"> & {
    * @generated from field: string padstack = 6;
    */
   padstack: string;
+
+  /**
+   * drill_slot makes the hole a slot, as Pad.drill_slot does, turned in the board's frame. drill
+   * is then the slot's width (agni 2068).
+   *
+   * @generated from field: agni.v1.geom.DrillSlot drill_slot = 7;
+   */
+  drillSlot?: DrillSlot | undefined;
 };
 
 /**
@@ -1055,7 +1099,7 @@ export type Via = Message<"agni.v1.geom.Via"> & {
  * Use `create(ViaSchema)` to create a new message.
  */
 export const ViaSchema: GenMessage<Via> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_board, 20);
+  messageDesc(file_agni_v1_geom_geom_board, 21);
 
 /**
  * Zone is a region the designer drew to be filled with a net's copper, with its net, its layer, and
@@ -1088,5 +1132,5 @@ export type Zone = Message<"agni.v1.geom.Zone"> & {
  * Use `create(ZoneSchema)` to create a new message.
  */
 export const ZoneSchema: GenMessage<Zone> = /*@__PURE__*/
-  messageDesc(file_agni_v1_geom_geom_board, 21);
+  messageDesc(file_agni_v1_geom_geom_board, 22);
 

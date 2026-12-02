@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 )
 
 // symbolShape holds what a pad or line symbol says about the copper it draws. That is its bounding
@@ -72,6 +74,21 @@ func (s symbolShape) hole() int64 {
 		return s.h
 	}
 	return s.w
+}
+
+// drill reads a drill hit's symbol, turned rot degrees clockwise as the file writes it, into a hole
+// (agni 2068). An oval symbol with unequal sides is a slot: its diameter is the narrow width, and its
+// DrillSlot holds the long side and the angle of its axis on the board, counter-clockwise. Any other
+// symbol is a round hole and returns no slot.
+func (s symbolShape) drill(rot float64) (int64, *geom.DrillSlot) {
+	if s.shape != "oval" || s.w <= 0 || s.h <= 0 || s.w == s.h {
+		return s.hole(), nil
+	}
+	axis, long := 0.0, s.w
+	if s.h > s.w {
+		axis, long = 90, s.h
+	}
+	return s.hole(), &geom.DrillSlot{Length: long, RotationDeg: normDeg(axis - rot)}
 }
 
 // width returns a line symbol's stroke width, which is a round or square symbol's size.
