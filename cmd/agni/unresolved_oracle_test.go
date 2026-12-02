@@ -34,6 +34,7 @@ import (
 // restates too much shows here. A net that falls out of a rule's selection and that no declaration
 // restates is still a drop nothing reports, and the log lists each one.
 func TestTheUnresolvedGateCoversEveryVerdictALostLibraryChanges(t *testing.T) {
+	t.Parallel()
 	src := auditBoards[0].dir
 	if _, err := os.Stat(src); err != nil {
 		t.Fatalf("%s missing (run `make samples-oracle`): %v", src, err)
