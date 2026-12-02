@@ -946,7 +946,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		mux.Handle("/mcp", mcpserver.HTTPHandler(mcpSrv, "/mcp"))
 	}
 	if assets.viewer {
-		mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir(filepath.Join(dir, "static")))))
+		mux.Handle("/static/", http.StripPrefix("/static/", staticHandler(filepath.Join(dir, "static"))))
 	}
 	// The rule-doc explainer diagrams (WS3-025) are served read-only, images only and from the embed
 	// FS only, so the rules/expectations panels resolve their relative image refs (WS9-030). Each card

@@ -260,8 +260,8 @@ github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
 github.com/ncruces/go-strftime v1.0.0 h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOFAw7w=
 github.com/ncruces/go-strftime v1.0.0/go.mod h1:Fwc5htZGVVkseilnfgOVb9mKy6w1naJmn9CehxcKcls=
-github.com/panyam/goapplib v0.7.48 h1:de5Ofz6RJZt/jlV2vl3S1bIr9NAPsPKHzJuC2WZRDI8=
-github.com/panyam/goapplib v0.7.48/go.mod h1:S4XHaOXk+552ZXNfgI6RrP3p0hq6BNgTnvGVIEyHgzk=
+github.com/panyam/goapplib v0.7.51 h1:4yJ10jo/sZIr9tC/Oh5ihEKyPpSSTJFgAv6WyUI/J7o=
+github.com/panyam/goapplib v0.7.51/go.mod h1:aw2jN3bPKeTJG8k9jm+vTnM8tdSRIXgf+7KmbrhBXpI=
 github.com/panyam/goapplib/dsmigrate v0.7.48 h1:hZ9ZIQ9BHvhH4MFlp7/xwZV+M9VFVjGFHFeuQATIbyU=
 github.com/panyam/goapplib/dsmigrate v0.7.48/go.mod h1:8ZTsd6nwJnDW34KKzZOu/RWG+nTFbGDQ9dwTeadwSaA=
 github.com/panyam/goapplib/storage v0.7.48 h1:xji8u8wH/OLGMxyMIuzdOz2AykaF1Gt75rGG+WpZSbs=

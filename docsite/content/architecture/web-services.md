@@ -266,6 +266,20 @@ engine as WebAssembly, and the viewer runs it in a Web Worker, answering the sam
 the same messages. The page's clients reach the worker through the `fetch` function passed to a
 Connect transport, so no panel knows which host answered (agni issue 178).
 
+`agni.wasm` is about 55 MB. `make wasm` and `make ui` write a brotli and a gzip copy beside each
+built asset (`tools/precompress`). `agni serve` sends a remote browser the copy it accepts, so a
+visit fetches about 9.5 MB of `agni.wasm` (agni issue 2040). A browser on the same machine gets the
+file as it is. Over a loopback socket the whole file took about 30 ms, and decoding the brotli copy
+about 100 ms, which Chrome pays on every load since its cache keeps the encoded bytes. A request
+naming a proxy in `X-Forwarded-For` or `Forwarded` counts as remote. Every static file goes out with
+a strong ETag and `Cache-Control: no-cache`, so a reload gets a 304 with no body. A host serving
+`agni site` output sends the copies only if it is set up to.
+
+Each page compiles `agni.wasm` once with tsappkit's `compileWasm` and hands the module to every
+worker it starts: the serve and jobs lanes, each prepare worker, and a lane's replacement after an
+abort (agni issue 2078). Before, each worker fetched and compiled the module on its own, four times
+on a cold visit across the Load and viewer pages.
+
 A design keeps one URL whichever engine reads it, because the two choices are separate (agni issue
 853). The MOUNT in `/mounts/<mount>/<path>` says where the design's files live, and the ENGINE,
 `server` or `wasm`, says who analyses them. `agni serve --engine wasm` writes the engine into the
@@ -359,6 +373,9 @@ the browser rather than from the contract.
   so memory doubles. On the Jetson AGX Thor baseboard in Chromium, a query asked half a second into
   the first check answered in 135 to 145 ms on two lanes against 2.6 to 5.9 s on one worker, and the
   two workers held about 850 MB against one's 455 MB (`make wasm-bench` prints both configurations).
+  The jobs worker starts once the page draws its first sheet, or on the first jobs request if that
+  comes sooner (`deferredLane`, agni issue 2040). So on a cold open the serve worker compiles and
+  starts `agni.wasm` alone, and a Load page that draws nothing starts no jobs worker at all.
   Aborting a request ends its lane's worker and starts an empty one, which brings
   the design's files in again on its next request and restores the design from the browser's cache
   (next bullet) rather than reading it. The Checks panel's Cancel and the Review panel's Cancel
