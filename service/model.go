@@ -103,25 +103,35 @@ func boardReadURI(uri, boardURI mounts.URI) mounts.URI {
 
 // BuildModelTier is BuildModel with the board tier chosen by the caller. With SkipBoard the loader is
 // never asked for a board, boardURI included.
+//
+// The netlist and the board are read at the same time, since neither read needs the other. On
+// Jetson's first read each takes about 175 ms on a server (agni issue 2040).
 func BuildModelTier(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI, specs param.ParamProvider, board BoardTier, opts ...ReadOption) (check.Model, error) {
+	var bg *geom.BoardGeometry
+	var boardErr error
+	boardRead := make(chan struct{})
+	if board == ReadBoard {
+		go func() {
+			defer close(boardRead)
+			endBoard := timing.Begin(ctx, "read.board")
+			bg, boardErr = loader.Board(ctx, boardReadURI(uri, boardURI))
+			endBoard()
+		}()
+	} else {
+		close(boardRead)
+	}
 	endRead := timing.Begin(ctx, "read.netlist")
 	d, err := loader.Design(ctx, uri, opts...)
 	endRead()
+	<-boardRead
 	if err != nil {
 		return nil, ClassifyLoadErr(err)
 	}
 	if d == nil {
 		return nil, fmt.Errorf("%w: %s carries no netlist", ErrInvalidArgument, uri)
 	}
-	boardFrom := boardReadURI(uri, boardURI)
-	var bg *geom.BoardGeometry
-	if board == ReadBoard {
-		endBoard := timing.Begin(ctx, "read.board")
-		bg, err = loader.Board(ctx, boardFrom)
-		endBoard()
-		if err != nil {
-			return nil, ClassifyLoadErr(err)
-		}
+	if boardErr != nil {
+		return nil, ClassifyLoadErr(boardErr)
 	}
 	if board == ReadBoard && !boardURI.IsZero() && bg == nil {
 		return nil, fmt.Errorf("%w: board_uri %q carries no board geometry", ErrInvalidArgument, boardURI)
