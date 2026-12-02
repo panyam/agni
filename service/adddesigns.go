@@ -65,13 +65,21 @@ type addedDesign struct {
 // Each proposal gets one result. Without allow_partial, one refused proposal fails the request and
 // nothing is kept. A proposal whose design exists follows on_exists (agni issue 1860).
 func (s *DesignService) AddDesigns(ctx context.Context, req *webapi.AddDesignsRequest) (*webapi.AddDesignsResponse, error) {
-	return s.addDesigns(ctx, req, nil)
+	return s.addDesigns(ctx, req, addOptions{})
 }
 
-// addDesigns is AddDesigns with stamp, when set, run on each planned design before anything is
-// written. An error from stamp refuses that proposal as a planning error does. ImportDesign stamps
-// each write with the commit it read (agni issue 2036).
-func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRequest, stamp func(*addedDesign) error) (*webapi.AddDesignsResponse, error) {
+// addOptions are what ImportDesign changes about addDesigns (agni issues 2036, 2076).
+type addOptions struct {
+	// stamp runs on each planned design before anything is written. An error from it refuses that
+	// proposal as a planning error does. ImportDesign stamps each write with the commit it read.
+	stamp func(*addedDesign) error
+	// refreshPacks keeps the project an existing design extends as a pack again on an update, before
+	// the update compares files, so a commit that changes only the project moves its pack.
+	refreshPacks bool
+}
+
+// addDesigns is AddDesigns with opts.
+func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRequest, opts addOptions) (*webapi.AddDesignsResponse, error) {
 	if s.proposer == nil || s.mountRead == nil {
 		return nil, fmt.Errorf("%w: this server reads no mounted folders into designs", ErrFailedPrecondition)
 	}
@@ -102,8 +110,8 @@ func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRe
 		result := &webapi.AddResult{Folder: want.GetFolder(), Entry: want.GetEntry()}
 		resp.Results = append(resp.Results, result)
 		add, exists, err := s.planOne(ctx, u.Mount, req, proposed.GetDesigns(), want, ids)
-		if err == nil && stamp != nil {
-			err = stamp(&add)
+		if err == nil && opts.stamp != nil {
+			err = opts.stamp(&add)
 		}
 		if add.id != "" {
 			result.Design = StandaloneDesignName(add.id)
@@ -121,6 +129,11 @@ func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRe
 				result.Outcome = webapi.AddOutcome_ADD_OUTCOME_SKIPPED
 				continue
 			case webapi.OnExists_ON_EXISTS_UPDATE:
+				if opts.refreshPacks && !req.GetValidateOnly() {
+					if err := s.refreshPack(ctx, &add); err != nil {
+						return nil, err
+					}
+				}
 				same, err := s.holds(ctx, add)
 				if err != nil {
 					return nil, err
@@ -206,6 +219,27 @@ func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRe
 		resp.Designs = append(resp.Designs, d)
 	}
 	return resp, nil
+}
+
+// refreshPack keeps the project a's design.yaml extends as a pack again, and points the design at
+// it when it names another, so a re-import reads the project as the commit holds it (agni issue
+// 2076). A design that extends no project, or a service with no packer, is left alone.
+func (s *DesignService) refreshPack(ctx context.Context, a *addedDesign) error {
+	if a.project.IsZero() || s.packer == nil {
+		return nil
+	}
+	name := StandaloneDesignName(a.id)
+	pack, err := s.packer(ctx, a.project)
+	if err != nil {
+		return fmt.Errorf("%s: keeping its project %s as a pack: %w", name, a.project, err)
+	}
+	a.record.Packs = []string{pack}
+	d, err := s.catalog.Design(ctx, name)
+	if err != nil || slices.Equal(d.GetPacks(), a.record.Packs) {
+		return err
+	}
+	_, err = s.catalog.UpdateDesign(ctx, name, func(r *DesignRecord) { r.Packs = a.record.Packs })
+	return err
 }
 
 // planOne plans the proposal want names: its id, its artifacts and its symbol folders. exists says

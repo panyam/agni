@@ -467,7 +467,9 @@ connect GitHub in a browser; connect there and run it again.
 				DesignId: designID(args[0]), Source: repo, Ref: ref, Folder: importFolder, Entry: importEntry,
 			})
 			if cg := connectGitHubDetail(err); cg != nil && cg.GetUrl() != "" {
-				return fmt.Errorf("no GitHub connection of yours reads %s; open %s%s in a browser to connect GitHub, then run this again", cg.GetSource(), strings.TrimRight(remoteURL, "/"), cg.GetUrl())
+				var ce *connect.Error
+				errors.As(err, &ce)
+				return fmt.Errorf("%s\nopen %s%s in a browser to connect GitHub, then run this again", ce.Message(), strings.TrimRight(remoteURL, "/"), cg.GetUrl())
 			}
 			if err != nil {
 				return err
@@ -766,7 +768,13 @@ func printArtifact(w io.Writer, a *webapi.Artifact) {
 	fmt.Fprintf(w, "%s\t%s\tentry %s\t%d files\tcontent %s", a.GetName(), typ, entry, len(a.GetFiles()), artifactDigest(a))
 	if i := a.GetSource().GetImported(); i != nil {
 		// An import's mount is gone once it read the repo, so the line names the repo.
-		fmt.Fprintf(w, "\timported %s\n", importString(i))
+		fmt.Fprintf(w, "\timported %s", importString(i))
+		// A push to the branch it was imported from marks it, and a person imports the new commit
+		// (agni issue 2076).
+		if v := a.GetSource().GetNewerVersion(); v != "" {
+			fmt.Fprintf(w, "; newer at the source: %s, import it again to read it", v)
+		}
+		fmt.Fprintln(w)
 		return
 	}
 	if src := a.GetSource(); src.GetMount() != "" && src.GetMount() != uploadsMount {

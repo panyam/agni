@@ -63,11 +63,57 @@ func (s *DesignService) SourceChanged(ctx context.Context, c mounts.Change) ([]S
 	if err != nil {
 		return nil, err
 	}
-	return s.catchUp(unguarded(ctx), c.Version, func(src *webapi.ArtifactSource) bool {
+	moves, err := s.catchUp(unguarded(ctx), c.Version, func(src *webapi.ArtifactSource) bool {
 		follows := followsChange(src, c)
 		seen := c.Version != "" && (src.GetVersion() == c.Version || src.GetNewerVersion() == c.Version)
 		return slices.Contains(names, src.GetMount()) && follows && !seen
 	})
+	if err != nil {
+		return moves, err
+	}
+	marked, err := s.markImports(unguarded(ctx), c)
+	return append(moves, marked...), err
+}
+
+// markImports marks each imported artifact whose repo and ref c names with c.Version, as its
+// newer_version (agni issue 2076). An import reads the repo with the importer's own GitHub
+// connection, and a push carries no one, so it never reads the new commit itself. A person imports
+// it. An import at a tag or a commit follows nothing, and one at no ref follows the default branch.
+// A change with no version, or one the artifact holds or is already marked with, marks nothing.
+func (s *DesignService) markImports(ctx context.Context, c mounts.Change) ([]SourceMove, error) {
+	if c.Version == "" {
+		return nil, nil
+	}
+	designs, _, err := s.catalog.Designs(ctx)
+	if err != nil {
+		return nil, err
+	}
+	moved := movedSet{}
+	for _, d := range designs {
+		arts, err := s.catalog.Artifacts(ctx, d.GetName())
+		if err != nil {
+			continue
+		}
+		for _, a := range arts {
+			src := a.GetSource()
+			imp := src.GetImported()
+			if imp == nil || !strings.EqualFold(imp.GetSource(), c.Source) {
+				continue
+			}
+			follows := (imp.GetRef() != "" && imp.GetRef() == c.Ref) || (imp.GetRef() == "" && c.Default && c.RefKind == mounts.RefBranch)
+			if follows && src.GetVersion() != c.Version && src.GetNewerVersion() != c.Version {
+				moved.add(d.GetName(), a, c.Version)
+			}
+		}
+	}
+	var out []SourceMove
+	for _, design := range slices.Sorted(maps.Keys(moved)) {
+		if err := s.mark(ctx, design, moved[design]); err != nil {
+			return out, err
+		}
+		out = append(out, SourceMove{Design: design, Artifacts: slices.Sorted(maps.Keys(moved[design]))})
+	}
+	return out, nil
 }
 
 // changeMoves reports whether c can move a link: it isn't a deleted ref, and it names a ref or comes
@@ -198,17 +244,25 @@ func (s *DesignService) move(ctx context.Context, moved movedSet) ([]SourceMove,
 				continue
 			}
 		}
-		now := s.clock()
-		if _, err := s.catalog.UpdateDesign(ctx, design, func(r *DesignRecord) {
-			for id, v := range moved[design] {
-				if v != "" {
-					r.Newer[id] = NewerVersion{Version: v, Seen: now}
-				}
-			}
-		}); err != nil {
-			return out, fmt.Errorf("marking %s: %w", strings.Join(ids, ", "), err)
+		if err := s.mark(ctx, design, moved[design]); err != nil {
+			return out, err
 		}
 		out = append(out, m)
 	}
 	return out, nil
+}
+
+// mark sets each artifact's newer_version in design to the version versions gives it.
+func (s *DesignService) mark(ctx context.Context, design string, versions map[string]string) error {
+	now := s.clock()
+	if _, err := s.catalog.UpdateDesign(ctx, design, func(r *DesignRecord) {
+		for id, v := range versions {
+			if v != "" {
+				r.Newer[id] = NewerVersion{Version: v, Seen: now}
+			}
+		}
+	}); err != nil {
+		return fmt.Errorf("marking %s: %w", strings.Join(slices.Sorted(maps.Keys(versions)), ", "), err)
+	}
+	return nil
 }

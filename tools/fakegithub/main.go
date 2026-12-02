@@ -9,10 +9,15 @@
 //
 //	{"api": "http://127.0.0.1:N", "raw": "http://127.0.0.1:N/raw", "commits": {"1.1.2": "<sha>"}}
 //
+// --private makes the repo private. --app id:secret registers a GitHub App's OAuth client, and --user
+// login adds that GitHub user, lets them read the repo, and signs them in, so the App's web flow
+// returns them with no page to click through. web/browser/importdesign.spec.ts connects GitHub that
+// way (agni issue 2076).
+//
 // make exercise-enterprise runs goapplib's own cmd/fakegithub instead, which serves a seeded GitHub
 // Enterprise Server (agni issue 1841).
 //
-// It is a test tool, built and started by web/browser/linkdesign.spec.ts, and never shipped.
+// It is a test tool, built and started by the browser specs, and never shipped.
 package main
 
 import (
@@ -48,6 +53,9 @@ func (process) Fatalf(f string, a ...any) { log.Fatalf(f, a...) }
 func main() {
 	addr := flag.String("addr", "127.0.0.1:0", "where to serve the JSON answer naming the fake's addresses")
 	repo := flag.String("repo", "acme/board", "the fake repo, owner/name")
+	private := flag.Bool("private", false, "make the repo private, so only --user reads it")
+	app := flag.String("app", "", "client_id:client_secret of a GitHub App whose web flow the fake serves")
+	user := flag.String("user", "", "a GitHub user who reads the repo and is signed in for the web flow")
 	var cs commits
 	flag.Var(&cs, "commit", "tag=dir: commit dir's files and tag the commit; repeat in order")
 	flag.Parse()
@@ -70,7 +78,7 @@ func main() {
 			log.Fatal(err)
 		}
 		if r == nil {
-			r = gh.AddRepo(owner, name, false, files)
+			r = gh.AddRepo(owner, name, *private, files)
 		} else {
 			var gone []string
 			for p := range before {
@@ -83,6 +91,15 @@ func main() {
 		before = files
 		shas[tag] = r.Head("main")
 		r.Tag(tag, shas[tag], false)
+	}
+
+	if id, secret, ok := strings.Cut(*app, ":"); ok {
+		gh.AddApp(id, secret)
+	}
+	if *user != "" {
+		gh.AddUser(*user)
+		r.GrantUser(*user)
+		gh.SignInAs(*user)
 	}
 
 	answer, err := json.Marshal(map[string]any{"api": gh.URL, "raw": gh.RawURL(), "commits": shas})

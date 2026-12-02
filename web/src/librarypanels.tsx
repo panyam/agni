@@ -37,7 +37,11 @@ export function sourceWords(a: Artifact): string {
   const src = a.source;
   // An import's mount is gone once it read the repo, so the words name the repo (agni issue 2036).
   const imp = src?.imported;
-  if (imp) return `imported from ${imp.source}${imp.ref ? `@${imp.ref}` : ""} at ${imp.commit.slice(0, 12)}`;
+  if (imp) {
+    const at = `imported from ${imp.source}${imp.ref ? `@${imp.ref}` : ""} at ${imp.commit.slice(0, 12)}`;
+    // A push to the branch it came from marks it, and a person imports again (agni issue 2076).
+    return src?.newerVersion ? `${at}; ${src.newerVersion.slice(0, 12)} is newer, import again to read it` : at;
+  }
   if (!src || !src.readHash) return "uploaded";
   let out = src.mount + (src.path ? `/${src.path}` : "") + (src.ref ? `@${src.ref}` : "");
   if (src.version && src.version !== src.ref) out += ` at ${src.version.slice(0, 12)}`;
@@ -888,7 +892,9 @@ function DesignPage(props: { id: string }) {
                           </>
                         )}
                       </Show>
-                      <Show when={a.source?.readHash ? a.source : undefined}>
+                      {/* An import's mount is gone once it read the repo, so it has nothing to move or
+                          unlink through. A person imports it again instead (agni issue 2076). */}
+                      <Show when={a.source?.readHash && !a.source.imported ? a.source : undefined}>
                         {(src) => <LinkControls short={short} name={a.name} source={src()} act={act} design={name} />}
                       </Show>
                     </td>

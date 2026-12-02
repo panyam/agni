@@ -55,9 +55,11 @@ key in serve, since the pod's ports, mounts and Secret are built around it. */}}
 {{- define "agni.serveConfig" -}}
 {{- $publicURL := required "set publicURL, the URL people open, such as https://agni.example.com" .Values.publicURL -}}
 {{- $clientID := required "set github.clientID, the GitHub App's client id" .Values.github.clientID -}}
+{{- /* With no github.allow the App signs no one in and only connects GitHub for an import (agni issue
+2036), so people sign in with local accounts or OIDC. */ -}}
 {{- $allow := .Values.github.allow | default list -}}
-{{- if not $allow }}{{ fail "set github.allow, such as [org:acme]" }}{{ end -}}
-{{- $github := dict "client_id" $clientID "client_secret" "file:/run/secrets/agni/github-client-secret" "allow" $allow "webhook_secret" "file:/run/secrets/agni/github-webhook-secret" -}}
+{{- $github := dict "client_id" $clientID "client_secret" "file:/run/secrets/agni/github-client-secret" "webhook_secret" "file:/run/secrets/agni/github-webhook-secret" -}}
+{{- if $allow }}{{ $_ := set $github "allow" $allow }}{{ end -}}
 {{- with .Values.github.api }}{{ $_ := set $github "api" . }}{{ end -}}
 {{- $cfg := dict "addr" ":8080" "store" (include "agni.store" .) "uploads" (include "agni.uploads" .) "auth" "tokens" "trusted_proxy" (splitList "," (include "agni.proxies" .)) "connections_key" "file:/run/secrets/agni/connections-key" "public_url" $publicURL "github" $github -}}
 {{- if regexMatch "^(s3|gs)://" (include "agni.uploads" .) }}{{ $_ := set $cfg "uploads_cache" "/var/lib/agni/uploads-cache" }}{{ end -}}

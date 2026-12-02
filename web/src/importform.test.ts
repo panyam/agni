@@ -101,4 +101,15 @@ describe("sourceWords", () => {
     });
     expect(sourceWords(a)).toBe("imported from github://acme/board@rev-b at dfb41150cd63");
   });
+
+  it("says when a push named a newer commit on the branch it was imported from", () => {
+    const a = create(ArtifactSchema, {
+      source: create(ArtifactSourceSchema, {
+        readHash: "sha256:00",
+        newerVersion: "494df4f246698c9e3a9a",
+        imported: create(ArtifactImportSchema, { source: "github://acme/board", ref: "main", commit: "dfb41150cd63384f6af8" }),
+      }),
+    });
+    expect(sourceWords(a)).toBe("imported from github://acme/board@main at dfb41150cd63; 494df4f24669 is newer, import again to read it");
+  });
 });

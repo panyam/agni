@@ -36,6 +36,11 @@ type ImportedMount struct {
 // ErrFailedPrecondition, so a transport that knows nothing of it still answers FAILED_PRECONDITION.
 var ErrNeedsConnection = fmt.Errorf("%w: no GitHub connection of yours reads this repo", ErrFailedPrecondition)
 
+// ErrGrantNoImport is ErrNeedsConnection for a caller an operator's grant lets read the repo
+// (agni issue 2071). A grant opens the repo's mounts to them, but it holds no token, and an import
+// reads the repo with the importer's own.
+var ErrGrantNoImport = fmt.Errorf("%w, and an operator's grant to read it gives no import", ErrNeedsConnection)
+
 // ConnectGitHubError says a request needs a GitHub connection the caller doesn't have, and where a
 // browser makes one. A transport sends it as FAILED_PRECONDITION with a ConnectGitHub detail.
 type ConnectGitHubError struct {
@@ -43,9 +48,19 @@ type ConnectGitHubError struct {
 	Source string
 	// URL is where a browser connects GitHub, "" on a server with no GitHub App.
 	URL string
+	// Granted is true when an operator's grant lets the caller read Source, which still gives no
+	// import.
+	Granted bool
 }
 
 func (e *ConnectGitHubError) Error() string {
+	if e.Granted {
+		s := fmt.Sprintf("an operator's grant lets you read %s, but an import reads it through a GitHub connection of your own", e.Source)
+		if e.URL == "" {
+			return s + ", and this server has no GitHub App to connect one through; an operator adds one with agni connections add"
+		}
+		return s + "; connect GitHub at " + e.URL + " and import again"
+	}
 	if e.URL == "" {
 		return fmt.Sprintf("no GitHub connection of yours reads %s, and this server has no GitHub App to connect one through; an operator adds one with agni connections add", e.Source)
 	}
@@ -89,7 +104,7 @@ func (s *DesignService) ImportDesign(ctx context.Context, req *webapi.ImportDesi
 	source := "github://" + repo
 	m, release, err := s.importer.ImportMount(ctx, source, req.GetRef())
 	if errors.Is(err, ErrNeedsConnection) {
-		return nil, &ConnectGitHubError{Source: source, URL: s.connectURL}
+		return nil, &ConnectGitHubError{Source: source, URL: s.connectURL, Granted: errors.Is(err, ErrGrantNoImport)}
 	}
 	if err != nil {
 		return nil, err
@@ -112,7 +127,7 @@ func (s *DesignService) ImportDesign(ctx context.Context, req *webapi.ImportDesi
 		Uri:      uri,
 		Designs:  []*webapi.DesignToAdd{{Folder: folder, Entry: req.GetEntry(), DesignId: req.GetDesignId()}},
 		OnExists: webapi.OnExists_ON_EXISTS_UPDATE,
-	}, func(a *addedDesign) error { return stampImport(a, imported) })
+	}, addOptions{stamp: func(a *addedDesign) error { return stampImport(a, imported) }, refreshPacks: true})
 	if err != nil {
 		return nil, err
 	}
@@ -134,13 +149,10 @@ func (s *DesignService) ImportDesign(ctx context.Context, req *webapi.ImportDesi
 }
 
 // stampImport pins each artifact a writes at the commit, and marks it imported, so the store keeps
-// the commit as a revision and no read of it is guarded by the repo. A design.yaml that extends a
-// project is refused, since the project would become a pack guarded by the repo, which a second
-// caller couldn't open.
+// the commit as a revision and no read of it is guarded by the repo. A project the design.yaml
+// extends is kept as a pack from the files it read, as an upload is, so it is open too. A re-import
+// keeps it again, so the pack follows the commit.
 func stampImport(a *addedDesign, imp *webapi.ArtifactImport) error {
-	if !a.project.IsZero() {
-		return fmt.Errorf("%w: %s extends the project %s, and an import doesn't bring a project yet; import a design.yaml that names no project", ErrInvalidArgument, StandaloneDesignName(a.id), a.project)
-	}
 	for i := range a.writes {
 		src := a.writes[i].Source
 		src.Ref, src.Version, src.Follow = imp.GetCommit(), imp.GetCommit(), false

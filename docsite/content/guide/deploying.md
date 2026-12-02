@@ -69,6 +69,7 @@ Fill in `.env` before `docker compose up`. The lines every server needs:
 - `AGNI_PUBLIC_URL=https://agni.example.com`, the URL people open.
 - `AGNI_GITHUB_API=https://github.example.com/api/v3`, your server's REST API.
 - `AGNI_GITHUB_CLIENT_ID`, the App's client id, and `AGNI_GITHUB_ALLOW=org:acme`, who may sign in.
+  Leave `AGNI_GITHUB_ALLOW` empty to sign people in with local accounts or OIDC alone.
 - `AGNI_TLS_CERT`, `AGNI_TLS_KEY`, `AGNI_CONNECTIONS_KEY_FILE`, `AGNI_GITHUB_CLIENT_SECRET_FILE` and
   `AGNI_GITHUB_WEBHOOK_SECRET_FILE`, the files you made above.
 - `AGNI_CA_DIR=./ca`, the CA folder.
@@ -289,7 +290,7 @@ reaches GitHub.
 
 Only the import itself needs GitHub. The server reads the repo through the importer's own GitHub
 connection. Someone with none gets a link to `/connect/github`, which runs the GitHub App's web flow
-and keeps their GitHub token as their connection. They stay signed in as they were. The page's
+and keeps their GitHub token as their connection. Their sign-in doesn't change. The page's
 **Import from GitHub** form opens that link in a window of its own and imports again once GitHub is
 connected. From a terminal:
 
@@ -306,12 +307,20 @@ nothing. `--folder` names the folder in the repo that holds the design, when it 
 The connect page needs the GitHub App's client, `--github-client-id` and `--github-client-secret`,
 with `--connections-key`. `--github-allow` is optional. Without it the App only connects GitHub,
 and the sign-in page offers no GitHub button, so people sign in with local accounts or your identity
-provider. A server that signs no one in (`--auth` off) keeps the first connection someone makes for
-everyone, so everyone imports through it until its token expires or is revoked.
+provider. The bundle does this when `.env` leaves `AGNI_GITHUB_ALLOW` empty, and the chart when
+`github.allow` is unset (agni issue 2071). A server that signs no one in (`--auth` off) keeps the
+first connection someone makes for everyone, so everyone imports through it until its token expires
+or is revoked.
 
 An import is a copy, and the importer decides that everyone on the server may read it. A design
-whose `design.yaml` extends a `project.yaml` can't be imported yet. Link it from a mount instead, as
-the section above does.
+whose `design.yaml` extends a `project.yaml` brings the project along as a pack, open to everyone
+too, and each re-import moves the pack to the commit's project. An operator's grant lets someone read
+a repo's mounts, but it holds no token, so their import still asks them to connect GitHub.
+
+A design imported from a branch, or from no ref, notices a push to that branch through the App's
+webhook (agni issue 2076). The push names no one, so the server reads nothing. It marks the design
+with the new commit, and the design's page and `agni designs artifacts` say a newer commit is
+waiting. Someone imports again to read it. A design imported at a tag or a commit follows nothing.
 
 ## Try it on a new install
 
