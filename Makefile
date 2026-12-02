@@ -1,6 +1,6 @@
 GO ?= go
 
-.PHONY: test-stores testall-stores exercise-design-store exercise-mounts exercise-linked-sources exercise-enterprise exercise-enterprise-bundle exercise-enterprise-helm kind-up image-present binaries-check fetch-remote-check nul-check exercise-formats-check exercise-formats samples-clean samples-revisions hooks dist dist-check testall-core testall-test testall-go testall-web testall-dist testall-scan testall-docs lint vulncheck seccheck secrets audit compose-release compose-smoke all proto proto-web proto-py proto-check python-venv python-test python-dist python-dist-check exercise-revision-audit exercise-odb exercise-allegro exercise-altium odb-fixtures exercise-public-demo exercise-browser-review exercise-cross-probe exercise-clients wire-fixtures exercise-walk try exercise-webgl exercise-board-open exercise-mcp-ask exercise-pin-functions exercise-checks exercise-rules exercise-naming exercise-viewer-page exercise-viewer-rooms agnids dsserve datasheet-test tidy tidyall tidyall-check build agni install vet ir-model-check fixture-copies-check samples samples-oracle oracle odb-oracle test web-test browser-test web-install testall wasm wasm-test wasm-bench wasm-layers seed-triage demo-site docs-site docs-deploy examples-test docsite-test catalog-docs catalog-docs-check tutorial-runs tutorial-runs-check docsite-images-check serve demo ghserve ghbuild ui natimage natup natdown natlogs natrender natopen image dsimage dockserve dockstop tag tag-push tutorial-runs setup datasheet-models pdf2doc pdf2doc-all datasheets-status
+.PHONY: test-stores testall-stores exercise-design-store exercise-mounts exercise-linked-sources exercise-enterprise exercise-enterprise-bundle exercise-enterprise-helm kind-up image-present binaries-check fetch-remote-check nul-check exercise-formats-check exercise-formats samples-clean samples-revisions hooks dist dist-check testall-core testall-test testall-go testall-web testall-dist testall-scan testall-docs lint vulncheck seccheck secrets audit compose-release compose-smoke all proto proto-web proto-py proto-check python-venv python-test python-dist python-dist-check exercise-revision-audit exercise-odb exercise-allegro exercise-altium odb-fixtures exercise-public-demo exercise-browser-review exercise-cross-probe exercise-clients wire-fixtures exercise-walk try exercise-webgl exercise-board-open exercise-board-analysis exercise-mcp-ask exercise-pin-functions exercise-checks exercise-rules exercise-naming exercise-viewer-page exercise-viewer-rooms agnids dsserve datasheet-test tidy tidyall tidyall-check build agni install vet ir-model-check fixture-copies-check samples samples-oracle oracle odb-oracle test web-test browser-test web-install testall wasm wasm-test wasm-bench wasm-layers seed-triage demo-site docs-site docs-deploy examples-test docsite-test catalog-docs catalog-docs-check tutorial-runs tutorial-runs-check docsite-images-check serve demo ghserve ghbuild ui natimage natup natdown natlogs natrender natopen image dsimage dockserve dockstop tag tag-push tutorial-runs setup datasheet-models pdf2doc pdf2doc-all datasheets-status
 
 all: proto build
 
@@ -736,6 +736,22 @@ exercise-board-open: ui wasm agni $(if $(filter jetson,$(WALK_DESIGN)),samples-o
 	mkdir -p $(EXERCISE_OUT)
 	cd web && WALK_DESIGN=$(WALK_DESIGN) RUNS=$(RUNS) HEADED=$(HEADED) SLOWMO=0 EXERCISE_OUT=$(EXERCISE_OUT) pnpm exec vitest run -c vitest.browser.config.ts browser/board-open.spec.ts; \
 		status=$$?; cat $(EXERCISE_OUT)/board-open.md 2>/dev/null; exit $$status
+
+# The board analysis mission's exercise (#2032, agni issue 2034). On Jetson's board it times the open
+# as exercise-board-open does, with the browser engine's start and the server's first read split
+# (agni issue 2040), then finds a part, a net and a pattern in the find box (agni issue 2035), and
+# lists the measure steps that wait on their tickets. It prints the table and writes it to
+# $(EXERCISE_OUT)/board-analysis.md. Run it headed (the default) on an idle machine.
+#   make exercise-board-analysis
+#   make exercise-board-analysis RUNS=5
+exercise-board-analysis: HEADED ?= 1
+exercise-board-analysis: RUNS ?= 3
+exercise-board-analysis: WALK_DESIGN ?= jetson
+exercise-board-analysis: ui wasm agni $(if $(filter jetson,$(WALK_DESIGN)),samples-oracle)
+	$(if $(filter jetson,$(WALK_DESIGN)),$(MAKE) -C examples/jetson-project board)
+	mkdir -p $(EXERCISE_OUT)
+	cd web && WALK_DESIGN=$(WALK_DESIGN) RUNS=$(RUNS) HEADED=$(HEADED) SLOWMO=0 EXERCISE_OUT=$(EXERCISE_OUT) pnpm exec vitest run -c vitest.browser.config.ts browser/board-analysis.spec.ts; \
+		status=$$?; cat $(EXERCISE_OUT)/board-analysis.md 2>/dev/null; exit $$status
 
 # The ask-over-MCP mission's exercise (#909, agni issue 1121): the mission's five questions asked of
 # one design through an MCP client, as the calls a model would make, over `agni serve --mcp` on a free

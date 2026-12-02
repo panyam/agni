@@ -278,6 +278,23 @@ export function loadSplit(line: string): LoadSplit | undefined {
   return split;
 }
 
+// stageMs is how long the first timed rpc spent in one named stage, nested ones included, or
+// undefined when no line names both. The board analysis exercise splits Ingest's first read into
+// read.netlist and read.board with it (agni issue 2040).
+export function stageMs(lines: readonly string[], rpc: string, stage: string): number | undefined {
+  for (const l of lines) {
+    const m = TIMING.exec(l);
+    if (!m || m[1] !== rpc) continue;
+    try {
+      const s = (JSON.parse(m[2])?.stages ?? []).find((x: { name?: string }) => x.name === stage);
+      if (s) return Number(s.micros ?? 0) / 1000;
+    } catch {
+      // A line that is not ours is skipped.
+    }
+  }
+  return undefined;
+}
+
 // loadDetail is a LoadSplit's loading half as one row's detail.
 export function loadDetail(s: LoadSplit): string {
   const parts = [];
