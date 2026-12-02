@@ -81,6 +81,9 @@ const (
 	// DesignServiceListDesignRevisionsProcedure is the fully-qualified name of the DesignService's
 	// ListDesignRevisions RPC.
 	DesignServiceListDesignRevisionsProcedure = "/agni.v1.webapi.DesignService/ListDesignRevisions"
+	// DesignServiceImportDesignProcedure is the fully-qualified name of the DesignService's
+	// ImportDesign RPC.
+	DesignServiceImportDesignProcedure = "/agni.v1.webapi.DesignService/ImportDesign"
 	// DesignServiceCreateReportProcedure is the fully-qualified name of the DesignService's
 	// CreateReport RPC.
 	DesignServiceCreateReportProcedure = "/agni.v1.webapi.DesignService/CreateReport"
@@ -183,6 +186,16 @@ type DesignServiceClient interface {
 	// branch's commits, of the repo the design links instead, read or not. A design with no linked
 	// artifact has none.
 	ListDesignRevisions(context.Context, *connect.Request[webapi.ListDesignRevisionsRequest]) (*connect.Response[webapi.ListDesignRevisionsResponse], error)
+	// ImportDesign copies one commit of a GitHub repo into a stored design (agni issue 2036). The
+	// server reads the repo through a GitHub connection the caller holds: their own when the server
+	// signs people in, and the one connection everyone shares when it signs no one in. It pins every
+	// artifact at the commit the ref names, and keeps the commit as a revision. Importing again at
+	// another commit adds a revision to the same design. An import is open to every caller the server
+	// lets in, and a read of it never reaches GitHub. With no connection that reads the repo, the
+	// answer is FAILED_PRECONDITION with a ConnectGitHub detail naming where to connect one. A ref
+	// the repo lacks is NOT_FOUND, and a folder making no design, or more than one, is
+	// INVALID_ARGUMENT naming what it makes.
+	ImportDesign(context.Context, *connect.Request[webapi.ImportDesignRequest]) (*connect.Response[webapi.ImportDesignResponse], error)
 	// CreateReport checks a stored design against packs and keeps the run as
 	// "designs/{design}/reports/{report}" (agni issue 1704). The packs apply in order over the design's
 	// own intent: the default packs of the project the request names, then the packs the report names.
@@ -305,6 +318,12 @@ func NewDesignServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(designServiceMethods.ByName("ListDesignRevisions")),
 			connect.WithClientOptions(opts...),
 		),
+		importDesign: connect.NewClient[webapi.ImportDesignRequest, webapi.ImportDesignResponse](
+			httpClient,
+			baseURL+DesignServiceImportDesignProcedure,
+			connect.WithSchema(designServiceMethods.ByName("ImportDesign")),
+			connect.WithClientOptions(opts...),
+		),
 		createReport: connect.NewClient[webapi.CreateReportRequest, webapi.Report](
 			httpClient,
 			baseURL+DesignServiceCreateReportProcedure,
@@ -350,6 +369,7 @@ type designServiceClient struct {
 	unlinkArtifact       *connect.Client[webapi.UnlinkArtifactRequest, webapi.Artifact]
 	syncDesign           *connect.Client[webapi.SyncDesignRequest, webapi.SyncDesignResponse]
 	listDesignRevisions  *connect.Client[webapi.ListDesignRevisionsRequest, webapi.ListDesignRevisionsResponse]
+	importDesign         *connect.Client[webapi.ImportDesignRequest, webapi.ImportDesignResponse]
 	createReport         *connect.Client[webapi.CreateReportRequest, webapi.Report]
 	getReport            *connect.Client[webapi.GetReportRequest, webapi.Report]
 	listReports          *connect.Client[webapi.ListReportsRequest, webapi.ListReportsResponse]
@@ -434,6 +454,11 @@ func (c *designServiceClient) SyncDesign(ctx context.Context, req *connect.Reque
 // ListDesignRevisions calls agni.v1.webapi.DesignService.ListDesignRevisions.
 func (c *designServiceClient) ListDesignRevisions(ctx context.Context, req *connect.Request[webapi.ListDesignRevisionsRequest]) (*connect.Response[webapi.ListDesignRevisionsResponse], error) {
 	return c.listDesignRevisions.CallUnary(ctx, req)
+}
+
+// ImportDesign calls agni.v1.webapi.DesignService.ImportDesign.
+func (c *designServiceClient) ImportDesign(ctx context.Context, req *connect.Request[webapi.ImportDesignRequest]) (*connect.Response[webapi.ImportDesignResponse], error) {
+	return c.importDesign.CallUnary(ctx, req)
 }
 
 // CreateReport calls agni.v1.webapi.DesignService.CreateReport.
@@ -545,6 +570,16 @@ type DesignServiceHandler interface {
 	// branch's commits, of the repo the design links instead, read or not. A design with no linked
 	// artifact has none.
 	ListDesignRevisions(context.Context, *connect.Request[webapi.ListDesignRevisionsRequest]) (*connect.Response[webapi.ListDesignRevisionsResponse], error)
+	// ImportDesign copies one commit of a GitHub repo into a stored design (agni issue 2036). The
+	// server reads the repo through a GitHub connection the caller holds: their own when the server
+	// signs people in, and the one connection everyone shares when it signs no one in. It pins every
+	// artifact at the commit the ref names, and keeps the commit as a revision. Importing again at
+	// another commit adds a revision to the same design. An import is open to every caller the server
+	// lets in, and a read of it never reaches GitHub. With no connection that reads the repo, the
+	// answer is FAILED_PRECONDITION with a ConnectGitHub detail naming where to connect one. A ref
+	// the repo lacks is NOT_FOUND, and a folder making no design, or more than one, is
+	// INVALID_ARGUMENT naming what it makes.
+	ImportDesign(context.Context, *connect.Request[webapi.ImportDesignRequest]) (*connect.Response[webapi.ImportDesignResponse], error)
 	// CreateReport checks a stored design against packs and keeps the run as
 	// "designs/{design}/reports/{report}" (agni issue 1704). The packs apply in order over the design's
 	// own intent: the default packs of the project the request names, then the packs the report names.
@@ -663,6 +698,12 @@ func NewDesignServiceHandler(svc DesignServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(designServiceMethods.ByName("ListDesignRevisions")),
 		connect.WithHandlerOptions(opts...),
 	)
+	designServiceImportDesignHandler := connect.NewUnaryHandler(
+		DesignServiceImportDesignProcedure,
+		svc.ImportDesign,
+		connect.WithSchema(designServiceMethods.ByName("ImportDesign")),
+		connect.WithHandlerOptions(opts...),
+	)
 	designServiceCreateReportHandler := connect.NewUnaryHandler(
 		DesignServiceCreateReportProcedure,
 		svc.CreateReport,
@@ -721,6 +762,8 @@ func NewDesignServiceHandler(svc DesignServiceHandler, opts ...connect.HandlerOp
 			designServiceSyncDesignHandler.ServeHTTP(w, r)
 		case DesignServiceListDesignRevisionsProcedure:
 			designServiceListDesignRevisionsHandler.ServeHTTP(w, r)
+		case DesignServiceImportDesignProcedure:
+			designServiceImportDesignHandler.ServeHTTP(w, r)
 		case DesignServiceCreateReportProcedure:
 			designServiceCreateReportHandler.ServeHTTP(w, r)
 		case DesignServiceGetReportProcedure:
@@ -800,6 +843,10 @@ func (UnimplementedDesignServiceHandler) SyncDesign(context.Context, *connect.Re
 
 func (UnimplementedDesignServiceHandler) ListDesignRevisions(context.Context, *connect.Request[webapi.ListDesignRevisionsRequest]) (*connect.Response[webapi.ListDesignRevisionsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.ListDesignRevisions is not implemented"))
+}
+
+func (UnimplementedDesignServiceHandler) ImportDesign(context.Context, *connect.Request[webapi.ImportDesignRequest]) (*connect.Response[webapi.ImportDesignResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.ImportDesign is not implemented"))
 }
 
 func (UnimplementedDesignServiceHandler) CreateReport(context.Context, *connect.Request[webapi.CreateReportRequest]) (*connect.Response[webapi.Report], error) {

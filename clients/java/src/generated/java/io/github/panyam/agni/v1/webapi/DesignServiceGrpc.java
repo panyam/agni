@@ -518,6 +518,37 @@ public final class DesignServiceGrpc {
     return getListDesignRevisionsMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ImportDesignRequest,
+      io.github.panyam.agni.v1.webapi.ImportDesignResponse> getImportDesignMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ImportDesign",
+      requestType = io.github.panyam.agni.v1.webapi.ImportDesignRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.ImportDesignResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ImportDesignRequest,
+      io.github.panyam.agni.v1.webapi.ImportDesignResponse> getImportDesignMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ImportDesignRequest, io.github.panyam.agni.v1.webapi.ImportDesignResponse> getImportDesignMethod;
+    if ((getImportDesignMethod = DesignServiceGrpc.getImportDesignMethod) == null) {
+      synchronized (DesignServiceGrpc.class) {
+        if ((getImportDesignMethod = DesignServiceGrpc.getImportDesignMethod) == null) {
+          DesignServiceGrpc.getImportDesignMethod = getImportDesignMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ImportDesignRequest, io.github.panyam.agni.v1.webapi.ImportDesignResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ImportDesign"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ImportDesignRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ImportDesignResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new DesignServiceMethodDescriptorSupplier("ImportDesign"))
+              .build();
+        }
+      }
+    }
+    return getImportDesignMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.CreateReportRequest,
       io.github.panyam.agni.v1.webapi.Report> getCreateReportMethod;
 
@@ -930,6 +961,24 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
+     * ImportDesign copies one commit of a GitHub repo into a stored design (agni issue 2036). The
+     * server reads the repo through a GitHub connection the caller holds: their own when the server
+     * signs people in, and the one connection everyone shares when it signs no one in. It pins every
+     * artifact at the commit the ref names, and keeps the commit as a revision. Importing again at
+     * another commit adds a revision to the same design. An import is open to every caller the server
+     * lets in, and a read of it never reaches GitHub. With no connection that reads the repo, the
+     * answer is FAILED_PRECONDITION with a ConnectGitHub detail naming where to connect one. A ref
+     * the repo lacks is NOT_FOUND, and a folder making no design, or more than one, is
+     * INVALID_ARGUMENT naming what it makes.
+     * </pre>
+     */
+    default void importDesign(io.github.panyam.agni.v1.webapi.ImportDesignRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ImportDesignResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getImportDesignMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
      * CreateReport checks a stored design against packs and keeps the run as
      * "designs/{design}/reports/{report}" (agni issue 1704). The packs apply in order over the design's
      * own intent: the default packs of the project the request names, then the packs the report names.
@@ -1252,6 +1301,25 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
+     * ImportDesign copies one commit of a GitHub repo into a stored design (agni issue 2036). The
+     * server reads the repo through a GitHub connection the caller holds: their own when the server
+     * signs people in, and the one connection everyone shares when it signs no one in. It pins every
+     * artifact at the commit the ref names, and keeps the commit as a revision. Importing again at
+     * another commit adds a revision to the same design. An import is open to every caller the server
+     * lets in, and a read of it never reaches GitHub. With no connection that reads the repo, the
+     * answer is FAILED_PRECONDITION with a ConnectGitHub detail naming where to connect one. A ref
+     * the repo lacks is NOT_FOUND, and a folder making no design, or more than one, is
+     * INVALID_ARGUMENT naming what it makes.
+     * </pre>
+     */
+    public void importDesign(io.github.panyam.agni.v1.webapi.ImportDesignRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ImportDesignResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getImportDesignMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
      * CreateReport checks a stored design against packs and keeps the run as
      * "designs/{design}/reports/{report}" (agni issue 1704). The packs apply in order over the design's
      * own intent: the default packs of the project the request names, then the packs the report names.
@@ -1541,6 +1609,24 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
+     * ImportDesign copies one commit of a GitHub repo into a stored design (agni issue 2036). The
+     * server reads the repo through a GitHub connection the caller holds: their own when the server
+     * signs people in, and the one connection everyone shares when it signs no one in. It pins every
+     * artifact at the commit the ref names, and keeps the commit as a revision. Importing again at
+     * another commit adds a revision to the same design. An import is open to every caller the server
+     * lets in, and a read of it never reaches GitHub. With no connection that reads the repo, the
+     * answer is FAILED_PRECONDITION with a ConnectGitHub detail naming where to connect one. A ref
+     * the repo lacks is NOT_FOUND, and a folder making no design, or more than one, is
+     * INVALID_ARGUMENT naming what it makes.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ImportDesignResponse importDesign(io.github.panyam.agni.v1.webapi.ImportDesignRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getImportDesignMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
      * CreateReport checks a stored design against packs and keeps the run as
      * "designs/{design}/reports/{report}" (agni issue 1704). The packs apply in order over the design's
      * own intent: the default packs of the project the request names, then the packs the report names.
@@ -1822,6 +1908,24 @@ public final class DesignServiceGrpc {
     public io.github.panyam.agni.v1.webapi.ListDesignRevisionsResponse listDesignRevisions(io.github.panyam.agni.v1.webapi.ListDesignRevisionsRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getListDesignRevisionsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ImportDesign copies one commit of a GitHub repo into a stored design (agni issue 2036). The
+     * server reads the repo through a GitHub connection the caller holds: their own when the server
+     * signs people in, and the one connection everyone shares when it signs no one in. It pins every
+     * artifact at the commit the ref names, and keeps the commit as a revision. Importing again at
+     * another commit adds a revision to the same design. An import is open to every caller the server
+     * lets in, and a read of it never reaches GitHub. With no connection that reads the repo, the
+     * answer is FAILED_PRECONDITION with a ConnectGitHub detail naming where to connect one. A ref
+     * the repo lacks is NOT_FOUND, and a folder making no design, or more than one, is
+     * INVALID_ARGUMENT naming what it makes.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ImportDesignResponse importDesign(io.github.panyam.agni.v1.webapi.ImportDesignRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getImportDesignMethod(), getCallOptions(), request);
     }
 
     /**
@@ -2127,6 +2231,25 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
+     * ImportDesign copies one commit of a GitHub repo into a stored design (agni issue 2036). The
+     * server reads the repo through a GitHub connection the caller holds: their own when the server
+     * signs people in, and the one connection everyone shares when it signs no one in. It pins every
+     * artifact at the commit the ref names, and keeps the commit as a revision. Importing again at
+     * another commit adds a revision to the same design. An import is open to every caller the server
+     * lets in, and a read of it never reaches GitHub. With no connection that reads the repo, the
+     * answer is FAILED_PRECONDITION with a ConnectGitHub detail naming where to connect one. A ref
+     * the repo lacks is NOT_FOUND, and a folder making no design, or more than one, is
+     * INVALID_ARGUMENT naming what it makes.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ImportDesignResponse> importDesign(
+        io.github.panyam.agni.v1.webapi.ImportDesignRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getImportDesignMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
      * CreateReport checks a stored design against packs and keeps the run as
      * "designs/{design}/reports/{report}" (agni issue 1704). The packs apply in order over the design's
      * own intent: the default packs of the project the request names, then the packs the report names.
@@ -2191,10 +2314,11 @@ public final class DesignServiceGrpc {
   private static final int METHODID_UNLINK_ARTIFACT = 13;
   private static final int METHODID_SYNC_DESIGN = 14;
   private static final int METHODID_LIST_DESIGN_REVISIONS = 15;
-  private static final int METHODID_CREATE_REPORT = 16;
-  private static final int METHODID_GET_REPORT = 17;
-  private static final int METHODID_LIST_REPORTS = 18;
-  private static final int METHODID_DELETE_REPORT = 19;
+  private static final int METHODID_IMPORT_DESIGN = 16;
+  private static final int METHODID_CREATE_REPORT = 17;
+  private static final int METHODID_GET_REPORT = 18;
+  private static final int METHODID_LIST_REPORTS = 19;
+  private static final int METHODID_DELETE_REPORT = 20;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -2276,6 +2400,10 @@ public final class DesignServiceGrpc {
         case METHODID_LIST_DESIGN_REVISIONS:
           serviceImpl.listDesignRevisions((io.github.panyam.agni.v1.webapi.ListDesignRevisionsRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListDesignRevisionsResponse>) responseObserver);
+          break;
+        case METHODID_IMPORT_DESIGN:
+          serviceImpl.importDesign((io.github.panyam.agni.v1.webapi.ImportDesignRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ImportDesignResponse>) responseObserver);
           break;
         case METHODID_CREATE_REPORT:
           serviceImpl.createReport((io.github.panyam.agni.v1.webapi.CreateReportRequest) request,
@@ -2424,6 +2552,13 @@ public final class DesignServiceGrpc {
               io.github.panyam.agni.v1.webapi.ListDesignRevisionsResponse>(
                 service, METHODID_LIST_DESIGN_REVISIONS)))
         .addMethod(
+          getImportDesignMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.ImportDesignRequest,
+              io.github.panyam.agni.v1.webapi.ImportDesignResponse>(
+                service, METHODID_IMPORT_DESIGN)))
+        .addMethod(
           getCreateReportMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
             new MethodHandlers<
@@ -2515,6 +2650,7 @@ public final class DesignServiceGrpc {
               .addMethod(getUnlinkArtifactMethod())
               .addMethod(getSyncDesignMethod())
               .addMethod(getListDesignRevisionsMethod())
+              .addMethod(getImportDesignMethod())
               .addMethod(getCreateReportMethod())
               .addMethod(getGetReportMethod())
               .addMethod(getListReportsMethod())

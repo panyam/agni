@@ -27,8 +27,9 @@ is the walkthrough.
 agni reads repos, signs people in and checks access through one GitHub App. Register it on your
 GitHub Enterprise Server under the org's Settings, Developer settings, GitHub Apps.
 
-- The callback URL is `https://agni.example.com/signin/github/callback/`. Tick "Enable Device
-  Flow", so `agni login` works from a terminal.
+- The callback URLs are `https://agni.example.com/signin/github/callback/` for sign-in and
+  `https://agni.example.com/connect/github/callback` for [importing](#import-a-design-from-github).
+  Tick "Enable Device Flow", so `agni login` works from a terminal.
 - The webhook URL is `https://agni.example.com/hooks/github`, with a secret you make below. Subscribe
   to the "Push" event, so a push to a branch a design follows moves the design.
 - Its permissions are read-only access to Contents and Metadata. agni never writes to a repo.
@@ -277,6 +278,40 @@ agni check designs/bb --pack house --remote https://agni.example.com
 
 No repo to try this with yet? [Try it on a new install](#try-it-on-a-new-install) uses a public
 board and agni's sample house rules.
+
+## Import a design from GitHub
+
+Say a new hire signs in with a local account, or through your identity provider, and wants a board
+from a private repo. They have no GitHub sign-in on this server, and nobody wants to give them one
+(agni issue 2036). They import the board instead. An import copies one commit of the repo into the
+server's own storage. Everyone who can open the server then opens the design, and a read of it never
+reaches GitHub.
+
+Only the import itself needs GitHub. The server reads the repo through the importer's own GitHub
+connection. Someone with none gets a link to `/connect/github`, which runs the GitHub App's web flow
+and keeps their GitHub token as their connection. They stay signed in as they were. The page's
+**Import from GitHub** form opens that link in a window of its own and imports again once GitHub is
+connected. From a terminal:
+
+```bash
+agni designs import bb hw/baseboard@rev-b --remote https://agni.example.com
+agni designs import bb hw/baseboard@rev-c --remote https://agni.example.com
+agni designs revisions bb --remote https://agni.example.com
+```
+
+The second import adds a revision to the same design, and the revision diff compares the two. Each
+revision names the repo, the ref and the commit it came from. Re-importing the same commit changes
+nothing. `--folder` names the folder in the repo that holds the design, when it isn't the root.
+
+The connect page needs the GitHub App's client, `--github-client-id` and `--github-client-secret`,
+with `--connections-key`. `--github-allow` is optional. Without it the App only connects GitHub,
+and the sign-in page offers no GitHub button, so people sign in with local accounts or your identity
+provider. A server that signs no one in (`--auth` off) keeps the first connection someone makes for
+everyone, so everyone imports through it until its token expires or is revoked.
+
+An import is a copy, and the importer decides that everyone on the server may read it. A design
+whose `design.yaml` extends a `project.yaml` can't be imported yet. Link it from a mount instead, as
+the section above does.
 
 ## Try it on a new install
 

@@ -146,15 +146,18 @@ grep -q '^params: \[params\]$' "$out/repos/pack/project.yaml" || { echo "the tut
 sed -i.bak '/^params: \[params\]$/d' "$out/repos/pack/project.yaml" && rm "$out/repos/pack/project.yaml.bak"
 
 server_token=$(openssl rand -hex 20)
+# carol_github is a GitHub token that reads hw/baseboard, as carol's own GitHub account would. She
+# keeps it as her connection to import the board (agni issue 2036).
+carol_github=$(openssl rand -hex 20)
 client_secret=$(openssl rand -hex 20)
 cat >"$out/repos/seed.json" <<EOF
 {
   "app": {"client_id": "Iv1.exercise", "client_secret": "$client_secret",
           "permissions": {"contents": "read"}, "installations": [{"account": "hw"}]},
   "users": [{"login": "alice", "orgs": ["acme"]}, {"login": "mallory", "orgs": ["acme"]}, {"login": "bob", "orgs": ["acme"]}],
-  "tokens": ["$server_token"],
+  "tokens": ["$server_token", "$carol_github"],
   "repos": [
-    {"repo": "hw/baseboard", "private": true, "readers": ["alice"], "tokens": ["$server_token"],
+    {"repo": "hw/baseboard", "private": true, "readers": ["alice"], "tokens": ["$server_token", "$carol_github"],
      "commits": [{"tag": "rev-b", "dir": "rev-b", "lfs": ["gateway.kicad_sch", "gateway.kicad_pcb"]},
                  {"tag": "rev-c", "dir": "rev-c", "lfs": ["gateway.kicad_sch", "gateway.kicad_pcb"]}]},
     {"repo": "hw/agni-packs", "private": true, "readers": ["alice"], "tokens": ["$server_token"],
@@ -232,7 +235,8 @@ AGNI_CONNECTIONS_KEY=$(openssl rand -hex 32)
 AGNI_GITHUB_CLIENT_SECRET=$client_secret
 AGNI_WEBHOOK_SECRET=$(openssl rand -hex 32)
 HW_TOKEN=$server_token
-export AGNI_CONNECTIONS_KEY AGNI_GITHUB_CLIENT_SECRET AGNI_WEBHOOK_SECRET HW_TOKEN
+CAROL_GITHUB=$carol_github
+export AGNI_CONNECTIONS_KEY AGNI_GITHUB_CLIENT_SECRET AGNI_WEBHOOK_SECRET HW_TOKEN CAROL_GITHUB
 
 # The bundle reads each secret from a file. They sit in this run's own folder, readable by the
 # image's uid, as the bundle's env.example asks.
@@ -733,6 +737,51 @@ step "a grant opens hw/baseboard to local accounts, and removing it closes it ag
     pass "with the grant gone, carol is refused designs/bb again"
   else
     no "carol still opens designs/bb with the grant gone; see $out/carol-grant-off.txt"
+  fi
+}
+
+# carol, a local account, imports hw/baseboard at rev-b. Her first try holds no GitHub connection,
+# and the answer names the page that connects one. She keeps her own GitHub token as her connection
+# instead, since the fake can't sign a browser in for the web flow, and imports. dave, a second local
+# account with no connection and no grant, opens the design and checks it. carol imports rev-c into
+# the same design, and it keeps both commits as revisions, each naming the repo, the ref and the
+# commit (agni issue 2036).
+step "a local account imports hw/baseboard, a second opens it with no GitHub connection, and a newer commit adds a revision"
+{
+  printf '%s\n' 'dave local password' | on_server users add dave --password-stdin >"$out/users-add-dave.txt" 2>&1 || true
+  mkdir -p "$out/people/dave"
+  printf '%s\n' 'dave local password' | HOME="$out/people/dave" XDG_CONFIG_HOME="$out/people/dave/.config" \
+    "$agni" login --remote "$url" --with local --user dave --password-stdin >"$out/login-dave.log" 2>&1 || true
+  as carol designs import bbi hw/baseboard@rev-b >"$out/import-noconn.txt" 2>&1 || true
+  if grep -q "open $url/connect/github in a browser" "$out/import-noconn.txt"; then
+    pass "carol's import with no GitHub connection names $url/connect/github"
+  else
+    no "carol's import with no GitHub connection; see $out/import-noconn.txt"
+  fi
+  as carol connections add carol-gh --mine --github-token env:CAROL_GITHUB >"$out/carol-conn.txt" 2>&1 || true
+  if as carol designs import bbi hw/baseboard@rev-b >"$out/import-revb.txt" 2>&1 &&
+    grep -q "^designs/bbi	added$" "$out/import-revb.txt" && grep -q "imported from github://hw/baseboard@rev-b at $revb by local:carol" "$out/import-revb.txt"; then
+    pass "carol imported hw/baseboard at rev-b ($revb) into designs/bbi"
+  else
+    no "carol's import at rev-b; see $out/carol-conn.txt, $out/import-revb.txt and $out/serve.log"
+  fi
+  stored=$(as dave check designs/bbi --format json 2>"$out/check-bbi.err" | findings || true)
+  local_=$("$agni" check "$out/repos/rev-b" --format json 2>/dev/null | findings)
+  if as dave connections ls 2>/dev/null | grep -q 'for local:dave'; then
+    no "dave holds a GitHub connection, so his read proves nothing"
+  elif [ -n "$stored" ] && [ "$stored" = "$local_" ]; then
+    pass "dave, with no GitHub connection, checks designs/bbi and gets the rev-b files' $local_ findings"
+  else
+    no "dave's check of designs/bbi gave '${stored:-nothing}', the files give $local_; see $out/check-bbi.err"
+  fi
+  as carol designs import bbi hw/baseboard@rev-c >"$out/import-revc.txt" 2>&1 || true
+  as dave designs revisions bbi >"$out/bbi-revisions.txt" 2>&1 || true
+  if grep -q "^designs/bbi	updated$" "$out/import-revc.txt" && [ "$(wc -l <"$out/bbi-revisions.txt" | tr -d ' ')" = 2 ] &&
+    grep -q "imported from github://hw/baseboard@rev-b at $revb" "$out/bbi-revisions.txt" &&
+    grep -q "imported from github://hw/baseboard@rev-c at $revc" "$out/bbi-revisions.txt"; then
+    pass "carol's import at rev-c added a revision, and dave lists both, each naming the repo, the ref and the commit"
+  else
+    no "the import at rev-c; see $out/import-revc.txt and $out/bbi-revisions.txt"
   fi
 }
 

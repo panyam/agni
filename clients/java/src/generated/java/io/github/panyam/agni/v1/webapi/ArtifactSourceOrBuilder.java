@@ -264,4 +264,34 @@ public interface ArtifactSourceOrBuilder extends
    */
   com.google.protobuf.ByteString
       getCompanionOfBytes();
+
+  /**
+   * <pre>
+   * imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+   * has no access_source, so every caller reads it. Output only.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ArtifactImport imported = 12 [json_name = "imported"];</code>
+   * @return Whether the imported field is set.
+   */
+  boolean hasImported();
+  /**
+   * <pre>
+   * imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+   * has no access_source, so every caller reads it. Output only.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ArtifactImport imported = 12 [json_name = "imported"];</code>
+   * @return The imported.
+   */
+  io.github.panyam.agni.v1.webapi.ArtifactImport getImported();
+  /**
+   * <pre>
+   * imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+   * has no access_source, so every caller reads it. Output only.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ArtifactImport imported = 12 [json_name = "imported"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.ArtifactImportOrBuilder getImportedOrBuilder();
 }

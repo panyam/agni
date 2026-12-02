@@ -51,6 +51,15 @@ func ConnectError(err error) *connect.Error {
 		}
 		return ce
 	}
+	// A request that needs a GitHub connection says where a browser makes one (agni issue 2036).
+	var cg *service.ConnectGitHubError
+	if errors.As(err, &cg) {
+		ce := connect.NewError(connect.CodeFailedPrecondition, err)
+		if d, derr := connect.NewErrorDetail(cg.Detail()); derr == nil {
+			ce.AddDetail(d)
+		}
+		return ce
+	}
 	// When a question read a file that was held back from its engine, the error names the file, so
 	// the client sends it.
 	var fw *service.FilesWithheldError
@@ -752,6 +761,15 @@ func (a *Design) LinkArtifact(ctx context.Context, req *connect.Request[webapi.L
 
 func (a *Design) UnlinkArtifact(ctx context.Context, req *connect.Request[webapi.UnlinkArtifactRequest]) (*connect.Response[webapi.Artifact], error) {
 	resp, err := a.svc.UnlinkArtifact(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+// ImportDesign copies one commit of a GitHub repo into a stored design (agni issue 2036).
+func (a *Design) ImportDesign(ctx context.Context, req *connect.Request[webapi.ImportDesignRequest]) (*connect.Response[webapi.ImportDesignResponse], error) {
+	resp, err := a.svc.ImportDesign(ctx, req.Msg)
 	if err != nil {
 		return nil, toConnectErr(err)
 	}

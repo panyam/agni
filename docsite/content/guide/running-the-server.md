@@ -1118,8 +1118,9 @@ Pasting tokens works, but each person needs a token from the operator and a GitH
 own. With a GitHub App, they sign in with GitHub instead, and the server keeps the GitHub token it
 gets as their own connection (agni issue 1772).
 
-The operator registers a GitHub App first. Its callback URL is the server's
-`/signin/github/callback/`, and it has "Enable Device Flow" ticked for `agni login`. The App needs
+The operator registers a GitHub App first. Its callback URLs are the server's
+`/signin/github/callback/` and `/connect/github/callback`, and it has "Enable Device Flow" ticked
+for `agni login`. The App needs
 read access to Contents and Metadata on the repos people link from, and an org installs it there.
 A person's token then reads only repos the App is installed on, and only those the person can see.
 
@@ -1137,8 +1138,9 @@ agni login --remote https://agni.example.com
   `--public-url`, and the server checks the person against `--github-allow`. It then sets the
   session cookie and goes on to the page they asked for.
 - `--github-allow` takes `org:<org>` for an org's members and `user:<login>` for one person, comma
-  separated or repeated. It can't be empty, since anyone with a GitHub account could sign in
-  otherwise. Someone it leaves out gets a page saying so, and no session.
+  separated or repeated. Someone it leaves out gets a page saying so, and no session. Without it
+  the App signs no one in, and only connects GitHub at `/connect/github` for an import (agni issue
+  2036). The [deploying guide](../deploying/#import-a-design-from-github) walks through an import.
 - An `org:` entry asks GitHub whether the person is in the org, through the App. That needs the
   App's Members organization permission at Read. Without it GitHub refuses to answer, so the server
   refuses each person the entry would let in, and its message names the permission (agni issue

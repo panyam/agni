@@ -559,6 +559,47 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int IMPORTED_FIELD_NUMBER = 12;
+  private io.github.panyam.agni.v1.webapi.ArtifactImport imported_;
+  /**
+   * <pre>
+   * imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+   * has no access_source, so every caller reads it. Output only.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ArtifactImport imported = 12 [json_name = "imported"];</code>
+   * @return Whether the imported field is set.
+   */
+  @java.lang.Override
+  public boolean hasImported() {
+    return ((bitField0_ & 0x00000004) != 0);
+  }
+  /**
+   * <pre>
+   * imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+   * has no access_source, so every caller reads it. Output only.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ArtifactImport imported = 12 [json_name = "imported"];</code>
+   * @return The imported.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.ArtifactImport getImported() {
+    return imported_ == null ? io.github.panyam.agni.v1.webapi.ArtifactImport.getDefaultInstance() : imported_;
+  }
+  /**
+   * <pre>
+   * imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+   * has no access_source, so every caller reads it. Output only.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ArtifactImport imported = 12 [json_name = "imported"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.ArtifactImportOrBuilder getImportedOrBuilder() {
+    return imported_ == null ? io.github.panyam.agni.v1.webapi.ArtifactImport.getDefaultInstance() : imported_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -606,6 +647,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(companionOf_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 11, companionOf_);
     }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      output.writeMessage(12, getImported());
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -645,6 +689,10 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(companionOf_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(11, companionOf_);
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(12, getImported());
     }
     return size;
   }
@@ -698,6 +746,11 @@ private static final long serialVersionUID = 0L;
     }
     if (!getCompanionOf()
         .equals(other.getCompanionOf())) return false;
+    if (hasImported() != other.hasImported()) return false;
+    if (hasImported()) {
+      if (!getImported()
+          .equals(other.getImported())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -736,6 +789,10 @@ private static final long serialVersionUID = 0L;
     }
     hash = (37 * hash) + COMPANION_OF_FIELD_NUMBER;
     hash = (53 * hash) + getCompanionOf().hashCode();
+    if (hasImported()) {
+      hash = (37 * hash) + IMPORTED_FIELD_NUMBER;
+      hash = (53 * hash) + getImported().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -872,6 +929,7 @@ private static final long serialVersionUID = 0L;
               .alwaysUseFieldBuilders) {
         internalGetReadTimeFieldBuilder();
         internalGetNewerTimeFieldBuilder();
+        internalGetImportedFieldBuilder();
       }
     }
     @java.lang.Override
@@ -897,6 +955,11 @@ private static final long serialVersionUID = 0L;
         newerTimeBuilder_ = null;
       }
       companionOf_ = "";
+      imported_ = null;
+      if (importedBuilder_ != null) {
+        importedBuilder_.dispose();
+        importedBuilder_ = null;
+      }
       return this;
     }
 
@@ -970,6 +1033,12 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000400) != 0)) {
         result.companionOf_ = companionOf_;
       }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        result.imported_ = importedBuilder_ == null
+            ? imported_
+            : importedBuilder_.build();
+        to_bitField0_ |= 0x00000004;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -1033,6 +1102,9 @@ private static final long serialVersionUID = 0L;
         companionOf_ = other.companionOf_;
         bitField0_ |= 0x00000400;
         onChanged();
+      }
+      if (other.hasImported()) {
+        mergeImported(other.getImported());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1117,6 +1189,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000400;
               break;
             } // case 90
+            case 98: {
+              input.readMessage(
+                  internalGetImportedFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 98
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2300,6 +2379,170 @@ private static final long serialVersionUID = 0L;
       bitField0_ |= 0x00000400;
       onChanged();
       return this;
+    }
+
+    private io.github.panyam.agni.v1.webapi.ArtifactImport imported_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.ArtifactImport, io.github.panyam.agni.v1.webapi.ArtifactImport.Builder, io.github.panyam.agni.v1.webapi.ArtifactImportOrBuilder> importedBuilder_;
+    /**
+     * <pre>
+     * imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+     * has no access_source, so every caller reads it. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ArtifactImport imported = 12 [json_name = "imported"];</code>
+     * @return Whether the imported field is set.
+     */
+    public boolean hasImported() {
+      return ((bitField0_ & 0x00000800) != 0);
+    }
+    /**
+     * <pre>
+     * imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+     * has no access_source, so every caller reads it. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ArtifactImport imported = 12 [json_name = "imported"];</code>
+     * @return The imported.
+     */
+    public io.github.panyam.agni.v1.webapi.ArtifactImport getImported() {
+      if (importedBuilder_ == null) {
+        return imported_ == null ? io.github.panyam.agni.v1.webapi.ArtifactImport.getDefaultInstance() : imported_;
+      } else {
+        return importedBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+     * has no access_source, so every caller reads it. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ArtifactImport imported = 12 [json_name = "imported"];</code>
+     */
+    public Builder setImported(io.github.panyam.agni.v1.webapi.ArtifactImport value) {
+      if (importedBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        imported_ = value;
+      } else {
+        importedBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+     * has no access_source, so every caller reads it. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ArtifactImport imported = 12 [json_name = "imported"];</code>
+     */
+    public Builder setImported(
+        io.github.panyam.agni.v1.webapi.ArtifactImport.Builder builderForValue) {
+      if (importedBuilder_ == null) {
+        imported_ = builderForValue.build();
+      } else {
+        importedBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+     * has no access_source, so every caller reads it. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ArtifactImport imported = 12 [json_name = "imported"];</code>
+     */
+    public Builder mergeImported(io.github.panyam.agni.v1.webapi.ArtifactImport value) {
+      if (importedBuilder_ == null) {
+        if (((bitField0_ & 0x00000800) != 0) &&
+          imported_ != null &&
+          imported_ != io.github.panyam.agni.v1.webapi.ArtifactImport.getDefaultInstance()) {
+          getImportedBuilder().mergeFrom(value);
+        } else {
+          imported_ = value;
+        }
+      } else {
+        importedBuilder_.mergeFrom(value);
+      }
+      if (imported_ != null) {
+        bitField0_ |= 0x00000800;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+     * has no access_source, so every caller reads it. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ArtifactImport imported = 12 [json_name = "imported"];</code>
+     */
+    public Builder clearImported() {
+      bitField0_ = (bitField0_ & ~0x00000800);
+      imported_ = null;
+      if (importedBuilder_ != null) {
+        importedBuilder_.dispose();
+        importedBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+     * has no access_source, so every caller reads it. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ArtifactImport imported = 12 [json_name = "imported"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.ArtifactImport.Builder getImportedBuilder() {
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return internalGetImportedFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+     * has no access_source, so every caller reads it. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ArtifactImport imported = 12 [json_name = "imported"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.ArtifactImportOrBuilder getImportedOrBuilder() {
+      if (importedBuilder_ != null) {
+        return importedBuilder_.getMessageOrBuilder();
+      } else {
+        return imported_ == null ?
+            io.github.panyam.agni.v1.webapi.ArtifactImport.getDefaultInstance() : imported_;
+      }
+    }
+    /**
+     * <pre>
+     * imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+     * has no access_source, so every caller reads it. Output only.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ArtifactImport imported = 12 [json_name = "imported"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.ArtifactImport, io.github.panyam.agni.v1.webapi.ArtifactImport.Builder, io.github.panyam.agni.v1.webapi.ArtifactImportOrBuilder> 
+        internalGetImportedFieldBuilder() {
+      if (importedBuilder_ == null) {
+        importedBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.ArtifactImport, io.github.panyam.agni.v1.webapi.ArtifactImport.Builder, io.github.panyam.agni.v1.webapi.ArtifactImportOrBuilder>(
+                getImported(),
+                getParentForChildren(),
+                isClean());
+        imported_ = null;
+      }
+      return importedBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.ArtifactSource)

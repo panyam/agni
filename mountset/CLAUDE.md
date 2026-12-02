@@ -20,6 +20,11 @@ registry holds, and the host paths the engine reads through.
   caller's subject and `Caller.Claims`. The claims are `oidc:group:` and `github:org:` values that
   sign-in wrote into the token's scopes, and `authgate.Claims` drops any other scope. agnids passes
   grants only with `--connections-key`, since it builds no connections service without one.
+- **An import reads through a mount over the importer's own connection** (agni 2036). `ImportMount`
+  sets `ConnectionOwner`, so only they can open it. `List` and `Find` leave it out, and the import
+  deletes it once it has read the commit. A server with `--auth` off keeps connections under
+  `AnonymousOwner`. `CreateMount` still refuses a person's connection, since a runtime mount is
+  everyone's (agni 1778). The service's guard skips an imported artifact, so everyone reads it.
 - **A write grant is checked in `mayWrite` alone** (agni 1910). It asks a connections service built
   from the `--grant-write` grants alone, so a caller no grant names is refused, and no subject means no write.
   A bucket mount with no connection writes as the server, as `--uploads` signs. `WriteFiles` checks

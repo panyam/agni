@@ -16,6 +16,7 @@ import type { Project } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb"
 import { uriMount } from "@agni/web-shared/uri.js";
 import { designClient, packClient, projectClient, uploadsClient } from "./api.js";
 import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, lastSegment, packUrl, projectUrl, reportState, wheres } from "./storepages.js";
+import { ImportFromGitHub } from "./importform.js";
 import { designId, groupBySeries, importFolder, libraryUrl, replaceArtifact, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact, LinkFields, linkInto, type LinkClient, type LinkTarget } from "./linkform.js";
 
@@ -34,6 +35,9 @@ export function explain(err: unknown): string {
 // is "uploaded". Only a link records a read hash (agni issue 1723).
 export function sourceWords(a: Artifact): string {
   const src = a.source;
+  // An import's mount is gone once it read the repo, so the words name the repo (agni issue 2036).
+  const imp = src?.imported;
+  if (imp) return `imported from ${imp.source}${imp.ref ? `@${imp.ref}` : ""} at ${imp.commit.slice(0, 12)}`;
   if (!src || !src.readHash) return "uploaded";
   let out = src.mount + (src.path ? `/${src.path}` : "") + (src.ref ? `@${src.ref}` : "");
   if (src.version && src.version !== src.ref) out += ` at ${src.version.slice(0, 12)}`;
@@ -354,6 +358,7 @@ function Library() {
         <p class="lb-note">Left out, as two mounted folders declare each: {unreachable().join(", ")}</p>
       </Show>
       <NewDesign onDone={(id) => window.location.assign(libraryUrl(id))} />
+      <ImportFromGitHub onDone={(id) => window.location.assign(libraryUrl(id))} />
     </div>
   );
 }

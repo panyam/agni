@@ -3121,6 +3121,10 @@ pub struct DesignRevision {
     pub commit_time: ::core::option::Option<::pbjson_types::Timestamp>,
     #[prost(string, tag="8")]
     pub message: ::prost::alloc::string::String,
+    /// imports names where each import in this revision copied its files from, one per repo and
+    /// commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+    #[prost(message, repeated, tag="9")]
+    pub imports: ::prost::alloc::vec::Vec<ArtifactImport>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListDesignRevisionsRequest {
@@ -3355,6 +3359,10 @@ pub struct ArtifactSource {
     /// names its entry, so a prune keeps it. Only the server sets it. Output only.
     #[prost(string, tag="11")]
     pub companion_of: ::prost::alloc::string::String,
+    /// imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+    /// has no access_source, so every caller reads it. Output only.
+    #[prost(message, optional, tag="12")]
+    pub imported: ::core::option::Option<ArtifactImport>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct AddDesignsRequest {
@@ -3430,6 +3438,69 @@ pub struct AddDesignsResponse {
     /// results holds one outcome per proposal the request named, in its order (agni issue 1860).
     #[prost(message, repeated, tag="3")]
     pub results: ::prost::alloc::vec::Vec<AddResult>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ImportDesignRequest {
+    /// design_id is the id of the design to make, or of the one an earlier import made.
+    #[prost(string, tag="1")]
+    pub design_id: ::prost::alloc::string::String,
+    /// source is the repo, "github://<owner>/<repo>" or "<owner>/<repo>".
+    #[prost(string, tag="2")]
+    pub source: ::prost::alloc::string::String,
+    /// ref is a branch, tag or commit. Empty is the repo's default branch. The import pins the commit
+    /// it names now.
+    #[prost(string, tag="3")]
+    pub r#ref: ::prost::alloc::string::String,
+    /// folder is the folder in the repo that holds the design, empty for its root.
+    #[prost(string, tag="4")]
+    pub folder: ::prost::alloc::string::String,
+    /// entry picks one design when the folder makes several, by its entry file's path in the folder.
+    #[prost(string, tag="5")]
+    pub entry: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ImportDesignResponse {
+    #[prost(message, optional, tag="1")]
+    pub design: ::core::option::Option<Design>,
+    /// revision is the revision the import kept, "designs/{design}@{revision_id}".
+    #[prost(message, optional, tag="2")]
+    pub revision: ::core::option::Option<DesignRevision>,
+    /// outcome is ADD_OUTCOME_ADDED for a new design, ADD_OUTCOME_UPDATED when the commit's files
+    /// differ from the design's, and ADD_OUTCOME_UNCHANGED when they match.
+    #[prost(enumeration="AddOutcome", tag="3")]
+    pub outcome: i32,
+}
+/// ArtifactImport records where an import copied an artifact's files from (agni issue 2036). An
+/// imported artifact is open to every caller, whatever the repo's access.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ArtifactImport {
+    /// source is the repo, "github://<owner>/<repo>".
+    #[prost(string, tag="1")]
+    pub source: ::prost::alloc::string::String,
+    /// ref is the branch, tag or commit the import named, empty for the default branch.
+    #[prost(string, tag="2")]
+    pub r#ref: ::prost::alloc::string::String,
+    /// commit is the commit SHA the ref named when the import read it.
+    #[prost(string, tag="3")]
+    pub commit: ::prost::alloc::string::String,
+    /// importer is the subject of the caller who imported it, empty on a server that signs no one in.
+    #[prost(string, tag="4")]
+    pub importer: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="5")]
+    pub import_time: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ConnectGitHub is the error detail when a request needs a GitHub connection the caller doesn't
+/// have (FAILED_PRECONDITION), such as an import of a private repo (agni issue 2036). A page opens
+/// url, and asks again once the connection is made.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ConnectGitHub {
+    /// source is the repo the request needed, "github://<owner>/<repo>".
+    #[prost(string, tag="1")]
+    pub source: ::prost::alloc::string::String,
+    /// url is where a browser connects GitHub on this server, "/connect/github". It is empty when the
+    /// server has no GitHub App to connect through, and an operator adds a connection instead.
+    #[prost(string, tag="2")]
+    pub url: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetArtifactRequest {

@@ -172,17 +172,19 @@ func serveCmd() *cobra.Command {
 			}
 			var signIn *githubSignIn
 			if githubClientID != "" || githubSecretRef != "" || len(githubAllow) > 0 {
+				// With --github-allow, people sign in with GitHub. Without it, the App only connects
+				// GitHub for an import, and sign-in stays as the other flags set it (agni issue 2036).
 				if githubClientID == "" || githubSecretRef == "" {
-					return fmt.Errorf("signing in with GitHub needs both --github-client-id and --github-client-secret, the GitHub App's OAuth client")
+					return fmt.Errorf("a GitHub App needs both --github-client-id and --github-client-secret, its OAuth client")
 				}
-				if auth != authgate.Tokens || connectionsKey == "" {
-					return fmt.Errorf("signing in with GitHub mints a token and keeps the person's GitHub token, so it needs --auth %s and --connections-key", authgate.Tokens)
+				if connectionsKey == "" {
+					return fmt.Errorf("connecting GitHub keeps the person's GitHub token, so it needs --connections-key")
 				}
-				if len(githubAllow) == 0 {
-					return fmt.Errorf("signing in with GitHub needs --github-allow, such as org:acme, or anyone with a GitHub account could sign in")
+				if len(githubAllow) > 0 && auth != authgate.Tokens {
+					return fmt.Errorf("signing in with GitHub mints a token, so --github-allow needs --auth %s", authgate.Tokens)
 				}
 				if len(proxies) > 0 && publicURL == "" {
-					return fmt.Errorf("signing in with GitHub behind --trusted-proxy needs --public-url, the URL a browser reaches the proxy at, since GitHub sends the browser back there and not to the address the server listens on")
+					return fmt.Errorf("a GitHub App behind --trusted-proxy needs --public-url, the URL a browser reaches the proxy at, since GitHub sends the browser back there and not to the address the server listens on")
 				}
 				secret, err := secretFlag("--github-client-secret", githubSecretRef)
 				if err != nil {
@@ -351,6 +353,9 @@ func serveCmd() *cobra.Command {
 }
 
 // githubSignIn is the GitHub App a server signs people in through (agni issue 1772).
+// anonymousOwner owns the GitHub connections of a server that signs no one in (agni issue 2036).
+const anonymousOwner = "anonymous"
+
 type githubSignIn struct {
 	clientID, clientSecret string
 	allow                  []string
@@ -647,6 +652,11 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		if o.githubSignIn != nil {
 			cfg.GitHubApp = &oauth2.Config{ClientID: o.githubSignIn.clientID, ClientSecret: o.githubSignIn.clientSecret, Endpoint: authgate.GitHubEndpoint(o.githubAPI)}
 		}
+		// A server that signs no one in keeps every GitHub connection under one owner, so everyone
+		// imports through the one a person connected (agni issue 2036).
+		if o.auth == "" {
+			cfg.AnonymousOwner = anonymousOwner
+		}
 	}
 	table, err := mountset.Open(cfg)
 	if err != nil {
@@ -770,7 +780,8 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if runtime {
 		workspace.WithMountMaker(table)
 	}
-	if o.githubSignIn != nil && o.auth != "" {
+	// An App with no --github-allow signs no one in, so the mount form links nowhere (agni issue 2036).
+	if o.githubSignIn != nil && len(o.githubSignIn.allow) > 0 && o.auth != "" {
 		workspace.WithSignInURL(authgate.SignInPath)
 	}
 	features := []string{"grpc"}
@@ -793,6 +804,13 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		// An artifact links to a mount, and a mount with artifacts linked to it isn't deleted under
 		// them (agni issue 1723).
 		designSvc.WithLinks(table.Readers, uploadsMount).WithSourceChanges(table.MountsOf)
+		// An import reads a repo through the caller's own GitHub connection, and a page that has
+		// none connects one at authgate.ConnectPath (agni issue 2036).
+		connectURL := ""
+		if o.githubSignIn != nil {
+			connectURL = authgate.ConnectPath
+		}
+		designSvc.WithImports(table, connectURL)
 		// A pack links to a project folder in a mount the same way (agni issue 1801).
 		packSvc.WithLinks(table.Readers, uploadsMount, table, table.MountsOf)
 		workspace.WithLinkedArtifacts(func(ctx context.Context, mount string) ([]string, error) {
@@ -957,6 +975,27 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		registerPages(newPageApp(dir, &serveApp{mounts: table, datasheetsURL: strings.TrimSuffix(o.datasheetsURL, "/"), engine: o.engine, wasmMaxBytes: o.wasmMaxBytes, embedOrigins: o.embedOrigins, viewerRooms: o.viewerRooms, designs: projectResolver.Designs, brand: o.brand}), mux)
 	}
 
+	// The GitHub App connects GitHub for an import, for a person who signed in any way, or for
+	// everyone on a server that signs no one in (agni issue 2036).
+	if o.githubSignIn != nil && runtime {
+		pub := o.publicURL
+		if pub == "" {
+			pub = strings.TrimSuffix(urls[0], "/")
+		}
+		connect, err := authgate.GitHubConnect{
+			ClientID: o.githubSignIn.clientID, ClientSecret: o.githubSignIn.clientSecret, API: o.githubAPI, PublicURL: pub,
+			HTTPS: o.trustedProxies.IsHTTPS,
+			Save: func(ctx context.Context, login string, tok *oauth2.Token) error {
+				_, err := table.SaveConnected(ctx, login, tok)
+				return err
+			},
+		}.Handler()
+		if err != nil {
+			return err
+		}
+		mux.Handle(authgate.ConnectPath, connect)
+		mux.Handle(authgate.ConnectPath+"/callback", connect)
+	}
 	var handler http.Handler = mux
 	if o.auth != "" {
 		tokens, err := o.store.Tokens()
@@ -965,7 +1004,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		gate := authgate.New(tokens, o.trustedProxies).WithBrand(o.brand.gate())
 		spawn(func() { pruneTokens(life, tokens, cmd.ErrOrStderr()) })
-		if gs := o.githubSignIn; gs != nil {
+		if gs := o.githubSignIn; gs != nil && len(gs.allow) > 0 {
 			pub := o.publicURL
 			if pub == "" {
 				pub = strings.TrimSuffix(urls[0], "/")

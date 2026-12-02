@@ -238,4 +238,53 @@ java.lang.String defaultValue);
    */
   com.google.protobuf.ByteString
       getMessageBytes();
+
+  /**
+   * <pre>
+   * imports names where each import in this revision copied its files from, one per repo and
+   * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.webapi.ArtifactImport> 
+      getImportsList();
+  /**
+   * <pre>
+   * imports names where each import in this revision copied its files from, one per repo and
+   * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.ArtifactImport getImports(int index);
+  /**
+   * <pre>
+   * imports names where each import in this revision copied its files from, one per repo and
+   * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+   */
+  int getImportsCount();
+  /**
+   * <pre>
+   * imports names where each import in this revision copied its files from, one per repo and
+   * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.webapi.ArtifactImportOrBuilder> 
+      getImportsOrBuilderList();
+  /**
+   * <pre>
+   * imports names where each import in this revision copied its files from, one per repo and
+   * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.ArtifactImportOrBuilder getImportsOrBuilder(
+      int index);
 }
