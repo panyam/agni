@@ -21,9 +21,11 @@ slower (#2053). Net lengths (PR 2060), net names (PR 2064), a supplied stackup (
 find box's gap matching (PR 2072) closed #2028, #2029, #2030 and #2052. PR 2070 shows each board
 layer's size from the catalog, the first half of #2038. Its second half has each reader mark its
 documentation layers. #2040 holds the browser engine's start, the slowest part of a wasm reload.
-Mission #2033 (onboarding) closed with PR 2073. PR 2069 closed #2031, so a `postgres://` store signs
-in with an Entra ID token (`?azure_auth=entra`). panyam/goapplib#267 (waiting) holds a matching test
-in goapplib and oneauth.
+Mission #2033 (onboarding) closed with PR 2073, and PR 2077 closed its follow-ups #2071 and #2076.
+An import now brings its project as a pack, a push marks an imported design, and the chart and
+bundle run connect-only. PR 2069 closed #2031, so a `postgres://` store signs in with an Entra ID
+token (`?azure_auth=entra`). panyam/goapplib#267 (waiting) and #268 (P3) hold the goapplib side: a
+migration test, a server-scope GitHub user connection, and a fakegithub browser sign-in.
 
 **Mission #1708 is paused** with all 52 tickets closed, the last in PRs 2042 and 2047. It aims at
 running agni check on a real board and trusting every verdict. Its exercise, `make exercise-checks` (#1712), holds Glasgow revC3's and
