@@ -877,6 +877,9 @@ message MeasureNetLengthsRequest {
   // reference names the net each row's skew is against. It must be one of the measured nets,
   // compared without case when no name matches exactly, and empty asks for no skew.
   string reference = 3;
+  // add_partners measures each named net's differential-pair partner too (agni issue 2061). A pair
+  // the design declares comes first, then the naming convention's suffixes, such as _P and _N.
+  bool add_partners = 4;
 }
 
 message MeasureNetLengthsResponse {
@@ -887,6 +890,8 @@ message MeasureNetLengthsResponse {
   bool has_board = 3;
   // reference_missing is true when reference names no measured net, so no row has a skew.
   bool reference_missing = 4;
+  // unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+  repeated string unpaired = 5;
 }
 
 // NetLengthRow is one measured net. Lengths are millimetres along the copper from pad centre to pad
@@ -908,6 +913,13 @@ message NetLengthRow {
   // delay_ps estimates the chain's propagation delay from the stack's thicknesses and dielectric
   // constants. It is unset when a layer the chain routes on lacks a value the estimate needs.
   optional double delay_ps = 10;
+  // barrel_mm adds the barrels of the net's vias, each from the middle of its from-layer's copper to
+  // the middle of its to-layer's copper through the stack's thicknesses (agni issue 2061).
+  // chain_barrel_mm adds the barrels of every via along chain. length_mm and chain_length_mm leave
+  // the barrels out, as KiCad's length tuner does. Each is unset when a via's span is unknown, because
+  // the stack lacks a thickness in it or does not name the via's layers. A net with no via has 0.
+  optional double barrel_mm = 11;
+  optional double chain_barrel_mm = 12;
 }
 
 message LayerLength {

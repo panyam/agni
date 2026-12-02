@@ -30,6 +30,15 @@ type NetLength struct {
 	Through     []string
 	ChainLength float64
 	ChainVias   int
+	// Barrel adds the barrel length of the net's vias in millimetres, and ChainBarrel the barrels of
+	// every via along Chain. A via's barrel runs from the middle of its from-layer's copper to the
+	// middle of its to-layer's copper, through the stack's thicknesses, as KiCad's
+	// BOARD_STACKUP::GetLayerDistance measures it. Length and ChainLength leave the barrels out, as
+	// KiCad's length tuner does. Each is nil when a via's span is unknown, because the stack is
+	// missing, lacks a thickness in the span, or does not name the via's layers. A net with no via
+	// has a barrel of zero.
+	Barrel      *float64
+	ChainBarrel *float64
 	// Skew is ChainLength minus the reference row's ChainLength, and nil without a reference.
 	Skew *float64
 	// DelayPs estimates the chain's propagation delay from the stack, layer by layer, through
@@ -41,12 +50,13 @@ type NetLength struct {
 // NetLengths measures each named net on the board, follows it through series parts, and states its
 // skew against ref when ref is one of nets. A net the board does not route answers a row with zero
 // length, so a misspelled or unrouted net shows up in the table rather than vanishing. st may be
-// nil, and then no row has a delay.
+// nil, and then no row has a delay and only a net with no via has a barrel.
 //
 // A chain continues from a net across one fitted two-pin resistor, capacitor, inductor, ferrite or
 // net tie to a net that is not a ground, a rail (IsRailNet or IsPowerRail) or a shared bus
 // (IsBusLike). It continues past a net only when that net touches nothing but the two series parts
-// on either side of it, as the node between a series resistor and a capacitor does. So a fork, a
+// on either side of it, as the node between a series resistor and a capacitor does. A part classed
+// as a test point may sit on that node too, since a probe pad carries nothing onward. So a fork, a
 // load or a supply ends the chain, and the table never guesses which branch a signal takes. A
 // capacitor counts, unlike in the reach walk, because a series AC-coupling capacitor is part of a
 // high-speed signal's length.
@@ -71,13 +81,21 @@ func NetLengths(m Model, st *geom.Stackup, nets []string, ref string) []NetLengt
 		bn := board[name]
 		row.Length, row.ByLayer = lengthMM(bn)
 		row.Vias = len(bn.Vias)
+		row.Barrel = barrelMM(st, bn)
 		row.Chain, row.Through = lengthChain(m, byName, partNets, name)
 		delay, known := 0.0, st != nil
+		chainBarrel := 0.0
+		barrelKnown := true
 		for _, c := range row.Chain {
 			cn := board[c]
 			l, _ := lengthMM(cn)
 			row.ChainLength += l
 			row.ChainVias += len(cn.Vias)
+			if b := barrelMM(st, cn); b != nil && barrelKnown {
+				chainBarrel += *b
+			} else {
+				barrelKnown = false
+			}
 			if known {
 				d, ok := chainDelay(st, cn)
 				delay, known = delay+d, ok
@@ -85,6 +103,9 @@ func NetLengths(m Model, st *geom.Stackup, nets []string, ref string) []NetLengt
 		}
 		if known && row.ChainLength > 0 {
 			row.DelayPs = &delay
+		}
+		if barrelKnown {
+			row.ChainBarrel = &chainBarrel
 		}
 		out = append(out, row)
 	}
@@ -108,6 +129,20 @@ func lengthMM(bn BoardNet) (float64, map[string]float64) {
 		mm[l] = v / 1e6
 	}
 	return total / 1e6, mm
+}
+
+// barrelMM adds the barrels of a board net's vias in millimetres, and is nil when one via's span is
+// unknown. A net with no via has a barrel of zero, stack or no stack.
+func barrelMM(st *geom.Stackup, bn BoardNet) *float64 {
+	total := 0.0
+	for _, v := range bn.Vias {
+		nm, ok := stackup.Span(st, v.LayerFrom, v.LayerTo)
+		if !ok {
+			return nil
+		}
+		total += float64(nm) / 1e6
+	}
+	return &total
 }
 
 // chainDelay adds each segment's delay at its own layer and width. ok is false when any segment's
@@ -138,8 +173,8 @@ func seriesLengthClass(c ComponentClass) bool {
 
 // lengthChain follows a net through series parts, as NetLengths describes. The start net may lead on
 // both ways when it sits between two series parts and touches nothing else. A later net leads on only
-// when it touches nothing but the part the chain entered by and the one it leaves by, so a chain
-// stops at a supply or a load an unmarked netlist does not call a rail. It returns the nets in order along the signal and the parts crossed between them.
+// when it touches nothing but the part the chain entered by, the one it leaves by and any test
+// point, so a chain stops at a supply or a load an unmarked netlist does not call a rail. It returns the nets in order along the signal and the parts crossed between them.
 func lengthChain(m Model, byName map[string]*ir.Net, partNets map[string][]*ir.Net, start string) ([]string, []string) {
 	seen := map[string]bool{start: true}
 	type step struct{ net, part string }
@@ -174,10 +209,11 @@ func lengthChain(m Model, byName map[string]*ir.Net, partNets map[string][]*ir.N
 		return []string{start}, nil
 	}
 	// only reports whether every part on n is one of parts, so n is a node in the middle of a series
-	// chain rather than a fork, a load or a supply.
+	// chain rather than a fork, a load or a supply. A test point or probe pad on the node does not end
+	// the chain, because it carries nothing onward.
 	only := func(n *ir.Net, parts ...string) bool {
 		for _, c := range n.Connections {
-			if !slices.Contains(parts, c.ComponentRef) {
+			if !slices.Contains(parts, c.ComponentRef) && !m.HasClass(c.ComponentRef, ClassTestPoint) {
 				return false
 			}
 		}
@@ -226,4 +262,22 @@ func lengthChain(m Model, byName map[string]*ir.Net, partNets map[string][]*ir.N
 		}
 	}
 	return chain, through
+}
+
+// DiffPartner names the other half of net's differential pair, and ok is false when net has none.
+// A pair the design declares comes first (Model.DeclaredPair). Then the naming convention's suffixes
+// (Model.DiffNegative) pair net with a net the design carries, whichever half net is.
+func DiffPartner(m Model, net string) (string, bool) {
+	if other, _, ok := m.DeclaredPair(net); ok {
+		return other, true
+	}
+	if neg, ok := m.DiffNegative(net); ok && m.HasNetName(neg) {
+		return neg, true
+	}
+	for _, n := range m.Nets() {
+		if neg, ok := m.DiffNegative(n.Name); ok && neg == net {
+			return n.Name, true
+		}
+	}
+	return "", false
 }

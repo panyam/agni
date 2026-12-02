@@ -4070,7 +4070,10 @@ type MeasureNetLengthsRequest struct {
 	Nets []string `protobuf:"bytes,2,rep,name=nets,proto3" json:"nets,omitempty"`
 	// reference names the net each row's skew is against. It must be one of the measured nets,
 	// compared without case when no name matches exactly, and empty asks for no skew.
-	Reference     string `protobuf:"bytes,3,opt,name=reference,proto3" json:"reference,omitempty"`
+	Reference string `protobuf:"bytes,3,opt,name=reference,proto3" json:"reference,omitempty"`
+	// add_partners measures each named net's differential-pair partner too (agni issue 2061). A pair
+	// the design declares comes first, then the naming convention's suffixes, such as _P and _N.
+	AddPartners   bool `protobuf:"varint,4,opt,name=add_partners,json=addPartners,proto3" json:"add_partners,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4126,6 +4129,13 @@ func (x *MeasureNetLengthsRequest) GetReference() string {
 	return ""
 }
 
+func (x *MeasureNetLengthsRequest) GetAddPartners() bool {
+	if x != nil {
+		return x.AddPartners
+	}
+	return false
+}
+
 type MeasureNetLengthsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Rows  []*NetLengthRow        `protobuf:"bytes,1,rep,name=rows,proto3" json:"rows,omitempty"`
@@ -4135,8 +4145,10 @@ type MeasureNetLengthsResponse struct {
 	HasBoard bool `protobuf:"varint,3,opt,name=has_board,json=hasBoard,proto3" json:"has_board,omitempty"`
 	// reference_missing is true when reference names no measured net, so no row has a skew.
 	ReferenceMissing bool `protobuf:"varint,4,opt,name=reference_missing,json=referenceMissing,proto3" json:"reference_missing,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+	Unpaired      []string `protobuf:"bytes,5,rep,name=unpaired,proto3" json:"unpaired,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MeasureNetLengthsResponse) Reset() {
@@ -4197,6 +4209,13 @@ func (x *MeasureNetLengthsResponse) GetReferenceMissing() bool {
 	return false
 }
 
+func (x *MeasureNetLengthsResponse) GetUnpaired() []string {
+	if x != nil {
+		return x.Unpaired
+	}
+	return nil
+}
+
 // NetLengthRow is one measured net. Lengths are millimetres along the copper from pad centre to pad
 // centre. chain_length and chain_vias add the copper of every net in chain.
 type NetLengthRow struct {
@@ -4216,7 +4235,14 @@ type NetLengthRow struct {
 	SkewMm *float64 `protobuf:"fixed64,9,opt,name=skew_mm,json=skewMm,proto3,oneof" json:"skew_mm,omitempty"`
 	// delay_ps estimates the chain's propagation delay from the stack's thicknesses and dielectric
 	// constants. It is unset when a layer the chain routes on lacks a value the estimate needs.
-	DelayPs       *float64 `protobuf:"fixed64,10,opt,name=delay_ps,json=delayPs,proto3,oneof" json:"delay_ps,omitempty"`
+	DelayPs *float64 `protobuf:"fixed64,10,opt,name=delay_ps,json=delayPs,proto3,oneof" json:"delay_ps,omitempty"`
+	// barrel_mm adds the barrels of the net's vias, each from the middle of its from-layer's copper to
+	// the middle of its to-layer's copper through the stack's thicknesses (agni issue 2061).
+	// chain_barrel_mm adds the barrels of every via along chain. length_mm and chain_length_mm leave
+	// the barrels out, as KiCad's length tuner does. Each is unset when a via's span is unknown, because
+	// the stack lacks a thickness in it or does not name the via's layers. A net with no via has 0.
+	BarrelMm      *float64 `protobuf:"fixed64,11,opt,name=barrel_mm,json=barrelMm,proto3,oneof" json:"barrel_mm,omitempty"`
+	ChainBarrelMm *float64 `protobuf:"fixed64,12,opt,name=chain_barrel_mm,json=chainBarrelMm,proto3,oneof" json:"chain_barrel_mm,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4317,6 +4343,20 @@ func (x *NetLengthRow) GetSkewMm() float64 {
 func (x *NetLengthRow) GetDelayPs() float64 {
 	if x != nil && x.DelayPs != nil {
 		return *x.DelayPs
+	}
+	return 0
+}
+
+func (x *NetLengthRow) GetBarrelMm() float64 {
+	if x != nil && x.BarrelMm != nil {
+		return *x.BarrelMm
+	}
+	return 0
+}
+
+func (x *NetLengthRow) GetChainBarrelMm() float64 {
+	if x != nil && x.ChainBarrelMm != nil {
+		return *x.ChainBarrelMm
 	}
 	return 0
 }
@@ -4652,16 +4692,18 @@ const file_agni_v1_webapi_design_view_proto_rawDesc = "" +
 	"\rlocate_reason\x18\x03 \x01(\x0e2\x1c.agni.v1.checks.LocateReasonR\flocateReason\x12\x1d\n" +
 	"\n" +
 	"board_side\x18\x04 \x01(\tR\tboardSide\x12!\n" +
-	"\fboard_layers\x18\x05 \x03(\tR\vboardLayers\"h\n" +
+	"\fboard_layers\x18\x05 \x03(\tR\vboardLayers\"\x8b\x01\n" +
 	"\x18MeasureNetLengthsRequest\x12\x1a\n" +
 	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\x12\x12\n" +
 	"\x04nets\x18\x02 \x03(\tR\x04nets\x12\x1c\n" +
-	"\treference\x18\x03 \x01(\tR\treference\"\xb5\x01\n" +
+	"\treference\x18\x03 \x01(\tR\treference\x12!\n" +
+	"\fadd_partners\x18\x04 \x01(\bR\vaddPartners\"\xd1\x01\n" +
 	"\x19MeasureNetLengthsResponse\x120\n" +
 	"\x04rows\x18\x01 \x03(\v2\x1c.agni.v1.webapi.NetLengthRowR\x04rows\x12\x1c\n" +
 	"\tunmatched\x18\x02 \x03(\tR\tunmatched\x12\x1b\n" +
 	"\thas_board\x18\x03 \x01(\bR\bhasBoard\x12+\n" +
-	"\x11reference_missing\x18\x04 \x01(\bR\x10referenceMissing\"\xd4\x02\n" +
+	"\x11reference_missing\x18\x04 \x01(\bR\x10referenceMissing\x12\x1a\n" +
+	"\bunpaired\x18\x05 \x03(\tR\bunpaired\"\xc5\x03\n" +
 	"\fNetLengthRow\x12\x10\n" +
 	"\x03net\x18\x01 \x01(\tR\x03net\x12\x1b\n" +
 	"\tlength_mm\x18\x02 \x01(\x01R\blengthMm\x12\x12\n" +
@@ -4674,10 +4716,15 @@ const file_agni_v1_webapi_design_view_proto_rawDesc = "" +
 	"chain_vias\x18\b \x01(\x05R\tchainVias\x12\x1c\n" +
 	"\askew_mm\x18\t \x01(\x01H\x00R\x06skewMm\x88\x01\x01\x12\x1e\n" +
 	"\bdelay_ps\x18\n" +
-	" \x01(\x01H\x01R\adelayPs\x88\x01\x01B\n" +
+	" \x01(\x01H\x01R\adelayPs\x88\x01\x01\x12 \n" +
+	"\tbarrel_mm\x18\v \x01(\x01H\x02R\bbarrelMm\x88\x01\x01\x12+\n" +
+	"\x0fchain_barrel_mm\x18\f \x01(\x01H\x03R\rchainBarrelMm\x88\x01\x01B\n" +
 	"\n" +
 	"\b_skew_mmB\v\n" +
-	"\t_delay_ps\"@\n" +
+	"\t_delay_psB\f\n" +
+	"\n" +
+	"_barrel_mmB\x12\n" +
+	"\x10_chain_barrel_mm\"@\n" +
 	"\vLayerLength\x12\x14\n" +
 	"\x05layer\x18\x01 \x01(\tR\x05layer\x12\x1b\n" +
 	"\tlength_mm\x18\x02 \x01(\x01R\blengthMm*s\n" +

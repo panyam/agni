@@ -94,4 +94,45 @@ public interface MeasureNetLengthsResponseOrBuilder extends
    * @return The referenceMissing.
    */
   boolean getReferenceMissing();
+
+  /**
+   * <pre>
+   * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+   * </pre>
+   *
+   * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+   * @return A list containing the unpaired.
+   */
+  java.util.List<java.lang.String>
+      getUnpairedList();
+  /**
+   * <pre>
+   * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+   * </pre>
+   *
+   * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+   * @return The count of unpaired.
+   */
+  int getUnpairedCount();
+  /**
+   * <pre>
+   * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+   * </pre>
+   *
+   * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+   * @param index The index of the element to return.
+   * @return The unpaired at the given index.
+   */
+  java.lang.String getUnpaired(int index);
+  /**
+   * <pre>
+   * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+   * </pre>
+   *
+   * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the unpaired at the given index.
+   */
+  com.google.protobuf.ByteString
+      getUnpairedBytes(int index);
 }

@@ -22,6 +22,7 @@ import (
 func lengthsCmd() *cobra.Command {
 	var nets []string
 	var ref, format, outPath, remoteURL string
+	var pair bool
 	var orderBy []string
 	cmd := &cobra.Command{
 		Use:   "lengths <file>",
@@ -32,6 +33,8 @@ func lengthsCmd() *cobra.Command {
 			"ferrite or net tie at a time, and the chain columns add up the nets it passes through.\n\n" +
 			"--ref names the net skew is measured against. delay_ps estimates the chain's delay from the\n" +
 			"board's stack, and is blank where the stack lacks a thickness or dielectric constant.\n" +
+			"barrel adds each via's span through the stack, apart from the length, and reads unknown\n" +
+			"where the stack lacks a thickness. --pair adds each named net's differential partner.\n" +
 			"board.length and board.via_count answer the same numbers in a query or a rule.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -69,7 +72,7 @@ func lengthsCmd() *cobra.Command {
 				return rpcFailed(err)
 			}
 			defer drop()
-			resp, err := svc.MeasureNetLengths(cmd.Context(), &webapi.MeasureNetLengthsRequest{Snapshot: snap, Nets: nets, Reference: ref})
+			resp, err := svc.MeasureNetLengths(cmd.Context(), &webapi.MeasureNetLengthsRequest{Snapshot: snap, Nets: nets, Reference: ref, AddPartners: pair})
 			if err != nil {
 				return rpcFailed(err)
 			}
@@ -105,6 +108,7 @@ func lengthsCmd() *cobra.Command {
 	}
 	cmd.Flags().StringSliceVar(&nets, "net", nil, "a net name or pattern to measure, such as USBC*_D*; repeat for more")
 	cmd.Flags().StringVar(&ref, "ref", "", "the net each row's skew is measured against")
+	cmd.Flags().BoolVar(&pair, "pair", false, "also measure each named net's differential-pair partner")
 	cmd.Flags().StringVar(&format, "format", "text", "text|json|csv")
 	cmd.Flags().StringSliceVar(&orderBy, "order-by", nil, "with --format csv, sort by these columns (prefix - to reverse)")
 	outFileFlag(cmd, &outPath)
@@ -115,8 +119,14 @@ func lengthsCmd() *cobra.Command {
 // writeLengthsText writes one line per net, then a line for each pattern that matched nothing.
 func writeLengthsText(w io.Writer, resp *webapi.MeasureNetLengthsResponse) error {
 	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(tw, "NET\tLENGTH\tVIAS\tTHROUGH\tCHAIN LENGTH\tCHAIN VIAS\tSKEW\tDELAY\tLAYERS")
+	fmt.Fprintln(tw, "NET\tLENGTH\tVIAS\tBARREL\tTHROUGH\tCHAIN LENGTH\tCHAIN VIAS\tCHAIN BARREL\tSKEW\tDELAY\tLAYERS")
 	mm := func(v float64) string { return strconv.FormatFloat(v, 'f', 3, 64) + " mm" }
+	barrel := func(v *float64) string {
+		if v == nil {
+			return "unknown"
+		}
+		return mm(*v)
+	}
 	for _, r := range resp.GetRows() {
 		skew, delay := "", ""
 		if r.SkewMm != nil {
@@ -129,8 +139,8 @@ func writeLengthsText(w io.Writer, resp *webapi.MeasureNetLengthsResponse) error
 		for _, l := range r.GetLayers() {
 			layers = append(layers, l.GetLayer()+" "+mm(l.GetLengthMm()))
 		}
-		fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%d\t%s\t%s\t%s\n", r.GetNet(), mm(r.GetLengthMm()), r.GetVias(),
-			strings.Join(r.GetThrough(), ", "), mm(r.GetChainLengthMm()), r.GetChainVias(), skew, delay, strings.Join(layers, ", "))
+		fmt.Fprintf(tw, "%s\t%s\t%d\t%s\t%s\t%s\t%d\t%s\t%s\t%s\t%s\n", r.GetNet(), mm(r.GetLengthMm()), r.GetVias(), barrel(r.BarrelMm),
+			strings.Join(r.GetThrough(), ", "), mm(r.GetChainLengthMm()), r.GetChainVias(), barrel(r.ChainBarrelMm), skew, delay, strings.Join(layers, ", "))
 	}
 	if err := tw.Flush(); err != nil {
 		return err
@@ -138,10 +148,13 @@ func writeLengthsText(w io.Writer, resp *webapi.MeasureNetLengthsResponse) error
 	for _, p := range resp.GetUnmatched() {
 		fmt.Fprintf(w, "\n%s names no net.", p)
 	}
+	for _, n := range resp.GetUnpaired() {
+		fmt.Fprintf(w, "\n%s has no differential partner.", n)
+	}
 	if resp.GetReferenceMissing() {
 		fmt.Fprint(w, "\n--ref names no measured net, so no row has a skew.")
 	}
-	if len(resp.GetUnmatched()) > 0 || resp.GetReferenceMissing() {
+	if len(resp.GetUnmatched()) > 0 || len(resp.GetUnpaired()) > 0 || resp.GetReferenceMissing() {
 		fmt.Fprintln(w)
 	}
 	return nil

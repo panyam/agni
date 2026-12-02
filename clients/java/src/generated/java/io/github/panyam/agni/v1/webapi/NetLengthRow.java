@@ -354,6 +354,60 @@ private static final long serialVersionUID = 0L;
     return delayPs_;
   }
 
+  public static final int BARREL_MM_FIELD_NUMBER = 11;
+  private double barrelMm_ = 0D;
+  /**
+   * <pre>
+   * barrel_mm adds the barrels of the net's vias, each from the middle of its from-layer's copper to
+   * the middle of its to-layer's copper through the stack's thicknesses (agni issue 2061).
+   * chain_barrel_mm adds the barrels of every via along chain. length_mm and chain_length_mm leave
+   * the barrels out, as KiCad's length tuner does. Each is unset when a via's span is unknown, because
+   * the stack lacks a thickness in it or does not name the via's layers. A net with no via has 0.
+   * </pre>
+   *
+   * <code>optional double barrel_mm = 11 [json_name = "barrelMm"];</code>
+   * @return Whether the barrelMm field is set.
+   */
+  @java.lang.Override
+  public boolean hasBarrelMm() {
+    return ((bitField0_ & 0x00000004) != 0);
+  }
+  /**
+   * <pre>
+   * barrel_mm adds the barrels of the net's vias, each from the middle of its from-layer's copper to
+   * the middle of its to-layer's copper through the stack's thicknesses (agni issue 2061).
+   * chain_barrel_mm adds the barrels of every via along chain. length_mm and chain_length_mm leave
+   * the barrels out, as KiCad's length tuner does. Each is unset when a via's span is unknown, because
+   * the stack lacks a thickness in it or does not name the via's layers. A net with no via has 0.
+   * </pre>
+   *
+   * <code>optional double barrel_mm = 11 [json_name = "barrelMm"];</code>
+   * @return The barrelMm.
+   */
+  @java.lang.Override
+  public double getBarrelMm() {
+    return barrelMm_;
+  }
+
+  public static final int CHAIN_BARREL_MM_FIELD_NUMBER = 12;
+  private double chainBarrelMm_ = 0D;
+  /**
+   * <code>optional double chain_barrel_mm = 12 [json_name = "chainBarrelMm"];</code>
+   * @return Whether the chainBarrelMm field is set.
+   */
+  @java.lang.Override
+  public boolean hasChainBarrelMm() {
+    return ((bitField0_ & 0x00000008) != 0);
+  }
+  /**
+   * <code>optional double chain_barrel_mm = 12 [json_name = "chainBarrelMm"];</code>
+   * @return The chainBarrelMm.
+   */
+  @java.lang.Override
+  public double getChainBarrelMm() {
+    return chainBarrelMm_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -397,6 +451,12 @@ private static final long serialVersionUID = 0L;
     }
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeDouble(10, delayPs_);
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      output.writeDouble(11, barrelMm_);
+    }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      output.writeDouble(12, chainBarrelMm_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -454,6 +514,14 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeDoubleSize(10, delayPs_);
     }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeDoubleSize(11, barrelMm_);
+    }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeDoubleSize(12, chainBarrelMm_);
+    }
     return size;
   }
   @java.lang.Override
@@ -508,6 +576,18 @@ private static final long serialVersionUID = 0L;
           != java.lang.Double.doubleToLongBits(
               other.getDelayPs())) return false;
     }
+    if (hasBarrelMm() != other.hasBarrelMm()) return false;
+    if (hasBarrelMm()) {
+      if (java.lang.Double.doubleToLongBits(getBarrelMm())
+          != java.lang.Double.doubleToLongBits(
+              other.getBarrelMm())) return false;
+    }
+    if (hasChainBarrelMm() != other.hasChainBarrelMm()) return false;
+    if (hasChainBarrelMm()) {
+      if (java.lang.Double.doubleToLongBits(getChainBarrelMm())
+          != java.lang.Double.doubleToLongBits(
+              other.getChainBarrelMm())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -552,6 +632,16 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + DELAY_PS_FIELD_NUMBER;
       hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
           java.lang.Double.doubleToLongBits(getDelayPs()));
+    }
+    if (hasBarrelMm()) {
+      hash = (37 * hash) + BARREL_MM_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+          java.lang.Double.doubleToLongBits(getBarrelMm()));
+    }
+    if (hasChainBarrelMm()) {
+      hash = (37 * hash) + CHAIN_BARREL_MM_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+          java.lang.Double.doubleToLongBits(getChainBarrelMm()));
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -707,6 +797,8 @@ private static final long serialVersionUID = 0L;
       chainVias_ = 0;
       skewMm_ = 0D;
       delayPs_ = 0D;
+      barrelMm_ = 0D;
+      chainBarrelMm_ = 0D;
       return this;
     }
 
@@ -784,6 +876,14 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000200) != 0)) {
         result.delayPs_ = delayPs_;
         to_bitField0_ |= 0x00000002;
+      }
+      if (((from_bitField0_ & 0x00000400) != 0)) {
+        result.barrelMm_ = barrelMm_;
+        to_bitField0_ |= 0x00000004;
+      }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        result.chainBarrelMm_ = chainBarrelMm_;
+        to_bitField0_ |= 0x00000008;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -869,6 +969,12 @@ private static final long serialVersionUID = 0L;
       if (other.hasDelayPs()) {
         setDelayPs(other.getDelayPs());
       }
+      if (other.hasBarrelMm()) {
+        setBarrelMm(other.getBarrelMm());
+      }
+      if (other.hasChainBarrelMm()) {
+        setChainBarrelMm(other.getChainBarrelMm());
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -951,6 +1057,16 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000200;
               break;
             } // case 81
+            case 89: {
+              barrelMm_ = input.readDouble();
+              bitField0_ |= 0x00000400;
+              break;
+            } // case 89
+            case 97: {
+              chainBarrelMm_ = input.readDouble();
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 97
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1853,6 +1969,118 @@ private static final long serialVersionUID = 0L;
     public Builder clearDelayPs() {
       bitField0_ = (bitField0_ & ~0x00000200);
       delayPs_ = 0D;
+      onChanged();
+      return this;
+    }
+
+    private double barrelMm_ ;
+    /**
+     * <pre>
+     * barrel_mm adds the barrels of the net's vias, each from the middle of its from-layer's copper to
+     * the middle of its to-layer's copper through the stack's thicknesses (agni issue 2061).
+     * chain_barrel_mm adds the barrels of every via along chain. length_mm and chain_length_mm leave
+     * the barrels out, as KiCad's length tuner does. Each is unset when a via's span is unknown, because
+     * the stack lacks a thickness in it or does not name the via's layers. A net with no via has 0.
+     * </pre>
+     *
+     * <code>optional double barrel_mm = 11 [json_name = "barrelMm"];</code>
+     * @return Whether the barrelMm field is set.
+     */
+    @java.lang.Override
+    public boolean hasBarrelMm() {
+      return ((bitField0_ & 0x00000400) != 0);
+    }
+    /**
+     * <pre>
+     * barrel_mm adds the barrels of the net's vias, each from the middle of its from-layer's copper to
+     * the middle of its to-layer's copper through the stack's thicknesses (agni issue 2061).
+     * chain_barrel_mm adds the barrels of every via along chain. length_mm and chain_length_mm leave
+     * the barrels out, as KiCad's length tuner does. Each is unset when a via's span is unknown, because
+     * the stack lacks a thickness in it or does not name the via's layers. A net with no via has 0.
+     * </pre>
+     *
+     * <code>optional double barrel_mm = 11 [json_name = "barrelMm"];</code>
+     * @return The barrelMm.
+     */
+    @java.lang.Override
+    public double getBarrelMm() {
+      return barrelMm_;
+    }
+    /**
+     * <pre>
+     * barrel_mm adds the barrels of the net's vias, each from the middle of its from-layer's copper to
+     * the middle of its to-layer's copper through the stack's thicknesses (agni issue 2061).
+     * chain_barrel_mm adds the barrels of every via along chain. length_mm and chain_length_mm leave
+     * the barrels out, as KiCad's length tuner does. Each is unset when a via's span is unknown, because
+     * the stack lacks a thickness in it or does not name the via's layers. A net with no via has 0.
+     * </pre>
+     *
+     * <code>optional double barrel_mm = 11 [json_name = "barrelMm"];</code>
+     * @param value The barrelMm to set.
+     * @return This builder for chaining.
+     */
+    public Builder setBarrelMm(double value) {
+
+      barrelMm_ = value;
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * barrel_mm adds the barrels of the net's vias, each from the middle of its from-layer's copper to
+     * the middle of its to-layer's copper through the stack's thicknesses (agni issue 2061).
+     * chain_barrel_mm adds the barrels of every via along chain. length_mm and chain_length_mm leave
+     * the barrels out, as KiCad's length tuner does. Each is unset when a via's span is unknown, because
+     * the stack lacks a thickness in it or does not name the via's layers. A net with no via has 0.
+     * </pre>
+     *
+     * <code>optional double barrel_mm = 11 [json_name = "barrelMm"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearBarrelMm() {
+      bitField0_ = (bitField0_ & ~0x00000400);
+      barrelMm_ = 0D;
+      onChanged();
+      return this;
+    }
+
+    private double chainBarrelMm_ ;
+    /**
+     * <code>optional double chain_barrel_mm = 12 [json_name = "chainBarrelMm"];</code>
+     * @return Whether the chainBarrelMm field is set.
+     */
+    @java.lang.Override
+    public boolean hasChainBarrelMm() {
+      return ((bitField0_ & 0x00000800) != 0);
+    }
+    /**
+     * <code>optional double chain_barrel_mm = 12 [json_name = "chainBarrelMm"];</code>
+     * @return The chainBarrelMm.
+     */
+    @java.lang.Override
+    public double getChainBarrelMm() {
+      return chainBarrelMm_;
+    }
+    /**
+     * <code>optional double chain_barrel_mm = 12 [json_name = "chainBarrelMm"];</code>
+     * @param value The chainBarrelMm to set.
+     * @return This builder for chaining.
+     */
+    public Builder setChainBarrelMm(double value) {
+
+      chainBarrelMm_ = value;
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>optional double chain_barrel_mm = 12 [json_name = "chainBarrelMm"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearChainBarrelMm() {
+      bitField0_ = (bitField0_ & ~0x00000800);
+      chainBarrelMm_ = 0D;
       onChanged();
       return this;
     }
