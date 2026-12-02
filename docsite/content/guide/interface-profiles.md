@@ -304,8 +304,8 @@ role as missing. [Extending and embedding the engine](../../build/extending/) co
 
 `--profile-path` takes a directory of these YAML files, and three surfaces accept it:
 `agni check`, `agni review`, and `agni serve`, where the composed profiles reach the web check
-panel too. The interface-coverage matrix in the viewer is the exception. It projects the
-built-in profiles only, so an overlay profile's findings appear while its coverage row does not.
+panel and the viewer's interface-coverage matrix too. An overlay profile gets a coverage row
+alongside its findings (agni issue 838).
 
 ## What the tooling tells you when the declaration is wrong
 
