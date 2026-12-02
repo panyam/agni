@@ -88,6 +88,48 @@ func TestAReadOffTheHostFilesystemIsNotFingerprinted(t *testing.T) {
 	}
 }
 
+// A server reads off its own filesystem, and asks for host names to be fingerprinted so a restart
+// restores what it read (agni issue 2045). The browser's check still refuses such a fingerprint.
+func TestAHostThatAsksFingerprintsItsOwnFiles(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "a.txt")
+	if err := os.WriteFile(p, []byte("a"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rec := NewTouched()
+	if _, err := (&Loader{Touched: rec}).ReadFile(p); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := (&Loader{Touched: rec}).Open(filepath.Join(dir, "missing.kicad_pcb")); err == nil {
+		t.Fatal("the fixture has no sidecar")
+	}
+	fp, ok := rec.FingerprintHost()
+	if !ok {
+		t.Fatal("FingerprintHost refused a read off the host filesystem")
+	}
+	if got, ok := CheckHostFingerprint(nil, fp); !ok || got.Len() != 2 {
+		t.Fatalf("CheckHostFingerprint over the unchanged files = %v, %v; want a match recording both names", got, ok)
+	}
+	if _, ok := CheckFingerprint(fstest.MapFS{"a.txt": {Data: []byte("a")}}, fp); ok {
+		t.Fatal("CheckFingerprint matched a host fingerprint against an FS")
+	}
+	if err := os.WriteFile(filepath.Join(dir, "missing.kicad_pcb"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := CheckHostFingerprint(nil, fp); ok {
+		t.Fatal("CheckHostFingerprint matched after a missing sidecar appeared")
+	}
+	if err := os.Remove(filepath.Join(dir, "missing.kicad_pcb")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte("b"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := CheckHostFingerprint(nil, fp); ok {
+		t.Fatal("CheckHostFingerprint matched after the file was edited")
+	}
+}
+
 func TestAFingerprintThatDoesNotDecodeIsAMiss(t *testing.T) {
 	_, copied := fingerprinted(t)
 	for _, fp := range []string{"", "not json", `{"v":0,"names":[{"n":"a.txt"}]}`, `{"v":1,"names":[]}`} {

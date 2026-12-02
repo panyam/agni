@@ -1358,6 +1358,40 @@ again when the outer one changes. A tar inside gzip, bzip2, xz or zstd can only 
 front, and so can a solid `.7z`, so reading one member decodes it all. The decoded members are held
 for the reads that follow, at most 256 MB across the server, and let go a minute after the last one.
 
+## Keeping prepared answers in a store
+
+Say a server restarts, or a second replica starts beside it. Each one reads every design again, and
+the first person to open a design waits while its board is parsed and packed.
+`serve --answers-store <url>` keeps those answers past the process (agni issue 2045). It takes a
+`file://` URL naming a folder, created if absent, or a bucket, `s3://<bucket>/<prefix>`,
+`gs://<bucket>/<prefix>` or `azblob://<account>/<container>/<prefix>`. A bucket signs in as
+`--uploads` does, and `--s3-endpoint`, `--gcs-endpoint` and `--azblob-endpoint` point it at another
+host. In a `--config` file the key is `answers_store`, and the Helm chart passes it the same way,
+as `serve: {answers_store: s3://<bucket>/answers}`.
+
+```bash
+agni serve --store file:///srv/agni/meta --uploads file:///srv/agni/files \
+  --answers-store file:///srv/agni/answers
+```
+
+The store keeps a design's parse and derived design, its drawings, its board, and the board's
+packed rows, layers and keys. Each entry records the content of every file its read touched. A
+server restores an entry only when those files read the same now, so an edited design is read
+again. An entry names its files by their paths on the server. A replica restores it when it mounts
+the same folders at the same paths, and builds its own otherwise. Each entry is also keyed by the
+build that wrote it, so a new release builds its own answers and never reads an older release's. A
+plain `go build` from a dirty tree names no build and keeps nothing in the store, and `make agni`
+stamps one.
+
+With the flag set, a design written to `--store` is prepared in the background. An upload, a link,
+an import, a sync and an added design all count. The server ingests the design with its board and
+packs the board, one design at a time, so the cache and the store hold its answers before anyone
+opens it. The write answers before the preparing starts. A failed preparation is logged, and the
+write stands. A design in a mounted folder is stored when someone first opens it.
+
+The compressed bytes a server sends for a board's layers stay in memory. A restored server
+compresses each layer again the first time someone asks for it.
+
 ## Where a server's memory goes
 
 `--pprof localhost:6060` serves Go's runtime profiles on a listener of its own. On a pod, forward
