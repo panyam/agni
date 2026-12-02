@@ -1,7 +1,7 @@
 // The public demo exercise's report logic (web/browser/exercise-report.ts), tested here because
 // the unit run reads src/ and its config is held identical to the workbench's (hack/fixture_copies.txt).
 import { describe, expect, it } from "vitest";
-import { bootTimeline, breakdownDetail, checksBreakdown, classify, exitCode, leaks, loadDetail, loadSplit, markersFrom, median, openDetail, pendingFiles, slowestFetch, stageMs, sumSplits, table, waitedOn, type Row } from "../browser/exercise-report.js";
+import { bootTimeline, breakdownDetail, checksBreakdown, classify, exitCode, leaks, loadDetail, loadSplit, markersFrom, median, openDetail, pendingFiles, slowestFetch, stageMs, sumSplits, judgeTimed, couldNotRun, LOAD_CAP, table, waitedOn, type Row } from "../browser/exercise-report.js";
 
 const row = (status: Row["status"]): Row => ({ step: "s", design: "d", status, detail: "" });
 
@@ -244,5 +244,35 @@ describe("stageMs", () => {
   it("is undefined for another rpc or a stage no line names", () => {
     expect(stageMs([ingest], "GetSheet", "read.board")).toBeUndefined();
     expect(stageMs([ingest], "Ingest", "read.params")).toBeUndefined();
+  });
+});
+
+// A timed step run while the machine was busy is not judged, so a loaded run reports no failures
+// that are only noise (agni issue 2053).
+describe("judgeTimed", () => {
+  it("judges a step whose every run stayed under the cap", () => {
+    expect(judgeTimed(400, 500, [2.1, 4.9]).status).toBe("ok");
+    expect(judgeTimed(600, 500, [2.1, 4.9]).status).toBe("fail");
+  });
+  it("does not judge a step any of whose runs went over the cap, pass or fail", () => {
+    expect(judgeTimed(600, 500, [2.1, 14.3])).toEqual({ status: "not judged", note: `not judged: load 14.3 over ${LOAD_CAP}` });
+    expect(judgeTimed(400, 500, [7]).status).toBe("not judged");
+  });
+  it("takes another cap", () => {
+    expect(judgeTimed(600, 500, [7], 8).status).toBe("fail");
+  });
+});
+
+describe("couldNotRun", () => {
+  const row = (status: Row["status"], ms?: number): Row => ({ step: "s", design: "d", status, ms, detail: "" });
+  it("says why when every timed step went unjudged", () => {
+    expect(couldNotRun([row("not judged", 900), row("not judged", 80), row("not available")])).toMatch(/^could not run: /);
+  });
+  it("is empty when any timed step was judged, or none was timed", () => {
+    expect(couldNotRun([row("not judged", 900), row("ok", 80)])).toBe("");
+    expect(couldNotRun([row("not available")])).toBe("");
+  });
+  it("never fails a run", () => {
+    expect(exitCode([row("not judged", 900), row("not available")])).toBe(0);
   });
 });

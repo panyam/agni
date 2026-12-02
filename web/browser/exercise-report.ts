@@ -6,8 +6,9 @@
 
 // A step that ran is "ok" or "fail". A step with nothing to run against yet is "not available" and
 // names the ticket that adds it. It is never a failure. So the exercise runs before the mission is
-// done, and says which steps are missing rather than skipping them.
-export type Status = "ok" | "fail" | "not available";
+// done, and says which steps are missing rather than skipping them. A timed step that ran while the
+// machine was busy is "not judged" (judgeTimed), and is never a failure either.
+export type Status = "ok" | "fail" | "not available" | "not judged";
 
 export interface Row {
   step: string;
@@ -21,6 +22,35 @@ export interface Row {
 // exitCode is non-zero only when a step that exists failed.
 export function exitCode(rows: readonly Row[]): number {
   return rows.some((r) => r.status === "fail") ? 1 : 0;
+}
+
+// LOAD_CAP is the one-minute load average above which a timed step is not judged (agni issue 2053).
+// Other work on the machine slows every step at once: runs at load 14 and 22 read about three times
+// their idle times, finds included, while runs under 6 matched each other.
+export const LOAD_CAP = 6;
+
+// loadNote says why a step is not judged when a run of it saw the load past cap, and is "" when every
+// run stayed under. loads are the one-minute load averages read before and after each run.
+export function loadNote(loads: readonly number[], cap: number = LOAD_CAP): string {
+  const peak = loads.length ? Math.max(...loads) : 0;
+  return peak > cap ? `not judged: load ${peak.toFixed(1)} over ${cap}` : "";
+}
+
+// judgeTimed decides a timed step's status. A step that took ms against target passes or fails,
+// unless loadNote says the machine was busy, and then it is "not judged".
+export function judgeTimed(ms: number, target: number, loads: readonly number[], cap: number = LOAD_CAP): { status: Status; note: string } {
+  const note = loadNote(loads, cap);
+  if (note) return { status: "not judged", note };
+  return { status: ms > target ? "fail" : "ok", note: "" };
+}
+
+// couldNotRun names why a run judged none of its timed steps, or is "" when it judged any. A run
+// whose every timed step went unjudged says so rather than reporting their times, so a mission log
+// reads "could not run: load" (agni issue 2053).
+export function couldNotRun(rows: readonly Row[]): string {
+  const timed = rows.filter((r) => r.ms !== undefined && r.status !== "not available");
+  if (timed.length === 0 || timed.some((r) => r.status !== "not judged")) return "";
+  return `could not run: every timed step ran over load ${LOAD_CAP}; rerun on an idle machine or with WAIT_IDLE=1`;
 }
 
 // waitedOn decides a step's status when the step may be waiting on the ticket that builds it. A walk

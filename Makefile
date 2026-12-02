@@ -734,7 +734,7 @@ exercise-board-open: WALK_DESIGN ?= jetson
 exercise-board-open: ui wasm agni $(if $(filter jetson,$(WALK_DESIGN)),samples-oracle)
 	$(if $(filter jetson,$(WALK_DESIGN)),$(MAKE) -C examples/jetson-project board)
 	mkdir -p $(EXERCISE_OUT)
-	cd web && WALK_DESIGN=$(WALK_DESIGN) RUNS=$(RUNS) HEADED=$(HEADED) SLOWMO=0 EXERCISE_OUT=$(EXERCISE_OUT) pnpm exec vitest run -c vitest.browser.config.ts browser/board-open.spec.ts; \
+	cd web && WALK_DESIGN=$(WALK_DESIGN) RUNS=$(RUNS) HEADED=$(HEADED) SLOWMO=0 WAIT_IDLE=$(WAIT_IDLE) EXERCISE_OUT=$(EXERCISE_OUT) pnpm exec vitest run -c vitest.browser.config.ts browser/board-open.spec.ts; \
 		status=$$?; cat $(EXERCISE_OUT)/board-open.md 2>/dev/null; exit $$status
 
 # The board analysis mission's exercise (#2032, agni issue 2034). On Jetson's board it times the open
@@ -742,15 +742,17 @@ exercise-board-open: ui wasm agni $(if $(filter jetson,$(WALK_DESIGN)),samples-o
 # (agni issue 2040), then finds a part, a net and a pattern in the find box (agni issue 2035), and
 # lists the measure steps that wait on their tickets. It prints the table and writes it to
 # $(EXERCISE_OUT)/board-analysis.md. Run it headed (the default) on an idle machine.
+# A timed step run over load 6 reads "not judged" rather than pass or fail (agni issue 2053), and
+# WAIT_IDLE=1 waits for the load to fall before each run.
 #   make exercise-board-analysis
-#   make exercise-board-analysis RUNS=5
+#   make exercise-board-analysis RUNS=5 WAIT_IDLE=1
 exercise-board-analysis: HEADED ?= 1
 exercise-board-analysis: RUNS ?= 3
 exercise-board-analysis: WALK_DESIGN ?= jetson
 exercise-board-analysis: ui wasm agni $(if $(filter jetson,$(WALK_DESIGN)),samples-oracle)
 	$(if $(filter jetson,$(WALK_DESIGN)),$(MAKE) -C examples/jetson-project board)
 	mkdir -p $(EXERCISE_OUT)
-	cd web && WALK_DESIGN=$(WALK_DESIGN) RUNS=$(RUNS) HEADED=$(HEADED) SLOWMO=0 EXERCISE_OUT=$(EXERCISE_OUT) pnpm exec vitest run -c vitest.browser.config.ts browser/board-analysis.spec.ts; \
+	cd web && WALK_DESIGN=$(WALK_DESIGN) RUNS=$(RUNS) HEADED=$(HEADED) SLOWMO=0 WAIT_IDLE=$(WAIT_IDLE) EXERCISE_OUT=$(EXERCISE_OUT) pnpm exec vitest run -c vitest.browser.config.ts browser/board-analysis.spec.ts; \
 		status=$$?; cat $(EXERCISE_OUT)/board-analysis.md 2>/dev/null; exit $$status
 
 # The ask-over-MCP mission's exercise (#909, agni issue 1121): the mission's five questions asked of

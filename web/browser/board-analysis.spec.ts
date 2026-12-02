@@ -20,8 +20,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { loadavg } from "node:os";
 import { join } from "node:path";
 import { launch } from "./browser.js";
-import { designs, freshPage, serve, timed, type DesignName, type Open } from "./boardopen.js";
-import { exitCode, median, openDetail, stageMs, table, waitedOn, type Row } from "./exercise-report.js";
+import { designs, freshPage, serve, timed, waitIdle, type DesignName, type Open } from "./boardopen.js";
+import { couldNotRun, exitCode, judgeTimed, loadNote, median, openDetail, stageMs, table, waitedOn, type Row } from "./exercise-report.js";
 
 const chosen = (process.env.WALK_DESIGN ?? "cut") as DesignName;
 if (!(chosen in designs)) throw new Error(`WALK_DESIGN=${chosen} names no design; use one of ${Object.keys(designs).join(", ")}`);
@@ -104,6 +104,7 @@ async function timedOpen(page: Page, kind: OpenKind, navigate: () => Promise<unk
 const lit = (page: Page) => page.evaluate(() => (document.querySelector("[data-highlight]") as HTMLElement | null)?.dataset.highlight ?? "");
 
 interface Found {
+  loads: number[];
   listMs: number;
   goMs: number;
   count: number;
@@ -114,6 +115,8 @@ interface Found {
 // findOnce types a query into the find box and goes to it. It times the first keystroke to the list
 // and Enter to the page lighting every subject in want.
 async function findOnce(page: Page, query: string, want: (shown: string[]) => string[], atLeast = 1): Promise<Found> {
+  await waitIdle();
+  const loadBefore = loadavg()[0];
   await page.keyboard.press("Escape");
   await page.locator("#view, #svg-view").first().click({ position: { x: 5, y: 5 } });
   await page.keyboard.press("/");
@@ -140,16 +143,18 @@ async function findOnce(page: Page, query: string, want: (shown: string[]) => st
     ok = false;
   }
   const goMs = Date.now() - t1;
-  return { listMs, goMs, count, ok, detail: ok ? `${count} listed; lit ${subjects.length}` : `${count} listed; the page did not light ${subjects.join(", ")}` };
+  return { loads: [loadBefore, loadavg()[0]], listMs, goMs, count, ok, detail: ok ? `${count} listed; lit ${subjects.length}` : `${count} listed; the page did not light ${subjects.join(", ")}` };
 }
 
 function findRow(step: string, f: Found): Row {
-  const slow = judged && (f.listMs > LIST_MS || f.goMs > GO_MS);
-  const judge = judged ? `targets ${LIST_MS} ms to the list and ${GO_MS} ms to lit; ` : "not judged on the cut; ";
+  const busy = loadNote(f.loads);
+  const slow = f.listMs > LIST_MS || f.goMs > GO_MS;
+  const judge = !judged ? "not judged on the cut; " : busy ? `${busy}; ` : `targets ${LIST_MS} ms to the list and ${GO_MS} ms to lit; `;
   return {
     step,
     design: chosen,
-    status: !f.ok || slow ? "fail" : "ok",
+    // A find that lit nothing fails however busy the machine was. Only its times go unjudged.
+    status: !f.ok ? "fail" : !judged ? "ok" : busy ? "not judged" : slow ? "fail" : "ok",
     ms: f.listMs + f.goMs,
     detail: `${judge}list ${f.listMs} ms, lit ${f.goMs} ms; ${f.detail}`,
   };
@@ -194,12 +199,13 @@ it(
       const ms = median(opens.map((o) => o.ms));
       const nearest = [...opens].sort((x, y) => Math.abs(x.ms - ms) - Math.abs(y.ms - ms))[0];
       const all = opens.length > 1 ? `median of ${opens.map((o) => `${(o.ms / 1000).toFixed(2)} s`).join(", ")}; ` : "";
-      const judge = judged ? `target ${(openTarget(k) / 1000).toFixed(1)} s; ` : "not judged on the cut; ";
+      const verdict = judgeTimed(ms, openTarget(k), opens.flatMap((o) => o.loads));
+      const judge = !judged ? "not judged on the cut; " : verdict.note ? `${verdict.note}; ` : `target ${(openTarget(k) / 1000).toFixed(1)} s; `;
       const extra = nearest.extra ? `; ${nearest.extra}` : "";
       return {
         step: `open, ${k}`,
         design: chosen,
-        status: judged && ms > openTarget(k) ? "fail" : "ok",
+        status: judged ? verdict.status : "ok",
         ms,
         detail: `${judge}${all}${openDetail(nearest.lines, nearest.drawnMs)}${extra}; load average ${load}`,
       };
@@ -226,6 +232,7 @@ it(
     expect(openRows.filter((r) => r.detail.includes("no timed requests")).map((r) => r.step)).toEqual([]);
     expect(openRows.filter((r) => r.step.includes("wasm, cold") && !r.detail.includes("agni.wasm fetched")).map((r) => r.step)).toEqual([]);
     expect(rows).toHaveLength(3);
+    expect(couldNotRun(all)).toBe("");
     expect(exitCode(all)).toBe(0);
   },
   1_800_000,
