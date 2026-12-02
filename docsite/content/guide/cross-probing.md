@@ -16,8 +16,13 @@ anywhere. **Checks** and **Review** stand on the rail down the right edge, besid
 opens.
 
 To jump to a part, a net or a pin by name, press **Find** under the canvas's bar, or press **/**.
-Type part of the name, and Enter goes to the first match. A pattern such as `RGMII*TXD*` lights every
-match. The box folds back into its button once you leave it empty.
+Type part of the name, and Enter goes to the first match. Its letters in order find it too, so
+`usbc4dp` finds `/USB Hub/USBC4_D+`, and a `p` or an `n` stands for a pair's `+` or `-`. A match at
+the start of a name, or of a net's last segment, lists first.
+
+A pattern such as `RGMII*TXD*` lights every match on the sheet on show. If that sheet draws none, the
+canvas opens the first sheet that does. The box then says how many matches lie on other sheets, and
+the canvas's sheet steps go to them. The box folds back into its button once you leave it empty.
 
 A click on a part, a pin or a net in either view selects it in both. The other view opens a sheet
 that draws it and centres on it. A view whose link is `off` lights the selection where it is and

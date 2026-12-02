@@ -60,4 +60,33 @@ describe("the find box", () => {
       expect(await lit(page)).not.toContain(JSON.stringify(NET));
     });
   }, 90_000);
+
+  it("finds a net by its letters with gaps (agni issue 2052)", async () => {
+    await withPage(browser, async (page) => {
+      await openBoard(page);
+      await page.locator("#svg-view").click({ position: { x: 5, y: 5 } });
+      await page.keyboard.press("/");
+      await page.keyboard.type("ftdi3v3");
+      await page.waitForSelector(".find-row", { timeout: 30_000 });
+      expect(await page.locator(".find-row .find-label").first().innerText()).toBe(NET);
+    });
+  }, 90_000);
+
+  it("opens a sheet that draws a pattern's matches, and counts the rest (agni issue 2052)", async () => {
+    await withPage(browser, async (page) => {
+      await page.goto(`${base()}/mounts/probe/boards/jetson-cut/view?mode=svg`, { waitUntil: "networkidle" });
+      await page.waitForSelector("#svg-view svg", { timeout: 30_000 });
+      expect(new URL(page.url()).searchParams.get("sheet")).toBeNull();
+      await page.locator("#svg-view").click({ position: { x: 5, y: 5 } });
+      await page.keyboard.press("/");
+      await page.keyboard.type("*GND*");
+      await page.waitForSelector(".find-row", { timeout: 30_000 });
+      expect(await page.locator(".find-box").getAttribute("data-find-count")).toBe("3");
+      await page.keyboard.press("Enter");
+      await page.waitForSelector(".find-box[data-find-lit]", { timeout: 30_000 });
+      expect(await page.locator(".find-box").getAttribute("data-find-lit")).toBe("1/2/1");
+      expect(await page.locator(".find-count").innerText()).toBe("1 lit here, 2 on 1 other sheet");
+      await page.waitForFunction(() => new URLSearchParams(location.search).get("sheet") === "/USB Debug, PD", undefined, { timeout: 30_000 });
+    });
+  }, 90_000);
 });

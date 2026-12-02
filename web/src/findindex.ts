@@ -2,10 +2,10 @@
 // issue 2035). It searches the inventory Properties reads once per open, so a keystroke asks the engine
 // nothing and answers the same on a schematic sheet and on the board.
 //
-// A query matches case-insensitively. Without a wildcard it matches anywhere in a name, so "usbc4"
-// finds "/USB Hub/USBC4_D+". With * or ? it is a pattern over the whole name, so "*USBC*_D*" finds
-// each USB-C pair and "U1" alone does not match "U12". matches is the one function that decides, so
-// a later matching rule replaces it and nothing else.
+// A query matches case-insensitively. Without a wildcard it matches a name that holds it, and then a
+// name that holds its letters in order with gaps (agni issue 2052). So "usbc4" and "usbc4dp" both
+// find "/USB Hub/USBC4_D+". With * or ? it is a pattern over the whole name, so "*USBC*_D*" finds
+// each USB-C pair and "U1" alone does not match "U12". scorer is the one function that decides.
 
 import type { Inventory } from "./properties.js";
 import type { Selection } from "./selection.js";
@@ -57,41 +57,132 @@ export function isPattern(query: string): boolean {
   return /[*?]/.test(query);
 }
 
-// matcher turns a query into a test on a name, and null for an empty query.
-export function matcher(query: string): ((text: string) => boolean) | null {
+// GAP_RANK is the rank of a match by letters in order with gaps. A lower rank comes first.
+const GAP_RANK = 5;
+
+// GAP_MIN is the fewest letters a query needs before it matches with gaps. A shorter query, such as
+// "u1", would match most of a board's names.
+const GAP_MIN = 3;
+
+// SEPARATORS split a name into words. A gap match skips them without counting them as gaps.
+const SEPARATORS = new Set(["/", "_", ".", "-", "+", " ", ",", "(", ")", "[", "]"]);
+
+// score says how well a name matches a query, lower first, and null for no match. A pattern scores 0
+// on a match. A plain query ranks:
+//   0. the whole name;
+//   1. a name that starts with the query;
+//   2. a hierarchical net's last segment that starts with it, so "usbc4" puts "/USB Hub/USBC4_D+" up;
+//   3. the query at the start of a word;
+//   4. the query anywhere;
+//   5. its letters in order with gaps, plus how many letters the gaps skip.
+// In a gap match a query's p matches a name's + and its n a name's -, as a differential pair is
+// written either way. So "usbc4dp" finds "USBC4_D+".
+export function score(query: string, text: string): number | null {
+  return scorer(query)?.(text) ?? null;
+}
+
+// scorer is score with the query read once, for scoring many names. It is null for an empty query.
+export function scorer(query: string): ((text: string) => number | null) | null {
   const q = query.trim().toLowerCase();
   if (!q) return null;
-  if (!isPattern(q)) return (text) => text.toLowerCase().includes(q);
-  const re = new RegExp(`^${q.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`, "s");
-  return (text) => re.test(text.toLowerCase());
+  if (isPattern(q)) {
+    const re = patternOf(q);
+    return (text) => (re.test(text.toLowerCase()) ? 0 : null);
+  }
+  const letters = [...q].filter((c) => !SEPARATORS.has(c) || c === "+" || c === "-");
+  return (text) => {
+    const t = text.toLowerCase();
+    if (t === q) return 0;
+    if (t.startsWith(q)) return 1;
+    if (t.slice(t.lastIndexOf("/") + 1).startsWith(q)) return 2;
+    let at = t.indexOf(q);
+    if (at >= 0) {
+      for (; at >= 0; at = t.indexOf(q, at + 1)) if (SEPARATORS.has(t[at - 1] ?? "/")) return 3;
+      return 4;
+    }
+    const gaps = gapMatch(letters, t);
+    return gaps === null ? null : GAP_RANK + gaps;
+  };
+}
+
+// matcher turns a query into a test on a name, and null for an empty query.
+export function matcher(query: string): ((text: string) => boolean) | null {
+  const s = scorer(query);
+  return s && ((text) => s(text) !== null);
+}
+
+function patternOf(q: string): RegExp {
+  return new RegExp(`^${q.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`, "s");
+}
+
+// gapMatch finds a query's letters in order in a name and returns the fewest letters skipped
+// between the first and the last, or null. Separators in the query are dropped, and separators in
+// the name are skipped for free. Each place the query's first letter appears is tried as a start.
+function gapMatch(q: readonly string[], t: string): number | null {
+  if (q.length < GAP_MIN) return null;
+  let best: number | null = null;
+  for (let start = 0; start < t.length; start++) {
+    if (!same(q[0], t[start])) continue;
+    let gaps = 0;
+    let j = 1;
+    for (let i = start + 1; i < t.length && j < q.length; i++) {
+      if (same(q[j], t[i])) j++;
+      else if (!SEPARATORS.has(t[i])) gaps++;
+    }
+    if (j < q.length) break;
+    if (best === null || gaps < best) best = gaps;
+    if (best === 0) break;
+  }
+  return best;
+}
+
+function same(q: string, t: string): boolean {
+  return q === t || (q === "p" && t === "+") || (q === "n" && t === "-");
 }
 
 const KIND_ORDER: Record<FindKind, number> = { part: 0, net: 1, pin: 2 };
 
-// find matches a query against entries. Each selection appears once, by the first entry that matched
-// it. A plain query ranks a whole-name match first, then a name that starts with the query, then the
-// rest, and within each by kind (parts, nets, pins) and then the shorter name.
+// find matches a query against entries. Each selection appears once, by its entry that scored best.
+// Matches sort by score, then by kind (parts, nets, pins), then the shorter name.
 export function find(entries: readonly FindEntry[], query: string): FindResult {
-  const test = matcher(query);
   const pattern = isPattern(query);
-  if (!test) return { matches: [], pattern };
-  const q = query.trim().toLowerCase();
-  const rank = (e: FindEntry): number => {
-    if (pattern) return 0;
-    const t = e.text.toLowerCase();
-    return t === q ? 0 : t.startsWith(q) ? 1 : 2;
-  };
-  const seen = new Set<string>();
-  const hits: { e: FindEntry; r: number }[] = [];
+  const score = scorer(query);
+  if (!score) return { matches: [], pattern };
+  const best = new Map<string, { e: FindEntry; r: number }>();
   for (const e of entries) {
-    if (!test(e.text)) continue;
+    const r = score(e.text);
+    if (r === null) continue;
     const key = selKey(e.sel);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    hits.push({ e, r: rank(e) });
+    const had = best.get(key);
+    if (!had || r < had.r) best.set(key, { e, r });
   }
+  const hits = [...best.values()];
   hits.sort((a, b) => a.r - b.r || KIND_ORDER[a.e.kind] - KIND_ORDER[b.e.kind] || a.e.text.length - b.e.text.length || a.e.text.localeCompare(b.e.text));
   return { matches: hits.map((h) => h.e), pattern };
+}
+
+// LitCount says where a pattern's matches are drawn: how many on the sheet on show, how many only
+// elsewhere, and on how many other sheets.
+export interface LitCount {
+  here: number;
+  elsewhere: number;
+  sheets: number;
+}
+
+// litCount counts a pattern's matches by where they are drawn. drawnOn holds each match's sheets, as
+// LocateSubjects answers. A match drawn nowhere counts in neither.
+export function litCount(current: string, drawnOn: readonly (readonly string[])[]): LitCount {
+  let here = 0;
+  let elsewhere = 0;
+  const others = new Set<string>();
+  for (const sheets of drawnOn) {
+    if (sheets.includes(current)) here++;
+    else if (sheets.length > 0) {
+      elsewhere++;
+      for (const s of sheets) others.add(s);
+    }
+  }
+  return { here, elsewhere, sheets: others.size };
 }
 
 // membersOfMatches gathers matches into an area's members, for lighting every match of a pattern
