@@ -10,6 +10,33 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.15.5] - 2026-12-02
+
+A find box, net names on the copper, a measuring tool that reads copper, routed net lengths, a stackup table beside the board, board layers served as cacheable GETs, and a Postgres store that signs in with an Entra ID token. Full write-up in [`RELEASES/v0.15.5.md`](RELEASES/v0.15.5.md).
+
+### Added
+
+- A find box for parts, nets and pins as you type (PR 2041).
+- Net names drawn on the copper (PR 2064).
+- The measuring tool reads the track, pad, via or pour under the cursor, on the canvas and in board views (PRs 2055 and 2062).
+- `agni lengths`, the Lengths table source, and `board.length` and `board.via_count` (PR 2060).
+- `<board file>.stackup.csv` fills a board's empty stack values (PR 2063).
+- `?azure_auth=entra` on a `postgres://` store (PR 2069).
+- cap-voltage and dangling-endpoint state a considered set (PR 2042).
+
+### Changed
+
+- A board opens in one `first_layers` answer, and `?layers=on` is gone (PR 2037).
+- A board's geometry and keys are cacheable GETs keyed by content (PRs 2046 and 2050), and sheet views draw from the canvas's chunks (PR 2039).
+- A profile's unknown param key or requirement name fails at load (PR 2042).
+- Planes past 8,000 vertices triangulate in tiles, and KiCad ODB++ slit rings split into holes (PR 2067).
+- Sheets, Checks and Review open from side rails (PR 2064), and `make test` shards `cmd/agni` by cores (PRs 2057 and 2059).
+
+### Fixed
+
+- A wire-end verdict names its sheet (PR 2047).
+- A board's chunks are one design cache entry (PR 2037).
+
 ## [v0.15.4] - 2026-12-01
 
 The release images rebuild on refreshed base digests, and CI moves to ci-actions v0.1.6. The Go code is the same as v0.15.3. Full write-up in [`RELEASES/v0.15.4.md`](RELEASES/v0.15.4.md).
