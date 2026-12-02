@@ -78,4 +78,15 @@ public interface GetBoardLayersRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getLayersBytes(int index);
+
+  /**
+   * <pre>
+   * stack_data adds the board's stack as its file reads, which the Layers panel and the stack view
+   * read (agni issue 2051). GetBoardKeys' stack_keys holds what the schematic adds to it.
+   * </pre>
+   *
+   * <code>bool stack_data = 4 [json_name = "stackData"];</code>
+   * @return The stackData.
+   */
+  boolean getStackData();
 }

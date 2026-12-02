@@ -109,7 +109,7 @@ func TestBoardLayersAndKeysAnswerByKeyOverAGet(t *testing.T) {
 	c := webapiconnect.NewDesignViewServiceClient(srv.Client(), srv.URL, connect.WithHTTPGet())
 	cat := catalog(t, c, snap)
 	names := []string{"(other)", cat.GetBoardLayers()[0].GetName()}
-	layers, err := c.GetBoardLayers(context.Background(), connect.NewRequest(&webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: names}))
+	layers, err := c.GetBoardLayers(context.Background(), connect.NewRequest(&webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: names, StackData: true}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -132,8 +132,9 @@ func TestBoardLayersAndKeysAnswerByKeyOverAGet(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if (keys.Msg.GetBoardStack() != nil) != (rows.Msg.GetBoardStack() != nil) {
-		t.Errorf("the keys answered stack %v, want the stack layers_only answers (%v)", keys.Msg.GetBoardStack() != nil, rows.Msg.GetBoardStack() != nil)
+	if (layers.Msg.GetStackData() != nil) != (rows.Msg.GetBoardStack() != nil) || keys.Msg.GetBoardStack() != nil {
+		t.Errorf("the layers answered stack data %v and the keys a stack %v, want the stack layers_only answers (%v) in the layers alone (agni issue 2051)",
+			layers.Msg.GetStackData() != nil, keys.Msg.GetBoardStack() != nil, rows.Msg.GetBoardStack() != nil)
 	}
 	for name, h := range map[string]string{"layers": layers.Header().Get("Cache-Control"), "keys": keys.Header().Get("Cache-Control")} {
 		if h != "private, max-age=31536000, immutable" {

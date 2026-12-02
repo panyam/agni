@@ -1750,6 +1750,35 @@ pub struct BoardStackView {
     #[prost(double, tag="11")]
     pub total_mm: f64,
 }
+/// BoardStackKeys is what a schematic adds to a board's BoardStackView (agni issue 2051). The view
+/// comes from the board file alone, with every body's part_class empty, every body's color the plain
+/// body colour, and every drill's net as the board names it. bodies holds one BoardBodyKey per
+/// BoardStackView.bodies entry, in the same order, and a client sets each body's part_class and color
+/// from it. drills holds one BoardDrillNets per BoardStackView.drills entry, in the same order. A
+/// client replaces a span's net with its entry's net when that is not empty, and keeps the span's own
+/// otherwise.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BoardStackKeys {
+    #[prost(message, repeated, tag="1")]
+    pub bodies: ::prost::alloc::vec::Vec<BoardBodyKey>,
+    #[prost(message, repeated, tag="2")]
+    pub drills: ::prost::alloc::vec::Vec<BoardDrillNets>,
+}
+/// BoardBodyKey is one body's part_class and color, as BoardPartBody describes them.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BoardBodyKey {
+    #[prost(string, tag="1")]
+    pub part_class: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub color: ::prost::alloc::string::String,
+}
+/// BoardDrillNets is one drill span's nets under the schematic's names, one per hole, as
+/// BoardDrillSpan.net holds them. It is empty when the schematic renames none of the span's nets.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BoardDrillNets {
+    #[prost(string, repeated, tag="1")]
+    pub net: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
 /// BoardLook is the palette of a stack view's board look, which draws the board as it is made (agni
 /// 1653). mask is the opaque solder mask on each outer face. mask_over_copper is outer copper seen
 /// through the mask, such as a track. pad_finish is exposed copper, such as a pad. silk is the

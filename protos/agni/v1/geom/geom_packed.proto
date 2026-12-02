@@ -381,6 +381,30 @@ message BoardStackView {
   double total_mm = 11;
 }
 
+// BoardStackKeys is what a schematic adds to a board's BoardStackView (agni issue 2051). The view
+// comes from the board file alone, with every body's part_class empty, every body's color the plain
+// body colour, and every drill's net as the board names it. bodies holds one BoardBodyKey per
+// BoardStackView.bodies entry, in the same order, and a client sets each body's part_class and color
+// from it. drills holds one BoardDrillNets per BoardStackView.drills entry, in the same order. A
+// client replaces a span's net with its entry's net when that is not empty, and keeps the span's own
+// otherwise.
+message BoardStackKeys {
+  repeated BoardBodyKey bodies = 1;
+  repeated BoardDrillNets drills = 2;
+}
+
+// BoardBodyKey is one body's part_class and color, as BoardPartBody describes them.
+message BoardBodyKey {
+  string part_class = 1;
+  string color = 2;
+}
+
+// BoardDrillNets is one drill span's nets under the schematic's names, one per hole, as
+// BoardDrillSpan.net holds them. It is empty when the schematic renames none of the span's nets.
+message BoardDrillNets {
+  repeated string net = 1;
+}
+
 // BoardLook is the palette of a stack view's board look, which draws the board as it is made (agni
 // 1653). mask is the opaque solder mask on each outer face. mask_over_copper is outer copper seen
 // through the mask, such as a track. pad_finish is exposed copper, such as a pad. silk is the

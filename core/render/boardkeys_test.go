@@ -166,7 +166,86 @@ func TestTheSchematicReachesAPackedBoardThroughItsKeysAlone(t *testing.T) {
 						break
 					}
 				}
+				holdStackSplit(t, c.name, path, b, c.renames, ids)
 			}
 		})
 	}
+}
+
+// holdStackSplit holds the stack's half of the split (agni issue 2051). The board's rows and its
+// stack's board data, packed from the board joined with renames, net ids and part classes, are the
+// bytes of the board as read. Joining the as-read stack with StackKeys gives the joined stack whole.
+func holdStackSplit(t *testing.T, name, path string, b *geom.BoardGeometry, renames map[string]string, ids Option) {
+	t.Helper()
+	classes := WithPartClasses(func(ref string) []string {
+		switch {
+		case strings.HasPrefix(ref, "R"):
+			return []string{"resistor"}
+		case strings.HasPrefix(ref, "C"):
+			return []string{"capacitor"}
+		}
+		return nil
+	})
+	renamed := RenameBoardNets(b, renames)
+	if !bytes.Equal(marshalAll(t, rowsOf(BoardLayers(b))...), marshalAll(t, rowsOf(BoardLayers(renamed, ids, classes))...)) {
+		t.Errorf("%s: the rows differ from the board as read", name)
+	}
+	asRead := BoardStack(b)
+	if asRead == nil {
+		if !strings.Contains(path, "tools/samples") {
+			t.Fatalf("%s: the board states no stack, so this proves nothing", name)
+		}
+		return
+	}
+	before := marshalAll(t, asRead)
+	joined := BoardStack(renamed, ids, classes)
+	if !bytes.Equal(marshalAll(t, stackBoardData(asRead)), marshalAll(t, stackBoardData(joined))) {
+		t.Errorf("%s: the stack's board data differs from the board as read", name)
+	}
+	keys := StackKeys(asRead, renames, ids, classes)
+	if bytes.Equal(marshalAll(t, StackKeys(asRead, nil)), marshalAll(t, keys)) {
+		t.Fatalf("%s: the stack's keys did not change, so this proves nothing", name)
+	}
+	put := JoinStack(asRead, keys)
+	if !bytes.Equal(marshalAll(t, put), marshalAll(t, joined)) {
+		t.Errorf("%s: the stack put together from its halves differs from the joined board's stack", name)
+	}
+	if !bytes.Equal(before, marshalAll(t, asRead)) {
+		t.Errorf("%s: JoinStack changed the stack as read", name)
+	}
+}
+
+// stackBoardData is view with what the schematic adds left out: each body's class and colour and each
+// drill's nets.
+func stackBoardData(view *geom.BoardStackView) *geom.BoardStackView {
+	out := proto.Clone(view).(*geom.BoardStackView)
+	for _, body := range out.GetBodies() {
+		body.PartClass, body.Color = "", ""
+	}
+	for _, sp := range out.GetDrills() {
+		sp.Net = nil
+	}
+	return out
+}
+
+func rowsOf(rows []*geom.BoardLayerRow) []proto.Message {
+	out := make([]proto.Message, len(rows))
+	for i, r := range rows {
+		out[i] = r
+	}
+	return out
+}
+
+// marshalAll is the messages' deterministic bytes, one after another.
+func marshalAll(t *testing.T, ms ...proto.Message) []byte {
+	t.Helper()
+	var out []byte
+	for _, m := range ms {
+		b, err := proto.MarshalOptions{Deterministic: true}.Marshal(m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out = append(out, b...)
+	}
+	return out
 }

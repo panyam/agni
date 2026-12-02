@@ -1660,7 +1660,9 @@ pub struct GetBoardCatalogResponse {
     /// the browser engine, and under any schematic.
     #[prost(string, tag="3")]
     pub geometry_key: ::prost::alloc::string::String,
-    /// keys_key names the content of the board's keys joined with its schematic, and of its stack.
+    /// keys_key names the content of the board's keys joined with its schematic, and of what the
+    /// schematic adds to its stack. geometry_key covers the stack as the board file reads (agni issue
+    /// 2051).
     #[prost(string, tag="4")]
     pub keys_key: ::prost::alloc::string::String,
     /// layer_stats counts each chunk's geometry and labels, as GetBoardLayers answers them, keyed by
@@ -1679,6 +1681,10 @@ pub struct GetBoardLayersRequest {
     /// layers is one URL.
     #[prost(string, repeated, tag="2")]
     pub layers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// stack_data adds the board's stack as its file reads, which the Layers panel and the stack view
+    /// read (agni issue 2051). GetBoardKeys' stack_keys holds what the schematic adds to it.
+    #[prost(bool, tag="4")]
+    pub stack_data: bool,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetBoardLayersResponse {
@@ -1686,6 +1692,11 @@ pub struct GetBoardLayersResponse {
     /// key_columns. GetBoardKeys answers those for the same layers.
     #[prost(message, repeated, tag="1")]
     pub layer_sheets: ::prost::alloc::vec::Vec<super::geom::PackedSheet>,
+    /// stack_data is the board's stack as its file reads, when the request asked for it and the file
+    /// states a stack. Its bodies carry no part class, and its drills carry the board's own net names.
+    /// A client puts GetBoardKeys' stack_keys back in it with the BoardStackKeys rules.
+    #[prost(message, optional, tag="3")]
+    pub stack_data: ::core::option::Option<super::geom::BoardStackView>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetBoardKeysRequest {
@@ -1695,8 +1706,7 @@ pub struct GetBoardKeysRequest {
     /// layers names the chunks whose keys to answer, as GetBoardLayersRequest.layers does.
     #[prost(string, repeated, tag="2")]
     pub layers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// stack adds the board's stack view, which the Layers panel and the stack view read. Its part
-    /// bodies carry classes from the design, so it travels with the keys.
+    /// stack adds what the schematic adds to the board's stack, in stack_keys (agni issue 2051).
     #[prost(bool, tag="3")]
     pub stack: bool,
 }
@@ -1705,9 +1715,15 @@ pub struct GetBoardKeysResponse {
     /// layer_keys holds the keys of each named layer that draws anything, in the order asked.
     #[prost(message, repeated, tag="1")]
     pub layer_keys: ::prost::alloc::vec::Vec<LayerKeys>,
-    /// board_stack is the board's stack, when the request asked for it.
+    /// board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+    /// below hold the stack between them.
     #[prost(message, optional, tag="2")]
     pub board_stack: ::core::option::Option<super::geom::BoardStackView>,
+    /// stack_keys is each part body's class and colour and each drill's nets under the schematic's
+    /// names, when the request asked for the stack and the board states one. A client joins it with
+    /// GetBoardLayers' stack_data by the BoardStackKeys rules.
+    #[prost(message, optional, tag="3")]
+    pub stack_keys: ::core::option::Option<super::geom::BoardStackKeys>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetBoardFeaturesRequest {

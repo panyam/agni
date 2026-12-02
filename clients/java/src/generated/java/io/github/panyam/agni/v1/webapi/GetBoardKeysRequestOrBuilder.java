@@ -73,8 +73,7 @@ public interface GetBoardKeysRequestOrBuilder extends
 
   /**
    * <pre>
-   * stack adds the board's stack view, which the Layers panel and the stack view read. Its part
-   * bodies carry classes from the design, so it travels with the keys.
+   * stack adds what the schematic adds to the board's stack, in stack_keys (agni issue 2051).
    * </pre>
    *
    * <code>bool stack = 3 [json_name = "stack"];</code>
