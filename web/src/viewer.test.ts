@@ -1638,6 +1638,17 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     expect(h.presenter.boardRowShown("F.Cu")).toBe(true);
   });
 
+  // A board view beside a schematic canvas measures too, so its features come whatever the canvas
+  // shows (agni issue 2056).
+  it("asks for the board's features for a view while the canvas shows a schematic", async () => {
+    const h = layeredHarness();
+    await h.presenter.openFile("m", "x.kicad_pcb");
+    await h.presenter.setMode("svg");
+    await h.presenter.showSheet("graph");
+    expect(await h.presenter.designBoardFeatures()).toEqual({ features: [], outline: [] });
+    expect(h.getBoardFeatures.mock.calls.map((c) => c[0])).toEqual([{ geometryKey: "g1", layers: ["F.Cu", "B.Cu", "Edge", "F.Fab"] }]);
+  });
+
   it("asks for the whole board in SVG", async () => {
     const h = layeredHarness();
     await h.presenter.openFile("m", "x.kicad_pcb");

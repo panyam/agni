@@ -24,6 +24,7 @@ import type { StackPreset } from "./stackcamera.js";
 import { defaultedNote } from "./stackbodies.js";
 import { defaultQuality, meshNote, QUALITY_TRIANGLES, type MeshSet, type Quality } from "./stackmeshes.js";
 import type { StackLook } from "./stacklook.js";
+import { featureOnShow, type FeatureSet } from "./measurefeatures.js";
 
 // ViewTurn is how a view is turned for a sheet, kept per design and sheet so a view opened on the
 // board again comes back the way the bench has it (agni issue 1327). A board flipped an odd number of
@@ -175,6 +176,10 @@ export interface SheetPaneDeps {
   // of GetBoardMeshes. When unset, the board look draws every part as its block, and the Quality
   // control is hidden.
   meshes?: (maxTriangles: number) => Promise<MeshSet>;
+  // features returns the board's copper features for the view's measuring tool (agni issue 2056),
+  // the same set the canvas's tool reads, asked for by the geometry's key. When unset, the tool
+  // measures spans and snaps to pad centres and reads no copper.
+  features?: () => Promise<FeatureSet>;
 }
 
 // PARK_AFTER_MS is how long a view's SVG drawing sits with the pointer away before the view shows
@@ -492,6 +497,13 @@ export class SheetPane {
     this.surface.measure.onChange = (on) => {
       this.measureButton.setAttribute("aria-pressed", String(on));
       this.measureButton.classList.toggle("active", on);
+      // The features come once Measure turns on, as on the canvas. The tool reads only the copper of
+      // the rows this view shows, whatever the canvas or another view hides.
+      if (!on || !this.deps.features) return;
+      void this.deps
+        .features()
+        .then((set) => this.surface.measure.setFeatures(set, (f) => featureOnShow(f, (row) => !this.hiddenLayers.has(row))))
+        .catch((e) => console.warn("agni: the board's features did not load", e));
     };
     this.surface.onViewChange = () => this.deps.onViewChange(this, this.surface.svg.getView());
     this.surface.setMode(this.deps.renderer?.("") ?? "svg");

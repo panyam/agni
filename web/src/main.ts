@@ -86,6 +86,7 @@ import { defaultRenderMode } from "./rendercaps.js";
 import { baseName, noteOpen } from "@agni/web-shared/recents.js";
 import { brandName } from "./brand.js";
 import { writeReadout } from "./readout.js";
+import { featureOnShow } from "./measurefeatures.js";
 
 // restoring is true while a URL is being replayed into the presenter (initial load or back/forward).
 // The presenter's location callback still fires then, and must not push a history entry for it.
@@ -520,7 +521,7 @@ class AppRoot extends BaseComponent {
       if (!on) return;
       void presenter
         .boardFeatures()
-        .then((set) => surface.measure.setFeatures(set, (f) => presenter.boardRowShown(f.layer) && (f.kind !== "pour" || presenter.boardRowShown("Pours"))))
+        .then((set) => surface.measure.setFeatures(set, (f) => featureOnShow(f, (row) => presenter.boardRowShown(row))))
         .catch((e) => console.warn("agni: the board's features did not load", e));
     };
     // The find box sits under the canvas's bar and finds a part, net or pin by name as the reader types (agni
@@ -1013,6 +1014,9 @@ class AppRoot extends BaseComponent {
           const snapshot = await presenter.drawing().snapshot;
           return fetchMeshes((pageToken) => designViewClient().getBoardMeshes({ snapshot, maxTriangles: BigInt(maxTriangles), pageToken }));
         },
+        // The view's measuring tool reads the same copper as the canvas's, by one geometry key, whatever
+        // the canvas shows (agni issue 2056).
+        features: () => presenter.designBoardFeatures(),
         stops: (sel) => stopsOf(sel),
         history: { back: () => stepHistory(-1), forward: () => stepHistory(1) },
         // A sheet's turn is kept per design and sheet in this browser (agni issue 1327), so a board

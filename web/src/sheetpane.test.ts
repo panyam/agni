@@ -6,6 +6,8 @@ import type { Selection } from "./selection.js";
 import type { HighlightSpec } from "./highlights.js";
 import type { BoardLayerRow, BoardStackView } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { BoardFollowSchema } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
+import { MeasureTool } from "./measuretool.js";
+import type { Feature } from "./measurefeatures.js";
 
 // ROWS are a board's layer rows as the engine lists them, two inner layers between the outer pair.
 const ROWS = ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"].map(
@@ -283,6 +285,32 @@ describe("a sheet view", () => {
   });
 
   // agni issue 1401: a view beside the canvas hides a layer in its own drawing alone.
+  // A board view's measuring tool reads the copper under its cursor, as the canvas's does (agni issue
+  // 2056). It asks for the features once Measure turns on, and reads only the rows this view shows.
+  it("hands its measuring tool the board's features, read through its own hidden layers", async () => {
+    const set = { features: [], outline: [] };
+    const features = vi.fn(async () => set);
+    const { p, deps } = pane([]);
+    deps.features = features;
+    // The board's drawing carries its millimetre frame, which the tool needs before it turns on.
+    deps.render = async (id) => ({ svg: `<svg width="100" height="100" data-sheet="${id}" data-mm-per-px="0.1" data-mm-x0="0" data-mm-y0="10"></svg>`, boardLayers: ROWS });
+    const handed = vi.spyOn(MeasureTool.prototype, "setFeatures");
+    await p.open("board");
+    (p.element.querySelector('[data-action="layers"]') as HTMLButtonElement).click();
+    ([...p.element.querySelectorAll(".board-layer-row")].find((r) => r.textContent === "In1.Cu") as HTMLElement).click();
+    expect(features).not.toHaveBeenCalled();
+    (p.element.querySelector('[data-action="measure"]') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(handed).toHaveBeenCalledTimes(1));
+    expect(features).toHaveBeenCalledTimes(1);
+    const [got, shown] = handed.mock.calls[0];
+    expect(got).toBe(set);
+    const at = (layer: string, kind = "track") => ({ layer, kind }) as unknown as Feature;
+    expect(shown!(at("F.Cu"))).toBe(true);
+    expect(shown!(at("In1.Cu"))).toBe(false);
+    expect(shown!(at("F.Cu", "pour"))).toBe(true);
+    handed.mockRestore();
+  });
+
   it("hides a layer in its own drawing and no other", async () => {
     const { p } = pane([]);
     const { p: other } = pane([]);
