@@ -1,11 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { SHEET_DRAWN } from "../drawmark.js";
 import { create, toBinary } from "@bufbuild/protobuf";
 import { IngestRequestSchema } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
 import { CheckDesignRequestSchema } from "@panyam/agni-client/gen/agni/v1/webapi/checks_pb";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { abortable, laneFor, mountingFetch, sumsManifest, withheldPlaceholder, SUMS_FILE, wouldShrink, SHRINK_RATIO, WITHHELD_PREFIX, type DesignFiles, type EngineLane, type LaneName, type ServerFallback, type WasmEngine } from "./client.js";
+import { abortable, deferredLane, whenSheetDrawn, laneFor, mountingFetch, sumsManifest, withheldPlaceholder, SUMS_FILE, wouldShrink, SHRINK_RATIO, WITHHELD_PREFIX, type DesignFiles, type EngineLane, type LaneName, type ServerFallback, type WasmEngine } from "./client.js";
 
 // A fake engine that records its lanes, design source and network, so a test can see where each
 // request went. `replace` swaps a lane's worker for an empty one, as an abort does. The prepare lane
@@ -556,5 +557,55 @@ describe("a seeded design", () => {
     const f = mountingFetch({ engine: h.engine, source: h.source, network: h.network, maxBytes: 10_000 });
     await ingest(f, "mount://tut/designs/gateway", "s1", true);
     expect(isPlaceholder(h.given.prepare[BOARD])).toBe(false);
+  });
+});
+
+// agni issue 2040
+describe("the deferred jobs lane", () => {
+  const fakeLane = (): EngineLane => ({
+    fetch: async () => new Response("answered"),
+    holder: async () => ({}),
+    add: async () => {},
+    memoryBytes: async () => 7,
+    stats: async () => ({ memoryBytes: 7 }),
+  });
+
+  it("starts no worker until a request or start asks for one, and reads none before", async () => {
+    const make = vi.fn(fakeLane);
+    const lane = deferredLane(make);
+    expect(await lane.memoryBytes()).toBe(0);
+    expect((await lane.stats()).memoryBytes).toBe(0);
+    expect(lane.started()).toBe(false);
+    expect(make).not.toHaveBeenCalled();
+    expect(await (await lane.fetch("http://x/agni.v1.webapi.CheckService/CheckDesign")).text()).toBe("answered");
+    lane.start();
+    await lane.holder();
+    expect(make).toHaveBeenCalledTimes(1);
+    expect(lane.started()).toBe(true);
+    expect(await lane.memoryBytes()).toBe(7);
+  });
+
+  it("starts on start alone, once", () => {
+    const make = vi.fn(fakeLane);
+    const lane = deferredLane(make);
+    lane.start();
+    lane.start();
+    expect(make).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls back on the page's first sheet-drawn mark, and at once when the mark is already there", async () => {
+    performance.clearMarks(SHEET_DRAWN);
+    const later = vi.fn();
+    whenSheetDrawn(later);
+    expect(later).not.toHaveBeenCalled();
+    performance.mark(SHEET_DRAWN, { detail: { mode: "webgl" } });
+    await vi.waitFor(() => expect(later).toHaveBeenCalledTimes(1));
+    const now = vi.fn();
+    whenSheetDrawn(now);
+    expect(now).toHaveBeenCalledTimes(1);
+    performance.mark(SHEET_DRAWN);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(later).toHaveBeenCalledTimes(1);
+    performance.clearMarks(SHEET_DRAWN);
   });
 });

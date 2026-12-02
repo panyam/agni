@@ -29,3 +29,7 @@ static/agni-worker.js.map
 static/agni-bench.js
 static/agni.wasm
 static/wasm_exec.js
+
+# The brotli and gzip copies tools/precompress writes beside each built asset (agni issue 2040).
+static/*.br
+static/*.gz

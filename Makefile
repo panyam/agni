@@ -832,6 +832,7 @@ WASM_BUILD_ID = $(shell git diff HEAD 2>/dev/null | sha256sum | cut -c1-16)
 wasm:
 	GOOS=js GOARCH=wasm $(GO) build -ldflags "-X github.com/panyam/agni/internal/wasmengine.buildID=$(WASM_BUILD_ID)" -o web/static/agni.wasm ./cmd/agni-wasm
 	install -m 644 "$$($(GO) env GOROOT)/lib/wasm/wasm_exec.js" web/static/wasm_exec.js
+	$(GO) run ./tools/precompress web/static/agni.wasm
 
 # Measure the engine on one board natively and in a Chromium Web Worker, side by side (agni issue
 # 852). Not in the gate: a real board takes minutes and lives in the samples corpus.
@@ -1078,6 +1079,7 @@ web-install:
 # workbench's into datasheet/web/static/. Run web-install once first (or after dependency changes).
 ui:
 	cd web && pnpm build
+	$(GO) run ./tools/precompress $$(ls web/static/*.js web/static/*.css)
 	cd datasheet/web && pnpm build
 
 # Native-tools container (Dockerfile.nattools): a Linux/X11 tool host with kicad-cli, xschem,
