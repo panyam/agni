@@ -7,8 +7,9 @@
 //             2040)
 //   find      a part, a net and a pattern in the find box (agni issue 2035), timed from the first
 //             keystroke to the list, and from Enter to the match lit on the board
-//   measure   a trace's width (#2027), a net's routed length and vias (#2028) and the net names on
-//             the copper (#2029). These wait on their tickets and say so.
+//   measure   a trace's width under the cursor (#2027), held to the board file, then a net's routed
+//             length and vias (#2028) and the net names on the copper (#2029), which wait on their
+//             tickets and say so.
 //
 // `make exercise-board-analysis` walks Jetson, headed, and judges each time against its target. The
 // gate walks the cut once and judges nothing, so the walk itself cannot rot. The table goes to
@@ -20,6 +21,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { loadavg } from "node:os";
 import { join } from "node:path";
 import { launch } from "./browser.js";
+import { screenOf } from "./boardscreen.js";
 import { designs, freshPage, serve, timed, waitIdle, type DesignName, type Open } from "./boardopen.js";
 import { couldNotRun, exitCode, judgeTimed, loadNote, median, openDetail, stageMs, table, waitedOn, type Row } from "./exercise-report.js";
 
@@ -43,12 +45,17 @@ const SEARCH: Record<DesignName, { part: string; net: string; netQuery: string; 
   cut: { part: "U6", net: "/USB Debug, PD/FTDI_3V3", netQuery: "ftdi_3v3", pattern: "*UART3_DEBUG*", patternAtLeast: 2 },
 };
 
-// What the measure steps hold the viewer to, read from Jetson's board file. USBC4_D+ (net 505) runs
-// 0.17 mm wide on F.Cu and B.Cu and 0.125 mm on In7.Cu, through 5 vias. Its longest F.Cu segment runs
-// from (211.8275, 128.875) to (212.7275, 129.775) in the file's millimetres.
+// What the measure steps hold the viewer to, read from each board's file. On Jetson, USBC4_D+ (net
+// 505) runs through 5 vias. The trace the width step reads is the longest F.Cu track whose middle has
+// no pad, via or other track within half a millimetre, so the cursor lands on it alone: on Jetson a
+// 1.0 mm +12V run, and on the cut a 0.1 mm stub. Its middle is in the tool's millimetres, Y up, so a
+// point's file Y comes negated.
 const MEASURE = {
-  traceWidthMm: 0.17,
   viaCount: 5,
+};
+const TRACE: Record<DesignName, { at: { x: number; y: number }; width: number; net: string }> = {
+  jetson: { at: { x: 111.625, y: -152.026 }, width: 1.0, net: "+12V" },
+  cut: { at: { x: 219.65, y: -79.825 }, width: 0.1, net: "unconnected-(D21-C-Pad1)" },
 };
 
 type OpenKind = "server, cold" | "server, reload" | "wasm, cold" | "wasm, reload";
@@ -146,6 +153,40 @@ async function findOnce(page: Page, query: string, want: (shown: string[]) => st
   return { loads: [loadBefore, loadavg()[0]], listMs, goMs, count, ok, detail: ok ? `${count} listed; lit ${subjects.length}` : `${count} listed; the page did not light ${subjects.join(", ")}` };
 }
 
+// measureTrace turns Measure on, zooms in on a known track, and reads its width under the cursor
+// (agni issue 2027). The width comes from the board file, so a wrong reading fails on any machine,
+// and the time it reports, from Measure on to the features loaded, is not judged.
+async function measureTrace(page: Page): Promise<Row> {
+  const t = TRACE[chosen];
+  const stage = ".canvas-wrap";
+  const t0 = Date.now();
+  await page.locator(".canvas-measure").click();
+  await page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".canvas-wrap [data-measure]")?.dataset.measureFeatures ?? 0) > 0, null, { timeout: 60_000 });
+  const loadMs = Date.now() - t0;
+  // Zoom in about the track, so the cursor lands on it to well under its width.
+  let at = await screenOf(page, stage);
+  const p = at(t.at);
+  await page.mouse.move(p.x, p.y);
+  for (let i = 0; i < 6; i++) {
+    await page.mouse.wheel(0, -400);
+    await page.waitForTimeout(150);
+  }
+  at = await screenOf(page, stage);
+  const q = at(t.at);
+  await page.mouse.move(q.x, q.y);
+  const facts = JSON.parse((await page.locator(`${stage} [data-measure-feature]`).getAttribute("data-measure-feature")) || "{}") as { kind?: string; width?: number; net?: string };
+  const text = (await page.locator(`${stage} [data-measure-feature]`).textContent()) ?? "";
+  await page.keyboard.press("Escape");
+  const ok = (facts.kind === "track" || facts.kind === "arc") && Math.abs((facts.width ?? 0) - t.width) < 1e-6 && facts.net === t.net;
+  return {
+    step: "measure a trace's width",
+    design: chosen,
+    status: ok ? "ok" : "fail",
+    ms: loadMs,
+    detail: ok ? `${text}; features loaded in ${loadMs} ms, not judged` : `read ${JSON.stringify(facts)} (${text}), want a ${t.width} mm track on ${t.net}`,
+  };
+}
+
 function findRow(step: string, f: Found): Row {
   const busy = loadNote(f.loads);
   const slow = f.listMs > LIST_MS || f.goMs > GO_MS;
@@ -181,6 +222,7 @@ it(
           rows.push(findRow("find a part", await findOnce(a.page, s.part, () => [s.part])));
           rows.push(findRow("find a net", await findOnce(a.page, s.netQuery, () => [s.net])));
           rows.push(findRow("find a pattern", await findOnce(a.page, s.pattern, (shown) => shown, s.patternAtLeast)));
+          rows.push(await measureTrace(a.page));
         }
         const c = await freshPage(browser);
         contexts.push(c.context);
@@ -214,7 +256,6 @@ it(
     // row here with the real reading, held to MEASURE.
     const waiting = (step: string, ticket: string, what: string): Row => ({ step, design: chosen, ...waitedOn(false, [ticket], what) });
     const measureRows: Row[] = [
-      waiting("measure a trace's width", "#2027", `USBC4_D+ on F.Cu should read ${MEASURE.traceWidthMm} mm`),
       waiting("measure a net's length and vias", "#2028", `USBC4_D+ should report its routed length and ${MEASURE.viaCount} vias`),
       waiting("net names on the copper", "#2029", "a USBC4_D+ track should carry its name"),
     ];
@@ -231,7 +272,7 @@ it(
     // agni.wasm download, and each find listed what it typed.
     expect(openRows.filter((r) => r.detail.includes("no timed requests")).map((r) => r.step)).toEqual([]);
     expect(openRows.filter((r) => r.step.includes("wasm, cold") && !r.detail.includes("agni.wasm fetched")).map((r) => r.step)).toEqual([]);
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(4);
     expect(couldNotRun(all)).toBe("");
     expect(exitCode(all)).toBe(0);
   },

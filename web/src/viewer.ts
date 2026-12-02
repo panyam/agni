@@ -23,6 +23,7 @@ import type { ControlsView } from "./controls.js";
 import type { BoardLayerRow, BoardStackView } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { type LayerPreset, type LayerStore, defaultHidden, presetHidden, soloHidden, toggled } from "./boardlayers.js";
 import { OTHER_CHUNK, boardOrigin, mergeBoardChunks, type Origin } from "./boardchunks.js";
+import { featureSet, type FeatureSet } from "./measurefeatures.js";
 import { type SubjectRef, type ViewerLocation, againstTarget, bindsFromLink, emptyLocation, subjectFromParam, subjectParam } from "./router.js";
 import { DocumentStore, messageOf } from "./document.js";
 import { type FindingItem, type FindingsState, type FindingsView, type SheetBadge, type VerdictItem, subjectsToSpecs, findingSpec, entitySpecs, focusStack, selectionFromFinding, contextFromWire, outcomeWord, verdictProofStack } from "./findings.js";
@@ -884,6 +885,33 @@ export class ViewerPresenter {
     ]);
     const keyed = new Map((keys.layerKeys ?? []).map((k) => [k.layer, k.keys]));
     return { sheets: (geometry.layerSheets ?? []).map((c) => ({ ...c, keyColumns: keyed.get(c.layer) })), stack: keys.boardStack };
+  }
+
+  // boardFeatures asks for the board's copper features, by the geometry's key, for the measuring tool
+  // (agni issue 2027). It asks once per board open, since the features come from the board file alone
+  // and a browser keeps the answer. It answers null when the canvas shows no board.
+  async boardFeatures(): Promise<FeatureSet | null> {
+    if (this.currentSheet !== "board") return null;
+    const snapshot = await this.drawn();
+    let chunks = this.boardChunks?.snapshot === snapshot ? this.boardChunks : null;
+    if (!chunks) chunks = this.boardChunks = await this.boardCatalog(snapshot);
+    const layers = everyChunk(chunks.rows).filter((n) => n !== OTHER_CHUNK);
+    try {
+      return featureSet(await this.client.getBoardFeatures({ geometryKey: chunks.geometryKey, layers }));
+    } catch (e) {
+      const code = ConnectError.from(e).code;
+      if (code !== Code.NotFound && code !== Code.FailedPrecondition) throw e;
+      // The host no longer holds the key, so the catalog hands it out again, as for the layers.
+      const fresh = await this.boardCatalog(snapshot);
+      Object.assign(chunks, { geometryKey: fresh.geometryKey, keysKey: fresh.keysKey });
+      return featureSet(await this.client.getBoardFeatures({ geometryKey: fresh.geometryKey, layers }));
+    }
+  }
+
+  // boardRowShown says the reader shows a board row, for the measuring tool to read only the copper on
+  // show.
+  boardRowShown(name: string): boolean {
+    return !this.hiddenLayers.has(name);
   }
 
   // boardCatalog asks for a board's rows and the keys of its two halves, and starts its chunks.

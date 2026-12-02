@@ -241,10 +241,10 @@ export class SvgView {
       return unorientPoint(this.orientation, w, h, o);
     };
     return {
-      at: (clientX, clientY) => {
-        const pad = padUnder(this.host.ownerDocument, svg, clientX, clientY);
+      at: (clientX, clientY, snap = true) => {
+        const pad = snap ? padUnder(this.host.ownerDocument, svg, clientX, clientY) : null;
         const p = pad?.centre ?? toDoc(clientX, clientY);
-        return { at: mmOfSvg(p.x, p.y, frame), pad: pad?.name ?? null };
+        return { at: mmOfSvg(p.x, p.y, frame), pad: pad?.name ?? null, centre: pad !== null };
       },
       client: (mm) => {
         const r = this.host.getBoundingClientRect();

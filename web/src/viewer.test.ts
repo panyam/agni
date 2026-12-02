@@ -81,7 +81,8 @@ function harness() {
   const getBoardCatalog = vi.fn(async (_req?: unknown) => ({ boardLayers: [] as unknown[], layersKey: "k" }));
   const getBoardLayers = vi.fn(async (_req?: unknown, _opts?: unknown) => ({ layerSheets: [] as unknown[] }));
   const getBoardKeys = vi.fn(async (_req?: unknown, _opts?: unknown) => ({ layerKeys: [] as unknown[] }));
-  const client = { getSummary, getSheet, getLayoutReport, highlightSheet, getBoardCatalog, getBoardLayers, getBoardKeys } as any;
+  const getBoardFeatures = vi.fn(async (_req?: unknown) => ({ features: [] as unknown[], outline: [] as unknown[], unitsPerMm: 1e6 }));
+  const client = { getSummary, getSheet, getLayoutReport, highlightSheet, getBoardCatalog, getBoardLayers, getBoardKeys, getBoardFeatures } as any;
   // readBoard answers like an engine that persisted the board; the open never waits on it.
   const fake = fakeSnapshots();
   const readBoard = vi.fn(fake.readBoard);
@@ -162,7 +163,7 @@ function harness() {
     // port being present changes nothing else.
     conventionBar: { setState: vi.fn() },
   }, { runQuery, runQueries, listQuerySets, listRelations } as any, undefined, undefined, undefined, snaps);
-  return { presenter, runQuery, runQueries, listQuerySets, listRelations, onUndrawnNote, onStaleLinkNote, onHierarchyNote, onDrawingNote, getSummary, getSheet, getBoardCatalog, getBoardLayers, getBoardKeys, checkDesign, readBoard, listRules, getLayoutReport, highlightSheet, getExpectations, canvas, query, navA, navB, render, onControls, onSummary, onFindings, onExpectCaption, onRules, onReport, onLocation, onOverview, onCompare, onShowPanel, onCloseSheetViews };
+  return { presenter, runQuery, runQueries, listQuerySets, listRelations, onUndrawnNote, onStaleLinkNote, onHierarchyNote, onDrawingNote, getSummary, getSheet, getBoardCatalog, getBoardLayers, getBoardKeys, getBoardFeatures, checkDesign, readBoard, listRules, getLayoutReport, highlightSheet, getExpectations, canvas, query, navA, navB, render, onControls, onSummary, onFindings, onExpectCaption, onRules, onReport, onLocation, onOverview, onCompare, onShowPanel, onCloseSheetViews };
 }
 
 // openAndCheck opens a file and then runs the on-demand checks, the two-step the app does when the
@@ -1618,6 +1619,23 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     const every = ["(other)", "F.Cu", "B.Cu", "Edge", "F.Fab"];
     expect(layerCalls(h)[layerCalls(h).length - 1]).toEqual({ geometryKey: "g2", layers: every });
     await vi.waitFor(() => expect(drawnLines(h)).toBe(4));
+  });
+
+  // The measuring tool's features come by the geometry's key, for every row that holds a chunk of its
+  // own (agni issue 2027).
+  it("asks for the board's features by the geometry's key, and none off the board", async () => {
+    const h = layeredHarness();
+    await h.presenter.openFile("m", "x.kicad_pcb");
+    await h.presenter.setMode("webgl");
+    await h.presenter.showSheet("graph");
+    expect(await h.presenter.boardFeatures()).toBeNull();
+    await h.presenter.showSheet("board");
+    const set = await h.presenter.boardFeatures();
+    expect(set).toEqual({ features: [], outline: [] });
+    expect(h.getBoardFeatures.mock.calls.map((c) => c[0])).toEqual([{ geometryKey: "g1", layers: ["F.Cu", "B.Cu", "Edge", "F.Fab"] }]);
+    h.presenter.toggleBoardLayer("B.Cu");
+    expect(h.presenter.boardRowShown("B.Cu")).toBe(false);
+    expect(h.presenter.boardRowShown("F.Cu")).toBe(true);
   });
 
   it("asks for the whole board in SVG", async () => {
