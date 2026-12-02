@@ -117,4 +117,81 @@ public interface BoardStackRowOrBuilder extends
    * @return The thicknessDefaulted.
    */
   boolean getThicknessDefaulted();
+
+  /**
+   * <pre>
+   * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+   * can mark them (agni issue 2030).
+   * </pre>
+   *
+   * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+   * @return A list containing the supplied.
+   */
+  java.util.List<java.lang.String>
+      getSuppliedList();
+  /**
+   * <pre>
+   * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+   * can mark them (agni issue 2030).
+   * </pre>
+   *
+   * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+   * @return The count of supplied.
+   */
+  int getSuppliedCount();
+  /**
+   * <pre>
+   * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+   * can mark them (agni issue 2030).
+   * </pre>
+   *
+   * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+   * @param index The index of the element to return.
+   * @return The supplied at the given index.
+   */
+  java.lang.String getSupplied(int index);
+  /**
+   * <pre>
+   * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+   * can mark them (agni issue 2030).
+   * </pre>
+   *
+   * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the supplied at the given index.
+   */
+  com.google.protobuf.ByteString
+      getSuppliedBytes(int index);
+
+  /**
+   * <pre>
+   * epsilon_r and loss_tangent are the row's dielectric values, unset where neither the file nor a
+   * supplied table gives one.
+   * </pre>
+   *
+   * <code>optional double epsilon_r = 12 [json_name = "epsilonR"];</code>
+   * @return Whether the epsilonR field is set.
+   */
+  boolean hasEpsilonR();
+  /**
+   * <pre>
+   * epsilon_r and loss_tangent are the row's dielectric values, unset where neither the file nor a
+   * supplied table gives one.
+   * </pre>
+   *
+   * <code>optional double epsilon_r = 12 [json_name = "epsilonR"];</code>
+   * @return The epsilonR.
+   */
+  double getEpsilonR();
+
+  /**
+   * <code>optional double loss_tangent = 13 [json_name = "lossTangent"];</code>
+   * @return Whether the lossTangent field is set.
+   */
+  boolean hasLossTangent();
+  /**
+   * <code>optional double loss_tangent = 13 [json_name = "lossTangent"];</code>
+   * @return The lossTangent.
+   */
+  double getLossTangent();
 }

@@ -96,7 +96,7 @@ class Stackup(_message.Message):
     def __init__(self, layers: _Optional[_Iterable[_Union[StackLayer, _Mapping]]] = ..., thickness: _Optional[int] = ...) -> None: ...
 
 class StackLayer(_message.Message):
-    __slots__ = ("name", "kind", "layer", "thickness", "material", "dielectric_type", "epsilon_r", "loss_tangent")
+    __slots__ = ("name", "kind", "layer", "thickness", "material", "dielectric_type", "epsilon_r", "loss_tangent", "supplied")
     NAME_FIELD_NUMBER: _ClassVar[int]
     KIND_FIELD_NUMBER: _ClassVar[int]
     LAYER_FIELD_NUMBER: _ClassVar[int]
@@ -105,6 +105,7 @@ class StackLayer(_message.Message):
     DIELECTRIC_TYPE_FIELD_NUMBER: _ClassVar[int]
     EPSILON_R_FIELD_NUMBER: _ClassVar[int]
     LOSS_TANGENT_FIELD_NUMBER: _ClassVar[int]
+    SUPPLIED_FIELD_NUMBER: _ClassVar[int]
     name: str
     kind: str
     layer: str
@@ -113,7 +114,8 @@ class StackLayer(_message.Message):
     dielectric_type: str
     epsilon_r: float
     loss_tangent: float
-    def __init__(self, name: _Optional[str] = ..., kind: _Optional[str] = ..., layer: _Optional[str] = ..., thickness: _Optional[int] = ..., material: _Optional[str] = ..., dielectric_type: _Optional[str] = ..., epsilon_r: _Optional[float] = ..., loss_tangent: _Optional[float] = ...) -> None: ...
+    supplied: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, name: _Optional[str] = ..., kind: _Optional[str] = ..., layer: _Optional[str] = ..., thickness: _Optional[int] = ..., material: _Optional[str] = ..., dielectric_type: _Optional[str] = ..., epsilon_r: _Optional[float] = ..., loss_tangent: _Optional[float] = ..., supplied: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class BoardOutline(_message.Message):
     __slots__ = ("paths",)

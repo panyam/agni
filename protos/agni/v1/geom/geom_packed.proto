@@ -455,6 +455,13 @@ message BoardStackRow {
   double top_mm = 8;
   double bottom_mm = 9;
   bool thickness_defaulted = 10;
+  // supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+  // can mark them (agni issue 2030).
+  repeated string supplied = 11;
+  // epsilon_r and loss_tangent are the row's dielectric values, unset where neither the file nor a
+  // supplied table gives one.
+  optional double epsilon_r = 12;
+  optional double loss_tangent = 13;
 }
 
 // BoardFeature is one copper feature of a board, as the measuring tool reads it (agni issue 2027): a

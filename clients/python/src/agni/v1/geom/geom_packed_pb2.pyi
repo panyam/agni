@@ -331,7 +331,7 @@ class BoardDrillSpan(_message.Message):
     def __init__(self, layer_from: _Optional[str] = ..., layer_to: _Optional[str] = ..., xy: _Optional[_Iterable[float]] = ..., diameter: _Optional[_Iterable[float]] = ..., net: _Optional[_Iterable[str]] = ..., top_mm: _Optional[float] = ..., bottom_mm: _Optional[float] = ...) -> None: ...
 
 class BoardStackRow(_message.Message):
-    __slots__ = ("name", "kind", "layer", "thickness", "thickness_mm", "material", "color", "top_mm", "bottom_mm", "thickness_defaulted")
+    __slots__ = ("name", "kind", "layer", "thickness", "thickness_mm", "material", "color", "top_mm", "bottom_mm", "thickness_defaulted", "supplied", "epsilon_r", "loss_tangent")
     NAME_FIELD_NUMBER: _ClassVar[int]
     KIND_FIELD_NUMBER: _ClassVar[int]
     LAYER_FIELD_NUMBER: _ClassVar[int]
@@ -342,6 +342,9 @@ class BoardStackRow(_message.Message):
     TOP_MM_FIELD_NUMBER: _ClassVar[int]
     BOTTOM_MM_FIELD_NUMBER: _ClassVar[int]
     THICKNESS_DEFAULTED_FIELD_NUMBER: _ClassVar[int]
+    SUPPLIED_FIELD_NUMBER: _ClassVar[int]
+    EPSILON_R_FIELD_NUMBER: _ClassVar[int]
+    LOSS_TANGENT_FIELD_NUMBER: _ClassVar[int]
     name: str
     kind: str
     layer: str
@@ -352,7 +355,10 @@ class BoardStackRow(_message.Message):
     top_mm: float
     bottom_mm: float
     thickness_defaulted: bool
-    def __init__(self, name: _Optional[str] = ..., kind: _Optional[str] = ..., layer: _Optional[str] = ..., thickness: _Optional[str] = ..., thickness_mm: _Optional[float] = ..., material: _Optional[str] = ..., color: _Optional[str] = ..., top_mm: _Optional[float] = ..., bottom_mm: _Optional[float] = ..., thickness_defaulted: _Optional[bool] = ...) -> None: ...
+    supplied: _containers.RepeatedScalarFieldContainer[str]
+    epsilon_r: float
+    loss_tangent: float
+    def __init__(self, name: _Optional[str] = ..., kind: _Optional[str] = ..., layer: _Optional[str] = ..., thickness: _Optional[str] = ..., thickness_mm: _Optional[float] = ..., material: _Optional[str] = ..., color: _Optional[str] = ..., top_mm: _Optional[float] = ..., bottom_mm: _Optional[float] = ..., thickness_defaulted: _Optional[bool] = ..., supplied: _Optional[_Iterable[str]] = ..., epsilon_r: _Optional[float] = ..., loss_tangent: _Optional[float] = ...) -> None: ...
 
 class BoardFeature(_message.Message):
     __slots__ = ("kind", "layer", "net", "ref_des", "pin", "ax", "ay", "bx", "by", "cx", "cy", "width", "radius", "length", "size_x", "size_y", "rotation_deg", "shape", "drill", "lands", "from_layer", "to_layer", "area", "pour")

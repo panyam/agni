@@ -13,6 +13,8 @@ package io.github.panyam.agni.v1.geom;
  * board to the bottom. thickness is the board's total as the file states it, in unit_nm units,
  * and is unset when the file states none. A reader never computes a total from the layers, and
  * never fills a value the file does not give. A consumer that needs a default applies it itself.
+ * The one exception is a stackup table supplied beside the board file, `&lt;board&gt;.stackup.csv`. It
+ * fills values the file left empty, and each row's supplied field names them (agni issue 2030).
  * </pre>
  *
  * Protobuf type {@code agni.v1.geom.Stackup}
@@ -312,6 +314,8 @@ private static final long serialVersionUID = 0L;
    * board to the bottom. thickness is the board's total as the file states it, in unit_nm units,
    * and is unset when the file states none. A reader never computes a total from the layers, and
    * never fills a value the file does not give. A consumer that needs a default applies it itself.
+   * The one exception is a stackup table supplied beside the board file, `&lt;board&gt;.stackup.csv`. It
+   * fills values the file left empty, and each row's supplied field names them (agni issue 2030).
    * </pre>
    *
    * Protobuf type {@code agni.v1.geom.Stackup}

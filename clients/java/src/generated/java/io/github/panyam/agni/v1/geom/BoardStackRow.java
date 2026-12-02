@@ -42,6 +42,8 @@ private static final long serialVersionUID = 0L;
     thickness_ = "";
     material_ = "";
     color_ = "";
+    supplied_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -356,6 +358,111 @@ private static final long serialVersionUID = 0L;
     return thicknessDefaulted_;
   }
 
+  public static final int SUPPLIED_FIELD_NUMBER = 11;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList supplied_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+   * can mark them (agni issue 2030).
+   * </pre>
+   *
+   * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+   * @return A list containing the supplied.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getSuppliedList() {
+    return supplied_;
+  }
+  /**
+   * <pre>
+   * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+   * can mark them (agni issue 2030).
+   * </pre>
+   *
+   * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+   * @return The count of supplied.
+   */
+  public int getSuppliedCount() {
+    return supplied_.size();
+  }
+  /**
+   * <pre>
+   * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+   * can mark them (agni issue 2030).
+   * </pre>
+   *
+   * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+   * @param index The index of the element to return.
+   * @return The supplied at the given index.
+   */
+  public java.lang.String getSupplied(int index) {
+    return supplied_.get(index);
+  }
+  /**
+   * <pre>
+   * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+   * can mark them (agni issue 2030).
+   * </pre>
+   *
+   * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the supplied at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getSuppliedBytes(int index) {
+    return supplied_.getByteString(index);
+  }
+
+  public static final int EPSILON_R_FIELD_NUMBER = 12;
+  private double epsilonR_ = 0D;
+  /**
+   * <pre>
+   * epsilon_r and loss_tangent are the row's dielectric values, unset where neither the file nor a
+   * supplied table gives one.
+   * </pre>
+   *
+   * <code>optional double epsilon_r = 12 [json_name = "epsilonR"];</code>
+   * @return Whether the epsilonR field is set.
+   */
+  @java.lang.Override
+  public boolean hasEpsilonR() {
+    return ((bitField0_ & 0x00000002) != 0);
+  }
+  /**
+   * <pre>
+   * epsilon_r and loss_tangent are the row's dielectric values, unset where neither the file nor a
+   * supplied table gives one.
+   * </pre>
+   *
+   * <code>optional double epsilon_r = 12 [json_name = "epsilonR"];</code>
+   * @return The epsilonR.
+   */
+  @java.lang.Override
+  public double getEpsilonR() {
+    return epsilonR_;
+  }
+
+  public static final int LOSS_TANGENT_FIELD_NUMBER = 13;
+  private double lossTangent_ = 0D;
+  /**
+   * <code>optional double loss_tangent = 13 [json_name = "lossTangent"];</code>
+   * @return Whether the lossTangent field is set.
+   */
+  @java.lang.Override
+  public boolean hasLossTangent() {
+    return ((bitField0_ & 0x00000004) != 0);
+  }
+  /**
+   * <code>optional double loss_tangent = 13 [json_name = "lossTangent"];</code>
+   * @return The lossTangent.
+   */
+  @java.lang.Override
+  public double getLossTangent() {
+    return lossTangent_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -400,6 +507,15 @@ private static final long serialVersionUID = 0L;
     if (thicknessDefaulted_ != false) {
       output.writeBool(10, thicknessDefaulted_);
     }
+    for (int i = 0; i < supplied_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 11, supplied_.getRaw(i));
+    }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      output.writeDouble(12, epsilonR_);
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      output.writeDouble(13, lossTangent_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -437,6 +553,22 @@ private static final long serialVersionUID = 0L;
     if (thicknessDefaulted_ != false) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(10, thicknessDefaulted_);
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < supplied_.size(); i++) {
+        dataSize += computeStringSizeNoTag(supplied_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getSuppliedList().size();
+    }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeDoubleSize(12, epsilonR_);
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeDoubleSize(13, lossTangent_);
     }
     return size;
   }
@@ -488,6 +620,20 @@ private static final long serialVersionUID = 0L;
             other.getBottomMm())) return false;
     if (getThicknessDefaulted()
         != other.getThicknessDefaulted()) return false;
+    if (!getSuppliedList()
+        .equals(other.getSuppliedList())) return false;
+    if (hasEpsilonR() != other.hasEpsilonR()) return false;
+    if (hasEpsilonR()) {
+      if (java.lang.Double.doubleToLongBits(getEpsilonR())
+          != java.lang.Double.doubleToLongBits(
+              other.getEpsilonR())) return false;
+    }
+    if (hasLossTangent() != other.hasLossTangent()) return false;
+    if (hasLossTangent()) {
+      if (java.lang.Double.doubleToLongBits(getLossTangent())
+          != java.lang.Double.doubleToLongBits(
+              other.getLossTangent())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -525,6 +671,20 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + THICKNESS_DEFAULTED_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getThicknessDefaulted());
+    if (getSuppliedCount() > 0) {
+      hash = (37 * hash) + SUPPLIED_FIELD_NUMBER;
+      hash = (53 * hash) + getSuppliedList().hashCode();
+    }
+    if (hasEpsilonR()) {
+      hash = (37 * hash) + EPSILON_R_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+          java.lang.Double.doubleToLongBits(getEpsilonR()));
+    }
+    if (hasLossTangent()) {
+      hash = (37 * hash) + LOSS_TANGENT_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+          java.lang.Double.doubleToLongBits(getLossTangent()));
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -674,6 +834,10 @@ private static final long serialVersionUID = 0L;
       topMm_ = 0D;
       bottomMm_ = 0D;
       thicknessDefaulted_ = false;
+      supplied_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
+      epsilonR_ = 0D;
+      lossTangent_ = 0D;
       return this;
     }
 
@@ -739,6 +903,18 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000200) != 0)) {
         result.thicknessDefaulted_ = thicknessDefaulted_;
       }
+      if (((from_bitField0_ & 0x00000400) != 0)) {
+        supplied_.makeImmutable();
+        result.supplied_ = supplied_;
+      }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        result.epsilonR_ = epsilonR_;
+        to_bitField0_ |= 0x00000002;
+      }
+      if (((from_bitField0_ & 0x00001000) != 0)) {
+        result.lossTangent_ = lossTangent_;
+        to_bitField0_ |= 0x00000004;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -795,6 +971,22 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getThicknessDefaulted() != false) {
         setThicknessDefaulted(other.getThicknessDefaulted());
+      }
+      if (!other.supplied_.isEmpty()) {
+        if (supplied_.isEmpty()) {
+          supplied_ = other.supplied_;
+          bitField0_ |= 0x00000400;
+        } else {
+          ensureSuppliedIsMutable();
+          supplied_.addAll(other.supplied_);
+        }
+        onChanged();
+      }
+      if (other.hasEpsilonR()) {
+        setEpsilonR(other.getEpsilonR());
+      }
+      if (other.hasLossTangent()) {
+        setLossTangent(other.getLossTangent());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -870,6 +1062,21 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000200;
               break;
             } // case 80
+            case 90: {
+              ensureSuppliedIsMutable();
+              supplied_.add(input.readStringRequireUtf8());
+              break;
+            } // case 90
+            case 97: {
+              epsilonR_ = input.readDouble();
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 97
+            case 105: {
+              lossTangent_ = input.readDouble();
+              bitField0_ |= 0x00001000;
+              break;
+            } // case 105
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1472,6 +1679,262 @@ private static final long serialVersionUID = 0L;
     public Builder clearThicknessDefaulted() {
       bitField0_ = (bitField0_ & ~0x00000200);
       thicknessDefaulted_ = false;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList supplied_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureSuppliedIsMutable() {
+      if (!supplied_.isModifiable()) {
+        supplied_ = new com.google.protobuf.LazyStringArrayList(supplied_);
+      }
+      bitField0_ |= 0x00000400;
+    }
+    /**
+     * <pre>
+     * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+     * can mark them (agni issue 2030).
+     * </pre>
+     *
+     * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+     * @return A list containing the supplied.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getSuppliedList() {
+      supplied_.makeImmutable();
+      return supplied_;
+    }
+    /**
+     * <pre>
+     * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+     * can mark them (agni issue 2030).
+     * </pre>
+     *
+     * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+     * @return The count of supplied.
+     */
+    public int getSuppliedCount() {
+      return supplied_.size();
+    }
+    /**
+     * <pre>
+     * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+     * can mark them (agni issue 2030).
+     * </pre>
+     *
+     * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+     * @param index The index of the element to return.
+     * @return The supplied at the given index.
+     */
+    public java.lang.String getSupplied(int index) {
+      return supplied_.get(index);
+    }
+    /**
+     * <pre>
+     * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+     * can mark them (agni issue 2030).
+     * </pre>
+     *
+     * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the supplied at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getSuppliedBytes(int index) {
+      return supplied_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+     * can mark them (agni issue 2030).
+     * </pre>
+     *
+     * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+     * @param index The index to set the value at.
+     * @param value The supplied to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSupplied(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureSuppliedIsMutable();
+      supplied_.set(index, value);
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+     * can mark them (agni issue 2030).
+     * </pre>
+     *
+     * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+     * @param value The supplied to add.
+     * @return This builder for chaining.
+     */
+    public Builder addSupplied(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureSuppliedIsMutable();
+      supplied_.add(value);
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+     * can mark them (agni issue 2030).
+     * </pre>
+     *
+     * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+     * @param values The supplied to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllSupplied(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureSuppliedIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, supplied_);
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+     * can mark them (agni issue 2030).
+     * </pre>
+     *
+     * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearSupplied() {
+      supplied_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000400);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * supplied is StackLayer.supplied: the values a supplied stackup table filled, so the layer list
+     * can mark them (agni issue 2030).
+     * </pre>
+     *
+     * <code>repeated string supplied = 11 [json_name = "supplied"];</code>
+     * @param value The bytes of the supplied to add.
+     * @return This builder for chaining.
+     */
+    public Builder addSuppliedBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureSuppliedIsMutable();
+      supplied_.add(value);
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+
+    private double epsilonR_ ;
+    /**
+     * <pre>
+     * epsilon_r and loss_tangent are the row's dielectric values, unset where neither the file nor a
+     * supplied table gives one.
+     * </pre>
+     *
+     * <code>optional double epsilon_r = 12 [json_name = "epsilonR"];</code>
+     * @return Whether the epsilonR field is set.
+     */
+    @java.lang.Override
+    public boolean hasEpsilonR() {
+      return ((bitField0_ & 0x00000800) != 0);
+    }
+    /**
+     * <pre>
+     * epsilon_r and loss_tangent are the row's dielectric values, unset where neither the file nor a
+     * supplied table gives one.
+     * </pre>
+     *
+     * <code>optional double epsilon_r = 12 [json_name = "epsilonR"];</code>
+     * @return The epsilonR.
+     */
+    @java.lang.Override
+    public double getEpsilonR() {
+      return epsilonR_;
+    }
+    /**
+     * <pre>
+     * epsilon_r and loss_tangent are the row's dielectric values, unset where neither the file nor a
+     * supplied table gives one.
+     * </pre>
+     *
+     * <code>optional double epsilon_r = 12 [json_name = "epsilonR"];</code>
+     * @param value The epsilonR to set.
+     * @return This builder for chaining.
+     */
+    public Builder setEpsilonR(double value) {
+
+      epsilonR_ = value;
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * epsilon_r and loss_tangent are the row's dielectric values, unset where neither the file nor a
+     * supplied table gives one.
+     * </pre>
+     *
+     * <code>optional double epsilon_r = 12 [json_name = "epsilonR"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearEpsilonR() {
+      bitField0_ = (bitField0_ & ~0x00000800);
+      epsilonR_ = 0D;
+      onChanged();
+      return this;
+    }
+
+    private double lossTangent_ ;
+    /**
+     * <code>optional double loss_tangent = 13 [json_name = "lossTangent"];</code>
+     * @return Whether the lossTangent field is set.
+     */
+    @java.lang.Override
+    public boolean hasLossTangent() {
+      return ((bitField0_ & 0x00001000) != 0);
+    }
+    /**
+     * <code>optional double loss_tangent = 13 [json_name = "lossTangent"];</code>
+     * @return The lossTangent.
+     */
+    @java.lang.Override
+    public double getLossTangent() {
+      return lossTangent_;
+    }
+    /**
+     * <code>optional double loss_tangent = 13 [json_name = "lossTangent"];</code>
+     * @param value The lossTangent to set.
+     * @return This builder for chaining.
+     */
+    public Builder setLossTangent(double value) {
+
+      lossTangent_ = value;
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>optional double loss_tangent = 13 [json_name = "lossTangent"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearLossTangent() {
+      bitField0_ = (bitField0_ & ~0x00001000);
+      lossTangent_ = 0D;
       onChanged();
       return this;
     }

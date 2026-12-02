@@ -1,17 +1,21 @@
 package formats
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
 	"github.com/panyam/agni/internal/archivefs"
 	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/panyam/agni/core/classify"
 	"github.com/panyam/agni/core/graph"
 	"github.com/panyam/agni/core/mesh"
+	"github.com/panyam/agni/core/stackup"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/internal/geomath"
@@ -285,8 +289,59 @@ func (l *Loader) BoardGeometry(path string) (*geom.BoardGeometry, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := l.supplyStackup(b, path); err != nil {
+		return nil, err
+	}
 	relocateSources(b, l.sourceName())
 	return b, nil
+}
+
+// StackupSidecar names the stackup table for a board read at boardPath: the file a designer sees,
+// with stackup.SidecarSuffix appended. A board read inside an archive, as job.odb.7z/job/matrix/matrix
+// is, takes its table beside the archive, job.odb.7z.stackup.csv. An unpacked ODB++ job, read at
+// <job>/matrix/matrix, takes it beside the job's folder. Every other board takes it beside its file.
+func StackupSidecar(boardPath string) string {
+	slashed := filepath.ToSlash(boardPath)
+	parts := strings.Split(slashed, "/")
+	base := slashed
+	for i, p := range parts[:len(parts)-1] {
+		if slices.Contains(archiveExts, lowerExt(p)) {
+			base = strings.Join(parts[:i+1], "/")
+			break
+		}
+	}
+	if base == slashed && len(parts) >= 3 && parts[len(parts)-1] == "matrix" && parts[len(parts)-2] == "matrix" {
+		base = strings.Join(parts[:len(parts)-2], "/")
+	}
+	if !strings.Contains(boardPath, "/") {
+		base = filepath.FromSlash(base)
+	}
+	return base + stackup.SidecarSuffix
+}
+
+// supplyStackup fills the board's stack from a stackup table beside the board file, when one is
+// there (agni issue 2030). The read goes through ReadFile, so Touched records the table, or its
+// absence, and a kept board goes stale when the table is added or edited. A table that does not
+// parse, or names a layer the stack lacks, fails the read, since a board drawn without it would
+// look supplied and not be.
+func (l *Loader) supplyStackup(b *geom.BoardGeometry, boardPath string) error {
+	name := StackupSidecar(boardPath)
+	raw, err := l.ReadFile(name)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	source := name
+	if f := l.sourceName(); f != nil {
+		source = f(name)
+	}
+	rows, err := stackup.ReadTable(bytes.NewReader(raw))
+	if err != nil {
+		return fmt.Errorf("%s: %w", source, err)
+	}
+	return stackup.Supply(b, rows, source)
 }
 
 // BoardMeshes reads model meshes by the keys in a board's ComponentPlacement.model_instances (agni

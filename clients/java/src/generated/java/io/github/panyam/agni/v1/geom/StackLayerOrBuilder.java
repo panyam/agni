@@ -102,4 +102,57 @@ public interface StackLayerOrBuilder extends
    * @return The lossTangent.
    */
   double getLossTangent();
+
+  /**
+   * <pre>
+   * supplied names the values a supplied stackup table filled because the file left them empty
+   * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+   * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+   * means every value is the file's. stackup.Supply fills it.
+   * </pre>
+   *
+   * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+   * @return A list containing the supplied.
+   */
+  java.util.List<java.lang.String>
+      getSuppliedList();
+  /**
+   * <pre>
+   * supplied names the values a supplied stackup table filled because the file left them empty
+   * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+   * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+   * means every value is the file's. stackup.Supply fills it.
+   * </pre>
+   *
+   * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+   * @return The count of supplied.
+   */
+  int getSuppliedCount();
+  /**
+   * <pre>
+   * supplied names the values a supplied stackup table filled because the file left them empty
+   * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+   * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+   * means every value is the file's. stackup.Supply fills it.
+   * </pre>
+   *
+   * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+   * @param index The index of the element to return.
+   * @return The supplied at the given index.
+   */
+  java.lang.String getSupplied(int index);
+  /**
+   * <pre>
+   * supplied names the values a supplied stackup table filled because the file left them empty
+   * (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+   * "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+   * means every value is the file's. stackup.Supply fills it.
+   * </pre>
+   *
+   * <code>repeated string supplied = 9 [json_name = "supplied"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the supplied at the given index.
+   */
+  com.google.protobuf.ByteString
+      getSuppliedBytes(int index);
 }

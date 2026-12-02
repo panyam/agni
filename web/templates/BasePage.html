@@ -485,9 +485,14 @@
     .board-stack { margin-top: 6px; border-top: 1px solid #ddd; padding-top: 4px; }
     .board-stack-title { font-weight: bold; margin-bottom: 2px; }
     .board-stack-rows { border-collapse: collapse; width: 100%; }
-    .board-stack-rows td { padding: 0 6px 0 0; white-space: nowrap; }
+    .board-stack-rows td { padding: 0 4px 0 0; white-space: nowrap; }
     .board-stack-thickness { text-align: right; font-variant-numeric: tabular-nums; }
     .board-stack-material { color: #666; }
+    /* The drawn-at note wraps under the value, so a narrow drawer keeps the value columns in view. */
+    .board-stack-default { display: block; white-space: normal; font-size: 0.85em; color: #888; }
+    .board-stack-er { font-variant-numeric: tabular-nums; }
+    .board-stack-supplied { color: #1565c0; font-weight: bold; }
+    .board-stack-supplied-note { margin-top: 4px; color: #1565c0; }
     .board-stack-rows tr[data-kind="dielectric"] td { color: #8a7a4a; }
     .board-stack-rows tr[data-kind="copper"] td.board-stack-name { color: #a0522d; }
     .board-stack-summary { margin-top: 4px; color: #555; }

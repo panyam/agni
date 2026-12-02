@@ -461,6 +461,8 @@ func (x *BoardLayer) GetKind() string {
 // board to the bottom. thickness is the board's total as the file states it, in unit_nm units,
 // and is unset when the file states none. A reader never computes a total from the layers, and
 // never fills a value the file does not give. A consumer that needs a default applies it itself.
+// The one exception is a stackup table supplied beside the board file, `<board>.stackup.csv`. It
+// fills values the file left empty, and each row's supplied field names them (agni issue 2030).
 type Stackup struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Layers        []*StackLayer          `protobuf:"bytes,1,rep,name=layers,proto3" json:"layers,omitempty"`
@@ -531,8 +533,13 @@ type StackLayer struct {
 	DielectricType string                 `protobuf:"bytes,6,opt,name=dielectric_type,json=dielectricType,proto3" json:"dielectric_type,omitempty"`
 	EpsilonR       *float64               `protobuf:"fixed64,7,opt,name=epsilon_r,json=epsilonR,proto3,oneof" json:"epsilon_r,omitempty"`
 	LossTangent    *float64               `protobuf:"fixed64,8,opt,name=loss_tangent,json=lossTangent,proto3,oneof" json:"loss_tangent,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// supplied names the values a supplied stackup table filled because the file left them empty
+	// (agni issue 2030): "thickness", "material", "dielectric_type", "epsilon_r" and "loss_tangent".
+	// "row" means the table supplied the whole row, for a board whose file states no stack. Empty
+	// means every value is the file's. stackup.Supply fills it.
+	Supplied      []string `protobuf:"bytes,9,rep,name=supplied,proto3" json:"supplied,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StackLayer) Reset() {
@@ -619,6 +626,13 @@ func (x *StackLayer) GetLossTangent() float64 {
 		return *x.LossTangent
 	}
 	return 0
+}
+
+func (x *StackLayer) GetSupplied() []string {
+	if x != nil {
+		return x.Supplied
+	}
+	return nil
 }
 
 // BoardOutline is the board edge, as the closed or to-be-closed paths of the outline layer.
@@ -1883,7 +1897,7 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\x06layers\x18\x01 \x03(\v2\x18.agni.v1.geom.StackLayerR\x06layers\x12!\n" +
 	"\tthickness\x18\x02 \x01(\x03H\x00R\tthickness\x88\x01\x01B\f\n" +
 	"\n" +
-	"_thickness\"\xa9\x02\n" +
+	"_thickness\"\xc5\x02\n" +
 	"\n" +
 	"StackLayer\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
@@ -1893,7 +1907,8 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\bmaterial\x18\x05 \x01(\tR\bmaterial\x12'\n" +
 	"\x0fdielectric_type\x18\x06 \x01(\tR\x0edielectricType\x12 \n" +
 	"\tepsilon_r\x18\a \x01(\x01H\x01R\bepsilonR\x88\x01\x01\x12&\n" +
-	"\floss_tangent\x18\b \x01(\x01H\x02R\vlossTangent\x88\x01\x01B\f\n" +
+	"\floss_tangent\x18\b \x01(\x01H\x02R\vlossTangent\x88\x01\x01\x12\x1a\n" +
+	"\bsupplied\x18\t \x03(\tR\bsuppliedB\f\n" +
 	"\n" +
 	"_thicknessB\f\n" +
 	"\n" +

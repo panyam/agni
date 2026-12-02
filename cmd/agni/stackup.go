@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
+	"path/filepath"
+	"slices"
 	"strconv"
 	"text/tabwriter"
 
@@ -13,12 +16,15 @@ import (
 
 	"github.com/panyam/agni/core/stackup"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	"github.com/panyam/agni/readers/formats"
 )
 
 // stackupCmd prints a design's board stack, top to bottom, as the board file states it (agni
 // 1592). Each row gives its kind, thickness, material and electrical values, and a value the file
-// does not give reads as unknown or blank. The text form ends with the board thickness the file
-// states and whether the layers add up to it. --format json is the board geometry's Stackup message.
+// does not give reads as unknown or blank. A value a stackup table beside the board supplied is
+// marked * (agni issue 2030). The text form ends with the board thickness the file states and
+// whether the layers add up to it. --format json is the board geometry's Stackup message, and
+// --format csv writes the stack as a table to fill in and save beside the board.
 func stackupCmd() *cobra.Command {
 	var format string
 	c := &cobra.Command{
@@ -26,8 +32,8 @@ func stackupCmd() *cobra.Command {
 		Short: "Print a board's layer stack: each layer's kind, thickness and material",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if format != "text" && format != "json" {
-				return fmt.Errorf("--format %s: want text or json", format)
+			if format != "text" && format != "json" && format != "csv" {
+				return fmt.Errorf("--format %s: want text, json or csv", format)
 			}
 			ws, err := workspace()
 			if err != nil {
@@ -46,6 +52,9 @@ func stackupCmd() *cobra.Command {
 				return fmt.Errorf("%s has no board, so it has no stack", args[0])
 			}
 			w := cmd.OutOrStdout()
+			if format == "csv" {
+				return stackup.WriteTable(w, b.GetStackup(), b.GetUnitNm())
+			}
 			if format == "json" {
 				s := b.GetStackup()
 				if s == nil {
@@ -58,16 +67,19 @@ func stackupCmd() *cobra.Command {
 				_, err = fmt.Fprintln(w, string(out))
 				return err
 			}
-			return writeStackup(w, b)
+			return writeStackup(w, b, filepath.Base(formats.StackupSidecar(localOf(src.BoardURI))))
 		},
 	}
-	c.Flags().StringVar(&format, "format", "text", "text (a table) or json (the board geometry's Stackup message)")
+	c.Flags().StringVar(&format, "format", "text", "text (a table), json (the board geometry's Stackup message) or csv (a stackup table to fill in and save as <board>"+stackup.SidecarSuffix+")")
 	return c
 }
 
-// writeStackup writes the stack as a table, then one line on the board's total thickness.
-func writeStackup(w io.Writer, b *geom.BoardGeometry) error {
+// writeStackup writes the stack as a table, then one line on the board's total thickness. sidecar
+// names the stackup table a supplied value came from, and each value of that table the file already
+// states differently gets a line saying the file's stands.
+func writeStackup(w io.Writer, b *geom.BoardGeometry, sidecar string) error {
 	s, unit := b.GetStackup(), b.GetUnitNm()
+	supplied := false
 	if len(s.GetLayers()) == 0 && s.GetThickness() == 0 {
 		_, err := fmt.Fprintln(w, "The board file states no stack.")
 		return err
@@ -80,11 +92,26 @@ func writeStackup(w io.Writer, b *geom.BoardGeometry) error {
 			if l.Thickness != nil {
 				thick = stackup.MM(l.GetThickness(), unit) + " mm"
 			}
-			fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", l.GetName(), l.GetKind(), thick, l.GetMaterial(),
-				l.GetDielectricType(), optFloat(l.EpsilonR), optFloat(l.LossTangent))
+			mark := func(field, v string) string {
+				if v != "" && (slices.Contains(l.GetSupplied(), field) || slices.Contains(l.GetSupplied(), "row")) {
+					supplied = true
+					return v + "*"
+				}
+				return v
+			}
+			fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", l.GetName(), l.GetKind(), mark("thickness", thick), mark("material", l.GetMaterial()),
+				mark("dielectric_type", l.GetDielectricType()), mark("epsilon_r", optFloat(l.EpsilonR)), mark("loss_tangent", optFloat(l.LossTangent)))
 		}
 		if err := tw.Flush(); err != nil {
 			return err
+		}
+	}
+	if supplied {
+		fmt.Fprintln(w, "\nA value marked * comes from "+sidecar+", since the file left it empty.")
+	}
+	for _, n := range b.GetReadNotes() {
+		if strings.HasSuffix(n.GetFile(), stackup.SidecarSuffix) {
+			fmt.Fprintf(w, "%s line %d gives %s as %s. The board's file states %s.\n", sidecar, n.GetLine(), n.GetField(), n.GetValue(), strings.TrimPrefix(n.GetReason(), "the board's file states "))
 		}
 	}
 	sum, missing := stackup.Sum(s)

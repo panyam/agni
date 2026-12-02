@@ -42,7 +42,9 @@
       "material": "PR2116",
       "color": "#b59a5b",
       "topMm": 0.045,
-      "bottomMm": 0.165
+      "bottomMm": 0.165,
+      "epsilonR": 4.1,
+      "lossTangent": 0.02
     },
     {
       "name": "In1.Cu",
@@ -62,7 +64,9 @@
       "material": "FR4",
       "color": "#b59a5b",
       "topMm": 0.183,
-      "bottomMm": 0.383
+      "bottomMm": 0.383,
+      "epsilonR": 4.3,
+      "lossTangent": 0.02
     },
     {
       "name": "In2.Cu",
@@ -82,7 +86,9 @@
       "material": "PR1080",
       "color": "#b59a5b",
       "topMm": 0.401,
-      "bottomMm": 0.471
+      "bottomMm": 0.471,
+      "epsilonR": 3.96,
+      "lossTangent": 0.02
     },
     {
       "name": "dielectric 3",
@@ -92,7 +98,9 @@
       "material": "PR1080",
       "color": "#b59a5b",
       "topMm": 0.471,
-      "bottomMm": 0.541
+      "bottomMm": 0.541,
+      "epsilonR": 3.96,
+      "lossTangent": 0
     },
     {
       "name": "In3.Cu",
@@ -112,7 +120,9 @@
       "material": "FR4",
       "color": "#b59a5b",
       "topMm": 0.559,
-      "bottomMm": 0.759
+      "bottomMm": 0.759,
+      "epsilonR": 4.3,
+      "lossTangent": 0.02
     },
     {
       "name": "In4.Cu",
@@ -132,7 +142,9 @@
       "material": "PR1080",
       "color": "#b59a5b",
       "topMm": 0.777,
-      "bottomMm": 0.847
+      "bottomMm": 0.847,
+      "epsilonR": 3.96,
+      "lossTangent": 0.02
     },
     {
       "name": "dielectric 5",
@@ -142,7 +154,9 @@
       "material": "PR1080",
       "color": "#b59a5b",
       "topMm": 0.847,
-      "bottomMm": 0.917
+      "bottomMm": 0.917,
+      "epsilonR": 3.96,
+      "lossTangent": 0
     },
     {
       "name": "In5.Cu",
@@ -162,7 +176,9 @@
       "material": "FR4",
       "color": "#b59a5b",
       "topMm": 0.935,
-      "bottomMm": 1.135
+      "bottomMm": 1.135,
+      "epsilonR": 4.3,
+      "lossTangent": 0.02
     },
     {
       "name": "In6.Cu",
@@ -182,7 +198,9 @@
       "material": "PR1080",
       "color": "#b59a5b",
       "topMm": 1.17,
-      "bottomMm": 1.24
+      "bottomMm": 1.24,
+      "epsilonR": 3.96,
+      "lossTangent": 0.02
     },
     {
       "name": "dielectric 7",
@@ -192,7 +210,9 @@
       "material": "PR1080",
       "color": "#b59a5b",
       "topMm": 1.24,
-      "bottomMm": 1.31
+      "bottomMm": 1.31,
+      "epsilonR": 3.96,
+      "lossTangent": 0
     },
     {
       "name": "In7.Cu",
@@ -212,7 +232,9 @@
       "material": "FR4",
       "color": "#b59a5b",
       "topMm": 1.328,
-      "bottomMm": 1.528
+      "bottomMm": 1.528,
+      "epsilonR": 4.3,
+      "lossTangent": 0.02
     },
     {
       "name": "In8.Cu",
@@ -232,7 +254,9 @@
       "material": "PR2116",
       "color": "#b59a5b",
       "topMm": 1.546,
-      "bottomMm": 1.666
+      "bottomMm": 1.666,
+      "epsilonR": 4.1,
+      "lossTangent": 0.02
     },
     {
       "name": "B.Cu",
