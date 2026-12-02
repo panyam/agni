@@ -306,8 +306,8 @@ odb-oracle: samples-oracle
 	AGNI_ODB_ORACLE=1 $(GO) test ./stdlib/rules/builtin/ -run TestPourClearanceFindsKiCadsZonePairs -count=1 -v
 
 # Engine (Go) tests. The example modules have their own go.mod; see examples-test. cmd/agni's tests
-# run as TEST_SHARDS processes beside the other packages (agni issue 2049), and TEST_SHARDS=1 runs one
-# `go test ./...`.
+# run as TEST_SHARDS processes beside the other packages (agni issue 2049). It defaults to one per 4
+# cores, from 1 to 4 (agni issue 2058), and TEST_SHARDS=1 runs one `go test ./...`.
 test:
 	GO=$(GO) hack/go_test.sh
 

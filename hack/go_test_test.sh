@@ -18,3 +18,8 @@ a=$(grep -F "	$(sed -n 1p "$t/slow")" "$t/plan" | cut -f1)
 b=$(grep -F "	$(sed -n 2p "$t/slow")" "$t/plan" | cut -f1)
 [ "$a" != "$b" ] || { echo "FAIL: the two slowest tests share shard $a" >&2; exit 1; }
 echo "ok   go_test.sh plans each of 44 tests onto one of 3 shards, the two slowest apart"
+for pair in 1:1 3:1 4:1 7:1 8:2 12:3 18:4 64:4; do
+	got=$("$here/go_test.sh" --shards-for "${pair%%:*}") || got="error"
+	[ "$got" = "${pair##*:}" ] || { echo "FAIL: $got shards for ${pair%%:*} cores; want ${pair##*:}" >&2; exit 1; }
+done
+echo "ok   go_test.sh runs one cmd/agni process per 4 cores, from 1 to 4"
