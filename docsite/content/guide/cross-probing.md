@@ -16,8 +16,9 @@ anywhere. **Checks** and **Review** stand on the rail down the right edge, besid
 opens.
 
 To jump to a part, a net or a pin by name, press **Find** under the canvas's bar, or press **/**.
-Type part of the name, and Enter goes to the first match. Its letters in order find it too, so
-`usbc4dp` finds `/USB Hub/USBC4_D+`, and a `p` or an `n` stands for a pair's `+` or `-`. A match at
+Type part of the name, and Enter goes to the first match. When no name holds what you typed, its
+letters in order find a name too, so `usbc4dp` finds `/USB Hub/USBC4_D+`. There a `p` or an `n`
+stands for a pair's `+` or `-`. A match at
 the start of a name, or of a net's last segment, lists first.
 
 A pattern such as `RGMII*TXD*` lights every match on the sheet on show. If that sheet draws none, the

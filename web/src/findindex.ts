@@ -2,10 +2,11 @@
 // issue 2035). It searches the inventory Properties reads once per open, so a keystroke asks the engine
 // nothing and answers the same on a schematic sheet and on the board.
 //
-// A query matches case-insensitively. Without a wildcard it matches a name that holds it, and then a
-// name that holds its letters in order with gaps (agni issue 2052). So "usbc4" and "usbc4dp" both
-// find "/USB Hub/USBC4_D+". With * or ? it is a pattern over the whole name, so "*USBC*_D*" finds
-// each USB-C pair and "U1" alone does not match "U12". scorer is the one function that decides.
+// A query matches case-insensitively. Without a wildcard it matches a name that holds it. When no
+// name does, it matches a name that holds its letters in order with gaps (agni issues 2052, 2074).
+// So "usbc4" finds "/USB Hub/USBC4_D+" outright, and "usbc4dp" finds it by its letters. With * or ?
+// it is a pattern over the whole name, so "*USBC*_D*" finds each USB-C pair and "U1" alone does not
+// match "U12". scorer ranks a name, and find drops the gap matches when anything closer matched.
 
 import type { Inventory } from "./properties.js";
 import type { Selection } from "./selection.js";
@@ -143,6 +144,7 @@ function same(q: string, t: string): boolean {
 const KIND_ORDER: Record<FindKind, number> = { part: 0, net: 1, pin: 2 };
 
 // find matches a query against entries. Each selection appears once, by its entry that scored best.
+// Matches by letters with gaps list only when nothing holds the query outright.
 // Matches sort by score, then by kind (parts, nets, pins), then the shorter name.
 export function find(entries: readonly FindEntry[], query: string): FindResult {
   const pattern = isPattern(query);
@@ -156,7 +158,10 @@ export function find(entries: readonly FindEntry[], query: string): FindResult {
     const had = best.get(key);
     if (!had || r < had.r) best.set(key, { e, r });
   }
-  const hits = [...best.values()];
+  // A gap match lists only when no name holds the query, so "J14" lists J14 and its pins and not
+  // every J1.A14 (agni issue 2074).
+  let hits = [...best.values()];
+  if (hits.some((h) => h.r < GAP_RANK)) hits = hits.filter((h) => h.r < GAP_RANK);
   hits.sort((a, b) => a.r - b.r || KIND_ORDER[a.e.kind] - KIND_ORDER[b.e.kind] || a.e.text.length - b.e.text.length || a.e.text.localeCompare(b.e.text));
   return { matches: hits.map((h) => h.e), pattern };
 }

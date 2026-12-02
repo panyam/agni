@@ -37,7 +37,7 @@ This file covers the viewer's TypeScript, the pnpm workspace it sits in, and how
 - A sheet's first draw records the `agni:sheet-drawn` mark (`web/src/drawmark.ts`). The mark names its drawing in `detail.view`, either `canvas` or a view's id. A spec timing the canvas skips a view's draws by that field.
 - The canvas writes `data-highlight` and `data-lit` for a highlight.
 - **`.canvas-bar` is a grid with named slots** (agni 2001). A new control under the canvas's top edge goes in `.canvas-top` beside the bar, as the find box does (agni 2035), or the step controls move and `canvasbar.spec.ts` fails.
-- **The find box searches the Properties inventory in the page** (`web/src/findindex.ts`, agni 2035). `scorer` is the one matching rule, with gap matches ranked last (agni 2052), and `/` focuses the box. Command-F still opens the query panel's Find by name (agni 1472).
+- **The find box searches the Properties inventory in the page** (`web/src/findindex.ts`, agni 2035). `scorer` is the one matching rule, with gap matches only when nothing holds the query (agni 2052, 2074), and `/` focuses the box. Command-F still opens the query panel's Find by name (agni 1472).
 - **The busy overlay sets `data-busy` at once** and takes a wheel or click while it shows. Once the first sheet draws, the overlay turns into a pill that takes no input (agni 1454).
 - **A zone fill blends** (`enableBlending` in `web/src/webgl.ts`, agni 1334). The canvas must stay OPAQUE. The browser composites a WebGL canvas as premultiplied alpha, so a translucent canvas pixel draws white over the page.
 - **A board's outlines carry their width in the packed record's `stroke_um`.** WebGL draws a line as triangles once that width spans a canvas pixel.
