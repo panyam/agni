@@ -104,3 +104,23 @@ func TestARuleIsChargedWhatItAllocatesWhenMemoryIsAsked(t *testing.T) {
 }
 
 var sink []byte
+
+// A tiled shape is recorded only under a recorder, and the text lists it with its uncut cells and
+// slits (agni 2014).
+func TestATiledShapeIsListedWithWhatItFlagged(t *testing.T) {
+	Tiled(context.Background(), TiledShape{Layer: "In1.Cu"})
+	r := New()
+	ctx := With(context.Background(), r)
+	Tiled(ctx, TiledShape{Layer: "In1.Cu", Net: "GND", Vertices: 82000, Holes: 1230, Cells: 32, LargestCell: 3900, Dur: 15 * time.Millisecond})
+	Tiled(ctx, TiledShape{Layer: "In2.Cu", Net: "+3V3", Vertices: 66000, Cells: 1, LargestCell: 66000, Uncut: 1, SlitPairs: 1169})
+	s := r.Snapshot()
+	if len(s.Tiled) != 2 || s.Tiled[0].Flagged() || !s.Tiled[1].Flagged() {
+		t.Fatalf("tiled = %+v, want two shapes with the second flagged", s.Tiled)
+	}
+	text := s.Text(0)
+	for _, want := range []string{"tiled shapes (2):", "In1.Cu GND: 82000 vertices, 1230 holes, 32 cells, largest 3900, 15ms", "In2.Cu +3V3:", "1 uncut, 1169 slits"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("text lacks %q:\n%s", want, text)
+		}
+	}
+}

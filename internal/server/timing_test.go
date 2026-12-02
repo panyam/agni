@@ -69,3 +69,23 @@ func TestASlowEvaluationIsLoggedWithItsPlan(t *testing.T) {
 		t.Errorf("a line whose slowest stage was a read carries a plan:\n%s", line)
 	}
 }
+
+// A slow request's line names a shape tiling fell short on, and leaves out one it tiled well (agni
+// 2014).
+func TestASlowRequestNamesAShapeTilingFellShortOn(t *testing.T) {
+	s := timing.Snapshot{
+		Total:  time.Second,
+		Stages: []timing.Stage{{Name: "build.packedboard", Dur: 900 * time.Millisecond}},
+		Tiled: []timing.TiledShape{
+			{Layer: "In1.Cu", Net: "GND", Vertices: 82000, Cells: 32, LargestCell: 3900},
+			{Layer: "In2.Cu", Net: "+3V3", Vertices: 66000, Cells: 3, LargestCell: 60000, Uncut: 1},
+		},
+	}
+	line := SlowLine("/agni.v1.webapi.DesignViewService/GetSheet", time.Millisecond, s)
+	if !strings.Contains(line, "tiling fell short on In2.Cu +3V3:") || !strings.Contains(line, "1 uncut") {
+		t.Errorf("the line does not name the uncut shape:\n%s", line)
+	}
+	if strings.Contains(line, "In1.Cu GND") {
+		t.Errorf("the line names a shape that tiled well:\n%s", line)
+	}
+}

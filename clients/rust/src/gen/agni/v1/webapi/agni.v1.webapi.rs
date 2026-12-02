@@ -4822,6 +4822,11 @@ pub struct RequestTiming {
     /// asked for plans.
     #[prost(message, repeated, tag="7")]
     pub plans: ::prost::alloc::vec::Vec<QueryPlan>,
+    /// tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+    /// in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+    /// later request reads the kept answer.
+    #[prost(message, repeated, tag="8")]
+    pub tiled_shapes: ::prost::alloc::vec::Vec<TiledShape>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct TimedStage {
@@ -4870,6 +4875,36 @@ pub struct QueryPlan {
     /// plan is jaala's Explain report as text.
     #[prost(string, tag="2")]
     pub plan: ::prost::alloc::string::String,
+}
+/// TiledShape is one copper shape that packing cut into cells, because it had too many vertices to
+/// triangulate whole quickly (agni 2014).
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TiledShape {
+    #[prost(string, tag="1")]
+    pub layer: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub net: ::prost::alloc::string::String,
+    /// vertices counts the outline's and the holes' vertices.
+    #[prost(int32, tag="3")]
+    pub vertices: i32,
+    #[prost(int32, tag="4")]
+    pub holes: i32,
+    #[prost(int32, tag="5")]
+    pub cells: i32,
+    /// largest_cell is the vertex count of the biggest cell, holes included.
+    #[prost(int32, tag="6")]
+    pub largest_cell: i32,
+    /// uncut counts cells left larger than the target because every cut across them would have crossed
+    /// a hole. Such a cell costs what the whole shape cost before tiling.
+    #[prost(int32, tag="7")]
+    pub uncut: i32,
+    /// slit_pairs counts outline edges the ring walks both ways. They are zero-width slits to holes
+    /// that the format's reader did not split out.
+    #[prost(int32, tag="8")]
+    pub slit_pairs: i32,
+    /// micros is the time to triangulate the shape, cells and cuts included.
+    #[prost(int64, tag="9")]
+    pub micros: i64,
 }
 // This file holds the wire shapes of `agni validate` (WS6-007). No service serves them yet. A
 // Validate RPC will serve them once the viewer wants a validation panel (see OUT_OF_SCOPE.md).

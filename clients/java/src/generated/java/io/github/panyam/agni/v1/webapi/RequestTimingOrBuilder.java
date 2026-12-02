@@ -245,4 +245,58 @@ public interface RequestTimingOrBuilder extends
    */
   io.github.panyam.agni.v1.webapi.QueryPlanOrBuilder getPlansOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+   * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+   * later request reads the kept answer.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.webapi.TiledShape> 
+      getTiledShapesList();
+  /**
+   * <pre>
+   * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+   * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+   * later request reads the kept answer.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.TiledShape getTiledShapes(int index);
+  /**
+   * <pre>
+   * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+   * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+   * later request reads the kept answer.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+   */
+  int getTiledShapesCount();
+  /**
+   * <pre>
+   * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+   * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+   * later request reads the kept answer.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.webapi.TiledShapeOrBuilder> 
+      getTiledShapesOrBuilderList();
+  /**
+   * <pre>
+   * tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+   * in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+   * later request reads the kept answer.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.TiledShape tiled_shapes = 8 [json_name = "tiledShapes"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.TiledShapeOrBuilder getTiledShapesOrBuilder(
+      int index);
 }

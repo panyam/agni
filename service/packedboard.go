@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/panyam/agni/core/render"
+	"github.com/panyam/agni/core/timing"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"google.golang.org/protobuf/proto"
@@ -23,8 +24,9 @@ import (
 // opens hidden, and kept every layer's chunk in one entry (agni issue 2016). Version 9 added the
 // entry's layers_key (agni issue 2044). Version 10 split the layers into the board as read and its
 // keys joined with the schematic (agni issue 2048). Version 11 added each stack row's supplied
-// values, epsilon_r and loss tangent (agni issue 2030).
-const packedBoardVersion = "11"
+// values, epsilon_r and loss tangent (agni issue 2030). Version 12 triangulates a large plane in
+// cells, with a KiCad ODB++ plane's slits read back as holes (agni issue 2014).
+const packedBoardVersion = "12"
 
 var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.GetSheetResponse{} }}
 
@@ -46,11 +48,17 @@ func (s *DesignViewService) packedBoard(ctx context.Context, snap Snap) (*webapi
 		}
 		style := render.WithStyle(s.styleOrDefault())
 		return &webapi.GetSheetResponse{
-			Content:     &webapi.GetSheetResponse_Packed{Packed: render.PackBoard(b, style, s.boardNetIDs(ctx, snap))},
+			Content:     &webapi.GetSheetResponse_Packed{Packed: render.PackBoard(b, style, s.boardNetIDs(ctx, snap), tiledInto(ctx))},
 			BoardLayers: render.BoardLayers(b, style),
 			BoardStack:  render.BoardStack(b, style, s.boardPartClasses(ctx, snap)),
 		}, nil
 	})
+}
+
+// tiledInto records each copper shape a pack cuts into cells in the request's timing (agni 2014), so
+// the Agni-Timing record and a slow-request line name the shape a slow board spent its time on.
+func tiledInto(ctx context.Context) render.Option {
+	return render.WithTiled(func(t timing.TiledShape) { timing.Tiled(ctx, t) })
 }
 
 // packedBoardRows answers GetSheet's layers_only for the board: its layer rows and stack with no
@@ -113,7 +121,7 @@ func (s *DesignViewService) packedBoardRead(ctx context.Context, snap Snap) (*we
 		}
 		style := render.WithStyle(s.styleOrDefault())
 		every := render.FirstChunks(render.BoardLayers(b, style), true, nil)
-		resp := &webapi.GetSheetResponse{LayerSheets: render.PackBoardLayers(b, every, style)}
+		resp := &webapi.GetSheetResponse{LayerSheets: render.PackBoardLayers(b, every, style, tiledInto(ctx))}
 		key, err := contentKey(func(add func(proto.Message) error) error {
 			for _, c := range resp.GetLayerSheets() {
 				if err := add(withoutKeys(c)); err != nil {

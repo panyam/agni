@@ -63,6 +63,13 @@ type earcutState struct {
 const ecBlock = 16
 
 func earcut(data []float64, holes []int, stats *earcutStats) []int {
+	return earcutKeeping(data, holes, nil, stats)
+}
+
+// earcutKeeping is earcut with keep marking outer-ring vertices that filterPoints must not drop
+// even where they are collinear, as upstream keeps a Steiner point. EarcutTiled keeps the points on a
+// cut, so a corner the piece across the cut has stays a corner here (agni 2014).
+func earcutKeeping(data []float64, holes []int, keep []bool, stats *earcutStats) []int {
 	const dim = 2
 	s := &earcutState{stats: stats}
 	outerLen := len(data)
@@ -73,6 +80,16 @@ func earcut(data []float64, holes []int, stats *earcutStats) []int {
 	var tris []int
 	if outer == nil || outer.next == outer.prev {
 		return tris
+	}
+	if keep != nil {
+		for p := outer; ; {
+			if p.i < len(keep) && keep[p.i] {
+				p.steiner = true
+			}
+			if p = p.next; p == outer {
+				break
+			}
+		}
 	}
 	if len(holes) > 0 {
 		outer = s.eliminateHoles(data, holes, outer, dim)

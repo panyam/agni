@@ -33,6 +33,10 @@ message RequestTiming {
   // plans holds the plan of each query evaluation in the request. It is set only when the request
   // asked for plans.
   repeated QueryPlan plans = 7;
+  // tiled_shapes lists each copper shape that packing a board cut into cells before triangulating,
+  // in the order they finished (agni 2014). Only a request that packed the board lists any, since a
+  // later request reads the kept answer.
+  repeated TiledShape tiled_shapes = 8;
 }
 
 message TimedStage {
@@ -69,4 +73,25 @@ message QueryPlan {
   string query = 1;
   // plan is jaala's Explain report as text.
   string plan = 2;
+}
+
+// TiledShape is one copper shape that packing cut into cells, because it had too many vertices to
+// triangulate whole quickly (agni 2014).
+message TiledShape {
+  string layer = 1;
+  string net = 2;
+  // vertices counts the outline's and the holes' vertices.
+  int32 vertices = 3;
+  int32 holes = 4;
+  int32 cells = 5;
+  // largest_cell is the vertex count of the biggest cell, holes included.
+  int32 largest_cell = 6;
+  // uncut counts cells left larger than the target because every cut across them would have crossed
+  // a hole. Such a cell costs what the whole shape cost before tiling.
+  int32 uncut = 7;
+  // slit_pairs counts outline edges the ring walks both ways. They are zero-width slits to holes
+  // that the format's reader did not split out.
+  int32 slit_pairs = 8;
+  // micros is the time to triangulate the shape, cells and cuts included.
+  int64 micros = 9;
 }

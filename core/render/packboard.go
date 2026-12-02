@@ -3,6 +3,7 @@ package render
 import (
 	"math"
 	"sync/atomic"
+	"time"
 
 	"github.com/panyam/agni/core/num"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -253,9 +254,12 @@ func packBoard(b *geom.BoardGeometry, want map[string]bool, opts []Option) []*ge
 					continue
 				}
 				one(ly, strata.pourGroup(ly), func(add func(kind, group uint8, ref, net, pin string, pts [][2]int64)) {
-					if tris := shapeTris(sh); len(tris) > 0 {
+					var st geomath.TileStats
+					began := time.Now()
+					if tris := shapeTrisStats(sh, &st); len(tris) > 0 {
 						add(primTriangles, strata.pourGroup(ly), "", nc.GetNet(), "", tris)
 					}
+					style.reportTiled(ly, nc.GetNet(), st, time.Since(began))
 				})
 			}
 		}
@@ -489,12 +493,15 @@ func boardGroupColors(style Style) []string {
 // shapeTris triangulates a copper shape, its outline less its holes, by earcut. The vertices are
 // relative to the shape's first point while earcut runs, so float64 keeps them exact on a board
 // metres across.
-func shapeTris(sh *geom.CopperShape) [][2]int64 {
+func shapeTris(sh *geom.CopperShape) [][2]int64 { return shapeTrisStats(sh, nil) }
+
+// shapeTrisStats is shapeTris, with what tiling did written to st when st is not nil.
+func shapeTrisStats(sh *geom.CopperShape, st *geomath.TileStats) [][2]int64 {
 	var holes [][]*geom.Point
 	for _, h := range sh.GetHoles() {
 		holes = append(holes, h.GetPoints())
 	}
-	return polygonTris(sh.GetOutline().GetPoints(), holes)
+	return polygonTrisStats(sh.GetOutline().GetPoints(), holes, st)
 }
 
 // polygonsTriangulated counts polygonTris calls, so a test can tell that a chunk nobody asked for
@@ -502,8 +509,14 @@ func shapeTris(sh *geom.CopperShape) [][2]int64 {
 var polygonsTriangulated atomic.Int64
 
 // polygonTris triangulates an outline less its holes, for a renderer that fills it. A ring shorter
-// than three points fills nothing.
+// than three points fills nothing. A large polygon is cut into cells first (geomath.EarcutTiled,
+// agni 2014), and a point a cut adds is rounded to a whole nanometre.
 func polygonTris(pts []*geom.Point, holeRings [][]*geom.Point) [][2]int64 {
+	return polygonTrisStats(pts, holeRings, nil)
+}
+
+// polygonTrisStats is polygonTris, with what tiling did written to st when st is not nil.
+func polygonTrisStats(pts []*geom.Point, holeRings [][]*geom.Point, st *geomath.TileStats) [][2]int64 {
 	polygonsTriangulated.Add(1)
 	if len(pts) < 3 {
 		return nil
@@ -530,10 +543,14 @@ func polygonTris(pts []*geom.Point, holeRings [][]*geom.Point) [][2]int64 {
 		holes = append(holes, len(all))
 		addRing(h)
 	}
-	idx := geomath.Earcut(flat, holes)
+	verts, idx := geomath.EarcutTiled(flat, holes, st)
 	out := make([][2]int64, 0, len(idx))
 	for _, i := range idx {
-		out = append(out, [2]int64{all[i].GetX(), all[i].GetY()})
+		if i < len(all) {
+			out = append(out, [2]int64{all[i].GetX(), all[i].GetY()})
+			continue
+		}
+		out = append(out, [2]int64{int64(verts[2*i]) + ox, int64(verts[2*i+1]) + oy})
 	}
 	return out
 }

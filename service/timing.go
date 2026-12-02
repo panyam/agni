@@ -33,6 +33,13 @@ func TimingProto(procedure string, s timing.Snapshot) *webapi.RequestTiming {
 	for _, p := range s.Plans {
 		out.Plans = append(out.Plans, &webapi.QueryPlan{Query: p.Query, Plan: p.Text})
 	}
+	for _, t := range s.Tiled {
+		out.TiledShapes = append(out.TiledShapes, &webapi.TiledShape{
+			Layer: t.Layer, Net: t.Net, Vertices: num.Int32(t.Vertices), Holes: num.Int32(t.Holes),
+			Cells: num.Int32(t.Cells), LargestCell: num.Int32(t.LargestCell), Uncut: num.Int32(t.Uncut),
+			SlitPairs: num.Int32(t.SlitPairs), Micros: t.Dur.Microseconds(),
+		})
+	}
 	return out
 }
 
