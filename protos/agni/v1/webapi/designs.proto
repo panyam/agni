@@ -124,6 +124,17 @@ service DesignService {
   // artifact has none.
   rpc ListDesignRevisions(ListDesignRevisionsRequest) returns (ListDesignRevisionsResponse);
 
+  // ImportDesign copies one commit of a GitHub repo into a stored design (agni issue 2036). The
+  // server reads the repo through a GitHub connection the caller holds: their own when the server
+  // signs people in, and the one connection everyone shares when it signs no one in. It pins every
+  // artifact at the commit the ref names, and keeps the commit as a revision. Importing again at
+  // another commit adds a revision to the same design. An import is open to every caller the server
+  // lets in, and a read of it never reaches GitHub. With no connection that reads the repo, the
+  // answer is FAILED_PRECONDITION with a ConnectGitHub detail naming where to connect one. A ref
+  // the repo lacks is NOT_FOUND, and a folder making no design, or more than one, is
+  // INVALID_ARGUMENT naming what it makes.
+  rpc ImportDesign(ImportDesignRequest) returns (ImportDesignResponse);
+
   // CreateReport checks a stored design against packs and keeps the run as
   // "designs/{design}/reports/{report}" (agni issue 1704). The packs apply in order over the design's
   // own intent: the default packs of the project the request names, then the packs the report names.
@@ -210,6 +221,9 @@ message DesignRevision {
   // listed from the source's tags or commits.
   google.protobuf.Timestamp commit_time = 7;
   string message = 8;
+  // imports names where each import in this revision copied its files from, one per repo and
+  // commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+  repeated ArtifactImport imports = 9;
 }
 
 // DesignRevisionSource says what ListDesignRevisions lists.
@@ -413,6 +427,9 @@ message ArtifactSource {
   // artifact linked or uploaded on its own. A bootstrap counts a companion as named when the plan
   // names its entry, so a prune keeps it. Only the server sets it. Output only.
   string companion_of = 11;
+  // imported is set on an artifact an import copied from a repo (agni issue 2036). Such an artifact
+  // has no access_source, so every caller reads it. Output only.
+  ArtifactImport imported = 12;
 }
 
 message AddDesignsRequest {
@@ -497,6 +514,54 @@ message AddDesignsResponse {
   repeated string uncopied_symbols = 2;
   // results holds one outcome per proposal the request named, in its order (agni issue 1860).
   repeated AddResult results = 3;
+}
+
+message ImportDesignRequest {
+  // design_id is the id of the design to make, or of the one an earlier import made.
+  string design_id = 1;
+  // source is the repo, "github://<owner>/<repo>" or "<owner>/<repo>".
+  string source = 2;
+  // ref is a branch, tag or commit. Empty is the repo's default branch. The import pins the commit
+  // it names now.
+  string ref = 3;
+  // folder is the folder in the repo that holds the design, empty for its root.
+  string folder = 4;
+  // entry picks one design when the folder makes several, by its entry file's path in the folder.
+  string entry = 5;
+}
+
+message ImportDesignResponse {
+  Design design = 1;
+  // revision is the revision the import kept, "designs/{design}@{revision_id}".
+  DesignRevision revision = 2;
+  // outcome is ADD_OUTCOME_ADDED for a new design, ADD_OUTCOME_UPDATED when the commit's files
+  // differ from the design's, and ADD_OUTCOME_UNCHANGED when they match.
+  AddOutcome outcome = 3;
+}
+
+// ArtifactImport records where an import copied an artifact's files from (agni issue 2036). An
+// imported artifact is open to every caller, whatever the repo's access.
+message ArtifactImport {
+  // source is the repo, "github://<owner>/<repo>".
+  string source = 1;
+  // ref is the branch, tag or commit the import named, empty for the default branch.
+  string ref = 2;
+  // commit is the commit SHA the ref named when the import read it.
+  string commit = 3;
+  // importer is the subject of the caller who imported it, empty on a server that signs no one in.
+  string importer = 4;
+  google.protobuf.Timestamp import_time = 5;
+}
+
+// ConnectGitHub is the error detail when a request needs a GitHub connection the caller doesn't
+// have (FAILED_PRECONDITION), such as an import of a private repo (agni issue 2036). A page opens
+// url, and asks again once the connection is made.
+message ConnectGitHub {
+  // source is the repo the request needed, "github://<owner>/<repo>".
+  string source = 1;
+  // url is where a browser connects GitHub on this server, "/connect/github". It is empty when the
+  // server has no GitHub App to connect through, and an operator adds a connection instead.
+  string url = 2;
 }
 
 // ArtifactType is what an artifact holds, found from its entry's format.

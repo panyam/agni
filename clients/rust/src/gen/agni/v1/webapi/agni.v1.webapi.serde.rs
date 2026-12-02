@@ -1180,6 +1180,166 @@ impl<'de> serde::Deserialize<'de> for Artifact {
         deserializer.deserialize_struct("agni.v1.webapi.Artifact", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for ArtifactImport {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.source.is_empty() {
+            len += 1;
+        }
+        if !self.r#ref.is_empty() {
+            len += 1;
+        }
+        if !self.commit.is_empty() {
+            len += 1;
+        }
+        if !self.importer.is_empty() {
+            len += 1;
+        }
+        if self.import_time.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.ArtifactImport", len)?;
+        if !self.source.is_empty() {
+            struct_ser.serialize_field("source", &self.source)?;
+        }
+        if !self.r#ref.is_empty() {
+            struct_ser.serialize_field("ref", &self.r#ref)?;
+        }
+        if !self.commit.is_empty() {
+            struct_ser.serialize_field("commit", &self.commit)?;
+        }
+        if !self.importer.is_empty() {
+            struct_ser.serialize_field("importer", &self.importer)?;
+        }
+        if let Some(v) = self.import_time.as_ref() {
+            struct_ser.serialize_field("importTime", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ArtifactImport {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "source",
+            "ref",
+            "commit",
+            "importer",
+            "import_time",
+            "importTime",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Source,
+            Ref,
+            Commit,
+            Importer,
+            ImportTime,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "source" => Ok(GeneratedField::Source),
+                            "ref" => Ok(GeneratedField::Ref),
+                            "commit" => Ok(GeneratedField::Commit),
+                            "importer" => Ok(GeneratedField::Importer),
+                            "importTime" | "import_time" => Ok(GeneratedField::ImportTime),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ArtifactImport;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.ArtifactImport")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ArtifactImport, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut source__ = None;
+                let mut r#ref__ = None;
+                let mut commit__ = None;
+                let mut importer__ = None;
+                let mut import_time__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Source => {
+                            if source__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("source"));
+                            }
+                            source__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Ref => {
+                            if r#ref__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ref"));
+                            }
+                            r#ref__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Commit => {
+                            if commit__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("commit"));
+                            }
+                            commit__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Importer => {
+                            if importer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("importer"));
+                            }
+                            importer__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ImportTime => {
+                            if import_time__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("importTime"));
+                            }
+                            import_time__ = map_.next_value()?;
+                        }
+                    }
+                }
+                Ok(ArtifactImport {
+                    source: source__.unwrap_or_default(),
+                    r#ref: r#ref__.unwrap_or_default(),
+                    commit: commit__.unwrap_or_default(),
+                    importer: importer__.unwrap_or_default(),
+                    import_time: import_time__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.ArtifactImport", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ArtifactSource {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -1221,6 +1381,9 @@ impl serde::Serialize for ArtifactSource {
         if !self.companion_of.is_empty() {
             len += 1;
         }
+        if self.imported.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.ArtifactSource", len)?;
         if !self.mount.is_empty() {
             struct_ser.serialize_field("mount", &self.mount)?;
@@ -1255,6 +1418,9 @@ impl serde::Serialize for ArtifactSource {
         if !self.companion_of.is_empty() {
             struct_ser.serialize_field("companionOf", &self.companion_of)?;
         }
+        if let Some(v) = self.imported.as_ref() {
+            struct_ser.serialize_field("imported", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -1282,6 +1448,7 @@ impl<'de> serde::Deserialize<'de> for ArtifactSource {
             "newerTime",
             "companion_of",
             "companionOf",
+            "imported",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1297,6 +1464,7 @@ impl<'de> serde::Deserialize<'de> for ArtifactSource {
             NewerVersion,
             NewerTime,
             CompanionOf,
+            Imported,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -1329,6 +1497,7 @@ impl<'de> serde::Deserialize<'de> for ArtifactSource {
                             "newerVersion" | "newer_version" => Ok(GeneratedField::NewerVersion),
                             "newerTime" | "newer_time" => Ok(GeneratedField::NewerTime),
                             "companionOf" | "companion_of" => Ok(GeneratedField::CompanionOf),
+                            "imported" => Ok(GeneratedField::Imported),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -1359,6 +1528,7 @@ impl<'de> serde::Deserialize<'de> for ArtifactSource {
                 let mut newer_version__ = None;
                 let mut newer_time__ = None;
                 let mut companion_of__ = None;
+                let mut imported__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Mount => {
@@ -1427,6 +1597,12 @@ impl<'de> serde::Deserialize<'de> for ArtifactSource {
                             }
                             companion_of__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Imported => {
+                            if imported__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("imported"));
+                            }
+                            imported__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(ArtifactSource {
@@ -1441,6 +1617,7 @@ impl<'de> serde::Deserialize<'de> for ArtifactSource {
                     newer_version: newer_version__.unwrap_or_default(),
                     newer_time: newer_time__,
                     companion_of: companion_of__.unwrap_or_default(),
+                    imported: imported__,
                 })
             }
         }
@@ -3202,6 +3379,114 @@ impl<'de> serde::Deserialize<'de> for ComponentReport {
             }
         }
         deserializer.deserialize_struct("agni.v1.webapi.ComponentReport", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ConnectGitHub {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.source.is_empty() {
+            len += 1;
+        }
+        if !self.url.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.ConnectGitHub", len)?;
+        if !self.source.is_empty() {
+            struct_ser.serialize_field("source", &self.source)?;
+        }
+        if !self.url.is_empty() {
+            struct_ser.serialize_field("url", &self.url)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ConnectGitHub {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "source",
+            "url",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Source,
+            Url,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "source" => Ok(GeneratedField::Source),
+                            "url" => Ok(GeneratedField::Url),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ConnectGitHub;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.ConnectGitHub")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ConnectGitHub, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut source__ = None;
+                let mut url__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Source => {
+                            if source__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("source"));
+                            }
+                            source__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Url => {
+                            if url__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("url"));
+                            }
+                            url__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(ConnectGitHub {
+                    source: source__.unwrap_or_default(),
+                    url: url__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.ConnectGitHub", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for Connection {
@@ -6732,6 +7017,9 @@ impl serde::Serialize for DesignRevision {
         if !self.message.is_empty() {
             len += 1;
         }
+        if !self.imports.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.DesignRevision", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -6757,6 +7045,9 @@ impl serde::Serialize for DesignRevision {
         if !self.message.is_empty() {
             struct_ser.serialize_field("message", &self.message)?;
         }
+        if !self.imports.is_empty() {
+            struct_ser.serialize_field("imports", &self.imports)?;
+        }
         struct_ser.end()
     }
 }
@@ -6779,6 +7070,7 @@ impl<'de> serde::Deserialize<'de> for DesignRevision {
             "commit_time",
             "commitTime",
             "message",
+            "imports",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -6791,6 +7083,7 @@ impl<'de> serde::Deserialize<'de> for DesignRevision {
             Current,
             CommitTime,
             Message,
+            Imports,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -6820,6 +7113,7 @@ impl<'de> serde::Deserialize<'de> for DesignRevision {
                             "current" => Ok(GeneratedField::Current),
                             "commitTime" | "commit_time" => Ok(GeneratedField::CommitTime),
                             "message" => Ok(GeneratedField::Message),
+                            "imports" => Ok(GeneratedField::Imports),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -6847,6 +7141,7 @@ impl<'de> serde::Deserialize<'de> for DesignRevision {
                 let mut current__ = None;
                 let mut commit_time__ = None;
                 let mut message__ = None;
+                let mut imports__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -6899,6 +7194,12 @@ impl<'de> serde::Deserialize<'de> for DesignRevision {
                             }
                             message__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Imports => {
+                            if imports__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("imports"));
+                            }
+                            imports__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(DesignRevision {
@@ -6910,6 +7211,7 @@ impl<'de> serde::Deserialize<'de> for DesignRevision {
                     current: current__.unwrap_or_default(),
                     commit_time: commit_time__,
                     message: message__.unwrap_or_default(),
+                    imports: imports__.unwrap_or_default(),
                 })
             }
         }
@@ -15655,6 +15957,293 @@ impl<'de> serde::Deserialize<'de> for ImportDesignFilesResponse {
             }
         }
         deserializer.deserialize_struct("agni.v1.webapi.ImportDesignFilesResponse", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ImportDesignRequest {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.design_id.is_empty() {
+            len += 1;
+        }
+        if !self.source.is_empty() {
+            len += 1;
+        }
+        if !self.r#ref.is_empty() {
+            len += 1;
+        }
+        if !self.folder.is_empty() {
+            len += 1;
+        }
+        if !self.entry.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.ImportDesignRequest", len)?;
+        if !self.design_id.is_empty() {
+            struct_ser.serialize_field("designId", &self.design_id)?;
+        }
+        if !self.source.is_empty() {
+            struct_ser.serialize_field("source", &self.source)?;
+        }
+        if !self.r#ref.is_empty() {
+            struct_ser.serialize_field("ref", &self.r#ref)?;
+        }
+        if !self.folder.is_empty() {
+            struct_ser.serialize_field("folder", &self.folder)?;
+        }
+        if !self.entry.is_empty() {
+            struct_ser.serialize_field("entry", &self.entry)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ImportDesignRequest {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "design_id",
+            "designId",
+            "source",
+            "ref",
+            "folder",
+            "entry",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            DesignId,
+            Source,
+            Ref,
+            Folder,
+            Entry,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "designId" | "design_id" => Ok(GeneratedField::DesignId),
+                            "source" => Ok(GeneratedField::Source),
+                            "ref" => Ok(GeneratedField::Ref),
+                            "folder" => Ok(GeneratedField::Folder),
+                            "entry" => Ok(GeneratedField::Entry),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ImportDesignRequest;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.ImportDesignRequest")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ImportDesignRequest, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut design_id__ = None;
+                let mut source__ = None;
+                let mut r#ref__ = None;
+                let mut folder__ = None;
+                let mut entry__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::DesignId => {
+                            if design_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("designId"));
+                            }
+                            design_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Source => {
+                            if source__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("source"));
+                            }
+                            source__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Ref => {
+                            if r#ref__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ref"));
+                            }
+                            r#ref__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Folder => {
+                            if folder__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("folder"));
+                            }
+                            folder__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Entry => {
+                            if entry__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("entry"));
+                            }
+                            entry__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(ImportDesignRequest {
+                    design_id: design_id__.unwrap_or_default(),
+                    source: source__.unwrap_or_default(),
+                    r#ref: r#ref__.unwrap_or_default(),
+                    folder: folder__.unwrap_or_default(),
+                    entry: entry__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.ImportDesignRequest", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ImportDesignResponse {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.design.is_some() {
+            len += 1;
+        }
+        if self.revision.is_some() {
+            len += 1;
+        }
+        if self.outcome != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.ImportDesignResponse", len)?;
+        if let Some(v) = self.design.as_ref() {
+            struct_ser.serialize_field("design", v)?;
+        }
+        if let Some(v) = self.revision.as_ref() {
+            struct_ser.serialize_field("revision", v)?;
+        }
+        if self.outcome != 0 {
+            let v = AddOutcome::try_from(self.outcome)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.outcome)))?;
+            struct_ser.serialize_field("outcome", &v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ImportDesignResponse {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "design",
+            "revision",
+            "outcome",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Design,
+            Revision,
+            Outcome,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "design" => Ok(GeneratedField::Design),
+                            "revision" => Ok(GeneratedField::Revision),
+                            "outcome" => Ok(GeneratedField::Outcome),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ImportDesignResponse;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.ImportDesignResponse")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ImportDesignResponse, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut design__ = None;
+                let mut revision__ = None;
+                let mut outcome__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Design => {
+                            if design__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("design"));
+                            }
+                            design__ = map_.next_value()?;
+                        }
+                        GeneratedField::Revision => {
+                            if revision__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("revision"));
+                            }
+                            revision__ = map_.next_value()?;
+                        }
+                        GeneratedField::Outcome => {
+                            if outcome__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("outcome"));
+                            }
+                            outcome__ = Some(map_.next_value::<AddOutcome>()? as i32);
+                        }
+                    }
+                }
+                Ok(ImportDesignResponse {
+                    design: design__,
+                    revision: revision__,
+                    outcome: outcome__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.ImportDesignResponse", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for ImportPackFilesRequest {

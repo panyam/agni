@@ -47,13 +47,17 @@ func NewAccessGuard(src SourceAccess, uploads string) *AccessGuard {
 const packViews = "@packs"
 
 // Sources returns the private sources arts were read from, sorted, with none repeated. An artifact
-// names its own when it was read, and one written before agni issue 1728 is guarded by its mount.
+// names its own when it was read, and one written before agni issue 1728 is guarded by its mount. An
+// imported artifact guards nothing, since its importer opened it to every caller (agni issue 2036).
 func (g *AccessGuard) Sources(arts []*webapi.Artifact) []string {
 	if g == nil {
 		return nil
 	}
 	var out []string
 	for _, a := range arts {
+		if a.GetSource().GetImported() != nil {
+			continue
+		}
 		s := a.GetSource().GetAccessSource()
 		if s == "" {
 			s = g.src.Guarding(a.GetSource().GetMount())
@@ -68,14 +72,15 @@ func (g *AccessGuard) Sources(arts []*webapi.Artifact) []string {
 
 // stampSources records on each write the private source its mount reads, so the files stay guarded
 // after an unlink or the mount's deletion. It runs whether or not reads are guarded, so a design
-// linked on a server without --auth is guarded once the server runs with it (agni issue 1778).
+// linked on a server without --auth is guarded once the server runs with it (agni issue 1778). An
+// imported write is left unguarded (agni issue 2036).
 func stampSources(src SourceAccess, writes []ArtifactWrite) {
 	if src == nil {
 		return
 	}
 	for i := range writes {
 		w := writes[i].Source
-		if w == nil || w.GetAccessSource() != "" {
+		if w == nil || w.GetAccessSource() != "" || w.GetImported() != nil {
 			continue
 		}
 		if s := src.Guarding(w.GetMount()); s != "" {

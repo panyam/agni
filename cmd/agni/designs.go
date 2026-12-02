@@ -444,6 +444,45 @@ agni designs sync moves it. A tag or commit is pinned. Linking again replaces th
 		},
 	}
 
+	var importFolder, importEntry string
+	importCmd := &cobra.Command{
+		Use:   "import <id> <owner>/<repo>[@<ref>]",
+		Short: "Copy one commit of a GitHub repo into a design everyone on the server can open",
+		Long: `import reads a GitHub repo at a ref through a GitHub connection of yours, copies the commit's files
+into the server, and keeps the commit as a revision of the design (agni issue 2036). Importing the same
+id at another commit adds a revision. Everyone the server lets in can open an imported design, and a
+read of it never reaches GitHub. With no connection of yours that reads the repo, it prints where to
+connect GitHub in a browser; connect there and run it again.
+
+  agni designs import bb hw/baseboard@rev-b --remote https://agni.example.com
+  agni designs import bb hw/baseboard@rev-c --remote https://agni.example.com`,
+		Args: cobra.ExactArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			c, err := client(cmd)
+			if err != nil {
+				return err
+			}
+			repo, ref, _ := strings.Cut(args[1], "@")
+			resp, err := unary(cmd.Context(), c.designs.ImportDesign, &webapi.ImportDesignRequest{
+				DesignId: designID(args[0]), Source: repo, Ref: ref, Folder: importFolder, Entry: importEntry,
+			})
+			if cg := connectGitHubDetail(err); cg != nil && cg.GetUrl() != "" {
+				return fmt.Errorf("no GitHub connection of yours reads %s; open %s%s in a browser to connect GitHub, then run this again", cg.GetSource(), strings.TrimRight(remoteURL, "/"), cg.GetUrl())
+			}
+			if err != nil {
+				return err
+			}
+			out := cmd.OutOrStdout()
+			fmt.Fprintf(out, "%s\t%s\n", resp.GetDesign().GetName(), strings.ToLower(strings.TrimPrefix(resp.GetOutcome().String(), "ADD_OUTCOME_")))
+			if rv := resp.GetRevision(); rv != nil {
+				printRevision(out, rv)
+			}
+			return nil
+		},
+	}
+	importCmd.Flags().StringVar(&importFolder, "folder", "", "the folder in the repo that holds the design, its root when empty")
+	importCmd.Flags().StringVar(&importEntry, "entry", "", "the entry file's path in the folder, to pick one design when the folder makes several")
+
 	unlink := &cobra.Command{
 		Use:   "unlink <id> <artifact>",
 		Short: "Keep a linked artifact's files as uploaded ones, so put can replace them",
@@ -566,7 +605,7 @@ records who published what (agni mounts writes).
 	publish.Flags().StringVar(&publishTo, "to", "", "the mount and folder to publish into, as <mount>/<path> (required)")
 	publish.Flags().StringVar(&publishMessage, "message", "", "what the publish is, kept in the server's write record and in a commit where the source commits")
 
-	cmd.AddCommand(create, list, get, update, artifacts, put, rm, push, add, link, unlink, sync, revisions, publish)
+	cmd.AddCommand(create, list, get, update, artifacts, put, rm, push, add, link, importCmd, unlink, sync, revisions, publish)
 	return cmd
 }
 
@@ -682,7 +721,40 @@ func printRevision(w io.Writer, r *webapi.DesignRevision) {
 	if m := r.GetMessage(); m != "" {
 		notes = append(notes, fmt.Sprintf("%q", m))
 	}
+	for _, i := range r.GetImports() {
+		notes = append(notes, "imported "+importString(i))
+	}
 	fmt.Fprintf(w, "%s\t%s\n", r.GetName(), strings.Join(notes, "; "))
+}
+
+// importString names where an import copied its files from: the repo, the ref it named, the commit,
+// and who imported it, such as "from github://hw/baseboard@rev-b at 3f1c... by local:carol".
+func importString(i *webapi.ArtifactImport) string {
+	s := "from " + i.GetSource()
+	if i.GetRef() != "" {
+		s += "@" + i.GetRef()
+	}
+	s += " at " + i.GetCommit()
+	if i.GetImporter() != "" {
+		s += " by " + i.GetImporter()
+	}
+	return s
+}
+
+// connectGitHubDetail is the ConnectGitHub detail err carries, nil for none (agni issue 2036).
+func connectGitHubDetail(err error) *webapi.ConnectGitHub {
+	var ce *connect.Error
+	if !errors.As(err, &ce) {
+		return nil
+	}
+	for _, d := range ce.Details() {
+		if v, derr := d.Value(); derr == nil {
+			if cg, ok := v.(*webapi.ConnectGitHub); ok {
+				return cg
+			}
+		}
+	}
+	return nil
 }
 
 func printArtifact(w io.Writer, a *webapi.Artifact) {
@@ -692,6 +764,11 @@ func printArtifact(w io.Writer, a *webapi.Artifact) {
 		entry = "-"
 	}
 	fmt.Fprintf(w, "%s\t%s\tentry %s\t%d files\tcontent %s", a.GetName(), typ, entry, len(a.GetFiles()), artifactDigest(a))
+	if i := a.GetSource().GetImported(); i != nil {
+		// An import's mount is gone once it read the repo, so the line names the repo.
+		fmt.Fprintf(w, "\timported %s\n", importString(i))
+		return
+	}
 	if src := a.GetSource(); src.GetMount() != "" && src.GetMount() != uploadsMount {
 		fmt.Fprintf(w, "\tfrom %s", service.SourceString(src))
 		if v := src.GetVersion(); v != "" && v != src.GetRef() {

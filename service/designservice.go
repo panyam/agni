@@ -40,6 +40,10 @@ type DesignService struct {
 	// mountsOf finds the mounts of a source that moved, and is set by WithSourceChanges (agni issue
 	// 1726).
 	mountsOf MountsOf
+	// importer reads a repo for ImportDesign, and connectURL is where a browser connects GitHub
+	// (agni issue 2036). WithImports sets them.
+	importer   Importer
+	connectURL string
 }
 
 // NewDesignService returns a DesignService over catalog, reading uploaded file contents from blobs.

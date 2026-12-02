@@ -121,7 +121,7 @@ class Report(_message.Message):
     def __init__(self, name: _Optional[str] = ..., packs: _Optional[_Iterable[str]] = ..., project: _Optional[str] = ..., design_hash: _Optional[str] = ..., pack_hashes: _Optional[_Iterable[str]] = ..., results: _Optional[_Union[_checks_pb2.CheckDesignResponse, _Mapping]] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., design_changed: _Optional[bool] = ..., packs_changed: _Optional[_Iterable[str]] = ..., finding_count: _Optional[int] = ..., source_versions: _Optional[_Mapping[str, str]] = ..., revision: _Optional[str] = ..., pack_versions: _Optional[_Mapping[str, str]] = ...) -> None: ...
 
 class DesignRevision(_message.Message):
-    __slots__ = ("name", "revision_id", "refs", "source_versions", "create_time", "current", "commit_time", "message")
+    __slots__ = ("name", "revision_id", "refs", "source_versions", "create_time", "current", "commit_time", "message", "imports")
     class SourceVersionsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -137,6 +137,7 @@ class DesignRevision(_message.Message):
     CURRENT_FIELD_NUMBER: _ClassVar[int]
     COMMIT_TIME_FIELD_NUMBER: _ClassVar[int]
     MESSAGE_FIELD_NUMBER: _ClassVar[int]
+    IMPORTS_FIELD_NUMBER: _ClassVar[int]
     name: str
     revision_id: str
     refs: _containers.RepeatedScalarFieldContainer[str]
@@ -145,7 +146,8 @@ class DesignRevision(_message.Message):
     current: bool
     commit_time: _timestamp_pb2.Timestamp
     message: str
-    def __init__(self, name: _Optional[str] = ..., revision_id: _Optional[str] = ..., refs: _Optional[_Iterable[str]] = ..., source_versions: _Optional[_Mapping[str, str]] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., current: _Optional[bool] = ..., commit_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., message: _Optional[str] = ...) -> None: ...
+    imports: _containers.RepeatedCompositeFieldContainer[ArtifactImport]
+    def __init__(self, name: _Optional[str] = ..., revision_id: _Optional[str] = ..., refs: _Optional[_Iterable[str]] = ..., source_versions: _Optional[_Mapping[str, str]] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., current: _Optional[bool] = ..., commit_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., message: _Optional[str] = ..., imports: _Optional[_Iterable[_Union[ArtifactImport, _Mapping]]] = ...) -> None: ...
 
 class ListDesignRevisionsRequest(_message.Message):
     __slots__ = ("parent", "page_size", "page_token", "source", "branch")
@@ -282,7 +284,7 @@ class Artifact(_message.Message):
     def __init__(self, name: _Optional[str] = ..., files: _Optional[_Iterable[_Union[_snapshot_pb2.SnapshotFile, _Mapping]]] = ..., type: _Optional[_Union[ArtifactType, str]] = ..., entry: _Optional[str] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., source: _Optional[_Union[ArtifactSource, _Mapping]] = ...) -> None: ...
 
 class ArtifactSource(_message.Message):
-    __slots__ = ("mount", "path", "ref", "follow", "version", "read_time", "read_hash", "access_source", "newer_version", "newer_time", "companion_of")
+    __slots__ = ("mount", "path", "ref", "follow", "version", "read_time", "read_hash", "access_source", "newer_version", "newer_time", "companion_of", "imported")
     MOUNT_FIELD_NUMBER: _ClassVar[int]
     PATH_FIELD_NUMBER: _ClassVar[int]
     REF_FIELD_NUMBER: _ClassVar[int]
@@ -294,6 +296,7 @@ class ArtifactSource(_message.Message):
     NEWER_VERSION_FIELD_NUMBER: _ClassVar[int]
     NEWER_TIME_FIELD_NUMBER: _ClassVar[int]
     COMPANION_OF_FIELD_NUMBER: _ClassVar[int]
+    IMPORTED_FIELD_NUMBER: _ClassVar[int]
     mount: str
     path: str
     ref: str
@@ -305,7 +308,8 @@ class ArtifactSource(_message.Message):
     newer_version: str
     newer_time: _timestamp_pb2.Timestamp
     companion_of: str
-    def __init__(self, mount: _Optional[str] = ..., path: _Optional[str] = ..., ref: _Optional[str] = ..., follow: _Optional[bool] = ..., version: _Optional[str] = ..., read_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., read_hash: _Optional[str] = ..., access_source: _Optional[str] = ..., newer_version: _Optional[str] = ..., newer_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., companion_of: _Optional[str] = ...) -> None: ...
+    imported: ArtifactImport
+    def __init__(self, mount: _Optional[str] = ..., path: _Optional[str] = ..., ref: _Optional[str] = ..., follow: _Optional[bool] = ..., version: _Optional[str] = ..., read_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., read_hash: _Optional[str] = ..., access_source: _Optional[str] = ..., newer_version: _Optional[str] = ..., newer_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., companion_of: _Optional[str] = ..., imported: _Optional[_Union[ArtifactImport, _Mapping]] = ...) -> None: ...
 
 class AddDesignsRequest(_message.Message):
     __slots__ = ("uri", "designs", "validate_only", "no_symbol_copy", "on_exists", "allow_partial")
@@ -360,6 +364,52 @@ class AddDesignsResponse(_message.Message):
     uncopied_symbols: _containers.RepeatedScalarFieldContainer[str]
     results: _containers.RepeatedCompositeFieldContainer[AddResult]
     def __init__(self, designs: _Optional[_Iterable[_Union[_project_pb2.Design, _Mapping]]] = ..., uncopied_symbols: _Optional[_Iterable[str]] = ..., results: _Optional[_Iterable[_Union[AddResult, _Mapping]]] = ...) -> None: ...
+
+class ImportDesignRequest(_message.Message):
+    __slots__ = ("design_id", "source", "ref", "folder", "entry")
+    DESIGN_ID_FIELD_NUMBER: _ClassVar[int]
+    SOURCE_FIELD_NUMBER: _ClassVar[int]
+    REF_FIELD_NUMBER: _ClassVar[int]
+    FOLDER_FIELD_NUMBER: _ClassVar[int]
+    ENTRY_FIELD_NUMBER: _ClassVar[int]
+    design_id: str
+    source: str
+    ref: str
+    folder: str
+    entry: str
+    def __init__(self, design_id: _Optional[str] = ..., source: _Optional[str] = ..., ref: _Optional[str] = ..., folder: _Optional[str] = ..., entry: _Optional[str] = ...) -> None: ...
+
+class ImportDesignResponse(_message.Message):
+    __slots__ = ("design", "revision", "outcome")
+    DESIGN_FIELD_NUMBER: _ClassVar[int]
+    REVISION_FIELD_NUMBER: _ClassVar[int]
+    OUTCOME_FIELD_NUMBER: _ClassVar[int]
+    design: _project_pb2.Design
+    revision: DesignRevision
+    outcome: AddOutcome
+    def __init__(self, design: _Optional[_Union[_project_pb2.Design, _Mapping]] = ..., revision: _Optional[_Union[DesignRevision, _Mapping]] = ..., outcome: _Optional[_Union[AddOutcome, str]] = ...) -> None: ...
+
+class ArtifactImport(_message.Message):
+    __slots__ = ("source", "ref", "commit", "importer", "import_time")
+    SOURCE_FIELD_NUMBER: _ClassVar[int]
+    REF_FIELD_NUMBER: _ClassVar[int]
+    COMMIT_FIELD_NUMBER: _ClassVar[int]
+    IMPORTER_FIELD_NUMBER: _ClassVar[int]
+    IMPORT_TIME_FIELD_NUMBER: _ClassVar[int]
+    source: str
+    ref: str
+    commit: str
+    importer: str
+    import_time: _timestamp_pb2.Timestamp
+    def __init__(self, source: _Optional[str] = ..., ref: _Optional[str] = ..., commit: _Optional[str] = ..., importer: _Optional[str] = ..., import_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class ConnectGitHub(_message.Message):
+    __slots__ = ("source", "url")
+    SOURCE_FIELD_NUMBER: _ClassVar[int]
+    URL_FIELD_NUMBER: _ClassVar[int]
+    source: str
+    url: str
+    def __init__(self, source: _Optional[str] = ..., url: _Optional[str] = ...) -> None: ...
 
 class GetArtifactRequest(_message.Message):
     __slots__ = ("name",)

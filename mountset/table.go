@@ -95,6 +95,11 @@ type Config struct {
 	// UserTokens and ConnectionsKey, a reader checks callers through CanRead instead (agni issue
 	// 1778).
 	HidePrivate bool
+	// AnonymousOwner owns the GitHub connections a server that signs no one in keeps, so every
+	// caller there connects and imports through the same ones (agni issue 2036). A caller with no
+	// subject reads as AnonymousOwner. Empty, as on a server that signs people in, leaves such a
+	// caller with no connection.
+	AnonymousOwner string
 	// S3Endpoint, GCSEndpoint and GraphAPI point the S3, Cloud Storage and Microsoft Graph drivers
 	// at another host: an S3-compatible store such as MinIO, a national cloud, or a test's fake.
 	// Empty takes each service's public endpoint (agni issues 1729, 1730).
@@ -170,6 +175,8 @@ type Table struct {
 	subs records.Store
 	// githubAPI is Config.GitHubAPI, the API a signed-in person's connection reads through.
 	githubAPI string
+	// anonymousOwner is Config.AnonymousOwner.
+	anonymousOwner string
 }
 
 // NewTable returns a table serving fixed and nothing else, for the CLI and for a server with no
@@ -320,6 +327,7 @@ func Open(cfg Config) (*Table, error) {
 		t.writeGrants = connections.NewService(nil, connections.WithSourceGrants(cfg.WriteGrants...))
 	}
 	t.githubAPI = cfg.GitHubAPI
+	t.anonymousOwner = cfg.AnonymousOwner
 	t.reg = mounts.NewRegistry(store, drivers, opts...)
 	if store != nil {
 		all, err := t.reg.List(context.Background())
@@ -353,7 +361,8 @@ func (t *Table) List() []mounts.Mount {
 	out := slices.Clone(t.fixed)
 	all, _ := t.reg.List(context.Background())
 	for _, m := range all {
-		if !t.Fixed(m.Name) && !(t.hidePrivate && m.Connection != "") {
+		// A mount over one person's connection is an import's, and only they can read it.
+		if !t.Fixed(m.Name) && !(t.hidePrivate && m.Connection != "") && m.ConnectionOwner == "" {
 			out = append(out, m)
 		}
 	}

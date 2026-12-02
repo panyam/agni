@@ -178,6 +178,18 @@ type sourceRecord struct {
 	// CompanionOf is the id of the entry whose design.yaml declared this artifact as a companion
 	// (agni issue 1890).
 	CompanionOf string `yaml:"companion_of,omitempty"`
+	// Imported is where an import copied the files from (agni issue 2036). An imported artifact is
+	// open to every caller.
+	Imported *importRecord `yaml:"imported,omitempty"`
+}
+
+// importRecord is an artifact's webapi.ArtifactImport as the record keeps it.
+type importRecord struct {
+	Source   string    `yaml:"source"`
+	Ref      string    `yaml:"ref,omitempty"`
+	Commit   string    `yaml:"commit"`
+	Importer string    `yaml:"importer,omitempty"`
+	Time     time.Time `yaml:"time"`
 }
 
 func sourceRecordOf(src *webapi.ArtifactSource) *sourceRecord {
@@ -188,7 +200,19 @@ func sourceRecordOf(src *webapi.ArtifactSource) *sourceRecord {
 	if src.GetReadTime() != nil {
 		out.ReadTime = src.GetReadTime().AsTime().UTC()
 	}
+	if imp := src.GetImported(); imp != nil {
+		out.Imported = &importRecord{Source: imp.GetSource(), Ref: imp.GetRef(), Commit: imp.GetCommit(), Importer: imp.GetImporter(), Time: imp.GetImportTime().AsTime().UTC()}
+	}
 	return out
+}
+
+// importProto is r's import as the wire gives it, nil for a nil r or one no import wrote.
+func (r *sourceRecord) importProto() *webapi.ArtifactImport {
+	if r == nil || r.Imported == nil {
+		return nil
+	}
+	i := r.Imported
+	return &webapi.ArtifactImport{Source: i.Source, Ref: i.Ref, Commit: i.Commit, Importer: i.Importer, ImportTime: timestamppb.New(i.Time)}
 }
 
 func (r *sourceRecord) proto() *webapi.ArtifactSource {
@@ -196,6 +220,7 @@ func (r *sourceRecord) proto() *webapi.ArtifactSource {
 	if !r.ReadTime.IsZero() {
 		out.ReadTime = timestamppb.New(r.ReadTime)
 	}
+	out.Imported = r.importProto()
 	// A mark the files caught up with says nothing more.
 	if r.NewerVersion != "" && r.NewerVersion != r.Version {
 		out.NewerVersion = r.NewerVersion

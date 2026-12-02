@@ -2195,6 +2195,30 @@ pub mod design_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        pub async fn import_design(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ImportDesignRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ImportDesignResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.DesignService/ImportDesign",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("agni.v1.webapi.DesignService", "ImportDesign"));
+            self.inner.unary(req, path, codec).await
+        }
         pub async fn create_report(
             &mut self,
             request: impl tonic::IntoRequest<super::CreateReportRequest>,

@@ -65,6 +65,13 @@ type addedDesign struct {
 // Each proposal gets one result. Without allow_partial, one refused proposal fails the request and
 // nothing is kept. A proposal whose design exists follows on_exists (agni issue 1860).
 func (s *DesignService) AddDesigns(ctx context.Context, req *webapi.AddDesignsRequest) (*webapi.AddDesignsResponse, error) {
+	return s.addDesigns(ctx, req, nil)
+}
+
+// addDesigns is AddDesigns with stamp, when set, run on each planned design before anything is
+// written. An error from stamp refuses that proposal as a planning error does. ImportDesign stamps
+// each write with the commit it read (agni issue 2036).
+func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRequest, stamp func(*addedDesign) error) (*webapi.AddDesignsResponse, error) {
 	if s.proposer == nil || s.mountRead == nil {
 		return nil, fmt.Errorf("%w: this server reads no mounted folders into designs", ErrFailedPrecondition)
 	}
@@ -95,6 +102,9 @@ func (s *DesignService) AddDesigns(ctx context.Context, req *webapi.AddDesignsRe
 		result := &webapi.AddResult{Folder: want.GetFolder(), Entry: want.GetEntry()}
 		resp.Results = append(resp.Results, result)
 		add, exists, err := s.planOne(ctx, u.Mount, req, proposed.GetDesigns(), want, ids)
+		if err == nil && stamp != nil {
+			err = stamp(&add)
+		}
 		if add.id != "" {
 			result.Design = StandaloneDesignName(add.id)
 		}

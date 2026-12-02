@@ -219,6 +219,11 @@ func (s *DirStore) revisionOf(id, name string, r revisionYAML, current string) (
 			}
 			rv.SourceVersions[a.ID] = a.Source.Version
 		}
+		if i := a.Source.importProto(); i != nil && !slices.ContainsFunc(rv.Imports, func(o *webapi.ArtifactImport) bool {
+			return o.GetSource() == i.GetSource() && o.GetCommit() == i.GetCommit()
+		}) {
+			rv.Imports = append(rv.Imports, i)
+		}
 	}
 	return rv, d, nil
 }

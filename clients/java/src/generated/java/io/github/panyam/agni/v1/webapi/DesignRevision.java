@@ -38,6 +38,7 @@ private static final long serialVersionUID = 0L;
     refs_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
     message_ = "";
+    imports_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -460,6 +461,72 @@ java.lang.String defaultValue) {
     }
   }
 
+  public static final int IMPORTS_FIELD_NUMBER = 9;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.webapi.ArtifactImport> imports_;
+  /**
+   * <pre>
+   * imports names where each import in this revision copied its files from, one per repo and
+   * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.webapi.ArtifactImport> getImportsList() {
+    return imports_;
+  }
+  /**
+   * <pre>
+   * imports names where each import in this revision copied its files from, one per repo and
+   * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.webapi.ArtifactImportOrBuilder> 
+      getImportsOrBuilderList() {
+    return imports_;
+  }
+  /**
+   * <pre>
+   * imports names where each import in this revision copied its files from, one per repo and
+   * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+   */
+  @java.lang.Override
+  public int getImportsCount() {
+    return imports_.size();
+  }
+  /**
+   * <pre>
+   * imports names where each import in this revision copied its files from, one per repo and
+   * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.ArtifactImport getImports(int index) {
+    return imports_.get(index);
+  }
+  /**
+   * <pre>
+   * imports names where each import in this revision copied its files from, one per repo and
+   * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.ArtifactImportOrBuilder getImportsOrBuilder(
+      int index) {
+    return imports_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -500,6 +567,9 @@ java.lang.String defaultValue) {
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(message_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 8, message_);
+    }
+    for (int i = 0; i < imports_.size(); i++) {
+      output.writeMessage(9, imports_.get(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -544,6 +614,15 @@ java.lang.String defaultValue) {
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(message_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(8, message_);
     }
+
+        {
+          final int count = imports_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(imports_.get(i));
+          }
+          size += 1 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -590,6 +669,8 @@ java.lang.String defaultValue) {
     }
     if (!getMessage()
         .equals(other.getMessage())) return false;
+    if (!getImportsList()
+        .equals(other.getImportsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -626,6 +707,10 @@ java.lang.String defaultValue) {
     }
     hash = (37 * hash) + MESSAGE_FIELD_NUMBER;
     hash = (53 * hash) + getMessage().hashCode();
+    if (getImportsCount() > 0) {
+      hash = (37 * hash) + IMPORTS_FIELD_NUMBER;
+      hash = (53 * hash) + getImportsList().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -785,6 +870,7 @@ java.lang.String defaultValue) {
               .alwaysUseFieldBuilders) {
         internalGetCreateTimeFieldBuilder();
         internalGetCommitTimeFieldBuilder();
+        internalGetImportsFieldBuilder();
       }
     }
     @java.lang.Override
@@ -808,6 +894,13 @@ java.lang.String defaultValue) {
         commitTimeBuilder_ = null;
       }
       message_ = "";
+      if (importsBuilder_ == null) {
+        imports_ = java.util.Collections.emptyList();
+      } else {
+        imports_ = null;
+        importsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000100);
       return this;
     }
 
@@ -834,9 +927,22 @@ java.lang.String defaultValue) {
     @java.lang.Override
     public io.github.panyam.agni.v1.webapi.DesignRevision buildPartial() {
       io.github.panyam.agni.v1.webapi.DesignRevision result = new io.github.panyam.agni.v1.webapi.DesignRevision(this);
+      buildPartialRepeatedFields(result);
       if (bitField0_ != 0) { buildPartial0(result); }
       onBuilt();
       return result;
+    }
+
+    private void buildPartialRepeatedFields(io.github.panyam.agni.v1.webapi.DesignRevision result) {
+      if (importsBuilder_ == null) {
+        if (((bitField0_ & 0x00000100) != 0)) {
+          imports_ = java.util.Collections.unmodifiableList(imports_);
+          bitField0_ = (bitField0_ & ~0x00000100);
+        }
+        result.imports_ = imports_;
+      } else {
+        result.imports_ = importsBuilder_.build();
+      }
     }
 
     private void buildPartial0(io.github.panyam.agni.v1.webapi.DesignRevision result) {
@@ -926,6 +1032,32 @@ java.lang.String defaultValue) {
         bitField0_ |= 0x00000080;
         onChanged();
       }
+      if (importsBuilder_ == null) {
+        if (!other.imports_.isEmpty()) {
+          if (imports_.isEmpty()) {
+            imports_ = other.imports_;
+            bitField0_ = (bitField0_ & ~0x00000100);
+          } else {
+            ensureImportsIsMutable();
+            imports_.addAll(other.imports_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.imports_.isEmpty()) {
+          if (importsBuilder_.isEmpty()) {
+            importsBuilder_.dispose();
+            importsBuilder_ = null;
+            imports_ = other.imports_;
+            bitField0_ = (bitField0_ & ~0x00000100);
+            importsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetImportsFieldBuilder() : null;
+          } else {
+            importsBuilder_.addAllMessages(other.imports_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -998,6 +1130,19 @@ java.lang.String defaultValue) {
               bitField0_ |= 0x00000080;
               break;
             } // case 66
+            case 74: {
+              io.github.panyam.agni.v1.webapi.ArtifactImport m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.webapi.ArtifactImport.parser(),
+                      extensionRegistry);
+              if (importsBuilder_ == null) {
+                ensureImportsIsMutable();
+                imports_.add(m);
+              } else {
+                importsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 74
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1964,6 +2109,330 @@ java.lang.String defaultValue) {
       bitField0_ |= 0x00000080;
       onChanged();
       return this;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.webapi.ArtifactImport> imports_ =
+      java.util.Collections.emptyList();
+    private void ensureImportsIsMutable() {
+      if (!((bitField0_ & 0x00000100) != 0)) {
+        imports_ = new java.util.ArrayList<io.github.panyam.agni.v1.webapi.ArtifactImport>(imports_);
+        bitField0_ |= 0x00000100;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.webapi.ArtifactImport, io.github.panyam.agni.v1.webapi.ArtifactImport.Builder, io.github.panyam.agni.v1.webapi.ArtifactImportOrBuilder> importsBuilder_;
+
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.webapi.ArtifactImport> getImportsList() {
+      if (importsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(imports_);
+      } else {
+        return importsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public int getImportsCount() {
+      if (importsBuilder_ == null) {
+        return imports_.size();
+      } else {
+        return importsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.ArtifactImport getImports(int index) {
+      if (importsBuilder_ == null) {
+        return imports_.get(index);
+      } else {
+        return importsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public Builder setImports(
+        int index, io.github.panyam.agni.v1.webapi.ArtifactImport value) {
+      if (importsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureImportsIsMutable();
+        imports_.set(index, value);
+        onChanged();
+      } else {
+        importsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public Builder setImports(
+        int index, io.github.panyam.agni.v1.webapi.ArtifactImport.Builder builderForValue) {
+      if (importsBuilder_ == null) {
+        ensureImportsIsMutable();
+        imports_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        importsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public Builder addImports(io.github.panyam.agni.v1.webapi.ArtifactImport value) {
+      if (importsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureImportsIsMutable();
+        imports_.add(value);
+        onChanged();
+      } else {
+        importsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public Builder addImports(
+        int index, io.github.panyam.agni.v1.webapi.ArtifactImport value) {
+      if (importsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureImportsIsMutable();
+        imports_.add(index, value);
+        onChanged();
+      } else {
+        importsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public Builder addImports(
+        io.github.panyam.agni.v1.webapi.ArtifactImport.Builder builderForValue) {
+      if (importsBuilder_ == null) {
+        ensureImportsIsMutable();
+        imports_.add(builderForValue.build());
+        onChanged();
+      } else {
+        importsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public Builder addImports(
+        int index, io.github.panyam.agni.v1.webapi.ArtifactImport.Builder builderForValue) {
+      if (importsBuilder_ == null) {
+        ensureImportsIsMutable();
+        imports_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        importsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public Builder addAllImports(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.webapi.ArtifactImport> values) {
+      if (importsBuilder_ == null) {
+        ensureImportsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, imports_);
+        onChanged();
+      } else {
+        importsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public Builder clearImports() {
+      if (importsBuilder_ == null) {
+        imports_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000100);
+        onChanged();
+      } else {
+        importsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public Builder removeImports(int index) {
+      if (importsBuilder_ == null) {
+        ensureImportsIsMutable();
+        imports_.remove(index);
+        onChanged();
+      } else {
+        importsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.ArtifactImport.Builder getImportsBuilder(
+        int index) {
+      return internalGetImportsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.ArtifactImportOrBuilder getImportsOrBuilder(
+        int index) {
+      if (importsBuilder_ == null) {
+        return imports_.get(index);  } else {
+        return importsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.webapi.ArtifactImportOrBuilder> 
+         getImportsOrBuilderList() {
+      if (importsBuilder_ != null) {
+        return importsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(imports_);
+      }
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.ArtifactImport.Builder addImportsBuilder() {
+      return internalGetImportsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.webapi.ArtifactImport.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.ArtifactImport.Builder addImportsBuilder(
+        int index) {
+      return internalGetImportsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.webapi.ArtifactImport.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * imports names where each import in this revision copied its files from, one per repo and
+     * commit, so a revision an import kept names the repo, the ref and the commit (agni issue 2036).
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.ArtifactImport imports = 9 [json_name = "imports"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.webapi.ArtifactImport.Builder> 
+         getImportsBuilderList() {
+      return internalGetImportsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.webapi.ArtifactImport, io.github.panyam.agni.v1.webapi.ArtifactImport.Builder, io.github.panyam.agni.v1.webapi.ArtifactImportOrBuilder> 
+        internalGetImportsFieldBuilder() {
+      if (importsBuilder_ == null) {
+        importsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.webapi.ArtifactImport, io.github.panyam.agni.v1.webapi.ArtifactImport.Builder, io.github.panyam.agni.v1.webapi.ArtifactImportOrBuilder>(
+                imports_,
+                ((bitField0_ & 0x00000100) != 0),
+                getParentForChildren(),
+                isClean());
+        imports_ = null;
+      }
+      return importsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.DesignRevision)
