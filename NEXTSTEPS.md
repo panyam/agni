@@ -14,15 +14,14 @@ Last pruned 2026-12-02, at `b056dcec`.
 ## At a glance
 
 **Mission #2032 is active** (2026-12-01), to find anything on a board by typing and measure it, as
-fast as the board's own tool, at 5 of 16. Its exercise, `make exercise-board-analysis`, last ran
-clean on 2026-12-02 at `397cf6a2`: every open and find step passed on Jetson but the wasm reload,
-which runs 0.49 to 0.53 s against 500 ms (#2040). Two runs after PR 2050 could not run cleanly under
-load from other work; #2053 makes the exercise skip judging on a loaded machine. PRs 2046 and 2050
-serve a board's geometry and its schematic-joined keys by content key over cacheable GETs, so a
-reload reads both from the browser's cache and a schematic edit refetches only the keys. Next is
-#2027, whose engine-call-or-layer-data question is on the issue. #2052 holds the find box's open
-decisions (fuzzy rules, patterns across sheets, Command-F). Mission #2033 (onboarding, import from
-GitHub at import time only) is next in a second worktree, at #2036.
+fast as the board's own tool. Its exercise, `make exercise-board-analysis WAIT_IDLE=1`, last ran on
+2026-12-02 at `5c3a9857`: every judged step passes on Jetson in both engines, and a step run over
+load 6 reads not judged (#2053). The measure tool reads the copper under its cursor (PR 2055), and
+the exercise holds a trace's width to the board file. Next is #2028 (net length, skew, delay), then
+#2029 (net names on the copper) and #2030. #2056 gives board views beside the canvas the same
+readout. #2052 holds the find box's open decisions (fuzzy rules, patterns across sheets, Command-F),
+and #2040 the browser engine's start. Mission #2033 (onboarding, import from GitHub at import time
+only) is next in a second worktree, at #2036.
 
 **Mission #1708 is paused** with all 52 tickets closed, the last in PRs 2042 and 2047. It aims at
 running agni check on a real board and trusting every verdict. Its exercise, `make exercise-checks` (#1712), holds Glasgow revC3's and
