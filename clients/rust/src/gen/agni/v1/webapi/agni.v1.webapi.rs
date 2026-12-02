@@ -1704,6 +1704,27 @@ pub struct GetBoardKeysResponse {
     #[prost(message, optional, tag="2")]
     pub board_stack: ::core::option::Option<super::geom::BoardStackView>,
 }
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetBoardFeaturesRequest {
+    /// geometry_key is GetBoardCatalog's key for the board's geometry.
+    #[prost(string, tag="1")]
+    pub geometry_key: ::prost::alloc::string::String,
+    /// layers names the BoardLayerRows whose features to answer: a copper layer, or "Through".
+    #[prost(string, repeated, tag="2")]
+    pub layers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetBoardFeaturesResponse {
+    /// features are the named layers' features, in the order the layers were named.
+    #[prost(message, repeated, tag="1")]
+    pub features: ::prost::alloc::vec::Vec<super::geom::BoardFeature>,
+    /// outline is the board's edge, each path in board units, for a feature's distance to it.
+    #[prost(message, repeated, tag="2")]
+    pub outline: ::prost::alloc::vec::Vec<super::geom::Polyline>,
+    /// units_per_mm turns the board units into millimetres.
+    #[prost(double, tag="3")]
+    pub units_per_mm: f64,
+}
 /// LayerKeys is one chunk's keys: the key_columns its PackedSheet leaves out in GetBoardLayers.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LayerKeys {

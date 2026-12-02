@@ -663,6 +663,627 @@ impl<'de> serde::Deserialize<'de> for BoardDrillSpan {
         deserializer.deserialize_struct("agni.v1.geom.BoardDrillSpan", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for BoardFeature {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.kind != 0 {
+            len += 1;
+        }
+        if !self.layer.is_empty() {
+            len += 1;
+        }
+        if !self.net.is_empty() {
+            len += 1;
+        }
+        if !self.ref_des.is_empty() {
+            len += 1;
+        }
+        if !self.pin.is_empty() {
+            len += 1;
+        }
+        if self.ax != 0 {
+            len += 1;
+        }
+        if self.ay != 0 {
+            len += 1;
+        }
+        if self.bx != 0 {
+            len += 1;
+        }
+        if self.by != 0 {
+            len += 1;
+        }
+        if self.cx != 0 {
+            len += 1;
+        }
+        if self.cy != 0 {
+            len += 1;
+        }
+        if self.width != 0 {
+            len += 1;
+        }
+        if self.radius != 0. {
+            len += 1;
+        }
+        if self.length != 0. {
+            len += 1;
+        }
+        if self.size_x != 0 {
+            len += 1;
+        }
+        if self.size_y != 0 {
+            len += 1;
+        }
+        if self.rotation_deg != 0. {
+            len += 1;
+        }
+        if !self.shape.is_empty() {
+            len += 1;
+        }
+        if self.drill != 0 {
+            len += 1;
+        }
+        if !self.lands.is_empty() {
+            len += 1;
+        }
+        if !self.from_layer.is_empty() {
+            len += 1;
+        }
+        if !self.to_layer.is_empty() {
+            len += 1;
+        }
+        if self.area != 0. {
+            len += 1;
+        }
+        if self.pour.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.geom.BoardFeature", len)?;
+        if self.kind != 0 {
+            let v = board_feature::Kind::try_from(self.kind)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.kind)))?;
+            struct_ser.serialize_field("kind", &v)?;
+        }
+        if !self.layer.is_empty() {
+            struct_ser.serialize_field("layer", &self.layer)?;
+        }
+        if !self.net.is_empty() {
+            struct_ser.serialize_field("net", &self.net)?;
+        }
+        if !self.ref_des.is_empty() {
+            struct_ser.serialize_field("refDes", &self.ref_des)?;
+        }
+        if !self.pin.is_empty() {
+            struct_ser.serialize_field("pin", &self.pin)?;
+        }
+        if self.ax != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("ax", ToString::to_string(&self.ax).as_str())?;
+        }
+        if self.ay != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("ay", ToString::to_string(&self.ay).as_str())?;
+        }
+        if self.bx != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("bx", ToString::to_string(&self.bx).as_str())?;
+        }
+        if self.by != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("by", ToString::to_string(&self.by).as_str())?;
+        }
+        if self.cx != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("cx", ToString::to_string(&self.cx).as_str())?;
+        }
+        if self.cy != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("cy", ToString::to_string(&self.cy).as_str())?;
+        }
+        if self.width != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("width", ToString::to_string(&self.width).as_str())?;
+        }
+        if self.radius != 0. {
+            struct_ser.serialize_field("radius", &self.radius)?;
+        }
+        if self.length != 0. {
+            struct_ser.serialize_field("length", &self.length)?;
+        }
+        if self.size_x != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("sizeX", ToString::to_string(&self.size_x).as_str())?;
+        }
+        if self.size_y != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("sizeY", ToString::to_string(&self.size_y).as_str())?;
+        }
+        if self.rotation_deg != 0. {
+            struct_ser.serialize_field("rotationDeg", &self.rotation_deg)?;
+        }
+        if !self.shape.is_empty() {
+            struct_ser.serialize_field("shape", &self.shape)?;
+        }
+        if self.drill != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("drill", ToString::to_string(&self.drill).as_str())?;
+        }
+        if !self.lands.is_empty() {
+            struct_ser.serialize_field("lands", &self.lands)?;
+        }
+        if !self.from_layer.is_empty() {
+            struct_ser.serialize_field("fromLayer", &self.from_layer)?;
+        }
+        if !self.to_layer.is_empty() {
+            struct_ser.serialize_field("toLayer", &self.to_layer)?;
+        }
+        if self.area != 0. {
+            struct_ser.serialize_field("area", &self.area)?;
+        }
+        if let Some(v) = self.pour.as_ref() {
+            struct_ser.serialize_field("pour", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for BoardFeature {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "kind",
+            "layer",
+            "net",
+            "ref_des",
+            "refDes",
+            "pin",
+            "ax",
+            "ay",
+            "bx",
+            "by",
+            "cx",
+            "cy",
+            "width",
+            "radius",
+            "length",
+            "size_x",
+            "sizeX",
+            "size_y",
+            "sizeY",
+            "rotation_deg",
+            "rotationDeg",
+            "shape",
+            "drill",
+            "lands",
+            "from_layer",
+            "fromLayer",
+            "to_layer",
+            "toLayer",
+            "area",
+            "pour",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Kind,
+            Layer,
+            Net,
+            RefDes,
+            Pin,
+            Ax,
+            Ay,
+            Bx,
+            By,
+            Cx,
+            Cy,
+            Width,
+            Radius,
+            Length,
+            SizeX,
+            SizeY,
+            RotationDeg,
+            Shape,
+            Drill,
+            Lands,
+            FromLayer,
+            ToLayer,
+            Area,
+            Pour,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "kind" => Ok(GeneratedField::Kind),
+                            "layer" => Ok(GeneratedField::Layer),
+                            "net" => Ok(GeneratedField::Net),
+                            "refDes" | "ref_des" => Ok(GeneratedField::RefDes),
+                            "pin" => Ok(GeneratedField::Pin),
+                            "ax" => Ok(GeneratedField::Ax),
+                            "ay" => Ok(GeneratedField::Ay),
+                            "bx" => Ok(GeneratedField::Bx),
+                            "by" => Ok(GeneratedField::By),
+                            "cx" => Ok(GeneratedField::Cx),
+                            "cy" => Ok(GeneratedField::Cy),
+                            "width" => Ok(GeneratedField::Width),
+                            "radius" => Ok(GeneratedField::Radius),
+                            "length" => Ok(GeneratedField::Length),
+                            "sizeX" | "size_x" => Ok(GeneratedField::SizeX),
+                            "sizeY" | "size_y" => Ok(GeneratedField::SizeY),
+                            "rotationDeg" | "rotation_deg" => Ok(GeneratedField::RotationDeg),
+                            "shape" => Ok(GeneratedField::Shape),
+                            "drill" => Ok(GeneratedField::Drill),
+                            "lands" => Ok(GeneratedField::Lands),
+                            "fromLayer" | "from_layer" => Ok(GeneratedField::FromLayer),
+                            "toLayer" | "to_layer" => Ok(GeneratedField::ToLayer),
+                            "area" => Ok(GeneratedField::Area),
+                            "pour" => Ok(GeneratedField::Pour),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = BoardFeature;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.geom.BoardFeature")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<BoardFeature, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut kind__ = None;
+                let mut layer__ = None;
+                let mut net__ = None;
+                let mut ref_des__ = None;
+                let mut pin__ = None;
+                let mut ax__ = None;
+                let mut ay__ = None;
+                let mut bx__ = None;
+                let mut by__ = None;
+                let mut cx__ = None;
+                let mut cy__ = None;
+                let mut width__ = None;
+                let mut radius__ = None;
+                let mut length__ = None;
+                let mut size_x__ = None;
+                let mut size_y__ = None;
+                let mut rotation_deg__ = None;
+                let mut shape__ = None;
+                let mut drill__ = None;
+                let mut lands__ = None;
+                let mut from_layer__ = None;
+                let mut to_layer__ = None;
+                let mut area__ = None;
+                let mut pour__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Kind => {
+                            if kind__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kind"));
+                            }
+                            kind__ = Some(map_.next_value::<board_feature::Kind>()? as i32);
+                        }
+                        GeneratedField::Layer => {
+                            if layer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("layer"));
+                            }
+                            layer__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Net => {
+                            if net__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("net"));
+                            }
+                            net__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RefDes => {
+                            if ref_des__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("refDes"));
+                            }
+                            ref_des__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Pin => {
+                            if pin__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pin"));
+                            }
+                            pin__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Ax => {
+                            if ax__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ax"));
+                            }
+                            ax__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Ay => {
+                            if ay__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ay"));
+                            }
+                            ay__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Bx => {
+                            if bx__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("bx"));
+                            }
+                            bx__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::By => {
+                            if by__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("by"));
+                            }
+                            by__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Cx => {
+                            if cx__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("cx"));
+                            }
+                            cx__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Cy => {
+                            if cy__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("cy"));
+                            }
+                            cy__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Width => {
+                            if width__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("width"));
+                            }
+                            width__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Radius => {
+                            if radius__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("radius"));
+                            }
+                            radius__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Length => {
+                            if length__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("length"));
+                            }
+                            length__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::SizeX => {
+                            if size_x__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sizeX"));
+                            }
+                            size_x__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::SizeY => {
+                            if size_y__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sizeY"));
+                            }
+                            size_y__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::RotationDeg => {
+                            if rotation_deg__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("rotationDeg"));
+                            }
+                            rotation_deg__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Shape => {
+                            if shape__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("shape"));
+                            }
+                            shape__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Drill => {
+                            if drill__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("drill"));
+                            }
+                            drill__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Lands => {
+                            if lands__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("lands"));
+                            }
+                            lands__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::FromLayer => {
+                            if from_layer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("fromLayer"));
+                            }
+                            from_layer__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ToLayer => {
+                            if to_layer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("toLayer"));
+                            }
+                            to_layer__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Area => {
+                            if area__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("area"));
+                            }
+                            area__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Pour => {
+                            if pour__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pour"));
+                            }
+                            pour__ = map_.next_value()?;
+                        }
+                    }
+                }
+                Ok(BoardFeature {
+                    kind: kind__.unwrap_or_default(),
+                    layer: layer__.unwrap_or_default(),
+                    net: net__.unwrap_or_default(),
+                    ref_des: ref_des__.unwrap_or_default(),
+                    pin: pin__.unwrap_or_default(),
+                    ax: ax__.unwrap_or_default(),
+                    ay: ay__.unwrap_or_default(),
+                    bx: bx__.unwrap_or_default(),
+                    by: by__.unwrap_or_default(),
+                    cx: cx__.unwrap_or_default(),
+                    cy: cy__.unwrap_or_default(),
+                    width: width__.unwrap_or_default(),
+                    radius: radius__.unwrap_or_default(),
+                    length: length__.unwrap_or_default(),
+                    size_x: size_x__.unwrap_or_default(),
+                    size_y: size_y__.unwrap_or_default(),
+                    rotation_deg: rotation_deg__.unwrap_or_default(),
+                    shape: shape__.unwrap_or_default(),
+                    drill: drill__.unwrap_or_default(),
+                    lands: lands__.unwrap_or_default(),
+                    from_layer: from_layer__.unwrap_or_default(),
+                    to_layer: to_layer__.unwrap_or_default(),
+                    area: area__.unwrap_or_default(),
+                    pour: pour__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.geom.BoardFeature", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for board_feature::Kind {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "KIND_UNSPECIFIED",
+            Self::Track => "KIND_TRACK",
+            Self::Arc => "KIND_ARC",
+            Self::Pad => "KIND_PAD",
+            Self::Via => "KIND_VIA",
+            Self::Pour => "KIND_POUR",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for board_feature::Kind {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "KIND_UNSPECIFIED",
+            "KIND_TRACK",
+            "KIND_ARC",
+            "KIND_PAD",
+            "KIND_VIA",
+            "KIND_POUR",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = board_feature::Kind;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "KIND_UNSPECIFIED" => Ok(board_feature::Kind::Unspecified),
+                    "KIND_TRACK" => Ok(board_feature::Kind::Track),
+                    "KIND_ARC" => Ok(board_feature::Kind::Arc),
+                    "KIND_PAD" => Ok(board_feature::Kind::Pad),
+                    "KIND_VIA" => Ok(board_feature::Kind::Via),
+                    "KIND_POUR" => Ok(board_feature::Kind::Pour),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
+    }
+}
 impl serde::Serialize for BoardGeometry {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -10979,6 +11600,118 @@ impl<'de> serde::Deserialize<'de> for Via {
             }
         }
         deserializer.deserialize_struct("agni.v1.geom.Via", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ViaLand {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.layer.is_empty() {
+            len += 1;
+        }
+        if self.size != 0 {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.geom.ViaLand", len)?;
+        if !self.layer.is_empty() {
+            struct_ser.serialize_field("layer", &self.layer)?;
+        }
+        if self.size != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("size", ToString::to_string(&self.size).as_str())?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ViaLand {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "layer",
+            "size",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Layer,
+            Size,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "layer" => Ok(GeneratedField::Layer),
+                            "size" => Ok(GeneratedField::Size),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ViaLand;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.geom.ViaLand")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ViaLand, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut layer__ = None;
+                let mut size__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Layer => {
+                            if layer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("layer"));
+                            }
+                            layer__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Size => {
+                            if size__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("size"));
+                            }
+                            size__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                    }
+                }
+                Ok(ViaLand {
+                    layer: layer__.unwrap_or_default(),
+                    size: size__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.geom.ViaLand", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for WireGeometry {

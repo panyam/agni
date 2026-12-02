@@ -1826,6 +1826,126 @@ pub struct BoardStackRow {
     #[prost(bool, tag="10")]
     pub thickness_defaulted: bool,
 }
+/// BoardFeature is one copper feature of a board, as the measuring tool reads it (agni issue 2027): a
+/// track, an arc, a pad, a via or a pour. It comes from the board file alone, so it travels with a
+/// board's geometry and its geometry_key. Positions and lengths are board units, as a board's
+/// BoardGeometry states them and before a PackedSheet's origin comes off. units_per_mm on the answer
+/// that carries it turns them into millimetres.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BoardFeature {
+    #[prost(enumeration="board_feature::Kind", tag="1")]
+    pub kind: i32,
+    /// layer is the BoardLayerRow the feature draws in: a copper layer's name, or "Through" for a via or
+    /// a pad through the board.
+    #[prost(string, tag="2")]
+    pub layer: ::prost::alloc::string::String,
+    /// net is the net's name as the board file states it.
+    #[prost(string, tag="3")]
+    pub net: ::prost::alloc::string::String,
+    /// ref_des and pin name a pad's part and pad number.
+    #[prost(string, tag="4")]
+    pub ref_des: ::prost::alloc::string::String,
+    #[prost(string, tag="5")]
+    pub pin: ::prost::alloc::string::String,
+    /// (ax, ay) is a track's or an arc's start, and a pad's or a via's centre. (bx, by) is a track's or an
+    /// arc's end, and (cx, cy) an arc's centre.
+    #[prost(int64, tag="6")]
+    pub ax: i64,
+    #[prost(int64, tag="7")]
+    pub ay: i64,
+    #[prost(int64, tag="8")]
+    pub bx: i64,
+    #[prost(int64, tag="9")]
+    pub by: i64,
+    #[prost(int64, tag="10")]
+    pub cx: i64,
+    #[prost(int64, tag="11")]
+    pub cy: i64,
+    /// width is a track's or an arc's width. radius is an arc's, to its centreline. length runs along a
+    /// track's or an arc's centreline.
+    #[prost(int64, tag="12")]
+    pub width: i64,
+    #[prost(double, tag="13")]
+    pub radius: f64,
+    #[prost(double, tag="14")]
+    pub length: f64,
+    /// size_x and size_y are a pad's extents before rotation_deg turns it, in degrees counterclockwise,
+    /// and shape is its source word ("rect", "circle", "roundrect", ...).
+    #[prost(int64, tag="15")]
+    pub size_x: i64,
+    #[prost(int64, tag="16")]
+    pub size_y: i64,
+    #[prost(double, tag="17")]
+    pub rotation_deg: f64,
+    #[prost(string, tag="18")]
+    pub shape: ::prost::alloc::string::String,
+    /// drill is a pad's or a via's hole diameter, 0 for none.
+    #[prost(int64, tag="19")]
+    pub drill: i64,
+    /// lands are a via's pads, one per copper layer it has one on. from_layer and to_layer are the copper
+    /// layers its hole joins.
+    #[prost(message, repeated, tag="20")]
+    pub lands: ::prost::alloc::vec::Vec<ViaLand>,
+    #[prost(string, tag="21")]
+    pub from_layer: ::prost::alloc::string::String,
+    #[prost(string, tag="22")]
+    pub to_layer: ::prost::alloc::string::String,
+    /// area is a pour's copper area, its outline less its holes, in square board units.
+    #[prost(double, tag="23")]
+    pub area: f64,
+    /// pour is a pour's outline and holes, for telling whether a point lies on it.
+    #[prost(message, optional, tag="24")]
+    pub pour: ::core::option::Option<CopperShape>,
+}
+/// Nested message and enum types in `BoardFeature`.
+pub mod board_feature {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+    #[repr(i32)]
+    pub enum Kind {
+        Unspecified = 0,
+        Track = 1,
+        Arc = 2,
+        Pad = 3,
+        Via = 4,
+        Pour = 5,
+    }
+    impl Kind {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "KIND_UNSPECIFIED",
+                Self::Track => "KIND_TRACK",
+                Self::Arc => "KIND_ARC",
+                Self::Pad => "KIND_PAD",
+                Self::Via => "KIND_VIA",
+                Self::Pour => "KIND_POUR",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "KIND_UNSPECIFIED" => Some(Self::Unspecified),
+                "KIND_TRACK" => Some(Self::Track),
+                "KIND_ARC" => Some(Self::Arc),
+                "KIND_PAD" => Some(Self::Pad),
+                "KIND_VIA" => Some(Self::Via),
+                "KIND_POUR" => Some(Self::Pour),
+                _ => None,
+            }
+        }
+    }
+}
+/// ViaLand is a via's pad on one copper layer, its diameter in board units.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ViaLand {
+    #[prost(string, tag="1")]
+    pub layer: ::prost::alloc::string::String,
+    #[prost(int64, tag="2")]
+    pub size: i64,
+}
 /// HighlightShape selects HOW a highlight layer draws its matched entities (WS9-017).
 ///
 /// OUTLINE re-strokes each matched element's own geometry (wires, symbol shapes). It is the

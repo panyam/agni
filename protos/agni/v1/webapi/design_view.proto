@@ -70,6 +70,14 @@ service DesignViewService {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
 
+  // GetBoardFeatures answers the copper features of a set of a board's layers, and the board's
+  // outline, by geometry_key, for the measuring tool (agni issue 2027). A feature comes from the board
+  // file alone, so it shares the geometry's key, and the viewer asks for it once, when Measure turns
+  // on. Caching and refusals are as GetBoardLayers'.
+  rpc GetBoardFeatures(GetBoardFeaturesRequest) returns (GetBoardFeaturesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+
   // GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
   // device class, and says whether the node is a glyph, the generic box, the design's own symbol,
   // or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -372,6 +380,22 @@ message GetBoardKeysResponse {
   repeated LayerKeys layer_keys = 1;
   // board_stack is the board's stack, when the request asked for it.
   agni.v1.geom.BoardStackView board_stack = 2;
+}
+
+message GetBoardFeaturesRequest {
+  // geometry_key is GetBoardCatalog's key for the board's geometry.
+  string geometry_key = 1;
+  // layers names the BoardLayerRows whose features to answer: a copper layer, or "Through".
+  repeated string layers = 2;
+}
+
+message GetBoardFeaturesResponse {
+  // features are the named layers' features, in the order the layers were named.
+  repeated agni.v1.geom.BoardFeature features = 1;
+  // outline is the board's edge, each path in board units, for a feature's distance to it.
+  repeated agni.v1.geom.Polyline outline = 2;
+  // units_per_mm turns the board units into millimetres.
+  double units_per_mm = 3;
 }
 
 // LayerKeys is one chunk's keys: the key_columns its PackedSheet leaves out in GetBoardLayers.

@@ -4,13 +4,15 @@
 
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import type { CopperShape } from "./geom_board_pb";
+import { file_agni_v1_geom_geom_board } from "./geom_board_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file agni/v1/geom/geom_packed.proto.
  */
 export const file_agni_v1_geom_geom_packed: GenFile = /*@__PURE__*/
-  fileDesc("Ch5hZ25pL3YxL2dlb20vZ2VvbV9wYWNrZWQucHJvdG8SDGFnbmkudjEuZ2VvbSJ/CgxQcmltaXRpdmVLZXkSEQoJcHJpbWl0aXZlGAEgASgNEg8KB3JlZl9kZXMYAiABKAkSCwoDbmV0GAMgASgJEgsKA3BpbhgEIAEoCRIOCgZuZXRfaWQYBSABKAkSDgoGYnVzX2lkGAYgASgJEhEKCXBsYWNlbWVudBgHIAEoDSImCgZQaW5SZWYSDwoHcmVmX2RlcxgBIAEoCRILCgNwaW4YAiABKAki2AEKDUhpZ2hsaWdodFNwZWMSEgoKY29tcG9uZW50cxgBIAMoCRIMCgRuZXRzGAIgAygJEiIKBHBpbnMYAyADKAsyFC5hZ25pLnYxLmdlb20uUGluUmVmEg8KB25ldF9pZHMYCCADKAkSDwoHYnVzX2lkcxgJIAMoCRINCgVjb2xvchgEIAEoCRINCgVhbHBoYRgFIAEoAhIrCgVzaGFwZRgGIAEoDjIcLmFnbmkudjEuZ2VvbS5IaWdobGlnaHRTaGFwZRIUCgxzdHJva2Vfc2NhbGUYByABKAIirgEKD1BhY2tlZEhpZ2hsaWdodBIzCgZncm91cHMYASADKAsyIy5hZ25pLnYxLmdlb20uUGFja2VkSGlnaGxpZ2h0Lkdyb3VwGmYKBUdyb3VwEg0KBWNvbG9yGAEgASgJEg0KBWFscGhhGAIgASgCEhIKCnByaW1pdGl2ZXMYAyADKA0SKwoFc2hhcGUYBCABKA4yHC5hZ25pLnYxLmdlb20uSGlnaGxpZ2h0U2hhcGUilQEKB1RleHRSdW4SDAoEdGV4dBgBIAEoCRIoCgRraW5kGAIgASgOMhouYWduaS52MS5nZW9tLlRleHRSdW4uS2luZCJSCgRLaW5kEg4KCktJTkRfUExBSU4QABIQCgxLSU5EX09WRVJCQVIQARISCg5LSU5EX1NVQlNDUklQVBACEhQKEEtJTkRfU1VQRVJTQ1JJUFQQAyLdAQoLUGFja2VkTGFiZWwSCQoBeBgBIAEoBRIJCgF5GAIgASgFEgwKBHRleHQYAyABKAkSDgoGaGVpZ2h0GAQgASgFEhQKDHJvdGF0aW9uX2RlZxgFIAEoBRIPCgdqdXN0aWZ5GAYgASgJEg0KBWNvbG9yGAcgASgJEhEKCW1heF93aWR0aBgIIAEoBRIjCgRydW5zGAkgAygLMhUuYWduaS52MS5nZW9tLlRleHRSdW4SDQoFZ3JvdXAYCiABKA0SDgoGbWlycm9yGAsgASgIEg0KBXdpZHRoGAwgASgFInsKC1BhY2tlZEltYWdlEgkKAXgYASABKAUSCQoBeRgCIAEoBRIJCgF3GAMgASgFEgkKAWgYBCABKAUSDAoEbWltZRgFIAEoCRIMCgRkYXRhGAYgASgMEhQKDHJvdGF0aW9uX2RlZxgHIAEoBRIOCgZtaXJyb3IYCCABKAgi/AMKC1BhY2tlZFNoZWV0EhAKCHNoZWV0X2lkGAEgASgJEhYKDmxheW91dF92ZXJzaW9uGAIgASgFEhAKCG9yaWdpbl94GAMgASgDEhAKCG9yaWdpbl95GAQgASgDEhAKCHZlcnRpY2VzGAUgASgMEhIKCnByaW1pdGl2ZXMYBiABKAwSEwoLZm9udF9mYW1pbHkYCSABKAkSFAoMZ3JvdXBfY29sb3JzGAogAygJEhgKEGJhY2tncm91bmRfY29sb3IYCyABKAkSKQoGaW1hZ2VzGAwgAygLMhkuYWduaS52MS5nZW9tLlBhY2tlZEltYWdlEhQKDGdyb3VwX2FscGhhcxgNIAMoAhItCgtrZXlfY29sdW1ucxgOIAEoCzIYLmFnbmkudjEuZ2VvbS5QYWNrZWRLZXlzEjEKDWxhYmVsX2NvbHVtbnMYDyABKAsyGi5hZ25pLnYxLmdlb20uUGFja2VkTGFiZWxzEhQKDHVuaXRzX3Blcl9tbRgQIAEoARINCgVsYXllchgRIAEoCRIlCgRydW5zGBIgAygLMhcuYWduaS52MS5nZW9tLlBhY2tlZFJ1bhIrCgpsYWJlbF9ydW5zGBMgAygLMhcuYWduaS52MS5nZW9tLlBhY2tlZFJ1bkoECAcQCEoECAgQCVIEa2V5c1IGbGFiZWxzIikKCVBhY2tlZFJ1bhINCgVzdGFydBgBIAEoDRINCgVjb3VudBgCIAEoDSIuCgpQYWNrZWRLZXlzEg8KB3N0cmluZ3MYASADKAkSDwoHcmVjb3JkcxgCIAEoDCJdCgxQYWNrZWRMYWJlbHMSDwoHc3RyaW5ncxgBIAMoCRIPCgdyZWNvcmRzGAIgASgMEisKBHJ1bnMYAyADKAsyHS5hZ25pLnYxLmdlb20uUGFja2VkTGFiZWxSdW5zIkUKD1BhY2tlZExhYmVsUnVucxINCgVsYWJlbBgBIAEoDRIjCgRydW5zGAIgAygLMhUuYWduaS52MS5nZW9tLlRleHRSdW4inAEKDUJvYXJkTGF5ZXJSb3cSDAoEbmFtZRgBIAEoCRIMCgRraW5kGAIgASgJEgwKBHNpZGUYAyABKAkSDQoFY29sb3IYBCABKAkSFAoMc3ZnX3NlbGVjdG9yGAUgASgJEg4KBmdyb3VwcxgGIAMoDRIRCgl0aGlja25lc3MYByABKAkSGQoRaGlkZGVuX2J5X2RlZmF1bHQYCCABKAgi1QIKDkJvYXJkU3RhY2tWaWV3EikKBHJvd3MYASADKAsyGy5hZ25pLnYxLmdlb20uQm9hcmRTdGFja1JvdxIPCgdzdW1tYXJ5GAIgASgJEhEKCWRpc2FncmVlcxgDIAEoCBIsCgZkcmlsbHMYBCADKAsyHC5hZ25pLnYxLmdlb20uQm9hcmREcmlsbFNwYW4SFAoMb3V0bGluZV90cmlzGAUgAygBEhQKDHVuaXRzX3Blcl9tbRgGIAEoARIrCgZib2RpZXMYByADKAsyGy5hZ25pLnYxLmdlb20uQm9hcmRQYXJ0Qm9keRISCgpib2R5X2NvbG9yGAggASgJEhoKEmRlZmF1bHRfYm9keV9jb2xvchgJIAEoCRIrCgpib2FyZF9sb29rGAogASgLMhcuYWduaS52MS5nZW9tLkJvYXJkTG9vaxIQCgh0b3RhbF9tbRgLIAEoASJVCglCb2FyZExvb2sSDAoEbWFzaxgBIAEoCRIYChBtYXNrX292ZXJfY29wcGVyGAIgASgJEhIKCnBhZF9maW5pc2gYAyABKAkSDAoEc2lsaxgEIAEoCSLkAQoNQm9hcmRQYXJ0Qm9keRIPCgdyZWZfZGVzGAEgASgJEgwKBHNpZGUYAiABKAkSDwoHb3V0bGluZRgDIAMoARIWCgloZWlnaHRfbW0YBCABKAFIAIgBARISCgpwYXJ0X2NsYXNzGAUgASgJEg0KBWNvbG9yGAYgASgJEhcKD2RyYXduX2hlaWdodF9tbRgHIAEoARIYChBoZWlnaHRfZGVmYXVsdGVkGAggASgIEicKBm1vZGVscxgJIAMoCzIXLmFnbmkudjEuZ2VvbS5Cb2R5TW9kZWxCDAoKX2hlaWdodF9tbSIsCglCb2R5TW9kZWwSDAoEbWVzaBgBIAEoCRIRCgl0cmFuc2Zvcm0YAiADKAEipwEKDkJvYXJkRHJpbGxTcGFuEhIKCmxheWVyX2Zyb20YASABKAkSEAoIbGF5ZXJfdG8YAiABKAkSCgoCeHkYAyADKAESEAoIZGlhbWV0ZXIYBCADKAESCwoDbmV0GAUgAygJEhMKBnRvcF9tbRgGIAEoAUgAiAEBEhYKCWJvdHRvbV9tbRgHIAEoAUgBiAEBQgkKB190b3BfbW1CDAoKX2JvdHRvbV9tbSLaAQoNQm9hcmRTdGFja1JvdxIMCgRuYW1lGAEgASgJEgwKBGtpbmQYAiABKAkSDQoFbGF5ZXIYAyABKAkSEQoJdGhpY2tuZXNzGAQgASgJEhkKDHRoaWNrbmVzc19tbRgFIAEoAUgAiAEBEhAKCG1hdGVyaWFsGAYgASgJEg0KBWNvbG9yGAcgASgJEg4KBnRvcF9tbRgIIAEoARIRCglib3R0b21fbW0YCSABKAESGwoTdGhpY2tuZXNzX2RlZmF1bHRlZBgKIAEoCEIPCg1fdGhpY2tuZXNzX21tKrABCg5IaWdobGlnaHRTaGFwZRIfChtISUdITElHSFRfU0hBUEVfVU5TUEVDSUZJRUQQABIbChdISUdITElHSFRfU0hBUEVfT1VUTElORRABEiEKHUhJR0hMSUdIVF9TSEFQRV9CT1VORElOR19SRUNUEAISIwofSElHSExJR0hUX1NIQVBFX0JPVU5ESU5HX0NJUkNMRRADEhgKFEhJR0hMSUdIVF9TSEFQRV9QQVRIEARCLFoqZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS9nZW9tYgZwcm90bzM");
+  fileDesc("Ch5hZ25pL3YxL2dlb20vZ2VvbV9wYWNrZWQucHJvdG8SDGFnbmkudjEuZ2VvbSJ/CgxQcmltaXRpdmVLZXkSEQoJcHJpbWl0aXZlGAEgASgNEg8KB3JlZl9kZXMYAiABKAkSCwoDbmV0GAMgASgJEgsKA3BpbhgEIAEoCRIOCgZuZXRfaWQYBSABKAkSDgoGYnVzX2lkGAYgASgJEhEKCXBsYWNlbWVudBgHIAEoDSImCgZQaW5SZWYSDwoHcmVmX2RlcxgBIAEoCRILCgNwaW4YAiABKAki2AEKDUhpZ2hsaWdodFNwZWMSEgoKY29tcG9uZW50cxgBIAMoCRIMCgRuZXRzGAIgAygJEiIKBHBpbnMYAyADKAsyFC5hZ25pLnYxLmdlb20uUGluUmVmEg8KB25ldF9pZHMYCCADKAkSDwoHYnVzX2lkcxgJIAMoCRINCgVjb2xvchgEIAEoCRINCgVhbHBoYRgFIAEoAhIrCgVzaGFwZRgGIAEoDjIcLmFnbmkudjEuZ2VvbS5IaWdobGlnaHRTaGFwZRIUCgxzdHJva2Vfc2NhbGUYByABKAIirgEKD1BhY2tlZEhpZ2hsaWdodBIzCgZncm91cHMYASADKAsyIy5hZ25pLnYxLmdlb20uUGFja2VkSGlnaGxpZ2h0Lkdyb3VwGmYKBUdyb3VwEg0KBWNvbG9yGAEgASgJEg0KBWFscGhhGAIgASgCEhIKCnByaW1pdGl2ZXMYAyADKA0SKwoFc2hhcGUYBCABKA4yHC5hZ25pLnYxLmdlb20uSGlnaGxpZ2h0U2hhcGUilQEKB1RleHRSdW4SDAoEdGV4dBgBIAEoCRIoCgRraW5kGAIgASgOMhouYWduaS52MS5nZW9tLlRleHRSdW4uS2luZCJSCgRLaW5kEg4KCktJTkRfUExBSU4QABIQCgxLSU5EX09WRVJCQVIQARISCg5LSU5EX1NVQlNDUklQVBACEhQKEEtJTkRfU1VQRVJTQ1JJUFQQAyLdAQoLUGFja2VkTGFiZWwSCQoBeBgBIAEoBRIJCgF5GAIgASgFEgwKBHRleHQYAyABKAkSDgoGaGVpZ2h0GAQgASgFEhQKDHJvdGF0aW9uX2RlZxgFIAEoBRIPCgdqdXN0aWZ5GAYgASgJEg0KBWNvbG9yGAcgASgJEhEKCW1heF93aWR0aBgIIAEoBRIjCgRydW5zGAkgAygLMhUuYWduaS52MS5nZW9tLlRleHRSdW4SDQoFZ3JvdXAYCiABKA0SDgoGbWlycm9yGAsgASgIEg0KBXdpZHRoGAwgASgFInsKC1BhY2tlZEltYWdlEgkKAXgYASABKAUSCQoBeRgCIAEoBRIJCgF3GAMgASgFEgkKAWgYBCABKAUSDAoEbWltZRgFIAEoCRIMCgRkYXRhGAYgASgMEhQKDHJvdGF0aW9uX2RlZxgHIAEoBRIOCgZtaXJyb3IYCCABKAgi/AMKC1BhY2tlZFNoZWV0EhAKCHNoZWV0X2lkGAEgASgJEhYKDmxheW91dF92ZXJzaW9uGAIgASgFEhAKCG9yaWdpbl94GAMgASgDEhAKCG9yaWdpbl95GAQgASgDEhAKCHZlcnRpY2VzGAUgASgMEhIKCnByaW1pdGl2ZXMYBiABKAwSEwoLZm9udF9mYW1pbHkYCSABKAkSFAoMZ3JvdXBfY29sb3JzGAogAygJEhgKEGJhY2tncm91bmRfY29sb3IYCyABKAkSKQoGaW1hZ2VzGAwgAygLMhkuYWduaS52MS5nZW9tLlBhY2tlZEltYWdlEhQKDGdyb3VwX2FscGhhcxgNIAMoAhItCgtrZXlfY29sdW1ucxgOIAEoCzIYLmFnbmkudjEuZ2VvbS5QYWNrZWRLZXlzEjEKDWxhYmVsX2NvbHVtbnMYDyABKAsyGi5hZ25pLnYxLmdlb20uUGFja2VkTGFiZWxzEhQKDHVuaXRzX3Blcl9tbRgQIAEoARINCgVsYXllchgRIAEoCRIlCgRydW5zGBIgAygLMhcuYWduaS52MS5nZW9tLlBhY2tlZFJ1bhIrCgpsYWJlbF9ydW5zGBMgAygLMhcuYWduaS52MS5nZW9tLlBhY2tlZFJ1bkoECAcQCEoECAgQCVIEa2V5c1IGbGFiZWxzIikKCVBhY2tlZFJ1bhINCgVzdGFydBgBIAEoDRINCgVjb3VudBgCIAEoDSIuCgpQYWNrZWRLZXlzEg8KB3N0cmluZ3MYASADKAkSDwoHcmVjb3JkcxgCIAEoDCJdCgxQYWNrZWRMYWJlbHMSDwoHc3RyaW5ncxgBIAMoCRIPCgdyZWNvcmRzGAIgASgMEisKBHJ1bnMYAyADKAsyHS5hZ25pLnYxLmdlb20uUGFja2VkTGFiZWxSdW5zIkUKD1BhY2tlZExhYmVsUnVucxINCgVsYWJlbBgBIAEoDRIjCgRydW5zGAIgAygLMhUuYWduaS52MS5nZW9tLlRleHRSdW4inAEKDUJvYXJkTGF5ZXJSb3cSDAoEbmFtZRgBIAEoCRIMCgRraW5kGAIgASgJEgwKBHNpZGUYAyABKAkSDQoFY29sb3IYBCABKAkSFAoMc3ZnX3NlbGVjdG9yGAUgASgJEg4KBmdyb3VwcxgGIAMoDRIRCgl0aGlja25lc3MYByABKAkSGQoRaGlkZGVuX2J5X2RlZmF1bHQYCCABKAgi1QIKDkJvYXJkU3RhY2tWaWV3EikKBHJvd3MYASADKAsyGy5hZ25pLnYxLmdlb20uQm9hcmRTdGFja1JvdxIPCgdzdW1tYXJ5GAIgASgJEhEKCWRpc2FncmVlcxgDIAEoCBIsCgZkcmlsbHMYBCADKAsyHC5hZ25pLnYxLmdlb20uQm9hcmREcmlsbFNwYW4SFAoMb3V0bGluZV90cmlzGAUgAygBEhQKDHVuaXRzX3Blcl9tbRgGIAEoARIrCgZib2RpZXMYByADKAsyGy5hZ25pLnYxLmdlb20uQm9hcmRQYXJ0Qm9keRISCgpib2R5X2NvbG9yGAggASgJEhoKEmRlZmF1bHRfYm9keV9jb2xvchgJIAEoCRIrCgpib2FyZF9sb29rGAogASgLMhcuYWduaS52MS5nZW9tLkJvYXJkTG9vaxIQCgh0b3RhbF9tbRgLIAEoASJVCglCb2FyZExvb2sSDAoEbWFzaxgBIAEoCRIYChBtYXNrX292ZXJfY29wcGVyGAIgASgJEhIKCnBhZF9maW5pc2gYAyABKAkSDAoEc2lsaxgEIAEoCSLkAQoNQm9hcmRQYXJ0Qm9keRIPCgdyZWZfZGVzGAEgASgJEgwKBHNpZGUYAiABKAkSDwoHb3V0bGluZRgDIAMoARIWCgloZWlnaHRfbW0YBCABKAFIAIgBARISCgpwYXJ0X2NsYXNzGAUgASgJEg0KBWNvbG9yGAYgASgJEhcKD2RyYXduX2hlaWdodF9tbRgHIAEoARIYChBoZWlnaHRfZGVmYXVsdGVkGAggASgIEicKBm1vZGVscxgJIAMoCzIXLmFnbmkudjEuZ2VvbS5Cb2R5TW9kZWxCDAoKX2hlaWdodF9tbSIsCglCb2R5TW9kZWwSDAoEbWVzaBgBIAEoCRIRCgl0cmFuc2Zvcm0YAiADKAEipwEKDkJvYXJkRHJpbGxTcGFuEhIKCmxheWVyX2Zyb20YASABKAkSEAoIbGF5ZXJfdG8YAiABKAkSCgoCeHkYAyADKAESEAoIZGlhbWV0ZXIYBCADKAESCwoDbmV0GAUgAygJEhMKBnRvcF9tbRgGIAEoAUgAiAEBEhYKCWJvdHRvbV9tbRgHIAEoAUgBiAEBQgkKB190b3BfbW1CDAoKX2JvdHRvbV9tbSLaAQoNQm9hcmRTdGFja1JvdxIMCgRuYW1lGAEgASgJEgwKBGtpbmQYAiABKAkSDQoFbGF5ZXIYAyABKAkSEQoJdGhpY2tuZXNzGAQgASgJEhkKDHRoaWNrbmVzc19tbRgFIAEoAUgAiAEBEhAKCG1hdGVyaWFsGAYgASgJEg0KBWNvbG9yGAcgASgJEg4KBnRvcF9tbRgIIAEoARIRCglib3R0b21fbW0YCSABKAESGwoTdGhpY2tuZXNzX2RlZmF1bHRlZBgKIAEoCEIPCg1fdGhpY2tuZXNzX21tIqwECgxCb2FyZEZlYXR1cmUSLQoEa2luZBgBIAEoDjIfLmFnbmkudjEuZ2VvbS5Cb2FyZEZlYXR1cmUuS2luZBINCgVsYXllchgCIAEoCRILCgNuZXQYAyABKAkSDwoHcmVmX2RlcxgEIAEoCRILCgNwaW4YBSABKAkSCgoCYXgYBiABKAMSCgoCYXkYByABKAMSCgoCYngYCCABKAMSCgoCYnkYCSABKAMSCgoCY3gYCiABKAMSCgoCY3kYCyABKAMSDQoFd2lkdGgYDCABKAMSDgoGcmFkaXVzGA0gASgBEg4KBmxlbmd0aBgOIAEoARIOCgZzaXplX3gYDyABKAMSDgoGc2l6ZV95GBAgASgDEhQKDHJvdGF0aW9uX2RlZxgRIAEoARINCgVzaGFwZRgSIAEoCRINCgVkcmlsbBgTIAEoAxIkCgVsYW5kcxgUIAMoCzIVLmFnbmkudjEuZ2VvbS5WaWFMYW5kEhIKCmZyb21fbGF5ZXIYFSABKAkSEAoIdG9fbGF5ZXIYFiABKAkSDAoEYXJlYRgXIAEoARInCgRwb3VyGBggASgLMhkuYWduaS52MS5nZW9tLkNvcHBlclNoYXBlImUKBEtpbmQSFAoQS0lORF9VTlNQRUNJRklFRBAAEg4KCktJTkRfVFJBQ0sQARIMCghLSU5EX0FSQxACEgwKCEtJTkRfUEFEEAMSDAoIS0lORF9WSUEQBBINCglLSU5EX1BPVVIQBSImCgdWaWFMYW5kEg0KBWxheWVyGAEgASgJEgwKBHNpemUYAiABKAMqsAEKDkhpZ2hsaWdodFNoYXBlEh8KG0hJR0hMSUdIVF9TSEFQRV9VTlNQRUNJRklFRBAAEhsKF0hJR0hMSUdIVF9TSEFQRV9PVVRMSU5FEAESIQodSElHSExJR0hUX1NIQVBFX0JPVU5ESU5HX1JFQ1QQAhIjCh9ISUdITElHSFRfU0hBUEVfQk9VTkRJTkdfQ0lSQ0xFEAMSGAoUSElHSExJR0hUX1NIQVBFX1BBVEgQBEIsWipnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL2dlb21iBnByb3RvMw", [file_agni_v1_geom_geom_board]);
 
 /**
  * PrimitiveKey maps a primitive (by index into the primitives table) back to the IR
@@ -1238,6 +1240,234 @@ export type BoardStackRow = Message<"agni.v1.geom.BoardStackRow"> & {
  */
 export const BoardStackRowSchema: GenMessage<BoardStackRow> = /*@__PURE__*/
   messageDesc(file_agni_v1_geom_geom_packed, 18);
+
+/**
+ * BoardFeature is one copper feature of a board, as the measuring tool reads it (agni issue 2027): a
+ * track, an arc, a pad, a via or a pour. It comes from the board file alone, so it travels with a
+ * board's geometry and its geometry_key. Positions and lengths are board units, as a board's
+ * BoardGeometry states them and before a PackedSheet's origin comes off. units_per_mm on the answer
+ * that carries it turns them into millimetres.
+ *
+ * @generated from message agni.v1.geom.BoardFeature
+ */
+export type BoardFeature = Message<"agni.v1.geom.BoardFeature"> & {
+  /**
+   * @generated from field: agni.v1.geom.BoardFeature.Kind kind = 1;
+   */
+  kind: BoardFeature_Kind;
+
+  /**
+   * layer is the BoardLayerRow the feature draws in: a copper layer's name, or "Through" for a via or
+   * a pad through the board.
+   *
+   * @generated from field: string layer = 2;
+   */
+  layer: string;
+
+  /**
+   * net is the net's name as the board file states it.
+   *
+   * @generated from field: string net = 3;
+   */
+  net: string;
+
+  /**
+   * ref_des and pin name a pad's part and pad number.
+   *
+   * @generated from field: string ref_des = 4;
+   */
+  refDes: string;
+
+  /**
+   * @generated from field: string pin = 5;
+   */
+  pin: string;
+
+  /**
+   * (ax, ay) is a track's or an arc's start, and a pad's or a via's centre. (bx, by) is a track's or an
+   * arc's end, and (cx, cy) an arc's centre.
+   *
+   * @generated from field: int64 ax = 6;
+   */
+  ax: bigint;
+
+  /**
+   * @generated from field: int64 ay = 7;
+   */
+  ay: bigint;
+
+  /**
+   * @generated from field: int64 bx = 8;
+   */
+  bx: bigint;
+
+  /**
+   * @generated from field: int64 by = 9;
+   */
+  by: bigint;
+
+  /**
+   * @generated from field: int64 cx = 10;
+   */
+  cx: bigint;
+
+  /**
+   * @generated from field: int64 cy = 11;
+   */
+  cy: bigint;
+
+  /**
+   * width is a track's or an arc's width. radius is an arc's, to its centreline. length runs along a
+   * track's or an arc's centreline.
+   *
+   * @generated from field: int64 width = 12;
+   */
+  width: bigint;
+
+  /**
+   * @generated from field: double radius = 13;
+   */
+  radius: number;
+
+  /**
+   * @generated from field: double length = 14;
+   */
+  length: number;
+
+  /**
+   * size_x and size_y are a pad's extents before rotation_deg turns it, in degrees counterclockwise,
+   * and shape is its source word ("rect", "circle", "roundrect", ...).
+   *
+   * @generated from field: int64 size_x = 15;
+   */
+  sizeX: bigint;
+
+  /**
+   * @generated from field: int64 size_y = 16;
+   */
+  sizeY: bigint;
+
+  /**
+   * @generated from field: double rotation_deg = 17;
+   */
+  rotationDeg: number;
+
+  /**
+   * @generated from field: string shape = 18;
+   */
+  shape: string;
+
+  /**
+   * drill is a pad's or a via's hole diameter, 0 for none.
+   *
+   * @generated from field: int64 drill = 19;
+   */
+  drill: bigint;
+
+  /**
+   * lands are a via's pads, one per copper layer it has one on. from_layer and to_layer are the copper
+   * layers its hole joins.
+   *
+   * @generated from field: repeated agni.v1.geom.ViaLand lands = 20;
+   */
+  lands: ViaLand[];
+
+  /**
+   * @generated from field: string from_layer = 21;
+   */
+  fromLayer: string;
+
+  /**
+   * @generated from field: string to_layer = 22;
+   */
+  toLayer: string;
+
+  /**
+   * area is a pour's copper area, its outline less its holes, in square board units.
+   *
+   * @generated from field: double area = 23;
+   */
+  area: number;
+
+  /**
+   * pour is a pour's outline and holes, for telling whether a point lies on it.
+   *
+   * @generated from field: agni.v1.geom.CopperShape pour = 24;
+   */
+  pour?: CopperShape | undefined;
+};
+
+/**
+ * Describes the message agni.v1.geom.BoardFeature.
+ * Use `create(BoardFeatureSchema)` to create a new message.
+ */
+export const BoardFeatureSchema: GenMessage<BoardFeature> = /*@__PURE__*/
+  messageDesc(file_agni_v1_geom_geom_packed, 19);
+
+/**
+ * @generated from enum agni.v1.geom.BoardFeature.Kind
+ */
+export enum BoardFeature_Kind {
+  /**
+   * @generated from enum value: KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: KIND_TRACK = 1;
+   */
+  TRACK = 1,
+
+  /**
+   * @generated from enum value: KIND_ARC = 2;
+   */
+  ARC = 2,
+
+  /**
+   * @generated from enum value: KIND_PAD = 3;
+   */
+  PAD = 3,
+
+  /**
+   * @generated from enum value: KIND_VIA = 4;
+   */
+  VIA = 4,
+
+  /**
+   * @generated from enum value: KIND_POUR = 5;
+   */
+  POUR = 5,
+}
+
+/**
+ * Describes the enum agni.v1.geom.BoardFeature.Kind.
+ */
+export const BoardFeature_KindSchema: GenEnum<BoardFeature_Kind> = /*@__PURE__*/
+  enumDesc(file_agni_v1_geom_geom_packed, 19, 0);
+
+/**
+ * ViaLand is a via's pad on one copper layer, its diameter in board units.
+ *
+ * @generated from message agni.v1.geom.ViaLand
+ */
+export type ViaLand = Message<"agni.v1.geom.ViaLand"> & {
+  /**
+   * @generated from field: string layer = 1;
+   */
+  layer: string;
+
+  /**
+   * @generated from field: int64 size = 2;
+   */
+  size: bigint;
+};
+
+/**
+ * Describes the message agni.v1.geom.ViaLand.
+ * Use `create(ViaLandSchema)` to create a new message.
+ */
+export const ViaLandSchema: GenMessage<ViaLand> = /*@__PURE__*/
+  messageDesc(file_agni_v1_geom_geom_packed, 20);
 
 /**
  * HighlightShape selects HOW a highlight layer draws its matched entities (WS9-017).

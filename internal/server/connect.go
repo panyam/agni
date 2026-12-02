@@ -269,6 +269,18 @@ func (a *DesignView) GetBoardKeys(ctx context.Context, req *connect.Request[weba
 	return out, nil
 }
 
+// GetBoardFeatures marks its answer immutable for a year, as GetBoardLayers does. Its URL names the
+// geometry's content key, which the features share.
+func (a *DesignView) GetBoardFeatures(ctx context.Context, req *connect.Request[webapi.GetBoardFeaturesRequest]) (*connect.Response[webapi.GetBoardFeaturesResponse], error) {
+	resp, err := a.svc.GetBoardFeatures(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	out := connect.NewResponse(resp)
+	out.Header().Set("Cache-Control", "private, max-age=31536000, immutable")
+	return out, nil
+}
+
 func (a *DesignView) HighlightSheet(ctx context.Context, req *connect.Request[webapi.HighlightSheetRequest]) (*connect.Response[webapi.HighlightSheetResponse], error) {
 	resp, err := a.svc.HighlightSheet(ctx, req.Msg)
 	if err != nil {
