@@ -56,25 +56,45 @@ public interface GetBoardCatalogResponseOrBuilder extends
 
   /**
    * <pre>
-   * layers_key names the content of the board's packed layers: a SHA-256 of their bytes, in hex.
-   * The same board packed by the same build has the same key on any server and in the browser
-   * engine, and an edited board has another.
+   * geometry_key names the content of the board's packed geometry and labels: a SHA-256 of their
+   * bytes, in hex. The same board file packed by the same build has the same key on any server, in
+   * the browser engine, and under any schematic.
    * </pre>
    *
-   * <code>string layers_key = 2 [json_name = "layersKey"];</code>
-   * @return The layersKey.
+   * <code>string geometry_key = 3 [json_name = "geometryKey"];</code>
+   * @return The geometryKey.
    */
-  java.lang.String getLayersKey();
+  java.lang.String getGeometryKey();
   /**
    * <pre>
-   * layers_key names the content of the board's packed layers: a SHA-256 of their bytes, in hex.
-   * The same board packed by the same build has the same key on any server and in the browser
-   * engine, and an edited board has another.
+   * geometry_key names the content of the board's packed geometry and labels: a SHA-256 of their
+   * bytes, in hex. The same board file packed by the same build has the same key on any server, in
+   * the browser engine, and under any schematic.
    * </pre>
    *
-   * <code>string layers_key = 2 [json_name = "layersKey"];</code>
-   * @return The bytes for layersKey.
+   * <code>string geometry_key = 3 [json_name = "geometryKey"];</code>
+   * @return The bytes for geometryKey.
    */
   com.google.protobuf.ByteString
-      getLayersKeyBytes();
+      getGeometryKeyBytes();
+
+  /**
+   * <pre>
+   * keys_key names the content of the board's keys joined with its schematic, and of its stack.
+   * </pre>
+   *
+   * <code>string keys_key = 4 [json_name = "keysKey"];</code>
+   * @return The keysKey.
+   */
+  java.lang.String getKeysKey();
+  /**
+   * <pre>
+   * keys_key names the content of the board's keys joined with its schematic, and of its stack.
+   * </pre>
+   *
+   * <code>string keys_key = 4 [json_name = "keysKey"];</code>
+   * @return The bytes for keysKey.
+   */
+  com.google.protobuf.ByteString
+      getKeysKeyBytes();
 }

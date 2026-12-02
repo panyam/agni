@@ -120,9 +120,12 @@ export interface RenderView {
 // BoardChunks is the board's layers the page holds, shared by the canvas and the sheet views.
 interface BoardChunks {
   snapshot: string;
-  // key names the board's packed layers by their content (GetBoardCatalog's layers_key, agni issue
-  // 2044), so a GetBoardLayers for the same layers is the same cached GET on every open.
-  key: string;
+  // geometryKey and keysKey name the board's two halves by their content (GetBoardCatalog's, agni
+  // issues 2044 and 2048): what the board file draws, and what the board joined with its schematic
+  // says each primitive is. The same layers are the same cached GETs on every open, and a schematic
+  // edit changes keysKey alone.
+  geometryKey: string;
+  keysKey: string;
   rows: BoardLayerRow[];
   stack: BoardStackView | undefined;
   sheets: Map<string, PackedSheet>;
@@ -849,35 +852,44 @@ export class ViewerPresenter {
     const chunks = this.boardChunks;
     if (!chunks || (names.length === 0 && !stack)) return;
     for (const n of names) chunks.asked.add(n);
-    let resp;
+    let got;
     try {
-      resp = await this.askBoardLayers(chunks, names, stack);
+      got = await this.askBoardHalves(chunks, names, stack);
     } catch (e) {
       const code = ConnectError.from(e).code;
       if (code !== Code.NotFound && code !== Code.FailedPrecondition) throw e;
-      // The host no longer holds the key, after a restart or an eviction, or the board changed so its
-      // key did. The catalog hands out the key again. Every layer held may be from an old board, so
-      // they go, and the layers asked so far come again under the key the catalog names.
+      // The host no longer holds a key, after a restart or an eviction, or the board changed so a key
+      // did. The catalog hands the keys out again. A geometry the catalog still names stays, since it
+      // comes from the board file alone. Otherwise every layer held goes, and the layers asked so far
+      // come again under the keys the catalog names.
       const fresh = await this.boardCatalog(chunks.snapshot);
       const again = [...new Set([...chunks.asked, ...names])];
-      Object.assign(chunks, { key: fresh.key, rows: fresh.rows, sheets: new Map(), asked: new Set(again), origin: null });
+      const sameGeometry = fresh.geometryKey === chunks.geometryKey;
+      Object.assign(chunks, { geometryKey: fresh.geometryKey, keysKey: fresh.keysKey, rows: fresh.rows, asked: new Set(again) });
+      if (!sameGeometry) Object.assign(chunks, { sheets: new Map(), origin: null });
       this.adoptBoardRows(fresh.rows);
-      resp = await this.askBoardLayers(chunks, again, true);
+      got = await this.askBoardHalves(chunks, again, true);
     }
-    for (const c of resp.layerSheets ?? []) chunks.sheets.set(c.layer, c);
-    if (resp.boardStack) chunks.stack = resp.boardStack;
+    for (const c of got.sheets) chunks.sheets.set(c.layer, c);
+    if (got.stack) chunks.stack = got.stack;
   }
 
-  // askBoardLayers asks for layers by the board's content key alone, so the request is the same
-  // cacheable GET on every open (agni issue 2044).
-  private askBoardLayers(chunks: BoardChunks, layers: string[], stack: boolean) {
-    return this.client.getBoardLayers({ layersKey: chunks.key, layers, stack });
+  // askBoardHalves asks for the layers' geometry and their keys at once, each by its content key alone,
+  // so each request is the same cacheable GET on every open (agni issues 2044 and 2048), and puts each
+  // chunk's keys back in it.
+  private async askBoardHalves(chunks: BoardChunks, layers: string[], stack: boolean): Promise<{ sheets: PackedSheet[]; stack: BoardStackView | undefined }> {
+    const [geometry, keys] = await Promise.all([
+      this.client.getBoardLayers({ geometryKey: chunks.geometryKey, layers }),
+      this.client.getBoardKeys({ keysKey: chunks.keysKey, layers, stack }),
+    ]);
+    const keyed = new Map((keys.layerKeys ?? []).map((k) => [k.layer, k.keys]));
+    return { sheets: (geometry.layerSheets ?? []).map((c) => ({ ...c, keyColumns: keyed.get(c.layer) })), stack: keys.boardStack };
   }
 
-  // boardCatalog asks for a board's rows and the key of its layers, and starts its chunks.
+  // boardCatalog asks for a board's rows and the keys of its two halves, and starts its chunks.
   private async boardCatalog(snapshot: string): Promise<BoardChunks> {
     const cat = await this.client.getBoardCatalog({ snapshot });
-    return { snapshot, key: cat.layersKey, rows: cat.boardLayers, stack: undefined, sheets: new Map(), asked: new Set(), origin: null };
+    return { snapshot, geometryKey: cat.geometryKey, keysKey: cat.keysKey, rows: cat.boardLayers, stack: undefined, sheets: new Map(), asked: new Set(), origin: null };
   }
 
   // mergedBoard is every fetched chunk merged in the whole board's order, about the origin the first

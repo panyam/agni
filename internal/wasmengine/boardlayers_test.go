@@ -73,7 +73,7 @@ func TestABoardsLayersAreKeptTogether(t *testing.T) {
 		t.Fatalf("the board has %d rows of its own, want two to ask for apart", len(copper))
 	}
 	first, rt := boardLayers(t, srv, snap, copper[0], "Edge")
-	if got := sources(rt, "packedlayers"); got["built"] != 1 {
+	if got := sources(rt, "packedboardread"); got["built"] != 1 {
 		t.Fatalf("the first two layers came from %v, want the board's layers built once", got)
 	}
 	if len(first.GetLayerSheets()) != 2 || first.GetPacked() != nil || len(first.GetBoardLayers()) != 0 {
@@ -85,8 +85,11 @@ func TestABoardsLayersAreKeptTogether(t *testing.T) {
 		}
 	}
 	second, rt := boardLayers(t, srv, snap, copper[0], copper[1])
-	if got := sources(rt, "packedlayers"); got["memory"] != 1 || got["built"] != 0 {
+	if got := sources(rt, "packedboardread"); got["memory"] != 1 || got["built"] != 0 {
 		t.Errorf("a kept layer and a new one came from %v, want the kept layers from memory", got)
+	}
+	if got := sources(rt, "packedboardkeys"); got["memory"] != 1 || got["built"] != 0 {
+		t.Errorf("a kept layer's keys and a new one's came from %v, want the kept keys from memory", got)
 	}
 	if len(second.GetLayerSheets()) != 2 || second.GetLayerSheets()[1].GetLayer() != copper[1] {
 		t.Errorf("the second request answered %d chunks, want %s's among two", len(second.GetLayerSheets()), copper[1])
@@ -137,19 +140,19 @@ func TestAnEditedBoardPacksItsLayersAgain(t *testing.T) {
 	if len(layers) < 3 {
 		t.Fatalf("the board has %d layers to ask for, want several", len(layers))
 	}
-	if _, rt := boardLayers(t, first, snap, layers...); sources(rt, "packedlayers")["built"] != 1 {
-		t.Fatalf("the first layers came from %v, want them built", sources(rt, "packedlayers"))
+	if _, rt := boardLayers(t, first, snap, layers...); sources(rt, "packedboardread")["built"] != 1 {
+		t.Fatalf("the first layers came from %v, want them built", sources(rt, "packedboardread"))
 	}
 	same := serving(t, gatewayEngine(t, store, "v1", withSums))
-	if _, rt := boardLayers(t, same, snapAt(t, same), layers...); sources(rt, "packedlayers")["store"] != 1 {
-		t.Errorf("an unchanged board's layers came from %v, want the store", sources(rt, "packedlayers"))
+	if _, rt := boardLayers(t, same, snapAt(t, same), layers...); sources(rt, "packedboardread")["store"] != 1 {
+		t.Errorf("an unchanged board's layers came from %v, want the store", sources(rt, "packedboardread"))
 	}
 	edited := serving(t, gatewayEngine(t, store, "v1", func(f map[string][]byte) {
 		f[gatewayBoard] = append(append([]byte{}, f[gatewayBoard]...), '\n')
 		withSums(f)
 	}))
-	if _, rt := boardLayers(t, edited, snapAt(t, edited), layers...); sources(rt, "packedlayers")["built"] != 1 {
-		t.Errorf("an edited board's layers came from %v, want them built", sources(rt, "packedlayers"))
+	if _, rt := boardLayers(t, edited, snapAt(t, edited), layers...); sources(rt, "packedboardread")["built"] != 1 {
+		t.Errorf("an edited board's layers came from %v, want them built", sources(rt, "packedboardread"))
 	}
 }
 
@@ -219,7 +222,7 @@ func TestFirstLayersAnswerRowsAndShownChunksAtOnce(t *testing.T) {
 			t.Errorf("a choice hiding %s still sent its chunk", drop)
 		}
 	}
-	if got := sources(rt, "packedlayers"); got["memory"] != 1 || got["built"] != 0 {
+	if got := sources(rt, "packedboardread"); got["memory"] != 1 || got["built"] != 0 {
 		t.Errorf("the second open's chunks came from %v, want memory", got)
 	}
 	for _, l := range hiddenFirst {

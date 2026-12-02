@@ -174,6 +174,38 @@ public final class DesignViewServiceGrpc {
     return getGetBoardLayersMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetBoardKeysRequest,
+      io.github.panyam.agni.v1.webapi.GetBoardKeysResponse> getGetBoardKeysMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetBoardKeys",
+      requestType = io.github.panyam.agni.v1.webapi.GetBoardKeysRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.GetBoardKeysResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetBoardKeysRequest,
+      io.github.panyam.agni.v1.webapi.GetBoardKeysResponse> getGetBoardKeysMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetBoardKeysRequest, io.github.panyam.agni.v1.webapi.GetBoardKeysResponse> getGetBoardKeysMethod;
+    if ((getGetBoardKeysMethod = DesignViewServiceGrpc.getGetBoardKeysMethod) == null) {
+      synchronized (DesignViewServiceGrpc.class) {
+        if ((getGetBoardKeysMethod = DesignViewServiceGrpc.getGetBoardKeysMethod) == null) {
+          DesignViewServiceGrpc.getGetBoardKeysMethod = getGetBoardKeysMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetBoardKeysRequest, io.github.panyam.agni.v1.webapi.GetBoardKeysResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetBoardKeys"))
+              .setSafe(true)
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetBoardKeysRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetBoardKeysResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new DesignViewServiceMethodDescriptorSupplier("GetBoardKeys"))
+              .build();
+        }
+      }
+    }
+    return getGetBoardKeysMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLayoutReportRequest,
       io.github.panyam.agni.v1.webapi.GetLayoutReportResponse> getGetLayoutReportMethod;
 
@@ -535,9 +567,10 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
-     * GetBoardCatalog answers a board's layer rows and its layers_key, the name of its packed layers'
-     * content (agni issue 2044). It is small, about 1 KB on Jetson, so it is asked on every open, and
-     * the key it returns lets GetBoardLayers be cached.
+     * GetBoardCatalog answers a board's layer rows and the keys of its two halves (agni issues 2044
+     * and 2048). geometry_key names what the board file alone draws, and keys_key names what the board
+     * joined with its schematic says each primitive is. It is small, about 1 KB on Jetson, so it is
+     * asked on every open, and the keys it returns let GetBoardLayers and GetBoardKeys be cached.
      * </pre>
      */
     default void getBoardCatalog(io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest request,
@@ -547,10 +580,12 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
-     * GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
-     * request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
-     * make the same request on every open, and Connect sends it as an HTTP GET. The server marks the
-     * answer immutable, so a browser keeps it and a reload reads it from the browser's cache. It is a
+     * GetBoardLayers answers a set of a board's layers, their geometry and labels with no keys, by the
+     * content they hold (agni issues 2044 and 2048). The request names the geometry_key from
+     * GetBoardCatalog and no snapshot, so the same board and layers make the same request on every
+     * open, and Connect sends it as an HTTP GET. The server marks the answer immutable, so a browser
+     * keeps it and a reload reads it from the browser's cache. The geometry comes from the board file
+     * alone, so an edit to the schematic leaves its key, and its cached answer, as they were. It is a
      * lookup by content rather than a question about a design, so it names no snapshot (C22). A key
      * the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
      * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
@@ -559,6 +594,21 @@ public final class DesignViewServiceGrpc {
     default void getBoardLayers(io.github.panyam.agni.v1.webapi.GetBoardLayersRequest request,
         io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardLayersResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetBoardLayersMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * GetBoardKeys answers the keys of a set of a board's layers, which part, net, net id and pin each
+     * primitive draws, and the board's stack when asked, by keys_key (agni issue 2048). The keys join
+     * the board with its schematic: a net the board names differently takes the schematic's name, and
+     * a net carries the schematic's id. So a schematic edit changes keys_key and nothing else, and the
+     * client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
+     * are as GetBoardLayers'.
+     * </pre>
+     */
+    default void getBoardKeys(io.github.panyam.agni.v1.webapi.GetBoardKeysRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardKeysResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetBoardKeysMethod(), responseObserver);
     }
 
     /**
@@ -766,9 +816,10 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
-     * GetBoardCatalog answers a board's layer rows and its layers_key, the name of its packed layers'
-     * content (agni issue 2044). It is small, about 1 KB on Jetson, so it is asked on every open, and
-     * the key it returns lets GetBoardLayers be cached.
+     * GetBoardCatalog answers a board's layer rows and the keys of its two halves (agni issues 2044
+     * and 2048). geometry_key names what the board file alone draws, and keys_key names what the board
+     * joined with its schematic says each primitive is. It is small, about 1 KB on Jetson, so it is
+     * asked on every open, and the keys it returns let GetBoardLayers and GetBoardKeys be cached.
      * </pre>
      */
     public void getBoardCatalog(io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest request,
@@ -779,10 +830,12 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
-     * GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
-     * request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
-     * make the same request on every open, and Connect sends it as an HTTP GET. The server marks the
-     * answer immutable, so a browser keeps it and a reload reads it from the browser's cache. It is a
+     * GetBoardLayers answers a set of a board's layers, their geometry and labels with no keys, by the
+     * content they hold (agni issues 2044 and 2048). The request names the geometry_key from
+     * GetBoardCatalog and no snapshot, so the same board and layers make the same request on every
+     * open, and Connect sends it as an HTTP GET. The server marks the answer immutable, so a browser
+     * keeps it and a reload reads it from the browser's cache. The geometry comes from the board file
+     * alone, so an edit to the schematic leaves its key, and its cached answer, as they were. It is a
      * lookup by content rather than a question about a design, so it names no snapshot (C22). A key
      * the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
      * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
@@ -792,6 +845,22 @@ public final class DesignViewServiceGrpc {
         io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardLayersResponse> responseObserver) {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getGetBoardLayersMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * GetBoardKeys answers the keys of a set of a board's layers, which part, net, net id and pin each
+     * primitive draws, and the board's stack when asked, by keys_key (agni issue 2048). The keys join
+     * the board with its schematic: a net the board names differently takes the schematic's name, and
+     * a net carries the schematic's id. So a schematic edit changes keys_key and nothing else, and the
+     * client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
+     * are as GetBoardLayers'.
+     * </pre>
+     */
+    public void getBoardKeys(io.github.panyam.agni.v1.webapi.GetBoardKeysRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardKeysResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetBoardKeysMethod(), getCallOptions()), request, responseObserver);
     }
 
     /**
@@ -987,9 +1056,10 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
-     * GetBoardCatalog answers a board's layer rows and its layers_key, the name of its packed layers'
-     * content (agni issue 2044). It is small, about 1 KB on Jetson, so it is asked on every open, and
-     * the key it returns lets GetBoardLayers be cached.
+     * GetBoardCatalog answers a board's layer rows and the keys of its two halves (agni issues 2044
+     * and 2048). geometry_key names what the board file alone draws, and keys_key names what the board
+     * joined with its schematic says each primitive is. It is small, about 1 KB on Jetson, so it is
+     * asked on every open, and the keys it returns let GetBoardLayers and GetBoardKeys be cached.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse getBoardCatalog(io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest request) throws io.grpc.StatusException {
@@ -999,10 +1069,12 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
-     * GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
-     * request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
-     * make the same request on every open, and Connect sends it as an HTTP GET. The server marks the
-     * answer immutable, so a browser keeps it and a reload reads it from the browser's cache. It is a
+     * GetBoardLayers answers a set of a board's layers, their geometry and labels with no keys, by the
+     * content they hold (agni issues 2044 and 2048). The request names the geometry_key from
+     * GetBoardCatalog and no snapshot, so the same board and layers make the same request on every
+     * open, and Connect sends it as an HTTP GET. The server marks the answer immutable, so a browser
+     * keeps it and a reload reads it from the browser's cache. The geometry comes from the board file
+     * alone, so an edit to the schematic leaves its key, and its cached answer, as they were. It is a
      * lookup by content rather than a question about a design, so it names no snapshot (C22). A key
      * the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
      * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
@@ -1011,6 +1083,21 @@ public final class DesignViewServiceGrpc {
     public io.github.panyam.agni.v1.webapi.GetBoardLayersResponse getBoardLayers(io.github.panyam.agni.v1.webapi.GetBoardLayersRequest request) throws io.grpc.StatusException {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getGetBoardLayersMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetBoardKeys answers the keys of a set of a board's layers, which part, net, net id and pin each
+     * primitive draws, and the board's stack when asked, by keys_key (agni issue 2048). The keys join
+     * the board with its schematic: a net the board names differently takes the schematic's name, and
+     * a net carries the schematic's id. So a schematic edit changes keys_key and nothing else, and the
+     * client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
+     * are as GetBoardLayers'.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.GetBoardKeysResponse getBoardKeys(io.github.panyam.agni.v1.webapi.GetBoardKeysRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetBoardKeysMethod(), getCallOptions(), request);
     }
 
     /**
@@ -1198,9 +1285,10 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
-     * GetBoardCatalog answers a board's layer rows and its layers_key, the name of its packed layers'
-     * content (agni issue 2044). It is small, about 1 KB on Jetson, so it is asked on every open, and
-     * the key it returns lets GetBoardLayers be cached.
+     * GetBoardCatalog answers a board's layer rows and the keys of its two halves (agni issues 2044
+     * and 2048). geometry_key names what the board file alone draws, and keys_key names what the board
+     * joined with its schematic says each primitive is. It is small, about 1 KB on Jetson, so it is
+     * asked on every open, and the keys it returns let GetBoardLayers and GetBoardKeys be cached.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse getBoardCatalog(io.github.panyam.agni.v1.webapi.GetBoardCatalogRequest request) {
@@ -1210,10 +1298,12 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
-     * GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
-     * request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
-     * make the same request on every open, and Connect sends it as an HTTP GET. The server marks the
-     * answer immutable, so a browser keeps it and a reload reads it from the browser's cache. It is a
+     * GetBoardLayers answers a set of a board's layers, their geometry and labels with no keys, by the
+     * content they hold (agni issues 2044 and 2048). The request names the geometry_key from
+     * GetBoardCatalog and no snapshot, so the same board and layers make the same request on every
+     * open, and Connect sends it as an HTTP GET. The server marks the answer immutable, so a browser
+     * keeps it and a reload reads it from the browser's cache. The geometry comes from the board file
+     * alone, so an edit to the schematic leaves its key, and its cached answer, as they were. It is a
      * lookup by content rather than a question about a design, so it names no snapshot (C22). A key
      * the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
      * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
@@ -1222,6 +1312,21 @@ public final class DesignViewServiceGrpc {
     public io.github.panyam.agni.v1.webapi.GetBoardLayersResponse getBoardLayers(io.github.panyam.agni.v1.webapi.GetBoardLayersRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getGetBoardLayersMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetBoardKeys answers the keys of a set of a board's layers, which part, net, net id and pin each
+     * primitive draws, and the board's stack when asked, by keys_key (agni issue 2048). The keys join
+     * the board with its schematic: a net the board names differently takes the schematic's name, and
+     * a net carries the schematic's id. So a schematic edit changes keys_key and nothing else, and the
+     * client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
+     * are as GetBoardLayers'.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.GetBoardKeysResponse getBoardKeys(io.github.panyam.agni.v1.webapi.GetBoardKeysRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetBoardKeysMethod(), getCallOptions(), request);
     }
 
     /**
@@ -1412,9 +1517,10 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
-     * GetBoardCatalog answers a board's layer rows and its layers_key, the name of its packed layers'
-     * content (agni issue 2044). It is small, about 1 KB on Jetson, so it is asked on every open, and
-     * the key it returns lets GetBoardLayers be cached.
+     * GetBoardCatalog answers a board's layer rows and the keys of its two halves (agni issues 2044
+     * and 2048). geometry_key names what the board file alone draws, and keys_key names what the board
+     * joined with its schematic says each primitive is. It is small, about 1 KB on Jetson, so it is
+     * asked on every open, and the keys it returns let GetBoardLayers and GetBoardKeys be cached.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.GetBoardCatalogResponse> getBoardCatalog(
@@ -1425,10 +1531,12 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
-     * GetBoardLayers answers a set of a board's layers by the content they hold (agni issue 2044). The
-     * request names the layers_key from GetBoardCatalog and no snapshot, so the same board and layers
-     * make the same request on every open, and Connect sends it as an HTTP GET. The server marks the
-     * answer immutable, so a browser keeps it and a reload reads it from the browser's cache. It is a
+     * GetBoardLayers answers a set of a board's layers, their geometry and labels with no keys, by the
+     * content they hold (agni issues 2044 and 2048). The request names the geometry_key from
+     * GetBoardCatalog and no snapshot, so the same board and layers make the same request on every
+     * open, and Connect sends it as an HTTP GET. The server marks the answer immutable, so a browser
+     * keeps it and a reload reads it from the browser's cache. The geometry comes from the board file
+     * alone, so an edit to the schematic leaves its key, and its cached answer, as they were. It is a
      * lookup by content rather than a question about a design, so it names no snapshot (C22). A key
      * the host no longer holds answers NOT_FOUND, and one whose board has changed since answers
      * FAILED_PRECONDITION. Either way the client asks GetBoardCatalog again.
@@ -1438,6 +1546,22 @@ public final class DesignViewServiceGrpc {
         io.github.panyam.agni.v1.webapi.GetBoardLayersRequest request) {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getGetBoardLayersMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * GetBoardKeys answers the keys of a set of a board's layers, which part, net, net id and pin each
+     * primitive draws, and the board's stack when asked, by keys_key (agni issue 2048). The keys join
+     * the board with its schematic: a net the board names differently takes the schematic's name, and
+     * a net carries the schematic's id. So a schematic edit changes keys_key and nothing else, and the
+     * client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
+     * are as GetBoardLayers'.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.GetBoardKeysResponse> getBoardKeys(
+        io.github.panyam.agni.v1.webapi.GetBoardKeysRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetBoardKeysMethod(), getCallOptions()), request);
     }
 
     /**
@@ -1572,14 +1696,15 @@ public final class DesignViewServiceGrpc {
   private static final int METHODID_HIGHLIGHT_SHEET = 2;
   private static final int METHODID_GET_BOARD_CATALOG = 3;
   private static final int METHODID_GET_BOARD_LAYERS = 4;
-  private static final int METHODID_GET_LAYOUT_REPORT = 5;
-  private static final int METHODID_GET_BOARD_GEOMETRY = 6;
-  private static final int METHODID_GET_BOARD_MESHES = 7;
-  private static final int METHODID_LOCATE_SUBJECTS = 8;
-  private static final int METHODID_TRACE_DESIGN = 9;
-  private static final int METHODID_REACHABLE_PINS = 10;
-  private static final int METHODID_WALK_DESIGN = 11;
-  private static final int METHODID_LIST_WALK_KINDS = 12;
+  private static final int METHODID_GET_BOARD_KEYS = 5;
+  private static final int METHODID_GET_LAYOUT_REPORT = 6;
+  private static final int METHODID_GET_BOARD_GEOMETRY = 7;
+  private static final int METHODID_GET_BOARD_MESHES = 8;
+  private static final int METHODID_LOCATE_SUBJECTS = 9;
+  private static final int METHODID_TRACE_DESIGN = 10;
+  private static final int METHODID_REACHABLE_PINS = 11;
+  private static final int METHODID_WALK_DESIGN = 12;
+  private static final int METHODID_LIST_WALK_KINDS = 13;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -1617,6 +1742,10 @@ public final class DesignViewServiceGrpc {
         case METHODID_GET_BOARD_LAYERS:
           serviceImpl.getBoardLayers((io.github.panyam.agni.v1.webapi.GetBoardLayersRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardLayersResponse>) responseObserver);
+          break;
+        case METHODID_GET_BOARD_KEYS:
+          serviceImpl.getBoardKeys((io.github.panyam.agni.v1.webapi.GetBoardKeysRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardKeysResponse>) responseObserver);
           break;
         case METHODID_GET_LAYOUT_REPORT:
           serviceImpl.getLayoutReport((io.github.panyam.agni.v1.webapi.GetLayoutReportRequest) request,
@@ -1703,6 +1832,13 @@ public final class DesignViewServiceGrpc {
               io.github.panyam.agni.v1.webapi.GetBoardLayersRequest,
               io.github.panyam.agni.v1.webapi.GetBoardLayersResponse>(
                 service, METHODID_GET_BOARD_LAYERS)))
+        .addMethod(
+          getGetBoardKeysMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.GetBoardKeysRequest,
+              io.github.panyam.agni.v1.webapi.GetBoardKeysResponse>(
+                service, METHODID_GET_BOARD_KEYS)))
         .addMethod(
           getGetLayoutReportMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
@@ -1812,6 +1948,7 @@ public final class DesignViewServiceGrpc {
               .addMethod(getHighlightSheetMethod())
               .addMethod(getGetBoardCatalogMethod())
               .addMethod(getGetBoardLayersMethod())
+              .addMethod(getGetBoardKeysMethod())
               .addMethod(getGetLayoutReportMethod())
               .addMethod(getGetBoardGeometryMethod())
               .addMethod(getGetBoardMeshesMethod())

@@ -28,7 +28,7 @@ private static final long serialVersionUID = 0L;
     super(builder);
   }
   private GetBoardLayersRequest() {
-    layersKey_ = "";
+    geometryKey_ = "";
     layers_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
   }
@@ -51,47 +51,47 @@ private static final long serialVersionUID = 0L;
             io.github.panyam.agni.v1.webapi.GetBoardLayersRequest.class, io.github.panyam.agni.v1.webapi.GetBoardLayersRequest.Builder.class);
   }
 
-  public static final int LAYERS_KEY_FIELD_NUMBER = 1;
+  public static final int GEOMETRY_KEY_FIELD_NUMBER = 1;
   @SuppressWarnings("serial")
-  private volatile java.lang.Object layersKey_ = "";
+  private volatile java.lang.Object geometryKey_ = "";
   /**
    * <pre>
-   * layers_key is GetBoardCatalog's key for the board.
+   * geometry_key is GetBoardCatalog's key for the board's geometry.
    * </pre>
    *
-   * <code>string layers_key = 1 [json_name = "layersKey"];</code>
-   * @return The layersKey.
+   * <code>string geometry_key = 1 [json_name = "geometryKey"];</code>
+   * @return The geometryKey.
    */
   @java.lang.Override
-  public java.lang.String getLayersKey() {
-    java.lang.Object ref = layersKey_;
+  public java.lang.String getGeometryKey() {
+    java.lang.Object ref = geometryKey_;
     if (ref instanceof java.lang.String) {
       return (java.lang.String) ref;
     } else {
       com.google.protobuf.ByteString bs = 
           (com.google.protobuf.ByteString) ref;
       java.lang.String s = bs.toStringUtf8();
-      layersKey_ = s;
+      geometryKey_ = s;
       return s;
     }
   }
   /**
    * <pre>
-   * layers_key is GetBoardCatalog's key for the board.
+   * geometry_key is GetBoardCatalog's key for the board's geometry.
    * </pre>
    *
-   * <code>string layers_key = 1 [json_name = "layersKey"];</code>
-   * @return The bytes for layersKey.
+   * <code>string geometry_key = 1 [json_name = "geometryKey"];</code>
+   * @return The bytes for geometryKey.
    */
   @java.lang.Override
   public com.google.protobuf.ByteString
-      getLayersKeyBytes() {
-    java.lang.Object ref = layersKey_;
+      getGeometryKeyBytes() {
+    java.lang.Object ref = geometryKey_;
     if (ref instanceof java.lang.String) {
       com.google.protobuf.ByteString b = 
           com.google.protobuf.ByteString.copyFromUtf8(
               (java.lang.String) ref);
-      layersKey_ = b;
+      geometryKey_ = b;
       return b;
     } else {
       return (com.google.protobuf.ByteString) ref;
@@ -159,21 +159,6 @@ private static final long serialVersionUID = 0L;
     return layers_.getByteString(index);
   }
 
-  public static final int STACK_FIELD_NUMBER = 3;
-  private boolean stack_ = false;
-  /**
-   * <pre>
-   * stack adds the board's stack view, which the Layers panel and the stack view read.
-   * </pre>
-   *
-   * <code>bool stack = 3 [json_name = "stack"];</code>
-   * @return The stack.
-   */
-  @java.lang.Override
-  public boolean getStack() {
-    return stack_;
-  }
-
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -188,21 +173,18 @@ private static final long serialVersionUID = 0L;
   @java.lang.Override
   public void writeTo(com.google.protobuf.CodedOutputStream output)
                       throws java.io.IOException {
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(layersKey_)) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 1, layersKey_);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(geometryKey_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 1, geometryKey_);
     }
     for (int i = 0; i < layers_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 2, layers_.getRaw(i));
-    }
-    if (stack_ != false) {
-      output.writeBool(3, stack_);
     }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
     int size = 0;
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(layersKey_)) {
-      size += com.google.protobuf.GeneratedMessage.computeStringSize(1, layersKey_);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(geometryKey_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(1, geometryKey_);
     }
     {
       int dataSize = 0;
@@ -211,10 +193,6 @@ private static final long serialVersionUID = 0L;
       }
       size += dataSize;
       size += 1 * getLayersList().size();
-    }
-    if (stack_ != false) {
-      size += com.google.protobuf.CodedOutputStream
-        .computeBoolSize(3, stack_);
     }
     return size;
   }
@@ -240,12 +218,10 @@ private static final long serialVersionUID = 0L;
     }
     io.github.panyam.agni.v1.webapi.GetBoardLayersRequest other = (io.github.panyam.agni.v1.webapi.GetBoardLayersRequest) obj;
 
-    if (!getLayersKey()
-        .equals(other.getLayersKey())) return false;
+    if (!getGeometryKey()
+        .equals(other.getGeometryKey())) return false;
     if (!getLayersList()
         .equals(other.getLayersList())) return false;
-    if (getStack()
-        != other.getStack()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -257,15 +233,12 @@ private static final long serialVersionUID = 0L;
     }
     int hash = 41;
     hash = (19 * hash) + getDescriptor().hashCode();
-    hash = (37 * hash) + LAYERS_KEY_FIELD_NUMBER;
-    hash = (53 * hash) + getLayersKey().hashCode();
+    hash = (37 * hash) + GEOMETRY_KEY_FIELD_NUMBER;
+    hash = (53 * hash) + getGeometryKey().hashCode();
     if (getLayersCount() > 0) {
       hash = (37 * hash) + LAYERS_FIELD_NUMBER;
       hash = (53 * hash) + getLayersList().hashCode();
     }
-    hash = (37 * hash) + STACK_FIELD_NUMBER;
-    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
-        getStack());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -397,10 +370,9 @@ private static final long serialVersionUID = 0L;
     public Builder clear() {
       super.clear();
       bitField0_ = 0;
-      layersKey_ = "";
+      geometryKey_ = "";
       layers_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
-      stack_ = false;
       return this;
     }
 
@@ -435,14 +407,11 @@ private static final long serialVersionUID = 0L;
     private void buildPartial0(io.github.panyam.agni.v1.webapi.GetBoardLayersRequest result) {
       int from_bitField0_ = bitField0_;
       if (((from_bitField0_ & 0x00000001) != 0)) {
-        result.layersKey_ = layersKey_;
+        result.geometryKey_ = geometryKey_;
       }
       if (((from_bitField0_ & 0x00000002) != 0)) {
         layers_.makeImmutable();
         result.layers_ = layers_;
-      }
-      if (((from_bitField0_ & 0x00000004) != 0)) {
-        result.stack_ = stack_;
       }
     }
 
@@ -458,8 +427,8 @@ private static final long serialVersionUID = 0L;
 
     public Builder mergeFrom(io.github.panyam.agni.v1.webapi.GetBoardLayersRequest other) {
       if (other == io.github.panyam.agni.v1.webapi.GetBoardLayersRequest.getDefaultInstance()) return this;
-      if (!other.getLayersKey().isEmpty()) {
-        layersKey_ = other.layersKey_;
+      if (!other.getGeometryKey().isEmpty()) {
+        geometryKey_ = other.geometryKey_;
         bitField0_ |= 0x00000001;
         onChanged();
       }
@@ -472,9 +441,6 @@ private static final long serialVersionUID = 0L;
           layers_.addAll(other.layers_);
         }
         onChanged();
-      }
-      if (other.getStack() != false) {
-        setStack(other.getStack());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -501,7 +467,7 @@ private static final long serialVersionUID = 0L;
               done = true;
               break;
             case 10: {
-              layersKey_ = input.readStringRequireUtf8();
+              geometryKey_ = input.readStringRequireUtf8();
               bitField0_ |= 0x00000001;
               break;
             } // case 10
@@ -510,11 +476,6 @@ private static final long serialVersionUID = 0L;
               layers_.add(input.readStringRequireUtf8());
               break;
             } // case 18
-            case 24: {
-              stack_ = input.readBool();
-              bitField0_ |= 0x00000004;
-              break;
-            } // case 24
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -532,22 +493,22 @@ private static final long serialVersionUID = 0L;
     }
     private int bitField0_;
 
-    private java.lang.Object layersKey_ = "";
+    private java.lang.Object geometryKey_ = "";
     /**
      * <pre>
-     * layers_key is GetBoardCatalog's key for the board.
+     * geometry_key is GetBoardCatalog's key for the board's geometry.
      * </pre>
      *
-     * <code>string layers_key = 1 [json_name = "layersKey"];</code>
-     * @return The layersKey.
+     * <code>string geometry_key = 1 [json_name = "geometryKey"];</code>
+     * @return The geometryKey.
      */
-    public java.lang.String getLayersKey() {
-      java.lang.Object ref = layersKey_;
+    public java.lang.String getGeometryKey() {
+      java.lang.Object ref = geometryKey_;
       if (!(ref instanceof java.lang.String)) {
         com.google.protobuf.ByteString bs =
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        layersKey_ = s;
+        geometryKey_ = s;
         return s;
       } else {
         return (java.lang.String) ref;
@@ -555,20 +516,20 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layers_key is GetBoardCatalog's key for the board.
+     * geometry_key is GetBoardCatalog's key for the board's geometry.
      * </pre>
      *
-     * <code>string layers_key = 1 [json_name = "layersKey"];</code>
-     * @return The bytes for layersKey.
+     * <code>string geometry_key = 1 [json_name = "geometryKey"];</code>
+     * @return The bytes for geometryKey.
      */
     public com.google.protobuf.ByteString
-        getLayersKeyBytes() {
-      java.lang.Object ref = layersKey_;
+        getGeometryKeyBytes() {
+      java.lang.Object ref = geometryKey_;
       if (ref instanceof String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        layersKey_ = b;
+        geometryKey_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -576,49 +537,49 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * layers_key is GetBoardCatalog's key for the board.
+     * geometry_key is GetBoardCatalog's key for the board's geometry.
      * </pre>
      *
-     * <code>string layers_key = 1 [json_name = "layersKey"];</code>
-     * @param value The layersKey to set.
+     * <code>string geometry_key = 1 [json_name = "geometryKey"];</code>
+     * @param value The geometryKey to set.
      * @return This builder for chaining.
      */
-    public Builder setLayersKey(
+    public Builder setGeometryKey(
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
-      layersKey_ = value;
+      geometryKey_ = value;
       bitField0_ |= 0x00000001;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * layers_key is GetBoardCatalog's key for the board.
+     * geometry_key is GetBoardCatalog's key for the board's geometry.
      * </pre>
      *
-     * <code>string layers_key = 1 [json_name = "layersKey"];</code>
+     * <code>string geometry_key = 1 [json_name = "geometryKey"];</code>
      * @return This builder for chaining.
      */
-    public Builder clearLayersKey() {
-      layersKey_ = getDefaultInstance().getLayersKey();
+    public Builder clearGeometryKey() {
+      geometryKey_ = getDefaultInstance().getGeometryKey();
       bitField0_ = (bitField0_ & ~0x00000001);
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * layers_key is GetBoardCatalog's key for the board.
+     * geometry_key is GetBoardCatalog's key for the board's geometry.
      * </pre>
      *
-     * <code>string layers_key = 1 [json_name = "layersKey"];</code>
-     * @param value The bytes for layersKey to set.
+     * <code>string geometry_key = 1 [json_name = "geometryKey"];</code>
+     * @param value The bytes for geometryKey to set.
      * @return This builder for chaining.
      */
-    public Builder setLayersKeyBytes(
+    public Builder setGeometryKeyBytes(
         com.google.protobuf.ByteString value) {
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
-      layersKey_ = value;
+      geometryKey_ = value;
       bitField0_ |= 0x00000001;
       onChanged();
       return this;
@@ -785,50 +746,6 @@ private static final long serialVersionUID = 0L;
       ensureLayersIsMutable();
       layers_.add(value);
       bitField0_ |= 0x00000002;
-      onChanged();
-      return this;
-    }
-
-    private boolean stack_ ;
-    /**
-     * <pre>
-     * stack adds the board's stack view, which the Layers panel and the stack view read.
-     * </pre>
-     *
-     * <code>bool stack = 3 [json_name = "stack"];</code>
-     * @return The stack.
-     */
-    @java.lang.Override
-    public boolean getStack() {
-      return stack_;
-    }
-    /**
-     * <pre>
-     * stack adds the board's stack view, which the Layers panel and the stack view read.
-     * </pre>
-     *
-     * <code>bool stack = 3 [json_name = "stack"];</code>
-     * @param value The stack to set.
-     * @return This builder for chaining.
-     */
-    public Builder setStack(boolean value) {
-
-      stack_ = value;
-      bitField0_ |= 0x00000004;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * stack adds the board's stack view, which the Layers panel and the stack view read.
-     * </pre>
-     *
-     * <code>bool stack = 3 [json_name = "stack"];</code>
-     * @return This builder for chaining.
-     */
-    public Builder clearStack() {
-      bitField0_ = (bitField0_ & ~0x00000004);
-      stack_ = false;
       onChanged();
       return this;
     }

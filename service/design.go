@@ -127,7 +127,20 @@ func (s *DesignViewService) boardFor(ctx context.Context, snap Snap) (*geom.Boar
 	if b == nil {
 		return nil, fmt.Errorf("%w: no board geometry for this file", ErrNotFound)
 	}
-	return renamedBoard(b, viewRenames(ctx, loader, snap, b)), nil
+	return render.RenameBoardNets(b, viewRenames(ctx, loader, snap, b)), nil
+}
+
+// rawBoardFor is boardFor's board as its file reads, with no schematic name in it (agni issue 2048).
+// packedBoardRead packs it, and packedBoardKeys joins its keys with the schematic.
+func (s *DesignViewService) rawBoardFor(ctx context.Context, snap Snap) (*geom.BoardGeometry, error) {
+	b, err := LoaderOr(snap, s.loader).Board(ctx, snap.BoardRead())
+	if err != nil {
+		return nil, ClassifyLoadErr(err)
+	}
+	if b == nil {
+		return nil, fmt.Errorf("%w: no board geometry for this file", ErrNotFound)
+	}
+	return b, nil
 }
 
 // styleOrDefault is the service's theme, falling back so a service constructed without one

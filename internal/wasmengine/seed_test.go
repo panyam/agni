@@ -77,7 +77,10 @@ func TestAFirstVisitRestoresTheSeedWithoutTheBoard(t *testing.T) {
 	if src := lookup(rt, "packedboardrows"); src != "store" {
 		t.Errorf("the seeded worker's board rows came from %q, want the store", src)
 	}
-	if got := sources(rt, "packedlayers"); got["store"] != 1 {
+	if got := sources(rt, "packedboardkeys"); got["store"] != 1 {
+		t.Errorf("the seeded worker's keys came from %v, want the store", got)
+	}
+	if got := sources(rt, "packedboardread"); got["store"] != 1 {
 		t.Errorf("the seeded worker's layers came from %v, want the store", got)
 	}
 	if len(first.GetBoardLayers()) == 0 || len(first.GetLayerSheets()) == 0 || lookup(rt, "board") != "" {

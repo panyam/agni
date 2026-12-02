@@ -156,6 +156,16 @@ func TestTheSchematicReachesAPackedBoardThroughItsKeysAlone(t *testing.T) {
 				if !bytes.Equal(keysOf(t, rewritten), keysOf(t, chunkKeys(joined))) {
 					t.Errorf("%s: the rewritten keys differ from the keys packed from the joined board", c.name)
 				}
+				// The geometry as read with the rewritten keys is the joined pack whole, so an answer
+				// put together from the two halves is the answer packing the joined board gave.
+				for i, ch := range asRead {
+					merged := proto.Clone(ch).(*geom.PackedSheet)
+					merged.KeyColumns = rewritten[i]
+					if !proto.Equal(merged, joined[i]) {
+						t.Errorf("%s: chunk %s put together from its halves differs from the joined pack", c.name, ch.GetLayer())
+						break
+					}
+				}
 			}
 		})
 	}

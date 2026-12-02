@@ -196,25 +196,37 @@ public interface GetSheetResponseOrBuilder extends
 
   /**
    * <pre>
-   * layers_key names the content of layer_sheets, as GetBoardCatalog's does, on the board's kept
-   * layers (agni issue 2044). It is unset otherwise.
+   * geometry_key and keys_key name the content of a board's kept geometry and kept keys, as
+   * GetBoardCatalog's do (agni issues 2044 and 2048). They are unset otherwise.
    * </pre>
    *
-   * <code>string layers_key = 6 [json_name = "layersKey"];</code>
-   * @return The layersKey.
+   * <code>string geometry_key = 6 [json_name = "geometryKey"];</code>
+   * @return The geometryKey.
    */
-  java.lang.String getLayersKey();
+  java.lang.String getGeometryKey();
   /**
    * <pre>
-   * layers_key names the content of layer_sheets, as GetBoardCatalog's does, on the board's kept
-   * layers (agni issue 2044). It is unset otherwise.
+   * geometry_key and keys_key name the content of a board's kept geometry and kept keys, as
+   * GetBoardCatalog's do (agni issues 2044 and 2048). They are unset otherwise.
    * </pre>
    *
-   * <code>string layers_key = 6 [json_name = "layersKey"];</code>
-   * @return The bytes for layersKey.
+   * <code>string geometry_key = 6 [json_name = "geometryKey"];</code>
+   * @return The bytes for geometryKey.
    */
   com.google.protobuf.ByteString
-      getLayersKeyBytes();
+      getGeometryKeyBytes();
+
+  /**
+   * <code>string keys_key = 7 [json_name = "keysKey"];</code>
+   * @return The keysKey.
+   */
+  java.lang.String getKeysKey();
+  /**
+   * <code>string keys_key = 7 [json_name = "keysKey"];</code>
+   * @return The bytes for keysKey.
+   */
+  com.google.protobuf.ByteString
+      getKeysKeyBytes();
 
   io.github.panyam.agni.v1.webapi.GetSheetResponse.ContentCase getContentCase();
 }

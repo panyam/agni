@@ -257,6 +257,18 @@ func (a *DesignView) GetBoardLayers(ctx context.Context, req *connect.Request[we
 	return out, nil
 }
 
+// GetBoardKeys marks its answer immutable for a year, as GetBoardLayers does. Its URL names the keys'
+// content key.
+func (a *DesignView) GetBoardKeys(ctx context.Context, req *connect.Request[webapi.GetBoardKeysRequest]) (*connect.Response[webapi.GetBoardKeysResponse], error) {
+	resp, err := a.svc.GetBoardKeys(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	out := connect.NewResponse(resp)
+	out.Header().Set("Cache-Control", "private, max-age=31536000, immutable")
+	return out, nil
+}
+
 func (a *DesignView) HighlightSheet(ctx context.Context, req *connect.Request[webapi.HighlightSheetRequest]) (*connect.Response[webapi.HighlightSheetResponse], error) {
 	resp, err := a.svc.HighlightSheet(ctx, req.Msg)
 	if err != nil {
