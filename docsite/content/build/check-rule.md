@@ -194,6 +194,13 @@ the rule variable's own initializer. Package variables initialize before `init` 
 validates the Call targets. Shared helpers like `rail_name` need no such care, since
 `stdlib/rules/builtin` imports `core/check` and `check`'s package init registers them first.
 
+A SpecFunc that had nothing to compare returns `check.NoData{Outcome, Reason}` rather than the
+value it returns for a pass. Imagine a capacitor with no seeded datasheet. If its SpecFunc answered
+`""` for "no violation", the subject would read as a pass on a rating nobody checked. When Where
+reads a Let binding that holds `NoData`, the subject gets that outcome and reason. The outcome is
+`NoLimit` or `NotConsidered`, and any other value reads as `NotConsidered`. `cap-voltage` uses it
+(agni issue 716).
+
 Under the twin discipline, proven vocabulary is spec-only, as here. New interpreter vocabulary ships
 with a Go `Eval` as the canonical twin until it soaks, with parity asserted between the two. A new
 entity set, a new fact and a new traversal are all new interpreter vocabulary.
@@ -364,14 +371,13 @@ other, a design sat comfortably under a stated maximum. `check.CompareToBound` r
 `Bound` with neither side stated, so a rule that compares through it gets the distinction without
 asking.
 
-### The two rules that still decline
+### The rule that still declines
 
 | Rule | How it declines | Why |
 |---|---|---|
 | `dangling-endpoint` | `check.FailuresOnly`, conspicuous at the call site | it reads a diagnostic list holding the offenders and nothing else. `internal/netgraph`'s `dangling` already decides per endpoint against an `occupied` map and discards it into a bool, so the obstacle is volume rather than the reader. The showcase fixture has 28 distinct endpoints for 20 wires, against 132 subjects across the whole catalog (agni issue 420) |
-| `cap-voltage` | `StatesConsideredSet = false` directly, no wrapper, since it is built from a spec | `capVoltageDetail` returns `""` both for a capacitor that clears its rating and for one with no datasheet seeded, so inside scope it cannot tell a pass from a gap |
 
-Grepping for `FailuresOnly` therefore misses one of them. Converting a rule means deleting the wrapper,
+Converting a rule means deleting the wrapper,
 writing the map, and setting `StatesConsideredSet`. The diagnostic rule `bus-not-modeled` always CAN
 state a set. `unmodeled_buses` holds every bus construct the reader saw. So the rule partitions it, and
 a resolved bus is a countable pass.

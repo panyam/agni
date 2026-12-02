@@ -1,6 +1,7 @@
 package builtin
 
 import (
+	"context"
 	"slices"
 	"strings"
 	"testing"
@@ -9,6 +10,7 @@ import (
 	"github.com/panyam/agni/core/param"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
+	"google.golang.org/protobuf/proto"
 )
 
 // capSpec hand-builds a seeded cap with its rated voltage as a machine-comparable
@@ -209,5 +211,87 @@ func TestCapVoltageDerivedReads(t *testing.T) {
 	}
 	if ok, reason := check.Available(capVoltage, nil); ok || !strings.Contains(reason, "datasheet parameter set") {
 		t.Errorf("cap-voltage must gate on the params layer at catalog level, got %v %q", ok, reason)
+	}
+}
+
+// capVerdicts runs the rule as a mapper and keys its verdicts by component.
+func capVerdicts(t *testing.T, d *ir.Design, set param.ParamSet) map[string]check.Verdict {
+	t.Helper()
+	out := map[string]check.Verdict{}
+	for _, v := range capVoltage.Eval(context.Background(), check.NewModel(d, check.WithParamProvider(set))) {
+		out[check.EntityRef(v.Subjects[0])] = v
+	}
+	return out
+}
+
+// partlySeeded is capDesign with a second capacitor C2 beside C1 on the same rail. Only mpnC1 is
+// meant to be seeded, so one design carries both a checked part and a gap.
+func partlySeeded(rail string) *ir.Design {
+	d := capDesign(rail, "DEMO-CAP-6V3")
+	c2 := proto.Clone(d.Components[0]).(*ir.Component)
+	c2.RefDes, c2.Mpn = "C2", "UNSEEDED-CAP"
+	d.Components = append(d.Components, c2)
+	d.Nets[0].Connections = append(d.Nets[0].Connections, &ir.Connection{ComponentRef: "C2", PinRef: "1"})
+	d.Nets[1].Connections = append(d.Nets[1].Connections, &ir.Connection{ComponentRef: "C2", PinRef: "2"})
+	return d
+}
+
+// TestCapVoltageStatesConsideredSet (agni issue 716) checks that every capacitor gets a verdict, and
+// that a capacitor nobody seeded reads NotConsidered rather than a Pass nobody checked.
+func TestCapVoltageStatesConsideredSet(t *testing.T) {
+	if !capVoltage.StatesConsideredSet {
+		t.Fatal("cap-voltage must state a considered set")
+	}
+	set := param.ParamSet{"DEMO-CAP-6V3": capSpec("DEMO-CAP-6V3", 6.3)}
+	vs := capVerdicts(t, partlySeeded("+3V3"), set)
+	if len(vs) != 2 {
+		t.Fatalf("want one verdict per capacitor, got %d: %+v", len(vs), vs)
+	}
+	c1 := vs["C1"]
+	if c1.Outcome != check.Pass || c1.Witness == nil {
+		t.Fatalf("C1 is seeded and within rating: want pass with a witness, got %+v", c1)
+	}
+	for _, want := range []string{"6.3V", "4.125V", "+3V3", "ACME-CAP Rev C"} {
+		if !strings.Contains(c1.Witness.Statement, want) {
+			t.Errorf("C1's pass must quote what it compared, missing %q: %s", want, c1.Witness.Statement)
+		}
+	}
+	c2 := vs["C2"]
+	if c2.Outcome != check.NotConsidered || c2.Reason == "" || c2.Finding != nil {
+		t.Errorf("C2 has no seeded datasheet: want not-considered with a reason, got %+v", c2)
+	}
+
+	// The red check. Seeding C2's datasheet moves it out of NotConsidered, to Pass with a 6.3V
+	// rating and to Fail with a 3.3V one.
+	set["UNSEEDED-CAP"] = capSpec("UNSEEDED-CAP", 6.3)
+	if got := capVerdicts(t, partlySeeded("+3V3"), set)["C2"].Outcome; got != check.Pass {
+		t.Errorf("seeding C2 within its rating: want pass, got %s", got)
+	}
+	set["UNSEEDED-CAP"] = capSpec("UNSEEDED-CAP", 3.3)
+	if got := capVerdicts(t, partlySeeded("+3V3"), set)["C2"].Outcome; got != check.Fail {
+		t.Errorf("seeding C2 under its rating: want fail, got %s", got)
+	}
+}
+
+// TestCapVoltageNoDataOutcomes pins which gap reads as which outcome. A missing document or row is a
+// corpus gap, NotConsidered. A rail with no stated voltage reached the comparison, NoLimit.
+func TestCapVoltageNoDataOutcomes(t *testing.T) {
+	rated := param.ParamSet{"DEMO-CAP-6V3": capSpec("DEMO-CAP-6V3", 6.3)}
+	noRow := capSpec("DEMO-CAP-6V3", 6.3)
+	noRow.Parameters[0].Symbol, noRow.Parameters[0].Name = "ESR", "Equivalent Series Resistance"
+	for _, tc := range []struct {
+		name string
+		d    *ir.Design
+		set  param.ParamSet
+		want check.Outcome
+	}{
+		{"unseeded MPN", capDesign("+10V", "OTHER"), rated, check.NotConsidered},
+		{"no rated-voltage row", capDesign("+10V", "DEMO-CAP-6V3"), param.ParamSet{"DEMO-CAP-6V3": noRow}, check.NotConsidered},
+		{"unknown rail voltage", capDesign("VBOOST", "DEMO-CAP-6V3"), rated, check.NoLimit},
+	} {
+		v := capVerdicts(t, tc.d, tc.set)["C1"]
+		if v.Outcome != tc.want || v.Reason == "" {
+			t.Errorf("%s: want %s with a reason, got %+v", tc.name, tc.want, v)
+		}
 	}
 }

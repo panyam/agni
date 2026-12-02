@@ -17,6 +17,9 @@ const capVoltageDerate = 1.25
 // derate factor. The join and compare live behind the cap_voltage_detail SpecFunc, whose
 // declared Reads flow into the rule's derived metadata (the WS3-004 fact capture). The
 // FFI is registered inside this initializer; see rule_led_polarity.go for why.
+//
+// Every capacitor gets a verdict (agni issue 716). The SpecFunc returns check.NoData when there was
+// nothing to compare, so a capacitor with no datasheet reads NotConsidered rather than Pass.
 var capVoltage = func() *check.Rule {
 	check.RegisterSpecFunc("cap_voltage_detail", &check.SpecFunc{
 		Reads:      []string{"param.cap_rated_voltage", "net.max_voltage", "component.mpn", "component.dnp", "on_net"},
@@ -25,12 +28,14 @@ var capVoltage = func() *check.Rule {
 			return capVoltageDetail(m, ents["component"].(*ir.Component))
 		},
 	})
-	r := (&check.Spec{
+	return (&check.Spec{
 		Over: "components",
 		Let:  map[string]check.Term{"detail": check.Call{Fn: "cap_voltage_detail"}},
 		// Scope is the capacitors, since the rule is about no other part.
-		Scope:   check.Cmp{L: check.Fact{Name: "component.class"}, Op: "==", R: check.Lit{V: "capacitor"}},
-		Where:   check.Cmp{L: check.Var{Name: "detail"}, Op: "!=", R: check.Lit{V: ""}},
+		Scope: check.Cmp{L: check.Fact{Name: "component.class"}, Op: "==", R: check.Lit{V: "capacitor"}},
+		// detail is a pass statement or a violation message. Matching the pass form, rather than
+		// testing for an empty string, lets the pass witness quote the rating and rail it compared.
+		Where:   check.Not{X: check.Match{T: check.Var{Name: "detail"}, Pattern: capVoltageClearsPattern}},
 		Message: "{detail}",
 	}).Rule(check.Rule{
 		Name:     "cap-voltage",
@@ -46,31 +51,31 @@ var capVoltage = func() *check.Rule {
 		},
 		Detail: ruleDoc("cap-voltage"),
 	})
-	// THE ONE SPEC RULE THAT MUST NOT CLAIM A CONSIDERED SET. capVoltageDetail returns "" for a pass
-	// AND for every skip, including a capacitor with no seeded datasheet at all. Scope narrows the
-	// subjects to capacitors correctly, but inside that scope a false Where still means either "rated
-	// voltage clears the rail" or "there was nothing to compare".
-	//
-	// Reporting the second as a Pass would assert the part is within its rating when nothing was ever
-	// checked, which is worse than silence. Lifting this needs a SpecFunc to return "no data"
-	// distinctly from "no violation", the NoLimit outcome the datasheet rules produce by hand. Until
-	// the spec language can express that, this rule reports violations only.
-	r.StatesConsideredSet = false
-	return r
 }()
 
-// capVoltageDetail is the cap_voltage_detail SpecFunc body. It does the join, the
-// worst-rail scan and the derated compare. It returns the full violation message, with
-// the datasheet Citation, or "" for pass and for every skip case. So the Spec's Where
-// clause and Message share one memoized Let binding.
-func capVoltageDetail(m check.Model, c *ir.Component) string {
+// capVoltageClearsPattern matches the statement capVoltageDetail returns for a capacitor that clears
+// its rating, and no violation message.
+const capVoltageClearsPattern = `^rated \S+ clears `
+
+// capVoltageDetail is the cap_voltage_detail SpecFunc body. It does the join, the worst-rail scan
+// and the derated compare, and returns one of three things.
+//
+//   - a pass statement matching capVoltageClearsPattern, naming the rating, the rail and the margin
+//   - the full violation message, with the datasheet Citation
+//   - check.NoData when there was nothing to compare
+//
+// The no-data cases follow fet-vdss-below-rail. A part with no seeded datasheet, or one whose
+// datasheet states no comparable rated-voltage row, is NotConsidered, since a missing document is a
+// gap in the corpus. A capacitor on no rail with a known voltage is NoLimit, since the comparison was
+// reached and the design states nothing to compare against.
+func capVoltageDetail(m check.Model, c *ir.Component) any {
 	spec := m.PartSpec(c.RefDes)
 	if spec == nil {
-		return ""
+		return check.NoData{Outcome: check.NotConsidered, Reason: "the part carries no seeded datasheet, so it states no rated voltage to compare a rail against"}
 	}
 	limits := check.CapRatedVoltageLimits(spec)
 	if len(limits) == 0 {
-		return ""
+		return check.NoData{Outcome: check.NotConsidered, Reason: "the datasheet states no comparable rated-voltage row for this part"}
 	}
 	binding := limits[0]
 	for _, p := range limits[1:] {
@@ -95,11 +100,12 @@ func capVoltageDetail(m check.Model, c *ir.Component) string {
 		}
 	}
 	if !found {
-		return ""
+		return check.NoData{Outcome: check.NoLimit, Reason: "no net the capacitor sits on states a voltage, by attribute or by name"}
 	}
 	required := worstV * capVoltageDerate
 	if binding.Value.GetMax() >= required {
-		return ""
+		return fmt.Sprintf("rated %gV clears %gV required (rail %q %gV x derate %g), per %s",
+			binding.Value.GetMax(), required, worstNet, worstV, capVoltageDerate, check.Citation(spec, binding))
 	}
 	return fmt.Sprintf("capacitor %s (MPN %s): rated voltage %s %gV is below %gV required (rail %q %gV x derate %g), per %s",
 		c.RefDes, m.ComponentMPN(c.RefDes), binding.Symbol, binding.Value.GetMax(),
