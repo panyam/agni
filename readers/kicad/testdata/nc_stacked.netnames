@@ -1,0 +1,9 @@
+# KiCad's own net names for nc_stacked.kicad_sch, from `kicad-cli sch export netlist` (10.0.6).
+# Regenerate with hack/kicad_net_names.sh; do not hand-edit. Each line is a net name, a tab,
+# then the ref.pin pairs on it, so the test can pair our nets with KiCad's by their pins.
+Net-(U2-GL-Pad10)	U2.10 U2.11 U2.28
+unconnected-(U1-GL-Pad10)	U1.10 U1.11 U1.28
+unconnected-(U1-VIN-Pad1)	U1.1
+unconnected-(U2-VIN-Pad1)	U2.1
+unconnected-(U3-Pad1)	U3.1
+unconnected-(U3-Pad4)	U3.4 U3.7

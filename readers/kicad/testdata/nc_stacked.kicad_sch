@@ -1,0 +1,28 @@
+(kicad_sch
+	(version 20250114)
+	(generator "test")
+	(lib_symbols
+		(symbol "test:STACK"
+			(property "Reference" "U")
+			(symbol "STACK_0_1"
+				(pin passive line (at -5.08 0 0) (length 2.54) (name "VIN") (number "1"))
+				(pin passive line (at 5.08 0 180) (length 2.54) (name "GL") (number "10"))
+				(pin passive line (at 5.08 0 180) (length 2.54) (hide yes) (name "GL") (number "11"))
+				(pin passive line (at 5.08 0 180) (length 2.54) (hide yes) (name "GL") (number "28"))))
+		(symbol "test:PAIR"
+			(property "Reference" "U")
+			(symbol "PAIR_0_1"
+				(pin passive line (at -5.08 0 0) (length 2.54) (name "~") (number "1"))
+				(pin passive line (at 5.08 0 180) (length 2.54) (name "~") (number "4"))
+				(pin passive line (at 5.08 0 180) (length 2.54) (hide yes) (name "~") (number "7")))))
+	(symbol (lib_id "test:STACK") (at 101.6 101.6 0) (unit 1) (uuid "a1")
+		(property "Reference" "U1" (at 101.6 96.52 0)) (property "Value" "STACK" (at 101.6 106.68 0)))
+	(no_connect (at 106.68 101.6) (uuid "n1"))
+	(no_connect (at 96.52 101.6) (uuid "n2"))
+	(symbol (lib_id "test:STACK") (at 152.4 101.6 0) (unit 1) (uuid "a2")
+		(property "Reference" "U2" (at 152.4 96.52 0)) (property "Value" "STACK" (at 152.4 106.68 0)))
+	(symbol (lib_id "test:PAIR") (at 101.6 152.4 0) (unit 1) (uuid "a3")
+		(property "Reference" "U3" (at 101.6 147.32 0)) (property "Value" "PAIR" (at 101.6 157.48 0)))
+	(no_connect (at 106.68 152.4) (uuid "n3"))
+	(no_connect (at 96.52 152.4) (uuid "n4"))
+)

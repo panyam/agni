@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"testing"
@@ -145,7 +146,7 @@ func crossCheckBoard(t *testing.T, dir string) []string {
 		return []string{"board does not read: " + errKind(err)}
 	}
 	t.Logf("read: schematic %d parts and %d nets, board %d parts and %d nets", len(d.Components), len(d.Nets), len(board.Components), len(board.Nets))
-	out := disagreements(pinNets(d), pinNets(board))
+	out := disagreements(pinNets(d), schematicNets(pinNets(board)))
 	sort.Strings(out)
 	return out
 }
@@ -158,6 +159,26 @@ func errKind(err error) string {
 		return s[:i]
 	}
 	return s
+}
+
+// pcbnewSplit matches a board net Pcbnew split off an unconnected net, such as
+// "unconnected-(U11-GL-Pad10)_1".
+var pcbnewSplit = regexp.MustCompile(`^(unconnected-\(.*\))_\d+$`)
+
+// schematicNets undoes Pcbnew's split of an unconnected net (agni issue 2111). When several pads share
+// a schematic net named "unconnected-(...)", such as pins stacked under one no-connect flag, the board
+// gives each pad its own net and numbers the repeats _1, _2. kicad-cli's schematic netlist keeps them
+// as one net, as testdata/nc_stacked.netnames shows, and so does our read. A schematic net name is
+// unique, so a board net named for it with a suffix rejoins it.
+func schematicNets(board map[string]string) map[string]string {
+	out := make(map[string]string, len(board))
+	for pin, net := range board {
+		if m := pcbnewSplit.FindStringSubmatch(net); m != nil {
+			net = m[1]
+		}
+		out[pin] = net
+	}
+	return out
 }
 
 func fileExists(p string) bool { st, err := os.Stat(p); return err == nil && !st.IsDir() }
@@ -265,10 +286,8 @@ const baselineHeader = `# Where our KiCad read still disagrees with KiCad, board
 # Regenerate with:  AGNI_ORACLE_UPDATE=1 make oracle
 # Never hand-edit: the whole point is that KiCad chose these, not us.
 #
-# Known families still open, as of the agni issue 1234 fix:
-#   - stubs that share a name, where several no-connect pins of one part carry the same pin name
-#     (jetson's GL and DRAIN pins). We give them one unconnected-(...) net and KiCad keeps one per
-#     pin, numbering the repeats _1, _2.
+# Pcbnew gives each pad of an unconnected-(...) net its own net, numbered _1, _2. The comparison
+# rejoins those, since the schematic keeps them as one net (agni issue 2111).
 `
 
 var _ = ir.Design{}
@@ -298,5 +317,32 @@ func TestOracleWalkSkipsAppleDouble(t *testing.T) {
 	root, pcb := boardRoot(board)
 	if filepath.Base(root) != "csi.kicad_sch" || filepath.Base(pcb) != "csi.kicad_pcb" {
 		t.Errorf("root, pcb = %q, %q; want the real pair, not the AppleDouble shadows", root, pcb)
+	}
+}
+
+func TestSchematicNetsRejoinsPcbnewsSplit(t *testing.T) {
+	board := map[string]string{
+		"U11.10": "unconnected-(U11-GL-Pad10)",
+		"U11.11": "unconnected-(U11-GL-Pad10)_1",
+		"U11.28": "unconnected-(U11-GL-Pad10)_2",
+		"U30.8":  "unconnected-(U30B-DRAIN1-Pad15)_9",
+		"R1.2":   "Net-(R1-Pad2)_1",
+		"R2.1":   "/VBUS_1",
+	}
+	ours := map[string]string{
+		"U11.10": "unconnected-(U11-GL-Pad10)", "U11.11": "unconnected-(U11-GL-Pad10)", "U11.28": "unconnected-(U11-GL-Pad10)",
+		"U30.8": "unconnected-(U30B-DRAIN1-Pad15)", "R1.2": "Net-(R1-Pad2)_1", "R2.1": "/VBUS_1",
+	}
+	if d := disagreements(ours, board); len(d) != 1 {
+		t.Fatalf("against the board as written, want the one merge of U11's pins, got %q", d)
+	}
+	got := schematicNets(board)
+	if d := disagreements(ours, got); len(d) != 0 {
+		t.Errorf("after rejoining Pcbnew's split, want no disagreement, got %q", d)
+	}
+	for pin, want := range map[string]string{"U30.8": "unconnected-(U30B-DRAIN1-Pad15)", "R1.2": "Net-(R1-Pad2)_1", "R2.1": "/VBUS_1"} {
+		if got[pin] != want {
+			t.Errorf("%s: got %q, want %q", pin, got[pin], want)
+		}
 	}
 }
