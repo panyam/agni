@@ -66,6 +66,10 @@ requires, and reads as unevaluated rather than passed when the interface is abse
     message: '{r} probes {n}, a net nobody named'
 ```
 
+A query's `kind:` defaults to `component`. It also takes `net`, `pin`, `design` or `part`, as a rule
+file does ([a project's own rules](../../build/check-rule/#a-projects-own-rules)). A `design` query
+names no `subject:`.
+
 When nobody labels a net, KiCad names it after one of its pins, as in `Net-(J18-PadH01)`. A bring-up
 engineer holding a probe and a schematic cannot find that net by name, so this team asks that every
 test point sit on a net someone named.

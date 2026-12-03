@@ -229,6 +229,14 @@ export function outcomeWord(o: number | undefined): string {
 // its SUBJECTS as the figure on top. It is focusStack with a different base. The findings path uses the
 // whole findings list as ground ("where does this sit among the problems"), and a proof uses only its
 // own entities ("what holds this up"). Both go through the same builder, so there is one drawing path.
+// verdictFigures are the entities a located verdict draws as its figure. A part number is drawn
+// nowhere itself, so it is drawn as the instances its context names with the "instance" role, as
+// findingSpec draws a part finding. The whole design draws nothing (agni issue 2093).
+export function verdictFigures(v: VerdictItem): HighlightSubject[] {
+  if (!v.subjects.some((s) => s.kind === "part")) return v.subjects;
+  return [...v.subjects.filter((s) => s.kind !== "part"), ...v.context.filter((c) => c.role === "instance")];
+}
+
 export function verdictProofStack(v: VerdictItem, focus: HighlightSpec[]): HighlightSpec[] {
   return focusStack(v.context, v.subjects, focus);
 }

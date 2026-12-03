@@ -134,7 +134,9 @@ func (s ScopeBinding) names() []string {
 
 // QueryBinding is an inline datalog check authored in the manifest, a house rule. Match is the
 // datalog program, and its goal must project Subject. Message is the finding template, and the bound
-// value replaces each {var} in it. Kind defaults to "component" and Severity to "warning".
+// value replaces each {var} in it. Kind defaults to "component" and Severity to "warning". Kind takes
+// net, component, pin, design or part, as a rule file's does (agni issue 2093). A design query names
+// no Subject, and a part query's Subject binds a part number.
 type QueryBinding struct {
 	Match    string `yaml:"match"`
 	Subject  string `yaml:"subject"`
@@ -145,6 +147,25 @@ type QueryBinding struct {
 	// query logic alone and gives the finding a structured datasheet citation resolved from the subject
 	// component's seeded spec.
 	ParamSymbol string `yaml:"param_symbol"`
+}
+
+// checkFields reports a missing match, subject or message. A design query names no subject, since
+// its subject is the design itself (agni issue 2093), and naming one is an error.
+func (q *QueryBinding) checkFields() error {
+	if strings.TrimSpace(q.Match) == "" || strings.TrimSpace(q.Message) == "" {
+		return fmt.Errorf("a query binding needs \"match\", \"subject\", and \"message\"")
+	}
+	hasSubject := strings.TrimSpace(q.Subject) != ""
+	if q.Kind == check.KindDesign {
+		if hasSubject {
+			return fmt.Errorf("a design query's subject is the design itself, so it names no \"subject\"")
+		}
+		return nil
+	}
+	if !hasSubject {
+		return fmt.Errorf("a query binding needs \"match\", \"subject\", and \"message\"")
+	}
+	return nil
 }
 
 // count reports how many bindings are set (must be 0 or 1).
@@ -276,8 +297,8 @@ func ValidateStructure(m Manifest) error {
 				return fmt.Errorf("review manifest item %q: requirement narrows a profile binding, so \"profile\" must be set", it.ID)
 			}
 			if q := it.Binding.Query; q != nil {
-				if strings.TrimSpace(q.Match) == "" || strings.TrimSpace(q.Subject) == "" || strings.TrimSpace(q.Message) == "" {
-					return fmt.Errorf("review manifest item %q: a query binding needs \"match\", \"subject\", and \"message\"", it.ID)
+				if err := q.checkFields(); err != nil {
+					return fmt.Errorf("review manifest item %q: %w", it.ID, err)
 				}
 			}
 			if e := it.Binding.External; e != nil && strings.TrimSpace(e.Producer) == "" {
@@ -292,21 +313,22 @@ func ValidateStructure(m Manifest) error {
 }
 
 // compileQuery turns an item's inline QueryBinding into a check.Rule against vocab. A nil vocab means
-// the process default. Validate and Run both call it. It requires match, subject and message. Kind
+// the process default. Validate and Run both call it. It requires match, subject and message, and a
+// design query takes no subject. Kind
 // defaults to component and severity to warning. It never parses the query. The registered compiler
 // does that.
 func compileQuery(it Item, vocab *facts.Registry) (*check.Rule, error) {
 	q := it.Binding.Query
-	if strings.TrimSpace(q.Match) == "" || strings.TrimSpace(q.Subject) == "" || strings.TrimSpace(q.Message) == "" {
-		return nil, fmt.Errorf("a query binding needs \"match\", \"subject\", and \"message\"")
+	if err := q.checkFields(); err != nil {
+		return nil, err
 	}
 	kind := q.Kind
 	switch kind {
 	case "":
 		kind = check.KindComponent
-	case check.KindComponent, check.KindNet, check.KindPin:
+	case check.KindComponent, check.KindNet, check.KindPin, check.KindDesign, check.KindPart:
 	default:
-		return nil, fmt.Errorf("query kind %q must be component, net, or pin", q.Kind)
+		return nil, fmt.Errorf("query kind %q must be component, net, pin, design or part", q.Kind)
 	}
 	sev := q.Severity
 	if sev == "" {

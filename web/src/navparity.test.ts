@@ -30,6 +30,27 @@ const verdicts = [
   { id: SCL, rule: RULE, outcome: Outcome.PASS, subjects: [{ kind: "net", ref: "SCL" }], witness: { statement: "SCL reaches +3V3 through R2" }, sheets: ["s-power"] },
   { id: SDA, rule: RULE, outcome: Outcome.PASS, subjects: [{ kind: "net", ref: "SDA" }], witness: { statement: "SDA reaches +3V3 through R1" }, sheets: ["s-root", "s-power"] },
 ];
+// A part number's verdict and the design's (agni issue 2093). Neither is drawn itself. The part
+// number's instances, R1 and R2, are drawn on s-power. Its proof also names PG, which is context and
+// not the figure.
+const PART = `${RULE}:(part:RES-10K)`;
+const DESIGN = `${RULE}:(design:demo-board)`;
+verdicts.push(
+  {
+    id: PART,
+    rule: RULE,
+    outcome: Outcome.FAIL,
+    subjects: [{ kind: "part", ref: "RES-10K" }],
+    witness: { statement: "no instance of RES-10K has a test point" },
+    sheets: ["s-power"],
+    context: [
+      { subject: { kind: "component", ref: "R1" }, role: "instance" },
+      { subject: { kind: "component", ref: "R2" }, role: "instance" },
+      { subject: { kind: "net", ref: "PG" }, role: "probed" },
+    ],
+  } as (typeof verdicts)[number],
+  { id: DESIGN, rule: RULE, outcome: Outcome.PASS, subjects: [{ kind: "design", ref: "demo-board" }], witness: { statement: "the design has 1 ground test point for 3 nets" }, sheets: [] },
+);
 const findings = [{ rule: RULE, severity: "error", subject: { kind: "net", ref: "PG", pin: "" }, message: "PG has no pull-up", sheets: ["s-power"], verdictIds: [PG] }];
 
 function harness() {
@@ -240,6 +261,37 @@ describe("navigation parity: link, click and page call", () => {
       expect(landing(h).sheet, name).toBe("s-root");
       expect(last(h.onFindings.mock.calls)?.[0].selected, name).toBe("PG");
     }
+  });
+});
+
+// A verdict about a part number or about the design names it as its link's subject (agni issue
+// 2093), and the page asks the one rule about it alone. A part number lights its instances as the
+// figure, and the design opens with nothing lit.
+describe("a link to a part number's or the design's verdict", () => {
+  const figure = (h: H) => {
+    const specs: HighlightSpec[] = last(h.canvas.setHighlights.mock.calls)?.[0] ?? [];
+    const focus = specs.filter((s) => s.color === undefined);
+    return { components: focus.flatMap((s) => s.components ?? []).sort(), nets: focus.flatMap((s) => s.nets ?? []) };
+  };
+
+  it("asks about the part number and lights its instances", async () => {
+    const h = await opened();
+    const back = await h.api.applyLocation({ verdict: PART, rule: RULE, subjects: ["part:RES-10K"] });
+    expect(back.verdictResolved).toBe(true);
+    expect(h.checkDesign).toHaveBeenCalledTimes(1);
+    expect(h.checkDesign.mock.calls[0][0]).toMatchObject({ rules: [RULE], subjects: [{ kind: "part", ref: "RES-10K" }] });
+    expect(figure(h)).toEqual({ components: ["R1", "R2"], nets: [] });
+    expect(h.presenter.location().subjects).toEqual(["part:RES-10K"]);
+  });
+
+  it("asks about the design and opens with nothing lit", async () => {
+    const h = await opened();
+    const back = await h.api.applyLocation({ verdict: DESIGN, rule: RULE, subjects: ["design:demo-board"] });
+    expect(back.verdictResolved).toBe(true);
+    expect(h.checkDesign).toHaveBeenCalledTimes(1);
+    expect(h.checkDesign.mock.calls[0][0]).toMatchObject({ rules: [RULE], subjects: [{ kind: "design", ref: "demo-board" }] });
+    expect(figure(h)).toEqual({ components: [], nets: [] });
+    expect(h.presenter.location()).toMatchObject({ verdict: DESIGN, sheet: "s-root", subjects: ["design:demo-board"] });
   });
 });
 

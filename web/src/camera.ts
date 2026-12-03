@@ -43,6 +43,31 @@ export function boundsOfVertices(vertices: Int32Array): Bounds {
   return { minX, minY, maxX, maxY };
 }
 
+// boundsOfShown is the bounds of the vertices that primitives outside the hidden groups draw. A fit
+// then frames the layers a reader shows (agni issue 2093). A documentation row, such as a drawing
+// sheet, can sit far off the board, so a fit frames it when the row is shown and leaves it out when
+// the row is hidden. With nothing shown it is the bounds of every vertex.
+export function boundsOfShown(vertices: Int32Array, primitives: readonly { group: number; firstVertex: number; count: number }[], hidden: ReadonlySet<number>): Bounds {
+  if (hidden.size === 0) return boundsOfVertices(vertices);
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const p of primitives) {
+    if (hidden.has(p.group)) continue;
+    for (let v = p.firstVertex; v < p.firstVertex + p.count; v++) {
+      const x = vertices[v * 2];
+      const y = vertices[v * 2 + 1];
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
+  }
+  if (minX > maxX) return boundsOfVertices(vertices);
+  return { minX, minY, maxX, maxY };
+}
+
 // CameraView is a snapshot of the camera's pan/zoom, for remembering and restoring a view.
 export interface CameraView {
   centerX: number;
@@ -61,7 +86,13 @@ export class Camera {
   private orientation: Orientation = UPRIGHT;
   private turn: Turn = orientTurn(UPRIGHT);
 
-  constructor(private readonly sheetBounds: Bounds) {}
+  constructor(private sheetBounds: Bounds) {}
+
+  // setBounds changes what fit frames and leaves the view as it is. The canvas sets it when the
+  // reader shows or hides a layer.
+  setBounds(b: Bounds): void {
+    this.sheetBounds = b;
+  }
 
   // getOrientation and setOrientation turn the view about the point at its centre. The pan and
   // zoom stay as they are, so a view keeps its place when it turns.

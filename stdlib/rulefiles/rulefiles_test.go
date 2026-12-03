@@ -331,3 +331,37 @@ func TestAScopedRunKeepsAPopulationVerdictThroughItsInstances(t *testing.T) {
 		t.Errorf("scoped to R2, verdicts = %v, want RES-B's and the design's", got)
 	}
 }
+
+// A verdict link names a part number or the design as its subject (agni issue 2093), and a run
+// scoped to it answers for that subject. A part-number scope keeps that part number's verdict and no
+// other part's. A design scope names no net or part, so it keeps the design's verdict alone. The
+// design's verdict holds for every subject, so each scope keeps it.
+func TestAScopedRunAnswersForAPartNumberOrTheDesign(t *testing.T) {
+	m := populationDesign()
+	part := compileText(t, partProbeRule)
+	design := compileText(t, strings.Replace(groundProbeRule, "PER", "30", 1))
+	for _, c := range []struct {
+		param, want string
+	}{
+		{"part:RES-B", "design:board part:RES-B"},
+		{"design:board", "design:board"},
+	} {
+		e, err := check.ParseSubjectParam(c.param)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ctx := check.WithSubjectScope(context.Background(), check.NewScope(e))
+		vs, err := check.RunVerdicts(ctx, m, []*check.Rule{part, design})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, v := range vs {
+			got = append(got, v.Subjects[0].Kind+":"+v.Subjects[0].Ref)
+		}
+		sort.Strings(got)
+		if strings.Join(got, " ") != c.want {
+			t.Errorf("scoped to %s, verdicts = %v, want %s", c.param, got, c.want)
+		}
+	}
+}

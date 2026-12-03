@@ -29,6 +29,8 @@ const (
 // Fixed subclasses, the codes at or above 0xEA that name the same layer in every board.
 const (
 	subOutline     = 0xEA // board geometry outline
+	subBGSilkBot   = 0xF0 // board geometry silkscreen
+	subBGSilkTop   = 0xF1
 	subFmtOutline  = 0xFD // drawing format outline
 	subAutosilkBot = 0xF3
 	subAutosilkTop = 0xF4
@@ -72,6 +74,15 @@ func (p *board) copperLayers() []copperLayer {
 // package geometry ones.
 func artLayer(class, sub byte) string {
 	switch class {
+	case classBoardGeom:
+		// Board geometry's SILKSCREEN_TOP and SILKSCREEN_BOTTOM, read off the BeagleBone AI against
+		// its extract (agni issue 2093).
+		switch sub {
+		case subBGSilkTop:
+			return "F.SilkS"
+		case subBGSilkBot:
+			return "B.SilkS"
+		}
 	case classPkgGeom:
 		switch sub {
 		case subSilkTop:
@@ -119,8 +130,10 @@ var classNames = map[byte]string{classBoardGeom: "BOARD GEOMETRY", classDrawing:
 
 // fixedDocSubclasses names the fixed subclasses that draw a documentation layer, by class. Each was
 // read off the BeagleBone AI against the extract Allegro wrote from it, which names every drawing's
-// class and subclass (agni issue 2079). Another fixed subclass, such as a placement grid, is left
-// out.
+// class and subclass (agni issue 2079). On 16.6 no export names them (agni issue 2093). Clay R6's
+// 0xF9 texts measure its outline, as the BeagleBone's do, and parasdr's 0xFB texts are notes. Neither
+// 16.6 board draws in the drawing format class. Another fixed subclass, such as a placement grid, is
+// left out.
 var fixedDocSubclasses = map[[2]byte]string{
 	{classBoardGeom, 0xF9}:        "DIMENSION",
 	{classBoardGeom, 0xFB}:        "ASSEMBLY_NOTES",
@@ -189,6 +202,7 @@ func (p *board) toBoard(src string) (*geom.BoardGeometry, error) {
 	b.copper()
 	b.zones()
 	b.boardArt()
+	b.silkShapes()
 	b.docArt()
 	return g, nil
 }
@@ -825,6 +839,46 @@ func (b *boardBuilder) boardArt() {
 			b.text(off, "")
 		}
 	})
+}
+
+// silkShapes emits the board geometry silkscreen's filled shapes, such as a logo, as the edges of
+// each outline and void (agni issue 2093). A placed symbol's shape names its 0x2D at +12, and one in
+// a footprint definition names the 0x2B, which is not drawn. A BoardGraphic holds no hole, so the
+// shape draws as its edges, one graphic per segment, and is not filled. On the BeagleBone AI the
+// bottom silkscreen's logo then draws the 404 segments the extract lists.
+func (b *boardBuilder) silkShapes() {
+	p := b.p
+	var offs []int
+	for _, off := range p.keys {
+		if p.b[off] == tagShape && p.b[off+2] == classBoardGeom && artLayer(classBoardGeom, p.b[off+3]) != "" {
+			offs = append(offs, off)
+		}
+	}
+	sort.Ints(offs)
+	for _, off := range offs {
+		ref := ""
+		if owner, ok := p.keys[p.u32(off, 12)]; ok {
+			if p.b[owner] != tagFootInst {
+				continue
+			}
+			if comp, ok := p.at(p.u32(owner, p.l.fiInstRef), tagCompInst); ok {
+				ref = p.str(p.u32(comp, p.l.compRef))
+			}
+		}
+		layer := artLayer(classBoardGeom, p.b[off+3])
+		edge := func(pts []*geom.Point, width int64) {
+			b.g.Graphics = append(b.g.Graphics, &geom.BoardGraphic{
+				Shape: &geom.Shape{Kind: geom.Shape_KIND_POLYLINE, Points: pts},
+				Layer: layer, RefDes: ref, Width: width,
+			})
+		}
+		b.segments(p.u32(off, p.l.shapeSegs), p.u32(off, 4), edge)
+		p.chain(p.u32(off, p.l.shapeVoids), p.u32(off, 4), next8, func(v int) {
+			if p.b[v] == tagVoid {
+				b.segments(p.u32(v, p.l.voidSegs), p.u32(v, 4), edge)
+			}
+		})
+	}
 }
 
 // docArt emits the documentation layers' graphics and text (agni issue 2079), from the board's own

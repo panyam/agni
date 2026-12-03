@@ -27,7 +27,8 @@ type QueryRequest struct {
 	Query string
 	// Subject names the variable (or column) whose binding is the finding's subject.
 	Subject string
-	// Kind is the subject's entity kind: component, net, or pin. Never empty.
+	// Kind is the subject's entity kind, one of component, net, pin, design or part. Never empty. A
+	// design query's Subject is empty.
 	Kind string
 	// Message is the finding template, with placeholders the compiler's own language resolves.
 	Message string

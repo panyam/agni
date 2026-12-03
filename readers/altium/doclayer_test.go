@@ -30,3 +30,26 @@ func TestAltiumDocumentationLayersTakeTheirBoard6Names(t *testing.T) {
 		t.Errorf("documentation layers %v, want %v", got, want)
 	}
 }
+
+// A mechanical layer past 16 is named by its V7 layer id (agni issue 2093). Board6 lists it as
+// LAYERV7_<i>, and a newer Board6 repeats it as LAYER_V8_<i>, which names an id the V7 list lacks.
+// A disabled layer, and an id that names Mechanical 16 or a copper layer, is no extended row.
+func TestAltiumExtendedMechanicalLayersTakeTheirBoard6Names(t *testing.T) {
+	board := props{
+		"LAYERV7_14LAYERID": "16908319", "LAYERV7_14NAME": "Mechanical 31", "LAYERV7_14MECHENABLED": "TRUE",
+		"LAYERV7_5LAYERID": "16908310", "LAYERV7_5NAME": "Top Assembly", "LAYERV7_5MECHENABLED": "TRUE",
+		"LAYERV7_0LAYERID": "16908305", "LAYERV7_0NAME": "Mechanical 17", "LAYERV7_0MECHENABLED": "FALSE",
+		"LAYER_V8_84LAYERID": "16908345", "LAYER_V8_84NAME": "Descript", "LAYER_V8_84MECHENABLED": "TRUE",
+		"LAYER_V8_49LAYERID": "16908310", "LAYER_V8_49NAME": "Other Name", "LAYER_V8_49MECHENABLED": "TRUE",
+		"LAYERV7_9LAYERID": "16908304", "LAYERV7_9NAME": "Mechanical 16", "LAYERV7_9MECHENABLED": "TRUE",
+		"LAYERV7_8LAYERID": "16777217", "LAYERV7_8NAME": "Top Layer", "LAYERV7_8MECHENABLED": "TRUE",
+	}
+	want := map[uint32]string{
+		0x0102001F: "Mechanical 31.Doc",
+		0x01020016: "F.Top Assembly.Assy",
+		0x01020039: "Descript.Doc",
+	}
+	if got := extendedDocLayers(board); !maps.Equal(got, want) {
+		t.Errorf("extended documentation layers %v, want %v", got, want)
+	}
+}

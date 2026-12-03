@@ -356,6 +356,16 @@ func (b *boardBuilder) zones() {
 func (b *boardBuilder) art() {
 	silk := docLayers(b.p.board)
 	silk[layerTopOverlay], silk[layerBotOverlay] = "F.SilkS", "B.SilkS"
+	// A primitive on a mechanical layer past 16 names Mechanical 16 in its V6 byte and its own layer
+	// in its V7 id (agni issue 2093). It draws on that layer's row, or on none when the layer is
+	// disabled.
+	extended := extendedDocLayers(b.p.board)
+	rowOf := func(v6 byte, v7 uint32) string {
+		if extendedMech(v7) {
+			return extended[v7]
+		}
+		return silk[v6]
+	}
 	ref := func(i int) string {
 		if i < 0 || i >= len(b.p.comps) {
 			return ""
@@ -363,7 +373,7 @@ func (b *boardBuilder) art() {
 		return b.p.comps[i].ref
 	}
 	for _, t := range b.p.tracks {
-		if layer := silk[t.layer]; layer != "" {
+		if layer := rowOf(t.layer, t.layerV7); layer != "" {
 			b.g.Graphics = append(b.g.Graphics, &geom.BoardGraphic{
 				Shape: &geom.Shape{Kind: geom.Shape_KIND_POLYLINE, Points: []*geom.Point{b.pt(t.x1, t.y1), b.pt(t.x2, t.y2)}},
 				Layer: layer, RefDes: ref(t.comp), Width: nm(t.width),
@@ -371,7 +381,7 @@ func (b *boardBuilder) art() {
 		}
 	}
 	for _, a := range b.p.arcs {
-		if layer := silk[a.layer]; layer != "" {
+		if layer := rowOf(a.layer, a.layerV7); layer != "" {
 			var pts []*geom.Point
 			for _, q := range arcPoints(float64(a.cx), float64(a.cy), float64(a.r), a.start, a.end) {
 				pts = append(pts, b.pt(int64(math.Round(q[0])), int64(math.Round(q[1]))))
@@ -405,7 +415,7 @@ func (b *boardBuilder) art() {
 		}
 	}
 	for _, t := range b.p.texts {
-		layer := silk[t.layer]
+		layer := rowOf(t.layer, t.layerV7)
 		if layer == "" || t.s == "" || strings.HasPrefix(t.s, ".") {
 			continue
 		}
