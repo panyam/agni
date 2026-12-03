@@ -1367,7 +1367,8 @@ the first person to open a design waits while its board is parsed and packed.
 `gs://<bucket>/<prefix>` or `azblob://<account>/<container>/<prefix>`. A bucket signs in as
 `--uploads` does, and `--s3-endpoint`, `--gcs-endpoint` and `--azblob-endpoint` point it at another
 host. In a `--config` file the key is `answers_store`, and the Helm chart passes it the same way,
-as `serve: {answers_store: s3://<bucket>/answers}`.
+as `serve: {answers_store: s3://<bucket>/answers}`. The enterprise compose bundle sets it to
+`file:///var/lib/agni/answers` in its data volume, and `AGNI_ANSWERS_STORE` in `.env` changes it.
 
 ```bash
 agni serve --store file:///srv/agni/meta --uploads file:///srv/agni/files \

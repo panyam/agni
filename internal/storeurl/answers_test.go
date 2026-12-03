@@ -3,16 +3,25 @@ package storeurl
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"io"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awss3 "github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/fsouza/fake-gcs-server/fakestorage"
 	"github.com/johannesboyne/gofakes3"
 	"github.com/johannesboyne/gofakes3/backend/s3mem"
+	azdrv "github.com/panyam/goapplib/storage/drivers/azblob"
 )
+
+// azuriteKey is Azurite's well-known account key, for its account devstoreaccount1.
+const azuriteKey = "Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw=="
 
 // answersKey is a key of the shape service.DesignCache writes, 64 lowercase hex digits.
 var answersKey = strings.Repeat("ab", 32)
@@ -86,5 +95,61 @@ func TestAnswersRefuseABadURL(t *testing.T) {
 	}
 	if a, err := OpenAnswers(context.Background(), ""); a != nil || err != nil {
 		t.Errorf("OpenAnswers(\"\") = %v, %v; want nothing", a, err)
+	}
+}
+
+// --answers-store over a GCS bucket keeps each entry as an object under the prefix, against the fake
+// GCS server the bucket mount tests use (agni issue 2084).
+func TestAnswersKeepToAGCSBucket(t *testing.T) {
+	gcs, err := fakestorage.NewServerWithOptions(fakestorage.Options{Scheme: "http", Host: "127.0.0.1", Port: 0})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(gcs.Stop)
+	gcs.CreateBucketWithOpts(fakestorage.CreateBucketOpts{Name: "answers"})
+	a, err := OpenAnswers(context.Background(), "gs://answers/agni", WithEndpoints("", gcs.URL()+"/storage/v1/"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	roundTrip(t, a)
+	obj, err := gcs.GetObject("answers", "agni/ab/"+answersKey)
+	if err != nil || string(obj.Content) != "second" {
+		t.Errorf("the bucket holds %q at agni/ab/%s, %v; want the second value put", obj.Content, answersKey, err)
+	}
+}
+
+// --answers-store over an Azure Blob Storage container keeps each entry as a blob under the prefix,
+// against Azurite at AZURITE_BLOB_URL, which hack/test_stores.sh starts (agni issue 2084). Without
+// it the test is skipped.
+func TestAnswersKeepToABlobContainer(t *testing.T) {
+	endpoint := os.Getenv("AZURITE_BLOB_URL")
+	if endpoint == "" {
+		t.Skip("AZURITE_BLOB_URL is unset; run hack/test_stores.sh")
+	}
+	const account = "devstoreaccount1"
+	t.Setenv("AZURE_STORAGE_KEY", azuriteKey)
+	c, err := azdrv.NewClient(account, azdrv.SharedKey{Account: account, Key: azuriteKey}, azdrv.WithEndpoint(endpoint))
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw := make([]byte, 6)
+	_, _ = rand.Read(raw)
+	name := "answers" + hex.EncodeToString(raw)
+	if _, err := c.CreateContainer(context.Background(), name, nil); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _, _ = c.DeleteContainer(context.Background(), name, nil) })
+	a, err := OpenAnswers(context.Background(), "azblob://"+account+"/"+name+"/agni", WithAzBlobEndpoint(endpoint))
+	if err != nil {
+		t.Fatal(err)
+	}
+	roundTrip(t, a)
+	r, err := c.DownloadStream(context.Background(), name, "agni/ab/"+answersKey, nil)
+	if err != nil {
+		t.Fatalf("the container holds no blob at agni/ab/%s: %v", answersKey, err)
+	}
+	defer r.Body.Close()
+	if got, err := io.ReadAll(r.Body); err != nil || string(got) != "second" {
+		t.Errorf("the blob at agni/ab/%s holds %q, %v; want the second value put", answersKey, got, err)
 	}
 }
