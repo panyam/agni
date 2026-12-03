@@ -125,6 +125,44 @@ export function refuseBrowserMounts(): void {
 // kept.
 export const SERVE_LANE_MAX_BYTES = 512 << 20;
 
+// started is the page's one start of the browser engine's workers, and when the page asked for it.
+let started: { atMs: number; workers: Record<string, number>; engine: Promise<WasmEngine> } | undefined;
+
+// warmPageEngine starts the browser engine's workers now, when the page runs on wasm, so they load
+// while the page does other things first (agni issue 2088). On a reload the viewer asks the server
+// for the design's file listing before it opens the design, and the workers used to wait for that
+// answer. startPageEngine later takes the workers this started. Calling it again does nothing.
+export function warmPageEngine(): void {
+  if (pageEngine() === "wasm") void engineWorkers().catch(() => {});
+}
+
+// engineWorkers starts the workers once per page and resolves them with each lane's ready time. A
+// start that fails is forgotten, so the next ask tries again.
+function engineWorkers(): Promise<{ engine: WasmEngine; workers: Record<string, number> }> {
+  if (!started) {
+    const workers: Record<string, number> = {};
+    const asset = (name: string) => new URL(name, import.meta.url).href;
+    const engine = startEngine(
+      { worker: asset("agni-worker.js"), wasm: asset("agni.wasm"), exec: asset("wasm_exec.js") },
+      {
+        serveMaxBytes: SERVE_LANE_MAX_BYTES,
+        onReady: (lane, at) => (workers[`${lane}WorkerMs`] = at),
+        onRestart: (lane, s) =>
+          console.info(
+            `agni: the ${lane} worker held ${Math.round(s.memoryBytes / (1 << 20))} MB, ${Math.round((s.heap?.heapAlloc ?? 0) / (1 << 20))} MB of it live, and was replaced`,
+          ),
+      },
+    );
+    const mine = { atMs: performance.now(), workers, engine };
+    started = mine;
+    engine.catch(() => {
+      if (started === mine) started = undefined;
+    });
+  }
+  const { engine, workers } = started;
+  return engine.then((e) => ({ engine: e, workers }));
+}
+
 // startPageEngine puts the page on the in-browser engine when it runs on wasm (agni issue 853). The
 // engine loads in a worker, and every client the page builds afterwards talks to it. The first time
 // a request names a design, the client brings in that design's files from the server. The design
@@ -133,9 +171,10 @@ export const SERVE_LANE_MAX_BYTES = 512 << 20;
 // this bundle, so the page works under any path prefix.
 export async function startPageEngine(opts: PageEngineOptions = {}): Promise<WasmEngine | undefined> {
   // Under ?timing the page logs one "agni boot" line, on its own clock (agni issue 1524). scriptMs
-  // is when the page's script got here, each worker's time is when it had loaded agni.wasm, and
-  // engineMs is when clients can be built. make exercise-board-open reads it as the page's timeline.
-  const scriptMs = performance.now();
+  // is when the page's script first asked for the engine, each worker's time is when it had loaded
+  // agni.wasm, and engineMs is when clients can be built. make exercise-board-open reads it as the
+  // page's timeline.
+  const scriptMs = started?.atMs ?? performance.now();
   const boot = (more: Record<string, number> = {}) => {
     if (!timingMode()) return;
     const page = location.pathname.endsWith("/load") ? "load" : "viewer";
@@ -147,19 +186,7 @@ export async function startPageEngine(opts: PageEngineOptions = {}): Promise<Was
     boot();
     return undefined;
   }
-  const workers: Record<string, number> = {};
-  const asset = (name: string) => new URL(name, import.meta.url).href;
-  const engine = await startEngine(
-    { worker: asset("agni-worker.js"), wasm: asset("agni.wasm"), exec: asset("wasm_exec.js") },
-    {
-      serveMaxBytes: SERVE_LANE_MAX_BYTES,
-      onReady: (lane, at) => (workers[`${lane}WorkerMs`] = at),
-      onRestart: (lane, s) =>
-        console.info(
-          `agni: the ${lane} worker held ${Math.round(s.memoryBytes / (1 << 20))} MB, ${Math.round((s.heap?.heapAlloc ?? 0) / (1 << 20))} MB of it live, and was replaced`,
-        ),
-    },
-  );
+  const { engine, workers } = await engineWorkers();
   const network = globalThis.fetch.bind(globalThis);
   const timed = timingMode() !== "";
   const files = workspaceClient();
