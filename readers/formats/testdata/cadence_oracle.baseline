@@ -3,10 +3,3 @@
 # each row fails only on a difference this file does not hold.
 # AGNI_CADENCE_ORACLE_UPDATE=1 go test ./readers/formats/ -run 'Test(OrCAD|IPC2581)OracleCorpus'
 # rewrites a row's lines once the move is understood.
-OrCAD	CLAYR6.DSN	pin netlist only J7.7~J7.7
-OrCAD	CLAYR6.DSN	pin netlist only U2.19~J7.7
-OrCAD	CLAYR6.DSN	pin netlist only U2.21~J7.7
-OrCAD	CLAYR6.DSN	pin netlist only U2.7~J7.7
-OrCAD	CLAYR6.DSN	pin netlist only U7.10~J7.7
-OrCAD	CLAYR6.DSN	pin netlist only U7.6~J7.7
-OrCAD	CLAYR6.DSN	pin netlist only U7.9~J7.7

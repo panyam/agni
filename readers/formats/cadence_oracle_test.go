@@ -85,8 +85,26 @@ func netlistDiffs(t *testing.T, file string) (string, []string, error) {
 	if len(rows) < 500 {
 		t.Fatalf("pstxnet.dat has %d pin rows, want at least 500", len(rows))
 	}
-	netlist := pinGroups(pstxnetNets(rows))
-	got := pinGroups(designNets(d))
+	// Capture gathers every pin flagged not-connected onto one net named NC, and the read leaves each
+	// on no net (agni issue 2112), as TestOrCADReadsAsClaysNetlist holds. So an NC pin is a
+	// difference only when the read puts it on a net.
+	nets := pstxnetNets(rows)
+	nc := map[string]bool{}
+	for _, p := range nets["NC"] {
+		nc[p] = true
+	}
+	delete(nets, "NC")
+	read := designNets(d)
+	var diffs []string
+	for _, pins := range read {
+		for _, p := range pins {
+			if nc[p] {
+				diffs = append(diffs, "pin on the netlist's NC net reads on a net "+p)
+			}
+		}
+	}
+	netlist := pinGroups(nets)
+	got := pinGroups(read)
 	refs := map[string]bool{}
 	for _, r := range rows {
 		ref, _, _ := strings.Cut(r, ".")
@@ -99,7 +117,6 @@ func netlistDiffs(t *testing.T, file string) (string, []string, error) {
 	for _, c := range d.GetComponents() {
 		readParts = append(readParts, c.GetRefDes())
 	}
-	var diffs []string
 	for _, p := range setDiff(netlist, got) {
 		diffs = append(diffs, "pin netlist only "+p)
 	}
