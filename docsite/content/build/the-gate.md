@@ -360,7 +360,11 @@ baseline does not move when that fix is reverted. An in-gate fixture pair guards
 `make exercise-formats` runs `make oracle`'s tests with the Go halves of the Allegro, Altium and
 ODB++ exercises, and is outside `testall` for the same corpus (agni issue 1714). It keeps going when
 one fails. It prints one row per format and corpus file, with what read, what was compared and a
-verdict. A format with no oracle gets a row saying so. Each oracle test logs `read:`, `compared:`
+verdict. EDIF and OrCAD read Clay R6 and compare with `pstxnet.dat`, the netlist Capture handed
+Allegro. IPC-2581 compares parasdr's export with the Allegro board it came from. Those three hold
+their differences in `readers/formats/testdata/cadence_oracle.baseline` and run in the default suite
+too. gEDA has no corpus file, so its row is a repo fixture against Lepton's netlist of it, and
+xschem's row says it has neither (agni issue 2098). Each oracle test logs `read:`, `compared:`
 and `gaps:` lines per corpus file, and the script reads them out of `go test -json`. A board whose
 read failure the baseline holds still shows `does not read`. The gate holds the table step to canned
 input in `exercise-formats-check`.

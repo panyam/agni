@@ -66,9 +66,31 @@ func TestGEDAOrientationMatchesLepton(t *testing.T) {
 		}
 	}
 	sort.Strings(got)
+	// make exercise-formats reads these four lines into gEDA's row (agni 2098). No corpus file is
+	// gEDA, so the row names this fixture.
+	t.Logf("file: orient-matrix.sch (a repo fixture; no corpus file is gEDA)")
+	t.Logf("read: %d parts and %d pin rows", len(d.GetComponents()), len(got))
+	t.Logf("compared: which net each pin joins, against Lepton's netlist of the file")
+	gaps := len(diffStrings(got, want)) + len(diffStrings(want, got))
+	t.Logf("gaps: %d", gaps)
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("pin nets differ from Lepton's\n got: %v\nwant: %v", got, want)
 	}
+}
+
+// diffStrings is the rows of a not in b.
+func diffStrings(a, b []string) []string {
+	in := map[string]bool{}
+	for _, x := range b {
+		in[x] = true
+	}
+	var out []string
+	for _, x := range a {
+		if !in[x] {
+			out = append(out, x)
+		}
+	}
+	return out
 }
 
 // TestGEDADrawingPutsPinsWhereLeptonConnectsThem holds the drawing to the same netlist. Each pin's
