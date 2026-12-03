@@ -403,3 +403,30 @@ func TestTheEnterpriseBundleSetsTheDesignFilesCapFromItsEnv(t *testing.T) {
 		t.Error("env.example doesn't set AGNI_DESIGN_FILES_MAX_BYTES=268435456")
 	}
 }
+
+// The enterprise bundle keeps prepared answers in the data volume by default, so a restart restores
+// them (agni issues 2045 and 2084). The flag reads AGNI_ANSWERS_STORE with no colon, so compose
+// passes an empty value through and an empty --answers-store keeps nothing. env.example names the
+// setting.
+func TestTheEnterpriseBundleKeepsAnswersFromItsEnv(t *testing.T) {
+	const folder = "/var/lib/agni/answers"
+	c := readComposeAt(t, "enterprise/compose.yaml")
+	v, _ := flagValue(c.Services["agni"].Command, "--answers-store")
+	if v != "${AGNI_ANSWERS_STORE-file://"+folder+"}" {
+		t.Errorf("the agni service's --answers-store = %q; want ${AGNI_ANSWERS_STORE-file://%s}", v, folder)
+	}
+	onVolume := false
+	for _, target := range namedTargets(t, c, "agni") {
+		onVolume = onVolume || under(folder, target)
+	}
+	if !onVolume {
+		t.Errorf("the default answers folder %s is on no named volume, so recreating the container loses it", folder)
+	}
+	b, err := os.ReadFile("enterprise/env.example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !regexp.MustCompile(`(?m)^AGNI_ANSWERS_STORE=file://` + regexp.QuoteMeta(folder) + `$`).Match(b) {
+		t.Errorf("env.example doesn't set AGNI_ANSWERS_STORE=file://%s", folder)
+	}
+}
