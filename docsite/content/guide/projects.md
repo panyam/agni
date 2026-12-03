@@ -176,8 +176,8 @@ designs declare only their intent and their own symbol library, but a board kept
 naming scheme can carry its own `conventions:`, and a board with a peculiarity can add a checklist.
 A design's convention or intent replaces its project's, a checklist of the same name replaces the
 project's in place, and the files it names are read beside the project's. Only a design declares
-`entry`, `companions`, `series` and `flatten_hierarchy`, and any of those in a `project.yaml` is a
-load error.
+`entry`, `companions`, `series`, `flatten_hierarchy` and `bom`, and any of those in a `project.yaml`
+is a load error.
 
 `flatten_hierarchy: true` reads a hierarchical netlist whole. The read walks into every block,
 starting at the top level, and every surface that opens the design reads it this way: the CLI with no
@@ -186,6 +186,43 @@ flag, a server, and the browser. A design pushed, added or linked to a server ke
 time. [Ingestion and the IR](../../architecture/ingestion-and-ir/) gives the naming rules for what a
 walk reads. A release from before the key was added refuses a `design.yaml` that carries it, as it
 refuses any key it does not know.
+
+### A bill of materials
+
+Picture a board whose schematic was re-annotated after the BOM was last exported. A part added late
+is on the board and on no BOM line, so nobody orders it. `bom:` names the design's bill of materials,
+a CSV or TSV file in the design's folder, and agni reads it into the design's BOM tier (agni issue
+373).
+
+```yaml
+# design.yaml
+bom: bom.csv
+```
+
+A BOM has no standard layout, so the project says which columns hold what, once for every design
+that uses the same template. A design can declare its own `bom_mapping:` to override it.
+
+```yaml
+# project.yaml
+bom_mapping:
+  ref_des_column: Ref Des          # required; a BOM with no designator column fails the read
+  mpn_column: Manufacturer PN
+  manufacturer_column: Manufacturer
+  quantity_column: Qty             # without it, quantities are not checked
+  ref_des_separators: ",;|"        # whitespace always splits as well
+  expand_ranges: false             # true reads R1-R4 as R1, R2, R3 and R4
+```
+
+The BOM never adds, removes or renames a part, since the netlist decides which parts exist
+(CONSTRAINTS C21). It says what each part is ordered as. A part's `component.mpn` takes the BOM's
+part number where a line lists it, so datasheet checks look parts up by what is bought. Every other
+column a line carries is kept by its header, such as a DNP or note column. Four rules hold the BOM
+to the netlist: [bom-part-not-ordered](../../reference/rules/bom-part-not-ordered/),
+[bom-line-not-on-board](../../reference/rules/bom-line-not-on-board/),
+[bom-quantity-mismatch](../../reference/rules/bom-quantity-mismatch/) and
+[bom-designator-twice](../../reference/rules/bom-designator-twice/). A design with no BOM reads them as
+not applicable. `examples/bom-reconcile` is a project with a BOM that has one disagreement of each
+kind.
 
 Companions and revisions are listed file by file and never inferred from what sits in the folder,
 because a later revision beside the entry is a design of its own, and inferring would diff it against

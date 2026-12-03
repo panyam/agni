@@ -730,6 +730,9 @@ func (l *CachingLoader) Design(ctx context.Context, uri mounts.URI, opts ...Read
 		d := proto.Clone(p).(*ir.Design)
 		defer timing.Begin(ctx, "derive.design")()
 		formats.DeriveDesign(d, o.Lexicon, o.DeviceClassFor)
+		if err := AttachBom(ctx, l.CacheableLoader, d, opts...); err != nil {
+			return nil, err
+		}
 		return d, nil
 	}
 	ok, key := l.key("design", uri.String(), opts)

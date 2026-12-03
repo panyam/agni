@@ -15,6 +15,7 @@ import (
 	"github.com/panyam/agni/core/classify"
 	"github.com/panyam/agni/core/graph"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/internal/expect"
 	"github.com/panyam/agni/readers/formats"
@@ -87,6 +88,10 @@ func (m *memLoader) Report(_ context.Context, uri mounts.URI, faithfulSymbols bo
 		symbols = formats.SymbolsFaithful
 	}
 	return l.ConversionReport(p, symbols, nil)
+}
+
+func (m *memLoader) Bom(context.Context, mounts.URI, *configpb.BomMapping) ([]*ir.BomLine, error) {
+	return nil, nil
 }
 
 func (m *memLoader) Expectations(context.Context, mounts.URI) (*expect.Expectations, error) {

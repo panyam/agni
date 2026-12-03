@@ -158,6 +158,7 @@ web/vitest.config.ts
 examples/common/boards/odb/gateway.edn
 examples/tutorial-project/boards/gateway/gateway.edn
 examples/rule-authoring/boards/gateway/gateway.edn
+examples/bom-reconcile/boards/gateway/gateway.edn
 
 # The agni plugin's manifest, once per tool. Claude Code reads .claude-plugin/plugin.json and Cursor
 # reads .cursor-plugin/plugin.json, and the two formats happen to agree on every field the plugin

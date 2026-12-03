@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/panyam/goapplib/storage/mounts"
+
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/check/naming"
 	"github.com/panyam/agni/core/classify"
@@ -63,6 +65,12 @@ type Overlay struct {
 	// read and every cache key already goes through ReadOptions and Identity. Set it with
 	// WithFlattenHierarchy, which folds it into the identity.
 	FlattenHierarchy bool
+	// Bom is the design's bill of materials (webapi.Design.bom_uri), zero when it declares none, and
+	// BomMapping is how its columns read, from the project's `bom_mapping:` section (agni issue 373). Every
+	// design read under this overlay fills its BOM tier from them. Both are in the identity already,
+	// through the design and its merged config.
+	Bom        mounts.URI
+	BomMapping *configpb.BomMapping
 	// Convention is the convention this overlay's Lexicon was built from. It is nil when the read uses
 	// the built-ins or the server's startup default. ConventionSource says which tier it came from.
 	// Together they let a reader of the lexicon tell a built-in pattern from a project's (agni 1266).
@@ -241,6 +249,9 @@ func (o Overlay) ReadOptions() []ReadOption {
 	}
 	if o.FlattenHierarchy {
 		opts = append(opts, WithFlattenHierarchy())
+	}
+	if !o.Bom.IsZero() {
+		opts = append(opts, WithBom(o.Bom, o.BomMapping))
 	}
 	// Last, naming every option above, so a read under these options can be cached (agni issue
 	// 895). An overlay that cannot identify itself adds nothing and its reads are never cached.
@@ -448,6 +459,15 @@ func overlayFor(ctx context.Context, resolver ConfigResolver, store ProjectStore
 			}
 		}
 	}
+	// The design's BOM reads under the nearest bom mapping (agni issue 373). The design and the merged
+	// config are both in the identity above.
+	if u := d.GetBomUri(); u != "" {
+		bu, err := mounts.ParseURI(u)
+		if err != nil {
+			return Overlay{}, fmt.Errorf("%w: %s's bom %q: %v", ErrInvalidArgument, d.GetName(), u, err)
+		}
+		o.Bom, o.BomMapping = bu, merged.GetBom()
+	}
 	o.baseConvention = baseConvention
 	o, err = layerPacks(ctx, resolver, packs, o, baseConvention, id)
 	if err != nil {
@@ -508,9 +528,13 @@ func mergeConfig(a, b *webapi.AnalysisConfig) *webapi.AnalysisConfig {
 		RuleUris:       append(append([]string{}, a.GetRuleUris()...), b.GetRuleUris()...),
 		Checklists:     mergeChecklists(a.GetChecklists(), b.GetChecklists()),
 		Intent:         a.GetIntent(),
+		Bom:            a.GetBom(),
 	}
 	if b.GetConventions() != nil {
 		out.Conventions = b.GetConventions()
+	}
+	if b.GetBom() != nil {
+		out.Bom = b.GetBom()
 	}
 	if b.GetIntent() != nil {
 		out.Intent = b.GetIntent()

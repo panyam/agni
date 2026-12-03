@@ -1,0 +1,7 @@
+# The tutorial's gateway board, copied so this project reconciles a BOM against a design of its own
+# (hack/fixture_copies.txt keeps the copy in step with examples/tutorial-project).
+name: gateway
+title: Sample Board
+extends: ../../project.yaml
+entry: gateway.edn
+bom: bom.csv

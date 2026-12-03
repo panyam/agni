@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" font-family="-apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="bom rules: the parts on the board beside the bill of materials lines, with the four disagreements the bom rules report">
+  <rect x="1" y="1" width="678" height="298" rx="10" fill="#f8f9fb" stroke="#e3e6eb"/>
+
+  <!-- the board's parts -->
+  <text x="30" y="40" font-size="15" font-weight="600" fill="#1f2937">On the board (netlist)</text>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13">
+    <rect x="30" y="56" width="52" height="26" rx="4" fill="#ffffff" stroke="#9ca3af"/><text x="56" y="74" text-anchor="middle" fill="#1f2937">C1</text>
+    <rect x="90" y="56" width="52" height="26" rx="4" fill="#ffffff" stroke="#9ca3af"/><text x="116" y="74" text-anchor="middle" fill="#1f2937">C2</text>
+    <rect x="150" y="56" width="52" height="26" rx="4" fill="#ffffff" stroke="#9ca3af"/><text x="176" y="74" text-anchor="middle" fill="#1f2937">C3</text>
+    <rect x="30" y="92" width="52" height="26" rx="4" fill="#fdecec" stroke="#d64545" stroke-width="2"/><text x="56" y="110" text-anchor="middle" fill="#d64545" font-weight="600">C4</text>
+    <rect x="90" y="92" width="52" height="26" rx="4" fill="#ffffff" stroke="#9ca3af"/><text x="116" y="110" text-anchor="middle" fill="#1f2937">R7</text>
+    <rect x="150" y="92" width="52" height="26" rx="4" fill="#ffffff" stroke="#9ca3af"/><text x="176" y="110" text-anchor="middle" fill="#1f2937">U1</text>
+  </g>
+  <text x="30" y="142" font-size="12" fill="#d64545">bom-part-not-ordered: no line orders C4</text>
+
+  <!-- the BOM's lines -->
+  <text x="300" y="40" font-size="15" font-weight="600" fill="#1f2937">Bill of materials (bom.csv)</text>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="#1f2937">
+    <text x="300" y="66" fill="#6b7280">line  Ref Des      Qty  Manufacturer PN</text>
+    <line x1="300" y1="72" x2="650" y2="72" stroke="#e3e6eb"/>
+    <text x="300" y="92">2     C1, C2, C3   <tspan fill="#d64545" font-weight="600">4</tspan>    GRM188R71C104K</text>
+    <text x="300" y="116">3     U1           1    TPS62130RGTR</text>
+    <text x="300" y="140">4     R7, <tspan fill="#d64545" font-weight="600">R9</tspan>       2    RC0603FR-0710K</text>
+    <text x="300" y="164">5     <tspan fill="#d64545" font-weight="600">U1</tspan>           1    TPS62133RGTR</text>
+  </g>
+
+  <!-- what each rule reports -->
+  <g font-size="12" fill="#d64545">
+    <text x="300" y="206">bom-quantity-mismatch: line 2 orders 4 for 3 designators</text>
+    <text x="300" y="228">bom-line-not-on-board: line 4 orders R9, which the board lacks</text>
+    <text x="300" y="250">bom-designator-twice: lines 3 and 5 both order U1</text>
+  </g>
+  <text x="30" y="250" font-size="12" fill="#6b7280">The netlist decides which parts exist.</text>
+  <text x="30" y="270" font-size="12" fill="#6b7280">The BOM only says what each is ordered as.</text>
+</svg>

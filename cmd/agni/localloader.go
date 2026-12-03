@@ -94,7 +94,17 @@ func (l *localLoader) Design(ctx context.Context, uri mounts.URI, opts ...servic
 		return nil, err
 	}
 	l.note("hierarchy:"+netlist, hierarchyNote(netlist, d.GetInputDiagnostics().GetUnexpandedHierarchy()))
+	// The CLI reads with no caching loader, so it attaches the design's BOM here, as the caching
+	// loader's derive does on a server (agni issue 373).
+	if err := service.AttachBom(ctx, l, d, opts...); err != nil {
+		return nil, err
+	}
 	return d, nil
+}
+
+// Bom reads a design's bill of materials under mapping (agni issue 373).
+func (l *localLoader) Bom(_ context.Context, uri mounts.URI, mapping *configpb.BomMapping) ([]*ir.BomLine, error) {
+	return readerFor(l.loader).ReadBom(localPath(uri), mapping)
 }
 
 func (l *localLoader) Board(ctx context.Context, uri mounts.URI) (*geom.BoardGeometry, error) {

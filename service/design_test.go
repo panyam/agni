@@ -13,6 +13,7 @@ import (
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/graph"
 	"github.com/panyam/agni/core/render"
+	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -81,6 +82,8 @@ type fakeLoader struct {
 	// should get a loader that says nothing about the revision.
 	hash    string
 	hashErr error
+	// bom is the canned bill of materials Bom answers with (agni issue 373).
+	bom []*ir.BomLine
 }
 
 func (f fakeLoader) Design(context.Context, mounts.URI, ...ReadOption) (*ir.Design, error) {
@@ -95,6 +98,10 @@ func (f fakeLoader) Geometry(context.Context, mounts.URI, string, bool, ...ReadO
 func (f fakeLoader) Report(context.Context, mounts.URI, bool, ...ReadOption) (*graph.ConversionReport, error) {
 	return f.report, f.err
 }
+func (f fakeLoader) Bom(context.Context, mounts.URI, *configpb.BomMapping) ([]*ir.BomLine, error) {
+	return f.bom, nil
+}
+
 func (f fakeLoader) Expectations(context.Context, mounts.URI) (*expect.Expectations, error) {
 	return f.expect, f.err
 }

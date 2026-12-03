@@ -173,6 +173,34 @@ public interface DesignOrBuilder extends
 
   /**
    * <pre>
+   * bom_uri names the design's bill of materials, `bom:` in design.yaml (agni issue 373). Its rows
+   * fill the design's BOM tier, ir.Design.bom, through the project's BomMapping. A BOM is neither
+   * the analysis source nor a geometry view. It carries part ATTRIBUTES onto the components the
+   * netlist established, and the bom-* rules reconcile the two (CONSTRAINTS C21). Empty means the
+   * design declares no BOM.
+   * </pre>
+   *
+   * <code>string bom_uri = 18 [json_name = "bomUri"];</code>
+   * @return The bomUri.
+   */
+  java.lang.String getBomUri();
+  /**
+   * <pre>
+   * bom_uri names the design's bill of materials, `bom:` in design.yaml (agni issue 373). Its rows
+   * fill the design's BOM tier, ir.Design.bom, through the project's BomMapping. A BOM is neither
+   * the analysis source nor a geometry view. It carries part ATTRIBUTES onto the components the
+   * netlist established, and the bom-* rules reconcile the two (CONSTRAINTS C21). Empty means the
+   * design declares no BOM.
+   * </pre>
+   *
+   * <code>string bom_uri = 18 [json_name = "bomUri"];</code>
+   * @return The bytes for bomUri.
+   */
+  com.google.protobuf.ByteString
+      getBomUriBytes();
+
+  /**
+   * <pre>
    * config is this design's own analysis config, which its descriptor declares on top of its
    * project's. It usually has the design's intent and symbol library. It also has any section a board
    * needs apart from its team, such as its own convention or an extra checklist. Its extends names the

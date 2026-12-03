@@ -73,6 +73,16 @@ func (l *osLoader) Report(ctx context.Context, uri mounts.URI, faithfulSymbols b
 	return service.LoaderIn(ctx, l.loader, opts...).ConversionReport(abs, symbolsFor(faithfulSymbols), nil)
 }
 
+// Bom reads a design's bill of materials under mapping, through the loader so a kept read records
+// the file (agni issue 373).
+func (l *osLoader) Bom(ctx context.Context, uri mounts.URI, mapping *configpb.BomMapping) ([]*ir.BomLine, error) {
+	abs, err := l.resolve(ctx, uri)
+	if err != nil {
+		return nil, err
+	}
+	return service.LoaderIn(ctx, l.loader).ReadBom(abs, mapping)
+}
+
 // Expectations loads the design's `<path>.expect.yaml` sidecar. No sidecar is the normal case, so a
 // missing file returns (nil, nil). Only a bad URI or a malformed sidecar is an error.
 func (l *osLoader) Expectations(ctx context.Context, uri mounts.URI) (*expect.Expectations, error) {

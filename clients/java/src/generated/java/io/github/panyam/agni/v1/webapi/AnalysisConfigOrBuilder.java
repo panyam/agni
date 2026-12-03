@@ -708,4 +708,37 @@ java.lang.String defaultValue);
    */
   java.lang.String getLibraryDocsOrThrow(
       java.lang.String key);
+
+  /**
+   * <pre>
+   * bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+   * 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+   * and quantities. A nearer declaration replaces a further one, as with the convention.
+   * </pre>
+   *
+   * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
+   * @return Whether the bom field is set.
+   */
+  boolean hasBom();
+  /**
+   * <pre>
+   * bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+   * 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+   * and quantities. A nearer declaration replaces a further one, as with the convention.
+   * </pre>
+   *
+   * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
+   * @return The bom.
+   */
+  io.github.panyam.agni.v1.config.BomMapping getBom();
+  /**
+   * <pre>
+   * bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+   * 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+   * and quantities. A nearer declaration replaces a further one, as with the convention.
+   * </pre>
+   *
+   * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
+   */
+  io.github.panyam.agni.v1.config.BomMappingOrBuilder getBomOrBuilder();
 }

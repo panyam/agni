@@ -995,6 +995,50 @@ java.lang.String defaultValue) {
     return map.get(key);
   }
 
+  public static final int BOM_FIELD_NUMBER = 16;
+  private io.github.panyam.agni.v1.config.BomMapping bom_;
+  /**
+   * <pre>
+   * bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+   * 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+   * and quantities. A nearer declaration replaces a further one, as with the convention.
+   * </pre>
+   *
+   * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
+   * @return Whether the bom field is set.
+   */
+  @java.lang.Override
+  public boolean hasBom() {
+    return ((bitField0_ & 0x00000004) != 0);
+  }
+  /**
+   * <pre>
+   * bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+   * 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+   * and quantities. A nearer declaration replaces a further one, as with the convention.
+   * </pre>
+   *
+   * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
+   * @return The bom.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.BomMapping getBom() {
+    return bom_ == null ? io.github.panyam.agni.v1.config.BomMapping.getDefaultInstance() : bom_;
+  }
+  /**
+   * <pre>
+   * bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+   * 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+   * and quantities. A nearer declaration replaces a further one, as with the convention.
+   * </pre>
+   *
+   * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.BomMappingOrBuilder getBomOrBuilder() {
+    return bom_ == null ? io.github.panyam.agni.v1.config.BomMapping.getDefaultInstance() : bom_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -1047,6 +1091,9 @@ java.lang.String defaultValue) {
     }
     for (int i = 0; i < ruleUris_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 15, ruleUris_.getRaw(i));
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      output.writeMessage(16, getBom());
     }
     getUnknownFields().writeTo(output);
   }
@@ -1139,6 +1186,10 @@ java.lang.String defaultValue) {
       size += dataSize;
       size += 1 * getRuleUrisList().size();
     }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(16, getBom());
+    }
     return size;
   }
   @java.lang.Override
@@ -1193,6 +1244,11 @@ java.lang.String defaultValue) {
         .equals(other.getLibraryModulesList())) return false;
     if (!internalGetLibraryDocs().equals(
         other.internalGetLibraryDocs())) return false;
+    if (hasBom() != other.hasBom()) return false;
+    if (hasBom()) {
+      if (!getBom()
+          .equals(other.getBom())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -1249,6 +1305,10 @@ java.lang.String defaultValue) {
     if (!internalGetLibraryDocs().getMap().isEmpty()) {
       hash = (37 * hash) + LIBRARY_DOCS_FIELD_NUMBER;
       hash = (53 * hash) + internalGetLibraryDocs().hashCode();
+    }
+    if (hasBom()) {
+      hash = (37 * hash) + BOM_FIELD_NUMBER;
+      hash = (53 * hash) + getBom().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -1431,6 +1491,7 @@ java.lang.String defaultValue) {
         internalGetChecklistsFieldBuilder();
         internalGetIntentFieldBuilder();
         internalGetLibraryModulesFieldBuilder();
+        internalGetBomFieldBuilder();
       }
     }
     @java.lang.Override
@@ -1475,6 +1536,11 @@ java.lang.String defaultValue) {
       }
       bitField0_ = (bitField0_ & ~0x00000400);
       internalGetMutableLibraryDocs().clear();
+      bom_ = null;
+      if (bomBuilder_ != null) {
+        bomBuilder_.dispose();
+        bomBuilder_ = null;
+      }
       return this;
     }
 
@@ -1573,6 +1639,12 @@ java.lang.String defaultValue) {
       if (((from_bitField0_ & 0x00000800) != 0)) {
         result.libraryDocs_ = internalGetLibraryDocs();
         result.libraryDocs_.makeImmutable();
+      }
+      if (((from_bitField0_ & 0x00001000) != 0)) {
+        result.bom_ = bomBuilder_ == null
+            ? bom_
+            : bomBuilder_.build();
+        to_bitField0_ |= 0x00000004;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -1715,6 +1787,9 @@ java.lang.String defaultValue) {
       internalGetMutableLibraryDocs().mergeFrom(
           other.internalGetLibraryDocs());
       bitField0_ |= 0x00000800;
+      if (other.hasBom()) {
+        mergeBom(other.getBom());
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -1823,6 +1898,13 @@ java.lang.String defaultValue) {
               ruleUris_.add(input.readStringRequireUtf8());
               break;
             } // case 122
+            case 130: {
+              input.readMessage(
+                  internalGetBomFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00001000;
+              break;
+            } // case 130
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -4531,6 +4613,179 @@ java.lang.String defaultValue) {
           .putAll(values);
       bitField0_ |= 0x00000800;
       return this;
+    }
+
+    private io.github.panyam.agni.v1.config.BomMapping bom_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.config.BomMapping, io.github.panyam.agni.v1.config.BomMapping.Builder, io.github.panyam.agni.v1.config.BomMappingOrBuilder> bomBuilder_;
+    /**
+     * <pre>
+     * bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+     * 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+     * and quantities. A nearer declaration replaces a further one, as with the convention.
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
+     * @return Whether the bom field is set.
+     */
+    public boolean hasBom() {
+      return ((bitField0_ & 0x00001000) != 0);
+    }
+    /**
+     * <pre>
+     * bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+     * 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+     * and quantities. A nearer declaration replaces a further one, as with the convention.
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
+     * @return The bom.
+     */
+    public io.github.panyam.agni.v1.config.BomMapping getBom() {
+      if (bomBuilder_ == null) {
+        return bom_ == null ? io.github.panyam.agni.v1.config.BomMapping.getDefaultInstance() : bom_;
+      } else {
+        return bomBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+     * 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+     * and quantities. A nearer declaration replaces a further one, as with the convention.
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
+     */
+    public Builder setBom(io.github.panyam.agni.v1.config.BomMapping value) {
+      if (bomBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        bom_ = value;
+      } else {
+        bomBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+     * 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+     * and quantities. A nearer declaration replaces a further one, as with the convention.
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
+     */
+    public Builder setBom(
+        io.github.panyam.agni.v1.config.BomMapping.Builder builderForValue) {
+      if (bomBuilder_ == null) {
+        bom_ = builderForValue.build();
+      } else {
+        bomBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+     * 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+     * and quantities. A nearer declaration replaces a further one, as with the convention.
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
+     */
+    public Builder mergeBom(io.github.panyam.agni.v1.config.BomMapping value) {
+      if (bomBuilder_ == null) {
+        if (((bitField0_ & 0x00001000) != 0) &&
+          bom_ != null &&
+          bom_ != io.github.panyam.agni.v1.config.BomMapping.getDefaultInstance()) {
+          getBomBuilder().mergeFrom(value);
+        } else {
+          bom_ = value;
+        }
+      } else {
+        bomBuilder_.mergeFrom(value);
+      }
+      if (bom_ != null) {
+        bitField0_ |= 0x00001000;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+     * 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+     * and quantities. A nearer declaration replaces a further one, as with the convention.
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
+     */
+    public Builder clearBom() {
+      bitField0_ = (bitField0_ & ~0x00001000);
+      bom_ = null;
+      if (bomBuilder_ != null) {
+        bomBuilder_.dispose();
+        bomBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+     * 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+     * and quantities. A nearer declaration replaces a further one, as with the convention.
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
+     */
+    public io.github.panyam.agni.v1.config.BomMapping.Builder getBomBuilder() {
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return internalGetBomFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+     * 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+     * and quantities. A nearer declaration replaces a further one, as with the convention.
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
+     */
+    public io.github.panyam.agni.v1.config.BomMappingOrBuilder getBomOrBuilder() {
+      if (bomBuilder_ != null) {
+        return bomBuilder_.getMessageOrBuilder();
+      } else {
+        return bom_ == null ?
+            io.github.panyam.agni.v1.config.BomMapping.getDefaultInstance() : bom_;
+      }
+    }
+    /**
+     * <pre>
+     * bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+     * 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+     * and quantities. A nearer declaration replaces a further one, as with the convention.
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping bom = 16 [json_name = "bom"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.config.BomMapping, io.github.panyam.agni.v1.config.BomMapping.Builder, io.github.panyam.agni.v1.config.BomMappingOrBuilder> 
+        internalGetBomFieldBuilder() {
+      if (bomBuilder_ == null) {
+        bomBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.config.BomMapping, io.github.panyam.agni.v1.config.BomMapping.Builder, io.github.panyam.agni.v1.config.BomMappingOrBuilder>(
+                getBom(),
+                getParentForChildren(),
+                isClean());
+        bom_ = null;
+      }
+      return bomBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.AnalysisConfig)

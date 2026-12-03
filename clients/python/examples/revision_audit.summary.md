@@ -119,7 +119,7 @@
 
 ## Skipped rules
 
-9 rows
+13 rows
 
 | rule | reason |
 |---|---|

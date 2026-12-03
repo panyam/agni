@@ -29,6 +29,7 @@ const (
 	CategoryDatasheet    = "datasheet"    // derating and margin rules that join a parameter
 	CategoryBoard        = "board"        // geometric DRC over the board tier (WS3-008)
 	CategoryIntegrity    = "integrity"    // read-health tripwires: a firing means fix the read, not the design
+	CategoryBOM          = "bom"          // the bill of materials reconciled against the netlist (agni issue 373)
 )
 
 // Distribution tag values say how a rule's source may be shared. They also gate catalog visibility, so

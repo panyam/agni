@@ -206,3 +206,34 @@ func TestParseRejectsAMalformedSource(t *testing.T) {
 		}
 	}
 }
+
+// A design names its bill of materials with `bom:`, and a descriptor's `bom_mapping:` binds to
+// config.BomMapping (agni issue 373). The BOM is its own file, and a project names none.
+func TestADescriptorDeclaresItsBom(t *testing.T) {
+	_, d, _, err := ParseDesign(strings.NewReader("name: gateway\nentry: gateway.edn\nbom: ./orders/bom.csv\nbom_mapping:\n  ref_des_column: Ref Des\n  quantity_column: Qty\n  expand_ranges: true\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.GetBomUri() != "orders/bom.csv" {
+		t.Errorf("bom = %q, want orders/bom.csv", d.GetBomUri())
+	}
+	if m := d.GetConfig().GetBom(); m.GetRefDesColumn() != "Ref Des" || m.GetQuantityColumn() != "Qty" || !m.GetExpandRanges() {
+		t.Errorf("bom_mapping = %v", m)
+	}
+	for src, want := range map[string]string{
+		"name: g\nentry: g.edn\nbom: ../bom.csv\n":            "bom",
+		"name: g\nentry: g.edn\nbom: g.edn\n":                 "also the entry",
+		"name: g\nentry: g.edn\nbom_mapping:\n  ref_des: x\n": "bom_mapping",
+	} {
+		if _, _, _, err := ParseDesign(strings.NewReader(src)); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%q read with %v, want an error naming %q", src, err, want)
+		}
+	}
+	if _, _, _, err := ParseProject(strings.NewReader("name: team\nbom: bom.csv\n")); err == nil || !strings.Contains(err.Error(), "bom") {
+		t.Errorf("a project naming a bom read with %v, want it refused", err)
+	}
+	_, p, _, err := ParseProject(strings.NewReader("name: team\nbom_mapping:\n  ref_des_column: Designator\n"))
+	if err != nil || p.GetConfig().GetBom().GetRefDesColumn() != "Designator" {
+		t.Errorf("a project's bom_mapping read %v with %v", p.GetConfig().GetBom(), err)
+	}
+}

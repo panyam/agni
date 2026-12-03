@@ -1,6 +1,7 @@
 package service
 
 import (
+	"slices"
 	"context"
 	"errors"
 	"fmt"
@@ -15,6 +16,7 @@ import (
 	"github.com/panyam/agni/core/render"
 	"github.com/panyam/agni/core/report"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/expect"
@@ -82,6 +84,10 @@ type Loader interface {
 	// returns a nil map and a nil error, since absence is normal. The caller then renders an empty
 	// panel rather than an error.
 	Expectations(ctx context.Context, uri mounts.URI) (*expect.Expectations, error)
+	// Bom reads a design's bill of materials file under the project's column mapping (agni issue 373).
+	// A host reads it through service.LoaderIn, so a kept read records the file and goes stale when it
+	// changes. A mapping with no designator column, or a file without that column, is an error.
+	Bom(ctx context.Context, uri mounts.URI, mapping *configpb.BomMapping) ([]*ir.BomLine, error)
 	// Board returns the physical board sidecar (WS1-006) for formats that carry one
 	// (.kicad_pcb, IPC-2581 .xml/.cvg). nil with a nil error means the format has none. That is
 	// normal, as with Expectations, and the design then lists no board sheet.
@@ -687,4 +693,28 @@ func optionalArtifactURI(s string) (mounts.URI, error) {
 		return mounts.URI{}, nil
 	}
 	return ParseArtifactURI(s)
+}
+
+// AttachBom fills d's BOM tier from the read options' bill of materials, when they name one (agni
+// issue 373). Every host's design read calls it after the configuration passes, the caching loader
+// inside its derive so the BOM file is among what the kept read touched. It replaces whatever BOM
+// the reader found, since a declared BOM is the team's own. Only IPC-2581 carries one in the file.
+func AttachBom(ctx context.Context, ld Loader, d *ir.Design, opts ...ReadOption) error {
+	o := ReadOpts(opts...)
+	if o.Bom == nil || d == nil {
+		return nil
+	}
+	lines, err := ld.Bom(ctx, o.Bom.URI, o.Bom.Mapping)
+	if err != nil {
+		return fmt.Errorf("the design's bom %s: %w", o.Bom.URI, err)
+	}
+	d.Bom = lines
+	// The read now carries a BOM, so the bom-* rules can run (check.CapBom).
+	if d.InputDiagnostics == nil {
+		d.InputDiagnostics = &ir.InputDiagnostics{}
+	}
+	if !slices.Contains(d.InputDiagnostics.Supplied, "bom") {
+		d.InputDiagnostics.Supplied = append(d.InputDiagnostics.Supplied, "bom")
+	}
+	return nil
 }

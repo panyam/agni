@@ -135,6 +135,11 @@ const (
 	// Reader-diagnostic relations (WS3-081). A diagnostic gets a query relation only when it has an
 	// entity key to join on. A point-geometry diagnostic, such as a dangling endpoint, is visible to
 	// rules alone.
+	// The BOM tier (ir.Design.bom, agni issue 373), one id per BOM line: its file and line, or its
+	// position when the reader recorded no line.
+	RelBomLine         = "bom.line"                 // bom.line(line, ref_des): a designator a BOM line orders. doc: facts/docs/bom.line.md
+	RelBomMPN          = "bom.mpn"                  // bom.mpn(line, mpn): the part number a BOM line orders. doc: facts/docs/bom.mpn.md
+	RelBomQuantity     = "bom.quantity"             // bom.quantity(line, quantity): the quantity a BOM line states. doc: facts/docs/bom.quantity.md
 	RelRefDesCollision = "reader.ref_des_collision" // reader.ref_des_collision(ref_des): a designator shared by >1 part. doc: facts/docs/reader.ref_des_collision.md
 	RelPinNetConflict  = "reader.pin_net_conflict"  // reader.pin_net_conflict(ref_des, pin, net): the read put a pin on >1 net. doc: facts/docs/reader.pin_net_conflict.md
 	// RelReaderSupplies has one row per capability the reader declared in InputDiagnostics.supplied
@@ -273,6 +278,7 @@ var modelTiers = []struct {
 		busFacts,
 		unresolvedSymbolFacts,
 		refDesCollisionFacts,
+		bomFacts,
 		pinNetConflictFacts,
 		readerSuppliesFacts,
 		netBusLikeFacts,
@@ -1156,6 +1162,36 @@ func refDesCollisionFacts(m check.Model) []facts.Row {
 			}
 		}
 		out = append(out, facts.Row{Relation: RelRefDesCollision, Subject: c.GetRefDes(), Cites: cites})
+	}
+	return out
+}
+
+// BomLineID names a BOM line for the bom.* relations and the bom-* rules' messages: its file and
+// line, such as `bom.csv:4`, or `bom line 3` when the reader recorded no line, as IPC-2581's does.
+func BomLineID(l *ir.BomLine, i int) string {
+	if p := l.GetProv(); p.GetSourceFile() != "" && p.GetSpan().GetLine() > 0 {
+		return fmt.Sprintf("%s:%d", p.GetSourceFile(), p.GetSpan().GetLine())
+	}
+	return fmt.Sprintf("bom line %d", i+1)
+}
+
+// bomFacts emits the BOM tier (agni issue 373): bom.line(line, ref_des) once per designator a line
+// orders, bom.mpn(line, mpn) for a line with a part number, and bom.quantity(line, quantity) for a
+// line that states one. A quantity of 0 means the BOM states none, so it emits no row.
+func bomFacts(m check.Model) []facts.Row {
+	var out []facts.Row
+	for i, l := range m.BomLines() {
+		id := BomLineID(l, i)
+		cite := cite(irCite(l.GetProv()))
+		for _, ref := range l.GetRefDes() {
+			out = append(out, facts.Row{Relation: RelBomLine, Subject: id, Value: ref, Cites: cite})
+		}
+		if l.GetMpn() != "" {
+			out = append(out, facts.Row{Relation: RelBomMPN, Subject: id, Value: l.GetMpn(), Cites: cite})
+		}
+		if l.GetQuantity() > 0 {
+			out = append(out, facts.Row{Relation: RelBomQuantity, Subject: id, Value: fmt.Sprint(l.GetQuantity()), Cites: cite})
+		}
 	}
 	return out
 }

@@ -441,6 +441,8 @@ func (m *irModel) JoinedTaps() []*ir.JoinedTap {
 	return m.d.GetInputDiagnostics().GetJoinedTaps()
 }
 
+func (m *irModel) BomLines() []*ir.BomLine { return m.d.GetBom() }
+
 func (m *irModel) RefDesCollisions() []*ir.RefDesCollision {
 	return m.d.GetInputDiagnostics().GetRefDesCollisions()
 }

@@ -9,6 +9,7 @@ import (
 	"github.com/panyam/agni/core/graph"
 	"github.com/panyam/agni/core/render"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/expect"
@@ -64,6 +65,10 @@ func (l *recordingLoader) Geometry(_ context.Context, _ mounts.URI, _ string, _ 
 func (l *recordingLoader) Report(_ context.Context, _ mounts.URI, _ bool, opts ...ReadOption) (*graph.ConversionReport, error) {
 	l.record("Report", opts)
 	return &graph.ConversionReport{}, nil
+}
+
+func (l *recordingLoader) Bom(context.Context, mounts.URI, *configpb.BomMapping) ([]*ir.BomLine, error) {
+	return nil, nil
 }
 
 func (l *recordingLoader) Expectations(context.Context, mounts.URI) (*expect.Expectations, error) {

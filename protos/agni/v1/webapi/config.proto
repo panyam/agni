@@ -5,6 +5,7 @@ package agni.v1.webapi;
 option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
 
 import "agni/v1/checks/checks.proto";
+import "agni/v1/config/bom.proto";
 import "agni/v1/config/intent.proto";
 import "agni/v1/config/naming.proto";
 
@@ -125,6 +126,11 @@ message AnalysisConfig {
   // library_docs are optional reference pages for library members, keyed by member path, like a
   // library directory's docs/<member.path>.md. A page for an undefined member is refused.
   map<string, string> library_docs = 11;
+
+  // bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+  // 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+  // and quantities. A nearer declaration replaces a further one, as with the convention.
+  agni.v1.config.BomMapping bom = 16;
 
   // conventions_uri, checklist_uri and intent_uri named the files that held these tiers. Each tier
   // then became a section of a descriptor and a value here (agni issues 824, 828).

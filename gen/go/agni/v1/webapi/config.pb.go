@@ -139,7 +139,11 @@ type AnalysisConfig struct {
 	LibraryModules []*LibraryModule `protobuf:"bytes,10,rep,name=library_modules,json=libraryModules,proto3" json:"library_modules,omitempty"`
 	// library_docs are optional reference pages for library members, keyed by member path, like a
 	// library directory's docs/<member.path>.md. A page for an undefined member is refused.
-	LibraryDocs   map[string]string `protobuf:"bytes,11,rep,name=library_docs,json=libraryDocs,proto3" json:"library_docs,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	LibraryDocs map[string]string `protobuf:"bytes,11,rep,name=library_docs,json=libraryDocs,proto3" json:"library_docs,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+	// 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+	// and quantities. A nearer declaration replaces a further one, as with the convention.
+	Bom           *config.BomMapping `protobuf:"bytes,16,opt,name=bom,proto3" json:"bom,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -254,6 +258,13 @@ func (x *AnalysisConfig) GetLibraryModules() []*LibraryModule {
 func (x *AnalysisConfig) GetLibraryDocs() map[string]string {
 	if x != nil {
 		return x.LibraryDocs
+	}
+	return nil
+}
+
+func (x *AnalysisConfig) GetBom() *config.BomMapping {
+	if x != nil {
+		return x.Bom
 	}
 	return nil
 }
@@ -486,7 +497,7 @@ var File_agni_v1_webapi_config_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_config_proto_rawDesc = "" +
 	"\n" +
-	"\x1bagni/v1/webapi/config.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x1bagni/v1/config/intent.proto\x1a\x1bagni/v1/config/naming.proto\"\xd0\x05\n" +
+	"\x1bagni/v1/webapi/config.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x18agni/v1/config/bom.proto\x1a\x1bagni/v1/config/intent.proto\x1a\x1bagni/v1/config/naming.proto\"\xfe\x05\n" +
 	"\x0eAnalysisConfig\x12B\n" +
 	"\vconventions\x18\x01 \x01(\v2 .agni.v1.config.NamingConventionR\vconventions\x12!\n" +
 	"\fprofile_uris\x18\x03 \x03(\tR\vprofileUris\x12\x1d\n" +
@@ -503,7 +514,8 @@ const file_agni_v1_webapi_config_proto_rawDesc = "" +
 	"\trule_uris\x18\x0f \x03(\tR\bruleUris\x12F\n" +
 	"\x0flibrary_modules\x18\n" +
 	" \x03(\v2\x1d.agni.v1.webapi.LibraryModuleR\x0elibraryModules\x12R\n" +
-	"\flibrary_docs\x18\v \x03(\v2/.agni.v1.webapi.AnalysisConfig.LibraryDocsEntryR\vlibraryDocs\x1a>\n" +
+	"\flibrary_docs\x18\v \x03(\v2/.agni.v1.webapi.AnalysisConfig.LibraryDocsEntryR\vlibraryDocs\x12,\n" +
+	"\x03bom\x18\x10 \x01(\v2\x1a.agni.v1.config.BomMappingR\x03bom\x1a>\n" +
 	"\x10LibraryDocsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01J\x04\b\x02\x10\x03J\x04\b\x05\x10\x06J\x04\b\x06\x10\aR\x0fconventions_uriR\rchecklist_uriR\n" +
@@ -542,7 +554,8 @@ var file_agni_v1_webapi_config_proto_goTypes = []any{
 	nil,                             // 4: agni.v1.webapi.AnalysisConfig.LibraryDocsEntry
 	(*config.NamingConvention)(nil), // 5: agni.v1.config.NamingConvention
 	(*config.DesignIntent)(nil),     // 6: agni.v1.config.DesignIntent
-	(*checks.ReviewManifest)(nil),   // 7: agni.v1.checks.ReviewManifest
+	(*config.BomMapping)(nil),       // 7: agni.v1.config.BomMapping
+	(*checks.ReviewManifest)(nil),   // 8: agni.v1.checks.ReviewManifest
 }
 var file_agni_v1_webapi_config_proto_depIdxs = []int32{
 	5, // 0: agni.v1.webapi.AnalysisConfig.conventions:type_name -> agni.v1.config.NamingConvention
@@ -550,13 +563,14 @@ var file_agni_v1_webapi_config_proto_depIdxs = []int32{
 	6, // 2: agni.v1.webapi.AnalysisConfig.intent:type_name -> agni.v1.config.DesignIntent
 	2, // 3: agni.v1.webapi.AnalysisConfig.library_modules:type_name -> agni.v1.webapi.LibraryModule
 	4, // 4: agni.v1.webapi.AnalysisConfig.library_docs:type_name -> agni.v1.webapi.AnalysisConfig.LibraryDocsEntry
-	7, // 5: agni.v1.webapi.NamedChecklist.manifest:type_name -> agni.v1.checks.ReviewManifest
-	0, // 6: agni.v1.webapi.OverlayConfig.config:type_name -> agni.v1.webapi.AnalysisConfig
-	7, // [7:7] is the sub-list for method output_type
-	7, // [7:7] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	7, // 5: agni.v1.webapi.AnalysisConfig.bom:type_name -> agni.v1.config.BomMapping
+	8, // 6: agni.v1.webapi.NamedChecklist.manifest:type_name -> agni.v1.checks.ReviewManifest
+	0, // 7: agni.v1.webapi.OverlayConfig.config:type_name -> agni.v1.webapi.AnalysisConfig
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_config_proto_init() }

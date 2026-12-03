@@ -14,6 +14,12 @@ board.via_drill	arg0=net	kind="net"	kindVar=""	ref=-
 board.via_drill	arg1=mm	kind=""	kindVar=""	ref=-
 board.zone	arg0=net	kind="net"	kindVar=""	ref=-
 board.zone	arg1=layer	kind=""	kindVar=""	ref=-
+bom.line	arg0=line	kind=""	kindVar=""	ref=-
+bom.line	arg1=ref_des	kind="component"	kindVar=""	ref=-
+bom.mpn	arg0=line	kind=""	kindVar=""	ref=-
+bom.mpn	arg1=mpn	kind=""	kindVar=""	ref=-
+bom.quantity	arg0=line	kind=""	kindVar=""	ref=-
+bom.quantity	arg1=quantity	kind=""	kindVar=""	ref=-
 bus	arg0=label	kind=""	kindVar=""	ref=-
 bus	arg1=kind	kind=""	kindVar=""	ref=-
 coalesce	arg0=value	kind=""	kindVar=""	ref=-

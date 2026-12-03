@@ -595,6 +595,9 @@ impl serde::Serialize for AnalysisConfig {
         if !self.library_docs.is_empty() {
             len += 1;
         }
+        if self.bom.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.AnalysisConfig", len)?;
         if let Some(v) = self.conventions.as_ref() {
             struct_ser.serialize_field("conventions", v)?;
@@ -632,6 +635,9 @@ impl serde::Serialize for AnalysisConfig {
         if !self.library_docs.is_empty() {
             struct_ser.serialize_field("libraryDocs", &self.library_docs)?;
         }
+        if let Some(v) = self.bom.as_ref() {
+            struct_ser.serialize_field("bom", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -662,6 +668,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
             "libraryModules",
             "library_docs",
             "libraryDocs",
+            "bom",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -678,6 +685,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
             RuleUris,
             LibraryModules,
             LibraryDocs,
+            Bom,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -711,6 +719,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                             "ruleUris" | "rule_uris" => Ok(GeneratedField::RuleUris),
                             "libraryModules" | "library_modules" => Ok(GeneratedField::LibraryModules),
                             "libraryDocs" | "library_docs" => Ok(GeneratedField::LibraryDocs),
+                            "bom" => Ok(GeneratedField::Bom),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -742,6 +751,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                 let mut rule_uris__ = None;
                 let mut library_modules__ = None;
                 let mut library_docs__ = None;
+                let mut bom__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Conventions => {
@@ -818,6 +828,12 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                                 map_.next_value::<std::collections::HashMap<_, _>>()?
                             );
                         }
+                        GeneratedField::Bom => {
+                            if bom__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("bom"));
+                            }
+                            bom__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(AnalysisConfig {
@@ -833,6 +849,7 @@ impl<'de> serde::Deserialize<'de> for AnalysisConfig {
                     rule_uris: rule_uris__.unwrap_or_default(),
                     library_modules: library_modules__.unwrap_or_default(),
                     library_docs: library_docs__.unwrap_or_default(),
+                    bom: bom__,
                 })
             }
         }
@@ -6523,6 +6540,9 @@ impl serde::Serialize for Design {
         if !self.companion_uris.is_empty() {
             len += 1;
         }
+        if !self.bom_uri.is_empty() {
+            len += 1;
+        }
         if self.config.is_some() {
             len += 1;
         }
@@ -6568,6 +6588,9 @@ impl serde::Serialize for Design {
         }
         if !self.companion_uris.is_empty() {
             struct_ser.serialize_field("companionUris", &self.companion_uris)?;
+        }
+        if !self.bom_uri.is_empty() {
+            struct_ser.serialize_field("bomUri", &self.bom_uri)?;
         }
         if let Some(v) = self.config.as_ref() {
             struct_ser.serialize_field("config", v)?;
@@ -6618,6 +6641,8 @@ impl<'de> serde::Deserialize<'de> for Design {
             "entryUri",
             "companion_uris",
             "companionUris",
+            "bom_uri",
+            "bomUri",
             "config",
             "series",
             "flatten_hierarchy",
@@ -6643,6 +6668,7 @@ impl<'de> serde::Deserialize<'de> for Design {
             Uri,
             EntryUri,
             CompanionUris,
+            BomUri,
             Config,
             Series,
             FlattenHierarchy,
@@ -6679,6 +6705,7 @@ impl<'de> serde::Deserialize<'de> for Design {
                             "uri" => Ok(GeneratedField::Uri),
                             "entryUri" | "entry_uri" => Ok(GeneratedField::EntryUri),
                             "companionUris" | "companion_uris" => Ok(GeneratedField::CompanionUris),
+                            "bomUri" | "bom_uri" => Ok(GeneratedField::BomUri),
                             "config" => Ok(GeneratedField::Config),
                             "series" => Ok(GeneratedField::Series),
                             "flattenHierarchy" | "flatten_hierarchy" => Ok(GeneratedField::FlattenHierarchy),
@@ -6713,6 +6740,7 @@ impl<'de> serde::Deserialize<'de> for Design {
                 let mut uri__ = None;
                 let mut entry_uri__ = None;
                 let mut companion_uris__ = None;
+                let mut bom_uri__ = None;
                 let mut config__ = None;
                 let mut series__ = None;
                 let mut flatten_hierarchy__ = None;
@@ -6754,6 +6782,12 @@ impl<'de> serde::Deserialize<'de> for Design {
                                 return Err(serde::de::Error::duplicate_field("companionUris"));
                             }
                             companion_uris__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::BomUri => {
+                            if bom_uri__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("bomUri"));
+                            }
+                            bom_uri__ = Some(map_.next_value()?);
                         }
                         GeneratedField::Config => {
                             if config__.is_some() {
@@ -6823,6 +6857,7 @@ impl<'de> serde::Deserialize<'de> for Design {
                     uri: uri__.unwrap_or_default(),
                     entry_uri: entry_uri__.unwrap_or_default(),
                     companion_uris: companion_uris__.unwrap_or_default(),
+                    bom_uri: bom_uri__.unwrap_or_default(),
                     config: config__,
                     series: series__.unwrap_or_default(),
                     flatten_hierarchy: flatten_hierarchy__.unwrap_or_default(),

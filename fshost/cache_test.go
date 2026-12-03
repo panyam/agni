@@ -5,6 +5,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -250,5 +251,40 @@ func TestAfterLoadRunsOncePerRead(t *testing.T) {
 	netNames(t, l)
 	if _, misses := c.Stats(); loads != int(misses) || loads != 2 {
 		t.Fatalf("AfterLoad ran %d times over %d levels read, want once per level (the parse and the design)", loads, misses)
+	}
+}
+
+// A design read under a BOM carries its lines and the bom capability, and editing only the BOM file
+// reads the design again, since the BOM is among the files the kept read touched (agni issue 373).
+func TestABomEditReadsTheDesignAgain(t *testing.T) {
+	dir, l, _ := hierCopy(t)
+	bom := filepath.Join(dir, "bom.csv")
+	if err := os.WriteFile(bom, []byte("Ref Des,Manufacturer PN\nR1,OLD-PN\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	opts := []service.ReadOption{service.WithBom(mounts.URI{Mount: "m", Path: "bom.csv"}, &configpb.BomMapping{RefDesColumn: "Ref Des", MpnColumn: "Manufacturer PN"})}
+	opts = append(opts, service.WithIdentity("bom-test", len(opts)))
+	read := func() *ir.Design {
+		t.Helper()
+		d, err := l.Design(context.Background(), mounts.URI{Mount: "m", Path: "hier_root.kicad_sch"}, opts...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return d
+	}
+	d := read()
+	if len(d.GetBom()) != 1 || d.GetBom()[0].GetMpn() != "OLD-PN" {
+		t.Fatalf("bom = %v, want the one OLD-PN line", d.GetBom())
+	}
+	if !slices.Contains(d.GetInputDiagnostics().GetSupplied(), "bom") {
+		t.Errorf("supplied = %v, want bom", d.GetInputDiagnostics().GetSupplied())
+	}
+	if err := os.WriteFile(bom, []byte("Ref Des,Manufacturer PN\nR1,NEW-PN\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	later := time.Now().Add(2 * time.Second)
+	_ = os.Chtimes(bom, later, later)
+	if got := read().GetBom(); len(got) != 1 || got[0].GetMpn() != "NEW-PN" {
+		t.Errorf("after editing the BOM, bom = %v, want the NEW-PN line", got)
 	}
 }

@@ -79,6 +79,10 @@ var rules = []*check.Rule{
 	busSpellingNotABus,
 	symbolUnresolved,
 	unannotatedComponents,
+	bomPartNotOrdered,
+	bomLineNotOnBoard,
+	bomQuantityMismatch,
+	bomDesignatorTwice,
 }
 
 // specs maps each Go-eval'd rule to its declarative twin, the same rule body as a check.Spec value

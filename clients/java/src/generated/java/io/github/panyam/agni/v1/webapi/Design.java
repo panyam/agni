@@ -42,6 +42,7 @@ private static final long serialVersionUID = 0L;
     entryUri_ = "";
     companionUris_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
+    bomUri_ = "";
     series_ = "";
     artifacts_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
@@ -350,6 +351,61 @@ private static final long serialVersionUID = 0L;
   public com.google.protobuf.ByteString
       getCompanionUrisBytes(int index) {
     return companionUris_.getByteString(index);
+  }
+
+  public static final int BOM_URI_FIELD_NUMBER = 18;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object bomUri_ = "";
+  /**
+   * <pre>
+   * bom_uri names the design's bill of materials, `bom:` in design.yaml (agni issue 373). Its rows
+   * fill the design's BOM tier, ir.Design.bom, through the project's BomMapping. A BOM is neither
+   * the analysis source nor a geometry view. It carries part ATTRIBUTES onto the components the
+   * netlist established, and the bom-* rules reconcile the two (CONSTRAINTS C21). Empty means the
+   * design declares no BOM.
+   * </pre>
+   *
+   * <code>string bom_uri = 18 [json_name = "bomUri"];</code>
+   * @return The bomUri.
+   */
+  @java.lang.Override
+  public java.lang.String getBomUri() {
+    java.lang.Object ref = bomUri_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      bomUri_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * bom_uri names the design's bill of materials, `bom:` in design.yaml (agni issue 373). Its rows
+   * fill the design's BOM tier, ir.Design.bom, through the project's BomMapping. A BOM is neither
+   * the analysis source nor a geometry view. It carries part ATTRIBUTES onto the components the
+   * netlist established, and the bom-* rules reconcile the two (CONSTRAINTS C21). Empty means the
+   * design declares no BOM.
+   * </pre>
+   *
+   * <code>string bom_uri = 18 [json_name = "bomUri"];</code>
+   * @return The bytes for bomUri.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getBomUriBytes() {
+    java.lang.Object ref = bomUri_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      bomUri_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
   }
 
   public static final int CONFIG_FIELD_NUMBER = 7;
@@ -830,6 +886,9 @@ private static final long serialVersionUID = 0L;
     if (onSourceChange_ != io.github.panyam.agni.v1.webapi.SourceChange.SOURCE_CHANGE_UNSPECIFIED.getNumber()) {
       output.writeEnum(17, onSourceChange_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(bomUri_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 18, bomUri_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -905,6 +964,9 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeEnumSize(17, onSourceChange_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(bomUri_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(18, bomUri_);
+    }
     return size;
   }
   @java.lang.Override
@@ -939,6 +1001,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getEntryUri())) return false;
     if (!getCompanionUrisList()
         .equals(other.getCompanionUrisList())) return false;
+    if (!getBomUri()
+        .equals(other.getBomUri())) return false;
     if (hasConfig() != other.hasConfig()) return false;
     if (hasConfig()) {
       if (!getConfig()
@@ -987,6 +1051,8 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + COMPANION_URIS_FIELD_NUMBER;
       hash = (53 * hash) + getCompanionUrisList().hashCode();
     }
+    hash = (37 * hash) + BOM_URI_FIELD_NUMBER;
+    hash = (53 * hash) + getBomUri().hashCode();
     if (hasConfig()) {
       hash = (37 * hash) + CONFIG_FIELD_NUMBER;
       hash = (53 * hash) + getConfig().hashCode();
@@ -1172,6 +1238,7 @@ private static final long serialVersionUID = 0L;
       entryUri_ = "";
       companionUris_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      bomUri_ = "";
       config_ = null;
       if (configBuilder_ != null) {
         configBuilder_.dispose();
@@ -1242,44 +1309,47 @@ private static final long serialVersionUID = 0L;
         companionUris_.makeImmutable();
         result.companionUris_ = companionUris_;
       }
-      int to_bitField0_ = 0;
       if (((from_bitField0_ & 0x00000020) != 0)) {
+        result.bomUri_ = bomUri_;
+      }
+      int to_bitField0_ = 0;
+      if (((from_bitField0_ & 0x00000040) != 0)) {
         result.config_ = configBuilder_ == null
             ? config_
             : configBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
-      if (((from_bitField0_ & 0x00000040) != 0)) {
+      if (((from_bitField0_ & 0x00000080) != 0)) {
         result.series_ = series_;
       }
-      if (((from_bitField0_ & 0x00000080) != 0)) {
+      if (((from_bitField0_ & 0x00000100) != 0)) {
         result.flattenHierarchy_ = flattenHierarchy_;
       }
-      if (((from_bitField0_ & 0x00000100) != 0)) {
+      if (((from_bitField0_ & 0x00000200) != 0)) {
         result.updateTime_ = updateTimeBuilder_ == null
             ? updateTime_
             : updateTimeBuilder_.build();
         to_bitField0_ |= 0x00000002;
       }
-      if (((from_bitField0_ & 0x00000200) != 0)) {
+      if (((from_bitField0_ & 0x00000400) != 0)) {
         result.seriesLatest_ = seriesLatest_;
       }
-      if (((from_bitField0_ & 0x00000400) != 0)) {
+      if (((from_bitField0_ & 0x00000800) != 0)) {
         artifacts_.makeImmutable();
         result.artifacts_ = artifacts_;
       }
-      if (((from_bitField0_ & 0x00000800) != 0)) {
+      if (((from_bitField0_ & 0x00001000) != 0)) {
         result.readOnly_ = readOnly_;
       }
-      if (((from_bitField0_ & 0x00001000) != 0)) {
+      if (((from_bitField0_ & 0x00002000) != 0)) {
         packs_.makeImmutable();
         result.packs_ = packs_;
       }
-      if (((from_bitField0_ & 0x00002000) != 0)) {
+      if (((from_bitField0_ & 0x00004000) != 0)) {
         accessSources_.makeImmutable();
         result.accessSources_ = accessSources_;
       }
-      if (((from_bitField0_ & 0x00004000) != 0)) {
+      if (((from_bitField0_ & 0x00008000) != 0)) {
         result.onSourceChange_ = onSourceChange_;
       }
       result.bitField0_ |= to_bitField0_;
@@ -1327,12 +1397,17 @@ private static final long serialVersionUID = 0L;
         }
         onChanged();
       }
+      if (!other.getBomUri().isEmpty()) {
+        bomUri_ = other.bomUri_;
+        bitField0_ |= 0x00000020;
+        onChanged();
+      }
       if (other.hasConfig()) {
         mergeConfig(other.getConfig());
       }
       if (!other.getSeries().isEmpty()) {
         series_ = other.series_;
-        bitField0_ |= 0x00000040;
+        bitField0_ |= 0x00000080;
         onChanged();
       }
       if (other.getFlattenHierarchy() != false) {
@@ -1347,7 +1422,7 @@ private static final long serialVersionUID = 0L;
       if (!other.artifacts_.isEmpty()) {
         if (artifacts_.isEmpty()) {
           artifacts_ = other.artifacts_;
-          bitField0_ |= 0x00000400;
+          bitField0_ |= 0x00000800;
         } else {
           ensureArtifactsIsMutable();
           artifacts_.addAll(other.artifacts_);
@@ -1360,7 +1435,7 @@ private static final long serialVersionUID = 0L;
       if (!other.packs_.isEmpty()) {
         if (packs_.isEmpty()) {
           packs_ = other.packs_;
-          bitField0_ |= 0x00001000;
+          bitField0_ |= 0x00002000;
         } else {
           ensurePacksIsMutable();
           packs_.addAll(other.packs_);
@@ -1370,7 +1445,7 @@ private static final long serialVersionUID = 0L;
       if (!other.accessSources_.isEmpty()) {
         if (accessSources_.isEmpty()) {
           accessSources_ = other.accessSources_;
-          bitField0_ |= 0x00002000;
+          bitField0_ |= 0x00004000;
         } else {
           ensureAccessSourcesIsMutable();
           accessSources_.addAll(other.accessSources_);
@@ -1433,29 +1508,29 @@ private static final long serialVersionUID = 0L;
               input.readMessage(
                   internalGetConfigFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00000020;
+              bitField0_ |= 0x00000040;
               break;
             } // case 58
             case 72: {
               flattenHierarchy_ = input.readBool();
-              bitField0_ |= 0x00000080;
+              bitField0_ |= 0x00000100;
               break;
             } // case 72
             case 82: {
               series_ = input.readStringRequireUtf8();
-              bitField0_ |= 0x00000040;
+              bitField0_ |= 0x00000080;
               break;
             } // case 82
             case 90: {
               input.readMessage(
                   internalGetUpdateTimeFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00000100;
+              bitField0_ |= 0x00000200;
               break;
             } // case 90
             case 96: {
               seriesLatest_ = input.readBool();
-              bitField0_ |= 0x00000200;
+              bitField0_ |= 0x00000400;
               break;
             } // case 96
             case 106: {
@@ -1465,7 +1540,7 @@ private static final long serialVersionUID = 0L;
             } // case 106
             case 112: {
               readOnly_ = input.readBool();
-              bitField0_ |= 0x00000800;
+              bitField0_ |= 0x00001000;
               break;
             } // case 112
             case 122: {
@@ -1480,9 +1555,14 @@ private static final long serialVersionUID = 0L;
             } // case 130
             case 136: {
               onSourceChange_ = input.readEnum();
-              bitField0_ |= 0x00004000;
+              bitField0_ |= 0x00008000;
               break;
             } // case 136
+            case 146: {
+              bomUri_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000020;
+              break;
+            } // case 146
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2108,6 +2188,118 @@ private static final long serialVersionUID = 0L;
       return this;
     }
 
+    private java.lang.Object bomUri_ = "";
+    /**
+     * <pre>
+     * bom_uri names the design's bill of materials, `bom:` in design.yaml (agni issue 373). Its rows
+     * fill the design's BOM tier, ir.Design.bom, through the project's BomMapping. A BOM is neither
+     * the analysis source nor a geometry view. It carries part ATTRIBUTES onto the components the
+     * netlist established, and the bom-* rules reconcile the two (CONSTRAINTS C21). Empty means the
+     * design declares no BOM.
+     * </pre>
+     *
+     * <code>string bom_uri = 18 [json_name = "bomUri"];</code>
+     * @return The bomUri.
+     */
+    public java.lang.String getBomUri() {
+      java.lang.Object ref = bomUri_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        bomUri_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * bom_uri names the design's bill of materials, `bom:` in design.yaml (agni issue 373). Its rows
+     * fill the design's BOM tier, ir.Design.bom, through the project's BomMapping. A BOM is neither
+     * the analysis source nor a geometry view. It carries part ATTRIBUTES onto the components the
+     * netlist established, and the bom-* rules reconcile the two (CONSTRAINTS C21). Empty means the
+     * design declares no BOM.
+     * </pre>
+     *
+     * <code>string bom_uri = 18 [json_name = "bomUri"];</code>
+     * @return The bytes for bomUri.
+     */
+    public com.google.protobuf.ByteString
+        getBomUriBytes() {
+      java.lang.Object ref = bomUri_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        bomUri_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * bom_uri names the design's bill of materials, `bom:` in design.yaml (agni issue 373). Its rows
+     * fill the design's BOM tier, ir.Design.bom, through the project's BomMapping. A BOM is neither
+     * the analysis source nor a geometry view. It carries part ATTRIBUTES onto the components the
+     * netlist established, and the bom-* rules reconcile the two (CONSTRAINTS C21). Empty means the
+     * design declares no BOM.
+     * </pre>
+     *
+     * <code>string bom_uri = 18 [json_name = "bomUri"];</code>
+     * @param value The bomUri to set.
+     * @return This builder for chaining.
+     */
+    public Builder setBomUri(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      bomUri_ = value;
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * bom_uri names the design's bill of materials, `bom:` in design.yaml (agni issue 373). Its rows
+     * fill the design's BOM tier, ir.Design.bom, through the project's BomMapping. A BOM is neither
+     * the analysis source nor a geometry view. It carries part ATTRIBUTES onto the components the
+     * netlist established, and the bom-* rules reconcile the two (CONSTRAINTS C21). Empty means the
+     * design declares no BOM.
+     * </pre>
+     *
+     * <code>string bom_uri = 18 [json_name = "bomUri"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearBomUri() {
+      bomUri_ = getDefaultInstance().getBomUri();
+      bitField0_ = (bitField0_ & ~0x00000020);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * bom_uri names the design's bill of materials, `bom:` in design.yaml (agni issue 373). Its rows
+     * fill the design's BOM tier, ir.Design.bom, through the project's BomMapping. A BOM is neither
+     * the analysis source nor a geometry view. It carries part ATTRIBUTES onto the components the
+     * netlist established, and the bom-* rules reconcile the two (CONSTRAINTS C21). Empty means the
+     * design declares no BOM.
+     * </pre>
+     *
+     * <code>string bom_uri = 18 [json_name = "bomUri"];</code>
+     * @param value The bytes for bomUri to set.
+     * @return This builder for chaining.
+     */
+    public Builder setBomUriBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      bomUri_ = value;
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+
     private io.github.panyam.agni.v1.webapi.AnalysisConfig config_;
     private com.google.protobuf.SingleFieldBuilder<
         io.github.panyam.agni.v1.webapi.AnalysisConfig, io.github.panyam.agni.v1.webapi.AnalysisConfig.Builder, io.github.panyam.agni.v1.webapi.AnalysisConfigOrBuilder> configBuilder_;
@@ -2124,7 +2316,7 @@ private static final long serialVersionUID = 0L;
      * @return Whether the config field is set.
      */
     public boolean hasConfig() {
-      return ((bitField0_ & 0x00000020) != 0);
+      return ((bitField0_ & 0x00000040) != 0);
     }
     /**
      * <pre>
@@ -2163,7 +2355,7 @@ private static final long serialVersionUID = 0L;
       } else {
         configBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -2185,7 +2377,7 @@ private static final long serialVersionUID = 0L;
       } else {
         configBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -2202,7 +2394,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder mergeConfig(io.github.panyam.agni.v1.webapi.AnalysisConfig value) {
       if (configBuilder_ == null) {
-        if (((bitField0_ & 0x00000020) != 0) &&
+        if (((bitField0_ & 0x00000040) != 0) &&
           config_ != null &&
           config_ != io.github.panyam.agni.v1.webapi.AnalysisConfig.getDefaultInstance()) {
           getConfigBuilder().mergeFrom(value);
@@ -2213,7 +2405,7 @@ private static final long serialVersionUID = 0L;
         configBuilder_.mergeFrom(value);
       }
       if (config_ != null) {
-        bitField0_ |= 0x00000020;
+        bitField0_ |= 0x00000040;
         onChanged();
       }
       return this;
@@ -2230,7 +2422,7 @@ private static final long serialVersionUID = 0L;
      * <code>.agni.v1.webapi.AnalysisConfig config = 7 [json_name = "config"];</code>
      */
     public Builder clearConfig() {
-      bitField0_ = (bitField0_ & ~0x00000020);
+      bitField0_ = (bitField0_ & ~0x00000040);
       config_ = null;
       if (configBuilder_ != null) {
         configBuilder_.dispose();
@@ -2251,7 +2443,7 @@ private static final long serialVersionUID = 0L;
      * <code>.agni.v1.webapi.AnalysisConfig config = 7 [json_name = "config"];</code>
      */
     public io.github.panyam.agni.v1.webapi.AnalysisConfig.Builder getConfigBuilder() {
-      bitField0_ |= 0x00000020;
+      bitField0_ |= 0x00000040;
       onChanged();
       return internalGetConfigFieldBuilder().getBuilder();
     }
@@ -2363,7 +2555,7 @@ private static final long serialVersionUID = 0L;
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
       series_ = value;
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -2380,7 +2572,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder clearSeries() {
       series_ = getDefaultInstance().getSeries();
-      bitField0_ = (bitField0_ & ~0x00000040);
+      bitField0_ = (bitField0_ & ~0x00000080);
       onChanged();
       return this;
     }
@@ -2401,7 +2593,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
       series_ = value;
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -2437,7 +2629,7 @@ private static final long serialVersionUID = 0L;
     public Builder setFlattenHierarchy(boolean value) {
 
       flattenHierarchy_ = value;
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
       onChanged();
       return this;
     }
@@ -2453,7 +2645,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearFlattenHierarchy() {
-      bitField0_ = (bitField0_ & ~0x00000080);
+      bitField0_ = (bitField0_ & ~0x00000100);
       flattenHierarchy_ = false;
       onChanged();
       return this;
@@ -2472,7 +2664,7 @@ private static final long serialVersionUID = 0L;
      * @return Whether the updateTime field is set.
      */
     public boolean hasUpdateTime() {
-      return ((bitField0_ & 0x00000100) != 0);
+      return ((bitField0_ & 0x00000200) != 0);
     }
     /**
      * <pre>
@@ -2505,7 +2697,7 @@ private static final long serialVersionUID = 0L;
       } else {
         updateTimeBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -2524,7 +2716,7 @@ private static final long serialVersionUID = 0L;
       } else {
         updateTimeBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -2538,7 +2730,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder mergeUpdateTime(com.google.protobuf.Timestamp value) {
       if (updateTimeBuilder_ == null) {
-        if (((bitField0_ & 0x00000100) != 0) &&
+        if (((bitField0_ & 0x00000200) != 0) &&
           updateTime_ != null &&
           updateTime_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
           getUpdateTimeBuilder().mergeFrom(value);
@@ -2549,7 +2741,7 @@ private static final long serialVersionUID = 0L;
         updateTimeBuilder_.mergeFrom(value);
       }
       if (updateTime_ != null) {
-        bitField0_ |= 0x00000100;
+        bitField0_ |= 0x00000200;
         onChanged();
       }
       return this;
@@ -2563,7 +2755,7 @@ private static final long serialVersionUID = 0L;
      * <code>.google.protobuf.Timestamp update_time = 11 [json_name = "updateTime"];</code>
      */
     public Builder clearUpdateTime() {
-      bitField0_ = (bitField0_ & ~0x00000100);
+      bitField0_ = (bitField0_ & ~0x00000200);
       updateTime_ = null;
       if (updateTimeBuilder_ != null) {
         updateTimeBuilder_.dispose();
@@ -2581,7 +2773,7 @@ private static final long serialVersionUID = 0L;
      * <code>.google.protobuf.Timestamp update_time = 11 [json_name = "updateTime"];</code>
      */
     public com.google.protobuf.Timestamp.Builder getUpdateTimeBuilder() {
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       onChanged();
       return internalGetUpdateTimeFieldBuilder().getBuilder();
     }
@@ -2650,7 +2842,7 @@ private static final long serialVersionUID = 0L;
     public Builder setSeriesLatest(boolean value) {
 
       seriesLatest_ = value;
-      bitField0_ |= 0x00000200;
+      bitField0_ |= 0x00000400;
       onChanged();
       return this;
     }
@@ -2664,7 +2856,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearSeriesLatest() {
-      bitField0_ = (bitField0_ & ~0x00000200);
+      bitField0_ = (bitField0_ & ~0x00000400);
       seriesLatest_ = false;
       onChanged();
       return this;
@@ -2676,7 +2868,7 @@ private static final long serialVersionUID = 0L;
       if (!artifacts_.isModifiable()) {
         artifacts_ = new com.google.protobuf.LazyStringArrayList(artifacts_);
       }
-      bitField0_ |= 0x00000400;
+      bitField0_ |= 0x00000800;
     }
     /**
      * <pre>
@@ -2752,7 +2944,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureArtifactsIsMutable();
       artifacts_.set(index, value);
-      bitField0_ |= 0x00000400;
+      bitField0_ |= 0x00000800;
       onChanged();
       return this;
     }
@@ -2772,7 +2964,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureArtifactsIsMutable();
       artifacts_.add(value);
-      bitField0_ |= 0x00000400;
+      bitField0_ |= 0x00000800;
       onChanged();
       return this;
     }
@@ -2792,7 +2984,7 @@ private static final long serialVersionUID = 0L;
       ensureArtifactsIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, artifacts_);
-      bitField0_ |= 0x00000400;
+      bitField0_ |= 0x00000800;
       onChanged();
       return this;
     }
@@ -2809,7 +3001,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearArtifacts() {
       artifacts_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00000400);;
+      bitField0_ = (bitField0_ & ~0x00000800);;
       onChanged();
       return this;
     }
@@ -2830,7 +3022,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensureArtifactsIsMutable();
       artifacts_.add(value);
-      bitField0_ |= 0x00000400;
+      bitField0_ |= 0x00000800;
       onChanged();
       return this;
     }
@@ -2862,7 +3054,7 @@ private static final long serialVersionUID = 0L;
     public Builder setReadOnly(boolean value) {
 
       readOnly_ = value;
-      bitField0_ |= 0x00000800;
+      bitField0_ |= 0x00001000;
       onChanged();
       return this;
     }
@@ -2876,7 +3068,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearReadOnly() {
-      bitField0_ = (bitField0_ & ~0x00000800);
+      bitField0_ = (bitField0_ & ~0x00001000);
       readOnly_ = false;
       onChanged();
       return this;
@@ -2888,7 +3080,7 @@ private static final long serialVersionUID = 0L;
       if (!packs_.isModifiable()) {
         packs_ = new com.google.protobuf.LazyStringArrayList(packs_);
       }
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00002000;
     }
     /**
      * <pre>
@@ -2974,7 +3166,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensurePacksIsMutable();
       packs_.set(index, value);
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }
@@ -2996,7 +3188,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensurePacksIsMutable();
       packs_.add(value);
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }
@@ -3018,7 +3210,7 @@ private static final long serialVersionUID = 0L;
       ensurePacksIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, packs_);
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }
@@ -3037,7 +3229,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearPacks() {
       packs_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00001000);;
+      bitField0_ = (bitField0_ & ~0x00002000);;
       onChanged();
       return this;
     }
@@ -3060,7 +3252,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensurePacksIsMutable();
       packs_.add(value);
-      bitField0_ |= 0x00001000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }
@@ -3071,7 +3263,7 @@ private static final long serialVersionUID = 0L;
       if (!accessSources_.isModifiable()) {
         accessSources_ = new com.google.protobuf.LazyStringArrayList(accessSources_);
       }
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00004000;
     }
     /**
      * <pre>
@@ -3152,7 +3344,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureAccessSourcesIsMutable();
       accessSources_.set(index, value);
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00004000;
       onChanged();
       return this;
     }
@@ -3173,7 +3365,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureAccessSourcesIsMutable();
       accessSources_.add(value);
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00004000;
       onChanged();
       return this;
     }
@@ -3194,7 +3386,7 @@ private static final long serialVersionUID = 0L;
       ensureAccessSourcesIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, accessSources_);
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00004000;
       onChanged();
       return this;
     }
@@ -3212,7 +3404,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearAccessSources() {
       accessSources_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00002000);;
+      bitField0_ = (bitField0_ & ~0x00004000);;
       onChanged();
       return this;
     }
@@ -3234,7 +3426,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensureAccessSourcesIsMutable();
       accessSources_.add(value);
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00004000;
       onChanged();
       return this;
     }
@@ -3266,7 +3458,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder setOnSourceChangeValue(int value) {
       onSourceChange_ = value;
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00008000;
       onChanged();
       return this;
     }
@@ -3299,7 +3491,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder setOnSourceChange(io.github.panyam.agni.v1.webapi.SourceChange value) {
       java.util.Objects.requireNonNull(value);
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00008000;
       onSourceChange_ = value.getNumber();
       onChanged();
       return this;
@@ -3315,7 +3507,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearOnSourceChange() {
-      bitField0_ = (bitField0_ & ~0x00004000);
+      bitField0_ = (bitField0_ & ~0x00008000);
       onSourceChange_ = 0;
       onChanged();
       return this;
