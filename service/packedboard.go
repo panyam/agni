@@ -25,8 +25,10 @@ import (
 // entry's layers_key (agni issue 2044). Version 10 split the layers into the board as read and its
 // keys joined with the schematic (agni issue 2048). Version 11 added each stack row's supplied
 // values, epsilon_r and loss tangent (agni issue 2030). Version 12 triangulates a large plane in
-// cells, with a KiCad ODB++ plane's slits read back as holes (agni issue 2014).
-const packedBoardVersion = "12"
+// cells, with a KiCad ODB++ plane's slits read back as holes (agni issue 2014). Version 13 draws a
+// slotted drill as a slot (agni issue 2068). Version 14 keeps the rows and the stack as the board
+// reads apart from what the schematic adds to the stack (agni issue 2051).
+const packedBoardVersion = "14"
 
 var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.GetSheetResponse{} }}
 
@@ -62,19 +64,73 @@ func tiledInto(ctx context.Context) render.Option {
 }
 
 // packedBoardRows answers GetSheet's layers_only for the board: its layer rows and stack with no
-// geometry (agni issue 2010), kept like the packed board.
+// geometry (agni issue 2010). It joins packedBoardRowsRead's stack with packedBoardStackKeys on each
+// answer (agni issue 2051). The join shares the kept stack's bytes and changes neither kept entry.
 func (s *DesignViewService) packedBoardRows(ctx context.Context, snap Snap) (*webapi.GetSheetResponse, error) {
-	return s.keptBoardAnswer(ctx, snap, "packedboardrows", "", func(ctx context.Context) (any, error) {
-		b, err := s.boardFor(ctx, snap)
+	rows, err := s.packedBoardRowsRead(ctx, snap)
+	if err != nil {
+		return nil, err
+	}
+	keys, err := s.packedBoardStackKeys(ctx, snap)
+	if err != nil {
+		return nil, err
+	}
+	return &webapi.GetSheetResponse{BoardLayers: rows.GetBoardLayers(), BoardStack: render.JoinStack(rows.GetBoardStack(), keys)}, nil
+}
+
+// packedBoardRowsRead keeps the board's rows and its stack as the board file reads, on the board read
+// and the style alone, as packedBoardRead keeps the geometry (agni issue 2051). The rows name no
+// net, and the stack's bodies carry no class and its drills the board's own net names, so a
+// schematic edit leaves the entry as it was.
+func (s *DesignViewService) packedBoardRowsRead(ctx context.Context, snap Snap) (*webapi.GetSheetResponse, error) {
+	return s.keptBoardReadAnswer(ctx, snap, "packedboardrows", func(ctx context.Context) (any, error) {
+		b, err := s.rawBoardFor(ctx, snap)
 		if err != nil {
 			return nil, err
 		}
 		style := render.WithStyle(s.styleOrDefault())
-		return &webapi.GetSheetResponse{
-			BoardLayers: render.BoardLayers(b, style),
-			BoardStack:  render.BoardStack(b, style, s.boardPartClasses(ctx, snap)),
-		}, nil
+		return &webapi.GetSheetResponse{BoardLayers: render.BoardLayers(b, style), BoardStack: render.BoardStack(b, style)}, nil
 	})
+}
+
+var stackKeysCodec = &protoCodec{empty: func() proto.Message { return &geom.BoardStackKeys{} }}
+
+// packedBoardStackKeys keeps what the schematic adds to the board's stack, each body's class and
+// colour and each drill's nets under the schematic's names, on the board, the netlist and the read
+// options (agni issue 2051). It is small next to the stack, and building it reads no geometry. A
+// board that states no stack answers an empty BoardStackKeys.
+func (s *DesignViewService) packedBoardStackKeys(ctx context.Context, snap Snap) (*geom.BoardStackKeys, error) {
+	l, ok := LoaderOr(snap, s.loader).(*CachingLoader)
+	var key string
+	if ok {
+		ok, key = l.key("packedboardstackkeys", cacheKey(snap.BoardRead().String(), snap.Netlist.String(), styleKey(s.styleOrDefault()), packedBoardVersion), snap.Overlay.ReadOptions())
+	}
+	build := func(ctx context.Context) (any, error) {
+		rows, err := s.packedBoardRowsRead(ctx, snap)
+		if err != nil {
+			return nil, err
+		}
+		if rows.GetBoardStack() == nil {
+			return &geom.BoardStackKeys{}, nil
+		}
+		renames := viewRenames(ctx, LoaderOr(snap, s.loader), snap, nil)
+		return render.StackKeys(rows.GetBoardStack(), renames, render.WithStyle(s.styleOrDefault()), s.boardPartClasses(ctx, snap)), nil
+	}
+	var v any
+	var err error
+	if ok {
+		v, err = l.cache.getPersisted(ctx, key, stackKeysCodec, build)
+	} else {
+		v, err = build(ctx)
+	}
+	if err != nil {
+		return nil, err
+	}
+	keys, _ := v.(*geom.BoardStackKeys)
+	if keys == nil {
+		return nil, fmt.Errorf("%w: no board geometry for this file", ErrNotFound)
+	}
+	return keys, nil
 }
 
 // packedBoardFirst answers GetSheet's first_layers for the board: its rows, its stack and the chunks
@@ -106,13 +162,16 @@ func (s *DesignViewService) packedBoardLayers(ctx context.Context, snap Snap, la
 // A board's packed layers come in two halves (agni issue 2048). packedBoardRead packs the board as
 // its file reads, with no schematic in it, and keeps it on the board read alone, so a schematic edit
 // leaves it as it was. packedBoardKeys rewrites that pack's keys for the board joined with its
-// schematic, which is cheap next to packing, and keeps them with the stack on the board, the netlist
-// and the read options. render.KeyJoin and its test hold that the geometry does not depend on the
-// schematic, and that the rewritten keys are the bytes packing the joined board writes.
+// schematic, which is cheap next to packing, and keeps them on the board, the netlist and the read
+// options. render.KeyJoin and its test hold that the geometry does not depend on the schematic, and
+// that the rewritten keys are the bytes packing the joined board writes. The rows and the stack split
+// the same way (agni issue 2051). packedBoardRowsRead keeps them as the board reads, and
+// packedBoardStackKeys keeps what the schematic adds to the stack.
 
 // packedBoardRead packs every layer of the board as read, in one pass, and keeps the chunks, raw keys
 // included, as one entry on the board read and the style alone (agni issues 2016 and 2048). The
-// entry carries geometry_key, a SHA-256 of the chunks with their keys left out.
+// entry carries geometry_key, a SHA-256 of the chunks with their keys left out and of the stack as
+// the board reads (agni issue 2051), since GetBoardLayers answers both under that key.
 func (s *DesignViewService) packedBoardRead(ctx context.Context, snap Snap) (*webapi.GetSheetResponse, error) {
 	return s.keptBoardReadAnswer(ctx, snap, "packedboardread", func(ctx context.Context) (any, error) {
 		b, err := s.rawBoardFor(ctx, snap)
@@ -122,11 +181,18 @@ func (s *DesignViewService) packedBoardRead(ctx context.Context, snap Snap) (*we
 		style := render.WithStyle(s.styleOrDefault())
 		every := render.FirstChunks(render.BoardLayers(b, style), true, nil)
 		resp := &webapi.GetSheetResponse{LayerSheets: render.PackBoardLayers(b, every, style, tiledInto(ctx))}
+		rows, err := s.packedBoardRowsRead(ctx, snap)
+		if err != nil {
+			return nil, err
+		}
 		key, err := contentKey(func(add func(proto.Message) error) error {
 			for _, c := range resp.GetLayerSheets() {
 				if err := add(withoutKeys(c)); err != nil {
 					return err
 				}
+			}
+			if rows.GetBoardStack() != nil {
+				return add(rows.GetBoardStack())
 			}
 			return nil
 		})
@@ -139,8 +205,9 @@ func (s *DesignViewService) packedBoardRead(ctx context.Context, snap Snap) (*we
 }
 
 // packedBoardKeys answers the board's keys joined with its schematic, one PackedKeys per chunk in
-// layer_sheets' key_columns, and its stack (agni issue 2048). It rewrites packedBoardRead's raw keys
-// rather than packing again. The entry carries keys_key, a SHA-256 of the keys and the stack.
+// layer_sheets' key_columns (agni issue 2048). It rewrites packedBoardRead's raw keys rather than
+// packing again. The entry carries keys_key, a SHA-256 of the keys and of packedBoardStackKeys (agni
+// issue 2051), since GetBoardKeys answers both under that key.
 func (s *DesignViewService) packedBoardKeys(ctx context.Context, snap Snap) (*webapi.GetSheetResponse, error) {
 	return s.keptBoardAnswer(ctx, snap, "packedboardkeys", "", func(ctx context.Context) (any, error) {
 		read, err := s.packedBoardRead(ctx, snap)
@@ -158,22 +225,17 @@ func (s *DesignViewService) packedBoardKeys(ctx context.Context, snap Snap) (*we
 		for _, c := range read.GetLayerSheets() {
 			resp.LayerSheets = append(resp.LayerSheets, &geom.PackedSheet{Layer: c.GetLayer(), KeyColumns: join.Keys(c.GetKeyColumns())})
 		}
-		// The stack is the one packedBoardRows keeps, built from the joined board.
-		rows, err := s.packedBoardRows(ctx, snap)
+		stack, err := s.packedBoardStackKeys(ctx, snap)
 		if err != nil {
 			return nil, err
 		}
-		resp.BoardStack = rows.GetBoardStack()
 		key, err := contentKey(func(add func(proto.Message) error) error {
 			for _, c := range resp.GetLayerSheets() {
 				if err := add(c); err != nil {
 					return err
 				}
 			}
-			if resp.BoardStack != nil {
-				return add(resp.BoardStack)
-			}
-			return nil
+			return add(stack)
 		})
 		if err != nil {
 			return nil, err
@@ -264,7 +326,7 @@ func (s *DesignViewService) GetBoardCatalog(ctx context.Context, req *webapi.Get
 	if err != nil {
 		return nil, err
 	}
-	rows, err := s.packedBoardRows(ctx, snap)
+	rows, err := s.packedBoardRowsRead(ctx, snap)
 	if err != nil {
 		return nil, err
 	}
@@ -307,8 +369,8 @@ func (s *DesignViewService) stale(kind, asked, now string) error {
 	return fmt.Errorf("%w: the board %s under %q has changed and is now %s; ask GetBoardCatalog again", ErrFailedPrecondition, kind, asked, now)
 }
 
-// GetBoardLayers answers the named layers' geometry and labels, with no keys, by geometry_key (agni
-// issues 2044 and 2048). The request names the content alone, so the same layers make the same
+// GetBoardLayers answers the named layers' geometry and labels, with no keys, and the board's stack
+// as its file reads when asked, by geometry_key (agni issues 2044, 2048 and 2051). The request names the content alone, so the same layers make the same
 // request on every open, and the geometry comes from the board file alone, so a schematic edit leaves
 // the request and its answer as they were. ErrNotFound and ErrFailedPrecondition are heldSnapshot's
 // and stale's, and either way the client asks GetBoardCatalog again.
@@ -328,11 +390,19 @@ func (s *DesignViewService) GetBoardLayers(ctx context.Context, req *webapi.GetB
 	for _, c := range pickLayers(read, req.GetLayers()) {
 		out.LayerSheets = append(out.LayerSheets, withoutKeys(c))
 	}
+	if req.GetStackData() {
+		rows, err := s.packedBoardRowsRead(ctx, snap)
+		if err != nil {
+			return nil, err
+		}
+		out.StackData = rows.GetBoardStack()
+	}
 	return out, nil
 }
 
-// GetBoardKeys answers the named layers' keys joined with the schematic, and the board's stack when
-// asked, by keys_key (agni issue 2048). Its errors are GetBoardLayers'.
+// GetBoardKeys answers the named layers' keys joined with the schematic, and what the schematic adds
+// to the board's stack when asked, by keys_key (agni issues 2048 and 2051). Its errors are
+// GetBoardLayers'.
 func (s *DesignViewService) GetBoardKeys(ctx context.Context, req *webapi.GetBoardKeysRequest) (*webapi.GetBoardKeysResponse, error) {
 	ctx, snap, err := s.heldSnapshot(ctx, "keys", req.GetKeysKey())
 	if err != nil {
@@ -350,7 +420,13 @@ func (s *DesignViewService) GetBoardKeys(ctx context.Context, req *webapi.GetBoa
 		out.LayerKeys = append(out.LayerKeys, &webapi.LayerKeys{Layer: c.GetLayer(), Keys: c.GetKeyColumns()})
 	}
 	if req.GetStack() {
-		out.BoardStack = keys.GetBoardStack()
+		stack, err := s.packedBoardStackKeys(ctx, snap)
+		if err != nil {
+			return nil, err
+		}
+		if len(stack.GetBodies()) > 0 || len(stack.GetDrills()) > 0 {
+			out.StackKeys = stack
+		}
 	}
 	return out, nil
 }

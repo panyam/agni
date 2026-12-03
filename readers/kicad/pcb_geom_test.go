@@ -379,6 +379,24 @@ func TestBoardGeometryArcTrackAndSlot(t *testing.T) {
 	if len(pads) != 1 || pads[0].GetDrill() != 600_000 {
 		t.Errorf("J1.S1 drill = %v, want the slot's 0.6mm width", pads)
 	}
+	// (drill oval 0.6 1.2) runs along the pad's own y, and (drill oval 1.65 0.6) along its x. J2's
+	// pad sits at 30 degrees on the board, so its slot does too (agni 2068).
+	if len(pads) == 1 {
+		if sl := pads[0].GetDrillSlot(); sl.GetLength() != 1_200_000 || sl.GetRotationDeg() != 90 {
+			t.Errorf("J1.S1 slot = %v, want 1.2mm long at 90 degrees in the pad's frame", sl)
+		}
+	}
+	if len(g.GetPlacements()) != 2 {
+		t.Fatalf("read %d placements, want J1 and J2", len(g.GetPlacements()))
+	}
+	j2 := g.GetPlacements()[1]
+	p2 := j2.GetPads()[0]
+	if p2.GetDrill() != 600_000 || p2.GetDrillSlot().GetLength() != 1_650_000 || p2.GetDrillSlot().GetRotationDeg() != 0 {
+		t.Errorf("J2.S1 drill %d, slot %v, want 0.6mm wide, 1.65mm long, along the pad's x", p2.GetDrill(), p2.GetDrillSlot())
+	}
+	if got := geomath.SlotAngle(j2, p2); math.Abs(got-30) > 1e-9 {
+		t.Errorf("J2.S1 slot runs at %v degrees on the board, want 30", got)
+	}
 }
 
 // Each want is the angle that KiCad 10's PCB_TEXT::GetDrawRotation gives for the same fixture, so

@@ -1079,7 +1079,7 @@ pub struct Pad {
     /// layer names, wildcards as printed ("*.Cu")
     #[prost(string, repeated, tag="6")]
     pub layers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// drill diameter, 0 for SMD
+    /// drill diameter, 0 for SMD; a slot's width when drill_slot is set
     #[prost(int64, tag="7")]
     pub drill: i64,
     #[prost(string, tag="8")]
@@ -1089,6 +1089,22 @@ pub struct Pad {
     /// land. shape and size stay set either way, as the land on the pad's first layer.
     #[prost(string, tag="9")]
     pub padstack: ::prost::alloc::string::String,
+    /// drill_slot makes the hole a slot (agni 2068). Its rotation_deg is in the pad's own frame, so it
+    /// turns with the pad. Unset means the hole is round.
+    #[prost(message, optional, tag="10")]
+    pub drill_slot: ::core::option::Option<DrillSlot>,
+}
+/// DrillSlot is a hole milled as a slot, a stadium rather than a circle (agni 2068). The owner's
+/// drill field keeps the slot's width, its narrow side, so a consumer that reads drill alone sees the
+/// bit that cuts it. length is the slot's extent end to end along its axis, and is at least the
+/// width. rotation_deg turns the axis from +x, counter-clockwise, in the owner's frame: a Pad's own
+/// frame, or the board's for a Via. A consumer places a pad's slot through geomath.SlotAngle.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct DrillSlot {
+    #[prost(int64, tag="1")]
+    pub length: i64,
+    #[prost(double, tag="2")]
+    pub rotation_deg: f64,
 }
 /// Padstack is a pad's shape on each copper layer, as the board has it (agni 1356). A through-hole
 /// pad is often larger on the outer layers than on the inner ones, and a plane layer cuts an
@@ -1193,14 +1209,14 @@ pub struct TrackSegment {
 }
 /// Via is one drilled inter-layer connection. layer_from and layer_to bound the span, and a
 /// through via spans "F.Cu".."B.Cu". Blind and buried vias narrow the pair.
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Via {
     #[prost(message, optional, tag="1")]
     pub at: ::core::option::Option<Point>,
     /// annular pad diameter
     #[prost(int64, tag="2")]
     pub size: i64,
-    /// hole diameter
+    /// hole diameter; a slot's width when drill_slot is set
     #[prost(int64, tag="3")]
     pub drill: i64,
     #[prost(string, tag="4")]
@@ -1210,6 +1226,10 @@ pub struct Via {
     /// padstack names the via's BoardGeometry.padstacks entry, as Pad.padstack does (agni 1356).
     #[prost(string, tag="6")]
     pub padstack: ::prost::alloc::string::String,
+    /// drill_slot makes the hole a slot, as Pad.drill_slot does, turned in the board's frame. drill
+    /// is then the slot's width (agni 2068).
+    #[prost(message, optional, tag="7")]
+    pub drill_slot: ::core::option::Option<DrillSlot>,
 }
 /// Zone is a region the designer drew to be filled with a net's copper, with its net, its layer, and
 /// its AUTHORED outline (KiCad's zone, Allegro's shape boundary). It states intent, not copper. The
@@ -1730,6 +1750,35 @@ pub struct BoardStackView {
     #[prost(double, tag="11")]
     pub total_mm: f64,
 }
+/// BoardStackKeys is what a schematic adds to a board's BoardStackView (agni issue 2051). The view
+/// comes from the board file alone, with every body's part_class empty, every body's color the plain
+/// body colour, and every drill's net as the board names it. bodies holds one BoardBodyKey per
+/// BoardStackView.bodies entry, in the same order, and a client sets each body's part_class and color
+/// from it. drills holds one BoardDrillNets per BoardStackView.drills entry, in the same order. A
+/// client replaces a span's net with its entry's net when that is not empty, and keeps the span's own
+/// otherwise.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BoardStackKeys {
+    #[prost(message, repeated, tag="1")]
+    pub bodies: ::prost::alloc::vec::Vec<BoardBodyKey>,
+    #[prost(message, repeated, tag="2")]
+    pub drills: ::prost::alloc::vec::Vec<BoardDrillNets>,
+}
+/// BoardBodyKey is one body's part_class and color, as BoardPartBody describes them.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BoardBodyKey {
+    #[prost(string, tag="1")]
+    pub part_class: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub color: ::prost::alloc::string::String,
+}
+/// BoardDrillNets is one drill span's nets under the schematic's names, one per hole, as
+/// BoardDrillSpan.net holds them. It is empty when the schematic renames none of the span's nets.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BoardDrillNets {
+    #[prost(string, repeated, tag="1")]
+    pub net: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
 /// BoardLook is the palette of a stack view's board look, which draws the board as it is made (agni
 /// 1653). mask is the opaque solder mask on each outer face. mask_over_copper is outer copper seen
 /// through the mask, such as a track. pad_finish is exposed copper, such as a pad. silk is the
@@ -1916,7 +1965,7 @@ pub struct BoardFeature {
     pub rotation_deg: f64,
     #[prost(string, tag="18")]
     pub shape: ::prost::alloc::string::String,
-    /// drill is a pad's or a via's hole diameter, 0 for none.
+    /// drill is a pad's or a via's hole diameter, 0 for none, or a slot's width.
     #[prost(int64, tag="19")]
     pub drill: i64,
     /// lands are a via's pads, one per copper layer it has one on. from_layer and to_layer are the copper
@@ -1933,6 +1982,10 @@ pub struct BoardFeature {
     /// pour is a pour's outline and holes, for telling whether a point lies on it.
     #[prost(message, optional, tag="24")]
     pub pour: ::core::option::Option<CopperShape>,
+    /// drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+    /// is then the slot's width (agni 2068).
+    #[prost(message, optional, tag="25")]
+    pub drill_slot: ::core::option::Option<DrillSlot>,
 }
 /// Nested message and enum types in `BoardFeature`.
 pub mod board_feature {

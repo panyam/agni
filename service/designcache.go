@@ -56,9 +56,15 @@ type DesignCache struct {
 	hits     atomic.Int64
 	misses   atomic.Int64
 	restored atomic.Int64
-	store    *persistTier
-	loaded   func()
+	// layers counts, per layer, the values built by a read and those restored from the store (see
+	// Tally).
+	layers sync.Map
+	store  *persistTier
+	loaded func()
 }
+
+// layerTally is one layer's counts for Tally.
+type layerTally struct{ built, restored atomic.Int64 }
 
 // A BlobStore keeps bytes across processes, for a DesignCache's persistent tier (agni issue 911). It
 // has the shape of goapplib's wasmhost.Cache, and the browser engine hands it one. So this package
@@ -80,6 +86,8 @@ type persistTier struct {
 	store   BlobStore
 	check   FingerprintCheck
 	version string
+	// host fingerprints reads off the host filesystem too (see PersistHost).
+	host bool
 }
 
 type cacheEntry struct {
@@ -115,6 +123,20 @@ func NewDesignCache(max int) *DesignCache {
 func (c *DesignCache) Persist(store BlobStore, check FingerprintCheck, version string) *DesignCache {
 	if c != nil && store != nil && check != nil && version != "" {
 		c.store = &persistTier{store: store, check: check, version: version}
+	}
+	return c
+}
+
+// PersistHost is Persist for a host that reads its files off its own filesystem by absolute path, as
+// agni serve does (agni issue 2045). Persist keeps only reads made through a Loader's FS, since
+// formats.Touched.Fingerprint refuses a host path. PersistHost fingerprints with
+// formats.Touched.FingerprintHost instead, and check is then formats.CheckHostFingerprint. A stored
+// entry names the host paths its read touched, so it restores in a process that sees the same files
+// at the same paths, such as the same server after a restart or a replica with the same mounts.
+func (c *DesignCache) PersistHost(store BlobStore, check FingerprintCheck, version string) *DesignCache {
+	c = c.Persist(store, check, version)
+	if c != nil && c.store != nil {
+		c.store.host = true
 	}
 	return c
 }
@@ -256,6 +278,27 @@ func (c *DesignCache) Restored() int64 {
 	return c.restored.Load()
 }
 
+// Tally reports how many values of one layer were built by a read and how many were restored from the
+// persistent tier, since the cache was made. A layer is the kind its key starts with, such as
+// "parse", "board" or "packedboardread". A host's log line or a test reads it to tell a restore from a
+// build.
+func (c *DesignCache) Tally(layer string) (built, restored int64) {
+	if c == nil {
+		return 0, 0
+	}
+	v, ok := c.layers.Load(layer)
+	if !ok {
+		return 0, 0
+	}
+	t := v.(*layerTally)
+	return t.built.Load(), t.restored.Load()
+}
+
+func (c *DesignCache) tally(layer string) *layerTally {
+	v, _ := c.layers.LoadOrStore(layer, &layerTally{})
+	return v.(*layerTally)
+}
+
 // Stats reports hits and misses since the cache was made, for a log line or a test.
 func (c *DesignCache) Stats() (hits, misses int64) {
 	if c == nil {
@@ -365,9 +408,11 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 		if ok {
 			e.val, e.touched, e.persisted = v, t, true
 			c.restored.Add(1)
+			c.tally(layer).restored.Add(1)
 			timing.Cached(ctx, layer, "store")
 		} else {
 			timing.Cached(ctx, layer, "built")
+			c.tally(layer).built.Add(1)
 			endBuild := timing.Begin(ctx, "build."+layer)
 			e.val, e.err = build(withTouched(ctx, e.touched))
 			endBuild()
@@ -447,7 +492,11 @@ func (c *DesignCache) save(ctx context.Context, key string, codec *protoCodec, v
 	if c.store == nil || codec == nil {
 		return false
 	}
-	fp, ok := t.Fingerprint()
+	fingerprint := t.Fingerprint
+	if c.store.host {
+		fingerprint = t.FingerprintHost
+	}
+	fp, ok := fingerprint()
 	if !ok {
 		return false
 	}

@@ -1465,7 +1465,7 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     return create(PackedSheetSchema, { sheetId: "board", layer, originX: BigInt(start), originY: 0n, vertices: new Uint8Array(8), primitives: records, runs: [create(PackedRunSchema, { start, count: 1 })] });
   };
   const order = ["(other)", "F.Cu", "B.Cu", "Edge", "F.Fab"];
-  type LayersReq = { geometryKey: string; layers: string[] };
+  type LayersReq = { geometryKey: string; layers: string[]; stackData: boolean };
   type KeysReq = { keysKey: string; layers: string[]; stack: boolean };
   // layeredHarness answers the catalog with the next pair of keys each time it is asked, and each half
   // refuses a key the catalog no longer names. A layer's keys name the keys_key they came under.
@@ -1486,7 +1486,11 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     }) as never);
     h.getBoardLayers.mockImplementation((async (req: LayersReq) => {
       if (req.geometryKey !== g) throw new ConnectError("not held", Code.NotFound);
-      return { layerSheets: req.layers.filter((l) => l !== "(other)").map((l) => chunk(l, order.indexOf(l))) };
+      return {
+        layerSheets: req.layers.filter((l) => l !== "(other)").map((l) => chunk(l, order.indexOf(l))),
+        // The stack as the board reads: R1's body carries no class and the plain colour.
+        stackData: req.stackData ? { rows: [], bodies: [{ refDes: "R1", partClass: "", color: "#plain" }], drills: [] } : undefined,
+      };
     }) as never);
     h.getBoardKeys.mockImplementation((async (req: KeysReq) => {
       if (req.keysKey !== k) throw new ConnectError("not held", Code.NotFound);
@@ -1494,7 +1498,8 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
       new DataView(records.buffer).setUint32(8, 1, true); // the key's net is string 1
       return {
         layerKeys: req.layers.filter((l) => l !== "(other)").map((l) => ({ layer: l, keys: create(PackedKeysSchema, { strings: ["", `${l}@${req.keysKey}`], records }) })),
-        boardStack: req.stack ? { rows: [] } : undefined,
+        // What the schematic adds to the stack, R1's class and colour, under the keys it came with.
+        stackKeys: req.stack ? { bodies: [{ partClass: `resistor@${req.keysKey}`, color: "#res" }], drills: [] } : undefined,
       };
     }) as never);
     return h;
@@ -1515,7 +1520,7 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     await h.presenter.showSheet("board");
     expect(h.getBoardCatalog).toHaveBeenCalledTimes(1);
     const shown = ["(other)", "F.Cu", "B.Cu", "Edge"];
-    expect(layerCalls(h)).toEqual([{ geometryKey: "g1", layers: shown }]);
+    expect(layerCalls(h)).toEqual([{ geometryKey: "g1", layers: shown, stackData: true }]);
     expect(keyCalls(h)).toEqual([{ keysKey: "k1", layers: shown, stack: true }]);
     // Each request names the content alone, with no snapshot in it or beside it.
     expect(h.getBoardLayers.mock.calls[0][1]).toBeUndefined();
@@ -1546,7 +1551,7 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     (h.render.setView as ReturnType<typeof vi.fn>).mockClear();
     h.presenter.toggleBoardLayer("F.Fab");
     await vi.waitFor(() => expect(drawnLines(h)).toBe(4));
-    expect(layerCalls(h)[layerCalls(h).length - 1]).toEqual({ geometryKey: "g1", layers: ["F.Fab"] });
+    expect(layerCalls(h)[layerCalls(h).length - 1]).toEqual({ geometryKey: "g1", layers: ["F.Fab"], stackData: false });
     expect(keyCalls(h)[keyCalls(h).length - 1]).toEqual({ keysKey: "k1", layers: ["F.Fab"], stack: false });
     const shows = (h.canvas.showSheet as ReturnType<typeof vi.fn>).mock.calls;
     expect(shows[shows.length - 1][1]).toEqual({ keepStack: true });
@@ -1571,6 +1576,8 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     expect(keyCalls(h)[before].layers).toEqual(["F.Fab"]);
     expect(view.packed.primitives.byteLength / 12).toBe(4);
     expect(view.boardLayers).toBe(rows);
+    // The stack is its two halves put back together (agni issue 2051).
+    expect(view.boardStack?.bodies).toEqual([{ refDes: "R1", partClass: "resistor@k1", color: "#res" }]);
     // A second view asks for nothing.
     await h.presenter.boardForView();
     expect(layerCalls(h).length).toBe(before + 1);
@@ -1582,7 +1589,7 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     await h.presenter.setMode("webgl");
     await h.presenter.boardForView();
     const every = ["(other)", "F.Cu", "B.Cu", "Edge", "F.Fab"];
-    expect(layerCalls(h)).toEqual([{ geometryKey: "g1", layers: every }]);
+    expect(layerCalls(h)).toEqual([{ geometryKey: "g1", layers: every, stackData: true }]);
     expect(keyCalls(h)).toEqual([{ keysKey: "k1", layers: every, stack: true }]);
     await h.presenter.showSheet("board");
     expect(layerCalls(h)).toHaveLength(1);
@@ -1606,6 +1613,8 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     expect(new Set(layerCalls(h).map((c) => c.geometryKey))).toEqual(new Set(["g1"]));
     await vi.waitFor(() => expect(drawnLines(h)).toBe(4));
     expect(drawnNets(h)).toEqual(["B.Cu@k2", "Edge@k2", "F.Cu@k2", "F.Fab@k2"]);
+    // The stack takes what the schematic adds under the new keys too (agni issue 2051).
+    expect((await h.presenter.boardForView()).boardStack?.bodies[0].partClass).toBe("resistor@k2");
   });
 
   it("asks the catalog again when the board itself changed, and fetches both halves under its new keys", async () => {
@@ -1617,7 +1626,7 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     h.presenter.toggleBoardLayer("F.Fab");
     await vi.waitFor(() => expect(layerCalls(h).some((c) => c.geometryKey === "g2")).toBe(true));
     const every = ["(other)", "F.Cu", "B.Cu", "Edge", "F.Fab"];
-    expect(layerCalls(h)[layerCalls(h).length - 1]).toEqual({ geometryKey: "g2", layers: every });
+    expect(layerCalls(h)[layerCalls(h).length - 1]).toEqual({ geometryKey: "g2", layers: every, stackData: true });
     await vi.waitFor(() => expect(drawnLines(h)).toBe(4));
   });
 

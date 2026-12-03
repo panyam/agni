@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { TableSchema, TableEncoding, type EncodeTablesRequest, type TabulateRequest } from "@panyam/agni-client/gen/agni/v1/webapi/tables_pb";
 import { CheckDesignResponseSchema } from "@panyam/agni-client/gen/agni/v1/webapi/checks_pb";
-import { type LengthsOptions, type SavedTable, type TableAnswer, type TableClient, type TablesState, TablesPresenter, lengthPatterns, nextOrder } from "./tables.js";
+import { type LengthsOptions, type SavedTable, type TableAnswer, type TableClient, type TablesState, TablesPresenter, lengthPatterns, measuredLengths, nextOrder } from "./tables.js";
 
 // The tests here cover agni issues 898 and 956: the panel shows Tabulate's tables for an answer the
 // page holds, orders them by asking Tabulate again, and saves through Encode.
@@ -129,6 +129,31 @@ describe("TablesPresenter lengths", () => {
     expect(state!.lengths.nets).toBe("/USB Hub/USBC4_D+");
     expect(state!.note).toBe("NOPE names no net.");
     expect(state!.tables.map((t) => t.name)).toEqual(["lengths"]);
+  });
+
+  // agni issue 2061: Properties measures a net with its differential partner, the net as reference.
+  it("measures a net's pair against the net, and fills in the nets the answer measured", async () => {
+    const asked: LengthsOptions[] = [];
+    let state: TablesState | undefined;
+    const client = { tabulate: async () => ({ tables: [table("lengths", [["USB_N"], ["USB_P"]])] }) } as unknown as TableClient;
+    const p = new TablesPresenter(
+      client,
+      { setState: (s) => (state = s) },
+      {
+        answer: async (_source, _compare, lengths) => {
+          asked.push(lengths);
+          return { answer, label: "Lengths of 2 net(s)", stem: "s", lengths: measuredLengths(lengths, [{ net: "USB_N" }, { net: "USB_P" }]) };
+        },
+      },
+    );
+    await p.measurePair("USB_P");
+    expect(asked).toEqual([{ nets: "USB_P", reference: "USB_P", partners: true }]);
+    expect(state!.source).toBe("lengths");
+    expect(state!.lengths).toEqual({ nets: "USB_N, USB_P", reference: "USB_P" });
+  });
+
+  it("keeps the nets typed when no partner was asked for", () => {
+    expect(measuredLengths({ nets: "*USB*", reference: "" }, [{ net: "USB_N" }, { net: "USB_P" }])).toEqual({ nets: "*USB*", reference: "" });
   });
 
   it("splits the nets on commas only, since a net name may hold a space", () => {

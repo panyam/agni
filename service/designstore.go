@@ -177,6 +177,8 @@ type DesignCatalog struct {
 	// revise reads a stored design at a revision (agni issue 1725). The DesignService over this
 	// catalog sets it, since it holds the mounts a revision reads from.
 	revise func(ctx context.Context, name, rev string) (*webapi.Design, error)
+	// changed hears the name of each stored design a write changed (see OnChange). Nil hears none.
+	changed func(name string)
 }
 
 // NewDesignCatalog returns a catalog writing through store, which may be nil, and reading through
@@ -208,6 +210,23 @@ func (c *DesignCatalog) WithGuard(g *AccessGuard) *DesignCatalog {
 		}
 	}
 	return c
+}
+
+// OnChange calls changed with a stored design's name, "designs/{design}", after each write that
+// changes its record or its files succeeds, and returns c (agni issue 2045). Every rpc that writes a
+// design goes through the catalog, an upload, a link, an import, a sync and an add alike, so a host
+// that prepares a design when it arrives hooks in here once. changed runs on the writer's goroutine
+// and must return at once.
+func (c *DesignCatalog) OnChange(changed func(name string)) *DesignCatalog {
+	c.changed = changed
+	return c
+}
+
+// wrote tells OnChange's listener that the stored design id changed.
+func (c *DesignCatalog) wrote(id string) {
+	if c.changed != nil {
+		c.changed(StandaloneDesignName(id))
+	}
 }
 
 // guarded sets d's access sources from its artifacts, and returns nil when the caller may read them
@@ -316,7 +335,11 @@ func (c *DesignCatalog) UpdateDesign(ctx context.Context, name string, update fu
 	if err != nil {
 		return nil, err
 	}
-	return c.store.UpdateDesign(ctx, id, update)
+	d, err := c.store.UpdateDesign(ctx, id, update)
+	if err == nil {
+		c.wrote(id)
+	}
+	return d, err
 }
 
 // DeleteDesign removes a design the store holds.
@@ -360,7 +383,11 @@ func (c *DesignCatalog) WriteArtifacts(ctx context.Context, name string, writes 
 		return nil, err
 	}
 	stampSources(c.sources, writes)
-	return c.store.WriteArtifacts(ctx, id, writes, blobs)
+	arts, err := c.store.WriteArtifacts(ctx, id, writes, blobs)
+	if err == nil {
+		c.wrote(id)
+	}
+	return arts, err
 }
 
 // DeleteArtifact removes the artifact named "designs/{design}/artifacts/{artifact}".
@@ -373,7 +400,11 @@ func (c *DesignCatalog) DeleteArtifact(ctx context.Context, name string) error {
 	if err != nil {
 		return err
 	}
-	return c.store.DeleteArtifact(ctx, id, a)
+	if err := c.store.DeleteArtifact(ctx, id, a); err != nil {
+		return err
+	}
+	c.wrote(id)
+	return nil
 }
 
 // holder returns a design and whether the store holds it, rather than a mounted reader.

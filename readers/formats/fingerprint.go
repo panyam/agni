@@ -6,6 +6,8 @@ import (
 	"hash/crc64"
 	"io"
 	"io/fs"
+	"os"
+	"path/filepath"
 	"sort"
 )
 
@@ -29,7 +31,16 @@ var crcTable = crc64.MakeTable(crc64.ECMA)
 // happens when a name was read off the host filesystem rather than through a Loader's FS, since no
 // other process sees that name space. And it happens when a file changed between the read and now,
 // since the hashed content would then differ from what the read saw.
-func (t *Touched) Fingerprint() ([]byte, bool) {
+func (t *Touched) Fingerprint() ([]byte, bool) { return t.fingerprint(false) }
+
+// FingerprintHost is Fingerprint for a host that reads off its own filesystem, as agni serve does
+// (agni issue 2045). It also fingerprints a name read off the host filesystem, by its absolute path.
+// Only a process that sees the same paths can check it, through CheckHostFingerprint. A restart sees
+// them, and so does a replica that mounts the same folders at the same paths. A relative host name is
+// not fingerprinted, since it depends on the working directory.
+func (t *Touched) FingerprintHost() ([]byte, bool) { return t.fingerprint(true) }
+
+func (t *Touched) fingerprint(host bool) ([]byte, bool) {
 	if t == nil {
 		return nil, false
 	}
@@ -44,7 +55,10 @@ func (t *Touched) Fingerprint() ([]byte, bool) {
 	}
 	fp := fingerprint{V: fingerprintVersion}
 	for n, v := range seen {
-		if v.fsys == nil || takeStamp(v.fsys, n) != v.s {
+		if v.fsys == nil && (!host || !filepath.IsAbs(n)) {
+			return nil, false
+		}
+		if takeStamp(v.fsys, n) != v.s {
 			return nil, false
 		}
 		e, ok := contentOf(v.fsys, n)
@@ -72,11 +86,42 @@ func CheckFingerprint(fsys fs.FS, fp []byte) (*Touched, bool) {
 	}
 	t := NewTouched()
 	for _, want := range f.Names {
+		if want.Host {
+			return nil, false
+		}
 		got, ok := contentOf(fsys, want.Name)
 		if !ok || got != want {
 			return nil, false
 		}
 		t.note(fsys, want.Name)
+	}
+	return t, true
+}
+
+// CheckHostFingerprint is CheckFingerprint for a fingerprint FingerprintHost wrote. A name read off
+// the host filesystem is checked there, and any other name in fsys. A nil fsys matches no name of an
+// FS, so a host that reads only off its own filesystem passes nil.
+func CheckHostFingerprint(fsys fs.FS, fp []byte) (*Touched, bool) {
+	var f fingerprint
+	if json.Unmarshal(fp, &f) != nil || f.V != fingerprintVersion || len(f.Names) == 0 {
+		return nil, false
+	}
+	t := NewTouched()
+	for _, want := range f.Names {
+		in := fsys
+		if want.Host {
+			if !filepath.IsAbs(want.Name) {
+				return nil, false
+			}
+			in = nil
+		} else if fsys == nil {
+			return nil, false
+		}
+		got, ok := contentOf(in, want.Name)
+		if !ok || got != want {
+			return nil, false
+		}
+		t.note(in, want.Name)
 	}
 	return t, true
 }
@@ -88,7 +133,9 @@ type fingerprint struct {
 
 // contentStamp is one name by content. Sum is the file's CRC-64, or a directory's entry-name hash.
 type contentStamp struct {
-	Name   string `json:"n"`
+	Name string `json:"n"`
+	// Host marks a name read off the host filesystem, which only FingerprintHost records.
+	Host   bool   `json:"o,omitempty"`
 	Exists bool   `json:"e,omitempty"`
 	Dir    bool   `json:"d,omitempty"`
 	Size   int64  `json:"s,omitempty"`
@@ -108,6 +155,9 @@ type ContentSummer interface {
 }
 
 func contentOf(fsys fs.FS, name string) (contentStamp, bool) {
+	if fsys == nil {
+		return hostContentOf(name)
+	}
 	fi, err := fs.Stat(fsys, name)
 	if err != nil {
 		return contentStamp{Name: name}, true
@@ -132,4 +182,27 @@ func contentOf(fsys fs.FS, name string) (contentStamp, bool) {
 		return contentStamp{}, false
 	}
 	return contentStamp{Name: name, Exists: true, Size: n, Sum: hex.EncodeToString(c.Sum(nil))}, true
+}
+
+// hostContentOf is contentOf for a name on the host filesystem.
+func hostContentOf(name string) (contentStamp, bool) {
+	fi, err := os.Stat(name)
+	if err != nil {
+		return contentStamp{Name: name, Host: true}, true
+	}
+	if fi.IsDir() {
+		h := dirNames(nil, name)
+		return contentStamp{Name: name, Host: true, Exists: true, Dir: true, Sum: hex.EncodeToString(h[:])}, true
+	}
+	f, err := os.Open(name) // #nosec G304 -- a name the host's own read opened, checked again by content
+	if err != nil {
+		return contentStamp{}, false
+	}
+	defer f.Close()
+	c := crc64.New(crcTable)
+	n, err := io.Copy(c, f)
+	if err != nil {
+		return contentStamp{}, false
+	}
+	return contentStamp{Name: name, Host: true, Exists: true, Size: n, Sum: hex.EncodeToString(c.Sum(nil))}, true
 }

@@ -58,4 +58,37 @@ public interface GetBoardLayersResponseOrBuilder extends
    */
   io.github.panyam.agni.v1.geom.PackedSheetOrBuilder getLayerSheetsOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * stack_data is the board's stack as its file reads, when the request asked for it and the file
+   * states a stack. Its bodies carry no part class, and its drills carry the board's own net names.
+   * A client puts GetBoardKeys' stack_keys back in it with the BoardStackKeys rules.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.BoardStackView stack_data = 3 [json_name = "stackData"];</code>
+   * @return Whether the stackData field is set.
+   */
+  boolean hasStackData();
+  /**
+   * <pre>
+   * stack_data is the board's stack as its file reads, when the request asked for it and the file
+   * states a stack. Its bodies carry no part class, and its drills carry the board's own net names.
+   * A client puts GetBoardKeys' stack_keys back in it with the BoardStackKeys rules.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.BoardStackView stack_data = 3 [json_name = "stackData"];</code>
+   * @return The stackData.
+   */
+  io.github.panyam.agni.v1.geom.BoardStackView getStackData();
+  /**
+   * <pre>
+   * stack_data is the board's stack as its file reads, when the request asked for it and the file
+   * states a stack. Its bodies carry no part class, and its drills carry the board's own net names.
+   * A client puts GetBoardKeys' stack_keys back in it with the BoardStackKeys rules.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.BoardStackView stack_data = 3 [json_name = "stackData"];</code>
+   */
+  io.github.panyam.agni.v1.geom.BoardStackViewOrBuilder getStackDataOrBuilder();
 }

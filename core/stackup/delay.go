@@ -67,3 +67,48 @@ func Delay(st *geom.Stackup, unitNm int64, layer string, widthNm int64) (ps floa
 	}
 	return 0, false
 }
+
+// Span is the distance in the stack's units from the middle of copper layer from to the middle of
+// copper layer to, which is a via barrel's length between them (agni issue 2061). It adds half of
+// each end layer's copper and every copper and dielectric row between them, as KiCad's
+// BOARD_STACKUP::GetLayerDistance does. The layers may come in either order, and a layer to itself
+// spans zero.
+//
+// ok is false when the stack does not name either layer as copper, or a row in the span has no
+// thickness, so a caller leaves the barrel blank rather than report a short one.
+func Span(st *geom.Stackup, from, to string) (span int64, ok bool) {
+	rows := st.GetLayers()
+	find := func(layer string) int {
+		for i, r := range rows {
+			if layer != "" && r.GetKind() == "copper" && (r.GetLayer() == layer || r.GetName() == layer) {
+				return i
+			}
+		}
+		return -1
+	}
+	a, b := find(from), find(to)
+	if a < 0 || b < 0 {
+		return 0, false
+	}
+	if a == b {
+		return 0, true
+	}
+	if a > b {
+		a, b = b, a
+	}
+	for i := a; i <= b; i++ {
+		r := rows[i]
+		if r.GetKind() != "copper" && r.GetKind() != "dielectric" {
+			continue
+		}
+		if r.Thickness == nil {
+			return 0, false
+		}
+		if i == a || i == b {
+			span += r.GetThickness() / 2
+		} else {
+			span += r.GetThickness()
+		}
+	}
+	return span, true
+}

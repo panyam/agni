@@ -609,7 +609,7 @@ private static final long serialVersionUID = 0L;
   private long drill_ = 0L;
   /**
    * <pre>
-   * drill is a pad's or a via's hole diameter, 0 for none.
+   * drill is a pad's or a via's hole diameter, 0 for none, or a slot's width.
    * </pre>
    *
    * <code>int64 drill = 19 [json_name = "drill"];</code>
@@ -817,6 +817,47 @@ private static final long serialVersionUID = 0L;
     return pour_ == null ? io.github.panyam.agni.v1.geom.CopperShape.getDefaultInstance() : pour_;
   }
 
+  public static final int DRILL_SLOT_FIELD_NUMBER = 25;
+  private io.github.panyam.agni.v1.geom.DrillSlot drillSlot_;
+  /**
+   * <pre>
+   * drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+   * is then the slot's width (agni 2068).
+   * </pre>
+   *
+   * <code>.agni.v1.geom.DrillSlot drill_slot = 25 [json_name = "drillSlot"];</code>
+   * @return Whether the drillSlot field is set.
+   */
+  @java.lang.Override
+  public boolean hasDrillSlot() {
+    return ((bitField0_ & 0x00000002) != 0);
+  }
+  /**
+   * <pre>
+   * drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+   * is then the slot's width (agni 2068).
+   * </pre>
+   *
+   * <code>.agni.v1.geom.DrillSlot drill_slot = 25 [json_name = "drillSlot"];</code>
+   * @return The drillSlot.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.DrillSlot getDrillSlot() {
+    return drillSlot_ == null ? io.github.panyam.agni.v1.geom.DrillSlot.getDefaultInstance() : drillSlot_;
+  }
+  /**
+   * <pre>
+   * drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+   * is then the slot's width (agni 2068).
+   * </pre>
+   *
+   * <code>.agni.v1.geom.DrillSlot drill_slot = 25 [json_name = "drillSlot"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.DrillSlotOrBuilder getDrillSlotOrBuilder() {
+    return drillSlot_ == null ? io.github.panyam.agni.v1.geom.DrillSlot.getDefaultInstance() : drillSlot_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -902,6 +943,9 @@ private static final long serialVersionUID = 0L;
     }
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(24, getPour());
+    }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      output.writeMessage(25, getDrillSlot());
     }
     getUnknownFields().writeTo(output);
   }
@@ -1001,6 +1045,10 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(24, getPour());
     }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(25, getDrillSlot());
+    }
     return size;
   }
   @java.lang.Override
@@ -1079,6 +1127,11 @@ private static final long serialVersionUID = 0L;
       if (!getPour()
           .equals(other.getPour())) return false;
     }
+    if (hasDrillSlot() != other.hasDrillSlot()) return false;
+    if (hasDrillSlot()) {
+      if (!getDrillSlot()
+          .equals(other.getDrillSlot())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -1155,6 +1208,10 @@ private static final long serialVersionUID = 0L;
     if (hasPour()) {
       hash = (37 * hash) + POUR_FIELD_NUMBER;
       hash = (53 * hash) + getPour().hashCode();
+    }
+    if (hasDrillSlot()) {
+      hash = (37 * hash) + DRILL_SLOT_FIELD_NUMBER;
+      hash = (53 * hash) + getDrillSlot().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -1296,6 +1353,7 @@ private static final long serialVersionUID = 0L;
               .alwaysUseFieldBuilders) {
         internalGetLandsFieldBuilder();
         internalGetPourFieldBuilder();
+        internalGetDrillSlotFieldBuilder();
       }
     }
     @java.lang.Override
@@ -1335,6 +1393,11 @@ private static final long serialVersionUID = 0L;
       if (pourBuilder_ != null) {
         pourBuilder_.dispose();
         pourBuilder_ = null;
+      }
+      drillSlot_ = null;
+      if (drillSlotBuilder_ != null) {
+        drillSlotBuilder_.dispose();
+        drillSlotBuilder_ = null;
       }
       return this;
     }
@@ -1454,6 +1517,12 @@ private static final long serialVersionUID = 0L;
             ? pour_
             : pourBuilder_.build();
         to_bitField0_ |= 0x00000001;
+      }
+      if (((from_bitField0_ & 0x01000000) != 0)) {
+        result.drillSlot_ = drillSlotBuilder_ == null
+            ? drillSlot_
+            : drillSlotBuilder_.build();
+        to_bitField0_ |= 0x00000002;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -1578,6 +1647,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasPour()) {
         mergePour(other.getPour());
+      }
+      if (other.hasDrillSlot()) {
+        mergeDrillSlot(other.getDrillSlot());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1733,6 +1805,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00800000;
               break;
             } // case 194
+            case 202: {
+              input.readMessage(
+                  internalGetDrillSlotFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x01000000;
+              break;
+            } // case 202
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2659,7 +2738,7 @@ private static final long serialVersionUID = 0L;
     private long drill_ ;
     /**
      * <pre>
-     * drill is a pad's or a via's hole diameter, 0 for none.
+     * drill is a pad's or a via's hole diameter, 0 for none, or a slot's width.
      * </pre>
      *
      * <code>int64 drill = 19 [json_name = "drill"];</code>
@@ -2671,7 +2750,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * drill is a pad's or a via's hole diameter, 0 for none.
+     * drill is a pad's or a via's hole diameter, 0 for none, or a slot's width.
      * </pre>
      *
      * <code>int64 drill = 19 [json_name = "drill"];</code>
@@ -2687,7 +2766,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * drill is a pad's or a via's hole diameter, 0 for none.
+     * drill is a pad's or a via's hole diameter, 0 for none, or a slot's width.
      * </pre>
      *
      * <code>int64 drill = 19 [json_name = "drill"];</code>
@@ -3365,6 +3444,170 @@ private static final long serialVersionUID = 0L;
         pour_ = null;
       }
       return pourBuilder_;
+    }
+
+    private io.github.panyam.agni.v1.geom.DrillSlot drillSlot_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.geom.DrillSlot, io.github.panyam.agni.v1.geom.DrillSlot.Builder, io.github.panyam.agni.v1.geom.DrillSlotOrBuilder> drillSlotBuilder_;
+    /**
+     * <pre>
+     * drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+     * is then the slot's width (agni 2068).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.DrillSlot drill_slot = 25 [json_name = "drillSlot"];</code>
+     * @return Whether the drillSlot field is set.
+     */
+    public boolean hasDrillSlot() {
+      return ((bitField0_ & 0x01000000) != 0);
+    }
+    /**
+     * <pre>
+     * drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+     * is then the slot's width (agni 2068).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.DrillSlot drill_slot = 25 [json_name = "drillSlot"];</code>
+     * @return The drillSlot.
+     */
+    public io.github.panyam.agni.v1.geom.DrillSlot getDrillSlot() {
+      if (drillSlotBuilder_ == null) {
+        return drillSlot_ == null ? io.github.panyam.agni.v1.geom.DrillSlot.getDefaultInstance() : drillSlot_;
+      } else {
+        return drillSlotBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+     * is then the slot's width (agni 2068).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.DrillSlot drill_slot = 25 [json_name = "drillSlot"];</code>
+     */
+    public Builder setDrillSlot(io.github.panyam.agni.v1.geom.DrillSlot value) {
+      if (drillSlotBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        drillSlot_ = value;
+      } else {
+        drillSlotBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x01000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+     * is then the slot's width (agni 2068).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.DrillSlot drill_slot = 25 [json_name = "drillSlot"];</code>
+     */
+    public Builder setDrillSlot(
+        io.github.panyam.agni.v1.geom.DrillSlot.Builder builderForValue) {
+      if (drillSlotBuilder_ == null) {
+        drillSlot_ = builderForValue.build();
+      } else {
+        drillSlotBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x01000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+     * is then the slot's width (agni 2068).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.DrillSlot drill_slot = 25 [json_name = "drillSlot"];</code>
+     */
+    public Builder mergeDrillSlot(io.github.panyam.agni.v1.geom.DrillSlot value) {
+      if (drillSlotBuilder_ == null) {
+        if (((bitField0_ & 0x01000000) != 0) &&
+          drillSlot_ != null &&
+          drillSlot_ != io.github.panyam.agni.v1.geom.DrillSlot.getDefaultInstance()) {
+          getDrillSlotBuilder().mergeFrom(value);
+        } else {
+          drillSlot_ = value;
+        }
+      } else {
+        drillSlotBuilder_.mergeFrom(value);
+      }
+      if (drillSlot_ != null) {
+        bitField0_ |= 0x01000000;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+     * is then the slot's width (agni 2068).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.DrillSlot drill_slot = 25 [json_name = "drillSlot"];</code>
+     */
+    public Builder clearDrillSlot() {
+      bitField0_ = (bitField0_ & ~0x01000000);
+      drillSlot_ = null;
+      if (drillSlotBuilder_ != null) {
+        drillSlotBuilder_.dispose();
+        drillSlotBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+     * is then the slot's width (agni 2068).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.DrillSlot drill_slot = 25 [json_name = "drillSlot"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.DrillSlot.Builder getDrillSlotBuilder() {
+      bitField0_ |= 0x01000000;
+      onChanged();
+      return internalGetDrillSlotFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+     * is then the slot's width (agni 2068).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.DrillSlot drill_slot = 25 [json_name = "drillSlot"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.DrillSlotOrBuilder getDrillSlotOrBuilder() {
+      if (drillSlotBuilder_ != null) {
+        return drillSlotBuilder_.getMessageOrBuilder();
+      } else {
+        return drillSlot_ == null ?
+            io.github.panyam.agni.v1.geom.DrillSlot.getDefaultInstance() : drillSlot_;
+      }
+    }
+    /**
+     * <pre>
+     * drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
+     * is then the slot's width (agni 2068).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.DrillSlot drill_slot = 25 [json_name = "drillSlot"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.geom.DrillSlot, io.github.panyam.agni.v1.geom.DrillSlot.Builder, io.github.panyam.agni.v1.geom.DrillSlotOrBuilder> 
+        internalGetDrillSlotFieldBuilder() {
+      if (drillSlotBuilder_ == null) {
+        drillSlotBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.geom.DrillSlot, io.github.panyam.agni.v1.geom.DrillSlot.Builder, io.github.panyam.agni.v1.geom.DrillSlotOrBuilder>(
+                getDrillSlot(),
+                getParentForChildren(),
+                isClean());
+        drillSlot_ = null;
+      }
+      return drillSlotBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.geom.BoardFeature)

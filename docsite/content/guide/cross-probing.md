@@ -120,13 +120,25 @@ works, such as `*USBC4_D*`, where `*` matches any run of characters and `?` one,
 the box empty, Measure takes the selected net. Name a net in **against**, and each row gives its
 skew against that net (agni issue 2028).
 
+With a net selected, **with its pair** under **lengths** in Properties opens the table on that net
+and its differential partner, with the selected net in **against** (agni issue 2061). The server
+finds the partner. A pair the design declares comes first, then the naming convention's suffixes,
+such as `_P` and `_N`. The nets box then names both nets, and a net with no partner says so under
+the table.
+
 Each row gives the net's length along its copper, from pad centre to pad centre, its vias, and its
 length on each copper layer. On Jetson, `/USB Hub/USBC4_D+` reads 40.768 mm with 5 vias, and D-
 reads 4.371 mm shorter. A net continues through a series resistor, capacitor, inductor, ferrite or
 net tie, and `chain` lists the nets it runs through. `chain_length_mm` and `chain_vias` add them up.
 So a PCIe lane reads its length on both sides of its AC-coupling capacitor. A chain stops at a
 ground, a supply, or a net where a third part joins, since the table cannot say which branch the
-signal takes.
+signal takes. A part classed as a test point does not stop it, so a probe pad between a series
+resistor and a capacitor leaves one chain.
+
+`barrel_mm` adds the barrels of the net's vias, and `chain_barrel_mm` those along its chain. A
+barrel runs from the middle of the via's from-layer copper to the middle of its to-layer copper,
+through the stack's thicknesses. The length columns leave the barrels out, so they match KiCad's
+length tuner. A barrel cell is blank when the stack lacks a thickness in a via's span.
 
 `delay_ps` estimates the chain's propagation delay from the board's stack. A layer between two
 dielectrics uses their mean εr, and an outer layer uses the usual microstrip estimate from the

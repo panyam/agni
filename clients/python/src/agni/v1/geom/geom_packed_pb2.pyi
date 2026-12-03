@@ -282,6 +282,28 @@ class BoardStackView(_message.Message):
     total_mm: float
     def __init__(self, rows: _Optional[_Iterable[_Union[BoardStackRow, _Mapping]]] = ..., summary: _Optional[str] = ..., disagrees: _Optional[bool] = ..., drills: _Optional[_Iterable[_Union[BoardDrillSpan, _Mapping]]] = ..., outline_tris: _Optional[_Iterable[float]] = ..., units_per_mm: _Optional[float] = ..., bodies: _Optional[_Iterable[_Union[BoardPartBody, _Mapping]]] = ..., body_color: _Optional[str] = ..., default_body_color: _Optional[str] = ..., board_look: _Optional[_Union[BoardLook, _Mapping]] = ..., total_mm: _Optional[float] = ...) -> None: ...
 
+class BoardStackKeys(_message.Message):
+    __slots__ = ("bodies", "drills")
+    BODIES_FIELD_NUMBER: _ClassVar[int]
+    DRILLS_FIELD_NUMBER: _ClassVar[int]
+    bodies: _containers.RepeatedCompositeFieldContainer[BoardBodyKey]
+    drills: _containers.RepeatedCompositeFieldContainer[BoardDrillNets]
+    def __init__(self, bodies: _Optional[_Iterable[_Union[BoardBodyKey, _Mapping]]] = ..., drills: _Optional[_Iterable[_Union[BoardDrillNets, _Mapping]]] = ...) -> None: ...
+
+class BoardBodyKey(_message.Message):
+    __slots__ = ("part_class", "color")
+    PART_CLASS_FIELD_NUMBER: _ClassVar[int]
+    COLOR_FIELD_NUMBER: _ClassVar[int]
+    part_class: str
+    color: str
+    def __init__(self, part_class: _Optional[str] = ..., color: _Optional[str] = ...) -> None: ...
+
+class BoardDrillNets(_message.Message):
+    __slots__ = ("net",)
+    NET_FIELD_NUMBER: _ClassVar[int]
+    net: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, net: _Optional[_Iterable[str]] = ...) -> None: ...
+
 class BoardLook(_message.Message):
     __slots__ = ("mask", "mask_over_copper", "pad_finish", "silk")
     MASK_FIELD_NUMBER: _ClassVar[int]
@@ -373,7 +395,7 @@ class BoardStackRow(_message.Message):
     def __init__(self, name: _Optional[str] = ..., kind: _Optional[str] = ..., layer: _Optional[str] = ..., thickness: _Optional[str] = ..., thickness_mm: _Optional[float] = ..., material: _Optional[str] = ..., color: _Optional[str] = ..., top_mm: _Optional[float] = ..., bottom_mm: _Optional[float] = ..., thickness_defaulted: _Optional[bool] = ..., supplied: _Optional[_Iterable[str]] = ..., epsilon_r: _Optional[float] = ..., loss_tangent: _Optional[float] = ...) -> None: ...
 
 class BoardFeature(_message.Message):
-    __slots__ = ("kind", "layer", "net", "ref_des", "pin", "ax", "ay", "bx", "by", "cx", "cy", "width", "radius", "length", "size_x", "size_y", "rotation_deg", "shape", "drill", "lands", "from_layer", "to_layer", "area", "pour")
+    __slots__ = ("kind", "layer", "net", "ref_des", "pin", "ax", "ay", "bx", "by", "cx", "cy", "width", "radius", "length", "size_x", "size_y", "rotation_deg", "shape", "drill", "lands", "from_layer", "to_layer", "area", "pour", "drill_slot")
     class Kind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
         __slots__ = ()
         KIND_UNSPECIFIED: _ClassVar[BoardFeature.Kind]
@@ -412,6 +434,7 @@ class BoardFeature(_message.Message):
     TO_LAYER_FIELD_NUMBER: _ClassVar[int]
     AREA_FIELD_NUMBER: _ClassVar[int]
     POUR_FIELD_NUMBER: _ClassVar[int]
+    DRILL_SLOT_FIELD_NUMBER: _ClassVar[int]
     kind: BoardFeature.Kind
     layer: str
     net: str
@@ -436,7 +459,8 @@ class BoardFeature(_message.Message):
     to_layer: str
     area: float
     pour: _geom_board_pb2.CopperShape
-    def __init__(self, kind: _Optional[_Union[BoardFeature.Kind, str]] = ..., layer: _Optional[str] = ..., net: _Optional[str] = ..., ref_des: _Optional[str] = ..., pin: _Optional[str] = ..., ax: _Optional[int] = ..., ay: _Optional[int] = ..., bx: _Optional[int] = ..., by: _Optional[int] = ..., cx: _Optional[int] = ..., cy: _Optional[int] = ..., width: _Optional[int] = ..., radius: _Optional[float] = ..., length: _Optional[float] = ..., size_x: _Optional[int] = ..., size_y: _Optional[int] = ..., rotation_deg: _Optional[float] = ..., shape: _Optional[str] = ..., drill: _Optional[int] = ..., lands: _Optional[_Iterable[_Union[ViaLand, _Mapping]]] = ..., from_layer: _Optional[str] = ..., to_layer: _Optional[str] = ..., area: _Optional[float] = ..., pour: _Optional[_Union[_geom_board_pb2.CopperShape, _Mapping]] = ...) -> None: ...
+    drill_slot: _geom_board_pb2.DrillSlot
+    def __init__(self, kind: _Optional[_Union[BoardFeature.Kind, str]] = ..., layer: _Optional[str] = ..., net: _Optional[str] = ..., ref_des: _Optional[str] = ..., pin: _Optional[str] = ..., ax: _Optional[int] = ..., ay: _Optional[int] = ..., bx: _Optional[int] = ..., by: _Optional[int] = ..., cx: _Optional[int] = ..., cy: _Optional[int] = ..., width: _Optional[int] = ..., radius: _Optional[float] = ..., length: _Optional[float] = ..., size_x: _Optional[int] = ..., size_y: _Optional[int] = ..., rotation_deg: _Optional[float] = ..., shape: _Optional[str] = ..., drill: _Optional[int] = ..., lands: _Optional[_Iterable[_Union[ViaLand, _Mapping]]] = ..., from_layer: _Optional[str] = ..., to_layer: _Optional[str] = ..., area: _Optional[float] = ..., pour: _Optional[_Union[_geom_board_pb2.CopperShape, _Mapping]] = ..., drill_slot: _Optional[_Union[_geom_board_pb2.DrillSlot, _Mapping]] = ...) -> None: ...
 
 class ViaLand(_message.Message):
     __slots__ = ("layer", "size")

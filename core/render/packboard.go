@@ -331,7 +331,7 @@ func packBoard(b *geom.BoardGeometry, want map[string]bool, opts []Option) []*ge
 			}
 			if v.GetDrill() > 0 {
 				one(through, groupBoardHole, func(add func(kind, group uint8, ref, net, pin string, pts [][2]int64)) {
-					add(primTriangles, groupBoardHole, "", "", "", diskPts(v.GetAt().X, v.GetAt().Y, float64(v.GetDrill())/2))
+					add(primTriangles, groupBoardHole, "", "", "", holePts(v.GetAt().X, v.GetAt().Y, v.GetDrill(), v.GetDrillSlot(), v.GetDrillSlot().GetRotationDeg()))
 				})
 			}
 		}
@@ -346,7 +346,7 @@ func packBoard(b *geom.BoardGeometry, want map[string]bool, opts []Option) []*ge
 			if pad.GetDrill() > 0 {
 				one(through, groupBoardHole, func(add func(kind, group uint8, ref, net, pin string, pts [][2]int64)) {
 					wx, wy := padWorld(pl, pad)
-					add(primTriangles, groupBoardHole, "", "", "", diskPts(wx, wy, float64(pad.GetDrill())/2))
+					add(primTriangles, groupBoardHole, "", "", "", holePts(wx, wy, pad.GetDrill(), pad.GetDrillSlot(), geomath.SlotAngle(pl, pad)))
 				})
 			}
 		}
@@ -635,6 +635,21 @@ func diskPts(cx, cy int64, r float64) [][2]int64 {
 			[2]int64{cx + int64(r*math.Cos(a1)), cy + int64(r*math.Sin(a1))})
 	}
 	return pts
+}
+
+// holePts is a drill hole as triangles: a disk of the drill's diameter, or for a slot a stadium of
+// that width, its length long and running at deg degrees CCW on the board (agni 2068). The stadium
+// is a disk at each end and the quad between them.
+func holePts(cx, cy, drill int64, slot *geom.DrillSlot, deg float64) [][2]int64 {
+	if slot.GetLength() <= drill {
+		return diskPts(cx, cy, float64(drill)/2)
+	}
+	ax, ay, bx, by := geomath.SlotEnds(float64(cx), float64(cy), drill, slot.GetLength(), deg)
+	a := [2]int64{int64(math.Round(ax)), int64(math.Round(ay))}
+	b := [2]int64{int64(math.Round(bx)), int64(math.Round(by))}
+	pts := quadPts(a[0], a[1], b[0], b[1], drill)
+	pts = append(pts, diskPts(a[0], a[1], float64(drill)/2)...)
+	return append(pts, diskPts(b[0], b[1], float64(drill)/2)...)
 }
 
 // padQuadPts is a rect, roundrect or oval pad's extent as two triangles, turned deg degrees CCW on

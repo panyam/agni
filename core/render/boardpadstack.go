@@ -1,6 +1,7 @@
 package render
 
 import (
+	"fmt"
 	"math"
 	"strings"
 
@@ -118,7 +119,48 @@ func landAt(pl *geom.ComponentPlacement, pad *geom.Pad, sh *geom.PadShape) (cx, 
 }
 
 // drawBarrel draws a plated hole's barrel, a ring at the drill's edge around a page-coloured hole.
-func drawBarrel(c *svg.Canvas, cx, cy, drillPx float64, style Style, keys ...svg.Attr) {
-	c.El("circle", append([]svg.Attr{svg.F3("cx", cx), svg.F3("cy", cy), svg.F3("r", math.Max(drillPx/2, strokePx/2)),
-		svg.A("fill", style.Page), svg.A("stroke", style.Via), svg.F("stroke-width", strokePx)}, keys...)...)
+func drawBarrel(c *svg.Canvas, h svgHole, style Style, keys ...svg.Attr) {
+	drawHole(c, h, append([]svg.Attr{svg.A("fill", style.Page), svg.A("stroke", style.Via), svg.F("stroke-width", strokePx)}, keys...)...)
+}
+
+// svgHole is a drill hole in sheet pixels. (cx, cy) is its centre and w its drill. A slot also has
+// its length l and its axis deg, in degrees CCW on the board (agni 2068). A round hole has l 0.
+type svgHole struct {
+	cx, cy, w, l, deg float64
+}
+
+// viaHole is a via's hole in the sheet's frame. A via's slot turns in the board's frame.
+func viaHole(v *geom.Via, fr sheetFrame) svgHole {
+	h := svgHole{cx: fr.tx(v.GetAt().GetX()), cy: fr.ty(v.GetAt().GetY()), w: float64(v.GetDrill()) * fr.scale}
+	if sl := v.GetDrillSlot(); sl != nil {
+		h.l, h.deg = float64(sl.GetLength())*fr.scale, sl.GetRotationDeg()
+	}
+	return h
+}
+
+// padHole is a pad's hole in the sheet's frame. A pad's slot turns with the pad (geomath.SlotAngle).
+func padHole(pl *geom.ComponentPlacement, pad *geom.Pad, fr sheetFrame) svgHole {
+	wx, wy := padWorld(pl, pad)
+	h := svgHole{cx: fr.tx(wx), cy: fr.ty(wy), w: float64(pad.GetDrill()) * fr.scale}
+	if sl := pad.GetDrillSlot(); sl != nil {
+		h.l, h.deg = float64(sl.GetLength())*fr.scale, geomath.SlotAngle(pl, pad)
+	}
+	return h
+}
+
+// drawHole draws a hole with the caller's paint. A round hole is a circle. A slot is a rectangle as
+// long as the slot, with ends rounded to half its width, turned to its axis. The angle is negated
+// for the Y flip, as drawShapeAt does. Its geometry is written to a thousandth of a pixel, so the
+// measuring tool snaps to it (agni issue 133).
+func drawHole(c *svg.Canvas, h svgHole, attrs ...svg.Attr) {
+	r := math.Max(h.w/2, strokePx/2)
+	if h.l <= 2*r {
+		c.El("circle", append([]svg.Attr{svg.F3("cx", h.cx), svg.F3("cy", h.cy), svg.F3("r", r)}, attrs...)...)
+		return
+	}
+	at := []svg.Attr{svg.F3("x", h.cx-h.l/2), svg.F3("y", h.cy-r), svg.F3("width", h.l), svg.F3("height", 2*r), svg.F3("rx", r)}
+	if h.deg != 0 {
+		at = append(at, svg.A("transform", fmt.Sprintf("rotate(%.3f %.3f %.3f)", -h.deg, h.cx, h.cy)))
+	}
+	c.El("rect", append(at, attrs...)...)
 }

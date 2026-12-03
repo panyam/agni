@@ -578,7 +578,9 @@ Measure each net `--net` names along its copper, from pad centre to pad centre, 
 length on each layer and a delay estimate from the board's stack (agni issue 2028). A pattern
 matches whole names without case, `*` any run and `?` one character. A net continues through one
 series resistor, capacitor, inductor, ferrite or net tie at a time, and the chain columns add up the
-nets it runs through. A chain stops at a ground, a supply, or a net a third part joins. The Tables
+nets it runs through. A chain stops at a ground, a supply, or a net a third part joins, unless that
+part is classed as a test point. The barrel columns add each via's span through the board's stack,
+and the length columns leave them out, as KiCad's length tuner does (agni issue 2061). The Tables
 panel's **Lengths** source shows the same table, as [Cross-probing](../cross-probing/#measure-a-nets-length)
 describes, and `board.length` and `board.via_count` answer the same numbers in a query.
 
@@ -587,10 +589,14 @@ agni lengths examples/cross-probe-project/boards/jetson-cut --net '*UART3_DEBUG*
 ```
 
 ```text
-NET                            LENGTH     VIAS  THROUGH  CHAIN LENGTH  CHAIN VIAS  SKEW  DELAY     LAYERS
-/USB Debug, PD/UART3_DEBUG.RX  33.776 mm  2     R124     35.203 mm     3                 236.5 ps  F.Cu 0.556 mm, In2.Cu 20.672 mm, In7.Cu 12.549 mm
-/USB Debug, PD/UART3_DEBUG.TX  34.734 mm  2     R123     38.963 mm     3                 258.3 ps  F.Cu 1.253 mm, In2.Cu 21.341 mm, In7.Cu 12.140 mm
+NET                            LENGTH     VIAS  BARREL    THROUGH  CHAIN LENGTH  CHAIN VIAS  CHAIN BARREL  SKEW  DELAY     LAYERS
+/USB Debug, PD/UART3_DEBUG.RX  33.776 mm  2     3.312 mm  R124     35.203 mm     3           4.968 mm            236.5 ps  F.Cu 0.556 mm, In2.Cu 20.672 mm, In7.Cu 12.549 mm
+/USB Debug, PD/UART3_DEBUG.TX  34.734 mm  2     3.312 mm  R123     38.963 mm     3           4.968 mm            258.3 ps  F.Cu 1.253 mm, In2.Cu 21.341 mm, In7.Cu 12.140 mm
 ```
+
+Each via's barrel runs from the middle of its from-layer's copper to the middle of its to-layer's
+copper. Here each through via spans 1.656 mm. A barrel reads `unknown` when the stack lacks a
+thickness in a via's span, and the csv cell is then empty.
 
 A pattern that names no net is listed after the table. A run that measures no net, or a design with
 no board, exits non-zero.
@@ -599,6 +605,7 @@ no board, exits non-zero.
 |---|---|
 | `--net <pattern>` | a net name or pattern to measure; repeat it for more |
 | `--ref <net>` | the net each row's skew is measured against, compared without case when no name matches exactly |
+| `--pair` | also measure each named net's differential-pair partner, from a declared pair or the `_P`/`_N` style suffixes, and list a net that has none |
 | `--format <fmt>` | `text` (default), `json`, the `MeasureNetLengths` rpc's response in protojson, or `csv`, the `lengths` table that `Tabulate` projects |
 | `--order-by <cols>` | with `--format csv`, sort by these columns, a leading `-` for descending |
 | `-o <file>` | write to a file rather than stdout |

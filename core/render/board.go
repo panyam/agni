@@ -143,11 +143,15 @@ func BoardSVG(b *geom.BoardGeometry, opts ...Option) string {
 			keys := pk.net(nc.GetNet())
 			if stacks.of(v.GetPadstack()) != nil {
 				// The lands are on their layers, so the through copper is the plated barrel alone.
-				drawBarrel(c, cx, cy, float64(v.GetDrill())*scale, style, keys...)
+				drawBarrel(c, viaHole(v, fr), style, keys...)
 				continue
 			}
 			c.El("circle", append([]svg.Attr{svg.F("cx", cx), svg.F("cy", cy), svg.F("r", math.Max(float64(v.GetSize())*scale/2, strokePx)),
 				svg.A("fill", style.Via)}, keys...)...)
+			if v.GetDrillSlot() != nil {
+				drawHole(c, viaHole(v, fr), append([]svg.Attr{svg.A("fill", style.Page)}, keys...)...)
+				continue
+			}
 			c.El("circle", append([]svg.Attr{svg.F("cx", cx), svg.F("cy", cy), svg.F("r", math.Max(float64(v.GetDrill())*scale/2, strokePx/2)),
 				svg.A("fill", style.Page)}, keys...)...)
 		}
@@ -156,8 +160,7 @@ func BoardSVG(b *geom.BoardGeometry, opts ...Option) string {
 		for _, pad := range pl.GetPads() {
 			if stacks.of(pad.GetPadstack()) != nil {
 				if pad.GetDrill() > 0 {
-					wx, wy := padWorld(pl, pad)
-					drawBarrel(c, tx(wx), ty(wy), float64(pad.GetDrill())*scale, style, pk.pad(pl, pad)...)
+					drawBarrel(c, padHole(pl, pad, fr), style, pk.pad(pl, pad)...)
 				}
 				continue
 			}
@@ -548,12 +551,9 @@ func padWorld(pl *geom.ComponentPlacement, pad *geom.Pad) (int64, int64) {
 func drawPad(c *svg.Canvas, pl *geom.ComponentPlacement, pad *geom.Pad, fr sheetFrame, color string, style Style, keys ...svg.Attr) {
 	drawPadWith(c, pl, pad, fr, append([]svg.Attr{svg.A("fill", color)}, keys...)...)
 	if pad.GetDrill() > 0 {
-		wx, wy := padWorld(pl, pad)
-		cx, cy := fr.tx(wx), fr.ty(wy)
 		// The hole carries the pad's keys, so the measuring tool can snap to it. It is written as
 		// finely as the land (agni issue 133).
-		c.El("circle", append([]svg.Attr{svg.F3("cx", cx), svg.F3("cy", cy), svg.F3("r", math.Max(float64(pad.GetDrill())*fr.scale/2, strokePx/2)),
-			svg.A("fill", style.Page)}, keys...)...)
+		drawHole(c, padHole(pl, pad, fr), append([]svg.Attr{svg.A("fill", style.Page)}, keys...)...)
 	}
 }
 

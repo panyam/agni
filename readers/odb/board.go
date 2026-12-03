@@ -27,6 +27,8 @@ import (
 //   - Routed copper, as lines and arcs, grouped by the net eda/data assigns each feature. An arc
 //     keeps its curve as a mid point (agni 1358); a full circle becomes two half arcs.
 //   - Vias, each a drill hit and its copper lands.
+//   - An oval drill symbol as a slot, its width in drill and its length and angle in drill_slot
+//     (agni 2068). A slot with no copper is a pad of the slot's own shape.
 //   - Each pin's and via's lands on every copper layer, as padstacks (agni 1356). ODB++ names no
 //     padstack, so one is a set of lands, and a land the job leaves out, as Allegro leaves out a
 //     pad nothing on its layer joins, is not in it.
@@ -65,7 +67,7 @@ type boardBuilder struct {
 	byUpper  map[string]matrixLayer
 	features map[string]*featuresFile // upper-cased matrix name -> parsed features
 	featNet  map[string]map[int]netRef
-	drills   map[[2]int64]int64          // drill hits by micron position, built by drillAt
+	drills   map[[2]int64]drillHit       // drill hits by micron position, built by drillAt
 	pads     map[string]map[[2]int64]int // copper pads by layer and micron position, built by padAt
 	users    map[string]symbolShape
 	g        *geom.BoardGeometry
@@ -332,6 +334,11 @@ func (b *boardBuilder) placements() error {
 				// A feature's angle is the pad's on the board, and the contract keeps it in the
 				// footprint's frame (agni 1407).
 				pad.RotationDeg = geomath.PadLocalAngle(pl, pad.RotationDeg)
+				// A slot's angle is read on the board too, and the contract keeps it in the pad's
+				// own frame (agni 2068).
+				if sl := pad.GetDrillSlot(); sl != nil {
+					sl.RotationDeg = normDeg(geomath.PadLocalAngle(pl, sl.RotationDeg) - pad.RotationDeg)
+				}
 				pad.Padstack = b.stackEntry(lands)
 				switch {
 				case through:
@@ -386,7 +393,7 @@ func (b *boardBuilder) padShape(pad *geom.Pad, fids []fid, sideLayer string, at 
 		}
 		switch {
 		case ml.typ == "DRILL" || f.typ == 'H':
-			pad.Drill = b.symbol(ff, feat.sym).hole()
+			pad.Drill, pad.DrillSlot = b.symbol(ff, feat.sym).drill(feat.rot)
 			*through = true
 		case ml.isCopper() && feat.kind == featPad:
 			if best == nil || b.names[upper] == sideLayer {
@@ -428,8 +435,8 @@ func (b *boardBuilder) padShape(pad *geom.Pad, fids []fid, sideLayer string, at 
 		if err != nil {
 			return nil, err
 		}
-		if d > 0 {
-			pad.Drill, *through = d, true
+		if d.d > 0 {
+			pad.Drill, pad.DrillSlot, *through = d.d, d.slot(), true
 		}
 	}
 	switch {
@@ -442,6 +449,12 @@ func (b *boardBuilder) padShape(pad *geom.Pad, fids []fid, sideLayer string, at 
 		w, h := islandsExtent(surface.islands)
 		pad.Shape = "custom"
 		pad.Size = &geom.Point{X: w, Y: h}
+	case pad.Drill > 0 && pad.DrillSlot != nil:
+		// A slot with no copper is a non-plated slot. The pad is the slot's own stadium, turned to
+		// the slot's angle on the board, which placements turns into each frame.
+		pad.Shape = "oval"
+		pad.Size = &geom.Point{X: pad.DrillSlot.Length, Y: pad.Drill}
+		pad.RotationDeg = pad.DrillSlot.RotationDeg
 	case pad.Drill > 0:
 		// A hole with no copper is a non-plated hole.
 		pad.Shape = "circle"
@@ -450,23 +463,40 @@ func (b *boardBuilder) padShape(pad *geom.Pad, fids []fid, sideLayer string, at 
 	return others, nil
 }
 
-// drillAt returns the size of the drill hit on any drill layer at p, to the micron, or 0 when there
-// is none. It builds the index on the first call.
-func (b *boardBuilder) drillAt(p pt) (int64, error) {
+// drillHit is a drill hit's hole: its diameter, a slot's width, and for a slot its length and its
+// angle on the board.
+type drillHit struct {
+	d, length int64
+	deg       float64
+}
+
+// slot returns a new DrillSlot for a slotted hit, or nil for a round one. Each pad gets its own,
+// since placements turns it into the pad's frame.
+func (h drillHit) slot() *geom.DrillSlot {
+	if h.length == 0 {
+		return nil
+	}
+	return &geom.DrillSlot{Length: h.length, RotationDeg: h.deg}
+}
+
+// drillAt returns the drill hit on any drill layer at p, to the micron, or a zero hit when there is
+// none. It builds the index on the first call.
+func (b *boardBuilder) drillAt(p pt) (drillHit, error) {
 	if b.drills == nil {
-		b.drills = map[[2]int64]int64{}
+		b.drills = map[[2]int64]drillHit{}
 		for _, l := range b.p.matrix.layers {
 			if l.typ != "DRILL" {
 				continue
 			}
 			ff, err := b.layerFeatures(strings.ToUpper(l.name))
 			if err != nil {
-				return 0, err
+				return drillHit{}, err
 			}
 			for i := range ff.features {
 				f := &ff.features[i]
 				if f.kind == featPad {
-					b.drills[micron(f.a)] = b.symbol(ff, f.sym).hole()
+					d, sl := b.symbol(ff, f.sym).drill(f.rot)
+					b.drills[micron(f.a)] = drillHit{d: d, length: sl.GetLength(), deg: sl.GetRotationDeg()}
 				}
 			}
 		}
@@ -479,7 +509,7 @@ func (b *boardBuilder) drillAt(p pt) (int64, error) {
 			}
 		}
 	}
-	return 0, nil
+	return drillHit{}, nil
 }
 
 // padAt returns the copper pad feature at p, to the micron, or nil when there is none. It looks on
@@ -751,7 +781,10 @@ func (b *boardBuilder) vias(get func(string) *geom.NetCopper) error {
 						claimed[upper] = map[int]bool{}
 					}
 					claimed[upper][f.feat] = true
-					v.At, v.Drill, have = gp(feat.a), w, true
+					// A via's hole is its width, as a pad's is. width() would give an oval's
+					// long side (agni 2068).
+					v.Drill, v.DrillSlot = b.symbol(ff, feat.sym).drill(feat.rot)
+					v.At, have = gp(feat.a), true
 					v.LayerFrom = b.names[strings.ToUpper(ml.startName)]
 					v.LayerTo = b.names[strings.ToUpper(ml.endName)]
 				case ml.isCopper() && feat.kind == featPad:
@@ -794,9 +827,10 @@ func (b *boardBuilder) unclaimedVias(get func(string) *geom.NetCopper, claimed m
 				continue
 			}
 			v := &geom.Via{
-				At: gp(f.a), Drill: b.symbol(ff, f.sym).width(),
+				At:        gp(f.a),
 				LayerFrom: b.names[strings.ToUpper(l.startName)], LayerTo: b.names[strings.ToUpper(l.endName)],
 			}
+			v.Drill, v.DrillSlot = b.symbol(ff, f.sym).drill(f.rot)
 			if v.LayerFrom == "" {
 				v.LayerFrom, v.LayerTo = "F.Cu", "B.Cu"
 			}

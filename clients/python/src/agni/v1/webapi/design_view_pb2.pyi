@@ -174,18 +174,22 @@ class GetBoardCatalogResponse(_message.Message):
     def __init__(self, board_layers: _Optional[_Iterable[_Union[_geom_packed_pb2.BoardLayerRow, _Mapping]]] = ..., geometry_key: _Optional[str] = ..., keys_key: _Optional[str] = ..., layer_stats: _Optional[_Mapping[str, _geom_packed_pb2.PayloadStats]] = ...) -> None: ...
 
 class GetBoardLayersRequest(_message.Message):
-    __slots__ = ("geometry_key", "layers")
+    __slots__ = ("geometry_key", "layers", "stack_data")
     GEOMETRY_KEY_FIELD_NUMBER: _ClassVar[int]
     LAYERS_FIELD_NUMBER: _ClassVar[int]
+    STACK_DATA_FIELD_NUMBER: _ClassVar[int]
     geometry_key: str
     layers: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, geometry_key: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ...) -> None: ...
+    stack_data: bool
+    def __init__(self, geometry_key: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ..., stack_data: _Optional[bool] = ...) -> None: ...
 
 class GetBoardLayersResponse(_message.Message):
-    __slots__ = ("layer_sheets",)
+    __slots__ = ("layer_sheets", "stack_data")
     LAYER_SHEETS_FIELD_NUMBER: _ClassVar[int]
+    STACK_DATA_FIELD_NUMBER: _ClassVar[int]
     layer_sheets: _containers.RepeatedCompositeFieldContainer[_geom_packed_pb2.PackedSheet]
-    def __init__(self, layer_sheets: _Optional[_Iterable[_Union[_geom_packed_pb2.PackedSheet, _Mapping]]] = ...) -> None: ...
+    stack_data: _geom_packed_pb2.BoardStackView
+    def __init__(self, layer_sheets: _Optional[_Iterable[_Union[_geom_packed_pb2.PackedSheet, _Mapping]]] = ..., stack_data: _Optional[_Union[_geom_packed_pb2.BoardStackView, _Mapping]] = ...) -> None: ...
 
 class GetBoardKeysRequest(_message.Message):
     __slots__ = ("keys_key", "layers", "stack")
@@ -198,12 +202,14 @@ class GetBoardKeysRequest(_message.Message):
     def __init__(self, keys_key: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ..., stack: _Optional[bool] = ...) -> None: ...
 
 class GetBoardKeysResponse(_message.Message):
-    __slots__ = ("layer_keys", "board_stack")
+    __slots__ = ("layer_keys", "board_stack", "stack_keys")
     LAYER_KEYS_FIELD_NUMBER: _ClassVar[int]
     BOARD_STACK_FIELD_NUMBER: _ClassVar[int]
+    STACK_KEYS_FIELD_NUMBER: _ClassVar[int]
     layer_keys: _containers.RepeatedCompositeFieldContainer[LayerKeys]
     board_stack: _geom_packed_pb2.BoardStackView
-    def __init__(self, layer_keys: _Optional[_Iterable[_Union[LayerKeys, _Mapping]]] = ..., board_stack: _Optional[_Union[_geom_packed_pb2.BoardStackView, _Mapping]] = ...) -> None: ...
+    stack_keys: _geom_packed_pb2.BoardStackKeys
+    def __init__(self, layer_keys: _Optional[_Iterable[_Union[LayerKeys, _Mapping]]] = ..., board_stack: _Optional[_Union[_geom_packed_pb2.BoardStackView, _Mapping]] = ..., stack_keys: _Optional[_Union[_geom_packed_pb2.BoardStackKeys, _Mapping]] = ...) -> None: ...
 
 class GetBoardFeaturesRequest(_message.Message):
     __slots__ = ("geometry_key", "layers")
@@ -653,29 +659,33 @@ class SubjectSheets(_message.Message):
     def __init__(self, subject: _Optional[_Union[_checks_pb2.Subject, _Mapping]] = ..., sheet_ids: _Optional[_Iterable[str]] = ..., locate_reason: _Optional[_Union[_checks_pb2.LocateReason, str]] = ..., board_side: _Optional[str] = ..., board_layers: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class MeasureNetLengthsRequest(_message.Message):
-    __slots__ = ("snapshot", "nets", "reference")
+    __slots__ = ("snapshot", "nets", "reference", "add_partners")
     SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
     NETS_FIELD_NUMBER: _ClassVar[int]
     REFERENCE_FIELD_NUMBER: _ClassVar[int]
+    ADD_PARTNERS_FIELD_NUMBER: _ClassVar[int]
     snapshot: str
     nets: _containers.RepeatedScalarFieldContainer[str]
     reference: str
-    def __init__(self, snapshot: _Optional[str] = ..., nets: _Optional[_Iterable[str]] = ..., reference: _Optional[str] = ...) -> None: ...
+    add_partners: bool
+    def __init__(self, snapshot: _Optional[str] = ..., nets: _Optional[_Iterable[str]] = ..., reference: _Optional[str] = ..., add_partners: _Optional[bool] = ...) -> None: ...
 
 class MeasureNetLengthsResponse(_message.Message):
-    __slots__ = ("rows", "unmatched", "has_board", "reference_missing")
+    __slots__ = ("rows", "unmatched", "has_board", "reference_missing", "unpaired")
     ROWS_FIELD_NUMBER: _ClassVar[int]
     UNMATCHED_FIELD_NUMBER: _ClassVar[int]
     HAS_BOARD_FIELD_NUMBER: _ClassVar[int]
     REFERENCE_MISSING_FIELD_NUMBER: _ClassVar[int]
+    UNPAIRED_FIELD_NUMBER: _ClassVar[int]
     rows: _containers.RepeatedCompositeFieldContainer[NetLengthRow]
     unmatched: _containers.RepeatedScalarFieldContainer[str]
     has_board: bool
     reference_missing: bool
-    def __init__(self, rows: _Optional[_Iterable[_Union[NetLengthRow, _Mapping]]] = ..., unmatched: _Optional[_Iterable[str]] = ..., has_board: _Optional[bool] = ..., reference_missing: _Optional[bool] = ...) -> None: ...
+    unpaired: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, rows: _Optional[_Iterable[_Union[NetLengthRow, _Mapping]]] = ..., unmatched: _Optional[_Iterable[str]] = ..., has_board: _Optional[bool] = ..., reference_missing: _Optional[bool] = ..., unpaired: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class NetLengthRow(_message.Message):
-    __slots__ = ("net", "length_mm", "vias", "layers", "chain", "through", "chain_length_mm", "chain_vias", "skew_mm", "delay_ps")
+    __slots__ = ("net", "length_mm", "vias", "layers", "chain", "through", "chain_length_mm", "chain_vias", "skew_mm", "delay_ps", "barrel_mm", "chain_barrel_mm")
     NET_FIELD_NUMBER: _ClassVar[int]
     LENGTH_MM_FIELD_NUMBER: _ClassVar[int]
     VIAS_FIELD_NUMBER: _ClassVar[int]
@@ -686,6 +696,8 @@ class NetLengthRow(_message.Message):
     CHAIN_VIAS_FIELD_NUMBER: _ClassVar[int]
     SKEW_MM_FIELD_NUMBER: _ClassVar[int]
     DELAY_PS_FIELD_NUMBER: _ClassVar[int]
+    BARREL_MM_FIELD_NUMBER: _ClassVar[int]
+    CHAIN_BARREL_MM_FIELD_NUMBER: _ClassVar[int]
     net: str
     length_mm: float
     vias: int
@@ -696,7 +708,9 @@ class NetLengthRow(_message.Message):
     chain_vias: int
     skew_mm: float
     delay_ps: float
-    def __init__(self, net: _Optional[str] = ..., length_mm: _Optional[float] = ..., vias: _Optional[int] = ..., layers: _Optional[_Iterable[_Union[LayerLength, _Mapping]]] = ..., chain: _Optional[_Iterable[str]] = ..., through: _Optional[_Iterable[str]] = ..., chain_length_mm: _Optional[float] = ..., chain_vias: _Optional[int] = ..., skew_mm: _Optional[float] = ..., delay_ps: _Optional[float] = ...) -> None: ...
+    barrel_mm: float
+    chain_barrel_mm: float
+    def __init__(self, net: _Optional[str] = ..., length_mm: _Optional[float] = ..., vias: _Optional[int] = ..., layers: _Optional[_Iterable[_Union[LayerLength, _Mapping]]] = ..., chain: _Optional[_Iterable[str]] = ..., through: _Optional[_Iterable[str]] = ..., chain_length_mm: _Optional[float] = ..., chain_vias: _Optional[int] = ..., skew_mm: _Optional[float] = ..., delay_ps: _Optional[float] = ..., barrel_mm: _Optional[float] = ..., chain_barrel_mm: _Optional[float] = ...) -> None: ...
 
 class LayerLength(_message.Message):
     __slots__ = ("layer", "length_mm")

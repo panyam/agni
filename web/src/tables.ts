@@ -30,10 +30,19 @@ export interface SavedTable {
 export type TablesSourceKey = "checks" | "compare" | "compare-a" | "compare-b" | "lengths";
 
 // LengthsOptions is what the lengths source measures. nets holds net names or patterns separated by
-// commas, since a net name may hold a space, and reference names the net skew is against.
+// commas, since a net name may hold a space, and reference names the net skew is against. partners
+// asks the server to add each named net's differential-pair partner (agni issue 2061).
 export interface LengthsOptions {
   nets: string;
   reference: string;
+  partners?: boolean;
+}
+
+// measuredLengths is what the Lengths form shows after an answer. When the server added partners, the
+// nets box lists every net it measured, so a second Measure asks for the same nets by name.
+export function measuredLengths(asked: LengthsOptions, rows: { net: string }[]): LengthsOptions {
+  if (!asked.partners) return asked;
+  return { nets: rows.map((r) => r.net).join(", "), reference: asked.reference };
 }
 
 // lengthPatterns splits LengthsOptions.nets into its patterns.
@@ -165,6 +174,12 @@ export class TablesPresenter {
   // measureLengths shows the lengths of the nets named, against the reference (agni issue 2028).
   measureLengths(lengths: LengthsOptions): Promise<void> {
     return this.show("lengths", this.state.compare, lengths);
+  }
+
+  // measurePair shows the lengths of a net and its differential-pair partner, against the net (agni
+  // issue 2061). The server finds the partner.
+  measurePair(net: string): Promise<void> {
+    return this.show("lengths", this.state.compare, { nets: net, reference: net, partners: true });
   }
 
   // select shows another of the answer's tables, in the order the panel already asked for.

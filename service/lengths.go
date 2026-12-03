@@ -30,6 +30,9 @@ func (s *DesignViewService) MeasureNetLengths(ctx context.Context, req *webapi.M
 	resp := &webapi.MeasureNetLengthsResponse{HasBoard: m.HasBoard()}
 	names, unmatched := MatchNetNames(m, req.GetNets())
 	resp.Unmatched = unmatched
+	if req.GetAddPartners() {
+		names, resp.Unpaired = withPartners(m, names)
+	}
 	ref := req.GetReference()
 	if ref != "" && !slices.Contains(names, ref) {
 		// A reference compares without case, as a pattern does, when that names one measured net.
@@ -104,6 +107,29 @@ func MatchNetNames(m check.Model, patterns []string) (names, unmatched []string)
 	return names, unmatched
 }
 
+// withPartners adds each net's differential-pair partner to names, in name order and each once
+// (agni issue 2061). check.DiffPartner reads the pair. unpaired lists the nets with no partner.
+func withPartners(m check.Model, names []string) (all, unpaired []string) {
+	seen := map[string]bool{}
+	for _, n := range names {
+		seen[n] = true
+	}
+	all = append(all, names...)
+	for _, n := range names {
+		p, ok := check.DiffPartner(m, n)
+		if !ok {
+			unpaired = append(unpaired, n)
+			continue
+		}
+		if !seen[p] {
+			seen[p] = true
+			all = append(all, p)
+		}
+	}
+	sort.Strings(all)
+	return all, unpaired
+}
+
 // globRegexp compiles a net pattern to an anchored, case-blind regular expression.
 func globRegexp(p string) *regexp.Regexp {
 	var b strings.Builder
@@ -128,6 +154,7 @@ func netLengthProto(r check.NetLength, order []string) *webapi.NetLengthRow {
 	row := &webapi.NetLengthRow{
 		Net: r.Net, LengthMm: r.Length, Vias: num.Int32(r.Vias), Chain: r.Chain, Through: r.Through,
 		ChainLengthMm: r.ChainLength, ChainVias: num.Int32(r.ChainVias), SkewMm: r.Skew, DelayPs: r.DelayPs,
+		BarrelMm: r.Barrel, ChainBarrelMm: r.ChainBarrel,
 	}
 	rank := map[string]int{}
 	for i, l := range order {
@@ -155,8 +182,9 @@ func netLengthProto(r check.NetLength, order []string) *webapi.NetLengthRow {
 }
 
 // LengthsColumns is the lengths table's header (agni issue 2028). Lengths are millimetres to three
-// places and delay picoseconds to one. layers reads "F.Cu 12.345|In1.Cu 4.000". skew and delay are
-// empty where the answer has none.
+// places and delay picoseconds to one. layers reads "F.Cu 12.345|In1.Cu 4.000". skew, delay and the
+// two barrels are empty where the answer has none. The barrel columns follow the rest, so a script
+// that read the columns by position before agni issue 2061 reads the same ones.
 var LengthsColumns = []webapi.TableColumn{
 	{Name: "net", Type: webapi.ColumnType_COLUMN_TYPE_NAME},
 	{Name: "length_mm", Type: webapi.ColumnType_COLUMN_TYPE_NUMBER},
@@ -168,6 +196,8 @@ var LengthsColumns = []webapi.TableColumn{
 	{Name: "chain_vias", Type: webapi.ColumnType_COLUMN_TYPE_NUMBER},
 	{Name: "skew_mm", Type: webapi.ColumnType_COLUMN_TYPE_NUMBER},
 	{Name: "delay_ps", Type: webapi.ColumnType_COLUMN_TYPE_NUMBER},
+	{Name: "barrel_mm", Type: webapi.ColumnType_COLUMN_TYPE_NUMBER},
+	{Name: "chain_barrel_mm", Type: webapi.ColumnType_COLUMN_TYPE_NUMBER},
 }
 
 // LengthsTable is the "lengths" table, one row per measured net in the answer's order.
@@ -186,12 +216,18 @@ func LengthsTable(a *webapi.MeasureNetLengthsResponse) *webapi.Table {
 		if r.DelayPs != nil {
 			delay = strconv.FormatFloat(r.GetDelayPs(), 'f', 1, 64)
 		}
+		opt := func(v *float64) string {
+			if v == nil {
+				return ""
+			}
+			return mm(*v)
+		}
 		kinds := make([]string, len(LengthsColumns))
 		kinds[0] = check.KindNet
 		t.Rows = append(t.Rows, &webapi.TableRow{
 			Cells: []string{r.GetNet(), mm(r.GetLengthMm()), strconv.Itoa(int(r.GetVias())), strings.Join(layers, rpt.MultiValueSep),
 				strings.Join(r.GetThrough(), rpt.MultiValueSep), strings.Join(r.GetChain(), rpt.MultiValueSep), mm(r.GetChainLengthMm()),
-				strconv.Itoa(int(r.GetChainVias())), skew, delay},
+				strconv.Itoa(int(r.GetChainVias())), skew, delay, opt(r.BarrelMm), opt(r.ChainBarrelMm)},
 			CellKinds: kinds,
 		})
 	}

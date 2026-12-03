@@ -25,6 +25,9 @@ export interface PropertiesHandlers {
   onTrace?: (end: "from" | "to", sel: Selection) => void;
   // onWalk walks outwards from the selected part or pin by one walk kind (agni issue 1341).
   onWalk?: (kind: string, sel: Selection) => void;
+  // onLengths measures the selected net and its differential-pair partner, against the net (agni
+  // issue 2061).
+  onLengths?: (net: string) => void;
 }
 
 function emptyState(): PropertiesState {
@@ -118,6 +121,11 @@ function PropertiesPanel(props: { state: () => PropertiesState; handlers: Proper
   const traceable = () => {
     const sel = s().sel;
     return sel && (sel.kind === "component" || sel.kind === "pin") ? sel : undefined;
+  };
+  // measurable is the selected net's name, which the Lengths table measures.
+  const measurable = () => {
+    const sel = s().sel;
+    return sel?.kind === "net" && sel.net ? sel.net : undefined;
   };
   return (
     <div class="properties">
@@ -220,6 +228,22 @@ function PropertiesPanel(props: { state: () => PropertiesState; handlers: Proper
                 </button>
               )}
             </For>
+          </div>
+        )}
+      </Show>
+      <Show when={props.handlers.onLengths && measurable()}>
+        {(net) => (
+          <div class="pr-lengths">
+            <span class="pr-section">lengths</span>
+            <button
+              type="button"
+              class="pr-ask-go pr-lengths-go"
+              data-action="lengths"
+              title="Measure this net and its differential partner in the Tables panel, with this net as the reference"
+              onClick={() => props.handlers.onLengths!(net())}
+            >
+              with its pair
+            </button>
           </div>
         )}
       </Show>

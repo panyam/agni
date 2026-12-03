@@ -159,6 +159,22 @@ private static final long serialVersionUID = 0L;
     return layers_.getByteString(index);
   }
 
+  public static final int STACK_DATA_FIELD_NUMBER = 4;
+  private boolean stackData_ = false;
+  /**
+   * <pre>
+   * stack_data adds the board's stack as its file reads, which the Layers panel and the stack view
+   * read (agni issue 2051). GetBoardKeys' stack_keys holds what the schematic adds to it.
+   * </pre>
+   *
+   * <code>bool stack_data = 4 [json_name = "stackData"];</code>
+   * @return The stackData.
+   */
+  @java.lang.Override
+  public boolean getStackData() {
+    return stackData_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -179,6 +195,9 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < layers_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 2, layers_.getRaw(i));
     }
+    if (stackData_ != false) {
+      output.writeBool(4, stackData_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -193,6 +212,10 @@ private static final long serialVersionUID = 0L;
       }
       size += dataSize;
       size += 1 * getLayersList().size();
+    }
+    if (stackData_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(4, stackData_);
     }
     return size;
   }
@@ -222,6 +245,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getGeometryKey())) return false;
     if (!getLayersList()
         .equals(other.getLayersList())) return false;
+    if (getStackData()
+        != other.getStackData()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -239,6 +264,9 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + LAYERS_FIELD_NUMBER;
       hash = (53 * hash) + getLayersList().hashCode();
     }
+    hash = (37 * hash) + STACK_DATA_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getStackData());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -373,6 +401,7 @@ private static final long serialVersionUID = 0L;
       geometryKey_ = "";
       layers_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      stackData_ = false;
       return this;
     }
 
@@ -413,6 +442,9 @@ private static final long serialVersionUID = 0L;
         layers_.makeImmutable();
         result.layers_ = layers_;
       }
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        result.stackData_ = stackData_;
+      }
     }
 
     @java.lang.Override
@@ -441,6 +473,9 @@ private static final long serialVersionUID = 0L;
           layers_.addAll(other.layers_);
         }
         onChanged();
+      }
+      if (other.getStackData() != false) {
+        setStackData(other.getStackData());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -476,6 +511,11 @@ private static final long serialVersionUID = 0L;
               layers_.add(input.readStringRequireUtf8());
               break;
             } // case 18
+            case 32: {
+              stackData_ = input.readBool();
+              bitField0_ |= 0x00000004;
+              break;
+            } // case 32
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -746,6 +786,53 @@ private static final long serialVersionUID = 0L;
       ensureLayersIsMutable();
       layers_.add(value);
       bitField0_ |= 0x00000002;
+      onChanged();
+      return this;
+    }
+
+    private boolean stackData_ ;
+    /**
+     * <pre>
+     * stack_data adds the board's stack as its file reads, which the Layers panel and the stack view
+     * read (agni issue 2051). GetBoardKeys' stack_keys holds what the schematic adds to it.
+     * </pre>
+     *
+     * <code>bool stack_data = 4 [json_name = "stackData"];</code>
+     * @return The stackData.
+     */
+    @java.lang.Override
+    public boolean getStackData() {
+      return stackData_;
+    }
+    /**
+     * <pre>
+     * stack_data adds the board's stack as its file reads, which the Layers panel and the stack view
+     * read (agni issue 2051). GetBoardKeys' stack_keys holds what the schematic adds to it.
+     * </pre>
+     *
+     * <code>bool stack_data = 4 [json_name = "stackData"];</code>
+     * @param value The stackData to set.
+     * @return This builder for chaining.
+     */
+    public Builder setStackData(boolean value) {
+
+      stackData_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * stack_data adds the board's stack as its file reads, which the Layers panel and the stack view
+     * read (agni issue 2051). GetBoardKeys' stack_keys holds what the schematic adds to it.
+     * </pre>
+     *
+     * <code>bool stack_data = 4 [json_name = "stackData"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearStackData() {
+      bitField0_ = (bitField0_ & ~0x00000004);
+      stackData_ = false;
       onChanged();
       return this;
     }

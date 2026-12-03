@@ -56,7 +56,8 @@ public interface GetBoardKeysResponseOrBuilder extends
 
   /**
    * <pre>
-   * board_stack is the board's stack, when the request asked for it.
+   * board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+   * below hold the stack between them.
    * </pre>
    *
    * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
@@ -65,7 +66,8 @@ public interface GetBoardKeysResponseOrBuilder extends
   boolean hasBoardStack();
   /**
    * <pre>
-   * board_stack is the board's stack, when the request asked for it.
+   * board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+   * below hold the stack between them.
    * </pre>
    *
    * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
@@ -74,10 +76,44 @@ public interface GetBoardKeysResponseOrBuilder extends
   io.github.panyam.agni.v1.geom.BoardStackView getBoardStack();
   /**
    * <pre>
-   * board_stack is the board's stack, when the request asked for it.
+   * board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+   * below hold the stack between them.
    * </pre>
    *
    * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
    */
   io.github.panyam.agni.v1.geom.BoardStackViewOrBuilder getBoardStackOrBuilder();
+
+  /**
+   * <pre>
+   * stack_keys is each part body's class and colour and each drill's nets under the schematic's
+   * names, when the request asked for the stack and the board states one. A client joins it with
+   * GetBoardLayers' stack_data by the BoardStackKeys rules.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.BoardStackKeys stack_keys = 3 [json_name = "stackKeys"];</code>
+   * @return Whether the stackKeys field is set.
+   */
+  boolean hasStackKeys();
+  /**
+   * <pre>
+   * stack_keys is each part body's class and colour and each drill's nets under the schematic's
+   * names, when the request asked for the stack and the board states one. A client joins it with
+   * GetBoardLayers' stack_data by the BoardStackKeys rules.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.BoardStackKeys stack_keys = 3 [json_name = "stackKeys"];</code>
+   * @return The stackKeys.
+   */
+  io.github.panyam.agni.v1.geom.BoardStackKeys getStackKeys();
+  /**
+   * <pre>
+   * stack_keys is each part body's class and colour and each drill's nets under the schematic's
+   * names, when the request asked for the stack and the board states one. A client joins it with
+   * GetBoardLayers' stack_data by the BoardStackKeys rules.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.BoardStackKeys stack_keys = 3 [json_name = "stackKeys"];</code>
+   */
+  io.github.panyam.agni.v1.geom.BoardStackKeysOrBuilder getStackKeysOrBuilder();
 }

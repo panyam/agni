@@ -115,7 +115,8 @@ private static final long serialVersionUID = 0L;
   private io.github.panyam.agni.v1.geom.BoardStackView boardStack_;
   /**
    * <pre>
-   * board_stack is the board's stack, when the request asked for it.
+   * board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+   * below hold the stack between them.
    * </pre>
    *
    * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
@@ -127,7 +128,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * board_stack is the board's stack, when the request asked for it.
+   * board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+   * below hold the stack between them.
    * </pre>
    *
    * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
@@ -139,7 +141,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * board_stack is the board's stack, when the request asked for it.
+   * board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+   * below hold the stack between them.
    * </pre>
    *
    * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
@@ -147,6 +150,50 @@ private static final long serialVersionUID = 0L;
   @java.lang.Override
   public io.github.panyam.agni.v1.geom.BoardStackViewOrBuilder getBoardStackOrBuilder() {
     return boardStack_ == null ? io.github.panyam.agni.v1.geom.BoardStackView.getDefaultInstance() : boardStack_;
+  }
+
+  public static final int STACK_KEYS_FIELD_NUMBER = 3;
+  private io.github.panyam.agni.v1.geom.BoardStackKeys stackKeys_;
+  /**
+   * <pre>
+   * stack_keys is each part body's class and colour and each drill's nets under the schematic's
+   * names, when the request asked for the stack and the board states one. A client joins it with
+   * GetBoardLayers' stack_data by the BoardStackKeys rules.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.BoardStackKeys stack_keys = 3 [json_name = "stackKeys"];</code>
+   * @return Whether the stackKeys field is set.
+   */
+  @java.lang.Override
+  public boolean hasStackKeys() {
+    return ((bitField0_ & 0x00000002) != 0);
+  }
+  /**
+   * <pre>
+   * stack_keys is each part body's class and colour and each drill's nets under the schematic's
+   * names, when the request asked for the stack and the board states one. A client joins it with
+   * GetBoardLayers' stack_data by the BoardStackKeys rules.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.BoardStackKeys stack_keys = 3 [json_name = "stackKeys"];</code>
+   * @return The stackKeys.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.BoardStackKeys getStackKeys() {
+    return stackKeys_ == null ? io.github.panyam.agni.v1.geom.BoardStackKeys.getDefaultInstance() : stackKeys_;
+  }
+  /**
+   * <pre>
+   * stack_keys is each part body's class and colour and each drill's nets under the schematic's
+   * names, when the request asked for the stack and the board states one. A client joins it with
+   * GetBoardLayers' stack_data by the BoardStackKeys rules.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.BoardStackKeys stack_keys = 3 [json_name = "stackKeys"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.BoardStackKeysOrBuilder getStackKeysOrBuilder() {
+    return stackKeys_ == null ? io.github.panyam.agni.v1.geom.BoardStackKeys.getDefaultInstance() : stackKeys_;
   }
 
   private byte memoizedIsInitialized = -1;
@@ -169,6 +216,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(2, getBoardStack());
     }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      output.writeMessage(3, getStackKeys());
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -185,6 +235,10 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(2, getBoardStack());
+    }
+    if (((bitField0_ & 0x00000002) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(3, getStackKeys());
     }
     return size;
   }
@@ -217,6 +271,11 @@ private static final long serialVersionUID = 0L;
       if (!getBoardStack()
           .equals(other.getBoardStack())) return false;
     }
+    if (hasStackKeys() != other.hasStackKeys()) return false;
+    if (hasStackKeys()) {
+      if (!getStackKeys()
+          .equals(other.getStackKeys())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -235,6 +294,10 @@ private static final long serialVersionUID = 0L;
     if (hasBoardStack()) {
       hash = (37 * hash) + BOARD_STACK_FIELD_NUMBER;
       hash = (53 * hash) + getBoardStack().hashCode();
+    }
+    if (hasStackKeys()) {
+      hash = (37 * hash) + STACK_KEYS_FIELD_NUMBER;
+      hash = (53 * hash) + getStackKeys().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -368,6 +431,7 @@ private static final long serialVersionUID = 0L;
               .alwaysUseFieldBuilders) {
         internalGetLayerKeysFieldBuilder();
         internalGetBoardStackFieldBuilder();
+        internalGetStackKeysFieldBuilder();
       }
     }
     @java.lang.Override
@@ -385,6 +449,11 @@ private static final long serialVersionUID = 0L;
       if (boardStackBuilder_ != null) {
         boardStackBuilder_.dispose();
         boardStackBuilder_ = null;
+      }
+      stackKeys_ = null;
+      if (stackKeysBuilder_ != null) {
+        stackKeysBuilder_.dispose();
+        stackKeysBuilder_ = null;
       }
       return this;
     }
@@ -439,6 +508,12 @@ private static final long serialVersionUID = 0L;
             : boardStackBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        result.stackKeys_ = stackKeysBuilder_ == null
+            ? stackKeys_
+            : stackKeysBuilder_.build();
+        to_bitField0_ |= 0x00000002;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -482,6 +557,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasBoardStack()) {
         mergeBoardStack(other.getBoardStack());
+      }
+      if (other.hasStackKeys()) {
+        mergeStackKeys(other.getStackKeys());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -527,6 +605,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000002;
               break;
             } // case 18
+            case 26: {
+              input.readMessage(
+                  internalGetStackKeysFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000004;
+              break;
+            } // case 26
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -855,7 +940,8 @@ private static final long serialVersionUID = 0L;
         io.github.panyam.agni.v1.geom.BoardStackView, io.github.panyam.agni.v1.geom.BoardStackView.Builder, io.github.panyam.agni.v1.geom.BoardStackViewOrBuilder> boardStackBuilder_;
     /**
      * <pre>
-     * board_stack is the board's stack, when the request asked for it.
+     * board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+     * below hold the stack between them.
      * </pre>
      *
      * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
@@ -866,7 +952,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * board_stack is the board's stack, when the request asked for it.
+     * board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+     * below hold the stack between them.
      * </pre>
      *
      * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
@@ -881,7 +968,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * board_stack is the board's stack, when the request asked for it.
+     * board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+     * below hold the stack between them.
      * </pre>
      *
      * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
@@ -899,7 +987,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * board_stack is the board's stack, when the request asked for it.
+     * board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+     * below hold the stack between them.
      * </pre>
      *
      * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
@@ -917,7 +1006,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * board_stack is the board's stack, when the request asked for it.
+     * board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+     * below hold the stack between them.
      * </pre>
      *
      * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
@@ -942,7 +1032,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * board_stack is the board's stack, when the request asked for it.
+     * board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+     * below hold the stack between them.
      * </pre>
      *
      * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
@@ -959,7 +1050,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * board_stack is the board's stack, when the request asked for it.
+     * board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+     * below hold the stack between them.
      * </pre>
      *
      * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
@@ -971,7 +1063,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * board_stack is the board's stack, when the request asked for it.
+     * board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+     * below hold the stack between them.
      * </pre>
      *
      * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
@@ -986,7 +1079,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * board_stack is the board's stack, when the request asked for it.
+     * board_stack is no longer filled (agni issue 2051). GetBoardLayers' stack_data and stack_keys
+     * below hold the stack between them.
      * </pre>
      *
      * <code>.agni.v1.geom.BoardStackView board_stack = 2 [json_name = "boardStack"];</code>
@@ -1003,6 +1097,179 @@ private static final long serialVersionUID = 0L;
         boardStack_ = null;
       }
       return boardStackBuilder_;
+    }
+
+    private io.github.panyam.agni.v1.geom.BoardStackKeys stackKeys_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.geom.BoardStackKeys, io.github.panyam.agni.v1.geom.BoardStackKeys.Builder, io.github.panyam.agni.v1.geom.BoardStackKeysOrBuilder> stackKeysBuilder_;
+    /**
+     * <pre>
+     * stack_keys is each part body's class and colour and each drill's nets under the schematic's
+     * names, when the request asked for the stack and the board states one. A client joins it with
+     * GetBoardLayers' stack_data by the BoardStackKeys rules.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.BoardStackKeys stack_keys = 3 [json_name = "stackKeys"];</code>
+     * @return Whether the stackKeys field is set.
+     */
+    public boolean hasStackKeys() {
+      return ((bitField0_ & 0x00000004) != 0);
+    }
+    /**
+     * <pre>
+     * stack_keys is each part body's class and colour and each drill's nets under the schematic's
+     * names, when the request asked for the stack and the board states one. A client joins it with
+     * GetBoardLayers' stack_data by the BoardStackKeys rules.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.BoardStackKeys stack_keys = 3 [json_name = "stackKeys"];</code>
+     * @return The stackKeys.
+     */
+    public io.github.panyam.agni.v1.geom.BoardStackKeys getStackKeys() {
+      if (stackKeysBuilder_ == null) {
+        return stackKeys_ == null ? io.github.panyam.agni.v1.geom.BoardStackKeys.getDefaultInstance() : stackKeys_;
+      } else {
+        return stackKeysBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * stack_keys is each part body's class and colour and each drill's nets under the schematic's
+     * names, when the request asked for the stack and the board states one. A client joins it with
+     * GetBoardLayers' stack_data by the BoardStackKeys rules.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.BoardStackKeys stack_keys = 3 [json_name = "stackKeys"];</code>
+     */
+    public Builder setStackKeys(io.github.panyam.agni.v1.geom.BoardStackKeys value) {
+      if (stackKeysBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        stackKeys_ = value;
+      } else {
+        stackKeysBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * stack_keys is each part body's class and colour and each drill's nets under the schematic's
+     * names, when the request asked for the stack and the board states one. A client joins it with
+     * GetBoardLayers' stack_data by the BoardStackKeys rules.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.BoardStackKeys stack_keys = 3 [json_name = "stackKeys"];</code>
+     */
+    public Builder setStackKeys(
+        io.github.panyam.agni.v1.geom.BoardStackKeys.Builder builderForValue) {
+      if (stackKeysBuilder_ == null) {
+        stackKeys_ = builderForValue.build();
+      } else {
+        stackKeysBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * stack_keys is each part body's class and colour and each drill's nets under the schematic's
+     * names, when the request asked for the stack and the board states one. A client joins it with
+     * GetBoardLayers' stack_data by the BoardStackKeys rules.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.BoardStackKeys stack_keys = 3 [json_name = "stackKeys"];</code>
+     */
+    public Builder mergeStackKeys(io.github.panyam.agni.v1.geom.BoardStackKeys value) {
+      if (stackKeysBuilder_ == null) {
+        if (((bitField0_ & 0x00000004) != 0) &&
+          stackKeys_ != null &&
+          stackKeys_ != io.github.panyam.agni.v1.geom.BoardStackKeys.getDefaultInstance()) {
+          getStackKeysBuilder().mergeFrom(value);
+        } else {
+          stackKeys_ = value;
+        }
+      } else {
+        stackKeysBuilder_.mergeFrom(value);
+      }
+      if (stackKeys_ != null) {
+        bitField0_ |= 0x00000004;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * stack_keys is each part body's class and colour and each drill's nets under the schematic's
+     * names, when the request asked for the stack and the board states one. A client joins it with
+     * GetBoardLayers' stack_data by the BoardStackKeys rules.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.BoardStackKeys stack_keys = 3 [json_name = "stackKeys"];</code>
+     */
+    public Builder clearStackKeys() {
+      bitField0_ = (bitField0_ & ~0x00000004);
+      stackKeys_ = null;
+      if (stackKeysBuilder_ != null) {
+        stackKeysBuilder_.dispose();
+        stackKeysBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * stack_keys is each part body's class and colour and each drill's nets under the schematic's
+     * names, when the request asked for the stack and the board states one. A client joins it with
+     * GetBoardLayers' stack_data by the BoardStackKeys rules.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.BoardStackKeys stack_keys = 3 [json_name = "stackKeys"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.BoardStackKeys.Builder getStackKeysBuilder() {
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return internalGetStackKeysFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * stack_keys is each part body's class and colour and each drill's nets under the schematic's
+     * names, when the request asked for the stack and the board states one. A client joins it with
+     * GetBoardLayers' stack_data by the BoardStackKeys rules.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.BoardStackKeys stack_keys = 3 [json_name = "stackKeys"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.BoardStackKeysOrBuilder getStackKeysOrBuilder() {
+      if (stackKeysBuilder_ != null) {
+        return stackKeysBuilder_.getMessageOrBuilder();
+      } else {
+        return stackKeys_ == null ?
+            io.github.panyam.agni.v1.geom.BoardStackKeys.getDefaultInstance() : stackKeys_;
+      }
+    }
+    /**
+     * <pre>
+     * stack_keys is each part body's class and colour and each drill's nets under the schematic's
+     * names, when the request asked for the stack and the board states one. A client joins it with
+     * GetBoardLayers' stack_data by the BoardStackKeys rules.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.BoardStackKeys stack_keys = 3 [json_name = "stackKeys"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.geom.BoardStackKeys, io.github.panyam.agni.v1.geom.BoardStackKeys.Builder, io.github.panyam.agni.v1.geom.BoardStackKeysOrBuilder> 
+        internalGetStackKeysFieldBuilder() {
+      if (stackKeysBuilder_ == null) {
+        stackKeysBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.geom.BoardStackKeys, io.github.panyam.agni.v1.geom.BoardStackKeys.Builder, io.github.panyam.agni.v1.geom.BoardStackKeysOrBuilder>(
+                getStackKeys(),
+                getParentForChildren(),
+                isClean());
+        stackKeys_ = null;
+      }
+      return stackKeysBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.GetBoardKeysResponse)

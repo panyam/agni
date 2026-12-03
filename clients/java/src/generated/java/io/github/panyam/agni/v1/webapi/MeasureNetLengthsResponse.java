@@ -31,6 +31,8 @@ private static final long serialVersionUID = 0L;
     rows_ = java.util.Collections.emptyList();
     unmatched_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
+    unpaired_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -175,6 +177,59 @@ private static final long serialVersionUID = 0L;
     return referenceMissing_;
   }
 
+  public static final int UNPAIRED_FIELD_NUMBER = 5;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList unpaired_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+   * </pre>
+   *
+   * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+   * @return A list containing the unpaired.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getUnpairedList() {
+    return unpaired_;
+  }
+  /**
+   * <pre>
+   * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+   * </pre>
+   *
+   * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+   * @return The count of unpaired.
+   */
+  public int getUnpairedCount() {
+    return unpaired_.size();
+  }
+  /**
+   * <pre>
+   * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+   * </pre>
+   *
+   * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+   * @param index The index of the element to return.
+   * @return The unpaired at the given index.
+   */
+  public java.lang.String getUnpaired(int index) {
+    return unpaired_.get(index);
+  }
+  /**
+   * <pre>
+   * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+   * </pre>
+   *
+   * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the unpaired at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getUnpairedBytes(int index) {
+    return unpaired_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -200,6 +255,9 @@ private static final long serialVersionUID = 0L;
     }
     if (referenceMissing_ != false) {
       output.writeBool(4, referenceMissing_);
+    }
+    for (int i = 0; i < unpaired_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 5, unpaired_.getRaw(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -229,6 +287,14 @@ private static final long serialVersionUID = 0L;
     if (referenceMissing_ != false) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(4, referenceMissing_);
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < unpaired_.size(); i++) {
+        dataSize += computeStringSizeNoTag(unpaired_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getUnpairedList().size();
     }
     return size;
   }
@@ -262,6 +328,8 @@ private static final long serialVersionUID = 0L;
         != other.getHasBoard()) return false;
     if (getReferenceMissing()
         != other.getReferenceMissing()) return false;
+    if (!getUnpairedList()
+        .equals(other.getUnpairedList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -287,6 +355,10 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + REFERENCE_MISSING_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getReferenceMissing());
+    if (getUnpairedCount() > 0) {
+      hash = (37 * hash) + UNPAIRED_FIELD_NUMBER;
+      hash = (53 * hash) + getUnpairedList().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -429,6 +501,8 @@ private static final long serialVersionUID = 0L;
           com.google.protobuf.LazyStringArrayList.emptyList();
       hasBoard_ = false;
       referenceMissing_ = false;
+      unpaired_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -484,6 +558,10 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00000008) != 0)) {
         result.referenceMissing_ = referenceMissing_;
+      }
+      if (((from_bitField0_ & 0x00000010) != 0)) {
+        unpaired_.makeImmutable();
+        result.unpaired_ = unpaired_;
       }
     }
 
@@ -541,6 +619,16 @@ private static final long serialVersionUID = 0L;
       if (other.getReferenceMissing() != false) {
         setReferenceMissing(other.getReferenceMissing());
       }
+      if (!other.unpaired_.isEmpty()) {
+        if (unpaired_.isEmpty()) {
+          unpaired_ = other.unpaired_;
+          bitField0_ |= 0x00000010;
+        } else {
+          ensureUnpairedIsMutable();
+          unpaired_.addAll(other.unpaired_);
+        }
+        onChanged();
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -593,6 +681,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000008;
               break;
             } // case 32
+            case 42: {
+              ensureUnpairedIsMutable();
+              unpaired_.add(input.readStringRequireUtf8());
+              break;
+            } // case 42
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1075,6 +1168,153 @@ private static final long serialVersionUID = 0L;
     public Builder clearReferenceMissing() {
       bitField0_ = (bitField0_ & ~0x00000008);
       referenceMissing_ = false;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList unpaired_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureUnpairedIsMutable() {
+      if (!unpaired_.isModifiable()) {
+        unpaired_ = new com.google.protobuf.LazyStringArrayList(unpaired_);
+      }
+      bitField0_ |= 0x00000010;
+    }
+    /**
+     * <pre>
+     * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+     * </pre>
+     *
+     * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+     * @return A list containing the unpaired.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getUnpairedList() {
+      unpaired_.makeImmutable();
+      return unpaired_;
+    }
+    /**
+     * <pre>
+     * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+     * </pre>
+     *
+     * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+     * @return The count of unpaired.
+     */
+    public int getUnpairedCount() {
+      return unpaired_.size();
+    }
+    /**
+     * <pre>
+     * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+     * </pre>
+     *
+     * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+     * @param index The index of the element to return.
+     * @return The unpaired at the given index.
+     */
+    public java.lang.String getUnpaired(int index) {
+      return unpaired_.get(index);
+    }
+    /**
+     * <pre>
+     * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+     * </pre>
+     *
+     * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the unpaired at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getUnpairedBytes(int index) {
+      return unpaired_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+     * </pre>
+     *
+     * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+     * @param index The index to set the value at.
+     * @param value The unpaired to set.
+     * @return This builder for chaining.
+     */
+    public Builder setUnpaired(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureUnpairedIsMutable();
+      unpaired_.set(index, value);
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+     * </pre>
+     *
+     * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+     * @param value The unpaired to add.
+     * @return This builder for chaining.
+     */
+    public Builder addUnpaired(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureUnpairedIsMutable();
+      unpaired_.add(value);
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+     * </pre>
+     *
+     * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+     * @param values The unpaired to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllUnpaired(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureUnpairedIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, unpaired_);
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+     * </pre>
+     *
+     * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearUnpaired() {
+      unpaired_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000010);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * unpaired lists the named nets with no differential-pair partner, when add_partners asked for one.
+     * </pre>
+     *
+     * <code>repeated string unpaired = 5 [json_name = "unpaired"];</code>
+     * @param value The bytes of the unpaired to add.
+     * @return This builder for chaining.
+     */
+    public Builder addUnpairedBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureUnpairedIsMutable();
+      unpaired_.add(value);
+      bitField0_ |= 0x00000010;
       onChanged();
       return this;
     }

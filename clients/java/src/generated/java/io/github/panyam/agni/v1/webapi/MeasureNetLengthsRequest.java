@@ -209,6 +209,22 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int ADD_PARTNERS_FIELD_NUMBER = 4;
+  private boolean addPartners_ = false;
+  /**
+   * <pre>
+   * add_partners measures each named net's differential-pair partner too (agni issue 2061). A pair
+   * the design declares comes first, then the naming convention's suffixes, such as _P and _N.
+   * </pre>
+   *
+   * <code>bool add_partners = 4 [json_name = "addPartners"];</code>
+   * @return The addPartners.
+   */
+  @java.lang.Override
+  public boolean getAddPartners() {
+    return addPartners_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -232,6 +248,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(reference_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 3, reference_);
     }
+    if (addPartners_ != false) {
+      output.writeBool(4, addPartners_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -249,6 +268,10 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(reference_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(3, reference_);
+    }
+    if (addPartners_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(4, addPartners_);
     }
     return size;
   }
@@ -280,6 +303,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getNetsList())) return false;
     if (!getReference()
         .equals(other.getReference())) return false;
+    if (getAddPartners()
+        != other.getAddPartners()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -299,6 +324,9 @@ private static final long serialVersionUID = 0L;
     }
     hash = (37 * hash) + REFERENCE_FIELD_NUMBER;
     hash = (53 * hash) + getReference().hashCode();
+    hash = (37 * hash) + ADD_PARTNERS_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getAddPartners());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -434,6 +462,7 @@ private static final long serialVersionUID = 0L;
       nets_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       reference_ = "";
+      addPartners_ = false;
       return this;
     }
 
@@ -477,6 +506,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000004) != 0)) {
         result.reference_ = reference_;
       }
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        result.addPartners_ = addPartners_;
+      }
     }
 
     @java.lang.Override
@@ -510,6 +542,9 @@ private static final long serialVersionUID = 0L;
         reference_ = other.reference_;
         bitField0_ |= 0x00000004;
         onChanged();
+      }
+      if (other.getAddPartners() != false) {
+        setAddPartners(other.getAddPartners());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -550,6 +585,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000004;
               break;
             } // case 26
+            case 32: {
+              addPartners_ = input.readBool();
+              bitField0_ |= 0x00000008;
+              break;
+            } // case 32
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -917,6 +957,53 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       reference_ = value;
       bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+
+    private boolean addPartners_ ;
+    /**
+     * <pre>
+     * add_partners measures each named net's differential-pair partner too (agni issue 2061). A pair
+     * the design declares comes first, then the naming convention's suffixes, such as _P and _N.
+     * </pre>
+     *
+     * <code>bool add_partners = 4 [json_name = "addPartners"];</code>
+     * @return The addPartners.
+     */
+    @java.lang.Override
+    public boolean getAddPartners() {
+      return addPartners_;
+    }
+    /**
+     * <pre>
+     * add_partners measures each named net's differential-pair partner too (agni issue 2061). A pair
+     * the design declares comes first, then the naming convention's suffixes, such as _P and _N.
+     * </pre>
+     *
+     * <code>bool add_partners = 4 [json_name = "addPartners"];</code>
+     * @param value The addPartners to set.
+     * @return This builder for chaining.
+     */
+    public Builder setAddPartners(boolean value) {
+
+      addPartners_ = value;
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * add_partners measures each named net's differential-pair partner too (agni issue 2061). A pair
+     * the design declares comes first, then the naming convention's suffixes, such as _P and _N.
+     * </pre>
+     *
+     * <code>bool add_partners = 4 [json_name = "addPartners"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearAddPartners() {
+      bitField0_ = (bitField0_ & ~0x00000008);
+      addPartners_ = false;
       onChanged();
       return this;
     }

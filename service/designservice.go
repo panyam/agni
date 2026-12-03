@@ -67,6 +67,13 @@ func (s *DesignService) WithProjects(projects *ProjectService) *DesignService {
 	return s
 }
 
+// OnChange calls changed with a stored design's name after every write that changes it, through
+// DesignCatalog.OnChange, and returns s (agni issue 2045).
+func (s *DesignService) OnChange(changed func(name string)) *DesignService {
+	s.catalog.OnChange(changed)
+	return s
+}
+
 // CreateDesign makes a new design with no artifacts.
 func (s *DesignService) CreateDesign(ctx context.Context, req *webapi.CreateDesignRequest) (*webapi.Design, error) {
 	if !newIDPattern.MatchString(req.GetDesignId()) {
