@@ -208,8 +208,9 @@ func ipc2581() Manifest {
 		"Contour", "Span", "UserPrimitiveRef", "DictionaryUser", "EntryUser", "UserSpecial", "Oval")
 	fill(m, da("fill cutouts / empty silkscreen-layer features / component metadata not read", "WS1-031"),
 		"Cutout", "SilkScreen", "LandPattern", "Property")
-	fill(m, dl("padstack def/instance indirection not read (Layer Span used instead); slot/cavity not read", ""),
-		"PadStackDef", "PadstackHoleDef", "PadstackPadDef", "SlotCavity")
+	fill(m, dl("padstack def/instance indirection not read (Layer Span used instead)", ""),
+		"PadStackDef", "PadstackHoleDef", "PadstackPadDef")
+	m["SlotCavity"] = co("slot cavity: a revision C Oval -> pad or via DrillSlot (agni issue 2084)")
 	fill(m, da("stackup material / dielectric / declared DRC constraints dropped", "WS1-036"),
 		"Spec", "SpecRef", "Impedance", "Characteristics", "Conductor", "Dielectric", "General")
 	fill(m, dl("curved copper/graphic arc step dropped", "WS1-035"), "Arc")
@@ -219,7 +220,7 @@ func ipc2581() Manifest {
 		"LogisticHeader", "HistoryRecord", "BomHeader", "BomRef", "CadHeader", "Certification", "Color", "ColorRef",
 		"Datum", "DictionaryColor", "DictionaryFillDesc", "EntryColor", "EntryFillDesc", "Enterprise", "FileRevision",
 		"FillDesc", "FillDescRef", "FunctionMode", "LayerRef", "Person", "PickupPoint", "Role", "SoftwarePackage",
-		"StepRef", "Textual")
+		"StepRef", "Textual", "Avl", "AvlHeader", "AvlItem", "AvlRef")
 	return Manifest{Format: "ipc2581", Kind: KindXML, Entries: m}
 }
 
