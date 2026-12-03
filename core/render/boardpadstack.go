@@ -91,7 +91,7 @@ func drawStackLayer(c *svg.Canvas, pl *geom.ComponentPlacement, pad *geom.Pad, l
 			c.El("polygon", append([]svg.Attr{svg.A("points", points(ring, fr.tx, fr.ty))}, attrs...)...)
 			return
 		}
-		drawShapeAt(c, cx, cy, sh.GetShape(), sh.GetSize(), geomath.PadAngle(pl, pad), fr, attrs...)
+		drawShapeAt(c, cx, cy, sh, geomath.PadAngle(pl, pad), fr, attrs...)
 	}
 	if a := l.GetAntipad(); cut && a != nil {
 		draw(a, svg.A("fill", "none"), svg.A("stroke", color), svg.F("stroke-width", 2*strokePx),
@@ -127,20 +127,15 @@ func landAt(pl *geom.ComponentPlacement, pad *geom.Pad, sh *geom.PadShape) (cx, 
 }
 
 // chamferOutline is a chamfered shape's outline in its own frame, or nil for a shape with no cut
-// corner. A roundrect rounds the corners it keeps by a quarter of its smaller side, as drawShapeAt
-// does.
+// corner. A roundrect rounds the corners it keeps by its round_ratio, as drawShapeAt does.
 func chamferOutline(sh *geom.PadShape) [][2]float64 {
 	w, h := float64(sh.GetSize().GetX()), float64(sh.GetSize().GetY())
-	round := 0.0
-	if sh.GetShape() == "roundrect" {
-		round = math.Min(w, h) * 0.25
-	}
-	return geomath.ChamferOutline(w, h, sh.GetChamfer(), round)
+	return geomath.ChamferOutline(w, h, sh.GetChamfer(), geomath.RoundRadius(sh.GetShape(), w, h, sh.RoundRatio))
 }
 
 // padLand is a pad's own shape as a padstack land, centred on the pad.
 func padLand(pad *geom.Pad) *geom.PadShape {
-	return &geom.PadShape{Shape: pad.GetShape(), Size: pad.GetSize(), Chamfer: pad.GetChamfer()}
+	return &geom.PadShape{Shape: pad.GetShape(), Size: pad.GetSize(), Chamfer: pad.GetChamfer(), RoundRatio: pad.RoundRatio}
 }
 
 // drawBarrel draws a plated hole's barrel, a ring at the drill's edge around a page-coloured hole.

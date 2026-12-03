@@ -191,7 +191,15 @@ func BoardSVG(b *geom.BoardGeometry, opts ...Option) string {
 			}
 			w := math.Max(float64(gr.GetWidth())*scale, strokePx)
 			c.Group(svg.AEsc("data-layer", gr.GetLayer()))
-			writeShape(c, gr.GetShape(), tx, ty, scale, w, style, boardArtColor(style, gr.GetLayer()))
+			if len(gr.GetHoles()) > 0 && gr.GetShape().GetKind() == geom.Shape_KIND_POLYLINE {
+				// A filled graphic with voids draws as one path, its rings filled even-odd (agni
+				// issue 2105).
+				color := boardArtColor(style, gr.GetLayer())
+				c.El("path", svg.A("d", ringsPathD(gr, tx, ty)), svg.A("fill", shapeFill(gr.GetShape(), style, color)),
+					svg.A("fill-rule", "evenodd"), svg.A("stroke", color), svg.F("stroke-width", w))
+			} else {
+				writeShape(c, gr.GetShape(), tx, ty, scale, w, style, boardArtColor(style, gr.GetLayer()))
+			}
 			c.GroupEnd()
 		}
 		c.GroupEnd()
@@ -552,6 +560,25 @@ func arcPathD(s *geom.TrackSegment, a geomath.Arc, fr sheetFrame) string {
 	return "M " + pt(s.GetA()) + half(h1, s.GetMid()) + half(a.Sweep-h1, s.GetB())
 }
 
+// ringsPathD is an SVG path through a graphic's outline and each of its holes, every ring closed.
+func ringsPathD(gr *geom.BoardGraphic, tx, ty func(int64) float64) string {
+	var b strings.Builder
+	ring := func(pts []*geom.Point) {
+		if len(pts) == 0 {
+			return
+		}
+		if b.Len() > 0 {
+			b.WriteByte(' ')
+		}
+		b.WriteString("M " + points(pts, tx, ty) + " Z")
+	}
+	ring(gr.GetShape().GetPoints())
+	for _, h := range gr.GetHoles() {
+		ring(h.GetPoints())
+	}
+	return b.String()
+}
+
 func padWorld(pl *geom.ComponentPlacement, pad *geom.Pad) (int64, int64) {
 	p := geomath.ComposePlacement(pl.GetAt(), pl.GetRotationDeg(), pl.GetMirror(), pad.GetAt())
 	return p.X, p.Y
@@ -579,14 +606,16 @@ func drawPadWith(c *svg.Canvas, pl *geom.ComponentPlacement, pad *geom.Pad, fr s
 		}
 	}
 	wx, wy := padWorld(pl, pad)
-	drawShapeAt(c, wx, wy, pad.GetShape(), pad.GetSize(), geomath.PadAngle(pl, pad), fr, attrs...)
+	drawShapeAt(c, wx, wy, padLand(pad), geomath.PadAngle(pl, pad), fr, attrs...)
 }
 
-// drawShapeAt draws a pad shape centred on a board point, turned deg degrees CCW on the board.
+// drawShapeAt draws a pad shape centred on a board point, turned deg degrees CCW on the board. Only
+// the shape's word, size and round_ratio count here; the caller places its offset.
 // A pad's geometry, its turn's centre included, is written to a thousandth of a pixel, so the
 // measuring tool snaps to its centre to the micrometre (agni issue 133). A half turn about a centre
 // written apart from the pad's own would move the pad by twice the difference.
-func drawShapeAt(c *svg.Canvas, wx, wy int64, shape string, size *geom.Point, deg float64, fr sheetFrame, attrs ...svg.Attr) {
+func drawShapeAt(c *svg.Canvas, wx, wy int64, sh *geom.PadShape, deg float64, fr sheetFrame, attrs ...svg.Attr) {
+	shape, size := sh.GetShape(), sh.GetSize()
 	cx, cy := fr.tx(wx), fr.ty(wy)
 	w := math.Max(float64(size.GetX())*fr.scale, strokePx)
 	h := math.Max(float64(size.GetY())*fr.scale, strokePx)
@@ -604,7 +633,9 @@ func drawShapeAt(c *svg.Canvas, wx, wy int64, shape string, size *geom.Point, de
 		attrs = append(attrs, svg.F("rx", math.Min(w, h)/2))
 		c.El("rect", append([]svg.Attr{svg.F3("x", cx-w/2), svg.F3("y", cy-h/2), svg.F3("width", w), svg.F3("height", h)}, attrs...)...)
 	case "roundrect":
-		attrs = append(attrs, svg.F("rx", math.Min(w, h)*0.25))
+		if r := geomath.RoundRadius(shape, w, h, sh.RoundRatio); r > 0 {
+			attrs = append(attrs, svg.F("rx", r))
+		}
 		c.El("rect", append([]svg.Attr{svg.F3("x", cx-w/2), svg.F3("y", cy-h/2), svg.F3("width", w), svg.F3("height", h)}, attrs...)...)
 	default: // "rect" and anything unknown
 		c.El("rect", append([]svg.Attr{svg.F3("x", cx-w/2), svg.F3("y", cy-h/2), svg.F3("width", w), svg.F3("height", h)}, attrs...)...)

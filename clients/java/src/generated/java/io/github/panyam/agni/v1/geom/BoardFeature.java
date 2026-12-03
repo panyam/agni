@@ -45,6 +45,7 @@ private static final long serialVersionUID = 0L;
     lands_ = java.util.Collections.emptyList();
     fromLayer_ = "";
     toLayer_ = "";
+    outline_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -858,6 +859,88 @@ private static final long serialVersionUID = 0L;
     return drillSlot_ == null ? io.github.panyam.agni.v1.geom.DrillSlot.getDefaultInstance() : drillSlot_;
   }
 
+  public static final int CORNER_RADIUS_FIELD_NUMBER = 26;
+  private long cornerRadius_ = 0L;
+  /**
+   * <pre>
+   * corner_radius is a roundrect pad's corner radius in board units, from its round_ratio, and 0 for
+   * square corners (agni 2105).
+   * </pre>
+   *
+   * <code>int64 corner_radius = 26 [json_name = "cornerRadius"];</code>
+   * @return The cornerRadius.
+   */
+  @java.lang.Override
+  public long getCornerRadius() {
+    return cornerRadius_;
+  }
+
+  public static final int OUTLINE_FIELD_NUMBER = 27;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.geom.Point> outline_;
+  /**
+   * <pre>
+   * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+   * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.geom.Point> getOutlineList() {
+    return outline_;
+  }
+  /**
+   * <pre>
+   * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+   * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.geom.PointOrBuilder> 
+      getOutlineOrBuilderList() {
+    return outline_;
+  }
+  /**
+   * <pre>
+   * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+   * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+   */
+  @java.lang.Override
+  public int getOutlineCount() {
+    return outline_.size();
+  }
+  /**
+   * <pre>
+   * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+   * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.Point getOutline(int index) {
+    return outline_.get(index);
+  }
+  /**
+   * <pre>
+   * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+   * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.PointOrBuilder getOutlineOrBuilder(
+      int index) {
+    return outline_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -946,6 +1029,12 @@ private static final long serialVersionUID = 0L;
     }
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeMessage(25, getDrillSlot());
+    }
+    if (cornerRadius_ != 0L) {
+      output.writeInt64(26, cornerRadius_);
+    }
+    for (int i = 0; i < outline_.size(); i++) {
+      output.writeMessage(27, outline_.get(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -1049,6 +1138,19 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(25, getDrillSlot());
     }
+    if (cornerRadius_ != 0L) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt64Size(26, cornerRadius_);
+    }
+
+        {
+          final int count = outline_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(outline_.get(i));
+          }
+          size += 2 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -1132,6 +1234,10 @@ private static final long serialVersionUID = 0L;
       if (!getDrillSlot()
           .equals(other.getDrillSlot())) return false;
     }
+    if (getCornerRadius()
+        != other.getCornerRadius()) return false;
+    if (!getOutlineList()
+        .equals(other.getOutlineList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -1212,6 +1318,13 @@ private static final long serialVersionUID = 0L;
     if (hasDrillSlot()) {
       hash = (37 * hash) + DRILL_SLOT_FIELD_NUMBER;
       hash = (53 * hash) + getDrillSlot().hashCode();
+    }
+    hash = (37 * hash) + CORNER_RADIUS_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+        getCornerRadius());
+    if (getOutlineCount() > 0) {
+      hash = (37 * hash) + OUTLINE_FIELD_NUMBER;
+      hash = (53 * hash) + getOutlineList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -1354,6 +1467,7 @@ private static final long serialVersionUID = 0L;
         internalGetLandsFieldBuilder();
         internalGetPourFieldBuilder();
         internalGetDrillSlotFieldBuilder();
+        internalGetOutlineFieldBuilder();
       }
     }
     @java.lang.Override
@@ -1399,6 +1513,14 @@ private static final long serialVersionUID = 0L;
         drillSlotBuilder_.dispose();
         drillSlotBuilder_ = null;
       }
+      cornerRadius_ = 0L;
+      if (outlineBuilder_ == null) {
+        outline_ = java.util.Collections.emptyList();
+      } else {
+        outline_ = null;
+        outlineBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x04000000);
       return this;
     }
 
@@ -1440,6 +1562,15 @@ private static final long serialVersionUID = 0L;
         result.lands_ = lands_;
       } else {
         result.lands_ = landsBuilder_.build();
+      }
+      if (outlineBuilder_ == null) {
+        if (((bitField0_ & 0x04000000) != 0)) {
+          outline_ = java.util.Collections.unmodifiableList(outline_);
+          bitField0_ = (bitField0_ & ~0x04000000);
+        }
+        result.outline_ = outline_;
+      } else {
+        result.outline_ = outlineBuilder_.build();
       }
     }
 
@@ -1523,6 +1654,9 @@ private static final long serialVersionUID = 0L;
             ? drillSlot_
             : drillSlotBuilder_.build();
         to_bitField0_ |= 0x00000002;
+      }
+      if (((from_bitField0_ & 0x02000000) != 0)) {
+        result.cornerRadius_ = cornerRadius_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -1650,6 +1784,35 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasDrillSlot()) {
         mergeDrillSlot(other.getDrillSlot());
+      }
+      if (other.getCornerRadius() != 0L) {
+        setCornerRadius(other.getCornerRadius());
+      }
+      if (outlineBuilder_ == null) {
+        if (!other.outline_.isEmpty()) {
+          if (outline_.isEmpty()) {
+            outline_ = other.outline_;
+            bitField0_ = (bitField0_ & ~0x04000000);
+          } else {
+            ensureOutlineIsMutable();
+            outline_.addAll(other.outline_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.outline_.isEmpty()) {
+          if (outlineBuilder_.isEmpty()) {
+            outlineBuilder_.dispose();
+            outlineBuilder_ = null;
+            outline_ = other.outline_;
+            bitField0_ = (bitField0_ & ~0x04000000);
+            outlineBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetOutlineFieldBuilder() : null;
+          } else {
+            outlineBuilder_.addAllMessages(other.outline_);
+          }
+        }
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1812,6 +1975,24 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x01000000;
               break;
             } // case 202
+            case 208: {
+              cornerRadius_ = input.readInt64();
+              bitField0_ |= 0x02000000;
+              break;
+            } // case 208
+            case 218: {
+              io.github.panyam.agni.v1.geom.Point m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.geom.Point.parser(),
+                      extensionRegistry);
+              if (outlineBuilder_ == null) {
+                ensureOutlineIsMutable();
+                outline_.add(m);
+              } else {
+                outlineBuilder_.addMessage(m);
+              }
+              break;
+            } // case 218
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -3608,6 +3789,377 @@ private static final long serialVersionUID = 0L;
         drillSlot_ = null;
       }
       return drillSlotBuilder_;
+    }
+
+    private long cornerRadius_ ;
+    /**
+     * <pre>
+     * corner_radius is a roundrect pad's corner radius in board units, from its round_ratio, and 0 for
+     * square corners (agni 2105).
+     * </pre>
+     *
+     * <code>int64 corner_radius = 26 [json_name = "cornerRadius"];</code>
+     * @return The cornerRadius.
+     */
+    @java.lang.Override
+    public long getCornerRadius() {
+      return cornerRadius_;
+    }
+    /**
+     * <pre>
+     * corner_radius is a roundrect pad's corner radius in board units, from its round_ratio, and 0 for
+     * square corners (agni 2105).
+     * </pre>
+     *
+     * <code>int64 corner_radius = 26 [json_name = "cornerRadius"];</code>
+     * @param value The cornerRadius to set.
+     * @return This builder for chaining.
+     */
+    public Builder setCornerRadius(long value) {
+
+      cornerRadius_ = value;
+      bitField0_ |= 0x02000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * corner_radius is a roundrect pad's corner radius in board units, from its round_ratio, and 0 for
+     * square corners (agni 2105).
+     * </pre>
+     *
+     * <code>int64 corner_radius = 26 [json_name = "cornerRadius"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearCornerRadius() {
+      bitField0_ = (bitField0_ & ~0x02000000);
+      cornerRadius_ = 0L;
+      onChanged();
+      return this;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.geom.Point> outline_ =
+      java.util.Collections.emptyList();
+    private void ensureOutlineIsMutable() {
+      if (!((bitField0_ & 0x04000000) != 0)) {
+        outline_ = new java.util.ArrayList<io.github.panyam.agni.v1.geom.Point>(outline_);
+        bitField0_ |= 0x04000000;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.Point, io.github.panyam.agni.v1.geom.Point.Builder, io.github.panyam.agni.v1.geom.PointOrBuilder> outlineBuilder_;
+
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.Point> getOutlineList() {
+      if (outlineBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(outline_);
+      } else {
+        return outlineBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public int getOutlineCount() {
+      if (outlineBuilder_ == null) {
+        return outline_.size();
+      } else {
+        return outlineBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Point getOutline(int index) {
+      if (outlineBuilder_ == null) {
+        return outline_.get(index);
+      } else {
+        return outlineBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public Builder setOutline(
+        int index, io.github.panyam.agni.v1.geom.Point value) {
+      if (outlineBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureOutlineIsMutable();
+        outline_.set(index, value);
+        onChanged();
+      } else {
+        outlineBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public Builder setOutline(
+        int index, io.github.panyam.agni.v1.geom.Point.Builder builderForValue) {
+      if (outlineBuilder_ == null) {
+        ensureOutlineIsMutable();
+        outline_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        outlineBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public Builder addOutline(io.github.panyam.agni.v1.geom.Point value) {
+      if (outlineBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureOutlineIsMutable();
+        outline_.add(value);
+        onChanged();
+      } else {
+        outlineBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public Builder addOutline(
+        int index, io.github.panyam.agni.v1.geom.Point value) {
+      if (outlineBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureOutlineIsMutable();
+        outline_.add(index, value);
+        onChanged();
+      } else {
+        outlineBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public Builder addOutline(
+        io.github.panyam.agni.v1.geom.Point.Builder builderForValue) {
+      if (outlineBuilder_ == null) {
+        ensureOutlineIsMutable();
+        outline_.add(builderForValue.build());
+        onChanged();
+      } else {
+        outlineBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public Builder addOutline(
+        int index, io.github.panyam.agni.v1.geom.Point.Builder builderForValue) {
+      if (outlineBuilder_ == null) {
+        ensureOutlineIsMutable();
+        outline_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        outlineBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public Builder addAllOutline(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.geom.Point> values) {
+      if (outlineBuilder_ == null) {
+        ensureOutlineIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, outline_);
+        onChanged();
+      } else {
+        outlineBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public Builder clearOutline() {
+      if (outlineBuilder_ == null) {
+        outline_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x04000000);
+        onChanged();
+      } else {
+        outlineBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public Builder removeOutline(int index) {
+      if (outlineBuilder_ == null) {
+        ensureOutlineIsMutable();
+        outline_.remove(index);
+        onChanged();
+      } else {
+        outlineBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Point.Builder getOutlineBuilder(
+        int index) {
+      return internalGetOutlineFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PointOrBuilder getOutlineOrBuilder(
+        int index) {
+      if (outlineBuilder_ == null) {
+        return outline_.get(index);  } else {
+        return outlineBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.geom.PointOrBuilder> 
+         getOutlineOrBuilderList() {
+      if (outlineBuilder_ != null) {
+        return outlineBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(outline_);
+      }
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Point.Builder addOutlineBuilder() {
+      return internalGetOutlineFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.geom.Point.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Point.Builder addOutlineBuilder(
+        int index) {
+      return internalGetOutlineFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.geom.Point.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+     * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.Point.Builder> 
+         getOutlineBuilderList() {
+      return internalGetOutlineFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.Point, io.github.panyam.agni.v1.geom.Point.Builder, io.github.panyam.agni.v1.geom.PointOrBuilder> 
+        internalGetOutlineFieldBuilder() {
+      if (outlineBuilder_ == null) {
+        outlineBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.geom.Point, io.github.panyam.agni.v1.geom.Point.Builder, io.github.panyam.agni.v1.geom.PointOrBuilder>(
+                outline_,
+                ((bitField0_ & 0x04000000) != 0),
+                getParentForChildren(),
+                isClean());
+        outline_ = null;
+      }
+      return outlineBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.geom.BoardFeature)

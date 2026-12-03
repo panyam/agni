@@ -293,6 +293,15 @@ func (b *boardBuilder) copperItems() {
 		nc := get(b.netName(rg.net))
 		nc.Shapes = append(nc.Shapes, sh)
 	}
+	// A fill on a copper layer is a rectangle of copper on its net (agni issue 2105).
+	for _, f := range b.p.fills {
+		layer := b.copper[int(f.layer)]
+		if f.keepout || layer == "" || b.graphical(f.comp) {
+			continue
+		}
+		nc := get(b.netName(f.net))
+		nc.Shapes = append(nc.Shapes, &geom.CopperShape{Layer: layer, Outline: &geom.Polyline{Points: b.fillCorners(f)}})
+	}
 	for _, v := range b.p.vias {
 		from, to := b.copper[int(v.from)], b.copper[int(v.to)]
 		if from == "" || to == "" {
@@ -321,6 +330,19 @@ func (b *boardBuilder) copperItems() {
 
 // ring converts a region's vertices, absolute and in internal units, to a polyline in the
 // contract's frame.
+// fillCorners returns a fill's four corners, counter-clockwise from (x1, y1), each turned rot degrees
+// counter-clockwise about the rectangle's middle, as Altium turns a fill.
+func (b *boardBuilder) fillCorners(f fill) []*geom.Point {
+	cx, cy := float64(f.x1+f.x2)/2, float64(f.y1+f.y2)/2
+	sin, cos := math.Sincos(f.rot * math.Pi / 180)
+	pts := make([]*geom.Point, 0, 4)
+	for _, q := range [][2]int64{{f.x1, f.y1}, {f.x2, f.y1}, {f.x2, f.y2}, {f.x1, f.y2}} {
+		dx, dy := float64(q[0])-cx, float64(q[1])-cy
+		pts = append(pts, b.pt(int64(math.Round(cx+dx*cos-dy*sin)), int64(math.Round(cy+dx*sin+dy*cos))))
+	}
+	return pts
+}
+
 func (b *boardBuilder) ring(pts [][2]float64) *geom.Polyline {
 	pl := &geom.Polyline{Points: make([]*geom.Point, 0, len(pts))}
 	for _, q := range pts {
@@ -389,6 +411,16 @@ func (b *boardBuilder) art() {
 			b.g.Graphics = append(b.g.Graphics, &geom.BoardGraphic{
 				Shape: &geom.Shape{Kind: geom.Shape_KIND_POLYLINE, Points: pts},
 				Layer: layer, RefDes: ref(a.comp), Width: nm(a.width),
+			})
+		}
+	}
+	// A fill off copper is a filled rectangle on the silkscreen or a documentation row (agni issue
+	// 2105). A keepout fill is a rule, not a drawing.
+	for _, f := range b.p.fills {
+		if layer := rowOf(f.layer, f.layerV7); layer != "" && !f.keepout {
+			b.g.Graphics = append(b.g.Graphics, &geom.BoardGraphic{
+				Shape: &geom.Shape{Kind: geom.Shape_KIND_POLYLINE, Points: b.fillCorners(f), Fill: geom.Shape_FILL_OUTLINE},
+				Layer: layer, RefDes: ref(f.comp),
 			})
 		}
 	}

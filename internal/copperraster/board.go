@@ -19,8 +19,9 @@ import (
 //
 // A pad is drawn from its shape word at its board position, composed as the contract defines it:
 // world = at + M(R(rotation) * local), with M mirroring X on a mirrored placement. A padstack land
-// sits at its offset, and a custom land with an outline fills it (agni 1407). Any other shape the
-// contract has no outline for (custom, octagon, chamfered) is drawn as its rectangle extent.
+// sits at its offset, and a custom land with an outline fills it (agni 1407). A chamfered land fills
+// geomath.ChamferOutline, and a roundrect rounds its corners by geomath.RoundRadius (agni 2105). Any
+// other shape the contract has no outline for (custom, octagon) is drawn as its rectangle extent.
 func DrawBoardLayer(g *geom.BoardGeometry, layer string, order []string, tracks, lands *Bitmap) {
 	scale := float64(g.GetUnitNm())
 	if scale == 0 {
@@ -63,7 +64,7 @@ func DrawBoardLayer(g *geom.BoardGeometry, layer string, order []string, tracks,
 			if ps := stacks[v.GetPadstack()]; ps != nil {
 				vx, vy := float64(v.GetAt().GetX())*scale, float64(v.GetAt().GetY())*scale
 				if land := LandOn(ps, layer); land != nil {
-					drawShape(lands, vx, vy, land.GetShape(), float64(land.GetSize().GetX())*scale, float64(land.GetSize().GetY())*scale, 0)
+					drawShape(lands, vx, vy, land, scale, 0)
 				}
 				continue
 			}
@@ -98,6 +99,10 @@ func padOn(pad *geom.Pad, layer string) bool {
 }
 
 func drawPad(b *Bitmap, pl *geom.ComponentPlacement, pad *geom.Pad, scale float64) {
+	land := &geom.PadShape{Shape: pad.GetShape(), Size: pad.GetSize(), Chamfer: pad.GetChamfer(), RoundRatio: pad.RoundRatio}
+	if drawChamfered(b, pl, pad, land, scale) {
+		return
+	}
 	rot := pl.GetRotationDeg() * math.Pi / 180
 	s, c := math.Sincos(rot)
 	lx, ly := float64(pad.GetAt().GetX()), float64(pad.GetAt().GetY())
@@ -109,7 +114,7 @@ func drawPad(b *Bitmap, pl *geom.ComponentPlacement, pad *geom.Pad, scale float6
 	}
 	cx := (float64(pl.GetAt().GetX()) + x) * scale
 	cy := (float64(pl.GetAt().GetY()) + y) * scale
-	drawShape(b, cx, cy, pad.GetShape(), float64(pad.GetSize().GetX())*scale, float64(pad.GetSize().GetY())*scale, angle)
+	drawShape(b, cx, cy, land, scale, angle)
 }
 
 // drawLand draws a padstack's land for one pad. The land's offset and outline are in the pad's own
@@ -125,20 +130,45 @@ func drawLand(b *Bitmap, pl *geom.ComponentPlacement, pad *geom.Pad, land *geom.
 		b.Rings([][][2]float64{ring}, true)
 		return
 	}
+	if drawChamfered(b, pl, pad, land, scale) {
+		return
+	}
 	cx, cy := geomath.PlaceLand(pl, pad, ox, oy)
 	angle := pl.GetRotationDeg() + pad.GetRotationDeg()
 	if pl.GetMirror() {
 		angle = -angle
 	}
-	drawShape(b, cx*scale, cy*scale, land.GetShape(), float64(land.GetSize().GetX())*scale, float64(land.GetSize().GetY())*scale, angle)
+	drawShape(b, cx*scale, cy*scale, land, scale, angle)
 }
 
-func drawShape(b *Bitmap, cx, cy float64, shape string, w, h, angle float64) {
-	switch shape {
+// drawChamfered fills a land whose chamfer cuts a corner, placing each point of its outline through
+// the pad's and the placement's turns (agni 2105). It reports false for a land with no cut corner.
+func drawChamfered(b *Bitmap, pl *geom.ComponentPlacement, pad *geom.Pad, land *geom.PadShape, scale float64) bool {
+	w, h := float64(land.GetSize().GetX()), float64(land.GetSize().GetY())
+	out := geomath.ChamferOutline(w, h, land.GetChamfer(), geomath.RoundRadius(land.GetShape(), w, h, land.RoundRatio))
+	if out == nil {
+		return false
+	}
+	ox, oy := float64(land.GetOffset().GetX()), float64(land.GetOffset().GetY())
+	ring := make([][2]float64, 0, len(out))
+	for _, p := range out {
+		x, y := geomath.PlaceLand(pl, pad, ox+p[0], oy+p[1])
+		ring = append(ring, [2]float64{x * scale, y * scale})
+	}
+	b.Rings([][][2]float64{ring}, true)
+	return true
+}
+
+// drawShape draws a land's shape word centred on (cx, cy), its size scaled by scale.
+func drawShape(b *Bitmap, cx, cy float64, land *geom.PadShape, scale, angle float64) {
+	w, h := float64(land.GetSize().GetX())*scale, float64(land.GetSize().GetY())*scale
+	switch land.GetShape() {
 	case "circle":
 		b.Disc(cx, cy, math.Min(w, h))
 	case "oval":
 		b.Oval(cx, cy, w, h, angle)
+	case "roundrect":
+		b.RoundRect(cx, cy, w, h, geomath.RoundRadius("roundrect", w, h, land.RoundRatio), angle)
 	default:
 		b.Rect(cx, cy, w, h, angle)
 	}

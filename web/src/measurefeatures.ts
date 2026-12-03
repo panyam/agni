@@ -32,6 +32,10 @@ export interface Feature {
   sizeY: number;
   rotationDeg: number;
   shape: string;
+  // cornerRadius is a roundrect pad's corner radius, 0 for square corners (agni issue 2105).
+  cornerRadius: number;
+  // outline is a chamfered pad's land on the board, empty when its shape and size describe it.
+  outline: BoardPoint[];
   drill: number;
   // slotLength is a slotted hole's length end to end, and 0 for a round hole. drill keeps its width.
   slotLength: number;
@@ -88,6 +92,8 @@ export function featureSet(resp: Pick<GetBoardFeaturesResponse, "features" | "ou
       sizeY: Number(f.sizeY) / per,
       rotationDeg: f.rotationDeg,
       shape: f.shape,
+      cornerRadius: Number(f.cornerRadius) / per,
+      outline: f.outline.map((q) => pt(q.x, q.y)),
       drill: Number(f.drill) / per,
       slotLength: Number(f.drillSlot?.length ?? 0) / per,
       lands: f.lands.map((l) => ({ layer: l.layer, size: Number(l.size) / per })),
@@ -240,10 +246,12 @@ export function edgeDistance(f: Feature, outline: BoardPoint[][]): number | null
     case "via":
       return Math.max(0, toOutline(f.a, f.a) - f.sizeX / 2);
     case "pad": {
-      const corners = padCorners(f);
+      // A pad is its core, grown by its rounding: a chamfered outline grown by none, or a rectangle
+      // shrunk by the radius on every side and grown back round.
+      const { core, round } = padCore(f);
       let d = Infinity;
-      for (let i = 0; i < corners.length; i++) d = Math.min(d, toOutline(corners[i], corners[(i + 1) % corners.length]));
-      return Math.max(0, f.shape === "circle" ? toOutline(f.a, f.a) - f.sizeX / 2 : d);
+      for (let i = 0; i < core.length; i++) d = Math.min(d, toOutline(core[i], core[(i + 1) % core.length]));
+      return Math.max(0, d - round);
     }
     case "pour": {
       const ring = f.rings[0] ?? [];
@@ -302,25 +310,40 @@ function nearestOnArc(p: BoardPoint, f: Feature): BoardPoint {
   return { x: f.c.x + f.radius * Math.cos(at), y: f.c.y + f.radius * Math.sin(at) };
 }
 
-function padCorners(f: Feature): BoardPoint[] {
+// padRound is how far a pad's corners round: half a circle's or an oval's narrow side, a roundrect's
+// corner radius, and 0 for square or chamfered corners (agni issue 2105).
+function padRound(f: Feature): number {
+  if (f.outline.length > 2) return 0;
+  if (f.shape === "circle") return f.sizeX / 2;
+  if (f.shape === "oval") return Math.min(f.sizeX, f.sizeY) / 2;
+  return Math.min(f.cornerRadius, Math.min(f.sizeX, f.sizeY) / 2);
+}
+
+// padCore is a pad as a polygon and a rounding: the pad is every point within round of the polygon.
+// A chamfered pad is its outline with no rounding. Any other pad is its rectangle shrunk by its
+// rounding on every side, turned to its angle on the board.
+function padCore(f: Feature): { core: BoardPoint[]; round: number } {
+  if (f.outline.length > 2) return { core: f.outline, round: 0 };
+  const round = padRound(f);
   const r = (f.rotationDeg * Math.PI) / 180;
-  const hx = f.sizeX / 2;
-  const hy = f.sizeY / 2;
-  return [
+  const hx = f.sizeX / 2 - round;
+  const hy = f.sizeY / 2 - round;
+  const core = [
     [-hx, -hy],
     [hx, -hy],
     [hx, hy],
     [-hx, hy],
   ].map(([x, y]) => ({ x: f.a.x + x * Math.cos(r) - y * Math.sin(r), y: f.a.y + x * Math.sin(r) + y * Math.cos(r) }));
+  return { core, round };
 }
 
 // padDistance is how far p lies outside a pad, 0 inside it.
 function padDistance(f: Feature, p: BoardPoint): number {
-  if (f.shape === "circle") return Math.max(0, dist(p, f.a) - f.sizeX / 2);
-  const r = (-f.rotationDeg * Math.PI) / 180;
-  const x = (p.x - f.a.x) * Math.cos(r) - (p.y - f.a.y) * Math.sin(r);
-  const y = (p.x - f.a.x) * Math.sin(r) + (p.y - f.a.y) * Math.cos(r);
-  return Math.hypot(Math.max(0, Math.abs(x) - f.sizeX / 2), Math.max(0, Math.abs(y) - f.sizeY / 2));
+  const { core, round } = padCore(f);
+  if (pointInRings(p, [core])) return 0;
+  let d = Infinity;
+  for (let i = 0; i < core.length; i++) d = Math.min(d, dist(p, nearestOnSegment(p, core[i], core[(i + 1) % core.length])));
+  return Math.max(0, d - round);
 }
 
 // pointInRings says p lies inside the first ring and outside every later one, by the even-odd rule.

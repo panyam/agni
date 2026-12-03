@@ -988,6 +988,12 @@ impl serde::Serialize for BoardFeature {
         if self.drill_slot.is_some() {
             len += 1;
         }
+        if self.corner_radius != 0 {
+            len += 1;
+        }
+        if !self.outline.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.BoardFeature", len)?;
         if self.kind != 0 {
             let v = board_feature::Kind::try_from(self.kind)
@@ -1086,6 +1092,14 @@ impl serde::Serialize for BoardFeature {
         if let Some(v) = self.drill_slot.as_ref() {
             struct_ser.serialize_field("drillSlot", v)?;
         }
+        if self.corner_radius != 0 {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("cornerRadius", ToString::to_string(&self.corner_radius).as_str())?;
+        }
+        if !self.outline.is_empty() {
+            struct_ser.serialize_field("outline", &self.outline)?;
+        }
         struct_ser.end()
     }
 }
@@ -1128,6 +1142,9 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
             "pour",
             "drill_slot",
             "drillSlot",
+            "corner_radius",
+            "cornerRadius",
+            "outline",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1157,6 +1174,8 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
             Area,
             Pour,
             DrillSlot,
+            CornerRadius,
+            Outline,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -1203,6 +1222,8 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
                             "area" => Ok(GeneratedField::Area),
                             "pour" => Ok(GeneratedField::Pour),
                             "drillSlot" | "drill_slot" => Ok(GeneratedField::DrillSlot),
+                            "cornerRadius" | "corner_radius" => Ok(GeneratedField::CornerRadius),
+                            "outline" => Ok(GeneratedField::Outline),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -1247,6 +1268,8 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
                 let mut area__ = None;
                 let mut pour__ = None;
                 let mut drill_slot__ = None;
+                let mut corner_radius__ = None;
+                let mut outline__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Kind => {
@@ -1427,6 +1450,20 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
                             }
                             drill_slot__ = map_.next_value()?;
                         }
+                        GeneratedField::CornerRadius => {
+                            if corner_radius__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("cornerRadius"));
+                            }
+                            corner_radius__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Outline => {
+                            if outline__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("outline"));
+                            }
+                            outline__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(BoardFeature {
@@ -1455,6 +1492,8 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
                     area: area__.unwrap_or_default(),
                     pour: pour__,
                     drill_slot: drill_slot__,
+                    corner_radius: corner_radius__.unwrap_or_default(),
+                    outline: outline__.unwrap_or_default(),
                 })
             }
         }
@@ -1884,6 +1923,9 @@ impl serde::Serialize for BoardGraphic {
         if self.width != 0 {
             len += 1;
         }
+        if !self.holes.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.BoardGraphic", len)?;
         if let Some(v) = self.shape.as_ref() {
             struct_ser.serialize_field("shape", v)?;
@@ -1898,6 +1940,9 @@ impl serde::Serialize for BoardGraphic {
             #[allow(clippy::needless_borrow)]
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("width", ToString::to_string(&self.width).as_str())?;
+        }
+        if !self.holes.is_empty() {
+            struct_ser.serialize_field("holes", &self.holes)?;
         }
         struct_ser.end()
     }
@@ -1914,6 +1959,7 @@ impl<'de> serde::Deserialize<'de> for BoardGraphic {
             "ref_des",
             "refDes",
             "width",
+            "holes",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1922,6 +1968,7 @@ impl<'de> serde::Deserialize<'de> for BoardGraphic {
             Layer,
             RefDes,
             Width,
+            Holes,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -1947,6 +1994,7 @@ impl<'de> serde::Deserialize<'de> for BoardGraphic {
                             "layer" => Ok(GeneratedField::Layer),
                             "refDes" | "ref_des" => Ok(GeneratedField::RefDes),
                             "width" => Ok(GeneratedField::Width),
+                            "holes" => Ok(GeneratedField::Holes),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -1970,6 +2018,7 @@ impl<'de> serde::Deserialize<'de> for BoardGraphic {
                 let mut layer__ = None;
                 let mut ref_des__ = None;
                 let mut width__ = None;
+                let mut holes__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Shape => {
@@ -1998,6 +2047,12 @@ impl<'de> serde::Deserialize<'de> for BoardGraphic {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::Holes => {
+                            if holes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("holes"));
+                            }
+                            holes__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(BoardGraphic {
@@ -2005,6 +2060,7 @@ impl<'de> serde::Deserialize<'de> for BoardGraphic {
                     layer: layer__.unwrap_or_default(),
                     ref_des: ref_des__.unwrap_or_default(),
                     width: width__.unwrap_or_default(),
+                    holes: holes__.unwrap_or_default(),
                 })
             }
         }
@@ -7920,6 +7976,9 @@ impl serde::Serialize for Pad {
         if self.chamfer.is_some() {
             len += 1;
         }
+        if self.round_ratio.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.Pad", len)?;
         if !self.number.is_empty() {
             struct_ser.serialize_field("number", &self.number)?;
@@ -7956,6 +8015,9 @@ impl serde::Serialize for Pad {
         if let Some(v) = self.chamfer.as_ref() {
             struct_ser.serialize_field("chamfer", v)?;
         }
+        if let Some(v) = self.round_ratio.as_ref() {
+            struct_ser.serialize_field("roundRatio", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -7979,6 +8041,8 @@ impl<'de> serde::Deserialize<'de> for Pad {
             "drill_slot",
             "drillSlot",
             "chamfer",
+            "round_ratio",
+            "roundRatio",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -7994,6 +8058,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
             Padstack,
             DrillSlot,
             Chamfer,
+            RoundRatio,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -8026,6 +8091,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
                             "padstack" => Ok(GeneratedField::Padstack),
                             "drillSlot" | "drill_slot" => Ok(GeneratedField::DrillSlot),
                             "chamfer" => Ok(GeneratedField::Chamfer),
+                            "roundRatio" | "round_ratio" => Ok(GeneratedField::RoundRatio),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -8056,6 +8122,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
                 let mut padstack__ = None;
                 let mut drill_slot__ = None;
                 let mut chamfer__ = None;
+                let mut round_ratio__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Number => {
@@ -8128,6 +8195,14 @@ impl<'de> serde::Deserialize<'de> for Pad {
                             }
                             chamfer__ = map_.next_value()?;
                         }
+                        GeneratedField::RoundRatio => {
+                            if round_ratio__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("roundRatio"));
+                            }
+                            round_ratio__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
                     }
                 }
                 Ok(Pad {
@@ -8142,6 +8217,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
                     padstack: padstack__.unwrap_or_default(),
                     drill_slot: drill_slot__,
                     chamfer: chamfer__,
+                    round_ratio: round_ratio__,
                 })
             }
         }
@@ -8171,6 +8247,9 @@ impl serde::Serialize for PadShape {
         if self.chamfer.is_some() {
             len += 1;
         }
+        if self.round_ratio.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.PadShape", len)?;
         if !self.shape.is_empty() {
             struct_ser.serialize_field("shape", &self.shape)?;
@@ -8187,6 +8266,9 @@ impl serde::Serialize for PadShape {
         if let Some(v) = self.chamfer.as_ref() {
             struct_ser.serialize_field("chamfer", v)?;
         }
+        if let Some(v) = self.round_ratio.as_ref() {
+            struct_ser.serialize_field("roundRatio", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -8202,6 +8284,8 @@ impl<'de> serde::Deserialize<'de> for PadShape {
             "offset",
             "outline",
             "chamfer",
+            "round_ratio",
+            "roundRatio",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -8211,6 +8295,7 @@ impl<'de> serde::Deserialize<'de> for PadShape {
             Offset,
             Outline,
             Chamfer,
+            RoundRatio,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -8237,6 +8322,7 @@ impl<'de> serde::Deserialize<'de> for PadShape {
                             "offset" => Ok(GeneratedField::Offset),
                             "outline" => Ok(GeneratedField::Outline),
                             "chamfer" => Ok(GeneratedField::Chamfer),
+                            "roundRatio" | "round_ratio" => Ok(GeneratedField::RoundRatio),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -8261,6 +8347,7 @@ impl<'de> serde::Deserialize<'de> for PadShape {
                 let mut offset__ = None;
                 let mut outline__ = None;
                 let mut chamfer__ = None;
+                let mut round_ratio__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Shape => {
@@ -8293,6 +8380,14 @@ impl<'de> serde::Deserialize<'de> for PadShape {
                             }
                             chamfer__ = map_.next_value()?;
                         }
+                        GeneratedField::RoundRatio => {
+                            if round_ratio__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("roundRatio"));
+                            }
+                            round_ratio__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
                     }
                 }
                 Ok(PadShape {
@@ -8301,6 +8396,7 @@ impl<'de> serde::Deserialize<'de> for PadShape {
                     offset: offset__,
                     outline: outline__.unwrap_or_default(),
                     chamfer: chamfer__,
+                    round_ratio: round_ratio__,
                 })
             }
         }

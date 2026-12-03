@@ -113,3 +113,38 @@ func TestTheJetsonCutsFeaturesHoldItsFile(t *testing.T) {
 		t.Error("no via at (213.8, 76.2)")
 	}
 }
+
+// A pad's feature carries its corners for the measuring tool (agni 2105). A 2 mm roundrect at the
+// default ratio rounds by 0.5 mm, and at ratio 0 by none. A chamfered pad carries its outline on the
+// board, with each cut 0.5 mm along its edges, so the outline's points sit off the square's corners.
+func TestAPadFeatureCarriesItsCorners(t *testing.T) {
+	zero := 0.0
+	pad := func(n string, shape string, ratio *float64, ch *geom.Chamfer) *geom.Pad {
+		return &geom.Pad{Number: n, At: &geom.Point{X: int64(n[0]-'0') * 5 * nmPerMm}, Size: &geom.Point{X: 2 * nmPerMm, Y: 2 * nmPerMm}, Shape: shape, RoundRatio: ratio, Chamfer: ch, Layers: []string{"F.Cu"}}
+	}
+	b := &geom.BoardGeometry{Placements: []*geom.ComponentPlacement{{RefDes: "U1", At: &geom.Point{}, Pads: []*geom.Pad{
+		pad("1", "roundrect", nil, nil),
+		pad("2", "roundrect", &zero, nil),
+		pad("3", "rect", nil, &geom.Chamfer{Ratio: 0.25, Corners: []string{"top_left", "top_right", "bottom_left", "bottom_right"}}),
+	}}}}
+	got := map[string]*geom.BoardFeature{}
+	for _, f := range BoardFeatures(b) {
+		got[f.GetPin()] = f
+	}
+	if got["1"].GetCornerRadius() != 500_000 || got["2"].GetCornerRadius() != 0 || got["3"].GetCornerRadius() != 0 {
+		t.Errorf("corner radii %d, %d, %d, want 500000, 0, 0", got["1"].GetCornerRadius(), got["2"].GetCornerRadius(), got["3"].GetCornerRadius())
+	}
+	if len(got["1"].GetOutline()) != 0 {
+		t.Errorf("an uncut roundrect carries an outline of %d points, want none", len(got["1"].GetOutline()))
+	}
+	out := got["3"].GetOutline()
+	if len(out) != 8 {
+		t.Fatalf("the chamfered pad's outline has %d points, want 8", len(out))
+	}
+	for _, p := range out {
+		x, y := math.Abs(float64(p.GetX())-15*nmPerMm), math.Abs(float64(p.GetY()))
+		if !(x == 1*nmPerMm && y == 0.5*nmPerMm || x == 0.5*nmPerMm && y == 1*nmPerMm) {
+			t.Errorf("outline point (%d, %d) is not 0.5 mm along an edge from a corner of the pad at (15, 0) mm", p.GetX(), p.GetY())
+		}
+	}
+}

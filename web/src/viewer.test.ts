@@ -1543,7 +1543,7 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     expect(drawnLines(h)).toBe(3);
   });
 
-  it("fetches a hidden layer when the reader shows it, and keeps the view and any stack view", async () => {
+  it("fetches a hidden layer when the reader shows it, and keeps any stack view", async () => {
     const h = layeredHarness();
     await h.presenter.openFile("m", "x.kicad_pcb");
     await h.presenter.setMode("webgl");
@@ -1555,7 +1555,8 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     expect(keyCalls(h)[keyCalls(h).length - 1]).toEqual({ keysKey: "k1", layers: ["F.Fab"], stack: false });
     const shows = (h.canvas.showSheet as ReturnType<typeof vi.fn>).mock.calls;
     expect(shows[shows.length - 1][1]).toEqual({ keepStack: true });
-    expect(h.render.setView).toHaveBeenCalledWith("webgl", "view-webgl");
+    // The canvas keeps a moved view or refits an untouched one, so the presenter puts back none.
+    expect(h.render.setView).not.toHaveBeenCalled();
     // Hiding and showing it again asks for nothing more.
     const asked = layerCalls(h).length + keyCalls(h).length;
     h.presenter.toggleBoardLayer("F.Fab");

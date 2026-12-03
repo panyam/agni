@@ -408,26 +408,53 @@ func (s *DesignService) planAdd(ctx context.Context, mount string, p *webapi.Pro
 	if err != nil {
 		return addedDesign{}, fmt.Errorf("%s: %w", path.Join(folder, DesignDescriptorName), err)
 	}
-	add := addedDesign{id: id, record: DesignRecord{Title: title, Series: want.GetSeries(), Intent: intent}, decl: decl, contents: map[string][]byte{}}
-	decl.keep(&add.record, nil)
+	bomMapping, err := decl.BomMapping()
+	if err != nil {
+		return addedDesign{}, fmt.Errorf("%s: %w", path.Join(folder, DesignDescriptorName), err)
+	}
+	add := addedDesign{id: id, record: DesignRecord{Title: title, Series: want.GetSeries(), Intent: intent, BomMapping: bomMapping}, decl: decl, contents: map[string][]byte{}}
+	decl.keep(&add.record, nil, nil)
 	if plan.Declared {
 		add.record.Entry = plan.IDs[0]
 	}
 	for _, a := range plan.IDs {
 		w := ArtifactWrite{ID: a, AllowMissing: true}
-		root := ""
-		for i, pf := range plan.Files[a] {
+		root, rooted := "", false
+		for _, pf := range plan.Files[a] {
+			if pf.Folder == decl.bom {
+				continue
+			}
 			b := contents[pf.Folder]
 			sum := sha256.Sum256(b)
 			h := "sha256:" + hex.EncodeToString(sum[:])
 			add.contents[h] = b
 			w.Files = append(w.Files, &webapi.SnapshotFile{Path: pf.Rel, Sha256: h, Size: int64(len(b))})
-			if i == 0 {
-				root = strings.TrimSuffix(strings.TrimSuffix(pf.Folder, pf.Rel), "/")
+			if !rooted {
+				root, rooted = strings.TrimSuffix(strings.TrimSuffix(pf.Folder, pf.Rel), "/"), true
 			}
 		}
 		w.Source = &webapi.ArtifactSource{Mount: mount, Path: strings.Trim(path.Join(folder, root), "/")}
 		add.writes = append(add.writes, w)
+	}
+	// The BOM the design.yaml names is an artifact of its own, so the stored design reads it as the
+	// folder does (agni issue 2106). The proposal may not list it, since no reader opens a CSV.
+	bw, b, ok, err := decl.bomWrite(func(rel string) ([]byte, error) {
+		if b, ok := contents[rel]; ok {
+			return b, nil
+		}
+		u, err := mounts.NewURI(mount, path.Join(folder, rel))
+		if err != nil {
+			return nil, err
+		}
+		return s.mountRead.ReadFile(ctx, u)
+	})
+	if err != nil {
+		return addedDesign{}, fmt.Errorf("%s: %w", path.Join(folder, DesignDescriptorName), err)
+	}
+	if ok {
+		add.contents[bw.Files[0].GetSha256()] = b
+		bw.Source = &webapi.ArtifactSource{Mount: mount, Path: path.Join(folder, decl.bom)}
+		add.writes = append(add.writes, bw)
 	}
 	return add, nil
 }
@@ -446,7 +473,7 @@ func (s *DesignService) writeUpdated(ctx context.Context, a addedDesign) error {
 	// flatten_hierarchy it declares none of leaves the stored one, and an entry it names none of reads
 	// by type (agni issues 1858, 1864, 1887).
 	_, err := s.catalog.UpdateDesign(ctx, StandaloneDesignName(a.id), func(r *DesignRecord) {
-		a.decl.keep(r, a.record.Intent)
+		a.decl.keep(r, a.record.Intent, a.record.BomMapping)
 		r.Entry = a.record.Entry
 	})
 	return err

@@ -20,6 +20,8 @@ function feature(f: Partial<Feature> & Pick<Feature, "kind" | "net">): Feature {
     sizeY: 0,
     rotationDeg: 0,
     shape: "",
+    cornerRadius: 0,
+    outline: [],
     drill: 0,
     slotLength: 0,
     lands: [],

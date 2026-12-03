@@ -43,6 +43,7 @@ private static final long serialVersionUID = 0L;
   private BoardGraphic() {
     layer_ = "";
     refDes_ = "";
+    holes_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -211,6 +212,77 @@ private static final long serialVersionUID = 0L;
     return width_;
   }
 
+  public static final int HOLES_FIELD_NUMBER = 5;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.geom.Polyline> holes_;
+  /**
+   * <pre>
+   * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+   * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+   * its holes, even-odd, and strokes every ring. Empty for any other shape.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.geom.Polyline> getHolesList() {
+    return holes_;
+  }
+  /**
+   * <pre>
+   * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+   * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+   * its holes, even-odd, and strokes every ring. Empty for any other shape.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.geom.PolylineOrBuilder> 
+      getHolesOrBuilderList() {
+    return holes_;
+  }
+  /**
+   * <pre>
+   * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+   * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+   * its holes, even-odd, and strokes every ring. Empty for any other shape.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+   */
+  @java.lang.Override
+  public int getHolesCount() {
+    return holes_.size();
+  }
+  /**
+   * <pre>
+   * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+   * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+   * its holes, even-odd, and strokes every ring. Empty for any other shape.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.Polyline getHoles(int index) {
+    return holes_.get(index);
+  }
+  /**
+   * <pre>
+   * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+   * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+   * its holes, even-odd, and strokes every ring. Empty for any other shape.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.PolylineOrBuilder getHolesOrBuilder(
+      int index) {
+    return holes_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -237,6 +309,9 @@ private static final long serialVersionUID = 0L;
     if (width_ != 0L) {
       output.writeInt64(4, width_);
     }
+    for (int i = 0; i < holes_.size(); i++) {
+      output.writeMessage(5, holes_.get(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -255,6 +330,15 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeInt64Size(4, width_);
     }
+
+        {
+          final int count = holes_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(holes_.get(i));
+          }
+          size += 1 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -290,6 +374,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getRefDes())) return false;
     if (getWidth()
         != other.getWidth()) return false;
+    if (!getHolesList()
+        .equals(other.getHolesList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -312,6 +398,10 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + WIDTH_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
         getWidth());
+    if (getHolesCount() > 0) {
+      hash = (37 * hash) + HOLES_FIELD_NUMBER;
+      hash = (53 * hash) + getHolesList().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -456,6 +546,7 @@ private static final long serialVersionUID = 0L;
       if (com.google.protobuf.GeneratedMessage
               .alwaysUseFieldBuilders) {
         internalGetShapeFieldBuilder();
+        internalGetHolesFieldBuilder();
       }
     }
     @java.lang.Override
@@ -470,6 +561,13 @@ private static final long serialVersionUID = 0L;
       layer_ = "";
       refDes_ = "";
       width_ = 0L;
+      if (holesBuilder_ == null) {
+        holes_ = java.util.Collections.emptyList();
+      } else {
+        holes_ = null;
+        holesBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000010);
       return this;
     }
 
@@ -496,9 +594,22 @@ private static final long serialVersionUID = 0L;
     @java.lang.Override
     public io.github.panyam.agni.v1.geom.BoardGraphic buildPartial() {
       io.github.panyam.agni.v1.geom.BoardGraphic result = new io.github.panyam.agni.v1.geom.BoardGraphic(this);
+      buildPartialRepeatedFields(result);
       if (bitField0_ != 0) { buildPartial0(result); }
       onBuilt();
       return result;
+    }
+
+    private void buildPartialRepeatedFields(io.github.panyam.agni.v1.geom.BoardGraphic result) {
+      if (holesBuilder_ == null) {
+        if (((bitField0_ & 0x00000010) != 0)) {
+          holes_ = java.util.Collections.unmodifiableList(holes_);
+          bitField0_ = (bitField0_ & ~0x00000010);
+        }
+        result.holes_ = holes_;
+      } else {
+        result.holes_ = holesBuilder_.build();
+      }
     }
 
     private void buildPartial0(io.github.panyam.agni.v1.geom.BoardGraphic result) {
@@ -550,6 +661,32 @@ private static final long serialVersionUID = 0L;
       if (other.getWidth() != 0L) {
         setWidth(other.getWidth());
       }
+      if (holesBuilder_ == null) {
+        if (!other.holes_.isEmpty()) {
+          if (holes_.isEmpty()) {
+            holes_ = other.holes_;
+            bitField0_ = (bitField0_ & ~0x00000010);
+          } else {
+            ensureHolesIsMutable();
+            holes_.addAll(other.holes_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.holes_.isEmpty()) {
+          if (holesBuilder_.isEmpty()) {
+            holesBuilder_.dispose();
+            holesBuilder_ = null;
+            holes_ = other.holes_;
+            bitField0_ = (bitField0_ & ~0x00000010);
+            holesBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetHolesFieldBuilder() : null;
+          } else {
+            holesBuilder_.addAllMessages(other.holes_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -596,6 +733,19 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000008;
               break;
             } // case 32
+            case 42: {
+              io.github.panyam.agni.v1.geom.Polyline m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.geom.Polyline.parser(),
+                      extensionRegistry);
+              if (holesBuilder_ == null) {
+                ensureHolesIsMutable();
+                holes_.add(m);
+              } else {
+                holesBuilder_.addMessage(m);
+              }
+              break;
+            } // case 42
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -994,6 +1144,348 @@ private static final long serialVersionUID = 0L;
       width_ = 0L;
       onChanged();
       return this;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.geom.Polyline> holes_ =
+      java.util.Collections.emptyList();
+    private void ensureHolesIsMutable() {
+      if (!((bitField0_ & 0x00000010) != 0)) {
+        holes_ = new java.util.ArrayList<io.github.panyam.agni.v1.geom.Polyline>(holes_);
+        bitField0_ |= 0x00000010;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.Polyline, io.github.panyam.agni.v1.geom.Polyline.Builder, io.github.panyam.agni.v1.geom.PolylineOrBuilder> holesBuilder_;
+
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.Polyline> getHolesList() {
+      if (holesBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(holes_);
+      } else {
+        return holesBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public int getHolesCount() {
+      if (holesBuilder_ == null) {
+        return holes_.size();
+      } else {
+        return holesBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Polyline getHoles(int index) {
+      if (holesBuilder_ == null) {
+        return holes_.get(index);
+      } else {
+        return holesBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public Builder setHoles(
+        int index, io.github.panyam.agni.v1.geom.Polyline value) {
+      if (holesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureHolesIsMutable();
+        holes_.set(index, value);
+        onChanged();
+      } else {
+        holesBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public Builder setHoles(
+        int index, io.github.panyam.agni.v1.geom.Polyline.Builder builderForValue) {
+      if (holesBuilder_ == null) {
+        ensureHolesIsMutable();
+        holes_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        holesBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public Builder addHoles(io.github.panyam.agni.v1.geom.Polyline value) {
+      if (holesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureHolesIsMutable();
+        holes_.add(value);
+        onChanged();
+      } else {
+        holesBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public Builder addHoles(
+        int index, io.github.panyam.agni.v1.geom.Polyline value) {
+      if (holesBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureHolesIsMutable();
+        holes_.add(index, value);
+        onChanged();
+      } else {
+        holesBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public Builder addHoles(
+        io.github.panyam.agni.v1.geom.Polyline.Builder builderForValue) {
+      if (holesBuilder_ == null) {
+        ensureHolesIsMutable();
+        holes_.add(builderForValue.build());
+        onChanged();
+      } else {
+        holesBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public Builder addHoles(
+        int index, io.github.panyam.agni.v1.geom.Polyline.Builder builderForValue) {
+      if (holesBuilder_ == null) {
+        ensureHolesIsMutable();
+        holes_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        holesBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public Builder addAllHoles(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.geom.Polyline> values) {
+      if (holesBuilder_ == null) {
+        ensureHolesIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, holes_);
+        onChanged();
+      } else {
+        holesBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public Builder clearHoles() {
+      if (holesBuilder_ == null) {
+        holes_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000010);
+        onChanged();
+      } else {
+        holesBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public Builder removeHoles(int index) {
+      if (holesBuilder_ == null) {
+        ensureHolesIsMutable();
+        holes_.remove(index);
+        onChanged();
+      } else {
+        holesBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Polyline.Builder getHolesBuilder(
+        int index) {
+      return internalGetHolesFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PolylineOrBuilder getHolesOrBuilder(
+        int index) {
+      if (holesBuilder_ == null) {
+        return holes_.get(index);  } else {
+        return holesBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.geom.PolylineOrBuilder> 
+         getHolesOrBuilderList() {
+      if (holesBuilder_ != null) {
+        return holesBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(holes_);
+      }
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Polyline.Builder addHolesBuilder() {
+      return internalGetHolesFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.geom.Polyline.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Polyline.Builder addHolesBuilder(
+        int index) {
+      return internalGetHolesFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.geom.Polyline.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+     * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+     * its holes, even-odd, and strokes every ring. Empty for any other shape.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.Polyline.Builder> 
+         getHolesBuilderList() {
+      return internalGetHolesFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.Polyline, io.github.panyam.agni.v1.geom.Polyline.Builder, io.github.panyam.agni.v1.geom.PolylineOrBuilder> 
+        internalGetHolesFieldBuilder() {
+      if (holesBuilder_ == null) {
+        holesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.geom.Polyline, io.github.panyam.agni.v1.geom.Polyline.Builder, io.github.panyam.agni.v1.geom.PolylineOrBuilder>(
+                holes_,
+                ((bitField0_ & 0x00000010) != 0),
+                getParentForChildren(),
+                isClean());
+        holes_ = null;
+      }
+      return holesBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.geom.BoardGraphic)

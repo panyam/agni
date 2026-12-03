@@ -426,7 +426,11 @@ through one pack. `AddDesignsRequest.no_symbol_copy` leaves the design's own sym
 folder it names under `params:` is copied in the same way, as `ARTIFACT_TYPE_PARAMS`, by an add, a
 push or an upload, so a check by name reads the datasheet facts its folder does (agni issue 1922).
 It is always copied, since a params folder holds a few textprotos. `TestVerdictAuditServerParity`
-holds a stored design's verdicts on Glasgow and Jetson to the CLI's. Reading a folder by its path, as `agni check <folder>` does, still honours its
+holds a stored design's verdicts on Glasgow and Jetson to the CLI's. The BOM it names under `bom:`
+is copied as an artifact of type `ARTIFACT_TYPE_BOM`, named `bom`, by an add, an import or a push
+(agni issue 2106). A CSV has no format that marks it as a BOM, so only the `design.yaml` naming it
+types the artifact. The view's `design.yaml` names it under `bom:`. A `bom_mapping:` the design
+declares is kept in its record, and otherwise the BOM reads under its packs' mapping. Reading a folder by its path, as `agni check <folder>` does, still honours its
 `design.yaml`. The browser engine and the static demo still list their seeded boards, since they
 have no store.
 
@@ -436,7 +440,7 @@ Picture an engineer who fixes one sheet of a KiCad schematic and wants the serve
 They replace the schematic, every sheet at once, and leave the board alone. So a stored design holds
 artifacts, `designs/{design}/artifacts/{artifact}` (agni issue 1696). An artifact is one source of
 the design: a netlist, a schematic with its sheets, a board such as a `.kicad_pcb` or an ODB++ job,
-or files no reader opens, such as a BOM. It holds one file or several, each by its path relative to
+the design's bill of materials, or files no reader opens, such as a PDF. It holds one file or several, each by its path relative to
 the artifact, since a KiCad root sheet finds its child sheets by filename. `UpdateArtifact` replaces
 all of an artifact's files in one write, and `BatchUpdateArtifacts` replaces several artifacts in
 one write.

@@ -150,3 +150,44 @@ func TestABoardArcDrawsAlongTheCurve(t *testing.T) {
 		t.Error("copper at the chord's mid point (0.75, 0.75) in, so the arc drew as its chord")
 	}
 }
+
+// A chamfered land and a roundrect fill their own outlines, not their rectangle extent (agni
+// 2105). Each pad is 200 mil square at (500, 500) mil, so a point 3 mil in from a corner is copper
+// only on a square corner. A chamfer of 0.25 cuts 50 mil, and the default round_ratio rounds by 50
+// mil. A padstack land takes the same path as a pad's own shape.
+func TestAChamferedOrRoundedLandFillsItsOutline(t *testing.T) {
+	const side = int64(200 * mil)
+	zero := 0.0
+	all := &geom.Chamfer{Ratio: 0.25, Corners: []string{"top_left", "top_right", "bottom_left", "bottom_right"}}
+	for _, c := range []struct {
+		name   string
+		land   *geom.PadShape
+		corner bool
+	}{
+		{"rect", &geom.PadShape{Shape: "rect"}, true},
+		{"chamfered rect", &geom.PadShape{Shape: "rect", Chamfer: all}, false},
+		{"roundrect at the default ratio", &geom.PadShape{Shape: "roundrect"}, false},
+		{"roundrect at ratio 0", &geom.PadShape{Shape: "roundrect", RoundRatio: &zero}, true},
+	} {
+		for _, stack := range []bool{false, true} {
+			sh := c.land
+			sh.Size = &geom.Point{X: side, Y: side}
+			pad := &geom.Pad{Number: "1", At: &geom.Point{}, Shape: sh.Shape, Size: sh.Size, Chamfer: sh.Chamfer, RoundRatio: sh.RoundRatio, Layers: []string{"F.Cu"}}
+			g := &geom.BoardGeometry{UnitNm: 1, Placements: []*geom.ComponentPlacement{{RefDes: "U1", At: &geom.Point{X: int64(500 * mil), Y: int64(500 * mil)}, Pads: []*geom.Pad{pad}}}}
+			if stack {
+				pad.Padstack = "ps"
+				g.Padstacks = []*geom.Padstack{{Id: "ps", Layers: []*geom.PadstackLayer{{Layer: "F.Cu", Pad: sh}}}}
+			}
+			lands := grid()
+			DrawBoardLayer(g, "F.Cu", []string{"F.Cu"}, lands, lands)
+			if !lands.Get(500, 500) || !lands.Get(597, 500) {
+				t.Errorf("%s (padstack %v): no copper at its centre or its right edge", c.name, stack)
+			}
+			for _, p := range [][2]int{{597, 597}, {403, 403}, {597, 403}, {403, 597}} {
+				if got := lands.Get(p[0], p[1]); got != c.corner {
+					t.Errorf("%s (padstack %v): copper at (%d, %d) mil = %v, want %v", c.name, stack, p[0], p[1], got, c.corner)
+				}
+			}
+		}
+	}
+}

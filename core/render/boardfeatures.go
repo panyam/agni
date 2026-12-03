@@ -92,6 +92,13 @@ func BoardFeatures(b *geom.BoardGeometry) []*geom.BoardFeature {
 				// A feature is in the board's frame, so the slot's angle is too (agni 2068).
 				f.DrillSlot = &geom.DrillSlot{Length: sl.GetLength(), RotationDeg: geomath.SlotAngle(pl, pad)}
 			}
+			// The measuring tool reads a pad's own corners (agni 2105): a roundrect's radius, and a
+			// chamfered land's outline as placed.
+			w, h := float64(pad.GetSize().GetX()), float64(pad.GetSize().GetY())
+			f.CornerRadius = int64(math.Round(geomath.RoundRadius(pad.GetShape(), w, h, pad.RoundRatio)))
+			if pad.GetChamfer() != nil {
+				_, _, f.Outline = landAt(pl, pad, padLand(pad))
+			}
 			switch side := padSide(pad); {
 			case side == "through" || pad.GetDrill() > 0:
 				f.Layer = "Through"

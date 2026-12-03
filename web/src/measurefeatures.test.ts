@@ -138,3 +138,51 @@ describe("a slot's readout", () => {
     expect(describeFeature(via, "mm")).toBe("via slot 0.600 mm × 1.650 mm, pads 1.000 mm, ring 0.200 mm, F.Cu to B.Cu · Through · GND");
   });
 });
+
+// Four 2 mm pads at (1.5, 1.5) mm, alone on a board whose one outline edge runs along x + y = 0
+// (agni issue 2105). A rect, a roundrect rounded by 0.5 mm, the same square with every corner cut
+// 0.5 mm along its edges, and a 2 x 1 mm oval. Each is measured to its own copper, not its rectangle.
+function cornerPads(shape: "rect" | "roundrect" | "chamfered" | "oval") {
+  const at = 1.5;
+  const cut = shape === "chamfered" ? poly([[0.5, 1], [1, 0.5], [2, 0.5], [2.5, 1], [2.5, 2], [2, 2.5], [1, 2.5], [0.5, 2]]).points : [];
+  return featureSet(
+    create(GetBoardFeaturesResponseSchema, {
+      unitsPerMm: 1e6,
+      outline: [poly([[-10, 10], [10, -10]])],
+      features: [
+        create(BoardFeatureSchema, {
+          kind: BoardFeature_Kind.PAD, layer: "F.Cu", refDes: "U1", pin: "1", ax: n(at), ay: n(at), sizeX: n(2), sizeY: n(shape === "oval" ? 1 : 2),
+          shape: shape === "chamfered" ? "rect" : shape, cornerRadius: shape === "roundrect" ? n(0.5) : 0n, outline: cut,
+        }),
+      ],
+    }),
+  );
+}
+
+describe("a pad's corners (agni issue 2105)", () => {
+  // A point 0.05 mm out from the square's top-right corner on both axes.
+  const p = { x: 2.55, y: 2.55 };
+  it("measures a point off a corner to the pad's own edge", () => {
+    expect(featureAt(cornerPads("rect"), p, 1)!.distance).toBeCloseTo(Math.hypot(0.05, 0.05), 6);
+    expect(featureAt(cornerPads("roundrect"), p, 1)!.distance).toBeCloseTo(Math.hypot(0.55, 0.55) - 0.5, 6);
+    expect(featureAt(cornerPads("chamfered"), p, 1)!.distance).toBeCloseTo((2.55 + 2.55 - 4.5) / Math.SQRT2, 6);
+    // The oval's narrow side runs 0.5 mm each way from its centre, so its round end starts 0.5 mm in.
+    expect(featureAt(cornerPads("oval"), { x: 2.5, y: 2 }, 1)!.distance).toBeCloseTo(Math.hypot(0.5, 0.5) - 0.5, 6);
+  });
+
+  it("reads a point inside the pad's rectangle but off its copper as outside", () => {
+    expect(featureAt(cornerPads("rect"), { x: 2.45, y: 2.45 }, 0)?.distance).toBe(0);
+    expect(featureAt(cornerPads("roundrect"), { x: 2.45, y: 2.45 }, 0)).toBeNull();
+    expect(featureAt(cornerPads("chamfered"), { x: 2.45, y: 2.45 }, 0)).toBeNull();
+  });
+
+  it("measures the board edge from the pad's own corner", () => {
+    const edge = (shape: "rect" | "roundrect" | "chamfered") => {
+      const set = cornerPads(shape);
+      return edgeDistance(set.features[0], set.outline)!;
+    };
+    expect(edge("rect")).toBeCloseTo(1 / Math.SQRT2, 6);
+    expect(edge("roundrect")).toBeCloseTo(2 / Math.SQRT2 - 0.5, 6);
+    expect(edge("chamfered")).toBeCloseTo(1.5 / Math.SQRT2, 6);
+  });
+});

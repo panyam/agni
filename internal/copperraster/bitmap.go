@@ -109,6 +109,23 @@ func (b *Bitmap) Rect(cx, cy, w, h, deg float64) {
 	})
 }
 
+// RoundRect draws a w by h rectangle centred on (cx, cy), turned deg degrees counter-clockwise, with
+// its corners rounded to radius r. An r of 0 is Rect.
+func (b *Bitmap) RoundRect(cx, cy, w, h, r, deg float64) {
+	r = math.Min(math.Max(r, 0), math.Min(w, h)/2)
+	s, c := math.Sincos(deg * math.Pi / 180)
+	reach := math.Hypot(w, h) / 2
+	b.fill(cx-reach, cy-reach, cx+reach, cy+reach, func(x, y float64) bool {
+		u := math.Abs((x-cx)*c + (y-cy)*s)
+		v := math.Abs(-(x-cx)*s + (y-cy)*c)
+		if u > w/2 || v > h/2 {
+			return false
+		}
+		du, dv := u-(w/2-r), v-(h/2-r)
+		return du <= 0 || dv <= 0 || math.Hypot(du, dv) <= r
+	})
+}
+
 // Oval draws a w by h stadium centred on (cx, cy), turned deg degrees counter-clockwise: a stroke
 // along the longer side whose width is the shorter.
 func (b *Bitmap) Oval(cx, cy, w, h, deg float64) {

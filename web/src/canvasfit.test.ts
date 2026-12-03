@@ -30,6 +30,19 @@ function board(): PackedSheet {
   return create(PackedSheetSchema, { sheetId: "board", vertices: new Uint8Array(v), primitives: new Uint8Array(p.buffer), groupColors: colors, backgroundColor: "#ffffff" });
 }
 
+// boardOnly is board() before its documentation row was fetched: the board's line alone.
+function boardOnly(): PackedSheet {
+  const v = new ArrayBuffer(16);
+  new Int32Array(v).set([0, 0, 1000, 1000]);
+  const p = new DataView(new ArrayBuffer(12));
+  p.setUint8(0, KIND_LINE_STRIP);
+  p.setUint8(1, BOARD);
+  p.setUint32(4, 0, true);
+  p.setUint32(8, 2, true);
+  const colors = Array.from({ length: 32 }, () => "#000000");
+  return create(PackedSheetSchema, { sheetId: "board", vertices: new Uint8Array(v), primitives: new Uint8Array(p.buffer), groupColors: colors, backgroundColor: "#ffffff" });
+}
+
 function mount(): CanvasComponent {
   const f = fakeGl();
   const canvas = document.createElement("canvas");
@@ -86,5 +99,26 @@ describe("a board's fit", () => {
     c.setView(moved);
     c.setHiddenGroups([]);
     expect(c.getView()).toEqual(moved);
+  });
+
+  // Showing a row the canvas never fetched redraws the board with it (agni issue 2105). An untouched
+  // view refits to frame it, and a moved view stays where the reader left it.
+  it("refits an untouched view when a fetched row is drawn in, and keeps a moved one", () => {
+    const c = mount();
+    c.setHiddenGroups([]);
+    c.showSheet(boardOnly());
+    expect(c.getView()).toMatchObject({ centerX: 500, centerY: 500 });
+    c.showSheet(board(), { keepStack: true });
+    expect(c.getView()).toMatchObject({ centerX: 50500, centerY: 50500 });
+
+    const m = mount();
+    m.setHiddenGroups([]);
+    m.showSheet(boardOnly());
+    const moved = { centerX: 123, centerY: 456, worldPerPixel: 7 };
+    m.setView(moved);
+    m.showSheet(board(), { keepStack: true });
+    expect(m.getView()).toEqual(moved);
+    m.setHiddenGroups([DOC]);
+    expect(m.getView()).toEqual(moved);
   });
 });

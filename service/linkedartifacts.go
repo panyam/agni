@@ -318,7 +318,7 @@ func (s *DesignService) keepDeclared(ctx context.Context, design, id string, dec
 		return nil
 	}
 	_, err := s.catalog.UpdateDesign(ctx, design, func(r *DesignRecord) {
-		declared{flatten: decl.Flatten}.keep(r, decl.Intent)
+		declared{flatten: decl.Flatten}.keep(r, decl.Intent, nil)
 		r.Entry = id
 	})
 	return err

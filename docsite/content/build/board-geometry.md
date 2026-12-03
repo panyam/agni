@@ -87,11 +87,16 @@ per copper layer in `BoardGeometry.padstacks`, and a back-side part names an ent
 already turned over. A `drill` of 0 means a surface pad. A pad with a drill and no `number` is a
 mechanical hole, such as an unplated mounting hole. It is no pin, so a click on it picks its part.
 
+A `roundrect` land rounds its corners by `round_ratio` times its smaller side (agni issue 2105).
+An unset `round_ratio` means 0.25, the ratio KiCad writes by default. A `round_ratio` of 0 means
+square corners, so a client tells an unset field from 0 by its presence. `geomath.RoundRadius`
+gives the radius for a Go client.
+
 A pad or a padstack land can have some corners cut at 45 degrees (agni issue 2095). Its `chamfer`
 names the cut corners in the land's own frame, before any turn, with +y up. Each cut runs
 `chamfer.ratio` times the land's smaller side along both edges from its corner. `shape` keeps the
 source's word, so a KiCad pad reads `roundrect` and an ODB++ one `chamfered_rect`. A `roundrect`
-rounds the corners it does not cut. The outline is not symmetric in x, so place each of its points
+rounds the corners it does not cut by its `round_ratio`. The outline is not symmetric in x, so place each of its points
 as a land's outline is placed, through the pad's angle, the part's angle and the part's mirror.
 `geomath.ChamferOutline` draws the outline for a Go client.
 
@@ -116,7 +121,9 @@ simplifies the largest meshes first, and then leaves out the smallest parts' mes
 as blocks of their `height`. The first page lists both.
 
 Text and graphics are already in board coordinates. `BoardText` and `BoardGraphic` carry the
-`ref_des` of the part that owns them, or "" for free artwork. The board edge is `outline`, as the
+`ref_des` of the part that owns them, or "" for free artwork. A graphic whose shape sets a fill is
+a filled polygon. Its `holes` are rings inside it with no ink, such as the voids in a logo, so fill
+the outline less its holes, even-odd (agni 2105). The board edge is `outline`, as the
 file draws it, which is often separate lines and arcs that a GUI stitches into a polygon.
 
 ## Copper

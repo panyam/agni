@@ -473,6 +473,16 @@ func overlayFor(ctx context.Context, resolver ConfigResolver, store ProjectStore
 	if err != nil {
 		return Overlay{}, err
 	}
+	// A stored design reads its BOM under its packs' mapping, since push keeps the project it extends
+	// as a pack (agni issue 2106). The design's own bom_mapping still wins, as it wins over its
+	// project's in a folder.
+	if !o.Bom.IsZero() && d.GetConfig().GetBom() == nil {
+		for _, pk := range packs {
+			if m := pk.GetConfig().GetBom(); m != nil {
+				o.BomMapping = m
+			}
+		}
+	}
 	return overlayWithRequest(ctx, resolver, req, o, baseConvention, id, requestNamespace, false)
 }
 

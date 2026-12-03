@@ -30,8 +30,10 @@ import (
 // reads apart from what the schematic adds to the stack (agni issue 2051). Version 15 carries each
 // stack drill's slot and cuts a large slot from the stack's outline as a stadium (agni issue 2084).
 // Version 16 adds a board's assembly, drill drawing and document rows, hidden by default (agni issue
-// 2079). Version 17 draws a chamfered pad with its corners cut (agni issue 2095).
-const packedBoardVersion = "17"
+// 2079). Version 17 draws a chamfered pad with its corners cut (agni issue 2095). Version 18 rounds a
+// chamfered roundrect's other corners by its round_ratio, and fills a filled board graphic less its
+// holes (agni issue 2105).
+var packedBoardVersion = "18"
 
 var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.GetSheetResponse{} }}
 
@@ -285,10 +287,13 @@ func withoutKeys(c *geom.PackedSheet) *geom.PackedSheet {
 	return out
 }
 
-// contentKey is the hex SHA-256 of the messages each marshals, deterministically, so the same content
-// names the same key on any server and in the browser engine.
+// contentKey is the hex SHA-256 of packedBoardVersion and the messages each marshals,
+// deterministically, so the same content names the same key on any server and in the browser engine.
+// GetBoardFeatures shares the key and is cached as immutable. Its answer can change while the packed
+// layers stay the same, so a bump to packedBoardVersion has to change every key (agni issue 2105).
 func contentKey(each func(add func(proto.Message) error) error) (string, error) {
 	h := sha256.New()
+	h.Write([]byte("packed/" + packedBoardVersion + "\x00"))
 	opts := proto.MarshalOptions{Deterministic: true}
 	err := each(func(m proto.Message) error {
 		b, err := opts.Marshal(m)

@@ -1,6 +1,8 @@
 package service
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"path"
 	"slices"
@@ -9,6 +11,8 @@ import (
 	"gopkg.in/yaml.v3"
 
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/internal/yamlpb"
 	"github.com/panyam/agni/stdlib/rules/intent"
 	"github.com/panyam/goapplib/storage/mounts"
 )
@@ -32,6 +36,11 @@ type declared struct {
 	flatten *bool
 	// intentNode is the raw intent: section. Intent binds it.
 	intentNode yaml.Node
+	// bom is the bill of materials file named under `bom:`, cleaned, "" when none is named (agni issue
+	// 2106). A BOM outside the files can't be among them and is left out.
+	bom string
+	// bomMappingNode is the raw bom_mapping: section. BomMapping binds it.
+	bomMappingNode yaml.Node
 }
 
 // readDeclared reads the design.yaml among files. No design.yaml, or one that does not parse, gives
@@ -51,12 +60,20 @@ func readDeclared(files []string, read func(string) ([]byte, error)) (declared, 
 		Params     yaml.Node `yaml:"params"`
 		Flatten    yaml.Node `yaml:"flatten_hierarchy"`
 		Intent     yaml.Node `yaml:"intent"`
+		Bom        yaml.Node `yaml:"bom"`
+		BomMapping yaml.Node `yaml:"bom_mapping"`
 	}
 	if yaml.Unmarshal(raw, &y) != nil {
 		return declared{}, nil
 	}
 	clean := func(p string) string { return path.Clean(strings.ReplaceAll(p, "\\", "/")) }
-	out := declared{intentNode: y.Intent}
+	out := declared{intentNode: y.Intent, bomMappingNode: y.BomMapping}
+	var bom string
+	if y.Bom.Decode(&bom) == nil && bom != "" {
+		if c, err := mounts.CleanPath(bom); err == nil && c != "" {
+			out.bom = c
+		}
+	}
 	var entry string
 	if y.Entry.Decode(&entry) == nil && entry != "" {
 		out.entry = clean(entry)
@@ -102,12 +119,50 @@ func (d declared) Intent() (*configpb.DesignIntent, error) {
 	return in, nil
 }
 
-// keep applies what the descriptor declares to a stored design's record. An intent or a
-// flatten_hierarchy line it doesn't have leaves the record's own, so a value set with UpdateDesign
-// or a bootstrap entry stays.
-func (d declared) keep(r *DesignRecord, in *configpb.DesignIntent) {
+// BomMapping binds the descriptor's bom_mapping: section, nil when it has none. A section that does
+// not bind is INVALID_ARGUMENT, since keeping the design without it would read its BOM under the
+// project's columns.
+func (d declared) BomMapping() (*configpb.BomMapping, error) {
+	if d.bomMappingNode.IsZero() || d.bomMappingNode.Tag == "!!null" {
+		return nil, nil
+	}
+	m := &configpb.BomMapping{}
+	if err := yamlpb.Decode(&d.bomMappingNode, m); err != nil {
+		return nil, fmt.Errorf("%w: %s's bom_mapping: %v", ErrInvalidArgument, DesignDescriptorName, err)
+	}
+	return m, nil
+}
+
+// bomWrite returns the artifact that keeps the BOM the descriptor names, `bom`, typed
+// ARTIFACT_TYPE_BOM and holding the one file under its base name (agni issue 2106). read returns the
+// file's contents by its path relative to the descriptor. ok is false when the descriptor names no
+// BOM. A BOM it names that read can't find is INVALID_ARGUMENT, since the design would read without
+// it.
+func (d declared) bomWrite(read func(rel string) ([]byte, error)) (w ArtifactWrite, contents []byte, ok bool, err error) {
+	if d.bom == "" {
+		return ArtifactWrite{}, nil, false, nil
+	}
+	b, err := read(d.bom)
+	if err != nil {
+		return ArtifactWrite{}, nil, false, fmt.Errorf("%w: %s names the bom %q, and the design's files do not hold it: %v", ErrInvalidArgument, DesignDescriptorName, d.bom, err)
+	}
+	sum := sha256.Sum256(b)
+	f := &webapi.SnapshotFile{Path: path.Base(d.bom), Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}
+	return ArtifactWrite{ID: BomArtifactID, Type: webapi.ArtifactType_ARTIFACT_TYPE_BOM, AllowMissing: true, Files: []*webapi.SnapshotFile{f}}, b, true, nil
+}
+
+// BomArtifactID is the id of the artifact that keeps a stored design's bill of materials.
+const BomArtifactID = "bom"
+
+// keep applies what the descriptor declares to a stored design's record. An intent, a
+// flatten_hierarchy line or a bom_mapping it doesn't have leaves the record's own, so a value set
+// with UpdateDesign or a bootstrap entry stays.
+func (d declared) keep(r *DesignRecord, in *configpb.DesignIntent, bomMapping *configpb.BomMapping) {
 	if in != nil {
 		r.Intent = in
+	}
+	if bomMapping != nil {
+		r.BomMapping = bomMapping
 	}
 	if d.flatten != nil {
 		r.FlattenHierarchy = *d.flatten
