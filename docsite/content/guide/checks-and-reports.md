@@ -296,7 +296,9 @@ has not been checked.
 
 **A link also names its rule and the verdict's nets, parts and pins**, as `rule=` and `subject=`.
 `subject=` uses the spelling `--subject` takes. The viewer then asks that one rule about those
-subjects alone rather than running the catalog over the whole board. Both are hints on top of the
+subjects alone rather than running the catalog over the whole board. A verdict about a part number
+names it as `part:MPN`, and the viewer lights every instance of the part. A verdict about the whole
+design names it as `design:NAME`, and the viewer opens it with nothing lit. Both are hints on top of the
 verdict id. A link without them still opens the same verdict by running the whole rule. Links in a
 report saved before the hints existed work that way. So does a link whose design has changed so much
 that the scoped answer no longer holds the verdict.
