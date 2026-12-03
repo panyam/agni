@@ -21,7 +21,10 @@ software and reads the open steps three to four times slower (#2053). A slow was
 exercise is worth checking against its `agni seed` line first, since a refused seed (`put: 0`) is
 silent and makes the browser parse the board itself. #2066 moved to #1710, with its findings at the
 top: an ODB++ Jetson open reads its board in 768 ms and packs it in 230 ms, and nothing tracks the
-read yet. #2091 (waiting) holds a server-side listing cache. No mission is active now.
+read yet. #2091 (waiting) holds a server-side listing cache. Mission #1710 (open any format) is active since 2026-12-02, at 16 of 27, with #2066 next. Its
+exercise, `make exercise-formats`, passed at `7fa70e16` after PR 2096 closed #681: a KiCad 9.0
+board's teardrops are one `(` short, and the board parse reads them as KiCad does. xschem, gEDA,
+OrCAD, EDIF and IPC-2581 have no oracle row yet.
 Mission #2033 (onboarding) closed with PR 2073, and PR 2077 closed its follow-ups #2071 and #2076.
 An import now brings its project as a pack, a push marks an imported design, and the chart and
 bundle run connect-only. PR 2069 closed #2031, so a `postgres://` store signs in with an Entra ID
@@ -94,7 +97,6 @@ release.
   answer not-considered with a reason, the wire `QueryRule` carries them with the domain (#445), and
   all four `core/check` shape helpers read `stdlib/lib` members. `notASupply` and `moduleFedOnly`
   are still Go.
-  `make exercise-formats` exits 1 at `9a22ddb8`, because royalblue54L-feather does not read (#681).
 
 ## Open, ranked
 
