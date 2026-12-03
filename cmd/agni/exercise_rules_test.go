@@ -16,8 +16,9 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
-// Mission #1709's exercise (agni issue 1713). examples/rule-authoring writes three check rules the
-// catalog lacks in Datalog: a ratio, a path question and a per-part-type question. This test
+// Mission #1709's exercise (agni issue 1713). examples/rule-authoring writes check rules the catalog
+// lacks in Datalog: a ratio, a path question, a per-part-type question, a step-down, and a rule
+// about the whole design and one about each part number (agni issue 370). This test
 // compiles each, runs `agni check --verdicts` on the project's board, and holds the verdicts to
 // expected.tsv. A rule the language cannot say yet sits in rules-pending/, and its row names the
 // issue that unblocks it. When that rule starts to compile, the test fails, so the row moves to
@@ -68,8 +69,8 @@ func TestExerciseRules(t *testing.T) {
 	want := readExpectedVerdicts(t)
 	ready := compileRuleDir(t, "rules")
 	pending := compileRuleDir(t, "rules-pending")
-	if len(ready)+len(pending) != 4 {
-		t.Fatalf("the project writes %d rules, want the mission's three and the step-down example (agni issue 1956)", len(ready)+len(pending))
+	if len(ready)+len(pending) != 6 {
+		t.Fatalf("the project writes %d rules, want the mission's three, the step-down example (agni issue 1956) and the design and part examples (agni issue 370)", len(ready)+len(pending))
 	}
 
 	var resp webapi.CheckDesignResponse

@@ -33,13 +33,16 @@ type Def struct {
 	Summary  string `yaml:"summary"`
 	Impact   string `yaml:"impact,omitempty"`
 	Remedy   string `yaml:"remedy,omitempty"`
-	// Kind is what the subject is: net, component or pin.
+	// Kind is what the subject is, one of net, component, pin, design or part. A design rule asks
+	// about the whole design and states at most one verdict, so it names no Subject. A part rule's
+	// Subject binds a part number (MPN), and it states one verdict per part number, whose finding
+	// names every component carrying it (agni issue 370).
 	Kind string `yaml:"kind"`
 	// Match is a Datalog query whose rows are the failing subjects. Clauses written ahead of its goal
 	// are visible to Domain too.
 	Match string `yaml:"match"`
 	// Subject names the projected variable that binds the subject, and Pin the one that binds its pin
-	// on a pin-kind rule. Neither carries a leading "?".
+	// on a pin-kind rule. Neither carries a leading "?". A design rule leaves Subject empty.
 	Subject string `yaml:"subject"`
 	Pin     string `yaml:"pin,omitempty"`
 	// Message is the finding's text, with {var} replaced by that variable's value in the row.
@@ -76,6 +79,9 @@ type Context struct {
 	Role string `yaml:"role"`
 }
 
+// kinds are the subject kinds a rule file may declare.
+var kinds = []string{check.KindNet, check.KindComponent, check.KindPin, check.KindDesign, check.KindPart}
+
 // Parse reads one rule file. An unknown key is an error, so a misspelt `domian:` cannot leave a
 // rule reporting failures only without anyone noticing.
 func Parse(b []byte, file string) (Def, error) {
@@ -92,10 +98,14 @@ func Parse(b []byte, file string) (Def, error) {
 	switch {
 	case d.Match == "":
 		return Def{}, fmt.Errorf("%s: rule %s has no match", file, d.Name)
-	case d.Subject == "":
+	case !slices.Contains(kinds, d.Kind):
+		return Def{}, fmt.Errorf("%s: rule %s has kind %q, want net, component, pin, design or part", file, d.Name, d.Kind)
+	case d.Kind == check.KindDesign && d.Subject != "":
+		return Def{}, fmt.Errorf("%s: rule %s has kind design, whose subject is the design itself, so it names no subject variable", file, d.Name)
+	case d.Kind != check.KindDesign && d.Subject == "":
 		return Def{}, fmt.Errorf("%s: rule %s names no subject variable", file, d.Name)
-	case !slices.Contains([]string{check.KindNet, check.KindComponent, check.KindPin}, d.Kind):
-		return Def{}, fmt.Errorf("%s: rule %s has kind %q, want net, component or pin", file, d.Name, d.Kind)
+	case d.Pin != "" && d.Kind != check.KindPin:
+		return Def{}, fmt.Errorf("%s: rule %s names a pin variable, and only a pin rule has a pin", file, d.Name)
 	case d.Domain != "" && d.Witness == "":
 		return Def{}, fmt.Errorf("%s: rule %s declares a domain and no witness, so a passing subject would have nothing to say", file, d.Name)
 	case d.Domain == "" && d.Witness != "":

@@ -414,6 +414,8 @@ func (m *irModel) recordPinNetConflict(refDes, pin, first, dup string, prov *ir.
 func (m *irModel) Nets() []*ir.Net             { return m.d.Nets }
 func (m *irModel) Components() []*ir.Component { return m.d.Components }
 func (m *irModel) SourceFormat() string        { return m.d.GetSourceFormat() }
+func (m *irModel) DesignName() string          { return m.d.GetName() }
+func (m *irModel) DesignProv() *ir.Provenance  { return m.d.GetProv() }
 func (m *irModel) HasParams() bool             { return m.specs != nil }
 func (m *irModel) HasBoard() bool              { return m.hasBoard }
 

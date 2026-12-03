@@ -10,6 +10,7 @@ import (
 
 	"github.com/panyam/agni/core/num"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	"github.com/panyam/agni/internal/boardlayer"
 	"github.com/panyam/agni/internal/geomath"
 )
 
@@ -35,6 +36,10 @@ import (
 //   - Copper surfaces on a net, as copper shapes. Each island keeps its outline and its holes
 //     (agni 1357). A negative feature, which cuts a surface drawn before it, is dropped.
 //   - Silkscreen and fabrication lines and text.
+//   - Each DOCUMENT layer's lines and text, in either context, on a documentation row named by
+//     boardlayer.DocName (agni issue 2079). ODB++ types an assembly drawing, a drill drawing and a
+//     note all DOCUMENT, so the layer's name gives its kind and side. A KiCad-written job's
+//     DOCUMENT layers are KiCad's own user, fab and courtyard layers, and stay unread.
 //   - Each package's outline, placed on its part as a fab graphic, and each part's .comp_height
 //     (agni 1656). A package whose pins miss the part's pads draws no outline.
 //
@@ -79,7 +84,7 @@ type boardBuilder struct {
 func (p *parsedJob) toBoard(src string) (*geom.BoardGeometry, error) {
 	b := &boardBuilder{
 		p: p, src: src,
-		names:    layerNames(p.matrix),
+		names:    layerNames(p.matrix, p.kicadWritten()),
 		byUpper:  map[string]matrixLayer{},
 		features: map[string]*featuresFile{},
 		featNet:  map[string]map[int]netRef{},
@@ -848,12 +853,14 @@ func (b *boardBuilder) unclaimedVias(get func(string) *geom.NetCopper, claimed m
 	return nil
 }
 
-// artwork carries the silkscreen and fabrication layers' lines, arcs, outlines and text.
+// artwork carries the silkscreen, fabrication and documentation layers' lines, arcs, outlines and
+// text.
 func (b *boardBuilder) artwork() error {
 	for _, l := range b.p.matrix.layers {
 		upper := strings.ToUpper(l.name)
 		layer := b.names[upper]
-		if l.context != "BOARD" || !drawnArtwork(l, layer) {
+		drawn := l.context == "BOARD" && drawnArtwork(l, layer)
+		if !drawn && (l.typ != "DOCUMENT" || boardlayer.DocKind(layer) == "") {
 			continue
 		}
 		ff, err := b.layerFeatures(upper)
@@ -885,6 +892,11 @@ func (b *boardBuilder) artwork() error {
 	return nil
 }
 
+// kicadWritten reports whether KiCad wrote the job, as misc/info's ODB_SOURCE or SAVE_APP says.
+func (p *parsedJob) kicadWritten() bool {
+	return strings.Contains(p.info["ODB_SOURCE"], "KiCad") || strings.Contains(p.info["SAVE_APP"], "KiCad")
+}
+
 // drawnArtwork reports whether the board view draws a non-copper layer. It draws the silkscreen. It
 // also draws a document layer that is a fabrication or courtyard drawing, the layers the KiCad board
 // reader keeps (agni issue 946).
@@ -905,9 +917,10 @@ func drawnArtwork(l matrixLayer, name string) bool {
 // layerNames maps each matrix layer onto the contract's layer vocabulary. The first and last copper
 // layers are F.Cu and B.Cu, and the ones between are In1.Cu upward. A silkscreen, mask or paste layer
 // takes its side from where it sits in the stack, above the copper or below it. If its name says the
-// side, the name wins. A KiCad-produced document layer keeps the KiCad name it was exported from. Any
-// other layer keeps the matrix's name.
-func layerNames(m *matrix) map[string]string {
+// side, the name wins. A KiCad-produced document layer keeps the KiCad name it was exported from. In
+// a job another tool wrote, a document layer is a documentation layer, named by boardlayer.DocName
+// with the kind and side its name gives (agni issue 2079). Any other layer keeps the matrix's name.
+func layerNames(m *matrix, kicad bool) map[string]string {
 	out := map[string]string{}
 	var copper []matrixLayer
 	for _, l := range m.layers {
@@ -959,6 +972,14 @@ func layerNames(m *matrix) map[string]string {
 			out[upper] = side + "Mask"
 		case "SOLDER_PASTE":
 			out[upper] = side + "Paste"
+		case "DOCUMENT":
+			if k, ok := kicadDoc[upper]; ok {
+				out[upper] = k
+			} else if kicad {
+				out[upper] = l.name
+			} else {
+				out[upper] = boardlayer.DocName(boardlayer.DocKindOf(l.name), boardlayer.DocSide(l.name), l.name)
+			}
 		default:
 			if k, ok := kicadDoc[upper]; ok {
 				out[upper] = k

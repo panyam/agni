@@ -29,7 +29,9 @@ import (
 // slotted drill as a slot (agni issue 2068). Version 14 keeps the rows and the stack as the board
 // reads apart from what the schematic adds to the stack (agni issue 2051). Version 15 carries each
 // stack drill's slot and cuts a large slot from the stack's outline as a stadium (agni issue 2084).
-const packedBoardVersion = "15"
+// Version 16 adds a board's assembly, drill drawing and document rows, hidden by default (agni issue
+// 2079).
+const packedBoardVersion = "16"
 
 var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.GetSheetResponse{} }}
 
