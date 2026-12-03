@@ -21,7 +21,7 @@ software and reads the open steps three to four times slower (#2053). A slow was
 exercise is worth checking against its `agni seed` line first, since a refused seed (`put: 0`) is
 silent and makes the browser parse the board itself. #2066 moved to #1710, with its findings at the
 top: an ODB++ Jetson open reads its board in 768 ms and packs it in 230 ms, and nothing tracks the
-read yet. #2091 (waiting) holds a server-side listing cache. Mission #1710 (open any format) is active since 2026-12-02, at 20 of 30, with #134 next. PR 2104 closed
+read yet. #2091 (waiting) holds a server-side listing cache. Mission #1710 (open any format) is active since 2026-12-02, at 22 of 32, with #1107 next and #134 in progress elsewhere. PR 2107 closed #373: agni reads a design's bill of materials and reconciles it with the netlist, and #2106 holds its follow-ups. PR 2104 closed
 #2099: `CLAYR6.EDF` holds only the top page of an older revision, so EDIF's exercise row says no
 oracle. #2103 (waiting) holds finding an EDIF pair from one save, and the user may have an
 `.edn`/`.eds` pair for it. A sanitized `agni edif inspect` pair report was proposed there, not filed. PR 2097 closed #1328: a
@@ -79,7 +79,7 @@ release.
   before it closes.
 - **Other missions.** #1611 (markup, starts at #1612 and #1613), and one whose first ticket
   writes the exercise: #1711 (#1715, which needs a datasheet PDF agni-samples
-  may carry). #1710 has its exercise now, at 14 of 25, next #134. PR 2013 made a plane's
+  may carry). PR 2013 made a plane's
   hole bridging linear (#2009). PR 2067 splits a KiCad ODB++ plane's slits back into holes and
   tiles a large polygon before ear clipping (#2014), so Jetson's ODB++ export packs in about 0.3 s
   rather than 1.77 s. #2066 holds the earcut time left. PR 2015 packs a board's layers on demand (#2010), and PRs 2037 and
@@ -112,7 +112,7 @@ release.
 bulk-cap judges BeagleBone-AI, pc069, OSP and foxbms. On both foxbms boards it fails
 `SUPPLY_EXT_2`, an external supply with no capacitor on the board, and nobody has audited that yet.
 
-Later work is #373, #380, #456, #374. The query language
+Later work is #380, #456, #374. The query language
 roadmap lives on panyam/jaala. Modules (jaala#3) and aggregation inside rules (jaala#4) have both shipped, and agni tracks the latest jaala, so a
 derived question goes in `stdlib/lib` before it becomes a Go relation.
 
