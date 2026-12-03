@@ -407,6 +407,12 @@ Extract a sanitized summary of a design: counts, class census, rail voltages, an
 parts list. It structurally cannot carry a net name or a
 connection, so it is safe to hand to someone who should not see the design itself.
 
+Each anomaly is a kind and a count, with the parts it touches where there are any.
+`ref_des_collision`, `pin_net_conflict` and `unmodeled_bus` come from the read.
+`duplicate_net_name` counts the nets whose name another net also states, as `check`'s
+`duplicate-net-name` reports them. A viewer keys a net by its name, so on such a design a find or a
+click lights both nets as one.
+
 | flag | what it does |
 |---|---|
 | `--params <dir>` | a parameter set, which populates the MPN and datasheet-gap columns. A design inside a project reads the `params/` declared by its project and needs no flag; this names a corpus for a design that belongs to none |

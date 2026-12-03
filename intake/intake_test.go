@@ -200,3 +200,34 @@ func TestGapSectionDistinguishesEmptyFromAbsent(t *testing.T) {
 		t.Error("a run with no corpus printed a gap section, which would claim a queue it never built")
 	}
 }
+
+// Two distinct nets stating one name show as a duplicate_net_name anomaly, counted by net, as
+// check's duplicate-net-name reports them, and the name stays out of the summary.
+func TestBuildCountsDuplicateNetNames(t *testing.T) {
+	d := fixtureDesign()
+	conn := func(ref, pin string) *ir.Connection { return &ir.Connection{ComponentRef: ref, PinRef: pin} }
+	d.Nets = append(d.Nets, &ir.Net{Name: "3V3_ZZSECRETRAIL", Prov: &ir.Provenance{SourceFile: "t"},
+		Connections: []*ir.Connection{conn("C1", "1"), conn("D1", "1")}})
+	s := Build(check.NewModel(d))
+	var got *Anomaly
+	for i := range s.Anomalies {
+		if s.Anomalies[i].Kind == "duplicate_net_name" {
+			got = &s.Anomalies[i]
+		}
+	}
+	if got == nil || got.Count != 2 {
+		t.Fatalf("anomalies %+v, want duplicate_net_name with count 2", s.Anomalies)
+	}
+	raw, _ := json.Marshal(s)
+	if strings.Contains(string(raw), "ZZSECRETRAIL") || strings.Contains(Markdown(s, false), "ZZSECRETRAIL") {
+		t.Errorf("the duplicated name reached the summary")
+	}
+	if !strings.Contains(Markdown(s, false), "- duplicate_net_name: 2") {
+		t.Errorf("markdown does not list the anomaly:\n%s", Markdown(s, false))
+	}
+	for _, a := range Build(check.NewModel(fixtureDesign())).Anomalies {
+		if a.Kind == "duplicate_net_name" {
+			t.Errorf("a design with distinct names reports %+v", a)
+		}
+	}
+}
