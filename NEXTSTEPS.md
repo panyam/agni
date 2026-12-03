@@ -14,9 +14,11 @@ Last pruned 2026-12-02, at `13e548a1`.
 ## At a glance
 
 **Mission #2032 is active** (2026-12-01), to find anything on a board by typing and measure it, as
-fast as the board's own tool, at 17 of 22. Its exercise, `make exercise-board-analysis WAIT_IDLE=1`,
-last ran on 2026-12-02 at `1edef9fd`, and every step passed in both engines. Time it headed: a
-headless run draws WebGL in software and reads the open steps three to four times slower (#2053).
+fast as the board's own tool, at 20 of 22, with #2066 next. Its exercise, `make
+exercise-board-analysis WAIT_IDLE=1`, last ran headed on 2026-12-02 at `1edef9fd` with every step
+passing. A headless run at `257eec21` passed every functional step and missed only the wasm open
+targets (1.7 s, 989 ms). Time it headed: a headless run draws WebGL in software and reads the open
+steps three to four times slower (#2053).
 Net lengths (PR 2060), net names (PR 2064), a supplied stackup (PR 2063) and the find box's gap
 matching (PRs 2072, 2075) closed #2028, #2029, #2030, #2052 and #2074. Gap matches list only when
 no name holds the query, so `J14` lists 106 rows on Jetson. PR 2070 shows each board layer's size.
@@ -27,7 +29,11 @@ and #2078: each page compiles `agni.wasm` once, the jobs worker starts after the
 `agni serve` sends remote browsers a 9.5 MB brotli copy. #2080 holds the rest of the start. PR 2082
 pools earcut's nodes, so a pack of Jetson's ODB++ export allocates 394,000 times, not 931,000.
 #2066 keeps earcut's share, still about 67%, and the In2.Cu +3V3 cell that 41 overlapping holes
-leave uncut. #2045, #2051, #2061 and #2068 are in progress in other sessions.
+leave uncut. PR 2083 closed #2045, #2051, #2061 and #2068. `--answers-store` persists
+the design cache and prepares a design in the background when its files change, and a schematic
+edit no longer rebuilds the board's rows or resends its stack. Lengths gain a via barrel column, a
+Properties action on a pair, and chains through test points. A slotted drill reads and draws as a
+slot. #2084 holds the leftovers, and nobody has timed a cold open with `ANSWERS_STORE=` yet.
 Mission #2033 (onboarding) closed with PR 2073, and PR 2077 closed its follow-ups #2071 and #2076.
 An import now brings its project as a pack, a push marks an imported design, and the chart and
 bundle run connect-only. PR 2069 closed #2031, so a `postgres://` store signs in with an Entra ID

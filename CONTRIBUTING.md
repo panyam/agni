@@ -127,6 +127,9 @@ The Makefile pins `STATICCHECK`, `GOSEC`, `GITLEAKS` and `GOVULNCHECK`, and each
 - gitleaks installs as `github.com/zricethezav/gitleaks/v8`. That is its module path, whatever its
   repo is called.
 - **`make secrets` scans every ref in the clone, other people's branches included.** A local run can flag a commit that is on no branch you touch. CI scans the PR merged with main, so a finding that main has since allowlisted clears once main is merged in (agni 1910).
+- **A gitleaks false positive is fixed with an allowlist entry, not an edit.** The scan reads history, and a
+  merge keeps the commit that tripped it. Add the exact value to `.gitleaks.toml` with a description
+  saying what it is, as its entries do (agni 2045).
 - `SECURITY.md` is the reporting policy.
 
 ### Tidy modules
