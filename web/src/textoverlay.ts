@@ -218,6 +218,7 @@ export class TextOverlay {
         t.setAttribute("x", String(x));
         t.setAttribute("y", String(line.y));
         t.setAttribute("font-size", String(fontPx));
+        if (l.fontFamily) t.setAttribute("font-family", l.fontFamily);
         t.setAttribute("fill", l.color);
         t.setAttribute("text-anchor", labelAnchor(l.justify));
         t.setAttribute("dominant-baseline", labelBaseline(l.justify));

@@ -91,4 +91,53 @@ public interface PackedLabelsOrBuilder extends
    */
   io.github.panyam.agni.v1.geom.PackedLabelRunsOrBuilder getRunsOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+   * by label index, so the records keep their layout.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.geom.PackedLabelFont> 
+      getFontsList();
+  /**
+   * <pre>
+   * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+   * by label index, so the records keep their layout.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+   */
+  io.github.panyam.agni.v1.geom.PackedLabelFont getFonts(int index);
+  /**
+   * <pre>
+   * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+   * by label index, so the records keep their layout.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+   */
+  int getFontsCount();
+  /**
+   * <pre>
+   * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+   * by label index, so the records keep their layout.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.geom.PackedLabelFontOrBuilder> 
+      getFontsOrBuilderList();
+  /**
+   * <pre>
+   * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+   * by label index, so the records keep their layout.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+   */
+  io.github.panyam.agni.v1.geom.PackedLabelFontOrBuilder getFontsOrBuilder(
+      int index);
 }

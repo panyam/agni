@@ -15184,6 +15184,9 @@ impl serde::Serialize for GetSummaryResponse {
         if self.flatten_reads_more {
             len += 1;
         }
+        if !self.back_annotated_note.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.GetSummaryResponse", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -15230,6 +15233,9 @@ impl serde::Serialize for GetSummaryResponse {
         if self.flatten_reads_more {
             struct_ser.serialize_field("flattenReadsMore", &self.flatten_reads_more)?;
         }
+        if !self.back_annotated_note.is_empty() {
+            struct_ser.serialize_field("backAnnotatedNote", &self.back_annotated_note)?;
+        }
         struct_ser.end()
     }
 }
@@ -15265,6 +15271,8 @@ impl<'de> serde::Deserialize<'de> for GetSummaryResponse {
             "drawingNote",
             "flatten_reads_more",
             "flattenReadsMore",
+            "back_annotated_note",
+            "backAnnotatedNote",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -15284,6 +15292,7 @@ impl<'de> serde::Deserialize<'de> for GetSummaryResponse {
             HierarchyNote,
             DrawingNote,
             FlattenReadsMore,
+            BackAnnotatedNote,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -15320,6 +15329,7 @@ impl<'de> serde::Deserialize<'de> for GetSummaryResponse {
                             "hierarchyNote" | "hierarchy_note" => Ok(GeneratedField::HierarchyNote),
                             "drawingNote" | "drawing_note" => Ok(GeneratedField::DrawingNote),
                             "flattenReadsMore" | "flatten_reads_more" => Ok(GeneratedField::FlattenReadsMore),
+                            "backAnnotatedNote" | "back_annotated_note" => Ok(GeneratedField::BackAnnotatedNote),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -15354,6 +15364,7 @@ impl<'de> serde::Deserialize<'de> for GetSummaryResponse {
                 let mut hierarchy_note__ = None;
                 let mut drawing_note__ = None;
                 let mut flatten_reads_more__ = None;
+                let mut back_annotated_note__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -15450,6 +15461,12 @@ impl<'de> serde::Deserialize<'de> for GetSummaryResponse {
                             }
                             flatten_reads_more__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::BackAnnotatedNote => {
+                            if back_annotated_note__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("backAnnotatedNote"));
+                            }
+                            back_annotated_note__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(GetSummaryResponse {
@@ -15468,6 +15485,7 @@ impl<'de> serde::Deserialize<'de> for GetSummaryResponse {
                     hierarchy_note: hierarchy_note__.unwrap_or_default(),
                     drawing_note: drawing_note__.unwrap_or_default(),
                     flatten_reads_more: flatten_reads_more__.unwrap_or_default(),
+                    back_annotated_note: back_annotated_note__.unwrap_or_default(),
                 })
             }
         }

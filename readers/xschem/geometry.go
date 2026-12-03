@@ -196,6 +196,7 @@ type annotText struct {
 	text   string
 	x, y   float64
 	height float64
+	font   string // the text object's font= property, such as Monospace on a code block
 }
 
 // fieldTemplate is a .sym "T {@key} x y ..." placeholder, an instance attribute drawn at a
@@ -250,7 +251,7 @@ func symbolAnnotTexts(objs []object) []annotText {
 		x, _ := atoi(o.word(1))
 		y, _ := atoi(o.word(2))
 		vsize, _ := atoi(o.word(6))
-		out = append(out, annotText{text: o.braceAt(0), x: x, y: y, height: vsize})
+		out = append(out, annotText{text: o.braceAt(0), x: x, y: y, height: vsize, font: props(o.braceAt(7))["font"]})
 	}
 	return out
 }
@@ -281,21 +282,28 @@ func annotationFields(texts []annotText, p map[string]string, src string, x, y f
 				Height:  int64(t.height * xschemTextScale),
 				Visible: true,
 				Justify: "left bottom",
+				Font:    t.font,
 			})
 		}
 	}
 	return fields
 }
 
-// annotAttr resolves an @attr reference in an annotation template to an instance attribute by
-// name, the schematic filename for @schname_ext, or empty for global/derived fields left out of
-// scope.
+// annotAttr resolves an @attr reference in an annotation template as xschem's translate does
+// (agni issue 154). @schname_ext is the schematic's file name and @schname the same without its
+// extension. @path is the hierarchy path, empty on the top sheet this reader draws.
+// @time_last_modified is the file's modification time, which a reader handed bytes cannot know
+// (C1), and a checkout's file time is not the author's edit anyway, so it draws nothing. Any other
+// key is an instance attribute.
 func annotAttr(key, src string, p map[string]string) string {
 	switch key {
 	case "schname_ext":
 		return filepath.Base(src)
-	case "path", "schname", "time_last_modified":
-		return "" // global/derived title fields, blank for now (WS7-037)
+	case "schname":
+		base := filepath.Base(src)
+		return strings.TrimSuffix(base, filepath.Ext(base))
+	case "path", "time_last_modified":
+		return ""
 	default:
 		return p[key]
 	}

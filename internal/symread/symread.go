@@ -40,12 +40,17 @@ type Pin struct {
 // drawn 1,2. It is nil for single-gate placements, where the drawn Number stands. A symbol's
 // slotdef is the same for every instance, but the selected row differs per instance, so the
 // remap lives here and not on the memoized symbol load.
+//
+// PackageSlots is every slot's SlotPins, in slot order, for a multi-gate package. ResolvePins lists
+// the drawn pins once per slot on the PartType, so a 7414 lists all six gates' pins, not the first
+// placed gate's two (agni issue 154). It is nil for a single-gate placement.
 type Placement struct {
-	Symref   string
-	Ref      string
-	Part     *ir.PartType // the library entry to enrich with resolved pins
-	Place    func(px, py float64) (float64, float64)
-	SlotPins []string
+	Symref       string
+	Ref          string
+	Part         *ir.PartType // the library entry to enrich with resolved pins
+	Place        func(px, py float64) (float64, float64)
+	SlotPins     []string
+	PackageSlots [][]string
 }
 
 // ResolvePins turns each placement into its absolute-grid pins: load reads and parses the
@@ -93,8 +98,11 @@ func ResolvePins(pls []Placement, load func(symref string) ([]Pin, bool), quant 
 			loaded = append(loaded, pl.Symref)
 		}
 		if len(pl.Part.Pins) == 0 {
-			for _, sp := range e.pins {
-				pl.Part.Pins = append(pl.Part.Pins, &ir.Pin{Designator: pl.pinNumber(sp), Name: sp.Name, Direction: sp.Dir})
+			for _, slot := range packageSlots(pl) {
+				each := Placement{SlotPins: slot}
+				for _, sp := range e.pins {
+					pl.Part.Pins = append(pl.Part.Pins, &ir.Pin{Designator: each.pinNumber(sp), Name: sp.Name, Direction: sp.Dir})
+				}
 			}
 		}
 		for _, sp := range e.pins {
@@ -109,6 +117,15 @@ func ResolvePins(pls []Placement, load func(symref string) ([]Pin, bool), quant 
 		unresolved = append(unresolved, Unresolved{Symref: symref, RefDes: byRef[symref]})
 	}
 	return out, resolved, unresolved
+}
+
+// packageSlots is the slot remaps a part's library entry lists its pins under: every slot of a
+// multi-gate package, else this placement's own remap, which is nil for a single gate.
+func packageSlots(pl Placement) [][]string {
+	if len(pl.PackageSlots) > 0 {
+		return pl.PackageSlots
+	}
+	return [][]string{pl.SlotPins}
 }
 
 // Resolved is one symbol reference that loaded, with the pin count it contributed.

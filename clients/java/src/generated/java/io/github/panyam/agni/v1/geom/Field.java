@@ -39,6 +39,7 @@ private static final long serialVersionUID = 0L;
     name_ = "";
     value_ = "";
     justify_ = "";
+    font_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -284,6 +285,55 @@ private static final long serialVersionUID = 0L;
     return visible_;
   }
 
+  public static final int FONT_FIELD_NUMBER = 8;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object font_ = "";
+  /**
+   * <pre>
+   * font is the font family the source names for this text, as a CSS family, such as xschem's
+   * `font=Monospace` on a code block (agni issue 154). Empty draws in the sheet's own font.
+   * </pre>
+   *
+   * <code>string font = 8 [json_name = "font"];</code>
+   * @return The font.
+   */
+  @java.lang.Override
+  public java.lang.String getFont() {
+    java.lang.Object ref = font_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      font_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * font is the font family the source names for this text, as a CSS family, such as xschem's
+   * `font=Monospace` on a code block (agni issue 154). Empty draws in the sheet's own font.
+   * </pre>
+   *
+   * <code>string font = 8 [json_name = "font"];</code>
+   * @return The bytes for font.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getFontBytes() {
+    java.lang.Object ref = font_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      font_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -319,6 +369,9 @@ private static final long serialVersionUID = 0L;
     if (visible_ != false) {
       output.writeBool(7, visible_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(font_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 8, font_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -347,6 +400,9 @@ private static final long serialVersionUID = 0L;
     if (visible_ != false) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(7, visible_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(font_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(8, font_);
     }
     return size;
   }
@@ -389,6 +445,8 @@ private static final long serialVersionUID = 0L;
         != other.getRotationDeg()) return false;
     if (getVisible()
         != other.getVisible()) return false;
+    if (!getFont()
+        .equals(other.getFont())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -418,6 +476,8 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + VISIBLE_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getVisible());
+    hash = (37 * hash) + FONT_FIELD_NUMBER;
+    hash = (53 * hash) + getFont().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -574,6 +634,7 @@ private static final long serialVersionUID = 0L;
       height_ = 0L;
       rotationDeg_ = 0;
       visible_ = false;
+      font_ = "";
       return this;
     }
 
@@ -632,6 +693,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000040) != 0)) {
         result.visible_ = visible_;
       }
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        result.font_ = font_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -673,6 +737,11 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getVisible() != false) {
         setVisible(other.getVisible());
+      }
+      if (!other.getFont().isEmpty()) {
+        font_ = other.font_;
+        bitField0_ |= 0x00000080;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -735,6 +804,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000040;
               break;
             } // case 56
+            case 66: {
+              font_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000080;
+              break;
+            } // case 66
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1311,6 +1385,103 @@ private static final long serialVersionUID = 0L;
     public Builder clearVisible() {
       bitField0_ = (bitField0_ & ~0x00000040);
       visible_ = false;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object font_ = "";
+    /**
+     * <pre>
+     * font is the font family the source names for this text, as a CSS family, such as xschem's
+     * `font=Monospace` on a code block (agni issue 154). Empty draws in the sheet's own font.
+     * </pre>
+     *
+     * <code>string font = 8 [json_name = "font"];</code>
+     * @return The font.
+     */
+    public java.lang.String getFont() {
+      java.lang.Object ref = font_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        font_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * font is the font family the source names for this text, as a CSS family, such as xschem's
+     * `font=Monospace` on a code block (agni issue 154). Empty draws in the sheet's own font.
+     * </pre>
+     *
+     * <code>string font = 8 [json_name = "font"];</code>
+     * @return The bytes for font.
+     */
+    public com.google.protobuf.ByteString
+        getFontBytes() {
+      java.lang.Object ref = font_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        font_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * font is the font family the source names for this text, as a CSS family, such as xschem's
+     * `font=Monospace` on a code block (agni issue 154). Empty draws in the sheet's own font.
+     * </pre>
+     *
+     * <code>string font = 8 [json_name = "font"];</code>
+     * @param value The font to set.
+     * @return This builder for chaining.
+     */
+    public Builder setFont(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      font_ = value;
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * font is the font family the source names for this text, as a CSS family, such as xschem's
+     * `font=Monospace` on a code block (agni issue 154). Empty draws in the sheet's own font.
+     * </pre>
+     *
+     * <code>string font = 8 [json_name = "font"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearFont() {
+      font_ = getDefaultInstance().getFont();
+      bitField0_ = (bitField0_ & ~0x00000080);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * font is the font family the source names for this text, as a CSS family, such as xschem's
+     * `font=Monospace` on a code block (agni issue 154). Empty draws in the sheet's own font.
+     * </pre>
+     *
+     * <code>string font = 8 [json_name = "font"];</code>
+     * @param value The bytes for font to set.
+     * @return This builder for chaining.
+     */
+    public Builder setFontBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      font_ = value;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }

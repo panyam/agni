@@ -230,6 +230,21 @@ describe("board run width", () => {
   });
 });
 
+// A label that names its own font draws in it, over the sheet's font on the overlay, and a label
+// that names none inherits the sheet's (agni issue 154).
+describe("a label's own font", () => {
+  it("sets font-family on the label that names one, and leaves the rest to the sheet", () => {
+    const host = document.createElement("div");
+    const overlay = new TextOverlay(host);
+    const label = { x: 10, y: 20, text: "", height: 5, rotationDeg: 0, justify: "left", color: "#000", maxWidth: 0, runs: [] };
+    overlay.setContent([], [{ ...label, text: ".op", fontFamily: "Monospace" }, { ...label, text: "CMDS" }], "Arial");
+    const text = (t: string) => [...host.querySelectorAll("text")].find((el) => el.textContent === t);
+    expect(text(".op")?.getAttribute("font-family")).toBe("Monospace");
+    expect(text("CMDS")?.getAttribute("font-family")).toBeNull();
+    expect(host.querySelector("svg")?.style.fontFamily).toBe("Arial");
+  });
+});
+
 // The stack view hides a label a block covers, by visibility, so a layer the reader hid stays hidden
 // by display either way (agni issue 1657).
 describe("occluded labels", () => {

@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
@@ -287,6 +288,21 @@ func TestSlotting(t *testing.T) {
 		if got := connsOf(d, name); !equalSet(got, conns) {
 			t.Errorf("net %q = %v, want %v", name, got, conns)
 		}
+	}
+	// The part type lists the whole package, every slot's pins, and not the first placed gate's two
+	// (agni issue 154). slotdef=1:1,2 and slotdef=2:3,4 give A and Y once per gate.
+	var pins []string
+	for _, lib := range d.GetLibraries() {
+		for _, p := range lib.GetParts() {
+			if p.GetName() == "slotgate" {
+				for _, pin := range p.GetPins() {
+					pins = append(pins, pin.GetDesignator()+"="+pin.GetName())
+				}
+			}
+		}
+	}
+	if want := []string{"1=A", "2=Y", "3=A", "4=Y"}; strings.Join(pins, " ") != strings.Join(want, " ") {
+		t.Errorf("slotgate's pins = %v, want %v", pins, want)
 	}
 }
 
