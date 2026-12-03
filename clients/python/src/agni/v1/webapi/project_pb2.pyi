@@ -39,12 +39,13 @@ class Project(_message.Message):
     def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., uri: _Optional[str] = ..., config: _Optional[_Union[_config_pb2.AnalysisConfig, _Mapping]] = ..., designs: _Optional[_Iterable[str]] = ..., default_packs: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class Design(_message.Message):
-    __slots__ = ("name", "title", "uri", "entry_uri", "companion_uris", "config", "series", "flatten_hierarchy", "update_time", "series_latest", "artifacts", "read_only", "packs", "access_sources", "on_source_change")
+    __slots__ = ("name", "title", "uri", "entry_uri", "companion_uris", "bom_uri", "config", "series", "flatten_hierarchy", "update_time", "series_latest", "artifacts", "read_only", "packs", "access_sources", "on_source_change")
     NAME_FIELD_NUMBER: _ClassVar[int]
     TITLE_FIELD_NUMBER: _ClassVar[int]
     URI_FIELD_NUMBER: _ClassVar[int]
     ENTRY_URI_FIELD_NUMBER: _ClassVar[int]
     COMPANION_URIS_FIELD_NUMBER: _ClassVar[int]
+    BOM_URI_FIELD_NUMBER: _ClassVar[int]
     CONFIG_FIELD_NUMBER: _ClassVar[int]
     SERIES_FIELD_NUMBER: _ClassVar[int]
     FLATTEN_HIERARCHY_FIELD_NUMBER: _ClassVar[int]
@@ -60,6 +61,7 @@ class Design(_message.Message):
     uri: str
     entry_uri: str
     companion_uris: _containers.RepeatedScalarFieldContainer[str]
+    bom_uri: str
     config: _config_pb2.AnalysisConfig
     series: str
     flatten_hierarchy: bool
@@ -70,7 +72,7 @@ class Design(_message.Message):
     packs: _containers.RepeatedScalarFieldContainer[str]
     access_sources: _containers.RepeatedScalarFieldContainer[str]
     on_source_change: SourceChange
-    def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., uri: _Optional[str] = ..., entry_uri: _Optional[str] = ..., companion_uris: _Optional[_Iterable[str]] = ..., config: _Optional[_Union[_config_pb2.AnalysisConfig, _Mapping]] = ..., series: _Optional[str] = ..., flatten_hierarchy: _Optional[bool] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., series_latest: _Optional[bool] = ..., artifacts: _Optional[_Iterable[str]] = ..., read_only: _Optional[bool] = ..., packs: _Optional[_Iterable[str]] = ..., access_sources: _Optional[_Iterable[str]] = ..., on_source_change: _Optional[_Union[SourceChange, str]] = ...) -> None: ...
+    def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., uri: _Optional[str] = ..., entry_uri: _Optional[str] = ..., companion_uris: _Optional[_Iterable[str]] = ..., bom_uri: _Optional[str] = ..., config: _Optional[_Union[_config_pb2.AnalysisConfig, _Mapping]] = ..., series: _Optional[str] = ..., flatten_hierarchy: _Optional[bool] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., series_latest: _Optional[bool] = ..., artifacts: _Optional[_Iterable[str]] = ..., read_only: _Optional[bool] = ..., packs: _Optional[_Iterable[str]] = ..., access_sources: _Optional[_Iterable[str]] = ..., on_source_change: _Optional[_Union[SourceChange, str]] = ...) -> None: ...
 
 class GetProjectRequest(_message.Message):
     __slots__ = ("name",)

@@ -86,6 +86,9 @@ var builtinSchema = map[string][]facts.Field{
 	RelEntity:                {facts.FieldSubject, facts.FieldValue},                    // entity(name, kind), the enumeration relation, what a name search ranges over
 	RelUnresolvedSymbol:      {facts.FieldSubject, facts.FieldValue},                    // reader.unresolved_symbol(ref_des, symref), a placement that lost its pins (WS1-052)
 	RelRefDesCollision:       {facts.FieldSubject},                                      // reader.ref_des_collision(ref_des), WS3-081
+	RelBomLine:               {facts.FieldSubject, facts.FieldValue},                    // bom.line(line, ref_des), agni 373
+	RelBomMPN:                {facts.FieldSubject, facts.FieldValue},                    // bom.mpn(line, mpn), agni 373
+	RelBomQuantity:           {facts.FieldSubject, facts.FieldValue},                    // bom.quantity(line, quantity), agni 373
 	RelPinNetConflict:        {facts.FieldSubject, facts.FieldObject, facts.FieldValue}, // reader.pin_net_conflict(ref_des, pin, net), WS3-081
 	RelReaderSupplies:        {facts.FieldSubject},                                      // reader.supplies(capability), agni 1964
 	RelNetBusLike:            {facts.FieldSubject},                                      // net.bus_like(net), WS3-080
@@ -161,6 +164,9 @@ var builtinCatalog = []facts.RelationInfo{
 	{Name: "reader.unresolved_symbol", Args: []string{"ref_des", "symref"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "a placement whose symbol did not resolve, so it carries no pins (WS1-052)", Kind: facts.KindNetlist},
 	{Name: "reader.ref_des_collision", Args: []string{"ref_des"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "a reference designator used by more than one part (reader integrity diagnostic)", Kind: facts.KindNetlist},
 	{Name: "reader.pin_net_conflict", Args: []string{"ref_des", "pin", "net"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}, "pin": {Entity: check.KindPin, OwnerArg: "ref_des"}, "net": {Entity: check.KindNet}}, Summary: "a pin the read placed on more than one net; one row per net (reader integrity diagnostic)", Kind: facts.KindNetlist},
+	{Name: "bom.line", Args: []string{"line", "ref_des"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "a designator a line of the design's bill of materials orders; one row per designator (agni issue 373)", Kind: facts.KindNetlist},
+	{Name: "bom.mpn", Args: []string{"line", "mpn"}, Summary: "the manufacturer part number a bill of materials line orders (agni issue 373)", Kind: facts.KindNetlist},
+	{Name: "bom.quantity", Args: []string{"line", "quantity"}, Summary: "the quantity a bill of materials line states; no row when the BOM states none (agni issue 373)", Kind: facts.KindNetlist},
 	{Name: "reader.supplies", Args: []string{"capability"}, Summary: "a capability the reader declared it computed, such as dnp, ref_des_collisions or junction_taps, so an absent row means the reader never looked rather than found nothing (agni issue 1964)", Kind: facts.KindNetlist},
 	{Name: "net.bus_like", Args: []string{"net"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "a shared-distribution net (ground plane, global rail, or rail-scale fan-out), the series-reach walk's stop predicate", Kind: facts.KindNetlist},
 	{Name: "component.exposed_connector", Args: []string{"ref_des"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "a connector the design intent does not declare internal, so the board exposes it to a cable or a hand", Kind: facts.KindNetlist},

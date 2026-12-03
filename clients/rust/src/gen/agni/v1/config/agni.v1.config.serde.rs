@@ -250,6 +250,188 @@ impl<'de> serde::Deserialize<'de> for AttributeVocab {
         deserializer.deserialize_struct("agni.v1.config.AttributeVocab", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for BomMapping {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.ref_des_column.is_empty() {
+            len += 1;
+        }
+        if !self.mpn_column.is_empty() {
+            len += 1;
+        }
+        if !self.manufacturer_column.is_empty() {
+            len += 1;
+        }
+        if !self.quantity_column.is_empty() {
+            len += 1;
+        }
+        if !self.ref_des_separators.is_empty() {
+            len += 1;
+        }
+        if self.expand_ranges {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.config.BomMapping", len)?;
+        if !self.ref_des_column.is_empty() {
+            struct_ser.serialize_field("refDesColumn", &self.ref_des_column)?;
+        }
+        if !self.mpn_column.is_empty() {
+            struct_ser.serialize_field("mpnColumn", &self.mpn_column)?;
+        }
+        if !self.manufacturer_column.is_empty() {
+            struct_ser.serialize_field("manufacturerColumn", &self.manufacturer_column)?;
+        }
+        if !self.quantity_column.is_empty() {
+            struct_ser.serialize_field("quantityColumn", &self.quantity_column)?;
+        }
+        if !self.ref_des_separators.is_empty() {
+            struct_ser.serialize_field("refDesSeparators", &self.ref_des_separators)?;
+        }
+        if self.expand_ranges {
+            struct_ser.serialize_field("expandRanges", &self.expand_ranges)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for BomMapping {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "ref_des_column",
+            "refDesColumn",
+            "mpn_column",
+            "mpnColumn",
+            "manufacturer_column",
+            "manufacturerColumn",
+            "quantity_column",
+            "quantityColumn",
+            "ref_des_separators",
+            "refDesSeparators",
+            "expand_ranges",
+            "expandRanges",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            RefDesColumn,
+            MpnColumn,
+            ManufacturerColumn,
+            QuantityColumn,
+            RefDesSeparators,
+            ExpandRanges,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "refDesColumn" | "ref_des_column" => Ok(GeneratedField::RefDesColumn),
+                            "mpnColumn" | "mpn_column" => Ok(GeneratedField::MpnColumn),
+                            "manufacturerColumn" | "manufacturer_column" => Ok(GeneratedField::ManufacturerColumn),
+                            "quantityColumn" | "quantity_column" => Ok(GeneratedField::QuantityColumn),
+                            "refDesSeparators" | "ref_des_separators" => Ok(GeneratedField::RefDesSeparators),
+                            "expandRanges" | "expand_ranges" => Ok(GeneratedField::ExpandRanges),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = BomMapping;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.config.BomMapping")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<BomMapping, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut ref_des_column__ = None;
+                let mut mpn_column__ = None;
+                let mut manufacturer_column__ = None;
+                let mut quantity_column__ = None;
+                let mut ref_des_separators__ = None;
+                let mut expand_ranges__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::RefDesColumn => {
+                            if ref_des_column__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("refDesColumn"));
+                            }
+                            ref_des_column__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::MpnColumn => {
+                            if mpn_column__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("mpnColumn"));
+                            }
+                            mpn_column__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ManufacturerColumn => {
+                            if manufacturer_column__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("manufacturerColumn"));
+                            }
+                            manufacturer_column__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::QuantityColumn => {
+                            if quantity_column__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("quantityColumn"));
+                            }
+                            quantity_column__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::RefDesSeparators => {
+                            if ref_des_separators__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("refDesSeparators"));
+                            }
+                            ref_des_separators__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ExpandRanges => {
+                            if expand_ranges__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expandRanges"));
+                            }
+                            expand_ranges__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(BomMapping {
+                    ref_des_column: ref_des_column__.unwrap_or_default(),
+                    mpn_column: mpn_column__.unwrap_or_default(),
+                    manufacturer_column: manufacturer_column__.unwrap_or_default(),
+                    quantity_column: quantity_column__.unwrap_or_default(),
+                    ref_des_separators: ref_des_separators__.unwrap_or_default(),
+                    expand_ranges: expand_ranges__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.config.BomMapping", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ClassVocab {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>

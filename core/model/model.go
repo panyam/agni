@@ -59,6 +59,9 @@ type Model interface {
 	DanglingEndpoints() []*ir.DanglingEndpoint
 	NoJunctionEndpoints() []*ir.DanglingEndpoint
 	RefDesCollisions() []*ir.RefDesCollision
+	// BomLines are the design's bill of materials lines, the BOM tier (ir.Design.bom, agni issue 373),
+	// in file order. Empty when the design carries none, and SuppliesDiagnostic("bom") says which.
+	BomLines() []*ir.BomLine
 	// UnmodeledBuses are bus constructs a reader detected but does not expand into member nets
 	// (WS1-034). Empty for sources with no bus; the bus-not-modeled rule reports each so a bussed
 	// design is flagged, not silently mis-read.

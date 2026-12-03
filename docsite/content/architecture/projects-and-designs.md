@@ -41,7 +41,7 @@ then lists designs and names its default packs, and a stored design names no pro
 sections from "Mounted is read-only" on cover them.
 
 Both descriptors share ONE schema (agni issue 1136), and the file's name says which role it plays.
-Only a design names its own files (`entry`, `companions`, `flatten_hierarchy`) and its `series`,
+Only a design names its own files (`entry`, `companions`, `bom`, `flatten_hierarchy`) and its `series`,
 and any of those in a `project.yaml` is a load error. Every other section is open to both, and a design's
 own layer goes on top of its project's, so a board kept under an older naming scheme carries its own
 `conventions:` and a board with a peculiarity adds a checklist. Before 1136 the two had separate
@@ -131,6 +131,12 @@ established the components, and the BOM joins onto them by
 {{ explainable "reference-designator" }}. A BOM can therefore enrich a component and can be
 reconciled against the netlist so a disagreement is reported, and it never adds or removes one. The
 component set is the entry's.
+
+A design names its BOM with `bom:`, and the project's `bom_mapping:` says which columns hold what
+(agni issue 373, [Projects](../../guide/projects/#a-bill-of-materials)). The BOM rides on the read's
+options, so every host reads it the same way. A server's kept read lists the BOM among the files it
+touched, and goes stale when the BOM changes. The read declares the `bom` capability, so the four
+`bom-*` rules run only on a design that carries one.
 
 {{ includeFile "figures/design-entry-companions.svg" }}
 

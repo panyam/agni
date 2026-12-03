@@ -1,0 +1,16 @@
+Ref Des,Qty,Manufacturer PN,Manufacturer,Note
+C1,1,ACME-CAP-22U,Acme,
+"C2, C4",2,ACME-CAP-100N,Acme,
+C3,1,ACME-CAP-10U,Acme,
+"C5, C6",3,ACME-CAP-18P,Acme,one spare
+D1,1,ACME-TVS-24,Acme,
+J1,1,ACME-CONN-4,Acme,
+R1,1,ACME-RES-120R,Acme,
+"R2, R3, R4",3,ACME-RES-10K,Acme,R4 was removed from the schematic
+"TP1, TP2",2,ACME-TP-1MM,Acme,
+U1,1,ACME-BUCK-3V3,Acme,
+U2,1,ACME-LDO-1V8B,Acme,the B revision is the one we buy
+U3,1,ACME-MCU-G1,Acme,
+U4,1,ACME-CAN-XCVR,Acme,
+Y1,1,ACME-XTAL-16M,Acme,
+U3,1,ACME-MCU-G1A,Acme,pasted from the last revision

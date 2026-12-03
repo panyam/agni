@@ -6,6 +6,8 @@ import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { ReviewManifest } from "../checks/checks_pb";
 import { file_agni_v1_checks_checks } from "../checks/checks_pb";
+import type { BomMapping } from "../config/bom_pb";
+import { file_agni_v1_config_bom } from "../config/bom_pb";
 import type { DesignIntent } from "../config/intent_pb";
 import { file_agni_v1_config_intent } from "../config/intent_pb";
 import type { NamingConvention } from "../config/naming_pb";
@@ -16,7 +18,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/config.proto.
  */
 export const file_agni_v1_webapi_config: GenFile = /*@__PURE__*/
-  fileDesc("ChthZ25pL3YxL3dlYmFwaS9jb25maWcucHJvdG8SDmFnbmkudjEud2ViYXBpIrAECg5BbmFseXNpc0NvbmZpZxI1Cgtjb252ZW50aW9ucxgBIAEoCzIgLmFnbmkudjEuY29uZmlnLk5hbWluZ0NvbnZlbnRpb24SFAoMcHJvZmlsZV91cmlzGAMgAygJEhIKCnBhcmFtX3VyaXMYBCADKAkSMgoKY2hlY2tsaXN0cxgMIAMoCzIeLmFnbmkudjEud2ViYXBpLk5hbWVkQ2hlY2tsaXN0EiwKBmludGVudBgNIAEoCzIcLmFnbmkudjEuY29uZmlnLkRlc2lnbkludGVudBIPCgdleHRlbmRzGAcgASgJEhgKEHN5bWJvbF9wYXRoX3VyaXMYCCADKAkSFAoMbGlicmFyeV91cmlzGAkgAygJEhYKDnF1ZXJ5X3NldF91cmlzGA4gAygJEhEKCXJ1bGVfdXJpcxgPIAMoCRI2Cg9saWJyYXJ5X21vZHVsZXMYCiADKAsyHS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5TW9kdWxlEkUKDGxpYnJhcnlfZG9jcxgLIAMoCzIvLmFnbmkudjEud2ViYXBpLkFuYWx5c2lzQ29uZmlnLkxpYnJhcnlEb2NzRW50cnkaMgoQTGlicmFyeURvY3NFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBSgQIAhADSgQIBRAGSgQIBhAHUg9jb252ZW50aW9uc191cmlSDWNoZWNrbGlzdF91cmlSCmludGVudF91cmkiZwoOTmFtZWRDaGVja2xpc3QSDAoEbmFtZRgBIAEoCRIwCghtYW5pZmVzdBgCIAEoCzIeLmFnbmkudjEuY2hlY2tzLlJldmlld01hbmlmZXN0EhUKDWl0ZW1zX2Rpcl91cmkYAyABKAkiTQoNTGlicmFyeU1vZHVsZRIMCgRwYXRoGAEgASgJEhAKCGxhbmd1YWdlGAIgASgJEgwKBHRleHQYAyABKAkSDgoGc291cmNlGAQgASgJImMKDU92ZXJsYXlDb25maWcSLgoGY29uZmlnGAQgASgLMh4uYWduaS52MS53ZWJhcGkuQW5hbHlzaXNDb25maWcSFgoOaWdub3JlX3Byb2plY3QYAyABKAhKBAgBEAJKBAgCEANCLlosZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS93ZWJhcGliBnByb3RvMw", [file_agni_v1_checks_checks, file_agni_v1_config_intent, file_agni_v1_config_naming]);
+  fileDesc("ChthZ25pL3YxL3dlYmFwaS9jb25maWcucHJvdG8SDmFnbmkudjEud2ViYXBpItkECg5BbmFseXNpc0NvbmZpZxI1Cgtjb252ZW50aW9ucxgBIAEoCzIgLmFnbmkudjEuY29uZmlnLk5hbWluZ0NvbnZlbnRpb24SFAoMcHJvZmlsZV91cmlzGAMgAygJEhIKCnBhcmFtX3VyaXMYBCADKAkSMgoKY2hlY2tsaXN0cxgMIAMoCzIeLmFnbmkudjEud2ViYXBpLk5hbWVkQ2hlY2tsaXN0EiwKBmludGVudBgNIAEoCzIcLmFnbmkudjEuY29uZmlnLkRlc2lnbkludGVudBIPCgdleHRlbmRzGAcgASgJEhgKEHN5bWJvbF9wYXRoX3VyaXMYCCADKAkSFAoMbGlicmFyeV91cmlzGAkgAygJEhYKDnF1ZXJ5X3NldF91cmlzGA4gAygJEhEKCXJ1bGVfdXJpcxgPIAMoCRI2Cg9saWJyYXJ5X21vZHVsZXMYCiADKAsyHS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5TW9kdWxlEkUKDGxpYnJhcnlfZG9jcxgLIAMoCzIvLmFnbmkudjEud2ViYXBpLkFuYWx5c2lzQ29uZmlnLkxpYnJhcnlEb2NzRW50cnkSJwoDYm9tGBAgASgLMhouYWduaS52MS5jb25maWcuQm9tTWFwcGluZxoyChBMaWJyYXJ5RG9jc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFKBAgCEANKBAgFEAZKBAgGEAdSD2NvbnZlbnRpb25zX3VyaVINY2hlY2tsaXN0X3VyaVIKaW50ZW50X3VyaSJnCg5OYW1lZENoZWNrbGlzdBIMCgRuYW1lGAEgASgJEjAKCG1hbmlmZXN0GAIgASgLMh4uYWduaS52MS5jaGVja3MuUmV2aWV3TWFuaWZlc3QSFQoNaXRlbXNfZGlyX3VyaRgDIAEoCSJNCg1MaWJyYXJ5TW9kdWxlEgwKBHBhdGgYASABKAkSEAoIbGFuZ3VhZ2UYAiABKAkSDAoEdGV4dBgDIAEoCRIOCgZzb3VyY2UYBCABKAkiYwoNT3ZlcmxheUNvbmZpZxIuCgZjb25maWcYBCABKAsyHi5hZ25pLnYxLndlYmFwaS5BbmFseXNpc0NvbmZpZxIWCg5pZ25vcmVfcHJvamVjdBgDIAEoCEoECAEQAkoECAIQA0IuWixnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL3dlYmFwaWIGcHJvdG8z", [file_agni_v1_checks_checks, file_agni_v1_config_bom, file_agni_v1_config_intent, file_agni_v1_config_naming]);
 
 /**
  * This file defines AnalysisConfig. It is the one shape for the config that decides WHAT a design is
@@ -197,6 +199,15 @@ export type AnalysisConfig = Message<"agni.v1.webapi.AnalysisConfig"> & {
    * @generated from field: map<string, string> library_docs = 11;
    */
   libraryDocs: { [key: string]: string };
+
+  /**
+   * bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+   * 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+   * and quantities. A nearer declaration replaces a further one, as with the convention.
+   *
+   * @generated from field: agni.v1.config.BomMapping bom = 16;
+   */
+  bom?: BomMapping | undefined;
 };
 
 /**

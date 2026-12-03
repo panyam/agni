@@ -1,6 +1,8 @@
 package service
 
 import (
+	"github.com/panyam/goapplib/storage/mounts"
+
 	"github.com/panyam/agni/core/classify"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 )
@@ -37,6 +39,9 @@ type ReadOptions struct {
 	// FlattenHierarchy reads a hierarchical netlist as its whole schematic (formats.Loader's field of
 	// the same name). It belongs to the PARSE, so CachingLoader keys the parse on it as well.
 	FlattenHierarchy bool
+	// Bom is the design's bill of materials and how its columns read (agni issue 373). A read under it
+	// fills the design's BOM tier, ir.Design.bom, after the configuration passes. nil reads no BOM.
+	Bom *BomSource
 
 	// parseOnly asks the host for the read before the passes that read configuration (see
 	// formats.Loader.ParseOnly). Only CachingLoader sets it, for the parse level it keeps.
@@ -100,4 +105,17 @@ func ReadOpts(opts ...ReadOption) ReadOptions {
 		opt(&o)
 	}
 	return o
+}
+
+// BomSource names a design's bill of materials file and the mapping its columns read under.
+type BomSource struct {
+	URI     mounts.URI
+	Mapping *configpb.BomMapping
+}
+
+// WithBom fills each design read's BOM tier from the file at uri under mapping (agni issue 373). A
+// mapping that names no designator column fails the read, since a BOM keyed by nothing would read as
+// one that orders nothing.
+func WithBom(uri mounts.URI, mapping *configpb.BomMapping) ReadOption {
+	return func(o *ReadOptions) { o.Bom = &BomSource{URI: uri, Mapping: mapping}; o.fields++ }
 }

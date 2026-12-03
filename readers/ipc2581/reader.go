@@ -264,6 +264,13 @@ func (f *ipcFile) toDesign(src string) *ir.Design {
 		}
 	}
 	markUnpopulated(d, f.Boms)
+	// The file carries its own BOM, so the bom-* rules reconcile it (check.CapBom, agni issue 373).
+	if len(d.Bom) > 0 {
+		if d.InputDiagnostics == nil {
+			d.InputDiagnostics = &ir.InputDiagnostics{}
+		}
+		d.InputDiagnostics.Supplied = append(d.InputDiagnostics.Supplied, "bom")
+	}
 	return d
 }
 

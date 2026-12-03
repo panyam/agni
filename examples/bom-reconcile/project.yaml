@@ -1,0 +1,11 @@
+# A project that reads its boards' bills of materials and reconciles each against the netlist (agni
+# issue 373). bom_mapping says which columns of the team's BOM template hold what, and each design
+# names its own BOM file with bom: in its design.yaml.
+name: bom-reconcile
+title: Reconciling a bill of materials
+
+bom_mapping:
+  ref_des_column: Ref Des
+  mpn_column: Manufacturer PN
+  manufacturer_column: Manufacturer
+  quantity_column: Qty

@@ -60,6 +60,13 @@ catalog lacks: a capacitor-per-power-pin ratio, a regulator's output capacitance
 datasheet, and a clamp between a connector and the part behind it. The last one waits on a path
 question the language cannot ask yet. `make exercise-rules` at the repo root runs all three.
 
+## `bom-reconcile/`, also off the ladder
+
+[`bom-reconcile/`](bom-reconcile/) is a project whose gateway names its bill of materials with `bom:`
+in `design.yaml`, and whose `project.yaml` maps the BOM template's columns under `bom_mapping:`.
+`agni check` holds the BOM to the netlist with the four `bom-*` rules, and the BOM was written with
+one disagreement of each kind.
+
 ## Client examples, also off the ladder
 
 These are scripts over the Python client (`clients/python`) rather than Go walkthroughs, because their

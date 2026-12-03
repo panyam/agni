@@ -232,6 +232,12 @@ type Design struct {
 	// undeclared netlist beside the entry IS a legitimate analysis source, read exactly as named. An
 	// inferred rule would turn a diff of two netlists into a diff of one against itself.
 	CompanionUris []string `protobuf:"bytes,5,rep,name=companion_uris,json=companionUris,proto3" json:"companion_uris,omitempty"`
+	// bom_uri names the design's bill of materials, `bom:` in design.yaml (agni issue 373). Its rows
+	// fill the design's BOM tier, ir.Design.bom, through the project's BomMapping. A BOM is neither
+	// the analysis source nor a geometry view. It carries part ATTRIBUTES onto the components the
+	// netlist established, and the bom-* rules reconcile the two (CONSTRAINTS C21). Empty means the
+	// design declares no BOM.
+	BomUri string `protobuf:"bytes,18,opt,name=bom_uri,json=bomUri,proto3" json:"bom_uri,omitempty"`
 	// config is this design's own analysis config, which its descriptor declares on top of its
 	// project's. It usually has the design's intent and symbol library. It also has any section a board
 	// needs apart from its team, such as its own convention or an extra checklist. Its extends names the
@@ -343,6 +349,13 @@ func (x *Design) GetCompanionUris() []string {
 		return x.CompanionUris
 	}
 	return nil
+}
+
+func (x *Design) GetBomUri() string {
+	if x != nil {
+		return x.BomUri
+	}
+	return ""
 }
 
 func (x *Design) GetConfig() *AnalysisConfig {
@@ -859,13 +872,14 @@ const file_agni_v1_webapi_project_proto_rawDesc = "" +
 	"\x06config\x18\t \x01(\v2\x1e.agni.v1.webapi.AnalysisConfigR\x06config\x12\x18\n" +
 	"\adesigns\x18\n" +
 	" \x03(\tR\adesigns\x12#\n" +
-	"\rdefault_packs\x18\v \x03(\tR\fdefaultPacksJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\t\"\xbe\x04\n" +
+	"\rdefault_packs\x18\v \x03(\tR\fdefaultPacksJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\t\"\xd7\x04\n" +
 	"\x06Design\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x10\n" +
 	"\x03uri\x18\x03 \x01(\tR\x03uri\x12\x1b\n" +
 	"\tentry_uri\x18\x04 \x01(\tR\bentryUri\x12%\n" +
-	"\x0ecompanion_uris\x18\x05 \x03(\tR\rcompanionUris\x126\n" +
+	"\x0ecompanion_uris\x18\x05 \x03(\tR\rcompanionUris\x12\x17\n" +
+	"\abom_uri\x18\x12 \x01(\tR\x06bomUri\x126\n" +
 	"\x06config\x18\a \x01(\v2\x1e.agni.v1.webapi.AnalysisConfigR\x06config\x12\x16\n" +
 	"\x06series\x18\n" +
 	" \x01(\tR\x06series\x12+\n" +

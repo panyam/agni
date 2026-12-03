@@ -124,6 +124,16 @@ func (h *Host) Report(ctx context.Context, uri mounts.URI, faithfulSymbols bool,
 	return service.LoaderIn(ctx, h.loader, opts...).ConversionReport(n, formats.SymbolsFor(faithfulSymbols), nil)
 }
 
+// Bom reads a design's bill of materials under mapping, through the loader so a kept read records
+// the file (agni issue 373).
+func (h *Host) Bom(ctx context.Context, uri mounts.URI, mapping *configpb.BomMapping) ([]*ir.BomLine, error) {
+	n, err := h.name(uri)
+	if err != nil {
+		return nil, err
+	}
+	return service.LoaderIn(ctx, h.loader).ReadBom(n, mapping)
+}
+
 // Expectations loads a `<design>.expect.yaml` sidecar, and (nil, nil) when there is none.
 func (h *Host) Expectations(_ context.Context, uri mounts.URI) (*expect.Expectations, error) {
 	n, err := h.name(uri)

@@ -129,6 +129,11 @@ pub struct AnalysisConfig {
     /// library directory's docs/<member.path>.md. A page for an undefined member is refused.
     #[prost(map="string, string", tag="11")]
     pub library_docs: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// bom is how this team's bill of materials files read, `bom_mapping:` in a descriptor (agni issue
+    /// 373). A design's descriptor names its BOM file in `bom:`, and this mapping says which columns hold its designators, part numbers
+    /// and quantities. A nearer declaration replaces a further one, as with the convention.
+    #[prost(message, optional, tag="16")]
+    pub bom: ::core::option::Option<super::config::BomMapping>,
 }
 /// NamedChecklist is one of a project's review manifests, with its name. A run picks a checklist by
 /// that name.
@@ -2627,6 +2632,13 @@ pub struct Design {
     /// inferred rule would turn a diff of two netlists into a diff of one against itself.
     #[prost(string, repeated, tag="5")]
     pub companion_uris: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// bom_uri names the design's bill of materials, `bom:` in design.yaml (agni issue 373). Its rows
+    /// fill the design's BOM tier, ir.Design.bom, through the project's BomMapping. A BOM is neither
+    /// the analysis source nor a geometry view. It carries part ATTRIBUTES onto the components the
+    /// netlist established, and the bom-* rules reconcile the two (CONSTRAINTS C21). Empty means the
+    /// design declares no BOM.
+    #[prost(string, tag="18")]
+    pub bom_uri: ::prost::alloc::string::String,
     /// config is this design's own analysis config, which its descriptor declares on top of its
     /// project's. It usually has the design's intent and symbol library. It also has any section a board
     /// needs apart from its team, such as its own convention or an extra checklist. Its extends names the

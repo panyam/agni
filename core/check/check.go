@@ -432,6 +432,12 @@ const (
 	// reader.supplies("dnp"), and the Spec fact is design.supplies_dnp.
 	CapDNP Capability = "dnp"
 
+	// CapBom means the design carries a bill of materials, the BOM tier ir.Design.bom (agni issue 373).
+	// It is declared per read like CapRefDesCollisions: by the read that attached a design's declared
+	// BOM file, and by the IPC-2581 reader, whose file carries one. Without it the bom-* rules have
+	// nothing to reconcile, and every part would read as missing from the order.
+	CapBom Capability = "bom"
+
 	// CapNamedRails means some net in the design carries a named-rail mark: a declared rail or ground
 	// role, a power flag, or a by-name connection on a rail name (MarksNamedRail). The queryable twin
 	// is design.has_named_rails. It depends on the

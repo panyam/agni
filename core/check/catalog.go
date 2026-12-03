@@ -481,6 +481,8 @@ func capabilityMet(c Capability, m Model) bool {
 		return m.SuppliesDiagnostic(string(CapRangeLabels))
 	case CapDNP:
 		return m.SuppliesDiagnostic(string(CapDNP))
+	case CapBom:
+		return m.SuppliesDiagnostic(string(CapBom))
 	case CapNamedRails:
 		return NamesRails(m)
 	}
@@ -507,6 +509,8 @@ func capabilityReason(c Capability) string {
 		return "this read did not record the wire ends it examined (the format has no wire geometry, or a symbol did not resolve), so no wire end was checked"
 	case CapRangeLabels:
 		return "this format's reader does not record how it reads a bus-spelled label, so no label was checked"
+	case CapBom:
+		return "the design declares no bill of materials (bom: in its design.yaml), so there is nothing to reconcile"
 	case CapNamedRails:
 		return "the design marks no net as a named rail (no power symbol, power flag, global rail or declared rail role), so there is no rail to judge"
 	}

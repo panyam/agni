@@ -84,6 +84,15 @@ The EE rule catalog. Each rule links to its full reference: what it means, why i
 | [regulator-output-exceeds-abs-max](regulator-output-exceeds-abs-max/) | built-in | error | A regulator's datasheet output voltage exceeds the absolute-maximum supply rating of a part it feeds. |
 | [supply-exceeds-abs-max](supply-exceeds-abs-max/) | built-in | error | A power-input pin sits on a rail whose nominal voltage exceeds the part's absolute-maximum supply rating. |
 
+## bom
+
+| Rule | Source | Severity | What it checks |
+|---|---|---|---|
+| [bom-designator-twice](bom-designator-twice/) | built-in | error | Two bill of materials lines both order the same designator. |
+| [bom-line-not-on-board](bom-line-not-on-board/) | built-in | warning | A bill of materials line orders a designator the netlist does not have. |
+| [bom-part-not-ordered](bom-part-not-ordered/) | built-in | error | A part on the board has no line in the bill of materials, so it is never ordered. |
+| [bom-quantity-mismatch](bom-quantity-mismatch/) | built-in | warning | A bill of materials line's quantity differs from the number of designators it lists. |
+
 ## integrity
 
 | Rule | Source | Severity | What it checks |

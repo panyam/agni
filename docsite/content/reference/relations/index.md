@@ -9,6 +9,9 @@ The relations a datalog query joins over. Each documented relation links to its 
 
 | Relation | Summary |
 |---|---|
+| [`bom.line(line, ref_des)`](bom.line/) | a designator a line of the design's bill of materials orders; one row per designator (agni issue 373) |
+| [`bom.mpn(line, mpn)`](bom.mpn/) | the manufacturer part number a bill of materials line orders (agni issue 373) |
+| [`bom.quantity(line, quantity)`](bom.quantity/) | the quantity a bill of materials line states; no row when the BOM states none (agni issue 373) |
 | [`bus(label, kind)`](bus/) | a reader-detected bus not yet expanded into member nets (WS1-034) |
 | [`component.attr(ref_des, key, value)`](component.attr/) | a component-level attribute (e.g. interface, MPN) |
 | [`component.class(ref_des, class)`](component.class/) | a device class the part is in (a family tag too, e.g. a TVS is both tvs and diode) |

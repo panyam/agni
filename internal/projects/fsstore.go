@@ -464,6 +464,13 @@ func (s *FSStore) readDesign(t Tree, dir, name string, deps *[]string) (string, 
 	}
 	d.Uri = base.String()
 	d.EntryUri = entry.String()
+	if d.GetBomUri() != "" {
+		bom, err := base.Join(d.GetBomUri())
+		if err != nil {
+			return "", nil, fmt.Errorf("%s: %w", name, err)
+		}
+		d.BomUri = bom.String()
+	}
 	if fi, err := fs.Stat(t.FS, name); err == nil {
 		d.UpdateTime = timestamppb.New(fi.ModTime())
 	}

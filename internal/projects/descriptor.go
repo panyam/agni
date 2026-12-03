@@ -73,6 +73,11 @@ type descriptorYAML struct {
 	// FlattenHierarchy reads the design's netlist whole, walking into every hierarchical block
 	// (webapi.Design.flatten_hierarchy, agni issue 1102).
 	FlattenHierarchy bool `yaml:"flatten_hierarchy,omitempty"`
+	// Bom names the design's bill of materials file, relative to its folder (webapi.Design.bom_uri,
+	// agni issue 373). BomMapping says how a BOM's columns read, as house style, so a project usually
+	// declares it and a design may override it (config.BomMapping).
+	Bom        string    `yaml:"bom,omitempty"`
+	BomMapping yaml.Node `yaml:"bom_mapping,omitempty"`
 }
 
 // Sources holds a descriptor's references outside itself, as written. They are the descriptor it
@@ -118,7 +123,7 @@ func ParseProject(r io.Reader) (id string, p *webapi.Project, src Sources, err e
 	if err != nil {
 		return "", nil, Sources{}, err
 	}
-	for key, set := range map[string]bool{"entry": y.Entry != "", "companions": len(y.Companions) > 0, "series": y.Series != "", "flatten_hierarchy": y.FlattenHierarchy} {
+	for key, set := range map[string]bool{"entry": y.Entry != "", "companions": len(y.Companions) > 0, "series": y.Series != "", "flatten_hierarchy": y.FlattenHierarchy, "bom": y.Bom != ""} {
 		if set {
 			return "", nil, Sources{}, fmt.Errorf("%s: %s names a design's files, so it belongs in that design's %s", ProjectDescriptor, key, DesignDescriptor)
 		}
@@ -166,6 +171,15 @@ func ParseDesign(r io.Reader) (id string, d *webapi.Design, src Sources, err err
 		seen[clean] = true
 		out.CompanionUris = append(out.CompanionUris, clean)
 	}
+	if y.Bom != "" {
+		if err := validRel("bom", y.Bom); err != nil {
+			return fail(err)
+		}
+		if out.BomUri = CleanRel(y.Bom); seen[out.BomUri] {
+			// A BOM is neither the analysis source nor a view of the design (C21).
+			return fail(fmt.Errorf("bom %q is also the entry or a companion (a BOM is its own file)", y.Bom))
+		}
+	}
 	out.Series = y.Series
 	return y.Name, out, src, nil
 }
@@ -200,6 +214,12 @@ func parseDescriptor(r io.Reader, file string) (descriptorYAML, *webapi.Analysis
 	if !y.Intent.IsZero() && y.Intent.Tag != "!!null" {
 		if cfg.Intent, err = intent.DecodeSection(&y.Intent); err != nil {
 			return fail(err)
+		}
+	}
+	if !y.BomMapping.IsZero() && y.BomMapping.Tag != "!!null" {
+		cfg.Bom = &configpb.BomMapping{}
+		if err := yamlpb.Decode(&y.BomMapping, cfg.Bom); err != nil {
+			return fail(fmt.Errorf("bom_mapping: %w", err))
 		}
 	}
 	src := y.sources()

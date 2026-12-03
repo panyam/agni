@@ -58,6 +58,7 @@ var ruleCategoryOrder = []string{
 	check.CategoryNaming,
 	check.CategoryBoard,
 	check.CategoryDatasheet,
+	check.CategoryBOM,
 	check.CategoryIntegrity,
 }
 
