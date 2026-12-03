@@ -1,0 +1,15 @@
+** HIER_TOP flat netlist
+*--------BEGIN_X1->AMP
+*.IPIN IN
+*.OPIN OUT
+R1_X1 NET1 X1_NET1 1K M=1
+R2_X1 X1_NET1 NET2 1K M=1
+*--------END___X1->AMP
+*--------BEGIN_X2->AMP
+*.IPIN IN
+*.OPIN OUT
+R1_X2 NET2 X2_NET1 1K M=1
+R2_X2 X2_NET1 NET3 1K M=1
+*--------END___X2->AMP
+R1 NET3 NET4 1K M=1
+.end
