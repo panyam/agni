@@ -223,7 +223,8 @@ to the netlist: [bom-part-not-ordered](../../reference/rules/bom-part-not-ordere
 [bom-quantity-mismatch](../../reference/rules/bom-quantity-mismatch/) and
 [bom-designator-twice](../../reference/rules/bom-designator-twice/). A design with no BOM reads them as
 not applicable. `examples/bom-reconcile` is a project with a BOM that has one disagreement of each
-kind.
+kind. A design added, imported or pushed to a server keeps its BOM as an artifact of its own, as
+[Running the server](../running-the-server/) describes.
 
 Companions and revisions are listed file by file and never inferred from what sits in the folder,
 because a later revision beside the entry is a design of its own, and inferring would diff it against

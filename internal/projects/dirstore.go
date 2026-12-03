@@ -17,12 +17,14 @@ import (
 	"time"
 
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"gopkg.in/yaml.v3"
 
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/records"
+	"github.com/panyam/agni/internal/yamlpb"
 	"github.com/panyam/agni/service"
 	"github.com/panyam/agni/stdlib/rules/intent"
 	"github.com/panyam/goapplib/storage/blobs"
@@ -145,6 +147,9 @@ type recordYAML struct {
 	// Entry is the id of the artifact a design.yaml named the entry of, as service.DesignRecord's
 	// Entry (agni issue 1858).
 	Entry string `yaml:"entry_artifact,omitempty"`
+	// BomMapping is the design's own bom_mapping, as service.DesignRecord's BomMapping (agni issue
+	// 2106). The view's design.yaml carries it beside `bom:`.
+	BomMapping yaml.Node `yaml:"bom_mapping,omitempty"`
 }
 
 type artifactRecord struct {
@@ -292,6 +297,11 @@ func (s *DirStore) designOf(id string, rec recordYAML) (*webapi.Design, error) {
 				return nil, err
 			}
 		}
+		if d.GetBomUri() != "" {
+			if d.BomUri, err = join(d.GetBomUri()); err != nil {
+				return nil, err
+			}
+		}
 		for _, tier := range []struct {
 			typ  webapi.ArtifactType
 			uris func(*webapi.AnalysisConfig) *[]string
@@ -335,7 +345,7 @@ func describe(id string, rec recordYAML) (entry string, companions []string, raw
 	}
 	// The view's descriptor holds what reading the board needs. The series stays in the record alone,
 	// so moving a design to another series keeps its view.
-	y := descriptorYAML{Name: id, Title: rec.Title, Entry: entry, Companions: companions, FlattenHierarchy: rec.FlattenHierarchy, Intent: rec.Intent, Symbols: tierDirs(rec, webapi.ArtifactType_ARTIFACT_TYPE_SYMBOLS), Params: tierDirs(rec, webapi.ArtifactType_ARTIFACT_TYPE_PARAMS)}
+	y := descriptorYAML{Name: id, Title: rec.Title, Entry: entry, Companions: companions, FlattenHierarchy: rec.FlattenHierarchy, Intent: rec.Intent, Symbols: tierDirs(rec, webapi.ArtifactType_ARTIFACT_TYPE_SYMBOLS), Params: tierDirs(rec, webapi.ArtifactType_ARTIFACT_TYPE_PARAMS), Bom: bomFile(rec), BomMapping: rec.BomMapping}
 	if raw, err = yaml.Marshal(&y); err != nil {
 		return "", nil, nil, err
 	}
@@ -387,10 +397,14 @@ func (s *DirStore) CreateDesign(ctx context.Context, id string, rec service.Desi
 	if err != nil {
 		return nil, err
 	}
+	bomMapping, err := encodeSection(rec.BomMapping)
+	if err != nil {
+		return nil, err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	_, r, err := s.change(ctx, id, true, func(r *recordYAML) error {
-		*r = recordYAML{Title: rec.Title, Series: rec.Series, FlattenHierarchy: rec.FlattenHierarchy, Packs: rec.Packs, Intent: intent, Entry: rec.Entry}
+		*r = recordYAML{Title: rec.Title, Series: rec.Series, FlattenHierarchy: rec.FlattenHierarchy, Packs: rec.Packs, Intent: intent, Entry: rec.Entry, BomMapping: bomMapping}
 		return nil
 	})
 	if err != nil {
@@ -416,6 +430,9 @@ func applyUpdate(r *recordYAML, update func(*service.DesignRecord)) error {
 	var err error
 	rec := service.DesignRecord{Title: r.Title, Series: r.Series, FlattenHierarchy: r.FlattenHierarchy, Packs: r.Packs, Entry: r.Entry,
 		OnSourceChange: webapi.SourceChange(webapi.SourceChange_value[r.OnSourceChange]), Newer: map[string]service.NewerVersion{}}
+	if rec.BomMapping, err = decodeBomMapping(r.BomMapping); err != nil {
+		return err
+	}
 	if rec.Intent, err = decodeIntent(r.Intent); err != nil {
 		return err
 	}
@@ -438,6 +455,9 @@ func applyUpdate(r *recordYAML, update func(*service.DesignRecord)) error {
 		n := rec.Newer[a.ID]
 		src.NewerVersion, src.NewerTime = n.Version, n.Seen.UTC()
 		r.Artifacts[i].Source = &src
+	}
+	if r.BomMapping, err = encodeSection(rec.BomMapping); err != nil {
+		return err
 	}
 	r.Intent, err = encodeIntent(rec.Intent)
 	return err
@@ -548,7 +568,7 @@ func (s *DirStore) apply(ctx context.Context, id string, rec recordYAML, writes 
 		if len(lacking) > 0 {
 			continue
 		}
-		a, err := s.keep(w.ID, files, now)
+		a, err := s.keep(w.ID, w.Type, files, now)
 		if err != nil {
 			return recordYAML{}, nil, err
 		}
@@ -573,8 +593,9 @@ func (s *DirStore) apply(ctx context.Context, id string, rec recordYAML, writes 
 	return next, written, nil
 }
 
-// keep stores an artifact's files as blobs and classifies them into its record.
-func (s *DirStore) keep(id string, files map[string][]byte, now time.Time) (artifactRecord, error) {
+// keep stores an artifact's files as blobs and classifies them into its record. A typ other than
+// UNSPECIFIED is kept as the artifact's type, and the files are not classified (agni issue 2106).
+func (s *DirStore) keep(id string, typ webapi.ArtifactType, files map[string][]byte, now time.Time) (artifactRecord, error) {
 	paths := make([]string, 0, len(files))
 	for p := range files {
 		paths = append(paths, p)
@@ -587,6 +608,10 @@ func (s *DirStore) keep(id string, files map[string][]byte, now time.Time) (arti
 			return artifactRecord{}, err
 		}
 		a.Files = append(a.Files, fileRecord{Path: p, Sha256: h, Size: int64(len(files[p]))})
+	}
+	if typ != webapi.ArtifactType_ARTIFACT_TYPE_UNSPECIFIED {
+		a.Type = typ.String()
+		return a, nil
 	}
 	role, err := classifyArtifact(id, paths, func(p string) ([]byte, error) {
 		if b, ok := files[p]; ok {
@@ -856,7 +881,16 @@ func encodeIntent(in *configpb.DesignIntent) (yaml.Node, error) {
 	if in == nil {
 		return yaml.Node{}, nil
 	}
-	b, err := protojson.MarshalOptions{UseProtoNames: true}.Marshal(in)
+	return encodeSection(in)
+}
+
+// encodeSection writes a config section as block YAML under its proto field names, the zero node for
+// a nil one.
+func encodeSection[M proto.Message](m M) (yaml.Node, error) {
+	if !m.ProtoReflect().IsValid() {
+		return yaml.Node{}, nil
+	}
+	b, err := protojson.MarshalOptions{UseProtoNames: true}.Marshal(m)
 	if err != nil {
 		return yaml.Node{}, err
 	}
@@ -865,9 +899,21 @@ func encodeIntent(in *configpb.DesignIntent) (yaml.Node, error) {
 		return yaml.Node{}, err
 	}
 	if len(doc.Content) != 1 {
-		return yaml.Node{}, fmt.Errorf("intent encoded to %d YAML documents", len(doc.Content))
+		return yaml.Node{}, fmt.Errorf("%s encoded to %d YAML documents", m.ProtoReflect().Descriptor().Name(), len(doc.Content))
 	}
 	return *styleBlock(doc.Content[0]), nil
+}
+
+// decodeBomMapping reads a record's bom_mapping section, nil when it has none.
+func decodeBomMapping(n yaml.Node) (*configpb.BomMapping, error) {
+	if n.IsZero() || n.Tag == "!!null" {
+		return nil, nil
+	}
+	m := &configpb.BomMapping{}
+	if err := yamlpb.Decode(&n, m); err != nil {
+		return nil, fmt.Errorf("bom_mapping: %w", err)
+	}
+	return m, nil
 }
 
 // styleBlock clears the flow style JSON parses into, so a record and its view read as block YAML.
@@ -905,6 +951,17 @@ func storedPath(p string) (string, error) {
 		}
 	}
 	return clean, nil
+}
+
+// bomFile names the design's bill of materials in its view, the one file of its ARTIFACT_TYPE_BOM
+// artifact, "" when it has none (agni issue 2106). The view's design.yaml names it under `bom:`.
+func bomFile(rec recordYAML) string {
+	for _, a := range rec.Artifacts {
+		if a.Type == webapi.ArtifactType_ARTIFACT_TYPE_BOM.String() && len(a.Files) > 0 {
+			return path.Join(a.ID, a.Files[0].Path)
+		}
+	}
+	return ""
 }
 
 // tierDirs names the design's folders of one tier type in its view, one per artifact of that type,

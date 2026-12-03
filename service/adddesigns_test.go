@@ -3,6 +3,8 @@ package service_test
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -121,5 +123,67 @@ func TestADesignsPacksAreKeptAndChecked(t *testing.T) {
 	up.Design.Packs = []string{"house"}
 	if _, err := svc.UpdateDesign(ctx, up); !errors.Is(err, service.ErrInvalidArgument) {
 		t.Errorf("UpdateDesign with a bare pack id = %v, want ErrInvalidArgument", err)
+	}
+}
+
+// A dropped folder whose design.yaml names a BOM and its own bom_mapping keeps the BOM as an
+// artifact of type ARTIFACT_TYPE_BOM, and the stored design's bom_uri and config name it and the
+// mapping, so the design reads its BOM with no project (agni issue 2106).
+func TestImportDesignFilesKeepsANamedBom(t *testing.T) {
+	ctx := context.Background()
+	svc, b, records := designService(t)
+	if _, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gw"}); err != nil {
+		t.Fatal(err)
+	}
+	folder := map[string]string{
+		"design.yaml":     "entry: gw.edn\nbom: parts/bom.tsv\nbom_mapping:\n  ref_des_column: Designator\n  mpn_column: MPN\n",
+		"gw.edn":          "(edif gw)",
+		"parts/bom.tsv":   "Designator\tMPN\nR1\tRES-10K\n",
+		"parts/notes.txt": "unread",
+	}
+	resp, err := svc.ImportDesignFiles(ctx, &webapi.ImportDesignFilesRequest{Parent: "designs/gw", Files: b.files(folder)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var bom *webapi.Artifact
+	for _, a := range resp.GetArtifacts() {
+		if a.GetName() == "designs/gw/artifacts/bom" {
+			bom = a
+		}
+	}
+	if bom == nil || bom.GetType() != webapi.ArtifactType_ARTIFACT_TYPE_BOM || len(bom.GetFiles()) != 1 || bom.GetFiles()[0].GetPath() != "bom.tsv" {
+		t.Fatalf("artifacts = %v; want a bom artifact holding bom.tsv", resp.GetArtifacts())
+	}
+	if slices.Contains(resp.GetUnread(), "parts/bom.tsv") {
+		t.Errorf("unread = %v; want the BOM kept, not reported unread", resp.GetUnread())
+	}
+	d, err := svc.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/gw"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !storedEntry("gw", "bom/bom.tsv").MatchString(d.GetBomUri()) {
+		t.Errorf("designs/gw's bom_uri = %q; want the view's bom artifact", d.GetBomUri())
+	}
+	if m := d.GetConfig().GetBom(); m.GetRefDesColumn() != "Designator" || m.GetMpnColumn() != "MPN" {
+		t.Errorf("designs/gw's bom mapping = %v; want the design.yaml's", m)
+	}
+	rec, err := os.ReadFile(filepath.Join(records, "gw.yaml"))
+	if err != nil || !strings.Contains(string(rec), "bom_mapping:") || !strings.Contains(string(rec), "Designator") {
+		t.Errorf("gw's record keeps no bom_mapping (%v):\n%s", err, rec)
+	}
+}
+
+// A design.yaml naming a BOM the files do not hold is refused, since the stored design would read
+// as if it had none.
+func TestImportDesignFilesRefusesAMissingBom(t *testing.T) {
+	ctx := context.Background()
+	svc, b, _ := designService(t)
+	if _, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "gw"}); err != nil {
+		t.Fatal(err)
+	}
+	folder := map[string]string{"design.yaml": "entry: gw.edn\nbom: bom.csv\n", "gw.edn": "(edif gw)"}
+	_, err := svc.ImportDesignFiles(ctx, &webapi.ImportDesignFilesRequest{Parent: "designs/gw", Files: b.files(folder)})
+	if !errors.Is(err, service.ErrInvalidArgument) || !strings.Contains(err.Error(), "bom.csv") {
+		t.Errorf("ImportDesignFiles with a missing bom = %v, want ErrInvalidArgument naming bom.csv", err)
 	}
 }

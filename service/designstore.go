@@ -94,6 +94,10 @@ type DesignRecord struct {
 	// (agni issue 1858). Empty, or naming no artifact a reader opens, picks the entry by type as
 	// CONSTRAINTS C21 orders it, a netlist, then a schematic, then a board.
 	Entry string
+	// BomMapping is how the design's BOM columns read, when its design.yaml declared its own
+	// `bom_mapping:` (agni issue 2106). Nil reads the BOM under its packs' mapping, as a folder's
+	// design reads under its project's.
+	BomMapping *configpb.BomMapping
 }
 
 // NewerVersion is a version a linked artifact's source moved to, and when the server saw it.
@@ -112,6 +116,10 @@ type ArtifactWrite struct {
 	// Source is where in a mount the files were read from, nil for an upload (agni issues 1723, 1736).
 	// The store keeps it as given.
 	Source *webapi.ArtifactSource
+	// Type, when set, is what the artifact holds, and the store keeps it rather than classifying the
+	// files. Only ARTIFACT_TYPE_BOM needs it, since a CSV has no format that says it is a BOM (agni
+	// issue 2106). UNSPECIFIED classifies the files.
+	Type webapi.ArtifactType
 }
 
 // BlobSource returns a file's contents by its hash, "sha256:<hex>" as SnapshotFile.sha256 writes it.

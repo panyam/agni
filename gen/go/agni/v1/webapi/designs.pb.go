@@ -265,8 +265,8 @@ const (
 	ArtifactType_ARTIFACT_TYPE_SCHEMATIC ArtifactType = 2
 	// ARTIFACT_TYPE_BOARD is a board layout, such as a `.kicad_pcb` or an ODB++ job.
 	ArtifactType_ARTIFACT_TYPE_BOARD ArtifactType = 3
-	// ARTIFACT_TYPE_OTHER is files no reader opens, such as a BOM or a PDF. They are kept with the
-	// design and never read.
+	// ARTIFACT_TYPE_OTHER is files no reader opens, such as a PDF. They are kept with the design and
+	// never read.
 	ArtifactType_ARTIFACT_TYPE_OTHER ArtifactType = 4
 	// ARTIFACT_TYPE_SYMBOLS is a folder of symbol files, such as gEDA, Lepton or xschem `.sym` or KiCad
 	// `.kicad_sym`, that the design's schematic finds its parts' pins in (agni issue 1756). The view's
@@ -276,6 +276,11 @@ const (
 	// design's rules read (agni issue 1922). The view's design.yaml names it under `params:`, so a
 	// stored design checks with the same specs its folder does.
 	ArtifactType_ARTIFACT_TYPE_PARAMS ArtifactType = 6
+	// ARTIFACT_TYPE_BOM is the design's bill of materials, one CSV, TSV or `.xlsx` file its design.yaml
+	// names under `bom:` (agni issue 2106). A BOM file has no format of its own to find, so only a
+	// design.yaml naming it makes an artifact a BOM. The view's design.yaml names it under `bom:`, so
+	// a stored design reads the BOM its folder does.
+	ArtifactType_ARTIFACT_TYPE_BOM ArtifactType = 7
 )
 
 // Enum value maps for ArtifactType.
@@ -288,6 +293,7 @@ var (
 		4: "ARTIFACT_TYPE_OTHER",
 		5: "ARTIFACT_TYPE_SYMBOLS",
 		6: "ARTIFACT_TYPE_PARAMS",
+		7: "ARTIFACT_TYPE_BOM",
 	}
 	ArtifactType_value = map[string]int32{
 		"ARTIFACT_TYPE_UNSPECIFIED": 0,
@@ -297,6 +303,7 @@ var (
 		"ARTIFACT_TYPE_OTHER":       4,
 		"ARTIFACT_TYPE_SYMBOLS":     5,
 		"ARTIFACT_TYPE_PARAMS":      6,
+		"ARTIFACT_TYPE_BOM":         7,
 	}
 )
 
@@ -3256,7 +3263,7 @@ const file_agni_v1_webapi_designs_proto_rawDesc = "" +
 	"\x13ADD_OUTCOME_UPDATED\x10\x02\x12\x19\n" +
 	"\x15ADD_OUTCOME_UNCHANGED\x10\x03\x12\x17\n" +
 	"\x13ADD_OUTCOME_SKIPPED\x10\x04\x12\x17\n" +
-	"\x13ADD_OUTCOME_REFUSED\x10\x05*\xcc\x01\n" +
+	"\x13ADD_OUTCOME_REFUSED\x10\x05*\xe3\x01\n" +
 	"\fArtifactType\x12\x1d\n" +
 	"\x19ARTIFACT_TYPE_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15ARTIFACT_TYPE_NETLIST\x10\x01\x12\x1b\n" +
@@ -3264,7 +3271,8 @@ const file_agni_v1_webapi_designs_proto_rawDesc = "" +
 	"\x13ARTIFACT_TYPE_BOARD\x10\x03\x12\x17\n" +
 	"\x13ARTIFACT_TYPE_OTHER\x10\x04\x12\x19\n" +
 	"\x15ARTIFACT_TYPE_SYMBOLS\x10\x05\x12\x18\n" +
-	"\x14ARTIFACT_TYPE_PARAMS\x10\x062\x91\x0e\n" +
+	"\x14ARTIFACT_TYPE_PARAMS\x10\x06\x12\x15\n" +
+	"\x11ARTIFACT_TYPE_BOM\x10\a2\x91\x0e\n" +
 	"\rDesignService\x12K\n" +
 	"\fCreateDesign\x12#.agni.v1.webapi.CreateDesignRequest\x1a\x16.agni.v1.webapi.Design\x12E\n" +
 	"\tGetDesign\x12 .agni.v1.webapi.GetDesignRequest\x1a\x16.agni.v1.webapi.Design\x12V\n" +

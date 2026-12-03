@@ -337,13 +337,17 @@ func (s *DesignService) ImportDesignFiles(ctx context.Context, req *webapi.Impor
 	if err != nil {
 		return nil, err
 	}
+	bomMapping, err := decl.BomMapping()
+	if err != nil {
+		return nil, err
+	}
 	id, _ := StandaloneDesignID(req.GetParent())
 	if err := s.refuseLinked(ctx, req.GetParent(), plan.IDs); err != nil {
 		return nil, err
 	}
 	tiers := append(append([]string{}, decl.symbols...), decl.params...)
 	inSymbols := func(f string) bool {
-		return slices.ContainsFunc(tiers, func(dir string) bool { return strings.HasPrefix(f, dir+"/") })
+		return f == decl.bom || slices.ContainsFunc(tiers, func(dir string) bool { return strings.HasPrefix(f, dir+"/") })
 	}
 	var writes []ArtifactWrite
 	for _, a := range plan.IDs {
@@ -380,6 +384,21 @@ func (s *DesignService) ImportDesignFiles(ctx context.Context, req *webapi.Impor
 			}
 		}
 	}
+	// The BOM the design.yaml names is an artifact of its own too (agni issue 2106).
+	bw, _, ok, err := decl.bomWrite(func(rel string) ([]byte, error) {
+		f, found := byPath[rel]
+		if !found {
+			return nil, fmt.Errorf("%w: %s", ErrNotFound, rel)
+		}
+		b, _ := s.blobs(ctx, f.GetSha256())
+		return b, nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	if ok {
+		writes = append(writes, bw)
+	}
 	plan.Unread = slices.DeleteFunc(plan.Unread, inSymbols)
 	arts, err := s.catalog.WriteArtifacts(ctx, StandaloneDesignName(id), writes, s.blobs)
 	if err != nil {
@@ -394,7 +413,7 @@ func (s *DesignService) ImportDesignFiles(ctx context.Context, req *webapi.Impor
 		entry = plan.IDs[0]
 	}
 	if _, err := s.catalog.UpdateDesign(ctx, StandaloneDesignName(id), func(r *DesignRecord) {
-		decl.keep(r, declaredIntent)
+		decl.keep(r, declaredIntent, bomMapping)
 		r.Entry = entry
 	}); err != nil {
 		return nil, err

@@ -368,6 +368,12 @@ whether the design was added, pushed or uploaded (agni issue 1922). So `agni che
 reads the datasheet facts that `agni check <folder>` reads. Glasgow's `params/` holds U15's
 TPD3S014 spec, and without it a stored Glasgow failed `input-protection` on its USB-C VBUS.
 
+The bill of materials the `design.yaml` names under `bom:` is kept too, as an artifact named `bom`
+(agni issue 2106). So the `bom-*` rules run on `agni check designs/<id>` as they do on the folder.
+The BOM reads under the `bom_mapping:` the design declares, else under its packs'. An add keeps the
+project as the design's pack. A push only keeps it as a pack, so name it with `--pack`, as push's
+note says.
+
 In a container, give the store and the uploads a volume. The image makes `/var/lib/agni/meta` and
 `/var/lib/agni/files` owned by its user, so a named volume on either starts out writable. The
 compose bundle (`deploy/compose.yaml`) mounts one volume, `data`, on `/var/lib/agni` and keeps both
