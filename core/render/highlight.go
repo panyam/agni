@@ -2,6 +2,7 @@ package render
 
 import (
 	"math"
+	"slices"
 
 	"github.com/panyam/agni/core/svg"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -334,13 +335,20 @@ func drawHighlights(c *svg.Canvas, syms map[string]*geom.SymbolDef, sheet *geom.
 // findings. HasHighlights reuses collectEntities, so "would highlight" agrees with what
 // SheetSVGHighlighted draws.
 func HasHighlights(g *geom.SchematicGeometry, sheet *geom.SheetGeometry, specs []*geom.HighlightSpec) bool {
+	return slices.Contains(MatchedSpecs(g, sheet, specs), true)
+}
+
+// MatchedSpecs reports, for each spec in order, whether it draws anything on sheet. A spec whose net,
+// part or pin the sheet does not draw is false, so a caller can say which of the highlights it was
+// asked for it drew (agni issue 1225). It reuses collectEntities, so it agrees with what
+// SheetSVGHighlighted draws.
+func MatchedSpecs(g *geom.SchematicGeometry, sheet *geom.SheetGeometry, specs []*geom.HighlightSpec) []bool {
 	syms := indexSymbols(g)
-	for _, spec := range specs {
-		if len(collectEntities(syms, sheet, matcherFor(spec))) > 0 {
-			return true
-		}
+	out := make([]bool, len(specs))
+	for i, spec := range specs {
+		out[i] = len(collectEntities(syms, sheet, matcherFor(spec))) > 0
 	}
-	return false
+	return out
 }
 
 // SheetSVGHighlighted renders one sheet and BAKES the highlight specs into a single SVG document.
