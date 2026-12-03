@@ -112,7 +112,7 @@ derived question goes in `stdlib/lib` before it becomes a Go relation.
 issue 541 half-settled it), the `Witness.Statement` row that asks for a ticket, and the
 `agni version` row whose trigger is "never".
 
-One item is gated, #681. PR 1987 gave `agni serve`'s kept reads a byte budget
+PR 1987 gave `agni serve`'s kept reads a byte budget
 (`--design-cache-bytes`, half the container's memory limit by default) that refuses a read past it,
 and `--brand-*` flags for a deployment's own name on its pages and reports. PR 2000 made a design over
 `--design-files-max-bytes` (256 MB, archive members unpacked) open on the server engine rather than
