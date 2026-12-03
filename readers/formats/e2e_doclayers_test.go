@@ -307,7 +307,8 @@ func TestAllegroDimensionsMeasureTheBoard(t *testing.T) {
 // the ASCII save Altium wrote of the same board (agni issue 2093). A track on a layer past
 // Mechanical 16 says LAYER=MECHANICAL16 there and names its own layer in LAYER_V7, as the binary
 // record does in its V7 layer id. Each such track is a graphic on that layer's row with the same
-// ends, and Mechanical 16's row holds the tracks and arcs that name no other layer.
+// ends, each such fill a filled graphic with the same corners, and Mechanical 16's row holds the
+// tracks, arcs and fills that name no other layer.
 func TestAltiumExtendedMechanicalLayersMatchTheASCIISave(t *testing.T) {
 	const pcb = "../../tools/samples/altium/osp-carrier-v8/OSP_Carrier_V8.PcbDoc"
 	ascii, _ := filepath.Glob(filepath.Join(filepath.Dir(pcb), "Outputs", "Assembly", "*.PcbDoc"))
@@ -333,11 +334,12 @@ func TestAltiumExtendedMechanicalLayersMatchTheASCIISave(t *testing.T) {
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 1<<20), 1<<26)
 	tracks := map[string][][4]int64{} // row -> track ends
+	fills := map[string][][4]int64{}  // row -> fill corners, as the record states them
 	mech16Arcs := 0
 	for sc.Scan() {
 		line := sc.Text()
-		isTrack, isArc := strings.HasPrefix(line, "|RECORD=Track|"), strings.HasPrefix(line, "|RECORD=Arc|")
-		if !isTrack && !isArc {
+		isTrack, isArc, isFill := strings.HasPrefix(line, "|RECORD=Track|"), strings.HasPrefix(line, "|RECORD=Arc|"), strings.HasPrefix(line, "|RECORD=Fill|")
+		if !isTrack && !isArc && !isFill {
 			continue
 		}
 		rec := map[string]string{}
@@ -363,6 +365,10 @@ func TestAltiumExtendedMechanicalLayersMatchTheASCIISave(t *testing.T) {
 			continue
 		}
 		row := "Mechanical " + n + ".Doc"
+		if isFill {
+			fills[row] = append(fills[row], key(mils(t, rec["X1"])-ox, mils(t, rec["Y1"])-oy, mils(t, rec["X2"])-ox, mils(t, rec["Y2"])-oy))
+			continue
+		}
 		tracks[row] = append(tracks[row], key(mils(t, rec["X1"])-ox, mils(t, rec["Y1"])-oy, mils(t, rec["X2"])-ox, mils(t, rec["Y2"])-oy))
 	}
 	if err := sc.Err(); err != nil {
@@ -371,14 +377,27 @@ func TestAltiumExtendedMechanicalLayersMatchTheASCIISave(t *testing.T) {
 	if n31, n32, n16 := len(tracks["Mechanical 31.Doc"]), len(tracks["Mechanical 32.Doc"]), len(tracks["Mechanical 16.Doc"]); n31 != 4 || n32 != 15 || n16 < 500 {
 		t.Fatalf("the ASCII save has %d, %d and %d tracks on Mechanical 31, 32 and 16, want 4, 15 and at least 500", n31, n32, n16)
 	}
+	if n := len(fills["Mechanical 32.Doc"]); n != 3 {
+		t.Fatalf("the ASCII save has %d fills on Mechanical 32, want 3", n)
+	}
 
 	_, g := readBoth(t, pcb)
 	drawn := map[string]map[[4]int64]int{}
+	filled := map[string]map[[4]int64]int{} // row -> each filled graphic's extent
 	count := map[string]int{}
 	for _, gr := range g.GetGraphics() {
 		l := gr.GetLayer()
 		count[l]++
-		if pts := gr.GetShape().GetPoints(); len(pts) == 2 {
+		if pts := gr.GetShape().GetPoints(); gr.GetShape().GetFill() != geom.Shape_FILL_UNSPECIFIED && len(pts) == 4 {
+			if filled[l] == nil {
+				filled[l] = map[[4]int64]int{}
+			}
+			x0, y0, x1, y1 := pts[0].GetX(), pts[0].GetY(), pts[0].GetX(), pts[0].GetY()
+			for _, p := range pts {
+				x0, y0, x1, y1 = min(x0, p.GetX()), min(y0, p.GetY()), max(x1, p.GetX()), max(y1, p.GetY())
+			}
+			filled[l][key(x0, y0, x1, y1)]++
+		} else if pts := gr.GetShape().GetPoints(); len(pts) == 2 {
 			if drawn[l] == nil {
 				drawn[l] = map[[4]int64]int{}
 			}
@@ -398,12 +417,27 @@ func TestAltiumExtendedMechanicalLayersMatchTheASCIISave(t *testing.T) {
 			t.Errorf("%s: %d of the ASCII save's %d tracks are not drawn", row, missing, len(want))
 		}
 	}
-	for _, row := range []string{"Mechanical 31.Doc", "Mechanical 32.Doc"} {
-		if count[row] != len(tracks[row]) {
-			t.Errorf("%s draws %d graphics, the ASCII save has %d tracks there", row, count[row], len(tracks[row]))
+	// Each fill draws as a filled rectangle with the record's corners (agni issue 2105). The carrier's
+	// three on Mechanical 32 turn 180 degrees, which leaves a rectangle where it was.
+	for row, want := range fills {
+		missing := 0
+		for _, k := range want {
+			if filled[row][k] == 0 {
+				missing++
+				continue
+			}
+			filled[row][k]--
+		}
+		if missing > 0 {
+			t.Errorf("%s: %d of the ASCII save's %d fills are not drawn", row, missing, len(want))
 		}
 	}
-	if want := len(tracks["Mechanical 16.Doc"]) + mech16Arcs; count["Mechanical 16.Doc"] != want {
-		t.Errorf("Mechanical 16.Doc draws %d graphics, the ASCII save has %d tracks and arcs there", count["Mechanical 16.Doc"], want)
+	for _, row := range []string{"Mechanical 31.Doc", "Mechanical 32.Doc"} {
+		if count[row] != len(tracks[row])+len(fills[row]) {
+			t.Errorf("%s draws %d graphics, the ASCII save has %d tracks and %d fills there", row, count[row], len(tracks[row]), len(fills[row]))
+		}
+	}
+	if want := len(tracks["Mechanical 16.Doc"]) + mech16Arcs + len(fills["Mechanical 16.Doc"]); count["Mechanical 16.Doc"] != want {
+		t.Errorf("Mechanical 16.Doc draws %d graphics, the ASCII save has %d tracks, arcs and fills there", count["Mechanical 16.Doc"], want)
 	}
 }
