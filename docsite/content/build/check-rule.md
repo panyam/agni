@@ -748,6 +748,9 @@ and `part-probe`.
 One kind of rule is still out of reach. A path question has no way to say a part lies on the path a
 walk took (agni issue 374).
 
+One kind of rule is still out of reach. A path question has no way to say a part lies on the path a
+walk took (agni issue 374).
+
 ## Ship it
 
 The PR carries the reviewer's guide, the hardware-context primer, the before/after transcript, and a
