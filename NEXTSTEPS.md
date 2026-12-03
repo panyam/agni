@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-03, at `4f1d0f43`.
+Last pruned 2026-12-03, at `13139aa3`.
 
 ## At a glance
 
@@ -95,9 +95,13 @@ release.
   It last ran on 2026-12-01 at `61bea087`, after PR 2018: three rules match, `rail-test-point`
   steps down with its reason, and the path rule waits on #374. PR 2094 closed #370: a rule file
   takes `kind: design` (one verdict about the design) and `kind: part` (one per part number, naming
-  each instance), with `ground-probe-ratio` and `part-probe` as examples. 10 of 15, next #374.
+  each instance), with `ground-probe-ratio` and `part-probe` as examples. PR 2108 closed #2093:
+  jaala v0.1.112's `Reads` looks inside aggregates, and checklists, `--subject` and the viewer's
+  links take `part:` and `design:`. 11 of 16, next #374.
   PR 2094 also closed #2079 on #1710, so four readers keep their documentation layers on hidden
-  rows. #2093 (P3) holds both halves' leftovers, a jaala `Reads` gap inside aggregates among them.
+  rows. PR 2108 closed #2095: KiCad and ODB++ chamfered pads read and draw with their corners cut.
+  royalblue's J1.3 stays in `odb_oracle.baseline`, since KiCad's export mirrors it twice. #2105 (P3)
+  holds the pad and board-artwork leftovers.
 - **A Datalog rule steps down on a circuit shape** (PR 2018). A rule file's `step_down:` entries
   answer not-considered with a reason, the wire `QueryRule` carries them with the domain (#445), and
   all four `core/check` shape helpers read `stdlib/lib` members. `notASupply` and `moduleFedOnly`

@@ -144,8 +144,8 @@ failure. An untidy module keeps building until a later change needs a requiremen
 updates (PR 782). A bump that touches the root alone leaves every nested module stale and fails
 `tidyall-check`. A new module outside `examples/` needs a line there.
 
-A goapplib release tags each module (`v0.7.27`, `storage/v0.7.27`), and agni bumps every one it
-imports, in the root and in `datasheet`, in one PR. Right after a tag, proxy.golang.org and
+A goapplib or jaala release tags each module (`v0.7.27`, `storage/v0.7.27`,
+`frontends/mcp/v0.1.112`), and agni bumps every one it imports, in the root and in `datasheet`, in one PR. Right after a tag, proxy.golang.org and
 sum.golang.org can answer 404 for a module for some minutes. Wait for them, and never set
 `GONOSUMDB` or `GOPROXY=direct` to get past it, since CI fetches through both (agni issue 1820).
 
@@ -540,6 +540,8 @@ changes, the circuit, the hardware primer, prerequisite knowledge, then the revi
   browser-automation screenshot is written to the CWD. The CWD is the REPO ROOT, and a bare `.png`
   there is not ignored (`bin/` and `.playwright-mcp/` are). So move captures out of the tree before
   staging, and stage by explicit path. That is the stray-file trap above, narrowed to one file type.
+  Prefer the orphan `pr-assets/<PR>` branch described below for a PR that is already open, since
+  a commit on the PR branch reruns every check for an image (PR 2094).
   To embed the pair, commit the images to `pr-assets/`, reference them as
   `.../raw/<full-SHA>/pr-assets/x.png` pinned to the commit rather than the branch, then `git rm`
   them in a follow-up commit so they never reach `main`. Do it before the PR merges, so the image
