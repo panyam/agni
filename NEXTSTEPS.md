@@ -34,7 +34,9 @@ leave uncut. PR 2083 closed #2045, #2051, #2061 and #2068. `--answers-store` per
 the design cache and prepares a design in the background when its files change, and a schematic
 edit no longer rebuilds the board's rows or resends its stack. Lengths gain a via barrel column, a
 Properties action on a pair, and chains through test points. A slotted drill reads and draws as a
-slot. #2084 holds the leftovers, and nobody has timed a cold open with `ANSWERS_STORE=` yet.
+slot. PR 2087 closed #2084: the stack view, board outline and measure tool draw a slot, Allegro,
+Altium and IPC-2581 read one, and the enterprise bundle keeps answers on its `data` volume. A
+headless cold open of Jetson took 1.78 s building and 1.41 s restoring from `ANSWERS_STORE=`.
 Mission #2033 (onboarding) closed with PR 2073, and PR 2077 closed its follow-ups #2071 and #2076.
 An import now brings its project as a pack, a push marks an imported design, and the chart and
 bundle run connect-only. PR 2069 closed #2031, so a `postgres://` store signs in with an Entra ID
@@ -84,11 +86,10 @@ release.
   before it closes.
 - **Other missions.** #1611 (markup, starts at #1612 and #1613), and one whose first ticket
   writes the exercise: #1711 (#1715, which needs a datasheet PDF agni-samples
-  may carry). #1710 has its exercise now, at 9 of 22, next #134. PR 2013 made a plane's
+  may carry). #1710 has its exercise now, at 14 of 25, next #134. PR 2013 made a plane's
   hole bridging linear (#2009). PR 2067 splits a KiCad ODB++ plane's slits back into holes and
   tiles a large polygon before ear clipping (#2014), so Jetson's ODB++ export packs in about 0.3 s
-  rather than 1.77 s. #2066 holds the earcut time left, and #2068 the slotted drills that every
-  reader takes as round holes. PR 2015 packs a board's layers on demand (#2010), and PRs 2037 and
+  rather than 1.77 s. #2066 holds the earcut time left. PR 2015 packs a board's layers on demand (#2010), and PRs 2037 and
   2039 made that the viewer's default (#2016). PR 2025 lights a finding's pin on a lit net (#2021), so
   `exercise-webgl`'s findings step passes on Jetson. PR 2020 lists a
   checklist's `items_dir` folder for the browser engine (#2017), so Jetson opens there again.
