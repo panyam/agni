@@ -158,6 +158,18 @@ func Build(m check.Model) *Skeleton {
 		sort.Strings(refs)
 		s.Anomalies = append(s.Anomalies, Anomaly{Kind: "pin_net_conflict", Count: len(pnc), RefDes: refs})
 	}
+	// A duplicated net name counts its nets, as check's duplicate-net-name reports them, and names
+	// none of them. A viewer keys a net by its name, so a design that shows this lights two nets as
+	// one (agni issue 144).
+	dup := 0
+	for _, n := range m.Nets() {
+		if n.GetName() != "" && !check.IsToolNetName(n.GetName()) && m.NetNameCount(n.GetName()) > 1 {
+			dup++
+		}
+	}
+	if dup > 0 {
+		s.Anomalies = append(s.Anomalies, Anomaly{Kind: "duplicate_net_name", Count: dup})
+	}
 	if b := m.UnmodeledBuses(); len(b) > 0 {
 		s.Anomalies = append(s.Anomalies, Anomaly{Kind: "unmodeled_bus", Count: len(b)})
 	}
