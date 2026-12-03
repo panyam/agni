@@ -4,6 +4,7 @@ package agni.v1.geom;
 
 option go_package = "github.com/panyam/agni/gen/go/agni/v1/geom";
 
+import "agni/v1/geom/geom.proto";
 import "agni/v1/geom/geom_board.proto";
 
 // Tier 2 is the columnar transport for schematic geometry (CONSTRAINTS C8).
@@ -575,6 +576,12 @@ message BoardFeature {
   // drill_slot is a slotted hole's length and its angle on the board, unset for a round hole. drill
   // is then the slot's width (agni 2068).
   DrillSlot drill_slot = 25;
+  // corner_radius is a roundrect pad's corner radius in board units, from its round_ratio, and 0 for
+  // square corners (agni 2105).
+  int64 corner_radius = 26;
+  // outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+  // its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+  repeated Point outline = 27;
 }
 
 // ViaLand is a via's pad on one copper layer, its diameter in board units.

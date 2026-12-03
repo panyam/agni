@@ -2041,6 +2041,14 @@ pub struct BoardFeature {
     /// is then the slot's width (agni 2068).
     #[prost(message, optional, tag="25")]
     pub drill_slot: ::core::option::Option<DrillSlot>,
+    /// corner_radius is a roundrect pad's corner radius in board units, from its round_ratio, and 0 for
+    /// square corners (agni 2105).
+    #[prost(int64, tag="26")]
+    pub corner_radius: i64,
+    /// outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+    /// its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+    #[prost(message, repeated, tag="27")]
+    pub outline: ::prost::alloc::vec::Vec<Point>,
 }
 /// Nested message and enum types in `BoardFeature`.
 pub mod board_feature {

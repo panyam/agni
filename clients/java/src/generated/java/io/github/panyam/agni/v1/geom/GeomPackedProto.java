@@ -171,163 +171,167 @@ public final class GeomPackedProto extends com.google.protobuf.GeneratedFile {
   static {
     java.lang.String[] descriptorData = {
       "\n\036agni/v1/geom/geom_packed.proto\022\014agni.v" +
-      "1.geom\032\035agni/v1/geom/geom_board.proto\"\265\001" +
-      "\n\014PrimitiveKey\022\034\n\tprimitive\030\001 \001(\rR\tprimi" +
-      "tive\022\027\n\007ref_des\030\002 \001(\tR\006refDes\022\020\n\003net\030\003 \001" +
-      "(\tR\003net\022\020\n\003pin\030\004 \001(\tR\003pin\022\025\n\006net_id\030\005 \001(" +
-      "\tR\005netId\022\025\n\006bus_id\030\006 \001(\tR\005busId\022\034\n\tplace" +
-      "ment\030\007 \001(\rR\tplacement\"3\n\006PinRef\022\027\n\007ref_d" +
-      "es\030\001 \001(\tR\006refDes\022\020\n\003pin\030\002 \001(\tR\003pin\"\242\002\n\rH" +
-      "ighlightSpec\022\036\n\ncomponents\030\001 \003(\tR\ncompon" +
-      "ents\022\022\n\004nets\030\002 \003(\tR\004nets\022(\n\004pins\030\003 \003(\0132\024" +
-      ".agni.v1.geom.PinRefR\004pins\022\027\n\007net_ids\030\010 " +
-      "\003(\tR\006netIds\022\027\n\007bus_ids\030\t \003(\tR\006busIds\022\024\n\005" +
-      "color\030\004 \001(\tR\005color\022\024\n\005alpha\030\005 \001(\002R\005alpha" +
-      "\0222\n\005shape\030\006 \001(\0162\034.agni.v1.geom.Highlight" +
-      "ShapeR\005shape\022!\n\014stroke_scale\030\007 \001(\002R\013stro" +
-      "keScale\"\330\001\n\017PackedHighlight\022;\n\006groups\030\001 " +
-      "\003(\0132#.agni.v1.geom.PackedHighlight.Group" +
-      "R\006groups\032\207\001\n\005Group\022\024\n\005color\030\001 \001(\tR\005color" +
-      "\022\024\n\005alpha\030\002 \001(\002R\005alpha\022\036\n\nprimitives\030\003 \003" +
-      "(\rR\nprimitives\0222\n\005shape\030\004 \001(\0162\034.agni.v1." +
-      "geom.HighlightShapeR\005shape\"\241\001\n\007TextRun\022\022" +
-      "\n\004text\030\001 \001(\tR\004text\022.\n\004kind\030\002 \001(\0162\032.agni." +
-      "v1.geom.TextRun.KindR\004kind\"R\n\004Kind\022\016\n\nKI" +
-      "ND_PLAIN\020\000\022\020\n\014KIND_OVERBAR\020\001\022\022\n\016KIND_SUB" +
-      "SCRIPT\020\002\022\024\n\020KIND_SUPERSCRIPT\020\003\"\325\002\n\013Packe" +
-      "dLabel\022\014\n\001x\030\001 \001(\005R\001x\022\014\n\001y\030\002 \001(\005R\001y\022\022\n\004te" +
-      "xt\030\003 \001(\tR\004text\022\026\n\006height\030\004 \001(\005R\006height\022!" +
-      "\n\014rotation_deg\030\005 \001(\005R\013rotationDeg\022\030\n\007jus" +
-      "tify\030\006 \001(\tR\007justify\022\024\n\005color\030\007 \001(\tR\005colo" +
-      "r\022\033\n\tmax_width\030\010 \001(\005R\010maxWidth\022)\n\004runs\030\t" +
-      " \003(\0132\025.agni.v1.geom.TextRunR\004runs\022\024\n\005gro" +
-      "up\030\n \001(\rR\005group\022\026\n\006mirror\030\013 \001(\010R\006mirror\022" +
-      "\024\n\005width\030\014 \001(\005R\005width\022\037\n\013font_family\030\r \001" +
-      "(\tR\nfontFamily\"\250\001\n\013PackedImage\022\014\n\001x\030\001 \001(" +
-      "\005R\001x\022\014\n\001y\030\002 \001(\005R\001y\022\014\n\001w\030\003 \001(\005R\001w\022\014\n\001h\030\004 " +
-      "\001(\005R\001h\022\022\n\004mime\030\005 \001(\tR\004mime\022\022\n\004data\030\006 \001(\014" +
-      "R\004data\022!\n\014rotation_deg\030\007 \001(\005R\013rotationDe" +
-      "g\022\026\n\006mirror\030\010 \001(\010R\006mirror\"\271\005\n\013PackedShee" +
-      "t\022\031\n\010sheet_id\030\001 \001(\tR\007sheetId\022%\n\016layout_v" +
-      "ersion\030\002 \001(\005R\rlayoutVersion\022\031\n\010origin_x\030" +
-      "\003 \001(\003R\007originX\022\031\n\010origin_y\030\004 \001(\003R\007origin" +
-      "Y\022\032\n\010vertices\030\005 \001(\014R\010vertices\022\036\n\nprimiti" +
-      "ves\030\006 \001(\014R\nprimitives\022\037\n\013font_family\030\t \001" +
-      "(\tR\nfontFamily\022!\n\014group_colors\030\n \003(\tR\013gr" +
-      "oupColors\022)\n\020background_color\030\013 \001(\tR\017bac" +
-      "kgroundColor\0221\n\006images\030\014 \003(\0132\031.agni.v1.g" +
-      "eom.PackedImageR\006images\022!\n\014group_alphas\030" +
-      "\r \003(\002R\013groupAlphas\0229\n\013key_columns\030\016 \001(\0132" +
-      "\030.agni.v1.geom.PackedKeysR\nkeyColumns\022?\n" +
-      "\rlabel_columns\030\017 \001(\0132\032.agni.v1.geom.Pack" +
-      "edLabelsR\014labelColumns\022 \n\014units_per_mm\030\020" +
-      " \001(\001R\nunitsPerMm\022\024\n\005layer\030\021 \001(\tR\005layer\022+" +
-      "\n\004runs\030\022 \003(\0132\027.agni.v1.geom.PackedRunR\004r" +
-      "uns\0226\n\nlabel_runs\030\023 \003(\0132\027.agni.v1.geom.P" +
-      "ackedRunR\tlabelRunsJ\004\010\007\020\010J\004\010\010\020\tR\004keysR\006l" +
-      "abels\"7\n\tPackedRun\022\024\n\005start\030\001 \001(\rR\005start" +
-      "\022\024\n\005count\030\002 \001(\rR\005count\"@\n\nPackedKeys\022\030\n\007" +
-      "strings\030\001 \003(\tR\007strings\022\030\n\007records\030\002 \001(\014R" +
-      "\007records\"\252\001\n\014PackedLabels\022\030\n\007strings\030\001 \003" +
-      "(\tR\007strings\022\030\n\007records\030\002 \001(\014R\007records\0221\n" +
-      "\004runs\030\003 \003(\0132\035.agni.v1.geom.PackedLabelRu" +
-      "nsR\004runs\0223\n\005fonts\030\004 \003(\0132\035.agni.v1.geom.P" +
-      "ackedLabelFontR\005fonts\"H\n\017PackedLabelFont" +
-      "\022\024\n\005label\030\001 \001(\rR\005label\022\037\n\013font_family\030\002 " +
-      "\001(\tR\nfontFamily\"R\n\017PackedLabelRuns\022\024\n\005la" +
-      "bel\030\001 \001(\rR\005label\022)\n\004runs\030\002 \003(\0132\025.agni.v1" +
-      ".geom.TextRunR\004runs\"x\n\014PayloadStats\022\024\n\005b" +
-      "ytes\030\001 \001(\003R\005bytes\022\032\n\010vertices\030\002 \001(\003R\010ver" +
-      "tices\022\036\n\nprimitives\030\003 \001(\003R\nprimitives\022\026\n" +
-      "\006labels\030\004 \001(\003R\006labels\"\346\001\n\rBoardLayerRow\022" +
-      "\022\n\004name\030\001 \001(\tR\004name\022\022\n\004kind\030\002 \001(\tR\004kind\022" +
-      "\022\n\004side\030\003 \001(\tR\004side\022\024\n\005color\030\004 \001(\tR\005colo" +
-      "r\022!\n\014svg_selector\030\005 \001(\tR\013svgSelector\022\026\n\006" +
-      "groups\030\006 \003(\rR\006groups\022\034\n\tthickness\030\007 \001(\tR" +
-      "\tthickness\022*\n\021hidden_by_default\030\010 \001(\010R\017h" +
-      "iddenByDefault\"\311\003\n\016BoardStackView\022/\n\004row" +
-      "s\030\001 \003(\0132\033.agni.v1.geom.BoardStackRowR\004ro" +
-      "ws\022\030\n\007summary\030\002 \001(\tR\007summary\022\034\n\tdisagree" +
-      "s\030\003 \001(\010R\tdisagrees\0224\n\006drills\030\004 \003(\0132\034.agn" +
-      "i.v1.geom.BoardDrillSpanR\006drills\022!\n\014outl" +
-      "ine_tris\030\005 \003(\001R\013outlineTris\022 \n\014units_per" +
-      "_mm\030\006 \001(\001R\nunitsPerMm\0223\n\006bodies\030\007 \003(\0132\033." +
-      "agni.v1.geom.BoardPartBodyR\006bodies\022\035\n\nbo" +
-      "dy_color\030\010 \001(\tR\tbodyColor\022,\n\022default_bod" +
-      "y_color\030\t \001(\tR\020defaultBodyColor\0226\n\nboard" +
-      "_look\030\n \001(\0132\027.agni.v1.geom.BoardLookR\tbo" +
-      "ardLook\022\031\n\010total_mm\030\013 \001(\001R\007totalMm\"z\n\016Bo" +
-      "ardStackKeys\0222\n\006bodies\030\001 \003(\0132\032.agni.v1.g" +
-      "eom.BoardBodyKeyR\006bodies\0224\n\006drills\030\002 \003(\013" +
-      "2\034.agni.v1.geom.BoardDrillNetsR\006drills\"C" +
-      "\n\014BoardBodyKey\022\035\n\npart_class\030\001 \001(\tR\tpart" +
-      "Class\022\024\n\005color\030\002 \001(\tR\005color\"\"\n\016BoardDril" +
-      "lNets\022\020\n\003net\030\001 \003(\tR\003net\"|\n\tBoardLook\022\022\n\004" +
-      "mask\030\001 \001(\tR\004mask\022(\n\020mask_over_copper\030\002 \001" +
-      "(\tR\016maskOverCopper\022\035\n\npad_finish\030\003 \001(\tR\t" +
-      "padFinish\022\022\n\004silk\030\004 \001(\tR\004silk\"\277\002\n\rBoardP" +
-      "artBody\022\027\n\007ref_des\030\001 \001(\tR\006refDes\022\022\n\004side" +
-      "\030\002 \001(\tR\004side\022\030\n\007outline\030\003 \003(\001R\007outline\022 " +
-      "\n\theight_mm\030\004 \001(\001H\000R\010heightMm\210\001\001\022\035\n\npart" +
-      "_class\030\005 \001(\tR\tpartClass\022\024\n\005color\030\006 \001(\tR\005" +
-      "color\022&\n\017drawn_height_mm\030\007 \001(\001R\rdrawnHei" +
-      "ghtMm\022)\n\020height_defaulted\030\010 \001(\010R\017heightD" +
-      "efaulted\022/\n\006models\030\t \003(\0132\027.agni.v1.geom." +
-      "BodyModelR\006modelsB\014\n\n_height_mm\"=\n\tBodyM" +
-      "odel\022\022\n\004mesh\030\001 \001(\tR\004mesh\022\034\n\ttransform\030\002 " +
-      "\003(\001R\ttransform\"\233\002\n\016BoardDrillSpan\022\035\n\nlay" +
-      "er_from\030\001 \001(\tR\tlayerFrom\022\031\n\010layer_to\030\002 \001" +
-      "(\tR\007layerTo\022\016\n\002xy\030\003 \003(\001R\002xy\022\032\n\010diameter\030" +
-      "\004 \003(\001R\010diameter\022\020\n\003net\030\005 \003(\tR\003net\022\032\n\006top" +
-      "_mm\030\006 \001(\001H\000R\005topMm\210\001\001\022 \n\tbottom_mm\030\007 \001(\001" +
-      "H\001R\010bottomMm\210\001\001\022\037\n\013slot_length\030\010 \003(\001R\nsl" +
-      "otLength\022\031\n\010slot_deg\030\t \003(\001R\007slotDegB\t\n\007_" +
-      "top_mmB\014\n\n_bottom_mm\"\300\003\n\rBoardStackRow\022\022" +
-      "\n\004name\030\001 \001(\tR\004name\022\022\n\004kind\030\002 \001(\tR\004kind\022\024" +
-      "\n\005layer\030\003 \001(\tR\005layer\022\034\n\tthickness\030\004 \001(\tR" +
-      "\tthickness\022&\n\014thickness_mm\030\005 \001(\001H\000R\013thic" +
-      "knessMm\210\001\001\022\032\n\010material\030\006 \001(\tR\010material\022\024" +
-      "\n\005color\030\007 \001(\tR\005color\022\025\n\006top_mm\030\010 \001(\001R\005to" +
-      "pMm\022\033\n\tbottom_mm\030\t \001(\001R\010bottomMm\022/\n\023thic" +
-      "kness_defaulted\030\n \001(\010R\022thicknessDefaulte" +
-      "d\022\032\n\010supplied\030\013 \003(\tR\010supplied\022 \n\tepsilon" +
-      "_r\030\014 \001(\001H\001R\010epsilonR\210\001\001\022&\n\014loss_tangent\030" +
-      "\r \001(\001H\002R\013lossTangent\210\001\001B\017\n\r_thickness_mm" +
-      "B\014\n\n_epsilon_rB\017\n\r_loss_tangent\"\202\006\n\014Boar" +
-      "dFeature\0223\n\004kind\030\001 \001(\0162\037.agni.v1.geom.Bo" +
-      "ardFeature.KindR\004kind\022\024\n\005layer\030\002 \001(\tR\005la" +
-      "yer\022\020\n\003net\030\003 \001(\tR\003net\022\027\n\007ref_des\030\004 \001(\tR\006" +
-      "refDes\022\020\n\003pin\030\005 \001(\tR\003pin\022\016\n\002ax\030\006 \001(\003R\002ax" +
-      "\022\016\n\002ay\030\007 \001(\003R\002ay\022\016\n\002bx\030\010 \001(\003R\002bx\022\016\n\002by\030\t" +
-      " \001(\003R\002by\022\016\n\002cx\030\n \001(\003R\002cx\022\016\n\002cy\030\013 \001(\003R\002cy" +
-      "\022\024\n\005width\030\014 \001(\003R\005width\022\026\n\006radius\030\r \001(\001R\006" +
-      "radius\022\026\n\006length\030\016 \001(\001R\006length\022\025\n\006size_x" +
-      "\030\017 \001(\003R\005sizeX\022\025\n\006size_y\030\020 \001(\003R\005sizeY\022!\n\014" +
-      "rotation_deg\030\021 \001(\001R\013rotationDeg\022\024\n\005shape" +
-      "\030\022 \001(\tR\005shape\022\024\n\005drill\030\023 \001(\003R\005drill\022+\n\005l" +
-      "ands\030\024 \003(\0132\025.agni.v1.geom.ViaLandR\005lands" +
-      "\022\035\n\nfrom_layer\030\025 \001(\tR\tfromLayer\022\031\n\010to_la" +
-      "yer\030\026 \001(\tR\007toLayer\022\022\n\004area\030\027 \001(\001R\004area\022-" +
-      "\n\004pour\030\030 \001(\0132\031.agni.v1.geom.CopperShapeR" +
-      "\004pour\0226\n\ndrill_slot\030\031 \001(\0132\027.agni.v1.geom" +
-      ".DrillSlotR\tdrillSlot\"e\n\004Kind\022\024\n\020KIND_UN" +
-      "SPECIFIED\020\000\022\016\n\nKIND_TRACK\020\001\022\014\n\010KIND_ARC\020" +
-      "\002\022\014\n\010KIND_PAD\020\003\022\014\n\010KIND_VIA\020\004\022\r\n\tKIND_PO" +
-      "UR\020\005\"3\n\007ViaLand\022\024\n\005layer\030\001 \001(\tR\005layer\022\022\n" +
-      "\004size\030\002 \001(\003R\004size*\260\001\n\016HighlightShape\022\037\n\033" +
-      "HIGHLIGHT_SHAPE_UNSPECIFIED\020\000\022\033\n\027HIGHLIG" +
-      "HT_SHAPE_OUTLINE\020\001\022!\n\035HIGHLIGHT_SHAPE_BO" +
-      "UNDING_RECT\020\002\022#\n\037HIGHLIGHT_SHAPE_BOUNDIN" +
-      "G_CIRCLE\020\003\022\030\n\024HIGHLIGHT_SHAPE_PATH\020\004B\256\001\n" +
-      "\035io.github.panyam.agni.v1.geomB\017GeomPack" +
-      "edProtoP\001Z*github.com/panyam/agni/gen/go" +
-      "/agni/v1/geom\242\002\003AVG\252\002\014Agni.V1.Geom\312\002\014Agn" +
-      "i\\V1\\Geom\342\002\030Agni\\V1\\Geom\\GPBMetadata\352\002\016A" +
-      "gni::V1::Geomb\006proto3"
+      "1.geom\032\027agni/v1/geom/geom.proto\032\035agni/v1" +
+      "/geom/geom_board.proto\"\265\001\n\014PrimitiveKey\022" +
+      "\034\n\tprimitive\030\001 \001(\rR\tprimitive\022\027\n\007ref_des" +
+      "\030\002 \001(\tR\006refDes\022\020\n\003net\030\003 \001(\tR\003net\022\020\n\003pin\030" +
+      "\004 \001(\tR\003pin\022\025\n\006net_id\030\005 \001(\tR\005netId\022\025\n\006bus" +
+      "_id\030\006 \001(\tR\005busId\022\034\n\tplacement\030\007 \001(\rR\tpla" +
+      "cement\"3\n\006PinRef\022\027\n\007ref_des\030\001 \001(\tR\006refDe" +
+      "s\022\020\n\003pin\030\002 \001(\tR\003pin\"\242\002\n\rHighlightSpec\022\036\n" +
+      "\ncomponents\030\001 \003(\tR\ncomponents\022\022\n\004nets\030\002 " +
+      "\003(\tR\004nets\022(\n\004pins\030\003 \003(\0132\024.agni.v1.geom.P" +
+      "inRefR\004pins\022\027\n\007net_ids\030\010 \003(\tR\006netIds\022\027\n\007" +
+      "bus_ids\030\t \003(\tR\006busIds\022\024\n\005color\030\004 \001(\tR\005co" +
+      "lor\022\024\n\005alpha\030\005 \001(\002R\005alpha\0222\n\005shape\030\006 \001(\016" +
+      "2\034.agni.v1.geom.HighlightShapeR\005shape\022!\n" +
+      "\014stroke_scale\030\007 \001(\002R\013strokeScale\"\330\001\n\017Pac" +
+      "kedHighlight\022;\n\006groups\030\001 \003(\0132#.agni.v1.g" +
+      "eom.PackedHighlight.GroupR\006groups\032\207\001\n\005Gr" +
+      "oup\022\024\n\005color\030\001 \001(\tR\005color\022\024\n\005alpha\030\002 \001(\002" +
+      "R\005alpha\022\036\n\nprimitives\030\003 \003(\rR\nprimitives\022" +
+      "2\n\005shape\030\004 \001(\0162\034.agni.v1.geom.HighlightS" +
+      "hapeR\005shape\"\241\001\n\007TextRun\022\022\n\004text\030\001 \001(\tR\004t" +
+      "ext\022.\n\004kind\030\002 \001(\0162\032.agni.v1.geom.TextRun" +
+      ".KindR\004kind\"R\n\004Kind\022\016\n\nKIND_PLAIN\020\000\022\020\n\014K" +
+      "IND_OVERBAR\020\001\022\022\n\016KIND_SUBSCRIPT\020\002\022\024\n\020KIN" +
+      "D_SUPERSCRIPT\020\003\"\325\002\n\013PackedLabel\022\014\n\001x\030\001 \001" +
+      "(\005R\001x\022\014\n\001y\030\002 \001(\005R\001y\022\022\n\004text\030\003 \001(\tR\004text\022" +
+      "\026\n\006height\030\004 \001(\005R\006height\022!\n\014rotation_deg\030" +
+      "\005 \001(\005R\013rotationDeg\022\030\n\007justify\030\006 \001(\tR\007jus" +
+      "tify\022\024\n\005color\030\007 \001(\tR\005color\022\033\n\tmax_width\030" +
+      "\010 \001(\005R\010maxWidth\022)\n\004runs\030\t \003(\0132\025.agni.v1." +
+      "geom.TextRunR\004runs\022\024\n\005group\030\n \001(\rR\005group" +
+      "\022\026\n\006mirror\030\013 \001(\010R\006mirror\022\024\n\005width\030\014 \001(\005R" +
+      "\005width\022\037\n\013font_family\030\r \001(\tR\nfontFamily\"" +
+      "\250\001\n\013PackedImage\022\014\n\001x\030\001 \001(\005R\001x\022\014\n\001y\030\002 \001(\005" +
+      "R\001y\022\014\n\001w\030\003 \001(\005R\001w\022\014\n\001h\030\004 \001(\005R\001h\022\022\n\004mime\030" +
+      "\005 \001(\tR\004mime\022\022\n\004data\030\006 \001(\014R\004data\022!\n\014rotat" +
+      "ion_deg\030\007 \001(\005R\013rotationDeg\022\026\n\006mirror\030\010 \001" +
+      "(\010R\006mirror\"\271\005\n\013PackedSheet\022\031\n\010sheet_id\030\001" +
+      " \001(\tR\007sheetId\022%\n\016layout_version\030\002 \001(\005R\rl" +
+      "ayoutVersion\022\031\n\010origin_x\030\003 \001(\003R\007originX\022" +
+      "\031\n\010origin_y\030\004 \001(\003R\007originY\022\032\n\010vertices\030\005" +
+      " \001(\014R\010vertices\022\036\n\nprimitives\030\006 \001(\014R\nprim" +
+      "itives\022\037\n\013font_family\030\t \001(\tR\nfontFamily\022" +
+      "!\n\014group_colors\030\n \003(\tR\013groupColors\022)\n\020ba" +
+      "ckground_color\030\013 \001(\tR\017backgroundColor\0221\n" +
+      "\006images\030\014 \003(\0132\031.agni.v1.geom.PackedImage" +
+      "R\006images\022!\n\014group_alphas\030\r \003(\002R\013groupAlp" +
+      "has\0229\n\013key_columns\030\016 \001(\0132\030.agni.v1.geom." +
+      "PackedKeysR\nkeyColumns\022?\n\rlabel_columns\030" +
+      "\017 \001(\0132\032.agni.v1.geom.PackedLabelsR\014label" +
+      "Columns\022 \n\014units_per_mm\030\020 \001(\001R\nunitsPerM" +
+      "m\022\024\n\005layer\030\021 \001(\tR\005layer\022+\n\004runs\030\022 \003(\0132\027." +
+      "agni.v1.geom.PackedRunR\004runs\0226\n\nlabel_ru" +
+      "ns\030\023 \003(\0132\027.agni.v1.geom.PackedRunR\tlabel" +
+      "RunsJ\004\010\007\020\010J\004\010\010\020\tR\004keysR\006labels\"7\n\tPacked" +
+      "Run\022\024\n\005start\030\001 \001(\rR\005start\022\024\n\005count\030\002 \001(\r" +
+      "R\005count\"@\n\nPackedKeys\022\030\n\007strings\030\001 \003(\tR\007" +
+      "strings\022\030\n\007records\030\002 \001(\014R\007records\"\252\001\n\014Pa" +
+      "ckedLabels\022\030\n\007strings\030\001 \003(\tR\007strings\022\030\n\007" +
+      "records\030\002 \001(\014R\007records\0221\n\004runs\030\003 \003(\0132\035.a" +
+      "gni.v1.geom.PackedLabelRunsR\004runs\0223\n\005fon" +
+      "ts\030\004 \003(\0132\035.agni.v1.geom.PackedLabelFontR" +
+      "\005fonts\"H\n\017PackedLabelFont\022\024\n\005label\030\001 \001(\r" +
+      "R\005label\022\037\n\013font_family\030\002 \001(\tR\nfontFamily" +
+      "\"R\n\017PackedLabelRuns\022\024\n\005label\030\001 \001(\rR\005labe" +
+      "l\022)\n\004runs\030\002 \003(\0132\025.agni.v1.geom.TextRunR\004" +
+      "runs\"x\n\014PayloadStats\022\024\n\005bytes\030\001 \001(\003R\005byt" +
+      "es\022\032\n\010vertices\030\002 \001(\003R\010vertices\022\036\n\nprimit" +
+      "ives\030\003 \001(\003R\nprimitives\022\026\n\006labels\030\004 \001(\003R\006" +
+      "labels\"\346\001\n\rBoardLayerRow\022\022\n\004name\030\001 \001(\tR\004" +
+      "name\022\022\n\004kind\030\002 \001(\tR\004kind\022\022\n\004side\030\003 \001(\tR\004" +
+      "side\022\024\n\005color\030\004 \001(\tR\005color\022!\n\014svg_select" +
+      "or\030\005 \001(\tR\013svgSelector\022\026\n\006groups\030\006 \003(\rR\006g" +
+      "roups\022\034\n\tthickness\030\007 \001(\tR\tthickness\022*\n\021h" +
+      "idden_by_default\030\010 \001(\010R\017hiddenByDefault\"" +
+      "\311\003\n\016BoardStackView\022/\n\004rows\030\001 \003(\0132\033.agni." +
+      "v1.geom.BoardStackRowR\004rows\022\030\n\007summary\030\002" +
+      " \001(\tR\007summary\022\034\n\tdisagrees\030\003 \001(\010R\tdisagr" +
+      "ees\0224\n\006drills\030\004 \003(\0132\034.agni.v1.geom.Board" +
+      "DrillSpanR\006drills\022!\n\014outline_tris\030\005 \003(\001R" +
+      "\013outlineTris\022 \n\014units_per_mm\030\006 \001(\001R\nunit" +
+      "sPerMm\0223\n\006bodies\030\007 \003(\0132\033.agni.v1.geom.Bo" +
+      "ardPartBodyR\006bodies\022\035\n\nbody_color\030\010 \001(\tR" +
+      "\tbodyColor\022,\n\022default_body_color\030\t \001(\tR\020" +
+      "defaultBodyColor\0226\n\nboard_look\030\n \001(\0132\027.a" +
+      "gni.v1.geom.BoardLookR\tboardLook\022\031\n\010tota" +
+      "l_mm\030\013 \001(\001R\007totalMm\"z\n\016BoardStackKeys\0222\n" +
+      "\006bodies\030\001 \003(\0132\032.agni.v1.geom.BoardBodyKe" +
+      "yR\006bodies\0224\n\006drills\030\002 \003(\0132\034.agni.v1.geom" +
+      ".BoardDrillNetsR\006drills\"C\n\014BoardBodyKey\022" +
+      "\035\n\npart_class\030\001 \001(\tR\tpartClass\022\024\n\005color\030" +
+      "\002 \001(\tR\005color\"\"\n\016BoardDrillNets\022\020\n\003net\030\001 " +
+      "\003(\tR\003net\"|\n\tBoardLook\022\022\n\004mask\030\001 \001(\tR\004mas" +
+      "k\022(\n\020mask_over_copper\030\002 \001(\tR\016maskOverCop" +
+      "per\022\035\n\npad_finish\030\003 \001(\tR\tpadFinish\022\022\n\004si" +
+      "lk\030\004 \001(\tR\004silk\"\277\002\n\rBoardPartBody\022\027\n\007ref_" +
+      "des\030\001 \001(\tR\006refDes\022\022\n\004side\030\002 \001(\tR\004side\022\030\n" +
+      "\007outline\030\003 \003(\001R\007outline\022 \n\theight_mm\030\004 \001" +
+      "(\001H\000R\010heightMm\210\001\001\022\035\n\npart_class\030\005 \001(\tR\tp" +
+      "artClass\022\024\n\005color\030\006 \001(\tR\005color\022&\n\017drawn_" +
+      "height_mm\030\007 \001(\001R\rdrawnHeightMm\022)\n\020height" +
+      "_defaulted\030\010 \001(\010R\017heightDefaulted\022/\n\006mod" +
+      "els\030\t \003(\0132\027.agni.v1.geom.BodyModelR\006mode" +
+      "lsB\014\n\n_height_mm\"=\n\tBodyModel\022\022\n\004mesh\030\001 " +
+      "\001(\tR\004mesh\022\034\n\ttransform\030\002 \003(\001R\ttransform\"" +
+      "\233\002\n\016BoardDrillSpan\022\035\n\nlayer_from\030\001 \001(\tR\t" +
+      "layerFrom\022\031\n\010layer_to\030\002 \001(\tR\007layerTo\022\016\n\002" +
+      "xy\030\003 \003(\001R\002xy\022\032\n\010diameter\030\004 \003(\001R\010diameter" +
+      "\022\020\n\003net\030\005 \003(\tR\003net\022\032\n\006top_mm\030\006 \001(\001H\000R\005to" +
+      "pMm\210\001\001\022 \n\tbottom_mm\030\007 \001(\001H\001R\010bottomMm\210\001\001" +
+      "\022\037\n\013slot_length\030\010 \003(\001R\nslotLength\022\031\n\010slo" +
+      "t_deg\030\t \003(\001R\007slotDegB\t\n\007_top_mmB\014\n\n_bott" +
+      "om_mm\"\300\003\n\rBoardStackRow\022\022\n\004name\030\001 \001(\tR\004n" +
+      "ame\022\022\n\004kind\030\002 \001(\tR\004kind\022\024\n\005layer\030\003 \001(\tR\005" +
+      "layer\022\034\n\tthickness\030\004 \001(\tR\tthickness\022&\n\014t" +
+      "hickness_mm\030\005 \001(\001H\000R\013thicknessMm\210\001\001\022\032\n\010m" +
+      "aterial\030\006 \001(\tR\010material\022\024\n\005color\030\007 \001(\tR\005" +
+      "color\022\025\n\006top_mm\030\010 \001(\001R\005topMm\022\033\n\tbottom_m" +
+      "m\030\t \001(\001R\010bottomMm\022/\n\023thickness_defaulted" +
+      "\030\n \001(\010R\022thicknessDefaulted\022\032\n\010supplied\030\013" +
+      " \003(\tR\010supplied\022 \n\tepsilon_r\030\014 \001(\001H\001R\010eps" +
+      "ilonR\210\001\001\022&\n\014loss_tangent\030\r \001(\001H\002R\013lossTa" +
+      "ngent\210\001\001B\017\n\r_thickness_mmB\014\n\n_epsilon_rB" +
+      "\017\n\r_loss_tangent\"\326\006\n\014BoardFeature\0223\n\004kin" +
+      "d\030\001 \001(\0162\037.agni.v1.geom.BoardFeature.Kind" +
+      "R\004kind\022\024\n\005layer\030\002 \001(\tR\005layer\022\020\n\003net\030\003 \001(" +
+      "\tR\003net\022\027\n\007ref_des\030\004 \001(\tR\006refDes\022\020\n\003pin\030\005" +
+      " \001(\tR\003pin\022\016\n\002ax\030\006 \001(\003R\002ax\022\016\n\002ay\030\007 \001(\003R\002a" +
+      "y\022\016\n\002bx\030\010 \001(\003R\002bx\022\016\n\002by\030\t \001(\003R\002by\022\016\n\002cx\030" +
+      "\n \001(\003R\002cx\022\016\n\002cy\030\013 \001(\003R\002cy\022\024\n\005width\030\014 \001(\003" +
+      "R\005width\022\026\n\006radius\030\r \001(\001R\006radius\022\026\n\006lengt" +
+      "h\030\016 \001(\001R\006length\022\025\n\006size_x\030\017 \001(\003R\005sizeX\022\025" +
+      "\n\006size_y\030\020 \001(\003R\005sizeY\022!\n\014rotation_deg\030\021 " +
+      "\001(\001R\013rotationDeg\022\024\n\005shape\030\022 \001(\tR\005shape\022\024" +
+      "\n\005drill\030\023 \001(\003R\005drill\022+\n\005lands\030\024 \003(\0132\025.ag" +
+      "ni.v1.geom.ViaLandR\005lands\022\035\n\nfrom_layer\030" +
+      "\025 \001(\tR\tfromLayer\022\031\n\010to_layer\030\026 \001(\tR\007toLa" +
+      "yer\022\022\n\004area\030\027 \001(\001R\004area\022-\n\004pour\030\030 \001(\0132\031." +
+      "agni.v1.geom.CopperShapeR\004pour\0226\n\ndrill_" +
+      "slot\030\031 \001(\0132\027.agni.v1.geom.DrillSlotR\tdri" +
+      "llSlot\022#\n\rcorner_radius\030\032 \001(\003R\014cornerRad" +
+      "ius\022-\n\007outline\030\033 \003(\0132\023.agni.v1.geom.Poin" +
+      "tR\007outline\"e\n\004Kind\022\024\n\020KIND_UNSPECIFIED\020\000" +
+      "\022\016\n\nKIND_TRACK\020\001\022\014\n\010KIND_ARC\020\002\022\014\n\010KIND_P" +
+      "AD\020\003\022\014\n\010KIND_VIA\020\004\022\r\n\tKIND_POUR\020\005\"3\n\007Via" +
+      "Land\022\024\n\005layer\030\001 \001(\tR\005layer\022\022\n\004size\030\002 \001(\003" +
+      "R\004size*\260\001\n\016HighlightShape\022\037\n\033HIGHLIGHT_S" +
+      "HAPE_UNSPECIFIED\020\000\022\033\n\027HIGHLIGHT_SHAPE_OU" +
+      "TLINE\020\001\022!\n\035HIGHLIGHT_SHAPE_BOUNDING_RECT" +
+      "\020\002\022#\n\037HIGHLIGHT_SHAPE_BOUNDING_CIRCLE\020\003\022" +
+      "\030\n\024HIGHLIGHT_SHAPE_PATH\020\004B\256\001\n\035io.github." +
+      "panyam.agni.v1.geomB\017GeomPackedProtoP\001Z*" +
+      "github.com/panyam/agni/gen/go/agni/v1/ge" +
+      "om\242\002\003AVG\252\002\014Agni.V1.Geom\312\002\014Agni\\V1\\Geom\342\002" +
+      "\030Agni\\V1\\Geom\\GPBMetadata\352\002\016Agni::V1::Ge" +
+      "omb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
         new com.google.protobuf.Descriptors.FileDescriptor[] {
+          io.github.panyam.agni.v1.geom.GeomProto.getDescriptor(),
           io.github.panyam.agni.v1.geom.GeomBoardProto.getDescriptor(),
         });
     internal_static_agni_v1_geom_PrimitiveKey_descriptor =
@@ -485,7 +489,7 @@ public final class GeomPackedProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_geom_BoardFeature_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_BoardFeature_descriptor,
-        new java.lang.String[] { "Kind", "Layer", "Net", "RefDes", "Pin", "Ax", "Ay", "Bx", "By", "Cx", "Cy", "Width", "Radius", "Length", "SizeX", "SizeY", "RotationDeg", "Shape", "Drill", "Lands", "FromLayer", "ToLayer", "Area", "Pour", "DrillSlot", });
+        new java.lang.String[] { "Kind", "Layer", "Net", "RefDes", "Pin", "Ax", "Ay", "Bx", "By", "Cx", "Cy", "Width", "Radius", "Length", "SizeX", "SizeY", "RotationDeg", "Shape", "Drill", "Lands", "FromLayer", "ToLayer", "Area", "Pour", "DrillSlot", "CornerRadius", "Outline", });
     internal_static_agni_v1_geom_ViaLand_descriptor =
       getDescriptor().getMessageType(25);
     internal_static_agni_v1_geom_ViaLand_fieldAccessorTable = new
@@ -493,6 +497,7 @@ public final class GeomPackedProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_geom_ViaLand_descriptor,
         new java.lang.String[] { "Layer", "Size", });
     descriptor.resolveAllFeaturesImmutable();
+    io.github.panyam.agni.v1.geom.GeomProto.getDescriptor();
     io.github.panyam.agni.v1.geom.GeomBoardProto.getDescriptor();
   }
 
