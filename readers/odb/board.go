@@ -407,7 +407,7 @@ func (b *boardBuilder) padShape(pad *geom.Pad, fids []fid, sideLayer string, at 
 		}
 		switch {
 		case ml.typ == "DRILL" || f.typ == 'H':
-			pad.Drill, pad.DrillSlot = b.symbol(ff, feat.sym).drill(feat.rot)
+			pad.Drill, pad.DrillSlot = b.symbol(ff, feat.sym).drill(feat.rot, feat.mirror)
 			*through = true
 		case ml.isCopper() && feat.kind == featPad:
 			if best == nil || b.names[upper] == sideLayer {
@@ -515,7 +515,7 @@ func (b *boardBuilder) drillAt(p pt) (drillHit, error) {
 			for i := range ff.features {
 				f := &ff.features[i]
 				if f.kind == featPad {
-					d, sl := b.symbol(ff, f.sym).drill(f.rot)
+					d, sl := b.symbol(ff, f.sym).drill(f.rot, f.mirror)
 					b.drills[micron(f.a)] = drillHit{d: d, length: sl.GetLength(), deg: sl.GetRotationDeg()}
 				}
 			}
@@ -803,7 +803,7 @@ func (b *boardBuilder) vias(get func(string) *geom.NetCopper) error {
 					claimed[upper][f.feat] = true
 					// A via's hole is its width, as a pad's is. width() would give an oval's
 					// long side (agni 2068).
-					v.Drill, v.DrillSlot = b.symbol(ff, feat.sym).drill(feat.rot)
+					v.Drill, v.DrillSlot = b.symbol(ff, feat.sym).drill(feat.rot, feat.mirror)
 					v.At, have = gp(feat.a), true
 					v.LayerFrom = b.names[strings.ToUpper(ml.startName)]
 					v.LayerTo = b.names[strings.ToUpper(ml.endName)]
@@ -850,7 +850,7 @@ func (b *boardBuilder) unclaimedVias(get func(string) *geom.NetCopper, claimed m
 				At:        gp(f.a),
 				LayerFrom: b.names[strings.ToUpper(l.startName)], LayerTo: b.names[strings.ToUpper(l.endName)],
 			}
-			v.Drill, v.DrillSlot = b.symbol(ff, f.sym).drill(f.rot)
+			v.Drill, v.DrillSlot = b.symbol(ff, f.sym).drill(f.rot, f.mirror)
 			if v.LayerFrom == "" {
 				v.LayerFrom, v.LayerTo = "F.Cu", "B.Cu"
 			}

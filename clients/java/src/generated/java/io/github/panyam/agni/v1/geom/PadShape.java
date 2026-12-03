@@ -229,6 +229,33 @@ private static final long serialVersionUID = 0L;
     return chamfer_ == null ? io.github.panyam.agni.v1.geom.Chamfer.getDefaultInstance() : chamfer_;
   }
 
+  public static final int ROUND_RATIO_FIELD_NUMBER = 6;
+  private double roundRatio_ = 0D;
+  /**
+   * <pre>
+   * round_ratio sizes a "roundrect" shape's corner radius, as Pad.round_ratio does (agni 2105).
+   * </pre>
+   *
+   * <code>optional double round_ratio = 6 [json_name = "roundRatio"];</code>
+   * @return Whether the roundRatio field is set.
+   */
+  @java.lang.Override
+  public boolean hasRoundRatio() {
+    return ((bitField0_ & 0x00000008) != 0);
+  }
+  /**
+   * <pre>
+   * round_ratio sizes a "roundrect" shape's corner radius, as Pad.round_ratio does (agni 2105).
+   * </pre>
+   *
+   * <code>optional double round_ratio = 6 [json_name = "roundRatio"];</code>
+   * @return The roundRatio.
+   */
+  @java.lang.Override
+  public double getRoundRatio() {
+    return roundRatio_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -258,6 +285,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000004) != 0)) {
       output.writeMessage(5, getChamfer());
     }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      output.writeDouble(6, roundRatio_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -285,6 +315,10 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000004) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(5, getChamfer());
+    }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeDoubleSize(6, roundRatio_);
     }
     return size;
   }
@@ -329,6 +363,12 @@ private static final long serialVersionUID = 0L;
       if (!getChamfer()
           .equals(other.getChamfer())) return false;
     }
+    if (hasRoundRatio() != other.hasRoundRatio()) return false;
+    if (hasRoundRatio()) {
+      if (java.lang.Double.doubleToLongBits(getRoundRatio())
+          != java.lang.Double.doubleToLongBits(
+              other.getRoundRatio())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -357,6 +397,11 @@ private static final long serialVersionUID = 0L;
     if (hasChamfer()) {
       hash = (37 * hash) + CHAMFER_FIELD_NUMBER;
       hash = (53 * hash) + getChamfer().hashCode();
+    }
+    if (hasRoundRatio()) {
+      hash = (37 * hash) + ROUND_RATIO_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+          java.lang.Double.doubleToLongBits(getRoundRatio()));
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -529,6 +574,7 @@ private static final long serialVersionUID = 0L;
         chamferBuilder_.dispose();
         chamferBuilder_ = null;
       }
+      roundRatio_ = 0D;
       return this;
     }
 
@@ -597,6 +643,10 @@ private static final long serialVersionUID = 0L;
             : chamferBuilder_.build();
         to_bitField0_ |= 0x00000004;
       }
+      if (((from_bitField0_ & 0x00000020) != 0)) {
+        result.roundRatio_ = roundRatio_;
+        to_bitField0_ |= 0x00000008;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -651,6 +701,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasChamfer()) {
         mergeChamfer(other.getChamfer());
+      }
+      if (other.hasRoundRatio()) {
+        setRoundRatio(other.getRoundRatio());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -715,6 +768,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000010;
               break;
             } // case 42
+            case 49: {
+              roundRatio_ = input.readDouble();
+              bitField0_ |= 0x00000020;
+              break;
+            } // case 49
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1429,6 +1487,62 @@ private static final long serialVersionUID = 0L;
         chamfer_ = null;
       }
       return chamferBuilder_;
+    }
+
+    private double roundRatio_ ;
+    /**
+     * <pre>
+     * round_ratio sizes a "roundrect" shape's corner radius, as Pad.round_ratio does (agni 2105).
+     * </pre>
+     *
+     * <code>optional double round_ratio = 6 [json_name = "roundRatio"];</code>
+     * @return Whether the roundRatio field is set.
+     */
+    @java.lang.Override
+    public boolean hasRoundRatio() {
+      return ((bitField0_ & 0x00000020) != 0);
+    }
+    /**
+     * <pre>
+     * round_ratio sizes a "roundrect" shape's corner radius, as Pad.round_ratio does (agni 2105).
+     * </pre>
+     *
+     * <code>optional double round_ratio = 6 [json_name = "roundRatio"];</code>
+     * @return The roundRatio.
+     */
+    @java.lang.Override
+    public double getRoundRatio() {
+      return roundRatio_;
+    }
+    /**
+     * <pre>
+     * round_ratio sizes a "roundrect" shape's corner radius, as Pad.round_ratio does (agni 2105).
+     * </pre>
+     *
+     * <code>optional double round_ratio = 6 [json_name = "roundRatio"];</code>
+     * @param value The roundRatio to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRoundRatio(double value) {
+
+      roundRatio_ = value;
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * round_ratio sizes a "roundrect" shape's corner radius, as Pad.round_ratio does (agni 2105).
+     * </pre>
+     *
+     * <code>optional double round_ratio = 6 [json_name = "roundRatio"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearRoundRatio() {
+      bitField0_ = (bitField0_ & ~0x00000020);
+      roundRatio_ = 0D;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.geom.PadShape)

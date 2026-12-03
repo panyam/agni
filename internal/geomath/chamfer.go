@@ -94,3 +94,21 @@ func SortChamferCorners(set map[string]bool) []string {
 	}
 	return out
 }
+
+// DefaultRoundRatio is a roundrect's corner radius as a fraction of its smaller side when the
+// source states none, as KiCad writes by default.
+const DefaultRoundRatio = 0.25
+
+// RoundRadius is the corner radius a pad shape word draws with, w by h in any unit (agni 2105). A
+// "roundrect" rounds by ratio times its smaller side, or by DefaultRoundRatio when ratio is nil,
+// capped at half that side. Every other shape word has square corners and returns 0.
+func RoundRadius(shape string, w, h float64, ratio *float64) float64 {
+	if shape != "roundrect" {
+		return 0
+	}
+	r := DefaultRoundRatio
+	if ratio != nil {
+		r = *ratio
+	}
+	return math.Min(math.Max(r, 0), 0.5) * math.Min(w, h)
+}

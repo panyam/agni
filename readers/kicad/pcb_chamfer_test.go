@@ -3,6 +3,7 @@ package kicad
 import (
 	"bytes"
 	"math"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -89,4 +90,42 @@ func TestChamferedPadsKeepTheirCorners(t *testing.T) {
 	if front.GetChamfer() != nil {
 		t.Errorf("J3.1's F.Cu land has chamfer %v, want none", front.GetChamfer())
 	}
+}
+
+// A pad keeps its (roundrect_rratio) as round_ratio, 0 included (agni 2105). J1.1 states 0 and
+// draws square corners, J2.3 states 0.25, and J3.1 is a rect that states none. J3.1's In1.Cu land
+// names roundrect with no ratio, so it takes the default too.
+func TestRoundrectPadsKeepTheirRoundRatio(t *testing.T) {
+	const fixture = "board_chamfer.kicad_pcb"
+	g, err := ReadBoardGeometry(bytes.NewReader(readFixture(t, fixture)), fixture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, pl := range g.GetPlacements() {
+		for _, p := range pl.GetPads() {
+			got[pl.GetRefDes()+"."+p.GetNumber()] = ratioString(p.RoundRatio)
+		}
+	}
+	want := map[string]string{"J1.1": "0", "J2.3": "0.25", "J3.1": "unset"}
+	for k, w := range want {
+		if got[k] != w {
+			t.Errorf("%s round_ratio = %s, want %s", k, got[k], w)
+		}
+	}
+	if len(g.GetPadstacks()) == 0 {
+		t.Fatal("read no padstack for J3.1")
+	}
+	for _, l := range g.GetPadstacks()[0].GetLayers() {
+		if l.GetLayer() == "In1.Cu" && l.GetPad().RoundRatio != nil {
+			t.Errorf("J3.1's In1.Cu land round_ratio = %v, want unset", *l.GetPad().RoundRatio)
+		}
+	}
+}
+
+func ratioString(r *float64) string {
+	if r == nil {
+		return "unset"
+	}
+	return strconv.FormatFloat(*r, 'g', -1, 64)
 }

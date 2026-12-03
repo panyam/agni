@@ -311,7 +311,8 @@
                     "F.Mask",
                     "F.Paste"
                   ],
-                  "net": "Net-(D20-A)"
+                  "net": "Net-(D20-A)",
+                  "roundRatio": 0.25
                 },
                 {
                   "number": "2",
@@ -328,7 +329,8 @@
                     "F.Mask",
                     "F.Paste"
                   ],
-                  "net": "/USB Debug, PD/FTDI_3V3"
+                  "net": "/USB Debug, PD/FTDI_3V3",
+                  "roundRatio": 0.25
                 }
               ],
               "prov": {

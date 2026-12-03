@@ -1101,6 +1101,11 @@ pub struct Pad {
     /// the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
     #[prost(message, optional, tag="11")]
     pub chamfer: ::core::option::Option<Chamfer>,
+    /// round_ratio sizes a "roundrect" pad's corner radius as a fraction of its smaller side, as
+    /// KiCad's roundrect_rratio does (agni 2105). It is at most 0.5. Unset means 0.25, the default
+    /// KiCad writes, and 0 means square corners. A shape word other than "roundrect" ignores it.
+    #[prost(double, optional, tag="12")]
+    pub round_ratio: ::core::option::Option<f64>,
 }
 /// Chamfer cuts corners off a rectangular shape at 45 degrees (agni 2095). ratio sizes each cut as a
 /// fraction of the shape's smaller side, as KiCad's chamfer_ratio does. A cut runs
@@ -1180,6 +1185,9 @@ pub struct PadShape {
     /// chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
     #[prost(message, optional, tag="5")]
     pub chamfer: ::core::option::Option<Chamfer>,
+    /// round_ratio sizes a "roundrect" shape's corner radius, as Pad.round_ratio does (agni 2105).
+    #[prost(double, optional, tag="6")]
+    pub round_ratio: ::core::option::Option<f64>,
 }
 /// NetCopper is the copper of one net, with its track segments, vias and filled shapes. They are
 /// grouped so a consumer joins per-net geometry by name. WireGeometry uses the same key on the
@@ -2033,6 +2041,14 @@ pub struct BoardFeature {
     /// is then the slot's width (agni 2068).
     #[prost(message, optional, tag="25")]
     pub drill_slot: ::core::option::Option<DrillSlot>,
+    /// corner_radius is a roundrect pad's corner radius in board units, from its round_ratio, and 0 for
+    /// square corners (agni 2105).
+    #[prost(int64, tag="26")]
+    pub corner_radius: i64,
+    /// outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+    /// its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+    #[prost(message, repeated, tag="27")]
+    pub outline: ::prost::alloc::vec::Vec<Point>,
 }
 /// Nested message and enum types in `BoardFeature`.
 pub mod board_feature {

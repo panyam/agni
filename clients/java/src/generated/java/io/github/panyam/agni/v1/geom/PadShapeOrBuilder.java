@@ -102,4 +102,23 @@ public interface PadShapeOrBuilder extends
    * <code>.agni.v1.geom.Chamfer chamfer = 5 [json_name = "chamfer"];</code>
    */
   io.github.panyam.agni.v1.geom.ChamferOrBuilder getChamferOrBuilder();
+
+  /**
+   * <pre>
+   * round_ratio sizes a "roundrect" shape's corner radius, as Pad.round_ratio does (agni 2105).
+   * </pre>
+   *
+   * <code>optional double round_ratio = 6 [json_name = "roundRatio"];</code>
+   * @return Whether the roundRatio field is set.
+   */
+  boolean hasRoundRatio();
+  /**
+   * <pre>
+   * round_ratio sizes a "roundrect" shape's corner radius, as Pad.round_ratio does (agni 2105).
+   * </pre>
+   *
+   * <code>optional double round_ratio = 6 [json_name = "roundRatio"];</code>
+   * @return The roundRatio.
+   */
+  double getRoundRatio();
 }

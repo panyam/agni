@@ -26,7 +26,8 @@ import (
 // track is kept as an arc, with the file's own mid point (agni 1358). A pad's (drill oval w h) is
 // a slot, its width in drill and its length and angle in drill_slot (agni 2068). A KiCad 9 pad with a
 // (padstack) block gets a padstack entry with its shape on each copper layer (agni 1407). A pad's or
-// padstack layer's (chamfer_ratio) and (chamfer) are its chamfer (agni 2095). The
+// padstack layer's (chamfer_ratio) and (chamfer) are its chamfer (agni 2095), and its
+// (roundrect_rratio) is its round_ratio (agni 2105). The
 // stackup in (setup (stackup ...)) is carried, one row per ply, with the board thickness from
 // (general (thickness ...)) (agni 1592). Outline
 // and silk arcs are approximated as polylines. Coordinates are emitted in nanometers (unit_nm=1),
@@ -654,6 +655,7 @@ func boardPlacement(fp *node, src string, stacks *padstacks) *geom.ComponentPlac
 			g.Drill, g.DrillSlot = drillOf(dr)
 		}
 		g.Chamfer = chamferOf(pad, back)
+		g.RoundRatio = roundRatioOf(pad)
 		if ls := pad.Child("layers"); ls != nil {
 			for i := 1; ls.Arg(i) != nil; i++ {
 				g.Layers = append(g.Layers, atomOf(ls.Arg(i)))
@@ -700,6 +702,20 @@ func chamferOf(n *node, back bool) *geom.Chamfer {
 		return geomath.MirrorChamfer(ch)
 	}
 	return ch
+}
+
+// roundRatioOf reads a pad's or padstack layer's (roundrect_rratio r), or nil when it states none
+// (agni 2105). A ratio of 0 is kept, since it draws square corners where nil draws the default.
+func roundRatioOf(n *node) *float64 {
+	r := n.Child("roundrect_rratio")
+	if r == nil {
+		return nil
+	}
+	v, err := strconv.ParseFloat(atomOf(r.Arg(1)), 64)
+	if err != nil {
+		return nil
+	}
+	return &v
 }
 
 // onCopper reports whether a pad's layer list names a copper layer. KiCad names every copper layer
@@ -874,7 +890,7 @@ func newPadstacks(g *geom.BoardGeometry) *padstacks {
 // every layer's until the block names another. A layer that names its shape cuts only the corners
 // it names itself. back is whether the pad's footprint is on the back, as chamferOf takes it.
 func (ps *padstacks) entry(pad *geom.Pad, block *node, back bool) string {
-	own := &geom.PadShape{Shape: pad.Shape, Size: pad.Size, Chamfer: pad.Chamfer}
+	own := &geom.PadShape{Shape: pad.Shape, Size: pad.Size, Chamfer: pad.Chamfer, RoundRatio: pad.RoundRatio}
 	lands := map[string]*geom.PadShape{}
 	for _, l := range ps.copper {
 		lands[l] = own
@@ -884,10 +900,11 @@ func (ps *padstacks) entry(pad *geom.Pad, block *node, back bool) string {
 		mode = atomOf(m.Arg(1))
 	}
 	for _, ly := range block.Children("layer") {
-		land := &geom.PadShape{Shape: own.Shape, Size: own.Size, Chamfer: own.Chamfer}
+		land := &geom.PadShape{Shape: own.Shape, Size: own.Size, Chamfer: own.Chamfer, RoundRatio: own.RoundRatio}
 		if sh := ly.Child("shape"); sh != nil {
 			land.Shape = atomOf(sh.Arg(1))
 			land.Chamfer = chamferOf(ly, back)
+			land.RoundRatio = roundRatioOf(ly)
 		}
 		if sz := ly.Child("size"); sz != nil {
 			land.Size = &geom.Point{X: mmToNm(atomOf(sz.Arg(1))), Y: mmToNm(atomOf(sz.Arg(2)))}

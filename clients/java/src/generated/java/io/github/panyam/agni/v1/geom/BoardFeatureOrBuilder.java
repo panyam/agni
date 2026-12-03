@@ -343,4 +343,64 @@ public interface BoardFeatureOrBuilder extends
    * <code>.agni.v1.geom.DrillSlot drill_slot = 25 [json_name = "drillSlot"];</code>
    */
   io.github.panyam.agni.v1.geom.DrillSlotOrBuilder getDrillSlotOrBuilder();
+
+  /**
+   * <pre>
+   * corner_radius is a roundrect pad's corner radius in board units, from its round_ratio, and 0 for
+   * square corners (agni 2105).
+   * </pre>
+   *
+   * <code>int64 corner_radius = 26 [json_name = "cornerRadius"];</code>
+   * @return The cornerRadius.
+   */
+  long getCornerRadius();
+
+  /**
+   * <pre>
+   * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+   * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.geom.Point> 
+      getOutlineList();
+  /**
+   * <pre>
+   * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+   * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+   */
+  io.github.panyam.agni.v1.geom.Point getOutline(int index);
+  /**
+   * <pre>
+   * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+   * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+   */
+  int getOutlineCount();
+  /**
+   * <pre>
+   * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+   * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.geom.PointOrBuilder> 
+      getOutlineOrBuilderList();
+  /**
+   * <pre>
+   * outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
+   * its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Point outline = 27 [json_name = "outline"];</code>
+   */
+  io.github.panyam.agni.v1.geom.PointOrBuilder getOutlineOrBuilder(
+      int index);
 }

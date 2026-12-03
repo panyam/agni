@@ -1168,7 +1168,11 @@ type Pad struct {
 	DrillSlot *DrillSlot `protobuf:"bytes,10,opt,name=drill_slot,json=drillSlot,proto3" json:"drill_slot,omitempty"`
 	// chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
 	// the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
-	Chamfer       *Chamfer `protobuf:"bytes,11,opt,name=chamfer,proto3" json:"chamfer,omitempty"`
+	Chamfer *Chamfer `protobuf:"bytes,11,opt,name=chamfer,proto3" json:"chamfer,omitempty"`
+	// round_ratio sizes a "roundrect" pad's corner radius as a fraction of its smaller side, as
+	// KiCad's roundrect_rratio does (agni 2105). It is at most 0.5. Unset means 0.25, the default
+	// KiCad writes, and 0 means square corners. A shape word other than "roundrect" ignores it.
+	RoundRatio    *float64 `protobuf:"fixed64,12,opt,name=round_ratio,json=roundRatio,proto3,oneof" json:"round_ratio,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1278,6 +1282,13 @@ func (x *Pad) GetChamfer() *Chamfer {
 		return x.Chamfer
 	}
 	return nil
+}
+
+func (x *Pad) GetRoundRatio() float64 {
+	if x != nil && x.RoundRatio != nil {
+		return *x.RoundRatio
+	}
+	return 0
 }
 
 // Chamfer cuts corners off a rectangular shape at 45 degrees (agni 2095). ratio sizes each cut as a
@@ -1550,7 +1561,9 @@ type PadShape struct {
 	Offset  *Point                 `protobuf:"bytes,3,opt,name=offset,proto3" json:"offset,omitempty"`
 	Outline []*Point               `protobuf:"bytes,4,rep,name=outline,proto3" json:"outline,omitempty"`
 	// chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
-	Chamfer       *Chamfer `protobuf:"bytes,5,opt,name=chamfer,proto3" json:"chamfer,omitempty"`
+	Chamfer *Chamfer `protobuf:"bytes,5,opt,name=chamfer,proto3" json:"chamfer,omitempty"`
+	// round_ratio sizes a "roundrect" shape's corner radius, as Pad.round_ratio does (agni 2105).
+	RoundRatio    *float64 `protobuf:"fixed64,6,opt,name=round_ratio,json=roundRatio,proto3,oneof" json:"round_ratio,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1618,6 +1631,13 @@ func (x *PadShape) GetChamfer() *Chamfer {
 		return x.Chamfer
 	}
 	return nil
+}
+
+func (x *PadShape) GetRoundRatio() float64 {
+	if x != nil && x.RoundRatio != nil {
+		return *x.RoundRatio
+	}
+	return 0
 }
 
 // NetCopper is the copper of one net, with its track segments, vias and filled shapes. They are
@@ -2102,7 +2122,7 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\bMeshPart\x12\x1c\n" +
 	"\tpositions\x18\x01 \x03(\x02R\tpositions\x12\x18\n" +
 	"\aindices\x18\x02 \x03(\rR\aindices\x12\x12\n" +
-	"\x04rgba\x18\x03 \x01(\aR\x04rgba\"\xe9\x02\n" +
+	"\x04rgba\x18\x03 \x01(\aR\x04rgba\"\x9f\x03\n" +
 	"\x03Pad\x12\x16\n" +
 	"\x06number\x18\x01 \x01(\tR\x06number\x12#\n" +
 	"\x02at\x18\x02 \x01(\v2\x13.agni.v1.geom.PointR\x02at\x12!\n" +
@@ -2116,7 +2136,10 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\n" +
 	"drill_slot\x18\n" +
 	" \x01(\v2\x17.agni.v1.geom.DrillSlotR\tdrillSlot\x12/\n" +
-	"\achamfer\x18\v \x01(\v2\x15.agni.v1.geom.ChamferR\achamfer\"9\n" +
+	"\achamfer\x18\v \x01(\v2\x15.agni.v1.geom.ChamferR\achamfer\x12$\n" +
+	"\vround_ratio\x18\f \x01(\x01H\x00R\n" +
+	"roundRatio\x88\x01\x01B\x0e\n" +
+	"\f_round_ratio\"9\n" +
 	"\aChamfer\x12\x14\n" +
 	"\x05ratio\x18\x01 \x01(\x01R\x05ratio\x12\x18\n" +
 	"\acorners\x18\x02 \x03(\tR\acorners\"F\n" +
@@ -2131,13 +2154,16 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\x05layer\x18\x01 \x01(\tR\x05layer\x12(\n" +
 	"\x03pad\x18\x02 \x01(\v2\x16.agni.v1.geom.PadShapeR\x03pad\x120\n" +
 	"\athermal\x18\x03 \x01(\v2\x16.agni.v1.geom.PadShapeR\athermal\x120\n" +
-	"\aantipad\x18\x04 \x01(\v2\x16.agni.v1.geom.PadShapeR\aantipad\"\xd6\x01\n" +
+	"\aantipad\x18\x04 \x01(\v2\x16.agni.v1.geom.PadShapeR\aantipad\"\x8c\x02\n" +
 	"\bPadShape\x12\x14\n" +
 	"\x05shape\x18\x01 \x01(\tR\x05shape\x12'\n" +
 	"\x04size\x18\x02 \x01(\v2\x13.agni.v1.geom.PointR\x04size\x12+\n" +
 	"\x06offset\x18\x03 \x01(\v2\x13.agni.v1.geom.PointR\x06offset\x12-\n" +
 	"\aoutline\x18\x04 \x03(\v2\x13.agni.v1.geom.PointR\aoutline\x12/\n" +
-	"\achamfer\x18\x05 \x01(\v2\x15.agni.v1.geom.ChamferR\achamfer\"\xaf\x01\n" +
+	"\achamfer\x18\x05 \x01(\v2\x15.agni.v1.geom.ChamferR\achamfer\x12$\n" +
+	"\vround_ratio\x18\x06 \x01(\x01H\x00R\n" +
+	"roundRatio\x88\x01\x01B\x0e\n" +
+	"\f_round_ratio\"\xaf\x01\n" +
 	"\tNetCopper\x12\x10\n" +
 	"\x03net\x18\x01 \x01(\tR\x03net\x126\n" +
 	"\bsegments\x18\x02 \x03(\v2\x1a.agni.v1.geom.TrackSegmentR\bsegments\x12%\n" +
@@ -2272,6 +2298,8 @@ func file_agni_v1_geom_geom_board_proto_init() {
 	file_agni_v1_geom_geom_board_proto_msgTypes[4].OneofWrappers = []any{}
 	file_agni_v1_geom_geom_board_proto_msgTypes[5].OneofWrappers = []any{}
 	file_agni_v1_geom_geom_board_proto_msgTypes[9].OneofWrappers = []any{}
+	file_agni_v1_geom_geom_board_proto_msgTypes[13].OneofWrappers = []any{}
+	file_agni_v1_geom_geom_board_proto_msgTypes[18].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
