@@ -579,14 +579,16 @@ func drawPadWith(c *svg.Canvas, pl *geom.ComponentPlacement, pad *geom.Pad, fr s
 		}
 	}
 	wx, wy := padWorld(pl, pad)
-	drawShapeAt(c, wx, wy, pad.GetShape(), pad.GetSize(), geomath.PadAngle(pl, pad), fr, attrs...)
+	drawShapeAt(c, wx, wy, padLand(pad), geomath.PadAngle(pl, pad), fr, attrs...)
 }
 
-// drawShapeAt draws a pad shape centred on a board point, turned deg degrees CCW on the board.
+// drawShapeAt draws a pad shape centred on a board point, turned deg degrees CCW on the board. Only
+// the shape's word, size and round_ratio count here; the caller places its offset.
 // A pad's geometry, its turn's centre included, is written to a thousandth of a pixel, so the
 // measuring tool snaps to its centre to the micrometre (agni issue 133). A half turn about a centre
 // written apart from the pad's own would move the pad by twice the difference.
-func drawShapeAt(c *svg.Canvas, wx, wy int64, shape string, size *geom.Point, deg float64, fr sheetFrame, attrs ...svg.Attr) {
+func drawShapeAt(c *svg.Canvas, wx, wy int64, sh *geom.PadShape, deg float64, fr sheetFrame, attrs ...svg.Attr) {
+	shape, size := sh.GetShape(), sh.GetSize()
 	cx, cy := fr.tx(wx), fr.ty(wy)
 	w := math.Max(float64(size.GetX())*fr.scale, strokePx)
 	h := math.Max(float64(size.GetY())*fr.scale, strokePx)
@@ -604,7 +606,9 @@ func drawShapeAt(c *svg.Canvas, wx, wy int64, shape string, size *geom.Point, de
 		attrs = append(attrs, svg.F("rx", math.Min(w, h)/2))
 		c.El("rect", append([]svg.Attr{svg.F3("x", cx-w/2), svg.F3("y", cy-h/2), svg.F3("width", w), svg.F3("height", h)}, attrs...)...)
 	case "roundrect":
-		attrs = append(attrs, svg.F("rx", math.Min(w, h)*0.25))
+		if r := geomath.RoundRadius(shape, w, h, sh.RoundRatio); r > 0 {
+			attrs = append(attrs, svg.F("rx", r))
+		}
 		c.El("rect", append([]svg.Attr{svg.F3("x", cx-w/2), svg.F3("y", cy-h/2), svg.F3("width", w), svg.F3("height", h)}, attrs...)...)
 	default: // "rect" and anything unknown
 		c.El("rect", append([]svg.Attr{svg.F3("x", cx-w/2), svg.F3("y", cy-h/2), svg.F3("width", w), svg.F3("height", h)}, attrs...)...)

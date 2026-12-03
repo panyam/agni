@@ -113,3 +113,43 @@ func TestAChamferedPadstackLandPacksWithItsCornerCut(t *testing.T) {
 		}
 	}
 }
+
+// A roundrect draws its corners at its round_ratio (agni 2105). Unset is a quarter of the smaller
+// side, and 0 is a square corner. A 2 mm pad at the default rounds by 0.5 mm, so the SVG rect
+// carries an rx. At 0 it carries none. A chamfered pad at 0 keeps its uncut corner square, so
+// J2.3's polygon has six points for its three cuts and one for its square corner.
+func TestARoundrectDrawsItsRoundRatio(t *testing.T) {
+	const mm = 1_000_000
+	zero := 0.0
+	// The 2 mm pad on this 10 mm board is the only rect 320 pixels wide.
+	rx := regexp.MustCompile(`<rect[^>]*width="320.000"[^>]*>`)
+	for _, c := range []struct {
+		ratio  *float64
+		wantRx bool
+	}{{nil, true}, {&zero, false}} {
+		b := &geom.BoardGeometry{
+			UnitNm:  1,
+			Outline: &geom.BoardOutline{Paths: []*geom.Polyline{{Points: []*geom.Point{{}, {X: 10 * mm}, {X: 10 * mm, Y: 10 * mm}, {Y: 10 * mm}, {}}}}},
+			Placements: []*geom.ComponentPlacement{{RefDes: "R1", At: &geom.Point{X: 5 * mm, Y: 5 * mm}, Layer: "F.Cu",
+				Pads: []*geom.Pad{{Number: "1", At: &geom.Point{}, Shape: "roundrect", Size: &geom.Point{X: 2 * mm, Y: 2 * mm}, Layers: []string{"F.Cu"}, Net: "N", RoundRatio: c.ratio}}}},
+		}
+		svg := BoardSVG(b)
+		m := rx.FindString(svg)
+		if m == "" {
+			t.Fatalf("ratio %v: no pad rect in the SVG", c.ratio)
+		}
+		if got := strings.Contains(m, ` rx="`); got != c.wantRx {
+			t.Errorf("ratio %v: pad rect %s has rx = %v, want %v", c.ratio, m, got, c.wantRx)
+		}
+	}
+
+	b := chamferBoard()
+	b.Placements[1].Pads[0].RoundRatio = &zero
+	got := map[string]int{}
+	for _, m := range sidePolygon.FindAllStringSubmatch(BoardSVG(b), -1) {
+		got[m[1]] = len(strings.Fields(m[2]))
+	}
+	if got["back"] != 7 {
+		t.Errorf("J2.3 at round_ratio 0 draws a polygon of %d points, want 7", got["back"])
+	}
+}

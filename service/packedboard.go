@@ -30,8 +30,9 @@ import (
 // reads apart from what the schematic adds to the stack (agni issue 2051). Version 15 carries each
 // stack drill's slot and cuts a large slot from the stack's outline as a stadium (agni issue 2084).
 // Version 16 adds a board's assembly, drill drawing and document rows, hidden by default (agni issue
-// 2079). Version 17 draws a chamfered pad with its corners cut (agni issue 2095).
-const packedBoardVersion = "17"
+// 2079). Version 17 draws a chamfered pad with its corners cut (agni issue 2095). Version 18 rounds a
+// chamfered roundrect's other corners by its round_ratio (agni issue 2105).
+const packedBoardVersion = "18"
 
 var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.GetSheetResponse{} }}
 

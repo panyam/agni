@@ -262,6 +262,10 @@ message Pad {
   // chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
   // the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
   Chamfer chamfer = 11;
+  // round_ratio sizes a "roundrect" pad's corner radius as a fraction of its smaller side, as
+  // KiCad's roundrect_rratio does (agni 2105). It is at most 0.5. Unset means 0.25, the default
+  // KiCad writes, and 0 means square corners. A shape word other than "roundrect" ignores it.
+  optional double round_ratio = 12;
 }
 
 // Chamfer cuts corners off a rectangular shape at 45 degrees (agni 2095). ratio sizes each cut as a
@@ -325,6 +329,8 @@ message PadShape {
   repeated Point outline = 4;
   // chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
   Chamfer chamfer = 5;
+  // round_ratio sizes a "roundrect" shape's corner radius, as Pad.round_ratio does (agni 2105).
+  optional double round_ratio = 6;
 }
 
 // NetCopper is the copper of one net, with its track segments, vias and filled shapes. They are

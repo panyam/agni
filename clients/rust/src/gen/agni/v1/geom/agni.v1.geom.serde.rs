@@ -7920,6 +7920,9 @@ impl serde::Serialize for Pad {
         if self.chamfer.is_some() {
             len += 1;
         }
+        if self.round_ratio.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.Pad", len)?;
         if !self.number.is_empty() {
             struct_ser.serialize_field("number", &self.number)?;
@@ -7956,6 +7959,9 @@ impl serde::Serialize for Pad {
         if let Some(v) = self.chamfer.as_ref() {
             struct_ser.serialize_field("chamfer", v)?;
         }
+        if let Some(v) = self.round_ratio.as_ref() {
+            struct_ser.serialize_field("roundRatio", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -7979,6 +7985,8 @@ impl<'de> serde::Deserialize<'de> for Pad {
             "drill_slot",
             "drillSlot",
             "chamfer",
+            "round_ratio",
+            "roundRatio",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -7994,6 +8002,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
             Padstack,
             DrillSlot,
             Chamfer,
+            RoundRatio,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -8026,6 +8035,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
                             "padstack" => Ok(GeneratedField::Padstack),
                             "drillSlot" | "drill_slot" => Ok(GeneratedField::DrillSlot),
                             "chamfer" => Ok(GeneratedField::Chamfer),
+                            "roundRatio" | "round_ratio" => Ok(GeneratedField::RoundRatio),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -8056,6 +8066,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
                 let mut padstack__ = None;
                 let mut drill_slot__ = None;
                 let mut chamfer__ = None;
+                let mut round_ratio__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Number => {
@@ -8128,6 +8139,14 @@ impl<'de> serde::Deserialize<'de> for Pad {
                             }
                             chamfer__ = map_.next_value()?;
                         }
+                        GeneratedField::RoundRatio => {
+                            if round_ratio__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("roundRatio"));
+                            }
+                            round_ratio__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
                     }
                 }
                 Ok(Pad {
@@ -8142,6 +8161,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
                     padstack: padstack__.unwrap_or_default(),
                     drill_slot: drill_slot__,
                     chamfer: chamfer__,
+                    round_ratio: round_ratio__,
                 })
             }
         }
@@ -8171,6 +8191,9 @@ impl serde::Serialize for PadShape {
         if self.chamfer.is_some() {
             len += 1;
         }
+        if self.round_ratio.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.PadShape", len)?;
         if !self.shape.is_empty() {
             struct_ser.serialize_field("shape", &self.shape)?;
@@ -8187,6 +8210,9 @@ impl serde::Serialize for PadShape {
         if let Some(v) = self.chamfer.as_ref() {
             struct_ser.serialize_field("chamfer", v)?;
         }
+        if let Some(v) = self.round_ratio.as_ref() {
+            struct_ser.serialize_field("roundRatio", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -8202,6 +8228,8 @@ impl<'de> serde::Deserialize<'de> for PadShape {
             "offset",
             "outline",
             "chamfer",
+            "round_ratio",
+            "roundRatio",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -8211,6 +8239,7 @@ impl<'de> serde::Deserialize<'de> for PadShape {
             Offset,
             Outline,
             Chamfer,
+            RoundRatio,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -8237,6 +8266,7 @@ impl<'de> serde::Deserialize<'de> for PadShape {
                             "offset" => Ok(GeneratedField::Offset),
                             "outline" => Ok(GeneratedField::Outline),
                             "chamfer" => Ok(GeneratedField::Chamfer),
+                            "roundRatio" | "round_ratio" => Ok(GeneratedField::RoundRatio),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -8261,6 +8291,7 @@ impl<'de> serde::Deserialize<'de> for PadShape {
                 let mut offset__ = None;
                 let mut outline__ = None;
                 let mut chamfer__ = None;
+                let mut round_ratio__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Shape => {
@@ -8293,6 +8324,14 @@ impl<'de> serde::Deserialize<'de> for PadShape {
                             }
                             chamfer__ = map_.next_value()?;
                         }
+                        GeneratedField::RoundRatio => {
+                            if round_ratio__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("roundRatio"));
+                            }
+                            round_ratio__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
                     }
                 }
                 Ok(PadShape {
@@ -8301,6 +8340,7 @@ impl<'de> serde::Deserialize<'de> for PadShape {
                     offset: offset__,
                     outline: outline__.unwrap_or_default(),
                     chamfer: chamfer__,
+                    round_ratio: round_ratio__,
                 })
             }
         }
