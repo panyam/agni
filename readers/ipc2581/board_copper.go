@@ -30,6 +30,7 @@ type setEl struct {
 	FeatPads []cPadEl    `xml:"Features>Pad"`
 	Pads     []cPadEl    `xml:"Pad"`
 	Holes    []holeEl    `xml:"Hole"`
+	Slots    []slotEl    `xml:"SlotCavity"`
 	Fills    []contourEl `xml:"Features>Contour"` // copper plane/pour: a filled region, authored outline (C6)
 }
 
@@ -68,6 +69,67 @@ type holeEl struct {
 	PlatingStatus string `xml:"platingStatus,attr"`
 	X             string `xml:"x,attr"`
 	Y             string `xml:"y,attr"`
+}
+
+// slotEl is a revision C SlotCavity, a hole milled as a slot (agni 2084). Its shape is an Oval,
+// inline or by a dictionary reference, centred on its Location and turned by its Xform. The Oval's
+// width runs along x before the turn. Revision B's SlotCavity draws its edge in Line, Arc and
+// Outline elements, with no Location, and reads here as no hole.
+type slotEl struct {
+	PlatingStatus string    `xml:"platingStatus,attr"`
+	Location      ptEl      `xml:"Location"`
+	Xform         xformEl   `xml:"Xform"`
+	Oval          *rectEl   `xml:"Oval"`
+	PrimRef       primRefEl `xml:"StandardPrimitiveRef"`
+}
+
+// drillHit is a drilled Hole or a SlotCavity, at its place on the board. drill is a round hole's
+// diameter or a slot's width. A slot has a length, and its axis turns slotDeg on the board, CCW.
+type drillHit struct {
+	at      *geom.Point
+	plating string
+	drill   int64
+	slotLen int64
+	slotDeg float64
+}
+
+// drills lists a Set's Holes and then its SlotCavities. A SlotCavity whose shape is not an Oval is
+// left out, as is an Oval with no extent.
+func (s setEl) drills(nmPerUnit float64, prims map[string]primShape) []drillHit {
+	var out []drillHit
+	for _, h := range s.Holes {
+		out = append(out, drillHit{at: ptNm(ptEl{X: h.X, Y: h.Y}, nmPerUnit), plating: h.PlatingStatus, drill: lenNm(h.Diameter, nmPerUnit)})
+	}
+	for _, sl := range s.Slots {
+		var w, h int64
+		switch p, ok := prims[sl.PrimRef.ID]; {
+		case sl.Oval != nil:
+			w, h = lenNm(sl.Oval.Width, nmPerUnit), lenNm(sl.Oval.Height, nmPerUnit)
+		case ok && p.shape == "oval":
+			w, h = p.sizeX, p.sizeY
+		}
+		if w <= 0 || h <= 0 {
+			continue
+		}
+		d := drillHit{at: ptNm(sl.Location, nmPerUnit), plating: sl.PlatingStatus, drill: w}
+		switch deg := degrees(sl.Xform.Rotation); {
+		case w > h:
+			d.drill, d.slotLen, d.slotDeg = h, w, geomath.NormDeg(deg)
+		case h > w:
+			d.slotLen, d.slotDeg = h, geomath.NormDeg(deg+90)
+		}
+		out = append(out, d)
+	}
+	return out
+}
+
+// slot returns a new DrillSlot for a slotted hit, turned deg degrees on the board, or nil for a
+// round hole.
+func (d drillHit) slot() *geom.DrillSlot {
+	if d.slotLen == 0 {
+		return nil
+	}
+	return &geom.DrillSlot{Length: d.slotLen, RotationDeg: d.slotDeg}
 }
 
 // dictLineDesc is a line-descriptor dictionary of trace widths. A track's LineDescRef references
@@ -183,11 +245,11 @@ func (f *ipcGeomFile) copperNets(nmPerUnit float64, prims map[string]primShape, 
 					}
 				}
 			}
-			for _, h := range s.Holes {
-				if !isVia(h.PlatingStatus) {
+			for _, h := range s.drills(nmPerUnit, prims) {
+				if !isVia(h.plating) {
 					continue
 				}
-				at := ptNm(ptEl{X: h.X, Y: h.Y}, nmPerUnit)
+				at := h.at
 				// Allegro writes each drill hit in a Set of its own with no net, so a via takes the
 				// net of the land drawn at its position (agni 1383).
 				net := s.Net
@@ -197,12 +259,12 @@ func (f *ipcGeomFile) copperNets(nmPerUnit float64, prims map[string]primShape, 
 				if net == "" {
 					continue
 				}
-				drill := lenNm(h.Diameter, nmPerUnit)
+				drill := h.drill
 				size := padSize[padKey(net, at)]
 				if size == 0 {
 					size = drill // no co-located pad: annular reads as zero ring, still a placed via
 				}
-				via := &geom.Via{At: at, Size: size, Drill: drill, Padstack: stacks.via[padKey(net, at)]}
+				via := &geom.Via{At: at, Size: size, Drill: drill, DrillSlot: h.slot(), Padstack: stacks.via[padKey(net, at)]}
 				if sp, ok := spans[lf.LayerRef]; ok {
 					via.LayerFrom, via.LayerTo = names.of(sp[0]), names.of(sp[1])
 				}
@@ -339,32 +401,32 @@ func (f *ipcGeomFile) pinNets() map[[2]string]string {
 	return m
 }
 
-// pinHoles indexes each plated or unplated hole's diameter by its position to the micrometre, so a
+// pinHoles indexes each plated or unplated hole or slot by its position to the micrometre, so a
 // pad finds its drill at the point it composes to. A mechanical pin has no copper land, so its
 // position is the only key it shares with its hole.
-func (f *ipcGeomFile) pinHoles(nmPerUnit float64) map[[2]int64]int64 {
-	m := map[[2]int64]int64{}
+func (f *ipcGeomFile) pinHoles(nmPerUnit float64, prims map[string]primShape) map[[2]int64]drillHit {
+	m := map[[2]int64]drillHit{}
 	for _, lf := range f.Features {
 		for _, s := range lf.Sets {
-			for _, h := range s.Holes {
-				if isVia(h.PlatingStatus) {
+			for _, h := range s.drills(nmPerUnit, prims) {
+				if isVia(h.plating) {
 					continue
 				}
-				m[umKey(ptNm(ptEl{X: h.X, Y: h.Y}, nmPerUnit))] = lenNm(h.Diameter, nmPerUnit)
+				m[umKey(h.at)] = h
 			}
 		}
 	}
 	return m
 }
 
-// unplatedHoles marks each unplated hole's position to the micrometre.
-func (f *ipcGeomFile) unplatedHoles(nmPerUnit float64) map[[2]int64]bool {
+// unplatedHoles marks each unplated hole's or slot's position to the micrometre.
+func (f *ipcGeomFile) unplatedHoles(nmPerUnit float64, prims map[string]primShape) map[[2]int64]bool {
 	m := map[[2]int64]bool{}
 	for _, lf := range f.Features {
 		for _, s := range lf.Sets {
-			for _, h := range s.Holes {
-				if h.PlatingStatus == "NONPLATED" {
-					m[umKey(ptNm(ptEl{X: h.X, Y: h.Y}, nmPerUnit))] = true
+			for _, h := range s.drills(nmPerUnit, prims) {
+				if h.plating == "NONPLATED" {
+					m[umKey(h.at)] = true
 				}
 			}
 		}

@@ -25,7 +25,11 @@ import (
 // and each records its layer span. Each pin's and via's lands on every copper layer are gathered
 // into padstacks by the padstack each land names (agni 1356). A land keeps its offset from the pin,
 // which the package pin's primitive carries in its Xform, and a contour primitive keeps its outline
-// (agni 1407). A PadStackDef is not read, since the
+// (agni 1407). A revision C SlotCavity whose shape is an Oval, inline or from the dictionary, is a
+// slotted hole. Its pad's or via's drill is the Oval's narrow side, and its DrillSlot the long side
+// at the Xform's angle (agni 2084, held to KiCad 10's export). A SlotCavity of any other shape, and
+// an Xform's mirror on one, are not read. Revision B's SlotCavity has no Location and draws its edge
+// in Line, Arc and Outline elements, and is not read. A PadStackDef is not read, since the
 // export that names padstacks on its lands defines none. It emits silkscreen/fab body graphics,
 // composing a package's Marking/Outline/AssemblyDrawing per placement. It emits copper plane and
 // pour fills as copper shapes on their net, each cutout a hole (WS1-031, agni 1357). IPC-2581
@@ -398,7 +402,7 @@ func (f *ipcGeomFile) packageHeights(nmPerUnit float64) map[string]int64 {
 // output.
 func (f *ipcGeomFile) placements(src string, nmPerUnit float64, prims map[string]primShape, pkgPins map[string][]gPinEl, stacks *padstackIndex) []*geom.ComponentPlacement {
 	var out []*geom.ComponentPlacement
-	nets, holes, unplated := f.pinNets(), f.pinHoles(nmPerUnit), f.unplatedHoles(nmPerUnit)
+	nets, holes, unplated := f.pinNets(), f.pinHoles(nmPerUnit, prims), f.unplatedHoles(nmPerUnit, prims)
 	// A file that names its pins on copper lands says which pins are lands (agni 1679). The
 	// hand-written fixtures name none, and keep every pin.
 	landsNamed := len(nets) > 0
@@ -439,14 +443,22 @@ func (f *ipcGeomFile) placements(src string, nmPerUnit float64, prims map[string
 					continue
 				}
 			}
+			drill := holes[hole]
+			slot := drill.slot()
+			if slot != nil {
+				// The SlotCavity turns on the board, and a pad's slot turns in the pad's frame. This
+				// reader writes no pad angle, so the pad's frame is its placement's.
+				slot.RotationDeg = geomath.PadLocalAngle(pl, slot.RotationDeg)
+			}
 			pl.Pads = append(pl.Pads, &geom.Pad{
-				Net:    nets[[2]string{c.RefDes, pin.Number}],
-				Drill:  holes[hole],
-				Number: number,
-				At:     at,
-				Size:   &geom.Point{X: p.sizeX, Y: p.sizeY},
-				Shape:  p.shape,
-				Layers: []string{side},
+				Net:       nets[[2]string{c.RefDes, pin.Number}],
+				Drill:     drill.drill,
+				DrillSlot: slot,
+				Number:    number,
+				At:        at,
+				Size:      &geom.Point{X: p.sizeX, Y: p.sizeY},
+				Shape:     p.shape,
+				Layers:    []string{side},
 				// The padstack the pin's lands name, when the file names one (agni 1356).
 				Padstack: stacks.pin[[2]string{c.RefDes, pin.Number}],
 			})
