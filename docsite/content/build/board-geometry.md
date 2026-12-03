@@ -116,7 +116,9 @@ simplifies the largest meshes first, and then leaves out the smallest parts' mes
 as blocks of their `height`. The first page lists both.
 
 Text and graphics are already in board coordinates. `BoardText` and `BoardGraphic` carry the
-`ref_des` of the part that owns them, or "" for free artwork. The board edge is `outline`, as the
+`ref_des` of the part that owns them, or "" for free artwork. A graphic whose shape sets a fill is
+a filled polygon. Its `holes` are rings inside it with no ink, such as the voids in a logo, so fill
+the outline less its holes, even-odd (agni 2105). The board edge is `outline`, as the
 file draws it, which is often separate lines and arcs that a GUI stitches into a polygon.
 
 ## Copper

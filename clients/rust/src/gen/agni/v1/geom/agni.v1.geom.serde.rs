@@ -1884,6 +1884,9 @@ impl serde::Serialize for BoardGraphic {
         if self.width != 0 {
             len += 1;
         }
+        if !self.holes.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.BoardGraphic", len)?;
         if let Some(v) = self.shape.as_ref() {
             struct_ser.serialize_field("shape", v)?;
@@ -1898,6 +1901,9 @@ impl serde::Serialize for BoardGraphic {
             #[allow(clippy::needless_borrow)]
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("width", ToString::to_string(&self.width).as_str())?;
+        }
+        if !self.holes.is_empty() {
+            struct_ser.serialize_field("holes", &self.holes)?;
         }
         struct_ser.end()
     }
@@ -1914,6 +1920,7 @@ impl<'de> serde::Deserialize<'de> for BoardGraphic {
             "ref_des",
             "refDes",
             "width",
+            "holes",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1922,6 +1929,7 @@ impl<'de> serde::Deserialize<'de> for BoardGraphic {
             Layer,
             RefDes,
             Width,
+            Holes,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -1947,6 +1955,7 @@ impl<'de> serde::Deserialize<'de> for BoardGraphic {
                             "layer" => Ok(GeneratedField::Layer),
                             "refDes" | "ref_des" => Ok(GeneratedField::RefDes),
                             "width" => Ok(GeneratedField::Width),
+                            "holes" => Ok(GeneratedField::Holes),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -1970,6 +1979,7 @@ impl<'de> serde::Deserialize<'de> for BoardGraphic {
                 let mut layer__ = None;
                 let mut ref_des__ = None;
                 let mut width__ = None;
+                let mut holes__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Shape => {
@@ -1998,6 +2008,12 @@ impl<'de> serde::Deserialize<'de> for BoardGraphic {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::Holes => {
+                            if holes__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("holes"));
+                            }
+                            holes__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(BoardGraphic {
@@ -2005,6 +2021,7 @@ impl<'de> serde::Deserialize<'de> for BoardGraphic {
                     layer: layer__.unwrap_or_default(),
                     ref_des: ref_des__.unwrap_or_default(),
                     width: width__.unwrap_or_default(),
+                    holes: holes__.unwrap_or_default(),
                 })
             }
         }

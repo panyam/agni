@@ -165,8 +165,9 @@ func TestAltiumMechanicalLayersAreDocumentRows(t *testing.T) {
 // TestAllegroBoardSilkscreenMatchesTheExtract holds the BeagleBone AI's board geometry silkscreen to
 // the extract Allegro wrote from it (agni issue 2093). Each line the extract lists on SILKSCREEN_TOP
 // or SILKSCREEN_BOTTOM is a graphic on F.SilkS or B.SilkS with the same ends, and each text is a
-// text there with the same string at the same place. The bottom's 404 lines are the edges of a filled logo, three
-// shapes and four voids, which the reader draws as their edges.
+// text there with the same string at the same place. The bottom's 404 lines are the edges of a filled logo,
+// three shapes and four voids, which the reader keeps as three filled graphics with four holes (agni
+// issue 2105). A filled graphic's rings count here as their edges.
 func TestAllegroBoardSilkscreenMatchesTheExtract(t *testing.T) {
 	_, g, x := readAllegroSample(t)
 	// um rounds a coordinate to a micrometre, so a file unit and an extract mil agree.
@@ -179,17 +180,41 @@ func TestAllegroBoardSilkscreenMatchesTheExtract(t *testing.T) {
 		return [4]int64{a[0], a[1], b[0], b[1]}
 	}
 	for _, c := range []struct {
-		layer, sub   string
-		lines, texts int
+		layer, sub                  string
+		lines, texts, filled, holes int
 	}{
-		{"F.SilkS", "BOARD GEOMETRY/SILKSCREEN_TOP", 390, 26},
-		{"B.SilkS", "BOARD GEOMETRY/SILKSCREEN_BOTTOM", 404, 9},
+		{"F.SilkS", "BOARD GEOMETRY/SILKSCREEN_TOP", 390, 26, 0, 0},
+		{"B.SilkS", "BOARD GEOMETRY/SILKSCREEN_BOTTOM", 404, 9, 3, 4},
 	} {
 		segs := map[[4]int64]int{}
-		for _, gr := range g.GetGraphics() {
-			if pts := gr.GetShape().GetPoints(); gr.GetLayer() == c.layer && len(pts) == 2 {
-				segs[key(float64(pts[0].GetX()), float64(pts[0].GetY()), float64(pts[1].GetX()), float64(pts[1].GetY()))]++
+		edges := func(pts []*geom.Point, closed bool) {
+			for i := 1; i < len(pts); i++ {
+				segs[key(float64(pts[i-1].GetX()), float64(pts[i-1].GetY()), float64(pts[i].GetX()), float64(pts[i].GetY()))]++
 			}
+			if n := len(pts); closed && n > 2 {
+				segs[key(float64(pts[n-1].GetX()), float64(pts[n-1].GetY()), float64(pts[0].GetX()), float64(pts[0].GetY()))]++
+			}
+		}
+		filled, holes := 0, 0
+		for _, gr := range g.GetGraphics() {
+			if gr.GetLayer() != c.layer {
+				continue
+			}
+			pts := gr.GetShape().GetPoints()
+			switch {
+			case gr.GetShape().GetFill() != geom.Shape_FILL_UNSPECIFIED:
+				filled++
+				edges(pts, true)
+				for _, h := range gr.GetHoles() {
+					holes++
+					edges(h.GetPoints(), true)
+				}
+			case len(pts) == 2:
+				edges(pts, false)
+			}
+		}
+		if filled != c.filled || holes != c.holes {
+			t.Errorf("%s: %d filled graphics with %d holes, want %d with %d", c.layer, filled, holes, c.filled, c.holes)
 		}
 		type word struct {
 			text string

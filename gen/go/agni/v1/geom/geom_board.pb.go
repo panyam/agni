@@ -323,11 +323,15 @@ func (x *BoardText) GetThickness() int64 {
 // geom.Shape (POLYLINE / RECT / CIRCLE / ARC, with Fill for filled bodies), so no primitive is
 // duplicated.
 type BoardGraphic struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Shape         *Shape                 `protobuf:"bytes,1,opt,name=shape,proto3" json:"shape,omitempty"`                 // the geometry, board-frame Y-up (footprint graphics pre-composed)
-	Layer         string                 `protobuf:"bytes,2,opt,name=layer,proto3" json:"layer,omitempty"`                 // source layer verbatim ("F.SilkS", "F.Fab", "B.SilkS", "B.Fab", ...)
-	RefDes        string                 `protobuf:"bytes,3,opt,name=ref_des,json=refDes,proto3" json:"ref_des,omitempty"` // owning placement's ref for footprint graphics; "" for free graphics
-	Width         int64                  `protobuf:"varint,4,opt,name=width,proto3" json:"width,omitempty"`                // stroke width in source units (unit_nm); 0 = the source's default
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Shape  *Shape                 `protobuf:"bytes,1,opt,name=shape,proto3" json:"shape,omitempty"`                 // the geometry, board-frame Y-up (footprint graphics pre-composed)
+	Layer  string                 `protobuf:"bytes,2,opt,name=layer,proto3" json:"layer,omitempty"`                 // source layer verbatim ("F.SilkS", "F.Fab", "B.SilkS", "B.Fab", ...)
+	RefDes string                 `protobuf:"bytes,3,opt,name=ref_des,json=refDes,proto3" json:"ref_des,omitempty"` // owning placement's ref for footprint graphics; "" for free graphics
+	Width  int64                  `protobuf:"varint,4,opt,name=width,proto3" json:"width,omitempty"`                // stroke width in source units (unit_nm); 0 = the source's default
+	// holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+	// (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+	// its holes, even-odd, and strokes every ring. Empty for any other shape.
+	Holes         []*Polyline `protobuf:"bytes,5,rep,name=holes,proto3" json:"holes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -388,6 +392,13 @@ func (x *BoardGraphic) GetWidth() int64 {
 		return x.Width
 	}
 	return 0
+}
+
+func (x *BoardGraphic) GetHoles() []*Polyline {
+	if x != nil {
+		return x.Holes
+	}
+	return nil
 }
 
 // BoardLayer is one row of the board's layer table, as the source declares it. number is the
@@ -2037,12 +2048,13 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\x04kind\x18\t \x01(\tR\x04kind\x12\x12\n" +
 	"\x04font\x18\n" +
 	" \x01(\tR\x04font\x12\x1c\n" +
-	"\tthickness\x18\v \x01(\x03R\tthickness\"~\n" +
+	"\tthickness\x18\v \x01(\x03R\tthickness\"\xac\x01\n" +
 	"\fBoardGraphic\x12)\n" +
 	"\x05shape\x18\x01 \x01(\v2\x13.agni.v1.geom.ShapeR\x05shape\x12\x14\n" +
 	"\x05layer\x18\x02 \x01(\tR\x05layer\x12\x17\n" +
 	"\aref_des\x18\x03 \x01(\tR\x06refDes\x12\x14\n" +
-	"\x05width\x18\x04 \x01(\x03R\x05width\"L\n" +
+	"\x05width\x18\x04 \x01(\x03R\x05width\x12,\n" +
+	"\x05holes\x18\x05 \x03(\v2\x16.agni.v1.geom.PolylineR\x05holes\"L\n" +
 	"\n" +
 	"BoardLayer\x12\x16\n" +
 	"\x06number\x18\x01 \x01(\x05R\x06number\x12\x12\n" +
@@ -2226,41 +2238,42 @@ var file_agni_v1_geom_geom_board_proto_depIdxs = []int32{
 	24, // 11: agni.v1.geom.BoardGeometry.prov:type_name -> agni.v1.geom.Provenance
 	25, // 12: agni.v1.geom.BoardText.at:type_name -> agni.v1.geom.Point
 	26, // 13: agni.v1.geom.BoardGraphic.shape:type_name -> agni.v1.geom.Shape
-	5,  // 14: agni.v1.geom.Stackup.layers:type_name -> agni.v1.geom.StackLayer
-	27, // 15: agni.v1.geom.BoardOutline.paths:type_name -> agni.v1.geom.Polyline
-	25, // 16: agni.v1.geom.ComponentPlacement.at:type_name -> agni.v1.geom.Point
-	13, // 17: agni.v1.geom.ComponentPlacement.pads:type_name -> agni.v1.geom.Pad
-	10, // 18: agni.v1.geom.ComponentPlacement.model_instances:type_name -> agni.v1.geom.ModelInstance
-	24, // 19: agni.v1.geom.ComponentPlacement.prov:type_name -> agni.v1.geom.Provenance
-	12, // 20: agni.v1.geom.ModelMesh.parts:type_name -> agni.v1.geom.MeshPart
-	25, // 21: agni.v1.geom.Pad.at:type_name -> agni.v1.geom.Point
-	25, // 22: agni.v1.geom.Pad.size:type_name -> agni.v1.geom.Point
-	15, // 23: agni.v1.geom.Pad.drill_slot:type_name -> agni.v1.geom.DrillSlot
-	14, // 24: agni.v1.geom.Pad.chamfer:type_name -> agni.v1.geom.Chamfer
-	17, // 25: agni.v1.geom.Padstack.layers:type_name -> agni.v1.geom.PadstackLayer
-	18, // 26: agni.v1.geom.PadstackLayer.pad:type_name -> agni.v1.geom.PadShape
-	18, // 27: agni.v1.geom.PadstackLayer.thermal:type_name -> agni.v1.geom.PadShape
-	18, // 28: agni.v1.geom.PadstackLayer.antipad:type_name -> agni.v1.geom.PadShape
-	25, // 29: agni.v1.geom.PadShape.size:type_name -> agni.v1.geom.Point
-	25, // 30: agni.v1.geom.PadShape.offset:type_name -> agni.v1.geom.Point
-	25, // 31: agni.v1.geom.PadShape.outline:type_name -> agni.v1.geom.Point
-	14, // 32: agni.v1.geom.PadShape.chamfer:type_name -> agni.v1.geom.Chamfer
-	21, // 33: agni.v1.geom.NetCopper.segments:type_name -> agni.v1.geom.TrackSegment
-	22, // 34: agni.v1.geom.NetCopper.vias:type_name -> agni.v1.geom.Via
-	20, // 35: agni.v1.geom.NetCopper.shapes:type_name -> agni.v1.geom.CopperShape
-	27, // 36: agni.v1.geom.CopperShape.outline:type_name -> agni.v1.geom.Polyline
-	27, // 37: agni.v1.geom.CopperShape.holes:type_name -> agni.v1.geom.Polyline
-	25, // 38: agni.v1.geom.TrackSegment.a:type_name -> agni.v1.geom.Point
-	25, // 39: agni.v1.geom.TrackSegment.b:type_name -> agni.v1.geom.Point
-	25, // 40: agni.v1.geom.TrackSegment.mid:type_name -> agni.v1.geom.Point
-	25, // 41: agni.v1.geom.Via.at:type_name -> agni.v1.geom.Point
-	15, // 42: agni.v1.geom.Via.drill_slot:type_name -> agni.v1.geom.DrillSlot
-	27, // 43: agni.v1.geom.Zone.outline:type_name -> agni.v1.geom.Polyline
-	44, // [44:44] is the sub-list for method output_type
-	44, // [44:44] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	27, // 14: agni.v1.geom.BoardGraphic.holes:type_name -> agni.v1.geom.Polyline
+	5,  // 15: agni.v1.geom.Stackup.layers:type_name -> agni.v1.geom.StackLayer
+	27, // 16: agni.v1.geom.BoardOutline.paths:type_name -> agni.v1.geom.Polyline
+	25, // 17: agni.v1.geom.ComponentPlacement.at:type_name -> agni.v1.geom.Point
+	13, // 18: agni.v1.geom.ComponentPlacement.pads:type_name -> agni.v1.geom.Pad
+	10, // 19: agni.v1.geom.ComponentPlacement.model_instances:type_name -> agni.v1.geom.ModelInstance
+	24, // 20: agni.v1.geom.ComponentPlacement.prov:type_name -> agni.v1.geom.Provenance
+	12, // 21: agni.v1.geom.ModelMesh.parts:type_name -> agni.v1.geom.MeshPart
+	25, // 22: agni.v1.geom.Pad.at:type_name -> agni.v1.geom.Point
+	25, // 23: agni.v1.geom.Pad.size:type_name -> agni.v1.geom.Point
+	15, // 24: agni.v1.geom.Pad.drill_slot:type_name -> agni.v1.geom.DrillSlot
+	14, // 25: agni.v1.geom.Pad.chamfer:type_name -> agni.v1.geom.Chamfer
+	17, // 26: agni.v1.geom.Padstack.layers:type_name -> agni.v1.geom.PadstackLayer
+	18, // 27: agni.v1.geom.PadstackLayer.pad:type_name -> agni.v1.geom.PadShape
+	18, // 28: agni.v1.geom.PadstackLayer.thermal:type_name -> agni.v1.geom.PadShape
+	18, // 29: agni.v1.geom.PadstackLayer.antipad:type_name -> agni.v1.geom.PadShape
+	25, // 30: agni.v1.geom.PadShape.size:type_name -> agni.v1.geom.Point
+	25, // 31: agni.v1.geom.PadShape.offset:type_name -> agni.v1.geom.Point
+	25, // 32: agni.v1.geom.PadShape.outline:type_name -> agni.v1.geom.Point
+	14, // 33: agni.v1.geom.PadShape.chamfer:type_name -> agni.v1.geom.Chamfer
+	21, // 34: agni.v1.geom.NetCopper.segments:type_name -> agni.v1.geom.TrackSegment
+	22, // 35: agni.v1.geom.NetCopper.vias:type_name -> agni.v1.geom.Via
+	20, // 36: agni.v1.geom.NetCopper.shapes:type_name -> agni.v1.geom.CopperShape
+	27, // 37: agni.v1.geom.CopperShape.outline:type_name -> agni.v1.geom.Polyline
+	27, // 38: agni.v1.geom.CopperShape.holes:type_name -> agni.v1.geom.Polyline
+	25, // 39: agni.v1.geom.TrackSegment.a:type_name -> agni.v1.geom.Point
+	25, // 40: agni.v1.geom.TrackSegment.b:type_name -> agni.v1.geom.Point
+	25, // 41: agni.v1.geom.TrackSegment.mid:type_name -> agni.v1.geom.Point
+	25, // 42: agni.v1.geom.Via.at:type_name -> agni.v1.geom.Point
+	15, // 43: agni.v1.geom.Via.drill_slot:type_name -> agni.v1.geom.DrillSlot
+	27, // 44: agni.v1.geom.Zone.outline:type_name -> agni.v1.geom.Polyline
+	45, // [45:45] is the sub-list for method output_type
+	45, // [45:45] is the sub-list for method input_type
+	45, // [45:45] is the sub-list for extension type_name
+	45, // [45:45] is the sub-list for extension extendee
+	0,  // [0:45] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_geom_geom_board_proto_init() }
