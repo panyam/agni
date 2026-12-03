@@ -20,3 +20,8 @@ regexes = [
 description = "Azurite's well-known account key for devstoreaccount1, which Microsoft publishes for the emulator and which signs nothing in Azure, in the Blob Storage tests (agni issue 1910)"
 regexTarget = "secret"
 regexes = ['''^Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==$''']
+
+[[allowlists]]
+description = "The lowercase hex digits a durable answers key may hold, the character set strings.Trim strips in internal/storeurl/answers.go's key check (agni issue 2045)"
+regexTarget = "secret"
+regexes = ['''^0123456789abcdef$''']
