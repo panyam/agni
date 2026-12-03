@@ -111,7 +111,7 @@ require (
 	github.com/panyam/goapplib/storage/drivers/s3 v0.7.48 // indirect
 	github.com/panyam/gocurrent v0.1.4 // indirect
 	github.com/panyam/goutils v0.1.16 // indirect
-	github.com/panyam/jaala v0.1.111 // indirect
+	github.com/panyam/jaala v0.1.112 // indirect
 	github.com/panyam/oneauth v0.3.28 // indirect
 	github.com/pierrec/lz4/v4 v4.1.28 // indirect
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c // indirect
