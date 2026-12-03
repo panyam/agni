@@ -69,6 +69,15 @@ export interface LoadDeps {
   log?: (line: string) => void;
 }
 
+// loadingLabel is one line for a loader that shows a load's steps in a single label, as the viewer
+// does when it reads a design itself (agni issue 2080). It names the last running step, with its
+// detail when there is one.
+export function loadingLabel(steps: readonly LoadStep[]): string {
+  const s = steps.filter((x) => x.state === "running").pop() ?? steps.find((x) => x.state === "waiting");
+  if (!s) return "opening…";
+  return s.detail ? `${s.label}, ${s.detail}…` : `${s.label}…`;
+}
+
 // LoadFlow runs one load and keeps the steps it shows. fetched is called as each design file
 // arrives, so the files step counts them.
 export class LoadFlow {

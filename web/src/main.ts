@@ -52,6 +52,8 @@ import type { WasmEngine } from "./wasm/client.js";
 import { BROWSER_MOUNT } from "./wasm/drop.js";
 import { browserDropStore, dropOf } from "./drops.js";
 import { wasLoaded } from "./loaded.js";
+import { designLoadDeps, startLoadEngine } from "./designload.js";
+import { LoadFlow, loadingLabel } from "./loadflow.js";
 import { admit } from "./admit.js";
 import { createViewerDock, openDiffPanel, closeDiffPanel } from "./dock.js";
 import { SheetViews } from "./sheetviews.js";
@@ -1458,8 +1460,12 @@ function storage(): Storage | undefined {
   }
 }
 
-// admitted asks admit.ts whether this page opens its design, and goes to the Load page when not.
-async function admitted(): Promise<boolean> {
+// admitted asks admit.ts whether this page opens its design, and starts the page's engine when it
+// does. A design this browser has not read is read here first, on the engine the viewer goes on to
+// use, so a cold visit starts the engine once (agni issue 2080). A dropped design, and a read that
+// fails, go to the Load page, which takes drops and says why a read failed. It resolves null when
+// the page has gone there.
+async function admitted(): Promise<{ engine: WasmEngine | undefined } | null> {
   const a = await admit({
     pathname: window.location.pathname,
     search: window.location.search,
@@ -1467,12 +1473,45 @@ async function admitted(): Promise<boolean> {
     stamp: async (mount, path) => (await designListing(mount, path, drops))?.stamp ?? "",
     loaded: (mount, path, stamp) => wasLoaded(storage(), loadedKey(mount, path), stamp),
   });
-  if (!a.open) {
-    window.location.replace(withEngineParams(a.goTo));
-    return false;
+  if (a.open) {
+    if (a.replaceWith) window.history.replaceState(null, "", a.replaceWith);
+    return { engine: await startPageEngine() };
   }
-  if (a.replaceWith) window.history.replaceState(null, "", a.replaceWith);
-  return true;
+  const here = currentLocation();
+  const read = hasFile(here) && here.mount !== BROWSER_MOUNT ? await readHere(here.mount, here.path) : null;
+  if (read) return read;
+  window.location.replace(withEngineParams(a.goTo));
+  return null;
+}
+
+// readHere reads mount/path as the Load page would, with its steps in the page's loader. It resolves
+// the engine it read on, or null when the engine did not start or the read failed.
+async function readHere(mount: string, path: string): Promise<{ engine: WasmEngine | undefined } | null> {
+  const busy = delayedBusy(document.getElementById("render-busy"));
+  let flow: LoadFlow | undefined;
+  // The engine goes on fetching files after the read, for the jobs worker, and each fetch updates the
+  // flow's steps. Past the read the viewer owns the loader, so the flow stops showing them.
+  let reading = true;
+  try {
+    const onFetched = (p: string, bytes: number) => {
+      if (reading) flow?.fetched(p, bytes);
+    };
+    const { engine, seeded } = await startLoadEngine(mount, path, { onFetched });
+    flow = new LoadFlow(designLoadDeps({ mount, path, drops, seeded, storage: storage(), open: () => {} }), {
+      steps: (steps) => {
+        if (reading) busy(true, loadingLabel(steps));
+      },
+      failed: () => {},
+    });
+    busy(true, loadingLabel(flow.steps()));
+    return (await flow.run()) ? { engine } : null;
+  } catch (e) {
+    console.info(`agni: the viewer could not read ${mount}/${path} itself, so the Load page reads it: ${e instanceof Error ? e.message : String(e)}`);
+    return null;
+  } finally {
+    reading = false;
+    busy(false);
+  }
 }
 
 // addDrop gives the engine a dropped design's files, which only this browser holds, once per drop.
@@ -1492,9 +1531,9 @@ async function addDrop(engine: WasmEngine | undefined, path: string): Promise<vo
 const bus = new EventBus();
 const controller = new LifecycleController(bus);
 void admitted()
-  .then(async (open) => {
-    if (!open) return null;
-    const engine = await startPageEngine();
+  .then(async (admittedWith) => {
+    if (!admittedWith) return null;
+    const { engine } = admittedWith;
     const root = new AppRoot("app", document.body, bus);
     await controller.initializeFromRoot(root);
     return { root, engine };

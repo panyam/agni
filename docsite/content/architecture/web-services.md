@@ -441,22 +441,23 @@ the browser rather than from the contract.
   restore the same design to the same size. Before that (agni issue 974) a restored Jetson baseboard
   at 548 MB was replaced after every request, and each query fetched the design's files again and
   restored its board.
-- **A design is read on its Load page before the viewer opens it** (agni issue 1072). A design's
-  address has two pages, `/mounts/<mount>/<path>/load` and `/view`, with the same query. The Load
-  page asks `GetDesign`, which parses the drawing, and then sends an `Ingest` with `read_board`,
-  which builds the same model as a `CheckDesign`, board included, and runs nothing. The page answers
-  that `Ingest` on a third lane, `prepare`. The lane starts a worker for the request and ends it
+- **A design is read before the viewer opens it** (agni issue 1072). A design's address has two
+  pages, `/mounts/<mount>/<path>/load` and `/view`, with the same query. The read asks `GetDesign`, which parses the drawing, and then sends an `Ingest` with `read_board`,
+  which builds the same model as a `CheckDesign`, board included, and runs nothing. The browser
+  engine answers that `Ingest` on a third lane, `prepare`. The lane starts a worker for the request and ends it
   once the worker has answered. So only that worker reaches the parse's memory peak, and the parsed
   board goes into the shared store. The jobs worker then restores it, which allocates about 23 MB on
   Jetson where the parse allocated 412 MB. When both answer, the page records what it read in
   `localStorage` (the engine, the build that wrote the page, the design and its files' content
-  hashes, `web/src/loaded.ts`) and opens the viewer. The viewer opens only a design with a matching
-  record and sends any other to its Load page with the address whole (`web/src/admit.ts`). So if
-  this browser has not read a linked design, the Load page reads it first and then opens the address
-  the link named. The record is a convenience. The engine checks every stored read against the
+  hashes, `web/src/loaded.ts`) and opens the design. The viewer opens a design with a matching record
+  at once (`web/src/admit.ts`). It reads any other design itself first, with the read's steps in its
+  loader, and then opens it on the engine it read with (`web/src/designload.ts`, agni issue 2080). So
+  a cold browser-engine visit starts `agni.wasm` once, where going through the Load page started it
+  on each page. A dropped design and a read that fails go to the Load page with the address whole,
+  since that page takes drops and says why a read failed. The record is a convenience. The engine checks every stored read against the
   files' content, so a record that outlived its store means a slower open and never a wrong answer.
-  The Load page also marks the viewer's address (`loaded=1`), so a browser that keeps no record does
-  not send a reader back and forth. The viewer itself still never parses the board on open (agni
+  The Load page marks the viewer's address when it hands over (`loaded=1`), so a browser that keeps
+  no record does not send a reader back and forth. The viewer itself still never parses the board on open (agni
   issue 943). A server answers the same `Ingest` in its own process, where the model it builds is
   kept for the check that follows. In the cache, one request can wait on another's read. If the
   other request is cancelled, the waiting request builds the read again, so an abandoned load never

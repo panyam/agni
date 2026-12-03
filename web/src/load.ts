@@ -6,15 +6,14 @@
 // The page is plain DOM. Every string it shows about a drop came from the visitor's files, so each is
 // set as text and never parsed as markup.
 
-import { designListing, fetchSeed, loadedKey, pageEngine, refuseBrowserMounts, seedDesign, showEngineNote, startPageEngine, withEngineParams } from "./engineboot.js";
-import { designViewClient, snapshots, workspaceClient } from "./api.js";
+import { pageEngine, refuseBrowserMounts, showEngineNote, startPageEngine, withEngineParams } from "./engineboot.js";
+import { workspaceClient } from "./api.js";
+import { designLoadDeps, startLoadEngine, type LoadEngine } from "./designload.js";
 import { currentLocation, dropPageUrl, emptyLocation, hasFile, keepTiming, locationToUrl, swapPage } from "./router.js";
-import { artifactUri } from "@agni/web-shared/uri.js";
 import { LoadFlow, type LoadStep } from "./loadflow.js";
-import { LOADED_PARAM, recordLoaded } from "./loaded.js";
+import { LOADED_PARAM } from "./loaded.js";
 import { browserDropStore, dropOf, type DropStore, type SavedDrop } from "./drops.js";
 import { BROWSER_MOUNT, installDrop, proposeDrop, type DropDeps } from "./wasm/drop.js";
-import type { WasmEngine } from "./wasm/client.js";
 import { brandName } from "./brand.js";
 import { openingSoon } from "./loadcountdown.js";
 
@@ -74,7 +73,6 @@ async function loadDesign(mount: string, path: string, drops: DropStore): Promis
   const title = document.getElementById("load-title");
   if (title) title.textContent = path.split("/").pop() || path;
   document.title = `Loading ${path} — ${brandName()}`;
-  const uri = artifactUri(mount, path);
   const fail = (reason: string, viewer = true) => {
     failedEl.textContent = reason;
     failedEl.hidden = false;
@@ -107,50 +105,17 @@ async function loadDesign(mount: string, path: string, drops: DropStore): Promis
     }
   }
   let flow: LoadFlow | undefined;
-  let engine: WasmEngine | undefined;
-  // A first browser-engine visit restores the server's seed rather than parsing the board (agni
-  // issue 1525). The seed is asked for now, so it builds while the engine starts.
-  const seed = wasm ? fetchSeed(mount, path) : Promise.resolve(undefined);
-  const seeded = new Set<string>();
+  let started: LoadEngine;
   try {
-    engine = await startPageEngine({ onFetched: (p, bytes) => flow?.fetched(p, bytes), seeded });
+    started = await startLoadEngine(mount, path, { dropped, onFetched: (p, bytes) => flow?.fetched(p, bytes) });
   } catch (e) {
     fail(`The browser engine would not start: ${e instanceof Error ? e.message : String(e)}.`, false);
     return;
   }
-  if (engine && dropped) await engine.add(BROWSER_MOUNT, dropped);
-  if (engine && (await seedDesign(engine, await seed))) seeded.add(uri);
-  flow = new LoadFlow(
-    {
-      uri,
-      fetches: wasm && mount !== BROWSER_MOUNT,
-      listing: async () => {
-        const l = await designListing(mount, path, drops);
-        if (!l) throw new Error("This browser no longer keeps the files of this dropped design.");
-        return l;
-      },
-      // An address that opens on the board skips the schematic, which the board does not draw from
-      // (agni issue 1501). The viewer reads the sheets after the board is on screen.
-      drawing:
-        currentLocation().sheet === "board"
-          ? undefined
-          : async () => {
-              await designViewClient().getSummary({ snapshot: await snapshots().of(uri) });
-            },
-      seeded: seeded.has(uri),
-      board: async () => {
-        const t = (await snapshots().readBoard(uri)).tiers;
-        return { boardRead: t?.boardRead ?? false, boardPersisted: t?.boardPersisted ?? false };
-      },
-      record: (stamp) => recordLoaded(storage(), loadedKey(mount, path), stamp),
-      open: () => window.location.replace(viewerUrl()),
-      log: (line) => console.info(line),
-    },
-    {
-      steps: (steps) => renderSteps(list, steps),
-      failed: (reason) => fail(`The design could not be read: ${reason}`),
-    },
-  );
+  flow = new LoadFlow(designLoadDeps({ mount, path, drops, seeded: started.seeded, storage: storage(), open: () => window.location.replace(viewerUrl()) }), {
+    steps: (steps) => renderSteps(list, steps),
+    failed: (reason) => fail(`The design could not be read: ${reason}`),
+  });
   renderSteps(list, flow.steps());
   await flow.run();
 }

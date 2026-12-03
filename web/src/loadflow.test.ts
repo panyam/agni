@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { LoadFlow, type LoadDeps, type LoadStep } from "./loadflow.js";
+import { LoadFlow, loadingLabel, type LoadDeps, type LoadStep } from "./loadflow.js";
 
 function deferred<T>() {
   let resolve!: (v: T) => void;
@@ -118,5 +118,17 @@ describe("a design over the server's cap", () => {
     const files = h.last().find((s) => s.id === "files");
     expect(files?.state).toBe("done");
     expect(files?.detail).toBe("over the 256 MB this server lets a browser fetch, so the server reads it");
+  });
+});
+
+describe("the viewer's one-line loader", () => {
+  const step = (id: LoadStep["id"], label: string, state: LoadStep["state"], detail = ""): LoadStep => ({ id, label, state, detail });
+  it("names the last running step with its detail, else the first waiting one", () => {
+    const files = step("files", "Fetching the design's files", "running", "3 of 29 files, 1.0 of 12.1 MB");
+    const board = step("board", "Reading the netlist and the board", "waiting");
+    expect(loadingLabel([files, board])).toBe("Fetching the design's files, 3 of 29 files, 1.0 of 12.1 MB…");
+    expect(loadingLabel([files, { ...board, state: "running" }])).toBe("Reading the netlist and the board…");
+    expect(loadingLabel([{ ...files, state: "waiting", detail: "" }, board])).toBe("Fetching the design's files…");
+    expect(loadingLabel([{ ...files, state: "done" }, { ...board, state: "done" }])).toBe("opening…");
   });
 });

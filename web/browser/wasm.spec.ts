@@ -78,15 +78,15 @@ describe("one design under both engines", () => {
       expect(analysis).toEqual([]);
 
       // Two lanes (agni issue 911): the checks ran on a worker of their own, so each worker fetched
-      // the design's files, and a query never waits behind a check. The Load page read the design on
-      // two workers of its own before the viewer opened (agni issue 1072), its drawing on one and its
-      // board on another that ended, so the files were fetched four times and two workers are left.
+      // the design's files, and a query never waits behind a check. The viewer read the design before
+      // it opened (agni issues 1072, 2080), its drawing on the serve worker and its board on a prepare
+      // worker that ended, so the files were fetched three times and two workers are left.
       expect(page.workers().filter((w) => new URL(w.url()).pathname.endsWith("/agni-worker.js"))).toHaveLength(2);
-      expect(wasm.network.filter((p) => p === "/raw/tut/boards/gateway/gateway.edn")).toHaveLength(4);
-      // The Load page's and the viewer's serve workers were each given a placeholder for the board,
-      // since opening the design and asking a query read none (agni issue 992). The Load page put the
-      // server's seed into the store first (agni issue 1525), so its prepare worker restored the board
-      // from a placeholder too. Only the jobs worker fetched the board.
+      expect(wasm.network.filter((p) => p === "/raw/tut/boards/gateway/gateway.edn")).toHaveLength(3);
+      // The serve worker was given a placeholder for the board, since opening the design and asking a
+      // query read none (agni issue 992). The page put the server's seed into the store first (agni
+      // issue 1525), so the prepare worker restored the board from a placeholder too. Only the jobs
+      // worker fetched the board.
       expect(wasm.network.filter((p) => p === "/seed/tut/boards/gateway")).toHaveLength(1);
       expect(wasm.network.filter((p) => p === "/raw/tut/boards/gateway/gateway.kicad_pcb")).toHaveLength(1);
     });
@@ -123,32 +123,46 @@ describe("one design under both engines", () => {
   });
 });
 
-// agni issue 1072: the viewer opens only a design the Load page read, so a link straight to /view is
-// read on /load first and then opens where it pointed. Once read, a reload opens it directly.
+// agni issue 1072: the viewer opens only a design this browser has read. Since agni issue 2080 the
+// viewer reads one it has not read in the page itself, on the engine it goes on to use, so a link
+// straight to /view never visits /load and fetches agni.wasm once. Once read, a reload opens it
+// directly.
 describe("a link to a design this browser has not read", () => {
-  it("goes through the Load page, lands on the address it named, and a reload skips the Load page", async () => {
+  it("is read in the viewer page, on one engine, lands on the address it named, and a reload skips the read", async () => {
     await withPage(browser, async (page) => {
       const pages: string[] = [];
       page.on("framenavigated", (f) => {
         if (f === page.mainFrame()) pages.push(new URL(f.url()).pathname);
       });
+      const wasmFetches: string[] = [];
+      const loads: string[] = [];
+      page.on("request", (r) => {
+        if (new URL(r.url()).pathname.endsWith("/agni.wasm")) wasmFetches.push(r.url());
+      });
+      page.on("console", (m) => {
+        if (m.text().startsWith("agni loaded ")) loads.push(m.text());
+      });
       // A trace link carries its question in the address, which the viewer keeps as its own state, so
       // arriving where it pointed shows as the same question in the final address.
       await page.goto(`${base()}${gateway}?engine=wasm&trace=R1.1%2CR1.2`, { waitUntil: "domcontentloaded" });
       // The Checks button means the viewer is up. It sits in a closed drawer, so it is waited on in the
-      // DOM. Opening the drawer here raced the Load page's redirect, which opens a fresh viewer.
+      // DOM.
       await page.waitForSelector(".checks-run", { state: "attached", timeout: 60_000 });
       await expect.poll(() => new URL(page.url()).searchParams.get("trace"), { timeout: 60_000 }).toBe("R1.1,R1.2");
       const at = new URL(page.url());
       expect(at.pathname).toBe(gateway);
       expect(at.searchParams.get("engine")).toBe("wasm");
       expect(at.searchParams.has("loaded")).toBe(false);
-      expect(pages).toContain(gateway.replace(/\/view$/, "/load"));
+      expect(pages).toEqual([gateway]);
+      expect(wasmFetches).toHaveLength(1);
+      expect(loads).toHaveLength(1);
 
       pages.length = 0;
+      loads.length = 0;
       await page.reload({ waitUntil: "domcontentloaded" });
       await page.waitForSelector(".checks-run", { state: "attached", timeout: 60_000 });
       expect(pages).toEqual([gateway]);
+      expect(loads).toEqual([]);
     });
   });
 });

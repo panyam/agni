@@ -1310,7 +1310,7 @@ the browser read in 2.4 s and checked in 8.8 s.
 The server lists a design's files for a browser up to `--design-files-max-bytes`, 256 MB by default
 (agni issue 1998). An archive in the design's folder counts at its unpacked size, since the browser
 fetches each member unpacked. A 32 MB `odb.tgz` that unpacks to 229 MB counts as 229 MB. A design over
-the cap opens on the server engine whichever engine the page asked for, and the Load page says why it
+the cap opens on the server engine whichever engine the page asked for, and the top bar says why it
 fetched no file. `check --remote` cannot send such a design, so name it in a mount the server holds.
 The same cap bounds a design sent as files.
 
