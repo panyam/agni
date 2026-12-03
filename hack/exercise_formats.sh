@@ -132,9 +132,11 @@ tsv="$out/rows.tsv"
 
 step() { echo "==> $*" >&2; }
 
-# An oracle test, as rows. Its own output goes to the json file and nowhere else.
+# An oracle test, as rows. Its own output goes to the json file and nowhere else. An env-var of -
+# names a test that runs in the default suite and needs none.
 oracle() { # format env-var package test
   step "$4 ($3)"
+  if [ "$2" = - ]; then set -- "$1" AGNI_EXERCISE_FORMATS "$3" "$4"; fi
   env "$2=1" "$GO" test "$3" -run "^$4\$" -count=1 -json >"$out/run.json" 2>"$out/run.err"
   if [ ! -s "$out/run.json" ]; then
     printf '%s\t-\t-\t-\tFAIL (%s did not run)\n' "$1" "$4" >>"$tsv"
@@ -188,9 +190,14 @@ if [ "${BROWSER:-0}" = 1 ]; then
   browser Allegro Allegro BeagleBone-AI.brd
   browser Altium Altium master.PcbDoc
 fi
-for f in xschem gEDA OrCAD EDIF IPC-2581; do
-  printf '%s\t-\t-\tno oracle\tno oracle\n' "$f" >>"$tsv"
-done
+# Clay R6's EDIF export and Capture design against pstxnet.dat, and parasdr's IPC-2581 export
+# against its Allegro board (agni 2098). gEDA has no corpus file, so its row is a repo fixture
+# against Lepton's netlist of it.
+oracle EDIF - ./readers/formats/ TestEDIFOracleCorpus
+oracle OrCAD - ./readers/formats/ TestOrCADOracleCorpus
+oracle IPC-2581 - ./readers/formats/ TestIPC2581OracleCorpus
+oracle gEDA - ./readers/geda/ TestGEDAOrientationMatchesLepton
+printf 'xschem\t-\t-\tno corpus file, and no netlist from xschem itself to compare against\tno oracle\n' >>"$tsv"
 
 echo
 table <"$tsv"
