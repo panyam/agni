@@ -140,6 +140,13 @@ func ParseSkipping(r io.Reader, mode StringMode, skip ...string) (*Node, error) 
 type Skips struct {
 	Heads []string
 	When  []SkipWhen
+	// Implicit names lists in which a bare atom after the head opens a list of its own, which the
+	// next ')' closes. KiCad's parser reads a keyword list this way, so a keyword written without
+	// its '(' still reads (agni issue 681). Opened, when set, hears each such list as the parse
+	// opens it, with the enclosing list's head and the keyword. A list that the parse leaves out is
+	// read to its close by counting parentheses alone, so Implicit does not reach inside it.
+	Implicit []string
+	Opened   func(parent, keyword string)
 }
 
 // SkipWhen leaves out a list whose head is Head when Drop returns true for the value of its child
@@ -171,6 +178,13 @@ func ParseWith(r io.Reader, mode StringMode, s Skips) (*Node, error) {
 		for _, w := range s.When {
 			t.when[w.Head] = w
 		}
+	}
+	if len(s.Implicit) > 0 {
+		t.implicit = make(map[string]bool, len(s.Implicit))
+		for _, h := range s.Implicit {
+			t.implicit[h] = true
+		}
+		t.opened = s.Opened
 	}
 	tok, err := t.scan()
 	if err != nil {
@@ -260,6 +274,9 @@ type tokenizer struct {
 
 	skip map[string]bool     // heads of the lists ParseSkipping leaves out
 	when map[string]SkipWhen // heads of the lists left out by a child's value, see SkipWhen
+
+	implicit map[string]bool              // heads of the lists that open a list at a bare atom, see Skips
+	opened   func(parent, keyword string) // hears each list opened at a bare atom
 }
 
 // line is the 1-based line of the next unread byte. Parse's own errors point there. It is counted
@@ -439,6 +456,7 @@ func (t *tokenizer) parseList() (*Node, error) {
 	n := t.node()
 	n.IsList = true
 	base := len(t.stack)
+	implicit := false // the head is in Skips.Implicit, so a bare atom after it opens a list
 	for {
 		tok, err := t.scan()
 		if err != nil {
@@ -458,6 +476,49 @@ func (t *tokenizer) parseList() (*Node, error) {
 			if skipped {
 				continue
 			}
+			child, err := t.parseList()
+			if err != nil {
+				return nil, err
+			}
+			t.stack = append(t.stack, child)
+		case tokAtom, tokString:
+			if len(t.stack) == base {
+				implicit = t.implicit != nil && tok.kind == tokAtom && t.implicit[tok.text]
+			} else if implicit && tok.kind == tokAtom {
+				child, err := t.implicitList(t.stack[base].Atom, tok.text)
+				if err != nil {
+					return nil, err
+				}
+				t.stack = append(t.stack, child)
+				continue
+			}
+			t.stack = append(t.stack, t.atom(tok.text, tok.kind == tokString))
+		}
+	}
+}
+
+// implicitList reads a list that a bare keyword opened inside a parent named in Skips.Implicit. The
+// keyword is its head, and the next ')' closes it, as KiCad reads (curved_edges no)filter_ratio 0.9).
+func (t *tokenizer) implicitList(parent, keyword string) (*Node, error) {
+	n := t.node()
+	n.IsList = true
+	base := len(t.stack)
+	t.stack = append(t.stack, t.atom(keyword, false))
+	for {
+		tok, err := t.scan()
+		if err != nil {
+			return nil, err
+		}
+		switch tok.kind {
+		case tokEOF:
+			return nil, fmt.Errorf("sexpr: unexpected EOF inside list")
+		case tokRParen:
+			n.Kids = t.closeList(base)
+			if t.opened != nil {
+				t.opened(parent, keyword)
+			}
+			return n, nil
+		case tokLParen:
 			child, err := t.parseList()
 			if err != nil {
 				return nil, err

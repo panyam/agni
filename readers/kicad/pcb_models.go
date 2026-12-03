@@ -35,7 +35,7 @@ var ErrModelNotFound = errors.New("not found")
 // height, and BoardGeometry.unread_models says which models and why. A nil open reads no model and
 // records none, exactly as ReadBoardGeometry does.
 func ReadBoardGeometryWithModels(r io.Reader, sourceFile string, open ModelOpener) (*geom.BoardGeometry, error) {
-	root, err := parseBoard(r)
+	root, _, err := parseBoard(r)
 	if err != nil {
 		return nil, err
 	}

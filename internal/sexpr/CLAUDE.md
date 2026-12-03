@@ -7,3 +7,4 @@ This file covers the s-expression parser that the KiCad and EDIF readers share.
 - **`ParseSkipping` leaves named lists out of the tree.** The KiCad board reads skip `filled_polygon` (agni 946). The census parses unskipped.
 - **`ParseWith` also skips a list by one child's value** (`SkipWhen`). It reads ahead without building the list. A board read drops footprint graphics on undrawn layers at parse this way (agni 1005).
 - **A board keeps footprint graphics on the silkscreen, fab and courtyard layers alone** (`footprintLayerDrawn`, agni 946). One vendor library's user-layer artwork made up nearly all of Jetson's footprint lines.
+- **`Skips.Implicit` reads a bare keyword as a list the next `)` closes, inside the named lists alone** (agni 681). KiCad 9.0 writes `(curved_edges no)filter_ratio 0.9)` in every pad's teardrops, and KiCad reads it. A broader rule would misread KiCad's bare flags, such as `hide` in an older `fp_text`.

@@ -36,8 +36,8 @@ func TestBoardReadsIgnoreZoneFills(t *testing.T) {
 	}
 	fills := 0
 	for name, b := range boards {
-		full, errFull := sexpr.Parse(bytes.NewReader(b), sexpr.KiCadStrings)
-		skipped, errSkip := parseBoard(bytes.NewReader(b))
+		full, errFull := sexpr.ParseWith(bytes.NewReader(b), sexpr.KiCadStrings, sexpr.Skips{Implicit: implicitHeads})
+		skipped, _, errSkip := parseBoard(bytes.NewReader(b))
 		if (errFull == nil) != (errSkip == nil) {
 			t.Errorf("%s: parsing in full errs %v, skipping fills errs %v", name, errFull, errSkip)
 			continue
