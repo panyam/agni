@@ -82,6 +82,12 @@ and `drill_slot.length` long, with round ends. Its `rotation_deg` turns the slot
 pad's slot turns in the pad's own frame, so add the pad's angle and the part's, and negate the sum
 on a mirrored part. A via's slot turns in the board's frame. A hole with no `drill_slot` is round.
 
+The stack view's drill spans carry a slot too (agni issue 2084). `BoardDrillSpan.diameter` holds a
+slot's width, `slot_length` its length, and `slot_deg` its axis from +x in the board's frame, one
+per hole. A round hole has a `slot_length` of 0, and a span with no slot leaves both lists empty. A
+stack view draws a slot's barrel as a stadium prism. Its outline cut takes a slot of 1 mm wide or
+more as a stadium, as it takes a round hole of 1 mm or more as a circle.
+
 A part with a 3D model also lists its meshes in `model_instances` (agni issue 1652). Each names a
 mesh by key and gives a transform, 12 numbers of a 3x4 matrix in row order, from the mesh's frame to
 the footprint's, in millimetres with Z above the board. `GetBoardMeshes` returns the meshes, a page

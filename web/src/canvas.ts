@@ -604,7 +604,7 @@ export class CanvasComponent extends BaseComponent {
     const out: Barrel[] = [];
     for (let i = 0; i < st.nets.length; i++) {
       const h = st.holes.subarray(i * HOLE_FLOATS, (i + 1) * HOLE_FLOATS);
-      out.push({ x: h[0], y: h[1], r: h[2], zTop: stackZ(h[3], st.layout, st.mmScale), zBottom: stackZ(h[4], st.layout, st.mmScale), net: st.nets[i] });
+      out.push({ x: h[0], y: h[1], r: h[2], zTop: stackZ(h[3], st.layout, st.mmScale), zBottom: stackZ(h[4], st.layout, st.mmScale), net: st.nets[i], half: h[5], angle: h[6] });
     }
     return out;
   }

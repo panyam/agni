@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { BoardDrillSpanSchema, BoardStackViewSchema } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
-import { BARREL_SIDES, HOLE_FLOATS, SLAB_ALPHA, barrelSides, boundaryEdges, stackGeometry } from "./stackgl.js";
+import { BARREL_SIDES, HOLE_FLOATS, SLAB_ALPHA, barrelPoint, barrelSides, boundaryEdges, stackGeometry } from "./stackgl.js";
 import { layoutStack } from "./stacklayout.js";
 import { PRESETS, StackCamera } from "./stackcamera.js";
 import { hitBarrel } from "./stackpick.js";
@@ -140,5 +140,89 @@ describe("picking the blind-via fixture's barrels", () => {
     const blind = barrels.find((b) => b.net === "BLIND")!;
     const below = cam.project({ x: blind.x, y: blind.y, z: blind.zBottom - (blind.zTop - blind.zBottom) });
     expect(hitBarrel(cam, [blind], below.x, below.y)).toBeNull();
+  });
+});
+
+// A slotted hole's barrel is a stadium prism, its width across and its length along its axis (agni
+// issue 2084). The span's slot fields give the length and the angle on the board. A round hole beside
+// it keeps a cylinder.
+describe("a slot's barrel", () => {
+  const rows = jetsonRows();
+  const layout = layoutStack(rows);
+  const row = (layer: string) => rows.find((r) => r.layer === layer)!;
+  const v = create(BoardStackViewSchema, {
+    unitsPerMm: 1e6,
+    drills: [
+      create(BoardDrillSpanSchema, {
+        layerFrom: "F.Cu", layerTo: "B.Cu", xy: [10e6, 10e6, 20e6, 10e6], diameter: [0.6e6, 0.3e6], net: ["SLOT", "ROUND"],
+        slotLength: [1.65e6, 0], slotDeg: [90, 0], topMm: row("F.Cu").topMm, bottomMm: row("B.Cu").bottomMm,
+      }),
+    ],
+  });
+  const g = stackGeometry(v, layout, 0, 0);
+  const rowOf = (i: number) => g.holes.slice(i * HOLE_FLOATS, (i + 1) * HOLE_FLOATS);
+  const outline = (i: number) => {
+    const sides = barrelSides();
+    const pts: { x: number; y: number }[] = [];
+    for (let k = 0; k < sides.length; k += 3) pts.push(barrelPoint(sides[k], sides[k + 1], rowOf(i)));
+    return pts;
+  };
+
+  it("carries the slot's half length beyond its width and its angle in the hole's row", () => {
+    const slot = rowOf(0);
+    expect(slot[5]).toBeCloseTo((1.65e6 - 0.6e6) / 2, 0);
+    expect(slot[6]).toBeCloseTo(Math.PI / 2, 6);
+    expect(rowOf(1)[5]).toBe(0);
+  });
+
+  it("stands a slot's barrel as a stadium along its axis, and a round hole's as a cylinder", () => {
+    const pts = outline(0);
+    const along = pts.map((p) => Math.abs(p.y - 10e6));
+    const across = pts.map((p) => Math.abs(p.x - 10e6));
+    // The slot stands upright, so it reaches near half its length along y and half its width along x.
+    expect(Math.max(...along)).toBeGreaterThan(0.75e6);
+    expect(Math.max(...along)).toBeLessThanOrEqual(0.825e6 + 1);
+    expect(Math.max(...across)).toBeLessThanOrEqual(0.3e6 + 1);
+    // Every point lies on the stadium's edge, within the polygon's sag of its round ends.
+    const half = (1.65e6 - 0.6e6) / 2;
+    for (const p of pts) {
+      const dy = Math.max(0, Math.abs(p.y - 10e6) - half);
+      const d = Math.hypot(p.x - 10e6, dy);
+      expect(d).toBeLessThanOrEqual(0.3e6 + 1);
+      expect(d).toBeGreaterThanOrEqual(0.3e6 * Math.cos(Math.PI / BARREL_SIDES) - 1);
+    }
+    for (const p of outline(1)) expect(Math.hypot(p.x - 20e6, p.y - 10e6)).toBeCloseTo(0.15e6, 0);
+  });
+});
+
+// A click on a slot's barrel near its end picks the slot's net, where a cylinder of its width would
+// miss (agni issue 2084). The slot is 0.6 by 1.65 mm and runs along x, seen from the front.
+describe("picking a slot's barrel", () => {
+  const layout = layoutStack(jetsonRows());
+  const row = (layer: string) => jetsonRows().find((r) => r.layer === layer)!;
+  const v = create(BoardStackViewSchema, {
+    unitsPerMm: 1e6,
+    drills: [
+      create(BoardDrillSpanSchema, {
+        layerFrom: "F.Cu", layerTo: "B.Cu", xy: [8e6, 2e6], diameter: [0.6e6], net: ["SLOT"], slotLength: [1.65e6], slotDeg: [0],
+        topMm: row("F.Cu").topMm, bottomMm: row("B.Cu").bottomMm,
+      }),
+    ],
+  });
+  const g = stackGeometry(v, layout, 0, 0);
+  const h = g.holes.slice(0, HOLE_FLOATS);
+  const barrel = { x: h[0], y: h[1], r: h[2], zTop: -h[3] * 1e6, zBottom: -h[4] * 1e6, half: h[5], angle: h[6], net: "SLOT" };
+  const cam = new StackCamera({ x: 8e6, y: 2e6, z: 0 }, 12e6);
+  cam.setViewport(1000, 800);
+  cam.setPose(PRESETS.front);
+  cam.fit();
+  cam.zoomAt(500, 400, 40);
+  const mid = (barrel.zTop + barrel.zBottom) / 2;
+
+  it("picks 0.6 mm along the slot's axis and misses past its end", () => {
+    const along = cam.project({ x: 8.6e6, y: 2e6, z: mid });
+    expect(hitBarrel(cam, [barrel], along.x, along.y)?.net).toBe("SLOT");
+    const past = cam.project({ x: 9.1e6, y: 2e6, z: mid });
+    expect(hitBarrel(cam, [barrel], past.x, past.y)).toBeNull();
   });
 });

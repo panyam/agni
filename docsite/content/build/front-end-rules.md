@@ -24,6 +24,7 @@ busy worker.
 | Which sheets a finding or a verdict is drawn on | `Finding.sheets`, `Verdict.sheets`. An empty list means drawn nowhere. |
 | Each stack row's depth below the top face | `BoardStackView.rows[].top_mm`, `bottom_mm`, with `thickness_defaulted` where the file gives no thickness |
 | The depths a plated hole runs between | `BoardStackView.drills[].top_mm`, `bottom_mm`, unset when the stack cannot place the span |
+| How long a slotted hole runs in the stack, and at what angle | `BoardStackView.drills[].slot_length`, `slot_deg`, one per hole, empty when the span has no slot |
 | How tall each part's body draws | `BoardPartBody.drawn_height_mm`, with `height_defaulted` where the file states no height |
 | Whether the schematic and the board agree | `DiffService.DiffDesigns` with `views_snapshot` |
 | What a highlight lights | `DesignViewService.HighlightSheet`, as an SVG overlay or as packed primitive indices |

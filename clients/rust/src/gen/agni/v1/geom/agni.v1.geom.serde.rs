@@ -685,6 +685,12 @@ impl serde::Serialize for BoardDrillSpan {
         if self.bottom_mm.is_some() {
             len += 1;
         }
+        if !self.slot_length.is_empty() {
+            len += 1;
+        }
+        if !self.slot_deg.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.BoardDrillSpan", len)?;
         if !self.layer_from.is_empty() {
             struct_ser.serialize_field("layerFrom", &self.layer_from)?;
@@ -707,6 +713,12 @@ impl serde::Serialize for BoardDrillSpan {
         if let Some(v) = self.bottom_mm.as_ref() {
             struct_ser.serialize_field("bottomMm", v)?;
         }
+        if !self.slot_length.is_empty() {
+            struct_ser.serialize_field("slotLength", &self.slot_length)?;
+        }
+        if !self.slot_deg.is_empty() {
+            struct_ser.serialize_field("slotDeg", &self.slot_deg)?;
+        }
         struct_ser.end()
     }
 }
@@ -728,6 +740,10 @@ impl<'de> serde::Deserialize<'de> for BoardDrillSpan {
             "topMm",
             "bottom_mm",
             "bottomMm",
+            "slot_length",
+            "slotLength",
+            "slot_deg",
+            "slotDeg",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -739,6 +755,8 @@ impl<'de> serde::Deserialize<'de> for BoardDrillSpan {
             Net,
             TopMm,
             BottomMm,
+            SlotLength,
+            SlotDeg,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -767,6 +785,8 @@ impl<'de> serde::Deserialize<'de> for BoardDrillSpan {
                             "net" => Ok(GeneratedField::Net),
                             "topMm" | "top_mm" => Ok(GeneratedField::TopMm),
                             "bottomMm" | "bottom_mm" => Ok(GeneratedField::BottomMm),
+                            "slotLength" | "slot_length" => Ok(GeneratedField::SlotLength),
+                            "slotDeg" | "slot_deg" => Ok(GeneratedField::SlotDeg),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -793,6 +813,8 @@ impl<'de> serde::Deserialize<'de> for BoardDrillSpan {
                 let mut net__ = None;
                 let mut top_mm__ = None;
                 let mut bottom_mm__ = None;
+                let mut slot_length__ = None;
+                let mut slot_deg__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::LayerFrom => {
@@ -847,6 +869,24 @@ impl<'de> serde::Deserialize<'de> for BoardDrillSpan {
                                 map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
                             ;
                         }
+                        GeneratedField::SlotLength => {
+                            if slot_length__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("slotLength"));
+                            }
+                            slot_length__ = 
+                                Some(map_.next_value::<Vec<::pbjson::private::NumberDeserialize<_>>>()?
+                                    .into_iter().map(|x| x.0).collect())
+                            ;
+                        }
+                        GeneratedField::SlotDeg => {
+                            if slot_deg__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("slotDeg"));
+                            }
+                            slot_deg__ = 
+                                Some(map_.next_value::<Vec<::pbjson::private::NumberDeserialize<_>>>()?
+                                    .into_iter().map(|x| x.0).collect())
+                            ;
+                        }
                     }
                 }
                 Ok(BoardDrillSpan {
@@ -857,6 +897,8 @@ impl<'de> serde::Deserialize<'de> for BoardDrillSpan {
                     net: net__.unwrap_or_default(),
                     top_mm: top_mm__,
                     bottom_mm: bottom_mm__,
+                    slot_length: slot_length__.unwrap_or_default(),
+                    slot_deg: slot_deg__.unwrap_or_default(),
                 })
             }
         }

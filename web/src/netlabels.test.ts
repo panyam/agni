@@ -21,6 +21,7 @@ function feature(f: Partial<Feature> & Pick<Feature, "kind" | "net">): Feature {
     rotationDeg: 0,
     shape: "",
     drill: 0,
+    slotLength: 0,
     lands: [],
     from: "",
     to: "",

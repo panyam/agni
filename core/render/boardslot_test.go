@@ -100,3 +100,80 @@ func TestASlotDrawsAsAStadiumInTheSVG(t *testing.T) {
 		t.Errorf("slots turn %q, want the via's unturned and the pad's by -90 for the Y flip", turns)
 	}
 }
+
+// The stack view's drill spans carry each slot's length and its angle on the board, one per hole
+// beside diameter (agni 2084). The pad's slot stands upright in the board's frame and the via's runs
+// along x. A round via in the same span has a slot length of 0.
+func TestStackDrillSpansCarryTheSlot(t *testing.T) {
+	b := slotBoard()
+	b.Stackup = &geom.Stackup{Layers: []*geom.StackLayer{{Name: "F.Cu", Kind: "copper", Layer: "F.Cu"}, {Name: "B.Cu", Kind: "copper", Layer: "B.Cu"}}}
+	b.Nets[0].Vias = append(b.Nets[0].Vias, &geom.Via{At: &geom.Point{X: 25e6, Y: 10e6}, Size: 800_000, Drill: 400_000, LayerFrom: "F.Cu", LayerTo: "B.Cu"})
+	v := BoardStack(b)
+	if len(v.GetDrills()) != 1 {
+		t.Fatalf("got %d drill spans, want the one through span", len(v.GetDrills()))
+	}
+	sp := v.GetDrills()[0]
+	if len(sp.GetDiameter()) != 3 || len(sp.GetSlotLength()) != 3 || len(sp.GetSlotDeg()) != 3 {
+		t.Fatalf("span has %d diameters, %d slot lengths and %d slot angles, want 3 of each", len(sp.GetDiameter()), len(sp.GetSlotLength()), len(sp.GetSlotDeg()))
+	}
+	want := []struct {
+		x, width, length, deg float64
+	}{
+		{20e6, 600_000, 1_650_000, 0},
+		{25e6, 400_000, 0, 0},
+		{10e6, 600_000, 1_650_000, 90},
+	}
+	for i, w := range want {
+		if sp.GetXy()[2*i] != w.x || sp.GetDiameter()[i] != w.width || sp.GetSlotLength()[i] != w.length || math.Abs(sp.GetSlotDeg()[i]-w.deg) > 1e-9 {
+			t.Errorf("hole %d is at x %v, %v wide, slot %v long at %v degrees, want x %v, %v wide, slot %v at %v",
+				i, sp.GetXy()[2*i], sp.GetDiameter()[i], sp.GetSlotLength()[i], sp.GetSlotDeg()[i], w.x, w.width, w.length, w.deg)
+		}
+	}
+}
+
+// A span of round holes carries no slot fields, so a board of plain vias sends nothing more (agni
+// 2084).
+func TestRoundDrillSpansCarryNoSlot(t *testing.T) {
+	b := slotBoard()
+	b.Stackup = &geom.Stackup{Layers: []*geom.StackLayer{{Name: "F.Cu", Kind: "copper", Layer: "F.Cu"}, {Name: "B.Cu", Kind: "copper", Layer: "B.Cu"}}}
+	b.Placements[0].Pads[0].DrillSlot = nil
+	b.Nets[0].Vias[0].DrillSlot = nil
+	sp := BoardStack(b).GetDrills()[0]
+	if len(sp.GetDiameter()) != 2 || len(sp.GetSlotLength()) != 0 || len(sp.GetSlotDeg()) != 0 {
+		t.Errorf("span has %d diameters, slot lengths %v and angles %v, want 2 and no slot fields", len(sp.GetDiameter()), sp.GetSlotLength(), sp.GetSlotDeg())
+	}
+}
+
+// The stack view cuts a slot of HoleCutMm or wider out of the board as a stadium (agni 2084). The
+// pad's slot is 1.2 by 3 mm and runs along x, so a point 1 mm along its axis lies in the slot and
+// outside the 0.6 mm circle a round hole of its width would cut. A point 1 mm across the axis stays
+// on the board.
+func TestTheOutlineCutsALargeSlotAsAStadium(t *testing.T) {
+	b := slotBoard()
+	pad := b.Placements[0].Pads[0]
+	pad.Drill, pad.Size = 1_200_000, &geom.Point{X: 3_600_000, Y: 1_800_000}
+	pad.DrillSlot = &geom.DrillSlot{Length: 3_000_000}
+	tris := outlineTris(b)
+	var pts [][2]int64
+	for i := 0; i+1 < len(tris); i += 2 {
+		pts = append(pts, [2]int64{int64(tris[i]), int64(tris[i+1])})
+	}
+	if len(pts) == 0 {
+		t.Fatal("the outline filled no triangles")
+	}
+	for _, c := range []struct {
+		what  string
+		x, y  float64
+		board bool
+	}{
+		{"the slot's centre", 10e6, 10e6, false},
+		{"1 mm along the slot's axis", 11e6, 10e6, false},
+		{"1 mm along the other way", 9e6, 10e6, false},
+		{"1 mm across the slot's axis", 10e6, 11e6, true},
+		{"past the slot's end", 11.8e6, 10e6, true},
+	} {
+		if got := inTriangles(pts, c.x, c.y); got != c.board {
+			t.Errorf("%s at (%.1f, %.1f) mm: on the board = %v, want %v", c.what, c.x/1e6, c.y/1e6, got, c.board)
+		}
+	}
+}

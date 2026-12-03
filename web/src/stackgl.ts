@@ -4,9 +4,11 @@
 // face, and x and y sit in the packed sheet's rebased frame. The shaders turn a depth into z, so the
 // explode control changes two uniforms and uploads nothing.
 //
-// Every barrel is one shared cylinder, drawn once per hole from a row of five floats: the hole's
-// centre, its radius and the depths it runs between. Jetson has some 3,400 plated holes, and a
-// cylinder of their own for each took 1.9 MB, 18% of what the board's own buffers hold.
+// Every barrel is one shared cylinder, drawn once per hole from a row of seven floats: the hole's
+// centre, its radius, the depths it runs between, and a slot's half length and angle. Jetson has some
+// 3,400 plated holes, and a cylinder of their own for each took 1.9 MB, 18% of what the board's own
+// buffers hold. A slot stretches the shared cylinder into a stadium prism (barrelPoint, agni issue
+// 2084).
 
 import type { BoardStackView } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import type { StackLayout } from "./stacklayout.js";
@@ -17,8 +19,10 @@ type Rgba = [number, number, number, number];
 // BARREL_SIDES is how many flat sides a barrel draws with.
 export const BARREL_SIDES = 8;
 
-// HOLE_FLOATS is the length of one hole's row: x, y, radius, the top depth and the bottom depth.
-export const HOLE_FLOATS = 5;
+// HOLE_FLOATS is the length of one hole's row: x, y, radius, the top depth, the bottom depth, a slot's
+// half length past its round ends' centre, and the slot's angle in radians. A round hole has a half
+// length of 0.
+export const HOLE_FLOATS = 7;
 
 // SLAB_ALPHA is how opaque a slab draws, by its kind. A board has a dozen dielectrics, so each tints
 // lightly, or the layers under them vanish.
@@ -79,7 +83,10 @@ export function stackGeometry(view: BoardStackView, layout: StackLayout, originX
     // leaves them unset for a span the stack cannot place.
     if (sp.topMm === undefined || sp.bottomMm === undefined) continue;
     for (let i = 0; i < sp.diameter.length; i++) {
-      holes.push(sp.xy[2 * i] - originX, sp.xy[2 * i + 1] - originY, sp.diameter[i] / 2, sp.topMm, sp.bottomMm);
+      // A slot's ends sit half its length less its width from its centre (BoardDrillSpan.slot_length).
+      const half = Math.max(0, ((sp.slotLength[i] ?? 0) - sp.diameter[i]) / 2);
+      const angle = half > 0 ? ((sp.slotDeg[i] ?? 0) * Math.PI) / 180 : 0;
+      holes.push(sp.xy[2 * i] - originX, sp.xy[2 * i + 1] - originY, sp.diameter[i] / 2, sp.topMm, sp.bottomMm, half, angle);
       nets.push(sp.net[i] ?? "");
     }
   }
@@ -115,28 +122,44 @@ export function stackGeometry(view: BoardStackView, layout: StackLayout, originX
   return { holes: Float32Array.from(holes), nets, slabs: Float32Array.from(slabs), faces, boardFaces, boardWall };
 }
 
-// barrelSides is the shared cylinder, as triangles of (cos, sin, end) with end 0 at the top.
+// barrelSides is the shared cylinder, as triangles of (cos, sin, end) with end 0 at the top. Its
+// corners sit half a side off the x axis, so no corner has a cos of 0. barrelPoint then moves each
+// corner to one end of a slot, and the two sides that cross the y axis become the slot's flat walls.
 export function barrelSides(): Float32Array {
   const out: number[] = [];
   for (let k = 0; k < BARREL_SIDES; k++) {
-    const a0 = (2 * Math.PI * k) / BARREL_SIDES;
-    const a1 = (2 * Math.PI * (k + 1)) / BARREL_SIDES;
+    const a0 = (2 * Math.PI * (k + 0.5)) / BARREL_SIDES;
+    const a1 = (2 * Math.PI * (k + 1.5)) / BARREL_SIDES;
     const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
     out.push(c0, s0, 0, c1, s1, 0, c1, s1, 1, c0, s0, 0, c1, s1, 1, c0, s0, 1);
   }
   return Float32Array.from(out);
 }
 
+// barrelPoint places a corner (cx, cy) of the shared cylinder for one hole's HOLE_FLOATS row, as
+// BARREL_SRC does on the GPU. The corner sits at the hole's radius about the centre of the slot end
+// on its side of the axis, and the axis turns by the slot's angle. A round hole's two ends meet at its
+// centre.
+export function barrelPoint(cx: number, cy: number, row: ArrayLike<number>): { x: number; y: number } {
+  const lx = cx * row[2] + Math.sign(cx) * row[5];
+  const ly = cy * row[2];
+  const c = Math.cos(row[6]), s = Math.sin(row[6]);
+  return { x: row[0] + c * lx - s * ly, y: row[1] + s * lx + c * ly };
+}
+
 const BARREL_SRC = `#version 300 es
 in vec3 a_side;
 in vec3 a_hole;
 in vec2 a_span;
+in vec2 a_slot;
 uniform mat4 u_view;
 uniform float u_zTop;
 uniform float u_zPerMm;
 void main() {
   float depth = mix(a_span.x, a_span.y, a_side.z);
-  vec2 at = a_hole.xy + a_side.xy * a_hole.z;
+  vec2 local = a_side.xy * a_hole.z + vec2(sign(a_side.x) * a_slot.x, 0.0);
+  float c = cos(a_slot.y), s = sin(a_slot.y);
+  vec2 at = a_hole.xy + vec2(c * local.x - s * local.y, s * local.x + c * local.y);
   gl_Position = u_view * vec4(at, u_zTop - depth * u_zPerMm, 1.0);
 }
 `;
@@ -261,6 +284,7 @@ export class StackExtras {
   private readonly byNet = new Map<string, number[]>();
   private readonly holeLoc: number;
   private readonly spanLoc: number;
+  private readonly slotLoc: number;
   private readonly holeBuf: WebGLBuffer;
   private readonly bodyPart: Part & { zBottom: WebGLUniformLocation | null; hScale: WebGLUniformLocation | null };
   // bytes is what the barrels and slabs hold on the GPU.
@@ -306,11 +330,14 @@ export class StackExtras {
     this.holeBuf = upload(geometry.holes);
     this.holeLoc = gl.getAttribLocation(this.barrels.prog, "a_hole");
     this.spanLoc = gl.getAttribLocation(this.barrels.prog, "a_span");
+    this.slotLoc = gl.getAttribLocation(this.barrels.prog, "a_slot");
     gl.enableVertexAttribArray(this.holeLoc);
     gl.enableVertexAttribArray(this.spanLoc);
+    gl.enableVertexAttribArray(this.slotLoc);
     this.pointHoles(0);
     gl.vertexAttribDivisor(this.holeLoc, 1);
     gl.vertexAttribDivisor(this.spanLoc, 1);
+    gl.vertexAttribDivisor(this.slotLoc, 1);
 
     gl.bindVertexArray(this.slabs.vao);
     upload(geometry.slabs);
@@ -345,6 +372,7 @@ export class StackExtras {
     gl.bindBuffer(gl.ARRAY_BUFFER, this.holeBuf);
     gl.vertexAttribPointer(this.holeLoc, 3, gl.FLOAT, false, stride, first * stride);
     gl.vertexAttribPointer(this.spanLoc, 2, gl.FLOAT, false, stride, first * stride + 12);
+    gl.vertexAttribPointer(this.slotLoc, 2, gl.FLOAT, false, stride, first * stride + 20);
   }
 
   private use(p: Part, o: StackDrawOptions): void {
