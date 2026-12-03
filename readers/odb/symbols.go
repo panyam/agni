@@ -123,14 +123,19 @@ func (s symbolShape) hole() int64 {
 // drill reads a drill hit's symbol, turned rot degrees clockwise as the file writes it, into a hole
 // (agni 2068). An oval symbol with unequal sides is a slot: its diameter is the narrow width, and its
 // DrillSlot holds the long side and the angle of its axis on the board, counter-clockwise. Any other
-// symbol is a round hole and returns no slot.
-func (s symbolShape) drill(rot float64) (int64, *geom.DrillSlot) {
+// symbol is a round hole and returns no slot. A mirrored hit (orient 9) turns its symbol clockwise
+// and then mirrors it in x, which leaves the axis at axis + rot, as a mirrored pad's angle is +rot
+// (agni 2105).
+func (s symbolShape) drill(rot float64, mirror bool) (int64, *geom.DrillSlot) {
 	if s.shape != "oval" || s.w <= 0 || s.h <= 0 || s.w == s.h {
 		return s.hole(), nil
 	}
 	axis, long := 0.0, s.w
 	if s.h > s.w {
 		axis, long = 90, s.h
+	}
+	if mirror {
+		return s.hole(), &geom.DrillSlot{Length: long, RotationDeg: normDeg(axis + rot)}
 	}
 	return s.hole(), &geom.DrillSlot{Length: long, RotationDeg: normDeg(axis - rot)}
 }

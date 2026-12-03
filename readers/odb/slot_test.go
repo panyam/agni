@@ -80,3 +80,41 @@ func TestAnOvalDrillHitReadsAsASlot(t *testing.T) {
 		t.Errorf("VIN via drill %d, slot %v, want 0.6mm wide, 1.65mm long, at 60 degrees", via.GetDrill(), via.GetDrillSlot())
 	}
 }
+
+// A mirrored drill hit (orient 9) turns its symbol clockwise and then mirrors it in x, so its slot
+// runs at the symbol's axis plus the angle, as a mirrored pad does (agni 2105). The upright slot of
+// TestAnOvalDrillHitReadsAsASlot, mirrored at 30 degrees, runs at 120 degrees on the board, where
+// the plain hit runs at 60.
+func TestAMirroredOvalDrillHitTurnsTheOtherWay(t *testing.T) {
+	fsys := jobWith(t, "testdata/inch-job", map[string]string{
+		"steps/pcb/layers/npth/features":  "UNITS=MM\n$0 oval600.0x1650.0\nP 31.75 5.08 0 P 0 9 30\n",
+		"steps/pcb/layers/drill/features": "UNITS=MM\n$0 oval600.0x1650.0\nP 22.86 16.51 0 P 0 9 30\n",
+	})
+	_, g := readJob(t, fsys)
+
+	u2 := placement(t, g, "U2")
+	var pad *geom.Pad
+	for _, p := range u2.GetPads() {
+		if p.GetNumber() == "2" {
+			pad = p
+		}
+	}
+	if pad == nil || pad.GetDrillSlot() == nil {
+		t.Fatalf("U2.2 = %v, want a slotted pad", pad)
+	}
+	if got := geomath.SlotAngle(u2, pad); math.Abs(got-120) > 1e-6 {
+		t.Errorf("U2.2's mirrored slot runs at %v degrees on the board, want 120", got)
+	}
+	var via *geom.Via
+	for _, nc := range g.GetNets() {
+		if nc.GetNet() == "VIN" && len(nc.GetVias()) == 1 {
+			via = nc.GetVias()[0]
+		}
+	}
+	if via == nil {
+		t.Fatal("no VIN via")
+	}
+	if got := via.GetDrillSlot().GetRotationDeg(); math.Abs(got-120) > 1e-6 {
+		t.Errorf("VIN via's mirrored slot runs at %v degrees, want 120", got)
+	}
+}
