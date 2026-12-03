@@ -410,7 +410,7 @@ func (b *boardBuilder) pad(placedPad int, bottom bool) *geom.Pad {
 		return pad
 	}
 	st := b.padstack(ps)
-	pad.Shape, pad.Size, pad.Drill = st.shape, st.size, st.drill
+	pad.Shape, pad.Size, pad.Drill, pad.DrillSlot = st.shape, st.size, st.drill, st.slot()
 	pad.Padstack = b.stackEntry(ps, bottom)
 	switch {
 	case st.count > 1:
@@ -429,10 +429,17 @@ func (b *boardBuilder) pad(placedPad int, bottom bool) *geom.Pad {
 
 // stack is what a pad or via takes from its padstack: the land on its first copper layer, the hole,
 // and the copper span.
+//
+// A slotted hole's two sides are psSlotX and psSlotY, in the padstack's frame (agni 2084). drill
+// takes the narrow side, the bit that cuts the slot, and slotLen the long side. slotDeg is the
+// slot's axis in the padstack's frame: 0 when x is the long side and 90 when y is. Allegro's extract
+// names the same sides and calls the figure OBLONG_X or OBLONG_Y. A round hole leaves slotLen 0.
 type stack struct {
 	shape        string
 	size         *geom.Point
 	drill        int64
+	slotLen      int64
+	slotDeg      float64
 	start, count int
 }
 
@@ -453,11 +460,23 @@ func (b *boardBuilder) padstack(off int) stack {
 		st.size = &geom.Point{X: p.nm(float64(p.i32(c, l.psW))), Y: p.nm(float64(p.i32(c, l.psW+4)))}
 	}
 	drill := p.u32(off, l.psDrill)
-	if sx, sy := p.u32(off, l.psSlotX), p.u32(off, l.psSlotY); sy > 0 && sy < sx {
-		drill = sy // a slot is drawn by its narrower dimension, the drill bit's
+	switch sx, sy := p.u32(off, l.psSlotX), p.u32(off, l.psSlotY); {
+	case sy > 0 && sy < sx:
+		drill, st.slotLen = sy, p.nm(float64(sx))
+	case sx > 0 && sx < sy:
+		drill, st.slotLen, st.slotDeg = sx, p.nm(float64(sy)), 90
 	}
 	st.drill = p.nm(float64(drill))
 	return st
+}
+
+// slot returns a new DrillSlot for a slotted padstack, or nil for a round hole. Each pad and via
+// gets its own.
+func (st stack) slot() *geom.DrillSlot {
+	if st.slotLen == 0 {
+		return nil
+	}
+	return &geom.DrillSlot{Length: st.slotLen, RotationDeg: st.slotDeg}
 }
 
 // Slots within one copper layer's components, in the order a 0x1C holds them.
@@ -639,7 +658,7 @@ func (b *boardBuilder) via(off int, nc *geom.NetCopper) {
 	v := &geom.Via{At: b.pt(p.i32(off, p.l.viaX), p.i32(off, p.l.viaX+4)), LayerFrom: "F.Cu", LayerTo: "B.Cu"}
 	if ps, ok := p.at(p.u32(off, p.l.viaPadstack), tagPadstack); ok {
 		st := b.padstack(ps)
-		v.Drill = st.drill
+		v.Drill, v.DrillSlot = st.drill, st.slot()
 		v.Padstack = b.stackEntry(ps, false)
 		if st.size != nil {
 			v.Size = st.size.GetX()

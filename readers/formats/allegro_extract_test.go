@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"math"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -22,6 +23,8 @@ type allegroExtract struct {
 	widths map[int64]bool
 	// padRows are the padstack rows, one per padstack and layer, in the extract's order.
 	padRows []extractPadRow
+	// slots are the padstacks whose ~DRILL row names an OVAL SLOT, by padstack name.
+	slots map[string]extractSlot
 	// shapes are the ETCH shapes, by "<layer>|<record>": the net and the voids, counted by their
 	// numbers. An ETCH line or arc whose record tag has a third number is a shape's edge; 0 is
 	// the outline and any other number a void.
@@ -39,6 +42,13 @@ type extractPadRow struct {
 	padstack, layer string
 	pad, thermal    extractPadShape
 	antipad         extractPadShape
+}
+
+// extractSlot is a slotted padstack's ~DRILL row. That row puts the drill's x and y sides in the
+// PADWIDTH and PADHGHT columns, and the slot's figure, OBLONG_X or OBLONG_Y, in PADFLASH.
+type extractSlot struct {
+	x, y   float64 // mils
+	figure string
 }
 
 type extractPadShape struct {
@@ -140,6 +150,12 @@ func readAllegroExtract(t *testing.T, path string) *allegroExtract {
 			// The technical rows (~DRILL, ~TSM) put words in the size columns, so only the copper
 			// rows are read.
 			if strings.HasPrefix(row["LAYER"], "~") {
+				if row["LAYER"] == "~DRILL" && slices.Contains(cells, "OVAL SLOT") {
+					if x.slots == nil {
+						x.slots = map[string]extractSlot{}
+					}
+					x.slots[row["PAD_NAME"]] = extractSlot{x: extractNum(t, row["PADWIDTH"]), y: extractNum(t, row["PADHGHT"]), figure: row["PADFLASH"]}
+				}
 				continue
 			}
 			shape := func(prefix string) extractPadShape {

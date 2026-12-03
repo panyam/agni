@@ -61,7 +61,23 @@ type pad struct {
 	roundRect bool
 	hole      int64
 	rot       float64
+	// A slotted hole's length and its turn within the pad, CCW, from the size-and-shape
+	// subrecord (agni 2084). slotLen is 0 for a round or square hole.
+	slotLen int64
+	slotDeg float64
 }
+
+// Pads6's size-and-shape subrecord, the sixth, as KiCad's Altium importer lays it out: 29 inner
+// layer sizes (x words, then y words) and 29 inner shapes, a pad byte, then the hole's shape, the
+// slot's length and the slot's turn in degrees. 596 bytes is the shortest Altium writes.
+const (
+	padSizeShapeLen = 596
+	padHoleShape    = 262
+	padSlotSize     = 263
+	padSlotRotation = 267
+	padAltShape     = 532 // the first of the alternative shapes, 9 for a rounded rectangle
+	holeShapeSlot   = 2
+)
 
 type via struct {
 	net       int
@@ -248,8 +264,11 @@ func (p *pcb) readPads(read reader) error {
 			shape: g.u8(49),
 			rot:   g.f64(52),
 		}
-		if st := field(r.subs[5]); len(st) >= 596 && st.u8(532) == 9 {
-			pd.roundRect = true
+		if st := field(r.subs[5]); len(st) >= padSizeShapeLen {
+			pd.roundRect = st.u8(padAltShape) == 9
+			if st.u8(padHoleShape) == holeShapeSlot {
+				pd.slotLen, pd.slotDeg = int64(st.i32(padSlotSize)), st.f64(padSlotRotation)
+			}
 		}
 		if pd.comp >= 0 && pd.comp < len(p.comps) && pd.name != "" {
 			p.comps[pd.comp].namedPads++
