@@ -21,13 +21,15 @@ software and reads the open steps three to four times slower (#2053). A slow was
 exercise is worth checking against its `agni seed` line first, since a refused seed (`put: 0`) is
 silent and makes the browser parse the board itself. #2066 moved to #1710, with its findings at the
 top: an ODB++ Jetson open reads its board in 768 ms and packs it in 230 ms, and nothing tracks the
-read yet. #2091 (waiting) holds a server-side listing cache. Mission #1710 (open any format) is active since 2026-12-02, at 18 of 29, with #2099 next. PR 2097 closed #1328: a
+read yet. #2091 (waiting) holds a server-side listing cache. Mission #1710 (open any format) is active since 2026-12-02, at 20 of 30, with #134 next. PR 2104 (open) closes
+#2099: `CLAYR6.EDF` holds only the top page of an older revision, so EDIF's exercise row says no
+oracle. #2103 (waiting) holds finding an EDIF pair from one save, and the user may have an
+`.edn`/`.eds` pair for it. A sanitized `agni edif inspect` pair report was proposed there, not filed. PR 2097 closed #1328: a
 KiCad bus's segment ends draw round in SVG and WebGL, so a bend and an entry meet joined. PR 2096
 closed #681: a KiCad 9.0 board's teardrops are one `(` short, and the board parse reads them as
 KiCad does. PR 2100 closed #2098: `make exercise-formats` passed at `1a265e00` with compared rows
 for EDIF and OrCAD (Clay R6 against `pstxnet.dat`), IPC-2581 (parasdr against its board) and gEDA
-(a repo fixture against Lepton). EDIF keeps 65 of 564 pins, 741 known gaps that #2099 holds.
-xschem still has no corpus file and no netlist oracle, noted on #134.
+(a repo fixture against Lepton). xschem still has no corpus file and no netlist oracle, noted on #134.
 Mission #2033 (onboarding) closed with PR 2073, and PR 2077 closed its follow-ups #2071 and #2076.
 An import now brings its project as a pack, a push marks an imported design, and the chart and
 bundle run connect-only. PR 2069 closed #2031, so a `postgres://` store signs in with an Entra ID
