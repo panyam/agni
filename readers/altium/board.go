@@ -350,9 +350,12 @@ func (b *boardBuilder) zones() {
 	}
 }
 
-// art emits silkscreen lines and arcs, and the designators and comments drawn on the silkscreen.
+// art emits silkscreen lines and arcs, and the designators and comments drawn on the silkscreen. It
+// emits the documentation layers' lines, arcs and text too, each on the row docLayers names (agni
+// issue 2079).
 func (b *boardBuilder) art() {
-	silk := map[byte]string{layerTopOverlay: "F.SilkS", layerBotOverlay: "B.SilkS"}
+	silk := docLayers(b.p.board)
+	silk[layerTopOverlay], silk[layerBotOverlay] = "F.SilkS", "B.SilkS"
 	ref := func(i int) string {
 		if i < 0 || i >= len(b.p.comps) {
 			return ""

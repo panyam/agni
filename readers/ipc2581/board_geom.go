@@ -31,7 +31,9 @@ import (
 // an Xform's mirror on one, are not read. Revision B's SlotCavity has no Location and draws its edge
 // in Line, Arc and Outline elements, and is not read. A PadStackDef is not read, since the
 // export that names padstacks on its lands defines none. It emits silkscreen/fab body graphics,
-// composing a package's Marking/Outline/AssemblyDrawing per placement. It emits copper plane and
+// composing a package's Marking/Outline/AssemblyDrawing per placement. It emits each ASSEMBLY and
+// DOCUMENT layer's lines, polylines and contour outlines on a documentation row named by
+// boardlayer.DocName (agni issue 2079). Text on those layers is not read. It emits copper plane and
 // pour fills as copper shapes on their net, each cutout a hole (WS1-031, agni 1357). IPC-2581
 // states no zone a designer drew, so the read has none. Emitted coordinates are integer
 // nanometers (unit_nm=1), matching the KiCad producer so downstream consumers see one frame.
@@ -233,6 +235,7 @@ func (f *ipcGeomFile) toBoardGeometry(src string) *geom.BoardGeometry {
 	}
 	g := &geom.BoardGeometry{UnitNm: 1, Prov: &geom.Provenance{SourceFile: src}}
 	names := f.layerNames()
+	docs := f.docLayerNames()
 
 	for i, l := range f.Layers {
 		// kind keeps IPC-2581's layerFunction verbatim, same discipline as KiCad's kind word. A
@@ -240,7 +243,11 @@ func (f *ipcGeomFile) toBoardGeometry(src string) *geom.BoardGeometry {
 		if k, _ := stackKind(l.Function); k == "dielectric" {
 			continue
 		}
-		g.Layers = append(g.Layers, &geom.BoardLayer{Number: int32(i), Name: names.of(l.Name), Kind: l.Function})
+		name := names.of(l.Name)
+		if d, ok := docs[l.Name]; ok {
+			name = d
+		}
+		g.Layers = append(g.Layers, &geom.BoardLayer{Number: int32(i), Name: name, Kind: l.Function})
 	}
 	g.Stackup = f.stackup(names)
 
@@ -254,7 +261,7 @@ func (f *ipcGeomFile) toBoardGeometry(src string) *geom.BoardGeometry {
 	g.Placements = append(g.Placements, f.placements(src, nmPerUnit, prims, pkgPins, stacks)...)
 	g.Nets = f.copperNets(nmPerUnit, prims, stacks)
 	g.Padstacks = stacks.entries
-	g.Graphics = f.graphics(nmPerUnit)
+	g.Graphics = append(f.graphics(nmPerUnit), f.docGraphics(nmPerUnit)...)
 	return g
 }
 

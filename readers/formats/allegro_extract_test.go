@@ -29,6 +29,10 @@ type allegroExtract struct {
 	// numbers. An ETCH line or arc whose record tag has a third number is a shape's edge; 0 is
 	// the outline and any other number a void.
 	shapes map[string]*extractShape
+	// drawn counts the lines and arcs, and texts counts the text rows, of each class and subclass
+	// outside ETCH, keyed "<CLASS>/<SUBCLASS>" (agni issue 2079). An extract row of a line or an arc
+	// is one segment.
+	drawn, texts map[string]int
 }
 
 type extractShape struct {
@@ -124,6 +128,18 @@ func readAllegroExtract(t *testing.T, path string) *allegroExtract {
 				x.pinAt[row["REFDES"]+"."+row["PIN_NUMBER"]] = [2]float64{extractNum(t, row["PIN_X"]), extractNum(t, row["PIN_Y"])}
 			}
 		case "CLASS":
+			if row["CLASS"] != "ETCH" {
+				if x.drawn == nil {
+					x.drawn, x.texts = map[string]int{}, map[string]int{}
+				}
+				key := row["CLASS"] + "/" + row["SUBCLASS"]
+				switch row["GRAPHIC_DATA_NAME"] {
+				case "LINE", "ARC":
+					x.drawn[key]++
+				case "TEXT":
+					x.texts[key]++
+				}
+			}
 			// A line's width is GRAPHIC_DATA_5 and an arc's GRAPHIC_DATA_8.
 			if tag := strings.Fields(row["RECORD_TAG"]); row["CLASS"] == "ETCH" && len(tag) == 3 {
 				if x.shapes == nil {

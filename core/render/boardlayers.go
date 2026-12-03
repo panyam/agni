@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	"github.com/panyam/agni/internal/boardlayer"
 )
 
 // boardStrata is how one board divides into the rows a reader can show and hide (agni 1351). It
@@ -84,7 +85,7 @@ func planBoardStrata(b *geom.BoardGeometry, style Style) *boardStrata {
 	}
 	for _, ly := range artLayers(b) {
 		fallback := groupBoardSilk
-		if strings.HasSuffix(ly, ".Fab") {
+		if hiddenByDefault(artKind(ly)) {
 			fallback = groupBoardFab
 		}
 		s.art[ly] = alloc(fallback, boardArtColor(style, ly))
@@ -189,7 +190,7 @@ func (s *boardStrata) artGroup(layer string) uint8 {
 	if g, ok := s.art[layer]; ok {
 		return g
 	}
-	if strings.HasSuffix(layer, ".Fab") {
+	if hiddenByDefault(artKind(layer)) {
 		return groupBoardFab
 	}
 	return groupBoardSilk
@@ -263,7 +264,8 @@ func byLayerTable(b *geom.BoardGeometry, set map[string]bool) []string {
 }
 
 // artLayers lists the graphics layers that draw something, graphics or text, in the layer table's
-// order and then by name for a layer the table lacks.
+// order and then by name for a layer the table lacks. The documentation layers come after the rest
+// (agni issue 2079), so the layer list ends with the rows a viewer opens hidden.
 func artLayers(b *geom.BoardGeometry) []string {
 	used := map[string]bool{}
 	for _, gr := range b.GetGraphics() {
@@ -276,7 +278,11 @@ func artLayers(b *geom.BoardGeometry) []string {
 			used[t.GetLayer()] = true
 		}
 	}
-	return byLayerTable(b, used)
+	out := byLayerTable(b, used)
+	sort.SliceStable(out, func(i, j int) bool {
+		return boardlayer.DocKind(out[i]) == "" && boardlayer.DocKind(out[j]) != ""
+	})
+	return out
 }
 
 func hasThrough(b *geom.BoardGeometry) bool {
@@ -295,7 +301,13 @@ func hasThrough(b *geom.BoardGeometry) bool {
 	return false
 }
 
+// artKind is a graphics layer's row kind, read off its name in the contract's vocabulary. KiCad's
+// suffixes give silk, fab and courtyard. The suffix boardlayer.DocName gives names a documentation
+// kind (agni issue 2079). Any other layer, such as KiCad's Dwgs.User, is graphic.
 func artKind(layer string) string {
+	if k := boardlayer.DocKind(layer); k != "" {
+		return k
+	}
 	switch {
 	case strings.HasSuffix(layer, ".SilkS"):
 		return "silk"
@@ -309,9 +321,10 @@ func artKind(layer string) string {
 
 // hiddenByDefault says a viewer opens the board with a row of this kind hidden (agni issue 2016). A
 // fab row's text is each part's value and reference, and on a dense board it covers the copper (agni
-// 1486).
+// 1486). An assembly drawing repeats the fab drawing, and a drill drawing, dimensions and notes draw
+// off the board or over it, so the documentation kinds open hidden too (agni issue 2079).
 func hiddenByDefault(kind string) bool {
-	return kind == "fab"
+	return kind == "fab" || boardlayer.IsDocKind(kind)
 }
 
 // FirstChunks names the chunks a viewer asks for first, given the board's rows and its layer choice

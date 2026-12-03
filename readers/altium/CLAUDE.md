@@ -13,3 +13,4 @@ This file covers the Altium `.PcbDoc` reader.
 - **The reader leaves out copper from a polygon pour or a graphical component**, as Altium's export does.
 - **Part numbers come from the `PrimitiveParameters` stream.** Some parts spell the key `PartNumber`, and that spelling is an MPN alias.
 - **A slotted pad's hole is in Pads6's sixth subrecord** (agni 2084). The hole shape is at 262 (2 a slot), the slot length at 263 and its turn within the pad at 267. The pad's hole size is the slot's width. `TestAltiumSlotsMatchItsASCIISave` holds the OSP carrier's 28 slots to the ASCII save's `HOLETYPE=2`, `HOLEWIDTH` and `HOLEROTATION`.
+- **A mechanical layer is a documentation row only when Board6 marks it `MECHENABLED`** (agni 2079). Its number says only that it is mechanical, so its Board6 name gives the kind. foxBMS's master draws on a disabled Mechanical 16.

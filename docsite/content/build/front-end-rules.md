@@ -83,7 +83,7 @@ come a layer at a time (agni issue 2010).
 1. `GetSheet` with `first_layers` answers the board's rows, its stack and the chunks a viewer
    shows first, in one answer (agni issue 2016). With `chosen`, the shown rows are the rows
    `hidden` does not name. Without it, they are the rows whose `hidden_by_default` is false, which
-   today leaves out the fab rows. `render.FirstChunks` picks the chunks, and a front end that wants
+   leaves out the fab rows and the assembly, drill drawing and document rows (agni issue 2079). `render.FirstChunks` picks the chunks, and a front end that wants
    to know which chunks it holds follows the same rule. `layers_only` still answers the rows and
    stack alone, for a front end that picks its layers some other way.
 2. `GetSheet` with `layers` naming rows answers one `PackedSheet` per row in `layer_sheets`. Each
