@@ -3904,6 +3904,116 @@ impl<'de> serde::Deserialize<'de> for BodyModel {
         deserializer.deserialize_struct("agni.v1.geom.BodyModel", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for Chamfer {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.ratio != 0. {
+            len += 1;
+        }
+        if !self.corners.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.geom.Chamfer", len)?;
+        if self.ratio != 0. {
+            struct_ser.serialize_field("ratio", &self.ratio)?;
+        }
+        if !self.corners.is_empty() {
+            struct_ser.serialize_field("corners", &self.corners)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for Chamfer {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "ratio",
+            "corners",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Ratio,
+            Corners,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "ratio" => Ok(GeneratedField::Ratio),
+                            "corners" => Ok(GeneratedField::Corners),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = Chamfer;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.geom.Chamfer")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<Chamfer, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut ratio__ = None;
+                let mut corners__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Ratio => {
+                            if ratio__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ratio"));
+                            }
+                            ratio__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::Corners => {
+                            if corners__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("corners"));
+                            }
+                            corners__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(Chamfer {
+                    ratio: ratio__.unwrap_or_default(),
+                    corners: corners__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.geom.Chamfer", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for ComponentPlacement {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -7644,6 +7754,9 @@ impl serde::Serialize for Pad {
         if self.drill_slot.is_some() {
             len += 1;
         }
+        if self.chamfer.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.Pad", len)?;
         if !self.number.is_empty() {
             struct_ser.serialize_field("number", &self.number)?;
@@ -7677,6 +7790,9 @@ impl serde::Serialize for Pad {
         if let Some(v) = self.drill_slot.as_ref() {
             struct_ser.serialize_field("drillSlot", v)?;
         }
+        if let Some(v) = self.chamfer.as_ref() {
+            struct_ser.serialize_field("chamfer", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -7699,6 +7815,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
             "padstack",
             "drill_slot",
             "drillSlot",
+            "chamfer",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -7713,6 +7830,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
             Net,
             Padstack,
             DrillSlot,
+            Chamfer,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -7744,6 +7862,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
                             "net" => Ok(GeneratedField::Net),
                             "padstack" => Ok(GeneratedField::Padstack),
                             "drillSlot" | "drill_slot" => Ok(GeneratedField::DrillSlot),
+                            "chamfer" => Ok(GeneratedField::Chamfer),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -7773,6 +7892,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
                 let mut net__ = None;
                 let mut padstack__ = None;
                 let mut drill_slot__ = None;
+                let mut chamfer__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Number => {
@@ -7839,6 +7959,12 @@ impl<'de> serde::Deserialize<'de> for Pad {
                             }
                             drill_slot__ = map_.next_value()?;
                         }
+                        GeneratedField::Chamfer => {
+                            if chamfer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("chamfer"));
+                            }
+                            chamfer__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(Pad {
@@ -7852,6 +7978,7 @@ impl<'de> serde::Deserialize<'de> for Pad {
                     net: net__.unwrap_or_default(),
                     padstack: padstack__.unwrap_or_default(),
                     drill_slot: drill_slot__,
+                    chamfer: chamfer__,
                 })
             }
         }
@@ -7878,6 +8005,9 @@ impl serde::Serialize for PadShape {
         if !self.outline.is_empty() {
             len += 1;
         }
+        if self.chamfer.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.PadShape", len)?;
         if !self.shape.is_empty() {
             struct_ser.serialize_field("shape", &self.shape)?;
@@ -7890,6 +8020,9 @@ impl serde::Serialize for PadShape {
         }
         if !self.outline.is_empty() {
             struct_ser.serialize_field("outline", &self.outline)?;
+        }
+        if let Some(v) = self.chamfer.as_ref() {
+            struct_ser.serialize_field("chamfer", v)?;
         }
         struct_ser.end()
     }
@@ -7905,6 +8038,7 @@ impl<'de> serde::Deserialize<'de> for PadShape {
             "size",
             "offset",
             "outline",
+            "chamfer",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -7913,6 +8047,7 @@ impl<'de> serde::Deserialize<'de> for PadShape {
             Size,
             Offset,
             Outline,
+            Chamfer,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -7938,6 +8073,7 @@ impl<'de> serde::Deserialize<'de> for PadShape {
                             "size" => Ok(GeneratedField::Size),
                             "offset" => Ok(GeneratedField::Offset),
                             "outline" => Ok(GeneratedField::Outline),
+                            "chamfer" => Ok(GeneratedField::Chamfer),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -7961,6 +8097,7 @@ impl<'de> serde::Deserialize<'de> for PadShape {
                 let mut size__ = None;
                 let mut offset__ = None;
                 let mut outline__ = None;
+                let mut chamfer__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Shape => {
@@ -7987,6 +8124,12 @@ impl<'de> serde::Deserialize<'de> for PadShape {
                             }
                             outline__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Chamfer => {
+                            if chamfer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("chamfer"));
+                            }
+                            chamfer__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(PadShape {
@@ -7994,6 +8137,7 @@ impl<'de> serde::Deserialize<'de> for PadShape {
                     size: size__,
                     offset: offset__,
                     outline: outline__.unwrap_or_default(),
+                    chamfer: chamfer__,
                 })
             }
         }

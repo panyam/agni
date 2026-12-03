@@ -64,7 +64,7 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object kind_ = "";
   /**
    * <pre>
-   * "net" | "component" | "pin" | "bus"
+   * "net" | "component" | "pin" | "bus" | "design" | "part"
    * </pre>
    *
    * <code>string kind = 1 [json_name = "kind"];</code>
@@ -85,7 +85,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * "net" | "component" | "pin" | "bus"
+   * "net" | "component" | "pin" | "bus" | "design" | "part"
    * </pre>
    *
    * <code>string kind = 1 [json_name = "kind"];</code>
@@ -111,7 +111,8 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object ref_ = "";
   /**
    * <pre>
-   * net name (kind=net) or ref_des (kind=component | pin)
+   * ref is the net name (kind=net), the ref_des (kind=component | pin), the design's name
+   * (kind=design) or the MPN (kind=part).
    * </pre>
    *
    * <code>string ref = 2 [json_name = "ref"];</code>
@@ -132,7 +133,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * net name (kind=net) or ref_des (kind=component | pin)
+   * ref is the net name (kind=net), the ref_des (kind=component | pin), the design's name
+   * (kind=design) or the MPN (kind=part).
    * </pre>
    *
    * <code>string ref = 2 [json_name = "ref"];</code>
@@ -703,7 +705,7 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object kind_ = "";
     /**
      * <pre>
-     * "net" | "component" | "pin" | "bus"
+     * "net" | "component" | "pin" | "bus" | "design" | "part"
      * </pre>
      *
      * <code>string kind = 1 [json_name = "kind"];</code>
@@ -723,7 +725,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * "net" | "component" | "pin" | "bus"
+     * "net" | "component" | "pin" | "bus" | "design" | "part"
      * </pre>
      *
      * <code>string kind = 1 [json_name = "kind"];</code>
@@ -744,7 +746,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * "net" | "component" | "pin" | "bus"
+     * "net" | "component" | "pin" | "bus" | "design" | "part"
      * </pre>
      *
      * <code>string kind = 1 [json_name = "kind"];</code>
@@ -761,7 +763,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * "net" | "component" | "pin" | "bus"
+     * "net" | "component" | "pin" | "bus" | "design" | "part"
      * </pre>
      *
      * <code>string kind = 1 [json_name = "kind"];</code>
@@ -775,7 +777,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * "net" | "component" | "pin" | "bus"
+     * "net" | "component" | "pin" | "bus" | "design" | "part"
      * </pre>
      *
      * <code>string kind = 1 [json_name = "kind"];</code>
@@ -795,7 +797,8 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object ref_ = "";
     /**
      * <pre>
-     * net name (kind=net) or ref_des (kind=component | pin)
+     * ref is the net name (kind=net), the ref_des (kind=component | pin), the design's name
+     * (kind=design) or the MPN (kind=part).
      * </pre>
      *
      * <code>string ref = 2 [json_name = "ref"];</code>
@@ -815,7 +818,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * net name (kind=net) or ref_des (kind=component | pin)
+     * ref is the net name (kind=net), the ref_des (kind=component | pin), the design's name
+     * (kind=design) or the MPN (kind=part).
      * </pre>
      *
      * <code>string ref = 2 [json_name = "ref"];</code>
@@ -836,7 +840,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * net name (kind=net) or ref_des (kind=component | pin)
+     * ref is the net name (kind=net), the ref_des (kind=component | pin), the design's name
+     * (kind=design) or the MPN (kind=part).
      * </pre>
      *
      * <code>string ref = 2 [json_name = "ref"];</code>
@@ -853,7 +858,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * net name (kind=net) or ref_des (kind=component | pin)
+     * ref is the net name (kind=net), the ref_des (kind=component | pin), the design's name
+     * (kind=design) or the MPN (kind=part).
      * </pre>
      *
      * <code>string ref = 2 [json_name = "ref"];</code>
@@ -867,7 +873,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * net name (kind=net) or ref_des (kind=component | pin)
+     * ref is the net name (kind=net), the ref_des (kind=component | pin), the design's name
+     * (kind=design) or the MPN (kind=part).
      * </pre>
      *
      * <code>string ref = 2 [json_name = "ref"];</code>

@@ -75,4 +75,31 @@ public interface PadShapeOrBuilder extends
    */
   io.github.panyam.agni.v1.geom.PointOrBuilder getOutlineOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Chamfer chamfer = 5 [json_name = "chamfer"];</code>
+   * @return Whether the chamfer field is set.
+   */
+  boolean hasChamfer();
+  /**
+   * <pre>
+   * chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Chamfer chamfer = 5 [json_name = "chamfer"];</code>
+   * @return The chamfer.
+   */
+  io.github.panyam.agni.v1.geom.Chamfer getChamfer();
+  /**
+   * <pre>
+   * chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Chamfer chamfer = 5 [json_name = "chamfer"];</code>
+   */
+  io.github.panyam.agni.v1.geom.ChamferOrBuilder getChamferOrBuilder();
 }

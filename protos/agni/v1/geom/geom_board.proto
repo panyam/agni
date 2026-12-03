@@ -259,6 +259,21 @@ message Pad {
   // drill_slot makes the hole a slot (agni 2068). Its rotation_deg is in the pad's own frame, so it
   // turns with the pad. Unset means the hole is round.
   DrillSlot drill_slot = 10;
+  // chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+  // the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+  Chamfer chamfer = 11;
+}
+
+// Chamfer cuts corners off a rectangular shape at 45 degrees (agni 2095). ratio sizes each cut as a
+// fraction of the shape's smaller side, as KiCad's chamfer_ratio does. A cut runs
+// ratio * min(width, height) along each side from its corner, and ratio is at most 0.5. corners
+// names the cut corners in the shape's own frame, before its rotation and with +y up. The names are
+// "top_left", "top_right", "bottom_left" and "bottom_right", in that order. A corner the list leaves
+// out keeps the shape word's corner, rounded for "roundrect" and square otherwise. A consumer
+// draws the outline through geomath.ChamferOutline and places it as a padstack land's outline.
+message Chamfer {
+  double ratio = 1;
+  repeated string corners = 2;
 }
 
 // DrillSlot is a hole milled as a slot, a stadium rather than a circle (agni 2068). The owner's
@@ -308,6 +323,8 @@ message PadShape {
   Point size = 2;
   Point offset = 3;
   repeated Point outline = 4;
+  // chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+  Chamfer chamfer = 5;
 }
 
 // NetCopper is the copper of one net, with its track segments, vias and filled shapes. They are

@@ -191,6 +191,44 @@ private static final long serialVersionUID = 0L;
     return outline_.get(index);
   }
 
+  public static final int CHAMFER_FIELD_NUMBER = 5;
+  private io.github.panyam.agni.v1.geom.Chamfer chamfer_;
+  /**
+   * <pre>
+   * chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Chamfer chamfer = 5 [json_name = "chamfer"];</code>
+   * @return Whether the chamfer field is set.
+   */
+  @java.lang.Override
+  public boolean hasChamfer() {
+    return ((bitField0_ & 0x00000004) != 0);
+  }
+  /**
+   * <pre>
+   * chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Chamfer chamfer = 5 [json_name = "chamfer"];</code>
+   * @return The chamfer.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.Chamfer getChamfer() {
+    return chamfer_ == null ? io.github.panyam.agni.v1.geom.Chamfer.getDefaultInstance() : chamfer_;
+  }
+  /**
+   * <pre>
+   * chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Chamfer chamfer = 5 [json_name = "chamfer"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.ChamferOrBuilder getChamferOrBuilder() {
+    return chamfer_ == null ? io.github.panyam.agni.v1.geom.Chamfer.getDefaultInstance() : chamfer_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -217,6 +255,9 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < outline_.size(); i++) {
       output.writeMessage(4, outline_.get(i));
     }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      output.writeMessage(5, getChamfer());
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -241,6 +282,10 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(5, getChamfer());
+    }
     return size;
   }
   @java.lang.Override
@@ -279,6 +324,11 @@ private static final long serialVersionUID = 0L;
     }
     if (!getOutlineList()
         .equals(other.getOutlineList())) return false;
+    if (hasChamfer() != other.hasChamfer()) return false;
+    if (hasChamfer()) {
+      if (!getChamfer()
+          .equals(other.getChamfer())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -303,6 +353,10 @@ private static final long serialVersionUID = 0L;
     if (getOutlineCount() > 0) {
       hash = (37 * hash) + OUTLINE_FIELD_NUMBER;
       hash = (53 * hash) + getOutlineList().hashCode();
+    }
+    if (hasChamfer()) {
+      hash = (37 * hash) + CHAMFER_FIELD_NUMBER;
+      hash = (53 * hash) + getChamfer().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -445,6 +499,7 @@ private static final long serialVersionUID = 0L;
         internalGetSizeFieldBuilder();
         internalGetOffsetFieldBuilder();
         internalGetOutlineFieldBuilder();
+        internalGetChamferFieldBuilder();
       }
     }
     @java.lang.Override
@@ -469,6 +524,11 @@ private static final long serialVersionUID = 0L;
         outlineBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000008);
+      chamfer_ = null;
+      if (chamferBuilder_ != null) {
+        chamferBuilder_.dispose();
+        chamferBuilder_ = null;
+      }
       return this;
     }
 
@@ -531,6 +591,12 @@ private static final long serialVersionUID = 0L;
             : offsetBuilder_.build();
         to_bitField0_ |= 0x00000002;
       }
+      if (((from_bitField0_ & 0x00000010) != 0)) {
+        result.chamfer_ = chamferBuilder_ == null
+            ? chamfer_
+            : chamferBuilder_.build();
+        to_bitField0_ |= 0x00000004;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -582,6 +648,9 @@ private static final long serialVersionUID = 0L;
             outlineBuilder_.addAllMessages(other.outline_);
           }
         }
+      }
+      if (other.hasChamfer()) {
+        mergeChamfer(other.getChamfer());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -639,6 +708,13 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 34
+            case 42: {
+              input.readMessage(
+                  internalGetChamferFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000010;
+              break;
+            } // case 42
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1198,6 +1274,161 @@ private static final long serialVersionUID = 0L;
         outline_ = null;
       }
       return outlineBuilder_;
+    }
+
+    private io.github.panyam.agni.v1.geom.Chamfer chamfer_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.geom.Chamfer, io.github.panyam.agni.v1.geom.Chamfer.Builder, io.github.panyam.agni.v1.geom.ChamferOrBuilder> chamferBuilder_;
+    /**
+     * <pre>
+     * chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 5 [json_name = "chamfer"];</code>
+     * @return Whether the chamfer field is set.
+     */
+    public boolean hasChamfer() {
+      return ((bitField0_ & 0x00000010) != 0);
+    }
+    /**
+     * <pre>
+     * chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 5 [json_name = "chamfer"];</code>
+     * @return The chamfer.
+     */
+    public io.github.panyam.agni.v1.geom.Chamfer getChamfer() {
+      if (chamferBuilder_ == null) {
+        return chamfer_ == null ? io.github.panyam.agni.v1.geom.Chamfer.getDefaultInstance() : chamfer_;
+      } else {
+        return chamferBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 5 [json_name = "chamfer"];</code>
+     */
+    public Builder setChamfer(io.github.panyam.agni.v1.geom.Chamfer value) {
+      if (chamferBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        chamfer_ = value;
+      } else {
+        chamferBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 5 [json_name = "chamfer"];</code>
+     */
+    public Builder setChamfer(
+        io.github.panyam.agni.v1.geom.Chamfer.Builder builderForValue) {
+      if (chamferBuilder_ == null) {
+        chamfer_ = builderForValue.build();
+      } else {
+        chamferBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 5 [json_name = "chamfer"];</code>
+     */
+    public Builder mergeChamfer(io.github.panyam.agni.v1.geom.Chamfer value) {
+      if (chamferBuilder_ == null) {
+        if (((bitField0_ & 0x00000010) != 0) &&
+          chamfer_ != null &&
+          chamfer_ != io.github.panyam.agni.v1.geom.Chamfer.getDefaultInstance()) {
+          getChamferBuilder().mergeFrom(value);
+        } else {
+          chamfer_ = value;
+        }
+      } else {
+        chamferBuilder_.mergeFrom(value);
+      }
+      if (chamfer_ != null) {
+        bitField0_ |= 0x00000010;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 5 [json_name = "chamfer"];</code>
+     */
+    public Builder clearChamfer() {
+      bitField0_ = (bitField0_ & ~0x00000010);
+      chamfer_ = null;
+      if (chamferBuilder_ != null) {
+        chamferBuilder_.dispose();
+        chamferBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 5 [json_name = "chamfer"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Chamfer.Builder getChamferBuilder() {
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return internalGetChamferFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 5 [json_name = "chamfer"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.ChamferOrBuilder getChamferOrBuilder() {
+      if (chamferBuilder_ != null) {
+        return chamferBuilder_.getMessageOrBuilder();
+      } else {
+        return chamfer_ == null ?
+            io.github.panyam.agni.v1.geom.Chamfer.getDefaultInstance() : chamfer_;
+      }
+    }
+    /**
+     * <pre>
+     * chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 5 [json_name = "chamfer"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.geom.Chamfer, io.github.panyam.agni.v1.geom.Chamfer.Builder, io.github.panyam.agni.v1.geom.ChamferOrBuilder> 
+        internalGetChamferFieldBuilder() {
+      if (chamferBuilder_ == null) {
+        chamferBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.geom.Chamfer, io.github.panyam.agni.v1.geom.Chamfer.Builder, io.github.panyam.agni.v1.geom.ChamferOrBuilder>(
+                getChamfer(),
+                getParentForChildren(),
+                isClean());
+        chamfer_ = null;
+      }
+      return chamferBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.geom.PadShape)

@@ -467,6 +467,12 @@ func packPad(add func(kind, group uint8, refDes, net, pin string, pts [][2]int64
 		add(primTriangles, group, pl.GetRefDes(), pad.GetNet(), pad.GetNumber(), diskPts(wx, wy, float64(pad.GetSize().GetX())/2))
 		return
 	}
+	if pad.GetChamfer() != nil {
+		if _, _, ring := landAt(pl, pad, padLand(pad)); ring != nil {
+			add(primTriangles, group, pl.GetRefDes(), pad.GetNet(), pad.GetNumber(), shapeTris(&geom.CopperShape{Outline: &geom.Polyline{Points: ring}}))
+			return
+		}
+	}
 	add(primTriangles, group, pl.GetRefDes(), pad.GetNet(), pad.GetNumber(), padQuadPts(wx, wy, pad.GetSize(), geomath.PadAngle(pl, pad)))
 }
 

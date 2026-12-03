@@ -198,7 +198,7 @@ class MeshPart(_message.Message):
     def __init__(self, positions: _Optional[_Iterable[float]] = ..., indices: _Optional[_Iterable[int]] = ..., rgba: _Optional[int] = ...) -> None: ...
 
 class Pad(_message.Message):
-    __slots__ = ("number", "at", "rotation_deg", "size", "shape", "layers", "drill", "net", "padstack", "drill_slot")
+    __slots__ = ("number", "at", "rotation_deg", "size", "shape", "layers", "drill", "net", "padstack", "drill_slot", "chamfer")
     NUMBER_FIELD_NUMBER: _ClassVar[int]
     AT_FIELD_NUMBER: _ClassVar[int]
     ROTATION_DEG_FIELD_NUMBER: _ClassVar[int]
@@ -209,6 +209,7 @@ class Pad(_message.Message):
     NET_FIELD_NUMBER: _ClassVar[int]
     PADSTACK_FIELD_NUMBER: _ClassVar[int]
     DRILL_SLOT_FIELD_NUMBER: _ClassVar[int]
+    CHAMFER_FIELD_NUMBER: _ClassVar[int]
     number: str
     at: _geom_pb2.Point
     rotation_deg: float
@@ -219,7 +220,16 @@ class Pad(_message.Message):
     net: str
     padstack: str
     drill_slot: DrillSlot
-    def __init__(self, number: _Optional[str] = ..., at: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., rotation_deg: _Optional[float] = ..., size: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., shape: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ..., drill: _Optional[int] = ..., net: _Optional[str] = ..., padstack: _Optional[str] = ..., drill_slot: _Optional[_Union[DrillSlot, _Mapping]] = ...) -> None: ...
+    chamfer: Chamfer
+    def __init__(self, number: _Optional[str] = ..., at: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., rotation_deg: _Optional[float] = ..., size: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., shape: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ..., drill: _Optional[int] = ..., net: _Optional[str] = ..., padstack: _Optional[str] = ..., drill_slot: _Optional[_Union[DrillSlot, _Mapping]] = ..., chamfer: _Optional[_Union[Chamfer, _Mapping]] = ...) -> None: ...
+
+class Chamfer(_message.Message):
+    __slots__ = ("ratio", "corners")
+    RATIO_FIELD_NUMBER: _ClassVar[int]
+    CORNERS_FIELD_NUMBER: _ClassVar[int]
+    ratio: float
+    corners: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, ratio: _Optional[float] = ..., corners: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class DrillSlot(_message.Message):
     __slots__ = ("length", "rotation_deg")
@@ -252,16 +262,18 @@ class PadstackLayer(_message.Message):
     def __init__(self, layer: _Optional[str] = ..., pad: _Optional[_Union[PadShape, _Mapping]] = ..., thermal: _Optional[_Union[PadShape, _Mapping]] = ..., antipad: _Optional[_Union[PadShape, _Mapping]] = ...) -> None: ...
 
 class PadShape(_message.Message):
-    __slots__ = ("shape", "size", "offset", "outline")
+    __slots__ = ("shape", "size", "offset", "outline", "chamfer")
     SHAPE_FIELD_NUMBER: _ClassVar[int]
     SIZE_FIELD_NUMBER: _ClassVar[int]
     OFFSET_FIELD_NUMBER: _ClassVar[int]
     OUTLINE_FIELD_NUMBER: _ClassVar[int]
+    CHAMFER_FIELD_NUMBER: _ClassVar[int]
     shape: str
     size: _geom_pb2.Point
     offset: _geom_pb2.Point
     outline: _containers.RepeatedCompositeFieldContainer[_geom_pb2.Point]
-    def __init__(self, shape: _Optional[str] = ..., size: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., offset: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., outline: _Optional[_Iterable[_Union[_geom_pb2.Point, _Mapping]]] = ...) -> None: ...
+    chamfer: Chamfer
+    def __init__(self, shape: _Optional[str] = ..., size: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., offset: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., outline: _Optional[_Iterable[_Union[_geom_pb2.Point, _Mapping]]] = ..., chamfer: _Optional[_Union[Chamfer, _Mapping]] = ...) -> None: ...
 
 class NetCopper(_message.Message):
     __slots__ = ("net", "segments", "vias", "shapes")

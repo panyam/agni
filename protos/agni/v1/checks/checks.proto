@@ -26,8 +26,10 @@ import "agni/v1/ir/ir.proto";
 // type without re-guessing from a bare string. It maps directly to a geom.HighlightSpec bucket:
 // kind "net" -> nets, "component" -> components, "pin" -> pins (ref + pin).
 message Subject {
-  string kind = 1; // "net" | "component" | "pin" | "bus"
-  string ref = 2;  // net name (kind=net) or ref_des (kind=component | pin)
+  string kind = 1; // "net" | "component" | "pin" | "bus" | "design" | "part"
+  // ref is the net name (kind=net), the ref_des (kind=component | pin), the design's name
+  // (kind=design) or the MPN (kind=part).
+  string ref = 2;
   string pin = 3;  // pin designator, set only when kind=pin
   // net_id is the deterministic per-instance net identity (ir.Net.id) for a net subject, so a
   // client can highlight/locate ONE of two nets that share a name (the duplicate-net-name case).

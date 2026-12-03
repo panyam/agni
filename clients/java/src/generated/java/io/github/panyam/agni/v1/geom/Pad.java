@@ -428,6 +428,47 @@ private static final long serialVersionUID = 0L;
     return drillSlot_ == null ? io.github.panyam.agni.v1.geom.DrillSlot.getDefaultInstance() : drillSlot_;
   }
 
+  public static final int CHAMFER_FIELD_NUMBER = 11;
+  private io.github.panyam.agni.v1.geom.Chamfer chamfer_;
+  /**
+   * <pre>
+   * chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+   * the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Chamfer chamfer = 11 [json_name = "chamfer"];</code>
+   * @return Whether the chamfer field is set.
+   */
+  @java.lang.Override
+  public boolean hasChamfer() {
+    return ((bitField0_ & 0x00000008) != 0);
+  }
+  /**
+   * <pre>
+   * chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+   * the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Chamfer chamfer = 11 [json_name = "chamfer"];</code>
+   * @return The chamfer.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.Chamfer getChamfer() {
+    return chamfer_ == null ? io.github.panyam.agni.v1.geom.Chamfer.getDefaultInstance() : chamfer_;
+  }
+  /**
+   * <pre>
+   * chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+   * the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Chamfer chamfer = 11 [json_name = "chamfer"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.ChamferOrBuilder getChamferOrBuilder() {
+    return chamfer_ == null ? io.github.panyam.agni.v1.geom.Chamfer.getDefaultInstance() : chamfer_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -472,6 +513,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000004) != 0)) {
       output.writeMessage(10, getDrillSlot());
     }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      output.writeMessage(11, getChamfer());
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -515,6 +559,10 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000004) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(10, getDrillSlot());
+    }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(11, getChamfer());
     }
     return size;
   }
@@ -570,6 +618,11 @@ private static final long serialVersionUID = 0L;
       if (!getDrillSlot()
           .equals(other.getDrillSlot())) return false;
     }
+    if (hasChamfer() != other.hasChamfer()) return false;
+    if (hasChamfer()) {
+      if (!getChamfer()
+          .equals(other.getChamfer())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -610,6 +663,10 @@ private static final long serialVersionUID = 0L;
     if (hasDrillSlot()) {
       hash = (37 * hash) + DRILL_SLOT_FIELD_NUMBER;
       hash = (53 * hash) + getDrillSlot().hashCode();
+    }
+    if (hasChamfer()) {
+      hash = (37 * hash) + CHAMFER_FIELD_NUMBER;
+      hash = (53 * hash) + getChamfer().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -753,6 +810,7 @@ private static final long serialVersionUID = 0L;
         internalGetAtFieldBuilder();
         internalGetSizeFieldBuilder();
         internalGetDrillSlotFieldBuilder();
+        internalGetChamferFieldBuilder();
       }
     }
     @java.lang.Override
@@ -781,6 +839,11 @@ private static final long serialVersionUID = 0L;
       if (drillSlotBuilder_ != null) {
         drillSlotBuilder_.dispose();
         drillSlotBuilder_ = null;
+      }
+      chamfer_ = null;
+      if (chamferBuilder_ != null) {
+        chamferBuilder_.dispose();
+        chamferBuilder_ = null;
       }
       return this;
     }
@@ -856,6 +919,12 @@ private static final long serialVersionUID = 0L;
             : drillSlotBuilder_.build();
         to_bitField0_ |= 0x00000004;
       }
+      if (((from_bitField0_ & 0x00000400) != 0)) {
+        result.chamfer_ = chamferBuilder_ == null
+            ? chamfer_
+            : chamferBuilder_.build();
+        to_bitField0_ |= 0x00000008;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -915,6 +984,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasDrillSlot()) {
         mergeDrillSlot(other.getDrillSlot());
+      }
+      if (other.hasChamfer()) {
+        mergeChamfer(other.getChamfer());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -996,6 +1068,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000200;
               break;
             } // case 82
+            case 90: {
+              input.readMessage(
+                  internalGetChamferFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000400;
+              break;
+            } // case 90
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2022,6 +2101,170 @@ private static final long serialVersionUID = 0L;
         drillSlot_ = null;
       }
       return drillSlotBuilder_;
+    }
+
+    private io.github.panyam.agni.v1.geom.Chamfer chamfer_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.geom.Chamfer, io.github.panyam.agni.v1.geom.Chamfer.Builder, io.github.panyam.agni.v1.geom.ChamferOrBuilder> chamferBuilder_;
+    /**
+     * <pre>
+     * chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+     * the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 11 [json_name = "chamfer"];</code>
+     * @return Whether the chamfer field is set.
+     */
+    public boolean hasChamfer() {
+      return ((bitField0_ & 0x00000400) != 0);
+    }
+    /**
+     * <pre>
+     * chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+     * the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 11 [json_name = "chamfer"];</code>
+     * @return The chamfer.
+     */
+    public io.github.panyam.agni.v1.geom.Chamfer getChamfer() {
+      if (chamferBuilder_ == null) {
+        return chamfer_ == null ? io.github.panyam.agni.v1.geom.Chamfer.getDefaultInstance() : chamfer_;
+      } else {
+        return chamferBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+     * the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 11 [json_name = "chamfer"];</code>
+     */
+    public Builder setChamfer(io.github.panyam.agni.v1.geom.Chamfer value) {
+      if (chamferBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        chamfer_ = value;
+      } else {
+        chamferBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+     * the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 11 [json_name = "chamfer"];</code>
+     */
+    public Builder setChamfer(
+        io.github.panyam.agni.v1.geom.Chamfer.Builder builderForValue) {
+      if (chamferBuilder_ == null) {
+        chamfer_ = builderForValue.build();
+      } else {
+        chamferBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+     * the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 11 [json_name = "chamfer"];</code>
+     */
+    public Builder mergeChamfer(io.github.panyam.agni.v1.geom.Chamfer value) {
+      if (chamferBuilder_ == null) {
+        if (((bitField0_ & 0x00000400) != 0) &&
+          chamfer_ != null &&
+          chamfer_ != io.github.panyam.agni.v1.geom.Chamfer.getDefaultInstance()) {
+          getChamferBuilder().mergeFrom(value);
+        } else {
+          chamfer_ = value;
+        }
+      } else {
+        chamferBuilder_.mergeFrom(value);
+      }
+      if (chamfer_ != null) {
+        bitField0_ |= 0x00000400;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+     * the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 11 [json_name = "chamfer"];</code>
+     */
+    public Builder clearChamfer() {
+      bitField0_ = (bitField0_ & ~0x00000400);
+      chamfer_ = null;
+      if (chamferBuilder_ != null) {
+        chamferBuilder_.dispose();
+        chamferBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+     * the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 11 [json_name = "chamfer"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Chamfer.Builder getChamferBuilder() {
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return internalGetChamferFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+     * the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 11 [json_name = "chamfer"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.ChamferOrBuilder getChamferOrBuilder() {
+      if (chamferBuilder_ != null) {
+        return chamferBuilder_.getMessageOrBuilder();
+      } else {
+        return chamfer_ == null ?
+            io.github.panyam.agni.v1.geom.Chamfer.getDefaultInstance() : chamfer_;
+      }
+    }
+    /**
+     * <pre>
+     * chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+     * the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Chamfer chamfer = 11 [json_name = "chamfer"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.geom.Chamfer, io.github.panyam.agni.v1.geom.Chamfer.Builder, io.github.panyam.agni.v1.geom.ChamferOrBuilder> 
+        internalGetChamferFieldBuilder() {
+      if (chamferBuilder_ == null) {
+        chamferBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.geom.Chamfer, io.github.panyam.agni.v1.geom.Chamfer.Builder, io.github.panyam.agni.v1.geom.ChamferOrBuilder>(
+                getChamfer(),
+                getParentForChildren(),
+                isClean());
+        chamfer_ = null;
+      }
+      return chamferBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.geom.Pad)

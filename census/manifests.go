@@ -43,7 +43,8 @@ func kicadPCB() Manifest {
 		"fp_arc": co("footprint silk/fab graphic"), "fp_poly": co("footprint silk/fab graphic"),
 		"fp_rect":  co("footprint silk/fab graphic"),
 		"padstack": co("KiCad 9 per-layer pad shapes (agni 1407)"), "shape": co("a padstack layer's pad shape"),
-		"mode": co("padstack mode (front_inner_back or custom)"),
+		"mode":    co("padstack mode (front_inner_back or custom)"),
+		"chamfer": co("a pad's cut corners (agni 2095)"), "chamfer_ratio": co("a pad's chamfer size (agni 2095)"),
 		"font": co("text style"), "effects": co("text style"), "justify": co("text justify"),
 		"center": co("circle center"), "fill": co("graphic fill"), "stroke": co("graphic stroke width"),
 		"version": dd("file-format version"), "generator": dd("authoring-tool tag"),
@@ -73,7 +74,7 @@ func kicadPCB() Manifest {
 		"best_length_ratio", "best_width_ratio", "prefer_zone_connections")
 	// pad/teardrop shape refinements:
 	fill(m, dc("pad/teardrop shape refinement not carried", ""),
-		"roundrect_rratio", "teardrop", "legacy_teardrops", "chamfer", "allow_two_segments", "curved_edges")
+		"roundrect_rratio", "teardrop", "legacy_teardrops", "allow_two_segments", "curved_edges")
 	// editor / plot / footprint-editor metadata (no reader-relevant vocabulary):
 	fill(m, dd("editor/plot/footprint configuration or metadata"),
 		"pcbplotparams", "aux_axis_origin", "grid_origin", "allow_soldermask_bridges_in_footprints",
