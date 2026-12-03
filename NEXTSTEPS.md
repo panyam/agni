@@ -21,7 +21,8 @@ software and reads the open steps three to four times slower (#2053). A slow was
 exercise is worth checking against its `agni seed` line first, since a refused seed (`put: 0`) is
 silent and makes the browser parse the board itself. #2066 moved to #1710, with its findings at the
 top: an ODB++ Jetson open reads its board in 768 ms and packs it in 230 ms, and nothing tracks the
-read yet. #2091 (waiting) holds a server-side listing cache. Mission #1710 (open any format) is active since 2026-12-02, at 16 of 27, with #2066 next. Its
+read yet. #2091 (waiting) holds a server-side listing cache. Mission #1710 (open any format) is active since 2026-12-02, at 17 of 27, with #2066 next. PR 2097 closed #1328: a
+KiCad bus's segment ends draw round in SVG and WebGL, so a bend and an entry meet joined. Its
 exercise, `make exercise-formats`, passed at `7fa70e16` after PR 2096 closed #681: a KiCad 9.0
 board's teardrops are one `(` short, and the board parse reads them as KiCad does. xschem, gEDA,
 OrCAD, EDIF and IPC-2581 have no oracle row yet.
