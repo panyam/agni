@@ -113,7 +113,8 @@ The Makefile pins `STATICCHECK`, `GOSEC`, `GITLEAKS` and `GOVULNCHECK`, and each
   folder writes a binary named after the folder (#1405).
 - The gate also runs `nul-check` (`hack/check_no_nul.sh`). It refuses a tracked text file holding a
   NUL byte, since grep reads that file as binary and finds nothing in it (#360). Write the
-  character as an escape such as `\u0000`.
+  character as an escape such as `\u0000`. A new binary fixture format, such as `.xlsx`, needs its
+  extension in the script's list (agni 2106).
 - `vulncheck` stays out of the gate, since the advisory database moves without the code.
   `vulncheck.yml` runs it weekly and per tag, and `make audit` runs all four scanners.
 - Fix a gosec finding, or annotate it on its own line as `// #nosec G<n> -- <why>`. Never exclude it
