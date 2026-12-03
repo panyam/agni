@@ -2,6 +2,7 @@ package xschem
 
 import (
 	"bytes"
+	"strings"
 	"testing"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -161,6 +162,7 @@ func TestAnnotationSymbols(t *testing.T) {
 	for _, want := range []string{
 		"Jane Doe",        // title @author from the instance
 		"annotations.sch", // title @schname_ext from the source filename
+		"annotations",     // title @schname, the file name without its extension, as xschem's translate gives it
 		"SCHEM",           // title static text
 		"CMDS",            // code_shown @name
 		".op",             // code_shown @value line 1
@@ -168,6 +170,13 @@ func TestAnnotationSymbols(t *testing.T) {
 	} {
 		if !has(vals, want) {
 			t.Errorf("annotation text %q not rendered; got %v", want, vals)
+		}
+	}
+	// @time_last_modified is the file's mtime, which a reader handed bytes cannot know, and @path is
+	// empty at the top level, so neither draws anything (agni issue 154).
+	for _, v := range vals {
+		if strings.Contains(v, "@") {
+			t.Errorf("annotation text %q kept an unresolved token", v)
 		}
 	}
 }

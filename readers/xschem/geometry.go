@@ -287,15 +287,21 @@ func annotationFields(texts []annotText, p map[string]string, src string, x, y f
 	return fields
 }
 
-// annotAttr resolves an @attr reference in an annotation template to an instance attribute by
-// name, the schematic filename for @schname_ext, or empty for global/derived fields left out of
-// scope.
+// annotAttr resolves an @attr reference in an annotation template as xschem's translate does
+// (agni issue 154). @schname_ext is the schematic's file name and @schname the same without its
+// extension. @path is the hierarchy path, empty on the top sheet this reader draws.
+// @time_last_modified is the file's modification time, which a reader handed bytes cannot know
+// (C1), and a checkout's file time is not the author's edit anyway, so it draws nothing. Any other
+// key is an instance attribute.
 func annotAttr(key, src string, p map[string]string) string {
 	switch key {
 	case "schname_ext":
 		return filepath.Base(src)
-	case "path", "schname", "time_last_modified":
-		return "" // global/derived title fields, blank for now (WS7-037)
+	case "schname":
+		base := filepath.Base(src)
+		return strings.TrimSuffix(base, filepath.Ext(base))
+	case "path", "time_last_modified":
+		return ""
 	default:
 		return p[key]
 	}
