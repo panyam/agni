@@ -3,6 +3,8 @@
 #   parts kicad only      a footprint marked exclude_from_pos_files, which the exporter leaves out
 #   parts odb++ only      a designator the exporter renamed because two footprints share it (_10, ...)
 #   pads odb++ only       a non-plated hole the KiCad file lists on mask alone, which ODB++ drills
+#   pads both, chamfer    a back pad cut on some corners. The exporter writes the corners as the board
+#                         shows them and then mirrors the pad again (orient 9), so its cuts mirror.
 #   error: kicad read     a board the KiCad reader cannot read yet (the Feather, agni issue 681)
 # Regenerate with AGNI_ODB_ORACLE_UPDATE=1 make odb-oracle, and read the diff.
 cynthion	pads: odb++ only: J5.? net= circle 700000x700000 at - drill=700000 side=F.Cu (122750,-107199)um
@@ -53,14 +55,6 @@ mnt-reform-motherboard30	parts: kicad only: H13=LABEL_CPU
 mnt-reform-motherboard30	parts: kicad only: H14=BADGE
 mnt-reform-motherboard30	parts: kicad only: H15=NOTOUCH
 mnt-reform-motherboard30	parts: kicad only: H9=OSHWA_DE17
-royalblue54L-feather	pads: kicad only: J1.2 net=VDD roundrect 1700000x1700000 at 0 drill=1000000 side=B.Cu (135610,-115139)um
-royalblue54L-feather	pads: kicad only: J1.3 net=unconnected-(J1-Pin_3-Pad3) roundrect 1700000x1700000 at 0 drill=1000000 side=B.Cu (138150,-115139)um
-royalblue54L-feather	pads: kicad only: J2.1 net=+BATT roundrect 1700000x1700000 at 0 drill=1000000 side=F.Cu (143230,-94819)um
-royalblue54L-feather	pads: kicad only: J2.1 net=+BATT roundrect 1700000x1700000 at 0 drill=1000000 side=F.Cu (143230,-94819)um
-royalblue54L-feather	pads: kicad only: J2.3 net=VSYS roundrect 1700000x1700000 at 0 drill=1000000 side=F.Cu (148310,-94819)um
-royalblue54L-feather	pads: odb++ only: J1.2 net=VDD chamfered_rect 1700000x1700000 at 0 drill=1000000 side=B.Cu (135610,-115139)um
-royalblue54L-feather	pads: odb++ only: J1.3 net=unconnected-(J1-Pin_3-Pad3) chamfered_rect 1700000x1700000 at 0 drill=1000000 side=B.Cu (138150,-115139)um
-royalblue54L-feather	pads: odb++ only: J2.1 net=+BATT chamfered_rect 1700000x1700000 at 0 drill=1000000 side=F.Cu (143230,-94819)um
-royalblue54L-feather	pads: odb++ only: J2.1 net=+BATT chamfered_rect 1700000x1700000 at 0 drill=1000000 side=F.Cu (143230,-94819)um
-royalblue54L-feather	pads: odb++ only: J2.3 net=VSYS chamfered_rect 1700000x1700000 at 0 drill=1000000 side=F.Cu (148310,-94819)um
+royalblue54L-feather	pads: kicad only: J1.3 net=unconnected-(J1-Pin_3-Pad3) chamfer 0.250 cut=[45 225 315] 1700000x1700000 at 0 drill=1000000 side=B.Cu (138150,-115139)um
+royalblue54L-feather	pads: odb++ only: J1.3 net=unconnected-(J1-Pin_3-Pad3) chamfer 0.250 cut=[45 135 315] 1700000x1700000 at 0 drill=1000000 side=B.Cu (138150,-115139)um
 royalblue54L-feather	parts: kicad only: LOGO1=~

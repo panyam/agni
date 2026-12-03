@@ -572,6 +572,12 @@ func drawPad(c *svg.Canvas, pl *geom.ComponentPlacement, pad *geom.Pad, fr sheet
 // drawPadWith draws a pad's outline shape with the caller's paint, a fill for a land or a stroke
 // for an antipad.
 func drawPadWith(c *svg.Canvas, pl *geom.ComponentPlacement, pad *geom.Pad, fr sheetFrame, attrs ...svg.Attr) {
+	if pad.GetChamfer() != nil {
+		if _, _, ring := landAt(pl, pad, padLand(pad)); ring != nil {
+			c.El("polygon", append([]svg.Attr{svg.A("points", points(ring, fr.tx, fr.ty))}, attrs...)...)
+			return
+		}
+	}
 	wx, wy := padWorld(pl, pad)
 	drawShapeAt(c, wx, wy, pad.GetShape(), pad.GetSize(), geomath.PadAngle(pl, pad), fr, attrs...)
 }

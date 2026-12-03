@@ -136,12 +136,36 @@ func padItems(g *geom.BoardGeometry) []placed {
 				drill += fmt.Sprintf(" slot %d at %.0f", sl.GetLength(), math.Mod(math.Round(geomath.SlotAngle(pl, p)), 180))
 			}
 			out = append(out, placed{
-				key: fmt.Sprintf("%s.%s net=%s %s %s drill=%s side=%s", pl.GetRefDes(), num, odbName(p.GetNet()), p.GetShape(), size, drill, pl.GetLayer()),
+				key: fmt.Sprintf("%s.%s net=%s %s %s drill=%s side=%s", pl.GetRefDes(), num, odbName(p.GetNet()), padShapeKey(pl, p), size, drill, pl.GetLayer()),
 				pts: [][2]int64{{w.GetX(), w.GetY()}},
 			})
 		}
 	}
 	return out
+}
+
+// padShapeKey is a pad's shape word, or for a chamfered pad its cut as the board shows it (agni
+// 2095). KiCad writes a chamfered pad as a roundrect and ODB++ as a chamfered_rect, so the key
+// leaves the word out. It names the ratio and the direction of each cut corner from the pad's
+// centre on the board, in degrees counter-clockwise from +x. Each reader keeps the corners in its
+// own pad frame, and two frames a quarter turn apart name the same cut differently.
+func padShapeKey(pl *geom.ComponentPlacement, p *geom.Pad) string {
+	ch := p.GetChamfer()
+	if ch == nil {
+		return p.GetShape()
+	}
+	half := map[string][2]float64{
+		"top_left": {-1, 1}, "top_right": {1, 1}, "bottom_left": {-1, -1}, "bottom_right": {1, -1},
+	}
+	w, h := float64(p.GetSize().GetX())/2, float64(p.GetSize().GetY())/2
+	cx, cy := geomath.PlaceLand(pl, p, 0, 0)
+	var degs []float64
+	for _, c := range ch.GetCorners() {
+		x, y := geomath.PlaceLand(pl, p, half[c][0]*w, half[c][1]*h)
+		degs = append(degs, math.Mod(math.Round(math.Atan2(y-cy, x-cx)*180/math.Pi)+360, 360))
+	}
+	sort.Float64s(degs)
+	return fmt.Sprintf("chamfer %.3f cut=%v", ch.GetRatio(), degs)
 }
 
 // boardAngle is the angle a pad is drawn at on the board, as geomath.PadAngle composes it, folded

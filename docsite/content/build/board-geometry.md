@@ -87,6 +87,14 @@ per copper layer in `BoardGeometry.padstacks`, and a back-side part names an ent
 already turned over. A `drill` of 0 means a surface pad. A pad with a drill and no `number` is a
 mechanical hole, such as an unplated mounting hole. It is no pin, so a click on it picks its part.
 
+A pad or a padstack land can have some corners cut at 45 degrees (agni issue 2095). Its `chamfer`
+names the cut corners in the land's own frame, before any turn, with +y up. Each cut runs
+`chamfer.ratio` times the land's smaller side along both edges from its corner. `shape` keeps the
+source's word, so a KiCad pad reads `roundrect` and an ODB++ one `chamfered_rect`. A `roundrect`
+rounds the corners it does not cut. The outline is not symmetric in x, so place each of its points
+as a land's outline is placed, through the pad's angle, the part's angle and the part's mirror.
+`geomath.ChamferOutline` draws the outline for a Go client.
+
 A hole can be a slot (agni issue 2068). A pad or a via with a `drill_slot` has a slot `drill` wide
 and `drill_slot.length` long, with round ends. Its `rotation_deg` turns the slot's axis from +x. A
 pad's slot turns in the pad's own frame, so add the pad's angle and the part's, and negate the sum

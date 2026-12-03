@@ -123,6 +123,8 @@ const odbBaselineHeader = `# Known differences between each samples board read f
 #   parts kicad only      a footprint marked exclude_from_pos_files, which the exporter leaves out
 #   parts odb++ only      a designator the exporter renamed because two footprints share it (_10, ...)
 #   pads odb++ only       a non-plated hole the KiCad file lists on mask alone, which ODB++ drills
+#   pads both, chamfer    a back pad cut on some corners. The exporter writes the corners as the board
+#                         shows them and then mirrors the pad again (orient 9), so its cuts mirror.
 #   error: kicad read     a board the KiCad reader cannot read yet (the Feather, agni issue 681)
 # Regenerate with AGNI_ODB_ORACLE_UPDATE=1 make odb-oracle, and read the diff.
 `
