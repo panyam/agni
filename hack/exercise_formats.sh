@@ -10,7 +10,8 @@
 # An oracle test logs `read:`, `compared:`, `gaps:` and optionally `file:` lines for each corpus
 # file, one subtest per file. The verdict is FAIL when the test failed. A passing test still gets
 # "does not read" when its read line says so, since a baseline can hold a read failure. A count of
-# gaps the baseline holds gives "known gaps (N)". Otherwise the verdict is pass.
+# gaps the baseline holds gives "known gaps (N)". A compared line that starts "no oracle" gives that
+# verdict, for a file that reads with nothing to compare it against. Otherwise the verdict is pass.
 #
 # BROWSER=1 adds the browser halves of exercise-allegro and exercise-altium. GO names the go binary.
 # The script exits 1 when any row fails or does not read.
@@ -82,6 +83,7 @@ rows() {
         if (res == "fail") v = "FAIL"
         else if (res == "skip") v = "skipped"
         else if (index(r, "does not read")) v = "does not read"
+        else if (index(c, "no oracle") == 1) v = "no oracle"
         else if (g > 0) v = "known gaps (" g ")"
         else v = "pass"
         printf "%s\t%s\t%s\t%s\t%s\n", fmt, f, r, c, v
@@ -190,9 +192,9 @@ if [ "${BROWSER:-0}" = 1 ]; then
   browser Allegro Allegro BeagleBone-AI.brd
   browser Altium Altium master.PcbDoc
 fi
-# Clay R6's EDIF export and Capture design against pstxnet.dat, and parasdr's IPC-2581 export
-# against its Allegro board (agni 2098). gEDA has no corpus file, so its row is a repo fixture
-# against Lepton's netlist of it.
+# Clay R6's Capture design against pstxnet.dat, and parasdr's IPC-2581 export against its Allegro
+# board (agni 2098). Clay R6's EDIF export reads, and its row says why nothing compares it (agni
+# 2099). gEDA has no corpus file, so its row is a repo fixture against Lepton's netlist of it.
 oracle EDIF - ./readers/formats/ TestEDIFOracleCorpus
 oracle OrCAD - ./readers/formats/ TestOrCADOracleCorpus
 oracle IPC-2581 - ./readers/formats/ TestIPC2581OracleCorpus
