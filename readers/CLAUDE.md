@@ -6,6 +6,7 @@ This file covers the format readers as a group, and the `formats.Loader` passes 
 - **A locator records the path within the design's mount, never the host path.** Readers stamp `ir.Provenance.SourceFile` with whatever path they are handed. The rename happens once, after the read. `Loader.SourceName` maps a path to the name provenance carries, and `relocateSources` walks the message tree by reflection to apply it to every locator in both `ir` and `geom` (agni 501).
 - **A host that reads through `Loader.FS` sets no `SourceName`**, because an `fs.ValidPath` is already unrooted. The CLI sets it from its mount table.
 - **A new output format inherits the rename, and a new host does not.** A new host that opens files by absolute path and leaves `SourceName` nil publishes the machine that ran it.
+- **A new fixture's constructs go in `census/manifests.go`**, in every format, or `TestFixtureCensus` fails on the one it has not met (agni 2084). Mark a construct consumed once its reader reads it.
 - **A query's citation list is sorted.** A change to the source string reorders committed captures.
 - **gEDA's oracle is Lepton in the `agni-native` image** (`docker run --rm --entrypoint sh agni-native -c 'lepton-netlist -g geda ...'`). It confirmed gEDA's mirror-then-turn order on 24 pins. `lepton-cli export` writes text as outlines, so check a text angle by eye.
 
