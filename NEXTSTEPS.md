@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-02, at `737224d2`.
+Last pruned 2026-12-03, at `4f1d0f43`.
 
 ## At a glance
 
@@ -82,10 +82,14 @@ release.
   three timing targets on one run at load average 4.6, so rerun it unloaded before blaming #2010. PR 2007
   fixed three of its tickets: rotated EDIF fields (#2002), the canvas toolbar (#2001) and the
   Agreement dock panel (#2003). The exercise has no EDIF oracle row, so it does not cover #2002.
-- **#1709 has its exercise** (PR 1993). `make exercise-rules` runs `examples/rule-authoring`'s four
+- **#1709 has its exercise** (PR 1993). `make exercise-rules` runs `examples/rule-authoring`'s six
   Datalog rules, which a project lists under `rules:` and `agni check` runs as `<project>/<rule>`.
   It last ran on 2026-12-01 at `61bea087`, after PR 2018: three rules match, `rail-test-point`
-  steps down with its reason, and the path rule waits on #374. 9 of 15, next #370.
+  steps down with its reason, and the path rule waits on #374. PR 2094 closed #370: a rule file
+  takes `kind: design` (one verdict about the design) and `kind: part` (one per part number, naming
+  each instance), with `ground-probe-ratio` and `part-probe` as examples. 10 of 15, next #374.
+  PR 2094 also closed #2079 on #1710, so four readers keep their documentation layers on hidden
+  rows. #2093 (P3) holds both halves' leftovers, a jaala `Reads` gap inside aggregates among them.
 - **A Datalog rule steps down on a circuit shape** (PR 2018). A rule file's `step_down:` entries
   answer not-considered with a reason, the wire `QueryRule` carries them with the domain (#445), and
   all four `core/check` shape helpers read `stdlib/lib` members. `notASupply` and `moduleFedOnly`
@@ -97,8 +101,7 @@ release.
 bulk-cap judges BeagleBone-AI, pc069, OSP and foxbms. On both foxbms boards it fails
 `SUPPLY_EXT_2`, an external supply with no capacitor on the board, and nobody has audited that yet.
 
-Later work is #370 then
-#373, #380, #456, #374. The query language
+Later work is #373, #380, #456, #374. The query language
 roadmap lives on panyam/jaala. Modules (jaala#3) and aggregation inside rules (jaala#4) have both shipped, and agni tracks the latest jaala, so a
 derived question goes in `stdlib/lib` before it becomes a Go relation.
 
