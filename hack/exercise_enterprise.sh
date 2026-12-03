@@ -205,7 +205,8 @@ revc=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["commits"]["hw
 echo "the fake is at $ghes; rev-b is $revb and rev-c is $revc"
 # The repo itself holds LFS pointers, so a check that matches the files' findings later shows that
 # agni read the objects.
-if curl -s --cacert "$out/ca.pem" -H "Authorization: Bearer $server_token" "$ghes/raw/hw/baseboard/$revb/gateway.kicad_sch" | grep -q '^version https://git-lfs.github.com/spec/v1'; then
+curl -s --cacert "$out/ca.pem" -H "Authorization: Bearer $server_token" -o "$out/lfs-pointer.txt" "$ghes/raw/hw/baseboard/$revb/gateway.kicad_sch" || true
+if grep -q '^version https://git-lfs.github.com/spec/v1' "$out/lfs-pointer.txt" 2>/dev/null; then
   pass "hw/baseboard keeps gateway.kicad_sch at rev-b as a Git LFS pointer"
 else
   no "hw/baseboard's gateway.kicad_sch at rev-b isn't an LFS pointer, so the exercise checks no LFS read"
@@ -382,7 +383,7 @@ fi
 # A browser that signs in gets its session cookie marked Secure only when agni sees HTTPS. Behind the
 # chart's ingress, agni sees it only when --trusted-proxy names the ingress's pods.
 curl -s -o /dev/null -D "$out/signin.headers" --cacert "$out/ca.pem" -X POST "$url/signin" --data-urlencode "token=$(cat "$out/admin.token")"
-if grep -i '^set-cookie:' "$out/signin.headers" | grep -qi '; *secure'; then
+if grep -qi '^set-cookie:.*; *secure' "$out/signin.headers"; then
   pass "a browser signing in with a token gets a Secure session cookie"
 else
   no "the sign-in's session cookie isn't Secure; see $out/signin.headers"
@@ -439,7 +440,7 @@ else
 fi
 sealed_ok=1
 [ "$mode" != binary ] && ! grep -q "^hw$(printf '\t')github-token$(printf '\t')sealed" "$out/connection.txt" && sealed_ok=
-if [ -n "$sealed_ok" ] && admin mounts add board github://hw/baseboard --ref rev-b --connection hw | tee "$out/mount.txt" | grep -q "via hw"; then
+if [ -n "$sealed_ok" ] && admin mounts add board github://hw/baseboard --ref rev-b --connection hw >"$out/mount.txt" && grep -q "via hw" "$out/mount.txt"; then
   pass "hw/baseboard mounted at rev-b through the server connection$([ "$mode" != binary ] && echo ", its token sealed")"
 else
   no "mounting hw/baseboard; see $out/connection.txt, $out/mount.txt and $out/serve.log"
@@ -671,7 +672,7 @@ fi
 curl -s -o /dev/null -D "$out/local-signin.headers" --cacert "$out/ca.pem" -X POST "$url/signin/local" --data-urlencode username=carol --data-urlencode 'password=carol local password'
 carol=$(sed -n 's/^[Ss]et-[Cc]ookie: agni_session=\([^;]*\).*/\1/p' "$out/local-signin.headers" | tr -d '\r')
 code=$(curl -s -o /dev/null -w '%{http_code}' --cacert "$out/ca.pem" -X POST "$url/agni.v1.webapi.WorkspaceService/ListMounts" -H 'content-type: application/json' -H "Authorization: Bearer $carol" -d '{}')
-if [ -n "$carol" ] && [ "$code" = 200 ] && on_server token ls 2>/dev/null | grep -q '	local:carol	'; then
+if [ -n "$carol" ] && [ "$code" = 200 ] && on_server token ls >"$out/carol-tokens.txt" 2>/dev/null && grep -q '	local:carol	' "$out/carol-tokens.txt"; then
   pass "carol signed in with her password, and her token for local:carol lists the mounts"
 else
   no "carol's sign-in: session '${carol:0:8}...', ListMounts $code; see $out/local-signin.headers"
@@ -767,7 +768,7 @@ step "a local account imports hw/baseboard, a second opens it with no GitHub con
   fi
   stored=$(as dave check designs/bbi --format json 2>"$out/check-bbi.err" | findings || true)
   local_=$("$agni" check "$out/repos/rev-b" --format json 2>/dev/null | findings)
-  if as dave connections ls 2>/dev/null | grep -q 'for local:dave'; then
+  if as dave connections ls >"$out/dave-connections.txt" 2>/dev/null && grep -q 'for local:dave' "$out/dave-connections.txt"; then
     no "dave holds a GitHub connection, so his read proves nothing"
   elif [ -n "$stored" ] && [ "$stored" = "$local_" ]; then
     pass "dave, with no GitHub connection, checks designs/bbi and gets the rev-b files' $local_ findings"

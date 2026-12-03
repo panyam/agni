@@ -78,7 +78,7 @@ if "$agni" mounts rm boards --remote "$url" 2>"$out/rm-boards.txt"; then
 fi
 grep -q "comes from the server's flags" "$out/rm-boards.txt" && cat "$out/rm-boards.txt"
 "$agni" mounts rm jetson --remote "$url"
-if "$agni" mounts ls --remote "$url" | grep -q '^jetson'; then
+if "$agni" mounts ls --remote "$url" >"$out/mounts.txt" && grep -q '^jetson' "$out/mounts.txt"; then
   echo "jetson is still listed after agni mounts rm" >&2
   exit 1
 fi

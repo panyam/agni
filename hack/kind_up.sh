@@ -9,7 +9,7 @@ name=${KIND_CLUSTER:-agni}
 # The same controller release kind-ingress installs.
 ingress=https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.15.1/deploy/static/provider/kind/deploy.yaml
 
-if ! kind get clusters 2>/dev/null | grep -qx "$name"; then
+if ! grep -qx "$name" <<<"$(kind get clusters 2>/dev/null || true)"; then
   kind create cluster --name "$name" --wait 120s --config - <<'YAML'
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
