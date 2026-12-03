@@ -376,7 +376,7 @@ export function severitySections(items: FindingItem[]): { severity: string; coun
 // designator. FindingItem satisfies it structurally, and so does a bare query result cell
 // (WS9-038), so a query entity highlights through the same bucketing as a finding.
 export interface HighlightSubject {
-  kind: string; // "net" | "component" | "pin" | "bus"
+  kind: string; // "net" | "component" | "pin" | "bus", or "design" | "part", which highlight nothing themselves
   subject: string;
   pin: string;
   // netId is the optional per-instance net identity. On a net subject the spec targets THAT
@@ -435,8 +435,11 @@ export function subjectsToSpecs(findings: HighlightSubject[]): HighlightSpec[] {
   return [spec];
 }
 
-// findingSpec is the focus highlight for one finding, the same bucketing as subjectsToSpecs.
+// findingSpec is the focus highlight for one finding, the same bucketing as subjectsToSpecs. A finding
+// about a part number (kind "part") is drawn nowhere itself, so it lights every instance its context
+// names with the "instance" role (agni issue 370). core/check.RoleInstance spells the role.
 export function findingSpec(f: FindingItem): HighlightSpec[] {
+  if (f.kind === "part") return subjectsToSpecs(f.context.filter((c) => c.role === "instance"));
   return subjectsToSpecs([f]);
 }
 

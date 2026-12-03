@@ -76,11 +76,13 @@ func (s *Scope) Covers(e Entity) bool {
 }
 
 // coversAny reports whether a result about these subjects belongs in a scoped answer. One covered
-// element is enough, so copper-clearance's (net A, net B) answers for either net. A result naming no
-// net, component or pin at all is about the RUN rather than a subject. Examples are the
-// unresolved-symbol gate's inconclusive and a query that failed to evaluate. Such a result is kept,
-// since it holds for every subject.
-func (s *Scope) coversAny(es []Entity) bool {
+// element is enough, so copper-clearance's (net A, net B) answers for either net. A part-number
+// subject is covered when the scope covers one of its instances, which ctx names with RoleInstance
+// (agni issue 370). A result naming no net, component, pin or part number at all is about the RUN
+// or the whole design rather than a subject. Examples are the unresolved-symbol gate's
+// inconclusive, a query that failed to evaluate, and a design rule's verdict. Such a result is
+// kept, since it holds for every subject.
+func (s *Scope) coversAny(es []Entity, ctx []ContextSubject) bool {
 	scopable := false
 	for _, e := range es {
 		switch e.Kind {
@@ -88,6 +90,13 @@ func (s *Scope) coversAny(es []Entity) bool {
 			scopable = true
 			if s.Covers(e) {
 				return true
+			}
+		case KindPart:
+			scopable = true
+			for _, c := range ctx {
+				if c.Role == RoleInstance && c.Kind == KindComponent && s.Covers(c.Entity) {
+					return true
+				}
 			}
 		}
 	}
@@ -109,7 +118,7 @@ func (s *Scope) Results(fs []Finding, vs []Verdict) ([]Finding, []Verdict) {
 	}
 	var out []Finding
 	for _, f := range fs {
-		keep := s.coversAny([]Entity{f.Subject})
+		keep := s.coversAny([]Entity{f.Subject}, f.Context)
 		for _, id := range f.VerdictIDs {
 			keep = keep || kept[id]
 		}
@@ -124,7 +133,7 @@ func (s *Scope) Results(fs []Finding, vs []Verdict) ([]Finding, []Verdict) {
 func (s *Scope) verdicts(vs []Verdict) []Verdict {
 	var out []Verdict
 	for _, v := range vs {
-		if s.coversAny(v.Subjects) {
+		if s.coversAny(v.Subjects, v.Context) {
 			out = append(out, v)
 		}
 	}

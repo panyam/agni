@@ -107,6 +107,15 @@ describe("findingSpec", () => {
     expect(findingSpec(f({ kind: "component", subject: "R9" }))).toEqual([{ components: ["R9"] }]);
     expect(findingSpec(f({ kind: "net", subject: "SDA" }))).toEqual([{ nets: ["SDA"] }]);
   });
+  it("lights a part number's instances and not the context it merely names (agni issue 370)", () => {
+    const context = [
+      { kind: "component", subject: "R2", pin: "", role: "instance" },
+      { kind: "component", subject: "R3", pin: "", role: "instance" },
+      { kind: "net", subject: "SDA", pin: "", role: "rail" },
+    ];
+    expect(findingSpec(f({ kind: "part", subject: "RES-10K", context }))).toEqual([{ components: ["R2", "R3"] }]);
+    expect(findingSpec(f({ kind: "design", subject: "board" }))).toEqual([]);
+  });
 });
 
 describe("collapseInstances", () => {

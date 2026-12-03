@@ -634,7 +634,7 @@ nothing fails, the same ratchet as the audit rows.
 A shipped rule is Go or a Spec in this repo. A project can also write its own rule in Datalog,
 with no Go, and `agni check` runs it beside the built-in rules (agni issue 1713). Each file in the
 project's `rules/` folder is one rule, and `project.yaml` lists the folder under `rules:`.
-`examples/rule-authoring` holds four such rules, and `make exercise-rules` runs them.
+`examples/rule-authoring` holds six such rules, and `make exercise-rules` runs them.
 
 ```yaml
 name: caps-per-power-pin
@@ -658,9 +658,10 @@ The `match` goal's rows are the subjects that fail, and `subject` names the vari
 The `domain` goal's rows are every subject the rule looked at, so the rule says what it looked at,
 as the section above asks. A subject in the domain and not in the match passes, with the `witness`
 as its statement. The domain sees the clauses written ahead of the match's goal, so a helper
-relation is written once. A rule with no domain reports failures only. `kind` is `net`, `component`
-or `pin`, and a pin rule names its pin variable in `pin`. `context` lists further variables the
-message names, each with its kind and role.
+relation is written once. A rule with no domain reports failures only. `kind` is `net`, `component`,
+`pin`, `design` or `part`, and a pin rule names its pin variable in `pin`. The next section covers
+`design` and `part`. `context` lists further variables the message names, each with its kind and
+role.
 
 The rule runs under the project's name, so this one reads `rule-authoring/caps-per-power-pin`. It can
 call the project's `lib/` members and the shipped library, and `component.value` gives a part's value
@@ -698,9 +699,54 @@ nothing to step down from. `agni check --verdicts` prints the reason beside the 
 down on those too. A rule sent as data, a `QueryRule`, carries the same `domain`, `tuple_vars` and
 `step_downs` (agni issue 445).
 
-Two kinds of rule are still out of reach. A subject is a net, a part or a pin, so a ratio over the
-whole design is asked per rail (agni issue 370). A path question has no way to say a part lies on
-the path a walk took (agni issue 374).
+### A rule about the design, or about a part number
+
+Some questions have no one net or part to hang on. "Does this board carry enough ground test points
+for its size" compares two counts across the whole design. Asked over nets, it fails on every net
+at once. "Is any instance of this part number probed" is asked once per part number. Asked over
+components, it reports each unprobed instance of a part number that another instance already
+covers. Two more kinds answer these (agni issue 370).
+
+A `kind: design` rule names no `subject`. Its match's rows say the design fails, and the rule
+states one verdict about the design, whatever number of rows the match yields. The verdict's subject
+is the design's name as its source spells it, and the finding points at the entry file. With a
+domain, a design whose domain yields a row and whose match yields none passes, and the witness reads
+the domain's first row. A design-wide count is a rule body with an aggregate and no group variable.
+
+```yaml
+kind: design
+match: |
+  nets(?k) :- ?k = count(distinct ?n) : { component.net(_, ?n) };
+  ground_tps(?g) :- ?g = count(distinct ?tp) : { component.class(?tp, "test_point"), component.net(?tp, ?n), net.ground(?n) };
+  nets(?k), ground_tps(?g), ?g * 30 < ?k => ?k, ?g
+message: "the design has {g} ground test points for {k} nets, fewer than one for each 30 nets"
+domain: |
+  nets(?k), ground_tps(?g) => ?k, ?g
+witness: "the design has {g} ground test points for {k} nets, at least one for each 30 nets"
+```
+
+A `kind: part` rule's `subject` binds a part number, the MPN that `component.mpn` gives. The rule
+states one verdict per part number, from the first row that names it. The finding lists every
+component carrying that part number as context with the role `instance`, so a viewer highlights
+and badges each one. A run scoped to some parts keeps a part number's verdict when the scope holds one
+of its instances. A run scoped to anything keeps a design verdict, since it holds for every subject.
+
+```yaml
+kind: part
+match: |
+  probed(?m) :- component.two_terminal(?r, ?a, _), component.mpn(?r, ?m), net.has_test_point(?a);
+  probed(?m) :- component.two_terminal(?r, _, ?b), component.mpn(?r, ?m), net.has_test_point(?b);
+  instances(?m, ?k) :- component.two_terminal(?p, _, _), component.mpn(?p, ?m), ?k = count(distinct ?r) : { component.two_terminal(?r, _, _), component.mpn(?r, ?m) };
+  instances(?m, ?k), not probed(?m) => ?m, ?k
+subject: m
+message: "none of the {k} two-terminal instances of {m} has a test point on a terminal"
+```
+
+Neither kind takes a `pin`. Both live in `examples/rule-authoring/rules/`, as `ground-probe-ratio`
+and `part-probe`.
+
+One kind of rule is still out of reach. A path question has no way to say a part lies on the path a
+walk took (agni issue 374).
 
 ## Ship it
 

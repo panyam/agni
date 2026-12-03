@@ -1,0 +1,18 @@
+# A question about the design as a whole (agni issue 370): one test point on ground for each 30 nets,
+# so a scope probe's ground lead has somewhere close to land. The rule counts across the design and
+# states one verdict about it, however many nets it counted. The ratio is house policy, not physics,
+# so the message states the numbers it used.
+name: ground-probe-ratio
+severity: info
+summary: The design carries fewer than one ground test point for each 30 nets.
+impact: A scope probe measures against the ground it clips to. With no ground test point near a signal, bring-up clips to a connector shell or a capacitor's far end, and the long ground lead rings on every edge.
+remedy: Add ground test points spread across the board, or record the ratio the house accepts for this design.
+kind: design
+match: |
+  nets(?k) :- ?k = count(distinct ?n) : { component.net(_, ?n) };
+  ground_tps(?g) :- ?g = count(distinct ?tp) : { component.class(?tp, "test_point"), component.net(?tp, ?n), net.ground(?n) };
+  nets(?k), ground_tps(?g), ?g * 30 < ?k => ?k, ?g
+message: "the design has {g} ground test points for {k} nets, fewer than one for each 30 nets"
+domain: |
+  nets(?k), ground_tps(?g) => ?k, ?g
+witness: "the design has {g} ground test points for {k} nets, at least one for each 30 nets"

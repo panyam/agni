@@ -143,3 +143,21 @@ func TestCheckDesignWireEndVerdictsOpenTheirSheet(t *testing.T) {
 		t.Fatalf("wire-end verdicts = %d, by sheet %v; the test needs ends on both sub-sheet instances", ends, onSheet)
 	}
 }
+
+// A part number is drawn nowhere itself, so a finding or verdict about one lists the sheets that draw
+// its instances (agni issue 370). A design subject is drawn nowhere and lists none, even when a part
+// shares its name.
+func TestAPartSubjectTakesItsInstancesSheets(t *testing.T) {
+	d := &ir.Design{Nets: []*ir.Net{{Name: "SDA"}}, Components: []*ir.Component{{RefDes: "R9"}}}
+	instance := []*checkspb.ContextSubject{{Subject: &checkspb.Subject{Kind: check.KindComponent, Ref: "R9"}, Role: check.RoleInstance}}
+	part := &checkspb.Finding{Subject: &checkspb.Subject{Kind: check.KindPart, Ref: "RES-10K"}, Context: instance}
+	verdict := &checkspb.Verdict{Subjects: []*checkspb.Subject{{Kind: check.KindPart, Ref: "RES-10K"}}, Context: instance}
+	design := &checkspb.Finding{Subject: &checkspb.Subject{Kind: check.KindDesign, Ref: "R9"}}
+	AnnotateRunSheets(&webapi.CheckDesignResponse{Findings: []*checkspb.Finding{part, design}, Verdicts: []*checkspb.Verdict{verdict}}, twoSheetGeometry(), check.NewModel(d))
+	if !slicesEqual(part.GetSheets(), []string{"S2"}) || !slicesEqual(verdict.GetSheets(), []string{"S2"}) {
+		t.Errorf("part finding sheets = %v, verdict sheets = %v, want R9's [S2] on both", part.GetSheets(), verdict.GetSheets())
+	}
+	if len(design.GetSheets()) != 0 {
+		t.Errorf("a design subject got sheets %v", design.GetSheets())
+	}
+}

@@ -193,8 +193,9 @@ func reviewReportFindings(r review.Report) []check.Finding {
 
 // findingSpecs maps findings to highlight specs, deduplicated because one rule finding can bind to
 // several review items. A net draws as a PATH marker along its wire, with its per-instance id so
-// same-named nets remain distinct, and a component or pin draws as a bounding box. Severity picks the
-// color, in the same vocabulary as the render-highlight example and the web click-to-locate.
+// same-named nets remain distinct, and a component, a pin or a part number's instances draw as a
+// bounding box. A finding about the whole design draws nothing. Severity picks the color, in the same
+// vocabulary as the render-highlight example and the web click-to-locate.
 func findingSpecs(findings []check.Finding) []*geom.HighlightSpec {
 	seen := map[string]bool{}
 	var specs []*geom.HighlightSpec
@@ -215,6 +216,16 @@ func findingSpecs(findings []check.Finding) []*geom.HighlightSpec {
 			spec.Shape = geom.HighlightShape_HIGHLIGHT_SHAPE_PATH
 		case check.KindPin:
 			spec.Pins = []*geom.PinRef{{RefDes: e.Ref, Pin: e.Pin}}
+		case check.KindPart:
+			// A part number draws as its instances (agni issue 370).
+			for _, c := range f.Context {
+				if c.Role == check.RoleInstance {
+					spec.Components = append(spec.Components, c.Ref)
+				}
+			}
+			spec.Shape = geom.HighlightShape_HIGHLIGHT_SHAPE_BOUNDING_RECT
+		case check.KindDesign:
+			continue // the whole design has no one place to draw
 		default: // KindComponent
 			spec.Components = []string{e.Ref}
 			spec.Shape = geom.HighlightShape_HIGHLIGHT_SHAPE_BOUNDING_RECT
