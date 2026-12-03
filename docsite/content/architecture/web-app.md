@@ -105,7 +105,9 @@ names where it runs.
 The `/mounts/` space holds three pages behind one pattern, split by the trailing `/view` or `/load`,
 because a `ServeMux` pattern's `{path...}` wildcard must be its last segment. The viewer opens a
 design at once when this browser recorded reading it on this engine and build (`web/src/admit.ts`).
-It reads any other design itself before it opens it (agni issue 2080). A dropped design, and a read
+It reads any other design itself before it opens it (agni issue 2080). To find out which case
+applies, it asks the server for the design's file listing. On the browser engine the page starts
+its workers before it asks, so they load during that wait (agni issue 2088). A dropped design, and a read
 that fails, go to `/load` with the query whole, so every link into the viewer still reaches its
 design. `/mounts/` is the retired pre-WS9-049 space and permanently redirects.
 

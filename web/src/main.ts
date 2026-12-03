@@ -42,7 +42,7 @@ import { type Members, areaSelection, emptyMembers, membersIn, membersOf, size, 
 import { FindBox } from "./findbox.js";
 import { findEntries, litCount, membersOfMatches } from "./findindex.js";
 import { compareButton } from "./compare.js";
-import { designListing, loadedKey, onStaticHost, showEngineNote, startPageEngine, withEngineParams } from "./engineboot.js";
+import { designListing, loadedKey, onStaticHost, showEngineNote, startPageEngine, warmPageEngine, withEngineParams } from "./engineboot.js";
 import { fetchMeshes } from "./stackmeshes.js";
 import { designViewClient, checksClient, lexiconClient, diffClient, queryClient, reviewClient, workspaceClient,
   projectClient, tableClient, snapshots,
@@ -1464,8 +1464,10 @@ function storage(): Storage | undefined {
 // does. A design this browser has not read is read here first, on the engine the viewer goes on to
 // use, so a cold visit starts the engine once (agni issue 2080). A dropped design, and a read that
 // fails, go to the Load page, which takes drops and says why a read failed. It resolves null when
-// the page has gone there.
+// the page has gone there. The engine's workers start first, so they load while admit asks the
+// server for the design's file listing (agni issue 2088).
 async function admitted(): Promise<{ engine: WasmEngine | undefined } | null> {
+  warmPageEngine();
   const a = await admit({
     pathname: window.location.pathname,
     search: window.location.search,
