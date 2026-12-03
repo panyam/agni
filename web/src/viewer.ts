@@ -947,8 +947,9 @@ export class ViewerPresenter {
     return mergeBoardChunks(sheets, chunks.origin ?? undefined);
   }
 
-  // fetchShownLayers fetches the layers a newly shown row needs, and redraws the board with them,
-  // keeping the reader's view. The board drawn whole, or another sheet drawn since, needs nothing.
+  // fetchShownLayers fetches the layers a newly shown row needs, and redraws the board with them. The
+  // canvas keeps a view the reader moved and refits one they have not (agni issue 2105). The board
+  // drawn whole, or another sheet drawn since, needs nothing.
   private async fetchShownLayers(): Promise<void> {
     const chunks = this.boardChunks;
     const missing = this.layersToFetch();
@@ -960,9 +961,7 @@ export class ViewerPresenter {
       return;
     }
     if (this.boardChunks !== chunks || this.currentSheet !== "board") return;
-    const view = this.render.getView("webgl");
     this.canvas.showSheet(this.mergedBoard(), { keepStack: true });
-    if (view != null) this.render.setView("webgl", view);
     this.render.setBoardLayers(this.boardRows, this.hiddenLayers);
   }
 

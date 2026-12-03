@@ -189,7 +189,9 @@ export class CanvasComponent extends BaseComponent {
   // showSheet renders a packed sheet delivered by the design API (GetSheet). Safe to call
   // repeatedly to switch sheets.
   // keepStack keeps a stack view open across the redraw (agni issue 2016). The viewer passes it when
-  // it draws the same board again with a layer it fetched since, so the sheet keeps its origin.
+  // it draws the same board again with a layer it fetched since, so the sheet keeps its origin. The
+  // redraw keeps a view the reader moved, and refits a view they have not, as showing a row that
+  // needs no fetch does (agni issue 2105).
   showSheet(sheet: PackedSheet, opts: { keepStack?: boolean } = {}): void {
     if (!this.gl) return;
     const t = performance.now();
@@ -770,6 +772,7 @@ export class CanvasComponent extends BaseComponent {
     // board drawn with more layers keeps it, and the stack takes the new sheet's groups below.
     const kept = keepStack ? this.stack : null;
     if (this.stack && !kept) this.leaveStack();
+    const movedView = keepStack && this.touched ? this.camera?.getView() : undefined;
     this.sheet = sheet;
     this.picks = undefined;
     const built = performance.now();
@@ -806,6 +809,10 @@ export class CanvasComponent extends BaseComponent {
     }
     this.resize();
     this.camera.fit(canvas.width, canvas.height);
+    if (movedView) {
+      this.camera.setView(movedView);
+      this.touched = true;
+    }
     this.marked = false;
     this.profile?.sheet({
       primitives: sheet.primitives.length,
