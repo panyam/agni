@@ -13,6 +13,7 @@ cmd/agni:compareLayouts
 cmd/agni:Design
 fshost:Design
 service:Design
+service:AttachBom
 service:parse
 cmd/agni:readDesign
 cmd/agni:readDesignWithConfig
