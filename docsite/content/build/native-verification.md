@@ -87,10 +87,11 @@ and `ssh -X ... agni native open /boards/...`.
 - `LC_ALL=C.UTF-8` is forced over ssh. Lepton's guile front end aborts on an unavailable forwarded
   locale, and the slim image has none.
 
-Both `xschem` (2.8.x) and `lepton-eda` (`lepton-cli`, `lepton-schematic`) come from Debian
-bookworm apt, so no source build is needed. Building the image was the first real exercise of the
-xschem render path. Version 2.8.x has no `--plotfile` and writes `plot.svg` into the working
-directory, which agni sets to a temp dir.
+`xschem` 3.4.4 and `lepton-eda` 1.9.18 (`lepton-cli`, `lepton-schematic`, `lepton-netlist`) come
+from Debian trixie apt, so no source build is needed. xschem writes `plot.svg` into the working
+directory, which agni sets to a temp dir. Bookworm's xschem 2.8.1 rendered but segfaulted netlisting
+headless, so the image moved to trixie (agni issue 2109). 3.4.4 netlists a design with
+`xschem -n -s -f -q --no_x -r -o DIR file`, which wrote `readers/xschem/testdata/hier.xschem.spice`.
 
 ## Verifying formats with no native renderer
 

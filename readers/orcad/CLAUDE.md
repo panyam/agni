@@ -13,7 +13,7 @@ This file covers the OrCAD Capture `.DSN` reader and its page geometry.
 - **A part's `PACK_SHORT` joins its pins.** A pin's own stored net id joins it even when the pin is flagged no-connect.
 - **Capture names an unnamed net `N%05d` after the lowest wire id on it**, not its net id (agni 1406). The shallowest name wins, so the root's generated name beats a block's label. One wire-less pin-to-pin net is still numbered another way.
 - **`pstxnet.dat` and the board cut a name at 31 characters.** The reader keeps the name whole.
-- **`TestOrCADReadsAsClaysNetlist` holds Clay R6 to `pstxnet.dat`**, with only the seven `NC` pins listed. `TestOrCADNamesNetsAsClaysNetlist` holds every net name to `pstxnet.dat`. `TestOrCADJoinsClaysBoard` holds the design to `CLAYR6.brd` by designator.
+- **`TestOrCADReadsAsClaysNetlist` holds Clay R6 to `pstxnet.dat`**, with only the seven `NC` pins listed. Capture gathers every pin flagged not-connected onto one net named `NC`, and the read leaves each on no net. The exercise's oracle reads `NC` the same way (agni 2112). `TestOrCADNamesNetsAsClaysNetlist` holds every net name to `pstxnet.dat`. `TestOrCADJoinsClaysBoard` holds the design to `CLAYR6.brd` by designator.
 - **The pages draw too** (agni 1400, `readers/orcad/geometry.go`). Every placed pin stores its page position, so the file checks the transform itself. `TestEveryPlacedPinLandsWhereThePageStoresIt` holds all of Clay's placed pins to `geomath.PlacePin`.
 - **A power symbol or port is placed from its stored box's corner**, never its anchor. A supply's anchor sits above its box.
 - **No file checks the mirror bit.** Clay places nothing mirrored.

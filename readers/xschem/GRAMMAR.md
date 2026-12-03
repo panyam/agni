@@ -124,5 +124,6 @@ that pin, under the parent's name. The subcircuit placement is not a part. The g
 per placement, its id the placement path, with `parent_id` set. xschem's own flat SPICE netlister
 joins the same pins under SPICE names (`R1_X1`). `testdata/hier.xschem.spice` is xschem 3.4.4's flat
 netlist of `testdata/hier_top.sch`, made with `xschem -n -s -f -q --no_x -r`, and
-`TestHierarchyJoinsAsXschemsFlatNetlistDoes` holds the read's nets to it. xschem 2.8.1, the version in
-`Dockerfile.nattools`, segfaults netlisting headless, so the capture used Debian trixie's 3.4.4.
+`TestHierarchyJoinsAsXschemsFlatNetlistDoes` holds the read's nets to it, and its result is xschem's
+row in `make exercise-formats`. The `agni-native` image (`Dockerfile.nattools`) runs 3.4.4 and
+writes the same netlist byte for byte.

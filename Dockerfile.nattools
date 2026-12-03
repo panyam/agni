@@ -13,7 +13,9 @@ WORKDIR /src
 COPY . .
 RUN CGO_ENABLED=0 go build -o /out/agni ./cmd/agni
 
-FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+# trixie, for xschem 3.4.4: bookworm's 2.8.1 segfaults netlisting headless (agni issue 2109), and
+# readers/xschem/testdata/hier.xschem.spice is 3.4.4's netlist.
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 # EDA tools + an SSH server with X11 forwarding (ssh -X carries the GUI to the host's XQuartz);
 # x11-apps gives xeyes for a forwarding smoke test.
 RUN apt-get update \
