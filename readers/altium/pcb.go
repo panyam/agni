@@ -79,6 +79,16 @@ const (
 	holeShapeSlot   = 2
 )
 
+// Where a track, an arc and a text record its V7 layer id, a u32 after the fields V6 wrote (agni
+// issue 2093). A V6 layer byte names at most Mechanical 16, so a primitive on a later mechanical
+// layer writes 72 there and its own layer here. The OSP carrier's ASCII save names each such track's
+// layer in LAYER_V7. An older, shorter record reads 0, which names no layer.
+const (
+	trackLayerV7 = 41
+	arcLayerV7   = 52
+	textLayerV7  = 226
+)
+
 type via struct {
 	net       int
 	x, y      int64
@@ -88,6 +98,7 @@ type via struct {
 
 type track struct {
 	layer          byte
+	layerV7        uint32 // the V7 layer id, which names a mechanical layer past 16 (agni issue 2093)
 	net, comp      int
 	keepout        bool
 	poured         bool // drawn by a polygon pour, or its outline
@@ -97,6 +108,7 @@ type track struct {
 
 type arc struct {
 	layer      byte
+	layerV7    uint32
 	net, comp  int
 	keepout    bool
 	poured     bool
@@ -120,6 +132,7 @@ type region struct {
 
 type text struct {
 	layer      byte
+	layerV7    uint32
 	comp       int
 	x, y       int64
 	height     int64
@@ -304,7 +317,7 @@ func (p *pcb) readCopper(read reader) error {
 	for _, r := range recs {
 		g := field(r.subs[0])
 		p.tracks = append(p.tracks, track{
-			layer: g.u8(0), keepout: g.u8(2) == 2, poured: index16(g.u16(5)) >= 0, net: p.primitiveNet(g), comp: index16(g.u16(7)),
+			layer: g.u8(0), layerV7: g.u32(trackLayerV7), keepout: g.u8(2) == 2, poured: index16(g.u16(5)) >= 0, net: p.primitiveNet(g), comp: index16(g.u16(7)),
 			x1: int64(g.i32(13)), y1: int64(g.i32(17)), x2: int64(g.i32(21)), y2: int64(g.i32(25)),
 			width: int64(g.i32(29)),
 		})
@@ -319,7 +332,7 @@ func (p *pcb) readCopper(read reader) error {
 	for _, r := range recs {
 		g := field(r.subs[0])
 		p.arcs = append(p.arcs, arc{
-			layer: g.u8(0), keepout: g.u8(2) == 2, poured: index16(g.u16(5)) >= 0, net: p.primitiveNet(g), comp: index16(g.u16(7)),
+			layer: g.u8(0), layerV7: g.u32(arcLayerV7), keepout: g.u8(2) == 2, poured: index16(g.u16(5)) >= 0, net: p.primitiveNet(g), comp: index16(g.u16(7)),
 			cx: int64(g.i32(13)), cy: int64(g.i32(17)), r: int64(g.i32(21)),
 			start: g.f64(25), end: g.f64(33), width: int64(g.i32(41)),
 		})
@@ -474,7 +487,7 @@ func (p *pcb) readTexts(read reader) error {
 	for _, r := range recs {
 		g := field(r.subs[0])
 		t := text{
-			layer: g.u8(0), comp: index16(g.u16(7)),
+			layer: g.u8(0), layerV7: g.u32(textLayerV7), comp: index16(g.u16(7)),
 			x: int64(g.i32(13)), y: int64(g.i32(17)), height: int64(g.i32(21)),
 			rot: g.f64(27), mirror: g.u8(35) != 0,
 		}

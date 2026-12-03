@@ -1,11 +1,14 @@
 package formats
 
 import (
+	"bufio"
 	"fmt"
 	"math"
+	"os"
 	"path/filepath"
 	"slices"
 	"sort"
+	"strings"
 	"testing"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -128,17 +131,21 @@ func TestParasdrsDocumentLayersFollowEachFilesTyping(t *testing.T) {
 // TestAltiumMechanicalLayersAreDocumentRows reads the OSP carrier's and foxBMS master's mechanical
 // layers as documentation rows named as Board6 names them (agni issue 2079). Altium types a
 // mechanical layer no closer than its number, so its name gives the kind. Every enabled mechanical
-// layer that draws has a row. foxBMS's master draws 5 tracks and 3 arcs on Mechanical 16. Board6
-// leaves that layer disabled and Altium does not show it, so it has no row.
+// layer that draws has a row. A layer past Mechanical 16 is one too (agni issue 2093). The carrier
+// draws on Mechanical 31 and 32. foxBMS's master draws 5 tracks on Mechanical 57, which Board6
+// names Descript, and 3 arcs on Mechanical 22, named Top Assembly. Each of those primitives writes
+// Mechanical 16 in its V6 layer byte. The master leaves Mechanical 16 disabled, so it has no row.
 func TestAltiumMechanicalLayersAreDocumentRows(t *testing.T) {
 	cases := []struct {
 		file string
 		want []string
 	}{
 		{"../../tools/samples/altium/osp-carrier-v8/OSP_Carrier_V8.PcbDoc", []string{"Mechanical 13.Doc", "Mechanical 14.Doc",
-			"Mechanical 15.Doc", "Mechanical 16.Doc", "Mechanical 2.Doc", "Mechanical 3.Doc", "Mechanical 4.Doc"}},
+			"Mechanical 15.Doc", "Mechanical 16.Doc", "Mechanical 2.Doc", "Mechanical 3.Doc", "Mechanical 4.Doc",
+			"Mechanical 31.Doc", "Mechanical 32.Doc"}},
 		{"../../tools/samples/altium/foxbms/hw-master/master.PcbDoc", []string{"Dimension.Doc", "F.Assembly Text Top.Assy",
-			"B.Assembly Text Bottom.Assy", "F.Courtyard Top.Doc", "Mechanical 13.Doc", "Mechanical 2.Doc"}},
+			"B.Assembly Text Bottom.Assy", "F.Courtyard Top.Doc", "Mechanical 13.Doc", "Mechanical 2.Doc",
+			"Descript.Doc", "F.Top Assembly.Assy"}},
 	}
 	for _, c := range cases {
 		_, g := readBoth(t, c.file)
@@ -268,5 +275,110 @@ func TestAllegroDimensionsMeasureTheBoard(t *testing.T) {
 		if !slices.Equal(texts, want) {
 			t.Errorf("%s: DIMENSION texts %v, want the outline's width and height %v", filepath.Base(c.file), texts, want)
 		}
+	}
+}
+
+// TestAltiumExtendedMechanicalLayersMatchTheASCIISave holds the OSP carrier's mechanical tracks to
+// the ASCII save Altium wrote of the same board (agni issue 2093). A track on a layer past
+// Mechanical 16 says LAYER=MECHANICAL16 there and names its own layer in LAYER_V7, as the binary
+// record does in its V7 layer id. Each such track is a graphic on that layer's row with the same
+// ends, and Mechanical 16's row holds the tracks and arcs that name no other layer.
+func TestAltiumExtendedMechanicalLayersMatchTheASCIISave(t *testing.T) {
+	const pcb = "../../tools/samples/altium/osp-carrier-v8/OSP_Carrier_V8.PcbDoc"
+	ascii, _ := filepath.Glob(filepath.Join(filepath.Dir(pcb), "Outputs", "Assembly", "*.PcbDoc"))
+	if len(ascii) != 1 {
+		t.Fatalf("%s: %d ASCII saves, want 1; run `make samples-oracle`", pcb, len(ascii))
+	}
+	board := asciiBoard(t, ascii[0])
+	ox, oy := mils(t, board["ORIGINX"]), mils(t, board["ORIGINY"])
+	um := func(nm int64) int64 { return int64(math.Round(float64(nm) / 1000)) }
+	key := func(x1, y1, x2, y2 int64) [4]int64 {
+		a, b := [2]int64{um(x1), um(y1)}, [2]int64{um(x2), um(y2)}
+		if a[0] > b[0] || (a[0] == b[0] && a[1] > b[1]) {
+			a, b = b, a
+		}
+		return [4]int64{a[0], a[1], b[0], b[1]}
+	}
+
+	f, err := os.Open(ascii[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 1<<20), 1<<26)
+	tracks := map[string][][4]int64{} // row -> track ends
+	mech16Arcs := 0
+	for sc.Scan() {
+		line := sc.Text()
+		isTrack, isArc := strings.HasPrefix(line, "|RECORD=Track|"), strings.HasPrefix(line, "|RECORD=Arc|")
+		if !isTrack && !isArc {
+			continue
+		}
+		rec := map[string]string{}
+		for _, kv := range strings.Split(line, "|") {
+			if k, v, ok := strings.Cut(kv, "="); ok {
+				if _, seen := rec[k]; !seen {
+					rec[k] = v
+				}
+			}
+		}
+		layer := rec["LAYER"]
+		if v7 := rec["LAYER_V7"]; v7 != "" {
+			layer = v7
+		}
+		n, ok := strings.CutPrefix(layer, "MECHANICAL")
+		if !ok || (n != "16" && n != "31" && n != "32") {
+			continue
+		}
+		if isArc {
+			if n == "16" {
+				mech16Arcs++
+			}
+			continue
+		}
+		row := "Mechanical " + n + ".Doc"
+		tracks[row] = append(tracks[row], key(mils(t, rec["X1"])-ox, mils(t, rec["Y1"])-oy, mils(t, rec["X2"])-ox, mils(t, rec["Y2"])-oy))
+	}
+	if err := sc.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if n31, n32, n16 := len(tracks["Mechanical 31.Doc"]), len(tracks["Mechanical 32.Doc"]), len(tracks["Mechanical 16.Doc"]); n31 != 4 || n32 != 15 || n16 < 500 {
+		t.Fatalf("the ASCII save has %d, %d and %d tracks on Mechanical 31, 32 and 16, want 4, 15 and at least 500", n31, n32, n16)
+	}
+
+	_, g := readBoth(t, pcb)
+	drawn := map[string]map[[4]int64]int{}
+	count := map[string]int{}
+	for _, gr := range g.GetGraphics() {
+		l := gr.GetLayer()
+		count[l]++
+		if pts := gr.GetShape().GetPoints(); len(pts) == 2 {
+			if drawn[l] == nil {
+				drawn[l] = map[[4]int64]int{}
+			}
+			drawn[l][key(pts[0].GetX(), pts[0].GetY(), pts[1].GetX(), pts[1].GetY())]++
+		}
+	}
+	for row, want := range tracks {
+		missing := 0
+		for _, k := range want {
+			if drawn[row][k] == 0 {
+				missing++
+				continue
+			}
+			drawn[row][k]--
+		}
+		if missing > 0 {
+			t.Errorf("%s: %d of the ASCII save's %d tracks are not drawn", row, missing, len(want))
+		}
+	}
+	for _, row := range []string{"Mechanical 31.Doc", "Mechanical 32.Doc"} {
+		if count[row] != len(tracks[row]) {
+			t.Errorf("%s draws %d graphics, the ASCII save has %d tracks there", row, count[row], len(tracks[row]))
+		}
+	}
+	if want := len(tracks["Mechanical 16.Doc"]) + mech16Arcs; count["Mechanical 16.Doc"] != want {
+		t.Errorf("Mechanical 16.Doc draws %d graphics, the ASCII save has %d tracks and arcs there", count["Mechanical 16.Doc"], want)
 	}
 }

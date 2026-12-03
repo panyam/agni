@@ -25,7 +25,9 @@
 // copper regions a pour filled and solid regions as copper shapes with their holes (Regions6, agni
 // 1410), the board outline, and silkscreen lines, arcs and text. Each enabled mechanical layer, the
 // drill guide and the drill drawing draw their lines, arcs and text on a documentation row named by
-// Board6 (agni issue 2079). Region arcs are approximated by chords, as Regions6 stores them. A
+// Board6 (agni issue 2079). A mechanical layer past 16 is named by the V7 layer id each track, arc
+// and text records, and by Board6's LAYERV7 or LAYER_V8 list (agni issue 2093, held to the OSP
+// carrier's ASCII save). Region arcs are approximated by chords, as Regions6 stores them. A
 // graphical component's copper (a layer marker), the tracks a hatched pour drew, fills (Fills6),
 // per-layer pad stacks, a disabled mechanical layer, rules and classes are not kept, and a drilled pad no part owns is kept as a via. Coordinates are integer nanometres
 // (unit_nm=1) from the board's origin, Y up.
