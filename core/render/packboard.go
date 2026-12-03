@@ -620,6 +620,17 @@ func quadPts(ax, ay, bx, by, width int64) [][2]int64 {
 	return [][2]int64{a1, a2, b1, b1, a2, b2}
 }
 
+// roundSegPts is a segment of the given width with round ends, as triangles: the quad between the
+// ends and a disc of the width at each end.
+func roundSegPts(ax, ay, bx, by, width int64) [][2]int64 {
+	q := quadPts(ax, ay, bx, by, width)
+	if q == nil {
+		return nil
+	}
+	r := math.Max(float64(width), minStrokeNm) / 2
+	return append(append(q, diskPts(ax, ay, r)...), diskPts(bx, by, r)...)
+}
+
 // diskPts is a filled circle as a triangle fan flattened to a list.
 func diskPts(cx, cy int64, r float64) [][2]int64 {
 	if r <= 0 {

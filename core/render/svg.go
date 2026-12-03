@@ -46,15 +46,20 @@ func drawSheetContent(c *svg.Canvas, g *geom.SchematicGeometry, sheet *geom.Shee
 	// and an unset kind is a plain wire.
 	for _, wire := range sheet.Wires {
 		stroke, width := style.Wire, strokePx
+		var round []svg.Attr
 		switch wire.GetKind() {
 		case geom.WireGeometry_KIND_BUS, geom.WireGeometry_KIND_BUS_ENTRY:
+			// KiCad writes a bend as two segments, so only a round cap on each end fills the corner
+			// between them (agni 1328). A thin wire shows no gap, so it keeps SVG's butt end.
 			stroke, width = style.Bus, busStrokePx
+			round = []svg.Attr{svg.A("stroke-linecap", "round"), svg.A("stroke-linejoin", "round")}
 		}
 		keys := wireKeys(wire)
 		for _, pl := range wire.Polylines {
 			pts := points(pl.Points, tx, ty)
-			c.El("polyline", append([]svg.Attr{svg.A("fill", "none"), svg.A("stroke", stroke),
-				svg.F("stroke-width", width), svg.A("points", pts)}, keys...)...)
+			attrs := append([]svg.Attr{svg.A("fill", "none"), svg.A("stroke", stroke),
+				svg.F("stroke-width", width)}, round...)
+			c.El("polyline", append(append(attrs, svg.A("points", pts)), keys...)...)
 			if style.PickTargets {
 				// A 0.8px fill:none stroke hit-tests only ON the stroke, and in a real browser a
 				// probe at a wire's own midpoint, rounded to whole pixels, hits the page rect. So
