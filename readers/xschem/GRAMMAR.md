@@ -110,3 +110,19 @@ The supply symbols `gnd`/`vdd`/`vss` and the hierarchy ports `ipin`/`opin`/`iopi
 their net `External`. A supply rail's source or a port's continuation lies outside the
 single-sheet read, so the power and absence rules should not treat the net as fully seen.
 Plain net labels (`lab_pin`/`lab_wire`) are sheet-local and are left unmarked.
+
+## Hierarchy
+
+A placed symbol whose K block says `type=subcircuit` is a hierarchical block, and the read walks
+into its schematic once per placement (agni issue 134). The schematic is the instance's or the
+symbol's `schematic=`, else the `.sch` beside the `.sym` with the same name, as xschem finds it. Its
+`ipin`/`opin`/`iopin` labels are its ports, each named for the subcircuit pin it joins.
+
+The read names hierarchy as the gEDA read does, after lepton-netlist (`symread.Graft`): a part inside
+placement x1 is `x1/R1`, a net inside it `x1/N1`, and a net reaching a port takes the parent's net on
+that pin, under the parent's name. The subcircuit placement is not a part. The geometry draws a sheet
+per placement, its id the placement path, with `parent_id` set. xschem's own flat SPICE netlister
+joins the same pins under SPICE names (`R1_X1`). `testdata/hier.xschem.spice` is xschem 3.4.4's flat
+netlist of `testdata/hier_top.sch`, made with `xschem -n -s -f -q --no_x -r`, and
+`TestHierarchyJoinsAsXschemsFlatNetlistDoes` holds the read's nets to it. xschem 2.8.1, the version in
+`Dockerfile.nattools`, segfaults netlisting headless, so the capture used Debian trixie's 3.4.4.

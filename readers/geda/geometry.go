@@ -3,6 +3,7 @@ package geda
 import (
 	"io"
 	"math"
+	"slices"
 	"strings"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -31,13 +32,19 @@ func ReadSchematicGeometry(r io.Reader, sourceFile string, open SymbolOpener) (*
 	if !IsGeda([]byte(strings.Join(firstN(lines, 3), "\n"))) {
 		return nil, errNotGeda
 	}
-	return extractGeometry(lines, sourceFile, open), nil
+	g, hier := extractGeometry(lines, sourceFile, open)
+	if open != nil && len(hier) > 0 {
+		expandGeometry(g, g.Sheets[0], hier, open, []string{sourceFile})
+	}
+	return g, nil
 }
 
-func extractGeometry(lines []string, src string, open SymbolOpener) *geom.SchematicGeometry {
+func extractGeometry(lines []string, src string, open SymbolOpener) (*geom.SchematicGeometry, []hierInstance) {
 	g := &geom.SchematicGeometry{UnitNm: 1, Prov: &geom.Provenance{SourceFile: src}}
 	sheet := &geom.SheetGeometry{Id: "root", SuppressWorksheet: true, Prov: &geom.Provenance{SourceFile: src}}
 
+	var hier []hierInstance // placements whose symbol names a sub-sheet (agni issue 134)
+	sources := map[string]string{}
 	symByRef := map[string]*geom.SymbolDef{}
 	resolveSym := func(symref string) *geom.SymbolDef {
 		base := symread.SymbolBase(symref)
@@ -109,6 +116,9 @@ func extractGeometry(lines []string, src string, open SymbolOpener) *geom.Schema
 				Fields:    fields,
 			}
 			sheet.Placements = append(sheet.Placements, pl)
+			if src := sheetSource(attrs, symref, open, sources); src != "" && ref != "" {
+				hier = append(hier, hierInstance{ref: ref, symref: symref, source: src})
+			}
 		case "N", "U":
 			x1, _ := atof(field(f, 1))
 			y1, _ := atof(field(f, 2))
@@ -162,7 +172,70 @@ func extractGeometry(lines []string, src string, open SymbolOpener) *geom.Schema
 	}
 	sheet.Size = gedaSheetBounds(sheet)
 	g.Sheets = []*geom.SheetGeometry{sheet}
-	return g
+	return g, hier
+}
+
+// expandGeometry adds a sheet for each placement of a sub-sheet, under the sheet that places it (agni
+// issue 134). A block placed twice is drawn twice, once per placement, so a part or net inside each
+// highlights on its own sheet. A sheet's id is its placement's path, such as X1 or X1/U3, the same
+// path the netlist prefixes its parts and nets with, and the one a wire end's sheet names.
+func expandGeometry(g *geom.SchematicGeometry, parent *geom.SheetGeometry, hier []hierInstance, open SymbolOpener, stack []string) {
+	have := map[string]bool{}
+	for _, sd := range g.Symbols {
+		have[sd.GetCellRef()] = true
+	}
+	for _, h := range hier {
+		if slices.Contains(stack, h.source) || len(stack) >= maxHierDepth {
+			continue
+		}
+		data, err := open(h.source)
+		if err != nil {
+			continue
+		}
+		lines := splitLines(data)
+		if !IsGeda([]byte(strings.Join(firstN(lines, 3), "\n"))) {
+			continue
+		}
+		child, childHier := extractGeometry(lines, h.source, open)
+		sheet := child.Sheets[0]
+		path := h.ref
+		if parent.GetId() != "root" {
+			path = parent.GetId() + hierSeparator + h.ref
+		}
+		prefix := path + hierSeparator
+		sheet.Id, sheet.Name, sheet.ParentId = path, h.ref+" ("+h.source+")", parent.GetId()
+		// A port symbol inside is not a part, as in the netlist, so it draws with no designator, as a
+		// power symbol does. Its label still draws.
+		ports := map[string]bool{}
+		if data, err := open(h.symref); err == nil {
+			for _, sp := range symbolPins(splitLines(data)) {
+				if sp.name != "" {
+					ports[sp.name] = true
+				}
+			}
+		}
+		for _, pl := range sheet.Placements {
+			switch {
+			case ports[pl.RefDes]:
+				pl.RefDes = ""
+			case pl.RefDes != "":
+				pl.RefDes = prefix + pl.RefDes
+			}
+		}
+		for _, w := range sheet.Wires {
+			if w.Net != "" {
+				w.Net = prefix + w.Net
+			}
+		}
+		for _, sd := range child.Symbols {
+			if !have[sd.GetCellRef()] {
+				have[sd.GetCellRef()] = true
+				g.Symbols = append(g.Symbols, sd)
+			}
+		}
+		g.Sheets = append(g.Sheets, sheet)
+		expandGeometry(g, sheet, childHier, open, append(slices.Clone(stack), h.source))
+	}
 }
 
 func findWire(sheet *geom.SheetGeometry, net string) *geom.WireGeometry {

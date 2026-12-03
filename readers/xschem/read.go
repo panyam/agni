@@ -117,13 +117,17 @@ func read(r io.Reader, sourceFile string, open SymbolOpener) (*ir.Design, error)
 	if err != nil {
 		return nil, err
 	}
-	return extract(objs, sourceFile, open), nil
+	d, hier, _ := extractSheet(objs, sourceFile, open)
+	if open != nil && len(hier) > 0 {
+		expandHierarchy(d, hier, open, []string{sourceFile})
+	}
+	return d, nil
 }
 
 // extract turns the parsed object stream into a Design holding the part-type library, the
 // components, and the nets. The walk collects wires and label anchors. Afterward, when an
 // opener is supplied, component placements are resolved to pins and handed to netgraph.
-func extract(objs []object, src string, open SymbolOpener) *ir.Design {
+func extractSheet(objs []object, src string, open SymbolOpener) (*ir.Design, []hierInstance, map[string]bool) {
 	d := &ir.Design{
 		IrVersion:    "0",
 		SourceFormat: sourceFormat,
@@ -136,6 +140,9 @@ func extract(objs []object, src string, open SymbolOpener) *ir.Design {
 	var wires []netgraph.Wire
 	var anchors []netgraph.Anchor
 	var placements []symread.Placement
+	var hier []hierInstance    // subcircuit placements (agni issue 134)
+	ports := map[string]bool{} // net names an ipin, opin or iopin sets, the sheet's ports
+	schematics := map[string]string{}
 	// A `lab=NAME[n:0]` label is a bus; xschem does not expand its members, so each distinct bus
 	// label is recorded for the bus-not-modeled rule (WS1-034 Phase 1). Deduped by label text.
 	var buses []*ir.BusNotModeled
@@ -168,6 +175,9 @@ func extract(objs []object, src string, open SymbolOpener) *ir.Design {
 			if labelSymbols[sym] {
 				// Net anchor at the symbol origin (label symbols connect at (0,0)).
 				anchors = append(anchors, netgraph.Anchor{At: quant(x, y), Label: p["lab"], External: externalLabelSymbols[sym]})
+				if (sym == "ipin" || sym == "opin" || sym == "iopin") && p["lab"] != "" {
+					ports[p["lab"]] = true
+				}
 				addBus(p["lab"])
 				continue
 			}
@@ -189,6 +199,9 @@ func extract(objs []object, src string, open SymbolOpener) *ir.Design {
 				Symref: symref, Ref: ref, Part: part,
 				Place: func(px, py float64) (float64, float64) { return transform(px, py, x, y, rot, flip) },
 			})
+			if sch := subcircuitSchematic(p, symref, open, schematics); sch != "" {
+				hier = append(hier, hierInstance{ref: ref, schematic: sch})
+			}
 		}
 	}
 
@@ -249,7 +262,7 @@ func extract(objs []object, src string, open SymbolOpener) *ir.Design {
 	diag := ensureDiag(d)
 	diag.RefDesCollisions = symread.RefDesCollisions(d.Components)
 	diag.Supplied = append(diag.Supplied, "ref_des_collisions")
-	return d
+	return d, hier, ports
 }
 
 // ensureDiag returns d's InputDiagnostics, building it on first use. The no-opener path leaves

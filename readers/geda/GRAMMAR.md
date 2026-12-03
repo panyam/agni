@@ -113,3 +113,22 @@ read. gEDA has no separate PWR_FLAG driver directive, so the supply symbol alone
 mark. Marking the net External rather than `power_driven` is deliberate. External keeps
 power-input-not-driven quiet on a tapped rail. A driven mark would also add bulk-cap noise on
 sim-oriented designs, and External does not.
+
+## Hierarchy
+
+A placed symbol with `source=` (on the instance, else in the `.sym`) names a sub-sheet, and the
+read walks into it once per placement (agni issue 134). The sub-sheet draws each port as a symbol
+whose `refdes` is the placeholder pin's `pinlabel`, as Lepton's `in-1.sym` and `out-1.sym` do. The
+read follows lepton-netlist's defaults:
+
+- a part inside placement X1 is `X1/R1`, and a net inside it `X1/N1`, `net=` power names included;
+- a net reaching a port takes the parent's net on the matching placeholder pin, under its name;
+- the placeholder and the port symbols are not parts, and a wire end on a placeholder pin lands on
+  a `sheet_pin`;
+- the geometry draws a sheet per placement, its id the placement path (`X1`, `X1/U3`), with
+  `parent_id` naming the sheet that places it.
+
+A sub-sheet the read cannot open, or one that places itself, keeps its placeholder as a part and is
+listed in `unexpanded_hierarchy` (`FILE_MISSING` or `CYCLE`). `testdata/hier.lepton.net` is
+lepton-netlist's output for `testdata/hier_top.sch`, and `TestHierarchyReadsAsLeptonNetlistsIt`
+holds the read to it. `symread.Graft` does the join, and the xschem read shares it.

@@ -8,6 +8,7 @@ import (
 	"math"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -53,16 +54,22 @@ func ReadSchematicGeometry(r io.Reader, sourceFile string, open SymbolOpener) (*
 	if err != nil {
 		return nil, err
 	}
-	return extractGeometry(objs, sourceFile, open), nil
+	g, hier := extractGeometry(objs, sourceFile, open)
+	if open != nil && len(hier) > 0 {
+		expandGeometry(g, g.Sheets[0], hier, open, []string{sourceFile})
+	}
+	return g, nil
 }
 
-func extractGeometry(objs []object, src string, open SymbolOpener) *geom.SchematicGeometry {
+func extractGeometry(objs []object, src string, open SymbolOpener) (*geom.SchematicGeometry, []hierInstance) {
 	g := &geom.SchematicGeometry{
 		UnitNm: 1,
 		Prov:   &geom.Provenance{SourceFile: src},
 	}
 	sheet := &geom.SheetGeometry{Id: "root", SuppressWorksheet: true, Prov: &geom.Provenance{SourceFile: src}}
 
+	var hier []hierInstance // subcircuit placements (agni issue 134)
+	schematics := map[string]string{}
 	symByRef := map[string]*loadedSym{}
 	resolveSym := func(symref string) *loadedSym {
 		base := symread.SymbolBase(symref)
@@ -126,6 +133,11 @@ func extractGeometry(objs []object, src string, open SymbolOpener) *geom.Schemat
 			if labelSymbols[base] {
 				ref, anchor = "", p["lab"]
 			}
+			if ref != "" {
+				if sch := subcircuitSchematic(p, symref, open, schematics); sch != "" {
+					hier = append(hier, hierInstance{ref: ref, schematic: sch})
+				}
+			}
 			pl := &geom.SymbolPlacement{
 				RefDes:    ref,
 				NetAnchor: anchor,
@@ -165,7 +177,56 @@ func extractGeometry(objs []object, src string, open SymbolOpener) *geom.Schemat
 	}
 	sheet.Size = sheetBounds(sheet, g.Symbols)
 	g.Sheets = []*geom.SheetGeometry{sheet}
-	return g
+	return g, hier
+}
+
+// expandGeometry adds a sheet for each subcircuit placement, under the sheet that places it (agni
+// issue 134). A subcircuit placed twice is drawn twice, and a sheet's id is its placement's path,
+// such as x1 or x1/x3, the path the netlist names its parts and nets with.
+func expandGeometry(g *geom.SchematicGeometry, parent *geom.SheetGeometry, hier []hierInstance, open SymbolOpener, stack []string) {
+	have := map[string]bool{}
+	for _, sd := range g.Symbols {
+		have[sd.GetCellRef()] = true
+	}
+	for _, h := range hier {
+		if slices.Contains(stack, h.schematic) || len(stack) >= symread.MaxHierDepth {
+			continue
+		}
+		data, err := open(h.schematic)
+		if err != nil || !IsXschem(data) {
+			continue
+		}
+		objs, err := parse(bytes.NewReader(data))
+		if err != nil {
+			continue
+		}
+		child, childHier := extractGeometry(objs, h.schematic, open)
+		sheet := child.Sheets[0]
+		path := h.ref
+		if parent.GetId() != "root" {
+			path = parent.GetId() + symread.HierSeparator + h.ref
+		}
+		prefix := path + symread.HierSeparator
+		sheet.Id, sheet.Name, sheet.ParentId = path, h.ref+" ("+h.schematic+")", parent.GetId()
+		for _, pl := range sheet.Placements {
+			if pl.RefDes != "" {
+				pl.RefDes = prefix + pl.RefDes
+			}
+		}
+		for _, w := range sheet.Wires {
+			if w.Net != "" {
+				w.Net = prefix + w.Net
+			}
+		}
+		for _, sd := range child.Symbols {
+			if !have[sd.GetCellRef()] {
+				have[sd.GetCellRef()] = true
+				g.Symbols = append(g.Symbols, sd)
+			}
+		}
+		g.Sheets = append(g.Sheets, sheet)
+		expandGeometry(g, sheet, childHier, open, append(slices.Clone(stack), h.schematic))
+	}
 }
 
 // xschemTransform maps an xschem instance (origin x,y; rotation rot 0-3; flip 0/1) onto the geom

@@ -1,0 +1,41 @@
+START header
+
+gEDA's netlist format
+(Initially created for testing of gnetlist)
+
+END header
+
+No graphical symbols found
+
+START components
+
+R1 device=RESISTOR
+X1/R1 device=RESISTOR
+X1/R2 device=RESISTOR
+X2/R1 device=RESISTOR
+X2/R2 device=RESISTOR
+
+END components
+
+No "no-connect" nets found
+
+START renamed-nets
+
+X1/unnamed_net_at_600x1000 -> MID
+X2/unnamed_net_at_600x1000 -> MID
+X1/unnamed_net_at_500x1100 -> SIG_IN
+X2/unnamed_net_at_3000x1000 -> SIG_OUT
+
+END renamed-nets
+
+START nets
+
+GND : R1 2
+MID : X1/R2 2, X2/R1 1
+SIG_IN : X1/R1 1
+SIG_OUT : R1 1, X2/R2 2
+X1/N1 : X1/R1 2, X1/R2 1
+X2/N1 : X2/R1 2, X2/R2 1
+
+END nets
+

@@ -104,7 +104,11 @@ func read(r io.Reader, sourceFile string, open SymbolOpener) (*ir.Design, error)
 	if !IsGeda([]byte(strings.Join(firstN(lines, 3), "\n"))) {
 		return nil, errNotGeda
 	}
-	return extract(lines, sourceFile, open), nil
+	d, hier := extractSheet(lines, sourceFile, open)
+	if open != nil && len(hier) > 0 {
+		expandHierarchy(d, hier, open, []string{sourceFile})
+	}
+	return d, nil
 }
 
 var errNotGeda = &parseError{"geda: not a gEDA gschem file (no \"v <version>\" header)"}
@@ -133,7 +137,7 @@ func firstN(s []string, n int) []string {
 // extract walks the gEDA object stream. The stream holds components (each with an attribute
 // block and a placement), net segments, power taps, and netname= labels. Wires and anchors feed
 // netgraph, and component placements are resolved to pins when an opener is supplied.
-func extract(lines []string, src string, open SymbolOpener) *ir.Design {
+func extractSheet(lines []string, src string, open SymbolOpener) (*ir.Design, []hierInstance) {
 	d := &ir.Design{
 		IrVersion:    "0",
 		SourceFormat: sourceFormat,
@@ -152,6 +156,8 @@ func extract(lines []string, src string, open SymbolOpener) *ir.Design {
 	var powers []powerTap       // power/ground taps, pin-resolved after the walk
 	var labels []textLabel      // standalone netname= texts, placed by proximity after the walk
 	var netTaps []netTap        // component net= hidden pin taps, pin-resolved after the walk
+	var hier []hierInstance     // placements whose symbol names a sub-sheet (agni issue 134)
+	sources := map[string]string{}
 
 	i := 0
 	for i < len(lines) {
@@ -215,6 +221,9 @@ func extract(lines []string, src string, open SymbolOpener) *ir.Design {
 				Place: func(px, py float64) (float64, float64) { return transform(px, py, cx, cy, angle, mirror) },
 			})
 			placementSlots = append(placementSlots, slot)
+			if src := sheetSource(attrs, field(f, 6), open, sources); src != "" {
+				hier = append(hier, hierInstance{ref: ref, symref: field(f, 6), source: src})
+			}
 		case "N", "U":
 			a, oka := point(field(f, 1), field(f, 2))
 			b, okb := point(field(f, 3), field(f, 4))
@@ -326,7 +335,7 @@ func extract(lines []string, src string, open SymbolOpener) *ir.Design {
 	diag := ensureDiag(d)
 	diag.RefDesCollisions = symread.RefDesCollisions(d.Components)
 	diag.Supplied = append(diag.Supplied, "ref_des_collisions")
-	return d
+	return d, hier
 }
 
 // ensureDiag returns d's InputDiagnostics, building it on first use. The symbol-resolution branch

@@ -18,3 +18,7 @@ service:parse
 cmd/agni:readDesign
 cmd/agni:readDesignWithConfig
 service:designIR
+internal/symread:Graft
+internal/symread:NoteUnexpanded
+internal/symread:mergeLibraries
+internal/symread:partOf

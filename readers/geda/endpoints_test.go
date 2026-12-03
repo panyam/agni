@@ -39,10 +39,16 @@ func TestWireEndpointsPartition(t *testing.T) {
 				conns[c.GetComponentRef()+"."+c.GetPinRef()] = true
 			}
 		}
-		seen := map[[2]int64]bool{}
+		// An end is its point on its sheet (ir.WireEndpoint.sheet), so two placements of one block
+		// each draw their own end at a point (agni issue 134).
+		type end struct {
+			x, y  int64
+			sheet string
+		}
+		seen := map[end]bool{}
 		var empty []*ir.DanglingEndpoint
 		for _, e := range diag.GetWireEndpoints() {
-			at := [2]int64{e.GetX(), e.GetY()}
+			at := end{e.GetX(), e.GetY(), e.GetSheet()}
 			if seen[at] {
 				t.Errorf("%s: wire end %v listed twice", f, at)
 			}
