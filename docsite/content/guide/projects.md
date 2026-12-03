@@ -191,8 +191,9 @@ refuses any key it does not know.
 
 Picture a board whose schematic was re-annotated after the BOM was last exported. A part added late
 is on the board and on no BOM line, so nobody orders it. `bom:` names the design's bill of materials,
-a CSV or TSV file in the design's folder, and agni reads it into the design's BOM tier (agni issue
-373).
+a CSV, TSV or `.xlsx` file in the design's folder, and agni reads it into the design's BOM tier (agni
+issues 373 and 2106). A workbook reads its first sheet, in the spreadsheet's tab order. A formula cell
+reads as the value the spreadsheet last calculated, and a line's number is its row in the sheet.
 
 ```yaml
 # design.yaml

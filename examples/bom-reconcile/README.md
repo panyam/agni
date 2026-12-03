@@ -19,6 +19,11 @@ The BOM was written with one disagreement of each kind:
 | `bom-quantity-mismatch` | bom.csv:5 orders 3 for 2 designators (C5, C6) | someone ordered a spare on the line |
 | `bom-designator-twice` | U3 is ordered by 2 BOM lines (bom.csv:13, bom.csv:16) | a line was pasted from the last revision |
 
+`bom.xlsx` is the same BOM saved from a spreadsheet, with a revision history on a second sheet.
+Change `bom: bom.csv` to `bom: bom.xlsx` and the check reports the same four findings, each naming its
+row in the sheet as `bom.xlsx:9`. agni reads a workbook's first sheet. `cmd/agni`'s
+`TestTheBomExampleReadsItsXlsxTwin` holds that.
+
 The BOM's part number also wins for a part's identity. U2's symbol carries `ACME-LDO-1V8`, and its
 BOM line orders `ACME-LDO-1V8B`:
 
