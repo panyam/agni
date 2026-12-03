@@ -67,7 +67,22 @@ func TestHierarchyJoinsAsXschemsFlatNetlistDoes(t *testing.T) {
 			got[n.GetName()] = append(got[n.GetName()], c.GetComponentRef()+"."+c.GetPinRef())
 		}
 	}
-	if g := partition(got); !slices.EqualFunc(g, want, slices.Equal[[]string]) {
+	g := partition(got)
+	// make exercise-formats reads these four lines into xschem's row (agni 2109). No corpus file is
+	// xschem, so the row names this fixture.
+	gaps := 0
+	for _, side := range [][2][][]string{{g, want}, {want, g}} {
+		for _, n := range side[0] {
+			if !slices.ContainsFunc(side[1], func(o []string) bool { return slices.Equal(n, o) }) {
+				gaps++
+			}
+		}
+	}
+	t.Logf("file: hier_top.sch (a repo fixture; no corpus file is xschem)")
+	t.Logf("read: %d parts and %d nets, through two placements of one subcircuit", len(d.GetComponents()), len(got))
+	t.Logf("compared: which pins share a net, against xschem 3.4.4's flat netlist of the file")
+	t.Logf("gaps: %d", gaps)
+	if !slices.EqualFunc(g, want, slices.Equal[[]string]) {
 		t.Errorf("nets\n got %v\nwant %v", g, want)
 	}
 	// The parent's labels name the nets that reach a port, and a net inside is named for its placement.

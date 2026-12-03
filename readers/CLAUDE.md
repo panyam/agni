@@ -10,6 +10,7 @@ This file covers the format readers as a group, and the `formats.Loader` passes 
 - **A query's citation list is sorted.** A change to the source string reorders committed captures.
 - **Read a corpus design's `design.yaml` before blaming a reader for a gap against another file.** It says which file is the entry, which are companions, and which are older or partial exports (agni 2099).
 - **gEDA's oracle is Lepton in the `agni-native` image** (`docker run --rm --entrypoint sh agni-native -c 'lepton-netlist -g geda ...'`). It confirmed gEDA's mirror-then-turn order on 24 pins. `lepton-cli export` writes text as outlines, so check a text angle by eye.
+- **xschem's oracle is xschem 3.4.4 in the same image** (`xschem -n -s -f -q --no_x -r -o DIR file`, agni 2109). It wrote `readers/xschem/testdata/hier.xschem.spice`.
 
 Each of these readers has its own CLAUDE.md:
 

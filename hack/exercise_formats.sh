@@ -194,12 +194,13 @@ if [ "${BROWSER:-0}" = 1 ]; then
 fi
 # Clay R6's Capture design against pstxnet.dat, and parasdr's IPC-2581 export against its Allegro
 # board (agni 2098). Clay R6's EDIF export reads, and its row says why nothing compares it (agni
-# 2099). gEDA has no corpus file, so its row is a repo fixture against Lepton's netlist of it.
+# 2099). gEDA and xschem have no corpus file, so each row is a repo fixture against the tool's own
+# netlist of it, Lepton's for gEDA and xschem's for xschem (agni 2109).
 oracle EDIF - ./readers/formats/ TestEDIFOracleCorpus
 oracle OrCAD - ./readers/formats/ TestOrCADOracleCorpus
 oracle IPC-2581 - ./readers/formats/ TestIPC2581OracleCorpus
 oracle gEDA - ./readers/geda/ TestGEDAOrientationMatchesLepton
-printf 'xschem\t-\t-\tno corpus file, and no netlist from xschem itself to compare against\tno oracle\n' >>"$tsv"
+oracle xschem - ./readers/xschem/ TestHierarchyJoinsAsXschemsFlatNetlistDoes
 
 echo
 table <"$tsv"
