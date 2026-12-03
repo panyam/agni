@@ -9,12 +9,12 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-02, at `a2f8d2cc`.
+Last pruned 2026-12-02, at `08feefef`.
 
 ## At a glance
 
 **Mission #2032 is active** (2026-12-01), to find anything on a board by typing and measure it, as
-fast as the board's own tool, at 22 of 24, with #2066 next. Its exercise, `make
+fast as the board's own tool, at 23 of 24, with #2066 last. Its exercise, `make
 exercise-board-analysis WAIT_IDLE=1`, ran headed on PR 2092's branch on 2026-12-02 with every
 step passing. The wasm reload read 474 ms against 0.5 s, and find a part in wasm lit J14 at 497 ms
 against 500 ms, so a busier machine can fail either. Time it headed: a headless run draws WebGL in
@@ -23,7 +23,10 @@ by about 40% within a day, so judge a change against a base run made the same ho
 PR 2089 closed #2080: a cold visit reads its design in the viewer page on one engine. PR 2092
 closed #2088: the viewer starts the engine's workers before it asks for the design's listing.
 #2091 (waiting) holds a server-side listing cache, and ending workers on `pagehide` measured no
-change. #2085 is in progress in another session.
+change. PR 2090 closed #2085: no script under pipefail pipes into `grep -q`, and
+`make pipefail-grep-check` in `testall-scan` refuses a new one. #2066 stays open on the user's
+call, since a team needs ODB++ boards. Its numbers comment says reading Jetson's ODB++ board takes
+768 ms and packing it 230 ms, earcut is 74% of the pack, and cutting +3V3 saves about 11 ms.
 Net lengths (PR 2060), net names (PR 2064), a supplied stackup (PR 2063) and the find box's gap
 matching (PRs 2072, 2075) closed #2028, #2029, #2030, #2052 and #2074. Gap matches list only when
 no name holds the query, so `J14` lists 106 rows on Jetson. PR 2070 shows each board layer's size.
@@ -34,8 +37,7 @@ summary count `duplicate_net_name`, the trigger to pick #144 up. PR 2081 closed 
 and #2078: each page compiles `agni.wasm` once, the jobs worker starts after the first draw, and
 `agni serve` sends remote browsers a 9.5 MB brotli copy. PR 2082
 pools earcut's nodes, so a pack of Jetson's ODB++ export allocates 394,000 times, not 931,000.
-#2066 keeps earcut's share, still about 67%, and the In2.Cu +3V3 cell that 41 overlapping holes
-leave uncut. PR 2083 closed #2045, #2051, #2061 and #2068. `--answers-store` persists
+PR 2083 closed #2045, #2051, #2061 and #2068. `--answers-store` persists
 the design cache and prepares a design in the background when its files change, and a schematic
 edit no longer rebuilds the board's rows or resends its stack. Lengths gain a via barrel column, a
 Properties action on a pair, and chains through test points. A slotted drill reads and draws as a

@@ -348,6 +348,11 @@ Concurrent sessions work against separate clones (or worktrees) of this repo, on
 - **Piping a long-running script into `head` makes it look like it fell through.** `head` exits after
   its lines, the writer takes SIGPIPE, and with no `set -e` bash carries on to the next command, so
   output appears past the point the script should have blocked. Redirect to a file and read the file.
+- **Under `pipefail`, a pipe into `grep -q` can fail a check whose line was there.** `grep -q` exits
+  at its first match, the writer still sending takes SIGPIPE, and pipefail reports the pipeline as
+  failed. Write the output to a file and grep the file, or grep a here-string.
+  `make pipefail-grep-check` refuses the pipe in any tracked script under pipefail (agni 2085). Its
+  test spells the pipe as a variable, since the check reads every tracked `.sh`, its own test included.
 - **To undo a temporary red-check edit, restore a copy of the file or reverse the edit with the tool
   that made it, never `git checkout`.** `git checkout <file>` and `git checkout HEAD -- <file>`
   restore from a COMMIT, not from "before I typed that". On a file carrying uncommitted work they
