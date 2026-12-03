@@ -126,4 +126,62 @@ public interface BoardDrillSpanOrBuilder extends
    * @return The bottomMm.
    */
   double getBottomMm();
+
+  /**
+   * <pre>
+   * slot_length and slot_deg describe each slotted hole, one per hole beside diameter (agni issue
+   * 2084). A slot is a stadium, and diameter keeps its width. slot_length is its extent end to end
+   * along its axis in board units, and 0 for a round hole. slot_deg turns that axis from +x,
+   * counter-clockwise, in the board's frame, as geom.BoardFeature.drill_slot does. Both are empty
+   * when no hole in the span is slotted, so a span of round vias carries nothing more.
+   * </pre>
+   *
+   * <code>repeated double slot_length = 8 [json_name = "slotLength"];</code>
+   * @return A list containing the slotLength.
+   */
+  java.util.List<java.lang.Double> getSlotLengthList();
+  /**
+   * <pre>
+   * slot_length and slot_deg describe each slotted hole, one per hole beside diameter (agni issue
+   * 2084). A slot is a stadium, and diameter keeps its width. slot_length is its extent end to end
+   * along its axis in board units, and 0 for a round hole. slot_deg turns that axis from +x,
+   * counter-clockwise, in the board's frame, as geom.BoardFeature.drill_slot does. Both are empty
+   * when no hole in the span is slotted, so a span of round vias carries nothing more.
+   * </pre>
+   *
+   * <code>repeated double slot_length = 8 [json_name = "slotLength"];</code>
+   * @return The count of slotLength.
+   */
+  int getSlotLengthCount();
+  /**
+   * <pre>
+   * slot_length and slot_deg describe each slotted hole, one per hole beside diameter (agni issue
+   * 2084). A slot is a stadium, and diameter keeps its width. slot_length is its extent end to end
+   * along its axis in board units, and 0 for a round hole. slot_deg turns that axis from +x,
+   * counter-clockwise, in the board's frame, as geom.BoardFeature.drill_slot does. Both are empty
+   * when no hole in the span is slotted, so a span of round vias carries nothing more.
+   * </pre>
+   *
+   * <code>repeated double slot_length = 8 [json_name = "slotLength"];</code>
+   * @param index The index of the element to return.
+   * @return The slotLength at the given index.
+   */
+  double getSlotLength(int index);
+
+  /**
+   * <code>repeated double slot_deg = 9 [json_name = "slotDeg"];</code>
+   * @return A list containing the slotDeg.
+   */
+  java.util.List<java.lang.Double> getSlotDegList();
+  /**
+   * <code>repeated double slot_deg = 9 [json_name = "slotDeg"];</code>
+   * @return The count of slotDeg.
+   */
+  int getSlotDegCount();
+  /**
+   * <code>repeated double slot_deg = 9 [json_name = "slotDeg"];</code>
+   * @param index The index of the element to return.
+   * @return The slotDeg at the given index.
+   */
+  double getSlotDeg(int index);
 }

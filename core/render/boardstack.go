@@ -2,10 +2,12 @@ package render
 
 import (
 	"math"
+	"slices"
 	"sort"
 
 	"github.com/panyam/agni/core/stackup"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	"github.com/panyam/agni/internal/geomath"
 )
 
 // BoardStack is the board's physical layer stack as the viewer's layer list shows it (agni 1603).
@@ -79,12 +81,13 @@ func spanDepths(v *geom.BoardStackView) {
 // drillSpans groups the board's plated holes by the copper layers they join, in the order the board
 // first names each pair (agni 1593). A via names its own pair, and one that names none joins the
 // stack's first and last copper, as a through-hole pad does. A hole with no drill size takes its
-// via's size.
+// via's size. A slotted hole carries its length and its angle on the board, and a span with no slot
+// carries neither (agni 2084).
 func drillSpans(b *geom.BoardGeometry) []*geom.BoardDrillSpan {
 	top, bottom := copperEnds(b.GetStackup())
 	var spans []*geom.BoardDrillSpan
 	at := map[[2]string]*geom.BoardDrillSpan{}
-	add := func(from, to string, x, y, width int64, net string) {
+	add := func(from, to string, x, y, width int64, net string, slot *geom.DrillSlot, deg float64) {
 		if from == "" || to == "" {
 			from, to = top, bottom
 		}
@@ -98,6 +101,11 @@ func drillSpans(b *geom.BoardGeometry) []*geom.BoardDrillSpan {
 		sp.Xy = append(sp.Xy, float64(x), float64(y))
 		sp.Diameter = append(sp.Diameter, float64(width))
 		sp.Net = append(sp.Net, net)
+		if slot.GetLength() <= 0 {
+			deg = 0
+		}
+		sp.SlotLength = append(sp.SlotLength, float64(slot.GetLength()))
+		sp.SlotDeg = append(sp.SlotDeg, deg)
 	}
 	for _, nc := range b.GetNets() {
 		for _, v := range nc.GetVias() {
@@ -108,15 +116,20 @@ func drillSpans(b *geom.BoardGeometry) []*geom.BoardDrillSpan {
 			if width <= 0 {
 				width = v.GetSize()
 			}
-			add(v.GetLayerFrom(), v.GetLayerTo(), v.GetAt().X, v.GetAt().Y, width, nc.GetNet())
+			add(v.GetLayerFrom(), v.GetLayerTo(), v.GetAt().X, v.GetAt().Y, width, nc.GetNet(), v.GetDrillSlot(), v.GetDrillSlot().GetRotationDeg())
 		}
 	}
 	for _, pl := range b.GetPlacements() {
 		for _, pad := range pl.GetPads() {
 			if pad.GetDrill() > 0 {
 				x, y := padWorld(pl, pad)
-				add("", "", x, y, pad.GetDrill(), pad.GetNet())
+				add("", "", x, y, pad.GetDrill(), pad.GetNet(), pad.GetDrillSlot(), geomath.SlotAngle(pl, pad))
 			}
+		}
+	}
+	for _, sp := range spans {
+		if !slices.ContainsFunc(sp.SlotLength, func(l float64) bool { return l > 0 }) {
+			sp.SlotLength, sp.SlotDeg = nil, nil
 		}
 	}
 	return spans
@@ -169,7 +182,8 @@ func outlineTris(b *geom.BoardGeometry) []float64 {
 const HoleCutMm = 1.0
 
 // drillHoles is a ring for each drilled pad at least HoleCutMm wide whose centre sits inside the
-// board, one per centre.
+// board, one per centre. A slot's width decides whether it is cut, as a round hole's diameter does,
+// and its ring is a stadium (holeRing, agni 2084).
 func drillHoles(b *geom.BoardGeometry, board []*geom.Point) [][]*geom.Point {
 	least := int64(HoleCutMm * 1e6 / float64(unitNm(b)))
 	seen := map[[2]int64]bool{}
@@ -185,16 +199,41 @@ func drillHoles(b *geom.BoardGeometry, board []*geom.Point) [][]*geom.Point {
 				continue
 			}
 			seen[[2]int64{x, y}] = true
-			r := float64(pad.GetDrill()) / 2
-			ring := make([]*geom.Point, 0, holeSides)
-			for i := range holeSides {
-				a := 2 * math.Pi * float64(i) / holeSides
-				ring = append(ring, &geom.Point{X: x + int64(math.Round(r*math.Cos(a))), Y: y + int64(math.Round(r*math.Sin(a)))})
-			}
-			out = append(out, ring)
+			out = append(out, holeRing(x, y, pad.GetDrill(), pad.GetDrillSlot(), geomath.SlotAngle(pl, pad)))
 		}
 	}
 	return out
+}
+
+// holeRing is a drilled hole's edge as a ring of holeSides points about (x, y). A round hole is a
+// circle of the drill's diameter. A slot longer than its width is a stadium running at deg degrees
+// CCW, with half the ring round each end's centre (geomath.SlotEnds).
+func holeRing(x, y, drill int64, slot *geom.DrillSlot, deg float64) []*geom.Point {
+	r := float64(drill) / 2
+	ax, ay, bx, by := float64(x), float64(y), float64(x), float64(y)
+	if slot.GetLength() > drill {
+		ax, ay, bx, by = geomath.SlotEnds(float64(x), float64(y), drill, slot.GetLength(), deg)
+	}
+	ring := make([]*geom.Point, 0, holeSides+2)
+	at := func(cx, cy, a float64) {
+		ring = append(ring, &geom.Point{X: int64(math.Round(cx + r*math.Cos(a))), Y: int64(math.Round(cy + r*math.Sin(a)))})
+	}
+	if ax == bx && ay == by {
+		for i := range holeSides {
+			at(ax, ay, 2*math.Pi*float64(i)/holeSides)
+		}
+		return ring
+	}
+	// The far end's half runs from a quarter turn before the axis to a quarter turn after it, and the
+	// near end's half continues from there.
+	axis := deg * math.Pi / 180
+	for i := 0; i <= holeSides/2; i++ {
+		at(bx, by, axis-math.Pi/2+math.Pi*float64(i)/(holeSides/2))
+	}
+	for i := 0; i <= holeSides/2; i++ {
+		at(ax, ay, axis+math.Pi/2+math.Pi*float64(i)/(holeSides/2))
+	}
+	return ring
 }
 
 // holeSides is how many sides a cut hole has.

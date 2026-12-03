@@ -27,8 +27,9 @@ import (
 // values, epsilon_r and loss tangent (agni issue 2030). Version 12 triangulates a large plane in
 // cells, with a KiCad ODB++ plane's slits read back as holes (agni issue 2014). Version 13 draws a
 // slotted drill as a slot (agni issue 2068). Version 14 keeps the rows and the stack as the board
-// reads apart from what the schematic adds to the stack (agni issue 2051).
-const packedBoardVersion = "14"
+// reads apart from what the schematic adds to the stack (agni issue 2051). Version 15 carries each
+// stack drill's slot and cuts a large slot from the stack's outline as a stadium (agni issue 2084).
+const packedBoardVersion = "15"
 
 var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.GetSheetResponse{} }}
 

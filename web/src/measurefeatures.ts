@@ -3,7 +3,7 @@
 // page as the cursor moves. A point snaps to a pad's or a via's centre, or to the nearest point on a
 // track's or an arc's centreline. A pour has no centre, so a point on one stays where it is. The
 // readout gives a track's width and length, an arc's radius, a pad's size and drill, a via's drill,
-// pads, annular ring and span, a pour's area, and each feature's distance from its copper edge to
+// pads, annular ring and span, a slot's width and length in place of a drill (agni issue 2084), a pour's area, and each feature's distance from its copper edge to
 // the board outline.
 //
 // Everything is in the board's millimetres, as the measuring tool reads them (measure.ts).
@@ -33,6 +33,8 @@ export interface Feature {
   rotationDeg: number;
   shape: string;
   drill: number;
+  // slotLength is a slotted hole's length end to end, and 0 for a round hole. drill keeps its width.
+  slotLength: number;
   lands: { layer: string; size: number }[];
   from: string;
   to: string;
@@ -87,6 +89,7 @@ export function featureSet(resp: Pick<GetBoardFeaturesResponse, "features" | "ou
       rotationDeg: f.rotationDeg,
       shape: f.shape,
       drill: Number(f.drill) / per,
+      slotLength: Number(f.drillSlot?.length ?? 0) / per,
       lands: f.lands.map((l) => ({ layer: l.layer, size: Number(l.size) / per })),
       from: f.fromLayer,
       to: f.toLayer,
@@ -179,7 +182,7 @@ export function describeFeature(f: Feature, unit: LengthUnit, outline: BoardPoin
       break;
     case "pad": {
       const size = f.shape === "circle" ? `⌀ ${L(f.sizeX)}` : `${L(f.sizeX)} × ${L(f.sizeY)}`;
-      const drill = f.drill > 0 ? `, drill ${L(f.drill)}, ring ${L((Math.min(f.sizeX, f.sizeY) - f.drill) / 2)}` : "";
+      const drill = f.drill > 0 ? `, ${holeText(f, L)}, ring ${L((Math.min(f.sizeX, f.sizeY) - f.drill) / 2)}` : "";
       what = `pad ${f.ref}.${f.pin} ${size} ${f.shape}${drill}`;
       break;
     }
@@ -187,7 +190,7 @@ export function describeFeature(f: Feature, unit: LengthUnit, outline: BoardPoin
       const lands = f.lands.map((l) => `${l.layer} ${L(l.size)}`).join(", ");
       const ring = f.lands.length ? Math.min(...f.lands.map((l) => l.size)) : f.sizeX;
       const span = f.from && f.to ? `, ${f.from} to ${f.to}` : "";
-      what = `via drill ${L(f.drill)}, pads ${lands || L(f.sizeX)}, ring ${L((ring - f.drill) / 2)}${span}`;
+      what = `via ${holeText(f, L)}, pads ${lands || L(f.sizeX)}, ring ${L((ring - f.drill) / 2)}${span}`;
       break;
     }
     case "pour":
@@ -198,6 +201,12 @@ export function describeFeature(f: Feature, unit: LengthUnit, outline: BoardPoin
   return [what, where, edge === null ? "" : `${L(edge)} to the board edge`].filter(Boolean).join(" · ");
 }
 
+// holeText names a pad's or a via's hole: "drill" and its diameter, or "slot" and its width by its
+// length. A ring reads off the width either way, the narrow side the drill bit cuts.
+function holeText(f: Feature, L: (mm: number) => string): string {
+  return f.slotLength > 0 ? `slot ${L(f.drill)} × ${L(f.slotLength)}` : `drill ${L(f.drill)}`;
+}
+
 // FeatureFacts is a feature's numbers in millimetres, as the readout writes them in
 // data-measure-feature for a spec or an exercise to read.
 export function featureFacts(f: Feature): Record<string, string | number> {
@@ -206,6 +215,7 @@ export function featureFacts(f: Feature): Record<string, string | number> {
   if (f.kind === "arc") facts.radius = f.radius;
   if (f.kind === "pad") Object.assign(facts, { ref: f.ref, pin: f.pin, sizeX: f.sizeX, sizeY: f.sizeY, drill: f.drill });
   if (f.kind === "via") Object.assign(facts, { drill: f.drill, from: f.from, to: f.to, lands: f.lands.length });
+  if ((f.kind === "pad" || f.kind === "via") && f.slotLength > 0) facts.slotLength = f.slotLength;
   if (f.kind === "pour") facts.area = f.area;
   return facts;
 }
