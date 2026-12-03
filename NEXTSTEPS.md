@@ -9,41 +9,19 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-02, at `08feefef`.
+Last pruned 2026-12-02, at `737224d2`.
 
 ## At a glance
 
-**Mission #2032 is active** (2026-12-01), to find anything on a board by typing and measure it, as
-fast as the board's own tool, at 23 of 24, with #2066 last. Its exercise, `make
-exercise-board-analysis WAIT_IDLE=1`, ran headed on PR 2092's branch on 2026-12-02 with every
-step passing. The wasm reload read 474 ms against 0.5 s, and find a part in wasm lit J14 at 497 ms
-against 500 ms, so a busier machine can fail either. Time it headed: a headless run draws WebGL in
-software and reads the open steps three to four times slower (#2053). This machine's speed drifts
-by about 40% within a day, so judge a change against a base run made the same hour.
-PR 2089 closed #2080: a cold visit reads its design in the viewer page on one engine. PR 2092
-closed #2088: the viewer starts the engine's workers before it asks for the design's listing.
-#2091 (waiting) holds a server-side listing cache, and ending workers on `pagehide` measured no
-change. PR 2090 closed #2085: no script under pipefail pipes into `grep -q`, and
-`make pipefail-grep-check` in `testall-scan` refuses a new one. #2066 stays open on the user's
-call, since a team needs ODB++ boards. Its numbers comment says reading Jetson's ODB++ board takes
-768 ms and packing it 230 ms, earcut is 74% of the pack, and cutting +3V3 saves about 11 ms.
-Net lengths (PR 2060), net names (PR 2064), a supplied stackup (PR 2063) and the find box's gap
-matching (PRs 2072, 2075) closed #2028, #2029, #2030, #2052 and #2074. Gap matches list only when
-no name holds the query, so `J14` lists 106 rows on Jetson. PR 2070 shows each board layer's size.
-#2038 closed without its second half, since only KiCad's small user layers reach a first draw.
-Drawing the other formats' documentation layers moved to #2079 on #1710. #144 went to
-waiting, off the mission, since a KiCad board cannot name two nets alike. PR 2086 makes an intake
-summary count `duplicate_net_name`, the trigger to pick #144 up. PR 2081 closed #2040
-and #2078: each page compiles `agni.wasm` once, the jobs worker starts after the first draw, and
-`agni serve` sends remote browsers a 9.5 MB brotli copy. PR 2082
-pools earcut's nodes, so a pack of Jetson's ODB++ export allocates 394,000 times, not 931,000.
-PR 2083 closed #2045, #2051, #2061 and #2068. `--answers-store` persists
-the design cache and prepares a design in the background when its files change, and a schematic
-edit no longer rebuilds the board's rows or resends its stack. Lengths gain a via barrel column, a
-Properties action on a pair, and chains through test points. A slotted drill reads and draws as a
-slot. PR 2087 closed #2084: the stack view, board outline and measure tool draw a slot, Allegro,
-Altium and IPC-2581 read one, and the enterprise bundle keeps answers on its `data` volume. A
-headless cold open of Jetson took 1.78 s building and 1.41 s restoring from `ANSWERS_STORE=`.
+**Mission #2032 closed on 2026-12-02**, finding anything on a board by typing and measuring it as
+fast as the board's own tool. Its exercise, `make exercise-board-analysis WAIT_IDLE=1`, passed every
+step headed at `737224d2`. Medians were 699 ms for a server cold open, 713 ms for a wasm cold open
+and 403 ms for a wasm reload, against 1.5 s and 0.5 s. Time it headed: a headless run draws WebGL in
+software and reads the open steps three to four times slower (#2053). A slow wasm cold open in that
+exercise is worth checking against its `agni seed` line first, since a refused seed (`put: 0`) is
+silent and makes the browser parse the board itself. #2066 moved to #1710, with its findings at the
+top: an ODB++ Jetson open reads its board in 768 ms and packs it in 230 ms, and nothing tracks the
+read yet. #2091 (waiting) holds a server-side listing cache. No mission is active now.
 Mission #2033 (onboarding) closed with PR 2073, and PR 2077 closed its follow-ups #2071 and #2076.
 An import now brings its project as a pack, a push marks an imported design, and the chart and
 bundle run connect-only. PR 2069 closed #2031, so a `postgres://` store signs in with an Entra ID
