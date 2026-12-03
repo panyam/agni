@@ -191,7 +191,15 @@ func BoardSVG(b *geom.BoardGeometry, opts ...Option) string {
 			}
 			w := math.Max(float64(gr.GetWidth())*scale, strokePx)
 			c.Group(svg.AEsc("data-layer", gr.GetLayer()))
-			writeShape(c, gr.GetShape(), tx, ty, scale, w, style, boardArtColor(style, gr.GetLayer()))
+			if len(gr.GetHoles()) > 0 && gr.GetShape().GetKind() == geom.Shape_KIND_POLYLINE {
+				// A filled graphic with voids draws as one path, its rings filled even-odd (agni
+				// issue 2105).
+				color := boardArtColor(style, gr.GetLayer())
+				c.El("path", svg.A("d", ringsPathD(gr, tx, ty)), svg.A("fill", shapeFill(gr.GetShape(), style, color)),
+					svg.A("fill-rule", "evenodd"), svg.A("stroke", color), svg.F("stroke-width", w))
+			} else {
+				writeShape(c, gr.GetShape(), tx, ty, scale, w, style, boardArtColor(style, gr.GetLayer()))
+			}
 			c.GroupEnd()
 		}
 		c.GroupEnd()
@@ -550,6 +558,25 @@ func arcPathD(s *geom.TrackSegment, a geomath.Arc, fr sheetFrame) string {
 	}
 	h1 := a.TurnTo(float64(s.GetMid().X), float64(s.GetMid().Y))
 	return "M " + pt(s.GetA()) + half(h1, s.GetMid()) + half(a.Sweep-h1, s.GetB())
+}
+
+// ringsPathD is an SVG path through a graphic's outline and each of its holes, every ring closed.
+func ringsPathD(gr *geom.BoardGraphic, tx, ty func(int64) float64) string {
+	var b strings.Builder
+	ring := func(pts []*geom.Point) {
+		if len(pts) == 0 {
+			return
+		}
+		if b.Len() > 0 {
+			b.WriteByte(' ')
+		}
+		b.WriteString("M " + points(pts, tx, ty) + " Z")
+	}
+	ring(gr.GetShape().GetPoints())
+	for _, h := range gr.GetHoles() {
+		ring(h.GetPoints())
+	}
+	return b.String()
 }
 
 func padWorld(pl *geom.ComponentPlacement, pad *geom.Pad) (int64, int64) {

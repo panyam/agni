@@ -66,16 +66,18 @@ class BoardText(_message.Message):
     def __init__(self, text: _Optional[str] = ..., at: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., rotation_deg: _Optional[float] = ..., height: _Optional[int] = ..., layer: _Optional[str] = ..., mirror: _Optional[bool] = ..., justify: _Optional[str] = ..., ref_des: _Optional[str] = ..., kind: _Optional[str] = ..., font: _Optional[str] = ..., thickness: _Optional[int] = ...) -> None: ...
 
 class BoardGraphic(_message.Message):
-    __slots__ = ("shape", "layer", "ref_des", "width")
+    __slots__ = ("shape", "layer", "ref_des", "width", "holes")
     SHAPE_FIELD_NUMBER: _ClassVar[int]
     LAYER_FIELD_NUMBER: _ClassVar[int]
     REF_DES_FIELD_NUMBER: _ClassVar[int]
     WIDTH_FIELD_NUMBER: _ClassVar[int]
+    HOLES_FIELD_NUMBER: _ClassVar[int]
     shape: _geom_pb2.Shape
     layer: str
     ref_des: str
     width: int
-    def __init__(self, shape: _Optional[_Union[_geom_pb2.Shape, _Mapping]] = ..., layer: _Optional[str] = ..., ref_des: _Optional[str] = ..., width: _Optional[int] = ...) -> None: ...
+    holes: _containers.RepeatedCompositeFieldContainer[_geom_pb2.Polyline]
+    def __init__(self, shape: _Optional[_Union[_geom_pb2.Shape, _Mapping]] = ..., layer: _Optional[str] = ..., ref_des: _Optional[str] = ..., width: _Optional[int] = ..., holes: _Optional[_Iterable[_Union[_geom_pb2.Polyline, _Mapping]]] = ...) -> None: ...
 
 class BoardLayer(_message.Message):
     __slots__ = ("number", "name", "kind")

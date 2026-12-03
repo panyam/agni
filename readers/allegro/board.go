@@ -841,11 +841,11 @@ func (b *boardBuilder) boardArt() {
 	})
 }
 
-// silkShapes emits the board geometry silkscreen's filled shapes, such as a logo, as the edges of
-// each outline and void (agni issue 2093). A placed symbol's shape names its 0x2D at +12, and one in
-// a footprint definition names the 0x2B, which is not drawn. A BoardGraphic holds no hole, so the
-// shape draws as its edges, one graphic per segment, and is not filled. On the BeagleBone AI the
-// bottom silkscreen's logo then draws the 404 segments the extract lists.
+// silkShapes emits the board geometry silkscreen's filled shapes, such as a logo (agni issues 2093
+// and 2105). Each shape is one filled graphic, its voids its holes. A placed symbol's shape names its
+// 0x2D at +12, and one in a footprint definition names the 0x2B, which is not drawn. On the BeagleBone
+// AI the bottom silkscreen's logo is three shapes and four voids, whose edges are the 404 lines the
+// extract lists.
 func (b *boardBuilder) silkShapes() {
 	p := b.p
 	var offs []int
@@ -865,19 +865,23 @@ func (b *boardBuilder) silkShapes() {
 				ref = p.str(p.u32(comp, p.l.compRef))
 			}
 		}
-		layer := artLayer(classBoardGeom, p.b[off+3])
-		edge := func(pts []*geom.Point, width int64) {
-			b.g.Graphics = append(b.g.Graphics, &geom.BoardGraphic{
-				Shape: &geom.Shape{Kind: geom.Shape_KIND_POLYLINE, Points: pts},
-				Layer: layer, RefDes: ref, Width: width,
-			})
+		outline := b.path(p.u32(off, p.l.shapeSegs), p.u32(off, 4))
+		if len(outline) < 3 {
+			continue
 		}
-		b.segments(p.u32(off, p.l.shapeSegs), p.u32(off, 4), edge)
+		gr := &geom.BoardGraphic{
+			Shape: &geom.Shape{Kind: geom.Shape_KIND_POLYLINE, Points: outline, Fill: geom.Shape_FILL_OUTLINE},
+			Layer: artLayer(classBoardGeom, p.b[off+3]), RefDes: ref,
+		}
 		p.chain(p.u32(off, p.l.shapeVoids), p.u32(off, 4), next8, func(v int) {
-			if p.b[v] == tagVoid {
-				b.segments(p.u32(v, p.l.voidSegs), p.u32(v, 4), edge)
+			if p.b[v] != tagVoid {
+				return
+			}
+			if hole := b.path(p.u32(v, p.l.voidSegs), p.u32(v, 4)); len(hole) >= 3 {
+				gr.Holes = append(gr.Holes, &geom.Polyline{Points: hole})
 			}
 		})
+		b.g.Graphics = append(b.g.Graphics, gr)
 	}
 }
 

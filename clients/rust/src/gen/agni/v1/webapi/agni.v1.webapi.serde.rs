@@ -1841,6 +1841,7 @@ impl serde::Serialize for ArtifactType {
             Self::Other => "ARTIFACT_TYPE_OTHER",
             Self::Symbols => "ARTIFACT_TYPE_SYMBOLS",
             Self::Params => "ARTIFACT_TYPE_PARAMS",
+            Self::Bom => "ARTIFACT_TYPE_BOM",
         };
         serializer.serialize_str(variant)
     }
@@ -1859,6 +1860,7 @@ impl<'de> serde::Deserialize<'de> for ArtifactType {
             "ARTIFACT_TYPE_OTHER",
             "ARTIFACT_TYPE_SYMBOLS",
             "ARTIFACT_TYPE_PARAMS",
+            "ARTIFACT_TYPE_BOM",
         ];
 
         struct GeneratedVisitor;
@@ -1906,6 +1908,7 @@ impl<'de> serde::Deserialize<'de> for ArtifactType {
                     "ARTIFACT_TYPE_OTHER" => Ok(ArtifactType::Other),
                     "ARTIFACT_TYPE_SYMBOLS" => Ok(ArtifactType::Symbols),
                     "ARTIFACT_TYPE_PARAMS" => Ok(ArtifactType::Params),
+                    "ARTIFACT_TYPE_BOM" => Ok(ArtifactType::Bom),
                     _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
                 }
             }

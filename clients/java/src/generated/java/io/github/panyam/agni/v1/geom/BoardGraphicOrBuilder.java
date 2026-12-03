@@ -86,4 +86,58 @@ public interface BoardGraphicOrBuilder extends
    * @return The width.
    */
   long getWidth();
+
+  /**
+   * <pre>
+   * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+   * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+   * its holes, even-odd, and strokes every ring. Empty for any other shape.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.geom.Polyline> 
+      getHolesList();
+  /**
+   * <pre>
+   * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+   * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+   * its holes, even-odd, and strokes every ring. Empty for any other shape.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+   */
+  io.github.panyam.agni.v1.geom.Polyline getHoles(int index);
+  /**
+   * <pre>
+   * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+   * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+   * its holes, even-odd, and strokes every ring. Empty for any other shape.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+   */
+  int getHolesCount();
+  /**
+   * <pre>
+   * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+   * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+   * its holes, even-odd, and strokes every ring. Empty for any other shape.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.geom.PolylineOrBuilder> 
+      getHolesOrBuilderList();
+  /**
+   * <pre>
+   * holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+   * (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+   * its holes, even-odd, and strokes every ring. Empty for any other shape.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline holes = 5 [json_name = "holes"];</code>
+   */
+  io.github.panyam.agni.v1.geom.PolylineOrBuilder getHolesOrBuilder(
+      int index);
 }

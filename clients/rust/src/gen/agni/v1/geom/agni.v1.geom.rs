@@ -870,6 +870,11 @@ pub struct BoardGraphic {
     /// stroke width in source units (unit_nm); 0 = the source's default
     #[prost(int64, tag="4")]
     pub width: i64,
+    /// holes are the voids of a filled POLYLINE, each a closed ring inside the shape with no ink
+    /// (agni issue 2105). An Allegro logo is a filled shape with voids. A renderer fills the shape less
+    /// its holes, even-odd, and strokes every ring. Empty for any other shape.
+    #[prost(message, repeated, tag="5")]
+    pub holes: ::prost::alloc::vec::Vec<Polyline>,
 }
 /// BoardLayer is one row of the board's layer table, as the source declares it. number is the
 /// numeric id, and copper references resolve through it. name is the layer name ("F.Cu",

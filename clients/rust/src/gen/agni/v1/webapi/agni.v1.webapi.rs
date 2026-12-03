@@ -3855,8 +3855,8 @@ pub enum ArtifactType {
     Schematic = 2,
     /// ARTIFACT_TYPE_BOARD is a board layout, such as a `.kicad_pcb` or an ODB++ job.
     Board = 3,
-    /// ARTIFACT_TYPE_OTHER is files no reader opens, such as a BOM or a PDF. They are kept with the
-    /// design and never read.
+    /// ARTIFACT_TYPE_OTHER is files no reader opens, such as a PDF. They are kept with the design and
+    /// never read.
     Other = 4,
     /// ARTIFACT_TYPE_SYMBOLS is a folder of symbol files, such as gEDA, Lepton or xschem `.sym` or KiCad
     /// `.kicad_sym`, that the design's schematic finds its parts' pins in (agni issue 1756). The view's
@@ -3866,6 +3866,11 @@ pub enum ArtifactType {
     /// design's rules read (agni issue 1922). The view's design.yaml names it under `params:`, so a
     /// stored design checks with the same specs its folder does.
     Params = 6,
+    /// ARTIFACT_TYPE_BOM is the design's bill of materials, one CSV, TSV or `.xlsx` file its design.yaml
+    /// names under `bom:` (agni issue 2106). A BOM file has no format of its own to find, so only a
+    /// design.yaml naming it makes an artifact a BOM. The view's design.yaml names it under `bom:`, so
+    /// a stored design reads the BOM its folder does.
+    Bom = 7,
 }
 impl ArtifactType {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -3881,6 +3886,7 @@ impl ArtifactType {
             Self::Other => "ARTIFACT_TYPE_OTHER",
             Self::Symbols => "ARTIFACT_TYPE_SYMBOLS",
             Self::Params => "ARTIFACT_TYPE_PARAMS",
+            Self::Bom => "ARTIFACT_TYPE_BOM",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -3893,6 +3899,7 @@ impl ArtifactType {
             "ARTIFACT_TYPE_OTHER" => Some(Self::Other),
             "ARTIFACT_TYPE_SYMBOLS" => Some(Self::Symbols),
             "ARTIFACT_TYPE_PARAMS" => Some(Self::Params),
+            "ARTIFACT_TYPE_BOM" => Some(Self::Bom),
             _ => None,
         }
     }

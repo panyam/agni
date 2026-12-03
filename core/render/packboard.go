@@ -371,6 +371,22 @@ func packBoard(b *geom.BoardGeometry, want map[string]bool, opts []Option) []*ge
 			continue
 		}
 		emit(chunk, n, func(_ func(kind, group uint8, ref, net, pin string, pts [][2]int64), c *primCollector) {
+			if sh := gr.GetShape(); sh.GetKind() == geom.Shape_KIND_POLYLINE && sh.GetFill() != geom.Shape_FILL_UNSPECIFIED {
+				// A filled polygon fills as triangles, less its holes, as BoardSVG fills it
+				// (agni issue 2105). Its rings are then stroked as its edges.
+				var holes [][]*geom.Point
+				for _, h := range gr.GetHoles() {
+					holes = append(holes, h.GetPoints())
+				}
+				if tris := polygonTris(sh.GetPoints(), holes); len(tris) > 0 {
+					c.Add(primTriangles, group, gr.GetRefDes(), "", "", tris)
+				}
+				c.AddStroked(primLineLoop, group, gr.GetRefDes(), gr.GetWidth(), xy(sh.GetPoints()))
+				for _, h := range holes {
+					c.AddStroked(primLineLoop, group, gr.GetRefDes(), gr.GetWidth(), xy(h))
+				}
+				return
+			}
 			kind, pts := shapeVerts(gr.GetShape())
 			if len(pts) == 0 {
 				return

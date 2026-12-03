@@ -29,6 +29,7 @@ type pcb struct {
 	vias     []via
 	tracks   []track
 	arcs     []arc
+	fills    []fill
 	regions  []region
 	texts    []text
 	polygons []props
@@ -86,6 +87,7 @@ const (
 const (
 	trackLayerV7 = 41
 	arcLayerV7   = 52
+	fillLayerV7  = 42
 	textLayerV7  = 226
 )
 
@@ -104,6 +106,17 @@ type track struct {
 	poured         bool // drawn by a polygon pour, or its outline
 	x1, y1, x2, y2 int64
 	width          int64
+}
+
+// fill is a filled rectangle (Fills6, agni issue 2105) from (x1, y1) to (x2, y2), turned rot degrees
+// counter-clockwise about its middle. On copper it is copper on its net, and elsewhere a drawing.
+type fill struct {
+	layer          byte
+	layerV7        uint32
+	net, comp      int
+	keepout        bool
+	x1, y1, x2, y2 int64
+	rot            float64
 }
 
 type arc struct {
@@ -320,6 +333,20 @@ func (p *pcb) readCopper(read reader) error {
 			layer: g.u8(0), layerV7: g.u32(trackLayerV7), keepout: g.u8(2) == 2, poured: index16(g.u16(5)) >= 0, net: p.primitiveNet(g), comp: index16(g.u16(7)),
 			x1: int64(g.i32(13)), y1: int64(g.i32(17)), x2: int64(g.i32(21)), y2: int64(g.i32(25)),
 			width: int64(g.i32(29)),
+		})
+	}
+
+	if b, err = read("Fills6", false); err != nil {
+		return err
+	}
+	if recs, err = parseRecords(b, 0x06, 1); err != nil {
+		return fmt.Errorf("Fills6: %w", err)
+	}
+	for _, r := range recs {
+		g := field(r.subs[0])
+		p.fills = append(p.fills, fill{
+			layer: g.u8(0), layerV7: g.u32(fillLayerV7), keepout: g.u8(2) == 2, net: p.primitiveNet(g), comp: index16(g.u16(7)),
+			x1: int64(g.i32(13)), y1: int64(g.i32(17)), x2: int64(g.i32(21)), y2: int64(g.i32(25)), rot: g.f64(29),
 		})
 	}
 

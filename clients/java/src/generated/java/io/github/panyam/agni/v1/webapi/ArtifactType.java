@@ -45,8 +45,8 @@ public enum ArtifactType
   ARTIFACT_TYPE_BOARD(3),
   /**
    * <pre>
-   * ARTIFACT_TYPE_OTHER is files no reader opens, such as a BOM or a PDF. They are kept with the
-   * design and never read.
+   * ARTIFACT_TYPE_OTHER is files no reader opens, such as a PDF. They are kept with the design and
+   * never read.
    * </pre>
    *
    * <code>ARTIFACT_TYPE_OTHER = 4;</code>
@@ -72,6 +72,17 @@ public enum ArtifactType
    * <code>ARTIFACT_TYPE_PARAMS = 6;</code>
    */
   ARTIFACT_TYPE_PARAMS(6),
+  /**
+   * <pre>
+   * ARTIFACT_TYPE_BOM is the design's bill of materials, one CSV, TSV or `.xlsx` file its design.yaml
+   * names under `bom:` (agni issue 2106). A BOM file has no format of its own to find, so only a
+   * design.yaml naming it makes an artifact a BOM. The view's design.yaml names it under `bom:`, so
+   * a stored design reads the BOM its folder does.
+   * </pre>
+   *
+   * <code>ARTIFACT_TYPE_BOM = 7;</code>
+   */
+  ARTIFACT_TYPE_BOM(7),
   UNRECOGNIZED(-1),
   ;
 
@@ -114,8 +125,8 @@ public enum ArtifactType
   public static final int ARTIFACT_TYPE_BOARD_VALUE = 3;
   /**
    * <pre>
-   * ARTIFACT_TYPE_OTHER is files no reader opens, such as a BOM or a PDF. They are kept with the
-   * design and never read.
+   * ARTIFACT_TYPE_OTHER is files no reader opens, such as a PDF. They are kept with the design and
+   * never read.
    * </pre>
    *
    * <code>ARTIFACT_TYPE_OTHER = 4;</code>
@@ -141,6 +152,17 @@ public enum ArtifactType
    * <code>ARTIFACT_TYPE_PARAMS = 6;</code>
    */
   public static final int ARTIFACT_TYPE_PARAMS_VALUE = 6;
+  /**
+   * <pre>
+   * ARTIFACT_TYPE_BOM is the design's bill of materials, one CSV, TSV or `.xlsx` file its design.yaml
+   * names under `bom:` (agni issue 2106). A BOM file has no format of its own to find, so only a
+   * design.yaml naming it makes an artifact a BOM. The view's design.yaml names it under `bom:`, so
+   * a stored design reads the BOM its folder does.
+   * </pre>
+   *
+   * <code>ARTIFACT_TYPE_BOM = 7;</code>
+   */
+  public static final int ARTIFACT_TYPE_BOM_VALUE = 7;
 
 
   public final int getNumber() {
@@ -174,6 +196,7 @@ public enum ArtifactType
       case 4: return ARTIFACT_TYPE_OTHER;
       case 5: return ARTIFACT_TYPE_SYMBOLS;
       case 6: return ARTIFACT_TYPE_PARAMS;
+      case 7: return ARTIFACT_TYPE_BOM;
       default: return null;
     }
   }
