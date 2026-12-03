@@ -24,7 +24,8 @@ import (
 //   - Component placements with their pads. Each pad's shape and size come from the copper feature
 //     eda/data ties to its toeprint, and its drill from the drill layer. A feature's angle is the
 //     pad's on the board, so the reader subtracts the part's to keep it in the footprint's frame
-//     (geomath.PadLocalAngle, agni 1407).
+//     (geomath.PadLocalAngle, agni 1407). A chamfered_rect symbol's cut and corners are the pad's
+//     chamfer (agni 2095).
 //   - Routed copper, as lines and arcs, grouped by the net eda/data assigns each feature. An arc
 //     keeps its curve as a mid point (agni 1358); a full circle becomes two half arcs.
 //   - Vias, each a drill hit and its copper lands.
@@ -339,6 +340,14 @@ func (b *boardBuilder) placements() error {
 				// A feature's angle is the pad's on the board, and the contract keeps it in the
 				// footprint's frame (agni 1407).
 				pad.RotationDeg = geomath.PadLocalAngle(pl, pad.RotationDeg)
+				// The features draw the board, and the contract's placement mirrors a back part's
+				// pads, so their cut corners swap left and right first (agni 2095).
+				if pl.Mirror {
+					pad.Chamfer = geomath.MirrorChamfer(pad.Chamfer)
+					for _, land := range lands {
+						land.Chamfer = geomath.MirrorChamfer(land.Chamfer)
+					}
+				}
 				// A slot's angle is read on the board too, and the contract keeps it in the pad's
 				// own frame (agni 2068).
 				if sl := pad.GetDrillSlot(); sl != nil {
@@ -404,7 +413,7 @@ func (b *boardBuilder) padShape(pad *geom.Pad, fids []fid, sideLayer string, at 
 			if best == nil || b.names[upper] == sideLayer {
 				best, bestFF = feat, ff
 			}
-			b.addLand(lands, b.names[upper], b.symbol(ff, feat.sym))
+			b.addLand(lands, b.names[upper], b.symbol(ff, feat.sym).mirrored(feat.mirror))
 		case ml.isCopper() && feat.kind == featSurface:
 			if surface == nil || b.names[upper] == sideLayer {
 				surface = feat
@@ -446,10 +455,16 @@ func (b *boardBuilder) padShape(pad *geom.Pad, fids []fid, sideLayer string, at 
 	}
 	switch {
 	case best != nil:
-		s := b.symbol(bestFF, best.sym)
+		s := b.symbol(bestFF, best.sym).mirrored(best.mirror)
 		pad.Shape = s.shape
 		pad.Size = &geom.Point{X: s.w, Y: s.h}
+		pad.Chamfer = s.chamfer
+		// The feature turns its symbol clockwise and then mirrors it in x. A mirror after a
+		// clockwise turn is the mirrored symbol turned counter-clockwise by the same angle.
 		pad.RotationDeg = normDeg(-best.rot)
+		if best.mirror {
+			pad.RotationDeg = normDeg(best.rot)
+		}
 	case surface != nil:
 		w, h := islandsExtent(surface.islands)
 		pad.Shape = "custom"
@@ -796,7 +811,7 @@ func (b *boardBuilder) vias(get func(string) *geom.NetCopper) error {
 					if v.At == nil {
 						v.At = gp(feat.a)
 					}
-					b.addLand(lands, b.names[upper], b.symbol(ff, feat.sym))
+					b.addLand(lands, b.names[upper], b.symbol(ff, feat.sym).mirrored(feat.mirror))
 					if w > v.Size {
 						v.Size = w
 					}
@@ -1114,7 +1129,7 @@ func (b *boardBuilder) addLand(lands map[string]*geom.PadShape, layer string, s 
 	if lands == nil || layer == "" || lands[layer] != nil || s.shape == "" {
 		return
 	}
-	lands[layer] = &geom.PadShape{Shape: s.shape, Size: &geom.Point{X: s.w, Y: s.h}}
+	lands[layer] = &geom.PadShape{Shape: s.shape, Size: &geom.Point{X: s.w, Y: s.h}, Chamfer: s.chamfer}
 }
 
 // stackEntry finds or writes the padstack entry for a pin's or via's lands, and returns its id
@@ -1130,7 +1145,7 @@ func (b *boardBuilder) stackEntry(lands map[string]*geom.PadShape) string {
 	for _, l := range b.g.Layers {
 		if land := lands[l.Name]; land != nil && l.Kind == "signal" {
 			layers = append(layers, &geom.PadstackLayer{Layer: l.Name, Pad: land})
-			fmt.Fprintf(&sig, "%s %s %d %d;", l.Name, land.Shape, land.Size.X, land.Size.Y)
+			fmt.Fprintf(&sig, "%s %s %d %d %v %v;", l.Name, land.Shape, land.Size.X, land.Size.Y, land.Chamfer.GetRatio(), land.Chamfer.GetCorners())
 		}
 	}
 	if len(layers) == 0 {

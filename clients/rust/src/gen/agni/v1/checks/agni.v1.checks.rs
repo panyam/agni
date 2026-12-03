@@ -21,10 +21,11 @@
 /// kind "net" -> nets, "component" -> components, "pin" -> pins (ref + pin).
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Subject {
-    /// "net" | "component" | "pin" | "bus"
+    /// "net" | "component" | "pin" | "bus" | "design" | "part"
     #[prost(string, tag="1")]
     pub kind: ::prost::alloc::string::String,
-    /// net name (kind=net) or ref_des (kind=component | pin)
+    /// ref is the net name (kind=net), the ref_des (kind=component | pin), the design's name
+    /// (kind=design) or the MPN (kind=part).
     #[prost(string, tag="2")]
     pub r#ref: ::prost::alloc::string::String,
     /// pin designator, set only when kind=pin

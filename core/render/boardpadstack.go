@@ -103,19 +103,44 @@ func drawStackLayer(c *svg.Canvas, pl *geom.ComponentPlacement, pad *geom.Pad, l
 }
 
 // landAt places one shape of a padstack on the board (agni 1407). It returns the shape's centre,
-// moved by its offset, and for a custom shape its outline as board points. Both go through
-// geomath.PlaceLand, so the land turns and mirrors with its pad.
+// moved by its offset, and for a custom or chamfered shape its outline as board points. Both go
+// through geomath.PlaceLand, so the land turns and mirrors with its pad. A chamfered shape's cut
+// corners are not symmetric in x, so it is drawn only as this outline (agni 2095).
 func landAt(pl *geom.ComponentPlacement, pad *geom.Pad, sh *geom.PadShape) (cx, cy int64, ring []*geom.Point) {
 	ox, oy := float64(sh.GetOffset().GetX()), float64(sh.GetOffset().GetY())
 	x, y := geomath.PlaceLand(pl, pad, ox, oy)
-	if out := sh.GetOutline(); len(out) > 2 {
+	out := make([][2]float64, 0, len(sh.GetOutline()))
+	for _, p := range sh.GetOutline() {
+		out = append(out, [2]float64{float64(p.GetX()), float64(p.GetY())})
+	}
+	if len(out) <= 2 {
+		out = chamferOutline(sh)
+	}
+	if len(out) > 2 {
 		ring = make([]*geom.Point, 0, len(out))
 		for _, p := range out {
-			px, py := geomath.PlaceLand(pl, pad, ox+float64(p.GetX()), oy+float64(p.GetY()))
+			px, py := geomath.PlaceLand(pl, pad, ox+p[0], oy+p[1])
 			ring = append(ring, &geom.Point{X: int64(math.Round(px)), Y: int64(math.Round(py))})
 		}
 	}
 	return int64(math.Round(x)), int64(math.Round(y)), ring
+}
+
+// chamferOutline is a chamfered shape's outline in its own frame, or nil for a shape with no cut
+// corner. A roundrect rounds the corners it keeps by a quarter of its smaller side, as drawShapeAt
+// does.
+func chamferOutline(sh *geom.PadShape) [][2]float64 {
+	w, h := float64(sh.GetSize().GetX()), float64(sh.GetSize().GetY())
+	round := 0.0
+	if sh.GetShape() == "roundrect" {
+		round = math.Min(w, h) * 0.25
+	}
+	return geomath.ChamferOutline(w, h, sh.GetChamfer(), round)
+}
+
+// padLand is a pad's own shape as a padstack land, centred on the pad.
+func padLand(pad *geom.Pad) *geom.PadShape {
+	return &geom.PadShape{Shape: pad.GetShape(), Size: pad.GetSize(), Chamfer: pad.GetChamfer()}
 }
 
 // drawBarrel draws a plated hole's barrel, a ring at the drill's edge around a page-coloured hole.

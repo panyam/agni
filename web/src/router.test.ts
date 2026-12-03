@@ -374,6 +374,15 @@ describe("a verdict link's subjects", () => {
     // A spelling no scope covers is dropped rather than asked.
     expect(parseUrl("/mounts/m/b.edn/view", "?verdict=v&subject=bus:D&subject=net:SDA").subjects).toEqual(["net:SDA"]);
   });
+
+  it("carries a part number or the design as a verdict's subject (agni issue 2093)", () => {
+    const l = loc({ mount: "m", path: "b.edn", verdict: "v", rule: "r", subjects: ["part:RES-10K", "design:demo"] });
+    const url = locationToUrl(l);
+    expect(url).toBe("/mounts/m/b.edn/view?verdict=v&rule=r&subject=part%3ARES-10K&subject=design%3Ademo");
+    const q = url.indexOf("?");
+    expect(parseUrl(url.slice(0, q), url.slice(q)).subjects).toEqual(["part:RES-10K", "design:demo"]);
+    expect(subjectParam({ kind: "part", subject: "", pin: "" })).toBe("");
+  });
 });
 
 describe("a page reading a stored design by name", () => {

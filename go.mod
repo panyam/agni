@@ -28,9 +28,9 @@ require (
 	github.com/panyam/goapplib/storage/drivers/msgraph v0.7.48
 	github.com/panyam/goapplib/storage/drivers/s3 v0.7.48
 	github.com/panyam/goutils v0.1.16
-	github.com/panyam/jaala v0.1.111
-	github.com/panyam/jaala/frontends/mcp v0.1.111
-	github.com/panyam/jaala/frontends/nl v0.1.111
+	github.com/panyam/jaala v0.1.112
+	github.com/panyam/jaala/frontends/mcp v0.1.112
+	github.com/panyam/jaala/frontends/nl v0.1.112
 	github.com/panyam/massrelay v0.3.10
 	github.com/panyam/mcpkit v0.8.25
 	github.com/panyam/mcpkit/experimental/ext/events v0.8.25
@@ -132,7 +132,7 @@ require (
 	github.com/ncruces/go-strftime v1.0.0 // indirect
 	github.com/panyam/goapplib/dsmigrate v0.7.48 // indirect
 	github.com/panyam/gocurrent v0.1.4 // indirect
-	github.com/panyam/jaala/frontends/cypher v0.1.111 // indirect
+	github.com/panyam/jaala/frontends/cypher v0.1.112 // indirect
 	github.com/panyam/templar v0.1.4 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.1 // indirect
 	github.com/pierrec/lz4/v4 v4.1.28 // indirect

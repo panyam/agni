@@ -23,14 +23,15 @@ export const file_agni_v1_checks_checks: GenFile = /*@__PURE__*/
  */
 export type Subject = Message<"agni.v1.checks.Subject"> & {
   /**
-   * "net" | "component" | "pin" | "bus"
+   * "net" | "component" | "pin" | "bus" | "design" | "part"
    *
    * @generated from field: string kind = 1;
    */
   kind: string;
 
   /**
-   * net name (kind=net) or ref_des (kind=component | pin)
+   * ref is the net name (kind=net), the ref_des (kind=component | pin), the design's name
+   * (kind=design) or the MPN (kind=part).
    *
    * @generated from field: string ref = 2;
    */

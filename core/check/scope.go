@@ -20,14 +20,17 @@ type Scope struct {
 	nets  []Entity
 	comps map[string]bool
 	pins  map[string]bool // keyed on EntityRef, "U1.3"
+	parts map[string]bool // keyed on MPN
 }
 
 // NewScope builds a scope over the given entities. A net matches by NetID when both it and the
 // scope's entry carry one, and by name otherwise. A component covers itself and every pin on it, and
-// a pin covers that one pin. Any other kind names nothing a rule enumerates and is ignored, so a
-// scope built from bus or endpoint entities alone is empty.
+// a pin covers that one pin. A part number covers a result about that part number (agni issue 2093).
+// A design names nothing a rule enumerates, and a result about the design is kept in every scope
+// (coversAny). Any other kind names nothing a rule enumerates and is ignored, so a scope built from
+// bus, endpoint or design entities alone is empty.
 func NewScope(es ...Entity) *Scope {
-	s := &Scope{comps: map[string]bool{}, pins: map[string]bool{}}
+	s := &Scope{comps: map[string]bool{}, pins: map[string]bool{}, parts: map[string]bool{}}
 	for _, e := range es {
 		switch e.Kind {
 		case KindNet:
@@ -36,6 +39,8 @@ func NewScope(es ...Entity) *Scope {
 			s.comps[e.Ref] = true
 		case KindPin:
 			s.pins[EntityRef(e)] = true
+		case KindPart:
+			s.parts[e.Ref] = true
 		}
 	}
 	return s
@@ -71,14 +76,16 @@ func (s *Scope) Covers(e Entity) bool {
 		return s.comps[e.Ref]
 	case KindPin:
 		return s.comps[e.Ref] || s.pins[EntityRef(e)]
+	case KindPart:
+		return s.parts[e.Ref]
 	}
 	return false
 }
 
 // coversAny reports whether a result about these subjects belongs in a scoped answer. One covered
 // element is enough, so copper-clearance's (net A, net B) answers for either net. A part-number
-// subject is covered when the scope covers one of its instances, which ctx names with RoleInstance
-// (agni issue 370). A result naming no net, component, pin or part number at all is about the RUN
+// subject is covered when the scope names that part number (agni issue 2093), or covers one of its
+// instances, which ctx names with RoleInstance (agni issue 370). A result naming no net, component, pin or part number at all is about the RUN
 // or the whole design rather than a subject. Examples are the unresolved-symbol gate's
 // inconclusive, a query that failed to evaluate, and a design rule's verdict. Such a result is
 // kept, since it holds for every subject.
@@ -93,6 +100,9 @@ func (s *Scope) coversAny(es []Entity, ctx []ContextSubject) bool {
 			}
 		case KindPart:
 			scopable = true
+			if s.Covers(e) {
+				return true
+			}
 			for _, c := range ctx {
 				if c.Role == RoleInstance && c.Kind == KindComponent && s.Covers(c.Entity) {
 					return true

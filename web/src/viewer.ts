@@ -27,7 +27,7 @@ import { joinStack } from "./boardstack.js";
 import { featureSet, type FeatureSet } from "./measurefeatures.js";
 import { type SubjectRef, type ViewerLocation, againstTarget, bindsFromLink, emptyLocation, subjectFromParam, subjectParam } from "./router.js";
 import { DocumentStore, messageOf } from "./document.js";
-import { type FindingItem, type FindingsState, type FindingsView, type SheetBadge, type VerdictItem, subjectsToSpecs, findingSpec, entitySpecs, focusStack, selectionFromFinding, contextFromWire, outcomeWord, verdictProofStack } from "./findings.js";
+import { type FindingItem, type FindingsState, type FindingsView, type SheetBadge, type VerdictItem, subjectsToSpecs, findingSpec, entitySpecs, focusStack, selectionFromFinding, contextFromWire, outcomeWord, verdictProofStack, verdictFigures } from "./findings.js";
 import { sheetTiles, type OverviewView } from "./sheetoverview.js";
 import { reconcile, expectationSpecs, expectationCaption, type RuleExpectationItem, type ExpectationRow, type ExpectationCaption } from "./expectations.js";
 import { undrawnNote, type UndrawnNote } from "./undrawn.js";
@@ -712,8 +712,9 @@ export class ViewerPresenter {
     }
     if (this.mode === "native") await this.setMode("svg");
     // Every entity in the tuple is the figure, so a clearance verdict lights both nets rather than
-    // half of a distance. Proof stack replaces the finding tint when both exist.
-    const focus = withFocusShape(subjectsToSpecs(v.subjects), this.highlightStyle);
+    // half of a distance. A part number lights its instances. Proof stack replaces the finding tint
+    // when both exist.
+    const focus = withFocusShape(subjectsToSpecs(verdictFigures(v)), this.highlightStyle);
     this.lastFocus = focus;
     await this.setHighlights(verdictProofStack(v, focus));
     this.focusedVerdict = v.id;

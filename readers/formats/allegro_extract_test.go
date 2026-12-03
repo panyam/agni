@@ -33,6 +33,17 @@ type allegroExtract struct {
 	// outside ETCH, keyed "<CLASS>/<SUBCLASS>" (agni issue 2079). An extract row of a line or an arc
 	// is one segment.
 	drawn, texts map[string]int
+	// lines holds the end points of each line outside ETCH, in mils, keyed as drawn is (agni issue
+	// 2093).
+	lines map[string][][4]float64
+	// words holds the string and position, in mils, of each text row outside ETCH, keyed as texts is.
+	words map[string][]extractWord
+}
+
+// extractWord is one text row: its string and its position in mils.
+type extractWord struct {
+	text string
+	x, y float64
 }
 
 type extractShape struct {
@@ -133,11 +144,19 @@ func readAllegroExtract(t *testing.T, path string) *allegroExtract {
 					x.drawn, x.texts = map[string]int{}, map[string]int{}
 				}
 				key := row["CLASS"] + "/" + row["SUBCLASS"]
+				if x.lines == nil {
+					x.lines, x.words = map[string][][4]float64{}, map[string][]extractWord{}
+				}
 				switch row["GRAPHIC_DATA_NAME"] {
 				case "LINE", "ARC":
 					x.drawn[key]++
 				case "TEXT":
 					x.texts[key]++
+					x.words[key] = append(x.words[key], extractWord{row["GRAPHIC_DATA_7"], extractNum(t, row["GRAPHIC_DATA_1"]), extractNum(t, row["GRAPHIC_DATA_2"])})
+				}
+				if row["GRAPHIC_DATA_NAME"] == "LINE" {
+					x.lines[key] = append(x.lines[key], [4]float64{extractNum(t, row["GRAPHIC_DATA_1"]), extractNum(t, row["GRAPHIC_DATA_2"]),
+						extractNum(t, row["GRAPHIC_DATA_3"]), extractNum(t, row["GRAPHIC_DATA_4"])})
 				}
 			}
 			// A line's width is GRAPHIC_DATA_5 and an arc's GRAPHIC_DATA_8.

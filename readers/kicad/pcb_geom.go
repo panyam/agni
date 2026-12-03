@@ -25,7 +25,8 @@ import (
 // outlines) ARE carried (WS7); zone fill polygons, teardrops, and 3D references are not. An arc
 // track is kept as an arc, with the file's own mid point (agni 1358). A pad's (drill oval w h) is
 // a slot, its width in drill and its length and angle in drill_slot (agni 2068). A KiCad 9 pad with a
-// (padstack) block gets a padstack entry with its shape on each copper layer (agni 1407). The
+// (padstack) block gets a padstack entry with its shape on each copper layer (agni 1407). A pad's or
+// padstack layer's (chamfer_ratio) and (chamfer) are its chamfer (agni 2095). The
 // stackup in (setup (stackup ...)) is carried, one row per ply, with the board thickness from
 // (general (thickness ...)) (agni 1592). Outline
 // and silk arcs are approximated as polylines. Coordinates are emitted in nanometers (unit_nm=1),
@@ -652,6 +653,7 @@ func boardPlacement(fp *node, src string, stacks *padstacks) *geom.ComponentPlac
 		if dr := pad.Child("drill"); dr != nil {
 			g.Drill, g.DrillSlot = drillOf(dr)
 		}
+		g.Chamfer = chamferOf(pad, back)
 		if ls := pad.Child("layers"); ls != nil {
 			for i := 1; ls.Arg(i) != nil; i++ {
 				g.Layers = append(g.Layers, atomOf(ls.Arg(i)))
@@ -667,11 +669,37 @@ func boardPlacement(fp *node, src string, stacks *padstacks) *geom.ComponentPlac
 			g.Net = atomOf(nr.Arg(len(nr.Kids) - 1)) // name is the last argument in both forms
 		}
 		if ps := pad.Child("padstack"); ps != nil && stacks != nil {
-			g.Padstack = stacks.entry(g, ps)
+			g.Padstack = stacks.entry(g, ps, back)
 		}
 		p.Pads = append(p.Pads, g)
 	}
 	return p
+}
+
+// chamferOf reads a pad's or padstack layer's (chamfer_ratio r) and (chamfer corners...), or nil
+// when it cuts no corner (agni 2095). KiCad names the corners in the pad's frame as the board shows
+// it, so a back footprint's corners swap left and right. The reader un-mirrors that footprint and the
+// contract's placement mirrors it again.
+func chamferOf(n *node, back bool) *geom.Chamfer {
+	c := n.Child("chamfer")
+	if c == nil {
+		return nil
+	}
+	set := map[string]bool{}
+	for i := 1; c.Arg(i) != nil; i++ {
+		set[atomOf(c.Arg(i))] = true
+	}
+	ch := &geom.Chamfer{Corners: geomath.SortChamferCorners(set)}
+	if r := n.Child("chamfer_ratio"); r != nil {
+		ch.Ratio, _ = strconv.ParseFloat(atomOf(r.Arg(1)), 64)
+	}
+	if len(ch.Corners) == 0 || ch.Ratio <= 0 {
+		return nil
+	}
+	if back {
+		return geomath.MirrorChamfer(ch)
+	}
+	return ch
 }
 
 // onCopper reports whether a pad's layer list names a copper layer. KiCad names every copper layer
@@ -843,9 +871,10 @@ func newPadstacks(g *geom.BoardGeometry) *padstacks {
 }
 
 // entry finds or writes the padstack entry for one pad and returns its id. The pad's own shape is
-// every layer's until the block names another.
-func (ps *padstacks) entry(pad *geom.Pad, block *node) string {
-	own := &geom.PadShape{Shape: pad.Shape, Size: pad.Size}
+// every layer's until the block names another. A layer that names its shape cuts only the corners
+// it names itself. back is whether the pad's footprint is on the back, as chamferOf takes it.
+func (ps *padstacks) entry(pad *geom.Pad, block *node, back bool) string {
+	own := &geom.PadShape{Shape: pad.Shape, Size: pad.Size, Chamfer: pad.Chamfer}
 	lands := map[string]*geom.PadShape{}
 	for _, l := range ps.copper {
 		lands[l] = own
@@ -855,9 +884,10 @@ func (ps *padstacks) entry(pad *geom.Pad, block *node) string {
 		mode = atomOf(m.Arg(1))
 	}
 	for _, ly := range block.Children("layer") {
-		land := &geom.PadShape{Shape: own.Shape, Size: own.Size}
+		land := &geom.PadShape{Shape: own.Shape, Size: own.Size, Chamfer: own.Chamfer}
 		if sh := ly.Child("shape"); sh != nil {
 			land.Shape = atomOf(sh.Arg(1))
+			land.Chamfer = chamferOf(ly, back)
 		}
 		if sz := ly.Child("size"); sz != nil {
 			land.Size = &geom.Point{X: mmToNm(atomOf(sz.Arg(1))), Y: mmToNm(atomOf(sz.Arg(2)))}
@@ -878,7 +908,7 @@ func (ps *padstacks) entry(pad *geom.Pad, block *node) string {
 	for _, l := range ps.copper {
 		land := lands[l]
 		entry.Layers = append(entry.Layers, &geom.PadstackLayer{Layer: l, Pad: land})
-		fmt.Fprintf(&sig, "%s %s %d %d;", l, land.Shape, land.Size.GetX(), land.Size.GetY())
+		fmt.Fprintf(&sig, "%s %s %d %d %v %v;", l, land.Shape, land.Size.GetX(), land.Size.GetY(), land.Chamfer.GetRatio(), land.Chamfer.GetCorners())
 	}
 	if id, ok := ps.ids[sig.String()]; ok {
 		return id

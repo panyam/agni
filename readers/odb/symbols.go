@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	"github.com/panyam/agni/internal/geomath"
 )
 
 // symbolShape holds what a pad or line symbol says about the copper it draws. That is its bounding
@@ -15,9 +16,37 @@ import (
 type symbolShape struct {
 	w, h  int64
 	shape string
+	// chamfer is a chamfered rectangle's cut, in the symbol's own frame before the feature turns it
+	// (agni 2095). It is nil for every other symbol.
+	chamfer *geom.Chamfer
 }
 
-var symbolPattern = regexp.MustCompile(`^([a-z_]+?)([0-9.]+)(?:x([0-9.]+))?(?:x([0-9.]+))?(?:x(r|c)([0-9.]+))?`)
+var symbolPattern = regexp.MustCompile(`^([a-z_]+?)([0-9.]+)(?:x([0-9.]+))?(?:x([0-9.]+))?(?:x(r|c)([0-9.]+))?(?:x([0-9]+))?`)
+
+// odbCorners names the spec's corner digits. It numbers them counter-clockwise from the top right.
+var odbCorners = map[rune]string{'1': "top_right", '2': "top_left", '3': "bottom_left", '4': "bottom_right"}
+
+// chamferOf reads a chamfered rectangle's cut of size c on a w by h symbol, and its corner digits.
+// An empty digit list cuts all four corners.
+func chamferOf(w, h, c float64, digits string) *geom.Chamfer {
+	if c <= 0 || w <= 0 || h <= 0 {
+		return nil
+	}
+	set := map[string]bool{}
+	for _, d := range digits {
+		set[odbCorners[d]] = true
+	}
+	if digits == "" {
+		for _, n := range geomath.ChamferCorners {
+			set[n] = true
+		}
+	}
+	ch := &geom.Chamfer{Ratio: c / math.Min(w, h), Corners: geomath.SortChamferCorners(set)}
+	if len(ch.Corners) == 0 {
+		return nil
+	}
+	return ch
+}
 
 // parseSymbol reads one of the spec's standard symbol names (`r250`, `rect600x700xr150`,
 // `oval1000x500`, ...). A job defines a user-defined symbol under symbols/. Such a symbol has no
@@ -52,7 +81,13 @@ func parseSymbol(ref symbolRef) symbolShape {
 		case m[5] == "r" || strings.Contains(name, "xr"):
 			return symbolShape{w: a, h: b, shape: "roundrect"}
 		case m[5] == "c" || strings.Contains(name, "xc"):
-			return symbolShape{w: a, h: b, shape: "chamfered_rect"}
+			fw, _ := strconv.ParseFloat(m[2], 64)
+			fh, err := strconv.ParseFloat(m[3], 64)
+			if err != nil {
+				fh = fw
+			}
+			fc, _ := strconv.ParseFloat(m[6], 64)
+			return symbolShape{w: a, h: b, shape: "chamfered_rect", chamfer: chamferOf(fw, fh, fc, m[7])}
 		}
 		return symbolShape{w: a, h: b, shape: "rect"}
 	case "oval", "oval_h", "el":
@@ -65,6 +100,15 @@ func parseSymbol(ref symbolRef) symbolShape {
 		return symbolShape{w: a, h: a, shape: "circle"}
 	}
 	return symbolShape{shape: ref.name}
+}
+
+// mirrored is the symbol as a feature that mirrors it draws it, with its cut corners swapped left
+// and right.
+func (s symbolShape) mirrored(mirror bool) symbolShape {
+	if mirror {
+		s.chamfer = geomath.MirrorChamfer(s.chamfer)
+	}
+	return s
 }
 
 // hole returns a drill symbol's diameter. For a slot it returns the narrow width, the size of the bit

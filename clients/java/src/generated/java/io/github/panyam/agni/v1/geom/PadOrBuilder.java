@@ -210,4 +210,34 @@ public interface PadOrBuilder extends
    * <code>.agni.v1.geom.DrillSlot drill_slot = 10 [json_name = "drillSlot"];</code>
    */
   io.github.panyam.agni.v1.geom.DrillSlotOrBuilder getDrillSlotOrBuilder();
+
+  /**
+   * <pre>
+   * chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+   * the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Chamfer chamfer = 11 [json_name = "chamfer"];</code>
+   * @return Whether the chamfer field is set.
+   */
+  boolean hasChamfer();
+  /**
+   * <pre>
+   * chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+   * the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Chamfer chamfer = 11 [json_name = "chamfer"];</code>
+   * @return The chamfer.
+   */
+  io.github.panyam.agni.v1.geom.Chamfer getChamfer();
+  /**
+   * <pre>
+   * chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+   * the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Chamfer chamfer = 11 [json_name = "chamfer"];</code>
+   */
+  io.github.panyam.agni.v1.geom.ChamferOrBuilder getChamferOrBuilder();
 }

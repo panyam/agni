@@ -171,6 +171,11 @@ func padLands(pl *geom.ComponentPlacement, pad *geom.Pad, stacks stackIndex, cop
 	if pad.GetSize().GetX() == 0 && pad.GetSize().GetY() == 0 {
 		return nil
 	}
+	if pad.GetChamfer() != nil {
+		if _, _, ring := landAt(pl, pad, padLand(pad)); ring != nil {
+			return [][]*geom.Point{ring}
+		}
+	}
 	var pts [][2]int64
 	if pad.GetShape() == "circle" {
 		pts = diskPts(wx, wy, float64(pad.GetSize().GetX())/2)

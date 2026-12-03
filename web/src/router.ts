@@ -393,23 +393,24 @@ export function currentLocation(): ViewerLocation {
 }
 
 // A SubjectRef is one subject a scoped check is asked about, as the wire's checks.Subject spells it.
+// A part's ref is its part number, and a design's ref is the design's name (agni issue 2093).
 export interface SubjectRef {
-  kind: "net" | "component" | "pin";
+  kind: "net" | "component" | "pin" | "part" | "design";
   ref: string;
   pin: string;
 }
 
-// subjectFromParam reads check.SubjectParam's spelling, `net:NAME`, `component:REF` or `pin:REF.PIN`,
-// or answers null for one naming nothing a scope covers. The kind ends at the first colon and a pin
-// splits at its last dot, as on the Go side. core/check/testdata/subject_param_twin.json holds both
-// readers to the same answers.
+// subjectFromParam reads check.SubjectParam's spelling, `net:NAME`, `component:REF`, `pin:REF.PIN`,
+// `part:MPN` or `design:NAME`, or answers null for one naming nothing a scope covers. The kind ends at
+// the first colon and a pin splits at its last dot, as on the Go side.
+// core/check/testdata/subject_param_twin.json holds both readers to the same answers.
 export function subjectFromParam(s: string): SubjectRef | null {
   const at = s.indexOf(":");
   if (at < 0) return null;
   const kind = s.slice(0, at);
   const ref = s.slice(at + 1);
   if (!ref) return null;
-  if (kind === "net" || kind === "component") return { kind, ref, pin: "" };
+  if (kind === "net" || kind === "component" || kind === "part" || kind === "design") return { kind, ref, pin: "" };
   if (kind !== "pin") return null;
   const dot = ref.lastIndexOf(".");
   if (dot <= 0 || dot === ref.length - 1) return null;
@@ -418,8 +419,9 @@ export function subjectFromParam(s: string): SubjectRef | null {
 
 // subjectParam spells a subject for a link, "" for a kind no scope covers.
 export function subjectParam(s: { kind: string; subject: string; pin: string }): string {
-  if (s.kind === "net" || s.kind === "component") return `${s.kind}:${s.subject}`;
-  if (s.kind === "pin" && s.pin) return `pin:${s.subject}.${s.pin}`;
+  const named = s.kind === "net" || s.kind === "component" || s.kind === "part" || s.kind === "design";
+  if (named && s.subject) return `${s.kind}:${s.subject}`;
+  if (s.kind === "pin" && s.subject && s.pin) return `pin:${s.subject}.${s.pin}`;
   return "";
 }
 

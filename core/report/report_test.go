@@ -279,6 +279,20 @@ func TestReportVerdictRowsLinkTheirSubjects(t *testing.T) {
 	}
 }
 
+// A verdict about a part number or about the design links its subject too (agni issue 2093), so the
+// viewer asks the rule about that part number or the design alone.
+func TestReportVerdictRowsLinkAPartNumberOrTheDesign(t *testing.T) {
+	meta := Report{URLBase: "http://h", MountPath: "m/b.edn"}
+	part := rowOf(check.Verdict{Rule: "r", Outcome: check.Fail, Subjects: []check.Entity{check.PartEntity("RES-10K")}}, meta)
+	if !strings.HasSuffix(part.URL, "&rule=r&subject=part%3ARES-10K") {
+		t.Errorf("part row URL = %q, want subject=part:RES-10K", part.URL)
+	}
+	design := rowOf(check.Verdict{Rule: "r", Outcome: check.Pass, Subjects: []check.Entity{{Kind: check.KindDesign, Ref: "board"}}}, meta)
+	if !strings.HasSuffix(design.URL, "&rule=r&subject=design%3Aboard") {
+		t.Errorf("design row URL = %q, want subject=design:board", design.URL)
+	}
+}
+
 // Imagine someone opens a report a week later and wonders why its subjects are plain text. Until
 // issue 626 the only answer was on a terminal that had long since closed. Both surfaces carry the
 // reason now, because a link means the same thing on both and so does its absence.

@@ -1,6 +1,6 @@
 import { BaseComponent } from "@panyam/tsappkit";
 import { KIND_LINE_LOOP, KIND_POINTS, KIND_TRIANGLES, pickOnly, toRenderable, type DecodedSheet } from "./packed.js";
-import { Camera, boundsOfVertices, revealView, type Bounds, type CameraView } from "./camera.js";
+import { Camera, boundsOfShown, boundsOfVertices, revealView, type Bounds, type CameraView } from "./camera.js";
 import { wheelZoomFactor } from "@agni/web-shared/panzoom.js";
 import { hexToRgba, Renderer } from "./webgl.js";
 import { Glide, lerpCamera } from "./glide.js";
@@ -225,6 +225,18 @@ export class CanvasComponent extends BaseComponent {
     this.hidden = [...groups];
     this.renderer?.setHiddenGroups(this.drawnHidden());
     this.overlay?.setHiddenGroups(this.drawnHidden());
+    // A fit frames the shown layers (agni issue 2093), so a view the reader has not moved refits.
+    if (this.camera && this.sheet) {
+      this.camera.setBounds(this.shownBounds(this.sheet));
+      if (!this.touched) this.fit();
+    }
+  }
+
+  // shownBounds is what a fit frames: the vertices of the layers the reader shows. A board's
+  // documentation row, such as a drawing sheet, can sit far off the board, and a hidden one would
+  // shrink the board.
+  private shownBounds(sheet: DecodedSheet): Bounds {
+    return boundsOfShown(sheet.vertices, sheet.primitives, new Set(this.hidden));
   }
 
   // drawnHidden is what the renderer hides: the reader's hidden layers, and in the stack view's board
@@ -774,7 +786,7 @@ export class CanvasComponent extends BaseComponent {
     this.renderer.setHiddenGroups(this.hidden);
     // A new sheet's camera replaces the old one, and a glide toward the old sheet stops with it.
     this.glide.stop();
-    this.camera = new Camera(boundsOfVertices(sheet.vertices));
+    this.camera = new Camera(this.shownBounds(sheet));
     this.camera.setOrientation(this.orientation);
     this.touched = false;
     this.applyOrder();
