@@ -1,6 +1,7 @@
 package formats
 
 import (
+	"math"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -149,6 +150,79 @@ func TestAltiumMechanicalLayersAreDocumentRows(t *testing.T) {
 		}
 		for _, l := range got {
 			t.Logf("%s %s: %d graphics, %d texts", filepath.Base(c.file), l, drawn[l], texts[l])
+		}
+	}
+}
+
+// TestAllegroBoardSilkscreenMatchesTheExtract holds the BeagleBone AI's board geometry silkscreen to
+// the extract Allegro wrote from it (agni issue 2093). Each line the extract lists on SILKSCREEN_TOP
+// or SILKSCREEN_BOTTOM is a graphic on F.SilkS or B.SilkS with the same ends, and each text is a
+// text there with the same string at the same place. The bottom's 404 lines are the edges of a filled logo, three
+// shapes and four voids, which the reader draws as their edges.
+func TestAllegroBoardSilkscreenMatchesTheExtract(t *testing.T) {
+	_, g, x := readAllegroSample(t)
+	// um rounds a coordinate to a micrometre, so a file unit and an extract mil agree.
+	um := func(nm float64) int64 { return int64(math.Round(nm / 1000)) }
+	key := func(ax, ay, bx, by float64) [4]int64 {
+		a, b := [2]int64{um(ax), um(ay)}, [2]int64{um(bx), um(by)}
+		if a[0] > b[0] || (a[0] == b[0] && a[1] > b[1]) {
+			a, b = b, a
+		}
+		return [4]int64{a[0], a[1], b[0], b[1]}
+	}
+	for _, c := range []struct {
+		layer, sub   string
+		lines, texts int
+	}{
+		{"F.SilkS", "BOARD GEOMETRY/SILKSCREEN_TOP", 390, 26},
+		{"B.SilkS", "BOARD GEOMETRY/SILKSCREEN_BOTTOM", 404, 9},
+	} {
+		segs := map[[4]int64]int{}
+		for _, gr := range g.GetGraphics() {
+			if pts := gr.GetShape().GetPoints(); gr.GetLayer() == c.layer && len(pts) == 2 {
+				segs[key(float64(pts[0].GetX()), float64(pts[0].GetY()), float64(pts[1].GetX()), float64(pts[1].GetY()))]++
+			}
+		}
+		type word struct {
+			text string
+			x, y int64
+		}
+		words := map[word]int{}
+		for _, tx := range g.GetTexts() {
+			if tx.GetLayer() == c.layer {
+				words[word{tx.GetText(), um(float64(tx.GetAt().GetX())), um(float64(tx.GetAt().GetY()))}]++
+			}
+		}
+		const mil = 25400.0
+		if n := len(x.lines[c.sub]); n != c.lines {
+			t.Fatalf("the extract lists %d lines on %s, want %d", n, c.sub, c.lines)
+		}
+		if n := len(x.words[c.sub]); n != c.texts {
+			t.Fatalf("the extract lists %d texts on %s, want %d", n, c.sub, c.texts)
+		}
+		missing := 0
+		for _, l := range x.lines[c.sub] {
+			k := key(l[0]*mil, l[1]*mil, l[2]*mil, l[3]*mil)
+			if segs[k] == 0 {
+				missing++
+				continue
+			}
+			segs[k]--
+		}
+		if missing > 0 {
+			t.Errorf("%s: %d of the extract's %d %s lines are not drawn", c.layer, missing, c.lines, c.sub)
+		}
+		unread := 0
+		for _, w := range x.words[c.sub] {
+			k := word{w.text, um(w.x * mil), um(w.y * mil)}
+			if words[k] == 0 {
+				unread++
+				continue
+			}
+			words[k]--
+		}
+		if unread > 0 {
+			t.Errorf("%s: %d of the extract's %d %s texts are not drawn", c.layer, unread, c.texts, c.sub)
 		}
 	}
 }

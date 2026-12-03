@@ -24,8 +24,10 @@
 // padstack's pad, thermal relief and antipad on every copper layer (agni 1356), ETCH
 // tracks with their arcs kept as arcs, vias with their span, ETCH shapes as copper shapes with
 // their voids as holes (agni 1357), zone boundary outlines with their nets, the board outline,
-// silkscreen and assembly graphics and text, and the documentation subclasses' graphics and text
-// (agni issue 2079). Those are the board geometry's dimensions and assembly notes, the drawing
+// silkscreen and assembly graphics and text, the board geometry silkscreen's graphics, text and
+// filled shapes (agni issue 2093), and the documentation subclasses' graphics and text (agni issue
+// 2079). A filled silkscreen shape, such as a logo, draws as the edges of its outline and voids,
+// unfilled. Those are the board geometry's dimensions and assembly notes, the drawing
 // format's outline, and every subclass a designer added to those classes or to manufacturing, each
 // on a row named "<CLASS>/<SUBCLASS>". Another fixed subclass, such as the placement grid, is not
 // kept. Each named physical constraint set (0x1D) is a net
