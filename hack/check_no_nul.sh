@@ -8,7 +8,7 @@ set -eu
 cd "${1:-$(git rev-parse --show-toplevel)}"
 found=$(git ls-files -z | perl -0 -ne '
   chomp;
-  next if /\.(png|jpe?g|gif|webp|ico|bmp|pdf|Z|gz|tgz|bz2|xz|zst|zip|7z|jar|pb|binpb|wasm|woff2?|ttf|otf|glb|step|stp|PcbDoc|SchDoc|PcbLib|SchLib|brd|dra|psm|pad|DSN|OLB)$/i;
+  next if /\.(png|jpe?g|gif|webp|ico|bmp|pdf|Z|gz|tgz|bz2|xz|zst|zip|xlsx|7z|jar|pb|binpb|wasm|woff2?|ttf|otf|glb|step|stp|PcbDoc|SchDoc|PcbLib|SchLib|brd|dra|psm|pad|DSN|OLB)$/i;
   next unless -f $_;
   open(my $fh, "<", $_) or next;
   binmode $fh;
