@@ -188,6 +188,7 @@ func PackSheet(g *geom.SchematicGeometry, sheet *geom.SheetGeometry, opts ...Opt
 			Color:       pl.color,
 			MaxWidth:    num.Int32(pl.maxWidth),
 			Runs:        packedRuns(pl.runs),
+			FontFamily:  pl.font,
 		})
 	}
 

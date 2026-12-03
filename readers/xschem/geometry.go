@@ -196,6 +196,7 @@ type annotText struct {
 	text   string
 	x, y   float64
 	height float64
+	font   string // the text object's font= property, such as Monospace on a code block
 }
 
 // fieldTemplate is a .sym "T {@key} x y ..." placeholder, an instance attribute drawn at a
@@ -250,7 +251,7 @@ func symbolAnnotTexts(objs []object) []annotText {
 		x, _ := atoi(o.word(1))
 		y, _ := atoi(o.word(2))
 		vsize, _ := atoi(o.word(6))
-		out = append(out, annotText{text: o.braceAt(0), x: x, y: y, height: vsize})
+		out = append(out, annotText{text: o.braceAt(0), x: x, y: y, height: vsize, font: props(o.braceAt(7))["font"]})
 	}
 	return out
 }
@@ -281,6 +282,7 @@ func annotationFields(texts []annotText, p map[string]string, src string, x, y f
 				Height:  int64(t.height * xschemTextScale),
 				Visible: true,
 				Justify: "left bottom",
+				Font:    t.font,
 			})
 		}
 	}

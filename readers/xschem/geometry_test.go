@@ -172,6 +172,19 @@ func TestAnnotationSymbols(t *testing.T) {
 			t.Errorf("annotation text %q not rendered; got %v", want, vals)
 		}
 	}
+	// code_shown.sym writes its @value text with font=Monospace, and each of its lines carries the
+	// font, while the @name line, written without one, draws in the sheet's font (agni issue 154).
+	fonts := map[string]string{}
+	for _, pl := range g.Sheets[0].Placements {
+		for _, f := range pl.Fields {
+			fonts[f.Value] = f.GetFont()
+		}
+	}
+	for v, want := range map[string]string{".op": "Monospace", ".tran 1n 10u": "Monospace", "CMDS": "", "Jane Doe": ""} {
+		if fonts[v] != want {
+			t.Errorf("annotation %q has font %q, want %q", v, fonts[v], want)
+		}
+	}
 	// @time_last_modified is the file's mtime, which a reader handed bytes cannot know, and @path is
 	// empty at the top level, so neither draws anything (agni issue 154).
 	for _, v := range vals {

@@ -200,7 +200,7 @@ describe("the packed columns twin", () => {
     );
   });
 
-  it("decodes every label field the Go decoder decodes, runs included", () => {
+  it("decodes every label field the Go decoder decodes, runs and fonts included", () => {
     expect(wantLabels.length).toBeGreaterThan(1);
     const kinds: Record<string, number> = { KIND_PLAIN: 0, KIND_OVERBAR: 1, KIND_SUBSCRIPT: 2, KIND_SUPERSCRIPT: 3 };
     expect(sheet.labels).toEqual(
@@ -217,8 +217,10 @@ describe("the packed columns twin", () => {
         group: l.group ?? 0,
         mirror: l.mirror ?? false,
         runs: ((l.runs ?? []) as { text?: string; kind?: string }[]).map((r) => ({ text: r.text ?? "", kind: kinds[r.kind ?? "KIND_PLAIN"] })),
+        ...(l.fontFamily ? { fontFamily: l.fontFamily } : {}),
       })),
     );
+    expect(sheet.labels.filter((l) => l.fontFamily).length).toBeGreaterThan(1);
   });
 
   it("writes labels as the Go packer does (testpacked.labelColumns)", () => {
@@ -227,6 +229,7 @@ describe("the packed columns twin", () => {
     expect(mine.strings).toEqual(msg.labelColumns?.strings);
     expect(Array.from(mine.records)).toEqual(Array.from(msg.labelColumns?.records ?? []));
     expect(mine.runs.map((r) => [r.label, r.runs.map((x) => [x.text, x.kind])])).toEqual(msg.labelColumns?.runs.map((r) => [r.label, r.runs.map((x) => [x.text, x.kind])]));
+    expect(mine.fonts.map((f) => [f.label, f.fontFamily])).toEqual(msg.labelColumns?.fonts.map((f) => [f.label, f.fontFamily]));
   });
 
   it("writes keys as the Go packer does (testpacked.keyColumns)", () => {

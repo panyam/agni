@@ -32,6 +32,7 @@ private static final long serialVersionUID = 0L;
     justify_ = "";
     color_ = "";
     runs_ = java.util.Collections.emptyList();
+    fontFamily_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -381,6 +382,55 @@ private static final long serialVersionUID = 0L;
     return width_;
   }
 
+  public static final int FONT_FAMILY_FIELD_NUMBER = 13;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object fontFamily_ = "";
+  /**
+   * <pre>
+   * font_family is the label's own font family (geom.Field.font, agni issue 154). Empty draws in
+   * the sheet's PackedSheet.font_family.
+   * </pre>
+   *
+   * <code>string font_family = 13 [json_name = "fontFamily"];</code>
+   * @return The fontFamily.
+   */
+  @java.lang.Override
+  public java.lang.String getFontFamily() {
+    java.lang.Object ref = fontFamily_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      fontFamily_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * font_family is the label's own font family (geom.Field.font, agni issue 154). Empty draws in
+   * the sheet's PackedSheet.font_family.
+   * </pre>
+   *
+   * <code>string font_family = 13 [json_name = "fontFamily"];</code>
+   * @return The bytes for fontFamily.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getFontFamilyBytes() {
+    java.lang.Object ref = fontFamily_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      fontFamily_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -430,6 +480,9 @@ private static final long serialVersionUID = 0L;
     }
     if (width_ != 0) {
       output.writeInt32(12, width_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(fontFamily_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 13, fontFamily_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -485,6 +538,9 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeInt32Size(12, width_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(fontFamily_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(13, fontFamily_);
+    }
     return size;
   }
   @java.lang.Override
@@ -533,6 +589,8 @@ private static final long serialVersionUID = 0L;
         != other.getMirror()) return false;
     if (getWidth()
         != other.getWidth()) return false;
+    if (!getFontFamily()
+        .equals(other.getFontFamily())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -571,6 +629,8 @@ private static final long serialVersionUID = 0L;
         getMirror());
     hash = (37 * hash) + WIDTH_FIELD_NUMBER;
     hash = (53 * hash) + getWidth();
+    hash = (37 * hash) + FONT_FAMILY_FIELD_NUMBER;
+    hash = (53 * hash) + getFontFamily().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -720,6 +780,7 @@ private static final long serialVersionUID = 0L;
       group_ = 0;
       mirror_ = false;
       width_ = 0;
+      fontFamily_ = "";
       return this;
     }
 
@@ -799,6 +860,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000800) != 0)) {
         result.width_ = width_;
       }
+      if (((from_bitField0_ & 0x00001000) != 0)) {
+        result.fontFamily_ = fontFamily_;
+      }
     }
 
     @java.lang.Override
@@ -877,6 +941,11 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getWidth() != 0) {
         setWidth(other.getWidth());
+      }
+      if (!other.getFontFamily().isEmpty()) {
+        fontFamily_ = other.fontFamily_;
+        bitField0_ |= 0x00001000;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -970,6 +1039,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000800;
               break;
             } // case 96
+            case 106: {
+              fontFamily_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00001000;
+              break;
+            } // case 106
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1951,6 +2025,103 @@ private static final long serialVersionUID = 0L;
     public Builder clearWidth() {
       bitField0_ = (bitField0_ & ~0x00000800);
       width_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object fontFamily_ = "";
+    /**
+     * <pre>
+     * font_family is the label's own font family (geom.Field.font, agni issue 154). Empty draws in
+     * the sheet's PackedSheet.font_family.
+     * </pre>
+     *
+     * <code>string font_family = 13 [json_name = "fontFamily"];</code>
+     * @return The fontFamily.
+     */
+    public java.lang.String getFontFamily() {
+      java.lang.Object ref = fontFamily_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        fontFamily_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * font_family is the label's own font family (geom.Field.font, agni issue 154). Empty draws in
+     * the sheet's PackedSheet.font_family.
+     * </pre>
+     *
+     * <code>string font_family = 13 [json_name = "fontFamily"];</code>
+     * @return The bytes for fontFamily.
+     */
+    public com.google.protobuf.ByteString
+        getFontFamilyBytes() {
+      java.lang.Object ref = fontFamily_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        fontFamily_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * font_family is the label's own font family (geom.Field.font, agni issue 154). Empty draws in
+     * the sheet's PackedSheet.font_family.
+     * </pre>
+     *
+     * <code>string font_family = 13 [json_name = "fontFamily"];</code>
+     * @param value The fontFamily to set.
+     * @return This builder for chaining.
+     */
+    public Builder setFontFamily(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      fontFamily_ = value;
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * font_family is the label's own font family (geom.Field.font, agni issue 154). Empty draws in
+     * the sheet's PackedSheet.font_family.
+     * </pre>
+     *
+     * <code>string font_family = 13 [json_name = "fontFamily"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearFontFamily() {
+      fontFamily_ = getDefaultInstance().getFontFamily();
+      bitField0_ = (bitField0_ & ~0x00001000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * font_family is the label's own font family (geom.Field.font, agni issue 154). Empty draws in
+     * the sheet's PackedSheet.font_family.
+     * </pre>
+     *
+     * <code>string font_family = 13 [json_name = "fontFamily"];</code>
+     * @param value The bytes for fontFamily to set.
+     * @return This builder for chaining.
+     */
+    public Builder setFontFamilyBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      fontFamily_ = value;
+      bitField0_ |= 0x00001000;
       onChanged();
       return this;
     }

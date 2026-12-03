@@ -1066,14 +1066,17 @@ func (x *SymbolDef) GetProv() *Provenance {
 // diff and interaction use that, so a Value change highlights the right label. ref_des is still
 // the join key, and the Reference field is its drawn form.
 type Field struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`                                   // "Reference", "Value", or a custom field name
-	Value         string                 `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`                                 // the displayed text
-	Origin        *Point                 `protobuf:"bytes,3,opt,name=origin,proto3" json:"origin,omitempty"`                               // placement (sheet coordinates)
-	Justify       string                 `protobuf:"bytes,4,opt,name=justify,proto3" json:"justify,omitempty"`                             // canonical justify (see Label.justify)
-	Height        int64                  `protobuf:"varint,5,opt,name=height,proto3" json:"height,omitempty"`                              // text height in source units
-	RotationDeg   int32                  `protobuf:"varint,6,opt,name=rotation_deg,json=rotationDeg,proto3" json:"rotation_deg,omitempty"` // degrees counter-clockwise
-	Visible       bool                   `protobuf:"varint,7,opt,name=visible,proto3" json:"visible,omitempty"`                            // false = present but not drawn (a hidden field)
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Name        string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`                                   // "Reference", "Value", or a custom field name
+	Value       string                 `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`                                 // the displayed text
+	Origin      *Point                 `protobuf:"bytes,3,opt,name=origin,proto3" json:"origin,omitempty"`                               // placement (sheet coordinates)
+	Justify     string                 `protobuf:"bytes,4,opt,name=justify,proto3" json:"justify,omitempty"`                             // canonical justify (see Label.justify)
+	Height      int64                  `protobuf:"varint,5,opt,name=height,proto3" json:"height,omitempty"`                              // text height in source units
+	RotationDeg int32                  `protobuf:"varint,6,opt,name=rotation_deg,json=rotationDeg,proto3" json:"rotation_deg,omitempty"` // degrees counter-clockwise
+	Visible     bool                   `protobuf:"varint,7,opt,name=visible,proto3" json:"visible,omitempty"`                            // false = present but not drawn (a hidden field)
+	// font is the font family the source names for this text, as a CSS family, such as xschem's
+	// `font=Monospace` on a code block (agni issue 154). Empty draws in the sheet's own font.
+	Font          string `protobuf:"bytes,8,opt,name=font,proto3" json:"font,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1155,6 +1158,13 @@ func (x *Field) GetVisible() bool {
 		return x.Visible
 	}
 	return false
+}
+
+func (x *Field) GetFont() string {
+	if x != nil {
+		return x.Font
+	}
+	return ""
 }
 
 // SymbolPlacement is one placed component on a sheet, a symbol plus a transform.
@@ -2175,7 +2185,7 @@ const file_agni_v1_geom_geom_proto_rawDesc = "" +
 	"\vannotations\x18\a \x03(\v2\x13.agni.v1.geom.LabelR\vannotations\x12)\n" +
 	"\x05asset\x18\b \x01(\v2\x13.agni.v1.geom.AssetR\x05asset\x12+\n" +
 	"\x06images\x18\t \x03(\v2\x13.agni.v1.geom.ImageR\x06images\x12,\n" +
-	"\x04prov\x18\x10 \x01(\v2\x18.agni.v1.geom.ProvenanceR\x04prov\"\xcd\x01\n" +
+	"\x04prov\x18\x10 \x01(\v2\x18.agni.v1.geom.ProvenanceR\x04prov\"\xe1\x01\n" +
 	"\x05Field\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\x12+\n" +
@@ -2183,7 +2193,8 @@ const file_agni_v1_geom_geom_proto_rawDesc = "" +
 	"\ajustify\x18\x04 \x01(\tR\ajustify\x12\x16\n" +
 	"\x06height\x18\x05 \x01(\x03R\x06height\x12!\n" +
 	"\frotation_deg\x18\x06 \x01(\x05R\vrotationDeg\x12\x18\n" +
-	"\avisible\x18\a \x01(\bR\avisible\"\xcb\x03\n" +
+	"\avisible\x18\a \x01(\bR\avisible\x12\x12\n" +
+	"\x04font\x18\b \x01(\tR\x04font\"\xcb\x03\n" +
 	"\x0fSymbolPlacement\x12\x17\n" +
 	"\aref_des\x18\x01 \x01(\tR\x06refDes\x12\x19\n" +
 	"\bcell_ref\x18\x02 \x01(\tR\acellRef\x12\x1f\n" +

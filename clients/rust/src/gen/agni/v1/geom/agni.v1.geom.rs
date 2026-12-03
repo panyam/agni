@@ -359,6 +359,10 @@ pub struct Field {
     /// false = present but not drawn (a hidden field)
     #[prost(bool, tag="7")]
     pub visible: bool,
+    /// font is the font family the source names for this text, as a CSS family, such as xschem's
+    /// `font=Monospace` on a code block (agni issue 154). Empty draws in the sheet's own font.
+    #[prost(string, tag="8")]
+    pub font: ::prost::alloc::string::String,
 }
 /// SymbolPlacement is one placed component on a sheet, a symbol plus a transform.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -1478,12 +1482,12 @@ pub struct PackedLabel {
     pub mirror: bool,
     /// width is the world-space length the run draws at exactly, stretched or condensed (textLength),
     /// so a board text matches the extent its source font gives it. 0 means the font's own width.
-    ///
-    /// There is no font field yet. Every renderer draws one font (monospace, matching the SVG
-    /// backend), and the geom IR has no per-text font. Add `string font` here once a reader
-    /// populates per-element font on the IR. It is an additive change, so waiting loses nothing.
     #[prost(int32, tag="12")]
     pub width: i32,
+    /// font_family is the label's own font family (geom.Field.font, agni issue 154). Empty draws in
+    /// the sheet's PackedSheet.font_family.
+    #[prost(string, tag="13")]
+    pub font_family: ::prost::alloc::string::String,
 }
 /// PackedImage is one raster image positioned in sheet-relative world coordinates (rebased by
 /// origin_x/origin_y, like PackedLabel and the vertex blob). A GPU line pipeline draws no
@@ -1637,6 +1641,19 @@ pub struct PackedLabels {
     /// runs holds the markup runs of the few labels that have them (PackedLabel.runs), by label index.
     #[prost(message, repeated, tag="3")]
     pub runs: ::prost::alloc::vec::Vec<PackedLabelRuns>,
+    /// fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+    /// by label index, so the records keep their layout.
+    #[prost(message, repeated, tag="4")]
+    pub fonts: ::prost::alloc::vec::Vec<PackedLabelFont>,
+}
+/// PackedLabelFont is one label's own font family, for PackedLabels.fonts.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PackedLabelFont {
+    /// index of the label in PackedLabels.records
+    #[prost(uint32, tag="1")]
+    pub label: u32,
+    #[prost(string, tag="2")]
+    pub font_family: ::prost::alloc::string::String,
 }
 /// PackedLabelRuns is one label's markup runs, for PackedLabels.runs.
 #[derive(Clone, PartialEq, ::prost::Message)]
