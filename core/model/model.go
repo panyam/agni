@@ -26,6 +26,12 @@ type Model interface {
 	// "" when unknown. The catalog-availability gate (check.Available) reads it, so a board.* rule is
 	// only available for a board-carrying format.
 	SourceFormat() string
+	// DesignName is the design's name as its reader recorded it, "" when the reader recorded none.
+	// A rule whose subject is the whole design names it by this (check.KindDesign).
+	DesignName() string
+	// DesignProv locates the design's entry file, nil when the reader recorded no provenance for the
+	// design as a whole. A finding about the whole design carries it.
+	DesignProv() *ir.Provenance
 	// HasParams reports whether a datasheet parameter tier is attached, meaning a ParamProvider was
 	// supplied through check.WithParamProvider. It does not ask whether any specific part is seeded.
 	// A datasheet rule is applicable exactly when this is true.

@@ -87,8 +87,8 @@ func Ctx(e Entity, role string) ContextSubject { return ContextSubject{Entity: e
 // wants to point at something treats them alike. It carries identity only, never severity, message
 // or provenance.
 type Entity struct {
-	Kind string // KindNet | KindComponent | KindPin | KindEndpoint | KindBus | KindSymbol
-	Ref  string // net name (KindNet), ref_des (KindComponent | KindPin), or the kind's own spelling
+	Kind string // KindNet | KindComponent | KindPin | KindEndpoint | KindBus | KindSymbol | KindDesign | KindPart
+	Ref  string // net name (KindNet), ref_des (KindComponent | KindPin), MPN (KindPart), or the kind's own spelling
 	Pin  string // pin designator, set only when Kind == KindPin
 	// NetID is the per-instance net identity (ir.Net.id) for a net entity, so two nets sharing a
 	// name are distinguishable and each locates to ITS wires. Empty for every other kind, and for a
@@ -124,6 +124,31 @@ func BusEntity(label string) Entity { return Entity{Kind: KindBus, Ref: label} }
 // SymbolEntity names a symbol REFERENCE as the source spelled it, which names a file rather than
 // anything placed in the design.
 func SymbolEntity(ref string) Entity { return Entity{Kind: KindSymbol, Ref: ref} }
+
+// DesignEntity names the whole design by its name, or "design" when the reader recorded none, so a
+// verdict about the design always has an id.
+func DesignEntity(m Model) Entity {
+	name := m.DesignName()
+	if name == "" {
+		name = "design"
+	}
+	return Entity{Kind: KindDesign, Ref: name}
+}
+
+// PartEntity names a part number, the population of every component that carries it.
+func PartEntity(mpn string) Entity { return Entity{Kind: KindPart, Ref: mpn} }
+
+// PartInstances returns each component carrying mpn, in the design's order, as a context entity with
+// RoleInstance. A finding about a part number carries them, so a reader can locate the population.
+func PartInstances(m Model, mpn string) []ContextSubject {
+	var out []ContextSubject
+	for _, c := range m.Components() {
+		if ref := c.GetRefDes(); m.ComponentMPN(ref) == mpn {
+			out = append(out, Ctx(ComponentEntity(ref), RoleInstance))
+		}
+	}
+	return out
+}
 
 // EndpointEntity names a geometric location in the sheet frame, for the wire-end diagnostics that
 // have no captured entity to point at.
@@ -206,7 +231,20 @@ const (
 	// four distinct verdict ids rather than one id on four rows. It never highlights, since the
 	// finding's own subject is the component.
 	KindSignal = "signal"
+	// KindDesign is the whole design. Its Ref is the design's name (Model.DesignName), and a rule of
+	// this kind states at most one verdict per run, about the design as a whole (agni issue 370).
+	// It names nothing a scope or a renderer can point at, so a scoped run keeps it and it never
+	// highlights.
+	KindDesign = "design"
+	// KindPart is a part number, the population of every component carrying one MPN (agni issue
+	// 370). Its Ref is the MPN as Model.ComponentMPN spells it. A finding of this kind names each
+	// component carrying the MPN as a context entity with RoleInstance, so a viewer locates the
+	// population through its instances, and a scope covers the finding when it covers an instance.
+	KindPart = "part"
 )
+
+// RoleInstance is the context role of a component that carries a KindPart subject's MPN.
+const RoleInstance = "instance"
 
 // Rule is a named, self-describing check over the IR. Summary, Impact, Remedy and Detail are its
 // documentation, so a rule is authored in one file and listed without a separate catalog.

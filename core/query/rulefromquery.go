@@ -30,8 +30,16 @@ type FindingQuery struct {
 	// 779, 788). The rule validates against it, declares what it reads from it, and evaluates
 	// against it. Nil means the process default, which suits a query written into this repo.
 	Vocabulary *facts.Registry
-	Kind       string // check.KindNet | check.KindComponent | check.KindPin
-	SubjectVar string // projected variable name (no leading ?) bound to Finding.Subject
+	// Kind is the subject's kind, check.KindNet, KindComponent, KindPin, KindDesign or KindPart.
+	//
+	// A KindDesign rule asks about the whole design (agni issue 370). It binds no subject variable,
+	// so SubjectVar is empty, and every row of a goal names the design. The rule states at most one
+	// verdict, from the first row, so a match with ten rows is still one finding. A KindPart rule's
+	// SubjectVar binds an MPN, and the rule states one verdict per distinct MPN, from its first row.
+	// Its finding carries each component with that MPN as a context entity (check.PartInstances).
+	// Neither kind binds a scope, and neither takes PinVar, TupleVars or ParamSymbol.
+	Kind       string
+	SubjectVar string // projected variable name (no leading ?) bound to Finding.Subject; "" for KindDesign
 	PinVar     string // projected variable name bound to Finding.Pin (KindPin only; "" otherwise)
 	Message    string // template; each {var} is replaced by that variable's bound value in the row
 	// ParamSymbol names the datasheet symbol to check, such as "IOUT", on a component-subject
@@ -146,6 +154,9 @@ var placeholderRe = regexp.MustCompile(`\{([a-zA-Z_][a-zA-Z0-9_]*)\}`)
 // Use it where the query came from a person (a review manifest, a wire RuleDef, an overlay). For a
 // query written into this repo as code, use MustRuleFromQuery.
 func RuleFromQuery(fq FindingQuery) (*check.Rule, error) {
+	if err := fq.checkPopulation(); err != nil {
+		return nil, err
+	}
 	if err := Validate(fq.Query, fq.vocabulary()); err != nil {
 		return nil, err
 	}
@@ -180,6 +191,35 @@ func RuleFromQuery(fq FindingQuery) (*check.Rule, error) {
 	return buildRule(fq), nil
 }
 
+// checkPopulation rejects a design or part rule that declares something its kind cannot carry. A
+// design rule has no subject variable, since the design is not a value a row binds. Neither kind
+// has a pin, a tuple or a datasheet parameter, since each verdict names one design or one MPN.
+func (fq FindingQuery) checkPopulation() error {
+	switch fq.Kind {
+	case check.KindDesign:
+		if fq.SubjectVar != "" {
+			return fmt.Errorf("query: %s: a design rule's subject is the design itself, so it binds no subject variable (got ?%s)", fq.Rule.Name, fq.SubjectVar)
+		}
+	case check.KindPart:
+		if fq.SubjectVar == "" {
+			return fmt.Errorf("query: %s: a part rule needs a subject variable that binds the part number", fq.Rule.Name)
+		}
+	default:
+		return nil
+	}
+	if fq.PinVar != "" || len(fq.TupleVars) > 0 || fq.ParamSymbol != "" {
+		return fmt.Errorf("query: %s: a %s rule names one %s per verdict, so it takes no pin, tuple or datasheet parameter", fq.Rule.Name, fq.Kind, fq.Kind)
+	}
+	return nil
+}
+
+// population reports whether the rule's subject is a population (the design, or a part number) and
+// not one row's entity. Such a rule keeps the first row per subject, so it states one verdict per
+// design or per MPN however many rows its goals yield.
+func (fq FindingQuery) population() bool {
+	return fq.Kind == check.KindDesign || fq.Kind == check.KindPart
+}
+
 // checkProjects rejects a goal whose rows cannot name the finding's subject. Each row is read by
 // column name. If the goal does not project the subject as a plain column, the subject comes back
 // as the empty string, and the finding is about nothing. An aggregate does not count. count(?r) is
@@ -189,7 +229,10 @@ func (fq FindingQuery) checkProjects(q Query, which string) error {
 	for _, c := range q.Columns() {
 		cols[c] = true
 	}
-	need := []string{fq.SubjectVar}
+	var need []string
+	if fq.Kind != check.KindDesign {
+		need = append(need, fq.SubjectVar)
+	}
 	if fq.PinVar != "" {
 		need = append(need, fq.PinVar)
 	}
@@ -274,7 +317,10 @@ func buildRule(fq FindingQuery) *check.Rule {
 		if fq.PinVar != "" {
 			f.Subject.Pin = row.Bind[Var(fq.PinVar)].S
 		}
-		f.Context = append(f.Context, fq.contextOf(row)...)
+		if fq.Kind == check.KindDesign {
+			f.Subject = check.DesignEntity(m)
+		}
+		f.Context = append(fq.instancesOf(m, f.Subject), fq.contextOf(row)...)
 		if fq.ParamSymbol != "" && fq.Kind == check.KindComponent {
 			if dp := check.DatasheetProvFor(m, subj, fq.ParamSymbol); dp != nil {
 				f.DatasheetProv = []*check.DatasheetCitation{dp}
@@ -298,7 +344,7 @@ func buildRule(fq FindingQuery) *check.Rule {
 				return []check.Finding{evalFailed(r.Name, err)}
 			}
 			out := []check.Finding{}
-			for _, row := range rows {
+			for _, row := range fq.firstPerSubject(m, rows) {
 				out = append(out, findingFor(m, row))
 			}
 			return out
@@ -317,7 +363,7 @@ func buildRule(fq FindingQuery) *check.Rule {
 		base := sharedBase(fq.vocabulary(), m)
 		var vs []check.Verdict
 		failed := map[string]bool{}
-		stepped := fq.steppedDown(ctx, base, opts)
+		stepped := fq.steppedDown(ctx, m, base, opts)
 		decided := map[string]bool{}
 		stepDown := func(subjects []check.Entity) bool {
 			key := tupleKey(subjects)
@@ -343,8 +389,8 @@ func buildRule(fq FindingQuery) *check.Rule {
 				Finding: &f,
 			}}
 		}
-		for _, row := range rows {
-			subjects := fq.tuple(row)
+		for _, row := range fq.firstPerSubject(m, rows) {
+			subjects := fq.tuple(m, row)
 			failed[tupleKey(subjects)] = true
 			if stepDown(subjects) {
 				continue
@@ -381,7 +427,7 @@ func buildRule(fq FindingQuery) *check.Rule {
 		if fq.Domain.Evidence != nil {
 			if erows, err := Default.Eval(ctx, *fq.Domain.Evidence, base, opts...); err == nil {
 				for _, row := range erows {
-					subjects := fq.tuple(row)
+					subjects := fq.tuple(m, row)
 					if len(subjects) == 0 {
 						continue
 					}
@@ -393,8 +439,8 @@ func buildRule(fq FindingQuery) *check.Rule {
 				}
 			}
 		}
-		for _, row := range drows {
-			subjects := fq.tuple(row)
+		for _, row := range fq.firstPerSubject(m, drows) {
+			subjects := fq.tuple(m, row)
 			if len(subjects) == 0 || failed[tupleKey(subjects)] || stepDown(subjects) {
 				continue
 			}
@@ -402,7 +448,7 @@ func buildRule(fq FindingQuery) *check.Rule {
 				Outcome:  check.Pass,
 				Subjects: subjects,
 				Witness:  &check.Witness{Statement: interpolate(fq.Domain.Witness, row)},
-				Context:  evidence[tupleKey(subjects)],
+				Context:  append(fq.instancesOf(m, subjects[0]), evidence[tupleKey(subjects)]...),
 			})
 		}
 		return vs
@@ -414,7 +460,7 @@ func buildRule(fq FindingQuery) *check.Rule {
 // reason of the FIRST step-down that names it. A step-down that fails to evaluate names nothing, so
 // the rule judges those subjects as it would without it, and a defect never disappears because a
 // shape could not be read.
-func (fq FindingQuery) steppedDown(ctx context.Context, base *Base, opts []datalog.Option) map[string]string {
+func (fq FindingQuery) steppedDown(ctx context.Context, m check.Model, base *Base, opts []datalog.Option) map[string]string {
 	out := map[string]string{}
 	for _, sd := range fq.StepDowns {
 		rows, err := Default.Eval(ctx, sd.Query, base, opts...)
@@ -422,7 +468,7 @@ func (fq FindingQuery) steppedDown(ctx context.Context, base *Base, opts []datal
 			continue
 		}
 		for _, row := range rows {
-			subjects := fq.tuple(row)
+			subjects := fq.tuple(m, row)
 			if len(subjects) == 0 {
 				continue
 			}
@@ -456,8 +502,12 @@ func (fq FindingQuery) contextOf(row Row) []check.ContextSubject {
 
 // tuple builds the verdict's subject tuple from one answer row. The tuple is the primary subject,
 // then each declared TupleVar in the author's order. An unbound primary subject yields no tuple at
-// all, since a verdict with no subject has no id and could not be addressed.
-func (fq FindingQuery) tuple(row Row) []check.Entity {
+// all, since a verdict with no subject has no id and could not be addressed. A design rule's row
+// always names the design, which m supplies.
+func (fq FindingQuery) tuple(m check.Model, row Row) []check.Entity {
+	if fq.Kind == check.KindDesign {
+		return []check.Entity{check.DesignEntity(m)}
+	}
 	subj := row.Bind[Var(fq.SubjectVar)].S
 	if subj == "" {
 		return nil
@@ -473,9 +523,46 @@ func (fq FindingQuery) tuple(row Row) []check.Entity {
 	return out
 }
 
+// firstPerSubject keeps the first row for each subject of a design or part rule, in row order, so
+// the rule states one verdict per design or per MPN (agni issue 370). Every other rule keeps every
+// row, as it always has.
+func (fq FindingQuery) firstPerSubject(m check.Model, rows []Row) []Row {
+	if !fq.population() {
+		return rows
+	}
+	seen := map[string]bool{}
+	var out []Row
+	for _, row := range rows {
+		subjects := fq.tuple(m, row)
+		if len(subjects) == 0 {
+			continue
+		}
+		key := tupleKey(subjects)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, row)
+	}
+	return out
+}
+
+// instancesOf returns the components carrying a part subject's MPN as context entities, and nil for
+// any other subject.
+func (fq FindingQuery) instancesOf(m check.Model, subject check.Entity) []check.ContextSubject {
+	if subject.Kind != check.KindPart {
+		return nil
+	}
+	return check.PartInstances(m, subject.Ref)
+}
+
 // subjectShape is the tuple's kinds, declared so a consumer can index the rule's verdicts. Empty for
 // the ordinary one-subject rule, matching what check.Rule.SubjectShape means by empty.
 func (fq FindingQuery) subjectShape() []string {
+	if fq.population() {
+		// Declared, so no consumer reads a design or part rule's verdicts as being about nets.
+		return []string{fq.Kind}
+	}
 	if len(fq.TupleVars) == 0 {
 		return nil
 	}
@@ -486,13 +573,18 @@ func (fq FindingQuery) subjectShape() []string {
 	return out
 }
 
-// bindsScope reports whether a scope can be bound into the rule's goals (agni issue 897). That
-// needs the subject variable to be the only element of the verdict's tuple that a scope can name. A
-// tuple element of another kind names nothing a scope holds, so it does not get in the way. One
+// bindsScope reports whether a scope can be bound into the rule's goals (agni issue 897). A design or
+// part rule never binds one. Any other rule binds one when the subject variable is the only element
+// of the verdict's tuple that a scope can name. A tuple element of another kind names nothing a scope holds, so it does not get in the way. One
 // example is the required signal that a profile rule pairs with its host. A second net or part in
 // the tuple does get in the way. A scope naming it reaches verdicts that the subject variable's
 // binding would leave out. So that rule runs whole, and the run filters it.
 func (fq FindingQuery) bindsScope() bool {
+	if fq.population() {
+		// A design rule has no subject variable, and a part rule's binds an MPN that no scope names.
+		// Each runs whole, and the run keeps what the scope covers (check.Scope).
+		return false
+	}
 	for _, tv := range fq.TupleVars {
 		switch tv.Kind {
 		case check.KindNet, check.KindComponent, check.KindPin:
@@ -560,7 +652,9 @@ func interpolate(tmpl string, row Row) string {
 
 // provFor resolves the design-side provenance for a finding's subject so a query-backed finding is
 // as locatable as a hand-written one. A pin/component subject is a ref-des, a net subject is a net
-// name. Nil when the subject is not found (the message still carries the identity).
+// name, and a part subject is an MPN, located at its first instance. A design subject gets the
+// design's own provenance, its entry file. Nil when the subject is not found (the message still
+// carries the identity).
 func provFor(m check.Model, kind, subject string) *ir.Provenance {
 	switch kind {
 	case check.KindNet:
@@ -572,6 +666,15 @@ func provFor(m check.Model, kind, subject string) *ir.Provenance {
 	case check.KindComponent, check.KindPin:
 		for _, c := range m.Components() {
 			if c.RefDes == subject {
+				return c.Prov
+			}
+		}
+	case check.KindDesign:
+		return m.DesignProv()
+	case check.KindPart:
+		// The first instance in the design's order, so the finding opens on a part of the population.
+		for _, c := range m.Components() {
+			if m.ComponentMPN(c.RefDes) == subject {
 				return c.Prov
 			}
 		}

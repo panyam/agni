@@ -1,6 +1,7 @@
 package service
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/panyam/agni/core/check"
@@ -191,6 +192,10 @@ func (ix sheetIndex) schematicSheetsFor(s *checkspb.Subject) []string {
 		return ix.buses[s.GetRef()]
 	case check.KindEndpoint:
 		return ix.endpointSheets(s.GetRef())
+	case check.KindDesign, check.KindPart:
+		// The whole design, or a part number, is drawn nowhere itself. A part number's instances
+		// carry its sheets (withInstances).
+		return nil
 	}
 	return ix.comps[s.GetRef()]
 }
@@ -264,8 +269,28 @@ func annotateRunSheets(resp *webapi.CheckDesignResponse, g *geom.SchematicGeomet
 	ix.board = board
 	ix.annotateFindings(resp.GetFindings(), m)
 	for _, v := range resp.GetVerdicts() {
-		v.Sheets = ix.sheetsForAll(v.GetSubjects())
+		v.Sheets = ix.sheetsForAll(withInstances(v.GetSubjects(), v.GetContext()))
 	}
+}
+
+// withInstances returns subjects, followed by the instances ctx names when a subject is a part
+// number (check.KindPart, agni issue 370). A part number is drawn nowhere itself, and its instances
+// are where a reader finds it.
+func withInstances(subjects []*checkspb.Subject, ctx []*checkspb.ContextSubject) []*checkspb.Subject {
+	part := false
+	for _, s := range subjects {
+		part = part || s.GetKind() == check.KindPart
+	}
+	if !part {
+		return subjects
+	}
+	out := slices.Clone(subjects)
+	for _, c := range ctx {
+		if c.GetRole() == check.RoleInstance {
+			out = append(out, c.GetSubject())
+		}
+	}
+	return out
 }
 
 // sheetsForAll returns the sheets that draw a tuple of subjects. It lists each subject's sheets in
@@ -287,7 +312,7 @@ func (ix sheetIndex) sheetsForAll(subjects []*checkspb.Subject) []string {
 
 func (ix sheetIndex) annotateFindings(findings []*checkspb.Finding, m LocateSource) {
 	for _, f := range findings {
-		f.Sheets = ix.sheetsFor(f.GetSubject())
+		f.Sheets = ix.sheetsForAll(withInstances([]*checkspb.Subject{f.GetSubject()}, f.GetContext()))
 		if len(f.Sheets) > 0 {
 			continue // drawn somewhere, so UNSPECIFIED is correct and the viewer highlights
 		}

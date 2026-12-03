@@ -42,6 +42,23 @@ func TestFindingSpecs(t *testing.T) {
 	}
 }
 
+// A part-number finding draws as its instances, and a design finding draws nothing, rather than a
+// component named after an MPN or a design (agni issue 370).
+func TestFindingSpecsDrawAPartByItsInstances(t *testing.T) {
+	findings := []check.Finding{
+		{Subject: check.PartEntity("RES-10K"), Context: []check.ContextSubject{
+			check.Ctx(check.ComponentEntity("R2"), check.RoleInstance),
+			check.Ctx(check.ComponentEntity("R3"), check.RoleInstance),
+			check.Ctx(check.NetNameEntity("SDA"), "rail"),
+		}},
+		{Subject: check.Entity{Kind: check.KindDesign, Ref: "board"}},
+	}
+	specs := findingSpecs(findings)
+	if len(specs) != 1 || strings.Join(specs[0].GetComponents(), ",") != "R2,R3" || len(specs[0].GetNets()) != 0 {
+		t.Errorf("specs = %+v, want one spec drawing R2 and R3", specs)
+	}
+}
+
 // TestCompanionPath covers companion resolution. An explicit --companion is honored for one design
 // and rejected for several. Otherwise a sibling <stem>.eds next to a netlist is auto-detected. A
 // design that already draws itself (.eds/.kicad_sch) auto-detects none, and a missing sibling is "".

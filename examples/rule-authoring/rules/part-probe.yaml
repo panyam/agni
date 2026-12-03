@@ -1,0 +1,20 @@
+# A question about a part number rather than a part (agni issue 370): does any instance of each
+# two-terminal part number have a test point on a terminal? A house that samples one instance of each
+# part in in-circuit test asks it once per part number. The rule states one verdict per part number,
+# and its finding names every instance.
+name: part-probe
+severity: info
+summary: No instance of a two-terminal part number has a test point on either terminal.
+impact: In-circuit test measures a two-terminal part across its two nets. With no instance of a part number reachable from a test point, a reel loaded with the wrong value passes the fixture.
+remedy: Add a test point on a terminal net of one instance of the part number.
+kind: part
+match: |
+  probed(?m) :- component.two_terminal(?r, ?a, _), component.mpn(?r, ?m), net.has_test_point(?a);
+  probed(?m) :- component.two_terminal(?r, _, ?b), component.mpn(?r, ?m), net.has_test_point(?b);
+  instances(?m, ?k) :- component.two_terminal(?p, _, _), component.mpn(?p, ?m), ?k = count(distinct ?r) : { component.two_terminal(?r, _, _), component.mpn(?r, ?m) };
+  instances(?m, ?k), not probed(?m) => ?m, ?k
+subject: m
+message: "none of the {k} two-terminal instances of {m} has a test point on a terminal"
+domain: |
+  instances(?m, ?k) => ?m, ?k
+witness: "an instance of {m} has a test point on a terminal"

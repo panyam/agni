@@ -1,7 +1,8 @@
 # The verdicts this project's rules should state on boards/gateway, one per row. make exercise-rules
 # compares them with agni check --verdicts. A rule in rules-pending/ has one row with outcome
 # "blocked", naming the issue that would let it compile and the error it stops at today. A
-# not-considered row names the reason the rule gives, in the last column.
+# not-considered row names the reason the rule gives, in the last column. A design rule's subject is
+# the design's name as its source spells it, and a part rule's is the part number.
 #
 # rule	subject	outcome	blocked by	error today	reason
 caps-per-power-pin	PMIC_CORE_3V3	fail
@@ -13,3 +14,12 @@ clamp-between-connector-and-device	-	blocked	#374	path.passes
 rail-test-point	PMIC_CORE_3V3	pass
 rail-test-point	PMIC_IO_1V8	pass
 rail-test-point	PMIC_MAIN_12V0	not-considered			PMIC_MAIN_12V0 enters the board through J1, so a probe lands on the connector pin
+ground-probe-ratio	GATEWAY	fail
+part-probe	ACME-CAP-100N	pass
+part-probe	ACME-CAP-10U	pass
+part-probe	ACME-CAP-22U	pass
+part-probe	ACME-CAP-18P	fail
+part-probe	ACME-RES-10K	fail
+part-probe	ACME-RES-120R	fail
+part-probe	ACME-TVS-24	fail
+part-probe	ACME-XTAL-16M	fail
