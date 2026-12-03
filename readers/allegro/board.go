@@ -130,8 +130,10 @@ var classNames = map[byte]string{classBoardGeom: "BOARD GEOMETRY", classDrawing:
 
 // fixedDocSubclasses names the fixed subclasses that draw a documentation layer, by class. Each was
 // read off the BeagleBone AI against the extract Allegro wrote from it, which names every drawing's
-// class and subclass (agni issue 2079). Another fixed subclass, such as a placement grid, is left
-// out.
+// class and subclass (agni issue 2079). On 16.6 no export names them (agni issue 2093). Clay R6's
+// 0xF9 texts measure its outline, as the BeagleBone's do, and parasdr's 0xFB texts are notes. Neither
+// 16.6 board draws in the drawing format class. Another fixed subclass, such as a placement grid, is
+// left out.
 var fixedDocSubclasses = map[[2]byte]string{
 	{classBoardGeom, 0xF9}:        "DIMENSION",
 	{classBoardGeom, 0xFB}:        "ASSEMBLY_NOTES",

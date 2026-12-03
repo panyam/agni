@@ -1,6 +1,7 @@
 package formats
 
 import (
+	"fmt"
 	"math"
 	"path/filepath"
 	"slices"
@@ -223,6 +224,49 @@ func TestAllegroBoardSilkscreenMatchesTheExtract(t *testing.T) {
 		}
 		if unread > 0 {
 			t.Errorf("%s: %d of the extract's %d %s texts are not drawn", c.layer, unread, c.texts, c.sub)
+		}
+	}
+}
+
+// TestAllegroDimensionsMeasureTheBoard reads fixed subclass 0xF9 as BOARD GEOMETRY/DIMENSION on a
+// 16.6 board and a 17.2 one (agni issue 2093). Clay R6 (16.6) and the BeagleBone AI (17.2) each
+// dimension their board's width and height, and Allegro writes the measured lengths as text. So
+// each board's DIMENSION row holds the two lengths its outline spans, in the units the board
+// dimensions in. No export of a 16.6 board names its dimension subclass, and these texts are the
+// evidence there is.
+func TestAllegroDimensionsMeasureTheBoard(t *testing.T) {
+	for _, c := range []struct {
+		file   string
+		unitNm float64 // the nanometres in one of the dimension's units
+		format string
+	}{
+		{clayR6 + "CLAYR6.brd", 25.4e6, "%.2f"},
+		{filepath.Join(allegroBoards, "beaglebone-ai", "BeagleBone-AI.brd"), 1e6, "%.2f"},
+	} {
+		g, err := (&Loader{}).BoardGeometry(c.file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var minX, minY, maxX, maxY int64 = math.MaxInt64, math.MaxInt64, math.MinInt64, math.MinInt64
+		for _, p := range g.GetOutline().GetPaths() {
+			for _, q := range p.GetPoints() {
+				minX, minY, maxX, maxY = min(minX, q.GetX()), min(minY, q.GetY()), max(maxX, q.GetX()), max(maxY, q.GetY())
+			}
+		}
+		if minX > maxX {
+			t.Fatalf("%s: no outline", filepath.Base(c.file))
+		}
+		var texts []string
+		for _, tx := range g.GetTexts() {
+			if tx.GetLayer() == "BOARD GEOMETRY/DIMENSION.Doc" {
+				texts = append(texts, tx.GetText())
+			}
+		}
+		sort.Strings(texts)
+		want := []string{fmt.Sprintf(c.format, float64(maxX-minX)/c.unitNm), fmt.Sprintf(c.format, float64(maxY-minY)/c.unitNm)}
+		sort.Strings(want)
+		if !slices.Equal(texts, want) {
+			t.Errorf("%s: DIMENSION texts %v, want the outline's width and height %v", filepath.Base(c.file), texts, want)
 		}
 	}
 }
