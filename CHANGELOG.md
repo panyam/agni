@@ -10,6 +10,34 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.15.6] - 2026-12-03
+
+Hierarchical gEDA and xschem designs, a design's bill of materials held to its netlist, importing a design from GitHub, chamfered pads and slotted drills, and a browser engine that starts sooner. Full write-up in [`RELEASES/v0.15.6.md`](RELEASES/v0.15.6.md).
+
+### Added
+
+- gEDA `source=` and xschem `type=subcircuit` blocks expand into their parts and nets (PR 2110).
+- `bom:` in `design.yaml`, `bom_mapping:`, and the four `bom-*` rules (PR 2107).
+- `ImportDesign` copies a GitHub commit into a stored design (PRs 2073 and 2077).
+- Rule files of `kind: design` and `kind: part` (PRs 2094 and 2108).
+- Documentation layers from ODB++, Altium, Allegro and IPC-2581 (PR 2094).
+- Chamfered pads (PR 2108) and slotted drills (PRs 2083 and 2087).
+- Via barrels in lengths, and `agni lengths --pair` (PR 2083).
+- Each board layer's size in the catalog (PR 2070).
+- The back-annotation strip in the viewer (PR 2102), and duplicated net names in `agni intake` (PR 2086).
+- Compared rows for EDIF, OrCAD, IPC-2581 and gEDA in `make exercise-formats` (PRs 2100 and 2104).
+
+### Changed
+
+- The browser engine compiles `agni.wasm` once per page, and `agni serve` sends it compressed (PRs 2081, 2089 and 2092).
+- Find matches letters with gaps when no name holds the query (PRs 2072 and 2075).
+- Earcut pools its nodes (PR 2082).
+- The enterprise bundle keeps prepared answers by default (PR 2087).
+
+### Fixed
+
+- KiCad 9.0 teardrops (PR 2096), round bus ends (PR 2097), pipefail greps (PR 2090), and Java dependency verification on an empty cache (PR 2110).
+
 ## [v0.15.5] - 2026-12-02
 
 A find box, net names on the copper, a measuring tool that reads copper, routed net lengths, a stackup table beside the board, board layers served as cacheable GETs, and a Postgres store that signs in with an Entra ID token. Full write-up in [`RELEASES/v0.15.5.md`](RELEASES/v0.15.5.md).
