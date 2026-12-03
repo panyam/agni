@@ -19,3 +19,4 @@ This file covers the binary Allegro `.brd` reader.
 - **A board's declared differential pairs and match groups become `ir.Design.net_groups`** (agni 1360, `netGroups` in `readers/allegro/netclass.go`).
 - **A 17.2 net chains one 0x26 per table it sits in**, the next at +8, and each names a 0x2C table. The table's third byte says 0x03 for a pair and 0x06 for a match group. A DDR strobe pair reads in its pair and in its byte lane. Both kinds were read off the BeagleBone AI, not a spec.
 - **`diff-pair-naming` passes a declared pair before it reads a name** (`Model.DeclaredPair`). `net.group(group, kind, net)` queries the groups.
+- **A padstack's slot sides are psSlotX and psSlotY** (agni 2084). The extract's `~DRILL` row repeats them in PADWIDTH and PADHGHT and names the figure OBLONG_X or OBLONG_Y. `TestAllegroSlotsMatchTheExtract` holds the BeagleBone AI's slots, which all run along y.

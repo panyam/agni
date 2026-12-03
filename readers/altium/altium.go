@@ -17,7 +17,9 @@
 // copper stack in physical order, renamed into the contract's F.Cu/In<n>.Cu/B.Cu vocabulary, every
 // placement with footprint-local pads sized from the top copper and a height from its HEIGHT, or
 // from its tallest 3D body in ComponentBodies6 (agni 1643), each body's outline as an assembly
-// outline of its part (agni 1668), tracks, arc tracks as arcs, vias, the physical stack from Board6
+// outline of its part (agni 1668), a slotted pad's width, length and turn from Pads6's size-and-shape
+// subrecord (agni 2084, held to the OSP carrier's ASCII save, whose slots all turn 0, so a turned
+// slot and a bottom part's slot are checked against a synthetic record only), tracks, arc tracks as arcs, vias, the physical stack from Board6
 // with each copper layer's thickness, the dielectric under it with its material, type and constant,
 // and each face's solder mask (agni 1601), polygon pour outlines with their nets as zones, the
 // copper regions a pour filled and solid regions as copper shapes with their holes (Regions6, agni
