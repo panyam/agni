@@ -1,0 +1,13 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(uuid "dddddddd-dddd-dddd-dddd-dddddddddddd")
+	(paper "A4")
+	(title_block (title "Bus bend fixture"))
+	(bus (pts (xy 100 120) (xy 150 120)) (uuid "bus-1"))
+	(bus (pts (xy 150 120) (xy 150 150)) (uuid "bus-2"))
+	(bus_entry (at 120 120) (size 2.54 2.54) (uuid "be-1"))
+	(wire (pts (xy 122.54 122.54) (xy 130 122.54)) (uuid "wire-1"))
+	(label "DATA[0..7]" (at 100 120 0) (effects (font (size 1.27 1.27)) (justify left bottom)))
+	(label "DATA0" (at 130 122.54 0) (effects (font (size 1.27 1.27)) (justify left bottom)))
+)

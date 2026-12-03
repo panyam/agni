@@ -105,7 +105,9 @@ func PackSheet(g *geom.SchematicGeometry, sheet *geom.SheetGeometry, opts ...Opt
 	for _, w := range sheet.Wires {
 		switch w.GetKind() {
 		case geom.WireGeometry_KIND_BUS, geom.WireGeometry_KIND_BUS_ENTRY:
-			// One true-width quad per polyline segment, in groupBus for the bus color. No net id,
+			// One true-width quad per polyline segment, with a disc of the bus's width at each end, in
+			// groupBus for the bus color. KiCad writes a bend as two segments, and the discs fill the
+			// corner between their quads (agni 1328). No net id,
 			// since a bus's member nets are unmodeled. Its join key is the bus NAME (Net), so a bus
 			// finding highlights it by name (WS7-042b). An unlabeled entry stub draws with no pick key.
 			hasBus = true
@@ -113,7 +115,7 @@ func PackSheet(g *geom.SchematicGeometry, sheet *geom.SheetGeometry, opts ...Opt
 			for _, pl := range w.Polylines {
 				pts := pl.Points
 				for i := 0; i+1 < len(pts); i++ {
-					c.AddBus(groupBus, busID, quadPts(pts[i].X, pts[i].Y, pts[i+1].X, pts[i+1].Y, busWidthNm))
+					c.AddBus(groupBus, busID, roundSegPts(pts[i].X, pts[i].Y, pts[i+1].X, pts[i+1].Y, busWidthNm))
 				}
 			}
 		default:

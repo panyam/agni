@@ -215,10 +215,12 @@ func TestPackBusQuads(t *testing.T) {
 	if recs[0].kind != primLineStrip || recs[0].group != groupWire {
 		t.Errorf("wire record = %+v, want line-strip/groupWire", recs[0])
 	}
-	// Each single-segment bus polyline tessellates to one quad: two triangles = 6 vertices.
+	// Each single-segment bus polyline tessellates to one quad, two triangles of 6 vertices, and a
+	// disc at each end of viaSegments triangles (agni 1328).
+	want := uint32(6 + 2*viaSegments*3)
 	for i, r := range recs[1:] {
-		if r.kind != primTriangles || r.group != groupBus || r.count != 6 {
-			t.Errorf("bus record %d = %+v, want triangles/groupBus/6 verts", i+1, r)
+		if r.kind != primTriangles || r.group != groupBus || r.count != want {
+			t.Errorf("bus record %d = %+v, want triangles/groupBus/%d verts", i+1, r, want)
 		}
 	}
 	if got := ps.GroupColors[groupBus]; got != DefaultStyle.Bus {
