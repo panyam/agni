@@ -21,7 +21,7 @@ software and reads the open steps three to four times slower (#2053). A slow was
 exercise is worth checking against its `agni seed` line first, since a refused seed (`put: 0`) is
 silent and makes the browser parse the board itself. #2066 moved to #1710, with its findings at the
 top: an ODB++ Jetson open reads its board in 768 ms and packs it in 230 ms, and nothing tracks the
-read yet. #2091 (waiting) holds a server-side listing cache. Mission #1710 (open any format) is active since 2026-12-02, at 20 of 30, with #134 next. PR 2104 (open) closes
+read yet. #2091 (waiting) holds a server-side listing cache. Mission #1710 (open any format) is active since 2026-12-02, at 20 of 30, with #134 next. PR 2104 closed
 #2099: `CLAYR6.EDF` holds only the top page of an older revision, so EDIF's exercise row says no
 oracle. #2103 (waiting) holds finding an EDIF pair from one save, and the user may have an
 `.edn`/`.eds` pair for it. A sanitized `agni edif inspect` pair report was proposed there, not filed. PR 2097 closed #1328: a
