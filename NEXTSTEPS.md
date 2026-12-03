@@ -9,12 +9,12 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-02, at `13e548a1`.
+Last pruned 2026-12-02, at `13536eb6`.
 
 ## At a glance
 
 **Mission #2032 is active** (2026-12-01), to find anything on a board by typing and measure it, as
-fast as the board's own tool, at 20 of 22, with #2066 next. Its exercise, `make
+fast as the board's own tool, at 20 of 23, with #2066 next. Its exercise, `make
 exercise-board-analysis WAIT_IDLE=1`, last ran headed on 2026-12-02 at `1edef9fd` with every step
 passing. A headless run at `257eec21` passed every functional step and missed only the wasm open
 targets (1.7 s, 989 ms). Time it headed: a headless run draws WebGL in software and reads the open
@@ -23,8 +23,9 @@ Net lengths (PR 2060), net names (PR 2064), a supplied stackup (PR 2063) and the
 matching (PRs 2072, 2075) closed #2028, #2029, #2030, #2052 and #2074. Gap matches list only when
 no name holds the query, so `J14` lists 106 rows on Jetson. PR 2070 shows each board layer's size.
 #2038 closed without its second half, since only KiCad's small user layers reach a first draw.
-Drawing the other formats' documentation layers moved to #2079 on #1710. #144 went to P3 and
-waiting, off the mission, since a KiCad board cannot name two nets alike. PR 2081 closed #2040
+Drawing the other formats' documentation layers moved to #2079 on #1710. #144 went to
+waiting, off the mission, since a KiCad board cannot name two nets alike. PR 2086 makes an intake
+summary count `duplicate_net_name`, the trigger to pick #144 up. PR 2081 closed #2040
 and #2078: each page compiles `agni.wasm` once, the jobs worker starts after the first draw, and
 `agni serve` sends remote browsers a 9.5 MB brotli copy. #2080 holds the rest of the start. PR 2082
 pools earcut's nodes, so a pack of Jetson's ODB++ export allocates 394,000 times, not 931,000.
