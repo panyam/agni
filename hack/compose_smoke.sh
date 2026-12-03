@@ -40,11 +40,12 @@ design=mount://designs/boards/gateway
 # Every question names a snapshot of the design, ingested once (agni 1061).
 snapshot=$(rpc SnapshotService/Ingest "{\"snapshot\":{\"uri\":\"$design\"}}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["name"])') \
   || fail "Ingest did not take the mounted design"
-rpc DesignViewService/GetSummary "{\"snapshot\":\"$snapshot\"}" | grep -q '"componentCount"' || fail "GetSummary did not read the mounted design"
+rpc DesignViewService/GetSummary "{\"snapshot\":\"$snapshot\"}" >"$work/summary.json" && grep -q '"componentCount"' "$work/summary.json" || fail "GetSummary did not read the mounted design"
 
 # A run the store keeps proves the reviews volume is writable by the image's user.
 manifest=$(rpc ReviewService/ListChecklists "{\"snapshot\":\"$snapshot\"}" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["checklists"][0]["manifest"]))')
-rpc ReviewService/CreateReview "{\"snapshot\":\"$snapshot\",\"manifest\":$manifest}" | grep -Eq '"name": ?"reviews/' \
+rpc ReviewService/CreateReview "{\"snapshot\":\"$snapshot\",\"manifest\":$manifest}" >"$work/review.json" \
+  && grep -Eq '"name": ?"reviews/' "$work/review.json" \
   || fail "CreateReview did not store a run, so the reviews volume is not writable"
 
 # A design pushed to the store comes back after the container is recreated, which only the data
@@ -56,7 +57,7 @@ compose run --rm -T --entrypoint agni trial designs push /designs/boards/gateway
   || { cat "$work/push.out" >&2; fail "agni designs push did not store the design, so the store volume is not writable"; }
 compose down >/dev/null 2>&1
 up
-rpc DesignService/ListDesigns '{}' | grep -q '"designs/gateway-kept"' || fail "the stored design did not come back after the container was recreated"
+rpc DesignService/ListDesigns '{}' >"$work/designs.json" && grep -q '"designs/gateway-kept"' "$work/designs.json" || fail "the stored design did not come back after the container was recreated"
 kept=$(rpc SnapshotService/Ingest '{"snapshot":{"design":"designs/gateway-kept"}}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["name"])') \
   || fail "Ingest did not read the stored design by name"
 [ "$(count "$kept")" = "$mounted" ] || fail "the stored design has $(count "$kept") components, and the mounted folder $mounted"
