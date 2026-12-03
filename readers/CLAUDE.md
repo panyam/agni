@@ -21,3 +21,4 @@ Each of these readers has its own CLAUDE.md:
 - `readers/orcad/CLAUDE.md` covers OrCAD Capture `.DSN` designs.
 - `internal/sexpr/CLAUDE.md` covers the s-expression parser that the KiCad and EDIF readers share.
 - **`ipc2581.Write` takes the board's stack, `BoardGeometry.stackup`**, since `ir.Design` has none (agni 1660). The board names copper by its place in the stack (`F.Cu`, `In1.Cu`), so the writer maps the k-th copper row back to the design's k-th copper layer. It writes no geometry, so an emitted file opens with no outline or parts.
+- **A helper outside `readers/` that takes `*ir.Design`, such as `internal/symread`, trips C19.** `hack/ir_model_check.sh` allows raw designs only under its listed paths, so a shared read helper needs a line in `hack/ir_model_baseline.txt`. Run `make testall-scan` before pushing (agni PR 2110).

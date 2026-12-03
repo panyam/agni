@@ -67,6 +67,20 @@ committed tree differs from a fresh one. Never edit it by hand. protobuf-java re
 newer than itself, so `build.gradle.kts` pins protobuf-java and grpc-java to the plugins' versions.
 Move them together.
 
+## Dependency verification
+
+`gradle/verification-metadata.xml` pins the SHA-256 of every file the build downloads, and a file
+it lacks fails the build. A warm Gradle cache skips some POM and module files that a cold one
+fetches, so CI can fail on a file a local build never asks for (agni PR 2110). Regenerate it on an
+empty cache:
+
+```sh
+GRADLE_USER_HOME=$(mktemp -d) ./gradlew --write-verification-metadata sha256 compileTestJava
+```
+
+Check each new checksum against the `.sha256` Maven Central publishes beside the file before
+committing it.
+
 ## Tests
 
 `WireFixturesTest` builds agni with `go build ./cmd/agni` from the repo root, or uses `AGNI_BIN` when

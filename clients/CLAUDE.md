@@ -6,6 +6,7 @@ This file covers the language clients and the checks that hold them to the serve
 - **`clients/wirefixtures/fixtures.json` holds recorded calls, and every client replays them in its own tests.** `TestWireFixtures` replays them in the gate over Connect and gRPC, so the file always matches the server. `make wire-fixtures` records them again after an intended change, and the diff is the review.
 - Generated code is pinned and checked per language. TypeScript, Rust, Java and Python commit theirs, and `make proto-check` fails when one is stale (`protos/CLAUDE.md`). C++ generates at build time, since its generated code compiles only against the protobuf it came from, so its CI replay holds it to the server.
 - **Each client's CI job (`ts-client`, `client-rust`, `java-client`, `client-cpp`) runs beside `make testall`, not inside it.** A machine without Rust, a JDK or gRPC C++ still runs the gate.
+- A Java dependency change regenerates `clients/java/gradle/verification-metadata.xml` on an empty Gradle cache, since a warm one hides files CI fetches (`clients/java/README.md`).
 - Homebrew's rustup keeps `cargo` off PATH. Put `/opt/homebrew/opt/rustup/bin` on PATH before the exercise's Rust row or `cargo test` in `clients/rust`.
 - In a fresh worktree, run `pnpm install` before `make proto-check`, since its TypeScript step runs `node_modules/.bin/protoc-gen-es`.
 - The fixtures spell error codes as Connect does. A gRPC client maps its code enum to those names, and gRPC's `CANCELLED` becomes `canceled`.
