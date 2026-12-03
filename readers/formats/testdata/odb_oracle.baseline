@@ -53,4 +53,14 @@ mnt-reform-motherboard30	parts: kicad only: H13=LABEL_CPU
 mnt-reform-motherboard30	parts: kicad only: H14=BADGE
 mnt-reform-motherboard30	parts: kicad only: H15=NOTOUCH
 mnt-reform-motherboard30	parts: kicad only: H9=OSHWA_DE17
-royalblue54L-feather	error: kicad read: sexpr: "(" at line 628 is outside the top-level expression, which an unbalanced ')' closed early; the rest of the input is unread
+royalblue54L-feather	pads: kicad only: J1.2 net=VDD roundrect 1700000x1700000 at 0 drill=1000000 side=B.Cu (135610,-115139)um
+royalblue54L-feather	pads: kicad only: J1.3 net=unconnected-(J1-Pin_3-Pad3) roundrect 1700000x1700000 at 0 drill=1000000 side=B.Cu (138150,-115139)um
+royalblue54L-feather	pads: kicad only: J2.1 net=+BATT roundrect 1700000x1700000 at 0 drill=1000000 side=F.Cu (143230,-94819)um
+royalblue54L-feather	pads: kicad only: J2.1 net=+BATT roundrect 1700000x1700000 at 0 drill=1000000 side=F.Cu (143230,-94819)um
+royalblue54L-feather	pads: kicad only: J2.3 net=VSYS roundrect 1700000x1700000 at 0 drill=1000000 side=F.Cu (148310,-94819)um
+royalblue54L-feather	pads: odb++ only: J1.2 net=VDD chamfered_rect 1700000x1700000 at 0 drill=1000000 side=B.Cu (135610,-115139)um
+royalblue54L-feather	pads: odb++ only: J1.3 net=unconnected-(J1-Pin_3-Pad3) chamfered_rect 1700000x1700000 at 0 drill=1000000 side=B.Cu (138150,-115139)um
+royalblue54L-feather	pads: odb++ only: J2.1 net=+BATT chamfered_rect 1700000x1700000 at 0 drill=1000000 side=F.Cu (143230,-94819)um
+royalblue54L-feather	pads: odb++ only: J2.1 net=+BATT chamfered_rect 1700000x1700000 at 0 drill=1000000 side=F.Cu (143230,-94819)um
+royalblue54L-feather	pads: odb++ only: J2.3 net=VSYS chamfered_rect 1700000x1700000 at 0 drill=1000000 side=F.Cu (148310,-94819)um
+royalblue54L-feather	parts: kicad only: LOGO1=~

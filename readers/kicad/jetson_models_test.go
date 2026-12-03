@@ -115,7 +115,7 @@ func jetsonModelFit(t *testing.T, mirror bool) (placed int, outside map[string]f
 		t.Fatalf("sample corpus missing, run `make samples-oracle`: %v", err)
 	}
 	defer f.Close()
-	root, err := parseBoard(f)
+	root, _, err := parseBoard(f)
 	if err != nil {
 		t.Fatal(err)
 	}

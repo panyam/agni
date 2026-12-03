@@ -21,7 +21,7 @@ func TestBoardParseDropsUndrawnFootprintGraphics(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	skipped, err := parseBoard(bytes.NewReader(b))
+	skipped, _, err := parseBoard(bytes.NewReader(b))
 	if err != nil {
 		t.Fatal(err)
 	}

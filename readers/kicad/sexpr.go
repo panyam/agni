@@ -45,13 +45,22 @@ var footprintGraphicSkips = func() []sexpr.SkipWhen {
 	return out
 }()
 
-// parseBoard parses a .kicad_pcb, leaving out boardSkips and footprintGraphicSkips.
-func parseBoard(r io.Reader) (*node, error) {
-	root, err := sexpr.ParseWith(r, sexpr.KiCadStrings, sexpr.Skips{Heads: boardSkips, When: footprintGraphicSkips})
+// implicitHeads lists the board lists whose settings KiCad reads without their '('. KiCad 9.0 writes
+// every pad's teardrops as (curved_edges no)filter_ratio 0.9), and KiCad reads the file, so the parse
+// reads filter_ratio as a list the next ')' closes (agni issue 681).
+var implicitHeads = []string{"teardrops"}
+
+// parseBoard parses a .kicad_pcb, leaving out boardSkips and footprintGraphicSkips. unopened counts
+// the settings the parse read without their '(' (implicitHeads).
+func parseBoard(r io.Reader) (root *node, unopened int, err error) {
+	root, err = sexpr.ParseWith(r, sexpr.KiCadStrings, sexpr.Skips{
+		Heads: boardSkips, When: footprintGraphicSkips,
+		Implicit: implicitHeads, Opened: func(string, string) { unopened++ },
+	})
 	if err == nil {
 		upgrade(root)
 	}
-	return root, err
+	return root, unopened, err
 }
 
 // atomOf returns the text of an atom node, or "" for a list or nil.

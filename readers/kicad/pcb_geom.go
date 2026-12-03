@@ -33,11 +33,18 @@ import (
 // pad's angle on the board, and the contract keeps it in the footprint's frame, so the reader
 // subtracts the footprint's (geomath.PadLocalAngle). The caller owns file I/O (C1).
 func ReadBoardGeometry(r io.Reader, sourceFile string) (*geom.BoardGeometry, error) {
-	root, err := parseBoard(r)
+	root, unopened, err := parseBoard(r)
 	if err != nil {
 		return nil, err
 	}
-	return boardFromRoot(root, sourceFile)
+	g, err := boardFromRoot(root, sourceFile)
+	if err == nil && unopened > 0 {
+		g.ReadNotes = append(g.ReadNotes, &geom.ReadNote{
+			File: sourceFile, Field: "teardrops", Value: fmt.Sprint(unopened),
+			Reason: "settings written without their '(', as KiCad 9.0 writes filter_ratio, read as KiCad reads them",
+		})
+	}
+	return g, err
 }
 
 func boardFromRoot(root *node, sourceFile string) (*geom.BoardGeometry, error) {
