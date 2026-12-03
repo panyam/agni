@@ -626,22 +626,29 @@ func presentResult(m check.Model, it Item, pb *PresentBinding) ItemResult {
 	return ItemResult{Item: it, Outcome: Fail, Findings: []check.Finding{{Subject: check.Entity{Kind: check.KindComponent, Ref: pb.Class}, Rule: "present/" + pb.Class, Severity: "warning", Message: "no component of class " + pb.Class + " is present on the design"}}}
 }
 
-// filterToScope keeps the findings whose subject is in scope (WS3-058). Any kind scopeTest cannot
-// place, such as a bus or a symbol, is dropped.
-func filterToScope(fs []check.Finding, in func(check.Entity) bool) []check.Finding {
+// filterToScope keeps the findings whose subject is in scope (WS3-058). A part-number subject is in
+// scope when one of its instances is, and a design subject always is (scopeTest). Any other kind
+// scopeTest cannot place, such as a bus or a symbol, is dropped.
+func filterToScope(fs []check.Finding, in scopeFunc) []check.Finding {
 	kept := fs[:0]
 	for _, f := range fs {
-		if in(f.Subject) {
+		if in(f.Subject, f.Context) {
 			kept = append(kept, f)
 		}
 	}
 	return kept
 }
 
+// scopeFunc reports whether a subject is in an item's scope. ctx is the finding's or verdict's
+// context, which names a part number's instances.
+type scopeFunc func(e check.Entity, ctx []check.ContextSubject) bool
+
 // scopeTest reports whether an entity sits on one of the named nets or parts. A pin is in scope when
-// its part is, or when the net it connects to is (agni issue 1974).
-func scopeTest(m check.Model, nets, comps map[string]bool) func(check.Entity) bool {
-	return func(e check.Entity) bool {
+// its part is, or when the net it connects to is (agni issue 1974). A part-number subject is in scope
+// when one of its instances is, and a design subject is in every scope, as a scoped check run keeps
+// them (check.Scope, agni issue 2093).
+func scopeTest(m check.Model, nets, comps map[string]bool) scopeFunc {
+	return func(e check.Entity, ctx []check.ContextSubject) bool {
 		switch e.Kind {
 		case check.KindNet:
 			return nets[e.Ref]
@@ -649,17 +656,25 @@ func scopeTest(m check.Model, nets, comps map[string]bool) func(check.Entity) bo
 			return comps[e.Ref]
 		case check.KindPin:
 			return comps[e.Ref] || nets[m.PinNetName(e.Ref, e.Pin)]
+		case check.KindDesign:
+			return true
+		case check.KindPart:
+			for _, c := range ctx {
+				if c.Role == check.RoleInstance && c.Kind == check.KindComponent && comps[c.Ref] {
+					return true
+				}
+			}
 		}
 		return false
 	}
 }
 
 // verdictsInScope keeps the verdicts with a subject in scope, as filterToScope keeps findings.
-func verdictsInScope(vs []check.Verdict, in func(check.Entity) bool) []check.Verdict {
+func verdictsInScope(vs []check.Verdict, in scopeFunc) []check.Verdict {
 	var kept []check.Verdict
 	for _, v := range vs {
 		for _, e := range v.Subjects {
-			if in(e) {
+			if in(e, v.Context) {
 				kept = append(kept, v)
 				break
 			}
