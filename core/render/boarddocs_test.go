@@ -1,6 +1,7 @@
 package render
 
 import (
+	"encoding/binary"
 	"regexp"
 	"testing"
 
@@ -116,5 +117,39 @@ func TestEachDocumentRowPacksIntoItsOwnChunk(t *testing.T) {
 	}
 	if st := PayloadStatsOf(chunks["NOTES.Doc"]); st.GetLabels() != 1 {
 		t.Errorf("NOTES.Doc packs %d labels, want its note", st.GetLabels())
+	}
+}
+
+// A documentation row far off the board packs every line and note where it draws (agni issue
+// 2093). The SVG board's frame leaves it out, and the WebGL viewer draws the packed chunk, so a reader
+// who shows the row can pan and zoom to it. The chunk's vertices and labels hold its place.
+func TestADocumentRowFarOffTheBoardPacksWhereItDraws(t *testing.T) {
+	mm := int64(1_000_000)
+	b := squareBoard()
+	b.Graphics = []*geom.BoardGraphic{docLine("DRAWING_FORMAT.Doc", -400, -300)}
+	b.Texts = []*geom.BoardText{{Text: "SHEET 1", Layer: "DRAWING_FORMAT.Doc", At: &geom.Point{X: 500 * mm, Y: 600 * mm}, Height: mm}}
+	var sheet *geom.PackedSheet
+	for _, c := range PackBoardLayers(b, []string{"DRAWING_FORMAT.Doc"}) {
+		sheet = c
+	}
+	if sheet == nil {
+		t.Fatal("the board packs no DRAWING_FORMAT.Doc chunk")
+	}
+	ox, oy := sheet.GetOriginX(), sheet.GetOriginY()
+	verts := decodeVerts(sheet.GetVertices())
+	if len(verts) != 2 {
+		t.Fatalf("the chunk packs %d vertices, want the line's 2", len(verts))
+	}
+	if got, want := [2]int64{int64(verts[0][0]) + ox, int64(verts[0][1]) + oy}, [2]int64{-400 * mm, -300 * mm}; got != want {
+		t.Errorf("the line starts at %v nm, want %v", got, want)
+	}
+	// A label record is 11 words, x and y first, relative to the chunk's origin as its vertices are.
+	recs := sheet.GetLabelColumns().GetRecords()
+	if len(recs) != 11*4 {
+		t.Fatalf("the chunk packs %d bytes of labels, want the note's one record", len(recs))
+	}
+	at := [2]int64{int64(int32(binary.LittleEndian.Uint32(recs))) + ox, int64(int32(binary.LittleEndian.Uint32(recs[4:]))) + oy}
+	if want := [2]int64{500 * mm, 600 * mm}; at != want {
+		t.Errorf("the note sits at %v nm, want %v", at, want)
 	}
 }
