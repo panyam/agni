@@ -97,6 +97,11 @@ public final class GeomBoardProto extends com.google.protobuf.GeneratedFile {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_geom_Pad_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_geom_Chamfer_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_geom_Chamfer_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_agni_v1_geom_DrillSlot_descriptor;
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -215,7 +220,7 @@ public final class GeomBoardProto extends com.google.protobuf.GeneratedFile {
       "s\022)\n\020source_triangles\030\003 \001(\005R\017sourceTrian" +
       "gles\"V\n\010MeshPart\022\034\n\tpositions\030\001 \003(\002R\tpos" +
       "itions\022\030\n\007indices\030\002 \003(\rR\007indices\022\022\n\004rgba" +
-      "\030\003 \001(\007R\004rgba\"\270\002\n\003Pad\022\026\n\006number\030\001 \001(\tR\006nu" +
+      "\030\003 \001(\007R\004rgba\"\351\002\n\003Pad\022\026\n\006number\030\001 \001(\tR\006nu" +
       "mber\022#\n\002at\030\002 \001(\0132\023.agni.v1.geom.PointR\002a" +
       "t\022!\n\014rotation_deg\030\003 \001(\001R\013rotationDeg\022\'\n\004" +
       "size\030\004 \001(\0132\023.agni.v1.geom.PointR\004size\022\024\n" +
@@ -223,45 +228,48 @@ public final class GeomBoardProto extends com.google.protobuf.GeneratedFile {
       "ers\022\024\n\005drill\030\007 \001(\003R\005drill\022\020\n\003net\030\010 \001(\tR\003" +
       "net\022\032\n\010padstack\030\t \001(\tR\010padstack\0226\n\ndrill" +
       "_slot\030\n \001(\0132\027.agni.v1.geom.DrillSlotR\tdr" +
-      "illSlot\"F\n\tDrillSlot\022\026\n\006length\030\001 \001(\003R\006le" +
-      "ngth\022!\n\014rotation_deg\030\002 \001(\001R\013rotationDeg\"" +
-      "c\n\010Padstack\022\016\n\002id\030\001 \001(\tR\002id\022\022\n\004name\030\002 \001(" +
-      "\tR\004name\0223\n\006layers\030\003 \003(\0132\033.agni.v1.geom.P" +
-      "adstackLayerR\006layers\"\263\001\n\rPadstackLayer\022\024" +
-      "\n\005layer\030\001 \001(\tR\005layer\022(\n\003pad\030\002 \001(\0132\026.agni" +
-      ".v1.geom.PadShapeR\003pad\0220\n\007thermal\030\003 \001(\0132" +
-      "\026.agni.v1.geom.PadShapeR\007thermal\0220\n\007anti" +
-      "pad\030\004 \001(\0132\026.agni.v1.geom.PadShapeR\007antip" +
-      "ad\"\245\001\n\010PadShape\022\024\n\005shape\030\001 \001(\tR\005shape\022\'\n" +
-      "\004size\030\002 \001(\0132\023.agni.v1.geom.PointR\004size\022+" +
-      "\n\006offset\030\003 \001(\0132\023.agni.v1.geom.PointR\006off" +
-      "set\022-\n\007outline\030\004 \003(\0132\023.agni.v1.geom.Poin" +
-      "tR\007outline\"\257\001\n\tNetCopper\022\020\n\003net\030\001 \001(\tR\003n" +
-      "et\0226\n\010segments\030\002 \003(\0132\032.agni.v1.geom.Trac" +
-      "kSegmentR\010segments\022%\n\004vias\030\003 \003(\0132\021.agni." +
-      "v1.geom.ViaR\004vias\0221\n\006shapes\030\004 \003(\0132\031.agni" +
-      ".v1.geom.CopperShapeR\006shapes\"\203\001\n\013CopperS" +
-      "hape\022\024\n\005layer\030\001 \001(\tR\005layer\0220\n\007outline\030\002 " +
-      "\001(\0132\026.agni.v1.geom.PolylineR\007outline\022,\n\005" +
-      "holes\030\003 \003(\0132\026.agni.v1.geom.PolylineR\005hol" +
-      "es\"\247\001\n\014TrackSegment\022!\n\001a\030\001 \001(\0132\023.agni.v1" +
-      ".geom.PointR\001a\022!\n\001b\030\002 \001(\0132\023.agni.v1.geom" +
-      ".PointR\001b\022\024\n\005width\030\003 \001(\003R\005width\022\024\n\005layer" +
-      "\030\004 \001(\tR\005layer\022%\n\003mid\030\005 \001(\0132\023.agni.v1.geo" +
-      "m.PointR\003mid\"\342\001\n\003Via\022#\n\002at\030\001 \001(\0132\023.agni." +
-      "v1.geom.PointR\002at\022\022\n\004size\030\002 \001(\003R\004size\022\024\n" +
-      "\005drill\030\003 \001(\003R\005drill\022\035\n\nlayer_from\030\004 \001(\tR" +
-      "\tlayerFrom\022\031\n\010layer_to\030\005 \001(\tR\007layerTo\022\032\n" +
-      "\010padstack\030\006 \001(\tR\010padstack\0226\n\ndrill_slot\030" +
-      "\007 \001(\0132\027.agni.v1.geom.DrillSlotR\tdrillSlo" +
-      "t\"`\n\004Zone\022\020\n\003net\030\001 \001(\tR\003net\022\024\n\005layer\030\002 \001" +
-      "(\tR\005layer\0220\n\007outline\030\003 \001(\0132\026.agni.v1.geo" +
-      "m.PolylineR\007outlineB\255\001\n\035io.github.panyam" +
-      ".agni.v1.geomB\016GeomBoardProtoP\001Z*github." +
-      "com/panyam/agni/gen/go/agni/v1/geom\242\002\003AV" +
-      "G\252\002\014Agni.V1.Geom\312\002\014Agni\\V1\\Geom\342\002\030Agni\\V" +
-      "1\\Geom\\GPBMetadata\352\002\016Agni::V1::Geomb\006pro" +
-      "to3"
+      "illSlot\022/\n\007chamfer\030\013 \001(\0132\025.agni.v1.geom." +
+      "ChamferR\007chamfer\"9\n\007Chamfer\022\024\n\005ratio\030\001 \001" +
+      "(\001R\005ratio\022\030\n\007corners\030\002 \003(\tR\007corners\"F\n\tD" +
+      "rillSlot\022\026\n\006length\030\001 \001(\003R\006length\022!\n\014rota" +
+      "tion_deg\030\002 \001(\001R\013rotationDeg\"c\n\010Padstack\022" +
+      "\016\n\002id\030\001 \001(\tR\002id\022\022\n\004name\030\002 \001(\tR\004name\0223\n\006l" +
+      "ayers\030\003 \003(\0132\033.agni.v1.geom.PadstackLayer" +
+      "R\006layers\"\263\001\n\rPadstackLayer\022\024\n\005layer\030\001 \001(" +
+      "\tR\005layer\022(\n\003pad\030\002 \001(\0132\026.agni.v1.geom.Pad" +
+      "ShapeR\003pad\0220\n\007thermal\030\003 \001(\0132\026.agni.v1.ge" +
+      "om.PadShapeR\007thermal\0220\n\007antipad\030\004 \001(\0132\026." +
+      "agni.v1.geom.PadShapeR\007antipad\"\326\001\n\010PadSh" +
+      "ape\022\024\n\005shape\030\001 \001(\tR\005shape\022\'\n\004size\030\002 \001(\0132" +
+      "\023.agni.v1.geom.PointR\004size\022+\n\006offset\030\003 \001" +
+      "(\0132\023.agni.v1.geom.PointR\006offset\022-\n\007outli" +
+      "ne\030\004 \003(\0132\023.agni.v1.geom.PointR\007outline\022/" +
+      "\n\007chamfer\030\005 \001(\0132\025.agni.v1.geom.ChamferR\007" +
+      "chamfer\"\257\001\n\tNetCopper\022\020\n\003net\030\001 \001(\tR\003net\022" +
+      "6\n\010segments\030\002 \003(\0132\032.agni.v1.geom.TrackSe" +
+      "gmentR\010segments\022%\n\004vias\030\003 \003(\0132\021.agni.v1." +
+      "geom.ViaR\004vias\0221\n\006shapes\030\004 \003(\0132\031.agni.v1" +
+      ".geom.CopperShapeR\006shapes\"\203\001\n\013CopperShap" +
+      "e\022\024\n\005layer\030\001 \001(\tR\005layer\0220\n\007outline\030\002 \001(\013" +
+      "2\026.agni.v1.geom.PolylineR\007outline\022,\n\005hol" +
+      "es\030\003 \003(\0132\026.agni.v1.geom.PolylineR\005holes\"" +
+      "\247\001\n\014TrackSegment\022!\n\001a\030\001 \001(\0132\023.agni.v1.ge" +
+      "om.PointR\001a\022!\n\001b\030\002 \001(\0132\023.agni.v1.geom.Po" +
+      "intR\001b\022\024\n\005width\030\003 \001(\003R\005width\022\024\n\005layer\030\004 " +
+      "\001(\tR\005layer\022%\n\003mid\030\005 \001(\0132\023.agni.v1.geom.P" +
+      "ointR\003mid\"\342\001\n\003Via\022#\n\002at\030\001 \001(\0132\023.agni.v1." +
+      "geom.PointR\002at\022\022\n\004size\030\002 \001(\003R\004size\022\024\n\005dr" +
+      "ill\030\003 \001(\003R\005drill\022\035\n\nlayer_from\030\004 \001(\tR\tla" +
+      "yerFrom\022\031\n\010layer_to\030\005 \001(\tR\007layerTo\022\032\n\010pa" +
+      "dstack\030\006 \001(\tR\010padstack\0226\n\ndrill_slot\030\007 \001" +
+      "(\0132\027.agni.v1.geom.DrillSlotR\tdrillSlot\"`" +
+      "\n\004Zone\022\020\n\003net\030\001 \001(\tR\003net\022\024\n\005layer\030\002 \001(\tR" +
+      "\005layer\0220\n\007outline\030\003 \001(\0132\026.agni.v1.geom.P" +
+      "olylineR\007outlineB\255\001\n\035io.github.panyam.ag" +
+      "ni.v1.geomB\016GeomBoardProtoP\001Z*github.com" +
+      "/panyam/agni/gen/go/agni/v1/geom\242\002\003AVG\252\002" +
+      "\014Agni.V1.Geom\312\002\014Agni\\V1\\Geom\342\002\030Agni\\V1\\G" +
+      "eom\\GPBMetadata\352\002\016Agni::V1::Geomb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -351,57 +359,63 @@ public final class GeomBoardProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_geom_Pad_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_Pad_descriptor,
-        new java.lang.String[] { "Number", "At", "RotationDeg", "Size", "Shape", "Layers", "Drill", "Net", "Padstack", "DrillSlot", });
-    internal_static_agni_v1_geom_DrillSlot_descriptor =
+        new java.lang.String[] { "Number", "At", "RotationDeg", "Size", "Shape", "Layers", "Drill", "Net", "Padstack", "DrillSlot", "Chamfer", });
+    internal_static_agni_v1_geom_Chamfer_descriptor =
       getDescriptor().getMessageType(14);
+    internal_static_agni_v1_geom_Chamfer_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_geom_Chamfer_descriptor,
+        new java.lang.String[] { "Ratio", "Corners", });
+    internal_static_agni_v1_geom_DrillSlot_descriptor =
+      getDescriptor().getMessageType(15);
     internal_static_agni_v1_geom_DrillSlot_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_DrillSlot_descriptor,
         new java.lang.String[] { "Length", "RotationDeg", });
     internal_static_agni_v1_geom_Padstack_descriptor =
-      getDescriptor().getMessageType(15);
+      getDescriptor().getMessageType(16);
     internal_static_agni_v1_geom_Padstack_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_Padstack_descriptor,
         new java.lang.String[] { "Id", "Name", "Layers", });
     internal_static_agni_v1_geom_PadstackLayer_descriptor =
-      getDescriptor().getMessageType(16);
+      getDescriptor().getMessageType(17);
     internal_static_agni_v1_geom_PadstackLayer_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_PadstackLayer_descriptor,
         new java.lang.String[] { "Layer", "Pad", "Thermal", "Antipad", });
     internal_static_agni_v1_geom_PadShape_descriptor =
-      getDescriptor().getMessageType(17);
+      getDescriptor().getMessageType(18);
     internal_static_agni_v1_geom_PadShape_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_PadShape_descriptor,
-        new java.lang.String[] { "Shape", "Size", "Offset", "Outline", });
+        new java.lang.String[] { "Shape", "Size", "Offset", "Outline", "Chamfer", });
     internal_static_agni_v1_geom_NetCopper_descriptor =
-      getDescriptor().getMessageType(18);
+      getDescriptor().getMessageType(19);
     internal_static_agni_v1_geom_NetCopper_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_NetCopper_descriptor,
         new java.lang.String[] { "Net", "Segments", "Vias", "Shapes", });
     internal_static_agni_v1_geom_CopperShape_descriptor =
-      getDescriptor().getMessageType(19);
+      getDescriptor().getMessageType(20);
     internal_static_agni_v1_geom_CopperShape_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_CopperShape_descriptor,
         new java.lang.String[] { "Layer", "Outline", "Holes", });
     internal_static_agni_v1_geom_TrackSegment_descriptor =
-      getDescriptor().getMessageType(20);
+      getDescriptor().getMessageType(21);
     internal_static_agni_v1_geom_TrackSegment_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_TrackSegment_descriptor,
         new java.lang.String[] { "A", "B", "Width", "Layer", "Mid", });
     internal_static_agni_v1_geom_Via_descriptor =
-      getDescriptor().getMessageType(21);
+      getDescriptor().getMessageType(22);
     internal_static_agni_v1_geom_Via_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_Via_descriptor,
         new java.lang.String[] { "At", "Size", "Drill", "LayerFrom", "LayerTo", "Padstack", "DrillSlot", });
     internal_static_agni_v1_geom_Zone_descriptor =
-      getDescriptor().getMessageType(22);
+      getDescriptor().getMessageType(23);
     internal_static_agni_v1_geom_Zone_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_Zone_descriptor,

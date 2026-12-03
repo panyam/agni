@@ -12,7 +12,7 @@ public interface SubjectOrBuilder extends
 
   /**
    * <pre>
-   * "net" | "component" | "pin" | "bus"
+   * "net" | "component" | "pin" | "bus" | "design" | "part"
    * </pre>
    *
    * <code>string kind = 1 [json_name = "kind"];</code>
@@ -21,7 +21,7 @@ public interface SubjectOrBuilder extends
   java.lang.String getKind();
   /**
    * <pre>
-   * "net" | "component" | "pin" | "bus"
+   * "net" | "component" | "pin" | "bus" | "design" | "part"
    * </pre>
    *
    * <code>string kind = 1 [json_name = "kind"];</code>
@@ -32,7 +32,8 @@ public interface SubjectOrBuilder extends
 
   /**
    * <pre>
-   * net name (kind=net) or ref_des (kind=component | pin)
+   * ref is the net name (kind=net), the ref_des (kind=component | pin), the design's name
+   * (kind=design) or the MPN (kind=part).
    * </pre>
    *
    * <code>string ref = 2 [json_name = "ref"];</code>
@@ -41,7 +42,8 @@ public interface SubjectOrBuilder extends
   java.lang.String getRef();
   /**
    * <pre>
-   * net name (kind=net) or ref_des (kind=component | pin)
+   * ref is the net name (kind=net), the ref_des (kind=component | pin), the design's name
+   * (kind=design) or the MPN (kind=part).
    * </pre>
    *
    * <code>string ref = 2 [json_name = "ref"];</code>

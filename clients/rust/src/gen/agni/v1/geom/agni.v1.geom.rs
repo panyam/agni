@@ -1093,6 +1093,24 @@ pub struct Pad {
     /// turns with the pad. Unset means the hole is round.
     #[prost(message, optional, tag="10")]
     pub drill_slot: ::core::option::Option<DrillSlot>,
+    /// chamfer cuts some of the pad's corners (agni 2095). Unset means no corner is cut. shape keeps
+    /// the source word, so a KiCad pad stays "roundrect" and an ODB++ one "chamfered_rect".
+    #[prost(message, optional, tag="11")]
+    pub chamfer: ::core::option::Option<Chamfer>,
+}
+/// Chamfer cuts corners off a rectangular shape at 45 degrees (agni 2095). ratio sizes each cut as a
+/// fraction of the shape's smaller side, as KiCad's chamfer_ratio does. A cut runs
+/// ratio * min(width, height) along each side from its corner, and ratio is at most 0.5. corners
+/// names the cut corners in the shape's own frame, before its rotation and with +y up. The names are
+/// "top_left", "top_right", "bottom_left" and "bottom_right", in that order. A corner the list leaves
+/// out keeps the shape word's corner, rounded for "roundrect" and square otherwise. A consumer
+/// draws the outline through geomath.ChamferOutline and places it as a padstack land's outline.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Chamfer {
+    #[prost(double, tag="1")]
+    pub ratio: f64,
+    #[prost(string, repeated, tag="2")]
+    pub corners: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// DrillSlot is a hole milled as a slot, a stadium rather than a circle (agni 2068). The owner's
 /// drill field keeps the slot's width, its narrow side, so a consumer that reads drill alone sees the
@@ -1155,6 +1173,9 @@ pub struct PadShape {
     pub offset: ::core::option::Option<Point>,
     #[prost(message, repeated, tag="4")]
     pub outline: ::prost::alloc::vec::Vec<Point>,
+    /// chamfer cuts some of the shape's corners, as Pad.chamfer does (agni 2095).
+    #[prost(message, optional, tag="5")]
+    pub chamfer: ::core::option::Option<Chamfer>,
 }
 /// NetCopper is the copper of one net, with its track segments, vias and filled shapes. They are
 /// grouped so a consumer joins per-net geometry by name. WireGeometry uses the same key on the

@@ -172,9 +172,11 @@ func (Outcome) EnumDescriptor() ([]byte, []int) {
 // kind "net" -> nets, "component" -> components, "pin" -> pins (ref + pin).
 type Subject struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Kind  string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"` // "net" | "component" | "pin" | "bus"
-	Ref   string                 `protobuf:"bytes,2,opt,name=ref,proto3" json:"ref,omitempty"`   // net name (kind=net) or ref_des (kind=component | pin)
-	Pin   string                 `protobuf:"bytes,3,opt,name=pin,proto3" json:"pin,omitempty"`   // pin designator, set only when kind=pin
+	Kind  string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"` // "net" | "component" | "pin" | "bus" | "design" | "part"
+	// ref is the net name (kind=net), the ref_des (kind=component | pin), the design's name
+	// (kind=design) or the MPN (kind=part).
+	Ref string `protobuf:"bytes,2,opt,name=ref,proto3" json:"ref,omitempty"`
+	Pin string `protobuf:"bytes,3,opt,name=pin,proto3" json:"pin,omitempty"` // pin designator, set only when kind=pin
 	// net_id is the deterministic per-instance net identity (ir.Net.id) for a net subject, so a
 	// client can highlight/locate ONE of two nets that share a name (the duplicate-net-name case).
 	// Empty for a component/pin subject or a pinless net; the client then joins by ref (the name).
