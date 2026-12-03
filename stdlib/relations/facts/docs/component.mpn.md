@@ -30,6 +30,8 @@ the same string.
 `componentMPNFacts` in `stdlib/relations/facts.go` walks `Model.Components()` and emits a row for each
 component where `Model.ComponentMPN(ref)` is non-empty. `ComponentMPN` returns the `BomLine`
 part number when a BOM covers the ref-des, else the component's `mpn` field, else "".
+A row cites where its part number came from. A number the BOM supplied cites its line, such as
+`bom.csv:4`, and any other cites the component in the design file (agni issue 2106).
 It never parses the free-text Value field, so the identity is only ever what the design
 declared. The shared ingestion pass `classify.StampMPN` fills that field. It reads the
 component's part-number attributes first, then its part type, so this one relation reads uniformly

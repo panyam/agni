@@ -1445,3 +1445,23 @@ func TestBoardCopperAndZones(t *testing.T) {
 		t.Errorf("board.zone = %q, want %q (one row per net and layer)", got, want)
 	}
 }
+
+// component.mpn cites the BOM line that supplied a part's number, and the design file for a part the
+// BOM does not number (agni issue 2106). Here C1's symbol says CAP-A and its BOM line orders CAP-B.
+func TestComponentMPNCitesTheBomLineThatSuppliedIt(t *testing.T) {
+	d := capDesign("+5V", "CAP-A")
+	d.Components = append(d.Components, &ir.Component{RefDes: "C2", Mpn: "CAP-C", Sections: d.Components[0].Sections, Prov: &ir.Provenance{SourceFile: "board.edn"}})
+	d.Bom = []*ir.BomLine{
+		{RefDes: []string{"C1"}, Mpn: "CAP-OLD", Prov: &ir.Provenance{SourceFile: "bom.csv", Span: &ir.Span{Line: 2}}},
+		{RefDes: []string{"C1"}, Mpn: "CAP-B", Prov: &ir.Provenance{SourceFile: "bom.csv", Span: &ir.Span{Line: 4}}},
+		{RefDes: []string{"C2"}, Prov: &ir.Provenance{SourceFile: "bom.csv", Span: &ir.Span{Line: 5}}},
+	}
+	got := map[string]string{}
+	for _, r := range factsByRelation(Facts(check.NewModel(d)))[RelComponentMPN] {
+		got[r.Subject+" "+r.Value] = strings.Join(r.Cites, ",")
+	}
+	want := map[string]string{"C1 CAP-B": "bom.csv:4", "C2 CAP-C": "board.edn"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("component.mpn cites %v, want %v", got, want)
+	}
+}

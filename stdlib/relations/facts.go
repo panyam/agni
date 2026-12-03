@@ -382,12 +382,32 @@ func netSignalLevelFacts(m check.Model) []facts.Row {
 	return out
 }
 
+// componentMPNFacts emits component.mpn(ref, mpn). A row cites the BOM line that supplied the part
+// number, as `bom.csv:4`, when a BOM line orders the part under that number (agni issue 2106).
+// Otherwise it cites the component in the design file. The last BOM line naming a designator wins,
+// as it does in Model.ComponentMPN.
 func componentMPNFacts(m check.Model) []facts.Row {
+	fromBom := map[string]string{}
+	bomMPN := map[string]string{}
+	for i, l := range m.BomLines() {
+		if l.GetMpn() == "" {
+			continue
+		}
+		for _, ref := range l.GetRefDes() {
+			fromBom[ref], bomMPN[ref] = BomLineID(l, i), l.GetMpn()
+		}
+	}
 	var out []facts.Row
 	for _, c := range m.Components() {
-		if mpn := m.ComponentMPN(c.RefDes); mpn != "" {
-			out = append(out, facts.Row{Relation: RelComponentMPN, Subject: c.RefDes, Value: mpn, Cites: cite(irCite(c.Prov))})
+		mpn := m.ComponentMPN(c.RefDes)
+		if mpn == "" {
+			continue
 		}
+		where := irCite(c.Prov)
+		if bomMPN[c.RefDes] == mpn {
+			where = fromBom[c.RefDes]
+		}
+		out = append(out, facts.Row{Relation: RelComponentMPN, Subject: c.RefDes, Value: mpn, Cites: cite(where)})
 	}
 	return out
 }
