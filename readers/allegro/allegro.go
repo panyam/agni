@@ -19,7 +19,9 @@
 // thickness and material and each dielectric's constant (agni 1601, stackup.go), placements with
 // heights from their place-bound outlines (agni 1643, heights.go), that outline as the part's
 // assembly outline (agni 1668), footprint-local pads sized from the first copper layer of their
-// padstack, each padstack's pad, thermal relief and antipad on every copper layer (agni 1356), ETCH
+// padstack, a slotted hole's width, length and axis from its padstack's slot sides (agni 2084, held
+// to the BeagleBone AI's extract for slots along y, and to a synthetic padstack alone along x), each
+// padstack's pad, thermal relief and antipad on every copper layer (agni 1356), ETCH
 // tracks with their arcs kept as arcs, vias with their span, ETCH shapes as copper shapes with
 // their voids as holes (agni 1357), zone boundary outlines with their nets, the board outline, and
 // silkscreen and assembly graphics and text. Each named physical constraint set (0x1D) is a net
