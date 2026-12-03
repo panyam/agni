@@ -80,7 +80,13 @@ class ResizeObserverStub {
 const REPLIES: Record<string, unknown> = {
   ListMounts: { mounts: [{ name: "m" }] },
   ListDir: { entries: [] },
-  GetSummary: { layout: "grid", sheets: [{ id: "s1", name: "Top" }], availableLayouts: ["grid"], nativeAvailable: false },
+  GetSummary: {
+    layout: "grid",
+    sheets: [{ id: "s1", name: "Top" }],
+    availableLayouts: ["grid"],
+    nativeAvailable: false,
+    backAnnotatedNote: "b.edn back-annotates 1 placement(s) under a designator its page does not draw, and they are read by the back-annotated one (R4 is R1001).",
+  },
   GetSheet: { content: { case: "svg", value: "<svg/>" } },
   GetSheetSvg: { svg: "<svg/>" },
   ResolveDesign: {
@@ -188,6 +194,15 @@ async function ensureQueryRow(): Promise<HTMLButtonElement> {
     return b!;
   }, 5000);
 }
+
+// The server's back-annotation sentence reaches its strip as sent (agni issue 154).
+describe("the back-annotation strip", () => {
+  it("shows the summary's sentence", () => {
+    const strip = document.getElementById("back-annotated-note");
+    expect(strip?.textContent).toBe((REPLIES.GetSummary as { backAnnotatedNote: string }).backAnnotatedNote);
+    expect(strip?.classList.contains("on")).toBe(true);
+  });
+});
 
 describe("the composition root boots", () => {
   it("raises nothing on the way up", () => {

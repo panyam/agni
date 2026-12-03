@@ -275,6 +275,11 @@ message GetSummaryResponse {
   // 1406). report.FlattenReadsMore decides it, so the viewer offers its "Read every block" button
   // only where the button can help.
   bool flatten_reads_more = 15;
+  // back_annotated_note is a sentence naming the parts the drawing shows under a designator that
+  // back-annotation replaced (geom.SchematicGeometry.back_annotated, agni issue 154). It is "" when
+  // nothing was replaced. report.BackAnnotatedNote builds it, as for the CLI's stderr note, so the
+  // viewer's strip shows it as sent.
+  string back_annotated_note = 16;
 }
 
 message GetSheetRequest {

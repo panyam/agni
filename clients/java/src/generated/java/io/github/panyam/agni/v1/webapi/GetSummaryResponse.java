@@ -39,6 +39,7 @@ private static final long serialVersionUID = 0L;
     unexpandedHierarchy_ = java.util.Collections.emptyList();
     hierarchyNote_ = "";
     drawingNote_ = "";
+    backAnnotatedNote_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -792,6 +793,59 @@ private static final long serialVersionUID = 0L;
     return flattenReadsMore_;
   }
 
+  public static final int BACK_ANNOTATED_NOTE_FIELD_NUMBER = 16;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object backAnnotatedNote_ = "";
+  /**
+   * <pre>
+   * back_annotated_note is a sentence naming the parts the drawing shows under a designator that
+   * back-annotation replaced (geom.SchematicGeometry.back_annotated, agni issue 154). It is "" when
+   * nothing was replaced. report.BackAnnotatedNote builds it, as for the CLI's stderr note, so the
+   * viewer's strip shows it as sent.
+   * </pre>
+   *
+   * <code>string back_annotated_note = 16 [json_name = "backAnnotatedNote"];</code>
+   * @return The backAnnotatedNote.
+   */
+  @java.lang.Override
+  public java.lang.String getBackAnnotatedNote() {
+    java.lang.Object ref = backAnnotatedNote_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      backAnnotatedNote_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * back_annotated_note is a sentence naming the parts the drawing shows under a designator that
+   * back-annotation replaced (geom.SchematicGeometry.back_annotated, agni issue 154). It is "" when
+   * nothing was replaced. report.BackAnnotatedNote builds it, as for the CLI's stderr note, so the
+   * viewer's strip shows it as sent.
+   * </pre>
+   *
+   * <code>string back_annotated_note = 16 [json_name = "backAnnotatedNote"];</code>
+   * @return The bytes for backAnnotatedNote.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getBackAnnotatedNoteBytes() {
+    java.lang.Object ref = backAnnotatedNote_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      backAnnotatedNote_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -850,6 +904,9 @@ private static final long serialVersionUID = 0L;
     }
     if (flattenReadsMore_ != false) {
       output.writeBool(15, flattenReadsMore_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(backAnnotatedNote_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 16, backAnnotatedNote_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -928,6 +985,9 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(15, flattenReadsMore_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(backAnnotatedNote_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(16, backAnnotatedNote_);
+    }
     return size;
   }
   @java.lang.Override
@@ -985,6 +1045,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getDrawingNote())) return false;
     if (getFlattenReadsMore()
         != other.getFlattenReadsMore()) return false;
+    if (!getBackAnnotatedNote()
+        .equals(other.getBackAnnotatedNote())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -1038,6 +1100,8 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + FLATTEN_READS_MORE_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getFlattenReadsMore());
+    hash = (37 * hash) + BACK_ANNOTATED_NOTE_FIELD_NUMBER;
+    hash = (53 * hash) + getBackAnnotatedNote().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -1216,6 +1280,7 @@ private static final long serialVersionUID = 0L;
       hierarchyNote_ = "";
       drawingNote_ = "";
       flattenReadsMore_ = false;
+      backAnnotatedNote_ = "";
       return this;
     }
 
@@ -1320,6 +1385,9 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00004000) != 0)) {
         result.flattenReadsMore_ = flattenReadsMore_;
+      }
+      if (((from_bitField0_ & 0x00008000) != 0)) {
+        result.backAnnotatedNote_ = backAnnotatedNote_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -1469,6 +1537,11 @@ private static final long serialVersionUID = 0L;
       if (other.getFlattenReadsMore() != false) {
         setFlattenReadsMore(other.getFlattenReadsMore());
       }
+      if (!other.getBackAnnotatedNote().isEmpty()) {
+        backAnnotatedNote_ = other.backAnnotatedNote_;
+        bitField0_ |= 0x00008000;
+        onChanged();
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -1594,6 +1667,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00004000;
               break;
             } // case 120
+            case 130: {
+              backAnnotatedNote_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00008000;
+              break;
+            } // case 130
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -3913,6 +3991,113 @@ private static final long serialVersionUID = 0L;
     public Builder clearFlattenReadsMore() {
       bitField0_ = (bitField0_ & ~0x00004000);
       flattenReadsMore_ = false;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object backAnnotatedNote_ = "";
+    /**
+     * <pre>
+     * back_annotated_note is a sentence naming the parts the drawing shows under a designator that
+     * back-annotation replaced (geom.SchematicGeometry.back_annotated, agni issue 154). It is "" when
+     * nothing was replaced. report.BackAnnotatedNote builds it, as for the CLI's stderr note, so the
+     * viewer's strip shows it as sent.
+     * </pre>
+     *
+     * <code>string back_annotated_note = 16 [json_name = "backAnnotatedNote"];</code>
+     * @return The backAnnotatedNote.
+     */
+    public java.lang.String getBackAnnotatedNote() {
+      java.lang.Object ref = backAnnotatedNote_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        backAnnotatedNote_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * back_annotated_note is a sentence naming the parts the drawing shows under a designator that
+     * back-annotation replaced (geom.SchematicGeometry.back_annotated, agni issue 154). It is "" when
+     * nothing was replaced. report.BackAnnotatedNote builds it, as for the CLI's stderr note, so the
+     * viewer's strip shows it as sent.
+     * </pre>
+     *
+     * <code>string back_annotated_note = 16 [json_name = "backAnnotatedNote"];</code>
+     * @return The bytes for backAnnotatedNote.
+     */
+    public com.google.protobuf.ByteString
+        getBackAnnotatedNoteBytes() {
+      java.lang.Object ref = backAnnotatedNote_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        backAnnotatedNote_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * back_annotated_note is a sentence naming the parts the drawing shows under a designator that
+     * back-annotation replaced (geom.SchematicGeometry.back_annotated, agni issue 154). It is "" when
+     * nothing was replaced. report.BackAnnotatedNote builds it, as for the CLI's stderr note, so the
+     * viewer's strip shows it as sent.
+     * </pre>
+     *
+     * <code>string back_annotated_note = 16 [json_name = "backAnnotatedNote"];</code>
+     * @param value The backAnnotatedNote to set.
+     * @return This builder for chaining.
+     */
+    public Builder setBackAnnotatedNote(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      backAnnotatedNote_ = value;
+      bitField0_ |= 0x00008000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * back_annotated_note is a sentence naming the parts the drawing shows under a designator that
+     * back-annotation replaced (geom.SchematicGeometry.back_annotated, agni issue 154). It is "" when
+     * nothing was replaced. report.BackAnnotatedNote builds it, as for the CLI's stderr note, so the
+     * viewer's strip shows it as sent.
+     * </pre>
+     *
+     * <code>string back_annotated_note = 16 [json_name = "backAnnotatedNote"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearBackAnnotatedNote() {
+      backAnnotatedNote_ = getDefaultInstance().getBackAnnotatedNote();
+      bitField0_ = (bitField0_ & ~0x00008000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * back_annotated_note is a sentence naming the parts the drawing shows under a designator that
+     * back-annotation replaced (geom.SchematicGeometry.back_annotated, agni issue 154). It is "" when
+     * nothing was replaced. report.BackAnnotatedNote builds it, as for the CLI's stderr note, so the
+     * viewer's strip shows it as sent.
+     * </pre>
+     *
+     * <code>string back_annotated_note = 16 [json_name = "backAnnotatedNote"];</code>
+     * @param value The bytes for backAnnotatedNote to set.
+     * @return This builder for chaining.
+     */
+    public Builder setBackAnnotatedNoteBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      backAnnotatedNote_ = value;
+      bitField0_ |= 0x00008000;
       onChanged();
       return this;
     }

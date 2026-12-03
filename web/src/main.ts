@@ -188,6 +188,9 @@ class AppRoot extends BaseComponent {
     // The canvas keeps the board when the board does not place a part picked in a sheet view (agni
     // issue 1481), and this strip says so until the next selection or sheet.
     const setBoardAbsentNote = drawingStrip(document.getElementById("board-absent-note"));
+    // The design's back-annotation replaced some drawn designators, and this strip names them in the
+    // CLI's wording (agni issue 154).
+    const setBackAnnotatedNote = drawingStrip(document.getElementById("back-annotated-note"));
     const readoutEl = document.getElementById("readout");
     // Clicking the drawing selects what is under the cursor and asks the query engine about it. The
     // wiring is deferred to the end of this method because it needs the query panel, which is built
@@ -1317,6 +1320,7 @@ class AppRoot extends BaseComponent {
         undrawnNote: setUndrawnNote,
         staleLinkNote: setStaleLinkNote,
         hierarchyNote: setHierarchyNote,
+        backAnnotatedNote: setBackAnnotatedNote,
         drawingNote: (note) => {
           setDrawingNote(note);
           setBoardAbsentNote(null);
