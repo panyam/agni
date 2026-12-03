@@ -3,6 +3,8 @@ package geda
 import (
 	"bytes"
 	"math"
+	"sort"
+	"strconv"
 	"strings"
 
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
@@ -115,7 +117,33 @@ func resolveSlots(placements []symread.Placement, slots []string, open SymbolOpe
 		if pins, ok := t[slot]; ok {
 			placements[i].SlotPins = pins
 		}
+		placements[i].PackageSlots = inSlotOrder(t)
 	}
+}
+
+// inSlotOrder lists a slot table's pin lists by slot number, so a part type lists gate 1's pins
+// first. A slot that is not a number sorts after the numbered ones, by name.
+func inSlotOrder(t map[string][]string) [][]string {
+	keys := make([]string, 0, len(t))
+	for k := range t {
+		keys = append(keys, k)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		a, errA := strconv.Atoi(keys[i])
+		b, errB := strconv.Atoi(keys[j])
+		switch {
+		case errA == nil && errB == nil:
+			return a < b
+		case errA == nil || errB == nil:
+			return errA == nil
+		}
+		return keys[i] < keys[j]
+	})
+	out := make([][]string, len(keys))
+	for i, k := range keys {
+		out[i] = t[k]
+	}
+	return out
 }
 
 // resolveAnchors places each power/ground tap by resolving its symbol pin, transforming it to
