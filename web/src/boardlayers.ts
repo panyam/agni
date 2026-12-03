@@ -28,9 +28,9 @@ export function presetHidden(rows: BoardLayerRow[], preset: LayerPreset): Set<st
 }
 
 // defaultHidden is the set of rows a board opens with hidden, before a reader has chosen any: the
-// rows the server marks hidden_by_default (agni issue 2016). Today those are the fab rows, whose
-// text covers the copper on a dense board (agni 1486). A reader turns them on in the layer list or
-// with the "all" preset.
+// rows the server marks hidden_by_default (agni issue 2016). Those are the fab rows, whose text
+// covers the copper on a dense board (agni 1486), and the assembly, drill drawing and document rows
+// (agni issue 2079). A reader turns them on in the layer list or with the "all" preset.
 export function defaultHidden(rows: BoardLayerRow[]): Set<string> {
   return new Set(rows.filter((r) => r.hiddenByDefault).map((r) => r.name));
 }
@@ -107,7 +107,8 @@ export function storageLayers(storage: () => Storage): LayerStore {
     },
     save: (mount, path, hidden) => {
       try {
-        // An empty list is stored too, since a board with no choice opens with its fab rows hidden.
+        // An empty list is stored too, since a board with no choice opens with its fab and
+        // documentation rows hidden.
         storage().setItem(layersKey(mount, path), JSON.stringify(hidden));
       } catch {
         // the choice still holds on this page

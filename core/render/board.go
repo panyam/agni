@@ -9,6 +9,7 @@ import (
 
 	"github.com/panyam/agni/core/svg"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	"github.com/panyam/agni/internal/boardlayer"
 	geomath "github.com/panyam/agni/internal/geomath"
 	"google.golang.org/protobuf/proto"
 )
@@ -251,21 +252,26 @@ func boardTextTransform(rot float64, mirror bool, x, y float64) string {
 // all. Without the added designators those parts would go unlabelled, while the same board read
 // from its .kicad_pcb is labelled (agni issue 1263). A board whose silkscreen draws its
 // designators gets none added, as in the Altium case. A text of several lines comes back as one
-// text per line (boardTextLines).
+// text per line (boardTextLines). A documentation layer's text, such as a note or a drill legend,
+// says nothing about the parts, so a board whose only text is that still gets its designators
+// added after it (agni issue 2079).
 func boardLabels(b *geom.BoardGeometry) []*geom.BoardText {
-	if len(b.GetTexts()) > 0 {
-		var out []*geom.BoardText
-		for _, t := range b.GetTexts() {
-			out = append(out, boardTextLines(t)...)
+	var out []*geom.BoardText
+	own := false
+	for _, t := range b.GetTexts() {
+		out = append(out, boardTextLines(t)...)
+		if boardlayer.DocKind(t.GetLayer()) == "" {
+			own = true
 		}
+	}
+	if own {
 		return out
 	}
 	for _, gr := range b.GetGraphics() {
 		if strings.HasSuffix(gr.GetLayer(), ".SilkS") {
-			return nil
+			return out
 		}
 	}
-	var out []*geom.BoardText
 	for _, pl := range b.GetPlacements() {
 		if pl.GetRefDes() == "" || pl.GetAt() == nil {
 			continue
@@ -354,7 +360,8 @@ func boardArtColor(s Style, layer string) string {
 	return s.SilkFront
 }
 
-// layerColor is the colour of a silkscreen, fab or courtyard layer, by its kind and its side. A
+// layerColor is the colour of a silkscreen, fab or courtyard layer, by its kind and its side. An
+// assembly layer takes the fab colours, since an assembly drawing is what KiCad's fab layer draws. A
 // layer of another kind answers "". Every reader names its layers in KiCad's vocabulary, so an
 // ODB++, Allegro or IPC-2581 board colours its layers the same way.
 func layerColor(s Style, layer string) string {
@@ -368,7 +375,7 @@ func layerColor(s Style, layer string) string {
 	switch artKind(layer) {
 	case "silk":
 		return pick(s.SilkFront, s.SilkBack)
-	case "fab":
+	case "fab", boardlayer.KindAssembly:
 		return pick(s.FabFront, s.FabBack)
 	case "courtyard":
 		return pick(s.CourtyardFront, s.CourtyardBack)
@@ -430,7 +437,9 @@ func nearOutline(b *geom.BoardGeometry) func(*geom.Point) bool {
 
 // frameBoard maps board nanometers into the shared pixel space, bounding over the outline,
 // copper, pads (world positions), zones, texts and graphics. It returns a sheetFrame, as SheetSVG
-// does, so highlight overlays composite exactly.
+// does, so highlight overlays composite exactly. A documentation layer's graphics and text are left
+// out of the bounds (agni issue 2079). A drawing sheet or a dimension can sit well off the board,
+// and framing on a row that opens hidden would shrink the board.
 func frameBoard(b *geom.BoardGeometry) sheetFrame {
 	var bounds geomath.Bounds
 	for _, p := range b.GetOutline().GetPaths() {
@@ -462,11 +471,14 @@ func frameBoard(b *geom.BoardGeometry) sheetFrame {
 	}
 	near := nearOutline(b)
 	for _, t := range b.GetTexts() {
-		if near(t.GetAt()) {
+		if near(t.GetAt()) && boardlayer.DocKind(t.GetLayer()) == "" {
 			bounds.Add(t.GetAt())
 		}
 	}
 	for _, gr := range b.GetGraphics() {
+		if boardlayer.DocKind(gr.GetLayer()) != "" {
+			continue
+		}
 		for _, p := range gr.GetShape().GetPoints() {
 			bounds.Add(p)
 		}

@@ -114,6 +114,61 @@ func artLayer(class, sub byte) string {
 	return ""
 }
 
+// classNames names the classes a documentation layer can be drawn in, as Allegro names them.
+var classNames = map[byte]string{classBoardGeom: "BOARD GEOMETRY", classDrawing: "DRAWING FORMAT", classMfg: "MANUFACTURING"}
+
+// fixedDocSubclasses names the fixed subclasses that draw a documentation layer, by class. Each was
+// read off the BeagleBone AI against the extract Allegro wrote from it, which names every drawing's
+// class and subclass (agni issue 2079). Another fixed subclass, such as a placement grid, is left
+// out.
+var fixedDocSubclasses = map[[2]byte]string{
+	{classBoardGeom, 0xF9}:        "DIMENSION",
+	{classBoardGeom, 0xFB}:        "ASSEMBLY_NOTES",
+	{classDrawing, subFmtOutline}: "OUTLINE",
+}
+
+// docLayer names the documentation layer a (class, subclass) draws on, or "" for one that is no
+// documentation layer (agni issue 2079). The board geometry, drawing format and manufacturing
+// classes hold the documentation. That is the dimensions, the assembly notes, the drawing sheet's
+// outline, and each subclass a designer added, such as a drill legend (NCLEGEND-1-12) or an assembly
+// drawing (ASSEMBLY_TOP). The layer is named "<CLASS>/<SUBCLASS>" through boardlayer.DocName, with
+// the kind and the side the subclass's name gives.
+func (b *boardBuilder) docLayer(class, sub byte) string {
+	cn, ok := classNames[class]
+	if !ok {
+		return ""
+	}
+	name := fixedDocSubclasses[[2]byte{class, sub}]
+	if names := b.subclassNames(class); name == "" && int(sub) < len(names) {
+		name = names[sub]
+	}
+	if name == "" {
+		return ""
+	}
+	return boardlayer.DocName(boardlayer.DocKindOf(name), boardlayer.DocSide(name), cn+"/"+name)
+}
+
+// subclassNames lists the subclasses a designer added to a class, from the class's layer list in the
+// header's layer map. A user subclass's code is its index in the list.
+func (b *boardBuilder) subclassNames(class byte) []string {
+	if names, ok := b.subNames[class]; ok {
+		return names
+	}
+	p := b.p
+	var names []string
+	if off, ok := p.at(le32(p.b, hdrLayerMap+8*int(class)+4), tagLayerList); ok {
+		n := int(le16(p.b, off+2))
+		for i := 0; i < n && off+4+12*i+4 <= len(p.b); i++ {
+			names = append(names, p.str(le32(p.b, off+4+12*i)))
+		}
+	}
+	if b.subNames == nil {
+		b.subNames = map[byte][]string{}
+	}
+	b.subNames[class] = names
+	return names
+}
+
 func (p *board) toBoard(src string) (*geom.BoardGeometry, error) {
 	layers := p.copperLayers()
 	if len(layers) == 0 {
@@ -134,6 +189,7 @@ func (p *board) toBoard(src string) (*geom.BoardGeometry, error) {
 	b.copper()
 	b.zones()
 	b.boardArt()
+	b.docArt()
 	return g, nil
 }
 
@@ -145,6 +201,8 @@ type boardBuilder struct {
 	// stacks holds the id of each padstack entry written, by its 0x1C and side, so a padstack
 	// shared by many pads is written once per side.
 	stacks map[stackKey]string
+	// subNames caches each class's user subclass names (subclassNames).
+	subNames map[byte][]string
 }
 
 type stackKey struct {
@@ -754,7 +812,7 @@ func (b *boardBuilder) footprintArt(pl placed) {
 	})
 }
 
-// boardArt emits board-level silkscreen graphics and text.
+// boardArt emits board-level silkscreen, assembly and documentation graphics and text.
 func (b *boardBuilder) boardArt() {
 	p := b.p
 	p.list(listGraphics, func(off int) {
@@ -769,9 +827,64 @@ func (b *boardBuilder) boardArt() {
 	})
 }
 
-func (b *boardBuilder) graphic(off int, ref string) {
+// docArt emits the documentation layers' graphics and text (agni issue 2079), from the board's own
+// lists and from every placed symbol. A drill legend's text sits in a group, which boardArt leaves
+// out of silkscreen text, so the text list is read whole here. A drawing format, a dimension or a
+// logo is a symbol with no designator, which placements leaves out, so every footprint instance is
+// walked. A block reached twice is drawn once. On the BeagleBone AI every documentation subclass then
+// draws as many segments and texts as the extract Allegro wrote lists for it.
+func (b *boardBuilder) docArt() {
 	p := b.p
-	layer := artLayer(p.b[off+2], p.b[off+3])
+	done := map[int]bool{}
+	visit := func(off int, ref string) {
+		if done[off] || artLayer(p.b[off+2], p.b[off+3]) != "" {
+			return
+		}
+		layer := b.docLayer(p.b[off+2], p.b[off+3])
+		if layer == "" {
+			return
+		}
+		done[off] = true
+		switch p.b[off] {
+		case tagGraphic:
+			b.graphicOn(off, ref, layer)
+		case tagText:
+			b.textOn(off, ref, layer)
+		}
+	}
+	p.list(listGraphics, func(off int) { visit(off, "") })
+	p.list(listText, func(off int) { visit(off, "") })
+	p.list(listFootDefs, func(def int) {
+		p.chain(p.u32(def, 36), p.u32(def, 4), next8, func(inst int) {
+			if p.b[inst] != tagFootInst {
+				return
+			}
+			ref := ""
+			if comp, ok := p.at(p.u32(inst, p.l.fiInstRef), tagCompInst); ok {
+				ref = p.str(p.u32(comp, p.l.compRef))
+			}
+			key := p.u32(inst, 4)
+			p.chain(p.u32(inst, p.l.fiGraphics), key, next8, func(off int) {
+				if p.b[off] == tagGraphic {
+					visit(off, ref)
+				}
+			})
+			p.chain(p.u32(inst, p.l.fiText), key, next8, func(off int) {
+				if p.b[off] == tagText {
+					visit(off, ref)
+				}
+			})
+		})
+	})
+}
+
+func (b *boardBuilder) graphic(off int, ref string) {
+	b.graphicOn(off, ref, artLayer(b.p.b[off+2], b.p.b[off+3]))
+}
+
+// graphicOn emits a graphic block's segments on layer, and nothing for an empty layer.
+func (b *boardBuilder) graphicOn(off int, ref, layer string) {
+	p := b.p
 	if layer == "" {
 		return
 	}
@@ -784,9 +897,13 @@ func (b *boardBuilder) graphic(off int, ref string) {
 }
 
 func (b *boardBuilder) text(off int, ref string) {
+	b.textOn(off, ref, artLayer(b.p.b[off+2], b.p.b[off+3]))
+}
+
+// textOn emits a text block on layer, and nothing for an empty layer.
+func (b *boardBuilder) textOn(off int, ref, layer string) {
 	p := b.p
 	class := p.b[off+2]
-	layer := artLayer(class, p.b[off+3])
 	if layer == "" {
 		return
 	}

@@ -55,6 +55,16 @@ itself](../front-end-rules/#measuring-on-a-board) gives the maps.
 `name` such as `F.Cu` or `In1.Cu`, and a `kind`, the source's own word, such as `signal`, `power` or
 `user`. The table holds the layers a board draws on. Every element names its layer by `name`.
 
+A drawing layer's name says what it draws, in KiCad's vocabulary. `F.SilkS` and `B.SilkS` are the
+silkscreen, `.Fab` the fab drawing and `.CrtYd` the courtyard. A reader that keeps another tool's
+documentation layer names it by `boardlayer.DocName` (agni issue 2079). The name keeps the source's
+own layer name, starts `F.` or `B.` when the layer has a side, and ends with its kind's suffix.
+`.Assy` is an assembly drawing, `.DrillDwg` a drill drawing or legend, and `.Doc` any other
+document, such as dimensions, notes or a drawing sheet. So an ODB++ layer `ASSY_TOP` is
+`F.ASSY_TOP.Assy`, and Allegro's drill legend is `MANUFACTURING/NCLEGEND-1-12.DrillDwg`. Each such
+layer is a layer row of kind `assembly`, `drill-drawing` or `document`, and a viewer opens it hidden.
+KiCad's own user layers, such as `Dwgs.User`, keep their KiCad names and draw as `graphic` rows.
+
 `stackup` is the physical stack from the top of the board to the bottom, dielectrics included. Each
 `StackLayer` has a `kind` of copper, dielectric, mask, paste, silk or other, so a GUI tells copper
 from dielectric in every format. `layer` names the `BoardLayer` the row is, and is empty for a
