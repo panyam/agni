@@ -413,8 +413,13 @@ type GetSummaryResponse struct {
 	// 1406). report.FlattenReadsMore decides it, so the viewer offers its "Read every block" button
 	// only where the button can help.
 	FlattenReadsMore bool `protobuf:"varint,15,opt,name=flatten_reads_more,json=flattenReadsMore,proto3" json:"flatten_reads_more,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// back_annotated_note is a sentence naming the parts the drawing shows under a designator that
+	// back-annotation replaced (geom.SchematicGeometry.back_annotated, agni issue 154). It is "" when
+	// nothing was replaced. report.BackAnnotatedNote builds it, as for the CLI's stderr note, so the
+	// viewer's strip shows it as sent.
+	BackAnnotatedNote string `protobuf:"bytes,16,opt,name=back_annotated_note,json=backAnnotatedNote,proto3" json:"back_annotated_note,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *GetSummaryResponse) Reset() {
@@ -550,6 +555,13 @@ func (x *GetSummaryResponse) GetFlattenReadsMore() bool {
 		return x.FlattenReadsMore
 	}
 	return false
+}
+
+func (x *GetSummaryResponse) GetBackAnnotatedNote() string {
+	if x != nil {
+		return x.BackAnnotatedNote
+	}
+	return ""
 }
 
 type GetSheetRequest struct {
@@ -4461,7 +4473,7 @@ const file_agni_v1_webapi_design_view_proto_rawDesc = "" +
 	"\x06layout\x18\x01 \x01(\tR\x06layout\x127\n" +
 	"\tread_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\x12\x12\n" +
 	"\x04nets\x18\x05 \x03(\tR\x04nets\x12\x17\n" +
-	"\aref_des\x18\x06 \x03(\tR\x06refDesJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\x03uriR\bas_named\"\x8a\x05\n" +
+	"\aref_des\x18\x06 \x03(\tR\x06refDesJ\x04\b\x02\x10\x03J\x04\b\x03\x10\x04R\x03uriR\bas_named\"\xba\x05\n" +
 	"\x12GetSummaryResponse\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12#\n" +
 	"\rsource_format\x18\x02 \x01(\tR\fsourceFormat\x12'\n" +
@@ -4478,7 +4490,8 @@ const file_agni_v1_webapi_design_view_proto_rawDesc = "" +
 	"\x06design\x18\f \x01(\v2\x12.agni.v1.ir.DesignR\x06design\x12%\n" +
 	"\x0ehierarchy_note\x18\r \x01(\tR\rhierarchyNote\x12!\n" +
 	"\fdrawing_note\x18\x0e \x01(\tR\vdrawingNote\x12,\n" +
-	"\x12flatten_reads_more\x18\x0f \x01(\bR\x10flattenReadsMore\"\xdc\x02\n" +
+	"\x12flatten_reads_more\x18\x0f \x01(\bR\x10flattenReadsMore\x12.\n" +
+	"\x13back_annotated_note\x18\x10 \x01(\tR\x11backAnnotatedNote\"\xdc\x02\n" +
 	"\x0fGetSheetRequest\x12\x1a\n" +
 	"\bsnapshot\x18\a \x01(\tR\bsnapshot\x12\x14\n" +
 	"\x05sheet\x18\x01 \x01(\tR\x05sheet\x12\x16\n" +

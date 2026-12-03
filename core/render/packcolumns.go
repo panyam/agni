@@ -72,6 +72,9 @@ func packLabels(labels []*geom.PackedLabel) *geom.PackedLabels {
 		if len(l.GetRuns()) > 0 {
 			out.Runs = append(out.Runs, &geom.PackedLabelRuns{Label: num.Uint32(i), Runs: l.GetRuns()})
 		}
+		if l.GetFontFamily() != "" {
+			out.Fonts = append(out.Fonts, &geom.PackedLabelFont{Label: num.Uint32(i), FontFamily: l.GetFontFamily()})
+		}
 	}
 	out.Strings, out.Records = t.strings, rec
 	return out
@@ -99,7 +102,7 @@ func PackedKeys(sheet *geom.PackedSheet) []*geom.PrimitiveKey {
 }
 
 // PackedLabels decodes a packed sheet's label columns into one PackedLabel per text, in draw order,
-// with each label's markup runs. It reads a malformed sheet as PackedKeys does.
+// with each label's markup runs and own font. It reads a malformed sheet as PackedKeys does.
 func PackedLabels(sheet *geom.PackedSheet) []*geom.PackedLabel {
 	c := sheet.GetLabelColumns()
 	strs, rec := c.GetStrings(), c.GetRecords()
@@ -122,6 +125,11 @@ func PackedLabels(sheet *geom.PackedSheet) []*geom.PackedLabel {
 	for _, r := range c.GetRuns() {
 		if int(r.GetLabel()) < n {
 			out[r.GetLabel()].Runs = r.GetRuns()
+		}
+	}
+	for _, f := range c.GetFonts() {
+		if int(f.GetLabel()) < n {
+			out[f.GetLabel()].FontFamily = f.GetFontFamily()
 		}
 	}
 	return out

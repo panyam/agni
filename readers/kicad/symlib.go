@@ -55,7 +55,8 @@ func newSymLibCache(open func(lib string) ([]byte, error)) *symLibCache {
 // symbol resolves "Library:Name" to its lib-symbol node, with same-library `extends`
 // chains flattened. Official libs derive symbols heavily, and a child that declares no
 // unit sub-symbols of its own inherits the parent's pins and artwork while its own
-// properties win. Cross-library extends is not resolved (readers/kicad/GRAMMAR.md).
+// properties win. An extends names its parent without a library, so the chain stays in one file
+// (readers/kicad/GRAMMAR.md).
 // Returns nil when unresolved.
 func (c *symLibCache) symbol(libID string) *node {
 	if c == nil {

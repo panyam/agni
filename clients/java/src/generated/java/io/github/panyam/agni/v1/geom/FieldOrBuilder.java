@@ -126,4 +126,26 @@ public interface FieldOrBuilder extends
    * @return The visible.
    */
   boolean getVisible();
+
+  /**
+   * <pre>
+   * font is the font family the source names for this text, as a CSS family, such as xschem's
+   * `font=Monospace` on a code block (agni issue 154). Empty draws in the sheet's own font.
+   * </pre>
+   *
+   * <code>string font = 8 [json_name = "font"];</code>
+   * @return The font.
+   */
+  java.lang.String getFont();
+  /**
+   * <pre>
+   * font is the font family the source names for this text, as a CSS family, such as xschem's
+   * `font=Monospace` on a code block (agni issue 154). Empty draws in the sheet's own font.
+   * </pre>
+   *
+   * <code>string font = 8 [json_name = "font"];</code>
+   * @return The bytes for font.
+   */
+  com.google.protobuf.ByteString
+      getFontBytes();
 }

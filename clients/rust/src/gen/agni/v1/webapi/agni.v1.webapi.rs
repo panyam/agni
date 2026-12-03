@@ -1564,6 +1564,12 @@ pub struct GetSummaryResponse {
     /// only where the button can help.
     #[prost(bool, tag="15")]
     pub flatten_reads_more: bool,
+    /// back_annotated_note is a sentence naming the parts the drawing shows under a designator that
+    /// back-annotation replaced (geom.SchematicGeometry.back_annotated, agni issue 154). It is "" when
+    /// nothing was replaced. report.BackAnnotatedNote builds it, as for the CLI's stderr note, so the
+    /// viewer's strip shows it as sent.
+    #[prost(string, tag="16")]
+    pub back_annotated_note: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetSheetRequest {
