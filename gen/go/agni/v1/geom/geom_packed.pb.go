@@ -2068,8 +2068,15 @@ type BoardDrillSpan struct {
 	// top_mm and bottom_mm are the depths the span's holes run between, from the top of layer_from's
 	// stack row to the bottom of layer_to's (agni issue 1635). Both are unset when the stack names
 	// either layer nowhere, and a client then draws no barrel for the span.
-	TopMm         *float64 `protobuf:"fixed64,6,opt,name=top_mm,json=topMm,proto3,oneof" json:"top_mm,omitempty"`
-	BottomMm      *float64 `protobuf:"fixed64,7,opt,name=bottom_mm,json=bottomMm,proto3,oneof" json:"bottom_mm,omitempty"`
+	TopMm    *float64 `protobuf:"fixed64,6,opt,name=top_mm,json=topMm,proto3,oneof" json:"top_mm,omitempty"`
+	BottomMm *float64 `protobuf:"fixed64,7,opt,name=bottom_mm,json=bottomMm,proto3,oneof" json:"bottom_mm,omitempty"`
+	// slot_length and slot_deg describe each slotted hole, one per hole beside diameter (agni issue
+	// 2084). A slot is a stadium, and diameter keeps its width. slot_length is its extent end to end
+	// along its axis in board units, and 0 for a round hole. slot_deg turns that axis from +x,
+	// counter-clockwise, in the board's frame, as geom.BoardFeature.drill_slot does. Both are empty
+	// when no hole in the span is slotted, so a span of round vias carries nothing more.
+	SlotLength    []float64 `protobuf:"fixed64,8,rep,packed,name=slot_length,json=slotLength,proto3" json:"slot_length,omitempty"`
+	SlotDeg       []float64 `protobuf:"fixed64,9,rep,packed,name=slot_deg,json=slotDeg,proto3" json:"slot_deg,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2151,6 +2158,20 @@ func (x *BoardDrillSpan) GetBottomMm() float64 {
 		return *x.BottomMm
 	}
 	return 0
+}
+
+func (x *BoardDrillSpan) GetSlotLength() []float64 {
+	if x != nil {
+		return x.SlotLength
+	}
+	return nil
+}
+
+func (x *BoardDrillSpan) GetSlotDeg() []float64 {
+	if x != nil {
+		return x.SlotDeg
+	}
+	return nil
 }
 
 // BoardStackRow is one row of a BoardStackView. name, kind and layer are the geom.StackLayer's.
@@ -2858,7 +2879,7 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"_height_mm\"=\n" +
 	"\tBodyModel\x12\x12\n" +
 	"\x04mesh\x18\x01 \x01(\tR\x04mesh\x12\x1c\n" +
-	"\ttransform\x18\x02 \x03(\x01R\ttransform\"\xdf\x01\n" +
+	"\ttransform\x18\x02 \x03(\x01R\ttransform\"\x9b\x02\n" +
 	"\x0eBoardDrillSpan\x12\x1d\n" +
 	"\n" +
 	"layer_from\x18\x01 \x01(\tR\tlayerFrom\x12\x19\n" +
@@ -2867,7 +2888,10 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\bdiameter\x18\x04 \x03(\x01R\bdiameter\x12\x10\n" +
 	"\x03net\x18\x05 \x03(\tR\x03net\x12\x1a\n" +
 	"\x06top_mm\x18\x06 \x01(\x01H\x00R\x05topMm\x88\x01\x01\x12 \n" +
-	"\tbottom_mm\x18\a \x01(\x01H\x01R\bbottomMm\x88\x01\x01B\t\n" +
+	"\tbottom_mm\x18\a \x01(\x01H\x01R\bbottomMm\x88\x01\x01\x12\x1f\n" +
+	"\vslot_length\x18\b \x03(\x01R\n" +
+	"slotLength\x12\x19\n" +
+	"\bslot_deg\x18\t \x03(\x01R\aslotDegB\t\n" +
 	"\a_top_mmB\f\n" +
 	"\n" +
 	"_bottom_mm\"\xc0\x03\n" +

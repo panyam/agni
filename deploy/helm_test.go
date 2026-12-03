@@ -621,3 +621,14 @@ func TestTheChartRunsAsAnAzureWorkloadIdentityWhenAsked(t *testing.T) {
 		t.Error("the chart doesn't mount azure-event-secret from the Secret")
 	}
 }
+
+// The values' serve.answers_store reaches agni as --answers-store through serve.yaml, and the chart
+// passes none without it (agni issues 2045 and 2084).
+func TestTheChartPassesTheAnswersStore(t *testing.T) {
+	if v, ok := argValue(flagsOf(t, mustRender(t), "agni"), "--answers-store"); ok {
+		t.Errorf("with serve.answers_store unset the chart passes --answers-store=%s; want none", v)
+	}
+	if v, _ := argValue(flagsOf(t, mustRender(t, "serve.answers_store=s3://answers/agni"), "agni"), "--answers-store"); v != "s3://answers/agni" {
+		t.Errorf("with serve.answers_store=s3://answers/agni, --answers-store = %q; want s3://answers/agni", v)
+	}
+}

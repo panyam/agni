@@ -347,7 +347,7 @@ class BodyModel(_message.Message):
     def __init__(self, mesh: _Optional[str] = ..., transform: _Optional[_Iterable[float]] = ...) -> None: ...
 
 class BoardDrillSpan(_message.Message):
-    __slots__ = ("layer_from", "layer_to", "xy", "diameter", "net", "top_mm", "bottom_mm")
+    __slots__ = ("layer_from", "layer_to", "xy", "diameter", "net", "top_mm", "bottom_mm", "slot_length", "slot_deg")
     LAYER_FROM_FIELD_NUMBER: _ClassVar[int]
     LAYER_TO_FIELD_NUMBER: _ClassVar[int]
     XY_FIELD_NUMBER: _ClassVar[int]
@@ -355,6 +355,8 @@ class BoardDrillSpan(_message.Message):
     NET_FIELD_NUMBER: _ClassVar[int]
     TOP_MM_FIELD_NUMBER: _ClassVar[int]
     BOTTOM_MM_FIELD_NUMBER: _ClassVar[int]
+    SLOT_LENGTH_FIELD_NUMBER: _ClassVar[int]
+    SLOT_DEG_FIELD_NUMBER: _ClassVar[int]
     layer_from: str
     layer_to: str
     xy: _containers.RepeatedScalarFieldContainer[float]
@@ -362,7 +364,9 @@ class BoardDrillSpan(_message.Message):
     net: _containers.RepeatedScalarFieldContainer[str]
     top_mm: float
     bottom_mm: float
-    def __init__(self, layer_from: _Optional[str] = ..., layer_to: _Optional[str] = ..., xy: _Optional[_Iterable[float]] = ..., diameter: _Optional[_Iterable[float]] = ..., net: _Optional[_Iterable[str]] = ..., top_mm: _Optional[float] = ..., bottom_mm: _Optional[float] = ...) -> None: ...
+    slot_length: _containers.RepeatedScalarFieldContainer[float]
+    slot_deg: _containers.RepeatedScalarFieldContainer[float]
+    def __init__(self, layer_from: _Optional[str] = ..., layer_to: _Optional[str] = ..., xy: _Optional[_Iterable[float]] = ..., diameter: _Optional[_Iterable[float]] = ..., net: _Optional[_Iterable[str]] = ..., top_mm: _Optional[float] = ..., bottom_mm: _Optional[float] = ..., slot_length: _Optional[_Iterable[float]] = ..., slot_deg: _Optional[_Iterable[float]] = ...) -> None: ...
 
 class BoardStackRow(_message.Message):
     __slots__ = ("name", "kind", "layer", "thickness", "thickness_mm", "material", "color", "top_mm", "bottom_mm", "thickness_defaulted", "supplied", "epsilon_r", "loss_tangent")

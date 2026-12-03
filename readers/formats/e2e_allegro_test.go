@@ -317,6 +317,54 @@ func TestAllegroPadstacksMatchTheExtract(t *testing.T) {
 	}
 }
 
+// TestAllegroSlotsMatchTheExtract holds every slotted hole the board read to its padstack's ~DRILL
+// row in the extract (agni 2084). That row gives the slot's x and y sides and names its figure
+// OBLONG_X or OBLONG_Y. The hole's drill is the narrow side and its DrillSlot the long one, at 0
+// degrees in the pad's frame along x and 90 along y. A pad or via on any other padstack has no slot.
+func TestAllegroSlotsMatchTheExtract(t *testing.T) {
+	_, g, x := readAllegroSample(t)
+	if len(x.slots) < 9 {
+		t.Fatalf("extract lists %d slotted padstacks, want the BeagleBone AI's 9", len(x.slots))
+	}
+	near := func(nm int64, mils float64) bool { return math.Abs(float64(nm)-mils*milNm) <= 30 }
+	check := func(what, padstack string, drill int64, sl *geom.DrillSlot) bool {
+		want, ok := x.slots[strings.TrimSuffix(padstack, "@bottom")]
+		if !ok {
+			if sl != nil {
+				t.Errorf("%s on %s: slot %v, the extract has a round hole", what, padstack, sl)
+			}
+			return false
+		}
+		narrow, long, deg := want.x, want.y, 90.0
+		if want.figure == "OBLONG_X" {
+			narrow, long, deg = want.y, want.x, 0
+		}
+		if !near(drill, narrow) || !near(sl.GetLength(), long) || sl.GetRotationDeg() != deg {
+			t.Errorf("%s on %s: drill %d nm, slot %v, the extract has %gx%g mil %s", what, padstack, drill, sl, want.x, want.y, want.figure)
+		}
+		return true
+	}
+	pads, vias := 0, 0
+	for _, pl := range g.GetPlacements() {
+		for _, pad := range pl.GetPads() {
+			if check(pl.GetRefDes()+"."+pad.GetNumber(), pad.GetPadstack(), pad.GetDrill(), pad.GetDrillSlot()) {
+				pads++
+			}
+		}
+	}
+	for _, nc := range g.GetNets() {
+		for _, v := range nc.GetVias() {
+			if check("via on "+nc.GetNet(), v.GetPadstack(), v.GetDrill(), v.GetDrillSlot()) {
+				vias++
+			}
+		}
+	}
+	t.Logf("compared %d slotted pads and %d slotted vias", pads, vias)
+	if pads < 8 {
+		t.Fatalf("compared %d slotted pads, want the BeagleBone AI's 8 on J41, J42 and J91", pads)
+	}
+}
+
 // TestAllegroShapesMatchTheExtract holds the board's filled copper to the ETCH shapes Allegro's
 // extract lists (agni 1357): on each layer and net, the same number of shapes with the same number
 // of voids. The extract names a copper layer by its Allegro name, and its padstack rows list those

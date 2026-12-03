@@ -78,6 +78,11 @@ Fill in `.env` before `docker compose up`. The lines every server needs:
 forward 443 to it or set `AGNI_PORT=443`.
 
 - The `data` volume holds the store and the uploads.
+- The server keeps the answers it prepares for each design in the `data` volume too, under
+  `/var/lib/agni/answers`, so the first open after a restart restores them. `AGNI_ANSWERS_STORE`
+  sets where. An `s3://`, `gs://` or `azblob://` prefix shares them across servers, and an empty
+  value keeps them in memory alone. "Keeping prepared answers in a store" in the server guide says
+  what the store holds.
 - `docker compose --profile datasheets up -d` adds the datasheet workbench on `AGNI_DATASHEETS_PORT`,
   with the same certificate and tokens.
 
@@ -103,6 +108,8 @@ helm install agni oci://ghcr.io/panyam/charts/agni --version 0.11.0 \
   `--set store=postgres://agni@db/agni` keeps the records in your database instead, with
   `PGPASSWORD` set through `env` from a Secret. `--set uploads=s3://bucket/agni` keeps the files in
   a bucket, with its cache on the claim.
+- The chart keeps prepared answers in memory unless `serve.answers_store` names a store, such as
+  `--set serve.answers_store=s3://bucket/answers`.
 - `connectionSecrets` names a Secret mounted at `/run/agni/connections`, for tokens the server reads
   itself, as the bundle's `AGNI_CONNECTION_SECRETS` folder is.
 - `--set datasheets.enabled=true --set datasheets.host=ds.example.com` adds the datasheet workbench
@@ -521,7 +528,8 @@ server reached one.
   `helm upgrade` with the next `--version` and the values you installed with.
 - Back up the `data` volume, or the PersistentVolumeClaim, with `connections.key`. The volume holds
   the store and the uploads. With `store` on postgres or `uploads` in a bucket, back those up as you
-  do the rest of your database and buckets.
+  do the rest of your database and buckets. The prepared answers under `answers` can be built
+  again, so a backup may skip them.
 - An upgrade stops the old server before starting the new one, since one server writes the store.
 
 ## Rehearse it first

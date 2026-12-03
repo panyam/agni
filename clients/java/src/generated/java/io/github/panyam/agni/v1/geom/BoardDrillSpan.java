@@ -43,6 +43,8 @@ private static final long serialVersionUID = 0L;
     diameter_ = emptyDoubleList();
     net_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
+    slotLength_ = emptyDoubleList();
+    slotDeg_ = emptyDoubleList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -289,6 +291,90 @@ private static final long serialVersionUID = 0L;
     return bottomMm_;
   }
 
+  public static final int SLOT_LENGTH_FIELD_NUMBER = 8;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.Internal.DoubleList slotLength_ =
+      emptyDoubleList();
+  /**
+   * <pre>
+   * slot_length and slot_deg describe each slotted hole, one per hole beside diameter (agni issue
+   * 2084). A slot is a stadium, and diameter keeps its width. slot_length is its extent end to end
+   * along its axis in board units, and 0 for a round hole. slot_deg turns that axis from +x,
+   * counter-clockwise, in the board's frame, as geom.BoardFeature.drill_slot does. Both are empty
+   * when no hole in the span is slotted, so a span of round vias carries nothing more.
+   * </pre>
+   *
+   * <code>repeated double slot_length = 8 [json_name = "slotLength"];</code>
+   * @return A list containing the slotLength.
+   */
+  @java.lang.Override
+  public java.util.List<java.lang.Double>
+      getSlotLengthList() {
+    return slotLength_;
+  }
+  /**
+   * <pre>
+   * slot_length and slot_deg describe each slotted hole, one per hole beside diameter (agni issue
+   * 2084). A slot is a stadium, and diameter keeps its width. slot_length is its extent end to end
+   * along its axis in board units, and 0 for a round hole. slot_deg turns that axis from +x,
+   * counter-clockwise, in the board's frame, as geom.BoardFeature.drill_slot does. Both are empty
+   * when no hole in the span is slotted, so a span of round vias carries nothing more.
+   * </pre>
+   *
+   * <code>repeated double slot_length = 8 [json_name = "slotLength"];</code>
+   * @return The count of slotLength.
+   */
+  public int getSlotLengthCount() {
+    return slotLength_.size();
+  }
+  /**
+   * <pre>
+   * slot_length and slot_deg describe each slotted hole, one per hole beside diameter (agni issue
+   * 2084). A slot is a stadium, and diameter keeps its width. slot_length is its extent end to end
+   * along its axis in board units, and 0 for a round hole. slot_deg turns that axis from +x,
+   * counter-clockwise, in the board's frame, as geom.BoardFeature.drill_slot does. Both are empty
+   * when no hole in the span is slotted, so a span of round vias carries nothing more.
+   * </pre>
+   *
+   * <code>repeated double slot_length = 8 [json_name = "slotLength"];</code>
+   * @param index The index of the element to return.
+   * @return The slotLength at the given index.
+   */
+  public double getSlotLength(int index) {
+    return slotLength_.getDouble(index);
+  }
+  private int slotLengthMemoizedSerializedSize = -1;
+
+  public static final int SLOT_DEG_FIELD_NUMBER = 9;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.Internal.DoubleList slotDeg_ =
+      emptyDoubleList();
+  /**
+   * <code>repeated double slot_deg = 9 [json_name = "slotDeg"];</code>
+   * @return A list containing the slotDeg.
+   */
+  @java.lang.Override
+  public java.util.List<java.lang.Double>
+      getSlotDegList() {
+    return slotDeg_;
+  }
+  /**
+   * <code>repeated double slot_deg = 9 [json_name = "slotDeg"];</code>
+   * @return The count of slotDeg.
+   */
+  public int getSlotDegCount() {
+    return slotDeg_.size();
+  }
+  /**
+   * <code>repeated double slot_deg = 9 [json_name = "slotDeg"];</code>
+   * @param index The index of the element to return.
+   * @return The slotDeg at the given index.
+   */
+  public double getSlotDeg(int index) {
+    return slotDeg_.getDouble(index);
+  }
+  private int slotDegMemoizedSerializedSize = -1;
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -332,6 +418,20 @@ private static final long serialVersionUID = 0L;
     }
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeDouble(7, bottomMm_);
+    }
+    if (getSlotLengthList().size() > 0) {
+      output.writeUInt32NoTag(66);
+      output.writeUInt32NoTag(slotLengthMemoizedSerializedSize);
+    }
+    for (int i = 0; i < slotLength_.size(); i++) {
+      output.writeDoubleNoTag(slotLength_.getDouble(i));
+    }
+    if (getSlotDegList().size() > 0) {
+      output.writeUInt32NoTag(74);
+      output.writeUInt32NoTag(slotDegMemoizedSerializedSize);
+    }
+    for (int i = 0; i < slotDeg_.size(); i++) {
+      output.writeDoubleNoTag(slotDeg_.getDouble(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -381,6 +481,28 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeDoubleSize(7, bottomMm_);
     }
+    {
+      int dataSize = 0;
+      dataSize = 8 * getSlotLengthList().size();
+      size += dataSize;
+      if (!getSlotLengthList().isEmpty()) {
+        size += 1;
+        size += com.google.protobuf.CodedOutputStream
+            .computeInt32SizeNoTag(dataSize);
+      }
+      slotLengthMemoizedSerializedSize = dataSize;
+    }
+    {
+      int dataSize = 0;
+      dataSize = 8 * getSlotDegList().size();
+      size += dataSize;
+      if (!getSlotDegList().isEmpty()) {
+        size += 1;
+        size += com.google.protobuf.CodedOutputStream
+            .computeInt32SizeNoTag(dataSize);
+      }
+      slotDegMemoizedSerializedSize = dataSize;
+    }
     return size;
   }
   @java.lang.Override
@@ -427,6 +549,10 @@ private static final long serialVersionUID = 0L;
           != java.lang.Double.doubleToLongBits(
               other.getBottomMm())) return false;
     }
+    if (!getSlotLengthList()
+        .equals(other.getSlotLengthList())) return false;
+    if (!getSlotDegList()
+        .equals(other.getSlotDegList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -463,6 +589,14 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + BOTTOM_MM_FIELD_NUMBER;
       hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
           java.lang.Double.doubleToLongBits(getBottomMm()));
+    }
+    if (getSlotLengthCount() > 0) {
+      hash = (37 * hash) + SLOT_LENGTH_FIELD_NUMBER;
+      hash = (53 * hash) + getSlotLengthList().hashCode();
+    }
+    if (getSlotDegCount() > 0) {
+      hash = (37 * hash) + SLOT_DEG_FIELD_NUMBER;
+      hash = (53 * hash) + getSlotDegList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -612,6 +746,8 @@ private static final long serialVersionUID = 0L;
           com.google.protobuf.LazyStringArrayList.emptyList();
       topMm_ = 0D;
       bottomMm_ = 0D;
+      slotLength_ = emptyDoubleList();
+      slotDeg_ = emptyDoubleList();
       return this;
     }
 
@@ -671,6 +807,14 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000040) != 0)) {
         result.bottomMm_ = bottomMm_;
         to_bitField0_ |= 0x00000002;
+      }
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        slotLength_.makeImmutable();
+        result.slotLength_ = slotLength_;
+      }
+      if (((from_bitField0_ & 0x00000100) != 0)) {
+        slotDeg_.makeImmutable();
+        result.slotDeg_ = slotDeg_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -734,6 +878,28 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasBottomMm()) {
         setBottomMm(other.getBottomMm());
+      }
+      if (!other.slotLength_.isEmpty()) {
+        if (slotLength_.isEmpty()) {
+          slotLength_ = other.slotLength_;
+          slotLength_.makeImmutable();
+          bitField0_ |= 0x00000080;
+        } else {
+          ensureSlotLengthIsMutable();
+          slotLength_.addAll(other.slotLength_);
+        }
+        onChanged();
+      }
+      if (!other.slotDeg_.isEmpty()) {
+        if (slotDeg_.isEmpty()) {
+          slotDeg_ = other.slotDeg_;
+          slotDeg_.makeImmutable();
+          bitField0_ |= 0x00000100;
+        } else {
+          ensureSlotDegIsMutable();
+          slotDeg_.addAll(other.slotDeg_);
+        }
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -818,6 +984,40 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000040;
               break;
             } // case 57
+            case 65: {
+              double v = input.readDouble();
+              ensureSlotLengthIsMutable();
+              slotLength_.addDouble(v);
+              break;
+            } // case 65
+            case 66: {
+              int length = input.readRawVarint32();
+              int limit = input.pushLimit(length);
+              int alloc = length > 4096 ? 4096 : length;
+              ensureSlotLengthIsMutable(alloc / 8);
+              while (input.getBytesUntilLimit() > 0) {
+                slotLength_.addDouble(input.readDouble());
+              }
+              input.popLimit(limit);
+              break;
+            } // case 66
+            case 73: {
+              double v = input.readDouble();
+              ensureSlotDegIsMutable();
+              slotDeg_.addDouble(v);
+              break;
+            } // case 73
+            case 74: {
+              int length = input.readRawVarint32();
+              int limit = input.pushLimit(length);
+              int alloc = length > 4096 ? 4096 : length;
+              ensureSlotDegIsMutable(alloc / 8);
+              while (input.getBytesUntilLimit() > 0) {
+                slotDeg_.addDouble(input.readDouble());
+              }
+              input.popLimit(limit);
+              break;
+            } // case 74
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1370,6 +1570,242 @@ private static final long serialVersionUID = 0L;
     public Builder clearBottomMm() {
       bitField0_ = (bitField0_ & ~0x00000040);
       bottomMm_ = 0D;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.Internal.DoubleList slotLength_ = emptyDoubleList();
+    private void ensureSlotLengthIsMutable() {
+      if (!slotLength_.isModifiable()) {
+        slotLength_ = makeMutableCopy(slotLength_);
+      }
+      bitField0_ |= 0x00000080;
+    }
+    private void ensureSlotLengthIsMutable(int capacity) {
+      if (!slotLength_.isModifiable()) {
+        slotLength_ = makeMutableCopy(slotLength_, capacity);
+      }
+      bitField0_ |= 0x00000080;
+    }
+    /**
+     * <pre>
+     * slot_length and slot_deg describe each slotted hole, one per hole beside diameter (agni issue
+     * 2084). A slot is a stadium, and diameter keeps its width. slot_length is its extent end to end
+     * along its axis in board units, and 0 for a round hole. slot_deg turns that axis from +x,
+     * counter-clockwise, in the board's frame, as geom.BoardFeature.drill_slot does. Both are empty
+     * when no hole in the span is slotted, so a span of round vias carries nothing more.
+     * </pre>
+     *
+     * <code>repeated double slot_length = 8 [json_name = "slotLength"];</code>
+     * @return A list containing the slotLength.
+     */
+    public java.util.List<java.lang.Double>
+        getSlotLengthList() {
+      slotLength_.makeImmutable();
+      return slotLength_;
+    }
+    /**
+     * <pre>
+     * slot_length and slot_deg describe each slotted hole, one per hole beside diameter (agni issue
+     * 2084). A slot is a stadium, and diameter keeps its width. slot_length is its extent end to end
+     * along its axis in board units, and 0 for a round hole. slot_deg turns that axis from +x,
+     * counter-clockwise, in the board's frame, as geom.BoardFeature.drill_slot does. Both are empty
+     * when no hole in the span is slotted, so a span of round vias carries nothing more.
+     * </pre>
+     *
+     * <code>repeated double slot_length = 8 [json_name = "slotLength"];</code>
+     * @return The count of slotLength.
+     */
+    public int getSlotLengthCount() {
+      return slotLength_.size();
+    }
+    /**
+     * <pre>
+     * slot_length and slot_deg describe each slotted hole, one per hole beside diameter (agni issue
+     * 2084). A slot is a stadium, and diameter keeps its width. slot_length is its extent end to end
+     * along its axis in board units, and 0 for a round hole. slot_deg turns that axis from +x,
+     * counter-clockwise, in the board's frame, as geom.BoardFeature.drill_slot does. Both are empty
+     * when no hole in the span is slotted, so a span of round vias carries nothing more.
+     * </pre>
+     *
+     * <code>repeated double slot_length = 8 [json_name = "slotLength"];</code>
+     * @param index The index of the element to return.
+     * @return The slotLength at the given index.
+     */
+    public double getSlotLength(int index) {
+      return slotLength_.getDouble(index);
+    }
+    /**
+     * <pre>
+     * slot_length and slot_deg describe each slotted hole, one per hole beside diameter (agni issue
+     * 2084). A slot is a stadium, and diameter keeps its width. slot_length is its extent end to end
+     * along its axis in board units, and 0 for a round hole. slot_deg turns that axis from +x,
+     * counter-clockwise, in the board's frame, as geom.BoardFeature.drill_slot does. Both are empty
+     * when no hole in the span is slotted, so a span of round vias carries nothing more.
+     * </pre>
+     *
+     * <code>repeated double slot_length = 8 [json_name = "slotLength"];</code>
+     * @param index The index to set the value at.
+     * @param value The slotLength to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSlotLength(
+        int index, double value) {
+
+      ensureSlotLengthIsMutable();
+      slotLength_.setDouble(index, value);
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * slot_length and slot_deg describe each slotted hole, one per hole beside diameter (agni issue
+     * 2084). A slot is a stadium, and diameter keeps its width. slot_length is its extent end to end
+     * along its axis in board units, and 0 for a round hole. slot_deg turns that axis from +x,
+     * counter-clockwise, in the board's frame, as geom.BoardFeature.drill_slot does. Both are empty
+     * when no hole in the span is slotted, so a span of round vias carries nothing more.
+     * </pre>
+     *
+     * <code>repeated double slot_length = 8 [json_name = "slotLength"];</code>
+     * @param value The slotLength to add.
+     * @return This builder for chaining.
+     */
+    public Builder addSlotLength(double value) {
+
+      ensureSlotLengthIsMutable();
+      slotLength_.addDouble(value);
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * slot_length and slot_deg describe each slotted hole, one per hole beside diameter (agni issue
+     * 2084). A slot is a stadium, and diameter keeps its width. slot_length is its extent end to end
+     * along its axis in board units, and 0 for a round hole. slot_deg turns that axis from +x,
+     * counter-clockwise, in the board's frame, as geom.BoardFeature.drill_slot does. Both are empty
+     * when no hole in the span is slotted, so a span of round vias carries nothing more.
+     * </pre>
+     *
+     * <code>repeated double slot_length = 8 [json_name = "slotLength"];</code>
+     * @param values The slotLength to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllSlotLength(
+        java.lang.Iterable<? extends java.lang.Double> values) {
+      ensureSlotLengthIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, slotLength_);
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * slot_length and slot_deg describe each slotted hole, one per hole beside diameter (agni issue
+     * 2084). A slot is a stadium, and diameter keeps its width. slot_length is its extent end to end
+     * along its axis in board units, and 0 for a round hole. slot_deg turns that axis from +x,
+     * counter-clockwise, in the board's frame, as geom.BoardFeature.drill_slot does. Both are empty
+     * when no hole in the span is slotted, so a span of round vias carries nothing more.
+     * </pre>
+     *
+     * <code>repeated double slot_length = 8 [json_name = "slotLength"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearSlotLength() {
+      slotLength_ = emptyDoubleList();
+      bitField0_ = (bitField0_ & ~0x00000080);
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.Internal.DoubleList slotDeg_ = emptyDoubleList();
+    private void ensureSlotDegIsMutable() {
+      if (!slotDeg_.isModifiable()) {
+        slotDeg_ = makeMutableCopy(slotDeg_);
+      }
+      bitField0_ |= 0x00000100;
+    }
+    private void ensureSlotDegIsMutable(int capacity) {
+      if (!slotDeg_.isModifiable()) {
+        slotDeg_ = makeMutableCopy(slotDeg_, capacity);
+      }
+      bitField0_ |= 0x00000100;
+    }
+    /**
+     * <code>repeated double slot_deg = 9 [json_name = "slotDeg"];</code>
+     * @return A list containing the slotDeg.
+     */
+    public java.util.List<java.lang.Double>
+        getSlotDegList() {
+      slotDeg_.makeImmutable();
+      return slotDeg_;
+    }
+    /**
+     * <code>repeated double slot_deg = 9 [json_name = "slotDeg"];</code>
+     * @return The count of slotDeg.
+     */
+    public int getSlotDegCount() {
+      return slotDeg_.size();
+    }
+    /**
+     * <code>repeated double slot_deg = 9 [json_name = "slotDeg"];</code>
+     * @param index The index of the element to return.
+     * @return The slotDeg at the given index.
+     */
+    public double getSlotDeg(int index) {
+      return slotDeg_.getDouble(index);
+    }
+    /**
+     * <code>repeated double slot_deg = 9 [json_name = "slotDeg"];</code>
+     * @param index The index to set the value at.
+     * @param value The slotDeg to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSlotDeg(
+        int index, double value) {
+
+      ensureSlotDegIsMutable();
+      slotDeg_.setDouble(index, value);
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>repeated double slot_deg = 9 [json_name = "slotDeg"];</code>
+     * @param value The slotDeg to add.
+     * @return This builder for chaining.
+     */
+    public Builder addSlotDeg(double value) {
+
+      ensureSlotDegIsMutable();
+      slotDeg_.addDouble(value);
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>repeated double slot_deg = 9 [json_name = "slotDeg"];</code>
+     * @param values The slotDeg to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllSlotDeg(
+        java.lang.Iterable<? extends java.lang.Double> values) {
+      ensureSlotDegIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, slotDeg_);
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>repeated double slot_deg = 9 [json_name = "slotDeg"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearSlotDeg() {
+      slotDeg_ = emptyDoubleList();
+      bitField0_ = (bitField0_ & ~0x00000100);
       onChanged();
       return this;
     }

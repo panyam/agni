@@ -165,13 +165,18 @@ func (b *boardBuilder) placements() {
 				dx = -dx
 				angle = -pd.rot - rot
 			}
+			drill, slot := padDrill(pd)
+			if slot != nil && bottom {
+				slot.RotationDeg = geomath.NormDeg(-slot.RotationDeg)
+			}
 			gp := &geom.Pad{
 				Number:      pd.name,
 				At:          &geom.Point{X: int64(math.Round(dx*co - dy*s)), Y: int64(math.Round(dx*s + dy*co))},
 				RotationDeg: geomath.NormDeg(angle),
 				Size:        &geom.Point{X: nm(pd.w), Y: nm(pd.h)},
 				Shape:       padShape(pd),
-				Drill:       nm(pd.hole),
+				Drill:       drill,
+				DrillSlot:   slot,
 				Net:         b.netName(pd.net),
 			}
 			switch {
@@ -184,6 +189,22 @@ func (b *boardBuilder) placements() {
 		}
 		b.g.Placements = append(b.g.Placements, pl)
 	}
+}
+
+// padDrill is a pad's hole: its drill, and a DrillSlot when the hole is a slot (agni 2084). Altium
+// gives a slot's width as the pad's hole size and its length as the slot size, turned by the slot
+// rotation within the pad as Altium draws it, seen from the top. A slot size shorter than the hole
+// size runs across the pad instead, so the two swap and the slot turns 90 degrees more, as KiCad's
+// importer reads it. A slot no longer than its width is a round hole.
+func padDrill(pd pad) (int64, *geom.DrillSlot) {
+	w, l, deg := pd.hole, pd.slotLen, pd.slotDeg
+	if l > 0 && l < w {
+		w, l, deg = l, w, deg+90
+	}
+	if l <= w {
+		return nm(pd.hole), nil
+	}
+	return nm(w), &geom.DrillSlot{Length: nm(l), RotationDeg: geomath.NormDeg(deg)}
 }
 
 func padShape(pd pad) string {
@@ -287,7 +308,11 @@ func (b *boardBuilder) copperItems() {
 			continue
 		}
 		nc := get(b.netName(pd.net))
-		nc.Vias = append(nc.Vias, &geom.Via{At: b.pt(pd.x, pd.y), Size: nm(max(pd.w, pd.h)), Drill: nm(pd.hole), LayerFrom: "F.Cu", LayerTo: "B.Cu"})
+		drill, slot := padDrill(pd)
+		if slot != nil {
+			slot.RotationDeg = geomath.NormDeg(pd.rot + slot.RotationDeg) // a via's slot turns in the board's frame
+		}
+		nc.Vias = append(nc.Vias, &geom.Via{At: b.pt(pd.x, pd.y), Size: nm(max(pd.w, pd.h)), Drill: drill, DrillSlot: slot, LayerFrom: "F.Cu", LayerTo: "B.Cu"})
 	}
 	for _, n := range order {
 		b.g.Nets = append(b.g.Nets, byNet[n])

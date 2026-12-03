@@ -1869,6 +1869,15 @@ pub struct BoardDrillSpan {
     pub top_mm: ::core::option::Option<f64>,
     #[prost(double, optional, tag="7")]
     pub bottom_mm: ::core::option::Option<f64>,
+    /// slot_length and slot_deg describe each slotted hole, one per hole beside diameter (agni issue
+    /// 2084). A slot is a stadium, and diameter keeps its width. slot_length is its extent end to end
+    /// along its axis in board units, and 0 for a round hole. slot_deg turns that axis from +x,
+    /// counter-clockwise, in the board's frame, as geom.BoardFeature.drill_slot does. Both are empty
+    /// when no hole in the span is slotted, so a span of round vias carries nothing more.
+    #[prost(double, repeated, tag="8")]
+    pub slot_length: ::prost::alloc::vec::Vec<f64>,
+    #[prost(double, repeated, tag="9")]
+    pub slot_deg: ::prost::alloc::vec::Vec<f64>,
 }
 /// BoardStackRow is one row of a BoardStackView. name, kind and layer are the geom.StackLayer's.
 /// thickness is "0.12 mm" or "thickness unknown". thickness_mm is the same value as a number for a

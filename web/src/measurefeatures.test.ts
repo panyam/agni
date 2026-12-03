@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { BoardFeatureSchema, BoardFeature_Kind, ViaLandSchema } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
-import { CopperShapeSchema } from "@panyam/agni-client/gen/agni/v1/geom/geom_board_pb";
+import { CopperShapeSchema, DrillSlotSchema } from "@panyam/agni-client/gen/agni/v1/geom/geom_board_pb";
 import { PolylineSchema, PointSchema } from "@panyam/agni-client/gen/agni/v1/geom/geom_pb";
 import { GetBoardFeaturesResponseSchema } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { describeFeature, edgeDistance, featureAt, featureFacts, featureSet } from "./measurefeatures.js";
@@ -105,5 +105,36 @@ describe("edgeDistance", () => {
   it("adds the distance to the readout, and nothing for a board with no outline", () => {
     expect(describeFeature(of("track"), "mm", set.outline)).toBe("track 0.170 mm wide, 10.000 mm long · F.Cu · USB_DP · 4.915 mm to the board edge");
     expect(edgeDistance(of("track"), [])).toBeNull();
+  });
+});
+
+// A slotted pad's or via's readout names the slot by its width and length, where a round hole's names
+// its drill (agni issue 2084). The ring is the land's narrow side less the slot's width, both halved.
+describe("a slot's readout", () => {
+  const set = featureSet(
+    create(GetBoardFeaturesResponseSchema, {
+      unitsPerMm: 1e6,
+      features: [
+        create(BoardFeatureSchema, {
+          kind: BoardFeature_Kind.PAD, layer: "Through", net: "GND", refDes: "J2", pin: "SH", ax: n(10), ay: n(10), sizeX: n(1.0), sizeY: n(2.05), shape: "oval",
+          drill: n(0.6), drillSlot: create(DrillSlotSchema, { length: n(1.65), rotationDeg: 90 }),
+        }),
+        create(BoardFeatureSchema, {
+          kind: BoardFeature_Kind.VIA, layer: "Through", net: "GND", ax: n(20), ay: n(10), sizeX: n(1.0), sizeY: n(1.0), drill: n(0.6), fromLayer: "F.Cu", toLayer: "B.Cu",
+          drillSlot: create(DrillSlotSchema, { length: n(1.65) }),
+        }),
+      ],
+    }),
+  );
+
+  it("names a slotted pad's slot and keeps its ring to the slot's width", () => {
+    const pad = featureAt(set, { x: 10, y: 10 }, 0)!.feature;
+    expect(describeFeature(pad, "mm")).toBe("pad J2.SH 1.000 mm × 2.050 mm oval, slot 0.600 mm × 1.650 mm, ring 0.200 mm · Through · GND");
+    expect(featureFacts(pad)).toMatchObject({ drill: 0.6, slotLength: 1.65 });
+  });
+
+  it("names a slotted via's slot in place of its drill", () => {
+    const via = featureAt(set, { x: 20, y: 10 }, 0)!.feature;
+    expect(describeFeature(via, "mm")).toBe("via slot 0.600 mm × 1.650 mm, pads 1.000 mm, ring 0.200 mm, F.Cu to B.Cu · Through · GND");
   });
 });

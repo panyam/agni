@@ -20,8 +20,9 @@
 # Each release attaches this file with AGNI_VERSION pinned to that release. Every secret is a file
 # on this machine that .env names, mounted read-only under /run/secrets, and never a value in this
 # file or in .env. The server runs as uid 10001, so each secret file must be readable by it, for
-# example `chown 10001 <file> && chmod 0400 <file>`. Designs, packs, people's sealed tokens and
-# uploaded files live in the `data` volume. `docker compose down -v` deletes it.
+# example `chown 10001 <file> && chmod 0400 <file>`. Designs, packs, people's sealed tokens,
+# uploaded files and prepared answers live in the `data` volume, and `docker compose down -v`
+# deletes it.
 #
 # "Running a shared server" in https://panyam.github.io/agni/guide/running-the-server/ says what each
 # flag does.
@@ -35,6 +36,11 @@ services:
       - --addr=:8443
       - --store=file:///var/lib/agni/meta
       - --uploads=file:///var/lib/agni/files
+      # The answers the server prepares for each design, kept so a restart restores them rather than
+      # building them (agni issues 2045 and 2084). Unset keeps them in the data volume. The variable
+      # has no colon, so compose passes an empty AGNI_ANSWERS_STORE through, and the server keeps
+      # the answers in memory alone.
+      - --answers-store=${AGNI_ANSWERS_STORE-file:///var/lib/agni/answers}
       - --auth=tokens
       - --tls-cert=/run/secrets/tls_cert
       - --tls-key=/run/secrets/tls_key

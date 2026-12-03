@@ -266,53 +266,55 @@ public final class GeomPackedProto extends com.google.protobuf.GeneratedFile {
       "faulted\022/\n\006models\030\t \003(\0132\027.agni.v1.geom.B" +
       "odyModelR\006modelsB\014\n\n_height_mm\"=\n\tBodyMo" +
       "del\022\022\n\004mesh\030\001 \001(\tR\004mesh\022\034\n\ttransform\030\002 \003" +
-      "(\001R\ttransform\"\337\001\n\016BoardDrillSpan\022\035\n\nlaye" +
+      "(\001R\ttransform\"\233\002\n\016BoardDrillSpan\022\035\n\nlaye" +
       "r_from\030\001 \001(\tR\tlayerFrom\022\031\n\010layer_to\030\002 \001(" +
       "\tR\007layerTo\022\016\n\002xy\030\003 \003(\001R\002xy\022\032\n\010diameter\030\004" +
       " \003(\001R\010diameter\022\020\n\003net\030\005 \003(\tR\003net\022\032\n\006top_" +
       "mm\030\006 \001(\001H\000R\005topMm\210\001\001\022 \n\tbottom_mm\030\007 \001(\001H" +
-      "\001R\010bottomMm\210\001\001B\t\n\007_top_mmB\014\n\n_bottom_mm\"" +
-      "\300\003\n\rBoardStackRow\022\022\n\004name\030\001 \001(\tR\004name\022\022\n" +
-      "\004kind\030\002 \001(\tR\004kind\022\024\n\005layer\030\003 \001(\tR\005layer\022" +
-      "\034\n\tthickness\030\004 \001(\tR\tthickness\022&\n\014thickne" +
-      "ss_mm\030\005 \001(\001H\000R\013thicknessMm\210\001\001\022\032\n\010materia" +
-      "l\030\006 \001(\tR\010material\022\024\n\005color\030\007 \001(\tR\005color\022" +
-      "\025\n\006top_mm\030\010 \001(\001R\005topMm\022\033\n\tbottom_mm\030\t \001(" +
-      "\001R\010bottomMm\022/\n\023thickness_defaulted\030\n \001(\010" +
-      "R\022thicknessDefaulted\022\032\n\010supplied\030\013 \003(\tR\010" +
-      "supplied\022 \n\tepsilon_r\030\014 \001(\001H\001R\010epsilonR\210" +
-      "\001\001\022&\n\014loss_tangent\030\r \001(\001H\002R\013lossTangent\210" +
-      "\001\001B\017\n\r_thickness_mmB\014\n\n_epsilon_rB\017\n\r_lo" +
-      "ss_tangent\"\202\006\n\014BoardFeature\0223\n\004kind\030\001 \001(" +
-      "\0162\037.agni.v1.geom.BoardFeature.KindR\004kind" +
-      "\022\024\n\005layer\030\002 \001(\tR\005layer\022\020\n\003net\030\003 \001(\tR\003net" +
-      "\022\027\n\007ref_des\030\004 \001(\tR\006refDes\022\020\n\003pin\030\005 \001(\tR\003" +
-      "pin\022\016\n\002ax\030\006 \001(\003R\002ax\022\016\n\002ay\030\007 \001(\003R\002ay\022\016\n\002b" +
-      "x\030\010 \001(\003R\002bx\022\016\n\002by\030\t \001(\003R\002by\022\016\n\002cx\030\n \001(\003R" +
-      "\002cx\022\016\n\002cy\030\013 \001(\003R\002cy\022\024\n\005width\030\014 \001(\003R\005widt" +
-      "h\022\026\n\006radius\030\r \001(\001R\006radius\022\026\n\006length\030\016 \001(" +
-      "\001R\006length\022\025\n\006size_x\030\017 \001(\003R\005sizeX\022\025\n\006size" +
-      "_y\030\020 \001(\003R\005sizeY\022!\n\014rotation_deg\030\021 \001(\001R\013r" +
-      "otationDeg\022\024\n\005shape\030\022 \001(\tR\005shape\022\024\n\005dril" +
-      "l\030\023 \001(\003R\005drill\022+\n\005lands\030\024 \003(\0132\025.agni.v1." +
-      "geom.ViaLandR\005lands\022\035\n\nfrom_layer\030\025 \001(\tR" +
-      "\tfromLayer\022\031\n\010to_layer\030\026 \001(\tR\007toLayer\022\022\n" +
-      "\004area\030\027 \001(\001R\004area\022-\n\004pour\030\030 \001(\0132\031.agni.v" +
-      "1.geom.CopperShapeR\004pour\0226\n\ndrill_slot\030\031" +
-      " \001(\0132\027.agni.v1.geom.DrillSlotR\tdrillSlot" +
-      "\"e\n\004Kind\022\024\n\020KIND_UNSPECIFIED\020\000\022\016\n\nKIND_T" +
-      "RACK\020\001\022\014\n\010KIND_ARC\020\002\022\014\n\010KIND_PAD\020\003\022\014\n\010KI" +
-      "ND_VIA\020\004\022\r\n\tKIND_POUR\020\005\"3\n\007ViaLand\022\024\n\005la" +
-      "yer\030\001 \001(\tR\005layer\022\022\n\004size\030\002 \001(\003R\004size*\260\001\n" +
-      "\016HighlightShape\022\037\n\033HIGHLIGHT_SHAPE_UNSPE" +
-      "CIFIED\020\000\022\033\n\027HIGHLIGHT_SHAPE_OUTLINE\020\001\022!\n" +
-      "\035HIGHLIGHT_SHAPE_BOUNDING_RECT\020\002\022#\n\037HIGH" +
-      "LIGHT_SHAPE_BOUNDING_CIRCLE\020\003\022\030\n\024HIGHLIG" +
-      "HT_SHAPE_PATH\020\004B\256\001\n\035io.github.panyam.agn" +
-      "i.v1.geomB\017GeomPackedProtoP\001Z*github.com" +
-      "/panyam/agni/gen/go/agni/v1/geom\242\002\003AVG\252\002" +
-      "\014Agni.V1.Geom\312\002\014Agni\\V1\\Geom\342\002\030Agni\\V1\\G" +
-      "eom\\GPBMetadata\352\002\016Agni::V1::Geomb\006proto3"
+      "\001R\010bottomMm\210\001\001\022\037\n\013slot_length\030\010 \003(\001R\nslo" +
+      "tLength\022\031\n\010slot_deg\030\t \003(\001R\007slotDegB\t\n\007_t" +
+      "op_mmB\014\n\n_bottom_mm\"\300\003\n\rBoardStackRow\022\022\n" +
+      "\004name\030\001 \001(\tR\004name\022\022\n\004kind\030\002 \001(\tR\004kind\022\024\n" +
+      "\005layer\030\003 \001(\tR\005layer\022\034\n\tthickness\030\004 \001(\tR\t" +
+      "thickness\022&\n\014thickness_mm\030\005 \001(\001H\000R\013thick" +
+      "nessMm\210\001\001\022\032\n\010material\030\006 \001(\tR\010material\022\024\n" +
+      "\005color\030\007 \001(\tR\005color\022\025\n\006top_mm\030\010 \001(\001R\005top" +
+      "Mm\022\033\n\tbottom_mm\030\t \001(\001R\010bottomMm\022/\n\023thick" +
+      "ness_defaulted\030\n \001(\010R\022thicknessDefaulted" +
+      "\022\032\n\010supplied\030\013 \003(\tR\010supplied\022 \n\tepsilon_" +
+      "r\030\014 \001(\001H\001R\010epsilonR\210\001\001\022&\n\014loss_tangent\030\r" +
+      " \001(\001H\002R\013lossTangent\210\001\001B\017\n\r_thickness_mmB" +
+      "\014\n\n_epsilon_rB\017\n\r_loss_tangent\"\202\006\n\014Board" +
+      "Feature\0223\n\004kind\030\001 \001(\0162\037.agni.v1.geom.Boa" +
+      "rdFeature.KindR\004kind\022\024\n\005layer\030\002 \001(\tR\005lay" +
+      "er\022\020\n\003net\030\003 \001(\tR\003net\022\027\n\007ref_des\030\004 \001(\tR\006r" +
+      "efDes\022\020\n\003pin\030\005 \001(\tR\003pin\022\016\n\002ax\030\006 \001(\003R\002ax\022" +
+      "\016\n\002ay\030\007 \001(\003R\002ay\022\016\n\002bx\030\010 \001(\003R\002bx\022\016\n\002by\030\t " +
+      "\001(\003R\002by\022\016\n\002cx\030\n \001(\003R\002cx\022\016\n\002cy\030\013 \001(\003R\002cy\022" +
+      "\024\n\005width\030\014 \001(\003R\005width\022\026\n\006radius\030\r \001(\001R\006r" +
+      "adius\022\026\n\006length\030\016 \001(\001R\006length\022\025\n\006size_x\030" +
+      "\017 \001(\003R\005sizeX\022\025\n\006size_y\030\020 \001(\003R\005sizeY\022!\n\014r" +
+      "otation_deg\030\021 \001(\001R\013rotationDeg\022\024\n\005shape\030" +
+      "\022 \001(\tR\005shape\022\024\n\005drill\030\023 \001(\003R\005drill\022+\n\005la" +
+      "nds\030\024 \003(\0132\025.agni.v1.geom.ViaLandR\005lands\022" +
+      "\035\n\nfrom_layer\030\025 \001(\tR\tfromLayer\022\031\n\010to_lay" +
+      "er\030\026 \001(\tR\007toLayer\022\022\n\004area\030\027 \001(\001R\004area\022-\n" +
+      "\004pour\030\030 \001(\0132\031.agni.v1.geom.CopperShapeR\004" +
+      "pour\0226\n\ndrill_slot\030\031 \001(\0132\027.agni.v1.geom." +
+      "DrillSlotR\tdrillSlot\"e\n\004Kind\022\024\n\020KIND_UNS" +
+      "PECIFIED\020\000\022\016\n\nKIND_TRACK\020\001\022\014\n\010KIND_ARC\020\002" +
+      "\022\014\n\010KIND_PAD\020\003\022\014\n\010KIND_VIA\020\004\022\r\n\tKIND_POU" +
+      "R\020\005\"3\n\007ViaLand\022\024\n\005layer\030\001 \001(\tR\005layer\022\022\n\004" +
+      "size\030\002 \001(\003R\004size*\260\001\n\016HighlightShape\022\037\n\033H" +
+      "IGHLIGHT_SHAPE_UNSPECIFIED\020\000\022\033\n\027HIGHLIGH" +
+      "T_SHAPE_OUTLINE\020\001\022!\n\035HIGHLIGHT_SHAPE_BOU" +
+      "NDING_RECT\020\002\022#\n\037HIGHLIGHT_SHAPE_BOUNDING" +
+      "_CIRCLE\020\003\022\030\n\024HIGHLIGHT_SHAPE_PATH\020\004B\256\001\n\035" +
+      "io.github.panyam.agni.v1.geomB\017GeomPacke" +
+      "dProtoP\001Z*github.com/panyam/agni/gen/go/" +
+      "agni/v1/geom\242\002\003AVG\252\002\014Agni.V1.Geom\312\002\014Agni" +
+      "\\V1\\Geom\342\002\030Agni\\V1\\Geom\\GPBMetadata\352\002\016Ag" +
+      "ni::V1::Geomb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -456,7 +458,7 @@ public final class GeomPackedProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_geom_BoardDrillSpan_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_BoardDrillSpan_descriptor,
-        new java.lang.String[] { "LayerFrom", "LayerTo", "Xy", "Diameter", "Net", "TopMm", "BottomMm", });
+        new java.lang.String[] { "LayerFrom", "LayerTo", "Xy", "Diameter", "Net", "TopMm", "BottomMm", "SlotLength", "SlotDeg", });
     internal_static_agni_v1_geom_BoardStackRow_descriptor =
       getDescriptor().getMessageType(22);
     internal_static_agni_v1_geom_BoardStackRow_fieldAccessorTable = new
