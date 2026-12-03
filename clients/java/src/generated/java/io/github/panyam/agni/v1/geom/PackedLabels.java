@@ -37,6 +37,7 @@ private static final long serialVersionUID = 0L;
         com.google.protobuf.LazyStringArrayList.emptyList();
     records_ = com.google.protobuf.ByteString.EMPTY;
     runs_ = java.util.Collections.emptyList();
+    fonts_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -173,6 +174,72 @@ private static final long serialVersionUID = 0L;
     return runs_.get(index);
   }
 
+  public static final int FONTS_FIELD_NUMBER = 4;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.geom.PackedLabelFont> fonts_;
+  /**
+   * <pre>
+   * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+   * by label index, so the records keep their layout.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.geom.PackedLabelFont> getFontsList() {
+    return fonts_;
+  }
+  /**
+   * <pre>
+   * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+   * by label index, so the records keep their layout.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.geom.PackedLabelFontOrBuilder> 
+      getFontsOrBuilderList() {
+    return fonts_;
+  }
+  /**
+   * <pre>
+   * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+   * by label index, so the records keep their layout.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+   */
+  @java.lang.Override
+  public int getFontsCount() {
+    return fonts_.size();
+  }
+  /**
+   * <pre>
+   * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+   * by label index, so the records keep their layout.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.PackedLabelFont getFonts(int index) {
+    return fonts_.get(index);
+  }
+  /**
+   * <pre>
+   * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+   * by label index, so the records keep their layout.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.PackedLabelFontOrBuilder getFontsOrBuilder(
+      int index) {
+    return fonts_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -196,6 +263,9 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < runs_.size(); i++) {
       output.writeMessage(3, runs_.get(i));
     }
+    for (int i = 0; i < fonts_.size(); i++) {
+      output.writeMessage(4, fonts_.get(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -218,6 +288,15 @@ private static final long serialVersionUID = 0L;
           for (int i = 0; i < count; i++) {
             size += com.google.protobuf.CodedOutputStream
               .computeMessageSizeNoTag(runs_.get(i));
+          }
+          size += 1 * count;
+        }
+
+        {
+          final int count = fonts_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(fonts_.get(i));
           }
           size += 1 * count;
         }
@@ -251,6 +330,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getRecords())) return false;
     if (!getRunsList()
         .equals(other.getRunsList())) return false;
+    if (!getFontsList()
+        .equals(other.getFontsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -271,6 +352,10 @@ private static final long serialVersionUID = 0L;
     if (getRunsCount() > 0) {
       hash = (37 * hash) + RUNS_FIELD_NUMBER;
       hash = (53 * hash) + getRunsList().hashCode();
+    }
+    if (getFontsCount() > 0) {
+      hash = (37 * hash) + FONTS_FIELD_NUMBER;
+      hash = (53 * hash) + getFontsList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -418,6 +503,13 @@ private static final long serialVersionUID = 0L;
         runsBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000004);
+      if (fontsBuilder_ == null) {
+        fonts_ = java.util.Collections.emptyList();
+      } else {
+        fonts_ = null;
+        fontsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000008);
       return this;
     }
 
@@ -459,6 +551,15 @@ private static final long serialVersionUID = 0L;
         result.runs_ = runs_;
       } else {
         result.runs_ = runsBuilder_.build();
+      }
+      if (fontsBuilder_ == null) {
+        if (((bitField0_ & 0x00000008) != 0)) {
+          fonts_ = java.util.Collections.unmodifiableList(fonts_);
+          bitField0_ = (bitField0_ & ~0x00000008);
+        }
+        result.fonts_ = fonts_;
+      } else {
+        result.fonts_ = fontsBuilder_.build();
       }
     }
 
@@ -524,6 +625,32 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (fontsBuilder_ == null) {
+        if (!other.fonts_.isEmpty()) {
+          if (fonts_.isEmpty()) {
+            fonts_ = other.fonts_;
+            bitField0_ = (bitField0_ & ~0x00000008);
+          } else {
+            ensureFontsIsMutable();
+            fonts_.addAll(other.fonts_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.fonts_.isEmpty()) {
+          if (fontsBuilder_.isEmpty()) {
+            fontsBuilder_.dispose();
+            fontsBuilder_ = null;
+            fonts_ = other.fonts_;
+            bitField0_ = (bitField0_ & ~0x00000008);
+            fontsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetFontsFieldBuilder() : null;
+          } else {
+            fontsBuilder_.addAllMessages(other.fonts_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -571,6 +698,19 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 26
+            case 34: {
+              io.github.panyam.agni.v1.geom.PackedLabelFont m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.geom.PackedLabelFont.parser(),
+                      extensionRegistry);
+              if (fontsBuilder_ == null) {
+                ensureFontsIsMutable();
+                fonts_.add(m);
+              } else {
+                fontsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 34
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1056,6 +1196,330 @@ private static final long serialVersionUID = 0L;
         runs_ = null;
       }
       return runsBuilder_;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.geom.PackedLabelFont> fonts_ =
+      java.util.Collections.emptyList();
+    private void ensureFontsIsMutable() {
+      if (!((bitField0_ & 0x00000008) != 0)) {
+        fonts_ = new java.util.ArrayList<io.github.panyam.agni.v1.geom.PackedLabelFont>(fonts_);
+        bitField0_ |= 0x00000008;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.PackedLabelFont, io.github.panyam.agni.v1.geom.PackedLabelFont.Builder, io.github.panyam.agni.v1.geom.PackedLabelFontOrBuilder> fontsBuilder_;
+
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.PackedLabelFont> getFontsList() {
+      if (fontsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(fonts_);
+      } else {
+        return fontsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public int getFontsCount() {
+      if (fontsBuilder_ == null) {
+        return fonts_.size();
+      } else {
+        return fontsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedLabelFont getFonts(int index) {
+      if (fontsBuilder_ == null) {
+        return fonts_.get(index);
+      } else {
+        return fontsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public Builder setFonts(
+        int index, io.github.panyam.agni.v1.geom.PackedLabelFont value) {
+      if (fontsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureFontsIsMutable();
+        fonts_.set(index, value);
+        onChanged();
+      } else {
+        fontsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public Builder setFonts(
+        int index, io.github.panyam.agni.v1.geom.PackedLabelFont.Builder builderForValue) {
+      if (fontsBuilder_ == null) {
+        ensureFontsIsMutable();
+        fonts_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        fontsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public Builder addFonts(io.github.panyam.agni.v1.geom.PackedLabelFont value) {
+      if (fontsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureFontsIsMutable();
+        fonts_.add(value);
+        onChanged();
+      } else {
+        fontsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public Builder addFonts(
+        int index, io.github.panyam.agni.v1.geom.PackedLabelFont value) {
+      if (fontsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureFontsIsMutable();
+        fonts_.add(index, value);
+        onChanged();
+      } else {
+        fontsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public Builder addFonts(
+        io.github.panyam.agni.v1.geom.PackedLabelFont.Builder builderForValue) {
+      if (fontsBuilder_ == null) {
+        ensureFontsIsMutable();
+        fonts_.add(builderForValue.build());
+        onChanged();
+      } else {
+        fontsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public Builder addFonts(
+        int index, io.github.panyam.agni.v1.geom.PackedLabelFont.Builder builderForValue) {
+      if (fontsBuilder_ == null) {
+        ensureFontsIsMutable();
+        fonts_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        fontsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public Builder addAllFonts(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.geom.PackedLabelFont> values) {
+      if (fontsBuilder_ == null) {
+        ensureFontsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, fonts_);
+        onChanged();
+      } else {
+        fontsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public Builder clearFonts() {
+      if (fontsBuilder_ == null) {
+        fonts_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000008);
+        onChanged();
+      } else {
+        fontsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public Builder removeFonts(int index) {
+      if (fontsBuilder_ == null) {
+        ensureFontsIsMutable();
+        fonts_.remove(index);
+        onChanged();
+      } else {
+        fontsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedLabelFont.Builder getFontsBuilder(
+        int index) {
+      return internalGetFontsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedLabelFontOrBuilder getFontsOrBuilder(
+        int index) {
+      if (fontsBuilder_ == null) {
+        return fonts_.get(index);  } else {
+        return fontsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.geom.PackedLabelFontOrBuilder> 
+         getFontsOrBuilderList() {
+      if (fontsBuilder_ != null) {
+        return fontsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(fonts_);
+      }
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedLabelFont.Builder addFontsBuilder() {
+      return internalGetFontsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.geom.PackedLabelFont.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PackedLabelFont.Builder addFontsBuilder(
+        int index) {
+      return internalGetFontsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.geom.PackedLabelFont.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
+     * by label index, so the records keep their layout.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.PackedLabelFont fonts = 4 [json_name = "fonts"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.PackedLabelFont.Builder> 
+         getFontsBuilderList() {
+      return internalGetFontsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.PackedLabelFont, io.github.panyam.agni.v1.geom.PackedLabelFont.Builder, io.github.panyam.agni.v1.geom.PackedLabelFontOrBuilder> 
+        internalGetFontsFieldBuilder() {
+      if (fontsBuilder_ == null) {
+        fontsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.geom.PackedLabelFont, io.github.panyam.agni.v1.geom.PackedLabelFont.Builder, io.github.panyam.agni.v1.geom.PackedLabelFontOrBuilder>(
+                fonts_,
+                ((bitField0_ & 0x00000008) != 0),
+                getParentForChildren(),
+                isClean());
+        fonts_ = null;
+      }
+      return fontsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.geom.PackedLabels)

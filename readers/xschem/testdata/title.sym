@@ -8,3 +8,6 @@ L 4 0 0 200 0 {}
 T {@author} 5 -25 0 0 0.4 0.4 {}
 T {@schname_ext} 5 -50 0 0 0.4 0.4 {}
 T {SCHEM} 5 5 0 0 1 1 {}
+T {@schname} 5 -75 0 0 0.4 0.4 {}
+T {@time_last_modified} 205 -20 0 1 0.4 0.3 {}
+T {@path} 5 -100 0 0 0.4 0.4 {}

@@ -111,6 +111,9 @@ export interface Label {
   // mirror flips the text left to right about its anchor after rotating it, as a board draws its
   // back-side text (geom.PackedLabel.mirror).
   mirror?: boolean;
+  // fontFamily is the label's own font, such as an xschem code block's Monospace
+  // (geom.PackedLabel.font_family, agni issue 154). Absent draws in the sheet's font.
+  fontFamily?: string;
 }
 
 // TextRun is one piece of a label in one style. kind is geom.TextRun.Kind: 0 plain, 1 overbar,
@@ -253,6 +256,9 @@ export function decodeLabels(cols: PackedLabels | undefined): Label[] {
   }
   for (const r of cols?.runs ?? []) {
     if (r.label < n) out[r.label].runs = r.runs.map((x) => ({ text: x.text, kind: x.kind }));
+  }
+  for (const f of cols?.fonts ?? []) {
+    if (f.label < n && f.fontFamily) out[f.label].fontFamily = f.fontFamily;
   }
   return out;
 }

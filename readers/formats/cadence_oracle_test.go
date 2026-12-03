@@ -13,9 +13,9 @@ import (
 const cadenceOracleBaseline = "testdata/cadence_oracle.baseline"
 
 const cadenceBaselineHeader = `# Known differences between each Cadence corpus file's read and a second source for the same design
-# (agni 2098). make exercise-formats runs TestEDIFOracleCorpus, TestOrCADOracleCorpus and
-# TestIPC2581OracleCorpus, and each row fails only on a difference this file does not hold.
-# AGNI_CADENCE_ORACLE_UPDATE=1 go test ./readers/formats/ -run 'Test(EDIF|OrCAD|IPC2581)OracleCorpus'
+# (agni 2098). make exercise-formats runs TestOrCADOracleCorpus and TestIPC2581OracleCorpus, and
+# each row fails only on a difference this file does not hold.
+# AGNI_CADENCE_ORACLE_UPDATE=1 go test ./readers/formats/ -run 'Test(OrCAD|IPC2581)OracleCorpus'
 # rewrites a row's lines once the move is understood.
 `
 
@@ -127,11 +127,25 @@ func uniq(xs []string) []string {
 	return out
 }
 
-// TestEDIFOracleCorpus holds Clay R6's EDIF export to pstxnet.dat (agni 2098).
+// TestEDIFOracleCorpus reads Clay R6's EDIF export, the corpus's only EDIF file, and gives EDIF's
+// row of make exercise-formats. The export holds only the top page: each block instance names an
+// empty view of the top cell, and the parts are an older revision's (agni 2099). Nothing in the
+// corpus records that page's netlist, so the row compares nothing, and the test holds the read's
+// counts so a reader change that moves them shows.
 func TestEDIFOracleCorpus(t *testing.T) {
 	t.Run("CLAYR6.EDF", func(t *testing.T) {
-		cadenceOracle(t, "EDIF", "CLAYR6.EDF", "which pins share a net, and the parts, against Capture's pstxnet.dat",
-			func() (string, []string, error) { return netlistDiffs(t, "CLAYR6.EDF") })
+		d, err := (&Loader{}).ReadDesign(clayR6 + "CLAYR6.EDF")
+		if err != nil {
+			t.Fatal(err)
+		}
+		pins := pinGroups(designNets(d))
+		// make exercise-formats reads these three lines into its table.
+		t.Logf("read: the top page, %d parts, %d nets and %d connected pins", len(d.GetComponents()), len(d.GetNets()), len(pins))
+		t.Logf("compared: no oracle; the file holds only the top page of an older revision, and the corpus records no netlist for it")
+		t.Logf("gaps: 0")
+		if len(d.GetComponents()) != 74 || len(d.GetNets()) != 52 || len(pins) != 65 {
+			t.Errorf("CLAYR6.EDF reads %d parts, %d nets and %d connected pins, want 74, 52 and 65", len(d.GetComponents()), len(d.GetNets()), len(pins))
+		}
 	})
 }
 

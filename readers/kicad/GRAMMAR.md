@@ -194,7 +194,8 @@ Meaning and IR mapping:
   then each `--symbol-path` directory by `<Library>.kicad_sym` nickname. Embedded definitions
   always win, and unresolved libraries keep the placeholder behavior. Same-library `extends`
   chains flatten, so a derived symbol with no units of its own inherits the parent's.
-  Cross-library extends is ledgered. A test holds resolution equal to the embedded read,
+  An `extends` names its parent without a library, and KiCad finds the parent in the same file, so
+  no symbol extends across libraries (none of KiCad's 12,318 `extends` do, agni 154). A test holds resolution equal to the embedded read,
   because kicad-cli cannot oracle this one. Run headless, it ignores the project table entirely.
 
 Symbol, wire and label drawing geometry belongs in a **geometry sidecar** and not in the

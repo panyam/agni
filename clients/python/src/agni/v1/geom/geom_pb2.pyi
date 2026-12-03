@@ -174,7 +174,7 @@ class SymbolDef(_message.Message):
     def __init__(self, cell_ref: _Optional[str] = ..., library_ref: _Optional[str] = ..., bbox: _Optional[_Union[BBox, _Mapping]] = ..., shapes: _Optional[_Iterable[_Union[Shape, _Mapping]]] = ..., pins: _Optional[_Iterable[_Union[PinPoint, _Mapping]]] = ..., view_ref: _Optional[str] = ..., annotations: _Optional[_Iterable[_Union[Label, _Mapping]]] = ..., asset: _Optional[_Union[Asset, _Mapping]] = ..., images: _Optional[_Iterable[_Union[Image, _Mapping]]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
 
 class Field(_message.Message):
-    __slots__ = ("name", "value", "origin", "justify", "height", "rotation_deg", "visible")
+    __slots__ = ("name", "value", "origin", "justify", "height", "rotation_deg", "visible", "font")
     NAME_FIELD_NUMBER: _ClassVar[int]
     VALUE_FIELD_NUMBER: _ClassVar[int]
     ORIGIN_FIELD_NUMBER: _ClassVar[int]
@@ -182,6 +182,7 @@ class Field(_message.Message):
     HEIGHT_FIELD_NUMBER: _ClassVar[int]
     ROTATION_DEG_FIELD_NUMBER: _ClassVar[int]
     VISIBLE_FIELD_NUMBER: _ClassVar[int]
+    FONT_FIELD_NUMBER: _ClassVar[int]
     name: str
     value: str
     origin: Point
@@ -189,7 +190,8 @@ class Field(_message.Message):
     height: int
     rotation_deg: int
     visible: bool
-    def __init__(self, name: _Optional[str] = ..., value: _Optional[str] = ..., origin: _Optional[_Union[Point, _Mapping]] = ..., justify: _Optional[str] = ..., height: _Optional[int] = ..., rotation_deg: _Optional[int] = ..., visible: _Optional[bool] = ...) -> None: ...
+    font: str
+    def __init__(self, name: _Optional[str] = ..., value: _Optional[str] = ..., origin: _Optional[_Union[Point, _Mapping]] = ..., justify: _Optional[str] = ..., height: _Optional[int] = ..., rotation_deg: _Optional[int] = ..., visible: _Optional[bool] = ..., font: _Optional[str] = ...) -> None: ...
 
 class SymbolPlacement(_message.Message):
     __slots__ = ("ref_des", "cell_ref", "library_ref", "transform", "view_ref", "fields", "net_anchor", "dnp", "pin_names", "prov")

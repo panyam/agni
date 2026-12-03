@@ -346,6 +346,7 @@ func (s *DesignViewService) designSummary(ctx context.Context, req *webapi.GetSu
 		// viewer has no way to tell a complete sheet from a bodyless one (agni issue 354).
 		resp.Undrawn = g.GetUndrawn()
 		resp.DrawingNote = drawingNote(gu.Path)
+		resp.BackAnnotatedNote = report.BackAnnotatedNote(path.Base(gu.Path), g.GetBackAnnotated())
 	}
 	// A hash failure is not a read failure. ContentHash goes empty and the rest of the response is
 	// still sent. DesignRef.content_hash documents this case for a producer that did not hash. So

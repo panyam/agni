@@ -485,4 +485,30 @@ public interface GetSummaryResponseOrBuilder extends
    * @return The flattenReadsMore.
    */
   boolean getFlattenReadsMore();
+
+  /**
+   * <pre>
+   * back_annotated_note is a sentence naming the parts the drawing shows under a designator that
+   * back-annotation replaced (geom.SchematicGeometry.back_annotated, agni issue 154). It is "" when
+   * nothing was replaced. report.BackAnnotatedNote builds it, as for the CLI's stderr note, so the
+   * viewer's strip shows it as sent.
+   * </pre>
+   *
+   * <code>string back_annotated_note = 16 [json_name = "backAnnotatedNote"];</code>
+   * @return The backAnnotatedNote.
+   */
+  java.lang.String getBackAnnotatedNote();
+  /**
+   * <pre>
+   * back_annotated_note is a sentence naming the parts the drawing shows under a designator that
+   * back-annotation replaced (geom.SchematicGeometry.back_annotated, agni issue 154). It is "" when
+   * nothing was replaced. report.BackAnnotatedNote builds it, as for the CLI's stderr note, so the
+   * viewer's strip shows it as sent.
+   * </pre>
+   *
+   * <code>string back_annotated_note = 16 [json_name = "backAnnotatedNote"];</code>
+   * @return The bytes for backAnnotatedNote.
+   */
+  com.google.protobuf.ByteString
+      getBackAnnotatedNoteBytes();
 }

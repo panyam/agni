@@ -170,7 +170,15 @@ func drawSheetContent(c *svg.Canvas, g *geom.SchematicGeometry, sheet *geom.Shee
 			if !f.Visible || f.Origin == nil {
 				continue
 			}
+			// A field that names its own font draws in it, inside a group, so drawText keeps one form
+			// (agni issue 154).
+			if f.GetFont() != "" {
+				c.Group(svg.AEsc("font-family", f.GetFont()))
+			}
 			drawText(c, f.Value, g.GetTextMarkup(), tx(f.Origin.X), ty(f.Origin.Y), labelFont(f.Height, def, scale), f.Justify, rot+f.RotationDeg, style.Field, 0)
+			if f.GetFont() != "" {
+				c.GroupEnd()
+			}
 		}
 	}
 }

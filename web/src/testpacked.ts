@@ -55,17 +55,20 @@ interface LabelInit {
   group?: number;
   mirror?: boolean;
   runs?: { text: string; kind: number }[];
+  fontFamily?: string;
 }
 
 export function labelColumns(labels: LabelInit[]): PackedLabels {
   const t = strings();
   const view = new DataView(new ArrayBuffer(labels.length * 11 * 4));
   const runs: { label: number; runs: { text: string; kind: number }[] }[] = [];
+  const fonts: { label: number; fontFamily: string }[] = [];
   labels.forEach((l, i) => {
     const at = (j: number) => (i * 11 + j) * 4;
     [l.x, l.y, l.height, l.rotationDeg, l.maxWidth, l.width].forEach((w, j) => view.setInt32(at(j), w ?? 0, true));
     [t.of(l.text), t.of(l.justify), t.of(l.color), l.group ?? 0, l.mirror ? 1 : 0].forEach((w, j) => view.setUint32(at(6 + j), w, true));
     if (l.runs && l.runs.length > 0) runs.push({ label: i, runs: l.runs });
+    if (l.fontFamily) fonts.push({ label: i, fontFamily: l.fontFamily });
   });
-  return create(PackedLabelsSchema, { strings: t.list, records: new Uint8Array(view.buffer), runs });
+  return create(PackedLabelsSchema, { strings: t.list, records: new Uint8Array(view.buffer), runs, fonts });
 }

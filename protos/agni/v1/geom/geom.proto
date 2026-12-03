@@ -175,6 +175,9 @@ message Field {
   int64 height = 5;        // text height in source units
   int32 rotation_deg = 6;  // degrees counter-clockwise
   bool visible = 7;        // false = present but not drawn (a hidden field)
+  // font is the font family the source names for this text, as a CSS family, such as xschem's
+  // `font=Monospace` on a code block (agni issue 154). Empty draws in the sheet's own font.
+  string font = 8;
 }
 
 // SymbolPlacement is one placed component on a sheet, a symbol plus a transform.

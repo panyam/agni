@@ -180,6 +180,9 @@ export interface ViewSink {
   // null for a design read whole (agni issues 707, 717). The drawing and the counts look complete
   // either way, so this is the only thing on screen that says they cover the top level alone.
   hierarchyNote: (note: HierarchyNote | null) => void;
+  // backAnnotatedNote receives the server's sentence naming the parts the drawing shows under a
+  // designator back-annotation replaced, or null when none was (agni issue 154).
+  backAnnotatedNote?: (note: string | null) => void;
   // drawingNote receives the server's sentence saying agni laid the shown sheet out itself and which
   // file would draw it, or null on a drawn sheet or the board. The viewer offers no layout picker,
   // so this is how a reader learns the drawing is not the designer's.
@@ -1046,6 +1049,7 @@ export class ViewerPresenter {
       // trusting the drawing.
       this.views.undrawnNote(undrawnNote(d.undrawn));
       this.views.hierarchyNote(hierarchyNote(d.hierarchyNote, d.flattenReadsMore));
+      this.views.backAnnotatedNote?.(d.backAnnotatedNote || null);
       this.servedDrawingNote = d.drawingNote ?? "";
       // "" means the server could not hash the file, and it MUST NOT be read as agreement with a
       // link that named a revision; staleLinkNote keeps it a third state.

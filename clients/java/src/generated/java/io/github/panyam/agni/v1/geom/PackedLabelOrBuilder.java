@@ -200,4 +200,26 @@ public interface PackedLabelOrBuilder extends
    * @return The width.
    */
   int getWidth();
+
+  /**
+   * <pre>
+   * font_family is the label's own font family (geom.Field.font, agni issue 154). Empty draws in
+   * the sheet's PackedSheet.font_family.
+   * </pre>
+   *
+   * <code>string font_family = 13 [json_name = "fontFamily"];</code>
+   * @return The fontFamily.
+   */
+  java.lang.String getFontFamily();
+  /**
+   * <pre>
+   * font_family is the label's own font family (geom.Field.font, agni issue 154). Empty draws in
+   * the sheet's PackedSheet.font_family.
+   * </pre>
+   *
+   * <code>string font_family = 13 [json_name = "fontFamily"];</code>
+   * @return The bytes for fontFamily.
+   */
+  com.google.protobuf.ByteString
+      getFontFamilyBytes();
 }

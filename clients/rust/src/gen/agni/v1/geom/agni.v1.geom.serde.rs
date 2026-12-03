@@ -4519,6 +4519,9 @@ impl serde::Serialize for Field {
         if self.visible {
             len += 1;
         }
+        if !self.font.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.Field", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -4543,6 +4546,9 @@ impl serde::Serialize for Field {
         if self.visible {
             struct_ser.serialize_field("visible", &self.visible)?;
         }
+        if !self.font.is_empty() {
+            struct_ser.serialize_field("font", &self.font)?;
+        }
         struct_ser.end()
     }
 }
@@ -4561,6 +4567,7 @@ impl<'de> serde::Deserialize<'de> for Field {
             "rotation_deg",
             "rotationDeg",
             "visible",
+            "font",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -4572,6 +4579,7 @@ impl<'de> serde::Deserialize<'de> for Field {
             Height,
             RotationDeg,
             Visible,
+            Font,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -4600,6 +4608,7 @@ impl<'de> serde::Deserialize<'de> for Field {
                             "height" => Ok(GeneratedField::Height),
                             "rotationDeg" | "rotation_deg" => Ok(GeneratedField::RotationDeg),
                             "visible" => Ok(GeneratedField::Visible),
+                            "font" => Ok(GeneratedField::Font),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -4626,6 +4635,7 @@ impl<'de> serde::Deserialize<'de> for Field {
                 let mut height__ = None;
                 let mut rotation_deg__ = None;
                 let mut visible__ = None;
+                let mut font__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -4674,6 +4684,12 @@ impl<'de> serde::Deserialize<'de> for Field {
                             }
                             visible__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Font => {
+                            if font__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("font"));
+                            }
+                            font__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(Field {
@@ -4684,6 +4700,7 @@ impl<'de> serde::Deserialize<'de> for Field {
                     height: height__.unwrap_or_default(),
                     rotation_deg: rotation_deg__.unwrap_or_default(),
                     visible: visible__.unwrap_or_default(),
+                    font: font__.unwrap_or_default(),
                 })
             }
         }
@@ -6717,6 +6734,9 @@ impl serde::Serialize for PackedLabel {
         if self.width != 0 {
             len += 1;
         }
+        if !self.font_family.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.PackedLabel", len)?;
         if self.x != 0 {
             struct_ser.serialize_field("x", &self.x)?;
@@ -6754,6 +6774,9 @@ impl serde::Serialize for PackedLabel {
         if self.width != 0 {
             struct_ser.serialize_field("width", &self.width)?;
         }
+        if !self.font_family.is_empty() {
+            struct_ser.serialize_field("fontFamily", &self.font_family)?;
+        }
         struct_ser.end()
     }
 }
@@ -6778,6 +6801,8 @@ impl<'de> serde::Deserialize<'de> for PackedLabel {
             "group",
             "mirror",
             "width",
+            "font_family",
+            "fontFamily",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -6794,6 +6819,7 @@ impl<'de> serde::Deserialize<'de> for PackedLabel {
             Group,
             Mirror,
             Width,
+            FontFamily,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -6827,6 +6853,7 @@ impl<'de> serde::Deserialize<'de> for PackedLabel {
                             "group" => Ok(GeneratedField::Group),
                             "mirror" => Ok(GeneratedField::Mirror),
                             "width" => Ok(GeneratedField::Width),
+                            "fontFamily" | "font_family" => Ok(GeneratedField::FontFamily),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -6858,6 +6885,7 @@ impl<'de> serde::Deserialize<'de> for PackedLabel {
                 let mut group__ = None;
                 let mut mirror__ = None;
                 let mut width__ = None;
+                let mut font_family__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::X => {
@@ -6946,6 +6974,12 @@ impl<'de> serde::Deserialize<'de> for PackedLabel {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::FontFamily => {
+                            if font_family__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("fontFamily"));
+                            }
+                            font_family__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(PackedLabel {
@@ -6961,10 +6995,122 @@ impl<'de> serde::Deserialize<'de> for PackedLabel {
                     group: group__.unwrap_or_default(),
                     mirror: mirror__.unwrap_or_default(),
                     width: width__.unwrap_or_default(),
+                    font_family: font_family__.unwrap_or_default(),
                 })
             }
         }
         deserializer.deserialize_struct("agni.v1.geom.PackedLabel", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PackedLabelFont {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if self.label != 0 {
+            len += 1;
+        }
+        if !self.font_family.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.geom.PackedLabelFont", len)?;
+        if self.label != 0 {
+            struct_ser.serialize_field("label", &self.label)?;
+        }
+        if !self.font_family.is_empty() {
+            struct_ser.serialize_field("fontFamily", &self.font_family)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PackedLabelFont {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "label",
+            "font_family",
+            "fontFamily",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Label,
+            FontFamily,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "label" => Ok(GeneratedField::Label),
+                            "fontFamily" | "font_family" => Ok(GeneratedField::FontFamily),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PackedLabelFont;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.geom.PackedLabelFont")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PackedLabelFont, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut label__ = None;
+                let mut font_family__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Label => {
+                            if label__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("label"));
+                            }
+                            label__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::FontFamily => {
+                            if font_family__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("fontFamily"));
+                            }
+                            font_family__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(PackedLabelFont {
+                    label: label__.unwrap_or_default(),
+                    font_family: font_family__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.geom.PackedLabelFont", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for PackedLabelRuns {
@@ -7094,6 +7240,9 @@ impl serde::Serialize for PackedLabels {
         if !self.runs.is_empty() {
             len += 1;
         }
+        if !self.fonts.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.PackedLabels", len)?;
         if !self.strings.is_empty() {
             struct_ser.serialize_field("strings", &self.strings)?;
@@ -7105,6 +7254,9 @@ impl serde::Serialize for PackedLabels {
         }
         if !self.runs.is_empty() {
             struct_ser.serialize_field("runs", &self.runs)?;
+        }
+        if !self.fonts.is_empty() {
+            struct_ser.serialize_field("fonts", &self.fonts)?;
         }
         struct_ser.end()
     }
@@ -7119,6 +7271,7 @@ impl<'de> serde::Deserialize<'de> for PackedLabels {
             "strings",
             "records",
             "runs",
+            "fonts",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -7126,6 +7279,7 @@ impl<'de> serde::Deserialize<'de> for PackedLabels {
             Strings,
             Records,
             Runs,
+            Fonts,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -7150,6 +7304,7 @@ impl<'de> serde::Deserialize<'de> for PackedLabels {
                             "strings" => Ok(GeneratedField::Strings),
                             "records" => Ok(GeneratedField::Records),
                             "runs" => Ok(GeneratedField::Runs),
+                            "fonts" => Ok(GeneratedField::Fonts),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -7172,6 +7327,7 @@ impl<'de> serde::Deserialize<'de> for PackedLabels {
                 let mut strings__ = None;
                 let mut records__ = None;
                 let mut runs__ = None;
+                let mut fonts__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Strings => {
@@ -7194,12 +7350,19 @@ impl<'de> serde::Deserialize<'de> for PackedLabels {
                             }
                             runs__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Fonts => {
+                            if fonts__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("fonts"));
+                            }
+                            fonts__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(PackedLabels {
                     strings: strings__.unwrap_or_default(),
                     records: records__.unwrap_or_default(),
                     runs: runs__.unwrap_or_default(),
+                    fonts: fonts__.unwrap_or_default(),
                 })
             }
         }
