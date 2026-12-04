@@ -10,6 +10,19 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.15.9] - 2026-12-04
+
+`agni trial --profile` measures what serving a design costs a server, and a guide page turns it into a pod's memory. One of two same-named nets lights alone on an EDIF drawing. Full write-up in [`RELEASES/v0.15.9.md`](RELEASES/v0.15.9.md).
+
+### Added
+
+- `agni trial --profile` and `--viewers` report each viewer step's time, answer bytes and memory, and several viewers at once, warm and cold (PR 2127).
+- The guide's "Sizing a server" page, and `make exercise-multi-replica` (PR 2127).
+
+### Fixed
+
+- A finding on one of two same-named nets lights that net alone on an EDIF `.eds` drawing (PR 2121).
+
 ## [v0.15.8] - 2026-12-04
 
 An EDIF design checked against its KiCad board's project rules, a stored design that keeps its BOM however it arrived, and round pads in WebGL. Full write-up in [`RELEASES/v0.15.8.md`](RELEASES/v0.15.8.md).
