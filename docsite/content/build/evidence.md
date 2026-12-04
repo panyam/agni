@@ -75,6 +75,14 @@ Scoping off the first numbers would have oversized the job about twofold. Worse,
 recorded a term as well covered when the course never mentions it. Anchor the pattern, strip code and
 identifiers, and re-count before the number decides anything.
 
+**6. A MEMORY NUMBER IS A CLAIM ABOUT THE BUILD.** Profiling Jetson for agni issue 2123, a plain `go
+build` held 24 MB after an open, and a release build of the same commit held 214 MB. The two builds
+run different code. A build that can name its version warms a browser-engine seed for every design a
+request names, and a plain `go build` from a changed tree cannot name one, so it warms none. Five warm
+viewers then peaked at 485 MiB on one build and 1907 MiB on the other. Measure memory with `make
+agni`, which stamps a version as a release does, and say which build a number came from.
+`agni trial --profile` reports a skipped seed step when its build warms none.
+
 ### The fixture
 
 **6. A feature premised on a house CONVENTION needs its base rate measured on real designs, and the
