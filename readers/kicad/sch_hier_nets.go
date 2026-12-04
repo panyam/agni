@@ -12,7 +12,6 @@ import (
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/internal/netgraph"
 	"github.com/panyam/agni/internal/refdes"
-	"github.com/panyam/agni/internal/sexpr"
 )
 
 // instStep is the X offset between sheet instances in the design-wide net solve, so wires join only
@@ -49,17 +48,15 @@ func ReadSchematicHierarchyNetsWithSymbols(rootName string, rootContent []byte, 
 		Attributes:   map[string]string{},
 		Prov:         &ir.Provenance{SourceFile: rootName},
 	}
-	if open == nil {
-		open = func(string) ([]byte, error) { return nil, fmt.Errorf("no sub-sheet opener") }
-	}
+	trees := newSheetTrees(open)
 	w := &hierNetWalker{
-		aliases:  projectBusAliases(rootName, rootContent, open),
+		aliases:  projectBusAliases(rootName, rootContent, trees),
 		d:        d,
 		libs:     newLibAccum(),
 		comps:    newCompAccum(),
 		syms:     newSymLibCache(openSym),
 		complete: true,
-		open:     open,
+		trees:    trees,
 	}
 	if err := w.walk(rootContent, rootName, "/", "", map[string]bool{}, nil); err != nil {
 		return nil, false, err
@@ -511,15 +508,15 @@ func busPinPromotions(sub *node, sc sheetScope, busAt map[netgraph.Point]string,
 // bus on a KiCad 10 board crosses a sheet boundary. A sheet's declaration wins over the project
 // file's, and the first declaration of a name wins among sheets, in traversal order. A missing or
 // unreadable sub-sheet is skipped here and reported by the walk. A missing project file adds nothing.
-func projectBusAliases(rootName string, rootContent []byte, open func(string) ([]byte, error)) map[string][]string {
+func projectBusAliases(rootName string, rootContent []byte, trees *sheetTrees) map[string][]string {
 	out := map[string][]string{}
 	seen := map[string]bool{}
-	var visit func(content []byte, depth int)
-	visit = func(content []byte, depth int) {
+	var visit func(name string, content []byte, depth int)
+	visit = func(name string, content []byte, depth int) {
 		if depth > 64 {
 			return
 		}
-		root, err := parse(sexpr.Borrow(content))
+		root, err := trees.parse(name, content)
 		if err != nil {
 			return
 		}
@@ -534,15 +531,15 @@ func projectBusAliases(rootName string, rootContent []byte, open func(string) ([
 				continue
 			}
 			seen[file] = true
-			child, err := open(file)
+			child, err := trees.open(file)
 			if err != nil {
 				continue
 			}
-			visit(child, depth+1)
+			visit(file, child, depth+1)
 		}
 	}
-	visit(rootContent, 0)
-	if pro, err := open(strings.TrimSuffix(path.Base(rootName), ".kicad_sch") + ".kicad_pro"); err == nil {
+	visit(rootName, rootContent, 0)
+	if pro, err := trees.open(strings.TrimSuffix(path.Base(rootName), ".kicad_sch") + ".kicad_pro"); err == nil {
 		for name, members := range projectFileBusAliases(pro) {
 			if _, ok := out[name]; !ok {
 				out[name] = members
@@ -586,7 +583,7 @@ type hierNetWalker struct {
 	groupBuses []*ir.GroupBus      // group buses labelled across sheets, with their members (agni issue 1435)
 	ranges     []*ir.RangeLabel    // range-spelled labels, one per name and source file (agni issue 605)
 	complete   bool
-	open       func(relPath string) ([]byte, error)
+	trees      *sheetTrees
 }
 
 // walk reads one sheet instance (content) at hierarchical id, appends its libraries,
@@ -598,7 +595,7 @@ func (w *hierNetWalker) walk(content []byte, src, id, instPath string, ancestors
 		w.complete = false // depth backstop, in addition to the ancestor-cycle guard
 		return nil
 	}
-	root, err := parse(sexpr.Borrow(content))
+	root, err := w.trees.parse(src, content)
 	if err != nil {
 		return err
 	}
@@ -660,7 +657,7 @@ func (w *hierNetWalker) walk(content []byte, src, id, instPath string, ancestors
 			w.complete = false // unreferenced or a cycle back to an ancestor
 			continue
 		}
-		childBytes, err := w.open(file)
+		childBytes, err := w.trees.open(file)
 		if err != nil {
 			w.complete = false // a missing/unreadable sub-sheet is skipped, not fatal
 			continue
@@ -681,9 +678,8 @@ func (w *hierNetWalker) walk(content []byte, src, id, instPath string, ancestors
 // byte-identical to the netlist read's (same N$ numbering, same per-instance qualification). A
 // finding's net -> wire -> sheet join needs that match. It repeats the walk's traversal but collects
 // only solver inputs. A nil open reads the root sheet alone.
-func hierWireNets(rootName string, rootContent []byte, open, openSym func(string) ([]byte, error)) map[string]netgraph.NetRef {
+func hierWireNets(rootName string, rootContent []byte, trees *sheetTrees, aliases map[string][]string, openSym func(string) ([]byte, error)) map[string]netgraph.NetRef {
 	syms := newSymLibCache(openSym)
-	aliases := projectBusAliases(rootName, rootContent, open)
 	var in netInputs
 	var k int64
 
@@ -692,7 +688,7 @@ func hierWireNets(rootName string, rootContent []byte, open, openSym func(string
 		if len(ancestors) > 64 {
 			return
 		}
-		root, err := parse(sexpr.Borrow(content))
+		root, err := trees.parse(src, content)
 		if err != nil || root.Head() != "kicad_sch" {
 			return
 		}
@@ -720,7 +716,7 @@ func hierWireNets(rootName string, rootContent []byte, open, openSym func(string
 			if file == "" || ancestors[file] {
 				continue
 			}
-			childBytes, err := open(file)
+			childBytes, err := trees.open(file)
 			if err != nil {
 				continue
 			}
@@ -732,9 +728,6 @@ func hierWireNets(rootName string, rootContent []byte, open, openSym func(string
 		}
 	}
 
-	if open == nil {
-		open = func(string) ([]byte, error) { return nil, fmt.Errorf("no sub-sheet opener") }
-	}
 	walk(rootContent, rootName, "/", "", map[string]bool{}, nil)
 	_, _, wireNets := netgraph.Build(in.wires, in.anchors, in.pins, in.terminals, kicadNaming)
 	return wireNets

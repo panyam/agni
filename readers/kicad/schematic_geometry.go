@@ -15,7 +15,6 @@ import (
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/internal/netgraph"
-	"github.com/panyam/agni/internal/sexpr"
 )
 
 // ReadSchematicGeometry parses a KiCad .kicad_sch into the geometry sidecar
@@ -312,6 +311,8 @@ func ReadSchematicHierarchy(rootName string, rootContent []byte, open func(relPa
 // resolution (WS1-016); one cache serves every sheet. See
 // ReadSchematicGeometryWithSymbols for the openSym contract.
 func ReadSchematicHierarchyWithSymbols(rootName string, rootContent []byte, open, openSym func(string) ([]byte, error)) (*geom.SchematicGeometry, error) {
+	trees := newSheetTrees(open)
+	aliases := projectBusAliases(rootName, rootContent, trees)
 	w := &hierGeomWalker{
 		g:        &geom.SchematicGeometry{UnitNm: 1, TextMarkup: "kicad", Prov: &geom.Provenance{SourceFile: rootName}},
 		symByKey: map[string]bool{},
@@ -319,9 +320,9 @@ func ReadSchematicHierarchyWithSymbols(rootName string, rootContent []byte, open
 		// One combined net solve for the whole tree (WS1-022), so every sheet's wires get the
 		// names that the netlist read produces. A per-sheet solve would mis-number N$ stubs and
 		// mis-qualify some names.
-		wireNets: hierWireNets(rootName, rootContent, open, openSym),
-		aliases:  projectBusAliases(rootName, rootContent, open),
-		open:     open,
+		wireNets: hierWireNets(rootName, rootContent, trees, aliases, openSym),
+		aliases:  aliases,
+		trees:    trees,
 	}
 	if err := w.walk(rootContent, rootName, "/", "", "", map[string]bool{}); err != nil {
 		return nil, err
@@ -339,7 +340,7 @@ type hierGeomWalker struct {
 	// aliases is the project-wide bus_alias table, so a sheet names a group bus whose alias another
 	// sheet declares, as the net solve does (projectBusAliases).
 	aliases map[string][]string
-	open    func(relPath string) ([]byte, error)
+	trees   *sheetTrees
 }
 
 // addSymbols merges symbol defs into the design, skipping any (cell_ref, view_ref) already seen.
@@ -360,7 +361,7 @@ func (w *hierGeomWalker) walk(content []byte, src, id, name, parentID string, an
 	if len(ancestors) > 64 {
 		return nil // depth backstop, in addition to the ancestor-cycle guard
 	}
-	root, err := parse(sexpr.Borrow(content))
+	root, err := w.trees.parse(src, content)
 	if err != nil {
 		return err
 	}
@@ -386,7 +387,7 @@ func (w *hierGeomWalker) walk(content []byte, src, id, name, parentID string, an
 		if file == "" || ancestors[file] {
 			continue // no reference, or a cycle back to an ancestor
 		}
-		childBytes, err := w.open(file)
+		childBytes, err := w.trees.open(file)
 		if err != nil {
 			continue // a missing/unreadable sub-sheet is skipped, not fatal
 		}
