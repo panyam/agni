@@ -148,6 +148,24 @@ func TestASecondCheckDoesNotEvaluateTheRuleAgain(t *testing.T) {
 	f.wantEvals(t, 1, "an identical second check ran the rule again")
 }
 
+// Two viewers on one design ingest two snapshots of it. The second viewer's check answers from the
+// run the first one kept, so a server holds one run per design and not one per viewer (agni issue
+// 2122).
+func TestASecondSnapshotAnswersFromTheKeptRun(t *testing.T) {
+	f := newCheckFixture(t, check.Fail, true, nil)
+	f.counted(t, &webapi.CheckDesignRequest{})
+	f.wantEvals(t, 1, "the first viewer's check")
+	first := f.snaps[prototext.Format((*webapi.OverlayConfig)(nil))]
+	second := ingestWith(t, f.svc.Snapshots(), &webapi.Snapshot{Uri: f.design})
+	if first == "" || second == first {
+		t.Fatalf("snapshots %q and %q, want two different ones, or this test asks one snapshot twice", first, second)
+	}
+	if _, err := f.svc.CheckDesign(context.Background(), &webapi.CheckDesignRequest{Snapshot: second, Rules: []string{countedRule}}); err != nil {
+		t.Fatal(err)
+	}
+	f.wantEvals(t, 1, "a second snapshot of the same design ran the rule again")
+}
+
 // TestEditingAnyTierEvaluatesTheRuleAgain edits the netlist, then the board. The issue's first key
 // was the entry's hash alone, and it would have missed the board edit.
 func TestEditingAnyTierEvaluatesTheRuleAgain(t *testing.T) {
