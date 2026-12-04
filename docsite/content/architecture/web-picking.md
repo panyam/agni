@@ -57,11 +57,15 @@ The board view picks with the same `Selection` and the same priority (agni issue
 - **An EDIF schematic's wires get the same ids** (agni issue 1443). A `.eds` export names each
   wire's net and carries no id. `GetSheet` and `HighlightSheet` key each wire of such a sheet with
   the id of the design's one net of that name (`withWireNetIDs` in `service/netnames.go`). A KiCad
-  sheet's wires carry ids already and pass unchanged. A shared name gets no id here either. The
-  WebGL canvas matches a highlight against the packed keys in the page, so a finding's spec also
-  carries the name of each net it lists by id (`HighlightSpec.netIdNames`). `resolveHighlights`
-  joins a wire with no id through that name, and `HighlightSheet` adds the name to the spec for
-  the SVG overlay. Both nets of a shared name then light, as they did before.
+  sheet's wires carry ids already and pass unchanged. A wire whose name two nets share takes the
+  id of the one net of that name that joins a pin at its ends (agni issue 1208). The pins come from
+  the sheet's placements, placed as the renderers place them. So of two `DUP` nets, one lights
+  alone. A shared-name wire that touches no pin, or pins of both nets, gets no id. The WebGL canvas
+  matches a highlight against the packed keys in the page, so a finding's spec also carries the
+  name of each net it lists by id (`HighlightSpec.netIdNames`). `resolveHighlights` joins a wire
+  with no id through that name. `HighlightSheet` adds the name to the spec for the SVG overlay
+  only when a wire of that name on the sheet kept no id. Then every wire of the name lights, as
+  before.
 - **A ref-des placed twice on one sheet lights as two parts** (agni issue 1477). A design that
   repeats a block can place R2 twice. The SVG overlay frames each placement, and the WebGL canvas
   once drew one frame from the first placement to the second, covering everything between them.

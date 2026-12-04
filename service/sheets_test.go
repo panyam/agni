@@ -200,3 +200,40 @@ func TestANetFindingDoesNotBorrowASameNamedNetsSheets(t *testing.T) {
 		t.Errorf("sheets = %v, want none, since net y is not drawn", got)
 	}
 }
+
+// Two nets share the name DUP, one drawn on P1 and one on P2, and the drawing's wires carry no id.
+// Each wire ends on a pin of its own net, so a finding on one DUP net badges its own sheet alone
+// (agni issue 1208). A wire touching no pin keeps the name join, so a finding on a third DUP net
+// drawn that way still badges every sheet drawing the name.
+func TestASharedNetNameBadgesTheSheetItsPinsAreOn(t *testing.T) {
+	conn := func(ref, pin string) *ir.Connection { return &ir.Connection{ComponentRef: ref, PinRef: pin} }
+	d := &ir.Design{Nets: []*ir.Net{
+		{Id: "dup-1", Name: "DUP", Connections: []*ir.Connection{conn("R1", "1")}},
+		{Id: "dup-2", Name: "DUP", Connections: []*ir.Connection{conn("R2", "1")}},
+	}}
+	sym := &geom.SymbolDef{CellRef: "Res", Pins: []*geom.PinPoint{{PortRef: "1", Loc: &geom.Point{}}}}
+	sheet := func(id, ref string, x int64) *geom.SheetGeometry {
+		return &geom.SheetGeometry{
+			Id:         id,
+			Placements: []*geom.SymbolPlacement{{RefDes: ref, CellRef: "Res", Transform: &geom.Transform{Origin: &geom.Point{X: x}}}},
+			Wires:      []*geom.WireGeometry{{Net: "DUP", Polylines: []*geom.Polyline{{Points: []*geom.Point{{X: x}, {X: x + 100}}}}}},
+		}
+	}
+	g := &geom.SchematicGeometry{Symbols: []*geom.SymbolDef{sym}, Sheets: []*geom.SheetGeometry{sheet("P1", "R1", 0), sheet("P2", "R2", 500)}}
+	f1 := &checkspb.Finding{Subject: &checkspb.Subject{Kind: check.KindNet, Ref: "DUP", NetId: "dup-1"}}
+	f2 := &checkspb.Finding{Subject: &checkspb.Subject{Kind: check.KindNet, Ref: "DUP", NetId: "dup-2"}}
+	AnnotateSheets([]*checkspb.Finding{f1, f2}, g, check.NewModel(d))
+	if got := f1.GetSheets(); len(got) != 1 || got[0] != "P1" {
+		t.Errorf("dup-1 badges %v; want [P1], the sheet its pin is on", got)
+	}
+	if got := f2.GetSheets(); len(got) != 1 || got[0] != "P2" {
+		t.Errorf("dup-2 badges %v; want [P2], the sheet its pin is on", got)
+	}
+
+	d.Nets = append(d.Nets, &ir.Net{Id: "dup-3", Name: "DUP", Connections: []*ir.Connection{conn("R9", "1")}})
+	f3 := &checkspb.Finding{Subject: &checkspb.Subject{Kind: check.KindNet, Ref: "DUP", NetId: "dup-3"}}
+	AnnotateSheets([]*checkspb.Finding{f3}, g, check.NewModel(d))
+	if got := f3.GetSheets(); len(got) != 2 {
+		t.Errorf("dup-3, whose pins no wire touches, badges %v; want both sheets by its name", got)
+	}
+}

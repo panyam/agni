@@ -115,7 +115,23 @@ func indexSheets(g *geom.SchematicGeometry, m NetSource) sheetIndex {
 	case len(g.GetSheets()) == 1:
 		ix.root = g.GetSheets()[0].GetId()
 	}
+	// A wire whose name two of the design's nets share indexes under the id of the net its pins join
+	// too, so a finding on one of them badges its own sheets (agni issue 1208).
+	var names netNames
+	if m != nil {
+		names = netNamesOf(m.Nets())
+	}
 	for _, sh := range g.GetSheets() {
+		var pins map[[2]int64][][2]string
+		for _, w := range sh.GetWires() {
+			if w.GetNetId() != "" || isBusWire(w) || !names.shared[w.GetNet()] {
+				continue
+			}
+			if pins == nil {
+				pins = placedPins(g, sh)
+			}
+			appendOnce(ix.nets, names.idByPins(w, pins), sh.GetId())
+		}
 		for _, pl := range sh.GetPlacements() {
 			appendOnce(ix.comps, pl.GetRefDes(), sh.GetId())
 			if pl.GetRefDes() == "" || pl.GetNetAnchor() != "" {
