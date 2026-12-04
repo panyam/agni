@@ -1324,8 +1324,10 @@ The same cap bounds a design sent as files.
 A server also builds each design's seed, the store a browser worker would write for it, so a page
 on the `wasm` engine restores the parsed board rather than parsing it itself (agni issue 1525). By
 default it builds one in the background as soon as a request names the design, so a teammate's first
-`wasm` visit finds it ready (agni issue 1572). Building a seed parses the board a second time. On
-Jetson's 81 MB board that takes one open's peak from 259 MiB to 453 MiB. A server whose viewers read
+`wasm` visit finds it ready (agni issue 1572). The seed borrows the board the server parsed for its
+viewers rather than parsing it again (agni issue 2129). It still reads the schematics and packs the
+board's layers, and on Jetson's 81 MB board that takes one open's peak from 243 MiB to 322 MiB. A
+server whose viewers read
 on the server engine has no use for the seed, and `--warm-seeds=false` builds one only when a `wasm`
 page asks for it (agni issue 2122). The Helm chart runs that way unless its `warmSeeds` value says
 otherwise. The server keeps each listed file's hash by its size and modification time, so a design
