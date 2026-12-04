@@ -232,14 +232,23 @@ func Facts(m check.Model) []facts.Row {
 // or the datasheet tier (agni issue 739). TestModelTiersMatchTheCatalog holds every row to its
 // tier.
 func ModelTier(m check.Model, kind string) []facts.Row {
-	var out []facts.Row
+	// Each projector's rows are gathered first and copied once into a slice of the exact size.
+	// Appending them in turn regrew the slice, about 25 MB on Jetson's check run (agni issue 2138).
+	var parts [][]facts.Row
+	n := 0
 	for _, t := range modelTiers {
 		if t.kind != kind {
 			continue
 		}
 		for _, project := range t.projectors {
-			out = append(out, project(m)...)
+			rows := project(m)
+			parts = append(parts, rows)
+			n += len(rows)
 		}
+	}
+	out := make([]facts.Row, 0, n)
+	for _, rows := range parts {
+		out = append(out, rows...)
 	}
 	sortFacts(out)
 	return out
