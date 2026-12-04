@@ -632,3 +632,19 @@ func TestTheChartPassesTheAnswersStore(t *testing.T) {
 		t.Errorf("with serve.answers_store=s3://answers/agni, --answers-store = %q; want s3://answers/agni", v)
 	}
 }
+
+// The chart's pods build a browser-engine seed only when a page asks for one, since its viewers read
+// on the server engine, and warmSeeds turns warming back on (agni issue 2122).
+func TestTheChartWarmsNoSeedsUnlessAsked(t *testing.T) {
+	for _, c := range []struct {
+		sets []string
+		want string
+	}{
+		{nil, "false"},
+		{[]string{"warmSeeds=true"}, "true"},
+	} {
+		if v, ok := argValue(flagsOf(t, mustRender(t, c.sets...), "agni"), "--warm-seeds"); !ok || v != c.want {
+			t.Errorf("with %v, --warm-seeds = %q (set %v); want %s", c.sets, v, ok, c.want)
+		}
+	}
+}

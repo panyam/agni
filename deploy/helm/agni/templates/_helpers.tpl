@@ -74,6 +74,9 @@ key in serve, since the pod's ports, mounts and Secret are built around it. */}}
 {{- $_ := set $cfg "oidc" $o -}}
 {{- end -}}
 {{- if .Values.localAccounts }}{{ $_ := set $cfg "local_accounts" true }}{{ end -}}
+{{- /* A pod's viewers read on the server engine, so it builds a browser-engine seed only when a page
+asks for one (agni issue 2122). warmSeeds: true warms one for every design a request names. */ -}}
+{{- $_ := set $cfg "warm_seeds" (.Values.warmSeeds | default false) -}}
 {{- $azure := .Values.azure | default dict -}}
 {{- with $azure.azblobEndpoint }}{{ $_ := set $cfg "azblob_endpoint" . }}{{ end -}}
 {{- if $azure.eventSecret }}{{ $_ := set $cfg "azure_event_secret" "file:/run/secrets/agni/azure-event-secret" }}{{ end -}}

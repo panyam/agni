@@ -439,6 +439,7 @@ row's pin, net or function (agni issue 1196).
 | `-o, --out <file>` | write the report to a file rather than stdout |
 | `--profile` | also measure what serving the design costs a server: the server `agni serve` runs opens it on a loopback port as the viewer does, and the report gains each step's time, answer bytes and memory, and the design's file sizes, pins and board counts. [Sizing a server](../sizing-a-server/) turns the report into a pod size |
 | `--viewers <n>` | with `--profile`, how many viewers open the design at once, first on the warm server and then on a fresh one (default 5; 0 measures one viewer alone) |
+| `--warm-seeds` | with `--profile`, run the server as `agni serve --warm-seeds` does; false builds no browser-engine seed for a viewer, as the Helm chart's pods run, and skips that step (default true) |
 
 ### `params <mpn>`
 
@@ -763,6 +764,7 @@ Host the browser viewer and the web API on one port. Build the web bundle first.
 | `--azblob-endpoint <url>` | the Blob service an `azblob://` mount or `--uploads` reads, with `{account}` for the storage account; empty is Azure's public cloud (see [Azure Blob Storage](../running-the-server/#azure-blob-storage)) |
 | `--azure-event-secret <ref>` | where the secret an Event Grid subscription's endpoint carries as `?key=` is, as `env:NAME` or `file:/abs/path`; with it the server takes blob events at `/hooks/azure` |
 | `--grant-write <source>=<pattern>,...` | who may publish into a mount's source through agni, as `--grant` names readers; needs `--auth tokens` (see [Publishing through agni](../running-the-server/#publishing-through-agni)) |
+| `--warm-seeds` | build a design's browser-engine seed in the background whenever a request names it (default true); false builds one only when a `wasm` page asks, which halves a large board's first-open peak on a server whose viewers use the server engine (see [Analysing in the visitor's browser](../running-the-server/#analysing-in-the-visitors-browser), agni issue 2122) |
 | `--design-files-max-bytes <n>` | the most a design's files may add up to, an archive's members counted unpacked (default 256 MB); a design over it opens on the server engine and cannot be sent by `check --remote` (see [Analysing in the visitor's browser](../running-the-server/#analysing-in-the-visitors-browser)) |
 | `--brand-name <name>` | what the web pages, the sign-in page and the downloaded check report call this server, in place of Agni; the binary and the CLI keep agni's name (see [Your server's own name](../running-the-server/#your-servers-own-name)) |
 | `--brand-logo <url or file>` | a logo beside `--brand-name`: an `https://` URL, or an image file of up to 1 MB that the server serves at `/brand/logo` |

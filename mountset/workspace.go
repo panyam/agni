@@ -5,8 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/panyam/goapplib/storage/mounts"
 
@@ -90,6 +92,24 @@ func (w *Workspace) ListDir(_ context.Context, uri mounts.URI) ([]service.DirEnt
 		out = append(out, service.DirEntry{Name: de.Name(), IsDir: de.IsDir()})
 	}
 	return out, nil
+}
+
+// Stamp reports a file's size and modification time without reading it, for service.FileStamper. A
+// file in a lazy mount, a member inside an archive, and a directory report false, so a listing reads
+// them as it always has.
+func (w *Workspace) Stamp(_ context.Context, uri mounts.URI) (int64, time.Time, bool) {
+	if _, ok := w.t.lazyMount(uri); ok {
+		return 0, time.Time{}, false
+	}
+	abs, err := w.t.Resolve(uri)
+	if err != nil {
+		return 0, time.Time{}, false
+	}
+	fi, err := os.Stat(abs)
+	if err != nil || !fi.Mode().IsRegular() {
+		return 0, time.Time{}, false
+	}
+	return fi.Size(), fi.ModTime(), true
 }
 
 // ReadFile reads one file inside its mount, for service.FileReader. A directory is an error.

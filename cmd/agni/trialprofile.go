@@ -30,7 +30,15 @@ import (
 // the viewer does on the server engine. It measures one viewer on a server that has read nothing.
 // With viewers above 0 it then measures that many viewers at once on the warm server, and as many
 // again on a fresh one.
-func profileDesign(ctx context.Context, arg string, viewers int) (*feedback.Profile, error) {
+// profileOptions are the profile's flags. noWarmSeeds runs its server as `agni serve --warm-seeds=false`
+// does, which the Helm chart's pods do.
+type profileOptions struct {
+	viewers     int
+	noWarmSeeds bool
+}
+
+func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback.Profile, error) {
+	viewers := o.viewers
 	ws, err := workspace()
 	if err != nil {
 		return nil, err
@@ -50,9 +58,9 @@ func profileDesign(ctx context.Context, arg string, viewers int) (*feedback.Prof
 	def := &webapi.Snapshot{Uri: src.NetlistURI}
 	mem := watchMemory()
 	defer mem.stop()
-	p := &feedback.Profile{}
+	p := &feedback.Profile{SeedsOff: o.noWarmSeeds}
 
-	srv, err := startProfileServer(m)
+	srv, err := startProfileServer(m, o.noWarmSeeds)
 	if err != nil {
 		return nil, err
 	}
@@ -90,7 +98,7 @@ func profileDesign(ctx context.Context, arg string, viewers int) (*feedback.Prof
 		// A cold run starts from a server that has read nothing, with what the first one held returned
 		// to the OS, so its peak is its own.
 		debug.FreeOSMemory()
-		cold, err := startProfileServer(m)
+		cold, err := startProfileServer(m, o.noWarmSeeds)
 		if err != nil {
 			return nil, err
 		}
@@ -153,11 +161,14 @@ func viewersAtOnce(ctx context.Context, srv *profileServer, def *webapi.Snapshot
 type profileServer struct {
 	url  string
 	stop func()
+	// noWarmSeeds marks a server that builds a seed only when a page asks, so a server-engine viewer
+	// never causes one.
+	noWarmSeeds bool
 }
 
 // startProfileServer starts the server `agni serve` runs, serving m alone, with serve's own cache
 // defaults, and returns once it answers.
-func startProfileServer(m mounts.Mount) (*profileServer, error) {
+func startProfileServer(m mounts.Mount, noWarmSeeds bool) (*profileServer, error) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return nil, err
@@ -167,9 +178,9 @@ func startProfileServer(m mounts.Mount) (*profileServer, error) {
 	cmd.SetErr(io.Discard)
 	done := make(chan error, 1)
 	go func() {
-		done <- runViewer(cmd, viewerOpts{apiOnly: true, listener: ln, extraMounts: []mounts.Mount{m}, designCache: defaultDesignCache, designBytes: designCacheBytes(-1)})
+		done <- runViewer(cmd, viewerOpts{apiOnly: true, noWarmSeeds: noWarmSeeds, listener: ln, extraMounts: []mounts.Mount{m}, designCache: defaultDesignCache, designBytes: designCacheBytes(-1)})
 	}()
-	s := &profileServer{url: "http://" + ln.Addr().String()}
+	s := &profileServer{url: "http://" + ln.Addr().String(), noWarmSeeds: noWarmSeeds}
 	var once sync.Once
 	s.stop = func() { once.Do(func() { ln.Close(); <-done }) }
 	client := http.Client{Timeout: time.Second}
@@ -321,7 +332,7 @@ func (v *profileViewer) walk(ctx context.Context, report func(feedback.ViewerSte
 	// A server warms the design's seed once a request names it, apart from the request. Asking for
 	// the seed waits for that build, so its cost is measured here rather than inside a later step.
 	step(feedback.ViewSeed, func(c *stepCost) error {
-		if snap == "" {
+		if snap == "" || v.srv.noWarmSeeds {
 			return errStepSkipped
 		}
 		return v.srv.seed(ctx, v.def.GetUri(), c)

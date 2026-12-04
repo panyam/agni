@@ -28,7 +28,7 @@ func TestATrialReportHoldsNothingFromTheDesign(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The profile crosses the boundary too, so it is held to the same names (agni issue 2123).
-	if rep.Profile, err = profileDesign(context.Background(), design, 1); err != nil {
+	if rep.Profile, err = profileDesign(context.Background(), design, profileOptions{viewers: 1}); err != nil {
 		t.Fatal(err)
 	}
 	var js bytes.Buffer

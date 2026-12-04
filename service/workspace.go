@@ -108,6 +108,8 @@ type WorkspaceService struct {
 	// projects and files serve ListDesignFiles, and are set by WithDesignFiles.
 	projects *ProjectResolver
 	files    FileReader
+	// hashes keeps each listed file's hash by its stamp, when files is a FileStamper.
+	hashes *fileHashes
 	// writer and moved serve WriteMountFiles and ListMountWrites, and are set by WithMountWriter
 	// (agni issue 1910).
 	writer MountWriter

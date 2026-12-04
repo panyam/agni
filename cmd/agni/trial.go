@@ -31,6 +31,7 @@ func trialCmd() *cobra.Command {
 	var format, outPath string
 	var profile bool
 	var viewers int
+	warmSeeds := true
 	cmd := &cobra.Command{
 		Use:   "trial <design>",
 		Short: "Try agni on a design and write a report that holds nothing from it",
@@ -52,7 +53,7 @@ func trialCmd() *cobra.Command {
 			// server's memory.
 			var prof *feedback.Profile
 			if profile {
-				if prof, err = profileDesign(cmd.Context(), args[0], viewers); err != nil {
+				if prof, err = profileDesign(cmd.Context(), args[0], profileOptions{viewers: viewers, noWarmSeeds: !warmSeeds}); err != nil {
 					return err
 				}
 			}
@@ -80,6 +81,7 @@ func trialCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&format, "format", "md", "md (for a person to read) | json")
 	cmd.Flags().BoolVar(&profile, "profile", false, "also measure what serving the design costs a server, to size one (agni issue 2123): the server agni serve runs, started on a loopback port in this process, opens the design as the viewer does, and the report gains each step's time, answer bytes and memory, and the design's file sizes, pins and board counts")
+	cmd.Flags().BoolVar(&warmSeeds, "warm-seeds", true, "with --profile, run the server as agni serve --warm-seeds does: false builds no browser-engine seed for a server-engine viewer, as the Helm chart's pods run, and the profile skips that step")
 	cmd.Flags().IntVar(&viewers, "viewers", 5, "with --profile, how many viewers open the design at once, first on the warm server and then on a fresh one. 0 measures one viewer alone")
 	outFileFlag(cmd, &outPath)
 	return cmd

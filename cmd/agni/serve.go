@@ -85,6 +85,7 @@ func serveCmd() *cobra.Command {
 	var queryBudget, queryBudgetWarn int64
 	var slowRequest time.Duration
 	var pprofAddr string
+	warmSeedsFlag := true
 	var engine string
 	var wasmMaxBytes int64
 	var embedOrigins []string
@@ -275,6 +276,7 @@ func serveCmd() *cobra.Command {
 				budget:         server.Budget{Enforce: queryBudget, Warn: queryBudgetWarn},
 				slowRequest:    slowRequest,
 				pprof:          pprofAddr,
+				noWarmSeeds:    !warmSeedsFlag,
 				engine:         engine,
 				wasmMaxBytes:   wasmMaxBytes,
 				embedOrigins:   embedOrigins,
@@ -310,6 +312,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().Int64Var(&designFilesMaxBytes, "design-files-max-bytes", service.DesignFilesMaxBytes, "the most a design's files may add up to, an archive's members counted unpacked (agni issue 1998). A design over it opens on the server engine, since the browser would fetch every file, and `check --remote` cannot send it. 0 takes the default")
 	c.Flags().Int64Var(&designCacheBytesFlag, "design-cache-bytes", -1, "how many bytes the kept reads may hold, by estimate. Past it the least recently used go first, and a read that cannot fit is refused with resource_exhausted rather than run. The default, -1, is half of GOMEMLIMIT, or of the container's cgroup memory limit, and bounds nothing when neither is set. 0 bounds nothing")
 	c.Flags().Int64Var(&queryBudgetWarn, "query-budget-warn", defaultQueryBudgetWarn, "log each query whose work passes this, with a suggested --query-budget; 0 logs nothing")
+	c.Flags().BoolVar(&warmSeedsFlag, "warm-seeds", true, "build a design's browser-engine seed in the background whenever a request names the design, so a page analysing it in the browser finds the seed built (agni issues 1572, 2122). Building one parses the board a second time, which on a large board about doubles the first open's peak memory. false builds a seed only when a browser-engine page asks for it, as a server whose viewers use the server engine wants")
 	c.Flags().StringVar(&pprofAddr, "pprof", "", "serve Go's runtime profiles at /debug/pprof/ on this loopback address, such as localhost:6060, on a listener of its own (agni issue 1966). go tool pprof http://localhost:6060/debug/pprof/heap shows where a live server's memory goes. A profile names the designs the server holds and the endpoint asks nobody who they are, so an address off loopback is refused; reach it on a pod with kubectl port-forward. Empty serves none")
 	c.Flags().DurationVar(&slowRequest, "slow-request", 0, "log each request that takes longer than this (e.g. 2s), with the stage that took the most, which cache tier answered each read, its slowest rules, and its query plan when evaluating was the slowest stage; 0 logs nothing. A client can ask for any request's breakdown with an Agni-Timing header")
 	c.Flags().StringArrayVar(&nativeTools, "enable-native", nil, "allow a native golden renderer by tool name, e.g. kicad-cli (repeatable; off by default)")
@@ -425,6 +428,9 @@ type viewerOpts struct {
 	// requireViewer refuses to start without the viewer's assets, for `open`, which exists to show a
 	// page. `serve` leaves it false and may run the API alone (resolveServeAssets).
 	requireViewer bool
+	// noWarmSeeds leaves a design's seed unbuilt until a browser-engine page asks for it (--warm-seeds
+	// false, agni issue 2122).
+	noWarmSeeds bool
 	// apiOnly serves the API alone and looks for no viewer assets, for `trial --profile`, whose
 	// server only its own requests reach (agni issue 2123).
 	apiOnly bool
@@ -948,7 +954,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		Query:      service.NewQueryService(loader, specs, projectResolver),
 		Review:     reviewSvc,
 		Timing:     server.Timing{Slow: o.slowRequest, Log: budget.Log},
-		Hooks:      []connect.Interceptor{warmSeeds(seedCache)},
+		Hooks:      seedHooks(seedCache, !o.noWarmSeeds),
 		// The listener speaks gRPC beside Connect (newHTTPServer, agni issue 1626).
 		Info: &service.ServerInfoService{Version: version.Version(), Features: features, Projects: projectResolver, Brand: o.brand.name},
 	}
