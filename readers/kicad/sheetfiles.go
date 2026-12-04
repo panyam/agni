@@ -1,6 +1,6 @@
 package kicad
 
-import "bytes"
+import "github.com/panyam/agni/internal/sexpr"
 
 // SheetFiles lists every sub-sheet file a schematic's hierarchy references, each as its Sheetfile
 // path relative to the root's folder, in the order the walk first meets it. open fetches a sub-sheet
@@ -17,7 +17,7 @@ func SheetFiles(rootContent []byte, open func(relPath string) ([]byte, error)) [
 		if depth > 64 {
 			return
 		}
-		root, err := parse(bytes.NewReader(content))
+		root, err := parse(sexpr.Borrow(content))
 		if err != nil {
 			return
 		}

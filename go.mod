@@ -27,7 +27,7 @@ require (
 	github.com/panyam/goapplib/storage/drivers/gcs v0.7.48
 	github.com/panyam/goapplib/storage/drivers/msgraph v0.7.48
 	github.com/panyam/goapplib/storage/drivers/s3 v0.7.48
-	github.com/panyam/goutils v0.1.16
+	github.com/panyam/goutils v0.1.17
 	github.com/panyam/jaala v0.1.112
 	github.com/panyam/jaala/frontends/mcp v0.1.112
 	github.com/panyam/jaala/frontends/nl v0.1.112

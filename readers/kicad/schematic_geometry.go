@@ -15,6 +15,7 @@ import (
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/internal/netgraph"
+	"github.com/panyam/agni/internal/sexpr"
 )
 
 // ReadSchematicGeometry parses a KiCad .kicad_sch into the geometry sidecar
@@ -359,7 +360,7 @@ func (w *hierGeomWalker) walk(content []byte, src, id, name, parentID string, an
 	if len(ancestors) > 64 {
 		return nil // depth backstop, in addition to the ancestor-cycle guard
 	}
-	root, err := parse(bytes.NewReader(content))
+	root, err := parse(sexpr.Borrow(content))
 	if err != nil {
 		return err
 	}

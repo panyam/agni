@@ -1,8 +1,9 @@
 package kicad
 
 import (
-	"bytes"
 	"strings"
+
+	"github.com/panyam/agni/internal/sexpr"
 )
 
 // This file is the external symbol-library side of the reader (WS1-016): resolving
@@ -20,7 +21,7 @@ import (
 // dirs by nickname. That way installed-lib names (${KICAD9_SYMBOL_DIR}/Device.kicad_sym)
 // resolve without environment knowledge. Pure function on bytes; no file I/O.
 func ParseSymLibTable(data []byte, projDir string) map[string]string {
-	root, err := parse(bytes.NewReader(data))
+	root, err := parse(sexpr.Borrow(data))
 	if err != nil || root.Head() != "sym_lib_table" {
 		return nil
 	}
@@ -83,7 +84,7 @@ func (c *symLibCache) load(lib string) map[string]*node {
 	if err != nil {
 		return nil
 	}
-	root, err := parse(bytes.NewReader(data))
+	root, err := parse(sexpr.Borrow(data))
 	if err != nil || root.Head() != "kicad_symbol_lib" {
 		return nil
 	}
