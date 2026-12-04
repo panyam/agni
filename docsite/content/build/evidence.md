@@ -81,7 +81,20 @@ run different code. A build that can name its version warms a browser-engine see
 request names, and a plain `go build` from a changed tree cannot name one, so it warms none. Five warm
 viewers then peaked at 485 MiB on one build and 1907 MiB on the other. Measure memory with `make
 agni`, which stamps a version as a release does, and say which build a number came from.
-`agni trial --profile` reports a skipped seed step when its build warms none.
+`agni trial --profile` reports a skipped seed step when its build warms none. A before and an after
+build need the same treatment. An "after" binary built before committing skipped the seed, and its
+open peaked at 72 MiB against the "before" binary's 451 MiB, with the change itself moving nothing
+(agni PR 2133). Commit, then build both.
+
+**7. NATIVE MEMORY HIDES CHURN, AND SHARED WORK SHOWS UP UNDER WHOEVER ASKS FOR IT FIRST.** Building a
+string replacer per KiCad net name allocated 130 MB in each of two open steps on Jetson (agni issue
+2130). Natively the peak did not move, since Go reuses freed memory between collections, so the fix
+looked like nothing. A browser worker's wasm memory never shrinks, so there it held 40 MB less.
+Measure an allocation change under `make wasm-layers` or `make wasm-bench`, and repeat a native
+`peak_mb` a few times before believing a 20 MB move, since it varied from 415 to 432 between runs of
+one commit. Per-rule allocation misleads in the same way. `check_alloc_rules` put 86 MB
+under `floating-input`, and nearly all of it was the shared fact tier, built for whichever rule asked
+first (agni issue 2138). Profile the step and split it by callee before blaming a rule.
 
 ### The fixture
 
