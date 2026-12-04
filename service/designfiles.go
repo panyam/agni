@@ -8,10 +8,12 @@ import (
 	"path"
 	"sort"
 	"strings"
+	"sync"
+	"time"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/readers/formats"
+	"github.com/panyam/goapplib/storage/mounts"
 )
 
 // FileReader reads one file inside a mount. ListDesignFiles sizes and hashes files through this
@@ -19,6 +21,51 @@ import (
 // not read.
 type FileReader interface {
 	ReadFile(ctx context.Context, uri mounts.URI) ([]byte, error)
+}
+
+// FileStamper is a FileReader that can also say a file's size and modification time without reading
+// it. ListDesignFiles keeps each file's hash under that stamp, so a file that has not changed is not
+// read again (agni issues 2091, 2122). Stamp reports false for a file it cannot stamp, such as one
+// fetched from a lazy mount or a member inside an archive, and that file is read and hashed on every
+// listing, as before.
+type FileStamper interface {
+	Stamp(ctx context.Context, uri mounts.URI) (size int64, modTime time.Time, ok bool)
+}
+
+// fileHashes keeps each listed file's hash by URI, with the size and modification time it was read
+// at. A stamp that differs on the next listing reads the file again.
+type fileHashes struct {
+	mu sync.Mutex
+	m  map[string]stampedHash
+}
+
+type stampedHash struct {
+	size int64
+	mod  time.Time
+	sum  string
+}
+
+// maxFileHashes bounds the kept hashes. Past it the map starts again, which costs one read of each
+// file a listing names next.
+const maxFileHashes = 20000
+
+func (h *fileHashes) get(uri string, size int64, mod time.Time) (string, bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	e, ok := h.m[uri]
+	if !ok || e.size != size || !e.mod.Equal(mod) {
+		return "", false
+	}
+	return e.sum, true
+}
+
+func (h *fileHashes) put(uri string, size int64, mod time.Time, sum string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.m == nil || len(h.m) >= maxFileHashes {
+		h.m = map[string]stampedHash{}
+	}
+	h.m[uri] = stampedHash{size: size, mod: mod, sum: sum}
 }
 
 // ProjectDescriptorName is the file that makes a folder a project. internal/projects owns the name
@@ -39,8 +86,12 @@ const designFilesMaxDirs = 2000
 // WithDesignFiles enables ListDesignFiles, which needs the project resolver to find a design's
 // project config and a reader to size and hash its files. Without it the rpc reports that this host
 // does not offer it.
+// A files that is also a FileStamper has each file's hash kept between listings.
 func (s *WorkspaceService) WithDesignFiles(projects *ProjectResolver, files FileReader) *WorkspaceService {
 	s.projects, s.files = projects, files
+	if _, ok := files.(FileStamper); ok {
+		s.hashes = &fileHashes{}
+	}
 	return s
 }
 
@@ -172,24 +223,49 @@ func (s *WorkspaceService) ListDesignFiles(ctx context.Context, req *webapi.List
 		if err != nil {
 			return nil, err
 		}
-		b, err := s.files.ReadFile(ctx, fu)
-		if err != nil {
+		size, sum, ok := s.hashFile(ctx, fu)
+		if !ok {
 			// The project may name a descriptor or config directory that the tree lacks. That is the
 			// project's error, and the analysis reports it when it composes. Listing what exists keeps
 			// the two hosts failing the same way.
 			continue
 		}
-		resp.TotalSize += int64(len(b))
+		resp.TotalSize += size
 		if resp.TotalSize > resp.MaxBytes {
 			// Over the cap is an answer rather than an error (agni issue 1998). The server engine still
 			// reads the design, and a client that would fetch the files sends it there instead.
 			resp.OverCap, resp.Files = true, nil
 			return resp, nil
 		}
-		sum := sha256.Sum256(b)
-		resp.Files = append(resp.Files, &webapi.DesignFile{Path: p, Size: int64(len(b)), Sha256: "sha256:" + hex.EncodeToString(sum[:]), Board: board != "" && p == board})
+		resp.Files = append(resp.Files, &webapi.DesignFile{Path: p, Size: size, Sha256: sum, Board: board != "" && p == board})
 	}
 	return resp, nil
+}
+
+// hashFile returns a file's size and its "sha256:<hex>" hash. With a FileStamper it answers from the
+// hash kept under the file's stamp, and reads the file only when the stamp has moved. The stamp is
+// taken before the read, so a file that changes during the read is read again on the next listing.
+func (s *WorkspaceService) hashFile(ctx context.Context, fu mounts.URI) (int64, string, bool) {
+	var size int64
+	var mod time.Time
+	stamped := false
+	if st, ok := s.files.(FileStamper); ok && s.hashes != nil {
+		if size, mod, stamped = st.Stamp(ctx, fu); stamped {
+			if sum, ok := s.hashes.get(fu.String(), size, mod); ok {
+				return size, sum, true
+			}
+		}
+	}
+	b, err := s.files.ReadFile(ctx, fu)
+	if err != nil {
+		return 0, "", false
+	}
+	h := sha256.Sum256(b)
+	sum := "sha256:" + hex.EncodeToString(h[:])
+	if stamped && int64(len(b)) == size {
+		s.hashes.put(fu.String(), size, mod, sum)
+	}
+	return int64(len(b)), sum, true
 }
 
 // boardFile returns the path of the design's board tier within u's mount, as Ingest resolves it. It

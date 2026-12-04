@@ -187,6 +187,15 @@ func warmSeeds(s *seeds) connect.UnaryInterceptorFunc {
 	}
 }
 
+// seedHooks is the interceptor list that warms seeds, or none when warm is false. A server that does
+// not warm still serves /seed/, and builds a seed when a page asks for it.
+func seedHooks(s *seeds, warm bool) []connect.Interceptor {
+	if !warm {
+		return nil
+	}
+	return []connect.Interceptor{warmSeeds(s)}
+}
+
 // designNamed is the design a request lists or reads. It answers false for any other request, and for
 // a design sent as files, which has no seed to warm.
 func designNamed(msg any) (mounts.URI, bool) {

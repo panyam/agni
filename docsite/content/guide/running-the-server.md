@@ -1321,6 +1321,16 @@ the cap opens on the server engine whichever engine the page asked for, and the 
 fetched no file. `check --remote` cannot send such a design, so name it in a mount the server holds.
 The same cap bounds a design sent as files.
 
+A server also builds each design's seed, the store a browser worker would write for it, so a page
+on the `wasm` engine restores the parsed board rather than parsing it itself (agni issue 1525). By
+default it builds one in the background as soon as a request names the design, so a teammate's first
+`wasm` visit finds it ready (agni issue 1572). Building a seed parses the board a second time. On
+Jetson's 81 MB board that takes one open's peak from 259 MiB to 453 MiB. A server whose viewers read
+on the server engine has no use for the seed, and `--warm-seeds=false` builds one only when a `wasm`
+page asks for it (agni issue 2122). The Helm chart runs that way unless its `warmSeeds` value says
+otherwise. The server keeps each listed file's hash by its size and modification time, so a design
+listed again reads only the files that changed.
+
 When the Load page can't read a design but the viewer can still open it, **Open the viewer anyway**
 counts down from 5 and then opens the viewer. **Stay** keeps you on the page with the reason.
 

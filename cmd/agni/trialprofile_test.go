@@ -4,6 +4,7 @@ import (
 	"context"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/panyam/agni/feedback"
@@ -14,7 +15,7 @@ func profileOf(t *testing.T, project, m, design string, viewers int) *feedback.P
 	t.Helper()
 	freshWorkspace(t)
 	cliMountSpecs = []string{m + "=" + filepath.Join("..", "..", "examples", project)}
-	p, err := profileDesign(context.Background(), "mount://"+m+"/"+design, viewers)
+	p, err := profileDesign(context.Background(), "mount://"+m+"/"+design, profileOptions{viewers: viewers})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,5 +85,28 @@ func TestTrialProfilesOfTwoDesignsDiffer(t *testing.T) {
 	}
 	if len(gateway.Viewers) != 0 {
 		t.Errorf("--viewers 0 measured %d viewer runs, want none", len(gateway.Viewers))
+	}
+}
+
+// With --warm-seeds=false the profile's server builds no seed for a viewer, as the chart's pods run,
+// so the seed step is skipped and the report says why (agni issue 2122).
+func TestTrialProfileOfAServerThatDoesNotWarmSeeds(t *testing.T) {
+	freshWorkspace(t)
+	cliMountSpecs = []string{"tut=" + filepath.Join("..", "..", "examples", "tutorial-project")}
+	p, err := profileDesign(context.Background(), "mount://tut/boards/gateway", profileOptions{noWarmSeeds: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range p.Steps {
+		if s.Step == feedback.ViewSeed && s.Status != feedback.StatusSkipped {
+			t.Errorf("the seed step: %s, want skipped on a server that does not warm seeds", s.Status)
+		}
+		if s.Step != feedback.ViewSeed && s.Status != feedback.StatusOK {
+			t.Errorf("step %q: %s (%s)", s.Step, s.Status, s.Error)
+		}
+	}
+	md := (feedback.Report{Profile: p}).Markdown()
+	if !p.SeedsOff || !strings.Contains(md, "--warm-seeds=false") {
+		t.Errorf("seeds off %v; the report should say the server warmed none:\n%s", p.SeedsOff, md)
 	}
 }

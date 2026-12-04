@@ -41,10 +41,12 @@ The viewers table gives the same two figures for several viewers at once, warm a
 under the steps gives the most resident memory the OS counted for the whole run. On Jetson it ran
 about 20% above the steps' highest peak, since the peaks count only the Go runtime's memory.
 
-One step builds the browser engine's seed. A server builds a seed for each design a request names,
-in the background, so a page that analyses the design in the browser can start from it. Only a build
-that can name its version does this, as a release does. A plain `go build` skips the step and says
-so under the table.
+One step builds the browser engine's seed. By default a server builds a seed for each design a
+request names, in the background, so a page that analyses the design in the browser can start from
+it. Only a build that can name its version does this, as a release does, and a plain `go build`
+skips the step and says so under the table. The Helm chart runs its pods with `--warm-seeds=false`,
+since its viewers read on the server engine, and `agni trial --profile --warm-seeds=false` measures
+that.
 
 ## Sample boards
 
@@ -59,17 +61,20 @@ release does. Memory is in MiB.
 | hackrf-one | 1681 | 4.4 | 4315 | 34 | 98 | 191 | 211 |
 | cynthion | 1603 | 6.0 | 4273 | 36 | 106 | 189 | 225 |
 | mnt-reform-motherboard30 | 2368 | 11.2 | 11035 | 59 | 155 | 326 | 340 |
-| jetson-agx-thor-baseboard | 5426 | 80.9 | 25386 | 129 | 503 | 1907 | 1525 |
+| jetson-agx-thor-baseboard | 5426 | 80.9 | 25386 | 127 | 453 | 518 | 1072 |
+| jetson-agx-thor-baseboard, `--warm-seeds=false` | 5426 | 80.9 | 25386 | 110 | 259 | 450 | 660 |
 
 Three patterns hold across them.
 
 - What a server keeps for one viewer grows with pins, about 24 KB a pin, within 6 MiB on every board.
 - The peak of one cold open grows with the board file, about 41 MiB plus 5.4 times its bytes above
   the idle server, within 28 MiB.
-- A viewer beyond the first keeps 1 to 4 MiB more on the small and mid boards. On Jetson each one
-  keeps about 23 MiB more, and five warm viewers peak far above one. Every request that names a
-  design re-reads and re-hashes its files to warm the seed, and Jetson's come to 92 MB. A build
-  that warms no seed peaks at 485 MiB for the same five viewers. Agni issue 2122 tracks the fix.
+- A viewer beyond the first keeps 1 to 4 MiB more on the small and mid boards, and about 4 MiB on
+  Jetson. Five warm viewers on Jetson peak at 1.1 times one viewer's peak. Before agni issue 2122
+  each request that named a design re-read and re-hashed its 92 MB of files, and the same five
+  peaked at 1318 MiB.
+- Building the seed parses the board a second time. On Jetson a cold open peaks at 453 MiB with it
+  and 259 MiB without, which is what `--warm-seeds=false` saves.
 
 ## Choose a pod's memory
 
@@ -78,7 +83,7 @@ open it at once, and take the cold row's peak. Then add the other boards the pod
 one, take `live` after its last step and add a few MiB per viewer. Leave the rest of the limit as
 headroom for the cache. By default `--design-cache-bytes` bounds the cache at half the limit.
 
-On the table above, a 2 GiB pod serving Jetson-sized boards fits one cold open of five viewers
-with room for two or three more boards kept open. The same pod serving boards the size of
+On the table above, a 2 GiB pod serving Jetson-sized boards with `--warm-seeds=false` fits a cold
+open of five viewers with room for about ten more boards kept open. The same pod serving boards the size of
 mnt-reform fits a cold open and about twenty more boards kept open. The multi-replica mission (agni
 issue 2124) runs several such pods behind one ingress, with each design's viewers on one of them.

@@ -123,3 +123,54 @@ func TestOnlyAListingOrAReadOfAMountedDesignWarmsASeed(t *testing.T) {
 		}
 	}
 }
+
+// With --warm-seeds false a request that names a design builds no seed, and the seed's own request
+// still builds one (agni issue 2122). A server whose viewers read on the server engine then parses
+// a board once rather than twice.
+func TestAServerThatDoesNotWarmSeedsBuildsOneWhenAsked(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", "..", "examples", "tutorial-project"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ms := []mounts.Mount{mountset.Folder("tut", root)}
+	s := newSeeds(servedAPIFor(t, nil, ms).Workspace, tableOf(ms), func() string { return "v1" })
+
+	if hooks := seedHooks(s, true); len(hooks) != 1 {
+		t.Fatalf("a warming server has %d seed hooks, want 1", len(hooks))
+	}
+	hooks := seedHooks(s, false)
+	if len(hooks) != 0 {
+		t.Errorf("a server that does not warm has %d seed hooks, want none", len(hooks))
+	}
+	var call connect.UnaryFunc = func(context.Context, connect.AnyRequest) (connect.AnyResponse, error) {
+		return connect.NewResponse(&webapi.ListDesignFilesResponse{}), nil
+	}
+	for _, h := range hooks {
+		call = h.WrapUnary(call)
+	}
+	for _, req := range []connect.AnyRequest{
+		connect.NewRequest(&webapi.ListDesignFilesRequest{Uri: "mount://tut/boards/gateway"}),
+		connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://tut/boards/gateway"}}),
+	} {
+		if _, err := call(context.Background(), req); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// A warm starts its build at once, so a quarter second is long enough to see one begin.
+	time.Sleep(250 * time.Millisecond)
+	if n := s.builds.Load(); n != 0 {
+		t.Fatalf("a listing and a read built %d seeds, want none", n)
+	}
+
+	srv := httptest.NewServer(s)
+	t.Cleanup(srv.Close)
+	resp, err := http.Get(srv.URL + "/seed/tut/boards/gateway")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || len(body) == 0 || s.builds.Load() != 1 {
+		t.Errorf("the seed's request: %d, %d bytes, %d builds; want the seed, built once", resp.StatusCode, len(body), s.builds.Load())
+	}
+}

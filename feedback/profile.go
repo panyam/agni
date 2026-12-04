@@ -25,9 +25,12 @@ type Profile struct {
 	// MaxRSS is the most resident memory the OS counted for the process across the whole profile,
 	// or 0 where the OS will not say. It runs above the steps' peaks, which count only the Go
 	// runtime's memory.
-	MaxRSS  int64         `json:"max_rss_bytes"`
-	Steps   []ProfileStep `json:"steps"`
-	Viewers []ViewerRun   `json:"viewers"`
+	MaxRSS int64 `json:"max_rss_bytes"`
+	// SeedsOff says the server ran with --warm-seeds=false, as the Helm chart's pods do, so no viewer
+	// step built a browser-engine seed.
+	SeedsOff bool          `json:"seeds_off,omitempty"`
+	Steps    []ProfileStep `json:"steps"`
+	Viewers  []ViewerRun   `json:"viewers"`
 }
 
 // Inputs are the files the design's analysis reads, as the server lists them for a browser. The
@@ -120,7 +123,9 @@ func (p *Profile) markdown(b *strings.Builder) {
 		fmt.Fprintf(b, "| %s | %s | %s | %s | %s | %s | %d | %d | %d |\n", s.Step, status, s.Duration.Round(time.Millisecond), mib(s.Answer), mib(s.Live), mib(s.Peak), s.Built, s.Restored, s.Kept)
 	}
 	for _, s := range p.Steps {
-		if s.Step == ViewSeed && s.Status == StatusSkipped {
+		if s.Step == ViewSeed && s.Status == StatusSkipped && p.SeedsOff {
+			b.WriteString("\nThe server ran with --warm-seeds=false, as the Helm chart's pods do, so a viewer on the server engine built no browser-engine seed.\n")
+		} else if s.Step == ViewSeed && s.Status == StatusSkipped {
 			b.WriteString("\nThis build warms no browser-engine seeds, since it cannot name its version. A release build, or one from `make agni`, warms one per design it opens, which costs more.\n")
 		}
 	}
