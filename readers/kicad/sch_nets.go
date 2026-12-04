@@ -73,10 +73,12 @@ var kicadNaming = netgraph.Options{AlphaTies: true}
 // then escapes a slash again and drops line breaks. So "FTDI_CBUS0{slash}SDA" is kept as written,
 // and the "/" separating a sheet path from a name does not collide with one inside it.
 func netName(raw string) string {
-	s := unescapeName(raw)
-	s = strings.NewReplacer("/", "{slash}", "\n", "", "\r", "").Replace(s)
-	return s
+	return netNameEscapes.Replace(unescapeName(raw))
 }
+
+// netNameEscapes and kicadEscapes are built once. A Replacer builds its lookup table on first use,
+// and building one per name cost about 130 MB per open step on Jetson (agni 2130).
+var netNameEscapes = strings.NewReplacer("/", "{slash}", "\n", "", "\r", "")
 
 // sheetScope places one sheet INSTANCE's geometry inside a design-wide net solve (WS1-018). The
 // zero value is the plain single-sheet read, with no offset, bare local names and first-entry ref
@@ -588,22 +590,23 @@ func unescapeName(s string) string {
 	if !strings.Contains(s, "{") {
 		return s
 	}
-	repl := strings.NewReplacer(
-		"{slash}", "/",
-		"{colon}", ":",
-		"{space}", " ",
-		"{dblquote}", `"`,
-		"{quote}", "'",
-		"{lt}", "<",
-		"{gt}", ">",
-		"{bar}", "|",
-		"{comma}", ",",
-		"{tab}", "\t",
-		"{return}", "\n",
-		"{brace}", "{",
-	)
-	return repl.Replace(s)
+	return kicadEscapes.Replace(s)
 }
+
+var kicadEscapes = strings.NewReplacer(
+	"{slash}", "/",
+	"{colon}", ":",
+	"{space}", " ",
+	"{dblquote}", `"`,
+	"{quote}", "'",
+	"{lt}", "<",
+	"{gt}", ">",
+	"{bar}", "|",
+	"{comma}", ",",
+	"{tab}", "\t",
+	"{return}", "\n",
+	"{brace}", "{",
+)
 
 // gp converts a geom point to a netgraph grid point; a nil point is the origin.
 func gp(p *geom.Point) netgraph.Point {

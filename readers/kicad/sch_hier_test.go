@@ -224,3 +224,17 @@ func TestNetNameUnescape(t *testing.T) {
 	}
 	t.Fatalf("no /VPP{slash}MCLR net; nets: %v", d.Nets)
 }
+
+// Spelling a net name builds no replacer of its own (agni 2130). A replacer built per name allocated
+// about 130 MB per open step on Jetson. Each name still allocates its result, so the bound is small
+// and not zero.
+func TestNetNameBuildsNoReplacerPerCall(t *testing.T) {
+	name := "VPP{slash}MCLR/A{colon}B"
+	if got := netName(name); got != "VPP{slash}MCLR{slash}A:B" {
+		t.Fatalf("netName(%q) = %q", name, got)
+	}
+	allocs := testing.AllocsPerRun(100, func() { netName(name) })
+	if allocs > 4 {
+		t.Errorf("netName allocated %.0f times per call, want at most 4", allocs)
+	}
+}
