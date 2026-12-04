@@ -11,3 +11,4 @@ This file covers how agni compares an identifier across two documents, such as a
 - **A fuzzy match needs both ends to agree** (`tokenSubsequence`). `GMAC0_TXD2` meets `GMAC0_MII_RGMII_TXD2` loosely. `TXD` never meets `UART0_TXD`, and a single token is never fuzzy.
 - **A test of a loose match uses an anchored pair**, or it tests nothing.
 - **A caller comparing many against many builds a map keyed on `Canonical`** and does not nest `Compare`. 200 rows against 1600 nets is 320,000 comparisons.
+- **`ident.EditDistance` ranks the names nearest a misspelled one**, for the rule catalog and `render --highlight` (agni 1225). C33 refuses a second copy in another package.
