@@ -266,7 +266,8 @@ own. A design.yaml with no intent leaves the stored intent as it was.
 
 When the design.yaml extends a project.yaml, push first keeps that project as a pack, the way agni
 packs push does, under the project's name. A pack the server already holds with the same hash is
-left alone. Check the design with --pack and that name. --no-pack skips it.`,
+left alone. The design then reads under that pack, as a design agni designs add keeps does, so a
+check of it by name applies the project's rules and bom_mapping. --no-pack skips it.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := client(cmd)
@@ -279,11 +280,11 @@ left alone. Check the design with --pack and that name. --no-pack skips it.`,
 					return err
 				}
 			}
-			if err := c.push(cmd.Context(), cmd.OutOrStdout(), args[0], pushID, pushTitle, pushSeries); err != nil {
+			if err := c.push(cmd.Context(), cmd.OutOrStdout(), args[0], pushID, pushTitle, pushSeries, pack); err != nil {
 				return err
 			}
 			if pack != "" {
-				fmt.Fprintf(cmd.ErrOrStderr(), "note: check it under its project's rules with --pack %s\n", strings.TrimPrefix(pack, "packs/"))
+				fmt.Fprintf(cmd.ErrOrStderr(), "note: the design reads under %s, so a check of it applies its project's rules with no --pack\n", pack)
 			}
 			return nil
 		},
@@ -978,8 +979,9 @@ func retryUpload[T any](ctx context.Context, c *designsClient, have fileSet, wri
 	}
 }
 
-// push keeps a folder's design on the server.
-func (c *designsClient) push(ctx context.Context, w io.Writer, dir, id, title, series string) error {
+// push keeps a folder's design on the server. pack, when not empty, is the "packs/{pack}" pushExtends
+// kept, and the design is set to read under it.
+func (c *designsClient) push(ctx context.Context, w io.Writer, dir, id, title, series, pack string) error {
 	rels, err := walkLocal(dir)
 	if err != nil {
 		return err
@@ -1058,6 +1060,14 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir, id, title, s
 	d, err := unary(ctx, c.designs.GetDesign, &webapi.GetDesignRequest{Name: name})
 	if err != nil {
 		return err
+	}
+	// The design reads under the project pack pushExtends kept, as AddDesigns attaches one (agni issue
+	// 2114). A pack the design already names, or one a person added, stays where it is.
+	if pack != "" && !slices.Contains(d.GetPacks(), pack) {
+		in := &webapi.Design{Name: name, Packs: append(slices.Clone(d.GetPacks()), pack)}
+		if d, err = unary(ctx, c.designs.UpdateDesign, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"packs"}}}); err != nil {
+			return err
+		}
 	}
 	printDesign(w, d)
 	for _, a := range resp.GetArtifacts() {
