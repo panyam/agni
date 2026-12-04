@@ -100,7 +100,7 @@ release.
   links take `part:` and `design:`. 11 of 16, next #374.
   PR 2094 also closed #2079 on #1710, so four readers keep their documentation layers on hidden
   rows. PR 2108 closed #2095: KiCad and ODB++ chamfered pads read and draw with their corners cut.
-  royalblue's J1.3 stays in `odb_oracle.baseline`, since KiCad's export mirrors it twice (#2114).
+  royalblue's J1.3 stays in `odb_oracle.baseline`, since KiCad's export mirrors it twice (#2118).
 - **A Datalog rule steps down on a circuit shape** (PR 2018). A rule file's `step_down:` entries
   answer not-considered with a reason, the wire `QueryRule` carries them with the domain (#445), and
   all four `core/check` shape helpers read `stdlib/lib` members. `notASupply` and `moduleFedOnly`
