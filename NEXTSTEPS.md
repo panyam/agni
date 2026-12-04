@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-04, at `58ae6993`.
+Last pruned 2026-12-04, at `406da1b8`.
 
 ## At a glance
 
@@ -21,7 +21,7 @@ software and reads the open steps three to four times slower (#2053). A slow was
 exercise is worth checking against its `agni seed` line first, since a refused seed (`put: 0`) is
 silent and makes the browser parse the board itself. #2066 moved to #1710, with its findings at the
 top: an ODB++ Jetson open reads its board in 768 ms and packs it in 230 ms, and nothing tracks the
-read yet. #2091 (waiting) holds a server-side listing cache. Mission #1710 (open any format) is active since 2026-12-02, at 31 of 36, with #1208 next. PR 2119 closed #2114: the packed board rounds roundrect and oval pads (Glasgow's packed bytes grew 17%), and a pushed or linked design keeps its BOM and reads it under its project's pack with no `--pack`. #2118 (waiting) holds #2114's four items that wait on a board, an export or a team. PR 2117 closed #1107: an EDIF design with a `.kicad_pcb` companion reads that board's `.kicad_pro`, so its copper checks hold to the board's declared minimums and its nets take the project's net classes. PR 2116 closed #1225: `render --highlight` refuses a subject no sheet draws and suggests the nearest names. PR 2113 closed #2109, #2111 and #2112: `make exercise-formats` passes every row with an oracle at `64f1774c`, xschem against xschem 3.4.4 in the trixie `agni-native` image, and the remaining gaps are kicad-cli's ODB++ exporter's or wait on #2103. That meets #1710's done-when, so closing it and picking the next mission (#1611 marks or #1711 datasheets) is the user's call. PR 2110 closed #134: the gEDA and xschem readers expand sub-sheets, naming parts and nets as lepton-netlist does, and pinned three Java POM and module files only an empty Gradle cache resolves. PR 2107 closed #373: agni reads a design's bill of materials and reconciles it with the netlist. PR 2115 closed #2093, #2105 and #2106: a BOM reads from `.xlsx` and a stored design keeps it, KiCad's roundrect ratio and Altium's fills are read, and Allegro's silkscreen logo fills less its holes. PR 2104 closed
+read yet. #2091 (waiting) holds a server-side listing cache. Mission #1710 (open any format) is active since 2026-12-02, at 32 of 36, with #1355 next. Its exercise, `make exercise-formats`, passed every row with an oracle at `406da1b8` on 2026-12-04. Mission #2124 (serve from several replicas, size the pods from a report) is active too, and its P1 #2123 heads the queue. PR 2121 closed #1208: a wire on an EDIF drawing whose name two nets share takes the id of the net its pins join, so one of them lights and badges alone. #2120 (waiting) holds stamping those ids once at the cached read. PR 2119 closed #2114: the packed board rounds roundrect and oval pads (Glasgow's packed bytes grew 17%), and a pushed or linked design keeps its BOM and reads it under its project's pack with no `--pack`. #2118 (waiting) holds #2114's four items that wait on a board, an export or a team. PR 2117 closed #1107: an EDIF design with a `.kicad_pcb` companion reads that board's `.kicad_pro`, so its copper checks hold to the board's declared minimums and its nets take the project's net classes. PR 2116 closed #1225: `render --highlight` refuses a subject no sheet draws and suggests the nearest names. PR 2113 closed #2109, #2111 and #2112: `make exercise-formats` passes every row with an oracle at `64f1774c`, xschem against xschem 3.4.4 in the trixie `agni-native` image, and the remaining gaps are kicad-cli's ODB++ exporter's or wait on #2103. That meets #1710's done-when, so closing it and picking the next mission (#1611 marks or #1711 datasheets) is the user's call. PR 2110 closed #134: the gEDA and xschem readers expand sub-sheets, naming parts and nets as lepton-netlist does, and pinned three Java POM and module files only an empty Gradle cache resolves. PR 2107 closed #373: agni reads a design's bill of materials and reconciles it with the netlist. PR 2115 closed #2093, #2105 and #2106: a BOM reads from `.xlsx` and a stored design keeps it, KiCad's roundrect ratio and Altium's fills are read, and Allegro's silkscreen logo fills less its holes. PR 2104 closed
 #2099: `CLAYR6.EDF` holds only the top page of an older revision, so EDIF's exercise row says no
 oracle. #2103 (waiting) holds finding an EDIF pair from one save, and the user may have an
 `.edn`/`.eds` pair for it. A sanitized `agni edif inspect` pair report was proposed there, not filed. PR 2097 closed #1328: a
@@ -48,7 +48,7 @@ audited yet. `cmd/agni/CLAUDE.md` and `build/check-rule.md` cover the oracles an
 
 #1799 (enterprise) closed on 2026-11-23, and CI keeps running `make exercise-enterprise`,
 `exercise-enterprise-bundle` and `kind-up exercise-enterprise-helm`. `guide/deploying/` walks an
-admin through it, and nobody has followed it by hand on a fresh VM yet. v0.15.5 is the latest
+admin through it, and nobody has followed it by hand on a fresh VM yet. v0.15.8 is the latest
 release.
 
 - **agni is on goapplib v0.7.51, oneauth v0.3.28, servicekit v0.2.8 and ci-actions v0.1.5.**
