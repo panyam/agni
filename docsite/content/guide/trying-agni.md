@@ -71,6 +71,12 @@ number, no datasheet entry, no pin-mux table for the pin, and so on), and how ma
 inferred. A pin, a net and a function are all your board's words, so none of them is kept, only how
 many.
 
+### Measuring what serving a board costs
+
+`agni trial <board> --profile` also measures what serving the board costs a server: each step of a
+viewer's open, with its time and memory, then five viewers at once. The report still holds nothing
+from the board. [Sizing a server](../sizing-a-server/) reads it and turns it into a pod's memory.
+
 ### Signing off a pin map in a clean room
 
 A team checking its own board's pin map runs three commands where the board lives, and only the last

@@ -26,4 +26,5 @@ from first read through to a house checklist gating CI, adding one capability at
 - **[Seeing the board's layer stack](board-stack/)** draws the board's layers apart, so you can see which inner layer carries a net and which layers a via joins.
 - **[Running the server](running-the-server/)** brings the viewer up with Docker over your mounted designs.
 - **[Deploying](deploying/)** takes an admin from a fresh machine or cluster to agni against their own GitHub Enterprise Server.
+- **[Sizing a server](sizing-a-server/)** measures what serving your own boards costs, with a report that holds nothing from them, and turns it into a pod's memory.
 - **[CLI reference](cli-reference/)** lists every command and flag.

@@ -1,0 +1,147 @@
+package feedback
+
+import (
+	"fmt"
+	"strings"
+	"time"
+)
+
+// Profile is what serving one design costs a server, measured by `agni trial --profile` (agni issue
+// 2123). A team sizes its pods from it without sending us the design. Like the rest of the Report,
+// every field is a count, a byte size, a duration or a value from a fixed vocabulary here.
+//
+// Memory is the trial process's own, read through runtime/metrics while it serves the design to
+// itself on a loopback port. Live is the heap a forced collection leaves, above the idle server's.
+// Peak is the most memory the runtime held from the OS at any 10 ms sample during the step, and it
+// counts the idle server too, as a pod's limit would.
+type Profile struct {
+	Inputs Inputs `json:"inputs"`
+	// Pins counts every pin a net connects, which sets most of what a design keeps.
+	Pins  int         `json:"pins"`
+	Board *BoardShape `json:"board,omitempty"`
+	// IdleLive and IdlePeak are the server before it opened anything.
+	IdleLive int64 `json:"idle_live_bytes"`
+	IdlePeak int64 `json:"idle_peak_bytes"`
+	// MaxRSS is the most resident memory the OS counted for the process across the whole profile,
+	// or 0 where the OS will not say. It runs above the steps' peaks, which count only the Go
+	// runtime's memory.
+	MaxRSS  int64         `json:"max_rss_bytes"`
+	Steps   []ProfileStep `json:"steps"`
+	Viewers []ViewerRun   `json:"viewers"`
+}
+
+// Inputs are the files the design's analysis reads, as the server lists them for a browser. The
+// board is its own tier. Design counts the rest: schematics, netlists, descriptors and config.
+type Inputs struct {
+	DesignFiles int   `json:"design_files"`
+	DesignBytes int64 `json:"design_bytes"`
+	BoardFiles  int   `json:"board_files"`
+	BoardBytes  int64 `json:"board_bytes"`
+}
+
+// BoardShape is the board as `agni board` counts it, with its pads.
+type BoardShape struct {
+	Layers int `json:"layers"`
+	Parts  int `json:"parts"`
+	Nets   int `json:"nets"`
+	Tracks int `json:"tracks"`
+	Vias   int `json:"vias"`
+	Zones  int `json:"zones"`
+	Pads   int `json:"pads"`
+}
+
+// ViewerStep is one thing the viewer asks a server for when it opens a design, from a fixed list.
+type ViewerStep string
+
+// The steps one viewer's open walks, in order.
+const (
+	ViewOpen ViewerStep = "open the design"
+	// ViewSeed is the browser engine's seed, which a server builds in the background whenever a
+	// request names a design, when the build can name its version (agni issues 1525, 1572).
+	ViewSeed   ViewerStep = "build the browser engine's seed"
+	ViewSheets ViewerStep = "draw every sheet"
+	ViewBoard  ViewerStep = "read the board"
+	ViewLayers ViewerStep = "pack the board's layers"
+	ViewCheck  ViewerStep = "run every rule"
+)
+
+// ProfileStep is one viewer step on a server that had not read the design before.
+type ProfileStep struct {
+	Step     ViewerStep    `json:"step"`
+	Status   Status        `json:"status"`
+	Error    ErrorKind     `json:"error,omitempty"`
+	Duration time.Duration `json:"duration_ns"`
+	// Answer is the bytes of the step's answers, as binary protobuf.
+	Answer int64 `json:"answer_bytes"`
+	Live   int64 `json:"live_bytes"`
+	Peak   int64 `json:"peak_bytes"`
+	// Built, Restored and Kept count the step's cached reads by the tier that answered them: read
+	// from the files, restored from the answers store, or already in memory.
+	Built    int `json:"built"`
+	Restored int `json:"restored"`
+	Kept     int `json:"kept"`
+}
+
+// Warmth is whether a viewer run found the design already read.
+type Warmth string
+
+// A warm run follows the first viewer's open, and a cold run starts on a server that has read
+// nothing.
+const (
+	Warm Warmth = "warm"
+	Cold Warmth = "cold"
+)
+
+// ViewerRun is several viewers opening the design at the same moment, each with its own snapshot,
+// each walking every ViewerStep.
+type ViewerRun struct {
+	Warmth   Warmth        `json:"warmth"`
+	Viewers  int           `json:"viewers"`
+	Failed   int           `json:"failed"`
+	Duration time.Duration `json:"duration_ns"`
+	Live     int64         `json:"live_bytes"`
+	Peak     int64         `json:"peak_bytes"`
+}
+
+// markdown renders the profile for Report.Markdown.
+func (p *Profile) markdown(b *strings.Builder) {
+	in := p.Inputs
+	fmt.Fprintf(b, "\nInputs: %s in %s, board %s in %s, %d pins", mib(in.DesignBytes), files(in.DesignFiles), mib(in.BoardBytes), files(in.BoardFiles), p.Pins)
+	if bs := p.Board; bs != nil {
+		fmt.Fprintf(b, "; board %d layers, %d parts, %d nets, %d tracks, %d vias, %d zones, %d pads", bs.Layers, bs.Parts, bs.Nets, bs.Tracks, bs.Vias, bs.Zones, bs.Pads)
+	}
+	fmt.Fprintf(b, ".\n\nIdle server: %s live, %s held. Live below is the heap a collection leaves, above the idle server's. Peak is the most the process held from the OS.\n\n", mib(p.IdleLive), mib(p.IdlePeak))
+	b.WriteString("| viewer step | status | time | answer | live | peak | built | restored | kept |\n|---|---|---|---|---|---|---|---|---|\n")
+	for _, s := range p.Steps {
+		status := string(s.Status)
+		if s.Error != ErrorNone {
+			status += " (" + string(s.Error) + ")"
+		}
+		fmt.Fprintf(b, "| %s | %s | %s | %s | %s | %s | %d | %d | %d |\n", s.Step, status, s.Duration.Round(time.Millisecond), mib(s.Answer), mib(s.Live), mib(s.Peak), s.Built, s.Restored, s.Kept)
+	}
+	for _, s := range p.Steps {
+		if s.Step == ViewSeed && s.Status == StatusSkipped {
+			b.WriteString("\nThis build warms no browser-engine seeds, since it cannot name its version. A release build, or one from `make agni`, warms one per design it opens, which costs more.\n")
+		}
+	}
+	if p.MaxRSS > 0 {
+		fmt.Fprintf(b, "\nThe OS counted at most %s resident across the whole profile.\n", mib(p.MaxRSS))
+	}
+	if len(p.Viewers) > 0 {
+		b.WriteString("\n| viewers at once | design | failed | time | live | peak |\n|---|---|---|---|---|---|\n")
+		for _, v := range p.Viewers {
+			fmt.Fprintf(b, "| %d | %s | %d | %s | %s | %s |\n", v.Viewers, v.Warmth, v.Failed, v.Duration.Round(time.Millisecond), mib(v.Live), mib(v.Peak))
+		}
+	}
+}
+
+// files is a count of files, in words.
+func files(n int) string {
+	if n == 1 {
+		return "1 file"
+	}
+	return fmt.Sprintf("%d files", n)
+}
+
+// mib is n bytes in mebibytes, to one decimal.
+func mib(n int64) string { return fmt.Sprintf("%.1f MiB", float64(n)/(1<<20)) }

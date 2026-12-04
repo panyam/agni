@@ -27,6 +27,10 @@ func TestATrialReportHoldsNothingFromTheDesign(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The profile crosses the boundary too, so it is held to the same names (agni issue 2123).
+	if rep.Profile, err = profileDesign(context.Background(), design, 1); err != nil {
+		t.Fatal(err)
+	}
 	var js bytes.Buffer
 	if err := writeTrial(&js, "json", rep); err != nil {
 		t.Fatal(err)
@@ -58,6 +62,9 @@ func TestATrialReportHoldsNothingFromTheDesign(t *testing.T) {
 	// really reported something, so a report that says nothing would not pass for a sanitized one.
 	if n := len(names); n < 40 {
 		t.Fatalf("collected %d names from the design, too few for the check to mean anything", n)
+	}
+	if p := rep.Profile; p == nil || p.Pins == 0 || len(p.Steps) == 0 || !strings.Contains(rep.Markdown(), "| viewer step |") {
+		t.Errorf("the report holds no profile to look in: %+v", rep.Profile)
 	}
 	if rep.ProjectRules.Findings == 0 || len(rep.Rules) < 10 {
 		t.Errorf("project findings %d, shipped rules %d; the run should report both", rep.ProjectRules.Findings, len(rep.Rules))
