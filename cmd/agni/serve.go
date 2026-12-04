@@ -843,7 +843,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		workspace.WithHiddenRoots()
 		features = append(features, "auth")
 	}
-	seedCache := newSeeds(workspace, table, wasmengine.StoreVersion)
+	seedCache := newSeeds(workspace, table, wasmengine.StoreVersion).lendingBoards(loader)
 	budgeted := connect.WithInterceptors(budget.Interceptor())
 	// ReviewService (WS9-047) is the served `agni review`, built with the CheckService above from
 	// one composed catalog. The wasm engine registers through the same server.API.

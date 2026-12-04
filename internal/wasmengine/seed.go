@@ -41,6 +41,12 @@ const SeedVersionHeader = "Agni-Store-Version"
 type SeedFile struct {
 	Path  string
 	Bytes []byte
+	// Held keeps the file's bytes from the engine, as a page holds a board back from its serve worker
+	// (agni issue 992). The engine sees a placeholder, and Bytes is unused. SHA256 ("sha256:<hex>")
+	// and Size are then the file as ListDesignFiles listed it, and the manifest names them.
+	Held   bool
+	SHA256 string
+	Size   int64
 }
 
 // Seed builds a design's store entries the way a browser worker would write them. The engine reads
@@ -51,11 +57,23 @@ type SeedFile struct {
 // It returns no seed for an empty version, since an engine with no version persists nothing. A
 // design with no board still seeds what it read.
 func Seed(ctx context.Context, mount, uri string, files []SeedFile, version string) ([]byte, error) {
+	return SeedWith(ctx, mount, uri, files, version, nil)
+}
+
+// SeedWith is Seed with boards lent by boards (agni issue 2129). A server that already parsed the
+// design's board lends it, and holds the board file back (SeedFile.Held). The seed then costs neither
+// the board's bytes nor a second parse. A read that opens a held file fails as FilesWithheldError,
+// and the caller builds the seed again with the bytes.
+func SeedWith(ctx context.Context, mount, uri string, files []SeedFile, version string, boards BoardLender) ([]byte, error) {
 	if version == "" {
 		return nil, nil
 	}
 	mem := map[string][]byte{}
 	for _, f := range files {
+		if f.Held {
+			mem[f.Path] = WithheldPlaceholder(f.SHA256)
+			continue
+		}
 		mem[f.Path] = f.Bytes
 	}
 	b, err := sumsFileFor(files)
@@ -64,7 +82,7 @@ func Seed(ctx context.Context, mount, uri string, files []SeedFile, version stri
 	}
 	mem[SumsFile] = b
 	store := &capturingStore{entries: map[string][]byte{}}
-	eng, err := NewWith(Options{Store: store, Version: version}, fshost.Mount{Name: mount, FS: fshost.MemFS(mem)})
+	eng, err := NewWith(Options{Store: store, Version: version, Boards: boards}, fshost.Mount{Name: mount, FS: fshost.MemFS(mem)})
 	if err != nil {
 		return nil, err
 	}
@@ -92,6 +110,10 @@ func Seed(ctx context.Context, mount, uri string, files []SeedFile, version stri
 func sumsFileFor(files []SeedFile) ([]byte, error) {
 	m := sumsManifest{Files: map[string]listedSum{}}
 	for _, f := range files {
+		if f.Held {
+			m.Files[f.Path] = listedSum{SHA256: f.SHA256, Size: f.Size}
+			continue
+		}
 		sum := sha256.Sum256(f.Bytes)
 		m.Files[f.Path] = listedSum{SHA256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(f.Bytes))}
 	}
