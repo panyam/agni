@@ -644,8 +644,8 @@ func (s *DesignViewService) HighlightSheet(ctx context.Context, req *webapi.High
 	specs := req.GetSpecs()
 	if nameOnlyCanvas(g) {
 		names := s.readNetNames(ctx, snap)
-		sheet = stampWireNetIDs(sheet, names)
-		specs = sharedNameSpecs(names, specs)
+		sheet = stampWireNetIDs(g, sheet, names)
+		specs = sharedNameSpecs(names, sheet, specs)
 	}
 
 	resp := &webapi.HighlightSheetResponse{}

@@ -1,0 +1,50 @@
+(edif SHAREDNET
+  (edifVersion 2 0 0)
+  (edifLevel 0)
+  (library Lib1
+    (technology
+      (numberDefinition
+        (scale 1 (e 1 -8) (unit DISTANCE))))
+    (cell (rename &c1 "Res")
+      (cellType GENERIC)
+      (view (rename &v1 "sym")
+        (viewType SCHEMATIC)
+        (interface
+          (port (rename &1 "1") (direction INOUT) (designator "1"))
+          (port (rename &2 "2") (direction INOUT) (designator "2")))
+        (symbol
+          (boundingBox (rectangle (pt 0 -20) (pt 100 20)))
+          (figure BOX (rectangle (pt 20 -10) (pt 80 10)))
+          (portImplementation
+            (name &1)
+            (connectLocation (figure GRAPHICS (dot (pt 0 0)))))
+          (portImplementation
+            (name &2)
+            (connectLocation (figure GRAPHICS (dot (pt 100 0)))))))))
+  (design TopDesign
+    (cellRef Top (libraryRef Lib1))
+    (contents
+      (page (rename P1 "Sheet 1")
+        (pageSize (rectangle (pt 0 0) (pt 600 500)))
+        (instance (rename &i1 "$i1")
+          (viewRef v1 (cellRef Res (libraryRef Lib1)))
+          (transform (origin (pt 100 100)))
+          (designator (stringDisplay "R1")))
+        (instance (rename &i2 "$i2")
+          (viewRef v1 (cellRef Res (libraryRef Lib1)))
+          (transform (origin (pt 300 100)))
+          (designator (stringDisplay "R2")))
+        (instance (rename &i3 "$i3")
+          (viewRef v1 (cellRef Res (libraryRef Lib1)))
+          (transform (origin (pt 100 300)))
+          (designator (stringDisplay "R3")))
+        (instance (rename &i4 "$i4")
+          (viewRef v1 (cellRef Res (libraryRef Lib1)))
+          (transform (origin (pt 300 300)))
+          (designator (stringDisplay "R4")))
+        (net (rename &n1 "DUP")
+          (joined (portRef &2 (instanceRef &i1)) (portRef &1 (instanceRef &i2)))
+          (figure NET (path (pointList (pt 200 100) (pt 300 100)))))
+        (net (rename &n2 "DUP")
+          (joined (portRef &2 (instanceRef &i3)) (portRef &1 (instanceRef &i4)))
+          (figure NET (path (pointList (pt 200 300) (pt 300 300)))))))))
