@@ -416,6 +416,10 @@ Each of these exits 0.
   because the old file's test is gone. `git status` showing `M` for a file you meant to create is the
   sign, so check the name first.
 - **A test that loops over rows passes over zero rows.** Give it a count guard (agni 727).
+- **A `cmd/agni` test without a CLI workspace names a file by its base name.** `agni serve` names a
+  board's `source_file` within its mount, and so does the browser engine. A test that compares the
+  two through `servedAPIFor(t, nil, ms)` sees them differ in that one field. Pass the mounts as its
+  `cli` argument too (agni 2129).
 - **`protojson` changes its whitespace from one build to the next, on purpose.** A twin test that
   compares its bytes with a committed file passes in one build and fails in another. Write the file
   through `encoding/json` (`json.Compact`, then `json.Indent`) and compare that (agni 1676).
