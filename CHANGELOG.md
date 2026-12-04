@@ -10,6 +10,21 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.15.8] - 2026-12-04
+
+An EDIF design checked against its KiCad board's project rules, a stored design that keeps its BOM however it arrived, and round pads in WebGL. Full write-up in [`RELEASES/v0.15.8.md`](RELEASES/v0.15.8.md).
+
+### Added
+
+- A design reads its `.kicad_pcb` companion's `.kicad_pro`, so the copper rules and `net.netclass` follow the board's own rules (PR 2117).
+- Linking a declared entry links its BOM and keeps its `bom_mapping:` (PR 2119).
+
+### Changed
+
+- `agni designs push` attaches the project pack it keeps, so a pushed design reads under it with no `--pack` (PR 2119).
+- A `design.yaml` that drops `bom:` drops the kept BOM on push and `add --update` (PR 2119).
+- The packed board rounds roundrect and oval pads, and `packedBoardVersion` moves to 19 (PR 2119).
+
 ## [v0.15.7] - 2026-12-03
 
 A BOM read from `.xlsx` and kept in the store, every formats-exercise row with an oracle passing, and `render --highlight` refusing a net no sheet draws. Full write-up in [`RELEASES/v0.15.7.md`](RELEASES/v0.15.7.md).
