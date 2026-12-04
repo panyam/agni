@@ -280,8 +280,8 @@ github.com/panyam/goapplib/storage/drivers/s3 v0.7.48 h1:1F+dyvLGlyTAwSgLfBV1IN1
 github.com/panyam/goapplib/storage/drivers/s3 v0.7.48/go.mod h1:OnNiUJQXi9FX3QB8vpZwtKUW2PV4A5vXe2fIS7VL/+c=
 github.com/panyam/gocurrent v0.1.4 h1:0ec8QcmwWRcDw3XNsWpb5daCECuwFQZgO4LFly1+JD4=
 github.com/panyam/gocurrent v0.1.4/go.mod h1:456+JKFMjKaVYkAk6zeqPE+5NYjnvgg9CwMLDcaXKS4=
-github.com/panyam/goutils v0.1.16 h1:02Wa85kyVEQfcFS5iI4kL9j6LhHqooIydBmH3Sw0gzY=
-github.com/panyam/goutils v0.1.16/go.mod h1:MyqYmsQontfyecNECIJzUIuI2Lpv7b/tkUvomL9XUWE=
+github.com/panyam/goutils v0.1.17 h1:zHyDnNJKnDNu8ph2GJkrmEwdGY7xTRSyGPJe2xD6fHA=
+github.com/panyam/goutils v0.1.17/go.mod h1:MyqYmsQontfyecNECIJzUIuI2Lpv7b/tkUvomL9XUWE=
 github.com/panyam/jaala v0.1.112 h1:LHHwhb4ABP1GXkgWyh1LLtexYXE4fbR4hnHKaxHiSLc=
 github.com/panyam/jaala v0.1.112/go.mod h1:yBE49SXWZut+g/8qOTviUhn5eYRST83EIi24k6snELg=
 github.com/panyam/jaala/frontends/cypher v0.1.112 h1:DYL/n+wyAZwwWuBECDl5hpnJWcOT6Rr5SrkM4zBqzdo=
