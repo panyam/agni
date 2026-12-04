@@ -20,7 +20,7 @@ Intermittent or open via connections that pass visual inspection.
 
 ### Scope note
 
-Same floor-default posture as track-width. A board that declares its own minimum is held to that instead, because the declaration is the designer saying which process the board is routed for. Today the only such declaration is a KiCad project's `board.design_settings.rules`, read whichever of the project's files names the design. Every finding names which of the two limits it was measured against (agni issue 933).
+Same floor-default posture as track-width. A board that declares its own minimum is held to that instead, because the declaration is the designer saying which process the board is routed for. Today the only such declaration is a KiCad project's `board.design_settings.rules`, read whichever of the project's files names the design or is its declared board companion (agni issue 1107). Every finding names which of the two limits it was measured against (agni issue 933).
 
 ### Query structure
 

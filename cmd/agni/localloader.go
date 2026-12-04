@@ -99,7 +99,16 @@ func (l *localLoader) Design(ctx context.Context, uri mounts.URI, opts ...servic
 	if err := service.AttachBom(ctx, l, d, opts...); err != nil {
 		return nil, err
 	}
+	if err := service.AttachBoardProject(ctx, l, d, opts...); err != nil {
+		return nil, err
+	}
 	return d, nil
+}
+
+// BoardProject applies a KiCad board companion's project to d (agni issue 1107).
+func (l *localLoader) BoardProject(_ context.Context, d *ir.Design, uri mounts.URI) error {
+	readerFor(l.loader).AnnotateFromBoardProject(d, localPath(uri))
+	return nil
 }
 
 // Bom reads a design's bill of materials under mapping (agni issue 373).

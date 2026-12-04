@@ -71,6 +71,10 @@ type Overlay struct {
 	// through the design and its merged config.
 	Bom        mounts.URI
 	BomMapping *configpb.BomMapping
+	// BoardProject is the first `.kicad_pcb` among the design's declared companions, zero when there
+	// is none (agni issue 1107). A design read under this overlay takes that board's `.kicad_pro`
+	// rules and net classes when its entry declares none. It is in the identity through the design.
+	BoardProject mounts.URI
 	// Convention is the convention this overlay's Lexicon was built from. It is nil when the read uses
 	// the built-ins or the server's startup default. ConventionSource says which tier it came from.
 	// Together they let a reader of the lexicon tell a built-in pattern from a project's (agni 1266).
@@ -252,6 +256,9 @@ func (o Overlay) ReadOptions() []ReadOption {
 	}
 	if !o.Bom.IsZero() {
 		opts = append(opts, WithBom(o.Bom, o.BomMapping))
+	}
+	if !o.BoardProject.IsZero() {
+		opts = append(opts, WithBoardProject(o.BoardProject))
 	}
 	// Last, naming every option above, so a read under these options can be cached (agni issue
 	// 895). An overlay that cannot identify itself adds nothing and its reads are never cached.
@@ -467,6 +474,9 @@ func overlayFor(ctx context.Context, resolver ConfigResolver, store ProjectStore
 			return Overlay{}, fmt.Errorf("%w: %s's bom %q: %v", ErrInvalidArgument, d.GetName(), u, err)
 		}
 		o.Bom, o.BomMapping = bu, merged.GetBom()
+	}
+	if o.BoardProject, err = kicadBoardCompanion(d); err != nil {
+		return Overlay{}, err
 	}
 	o.baseConvention = baseConvention
 	o, err = layerPacks(ctx, resolver, packs, o, baseConvention, id)
@@ -697,4 +707,21 @@ func overlayWithRequest(ctx context.Context, resolver ConfigResolver, req *webap
 	}
 	out.id = id
 	return out, nil
+}
+
+// kicadBoardCompanion returns the first `.kicad_pcb` among d's declared companions, or the zero URI
+// when d declares none (agni issue 1107). A board named only by --board-path is not a companion, so
+// it brings no project.
+func kicadBoardCompanion(d *webapi.Design) (mounts.URI, error) {
+	for _, c := range d.GetCompanionUris() {
+		if !strings.EqualFold(path.Ext(c), ".kicad_pcb") {
+			continue
+		}
+		u, err := mounts.ParseURI(c)
+		if err != nil {
+			return mounts.URI{}, fmt.Errorf("%w: %s's companion %q: %v", ErrInvalidArgument, d.GetName(), c, err)
+		}
+		return u, nil
+	}
+	return mounts.URI{}, nil
 }

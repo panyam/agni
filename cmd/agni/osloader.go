@@ -83,6 +83,17 @@ func (l *osLoader) Bom(ctx context.Context, uri mounts.URI, mapping *configpb.Bo
 	return service.LoaderIn(ctx, l.loader).ReadBom(abs, mapping)
 }
 
+// BoardProject applies a KiCad board companion's project to d, through the loader so a kept read
+// records the `.kicad_pro` (agni issue 1107).
+func (l *osLoader) BoardProject(ctx context.Context, d *ir.Design, uri mounts.URI) error {
+	abs, err := l.resolve(ctx, uri)
+	if err != nil {
+		return err
+	}
+	service.LoaderIn(ctx, l.loader).AnnotateFromBoardProject(d, abs)
+	return nil
+}
+
 // Expectations loads the design's `<path>.expect.yaml` sidecar. No sidecar is the normal case, so a
 // missing file returns (nil, nil). Only a bad URI or a malformed sidecar is an error.
 func (l *osLoader) Expectations(ctx context.Context, uri mounts.URI) (*expect.Expectations, error) {

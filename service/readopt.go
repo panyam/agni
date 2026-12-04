@@ -42,6 +42,10 @@ type ReadOptions struct {
 	// Bom is the design's bill of materials and how its columns read (agni issue 373). A read under it
 	// fills the design's BOM tier, ir.Design.bom, after the configuration passes. nil reads no BOM.
 	Bom *BomSource
+	// BoardProject is the design's declared KiCad board companion, zero when it declares none (agni
+	// issue 1107). A read under it applies the board's `.kicad_pro` rules and net classes to a design
+	// whose entry is another format, after the configuration passes.
+	BoardProject mounts.URI
 
 	// parseOnly asks the host for the read before the passes that read configuration (see
 	// formats.Loader.ParseOnly). Only CachingLoader sets it, for the parse level it keeps.
@@ -111,6 +115,13 @@ func ReadOpts(opts ...ReadOption) ReadOptions {
 type BomSource struct {
 	URI     mounts.URI
 	Mapping *configpb.BomMapping
+}
+
+// WithBoardProject applies the project of the board at uri to each design read, when the board is a
+// KiCad `.kicad_pcb` and the design declares no board rules or net classes of its own (agni issue
+// 1107).
+func WithBoardProject(uri mounts.URI) ReadOption {
+	return func(o *ReadOptions) { o.BoardProject = uri; o.fields++ }
 }
 
 // WithBom fills each design read's BOM tier from the file at uri under mapping (agni issue 373). A

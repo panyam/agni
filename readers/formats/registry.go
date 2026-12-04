@@ -176,6 +176,34 @@ func annotateFromProject(l *Loader, d *ir.Design, proPath string) bool {
 	return true
 }
 
+// AnnotateFromBoardProject applies a KiCad board companion's project to a design read from another
+// format, such as an EDIF netlist whose design.yaml names a `.kicad_pcb` beside it (agni issue 1107).
+// The board-wide minimums and the net classes live in the board's same-stem `.kicad_pro`, and KiCad's
+// own DRC checks against them. A board in any other format, a board with no project, or a design that
+// already declares board rules or net classes is left as read, so a KiCad entry's own project wins.
+// It reads through ReadFile, so a kept read goes stale when the project changes.
+func (l *Loader) AnnotateFromBoardProject(d *ir.Design, boardName string) {
+	if d == nil || lowerExt(boardName) != ".kicad_pcb" || declaresProjectRules(d) {
+		return
+	}
+	annotateFromProject(l, d, kicadProjectOf(boardName))
+}
+
+// declaresProjectRules reports whether d already carries what annotateFromProject writes.
+func declaresProjectRules(d *ir.Design) bool {
+	for _, c := range d.GetConstraints() {
+		if k := c.GetKind(); k == kicad.ConstraintKindBoardRules || k == kicad.ConstraintKindNetClass {
+			return true
+		}
+	}
+	for _, n := range d.GetNets() {
+		if len(n.GetNetClasses()) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
 // sheetOpener resolves a schematic's sub-sheet Sheetfile references against its own
 // directory. The geometry walk (readKicadHierarchy) uses the same opener, so netlist and
 // geometry read the same tree.

@@ -138,6 +138,14 @@ options, so every host reads it the same way. A server's kept read lists the BOM
 touched, and goes stale when the BOM changes. The read declares the `bom` capability, so the four
 `bom-*` rules run only on a design that carries one.
 
+A board companion can also bring its project. Say the entry is an EDIF netlist, and a `.kicad_pcb`
+is listed under `companions`. KiCad keeps the board's minimum clearance, track width and net classes
+in the board's same-stem `.kicad_pro`, and KiCad's own DRC checks against them. agni reads that
+project onto the design after the configuration passes, so the copper rules check against the
+board's own minimums rather than their fixed floors (agni issue 1107). The first `.kicad_pcb` among
+the companions is the one read. A design whose entry already declares board rules or net classes
+keeps its own, and a board named only with `--board-path` brings no project.
+
 {{ includeFile "figures/design-entry-companions.svg" }}
 
 Companions are declared **file by file**, never inferred from "everything beside the entry". A later

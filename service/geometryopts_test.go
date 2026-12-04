@@ -71,6 +71,8 @@ func (l *recordingLoader) Bom(context.Context, mounts.URI, *configpb.BomMapping)
 	return nil, nil
 }
 
+func (l *recordingLoader) BoardProject(context.Context, *ir.Design, mounts.URI) error { return nil }
+
 func (l *recordingLoader) Expectations(context.Context, mounts.URI) (*expect.Expectations, error) {
 	return nil, nil
 }

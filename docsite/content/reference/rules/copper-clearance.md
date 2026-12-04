@@ -31,7 +31,7 @@ Order-time rejection at best; intermittent shorts in the field at worst.
 
 ### Scope note
 
-The floor follows track-width's posture. A board that declares its own minimum is held to that instead, because the declaration is the designer saying which process the board is routed for. Today that is a KiCad project's `board.design_settings.rules`, read whichever of the project's files names the design, and every finding names which of the two it was measured against (agni issue 933). A gap may sit up to 0.0005mm under the floor and still meet it. That margin is
+The floor follows track-width's posture. A board that declares its own minimum is held to that instead, because the declaration is the designer saying which process the board is routed for. Today that is a KiCad project's `board.design_settings.rules`, read whichever of the project's files names the design or is its declared board companion (agni issue 1107), and every finding names which of the two it was measured against (agni issue 933). A gap may sit up to 0.0005mm under the floor and still meet it. That margin is
 KiCad's own DRC epsilon. The distance between two diagonal tracks is not a whole number of
 nanometres, so copper routed exactly at the minimum measures a nanometre or two under it.
 
