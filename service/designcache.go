@@ -537,7 +537,7 @@ func (pc *protoCodec) encode(v any) ([]byte, error) {
 	if m == nil || !m.ProtoReflect().IsValid() {
 		return []byte{0}, nil
 	}
-	b, err := proto.Marshal(m)
+	b, err := proto.MarshalOptions{Deterministic: true}.Marshal(m)
 	if err != nil {
 		return nil, err
 	}
@@ -696,6 +696,21 @@ type CachingLoader struct {
 	// guard refuses a read the caller may not make before the cache answers it (agni issue 1728),
 	// since a cached copy outlives the caller who read it. WithGuard sets it.
 	guard *AccessGuard
+	// lend answers a board read before the wrapped loader parses one. WithBoardLender sets it.
+	lend BoardLender
+}
+
+// A BoardLender lends a CachingLoader a board that another reader already parsed, so the loader does
+// not parse it again (agni issue 2129). It returns the board and what its read touched, recorded in
+// the borrowing loader's own name space, or false to have the loader read the board itself. The
+// board is shared, so neither side may change it.
+type BoardLender func(ctx context.Context, uri mounts.URI) (*geom.BoardGeometry, *formats.Touched, bool)
+
+// WithBoardLender has l borrow each board it would parse from lend first, and returns l. A borrowed
+// board is kept, and persisted, as one l parsed would be.
+func (l *CachingLoader) WithBoardLender(lend BoardLender) *CachingLoader {
+	l.lend = lend
+	return l
 }
 
 // WithGuard refuses each cached read g refuses, and returns l. The reads that pass through to the
@@ -814,6 +829,30 @@ func (l *CachingLoader) Geometry(ctx context.Context, uri mounts.URI, layout str
 
 // Board returns a copy of the board sidecar. A board read takes no options, so its key is the URI.
 func (l *CachingLoader) Board(ctx context.Context, uri mounts.URI) (*geom.BoardGeometry, error) {
+	b, err := l.board(ctx, uri)
+	if err != nil || b == nil {
+		return nil, err
+	}
+	return proto.Clone(b).(*geom.BoardGeometry), nil
+}
+
+// KeptBoard is Board without the copy, for a caller that only reads the board, and with what the read
+// touched (agni issue 2129). The board is the one the cache keeps, so the caller must not change it.
+// A board that cannot be kept, or no board, is (nil, nil, nil).
+func (l *CachingLoader) KeptBoard(ctx context.Context, uri mounts.URI) (*geom.BoardGeometry, *formats.Touched, error) {
+	if l.cache == nil {
+		return nil, nil, nil
+	}
+	t := formats.NewTouched()
+	b, err := l.board(withTouched(ctx, t), uri)
+	if err != nil || b == nil || t.Len() == 0 {
+		return nil, nil, err
+	}
+	return b, t, nil
+}
+
+// board is the board the cache keeps for uri, read or borrowed on a miss.
+func (l *CachingLoader) board(ctx context.Context, uri mounts.URI) (*geom.BoardGeometry, error) {
 	if err := l.guard.URI(ctx, uri); err != nil {
 		return nil, err
 	}
@@ -822,6 +861,12 @@ func (l *CachingLoader) Board(ctx context.Context, uri mounts.URI) (*geom.BoardG
 		return l.CacheableLoader.Board(ctx, uri)
 	}
 	v, err := l.cache.getPersisted(ctx, key, boardCodec, func(ctx context.Context) (any, error) {
+		if l.lend != nil {
+			if b, t, ok := l.lend(ctx, uri); ok {
+				touchedFrom(ctx).Merge(t)
+				return b, nil
+			}
+		}
 		release, err := l.admitInput(ctx, uri)
 		if err != nil {
 			return nil, err
@@ -833,10 +878,7 @@ func (l *CachingLoader) Board(ctx context.Context, uri mounts.URI) (*geom.BoardG
 		return nil, err
 	}
 	b, _ := v.(*geom.BoardGeometry)
-	if b == nil {
-		return nil, nil
-	}
-	return proto.Clone(b).(*geom.BoardGeometry), nil
+	return b, nil
 }
 
 // BoardMeshes passes through to the wrapped loader's BoardMeshes, or reports every key unread when

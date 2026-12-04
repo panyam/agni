@@ -184,3 +184,38 @@ func dirNames(fsys fs.FS, name string) [32]byte {
 	copy(out[:], h.Sum(nil))
 	return out
 }
+
+// Rebase records, in fsys, every name t recorded off the host filesystem, as name maps it. A reader
+// that sees the same files under other names, as the browser engine's mount sees a server's folder,
+// can then keep a result the host read, checked by its own stamps (agni issue 2129).
+//
+// It reports false when the copy could check something other than what the read saw. That happens
+// when a name was read through a Loader's FS, when name cannot map it, when it changed on the host
+// since the read, or when it exists in one name space and not the other.
+func (t *Touched) Rebase(fsys fs.FS, name func(host string) (string, bool)) (*Touched, bool) {
+	if t == nil || fsys == nil || t.Len() == 0 {
+		return nil, false
+	}
+	t.mu.Lock()
+	seen := make(map[string]touch, len(t.seen))
+	for n, v := range t.seen {
+		seen[n] = v
+	}
+	t.mu.Unlock()
+	out := NewTouched()
+	for host, v := range seen {
+		if v.fsys != nil {
+			return nil, false
+		}
+		n, ok := name(host)
+		if !ok || takeStamp(nil, host) != v.s {
+			return nil, false
+		}
+		s := takeStamp(fsys, n)
+		if s.exists != v.s.exists || s.dir != v.s.dir || (s.dir && s.names != v.s.names) {
+			return nil, false
+		}
+		out.seen[n] = touch{fsys, s}
+	}
+	return out, true
+}
