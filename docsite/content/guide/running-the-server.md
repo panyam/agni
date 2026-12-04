@@ -1414,6 +1414,11 @@ The profiles ask nobody who they are, and a heap profile shows what the server h
 off loopback is refused. `GOMEMLIMIT` makes Go collect sooner as the process nears it, but cannot
 free what is still referenced, and a profile shows what references it.
 
+Read the heap with `?gc=1` once no request is running. An answer the server has just sent stays live
+for a short while, and on Jetson a check answer is about 10 MB. A reading taken right after a check
+counts it, and it looks like memory the server keeps per viewer. Several viewers on one design share
+one kept check run (agni issue 2122). Four Jetson viewers hold what two do.
+
 ## A work budget for served queries
 
 A query that joins two large relations can run for minutes on a big board, and a shared server
