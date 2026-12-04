@@ -10,6 +10,27 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.15.7] - 2026-12-03
+
+A BOM read from `.xlsx` and kept in the store, every formats-exercise row with an oracle passing, and `render --highlight` refusing a net no sheet draws. Full write-up in [`RELEASES/v0.15.7.md`](RELEASES/v0.15.7.md).
+
+### Added
+
+- `readers/bom` reads `.xlsx`, and a stored design keeps its BOM (PR 2115).
+- An xschem row in `make exercise-formats` (PR 2113).
+- `BoardGraphic.holes`, and Altium's `Fills6` (PR 2115).
+
+### Changed
+
+- `render --highlight` refuses a subject no sheet draws and suggests the nearest names (PR 2116).
+- The `agni-native` image runs on Debian trixie, for xschem 3.4.4 (PR 2113).
+- The KiCad and OrCAD oracles read Pcbnew's unconnected-net split and Capture's `NC` net as those tools write them (PR 2113).
+- Pads keep KiCad's `round_ratio`, and the raster and measuring tool follow a land's own corners (PR 2115).
+
+### Fixed
+
+- Mirrored ODB++ drill slots, and a WebGL refit after a documentation row's fetch (PR 2115).
+
 ## [v0.15.6] - 2026-12-03
 
 Hierarchical gEDA and xschem designs, a design's bill of materials held to its netlist, importing a design from GitHub, chamfered pads and slotted drills, and a browser engine that starts sooner. Full write-up in [`RELEASES/v0.15.6.md`](RELEASES/v0.15.6.md).
