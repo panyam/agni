@@ -13,12 +13,14 @@
 package sexpr
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"io/fs"
 	"strconv"
 	"strings"
 	"unicode/utf8"
+	"unsafe"
 )
 
 // Node is a parsed s-expression: an atom (IsList=false, text in Atom) or a list (IsList=true,
@@ -208,10 +210,36 @@ func ParseWith(r io.Reader, mode StringMode, s Skips) (*Node, error) {
 	}
 }
 
-// readAll reads r into one string, sized up front when r says how long it is, so an 80 MB board
-// costs one 80 MB allocation rather than a doubling series of them. strings.Builder hands its
-// buffer over as the string without a copy.
+// A Lender is a reader that can lend the bytes it would read, so a parse tokenizes them in place
+// rather than copying them. Jetson's board is 81 MB, and the copy doubled it while the board parsed
+// (agni 2132). An in-memory file system's files lend, as fshost.MemFS's and goutils memfs's do.
+//
+// A lender promises that nobody writes to the bytes while a parse reads them. The parse keeps none
+// of them, since every atom's text is a copy. A SkipWhen's Drop and a Skips.Opened callback are
+// handed strings over the lent bytes, valid only during the call.
+type Lender interface {
+	BorrowBytes() []byte
+}
+
+// Borrow returns a reader over b that lends b to a parse, for a caller that already holds a file's
+// bytes. The caller must not write to b until the parse returns.
+func Borrow(b []byte) io.Reader { return lent{bytes.NewReader(b), b} }
+
+type lent struct {
+	*bytes.Reader
+	b []byte
+}
+
+func (l lent) BorrowBytes() []byte { return l.b }
+
+// readAll reads r into one string. A Lender's bytes become the string with no copy. Otherwise the
+// string is sized up front when r says how long it is, so an 80 MB board costs one 80 MB allocation
+// rather than a doubling series of them, and strings.Builder hands its buffer over as the string.
 func readAll(r io.Reader) (string, error) {
+	if l, ok := r.(Lender); ok {
+		b := l.BorrowBytes()
+		return unsafe.String(unsafe.SliceData(b), len(b)), nil // #nosec G103 -- read-only view; the Lender contract forbids writes during the parse, and the tree keeps no substring
+	}
 	var b strings.Builder
 	if n := sizeHint(r); n > 0 {
 		b.Grow(n)

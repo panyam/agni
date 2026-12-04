@@ -10,7 +10,6 @@ import (
 	"io/fs"
 	"path"
 	"strings"
-	"testing/fstest"
 
 	"github.com/panyam/agni/core/check/naming"
 	"github.com/panyam/agni/core/graph"
@@ -26,15 +25,6 @@ import (
 	"github.com/panyam/goapplib/storage/mounts"
 )
 
-// MemFS is an in-memory tree of the given files, keyed by slash-separated path. The wasm engine
-// holds a design from the browser in one. Directories are implied by the paths.
-func MemFS(files map[string][]byte) fs.FS {
-	m := fstest.MapFS{}
-	for p, b := range files {
-		m[p] = &fstest.MapFile{Data: b, Mode: 0o444}
-	}
-	return m
-}
 
 // Host serves a mount table through the service ports. It is the fs.FS twin of the server's
 // OS-backed adapters. For the same tree it behaves as they do, and the parity test in cmd/agni

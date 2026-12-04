@@ -1,7 +1,6 @@
 package kicad
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"path"
@@ -13,6 +12,7 @@ import (
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/internal/netgraph"
 	"github.com/panyam/agni/internal/refdes"
+	"github.com/panyam/agni/internal/sexpr"
 )
 
 // instStep is the X offset between sheet instances in the design-wide net solve, so wires join only
@@ -519,7 +519,7 @@ func projectBusAliases(rootName string, rootContent []byte, open func(string) ([
 		if depth > 64 {
 			return
 		}
-		root, err := parse(bytes.NewReader(content))
+		root, err := parse(sexpr.Borrow(content))
 		if err != nil {
 			return
 		}
@@ -598,7 +598,7 @@ func (w *hierNetWalker) walk(content []byte, src, id, instPath string, ancestors
 		w.complete = false // depth backstop, in addition to the ancestor-cycle guard
 		return nil
 	}
-	root, err := parse(bytes.NewReader(content))
+	root, err := parse(sexpr.Borrow(content))
 	if err != nil {
 		return err
 	}
@@ -692,7 +692,7 @@ func hierWireNets(rootName string, rootContent []byte, open, openSym func(string
 		if len(ancestors) > 64 {
 			return
 		}
-		root, err := parse(bytes.NewReader(content))
+		root, err := parse(sexpr.Borrow(content))
 		if err != nil || root.Head() != "kicad_sch" {
 			return
 		}
