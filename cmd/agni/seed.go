@@ -4,19 +4,24 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io/fs"
 	"net/http"
 	"os"
+	"path"
+	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"connectrpc.com/connect"
-	"github.com/panyam/goapplib/storage/mounts"
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/wasmengine"
 	"github.com/panyam/agni/mountset"
+	"github.com/panyam/agni/readers/formats"
 	"github.com/panyam/agni/service"
+	"github.com/panyam/goapplib/storage/mounts"
 )
 
 // seeds serves /seed/<mount>/<path>, a design's store as a browser worker would write it (agni issue
@@ -35,6 +40,9 @@ type seeds struct {
 	ws      *service.WorkspaceService
 	ms      *mountset.Table
 	version func() string
+	// boards is the server's own cached loader. A seed borrows the board it keeps rather than parsing
+	// the board again (agni issue 2129). Nil parses it.
+	boards *service.CachingLoader
 
 	mu       sync.Mutex
 	kept     map[string][]byte
@@ -42,6 +50,9 @@ type seeds struct {
 	building map[string]*seedBuild
 	// builds counts the seeds built, for a test that one warm and one request build once.
 	builds atomic.Int32
+	// borrowed counts the seeds built on a borrowed board, for a test that a seed did not read the
+	// board's bytes.
+	borrowed atomic.Int32
 }
 
 // seedBuild is one build under way, which every caller asking for the same seed waits on.
@@ -59,6 +70,12 @@ const keptSeeds = 4
 
 func newSeeds(ws *service.WorkspaceService, ms *mountset.Table, version func() string) *seeds {
 	return &seeds{ws: ws, ms: ms, version: version, kept: map[string][]byte{}, building: map[string]*seedBuild{}}
+}
+
+// lendingBoards has the seeds borrow the boards boards keeps, and returns s.
+func (s *seeds) lendingBoards(boards *service.CachingLoader) *seeds {
+	s.boards = boards
+	return s
 }
 
 func (s *seeds) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -149,24 +166,90 @@ func (s *seeds) build(key string, b *seedBuild, u mounts.URI, listed []*webapi.D
 	close(b.done)
 }
 
+// buildSeed builds a design's seed. With a board to borrow it holds the board file back and lends the
+// engine the board the server keeps, so the server parses the board once for its viewers and the seed
+// alike. If that seed's reads open the board file anyway, it builds the seed again from the bytes.
 func (s *seeds) buildSeed(u mounts.URI, listed []*webapi.DesignFile, v string) ([]byte, error) {
+	if s.boards != nil {
+		if seed, ok := s.borrowingSeed(u, listed, v); ok {
+			s.borrowed.Add(1)
+			return seed, nil
+		}
+	}
+	files, _, err := s.seedFiles(u, listed, "")
+	if err != nil {
+		return nil, err
+	}
+	return wasmengine.Seed(context.Background(), u.Mount, u.String(), files, v)
+}
+
+// borrowingSeed builds the seed with the board file held back and the board borrowed. It reports
+// false when the design lists no board, or the seed could not be built that way.
+func (s *seeds) borrowingSeed(u mounts.URI, listed []*webapi.DesignFile, v string) ([]byte, bool) {
+	board := ""
+	for _, f := range listed {
+		if f.GetBoard() {
+			board = f.GetPath()
+		}
+	}
+	if board == "" {
+		return nil, false
+	}
+	files, boardAbs, err := s.seedFiles(u, listed, board)
+	if err != nil || boardAbs == "" {
+		return nil, false
+	}
+	root := strings.TrimSuffix(boardAbs, filepath.FromSlash(board))
+	if root == boardAbs {
+		return nil, false
+	}
+	lend := func(ctx context.Context, bu mounts.URI, fsys fs.FS) (*geom.BoardGeometry, *formats.Touched, bool) {
+		if bu.Mount != u.Mount || bu.Path != board {
+			return nil, nil, false
+		}
+		b, t, err := s.boards.KeptBoard(ctx, bu)
+		if err != nil || b == nil {
+			return nil, nil, false
+		}
+		rebased, ok := t.Rebase(fsys, func(host string) (string, bool) {
+			rel, err := filepath.Rel(root, host)
+			if err != nil || !filepath.IsLocal(rel) {
+				return "", false
+			}
+			return path.Join(u.Mount, filepath.ToSlash(rel)), true
+		})
+		return b, rebased, ok
+	}
+	seed, err := wasmengine.SeedWith(context.Background(), u.Mount, u.String(), files, v, lend)
+	return seed, err == nil
+}
+
+// seedFiles reads the listed files for a seed, all but held, which it lists by hash. It returns held's
+// host path too.
+func (s *seeds) seedFiles(u mounts.URI, listed []*webapi.DesignFile, held string) ([]wasmengine.SeedFile, string, error) {
 	files := make([]wasmengine.SeedFile, 0, len(listed))
+	heldAbs := ""
 	for _, f := range listed {
 		fu, err := mounts.NewURI(u.Mount, f.GetPath())
 		if err != nil {
-			return nil, errNoDesign
+			return nil, "", errNoDesign
 		}
 		abs, err := s.ms.Resolve(fu)
 		if err != nil {
-			return nil, errNoDesign
+			return nil, "", errNoDesign
+		}
+		if f.GetPath() == held {
+			heldAbs = abs
+			files = append(files, wasmengine.SeedFile{Path: f.GetPath(), Held: true, SHA256: f.GetSha256(), Size: f.GetSize()})
+			continue
 		}
 		b, err := os.ReadFile(abs) // #nosec G304 G703 -- abs comes from mountset.Resolve, which refuses a path outside its mount
 		if err != nil {
-			return nil, errNoDesign
+			return nil, "", errNoDesign
 		}
 		files = append(files, wasmengine.SeedFile{Path: f.GetPath(), Bytes: b})
 	}
-	return wasmengine.Seed(context.Background(), u.Mount, u.String(), files, v)
+	return files, heldAbs, nil
 }
 
 // warmSeeds is a connect interceptor that warms a design's seed whenever a request names the design:

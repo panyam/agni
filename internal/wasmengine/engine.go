@@ -4,14 +4,18 @@
 package wasmengine
 
 import (
+	"context"
 	"io/fs"
 	"net/http"
 	"runtime"
 	"strings"
 
+	"github.com/panyam/goapplib/storage/mounts"
+
 	"github.com/panyam/agni"
 	"github.com/panyam/agni/core/render"
 	"github.com/panyam/agni/fshost"
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/internal/projects"
 	"github.com/panyam/agni/internal/server"
 	"github.com/panyam/agni/internal/version"
@@ -88,7 +92,16 @@ type Options struct {
 	// issue 1010). A native caller leaves it off, since its collector runs concurrently on other
 	// cores and is cheap there.
 	CollectBetweenRequests bool
+	// Boards lends the engine boards another reader already parsed (agni issue 2129). It gets the
+	// engine's composed tree, the name space its reads record, and the borrowed board's read must be
+	// recorded there. Nil parses every board.
+	Boards BoardLender
 }
+
+// A BoardLender lends an engine a board read elsewhere. The board is shared and must not change. The
+// returned recorder names what the read touched in root, as the engine's own read would record it, or
+// false has the engine read the board itself.
+type BoardLender func(ctx context.Context, uri mounts.URI, root fs.FS) (*geom.BoardGeometry, *formats.Touched, bool)
 
 // buildID is stamped by `make wasm` from the uncommitted changes in the tree, so a developer's dirty
 // build does not restore what a different dirty build of the same commit parsed.
@@ -178,6 +191,11 @@ func NewWith(o Options, ms ...fshost.Mount) (*Engine, error) {
 		return formats.CheckFingerprint(root, fp)
 	}, o.Version).AfterLoad(collect)
 	host := service.NewCachingLoader(files, cache)
+	if o.Boards != nil {
+		host.WithBoardLender(func(ctx context.Context, uri mounts.URI) (*geom.BoardGeometry, *formats.Touched, bool) {
+			return o.Boards(ctx, uri, root)
+		})
+	}
 	trees := make([]projects.Tree, 0, len(ms))
 	for _, m := range ms {
 		trees = append(trees, projects.Tree{Mount: m.Name, FS: m.FS})
