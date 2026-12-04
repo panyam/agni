@@ -27,7 +27,7 @@ require (
 	github.com/invopop/jsonschema v0.14.0 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/panyam/gocurrent v0.1.4 // indirect
-	github.com/panyam/goutils v0.1.16 // indirect
+	github.com/panyam/goutils v0.1.17 // indirect
 	github.com/panyam/massrelay v0.3.10 // indirect
 	github.com/panyam/mcpkit/experimental/ext/events v0.8.25 // indirect
 	github.com/panyam/mcpkit/experimental/integrations/roomsevents v0.8.25 // indirect

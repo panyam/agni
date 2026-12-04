@@ -45,7 +45,7 @@ require (
 	github.com/muesli/termenv v0.16.0 // indirect
 	github.com/panyam/demokit/notebook v0.0.34 // indirect
 	github.com/panyam/gocurrent v0.1.4 // indirect
-	github.com/panyam/goutils v0.1.16 // indirect
+	github.com/panyam/goutils v0.1.17 // indirect
 	github.com/panyam/jaala v0.1.112 // indirect
 	github.com/panyam/oneauth v0.3.28 // indirect
 	github.com/pierrec/lz4/v4 v4.1.28 // indirect
