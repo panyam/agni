@@ -82,8 +82,8 @@ func bomFindings(t *testing.T, dir string) []string {
 
 // A design pushed to a server keeps the BOM its design.yaml names as an artifact of its own, and a
 // check of the stored design by name reports the same four disagreements the folder does (agni issue
-// 2106). The bom_mapping comes from the project, which push keeps as a pack, so the check names it
-// with --pack as push's note says.
+// 2106). The bom_mapping comes from the project, which push keeps as a pack. This check names the
+// pack with --pack, and TestAPushedDesignReadsItsBomUnderItsProject checks without it.
 func TestAPushedDesignKeepsItsBom(t *testing.T) {
 	dir, err := filepath.Abs(filepath.Join("..", "..", "examples", "bom-reconcile", "boards", "gateway"))
 	if err != nil {
@@ -150,5 +150,174 @@ func TestAnAddedDesignKeepsItsBom(t *testing.T) {
 	}
 	if n := findingCount(t, out); n != 4 {
 		t.Errorf("the added design's check found %d, want the folder's 4:\n%.600s", n, out)
+	}
+}
+
+// A pushed design reads under the project pack push keeps, as an added design does, so a check by
+// name reads the BOM through the project's bom_mapping with no --pack (agni issue 2114). A second
+// push names the pack once.
+func TestAPushedDesignReadsItsBomUnderItsProject(t *testing.T) {
+	ctx := context.Background()
+	dir, err := filepath.Abs(filepath.Join("..", "..", "examples", "bom-reconcile", "boards", "gateway"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := designServerCapped(t, t.TempDir(), t.TempDir(), 1<<28)
+	for range 2 {
+		if out, err := runDesigns(t, srv.URL, "push", dir, "--id", "gateway"); err != nil {
+			t.Fatalf("push: %v\n%s", err, out)
+		}
+	}
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
+	d, err := designs.GetDesign(ctx, connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/gateway"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := d.Msg.GetPacks(); !slices.Equal(got, []string{"packs/bom-reconcile"}) {
+		t.Errorf("the pushed design's packs = %v; want [packs/bom-reconcile]", got)
+	}
+	out, err := runAgni(t, "check", "designs/gateway", "--remote", srv.URL, "--format", "json", "--rule", "bom-part-not-ordered", "--rule", "bom-line-not-on-board", "--rule", "bom-quantity-mismatch", "--rule", "bom-designator-twice")
+	if err != nil {
+		t.Fatalf("check by name: %v\n%s", err, out)
+	}
+	if n := findingCount(t, out); n != 4 {
+		t.Errorf("the pushed design's check found %d with no --pack, want the folder's 4:\n%.600s", n, out)
+	}
+}
+
+// A design.yaml that drops its bom: line and is pushed again leaves the design with no BOM artifact,
+// so the design reads no BOM, as its folder reads none (agni issue 2114).
+func TestPushingADesignWithNoBomRemovesTheKeptOne(t *testing.T) {
+	ctx := context.Background()
+	src := filepath.Join("..", "..", "examples", "bom-reconcile")
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS(src)); err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(root, "boards", "gateway")
+	srv := designServerCapped(t, t.TempDir(), t.TempDir(), 1<<28)
+	if out, err := runDesigns(t, srv.URL, "push", dir, "--id", "gateway"); err != nil {
+		t.Fatalf("push: %v\n%s", err, out)
+	}
+	desc := filepath.Join(dir, "design.yaml")
+	b, err := os.ReadFile(desc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(desc, []byte(strings.Replace(string(b), "bom: bom.csv\n", "", 1)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := runDesigns(t, srv.URL, "push", dir, "--id", "gateway"); err != nil {
+		t.Fatalf("second push: %v\n%s", err, out)
+	}
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
+	arts, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/gateway"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, a := range arts.Msg.GetArtifacts() {
+		if a.GetType() == webapi.ArtifactType_ARTIFACT_TYPE_BOM {
+			t.Errorf("the design keeps %s after its design.yaml dropped bom:", a.GetName())
+		}
+	}
+	d, err := designs.GetDesign(ctx, connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/gateway"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u := d.Msg.GetBomUri(); u != "" {
+		t.Errorf("the design's bom_uri = %q after its design.yaml dropped bom:; want none", u)
+	}
+}
+
+// Adding a design again with --update after its design.yaml dropped bom: removes the BOM artifact the
+// first add kept, as a second push does (agni issue 2114).
+func TestUpdatingAnAddedDesignWithNoBomRemovesTheKeptOne(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS(filepath.Join("..", "..", "examples", "bom-reconcile"))); err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	srv := designServerCapped(t, filepath.Join(dir, "store"), filepath.Join(dir, "uploads"), 1<<28, mountset.Folder("ex", root))
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
+	add := func(on webapi.OnExists) *webapi.AddDesignsResponse {
+		t.Helper()
+		resp, err := designs.AddDesigns(ctx, connect.NewRequest(&webapi.AddDesignsRequest{Uri: "mount://ex/boards/gateway", OnExists: on, Designs: []*webapi.DesignToAdd{{Folder: "boards/gateway", DesignId: "gateway"}}}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return resp.Msg
+	}
+	add(webapi.OnExists_ON_EXISTS_FAIL)
+	desc := filepath.Join(root, "boards", "gateway", "design.yaml")
+	b, err := os.ReadFile(desc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(desc, []byte(strings.Replace(string(b), "bom: bom.csv\n", "", 1)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := add(webapi.OnExists_ON_EXISTS_UPDATE).GetResults()[0].GetOutcome(); got != webapi.AddOutcome_ADD_OUTCOME_UPDATED {
+		t.Errorf("the update's outcome = %v; want UPDATED, since the design.yaml dropped its BOM", got)
+	}
+	arts, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/gateway"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, a := range arts.Msg.GetArtifacts() {
+		if a.GetType() == webapi.ArtifactType_ARTIFACT_TYPE_BOM {
+			t.Errorf("the design keeps %s after its design.yaml dropped bom:", a.GetName())
+		}
+	}
+}
+
+// Linking the entry a design.yaml declares links the BOM it names too, from the same repo and ref, and
+// the design keeps its bom_mapping, so a check by name reports the folder's four disagreements (agni
+// issue 2114). A sync after the BOM changes keeps the artifact a BOM.
+func TestLinkingADeclaredEntryLinksItsBom(t *testing.T) {
+	src := filepath.Join("..", "..", "examples", "bom-reconcile", "boards", "gateway")
+	files := map[string]string{"hw/design.yaml": "name: gateway\nentry: gateway.edn\nbom: bom.csv\nbom_mapping:\n  ref_des_column: Ref Des\n  mpn_column: Manufacturer PN\n  manufacturer_column: Manufacturer\n  quantity_column: Qty\n"}
+	for _, f := range []string{"gateway.edn", "bom.csv"} {
+		b, err := os.ReadFile(filepath.Join(src, f))
+		if err != nil {
+			t.Fatal(err)
+		}
+		files["hw/"+f] = string(b)
+	}
+	gh, _ := privateGitHubRepo(t)
+	repo := gh.AddRepo("acme", "open", false, files)
+	dir := t.TempDir()
+	url := serveViewer(t, viewerOpts{store: testStore(t, filepath.Join(dir, "store")), uploadsDir: filepath.Join(dir, "uploads"), githubAPI: gh.URL, githubRaw: gh.RawURL()})
+	must := func(out string, err error) string {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("%v\n%s", err, out)
+		}
+		return out
+	}
+	must(runMounts(t, "add", "open", "github://acme/open", "--remote", url))
+	must(runDesigns(t, url, "create", "gw"))
+	must(runDesigns(t, url, "link", "gw", "netlist", "open/hw/gateway.edn@main"))
+	if got := artifactTypes(t, url, "designs/gw"); !slices.Equal(got, []string{"bom", "netlist"}) {
+		t.Fatalf("linking the declared entry gives %v; want the netlist and its BOM", got)
+	}
+	check := func() int {
+		t.Helper()
+		return findingCount(t, must(runAgni(t, "check", "designs/gw", "--remote", url, "--format", "json", "--rule", "bom-part-not-ordered", "--rule", "bom-line-not-on-board", "--rule", "bom-quantity-mismatch", "--rule", "bom-designator-twice")))
+	}
+	if n := check(); n != 4 {
+		t.Errorf("the linked design's check found %d, want the folder's 4", n)
+	}
+
+	// A line ordering U5 clears bom-part-not-ordered.
+	if _, err := repo.Push("main", map[string]string{"hw/bom.csv": files["hw/bom.csv"] + "U5,1,ACME-CAN-XCVR,Acme,\n"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	must(runDesigns(t, url, "sync", "gw"))
+	if got := artifactTypes(t, url, "designs/gw"); !slices.Equal(got, []string{"bom", "netlist"}) {
+		t.Errorf("after a sync the design holds %v; want the netlist and its BOM", got)
+	}
+	if n := check(); n != 3 {
+		t.Errorf("after the BOM orders U5 and a sync, the check found %d, want 3", n)
 	}
 }

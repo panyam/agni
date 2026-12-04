@@ -274,7 +274,8 @@ func (s *DesignService) planOne(ctx context.Context, mount string, req *webapi.A
 
 // holds reports whether the stored design a's id names already holds each artifact a would write,
 // with the same files, and what a's design.yaml declares, so an update can leave it alone. An
-// artifact a doesn't write is not compared, as an update leaves it. Nor is an intent or a
+// artifact a doesn't write is not compared, as an update leaves it, except a kept BOM a's design.yaml
+// no longer names. Nor is an intent or a
 // flatten_hierarchy a declares none of, as an update keeps the stored one (agni issues 1864, 1887).
 func (s *DesignService) holds(ctx context.Context, a addedDesign) (bool, error) {
 	name := StandaloneDesignName(a.id)
@@ -299,6 +300,9 @@ func (s *DesignService) holds(ctx context.Context, a addedDesign) (bool, error) 
 	for _, art := range arts {
 		_, id, _ := ArtifactID(art.GetName())
 		have[id] = fileSet(art.GetFiles())
+		if id == BomArtifactID && art.GetType() == webapi.ArtifactType_ARTIFACT_TYPE_BOM && a.decl.dropsBom() {
+			return false, nil
+		}
 	}
 	for _, w := range a.writes {
 		if got, ok := have[w.ID]; !ok || got != fileSet(w.Files) {
@@ -460,7 +464,7 @@ func (s *DesignService) planAdd(ctx context.Context, mount string, p *webapi.Pro
 }
 
 // writeUpdated writes an existing design's artifacts from a, and leaves its record as it is. An
-// artifact the design holds that a doesn't write stays.
+// artifact the design holds that a doesn't write stays, except a BOM its design.yaml no longer names.
 func (s *DesignService) writeUpdated(ctx context.Context, a addedDesign) error {
 	read := func(_ context.Context, h string) ([]byte, bool) {
 		b, ok := a.contents[h]
@@ -468,6 +472,11 @@ func (s *DesignService) writeUpdated(ctx context.Context, a addedDesign) error {
 	}
 	if _, err := s.catalog.WriteArtifacts(ctx, StandaloneDesignName(a.id), a.writes, read); err != nil {
 		return err
+	}
+	if a.decl.dropsBom() {
+		if _, err := s.dropBom(ctx, StandaloneDesignName(a.id), nil); err != nil {
+			return err
+		}
 	}
 	// What the design.yaml declares now replaces what the record kept, as a push does. An intent or
 	// flatten_hierarchy it declares none of leaves the stored one, and an entry it names none of reads

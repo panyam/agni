@@ -32,8 +32,9 @@ import (
 // Version 16 adds a board's assembly, drill drawing and document rows, hidden by default (agni issue
 // 2079). Version 17 draws a chamfered pad with its corners cut (agni issue 2095). Version 18 rounds a
 // chamfered roundrect's other corners by its round_ratio, and fills a filled board graphic less its
-// holes (agni issue 2105).
-var packedBoardVersion = "18"
+// holes (agni issue 2105). Version 19 rounds a roundrect's corners and an oval's ends (agni issue
+// 2114).
+var packedBoardVersion = "19"
 
 var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.GetSheetResponse{} }}
 

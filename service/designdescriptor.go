@@ -23,6 +23,8 @@ import (
 // place. This reads loosely, as ProposeDesigns does, and a key that does not decode gives that key's
 // zero value. service cannot import internal/projects, since projects imports service.
 type declared struct {
+	// found is true when the files hold a design.yaml that parses.
+	found bool
 	// entry and companions are cleaned paths relative to the folder. entry is "" when none is named.
 	entry      string
 	companions []string
@@ -67,7 +69,7 @@ func readDeclared(files []string, read func(string) ([]byte, error)) (declared, 
 		return declared{}, nil
 	}
 	clean := func(p string) string { return path.Clean(strings.ReplaceAll(p, "\\", "/")) }
-	out := declared{intentNode: y.Intent, bomMappingNode: y.BomMapping}
+	out := declared{found: true, intentNode: y.Intent, bomMappingNode: y.BomMapping}
 	var bom string
 	if y.Bom.Decode(&bom) == nil && bom != "" {
 		if c, err := mounts.CleanPath(bom); err == nil && c != "" {
@@ -150,6 +152,10 @@ func (d declared) bomWrite(read func(rel string) ([]byte, error)) (w ArtifactWri
 	f := &webapi.SnapshotFile{Path: path.Base(d.bom), Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}
 	return ArtifactWrite{ID: BomArtifactID, Type: webapi.ArtifactType_ARTIFACT_TYPE_BOM, AllowMissing: true, Files: []*webapi.SnapshotFile{f}}, b, true, nil
 }
+
+// dropsBom reports whether the descriptor names no BOM, so a stored design drops one an earlier write
+// kept (agni issue 2114). Files with no design.yaml say nothing about a BOM, and drop none.
+func (d declared) dropsBom() bool { return d.found && d.bom == "" }
 
 // BomArtifactID is the id of the artifact that keeps a stored design's bill of materials.
 const BomArtifactID = "bom"

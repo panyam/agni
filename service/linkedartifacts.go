@@ -110,7 +110,7 @@ func (s *DesignService) LinkArtifact(ctx context.Context, req *webapi.LinkArtifa
 		ReadTime: timestamppb.New(s.clock()), ReadHash: manifestHash(files),
 	}
 	writes := []ArtifactWrite{{ID: id, Files: files, AllowMissing: req.GetAllowMissing(), Source: at}}
-	if decl != nil && len(decl.Companions) > 0 {
+	if decl != nil && (len(decl.Companions) > 0 || decl.Bom != "") {
 		have, err := s.catalog.Artifacts(ctx, StandaloneDesignName(d))
 		if err != nil && !errors.Is(err, ErrNotFound) {
 			return nil, err
@@ -120,6 +120,11 @@ func (s *DesignService) LinkArtifact(ctx context.Context, req *webapi.LinkArtifa
 			return nil, err
 		}
 		writes = append(writes, more...)
+		bom, err := s.bomLinkWrite(ctx, r, at, decl, have, writes)
+		if err != nil {
+			return nil, err
+		}
+		writes = append(writes, bom...)
 	}
 	out, err := s.catalog.WriteArtifacts(ctx, StandaloneDesignName(d), writes, s.blobs)
 	if err != nil {
@@ -212,6 +217,28 @@ func (s *DesignService) companionWrites(ctx context.Context, r MountReader, entr
 		}})
 	}
 	return out, nil
+}
+
+// bomLinkWrite links the BOM decl names beside the entry linked at entry, on the same mount and ref,
+// as the BomArtifactID artifact typed ARTIFACT_TYPE_BOM (agni issue 2114). It writes nothing when decl
+// names no BOM, or when the design already has that artifact or pending writes take its id, so an
+// uploaded BOM is never replaced. A sync of the BOM's own link then follows the file.
+func (s *DesignService) bomLinkWrite(ctx context.Context, r MountReader, entry *webapi.ArtifactSource, decl *entryDecl, have []*webapi.Artifact, pending []ArtifactWrite) ([]ArtifactWrite, error) {
+	if decl.Bom == "" || slices.ContainsFunc(pending, func(w ArtifactWrite) bool { return w.ID == BomArtifactID }) {
+		return nil, nil
+	}
+	if slices.ContainsFunc(have, func(a *webapi.Artifact) bool { _, id, _ := ArtifactID(a.GetName()); return id == BomArtifactID }) {
+		return nil, nil
+	}
+	p := path.Join(companionDir(entry), decl.Bom)
+	files, _, _, err := s.readEntry(ctx, r, entry.GetVersion(), p)
+	if err != nil {
+		return nil, fmt.Errorf("bom %s: %w", decl.Bom, err)
+	}
+	return []ArtifactWrite{{ID: BomArtifactID, Type: webapi.ArtifactType_ARTIFACT_TYPE_BOM, Files: files, AllowMissing: true, Source: &webapi.ArtifactSource{
+		Mount: entry.GetMount(), Path: p, Ref: entry.GetRef(), Follow: entry.GetFollow(), Version: entry.GetVersion(),
+		ReadTime: entry.GetReadTime(), ReadHash: manifestHash(files),
+	}}}, nil
 }
 
 // companionDir is the folder of the entry linked at entry, "" at the mount's root. A design.yaml's
@@ -308,7 +335,8 @@ func (s *DesignService) stampEntry(ctx context.Context, design string) error {
 }
 
 // keepDeclared stores what a linked entry's design.yaml declares, as ImportDesignFiles does for a
-// pushed folder. The intent and flatten_hierarchy become the design's own (agni issues 1854, 1887),
+// pushed folder. The intent, flatten_hierarchy and bom_mapping become the design's own (agni issues
+// 1854, 1887, 2114),
 // and a descriptor with no intent: section or flatten_hierarchy line leaves the kept one, so it
 // never clears a value set with UpdateDesign.
 // The artifact id becomes the design's Entry, so the design reads the entry the descriptor names
@@ -318,7 +346,7 @@ func (s *DesignService) keepDeclared(ctx context.Context, design, id string, dec
 		return nil
 	}
 	_, err := s.catalog.UpdateDesign(ctx, design, func(r *DesignRecord) {
-		declared{flatten: decl.Flatten}.keep(r, decl.Intent, nil)
+		declared{flatten: decl.Flatten}.keep(r, decl.Intent, decl.BomMapping)
 		r.Entry = id
 	})
 	return err
@@ -450,7 +478,12 @@ func (s *DesignService) SyncDesign(ctx context.Context, req *webapi.SyncDesignRe
 		}
 		_, id, _ := ArtifactID(a.GetName())
 		next := &webapi.ArtifactSource{Mount: src.GetMount(), Path: src.GetPath(), Ref: src.GetRef(), Follow: true, Version: version, ReadTime: now, ReadHash: hash, CompanionOf: src.GetCompanionOf()}
-		writes = append(writes, ArtifactWrite{ID: id, Files: files, Source: next})
+		w := ArtifactWrite{ID: id, Files: files, Source: next}
+		// A CSV has no format that says it is a BOM, so the artifact keeps the type it was linked as.
+		if a.GetType() == webapi.ArtifactType_ARTIFACT_TYPE_BOM {
+			w.Type = a.GetType()
+		}
+		writes = append(writes, w)
 		if declared != nil {
 			decl, entryID, entryReader, entrySrc = declared, id, r, next
 		}
@@ -474,13 +507,18 @@ func (s *DesignService) SyncDesign(ctx context.Context, req *webapi.SyncDesignRe
 		}
 		return resp, nil
 	}
-	// A companion the descriptor declares now and the design lacks is linked with the entry, so a
-	// companion added to design.yaml reaches the server on the next sync (agni issue 1873).
-	if decl != nil && len(decl.Companions) > 0 {
+	// A companion or BOM the descriptor declares now and the design lacks is linked with the entry, so
+	// one added to design.yaml reaches the server on the next sync (agni issues 1873, 2114).
+	if decl != nil && (len(decl.Companions) > 0 || decl.Bom != "") {
 		more, err := s.companionWrites(ctx, entryReader, entrySrc, entryID, decl, all, writes)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", ArtifactName(strings.TrimPrefix(req.GetName(), designsNamePrefix), entryID), err)
 		}
+		bom, err := s.bomLinkWrite(ctx, entryReader, entrySrc, decl, all, append(writes, more...))
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", ArtifactName(strings.TrimPrefix(req.GetName(), designsNamePrefix), entryID), err)
+		}
+		more = append(more, bom...)
 		for _, w := range more {
 			resp.Artifacts = append(resp.Artifacts, &webapi.ArtifactSync{
 				Artifact: ArtifactName(strings.TrimPrefix(req.GetName(), designsNamePrefix), w.ID), ToVersion: w.Source.GetVersion(), Changed: true,
@@ -576,6 +614,11 @@ type entryDecl struct {
 	// Companions are the files the descriptor's companions: names, each with the artifact id
 	// PlanArtifacts gives it, so a link of the entry links them as push keeps them (agni issue 1873).
 	Companions []declaredCompanion
+	// Bom is the bill of materials the descriptor's bom: names, relative to its folder, "" when it
+	// names none or the folder lacks it. BomMapping is its bom_mapping:, nil when it has none. A link
+	// of the entry links the BOM as push keeps it (agni issue 2114).
+	Bom        string
+	BomMapping *configpb.BomMapping
 }
 
 // declaredCompanion is one companion a design.yaml declares. Path is relative to the descriptor's
@@ -724,7 +767,14 @@ func entryDeclared(files []string, read func(string) ([]byte, error), target str
 	if err != nil {
 		return nil, err
 	}
-	decl := &entryDecl{Intent: intent, Flatten: d.flatten}
+	mapping, err := d.BomMapping()
+	if err != nil {
+		return nil, err
+	}
+	decl := &entryDecl{Intent: intent, Flatten: d.flatten, BomMapping: mapping}
+	if d.bom != "" && slices.Contains(files, d.bom) {
+		decl.Bom = d.bom
+	}
 	for _, c := range d.companions {
 		if c == target || !slices.Contains(files, c) {
 			continue

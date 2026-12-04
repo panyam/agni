@@ -404,6 +404,13 @@ func (s *DesignService) ImportDesignFiles(ctx context.Context, req *webapi.Impor
 	if err != nil {
 		return nil, err
 	}
+	// A design.yaml that names no BOM drops the one an earlier push kept, so the stored design reads
+	// none, as the folder does (agni issue 2114). A folder with no design.yaml says nothing about it.
+	if decl.dropsBom() {
+		if arts, err = s.dropBom(ctx, StandaloneDesignName(id), arts); err != nil {
+			return nil, err
+		}
+	}
 	// The folder's design.yaml declares the design's intent and flatten_hierarchy, which a stored
 	// design keeps as its own (agni issues 1697, 1887). One with neither leaves the kept ones as they
 	// were, as `designs push` does. The entry it names is the artifact analysis reads, and a folder
@@ -419,6 +426,26 @@ func (s *DesignService) ImportDesignFiles(ctx context.Context, req *webapi.Impor
 		return nil, err
 	}
 	return &webapi.ImportDesignFilesResponse{Artifacts: arts, Unread: plan.Unread}, nil
+}
+
+// dropBom deletes design's BomArtifactID artifact when it holds a BOM, and returns arts without it. A
+// design with no such artifact is left alone. Push and add --update call it when the design.yaml
+// names no BOM (declared.dropsBom).
+func (s *DesignService) dropBom(ctx context.Context, design string, arts []*webapi.Artifact) ([]*webapi.Artifact, error) {
+	have, err := s.catalog.Artifacts(ctx, design)
+	if err != nil {
+		return nil, err
+	}
+	name := design + "/artifacts/" + BomArtifactID
+	if !slices.ContainsFunc(have, func(a *webapi.Artifact) bool {
+		return a.GetName() == name && a.GetType() == webapi.ArtifactType_ARTIFACT_TYPE_BOM
+	}) {
+		return arts, nil
+	}
+	if err := s.catalog.DeleteArtifact(ctx, name); err != nil {
+		return nil, err
+	}
+	return slices.DeleteFunc(arts, func(a *webapi.Artifact) bool { return a.GetName() == name }), nil
 }
 
 // DeleteArtifact removes one artifact of a stored design.

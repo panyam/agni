@@ -370,9 +370,10 @@ TPD3S014 spec, and without it a stored Glasgow failed `input-protection` on its 
 
 The bill of materials the `design.yaml` names under `bom:` is kept too, as an artifact named `bom`
 (agni issue 2106). So the `bom-*` rules run on `agni check designs/<id>` as they do on the folder.
-The BOM reads under the `bom_mapping:` the design declares, else under its packs'. An add keeps the
-project as the design's pack. A push only keeps it as a pack, so name it with `--pack`, as push's
-note says.
+The BOM reads under the `bom_mapping:` the design declares, else under its packs'. An add and a push
+both keep the project as the design's pack (agni issue 2114). A link of the entry a `design.yaml`
+names links its BOM too, from the same repo and ref, and keeps its `bom_mapping:`. A `design.yaml`
+that drops `bom:` drops the kept BOM on the next push or `add --update`.
 
 In a container, give the store and the uploads a volume. The image makes `/var/lib/agni/meta` and
 `/var/lib/agni/files` owned by its user, so a named volume on either starts out writable. The

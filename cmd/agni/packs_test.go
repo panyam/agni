@@ -123,7 +123,8 @@ func TestACheckUnderAPackMatchesTheFolder(t *testing.T) {
 		t.Fatalf("packs push printed %q; want its profiles and params tiers", out)
 	}
 	design := filepath.Join(project, "boards", "gw")
-	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw"); err != nil {
+	// --no-pack leaves the design reading under no pack, so the bare check below is the control.
+	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw", "--no-pack"); err != nil {
 		t.Fatalf("designs push: %v\n%s", err, out)
 	}
 
@@ -483,8 +484,8 @@ func TestDesignsPushKeepsTheProjectItExtends(t *testing.T) {
 	if _, err := packs.GetPack(ctx, connect.NewRequest(&webapi.GetPackRequest{Name: "packs/gateway"})); connect.CodeOf(err) != connect.CodeNotFound {
 		t.Fatalf("after push --no-pack, GetPack(packs/gateway) = %v; want NOT_FOUND", err)
 	}
-	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw"); err != nil || !strings.Contains(out, "packs/gateway\t") || !strings.Contains(out, "--pack gateway") {
-		t.Fatalf("designs push = %q, %v; want packs/gateway kept and named for --pack", out, err)
+	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw"); err != nil || !strings.Contains(out, "packs/gateway\t") || !strings.Contains(out, "reads under packs/gateway") {
+		t.Fatalf("designs push = %q, %v; want packs/gateway kept and named as the pack the design reads under", out, err)
 	}
 	first := hash()
 	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw"); err != nil || !strings.Contains(out, "packs/gateway\tunchanged") {
