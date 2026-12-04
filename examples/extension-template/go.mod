@@ -20,7 +20,7 @@ require (
 	github.com/klauspost/compress v1.20.2 // indirect
 	github.com/panyam/goapplib/storage v0.7.48 // indirect
 	github.com/panyam/goutils v0.1.17 // indirect
-	github.com/panyam/jaala v0.1.112 // indirect
+	github.com/panyam/jaala v0.1.113 // indirect
 	github.com/panyam/oneauth v0.3.28 // indirect
 	github.com/pierrec/lz4/v4 v4.1.28 // indirect
 	github.com/spf13/afero v1.15.0 // indirect

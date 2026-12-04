@@ -98,7 +98,7 @@ require (
 	github.com/panyam/goapplib/storage/drivers/s3 v0.7.48 // indirect
 	github.com/panyam/gocurrent v0.1.4 // indirect
 	github.com/panyam/goutils v0.1.17 // indirect
-	github.com/panyam/jaala v0.1.112 // indirect
+	github.com/panyam/jaala v0.1.113 // indirect
 	github.com/panyam/oneauth/grpc v0.3.28 // indirect
 	github.com/panyam/oneauth/oauth2 v0.3.28 // indirect
 	github.com/panyam/oneauth/stores/gae v0.3.28 // indirect
