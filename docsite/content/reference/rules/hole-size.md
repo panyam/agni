@@ -27,7 +27,7 @@ Order-time rejection, or a board that differs from what was reviewed.
 
 ### Scope note
 
-Same floor-default posture as track-width. A board that declares its own minimum is held to that instead, because the declaration is the designer saying which process the board is routed for. Today that is a KiCad project's `board.design_settings.rules`, read whichever of the project's files names the design, and every finding names which of the two it was measured against (agni issue 933).
+Same floor-default posture as track-width. A board that declares its own minimum is held to that instead, because the declaration is the designer saying which process the board is routed for. Today that is a KiCad project's `board.design_settings.rules`, read whichever of the project's files names the design or is its declared board companion (agni issue 1107), and every finding names which of the two it was measured against (agni issue 933).
 Pad through-holes need pad-level drill facts first; this rule covers vias, where the tiny
 drills actually happen.
 

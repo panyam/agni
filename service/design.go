@@ -88,6 +88,11 @@ type Loader interface {
 	// A host reads it through service.LoaderIn, so a kept read records the file and goes stale when it
 	// changes. A mapping with no designator column, or a file without that column, is an error.
 	Bom(ctx context.Context, uri mounts.URI, mapping *configpb.BomMapping) ([]*ir.BomLine, error)
+	// BoardProject applies the project of the KiCad board at uri to d, as
+	// formats.Loader.AnnotateFromBoardProject does (agni issue 1107). A host reads the project through
+	// service.LoaderIn, so a kept read records it. A board in another format, or one with no project,
+	// leaves d unchanged and is not an error.
+	BoardProject(ctx context.Context, d *ir.Design, uri mounts.URI) error
 	// Board returns the physical board sidecar (WS1-006) for formats that carry one
 	// (.kicad_pcb, IPC-2581 .xml/.cvg). nil with a nil error means the format has none. That is
 	// normal, as with Expectations, and the design then lists no board sheet.
@@ -693,6 +698,21 @@ func optionalArtifactURI(s string) (mounts.URI, error) {
 		return mounts.URI{}, nil
 	}
 	return ParseArtifactURI(s)
+}
+
+// AttachBoardProject applies the design's declared KiCad board companion's project to d, when the
+// read options name one (agni issue 1107). Every host's design read calls it after the configuration
+// passes, the caching loader inside its derive, so the parse stays free of configuration and the
+// project is among what the kept read touched.
+func AttachBoardProject(ctx context.Context, ld Loader, d *ir.Design, opts ...ReadOption) error {
+	o := ReadOpts(opts...)
+	if o.BoardProject.IsZero() || d == nil {
+		return nil
+	}
+	if err := ld.BoardProject(ctx, d, o.BoardProject); err != nil {
+		return fmt.Errorf("the design's board project %s: %w", o.BoardProject, err)
+	}
+	return nil
 }
 
 // AttachBom fills d's BOM tier from the read options' bill of materials, when they name one (agni

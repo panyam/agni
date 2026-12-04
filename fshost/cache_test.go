@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -286,5 +287,45 @@ func TestABomEditReadsTheDesignAgain(t *testing.T) {
 	_ = os.Chtimes(bom, later, later)
 	if got := read().GetBom(); len(got) != 1 || got[0].GetMpn() != "NEW-PN" {
 		t.Errorf("after editing the BOM, bom = %v, want the NEW-PN line", got)
+	}
+}
+
+// A design read under a KiCad board companion takes the board's project rules, and editing only the
+// .kicad_pro reads the design again, since the project is among the files the kept read touched (agni
+// issue 1107).
+func TestABoardProjectEditReadsTheDesignAgain(t *testing.T) {
+	dir, l, _ := hierCopy(t)
+	pro := filepath.Join(dir, "board.kicad_pro")
+	write := func(mm string) {
+		t.Helper()
+		if err := os.WriteFile(pro, []byte(`{"board": {"design_settings": {"rules": {"min_clearance": `+mm+`}}}}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("0.05")
+	opts := []service.ReadOption{service.WithBoardProject(mounts.URI{Mount: "m", Path: "board.kicad_pcb"})}
+	opts = append(opts, service.WithIdentity("board-project-test", len(opts)))
+	clearance := func() string {
+		t.Helper()
+		d, err := l.Design(context.Background(), mounts.URI{Mount: "m", Path: "hier_root.kicad_sch"}, opts...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, c := range d.GetConstraints() {
+			if c.GetKind() == "board_rules" {
+				got = append(got, c.GetParams()["min_clearance"])
+			}
+		}
+		return strings.Join(got, ",")
+	}
+	if got := clearance(); got != "0.05" {
+		t.Fatalf("min_clearance = %q, want the board project's 0.05", got)
+	}
+	write("0.1")
+	later := time.Now().Add(2 * time.Second)
+	_ = os.Chtimes(pro, later, later)
+	if got := clearance(); got != "0.1" {
+		t.Errorf("after editing the board's project, min_clearance = %q, want 0.1", got)
 	}
 }

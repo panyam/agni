@@ -102,6 +102,8 @@ func (f fakeLoader) Bom(context.Context, mounts.URI, *configpb.BomMapping) ([]*i
 	return f.bom, nil
 }
 
+func (f fakeLoader) BoardProject(context.Context, *ir.Design, mounts.URI) error { return nil }
+
 func (f fakeLoader) Expectations(context.Context, mounts.URI) (*expect.Expectations, error) {
 	return f.expect, f.err
 }

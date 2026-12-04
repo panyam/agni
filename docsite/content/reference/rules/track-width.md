@@ -32,7 +32,7 @@ The 0.127mm default is deliberately the loosest published floor, so the rule fir
 rather than on deliberate tight routing under a capable fab's own rules. A board that declares its
 own minimum is held to that instead, because the declaration is the designer saying which process
 the board is routed for. A KiCad project declares it in `board.design_settings.rules`, read
-whichever of the project's files names the design. An Allegro board declares it through its
+whichever of the project's files names the design or is its declared board companion (agni issue 1107). An Allegro board declares it through its
 physical constraint sets, and the board's minimum is the narrowest width any set allows (agni issue
 1432), since Allegro holds each net to its own set. Every
 finding names which of the two floors it was measured against (agni issue 933). So an HDI board

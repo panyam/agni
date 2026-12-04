@@ -733,6 +733,9 @@ func (l *CachingLoader) Design(ctx context.Context, uri mounts.URI, opts ...Read
 		if err := AttachBom(ctx, l.CacheableLoader, d, opts...); err != nil {
 			return nil, err
 		}
+		if err := AttachBoardProject(ctx, l.CacheableLoader, d, opts...); err != nil {
+			return nil, err
+		}
 		return d, nil
 	}
 	ok, key := l.key("design", uri.String(), opts)

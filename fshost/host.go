@@ -134,6 +134,17 @@ func (h *Host) Bom(ctx context.Context, uri mounts.URI, mapping *configpb.BomMap
 	return service.LoaderIn(ctx, h.loader).ReadBom(n, mapping)
 }
 
+// BoardProject applies a KiCad board companion's project to d, through the loader so a kept read
+// records the `.kicad_pro` (agni issue 1107).
+func (h *Host) BoardProject(ctx context.Context, d *ir.Design, uri mounts.URI) error {
+	n, err := h.name(uri)
+	if err != nil {
+		return err
+	}
+	service.LoaderIn(ctx, h.loader).AnnotateFromBoardProject(d, n)
+	return nil
+}
+
 // Expectations loads a `<design>.expect.yaml` sidecar, and (nil, nil) when there is none.
 func (h *Host) Expectations(_ context.Context, uri mounts.URI) (*expect.Expectations, error) {
 	n, err := h.name(uri)

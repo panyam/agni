@@ -94,6 +94,8 @@ func (m *memLoader) Bom(context.Context, mounts.URI, *configpb.BomMapping) ([]*i
 	return nil, nil
 }
 
+func (m *memLoader) BoardProject(context.Context, *ir.Design, mounts.URI) error { return nil }
+
 func (m *memLoader) Expectations(context.Context, mounts.URI) (*expect.Expectations, error) {
 	return nil, nil
 }
