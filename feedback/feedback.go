@@ -76,6 +76,9 @@ type Report struct {
 	// PinMap counts how the design intent's IO map fared against the netlist and the datasheet. It
 	// is nil when the design declares no map (agni issue 1196).
 	PinMap *PinMapTally `json:"pin_map,omitempty"`
+	// Profile is what serving the design costs a server, when the trial ran with --profile (agni
+	// issue 2123).
+	Profile *Profile `json:"profile,omitempty"`
 }
 
 // Shape is the design as counts. The format is the reader's name for it (kicad, edif), from the
@@ -252,6 +255,10 @@ func (r Report) Markdown() string {
 			status += " (" + string(st.Error) + ")"
 		}
 		fmt.Fprintf(&b, "| %s | %s | %s |\n", st.Step, status, st.Duration.Round(time.Millisecond))
+	}
+	// The profile comes before the rules, so a link cut to fit drops rules rather than memory.
+	if r.Profile != nil {
+		r.Profile.markdown(&b)
 	}
 	if len(r.Rules) > 0 {
 		b.WriteString("\n| shipped rule | severity | findings | inconclusive | pass | fail |\n|---|---|---|---|---|---|\n")

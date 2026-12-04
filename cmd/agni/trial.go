@@ -29,6 +29,8 @@ const feedbackRepo = "panyam/agni"
 // whose boards we never see. The compose bundle runs it as its `trial` service.
 func trialCmd() *cobra.Command {
 	var format, outPath string
+	var profile bool
+	var viewers int
 	cmd := &cobra.Command{
 		Use:   "trial <design>",
 		Short: "Try agni on a design and write a report that holds nothing from it",
@@ -46,10 +48,19 @@ func trialCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			// The profile runs first, so what the trial's own walk leaves behind is not in its idle
+			// server's memory.
+			var prof *feedback.Profile
+			if profile {
+				if prof, err = profileDesign(cmd.Context(), args[0], viewers); err != nil {
+					return err
+				}
+			}
 			rep, err := runTrial(cmd.Context(), uri)
 			if err != nil {
 				return err
 			}
+			rep.Profile = prof
 			out := cmd.OutOrStdout()
 			if outPath != "" && outPath != "-" {
 				f, err := os.Create(outPath) // #nosec G304 -- writes the report file the user named
@@ -68,6 +79,8 @@ func trialCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&format, "format", "md", "md (for a person to read) | json")
+	cmd.Flags().BoolVar(&profile, "profile", false, "also measure what serving the design costs a server, to size one (agni issue 2123): the server agni serve runs, started on a loopback port in this process, opens the design as the viewer does, and the report gains each step's time, answer bytes and memory, and the design's file sizes, pins and board counts")
+	cmd.Flags().IntVar(&viewers, "viewers", 5, "with --profile, how many viewers open the design at once, first on the warm server and then on a fresh one. 0 measures one viewer alone")
 	outFileFlag(cmd, &outPath)
 	return cmd
 }

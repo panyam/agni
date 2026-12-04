@@ -425,6 +425,9 @@ type viewerOpts struct {
 	// requireViewer refuses to start without the viewer's assets, for `open`, which exists to show a
 	// page. `serve` leaves it false and may run the API alone (resolveServeAssets).
 	requireViewer bool
+	// apiOnly serves the API alone and looks for no viewer assets, for `trial --profile`, whose
+	// server only its own requests reach (agni issue 2123).
+	apiOnly bool
 
 	// datasheetsURL is where the datasheets workbench is served, for the landing page's links.
 	datasheetsURL string
@@ -611,7 +614,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// The viewer's assets come from --web-dir, never a positional argument, since a positional
 	// invited passing a DESIGN folder; checkWebAssets still guards that mistake (#468).
 	var assets webAssets
-	if o.requireViewer {
+	if o.apiOnly {
+		// No page is served, so no assets are looked for.
+	} else if o.requireViewer {
 		dir, source, err := resolveWebAssets(webDir, os.Getenv)
 		if err != nil {
 			return err

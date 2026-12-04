@@ -437,6 +437,8 @@ row's pin, net or function (agni issue 1196).
 |---|---|
 | `--format <fmt>` | `md` (default) or `json` |
 | `-o, --out <file>` | write the report to a file rather than stdout |
+| `--profile` | also measure what serving the design costs a server: the server `agni serve` runs opens it on a loopback port as the viewer does, and the report gains each step's time, answer bytes and memory, and the design's file sizes, pins and board counts. [Sizing a server](../sizing-a-server/) turns the report into a pod size |
+| `--viewers <n>` | with `--profile`, how many viewers open the design at once, first on the warm server and then on a fresh one (default 5; 0 measures one viewer alone) |
 
 ### `params <mpn>`
 
