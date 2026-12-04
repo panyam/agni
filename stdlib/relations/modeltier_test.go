@@ -64,3 +64,18 @@ func TestTheNetlistTierReadsNoGatedTier(t *testing.T) {
 		t.Errorf("the whole base read %v, want both gated tiers, so the check above can fail", got)
 	}
 }
+
+// A tier's rows are copied once into a slice of the exact size, so the base keeps no regrown spare
+// capacity (agni issue 2138).
+func TestAModelTierIsSizedExactly(t *testing.T) {
+	m := tierModel()
+	for _, kind := range []string{facts.KindNetlist, facts.KindDatasheet, facts.KindBoard} {
+		rows := ModelTier(m, kind)
+		if len(rows) < 2 {
+			t.Fatalf("tier %s projects %d rows on the fixture, too few to regrow", kind, len(rows))
+		}
+		if cap(rows) != len(rows) {
+			t.Errorf("tier %s returned %d rows in a slice of capacity %d, want exactly %d", kind, len(rows), cap(rows), len(rows))
+		}
+	}
+}

@@ -1,7 +1,9 @@
 package query
 
 import (
+	"slices"
 	"strconv"
+	"strings"
 	"sync"
 
 	"github.com/panyam/agni/core/check"
@@ -54,17 +56,34 @@ func (s *modelSource) rowsOf(rel string) []facts.Row {
 	if unit == "" {
 		// The registry cannot project rel alone, so the whole base is filed at once.
 		clear(s.rows)
-		for _, f := range s.reg.Rows(s.m) {
-			s.rows[f.Relation] = append(s.rows[f.Relation], f)
-		}
+		fileRows(s.rows, s.reg.Rows(s.m))
 		s.m = nil
 		return s.rows[rel]
 	}
 	s.units[unit] = true
-	for _, f := range project(s.m) {
-		s.rows[f.Relation] = append(s.rows[f.Relation], f)
-	}
+	fileRows(s.rows, project(s.m))
 	return s.rows[rel]
+}
+
+// fileRows files rows under their relations. A model tier comes sorted by relation, so each
+// relation's rows are a run of it, and the run is filed in place, capped so an append copies. Filing
+// a row at a time regrew every relation's slice, about 26 MB on Jetson's check run (agni issue 2138).
+// Rows in any other order, or for a relation already holding rows, are appended.
+func fileRows(into map[string][]facts.Row, rows []facts.Row) {
+	sorted := slices.IsSortedFunc(rows, func(a, b facts.Row) int { return strings.Compare(a.Relation, b.Relation) })
+	for i := 0; i < len(rows); {
+		j := i + 1
+		for j < len(rows) && rows[j].Relation == rows[i].Relation {
+			j++
+		}
+		rel := rows[i].Relation
+		if sorted && len(into[rel]) == 0 {
+			into[rel] = rows[i:j:j]
+		} else {
+			into[rel] = append(into[rel], rows[i:j]...)
+		}
+		i = j
+	}
 }
 
 // Schema implements ns.Source with the vocabulary's own schema, so the Source and the vocabulary
