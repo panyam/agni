@@ -476,7 +476,8 @@ func packBoard(b *geom.BoardGeometry, want map[string]bool, opts []Option) []*ge
 // boardUnitsPerMm is how many of a board's source units make a millimetre.
 func boardUnitsPerMm(b *geom.BoardGeometry) float64 { return 1e6 / float64(unitNm(b)) }
 
-// packPad packs a pad that has no padstack, a disk or a turned rectangle, keyed as its part's pin.
+// packPad packs a pad that has no padstack, a disk or a turned rectangle with its corners rounded as
+// padPts rounds them, keyed as its part's pin.
 func packPad(add func(kind, group uint8, refDes, net, pin string, pts [][2]int64), group uint8, pl *geom.ComponentPlacement, pad *geom.Pad) {
 	wx, wy := padWorld(pl, pad)
 	if pad.GetShape() == "circle" {
@@ -489,7 +490,7 @@ func packPad(add func(kind, group uint8, refDes, net, pin string, pts [][2]int64
 			return
 		}
 	}
-	add(primTriangles, group, pl.GetRefDes(), pad.GetNet(), pad.GetNumber(), padQuadPts(wx, wy, pad.GetSize(), geomath.PadAngle(pl, pad)))
+	add(primTriangles, group, pl.GetRefDes(), pad.GetNet(), pad.GetNumber(), padPts(wx, wy, pad.GetShape(), pad.GetSize(), pad.RoundRatio, geomath.PadAngle(pl, pad)))
 }
 
 // boardGroupColors extends the schematic group palette with the board strata, indexed by
@@ -597,7 +598,7 @@ func packStackLayer(add func(kind, group uint8, ref, net, pin string, pts [][2]i
 		case p.GetShape() == "circle":
 			add(primTriangles, group, ref, net, pin, diskPts(cx, cy, float64(p.GetSize().GetX())/2))
 		default:
-			add(primTriangles, group, ref, net, pin, padQuadPts(cx, cy, p.GetSize(), deg))
+			add(primTriangles, group, ref, net, pin, padPts(cx, cy, p.GetShape(), p.GetSize(), p.RoundRatio, deg))
 		}
 	}
 }
@@ -683,6 +684,49 @@ func holePts(cx, cy, drill int64, slot *geom.DrillSlot, deg float64) [][2]int64 
 	pts := quadPts(a[0], a[1], b[0], b[1], drill)
 	pts = append(pts, diskPts(a[0], a[1], float64(drill)/2)...)
 	return append(pts, diskPts(b[0], b[1], float64(drill)/2)...)
+}
+
+// padArcSegments is how many segments draw each rounded corner of a packed pad. Three keep a 0.25 mm
+// corner within 0.01 mm of its arc.
+const padArcSegments = 3
+
+// padPts is a pad's land as triangles, turned deg degrees CCW on the board. A roundrect rounds its
+// corners by geomath.RoundRadius and an oval by half its short side, as the SVG's rx does (agni
+// 2114). Any other shape, or a radius of 0, is padQuadPts' two triangles.
+func padPts(cx, cy int64, shape string, size *geom.Point, ratio *float64, deg float64) [][2]int64 {
+	w, h := float64(size.GetX()), float64(size.GetY())
+	var r float64
+	switch shape {
+	case "oval":
+		r = math.Min(w, h) / 2
+	case "roundrect":
+		r = geomath.RoundRadius(shape, w, h, ratio)
+	}
+	if r <= 0 || w <= 0 || h <= 0 {
+		return padQuadPts(cx, cy, size, deg)
+	}
+	sin, cos := math.Sincos(deg * math.Pi / 180)
+	hw, hh := w/2-r, h/2-r
+	var ring [][2]int64
+	for k, c := range [][2]float64{{hw, hh}, {-hw, hh}, {-hw, -hh}, {hw, -hh}} {
+		for i := 0; i <= padArcSegments; i++ {
+			t := (float64(k) + float64(i)/padArcSegments) * math.Pi / 2
+			x, y := c[0]+r*math.Cos(t), c[1]+r*math.Sin(t)
+			p := [2]int64{cx + int64(math.Round(cos*x-sin*y)), cy + int64(math.Round(sin*x+cos*y))}
+			if n := len(ring); n == 0 || ring[n-1] != p {
+				ring = append(ring, p)
+			}
+		}
+	}
+	if ring[0] == ring[len(ring)-1] {
+		ring = ring[:len(ring)-1]
+	}
+	// The ring is convex, so a fan from its first point covers it.
+	pts := make([][2]int64, 0, 3*(len(ring)-2))
+	for i := 1; i+1 < len(ring); i++ {
+		pts = append(pts, ring[0], ring[i], ring[i+1])
+	}
+	return pts
 }
 
 // padQuadPts is a rect, roundrect or oval pad's extent as two triangles, turned deg degrees CCW on

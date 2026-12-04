@@ -90,7 +90,8 @@ mechanical hole, such as an unplated mounting hole. It is no pin, so a click on 
 A `roundrect` land rounds its corners by `round_ratio` times its smaller side (agni issue 2105).
 An unset `round_ratio` means 0.25, the ratio KiCad writes by default. A `round_ratio` of 0 means
 square corners, so a client tells an unset field from 0 by its presence. `geomath.RoundRadius`
-gives the radius for a Go client.
+gives the radius for a Go client. An `oval` land rounds its ends by half its smaller side. Both the
+SVG and the packed board draw these corners round (agni issue 2114).
 
 A pad or a padstack land can have some corners cut at 45 degrees (agni issue 2095). Its `chamfer`
 names the cut corners in the land's own frame, before any turn, with +y up. Each cut runs
