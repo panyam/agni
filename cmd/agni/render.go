@@ -185,6 +185,11 @@ func renderCmd() *cobra.Command {
 				fmt.Fprintf(os.Stderr, "layout %q: %d nodes, %d nets, %d segments, %d crossings, edge length %.0f\n",
 					layout, q.Nodes, q.Nets, q.Segments, q.Crossings, q.TotalEdgeLen)
 			}
+			if len(specs) > 0 {
+				if err := checkHighlights(cmd.ErrOrStderr(), g, sheet, specs, highlightFlags); err != nil {
+					return err
+				}
+			}
 			var opts []render.Option
 			if pinDots {
 				opts = append(opts, render.WithPinDots())
@@ -209,7 +214,8 @@ func renderCmd() *cobra.Command {
 	cmd.Flags().StringArrayVar(&highlightFlags, "highlight", nil,
 		"bake a finding-locating overlay into the SVG, repeatable. One subject per flag, comma-separated:\n"+
 			"net=<name> | ref=<refdes> | pin=<refdes>:<pin>, plus optional shape=outline|rect|circle|path, "+
-			"color=#rrggbb, alpha=0..1 (e.g. --highlight net=SCL,shape=path,color=#e11)")
+			"color=#rrggbb, alpha=0..1 (e.g. --highlight net=/SCL,shape=path,color=#e11). Name a net as check prints it. "+
+			"A subject no sheet draws is refused with the nearest names, and one drawn only on another sheet warns")
 	return cmd
 }
 
@@ -490,7 +496,13 @@ func renderGeometry(w io.Writer, g *geom.SchematicGeometry, sheet *geom.SheetGeo
 		note := fmt.Sprintf("sheet %q, %d placements, %d wires", sheet.Name, len(sheet.Placements), len(sheet.Wires))
 		if len(specs) > 0 {
 			doc = render.SheetSVGHighlighted(g, sheet, specs, opts...)
-			note += fmt.Sprintf(", %d highlight(s)", len(specs))
+			drawn := 0
+			for _, ok := range render.MatchedSpecs(g, sheet, specs) {
+				if ok {
+					drawn++
+				}
+			}
+			note += fmt.Sprintf(", %d of %d highlight(s)", drawn, len(specs))
 		}
 		if _, err := io.WriteString(w, doc); err != nil {
 			return "", err

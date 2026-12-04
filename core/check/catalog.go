@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/panyam/agni/core/ident"
 )
 
 // Catalog is the composed rule set that the engine runs, one or more RuleSources merged under
@@ -243,7 +245,7 @@ func (c *Catalog) nearNames(name string, n int) []string {
 	for _, r := range c.rules {
 		have := flat(r.Name)
 		within := subsequence(want, have) || subsequence(have, want)
-		if d := editDistance(want, have); within || d <= limit {
+		if d := ident.EditDistance(want, have); within || d <= limit {
 			out = append(out, near{r.Name, within, d})
 		}
 	}
@@ -275,26 +277,6 @@ func subsequence(short, long string) bool {
 		}
 	}
 	return i == len(short)
-}
-
-func editDistance(a, b string) int {
-	prev := make([]int, len(b)+1)
-	for j := range prev {
-		prev[j] = j
-	}
-	for i := 1; i <= len(a); i++ {
-		cur := make([]int, len(b)+1)
-		cur[0] = i
-		for j := 1; j <= len(b); j++ {
-			cost := 1
-			if a[i-1] == b[j-1] {
-				cost = 0
-			}
-			cur[j] = min(prev[j]+1, cur[j-1]+1, prev[j-1]+cost)
-		}
-		prev = cur
-	}
-	return prev[len(b)]
 }
 
 // Filter selects over the composed catalog with the same Facets semantics as the
