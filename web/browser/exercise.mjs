@@ -17,6 +17,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { breakdownDetail, checksBreakdown, classify, exitCode, leaks, loadDetail, loadSplit, markersFrom, pendingFiles, slowestFetch, sumSplits, table } from "./exercise-report.ts";
+import { hideDrawers, showPanel } from "./panels.ts";
 import { serveStatic } from "./staticserver.ts";
 import { storedZip, walk } from "./storedzip.ts";
 
@@ -176,6 +177,8 @@ async function checks(page, design, name = "checks", log = undefined, expectRun 
     const label = async () => (await page.locator(".checks-run").textContent())?.trim();
     const runs = () => (log ? log.timings.filter((l) => l.startsWith("agni timing CheckDesign: ")).length : 0);
     const before = runs();
+    // Checks sits in a drawer that starts closed, so the walk opens it as a reader would.
+    await showPanel(page, "checks");
     await page.click(".checks-run");
     if (expectRun && log && timed) {
       // A page still finishing its open (a reload restoring its panels) can ignore the click and start
@@ -198,6 +201,7 @@ async function checks(page, design, name = "checks", log = undefined, expectRun 
       return { gap: window.__gap.max, t0: window.__gap.t0, t1: performance.now() };
     });
     const n = await page.locator(".check-locate").count();
+    await hideDrawers(page);
     let asked = "";
     if (log && timed) {
       const b = checksBreakdown(log.timings, t0, t1);
@@ -294,7 +298,9 @@ async function checksAgain(page, design, log) {
 async function walkDesign(page, design, log) {
   await step("4. finding into the drawing", design, async () => {
     if ((await page.locator(".check-locate").count()) === 0) return { status: "not available", detail: "no findings to click" };
+    await showPanel(page, "checks");
     await page.locator(".check-locate").first().click();
+    await hideDrawers(page);
     const n = await poll(() => page.locator("#svg-view .highlight-overlay svg *").count(), 60_000);
     return { detail: `${n} highlight elements` };
   });
@@ -413,6 +419,7 @@ async function walkDesign(page, design, log) {
   });
   await step("4. save the report", design, async () => {
     if ((await page.locator(".checks-save").count()) === 0) return { status: "not available", detail: "this viewer has no Save report (#127)" };
+    await showPanel(page, "checks");
     const save = async (format) => {
       const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 120_000 }), page.click(`.checks-save[data-format="${format}"]`)]);
       return { name: dl.suggestedFilename(), text: readFileSync(await dl.path(), "utf8") };
