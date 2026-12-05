@@ -10,6 +10,20 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.15.10] - 2026-12-04
+
+Five viewers of Jetson on one pod peak at about 500 MiB rather than 1.3 GiB, and a server can turn seed warming off. The browser engine opens and checks a large board in less memory. Full write-up in [`RELEASES/v0.15.10.md`](RELEASES/v0.15.10.md).
+
+### Added
+
+- `agni serve --warm-seeds`, and the Helm chart's `warmSeeds` value, off by default (PR 2128).
+
+### Changed
+
+- A repeat file listing hashes only changed files, and a seed borrows the server's kept board rather than parsing it again (PR 2128, PR 2134).
+- A parse tokenizes lent bytes without copying, and a KiCad hierarchy read parses each sheet once (PR 2135, PR 2137, PR 2133).
+- A check run allocates 211 MB on Jetson rather than 345 MB, on jaala v0.1.113 (PR 2139, PR 2140).
+
 ## [v0.15.9] - 2026-12-04
 
 `agni trial --profile` measures what serving a design costs a server, and a guide page turns it into a pod's memory. One of two same-named nets lights alone on an EDIF drawing. Full write-up in [`RELEASES/v0.15.9.md`](RELEASES/v0.15.9.md).
