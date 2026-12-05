@@ -57,4 +57,5 @@ This file covers the browser specs, the walks they drive, and the `make exercise
 - A paced step waits long enough for an idle SVG board view to park as an image. A step that measures the board moves the cursor over it first.
 - Other exercises are `make exercise-pin-functions`, `make exercise-revision-audit`, `make exercise-mcp-ask`, `make exercise-viewer-page` and `make exercise-viewer-rooms`.
 - **`make exercise-public-demo`** walks the built static demo. With `DEMO_URL` it walks the deployed one.
+- The gate doesn't run `web/browser/exercise.mjs`, so a change that moves a viewer control doesn't fail it. Moving Checks into a drawer broke every checks step for three weeks (PR 2143). After moving a panel, update the walk in the same PR, and open drawers with `showPanel` from `panels.ts`.
 - Against the deployed demo, wait for the `docs.yml` run and then about a minute more. Pages serves the design files with `max-age=600`, and a fresh deploy's files are uncached, so the first walk after a deploy fetches Jetson's board slowly. The open row names the slowest file fetch, and a timed-out open names the files still pending (agni 1002).
