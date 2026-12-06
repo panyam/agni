@@ -68,6 +68,19 @@ func SeedWith(ctx context.Context, mount, uri string, files []SeedFile, version 
 	if version == "" {
 		return nil, nil
 	}
+	eng, store, err := seedEngine(mount, files, version, boards)
+	if err != nil {
+		return nil, err
+	}
+	if err := seedReads(ctx, eng, uri); err != nil {
+		return nil, err
+	}
+	return store.encode(), nil
+}
+
+// seedEngine is an engine over a mount holding exactly files and their manifest, writing to a store
+// the seed is taken from.
+func seedEngine(mount string, files []SeedFile, version string, boards BoardLender) (*Engine, *capturingStore, error) {
 	mem := map[string][]byte{}
 	for _, f := range files {
 		if f.Held {
@@ -78,31 +91,41 @@ func SeedWith(ctx context.Context, mount, uri string, files []SeedFile, version 
 	}
 	b, err := sumsFileFor(files)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	mem[SumsFile] = b
 	store := &capturingStore{entries: map[string][]byte{}}
 	eng, err := NewWith(Options{Store: store, Version: version, Boards: boards}, fshost.Mount{Name: mount, FS: fshost.MemFS(mem)})
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
+	return eng, store, nil
+}
+
+// seedReads makes eng read what a first visit restores: the design, and the packed Board sheet when it
+// has a board. The ingest leaves read_board unset, so it builds no check model. A model isn't
+// persisted, so a seed never held one, and building it cost Jetson's seed about 40 MiB (agni issue
+// 2129). Drawing the packed Board sheet reads the parse, the derived design and the board, and the
+// engine persists all three.
+func seedReads(ctx context.Context, eng *Engine, uri string) error {
 	c := handlerClient{eng.Handler}
-	snap, err := webapiconnect.NewSnapshotServiceClient(c, "http://seed").Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: uri}, ReadBoard: true}))
+	snap, err := webapiconnect.NewSnapshotServiceClient(c, "http://seed").Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: uri}}))
 	if err != nil {
-		return nil, fmt.Errorf("reading %s for its seed: %w", uri, err)
+		return fmt.Errorf("reading %s for its seed: %w", uri, err)
 	}
-	if snap.Msg.GetTiers().GetBoardRead() {
-		// The canvas, the sheet views and the visual diff each draw a packed board from its chunks,
-		// asked for with first_layers (agni issues 2010 and 2016). A first visit holds the board only
-		// as a placeholder, so the seed keeps the rows and every layer, which one first_layers
-		// answer naming no hidden row builds. It keeps no whole packed board, which nothing asks for.
-		views := webapiconnect.NewDesignViewServiceClient(c, "http://seed")
-		if _, err := views.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap.Msg.GetName(), Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED,
-			FirstLayers: &webapi.FirstLayers{Chosen: true}})); err != nil {
-			return nil, fmt.Errorf("drawing %s's board for its seed: %w", uri, err)
-		}
+	if snap.Msg.GetTiers().GetBoardUri() == "" {
+		return nil
 	}
-	return store.encode(), nil
+	// The canvas, the sheet views and the visual diff each draw a packed board from its chunks, asked
+	// for with first_layers (agni issues 2010 and 2016). A first visit holds the board only as a
+	// placeholder, so the seed keeps the rows and every layer, which one first_layers answer naming no
+	// hidden row builds. It keeps no whole packed board, which nothing asks for.
+	views := webapiconnect.NewDesignViewServiceClient(c, "http://seed")
+	if _, err := views.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: snap.Msg.GetName(), Sheet: "board", Format: webapi.SheetFormat_SHEET_FORMAT_PACKED,
+		FirstLayers: &webapi.FirstLayers{Chosen: true}})); err != nil {
+		return fmt.Errorf("drawing %s's board for its seed: %w", uri, err)
+	}
+	return nil
 }
 
 // sumsFileFor writes the manifest the page writes beside these files (SumsFile), with each file's
