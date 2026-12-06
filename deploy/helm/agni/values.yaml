@@ -129,6 +129,8 @@ warmSeeds: false
 # touched. Every field is a number or a word from a fixed list, so the lines name no design. "Sizing
 # a server" in the guide reads them. key: true numbers each design from secretName's diagnostics-key,
 # so every replica numbers a design alike and their lines join. Without it each pod draws its own.
+# The same number is the routing key each answer about a design carries, so key: true is required
+# above one replica, with or without the lines.
 diagnostics:
   enabled: false
   interval: 1m
@@ -160,6 +162,8 @@ azure:
 # the uploads, so store must be postgres:// or datastore:// and uploads a bucket, and the chart
 # refuses to render otherwise. No claim is made then, and each pod keeps its uploads cache in a
 # folder of its own. One pod polls the linked sources at a time, and agni login finishes on any pod.
+# The ingress sends every request about one design to one pod, by a consistent hash on the design's
+# routing key, so set diagnostics.key to true as well.
 replicas: 1
 
 persistence:

@@ -41,6 +41,11 @@ metadata:
   annotations:
     # Uploads and LFS objects can be large.
     nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    {{- if gt (int (include "agni.replicas" .)) 1 }}
+    # Each request about a design names it in X-Agni-Design, and a consistent hash on the header
+    # sends them all to the pod reading it (agni issue 1827). A request naming no design hashes alike.
+    nginx.ingress.kubernetes.io/upstream-hash-by: "$http_x_agni_design"
+    {{- end }}
     {{- with .Values.ingress.annotations }}
     {{- toYaml . | nindent 4 }}
     {{- end }}

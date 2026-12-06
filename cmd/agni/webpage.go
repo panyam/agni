@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"net/http"
 	"net/url"
 	"path/filepath"
@@ -44,6 +45,9 @@ type serveApp struct {
 	designs service.DesignLookup
 	// brand is what the pages call this server (--brand-name, agni issue 1986).
 	brand brand
+	// designKey is the routing key of the design a page opens, given the URI its path names and the
+	// design its `design=` names, if any (agni issue 1827). Nil writes none, as a static page does.
+	designKey func(ctx context.Context, u mounts.URI, design string) string
 }
 
 // ViewerPage is the server-rendered work page of the web viewer. Its template is
@@ -79,12 +83,17 @@ type ViewerPage struct {
 	// issue 1154), so the page asks ViewerRoomService for its room and offers its tools there. Empty
 	// on every other server and on a static page.
 	ViewerRooms string
+	// DesignKey is the routing key of the design the page opens (agni issue 1827). The page sends it
+	// as X-Agni-Design with every request, its first included, so a router in front of several
+	// servers sends them all to the one reading the design. Empty sends no header.
+	DesignKey string
 }
 
 // Load populates the page before render. The shell is static and per-file data arrives over
 // the Connect API, so there is nothing to fetch here yet.
 func (p *ViewerPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*serveApp]) (error, bool) {
 	p.fill(app.Context)
+	p.DesignKey = app.Context.pageDesignKey(r)
 	p.Title = p.BrandName + " viewer"
 	return nil, false
 }
@@ -111,6 +120,34 @@ func (p *ViewerPage) fill(a *serveApp) {
 	}
 }
 
+// pageDesignKey is the routing key of the design a work or Load page's path names,
+// /mounts/<mount>/<path>/view or /load, or "" for a path naming no file.
+func (a *serveApp) pageDesignKey(r *http.Request) string {
+	if a.designKey == nil {
+		return ""
+	}
+	rest, ok := strings.CutPrefix(r.URL.Path, strings.TrimSuffix(a.basePath(), "/")+mountsPrefix)
+	if !ok {
+		return ""
+	}
+	if s, ok := strings.CutSuffix(rest, viewSegment); ok {
+		rest = s
+	} else if s, ok := strings.CutSuffix(rest, loadSegment); ok {
+		rest = s
+	} else {
+		return ""
+	}
+	mount, path, ok := strings.Cut(rest, "/")
+	if !ok || mount == "" || path == "" {
+		return ""
+	}
+	design := r.URL.Query().Get("design")
+	if !strings.HasPrefix(design, "designs/") {
+		design = ""
+	}
+	return a.designKey(r.Context(), mounts.URI{Mount: mount, Path: path}, design)
+}
+
 // LoadPage reads a design into the engine's store before the viewer opens it. Files are also
 // dropped on it (agni issue 1072). It carries the viewer's shell fields. It starts the engine that
 // the viewer will ask, so it must name the same build. goapplib maps this type to LoadPage.html by
@@ -123,6 +160,7 @@ type LoadPage struct {
 // design, and the bundle reads the design from the URL.
 func (p *LoadPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*serveApp]) (error, bool) {
 	p.fill(app.Context)
+	p.DesignKey = app.Context.pageDesignKey(r)
 	p.Title = p.BrandName + ": loading a design"
 	return nil, false
 }

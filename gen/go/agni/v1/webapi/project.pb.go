@@ -282,8 +282,15 @@ type Design struct {
 	// as a push webhook or a poll finds (agni issue 1726). UpdateDesign changes it with update_mask
 	// "on_source_change".
 	OnSourceChange SourceChange `protobuf:"varint,17,opt,name=on_source_change,json=onSourceChange,proto3,enum=agni.v1.webapi.SourceChange" json:"on_source_change,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// routing_key names this design to a router in front of several servers (agni issue 1827). A
+	// client sends it back unchanged in the X-Agni-Design header of every request about the design,
+	// so a router hashing that header sends them all to one server, which reads the design once.
+	// Servers given one key, `agni serve --diagnostics-key-file`, issue one design the same key. It
+	// keys the design's name, so an edited design keeps its key, and a snapshot naming the design gets
+	// the same one. It is the number `--diagnostics` writes for the design, in decimal. Output only.
+	RoutingKey    string `protobuf:"bytes,19,opt,name=routing_key,json=routingKey,proto3" json:"routing_key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Design) Reset() {
@@ -426,6 +433,13 @@ func (x *Design) GetOnSourceChange() SourceChange {
 		return x.OnSourceChange
 	}
 	return SourceChange_SOURCE_CHANGE_UNSPECIFIED
+}
+
+func (x *Design) GetRoutingKey() string {
+	if x != nil {
+		return x.RoutingKey
+	}
+	return ""
 }
 
 type GetProjectRequest struct {
@@ -872,7 +886,7 @@ const file_agni_v1_webapi_project_proto_rawDesc = "" +
 	"\x06config\x18\t \x01(\v2\x1e.agni.v1.webapi.AnalysisConfigR\x06config\x12\x18\n" +
 	"\adesigns\x18\n" +
 	" \x03(\tR\adesigns\x12#\n" +
-	"\rdefault_packs\x18\v \x03(\tR\fdefaultPacksJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\t\"\xd7\x04\n" +
+	"\rdefault_packs\x18\v \x03(\tR\fdefaultPacksJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\t\"\xf8\x04\n" +
 	"\x06Design\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x10\n" +
@@ -891,7 +905,9 @@ const file_agni_v1_webapi_project_proto_rawDesc = "" +
 	"\tread_only\x18\x0e \x01(\bR\breadOnly\x12\x14\n" +
 	"\x05packs\x18\x0f \x03(\tR\x05packs\x12%\n" +
 	"\x0eaccess_sources\x18\x10 \x03(\tR\raccessSources\x12F\n" +
-	"\x10on_source_change\x18\x11 \x01(\x0e2\x1c.agni.v1.webapi.SourceChangeR\x0eonSourceChangeJ\x04\b\x06\x10\aJ\x04\b\b\x10\tR\trevisions\"'\n" +
+	"\x10on_source_change\x18\x11 \x01(\x0e2\x1c.agni.v1.webapi.SourceChangeR\x0eonSourceChange\x12\x1f\n" +
+	"\vrouting_key\x18\x13 \x01(\tR\n" +
+	"routingKeyJ\x04\b\x06\x10\aJ\x04\b\b\x10\tR\trevisions\"'\n" +
 	"\x11GetProjectRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"i\n" +
 	"\x13ListProjectsRequest\x12\x1b\n" +

@@ -43,6 +43,14 @@ files changed is refused as stale (`failed_precondition`), unless it was ingeste
 the server reads it again, and the answer's `Agni-Snapshot-Refreshed` header names the tiers that
 changed.
 
+A server behind a router can run as several replicas. The snapshot's `routing_key` names its design
+to that router (agni issue 1827). Send it unchanged in the `X-Agni-Design` header of every request
+after the ingest, the `DeleteSnapshot` too, and the router sends them all to the replica holding the
+snapshot. `Design.routing_key` from `GetDesign` and `ListDesigns` is the same key for a stored
+design. The first ingest can reach any replica, so ingest without `read_board` first, delete that
+snapshot, then ingest again with the header. `agni --remote` does this. A single server ignores the
+header.
+
 ## Reading errors
 
 A failed rpc carries a code and a list of details, the same over Connect and gRPC. A client turns

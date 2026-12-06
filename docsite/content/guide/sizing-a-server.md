@@ -103,10 +103,12 @@ Each interval writes one line with `"kind": "interval"` for the whole server:
 
 It also writes one line with `"kind": "design"` for each design a request touched in the interval:
 
-- `design` is a number. agni hashes where the design lives with a key and keeps 48 bits. Give every
-  replica the same key with `--diagnostics-key-file`, and each replica numbers a design alike, so
-  you can join their lines. Without the key, nobody can tell which design a number stands for. With
-  no key file, each process draws its own key.
+- `design` is a number. agni hashes the design's name, or where its netlist lives for a design in a
+  mounted folder, with a key and keeps 48 bits. Give every replica the same key with
+  `--diagnostics-key-file`, and each replica numbers a design alike, so you can join their lines.
+  Without the key, nobody can tell which design a number stands for. With no key file, each process
+  draws its own key. The number is also the design's routing key, so behind a router one replica
+  writes each design's lines.
 - `first_read` marks the interval in which this server first read the design.
 - `inputs`, `pins`, `parts`, `nets` and `board` give the design's shape, as in the profile.
 - `held_bytes` is what the server keeps of the design, the bytes the cache's budget counts.

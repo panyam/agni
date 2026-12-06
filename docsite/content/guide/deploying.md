@@ -118,8 +118,10 @@ helm install agni oci://ghcr.io/panyam/charts/agni --version 0.11.0 \
   so the chart needs `store` on postgres or Datastore and `uploads` in a bucket, and refuses to render
   without both. It then makes no claim, and each pod keeps its uploads cache in a folder of its own.
   One pod at a time polls the linked sources, through a lease in the store, and an `agni login`
-  started on one pod finishes on any other. A design's viewers can still reach different pods, so
-  each pod reads the design once until issue 1827's routing lands.
+  started on one pod finishes on any other. The ingress sends every request about one design to one
+  pod, by a consistent hash on the design's routing key, so a design is read once across the pods.
+  The pods share that key through the Secret's `diagnostics-key`, so the chart also needs
+  `diagnostics.key: true`, with or without the diagnostics lines.
 
 ## Sign in
 

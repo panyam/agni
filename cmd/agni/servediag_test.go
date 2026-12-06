@@ -12,6 +12,7 @@ import (
 	"github.com/panyam/agni/feedback"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/mountset"
+	"github.com/panyam/agni/service"
 	"github.com/panyam/goapplib/storage/mounts"
 )
 
@@ -39,7 +40,7 @@ func diagnosticsRun(t *testing.T, viewers int, key []byte) (intervals []feedback
 	}
 	path := filepath.Join(t.TempDir(), "diag.jsonl")
 	// An hour's interval writes nothing until the server stops, so the run is one interval.
-	srv, err := startServing(m, viewerOpts{diagnostics: &diagnosticsConfig{path: path, every: time.Hour, key: key}})
+	srv, err := startServing(m, viewerOpts{diagnostics: &diagnosticsConfig{path: path, every: time.Hour, keys: service.NewDesignKeys(key)}})
 	if err != nil {
 		t.Fatal(err)
 	}

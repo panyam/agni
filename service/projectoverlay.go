@@ -63,6 +63,9 @@ type ProjectResolver struct {
 	// Guard refuses a snapshot whose design or files come from a private source the caller can't
 	// read, however the caller names it (agni issue 1728). Nil lets every caller read every snapshot.
 	Guard *AccessGuard
+	// Routing numbers each snapshot's design for Snapshot.routing_key (agni issue 1827). Nil issues no
+	// key.
+	Routing *DesignKeys
 
 	snapMu sync.Mutex
 	snaps  *snapshotRegistry

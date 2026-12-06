@@ -92,7 +92,7 @@ func serveCmd() *cobra.Command {
 	var engine string
 	var wasmMaxBytes int64
 	var embedOrigins []string
-	var designCache int
+	var designCache, coldOpens int
 	var designCacheBytesFlag int64
 	var designFilesMaxBytes int64
 	var brandName, brandLogo, brandNote string
@@ -289,6 +289,7 @@ func serveCmd() *cobra.Command {
 				wasmMaxBytes:   wasmMaxBytes,
 				embedOrigins:   embedOrigins,
 				designCache:    designCache,
+				coldOpens:      coldOpens,
 				designBytes:    designCacheBytes(designCacheBytesFlag),
 				designFilesMax: designFilesMaxBytes,
 				brand:          b,
@@ -323,7 +324,8 @@ func serveCmd() *cobra.Command {
 	c.Flags().BoolVar(&warmSeedsFlag, "warm-seeds", true, "build a design's browser-engine seed in the background whenever a request names the design, so a page analysing it in the browser finds the seed built (agni issues 1572, 2122). Building one parses the board a second time, which on a large board about doubles the first open's peak memory. false builds a seed only when a browser-engine page asks for it, as a server whose viewers use the server engine wants")
 	c.Flags().StringVar(&diagPath, "diagnostics", "", "append a JSON line to this file at every --diagnostics-interval: one for the server's memory and design cache, and one for each design a request touched, with its shape, what the server keeps of it and what its requests cost (agni issue 2123). Every field is a number or a word from a fixed list, so the file names no design and can be sent on. - writes to standard output. Empty writes none")
 	c.Flags().DurationVar(&diagEvery, "diagnostics-interval", time.Minute, "how often --diagnostics writes its lines")
-	c.Flags().StringVar(&diagKeyFile, "diagnostics-key-file", "", "a file whose bytes key the number --diagnostics gives each design. Replicas given one key number a design alike, so their lines join; nobody without the key can tell which design a number is. Empty draws a key for this process alone")
+	c.Flags().StringVar(&diagKeyFile, "diagnostics-key-file", "", "a file whose bytes key the number --diagnostics gives each design, which is also the routing key the server issues for it (agni issue 1827). Replicas given one key number a design alike, so their lines join and a router sends a design's requests to one of them; nobody without the key can tell which design a number is. It works without --diagnostics. Empty draws a key for this process alone")
+	c.Flags().IntVar(&coldOpens, "cold-opens", 1, "how many designs the server reads at once when they are not in its design cache (agni issue 1827). A read past that waits, so a burst of first opens doesn't parse every design in memory at once. Viewers of one design share its read. 0 reads any number at once")
 	c.Flags().StringVar(&pprofAddr, "pprof", "", "serve Go's runtime profiles at /debug/pprof/ on this loopback address, such as localhost:6060, on a listener of its own (agni issue 1966). go tool pprof http://localhost:6060/debug/pprof/heap shows where a live server's memory goes. A profile names the designs the server holds and the endpoint asks nobody who they are, so an address off loopback is refused; reach it on a pod with kubectl port-forward. Empty serves none")
 	c.Flags().DurationVar(&slowRequest, "slow-request", 0, "log each request that takes longer than this (e.g. 2s), with the stage that took the most, which cache tier answered each read, its slowest rules, and its query plan when evaluating was the slowest stage; 0 logs nothing. A client can ask for any request's breakdown with an Agni-Timing header")
 	c.Flags().StringArrayVar(&nativeTools, "enable-native", nil, "allow a native golden renderer by tool name, e.g. kicad-cli (repeatable; off by default)")
@@ -465,6 +467,9 @@ type viewerOpts struct {
 	// designBytes bounds the bytes the server's kept reads hold, by estimate, and refuses a read past
 	// it (agni issue 1972). 0 bounds nothing.
 	designBytes int64
+	// coldOpens is how many designs the server reads at once on a cache miss (--cold-opens, agni
+	// issue 1827). 0 reads any number.
+	coldOpens int
 	// designFilesMax bounds a design's files, archive members unpacked, for ListDesignFiles and a
 	// design sent as files (agni issue 1998). 0 takes service.DesignFilesMaxBytes.
 	designFilesMax int64
@@ -751,7 +756,10 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if o.auth != "" {
 		guard = service.NewAccessGuard(table, uploadsMount)
 	}
-	cache := service.NewDesignCache(o.designCache).WithBudget(o.designBytes)
+	cache := service.NewDesignCache(o.designCache).WithBudget(o.designBytes).WithColdOpens(o.coldOpens)
+	// One key numbers a design for --diagnostics and for the routing key every answer about it
+	// carries, so a router in front of replicas sends its requests to one (agni issue 1827).
+	keys := o.diagnostics.designKeys()
 	// --answers-store keeps what the cache builds past a restart, and for every replica over the same
 	// store (agni issue 2045). The server reads its files by host path, so an entry is checked against
 	// those paths' contents.
@@ -794,7 +802,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	})
 	// One resolver for every rule-running surface. Per-design config reaches a run through this,
 	// and the startup flags below are only the DEFAULT for a design with no project (agni issue 173).
-	projectResolver := &service.ProjectResolver{Store: projectStore, Config: &osProjectConfig{mounts: table}, Guard: guard, Cache: loader.Cache(), DesignFilesMaxBytes: o.designFilesMax}
+	projectResolver := &service.ProjectResolver{Store: projectStore, Config: &osProjectConfig{mounts: table}, Guard: guard, Cache: loader.Cache(), DesignFilesMaxBytes: o.designFilesMax, Routing: keys}
 	if o.uploadMaxBytes > 0 {
 		projectResolver.Uploads, projectResolver.UploadMaxBytes = uploadedHost, o.uploadMaxBytes
 	}
@@ -868,6 +876,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if err != nil {
 		return err
 	}
+	designSvc.WithRouting(keys)
 	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver)
 	// With --answers-store, a design written to --store is prepared in the background: ingested
 	// with its board, and its board packed, so the cache and the store hold its answers before anyone
@@ -1066,7 +1075,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		mux.Handle("/", apiOnlyHandler(apiPaths))
 		fmt.Fprintf(cmd.ErrOrStderr(), "note: no web dir was named and there is no ./%s here, so this serves the API without the viewer. Point --web-dir, web_dir in an agni.yaml, or %s at a built web/ directory for the viewer. %s.\n", defaultWebDir, envWebDir, assets.why)
 	default:
-		registerPages(newPageApp(dir, &serveApp{mounts: table, datasheetsURL: strings.TrimSuffix(o.datasheetsURL, "/"), engine: o.engine, wasmMaxBytes: o.wasmMaxBytes, embedOrigins: o.embedOrigins, viewerRooms: o.viewerRooms, designs: projectResolver.Designs, brand: o.brand}), mux)
+		registerPages(newPageApp(dir, &serveApp{mounts: table, datasheetsURL: strings.TrimSuffix(o.datasheetsURL, "/"), engine: o.engine, wasmMaxBytes: o.wasmMaxBytes, embedOrigins: o.embedOrigins, viewerRooms: o.viewerRooms, designs: projectResolver.Designs, brand: o.brand, designKey: pageDesignKeys(projectResolver, keys)}), mux)
 	}
 
 	// The GitHub App connects GitHub for an import, for a person who signed in any way, or for

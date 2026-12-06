@@ -510,4 +510,34 @@ public interface DesignOrBuilder extends
    * @return The onSourceChange.
    */
   io.github.panyam.agni.v1.webapi.SourceChange getOnSourceChange();
+
+  /**
+   * <pre>
+   * routing_key names this design to a router in front of several servers (agni issue 1827). A
+   * client sends it back unchanged in the X-Agni-Design header of every request about the design,
+   * so a router hashing that header sends them all to one server, which reads the design once.
+   * Servers given one key, `agni serve --diagnostics-key-file`, issue one design the same key. It
+   * keys the design's name, so an edited design keeps its key, and a snapshot naming the design gets
+   * the same one. It is the number `--diagnostics` writes for the design, in decimal. Output only.
+   * </pre>
+   *
+   * <code>string routing_key = 19 [json_name = "routingKey"];</code>
+   * @return The routingKey.
+   */
+  java.lang.String getRoutingKey();
+  /**
+   * <pre>
+   * routing_key names this design to a router in front of several servers (agni issue 1827). A
+   * client sends it back unchanged in the X-Agni-Design header of every request about the design,
+   * so a router hashing that header sends them all to one server, which reads the design once.
+   * Servers given one key, `agni serve --diagnostics-key-file`, issue one design the same key. It
+   * keys the design's name, so an edited design keeps its key, and a snapshot naming the design gets
+   * the same one. It is the number `--diagnostics` writes for the design, in decimal. Output only.
+   * </pre>
+   *
+   * <code>string routing_key = 19 [json_name = "routingKey"];</code>
+   * @return The bytes for routingKey.
+   */
+  com.google.protobuf.ByteString
+      getRoutingKeyBytes();
 }

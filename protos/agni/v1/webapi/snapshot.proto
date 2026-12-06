@@ -127,6 +127,11 @@ message Snapshot {
   // that keeps no packs answers FAILED_PRECONDITION. Each read looks the packs up again, so a pack
   // changed since is read as it is now. Part of the definition.
   repeated string packs = 15;
+  // routing_key is the snapshot's design's routing key (agni issue 1827). A snapshot naming a design
+  // gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
+  // and companions share one key. A client sends it as X-Agni-Design with every later request about
+  // the snapshot. Output only.
+  string routing_key = 16;
 }
 
 // SnapshotFile is one file of a design that a client sends, named within its mount.

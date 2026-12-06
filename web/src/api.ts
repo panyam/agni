@@ -22,6 +22,7 @@ import { TableService } from "@panyam/agni-client/gen/agni/v1/webapi/tables_pb";
 import { SnapshotService } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
 import { SnapshotRegistry, recoveringInterceptor } from "./snapshots.js";
 import { pageBoard, pageDesign, pageFlattens } from "./router.js";
+import { routingInterceptor } from "./routing.js";
 
 // When engineFetch is set, it answers every client's requests in place of the network. The
 // in-browser engine uses it to serve the same clients `agni serve` does (agni issue 178).
@@ -93,6 +94,8 @@ function withPage(t: string, page: { startMs: number; wallMs: number }): string 
 export function newTransport(baseUrl = "/", recover = true) {
   const mode = timingMode();
   const interceptors = mode ? [timingInterceptor(mode)] : [];
+  // Every request names the page's design to a router in front of several servers (agni issue 1827).
+  interceptors.push(routingInterceptor());
   if (recover) interceptors.push(recoveringInterceptor(() => registry));
   // Binary Connect (agni issue 1502). A board's packed geometry is mostly an int32 blob, which JSON
   // sends as base64 and decodes twice. A page-side reader of request bodies goes through wirecodec.ts.

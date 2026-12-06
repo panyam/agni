@@ -11,6 +11,7 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	"connectrpc.com/connect"
@@ -44,6 +45,8 @@ func remoteFlag(cmd *cobra.Command, remote *string) {
 type remoteServer struct {
 	url  string
 	http *http.Client
+	// route is the routing key every request sends once the command's first Ingest has learned it.
+	route *routeKey
 }
 
 // dialRemote checks that the server at raw answers, by asking it for its mounts.
@@ -62,11 +65,13 @@ func dialRemote(ctx context.Context, raw string) (*remoteServer, error) {
 	if err != nil {
 		return nil, fmt.Errorf("--remote %s: %w", raw, err)
 	}
-	r := &remoteServer{url: strings.TrimRight(raw, "/"), http: &http.Client{Transport: tr}}
+	route := &routeKey{}
+	var rt http.RoundTripper = routingTransport{route: route, next: tr}
+	r := &remoteServer{url: strings.TrimRight(raw, "/"), http: &http.Client{Transport: rt}, route: route}
 	// A shared server asks every call for a token (agni issue 1627). `agni token create` made it on
 	// the server and the caller passes it in AGNI_TOKEN, or `agni login` kept it (agni issue 1772).
 	if token := remoteToken(r.url); token != "" {
-		r.http = &http.Client{Transport: bearerTransport{token: token, next: tr}}
+		r.http = &http.Client{Transport: bearerTransport{token: token, next: rt}}
 	}
 	ctx, cancel := context.WithTimeout(ctx, remoteMountTimeout)
 	defer cancel()
@@ -203,17 +208,44 @@ func ingest(ctx context.Context, api snapshotAPI, def *webapi.Snapshot) (string,
 }
 
 type remoteSnapshot struct {
-	c webapiconnect.SnapshotServiceClient
+	c     webapiconnect.SnapshotServiceClient
+	route *routeKey
 }
 
 func (r *remoteServer) snapshots() snapshotAPI {
-	return remoteSnapshot{webapiconnect.NewSnapshotServiceClient(r.http, r.url)}
+	return remoteSnapshot{webapiconnect.NewSnapshotServiceClient(r.http, r.url), r.route}
 }
 
-// Ingest sends the design as files. It sends a manifest of the files that its analysis reads, and it
+// Ingest ingests the design on the server its routing key picks (agni issue 1827). The command's
+// first Ingest goes out without reading the board, since it may reach any replica, and only resolves
+// the design. Its answer carries the routing key. The command deletes that snapshot, sends the key
+// from then on, and ingests again where the key routes it. A second design, as a diff ingests, goes
+// to the first one's replica. A server that issues no key keeps the first snapshot.
+func (r remoteSnapshot) Ingest(ctx context.Context, req *webapi.IngestRequest) (*webapi.Snapshot, error) {
+	if r.route == nil || r.route.learned() {
+		return r.send(ctx, req)
+	}
+	probe := proto.Clone(req).(*webapi.IngestRequest)
+	probe.ReadBoard = false
+	snap, err := r.send(ctx, probe)
+	if err != nil {
+		return nil, err
+	}
+	key := snap.GetRoutingKey()
+	if key == "" && !req.GetReadBoard() {
+		r.route.learn("")
+		return snap, nil
+	}
+	// The delete goes before the key, so it reaches the replica holding the snapshot.
+	_, _ = unary(context.WithoutCancel(ctx), r.c.DeleteSnapshot, &webapi.DeleteSnapshotRequest{Name: snap.GetName()})
+	r.route.learn(key)
+	return r.send(ctx, req)
+}
+
+// send sends the design as files. It sends a manifest of the files that its analysis reads, and it
 // uploads their contents only when the server reports them missing. A second run of an unchanged
 // design sends the manifest alone (agni issue 1061).
-func (r remoteSnapshot) Ingest(ctx context.Context, req *webapi.IngestRequest) (*webapi.Snapshot, error) {
+func (r remoteSnapshot) send(ctx context.Context, req *webapi.IngestRequest) (*webapi.Snapshot, error) {
 	req = proto.Clone(req).(*webapi.IngestRequest)
 	if def := req.GetSnapshot(); storedDesignPattern.MatchString(def.GetUri()) {
 		// A design the server holds is named, and the server reads its own files (agni issue 1695).
@@ -501,6 +533,47 @@ func storedDesignPacks(cmd *cobra.Command, remoteURL, arg string) ([]string, err
 const envToken = "AGNI_TOKEN"
 
 // bearerTransport sends a bearer token on every request.
+// routeKey is a remote command's routing key, learned from its first Ingest (agni issue 1827).
+type routeKey struct {
+	mu   sync.Mutex
+	key  string
+	done bool
+}
+
+func (k *routeKey) learn(key string) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.key, k.done = key, true
+}
+
+// learned reports whether the command's first Ingest has answered.
+func (k *routeKey) learned() bool {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	return k.done
+}
+
+func (k *routeKey) get() string {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	return k.key
+}
+
+// routingTransport sends the command's routing key, once it has one, as X-Agni-Design, so a router
+// in front of several servers sends every request to the replica reading the design.
+type routingTransport struct {
+	route *routeKey
+	next  http.RoundTripper
+}
+
+func (t routingTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	if k := t.route.get(); k != "" {
+		r = r.Clone(r.Context())
+		r.Header.Set(service.RoutingHeader, k)
+	}
+	return t.next.RoundTrip(r)
+}
+
 type bearerTransport struct {
 	token string
 	next  http.RoundTripper
