@@ -156,8 +156,15 @@ azure:
   azblobEndpoint: ""
   eventSecret: false
 
+# How many agni pods serve behind the Service (agni issue 1827). Above 1 the pods share the store and
+# the uploads, so store must be postgres:// or datastore:// and uploads a bucket, and the chart
+# refuses to render otherwise. No claim is made then, and each pod keeps its uploads cache in a
+# folder of its own. One pod polls the linked sources at a time, and agni login finishes on any pod.
+replicas: 1
+
 persistence:
-  # The claim the store, the uploads and their cache live on. One agni pod writes it.
+  # The claim the store, the uploads and their cache live on, with one agni pod. With replicas above
+  # 1 no claim is made.
   enabled: true
   size: 10Gi
   storageClass: ""

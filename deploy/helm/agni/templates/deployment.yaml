@@ -1,6 +1,7 @@
 {{- $oidc := .Values.oidc | default dict -}}
 {{- $azure := .Values.azure | default dict -}}
 {{- $wi := ($azure.workloadIdentity | default dict).clientId -}}
+{{- $replicas := int (include "agni.replicas" .) -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -9,11 +10,20 @@ metadata:
     {{- include "agni.labels" . | nindent 4 }}
     app.kubernetes.io/component: server
 spec:
-  # One pod writes the store and keeps sign-ins in flight in memory, so an upgrade stops the old pod
-  # before it starts the new one (agni issue 1827 covers several replicas).
-  replicas: 1
+  replicas: {{ $replicas }}
   strategy:
+    {{- if gt $replicas 1 }}
+    # The pods share a store and a bucket and take turns polling through a lease, so an upgrade
+    # starts each new pod before it stops an old one (agni issue 1827).
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    {{- else }}
+    # One pod writes the store on its claim, so an upgrade stops the old pod before it starts the new
+    # one.
     type: Recreate
+    {{- end }}
   selector:
     matchLabels:
       {{- include "agni.selector" . | nindent 6 }}
@@ -96,8 +106,9 @@ spec:
           configMap:
             name: {{ . }}
         {{- end }}
+        # Several pods keep only their uploads cache here, each its own.
         - name: data
-          {{- if .Values.persistence.enabled }}
+          {{- if and .Values.persistence.enabled (eq $replicas 1) }}
           persistentVolumeClaim:
             claimName: {{ include "agni.claim" . }}
           {{- else }}

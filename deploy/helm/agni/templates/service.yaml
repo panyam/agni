@@ -12,7 +12,7 @@ spec:
       port: 80
       targetPort: http
 ---
-{{- if and .Values.persistence.enabled (not .Values.persistence.existingClaim) }}
+{{- if and .Values.persistence.enabled (not .Values.persistence.existingClaim) (eq (int (include "agni.replicas" .)) 1) }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

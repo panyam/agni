@@ -42,6 +42,7 @@ import (
 	"github.com/panyam/agni/internal/native"
 	"github.com/panyam/agni/internal/paramclient"
 	"github.com/panyam/agni/internal/projects"
+	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/internal/server"
 	"github.com/panyam/agni/internal/storeurl"
 	"github.com/panyam/agni/internal/version"
@@ -366,7 +367,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().IntVar(&mountMaxFiles, "mount-max-files", mounts.DefaultLimits.MaxFiles, "the most files one read from a github://, s3://, gs:// or msgraph:// mount may download, counted as --mount-max-bytes counts bytes (agni issue 1877). 0 takes the default")
 	c.Flags().StringVar(&bootstrapPath, "bootstrap", "", "a YAML file naming the connections, mounts, packs, designs and projects this server should hold (agni issue 1808). The server applies it at start and again until every entry applies, and /readyz answers 503 until then. An entry that already matches is left alone. A stored design, pack or project the file doesn't name is logged, and prune: true in the file deletes it. Needs --store and --uploads")
 	c.Flags().StringVar(&configPath, "config", "", "a YAML file that sets these flags (agni issue 1853). Each key is a flag's name, with underscores for dashes, and sections nest: github: {client_id: x} sets --github-client-id. A list sets a list flag. bootstrap: holds the --bootstrap resources inline, or names their file. A flag typed here wins over the file, and an unknown key stops the server before it listens. A value is passed as written, so a path resolves as the flag's would and a secret stays an env: or file: reference")
-	c.Flags().DurationVar(&pollEvery, "poll", 0, "ask every source a linked design follows whether it moved, this often, such as 5m (agni issue 1726). It resolves each branch or folder once per pass, one request to GitHub for a repo, and syncs or marks the designs behind it. 0 polls nothing. Needs --store and --uploads")
+	c.Flags().DurationVar(&pollEvery, "poll", 0, "ask every source a linked design follows whether it moved, this often, such as 5m (agni issue 1726). It resolves each branch or folder once per pass, one request to GitHub for a repo, and syncs or marks the designs behind it. Servers sharing a store take turns through a lease in it (agni issue 1827). 0 polls nothing. Needs --store and --uploads")
 	c.Flags().StringVar(&tlsCert, "tls-cert", "", "a PEM certificate file to serve HTTPS with, HTTP/2 included, so gRPC clients reach the server over TLS; with --tls-key")
 	c.Flags().StringVar(&tlsKey, "tls-key", "", "the PEM private key file for --tls-cert")
 	c.Flags().StringSliceVar(&trustedProxy, "trusted-proxy", nil, "the proxy that ends TLS in front of the server, as an address or a CIDR range such as 10.0.0.0/8, comma-separated or repeated (agni issue 1810). With it, --auth serves plain HTTP on any address, and a request from one of these that says X-Forwarded-Proto: https gets Secure cookies. A forwarded header from any other peer is ignored. The proxy must set X-Forwarded-Proto itself rather than pass on the client's")
@@ -921,6 +922,17 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		// A push or a poll moves the designs and packs that follow a branch or a folder (agni
 		// issues 1726, 1801).
 		f := &follower{designs: designSvc, packs: packSvc, life: life, log: cmd.ErrOrStderr()}
+		// Replicas sharing a store take turns through leases in it, so one of them polls and one
+		// renews the Graph subscriptions (agni issue 1827).
+		leases, err := storeRecords(o.store, storeLeasesDir)
+		if err != nil {
+			return err
+		}
+		holder := records.Holder()
+		if o.poll > 0 {
+			f.lease = records.NewLease(leases, "poll", holder, 3*o.poll)
+		}
+		renewLease := records.NewLease(leases, "graph-renew", holder, 3*renewEvery)
 		// Ending life stops the poll loop and tells a running move to stop. The server then waits
 		// for them, so a store write never outlives it (agni issue 1867).
 		defer func() {
@@ -937,7 +949,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		if len(o.graphState) > 0 {
 			mux.Handle("POST "+graphHookPath, f.graphHook(o.graphState))
-			spawn(func() { renewSubscriptions(life, table, o.graphState, cmd.ErrOrStderr()) })
+			spawn(func() { renewSubscriptions(life, table, o.graphState, renewLease, cmd.ErrOrStderr()) })
 		}
 		if len(o.webhookSecret) > 0 || len(o.graphState) > 0 {
 			workspace.WithWebhooks(table, service.WebhookSecrets{GitHub: o.webhookSecret, Graph: o.graphState})
@@ -1085,6 +1097,14 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			return err
 		}
 		gate := authgate.New(tokens, o.trustedProxies).WithBrand(o.brand.gate())
+		if o.store != nil {
+			// A sign-in agni login starts on one replica finishes on any other (agni issue 1827).
+			devices, err := storeRecords(o.store, storeDevicesDir)
+			if err != nil {
+				return err
+			}
+			gate = gate.WithDevices(authgate.StoreDevices(devices))
+		}
 		spawn(func() { pruneTokens(life, tokens, cmd.ErrOrStderr()) })
 		if gs := o.githubSignIn; gs != nil && len(gs.allow) > 0 {
 			pub := o.publicURL
@@ -1197,6 +1217,10 @@ const (
 	storeReportsDir   = "reports"
 	storeReviewsDir   = "reviews"
 	storeMountsDir    = mountset.RecordsDir
+	// storeDevicesDir holds the device sign-ins agni login has started and not finished.
+	storeDevicesDir = "signins/devices"
+	// storeLeasesDir holds the leases replicas take turns through, such as the poll's.
+	storeLeasesDir = "leases"
 	// storeSubscriptionsDir holds one record per SharePoint mount's Graph subscription (agni issue
 	// 1729).
 	storeSubscriptionsDir = "subscriptions"

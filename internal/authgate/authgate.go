@@ -59,6 +59,9 @@ type Gate struct {
 	github *githubSignIns
 	// oidc signs people in through an OpenID Connect provider, and is set by WithOIDC (agni issue 1811).
 	oidc *oidcSignIns
+	// devices keeps the device sign-ins agni login starts, in this process unless WithDevices puts
+	// them in the store (agni issue 1827).
+	devices Devices
 	// local signs people in with a local username and password, and is set by WithLocalAccounts (agni
 	// issue 1815).
 	local *localSignIns
@@ -84,7 +87,7 @@ func (g *Gate) WithOwnAuth(prefixes ...string) *Gate {
 // ParseProxies reads them from --trusted-proxy. Empty trusts no forwarded header, so a cookie is
 // Secure only on a request the server took over TLS itself.
 func New(store core.APIKeyStore, proxies skmw.TrustedProxies) *Gate {
-	g := &Gate{store: store, proxies: proxies}
+	g := &Gate{store: store, proxies: proxies, devices: MemoryDevices()}
 	g.mw = &apiauth.APIMiddleware{APIKeyStore: store, APIKeyCache: &apiauth.APIKeyCacheConfig{TTL: CacheTTL}}
 	rpc := connectauth.OnAuthError(g.mw)
 	g.mw.OnAuthError = func(w http.ResponseWriter, r *http.Request, err error) {
@@ -257,6 +260,14 @@ const BrandLogoPath = "/brand/logo"
 // WithBrand shows b on the sign-in page, and returns g.
 func (g *Gate) WithBrand(b Brand) *Gate {
 	g.brand = b
+	return g
+}
+
+// WithDevices keeps the device sign-ins agni login starts in d, and returns g. A server sharing its
+// store with other replicas passes StoreDevices, so the CLI's token poll can reach any of them
+// (agni issue 1827). It applies to GitHub and OIDC sign-ins set before or after it.
+func (g *Gate) WithDevices(d Devices) *Gate {
+	g.devices = d
 	return g
 }
 
