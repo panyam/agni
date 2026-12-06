@@ -55,14 +55,14 @@ release does. Memory is in MiB.
 
 | board | pins | board file | tracks and vias | one viewer, kept | one viewer, peak | 5 warm viewers, peak | 5 cold viewers, peak |
 |---|---|---|---|---|---|---|---|
-| jetson-cut | 62 | 0.2 | 599 | 4 | 42 | 59 | 70 |
-| royalblue54L-feather | 366 | none | 0 | 6 | 53 | 78 | 85 |
-| glasgow-revC3 | 1274 | 3.3 | 5131 | 32 | 94 | 147 | 202 |
-| hackrf-one | 1681 | 4.4 | 4315 | 34 | 96 | 163 | 228 |
-| cynthion | 1603 | 6.0 | 4273 | 36 | 102 | 177 | 233 |
-| mnt-reform-motherboard30 | 2368 | 11.2 | 11035 | 60 | 157 | 214 | 351 |
-| jetson-agx-thor-baseboard | 5426 | 80.9 | 25386 | 131 | 322 | 501 | 927 |
-| jetson-agx-thor-baseboard, `--warm-seeds=false` | 5426 | 80.9 | 25386 | 110 | 243 | 508 | 653 |
+| jetson-cut | 62 | 0.2 | 599 | 4 | 42 | 59 | 75 |
+| royalblue54L-feather | 366 | none | 0 | 6 | 52 | 71 | 93 |
+| glasgow-revC3 | 1274 | 3.3 | 5131 | 32 | 93 | 144 | 191 |
+| hackrf-one | 1681 | 4.4 | 4315 | 33 | 94 | 162 | 223 |
+| cynthion | 1603 | 6.0 | 4273 | 37 | 102 | 180 | 212 |
+| mnt-reform-motherboard30 | 2368 | 11.2 | 11035 | 59 | 147 | 235 | 350 |
+| jetson-agx-thor-baseboard | 5426 | 80.9 | 25386 | 127 | 333 | 487 | 1032 |
+| jetson-agx-thor-baseboard, `--warm-seeds=false` | 5426 | 80.9 | 25386 | 109 | 244 | 462 | 576 |
 
 These patterns hold across them.
 
@@ -70,13 +70,14 @@ These patterns hold across them.
 - The peak of one cold open grows with the board file, about 48 MiB plus 3.1 times its bytes above
   the idle server, within 44 MiB.
 - A viewer beyond the first keeps 1 to 4 MiB more on the small and mid boards, and about 4 MiB on
-  Jetson. Five warm viewers on Jetson peak at 1.6 times one viewer's peak. Before agni issue 2122
+  Jetson. Five warm viewers on Jetson peak at 1.5 times one viewer's peak. Before agni issue 2122
   each request that named a design re-read and re-hashed its 92 MB of files, and the same five
   peaked at 1318 MiB.
-- The seed borrows the board the server parsed for its viewers, so the board parses once (agni
-  issue 2129). Before that the seed parsed it again, and a cold open of Jetson peaked at 453 MiB
-  rather than 322. The seed's own reading and packing still add about 80 MiB to the open, which is
-  what `--warm-seeds=false` saves.
+- The seed borrows the board the server parsed for its viewers, so the board parses once, and it
+  builds no check model, since a seed never holds one (agni issue 2129). Before that the seed parsed
+  the board again, and a cold open of Jetson peaked at 453 MiB. The seed's own reading and packing
+  still add about 90 MiB to Jetson's open, about 60 of it packing the board's layers. That is what
+  `--warm-seeds=false` saves.
 
 ## Watch a running server
 
