@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/panyam/agni/mountset"
@@ -19,6 +20,7 @@ import (
 	"github.com/panyam/goapplib/storage/mounts/github"
 	"github.com/panyam/oneauth/outbound"
 
+	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/service"
 )
 
@@ -41,6 +43,13 @@ type follower struct {
 	// wg counts the moves and the poll loop still running. The server waits on it after life ends,
 	// so it never exits with a sync half-written to its store (agni issue 1867).
 	wg sync.WaitGroup
+	// lease, when set, lets one of the servers sharing the store poll, and the others skip their
+	// passes (agni issue 1827). Without it every pass runs.
+	lease *records.Lease
+	// polled counts the passes this server ran.
+	polled atomic.Int32
+	// leading says whether the last pass held the lease, so the log names each change once.
+	leading bool
 }
 
 // secretFlag reads the secret flag names, given as a secret reference such as env:NAME. An empty
@@ -199,9 +208,15 @@ var (
 )
 
 // renewSubscriptions renews the SharePoint mounts' Graph subscriptions now and every renewEvery
-// until ctx ends (agni issue 1729).
-func renewSubscriptions(ctx context.Context, t *mountset.Table, clientState []byte, log io.Writer) {
+// until ctx ends (agni issue 1729). Behind a lease only the server holding it renews them, so
+// replicas sharing a store renew each subscription once (agni issue 1827).
+func renewSubscriptions(ctx context.Context, t *mountset.Table, clientState []byte, lease *records.Lease, log io.Writer) {
 	renew := func() {
+		if lease != nil {
+			if held, err := lease.Hold(ctx); err != nil || !held {
+				return
+			}
+		}
 		if n, err := t.RenewSubscriptions(ctx, renewWithin, clientState, log); err != nil {
 			fmt.Fprintf(log, "note: renewing Graph subscriptions: %v\n", err)
 		} else if n > 0 {
@@ -221,18 +236,26 @@ func renewSubscriptions(ctx context.Context, t *mountset.Table, clientState []by
 	}
 }
 
-// poll runs PollSources every interval until the server stops.
+// poll runs PollSources every interval until the server stops. Behind a lease it runs only the
+// passes this server holds the lease for, and frees the lease as the server stops.
 func (f *follower) poll(every time.Duration) {
 	t := time.NewTicker(every)
 	f.wg.Add(1)
 	go func() {
 		defer f.wg.Done()
 		defer t.Stop()
+		if f.lease != nil {
+			defer func() { _ = f.lease.Release(context.WithoutCancel(f.life)) }()
+		}
 		for {
 			select {
 			case <-f.life.Done():
 				return
 			case <-t.C:
+				if !f.turn() {
+					continue
+				}
+				f.polled.Add(1)
 				f.mu.Lock()
 				if f.packs != nil {
 					moves, err := f.packs.PollSources(f.life)
@@ -244,6 +267,30 @@ func (f *follower) poll(every time.Duration) {
 			}
 		}
 	}()
+}
+
+// turn reports whether this server polls this pass: always with no lease, and otherwise while it
+// holds the lease. It logs when this server takes the polling over or hands it on.
+func (f *follower) turn() bool {
+	if f.lease == nil {
+		return true
+	}
+	held, err := f.lease.Hold(f.life)
+	if err != nil {
+		if f.life.Err() == nil {
+			fmt.Fprintf(f.log, "note: poll: reading the poll lease: %v\n", err)
+		}
+		held = false
+	}
+	if held != f.leading {
+		f.leading = held
+		if held {
+			fmt.Fprintf(f.log, "poll: this server polls the linked sources now\n")
+		} else {
+			fmt.Fprintf(f.log, "poll: another server polls the linked sources now\n")
+		}
+	}
+	return held
 }
 
 // run starts move in the background, after any move still running.

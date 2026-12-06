@@ -34,6 +34,22 @@ app.kubernetes.io/component: datasheets
 {{- .Values.uploads | default "file:///var/lib/agni/files" -}}
 {{- end -}}
 
+{{/* The replica count. Above 1 every pod shares the store and the uploads, so both must live
+outside any one pod (agni issue 1827). A file:// or sqlite:// store and file:// uploads sit on one
+pod's claim. */}}
+{{- define "agni.replicas" -}}
+{{- $n := int (.Values.replicas | default 1) -}}
+{{- if gt $n 1 -}}
+{{- if not (regexMatch "^(postgres|datastore)://" (include "agni.store" .)) -}}
+{{- fail "replicas above 1 share one store: set store to postgres:// or datastore://, since a file:// or sqlite:// store lives on one pod's claim" -}}
+{{- end -}}
+{{- if not (regexMatch "^(s3|gs|azblob)://" (include "agni.uploads" .)) -}}
+{{- fail "replicas above 1 share the uploads: set uploads to s3://, gs:// or azblob://, since file:// uploads live on one pod's claim" -}}
+{{- end -}}
+{{- end -}}
+{{- $n -}}
+{{- end -}}
+
 {{/* The proxies, required, since agni refuses --auth over plain HTTP without them. */}}
 {{- define "agni.proxies" -}}
 {{- $p := .Values.trustedProxies | default list -}}

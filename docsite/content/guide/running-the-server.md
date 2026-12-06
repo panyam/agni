@@ -681,7 +681,10 @@ agni serve --store file:///srv/agni/meta --uploads file:///srv/agni/files --poll
 
 Each pass asks each followed branch or folder once, however many designs follow it. That is one
 request to GitHub for a repo, and a walk of the file times for a folder. It syncs only the designs
-whose source moved. The two flags work together, and a webhook answers in seconds where a poll waits
+whose source moved. Servers that share a store take turns. One of them holds a lease in the store
+and polls, and the others skip their passes until its lease runs out, three passes after it last
+renewed it (agni issue 1827). A lease of its own keeps the Graph subscriptions below renewed by one
+server. The two flags work together, and a webhook answers in seconds where a poll waits
 for its next pass.
 
 A SharePoint or OneDrive mount can follow its drive through Microsoft Graph's change notifications
@@ -1156,6 +1159,10 @@ agni login --remote https://agni.example.com
   code, waits while the person types the code there, and keeps the token the server mints in
   `agni/credentials` in their config folder. Every `--remote` call to that server sends it when
   `AGNI_TOKEN` isn't set.
+- A server with `--store` keeps each sign-in `agni login` has started in the store until it ends,
+  so behind several replicas the CLI's poll for the token can reach any of them (agni issue 1827).
+  The record holds GitHub's device code for those few minutes, and the next sign-in sweeps the
+  ones that ran out.
 - A person signed in as `alice` is the caller `github:alice`. The minted token works for 30 days,
   and `agni token ls` lists it as "github sign-in". The server deletes expired tokens when it starts
   and once a day (agni issue 1778).

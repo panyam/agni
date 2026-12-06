@@ -114,6 +114,12 @@ helm install agni oci://ghcr.io/panyam/charts/agni --version 0.11.0 \
   itself, as the bundle's `AGNI_CONNECTION_SECRETS` folder is.
 - `--set datasheets.enabled=true --set datasheets.host=ds.example.com` adds the datasheet workbench
   on its own host.
+- `--set replicas=3` runs three agni pods behind the Service. They share the store and the uploads,
+  so the chart needs `store` on postgres or Datastore and `uploads` in a bucket, and refuses to render
+  without both. It then makes no claim, and each pod keeps its uploads cache in a folder of its own.
+  One pod at a time polls the linked sources, through a lease in the store, and an `agni login`
+  started on one pod finishes on any other. A design's viewers can still reach different pods, so
+  each pod reads the design once until issue 1827's routing lands.
 
 ## Sign in
 
@@ -530,7 +536,9 @@ server reached one.
   the store and the uploads. With `store` on postgres or `uploads` in a bucket, back those up as you
   do the rest of your database and buckets. The prepared answers under `answers` can be built
   again, so a backup may skip them.
-- An upgrade stops the old server before starting the new one, since one server writes the store.
+- With one pod, an upgrade stops the old server before starting the new one, since that server
+  writes the store on its claim. With `replicas` above 1, the chart starts each new pod before it
+  stops an old one, so the server keeps answering through the upgrade.
 
 ## Rehearse it first
 

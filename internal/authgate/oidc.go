@@ -10,7 +10,6 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/panyam/oneauth/core"
@@ -65,9 +64,9 @@ type oidcSignIns struct {
 	keys  core.APIKeyStore
 	allow oidc.AllowList
 	p     *oidc.Provider
-	mu    sync.Mutex
-	// devices holds each device sign-in the server started, by its handle, until it ends.
-	devices map[string]*oauth2.DeviceAuthResponse
+	// devices holds each device sign-in the server started, by its handle, until it ends. It reads
+	// the gate's, which WithDevices may set after this sign-in.
+	devices func() Devices
 }
 
 // ParseOIDCAllow reads --oidc-allow values into an allow list. Each is domain:, group:, sub: or hd:
@@ -119,7 +118,7 @@ func (g *Gate) WithOIDC(ctx context.Context, cfg OIDC) (*Gate, error) {
 		cfg.Label = "single sign-on"
 	}
 	allow.AllowUnverifiedEmail = cfg.AllowUnverifiedEmail
-	s := &oidcSignIns{cfg: cfg, keys: g.store, allow: allow, devices: map[string]*oauth2.DeviceAuthResponse{}}
+	s := &oidcSignIns{cfg: cfg, keys: g.store, allow: allow, devices: func() Devices { return g.devices }}
 	s.p, err = oidc.New(ctx, oidc.Config{
 		Issuer: cfg.Issuer, ClientID: cfg.ClientID, ClientSecret: cfg.ClientSecret,
 		CallbackURL:    strings.TrimSuffix(cfg.PublicURL, "/") + OIDCSignInPath + "/callback/",
@@ -238,14 +237,10 @@ func (s *oidcSignIns) deviceStart(w http.ResponseWriter, r *http.Request) {
 	b := make([]byte, 16)
 	_, _ = rand.Read(b)
 	handle := hex.EncodeToString(b)
-	s.mu.Lock()
-	for h, d := range s.devices {
-		if time.Now().After(d.Expiry) {
-			delete(s.devices, h)
-		}
+	if err := s.devices().Put(r.Context(), handle, da); err != nil {
+		http.Error(w, "keeping the sign-in: "+err.Error(), http.StatusInternalServerError)
+		return
 	}
-	s.devices[handle] = da
-	s.mu.Unlock()
 	interval := int(da.Interval)
 	if interval <= 0 {
 		interval = 5
@@ -272,9 +267,11 @@ func (s *oidcSignIns) deviceToken(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "want {\"handle\": ...}", http.StatusBadRequest)
 		return
 	}
-	s.mu.Lock()
-	da := s.devices[req.Handle]
-	s.mu.Unlock()
+	da, err := s.devices().Get(r.Context(), req.Handle)
+	if err != nil {
+		http.Error(w, "reading the sign-in: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
 	if da == nil {
 		http.Error(w, "no sign-in under that handle; it ended or expired, so run agni login again", http.StatusNotFound)
 		return
@@ -287,11 +284,11 @@ func (s *oidcSignIns) deviceToken(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusAccepted, DeviceToken{Pending: true})
 			return
 		}
-		s.forget(req.Handle)
+		s.forget(context.WithoutCancel(r.Context()), req.Handle)
 		http.Error(w, "the identity provider refused the sign-in: "+err.Error(), http.StatusForbidden)
 		return
 	}
-	s.forget(req.Handle)
+	s.forget(context.WithoutCancel(r.Context()), req.Handle)
 	full, subject, err := s.admit(r.Context(), claims.Claims)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusForbidden)
@@ -300,8 +297,6 @@ func (s *oidcSignIns) deviceToken(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, DeviceToken{Token: full, Subject: subject})
 }
 
-func (s *oidcSignIns) forget(handle string) {
-	s.mu.Lock()
-	delete(s.devices, handle)
-	s.mu.Unlock()
+func (s *oidcSignIns) forget(ctx context.Context, handle string) {
+	_ = s.devices().Delete(ctx, handle)
 }

@@ -681,3 +681,63 @@ func TestTheChartWritesDiagnosticsWhenAsked(t *testing.T) {
 		t.Errorf("without diagnostics.key, --diagnostics-key-file = %q; want none", v)
 	}
 }
+
+// Several replicas share a store and a bucket, so the chart makes no claim, keeps each pod's uploads
+// cache in a folder of its own, and upgrades by starting a new pod before it stops an old one
+// (agni issue 1827).
+func TestTheChartRunsReplicasOverASharedStoreAndBucket(t *testing.T) {
+	ms := mustRender(t, "replicas=3", "store=postgres://agni@db/agni", "uploads=s3://bucket/agni")
+	d := find(t, ms, "Deployment", "agni")
+	replicas := -1
+	if d.Spec.Replicas != nil {
+		replicas = *d.Spec.Replicas
+	}
+	if replicas != 3 {
+		t.Errorf("replicas %d, want 3", replicas)
+	}
+	if d.Spec.Strategy.Type != "RollingUpdate" {
+		t.Errorf("strategy %q, want RollingUpdate, so an upgrade keeps a pod serving", d.Spec.Strategy.Type)
+	}
+	for _, m := range ms {
+		if m.Kind == "PersistentVolumeClaim" {
+			t.Errorf("the chart makes the claim %s, which one pod at a time could mount", m.Metadata.Name)
+		}
+	}
+	for _, v := range d.Spec.Template.Spec.Volumes {
+		if v.PersistentVolumeClaim != nil {
+			t.Errorf("volume %s is a claim; want each pod's own folder", v.Name)
+		}
+	}
+	for flag, want := range map[string]string{"--store": "postgres://agni@db/agni", "--uploads": "s3://bucket/agni"} {
+		if v, ok := argValue(flagsOf(t, ms, "agni"), flag); !ok || v != want {
+			t.Errorf("%s=%q, %v; want %s", flag, v, ok, want)
+		}
+	}
+}
+
+// Above one replica the chart refuses a store or uploads that live on one pod's claim, and names
+// what to set.
+func TestTheChartRefusesReplicasOverOnePodsClaim(t *testing.T) {
+	cases := []struct {
+		name string
+		sets []string
+		want string
+	}{
+		{"the store on the claim", []string{"replicas=2", "uploads=s3://bucket/agni"}, "set store to postgres:// or datastore://"},
+		{"a sqlite store", []string{"replicas=2", "store=sqlite:///var/lib/agni/meta.db", "uploads=s3://bucket/agni"}, "set store to postgres:// or datastore://"},
+		{"the uploads on the claim", []string{"replicas=2", "store=postgres://agni@db/agni"}, "set uploads to s3://, gs:// or azblob://"},
+	}
+	checked := 0
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			_, err := render(t, append(slices.Clone(required), c.sets...)...)
+			if err == nil || !strings.Contains(err.Error(), c.want) {
+				t.Errorf("rendered %v with %v; want a refusal saying %q", c.sets, err, c.want)
+			}
+		})
+		checked++
+	}
+	if checked != 3 {
+		t.Errorf("checked %d of 3 cases", checked)
+	}
+}

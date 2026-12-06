@@ -10,7 +10,6 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/panyam/oneauth/core"
@@ -90,9 +89,9 @@ type githubSignIns struct {
 	web  *oagithub.GithubOAuth2
 	app  oauth2.Config
 	api  string
-	// devices holds each device flow the server started, by its handle, until it ends.
-	mu      sync.Mutex
-	devices map[string]*oauth2.DeviceAuthResponse
+	// devices holds each device flow the server started, by its handle, until it ends. It reads the
+	// gate's, which WithDevices may set after this sign-in.
+	devices func() Devices
 }
 
 // WithGitHub lets people sign in through cfg's GitHub App, and returns g. It refuses a cfg with no
@@ -117,7 +116,7 @@ func (g *Gate) WithGitHub(cfg GitHub) (*Gate, error) {
 	if cfg.TTL <= 0 {
 		cfg.TTL = 30 * 24 * time.Hour
 	}
-	s := &githubSignIns{cfg: cfg, keys: g.store, api: strings.TrimSuffix(cfg.API, "/"), devices: map[string]*oauth2.DeviceAuthResponse{}}
+	s := &githubSignIns{cfg: cfg, keys: g.store, api: strings.TrimSuffix(cfg.API, "/"), devices: func() Devices { return g.devices }}
 	if s.api == "" {
 		s.api = "https://api.github.com"
 	}
@@ -351,14 +350,10 @@ func (s *githubSignIns) deviceStart(w http.ResponseWriter, r *http.Request) {
 	b := make([]byte, 16)
 	_, _ = rand.Read(b)
 	handle := hex.EncodeToString(b)
-	s.mu.Lock()
-	for h, d := range s.devices {
-		if time.Now().After(d.Expiry) {
-			delete(s.devices, h)
-		}
+	if err := s.devices().Put(r.Context(), handle, da); err != nil {
+		http.Error(w, "keeping the sign-in: "+err.Error(), http.StatusInternalServerError)
+		return
 	}
-	s.devices[handle] = da
-	s.mu.Unlock()
 	interval := int(da.Interval)
 	if interval <= 0 {
 		interval = 5
@@ -384,9 +379,11 @@ func (s *githubSignIns) deviceToken(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "want {\"handle\": ...}", http.StatusBadRequest)
 		return
 	}
-	s.mu.Lock()
-	da := s.devices[req.Handle]
-	s.mu.Unlock()
+	da, err := s.devices().Get(r.Context(), req.Handle)
+	if err != nil {
+		http.Error(w, "reading the sign-in: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
 	if da == nil {
 		http.Error(w, "no sign-in under that handle; it ended or expired, so run agni login again", http.StatusNotFound)
 		return
@@ -399,11 +396,11 @@ func (s *githubSignIns) deviceToken(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusAccepted, DeviceToken{Pending: true})
 			return
 		}
-		s.forget(req.Handle)
+		s.forget(context.WithoutCancel(r.Context()), req.Handle)
 		http.Error(w, "GitHub refused the sign-in: "+err.Error(), http.StatusForbidden)
 		return
 	}
-	s.forget(req.Handle)
+	s.forget(context.WithoutCancel(r.Context()), req.Handle)
 	login, err := s.login(r.Context(), tok)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadGateway)
@@ -417,10 +414,8 @@ func (s *githubSignIns) deviceToken(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, DeviceToken{Token: full, Subject: subject})
 }
 
-func (s *githubSignIns) forget(handle string) {
-	s.mu.Lock()
-	delete(s.devices, handle)
-	s.mu.Unlock()
+func (s *githubSignIns) forget(ctx context.Context, handle string) {
+	_ = s.devices().Delete(ctx, handle)
 }
 
 // login reads who tok belongs to from GitHub's /user.
