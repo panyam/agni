@@ -12,6 +12,23 @@ from agni.errors import AgniError
 from agni.v1.webapi import checks_pb2, config_pb2, design_view_pb2, diff_pb2, query_pb2, review_pb2, snapshot_pb2, tables_pb2, workspace_pb2
 
 
+# ROUTING_HEADER is the request header a snapshot's routing key goes in, service.RoutingHeader on the
+# server (agni issue 1827).
+ROUTING_HEADER = "X-Agni-Design"
+
+
+def _named_snapshot(request: Message) -> str:
+    """The snapshot a request is about: its ``snapshot`` field, a comparison's newer ``b_snapshot``, or
+    a SnapshotService request's ``name``. A comparison routes by its newer design (agni issue 1827)."""
+    fields = request.DESCRIPTOR.fields_by_name
+    for f in ("snapshot", "b_snapshot", "name"):
+        if f in fields and fields[f].type == fields[f].TYPE_STRING:
+            return getattr(request, f)
+    if "snapshot" in fields and fields["snapshot"].message_type is not None:
+        return request.snapshot.name  # type: ignore[attr-defined]
+    return ""
+
+
 class Transport(Protocol):
     def call(self, rpc: services.Rpc, request: Message) -> Message: ...
 
@@ -41,6 +58,10 @@ class Client:
         # The definition of each snapshot this client ingested, by name, so a question about one the
         # server lost or saw change can be recovered (agni issue 1067).
         self._definitions: Dict[str, snapshot_pb2.Snapshot] = {}
+        # The routing key of each snapshot this client ingested, by name. Every later request about
+        # the snapshot sends it as X-Agni-Design, so a router in front of several replicas sends them
+        # all to the replica holding it (agni issue 2151).
+        self._routes: Dict[str, str] = {}
 
     def call(self, service: str, method: str, request: Optional[Message] = None, **fields) -> Message:
         """Call any rpc by name, e.g. ``call("ProjectService", "ListProjects")``.
@@ -58,8 +79,12 @@ class Client:
                 f"{service}/{method} takes {rpc.request.DESCRIPTOR.full_name}, "
                 f"got {request.DESCRIPTOR.full_name}"
             )
+        if service == "SnapshotService" and method == "Ingest" and self._routes_keys():
+            resp = self._ingest_routed(rpc, request)
+            self._remember(service, method, request, resp)
+            return resp
         try:
-            resp = self.transport.call(rpc, request)
+            resp = self._send(rpc, request)
         except AgniError as e:
             # A server holds a snapshot until it evicts it or restarts, and refuses one whose files
             # changed (agni issue 1061). Asked about a snapshot this client ingested, the client
@@ -68,8 +93,45 @@ class Client:
             # raises this.
             if service == "SnapshotService" or not self._recover(e):
                 raise
-            resp = self.transport.call(rpc, request)
+            resp = self._send(rpc, request)
         self._remember(service, method, request, resp)
+        return resp
+
+    def _routes_keys(self) -> bool:
+        return bool(getattr(self.transport, "routes", False))
+
+    def _send(self, rpc: services.Rpc, request: Message) -> Message:
+        """Send request, with the routing key of the snapshot it names when this client holds one."""
+        key = self._routes.get(_named_snapshot(request), "")
+        if not key:
+            return self.transport.call(rpc, request)
+        return self.transport.call(rpc, request, headers={ROUTING_HEADER: key})  # type: ignore[call-arg]
+
+    def _ingest_routed(self, rpc: services.Rpc, request: Message) -> Message:
+        """Ingest on the replica the design's routing key picks, as ``agni --remote`` does.
+
+        The first ingest can reach any replica, so it goes without ``read_board`` and only resolves
+        the design. Its answer carries the key. The client deletes that snapshot, sending no key, so the
+        delete reaches the replica holding it, then ingests again with the key. A snapshot whose key
+        this client already holds, as a recovery's ingest names, skips the first two steps. A server
+        that issues no key keeps the first snapshot when the request read no board.
+        """
+        name = "snapshots/" + request.snapshot_id if request.snapshot_id else ""  # type: ignore[attr-defined]
+        if name in self._routes:
+            return self._send(rpc, request)
+        probe = rpc.request()
+        probe.CopyFrom(request)
+        probe.read_board = False  # type: ignore[attr-defined]
+        snap = self.transport.call(rpc, probe)
+        key = snap.routing_key  # type: ignore[attr-defined]
+        if not key and not request.read_board:  # type: ignore[attr-defined]
+            return snap
+        delete = services.lookup("SnapshotService", "DeleteSnapshot")
+        self.transport.call(delete, delete.request(name=snap.name))  # type: ignore[attr-defined]
+        if not key:
+            return self.transport.call(rpc, request)
+        resp = self.transport.call(rpc, request, headers={ROUTING_HEADER: key})  # type: ignore[call-arg]
+        self._routes[resp.name] = key  # type: ignore[attr-defined]
         return resp
 
     def _remember(self, service: str, method: str, request: Message, resp: Message) -> None:
@@ -90,6 +152,7 @@ class Client:
                 definition.ClearField("name")
         elif method == "DeleteSnapshot":
             self._definitions.pop(request.name, None)  # type: ignore[attr-defined]
+            self._routes.pop(request.name, None)  # type: ignore[attr-defined]
 
     def _recover(self, e: AgniError) -> bool:
         """Make the snapshot an error names answerable again, reporting whether it did anything."""
