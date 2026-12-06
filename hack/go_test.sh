@@ -80,7 +80,7 @@ pkgs=${GO_TEST_PKGS:-./...}
 cmdpkg=$($GO list ./cmd/agni) || exit 1
 # shellcheck disable=SC2086 # $pkgs is a list of package patterns
 listed=$($GO list $pkgs) || exit 1
-if [ "$shards" -le 1 ] || ! printf '%s\n' "$listed" | grep -qxF "$cmdpkg"; then
+if [ "$shards" -le 1 ] || ! grep -qxF "$cmdpkg" <<<"$listed"; then
 	# shellcheck disable=SC2086
 	exec $GO test "$@" $pkgs
 fi
