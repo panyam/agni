@@ -19,7 +19,8 @@ func TestAStoredSignInReadsBackOnAnotherServerWithItsExpiry(t *testing.T) {
 	dir := t.TempDir()
 	a := authgate.StoreDevices(recordstest.At(t, dir))
 	b := authgate.StoreDevices(recordstest.At(t, dir))
-	expiry := time.Now().Add(2 * time.Second).Truncate(time.Second)
+	// At least two seconds away, so both reads below come before it.
+	expiry := time.Now().Add(3 * time.Second).Truncate(time.Second)
 	da := &oauth2.DeviceAuthResponse{DeviceCode: "dc", UserCode: "ABCD-1234", VerificationURI: "https://example.com/device", Expiry: expiry, Interval: 5}
 	if err := a.Put(ctx, "h1", da); err != nil {
 		t.Fatal(err)
@@ -32,8 +33,9 @@ func TestAStoredSignInReadsBackOnAnotherServerWithItsExpiry(t *testing.T) {
 		if got.DeviceCode != "dc" || got.UserCode != "ABCD-1234" || got.Interval != 5 || !got.Expiry.Equal(expiry) {
 			t.Fatalf("b read %+v; want %+v", got, da)
 		}
-		time.Sleep(1100 * time.Millisecond)
+		time.Sleep(time.Second)
 	}
+	time.Sleep(time.Until(expiry) + 100*time.Millisecond)
 	if got, err := b.Get(ctx, "h1"); err != nil || got != nil {
 		t.Errorf("b read %v, %v past the expiry; want none", got, err)
 	}
