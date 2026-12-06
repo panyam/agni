@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -899,11 +900,7 @@ func (l *CachingLoader) Design(ctx context.Context, uri mounts.URI, opts ...Read
 // conventions, or a request's own intent, derive from one parse rather than reading the files
 // again. The value is the cache's own, for Design to copy before deriving into it.
 func (l *CachingLoader) parse(ctx context.Context, uri mounts.URI, symbolPaths []string, flatten bool) (*ir.Design, error) {
-	parts := []string{"parse", uri.String(), strings.Join(symbolPaths, "\x01")}
-	if flatten {
-		parts = append(parts, "flat")
-	}
-	key := cacheKey(parts...)
+	key := parseKey(uri, symbolPaths, flatten)
 	v, err := l.cache.getPersisted(ctx, key, designCodec, func(ctx context.Context) (any, error) {
 		release, err := l.admitInput(ctx, uri)
 		if err != nil {
@@ -935,6 +932,12 @@ func (l *CachingLoader) Geometry(ctx context.Context, uri mounts.URI, layout str
 		sym = "faithful"
 	}
 	ok, key := l.key("geometry", cacheKey(uri.String(), layout, sym), opts)
+	// A viewer ingests before it asks for sheets, so the design's parse is usually kept already. Its
+	// net solve then names the drawing's wires, and the geometry read skips solving them again (agni
+	// issue 2136). A parse not yet kept is not read for this, since the read solves for itself.
+	if p := l.keptParse(ctx, uri, opts); p != nil {
+		opts = append(slices.Clone(opts), withWiresFrom(p))
+	}
 	if !ok {
 		return l.CacheableLoader.Geometry(ctx, uri, layout, faithfulSymbols, opts...)
 	}
@@ -949,6 +952,27 @@ func (l *CachingLoader) Geometry(ctx context.Context, uri mounts.URI, layout str
 		return nil, nil
 	}
 	return proto.Clone(g).(*geom.SchematicGeometry), nil
+}
+
+// parseKey is the cache key of uri's parse under symbolPaths and flattening.
+func parseKey(uri mounts.URI, symbolPaths []string, flatten bool) string {
+	parts := []string{"parse", uri.String(), strings.Join(symbolPaths, "\x01")}
+	if flatten {
+		parts = append(parts, "flat")
+	}
+	return cacheKey(parts...)
+}
+
+// keptParse is the parse of uri that the cache already holds, under the symbol paths and flattening
+// opts name, or nil. It reads nothing.
+func (l *CachingLoader) keptParse(ctx context.Context, uri mounts.URI, opts []ReadOption) *ir.Design {
+	o := ReadOpts(opts...)
+	v, ok := l.cache.peek(ctx, parseKey(uri, o.SymbolPaths, o.FlattenHierarchy))
+	if !ok {
+		return nil
+	}
+	d, _ := v.(*ir.Design)
+	return d
 }
 
 // Board returns a copy of the board sidecar. A board read takes no options, so its key is the URI.

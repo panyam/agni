@@ -254,6 +254,24 @@ class WireGeometry(_message.Message):
     prov: Provenance
     def __init__(self, net: _Optional[str] = ..., net_id: _Optional[str] = ..., polylines: _Optional[_Iterable[_Union[Polyline, _Mapping]]] = ..., kind: _Optional[_Union[WireGeometry.Kind, str]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
 
+class WireNets(_message.Message):
+    __slots__ = ("wires",)
+    WIRES_FIELD_NUMBER: _ClassVar[int]
+    wires: _containers.RepeatedCompositeFieldContainer[WireNet]
+    def __init__(self, wires: _Optional[_Iterable[_Union[WireNet, _Mapping]]] = ...) -> None: ...
+
+class WireNet(_message.Message):
+    __slots__ = ("sheet", "wire", "net", "net_id")
+    SHEET_FIELD_NUMBER: _ClassVar[int]
+    WIRE_FIELD_NUMBER: _ClassVar[int]
+    NET_FIELD_NUMBER: _ClassVar[int]
+    NET_ID_FIELD_NUMBER: _ClassVar[int]
+    sheet: str
+    wire: str
+    net: str
+    net_id: str
+    def __init__(self, sheet: _Optional[str] = ..., wire: _Optional[str] = ..., net: _Optional[str] = ..., net_id: _Optional[str] = ...) -> None: ...
+
 class Label(_message.Message):
     __slots__ = ("text", "origin", "height", "justify", "rotation_deg", "flag", "anchor")
     class Flag(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):

@@ -30,6 +30,10 @@ type Wire struct {
 	A, B  Point
 	Label string
 	Id    string
+	// Key names the wire in Build's wire map when set, and Id names it otherwise. A reader keys a
+	// reused sub-sheet's wires per instance there, while Id stays the file's own id for a dangling
+	// endpoint's provenance to cite (agni issue 2136).
+	Key string
 	// Sheet is the sheet instance the wire is drawn on, set by a reader that solves several sheets
 	// at once (the KiCad hierarchy walk) and empty otherwise. See Net.SheetGroups.
 	Sheet string
@@ -394,12 +398,16 @@ func BuildWithPoints(wires []Wire, anchors []Anchor, pins []Pin, terminals []Poi
 	// empty ids.
 	wireNets := map[string]NetRef{}
 	for _, w := range wires {
-		if w.Id == "" {
+		key := w.Key
+		if key == "" {
+			key = w.Id
+		}
+		if key == "" {
 			continue
 		}
 		r := uf.find(uf.id[w.A])
 		if nm, ok := rootName[r]; ok {
-			wireNets[w.Id] = NetRef{Name: nm, ID: rootID[r]}
+			wireNets[key] = NetRef{Name: nm, ID: rootID[r]}
 		}
 	}
 

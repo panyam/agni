@@ -302,7 +302,7 @@ func (x Label_Flag) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Label_Flag.Descriptor instead.
 func (Label_Flag) EnumDescriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{13, 0}
+	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{15, 0}
 }
 
 // Provenance links a geometry node back to its source (schematic file + EDIF internal
@@ -1431,6 +1431,126 @@ func (x *WireGeometry) GetProv() *Provenance {
 	return nil
 }
 
+// WireNets maps each drawn wire to the net it carries, for a format whose wires take their nets
+// from a net solve (agni issue 2136). The KiCad design read solves the nets and keeps this map in
+// an ir.Design fidelity fragment (format "kicad-sch", note "wire_nets"). The geometry read takes it
+// from there and skips solving the design's nets a second time. It sits in the fidelity layer
+// because only one format fills it (CONSTRAINTS C9).
+type WireNets struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Wires         []*WireNet             `protobuf:"bytes,1,rep,name=wires,proto3" json:"wires,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WireNets) Reset() {
+	*x = WireNets{}
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WireNets) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WireNets) ProtoMessage() {}
+
+func (x *WireNets) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WireNets.ProtoReflect.Descriptor instead.
+func (*WireNets) Descriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *WireNets) GetWires() []*WireNet {
+	if x != nil {
+		return x.Wires
+	}
+	return nil
+}
+
+// WireNet is one wire's net. sheet is the sheet instance id, as SheetGeometry.id names it, so a
+// reused sub-sheet's wires stay apart. wire is the wire's own id in the file. net and net_id are
+// WireGeometry's fields of the same names.
+type WireNet struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Sheet         string                 `protobuf:"bytes,1,opt,name=sheet,proto3" json:"sheet,omitempty"`
+	Wire          string                 `protobuf:"bytes,2,opt,name=wire,proto3" json:"wire,omitempty"`
+	Net           string                 `protobuf:"bytes,3,opt,name=net,proto3" json:"net,omitempty"`
+	NetId         string                 `protobuf:"bytes,4,opt,name=net_id,json=netId,proto3" json:"net_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WireNet) Reset() {
+	*x = WireNet{}
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WireNet) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WireNet) ProtoMessage() {}
+
+func (x *WireNet) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WireNet.ProtoReflect.Descriptor instead.
+func (*WireNet) Descriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *WireNet) GetSheet() string {
+	if x != nil {
+		return x.Sheet
+	}
+	return ""
+}
+
+func (x *WireNet) GetWire() string {
+	if x != nil {
+		return x.Wire
+	}
+	return ""
+}
+
+func (x *WireNet) GetNet() string {
+	if x != nil {
+		return x.Net
+	}
+	return ""
+}
+
+func (x *WireNet) GetNetId() string {
+	if x != nil {
+		return x.NetId
+	}
+	return ""
+}
+
 // Label is free text placed on a sheet (annotations, net labels, notes).
 type Label struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
@@ -1456,7 +1576,7 @@ type Label struct {
 
 func (x *Label) Reset() {
 	*x = Label{}
-	mi := &file_agni_v1_geom_geom_proto_msgTypes[13]
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1468,7 +1588,7 @@ func (x *Label) String() string {
 func (*Label) ProtoMessage() {}
 
 func (x *Label) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_proto_msgTypes[13]
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1481,7 +1601,7 @@ func (x *Label) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Label.ProtoReflect.Descriptor instead.
 func (*Label) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{13}
+	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *Label) GetText() string {
@@ -1569,7 +1689,7 @@ type SheetGeometry struct {
 
 func (x *SheetGeometry) Reset() {
 	*x = SheetGeometry{}
-	mi := &file_agni_v1_geom_geom_proto_msgTypes[14]
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1581,7 +1701,7 @@ func (x *SheetGeometry) String() string {
 func (*SheetGeometry) ProtoMessage() {}
 
 func (x *SheetGeometry) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_proto_msgTypes[14]
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1594,7 +1714,7 @@ func (x *SheetGeometry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SheetGeometry.ProtoReflect.Descriptor instead.
 func (*SheetGeometry) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{14}
+	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *SheetGeometry) GetId() string {
@@ -1703,7 +1823,7 @@ type TitleBlock struct {
 
 func (x *TitleBlock) Reset() {
 	*x = TitleBlock{}
-	mi := &file_agni_v1_geom_geom_proto_msgTypes[15]
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1715,7 +1835,7 @@ func (x *TitleBlock) String() string {
 func (*TitleBlock) ProtoMessage() {}
 
 func (x *TitleBlock) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_proto_msgTypes[15]
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1728,7 +1848,7 @@ func (x *TitleBlock) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TitleBlock.ProtoReflect.Descriptor instead.
 func (*TitleBlock) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{15}
+	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *TitleBlock) GetTitle() string {
@@ -1787,7 +1907,7 @@ type KeyValue struct {
 
 func (x *KeyValue) Reset() {
 	*x = KeyValue{}
-	mi := &file_agni_v1_geom_geom_proto_msgTypes[16]
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1799,7 +1919,7 @@ func (x *KeyValue) String() string {
 func (*KeyValue) ProtoMessage() {}
 
 func (x *KeyValue) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_proto_msgTypes[16]
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1812,7 +1932,7 @@ func (x *KeyValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KeyValue.ProtoReflect.Descriptor instead.
 func (*KeyValue) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{16}
+	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *KeyValue) GetKey() string {
@@ -1873,7 +1993,7 @@ type SchematicGeometry struct {
 
 func (x *SchematicGeometry) Reset() {
 	*x = SchematicGeometry{}
-	mi := &file_agni_v1_geom_geom_proto_msgTypes[17]
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1885,7 +2005,7 @@ func (x *SchematicGeometry) String() string {
 func (*SchematicGeometry) ProtoMessage() {}
 
 func (x *SchematicGeometry) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_proto_msgTypes[17]
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1898,7 +2018,7 @@ func (x *SchematicGeometry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SchematicGeometry.ProtoReflect.Descriptor instead.
 func (*SchematicGeometry) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{17}
+	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *SchematicGeometry) GetDesignRef() string {
@@ -1971,7 +2091,7 @@ type BackAnnotatedPlacement struct {
 
 func (x *BackAnnotatedPlacement) Reset() {
 	*x = BackAnnotatedPlacement{}
-	mi := &file_agni_v1_geom_geom_proto_msgTypes[18]
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1983,7 +2103,7 @@ func (x *BackAnnotatedPlacement) String() string {
 func (*BackAnnotatedPlacement) ProtoMessage() {}
 
 func (x *BackAnnotatedPlacement) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_proto_msgTypes[18]
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1996,7 +2116,7 @@ func (x *BackAnnotatedPlacement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BackAnnotatedPlacement.ProtoReflect.Descriptor instead.
 func (*BackAnnotatedPlacement) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{18}
+	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *BackAnnotatedPlacement) GetRefDes() string {
@@ -2043,7 +2163,7 @@ type UndrawnPlacement struct {
 
 func (x *UndrawnPlacement) Reset() {
 	*x = UndrawnPlacement{}
-	mi := &file_agni_v1_geom_geom_proto_msgTypes[19]
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2055,7 +2175,7 @@ func (x *UndrawnPlacement) String() string {
 func (*UndrawnPlacement) ProtoMessage() {}
 
 func (x *UndrawnPlacement) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_geom_geom_proto_msgTypes[19]
+	mi := &file_agni_v1_geom_geom_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2068,7 +2188,7 @@ func (x *UndrawnPlacement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UndrawnPlacement.ProtoReflect.Descriptor instead.
 func (*UndrawnPlacement) Descriptor() ([]byte, []int) {
-	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{19}
+	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *UndrawnPlacement) GetRefDes() string {
@@ -2223,7 +2343,14 @@ const file_agni_v1_geom_geom_proto_rawDesc = "" +
 	"\x10KIND_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tKIND_WIRE\x10\x01\x12\f\n" +
 	"\bKIND_BUS\x10\x02\x12\x12\n" +
-	"\x0eKIND_BUS_ENTRY\x10\x03\"\xee\x02\n" +
+	"\x0eKIND_BUS_ENTRY\x10\x03\"7\n" +
+	"\bWireNets\x12+\n" +
+	"\x05wires\x18\x01 \x03(\v2\x15.agni.v1.geom.WireNetR\x05wires\"\\\n" +
+	"\aWireNet\x12\x14\n" +
+	"\x05sheet\x18\x01 \x01(\tR\x05sheet\x12\x12\n" +
+	"\x04wire\x18\x02 \x01(\tR\x04wire\x12\x10\n" +
+	"\x03net\x18\x03 \x01(\tR\x03net\x12\x15\n" +
+	"\x06net_id\x18\x04 \x01(\tR\x05netId\"\xee\x02\n" +
 	"\x05Label\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\tR\x04text\x12+\n" +
 	"\x06origin\x18\x02 \x01(\v2\x13.agni.v1.geom.PointR\x06origin\x12\x16\n" +
@@ -2303,7 +2430,7 @@ func file_agni_v1_geom_geom_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_geom_geom_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_agni_v1_geom_geom_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_agni_v1_geom_geom_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_agni_v1_geom_geom_proto_goTypes = []any{
 	(Shape_Kind)(0),                // 0: agni.v1.geom.Shape.Kind
 	(Shape_Fill)(0),                // 1: agni.v1.geom.Shape.Fill
@@ -2323,14 +2450,16 @@ var file_agni_v1_geom_geom_proto_goTypes = []any{
 	(*SymbolPlacement)(nil),        // 15: agni.v1.geom.SymbolPlacement
 	(*Polyline)(nil),               // 16: agni.v1.geom.Polyline
 	(*WireGeometry)(nil),           // 17: agni.v1.geom.WireGeometry
-	(*Label)(nil),                  // 18: agni.v1.geom.Label
-	(*SheetGeometry)(nil),          // 19: agni.v1.geom.SheetGeometry
-	(*TitleBlock)(nil),             // 20: agni.v1.geom.TitleBlock
-	(*KeyValue)(nil),               // 21: agni.v1.geom.KeyValue
-	(*SchematicGeometry)(nil),      // 22: agni.v1.geom.SchematicGeometry
-	(*BackAnnotatedPlacement)(nil), // 23: agni.v1.geom.BackAnnotatedPlacement
-	(*UndrawnPlacement)(nil),       // 24: agni.v1.geom.UndrawnPlacement
-	nil,                            // 25: agni.v1.geom.SymbolPlacement.PinNamesEntry
+	(*WireNets)(nil),               // 18: agni.v1.geom.WireNets
+	(*WireNet)(nil),                // 19: agni.v1.geom.WireNet
+	(*Label)(nil),                  // 20: agni.v1.geom.Label
+	(*SheetGeometry)(nil),          // 21: agni.v1.geom.SheetGeometry
+	(*TitleBlock)(nil),             // 22: agni.v1.geom.TitleBlock
+	(*KeyValue)(nil),               // 23: agni.v1.geom.KeyValue
+	(*SchematicGeometry)(nil),      // 24: agni.v1.geom.SchematicGeometry
+	(*BackAnnotatedPlacement)(nil), // 25: agni.v1.geom.BackAnnotatedPlacement
+	(*UndrawnPlacement)(nil),       // 26: agni.v1.geom.UndrawnPlacement
+	nil,                            // 27: agni.v1.geom.SymbolPlacement.PinNamesEntry
 }
 var file_agni_v1_geom_geom_proto_depIdxs = []int32{
 	6,  // 0: agni.v1.geom.BBox.min:type_name -> agni.v1.geom.Point
@@ -2349,41 +2478,42 @@ var file_agni_v1_geom_geom_proto_depIdxs = []int32{
 	7,  // 13: agni.v1.geom.SymbolDef.bbox:type_name -> agni.v1.geom.BBox
 	9,  // 14: agni.v1.geom.SymbolDef.shapes:type_name -> agni.v1.geom.Shape
 	10, // 15: agni.v1.geom.SymbolDef.pins:type_name -> agni.v1.geom.PinPoint
-	18, // 16: agni.v1.geom.SymbolDef.annotations:type_name -> agni.v1.geom.Label
+	20, // 16: agni.v1.geom.SymbolDef.annotations:type_name -> agni.v1.geom.Label
 	11, // 17: agni.v1.geom.SymbolDef.asset:type_name -> agni.v1.geom.Asset
 	12, // 18: agni.v1.geom.SymbolDef.images:type_name -> agni.v1.geom.Image
 	5,  // 19: agni.v1.geom.SymbolDef.prov:type_name -> agni.v1.geom.Provenance
 	6,  // 20: agni.v1.geom.Field.origin:type_name -> agni.v1.geom.Point
 	8,  // 21: agni.v1.geom.SymbolPlacement.transform:type_name -> agni.v1.geom.Transform
 	14, // 22: agni.v1.geom.SymbolPlacement.fields:type_name -> agni.v1.geom.Field
-	25, // 23: agni.v1.geom.SymbolPlacement.pin_names:type_name -> agni.v1.geom.SymbolPlacement.PinNamesEntry
+	27, // 23: agni.v1.geom.SymbolPlacement.pin_names:type_name -> agni.v1.geom.SymbolPlacement.PinNamesEntry
 	5,  // 24: agni.v1.geom.SymbolPlacement.prov:type_name -> agni.v1.geom.Provenance
 	6,  // 25: agni.v1.geom.Polyline.points:type_name -> agni.v1.geom.Point
 	16, // 26: agni.v1.geom.WireGeometry.polylines:type_name -> agni.v1.geom.Polyline
 	3,  // 27: agni.v1.geom.WireGeometry.kind:type_name -> agni.v1.geom.WireGeometry.Kind
 	5,  // 28: agni.v1.geom.WireGeometry.prov:type_name -> agni.v1.geom.Provenance
-	6,  // 29: agni.v1.geom.Label.origin:type_name -> agni.v1.geom.Point
-	4,  // 30: agni.v1.geom.Label.flag:type_name -> agni.v1.geom.Label.Flag
-	6,  // 31: agni.v1.geom.Label.anchor:type_name -> agni.v1.geom.Point
-	7,  // 32: agni.v1.geom.SheetGeometry.size:type_name -> agni.v1.geom.BBox
-	15, // 33: agni.v1.geom.SheetGeometry.placements:type_name -> agni.v1.geom.SymbolPlacement
-	17, // 34: agni.v1.geom.SheetGeometry.wires:type_name -> agni.v1.geom.WireGeometry
-	18, // 35: agni.v1.geom.SheetGeometry.labels:type_name -> agni.v1.geom.Label
-	9,  // 36: agni.v1.geom.SheetGeometry.shapes:type_name -> agni.v1.geom.Shape
-	20, // 37: agni.v1.geom.SheetGeometry.title_block:type_name -> agni.v1.geom.TitleBlock
-	12, // 38: agni.v1.geom.SheetGeometry.images:type_name -> agni.v1.geom.Image
-	5,  // 39: agni.v1.geom.SheetGeometry.prov:type_name -> agni.v1.geom.Provenance
-	21, // 40: agni.v1.geom.TitleBlock.extra_fields:type_name -> agni.v1.geom.KeyValue
-	13, // 41: agni.v1.geom.SchematicGeometry.symbols:type_name -> agni.v1.geom.SymbolDef
-	19, // 42: agni.v1.geom.SchematicGeometry.sheets:type_name -> agni.v1.geom.SheetGeometry
-	24, // 43: agni.v1.geom.SchematicGeometry.undrawn:type_name -> agni.v1.geom.UndrawnPlacement
-	23, // 44: agni.v1.geom.SchematicGeometry.back_annotated:type_name -> agni.v1.geom.BackAnnotatedPlacement
-	5,  // 45: agni.v1.geom.SchematicGeometry.prov:type_name -> agni.v1.geom.Provenance
-	46, // [46:46] is the sub-list for method output_type
-	46, // [46:46] is the sub-list for method input_type
-	46, // [46:46] is the sub-list for extension type_name
-	46, // [46:46] is the sub-list for extension extendee
-	0,  // [0:46] is the sub-list for field type_name
+	19, // 29: agni.v1.geom.WireNets.wires:type_name -> agni.v1.geom.WireNet
+	6,  // 30: agni.v1.geom.Label.origin:type_name -> agni.v1.geom.Point
+	4,  // 31: agni.v1.geom.Label.flag:type_name -> agni.v1.geom.Label.Flag
+	6,  // 32: agni.v1.geom.Label.anchor:type_name -> agni.v1.geom.Point
+	7,  // 33: agni.v1.geom.SheetGeometry.size:type_name -> agni.v1.geom.BBox
+	15, // 34: agni.v1.geom.SheetGeometry.placements:type_name -> agni.v1.geom.SymbolPlacement
+	17, // 35: agni.v1.geom.SheetGeometry.wires:type_name -> agni.v1.geom.WireGeometry
+	20, // 36: agni.v1.geom.SheetGeometry.labels:type_name -> agni.v1.geom.Label
+	9,  // 37: agni.v1.geom.SheetGeometry.shapes:type_name -> agni.v1.geom.Shape
+	22, // 38: agni.v1.geom.SheetGeometry.title_block:type_name -> agni.v1.geom.TitleBlock
+	12, // 39: agni.v1.geom.SheetGeometry.images:type_name -> agni.v1.geom.Image
+	5,  // 40: agni.v1.geom.SheetGeometry.prov:type_name -> agni.v1.geom.Provenance
+	23, // 41: agni.v1.geom.TitleBlock.extra_fields:type_name -> agni.v1.geom.KeyValue
+	13, // 42: agni.v1.geom.SchematicGeometry.symbols:type_name -> agni.v1.geom.SymbolDef
+	21, // 43: agni.v1.geom.SchematicGeometry.sheets:type_name -> agni.v1.geom.SheetGeometry
+	26, // 44: agni.v1.geom.SchematicGeometry.undrawn:type_name -> agni.v1.geom.UndrawnPlacement
+	25, // 45: agni.v1.geom.SchematicGeometry.back_annotated:type_name -> agni.v1.geom.BackAnnotatedPlacement
+	5,  // 46: agni.v1.geom.SchematicGeometry.prov:type_name -> agni.v1.geom.Provenance
+	47, // [47:47] is the sub-list for method output_type
+	47, // [47:47] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_geom_geom_proto_init() }
@@ -2397,7 +2527,7 @@ func file_agni_v1_geom_geom_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_geom_geom_proto_rawDesc), len(file_agni_v1_geom_geom_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   21,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -18,7 +18,7 @@ import (
 // the wasm engine uses. So a read option reaches the read the same way whichever host made it.
 func LoaderFor(base *formats.Loader, opts ...ReadOption) *formats.Loader {
 	o := ReadOpts(opts...)
-	if o.Lexicon == nil && len(o.SymbolPaths) == 0 && o.DeviceClassFor == nil && !o.parseOnly && !o.FlattenHierarchy {
+	if o.Lexicon == nil && len(o.SymbolPaths) == 0 && o.DeviceClassFor == nil && !o.parseOnly && !o.FlattenHierarchy && o.wiresFrom == nil {
 		return base
 	}
 	cp := formats.Loader{}
@@ -42,6 +42,9 @@ func LoaderFor(base *formats.Loader, opts ...ReadOption) *formats.Loader {
 		cp.DeviceClassFor = o.DeviceClassFor
 	}
 	cp.ParseOnly = o.parseOnly
+	if o.wiresFrom != nil {
+		cp.WiresFrom = o.wiresFrom
+	}
 	if o.FlattenHierarchy {
 		cp.FlattenHierarchy = true
 	}

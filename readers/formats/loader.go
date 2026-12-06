@@ -89,6 +89,11 @@ type Loader struct {
 	// EDIF reader has blocks to walk today. It changes what the design contains. So a host that keys a
 	// parse must include it in the key, as service.CachingLoader does.
 	FlattenHierarchy bool
+	// WiresFrom is a design that ParseDesign read from the schematic a geometry read is about to draw.
+	// A KiCad geometry read names its wires by the net solve that design kept, rather than solving
+	// the nets again (agni issue 2136). It is used only when the design's provenance names the file
+	// being drawn, so a companion drawn for another file solves its own. nil solves as before.
+	WiresFrom *ir.Design
 }
 
 // Open reads one file in this loader's name space. It reads from FS when the loader has one, and from
@@ -275,6 +280,9 @@ func DeriveDesign(d *ir.Design, lex *classify.Lexicon, deviceClassFor func(mpn s
 	// the LAST class pass, for the two orderings in ReadDesign's comment. A read with no corpus skips
 	// it and is unchanged by it.
 	classify.StampClassesFromSpecs(d, deviceClassFor)
+	// The parse keeps the KiCad net solve for the geometry read. Nothing past the parse reads it, so
+	// a derived design, which analyses read and the wire carries, leaves it out (agni issue 2136).
+	kicad.DropWireNets(d)
 }
 
 // BoardGeometry reads a design's board-geometry sidecar (WS1-006). It returns (nil, nil) when the

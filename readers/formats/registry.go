@@ -230,7 +230,23 @@ func readKicadHierarchy(l *Loader, schPath string) (*geom.SchematicGeometry, err
 	if err != nil {
 		return nil, err
 	}
-	return kicad.ReadSchematicHierarchyWithSymbols(schPath, content, l.sheetOpener(schPath), l.kicadSymOpener(schPath))
+	return kicad.ReadSchematicHierarchyWithDesign(schPath, content, l.sheetOpener(schPath), l.kicadSymOpener(schPath), l.wiresFrom(schPath))
+}
+
+// wiresFrom is WiresFrom when it was read from schPath, and nil otherwise. A design's provenance
+// names its file as SourceName renamed it, so schPath is renamed the same way before comparing.
+func (l *Loader) wiresFrom(schPath string) *ir.Design {
+	if l == nil || l.WiresFrom == nil {
+		return nil
+	}
+	name := schPath
+	if sn := l.sourceName(); sn != nil {
+		name = sn(schPath)
+	}
+	if l.WiresFrom.GetProv().GetSourceFile() != name {
+		return nil
+	}
+	return l.WiresFrom
 }
 
 // readSchDesign nets a .sch, which is shared by xschem, gEDA gschem, and legacy KiCad. It

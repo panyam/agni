@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	"github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/internal/netgraph"
 )
 
@@ -258,11 +259,21 @@ func kicadImage(n *node, src string) *geom.Image {
 	if at == nil || data == nil || len(data.Kids) < 2 {
 		return nil
 	}
-	var b64 strings.Builder
+	// The chunks are joined into one buffer sized up front and decoded into another. A growing
+	// builder and DecodeString's copy of its string allocated about four times the image's bytes on
+	// Jetson (agni issue 2136).
+	size := 0
 	for _, k := range data.Kids[1:] {
-		b64.WriteString(k.Atom)
+		size += len(k.Atom)
 	}
-	raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(b64.String()))
+	b64 := make([]byte, 0, size)
+	for _, k := range data.Kids[1:] {
+		b64 = append(b64, k.Atom...)
+	}
+	b64 = bytes.TrimSpace(b64)
+	raw := make([]byte, base64.StdEncoding.DecodedLen(len(b64)))
+	nraw, err := base64.StdEncoding.Decode(raw, b64)
+	raw = raw[:nraw]
 	if err != nil || len(raw) == 0 {
 		return nil
 	}
@@ -311,16 +322,29 @@ func ReadSchematicHierarchy(rootName string, rootContent []byte, open func(relPa
 // resolution (WS1-016); one cache serves every sheet. See
 // ReadSchematicGeometryWithSymbols for the openSym contract.
 func ReadSchematicHierarchyWithSymbols(rootName string, rootContent []byte, open, openSym func(string) ([]byte, error)) (*geom.SchematicGeometry, error) {
+	return ReadSchematicHierarchyWithDesign(rootName, rootContent, open, openSym, nil)
+}
+
+// ReadSchematicHierarchyWithDesign is ReadSchematicHierarchyWithSymbols given the design that
+// ReadSchematicHierarchyNetsWithSymbols read from the same files. The geometry read names each wire
+// by the net solve that design read kept, rather than solving the nets again (agni issue 2136). A
+// nil design, or one that kept no solve, has the geometry read solve the nets itself. The caller
+// vouches that d was read from these files.
+func ReadSchematicHierarchyWithDesign(rootName string, rootContent []byte, open, openSym func(string) ([]byte, error), d *ir.Design) (*geom.SchematicGeometry, error) {
 	trees := newSheetTrees(open)
 	aliases := projectBusAliases(rootName, rootContent, trees)
+	// One combined net solve for the whole tree (WS1-022), so every sheet's wires get the names that
+	// the netlist read produces. A per-sheet solve would mis-number N$ stubs and mis-qualify some
+	// names.
+	wireNets := designWireNets(d)
+	if wireNets == nil {
+		wireNets = hierWireNets(rootName, rootContent, trees, aliases, openSym)
+	}
 	w := &hierGeomWalker{
 		g:        &geom.SchematicGeometry{UnitNm: 1, TextMarkup: "kicad", Prov: &geom.Provenance{SourceFile: rootName}},
 		symByKey: map[string]bool{},
 		syms:     newSymLibCache(openSym),
-		// One combined net solve for the whole tree (WS1-022), so every sheet's wires get the
-		// names that the netlist read produces. A per-sheet solve would mis-number N$ stubs and
-		// mis-qualify some names.
-		wireNets: hierWireNets(rootName, rootContent, trees, aliases, openSym),
+		wireNets: wireNets,
 		aliases:  aliases,
 		trees:    trees,
 	}

@@ -13107,6 +13107,240 @@ impl<'de> serde::Deserialize<'de> for wire_geometry::Kind {
         deserializer.deserialize_any(GeneratedVisitor)
     }
 }
+impl serde::Serialize for WireNet {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.sheet.is_empty() {
+            len += 1;
+        }
+        if !self.wire.is_empty() {
+            len += 1;
+        }
+        if !self.net.is_empty() {
+            len += 1;
+        }
+        if !self.net_id.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.geom.WireNet", len)?;
+        if !self.sheet.is_empty() {
+            struct_ser.serialize_field("sheet", &self.sheet)?;
+        }
+        if !self.wire.is_empty() {
+            struct_ser.serialize_field("wire", &self.wire)?;
+        }
+        if !self.net.is_empty() {
+            struct_ser.serialize_field("net", &self.net)?;
+        }
+        if !self.net_id.is_empty() {
+            struct_ser.serialize_field("netId", &self.net_id)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WireNet {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "sheet",
+            "wire",
+            "net",
+            "net_id",
+            "netId",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Sheet,
+            Wire,
+            Net,
+            NetId,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "sheet" => Ok(GeneratedField::Sheet),
+                            "wire" => Ok(GeneratedField::Wire),
+                            "net" => Ok(GeneratedField::Net),
+                            "netId" | "net_id" => Ok(GeneratedField::NetId),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WireNet;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.geom.WireNet")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WireNet, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut sheet__ = None;
+                let mut wire__ = None;
+                let mut net__ = None;
+                let mut net_id__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Sheet => {
+                            if sheet__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sheet"));
+                            }
+                            sheet__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Wire => {
+                            if wire__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("wire"));
+                            }
+                            wire__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Net => {
+                            if net__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("net"));
+                            }
+                            net__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NetId => {
+                            if net_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("netId"));
+                            }
+                            net_id__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(WireNet {
+                    sheet: sheet__.unwrap_or_default(),
+                    wire: wire__.unwrap_or_default(),
+                    net: net__.unwrap_or_default(),
+                    net_id: net_id__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.geom.WireNet", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for WireNets {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.wires.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.geom.WireNets", len)?;
+        if !self.wires.is_empty() {
+            struct_ser.serialize_field("wires", &self.wires)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for WireNets {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "wires",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Wires,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "wires" => Ok(GeneratedField::Wires),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WireNets;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.geom.WireNets")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<WireNets, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut wires__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Wires => {
+                            if wires__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("wires"));
+                            }
+                            wires__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(WireNets {
+                    wires: wires__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.geom.WireNets", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for Zone {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
