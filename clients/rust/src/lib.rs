@@ -49,7 +49,8 @@ use agni::v1::webapi::query_service_client::QueryServiceClient;
 use agni::v1::webapi::server_service_client::ServerServiceClient;
 use agni::v1::webapi::snapshot_service_client::SnapshotServiceClient;
 use agni::v1::webapi::{
-    BlobsMissing, GetServerInfoRequest, ServerInfo, SnapshotUnavailable, TextPosition,
+    BlobsMissing, DeleteSnapshotRequest, GetServerInfoRequest, IngestRequest, ServerInfo, Snapshot,
+    SnapshotUnavailable, TextPosition,
 };
 
 // rustfmt leaves src/gen as buf wrote it, so `make proto-check` compares like with like.
@@ -64,8 +65,12 @@ pub use generated::agni;
 /// The package this client speaks. [`Client::connect`] refuses a server that answers another one.
 pub const API: &str = "agni.v1";
 
-/// The channel every service client of a [`Client`] calls through. It adds the bearer token.
+/// The channel every service client of a [`Client`] calls through. It adds the bearer token, and a
+/// design's routing key on a client from [`Client::for_design`].
 pub type Transport = InterceptedService<Channel, Bearer>;
+
+/// The header a design's routing key goes in, `service.RoutingHeader` on the server (agni issue 1827).
+pub const ROUTING_HEADER: &str = "x-agni-design";
 
 /// A connection to one `agni serve`, checked with `GetServerInfo`.
 ///
@@ -73,6 +78,8 @@ pub type Transport = InterceptedService<Channel, Bearer>;
 /// fresh generated client over that connection.
 #[derive(Clone)]
 pub struct Client {
+    channel: Channel,
+    bearer: Bearer,
     transport: Transport,
     info: ServerInfo,
 }
@@ -112,14 +119,69 @@ impl Client {
     /// returns a client over it.
     pub async fn with_channel(channel: Channel, token: Option<&str>) -> Result<Client, Error> {
         let bearer = Bearer::new(token)?;
-        let transport = InterceptedService::new(channel, bearer);
+        let transport = InterceptedService::new(channel.clone(), bearer.clone());
         let info = ServerServiceClient::new(transport.clone())
             .get_server_info(GetServerInfoRequest {})
             .await
             .map_err(Error::Status)?
             .into_inner();
         check_api(&info)?;
-        Ok(Client { transport, info })
+        Ok(Client {
+            channel,
+            bearer,
+            transport,
+            info,
+        })
+    }
+
+    /// A client on the same connection whose every call sends `routing_key` as `x-agni-design`, so a
+    /// router in front of several replicas sends the calls to the replica reading that design (agni
+    /// issues 1827 and 2151). The key is a snapshot's or a stored design's `routing_key`. An empty
+    /// key gives a client that sends none.
+    pub fn for_design(&self, routing_key: &str) -> Result<Client, Error> {
+        let route = if routing_key.is_empty() {
+            None
+        } else {
+            Some(routing_key.parse().map_err(|_| Error::RoutingKey)?)
+        };
+        let bearer = Bearer {
+            token: self.bearer.token.clone(),
+            route,
+        };
+        Ok(Client {
+            channel: self.channel.clone(),
+            transport: InterceptedService::new(self.channel.clone(), bearer.clone()),
+            bearer,
+            info: self.info.clone(),
+        })
+    }
+
+    /// Ingests a design on the replica its routing key picks, as `agni --remote` does (agni issue
+    /// 2151), and returns the snapshot with a client routed to that replica.
+    ///
+    /// The first ingest can reach any replica, so it goes without `read_board` and only resolves the
+    /// design. Its answer carries the key. This deletes that snapshot, sending no key, so the delete
+    /// reaches the replica holding it, then ingests `request` through [`Client::for_design`]. Ask
+    /// every later question, and delete the snapshot, through the returned client. A server that
+    /// issues no key keeps the first snapshot when `request` reads no board.
+    pub async fn ingest(&self, request: IngestRequest) -> Result<(Snapshot, Client), Status> {
+        let probe = IngestRequest {
+            read_board: false,
+            ..request.clone()
+        };
+        let first = self.snapshots().ingest(probe).await?.into_inner();
+        let key = first.routing_key.clone();
+        if key.is_empty() && !request.read_board {
+            return Ok((first, self.clone()));
+        }
+        self.snapshots()
+            .delete_snapshot(DeleteSnapshotRequest { name: first.name })
+            .await?;
+        let routed = self
+            .for_design(&key)
+            .map_err(|e| Status::internal(e.to_string()))?;
+        let snap = routed.snapshots().ingest(request).await?.into_inner();
+        Ok((snap, routed))
     }
 
     /// What the server said about itself when the client connected.
@@ -198,27 +260,32 @@ impl fmt::Debug for Client {
     }
 }
 
-/// Adds the bearer token to every call, when there is one.
+/// Adds the bearer token to every call, when there is one, and a design's routing key on a client
+/// from [`Client::for_design`].
 #[derive(Clone, Default)]
-pub struct Bearer(Option<MetadataValue<Ascii>>);
+pub struct Bearer {
+    token: Option<MetadataValue<Ascii>>,
+    route: Option<MetadataValue<Ascii>>,
+}
 
 impl Bearer {
     /// A token of `None` sends no `authorization` metadata.
     pub fn new(token: Option<&str>) -> Result<Bearer, Error> {
-        match token {
-            None => Ok(Bearer(None)),
-            Some(t) => format!("Bearer {t}")
-                .parse()
-                .map(|v| Bearer(Some(v)))
-                .map_err(|_| Error::Token),
-        }
+        let token = match token {
+            None => None,
+            Some(t) => Some(format!("Bearer {t}").parse().map_err(|_| Error::Token)?),
+        };
+        Ok(Bearer { token, route: None })
     }
 }
 
 impl Interceptor for Bearer {
     fn call(&mut self, mut req: Request<()>) -> Result<Request<()>, Status> {
-        if let Some(v) = &self.0 {
+        if let Some(v) = &self.token {
             req.metadata_mut().insert("authorization", v.clone());
+        }
+        if let Some(v) = &self.route {
+            req.metadata_mut().insert(ROUTING_HEADER, v.clone());
         }
         Ok(req)
     }
@@ -227,11 +294,11 @@ impl Interceptor for Bearer {
 impl fmt::Debug for Bearer {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         // The token is a secret, so a log line says only whether there is one.
-        f.write_str(if self.0.is_some() {
-            "Bearer(set)"
-        } else {
-            "Bearer(none)"
-        })
+        let token = if self.token.is_some() { "set" } else { "none" };
+        match &self.route {
+            None => write!(f, "Bearer({token})"),
+            Some(r) => write!(f, "Bearer({token}, route {})", r.to_str().unwrap_or("?")),
+        }
     }
 }
 
@@ -248,6 +315,8 @@ pub enum Error {
     Status(Status),
     /// The server speaks another package than [`API`].
     Api(String),
+    /// The routing key holds characters a header cannot carry.
+    RoutingKey,
 }
 
 impl fmt::Display for Error {
@@ -275,6 +344,9 @@ impl fmt::Display for Error {
                 f,
                 "the server speaks {api:?}, and this client was built for {API}"
             ),
+            Error::RoutingKey => {
+                f.write_str("the routing key holds characters a header cannot carry")
+            }
         }
     }
 }
