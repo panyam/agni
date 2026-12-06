@@ -1,6 +1,7 @@
 package io.github.panyam.agni.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -14,6 +15,10 @@ import com.google.protobuf.DynamicMessage;
 import com.google.protobuf.Message;
 import com.google.protobuf.util.JsonFormat;
 import io.github.panyam.agni.v1.webapi.BlobsMissing;
+import io.github.panyam.agni.v1.webapi.CheckDesignRequest;
+import io.github.panyam.agni.v1.webapi.DeleteSnapshotRequest;
+import io.github.panyam.agni.v1.webapi.IngestRequest;
+import io.github.panyam.agni.v1.webapi.Snapshot;
 import io.github.panyam.agni.v1.webapi.SnapshotUnavailable;
 import io.github.panyam.agni.v1.webapi.TextPosition;
 import io.grpc.CallOptions;
@@ -81,7 +86,10 @@ class WireFixturesTest {
                 "--addr",
                 "127.0.0.1:" + port,
                 "--mount",
-                "probe=" + project)
+                "probe=" + project,
+                // Every request is logged with the routing key it carried, for the routing test.
+                "--slow-request",
+                "1ns")
             .directory(serveDir.toFile())
             .redirectErrorStream(true)
             .redirectOutput(serverLog.toFile())
@@ -107,6 +115,52 @@ class WireFixturesTest {
         s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
       }
     }
+  }
+
+  /**
+   * Every call after the first ingest sends the snapshot's routing key, and the server's log names
+   * it (agni issue 2151). The first ingest and the delete of its snapshot send none.
+   */
+  @Test
+  void routesEveryCallAfterTheFirstIngest() throws Exception {
+    int since = routedCalls().size();
+    AgniClient.Routed r =
+        client.ingest(
+            IngestRequest.newBuilder()
+                .setSnapshot(Snapshot.newBuilder().setUri("mount://probe/boards/jetson-cut"))
+                .setReadBoard(true)
+                .build());
+    String key = r.snapshot().getRoutingKey();
+    assertFalse(key.isEmpty(), "the server issued the snapshot no routing key");
+    r.client()
+        .checks()
+        .checkDesign(CheckDesignRequest.newBuilder().setSnapshot(r.snapshot().getName()).build());
+    r.client()
+        .snapshots()
+        .deleteSnapshot(DeleteSnapshotRequest.newBuilder().setName(r.snapshot().getName()).build());
+    List<String> got = routedCalls().subList(since, routedCalls().size());
+    assertEquals(
+        List.of(
+            "Ingest ",
+            "DeleteSnapshot ",
+            "Ingest " + key,
+            "CheckDesign " + key,
+            "DeleteSnapshot " + key),
+        got);
+  }
+
+  private static final java.util.regex.Pattern SLOW_LINE =
+      java.util.regex.Pattern.compile(
+          "slow request: /agni\\.v1\\.webapi\\.\\w+/(\\w+) took [^;\\n]*(?:; routed ([^;\\s]+))?");
+
+  /** Each call the server logged, as "method key", the key empty when the call carried none. */
+  private static List<String> routedCalls() throws IOException {
+    List<String> out = new ArrayList<>();
+    java.util.regex.Matcher m = SLOW_LINE.matcher(Files.readString(serverLog));
+    while (m.find()) {
+      out.add(m.group(1) + " " + (m.group(2) == null ? "" : m.group(2)));
+    }
+    return out;
   }
 
   @Test

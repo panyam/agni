@@ -4,11 +4,14 @@ import io.github.panyam.agni.v1.webapi.CheckServiceGrpc;
 import io.github.panyam.agni.v1.webapi.DesignServiceGrpc;
 import io.github.panyam.agni.v1.webapi.ConnectionServiceGrpc;
 import io.github.panyam.agni.v1.webapi.PackServiceGrpc;
+import io.github.panyam.agni.v1.webapi.DeleteSnapshotRequest;
 import io.github.panyam.agni.v1.webapi.DesignViewServiceGrpc;
 import io.github.panyam.agni.v1.webapi.GetServerInfoRequest;
+import io.github.panyam.agni.v1.webapi.IngestRequest;
 import io.github.panyam.agni.v1.webapi.QueryServiceGrpc;
 import io.github.panyam.agni.v1.webapi.ServerInfo;
 import io.github.panyam.agni.v1.webapi.ServerServiceGrpc;
+import io.github.panyam.agni.v1.webapi.Snapshot;
 import io.github.panyam.agni.v1.webapi.SnapshotServiceGrpc;
 import io.grpc.CallOptions;
 import io.grpc.Channel;
@@ -48,12 +51,19 @@ public final class AgniClient implements AutoCloseable {
   private static final Metadata.Key<String> AUTHORIZATION =
       Metadata.Key.of("authorization", Metadata.ASCII_STRING_MARSHALLER);
 
+  /** The header a design's routing key goes in, service.RoutingHeader on the server. */
+  private static final Metadata.Key<String> ROUTING =
+      Metadata.Key.of("x-agni-design", Metadata.ASCII_STRING_MARSHALLER);
+
   private final ManagedChannel managed;
   private final Channel channel;
+  // owns says whether close() shuts the channel down. A view from forDesign shares its client's.
+  private final boolean owns;
 
-  private AgniClient(ManagedChannel managed, Channel channel) {
+  private AgniClient(ManagedChannel managed, Channel channel, boolean owns) {
     this.managed = managed;
     this.channel = channel;
+    this.owns = owns;
   }
 
   /** A client of the server at {@code address}, with no bearer token. */
@@ -96,9 +106,9 @@ public final class AgniClient implements AutoCloseable {
     ManagedChannel managed = Grpc.newChannelBuilderForAddress(t.host, t.port, creds).build();
     Channel channel = managed;
     if (token != null && !token.isEmpty()) {
-      channel = ClientInterceptors.intercept(managed, new Bearer(token));
+      channel = ClientInterceptors.intercept(managed, new Header(AUTHORIZATION, "Bearer " + token));
     }
-    return new AgniClient(managed, channel);
+    return new AgniClient(managed, channel, true);
   }
 
   /**
@@ -113,6 +123,45 @@ public final class AgniClient implements AutoCloseable {
       throw new IncompatibleServerException(info);
     }
     return info;
+  }
+
+  /**
+   * A view of this client whose every call sends {@code routingKey} as {@code X-Agni-Design}, so a
+   * router in front of several replicas sends the calls to the replica reading that design (agni
+   * issues 1827 and 2151). The key is a snapshot's or a stored design's {@code routing_key}. The
+   * view shares this client's channel, and closing it leaves the channel open. An empty key gives a
+   * view that sends no header.
+   */
+  public AgniClient forDesign(String routingKey) {
+    if (routingKey == null || routingKey.isEmpty()) {
+      return new AgniClient(managed, channel, false);
+    }
+    return new AgniClient(
+        managed, ClientInterceptors.intercept(channel, new Header(ROUTING, routingKey)), false);
+  }
+
+  /** What {@link #ingest} returns: the snapshot, and a view routed to the replica holding it. */
+  public record Routed(Snapshot snapshot, AgniClient client) {}
+
+  /**
+   * Ingests a design on the replica its routing key picks, as {@code agni --remote} does (agni issue
+   * 2151). The first ingest can reach any replica, so it goes without {@code read_board} and only
+   * resolves the design. Its answer carries the key. This deletes that snapshot, sending no key, so
+   * the delete reaches the replica holding it, then ingests {@code request} through {@link
+   * #forDesign}. Ask every later question, and delete the snapshot, through the returned client.
+   * A server that issues no key keeps the first snapshot when {@code request} reads no board.
+   *
+   * @throws io.grpc.StatusRuntimeException when a call fails
+   */
+  public Routed ingest(IngestRequest request) {
+    Snapshot probe = snapshots().ingest(request.toBuilder().setReadBoard(false).build());
+    String key = probe.getRoutingKey();
+    if (key.isEmpty() && !request.getReadBoard()) {
+      return new Routed(probe, forDesign(""));
+    }
+    snapshots().deleteSnapshot(DeleteSnapshotRequest.newBuilder().setName(probe.getName()).build());
+    AgniClient routed = forDesign(key);
+    return new Routed(routed.snapshots().ingest(request), routed);
   }
 
   /** The channel every stub here uses, with the bearer token attached. */
@@ -155,9 +204,15 @@ public final class AgniClient implements AutoCloseable {
     return QueryServiceGrpc.newBlockingStub(channel);
   }
 
-  /** Closes the channel, waiting up to five seconds for calls in flight. */
+  /**
+   * Closes the channel, waiting up to five seconds for calls in flight. A view from {@link
+   * #forDesign} or {@link #ingest} leaves its client's channel open.
+   */
   @Override
   public void close() {
+    if (!owns) {
+      return;
+    }
     managed.shutdown();
     try {
       if (!managed.awaitTermination(5, TimeUnit.SECONDS)) {
@@ -193,12 +248,14 @@ public final class AgniClient implements AutoCloseable {
     }
   }
 
-  /** Bearer adds the authorization metadata to every call. */
-  private static final class Bearer implements ClientInterceptor {
+  /** Header adds one metadata entry to every call: the bearer token, or a design's routing key. */
+  private static final class Header implements ClientInterceptor {
+    private final Metadata.Key<String> key;
     private final String value;
 
-    Bearer(String token) {
-      this.value = "Bearer " + token;
+    Header(Metadata.Key<String> key, String value) {
+      this.key = key;
+      this.value = value;
     }
 
     @Override
@@ -207,7 +264,7 @@ public final class AgniClient implements AutoCloseable {
       return new ForwardingClientCall.SimpleForwardingClientCall<>(next.newCall(method, options)) {
         @Override
         public void start(Listener<R> listener, Metadata headers) {
-          headers.put(AUTHORIZATION, value);
+          headers.put(key, value);
           super.start(listener, headers);
         }
       };
