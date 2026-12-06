@@ -10,6 +10,21 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.15.11] - 2026-12-06
+
+The Helm chart runs several agni pods over a shared store and bucket, and a running server writes its memory and each design's cost as JSON lines. Full write-up in [`RELEASES/v0.15.11.md`](RELEASES/v0.15.11.md).
+
+### Added
+
+- `agni serve --diagnostics`, `--diagnostics-interval` and `--diagnostics-key-file`, and the chart's `diagnostics` value (PR 2144).
+- The chart's `replicas` value, over a postgres or Datastore store and a bucket (PR 2147).
+
+### Changed
+
+- `agni login` finishes on any server sharing the store, and servers sharing a store poll and renew Graph subscriptions once between them (PR 2147).
+- A KiCad geometry read reuses the design read's net solve, so Jetson's geometry step allocates 114 MB rather than 176 MB (PR 2146).
+- The public demo walk opens the Checks drawer (PR 2143), and `filelock` moves to 4.3.0 (PR 2141).
+
 ## [v0.15.10] - 2026-12-04
 
 Five viewers of Jetson on one pod peak at about 500 MiB rather than 1.3 GiB, and a server can turn seed warming off. The browser engine opens and checks a large board in less memory. Full write-up in [`RELEASES/v0.15.10.md`](RELEASES/v0.15.10.md).
