@@ -64,7 +64,7 @@ type wireDetail struct {
 // wireCalls are the calls, in order. Ingest names its snapshot, so the calls after it can.
 var wireCalls = []wireFixture{
 	{Name: "server-info", Service: "agni.v1.webapi.ServerService", Method: "GetServerInfo", Request: json.RawMessage(`{}`), Ignore: []string{"version", "features"}},
-	{Name: "ingest", Service: "agni.v1.webapi.SnapshotService", Method: "Ingest", Request: json.RawMessage(`{"snapshot":{"uri":"mount://probe/boards/jetson-cut"},"snapshotId":"wire"}`)},
+	{Name: "ingest", Service: "agni.v1.webapi.SnapshotService", Method: "Ingest", Request: json.RawMessage(`{"snapshot":{"uri":"mount://probe/boards/jetson-cut"},"snapshotId":"wire"}`), Ignore: []string{"routing_key"}},
 	{Name: "get-summary", Service: "agni.v1.webapi.DesignViewService", Method: "GetSummary", Request: json.RawMessage(`{"snapshot":"snapshots/wire"}`)},
 	{Name: "check-design", Service: "agni.v1.webapi.CheckService", Method: "CheckDesign", Request: json.RawMessage(`{"snapshot":"snapshots/wire","rules":["bulk-cap"]}`)},
 	{Name: "run-query", Service: "agni.v1.webapi.QueryService", Method: "RunQuery", Request: json.RawMessage(`{"snapshot":"snapshots/wire","query":"component.class(?c, \"resistor\") => ?c"}`)},

@@ -54,6 +54,8 @@ type DesignCache struct {
 	// Several caches may share one (see ShareBudget).
 	bud  *byteBudget
 	tick uint64
+	// cold bounds the designs read at once on a miss, and nil bounds none (see WithColdOpens).
+	cold *coldGate
 	// evictions counts the entries dropped to make room, by count or by budget.
 	evictions atomic.Int64
 	hits      atomic.Int64
@@ -466,6 +468,11 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 		return build(ctx)
 	}
 	outer := touchedFrom(ctx)
+	// A miss takes its design's cold-open slot before it puts its entry in the map, so every entry
+	// in the map has a reader running, and a read waiting on one never waits on a slot.
+	release := func() {}
+	defer func() { release() }()
+	entered, unslotted := false, ctx
 	for {
 		c.mu.Lock()
 		e, ok := c.entries[key]
@@ -473,6 +480,8 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 			c.tick++
 			e.used = c.tick
 			c.mu.Unlock()
+			release()
+			release, entered, ctx = func() {}, false, unslotted
 			select {
 			case <-e.ready:
 			case <-ctx.Done():
@@ -497,6 +506,18 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 				}
 				return nil, e.err
 			}
+			continue
+		}
+		if c.cold != nil && !entered {
+			c.mu.Unlock()
+			_, uri := keyParts(key)
+			endWait := timing.Begin(ctx, "wait.cold")
+			gctx, done, err := c.cold.enter(ctx, uri)
+			endWait()
+			if err != nil {
+				return nil, err
+			}
+			ctx, release, entered = gctx, done, true
 			continue
 		}
 		c.misses.Add(1)

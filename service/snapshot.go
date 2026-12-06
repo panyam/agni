@@ -637,6 +637,7 @@ func (s *SnapshotService) load(ctx context.Context, name string, def *webapi.Sna
 	out := proto.Clone(def).(*webapi.Snapshot)
 	out.Name = name
 	out.Tiers = &webapi.SnapshotTiers{NetlistUri: nu.String(), GeometryUri: gu.String()}
+	out.RoutingKey = s.projects.routingKey(DesignIdentity(def.GetDesign(), nu.String()))
 	if !bu.IsZero() {
 		out.Tiers.BoardUri = bu.String()
 	}

@@ -43,6 +43,7 @@ private static final long serialVersionUID = 0L;
     design_ = "";
     packs_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
+    routingKey_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -757,6 +758,59 @@ private static final long serialVersionUID = 0L;
     return packs_.getByteString(index);
   }
 
+  public static final int ROUTING_KEY_FIELD_NUMBER = 16;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object routingKey_ = "";
+  /**
+   * <pre>
+   * routing_key is the snapshot's design's routing key (agni issue 1827). A snapshot naming a design
+   * gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
+   * and companions share one key. A client sends it as X-Agni-Design with every later request about
+   * the snapshot. Output only.
+   * </pre>
+   *
+   * <code>string routing_key = 16 [json_name = "routingKey"];</code>
+   * @return The routingKey.
+   */
+  @java.lang.Override
+  public java.lang.String getRoutingKey() {
+    java.lang.Object ref = routingKey_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      routingKey_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * routing_key is the snapshot's design's routing key (agni issue 1827). A snapshot naming a design
+   * gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
+   * and companions share one key. A client sends it as X-Agni-Design with every later request about
+   * the snapshot. Output only.
+   * </pre>
+   *
+   * <code>string routing_key = 16 [json_name = "routingKey"];</code>
+   * @return The bytes for routingKey.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getRoutingKeyBytes() {
+    java.lang.Object ref = routingKey_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      routingKey_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -815,6 +869,9 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < packs_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 15, packs_.getRaw(i));
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(routingKey_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 16, routingKey_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -882,6 +939,9 @@ private static final long serialVersionUID = 0L;
       size += dataSize;
       size += 1 * getPacksList().size();
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(routingKey_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(16, routingKey_);
+    }
     return size;
   }
   @java.lang.Override
@@ -945,6 +1005,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getDesign())) return false;
     if (!getPacksList()
         .equals(other.getPacksList())) return false;
+    if (!getRoutingKey()
+        .equals(other.getRoutingKey())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -999,6 +1061,8 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + PACKS_FIELD_NUMBER;
       hash = (53 * hash) + getPacksList().hashCode();
     }
+    hash = (37 * hash) + ROUTING_KEY_FIELD_NUMBER;
+    hash = (53 * hash) + getRoutingKey().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -1178,6 +1242,7 @@ private static final long serialVersionUID = 0L;
       design_ = "";
       packs_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      routingKey_ = "";
       return this;
     }
 
@@ -1276,6 +1341,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00004000) != 0)) {
         packs_.makeImmutable();
         result.packs_ = packs_;
+      }
+      if (((from_bitField0_ & 0x00008000) != 0)) {
+        result.routingKey_ = routingKey_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -1379,6 +1447,11 @@ private static final long serialVersionUID = 0L;
           ensurePacksIsMutable();
           packs_.addAll(other.packs_);
         }
+        onChanged();
+      }
+      if (!other.getRoutingKey().isEmpty()) {
+        routingKey_ = other.routingKey_;
+        bitField0_ |= 0x00008000;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -1494,6 +1567,11 @@ private static final long serialVersionUID = 0L;
               packs_.add(input.readStringRequireUtf8());
               break;
             } // case 122
+            case 130: {
+              routingKey_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00008000;
+              break;
+            } // case 130
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -3461,6 +3539,113 @@ private static final long serialVersionUID = 0L;
       ensurePacksIsMutable();
       packs_.add(value);
       bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object routingKey_ = "";
+    /**
+     * <pre>
+     * routing_key is the snapshot's design's routing key (agni issue 1827). A snapshot naming a design
+     * gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
+     * and companions share one key. A client sends it as X-Agni-Design with every later request about
+     * the snapshot. Output only.
+     * </pre>
+     *
+     * <code>string routing_key = 16 [json_name = "routingKey"];</code>
+     * @return The routingKey.
+     */
+    public java.lang.String getRoutingKey() {
+      java.lang.Object ref = routingKey_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        routingKey_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * routing_key is the snapshot's design's routing key (agni issue 1827). A snapshot naming a design
+     * gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
+     * and companions share one key. A client sends it as X-Agni-Design with every later request about
+     * the snapshot. Output only.
+     * </pre>
+     *
+     * <code>string routing_key = 16 [json_name = "routingKey"];</code>
+     * @return The bytes for routingKey.
+     */
+    public com.google.protobuf.ByteString
+        getRoutingKeyBytes() {
+      java.lang.Object ref = routingKey_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        routingKey_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * routing_key is the snapshot's design's routing key (agni issue 1827). A snapshot naming a design
+     * gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
+     * and companions share one key. A client sends it as X-Agni-Design with every later request about
+     * the snapshot. Output only.
+     * </pre>
+     *
+     * <code>string routing_key = 16 [json_name = "routingKey"];</code>
+     * @param value The routingKey to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRoutingKey(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      routingKey_ = value;
+      bitField0_ |= 0x00008000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * routing_key is the snapshot's design's routing key (agni issue 1827). A snapshot naming a design
+     * gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
+     * and companions share one key. A client sends it as X-Agni-Design with every later request about
+     * the snapshot. Output only.
+     * </pre>
+     *
+     * <code>string routing_key = 16 [json_name = "routingKey"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearRoutingKey() {
+      routingKey_ = getDefaultInstance().getRoutingKey();
+      bitField0_ = (bitField0_ & ~0x00008000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * routing_key is the snapshot's design's routing key (agni issue 1827). A snapshot naming a design
+     * gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
+     * and companions share one key. A client sends it as X-Agni-Design with every later request about
+     * the snapshot. Output only.
+     * </pre>
+     *
+     * <code>string routing_key = 16 [json_name = "routingKey"];</code>
+     * @param value The bytes for routingKey to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRoutingKeyBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      routingKey_ = value;
+      bitField0_ |= 0x00008000;
       onChanged();
       return this;
     }

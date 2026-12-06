@@ -54,6 +54,9 @@ func designServerCapped(t *testing.T, store, uploads string, maxBytes int64, mou
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Every design server numbers designs alike, as replicas given one key do (agni issue 1827).
+	resolver.Routing = testDesignKeys
+	designSvc.WithRouting(testDesignKeys)
 	mux := http.NewServeMux()
 	server.API{
 		Workspace: service.NewWorkspaceService(osWorkspace(tableOf(ms))).WithDesignFiles(resolver, osFiles(tableOf(ms))),

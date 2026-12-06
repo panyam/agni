@@ -686,7 +686,7 @@ func TestTheChartWritesDiagnosticsWhenAsked(t *testing.T) {
 // cache in a folder of its own, and upgrades by starting a new pod before it stops an old one
 // (agni issue 1827).
 func TestTheChartRunsReplicasOverASharedStoreAndBucket(t *testing.T) {
-	ms := mustRender(t, "replicas=3", "store=postgres://agni@db/agni", "uploads=s3://bucket/agni")
+	ms := mustRender(t, "replicas=3", "store=postgres://agni@db/agni", "uploads=s3://bucket/agni", "diagnostics.key=true")
 	d := find(t, ms, "Deployment", "agni")
 	replicas := -1
 	if d.Spec.Replicas != nil {
@@ -726,6 +726,7 @@ func TestTheChartRefusesReplicasOverOnePodsClaim(t *testing.T) {
 		{"the store on the claim", []string{"replicas=2", "uploads=s3://bucket/agni"}, "set store to postgres:// or datastore://"},
 		{"a sqlite store", []string{"replicas=2", "store=sqlite:///var/lib/agni/meta.db", "uploads=s3://bucket/agni"}, "set store to postgres:// or datastore://"},
 		{"the uploads on the claim", []string{"replicas=2", "store=postgres://agni@db/agni"}, "set uploads to s3://, gs:// or azblob://"},
+		{"no shared routing key", []string{"replicas=2", "store=postgres://agni@db/agni", "uploads=s3://bucket/agni"}, "set diagnostics.key to true"},
 	}
 	checked := 0
 	for _, c := range cases {
@@ -737,7 +738,39 @@ func TestTheChartRefusesReplicasOverOnePodsClaim(t *testing.T) {
 		})
 		checked++
 	}
-	if checked != 3 {
-		t.Errorf("checked %d of 3 cases", checked)
+	if checked != 4 {
+		t.Errorf("checked %d of 4 cases", checked)
+	}
+}
+
+// Above one replica the ingress hashes each request on its design's routing key, and every pod keys
+// that number from the Secret's diagnostics-key, with the diagnostics lines off (agni issue 1827). One
+// pod's ingress balances as before.
+func TestTheChartRoutesADesignToOnePod(t *testing.T) {
+	const hashBy = "nginx.ingress.kubernetes.io/upstream-hash-by"
+	ms := mustRender(t, "replicas=3", "store=postgres://agni@db/agni", "uploads=s3://bucket/agni", "diagnostics.key=true")
+	if got := find(t, ms, "Ingress", "agni").Metadata.Annotations[hashBy]; got != "$http_x_agni_design" {
+		t.Errorf("the ingress's %s is %q; want $http_x_agni_design", hashBy, got)
+	}
+	flags := flagsOf(t, ms, "agni")
+	if v, ok := argValue(flags, "--diagnostics-key-file"); !ok || v != "/run/secrets/agni/diagnostics-key" {
+		t.Errorf("--diagnostics-key-file = %q (set %v); want the Secret's key", v, ok)
+	}
+	if _, ok := argValue(flags, "--diagnostics"); ok {
+		t.Error("routing turned the diagnostics lines on")
+	}
+	mounted := false
+	for _, v := range find(t, ms, "Deployment", "agni").Spec.Template.Spec.Volumes {
+		if v.Secret != nil {
+			for _, it := range v.Secret.Items {
+				mounted = mounted || it.Key == "diagnostics-key"
+			}
+		}
+	}
+	if !mounted {
+		t.Error("the pod mounts no diagnostics-key from the Secret")
+	}
+	if got, ok := find(t, mustRender(t), "Ingress", "agni").Metadata.Annotations[hashBy]; ok {
+		t.Errorf("one pod's ingress hashes on %q", got)
 	}
 }

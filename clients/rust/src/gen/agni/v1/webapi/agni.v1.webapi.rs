@@ -2699,6 +2699,14 @@ pub struct Design {
     /// "on_source_change".
     #[prost(enumeration="SourceChange", tag="17")]
     pub on_source_change: i32,
+    /// routing_key names this design to a router in front of several servers (agni issue 1827). A
+    /// client sends it back unchanged in the X-Agni-Design header of every request about the design,
+    /// so a router hashing that header sends them all to one server, which reads the design once.
+    /// Servers given one key, `agni serve --diagnostics-key-file`, issue one design the same key. It
+    /// keys the design's name, so an edited design keeps its key, and a snapshot naming the design gets
+    /// the same one. It is the number `--diagnostics` writes for the design, in decimal. Output only.
+    #[prost(string, tag="19")]
+    pub routing_key: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetProjectRequest {
@@ -2907,6 +2915,12 @@ pub struct Snapshot {
     /// changed since is read as it is now. Part of the definition.
     #[prost(string, repeated, tag="15")]
     pub packs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// routing_key is the snapshot's design's routing key (agni issue 1827). A snapshot naming a design
+    /// gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
+    /// and companions share one key. A client sends it as X-Agni-Design with every later request about
+    /// the snapshot. Output only.
+    #[prost(string, tag="16")]
+    pub routing_key: ::prost::alloc::string::String,
 }
 /// SnapshotFile is one file of a design that a client sends, named within its mount.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

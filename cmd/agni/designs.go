@@ -970,7 +970,7 @@ func retryUpload[T any](ctx context.Context, c *designsClient, have fileSet, wri
 			}
 			return b, nil
 		}
-		if err := (remoteSnapshot{c.snaps}).upload(ctx, missing, read); err != nil {
+		if err := (remoteSnapshot{c: c.snaps}).upload(ctx, missing, read); err != nil {
 			return out, err
 		}
 		for _, h := range missing {

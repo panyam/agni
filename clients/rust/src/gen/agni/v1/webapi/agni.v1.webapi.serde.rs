@@ -6576,6 +6576,9 @@ impl serde::Serialize for Design {
         if self.on_source_change != 0 {
             len += 1;
         }
+        if !self.routing_key.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.Design", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -6627,6 +6630,9 @@ impl serde::Serialize for Design {
                 .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.on_source_change)))?;
             struct_ser.serialize_field("onSourceChange", &v)?;
         }
+        if !self.routing_key.is_empty() {
+            struct_ser.serialize_field("routingKey", &self.routing_key)?;
+        }
         struct_ser.end()
     }
 }
@@ -6662,6 +6668,8 @@ impl<'de> serde::Deserialize<'de> for Design {
             "accessSources",
             "on_source_change",
             "onSourceChange",
+            "routing_key",
+            "routingKey",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -6682,6 +6690,7 @@ impl<'de> serde::Deserialize<'de> for Design {
             Packs,
             AccessSources,
             OnSourceChange,
+            RoutingKey,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -6719,6 +6728,7 @@ impl<'de> serde::Deserialize<'de> for Design {
                             "packs" => Ok(GeneratedField::Packs),
                             "accessSources" | "access_sources" => Ok(GeneratedField::AccessSources),
                             "onSourceChange" | "on_source_change" => Ok(GeneratedField::OnSourceChange),
+                            "routingKey" | "routing_key" => Ok(GeneratedField::RoutingKey),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -6754,6 +6764,7 @@ impl<'de> serde::Deserialize<'de> for Design {
                 let mut packs__ = None;
                 let mut access_sources__ = None;
                 let mut on_source_change__ = None;
+                let mut routing_key__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -6852,6 +6863,12 @@ impl<'de> serde::Deserialize<'de> for Design {
                             }
                             on_source_change__ = Some(map_.next_value::<SourceChange>()? as i32);
                         }
+                        GeneratedField::RoutingKey => {
+                            if routing_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("routingKey"));
+                            }
+                            routing_key__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(Design {
@@ -6871,6 +6888,7 @@ impl<'de> serde::Deserialize<'de> for Design {
                     packs: packs__.unwrap_or_default(),
                     access_sources: access_sources__.unwrap_or_default(),
                     on_source_change: on_source_change__.unwrap_or_default(),
+                    routing_key: routing_key__.unwrap_or_default(),
                 })
             }
         }
@@ -32099,6 +32117,9 @@ impl serde::Serialize for Snapshot {
         if !self.packs.is_empty() {
             len += 1;
         }
+        if !self.routing_key.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.Snapshot", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -32145,6 +32166,9 @@ impl serde::Serialize for Snapshot {
         if !self.packs.is_empty() {
             struct_ser.serialize_field("packs", &self.packs)?;
         }
+        if !self.routing_key.is_empty() {
+            struct_ser.serialize_field("routingKey", &self.routing_key)?;
+        }
         struct_ser.end()
     }
 }
@@ -32175,6 +32199,8 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
             "refresh",
             "design",
             "packs",
+            "routing_key",
+            "routingKey",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -32194,6 +32220,7 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
             Refresh,
             Design,
             Packs,
+            RoutingKey,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -32230,6 +32257,7 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
                             "refresh" => Ok(GeneratedField::Refresh),
                             "design" => Ok(GeneratedField::Design),
                             "packs" => Ok(GeneratedField::Packs),
+                            "routingKey" | "routing_key" => Ok(GeneratedField::RoutingKey),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -32264,6 +32292,7 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
                 let mut refresh__ = None;
                 let mut design__ = None;
                 let mut packs__ = None;
+                let mut routing_key__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -32356,6 +32385,12 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
                             }
                             packs__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::RoutingKey => {
+                            if routing_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("routingKey"));
+                            }
+                            routing_key__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(Snapshot {
@@ -32374,6 +32409,7 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
                     refresh: refresh__.unwrap_or_default(),
                     design: design__.unwrap_or_default(),
                     packs: packs__.unwrap_or_default(),
+                    routing_key: routing_key__.unwrap_or_default(),
                 })
             }
         }

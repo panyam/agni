@@ -1376,6 +1376,13 @@ the server counts the design's files on disk, with an archive's members at their
 Before a model, it counts the parsed design and board. Two large reads running at once each reserve
 their room, so the second is refused rather than both running.
 
+Say ten people open ten designs the morning after a restart. Each open misses the kept reads, and
+ten parses at once would hold ten designs' worth of memory together. `--cold-opens <n>` reads at
+most n designs at once on a miss, and the rest wait their turn (agni issue 1827). It defaults to 1,
+and 0 lets any number run at once. A design takes one turn however many people open it, so five
+viewers of one cold design still share one parse, and its schematic and board read side by side. A
+read that waits says so in its timing, as `wait.cold`.
+
 An archive in a mount is kept apart from these reads (agni issues 1966 and 1972). Listing a folder
 reads only the first block of each archive in it. An archive that something opens is kept as its
 member index, up to 256 MB of indexes per mount, and is opened again once it changes. A member read
@@ -1383,6 +1390,27 @@ goes back to the file on disk. An archive inside another archive holds its bytes
 again when the outer one changes. A tar inside gzip, bzip2, xz or zstd can only be decoded from its
 front, and so can a solid `.7z`, so reading one member decodes it all. The decoded members are held
 for the reads that follow, at most 256 MB across the server, and let go a minute after the last one.
+
+## Several replicas
+
+Say three replicas run behind one ingress, and two people open the same design. If their requests
+reach different replicas, each replica parses the design and holds it in memory. The server gives
+each design a routing key so a router can send its requests to one replica (agni issue 1827).
+
+- The key is a number agni hashes from the design's name, or from its netlist's URI for a design in
+  a mounted folder. A design's folder, its entry and a declared companion all get one key. A stored
+  design keeps its key when its files change.
+- Every replica given one `--diagnostics-key-file` issues a design the same key. Without the file,
+  each process draws its own key, which only a single server should do. The key file works without
+  `--diagnostics`.
+- `GetDesign`, `ListDesigns` and `Ingest` return it as `routing_key`. The viewer page for a design
+  carries it from the start, so the page's first request already names its design. The viewer sends
+  it as the `X-Agni-Design` header on every request, its raw files and seed included, and so does
+  `agni --remote`. A comparison goes where its open design goes.
+- The router hashes that header. With ingress-nginx this is
+  `nginx.ingress.kubernetes.io/upstream-hash-by: "$http_x_agni_design"`, a consistent hash, and the
+  Helm chart sets it above one replica. A request naming no design, such as a page of the design
+  list, hashes alike and reaches one replica.
 
 ## Keeping prepared answers in a store
 

@@ -133,7 +133,7 @@ spec:
               - key: azure-event-secret
                 path: azure-event-secret
               {{- end }}
-              {{- if and .Values.diagnostics .Values.diagnostics.enabled .Values.diagnostics.key }}
+              {{- if and .Values.diagnostics .Values.diagnostics.key }}
               - key: diagnostics-key
                 path: diagnostics-key
               {{- end }}

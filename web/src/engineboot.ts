@@ -7,6 +7,7 @@ import { requestJson } from "./wirecodec.js";
 import { useEngineFetch, timingMode, workspaceClient } from "./api.js";
 import { startEngine, mountingFetch, mountOf, type DesignFiles, type WasmEngine } from "./wasm/client.js";
 import { fetchFile } from "./wasm/fetchfile.js";
+import { routedFetch } from "./routing.js";
 import { BROWSER_MOUNT } from "./wasm/drop.js";
 import { WorkspaceService } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { DESIGN_PARAM, appBase, currentLocation, setBase, setStaticHost } from "./router.js";
@@ -187,7 +188,8 @@ export async function startPageEngine(opts: PageEngineOptions = {}): Promise<Was
     return undefined;
   }
   const { engine, workers } = await engineWorkers();
-  const network = globalThis.fetch.bind(globalThis);
+  // A design's raw files and listing go to the server reading the design (agni issue 1827).
+  const network = routedFetch(globalThis.fetch.bind(globalThis));
   const timed = timingMode() !== "";
   const files = workspaceClient();
   const workspacePath = `/${WorkspaceService.typeName}/`;
@@ -306,7 +308,7 @@ export function sharedListing(uri: string, ask: () => Promise<DesignFiles>): Pro
 export function fetchSeed(mount: string, path: string): Promise<Response | undefined> {
   if (onStaticHost || mount === BROWSER_MOUNT) return Promise.resolve(undefined);
   const url = new URL(`${appBase()}seed/${encodeURIComponent(mount)}/${path.split("/").map(encodeURIComponent).join("/")}`, location.href);
-  return globalThis.fetch(url).then(
+  return routedFetch(globalThis.fetch.bind(globalThis))(url).then(
     (r) => (r.status === 200 ? r : undefined),
     () => undefined,
   );

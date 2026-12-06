@@ -46,6 +46,9 @@ pod's claim. */}}
 {{- if not (regexMatch "^(s3|gs|azblob)://" (include "agni.uploads" .)) -}}
 {{- fail "replicas above 1 share the uploads: set uploads to s3://, gs:// or azblob://, since file:// uploads live on one pod's claim" -}}
 {{- end -}}
+{{- if not (.Values.diagnostics | default dict).key -}}
+{{- fail "replicas above 1 route each design to one pod by a key every pod shares: set diagnostics.key to true and put diagnostics-key in the Secret" -}}
+{{- end -}}
 {{- end -}}
 {{- $n -}}
 {{- end -}}
@@ -97,8 +100,10 @@ asks for one (agni issue 2122). warmSeeds: true warms one for every design a req
 {{- if $diag.enabled -}}
 {{- $_ := set $cfg "diagnostics" "-" -}}
 {{- $_ := set $cfg "diagnostics_interval" ($diag.interval | default "1m") -}}
-{{- if $diag.key }}{{ $_ := set $cfg "diagnostics_key_file" "/run/secrets/agni/diagnostics-key" }}{{ end -}}
 {{- end -}}
+{{- /* The key numbers designs for the lines and for the routing key each answer carries, so it
+keys routing with the lines off too (agni issue 1827). */ -}}
+{{- if $diag.key }}{{ $_ := set $cfg "diagnostics_key_file" "/run/secrets/agni/diagnostics-key" }}{{ end -}}
 {{- $azure := .Values.azure | default dict -}}
 {{- with $azure.azblobEndpoint }}{{ $_ := set $cfg "azblob_endpoint" . }}{{ end -}}
 {{- if $azure.eventSecret }}{{ $_ := set $cfg "azure_event_secret" "file:/run/secrets/agni/azure-event-secret" }}{{ end -}}

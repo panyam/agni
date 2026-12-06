@@ -38,7 +38,10 @@
           "geometryUri": "mount://probe/boards/jetson-cut/jetson-cut.kicad_sch"
         },
         "project": "projects/cross-probe"
-      }
+      },
+      "ignore": [
+        "routing_key"
+      ]
     },
     {
       "name": "get-summary",

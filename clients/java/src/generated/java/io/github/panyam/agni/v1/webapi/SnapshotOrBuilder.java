@@ -436,4 +436,30 @@ public interface SnapshotOrBuilder extends
    */
   com.google.protobuf.ByteString
       getPacksBytes(int index);
+
+  /**
+   * <pre>
+   * routing_key is the snapshot's design's routing key (agni issue 1827). A snapshot naming a design
+   * gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
+   * and companions share one key. A client sends it as X-Agni-Design with every later request about
+   * the snapshot. Output only.
+   * </pre>
+   *
+   * <code>string routing_key = 16 [json_name = "routingKey"];</code>
+   * @return The routingKey.
+   */
+  java.lang.String getRoutingKey();
+  /**
+   * <pre>
+   * routing_key is the snapshot's design's routing key (agni issue 1827). A snapshot naming a design
+   * gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
+   * and companions share one key. A client sends it as X-Agni-Design with every later request about
+   * the snapshot. Output only.
+   * </pre>
+   *
+   * <code>string routing_key = 16 [json_name = "routingKey"];</code>
+   * @return The bytes for routingKey.
+   */
+  com.google.protobuf.ByteString
+      getRoutingKeyBytes();
 }

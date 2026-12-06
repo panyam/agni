@@ -44,6 +44,8 @@ type DesignService struct {
 	// (agni issue 2036). WithImports sets them.
 	importer   Importer
 	connectURL string
+	// routing numbers each design for Design.routing_key, and is set by WithRouting (agni issue 1827).
+	routing *DesignKeys
 }
 
 // NewDesignService returns a DesignService over catalog, reading uploaded file contents from blobs.
@@ -72,6 +74,21 @@ func (s *DesignService) WithProjects(projects *ProjectService) *DesignService {
 func (s *DesignService) OnChange(changed func(name string)) *DesignService {
 	s.catalog.OnChange(changed)
 	return s
+}
+
+// WithRouting has every design this service returns carry its routing key, numbered by keys from its
+// name (agni issue 1827). A snapshot naming the design gets the same key. It returns s.
+func (s *DesignService) WithRouting(keys *DesignKeys) *DesignService {
+	s.routing = keys
+	return s
+}
+
+// routed sets d's routing key and returns d.
+func (s *DesignService) routed(d *webapi.Design) *webapi.Design {
+	if d != nil {
+		d.RoutingKey = s.routing.Key(d.GetName())
+	}
+	return d
 }
 
 // CreateDesign makes a new design with no artifacts.
@@ -125,7 +142,7 @@ func (s *DesignService) ListDesigns(ctx context.Context, req *webapi.ListDesigns
 	page, next := paginate(len(kept), req.GetPageSize(), req.GetPageToken(), func(i int) string { return kept[i].GetName() })
 	resp := &webapi.ListDesignsResponse{NextPageToken: next, Unreachable: unreachable}
 	for _, i := range page {
-		resp.Designs = append(resp.Designs, kept[i])
+		resp.Designs = append(resp.Designs, s.routed(kept[i]))
 	}
 	return resp, nil
 }
@@ -468,6 +485,7 @@ func artifactWrite(req *webapi.UpdateArtifactRequest) (string, ArtifactWrite, er
 
 // withLatest sets d.series_latest against the other designs in its series.
 func (s *DesignService) withLatest(ctx context.Context, d *webapi.Design) (*webapi.Design, error) {
+	s.routed(d)
 	if d.GetSeries() == "" {
 		return d, nil
 	}

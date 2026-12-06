@@ -2,10 +2,6 @@ package server
 
 import (
 	"context"
-	"crypto/hmac"
-	"crypto/rand"
-	"crypto/sha256"
-	"encoding/binary"
 	"encoding/json"
 	"io"
 	"sync"
@@ -33,10 +29,10 @@ type Diagnostics struct {
 	Out io.Writer
 	// Interval is how often lines are written. Zero means a minute.
 	Interval time.Duration
-	// Key keys the hash that numbers a design. Replicas given one key number a design alike, so
-	// their lines join. With no key, a random one is drawn, and the numbers mean nothing past this
-	// process.
-	Key []byte
+	// Keys numbers each design, as it numbers the routing key the server issues (agni issue 1827).
+	// Replicas given one key number a design alike, so their lines join. Nil draws a random key, and
+	// the numbers mean nothing past this process.
+	Keys *service.DesignKeys
 	// Cache is the server's design cache, for what it keeps of each design and its budget.
 	Cache *service.DesignCache
 	// Board counts a kept board for a design line. Nil leaves a line's board out.
@@ -85,9 +81,8 @@ func (d *Diagnostics) Start() {
 	if d.Interval <= 0 {
 		d.Interval = time.Minute
 	}
-	if len(d.Key) == 0 {
-		d.Key = make([]byte, 32)
-		_, _ = rand.Read(d.Key)
+	if d.Keys == nil {
+		d.Keys = service.NewDesignKeys(nil)
 	}
 	d.start = time.Now()
 	d.last = d.start
@@ -197,15 +192,8 @@ func (d *Diagnostics) shape(line *feedback.DesignLine, k service.KeptReads) {
 	}
 }
 
-// number is a design's number in the lines: a hash of its URI keyed by Key, cut to 48 bits so a JSON
-// reader holds it exactly.
-func (d *Diagnostics) number(uri string) uint64 {
-	m := hmac.New(sha256.New, d.Key)
-	m.Write([]byte(uri))
-	var b [8]byte
-	copy(b[2:], m.Sum(nil)[:6])
-	return binary.BigEndian.Uint64(b[:])
-}
+// number is a design's number in the lines.
+func (d *Diagnostics) number(uri string) uint64 { return d.Keys.Number(uri) }
 
 // observe charges one finished request to its design.
 func (d *Diagnostics) observe(req connect.AnyRequest, resp connect.AnyResponse, err error, s timing.Snapshot) {
@@ -223,10 +211,11 @@ func (d *Diagnostics) observe(req connect.AnyRequest, resp connect.AnyResponse, 
 		design, viewer = ingest.GetSnapshot().GetUri(), ingest.GetSnapshotId()
 		if resp != nil {
 			if snap, ok := resp.Any().(*webapi.Snapshot); ok && snap.GetName() != "" {
-				// A design is charged by its netlist's URI, which its reads name too, so a replica
-				// that never saw the ingest charges its reads to the same design.
+				// A design is charged by its identity, as its routing key numbers it (agni issue
+				// 1827): a stored design by its name, and any other by its netlist's URI, which its
+				// reads name too.
 				if n := snap.GetTiers().GetNetlistUri(); n != "" {
-					design = n
+					design = service.DesignIdentity(snap.GetDesign(), n)
 				}
 				viewer = snap.GetName()
 				d.remember(d.snapshots, viewer, design)

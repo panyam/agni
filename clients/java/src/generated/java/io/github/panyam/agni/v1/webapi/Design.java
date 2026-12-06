@@ -51,6 +51,7 @@ private static final long serialVersionUID = 0L;
     accessSources_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
     onSourceChange_ = 0;
+    routingKey_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -827,6 +828,63 @@ private static final long serialVersionUID = 0L;
     return result == null ? io.github.panyam.agni.v1.webapi.SourceChange.UNRECOGNIZED : result;
   }
 
+  public static final int ROUTING_KEY_FIELD_NUMBER = 19;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object routingKey_ = "";
+  /**
+   * <pre>
+   * routing_key names this design to a router in front of several servers (agni issue 1827). A
+   * client sends it back unchanged in the X-Agni-Design header of every request about the design,
+   * so a router hashing that header sends them all to one server, which reads the design once.
+   * Servers given one key, `agni serve --diagnostics-key-file`, issue one design the same key. It
+   * keys the design's name, so an edited design keeps its key, and a snapshot naming the design gets
+   * the same one. It is the number `--diagnostics` writes for the design, in decimal. Output only.
+   * </pre>
+   *
+   * <code>string routing_key = 19 [json_name = "routingKey"];</code>
+   * @return The routingKey.
+   */
+  @java.lang.Override
+  public java.lang.String getRoutingKey() {
+    java.lang.Object ref = routingKey_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      routingKey_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * routing_key names this design to a router in front of several servers (agni issue 1827). A
+   * client sends it back unchanged in the X-Agni-Design header of every request about the design,
+   * so a router hashing that header sends them all to one server, which reads the design once.
+   * Servers given one key, `agni serve --diagnostics-key-file`, issue one design the same key. It
+   * keys the design's name, so an edited design keeps its key, and a snapshot naming the design gets
+   * the same one. It is the number `--diagnostics` writes for the design, in decimal. Output only.
+   * </pre>
+   *
+   * <code>string routing_key = 19 [json_name = "routingKey"];</code>
+   * @return The bytes for routingKey.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getRoutingKeyBytes() {
+    java.lang.Object ref = routingKey_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      routingKey_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -888,6 +946,9 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(bomUri_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 18, bomUri_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(routingKey_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 19, routingKey_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -967,6 +1028,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(bomUri_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(18, bomUri_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(routingKey_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(19, routingKey_);
+    }
     return size;
   }
   @java.lang.Override
@@ -1028,6 +1092,8 @@ private static final long serialVersionUID = 0L;
     if (!getAccessSourcesList()
         .equals(other.getAccessSourcesList())) return false;
     if (onSourceChange_ != other.onSourceChange_) return false;
+    if (!getRoutingKey()
+        .equals(other.getRoutingKey())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -1086,6 +1152,8 @@ private static final long serialVersionUID = 0L;
     }
     hash = (37 * hash) + ON_SOURCE_CHANGE_FIELD_NUMBER;
     hash = (53 * hash) + onSourceChange_;
+    hash = (37 * hash) + ROUTING_KEY_FIELD_NUMBER;
+    hash = (53 * hash) + getRoutingKey().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -1260,6 +1328,7 @@ private static final long serialVersionUID = 0L;
       accessSources_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       onSourceChange_ = 0;
+      routingKey_ = "";
       return this;
     }
 
@@ -1351,6 +1420,9 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00008000) != 0)) {
         result.onSourceChange_ = onSourceChange_;
+      }
+      if (((from_bitField0_ & 0x00010000) != 0)) {
+        result.routingKey_ = routingKey_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -1454,6 +1526,11 @@ private static final long serialVersionUID = 0L;
       }
       if (other.onSourceChange_ != 0) {
         setOnSourceChangeValue(other.getOnSourceChangeValue());
+      }
+      if (!other.getRoutingKey().isEmpty()) {
+        routingKey_ = other.routingKey_;
+        bitField0_ |= 0x00010000;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1563,6 +1640,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000020;
               break;
             } // case 146
+            case 154: {
+              routingKey_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00010000;
+              break;
+            } // case 154
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -3509,6 +3591,123 @@ private static final long serialVersionUID = 0L;
     public Builder clearOnSourceChange() {
       bitField0_ = (bitField0_ & ~0x00008000);
       onSourceChange_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object routingKey_ = "";
+    /**
+     * <pre>
+     * routing_key names this design to a router in front of several servers (agni issue 1827). A
+     * client sends it back unchanged in the X-Agni-Design header of every request about the design,
+     * so a router hashing that header sends them all to one server, which reads the design once.
+     * Servers given one key, `agni serve --diagnostics-key-file`, issue one design the same key. It
+     * keys the design's name, so an edited design keeps its key, and a snapshot naming the design gets
+     * the same one. It is the number `--diagnostics` writes for the design, in decimal. Output only.
+     * </pre>
+     *
+     * <code>string routing_key = 19 [json_name = "routingKey"];</code>
+     * @return The routingKey.
+     */
+    public java.lang.String getRoutingKey() {
+      java.lang.Object ref = routingKey_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        routingKey_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * routing_key names this design to a router in front of several servers (agni issue 1827). A
+     * client sends it back unchanged in the X-Agni-Design header of every request about the design,
+     * so a router hashing that header sends them all to one server, which reads the design once.
+     * Servers given one key, `agni serve --diagnostics-key-file`, issue one design the same key. It
+     * keys the design's name, so an edited design keeps its key, and a snapshot naming the design gets
+     * the same one. It is the number `--diagnostics` writes for the design, in decimal. Output only.
+     * </pre>
+     *
+     * <code>string routing_key = 19 [json_name = "routingKey"];</code>
+     * @return The bytes for routingKey.
+     */
+    public com.google.protobuf.ByteString
+        getRoutingKeyBytes() {
+      java.lang.Object ref = routingKey_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        routingKey_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * routing_key names this design to a router in front of several servers (agni issue 1827). A
+     * client sends it back unchanged in the X-Agni-Design header of every request about the design,
+     * so a router hashing that header sends them all to one server, which reads the design once.
+     * Servers given one key, `agni serve --diagnostics-key-file`, issue one design the same key. It
+     * keys the design's name, so an edited design keeps its key, and a snapshot naming the design gets
+     * the same one. It is the number `--diagnostics` writes for the design, in decimal. Output only.
+     * </pre>
+     *
+     * <code>string routing_key = 19 [json_name = "routingKey"];</code>
+     * @param value The routingKey to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRoutingKey(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      routingKey_ = value;
+      bitField0_ |= 0x00010000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * routing_key names this design to a router in front of several servers (agni issue 1827). A
+     * client sends it back unchanged in the X-Agni-Design header of every request about the design,
+     * so a router hashing that header sends them all to one server, which reads the design once.
+     * Servers given one key, `agni serve --diagnostics-key-file`, issue one design the same key. It
+     * keys the design's name, so an edited design keeps its key, and a snapshot naming the design gets
+     * the same one. It is the number `--diagnostics` writes for the design, in decimal. Output only.
+     * </pre>
+     *
+     * <code>string routing_key = 19 [json_name = "routingKey"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearRoutingKey() {
+      routingKey_ = getDefaultInstance().getRoutingKey();
+      bitField0_ = (bitField0_ & ~0x00010000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * routing_key names this design to a router in front of several servers (agni issue 1827). A
+     * client sends it back unchanged in the X-Agni-Design header of every request about the design,
+     * so a router hashing that header sends them all to one server, which reads the design once.
+     * Servers given one key, `agni serve --diagnostics-key-file`, issue one design the same key. It
+     * keys the design's name, so an edited design keeps its key, and a snapshot naming the design gets
+     * the same one. It is the number `--diagnostics` writes for the design, in decimal. Output only.
+     * </pre>
+     *
+     * <code>string routing_key = 19 [json_name = "routingKey"];</code>
+     * @param value The bytes for routingKey to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRoutingKeyBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      routingKey_ = value;
+      bitField0_ |= 0x00010000;
       onChanged();
       return this;
     }

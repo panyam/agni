@@ -12,45 +12,52 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/internal/server"
 	"github.com/panyam/agni/service"
+	"github.com/panyam/goapplib/storage/mounts"
 )
 
-// diagnosticsConfig is --diagnostics with its interval and key (agni issue 2123).
+// diagnosticsConfig is --diagnostics with its interval, and the key that numbers designs for it and
+// for routing (agni issues 2123, 1827).
 type diagnosticsConfig struct {
 	path  string
 	every time.Duration
-	key   []byte
+	keys  *service.DesignKeys
 }
 
-// diagnosticsOpts checks the --diagnostics flags and reads the key file. No path means no
-// diagnostics, and nil.
+// diagnosticsOpts checks the --diagnostics flags and reads the key file. The key file alone keys the
+// routing keys the server issues, with no lines written. No key file draws a key for this process.
 func diagnosticsOpts(path string, every time.Duration, keyFile string) (*diagnosticsConfig, error) {
-	if path == "" {
-		if keyFile != "" {
-			return nil, fmt.Errorf("--diagnostics-key-file keys the lines --diagnostics writes, so it needs --diagnostics")
-		}
-		return nil, nil
-	}
-	if every < time.Second {
+	if path != "" && every < time.Second {
 		return nil, fmt.Errorf("--diagnostics-interval %s: want a second or more", every)
 	}
 	c := &diagnosticsConfig{path: path, every: every}
+	var key []byte
 	if keyFile != "" {
 		b, err := os.ReadFile(keyFile) // #nosec G304 -- the operator names the key file
 		if err != nil {
 			return nil, fmt.Errorf("--diagnostics-key-file: %w", err)
 		}
-		c.key = bytes.TrimSpace(b)
-		if len(c.key) == 0 {
+		key = bytes.TrimSpace(b)
+		if len(key) == 0 {
 			return nil, fmt.Errorf("--diagnostics-key-file %s is empty", keyFile)
 		}
 	}
+	c.keys = service.NewDesignKeys(key)
 	return c, nil
 }
 
-// start opens the diagnostics file and starts writing to it on life, or returns nil when c is nil.
+// designKeys numbers designs for routing and diagnostics. A nil config, as a test builds, draws a key.
+func (c *diagnosticsConfig) designKeys() *service.DesignKeys {
+	if c == nil || c.keys == nil {
+		return service.NewDesignKeys(nil)
+	}
+	return c.keys
+}
+
+// start opens the diagnostics file and starts writing to it on life, or returns nil when there is
+// no --diagnostics.
 // "-" writes to stdout, which carries nothing else from agni serve.
 func (c *diagnosticsConfig) start(life context.Context, spawn func(func()), cache *service.DesignCache, stdout io.Writer) (*server.Diagnostics, error) {
-	if c == nil {
+	if c == nil || c.path == "" {
 		return nil, nil
 	}
 	out := stdout
@@ -63,7 +70,7 @@ func (c *diagnosticsConfig) start(life context.Context, spawn func(func()), cach
 		}
 		out = f
 	}
-	d := &server.Diagnostics{Out: out, Interval: c.every, Key: c.key, Cache: cache, Board: boardShape}
+	d := &server.Diagnostics{Out: out, Interval: c.every, Keys: c.keys, Cache: cache, Board: boardShape}
 	d.Start()
 	spawn(func() {
 		d.Run(life)
@@ -83,4 +90,21 @@ func boardShape(b *geom.BoardGeometry) *feedback.BoardShape {
 		s.Pads += len(pl.GetPads())
 	}
 	return s
+}
+
+// pageDesignKeys gives a page the routing key of the design it opens, as a snapshot's is numbered
+// (agni issue 1827). A page naming a stored design, `design=designs/{d}`, is keyed by that name.
+// Otherwise it is keyed by the netlist its path reads. The folder, the entry and a companion name one
+// design, so all three get one key. A path that names no design here is keyed as named.
+func pageDesignKeys(res *service.ProjectResolver, keys *service.DesignKeys) func(context.Context, mounts.URI, string) string {
+	return func(ctx context.Context, u mounts.URI, design string) string {
+		if design != "" {
+			return keys.Key(design)
+		}
+		netlist, _, _, err := res.TierURIs(ctx, u, mounts.URI{}, false)
+		if err != nil || netlist.IsZero() {
+			netlist = u
+		}
+		return keys.Key(netlist.String())
+	}
 }

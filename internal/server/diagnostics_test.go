@@ -52,7 +52,7 @@ func diagLines(t *testing.T, out *bytes.Buffer) (intervals []feedback.IntervalLi
 }
 
 func newDiag(out *bytes.Buffer) *Diagnostics {
-	d := &Diagnostics{Out: out, Key: []byte("k"), Cache: service.NewDesignCache(10)}
+	d := &Diagnostics{Out: out, Keys: service.NewDesignKeys([]byte("k")), Cache: service.NewDesignCache(10)}
 	d.Start()
 	return d
 }

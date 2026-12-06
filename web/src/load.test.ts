@@ -12,6 +12,7 @@ const servedFields: Record<string, string> = {
   "{{ .Base }}": "/",
   "{{ .Host }}": "",
   "{{ .Build }}": "v-test",
+  "{{ .DesignKey }}": "4242",
   // An unbranded server's page: no logo, and agni's own name (agni issue 1986).
   '{{ if .BrandLogo }}<img class="brand-logo" src="{{ .BrandLogo }}" alt="" />{{ end }}': "",
   "{{ .BrandName }}": "Agni",
@@ -34,13 +35,13 @@ const REPLIES: Record<string, unknown> = {
   Ingest: { name: "snapshots/abc", tiers: { boardRead: true, boardPersisted: false } },
 };
 
-async function boot(url: string): Promise<{ called: { method: string; body: string }[] }> {
+async function boot(url: string): Promise<{ called: { method: string; body: string; design: string | null }[] }> {
   vi.resetModules();
-  const called: { method: string; body: string }[] = [];
+  const called: { method: string; body: string; design: string | null }[] = [];
   (globalThis as unknown as { fetch: unknown }).fetch = async (input: unknown, init?: RequestInit) => {
     const req = input instanceof Request ? input : new Request(String(input), init);
     const method = req.url.split("/").pop() ?? "";
-    called.push({ method, body: await bodyText(req) });
+    called.push({ method, body: await bodyText(req), design: req.headers.get("X-Agni-Design") });
     return reply(req, REPLIES[method]);
   };
   window.history.replaceState(null, "", url);
@@ -70,6 +71,15 @@ describe("the Load page boots", () => {
     expect(record).toEqual([{ key: "server v-test mount://m/d/b.edn", stamp: "d/b.edn sha256:1" }]);
     expect(info).toHaveBeenCalledWith(expect.stringMatching(/^agni loaded mount:\/\/m\/d\/b\.edn in \d+ ms: board not persisted$/));
     info.mockRestore();
+  });
+
+  it("names the page's design to a router on every request (agni issue 1827)", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const { called } = await boot("/mounts/m/d/b.edn/load");
+    await vi.waitFor(() => expect(window.localStorage.getItem("agni.loaded")).not.toBeNull(), 5000);
+    expect(called.length).toBeGreaterThanOrEqual(3);
+    expect(called.filter((c) => c.design !== "4242").map((c) => c.method)).toEqual([]);
+    vi.restoreAllMocks();
   });
 
   it("says why a design could not be read and offers the viewer anyway", async () => {
