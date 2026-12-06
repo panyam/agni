@@ -56,6 +56,9 @@ func TestTheCacheEvictsPastItsByteBudget(t *testing.T) {
 	if a || !cc || n != 2 {
 		t.Errorf("the cache keeps %d reads, a %v and c %v; want b and c", n, a, cc)
 	}
+	if got := c.Evictions(); got != 1 {
+		t.Errorf("Evictions() = %d, want the one read dropped (agni issue 2123)", got)
+	}
 }
 
 // sizedLoader reads one design of a given size and says how large its input is.
@@ -91,6 +94,9 @@ func TestAReadPastTheBudgetIsRefusedBeforeItRuns(t *testing.T) {
 	host.input = 1 << 10
 	if _, err := l.Design(context.Background(), mounts.URI{Mount: "m", Path: "small.kicad_sch"}); err != nil {
 		t.Errorf("control: a 1 KB read was refused: %v", err)
+	}
+	if got := l.Cache().Refusals(); got != 1 {
+		t.Errorf("Refusals() = %d, want the one refused read (agni issue 2123)", got)
 	}
 }
 
@@ -191,5 +197,34 @@ func TestAFactBaseCountsTowardItsModel(t *testing.T) {
 	base(facts.DefaultRegistry())
 	if again, _ := l.Cache().Held(); again != after {
 		t.Errorf("asking for the same base again grew the budget from %d to %d", after, again)
+	}
+}
+
+// Kept reports one design's kept reads, by the URIs they name, and leaves another design's out. With
+// no budget it still estimates their bytes (agni issue 2123).
+func TestKeptReportsOneDesignsReads(t *testing.T) {
+	for _, budget := range []int64{0, 10 << 20} {
+		c := NewDesignCache(100).WithBudget(budget)
+		ctx := context.Background()
+		for _, k := range []string{"design\x00mount://m/a\x00-", "design\x00mount://m/b\x00-"} {
+			if _, err := c.get(ctx, k, readThrough(sizedDesign(40<<10))); err != nil {
+				t.Fatal(err)
+			}
+		}
+		k := c.Kept(map[string]bool{"mount://m/a": true})
+		if k.Design == nil || k.Bytes < 40<<10 || k.DesignFiles != 1 || k.DesignBytes != 1 {
+			t.Errorf("budget %d: Kept(a) has design %v, %d bytes, %d files of %d bytes; want a's design, sized, from its one file", budget, k.Design != nil, k.Bytes, k.DesignFiles, k.DesignBytes)
+		}
+		if all := c.Kept(nil); all.Bytes < 2*k.Bytes {
+			t.Errorf("budget %d: Kept(nil) holds %d, want both designs' %d", budget, all.Bytes, 2*k.Bytes)
+		}
+		// A model sized nothing as it was built, so Kept sizes it from the design as the budget would.
+		if _, err := c.get(ctx, "model\x00mount://m/a\x00\x00-", readThrough(&builtModel{})); err != nil {
+			t.Fatal(err)
+		}
+		withModel := c.Kept(map[string]bool{"mount://m/a": true})
+		if grew, want := withModel.Bytes-k.Bytes, modelHeapFactor*int64(proto.Size(k.Design)); grew != want {
+			t.Errorf("budget %d: the model added %d bytes, want %d", budget, grew, want)
+		}
 	}
 }

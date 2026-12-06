@@ -122,6 +122,10 @@ spec:
               - key: azure-event-secret
                 path: azure-event-secret
               {{- end }}
+              {{- if and .Values.diagnostics .Values.diagnostics.enabled .Values.diagnostics.key }}
+              - key: diagnostics-key
+                path: diagnostics-key
+              {{- end }}
         - name: ca
           {{- if .Values.caConfigMap }}
           configMap:

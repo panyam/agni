@@ -60,6 +60,23 @@ func (t *Touched) Len() int {
 	return len(t.seen)
 }
 
+// Sizes returns the size of each file the read found, by name, leaving out directories and names it
+// looked for and did not find. `agni serve --diagnostics` sums it into a design's inputs.
+func (t *Touched) Sizes() map[string]int64 {
+	if t == nil {
+		return nil
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	out := make(map[string]int64, len(t.seen))
+	for name, tc := range t.seen {
+		if tc.s.exists && !tc.s.dir {
+			out[name] = tc.s.size
+		}
+	}
+	return out
+}
+
 // Merge adds everything other recorded. A result built from another cached result uses Merge to
 // inherit what that one depended on.
 func (t *Touched) Merge(other *Touched) {

@@ -1,0 +1,153 @@
+package server
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"testing"
+
+	"connectrpc.com/connect"
+	"github.com/panyam/agni/core/timing"
+	"github.com/panyam/agni/feedback"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/service"
+)
+
+// diagCall runs one request through a Timing that feeds d, its handler reading one cached layer of
+// uri, and answering resp.
+func diagCall(t *testing.T, d *Diagnostics, req connect.AnyRequest, uri string, resp connect.AnyResponse) {
+	t.Helper()
+	next := func(ctx context.Context, _ connect.AnyRequest) (connect.AnyResponse, error) {
+		timing.CachedURI(ctx, "design", "memory", uri)
+		return resp, nil
+	}
+	if _, err := (Timing{Diagnostics: d}).Interceptor()(next)(context.Background(), req); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// diagLines parses what d wrote into its interval lines and its design lines.
+func diagLines(t *testing.T, out *bytes.Buffer) (intervals []feedback.IntervalLine, designs []feedback.DesignLine) {
+	t.Helper()
+	sc := bufio.NewScanner(out)
+	for sc.Scan() {
+		var k struct{ Kind feedback.DiagKind }
+		if err := json.Unmarshal(sc.Bytes(), &k); err != nil {
+			t.Fatal(err)
+		}
+		switch k.Kind {
+		case feedback.DiagInterval:
+			var l feedback.IntervalLine
+			_ = json.Unmarshal(sc.Bytes(), &l)
+			intervals = append(intervals, l)
+		case feedback.DiagDesign:
+			var l feedback.DesignLine
+			_ = json.Unmarshal(sc.Bytes(), &l)
+			designs = append(designs, l)
+		}
+	}
+	out.Reset()
+	return intervals, designs
+}
+
+func newDiag(out *bytes.Buffer) *Diagnostics {
+	d := &Diagnostics{Out: out, Key: []byte("k"), Cache: service.NewDesignCache(10)}
+	d.Start()
+	return d
+}
+
+// A design is read first in one interval alone. The next interval it is touched in says so, and an
+// interval that touched nothing writes the server's line alone (agni issue 2123).
+func TestADesignIsReadFirstInOneIntervalAlone(t *testing.T) {
+	var out bytes.Buffer
+	d := newDiag(&out)
+	defer d.watch.Stop()
+	open := func() {
+		diagCall(t, d, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://m/a"}}), "mount://m/a",
+			connect.NewResponse(&webapi.Snapshot{Name: "snapshots/1", Uri: "mount://m/a"}))
+	}
+	open()
+	d.Flush()
+	in, ds := diagLines(t, &out)
+	if len(in) != 1 || len(ds) != 1 || !ds[0].FirstRead || in[0].Requests != 1 {
+		t.Fatalf("first interval: %d interval lines (%+v), design lines %+v; want one each, read first", len(in), in, ds)
+	}
+	open()
+	d.Flush()
+	if _, ds = diagLines(t, &out); len(ds) != 1 || ds[0].FirstRead {
+		t.Errorf("second interval: design lines %+v, want one not read first", ds)
+	}
+	d.Flush()
+	if in, ds = diagLines(t, &out); len(in) != 1 || len(ds) != 0 || in[0].Requests != 0 {
+		t.Errorf("idle interval: %+v and %+v, want the server's line alone, with no requests", in, ds)
+	}
+}
+
+// A request names a snapshot rather than a design. One ingested here goes to the design it was
+// ingested for. One this server never saw ingested, as another replica's, goes to the design its
+// reads name. Both count as viewers of that design.
+func TestARequestIsChargedToItsSnapshotsDesign(t *testing.T) {
+	var out bytes.Buffer
+	d := newDiag(&out)
+	defer d.watch.Stop()
+	// The viewer names the design's folder, and the server answers with the netlist it resolved.
+	diagCall(t, d, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://m/"}}), "mount://m/a",
+		connect.NewResponse(&webapi.Snapshot{Name: "snapshots/1", Uri: "mount://m/", Tiers: &webapi.SnapshotTiers{NetlistUri: "mount://m/a"}}))
+	// The board read names the board's URI, and the check names neither: both go by the snapshot.
+	diagCall(t, d, connect.NewRequest(&webapi.GetBoardCatalogRequest{Snapshot: "snapshots/1"}), "mount://m/a.kicad_pcb", connect.NewResponse(&webapi.GetBoardCatalogResponse{}))
+	diagCall(t, d, connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: "snapshots/1"}), "", connect.NewResponse(&webapi.CheckDesignResponse{}))
+	// Another replica's snapshot, whose read names the board the first snapshot read.
+	diagCall(t, d, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: "snapshots/elsewhere"}), "mount://m/a.kicad_pcb", connect.NewResponse(&webapi.GetSheetResponse{}))
+	d.Flush()
+	_, ds := diagLines(t, &out)
+	if len(ds) != 1 {
+		t.Fatalf("design lines %+v, want every request on design a", ds)
+	}
+	steps := map[feedback.ViewerStep]int{}
+	for _, s := range ds[0].Steps {
+		steps[s.Step] = s.Requests
+	}
+	want := map[feedback.ViewerStep]int{feedback.ViewOpen: 1, feedback.ViewLayers: 1, feedback.ViewCheck: 1, feedback.ViewSheets: 1}
+	for s, n := range want {
+		if steps[s] != n {
+			t.Errorf("step %q has %d requests, want %d (steps %v)", s, steps[s], n, steps)
+		}
+	}
+	if ds[0].Viewers != 2 {
+		t.Errorf("viewers = %d, want this server's snapshot and the other replica's", ds[0].Viewers)
+	}
+	// Another replica that never saw the ingest numbers the design by the netlist its reads name.
+	var out2 bytes.Buffer
+	other := newDiag(&out2)
+	defer other.watch.Stop()
+	diagCall(t, other, connect.NewRequest(&webapi.CheckDesignRequest{Snapshot: "snapshots/1"}), "mount://m/a", connect.NewResponse(&webapi.CheckDesignResponse{}))
+	other.Flush()
+	if _, ds2 := diagLines(t, &out2); len(ds2) != 1 || ds2[0].Design != ds[0].Design {
+		t.Errorf("the other replica's lines %+v, want design %d", ds2, ds[0].Design)
+	}
+}
+
+// A server without --diagnostics times no request that did not ask, as before (agni issue 914).
+func TestNoDiagnosticsTimesNoRequestThatDidNotAsk(t *testing.T) {
+	timed := false
+	next := func(ctx context.Context, _ connect.AnyRequest) (connect.AnyResponse, error) {
+		timed = timing.From(ctx) != nil
+		return connect.NewResponse(&webapi.ListRulesResponse{}), nil
+	}
+	call := func(tm Timing) bool {
+		if _, err := tm.Interceptor()(next)(context.Background(), connect.NewRequest(&webapi.ListRulesRequest{})); err != nil {
+			t.Fatal(err)
+		}
+		return timed
+	}
+	if call(Timing{}) {
+		t.Error("a request nobody asked to time was timed")
+	}
+	var out bytes.Buffer
+	d := newDiag(&out)
+	defer d.watch.Stop()
+	if !call(Timing{Diagnostics: d}) {
+		t.Error("control: with diagnostics the request was not timed")
+	}
+}

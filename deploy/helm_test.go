@@ -56,7 +56,7 @@ type manifest struct {
 
 type podSpec struct {
 	ServiceAccountName string `yaml:"serviceAccountName"`
-	Affinity *struct {
+	Affinity           *struct {
 		PodAffinity any `yaml:"podAffinity"`
 	} `yaml:"affinity"`
 	Containers []struct {
@@ -646,5 +646,38 @@ func TestTheChartWarmsNoSeedsUnlessAsked(t *testing.T) {
 		if v, ok := argValue(flagsOf(t, mustRender(t, c.sets...), "agni"), "--warm-seeds"); !ok || v != c.want {
 			t.Errorf("with %v, --warm-seeds = %q (set %v); want %s", c.sets, v, ok, c.want)
 		}
+	}
+}
+
+// The chart's pods write no diagnostics unless asked. diagnostics.enabled writes them to standard
+// output, and diagnostics.key keys their design numbers from the Secret, so replicas' lines join
+// (agni issue 2123).
+func TestTheChartWritesDiagnosticsWhenAsked(t *testing.T) {
+	if _, ok := argValue(flagsOf(t, mustRender(t), "agni"), "--diagnostics"); ok {
+		t.Error("the chart's default writes diagnostics")
+	}
+	out := mustRender(t, "diagnostics.enabled=true", "diagnostics.interval=30s", "diagnostics.key=true")
+	flags := flagsOf(t, out, "agni")
+	for flag, want := range map[string]string{"--diagnostics": "-", "--diagnostics-interval": "30s", "--diagnostics-key-file": "/run/secrets/agni/diagnostics-key"} {
+		if v, ok := argValue(flags, flag); !ok || v != want {
+			t.Errorf("%s = %q (set %v); want %s", flag, v, ok, want)
+		}
+	}
+	mounted := false
+	for _, m := range out {
+		for _, v := range m.Spec.Template.Spec.Volumes {
+			if v.Secret == nil {
+				continue
+			}
+			for _, it := range v.Secret.Items {
+				mounted = mounted || it.Key == "diagnostics-key"
+			}
+		}
+	}
+	if !mounted {
+		t.Error("the pod mounts no diagnostics-key from the Secret")
+	}
+	if v, _ := argValue(flagsOf(t, mustRender(t, "diagnostics.enabled=true"), "agni"), "--diagnostics-key-file"); v != "" {
+		t.Errorf("without diagnostics.key, --diagnostics-key-file = %q; want none", v)
 	}
 }

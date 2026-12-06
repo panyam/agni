@@ -66,6 +66,8 @@ const (
 	ViewBoard  ViewerStep = "read the board"
 	ViewLayers ViewerStep = "pack the board's layers"
 	ViewCheck  ViewerStep = "run every rule"
+	// ViewOther is any other request a server answers for a design. Only a DesignLine has it.
+	ViewOther ViewerStep = "any other request"
 )
 
 // ProfileStep is one viewer step on a server that had not read the design before.
