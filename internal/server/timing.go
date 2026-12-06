@@ -27,16 +27,19 @@ type Timing struct {
 	Slow time.Duration
 	// Log receives each line. Nil discards them.
 	Log func(format string, args ...any)
+	// Diagnostics, when set, is handed every request once it is done, so every request is timed
+	// (agni issue 2123).
+	Diagnostics *Diagnostics
 }
 
 // Interceptor returns the timing interceptor. A request that neither asks nor could be slow-logged
-// passes straight through.
+// passes straight through, unless Diagnostics watches every request.
 func (t Timing) Interceptor() connect.UnaryInterceptorFunc {
 	return func(next connect.UnaryFunc) connect.UnaryFunc {
 		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
 			asked := req.Header().Get(TimingHeader)
 			logging := t.Slow > 0 && t.Log != nil
-			if asked == "" && !logging {
+			if asked == "" && !logging && t.Diagnostics == nil {
 				return next(ctx, req)
 			}
 			rec := timing.New()
@@ -55,6 +58,9 @@ func (t Timing) Interceptor() connect.UnaryInterceptorFunc {
 			}
 			if logging && snap.Total > t.Slow {
 				t.Log("%s", SlowLine(proc, t.Slow, snap))
+			}
+			if t.Diagnostics != nil {
+				t.Diagnostics.observe(req, resp, err, snap)
 			}
 			return resp, err
 		}

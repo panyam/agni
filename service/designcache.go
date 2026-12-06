@@ -51,11 +51,13 @@ type DesignCache struct {
 	entries map[string]*cacheEntry
 	// bud bounds the bytes the entries hold, by estimate, and nil bounds none (agni issue 1972).
 	// Several caches may share one (see ShareBudget).
-	bud      *byteBudget
-	tick     uint64
-	hits     atomic.Int64
-	misses   atomic.Int64
-	restored atomic.Int64
+	bud  *byteBudget
+	tick uint64
+	// evictions counts the entries dropped to make room, by count or by budget.
+	evictions atomic.Int64
+	hits      atomic.Int64
+	misses    atomic.Int64
+	restored  atomic.Int64
 	// layers counts, per layer, the values built by a read and those restored from the store (see
 	// Tally).
 	layers sync.Map
@@ -149,6 +151,8 @@ type byteBudget struct {
 	limit    int64
 	held     int64
 	reserved int64
+	// refusals counts the reads Admit refused because they could not fit.
+	refusals atomic.Int64
 }
 
 // over reports whether the budget's entries and reservations are past its limit.
@@ -237,6 +241,7 @@ func (c *DesignCache) Admit(need int64, what string) (func(), error) {
 	b.mu.Lock()
 	if free := b.limit - b.reserved; need > free {
 		b.mu.Unlock()
+		b.refusals.Add(1)
 		return nil, fmt.Errorf("%w: %s needs about %d MB, and this server has %d MB of its %d MB design budget free (--design-cache-bytes)",
 			ErrResourceExhausted, what, mb(need), mb(max(free, 0)), mb(b.limit))
 	}
@@ -253,6 +258,111 @@ func (c *DesignCache) Admit(need int64, what string) (func(), error) {
 			b.mu.Unlock()
 		})
 	}, nil
+}
+
+// Evictions counts the entries this cache has dropped to make room, by its count or its budget, since
+// it was made.
+func (c *DesignCache) Evictions() int64 {
+	if c == nil {
+		return 0
+	}
+	return c.evictions.Load()
+}
+
+// Refusals counts the reads refused with ErrResourceExhausted because they could not fit the budget,
+// across every cache sharing it, since it was made. With no budget nothing is refused.
+func (c *DesignCache) Refusals() int64 {
+	if b := c.budget(); b != nil {
+		return b.refusals.Load()
+	}
+	return 0
+}
+
+// KeptReads is what a cache keeps of one design, for `agni serve --diagnostics` (agni issue 2123).
+type KeptReads struct {
+	// Bytes is what the entries hold by estimate, as the budget counts them. With no budget the
+	// cache sizes nothing and it is 0.
+	Bytes int64
+	// Design and Board are the kept design and board reads, nil when the cache holds neither.
+	Design *ir.Design
+	Board  *geom.BoardGeometry
+	// DesignFiles and DesignBytes count the files the kept design read touched, less the board's.
+	// BoardFiles and BoardBytes count the board read's.
+	DesignFiles, BoardFiles int
+	DesignBytes, BoardBytes int64
+}
+
+// Kept reports what the cache keeps for reads of any of uris, or of every design when uris is nil,
+// without reading anything. A design's reads name its design URI or its board URI (see keyParts). A
+// cache with no budget has sized no entry, so Kept estimates each as the budget would.
+func (c *DesignCache) Kept(uris map[string]bool) KeptReads {
+	var k KeptReads
+	if c == nil {
+		return k
+	}
+	var design, board *formats.Touched
+	var unsized []any
+	// models counts the unsized models, and boardModels those built with the board, which the budget
+	// would size from the design and board reads (modelNeed).
+	var models, boardModels int64
+	c.mu.Lock()
+	for key, e := range c.entries {
+		layer, uri := keyParts(key)
+		if uris != nil && !uris[uri] {
+			continue
+		}
+		select {
+		case <-e.ready:
+		default:
+			continue
+		}
+		if e.err != nil {
+			continue
+		}
+		switch _, isModel := e.val.(*builtModel); {
+		case e.bytes != 0:
+			k.Bytes += e.bytes
+		case isModel:
+			models++
+			if parts := strings.Split(key, "\x00"); len(parts) > 2 && parts[2] != "" {
+				boardModels++
+			}
+		default:
+			unsized = append(unsized, e.val)
+		}
+		switch v := e.val.(type) {
+		case *ir.Design:
+			if layer == "design" && k.Design == nil {
+				k.Design, design = v, e.touched
+			}
+		case *geom.BoardGeometry:
+			if layer == "board" && k.Board == nil {
+				k.Board, board = v, e.touched
+			}
+		}
+	}
+	c.mu.Unlock()
+	for _, v := range unsized {
+		k.Bytes += heapBytes(v)
+	}
+	if models > 0 && k.Design != nil {
+		k.Bytes += models * modelHeapFactor * int64(proto.Size(k.Design))
+	}
+	if boardModels > 0 && k.Board != nil {
+		k.Bytes += boardModels * modelHeapFactor * int64(proto.Size(k.Board))
+	}
+	onBoard := board.Sizes()
+	for _, n := range onBoard {
+		k.BoardFiles++
+		k.BoardBytes += n
+	}
+	for name, n := range design.Sizes() {
+		if _, ok := onBoard[name]; !ok {
+			k.DesignFiles++
+			k.DesignBytes += n
+		}
+	}
+	return k
 }
 
 // mb is n bytes in whole megabytes, rounded up.
@@ -341,8 +451,7 @@ func (c *DesignCache) peek(ctx context.Context, key string) (any, bool) {
 	}
 	c.hits.Add(1)
 	touchedFrom(ctx).Merge(e.touched)
-	layer, _, _ := strings.Cut(key, "\x00")
-	timing.Cached(ctx, layer, "memory")
+	cached(ctx, key, "memory")
 	return e.val, true
 }
 
@@ -351,7 +460,7 @@ func (c *DesignCache) peek(ctx context.Context, key string) (any, bool) {
 func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *protoCodec, build func(context.Context) (any, error)) (any, error) {
 	layer, _, _ := strings.Cut(key, "\x00")
 	if c == nil || c.max <= 0 || key == "" {
-		timing.Cached(ctx, layer, "uncached")
+		cached(ctx, key, "uncached")
 		defer timing.Begin(ctx, "build."+layer)()
 		return build(ctx)
 	}
@@ -371,7 +480,7 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 			if e.err == nil && e.touched.Unchanged() {
 				c.hits.Add(1)
 				outer.Merge(e.touched)
-				timing.Cached(ctx, layer, "memory")
+				cached(ctx, key, "memory")
 				return e.val, nil
 			}
 			// Stale, or the build failed: drop it, unless someone already replaced it, and go again.
@@ -409,9 +518,9 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 			e.val, e.touched, e.persisted = v, t, true
 			c.restored.Add(1)
 			c.tally(layer).restored.Add(1)
-			timing.Cached(ctx, layer, "store")
+			cached(ctx, key, "store")
 		} else {
-			timing.Cached(ctx, layer, "built")
+			cached(ctx, key, "built")
 			c.tally(layer).built.Add(1)
 			endBuild := timing.Begin(ctx, "build."+layer)
 			e.val, e.err = build(withTouched(ctx, e.touched))
@@ -452,6 +561,20 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 		outer.Merge(e.touched)
 		return e.val, e.err
 	}
+}
+
+// cached records which tier answered the read of key. A key's second part is the design or board
+// URI the read was of (see cacheKey's callers), which `agni serve --diagnostics` charges it to.
+func cached(ctx context.Context, key, source string) {
+	layer, uri := keyParts(key)
+	timing.CachedURI(ctx, layer, source, uri)
+}
+
+// keyParts is a key's layer and the URI it was read for.
+func keyParts(key string) (layer, uri string) {
+	layer, rest, _ := strings.Cut(key, "\x00")
+	uri, _, _ = strings.Cut(rest, "\x00")
+	return layer, uri
 }
 
 // storeKey is key's name in the persistent tier. The name hashes the writer's version and key, so an
@@ -586,6 +709,7 @@ func (c *DesignCache) evictLocked(keep string) {
 			return
 		}
 		c.removeLocked(oldest, c.entries[oldest])
+		c.evictions.Add(1)
 	}
 }
 

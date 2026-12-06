@@ -78,6 +78,49 @@ These patterns hold across them.
   rather than 322. The seed's own reading and packing still add about 80 MiB to the open, which is
   what `--warm-seeds=false` saves.
 
+## Watch a running server
+
+Say a pod is already serving your team, and you want to know whether its limit still fits. Start
+`agni serve` with `--diagnostics`, and it appends JSON lines to a file every minute:
+
+```bash
+agni serve --diagnostics /var/log/agni/diagnostics.jsonl --diagnostics-interval 1m
+```
+
+`--diagnostics -` writes the lines to standard output. agni serve logs to standard error, so the
+output carries nothing else, and `kubectl logs` collects it. The Helm chart does this when you set
+`diagnostics.enabled: true`. Every field is a number or a word from a fixed list, as in the profile,
+so a file of lines can go into a ticket outside your network.
+
+Each interval writes one line with `"kind": "interval"` for the whole server:
+
+- `live_bytes` is the heap after a collection, idle server included, and `idle_live_bytes` is the
+  same reading taken as the server started.
+- `peak_bytes` is the most memory the Go runtime held from the OS at any sample in the interval.
+- `cache_held_bytes` is what the kept reads hold by estimate, against `cache_budget_bytes`
+  (`--design-cache-bytes`). `evictions` and `refusals` count the reads dropped to make room and the
+  reads refused because they could not fit.
+
+It also writes one line with `"kind": "design"` for each design a request touched in the interval:
+
+- `design` is a number. agni hashes where the design lives with a key and keeps 48 bits. Give every
+  replica the same key with `--diagnostics-key-file`, and each replica numbers a design alike, so
+  you can join their lines. Without the key, nobody can tell which design a number stands for. With
+  no key file, each process draws its own key.
+- `first_read` marks the interval in which this server first read the design.
+- `inputs`, `pins`, `parts`, `nets` and `board` give the design's shape, as in the profile.
+- `held_bytes` is what the server keeps of the design, the bytes the cache's budget counts.
+- `viewers` counts the snapshots that asked for the design. Each viewer has its own snapshot.
+- `steps` gives, for each viewer step, how many requests ran, how many failed, their total and
+  slowest time, and how many cached reads were built, restored or kept.
+
+A design line has no heap figure of its own. A server answers several requests at once, so a heap
+change during one request counts its neighbours' allocations too. `held_bytes` is the design's
+share, and `agni trial --profile` measures the heap step by step on a quiet server.
+
+`make exercise-multi-replica` checks the two against each other. On each sample board, the live
+heap a running server reports above idle comes within 9% of the profile's figure for one viewer.
+
 ## Choose a pod's memory
 
 Start from the largest board the pod will serve. Profile it with `--viewers` set to how many people

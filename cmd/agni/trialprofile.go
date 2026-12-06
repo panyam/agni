@@ -9,9 +9,7 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"runtime"
 	"runtime/debug"
-	"runtime/metrics"
 	"sync"
 	"time"
 
@@ -21,6 +19,7 @@ import (
 
 	"github.com/panyam/agni/feedback"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/internal/memwatch"
 	"github.com/panyam/agni/internal/server"
 	"github.com/panyam/agni/mountset"
 )
@@ -56,15 +55,15 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 		return nil, fmt.Errorf("%s resolved to mount %q, which this run has no root for", arg, u.Mount)
 	}
 	def := &webapi.Snapshot{Uri: src.NetlistURI}
-	mem := watchMemory()
-	defer mem.stop()
+	mem := memwatch.Start()
+	defer mem.Stop()
 	p := &feedback.Profile{SeedsOff: o.noWarmSeeds}
 
 	srv, err := startProfileServer(m, o.noWarmSeeds)
 	if err != nil {
 		return nil, err
 	}
-	p.IdleLive, p.IdlePeak = liveHeap(), mem.reset()
+	p.IdleLive, p.IdlePeak = memwatch.Live(), mem.Reset()
 	idle := p.IdleLive
 	v := &profileViewer{srv: srv, def: def, id: "profile-1"}
 	v.walk(ctx, func(step feedback.ViewerStep, c stepCost, err error) {
@@ -75,7 +74,7 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 		case err != nil:
 			s.Status, s.Error = feedback.StatusFailed, profileErrorKind(err)
 		}
-		s.Live, s.Peak = liveHeap()-idle, mem.reset()
+		s.Live, s.Peak = memwatch.Live()-idle, mem.Reset()
 		p.Steps = append(p.Steps, s)
 	})
 	if files, err := srv.designFiles(ctx, def.GetUri()); err == nil {
@@ -102,8 +101,8 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 		if err != nil {
 			return nil, err
 		}
-		idle := liveHeap()
-		mem.reset()
+		idle := memwatch.Live()
+		mem.Reset()
 		p.Viewers = append(p.Viewers, viewersAtOnce(ctx, cold, def, feedback.Cold, viewers, idle, mem))
 		cold.stop()
 	}
@@ -118,11 +117,7 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 	}
 	if src.BoardURI != "" {
 		if b, err := loader.BoardGeometry(localOf(src.BoardURI)); err == nil && b != nil {
-			c := CountBoard(b)
-			p.Board = &feedback.BoardShape{Layers: c.Layers, Parts: c.Parts, Nets: c.Nets, Tracks: c.Tracks, Vias: c.Vias, Zones: c.Zones}
-			for _, pl := range b.GetPlacements() {
-				p.Board.Pads += len(pl.GetPads())
-			}
+			p.Board = boardShape(b)
 		}
 	}
 	return p, nil
@@ -130,7 +125,7 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 
 // viewersAtOnce has n viewers open the design at the same moment, each under its own snapshot, and
 // measures the run.
-func viewersAtOnce(ctx context.Context, srv *profileServer, def *webapi.Snapshot, warmth feedback.Warmth, n int, idle int64, mem *memoryWatch) feedback.ViewerRun {
+func viewersAtOnce(ctx context.Context, srv *profileServer, def *webapi.Snapshot, warmth feedback.Warmth, n int, idle int64, mem *memwatch.Watch) feedback.ViewerRun {
 	run := feedback.ViewerRun{Warmth: warmth, Viewers: n}
 	start := time.Now()
 	var wg sync.WaitGroup
@@ -153,7 +148,7 @@ func viewersAtOnce(ctx context.Context, srv *profileServer, def *webapi.Snapshot
 	}
 	wg.Wait()
 	run.Duration = time.Since(start)
-	run.Live, run.Peak = liveHeap()-idle, mem.reset()
+	run.Live, run.Peak = memwatch.Live()-idle, mem.Reset()
 	return run
 }
 
@@ -169,6 +164,14 @@ type profileServer struct {
 // startProfileServer starts the server `agni serve` runs, serving m alone, with serve's own cache
 // defaults, and returns once it answers.
 func startProfileServer(m mounts.Mount, noWarmSeeds bool) (*profileServer, error) {
+	return startServing(m, viewerOpts{noWarmSeeds: noWarmSeeds})
+}
+
+// startServing is startProfileServer with more of serve's options, such as --diagnostics in a test.
+// It serves the API alone, m alone, with serve's cache defaults.
+func startServing(m mounts.Mount, o viewerOpts) (*profileServer, error) {
+	noWarmSeeds := o.noWarmSeeds
+	o.apiOnly, o.extraMounts, o.designCache, o.designBytes = true, []mounts.Mount{m}, defaultDesignCache, designCacheBytes(-1)
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return nil, err
@@ -178,7 +181,8 @@ func startProfileServer(m mounts.Mount, noWarmSeeds bool) (*profileServer, error
 	cmd.SetErr(io.Discard)
 	done := make(chan error, 1)
 	go func() {
-		done <- runViewer(cmd, viewerOpts{apiOnly: true, noWarmSeeds: noWarmSeeds, listener: ln, extraMounts: []mounts.Mount{m}, designCache: defaultDesignCache, designBytes: designCacheBytes(-1)})
+		o.listener = ln
+		done <- runViewer(cmd, o)
 	}()
 	s := &profileServer{url: "http://" + ln.Addr().String(), noWarmSeeds: noWarmSeeds}
 	var once sync.Once
@@ -404,71 +408,4 @@ func profileErrorKind(err error) feedback.ErrorKind {
 		return feedback.ErrorTimeout
 	}
 	return feedback.ErrorInternal
-}
-
-// liveHeap collects garbage and returns the heap left, what the process keeps between requests.
-func liveHeap() int64 {
-	runtime.GC()
-	s := []metrics.Sample{{Name: "/gc/heap/live:bytes"}}
-	metrics.Read(s)
-	return int64(s[0].Value.Uint64()) // #nosec G115 -- a byte count of this process's heap, far below 2^63
-}
-
-// memoryWatch samples the memory the runtime holds from the OS every 10 ms, and keeps the most it
-// saw since the last reset. That is the process's resident size as the runtime knows it, which a
-// pod's memory limit is measured against.
-type memoryWatch struct {
-	mu   sync.Mutex
-	peak int64
-	done chan struct{}
-	wg   sync.WaitGroup
-}
-
-func watchMemory() *memoryWatch {
-	w := &memoryWatch{done: make(chan struct{})}
-	w.peak = heldFromOS()
-	w.wg.Add(1)
-	go func() {
-		defer w.wg.Done()
-		t := time.NewTicker(10 * time.Millisecond)
-		defer t.Stop()
-		for {
-			select {
-			case <-w.done:
-				return
-			case <-t.C:
-				w.sample()
-			}
-		}
-	}()
-	return w
-}
-
-func (w *memoryWatch) sample() {
-	n := heldFromOS()
-	w.mu.Lock()
-	w.peak = max(w.peak, n)
-	w.mu.Unlock()
-}
-
-// reset returns the most memory held since the last reset, and starts again from what is held now.
-func (w *memoryWatch) reset() int64 {
-	w.sample()
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	p := w.peak
-	w.peak = heldFromOS()
-	return p
-}
-
-func (w *memoryWatch) stop() {
-	close(w.done)
-	w.wg.Wait()
-}
-
-// heldFromOS is the memory the runtime has mapped, less what it has returned to the OS.
-func heldFromOS() int64 {
-	s := []metrics.Sample{{Name: "/memory/classes/total:bytes"}, {Name: "/memory/classes/heap/released:bytes"}}
-	metrics.Read(s)
-	return int64(s[0].Value.Uint64()) - int64(s[1].Value.Uint64()) // #nosec G115 -- byte counts of this process's memory, far below 2^63
 }

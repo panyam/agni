@@ -9,11 +9,27 @@ import (
 // Every string it can hold is one of this package's vocabularies, so no design's text can get in
 // however the profile is filled.
 func TestAProfileHoldsNoFreeText(t *testing.T) {
+	// The walk must reach the profile's fields, or a guard that saw nothing would pass.
+	holdsNoFreeText(t, reflect.TypeFor[Profile](), 25)
+}
+
+// TestADiagnosticsLineHoldsNoFreeText holds the lines `agni serve --diagnostics` writes to the same
+// guarantee (agni issue 2123).
+func TestADiagnosticsLineHoldsNoFreeText(t *testing.T) {
+	holdsNoFreeText(t, reflect.TypeFor[IntervalLine](), 12)
+	holdsNoFreeText(t, reflect.TypeFor[DesignLine](), 25)
+}
+
+// holdsNoFreeText walks root's fields and fails on any string outside this package's vocabularies,
+// and when it reaches fewer than min fields.
+func holdsNoFreeText(t *testing.T, root reflect.Type, min int) {
+	t.Helper()
 	vocab := map[reflect.Type]bool{
 		reflect.TypeFor[Status]():     true,
 		reflect.TypeFor[ErrorKind]():  true,
 		reflect.TypeFor[ViewerStep](): true,
 		reflect.TypeFor[Warmth]():     true,
+		reflect.TypeFor[DiagKind]():   true,
 	}
 	seen := map[reflect.Type]bool{}
 	fields := 0
@@ -43,9 +59,8 @@ func TestAProfileHoldsNoFreeText(t *testing.T) {
 			t.Errorf("%s is an interface, which can hold any text", path)
 		}
 	}
-	walk("Profile", reflect.TypeFor[Profile]())
-	// The walk must reach the profile's fields, or a guard that saw nothing would pass.
-	if fields < 25 {
-		t.Fatalf("walked %d fields, too few to have reached the whole profile", fields)
+	walk(root.Name(), root)
+	if fields < min {
+		t.Fatalf("walked %d fields of %s, too few to have reached all of it", fields, root.Name())
 	}
 }

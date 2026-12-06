@@ -124,6 +124,16 @@ serve: {}
 # seed only when a browser-engine page asks for one. true warms them as agni serve does on its own.
 warmSeeds: false
 
+# agni serve --diagnostics (agni issue 2123). enabled writes a JSON line to the pod's standard output
+# every interval: one for the pod's memory and design cache, and one for each design a request
+# touched. Every field is a number or a word from a fixed list, so the lines name no design. "Sizing
+# a server" in the guide reads them. key: true numbers each design from secretName's diagnostics-key,
+# so every replica numbers a design alike and their lines join. Without it each pod draws its own.
+diagnostics:
+  enabled: false
+  interval: 1m
+  key: false
+
 # Where designs, packs, people's sealed tokens and accounts live. Empty keeps them on the
 # PersistentVolumeClaim below, at file:///var/lib/agni/meta. postgres://agni@db/agni keeps them in
 # your database, with the password in PGPASSWORD, set through env from a Secret.

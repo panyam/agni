@@ -85,6 +85,8 @@ func serveCmd() *cobra.Command {
 	var queryBudget, queryBudgetWarn int64
 	var slowRequest time.Duration
 	var pprofAddr string
+	var diagPath, diagKeyFile string
+	var diagEvery time.Duration
 	warmSeedsFlag := true
 	var engine string
 	var wasmMaxBytes int64
@@ -251,6 +253,10 @@ func serveCmd() *cobra.Command {
 					return err
 				}
 			}
+			diag, err := diagnosticsOpts(diagPath, diagEvery, diagKeyFile)
+			if err != nil {
+				return err
+			}
 			if mountMaxBytes < 0 || mountMaxFiles < 0 {
 				return fmt.Errorf("--mount-max-bytes and --mount-max-files take 0 or more, got %d and %d", mountMaxBytes, mountMaxFiles)
 			}
@@ -276,6 +282,7 @@ func serveCmd() *cobra.Command {
 				budget:         server.Budget{Enforce: queryBudget, Warn: queryBudgetWarn},
 				slowRequest:    slowRequest,
 				pprof:          pprofAddr,
+				diagnostics:    diag,
 				noWarmSeeds:    !warmSeedsFlag,
 				engine:         engine,
 				wasmMaxBytes:   wasmMaxBytes,
@@ -313,6 +320,9 @@ func serveCmd() *cobra.Command {
 	c.Flags().Int64Var(&designCacheBytesFlag, "design-cache-bytes", -1, "how many bytes the kept reads may hold, by estimate. Past it the least recently used go first, and a read that cannot fit is refused with resource_exhausted rather than run. The default, -1, is half of GOMEMLIMIT, or of the container's cgroup memory limit, and bounds nothing when neither is set. 0 bounds nothing")
 	c.Flags().Int64Var(&queryBudgetWarn, "query-budget-warn", defaultQueryBudgetWarn, "log each query whose work passes this, with a suggested --query-budget; 0 logs nothing")
 	c.Flags().BoolVar(&warmSeedsFlag, "warm-seeds", true, "build a design's browser-engine seed in the background whenever a request names the design, so a page analysing it in the browser finds the seed built (agni issues 1572, 2122). Building one parses the board a second time, which on a large board about doubles the first open's peak memory. false builds a seed only when a browser-engine page asks for it, as a server whose viewers use the server engine wants")
+	c.Flags().StringVar(&diagPath, "diagnostics", "", "append a JSON line to this file at every --diagnostics-interval: one for the server's memory and design cache, and one for each design a request touched, with its shape, what the server keeps of it and what its requests cost (agni issue 2123). Every field is a number or a word from a fixed list, so the file names no design and can be sent on. - writes to standard output. Empty writes none")
+	c.Flags().DurationVar(&diagEvery, "diagnostics-interval", time.Minute, "how often --diagnostics writes its lines")
+	c.Flags().StringVar(&diagKeyFile, "diagnostics-key-file", "", "a file whose bytes key the number --diagnostics gives each design. Replicas given one key number a design alike, so their lines join; nobody without the key can tell which design a number is. Empty draws a key for this process alone")
 	c.Flags().StringVar(&pprofAddr, "pprof", "", "serve Go's runtime profiles at /debug/pprof/ on this loopback address, such as localhost:6060, on a listener of its own (agni issue 1966). go tool pprof http://localhost:6060/debug/pprof/heap shows where a live server's memory goes. A profile names the designs the server holds and the endpoint asks nobody who they are, so an address off loopback is refused; reach it on a pod with kubectl port-forward. Empty serves none")
 	c.Flags().DurationVar(&slowRequest, "slow-request", 0, "log each request that takes longer than this (e.g. 2s), with the stage that took the most, which cache tier answered each read, its slowest rules, and its query plan when evaluating was the slowest stage; 0 logs nothing. A client can ask for any request's breakdown with an Agni-Timing header")
 	c.Flags().StringArrayVar(&nativeTools, "enable-native", nil, "allow a native golden renderer by tool name, e.g. kicad-cli (repeatable; off by default)")
@@ -428,6 +438,8 @@ type viewerOpts struct {
 	// requireViewer refuses to start without the viewer's assets, for `open`, which exists to show a
 	// page. `serve` leaves it false and may run the API alone (resolveServeAssets).
 	requireViewer bool
+	// diagnostics is --diagnostics and its interval and key, nil for none (agni issue 2123).
+	diagnostics *diagnosticsConfig
 	// noWarmSeeds leaves a design's seed unbuilt until a browser-engine page asks for it (--warm-seeds
 	// false, agni issue 2122).
 	noWarmSeeds bool
@@ -751,6 +763,10 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}, o.answersVersion)
 	}
 	loader := service.NewCachingLoader(&osLoader{mounts: table, loader: newLoader(), guard: guard}, cache).WithGuard(guard)
+	diag, err := o.diagnostics.start(life, spawn, cache, cmd.OutOrStdout())
+	if err != nil {
+		return err
+	}
 	// Tier-1 fallback, as in resolveWebDir. The flag wins OUTRIGHT. If an operator names renderers
 	// with it, those are the whole set, and agni.yaml cannot widen it.
 	if len(nativeTools) == 0 {
@@ -953,7 +969,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		Diff:       service.NewDiffService(loader, projectResolver),
 		Query:      service.NewQueryService(loader, specs, projectResolver),
 		Review:     reviewSvc,
-		Timing:     server.Timing{Slow: o.slowRequest, Log: budget.Log},
+		Timing:     server.Timing{Slow: o.slowRequest, Log: budget.Log, Diagnostics: diag},
 		Hooks:      seedHooks(seedCache, !o.noWarmSeeds),
 		// The listener speaks gRPC beside Connect (newHTTPServer, agni issue 1626).
 		Info: &service.ServerInfoService{Version: version.Version(), Features: features, Projects: projectResolver, Brand: o.brand.name},

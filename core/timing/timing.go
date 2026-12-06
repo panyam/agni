@@ -56,9 +56,14 @@ type Stage struct {
 
 // Lookup is which tier answered one cached read: "memory" (kept in this process), "store" (the
 // persistent tier, such as the browser's), "built" (read and built now) or "uncached" (no cache).
+//
+// URI is the design or board the read was of, for `agni serve --diagnostics` to charge the request to
+// (agni issue 2123). It never leaves the process: the Agni-Timing header and the slow-request log
+// carry the layer and the source alone. A read that names no design leaves it empty.
 type Lookup struct {
 	Layer  string
 	Source string
+	URI    string
 }
 
 // RuleTime is how long one rule's evaluation took, and, when the Recorder asked for Memory, how many
@@ -111,10 +116,13 @@ func Begin(ctx context.Context, name string) func() {
 }
 
 // Cached records which tier answered a read of layer.
-func Cached(ctx context.Context, layer, source string) {
+func Cached(ctx context.Context, layer, source string) { CachedURI(ctx, layer, source, "") }
+
+// CachedURI records which tier answered a read of layer for the design or board at uri.
+func CachedURI(ctx context.Context, layer, source, uri string) {
 	if r := From(ctx); r != nil {
 		r.mu.Lock()
-		r.lookups = append(r.lookups, Lookup{Layer: layer, Source: source})
+		r.lookups = append(r.lookups, Lookup{Layer: layer, Source: source, URI: uri})
 		r.mu.Unlock()
 	}
 }

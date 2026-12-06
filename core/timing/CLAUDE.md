@@ -8,6 +8,7 @@ This file covers how agni measures a slow request, a browser draw and a browser 
 - `--timing` on `check`, `query`, `trace` and `review` prints each stage, the cache tier that answered each read, and the slowest rules.
 - `query --explain` prints the plan.
 - `agni serve --slow-request 2s` logs the same breakdown per request.
+- **`agni serve --diagnostics` charges every request to its design** (agni 2123). A lookup carries the URI its cache key names, for that alone. The header and the slow-request log drop it, since it names the design.
 - An `Agni-Timing: 1` header returns the breakdown from the server or the browser engine. The viewer's `?timing` and the exercise's `--timing` send it.
 - **A stage is recorded with `timing.Begin(ctx, "name")()`.** It is a no-op when nobody asked.
 - The record travels in headers, so no answer changes from run to run.
