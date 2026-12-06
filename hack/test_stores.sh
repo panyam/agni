@@ -59,11 +59,38 @@ if [ -z "${AZURITE_BLOB_URL:-}" ]; then
   export AZURITE_BLOB_URL="http://127.0.0.1:$port/{account}"
 fi
 
+# Each backend runs the packages through go_test.sh, so cmd/agni is sharded as `make test` shards it
+# (agni issue 2054). Every test gets a schema or namespace of its own (recordstest.scope), so the
+# shards and the backends can share one database and one emulator. TEST_STORE_JOBS is how many
+# backends run at once. It defaults to all of them on 12 cores or more, and one at a time below that,
+# where the shards already fill the cores.
+cores=$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)
+jobs=${TEST_STORE_JOBS:-$([ "$cores" -ge 12 ] && echo "${#backends[@]}" || echo 1)}
+here=$(cd "$(dirname "$0")" && pwd)
+out=$(mktemp -d)
+trap 'rm -rf "$out"; cleanup' EXIT
+
+run() {
+  local st=0
+  AGNI_TEST_RECORDS=$1 GO_TEST_PKGS="${pkgs[*]}" GO="$go" "$here/go_test.sh" -count=1 || st=1
+  # agnids reads the same store, from the datasheet module.
+  (cd "$here/../datasheet" && AGNI_TEST_RECORDS=$1 "$go" test -count=1 ./cmd/agnids/...) || st=1
+  return $st
+}
+
 fail=0
+pids=()
+for b in "${backends[@]}"; do
+  if [ "${#pids[@]}" -ge "$jobs" ]; then
+    wait "${pids[0]}" || fail=1
+    pids=("${pids[@]:1}")
+  fi
+  run "$b" >"$out/$b" 2>&1 &
+  pids+=($!)
+done
+for p in "${pids[@]}"; do wait "$p" || fail=1; done
 for b in "${backends[@]}"; do
   echo "== store tests on $b"
-  AGNI_TEST_RECORDS=$b "$go" test -count=1 "${pkgs[@]}" || fail=1
-  # agnids reads the same store, from the datasheet module.
-  (cd datasheet && AGNI_TEST_RECORDS=$b "$go" test -count=1 ./cmd/agnids/...) || fail=1
+  cat "$out/$b"
 done
 exit $fail

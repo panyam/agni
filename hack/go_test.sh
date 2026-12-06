@@ -9,6 +9,10 @@
 #   hack/go_test.sh --weigh < go-test.json print the weights file from `go test -json` output
 #   hack/go_test.sh --shards-for N         print the default shard count for N cores
 #
+# GO_TEST_PKGS names the packages to test, ./... when unset. hack/test_stores.sh sets it to the store
+# packages, so a backend's cmd/agni run is sharded too (agni issue 2054). cmd/agni shards only when the
+# list holds it.
+#
 # hack/cmd_agni_test_weights.txt names the slow tests and their seconds, so the packing spreads them.
 # A test missing from it counts as 0.05 s. A stale file only unbalances the shards, and
 # `make test-weights` rewrites it. TEST_SHARDS defaults to one process per 4 cores, from 1 to 4, and
@@ -72,12 +76,15 @@ case "${1:-}" in
 esac
 
 shards=${TEST_SHARDS:-$(shards_for "$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)")}
-if [ "$shards" -le 1 ]; then
-	exec $GO test "$@" ./...
-fi
-
+pkgs=${GO_TEST_PKGS:-./...}
 cmdpkg=$($GO list ./cmd/agni) || exit 1
-others=$($GO list ./... | grep -vxF "$cmdpkg") || exit 1
+# shellcheck disable=SC2086 # $pkgs is a list of package patterns
+listed=$($GO list $pkgs) || exit 1
+if [ "$shards" -le 1 ] || ! grep -qxF "$cmdpkg" <<<"$listed"; then
+	# shellcheck disable=SC2086
+	exec $GO test "$@" $pkgs
+fi
+others=$(printf '%s\n' "$listed" | grep -vxF "$cmdpkg")
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 
@@ -93,9 +100,11 @@ if [ "$(wc -l <"$out/plan")" -eq 0 ]; then
 fi
 
 pids=()
-# shellcheck disable=SC2086 # $others is a list of package paths
-$GO test "$@" $others >"$out/others" 2>&1 &
-pids+=($!)
+if [ -n "$others" ]; then
+	# shellcheck disable=SC2086 # $others is a list of package paths
+	$GO test "$@" $others >"$out/others" 2>&1 &
+	pids+=($!)
+fi
 for ((s = 0; s < shards; s++)); do
 	re=$(awk -F'\t' -v s="$s" '$1 == s { printf "%s%s", (n++ ? "|" : ""), $2 }' "$out/plan")
 	[ -n "$re" ] || continue
@@ -107,7 +116,7 @@ status=0
 for p in "${pids[@]}"; do
 	wait "$p" || status=1
 done
-cat "$out/others"
+if [ -f "$out/others" ]; then cat "$out/others"; fi
 for ((s = 0; s < shards; s++)); do
 	[ -f "$out/shard$s" ] || continue
 	echo "# ./cmd/agni shard $((s + 1)) of $shards"

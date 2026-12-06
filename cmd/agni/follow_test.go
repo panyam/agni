@@ -223,16 +223,16 @@ func TestReplicasSharingAStorePollOnce(t *testing.T) {
 	for range 2 {
 		serveViewer(t, viewerOpts{
 			store: testStore(t, filepath.Join(dir, "store")), uploadsDir: filepath.Join(dir, "uploads"),
-			poll: 20 * time.Millisecond, follow: func(fl *follower) { fs = append(fs, fl) },
+			poll: 100 * time.Millisecond, follow: func(fl *follower) { fs = append(fs, fl) },
 		})
 	}
 	if len(fs) != 2 {
 		t.Fatalf("%d servers started a follower, want 2", len(fs))
 	}
-	time.Sleep(400 * time.Millisecond)
+	time.Sleep(time.Second)
 	a, b := fs[0].polled.Load(), fs[1].polled.Load()
 	if a+b < 5 {
-		t.Fatalf("the replicas ran %d and %d passes in 400 ms at one every 20 ms; want one of them polling", a, b)
+		t.Fatalf("the replicas ran %d and %d passes in 1 s at one every 100 ms; want one of them polling", a, b)
 	}
 	if a > 0 && b > 0 {
 		t.Errorf("both replicas polled, %d and %d passes; want one of them", a, b)

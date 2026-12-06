@@ -329,7 +329,8 @@ go-test-check:
 # The store tests again on each backend --store takes besides a folder: sqlite, postgres and
 # Datastore (agni issue 1733). recordstest.BackendEnv picks the backend. The script starts postgres
 # and the Datastore emulator in Docker unless AGNI_TEST_POSTGRES or DATASTORE_EMULATOR_HOST names one.
-# BACKENDS="postgres" runs one.
+# BACKENDS="postgres" runs one. Each backend shards cmd/agni as `make test` does, and on 12 cores or
+# more the backends run at once. TEST_STORE_JOBS=1 runs them one at a time (agni issue 2054).
 BACKENDS ?=
 test-stores:
 	GO=$(GO) ./hack/test_stores.sh $(BACKENDS)
