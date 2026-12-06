@@ -119,9 +119,10 @@ bootstrap: {}
 serve: {}
 
 # Whether agni builds a design's browser-engine seed in the background for every design a request
-# names (agni issue 2122). Building one parses the board a second time, which on a large board about
-# doubles the first open's peak memory. The chart's viewers read on the server engine, so it builds a
-# seed only when a browser-engine page asks for one. true warms them as agni serve does on its own.
+# names (agni issue 2122). A seed borrows the board the server parsed, but reading the design and
+# packing the board's layers for it added about 90 MiB to Jetson's first open, 1.37 times its peak
+# without (agni issue 2129). The chart's viewers read on the server engine, so it builds a seed only
+# when a browser-engine page asks for one. true warms them as agni serve does on its own.
 warmSeeds: false
 
 # agni serve --diagnostics (agni issue 2123). enabled writes a JSON line to the pod's standard output

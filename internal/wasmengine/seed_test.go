@@ -115,3 +115,32 @@ func TestAnEngineWithNoVersionBuildsNoSeed(t *testing.T) {
 		t.Errorf("an unversioned build seeded %d bytes", len(seed))
 	}
 }
+
+// A seed holds what a first visit restores, and a check model is never persisted, so building one for
+// a seed was work thrown away: about 40 MiB of Jetson's seed (agni issue 2129). The engine that built
+// the gateway's seed builds the model when a check later asks for it.
+func TestASeedBuildsNoCheckModel(t *testing.T) {
+	var files []SeedFile
+	for p, b := range gatewayAlone(t) {
+		files = append(files, SeedFile{Path: p, Bytes: b})
+	}
+	eng, store, err := seedEngine("m", files, "v1", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := seedReads(context.Background(), eng, "mount://m"); err != nil {
+		t.Fatal(err)
+	}
+	if len(store.entries) == 0 {
+		t.Fatal("the seed's reads persisted nothing")
+	}
+	srv := serving(t, eng)
+	_, rt := timed(t, webapiconnect.NewSnapshotServiceClient(srv.Client(), srv.URL).Ingest, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://m"}, ReadBoard: true})
+	got := sources(rt, "model")
+	if got["memory"] != 0 || got["built"] != 1 {
+		t.Errorf("after the seed, the model came from %v; want it built once, since the seed built none", got)
+	}
+	if got := sources(rt, "board"); got["memory"] == 0 || got["built"] != 0 {
+		t.Errorf("after the seed, the board came from %v; want the seed's read kept in memory", got)
+	}
+}
