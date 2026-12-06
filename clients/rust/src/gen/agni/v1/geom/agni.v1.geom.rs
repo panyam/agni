@@ -483,6 +483,30 @@ pub mod wire_geometry {
         }
     }
 }
+/// WireNets maps each drawn wire to the net it carries, for a format whose wires take their nets
+/// from a net solve (agni issue 2136). The KiCad design read solves the nets and keeps this map in
+/// an ir.Design fidelity fragment (format "kicad-sch", note "wire_nets"). The geometry read takes it
+/// from there and skips solving the design's nets a second time. It sits in the fidelity layer
+/// because only one format fills it (CONSTRAINTS C9).
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct WireNets {
+    #[prost(message, repeated, tag="1")]
+    pub wires: ::prost::alloc::vec::Vec<WireNet>,
+}
+/// WireNet is one wire's net. sheet is the sheet instance id, as SheetGeometry.id names it, so a
+/// reused sub-sheet's wires stay apart. wire is the wire's own id in the file. net and net_id are
+/// WireGeometry's fields of the same names.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WireNet {
+    #[prost(string, tag="1")]
+    pub sheet: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub wire: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub net: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub net_id: ::prost::alloc::string::String,
+}
 /// Label is free text placed on a sheet (annotations, net labels, notes).
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Label {

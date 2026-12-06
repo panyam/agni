@@ -18,6 +18,8 @@ service:AttachBoardProject
 cmd/agni:BoardProject
 fshost:BoardProject
 service:parse
+service:keptParse
+service:withWiresFrom
 cmd/agni:readDesign
 cmd/agni:readDesignWithConfig
 service:designIR

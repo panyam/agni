@@ -39,7 +39,9 @@ The solve also returns a **wire-to-net-name map** keyed by wire id. The solve na
 
 KiCad wires carry no inline net name. xschem `lab=` and gEDA differ, since they fill the wire's net from its own label and pass empty ids here. Only identified wires populate the map, and a wire on drawing-noise is omitted.
 
-In a hierarchy, the geometry reader runs the *combined* solve once rather than a per-sheet solve, so the names are byte-identical to the {{ explainable "netlist" }} read's (same `N$` numbering, same `/sheet/LOCAL` qualification). A reused sub-sheet's wires share uuids across its instances, so the geometry pass namespaces each wire id by its instance (the sheet path) before the solve. Otherwise two instances of the same sub-sheet would collapse onto one name.
+In a hierarchy, the geometry reader names wires from the *combined* solve rather than a per-sheet solve, so the names are byte-identical to the {{ explainable "netlist" }} read's (same `N$` numbering, same `/sheet/LOCAL` qualification). A reused sub-sheet's wires share uuids across its instances, so each wire's key in the map is its instance's sheet id and its uuid, `Wire.Key`. Otherwise two instances of the same sub-sheet would collapse onto one name. `Wire.Id` stays the bare uuid, which a dangling endpoint's provenance cites.
+
+The design read runs that combined solve already, so it keeps the map for the geometry read (agni issue 2136). The map goes in an `ir.Design` fidelity fragment, `{format: "kicad-sch", note: "wire_nets"}`, holding a `geom.WireNets`. It sits in the fidelity layer because only KiCad fills it (CONSTRAINTS C9). The cached geometry read takes the design's kept parse when the cache already holds one (`CachingLoader.keptParse`), and the geometry read then solves nothing. Without a kept parse it solves the nets itself, as a CLI `render` does. `formats.DeriveDesign` drops the fragment, so a design that analyses read, or that goes out on the wire, never carries it. EDIF and OrCAD drawings name each wire's net in the file, and xschem and gEDA take it from the wire's own label, so none of them keeps a map.
 
 </details>
 

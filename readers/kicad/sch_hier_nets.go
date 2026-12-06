@@ -67,7 +67,7 @@ func ReadSchematicHierarchyNetsWithSymbols(rootName string, rootContent []byte, 
 	unresolvedSyms := w.libs.resolveExternal(d.Components, w.syms, rootName)
 	d.Libraries = w.libs.libraries()
 
-	built, dangles, _, pointNets := netgraph.BuildWithPoints(w.in.wires, w.in.anchors, w.in.pins, w.in.terminals, kicadNaming)
+	built, dangles, wireNets, pointNets := netgraph.BuildWithPoints(w.in.wires, w.in.anchors, w.in.pins, w.in.terminals, kicadNaming)
 	lone := netgraph.UnionSorted(netgraph.LoneNets(w.in.wires, w.in.anchors, w.in.pins, w.in.terminals, pointNets),
 		netgraph.StrandedJunctionNets(w.in.wires, w.in.anchors, w.in.pins, w.in.terminals, pointNets, w.in.lostBoxes))
 	kept := built[:0]
@@ -98,6 +98,11 @@ func ReadSchematicHierarchyNetsWithSymbols(rootName string, rootContent []byte, 
 		UnannotatedComponents: refdes.Unannotated(d.Components),
 	}
 	markPinNamedLossNets(d)
+	// The geometry read names each wire by this solve's map, so the design keeps it for that read
+	// rather than have it solve again (agni issue 2136).
+	if f := wireNetsFragment(wireNets, rootName); f != nil {
+		d.Fidelity = append(d.Fidelity, f)
+	}
 	return d, w.complete, nil
 }
 
@@ -616,7 +621,7 @@ func (w *hierNetWalker) walk(content []byte, src, id, instPath string, ancestors
 
 	k := int64(len(w.srcs))
 	w.srcs = append(w.srcs, src)
-	sc := sheetScope{offset: netgraph.Point{X: k * instStep}, instPath: instPath, src: src, syms: w.syms, promoted: promoted}
+	sc := sheetScope{offset: netgraph.Point{X: k * instStep}, instPath: instPath, src: src, syms: w.syms, wirePfx: id, promoted: promoted}
 	if id != "/" {
 		sc.prefix = id
 		name = unescapeName(path.Base(id))

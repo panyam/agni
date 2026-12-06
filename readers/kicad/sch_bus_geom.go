@@ -74,8 +74,9 @@ func drawnBuses(root *node, aliases map[string][]string, src string) []*geom.Wir
 			cuts = append(cuts, gp(p))
 		}
 	}
+	cutSet := pointSet(cuts)
 	adj := map[netgraph.Point][]netgraph.Point{}
-	for _, w := range splitWiresAt(segs, cuts) {
+	for _, w := range splitWiresAtSet(segs, cutSet) {
 		adj[w.A] = append(adj[w.A], w.B)
 		adj[w.B] = append(adj[w.B], w.A)
 	}
@@ -92,7 +93,7 @@ func drawnBuses(root *node, aliases map[string][]string, src string) []*geom.Wir
 		// Each segment of the polyline, split at the cuts on it, and the name of each piece.
 		var pieces [][2]netgraph.Point
 		for i := 0; i+1 < len(t.pts); i++ {
-			for _, w := range splitWiresAt([]netgraph.Wire{{A: gp(t.pts[i]), B: gp(t.pts[i+1])}}, cuts) {
+			for _, w := range splitWiresAtSet([]netgraph.Wire{{A: gp(t.pts[i]), B: gp(t.pts[i+1])}}, cutSet) {
 				pieces = append(pieces, [2]netgraph.Point{w.A, w.B})
 			}
 		}

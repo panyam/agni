@@ -117,8 +117,7 @@ func (sc sheetScope) at(p netgraph.Point) netgraph.Point {
 
 // wireID namespaces a wire uuid to this sheet instance for the wire->net map, because a reused
 // sub-sheet's wires share uuids across instances and the bare uuid would collapse them (WS1-022).
-// An empty uuid is returned empty. Callers that do not build the map (the netlist walk) leave wirePfx
-// empty and get the bare uuid.
+// An empty uuid is returned empty. A single-sheet read leaves wirePfx empty and gets the bare uuid.
 func (sc sheetScope) wireID(uuid string) string {
 	if uuid == "" || sc.wirePfx == "" {
 		return uuid
@@ -214,12 +213,14 @@ func collectSheetNets(root *node, sc sheetScope, in *netInputs) {
 	joins := map[netgraph.Point]tapJoin{}
 
 	// Each (wire (pts (xy ..) (xy ..) ..)) becomes a segment per consecutive point pair, with the
-	// wire's uuid (qualified per instance by sc.wireID) so a dangling endpoint can point back at it.
+	// wire's uuid, so a dangling endpoint can point back at it, and its key in the wire->net map,
+	// qualified per instance by sc.wireID.
 	for _, w := range root.Children("wire") {
 		pts := xyPoints(w.Child("pts"), sheetPt)
-		id := sc.wireID(uuidOf(w))
+		id := uuidOf(w)
+		key := sc.wireID(id)
 		for i := 0; i+1 < len(pts); i++ {
-			wires = append(wires, netgraph.Wire{A: gp(pts[i]), B: gp(pts[i+1]), Id: id})
+			wires = append(wires, netgraph.Wire{A: gp(pts[i]), B: gp(pts[i+1]), Id: id, Key: key})
 		}
 	}
 
@@ -397,7 +398,7 @@ func collectSheetNets(root *node, sc sheetScope, in *netInputs) {
 	}
 
 	for _, w := range wires {
-		in.wires = append(in.wires, netgraph.Wire{A: sc.at(w.A), B: sc.at(w.B), Label: w.Label, Id: w.Id, Sheet: sc.prefix})
+		in.wires = append(in.wires, netgraph.Wire{A: sc.at(w.A), B: sc.at(w.B), Label: w.Label, Id: w.Id, Key: w.Key, Sheet: sc.prefix})
 	}
 	// Every wire and anchor names its sheet instance, so the solver can tell two cases apart. In one,
 	// a wire on this sheet joins two labels. In the other, only a parent sheet straps the two labels
@@ -517,10 +518,21 @@ func tapProv(wireID, src string) *ir.Provenance {
 // the collinearity cross product needs |coord| well under sqrt(MaxInt64). Sheet coordinates
 // satisfy that, and the hierarchy walk's offset bands do not.
 func splitWiresAt(wires []netgraph.Wire, pts []netgraph.Point) []netgraph.Wire {
-	uniq := map[netgraph.Point]bool{}
+	return splitWiresAtSet(wires, pointSet(pts))
+}
+
+// pointSet is pts as a set, for splitWiresAtSet.
+func pointSet(pts []netgraph.Point) map[netgraph.Point]bool {
+	uniq := make(map[netgraph.Point]bool, len(pts))
 	for _, p := range pts {
 		uniq[p] = true
 	}
+	return uniq
+}
+
+// splitWiresAtSet is splitWiresAt with the points already a set. A caller that splits many wires
+// one at a time at the same points builds the set once (agni issue 2136).
+func splitWiresAtSet(wires []netgraph.Wire, uniq map[netgraph.Point]bool) []netgraph.Wire {
 	var out []netgraph.Wire
 	for _, w := range wires {
 		var hits []netgraph.Point
@@ -541,10 +553,10 @@ func splitWiresAt(wires []netgraph.Wire, pts []netgraph.Point) []netgraph.Wire {
 		})
 		prev := w.A
 		for _, h := range hits {
-			out = append(out, netgraph.Wire{A: prev, B: h, Label: w.Label, Id: w.Id})
+			out = append(out, netgraph.Wire{A: prev, B: h, Label: w.Label, Id: w.Id, Key: w.Key})
 			prev = h
 		}
-		out = append(out, netgraph.Wire{A: prev, B: w.B, Label: w.Label, Id: w.Id})
+		out = append(out, netgraph.Wire{A: prev, B: w.B, Label: w.Label, Id: w.Id, Key: w.Key})
 	}
 	return out
 }

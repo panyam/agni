@@ -5,6 +5,7 @@ import (
 
 	"github.com/panyam/agni/core/classify"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	"github.com/panyam/agni/gen/go/agni/v1/ir"
 )
 
 // ReadOptions is the per-read configuration a service passes down to its loader, for inputs that
@@ -50,6 +51,10 @@ type ReadOptions struct {
 	// parseOnly asks the host for the read before the passes that read configuration (see
 	// formats.Loader.ParseOnly). Only CachingLoader sets it, for the parse level it keeps.
 	parseOnly bool
+	// wiresFrom is a kept parse of the schematic a geometry read draws, for the geometry read to
+	// take its net solve from (formats.Loader.WiresFrom, agni issue 2136). Only CachingLoader sets
+	// it. It changes how the read works, not what it returns, so no identity covers it.
+	wiresFrom *ir.Design
 
 	// fields counts the options above that were applied. identityCovers counts how many of them the
 	// identity was computed over. If a caller adds an option the identity does not know about, the
@@ -99,6 +104,12 @@ func WithFlattenHierarchy() ReadOption {
 // the fields an identity covers, because the parse level is keyed without one.
 func withParseOnly() ReadOption {
 	return func(o *ReadOptions) { o.parseOnly = true }
+}
+
+// withWiresFrom hands a geometry read the kept parse d (see ReadOptions.wiresFrom). Like
+// withParseOnly, no identity covers it.
+func withWiresFrom(d *ir.Design) ReadOption {
+	return func(o *ReadOptions) { o.wiresFrom = d }
 }
 
 // ReadOpts resolves options to a value, for a loader implementation to read. Exported because the
