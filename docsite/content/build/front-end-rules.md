@@ -141,7 +141,16 @@ holds that on the Jetson cut and on the sample boards.
    geometry, and only the keys come again.
 
 Name the layers in a stable order, so one set of shown layers is one URL. The server also keeps each
-compressed answer, so the next browser to ask for the same URL costs it no compression.
+compressed answer, so the next browser to ask for the same URL costs it no compression. A browser
+whose `Accept-Encoding` names `br` gets the first answer at gzip's fastest level, and every later
+answer for that URL as brotli, which the server compresses once in the background (agni issue 2159).
+On a ten-layer board with full inner planes, brotli sent the inner layers in 0.46 MB rather than
+4.3 MB.
+
+Ask for the inner copper layers after the board's first draw, as agni's viewer does. Rows whose
+`kind` is `copper` and `side` is `inner` hold a board's planes, which are most of its bytes, and the
+outer copper, the edge, the drills and the rest show the board without them. Over a 10 Mbit/s link a
+ten-layer board drew in 3.7 s that way, where waiting for every layer took 7.5 s.
 
 `core/render/testdata/board_chunks_twin` holds the Jetson cut packed whole and one file per chunk.
 `TestBoardChunksTwin` rewrites it under `-update`, and `web/src/boardchunks.test.ts` merges the
