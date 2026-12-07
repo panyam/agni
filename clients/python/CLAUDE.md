@@ -9,3 +9,4 @@ This file covers how the Python client is installed, tested and published.
 - **The CLI transport runs whatever `agni` is on PATH** unless given `--agni` or `AGNI_BIN`. A stale `agni` on PATH then answers instead of your build.
 - A make target that runs a client script uses `$(PY_VENV)/bin/python` and `--agni $(CURDIR)/bin/agni`, as `python-test` and `exercise-revision-audit` do.
 - `clients/python/examples/revision_audit.summary.md` is a golden file. The client's tests regenerate and compare it, under `make examples-test` too. `AGNI_UPDATE_GOLDEN=1` rewrites it, and its diff is the review.
+- **Clear `__pycache__` after a red check.** Python reuses a `.pyc` when the source's size and mtime second match. A restore in the same second as the edit then runs the edited code, and a test fails for no visible reason (PR 2154).
