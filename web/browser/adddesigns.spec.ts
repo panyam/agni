@@ -69,7 +69,7 @@ describe("adding a mounted folder's boards as designs", () => {
     const [first, second] = Object.keys(releases);
     await withPage(browser, async (page) => {
       await page.goto(`${server.base}/designs/`);
-      await expect.poll(() => page.getByTestId("library-status").textContent()).toBe("No designs yet.");
+      await expect.poll(() => page.getByTestId("library-status").textContent()).toBe("No designs yet. Press New to add one.");
 
       await page.goto(`${server.base}/mounts/lab/jetson/`);
       const panel = page.getByTestId("folder-designs");

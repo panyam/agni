@@ -88,6 +88,8 @@ describe("importing a design from GitHub", () => {
   it(`connects GitHub in a window, imports ${repo}@${tag}, and opens the design`, async () => {
     await withPage(browser, async (page) => {
       await page.goto(`${base}/designs/`);
+      await page.getByTestId("new-btn").click();
+      await page.locator('[data-source="github"]').click();
       const form = page.getByTestId("import-design");
       await form.locator('input[name="id"]').fill("bb");
       await form.locator('input[name="repo"]').fill(`https://github.com/${repo}`);

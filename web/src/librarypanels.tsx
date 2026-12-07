@@ -1,9 +1,10 @@
 // The designs page's two views (agni issue 1719). The list shows the designs a server holds, grouped
-// by series with each series' latest marked, and a form that makes a design from dropped files. A
+// by series with each series' latest marked, and a New button whose dialog makes a design (agni issue
+// 2186). A
 // design's own page lists its artifacts, and replaces or deletes one. Files go up as the CLI's
 // `agni designs push` sends them (libraryupload.ts), and the server groups a folder into artifacts.
 
-import { createEffect, createMemo, createSignal, For, Show, type JSX } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Match, onCleanup, Show, Switch, type JSX } from "solid-js";
 import { Code, ConnectError } from "@connectrpc/connect";
 import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
@@ -245,11 +246,11 @@ export async function createAndLink(c: LibraryClient & LinkClient, d: { id: stri
 }
 
 // NewDesign makes a design from uploaded files, or links its first artifact from a mount (agni issue
-// 1727). A design it made and could not fill is deleted, so a failure leaves nothing behind. It is a
-// plain block rather than a <form>, since the link fields hold the add-mount form and forms don't
-// nest.
-function NewDesign(props: { onDone: (id: string) => void }) {
-  const [mode, setMode] = createSignal<"upload" | "link">("upload");
+// 1727). The New dialog picks which (agni issue 2186). A design it made and could not fill is
+// deleted, so a failure leaves nothing behind. It is a plain block rather than a <form>, since the
+// link fields hold the add-mount form and forms don't nest.
+function NewDesign(props: { mode: "upload" | "link"; onDone: (id: string) => void }) {
+  const mode = () => props.mode;
   const [id, setId] = createSignal("");
   const [title, setTitle] = createSignal("");
   const [series, setSeries] = createSignal("");
@@ -276,7 +277,7 @@ function NewDesign(props: { onDone: (id: string) => void }) {
   };
   return (
     <div class="lb-new" data-testid="new-design">
-      <h2>New design</h2>
+      <h2>{mode() === "link" ? "Link from a mount" : "Upload files"}</h2>
       <label>
         Id <input name="id" required pattern="[a-z0-9][a-z0-9._\-]*" placeholder="bb-1.1.3" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
       </label>
@@ -286,14 +287,6 @@ function NewDesign(props: { onDone: (id: string) => void }) {
       <label>
         Series <input name="series" placeholder="baseboard" value={series()} onInput={(e) => setSeries(e.currentTarget.value)} />
       </label>
-      <p class="lb-mode" role="radiogroup" aria-label="Where the files come from">
-        <label>
-          <input type="radio" name="from" value="upload" checked={mode() === "upload"} onChange={() => setMode("upload")} /> Upload files
-        </label>{" "}
-        <label>
-          <input type="radio" name="from" value="link" checked={mode() === "link"} onChange={() => setMode("link")} /> Link from a mount
-        </label>
-      </p>
       <Show
         when={mode() === "link"}
         fallback={
@@ -315,11 +308,79 @@ function NewDesign(props: { onDone: (id: string) => void }) {
   );
 }
 
+// SOURCES are the New dialog's first step: where a new design's files come from.
+const SOURCES = [
+  { id: "upload", label: "Upload files", note: "Drop a design's folder, or pick its files." },
+  { id: "link", label: "Link from a mount", note: "Follow a file in a GitHub repo, a bucket or another mount the server has." },
+  { id: "github", label: "Import from GitHub", note: "Copy one commit of a repo into the server." },
+] as const;
+
+type Source = (typeof SOURCES)[number]["id"];
+
+// NewDesignDialog is the New button's dialog (agni issue 2186). Its first step picks where the files
+// come from, and its second shows that source's fields. Escape, Cancel or a click on the backdrop
+// closes it. A failure keeps it open with the form's status line.
+export function NewDesignDialog(props: { onClose: () => void; onDone: (id: string) => void }) {
+  const [source, setSource] = createSignal<Source | null>(null);
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === "Escape") props.onClose();
+  };
+  document.addEventListener("keydown", onKey);
+  onCleanup(() => document.removeEventListener("keydown", onKey));
+  return (
+    <div
+      class="lb-backdrop"
+      data-testid="new-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) props.onClose();
+      }}
+    >
+      <div class="lb-dialog" role="dialog" aria-modal="true" aria-label="New design" data-testid="new-dialog">
+        <Switch>
+          <Match when={source() === null}>
+            <h2>New design</h2>
+            <ul class="lb-sources">
+              <For each={SOURCES}>
+                {(s) => (
+                  <li>
+                    <button type="button" class="lb-source" data-source={s.id} onClick={() => setSource(s.id)}>
+                      <span class="lb-label">{s.label}</span>
+                      <span class="lb-note">{s.note}</span>
+                    </button>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </Match>
+          <Match when={source() === "github"}>
+            <ImportFromGitHub onDone={props.onDone} />
+          </Match>
+          <Match when={source() === "upload" || source() === "link"}>
+            <NewDesign mode={source() as "upload" | "link"} onDone={props.onDone} />
+          </Match>
+        </Switch>
+        <p class="lb-dialog-actions">
+          <Show when={source() !== null}>
+            <button type="button" data-action="back" onClick={() => setSource(null)}>
+              Back
+            </button>
+          </Show>
+          <button type="button" data-action="cancel" onClick={() => props.onClose()}>
+            Cancel
+          </button>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 // ALL_WHERES is the filter value that keeps designs wherever they are kept.
 const ALL_WHERES = "*";
 
-// Library lists the server's designs by series, with a filter and the form to make one.
+// Library lists the server's designs by series, with a filter and a New button that opens the dialog
+// to make one.
 function Library() {
+  const [adding, setAdding] = createSignal(false);
   const [designs, setDesigns] = createSignal<Design[]>([]);
   const [unreachable, setUnreachable] = createSignal<string[]>([]);
   const [status, setStatus] = createSignal("Loading…");
@@ -329,7 +390,7 @@ function Library() {
     .then((r) => {
       setDesigns(r.designs);
       setUnreachable(r.unreachable);
-      setStatus(r.designs.length ? "" : "No designs yet.");
+      setStatus(r.designs.length ? "" : "No designs yet. Press New to add one.");
     })
     .catch((err) => setStatus(explain(err)));
   const shown = createMemo(() => filterDesigns(designs(), { text: text(), where: where() === ALL_WHERES ? undefined : where() }));
@@ -341,6 +402,9 @@ function Library() {
       </p>
       <div class="lb-filter" data-testid="design-filter">
         <input type="search" name="text" placeholder="Filter by id, title or series" value={text()} onInput={(e) => setText(e.currentTarget.value)} />
+        <button type="button" class="lb-new-btn" data-testid="new-btn" onClick={() => setAdding(true)}>
+          New
+        </button>
         {/* Only the browser engine still lists mounted designs (agni issue 1736), so the choice of
             where shows only when there is one to make. */}
         <Show when={wheres(designs()).length > 0}>
@@ -361,8 +425,9 @@ function Library() {
       <Show when={unreachable().length > 0}>
         <p class="lb-note">Left out, as two mounted folders declare each: {unreachable().join(", ")}</p>
       </Show>
-      <NewDesign onDone={(id) => window.location.assign(libraryUrl(id))} />
-      <ImportFromGitHub onDone={(id) => window.location.assign(libraryUrl(id))} />
+      <Show when={adding()}>
+        <NewDesignDialog onClose={() => setAdding(false)} onDone={(id) => window.location.assign(libraryUrl(id))} />
+      </Show>
     </div>
   );
 }
