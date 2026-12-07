@@ -10,6 +10,27 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.15.12] - 2026-12-07
+
+A design's requests reach one replica through a routing key every client sends, and the multi-replica exercise passes on kind. Full write-up in [`RELEASES/v0.15.12.md`](RELEASES/v0.15.12.md).
+
+### Added
+
+- Routing keys on `GetDesign`, `ListDesigns` and `Ingest`, sent as `X-Agni-Design` by the viewer and `agni --remote`, and hashed by the chart's ingress above one replica (PR 2150).
+- The Python, Java, Rust and C++ clients send the routing key (PR 2154).
+- `agni serve --cold-opens` (PR 2150), and a restored run in `agni trial --profile --viewers N` (PR 2156).
+- `make exercise-multi-replica` runs the chart as three replicas on kind (PR 2156).
+
+### Changed
+
+- With a byte budget the design cache keeps by bytes alone, and with none `--design-cache` defaults to 75 reads (PR 2157).
+- A background prepare drops what it built unless a request opened the design meanwhile (PR 2156, PR 2157).
+- A seed no longer builds the check model (PR 2153), and `make test-stores` runs its backends at once (PR 2149).
+
+### Fixed
+
+- A replica opens a design pushed to another, a push keeps no copy of its files in memory, and a replica numbers another replica's snapshot by its design (PR 2156, PR 2157).
+
 ## [v0.15.11] - 2026-12-06
 
 The Helm chart runs several agni pods over a shared store and bucket, and a running server writes its memory and each design's cost as JSON lines. Full write-up in [`RELEASES/v0.15.11.md`](RELEASES/v0.15.11.md).
