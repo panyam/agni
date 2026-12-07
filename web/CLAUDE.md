@@ -34,6 +34,7 @@ This file covers the viewer's TypeScript, the pnpm workspace it sits in, and how
 - A WebGL view turns through its camera (`orientTurn`). Seen from below, it draws by `strataDrawOrder`, and a click reads the same order.
 - Locked views lock only within one renderer. SVG and WebGL measure a centre in different units.
 - The page API's `OpenSheetView` takes a `renderer`.
+- **A board open names its phase on the loader and logs `agni drew board … in N ms: <phases>`** (`web/src/openphases.ts`, agni 2158). The transport counts each answer's bytes through `countingFetch` (`web/src/bytemeter.ts`), and the counts are decoded bytes.
 - A sheet's first draw records the `agni:sheet-drawn` mark (`web/src/drawmark.ts`). The mark names its drawing in `detail.view`, either `canvas` or a view's id. A spec timing the canvas skips a view's draws by that field.
 - The canvas writes `data-highlight` and `data-lit` for a highlight.
 - **`.canvas-bar` is a grid with named slots** (agni 2001). A new control under the canvas's top edge goes in `.canvas-top` beside the bar, as the find box does (agni 2035), or the step controls move and `canvasbar.spec.ts` fails.
