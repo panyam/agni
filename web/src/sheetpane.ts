@@ -18,7 +18,7 @@ import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-c
 import { defaultHidden, presetHidden, soloHidden, toggled } from "./boardlayers.js";
 import { boardLayerListIsland } from "./boardlayerlist.js";
 import type { BoardFollow } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
-import { delayedBusy, type Busy } from "./busy.js";
+import { delayedBusy, nextPaint, type Busy } from "./busy.js";
 import { sheetStep, stepLabel } from "./sheetstep.js";
 import type { StackPreset } from "./stackcamera.js";
 import { defaultedNote } from "./stackbodies.js";
@@ -129,22 +129,15 @@ export function heavyDrawing(d: SheetDrawing, mode: SurfaceMode): boolean {
   return d.svg.length > HEAVY_DRAWING_BYTES;
 }
 
-// nextPaint resolves once the browser has painted, so an element shown just before is on screen
-// before the page blocks. A page with no animation frames waits a timer's tick instead.
-function nextPaint(): Promise<void> {
-  return new Promise((resolve) => {
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(resolve, 0));
-    else setTimeout(resolve, 0);
-  });
-}
-
 // SheetPaneDeps are what a pane asks of the page.
 export interface SheetPaneDeps {
   // sheets lists the open design's sheets, for the picker and for naming the other sheets.
   sheets: () => { id: string; name: string }[];
   // render returns a sheet as the canvas draws it in mode, an SVG document with pick targets or a
   // packed sheet, and the board's layer rows when the sheet is the board.
-  render: (sheetId: string, mode: SurfaceMode) => Promise<SheetDrawing>;
+  // phase, when the page calls it, names the phase a board open is in, for the view's loader (agni
+  // issue 2158).
+  render: (sheetId: string, mode: SurfaceMode, phase?: (label: string) => void) => Promise<SheetDrawing>;
   // overlay returns the highlight overlay for specs on a sheet, framed like render's document.
   overlay: (sheetId: string, specs: HighlightSpec[]) => Promise<string>;
   // drawnOn lists the sheets that draw a selection, the board included when board is set. With
@@ -688,7 +681,7 @@ export class SheetPane {
   // A reader can pick another sheet before the first is drawn, so only the latest draw hides it.
   async open(sheetId: string): Promise<void> {
     const n = ++this.drawing;
-    this.setBusy(true);
+    this.setBusy(true, "rendering…");
     try {
       await this.draw(sheetId, n);
     } finally {
@@ -708,7 +701,9 @@ export class SheetPane {
     let drawing: SheetDrawing = { svg: "", boardLayers: [] };
     const mode = this.surface.mode;
     try {
-      drawing = await this.deps.render(sheetId, mode);
+      drawing = await this.deps.render(sheetId, mode, (label) => {
+        if (n === this.drawing) this.setBusy(true, label);
+      });
     } catch (e) {
       this.also.textContent = `could not draw this sheet: ${String(e)}`;
     }
@@ -717,6 +712,7 @@ export class SheetPane {
     // does. When the engine answered inside the delay, the loader is not up yet, so it goes up now
     // and paints before the drawing starts.
     if (heavyDrawing(drawing, mode)) {
+      this.setBusy(true, "drawing…");
       this.busyEl.classList.add("on");
       await nextPaint();
       if (n !== this.drawing) return;

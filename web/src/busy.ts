@@ -52,3 +52,12 @@ export function delayedBusy(
     if (timer === undefined && !el.classList.contains("on")) timer = setTimeout(() => el.classList.add("on"), delayMs);
   };
 }
+
+// nextPaint resolves once the browser has painted, so an element shown just before is on screen
+// before the page blocks. A page with no animation frames waits a timer's tick instead.
+export function nextPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(resolve, 0));
+    else setTimeout(resolve, 0);
+  });
+}

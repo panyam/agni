@@ -19,19 +19,29 @@ export interface LoadEngine {
   seeded: Set<string>;
 }
 
+// ENGINE_STARTING and ENGINE_SEEDING name the browser engine's phases on a loader (agni issue 2158).
+// Starting fetches and instantiates agni.wasm in the engine's workers. Seeding waits for the server's
+// parsed board, which the server builds on a design's first visit, and restores it.
+export const ENGINE_STARTING = "starting the engine…";
+export const ENGINE_SEEDING = "restoring the parsed board…";
+
 // startLoadEngine starts the page's engine for a load of mount/path. On the browser engine it asks
 // for the server's seed first, so the server builds the seed while the engine starts (agni issue
 // 1525). dropped is a dropped design's files, which the engine is given before the seed. onFetched
-// hears each design file the engine fetches. It throws when the engine does not start.
+// hears each design file the engine fetches. onPhase hears the phase the start is in, for a loader
+// (agni issue 2158). It throws when the engine does not start.
 export async function startLoadEngine(
   mount: string,
   path: string,
-  opts: { dropped?: Files; onFetched?: (path: string, bytes: number) => void } = {},
+  opts: { dropped?: Files; onFetched?: (path: string, bytes: number) => void; onPhase?: (label: string) => void } = {},
 ): Promise<LoadEngine> {
-  const seed = pageEngine() === "wasm" ? fetchSeed(mount, path) : Promise.resolve(undefined);
+  const wasm = pageEngine() === "wasm";
+  const seed = wasm ? fetchSeed(mount, path) : Promise.resolve(undefined);
   const seeded = new Set<string>();
+  if (wasm) opts.onPhase?.(ENGINE_STARTING);
   const engine = await startPageEngine({ onFetched: opts.onFetched, seeded });
   if (engine && opts.dropped) await engine.add(BROWSER_MOUNT, opts.dropped);
+  if (engine) opts.onPhase?.(ENGINE_SEEDING);
   if (engine && (await seedDesign(engine, await seed))) seeded.add(artifactUri(mount, path));
   return { engine, seeded };
 }

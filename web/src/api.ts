@@ -23,6 +23,7 @@ import { SnapshotService } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot
 import { SnapshotRegistry, recoveringInterceptor } from "./snapshots.js";
 import { pageBoard, pageDesign, pageFlattens } from "./router.js";
 import { routingInterceptor } from "./routing.js";
+import { countingFetch } from "./bytemeter.js";
 
 // When engineFetch is set, it answers every client's requests in place of the network. The
 // in-browser engine uses it to serve the same clients `agni serve` does (agni issue 178).
@@ -102,8 +103,10 @@ export function newTransport(baseUrl = "/", recover = true) {
   // A method with no side effects goes as an HTTP GET, which a browser may cache. GetBoardLayers marks
   // its answer immutable, so a reload reads a board's layers from the cache (agni issue 2044). The
   // browser engine's worker keeps its own store, so its requests stay POSTs.
-  if (engineFetch) return createConnectTransport({ baseUrl: new URL(baseUrl, location.href).href, fetch: engineFetch, interceptors, useBinaryFormat: true, useHttpGet: engineGets });
-  return createConnectTransport({ baseUrl, interceptors, useBinaryFormat: true, useHttpGet: true });
+  // Each answer's bytes are counted as they arrive, so the loader can say how far a board's layers
+  // got (agni issue 2158). The page's fetch is read at each call, since refuseBrowserMounts replaces it.
+  if (engineFetch) return createConnectTransport({ baseUrl: new URL(baseUrl, location.href).href, fetch: countingFetch(engineFetch), interceptors, useBinaryFormat: true, useHttpGet: engineGets });
+  return createConnectTransport({ baseUrl, fetch: countingFetch((input, init) => globalThis.fetch(input, init)), interceptors, useBinaryFormat: true, useHttpGet: true });
 }
 
 let registry: SnapshotRegistry | undefined;
