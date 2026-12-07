@@ -212,8 +212,9 @@ func TestANewReleaseDoesNotRestoreAnOlderReleasesAnswers(t *testing.T) {
 }
 
 // A design written to --store is prepared in the background, so the store holds its board answers
-// before anyone opens it. Its first open on that server builds nothing, and a second server over the
-// same store restores them (agni issue 2045).
+// before anyone opens it, and the server keeps none of it (agni issue 1827). Its first open on that
+// server restores them and builds nothing, and a second server over the same store restores them
+// too (agni issue 2045).
 func TestAWrittenDesignIsPreparedBeforeItsFirstOpen(t *testing.T) {
 	ctx := context.Background()
 	root := t.TempDir()
@@ -270,13 +271,21 @@ func TestAWrittenDesignIsPreparedBeforeItsFirstOpen(t *testing.T) {
 	if n := countEntries(t, dir); n < len(boardLayers) {
 		t.Fatalf("the answers store holds %d entries after the write settled; want at least %d", n, len(boardLayers))
 	}
+	if k := srv.cache.Kept(nil); k.Design != nil || k.Board != nil {
+		t.Errorf("after preparing, the server keeps the design (%v) or its board (%v); want both dropped, so only the replica that serves it holds it", k.Design != nil, k.Board != nil)
+	}
 
 	design := &webapi.Snapshot{Design: "designs/gateway"}
 	key := srv.openBoard(t, design)
-	again, _ := srv.tallies()
+	again, restoredAgain := srv.tallies()
 	for _, l := range append([]string{"parse"}, boardLayers...) {
 		if again[l] != built[l] {
 			t.Errorf("the first open built %s %d more times; want it answered from what the prepare kept", l, again[l]-built[l])
+		}
+	}
+	for _, l := range boardLayers {
+		if restoredAgain[l] != 1 {
+			t.Errorf("the first open restored %s %d times; want once, from the store the prepare filled", l, restoredAgain[l])
 		}
 	}
 	srv.stop()

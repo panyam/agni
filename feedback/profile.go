@@ -91,10 +91,13 @@ type ProfileStep struct {
 type Warmth string
 
 // A warm run follows the first viewer's open, and a cold run starts on a server that has read
-// nothing.
+// nothing. A restored run starts on a server that has read nothing but restores the design from an
+// --answers-store another server filled, as a replica does when a router sends it a design another
+// replica prepared (agni issue 1827).
 const (
-	Warm Warmth = "warm"
-	Cold Warmth = "cold"
+	Warm     Warmth = "warm"
+	Cold     Warmth = "cold"
+	Restored Warmth = "restored"
 )
 
 // ViewerRun is several viewers opening the design at the same moment, each with its own snapshot,
@@ -106,6 +109,10 @@ type ViewerRun struct {
 	Duration time.Duration `json:"duration_ns"`
 	Live     int64         `json:"live_bytes"`
 	Peak     int64         `json:"peak_bytes"`
+	// Built and Restored count the cached reads the run's viewers built from the files and restored
+	// from an answers store, as a step's counts do.
+	Built    int `json:"built"`
+	Restored int `json:"restored"`
 }
 
 // markdown renders the profile for Report.Markdown.
@@ -135,9 +142,9 @@ func (p *Profile) markdown(b *strings.Builder) {
 		fmt.Fprintf(b, "\nThe OS counted at most %s resident across the whole profile.\n", mib(p.MaxRSS))
 	}
 	if len(p.Viewers) > 0 {
-		b.WriteString("\n| viewers at once | design | failed | time | live | peak |\n|---|---|---|---|---|---|\n")
+		b.WriteString("\n| viewers at once | design | failed | time | live | peak | built | restored |\n|---|---|---|---|---|---|---|---|\n")
 		for _, v := range p.Viewers {
-			fmt.Fprintf(b, "| %d | %s | %d | %s | %s | %s |\n", v.Viewers, v.Warmth, v.Failed, v.Duration.Round(time.Millisecond), mib(v.Live), mib(v.Peak))
+			fmt.Fprintf(b, "| %d | %s | %d | %s | %s | %s | %d | %d |\n", v.Viewers, v.Warmth, v.Failed, v.Duration.Round(time.Millisecond), mib(v.Live), mib(v.Peak), v.Built, v.Restored)
 		}
 	}
 }

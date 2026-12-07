@@ -64,13 +64,21 @@ func TestTrialProfileMeasuresTheViewerPath(t *testing.T) {
 	if p.Pins == 0 || p.Board == nil || p.Board.Tracks == 0 || p.Board.Pads == 0 {
 		t.Errorf("pins %d, board %+v, want the design's counts", p.Pins, p.Board)
 	}
-	if len(p.Viewers) != 2 {
-		t.Fatalf("viewer runs = %+v, want one warm and one cold", p.Viewers)
+	if len(p.Viewers) != 3 {
+		t.Fatalf("viewer runs = %+v, want one warm, one cold and one restored", p.Viewers)
 	}
 	for i, warmth := range []feedback.Warmth{feedback.Warm, feedback.Cold} {
 		if v := p.Viewers[i]; v.Warmth != warmth || v.Viewers != 2 || v.Failed != 0 || v.Peak <= 0 {
 			t.Errorf("viewer run %d = %+v, want 2 %s viewers, none failed", i, v, warmth)
 		}
+	}
+	// One viewer on a server that restores the design from an answers store another server filled,
+	// as a replica opens a design another prepared (agni issue 1827).
+	if v := p.Viewers[2]; v.Warmth != feedback.Restored || v.Viewers != 1 || v.Failed != 0 || v.Peak <= 0 || v.Live <= 0 || v.Restored == 0 {
+		t.Errorf("viewer run 2 = %+v, want 1 restored viewer, none failed, that restored reads and holds the design", v)
+	}
+	if v := p.Viewers[1]; v.Restored != 0 {
+		t.Errorf("the cold run restored %d reads, want none, since its server has no answers store", v.Restored)
 	}
 }
 

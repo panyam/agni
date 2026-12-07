@@ -22,6 +22,10 @@ on:
       - hack/exercise_enterprise.sh
       - hack/exercise-enterprise.compose.yaml
       - hack/kind_up.sh
+      # The multi-replica exercise runs the chart as three replicas here (agni issue 1827).
+      - hack/exercise_multi_replica.sh
+      - hack/exercise_multi_replica.py
+      - hack/lib/**
       # The exercise builds goapplib's fake GHES at the version go.mod names (agni issue 1841).
       - go.mod
       # The smoke scripts speak the wire, so a change to a request they send runs them (agni 1068).
@@ -43,6 +47,10 @@ on:
       - hack/exercise_enterprise.sh
       - hack/exercise-enterprise.compose.yaml
       - hack/kind_up.sh
+      # The multi-replica exercise runs the chart as three replicas here (agni issue 1827).
+      - hack/exercise_multi_replica.sh
+      - hack/exercise_multi_replica.py
+      - hack/lib/**
       # The exercise builds goapplib's fake GHES at the version go.mod names (agni issue 1841).
       - go.mod
       # The smoke scripts speak the wire, so a change to a request they send runs them (agni 1068).
@@ -141,6 +149,33 @@ jobs:
         with:
           name: exercise-enterprise-helm
           path: ${{ runner.temp }}/exercise-helm/enterprise/*.log
+
+      # The multi-replica mission's exercise on the same cluster (agni issue 1827): the chart as three
+      # replicas over Postgres and a SeaweedFS bucket, with each design routed to one pod, a deleted
+      # pod's design reopening on another, a sign-in finishing on another pod, and every pod's
+      # diagnostics against a profile. Two sample boards keep it to a few minutes. The single servers
+      # it compares first serve the viewer from this image's own web folder.
+      - name: Multi-replica exercise against the Helm chart
+        env:
+          EXERCISE_OUT: ${{ runner.temp }}/exercise-replicas
+          EXERCISE_HOST: ${{ steps.kind.outputs.gateway }}
+          EXERCISE_BOARDS: glasgow-revC3 mnt-reform-motherboard30
+          WEB_DIR: ${{ runner.temp }}/agni-web
+        run: |
+          id=$(docker create agni-ci/agni:ci)
+          docker cp "$id:/srv/agni/web" "$WEB_DIR"
+          docker rm "$id" >/dev/null
+          make exercise-multi-replica IMAGE_NAME=agni-ci/agni IMAGE_TAG=ci
+
+      - name: Keep the replica run's logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: exercise-multi-replica
+          path: |
+            ${{ runner.temp }}/exercise-replicas/multi-replica/*.log
+            ${{ runner.temp }}/exercise-replicas/multi-replica/*.err
+            ${{ runner.temp }}/exercise-replicas/multi-replica/pods/
 
       # The release's own lint and package of the chart, with nothing pushed.
       - name: Lint and package the chart

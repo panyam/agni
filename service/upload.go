@@ -116,8 +116,11 @@ func (r *ProjectResolver) uploadsOf() *uploads {
 	return r.ups
 }
 
-// put stores b under its hash and answers the hash, evicting the least recently used blobs past the
-// limit. A blob larger than the limit is refused rather than evicting everything for nothing.
+// put stores b under its hash and answers the hash. A host with an UploadStore writes b there and
+// keeps no copy in memory, since get reads it back from the store. So the replica that takes a push
+// holds none of the design's files past the request (agni issue 1827). A host with none keeps b in
+// memory, evicting the least recently used blobs past the limit. A blob larger than the limit is refused
+// rather than evicting everything for nothing.
 func (u *uploads) put(b []byte) (string, error) {
 	sum := sha256.Sum256(b)
 	h := "sha256:" + hex.EncodeToString(sum[:])
@@ -130,6 +133,7 @@ func (u *uploads) put(b []byte) (string, error) {
 		if _, err := u.disk.Put(b); err != nil {
 			return "", err
 		}
+		return h, nil
 	}
 	u.remember(h, b)
 	return h, nil
@@ -162,20 +166,18 @@ func (u *uploads) remember(h string, b []byte) {
 	}
 }
 
-// get returns the contents under h from the cache, or from disk when the cache lacks them. The
-// caller holds u.mu.
+// get returns the contents under h from the UploadStore when the host has one, and from the
+// in-memory cache otherwise. It keeps no copy of what it reads from the store, since a design's write
+// reads every file it names once, and the replica that took the write would otherwise hold them all
+// (agni issue 1827). The caller holds u.mu.
 func (u *uploads) get(h string) ([]byte, bool) {
-	if b, ok := u.blobs[h]; ok {
+	if u.disk != nil {
+		return u.disk.Get(h)
+	}
+	b, ok := u.blobs[h]
+	if ok {
 		u.tick++
 		u.order[h] = u.tick
-		return b, true
-	}
-	if u.disk == nil {
-		return nil, false
-	}
-	b, ok := u.disk.Get(h)
-	if ok && int64(len(b)) <= u.max {
-		u.remember(h, b)
 	}
 	return b, ok
 }

@@ -1412,6 +1412,11 @@ each design a routing key so a router can send its requests to one replica (agni
   Helm chart sets it above one replica. A request naming no design, such as a page of the design
   list, hashes alike and reaches one replica.
 
+`make image kind-up exercise-multi-replica` runs the chart as three replicas on kind, over Postgres
+and a SeaweedFS bucket. It checks that each design's requests reach one replica, a design reopens on
+another replica when its own is deleted, an `agni login` started on one replica finishes on another,
+and each replica's diagnostics agree with `agni trial --profile` within 20%.
+
 ## Keeping prepared answers in a store
 
 Say a server restarts, or a second replica starts beside it. Each one reads every design again, and
@@ -1440,9 +1445,12 @@ stamps one.
 
 With the flag set, a design written to `--store` is prepared in the background. An upload, a link,
 an import, a sync and an added design all count. The server ingests the design with its board and
-packs the board, one design at a time, so the cache and the store hold its answers before anyone
-opens it. The write answers before the preparing starts. A failed preparation is logged, and the
-write stands. A design in a mounted folder is stored when someone first opens it.
+packs the board, one design at a time, so the store holds its answers before anyone opens it. Then
+it drops the design from its own cache. Behind a router, the replica that took the write is rarely
+the one the design's viewers reach, so it keeps none of the design, and the first open on any
+replica restores it (agni issue 1827). The write answers before the preparing starts. A failed
+preparation is logged, and the write stands. A design in a mounted folder is stored when someone
+first opens it.
 
 The compressed bytes a server sends for a board's layers stay in memory. A restored server
 compresses each layer again the first time someone asks for it.

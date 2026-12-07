@@ -368,6 +368,32 @@ func (c *DesignCache) Kept(uris map[string]bool) KeptReads {
 	return k
 }
 
+// Drop removes the finished reads of any of uris, named as Kept names them, and returns how many it
+// removed. A read still running stays, since its waiters hold it. The Preparer drops what it
+// prepared once the persistent tier holds it, so the replica that took a write keeps none of the
+// design, and the replica the router sends it to restores it (agni issue 1827).
+func (c *DesignCache) Drop(uris map[string]bool) int {
+	if c == nil || len(uris) == 0 {
+		return 0
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	n := 0
+	for key, e := range c.entries {
+		if _, uri := keyParts(key); !uris[uri] {
+			continue
+		}
+		select {
+		case <-e.ready:
+		default:
+			continue
+		}
+		c.removeLocked(key, e)
+		n++
+	}
+	return n
+}
+
 // mb is n bytes in whole megabytes, rounded up.
 func mb(n int64) int64 { return (n + 1<<20 - 1) >> 20 }
 

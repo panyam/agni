@@ -883,7 +883,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// opens it (agni issue 2045). Every write reaches the catalog, so the one hook hears them all.
 	var prep *service.Preparer
 	if o.answers != nil {
-		prep = service.NewPreparer(life, checkSvc.Snapshots(), designView, budget.Log)
+		prep = service.NewPreparer(life, checkSvc.Snapshots(), designView, cache, budget.Log)
 		defer prep.Close()
 		designSvc.OnChange(prep.Arrived)
 	}

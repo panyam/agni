@@ -486,10 +486,14 @@ exercise-enterprise-helm: agni
 	AGNI=$(CURDIR)/bin/agni EXERCISE_OUT=$(EXERCISE_OUT) EXERCISE_SERVE=helm AGNI_IMAGE=$(IMAGE_NAME) AGNI_VERSION=$(IMAGE_TAG) ./hack/exercise_enterprise.sh
 
 # The multi-replica mission's exercise (agni issue 2124): three sample boards profiled with
-# `agni trial --profile` (agni issue 2123), then agni serve as three replicas, which waits on #1827.
-# It needs make samples. A step that waits on an open ticket prints FAIL (waits on #N).
-exercise-multi-replica: agni samples
-	AGNI=$(CURDIR)/bin/agni EXERCISE_OUT=$(EXERCISE_OUT) ./hack/exercise_multi_replica.sh
+# `agni trial --profile` (agni issue 2123), then the chart as three replicas on kind over Postgres and
+# a bucket (agni issue 1827). The sample boards come from the oracle corpus, which it fetches. It
+# needs helm, kubectl, and a cluster with ingress-nginx and $(IMAGE) loaded. EXERCISE_BOARDS and
+# SAMPLES_BOARDS pick other boards, largest last.
+#   make image kind-up exercise-multi-replica
+exercise-multi-replica: agni
+	./hack/fetch_samples.sh tutorial-board oracle-corpus
+	AGNI=$(CURDIR)/bin/agni EXERCISE_OUT=$(EXERCISE_OUT) AGNI_IMAGE=$(IMAGE_NAME) AGNI_VERSION=$(IMAGE_TAG) ./hack/exercise_multi_replica.sh
 
 # A kind cluster named $(KIND_CLUSTER) with ingress-nginx on this machine's ports 80 and 443, as
 # ci-actions' kind-ingress makes one, and $(IMAGE) loaded into it. It builds the image when it is

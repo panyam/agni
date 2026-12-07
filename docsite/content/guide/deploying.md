@@ -121,7 +121,8 @@ helm install agni oci://ghcr.io/panyam/charts/agni --version 0.11.0 \
   started on one pod finishes on any other. The ingress sends every request about one design to one
   pod, by a consistent hash on the design's routing key, so a design is read once across the pods.
   The pods share that key through the Secret's `diagnostics-key`, so the chart also needs
-  `diagnostics.key: true`, with or without the diagnostics lines.
+  `diagnostics.key: true`, with or without the diagnostics lines. `make exercise-multi-replica`
+  installs the chart this way on kind and checks it.
 
 ## Sign in
 
