@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/andybalholm/brotli"
+	"github.com/panyam/goapplib/immutable"
 )
 
 // counting answers its path's text and counts how often it ran. /fixed is marked immutable.
@@ -40,7 +41,7 @@ func get(t *testing.T, h http.Handler, method, path, auth string) *httptest.Resp
 // request's timing (agni issue 2044).
 func TestAnImmutableAnswerIsSentAgainFromTheCache(t *testing.T) {
 	var n int
-	h := newImmutableCache(1 << 20).wrap(counting(&n))
+	h := newImmutableCache(1 << 20).Wrap(counting(&n))
 	get(t, h, http.MethodGet, "/fixed?k=1", "")
 	w := get(t, h, http.MethodGet, "/fixed?k=1", "")
 	if n != 1 || w.Body.String() != "/fixed" || w.Header().Get("Cache-Control") == "" {
@@ -57,7 +58,7 @@ func TestAnImmutableAnswerIsSentAgainFromTheCache(t *testing.T) {
 func layersLike(body string, runs, background *atomic.Int32) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		runs.Add(1)
-		if r.Context().Value(backgroundKey{}) != nil && r.Header.Get("Accept-Encoding") == "" {
+		if immutable.IsBackground(r.Context()) && r.Header.Get("Accept-Encoding") == "" {
 			background.Add(1)
 		}
 		w.Header().Set("Cache-Control", "private, max-age=31536000, immutable")
@@ -89,14 +90,14 @@ func TestAnImmutableAnswerGoesOutAsBrotliOnceCompressed(t *testing.T) {
 	body := strings.Repeat("a pour with a clearance hole around every via ", 2000)
 	var runs, background atomic.Int32
 	c := newImmutableCache(1 << 24)
-	h := c.wrap(layersLike(body, &runs, &background))
+	h := c.Wrap(layersLike(body, &runs, &background))
 	const browser = "gzip, deflate, br, zstd"
 
 	first := getWith(t, h, "/layers?k=1", browser)
 	if enc := first.Header().Get("Content-Encoding"); enc != "gzip" {
 		t.Fatalf("the first answer went out as %q, want gzip, so the open waits on no brotli", enc)
 	}
-	c.wait()
+	c.Wait()
 	second := getWith(t, h, "/layers?k=1", browser)
 	if enc := second.Header().Get("Content-Encoding"); enc != "br" {
 		t.Fatalf("the second answer went out as %q, want br", enc)
@@ -112,14 +113,14 @@ func TestAnImmutableAnswerGoesOutAsBrotliOnceCompressed(t *testing.T) {
 		t.Errorf("the brotli answer's headers are %v, want Vary: Accept-Encoding, the Cache-Control and no timing", second.Header())
 	}
 	getWith(t, h, "/layers?k=1", browser)
-	c.wait()
+	c.Wait()
 	if runs.Load() != 2 || background.Load() != 1 {
 		t.Errorf("the handler ran %d times, %d of them for the cache, for three asks; want the first ask and one uncompressed ask to compress", runs.Load(), background.Load())
 	}
 
 	for _, accept := range []string{"gzip", "gzip, br;q=0"} {
 		getWith(t, h, "/layers?k=2", accept)
-		c.wait()
+		c.Wait()
 		w := getWith(t, h, "/layers?k=2", accept)
 		if enc := w.Header().Get("Content-Encoding"); enc != "gzip" {
 			t.Errorf("Accept-Encoding %q got %q on its second ask, want gzip", accept, enc)
@@ -131,7 +132,7 @@ func TestAnImmutableAnswerGoesOutAsBrotliOnceCompressed(t *testing.T) {
 // past its size the cache drops the oldest answer.
 func TestTheImmutableCacheKeepsOnlyWhatItMay(t *testing.T) {
 	var n int
-	h := newImmutableCache(1 << 20).wrap(counting(&n))
+	h := newImmutableCache(1 << 20).Wrap(counting(&n))
 	get(t, h, http.MethodGet, "/other", "")
 	get(t, h, http.MethodGet, "/other", "")
 	if n != 2 {
@@ -151,7 +152,7 @@ func TestTheImmutableCacheKeepsOnlyWhatItMay(t *testing.T) {
 		t.Errorf("alice, bob and alice again ran it %d times, want 2", n)
 	}
 	n = 0
-	small := newImmutableCache(int64(len("/fixed"))).wrap(counting(&n))
+	small := newImmutableCache(int64(len("/fixed"))).Wrap(counting(&n))
 	get(t, small, http.MethodGet, "/fixed?k=a", "")
 	get(t, small, http.MethodGet, "/fixed?k=b", "")
 	get(t, small, http.MethodGet, "/fixed?k=a", "")

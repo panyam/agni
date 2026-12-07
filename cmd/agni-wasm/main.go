@@ -20,6 +20,7 @@ import (
 
 	"github.com/panyam/agni/internal/wasmengine"
 	"github.com/panyam/goapplib/wasmhost"
+	"github.com/panyam/goapplib/wasmhost/httphost"
 )
 
 // The collector's automatic cycles are OFF (agni issue 1010). Instead the engine collects between
@@ -49,5 +50,5 @@ import (
 // freed rather than growing past it.
 func main() {
 	debug.SetGCPercent(-1)
-	wasmhost.ServeRebuild(wasmengine.Namespace, wasmengine.BuildWith(wasmengine.Options{Store: wasmhost.BrowserCache(), CollectBetweenRequests: true}))
+	httphost.ServeRebuild(wasmengine.Namespace, wasmengine.BuildWith(wasmengine.Options{Store: wasmhost.BrowserCache(), CollectBetweenRequests: true}))
 }

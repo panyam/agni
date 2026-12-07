@@ -12,6 +12,7 @@ import (
 
 	"github.com/panyam/agni/internal/wasmengine"
 	"github.com/panyam/goapplib/wasmhost"
+	"github.com/panyam/goapplib/wasmhost/httphost"
 )
 
 // This runs under Node (`make wasm-test`), as the browser's worker does: the tutorial project goes in
@@ -43,7 +44,7 @@ func await(t *testing.T, p js.Value) js.Value {
 
 func TestEngineAnswersThroughTheJSExports(t *testing.T) {
 	h := wasmhost.New(wasmengine.Namespace)
-	if err := h.Rebuild(wasmengine.Build); err != nil {
+	if err := h.Rebuild(httphost.Build(wasmengine.Build)); err != nil {
 		t.Fatalf("compose: %v", err)
 	}
 	release := h.Export()

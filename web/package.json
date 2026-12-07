@@ -18,9 +18,9 @@
     "@connectrpc/connect-web": "^2.0.0",
     "@panyam/agni-client": "workspace:*",
     "@panyam/mcpkit-rooms": "0.8.25",
-    "@panyam/tsappkit": "^0.7.51",
-    "@panyam/tsappkit-dock": "^0.7.51",
-    "@panyam/tsappkit-solid": "^0.7.51",
+    "@panyam/tsappkit": "^0.8.3",
+    "@panyam/tsappkit-dock": "^0.8.3",
+    "@panyam/tsappkit-solid": "^0.8.3",
     "dockview-core": "^7.0.4",
     "marked": "^18.0.6",
     "solid-js": "^1.9.18"
