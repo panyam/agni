@@ -9,6 +9,8 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
+	"path/filepath"
 	"runtime/debug"
 	"sync"
 	"time"
@@ -21,6 +23,7 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/memwatch"
 	"github.com/panyam/agni/internal/server"
+	"github.com/panyam/agni/internal/storeurl"
 	"github.com/panyam/agni/mountset"
 )
 
@@ -28,7 +31,8 @@ import (
 // starts the server `agni serve` runs, on a loopback port in this process, and opens the design as
 // the viewer does on the server engine. It measures one viewer on a server that has read nothing.
 // With viewers above 0 it then measures that many viewers at once on the warm server, and as many
-// again on a fresh one.
+// again on a fresh one, and one viewer on a server that restores the design from an answers store
+// another server filled.
 // profileOptions are the profile's flags. noWarmSeeds runs its server as `agni serve --warm-seeds=false`
 // does, which the Helm chart's pods do.
 type profileOptions struct {
@@ -107,6 +111,14 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 		cold.stop()
 	}
 
+	if viewers > 0 {
+		restored, err := restoredRun(ctx, m, def, o.noWarmSeeds, mem)
+		if err != nil {
+			return nil, err
+		}
+		p.Viewers = append(p.Viewers, restored)
+	}
+
 	p.MaxRSS = maxRSS()
 	// The shape is counted last, through the CLI's own loader, so reading it costs no step above.
 	loader := newLoader()
@@ -123,6 +135,42 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 	return p, nil
 }
 
+// restoredRun measures one viewer on a fresh server whose --answers-store another server filled, as
+// a replica opens a design another replica prepared (agni issue 1827). A first server over a
+// throwaway store opens the design to fill it, unmeasured.
+func restoredRun(ctx context.Context, m mounts.Mount, def *webapi.Snapshot, noWarmSeeds bool, mem *memwatch.Watch) (feedback.ViewerRun, error) {
+	dir, err := os.MkdirTemp("", "agni-profile-answers-")
+	if err != nil {
+		return feedback.ViewerRun{}, err
+	}
+	defer os.RemoveAll(dir)
+	answers, err := storeurl.OpenAnswers(ctx, "file:///"+filepath.ToSlash(dir))
+	if err != nil {
+		return feedback.ViewerRun{}, err
+	}
+	// The store lives as long as this run, so any version names its entries.
+	version := answersVersion()
+	if version == "" {
+		version = "profile"
+	}
+	o := viewerOpts{noWarmSeeds: noWarmSeeds, answers: answers, answersVersion: version}
+	filler, err := startServing(m, o)
+	if err != nil {
+		return feedback.ViewerRun{}, err
+	}
+	(&profileViewer{srv: filler, def: def, id: "profile-fill"}).walk(ctx, func(feedback.ViewerStep, stepCost, error) {})
+	filler.stop()
+	debug.FreeOSMemory()
+	srv, err := startServing(m, o)
+	if err != nil {
+		return feedback.ViewerRun{}, err
+	}
+	defer srv.stop()
+	idle := memwatch.Live()
+	mem.Reset()
+	return viewersAtOnce(ctx, srv, def, feedback.Restored, 1, idle, mem), nil
+}
+
 // viewersAtOnce has n viewers open the design at the same moment, each under its own snapshot, and
 // measures the run.
 func viewersAtOnce(ctx context.Context, srv *profileServer, def *webapi.Snapshot, warmth feedback.Warmth, n int, idle int64, mem *memwatch.Watch) feedback.ViewerRun {
@@ -136,14 +184,17 @@ func viewersAtOnce(ctx context.Context, srv *profileServer, def *webapi.Snapshot
 			defer wg.Done()
 			v := &profileViewer{srv: srv, def: def, id: fmt.Sprintf("profile-%s-%d", warmth, i+1)}
 			failed := false
-			v.walk(ctx, func(_ feedback.ViewerStep, _ stepCost, err error) {
+			var built, restored int
+			v.walk(ctx, func(_ feedback.ViewerStep, c stepCost, err error) {
 				failed = failed || (err != nil && !errors.Is(err, errStepSkipped))
+				built, restored = built+c.built, restored+c.restored
 			})
+			mu.Lock()
 			if failed {
-				mu.Lock()
 				run.Failed++
-				mu.Unlock()
 			}
+			run.Built, run.Restored = run.Built+built, run.Restored+restored
+			mu.Unlock()
 		}()
 	}
 	wg.Wait()

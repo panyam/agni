@@ -18,7 +18,9 @@ agni trial designs/<board> --profile --viewers 5 -o profile.md
 The command starts the same server `agni serve` runs, on a loopback port inside its own process,
 with nothing else to do. It opens the design as the viewer does on the server engine, one step at a
 time, and measures each step. Then five viewers open it at once on that warm server, and five more
-at once on a fresh server that has read nothing. With `--format json` the report is a JSON document
+at once on a fresh server that has read nothing. Last, one viewer opens it on a fresh server that
+restores it from an answers store another server filled, as a replica does when a router sends it a
+design another replica prepared. With `--format json` the report is a JSON document
 for a script to read. Every field in the profile is a number or a word from a fixed list, so the
 report can go into an issue or a ticket outside your network.
 
@@ -37,7 +39,8 @@ during the step, idle server included, so it compares with a memory limit. The l
 count the step's cached reads by what answered them. `built` reads came from the files, `restored`
 ones came from `--answers-store`, and `kept` ones were already in memory.
 
-The viewers table gives the same two figures for several viewers at once, warm and cold. A line
+The viewers table gives the same two figures for several viewers at once, warm and cold, and for
+the one restoring viewer, with each run's built and restored reads. A line
 under the steps gives the most resident memory the OS counted for the whole run. On Jetson it ran
 about 20% above the steps' highest peak, since the peaks count only the Go runtime's memory.
 
