@@ -128,6 +128,36 @@ func TestARequestIsChargedToItsSnapshotsDesign(t *testing.T) {
 	}
 }
 
+// A replica that never saw a stored design's snapshot ingested numbers its requests by the design's
+// name, as its routing key does, by reading the snapshot's definition from the shared store (agni
+// issue 2155). Before, it numbered them by the netlist the reads named, a number no router uses.
+func TestAStoredDesignsSnapshotFromElsewhereKeepsItsNumber(t *testing.T) {
+	var out bytes.Buffer
+	d := newDiag(&out)
+	defer d.watch.Stop()
+	lookups := 0
+	d.NamesSnapshots(func(_ context.Context, name string) string {
+		lookups++
+		if name == "snapshots/exercise-gl" {
+			return "designs/gl"
+		}
+		return ""
+	})
+	view := "mount://uploads/gl/6b34bf1a71bb/schematic/glasgow.kicad_sch"
+	for range 2 {
+		diagCall(t, d, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: "snapshots/exercise-gl"}), view, connect.NewResponse(&webapi.GetSummaryResponse{}))
+	}
+	d.Flush()
+	_, ds := diagLines(t, &out)
+	want := service.NewDesignKeys([]byte("k")).Number("designs/gl")
+	if len(ds) != 1 || ds[0].Design != want {
+		t.Fatalf("design lines %+v, want one for designs/gl, number %d", ds, want)
+	}
+	if lookups != 1 {
+		t.Errorf("the store was asked %d times for one snapshot, want once", lookups)
+	}
+}
+
 // A server without --diagnostics times no request that did not ask, as before (agni issue 914).
 func TestNoDiagnosticsTimesNoRequestThatDidNotAsk(t *testing.T) {
 	timed := false

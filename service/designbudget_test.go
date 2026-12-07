@@ -228,3 +228,31 @@ func TestKeptReportsOneDesignsReads(t *testing.T) {
 		}
 	}
 }
+
+// A cache with a byte budget keeps every read the budget fits, however many there are, and a cache
+// with no budget evicts past its count (agni issue 2155). A board with a dozen sheets holds more
+// reads than the old count of 15, so the count evicted designs the budget had room for.
+func TestTheByteBudgetGovernsAndTheCountOnlyWithoutOne(t *testing.T) {
+	ctx := context.Background()
+	for _, tc := range []struct {
+		name  string
+		cache *DesignCache
+		want  int
+	}{
+		{"with a budget", NewDesignCache(15).WithBudget(1 << 30), 30},
+		{"with none", NewDesignCache(15), 15},
+	} {
+		for i := range 30 {
+			if _, err := tc.cache.get(ctx, fmt.Sprintf("geometry\x00mount://d/s%d", i), readThrough(sizedDesign(100))); err != nil {
+				t.Fatal(err)
+			}
+		}
+		tc.cache.mu.Lock()
+		n := len(tc.cache.entries)
+		_, last := tc.cache.entries["geometry\x00mount://d/s29"]
+		tc.cache.mu.Unlock()
+		if n != tc.want || !last {
+			t.Errorf("%s: the cache keeps %d of 30 reads (the newest kept: %v), want %d", tc.name, n, last, tc.want)
+		}
+	}
+}

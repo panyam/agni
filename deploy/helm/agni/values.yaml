@@ -188,6 +188,8 @@ ingress:
 # an outbound proxy, or PGPASSWORD with valueFrom.secretKeyRef.
 env: []
 
+# Requests and limits for the agni container. A memory limit also bounds the design cache, at half the
+# limit, and with no limit the cache keeps up to 75 reads, about three large boards, whatever they hold.
 resources: {}
 nodeSelector: {}
 tolerations: []

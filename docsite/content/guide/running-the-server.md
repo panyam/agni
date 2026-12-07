@@ -1362,12 +1362,14 @@ find: the entry, every sub-sheet, a declared companion, the board and the symbol
 of them and the next request reads the design again. A read whose project configuration cannot be
 identified is never kept. A check also keeps each rule's findings on the kept model, so a later
 check of the same design runs only the rules it has not run yet. `--design-cache <n>` sets how many
-reads are kept (default 15), and 0 keeps none.
+reads are kept when no byte budget applies (default 75), and 0 keeps none. Each sheet's drawing and
+each packed board layer is a read of its own, so a large board's open holds about 25.
 
 The kept reads also have a byte budget, so the server's memory grows with its container rather than
 with the designs people open (agni issue 1972). By default it is half of `GOMEMLIMIT`, or half of the
 container's cgroup memory limit when that is unset. With neither, nothing bounds it.
-`--design-cache-bytes <n>` sets it, and 0 turns it off. The sizes are estimates. A kept design or
+`--design-cache-bytes <n>` sets it, and 0 turns it off. With a budget, the budget alone decides what
+is kept, and `--design-cache` stops counting (agni issue 2155). The sizes are estimates. A kept design or
 board counts five times its encoded size, and a model six times its design's and board's together,
 which is about what each held on two real boards. The fact base a query builds on a model adds three
 times more. Past the budget the least recently used reads go

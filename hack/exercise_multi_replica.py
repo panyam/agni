@@ -181,11 +181,25 @@ def pod_designs(logs):
     return out
 
 
+def no_stray_lines(pods, keys):
+    """Reports each pod's design lines numbered by no design's routing key, and returns whether there
+    were none."""
+    ok = True
+    known = set(keys.values())
+    for pod, ds in sorted(pods.items()):
+        stray = sorted(ds - known)
+        if stray:
+            print(f"{pod} wrote design lines numbered {stray}, which no design's routing key is", file=sys.stderr)
+            ok = False
+    return ok
+
+
 def cmd_spread(a):
-    """Each design's lines are on exactly one pod."""
+    """Each design's lines are on exactly one pod, and every line is numbered by a design's routing
+    key, so a router and the lines name a design alike (agni issue 2155)."""
     keys = json.load(open(a.keys))
     pods = pod_designs(a.logs)
-    ok = True
+    ok = no_stray_lines(pods, keys)
     for name, key in keys.items():
         on = sorted(p for p, ds in pods.items() if key in ds)
         if len(on) != 1:
@@ -281,7 +295,7 @@ def cmd_agree(a):
     restored = {k: restored_viewer(f"{a.profiles}/{name}.json") for name, k in keys.items()}
     board = {k: name for name, k in keys.items()}
     least = min([v for v in restored.values() if v] + list(built.values()), default=0)
-    ok, checked = True, 0
+    ok, checked = no_stray_lines(pod_designs(a.logs), keys), 0
     for pod, path in (l.split("=", 1) for l in a.logs):
         ls = lines(path)
         intervals = [l for l in ls if l.get("kind") == "interval"]

@@ -130,11 +130,12 @@ func (p *Preparer) run(name string) {
 }
 
 // Prepare ingests the design named "designs/{design}" with its board, packs the board, and drops the
-// design's reads from the cache, now. A design with no artifact a reader opens yet, or with no board,
+// design's reads from the cache, now, unless a request opened the design here meanwhile. A design with no artifact a reader opens yet, or with no board,
 // has nothing to prepare and answers nil. It reads as the server itself, past the access guard, since
 // no caller asked.
 func (p *Preparer) Prepare(ctx context.Context, name string) error {
-	ctx = unguarded(ctx)
+	ctx = preparing(unguarded(ctx))
+	since := p.cache.Tick()
 	snap, err := p.snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Design: name}, ReadBoard: true})
 	if errors.Is(err, ErrFailedPrecondition) {
 		return nil
@@ -149,6 +150,6 @@ func (p *Preparer) Prepare(ctx context.Context, name string) error {
 		return err
 	}
 	t := snap.GetTiers()
-	p.cache.Drop(map[string]bool{t.GetNetlistUri(): true, t.GetBoardUri(): true, t.GetGeometryUri(): true})
+	p.cache.Drop(map[string]bool{t.GetNetlistUri(): true, t.GetBoardUri(): true, t.GetGeometryUri(): true}, since)
 	return nil
 }

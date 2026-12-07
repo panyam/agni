@@ -314,7 +314,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&mountRoot, "mount-root", "", "expose every subdirectory of this path as a mount named after it, so folders can be bind-mounted in without a --mount flag each; an explicit --mount of the same name wins, and a missing root yields no mounts rather than an error")
 	c.Flags().Int64Var(&queryBudget, "query-budget", 0, "cap each query's work, in the units a fact base counts (comparisons, generator rows and the connections a circuit walk examines), for queries and query-backed rules alike; a request may ask for less but never more. 0 enforces nothing, so a deployment can watch what its queries cost first (see --query-budget-warn)")
 	c.Flags().Int64Var(&uploadMaxBytes, "upload-max-bytes", 1<<30, "how much of the designs clients send as files (agni query --remote and the like) the server keeps, the least recently used dropped past it; a client sends a file again when it is asked for. 0 takes no files from clients")
-	c.Flags().IntVar(&designCache, "design-cache", defaultDesignCache, "how many reads to keep between requests: a parse, a derived design, a drawing, a board or a built model each count once, so one design asked for by queries and the viewer holds about five. Each is checked against its files on every use and read again when one changed. 0 keeps none")
+	c.Flags().IntVar(&designCache, "design-cache", defaultDesignCache, "how many reads to keep between requests when --design-cache-bytes bounds nothing: a parse, a derived design, each sheet's drawing, a board, each packed board layer or a built model each count once, so a large board's open holds about 25. With a byte budget the budget alone decides. Each is checked against its files on every use and read again when one changed. 0 keeps none")
 	c.Flags().StringVar(&brandName, "brand-name", "", "what the web pages, the sign-in page and the reports call this server, in place of Agni, as a deployment names its own (agni issue 1986). The binary and the CLI keep agni's name")
 	c.Flags().StringVar(&brandLogo, "brand-logo", "", "a logo shown with --brand-name on the landing page, the viewer and the sign-in page: an https:// URL, or an image file of up to 1 MB, which the server serves at /brand/logo")
 	c.Flags().StringVar(&brandNote, "brand-note", "", "one line of text under the sign-in page's heading, such as whose server this is")
@@ -587,9 +587,11 @@ const (
 // size; an EDIF netlist of the same byte count may cost more.
 const defaultWasmMaxBytes = 128 << 20
 
-// defaultDesignCache keeps two or three large designs in memory, each with its drawing and model. A
-// person moving between a few boards in the viewer needs about that many (agni issue 895).
-const defaultDesignCache = 15
+// defaultDesignCache keeps about three large designs when no byte budget bounds the cache. A Jetson
+// open holds about 25 reads, one per sheet's drawing and one per packed board layer, besides its
+// parse, design, board and model. A person moving between a few boards in the viewer needs about
+// that many (agni issue 895). With a byte budget the count stops applying (agni issue 2155).
+const defaultDesignCache = 75
 
 // runViewer builds and runs the viewer server for both `serve` and `open`.
 func runViewer(cmd *cobra.Command, o viewerOpts) error {
@@ -803,6 +805,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// One resolver for every rule-running surface. Per-design config reaches a run through this,
 	// and the startup flags below are only the DEFAULT for a design with no project (agni issue 173).
 	projectResolver := &service.ProjectResolver{Store: projectStore, Config: &osProjectConfig{mounts: table}, Guard: guard, Cache: loader.Cache(), DesignFilesMaxBytes: o.designFilesMax, Routing: keys}
+	if diag != nil {
+		diag.NamesSnapshots(projectResolver.SnapshotDesign)
+	}
 	if o.uploadMaxBytes > 0 {
 		projectResolver.Uploads, projectResolver.UploadMaxBytes = uploadedHost, o.uploadMaxBytes
 	}
