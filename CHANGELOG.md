@@ -10,6 +10,20 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.15.13] - 2026-12-07
+
+A board names each phase of its open, draws before its inner copper arrives, and its layer answers go out as brotli. Full write-up in [`RELEASES/v0.15.13.md`](RELEASES/v0.15.13.md).
+
+### Added
+
+- The loader names each phase of a board open, and a finished open logs each phase's time (PR 2160).
+- `make exercise-board-slowlink` and `tools/pourboard`, a synthetic ten-layer board opened over 10 Mbit/s (PR 2164).
+
+### Changed
+
+- A board draws before its inner copper arrives, which the viewer fetches after the first draw (PR 2164).
+- The server sends board layer answers as brotli once it has compressed them in the background (PR 2164).
+
 ## [v0.15.12] - 2026-12-07
 
 A design's requests reach one replica through a routing key every client sends, and the multi-replica exercise passes on kind. Full write-up in [`RELEASES/v0.15.12.md`](RELEASES/v0.15.12.md).
