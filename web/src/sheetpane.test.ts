@@ -392,6 +392,47 @@ describe("a sheet view's loader", () => {
     expect(loader(p)?.dataset.busy).toBeUndefined();
   });
 
+  it("names the phase the page says a board open is in, and starts the next draw on rendering (agni 2158)", async () => {
+    const { p, deps } = pane([]);
+    const labels: string[] = [];
+    let release = () => {};
+    deps.render = (id, _mode, phase) =>
+      new Promise((resolve) => {
+        phase?.("preparing board…");
+        labels.push(loader(p)!.textContent!);
+        phase?.("downloading board… 1.0 of 4.0 MB");
+        labels.push(loader(p)!.textContent!);
+        release = () => resolve({ svg: `<svg width="100" height="100" data-sheet="${id}"></svg>`, boardLayers: [] });
+      });
+    const opening = p.open("board");
+    release();
+    await opening;
+    expect(labels).toEqual(["preparing board…", "downloading board… 1.0 of 4.0 MB"]);
+    deps.render = (id) => new Promise((resolve) => (release = () => resolve({ svg: `<svg width="100" height="100" data-sheet="${id}"></svg>`, boardLayers: [] })));
+    const next = p.open("s1");
+    expect(loader(p)?.textContent).toBe("rendering…");
+    release();
+    await next;
+  });
+
+  it("ignores a phase from a draw the reader has left", async () => {
+    const { p, deps } = pane([]);
+    let late: ((label: string) => void) | undefined;
+    const waits: (() => void)[] = [];
+    deps.render = (id, _mode, phase) =>
+      new Promise((resolve) => {
+        late ??= phase;
+        waits.push(() => resolve({ svg: `<svg width="100" height="100" data-sheet="${id}"></svg>`, boardLayers: [] }));
+      });
+    const first = p.open("board");
+    const second = p.open("s1");
+    late?.("downloading board… 3.0 of 4.0 MB");
+    expect(loader(p)?.textContent).toBe("rendering…");
+    waits[0]();
+    waits[1]();
+    await Promise.all([first, second]);
+  });
+
   it("shows only after the page loader's delay, so a quick draw does not flash it", async () => {
     vi.useFakeTimers();
     try {

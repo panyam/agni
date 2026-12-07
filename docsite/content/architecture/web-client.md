@@ -480,6 +480,21 @@ issue 1454), and the reader can pan, zoom and click while the rest arrives. A pa
 rest says so itself, such as Checks' Run button, which stays disabled until the catalog arrives. A
 sheet render the reader starts in that window still blocks, since it replaces the drawing.
 
+**A board open names its phase on the loader** (agni issue 2158). Say an open takes a minute. The
+server may be packing a cold board, the link may be slow, or the browser may be drawing. The loader
+says which, in order: `reading design…` while the design is ingested, `preparing board…` while
+`GetBoardCatalog` runs, `downloading board… 1.2 of 4.0 MB` while the layers arrive, then
+`decoding…` and `drawing…`. The page's transport counts each answer's bytes as it reads them
+(`countingFetch` in `web/src/bytemeter.ts`). The browser undoes gzip before the page sees a byte,
+so the count is of decoded bytes, against the catalog's `layer_stats` sizes for the asked layers.
+Merging and drawing block the page, so on an open slow enough to show the loader, the label paints
+before each. A finished open logs one line, `agni drew board <uri> in N ms: reading design 0,
+preparing board 105, downloading board 378 (0.2 MB), decoding 5, drawing 12 ms`, so a report of a
+slow open says where the time went (`web/src/openphases.ts`). A sheet view's loader takes the same
+labels. On the browser engine the page loader first says `starting the engine…` while the workers
+load `agni.wasm`, then `restoring the parsed board…` while the server's seed arrives.
+`web/browser/boardphases.spec.ts` throttles the network and checks the count grows.
+
 **A reader can now start a second open mid-load**, by changing the layout for one. Each `openFile`
 takes a number, and an open that a newer one superseded stops between its phases rather than
 pushing an older catalog or report over the newer one. A phase already under way still finishes,

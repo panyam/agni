@@ -42,7 +42,7 @@ import { type Members, areaSelection, emptyMembers, membersIn, membersOf, size, 
 import { FindBox } from "./findbox.js";
 import { findEntries, litCount, membersOfMatches } from "./findindex.js";
 import { compareButton } from "./compare.js";
-import { designListing, loadedKey, onStaticHost, showEngineNote, startPageEngine, warmPageEngine, withEngineParams } from "./engineboot.js";
+import { designListing, loadedKey, onStaticHost, pageEngine, showEngineNote, startPageEngine, warmPageEngine, withEngineParams } from "./engineboot.js";
 import { fetchMeshes } from "./stackmeshes.js";
 import { designViewClient, checksClient, lexiconClient, diffClient, queryClient, reviewClient, workspaceClient,
   projectClient, tableClient, snapshots,
@@ -52,7 +52,7 @@ import type { WasmEngine } from "./wasm/client.js";
 import { BROWSER_MOUNT } from "./wasm/drop.js";
 import { browserDropStore, dropOf } from "./drops.js";
 import { wasLoaded } from "./loaded.js";
-import { designLoadDeps, startLoadEngine } from "./designload.js";
+import { ENGINE_STARTING, designLoadDeps, startLoadEngine } from "./designload.js";
 import { LoadFlow, loadingLabel } from "./loadflow.js";
 import { admit } from "./admit.js";
 import { createViewerDock, openDiffPanel, closeDiffPanel } from "./dock.js";
@@ -1040,12 +1040,12 @@ class AppRoot extends BaseComponent {
       },
       {
         sheets: () => presenter.sheetRefs().map((s) => ({ id: s.id, name: s.name })),
-        render: async (sheetId, mode) => {
+        render: async (sheetId, mode, phase) => {
           if (sheetId === "board") void refreshAgreement();
           const d = presenter.drawing();
           // A WebGL board view draws from the canvas's chunks (agni issue 2016).
           if (sheetId === "board" && mode === "webgl") {
-            const b = await presenter.boardForView();
+            const b = await presenter.boardForView(phase);
             return { svg: "", packed: b.packed, boardLayers: b.boardLayers, boardStack: b.boardStack, boardStats: b.boardStats };
           }
           const format = mode === "webgl" ? SheetFormat.PACKED : SheetFormat.SVG;
@@ -1481,7 +1481,14 @@ async function admitted(): Promise<{ engine: WasmEngine | undefined } | null> {
   });
   if (a.open) {
     if (a.replaceWith) window.history.replaceState(null, "", a.replaceWith);
-    return { engine: await startPageEngine() };
+    // The page's loader names the engine's start while its workers load agni.wasm (agni issue 2158).
+    const busy = delayedBusy(document.getElementById("render-busy"));
+    if (pageEngine() === "wasm") busy(true, ENGINE_STARTING);
+    try {
+      return { engine: await startPageEngine() };
+    } finally {
+      busy(false);
+    }
   }
   const here = currentLocation();
   const read = hasFile(here) && here.mount !== BROWSER_MOUNT ? await readHere(here.mount, here.path) : null;
@@ -1502,7 +1509,7 @@ async function readHere(mount: string, path: string): Promise<{ engine: WasmEngi
     const onFetched = (p: string, bytes: number) => {
       if (reading) flow?.fetched(p, bytes);
     };
-    const { engine, seeded } = await startLoadEngine(mount, path, { onFetched });
+    const { engine, seeded } = await startLoadEngine(mount, path, { onFetched, onPhase: (label) => busy(true, label) });
     flow = new LoadFlow(designLoadDeps({ mount, path, drops, seeded, storage: storage(), open: () => {} }), {
       steps: (steps) => {
         if (reading) busy(true, loadingLabel(steps));

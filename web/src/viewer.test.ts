@@ -12,6 +12,7 @@ import { SheetFormat, SymbolSource } from "@panyam/agni-client/gen/agni/v1/webap
 import { LocateReason } from "@panyam/agni-client/gen/agni/v1/checks/checks_pb";
 import type { Snapshot } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
 import { fakeSnapshots, snapName } from "./testsnaps.js";
+import { pageMeter } from "./bytemeter.js";
 
 // Fakes for the presenter's collaborators. The presenter only calls typed methods, so plain
 // stubs suffice, with no DOM and no transport. getSheet returns the oneof-shaped response the real
@@ -1512,6 +1513,50 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
   };
   const drawnLines = (h: ReturnType<typeof harness>) => lastDrawn(h).primitives.byteLength / 12;
   const drawnNets = (h: ReturnType<typeof harness>) => (lastDrawn(h).keyColumns?.strings ?? []).filter((n: string) => n !== "").sort();
+
+  it("names each phase of a board open on the loader, and logs each phase's time (agni 2158)", async () => {
+    const h = layeredHarness();
+    const MB = 1 << 20;
+    const catalog = h.getBoardCatalog.getMockImplementation()!;
+    h.getBoardCatalog.mockImplementation((async (req: unknown) => ({
+      ...(await catalog(req)),
+      layerStats: { "F.Cu": { bytes: BigInt(2 * MB) }, "B.Cu": { bytes: BigInt(MB) }, Edge: { bytes: BigInt(MB) } },
+    })) as never);
+    // The geometry arrives in two pieces, as the page's transport counts them.
+    const layers = h.getBoardLayers.getMockImplementation()!;
+    h.getBoardLayers.mockImplementation((async (req: unknown) => {
+      const watchers = pageMeter.watchers("https://h/agni.v1.webapi.DesignView/GetBoardLayers?message=x");
+      for (const w of watchers) w.onBytes(MB);
+      for (const w of watchers) w.onBytes(MB / 2);
+      for (const w of watchers) w.onDone?.();
+      return layers(req);
+    }) as never);
+    await h.presenter.openFile("m", "x.kicad_pcb");
+    await h.presenter.setMode("webgl");
+    (h.render.setBusy as ReturnType<typeof vi.fn>).mockClear();
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    try {
+      await h.presenter.showSheet("board");
+      const labels = (h.render.setBusy as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[1]).filter((l) => l !== undefined);
+      expect(labels).toEqual([
+        "rendering…",
+        "reading design…",
+        "preparing board…",
+        "downloading board… 0.0 of 4.0 MB",
+        "downloading board… 1.0 of 4.0 MB",
+        "downloading board… 1.5 of 4.0 MB",
+        "decoding…",
+        "drawing…",
+      ]);
+      const drew = info.mock.calls.map((c) => String(c[0])).filter((l) => l.startsWith("agni drew board"));
+      expect(drew).toHaveLength(1);
+      expect(drew[0]).toMatch(/^agni drew board mount:\/\/m\/x\.kicad_pcb in \d+ ms: reading design \d+, preparing board \d+, downloading board \d+ \(1\.5 MB\), decoding \d+, drawing \d+ ms$/);
+    } finally {
+      info.mockRestore();
+    }
+    // A watcher the open started is gone once the layers have arrived.
+    expect(pageMeter.watchers("https://h/agni.v1.webapi.DesignView/GetBoardLayers")).toEqual([]);
+  });
 
   it("opens the board from the catalog and one request for each half of the shown layers", async () => {
     const h = layeredHarness();

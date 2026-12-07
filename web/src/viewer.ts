@@ -46,6 +46,9 @@ import { type PartsView, partsFromResponse, emptyParts } from "./parts.js";
 import { create } from "@bufbuild/protobuf";
 import { EDITED_REF, type ConventionBarView } from "./conventions.js";
 import type { EmitViewerEvent } from "./viewerevents.js";
+import { pageMeter } from "./bytemeter.js";
+import { OpenPhases, downloadLabel } from "./openphases.js";
+import { RENDER_BUSY_DELAY_MS, nextPaint } from "./busy.js";
 import {
   type ChecklistOption,
   type ReviewState,
@@ -117,6 +120,13 @@ export interface RenderView {
   // pure view concern, since each row names the SVG elements and the packed groups that draw it,
   // so the host hides them with no re-render. A schematic document matches none of them.
   setBoardLayers(rows: BoardLayerRow[], hidden: ReadonlySet<string>): void;
+}
+
+// BoardProgress is how a board open reports its phases (agni issue 2158). label names the phase on a
+// loader, and phases, when given, times each one.
+interface BoardProgress {
+  label(text: string): void;
+  phases?: OpenPhases;
 }
 
 // BoardChunks is the board's layers the page holds, shared by the canvas and the sheet views.
@@ -857,13 +867,13 @@ export class ViewerPresenter {
   }
 
   // fetchBoardLayers asks for the named layers and keeps their chunks.
-  private async fetchBoardLayers(names: string[], stack = false): Promise<void> {
+  private async fetchBoardLayers(names: string[], stack = false, progress?: BoardProgress): Promise<void> {
     const chunks = this.boardChunks;
     if (!chunks || (names.length === 0 && !stack)) return;
     for (const n of names) chunks.asked.add(n);
     let got;
     try {
-      got = await this.askBoardHalves(chunks, names, stack);
+      got = await this.askBoardHalves(chunks, names, stack, progress);
     } catch (e) {
       const code = ConnectError.from(e).code;
       if (code !== Code.NotFound && code !== Code.FailedPrecondition) throw e;
@@ -871,13 +881,15 @@ export class ViewerPresenter {
       // did. The catalog hands the keys out again. A geometry the catalog still names stays, since it
       // comes from the board file alone. Otherwise every layer held goes, and the layers asked so far
       // come again under the keys the catalog names.
+      progress?.phases?.enter("preparing board");
+      progress?.label("preparing board…");
       const fresh = await this.boardCatalog(chunks.snapshot);
       const again = [...new Set([...chunks.asked, ...names])];
       const sameGeometry = fresh.geometryKey === chunks.geometryKey;
       Object.assign(chunks, { geometryKey: fresh.geometryKey, keysKey: fresh.keysKey, rows: fresh.rows, stats: fresh.stats, asked: new Set(again) });
       if (!sameGeometry) Object.assign(chunks, { sheets: new Map(), origin: null });
       this.adoptBoardRows(fresh.rows);
-      got = await this.askBoardHalves(chunks, again, true);
+      got = await this.askBoardHalves(chunks, again, true, progress);
     }
     for (const c of got.sheets) chunks.sheets.set(c.layer, c);
     if (got.stack) chunks.stack = got.stack;
@@ -888,11 +900,39 @@ export class ViewerPresenter {
   // chunk's keys back in it. The stack comes in the same two halves, the stack as the board reads with
   // the geometry and what the schematic adds with the keys, and joinStack puts them back (agni issue
   // 2051).
-  private async askBoardHalves(chunks: BoardChunks, layers: string[], stack: boolean): Promise<{ sheets: PackedSheet[]; stack: BoardStackView | undefined }> {
-    const [geometry, keys] = await Promise.all([
-      this.client.getBoardLayers({ geometryKey: chunks.geometryKey, layers, stackData: stack }),
-      this.client.getBoardKeys({ keysKey: chunks.keysKey, layers, stack }),
-    ]);
+  //
+  // With progress, the loader counts the geometry's bytes as they arrive against the catalog's sizes
+  // for the asked layers (agni issue 2158). The geometry is most of the bytes, and the catalog sizes
+  // only it. Decoding starts when its last byte has arrived.
+  private async askBoardHalves(chunks: BoardChunks, layers: string[], stack: boolean, progress?: BoardProgress): Promise<{ sheets: PackedSheet[]; stack: BoardStackView | undefined }> {
+    const total = layers.reduce((sum, l) => sum + Number(chunks.stats?.[l]?.bytes ?? 0), 0);
+    let got = 0;
+    let lastByte: number | undefined;
+    const phases = progress?.phases;
+    phases?.enter("downloading board");
+    progress?.label(downloadLabel(0, total));
+    const stop = progress
+      ? pageMeter.watch((url) => url.includes("/GetBoardLayers"), {
+          onBytes: (n) => {
+            got += n;
+            progress.label(downloadLabel(got, total));
+          },
+          onDone: () => (lastByte = phases?.now()),
+        })
+      : () => {};
+    let geometry, keys;
+    try {
+      [geometry, keys] = await Promise.all([
+        this.client.getBoardLayers({ geometryKey: chunks.geometryKey, layers, stackData: stack }),
+        this.client.getBoardKeys({ keysKey: chunks.keysKey, layers, stack }),
+      ]);
+    } finally {
+      stop();
+    }
+    if (phases) {
+      phases.bytes += got;
+      phases.enter("decoding", lastByte);
+    }
     const keyed = new Map((keys.layerKeys ?? []).map((k) => [k.layer, k.keys]));
     return { sheets: (geometry.layerSheets ?? []).map((c) => ({ ...c, keyColumns: keyed.get(c.layer) })), stack: joinStack(geometry.stackData, keys.stackKeys) };
   }
@@ -969,12 +1009,18 @@ export class ViewerPresenter {
   // 2016). A view hides layers on its own, so it draws every layer, and only the layers the canvas
   // never fetched go over the network. A design whose board the canvas never drew in WebGL asks for
   // every layer in one answer.
-  async boardForView(): Promise<{ packed: PackedSheet; boardLayers: BoardLayerRow[]; boardStack: BoardStackView | undefined; boardStats: Record<string, PayloadStats> }> {
+  // label, when given, hears the phase the open is in, for the view's own loader (agni issue 2158).
+  async boardForView(label?: (text: string) => void): Promise<{ packed: PackedSheet; boardLayers: BoardLayerRow[]; boardStack: BoardStackView | undefined; boardStats: Record<string, PayloadStats> }> {
+    label?.("reading design…");
     const snapshot = await this.drawn();
     let chunks = this.boardChunks?.snapshot === snapshot ? this.boardChunks : null;
-    if (!chunks) chunks = this.boardChunks = await this.boardCatalog(snapshot);
+    if (!chunks) {
+      label?.("preparing board…");
+      chunks = this.boardChunks = await this.boardCatalog(snapshot);
+    }
     const held = chunks;
-    await this.fetchBoardLayers(everyChunk(held.rows).filter((n) => !held.asked.has(n)), held.stack === undefined);
+    await this.fetchBoardLayers(everyChunk(held.rows).filter((n) => !held.asked.has(n)), held.stack === undefined, label ? { label } : undefined);
+    label?.("decoding…");
     return { packed: this.mergedBoard(), boardLayers: held.rows, boardStack: held.stack, boardStats: held.stats };
   }
 
@@ -2464,20 +2510,43 @@ export class ViewerPresenter {
   // native slot's view (native and SVG share the SVG host). Throws on RPC failure.
   private async renderSheet(sheetId: string, format: SheetFormat): Promise<void> {
     const symbols = this.faithfulSymbols ? SymbolSource.FAITHFUL : SymbolSource.GLYPH;
+    const packedBoard = sheetId === "board" && format === SheetFormat.PACKED;
+    // A board open names each phase on the loader and logs each phase's time (agni issue 2158).
+    const phases = packedBoard ? new OpenPhases() : undefined;
+    const progress: BoardProgress = { label: (text) => this.setBusyPhase(text), phases };
+    if (phases) {
+      phases.enter("reading design");
+      progress.label("reading design…");
+    }
     const snapshot = await this.drawn();
     let resp: Pick<Awaited<ReturnType<DesignClient["getSheet"]>>, "content" | "boardLayers" | "boardStack">;
-    if (sheetId === "board" && format === SheetFormat.PACKED) {
+    if (packedBoard && phases) {
       // A board in WebGL comes a layer at a time (agni issues 2010 and 2016). Chunks a sheet view or
       // an earlier draw fetched are kept, so the canvas asks only for the layers it lacks.
       const kept = this.boardChunks?.snapshot === snapshot ? this.boardChunks : null;
       // The catalog is small and asked on every open. The layers come by their content key, so a
       // reload reads them from the browser's cache (agni issue 2044).
-      if (!kept) this.boardChunks = await this.boardCatalog(snapshot);
+      if (!kept) {
+        phases.enter("preparing board");
+        progress.label("preparing board…");
+        this.boardChunks = await this.boardCatalog(snapshot);
+      }
       this.adoptBoardRows(this.boardChunks!.rows);
-      await this.fetchBoardLayers(this.layersToFetch(), this.boardChunks!.stack === undefined);
+      await this.fetchBoardLayers(this.layersToFetch(), this.boardChunks!.stack === undefined, progress);
       const chunks = this.boardChunks!;
-      this.canvas.showSheet(this.mergedBoard());
+      // Merging and drawing block the page. On an open slow enough that the loader shows, the label
+      // paints before each starts.
+      phases.enter("decoding");
+      progress.label("decoding…");
+      await paintIfShown(phases);
+      const merged = this.mergedBoard();
+      phases.enter("drawing");
+      progress.label("drawing…");
+      await paintIfShown(phases);
+      this.canvas.showSheet(merged);
       this.render.showWebgl();
+      const ms = phases.end();
+      console.info(`agni drew board ${artifactUri(this.doc.mount, this.doc.path)} in ${ms} ms: ${phases.line()}`);
       resp = { content: { case: undefined }, boardLayers: chunks.rows, boardStack: chunks.stack };
     } else {
       resp = await this.client.getSheet({ snapshot, sheet: sheetId, layout: this.currentLayout, format, symbols });
@@ -2620,4 +2689,11 @@ export function areaSubjects(area: Selection): { kind: string; subject: string; 
 // Zones rows hide groups of the copper layers' chunks, so they hold none of their own.
 function everyChunk(rows: readonly BoardLayerRow[]): string[] {
   return [OTHER_CHUNK, ...rows.filter((r) => r.kind !== "pours" && r.kind !== "zones").map((r) => r.name)];
+}
+
+// paintIfShown lets the browser paint the loader's new label before the page blocks on a merge or a
+// draw, once the open has run past the loader's show delay (agni issue 2158). A quicker open shows no
+// loader, so it does not wait for a frame.
+function paintIfShown(phases: OpenPhases): Promise<void> {
+  return phases.elapsed() < RENDER_BUSY_DELAY_MS ? Promise.resolve() : nextPaint();
 }
