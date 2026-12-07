@@ -1,10 +1,16 @@
 package server
 
 import (
+	"bytes"
+	"compress/gzip"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
+	"sync/atomic"
 	"testing"
+
+	"github.com/andybalholm/brotli"
 )
 
 // counting answers its path's text and counts how often it ran. /fixed is marked immutable.
@@ -42,6 +48,82 @@ func TestAnImmutableAnswerIsSentAgainFromTheCache(t *testing.T) {
 	}
 	if got := w.Header().Get(TimingHeader); got != "" {
 		t.Errorf("the cached answer carried %s %q", TimingHeader, got)
+	}
+}
+
+// layersLike answers an immutable body the way Connect answers a board's layers: gzip when the request
+// accepts it, and uncompressed otherwise. It counts its runs, and the runs the immutable cache made
+// for itself with no Accept-Encoding.
+func layersLike(body string, runs, background *atomic.Int32) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		runs.Add(1)
+		if r.Context().Value(backgroundKey{}) != nil && r.Header.Get("Accept-Encoding") == "" {
+			background.Add(1)
+		}
+		w.Header().Set("Cache-Control", "private, max-age=31536000, immutable")
+		w.Header().Set(TimingHeader, "this request")
+		if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+			w.Header().Set("Content-Encoding", "gzip")
+			gw := gzip.NewWriter(w)
+			_, _ = io.WriteString(gw, body)
+			_ = gw.Close()
+			return
+		}
+		_, _ = io.WriteString(w, body)
+	})
+}
+
+func getWith(t *testing.T, h http.Handler, path, accept string) *httptest.ResponseRecorder {
+	t.Helper()
+	r := httptest.NewRequest(http.MethodGet, path, nil)
+	r.Header.Set("Accept-Encoding", accept)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	return w
+}
+
+// A browser that accepts brotli gets the first answer as gzip at once, and every later one as
+// brotli, compressed once in the background from an uncompressed answer (agni issue 2159). A client
+// that takes gzip alone, or refuses br, never gets brotli.
+func TestAnImmutableAnswerGoesOutAsBrotliOnceCompressed(t *testing.T) {
+	body := strings.Repeat("a pour with a clearance hole around every via ", 2000)
+	var runs, background atomic.Int32
+	c := newImmutableCache(1 << 24)
+	h := c.wrap(layersLike(body, &runs, &background))
+	const browser = "gzip, deflate, br, zstd"
+
+	first := getWith(t, h, "/layers?k=1", browser)
+	if enc := first.Header().Get("Content-Encoding"); enc != "gzip" {
+		t.Fatalf("the first answer went out as %q, want gzip, so the open waits on no brotli", enc)
+	}
+	c.wait()
+	second := getWith(t, h, "/layers?k=1", browser)
+	if enc := second.Header().Get("Content-Encoding"); enc != "br" {
+		t.Fatalf("the second answer went out as %q, want br", enc)
+	}
+	got, err := io.ReadAll(brotli.NewReader(bytes.NewReader(second.Body.Bytes())))
+	if err != nil || string(got) != body {
+		t.Errorf("the brotli answer decodes to %d bytes (%v), want the %d-byte body", len(got), err, len(body))
+	}
+	if second.Body.Len() >= first.Body.Len() {
+		t.Errorf("brotli sent %d bytes against gzip's %d, want fewer", second.Body.Len(), first.Body.Len())
+	}
+	if !strings.Contains(strings.Join(second.Header().Values("Vary"), ","), "Accept-Encoding") || second.Header().Get(TimingHeader) != "" || second.Header().Get("Cache-Control") == "" {
+		t.Errorf("the brotli answer's headers are %v, want Vary: Accept-Encoding, the Cache-Control and no timing", second.Header())
+	}
+	getWith(t, h, "/layers?k=1", browser)
+	c.wait()
+	if runs.Load() != 2 || background.Load() != 1 {
+		t.Errorf("the handler ran %d times, %d of them for the cache, for three asks; want the first ask and one uncompressed ask to compress", runs.Load(), background.Load())
+	}
+
+	for _, accept := range []string{"gzip", "gzip, br;q=0"} {
+		getWith(t, h, "/layers?k=2", accept)
+		c.wait()
+		w := getWith(t, h, "/layers?k=2", accept)
+		if enc := w.Header().Get("Content-Encoding"); enc != "gzip" {
+			t.Errorf("Accept-Encoding %q got %q on its second ask, want gzip", accept, enc)
+		}
 	}
 }
 

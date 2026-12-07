@@ -2520,6 +2520,7 @@ export class ViewerPresenter {
     }
     const snapshot = await this.drawn();
     let resp: Pick<Awaited<ReturnType<DesignClient["getSheet"]>>, "content" | "boardLayers" | "boardStack">;
+    let innerLater = false;
     if (packedBoard && phases) {
       // A board in WebGL comes a layer at a time (agni issues 2010 and 2016). Chunks a sheet view or
       // an earlier draw fetched are kept, so the canvas asks only for the layers it lacks.
@@ -2532,7 +2533,11 @@ export class ViewerPresenter {
         this.boardChunks = await this.boardCatalog(snapshot);
       }
       this.adoptBoardRows(this.boardChunks!.rows);
-      await this.fetchBoardLayers(this.layersToFetch(), this.boardChunks!.stack === undefined, progress);
+      // The inner copper comes after the first draw, so a board with full inner planes shows over a
+      // slow link before its planes arrive (agni issue 2159). fetchShownLayers asks for it below.
+      const split = firstFrame(this.layersToFetch(), this.boardRows);
+      innerLater = split.later.length > 0;
+      await this.fetchBoardLayers(split.now, this.boardChunks!.stack === undefined, progress);
       const chunks = this.boardChunks!;
       // Merging and drawing block the page. On an open slow enough that the loader shows, the label
       // paints before each starts.
@@ -2573,6 +2578,9 @@ export class ViewerPresenter {
       this.boardStack = resp.boardStack;
       this.render.setBoardLayers(this.boardRows, this.hiddenLayers);
       this.pushOverview(sheetId);
+      // The inner copper the first draw left out comes now, and the board redraws with it, keeping
+      // any view the reader has moved to meanwhile.
+      if (innerLater) void this.fetchShownLayers();
     } else {
       // A schematic draws every layer row, so no rule meant for the board reaches it.
       this.render.setBoardLayers([], new Set());
@@ -2689,6 +2697,15 @@ export function areaSubjects(area: Selection): { kind: string; subject: string; 
 // Zones rows hide groups of the copper layers' chunks, so they hold none of their own.
 function everyChunk(rows: readonly BoardLayerRow[]): string[] {
   return [OTHER_CHUNK, ...rows.filter((r) => r.kind !== "pours" && r.kind !== "zones").map((r) => r.name)];
+}
+
+// firstFrame splits the chunks a board's first draw asks for into those it draws first and those it
+// fetches after (agni issue 2159). Inner copper waits: on a board with full inner planes those
+// layers are most of the bytes, and the outer copper, the edge, the drills and the rest show the
+// board without them.
+export function firstFrame(names: readonly string[], rows: readonly BoardLayerRow[]): { now: string[]; later: string[] } {
+  const inner = new Set(rows.filter((r) => r.kind === "copper" && r.side === "inner").map((r) => r.name));
+  return { now: names.filter((n) => !inner.has(n)), later: names.filter((n) => inner.has(n)) };
 }
 
 // paintIfShown lets the browser paint the loader's new label before the page blocks on a merge or a

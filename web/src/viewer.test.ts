@@ -1465,7 +1465,7 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     new DataView(records.buffer).setUint32(8, 1, true);
     return create(PackedSheetSchema, { sheetId: "board", layer, originX: BigInt(start), originY: 0n, vertices: new Uint8Array(8), primitives: records, runs: [create(PackedRunSchema, { start, count: 1 })] });
   };
-  const order = ["(other)", "F.Cu", "B.Cu", "Edge", "F.Fab"];
+  const order = ["(other)", "F.Cu", "B.Cu", "Edge", "F.Fab", "In1.Cu"];
   type LayersReq = { geometryKey: string; layers: string[]; stackData: boolean };
   type KeysReq = { keysKey: string; layers: string[]; stack: boolean };
   // layeredHarness answers the catalog with the next pair of keys each time it is asked, and each half
@@ -1575,6 +1575,23 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     // The drawn board carries each layer's keys, put back with its geometry.
     expect(drawnNets(h)).toEqual(["B.Cu@k1", "Edge@k1", "F.Cu@k1"]);
     expect(h.render.setBoardLayers).toHaveBeenLastCalledWith(rows, new Set(["F.Fab"]));
+  });
+
+  it("draws the board before its inner copper arrives, then redraws with it (agni 2159)", async () => {
+    const h = layeredHarness();
+    const inner = { name: "In1.Cu", kind: "copper", side: "inner", color: "#c2c200", svgSelector: '[data-layer="In1.Cu"]', groups: [8] };
+    const catalog = h.getBoardCatalog.getMockImplementation()!;
+    h.getBoardCatalog.mockImplementation((async (req: unknown) => ({ ...(await catalog(req)), boardLayers: [...rows, inner] })) as never);
+    await h.presenter.openFile("m", "x.kicad_pcb");
+    await h.presenter.setMode("webgl");
+    await h.presenter.showSheet("board");
+    const boards = () => (h.canvas.showSheet as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0] as PackedSheet).filter((s) => s.sheetId === "board");
+    expect(layerCalls(h)[0]).toEqual({ geometryKey: "g1", layers: ["(other)", "F.Cu", "B.Cu", "Edge"], stackData: true });
+    expect(boards()[0].primitives.byteLength / 12).toBe(3);
+    await vi.waitFor(() => expect(layerCalls(h)).toHaveLength(2));
+    expect(layerCalls(h)[1]).toEqual({ geometryKey: "g1", layers: ["In1.Cu"], stackData: false });
+    await vi.waitFor(() => expect(drawnLines(h)).toBe(4));
+    expect(drawnNets(h)).toEqual(["B.Cu@k1", "Edge@k1", "F.Cu@k1", "In1.Cu@k1"]);
   });
 
   it("opens with the reader's kept choice", async () => {

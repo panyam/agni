@@ -37,6 +37,10 @@ type Timing struct {
 func (t Timing) Interceptor() connect.UnaryInterceptorFunc {
 	return func(next connect.UnaryFunc) connect.UnaryFunc {
 		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
+			if ctx.Value(backgroundKey{}) != nil {
+				// The immutable cache asking for an answer to compress, which no client asked for.
+				return next(ctx, req)
+			}
 			asked := req.Header().Get(TimingHeader)
 			logging := t.Slow > 0 && t.Log != nil
 			if asked == "" && !logging && t.Diagnostics == nil {
