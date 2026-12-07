@@ -12,8 +12,9 @@ The capacitor sits on the bottom of the board, so the board view turns over to s
 Open the design in the viewer with `agni open <design>` or from the server's file browser. The
 canvas shows a schematic sheet. Press **Sheets** on the rail down the page's left edge, and open the
 Board tile beside the canvas. The board now sits in a view of its own, and you can dock or float it
-anywhere. **Checks** and **Review** stand on the rail down the right edge, beside the drawer each
-opens.
+anywhere. **Checks** and **Review** stand on the rail down the right edge, and each opens a drawer
+of its own. A tab's ⋯ menu moves a panel into another drawer or into a new one, and a new drawer adds
+its own button to the rail.
 
 To jump to a part, a net or a pin by name, press **Find** under the canvas's bar, or press **/**.
 Type part of the name, and Enter goes to the first match. When no name holds what you typed, its

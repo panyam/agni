@@ -4,16 +4,18 @@
 // the grid, a float or a drawer, and hands it back (release) when it leaves, so an island survives
 // its panel being closed, reopened or moved, and C11's shell + islands split is untouched.
 //
-// The design's own navigation (Sheets) opens from a drawer on the left, and what the engine found and
-// what a person asked for (Checks, Review and their reference panels) from a drawer on the right, so
-// the drawing and the board beside it keep the width (agni issue 1542). A reader can dock any of
-// them back into the grid from its ⋯ menu, and Reset layout puts them back in their drawers.
-import { createDock, type Dock, type PanelDef } from "@panyam/tsappkit-dock";
+// The design's own navigation (Sheets) opens from a drawer on the left. What the engine found (Checks
+// and its reference panels) and what a person asked for (Review) open from two drawers on the right,
+// so the drawing and the board beside it keep the width (agni issues 1542 and 2189). Each drawer has
+// a chip on its edge's rail. A reader can move a panel into another drawer, into a new one, or back
+// into the grid from its ⋯ menu, and Reset layout puts them back in their drawers.
+import { createDock, type Dock, type DrawerEdge, type PanelDef } from "@panyam/tsappkit-dock";
 import type { DockviewApi } from "dockview-core";
 import "dockview-core/dist/styles/dockview.css";
 
-const LEFT = { kind: "drawer", edge: "left" } as const;
-const RIGHT = { kind: "drawer", edge: "right" } as const;
+const SHEETS = { kind: "drawer", edge: "left", drawer: "sheets" } as const;
+const CHECKS = { kind: "drawer", edge: "right", drawer: "checks" } as const;
+const REVIEW = { kind: "drawer", edge: "right", drawer: "review" } as const;
 
 // VIEWER_PANELS is the registry that the dock is built from. Panel ids double as dockview ids and as
 // the data-dock-panel key of the server-rendered hole. Every panel opens on a fresh page, in the grid
@@ -36,21 +38,22 @@ export const VIEWER_PANELS: readonly PanelDef[] = [
   // It tabs behind the canvas and opens as a rail beside it, so its lists sit next to the sheet.
   { id: "agreement", title: "Agreement" },
   // The birds-eye sheet list (WS9-025), in the left drawer (agni issue 1542).
-  { id: "overview", title: "Sheets", defaultPlacement: LEFT },
-  // The findings with the Run button (WS9), the checklist verdict (WS9-052), and the references that
-  // explain them, as tabs in the right drawer (agni issue 1542).
-  { id: "checks", title: "Checks", defaultPlacement: RIGHT },
-  { id: "review", title: "Review", defaultPlacement: RIGHT },
-  { id: "rules", title: "Rules", defaultPlacement: RIGHT },
-  { id: "lexicon", title: "Lexicon", defaultPlacement: RIGHT },
-  { id: "coverage", title: "Coverage", defaultPlacement: RIGHT },
+  { id: "overview", title: "Sheets", defaultPlacement: SHEETS },
+  // The findings with the Run button (WS9) and the references that explain them are tabs in one right
+  // drawer. The checklist verdict (WS9-052) has a right drawer of its own (agni issue 2189).
+  { id: "checks", title: "Checks", defaultPlacement: CHECKS },
+  { id: "review", title: "Review", defaultPlacement: REVIEW },
+  { id: "rules", title: "Rules", defaultPlacement: CHECKS },
+  { id: "lexicon", title: "Lexicon", defaultPlacement: CHECKS },
+  { id: "coverage", title: "Coverage", defaultPlacement: CHECKS },
 ];
 
 // LAYOUT_KEY is where the dock saves its layout. tsappkit-dock saves a different shape from the
 // layout agni's own dock saved under "agni-work-page-dockview-layout-v3", so a new key starts every
 // reader on the default once, with Sheets, Checks and Review in their drawers. Bump it when the
-// default arrangement changes, since a saved layout wins over the default.
-export const LAYOUT_KEY = "agni-dock-v4";
+// default arrangement changes, since a saved layout wins over the default. v5 splits Review into a
+// drawer of its own (agni issue 2189), and a v4 save would load as one right drawer.
+export const LAYOUT_KEY = "agni-dock-v5";
 
 // RAIL_FRACTION and QUERY_FRACTION size the boot layout, a west rail for Properties beside a centre
 // column whose bottom fifth is the query panel. Fractions rather than pixels, so the rail's tab labels
@@ -161,34 +164,55 @@ export interface ViewerDock {
   addSheetView(id: string, title: string, element: HTMLElement, closed: () => void): void;
   setTitle(id: string, title: string): void;
   // toggleShown brings a panel to the front, opening its drawer, or closes the drawer when the panel
-  // is already in front in it. The header's drawer buttons and ⌘/Ctrl+G use it.
+  // is already in front in it. ⌘/Ctrl+G uses it.
   toggleShown(id: string): void;
   // hideDrawerOf closes the drawer a panel is in, and does nothing for a panel in the grid.
   hideDrawerOf(id: string): void;
   // reveal brings a panel to the front. A drawer would cover part of the grid, so for a panel in the
   // grid it also closes both drawers. A tour step and the Query shortcuts use it.
   reveal(id: string): boolean;
-  // drawerOpen reports whether either drawer is open.
+  // drawerOpen reports whether any drawer is open.
   drawerOpen(): boolean;
   // toggleAgreement opens the Agreement panel beside the canvas or puts it away, and reports whether
   // it is now open (toggleAgreementPanel).
   toggleAgreement(): boolean;
 }
 
-// DRAWER_PANELS are the panels the header's drawer buttons show, each opening the drawer that holds
-// it (agni issue 1542).
-export const DRAWER_PANELS = ["overview", "checks", "review"] as const;
+// DrawerChip is what a drawer's chip shows: the drawer it opens, the edge it sits on, and the drawer's
+// panels in tab order. The first panel names the chip.
+export interface DrawerChip {
+  drawer: string;
+  edge: DrawerEdge;
+  panels: string[];
+  title: string;
+}
 
-// DrawerRails are the strips down the page's left and right edges that hold the drawer buttons, each
-// beside the drawer it opens (agni issue 2029).
+// defaultChips are the chips for the drawers VIEWER_PANELS starts with, in the order the dock makes
+// them: one per drawer, named by its first panel.
+export function defaultChips(): DrawerChip[] {
+  const out: DrawerChip[] = [];
+  for (const p of VIEWER_PANELS) {
+    const at = p.defaultPlacement;
+    if (at?.kind !== "drawer") continue;
+    const drawer = at.drawer ?? at.edge;
+    const chip = out.find((c) => c.drawer === drawer);
+    if (chip) chip.panels.push(p.id);
+    else out.push({ drawer, edge: at.edge, panels: [p.id], title: p.title });
+  }
+  return out;
+}
+
+// DrawerRails are the strips down the page's left and right edges that hold the drawer chips, each
+// beside the drawers it opens (agni issue 2029).
 export interface DrawerRails {
   left: HTMLElement;
   right: HTMLElement;
 }
 
 // createViewerDock boots the dock, restoring the saved layout when there is one, and adds the Panels
-// menu to menuHost. Each drawer button goes in the rail on its drawer's edge, or beside the Panels
-// menu when the page has no rails.
+// menu to menuHost. Each drawer gets a chip in the rail on its edge, or beside the Panels menu when
+// the page has no rail there. The chips follow the dock's drawers as a reader moves panels between
+// them (agni issue 2189).
 export function createViewerDock(container: HTMLElement, park: HTMLElement, menuHost: HTMLElement, storage: Storage | null, rails?: DrawerRails): ViewerDock {
   const doc = container.ownerDocument;
   const sheetViews = new Map<string, SheetViewEntry>();
@@ -213,38 +237,70 @@ export function createViewerDock(container: HTMLElement, park: HTMLElement, menu
       overlay.style.pointerEvents = "";
     }
   };
-  const buttons: HTMLButtonElement[] = [];
-  // fronts is the panel in front in each open drawer, as drawerChanged reports it.
+  // fronts is the panel in front in each open drawer, by drawer id, as drawerChanged reports it.
   const fronts = new Map<string, string>();
   const inFront = (id: string): boolean => {
     const at = dock.where(id);
-    return at?.kind === "drawer" && fronts.get(at.edge) === id;
-  };
-  const markButtons = (): void => {
-    for (const b of buttons) b.classList.toggle("active", inFront(b.dataset.panel ?? ""));
+    return at?.kind === "drawer" && fronts.get(at.drawer) === id;
   };
   const toggleShown = (id: string): void => {
     const at = dock.where(id);
-    if (at?.kind === "drawer" && inFront(id)) dock.toggleDrawer(at.edge, false);
+    if (at?.kind === "drawer" && inFront(id)) dock.openDrawer(at.drawer, false);
     else dock.show(id);
   };
-  // The buttons go in before the dock exists, so the header has its height when dockview lays the
-  // grid out. A button added after shrank the grid, and the query strip with it.
-  for (const id of DRAWER_PANELS) {
-    const def = VIEWER_PANELS.find((p) => p.id === id)!;
-    const b = doc.createElement("button");
-    b.type = "button";
-    b.className = "mode-btn dock-drawer-btn";
-    b.dataset.panel = id;
-    b.textContent = def.title;
-    b.title = id === "overview" ? `Show or hide ${def.title} (⌘/Ctrl+G)` : `Show or hide ${def.title}`;
-    b.addEventListener("click", () => toggleShown(id));
-    buttons.push(b);
-    const edge = def.defaultPlacement?.kind === "drawer" ? def.defaultPlacement.edge : null;
-    const rail = edge === "left" || edge === "right" ? rails?.[edge] : undefined;
-    if (rail) b.classList.add("dock-rail-btn");
-    (rail ?? menuHost).appendChild(b);
-  }
+  // chips holds each drawer's chip by drawer id, with the call that stops it taking dropped tabs.
+  const chips = new Map<string, { button: HTMLButtonElement; undrop: () => void }>();
+  const railFor = (edge: DrawerEdge): HTMLElement | undefined => (edge === "left" || edge === "right" ? rails?.[edge] : undefined);
+  const markChips = (): void => {
+    for (const [drawer, c] of chips) c.button.classList.toggle("active", fronts.has(drawer));
+  };
+  // showChips makes the chips match the drawers: a chip per drawer, in the drawers' order on each
+  // edge. A chip keeps its element while its drawer lasts, and goes with it.
+  const showChips = (want: DrawerChip[]): void => {
+    for (const [drawer, c] of chips) {
+      if (want.some((w) => w.drawer === drawer)) continue;
+      c.undrop();
+      c.button.remove();
+      chips.delete(drawer);
+    }
+    for (const w of want) {
+      let c = chips.get(w.drawer);
+      if (!c) {
+        const b = doc.createElement("button");
+        b.type = "button";
+        b.className = "mode-btn dock-drawer-btn";
+        b.dataset.drawer = w.drawer;
+        b.addEventListener("click", () => {
+          if (dockReady) dock.openDrawer(w.drawer);
+        });
+        c = { button: b, undrop: () => undefined };
+        chips.set(w.drawer, c);
+      }
+      const b = c.button;
+      b.dataset.panel = w.panels[0];
+      b.textContent = w.title;
+      b.title = w.panels.includes("overview") ? `Show or hide ${w.title} (⌘/Ctrl+G)` : `Show or hide ${w.title}`;
+      const rail = railFor(w.edge);
+      b.classList.toggle("dock-rail-btn", !!rail);
+      // Inserting in order moves an existing chip to its place, so the rail reads as the edge does. A
+      // chip beside the Panels menu stays in front of it.
+      const host = rail ?? menuHost;
+      host.insertBefore(b, rail ? null : menuHost.querySelector(".dock-panels-btn"));
+    }
+    markChips();
+  };
+  const syncChips = (): void => {
+    if (!dockReady) return;
+    showChips(dock.drawers().map((d) => ({ drawer: d.id, edge: d.edge, panels: d.panels, title: d.title })));
+    for (const [drawer, c] of chips) {
+      c.undrop();
+      c.undrop = dock.dropTarget(c.button, drawer);
+    }
+  };
+  // The chips go in before the dock exists, so the header has its height when dockview lays the grid
+  // out. A button added after shrank the grid, and the query strip with it.
+  let dockReady = false;
+  showChips(defaultChips());
   const dock: Dock = createDock({
     container,
     panels: VIEWER_PANELS,
@@ -257,32 +313,37 @@ export function createViewerDock(container: HTMLElement, park: HTMLElement, menu
     release: (id, el) => {
       if (!sheetViews.has(id)) park.appendChild(el);
     },
-    // A sheet view that leaves the dock altogether is closed, and one that only moves is not.
+    // A sheet view that leaves the dock altogether is closed, and one that only moves is not. A move
+    // between drawers can change the panel a drawer's chip is named by, so the chips follow.
     moved: (id, _el, to) => {
       const v = sheetViews.get(id);
       if (v && to === null) {
         sheetViews.delete(id);
         v.closed();
       }
+      syncChips();
     },
-    drawerChanged: (edge, open, active) => {
-      if (open && active) fronts.set(edge, active);
-      else fronts.delete(edge);
-      markButtons();
+    drawerChanged: (_edge, open, active, drawer) => {
+      if (open && active) fronts.set(drawer, active);
+      else fronts.delete(drawer);
+      markChips();
     },
+    drawersChanged: () => syncChips(),
     storage,
     key: LAYOUT_KEY,
     // The viewer's page is light-only.
     theme: () => "light",
     drawers: { left: { size: 280 }, right: { size: 0.34 } },
   });
+  dockReady = true;
+  syncChips();
   dock.panelsMenu(menuHost);
   return {
     dock,
     toggleShown,
     hideDrawerOf: (id) => {
       const at = dock.where(id);
-      if (at?.kind === "drawer") dock.toggleDrawer(at.edge, false);
+      if (at?.kind === "drawer") dock.openDrawer(at.drawer, false);
     },
     drawerOpen: () => fronts.size > 0,
     reveal: (id) => {
