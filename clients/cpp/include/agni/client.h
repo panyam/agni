@@ -31,6 +31,10 @@ namespace agni {
 // The proto package this client was generated from. Connect refuses a server that speaks another.
 inline constexpr std::string_view kApi = "agni.v1";
 
+// kRoutingHeader is the metadata a design's routing key goes in, service.RoutingHeader on the server
+// (agni issue 1827).
+inline constexpr std::string_view kRoutingHeader = "x-agni-design";
+
 // GrpcTarget turns a server URL, such as http://127.0.0.1:8080 or https://agni.example:443, into the
 // host:port gRPC dials. A bare host:port passes through. It throws std::invalid_argument for any
 // other scheme.
@@ -67,8 +71,30 @@ class Client {
   std::shared_ptr<grpc::Channel> channel() const { return channel_; }
   const std::string& target() const { return target_; }
 
+  // ForDesign returns a client of the same server whose every call sends routing_key as
+  // x-agni-design, so a router in front of several replicas sends the calls to the replica reading
+  // that design (agni issues 1827 and 2151). The key is a snapshot's or a stored design's
+  // routing_key. A channel fixes its interceptors when it is made, so the client has a channel of its
+  // own. An empty key gives a client that sends none.
+  Client ForDesign(std::string routing_key) const;
+
+  // Ingest ingests a design on the replica its routing key picks, as agni --remote does (agni issue
+  // 2151). The first ingest can reach any replica, so it goes without read_board and only resolves
+  // the design. Its answer carries the key. Ingest deletes that snapshot, sending no key, so the
+  // delete reaches the replica holding it, then ingests request through ForDesign. It writes the
+  // snapshot to snapshot and the routed client to routed. Ask every later question, and delete the
+  // snapshot, through routed. A server that issues no key keeps the first snapshot when request
+  // reads no board.
+  grpc::Status Ingest(const v1::webapi::IngestRequest& request, v1::webapi::Snapshot* snapshot, Client* routed) const;
+
  private:
+  // Dial makes channel_ to target_ over creds_, adding token_ and route_ as metadata on every call.
+  void Dial();
+
   std::string target_;
+  std::shared_ptr<grpc::ChannelCredentials> creds_;
+  std::string token_;
+  std::string route_;
   std::shared_ptr<grpc::Channel> channel_;
   v1::webapi::ServerInfo info_;
 };

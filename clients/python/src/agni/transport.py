@@ -83,7 +83,12 @@ class ConnectTransport:
         self.strict = strict
         self.binary = binary
 
-    def call(self, rpc: Rpc, request: Message) -> Message:
+    # routes says this transport reaches a server that issues routing keys, so Client sends a
+    # snapshot's key as X-Agni-Design (agni issue 2151).
+    routes = True
+
+    def call(self, rpc: Rpc, request: Message, headers: Optional[Mapping[str, str]] = None) -> Message:
+        """Send one rpc. ``headers`` go on this request alone, after the transport's own."""
         if self.binary:
             body, content_type = request.SerializeToString(), "application/proto"
         else:
@@ -92,7 +97,7 @@ class ConnectTransport:
             self.base_url + rpc.path,
             data=body,
             method="POST",
-            headers={"Content-Type": content_type, **self.headers},
+            headers={"Content-Type": content_type, **self.headers, **(headers or {})},
         )
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:

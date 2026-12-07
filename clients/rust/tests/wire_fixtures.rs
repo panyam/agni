@@ -103,7 +103,16 @@ fn serve(agni: &Path, work: &Path) -> Server {
     let log = work.join("serve.log");
     let out = std::fs::File::create(&log).unwrap();
     let child = Command::new(agni)
-        .args(["serve", "--addr", &addr, "--mount", &mount])
+        // Every request is logged with the routing key it carried, for the routing test.
+        .args([
+            "serve",
+            "--addr",
+            &addr,
+            "--mount",
+            &mount,
+            "--slow-request",
+            "1ns",
+        ])
         .current_dir(work)
         .stdin(Stdio::null())
         .stdout(out.try_clone().unwrap())
@@ -361,4 +370,78 @@ fn camel(name: &str) -> String {
         }
     }
     out
+}
+
+/// Each call the server logged, as "method key", the key empty when the call carried none. A line is
+/// `slow request: /agni.v1.webapi.<Service>/<Method> took ...; routed <key>; ...`.
+fn routed_calls(log: &Path) -> Vec<String> {
+    let text = std::fs::read_to_string(log).unwrap_or_default();
+    text.lines()
+        .filter_map(|l| l.strip_prefix("slow request: /agni.v1.webapi."))
+        .map(|rest| {
+            let path = rest.split(' ').next().unwrap_or_default();
+            let method = path.rsplit('/').next().unwrap_or_default();
+            let key = rest
+                .split("; ")
+                .find_map(|part| part.strip_prefix("routed "))
+                .unwrap_or_default();
+            format!("{method} {key}")
+        })
+        .collect()
+}
+
+/// Every call after the first ingest sends the snapshot's routing key, and the server's log names it
+/// (agni issue 2151). The first ingest and the delete of its snapshot send none.
+#[tokio::test(flavor = "multi_thread")]
+async fn routes_every_call_after_the_first_ingest() {
+    let bin = TempDir::new("agni-rust-bin");
+    let agni = agni_binary(&bin.0);
+    let work = TempDir::new("agni-rust-routing");
+    let server = serve(&agni, &work.0);
+    let client = connect(&server).await;
+    let since = routed_calls(&server.log).len();
+
+    let (snap, routed) = client
+        .ingest(IngestRequest {
+            snapshot: Some(Snapshot {
+                uri: "mount://probe/boards/jetson-cut".into(),
+                ..Default::default()
+            }),
+            read_board: true,
+            ..Default::default()
+        })
+        .await
+        .expect("the routed ingest");
+    let key = snap.routing_key.clone();
+    assert!(
+        !key.is_empty(),
+        "the server issued the snapshot no routing key"
+    );
+    routed
+        .checks()
+        .check_design(CheckDesignRequest {
+            snapshot: snap.name.clone(),
+            ..Default::default()
+        })
+        .await
+        .expect("the check");
+    routed
+        .snapshots()
+        .delete_snapshot(DeleteSnapshotRequest {
+            name: snap.name.clone(),
+        })
+        .await
+        .expect("the delete");
+
+    let got = routed_calls(&server.log)[since..].to_vec();
+    assert_eq!(
+        got,
+        vec![
+            "Ingest ".to_string(),
+            "DeleteSnapshot ".to_string(),
+            format!("Ingest {key}"),
+            format!("CheckDesign {key}"),
+            format!("DeleteSnapshot {key}"),
+        ]
+    );
 }

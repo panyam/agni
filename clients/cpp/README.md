@@ -41,6 +41,13 @@ st = client.Stub<webapi::SnapshotService>()->Ingest(&ctx, ingest, &snap);
 The client keeps no snapshot state. A server with `snapshot_recovery` ingests an evicted snapshot
 again by itself.
 
+A server behind a router can run as several replicas (agni issue 1827). `client.Ingest(request,
+&snapshot, &routed)` ingests a design where its routing key routes it, and writes the snapshot and
+a client whose every call sends the key as `x-agni-design`. Ask the snapshot's questions and delete
+it through `routed`. `client.ForDesign(key)` gives the same client for a stored design's
+`routing_key` from `GetDesign`, on a channel of its own. A single server ignores the header (agni
+issue 2151).
+
 ## Adding it to a CMake project
 
 The library needs protobuf and gRPC's C++ library, with `protoc` and `grpc_cpp_plugin`, and CMake

@@ -15,6 +15,12 @@ import (
 // slowCall runs one request through the timing interceptor, its handler spending a stage and a rule.
 func slowCall(t *testing.T, tm Timing) {
 	t.Helper()
+	routedCall(t, tm, "")
+}
+
+// routedCall is slowCall with the request carrying routed in X-Agni-Design, or no header for "".
+func routedCall(t *testing.T, tm Timing, routed string) {
+	t.Helper()
 	next := func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
 		end := timing.Begin(ctx, "rules")
 		time.Sleep(2 * time.Millisecond)
@@ -23,7 +29,11 @@ func slowCall(t *testing.T, tm Timing) {
 		timing.Cached(ctx, "model", "built")
 		return connect.NewResponse(&webapi.ListRulesResponse{}), nil
 	}
-	if _, err := tm.Interceptor()(next)(context.Background(), connect.NewRequest(&webapi.ListRulesRequest{})); err != nil {
+	req := connect.NewRequest(&webapi.ListRulesRequest{})
+	if routed != "" {
+		req.Header().Set("X-Agni-Design", routed)
+	}
+	if _, err := tm.Interceptor()(next)(context.Background(), req); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -60,12 +70,12 @@ func TestASlowEvaluationIsLoggedWithItsPlan(t *testing.T) {
 		Stages: []timing.Stage{{Name: "evaluate", Dur: 900 * time.Millisecond}, {Name: "read.netlist", Dur: 50 * time.Millisecond}},
 		Plans:  []timing.Plan{{Query: "net.reaches(?a, ?b) => ?a", Text: "goal\n  net.reaches(?a, ?b)"}},
 	}
-	line := SlowLine("/agni.v1.webapi.QueryService/RunQuery", time.Millisecond, s)
+	line := SlowLine("/agni.v1.webapi.QueryService/RunQuery", "", time.Millisecond, s)
 	if !strings.Contains(line, "plan for net.reaches(?a, ?b) => ?a") || !strings.Contains(line, "    goal") {
 		t.Errorf("a slow evaluation's line carries no plan:\n%s", line)
 	}
 	s.Stages[0].Name = "read.board"
-	if line := SlowLine("x", time.Millisecond, s); strings.Contains(line, "plan for") {
+	if line := SlowLine("x", "", time.Millisecond, s); strings.Contains(line, "plan for") {
 		t.Errorf("a line whose slowest stage was a read carries a plan:\n%s", line)
 	}
 }
@@ -81,11 +91,30 @@ func TestASlowRequestNamesAShapeTilingFellShortOn(t *testing.T) {
 			{Layer: "In2.Cu", Net: "+3V3", Vertices: 66000, Cells: 3, LargestCell: 60000, Uncut: 1},
 		},
 	}
-	line := SlowLine("/agni.v1.webapi.DesignViewService/GetSheet", time.Millisecond, s)
+	line := SlowLine("/agni.v1.webapi.DesignViewService/GetSheet", "", time.Millisecond, s)
 	if !strings.Contains(line, "tiling fell short on In2.Cu +3V3:") || !strings.Contains(line, "1 uncut") {
 		t.Errorf("the line does not name the uncut shape:\n%s", line)
 	}
 	if strings.Contains(line, "In1.Cu GND") {
 		t.Errorf("the line names a shape that tiled well:\n%s", line)
+	}
+}
+
+// A slow request's line names the routing key it carried, so a replica's log says which design a
+// request was routed by, and a client's test can see the header arrive (agni issue 2151). A request
+// with no key names none.
+func TestASlowRequestNamesTheRoutingKeyItCarried(t *testing.T) {
+	var lines []string
+	log := func(format string, args ...any) { lines = append(lines, fmt.Sprintf(format, args...)) }
+	routedCall(t, Timing{Slow: time.Nanosecond, Log: log}, "8f3a")
+	routedCall(t, Timing{Slow: time.Nanosecond, Log: log}, "")
+	if len(lines) != 2 {
+		t.Fatalf("logged %d lines, want two: %q", len(lines), lines)
+	}
+	if !strings.Contains(lines[0], "; routed 8f3a") {
+		t.Errorf("the routed request's line names no key: %s", lines[0])
+	}
+	if strings.Contains(lines[1], "routed") {
+		t.Errorf("a request without the header names a key: %s", lines[1])
 	}
 }

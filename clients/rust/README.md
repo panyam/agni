@@ -58,6 +58,12 @@ A server started with `--auth tokens` refuses a call without a good token (agni 
 Some(&pem))` also trusts the PEM certificates in `pem`, such as a team's own CA (agni issue 1765).
 For other TLS settings, build a `tonic::transport::Channel` and pass it to `Client::with_channel`.
 
+A server behind a router can run as several replicas (agni issue 1827). `client.ingest(request)`
+ingests a design where its routing key routes it and returns the snapshot with a `Client` whose
+every call sends the key as `x-agni-design`. Ask the snapshot's questions and delete it through that
+client. `client.for_design(key)` gives the same client for a stored design's `routing_key` from
+`GetDesign`. A single server ignores the header (agni issue 2151).
+
 ## Errors
 
 A failed call returns a `tonic::Status`. `agni_client::details` decodes the details it carries, and

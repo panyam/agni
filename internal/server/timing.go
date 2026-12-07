@@ -57,7 +57,7 @@ func (t Timing) Interceptor() connect.UnaryInterceptorFunc {
 				}
 			}
 			if logging && snap.Total > t.Slow {
-				t.Log("%s", SlowLine(proc, t.Slow, snap))
+				t.Log("%s", SlowLine(proc, req.Header().Get(service.RoutingHeader), t.Slow, snap))
 			}
 			if t.Diagnostics != nil {
 				t.Diagnostics.observe(req, resp, err, snap)
@@ -68,10 +68,15 @@ func (t Timing) Interceptor() connect.UnaryInterceptorFunc {
 }
 
 // SlowLine is the log line for one slow request: what took longest, which tier answered each cached
-// read, the slowest rules, and the plan when evaluating a query was the slowest stage.
-func SlowLine(procedure string, over time.Duration, s timing.Snapshot) string {
+// read, the slowest rules, and the plan when evaluating a query was the slowest stage. routed is the
+// routing key the request carried in X-Agni-Design, and the line names it when there is one, so a
+// replica's log says which design a slow request was routed by (agni issue 2151).
+func SlowLine(procedure, routed string, over time.Duration, s timing.Snapshot) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "slow request: %s took %s, over %s", procedure, s.Total.Round(time.Millisecond), over)
+	if routed != "" {
+		fmt.Fprintf(&b, "; routed %s", routed)
+	}
 	if st, ok := s.Slowest(); ok {
 		fmt.Fprintf(&b, "; slowest stage %s %s", st.Name, st.Dur.Round(time.Millisecond))
 	}
