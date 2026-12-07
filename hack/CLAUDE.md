@@ -24,6 +24,7 @@ This file covers the release bundle, the images, the native tools, the fetched s
 - `hack/samples.pin` holds the version and one checksum per artifact. Each artifact has its own stamp, so `make samples` and `make samples-oracle` compose.
 - **There is no offline escape hatch, by design.** Every failure path exits non-zero, and a test reading the corpus fatals rather than skips. A silent missing corpus would let its tests pass over an empty set.
 - The gate takes `samples-oracle`, the 19MB both-views corpus. The cross-view tests read a board file, and a test whose fixture is absent skips.
+- `tools/samples/boards/` (glasgow, mnt-reform, Jetson and the rest) comes from `oracle-corpus`. `tutorial-board` alone leaves it empty, so an exercise reading those boards fetches `oracle-corpus` itself (agni 1827).
 - The gate fetches `tutorial-board`, `oracle-corpus`, `odb-altium` (foxBMS's Altium-written ODB++ jobs), `allegro` (the BeagleBone AI with its Allegro extract and copper films) and `cadence-exports`. `make odb-oracle` adds `odb-kicad`.
 - **A pin bump needs the samples release to exist first**, or every CI job fails at the fetch. A samples PR merges and is tagged before the agni PR that pins it goes green.
 - **agni-samples' CI reads every design with its pinned agni RELEASE.** `AGNI_VERSION` in its `verify.yml` names that release, and the README calls it the oldest supported version. A samples change that needs a newer reader fails there. The order is then an agni release, a samples PR raising that floor, merge, tag samples, then the pin (agni 1382).
