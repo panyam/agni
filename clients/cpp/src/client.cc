@@ -1,5 +1,7 @@
 #include "agni/client.h"
 
+#include "agni/v1/webapi/snapshot.grpc.pb.h"
+
 #include <algorithm>
 #include <fstream>
 #include <iterator>
@@ -7,6 +9,7 @@
 #include <stdexcept>
 #include <utility>
 
+#include <google/protobuf/empty.pb.h>
 #include <google/protobuf/unknown_field_set.h>
 #include <grpcpp/support/client_interceptor.h>
 
@@ -19,29 +22,32 @@ using grpc::experimental::InterceptionHookPoints;
 using grpc::experimental::Interceptor;
 using grpc::experimental::InterceptorBatchMethods;
 
-// BearerToken adds the authorization metadata to every call. A gRPC call credential would do the
-// same, but gRPC sends call credentials only over TLS, and agni serve speaks cleartext for now.
-class BearerToken : public Interceptor {
+// Header adds one metadata entry to every call: the bearer token, or a design's routing key. A gRPC
+// call credential would do the same for the token, but gRPC sends call credentials only over TLS,
+// and agni serve speaks cleartext for now.
+class Header : public Interceptor {
  public:
-  explicit BearerToken(const std::string* value) : value_(value) {}
+  Header(const std::string* name, const std::string* value) : name_(name), value_(value) {}
   void Intercept(InterceptorBatchMethods* methods) override {
     if (methods->QueryInterceptionHookPoint(InterceptionHookPoints::PRE_SEND_INITIAL_METADATA)) {
-      methods->GetSendInitialMetadata()->insert({"authorization", *value_});
+      methods->GetSendInitialMetadata()->insert({*name_, *value_});
     }
     methods->Proceed();
   }
 
  private:
+  const std::string* name_;
   const std::string* value_;
 };
 
-class BearerTokenFactory : public ClientInterceptorFactoryInterface {
+class HeaderFactory : public ClientInterceptorFactoryInterface {
  public:
-  explicit BearerTokenFactory(std::string token) : value_("Bearer " + std::move(token)) {}
-  Interceptor* CreateClientInterceptor(ClientRpcInfo*) override { return new BearerToken(&value_); }
+  HeaderFactory(std::string name, std::string value) : name_(std::move(name)), value_(std::move(value)) {}
+  Interceptor* CreateClientInterceptor(ClientRpcInfo*) override { return new Header(&name_, &value_); }
 
  private:
   // The channel owns this factory and outlives every interceptor it makes.
+  const std::string name_;
   const std::string value_;
 };
 
@@ -78,14 +84,59 @@ Client::Client(std::string_view server, std::string token, const std::string& ca
   } else {
     creds = grpc::InsecureChannelCredentials();
   }
-  if (token.empty()) {
-    channel_ = grpc::CreateChannel(target_, creds);
+  creds_ = std::move(creds);
+  token_ = std::move(token);
+  Dial();
+}
+
+void Client::Dial() {
+  std::vector<std::unique_ptr<ClientInterceptorFactoryInterface>> interceptors;
+  if (!token_.empty()) interceptors.push_back(std::make_unique<HeaderFactory>("authorization", "Bearer " + token_));
+  if (!route_.empty()) interceptors.push_back(std::make_unique<HeaderFactory>(std::string(kRoutingHeader), route_));
+  if (interceptors.empty()) {
+    channel_ = grpc::CreateChannel(target_, creds_);
     return;
   }
-  std::vector<std::unique_ptr<ClientInterceptorFactoryInterface>> interceptors;
-  interceptors.push_back(std::make_unique<BearerTokenFactory>(std::move(token)));
-  channel_ = grpc::experimental::CreateCustomChannelWithInterceptors(target_, creds, grpc::ChannelArguments(),
+  channel_ = grpc::experimental::CreateCustomChannelWithInterceptors(target_, creds_, grpc::ChannelArguments(),
                                                                      std::move(interceptors));
+}
+
+Client Client::ForDesign(std::string routing_key) const {
+  Client c = *this;
+  c.route_ = std::move(routing_key);
+  c.Dial();
+  return c;
+}
+
+grpc::Status Client::Ingest(const v1::webapi::IngestRequest& request, v1::webapi::Snapshot* snapshot,
+                            Client* routed) const {
+  v1::webapi::IngestRequest probe = request;
+  probe.set_read_board(false);
+  v1::webapi::Snapshot first;
+  {
+    grpc::ClientContext ctx;
+    grpc::Status st = Stub<v1::webapi::SnapshotService>()->Ingest(&ctx, probe, &first);
+    if (!st.ok()) return st;
+  }
+  if (first.routing_key().empty() && !request.read_board()) {
+    *snapshot = std::move(first);
+    *routed = *this;
+    return grpc::Status::OK;
+  }
+  {
+    v1::webapi::DeleteSnapshotRequest del;
+    del.set_name(first.name());
+    google::protobuf::Empty empty;
+    grpc::ClientContext ctx;
+    grpc::Status st = Stub<v1::webapi::SnapshotService>()->DeleteSnapshot(&ctx, del, &empty);
+    if (!st.ok()) return st;
+  }
+  Client r = ForDesign(first.routing_key());
+  grpc::ClientContext ctx;
+  grpc::Status st = r.Stub<v1::webapi::SnapshotService>()->Ingest(&ctx, request, snapshot);
+  if (!st.ok()) return st;
+  *routed = std::move(r);
+  return grpc::Status::OK;
 }
 
 grpc::Status Client::Connect(v1::webapi::ServerInfo* info) {

@@ -24,6 +24,7 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <regex>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -73,8 +74,9 @@ class Server {
       if (chdir(work_.c_str()) != 0) _exit(126);
       setenv("HOME", (work_ / "home").c_str(), 1);
       setenv("XDG_CONFIG_HOME", (work_ / "home").c_str(), 1);
-      execl(agni.c_str(), agni.c_str(), "serve", "--addr", addr_.c_str(), "--mount", mount.c_str(),
-            static_cast<char*>(nullptr));
+      // Every request is logged with the routing key it carried, for the routing check.
+      execl(agni.c_str(), agni.c_str(), "serve", "--addr", addr_.c_str(), "--mount", mount.c_str(), "--slow-request",
+            "1ns", static_cast<char*>(nullptr));
       _exit(127);
     }
   }
@@ -253,6 +255,60 @@ std::string Flag(int argc, char** argv, const std::string& name) {
 
 }  // namespace
 
+// RoutedCalls is each call the server logged, as "method key", the key empty when the call carried
+// none.
+std::vector<std::string> RoutedCalls(const std::string& log) {
+  static const std::regex line(R"(slow request: /agni\.v1\.webapi\.\w+/(\w+) took [^;\n]*(?:; routed ([^;\s]+))?)");
+  std::vector<std::string> out;
+  for (auto it = std::sregex_iterator(log.begin(), log.end(), line); it != std::sregex_iterator(); ++it) {
+    out.push_back((*it)[1].str() + " " + (*it)[2].str());
+  }
+  return out;
+}
+
+// RoutingProblem checks that every call after the first ingest sends the snapshot's routing key, and
+// that the first ingest and the delete of its snapshot send none (agni issue 2151). It returns what
+// differs, or "".
+std::string RoutingProblem(const agni::Client& client, const Server& server) {
+  size_t since = RoutedCalls(server.Log()).size();
+  webapi::IngestRequest req;
+  req.mutable_snapshot()->set_uri("mount://probe/boards/jetson-cut");
+  req.set_read_board(true);
+  webapi::Snapshot snap;
+  agni::Client routed = client;
+  if (auto st = client.Ingest(req, &snap, &routed); !st.ok()) return "Ingest: " + st.error_message();
+  const std::string& key = snap.routing_key();
+  if (key.empty()) return "the server issued the snapshot no routing key";
+  {
+    webapi::CheckDesignRequest check;
+    check.set_snapshot(snap.name());
+    webapi::CheckDesignResponse resp;
+    grpc::ClientContext ctx;
+    if (auto st = routed.Stub<webapi::CheckService>()->CheckDesign(&ctx, check, &resp); !st.ok()) {
+      return "CheckDesign: " + st.error_message();
+    }
+  }
+  {
+    webapi::DeleteSnapshotRequest del;
+    del.set_name(snap.name());
+    gp::Empty empty;
+    grpc::ClientContext ctx;
+    if (auto st = routed.Stub<webapi::SnapshotService>()->DeleteSnapshot(&ctx, del, &empty); !st.ok()) {
+      return "DeleteSnapshot: " + st.error_message();
+    }
+  }
+  std::vector<std::string> all = RoutedCalls(server.Log());
+  std::vector<std::string> got(all.begin() + static_cast<long>(since), all.end());
+  std::vector<std::string> want = {"Ingest ", "DeleteSnapshot ", "Ingest " + key, "CheckDesign " + key,
+                                   "DeleteSnapshot " + key};
+  if (got == want) return "";
+  std::string msg = "the server logged";
+  for (const auto& g : got) msg += " [" + g + "]";
+  msg += ", want";
+  for (const auto& w : want) msg += " [" + w + "]";
+  return msg;
+}
+
 int main(int argc, char** argv) {
   std::string agni = Flag(argc, argv, "agni"), mount = Flag(argc, argv, "mount"), path = Flag(argc, argv, "fixtures");
 
@@ -288,6 +344,12 @@ int main(int argc, char** argv) {
     } else {
       std::cout << "ok   " << f.name() << "\n";
     }
+  }
+  if (std::string msg = RoutingProblem(client, server); !msg.empty()) {
+    ++failed;
+    std::cerr << "FAIL routing: " << msg << "\n";
+  } else {
+    std::cout << "ok   routing\n";
   }
   server.Stop();
 
