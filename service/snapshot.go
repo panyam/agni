@@ -305,6 +305,20 @@ func (r *ProjectResolver) snapshotStore() SnapshotStore {
 	return r.defs
 }
 
+// SnapshotDesign is the stored design, "designs/{design}", whose snapshot is named name, read from
+// the definitions store, or "" when the store holds no such snapshot or it names no stored design.
+// A replica's diagnostics ask it for a snapshot another replica made (agni issue 2155).
+func (r *ProjectResolver) SnapshotDesign(ctx context.Context, name string) string {
+	if r == nil {
+		return ""
+	}
+	def, err := r.snapshotStore().Get(ctx, name)
+	if err != nil {
+		return ""
+	}
+	return def.GetDesign()
+}
+
 // SnapshotsPersist reports whether this resolver's snapshot definitions outlive the process.
 func (r *ProjectResolver) SnapshotsPersist() bool {
 	return r != nil && r.snapshotStore().Persistent()

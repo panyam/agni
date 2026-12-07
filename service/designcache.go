@@ -101,6 +101,9 @@ type cacheEntry struct {
 	err     error
 	touched *formats.Touched
 	used    uint64
+	// asked is when a request last used the entry, on the same clock as used. A read made for the
+	// Preparer leaves it alone, so a prepare can tell whether anyone opened the design meanwhile.
+	asked uint64
 	// persisted is whether the persistent tier holds this value, restored from it or written to it.
 	persisted bool
 	// bytes is what the value holds in memory, by estimate (see heapBytes). It counts toward the
@@ -109,8 +112,9 @@ type cacheEntry struct {
 }
 
 // NewDesignCache keeps at most max entries, evicting the least recently used. Each layer's entry
-// counts once, so a design asked for by both a query and a drawing holds about four. max <= 0 means
-// a cache that keeps nothing.
+// counts once, and each sheet's drawing and each packed board layer is an entry of its own, so a
+// large board's open holds about 25. Once WithBudget gives it a byte budget, the budget alone decides
+// what it keeps and max stops counting (agni issue 2155). max <= 0 means a cache that keeps nothing.
 func NewDesignCache(max int) *DesignCache {
 	return &DesignCache{max: max, entries: map[string]*cacheEntry{}}
 }
@@ -173,9 +177,10 @@ func (b *byteBudget) add(n int64) {
 }
 
 // WithBudget bounds the bytes the cache's entries hold, by estimate, and returns c (agni issue 1972).
-// The cache evicts the least recently used entries past it, as it does past its count. A read the
-// budget cannot fit is refused with ErrResourceExhausted before it runs (see Admit). bytes <= 0
-// bounds nothing.
+// The cache evicts the least recently used entries past it, and no longer evicts by count, since the
+// count would drop reads the budget has room for (agni issue 2155). A read the budget cannot fit is
+// refused with ErrResourceExhausted before it runs (see Admit). bytes <= 0 bounds nothing, and the
+// count applies again.
 func (c *DesignCache) WithBudget(bytes int64) *DesignCache {
 	if c == nil {
 		return c
@@ -368,30 +373,63 @@ func (c *DesignCache) Kept(uris map[string]bool) KeptReads {
 	return k
 }
 
+// preparingKey marks a context whose reads are made for the Preparer rather than for a request.
+type preparingKey struct{}
+
+// preparing marks ctx's reads as the Preparer's, so they leave each entry's asked alone.
+func preparing(ctx context.Context) context.Context {
+	return context.WithValue(ctx, preparingKey{}, true)
+}
+
+// use records that a read under ctx used e. The caller holds c.mu.
+func (c *DesignCache) use(ctx context.Context, e *cacheEntry) {
+	c.tick++
+	e.used = c.tick
+	if ctx.Value(preparingKey{}) == nil {
+		e.asked = c.tick
+	}
+}
+
+// Tick is the cache's clock now, for Drop's since.
+func (c *DesignCache) Tick() uint64 {
+	if c == nil {
+		return 0
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.tick
+}
+
 // Drop removes the finished reads of any of uris, named as Kept names them, and returns how many it
-// removed. A read still running stays, since its waiters hold it. The Preparer drops what it
-// prepared once the persistent tier holds it, so the replica that took a write keeps none of the
-// design, and the replica the router sends it to restores it (agni issue 1827).
-func (c *DesignCache) Drop(uris map[string]bool) int {
+// removed. The Preparer drops what it prepared once the persistent tier holds it, so the replica
+// that took a write keeps none of the design, and the replica the router sends it to restores it
+// (agni issue 1827). When a request used any of those reads after since, someone has the design
+// open here, so Drop removes none of them and the open keeps its board (agni issue 2155). A read
+// still running stays, since its waiters hold it.
+func (c *DesignCache) Drop(uris map[string]bool, since uint64) int {
 	if c == nil || len(uris) == 0 {
 		return 0
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	n := 0
+	var drop []string
 	for key, e := range c.entries {
 		if _, uri := keyParts(key); !uris[uri] {
 			continue
 		}
+		if e.asked > since {
+			return 0
+		}
 		select {
 		case <-e.ready:
+			drop = append(drop, key)
 		default:
-			continue
 		}
-		c.removeLocked(key, e)
-		n++
 	}
-	return n
+	for _, key := range drop {
+		c.removeLocked(key, c.entries[key])
+	}
+	return len(drop)
 }
 
 // mb is n bytes in whole megabytes, rounded up.
@@ -463,8 +501,7 @@ func (c *DesignCache) peek(ctx context.Context, key string) (any, bool) {
 	c.mu.Lock()
 	e, ok := c.entries[key]
 	if ok {
-		c.tick++
-		e.used = c.tick
+		c.use(ctx, e)
 	}
 	c.mu.Unlock()
 	if !ok {
@@ -503,8 +540,7 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 		c.mu.Lock()
 		e, ok := c.entries[key]
 		if ok {
-			c.tick++
-			e.used = c.tick
+			c.use(ctx, e)
 			c.mu.Unlock()
 			release()
 			release, entered, ctx = func() {}, false, unslotted
@@ -548,8 +584,7 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 		}
 		c.misses.Add(1)
 		e = &cacheEntry{ready: make(chan struct{}), touched: formats.NewTouched()}
-		c.tick++
-		e.used = c.tick
+		c.use(ctx, e)
 		c.entries[key] = e
 		c.evictLocked(key)
 		c.mu.Unlock()
@@ -733,11 +768,12 @@ var (
 	boardCodec    = &protoCodec{empty: func() proto.Message { return &geom.BoardGeometry{} }}
 )
 
-// evictLocked drops the least recently used entries past the cache's count, and past its budget less
-// what running reads have reserved. It never drops keep, the entry just added or built.
+// evictLocked drops the least recently used entries past the cache's budget, less what running reads
+// have reserved, or past its count when it has no budget. It never drops keep, the entry just added
+// or built.
 func (c *DesignCache) evictLocked(keep string) {
 	for {
-		byCount := len(c.entries) > c.max
+		byCount := c.bud == nil && len(c.entries) > c.max
 		if !byCount && (c.bud == nil || !c.bud.over()) {
 			return
 		}

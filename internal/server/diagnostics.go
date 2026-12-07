@@ -46,6 +46,9 @@ type Diagnostics struct {
 	evicted  int64
 	refused  int64
 	requests int
+	// snapshotDesign names the stored design a snapshot's definition reads, or "" for none (see
+	// NamesSnapshots).
+	snapshotDesign func(ctx context.Context, snapshot string) string
 	// snapshots maps a snapshot's name to the design it was ingested for, and reads maps the URI a
 	// cached read names, a design's or its board's, to the design it was read for.
 	snapshots map[string]string
@@ -192,6 +195,32 @@ func (d *Diagnostics) shape(line *feedback.DesignLine, k service.KeptReads) {
 	}
 }
 
+// NamesSnapshots has d ask names for the stored design a snapshot reads, when d never saw it
+// ingested, as a replica doesn't for a snapshot another replica made (agni issue 2155). names
+// answers "" for a snapshot of no stored design, and d then goes by what its reads name. d asks once
+// per snapshot. It may be called after Start.
+func (d *Diagnostics) NamesSnapshots(names func(ctx context.Context, snapshot string) string) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.snapshotDesign = names
+}
+
+// storedDesign is the identity of the stored design snapshot reads, by asking NamesSnapshots' names
+// outside d.mu, or "" when d knows the snapshot already, has no names, or the snapshot reads none.
+func (d *Diagnostics) storedDesign(snapshot string) string {
+	if snapshot == "" {
+		return ""
+	}
+	d.mu.Lock()
+	_, known := d.snapshots[snapshot]
+	names := d.snapshotDesign
+	d.mu.Unlock()
+	if known || names == nil {
+		return ""
+	}
+	return names(context.Background(), snapshot)
+}
+
 // number is a design's number in the lines.
 func (d *Diagnostics) number(uri string) uint64 { return d.Keys.Number(uri) }
 
@@ -200,6 +229,10 @@ func (d *Diagnostics) observe(req connect.AnyRequest, resp connect.AnyResponse, 
 	design, viewer := "", ""
 	msg := req.Any()
 	ingest, isIngest := msg.(*webapi.IngestRequest)
+	stored := ""
+	if m, ok := msg.(interface{ GetSnapshot() string }); ok && !isIngest {
+		stored = d.storedDesign(m.GetSnapshot())
+	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if d.designs == nil {
@@ -225,6 +258,9 @@ func (d *Diagnostics) observe(req connect.AnyRequest, resp connect.AnyResponse, 
 		if m, ok := msg.(interface{ GetSnapshot() string }); ok {
 			viewer = m.GetSnapshot()
 			design = d.snapshots[viewer]
+			if design == "" && stored != "" {
+				design = stored
+			}
 		}
 	}
 	if design == "" {
@@ -240,6 +276,10 @@ func (d *Diagnostics) observe(req connect.AnyRequest, resp connect.AnyResponse, 
 	}
 	if design == "" {
 		return
+	}
+	if viewer != "" && d.snapshots[viewer] == "" {
+		// Later requests on the snapshot go by what this one found, without asking the store again.
+		d.remember(d.snapshots, viewer, design)
 	}
 	dd := d.designs[design]
 	if dd == nil {
