@@ -20,12 +20,16 @@ Alice has a board in her git checkout. She starts `agni serve` on her laptop in 
 server and signs in as Alice. The team server lists the design as served by Alice's node.
 
 Bob opens the design at `agni.team`. The team server reads none of the board. It forwards each call
-from Bob's page to Alice's node, and the answers come back the same way. Alice changes a footprint in
-her EDA tool and saves. Her node reads the board again. Bob's tab redraws.
+from Bob's page to Alice's node, and the answers come back the same way. Bob can't change the design.
+He runs checks, saves reports and reviews, and the team server keeps each of those as a record.
+
+Alice changes a footprint in her EDA tool and exports the new netlist pair. Nothing happens yet. Then
+she runs `agni designs push`. Her node ingests the pushed files and serves them at once, and Bob's tab
+redraws. The node uploads the files to the team server's bucket in the background.
 
 Alice saves a check run. The team server keeps it as a report on the design.
 
-Alice closes her laptop. Bob's page says that the node left. It falls back to the stored copy and
+Alice closes her laptop. Bob's page says that the node left. It falls back to Alice's last push and
 analyses it in his own browser, as mission 2161 does.
 
 Carol runs a node on an older agni release. Each of her answers names the build that made it. Bob's
@@ -49,6 +53,9 @@ Each item names the file it was read from.
   `X-Agni-Design` on every Connect call and raw fetch (`web/src/routing.ts`), and the CLI does the same
   under `--remote` (`routingTransport` in `cmd/agni/remote.go`). The Helm chart's ingress hashes on
   that header (`deploy/helm/agni/templates/service.yaml`).
+- agni has no way to edit a design. Every change comes from the owner's EDA tool as new files.
+- `agni designs push <folder>` sends a folder's files to a server as a stored design
+  (`cmd/agni/designs.go`).
 - `agni --remote` sends `query`, `check`, `trace` and `review` to a server. It sends a manifest of the
   design's files with their hashes, and then the contents the server reports missing (`BlobsMissing`
   and `UploadBlobs` in `protos/agni/v1/webapi/snapshot.proto`).
@@ -98,14 +105,12 @@ the team server. The node computes the results, and `CreateReport` accepts them 
 browser's report in mission 2161. The report says where it ran and which build ran it, and a reader
 weighs it.
 
-**C32** says one design resolves the same way on every surface. Here the doc found a real conflict.
-Alice's folder and the stored copy are one design only while their files hash the same. Once Alice
-saves, `designs/{d}` names two different sets of files, one on her laptop and one in the bucket. The
-page would show Alice's copy while her node is up and the stored copy after she leaves, under one
-name. The doc proposes that the team server compare hashes on every registration and every change
-event. While they differ, it labels the node's answers as Alice's working copy, and it refuses to
-save a node's report against `designs/{d}`. "Copies that differ" below says what the page shows. The
-user decides whether a working copy should get a name of its own.
+**C32** says one design resolves the same way on every surface. A node that read Alice's folder on
+every save would break it. `designs/{d}` would name one set of files on her laptop and another in the
+bucket. So a node serves only what Alice pushed, and each push is a revision named by its files'
+hashes. The node's copy and the stored copy differ only while a push uploads. "Copies that differ"
+below says what the page shows for that time. A node-only design has no stored copy, so it has nothing
+to differ from.
 
 ## The transport
 
@@ -157,7 +162,7 @@ The doc recommends the reverse HTTP/2 tunnel for calls, and the relay for events
 bursty and cacheable, and HTTP/2 already carries them with headers, cancellation and flow control.
 Events are small and go to every tab on a design, and a massrelay room already delivers them.
 
-So the node uses both. It holds one tunnel per design for the team server's calls. It reports a save
+So the node uses both. It holds one tunnel per design for the team server's calls. It reports a push
 with an ordinary Connect call to the team server, and the team server posts the change to the
 design's room. massrelay issue 86 closes unbuilt. goapplib issue 283 takes the tunnel as its
 transport.
@@ -237,27 +242,35 @@ Two placement problems need tickets.
 
 ## Change events
 
-Alice saves the board in her EDA tool. Her node notices the change, reads the files again and
-computes a new manifest. Nothing in agni watches a folder today, so the node needs a watcher, or a
-poll of the files' hashes.
+Alice exports a new netlist pair from her EDA tool and runs `agni designs push`. Her node reads the
+pushed files, ingests them and computes a new manifest. Her node serves the new revision at once.
 
-The node calls the team server with the design's name and the new manifest. The team server compares
-the manifest with the stored copy and posts a change event to the design's room. Bob's tab receives
-it. Its snapshot is now stale, so its next call answers `FAILED_PRECONDITION` with a
-`SnapshotUnavailable` detail. `web/src/snapshots.ts` ingests again and the viewer redraws.
+The node calls the team server with the design's name and the new manifest. The team server records
+the revision and posts a change event to the design's room. Bob's tab receives it. Its snapshot is now
+stale, so its next call answers `FAILED_PRECONDITION` with a `SnapshotUnavailable` detail.
+`web/src/snapshots.ts` ingests again and the viewer redraws. The node then uploads the files the
+bucket lacks, through `BlobsMissing` and `UploadBlobs`, in the background.
 
-Measure the redraw time this way. Step 4 of `make exercise-nodes` writes one value into the node's
-copy and times the gap between the write and the tab's next drawn frame. The mission's target is two
-seconds.
+A push is a step Alice takes, and saving in her EDA tool pushes nothing. An EDA tool writes a pair
+such as `.edn` and `.eds` one file at a time. A folder watcher could read a new netlist against an
+old schematic, and C21 makes the netlist the source of truth, so findings would land in the wrong
+places. agni has met pairs from different saves before
+([agni issue 2099](https://github.com/panyam/agni/issues/2099),
+[agni issue 2103](https://github.com/panyam/agni/issues/2103)). A watcher is later work. It would wait
+for every file to settle and check the pair before it pushes.
+
+Measure the redraw time this way. Step 4 of `make exercise-nodes` changes one value in the node's
+copy, pushes it, and times the gap between the push and the tab's next drawn frame. The mission's
+target is two seconds.
 
 ## Fallback order
 
 Bob's page needs an answer, and it tries three engines in order.
 
 1. Alice's node, when the registry names one.
-2. The browser engine over the stored copy, when the design is under `--wasm-max-bytes`.
+2. The browser engine over Alice's last push, when the design is under `--wasm-max-bytes`.
 3. A refusal that says why. Examples are "no node serves this design and it is too large for the
-   browser", or "this design has no stored copy".
+   browser", or "this design is node-only and no node serves it".
 
 When Alice leaves, the team server answers Bob's next call `UNAVAILABLE` with a detail saying the node
 left. The page shows that, switches to the browser engine, and ingests again. Today a page picks its
@@ -265,14 +278,18 @@ engine once, as it loads. Switching mid-session is new web work, ticket 6 of the
 
 ### Copies that differ
 
-Alice saves at 10:00 and pushes nothing. Her node's manifest no longer matches the stored copy. Bob's
-page shows a banner that the node's copy differs from the stored copy, with the time of the node's last
-registration. Each answer from the node carries that state.
+Alice pushes at 10:00 over a slow link, and the upload takes four minutes. Her node serves the new
+revision at once. Until the upload finishes, the bucket holds only the revision before it. Bob's page
+shows that the newest revision is still uploading. If Alice leaves before the upload ends, Bob's page
+falls back to the last revision the bucket holds whole, and it says which one.
 
-When Alice leaves, Bob's page falls back to the stored copy, and the board he sees may change. The
-banner says so. Reports follow the same rule. The team server saves a node's report against
-`designs/{d}` only when the report's design hash matches the stored copy. Mission ticket 9 decides
-when a node's copy reaches the bucket, on register or on every save. Either answer ends a divergence.
+Reports follow the revisions. A report on a node's revision attaches to that revision. The team server
+saves it once the revision's hash matches the manifest the node registered.
+
+A design can be node-only. Its files never reach the bucket, and the team server keeps only its
+records: the revisions' manifests, reports, reviews and notes. With no node serving it, a page
+refuses and says why. A team that keeps board files off a shared server uses this. Mission ticket 9
+builds it.
 
 ## The team server's engine work
 
@@ -318,7 +335,7 @@ its build id, so the team server can show it in the design list before any answe
 4. oneauth. Nothing found to add. Ticket 3 checks token lifetime.
 5. tsappkit. `BuildWatch` shipped with goapplib 282. The routing key's interceptor moves with 2152.
 6. agni, in the mission's ticket order. `make exercise-nodes` first, then node mode and registration,
-   forwarding, change events, fallback, build ids, the engine work, and when copies reach the bucket.
+   forwarding, change events, fallback, build ids, the engine work, and node-only designs.
    The page's relay routing and the shared relay key go in with registration.
 
 Each library tags a release before agni bumps to it.
@@ -328,9 +345,10 @@ Each library tags a release before agni bumps to it.
 1. Which transport, the tunnel or relay frames? The doc recommends the tunnel.
 2. Who may write a design? agni has no rule today. Three options are the person who created it, a
    list of writers on the design, or anyone whose connections can read all of its private sources.
-3. Should a node's diverged working copy get a name of its own, such as a revision of the design?
-   Or does the page show it under the design's name with a banner, as this doc proposes?
-4. When does a node's copy reach the bucket, on register or on every save? This is mission ticket 9.
-5. Should the team server forward MCP agent calls to a node, or refuse them and leave agents to a
+3. Should the team server forward MCP agent calls to a node, or refuse them and leave agents to a
    local server?
-6. Is the 100 MiB peak the right target, once ticket 2 measures an idle team server?
+4. Is the 100 MiB peak the right target, once ticket 2 measures an idle team server?
+
+Two earlier questions are settled by making a push the step that shares a change. A node's working copy
+needs no name of its own, since a node serves only pushed revisions. A node's copy reaches the bucket
+on each push, and a node-only design never sends it.
