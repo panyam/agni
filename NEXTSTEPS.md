@@ -45,6 +45,17 @@ bundle run connect-only. PR 2069 closed #2031, so a `postgres://` store signs in
 token (`?azure_auth=entra`). panyam/goapplib#267 (waiting) and #268 (P3) hold the goapplib side: a
 migration test, a server-scope GitHub user connection, and a fakegithub browser sign-in.
 
+**Missions #2161 (light server) and #2162 (nodes) were filed on 2026-12-07.** In #2161 a team
+server stores designs and each browser runs the engine. In #2162 a person's own `agni serve` answers
+for a design through the team server. #2162 is active, and its design doc is PR 2169 for #2168. That
+PR waits on six open questions it lists for the user, the transport first. #2161 is not active. It
+needs a C7 decision before its ticket 3, since it makes the browser a team server's default engine.
+Neither mission's other tickets are filed yet. PR 2167 closed #2125 and #2163. agni is on goapplib
+v0.8.3, so static files go through `PrecompressedFileServer` and the layer cache is goapplib's
+`immutable.Cache`. goapplib#281 (seeds) and #282 (build id) shipped in v0.8.3, and they wait for
+#2161's tickets 8 and 3. goapplib#283 and massrelay#86 wait on #2168's transport choice. #2170 (P3)
+holds `--viewer-rooms` across replicas.
+
 **Mission #1708 is paused** with all 52 tickets closed, the last in PRs 2042 and 2047. It aims at
 running agni check on a real board and trusting every verdict. Its exercise, `make exercise-checks` (#1712), holds Glasgow revC3's and
 Jetson's verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`, and last ran clean
@@ -60,7 +71,7 @@ audited yet. `cmd/agni/CLAUDE.md` and `build/check-rule.md` cover the oracles an
 admin through it, and nobody has followed it by hand on a fresh VM yet. v0.15.8 is the latest
 release.
 
-- **agni is on goapplib v0.7.51, oneauth v0.3.28, servicekit v0.2.8 and ci-actions v0.1.5.**
+- **agni is on goapplib v0.8.3, oneauth v0.3.29, servicekit v0.2.8 and ci-actions v0.1.6.**
   `--trusted-proxy` reads through servicekit's `TrustedProxies` (PR 1829). `--oidc-*` signs people
   in through an OpenID Connect provider beside or instead of GitHub, and `agni login --with oidc`
   uses its device flow (PR 1842). On Entra ID, `domain:` needs the `xms_edov` optional claim or
