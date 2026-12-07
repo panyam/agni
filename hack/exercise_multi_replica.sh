@@ -273,9 +273,6 @@ diagnostics:
 serve:
   s3_endpoint: http://s3:8333
   answers_store: s3://agni/answers
-  # The default keeps 15 reads, which a board with a dozen sheets fills alone, so each pod keeps
-  # what step 6 predicts only with more.
-  design_cache: 200
 env:
   - {name: PGPASSWORD, value: agni}
   - {name: AWS_ACCESS_KEY_ID, value: exercise}
