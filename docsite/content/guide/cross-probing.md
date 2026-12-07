@@ -184,9 +184,10 @@ board and says how much of each they share, such as "146 of 149 parts on the boa
 button reads the short form, such as "146/149 parts · 160/167 nets", until you open another design. On a
 design with no board the button is greyed out, and its tooltip says there is no board to compare
 with (agni issue 1989). The lists open in the Agreement panel, in a rail at the right of the
-canvas, so the sheet stays in view beside them. Click the button again to put the panel away. Like
-any other panel, you can drag it to another group or a drawer, resize it, or close it from its tab
-(agni issue 2003).
+canvas, so the sheet stays in view beside them. Click the button again, or the panel's **Refresh**,
+to compare again. Opening a design compares nothing, so a panel left open shows **Compare** until
+you press it (agni issue 2188). Like any other panel, you can drag it to another group or a drawer,
+resize it, or close it from its tab (agni issue 2003).
 
 The comparison follows three rules.
 

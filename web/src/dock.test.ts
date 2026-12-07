@@ -246,19 +246,21 @@ describe("the viewer's dock", () => {
     expect(group("canvas")?.activePanel?.id).toBe("canvas");
   });
 
-  // The agreement chip opens its lists beside the sheet they are about, and puts them away on a second
-  // click (agni issue 2003).
-  it("opens Agreement in a rail beside the canvas, and tabs it back behind the canvas on a second click", () => {
+  // The agreement chip opens its lists beside the sheet they are about (agni issue 2003). A second
+  // press compares again and leaves the panel open (agni issue 2188).
+  it("opens Agreement in a rail beside the canvas, and keeps it there on a second press", () => {
     const { v } = boot();
     const group = (id: string) => v.dock.api.getPanel(id)?.group;
     expect(group("agreement"), "the default layout tabs Agreement behind the canvas").toBe(group("canvas"));
     expect(group("canvas")?.activePanel?.id).toBe("canvas");
-    expect(v.toggleAgreement()).toBe(true);
+    v.openAgreement();
     expect(group("agreement")).not.toBe(group("canvas"));
     expect(group("agreement")?.panels.map((p) => p.id)).toEqual(["agreement"]);
     expect(group("canvas")?.activePanel?.id, "the sheet stays in front beside the lists").toBe("canvas");
-    expect(v.toggleAgreement()).toBe(false);
-    expect(group("agreement")).toBe(group("canvas"));
+    const rail = group("agreement");
+    v.openAgreement();
+    expect(group("agreement"), "a second press leaves the panel in its rail").toBe(rail);
+    expect(v.dock.api.getPanel("agreement")?.api.isVisible).toBe(true);
     expect(group("canvas")?.activePanel?.id).toBe("canvas");
   });
 
@@ -267,8 +269,11 @@ describe("the viewer's dock", () => {
     v.dock.place("agreement", { kind: "drawer", edge: "right" });
     v.hideDrawerOf("agreement");
     const shown = vi.spyOn(v.dock, "show");
-    expect(v.toggleAgreement()).toBe(true);
+    v.openAgreement();
     expect(shown).toHaveBeenCalledWith("agreement");
+    expect(v.dock.drawers().find((d) => d.id === "checks")?.open).toBe(true);
+    v.openAgreement();
+    expect(v.dock.drawers().find((d) => d.id === "checks")?.open, "a second press leaves the drawer open").toBe(true);
     expect(v.dock.where("agreement")).toEqual({ kind: "drawer", edge: "right", drawer: "checks" });
   });
 

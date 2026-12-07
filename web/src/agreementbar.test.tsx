@@ -4,16 +4,16 @@ import { NO_BOARD_TITLE, agreementIslands, type AgreementBarState } from "./agre
 import type { Agreement, AgreementEntry } from "./agreement.js";
 
 function mount(over: Partial<AgreementBarState> = {}) {
-  const onToggle = vi.fn();
+  const onCompare = vi.fn();
   const onPick = vi.fn<(e: AgreementEntry) => void>();
   const chip = document.createElement("div");
   const panel = document.createElement("div");
   document.body.append(chip, panel);
-  const bar = agreementIslands(chip, panel, { onToggle, onPick });
+  const bar = agreementIslands(chip, panel, { onCompare, onPick });
   for (const i of bar.islands) i.activate();
   bar.view.setState({ agreement: null, busy: false, open: false, ...over });
   return {
-    onToggle,
+    onCompare,
     onPick,
     button: () => chip.querySelector('[data-action="agreement"]') as HTMLButtonElement,
     panel: () => panel.querySelector("[data-agreement]") as HTMLElement,
@@ -37,7 +37,7 @@ describe("the agreement button on a design with no board", () => {
     expect(m.button().disabled).toBe(true);
     expect(m.button().title).toBe(NO_BOARD_TITLE);
     m.button().click();
-    expect(m.onToggle).not.toHaveBeenCalled();
+    expect(m.onCompare).not.toHaveBeenCalled();
     expect(m.panel().textContent).toContain("no board");
   });
 
@@ -45,7 +45,7 @@ describe("the agreement button on a design with no board", () => {
     const m = mount({ noBoard: false });
     expect(m.button().disabled).toBe(false);
     m.button().click();
-    expect(m.onToggle).toHaveBeenCalledOnce();
+    expect(m.onCompare).toHaveBeenCalledOnce();
   });
 });
 
@@ -71,5 +71,28 @@ describe("the Agreement panel", () => {
 
   it("says it is comparing while the engine works", () => {
     expect(mount({ busy: true }).panel().textContent).toContain("Comparing the schematic with the board");
+  });
+});
+
+// agni issue 2188: the page compares nothing until asked, so the empty panel says how to ask, and a
+// filled one asks again.
+describe("the Agreement panel's own button", () => {
+  const compare = (m: ReturnType<typeof mount>) => m.panel().querySelector('[data-action="agreement-compare"]') as HTMLButtonElement | null;
+
+  it("offers Compare on an empty panel, and a click compares", () => {
+    const m = mount({ open: true });
+    expect(compare(m)?.textContent).toBe("Compare");
+    expect(m.panel().textContent).not.toContain("Open it from");
+    compare(m)!.click();
+    expect(m.onCompare).toHaveBeenCalledOnce();
+  });
+
+  it("reads Refresh once the panel holds a result, and is held while the engine works", () => {
+    expect(compare(mount({ agreement }))?.textContent).toBe("Refresh");
+    expect(compare(mount({ busy: true }))?.disabled).toBe(true);
+  });
+
+  it("is not offered on a design with no board", () => {
+    expect(compare(mount({ noBoard: true }))).toBeNull();
   });
 });

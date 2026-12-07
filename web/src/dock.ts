@@ -173,9 +173,9 @@ export interface ViewerDock {
   reveal(id: string): boolean;
   // drawerOpen reports whether any drawer is open.
   drawerOpen(): boolean;
-  // toggleAgreement opens the Agreement panel beside the canvas or puts it away, and reports whether
-  // it is now open (toggleAgreementPanel).
-  toggleAgreement(): boolean;
+  // openAgreement opens the Agreement panel beside the canvas, or brings it forward where it is
+  // (openAgreementPanel). It never closes it (agni issue 2188).
+  openAgreement(): void;
 }
 
 // DrawerChip is what a drawer's chip shows: the drawer it opens, the edge it sits on, and the drawer's
@@ -352,10 +352,9 @@ export function createViewerDock(container: HTMLElement, park: HTMLElement, menu
       showNow(id);
       return true;
     },
-    toggleAgreement: () => {
-      const open = toggleAgreementPanel(dock, inFront);
-      if (open) showNow("agreement");
-      return open;
+    openAgreement: () => {
+      openAgreementPanel(dock);
+      showNow("agreement");
     },
     addSheetView: (id, title, element, closed) => {
       const open = [...sheetViews.keys()].filter((k) => k !== id && dock.where(k) !== null);
@@ -404,32 +403,18 @@ export function closeDiffPanel(dock: Dock): void {
   dock.show("canvas");
 }
 
-// toggleAgreementPanel opens the Agreement panel beside the canvas, or puts it away when it is open
-// there, and reports whether it is now open (agni issue 2003). The default layout tabs it behind the
-// canvas, where it would hide the sheet its lists are about, so opening moves it to a rail at the
-// canvas's right, as openDiffPanel does for Changes. Putting it away tabs it back. A panel the reader
-// moved to a drawer or another group opens and closes where it is.
-//
-// inDrawerFront says whether a drawer panel is the one in front in its open drawer, which only the
-// viewer dock tracks.
-export function toggleAgreementPanel(dock: Dock, inDrawerFront: (id: string) => boolean = () => false): boolean {
+// openAgreementPanel opens the Agreement panel beside the canvas, or brings it forward where it is
+// (agni issues 2003 and 2188). The default layout tabs it behind the canvas, where it would hide the
+// sheet its lists are about, so opening moves it to a rail at the canvas's right, as openDiffPanel
+// does for Changes. A panel the reader moved to a drawer or another group opens where it is. It never
+// puts the panel away, since a press on the chip means "compare", and the panel's tab closes it.
+export function openAgreementPanel(dock: Dock): void {
   const canvas = dock.api.getPanel("canvas")?.group;
-  const panel = dock.api.getPanel("agreement");
-  const at = dock.where("agreement");
-  if (at?.kind === "drawer") {
-    if (inDrawerFront("agreement")) {
-      dock.toggleDrawer(at.edge, false);
-      return false;
-    }
+  if (!dock.where("agreement")) dock.show("agreement");
+  if (dock.where("agreement")?.kind === "drawer") {
     dock.show("agreement");
-    return true;
+    return;
   }
-  if (panel && at && panel.group !== canvas && panel.api.isVisible) {
-    if (canvas && panel.group.panels.length === 1) panel.api.moveTo({ group: canvas, position: "center" });
-    dock.show("canvas");
-    return false;
-  }
-  if (!at) dock.show("agreement");
   const opened = dock.api.getPanel("agreement");
   if (canvas && opened && opened.group === canvas) {
     opened.api.moveTo({ group: canvas, position: "right" });
@@ -437,5 +422,4 @@ export function toggleAgreementPanel(dock: Dock, inDrawerFront: (id: string) => 
   }
   dock.show("agreement");
   dock.show("canvas");
-  return true;
 }
