@@ -35,14 +35,14 @@ func collect(n *node, head string, out *[]*node) {
 // keywords lists every EDIF keyword the reader uses to look a list up, in the reader's spelling.
 // TestEveryLookedUpKeywordIsCanonicalized holds this list to the reader's source.
 var keywords = []string{
-	"annotate", "arc", "array", "boolean", "boundingBox", "cell", "cellRef", "cellType", "circle",
-	"commentGraphics", "connectLocation", "contents", "curve", "design", "designator", "direction",
+	"annotate", "arc", "array", "author", "boolean", "boundingBox", "cell", "cellRef", "cellType", "circle",
+	"commentGraphics", "connectLocation", "contents", "curve", "dataOrigin", "design", "designator", "direction",
 	"display", "dot", "e", "edifVersion", "false", "figure", "figureGroup", "figureGroupOverride",
 	"instance", "instanceBackAnnotate", "instanceRef", "integer", "interface", "justify", "keywordDisplay", "library",
 	"libraryRef", "member", "name", "net", "openShape", "orientation", "origin", "page", "pageSize",
-	"path", "pointList", "port", "portImplementation", "portInstance", "portRef", "property", "pt",
+	"path", "pointList", "port", "portImplementation", "portInstance", "portRef", "program", "property", "pt",
 	"rectangle", "rename", "scale", "scaleX", "scaleY", "string", "stringDisplay", "symbol",
-	"textHeight", "transform", "true", "unit", "view", "viewMap", "viewRef", "visible",
+	"textHeight", "transform", "true", "unit", "view", "viewMap", "viewRef", "visible", "written",
 }
 
 // canonical maps a keyword's lower-case form to the reader's spelling of it.

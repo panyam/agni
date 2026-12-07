@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	"github.com/panyam/agni/internal/geomath"
 )
 
 // ReadSchematic parses an EDIF 2.0.0 SCHEMATIC export (.eds) into the tier-1 geometry
@@ -33,12 +34,34 @@ func ReadSchematic(r io.Reader, sourceFile string) (*geom.SchematicGeometry, err
 	return extractGeom(root, sourceFile), nil
 }
 
+// worksheetOf is the frame of the tool that wrote the file (agni issue 1389). An EDIF OrCAD Capture
+// wrote, which names itself cap2edif, Capture or OrCAD Capture in its status, takes OrCAD's frame,
+// and any other takes KiCad's default.
+func worksheetOf(root *node) geom.WorksheetStyle {
+	w := findFirst(root, "written")
+	if w == nil {
+		return geom.WorksheetStyle_WORKSHEET_STYLE_UNSPECIFIED
+	}
+	for _, k := range []string{"program", "dataOrigin", "author"} {
+		c := w.Child(k)
+		if c == nil {
+			continue
+		}
+		s := strings.ToLower(atom(c.Arg(1)))
+		if s == "cap2edif" || strings.Contains(s, "orcad") || strings.Contains(s, "capture") {
+			return geom.WorksheetStyle_WORKSHEET_STYLE_ORCAD
+		}
+	}
+	return geom.WorksheetStyle_WORKSHEET_STYLE_UNSPECIFIED
+}
+
 // extractGeom walks the parsed schematic tree and builds the geometry sidecar, holding the
 // symbol library (drawn once per part type) and the sheets (placements, wires, labels).
 func extractGeom(root *node, src string) *geom.SchematicGeometry {
 	g := &geom.SchematicGeometry{
-		Prov:   &geom.Provenance{SourceFile: src},
-		UnitNm: distanceUnitNm(root),
+		Prov:      &geom.Provenance{SourceFile: src},
+		UnitNm:    distanceUnitNm(root),
+		Worksheet: worksheetOf(root),
 	}
 	if dn := findFirst(root, "design"); dn != nil {
 		if _, disp := nameParts(dn.Arg(1)); disp != "" {
@@ -225,7 +248,7 @@ func qualifyRepeatedSheets(sheets []*geom.SheetGeometry, pages []*node, owners m
 	}
 }
 
-// textLineRatio converts an EDIF textHeight into a GLYPH height for geom.Field/Label.
+// textLineRatio converts an EDIF textHeight into the em a tool draws it at.
 //
 // EDIF's textHeight is a LINE PITCH, not an em size. The authoring tool stacks a component's
 // field rows exactly textHeight apart. Over 2377 instances of one export, 3161 of the
@@ -237,9 +260,10 @@ func qualifyRepeatedSheets(sheets []*geom.SheetGeometry, pages []*node, owners m
 // it is calibrated against nine points rather than fitted to one. It also falls in the 1.2 to
 // 1.35 range of ordinary typesetting, so it is a real line height and not a fudge factor.
 //
-// The READER applies it, not the renderer, because geom's height means glyph height and the
-// renderer maps it straight to font-size. KiCad states a glyph height directly and is left
-// alone. See docsite/content/architecture/geometry-and-rendering.md#a-source-text-height-may-not-be-an-em-size.
+// Dividing by it gives the PDF's font size, which is the em. geom's height means glyph height, so
+// the reader takes the em's capitals, geomath.CapHeightEm of it, and the renderer draws the same em
+// back (agni issue 1389). KiCad states a glyph height directly and is left alone. See
+// docsite/content/architecture/geometry-and-rendering.md#a-source-text-height-may-not-be-an-em-size.
 const textLineRatio = 1.3148
 
 // glyphHeight converts one EDIF textHeight (a line pitch) to the glyph height geom stores.
@@ -249,7 +273,7 @@ func glyphHeight(textHeight int64) int64 {
 	if textHeight <= 0 {
 		return textHeight
 	}
-	return int64(float64(textHeight)/textLineRatio + 0.5)
+	return geomath.GlyphOfEm(float64(textHeight) / textLineRatio)
 }
 
 // figureGroupHeights reads the technology's default textHeight per figureGroup, in source units.

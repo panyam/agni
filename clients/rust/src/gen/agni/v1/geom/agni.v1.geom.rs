@@ -716,6 +716,11 @@ pub struct SchematicGeometry {
     /// itself is unchanged, since a net label's text is also the net's name.
     #[prost(string, tag="7")]
     pub text_markup: ::prost::alloc::string::String,
+    /// worksheet names the tool whose default drawing-sheet frame a renderer draws around a sheet that
+    /// carries no frame of its own, so a sheet shows the frame its tool would (agni issue 1389). A
+    /// reader sets it from the file's writer.
+    #[prost(enumeration="WorksheetStyle", tag="8")]
+    pub worksheet: i32,
     #[prost(message, optional, tag="16")]
     pub prov: ::core::option::Option<Provenance>,
 }
@@ -752,6 +757,38 @@ pub struct UndrawnPlacement {
     pub library_ref: ::prost::alloc::string::String,
     #[prost(string, tag="4")]
     pub sheet_id: ::prost::alloc::string::String,
+}
+/// WorksheetStyle is a tool's default drawing-sheet frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum WorksheetStyle {
+    /// KiCad's default worksheet, and the frame for a format with no oracle of its own: lines 10 mm and
+    /// 12 mm in from the page edge, the zone ruler in the strip between them, and zones 50 mm wide
+    /// numbered from 1 at the left and lettered from A at the top.
+    Unspecified = 0,
+    /// OrCAD Capture's: one line 2% in from the page edge, 4 rows, and 6 zone columns, 8 on D and E
+    /// sheets, numbered from the right (WS7-038).
+    Orcad = 1,
+}
+impl WorksheetStyle {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "WORKSHEET_STYLE_UNSPECIFIED",
+            Self::Orcad => "WORKSHEET_STYLE_ORCAD",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "WORKSHEET_STYLE_UNSPECIFIED" => Some(Self::Unspecified),
+            "WORKSHEET_STYLE_ORCAD" => Some(Self::Orcad),
+            _ => None,
+        }
+    }
 }
 // Board geometry sidecar (WS1-006). It is the physical-layout artifact, separate from the
 // schematic-page sidecar (SchematicGeometry in geom.proto). It takes the same posture. It is a

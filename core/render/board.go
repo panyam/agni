@@ -338,15 +338,12 @@ func boardTextLines(t *geom.BoardText) []*geom.BoardText {
 	return out
 }
 
-// capHeightEm is a capital letter's height as a fraction of the font size in SchematicFontStack's
-// faces (Arial's is 1467 of 2048 units). A board text's size is its glyph height, as KiCad draws it,
-// and an SVG font-size is the em, so the renderers draw the em at height/capHeightEm. Drawn as the
-// em, a 1 mm designator came out about 0.72 mm tall (agni issue 1366).
-const capHeightEm = 0.716
-
-// boardTextEm is the font size, in source units, that draws a board text's glyphs at its height.
+// boardTextEm is the font size, in source units, that draws a board text's glyphs at its height. A
+// board text's size is its glyph height, as KiCad draws it, and an SVG font-size is the em, so the
+// renderers draw the em at height / geomath.CapHeightEm. Drawn as the em, a 1 mm designator came out
+// about 0.72 mm tall (agni issue 1366).
 func boardTextEm(t *geom.BoardText) int64 {
-	return int64(math.Round(float64(boardTextHeight(t)) / capHeightEm))
+	return geomath.EmOfGlyph(boardTextHeight(t))
 }
 
 // boardTextColor is the colour a board text draws in, its layer's, as KiCad colours text by layer.

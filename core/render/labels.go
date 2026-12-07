@@ -3,7 +3,6 @@ package render
 import (
 	"math"
 	"sort"
-	"strconv"
 	"strings"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -51,6 +50,9 @@ func collectLabels(g *geom.SchematicGeometry, sheet *geom.SheetGeometry, style S
 		if h <= 0 {
 			h = def
 		}
+		// The overlay draws the height as the font size, the em, and a geom height is the glyph's,
+		// as labelFont draws it (agni issue 1389).
+		h = geomath.EmOfGlyph(h)
 		// Keep text upright like the SVG backend (see readableText). The WebGL overlay applies
 		// rotationDeg/justify verbatim, so it must receive already-readable values.
 		rot, justify = readableText(rot, justify)
@@ -141,24 +143,26 @@ func worksheetLabels(g *geom.SchematicGeometry, sheet *geom.SheetGeometry, textH
 		return nil
 	}
 	var out []placedLabel
+	// OrCAD's ruler text takes the sheet's default size as the em, as it always has, and KiCad's is
+	// 1.3 mm tall (agni issue 1389).
 	rulerH := textH
-
-	// Column numbers centered in each column, just inside the top and bottom edges. The standard
-	// frame numbers zones right-to-left, so the leftmost column carries the highest number and the
-	// rightmost is 1 (WS7-038).
-	for i := int64(0); i < fl.cols; i++ {
-		cx := fl.l + (fl.r-fl.l)*(2*i+1)/(2*fl.cols)
-		label := strconv.FormatInt(zoneNumber(fl.cols, i), 10)
-		out = append(out, placedLabel{cx, fl.t - fl.m/2, label, rulerH, 0, "center center", style.Ruler, 0, nil, ""})
-		out = append(out, placedLabel{cx, fl.b + fl.m/2, label, rulerH, 0, "center center", style.Ruler, 0, nil, ""})
+	if fl.rulerEm > 0 {
+		rulerH = fl.rulerEm
 	}
-	// Row letters A.. centered in each row, just inside the left and right edges. Row A is the
-	// top row; geom is Y-up, so the top row has the highest y.
-	for i := int64(0); i < fl.rows; i++ {
-		cy := fl.b + (fl.t-fl.b)*(2*i+1)/(2*fl.rows)
-		label := string(rune('A' + (fl.rows - 1 - i))) // #nosec G115 -- a frame's row index, a handful of letters
-		out = append(out, placedLabel{fl.l + fl.m/2, cy, label, rulerH, 0, "center center", style.Ruler, 0, nil, ""})
-		out = append(out, placedLabel{fl.r - fl.m/2, cy, label, rulerH, 0, "center center", style.Ruler, 0, nil, ""})
+
+	// Column numbers centred in each column across the top and bottom strips, and row letters down
+	// the sides, A at the top. Each sits m/2 in from the outer line.
+	for i := 0; i+1 < len(fl.colX); i++ {
+		cx := (fl.colX[i] + fl.colX[i+1]) / 2
+		label := fl.colLabel(i)
+		out = append(out, placedLabel{cx, fl.ot - fl.m/2, label, rulerH, 0, "center center", style.Ruler, 0, nil, ""})
+		out = append(out, placedLabel{cx, fl.ob + fl.m/2, label, rulerH, 0, "center center", style.Ruler, 0, nil, ""})
+	}
+	for i := 0; i+1 < len(fl.rowY); i++ {
+		cy := (fl.rowY[i] + fl.rowY[i+1]) / 2
+		label := fl.rowLabel(i)
+		out = append(out, placedLabel{fl.ol + fl.m/2, cy, label, rulerH, 0, "center center", style.Ruler, 0, nil, ""})
+		out = append(out, placedLabel{fl.or - fl.m/2, cy, label, rulerH, 0, "center center", style.Ruler, 0, nil, ""})
 	}
 	// Title-block field text from the shared grid, each cell at its cell's center-left. Row 0 is
 	// the top; geom is Y-up, so weight accumulates downward from the box top edge.
@@ -243,8 +247,11 @@ func defaultTextHeight(g *geom.SchematicGeometry, sheet *geom.SheetGeometry) int
 		}
 	}
 	if len(hs) == 0 {
-		if fl, ok := worksheetLayout(g, sheet); ok {
-			return max(fl.m, 1) // ~2% of the page, readable under the page-fitting camera
+		// ~2% of the page as the em, readable under the page-fitting camera. The default is a glyph
+		// height, as a stated one is, so the em comes out at 2% (agni issue 1389).
+		if sz := sheet.GetSize(); sz.GetMin() != nil && sz.GetMax() != nil {
+			span := min(sz.Max.X-sz.Min.X, sz.Max.Y-sz.Min.Y)
+			return max(geomath.GlyphOfEm(float64(span)/50), 1)
 		}
 		return 1
 	}

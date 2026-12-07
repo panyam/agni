@@ -387,7 +387,22 @@ message SchematicGeometry {
   // character they escape. Empty means plain text, and a renderer prints it as written. The text
   // itself is unchanged, since a net label's text is also the net's name.
   string text_markup = 7;
+  // worksheet names the tool whose default drawing-sheet frame a renderer draws around a sheet that
+  // carries no frame of its own, so a sheet shows the frame its tool would (agni issue 1389). A
+  // reader sets it from the file's writer.
+  WorksheetStyle worksheet = 8;
   Provenance prov = 16;
+}
+
+// WorksheetStyle is a tool's default drawing-sheet frame.
+enum WorksheetStyle {
+  // KiCad's default worksheet, and the frame for a format with no oracle of its own: lines 10 mm and
+  // 12 mm in from the page edge, the zone ruler in the strip between them, and zones 50 mm wide
+  // numbered from 1 at the left and lettered from A at the top.
+  WORKSHEET_STYLE_UNSPECIFIED = 0;
+  // OrCAD Capture's: one line 2% in from the page edge, 4 rows, and 6 zone columns, 8 on D and E
+  // sheets, numbered from the right (WS7-038).
+  WORKSHEET_STYLE_ORCAD = 1;
 }
 
 // BackAnnotatedPlacement is one placement whose page designator was replaced by back-annotation.

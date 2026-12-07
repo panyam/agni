@@ -179,7 +179,8 @@ func assemble(d *ir.Design, pl Placement, source SymbolSource) *geom.SchematicGe
 			}
 		}
 		wires = append(wires, &geom.WireGeometry{Net: net.Name, NetId: net.GetId(), Polylines: polys})
-		labels = append(labels, &geom.Label{Text: net.Name, Origin: hub, Height: 12})
+		// 12 units was picked by eye as the em. A geom height is the glyph's (agni issue 1389).
+		labels = append(labels, &geom.Label{Text: net.Name, Origin: hub, Height: geomath.GlyphOfEm(12)})
 		if len(pins) >= 3 {
 			junctions = append(junctions, &geom.Shape{Kind: geom.Shape_KIND_DOT, Points: []*geom.Point{hub}})
 		}

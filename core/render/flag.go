@@ -5,6 +5,7 @@ import (
 	"unicode/utf8"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	geomath "github.com/panyam/agni/internal/geomath"
 )
 
 // flagOutline is the closed outline drawn around a flagged label, in sheet coordinates, or nil
@@ -34,7 +35,9 @@ func flagOutline(l *geom.Label, h int64) []*geom.Point {
 	pen := 0.12 * fh
 	half := fh/2 + margin
 	y := half + pen
-	x := glyphAdvanceEm*fh*float64(utf8.RuneCountInString(l.Text)) + 2*margin + pen
+	// The text draws at the em, fh / geomath.CapHeightEm, so the flag runs its width (agni issue
+	// 1389). The height around it is KiCad's, in glyph heights.
+	x := glyphAdvanceEm*fh/geomath.CapHeightEm*float64(utf8.RuneCountInString(l.Text)) + 2*margin + pen
 
 	// KiCad's points, with the flag running toward -x from the connect point at 0.
 	pts := [][2]float64{{0, 0}, {0, -y}, {-x, -y}, {-x, 0}, {-x, y}, {0, y}}

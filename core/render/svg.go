@@ -114,7 +114,8 @@ func drawSheetContent(c *svg.Canvas, g *geom.SchematicGeometry, sheet *geom.Shee
 				lx, ly, lrot, lj := pinTextAt(pl.Transform, pin, pin.LabelOrigin, pin.Justify)
 				// The name draws at label_origin. The NUMBER draws at its own origin when the
 				// source places the two separately, and otherwise stacks a line off the name.
-				nx, ny, nrot, nj := tx(lx), ty(ly)+px*1.4, lrot, lj
+				// The stack is a line of glyphs, as collectLabels stacks it, and px is the em.
+				nx, ny, nrot, nj := tx(lx), ty(ly)+px*geomath.CapHeightEm*1.4, lrot, lj
 				if pin.NumberOrigin != nil {
 					wx, wy, r, j := pinTextAt(pl.Transform, pin, pin.NumberOrigin, pin.NumberJustify)
 					nx, ny, nrot, nj = tx(wx), ty(wy), r, j
@@ -448,50 +449,58 @@ func drawWorksheet(c *svg.Canvas, g *geom.SchematicGeometry, sheet *geom.SheetGe
 	if sheet.GetSuppressWorksheet() {
 		return // the source format carries its own title block/frame (xschem/gEDA); WS7-036
 	}
-	sz := sheet.Size
-	if sz == nil || sz.Min == nil || sz.Max == nil {
+	fl, ok := worksheetLayout(g, sheet)
+	if !ok {
 		return
 	}
-	// Page corners in pixels (geom is Y-up, so Max.Y is the top edge).
-	left, right := tx(sz.Min.X), tx(sz.Max.X)
-	top, bot := ty(sz.Max.Y), ty(sz.Min.Y)
-	m := 0.02 * math.Min(right-left, bot-top) // drawing margin inset
-	l, r, t, b := left+m, right-m, top+m, bot-m
+	// The frame lines in pixels (geom is Y-up, so t is the top edge). OrCAD's frame has one line, and
+	// KiCad's has the ruler strip between two (agni issue 1389).
+	l, r, t, b := tx(fl.l), tx(fl.r), ty(fl.t), ty(fl.b)
+	ol, or, ot, ob := tx(fl.ol), tx(fl.or), ty(fl.ot), ty(fl.ob)
 	const stroke = 0.8
 	line := func(x0, y0, x1, y1 float64) {
 		c.El("polyline", svg.A("fill", "none"), svg.A("stroke", style.Frame), svg.F("stroke-width", stroke),
 			svg.A("points", fmt.Sprintf("%.1f,%.1f %.1f,%.1f", x0, y0, x1, y1)))
 	}
-	// Inner frame border.
-	c.El("rect", svg.A("fill", "none"), svg.A("stroke", style.Frame), svg.F("stroke-width", stroke),
-		svg.F("x", l), svg.F("y", t), svg.F("width", r-l), svg.F("height", b-t))
+	frame := func(x0, y0, x1, y1 float64) {
+		c.El("rect", svg.A("fill", "none"), svg.A("stroke", style.Frame), svg.F("stroke-width", stroke),
+			svg.F("x", x0), svg.F("y", y0), svg.F("width", x1-x0), svg.F("height", y1-y0))
+	}
+	frame(l, t, r, b)
+	if fl.ol != fl.l {
+		frame(ol, ot, or, ob)
+	}
 
-	// Zone ruler: numbers across the top and bottom, letters down the sides. zoneCols sets the
-	// column count, numbered right-to-left (WS7-038).
-	cols, rows := int(zoneCols(g, sheet)), 4
-	// Zone labels scale with the zone row (zoneLabelFrac), floored at the text minimum.
+	// Zone ruler: numbers across the top and bottom, letters down the sides, each m/2 in from the
+	// outer line, with a tick at each interior zone edge.
+	m, tick := float64(fl.m)*fl.scale, float64(fl.tickIn())*fl.scale
+	rows := len(fl.rowY) - 1
+	// OrCAD's labels scale with the zone row (zoneLabelFrac), floored at the text minimum. KiCad's
+	// are 1.3 mm tall.
 	rulerFont := math.Max(sheetMaxPx*minFontFrac, (b-t)/float64(rows)*zoneLabelFrac)
-	for i := 0; i < cols; i++ {
-		x0 := l + (r-l)*float64(i)/float64(cols)
-		x1 := l + (r-l)*float64(i+1)/float64(cols)
+	if fl.rulerEm > 0 {
+		rulerFont = float64(fl.rulerEm) * fl.scale
+	}
+	label := func(text string, x, y float64) {
+		c.Text(text, svg.F("x", x), svg.F("y", y), svg.F("font-size", rulerFont), svg.A("text-anchor", "middle"), svg.A("dominant-baseline", "central"), svg.A("fill", style.Ruler))
+	}
+	for i := 0; i+1 < len(fl.colX); i++ {
+		x0, x1 := tx(fl.colX[i]), tx(fl.colX[i+1])
 		if i > 0 {
-			line(x0, t, x0, t+m*0.6)
-			line(x0, b, x0, b-m*0.6)
+			line(x0, ot, x0, ot+tick)
+			line(x0, ob, x0, ob-tick)
 		}
-		label := fmt.Sprintf("%d", zoneNumber(int64(cols), int64(i)))
-		c.Text(label, svg.F("x", (x0+x1)/2), svg.F("y", t+m*0.5), svg.F("font-size", rulerFont), svg.A("text-anchor", "middle"), svg.A("dominant-baseline", "central"), svg.A("fill", style.Ruler))
-		c.Text(label, svg.F("x", (x0+x1)/2), svg.F("y", b-m*0.5), svg.F("font-size", rulerFont), svg.A("text-anchor", "middle"), svg.A("dominant-baseline", "central"), svg.A("fill", style.Ruler))
+		label(fl.colLabel(i), (x0+x1)/2, ot+m*0.5)
+		label(fl.colLabel(i), (x0+x1)/2, ob-m*0.5)
 	}
 	for i := 0; i < rows; i++ {
-		y0 := t + (b-t)*float64(i)/float64(rows)
-		y1 := t + (b-t)*float64(i+1)/float64(rows)
+		y0, y1 := ty(fl.rowY[i]), ty(fl.rowY[i+1])
 		if i > 0 {
-			line(l, y0, l+m*0.6, y0)
-			line(r, y0, r-m*0.6, y0)
+			line(ol, y0, ol+tick, y0)
+			line(or, y0, or-tick, y0)
 		}
-		label := string(rune('A' + i))
-		c.Text(label, svg.F("x", l+m*0.5), svg.F("y", (y0+y1)/2), svg.F("font-size", rulerFont), svg.A("text-anchor", "middle"), svg.A("dominant-baseline", "central"), svg.A("fill", style.Ruler))
-		c.Text(label, svg.F("x", r-m*0.5), svg.F("y", (y0+y1)/2), svg.F("font-size", rulerFont), svg.A("text-anchor", "middle"), svg.A("dominant-baseline", "central"), svg.A("fill", style.Ruler))
+		label(fl.rowLabel(i), ol+m*0.5, (y0+y1)/2)
+		label(fl.rowLabel(i), or-m*0.5, (y0+y1)/2)
 	}
 
 	drawTitleBlock(c, g, sheet, l, r, t, b, style)
@@ -561,15 +570,17 @@ const (
 )
 
 // labelFont maps a source text height to an output font size in pixels, clamped to the
-// minFontFrac/maxFontFrac bounds. It honors the source height, so a format's tiny text, such as
-// KiCad's footprint field at 0.254mm, is drawn tiny too (WS7-020). A source that states no height
-// falls back to def, the sheet's median text height (defaultTextHeight). The WebGL path uses the
-// same default.
+// minFontFrac/maxFontFrac bounds. The height is the glyph's, and a font size is the em, so it draws
+// the em at height / geomath.CapHeightEm, as board text does. Drawn as the em, KiCad's 1.27 mm
+// labels came out 0.91 mm tall (agni issue 1389). It honors the source height, so a format's tiny
+// text, such as KiCad's footprint field at 0.254mm, is drawn tiny too (WS7-020). A source that
+// states no height falls back to def, the sheet's median text height (defaultTextHeight). The WebGL
+// path uses the same default and the same em (collectLabels).
 func labelFont(h int64, def int64, scale float64) float64 {
 	if h <= 0 {
 		h = def
 	}
-	px := float64(h) * scale
+	px := float64(h) / geomath.CapHeightEm * scale
 	return math.Max(sheetMaxPx*minFontFrac, math.Min(px, sheetMaxPx*maxFontFrac))
 }
 

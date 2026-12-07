@@ -340,7 +340,7 @@ func annotationFields(texts []annotText, p map[string]string, src string, x, y f
 				Name:    "Annotation",
 				Value:   line,
 				Origin:  gpt(ax, ay),
-				Height:  int64(t.height * xschemTextScale),
+				Height:  geomath.GlyphOfEm(t.height * xschemTextScale),
 				Visible: true,
 				Justify: "left bottom",
 				Font:    t.font,
@@ -421,7 +421,7 @@ func templateFields(templates []fieldTemplate, p map[string]string, x, y float64
 				Name:    fieldName(t.key),
 				Value:   line,
 				Origin:  gpt(ax, ay),
-				Height:  int64(t.height * xschemTextScale),
+				Height:  geomath.GlyphOfEm(t.height * xschemTextScale),
 				Visible: true,
 				Justify: "left bottom",
 			})
@@ -511,12 +511,13 @@ func placeholderBox() *geom.Shape {
 }
 
 // textHeight reads an xschem text object's height (vsize field, word 6) scaled to geom units,
-// defaulting to a legible size.
+// defaulting to a legible size. The scale was tuned by eye as the em a renderer draws, and a geom
+// height is the glyph's, so the em becomes one (agni issue 1389).
 func textHeight(o object) int64 {
 	if v, ok := atoi(o.word(6)); ok && v > 0 {
-		return int64(v * 20 * geomScale) // xschem text sizes are ~0.2-0.5; scale up to source units
+		return geomath.GlyphOfEm(v * 20 * geomScale) // xschem text sizes are ~0.2-0.5; scale up to source units
 	}
-	return 5 * geomScale
+	return geomath.GlyphOfEm(5 * geomScale)
 }
 
 // sheetBounds is the extent of everything drawn on the sheet. It is the page size when the

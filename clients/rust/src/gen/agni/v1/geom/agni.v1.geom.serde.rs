@@ -9900,6 +9900,9 @@ impl serde::Serialize for SchematicGeometry {
         if !self.text_markup.is_empty() {
             len += 1;
         }
+        if self.worksheet != 0 {
+            len += 1;
+        }
         if self.prov.is_some() {
             len += 1;
         }
@@ -9927,6 +9930,11 @@ impl serde::Serialize for SchematicGeometry {
         if !self.text_markup.is_empty() {
             struct_ser.serialize_field("textMarkup", &self.text_markup)?;
         }
+        if self.worksheet != 0 {
+            let v = WorksheetStyle::try_from(self.worksheet)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.worksheet)))?;
+            struct_ser.serialize_field("worksheet", &v)?;
+        }
         if let Some(v) = self.prov.as_ref() {
             struct_ser.serialize_field("prov", v)?;
         }
@@ -9951,6 +9959,7 @@ impl<'de> serde::Deserialize<'de> for SchematicGeometry {
             "backAnnotated",
             "text_markup",
             "textMarkup",
+            "worksheet",
             "prov",
         ];
 
@@ -9963,6 +9972,7 @@ impl<'de> serde::Deserialize<'de> for SchematicGeometry {
             Undrawn,
             BackAnnotated,
             TextMarkup,
+            Worksheet,
             Prov,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -9992,6 +10002,7 @@ impl<'de> serde::Deserialize<'de> for SchematicGeometry {
                             "undrawn" => Ok(GeneratedField::Undrawn),
                             "backAnnotated" | "back_annotated" => Ok(GeneratedField::BackAnnotated),
                             "textMarkup" | "text_markup" => Ok(GeneratedField::TextMarkup),
+                            "worksheet" => Ok(GeneratedField::Worksheet),
                             "prov" => Ok(GeneratedField::Prov),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
@@ -10019,6 +10030,7 @@ impl<'de> serde::Deserialize<'de> for SchematicGeometry {
                 let mut undrawn__ = None;
                 let mut back_annotated__ = None;
                 let mut text_markup__ = None;
+                let mut worksheet__ = None;
                 let mut prov__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
@@ -10066,6 +10078,12 @@ impl<'de> serde::Deserialize<'de> for SchematicGeometry {
                             }
                             text_markup__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Worksheet => {
+                            if worksheet__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("worksheet"));
+                            }
+                            worksheet__ = Some(map_.next_value::<WorksheetStyle>()? as i32);
+                        }
                         GeneratedField::Prov => {
                             if prov__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("prov"));
@@ -10082,6 +10100,7 @@ impl<'de> serde::Deserialize<'de> for SchematicGeometry {
                     undrawn: undrawn__.unwrap_or_default(),
                     back_annotated: back_annotated__.unwrap_or_default(),
                     text_markup: text_markup__.unwrap_or_default(),
+                    worksheet: worksheet__.unwrap_or_default(),
                     prov: prov__,
                 })
             }
@@ -13339,6 +13358,77 @@ impl<'de> serde::Deserialize<'de> for WireNets {
             }
         }
         deserializer.deserialize_struct("agni.v1.geom.WireNets", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for WorksheetStyle {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        let variant = match self {
+            Self::Unspecified => "WORKSHEET_STYLE_UNSPECIFIED",
+            Self::Orcad => "WORKSHEET_STYLE_ORCAD",
+        };
+        serializer.serialize_str(variant)
+    }
+}
+impl<'de> serde::Deserialize<'de> for WorksheetStyle {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "WORKSHEET_STYLE_UNSPECIFIED",
+            "WORKSHEET_STYLE_ORCAD",
+        ];
+
+        struct GeneratedVisitor;
+
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = WorksheetStyle;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(formatter, "expected one of: {:?}", &FIELDS)
+            }
+
+            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
+                    })
+            }
+
+            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                i32::try_from(v)
+                    .ok()
+                    .and_then(|x| x.try_into().ok())
+                    .ok_or_else(|| {
+                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
+                    })
+            }
+
+            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
+            where
+                E: serde::de::Error,
+            {
+                match value {
+                    "WORKSHEET_STYLE_UNSPECIFIED" => Ok(WorksheetStyle::Unspecified),
+                    "WORKSHEET_STYLE_ORCAD" => Ok(WorksheetStyle::Orcad),
+                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
+                }
+            }
+        }
+        deserializer.deserialize_any(GeneratedVisitor)
     }
 }
 impl serde::Serialize for Zone {

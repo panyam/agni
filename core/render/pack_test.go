@@ -158,7 +158,9 @@ func TestPackSheetFreeGraphics(t *testing.T) {
 // worksheet furniture packed under groupFrame. The furniture is the frame, the zone-ruler ticks
 // and the title-block box and dividers. A sheet with no page gets none.
 func TestPackSheetWorksheetFurniture(t *testing.T) {
+	// OrCAD's frame, whose zones this counts (agni issue 1389).
 	g := &geom.SchematicGeometry{
+		Worksheet: geom.WorksheetStyle_WORKSHEET_STYLE_ORCAD,
 		Sheets: []*geom.SheetGeometry{{
 			Id: "P1", Name: "Sheet1",
 			Size:       &geom.BBox{Min: &geom.Point{X: 0, Y: 0}, Max: &geom.Point{X: 1000, Y: 800}},

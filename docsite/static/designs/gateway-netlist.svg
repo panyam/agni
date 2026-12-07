@@ -150,19 +150,19 @@
 <polyline fill="none" stroke="#222222" stroke-width="0.8" points="1593.4,167.6 1605.6,167.6 1605.6,143.3 1593.4,143.3 1593.4,167.6" data-kind="component" data-ref="Y1"/>
 <polyline fill="none" stroke="#222222" stroke-width="0.8" points="1611.6,169.6 1611.6,141.3" data-kind="component" data-ref="Y1"/>
 <polyline fill="none" stroke="#222222" stroke-width="0.8" points="1611.6,155.4 1640.0,155.4" data-kind="component" data-ref="Y1"/>
-<text x="232.4" y="180.8" font-size="12.2" text-anchor="middle" dominant-baseline="central" fill="#555555">PMIC_MAIN_12V0</text>
-<text x="662.8" y="148.4" font-size="12.2" text-anchor="middle" dominant-baseline="central" fill="#555555">GND</text>
-<text x="336.7" y="188.9" font-size="12.2" text-anchor="middle" dominant-baseline="central" fill="#555555">CAN1_CANH</text>
-<text x="364.1" y="188.9" font-size="12.2" text-anchor="middle" dominant-baseline="central" fill="#555555">CAN1_CANL</text>
-<text x="690.1" y="140.3" font-size="12.2" text-anchor="middle" dominant-baseline="central" fill="#555555">PMIC_CORE_3V3</text>
-<text x="161.5" y="206.1" font-size="12.2" text-anchor="middle" dominant-baseline="central" fill="#555555">PMIC_EN</text>
-<text x="708.4" y="155.4" font-size="12.2" text-anchor="middle" dominant-baseline="central" fill="#555555">PMIC_PG</text>
-<text x="833.9" y="131.1" font-size="12.2" text-anchor="middle" dominant-baseline="central" fill="#555555">PMIC_IO_1V8</text>
-<text x="829.9" y="122.0" font-size="12.2" text-anchor="middle" dominant-baseline="central" fill="#555555">XTAL_IN</text>
-<text x="890.6" y="122.0" font-size="12.2" text-anchor="middle" dominant-baseline="central" fill="#555555">XTAL_OUT</text>
-<text x="283.0" y="104.8" font-size="12.2" text-anchor="middle" dominant-baseline="central" fill="#555555">CAN1_TXD</text>
-<text x="283.0" y="104.8" font-size="12.2" text-anchor="middle" dominant-baseline="central" fill="#555555">CAN1_RXD</text>
-<text x="789.4" y="104.8" font-size="12.2" text-anchor="middle" dominant-baseline="central" fill="#555555">I2C_SCL</text>
-<text x="789.4" y="104.8" font-size="12.2" text-anchor="middle" dominant-baseline="central" fill="#555555">I2C_SDA</text>
-<text x="566.6" y="104.8" font-size="12.2" text-anchor="middle" dominant-baseline="central" fill="#555555">MCU_NRST</text>
+<text x="232.4" y="180.8" font-size="12.7" text-anchor="middle" dominant-baseline="central" fill="#555555">PMIC_MAIN_12V0</text>
+<text x="662.8" y="148.4" font-size="12.7" text-anchor="middle" dominant-baseline="central" fill="#555555">GND</text>
+<text x="336.7" y="188.9" font-size="12.7" text-anchor="middle" dominant-baseline="central" fill="#555555">CAN1_CANH</text>
+<text x="364.1" y="188.9" font-size="12.7" text-anchor="middle" dominant-baseline="central" fill="#555555">CAN1_CANL</text>
+<text x="690.1" y="140.3" font-size="12.7" text-anchor="middle" dominant-baseline="central" fill="#555555">PMIC_CORE_3V3</text>
+<text x="161.5" y="206.1" font-size="12.7" text-anchor="middle" dominant-baseline="central" fill="#555555">PMIC_EN</text>
+<text x="708.4" y="155.4" font-size="12.7" text-anchor="middle" dominant-baseline="central" fill="#555555">PMIC_PG</text>
+<text x="833.9" y="131.1" font-size="12.7" text-anchor="middle" dominant-baseline="central" fill="#555555">PMIC_IO_1V8</text>
+<text x="829.9" y="122.0" font-size="12.7" text-anchor="middle" dominant-baseline="central" fill="#555555">XTAL_IN</text>
+<text x="890.6" y="122.0" font-size="12.7" text-anchor="middle" dominant-baseline="central" fill="#555555">XTAL_OUT</text>
+<text x="283.0" y="104.8" font-size="12.7" text-anchor="middle" dominant-baseline="central" fill="#555555">CAN1_TXD</text>
+<text x="283.0" y="104.8" font-size="12.7" text-anchor="middle" dominant-baseline="central" fill="#555555">CAN1_RXD</text>
+<text x="789.4" y="104.8" font-size="12.7" text-anchor="middle" dominant-baseline="central" fill="#555555">I2C_SCL</text>
+<text x="789.4" y="104.8" font-size="12.7" text-anchor="middle" dominant-baseline="central" fill="#555555">I2C_SDA</text>
+<text x="566.6" y="104.8" font-size="12.7" text-anchor="middle" dominant-baseline="central" fill="#555555">MCU_NRST</text>
 </svg>

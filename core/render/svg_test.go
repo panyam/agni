@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	geomath "github.com/panyam/agni/internal/geomath"
 	"github.com/panyam/agni/readers/edif"
 )
 
@@ -368,11 +369,13 @@ func TestLabelFontHonorsSourceHeight(t *testing.T) {
 	}
 	// Unspecified height uses def, so it tracks the sheet instead of meaning a different
 	// physical size on every drawing (the old flat 7px).
-	if got := labelFont(0, def, 0.1); got != 10 {
-		t.Errorf("unspecified height -> %v, want 10 (def=100 at scale 0.1)", got)
+	// A height is the glyph's, and the font size is the em that draws it (agni issue 1389).
+	em := 10 / geomath.CapHeightEm
+	if got := labelFont(0, def, 0.1); math.Abs(got-em) > 1e-9 {
+		t.Errorf("unspecified height -> %v, want %v (the em of def=100 at scale 0.1)", got, em)
 	}
-	if got := labelFont(100, def, 0.1); got != 10 {
-		t.Errorf("normal height -> %v, want 10", got)
+	if got := labelFont(100, def, 0.1); math.Abs(got-em) > 1e-9 {
+		t.Errorf("normal height -> %v, want %v", got, em)
 	}
 	// The ceiling is a fraction of the drawing, so it catches a bogus height without
 	// truncating a legitimately large title (which measured 2.2% of its sheet).

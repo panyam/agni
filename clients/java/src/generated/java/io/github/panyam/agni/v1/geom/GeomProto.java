@@ -260,7 +260,7 @@ public final class GeomProto extends com.google.protobuf.GeneratedFile {
       "\003(\tR\010comments\0229\n\014extra_fields\030\006 \003(\0132\026.ag" +
       "ni.v1.geom.KeyValueR\013extraFields\"2\n\010KeyV" +
       "alue\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005v" +
-      "alue\"\211\003\n\021SchematicGeometry\022\035\n\ndesign_ref" +
+      "alue\"\305\003\n\021SchematicGeometry\022\035\n\ndesign_ref" +
       "\030\001 \001(\tR\tdesignRef\022\027\n\007unit_nm\030\002 \001(\003R\006unit" +
       "Nm\0221\n\007symbols\030\003 \003(\0132\027.agni.v1.geom.Symbo" +
       "lDefR\007symbols\0223\n\006sheets\030\004 \003(\0132\033.agni.v1." +
@@ -268,19 +268,23 @@ public final class GeomProto extends com.google.protobuf.GeneratedFile {
       "\003(\0132\036.agni.v1.geom.UndrawnPlacementR\007und" +
       "rawn\022K\n\016back_annotated\030\006 \003(\0132$.agni.v1.g" +
       "eom.BackAnnotatedPlacementR\rbackAnnotate" +
-      "d\022\037\n\013text_markup\030\007 \001(\tR\ntextMarkup\022,\n\004pr" +
-      "ov\030\020 \001(\0132\030.agni.v1.geom.ProvenanceR\004prov" +
-      "\"p\n\026BackAnnotatedPlacement\022\027\n\007ref_des\030\001 " +
-      "\001(\tR\006refDes\022\"\n\rdrawn_ref_des\030\002 \001(\tR\013draw" +
-      "nRefDes\022\031\n\010sheet_id\030\003 \001(\tR\007sheetId\"\202\001\n\020U" +
-      "ndrawnPlacement\022\027\n\007ref_des\030\001 \001(\tR\006refDes" +
-      "\022\031\n\010cell_ref\030\002 \001(\tR\007cellRef\022\037\n\013library_r" +
-      "ef\030\003 \001(\tR\nlibraryRef\022\031\n\010sheet_id\030\004 \001(\tR\007" +
-      "sheetIdB\250\001\n\035io.github.panyam.agni.v1.geo" +
-      "mB\tGeomProtoP\001Z*github.com/panyam/agni/g" +
-      "en/go/agni/v1/geom\242\002\003AVG\252\002\014Agni.V1.Geom\312" +
-      "\002\014Agni\\V1\\Geom\342\002\030Agni\\V1\\Geom\\GPBMetadat" +
-      "a\352\002\016Agni::V1::Geomb\006proto3"
+      "d\022\037\n\013text_markup\030\007 \001(\tR\ntextMarkup\022:\n\two" +
+      "rksheet\030\010 \001(\0162\034.agni.v1.geom.WorksheetSt" +
+      "yleR\tworksheet\022,\n\004prov\030\020 \001(\0132\030.agni.v1.g" +
+      "eom.ProvenanceR\004prov\"p\n\026BackAnnotatedPla" +
+      "cement\022\027\n\007ref_des\030\001 \001(\tR\006refDes\022\"\n\rdrawn" +
+      "_ref_des\030\002 \001(\tR\013drawnRefDes\022\031\n\010sheet_id\030" +
+      "\003 \001(\tR\007sheetId\"\202\001\n\020UndrawnPlacement\022\027\n\007r" +
+      "ef_des\030\001 \001(\tR\006refDes\022\031\n\010cell_ref\030\002 \001(\tR\007" +
+      "cellRef\022\037\n\013library_ref\030\003 \001(\tR\nlibraryRef" +
+      "\022\031\n\010sheet_id\030\004 \001(\tR\007sheetId*L\n\016Worksheet" +
+      "Style\022\037\n\033WORKSHEET_STYLE_UNSPECIFIED\020\000\022\031" +
+      "\n\025WORKSHEET_STYLE_ORCAD\020\001B\250\001\n\035io.github." +
+      "panyam.agni.v1.geomB\tGeomProtoP\001Z*github" +
+      ".com/panyam/agni/gen/go/agni/v1/geom\242\002\003A" +
+      "VG\252\002\014Agni.V1.Geom\312\002\014Agni\\V1\\Geom\342\002\030Agni\\" +
+      "V1\\Geom\\GPBMetadata\352\002\016Agni::V1::Geomb\006pr" +
+      "oto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -411,7 +415,7 @@ public final class GeomProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_geom_SchematicGeometry_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_SchematicGeometry_descriptor,
-        new java.lang.String[] { "DesignRef", "UnitNm", "Symbols", "Sheets", "Undrawn", "BackAnnotated", "TextMarkup", "Prov", });
+        new java.lang.String[] { "DesignRef", "UnitNm", "Symbols", "Sheets", "Undrawn", "BackAnnotated", "TextMarkup", "Worksheet", "Prov", });
     internal_static_agni_v1_geom_BackAnnotatedPlacement_descriptor =
       getDescriptor().getMessageType(20);
     internal_static_agni_v1_geom_BackAnnotatedPlacement_fieldAccessorTable = new

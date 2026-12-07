@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	"github.com/panyam/agni/internal/geomath"
 )
 
 // gedaPointsToMil converts a gEDA text size (in points) to world units (mils). gEDA world
@@ -64,7 +65,7 @@ func attrField(f []string, key, val string) *geom.Field {
 		Name:        fieldName(key),
 		Value:       shownText(show, key, val),
 		Origin:      gedaPt(x, y),
-		Height:      int64(size * gedaPointsToMil),
+		Height:      geomath.GlyphOfEm(size * gedaPointsToMil), // a point size is the em; geom keeps the glyph (agni issue 1389)
 		Visible:     visible,
 		RotationDeg: int32(angle % 360),
 		Justify:     gedaAlign(align),

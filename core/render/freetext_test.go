@@ -212,12 +212,13 @@ func TestFreeTextFitDemoFixture(t *testing.T) {
 	}
 }
 
-// TestWorksheetZoneGridBySize covers WS7-038's frame fidelity. A D-size sheet's zone ruler has 8
-// divisions numbered right-to-left, 8 on the left and 1 on the right. An unrecognized page keeps
-// the historical 6, also numbered right-to-left.
+// TestWorksheetZoneGridBySize covers WS7-038's frame fidelity in OrCAD's frame. A D-size sheet's
+// zone ruler has 8 divisions numbered right-to-left, 8 on the left and 1 on the right. An
+// unrecognized page keeps the historical 6, also numbered right-to-left.
 func TestWorksheetZoneGridBySize(t *testing.T) {
 	dSize := &geom.SchematicGeometry{
-		UnitNm: 1_000_000, // 1 unit = 1 mm
+		Worksheet: geom.WorksheetStyle_WORKSHEET_STYLE_ORCAD,
+		UnitNm:    1_000_000, // 1 unit = 1 mm
 		Sheets: []*geom.SheetGeometry{{
 			Size:       &geom.BBox{Min: &geom.Point{}, Max: &geom.Point{X: 864, Y: 559}}, // ~D landscape
 			TitleBlock: &geom.TitleBlock{Title: "D"},
@@ -238,6 +239,7 @@ func TestWorksheetZoneGridBySize(t *testing.T) {
 	}
 
 	other := &geom.SchematicGeometry{
+		Worksheet: geom.WorksheetStyle_WORKSHEET_STYLE_ORCAD,
 		Sheets: []*geom.SheetGeometry{{
 			Size:       &geom.BBox{Min: &geom.Point{}, Max: &geom.Point{X: 5000, Y: 4000}}, // no standard match
 			TitleBlock: &geom.TitleBlock{Title: "X"},
