@@ -244,13 +244,36 @@ func (a artifactRecord) role() artifactRole {
 	return artifactRole{id: a.ID, typ: webapi.ArtifactType(webapi.ArtifactType_value[a.Type]), entry: a.Entry, companions: a.Companions}
 }
 
-// Design reads one stored design from its record.
+// Design reads one stored design from its record, and builds its view first when this server lacks
+// it, so its URIs name files that exist.
 func (s *DirStore) Design(_ context.Context, id string) (*webapi.Design, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	rec, err := s.load(id)
 	if err != nil {
 		return nil, err
 	}
+	if err := s.ensureView(id, rec); err != nil {
+		return nil, err
+	}
 	return s.designOf(id, rec)
+}
+
+// ensureView builds rec's view when this server's uploads folder lacks it. Another replica over the
+// same records and bucket may have written the design after this one started, so RebuildViews never
+// saw it (agni issue 1827). The blobs come from the bucket on demand. Callers hold s.mu.
+func (s *DirStore) ensureView(id string, rec recordYAML) error {
+	if s.blobs == nil || rec.Rev == "" {
+		return nil
+	}
+	_, _, raw, err := describe(id, rec)
+	if err != nil || raw == nil {
+		return err
+	}
+	if _, err := s.buildView(id, rec, raw); err != nil {
+		return fmt.Errorf("building the view of %s: %w", service.StandaloneDesignName(id), err)
+	}
+	return nil
 }
 
 func (s *DirStore) designOf(id string, rec recordYAML) (*webapi.Design, error) {

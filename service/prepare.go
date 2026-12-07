@@ -12,7 +12,9 @@ import (
 // A Preparer builds a stored design's board answers in the background when the design arrives or
 // changes, so the first person to open it finds them kept (agni issue 2045). Preparing a design
 // ingests it with its board, packs the board's layers and joins their keys, as GetBoardCatalog does.
-// Each answer goes into the design cache, and into its persistent tier when the host keeps one.
+// Each answer goes into the design cache's persistent tier. The cache then drops the design, so the
+// replica that took the write holds none of it, and the replica a router sends the design to restores
+// it on its first open (agni issue 1827).
 //
 // It prepares one design at a time. A design that changes while it is queued is prepared once, and
 // one that changes while it is being prepared is prepared once more afterwards. A failure is logged
@@ -20,6 +22,7 @@ import (
 type Preparer struct {
 	snaps *SnapshotService
 	view  *DesignViewService
+	cache *DesignCache
 	log   func(format string, args ...any)
 
 	life   context.Context
@@ -40,14 +43,15 @@ type prepareJob struct {
 	again   bool
 }
 
-// NewPreparer returns a Preparer that ingests through snaps and packs through view, and reports a
-// failed preparation through log. Its work stops when life ends or Close is called.
-func NewPreparer(life context.Context, snaps *SnapshotService, view *DesignViewService, log func(format string, args ...any)) *Preparer {
+// NewPreparer returns a Preparer that ingests through snaps and packs through view, drops what it
+// prepared from cache, and reports a failed preparation through log. A nil cache drops nothing. Its
+// work stops when life ends or Close is called.
+func NewPreparer(life context.Context, snaps *SnapshotService, view *DesignViewService, cache *DesignCache, log func(format string, args ...any)) *Preparer {
 	ctx, cancel := context.WithCancel(life)
 	if log == nil {
 		log = func(string, ...any) {}
 	}
-	return &Preparer{snaps: snaps, view: view, log: log, life: ctx, cancel: cancel, slot: make(chan struct{}, 1), jobs: map[string]*prepareJob{}}
+	return &Preparer{snaps: snaps, view: view, cache: cache, log: log, life: ctx, cancel: cancel, slot: make(chan struct{}, 1), jobs: map[string]*prepareJob{}}
 }
 
 // Arrived queues the design named "designs/{design}" for preparing, and returns at once. It fits
@@ -125,9 +129,10 @@ func (p *Preparer) run(name string) {
 	}
 }
 
-// Prepare ingests the design named "designs/{design}" with its board, and packs the board, now. A
-// design with no artifact a reader opens yet, or with no board, has nothing to prepare and answers
-// nil. It reads as the server itself, past the access guard, since no caller asked.
+// Prepare ingests the design named "designs/{design}" with its board, packs the board, and drops the
+// design's reads from the cache, now. A design with no artifact a reader opens yet, or with no board,
+// has nothing to prepare and answers nil. It reads as the server itself, past the access guard, since
+// no caller asked.
 func (p *Preparer) Prepare(ctx context.Context, name string) error {
 	ctx = unguarded(ctx)
 	snap, err := p.snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Design: name}, ReadBoard: true})
@@ -143,5 +148,7 @@ func (p *Preparer) Prepare(ctx context.Context, name string) error {
 	if _, err := p.view.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap.GetName()}); err != nil && !errors.Is(err, ErrNotFound) {
 		return err
 	}
+	t := snap.GetTiers()
+	p.cache.Drop(map[string]bool{t.GetNetlistUri(): true, t.GetBoardUri(): true, t.GetGeometryUri(): true})
 	return nil
 }

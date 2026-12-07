@@ -212,3 +212,39 @@ func TestUnnamedRevisionsGoOnceTheDesignMovesOn(t *testing.T) {
 		t.Errorf("RevisionArtifacts(1.1.2) = %v; want both artifacts at 1.1.2", versions)
 	}
 }
+
+// A store missing the views another replica wrote, as a running replica over the same records and
+// bucket is, builds a design's view and a revision's view when it reads them (agni issue 1827).
+func TestAReadBuildsAViewThisStoreLacks(t *testing.T) {
+	ctx := context.Background()
+	ds, l := dirStore(t)
+	if _, err := ds.CreateDesign(ctx, "bb", service.DesignRecord{}); err != nil {
+		t.Fatal(err)
+	}
+	w, blobs := linkedWrite("c2", "(edif v2)")
+	if _, err := ds.WriteArtifacts(ctx, "bb", []service.ArtifactWrite{w}, blobs); err != nil {
+		t.Fatal(err)
+	}
+	w, blobs = linkedWrite("c1", "(edif v1)")
+	rv, _, err := ds.PutRevision(ctx, "bb", "1.1.2", []service.ArtifactWrite{w}, blobs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.RemoveAll(l.views()); err != nil {
+		t.Fatal(err)
+	}
+	now, err := ds.Design(ctx, "bb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := readEntry(t, l, now); got != "(edif v2)" {
+		t.Errorf("the design reads %q after its view was lost; want its files", got)
+	}
+	_, old, err := ds.Revision(ctx, "bb", rv.GetRevisionId())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := readEntry(t, l, old); got != "(edif v1)" {
+		t.Errorf("the revision reads %q after its view was lost; want the 1.1.2 files", got)
+	}
+}

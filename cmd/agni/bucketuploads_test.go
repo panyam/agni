@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
@@ -11,6 +12,9 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awss3 "github.com/aws/aws-sdk-go-v2/service/s3"
 
+	"connectrpc.com/connect"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/internal/storeurl"
 )
 
@@ -81,6 +85,44 @@ func TestUploadsInAnS3BucketOutliveTheLocalCopy(t *testing.T) {
 	ents, err := os.ReadDir(filepath.Join(dir, "cache-2", "designs", "bb"))
 	if err != nil || len(ents) == 0 {
 		t.Errorf("the second server's cache holds no view of bb: %v", err)
+	}
+}
+
+// Two replicas over one store and one bucket both run before a design is pushed to one of them and
+// edited there. The other opens the design's current files, though it never wrote them and built no
+// view of them at start (agni issue 1827).
+func TestAReplicaOpensADesignPushedToAnother(t *testing.T) {
+	ctx := context.Background()
+	endpoint, _ := fakeS3(t)
+	t.Setenv("AWS_ACCESS_KEY_ID", "AKIAFAKE")
+	t.Setenv("AWS_SECRET_ACCESS_KEY", "fake-secret")
+	t.Setenv("AWS_REGION", "us-east-1")
+	dir := t.TempDir()
+	serve := func(cache string) string {
+		t.Helper()
+		st, up, err := storeurl.Open(testStoreURL(t, filepath.Join(dir, "store")), "s3://designs/agni",
+			storeurl.WithUploadsCache(cache), storeurl.WithEndpoints(endpoint, ""))
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { st.Close() })
+		return serveViewer(t, viewerOpts{store: st, uploadsDir: up, s3Endpoint: endpoint, uploadMaxBytes: 1 << 26})
+	}
+	first, second := serve(filepath.Join(dir, "cache-1")), serve(filepath.Join(dir, "cache-2"))
+	if out, err := runDesigns(t, first, "push", gatewayFolder(t, gatewayRevA), "--id", "gw"); err != nil {
+		t.Fatalf("push: %v\n%s", err, out)
+	}
+	if out, err := runDesigns(t, first, "put", "gw", "netlist", gatewayRevB); err != nil {
+		t.Fatalf("put: %v\n%s", err, out)
+	}
+	snap, err := ingestByName(ctx, webapiconnect.NewSnapshotServiceClient(http.DefaultClient, second), "designs/gw")
+	if err != nil {
+		t.Fatalf("ingest designs/gw on the second replica: %v", err)
+	}
+	views := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, second)
+	sum, err := views.GetSummary(ctx, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: snap.GetName()}))
+	if err != nil || len(sum.Msg.GetSheets()) == 0 {
+		t.Errorf("GetSummary of designs/gw on the second replica = %v, %v; want its sheets", sum, err)
 	}
 }
 

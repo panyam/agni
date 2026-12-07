@@ -81,6 +81,11 @@ func (s *DirStore) Revision(_ context.Context, id, rev string) (*webapi.DesignRe
 	}
 	for name, r := range all {
 		if name == rev || slices.Contains(r.Refs, rev) {
+			kept := r.Record
+			kept.Rev = name
+			if err := s.ensureView(id, kept); err != nil {
+				return nil, nil, err
+			}
 			return s.revisionOf(id, name, r, rec.Rev)
 		}
 	}
