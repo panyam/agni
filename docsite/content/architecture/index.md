@@ -27,6 +27,8 @@ were built. Read them in any order. Each stands on its own.
   contract details a caller has to know.
 - **[Questions, links and the live page](viewer-control/)** decides whether a viewer feature belongs
   in an answer, a link, or a call to a page already open.
+- **[Nodes](nodes/)** is a proposal. A local `agni serve` answers for a design through a team server
+  that only relays.
 - **[Picking and querying](web-picking/)** explains how a reader names an entity in the viewer and
   what the viewer can then say about it.
 - **[Working in the web client](web-client/)** walks through the edits for a new panel, and the
