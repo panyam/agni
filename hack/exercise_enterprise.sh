@@ -40,6 +40,8 @@ port=${EXERCISE_PORT:-18799}
 url=https://127.0.0.1:$port
 namespace=agni-exercise-$$
 root=$(cd "$(dirname "$0")/.." && pwd)
+# shellcheck source=hack/lib/fakegithub.sh
+. "$root/hack/lib/fakegithub.sh"
 tutorial=$root/examples/tutorial-project
 mode=${EXERCISE_SERVE:-binary}
 container=${CONTAINER:-docker}
@@ -51,13 +53,7 @@ case "$mode" in
     [ "$mode" = helm ] && url=https://localhost
     network=bridge
     [ "$mode" = helm ] && network=kind
-    host=${EXERCISE_HOST:-}
-    if [ -z "$host" ]; then
-      case "$(uname -s)" in
-        Linux) host=$("$container" network inspect "$network" --format '{{range .IPAM.Config}}{{.Gateway}} {{end}}' | tr ' ' '\n' | grep -m1 '\.') ;;
-        Darwin) host=$(ipconfig getifaddr en0 || ipconfig getifaddr en1) ;;
-      esac
-    fi
+    host=$(exercise_host "$network")
     [ -n "$host" ] || { echo "EXERCISE_SERVE=$mode found no address the server reaches; set EXERCISE_HOST" >&2; exit 1; }
     ;;
   *) echo "EXERCISE_SERVE=$mode: want binary, bundle or helm" >&2; exit 1 ;;
@@ -168,38 +164,14 @@ EOF
 echo "seeded hw/baseboard and hw/agni-packs"
 
 step "a throwaway CA, and a certificate for the server"
-openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=exercise CA" \
-  -keyout "$out/ca.key" -out "$out/ca.pem" 2>/dev/null
-openssl req -newkey rsa:2048 -nodes -subj "/CN=127.0.0.1" -keyout "$out/server.key" -out "$out/server.csr" 2>/dev/null
-printf 'subjectAltName=IP:127.0.0.1,DNS:localhost\n' >"$out/san.ext"
-openssl x509 -req -in "$out/server.csr" -CA "$out/ca.pem" -CAkey "$out/ca.key" -CAcreateserial -days 1 \
-  -extfile "$out/san.ext" -out "$out/server.pem" 2>/dev/null
+exercise_ca "$out"
 export AGNI_CA_FILE=$out/ca.pem
-# Off loopback the fake serves HTTPS, since oneauth refuses a plain-HTTP GitHub Enterprise host
-# there, so the bundle's run gives the fake a certificate of its own for its address.
-if [ "$mode" != binary ]; then
-  case "$host" in *[!0-9.]*) fake_san=DNS:$host ;; *) fake_san=IP:$host ;; esac
-  openssl req -newkey rsa:2048 -nodes -subj "/CN=$host" -keyout "$out/fake.key" -out "$out/fake.csr" 2>/dev/null
-  printf 'subjectAltName=%s\n' "$fake_san" >"$out/fake-san.ext"
-  openssl x509 -req -in "$out/fake.csr" -CA "$out/ca.pem" -CAkey "$out/ca.key" -CAcreateserial -days 1 \
-    -extfile "$out/fake-san.ext" -out "$out/fake.pem" 2>/dev/null
-fi
 echo "made $out/ca.pem and a server certificate it signed"
 
 step "start the fake GitHub Enterprise Server"
-(cd "$root" && go build -o "$out/fakegithub" github.com/panyam/goapplib/storage/mounts/github/githubtest/cmd/fakegithub)
-ctl_port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')
-ctl=http://127.0.0.1:$ctl_port
-fake_host=()
-if [ "$mode" != binary ]; then
-  fake_port=$(python3 -c 'import socket,sys; s=socket.socket(); s.bind((sys.argv[1],0)); print(s.getsockname()[1])' "$host")
-  fake_host=(--listen "$host:$fake_port" --base-url "https://$host:$fake_port" --tls-cert "$out/fake.pem" --tls-key "$out/fake.key")
-fi
-"$out/fakegithub" --seed "$out/repos/seed.json" --addr "127.0.0.1:$ctl_port" ${fake_host[@]+"${fake_host[@]}"} --hook-ca "$out/ca.pem" >>"$out/fakegithub.log" 2>&1 &
-pids+=($!)
-wait_for "$ctl/" || { echo "the fake didn't start; see $out/fakegithub.log" >&2; exit 1; }
-answer=$(curl -s "$ctl/")
-ghes=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["web"])' "$answer")
+fake_github_start "$out" "$root" "$out/repos/seed.json" "$host" || { echo "the fake didn't start; see $out/fakegithub.log" >&2; exit 1; }
+pids+=("$fake_pid")
+answer=$fake_answer
 revb=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["commits"]["hw/baseboard"]["rev-b"])' "$answer")
 revc=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["commits"]["hw/baseboard"]["rev-c"])' "$answer")
 echo "the fake is at $ghes; rev-b is $revb and rev-c is $revc"
@@ -409,7 +381,7 @@ login() {
     kill "$lpid" 2>/dev/null
     return 1
   fi
-  curl -s -f -o /dev/null -X POST "$ctl/approve" --data-urlencode "login=$who" --data-urlencode "code=$code" || { kill "$lpid" 2>/dev/null; return 1; }
+  fake_github_approve "$who" "$code" || { kill "$lpid" 2>/dev/null; return 1; }
   wait "$lpid"
 }
 
