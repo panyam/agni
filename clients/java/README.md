@@ -59,6 +59,13 @@ try (AgniClient client = AgniClient.create("http://127.0.0.1:8080", token)) {
 The client keeps no snapshot state. A server with `snapshot_recovery` ingests an evicted snapshot
 again when a question names it.
 
+A server behind a router can run as several replicas (agni issue 1827). `client.ingest(request)`
+ingests a design where its routing key routes it and returns `Routed`: the snapshot, and a client
+whose every call sends the key as `x-agni-design`. Ask the snapshot's questions and delete it
+through that client. `client.forDesign(key)` gives the same client for a stored design's
+`routing_key` from `GetDesign`. A routed client shares the channel, and closing it leaves the
+channel open. A single server ignores the header (agni issue 2151).
+
 ## Generated code
 
 `src/generated/java` holds the generated code, and `buf.gen.java.yaml` pins the two buf remote

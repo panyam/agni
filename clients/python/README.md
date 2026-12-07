@@ -33,6 +33,12 @@ not ingest a snapshot, or deleted it, a question naming it still raises `AgniErr
 server, so it keeps each definition itself under a name it mints (`snapshots/cli-1`) and turns it
 back into flags for every command it runs.
 
+A server behind a router can run as several replicas (agni issue 1827). Over `ConnectTransport`,
+`ingest` first ingests without reading the board, which returns the design's routing key, deletes
+that snapshot, and ingests again with the key. Every later request naming the snapshot then sends
+the key as `X-Agni-Design`, so the router sends it to the replica holding the snapshot. A comparison
+sends its newer snapshot's key. A single server ignores the header (agni issue 2151).
+
 The guide, `docsite/content/build/other-languages.md`, covers choosing a transport, which rpcs the
 CLI covers, where the two differ today, and writing tables to xlsx.
 

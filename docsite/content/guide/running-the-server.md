@@ -1495,7 +1495,8 @@ than an error about the request.
 
 A slow request can say where its time went. `--slow-request <duration>` logs one line for every
 request over it, naming the stage that took the most, the tier that answered each cached read, and
-the slowest rules. These two lines are the tutorial project's board, asked twice with
+the slowest rules. A request that carried a routing key in `X-Agni-Design` names it as `routed
+<key>`, so a replica's log says which design a slow request was routed by. These two lines are the tutorial project's board, asked twice with
 `--slow-request 1ms`:
 
 ```
