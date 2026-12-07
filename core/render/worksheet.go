@@ -5,6 +5,7 @@ import (
 	"math"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	geomath "github.com/panyam/agni/internal/geomath"
 )
 
 // framePrim is one worksheet-furniture primitive: a GPU draw kind and its world-space
@@ -14,18 +15,103 @@ type framePrim struct {
 	pts  [][2]int64
 }
 
-// frameLayout is the world-space (Y-up) geometry of the drawing-sheet furniture: the inner
-// frame corners, the ruler divisions, and the title-block box. worksheetLines and collectLabels
-// both read it, so the furniture lines and their text remain in step.
+// frameLayout is the world-space (Y-up) geometry of the drawing-sheet furniture: the frame lines,
+// the zone ruler, and the title-block box. worksheetLines, collectLabels and SheetSVG all read it,
+// so the furniture lines and their text remain in step.
 type frameLayout struct {
-	l, r, b, t int64 // inner frame corners (b = bottom, t = top; Y-up)
-	m          int64 // inset margin
-	cols, rows int64 // zone-ruler divisions
-	tbx, tby   int64 // title-block box bottom-left corner
-	tbw, tbh   int64 // title-block box size
+	style geom.WorksheetStyle
+	// ol, or, ob, ot are the outer frame line's corners, and l, r, b, t the inner line's, inside
+	// which the drawing and the title block sit (b = bottom, t = top; Y-up). OrCAD's frame has one
+	// line, so its two coincide.
+	ol, or, ob, ot int64
+	l, r, b, t     int64
+	// m is the ruler strip's width. A zone label sits centred across it, m/2 in from the outer line.
+	m int64
+	// colX are the zone columns' edges from left to right, and rowY the rows' edges from top to
+	// bottom, the first and last on the outer line.
+	colX, rowY []int64
+	// rulerEm is a zone label's font size, in world units. 0 leaves it to the caller (OrCAD's).
+	rulerEm  int64
+	tbx, tby int64 // title-block box bottom-left corner
+	tbw, tbh int64 // title-block box size
 	// scale is the drawing pixels per world unit that SheetSVG draws this sheet at (frameSheet), so
 	// the title block takes SVG's pixel sizes in world units (titleBlockPx, agni issue 765).
 	scale float64
+}
+
+// colLabel is zone column i's ruler number: OrCAD numbers from the right, and KiCad from 1 at the
+// left.
+func (fl frameLayout) colLabel(i int) string {
+	n := len(fl.colX) - 1
+	if fl.style == geom.WorksheetStyle_WORKSHEET_STYLE_ORCAD {
+		return fmt.Sprint(zoneNumber(int64(n), int64(i)))
+	}
+	return fmt.Sprint(i + 1)
+}
+
+// rowLabel is zone row i's ruler letter, A at the top.
+func (fl frameLayout) rowLabel(i int) string {
+	return string(rune('A' + i)) // #nosec G115 -- a frame's row index, a handful of letters
+}
+
+// tickIn is how far a zone tick runs in from the outer line: across the strip to the inner line
+// in KiCad's frame, and 0.6 of the margin in from OrCAD's single line.
+func (fl frameLayout) tickIn() int64 {
+	if fl.style == geom.WorksheetStyle_WORKSHEET_STYLE_ORCAD {
+		return fl.m * 3 / 5
+	}
+	return fl.m
+}
+
+// KiCad's default worksheet, as kicad-cli 10.0.6 draws it on A4 (agni issue 1389): lines 10 mm and
+// 12 mm in from the page edge, zones 50 mm wide counted from the outer line, and ruler text 1.3 mm
+// tall in the strip.
+const (
+	kicadFrameMM    = 10.0
+	kicadStripMM    = 2.0
+	kicadZoneMM     = 50.0
+	kicadRulerTxtMM = 1.3
+)
+
+// unitsPerMM is the sheet's world units per millimetre, from g.unit_nm. When the source states no
+// unit, or its page's short side comes out under minPageMM, it takes the page as A4's 210 mm short
+// side, so the frame scales with the page and stays on it. A synthetic EDIF test page 10 µm wide
+// put KiCad's 10 mm margin a million units off the page.
+func unitsPerMM(g *geom.SchematicGeometry, span int64) float64 {
+	if n := g.GetUnitNm(); n > 0 {
+		if mm := 1e6 / float64(n); float64(span)/mm >= minPageMM {
+			return mm
+		}
+	}
+	return float64(span) / 210
+}
+
+// minPageMM is the smallest short side, in millimetres, that unitsPerMM takes a page's stated unit
+// for. A5's is 148 mm, and nothing a schematic tool prints on is under 100.
+const minPageMM = 100
+
+// edges divides from..to into zones of step, from the from end, with the last zone taking what
+// is left. A step of 0 divides it into n equal zones instead.
+func edges(from, to int64, step float64, n int) []int64 {
+	out := []int64{from}
+	if step == 0 {
+		for i := 1; i < n; i++ {
+			out = append(out, from+(to-from)*int64(i)/int64(n))
+		}
+		return append(out, to)
+	}
+	dir := 1.0
+	if to < from {
+		dir = -1
+	}
+	for i := 1; ; i++ {
+		e := from + int64(math.Round(dir*float64(i)*step))
+		if (dir > 0 && e >= to) || (dir < 0 && e <= to) {
+			break
+		}
+		out = append(out, e)
+	}
+	return append(out, to)
 }
 
 // titleBlockPx sizes the title block, in drawing pixels, for an inner frame frameW by frameH px
@@ -44,8 +130,9 @@ func titleBlockFontPx(rowH float64) float64 {
 // titleBlockIndentPx is how far a cell's text sits from its cell's left edge, in drawing pixels.
 const titleBlockIndentPx = 4.0
 
-// worksheetLayout computes the furniture layout from sheet.Size, returning false when the sheet
-// has no page. The zone-ruler column count comes from zoneCols (WS7-038).
+// worksheetLayout computes the furniture layout from sheet.Size in the frame g.worksheet names,
+// returning false when the sheet has no page. OrCAD's zone-ruler column count comes from zoneCols
+// (WS7-038).
 func worksheetLayout(g *geom.SchematicGeometry, sheet *geom.SheetGeometry) (frameLayout, bool) {
 	sz := sheet.Size
 	if sz == nil || sz.Min == nil || sz.Max == nil {
@@ -57,8 +144,22 @@ func worksheetLayout(g *geom.SchematicGeometry, sheet *geom.SheetGeometry) (fram
 	if h := top - bottom; h < span {
 		span = h
 	}
-	m := span / 50 // 2% inset margin, in world units
-	fl := frameLayout{l: left + m, r: right - m, b: bottom + m, t: top - m, m: m, cols: zoneCols(g, sheet), rows: 4}
+	fl := frameLayout{style: g.GetWorksheet()}
+	if fl.style == geom.WorksheetStyle_WORKSHEET_STYLE_ORCAD {
+		m := span / 50 // 2% inset margin, in world units
+		fl.l, fl.r, fl.b, fl.t, fl.m = left+m, right-m, bottom+m, top-m, m
+		fl.ol, fl.or, fl.ob, fl.ot = fl.l, fl.r, fl.b, fl.t
+		fl.colX = edges(fl.l, fl.r, 0, int(zoneCols(g, sheet)))
+		fl.rowY = edges(fl.t, fl.b, 0, 4)
+	} else {
+		mm := unitsPerMM(g, span)
+		frame, strip := int64(math.Round(kicadFrameMM*mm)), int64(math.Round(kicadStripMM*mm))
+		fl.ol, fl.or, fl.ob, fl.ot = left+frame, right-frame, bottom+frame, top-frame
+		fl.l, fl.r, fl.b, fl.t, fl.m = fl.ol+strip, fl.or-strip, fl.ob+strip, fl.ot-strip, strip
+		fl.colX = edges(fl.ol, fl.or, kicadZoneMM*mm, 0)
+		fl.rowY = edges(fl.ot, fl.ob, kicadZoneMM*mm, 0)
+		fl.rulerEm = geomath.EmOfGlyph(int64(math.Round(kicadRulerTxtMM * mm)))
+	}
 	fl.scale = frameSheet(sheet, indexSymbols(g)).scale
 	w, h := titleBlockPx(float64(fl.r-fl.l)*fl.scale, float64(fl.t-fl.b)*fl.scale, gridWeight(titleBlockGrid(g, sheet)))
 	fl.tbw = int64(math.Round(w / fl.scale))
@@ -68,8 +169,8 @@ func worksheetLayout(g *geom.SchematicGeometry, sheet *geom.SheetGeometry) (fram
 	return fl, true
 }
 
-// worksheetLines synthesizes the drawing-sheet furniture in world (Y-up) coordinates: the
-// inner frame border, the zone-ruler ticks (zoneCols columns x 4 rows), and the title-block box
+// worksheetLines synthesizes the drawing-sheet furniture in world (Y-up) coordinates: the frame
+// lines, the zone-ruler ticks, and the title-block box
 // and dividers. It is the WebGL counterpart to drawWorksheet, in world units so it scales under
 // the camera. Returns nil when the sheet has no page. Ruler and title-block text is drawn by the
 // text overlay (collectLabels, WS7-002b).
@@ -90,20 +191,21 @@ func worksheetLines(g *geom.SchematicGeometry, sheet *geom.SheetGeometry) []fram
 		out = append(out, framePrim{primLineStrip, [][2]int64{{x0, y0}, {x1, y1}}})
 	}
 
-	// Inner frame border.
+	// The frame: KiCad's two lines with the ruler strip between them, or OrCAD's one.
 	rect(fl.l, fl.b, fl.r, fl.t)
-
-	// Zone ruler tick marks at the interior column and row boundaries.
-	tick := fl.m * 3 / 5 // ~0.6 of the margin
-	for i := int64(1); i < fl.cols; i++ {
-		x := fl.l + (fl.r-fl.l)*i/fl.cols
-		seg(x, fl.t, x, fl.t-tick) // inward from the top edge (down in Y-up)
-		seg(x, fl.b, x, fl.b+tick) // inward from the bottom edge (up)
+	if fl.ol != fl.l {
+		rect(fl.ol, fl.ob, fl.or, fl.ot)
 	}
-	for i := int64(1); i < fl.rows; i++ {
-		y := fl.b + (fl.t-fl.b)*i/fl.rows
-		seg(fl.l, y, fl.l+tick, y) // inward from the left edge
-		seg(fl.r, y, fl.r-tick, y) // inward from the right edge
+
+	// Zone ruler ticks at the interior column and row edges, in from the outer line.
+	tick := fl.tickIn()
+	for _, x := range fl.colX[1 : len(fl.colX)-1] {
+		seg(x, fl.ot, x, fl.ot-tick) // in from the top edge (down in Y-up)
+		seg(x, fl.ob, x, fl.ob+tick) // in from the bottom edge (up)
+	}
+	for _, y := range fl.rowY[1 : len(fl.rowY)-1] {
+		seg(fl.ol, y, fl.ol+tick, y) // in from the left edge
+		seg(fl.or, y, fl.or-tick, y) // in from the right edge
 	}
 
 	// Title block: bottom-right box plus the shared grid's row and column dividers.
@@ -252,9 +354,9 @@ func paperName(g *geom.SchematicGeometry, sheet *geom.SheetGeometry) string {
 	return ""
 }
 
-// zoneCols is the number of horizontal zone divisions in a page's standard drawing frame. D and
-// E sheets use 8, verified against native OrCAD D-size output (WS7-038), and every other or
-// unrecognized size uses 6. Vertical divisions are a fixed 4 (rows A..D).
+// zoneCols is the number of horizontal zone divisions in OrCAD's drawing frame. D and E sheets use
+// 8, verified against native OrCAD D-size output (WS7-038), and every other or unrecognized size
+// uses 6. Vertical divisions are a fixed 4 (rows A..D).
 func zoneCols(g *geom.SchematicGeometry, sheet *geom.SheetGeometry) int64 {
 	switch paperName(g, sheet) {
 	case "D", "E":
@@ -265,7 +367,7 @@ func zoneCols(g *geom.SchematicGeometry, sheet *geom.SheetGeometry) int64 {
 }
 
 // zoneNumber is the ruler number drawn in column i (0-based, left to right) of a cols-wide zone
-// grid. The standard frame numbers zones right-to-left (leftmost = cols, rightmost = 1).
+// grid. OrCAD's frame numbers zones right-to-left (leftmost = cols, rightmost = 1).
 func zoneNumber(cols, i int64) int64 {
 	return cols - i
 }

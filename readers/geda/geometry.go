@@ -148,11 +148,11 @@ func extractGeometry(lines []string, src string, open SymbolOpener) (*geom.Schem
 			ty, _ := atof(field(f, 2))
 			if k, v, ok := splitAttr(text); ok {
 				if k == "netname" {
-					sheet.Labels = append(sheet.Labels, &geom.Label{Text: v, Origin: gedaPt(tx, ty), Height: 100})
+					sheet.Labels = append(sheet.Labels, &geom.Label{Text: v, Origin: gedaPt(tx, ty), Height: geomath.GlyphOfEm(100)})
 				}
 				continue // other attributes (device=, footprint=) are not drawn
 			}
-			sheet.Labels = append(sheet.Labels, &geom.Label{Text: firstLine(text), Origin: gedaPt(tx, ty), Height: 100})
+			sheet.Labels = append(sheet.Labels, &geom.Label{Text: firstLine(text), Origin: gedaPt(tx, ty), Height: geomath.GlyphOfEm(100)})
 		case "G":
 			img, next := readPicture(lines, i, gedaPt)
 			i = next

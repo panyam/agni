@@ -21,6 +21,58 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// WorksheetStyle is a tool's default drawing-sheet frame.
+type WorksheetStyle int32
+
+const (
+	// KiCad's default worksheet, and the frame for a format with no oracle of its own: lines 10 mm and
+	// 12 mm in from the page edge, the zone ruler in the strip between them, and zones 50 mm wide
+	// numbered from 1 at the left and lettered from A at the top.
+	WorksheetStyle_WORKSHEET_STYLE_UNSPECIFIED WorksheetStyle = 0
+	// OrCAD Capture's: one line 2% in from the page edge, 4 rows, and 6 zone columns, 8 on D and E
+	// sheets, numbered from the right (WS7-038).
+	WorksheetStyle_WORKSHEET_STYLE_ORCAD WorksheetStyle = 1
+)
+
+// Enum value maps for WorksheetStyle.
+var (
+	WorksheetStyle_name = map[int32]string{
+		0: "WORKSHEET_STYLE_UNSPECIFIED",
+		1: "WORKSHEET_STYLE_ORCAD",
+	}
+	WorksheetStyle_value = map[string]int32{
+		"WORKSHEET_STYLE_UNSPECIFIED": 0,
+		"WORKSHEET_STYLE_ORCAD":       1,
+	}
+)
+
+func (x WorksheetStyle) Enum() *WorksheetStyle {
+	p := new(WorksheetStyle)
+	*p = x
+	return p
+}
+
+func (x WorksheetStyle) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (WorksheetStyle) Descriptor() protoreflect.EnumDescriptor {
+	return file_agni_v1_geom_geom_proto_enumTypes[0].Descriptor()
+}
+
+func (WorksheetStyle) Type() protoreflect.EnumType {
+	return &file_agni_v1_geom_geom_proto_enumTypes[0]
+}
+
+func (x WorksheetStyle) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use WorksheetStyle.Descriptor instead.
+func (WorksheetStyle) EnumDescriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_proto_rawDescGZIP(), []int{0}
+}
+
 type Shape_Kind int32
 
 const (
@@ -63,11 +115,11 @@ func (x Shape_Kind) String() string {
 }
 
 func (Shape_Kind) Descriptor() protoreflect.EnumDescriptor {
-	return file_agni_v1_geom_geom_proto_enumTypes[0].Descriptor()
+	return file_agni_v1_geom_geom_proto_enumTypes[1].Descriptor()
 }
 
 func (Shape_Kind) Type() protoreflect.EnumType {
-	return &file_agni_v1_geom_geom_proto_enumTypes[0]
+	return &file_agni_v1_geom_geom_proto_enumTypes[1]
 }
 
 func (x Shape_Kind) Number() protoreflect.EnumNumber {
@@ -119,11 +171,11 @@ func (x Shape_Fill) String() string {
 }
 
 func (Shape_Fill) Descriptor() protoreflect.EnumDescriptor {
-	return file_agni_v1_geom_geom_proto_enumTypes[1].Descriptor()
+	return file_agni_v1_geom_geom_proto_enumTypes[2].Descriptor()
 }
 
 func (Shape_Fill) Type() protoreflect.EnumType {
-	return &file_agni_v1_geom_geom_proto_enumTypes[1]
+	return &file_agni_v1_geom_geom_proto_enumTypes[2]
 }
 
 func (x Shape_Fill) Number() protoreflect.EnumNumber {
@@ -171,11 +223,11 @@ func (x Asset_Kind) String() string {
 }
 
 func (Asset_Kind) Descriptor() protoreflect.EnumDescriptor {
-	return file_agni_v1_geom_geom_proto_enumTypes[2].Descriptor()
+	return file_agni_v1_geom_geom_proto_enumTypes[3].Descriptor()
 }
 
 func (Asset_Kind) Type() protoreflect.EnumType {
-	return &file_agni_v1_geom_geom_proto_enumTypes[2]
+	return &file_agni_v1_geom_geom_proto_enumTypes[3]
 }
 
 func (x Asset_Kind) Number() protoreflect.EnumNumber {
@@ -228,11 +280,11 @@ func (x WireGeometry_Kind) String() string {
 }
 
 func (WireGeometry_Kind) Descriptor() protoreflect.EnumDescriptor {
-	return file_agni_v1_geom_geom_proto_enumTypes[3].Descriptor()
+	return file_agni_v1_geom_geom_proto_enumTypes[4].Descriptor()
 }
 
 func (WireGeometry_Kind) Type() protoreflect.EnumType {
-	return &file_agni_v1_geom_geom_proto_enumTypes[3]
+	return &file_agni_v1_geom_geom_proto_enumTypes[4]
 }
 
 func (x WireGeometry_Kind) Number() protoreflect.EnumNumber {
@@ -289,11 +341,11 @@ func (x Label_Flag) String() string {
 }
 
 func (Label_Flag) Descriptor() protoreflect.EnumDescriptor {
-	return file_agni_v1_geom_geom_proto_enumTypes[4].Descriptor()
+	return file_agni_v1_geom_geom_proto_enumTypes[5].Descriptor()
 }
 
 func (Label_Flag) Type() protoreflect.EnumType {
-	return &file_agni_v1_geom_geom_proto_enumTypes[4]
+	return &file_agni_v1_geom_geom_proto_enumTypes[5]
 }
 
 func (x Label_Flag) Number() protoreflect.EnumNumber {
@@ -1985,8 +2037,12 @@ type SchematicGeometry struct {
 	// `_{X}` as a subscript, `^{X}` as a superscript, and `{slash}` and its siblings draw the
 	// character they escape. Empty means plain text, and a renderer prints it as written. The text
 	// itself is unchanged, since a net label's text is also the net's name.
-	TextMarkup    string      `protobuf:"bytes,7,opt,name=text_markup,json=textMarkup,proto3" json:"text_markup,omitempty"`
-	Prov          *Provenance `protobuf:"bytes,16,opt,name=prov,proto3" json:"prov,omitempty"`
+	TextMarkup string `protobuf:"bytes,7,opt,name=text_markup,json=textMarkup,proto3" json:"text_markup,omitempty"`
+	// worksheet names the tool whose default drawing-sheet frame a renderer draws around a sheet that
+	// carries no frame of its own, so a sheet shows the frame its tool would (agni issue 1389). A
+	// reader sets it from the file's writer.
+	Worksheet     WorksheetStyle `protobuf:"varint,8,opt,name=worksheet,proto3,enum=agni.v1.geom.WorksheetStyle" json:"worksheet,omitempty"`
+	Prov          *Provenance    `protobuf:"bytes,16,opt,name=prov,proto3" json:"prov,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2068,6 +2124,13 @@ func (x *SchematicGeometry) GetTextMarkup() string {
 		return x.TextMarkup
 	}
 	return ""
+}
+
+func (x *SchematicGeometry) GetWorksheet() WorksheetStyle {
+	if x != nil {
+		return x.Worksheet
+	}
+	return WorksheetStyle_WORKSHEET_STYLE_UNSPECIFIED
 }
 
 func (x *SchematicGeometry) GetProv() *Provenance {
@@ -2394,7 +2457,7 @@ const file_agni_v1_geom_geom_proto_rawDesc = "" +
 	"\fextra_fields\x18\x06 \x03(\v2\x16.agni.v1.geom.KeyValueR\vextraFields\"2\n" +
 	"\bKeyValue\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value\"\x89\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value\"\xc5\x03\n" +
 	"\x11SchematicGeometry\x12\x1d\n" +
 	"\n" +
 	"design_ref\x18\x01 \x01(\tR\tdesignRef\x12\x17\n" +
@@ -2404,7 +2467,8 @@ const file_agni_v1_geom_geom_proto_rawDesc = "" +
 	"\aundrawn\x18\x05 \x03(\v2\x1e.agni.v1.geom.UndrawnPlacementR\aundrawn\x12K\n" +
 	"\x0eback_annotated\x18\x06 \x03(\v2$.agni.v1.geom.BackAnnotatedPlacementR\rbackAnnotated\x12\x1f\n" +
 	"\vtext_markup\x18\a \x01(\tR\n" +
-	"textMarkup\x12,\n" +
+	"textMarkup\x12:\n" +
+	"\tworksheet\x18\b \x01(\x0e2\x1c.agni.v1.geom.WorksheetStyleR\tworksheet\x12,\n" +
 	"\x04prov\x18\x10 \x01(\v2\x18.agni.v1.geom.ProvenanceR\x04prov\"p\n" +
 	"\x16BackAnnotatedPlacement\x12\x17\n" +
 	"\aref_des\x18\x01 \x01(\tR\x06refDes\x12\"\n" +
@@ -2415,7 +2479,10 @@ const file_agni_v1_geom_geom_proto_rawDesc = "" +
 	"\bcell_ref\x18\x02 \x01(\tR\acellRef\x12\x1f\n" +
 	"\vlibrary_ref\x18\x03 \x01(\tR\n" +
 	"libraryRef\x12\x19\n" +
-	"\bsheet_id\x18\x04 \x01(\tR\asheetIdB,Z*github.com/panyam/agni/gen/go/agni/v1/geomb\x06proto3"
+	"\bsheet_id\x18\x04 \x01(\tR\asheetId*L\n" +
+	"\x0eWorksheetStyle\x12\x1f\n" +
+	"\x1bWORKSHEET_STYLE_UNSPECIFIED\x10\x00\x12\x19\n" +
+	"\x15WORKSHEET_STYLE_ORCAD\x10\x01B,Z*github.com/panyam/agni/gen/go/agni/v1/geomb\x06proto3"
 
 var (
 	file_agni_v1_geom_geom_proto_rawDescOnce sync.Once
@@ -2429,91 +2496,93 @@ func file_agni_v1_geom_geom_proto_rawDescGZIP() []byte {
 	return file_agni_v1_geom_geom_proto_rawDescData
 }
 
-var file_agni_v1_geom_geom_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_agni_v1_geom_geom_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
 var file_agni_v1_geom_geom_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_agni_v1_geom_geom_proto_goTypes = []any{
-	(Shape_Kind)(0),                // 0: agni.v1.geom.Shape.Kind
-	(Shape_Fill)(0),                // 1: agni.v1.geom.Shape.Fill
-	(Asset_Kind)(0),                // 2: agni.v1.geom.Asset.Kind
-	(WireGeometry_Kind)(0),         // 3: agni.v1.geom.WireGeometry.Kind
-	(Label_Flag)(0),                // 4: agni.v1.geom.Label.Flag
-	(*Provenance)(nil),             // 5: agni.v1.geom.Provenance
-	(*Point)(nil),                  // 6: agni.v1.geom.Point
-	(*BBox)(nil),                   // 7: agni.v1.geom.BBox
-	(*Transform)(nil),              // 8: agni.v1.geom.Transform
-	(*Shape)(nil),                  // 9: agni.v1.geom.Shape
-	(*PinPoint)(nil),               // 10: agni.v1.geom.PinPoint
-	(*Asset)(nil),                  // 11: agni.v1.geom.Asset
-	(*Image)(nil),                  // 12: agni.v1.geom.Image
-	(*SymbolDef)(nil),              // 13: agni.v1.geom.SymbolDef
-	(*Field)(nil),                  // 14: agni.v1.geom.Field
-	(*SymbolPlacement)(nil),        // 15: agni.v1.geom.SymbolPlacement
-	(*Polyline)(nil),               // 16: agni.v1.geom.Polyline
-	(*WireGeometry)(nil),           // 17: agni.v1.geom.WireGeometry
-	(*WireNets)(nil),               // 18: agni.v1.geom.WireNets
-	(*WireNet)(nil),                // 19: agni.v1.geom.WireNet
-	(*Label)(nil),                  // 20: agni.v1.geom.Label
-	(*SheetGeometry)(nil),          // 21: agni.v1.geom.SheetGeometry
-	(*TitleBlock)(nil),             // 22: agni.v1.geom.TitleBlock
-	(*KeyValue)(nil),               // 23: agni.v1.geom.KeyValue
-	(*SchematicGeometry)(nil),      // 24: agni.v1.geom.SchematicGeometry
-	(*BackAnnotatedPlacement)(nil), // 25: agni.v1.geom.BackAnnotatedPlacement
-	(*UndrawnPlacement)(nil),       // 26: agni.v1.geom.UndrawnPlacement
-	nil,                            // 27: agni.v1.geom.SymbolPlacement.PinNamesEntry
+	(WorksheetStyle)(0),            // 0: agni.v1.geom.WorksheetStyle
+	(Shape_Kind)(0),                // 1: agni.v1.geom.Shape.Kind
+	(Shape_Fill)(0),                // 2: agni.v1.geom.Shape.Fill
+	(Asset_Kind)(0),                // 3: agni.v1.geom.Asset.Kind
+	(WireGeometry_Kind)(0),         // 4: agni.v1.geom.WireGeometry.Kind
+	(Label_Flag)(0),                // 5: agni.v1.geom.Label.Flag
+	(*Provenance)(nil),             // 6: agni.v1.geom.Provenance
+	(*Point)(nil),                  // 7: agni.v1.geom.Point
+	(*BBox)(nil),                   // 8: agni.v1.geom.BBox
+	(*Transform)(nil),              // 9: agni.v1.geom.Transform
+	(*Shape)(nil),                  // 10: agni.v1.geom.Shape
+	(*PinPoint)(nil),               // 11: agni.v1.geom.PinPoint
+	(*Asset)(nil),                  // 12: agni.v1.geom.Asset
+	(*Image)(nil),                  // 13: agni.v1.geom.Image
+	(*SymbolDef)(nil),              // 14: agni.v1.geom.SymbolDef
+	(*Field)(nil),                  // 15: agni.v1.geom.Field
+	(*SymbolPlacement)(nil),        // 16: agni.v1.geom.SymbolPlacement
+	(*Polyline)(nil),               // 17: agni.v1.geom.Polyline
+	(*WireGeometry)(nil),           // 18: agni.v1.geom.WireGeometry
+	(*WireNets)(nil),               // 19: agni.v1.geom.WireNets
+	(*WireNet)(nil),                // 20: agni.v1.geom.WireNet
+	(*Label)(nil),                  // 21: agni.v1.geom.Label
+	(*SheetGeometry)(nil),          // 22: agni.v1.geom.SheetGeometry
+	(*TitleBlock)(nil),             // 23: agni.v1.geom.TitleBlock
+	(*KeyValue)(nil),               // 24: agni.v1.geom.KeyValue
+	(*SchematicGeometry)(nil),      // 25: agni.v1.geom.SchematicGeometry
+	(*BackAnnotatedPlacement)(nil), // 26: agni.v1.geom.BackAnnotatedPlacement
+	(*UndrawnPlacement)(nil),       // 27: agni.v1.geom.UndrawnPlacement
+	nil,                            // 28: agni.v1.geom.SymbolPlacement.PinNamesEntry
 }
 var file_agni_v1_geom_geom_proto_depIdxs = []int32{
-	6,  // 0: agni.v1.geom.BBox.min:type_name -> agni.v1.geom.Point
-	6,  // 1: agni.v1.geom.BBox.max:type_name -> agni.v1.geom.Point
-	6,  // 2: agni.v1.geom.Transform.origin:type_name -> agni.v1.geom.Point
-	0,  // 3: agni.v1.geom.Shape.kind:type_name -> agni.v1.geom.Shape.Kind
-	6,  // 4: agni.v1.geom.Shape.points:type_name -> agni.v1.geom.Point
-	1,  // 5: agni.v1.geom.Shape.fill:type_name -> agni.v1.geom.Shape.Fill
-	6,  // 6: agni.v1.geom.PinPoint.loc:type_name -> agni.v1.geom.Point
-	6,  // 7: agni.v1.geom.PinPoint.label_origin:type_name -> agni.v1.geom.Point
-	6,  // 8: agni.v1.geom.PinPoint.number_origin:type_name -> agni.v1.geom.Point
-	2,  // 9: agni.v1.geom.Asset.kind:type_name -> agni.v1.geom.Asset.Kind
-	5,  // 10: agni.v1.geom.Asset.prov:type_name -> agni.v1.geom.Provenance
-	7,  // 11: agni.v1.geom.Image.bbox:type_name -> agni.v1.geom.BBox
-	11, // 12: agni.v1.geom.Image.asset:type_name -> agni.v1.geom.Asset
-	7,  // 13: agni.v1.geom.SymbolDef.bbox:type_name -> agni.v1.geom.BBox
-	9,  // 14: agni.v1.geom.SymbolDef.shapes:type_name -> agni.v1.geom.Shape
-	10, // 15: agni.v1.geom.SymbolDef.pins:type_name -> agni.v1.geom.PinPoint
-	20, // 16: agni.v1.geom.SymbolDef.annotations:type_name -> agni.v1.geom.Label
-	11, // 17: agni.v1.geom.SymbolDef.asset:type_name -> agni.v1.geom.Asset
-	12, // 18: agni.v1.geom.SymbolDef.images:type_name -> agni.v1.geom.Image
-	5,  // 19: agni.v1.geom.SymbolDef.prov:type_name -> agni.v1.geom.Provenance
-	6,  // 20: agni.v1.geom.Field.origin:type_name -> agni.v1.geom.Point
-	8,  // 21: agni.v1.geom.SymbolPlacement.transform:type_name -> agni.v1.geom.Transform
-	14, // 22: agni.v1.geom.SymbolPlacement.fields:type_name -> agni.v1.geom.Field
-	27, // 23: agni.v1.geom.SymbolPlacement.pin_names:type_name -> agni.v1.geom.SymbolPlacement.PinNamesEntry
-	5,  // 24: agni.v1.geom.SymbolPlacement.prov:type_name -> agni.v1.geom.Provenance
-	6,  // 25: agni.v1.geom.Polyline.points:type_name -> agni.v1.geom.Point
-	16, // 26: agni.v1.geom.WireGeometry.polylines:type_name -> agni.v1.geom.Polyline
-	3,  // 27: agni.v1.geom.WireGeometry.kind:type_name -> agni.v1.geom.WireGeometry.Kind
-	5,  // 28: agni.v1.geom.WireGeometry.prov:type_name -> agni.v1.geom.Provenance
-	19, // 29: agni.v1.geom.WireNets.wires:type_name -> agni.v1.geom.WireNet
-	6,  // 30: agni.v1.geom.Label.origin:type_name -> agni.v1.geom.Point
-	4,  // 31: agni.v1.geom.Label.flag:type_name -> agni.v1.geom.Label.Flag
-	6,  // 32: agni.v1.geom.Label.anchor:type_name -> agni.v1.geom.Point
-	7,  // 33: agni.v1.geom.SheetGeometry.size:type_name -> agni.v1.geom.BBox
-	15, // 34: agni.v1.geom.SheetGeometry.placements:type_name -> agni.v1.geom.SymbolPlacement
-	17, // 35: agni.v1.geom.SheetGeometry.wires:type_name -> agni.v1.geom.WireGeometry
-	20, // 36: agni.v1.geom.SheetGeometry.labels:type_name -> agni.v1.geom.Label
-	9,  // 37: agni.v1.geom.SheetGeometry.shapes:type_name -> agni.v1.geom.Shape
-	22, // 38: agni.v1.geom.SheetGeometry.title_block:type_name -> agni.v1.geom.TitleBlock
-	12, // 39: agni.v1.geom.SheetGeometry.images:type_name -> agni.v1.geom.Image
-	5,  // 40: agni.v1.geom.SheetGeometry.prov:type_name -> agni.v1.geom.Provenance
-	23, // 41: agni.v1.geom.TitleBlock.extra_fields:type_name -> agni.v1.geom.KeyValue
-	13, // 42: agni.v1.geom.SchematicGeometry.symbols:type_name -> agni.v1.geom.SymbolDef
-	21, // 43: agni.v1.geom.SchematicGeometry.sheets:type_name -> agni.v1.geom.SheetGeometry
-	26, // 44: agni.v1.geom.SchematicGeometry.undrawn:type_name -> agni.v1.geom.UndrawnPlacement
-	25, // 45: agni.v1.geom.SchematicGeometry.back_annotated:type_name -> agni.v1.geom.BackAnnotatedPlacement
-	5,  // 46: agni.v1.geom.SchematicGeometry.prov:type_name -> agni.v1.geom.Provenance
-	47, // [47:47] is the sub-list for method output_type
-	47, // [47:47] is the sub-list for method input_type
-	47, // [47:47] is the sub-list for extension type_name
-	47, // [47:47] is the sub-list for extension extendee
-	0,  // [0:47] is the sub-list for field type_name
+	7,  // 0: agni.v1.geom.BBox.min:type_name -> agni.v1.geom.Point
+	7,  // 1: agni.v1.geom.BBox.max:type_name -> agni.v1.geom.Point
+	7,  // 2: agni.v1.geom.Transform.origin:type_name -> agni.v1.geom.Point
+	1,  // 3: agni.v1.geom.Shape.kind:type_name -> agni.v1.geom.Shape.Kind
+	7,  // 4: agni.v1.geom.Shape.points:type_name -> agni.v1.geom.Point
+	2,  // 5: agni.v1.geom.Shape.fill:type_name -> agni.v1.geom.Shape.Fill
+	7,  // 6: agni.v1.geom.PinPoint.loc:type_name -> agni.v1.geom.Point
+	7,  // 7: agni.v1.geom.PinPoint.label_origin:type_name -> agni.v1.geom.Point
+	7,  // 8: agni.v1.geom.PinPoint.number_origin:type_name -> agni.v1.geom.Point
+	3,  // 9: agni.v1.geom.Asset.kind:type_name -> agni.v1.geom.Asset.Kind
+	6,  // 10: agni.v1.geom.Asset.prov:type_name -> agni.v1.geom.Provenance
+	8,  // 11: agni.v1.geom.Image.bbox:type_name -> agni.v1.geom.BBox
+	12, // 12: agni.v1.geom.Image.asset:type_name -> agni.v1.geom.Asset
+	8,  // 13: agni.v1.geom.SymbolDef.bbox:type_name -> agni.v1.geom.BBox
+	10, // 14: agni.v1.geom.SymbolDef.shapes:type_name -> agni.v1.geom.Shape
+	11, // 15: agni.v1.geom.SymbolDef.pins:type_name -> agni.v1.geom.PinPoint
+	21, // 16: agni.v1.geom.SymbolDef.annotations:type_name -> agni.v1.geom.Label
+	12, // 17: agni.v1.geom.SymbolDef.asset:type_name -> agni.v1.geom.Asset
+	13, // 18: agni.v1.geom.SymbolDef.images:type_name -> agni.v1.geom.Image
+	6,  // 19: agni.v1.geom.SymbolDef.prov:type_name -> agni.v1.geom.Provenance
+	7,  // 20: agni.v1.geom.Field.origin:type_name -> agni.v1.geom.Point
+	9,  // 21: agni.v1.geom.SymbolPlacement.transform:type_name -> agni.v1.geom.Transform
+	15, // 22: agni.v1.geom.SymbolPlacement.fields:type_name -> agni.v1.geom.Field
+	28, // 23: agni.v1.geom.SymbolPlacement.pin_names:type_name -> agni.v1.geom.SymbolPlacement.PinNamesEntry
+	6,  // 24: agni.v1.geom.SymbolPlacement.prov:type_name -> agni.v1.geom.Provenance
+	7,  // 25: agni.v1.geom.Polyline.points:type_name -> agni.v1.geom.Point
+	17, // 26: agni.v1.geom.WireGeometry.polylines:type_name -> agni.v1.geom.Polyline
+	4,  // 27: agni.v1.geom.WireGeometry.kind:type_name -> agni.v1.geom.WireGeometry.Kind
+	6,  // 28: agni.v1.geom.WireGeometry.prov:type_name -> agni.v1.geom.Provenance
+	20, // 29: agni.v1.geom.WireNets.wires:type_name -> agni.v1.geom.WireNet
+	7,  // 30: agni.v1.geom.Label.origin:type_name -> agni.v1.geom.Point
+	5,  // 31: agni.v1.geom.Label.flag:type_name -> agni.v1.geom.Label.Flag
+	7,  // 32: agni.v1.geom.Label.anchor:type_name -> agni.v1.geom.Point
+	8,  // 33: agni.v1.geom.SheetGeometry.size:type_name -> agni.v1.geom.BBox
+	16, // 34: agni.v1.geom.SheetGeometry.placements:type_name -> agni.v1.geom.SymbolPlacement
+	18, // 35: agni.v1.geom.SheetGeometry.wires:type_name -> agni.v1.geom.WireGeometry
+	21, // 36: agni.v1.geom.SheetGeometry.labels:type_name -> agni.v1.geom.Label
+	10, // 37: agni.v1.geom.SheetGeometry.shapes:type_name -> agni.v1.geom.Shape
+	23, // 38: agni.v1.geom.SheetGeometry.title_block:type_name -> agni.v1.geom.TitleBlock
+	13, // 39: agni.v1.geom.SheetGeometry.images:type_name -> agni.v1.geom.Image
+	6,  // 40: agni.v1.geom.SheetGeometry.prov:type_name -> agni.v1.geom.Provenance
+	24, // 41: agni.v1.geom.TitleBlock.extra_fields:type_name -> agni.v1.geom.KeyValue
+	14, // 42: agni.v1.geom.SchematicGeometry.symbols:type_name -> agni.v1.geom.SymbolDef
+	22, // 43: agni.v1.geom.SchematicGeometry.sheets:type_name -> agni.v1.geom.SheetGeometry
+	27, // 44: agni.v1.geom.SchematicGeometry.undrawn:type_name -> agni.v1.geom.UndrawnPlacement
+	26, // 45: agni.v1.geom.SchematicGeometry.back_annotated:type_name -> agni.v1.geom.BackAnnotatedPlacement
+	0,  // 46: agni.v1.geom.SchematicGeometry.worksheet:type_name -> agni.v1.geom.WorksheetStyle
+	6,  // 47: agni.v1.geom.SchematicGeometry.prov:type_name -> agni.v1.geom.Provenance
+	48, // [48:48] is the sub-list for method output_type
+	48, // [48:48] is the sub-list for method input_type
+	48, // [48:48] is the sub-list for extension type_name
+	48, // [48:48] is the sub-list for extension extendee
+	0,  // [0:48] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_geom_geom_proto_init() }
@@ -2526,7 +2595,7 @@ func file_agni_v1_geom_geom_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_geom_geom_proto_rawDesc), len(file_agni_v1_geom_geom_proto_rawDesc)),
-			NumEnums:      5,
+			NumEnums:      6,
 			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   0,

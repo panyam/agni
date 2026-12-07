@@ -38,6 +38,7 @@ private static final long serialVersionUID = 0L;
     undrawn_ = java.util.Collections.emptyList();
     backAnnotated_ = java.util.Collections.emptyList();
     textMarkup_ = "";
+    worksheet_ = 0;
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -500,6 +501,36 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int WORKSHEET_FIELD_NUMBER = 8;
+  private int worksheet_ = 0;
+  /**
+   * <pre>
+   * worksheet names the tool whose default drawing-sheet frame a renderer draws around a sheet that
+   * carries no frame of its own, so a sheet shows the frame its tool would (agni issue 1389). A
+   * reader sets it from the file's writer.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.WorksheetStyle worksheet = 8 [json_name = "worksheet"];</code>
+   * @return The enum numeric value on the wire for worksheet.
+   */
+  @java.lang.Override public int getWorksheetValue() {
+    return worksheet_;
+  }
+  /**
+   * <pre>
+   * worksheet names the tool whose default drawing-sheet frame a renderer draws around a sheet that
+   * carries no frame of its own, so a sheet shows the frame its tool would (agni issue 1389). A
+   * reader sets it from the file's writer.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.WorksheetStyle worksheet = 8 [json_name = "worksheet"];</code>
+   * @return The worksheet.
+   */
+  @java.lang.Override public io.github.panyam.agni.v1.geom.WorksheetStyle getWorksheet() {
+    io.github.panyam.agni.v1.geom.WorksheetStyle result = io.github.panyam.agni.v1.geom.WorksheetStyle.forNumber(worksheet_);
+    return result == null ? io.github.panyam.agni.v1.geom.WorksheetStyle.UNRECOGNIZED : result;
+  }
+
   public static final int PROV_FIELD_NUMBER = 16;
   private io.github.panyam.agni.v1.geom.Provenance prov_;
   /**
@@ -561,6 +592,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(textMarkup_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 7, textMarkup_);
     }
+    if (worksheet_ != io.github.panyam.agni.v1.geom.WorksheetStyle.WORKSHEET_STYLE_UNSPECIFIED.getNumber()) {
+      output.writeEnum(8, worksheet_);
+    }
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(16, getProv());
     }
@@ -614,6 +648,10 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(textMarkup_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(7, textMarkup_);
     }
+    if (worksheet_ != io.github.panyam.agni.v1.geom.WorksheetStyle.WORKSHEET_STYLE_UNSPECIFIED.getNumber()) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeEnumSize(8, worksheet_);
+    }
     if (((bitField0_ & 0x00000001) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(16, getProv());
@@ -656,6 +694,7 @@ private static final long serialVersionUID = 0L;
         .equals(other.getBackAnnotatedList())) return false;
     if (!getTextMarkup()
         .equals(other.getTextMarkup())) return false;
+    if (worksheet_ != other.worksheet_) return false;
     if (hasProv() != other.hasProv()) return false;
     if (hasProv()) {
       if (!getProv()
@@ -695,6 +734,8 @@ private static final long serialVersionUID = 0L;
     }
     hash = (37 * hash) + TEXT_MARKUP_FIELD_NUMBER;
     hash = (53 * hash) + getTextMarkup().hashCode();
+    hash = (37 * hash) + WORKSHEET_FIELD_NUMBER;
+    hash = (53 * hash) + worksheet_;
     if (hasProv()) {
       hash = (37 * hash) + PROV_FIELD_NUMBER;
       hash = (53 * hash) + getProv().hashCode();
@@ -875,6 +916,7 @@ private static final long serialVersionUID = 0L;
       }
       bitField0_ = (bitField0_ & ~0x00000020);
       textMarkup_ = "";
+      worksheet_ = 0;
       prov_ = null;
       if (provBuilder_ != null) {
         provBuilder_.dispose();
@@ -962,8 +1004,11 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000040) != 0)) {
         result.textMarkup_ = textMarkup_;
       }
-      int to_bitField0_ = 0;
       if (((from_bitField0_ & 0x00000080) != 0)) {
+        result.worksheet_ = worksheet_;
+      }
+      int to_bitField0_ = 0;
+      if (((from_bitField0_ & 0x00000100) != 0)) {
         result.prov_ = provBuilder_ == null
             ? prov_
             : provBuilder_.build();
@@ -1101,6 +1146,9 @@ private static final long serialVersionUID = 0L;
         bitField0_ |= 0x00000040;
         onChanged();
       }
+      if (other.worksheet_ != 0) {
+        setWorksheetValue(other.getWorksheetValue());
+      }
       if (other.hasProv()) {
         mergeProv(other.getProv());
       }
@@ -1195,11 +1243,16 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000040;
               break;
             } // case 58
+            case 64: {
+              worksheet_ = input.readEnum();
+              bitField0_ |= 0x00000080;
+              break;
+            } // case 64
             case 130: {
               input.readMessage(
                   internalGetProvFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00000080;
+              bitField0_ |= 0x00000100;
               break;
             } // case 130
             default: {
@@ -2979,6 +3032,88 @@ private static final long serialVersionUID = 0L;
       return this;
     }
 
+    private int worksheet_ = 0;
+    /**
+     * <pre>
+     * worksheet names the tool whose default drawing-sheet frame a renderer draws around a sheet that
+     * carries no frame of its own, so a sheet shows the frame its tool would (agni issue 1389). A
+     * reader sets it from the file's writer.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.WorksheetStyle worksheet = 8 [json_name = "worksheet"];</code>
+     * @return The enum numeric value on the wire for worksheet.
+     */
+    @java.lang.Override public int getWorksheetValue() {
+      return worksheet_;
+    }
+    /**
+     * <pre>
+     * worksheet names the tool whose default drawing-sheet frame a renderer draws around a sheet that
+     * carries no frame of its own, so a sheet shows the frame its tool would (agni issue 1389). A
+     * reader sets it from the file's writer.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.WorksheetStyle worksheet = 8 [json_name = "worksheet"];</code>
+     * @param value The enum numeric value on the wire for worksheet to set.
+     * @return This builder for chaining.
+     */
+    public Builder setWorksheetValue(int value) {
+      worksheet_ = value;
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * worksheet names the tool whose default drawing-sheet frame a renderer draws around a sheet that
+     * carries no frame of its own, so a sheet shows the frame its tool would (agni issue 1389). A
+     * reader sets it from the file's writer.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.WorksheetStyle worksheet = 8 [json_name = "worksheet"];</code>
+     * @return The worksheet.
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.geom.WorksheetStyle getWorksheet() {
+      io.github.panyam.agni.v1.geom.WorksheetStyle result = io.github.panyam.agni.v1.geom.WorksheetStyle.forNumber(worksheet_);
+      return result == null ? io.github.panyam.agni.v1.geom.WorksheetStyle.UNRECOGNIZED : result;
+    }
+    /**
+     * <pre>
+     * worksheet names the tool whose default drawing-sheet frame a renderer draws around a sheet that
+     * carries no frame of its own, so a sheet shows the frame its tool would (agni issue 1389). A
+     * reader sets it from the file's writer.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.WorksheetStyle worksheet = 8 [json_name = "worksheet"];</code>
+     * @param value The worksheet to set.
+     * @throws IllegalArgumentException if UNRECOGNIZED is provided.
+     * @return This builder for chaining.
+     */
+    public Builder setWorksheet(io.github.panyam.agni.v1.geom.WorksheetStyle value) {
+      java.util.Objects.requireNonNull(value);
+      bitField0_ |= 0x00000080;
+      worksheet_ = value.getNumber();
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * worksheet names the tool whose default drawing-sheet frame a renderer draws around a sheet that
+     * carries no frame of its own, so a sheet shows the frame its tool would (agni issue 1389). A
+     * reader sets it from the file's writer.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.WorksheetStyle worksheet = 8 [json_name = "worksheet"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearWorksheet() {
+      bitField0_ = (bitField0_ & ~0x00000080);
+      worksheet_ = 0;
+      onChanged();
+      return this;
+    }
+
     private io.github.panyam.agni.v1.geom.Provenance prov_;
     private com.google.protobuf.SingleFieldBuilder<
         io.github.panyam.agni.v1.geom.Provenance, io.github.panyam.agni.v1.geom.Provenance.Builder, io.github.panyam.agni.v1.geom.ProvenanceOrBuilder> provBuilder_;
@@ -2987,7 +3122,7 @@ private static final long serialVersionUID = 0L;
      * @return Whether the prov field is set.
      */
     public boolean hasProv() {
-      return ((bitField0_ & 0x00000080) != 0);
+      return ((bitField0_ & 0x00000100) != 0);
     }
     /**
      * <code>.agni.v1.geom.Provenance prov = 16 [json_name = "prov"];</code>
@@ -3010,7 +3145,7 @@ private static final long serialVersionUID = 0L;
       } else {
         provBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
       onChanged();
       return this;
     }
@@ -3024,7 +3159,7 @@ private static final long serialVersionUID = 0L;
       } else {
         provBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
       onChanged();
       return this;
     }
@@ -3033,7 +3168,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder mergeProv(io.github.panyam.agni.v1.geom.Provenance value) {
       if (provBuilder_ == null) {
-        if (((bitField0_ & 0x00000080) != 0) &&
+        if (((bitField0_ & 0x00000100) != 0) &&
           prov_ != null &&
           prov_ != io.github.panyam.agni.v1.geom.Provenance.getDefaultInstance()) {
           getProvBuilder().mergeFrom(value);
@@ -3044,7 +3179,7 @@ private static final long serialVersionUID = 0L;
         provBuilder_.mergeFrom(value);
       }
       if (prov_ != null) {
-        bitField0_ |= 0x00000080;
+        bitField0_ |= 0x00000100;
         onChanged();
       }
       return this;
@@ -3053,7 +3188,7 @@ private static final long serialVersionUID = 0L;
      * <code>.agni.v1.geom.Provenance prov = 16 [json_name = "prov"];</code>
      */
     public Builder clearProv() {
-      bitField0_ = (bitField0_ & ~0x00000080);
+      bitField0_ = (bitField0_ & ~0x00000100);
       prov_ = null;
       if (provBuilder_ != null) {
         provBuilder_.dispose();
@@ -3066,7 +3201,7 @@ private static final long serialVersionUID = 0L;
      * <code>.agni.v1.geom.Provenance prov = 16 [json_name = "prov"];</code>
      */
     public io.github.panyam.agni.v1.geom.Provenance.Builder getProvBuilder() {
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000100;
       onChanged();
       return internalGetProvFieldBuilder().getBuilder();
     }

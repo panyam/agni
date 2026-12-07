@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	"github.com/panyam/agni/internal/geomath"
 )
 
 // readFixture loads a testdata file, failing the test if it is missing.
@@ -591,7 +592,9 @@ func TestReadSchematic_RefDesDisplay(t *testing.T) {
 
 // TestGlyphHeight pins the textHeight -> glyph height conversion with LITERAL expectations, so a
 // change to textLineRatio fails here rather than silently rescaling every EDIF render. The inputs
-// are real line pitches from an EDIF technology (100 mil and 70 mil at this file's 10nm unit).
+// are real line pitches from an EDIF technology (100 mil and 70 mil at this file's 10nm unit). The
+// pitch over textLineRatio is the em the tool prints, 193185 and 135230 units, and the stored glyph
+// height is that em's capitals, which the renderer draws back at the same em (agni issue 1389).
 //
 // The second assertion checks the reason for the conversion. EDIF stacks consecutive field rows
 // at a pitch of textHeight, so a glyph height EQUAL to it leaves zero leading and rows touch. The
@@ -601,13 +604,19 @@ func TestGlyphHeight(t *testing.T) {
 		pitch, want int64
 		why         string
 	}{
-		{254000, 193185, "100 mil line pitch"},
-		{177800, 135230, "70 mil line pitch"},
+		{254000, 138321, "100 mil line pitch, an em of 193185"},
+		{177800, 96824, "70 mil line pitch, an em of 135230"},
 		{0, 0, "unspecified stays unspecified, so the renderer's fallback still applies"},
 		{-5, -5, "a negative height is passed through rather than sign-flipped"},
 	} {
 		if got := glyphHeight(tc.pitch); got != tc.want {
 			t.Errorf("glyphHeight(%d) = %d, want %d (%s)", tc.pitch, got, tc.want, tc.why)
+		}
+	}
+	// The renderer draws each stored height at the em the tool printed, as before agni issue 1389.
+	for pitch, em := range map[int64]int64{254000: 193185, 177800: 135230} {
+		if got := geomath.EmOfGlyph(glyphHeight(pitch)); got < em-1 || got > em+1 {
+			t.Errorf("the renderer draws a %d pitch at an em of %d, want the printed %d", pitch, got, em)
 		}
 	}
 	// Leading: a row of text must not fill its own line pitch.

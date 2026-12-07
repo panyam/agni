@@ -2,6 +2,7 @@ package render
 
 import (
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -114,5 +115,71 @@ func TestWithStyleKeepsEarlierSwitches(t *testing.T) {
 	}
 	if s.Page != DarkStyle.Page {
 		t.Errorf("WithStyle did not apply its palette: page %q, want %q", s.Page, DarkStyle.Page)
+	}
+}
+
+// A KiCad sheet draws kicad-cli's default frame (agni issue 1389). kicad-cli 10.0.6's export of an
+// A4 sheet draws lines 10 mm and 12 mm in from the page edge, zone ticks across the strip between
+// them every 50 mm from the outer line, at 60, 110, 160, 210 and 260 mm across and 60, 110 and
+// 160 mm down, and numbers the columns from 1 at the left, column 1's label centred at 35 mm,
+// 11 mm down. Before, agni drew one line 2% in, with six equal columns numbered from 6 at the left.
+func TestAKiCadSheetDrawsKiCadsFrame(t *testing.T) {
+	g := readKiCadSheet(t, "orient-labels.kicad_sch")
+	sh := g.Sheets[0]
+	fl, ok := worksheetLayout(g, sh)
+	if !ok {
+		t.Fatal("no frame for an A4 sheet")
+	}
+	unit := float64(g.GetUnitNm()) / 1e6
+	left, top := sh.Size.Min.X, sh.Size.Max.Y
+	across := func(x int64) float64 { return math.Round(float64(x-left)*unit*1000) / 1000 }
+	down := func(y int64) float64 { return math.Round(float64(top-y)*unit*1000) / 1000 }
+	if got := []float64{across(fl.ol), down(fl.ot), across(fl.l), down(fl.t)}; got[0] != 10 || got[1] != 10 || got[2] != 12 || got[3] != 12 {
+		t.Errorf("frame lines at %v mm (outer left, outer top, inner left, inner top), want kicad-cli's 10, 10, 12, 12", got)
+	}
+	var cols, rows []float64
+	for _, x := range fl.colX {
+		cols = append(cols, across(x))
+	}
+	for _, y := range fl.rowY {
+		rows = append(rows, down(y))
+	}
+	if want := []float64{10, 60, 110, 160, 210, 260, 287}; !slices.Equal(cols, want) {
+		t.Errorf("zone columns' edges at %v mm, want %v", cols, want)
+	}
+	if want := []float64{10, 60, 110, 160, 200}; !slices.Equal(rows, want) {
+		t.Errorf("zone rows' edges at %v mm, want %v", rows, want)
+	}
+	var one *placedLabel
+	labels := worksheetLabels(g, sh, defaultTextHeight(g, sh), DefaultStyle)
+	for i := range labels {
+		if labels[i].text == "1" && (one == nil || labels[i].y > one.y) {
+			one = &labels[i]
+		}
+	}
+	if one == nil || across(one.x) != 35 || down(one.y) != 11 {
+		t.Errorf("column 1's top label is %+v, want it at 35 mm across and 11 mm down", one)
+	}
+	if got := fl.colLabel(0); got != "1" {
+		t.Errorf("the leftmost column is %q, want 1", got)
+	}
+}
+
+// A page too small for KiCad's millimetre frame, such as a synthetic test page 10 µm wide, takes the
+// frame scaled from A4, so every line stays on the page (agni issue 1389).
+func TestATinyPagesFrameStaysOnThePage(t *testing.T) {
+	g := &geom.SchematicGeometry{UnitNm: 10, Sheets: []*geom.SheetGeometry{{
+		Size: &geom.BBox{Min: &geom.Point{}, Max: &geom.Point{X: 1000, Y: 800}},
+	}}}
+	fl, ok := worksheetLayout(g, g.Sheets[0])
+	if !ok {
+		t.Fatal("no frame")
+	}
+	in := func(v, lo, hi int64) bool { return v > lo && v < hi }
+	if !in(fl.ol, 0, 1000) || !in(fl.or, fl.ol, 1000) || !in(fl.ob, 0, 800) || !in(fl.ot, fl.ob, 800) || !in(fl.l, fl.ol, fl.r) || !in(fl.b, fl.ob, fl.t) {
+		t.Errorf("frame outer (%d,%d)-(%d,%d), inner (%d,%d)-(%d,%d), want both inside the 1000 x 800 page", fl.ol, fl.ob, fl.or, fl.ot, fl.l, fl.b, fl.r, fl.t)
+	}
+	if len(fl.colX) < 3 || len(fl.rowY) < 3 {
+		t.Errorf("%d column and %d row edges, want a ruler of several zones", len(fl.colX), len(fl.rowY))
 	}
 }

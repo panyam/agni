@@ -7,6 +7,13 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 
 DESCRIPTOR: _descriptor.FileDescriptor
 
+class WorksheetStyle(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    WORKSHEET_STYLE_UNSPECIFIED: _ClassVar[WorksheetStyle]
+    WORKSHEET_STYLE_ORCAD: _ClassVar[WorksheetStyle]
+WORKSHEET_STYLE_UNSPECIFIED: WorksheetStyle
+WORKSHEET_STYLE_ORCAD: WorksheetStyle
+
 class Provenance(_message.Message):
     __slots__ = ("source_file", "source_id")
     SOURCE_FILE_FIELD_NUMBER: _ClassVar[int]
@@ -357,7 +364,7 @@ class KeyValue(_message.Message):
     def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
 
 class SchematicGeometry(_message.Message):
-    __slots__ = ("design_ref", "unit_nm", "symbols", "sheets", "undrawn", "back_annotated", "text_markup", "prov")
+    __slots__ = ("design_ref", "unit_nm", "symbols", "sheets", "undrawn", "back_annotated", "text_markup", "worksheet", "prov")
     DESIGN_REF_FIELD_NUMBER: _ClassVar[int]
     UNIT_NM_FIELD_NUMBER: _ClassVar[int]
     SYMBOLS_FIELD_NUMBER: _ClassVar[int]
@@ -365,6 +372,7 @@ class SchematicGeometry(_message.Message):
     UNDRAWN_FIELD_NUMBER: _ClassVar[int]
     BACK_ANNOTATED_FIELD_NUMBER: _ClassVar[int]
     TEXT_MARKUP_FIELD_NUMBER: _ClassVar[int]
+    WORKSHEET_FIELD_NUMBER: _ClassVar[int]
     PROV_FIELD_NUMBER: _ClassVar[int]
     design_ref: str
     unit_nm: int
@@ -373,8 +381,9 @@ class SchematicGeometry(_message.Message):
     undrawn: _containers.RepeatedCompositeFieldContainer[UndrawnPlacement]
     back_annotated: _containers.RepeatedCompositeFieldContainer[BackAnnotatedPlacement]
     text_markup: str
+    worksheet: WorksheetStyle
     prov: Provenance
-    def __init__(self, design_ref: _Optional[str] = ..., unit_nm: _Optional[int] = ..., symbols: _Optional[_Iterable[_Union[SymbolDef, _Mapping]]] = ..., sheets: _Optional[_Iterable[_Union[SheetGeometry, _Mapping]]] = ..., undrawn: _Optional[_Iterable[_Union[UndrawnPlacement, _Mapping]]] = ..., back_annotated: _Optional[_Iterable[_Union[BackAnnotatedPlacement, _Mapping]]] = ..., text_markup: _Optional[str] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
+    def __init__(self, design_ref: _Optional[str] = ..., unit_nm: _Optional[int] = ..., symbols: _Optional[_Iterable[_Union[SymbolDef, _Mapping]]] = ..., sheets: _Optional[_Iterable[_Union[SheetGeometry, _Mapping]]] = ..., undrawn: _Optional[_Iterable[_Union[UndrawnPlacement, _Mapping]]] = ..., back_annotated: _Optional[_Iterable[_Union[BackAnnotatedPlacement, _Mapping]]] = ..., text_markup: _Optional[str] = ..., worksheet: _Optional[_Union[WorksheetStyle, str]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
 
 class BackAnnotatedPlacement(_message.Message):
     __slots__ = ("ref_des", "drawn_ref_des", "sheet_id")

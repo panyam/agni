@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	geomath "github.com/panyam/agni/internal/geomath"
 	"github.com/panyam/agni/readers/kicad"
 )
 
@@ -98,12 +99,14 @@ func labelBaselineMM(l placedLabel) (float64, float64) {
 	phi := float64(-l.rotationDeg) * math.Pi / 180
 	ux, uy := -math.Sin(phi), math.Cos(phi)
 	_, v := splitJustify(l.justify)
-	off := -float64(l.height) / 2
+	// A label carries the em, and its capitals are the glyph height tall (agni issue 1389).
+	h := float64(l.height) * geomath.CapHeightEm
+	off := -h / 2
 	switch v {
 	case "bottom":
-		off += float64(l.height) / 2
+		off += h / 2
 	case "top":
-		off -= float64(l.height) / 2
+		off -= h / 2
 	}
 	x, y := float64(l.x)+ux*off, float64(l.y)+uy*off
 	return x / 1e6, -y / 1e6

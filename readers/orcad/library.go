@@ -3,6 +3,8 @@ package orcad
 import (
 	"fmt"
 	"strings"
+
+	"github.com/panyam/agni/internal/geomath"
 )
 
 // The format family a Library stream's major version selects. 3 and up is the modern family, and
@@ -18,9 +20,10 @@ type library struct {
 	fonts        []int32 // each font's height as Windows stores it, lfHeight, 1-based in use
 }
 
-// fontHeight is font i's text height in Capture's units, where i is 1-based and 0 is the design's
-// default, its first font. lfHeight is negative and counts device pixels at 96 to the inch, and a
-// Capture unit is a hundredth of an inch.
+// fontHeight is font i's glyph height in Capture's units, where i is 1-based and 0 is the design's
+// default, its first font. lfHeight is negative and counts the em in device pixels at 96 to the inch,
+// and a Capture unit is a hundredth of an inch. A geom height is the glyph's, so the em becomes one
+// (agni issue 1389).
 func (l *library) fontHeight(i int) int64 {
 	if len(l.fonts) == 0 {
 		return 0
@@ -32,7 +35,7 @@ func (l *library) fontHeight(i int) int64 {
 	if h < 0 {
 		h = -h
 	}
-	return h * 100 / 96
+	return geomath.GlyphOfEm(float64(h) * 100 / 96)
 }
 
 // str is string i of the table. An index past the table is "", as Capture writes 0 for none.

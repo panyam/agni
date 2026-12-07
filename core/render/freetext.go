@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	geomath "github.com/panyam/agni/internal/geomath"
 )
 
 // freeTextFit returns the font-size shrink factor (0 < f <= 1) for the multi-line free-text
@@ -44,7 +45,7 @@ func freeTextFit(g *geom.SchematicGeometry, sheet *geom.SheetGeometry) map[*geom
 		top, bot int64   // vertical span in world Y (top >= bot)
 		width    float64 // widest line's natural width in world units
 		lines    int
-		effH     int64 // effective world text height (falls back to the sheet default)
+		effH     int64 // effective world em, the drawn font size (falls back to the sheet default)
 	}
 	def := defaultTextHeight(g, sheet)
 	var cols []col
@@ -56,6 +57,9 @@ func freeTextFit(g *geom.SchematicGeometry, sheet *geom.SheetGeometry) map[*geom
 		if effH <= 0 {
 			effH = def
 		}
+		// The renderers draw the em, and a geom height is the glyph's, so the text takes the em's
+		// room (agni issue 1389).
+		effH = geomath.EmOfGlyph(effH)
 		text := l.Text
 		lines := strings.Count(text, "\n") + 1
 		step := int64(float64(effH) * lineHeight)

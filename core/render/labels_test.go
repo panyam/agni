@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	geomath "github.com/panyam/agni/internal/geomath"
 )
 
 // TestCollectLabels checks that every text source is gathered with the SVG-matching color and
@@ -32,11 +33,13 @@ func TestCollectLabels(t *testing.T) {
 		return nil
 	}
 
-	if f := find("R1"); f == nil || f.color != DefaultStyle.Field || f.x != 500 || f.y != 400 || f.height != 20 {
-		t.Errorf("R1 field = %+v, want field color at (500,400) h=20", f)
+	// A label carries the em the overlay draws, which sets glyphs as tall as the source's height
+	// (agni issue 1389).
+	if f := find("R1"); f == nil || f.color != DefaultStyle.Field || f.x != 500 || f.y != 400 || f.height != geomath.EmOfGlyph(20) {
+		t.Errorf("R1 field = %+v, want field color at (500,400) with the em of a 20-unit glyph", f)
 	}
-	if l := find("NET"); l == nil || l.color != DefaultStyle.Label || l.height != 15 {
-		t.Errorf("NET label = %+v, want label color h=15", l)
+	if l := find("NET"); l == nil || l.color != DefaultStyle.Label || l.height != geomath.EmOfGlyph(15) {
+		t.Errorf("NET label = %+v, want label color with the em of a 15-unit glyph", l)
 	}
 	if find("Title: T") == nil {
 		t.Error("missing title-block Title row")

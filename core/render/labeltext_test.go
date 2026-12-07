@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	geomath "github.com/panyam/agni/internal/geomath"
 )
 
 func readKiCadOracle(t *testing.T, name string) [][]string {
@@ -101,5 +103,68 @@ func TestGlobalLabelFlagsStartWhereKiCadDrawsThem(t *testing.T) {
 				t.Errorf("%s corner %d: kicad-cli (%.4f, %.4f), we (%.4f, %.4f)", r[0], i, pts[i][0], pts[i][1], outline[i][0], outline[i][1])
 			}
 		}
+	}
+}
+
+// kicad-cli draws a label's capitals exactly as tall as its size: its export of a 1.3 mm ruler digit
+// spans 1.3 mm. SheetSVG draws the em at the size / geomath.CapHeightEm, so Arial's capitals come
+// out the same height. Before, it drew the em at the size, and 1.27 mm text had 0.91 mm capitals
+// (agni issue 1389).
+func TestLabelCapitalsAreAsTallAsKiCadDrawsThem(t *testing.T) {
+	g := readKiCadSheet(t, "orient-labels.kicad_sch")
+	sh := g.Sheets[0]
+	var want float64
+	for _, l := range sh.Labels {
+		if l.Text == "LOC_0" {
+			want = float64(l.Height) * float64(g.GetUnitNm()) / 1e6
+		}
+	}
+	if math.Abs(want-1.27) > 1e-6 {
+		t.Fatalf("LOC_0 is %.3f mm in the reader, want the file's 1.27 mm", want)
+	}
+	scale := frameSheet(sh, indexSymbols(g)).scale
+	var fontPx float64
+	for _, line := range strings.Split(SheetSVG(g, sh), "\n") {
+		if strings.Contains(line, ">LOC_0<") {
+			fontPx = attrF(t, line, "font-size")
+		}
+	}
+	if fontPx == 0 {
+		t.Fatal("SheetSVG drew no LOC_0")
+	}
+	capMM := fontPx * geomath.CapHeightEm / scale * float64(g.GetUnitNm()) / 1e6
+	if math.Abs(capMM-want)/want > 0.02 {
+		t.Errorf("LOC_0's capitals are %.3f mm tall, want kicad-cli's %.2f mm", capMM, want)
+	}
+}
+
+// A global label's flag holds the text the renderers draw. The text draws at the em, so a flag
+// sized from the glyph height left its text sticking out (agni issue 1389).
+func TestAGlobalLabelsFlagHoldsItsText(t *testing.T) {
+	g := readKiCadSheet(t, "orient-labels.kicad_sch")
+	def := defaultTextHeight(g, g.Sheets[0])
+	n := 0
+	for _, l := range g.Sheets[0].Labels {
+		pts := flagOutline(l, labelHeight(l, def))
+		if pts == nil {
+			continue
+		}
+		n++
+		// Along the flag, from its connect point toward the text: the text starts at the label's
+		// origin and runs its width further.
+		dx, dy := float64(l.Origin.X-l.Anchor.X), float64(l.Origin.Y-l.Anchor.Y)
+		start := math.Hypot(dx, dy)
+		ux, uy := dx/start, dy/start
+		var reach float64
+		for _, p := range pts {
+			reach = math.Max(reach, float64(p.X-l.Anchor.X)*ux+float64(p.Y-l.Anchor.Y)*uy)
+		}
+		text := glyphAdvanceEm * float64(geomath.EmOfGlyph(labelHeight(l, def))) * float64(len([]rune(l.Text)))
+		if reach < start+text {
+			t.Errorf("%s: the flag reaches %.0f units along, short of the text's end at %.0f", l.Text, reach, start+text)
+		}
+	}
+	if n < 9 {
+		t.Fatalf("checked %d flagged labels, want the fixture's 4 global and 5 flag-shape labels", n)
 	}
 }

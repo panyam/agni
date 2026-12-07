@@ -262,7 +262,9 @@ func (f *flattener) geometry(top *dsn) *geom.SchematicGeometry {
 		UnitNm:    unitNm,
 		// Capture's overbars are rewritten into KiCad's markup, which the renderers already draw.
 		TextMarkup: "kicad",
-		Prov:       &geom.Provenance{SourceFile: top.name},
+		// Capture draws its own frame around a page, and agni draws it (agni issue 1389).
+		Worksheet: geom.WorksheetStyle_WORKSHEET_STYLE_ORCAD,
+		Prov:      &geom.Provenance{SourceFile: top.name},
 	}
 	defs := map[string]bool{}
 	for _, v := range f.visits {

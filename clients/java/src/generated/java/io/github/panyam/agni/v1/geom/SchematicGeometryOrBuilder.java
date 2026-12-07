@@ -325,6 +325,29 @@ public interface SchematicGeometryOrBuilder extends
       getTextMarkupBytes();
 
   /**
+   * <pre>
+   * worksheet names the tool whose default drawing-sheet frame a renderer draws around a sheet that
+   * carries no frame of its own, so a sheet shows the frame its tool would (agni issue 1389). A
+   * reader sets it from the file's writer.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.WorksheetStyle worksheet = 8 [json_name = "worksheet"];</code>
+   * @return The enum numeric value on the wire for worksheet.
+   */
+  int getWorksheetValue();
+  /**
+   * <pre>
+   * worksheet names the tool whose default drawing-sheet frame a renderer draws around a sheet that
+   * carries no frame of its own, so a sheet shows the frame its tool would (agni issue 1389). A
+   * reader sets it from the file's writer.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.WorksheetStyle worksheet = 8 [json_name = "worksheet"];</code>
+   * @return The worksheet.
+   */
+  io.github.panyam.agni.v1.geom.WorksheetStyle getWorksheet();
+
+  /**
    * <code>.agni.v1.geom.Provenance prov = 16 [json_name = "prov"];</code>
    * @return Whether the prov field is set.
    */
