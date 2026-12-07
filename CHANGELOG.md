@@ -10,6 +10,16 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.15.14] - 2026-12-07
+
+KiCad schematic text draws as tall as KiCad's, each tool's sheets get its own frame, and agni moves onto goapplib v0.8.3. Full write-up in [`RELEASES/v0.15.14.md`](RELEASES/v0.15.14.md).
+
+### Changed
+
+- Schematic text draws its capitals at the source's glyph height, and global label flags hold their text (PR 2172).
+- KiCad sheets draw kicad-cli's frame, and OrCAD files and Capture-written EDIF keep OrCAD's (PR 2172).
+- Static files and kept answers run on goapplib v0.8.3 (PR 2167).
+
 ## [v0.15.13] - 2026-12-07
 
 A board names each phase of its open, draws before its inner copper arrives, and its layer answers go out as brotli. Full write-up in [`RELEASES/v0.15.13.md`](RELEASES/v0.15.13.md).
