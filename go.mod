@@ -19,14 +19,14 @@ require (
 	github.com/jackc/pgx/v5 v5.9.2
 	github.com/johannesboyne/gofakes3 v1.2.0
 	github.com/klauspost/compress v1.20.2
-	github.com/panyam/goapplib v0.7.51
-	github.com/panyam/goapplib/storage v0.7.48
-	github.com/panyam/goapplib/storage/backends/gae v0.7.48
-	github.com/panyam/goapplib/storage/backends/gorm v0.7.48
-	github.com/panyam/goapplib/storage/drivers/azblob v0.7.48
-	github.com/panyam/goapplib/storage/drivers/gcs v0.7.48
-	github.com/panyam/goapplib/storage/drivers/msgraph v0.7.48
-	github.com/panyam/goapplib/storage/drivers/s3 v0.7.48
+	github.com/panyam/goapplib v0.8.3
+	github.com/panyam/goapplib/storage v0.8.3
+	github.com/panyam/goapplib/storage/backends/gae v0.8.3
+	github.com/panyam/goapplib/storage/backends/gorm v0.8.3
+	github.com/panyam/goapplib/storage/drivers/azblob v0.8.3
+	github.com/panyam/goapplib/storage/drivers/gcs v0.8.3
+	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.3
+	github.com/panyam/goapplib/storage/drivers/s3 v0.8.3
 	github.com/panyam/goutils v0.1.17
 	github.com/panyam/jaala v0.1.113
 	github.com/panyam/jaala/frontends/mcp v0.1.113
@@ -38,9 +38,9 @@ require (
 	github.com/panyam/mcpkit/experimental/ext/rooms v0.8.25
 	github.com/panyam/mcpkit/experimental/ext/rooms/massrelay v0.8.25
 	github.com/panyam/mcpkit/experimental/integrations/roomsevents v0.8.25
-	github.com/panyam/oneauth v0.3.28
+	github.com/panyam/oneauth v0.3.29
 	github.com/panyam/oneauth/grpc v0.3.28
-	github.com/panyam/oneauth/oauth2 v0.3.28
+	github.com/panyam/oneauth/oauth2 v0.3.29
 	github.com/panyam/oneauth/stores/gae v0.3.28
 	github.com/panyam/oneauth/stores/gorm v0.3.28
 	github.com/panyam/servicekit v0.2.8
@@ -130,10 +130,10 @@ require (
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/ncruces/go-strftime v1.0.0 // indirect
-	github.com/panyam/goapplib/dsmigrate v0.7.48 // indirect
+	github.com/panyam/goapplib/dsmigrate v0.8.3 // indirect
 	github.com/panyam/gocurrent v0.1.4 // indirect
 	github.com/panyam/jaala/frontends/cypher v0.1.113 // indirect
-	github.com/panyam/templar v0.1.4 // indirect
+	github.com/panyam/templar v0.1.5 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.1 // indirect
 	github.com/pierrec/lz4/v4 v4.1.28 // indirect
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c // indirect

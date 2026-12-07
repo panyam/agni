@@ -369,7 +369,7 @@ BOARD=<folder> DESIGN=<path>`). On a 97 MB KiCad board of 1834 components the br
 same 590 findings. The byte count stands in for cost. That calibration comes from KiCad, where the
 board file is most of the size, so an EDIF netlist of the same size may cost more.
 
-The host is goapplib's `wasmhost`. `cmd/agni-wasm` runs it with `wasmhost.ServeRebuild`, and the
+The host is goapplib's `wasmhost`. `cmd/agni-wasm` runs it with `wasmhost/httphost`'s `ServeRebuild`, and the
 page reaches it through `@panyam/tsappkit/wasmhost` (agni issue 863). Its choices follow from
 the browser rather than from the contract.
 

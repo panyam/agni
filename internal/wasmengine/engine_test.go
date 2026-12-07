@@ -17,6 +17,7 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/goapplib/wasmhost"
+	"github.com/panyam/goapplib/wasmhost/httphost"
 )
 
 func readTree(t *testing.T, dir string) map[string][]byte {
@@ -76,7 +77,7 @@ func hostDo(t *testing.T, h *wasmhost.Host, url, body string) string {
 	res, err := h.Do(context.Background(), wasmhost.Request{
 		Method: "POST",
 		URL:    url,
-		Header: http.Header{"Content-Type": {"application/json"}},
+		Header: wasmhost.Header{"content-type": {"application/json"}},
 		Body:   []byte(body),
 	})
 	if err != nil {
@@ -96,7 +97,7 @@ func hostDo(t *testing.T, h *wasmhost.Host, url, body string) string {
 // design rather than reading it without the project (agni issue 1136).
 func TestBuildServesThroughWasmhost(t *testing.T) {
 	h := wasmhost.New(Namespace)
-	if err := h.Rebuild(Build); err != nil {
+	if err := h.Rebuild(httphost.Build(Build)); err != nil {
 		t.Fatal(err)
 	}
 	all := readTree(t, filepath.Join("..", "..", "examples", "tutorial-project"))
@@ -113,7 +114,7 @@ func TestBuildServesThroughWasmhost(t *testing.T) {
 	}
 	res, err := h.Do(context.Background(), wasmhost.Request{
 		Method: "POST", URL: "/agni.v1.webapi.SnapshotService/Ingest",
-		Header: http.Header{"Content-Type": {"application/json"}},
+		Header: wasmhost.Header{"content-type": {"application/json"}},
 		Body:   []byte(`{"snapshot":{"uri":"mount://tut/boards/gateway"}}`),
 	})
 	if err != nil {

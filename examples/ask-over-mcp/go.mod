@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	github.com/panyam/agni v0.0.0
 	github.com/panyam/agni/examples/common v0.0.0
-	github.com/panyam/demokit v0.0.34
+	github.com/panyam/demokit v0.0.35
 	github.com/panyam/mcpkit v0.8.25
 	google.golang.org/protobuf v1.36.12
 	gopkg.in/yaml.v3 v3.0.1
@@ -49,13 +49,13 @@ require (
 	github.com/muesli/ansi v0.0.0-20230316100256-276c6243b2f6 // indirect
 	github.com/muesli/cancelreader v0.2.2 // indirect
 	github.com/muesli/termenv v0.16.0 // indirect
-	github.com/panyam/demokit/notebook v0.0.34 // indirect
-	github.com/panyam/goapplib/storage v0.7.48 // indirect
+	github.com/panyam/demokit/notebook v0.0.35 // indirect
+	github.com/panyam/goapplib/storage v0.8.3 // indirect
 	github.com/panyam/gocurrent v0.1.4 // indirect
 	github.com/panyam/goutils v0.1.17 // indirect
 	github.com/panyam/jaala v0.1.113 // indirect
-	github.com/panyam/oneauth v0.3.28 // indirect
-	github.com/panyam/servicekit v0.2.8 // indirect
+	github.com/panyam/oneauth v0.3.29 // indirect
+	github.com/panyam/servicekit v0.2.9 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.1 // indirect
 	github.com/pierrec/lz4/v4 v4.1.28 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect

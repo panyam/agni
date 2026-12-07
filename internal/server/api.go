@@ -84,7 +84,7 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 		return webapiconnect.NewDesignViewServiceHandler(webapiconnect.UnimplementedDesignViewServiceHandler{}, timed)
 	}, func() (string, http.Handler) {
 		p, h := webapiconnect.NewDesignViewServiceHandler(NewDesignView(a.DesignView), timed)
-		return p, newImmutableCache(immutableCacheBytes).wrap(h)
+		return p, newImmutableCache(immutableCacheBytes).Wrap(h)
 	}))
 	design := a.Design
 	if design == nil {

@@ -61,8 +61,8 @@ github.com/panyam/mcpkit/experimental/ext/rooms/massrelay v0.8.25 h1:qgbFR1NvNNL
 github.com/panyam/mcpkit/experimental/ext/rooms/massrelay v0.8.25/go.mod h1:OmngpuQ3JZKQiIB/vaw+MVTqAiE4EpacafXV9/fX8Go=
 github.com/panyam/mcpkit/experimental/integrations/roomsevents v0.8.25 h1:JYVaY4+jja2edDyXdvK3ex9p7JAXXEYTXHml8hWewhY=
 github.com/panyam/mcpkit/experimental/integrations/roomsevents v0.8.25/go.mod h1:kvQ9se3VQimhVbQ3cWHO1QEJgXuVukyHEdrorOIAwbk=
-github.com/panyam/oneauth v0.3.28 h1:biI8F25JF/hbv/YfgleXaclSqTIG9/SUvF2E9ysRvPo=
-github.com/panyam/oneauth v0.3.28/go.mod h1:v1uGpgiRH7orRqOWrqpVGdWO+eeeqMWPTk9T9am8Sus=
+github.com/panyam/oneauth v0.3.29 h1:wkedlA9DbzWoVeTEq5vbtmFUptLWcBcIZK1z7R6CkXE=
+github.com/panyam/oneauth v0.3.29/go.mod h1:dZOBBPslvAyEZG9R7AaNB+VzsF1K2Id71x3KgrgbR+Y=
 github.com/panyam/servicekit v0.2.8 h1:dO13cDHfyEvb7kKMwfbR+Dk3/9T/iBIzCr5JHS/JIi8=
 github.com/panyam/servicekit v0.2.8/go.mod h1:gIuxEYteiAIc+MGgqWT38WFmQLwOKJmucgKcshRL7Sw=
 github.com/pb33f/ordered-map/v2 v2.3.1 h1:5319HDO0aw4DA4gzi+zv4FXU9UlSs3xGZ40wcP1nBjY=
