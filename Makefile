@@ -1,6 +1,6 @@
 GO ?= go
 
-.PHONY: test-weights go-test-check test-stores testall-stores exercise-design-store exercise-mounts exercise-linked-sources exercise-enterprise exercise-enterprise-bundle exercise-enterprise-helm exercise-multi-replica kind-up image-present binaries-check fetch-remote-check nul-check pipefail-grep-check exercise-formats-check exercise-formats samples-clean samples-revisions hooks dist dist-check testall-core testall-test testall-go testall-web testall-dist testall-scan testall-docs lint vulncheck seccheck secrets audit compose-release compose-smoke all proto proto-web proto-py proto-check python-venv python-test python-dist python-dist-check exercise-revision-audit exercise-odb exercise-allegro exercise-altium odb-fixtures exercise-public-demo exercise-browser-review exercise-cross-probe exercise-clients wire-fixtures exercise-walk try exercise-webgl exercise-board-open exercise-board-analysis exercise-mcp-ask exercise-pin-functions exercise-checks exercise-rules exercise-naming exercise-viewer-page exercise-viewer-rooms agnids dsserve datasheet-test tidy tidyall tidyall-check build agni install vet ir-model-check fixture-copies-check samples samples-oracle oracle odb-oracle test web-test browser-test web-install testall wasm wasm-test wasm-bench wasm-layers seed-triage demo-site docs-site docs-deploy examples-test docsite-test catalog-docs catalog-docs-check tutorial-runs tutorial-runs-check docsite-images-check serve demo ghserve ghbuild ui natimage natup natdown natlogs natrender natopen image dsimage dockserve dockstop tag tag-push tutorial-runs setup datasheet-models pdf2doc pdf2doc-all datasheets-status
+.PHONY: test-weights go-test-check test-stores testall-stores exercise-design-store exercise-mounts exercise-linked-sources exercise-enterprise exercise-enterprise-bundle exercise-enterprise-helm exercise-multi-replica kind-up image-present binaries-check fetch-remote-check nul-check pipefail-grep-check exercise-formats-check exercise-formats samples-clean samples-revisions hooks dist dist-check testall-core testall-test testall-go testall-web testall-dist testall-scan testall-docs lint vulncheck seccheck secrets audit compose-release compose-smoke all proto proto-web proto-py proto-check python-venv python-test python-dist python-dist-check exercise-revision-audit exercise-odb exercise-allegro exercise-altium odb-fixtures exercise-public-demo exercise-browser-review exercise-cross-probe exercise-clients wire-fixtures exercise-walk try exercise-webgl exercise-board-open exercise-board-slowlink exercise-board-analysis exercise-mcp-ask exercise-pin-functions exercise-checks exercise-rules exercise-naming exercise-viewer-page exercise-viewer-rooms agnids dsserve datasheet-test tidy tidyall tidyall-check build agni install vet ir-model-check fixture-copies-check samples samples-oracle oracle odb-oracle test web-test browser-test web-install testall wasm wasm-test wasm-bench wasm-layers seed-triage demo-site docs-site docs-deploy examples-test docsite-test catalog-docs catalog-docs-check tutorial-runs tutorial-runs-check docsite-images-check serve demo ghserve ghbuild ui natimage natup natdown natlogs natrender natopen image dsimage dockserve dockstop tag tag-push tutorial-runs setup datasheet-models pdf2doc pdf2doc-all datasheets-status
 
 all: proto build
 
@@ -764,6 +764,19 @@ exercise-board-open: ui wasm agni $(if $(filter jetson,$(WALK_DESIGN)),samples-o
 	mkdir -p $(EXERCISE_OUT)
 	cd web && WALK_DESIGN=$(WALK_DESIGN) RUNS=$(RUNS) HEADED=$(HEADED) SLOWMO=0 WAIT_IDLE=$(WAIT_IDLE) EXERCISE_OUT=$(EXERCISE_OUT) pnpm exec vitest run -c vitest.browser.config.ts browser/board-open.spec.ts; \
 		status=$$?; cat $(EXERCISE_OUT)/board-open.md 2>/dev/null; exit $$status
+
+# Mission #1499's slow-link exercise (agni issue 2159). tools/pourboard writes a synthetic ten-layer
+# board with six full inner planes, and the spec opens it on the server engine over 10 Mbit/s, on a
+# cold server and then from a new browser. It passes when the board draws well before its inner
+# layers arrive, and the second open takes fewer bytes, from the server's brotli copies. It prints the
+# table and writes it to $(EXERCISE_OUT)/board-slowlink.md.
+#   make exercise-board-slowlink
+exercise-board-slowlink: HEADED ?= 1
+exercise-board-slowlink: ui agni
+	mkdir -p $(EXERCISE_OUT)/pourboard
+	$(GO) run ./tools/pourboard -o $(EXERCISE_OUT)/pourboard/pourboard.xml
+	cd web && POURBOARD_DIR=$(abspath $(EXERCISE_OUT))/pourboard HEADED=$(HEADED) SLOWMO=0 EXERCISE_OUT=$(EXERCISE_OUT) pnpm exec vitest run -c vitest.browser.config.ts browser/board-slowlink.spec.ts; \
+		status=$$?; cat $(EXERCISE_OUT)/board-slowlink.md 2>/dev/null; exit $$status
 
 # The board analysis mission's exercise (#2032, agni issue 2034). On Jetson's board it times the open
 # as exercise-board-open does, with the browser engine's start and the server's first read split
