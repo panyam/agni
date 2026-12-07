@@ -16,9 +16,11 @@ Last pruned 2026-12-06, at `8bd67d3d`.
 **Mission #1499 (board open) reopened on 2026-12-06** for slow links and pour-heavy boards, and
 is active. PR 2160 closed #2158. The loader names each phase of a board open, counts the download
 against the catalog's `layer_stats`, and a finished open logs `agni drew board <uri> in N ms` with
-each phase's time. #2159 is next. Its first step generates a synthetic ten-layer board with full
-inner pours and adds a throttled exercise, then draws the outer layers first and brotli-compresses
-the kept answers.
+each phase's time. PR 2164 closed #2159. The viewer draws a board before its inner copper arrives,
+and the server sends kept layer answers as brotli once it has compressed them in the background.
+`make exercise-board-slowlink` opens `tools/pourboard`'s synthetic ten-layer board over 10 Mbit/s:
+the board draws at 3.7 s where main drew at 7.5 s, and a second browser takes 0.98 MB rather than
+5.15 MB. Jetson's opens came out a little faster. All 15 of the mission's tickets are closed.
 
 **Mission #2032 closed on 2026-12-02**, finding anything on a board by typing and measuring it as
 fast as the board's own tool. Its exercise, `make exercise-board-analysis WAIT_IDLE=1`, passed every
