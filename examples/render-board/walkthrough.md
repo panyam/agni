@@ -52,6 +52,14 @@ KiCad and IPC-2581 both produce the board sidecar, and this example reads the Ki
 > states. IPC-2581 states a height on each package. This step reads parts-board.ipc2581.xml
 > from ../common/boards, where R1's package gives no height.
 
+## Measure two parts apart {#apart}
+
+> A placement review asks how far one part sits from another, such as a decoupling capacitor from
+> its IC. `board.part_distance` answers it from the board's own pads. It gives the distance between
+> two parts' centres and the gap between their nearest pads' copper, and a fifth argument adds the
+> gap between their courtyards. Its first argument must be bound, so a rule never measures every
+> pair on the board. The viewer's Properties panel gives the same numbers for two selected parts.
+
 ## Read KiCad heights from the 3D models {#model-heights}
 
 > A KiCad board states no part heights. Each footprint names a 3D model instead, and the reader

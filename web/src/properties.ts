@@ -19,6 +19,8 @@ import type { ConversionReport } from "@panyam/agni-client/gen/agni/v1/webapi/de
 import { checkedState, findingsFor, type FindingItem, type FindingsState, type VerdictItem } from "./findings.js";
 import type { EntityQueryItem } from "./query.js";
 import { labelFor, type Selection } from "./selection.js";
+import { formatLength } from "./measure.js";
+import { MAX_PAIRED, type PartGap } from "./partdistance.js";
 
 // Focus is what Properties describes. An entity carries the sheet it was picked on, so its breadcrumb
 // reads Design › Sheet › J1 › pin 2 rather than jumping straight from the design to the pin.
@@ -245,6 +247,9 @@ export interface PropertiesInput {
   // checks is the selection's own check answer. It is absent where nobody asks, in a host with no
   // engine to ask or for a bus, which no scope covers. The panel then lists the run's findings.
   checks?: SelectionChecks;
+  // partGaps is how far apart an area's parts sit on the board, each pair once (agni issue 2177). It
+  // is null while the board's features are on their way, and absent where nothing measures them.
+  partGaps?: PartGap[] | null;
 }
 
 // propertiesFor derives the panel's state for one focus.
@@ -535,6 +540,19 @@ function entityView(input: PropertiesInput, sel: Selection): Omit<PropertiesStat
 // pins is in the area, through a member part or a member pin. Otherwise it is boundary, and the
 // boundary nets are the block's interface. A net wired through the area with none of its pins
 // inside is boundary too.
+// apartRows writes an area's part distances, one row per pair: the distance between the parts' centres,
+// the gap between their nearest pads' copper, and the gap between their courtyards when both have one.
+function apartRows(gaps: PartGap[] | null | undefined, parts: number): Row[] {
+  if (gaps === undefined || parts < 2) return [];
+  if (gaps === null) return [{ label: "apart", value: "measuring…" }];
+  if (gaps.length === 0) return [{ label: "apart", value: parts > MAX_PAIRED ? `select up to ${MAX_PAIRED} parts to measure them` : "the board places fewer than two of them" }];
+  const mm = (v: number) => formatLength(v, "mm");
+  return gaps.map((g) => ({
+    label: `${g.from} to ${g.to}`,
+    value: [`centre ${mm(g.centre)}`, `copper gap ${mm(g.copper)}`, ...(g.courtyard === null ? [] : [`courtyard gap ${mm(g.courtyard)}`])].join(" · "),
+  }));
+}
+
 function areaView(input: PropertiesInput, sel: Selection, findingsGroup: Group): Pick<PropertiesState, "rows" | "groups" | "note" | "datasheet"> {
   const inv = input.inventory;
   const refs = [...(sel.refs ?? [])].sort(byDesignator);
@@ -560,6 +578,7 @@ function areaView(input: PropertiesInput, sel: Selection, findingsGroup: Group):
     ...(refs.length ? [{ label: "classes", value: classes }] : []),
     { label: "nets", value: `${boundary.length} boundary, ${internal.length} internal` },
   ];
+  rows.push(...apartRows(input.partGaps, refs.length));
   if (input.datasheet) {
     const seeded = refs.filter((r) => input.datasheet?.parts.some((p) => p.refDes === r && p.spec)).length;
     rows.push({ label: "datasheets", value: input.datasheet.corpusConnected ? `${seeded} of ${refs.length} parts have a spec` : "no corpus connected" });

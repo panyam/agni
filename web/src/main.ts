@@ -741,10 +741,16 @@ class AppRoot extends BaseComponent {
             if (r.set) query.view.openSet(r.set.title ? r.set : { ...r.set, title: name });
           })
           .catch((e: unknown) => query.view.setLocateNote(`${name}: ${e instanceof Error ? e.message : String(e)}`)),
-      onLocate: (kind, subject, sheet, reason, pin) => {
+      onLocate: (kind, subject, sheet, reason, pin, add) => {
         // A located cell is also selected, so Properties follows the walk through an answer. A pin
         // arrives as its component and designator, the other cells name themselves.
         const sel = kind === "pin" ? (pin ? { kind: "pin" as const, ref: subject, pin } : null) : selectionFromCell(kind, subject);
+        // Shift adds the cell to the selection, as a Shift-click on the drawing does, so two parts
+        // found by name can be measured apart (agni issue 2177).
+        if (add && sel && surface.onToggle) {
+          surface.onToggle(sel);
+          return;
+        }
         void presenter.locateEntity(kind, subject, sheet, reason, pin ?? "").then(() => {
           revealOnCanvas(sel);
           emit("cell.located", { kind, subject });
@@ -853,6 +859,9 @@ class AppRoot extends BaseComponent {
         return { verdicts: (r.resp.verdicts ?? []).map(verdictItem), notAsked: r.notAsked };
       },
       checkKey: () => presenter.checkKey(),
+      // An area of parts reads how far apart they sit from the features the measuring tool reads, in
+      // the page (agni issue 2177). A design with no board gives none.
+      boardFeatures: () => presenter.designBoardFeatures().catch(() => null),
       // The trace pickers list the parts and pins Properties has already read.
       onInventory: (inv) => {
         trace.view.setPicks(tracePicks(inv));

@@ -9,19 +9,24 @@
 package main
 
 import (
+	"context"
 	_ "embed"
 	"fmt"
 	"os"
 
 	"github.com/panyam/demokit"
 
+	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/mesh"
+	"github.com/panyam/agni/core/query"
 	"github.com/panyam/agni/core/render"
 	"github.com/panyam/agni/examples/common"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/readers/formats"
 	"github.com/panyam/agni/readers/ipc2581"
 	"github.com/panyam/agni/readers/kicad"
+	_ "github.com/panyam/agni/stdlib/relations"
 )
 
 //go:embed walkthrough.md
@@ -117,6 +122,23 @@ func main() {
 				height = fmt.Sprintf("%.2f mm tall", body.GetHeightMm())
 			}
 			fmt.Printf("%-3s on the %s, a %d-point footprint, %s\n", body.GetRefDes(), body.GetSide(), len(body.GetOutline())/2, height)
+		}
+		return nil
+	})
+
+	demo.Bind("apart").Run(func(ctx demokit.StepContext) *demokit.StepResult {
+		b, err := loadBoard(board.Path())
+		if err != nil {
+			return demokit.Errf("load %s: %v", board.Path(), err)
+		}
+		m := check.NewModel(&ir.Design{}, check.WithBoard(b))
+		q := query.MustParse(`board.part_distance("R1", ?p, ?centre, ?copper) => ?p, ?centre, ?copper`)
+		rows, err := (query.Naive{}).Eval(context.Background(), q, query.NewBase(m))
+		if err != nil {
+			return demokit.Errf("ask: %v", err)
+		}
+		for _, r := range rows {
+			fmt.Printf("R1 to %s: %s between centres, %s between the nearest pads' copper\n", r.Bind["p"].S, r.Bind["centre"].S, r.Bind["copper"].S)
 		}
 		return nil
 	})

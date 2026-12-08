@@ -2033,8 +2033,8 @@ pub struct BoardStackRow {
     #[prost(double, optional, tag="13")]
     pub loss_tangent: ::core::option::Option<f64>,
 }
-/// BoardFeature is one copper feature of a board, as the measuring tool reads it (agni issue 2027): a
-/// track, an arc, a pad, a via or a pour. It comes from the board file alone, so it travels with a
+/// BoardFeature is one feature of a board, as the measuring tool reads it (agni issue 2027): a track,
+/// an arc, a pad, a via or a pour of copper, or a part's courtyard (agni issue 2177). It comes from the board file alone, so it travels with a
 /// board's geometry and its geometry_key. Positions and lengths are board units, as a board's
 /// BoardGeometry states them and before a PackedSheet's origin comes off. units_per_mm on the answer
 /// that carries it turns them into millimetres.
@@ -2115,6 +2115,11 @@ pub struct BoardFeature {
     /// its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
     #[prost(message, repeated, tag="27")]
     pub outline: ::prost::alloc::vec::Vec<Point>,
+    /// paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+    /// courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+    /// arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+    #[prost(message, repeated, tag="28")]
+    pub paths: ::prost::alloc::vec::Vec<Polyline>,
 }
 /// Nested message and enum types in `BoardFeature`.
 pub mod board_feature {
@@ -2127,6 +2132,8 @@ pub mod board_feature {
         Pad = 3,
         Via = 4,
         Pour = 5,
+        /// KIND_COURTYARD is a part's courtyard, with ref_des naming the part and paths its lines.
+        Courtyard = 6,
     }
     impl Kind {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -2141,6 +2148,7 @@ pub mod board_feature {
                 Self::Pad => "KIND_PAD",
                 Self::Via => "KIND_VIA",
                 Self::Pour => "KIND_POUR",
+                Self::Courtyard => "KIND_COURTYARD",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -2152,6 +2160,7 @@ pub mod board_feature {
                 "KIND_PAD" => Some(Self::Pad),
                 "KIND_VIA" => Some(Self::Via),
                 "KIND_POUR" => Some(Self::Pour),
+                "KIND_COURTYARD" => Some(Self::Courtyard),
                 _ => None,
             }
         }

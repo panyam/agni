@@ -1,0 +1,66 @@
+{
+  "comment": "Edge-to-edge gaps between two board features, in mm. Features are BoardFeature in protojson, in micrometres (unitsPerMm 1000). internal/geomath/gap_test.go and web/src/measurefeatures.test.ts both read this file, so the Go and TypeScript gap code agree (agni issues 2176, 2177).",
+  "unitsPerMm": 1000,
+  "cases": [
+    {
+      "name": "a square and a round pad at 2.54 mm pitch",
+      "a": {"kind": "KIND_PAD", "layer": "Through", "refDes": "J1", "pin": "1", "ax": 0, "ay": 0, "sizeX": 1700, "sizeY": 1700, "shape": "rect", "drill": 1000},
+      "b": {"kind": "KIND_PAD", "layer": "Through", "refDes": "J1", "pin": "2", "ax": 0, "ay": -2540, "sizeX": 1700, "sizeY": 1700, "shape": "circle", "drill": 1000},
+      "gap": 0.84
+    },
+    {
+      "name": "a pad beside a track",
+      "a": {"kind": "KIND_PAD", "layer": "F.Cu", "refDes": "U1", "pin": "1", "ax": 0, "ay": 0, "sizeX": 1000, "sizeY": 1000, "shape": "rect"},
+      "b": {"kind": "KIND_TRACK", "layer": "F.Cu", "ax": 2000, "ay": -5000, "bx": 2000, "by": 5000, "width": 200},
+      "gap": 1.4
+    },
+    {
+      "name": "a track over a pad",
+      "a": {"kind": "KIND_PAD", "layer": "F.Cu", "refDes": "U1", "pin": "1", "ax": 0, "ay": 0, "sizeX": 1000, "sizeY": 1000, "shape": "rect"},
+      "b": {"kind": "KIND_TRACK", "layer": "F.Cu", "ax": 0, "ay": 0, "bx": 0, "by": 5000, "width": 200},
+      "gap": 0
+    },
+    {
+      "name": "a via inside a pour",
+      "a": {"kind": "KIND_VIA", "layer": "Through", "ax": 5000, "ay": 5000, "sizeX": 600, "sizeY": 600, "drill": 300},
+      "b": {"kind": "KIND_POUR", "layer": "B.Cu", "pour": {"outline": {"points": [{"x": 0, "y": 0}, {"x": 10000, "y": 0}, {"x": 10000, "y": 10000}, {"x": 0, "y": 10000}]}}},
+      "gap": 0
+    },
+    {
+      "name": "a via in a pour's hole",
+      "a": {"kind": "KIND_VIA", "layer": "Through", "ax": 5000, "ay": 5000, "sizeX": 600, "sizeY": 600, "drill": 300},
+      "b": {"kind": "KIND_POUR", "layer": "B.Cu", "pour": {
+        "outline": {"points": [{"x": 0, "y": 0}, {"x": 10000, "y": 0}, {"x": 10000, "y": 10000}, {"x": 0, "y": 10000}]},
+        "holes": [{"points": [{"x": 4000, "y": 4000}, {"x": 6000, "y": 4000}, {"x": 6000, "y": 6000}, {"x": 4000, "y": 6000}]}]}},
+      "gap": 0.7
+    },
+    {
+      "name": "a quarter arc and a track",
+      "a": {"kind": "KIND_ARC", "layer": "F.Cu", "ax": 5000, "ay": 0, "bx": 0, "by": 5000, "cx": 0, "cy": 0, "radius": 5000, "width": 200},
+      "b": {"kind": "KIND_TRACK", "layer": "F.Cu", "ax": 10000, "ay": -1000, "bx": 10000, "by": 1000, "width": 200},
+      "gap": 4.8
+    },
+    {
+      "name": "a turned roundrect's corner and a round pad",
+      "a": {"kind": "KIND_PAD", "layer": "F.Cu", "refDes": "U2", "pin": "1", "ax": 0, "ay": 0, "sizeX": 2000, "sizeY": 1000, "rotationDeg": 90, "shape": "roundrect", "cornerRadius": 250},
+      "b": {"kind": "KIND_PAD", "layer": "F.Cu", "refDes": "C2", "pin": "1", "ax": 2250, "ay": 2750, "sizeX": 1000, "sizeY": 1000, "shape": "circle"},
+      "gap": 2.0784271247
+    },
+    {
+      "name": "two courtyards side by side",
+      "a": {"kind": "KIND_COURTYARD", "layer": "F.CrtYd", "refDes": "U1", "paths": [{"points": [{"x": -2000, "y": -1000}, {"x": 2000, "y": -1000}, {"x": 2000, "y": 1000}, {"x": -2000, "y": 1000}, {"x": -2000, "y": -1000}]}]},
+      "b": {"kind": "KIND_COURTYARD", "layer": "F.CrtYd", "refDes": "C1", "paths": [{"points": [{"x": 4000, "y": -500}, {"x": 6000, "y": -500}, {"x": 6000, "y": 500}, {"x": 4000, "y": 500}, {"x": 4000, "y": -500}]}]},
+      "gap": 2
+    },
+    {
+      "name": "a courtyard of loose lines holding another",
+      "a": {"kind": "KIND_COURTYARD", "layer": "F.CrtYd", "refDes": "U1", "paths": [
+        {"points": [{"x": -5000, "y": -5000}, {"x": 5000, "y": -5000}]},
+        {"points": [{"x": 5000, "y": -5000}, {"x": 5000, "y": 5000}]},
+        {"points": [{"x": 5000, "y": 5000}, {"x": -5000, "y": 5000}]},
+        {"points": [{"x": -5000, "y": 5000}, {"x": -5000, "y": -5000}]}]},
+      "b": {"kind": "KIND_COURTYARD", "layer": "F.CrtYd", "refDes": "R1", "paths": [{"points": [{"x": -500, "y": -500}, {"x": 500, "y": -500}, {"x": 500, "y": 500}, {"x": -500, "y": 500}, {"x": -500, "y": -500}]}]},
+      "gap": 0
+    }
+  ]
+}

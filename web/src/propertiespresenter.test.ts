@@ -5,6 +5,7 @@ import { INVENTORY_PATHS, SERVED_QUERIES, type PropertiesState } from "./propert
 import { PropertiesPresenter, areaSubjects } from "./propertiespresenter.js";
 import type { VerdictItem } from "./findings.js";
 import type { SubjectRef } from "./router.js";
+import type { Feature, FeatureSet } from "./measurefeatures.js";
 
 function design(name: string, nets: string[]): GetSummaryResponse {
   return create(GetSummaryResponseSchema, { name, design: { nets: nets.map((n) => ({ name: n })) } });
@@ -240,5 +241,38 @@ describe("areaSubjects", () => {
       { kind: "net", ref: "VBUS", pin: "" },
     ]);
     expect(areaSubjects({ kind: "area" })).toEqual([]);
+  });
+});
+
+// agni issue 2177: an area of parts on a board says how far apart they sit, from the features the
+// measuring tool reads, asked once per design.
+describe("an area's part distances", () => {
+  const pad = (ref: string, x: number): Feature =>
+    ({ kind: "pad", ref, pin: "1", layer: "F.Cu", a: { x, y: 0 }, sizeX: 1, sizeY: 1, shape: "rect", cornerRadius: 0, outline: [], rotationDeg: 0 }) as unknown as Feature;
+  const set: FeatureSet = { features: [pad("R119", 0), pad("R120", 3)], outline: [] };
+
+  it("gives each pair's centre and copper gap, and asks for the features once", async () => {
+    const states: PropertiesState[] = [];
+    const boardFeatures = vi.fn(async () => set);
+    const p = new PropertiesPresenter({ setState: (s) => states.push(s) }, { getSummary: async () => design("g", []), drawn: () => null, boardFeatures });
+    p.setSheets({ mount: "m", path: "d", sheets, activeId: "s1" });
+    const last = () => states[states.length - 1];
+    p.selectEntity({ kind: "area", refs: ["R119", "R120"] });
+    expect(last().rows.find((r) => r.label === "apart")?.value).toBe("measuring…");
+    await vi.waitFor(() => expect(last().rows.find((r) => r.label === "R119 to R120")?.value).toBe("centre 3.000 mm · copper gap 2.000 mm"));
+    p.selectEntity({ kind: "area", refs: ["R119", "R120", "X9"] });
+    await vi.waitFor(() => expect(last().rows.find((r) => r.label === "R119 to R120")).toBeDefined());
+    expect(boardFeatures).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives no distances for one part, or on a design with no board", async () => {
+    const states: PropertiesState[] = [];
+    const p = new PropertiesPresenter({ setState: (s) => states.push(s) }, { getSummary: async () => design("g", []), drawn: () => null, boardFeatures: async () => null });
+    p.setSheets({ mount: "m", path: "d", sheets, activeId: "s1" });
+    const last = () => states[states.length - 1];
+    p.selectEntity({ kind: "area", refs: ["R119"] });
+    expect(last().rows.some((r) => r.label === "apart")).toBe(false);
+    p.selectEntity({ kind: "area", refs: ["R119", "R120"] });
+    await vi.waitFor(() => expect(last().rows.find((r) => r.label === "apart")?.value).toBe("the board places fewer than two of them"));
   });
 });

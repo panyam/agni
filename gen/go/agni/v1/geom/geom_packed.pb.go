@@ -153,6 +153,8 @@ const (
 	BoardFeature_KIND_PAD         BoardFeature_Kind = 3
 	BoardFeature_KIND_VIA         BoardFeature_Kind = 4
 	BoardFeature_KIND_POUR        BoardFeature_Kind = 5
+	// KIND_COURTYARD is a part's courtyard, with ref_des naming the part and paths its lines.
+	BoardFeature_KIND_COURTYARD BoardFeature_Kind = 6
 )
 
 // Enum value maps for BoardFeature_Kind.
@@ -164,6 +166,7 @@ var (
 		3: "KIND_PAD",
 		4: "KIND_VIA",
 		5: "KIND_POUR",
+		6: "KIND_COURTYARD",
 	}
 	BoardFeature_Kind_value = map[string]int32{
 		"KIND_UNSPECIFIED": 0,
@@ -172,6 +175,7 @@ var (
 		"KIND_PAD":         3,
 		"KIND_VIA":         4,
 		"KIND_POUR":        5,
+		"KIND_COURTYARD":   6,
 	}
 )
 
@@ -2400,8 +2404,8 @@ func (x *BoardStackRow) GetLossTangent() float64 {
 	return 0
 }
 
-// BoardFeature is one copper feature of a board, as the measuring tool reads it (agni issue 2027): a
-// track, an arc, a pad, a via or a pour. It comes from the board file alone, so it travels with a
+// BoardFeature is one feature of a board, as the measuring tool reads it (agni issue 2027): a track,
+// an arc, a pad, a via or a pour of copper, or a part's courtyard (agni issue 2177). It comes from the board file alone, so it travels with a
 // board's geometry and its geometry_key. Positions and lengths are board units, as a board's
 // BoardGeometry states them and before a PackedSheet's origin comes off. units_per_mm on the answer
 // that carries it turns them into millimetres.
@@ -2454,7 +2458,11 @@ type BoardFeature struct {
 	CornerRadius int64 `protobuf:"varint,26,opt,name=corner_radius,json=cornerRadius,proto3" json:"corner_radius,omitempty"`
 	// outline is a chamfered pad's land as board points, already turned and mirrored, closed, with
 	// its rounded corners chorded (agni 2105). It is empty for a pad whose shape and size describe it.
-	Outline       []*Point `protobuf:"bytes,27,rep,name=outline,proto3" json:"outline,omitempty"`
+	Outline []*Point `protobuf:"bytes,27,rep,name=outline,proto3" json:"outline,omitempty"`
+	// paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+	// courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+	// arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+	Paths         []*Polyline `protobuf:"bytes,28,rep,name=paths,proto3" json:"paths,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2674,6 +2682,13 @@ func (x *BoardFeature) GetCornerRadius() int64 {
 func (x *BoardFeature) GetOutline() []*Point {
 	if x != nil {
 		return x.Outline
+	}
+	return nil
+}
+
+func (x *BoardFeature) GetPaths() []*Polyline {
+	if x != nil {
+		return x.Paths
 	}
 	return nil
 }
@@ -3013,7 +3028,7 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\r_thickness_mmB\f\n" +
 	"\n" +
 	"_epsilon_rB\x0f\n" +
-	"\r_loss_tangent\"\xd6\x06\n" +
+	"\r_loss_tangent\"\x98\a\n" +
 	"\fBoardFeature\x123\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1f.agni.v1.geom.BoardFeature.KindR\x04kind\x12\x14\n" +
 	"\x05layer\x18\x02 \x01(\tR\x05layer\x12\x10\n" +
@@ -3044,7 +3059,8 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\n" +
 	"drill_slot\x18\x19 \x01(\v2\x17.agni.v1.geom.DrillSlotR\tdrillSlot\x12#\n" +
 	"\rcorner_radius\x18\x1a \x01(\x03R\fcornerRadius\x12-\n" +
-	"\aoutline\x18\x1b \x03(\v2\x13.agni.v1.geom.PointR\aoutline\"e\n" +
+	"\aoutline\x18\x1b \x03(\v2\x13.agni.v1.geom.PointR\aoutline\x12,\n" +
+	"\x05paths\x18\x1c \x03(\v2\x16.agni.v1.geom.PolylineR\x05paths\"y\n" +
 	"\x04Kind\x12\x14\n" +
 	"\x10KIND_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +
@@ -3052,7 +3068,8 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\bKIND_ARC\x10\x02\x12\f\n" +
 	"\bKIND_PAD\x10\x03\x12\f\n" +
 	"\bKIND_VIA\x10\x04\x12\r\n" +
-	"\tKIND_POUR\x10\x05\"3\n" +
+	"\tKIND_POUR\x10\x05\x12\x12\n" +
+	"\x0eKIND_COURTYARD\x10\x06\"3\n" +
 	"\aViaLand\x12\x14\n" +
 	"\x05layer\x18\x01 \x01(\tR\x05layer\x12\x12\n" +
 	"\x04size\x18\x02 \x01(\x03R\x04size*\xb0\x01\n" +
@@ -3111,6 +3128,7 @@ var file_agni_v1_geom_geom_packed_proto_goTypes = []any{
 	(*CopperShape)(nil),           // 30: agni.v1.geom.CopperShape
 	(*DrillSlot)(nil),             // 31: agni.v1.geom.DrillSlot
 	(*Point)(nil),                 // 32: agni.v1.geom.Point
+	(*Polyline)(nil),              // 33: agni.v1.geom.Polyline
 }
 var file_agni_v1_geom_geom_packed_proto_depIdxs = []int32{
 	4,  // 0: agni.v1.geom.HighlightSpec.pins:type_name -> agni.v1.geom.PinRef
@@ -3138,12 +3156,13 @@ var file_agni_v1_geom_geom_packed_proto_depIdxs = []int32{
 	30, // 22: agni.v1.geom.BoardFeature.pour:type_name -> agni.v1.geom.CopperShape
 	31, // 23: agni.v1.geom.BoardFeature.drill_slot:type_name -> agni.v1.geom.DrillSlot
 	32, // 24: agni.v1.geom.BoardFeature.outline:type_name -> agni.v1.geom.Point
-	0,  // 25: agni.v1.geom.PackedHighlight.Group.shape:type_name -> agni.v1.geom.HighlightShape
-	26, // [26:26] is the sub-list for method output_type
-	26, // [26:26] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	33, // 25: agni.v1.geom.BoardFeature.paths:type_name -> agni.v1.geom.Polyline
+	0,  // 26: agni.v1.geom.PackedHighlight.Group.shape:type_name -> agni.v1.geom.HighlightShape
+	27, // [27:27] is the sub-list for method output_type
+	27, // [27:27] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_geom_geom_packed_proto_init() }
