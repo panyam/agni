@@ -8,6 +8,7 @@
 //
 // Everything is in the board's millimetres, as the measuring tool reads them (measure.ts).
 
+import type { MoveCount } from "./measurestats.js";
 import type { GetBoardFeaturesResponse } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { BoardFeature_Kind, type BoardFeature } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { formatLength, type BoardPoint, type LengthUnit } from "./measure.js";
@@ -147,13 +148,16 @@ export function featureAt(set: FeatureSet, p: BoardPoint, tol: number, shown: (f
 // featuresAt lists every copper feature under p in featureAt's order, so a reader can pick another
 // where a via sits on a pour or a pad on a track (agni issue 2176). A courtyard is no copper, so it
 // never takes a point.
-export function featuresAt(set: FeatureSet, p: BoardPoint, tol: number, shown: (f: Feature) => boolean = () => true): FeatureHit[] {
+// count, when given, adds the features the call hit-tests and the pour edges their tests walk, for
+// Measure's console line (agni issue 2181).
+export function featuresAt(set: FeatureSet, p: BoardPoint, tol: number, shown: (f: Feature) => boolean = () => true, count?: MoveCount): FeatureHit[] {
   const hits: { hit: FeatureHit; rank: number }[] = [];
   for (const f of set.features) {
     if (f.kind === "courtyard") continue;
     if (p.x < f.box.minX - tol || p.x > f.box.maxX + tol || p.y < f.box.minY - tol || p.y > f.box.maxY + tol) continue;
     if (!shown(f)) continue;
-    const hit = hitOf(f, p);
+    if (count) count.tested++;
+    const hit = hitOf(f, p, count);
     if (!hit || hit.distance > tol) continue;
     // The nearest first, and at one distance pads and vias, then tracks and arcs, then pours.
     hits.push({ hit, rank: hit.distance * 10 + (f.kind === "pad" || f.kind === "via" ? 0 : f.kind === "pour" ? 2 : 1) * 1e-9 });
@@ -161,7 +165,7 @@ export function featuresAt(set: FeatureSet, p: BoardPoint, tol: number, shown: (
   return hits.sort((a, b) => a.rank - b.rank).map((h) => h.hit);
 }
 
-function hitOf(f: Feature, p: BoardPoint): FeatureHit | null {
+function hitOf(f: Feature, p: BoardPoint, count?: MoveCount): FeatureHit | null {
   switch (f.kind) {
     case "track": {
       const q = nearestOnSegment(p, f.a, f.b);
@@ -176,7 +180,7 @@ function hitOf(f: Feature, p: BoardPoint): FeatureHit | null {
     case "pad":
       return { feature: f, at: f.a, centre: true, distance: padDistance(f, p) };
     case "pour":
-      return pointInRings(p, f.rings) ? { feature: f, at: p, centre: false, distance: 0 } : null;
+      return pointInRings(p, f.rings, count) ? { feature: f, at: p, centre: false, distance: 0 } : null;
     case "courtyard":
       return null;
   }
@@ -476,8 +480,9 @@ function padDistance(f: Feature, p: BoardPoint): number {
 }
 
 // pointInRings says p lies inside the first ring and outside every later one, by the even-odd rule.
-function pointInRings(p: BoardPoint, rings: BoardPoint[][]): boolean {
+function pointInRings(p: BoardPoint, rings: BoardPoint[][], count?: MoveCount): boolean {
   const inside = (ring: BoardPoint[]) => {
+    if (count) count.pourEdges += ring.length;
     let c = false;
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
       const a = ring[i];

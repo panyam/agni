@@ -86,3 +86,16 @@ func TestCacheKindsAndLayerLabelsComeFromFixedLists(t *testing.T) {
 		t.Errorf("labels = %q, want %q", got, want)
 	}
 }
+
+func TestSpreadOf(t *testing.T) {
+	samples := make([]int64, 0, 100)
+	for i := range 100 {
+		samples = append(samples, int64(100-i))
+	}
+	if got, want := SpreadOf(samples), (Spread{Median: 51, P95: 96, Max: 100}); got != want {
+		t.Errorf("SpreadOf(1..100) = %+v, want %+v", got, want)
+	}
+	if got := SpreadOf(nil); got != (Spread{}) {
+		t.Errorf("SpreadOf(nil) = %+v, want zero", got)
+	}
+}

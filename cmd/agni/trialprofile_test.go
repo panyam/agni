@@ -152,6 +152,10 @@ func TestTrialProfileSizesWhatTheServerHoldsAndNamesNothing(t *testing.T) {
 	if len(p.Layers) < 5 || p.Layers[0].Layer != "copper 1" || p.Layers[0].Primitives == 0 {
 		t.Errorf("layers = %+v, want Jetson's copper first, numbered", p.Layers)
 	}
+	// Measure's load comes from the features the viewer reads (agni issue 2181).
+	if m := p.Measure; m == nil || m.Pads == 0 || m.Tracks == 0 || m.Points != measureGrid*measureGrid || m.Candidates.Max == 0 {
+		t.Errorf("measure = %+v, want the cut's pads and tracks hit-tested over the grid", m)
+	}
 	parts := 0
 	for _, s := range p.Sheets {
 		parts += s.Parts
@@ -190,11 +194,12 @@ func TestTrialProfileSizesWhatTheServerHoldsAndNamesNothing(t *testing.T) {
 		names = append(names, s.GetName())
 	}
 	out, err := json.Marshal(struct {
-		Held   []feedback.HeldKind
-		Size   *feedback.BoardSize
-		Layers []feedback.LayerSize
-		Sheets []feedback.SheetSize
-	}{p.Held, p.BoardSize, p.Layers, p.Sheets})
+		Held    []feedback.HeldKind
+		Size    *feedback.BoardSize
+		Layers  []feedback.LayerSize
+		Sheets  []feedback.SheetSize
+		Measure *feedback.MeasureLoad
+	}{p.Held, p.BoardSize, p.Layers, p.Sheets, p.Measure})
 	if err != nil {
 		t.Fatal(err)
 	}

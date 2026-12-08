@@ -7,6 +7,7 @@
 // events except on its unit button. The surface hands it clicks before they pick, and asks it to
 // redraw when the view moves.
 
+import { MoveStats, type MoveCount } from "./measurestats.js";
 import { Measurement, formatPoint, formatSpan, type BoardMeasurer, type LengthUnit, type MeasurePoint } from "./measure.js";
 import { describeFeature, featureFacts, featureGap, featuresAt, type Feature, type FeatureHit, type FeatureSet } from "./measurefeatures.js";
 
@@ -17,6 +18,9 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 export class MeasureTool {
   private on = false;
+  // moveStats and moveCount sum what each cursor move costs, for the console line (agni issue 2181).
+  private readonly moveStats = new MoveStats();
+  private moveCount: MoveCount | undefined;
   private unit: LengthUnit = "mm";
   private readonly measurement = new Measurement();
   private readonly root: HTMLDivElement;
@@ -78,7 +82,16 @@ export class MeasureTool {
     stage.appendChild(this.root);
     stage.addEventListener("mousemove", (e) => {
       this.alt = e.altKey;
-      if (this.on) this.showCursor(this.pointAt(e.clientX, e.clientY));
+      if (!this.on) return;
+      const t0 = performance.now();
+      this.moveCount = { tested: 0, pourEdges: 0 };
+      this.showCursor(this.pointAt(e.clientX, e.clientY));
+      // Every MOVES_PER_LINE moves, the console gets what the readout cost, numbers alone (agni issue
+      // 2181).
+      if (this.features) {
+        const line = this.moveStats.record(performance.now() - t0, this.moveCount, this.features.features.length);
+        if (line) console.info(line);
+      }
     });
     // Every view's tool hears the document's keys, so only the one under the cursor keeps features
     // for Tab to switch between.
@@ -204,7 +217,7 @@ export class MeasureTool {
       this.showFeature(null);
       return this.alt ? free : m.at(clientX, clientY);
     }
-    this.setHits(featuresAt(this.features, free.at, this.snapMm(m, free.at), this.shown));
+    this.setHits(featuresAt(this.features, free.at, this.snapMm(m, free.at), this.shown, this.moveCount));
     const hit = this.hits[this.pick];
     this.showFeature(hit?.feature ?? null);
     if (!hit) return m.at(clientX, clientY);

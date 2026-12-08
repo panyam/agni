@@ -106,7 +106,7 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 	})
 	p.Held = heldByKind(srv.cache(), srv.answers.Load())
 	if inv, err := srv.inventory(ctx, def); err == nil {
-		p.Layers, p.Sheets = inv.layers, inv.sheets
+		p.Layers, p.Sheets, p.Measure = inv.layers, inv.sheets, inv.measure
 	}
 	if files, err := srv.designFiles(ctx, def.GetUri()); err == nil {
 		p.Inputs = countInputs(files, src.BoardURI)
@@ -204,8 +204,9 @@ func heldByKind(c *service.DesignCache, answers *immutable.Cache) []feedback.Hel
 // designInventory is the board's packed layers and the schematic's drawn sheets, by place rather
 // than by name.
 type designInventory struct {
-	layers []feedback.LayerSize
-	sheets []feedback.SheetSize
+	layers  []feedback.LayerSize
+	sheets  []feedback.SheetSize
+	measure *feedback.MeasureLoad
 }
 
 // inventory sizes the design's sheets and the board's layers, under a snapshot of its own. It runs
@@ -242,6 +243,19 @@ func (s *profileServer) inventory(ctx context.Context, def *webapi.Snapshot) (de
 		return inv, err
 	}
 	inv.layers = layerSizes(cat.GetBoardLayers(), cat.GetLayerStats())
+	// Measure reads the features of every layer the board's rows name, as the viewer asks for them
+	// (agni issue 2181). Pours and Zones hide groups of the copper layers and name no layer of their own.
+	var layers []string
+	for _, r := range cat.GetBoardLayers() {
+		if r.GetKind() != "pours" && r.GetKind() != "zones" {
+			layers = append(layers, r.GetName())
+		}
+	}
+	var features webapi.GetBoardFeaturesResponse
+	if err := s.call(ctx, "DesignViewService/GetBoardFeatures", &webapi.GetBoardFeaturesRequest{GeometryKey: cat.GetGeometryKey(), Layers: layers}, &features, &c); err != nil {
+		return inv, err
+	}
+	inv.measure = measureLoad(&features)
 	return inv, nil
 }
 

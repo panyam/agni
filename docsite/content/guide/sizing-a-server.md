@@ -59,6 +59,16 @@ A table gives each packed board layer's bytes, vertices, primitives and labels, 
 each schematic sheet's drawing bytes and parts. A layer is named by its kind and place, such as
 `copper 2` or `silk front`, and a sheet by its number, since their own names are the designer's.
 
+A last table gives the work the viewer's **Measure** readout does on each cursor move over the board
+(agni issue 2181). It counts the pads, vias, tracks, arcs and pours Measure reads, and each pour's
+rings and vertices. Then it takes 4,096 cursor points on a grid over the board's edge. At each it
+counts the features whose box holds the point, the pours among them, and the pour edges their tests
+walk. A move tests every feature whose box holds the cursor, and a pour's test walks its outline's
+edges and its holes' until one holds the cursor. So a board with large pours full of holes walks
+many edges on every move. The tool's snap distance grows each box by a few pixels, so a move tests
+at least this many. On the synthetic pour board, `tools/pourboard -meander 16 -parts`, each move
+walked 432,030 pour edges, and the readout's handler took 1.8 to 3.1 ms at the 95th percentile.
+
 One step builds the browser engine's seed. By default a server builds a seed for each design a
 request names, in the background, so a page that analyses the design in the browser can start from
 it. Only a build that can name its version does this, as a release does, and a plain `go build`

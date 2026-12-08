@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { BoardFeatureSchema, BoardFeature_Kind } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { CopperShapeSchema } from "@panyam/agni-client/gen/agni/v1/geom/geom_board_pb";
@@ -8,6 +8,7 @@ import { GetBoardFeaturesResponseSchema } from "@panyam/agni-client/gen/agni/v1/
 import type { BoardMeasurer } from "./measure.js";
 import { featureSet } from "./measurefeatures.js";
 import { MeasureTool } from "./measuretool.js";
+import { MOVES_PER_LINE } from "./measurestats.js";
 
 // The view draws 100 px to the millimetre with the board's origin at the stage's corner, Y down.
 const measurer: BoardMeasurer = {
@@ -104,5 +105,24 @@ describe("MeasureTool between two features (agni issue 2176)", () => {
     expect(pressed()).toBe(true);
     stage.dispatchEvent(new MouseEvent("mouseleave"));
     expect(pressed()).toBe(false);
+  });
+});
+
+// agni issue 2181: a reader on a board we cannot see sends the console's line, numbers alone.
+describe("MeasureTool's console line", () => {
+  it("logs what the readout cost once a run of moves ends, and nothing while Measure is off", () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    try {
+      const { tool: t, stage } = tool();
+      for (let i = 0; i < MOVES_PER_LINE; i++) move(stage, ...px(30, 5));
+      expect(info).toHaveBeenCalledTimes(1);
+      // The via and the pour hold the point in their boxes, and the pour's test walks its 4 edges.
+      expect(info.mock.calls[0][0]).toMatch(/^agni measure: 120 moves, handler median [\d.]+ ms, p95 [\d.]+ ms, worst [\d.]+ ms; of 5 features, 2 tested per move at p95 \(most 2\); 4 pour edges walked per move at p95 \(most 4\)$/);
+      t.setActive(false);
+      for (let i = 0; i < MOVES_PER_LINE; i++) move(stage, ...px(30, 5));
+      expect(info).toHaveBeenCalledTimes(1);
+    } finally {
+      info.mockRestore();
+    }
   });
 });
