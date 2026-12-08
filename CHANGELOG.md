@@ -10,6 +10,25 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.15.15] - 2026-12-07
+
+Each drawer on the rail has its own chip, the Agreement chip compares on every press, and agni moves onto goapplib v0.8.4. Full write-up in [`RELEASES/v0.15.15.md`](RELEASES/v0.15.15.md).
+
+### Added
+
+- `make exercise-viewer-review`, and `tools/pourboard -meander N -parts` for a dense board (PR 2199).
+
+### Changed
+
+- Each drawer has its own rail chip, and a tab moves between drawers (PR 2193).
+- The schematic ↔ board chip compares on every press and never closes its panel (PR 2193).
+- `/designs` makes a design from a New dialog (PR 2193).
+- goapplib v0.8.4 for every goapplib module (PR 2194).
+
+### Fixed
+
+- The serve diagnostics test no longer fails on Windows's coarse clock (PR 2199).
+
 ## [v0.15.14] - 2026-12-07
 
 KiCad schematic text draws as tall as KiCad's, each tool's sheets get its own frame, and agni moves onto goapplib v0.8.3. Full write-up in [`RELEASES/v0.15.14.md`](RELEASES/v0.15.14.md).
