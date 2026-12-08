@@ -529,7 +529,8 @@ for (const name of chosen) {
             .catch(async () => {
               throw new Error(`the agreement reads "${(await panel.innerText()).trim()}"`);
             });
-          const first = (await panel.innerText()).trim().split("\n")[0];
+          // The panel's Refresh button sits above its lines (agni issue 2188), so this reads the first line.
+          const first = (await panel.locator(".agreement-line").first().innerText()).trim();
           if (first !== agreement.parts) throw new Error(`the agreement reads "${first}", want "${agreement.parts}"`);
           if (!agreement.pick) return first;
           const entry = panel.locator(".agreement-entry", { hasText: agreement.pick }).first();
