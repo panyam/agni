@@ -1001,7 +1001,7 @@ describe("a board view's stack view", () => {
     };
     const p = new SheetPane(`sheetview-${++panes}`, deps);
     mount(p);
-    return { p, asked };
+    return { p, asked, deps };
   }
 
   const stackGl = () => {
@@ -1041,6 +1041,34 @@ describe("a board view's stack view", () => {
     expect(asked).toEqual(["board svg", "board webgl", "board svg"]);
     expect(p.element.dataset.renderer).toBe("svg");
     expect(p.element.querySelector<HTMLInputElement>(".sheetview-webgl")?.checked).toBe(false);
+  });
+
+  // agni issue 2182: the net names are flat, so they hide over the 3D stack and come back after it in
+  // whatever state the page's setting holds by then.
+  it("hides the net names while the stack shows, and draws them again after it", async () => {
+    const netNames = new NetNamesSetting(null, netNamesKey("/mounts/x/boards/b/view"));
+    const { p, deps } = stackPane(true, stackGl().gl);
+    deps.features = async () => ({ features: [], outline: [] });
+    p.followNetNames(netNames);
+    await p.open("board");
+    const labels = p.element.querySelector<SVGSVGElement>(".net-labels")!;
+    netNames.set(true);
+    await vi.waitFor(() => expect(labels.style.display).toBe(""));
+    await p.toggleStack();
+    await vi.waitFor(() => expect(labels.style.display).toBe("none"));
+    expect(labels.dataset.netLabels).toBe("0");
+    expect(p.netLabelsActive()).toBe(true);
+    await p.toggleStack();
+    await vi.waitFor(() => expect(labels.style.display).toBe(""));
+
+    await p.toggleStack();
+    await vi.waitFor(() => expect(labels.style.display).toBe("none"));
+    netNames.set(false);
+    await p.toggleStack();
+    await settle();
+    await settle();
+    expect(labels.style.display).toBe("none");
+    expect(p.netLabelsActive()).toBe(false);
   });
 
   it("draws a second stack view on a fresh canvas, since the first one's context is lost", async () => {

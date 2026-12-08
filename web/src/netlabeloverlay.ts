@@ -14,6 +14,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 
 export class NetLabelOverlay {
   private on = false;
+  private paused = false;
   private features: FeatureSet | null = null;
   private shown: (f: Feature) => boolean = () => true;
   private loading = false;
@@ -46,6 +47,14 @@ export class NetLabelOverlay {
     this.redraw();
   }
 
+  // setPaused hides the names while the view cannot show them flat, as in a board view's Stack (agni
+  // issue 2182). active still reports the reader's setting, so resuming draws whatever it says by then.
+  setPaused(paused: boolean): void {
+    if (paused === this.paused) return;
+    this.paused = paused;
+    this.redraw();
+  }
+
   // setFeatures hands the overlay a board's features, or null to forget them, and says which the reader
   // shows.
   setFeatures(set: FeatureSet | null, shown: (f: Feature) => boolean = () => true): void {
@@ -67,7 +76,7 @@ export class NetLabelOverlay {
 
   // place draws the names that fit now. It is redraw's work, run at once.
   place(): void {
-    const measurer = this.on ? this.measurer() : null;
+    const measurer = this.showing() ? this.measurer() : null;
     if (!measurer) return this.draw([]);
     if (!this.features) {
       this.fetch();
@@ -112,7 +121,11 @@ export class NetLabelOverlay {
     });
     this.root.replaceChildren(...texts);
     this.root.dataset.netLabels = String(labels.length);
-    this.root.style.display = this.on ? "" : "none";
+    this.root.style.display = this.showing() ? "" : "none";
+  }
+
+  private showing(): boolean {
+    return this.on && !this.paused;
   }
 }
 
