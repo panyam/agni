@@ -62,7 +62,8 @@ func (s *WorkspaceService) ProposeDesigns(ctx context.Context, req *webapi.Propo
 //   - (Netlists go first, so a netlist claims the KiCad schematic and board of its own name as its
 //     views before either can become a design of its own; see the netlist rule below.)
 //   - A `.kicad_pro` claims the `.kicad_sch` of its stem as the entry, that sheet's child sheets, and
-//     the `.kicad_pcb` of its stem as the board companion.
+//     the `.kicad_pcb` of its stem as the board companion. With no sheet of its stem, the board is
+//     the entry. With neither, the project is unread.
 //   - A `.kicad_sch` that no other sheet names as a child is a root, and makes a design the same way.
 //   - In each folder, netlists whose names share a first word (board.edn, board-rev-b.edn) are ONE
 //     design's revisions, never merged. The entry is the first with a `.eds` of its stem, or else
@@ -78,6 +79,8 @@ func (s *WorkspaceService) ProposeDesigns(ctx context.Context, req *webapi.Propo
 //     without case as the reader opens them, so a dropped Clay folder is one design, not eleven.
 //   - Any other file a reader opens is a design of its own. KiCad libraries belong to the KiCad
 //     design beside or above them.
+//   - A `.kicad_pcb` nothing claimed is a design of its own when no other design sits in its folder.
+//     Beside another design it is unread.
 //   - Everything left is unread, with the reason.
 func ProposeFromFiles(mount string, files []string, read func(string) ([]byte, error)) *webapi.ProposeDesignsResponse {
 	p := &proposer{mount: mount, have: map[string]bool{}, claimed: map[string]bool{}, read: read}
@@ -96,6 +99,7 @@ func ProposeFromFiles(mount string, files []string, read func(string) ([]byte, e
 	p.odbJobs()
 	p.blockDesigns()
 	p.loose()
+	p.strayBoards()
 	p.libraries()
 	p.leftovers()
 
@@ -263,11 +267,15 @@ func (p *proposer) sheetClosure(root string) []string {
 func (p *proposer) kicad() {
 	for _, f := range p.files {
 		if ext(f) == ".kicad_pro" && p.free(f) {
+			// A project with no sheet of its stem reads from its board (agni issue 2206). One with
+			// neither is left for leftovers to name.
 			entry := sibling(f, ".kicad_sch")
 			if !p.free(entry) {
-				entry = f
+				entry = sibling(f, ".kicad_pcb")
 			}
-			p.kicadDesign(entry, []string{f})
+			if p.free(entry) {
+				p.kicadDesign(entry, []string{f})
+			}
 		}
 	}
 	// A root among the sheets left is a sheet that no other free sheet names as a child.
@@ -511,7 +519,7 @@ func (p *proposer) blockDesigns() {
 // job, since .zip and .tgz are registered for that alone and most archives are something else.
 func (p *proposer) loose() {
 	for _, f := range p.files {
-		if !p.free(f) || ext(f) == ".kicad_pcb" || formats.ByExt(f) == nil {
+		if !p.free(f) || ext(f) == ".kicad_pcb" || ext(f) == ".kicad_pro" || formats.ByExt(f) == nil {
 			continue
 		}
 		if formats.IsArchive(f) && !p.archiveJob(f) {
@@ -519,6 +527,21 @@ func (p *proposer) loose() {
 		}
 		p.claim(f)
 		p.add(f, nil, []string{f}, "")
+	}
+}
+
+// strayBoards makes a design of each board no schematic or netlist claimed, when no other design
+// sits in its folder, so a board dropped on its own reads (agni issue 2205). A board beside another
+// design is more likely an old copy, and stays unread so that design still uploads alone.
+func (p *proposer) strayBoards() {
+	taken := map[string]bool{}
+	for _, d := range p.resp.Designs {
+		taken[d.GetFolder()] = true
+	}
+	for _, f := range p.files {
+		if ext(f) == ".kicad_pcb" && p.free(f) && !taken[dirOf(f)] {
+			p.kicadDesign(f, nil)
+		}
 	}
 }
 
@@ -603,6 +626,8 @@ func (p *proposer) leftovers() {
 		switch {
 		case ext(f) == ".kicad_pcb":
 			reason = fmt.Sprintf("a board with no schematic or netlist named %s beside it", stemOf(f))
+		case ext(f) == ".kicad_pro":
+			reason = fmt.Sprintf("a KiCad project with no schematic or board named %s beside it", stemOf(f))
 		case kicadLibrary(f):
 			reason = "a KiCad library with no KiCad design beside or above it"
 		case ext(f) == ".zip":

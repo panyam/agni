@@ -599,6 +599,9 @@ func (s *DirStore) apply(ctx context.Context, id string, rec recordYAML, writes 
 		if err != nil {
 			return recordYAML{}, nil, err
 		}
+		if err := expected(w, a); err != nil {
+			return recordYAML{}, nil, err
+		}
 		a.Source = sourceRecordOf(w.Source)
 		written[w.ID] = a
 	}
@@ -618,6 +621,23 @@ func (s *DirStore) apply(ctx context.Context, id string, rec recordYAML, writes 
 	}
 	slices.SortFunc(next.Artifacts, func(a, b artifactRecord) int { return strings.Compare(a.ID, b.ID) })
 	return next, written, nil
+}
+
+// expected refuses an artifact whose files read as another type than its write expects (agni issue
+// 2205). The message names what they read as, and from which file.
+func expected(w service.ArtifactWrite, a artifactRecord) error {
+	if w.Expect == webapi.ArtifactType_ARTIFACT_TYPE_UNSPECIFIED || a.Type == w.Expect.String() {
+		return nil
+	}
+	want := "a " + typeWord(w.Expect)
+	if w.Expect == webapi.ArtifactType_ARTIFACT_TYPE_OTHER {
+		want = "files no reader opens"
+	}
+	if a.Entry == "" {
+		return fmt.Errorf("%w: artifact %s's files are not %s, and no reader opens them as a design", service.ErrInvalidArgument, w.ID, want)
+	}
+	got := typeWord(webapi.ArtifactType(webapi.ArtifactType_value[a.Type]))
+	return fmt.Errorf("%w: artifact %s's files read as a %s, from %s, not %s", service.ErrInvalidArgument, w.ID, got, a.Entry, want)
 }
 
 // keep stores an artifact's files as blobs and classifies them into its record. A typ other than

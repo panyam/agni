@@ -623,6 +623,11 @@ message UpdateArtifactRequest {
   // allow_missing creates the artifact when the design has none of that name (AIP-134). Without it,
   // a missing artifact is NOT_FOUND.
   bool allow_missing = 2;
+  // expect_type is what the caller says the files hold, such as a board a person picked on the
+  // designs page (agni issue 2205). Files that read as another type are INVALID_ARGUMENT, and the
+  // message says what they read as, so nothing is written. UNSPECIFIED takes whatever the files read
+  // as. ARTIFACT_TYPE_BOM is refused, since no format makes a file a BOM.
+  ArtifactType expect_type = 3;
 }
 
 message BatchUpdateArtifactsRequest {

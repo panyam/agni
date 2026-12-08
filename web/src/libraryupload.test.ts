@@ -3,7 +3,8 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import { create } from "@bufbuild/protobuf";
 import { BlobsMissingSchema } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
 import { DesignSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
-import { groupBySeries, importFolder, libraryRoute, libraryUrl, manifestOf, missingUnread, pickWords, roundWords, sizeWords, stripCommonFolder, summarize, unreadWords, withUploads, type Picked, type Round } from "./libraryupload.js";
+import { ArtifactType } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
+import { addArtifact, groupBySeries, importFolder, nextArtifactId, libraryRoute, libraryUrl, manifestOf, missingUnread, pickWords, roundWords, sizeWords, stripCommonFolder, summarize, unreadWords, withUploads, type Picked, type Round } from "./libraryupload.js";
 
 const bytes = (s: string) => new TextEncoder().encode(s);
 
@@ -112,6 +113,35 @@ describe("importFolder", () => {
       files,
     );
     expect(seen).toEqual([["bb.kicad_pcb", "bb.kicad_sch"]]);
+  });
+});
+
+describe("adding one artifact (agni issue 2205)", () => {
+  it("names a new artifact by its kind, past the ones already there", () => {
+    expect(nextArtifactId("board", [])).toBe("board");
+    expect(nextArtifactId("board", ["board", "board-2", "schematic"])).toBe("board-3");
+    expect(nextArtifactId("other", ["files"])).toBe("files-2");
+  });
+
+  it("sends the picked files as one artifact of the kind, never grouped", async () => {
+    const seen: unknown[] = [];
+    await addArtifact(
+      {
+        importDesignFiles: async () => {
+          throw new Error("an added artifact is never grouped");
+        },
+        updateArtifact: async (req) => {
+          seen.push({ name: req.artifact.name, paths: req.artifact.files.map((f) => f.path), allowMissing: req.allowMissing, expectType: req.expectType });
+          return {} as never;
+        },
+      },
+      { uploadBlobs: async () => undefined },
+      "designs/glasgow",
+      "board",
+      "board",
+      { "glasgow/glasgow.kicad_pcb": bytes("p"), "glasgow/glasgow.kicad_pro": bytes("{}") },
+    );
+    expect(seen).toEqual([{ name: "designs/glasgow/artifacts/board", paths: ["glasgow.kicad_pcb", "glasgow.kicad_pro"], allowMissing: true, expectType: ArtifactType.BOARD }]);
   });
 });
 

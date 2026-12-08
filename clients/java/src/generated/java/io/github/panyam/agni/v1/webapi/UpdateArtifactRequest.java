@@ -28,6 +28,7 @@ private static final long serialVersionUID = 0L;
     super(builder);
   }
   private UpdateArtifactRequest() {
+    expectType_ = 0;
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -106,6 +107,38 @@ private static final long serialVersionUID = 0L;
     return allowMissing_;
   }
 
+  public static final int EXPECT_TYPE_FIELD_NUMBER = 3;
+  private int expectType_ = 0;
+  /**
+   * <pre>
+   * expect_type is what the caller says the files hold, such as a board a person picked on the
+   * designs page (agni issue 2205). Files that read as another type are INVALID_ARGUMENT, and the
+   * message says what they read as, so nothing is written. UNSPECIFIED takes whatever the files read
+   * as. ARTIFACT_TYPE_BOM is refused, since no format makes a file a BOM.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ArtifactType expect_type = 3 [json_name = "expectType"];</code>
+   * @return The enum numeric value on the wire for expectType.
+   */
+  @java.lang.Override public int getExpectTypeValue() {
+    return expectType_;
+  }
+  /**
+   * <pre>
+   * expect_type is what the caller says the files hold, such as a board a person picked on the
+   * designs page (agni issue 2205). Files that read as another type are INVALID_ARGUMENT, and the
+   * message says what they read as, so nothing is written. UNSPECIFIED takes whatever the files read
+   * as. ARTIFACT_TYPE_BOM is refused, since no format makes a file a BOM.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ArtifactType expect_type = 3 [json_name = "expectType"];</code>
+   * @return The expectType.
+   */
+  @java.lang.Override public io.github.panyam.agni.v1.webapi.ArtifactType getExpectType() {
+    io.github.panyam.agni.v1.webapi.ArtifactType result = io.github.panyam.agni.v1.webapi.ArtifactType.forNumber(expectType_);
+    return result == null ? io.github.panyam.agni.v1.webapi.ArtifactType.UNRECOGNIZED : result;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -126,6 +159,9 @@ private static final long serialVersionUID = 0L;
     if (allowMissing_ != false) {
       output.writeBool(2, allowMissing_);
     }
+    if (expectType_ != io.github.panyam.agni.v1.webapi.ArtifactType.ARTIFACT_TYPE_UNSPECIFIED.getNumber()) {
+      output.writeEnum(3, expectType_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -137,6 +173,10 @@ private static final long serialVersionUID = 0L;
     if (allowMissing_ != false) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(2, allowMissing_);
+    }
+    if (expectType_ != io.github.panyam.agni.v1.webapi.ArtifactType.ARTIFACT_TYPE_UNSPECIFIED.getNumber()) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeEnumSize(3, expectType_);
     }
     return size;
   }
@@ -169,6 +209,7 @@ private static final long serialVersionUID = 0L;
     }
     if (getAllowMissing()
         != other.getAllowMissing()) return false;
+    if (expectType_ != other.expectType_) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -187,6 +228,8 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + ALLOW_MISSING_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getAllowMissing());
+    hash = (37 * hash) + EXPECT_TYPE_FIELD_NUMBER;
+    hash = (53 * hash) + expectType_;
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -330,6 +373,7 @@ private static final long serialVersionUID = 0L;
         artifactBuilder_ = null;
       }
       allowMissing_ = false;
+      expectType_ = 0;
       return this;
     }
 
@@ -373,6 +417,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000002) != 0)) {
         result.allowMissing_ = allowMissing_;
       }
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        result.expectType_ = expectType_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -393,6 +440,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getAllowMissing() != false) {
         setAllowMissing(other.getAllowMissing());
+      }
+      if (other.expectType_ != 0) {
+        setExpectTypeValue(other.getExpectTypeValue());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -430,6 +480,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000002;
               break;
             } // case 16
+            case 24: {
+              expectType_ = input.readEnum();
+              bitField0_ |= 0x00000004;
+              break;
+            } // case 24
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -654,6 +709,93 @@ private static final long serialVersionUID = 0L;
     public Builder clearAllowMissing() {
       bitField0_ = (bitField0_ & ~0x00000002);
       allowMissing_ = false;
+      onChanged();
+      return this;
+    }
+
+    private int expectType_ = 0;
+    /**
+     * <pre>
+     * expect_type is what the caller says the files hold, such as a board a person picked on the
+     * designs page (agni issue 2205). Files that read as another type are INVALID_ARGUMENT, and the
+     * message says what they read as, so nothing is written. UNSPECIFIED takes whatever the files read
+     * as. ARTIFACT_TYPE_BOM is refused, since no format makes a file a BOM.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ArtifactType expect_type = 3 [json_name = "expectType"];</code>
+     * @return The enum numeric value on the wire for expectType.
+     */
+    @java.lang.Override public int getExpectTypeValue() {
+      return expectType_;
+    }
+    /**
+     * <pre>
+     * expect_type is what the caller says the files hold, such as a board a person picked on the
+     * designs page (agni issue 2205). Files that read as another type are INVALID_ARGUMENT, and the
+     * message says what they read as, so nothing is written. UNSPECIFIED takes whatever the files read
+     * as. ARTIFACT_TYPE_BOM is refused, since no format makes a file a BOM.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ArtifactType expect_type = 3 [json_name = "expectType"];</code>
+     * @param value The enum numeric value on the wire for expectType to set.
+     * @return This builder for chaining.
+     */
+    public Builder setExpectTypeValue(int value) {
+      expectType_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * expect_type is what the caller says the files hold, such as a board a person picked on the
+     * designs page (agni issue 2205). Files that read as another type are INVALID_ARGUMENT, and the
+     * message says what they read as, so nothing is written. UNSPECIFIED takes whatever the files read
+     * as. ARTIFACT_TYPE_BOM is refused, since no format makes a file a BOM.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ArtifactType expect_type = 3 [json_name = "expectType"];</code>
+     * @return The expectType.
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.webapi.ArtifactType getExpectType() {
+      io.github.panyam.agni.v1.webapi.ArtifactType result = io.github.panyam.agni.v1.webapi.ArtifactType.forNumber(expectType_);
+      return result == null ? io.github.panyam.agni.v1.webapi.ArtifactType.UNRECOGNIZED : result;
+    }
+    /**
+     * <pre>
+     * expect_type is what the caller says the files hold, such as a board a person picked on the
+     * designs page (agni issue 2205). Files that read as another type are INVALID_ARGUMENT, and the
+     * message says what they read as, so nothing is written. UNSPECIFIED takes whatever the files read
+     * as. ARTIFACT_TYPE_BOM is refused, since no format makes a file a BOM.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ArtifactType expect_type = 3 [json_name = "expectType"];</code>
+     * @param value The expectType to set.
+     * @throws IllegalArgumentException if UNRECOGNIZED is provided.
+     * @return This builder for chaining.
+     */
+    public Builder setExpectType(io.github.panyam.agni.v1.webapi.ArtifactType value) {
+      java.util.Objects.requireNonNull(value);
+      bitField0_ |= 0x00000004;
+      expectType_ = value.getNumber();
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * expect_type is what the caller says the files hold, such as a board a person picked on the
+     * designs page (agni issue 2205). Files that read as another type are INVALID_ARGUMENT, and the
+     * message says what they read as, so nothing is written. UNSPECIFIED takes whatever the files read
+     * as. ARTIFACT_TYPE_BOM is refused, since no format makes a file a BOM.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ArtifactType expect_type = 3 [json_name = "expectType"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearExpectType() {
+      bitField0_ = (bitField0_ & ~0x00000004);
+      expectType_ = 0;
       onChanged();
       return this;
     }

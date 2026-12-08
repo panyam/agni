@@ -36949,12 +36949,20 @@ impl serde::Serialize for UpdateArtifactRequest {
         if self.allow_missing {
             len += 1;
         }
+        if self.expect_type != 0 {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.UpdateArtifactRequest", len)?;
         if let Some(v) = self.artifact.as_ref() {
             struct_ser.serialize_field("artifact", v)?;
         }
         if self.allow_missing {
             struct_ser.serialize_field("allowMissing", &self.allow_missing)?;
+        }
+        if self.expect_type != 0 {
+            let v = ArtifactType::try_from(self.expect_type)
+                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.expect_type)))?;
+            struct_ser.serialize_field("expectType", &v)?;
         }
         struct_ser.end()
     }
@@ -36969,12 +36977,15 @@ impl<'de> serde::Deserialize<'de> for UpdateArtifactRequest {
             "artifact",
             "allow_missing",
             "allowMissing",
+            "expect_type",
+            "expectType",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Artifact,
             AllowMissing,
+            ExpectType,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -36998,6 +37009,7 @@ impl<'de> serde::Deserialize<'de> for UpdateArtifactRequest {
                         match value {
                             "artifact" => Ok(GeneratedField::Artifact),
                             "allowMissing" | "allow_missing" => Ok(GeneratedField::AllowMissing),
+                            "expectType" | "expect_type" => Ok(GeneratedField::ExpectType),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -37019,6 +37031,7 @@ impl<'de> serde::Deserialize<'de> for UpdateArtifactRequest {
             {
                 let mut artifact__ = None;
                 let mut allow_missing__ = None;
+                let mut expect_type__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Artifact => {
@@ -37033,11 +37046,18 @@ impl<'de> serde::Deserialize<'de> for UpdateArtifactRequest {
                             }
                             allow_missing__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ExpectType => {
+                            if expect_type__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("expectType"));
+                            }
+                            expect_type__ = Some(map_.next_value::<ArtifactType>()? as i32);
+                        }
                     }
                 }
                 Ok(UpdateArtifactRequest {
                     artifact: artifact__,
                     allow_missing: allow_missing__.unwrap_or_default(),
+                    expect_type: expect_type__.unwrap_or_default(),
                 })
             }
         }

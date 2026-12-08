@@ -120,6 +120,9 @@ type ArtifactWrite struct {
 	// files. Only ARTIFACT_TYPE_BOM needs it, since a CSV has no format that says it is a BOM (agni
 	// issue 2106). UNSPECIFIED classifies the files.
 	Type webapi.ArtifactType
+	// Expect, when set, is what the caller says the files hold. The store classifies them anyway, and
+	// refuses the write with ErrInvalidArgument when they read as another type (agni issue 2205).
+	Expect webapi.ArtifactType
 }
 
 // BlobSource returns a file's contents by its hash, "sha256:<hex>" as SnapshotFile.sha256 writes it.

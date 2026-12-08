@@ -391,6 +391,66 @@ func TestImportDesignFilesGroupsAFolderIntoArtifacts(t *testing.T) {
 	}
 }
 
+// A board picked on its own, or with its .kicad_pro, imports as one board artifact (agni issues 2205,
+// 2206).
+func TestImportDesignFilesTakesABoardAloneOrWithItsProject(t *testing.T) {
+	ctx := context.Background()
+	svc, b, _ := designService(t)
+	for id, picked := range map[string]map[string]string{
+		"alone":   {"glasgow.kicad_pcb": "(kicad_pcb)"},
+		"withpro": {"glasgow.kicad_pcb": "(kicad_pcb)", "glasgow.kicad_pro": "{}"},
+	} {
+		if _, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: id}); err != nil {
+			t.Fatal(err)
+		}
+		resp, err := svc.ImportDesignFiles(ctx, &webapi.ImportDesignFilesRequest{Parent: "designs/" + id, Files: b.files(picked)})
+		if err != nil {
+			t.Errorf("%s: import = %v", id, err)
+			continue
+		}
+		arts := resp.GetArtifacts()
+		if len(arts) != 1 || arts[0].GetName() != "designs/"+id+"/artifacts/board" || arts[0].GetType() != webapi.ArtifactType_ARTIFACT_TYPE_BOARD || arts[0].GetEntry() != "glasgow.kicad_pcb" || len(arts[0].GetFiles()) != len(picked) {
+			t.Errorf("%s: artifacts = %v, want one board artifact entered at glasgow.kicad_pcb holding %d files", id, arts, len(picked))
+		}
+	}
+}
+
+// An artifact added as a board takes a board and its project, and refuses a schematic with a message
+// that says what the files read as (agni issue 2205).
+func TestUpdateArtifactRefusesFilesThatAreNotTheTypeExpected(t *testing.T) {
+	ctx := context.Background()
+	svc, b, _ := designService(t)
+	if _, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "glas"}); err != nil {
+		t.Fatal(err)
+	}
+	add := func(id string, expect webapi.ArtifactType, files map[string]string) (*webapi.Artifact, error) {
+		return svc.UpdateArtifact(ctx, &webapi.UpdateArtifactRequest{
+			Artifact:     &webapi.Artifact{Name: "designs/glas/artifacts/" + id, Files: b.files(files)},
+			AllowMissing: true,
+			ExpectType:   expect,
+		})
+	}
+	a, err := add("board", webapi.ArtifactType_ARTIFACT_TYPE_BOARD, map[string]string{"glasgow.kicad_pcb": "(kicad_pcb)", "glasgow.kicad_pro": "{}"})
+	if err != nil || a.GetType() != webapi.ArtifactType_ARTIFACT_TYPE_BOARD || a.GetEntry() != "glasgow.kicad_pcb" {
+		t.Errorf("a board with its project = %v, %v; want a board entered at glasgow.kicad_pcb", a, err)
+	}
+	_, err = add("board-2", webapi.ArtifactType_ARTIFACT_TYPE_BOARD, map[string]string{"glasgow.kicad_sch": "(kicad_sch)"})
+	if !errors.Is(err, service.ErrInvalidArgument) || !regexp.MustCompile(`read as a schematic, from glasgow.kicad_sch, not a board`).MatchString(err.Error()) {
+		t.Errorf("a schematic added as a board = %v, want ErrInvalidArgument saying it reads as a schematic", err)
+	}
+	_, err = add("board-3", webapi.ArtifactType_ARTIFACT_TYPE_BOARD, map[string]string{"README.md": "notes"})
+	if !errors.Is(err, service.ErrInvalidArgument) || !regexp.MustCompile(`not a board, and no reader opens them`).MatchString(err.Error()) {
+		t.Errorf("a README added as a board = %v, want ErrInvalidArgument saying no reader opens it", err)
+	}
+	if _, err := add("bom", webapi.ArtifactType_ARTIFACT_TYPE_BOM, map[string]string{"bom.csv": "a,b"}); !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("a BOM expected = %v, want ErrInvalidArgument", err)
+	}
+	arts, err := svc.ListArtifacts(ctx, &webapi.ListArtifactsRequest{Parent: "designs/glas"})
+	if err != nil || len(arts.GetArtifacts()) != 1 {
+		t.Errorf("artifacts = %v, %v; want only the board, since a refused write writes nothing", arts.GetArtifacts(), err)
+	}
+}
+
 // A folder holding sheets its root never places imports the design its design.yaml names, and the
 // other sheets are reported as not kept, as Jetson 1.1.0's folder holds two.
 func TestImportDesignFilesKeepsTheDesignItsDescriptorNames(t *testing.T) {

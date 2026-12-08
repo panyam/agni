@@ -499,7 +499,10 @@ func artifactWrite(req *webapi.UpdateArtifactRequest) (string, ArtifactWrite, er
 	if len(a.GetFiles()) == 0 {
 		return "", ArtifactWrite{}, fmt.Errorf("%w: %s lists no files; DeleteArtifact removes an artifact", ErrInvalidArgument, a.GetName())
 	}
-	return d, ArtifactWrite{ID: id, Files: a.GetFiles(), AllowMissing: req.GetAllowMissing()}, nil
+	if req.GetExpectType() == webapi.ArtifactType_ARTIFACT_TYPE_BOM {
+		return "", ArtifactWrite{}, fmt.Errorf("%w: %s expects a BOM, and no format makes a file one; a design.yaml names its BOM under its bom key", ErrInvalidArgument, a.GetName())
+	}
+	return d, ArtifactWrite{ID: id, Files: a.GetFiles(), AllowMissing: req.GetAllowMissing(), Expect: req.GetExpectType()}, nil
 }
 
 // withLatest sets d.series_latest against the other designs in its series.

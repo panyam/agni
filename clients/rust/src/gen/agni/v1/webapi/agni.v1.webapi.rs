@@ -3612,6 +3612,12 @@ pub struct UpdateArtifactRequest {
     /// a missing artifact is NOT_FOUND.
     #[prost(bool, tag="2")]
     pub allow_missing: bool,
+    /// expect_type is what the caller says the files hold, such as a board a person picked on the
+    /// designs page (agni issue 2205). Files that read as another type are INVALID_ARGUMENT, and the
+    /// message says what they read as, so nothing is written. UNSPECIFIED takes whatever the files read
+    /// as. ARTIFACT_TYPE_BOM is refused, since no format makes a file a BOM.
+    #[prost(enumeration="ArtifactType", tag="3")]
+    pub expect_type: i32,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct BatchUpdateArtifactsRequest {
