@@ -161,7 +161,7 @@ func TestPutTypeRefusesFilesOfAnotherType(t *testing.T) {
 		t.Errorf("put --type schematic of a schematic: %v\n%s", err, out)
 	}
 	out, err = runDesigns(t, srv.URL, "put", "ty", "x", dir, "--type", "bom")
-	if err == nil || !strings.Contains(err.Error(), "--type takes schematic, board, netlist, symbols or other") {
+	if err == nil || !strings.Contains(err.Error(), "--type takes schematic, board, netlist, symbols, params or other") {
 		t.Errorf("put --type bom = %v\n%s; want a refusal listing the types put takes", err, out)
 	}
 }

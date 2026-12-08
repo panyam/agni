@@ -238,7 +238,7 @@ refuses files that read as another type, and writes nothing.`,
 			return nil
 		},
 	}
-	put.Flags().StringVar(&putTypeFlag, "type", "", "what the files hold: schematic, board, netlist, symbols or other; the server refuses files of another type")
+	put.Flags().StringVar(&putTypeFlag, "type", "", "what the files hold: schematic, board, netlist, symbols, params or other; the server refuses files of another type")
 
 	rm := &cobra.Command{
 		Use:   "rm <id> [<artifact>]",
@@ -1133,6 +1133,7 @@ var putTypes = []webapi.ArtifactType{
 	webapi.ArtifactType_ARTIFACT_TYPE_BOARD,
 	webapi.ArtifactType_ARTIFACT_TYPE_NETLIST,
 	webapi.ArtifactType_ARTIFACT_TYPE_SYMBOLS,
+	webapi.ArtifactType_ARTIFACT_TYPE_PARAMS,
 	webapi.ArtifactType_ARTIFACT_TYPE_OTHER,
 }
 
