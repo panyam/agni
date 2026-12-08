@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-08, at `1bbc9563`.
+Last pruned 2026-12-08, at `268ede25`.
 
 ## At a glance
 
@@ -20,9 +20,9 @@ pointer, Enter shows one alone and the arrows walk them, and a flip carries each
 partner on the other side. The page's keys go through tsappkit 0.8.7's `KeyboardShortcutManager`, ?
 lists them, and the Layers, Measure and Nets buttons left the bars. PR 2229 closed #2227: a query
 that reaches the board through a Go predicate gets the board (`query.Calls`), and
-`component.footprint_size` is now `board.footprint_size`. PR 2230 (#2226) is in review: KiCad pads'
-mask and paste openings draw on the F/B.Mask and F/B.Paste rows, held to KiCad's Gerber export by
-`hack/kicad_mask_oracle.sh`. #2231 (P3) holds its leftovers. Browser specs press
+`component.footprint_size` is now `board.footprint_size`. PR 2230 closed #2226: KiCad pads' mask and
+paste openings draw on the F/B.Mask and F/B.Paste rows, held to KiCad's Gerber export by
+`hack/kicad_mask_oracle.sh`. #2231 (P3) holds its leftovers, `make try` journeys among them. Browser specs press
 board keys through `pressOver` in `web/browser/picks.ts`, which waits a frame for Chrome's pointer
 move. PR 2210 closed #2176 and #2177. Measure gives the
 copper gap and the angle, Tab picks among overlapping features, and Properties gives each pair of up
