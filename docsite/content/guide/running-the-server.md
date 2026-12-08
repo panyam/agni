@@ -326,7 +326,9 @@ The viewer's designs page, `/designs/`, does the same from a browser (agni issue
 every design the server holds, by series with each series' latest marked. Its **New** button opens a
 dialog with three choices (agni issues 2186, 2203). "Empty design" asks for an id, a title and a
 series, and makes a design with no artifacts. "New from folder" makes a design from a dropped
-folder, and "Import from GitHub" copies one commit of a repo. A design's page, `/designs/<id>`, lists
+folder. When it leaves out files no reader opens, it names them and waits for **Open the design**,
+since the design's page cannot know (agni issue 2212). "Import from GitHub" copies one commit of a
+repo. A design's page, `/designs/<id>`, lists
 its artifacts and replaces or deletes one. Its **Add artifact** block adds one more, uploaded or
 linked from a mount, and each artifact records where it came from. The folder browser is at
 `/mounts/`, and an older `/designs/<mount>/<path>/view` link redirects there.
@@ -352,7 +354,10 @@ pick's file count and size first. The server answers the manifest with the hashe
 paths no reader opens, such as a README or a `node_modules` folder, and never asks for those. A KiCad
 root sheet goes up before the child sheets it names, so an upload can take a few rounds. `agni
 designs push` sends the same way. A folder of more than 500 files or 1 GB is refused before anything
-goes up. `--import-max-files` and `--import-max-bytes` raise either cap, and 0 lifts it.
+goes up. `--import-max-files` and `--import-max-bytes` raise either cap, and 0 lifts it. One
+artifact's upload, such as a Replace on the design's page, is held to the same caps and keeps the
+same files. A schematic, board or netlist keeps what its reader opens, and leaves a README beside it
+behind. Symbol libraries and other files keep every file picked (agni issue 2212).
 
 `DesignService` and `ProjectService` create, change and delete them over the wire. A client sends an
 artifact as a manifest of paths and hashes, and sends any contents the server asks for with

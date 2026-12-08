@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"path"
@@ -129,4 +130,60 @@ func (s *DesignService) Features() []string {
 		out = append(out, "design_import")
 	}
 	return out
+}
+
+// trimArtifact holds one artifact's upload to the files a reader opens, as ImportDesignFiles does
+// (agni issue 2212). A folder picked to replace a schematic then keeps its sheets and leaves its
+// README and build output behind. A file in a format agni reads always stays, so the store's own
+// checks still see a second board or schematic. An artifact the caller says holds symbols or other files keeps
+// every file, and so does one no reader opens at all, since nothing then says which files matter.
+//
+// The split depends on the contents held, as importNeeds says, so a file the artifact needs and the
+// server lacks comes back as a BlobsMissingError, with the unread files beside it for the client to
+// show. Its caps are checkImportSize's, and the caller checks them across a whole batch.
+func (s *DesignService) trimArtifact(ctx context.Context, w *ArtifactWrite) error {
+	switch w.Expect {
+	case webapi.ArtifactType_ARTIFACT_TYPE_OTHER, webapi.ArtifactType_ARTIFACT_TYPE_SYMBOLS:
+		return nil
+	}
+	byPath := map[string]*webapi.SnapshotFile{}
+	var paths []string
+	for _, f := range w.Files {
+		if _, dup := byPath[f.GetPath()]; dup {
+			return fmt.Errorf("%w: %q is listed twice", ErrInvalidArgument, f.GetPath())
+		}
+		byPath[f.GetPath()] = f
+		paths = append(paths, f.GetPath())
+	}
+	needed, unread := importNeeds(paths, func(p string) ([]byte, error) {
+		if b, ok := s.blobs(ctx, byPath[p].GetSha256()); ok {
+			return b, nil
+		}
+		return nil, errNotHeld
+	})
+	if len(needed) == 0 {
+		return nil
+	}
+	// A file in a format agni reads stays though no reader opened it, such as a .kicad_pcb beside an
+	// ODB++ job. The store then refuses it by name rather than the trim dropping it unseen (agni issue
+	// 2218).
+	keep := func(p string) bool { return needed[p] || ArtifactTypeOf(p) != webapi.ArtifactType_ARTIFACT_TYPE_OTHER }
+	var missing []string
+	for _, p := range paths {
+		if _, ok := s.blobs(ctx, byPath[p].GetSha256()); keep(p) && !ok {
+			missing = append(missing, byPath[p].GetSha256())
+		}
+	}
+	if len(missing) > 0 {
+		slices.Sort(missing)
+		return &BlobsMissingError{Hashes: slices.Compact(missing), Unread: unread}
+	}
+	var kept []*webapi.SnapshotFile
+	for _, f := range w.Files {
+		if keep(f.GetPath()) {
+			kept = append(kept, f)
+		}
+	}
+	w.Files = kept
+	return nil
 }

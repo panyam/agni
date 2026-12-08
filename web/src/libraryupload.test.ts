@@ -4,7 +4,7 @@ import { create } from "@bufbuild/protobuf";
 import { BlobsMissingSchema } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
 import { DesignSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { ArtifactSchema, ArtifactType } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
-import { addArtifact, slotId, groupBySeries, importFolder, nextArtifactId, libraryRoute, libraryUrl, manifestOf, missingUnread, pickWords, roundWords, sizeWords, stripCommonFolder, summarize, unreadWords, withUploads, type Picked, type Round } from "./libraryupload.js";
+import { addArtifact, slotId, groupBySeries, importFolder, leftOutOf, nextArtifactId, libraryRoute, libraryUrl, manifestOf, missingUnread, pickWords, roundWords, sizeWords, stripCommonFolder, summarize, unreadWords, withUploads, type Picked, type Round } from "./libraryupload.js";
 
 const bytes = (s: string) => new TextEncoder().encode(s);
 
@@ -192,5 +192,19 @@ describe("libraryRoute", () => {
     expect(libraryRoute("/designs")).toEqual({ kind: "list" });
     expect(libraryRoute("/designs/bb-1.1.3")).toEqual({ kind: "design", id: "bb-1.1.3" });
     expect(libraryRoute(libraryUrl("bb-1.1.3") + "/")).toEqual({ kind: "design", id: "bb-1.1.3" });
+  });
+});
+
+// agni issue 2212: an artifact's upload says what the server left out, as its last round split it.
+describe("leftOutOf", () => {
+  it("keeps the last round's unread files and passes each round on as words", () => {
+    const said: string[] = [];
+    const rounds = leftOutOf((s) => said.push(s));
+    expect(rounds.unread()).toEqual([]);
+    rounds.onRound({ files: 1, bytes: 10, unread: ["README.md", "sub/power.kicad_sch"] });
+    rounds.onRound({ files: 1, bytes: 10, unread: ["README.md"] });
+    expect(rounds.unread()).toEqual(["README.md"]);
+    expect(said).toHaveLength(2);
+    expect(said[1]).toMatch(/^Sending 1 file, .*1 file no reader opens stays behind/);
   });
 });

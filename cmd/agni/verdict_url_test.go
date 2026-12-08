@@ -11,7 +11,10 @@ import (
 	"github.com/panyam/agni/internal/projects"
 )
 
-const urlBaseFlag = "http://localhost:8080"
+// urlBaseFlag is a server address nothing answers on, so a link is built and left unverified as on
+// CI. A local agni serve on :8080, as make serve starts, answered the old base and failed these
+// tests with "serves no mount named" (agni issue 2212).
+const urlBaseFlag = "http://127.0.0.1:1"
 
 // withMount declares a mount for one test.
 //

@@ -69,7 +69,11 @@ async function upload(page: Page, id: string, folder: string): Promise<void> {
   // The form shows what it will send before it sends it (agni issue 2204).
   await expect.poll(() => form.getByTestId("new-picked").textContent()).toMatch(/^\d+ files, [\d.]+ (KB|MB)/);
   await form.locator("button.lb-submit").click();
-  await page.waitForURL(`${server.base}/designs/${id}`, { timeout: 120_000 });
+  // A folder with files no reader opens says so before the page moves on (agni issue 2212).
+  const leftOut = form.getByTestId("new-left-out");
+  await Promise.race([page.waitForURL(`${server.base}/designs/${id}`, { timeout: 120_000 }), leftOut.waitFor({ timeout: 120_000 })]);
+  if (await leftOut.isVisible()) await form.getByTestId("new-open").click();
+  await page.waitForURL(`${server.base}/designs/${id}`, { timeout: 60_000 });
   await page.locator("tr[data-artifact]").nth(1).waitFor({ timeout: 60_000 });
 }
 
@@ -227,6 +231,29 @@ describe("the designs page", () => {
       await shot(page, "viewer.png");
     });
   }, 600_000);
+
+  // agni issue 2212: New from folder says which files it left out before it opens the design, since the
+  // design's page cannot know.
+  it("says what New from folder left out before it opens the design", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "agni-library-new-"));
+    cpSync(older, folder, { recursive: true });
+    writeFileSync(join(folder, "README.md"), `notes for ${folder}\n`);
+    await withPage(browser, async (page) => {
+      await page.goto(`${server.base}/designs/`);
+      await page.getByTestId("new-btn").click();
+      await page.locator('[data-source="upload"]').click();
+      const form = page.getByTestId("new-design");
+      await form.locator('input[name="id"]').fill("bb-left-out");
+      await page.getByTestId("new-files-folder").setInputFiles(folder);
+      await expect.poll(() => form.getByTestId("new-picked").textContent()).toMatch(/^\d+ files/);
+      await form.locator("button.lb-submit").click();
+      await expect.poll(() => form.getByTestId("new-left-out").textContent(), { timeout: 120_000 }).toMatch(/^Left out \d+ files? no reader opens: .*README\.md/);
+      expect(page.url()).toBe(`${server.base}/designs/`);
+      await shot(page, "new-left-out.png");
+      await form.getByTestId("new-open").click();
+      await page.waitForURL(`${server.base}/designs/bb-left-out`, { timeout: 60_000 });
+    });
+  }, 300_000);
 
   // agni issues 2203 and 2204: New makes an empty design, and a folder added on its page sends only
   // the files the design reads. A README and a node_modules stay on the machine.

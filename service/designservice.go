@@ -260,13 +260,20 @@ func (s *DesignService) ListArtifacts(ctx context.Context, req *webapi.ListArtif
 	return resp, nil
 }
 
-// UpdateArtifact replaces an artifact's files, or creates it with allow_missing.
+// UpdateArtifact replaces an artifact's files, or creates it with allow_missing. The upload is held to
+// the import caps, and keeps only the files a reader opens (trimArtifact, agni issue 2212).
 func (s *DesignService) UpdateArtifact(ctx context.Context, req *webapi.UpdateArtifactRequest) (*webapi.Artifact, error) {
 	d, w, err := artifactWrite(req)
 	if err != nil {
 		return nil, err
 	}
 	if err := s.refuseLinked(ctx, StandaloneDesignName(d), []string{w.ID}); err != nil {
+		return nil, err
+	}
+	if err := s.checkImportSize(w.Files); err != nil {
+		return nil, err
+	}
+	if err := s.trimArtifact(ctx, &w); err != nil {
 		return nil, err
 	}
 	out, err := s.catalog.WriteArtifacts(ctx, StandaloneDesignName(d), []ArtifactWrite{w}, s.blobs)
@@ -303,6 +310,19 @@ func (s *DesignService) BatchUpdateArtifacts(ctx context.Context, req *webapi.Ba
 	}
 	if err := s.refuseLinked(ctx, req.GetParent(), slices.Collect(maps.Keys(seen))); err != nil {
 		return nil, err
+	}
+	// The caps hold across the batch, as one upload, and each artifact keeps what its reader opens.
+	var all []*webapi.SnapshotFile
+	for _, w := range writes {
+		all = append(all, w.Files...)
+	}
+	if err := s.checkImportSize(all); err != nil {
+		return nil, err
+	}
+	for i := range writes {
+		if err := s.trimArtifact(ctx, &writes[i]); err != nil {
+			return nil, err
+		}
 	}
 	out, err := s.catalog.WriteArtifacts(ctx, req.GetParent(), writes, s.blobs)
 	if err != nil {
