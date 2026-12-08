@@ -18,7 +18,7 @@ import { uriMount } from "@agni/web-shared/uri.js";
 import { designClient, packClient, projectClient, serverClient, uploadsClient } from "./api.js";
 import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, lastSegment, packUrl, projectUrl, reportState, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
-import { addArtifact, designId, groupBySeries, importFolder, kindChoice, libraryUrl, nextArtifactId, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, SUPPORT_KINDS, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
+import { addArtifact, designId, groupBySeries, importFolder, kindChoice, leftOutOf, libraryUrl, nextArtifactId, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, SUPPORT_KINDS, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact } from "./linkform.js";
 
 // noStore words the answer of a server started without --store or --uploads.
@@ -294,14 +294,15 @@ export interface LibraryClient extends DesignsClient {
   deleteDesign(req: { name: string }): Promise<unknown>;
 }
 
-// createAndUpload makes a design and sends its files. A design it made and could not fill is
-// deleted before the error is passed on, so a failed upload leaves nothing behind.
-export async function createAndUpload(c: LibraryClient, uploads: UploadsClient, d: { id: string; title: string; series: string }, files: Picked, status: (s: string) => void = () => undefined): Promise<void> {
+// createAndUpload makes a design and sends its files, and returns the files the server left out as
+// no reader opens them. A design it made and could not fill is deleted before the error is passed on,
+// so a failed upload leaves nothing behind.
+export async function createAndUpload(c: LibraryClient, uploads: UploadsClient, d: { id: string; title: string; series: string }, files: Picked, status: (s: string) => void = () => undefined): Promise<string[]> {
   status("Creating the design…");
   const made = await c.createDesign({ designId: d.id, design: { title: d.title, series: d.series } });
   try {
     status("Sending files…");
-    await importFolder(c, uploads, made.name, files, status);
+    return (await importFolder(c, uploads, made.name, files, status)).unread;
   } catch (err) {
     await c.deleteDesign({ name: made.name }).catch(() => undefined);
     throw err;
@@ -323,6 +324,9 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
   const [picked, setPicked] = createSignal<Picked | null>(null);
   const [status, setStatus] = createSignal("");
   const [busy, setBusy] = createSignal(false);
+  // leftOut is what the upload left out, said before the page moves on, since the design's page
+  // cannot know it (agni issue 2212).
+  const [leftOut, setLeftOut] = createSignal("");
   const ready = () => DESIGN_ID.test(id()) && (mode() === "empty" || picked() !== null);
   const submit = async () => {
     if (!ready()) return;
@@ -330,8 +334,14 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
     const d = { id: id(), title: title(), series: series() };
     try {
       const files = picked();
-      if (mode() === "upload" && files) await createAndUpload(designClient(), uploadsClient(), d, files, setStatus);
+      let unread: string[] = [];
+      if (mode() === "upload" && files) unread = await createAndUpload(designClient(), uploadsClient(), d, files, setStatus);
       else await designClient().createDesign({ designId: d.id, design: { title: d.title, series: d.series } });
+      if (unread.length > 0) {
+        setStatus("");
+        setLeftOut(unreadWords(unread));
+        return;
+      }
       props.onDone(id());
     } catch (err) {
       setStatus(explain(err));
@@ -368,9 +378,21 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
           )}
         </Show>
       </Show>
-      <button type="submit" class="lb-submit" disabled={busy() || !ready()}>
-        {mode() === "empty" ? "Create" : "Create and upload"}
-      </button>
+      <Show
+        when={leftOut()}
+        fallback={
+          <button type="submit" class="lb-submit" disabled={busy() || !ready()}>
+            {mode() === "empty" ? "Create" : "Create and upload"}
+          </button>
+        }
+      >
+        <p class="lb-note" data-testid="new-left-out">
+          {leftOut()}
+        </p>
+        <button type="button" class="lb-submit" data-testid="new-open" onClick={() => props.onDone(id())}>
+          Open the design
+        </button>
+      </Show>
       <p class="lb-status" data-testid="new-status">
         {status()}
       </p>
@@ -1051,7 +1073,14 @@ function DesignPage(props: { id: string }) {
                         <FilePicker
                           label="Replace with"
                           testid={`replace-${short}`}
-                          onPick={(files) => act(`Replacing ${short}…`, () => replaceArtifact(designClient(), uploadsClient(), a.name, files))}
+                          onPick={(files) =>
+                            act(`Replacing ${short}…`, async () => {
+                              setLeftOut("");
+                              const rounds = leftOutOf(setStatus);
+                              await replaceArtifact(designClient(), uploadsClient(), a.name, files, rounds.onRound);
+                              setLeftOut(unreadWords(rounds.unread()));
+                            })
+                          }
                         />
                       </Show>
                       <button type="button" class="lb-delete" onClick={() => act(`Deleting ${short}…`, () => designClient().deleteArtifact({ name: a.name }))}>
@@ -1082,7 +1111,14 @@ function DesignPage(props: { id: string }) {
                   <Slot
                     kind={kind}
                     held={slotArtifact(kind, artifacts())}
-                    onPick={(files) => act(`Sending the ${kind}…`, () => addArtifact(designClient(), uploadsClient(), name, slotId(kind, artifacts()), kind, files))}
+                    onPick={(files) =>
+                      act(`Sending the ${kind}…`, async () => {
+                        setLeftOut("");
+                        const rounds = leftOutOf(setStatus);
+                        await addArtifact(designClient(), uploadsClient(), name, slotId(kind, artifacts()), kind, files, rounds.onRound);
+                        setLeftOut(unreadWords(rounds.unread()));
+                      })
+                    }
                   />
                 )}
               </For>

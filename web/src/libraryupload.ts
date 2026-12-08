@@ -249,10 +249,12 @@ export function nextArtifactId(kind: ArtifactKind, taken: string[]): string {
 // addArtifact sends picked files to a design as artifact id, which the server checks holds kind. An
 // artifact of that id is replaced whole. It never groups them, so a board picked alone is a board
 // (agni issue 2205).
-export async function addArtifact(designs: DesignsClient, uploads: UploadsClient, design: string, id: string, kind: ArtifactKind, files: Picked): Promise<Artifact> {
+// The server keeps only the files a reader opens (agni issue 2212), and onRound hears each round with
+// the files it left out.
+export async function addArtifact(designs: DesignsClient, uploads: UploadsClient, design: string, id: string, kind: ArtifactKind, files: Picked, onRound: (r: Round) => void = () => undefined): Promise<Artifact> {
   const m = await manifestOf(stripCommonFolder(files));
   if (m.files.length === 0) throw new Error("nothing to send: every file picked is hidden");
-  return withUploads(uploads, m, () => designs.updateArtifact({ artifact: { name: `${design}/artifacts/${id}`, files: m.files }, allowMissing: true, expectType: kindChoice(kind).type }));
+  return withUploads(uploads, m, () => designs.updateArtifact({ artifact: { name: `${design}/artifacts/${id}`, files: m.files }, allowMissing: true, expectType: kindChoice(kind).type }), onRound);
 }
 
 // unreadWords says which files an import left out because no reader opens them, naming the first
@@ -264,11 +266,25 @@ export function unreadWords(unread: string[]): string {
   return `Left out ${unread.length} ${unread.length === 1 ? "file" : "files"} no reader opens: ${shown}${more}.`;
 }
 
-// replaceArtifact replaces one artifact's files whole with picked files.
-export async function replaceArtifact(designs: DesignsClient, uploads: UploadsClient, artifact: string, files: Picked): Promise<Artifact> {
+// replaceArtifact replaces one artifact's files whole with picked files. The server keeps only the
+// files a reader opens (agni issue 2212), and onRound hears each round with the files it left out.
+export async function replaceArtifact(designs: DesignsClient, uploads: UploadsClient, artifact: string, files: Picked, onRound: (r: Round) => void = () => undefined): Promise<Artifact> {
   const m = await manifestOf(stripCommonFolder(files));
   if (m.files.length === 0) throw new Error("nothing to send: every file picked is hidden");
-  return withUploads(uploads, m, () => designs.updateArtifact({ artifact: { name: artifact, files: m.files }, allowMissing: true }));
+  return withUploads(uploads, m, () => designs.updateArtifact({ artifact: { name: artifact, files: m.files }, allowMissing: true }), onRound);
+}
+
+// leftOutOf collects what an upload's rounds left out, for unreadWords once it is done. The last
+// round's split is the server's final one, since a child sheet is unread until its root sheet is held.
+export function leftOutOf(status: (s: string) => void = () => undefined): { onRound: (r: Round) => void; unread: () => string[] } {
+  let unread: string[] = [];
+  return {
+    onRound: (r) => {
+      unread = r.unread;
+      status(roundWords(r));
+    },
+    unread: () => unread,
+  };
 }
 
 // SeriesGroup is the designs of one series, or the designs in none under series "".

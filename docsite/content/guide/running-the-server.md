@@ -326,7 +326,9 @@ The viewer's designs page, `/designs/`, does the same from a browser (agni issue
 every design the server holds, by series with each series' latest marked. Its **New** button opens a
 dialog with three choices (agni issues 2186, 2203). "Empty design" asks for an id, a title and a
 series, and makes a design with no artifacts. "New from folder" makes a design from a dropped
-folder, and "Import from GitHub" copies one commit of a repo. A design's page, `/designs/<id>`, lists
+folder. When it leaves out files no reader opens, it names them and waits for **Open the design**,
+since the design's page cannot know (agni issue 2212). "Import from GitHub" copies one commit of a
+repo. A design's page, `/designs/<id>`, lists
 its artifacts and replaces or deletes one. Its **Add artifact** block adds one more, uploaded or
 linked from a mount, and each artifact records where it came from. The folder browser is at
 `/mounts/`, and an older `/designs/<mount>/<path>/view` link redirects there.

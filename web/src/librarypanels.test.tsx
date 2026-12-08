@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { DesignSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
-import { ArtifactSchema, ArtifactType, DesignRevisionSchema, ReportSchema } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
+import { ArtifactSchema, ArtifactType, DesignRevisionSchema, ImportDesignFilesResponseSchema, ReportSchema } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { FileKind, MountKind, MountSchema } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { artifactUri } from "@agni/web-shared/uri.js";
 import { artifactFor } from "./linkform.jsx";
@@ -552,5 +552,16 @@ describe("createAndUpload", () => {
     };
     await expect(createAndUpload(c, { uploadBlobs: async () => undefined }, { id: "two", title: "", series: "" }, { "a.edn": new Uint8Array([1]) })).rejects.toThrow("2 designs");
     expect(deleted).toEqual(["designs/two"]);
+  });
+
+  // agni issue 2212: New from folder says what it left out before it moves to the design's page.
+  it("returns the files the import left out", async () => {
+    const c = {
+      createDesign: async ({ designId }: { designId: string }) => create(DesignSchema, { name: `designs/${designId}` }),
+      deleteDesign: async () => undefined,
+      importDesignFiles: async () => create(ImportDesignFilesResponseSchema, { unread: ["README.md"] }),
+      updateArtifact: async () => ({}) as never,
+    };
+    expect(await createAndUpload(c, { uploadBlobs: async () => undefined }, { id: "bb", title: "", series: "" }, { "bb.kicad_sch": new Uint8Array([1]) })).toEqual(["README.md"]);
   });
 });
