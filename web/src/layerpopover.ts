@@ -7,6 +7,7 @@
 import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { boardLayerListIsland, type LayerNav } from "./boardlayerlist.js";
 import { filterRows, presetHidden, singleHidden, soloHidden, stepRow, toggled, type EveryLayerSetting } from "./boardlayers.js";
+import type { LayerColours } from "./layercolours.js";
 
 // LayerHost is the board a popup lists: the canvas's or a board view's.
 export interface LayerHost {
@@ -16,6 +17,7 @@ export interface LayerHost {
   stack?(): BoardStackView | undefined;
   stats?(): Record<string, PayloadStats> | undefined;
   everyLayer?: EveryLayerSetting;
+  colours?: LayerColours;
 }
 
 export class LayerPopover {
@@ -54,6 +56,7 @@ export class LayerPopover {
         onSolo: (name) => this.choose(soloHidden(this.host.rows(), name)),
         onPreset: (preset) => this.choose(presetHidden(this.host.rows(), preset)),
         everyLayer: host.everyLayer,
+        colours: host.colours,
       },
       (text) => this.setFilter(text),
     );

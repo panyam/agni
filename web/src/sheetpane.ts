@@ -16,6 +16,7 @@ import { chooseSheet, LINKS, type Link } from "./sheetfollow.js";
 import { UPRIGHT, flip, flipped, fromBelow, rotateBy, type Orientation } from "./orient.js";
 import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { carrySide, openHidden, sideRows, type EveryLayerSetting } from "./boardlayers.js";
+import type { LayerColours } from "./layercolours.js";
 import { everyChunk, shownChunks } from "./boardchunks.js";
 import { LayerPopover } from "./layerpopover.js";
 import type { BoardFollow } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
@@ -178,6 +179,8 @@ export interface SheetPaneDeps {
   boardMore?: (hidden: ReadonlySet<string>) => Promise<{ packed: PackedSheet; chunks: string[] }>;
   // everyLayer opens a board with every layer rather than the side in view (agni issue 2185).
   everyLayer?: EveryLayerSetting;
+  // layerColours is the reader's own layer colours, which every board view draws in (agni issue 2179).
+  layerColours?: LayerColours;
   // overlay returns the highlight overlay for specs on a sheet, framed like render's document.
   overlay: (sheetId: string, specs: HighlightSpec[]) => Promise<string>;
   // drawnOn lists the sheets that draw a selection, the board included when board is set. With
@@ -292,6 +295,7 @@ export class SheetPane {
   // M turns the board measuring tool on and off, and N the net names on the copper (agni issues 133,
   // 2029). Both act on the board under the pointer, so the view has no buttons for them.
   private stopNetNames: (() => void) | null = null;
+  private stopColours: (() => void) | null = null;
   private netNames: NetNamesSetting | null = null;
   private readonly stackBar: HTMLElement;
   private readonly explodeInput: HTMLInputElement;
@@ -373,6 +377,7 @@ export class SheetPane {
         stack: () => this.layerStack,
         stats: () => this.layerStats,
         everyLayer: deps.everyLayer,
+        colours: deps.layerColours,
       },
       doc,
     );
@@ -532,6 +537,11 @@ export class SheetPane {
       markView: id,
       readout: null,
     });
+    const colours = deps.layerColours;
+    if (colours) {
+      this.surface.setLayerColours(colours.all);
+      this.stopColours = colours.subscribe(() => this.surface.setLayerColours(colours.all));
+    }
     this.surface.onPick = (sel) => this.deps.onPick(this, sel);
     this.surface.onPickEmpty = () => this.deps.onPickEmpty(this);
     this.surface.measure.onChange = (on) => {
@@ -1138,6 +1148,7 @@ export class SheetPane {
 
   dispose(): void {
     this.stopNetNames?.();
+    this.stopColours?.();
     this.surface.svg.dispose();
     this.layerPop.dispose();
     this.gl?.dispose();

@@ -23,6 +23,7 @@ import type { SheetsView } from "./sheets.js";
 import type { ControlsView } from "./controls.js";
 import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { type BoardSide, type EveryLayerSetting, type LayerPreset, type LayerStore, openHidden, presetHidden, sideRows, soloHidden, toggled } from "./boardlayers.js";
+import type { LayerColours } from "./layercolours.js";
 import { OTHER_CHUNK, boardOrigin, everyChunk, mergeBoardChunks, shownChunks, type Origin } from "./boardchunks.js";
 import { joinStack } from "./boardstack.js";
 import { featureSet, type FeatureSet } from "./measurefeatures.js";
@@ -835,6 +836,8 @@ export class ViewerPresenter {
   // everyLayer opens a board with every layer rather than the side in view (agni issue 2185). The
   // composition root sets it, and a presenter without one opens the side in view.
   everyLayer: EveryLayerSetting | null = null;
+  // layerColours is the reader's own layer colours (agni issue 2179), for the layer popup's swatches.
+  layerColours: LayerColours | null = null;
   // openedBySide says the board opened with the side in view because the reader had chosen no layers,
   // so the other side's outer copper is fetched once the first frame is up.
   private openedBySide = false;
@@ -1033,6 +1036,7 @@ export class ViewerPresenter {
       stack: () => this.boardStack,
       stats: () => this.boardChunks?.stats,
       everyLayer: this.everyLayer ?? undefined,
+      colours: this.layerColours ?? undefined,
     };
   }
 

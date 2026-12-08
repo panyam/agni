@@ -69,6 +69,7 @@ import { pickBoard } from "./boardpicker.js";
 import { overlayPath, showDeclared } from "./declareboard.js";
 import { FileKind } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { EveryLayerSetting, everyLayerForced, layerHiding, storageLayers } from "./boardlayers.js";
+import { LayerColours } from "./layercolours.js";
 import { LocateReason } from "./query.js";
 import { delayedBusy } from "./busy.js";
 import { expectationCaptionStrip } from "./expectcaption.js";
@@ -211,6 +212,8 @@ class AppRoot extends BaseComponent {
     // everyLayer says boards open with every layer rather than the side in view (agni issue 2185):
     // the reader's choice, the page's ?layers=all, or a server started with every layer on.
     const everyLayer = new EveryLayerSetting(storage() ?? null, everyLayerForced(location.search, document.querySelector<HTMLElement>(".app")?.dataset.boardLayers));
+    // layerColours is the reader's own layer colours, one for every board on the page (agni issue 2179).
+    const layerColours = new LayerColours(storage() ?? null);
     // The canvas draws through a SheetSurface, as every sheet view does (agni issue 1368). Its WebGL
     // drawing is the lifecycle's CanvasComponent on #view, and its SVG drawing the #svg-view host over it.
     const surface = new SheetSurface({
@@ -221,6 +224,8 @@ class AppRoot extends BaseComponent {
       markView: CANVAS_VIEW,
       readout: readoutEl,
     });
+    surface.setLayerColours(layerColours.all);
+    layerColours.subscribe(() => surface.setLayerColours(layerColours.all));
     // RenderView reveals whichever renderer drew the sheet. The SVG host overlays the canvas, so
     // showWebgl leaves it hidden and showSvg fills and shows it.
     const renderView: RenderView = {
@@ -710,6 +715,7 @@ class AppRoot extends BaseComponent {
         onSolo: (name) => presenter.soloBoardLayer(name),
         onPreset: (preset) => presenter.presetBoardLayers(preset),
         everyLayer,
+        colours: layerColours,
       },
       // A stored design shows its own netlist, schematic and board as slots in place of the board
       // strip, once the server says it keeps files (agni issue 2219).
@@ -1130,6 +1136,7 @@ class AppRoot extends BaseComponent {
           return { packed: b.packed, chunks: b.chunks };
         },
         everyLayer,
+        layerColours,
         // A view opens in the canvas's renderer. The native tool's pages carry no picks, so a view
         // opened beside a native canvas draws in SVG.
         renderer: () => (presenter.renderMode() === "webgl" ? "webgl" : "svg"),
@@ -1453,6 +1460,7 @@ class AppRoot extends BaseComponent {
     // A design's hidden board layers are kept in this browser (agni 1351), as a board view's turn is.
     presenter.layerStore = storageLayers(() => window.localStorage);
     presenter.everyLayer = everyLayer;
+    presenter.layerColours = layerColours;
     presenter.warmAhead = pageEngine() !== "wasm";
     this.presenter = presenter;
 

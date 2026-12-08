@@ -2,6 +2,7 @@ import { For, Show, createSignal, onCleanup } from "solid-js";
 import { SolidIsland, signalView } from "@panyam/tsappkit-solid";
 import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { filterRows, type EveryLayerSetting, type LayerPreset } from "./boardlayers.js";
+import { recolourable, type LayerColours } from "./layercolours.js";
 
 // LayerControl is what a board layer list asks of its owner (agni 1351). A click on a row toggles
 // it, a double-click shows it alone, and a preset button replaces the whole hidden set.
@@ -11,6 +12,9 @@ export interface LayerControl {
   onPreset: (preset: LayerPreset) => void;
   // everyLayer, when given, adds the checkbox that opens boards with every layer (agni issue 2185).
   everyLayer?: EveryLayerSetting;
+  // colours, when given, makes each row's swatch a colour picker over the reader's own colours (agni
+  // issue 2179).
+  colours?: LayerColours;
 }
 
 const PRESETS: { preset: LayerPreset; label: string; title: string }[] = [
@@ -38,6 +42,11 @@ export function BoardLayerList(props: {
   onFilter?: (text: string) => void;
 }) {
   const shown = () => filterRows(props.rows(), props.nav?.()?.filter ?? "");
+  // changed moves when the reader's colours do, so each swatch shows the colour its layer draws in.
+  const [changed, setChanged] = createSignal(0);
+  const colours = props.layers.colours;
+  if (colours) onCleanup(colours.subscribe(() => setChanged((n) => n + 1)));
+  const own = (r: BoardLayerRow): string | undefined => (changed(), colours?.get(r.name));
   return (
     <div class="board-layers" style={props.indent ? { "padding-left": `${props.indent}px` } : undefined}>
       <Show when={props.nav?.()}>
@@ -83,8 +92,11 @@ export function BoardLayerList(props: {
                 onClick={(e) => (e.detail >= 2 ? props.layers.onSolo(r.name) : props.layers.onToggle(r.name))}
               >
                 <input type="checkbox" checked={!props.hidden().has(r.name)} aria-label={r.name} />
-                <span class="board-layer-swatch" style={{ background: r.color }} />
+                <Show when={colours && recolourable(r) ? colours : undefined} fallback={<span class="board-layer-swatch" style={{ background: r.color }} />}>
+                  {(c) => <LayerSwatch row={r} own={own(r)} colours={c()} />}
+                </Show>
                 <span class="board-layer-name">{r.name}</span>
+                <Show when={colours && own(r) ? colours : undefined}>{(c) => <ColourReset row={r} colours={c()} />}</Show>
                 <Show when={r.thickness}>
                   <span class="board-layer-thickness" data-thickness={r.thickness}>
                     {r.thickness}
@@ -110,6 +122,44 @@ export function BoardLayerList(props: {
         <BoardStackTable stack={props.stack!()!} />
       </Show>
     </div>
+  );
+}
+
+// LayerSwatch is a row's colour as a picker (agni issue 2179). A click on it stops there, so it never
+// toggles the row.
+function LayerSwatch(props: { row: BoardLayerRow; own: string | undefined; colours: LayerColours }) {
+  return (
+    <input
+      type="color"
+      class="board-layer-swatch board-layer-colour"
+      data-layer-colour={props.row.name}
+      data-own={props.own ? "" : undefined}
+      value={props.own ?? props.row.color}
+      title={`${props.row.name}'s colour`}
+      aria-label={`${props.row.name} colour`}
+      onClick={(e) => e.stopPropagation()}
+      onInput={(e) => props.colours.set(props.row.name, e.currentTarget.value)}
+    />
+  );
+}
+
+// ColourReset puts a row the reader recoloured back in the server's colour. It follows the row's
+// name, so the names stay in line.
+function ColourReset(props: { row: BoardLayerRow; colours: LayerColours }) {
+  return (
+    <button
+      type="button"
+      class="board-layer-colour-reset"
+      data-action="reset-colour"
+      title={`back to ${props.row.name}'s own colour`}
+      aria-label={`reset ${props.row.name} colour`}
+      onClick={(e) => {
+        e.stopPropagation();
+        props.colours.reset(props.row.name);
+      }}
+    >
+      ↺
+    </button>
   );
 }
 
