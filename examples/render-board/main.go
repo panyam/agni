@@ -165,6 +165,35 @@ func main() {
 		return nil
 	})
 
+	demo.Bind("footprint-size").Run(func(ctx demokit.StepContext) *demokit.StepResult {
+		const path = "../common/boards/model-heights/model-heights.kicad_pcb"
+		l := &formats.Loader{ModelVars: map[string]string{"DEMOLIB": "../common/boards/model-heights/demolib"}}
+		b, err := l.BoardGeometry(path)
+		if err != nil {
+			return demokit.Errf("read %s: %v", path, err)
+		}
+		m := check.NewModel(&ir.Design{}, check.WithBoard(b))
+		for _, p := range b.GetPlacements() {
+			ref := p.GetRefDes()
+			size, err := (query.Naive{}).Eval(context.Background(), query.MustParse(`component.footprint_size("`+ref+`", ?l, ?w) => ?l, ?w`), query.NewBase(m))
+			if err != nil {
+				return demokit.Errf("ask: %v", err)
+			}
+			tall, err := (query.Naive{}).Eval(context.Background(), query.MustParse(`component.footprint_size("`+ref+`", ?l, ?w, ?h) => ?h`), query.NewBase(m))
+			if err != nil {
+				return demokit.Errf("ask: %v", err)
+			}
+			height := "no height"
+			if len(tall) > 0 {
+				height = tall[0].Bind["h"].S + " tall"
+			}
+			for _, r := range size {
+				fmt.Printf("%-3s %s x %s over its pads, %s\n", ref, r.Bind["l"].S, r.Bind["w"].S, height)
+			}
+		}
+		return nil
+	})
+
 	demo.Bind("model-meshes").Run(func(ctx demokit.StepContext) *demokit.StepResult {
 		const path = "../common/boards/model-heights/model-heights.kicad_pcb"
 		l := &formats.Loader{ModelVars: map[string]string{"DEMOLIB": "../common/boards/model-heights/demolib"}}

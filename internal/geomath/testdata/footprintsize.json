@@ -1,0 +1,330 @@
+{
+  "comment": "Footprint sizes along a part's own axes, in mm, longer side first. Features are BoardFeature in protojson, in nanometres (unitsPerMm 1000000), for one part placed at rotationDeg on side. internal/geomath/footprint_test.go reads this file. component.footprint_size and GetBoardFeatures' parts both measure with geomath.FootprintExtent (agni issue 2173).",
+  "unitsPerMm": 1000000,
+  "cases": [
+    {
+      "name": "an 0402 resistor placed square",
+      "rotationDeg": 0,
+      "side": "front",
+      "features": [
+        {
+          "kind": "KIND_PAD",
+          "layer": "F.Cu",
+          "refDes": "R1",
+          "pin": "1",
+          "ax": 9490000,
+          "ay": 20000000,
+          "sizeX": 540000,
+          "sizeY": 640000,
+          "shape": "roundrect",
+          "rotationDeg": 0,
+          "cornerRadius": 135000
+        },
+        {
+          "kind": "KIND_PAD",
+          "layer": "F.Cu",
+          "refDes": "R1",
+          "pin": "2",
+          "ax": 10510000,
+          "ay": 20000000,
+          "sizeX": 540000,
+          "sizeY": 640000,
+          "shape": "roundrect",
+          "rotationDeg": 0,
+          "cornerRadius": 135000
+        },
+        {
+          "kind": "KIND_COURTYARD",
+          "layer": "F.CrtYd",
+          "refDes": "R1",
+          "paths": [
+            {
+              "points": [
+                {
+                  "x": 9070000,
+                  "y": 19530000
+                },
+                {
+                  "x": 10930000,
+                  "y": 19530000
+                },
+                {
+                  "x": 10930000,
+                  "y": 20470000
+                },
+                {
+                  "x": 9070000,
+                  "y": 20470000
+                },
+                {
+                  "x": 9070000,
+                  "y": 19530000
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pads": [
+        1.56,
+        0.64
+      ],
+      "courtyard": [
+        1.86,
+        0.94
+      ]
+    },
+    {
+      "name": "the same 0402 turned 45 degrees",
+      "rotationDeg": 45,
+      "side": "front",
+      "features": [
+        {
+          "kind": "KIND_PAD",
+          "layer": "F.Cu",
+          "refDes": "R1",
+          "pin": "1",
+          "ax": 9639376,
+          "ay": 19639376,
+          "sizeX": 540000,
+          "sizeY": 640000,
+          "shape": "roundrect",
+          "rotationDeg": 45,
+          "cornerRadius": 135000
+        },
+        {
+          "kind": "KIND_PAD",
+          "layer": "F.Cu",
+          "refDes": "R1",
+          "pin": "2",
+          "ax": 10360624,
+          "ay": 20360624,
+          "sizeX": 540000,
+          "sizeY": 640000,
+          "shape": "roundrect",
+          "rotationDeg": 45,
+          "cornerRadius": 135000
+        },
+        {
+          "kind": "KIND_COURTYARD",
+          "layer": "F.CrtYd",
+          "refDes": "R1",
+          "paths": [
+            {
+              "points": [
+                {
+                  "x": 9674731,
+                  "y": 19010051
+                },
+                {
+                  "x": 10989949,
+                  "y": 20325269
+                },
+                {
+                  "x": 10325269,
+                  "y": 20989949
+                },
+                {
+                  "x": 9010051,
+                  "y": 19674731
+                },
+                {
+                  "x": 9674731,
+                  "y": 19010051
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pads": [
+        1.56,
+        0.64
+      ],
+      "courtyard": [
+        1.86,
+        0.94
+      ]
+    },
+    {
+      "name": "the same 0402 on the back, turned 90 degrees",
+      "rotationDeg": 90,
+      "side": "back",
+      "features": [
+        {
+          "kind": "KIND_PAD",
+          "layer": "B.Cu",
+          "refDes": "R1",
+          "pin": "1",
+          "ax": 10000000,
+          "ay": 19490000,
+          "sizeX": 540000,
+          "sizeY": 640000,
+          "shape": "roundrect",
+          "rotationDeg": 90,
+          "cornerRadius": 135000
+        },
+        {
+          "kind": "KIND_PAD",
+          "layer": "B.Cu",
+          "refDes": "R1",
+          "pin": "2",
+          "ax": 10000000,
+          "ay": 20510000,
+          "sizeX": 540000,
+          "sizeY": 640000,
+          "shape": "roundrect",
+          "rotationDeg": 90,
+          "cornerRadius": 135000
+        },
+        {
+          "kind": "KIND_COURTYARD",
+          "layer": "B.CrtYd",
+          "refDes": "R1",
+          "paths": [
+            {
+              "points": [
+                {
+                  "x": 9530000,
+                  "y": 19070000
+                },
+                {
+                  "x": 9530000,
+                  "y": 20930000
+                },
+                {
+                  "x": 10470000,
+                  "y": 20930000
+                },
+                {
+                  "x": 10470000,
+                  "y": 19070000
+                },
+                {
+                  "x": 9530000,
+                  "y": 19070000
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pads": [
+        1.56,
+        0.64
+      ],
+      "courtyard": [
+        1.86,
+        0.94
+      ]
+    },
+    {
+      "name": "the same 0402 on the back, turned 30 degrees",
+      "rotationDeg": 30,
+      "side": "back",
+      "features": [
+        {
+          "kind": "KIND_PAD",
+          "layer": "B.Cu",
+          "refDes": "R1",
+          "pin": "1",
+          "ax": 10441673,
+          "ay": 19745000,
+          "sizeX": 540000,
+          "sizeY": 640000,
+          "shape": "roundrect",
+          "rotationDeg": 150,
+          "cornerRadius": 135000
+        },
+        {
+          "kind": "KIND_PAD",
+          "layer": "B.Cu",
+          "refDes": "R1",
+          "pin": "2",
+          "ax": 9558327,
+          "ay": 20255000,
+          "sizeX": 540000,
+          "sizeY": 640000,
+          "shape": "roundrect",
+          "rotationDeg": 150,
+          "cornerRadius": 135000
+        },
+        {
+          "kind": "KIND_COURTYARD",
+          "layer": "B.CrtYd",
+          "refDes": "R1",
+          "paths": [
+            {
+              "points": [
+                {
+                  "x": 10570404,
+                  "y": 19127968
+                },
+                {
+                  "x": 8959596,
+                  "y": 20057968
+                },
+                {
+                  "x": 9429596,
+                  "y": 20872032
+                },
+                {
+                  "x": 11040404,
+                  "y": 19942032
+                },
+                {
+                  "x": 10570404,
+                  "y": 19127968
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "pads": [
+        1.56,
+        0.64
+      ],
+      "courtyard": [
+        1.86,
+        0.94
+      ]
+    },
+    {
+      "name": "a two-pin header turned 30 degrees, with no courtyard",
+      "rotationDeg": 30,
+      "side": "front",
+      "features": [
+        {
+          "kind": "KIND_PAD",
+          "layer": "F.Cu",
+          "refDes": "J1",
+          "pin": "1",
+          "ax": 5000000,
+          "ay": 5000000,
+          "sizeX": 1700000,
+          "sizeY": 1700000,
+          "shape": "rect",
+          "rotationDeg": 30
+        },
+        {
+          "kind": "KIND_PAD",
+          "layer": "F.Cu",
+          "refDes": "J1",
+          "pin": "2",
+          "ax": 6270000,
+          "ay": 2800295,
+          "sizeX": 1700000,
+          "sizeY": 1700000,
+          "shape": "circle",
+          "rotationDeg": 30
+        }
+      ],
+      "pads": [
+        4.24,
+        1.7
+      ],
+      "courtyard": null
+    }
+  ]
+}

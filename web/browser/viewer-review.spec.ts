@@ -256,15 +256,24 @@ describe("the viewer improvements exercise", () => {
         return "the schematic on the canvas and the board in a view beside it";
       });
 
-      // #2173: Properties gives a part's footprint extent and its side.
-      await step("part size", "jetson-cut", { waitsOn: ["#2173"], needs: ["board beside schematic"] }, async () => {
+      // #2173: Properties gives a part's footprint, its size along its own axes, and its side. R119 is
+      // an 0402 turned 180 degrees, with 0.59 by 0.64 mm pads 0.96 mm apart and a 1.85 by 0.94 mm
+      // courtyard.
+      await step("part size", "jetson-cut", { needs: ["board beside schematic"] }, async () => {
         await select(page, "R119");
+        // The size arrives with the board's parts, after the part shows.
+        await page
+          .locator('[data-component="properties"]')
+          .first()
+          .getByText(/over pads/)
+          .waitFor({ timeout: 30_000 })
+          .catch(() => {});
         const text = await propertiesText(page);
-        if (!/footprint/i.test(text)) throw new Error(`Properties for ${await page.locator(TITLE).textContent()} names no footprint`);
-        const size = /\d+(\.\d+)?\s*[×x]\s*\d+(\.\d+)?\s*(mm|mil)/.exec(text);
-        if (!size) throw new Error("Properties gives no footprint size");
-        if (!/\b(top|bottom)\b/i.test(text)) throw new Error("Properties gives no side");
-        return `R119's footprint is ${size[0]}`;
+        if (!/R_0402_1005Metric · 0402 \(1005 metric\)/.test(text)) throw new Error(`Properties for ${await page.locator(TITLE).textContent()} names no 0402 footprint`);
+        const size = /1\.550 × 0\.640 mm over pads · courtyard 1\.850 × 0\.940 mm/.exec(text);
+        if (!size) throw new Error(`Properties gives no 1.550 × 0.640 mm footprint for R119: ${text.replace(/\s+/g, " ").slice(0, 300)}`);
+        if (!/\btop\b/i.test(text)) throw new Error("Properties gives no top side for R119");
+        return `R119's footprint is ${size[0]}, on the top`;
       });
 
       // #2177: two selected parts read their centre and edge distances.

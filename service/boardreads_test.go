@@ -142,3 +142,71 @@ func TestTheBoardsReadOnlyRequestsCopyNoBoard(t *testing.T) {
 		}
 	}
 }
+
+// GetBoardFeatures sends each part's side, rotation and height only when asked, so the measuring
+// tool's answer stays as it was (agni issue 2173).
+func TestBoardFeaturesSendPartsWhenAsked(t *testing.T) {
+	b, err := (&formats.Loader{}).BoardGeometry("../examples/cross-probe-project/boards/jetson-cut/jetson-cut.kicad_pcb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.GetPlacements()[0].Height = proto.Int64(int64(1.2 * 1e6 / float64(b.GetUnitNm())))
+	host := keptBoardHost{
+		fake: fakeLoader{
+			design: &ir.Design{Components: []*ir.Component{{RefDes: b.GetPlacements()[0].GetRefDes()}}},
+			geom:   &geom.SchematicGeometry{Sheets: []*geom.SheetGeometry{{Id: "graph"}}},
+		},
+		files: fstest.MapFS{"b": {Data: []byte("b"), ModTime: time.Unix(1, 0)}},
+		board: b,
+	}
+	svc := NewDesignViewService(NewCachingLoader(host, NewDesignCache(100)), noNative{}, render.DefaultStyle, nil)
+	snap := schematicWithBoard(t, svc)
+	ctx := context.Background()
+	cat, err := svc.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap})
+	if err != nil {
+		t.Fatal(err)
+	}
+	plain, err := svc.GetBoardFeatures(ctx, &webapi.GetBoardFeaturesRequest{GeometryKey: cat.GetGeometryKey(), Layers: []string{"F.Cu"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(plain.GetParts()) != 0 {
+		t.Errorf("an answer that did not ask for parts holds %d, want none", len(plain.GetParts()))
+	}
+	resp, err := svc.GetBoardFeatures(ctx, &webapi.GetBoardFeaturesRequest{GeometryKey: cat.GetGeometryKey(), Layers: []string{"F.Cu"}, Parts: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(resp.GetParts()) != len(b.GetPlacements()) || len(resp.GetParts()) < 10 {
+		t.Fatalf("parts = %d, want one per placement (%d)", len(resp.GetParts()), len(b.GetPlacements()))
+	}
+	backs := 0
+	byRef := map[string]*webapi.BoardFeaturePart{}
+	for i, p := range resp.GetParts() {
+		pl := b.GetPlacements()[i]
+		want := "front"
+		if pl.GetMirror() {
+			want, backs = "back", backs+1
+		}
+		if p.GetRefDes() != pl.GetRefDes() || p.GetSide() != want {
+			t.Errorf("part %d = %s on the %s, want %s on the %s", i, p.GetRefDes(), p.GetSide(), pl.GetRefDes(), want)
+		}
+		if (p.HeightMm != nil) != (pl.Height != nil) {
+			t.Errorf("%s: height given %v, want %v", p.GetRefDes(), p.HeightMm != nil, pl.Height != nil)
+		}
+		byRef[p.GetRefDes()] = p
+	}
+	if backs == 0 {
+		t.Error("no part sits on the back, so the side was not checked")
+	}
+	if h := resp.GetParts()[0].GetHeightMm(); h < 1.199 || h > 1.201 {
+		t.Errorf("%s's height = %v mm, want 1.2", resp.GetParts()[0].GetRefDes(), h)
+	}
+	// R119 is an 0402 turned 180 degrees: pads 0.59 by 0.64 mm at 0.48 mm either side of its origin,
+	// and a 1.85 by 0.94 mm courtyard.
+	r := byRef["R119"]
+	near := func(a, b float64) bool { return a > b-1e-6 && a < b+1e-6 }
+	if r == nil || !near(r.GetLengthMm(), 1.55) || !near(r.GetWidthMm(), 0.64) || !near(r.GetCourtyardLengthMm(), 1.85) || !near(r.GetCourtyardWidthMm(), 0.94) {
+		t.Errorf("R119 = %v, want 1.55 x 0.64 mm over its pads and a 1.85 x 0.94 mm courtyard", r)
+	}
+}

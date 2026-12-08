@@ -24,6 +24,7 @@ import type { PropertiesView } from "./propertiespanel.js";
 import { type Selection, sameSelection } from "./selection.js";
 import type { FeatureSet } from "./measurefeatures.js";
 import { type PartGap, partGaps } from "./partdistance.js";
+import type { BoardPart, FootprintState } from "./footprint.js";
 import type { SubjectRef } from "./router.js";
 import { artifactUri } from "@agni/web-shared/uri.js";
 
@@ -56,6 +57,10 @@ export interface PropertiesSources {
   // parts can say how far apart they sit (agni issue 2177). It answers null for a design with no
   // board. Absent, the panel gives no distances.
   boardFeatures?: () => Promise<FeatureSet | null>;
+  // boardParts asks for each placed part's footprint size, side and height, so a selected part can say
+  // how big it is (agni issue 2173). It answers null until the page has opened the board. Absent, the
+  // panel gives no sizes.
+  boardParts?: () => Promise<BoardPart[] | null>;
 }
 
 // subjectOf returns the subject to ask a selection's checks about. It returns null for a bus, since
@@ -127,6 +132,10 @@ export class PropertiesPresenter {
   private apart: { sel: Selection; gaps: PartGap[] | null } | null = null;
   // features is the open design's board features, asked once per design.
   private features: Promise<FeatureSet | null> | null = null;
+  // parts is the open design's placed parts by ref, asked once per design after the board opens.
+  private parts: Promise<Map<string, BoardPart> | null> | null = null;
+  // footprint is how big the selected part is, for the part it was measured for.
+  private footprint: { sel: Selection; state: FootprintState } | null = null;
 
   constructor(
     private readonly view: PropertiesView,
@@ -148,6 +157,8 @@ export class PropertiesPresenter {
       this.checked = null;
       this.apart = null;
       this.features = null;
+      this.parts = null;
+      this.footprint = null;
       this.inventory = null;
       this.src.onInventory?.(null);
       this.designName = "";
@@ -157,6 +168,8 @@ export class PropertiesPresenter {
       this.focus = { level: "sheet", sheetId: s.activeId };
     }
     this.push();
+    // A part selected before the board opened is measured once the canvas shows the board.
+    if (!changed && s.activeId === "board" && this.focus.level === "entity" && this.footprint?.state === "unopened") void this.measureFootprint(this.focus.sel);
   }
 
   // reloadInventory reads the inventory again after the vocabulary changed. The read stamps a net's
@@ -207,6 +220,7 @@ export class PropertiesPresenter {
       void this.locate(focus.sel);
       void this.check(focus.sel);
       void this.measureApart(focus.sel);
+      void this.measureFootprint(focus.sel);
     }
   }
 
@@ -275,6 +289,35 @@ export class PropertiesPresenter {
     if (!this.isSelected(sel)) return;
     this.apart = { sel, gaps };
     this.push();
+  }
+
+  // measureFootprint looks up how big a selected part is on the board. The parts are asked once per
+  // design, and not before the page has opened the board.
+  private async measureFootprint(sel: Selection): Promise<void> {
+    // A design with no board sheet has no footprint to measure.
+    if (!this.src.boardParts || sel.kind !== "component" || !sel.ref || !this.sheets.some((s) => s.id === "board")) return;
+    if (this.footprint && sameSelection(this.footprint.sel, sel) && this.footprint.state !== "unopened") return;
+    this.footprint = { sel, state: null };
+    this.push();
+    let state: FootprintState;
+    try {
+      this.parts ??= this.src.boardParts().then((ps) => (ps ? new Map(ps.map((p) => [p.ref, p])) : null));
+      const parts = await this.parts;
+      if (!parts) this.parts = null;
+      state = parts ? (parts.get(sel.ref) ?? "unplaced") : "unopened";
+    } catch {
+      this.parts = null;
+      state = undefined;
+    }
+    if (!this.isSelected(sel)) return;
+    this.footprint = { sel, state };
+    this.push();
+  }
+
+  // footprintState is the selected part's size for the panel, undefined where nothing measures it.
+  private footprintState(): FootprintState {
+    if (this.focus.level !== "entity" || !this.footprint || !sameSelection(this.footprint.sel, this.focus.sel)) return undefined;
+    return this.footprint.state;
   }
 
   // partGaps is the area's distances for the panel: undefined where nothing measures them, and null
@@ -375,6 +418,7 @@ export class PropertiesPresenter {
         drawnOn: this.drawnOn(),
         checks: this.checks(),
         partGaps: this.partGaps(),
+        footprint: this.footprintState(),
       }),
     );
   }

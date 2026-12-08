@@ -214,22 +214,44 @@ class GetBoardKeysResponse(_message.Message):
     def __init__(self, layer_keys: _Optional[_Iterable[_Union[LayerKeys, _Mapping]]] = ..., board_stack: _Optional[_Union[_geom_packed_pb2.BoardStackView, _Mapping]] = ..., stack_keys: _Optional[_Union[_geom_packed_pb2.BoardStackKeys, _Mapping]] = ...) -> None: ...
 
 class GetBoardFeaturesRequest(_message.Message):
-    __slots__ = ("geometry_key", "layers")
+    __slots__ = ("geometry_key", "layers", "parts")
     GEOMETRY_KEY_FIELD_NUMBER: _ClassVar[int]
     LAYERS_FIELD_NUMBER: _ClassVar[int]
+    PARTS_FIELD_NUMBER: _ClassVar[int]
     geometry_key: str
     layers: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, geometry_key: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ...) -> None: ...
+    parts: bool
+    def __init__(self, geometry_key: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ..., parts: _Optional[bool] = ...) -> None: ...
 
 class GetBoardFeaturesResponse(_message.Message):
-    __slots__ = ("features", "outline", "units_per_mm")
+    __slots__ = ("features", "outline", "units_per_mm", "parts")
     FEATURES_FIELD_NUMBER: _ClassVar[int]
     OUTLINE_FIELD_NUMBER: _ClassVar[int]
     UNITS_PER_MM_FIELD_NUMBER: _ClassVar[int]
+    PARTS_FIELD_NUMBER: _ClassVar[int]
     features: _containers.RepeatedCompositeFieldContainer[_geom_packed_pb2.BoardFeature]
     outline: _containers.RepeatedCompositeFieldContainer[_geom_pb2.Polyline]
     units_per_mm: float
-    def __init__(self, features: _Optional[_Iterable[_Union[_geom_packed_pb2.BoardFeature, _Mapping]]] = ..., outline: _Optional[_Iterable[_Union[_geom_pb2.Polyline, _Mapping]]] = ..., units_per_mm: _Optional[float] = ...) -> None: ...
+    parts: _containers.RepeatedCompositeFieldContainer[BoardFeaturePart]
+    def __init__(self, features: _Optional[_Iterable[_Union[_geom_packed_pb2.BoardFeature, _Mapping]]] = ..., outline: _Optional[_Iterable[_Union[_geom_pb2.Polyline, _Mapping]]] = ..., units_per_mm: _Optional[float] = ..., parts: _Optional[_Iterable[_Union[BoardFeaturePart, _Mapping]]] = ...) -> None: ...
+
+class BoardFeaturePart(_message.Message):
+    __slots__ = ("ref_des", "side", "length_mm", "width_mm", "courtyard_length_mm", "courtyard_width_mm", "height_mm")
+    REF_DES_FIELD_NUMBER: _ClassVar[int]
+    SIDE_FIELD_NUMBER: _ClassVar[int]
+    LENGTH_MM_FIELD_NUMBER: _ClassVar[int]
+    WIDTH_MM_FIELD_NUMBER: _ClassVar[int]
+    COURTYARD_LENGTH_MM_FIELD_NUMBER: _ClassVar[int]
+    COURTYARD_WIDTH_MM_FIELD_NUMBER: _ClassVar[int]
+    HEIGHT_MM_FIELD_NUMBER: _ClassVar[int]
+    ref_des: str
+    side: str
+    length_mm: float
+    width_mm: float
+    courtyard_length_mm: float
+    courtyard_width_mm: float
+    height_mm: float
+    def __init__(self, ref_des: _Optional[str] = ..., side: _Optional[str] = ..., length_mm: _Optional[float] = ..., width_mm: _Optional[float] = ..., courtyard_length_mm: _Optional[float] = ..., courtyard_width_mm: _Optional[float] = ..., height_mm: _Optional[float] = ...) -> None: ...
 
 class LayerKeys(_message.Message):
     __slots__ = ("layer", "keys")

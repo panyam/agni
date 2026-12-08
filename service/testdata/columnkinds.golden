@@ -40,6 +40,10 @@ component.device_class	arg1=class	kind=""	kindVar=""	ref=-
 component.dnp	arg0=ref_des	kind="component"	kindVar=""	ref=-
 component.esd_rated	arg0=ref_des	kind="component"	kindVar=""	ref=-
 component.exposed_connector	arg0=ref_des	kind="component"	kindVar=""	ref=-
+component.footprint_size	arg0=part	kind="component"	kindVar=""	ref=-
+component.footprint_size	arg1=length_mm	kind=""	kindVar=""	ref=-
+component.footprint_size	arg2=width_mm	kind=""	kindVar=""	ref=-
+component.footprint_size	arg3=height_mm?	kind=""	kindVar=""	ref=-
 component.mpn	arg0=ref_des	kind="component"	kindVar=""	ref=-
 component.mpn	arg1=mpn	kind=""	kindVar=""	ref=-
 component.net	arg0=ref_des	kind="component"	kindVar=""	ref=-

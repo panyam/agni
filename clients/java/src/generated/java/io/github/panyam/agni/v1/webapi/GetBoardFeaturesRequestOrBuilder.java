@@ -70,4 +70,16 @@ public interface GetBoardFeaturesRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getLayersBytes(int index);
+
+  /**
+   * <pre>
+   * parts asks for each placed part's footprint size, side and height in the answer's parts (agni
+   * issue 2173). Properties asks for them with no layers, so the answer holds no features. The
+   * measuring tool leaves it unset.
+   * </pre>
+   *
+   * <code>bool parts = 3 [json_name = "parts"];</code>
+   * @return The parts.
+   */
+  boolean getParts();
 }
