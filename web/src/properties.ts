@@ -21,6 +21,7 @@ import type { EntityQueryItem } from "./query.js";
 import { labelFor, type Selection } from "./selection.js";
 import { formatLength } from "./measure.js";
 import { MAX_PAIRED, type PartGap } from "./partdistance.js";
+import { footprintRows, type FootprintState } from "./footprint.js";
 
 // Focus is what Properties describes. An entity carries the sheet it was picked on, so its breadcrumb
 // reads Design › Sheet › J1 › pin 2 rather than jumping straight from the design to the pin.
@@ -74,6 +75,7 @@ export const INVENTORY_PATHS = [
   "design.components.value",
   "design.components.device_classes",
   "design.components.attributes",
+  "design.components.footprint_ref",
   "design.nets.name",
   "design.nets.id",
   "design.nets.roles",
@@ -250,6 +252,8 @@ export interface PropertiesInput {
   // partGaps is how far apart an area's parts sit on the board, each pair once (agni issue 2177). It
   // is null while the board's features are on their way, and absent where nothing measures them.
   partGaps?: PartGap[] | null;
+  // footprint is how big a selected part is on the board (agni issue 2173), as FootprintState says.
+  footprint?: FootprintState;
 }
 
 // propertiesFor derives the panel's state for one focus.
@@ -451,7 +455,7 @@ function entityView(input: PropertiesInput, sel: Selection): Omit<PropertiesStat
       const nets = [...new Set(pins.map((p) => p.net))].sort(byDesignator);
       return {
         ...base,
-        rows: [...(c ? componentRows(c) : []), ...extraRows],
+        rows: [...(c ? componentRows(c) : []), ...footprintRows(footprintName(c), input.footprint), ...extraRows],
         groups: [
           ...sheetsGroup,
           { name: "pins", refs: pins.map((p) => pinRef(sel.ref ?? "", p)), empty: "no connected pins" },
@@ -616,6 +620,12 @@ function areaView(input: PropertiesInput, sel: Selection, findingsGroup: Group):
 function pinRef(ref: string, p: PinNet): Ref {
   const detail = [p.name, p.net ? `→ ${p.net}` : "unconnected"].filter(Boolean).join(" ");
   return { label: p.pin, detail, target: { kind: "pin", ref, pin: p.pin } };
+}
+
+// footprintName is the footprint the design names for a part: the board's footprint when the design
+// joined one, and otherwise the schematic's Footprint field, as KiCad writes it.
+function footprintName(c: Component | undefined): string {
+  return c?.footprintRef || c?.attributes?.Footprint || "";
 }
 
 function componentRows(c: Component): Row[] {

@@ -6,6 +6,7 @@ import { PropertiesPresenter, areaSubjects, followSubjects } from "./propertiesp
 import type { VerdictItem } from "./findings.js";
 import type { SubjectRef } from "./router.js";
 import type { Feature, FeatureSet } from "./measurefeatures.js";
+import type { BoardPart } from "./footprint.js";
 
 function design(name: string, nets: string[]): GetSummaryResponse {
   return create(GetSummaryResponseSchema, { name, design: { nets: nets.map((n) => ({ name: n })) } });
@@ -292,5 +293,77 @@ describe("an area's part distances", () => {
     expect(last().rows.some((r) => r.label === "apart")).toBe(false);
     p.selectEntity({ kind: "area", refs: ["R119", "R120"] });
     await vi.waitFor(() => expect(last().rows.find((r) => r.label === "apart")?.value).toBe("the board places fewer than two of them"));
+  });
+});
+
+// agni issue 2173: a selected part says how big its footprint is, how tall its body is and which side
+// it sits on, asked once per design and not before the board opens.
+describe("a part's footprint size", () => {
+  const boardSheets = [...sheets, { id: "board", name: "Board" }];
+  const r119: BoardPart = { ref: "R119", side: "front", pads: [1.55, 0.64], courtyard: [1.85, 0.94], heightMm: null };
+  const u6: BoardPart = { ref: "U6", side: "back", pads: [3.4, 3.2], courtyard: null, heightMm: 1.04 };
+  const withFootprint = async () =>
+    create(GetSummaryResponseSchema, { name: "g", design: { components: [{ refDes: "R119", footprintRef: "antmicro-footprints:R_0402_1005Metric" }] } });
+  const row = (s: PropertiesState, label: string) => s.rows.find((r) => r.label === label)?.value;
+
+  it("gives the size, body and side, and asks for the parts once", async () => {
+    const states: PropertiesState[] = [];
+    const boardParts = vi.fn(async () => [r119, u6]);
+    const p = new PropertiesPresenter({ setState: (s) => states.push(s) }, { getSummary: withFootprint, drawn: () => null, boardParts });
+    p.setSheets({ mount: "m", path: "d", sheets: boardSheets, activeId: "board" });
+    const last = () => states[states.length - 1];
+    await vi.waitFor(() => expect(last().note).toBeUndefined());
+    p.selectEntity({ kind: "component", ref: "R119" });
+    expect(row(last(), "size")).toBe("measuring…");
+    await vi.waitFor(() => expect(row(last(), "size")).toBe("1.550 × 0.640 mm over pads · courtyard 1.850 × 0.940 mm"));
+    expect(row(last(), "footprint")).toBe("antmicro-footprints:R_0402_1005Metric · 0402 (1005 metric)");
+    expect(row(last(), "body")).toBe("not given");
+    expect(row(last(), "side")).toBe("top");
+    p.selectEntity({ kind: "component", ref: "U6" });
+    await vi.waitFor(() => expect(row(last(), "side")).toBe("bottom"));
+    expect(row(last(), "size")).toBe("3.400 × 3.200 mm over pads");
+    expect(row(last(), "body")).toBe("1.040 mm tall · length and width not given");
+    p.selectEntity({ kind: "component", ref: "X9" });
+    await vi.waitFor(() => expect(row(last(), "size")).toBe("the board does not place it"));
+    expect(boardParts).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits for the board to open, then measures the part on the board", async () => {
+    const states: PropertiesState[] = [];
+    let opened = false;
+    const boardParts = vi.fn(async () => (opened ? [r119] : null));
+    const p = new PropertiesPresenter({ setState: (s) => states.push(s) }, { getSummary: withFootprint, drawn: () => null, boardParts });
+    p.setSheets({ mount: "m", path: "d", sheets: boardSheets, activeId: "s1" });
+    const last = () => states[states.length - 1];
+    p.selectEntity({ kind: "component", ref: "R119" });
+    await vi.waitFor(() => expect(row(last(), "size")).toBe("open the board to measure it"));
+    opened = true;
+    p.setSheets({ mount: "m", path: "d", sheets: boardSheets, activeId: "board" });
+    await vi.waitFor(() => expect(row(last(), "size")).toBe("1.550 × 0.640 mm over pads · courtyard 1.850 × 0.940 mm"));
+    expect(boardParts).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks nothing on a design with no board", async () => {
+    const states: PropertiesState[] = [];
+    const boardParts = vi.fn(async () => [r119]);
+    const p = new PropertiesPresenter({ setState: (s) => states.push(s) }, { getSummary: withFootprint, drawn: () => null, boardParts });
+    p.setSheets({ mount: "m", path: "d", sheets, activeId: "s1" });
+    const last = () => states[states.length - 1];
+    await vi.waitFor(() => expect(last().note).toBeUndefined());
+    p.selectEntity({ kind: "component", ref: "R119" });
+    await vi.waitFor(() => expect(row(last(), "footprint")).toBe("antmicro-footprints:R_0402_1005Metric · 0402 (1005 metric)"));
+    expect(row(last(), "size")).toBeUndefined();
+    expect(boardParts).not.toHaveBeenCalled();
+  });
+
+  it("names the schematic's Footprint field when the design joined no board footprint", async () => {
+    const states: PropertiesState[] = [];
+    const getSummary = async () => create(GetSummaryResponseSchema, { name: "g", design: { components: [{ refDes: "C44", attributes: { Footprint: "Lib:C_0603_1608Metric" } }] } });
+    const p = new PropertiesPresenter({ setState: (s) => states.push(s) }, { getSummary, drawn: () => null });
+    p.setSheets({ mount: "m", path: "d", sheets, activeId: "s1" });
+    const last = () => states[states.length - 1];
+    await vi.waitFor(() => expect(last().note).toBeUndefined());
+    p.selectEntity({ kind: "component", ref: "C44" });
+    await vi.waitFor(() => expect(row(last(), "footprint")).toBe("Lib:C_0603_1608Metric · 0603 (1608 metric)"));
   });
 });

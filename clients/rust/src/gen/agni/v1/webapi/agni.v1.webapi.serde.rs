@@ -2223,6 +2223,215 @@ impl<'de> serde::Deserialize<'de> for BlobsMissing {
         deserializer.deserialize_struct("agni.v1.webapi.BlobsMissing", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for BoardFeaturePart {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.ref_des.is_empty() {
+            len += 1;
+        }
+        if !self.side.is_empty() {
+            len += 1;
+        }
+        if self.length_mm != 0. {
+            len += 1;
+        }
+        if self.width_mm != 0. {
+            len += 1;
+        }
+        if self.courtyard_length_mm.is_some() {
+            len += 1;
+        }
+        if self.courtyard_width_mm.is_some() {
+            len += 1;
+        }
+        if self.height_mm.is_some() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.BoardFeaturePart", len)?;
+        if !self.ref_des.is_empty() {
+            struct_ser.serialize_field("refDes", &self.ref_des)?;
+        }
+        if !self.side.is_empty() {
+            struct_ser.serialize_field("side", &self.side)?;
+        }
+        if self.length_mm != 0. {
+            struct_ser.serialize_field("lengthMm", &self.length_mm)?;
+        }
+        if self.width_mm != 0. {
+            struct_ser.serialize_field("widthMm", &self.width_mm)?;
+        }
+        if let Some(v) = self.courtyard_length_mm.as_ref() {
+            struct_ser.serialize_field("courtyardLengthMm", v)?;
+        }
+        if let Some(v) = self.courtyard_width_mm.as_ref() {
+            struct_ser.serialize_field("courtyardWidthMm", v)?;
+        }
+        if let Some(v) = self.height_mm.as_ref() {
+            struct_ser.serialize_field("heightMm", v)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for BoardFeaturePart {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "ref_des",
+            "refDes",
+            "side",
+            "length_mm",
+            "lengthMm",
+            "width_mm",
+            "widthMm",
+            "courtyard_length_mm",
+            "courtyardLengthMm",
+            "courtyard_width_mm",
+            "courtyardWidthMm",
+            "height_mm",
+            "heightMm",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            RefDes,
+            Side,
+            LengthMm,
+            WidthMm,
+            CourtyardLengthMm,
+            CourtyardWidthMm,
+            HeightMm,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "refDes" | "ref_des" => Ok(GeneratedField::RefDes),
+                            "side" => Ok(GeneratedField::Side),
+                            "lengthMm" | "length_mm" => Ok(GeneratedField::LengthMm),
+                            "widthMm" | "width_mm" => Ok(GeneratedField::WidthMm),
+                            "courtyardLengthMm" | "courtyard_length_mm" => Ok(GeneratedField::CourtyardLengthMm),
+                            "courtyardWidthMm" | "courtyard_width_mm" => Ok(GeneratedField::CourtyardWidthMm),
+                            "heightMm" | "height_mm" => Ok(GeneratedField::HeightMm),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = BoardFeaturePart;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.BoardFeaturePart")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<BoardFeaturePart, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut ref_des__ = None;
+                let mut side__ = None;
+                let mut length_mm__ = None;
+                let mut width_mm__ = None;
+                let mut courtyard_length_mm__ = None;
+                let mut courtyard_width_mm__ = None;
+                let mut height_mm__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::RefDes => {
+                            if ref_des__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("refDes"));
+                            }
+                            ref_des__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Side => {
+                            if side__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("side"));
+                            }
+                            side__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::LengthMm => {
+                            if length_mm__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("lengthMm"));
+                            }
+                            length_mm__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::WidthMm => {
+                            if width_mm__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("widthMm"));
+                            }
+                            width_mm__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::CourtyardLengthMm => {
+                            if courtyard_length_mm__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("courtyardLengthMm"));
+                            }
+                            courtyard_length_mm__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::CourtyardWidthMm => {
+                            if courtyard_width_mm__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("courtyardWidthMm"));
+                            }
+                            courtyard_width_mm__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::HeightMm => {
+                            if height_mm__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("heightMm"));
+                            }
+                            height_mm__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                    }
+                }
+                Ok(BoardFeaturePart {
+                    ref_des: ref_des__.unwrap_or_default(),
+                    side: side__.unwrap_or_default(),
+                    length_mm: length_mm__.unwrap_or_default(),
+                    width_mm: width_mm__.unwrap_or_default(),
+                    courtyard_length_mm: courtyard_length_mm__,
+                    courtyard_width_mm: courtyard_width_mm__,
+                    height_mm: height_mm__,
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.BoardFeaturePart", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for BoardFollow {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -10944,12 +11153,18 @@ impl serde::Serialize for GetBoardFeaturesRequest {
         if !self.layers.is_empty() {
             len += 1;
         }
+        if self.parts {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.GetBoardFeaturesRequest", len)?;
         if !self.geometry_key.is_empty() {
             struct_ser.serialize_field("geometryKey", &self.geometry_key)?;
         }
         if !self.layers.is_empty() {
             struct_ser.serialize_field("layers", &self.layers)?;
+        }
+        if self.parts {
+            struct_ser.serialize_field("parts", &self.parts)?;
         }
         struct_ser.end()
     }
@@ -10964,12 +11179,14 @@ impl<'de> serde::Deserialize<'de> for GetBoardFeaturesRequest {
             "geometry_key",
             "geometryKey",
             "layers",
+            "parts",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             GeometryKey,
             Layers,
+            Parts,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -10993,6 +11210,7 @@ impl<'de> serde::Deserialize<'de> for GetBoardFeaturesRequest {
                         match value {
                             "geometryKey" | "geometry_key" => Ok(GeneratedField::GeometryKey),
                             "layers" => Ok(GeneratedField::Layers),
+                            "parts" => Ok(GeneratedField::Parts),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -11014,6 +11232,7 @@ impl<'de> serde::Deserialize<'de> for GetBoardFeaturesRequest {
             {
                 let mut geometry_key__ = None;
                 let mut layers__ = None;
+                let mut parts__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::GeometryKey => {
@@ -11028,11 +11247,18 @@ impl<'de> serde::Deserialize<'de> for GetBoardFeaturesRequest {
                             }
                             layers__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Parts => {
+                            if parts__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("parts"));
+                            }
+                            parts__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(GetBoardFeaturesRequest {
                     geometry_key: geometry_key__.unwrap_or_default(),
                     layers: layers__.unwrap_or_default(),
+                    parts: parts__.unwrap_or_default(),
                 })
             }
         }
@@ -11056,6 +11282,9 @@ impl serde::Serialize for GetBoardFeaturesResponse {
         if self.units_per_mm != 0. {
             len += 1;
         }
+        if !self.parts.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.GetBoardFeaturesResponse", len)?;
         if !self.features.is_empty() {
             struct_ser.serialize_field("features", &self.features)?;
@@ -11065,6 +11294,9 @@ impl serde::Serialize for GetBoardFeaturesResponse {
         }
         if self.units_per_mm != 0. {
             struct_ser.serialize_field("unitsPerMm", &self.units_per_mm)?;
+        }
+        if !self.parts.is_empty() {
+            struct_ser.serialize_field("parts", &self.parts)?;
         }
         struct_ser.end()
     }
@@ -11080,6 +11312,7 @@ impl<'de> serde::Deserialize<'de> for GetBoardFeaturesResponse {
             "outline",
             "units_per_mm",
             "unitsPerMm",
+            "parts",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -11087,6 +11320,7 @@ impl<'de> serde::Deserialize<'de> for GetBoardFeaturesResponse {
             Features,
             Outline,
             UnitsPerMm,
+            Parts,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -11111,6 +11345,7 @@ impl<'de> serde::Deserialize<'de> for GetBoardFeaturesResponse {
                             "features" => Ok(GeneratedField::Features),
                             "outline" => Ok(GeneratedField::Outline),
                             "unitsPerMm" | "units_per_mm" => Ok(GeneratedField::UnitsPerMm),
+                            "parts" => Ok(GeneratedField::Parts),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -11133,6 +11368,7 @@ impl<'de> serde::Deserialize<'de> for GetBoardFeaturesResponse {
                 let mut features__ = None;
                 let mut outline__ = None;
                 let mut units_per_mm__ = None;
+                let mut parts__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Features => {
@@ -11155,12 +11391,19 @@ impl<'de> serde::Deserialize<'de> for GetBoardFeaturesResponse {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::Parts => {
+                            if parts__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("parts"));
+                            }
+                            parts__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(GetBoardFeaturesResponse {
                     features: features__.unwrap_or_default(),
                     outline: outline__.unwrap_or_default(),
                     units_per_mm: units_per_mm__.unwrap_or_default(),
+                    parts: parts__.unwrap_or_default(),
                 })
             }
         }

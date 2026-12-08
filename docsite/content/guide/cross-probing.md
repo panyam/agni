@@ -131,6 +131,15 @@ around its pads' centres, so two Measure clicks find the same point on a two-pad
 measures up to six parts pair by pair. A rule reads the same numbers through
 [`board.part_distance`](../../reference/relations/board.part_distance/).
 
+Select one part once the board is open, on the canvas or in a view, and Properties gives its
+footprint, how big it is, how tall it stands and which side it sits on (agni issue 2173). The size is
+the box around its pads along the footprint's own axes, so R119 on Jetson's cut reads `1.550 × 0.640
+mm over pads · courtyard 1.850 × 0.940 mm` although the board turns it 180 degrees. A KiCad name such
+as `R_0402_1005Metric` adds its chip size code, `0402 (1005 metric)`. The height comes from the board
+file or the part's 3D model, and reads "not given" when neither states one. No reader gives a body's
+length and width. A rule reads the same size through
+[`component.footprint_size`](../../reference/relations/component.footprint_size/).
+
 The **mm** button switches to mils. **Escape** puts the tool away, and while it is on a click
 measures and selects nothing. It works in WebGL and in SVG, on the canvas and in each board view,
 and it stops while the Stack view shows. `make try JOURNEY=measure-a-board` plays it (agni issue

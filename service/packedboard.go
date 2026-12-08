@@ -11,6 +11,7 @@ import (
 	"github.com/panyam/agni/core/timing"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/internal/geomath"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
@@ -469,7 +470,8 @@ func (s *DesignViewService) GetBoardFeatures(ctx context.Context, req *webapi.Ge
 		}
 	}
 	byLayer := make([][]*geom.BoardFeature, len(req.GetLayers()))
-	for _, f := range render.BoardFeatures(b) {
+	features := render.BoardFeatures(b)
+	for _, f := range features {
 		if i, ok := wanted[f.GetLayer()]; ok {
 			byLayer[i] = append(byLayer[i], f)
 		}
@@ -478,7 +480,43 @@ func (s *DesignViewService) GetBoardFeatures(ctx context.Context, req *webapi.Ge
 	for _, fs := range byLayer {
 		out.Features = append(out.Features, fs...)
 	}
+	if req.GetParts() {
+		out.Parts = featureParts(b, features)
+	}
 	return out, nil
+}
+
+// featureParts is each placed part's footprint size, side and height, for Properties (agni issue
+// 2173). geomath.FootprintExtent measures it, as component.footprint_size does, so the panel and a
+// query agree. Heights are in millimetres, as BoardPartBody gives them.
+func featureParts(b *geom.BoardGeometry, features []*geom.BoardFeature) []*webapi.BoardFeaturePart {
+	per := render.BoardUnitsPerMm(b)
+	if per <= 0 {
+		return nil
+	}
+	parts := geomath.PartsOf(features)
+	out := make([]*webapi.BoardFeaturePart, 0, len(b.GetPlacements()))
+	for _, pl := range b.GetPlacements() {
+		part := parts[pl.GetRefDes()]
+		if part == nil {
+			continue
+		}
+		size := geomath.FootprintExtent(part, pl.GetRotationDeg(), pl.GetMirror())
+		p := &webapi.BoardFeaturePart{RefDes: pl.GetRefDes(), Side: "front", LengthMm: size.Pads[0] / per, WidthMm: size.Pads[1] / per}
+		if pl.GetMirror() {
+			p.Side = "back"
+		}
+		if size.HasCourtyard {
+			l, w := size.Courtyard[0]/per, size.Courtyard[1]/per
+			p.CourtyardLengthMm, p.CourtyardWidthMm = &l, &w
+		}
+		if pl.Height != nil {
+			mm := float64(pl.GetHeight()) / per
+			p.HeightMm = &mm
+		}
+		out = append(out, p)
+	}
+	return out
 }
 
 // keyRegistry maps each key GetBoardCatalog handed out, as "geometry:<key>" or "keys:<key>", to the

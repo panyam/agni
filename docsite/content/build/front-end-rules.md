@@ -203,3 +203,9 @@ width, a via its centre grown by its radius, a pad its core polygon grown by its
 a pour its rings, and a courtyard its lines. `internal/geomath/testdata/featuregap.json` lists
 feature pairs and their gaps. The Go and TypeScript gap code both read it, and another client can
 read it too (agni issues 2176, 2177).
+
+A front end that shows how big a part is asks `GetBoardFeatures` with `parts` set and no layers. The
+answer then holds no features and one `BoardFeaturePart` per placed part with a pad: its footprint's
+length and width over its pads and its courtyard, along the footprint's own axes with the longer
+side first, its side, and its height when the board gives one. The host measures them as
+`component.footprint_size` does, so a client does no geometry of its own (agni issue 2173).

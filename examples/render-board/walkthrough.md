@@ -71,6 +71,14 @@ KiCad and IPC-2581 both produce the board sidecar, and this example reads the Ki
 > defines. The read maps `DEMOLIB` to a folder, as `--model-var` does, and finds a glTF beside the
 > named `.step`, the way Antmicro publishes its library. It stands 1.5 mm tall.
 
+## Size each part's footprint {#footprint-size}
+
+> A reviewer checking a keep-out or a height limit asks how big a part is. `component.footprint_size`
+> gives the box around a part's pads along the footprint's own axes, the longer side first, so a part
+> turned 45 degrees reads the same as one placed square. A fourth argument binds the part's height,
+> and a part the board gives no height then yields no row. This step reads the same board as the one
+> above, so R1 has no height. The viewer's Properties panel gives the same size for a selected part.
+
 ## Draw each part's model mesh {#model-meshes}
 
 > The stack view can draw each part's own model rather than a block. The heights step's read also

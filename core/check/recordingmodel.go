@@ -80,6 +80,12 @@ func (r *RecordingModel) BoardFeatures() []*geom.BoardFeature {
 	return r.Model.BoardFeatures()
 }
 
+// BoardPlacements reads the board tier.
+func (r *RecordingModel) BoardPlacements() []*geom.ComponentPlacement {
+	r.note(TierBoard)
+	return r.Model.BoardPlacements()
+}
+
 // BoardUnitsPerMm reads the board tier.
 func (r *RecordingModel) BoardUnitsPerMm() float64 {
 	r.note(TierBoard)
