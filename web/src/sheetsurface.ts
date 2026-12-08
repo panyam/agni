@@ -13,6 +13,13 @@ import { UPRIGHT, type Orientation, type Point } from "./orient.js";
 import { orderStrata, type StrataRow } from "./boardstrata.js";
 import { layerHiding } from "./boardlayers.js";
 import { layerColouring, type Recolour } from "./layercolours.js";
+import { currentTheme, darkDrawingCss } from "./theme.js";
+
+// darkParkCss draws a parked drawing as DarkStyle would, built once.
+let darkPark: string | null = null;
+function darkParkCss(): string {
+  return (darkPark ??= darkDrawingCss("", ""));
+}
 import { membersIn, type Members } from "./area.js";
 import type { Selection } from "./selection.js";
 import type { PackedSheet, BoardLayerRow } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
@@ -132,7 +139,8 @@ export class SheetSurface {
   // parkWhenIdle lets the SVG drawing show as an image while nobody is using it (agni issue 1482),
   // so an idle board beside the canvas adds nothing to the canvas's pan. Only a sheet view asks.
   parkWhenIdle(idleMs: number): void {
-    this.svg.parkWhenIdle(() => this.parkCss, idleMs);
+    // A parked image draws in the theme the page had when it parked.
+    this.svg.parkWhenIdle(() => (currentTheme() === "dark" ? `${darkParkCss()}\n${this.parkCss}` : this.parkCss), idleMs);
   }
 
   // setMode picks the renderer for the next sheet. Leaving WebGL frees a sheet view's GPU copy.

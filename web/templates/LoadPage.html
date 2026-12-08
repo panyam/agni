@@ -7,25 +7,25 @@
      the class and undoes the viewer's full-screen layout. */
   .app.ld-app { display: block; height: auto; min-height: 100vh; overflow: auto; }
   .ld-main { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
-  .ld-main h1 { font-size: 18px; margin: 0 0 4px; color: #222; word-break: break-all; }
-  .ld-sub { color: #666; margin: 0 0 20px; }
+  .ld-main h1 { font-size: 18px; margin: 0 0 4px; color: var(--fg-222); word-break: break-all; }
+  .ld-sub { color: var(--fg-666); margin: 0 0 20px; }
   .ld-steps { list-style: none; margin: 0 0 20px; padding: 0; }
-  .ld-step { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid #f0f0f0; }
-  .ld-step-mark { flex: 0 0 18px; color: #999; }
-  .ld-step[data-state="running"] .ld-step-mark { color: #2563eb; }
-  .ld-step[data-state="done"] .ld-step-mark { color: #15803d; }
-  .ld-step[data-state="failed"] .ld-step-mark { color: #b91c1c; }
+  .ld-step { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line-f0f0f0); }
+  .ld-step-mark { flex: 0 0 18px; color: var(--fg-999); }
+  .ld-step[data-state="running"] .ld-step-mark { color: var(--fg-2563eb); }
+  .ld-step[data-state="done"] .ld-step-mark { color: var(--fg-15803d); }
+  .ld-step[data-state="failed"] .ld-step-mark { color: var(--fg-b91c1c); }
   .ld-step-label { flex: 1 1 auto; }
-  .ld-step-detail { color: #777; font-size: 12px; }
-  .ld-failed { border-left: 3px solid #b91c1c; background: #fff7f7; padding: 10px 14px; margin: 0 0 16px; white-space: pre-wrap; }
+  .ld-step-detail { color: var(--fg-777); font-size: 12px; }
+  .ld-failed { border-left: 3px solid var(--line-b91c1c); background: var(--bg-fff7f7); padding: 10px 14px; margin: 0 0 16px; white-space: pre-wrap; }
   .ld-actions { display: flex; gap: 8px; margin: 0 0 24px; }
   .ld-actions .drop-open { margin: 0; }
-  .ld-drops h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: #888; margin: 24px 0 8px; border-top: 1px solid #e5e5e5; padding-top: 10px; }
+  .ld-drops h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--fg-888); margin: 24px 0 8px; border-top: 1px solid var(--line-e5e5e5); padding-top: 10px; }
   .ld-drop-list { list-style: none; margin: 0; padding: 0; }
-  .ld-drop { display: flex; align-items: baseline; gap: 10px; padding: 6px 0; border-bottom: 1px solid #f0f0f0; }
+  .ld-drop { display: flex; align-items: baseline; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line-f0f0f0); }
   .ld-drop-name { flex: 1 1 auto; font-weight: 600; word-break: break-all; }
-  .ld-drop-meta { color: #777; font-size: 12px; font-weight: 400; }
-  .ld-empty { color: #888; }
+  .ld-drop-meta { color: var(--fg-777); font-size: 12px; font-weight: 400; }
+  .ld-empty { color: var(--fg-888); }
   .ld-main .engine-note { margin: 0 0 16px; }
 </style>
 {{ end }}

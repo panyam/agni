@@ -15,6 +15,7 @@ import { designViewClient } from "./api.js";
 import { folderDesignsIsland } from "./folderdesigns.jsx";
 import { currentLocation, emptyLocation, hasDir, locationToUrl, type ViewerLocation } from "./router.js";
 import { brandName } from "./brand.js";
+import { installDarkDrawings } from "./theme.js";
 
 // syncUrl reflects the browsed folder into the address bar. Only folders are addressable here. A
 // design's URL is its work page, so pushing one per preview would make Back walk through previews.
@@ -44,6 +45,8 @@ class BrowseRoot extends BaseComponent {
     };
     if (!treeEl || !previewEl || !els.note || !els.name || !els.summary || !els.open) return children;
 
+    // The preview draws dark on a dark page, as the viewer's drawings do (agni issue 2179).
+    installDarkDrawings();
     const stage = browseStage(els as StageElements, new SvgView(previewEl), (url) => window.location.assign(url));
     const preview = new DesignPreview(designViewClient(), stage);
 
