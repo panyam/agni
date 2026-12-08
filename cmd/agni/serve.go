@@ -99,6 +99,7 @@ func serveCmd() *cobra.Command {
 	var uploadMaxBytes int64
 	var mcp bool
 	var viewerRooms bool
+	var boardLayers string
 	var auth, tlsCert, tlsKey, connectionsKey string
 	var webhookSecretRef, graphStateRef, uploadsCache string
 	var s3Endpoint, gcsEndpoint, graphAPI, azblobEndpoint string
@@ -136,6 +137,9 @@ func serveCmd() *cobra.Command {
 			mcpMode := ""
 			if mcp {
 				mcpMode = mcpHTTP
+			}
+			if boardLayers != "side" && boardLayers != "all" {
+				return fmt.Errorf("--board-layers takes side or all, not %q", boardLayers)
 			}
 			if viewerRooms && !mcp {
 				return fmt.Errorf("--viewer-rooms needs --mcp, since agents reach the viewer's tabs through /mcp")
@@ -296,12 +300,14 @@ func serveCmd() *cobra.Command {
 				uploadMaxBytes: uploadMaxBytes,
 				mcp:            mcpMode,
 				viewerRooms:    viewerRooms,
+				boardLayers:    boardLayers,
 			})
 		},
 	}
 	c.Flags().StringVar(&addr, "addr", ":8080", "address to listen on")
 	c.Flags().BoolVar(&mcp, "mcp", false, "also serve the analysis over the Model Context Protocol at /mcp (streamable HTTP), for an LLM client such as Claude Code: queries, checks, traces, diffs and reviews as tools, each answer with its rows, citations and a viewer link. `agni mcp` serves the same tools over stdio")
 	c.Flags().BoolVar(&viewerRooms, "viewer-rooms", false, "with --mcp, let an agent drive the viewer tabs open on this server (agni issue 1154): each tab offers viewer_show_sheet, viewer_locate_verdict and the rest of ViewerPageService as tools, through a relay served at /relay/, and takes calls only once its reader turns on \"Let agents drive this tab\". Off by default")
+	c.Flags().StringVar(&boardLayers, "board-layers", "side", "the layers a board opens with in the viewer when its reader has chosen none (agni issue 2185): side shows the side in view, its outer copper, silkscreen, edge and drills, and fetches each other layer when it is shown; all shows every layer but the fab and documentation rows, as boards opened before")
 	c.Flags().StringVar(&engine, "engine", engineServer, "which engine the viewer analyses a design on: "+engineServer+", or "+engineWasm+" to run it in the visitor's browser over the design's files (needs `make wasm`); a page's ?engine= overrides it")
 	c.Flags().Int64Var(&wasmMaxBytes, "wasm-max-bytes", defaultWasmMaxBytes, "on the wasm engine, the largest design (its ListDesignFiles total, in bytes) the page analyses in the browser; a bigger one goes to the server engine and the page says so")
 	c.Flags().StringArrayVar(&embedOrigins, "embed-origin", nil, "an origin (scheme://host[:port]) whose pages may drive an embedded viewer over postMessage (ViewerPageService, agni issue 1152); repeatable. The viewer's own origin always may")
@@ -490,6 +496,9 @@ type viewerOpts struct {
 	// the viewer tabs open on this server (--viewer-rooms, agni issue 1154). It needs mcpHTTP and the
 	// viewer.
 	viewerRooms bool
+	// boardLayers is "all" when boards open with every layer rather than the side in view
+	// (--board-layers, agni issue 2185).
+	boardLayers string
 
 	// auth is --auth: authgate.Tokens checks every call's token, and "" checks none (agni issue 1627).
 	auth string
@@ -1080,7 +1089,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		mux.Handle("/", apiOnlyHandler(apiPaths))
 		fmt.Fprintf(cmd.ErrOrStderr(), "note: no web dir was named and there is no ./%s here, so this serves the API without the viewer. Point --web-dir, web_dir in an agni.yaml, or %s at a built web/ directory for the viewer. %s.\n", defaultWebDir, envWebDir, assets.why)
 	default:
-		registerPages(newPageApp(dir, &serveApp{mounts: table, datasheetsURL: strings.TrimSuffix(o.datasheetsURL, "/"), engine: o.engine, wasmMaxBytes: o.wasmMaxBytes, embedOrigins: o.embedOrigins, viewerRooms: o.viewerRooms, designs: projectResolver.Designs, brand: o.brand, designKey: pageDesignKeys(projectResolver, keys)}), mux)
+		registerPages(newPageApp(dir, &serveApp{mounts: table, datasheetsURL: strings.TrimSuffix(o.datasheetsURL, "/"), engine: o.engine, wasmMaxBytes: o.wasmMaxBytes, embedOrigins: o.embedOrigins, viewerRooms: o.viewerRooms, boardLayers: o.boardLayers, designs: projectResolver.Designs, brand: o.brand, designKey: pageDesignKeys(projectResolver, keys)}), mux)
 	}
 
 	// The GitHub App connects GitHub for an import, for a person who signed in any way, or for

@@ -15,7 +15,8 @@ import type { HighlightSpec } from "./highlights.js";
 import { chooseSheet, LINKS, type Link } from "./sheetfollow.js";
 import { UPRIGHT, flip, flipped, fromBelow, rotateBy, type Orientation } from "./orient.js";
 import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
-import { defaultHidden, presetHidden, soloHidden, toggled } from "./boardlayers.js";
+import { openHidden, presetHidden, soloHidden, toggled, type EveryLayerSetting } from "./boardlayers.js";
+import { everyChunk, shownChunks } from "./boardchunks.js";
 import { boardLayerListIsland } from "./boardlayerlist.js";
 import type { BoardFollow } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { delayedBusy, nextPaint, type Busy } from "./busy.js";
@@ -102,6 +103,9 @@ export interface SheetDrawing {
   // boardStats counts each layer's chunk, by row name (agni issue 2038). Unset where the drawing
   // came from GetSheet rather than the board catalog.
   boardStats?: Record<string, PayloadStats>;
+  // chunks names the board chunks a packed board holds, where it came from the page's chunks (agni
+  // issue 2185). A view showing a row whose chunk is missing asks for more.
+  chunks?: string[];
 }
 
 // GlFactory builds a pane's WebGL drawing on its canvas and text host, or returns null where WebGL2
@@ -137,7 +141,15 @@ export interface SheetPaneDeps {
   // packed sheet, and the board's layer rows when the sheet is the board.
   // phase, when the page calls it, names the phase a board open is in, for the view's loader (agni
   // issue 2158).
-  render: (sheetId: string, mode: SurfaceMode, phase?: (label: string) => void) => Promise<SheetDrawing>;
+  // hidden, when given, names the board rows the view hides once the rows are known, so a WebGL board
+  // fetches only the shown rows' chunks (agni issue 2185).
+  render: (sheetId: string, mode: SurfaceMode, phase?: (label: string) => void, hidden?: (rows: BoardLayerRow[]) => ReadonlySet<string>) => Promise<SheetDrawing>;
+  // boardMore answers the board again with the chunks of every row hidden leaves shown, fetching the
+  // ones the page lacks (agni issue 2185). A view calls it when it shows a row its drawing lacks, and
+  // with no row hidden before the stack view.
+  boardMore?: (hidden: ReadonlySet<string>) => Promise<{ packed: PackedSheet; chunks: string[] }>;
+  // everyLayer opens a board with every layer rather than the side in view (agni issue 2185).
+  everyLayer?: EveryLayerSetting;
   // overlay returns the highlight overlay for specs on a sheet, framed like render's document.
   overlay: (sheetId: string, specs: HighlightSpec[]) => Promise<string>;
   // drawnOn lists the sheets that draw a selection, the board included when board is set. With
@@ -212,6 +224,9 @@ export class SheetPane {
   // rendererChosen is set once the reader picks this view's renderer, which then holds across sheets.
   private rendererChosen = false;
   private layersChosen = false;
+  // drawnChunks names the board chunks this view's WebGL drawing holds, or null when it draws no
+  // board from the page's chunks.
+  private drawnChunks: Set<string> | null = null;
   private readonly flipButtons: Record<"h" | "v", HTMLButtonElement>;
   // followSide turns a board view to a selection's side and shows its copper layers (agni issue
   // 1587). followBox is its checkbox, shown on the board alone.
@@ -334,6 +349,7 @@ export class SheetPane {
       onToggle: (name) => this.setHiddenLayers(toggled(this.hiddenLayers, name)),
       onSolo: (name) => this.setHiddenLayers(soloHidden(this.layerRows, name)),
       onPreset: (preset) => this.setHiddenLayers(presetHidden(this.layerRows, preset)),
+      everyLayer: deps.everyLayer,
     });
     this.layerList.island.activate();
     // A press anywhere outside the list and its button closes the list.
@@ -541,6 +557,8 @@ export class SheetPane {
     const mode = this.surface.mode;
     this.stackFrom = { mode, view: this.surface.getView(mode) };
     if (mode !== "webgl") await this.switchRenderer("webgl");
+    // The stack shows every layer, so the ones this view hid and never fetched come first.
+    await this.fetchShown(true);
     const gl = this.gl;
     if (!gl || this.surface.drawnBy !== "webgl" || !gl.enterStack(stack, this.layerRows)) {
       this.noGl = true;
@@ -702,9 +720,14 @@ export class SheetPane {
     let drawing: SheetDrawing = { svg: "", boardLayers: [] };
     const mode = this.surface.mode;
     try {
-      drawing = await this.deps.render(sheetId, mode, (label) => {
-        if (n === this.drawing) this.setBusy(true, label);
-      });
+      drawing = await this.deps.render(
+        sheetId,
+        mode,
+        (label) => {
+          if (n === this.drawing) this.setBusy(true, label);
+        },
+        (rows) => this.hiddenFor(sheetId, rows, this.keptTurn(sheetId)),
+      );
     } catch (e) {
       this.also.textContent = `could not draw this sheet: ${String(e)}`;
     }
@@ -724,12 +747,13 @@ export class SheetPane {
     this.meshSets.clear();
     // Drawing a sheet again ends the stack view, since the canvas draws the new sheet flat.
     if (this.exploded) this.setExploded(false);
-    if (!this.layersChosen) this.hiddenLayers = defaultHidden(this.layerRows);
-    this.turn = this.deps.turns?.load(sheetId) ?? { orientation: UPRIGHT };
+    this.turn = this.keptTurn(sheetId);
+    this.hiddenLayers = new Set(this.hiddenFor(sheetId, this.layerRows, this.turn));
     // The turn goes to the surface first, so a WebGL sheet draws turned from its first frame.
     this.surface.setTurn(this.turn.orientation, this.seenFromBelow(), this.layerRows);
     // Where WebGL2 is missing, a WebGL view draws its sheet as SVG instead.
     const drawnInGl = mode === "webgl" && drawing.packed !== undefined && this.surface.showPacked(drawing.packed);
+    this.drawnChunks = drawnInGl && drawing.chunks ? new Set(drawing.chunks) : null;
     if (!drawnInGl) {
       if (mode === "webgl") {
         this.surface.setMode("svg");
@@ -966,9 +990,48 @@ export class SheetPane {
   // setTurn turns the view, keeps the turn for this sheet, and keeps the point at the view's centre
   // where it is.
   setTurn(turn: ViewTurn): void {
+    const below = this.seenFromBelow();
     this.turn = turn;
     if (this.sheet) this.deps.turns?.save(this.sheet, turn);
     this.applyTurn();
+    // A view showing the side in view by default shows the other side once it turns over.
+    if (!this.layersChosen && this.seenFromBelow() !== below) {
+      this.hiddenLayers = new Set(this.hiddenFor(this.sheet, this.layerRows, this.turn));
+      this.applyLayers();
+    }
+  }
+
+  // hiddenFor is the rows a board shows hidden: the reader's choice, or the side the sheet's kept turn
+  // shows (agni issue 2185).
+  private hiddenFor(sheetId: string, rows: BoardLayerRow[], turn: ViewTurn): ReadonlySet<string> {
+    if (this.layersChosen) return this.hiddenLayers;
+    const side = sheetId === BOARD_SHEET && fromBelow(turn.orientation) ? "back" : "front";
+    return openHidden(rows, side, this.deps.everyLayer?.on ?? false);
+  }
+
+  private keptTurn(sheetId: string): ViewTurn {
+    return this.deps.turns?.load(sheetId) ?? { orientation: UPRIGHT };
+  }
+
+  // fetchShown asks for the chunks of the rows this view shows that its drawing lacks, and draws the
+  // board again with them, keeping the view where the reader moved it. all asks for every row's
+  // chunk, for the stack view.
+  private async fetchShown(all = false): Promise<void> {
+    const drawn = this.drawnChunks;
+    if (!drawn || !this.deps.boardMore || this.sheet !== BOARD_SHEET || this.surface.drawnBy !== "webgl") return;
+    const hidden: ReadonlySet<string> = all ? new Set<string>() : this.hiddenLayers;
+    const wanted = all ? everyChunk(this.layerRows) : shownChunks(this.layerRows, hidden);
+    if (wanted.every((c) => drawn.has(c))) return;
+    const n = this.drawing;
+    let got;
+    try {
+      got = await this.deps.boardMore(hidden);
+    } catch (e) {
+      this.also.textContent = `could not fetch the board's layers: ${String(e)}`;
+      return;
+    }
+    if (n !== this.drawing || this.drawnChunks !== drawn) return;
+    if (this.surface.showPacked(got.packed, { keepStack: true })) this.drawnChunks = new Set(got.chunks);
   }
 
   private applyTurn(): void {
@@ -1045,6 +1108,7 @@ export class SheetPane {
   private applyLayers(): void {
     this.surface.setBoardLayers(this.layerRows, this.hiddenLayers);
     this.layerList.setState({ rows: this.layerRows, hidden: this.hiddenLayers, stack: this.layerStack, stats: this.layerStats });
+    void this.fetchShown();
   }
 
   private nameOf(id: string): string {

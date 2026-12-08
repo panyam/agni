@@ -65,7 +65,7 @@ import { BOARD_PARAM, appBase, currentLocation, hasFile, locationToUrl, pageFlat
 import { pickBoard } from "./boardpicker.js";
 import { overlayPath, showDeclared } from "./declareboard.js";
 import { FileKind } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
-import { layerHiding, storageLayers } from "./boardlayers.js";
+import { EveryLayerSetting, everyLayerForced, layerHiding, storageLayers } from "./boardlayers.js";
 import { LocateReason } from "./query.js";
 import { delayedBusy } from "./busy.js";
 import { expectationCaptionStrip } from "./expectcaption.js";
@@ -205,6 +205,9 @@ class AppRoot extends BaseComponent {
     // netNames says whether the design's boards draw net names on their copper (agni issue 2029). The
     // canvas and every board view beside it follow it.
     const netNames = new NetNamesSetting(storage() ?? null, netNamesKey(location.pathname));
+    // everyLayer says boards open with every layer rather than the side in view (agni issue 2185):
+    // the reader's choice, the page's ?layers=all, or a server started with every layer on.
+    const everyLayer = new EveryLayerSetting(storage() ?? null, everyLayerForced(location.search, document.querySelector<HTMLElement>(".app")?.dataset.boardLayers));
     // The canvas draws through a SheetSurface, as every sheet view does (agni issue 1368). Its WebGL
     // drawing is the lifecycle's CanvasComponent on #view, and its SVG drawing the #svg-view host over it.
     const surface = new SheetSurface({
@@ -678,6 +681,7 @@ class AppRoot extends BaseComponent {
         onToggle: (name) => presenter.toggleBoardLayer(name),
         onSolo: (name) => presenter.soloBoardLayer(name),
         onPreset: (preset) => presenter.presetBoardLayers(preset),
+        everyLayer,
       },
       // A board the design does not declare is attached by opening the page again with ?board=
       // (agni issue 1367), so every snapshot the page ingests reads it and a link keeps it.
@@ -1042,13 +1046,14 @@ class AppRoot extends BaseComponent {
       },
       {
         sheets: () => presenter.sheetRefs().map((s) => ({ id: s.id, name: s.name })),
-        render: async (sheetId, mode, phase) => {
+        render: async (sheetId, mode, phase, hidden) => {
           if (sheetId === "board") void refreshAgreement();
           const d = presenter.drawing();
-          // A WebGL board view draws from the canvas's chunks (agni issue 2016).
+          // A WebGL board view draws from the canvas's chunks (agni issue 2016), the shown rows' alone
+          // (agni issue 2185).
           if (sheetId === "board" && mode === "webgl") {
-            const b = await presenter.boardForView(phase);
-            return { svg: "", packed: b.packed, boardLayers: b.boardLayers, boardStack: b.boardStack, boardStats: b.boardStats };
+            const b = await presenter.boardForView(phase, hidden);
+            return { svg: "", packed: b.packed, chunks: b.chunks, boardLayers: b.boardLayers, boardStack: b.boardStack, boardStats: b.boardStats };
           }
           const format = mode === "webgl" ? SheetFormat.PACKED : SheetFormat.SVG;
           const resp = await designViewClient().getSheet({ snapshot: await d.snapshot, sheet: sheetId, layout: d.layout, symbols: d.symbols, format });
@@ -1059,6 +1064,11 @@ class AppRoot extends BaseComponent {
             boardStack: resp.boardStack,
           };
         },
+        boardMore: async (hidden) => {
+          const b = await presenter.boardForView(undefined, () => hidden);
+          return { packed: b.packed, chunks: b.chunks };
+        },
+        everyLayer,
         // A view opens in the canvas's renderer. The native tool's pages carry no picks, so a view
         // opened beside a native canvas draws in SVG.
         renderer: () => (presenter.renderMode() === "webgl" ? "webgl" : "svg"),
@@ -1381,6 +1391,7 @@ class AppRoot extends BaseComponent {
     presenter.useDefaultMode(gpuMode);
     // A design's hidden board layers are kept in this browser (agni 1351), as a board view's turn is.
     presenter.layerStore = storageLayers(() => window.localStorage);
+    presenter.everyLayer = everyLayer;
     this.presenter = presenter;
 
     // WS9-044 added the highlight-style dropdown. Apply any saved style at boot, then update the

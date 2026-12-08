@@ -16,6 +16,13 @@ anywhere. **Checks** and **Review** stand on the rail down the right edge, and e
 of its own. A tab's ⋯ menu moves a panel into another drawer or into a new one, and a new drawer adds
 its own button to the rail.
 
+A board opens showing the side in view: its outer copper and silkscreen, the edge, the drills, the
+pours and the zones. The inner copper, the other side, and the side's mask, paste and courtyard
+start hidden, and each comes over the network only when you show it. Turn a board view over and it
+shows the other side. **Layers** turns on any row. Its **Open boards with every layer** checkbox
+opens every board with all its layers from the next open. Adding `?layers=all` to the page's address
+does the same for that page.
+
 To jump to a part, a net or a pin by name, press **Find** under the canvas's bar, or press **/**.
 Type part of the name, and Enter goes to the first match. When no name holds what you typed, its
 letters in order find a name too, so `usbc4dp` finds `/USB Hub/USBC4_D+`. There a `p` or an `n`
