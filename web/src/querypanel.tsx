@@ -169,7 +169,8 @@ function QueryPanel(props: {
   onExplain?: (tab: string) => void;
   onSaveCSV?: (tab: string) => void;
   onInspect: (sel: Selection) => void;
-  onLocate: (kind: string, subject: string, sheet: string | undefined, reason: LocateReason, pin?: string) => void;
+  // add says Shift was held, so the cell joins the selection rather than replacing it (agni issue 2177).
+  onLocate: (kind: string, subject: string, sheet: string | undefined, reason: LocateReason, pin?: string, add?: boolean) => void;
   onActivate: (tab: string, located: Located | undefined, previous: Located | undefined) => void;
   onClose: (tab: string) => void;
   // querySets are the sets the design's project keeps, offered in the Sets menu.
@@ -500,7 +501,14 @@ function QueryPanel(props: {
   // sheet that draws it otherwise (agni issue 1539). The badges beside the name list every sheet.
   const rowSheet = (sheets: readonly { id: string }[]): string | undefined =>
     chooseSheet(props.currentSheet(), sheets.map((b) => b.id)).open || undefined;
-  const pickCell = (kind: string, subject: string, sheet: string | undefined, reason: LocateReason, ref = "") => {
+  const pickCell = (kind: string, subject: string, sheet: string | undefined, reason: LocateReason, ref = "", add = false) => {
+    if (add) {
+      // Shift adds to the selection and leaves the tab's located cell alone.
+      if (kind === "pin") {
+        if (ref) props.onLocate(kind, ref, sheet, reason, subject, true);
+      } else props.onLocate(kind, subject, sheet, reason, undefined, true);
+      return;
+    }
     const sel = selectionFromCell(kind, subject, ref);
     props.setSelection(sel);
     if (kind === "pin") {
@@ -1095,7 +1103,7 @@ function QueryPanel(props: {
                                   type="button"
                                   class={`query-locate${isCurrent(kind, cell) ? " on" : ""}`}
                                   title={kind === "pin" ? `locate pin ${rowRef}.${cell}` : `locate ${kind} ${cell}`}
-                                  onClick={() => pickCell(kind, cell, rowSheet(row.cellSheets[ci()] ?? []), reason, row.cellRefs[ci()] ?? "")}
+                                  onClick={(e) => pickCell(kind, cell, rowSheet(row.cellSheets[ci()] ?? []), reason, row.cellRefs[ci()] ?? "", e.shiftKey)}
                                 >
                                   {cell}
                                 </button>
@@ -1196,7 +1204,7 @@ export function queryPanelIsland(
     // onSaveCSV saves the answer in the named tab as csv (agni issue 956). Absent, the panel offers
     // no save.
     onSaveCSV?: (tab: string) => void;
-    onLocate?: (kind: string, subject: string, sheet: string | undefined, reason: LocateReason, pin?: string) => void;
+    onLocate?: (kind: string, subject: string, sheet: string | undefined, reason: LocateReason, pin?: string, add?: boolean) => void;
     // onInspect opens the check results for one entity. Optional like onLocate, since an embedding
     // host may mount the query panel with no checks panel (C13).
     onInspect?: (sel: Selection) => void;

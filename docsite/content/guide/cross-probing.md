@@ -78,8 +78,18 @@ millimetres on the board, with Y up as the file places it. Click a point, then a
 shows the distance between them and its steps along x and y. A third click starts a new
 measurement. A click on a pad sets the pad's centre rather than the point under the cursor, so two
 pins read their exact pitch. Two pins of a 2.54 mm header read "2.540 mm centre to centre", which
-says both ends sat on centres, so you can tell it from an edge-to-edge gap. The box names the pad it
-snapped to, as "J1.2".
+says both ends sat on centres. The box names the pad it snapped to, as "J1.2".
+
+When both ends land on copper, the box gives the gap between the two features' edges beside the
+centre distance (agni issue 2176). Two 1.7 mm pads at 2.54 mm pitch read "gap 0.840 mm", the pitch
+less the two half-widths. A gap reads to a track's, an arc's or a via's edge, a pad's real outline
+with its rounded or cut corners, and a pour's outline and holes. A gap of 0 means the copper touches.
+The box gives the line's angle too, counterclockwise from the board's x axis.
+
+Where a via sits on a pour, or a pad on a track, the box lists every feature under the cursor, as
+"(1 of 2: via, pour; Tab to switch)". A click takes the first. **Tab** moves to the next and
+**Shift-Tab** back, and while the cursor stays where you clicked, the point you just set moves with
+it. So a via on a pour can be measured to the via's edge or to the pour's.
 
 The box also reads the copper under the cursor (agni issue 2027). On a track it gives the track's
 width and length, and on an arc its radius too. On a pad it gives the pad's size and shape, and its
@@ -90,6 +100,14 @@ pad's or a via's centre, or to the nearest point on a track's centreline. Hold *
 where the cursor is, as a clearance to the board's edge wants. Copper on a layer you hide reads
 nothing. A board view beside the canvas reads the copper too, whatever sheet the canvas shows, and
 reads only the layers that view shows (agni issue 2056).
+
+Select two parts on the board, by Shift-clicking the second, and Properties gives how far apart they
+sit (agni issue 2177). Shift-clicking a part's name in a query answer adds it the same way. For each
+pair it gives the distance between the parts' centres, the gap between their nearest pads' copper,
+and the gap between their courtyards when both have one. A part's centre is the middle of the box
+around its pads' centres, so two Measure clicks find the same point on a two-pad part. Properties
+measures up to six parts pair by pair. A rule reads the same numbers through
+[`board.part_distance`](../../reference/relations/board.part_distance/).
 
 The **mm** button switches to mils. **Escape** puts the tool away, and while it is on a click
 measures and selects nothing. It works in WebGL and in SVG, on the canvas and in each board view,

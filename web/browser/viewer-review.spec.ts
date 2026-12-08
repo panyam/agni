@@ -268,9 +268,16 @@ describe("the viewer improvements exercise", () => {
       });
 
       // #2177: two selected parts read their centre and edge distances.
-      await step("two parts apart", "jetson-cut", { waitsOn: ["#2177"], needs: ["board beside schematic"] }, async () => {
+      await step("two parts apart", "jetson-cut", { needs: ["board beside schematic"] }, async () => {
         await select(page, "R119");
         await select(page, "R120", true);
+        // The distances arrive with the board's features, after the area shows.
+        await page
+          .locator('[data-component="properties"]')
+          .first()
+          .getByText(/R119 to R120/)
+          .waitFor({ timeout: 30_000 })
+          .catch(() => {});
         const text = await propertiesText(page);
         const centre = /centre[^0-9]*(\d+(\.\d+)?)\s*mm/i.exec(text);
         const gap = /(gap|edge)[^0-9]*(\d+(\.\d+)?)\s*mm/i.exec(text);
@@ -319,7 +326,7 @@ describe("the viewer improvements exercise", () => {
       });
 
       // #2176: Measure gives the gap between two pads' copper, and the angle of the line.
-      await step("copper gap", "dimensions", { waitsOn: ["#2176"] }, async () => {
+      await step("copper gap", "dimensions", {}, async () => {
         await page.goto(`${probe.server.base}/mounts/render/dimensions.kicad_pcb/view?mode=svg`, { waitUntil: "networkidle" });
         await page.waitForSelector("#svg-view svg", { timeout: 60_000 });
         await page.locator(".canvas-measure").click();

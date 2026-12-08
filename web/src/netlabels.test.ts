@@ -29,6 +29,7 @@ function feature(f: Partial<Feature> & Pick<Feature, "kind" | "net">): Feature {
     to: "",
     area: 0,
     rings: [],
+    paths: [],
     box: { minX: 0, minY: 0, maxX: 0, maxY: 0 },
     ...f,
   };
