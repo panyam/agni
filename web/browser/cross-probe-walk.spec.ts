@@ -197,8 +197,12 @@ async function stepThrough(page: Page): Promise<string[]> {
 const opposite = (side: string): string => (side === "back" ? "front" : "back");
 
 // layerShown reads a board view's layer list for whether a row is on.
+// LAYERS_AT is where the walk presses L: the board view's bar, so the pointer never crosses the
+// drawing, where it would hover the board or the stack view.
+const LAYERS_AT = `${PANE} .sheetview-bar`;
+
 async function layerShown(page: Page, name: string): Promise<boolean> {
-  await openLayers(page, `${PANE} .sheetview-stage`);
+  await openLayers(page, LAYERS_AT);
   try {
     const box = page.locator(`${LAYER_POP} input[aria-label="${name}"]`).first();
     if ((await box.count()) === 0) throw new Error(`the board view lists no ${name} row`);
@@ -212,7 +216,7 @@ async function layerShown(page: Page, name: string): Promise<boolean> {
 // popup L opens over the view (agni issue 2178), and closes the popup again.
 async function setLayer(page: Page, name: string, on: boolean): Promise<void> {
   if ((await layerShown(page, name)) === on) return;
-  await openLayers(page, `${PANE} .sheetview-stage`);
+  await openLayers(page, LAYERS_AT);
   await page.locator(`${LAYER_POP} input[aria-label="${name}"]`).click({ timeout: 10_000 });
   await page.keyboard.press("Escape");
   if ((await layerShown(page, name)) !== on) throw new Error(`${name} did not turn ${on ? "on" : "off"}`);
@@ -557,7 +561,7 @@ for (const name of chosen) {
 
         await step("read each board layer's thickness", { needs: ["two views"] }, async () => {
           const pop = page.locator(LAYER_POP);
-          await openLayers(page, `${PANE} .sheetview-stage`);
+          await openLayers(page, LAYERS_AT);
           try {
             await pop.locator(".board-layer-row").first().waitFor({ state: "visible", timeout: 10_000 });
             const n = await pop.locator("[data-thickness]").count();
@@ -593,7 +597,7 @@ for (const name of chosen) {
           const pop = page.locator(LAYER_POP);
           const shown = () => pop.locator(".board-layer-row input").evaluateAll((ins) => ins.map((i) => [i.getAttribute("aria-label")!, (i as HTMLInputElement).checked] as [string, boolean]));
           const rowOf = (name: string) => pop.locator(".board-layer-row", { has: page.locator(`input[aria-label="${name}"]`) });
-          await openLayers(page, `${PANE} .sheetview-stage`);
+          await openLayers(page, LAYERS_AT);
           const before = { renderer: await board.getAttribute("data-renderer"), shown: await shown() };
           await page.keyboard.press("Escape");
           const innerLayers = before.shown.map(([name]) => name).filter((name) => /^In\d+\.Cu$/.test(name));
@@ -612,7 +616,7 @@ for (const name of chosen) {
           let inner: Probe | undefined;
           for (const layer of innerLayers) {
             // L, the layer's name and Enter show it alone (agni issue 2178).
-            await openLayers(page, `${PANE} .sheetview-stage`);
+            await openLayers(page, LAYERS_AT);
             const filter = page.locator(`${LAYER_POP} .board-layer-filter`);
             await filter.fill(layer);
             await filter.press("Enter");
@@ -635,7 +639,7 @@ for (const name of chosen) {
           await picked(page, inner.net);
           await lit(page, SHEET);
           // The reader's layers go back as they were, one row at a time.
-          await openLayers(page, `${PANE} .sheetview-stage`);
+          await openLayers(page, LAYERS_AT);
           const now = new Map(await shown());
           for (const [name, on] of before.shown) if (now.get(name) !== on) await rowOf(name).click({ timeout: 10_000 });
           await page.keyboard.press("Escape");
@@ -646,7 +650,7 @@ for (const name of chosen) {
             .catch(async () => {
               throw new Error(`the board view came back exploded ${await board.getAttribute("data-exploded")} in ${await board.getAttribute("data-renderer")}, not flat in ${before.renderer}`);
             });
-          await openLayers(page, `${PANE} .sheetview-stage`);
+          await openLayers(page, LAYERS_AT);
           const after = { shown: await shown() };
           await page.keyboard.press("Escape");
           if (JSON.stringify(after.shown) !== JSON.stringify(before.shown)) throw new Error("the board view came back with other layers hidden");
