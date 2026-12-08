@@ -31,11 +31,13 @@ A server holds a board once, a board opens with the side in view, Measure gives 
 - A server holds a board once, and `agni serve` sets the Go collector's limit from the container's (PR 2208).
 - Read-only requests read the kept board and copy nothing (PR 2214).
 - `/designs` says what it can't do, makes empty designs, sends only files a design reads (PR 2211), and adds artifacts by kind into slots (PRs 2216, 2220).
+- One artifact's upload keeps to the import caps and names what it left out (PR 2222).
 
 ### Fixed
 
 - Net names hide in a board view's Stack (PR 2200).
 - A KiCad poly drawn unfilled closes (PR 2215).
+- The CLI's link tests no longer ask a local `agni serve` (PR 2222).
 
 ## [v0.15.15] - 2026-12-07
 
