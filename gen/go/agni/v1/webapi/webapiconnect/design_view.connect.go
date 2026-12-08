@@ -127,10 +127,11 @@ type DesignViewServiceClient interface {
 	// client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
 	// are as GetBoardLayers'.
 	GetBoardKeys(context.Context, *connect.Request[webapi.GetBoardKeysRequest]) (*connect.Response[webapi.GetBoardKeysResponse], error)
-	// GetBoardFeatures answers the copper features of a set of a board's layers, and the board's
-	// outline, by geometry_key, for the measuring tool (agni issue 2027). A feature comes from the board
-	// file alone, so it shares the geometry's key, and the viewer asks for it once, when Measure turns
-	// on. Caching and refusals are as GetBoardLayers'.
+	// GetBoardFeatures answers the copper features and part courtyards of a set of a board's layers,
+	// and the board's outline, by geometry_key, for the measuring tool (agni issue 2027). A feature
+	// comes from the board file alone, so it shares the geometry's key, and the viewer asks for it once,
+	// when Measure turns on or an area of parts asks how far apart they sit (agni issue 2177). Caching
+	// and refusals are as GetBoardLayers'.
 	GetBoardFeatures(context.Context, *connect.Request[webapi.GetBoardFeaturesRequest]) (*connect.Response[webapi.GetBoardFeaturesResponse], error)
 	// GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
 	// device class, and says whether the node is a glyph, the generic box, the design's own symbol,
@@ -453,10 +454,11 @@ type DesignViewServiceHandler interface {
 	// client fetches about 160 KB of keys on Jetson rather than its layers again. Caching and refusals
 	// are as GetBoardLayers'.
 	GetBoardKeys(context.Context, *connect.Request[webapi.GetBoardKeysRequest]) (*connect.Response[webapi.GetBoardKeysResponse], error)
-	// GetBoardFeatures answers the copper features of a set of a board's layers, and the board's
-	// outline, by geometry_key, for the measuring tool (agni issue 2027). A feature comes from the board
-	// file alone, so it shares the geometry's key, and the viewer asks for it once, when Measure turns
-	// on. Caching and refusals are as GetBoardLayers'.
+	// GetBoardFeatures answers the copper features and part courtyards of a set of a board's layers,
+	// and the board's outline, by geometry_key, for the measuring tool (agni issue 2027). A feature
+	// comes from the board file alone, so it shares the geometry's key, and the viewer asks for it once,
+	// when Measure turns on or an area of parts asks how far apart they sit (agni issue 2177). Caching
+	// and refusals are as GetBoardLayers'.
 	GetBoardFeatures(context.Context, *connect.Request[webapi.GetBoardFeaturesRequest]) (*connect.Response[webapi.GetBoardFeaturesResponse], error)
 	// GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
 	// device class, and says whether the node is a glyph, the generic box, the design's own symbol,

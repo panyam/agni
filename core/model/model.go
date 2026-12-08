@@ -8,6 +8,7 @@
 package model
 
 import (
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 )
@@ -285,6 +286,13 @@ type Model interface {
 	// BoardZones returns the regions the designer drew to be filled, each with its net and layer
 	// (agni 1410). Empty without a board. A zone is intent; a net's copper is in BoardNets.
 	BoardZones() []BoardZone
+	// BoardFeatures returns the board's features as the measuring tool reads them: each track, arc,
+	// pad, via and pour, and each part's courtyard (agni issue 2177). Positions are in the board's own
+	// units, and BoardUnitsPerMm turns them into millimetres. Empty without a board. The model works
+	// them out on the first call, so a rule that never asks pays nothing.
+	BoardFeatures() []*geom.BoardFeature
+	// BoardUnitsPerMm is how many of the board's units make a millimetre, and 0 without a board.
+	BoardUnitsPerMm() float64
 	// BoardRules returns the copper minimums the design declares (board_rules, agni issue 933). Today
 	// they come from a KiCad project's board.design_settings.rules. It returns the zero value when the
 	// design declares none, so a rule can fall back to a fabrication floor of its own.

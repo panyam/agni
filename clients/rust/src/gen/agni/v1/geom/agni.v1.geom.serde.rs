@@ -994,6 +994,9 @@ impl serde::Serialize for BoardFeature {
         if !self.outline.is_empty() {
             len += 1;
         }
+        if !self.paths.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.BoardFeature", len)?;
         if self.kind != 0 {
             let v = board_feature::Kind::try_from(self.kind)
@@ -1100,6 +1103,9 @@ impl serde::Serialize for BoardFeature {
         if !self.outline.is_empty() {
             struct_ser.serialize_field("outline", &self.outline)?;
         }
+        if !self.paths.is_empty() {
+            struct_ser.serialize_field("paths", &self.paths)?;
+        }
         struct_ser.end()
     }
 }
@@ -1145,6 +1151,7 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
             "corner_radius",
             "cornerRadius",
             "outline",
+            "paths",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1176,6 +1183,7 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
             DrillSlot,
             CornerRadius,
             Outline,
+            Paths,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -1224,6 +1232,7 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
                             "drillSlot" | "drill_slot" => Ok(GeneratedField::DrillSlot),
                             "cornerRadius" | "corner_radius" => Ok(GeneratedField::CornerRadius),
                             "outline" => Ok(GeneratedField::Outline),
+                            "paths" => Ok(GeneratedField::Paths),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -1270,6 +1279,7 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
                 let mut drill_slot__ = None;
                 let mut corner_radius__ = None;
                 let mut outline__ = None;
+                let mut paths__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Kind => {
@@ -1464,6 +1474,12 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
                             }
                             outline__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Paths => {
+                            if paths__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("paths"));
+                            }
+                            paths__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(BoardFeature {
@@ -1494,6 +1510,7 @@ impl<'de> serde::Deserialize<'de> for BoardFeature {
                     drill_slot: drill_slot__,
                     corner_radius: corner_radius__.unwrap_or_default(),
                     outline: outline__.unwrap_or_default(),
+                    paths: paths__.unwrap_or_default(),
                 })
             }
         }
@@ -1513,6 +1530,7 @@ impl serde::Serialize for board_feature::Kind {
             Self::Pad => "KIND_PAD",
             Self::Via => "KIND_VIA",
             Self::Pour => "KIND_POUR",
+            Self::Courtyard => "KIND_COURTYARD",
         };
         serializer.serialize_str(variant)
     }
@@ -1530,6 +1548,7 @@ impl<'de> serde::Deserialize<'de> for board_feature::Kind {
             "KIND_PAD",
             "KIND_VIA",
             "KIND_POUR",
+            "KIND_COURTYARD",
         ];
 
         struct GeneratedVisitor;
@@ -1576,6 +1595,7 @@ impl<'de> serde::Deserialize<'de> for board_feature::Kind {
                     "KIND_PAD" => Ok(board_feature::Kind::Pad),
                     "KIND_VIA" => Ok(board_feature::Kind::Via),
                     "KIND_POUR" => Ok(board_feature::Kind::Pour),
+                    "KIND_COURTYARD" => Ok(board_feature::Kind::Courtyard),
                     _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
                 }
             }

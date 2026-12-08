@@ -58,7 +58,7 @@ func placedMeshes(t *testing.T, b *geom.BoardGeometry, pcb string, move [3]float
 			continue
 		}
 		var ring []float64
-		for _, q := range convexHull(pts) {
+		for _, q := range geomath.Hull(pts) {
 			ring = append(ring, q[0], q[1])
 		}
 		rings[p.GetRefDes()], tops[p.GetRefDes()] = ring, top
@@ -79,7 +79,7 @@ func meshVsKiCad(ring []float64, top, upm float64, m kicadModel) (out, in, dz fl
 	for k := 0; k+1 < len(m.ring); k += 2 {
 		pts = append(pts, [2]float64{m.ring[k] * upm, m.ring[k+1] * upm})
 	}
-	for _, q := range convexHull(pts) {
+	for _, q := range geomath.Hull(pts) {
 		theirs = append(theirs, q[0], q[1])
 	}
 	return out, outside(theirs, upm, mine), math.Abs(top - m.heightMm)
@@ -220,7 +220,7 @@ func stackMeshes(t *testing.T, b *geom.BoardGeometry, pcb string, shift [3]float
 			continue
 		}
 		var ring []float64
-		for _, q := range convexHull(pts) {
+		for _, q := range geomath.Hull(pts) {
 			ring = append(ring, q[0], q[1])
 		}
 		rings[body.GetRefDes()], tops[body.GetRefDes()] = ring, top
