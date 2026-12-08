@@ -47,6 +47,7 @@ import { meshGeometry, StackMeshes, type MeshSet } from "./stackmeshes.js";
 import { boardLookPlan, padPrimitives, type BoardLookPlan, type StackLook } from "./stacklook.js";
 import { mmOfWorld, worldOfMm, type BoardMeasurer } from "./measure.js";
 import { writeReadout } from "./readout.js";
+import type { Recolour } from "./layercolours.js";
 
 type Rgba = [number, number, number, number];
 
@@ -233,6 +234,15 @@ export class CanvasComponent extends BaseComponent {
       if (!this.touched) this.fit();
     }
   }
+
+  // setRecolour forwards the reader's layer colours to the renderer and its text (agni issue 2179),
+  // kept and applied again when a new sheet arrives, as the hidden groups are.
+  setRecolour(changes: readonly Recolour[]): void {
+    this.recolour = changes;
+    this.renderer?.setRecolour(changes);
+    this.overlay?.setRecolour(changes);
+  }
+  private recolour: readonly Recolour[] = [];
 
   // shownBounds is what a fit frames: the vertices of the layers the reader shows. A board's
   // documentation row, such as a drawing sheet, can sit far off the board, and a hidden one would
@@ -795,6 +805,7 @@ export class CanvasComponent extends BaseComponent {
     this.renderer = new Renderer(gl, sheet, { defer: true });
     lap("rendererMs");
     this.renderer.setHiddenGroups(this.hidden);
+    this.renderer.setRecolour(this.recolour);
     // A new sheet's camera replaces the old one, and a glide toward the old sheet stops with it.
     this.glide.stop();
     this.camera = new Camera(this.shownBounds(sheet));
@@ -803,6 +814,7 @@ export class CanvasComponent extends BaseComponent {
     this.applyOrder();
     this.overlay ??= this.makeOverlay();
     this.overlay?.setHiddenGroups(this.hidden);
+    this.overlay?.setRecolour(this.recolour);
     lap("cameraMs");
     // The labels go in after the first frame (agni issue 1503). Laying out a board's text, 5,732
     // labels on Jetson, held the first paint of its copper. Until then the layer shows nothing.

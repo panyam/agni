@@ -12,6 +12,7 @@ import type { HighlightSpec } from "./highlights.js";
 import { UPRIGHT, type Orientation, type Point } from "./orient.js";
 import { orderStrata, type StrataRow } from "./boardstrata.js";
 import { layerHiding } from "./boardlayers.js";
+import { layerColouring, type Recolour } from "./layercolours.js";
 import { membersIn, type Members } from "./area.js";
 import type { Selection } from "./selection.js";
 import type { PackedSheet, BoardLayerRow } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
@@ -149,6 +150,7 @@ export class SheetSurface {
     if (!gl) return false;
     this.drawnBy = "webgl";
     gl.setHiddenGroups(this.hiddenGroups);
+    gl.setRecolour(this.recolour);
     gl.setHighlights(this.highlights);
     gl.setOrientation(this.orientation);
     gl.showSheet(sheet, opts);
@@ -274,14 +276,31 @@ export class SheetSurface {
   // setBoardLayers hides a board's hidden layer rows in both renderers, by CSS scoped to this
   // surface's SVG drawing and by packed group in WebGL (agni issues 1351, 1401).
   setBoardLayers(rows: BoardLayerRow[], hidden: ReadonlySet<string>): void {
+    this.layerRows = rows;
+    this.hiddenRows = hidden;
     const h = layerHiding(rows, hidden, this.parts.layerScope);
+    const c = layerColouring(rows, this.colours, this.parts.layerScope);
     this.svg.touch();
-    this.parts.layerStyle.textContent = h.css;
-    this.parkCss = layerHiding(rows, hidden, "").css;
+    this.parts.layerStyle.textContent = [c.css, h.css].filter(Boolean).join("\n");
+    this.parkCss = [layerColouring(rows, this.colours, "").css, layerHiding(rows, hidden, "").css].filter(Boolean).join("\n");
     this.hiddenGroups = h.groups;
-    this.parts.gl(false)?.setHiddenGroups(h.groups);
+    this.recolour = c.groups;
+    const gl = this.parts.gl(false);
+    gl?.setHiddenGroups(h.groups);
+    gl?.setRecolour(c.groups);
     this.netLabels.redraw();
   }
+  private layerRows: BoardLayerRow[] = [];
+  private hiddenRows: ReadonlySet<string> = new Set();
+
+  // setLayerColours draws the board's rows in the reader's colours (agni issue 2179), over the rows
+  // and hidden set setBoardLayers last took.
+  setLayerColours(colours: ReadonlyMap<string, string>): void {
+    this.colours = colours;
+    this.setBoardLayers(this.layerRows, this.hiddenRows);
+  }
+  private colours: ReadonlyMap<string, string> = new Map();
+  private recolour: Recolour[] = [];
 
   // drawn lists the parts and nets the drawing on screen draws, or null before one is drawn.
   drawn(): { refs: string[]; nets: string[] } | null {

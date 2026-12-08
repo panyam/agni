@@ -262,3 +262,22 @@ describe("occluded labels", () => {
     expect([el("A").style.visibility, el("C").style.visibility, el("C").style.display]).toEqual(["", "", "none"]);
   });
 });
+
+// A reader's layer colour reaches a board's WebGL text, for text of the layer's group packed in the
+// layer's colour, and survives the next sheet (agni issue 2179).
+describe("recoloured layers", () => {
+  it("draws a group's text of the row's colour in the reader's colour, and keeps it across setContent", () => {
+    const host = document.createElement("div");
+    const overlay = new TextOverlay(host);
+    const label = { x: 10, y: 20, text: "", height: 5, rotationDeg: 0, justify: "", color: "#c1b61b", maxWidth: 0, runs: [] };
+    const labels = [{ ...label, text: "R1", group: 11 }, { ...label, text: "U1", group: 12 }, { ...label, text: "X", group: 11, color: "#000000" }];
+    overlay.setContent([], labels, "");
+    const fill = (t: string) => [...host.querySelectorAll<SVGElement>("text")].find((e) => e.textContent === t)!.getAttribute("fill");
+    overlay.setRecolour([{ groups: [11], from: "#c1b61b", to: "#ff8800" }]);
+    expect([fill("R1"), fill("U1"), fill("X")]).toEqual(["#ff8800", "#c1b61b", "#000000"]);
+    overlay.setContent([], labels, "");
+    expect(fill("R1")).toBe("#ff8800");
+    overlay.setRecolour([]);
+    expect(fill("R1")).toBe("#c1b61b");
+  });
+});

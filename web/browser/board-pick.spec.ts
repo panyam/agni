@@ -182,7 +182,7 @@ describe("hiding a board layer", () => {
       await clickAndRead(page, at, net);
 
       await showPanel(page, "overview");
-      await page.locator(".board-layer-row", { hasText: "In1.Cu" }).locator("input").click();
+      await page.locator(".board-layer-row", { hasText: "In1.Cu" }).locator("input[type=checkbox]").click();
       await page.waitForFunction((sel) => document.querySelector(sel)!.getClientRects().length === 0, track, { timeout: 30_000 });
       await hideDrawers(page);
       const reached = (p: { x: number; y: number }) =>
@@ -197,7 +197,7 @@ describe("hiding a board layer", () => {
       // The design keeps the choice through a reload.
       await page.reload({ waitUntil: "networkidle" });
       await open();
-      expect(await page.locator(".board-layer-row", { hasText: "In1.Cu" }).locator("input").isChecked()).toBe(false);
+      expect(await page.locator(".board-layer-row", { hasText: "In1.Cu" }).locator("input[type=checkbox]").isChecked()).toBe(false);
       expect(await page.$eval(track, (el) => el.getClientRects().length)).toBe(0);
 
       // A double-click shows one layer alone. The panel draws its rows again after the first click's
@@ -237,14 +237,14 @@ describe("hiding a board layer", () => {
       const rows = page.locator(`${LAYER_POP} .board-layer-row`);
       await rows.first().waitFor({ state: "visible", timeout: 10_000 });
       const swatch = (name: string) =>
-        rows.filter({ hasText: name }).locator(".board-layer-swatch").evaluate((el) => getComputedStyle(el).backgroundColor);
+        rows.filter({ hasText: name }).locator(".board-layer-swatch").evaluate((el) => (el instanceof HTMLInputElement ? el.value : getComputedStyle(el).backgroundColor));
       expect(await swatch("In1.Cu"), "In1.Cu and In2.Cu share a swatch colour").not.toBe(await swatch("In2.Cu"));
 
-      await rows.filter({ hasText: "In1.Cu" }).locator("input").click();
+      await rows.filter({ hasText: "In1.Cu" }).locator("input[type=checkbox]").click();
       await page.waitForFunction((sel) => document.querySelector(sel)!.getClientRects().length === 0, inner(`${PANE} .sheetview-canvas`), { timeout: 10_000 });
       expect(await drawn(inner("#svg-view")), "hiding In1.Cu beside the canvas hid it on the canvas too").toBe(true);
       expect(await drawn(`${PANE} .sheetview-canvas [data-layer="In2.Cu"]`)).toBe(true);
-      expect(await page.locator('.sheet-overview .board-layer-row, #sheet-overview .board-layer-row', { hasText: "In1.Cu" }).locator("input").isChecked()).toBe(true);
+      expect(await page.locator('.sheet-overview .board-layer-row, #sheet-overview .board-layer-row', { hasText: "In1.Cu" }).locator("input[type=checkbox]").isChecked()).toBe(true);
     });
   }, 90_000);
 });

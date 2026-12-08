@@ -3,6 +3,7 @@ import type { CameraView } from "./camera.js";
 import type { Turn } from "./orient.js";
 import type { Vec3 } from "./stackcamera.js";
 import { planeMatrix } from "./stacktext.js";
+import type { Recolour } from "./layercolours.js";
 
 const SVGNS = "http://www.w3.org/2000/svg";
 
@@ -220,6 +221,7 @@ export class TextOverlay {
         t.setAttribute("font-size", String(fontPx));
         if (l.fontFamily) t.setAttribute("font-family", l.fontFamily);
         t.setAttribute("fill", l.color);
+        t.setAttribute("data-fill", l.color);
         t.setAttribute("text-anchor", labelAnchor(l.justify));
         t.setAttribute("dominant-baseline", labelBaseline(l.justify));
         // A board text whose run length the engine knows draws at exactly that length, as the SVG
@@ -255,6 +257,7 @@ export class TextOverlay {
       }
     }
     this.applyHidden();
+    this.applyRecolour();
   }
 
   // planes holds one <g> per primitive group, holding that group's text, so the stack view can put
@@ -342,6 +345,25 @@ export class TextOverlay {
     this.applyHidden();
   }
   private hidden = new Set<number>();
+
+  // setRecolour draws the text of a reader's recoloured layers in the reader's colour (agni issue
+  // 2179). A text keeps the colour it was packed in unless its group and that colour match a change.
+  // The change rewrites the fill attribute, so the stack view's board look, a style rule, still wins.
+  // It is kept across setContent.
+  setRecolour(changes: readonly Recolour[]): void {
+    this.recolour = new Map();
+    for (const ch of changes) for (const g of ch.groups) this.recolour.set(`${g} ${ch.from}`, ch.to);
+    this.applyRecolour();
+  }
+  private recolour = new Map<string, string>();
+
+  private applyRecolour(): void {
+    for (const el of this.svg.querySelectorAll<SVGElement>("text[data-fill]")) {
+      const from = el.getAttribute("data-fill") ?? "";
+      const to = this.recolour.get(`${el.getAttribute("data-group") ?? "0"} ${from.toLowerCase()}`);
+      el.setAttribute("fill", to ?? from);
+    }
+  }
 
   private applyHidden(): void {
     for (const el of this.svg.querySelectorAll<SVGElement>("[data-group]")) {

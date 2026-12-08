@@ -8,6 +8,7 @@
 import { DecodedSheet, Primitive, KIND_LINE_STRIP, KIND_LINE_LOOP, KIND_POINTS, KIND_TRIANGLES, pickOnly } from "./packed.js";
 import { Bounds } from "./camera.js";
 import { buildBatches, wideCount, type Batches, type Chunk, type Stroke } from "./glbatch.js";
+import { groupColours, type Recolour } from "./layercolours.js";
 
 type Rgba = [number, number, number, number];
 
@@ -238,6 +239,13 @@ export class Renderer {
   // every other drawing leaves them empty.
   private lookGroups: Map<number, Rgba> = new Map();
   private lookPrims: Map<number, Rgba> = new Map();
+  // readerGroups holds the reader's layer colours (agni issue 2179), resolved against this sheet's
+  // packed colours by groupColours. A look wins over them. packedColors keeps the sheet's own hex
+  // colours for that match, and recolour the changes, so a new sheet resolves them again.
+  private readerGroups: Map<number, Rgba> = new Map();
+  private packedColors: string[] = [];
+  private packedAlphas: number[] = [];
+  private recolour: readonly Recolour[] = [];
   // lit holds the chunks with a highlighted primitive. Such a chunk draws around its highlighted
   // primitives, which draw one by one in their colour, in their place.
   private lit = new Set<number>();
@@ -304,6 +312,9 @@ export class Renderer {
 
     // A group with an alpha draws translucent, as a board's zones wash over it (agni issue 1334).
     this.colors = sheet.groupColors.map((c, g) => hexToRgba(c, DEFAULT_COLOR, sheet.groupAlphas?.[g] || 1));
+    this.packedColors = sheet.groupColors;
+    this.packedAlphas = sheet.groupAlphas ?? [];
+    this.resolveRecolour();
     this.background = hexToRgba(sheet.backgroundColor, WHITE);
     if (!this.defer) this.prepare();
   }
@@ -344,8 +355,23 @@ export class Renderer {
     this.markLit();
   }
 
+  // setRecolour replaces the reader's layer colours. A group keeps its packed alpha, so a zone's wash
+  // stays translucent in its new colour.
+  setRecolour(changes: readonly Recolour[]): void {
+    this.version++;
+    this.recolour = changes;
+    this.resolveRecolour();
+  }
+
+  private resolveRecolour(): void {
+    this.readerGroups = new Map();
+    for (const [g, hex] of groupColours(this.recolour, this.packedColors)) {
+      this.readerGroups.set(g, hexToRgba(hex, DEFAULT_COLOR, this.packedAlphas[g] || 1));
+    }
+  }
+
   private groupColor(group: number): Rgba {
-    return this.lookGroups.get(group) ?? this.colors[group] ?? DEFAULT_COLOR;
+    return this.lookGroups.get(group) ?? this.readerGroups.get(group) ?? this.colors[group] ?? DEFAULT_COLOR;
   }
 
   // markLit finds the chunks holding a primitive with a colour of its own, a highlight's or a look's.
