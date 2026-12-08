@@ -610,6 +610,13 @@ for (const name of chosen) {
           const height = Number(await gl.getAttribute("data-stack-height-mm"));
           if (!(Math.abs(height - walk.stack.thicknessMm) <= 0.001)) throw new Error(`at explode 0 the stack draws ${height} mm tall, not the stated ${walk.stack.thicknessMm} mm`);
           await slider.fill("60");
+          // What the stack offers before any layer shows alone, for the failure message below.
+          await page.waitForTimeout(1000);
+          const probesAtOpen = await page.evaluate((p) => {
+            const gl = document.querySelector(`${p} canvas.sheetview-gl`) as HTMLCanvasElement | null;
+            const probes = JSON.parse(gl?.getAttribute("data-stack-probes") ?? "[]") as { layer: string }[];
+            return `${[...new Set(probes.map((q) => q.layer))].join(", ") || "no layer"} (canvas ${gl?.width}x${gl?.height}, renderer ${document.querySelector(p)?.getAttribute("data-renderer")})`;
+          }, PANE);
           // An inner layer that is all plane draws nothing with the Zones row hidden, as on the flat board,
           // so the step shows each inner layer alone until one has copper to click.
           type Probe = { layer: string; net: string; x: number; y: number };
@@ -637,7 +644,7 @@ for (const name of chosen) {
           }
           if (!inner) {
             const probes = await page.evaluate((p) => JSON.parse(document.querySelector(`${p} canvas.sheetview-gl`)?.getAttribute("data-stack-probes") ?? "[]") as Probe[], PANE);
-            throw new Error(`none of ${innerLayers.join(", ")} shown alone offers copper to click: probes on ${[...new Set(probes.map((q) => q.layer))].join(", ") || "no layer"}, hidden ${await board.getAttribute("data-hidden-layers")}`);
+            throw new Error(`none of ${innerLayers.join(", ")} shown alone offers copper to click: probes on ${[...new Set(probes.map((q) => q.layer))].join(", ") || "no layer"}, hidden ${await board.getAttribute("data-hidden-layers")}; when the stack opened, probes on ${probesAtOpen}`);
           }
           const box = (await gl.boundingBox())!;
           await page.mouse.click(box.x + inner.x, box.y + inner.y);
