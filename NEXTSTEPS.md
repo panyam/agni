@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-08, at `e2e0cb0c`.
+Last pruned 2026-12-08, at `d7e93760`.
 
 ## At a glance
 
@@ -18,7 +18,7 @@ Last pruned 2026-12-08, at `e2e0cb0c`.
 copper gap and the angle, Tab picks among overlapping features, and Properties gives each pair of up
 to six selected parts' centre, copper and courtyard gaps. `board.part_distance` gives the same to a
 query, and `internal/geomath/testdata/featuregap.json` holds the Go and TypeScript gap code
-together. #2213 (P3) holds its two follow-ups. PR 2201 closed #2183. `make exercise-viewer-review`
+together. PR 2215 closed #2213: a board view follows an area by its parts, and the KiCad reader closes a poly drawn unfilled, so Jetson's 294 polygon courtyards draw and measure their last edge. PR 2201 closed #2183. `make exercise-viewer-review`
 walks a step per ticket on Jetson's cut and on `tools/pourboard -meander 16 -parts`, and judges each
 server's peak against `web/browser/viewer-review-baseline.json`. It last ran headless at PR 2210's
 branch on 2026-12-08, with "copper gap" and "two parts apart" ok. "Measure keeps up" passes its
