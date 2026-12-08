@@ -229,7 +229,13 @@ func graphicShape(n *node, base string, place func(*geom.Point) *geom.Point) *ge
 		if len(pp) == 0 {
 			return nil
 		}
-		return &geom.Shape{Kind: geom.Shape_KIND_POLYLINE, Points: pp, Fill: graphicFill(n)}
+		fill := graphicFill(n)
+		// KiCad always closes a poly. A filled one draws as a polygon, which closes itself, so only an
+		// unfilled one repeats its first point to keep its last edge (agni issue 2213).
+		if last := pp[len(pp)-1]; fill == geom.Shape_FILL_UNSPECIFIED && len(pp) > 2 && (last.X != pp[0].X || last.Y != pp[0].Y) {
+			pp = append(pp, &geom.Point{X: pp[0].X, Y: pp[0].Y})
+		}
+		return &geom.Shape{Kind: geom.Shape_KIND_POLYLINE, Points: pp, Fill: fill}
 	}
 	return nil
 }

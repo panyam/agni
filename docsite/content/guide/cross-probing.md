@@ -106,7 +106,9 @@ nothing. A board view beside the canvas reads the copper too, whatever sheet the
 reads only the layers that view shows (agni issue 2056).
 
 Select two parts on the board, by Shift-clicking the second, and Properties gives how far apart they
-sit (agni issue 2177). Shift-clicking a part's name in a query answer adds it the same way. For each
+sit (agni issue 2177). Shift-clicking a part's name in a query answer adds it the same way. A board
+view beside the canvas follows the area by its parts and loose pins, turning to their side, and leaves
+the layers its nets run on as they are (agni issue 2213). For each
 pair it gives the distance between the parts' centres, the gap between their nearest pads' copper,
 and the gap between their courtyards when both have one. A part's centre is the middle of the box
 around its pads' centres, so two Measure clicks find the same point on a two-pad part. Properties

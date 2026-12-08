@@ -71,6 +71,15 @@ export interface Located {
   follow?: BoardFollow;
 }
 
+// locatedOf reads a LocateSubjects answer about one selection, which may name several subjects, as an
+// area does (agni issue 2213). Its sheets are every sheet that draws any subject, in the order the
+// answer first names them. With board asked and a subject on the board, a board view follows the
+// whole selection by the answer's one board_follow.
+export function locatedOf(resp: { subjects: readonly { sheetIds: readonly string[] }[]; boardFollow?: BoardFollow }, board: boolean): Located {
+  const sheets = [...new Set(resp.subjects.flatMap((s) => s.sheetIds))];
+  return board && sheets.includes("board") ? { sheets, follow: resp.boardFollow } : { sheets };
+}
+
 // FOLLOW_SIDE_KEY keeps a reader's choice to turn off a board view's following of side and layers
 // (agni issue 1587). Every board view shares it, and an absent key means on.
 export const FOLLOW_SIDE_KEY = "agni.board.followSide";

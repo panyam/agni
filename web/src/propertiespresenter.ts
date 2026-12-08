@@ -86,6 +86,19 @@ export function areaSubjects(sel: Selection): SubjectRef[] {
   return out;
 }
 
+// followSubjects names what a view locates a selection by. An area goes by its parts and loose pins,
+// so a board view turns to their side and shows their pads' layers rather than every layer its nets
+// run on (agni issue 2213). An area holding only wires goes by its nets.
+export function followSubjects(sel: Selection): SubjectRef[] {
+  if (sel.kind !== "area") {
+    const s = subjectOf(sel);
+    return s ? [s] : [];
+  }
+  const all = areaSubjects(sel);
+  const placed = all.filter((s) => s.kind !== "net");
+  return placed.length > 0 ? placed : all;
+}
+
 export class PropertiesPresenter {
   private mount = "";
   private path = "";
