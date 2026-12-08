@@ -643,8 +643,12 @@ for (const name of chosen) {
             if (inner) break;
           }
           if (!inner) {
+            const draws = async () => Number(await page.locator(`${PANE} canvas.sheetview-gl`).getAttribute("data-draws"));
+            const d0 = await draws();
+            await page.waitForTimeout(1000);
+            const drawsNote = `the stack drew ${(await draws()) - d0} times in the next second`;
             const probes = await page.evaluate((p) => JSON.parse(document.querySelector(`${p} canvas.sheetview-gl`)?.getAttribute("data-stack-probes") ?? "[]") as Probe[], PANE);
-            throw new Error(`none of ${innerLayers.join(", ")} shown alone offers copper to click: probes on ${[...new Set(probes.map((q) => q.layer))].join(", ") || "no layer"}, hidden ${await board.getAttribute("data-hidden-layers")}; when the stack opened, probes on ${probesAtOpen}`);
+            throw new Error(`none of ${innerLayers.join(", ")} shown alone offers copper to click: probes on ${[...new Set(probes.map((q) => q.layer))].join(", ") || "no layer"}, hidden ${await board.getAttribute("data-hidden-layers")}; when the stack opened, probes on ${probesAtOpen}; ${drawsNote}`);
           }
           const box = (await gl.boundingBox())!;
           await page.mouse.click(box.x + inner.x, box.y + inner.y);
