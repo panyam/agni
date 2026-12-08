@@ -304,7 +304,7 @@ const findOnBoard: Step[] = [
     run: async (r) => {
       await r.press("Control+g");
       const row = r.page.locator(".sheet-tile-row", { has: r.page.locator(".sheet-tile-name", { hasText: /^Board$/ }) });
-      const b = await row.locator(".sheet-tile-beside").boundingBox({ timeout: 30_000 });
+      const b = await restingBox(r.page, row.locator(".sheet-tile-beside"));
       if (!b) throw new Error("the Sheets panel lists no Board");
       await r.click(b.x + b.width / 2, b.y + b.height / 2);
       // The view names its renderer once it has drawn the board, in SVG or in WebGL.
@@ -326,7 +326,7 @@ const findOnBoard: Step[] = [
     caption: "Click it: the schematic opens its sheet and zooms in, and the board centres on it",
     run: async (r, d) => {
       const name = r.page.locator(".query-row .query-locate", { hasText: new RegExp(`^${d.find}$`) }).first();
-      const b = await name.boundingBox();
+      const b = await restingBox(r.page, name);
       if (!b) throw new Error(`${d.find} is not in the answer`);
       await r.click(b.x + b.width / 2, b.y + b.height / 2);
       await onSheet(r.page, d.findSheet);
@@ -741,10 +741,26 @@ async function stillInList(page: Page, subject: string): Promise<void> {
   if (!inView) throw new Error(`the Changes list moved ${subject}'s row out of view`);
 }
 
+// restingBox is an element's box once it has held still for two animation frames (agni issue 2231). A
+// recorded journey plays with motion on, so a drawer glides in, and a box read mid-glide sends the
+// reader's slow pointer to where the control was rather than where it ends up.
+async function restingBox(page: Page, el: ReturnType<Page["locator"]>): Promise<{ x: number; y: number; width: number; height: number } | null> {
+  await el.waitFor({ state: "visible", timeout: 30_000 });
+  const frame = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done(null))));
+  let last = await el.boundingBox();
+  for (let still = 0, i = 0; still < 2 && i < 120; i++) {
+    await frame();
+    const b = await el.boundingBox();
+    still = b && last && b.x === last.x && b.y === last.y && b.width === last.width && b.height === last.height ? still + 1 : 0;
+    last = b;
+  }
+  return last;
+}
+
 // clickOn scrolls an element into view and clicks its middle at the reader's pace.
 async function clickOn(r: Reader, el: ReturnType<Page["locator"]>): Promise<void> {
   await el.scrollIntoViewIfNeeded({ timeout: 30_000 });
-  const b = await el.boundingBox();
+  const b = await restingBox(r.page, el);
   if (!b) throw new Error("the element to click is not on screen");
   await r.click(b.x + b.width / 2, b.y + b.height / 2);
 }
