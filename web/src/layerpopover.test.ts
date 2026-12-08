@@ -101,6 +101,7 @@ describe("LayerPopover", () => {
     key(p, "Enter");
     key(p, "Escape");
     expect(p.isOpen).toBe(false);
+    expect(p.element.contains(document.activeElement)).toBe(false);
     expect(shown(h)).toEqual(["In2.Cu", "Edge"]);
     p.show({ x: 0, y: 0 });
     expect(cursor(p)).toBe("In2.Cu");

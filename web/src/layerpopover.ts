@@ -89,7 +89,11 @@ export class LayerPopover {
     this.focusFilter();
   }
 
+  // close hides the popup and takes the focus out of its filter, so the next key reaches the page's
+  // shortcuts rather than a hidden text box.
   close(): void {
+    const focused = this.doc.activeElement as HTMLElement | null;
+    if (focused && this.element.contains(focused)) focused.blur();
     this.element.hidden = true;
   }
 
