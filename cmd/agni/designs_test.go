@@ -140,3 +140,28 @@ func TestPutReplacesAnArtifactWhole(t *testing.T) {
 		t.Errorf("artifacts after rm = %q, %v; want none", out, err)
 	}
 }
+
+// put --type sends expect_type, so a schematic put as a board is refused and nothing is written
+// (agni issue 2217).
+func TestPutTypeRefusesFilesOfAnotherType(t *testing.T) {
+	srv := storeServer(t, t.TempDir())
+	if out, err := runDesigns(t, srv.URL, "create", "ty"); err != nil {
+		t.Fatalf("create: %v\n%s", err, out)
+	}
+	dir := t.TempDir()
+	writeFiles(t, dir, map[string]string{"ty.kicad_sch": "(kicad_sch)"})
+	out, err := runDesigns(t, srv.URL, "put", "ty", "board", dir, "--type", "board")
+	if err == nil || !strings.Contains(err.Error(), "read as a schematic, from ty.kicad_sch, not a board") {
+		t.Errorf("put --type board of a schematic = %v\n%s; want the server's refusal naming what it read as", err, out)
+	}
+	if out, err := runDesigns(t, srv.URL, "artifacts", "ty"); err != nil || strings.TrimSpace(out) != "" {
+		t.Errorf("artifacts after the refused put = %q, %v; want none", out, err)
+	}
+	if out, err := runDesigns(t, srv.URL, "put", "ty", "schematic", dir, "--type", "schematic"); err != nil {
+		t.Errorf("put --type schematic of a schematic: %v\n%s", err, out)
+	}
+	out, err = runDesigns(t, srv.URL, "put", "ty", "x", dir, "--type", "bom")
+	if err == nil || !strings.Contains(err.Error(), "--type takes schematic, board, netlist, symbols, params or other") {
+		t.Errorf("put --type bom = %v\n%s; want a refusal listing the types put takes", err, out)
+	}
+}

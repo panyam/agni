@@ -205,14 +205,22 @@ whether the server has read them or not. A tag it hasn't read says "not read yet
 		},
 	}
 
+	var putTypeFlag string
 	put := &cobra.Command{
 		Use:   "put <id> <artifact> <file-or-folder>",
 		Short: "Create an artifact, or replace all its files",
 		Long: `put sends a file, or every file under a folder with its path relative to that folder, as one
 artifact of the design. An artifact of that name is replaced whole, so a schematic never holds sheets
-from two releases. Only the contents the server lacks are uploaded.`,
+from two releases. Only the contents the server lacks are uploaded.
+
+--type says what the files hold, as the designs page does when a person adds a board. The server
+refuses files that read as another type, and writes nothing.`,
 		Args: cobra.ExactArgs(3),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			expect, err := putType(putTypeFlag)
+			if err != nil {
+				return err
+			}
 			c, err := client(cmd)
 			if err != nil {
 				return err
@@ -221,7 +229,7 @@ from two releases. Only the contents the server lacks are uploaded.`,
 			if err != nil {
 				return err
 			}
-			req := &webapi.UpdateArtifactRequest{Artifact: files.artifact(service.ArtifactName(designID(args[0]), args[1])), AllowMissing: true}
+			req := &webapi.UpdateArtifactRequest{Artifact: files.artifact(service.ArtifactName(designID(args[0]), args[1])), AllowMissing: true, ExpectType: expect}
 			a, err := retryUpload(cmd.Context(), c, files, func() (*webapi.Artifact, error) { return unary(cmd.Context(), c.designs.UpdateArtifact, req) })
 			if err != nil {
 				return err
@@ -230,6 +238,7 @@ from two releases. Only the contents the server lacks are uploaded.`,
 			return nil
 		},
 	}
+	put.Flags().StringVar(&putTypeFlag, "type", "", "what the files hold: schematic, board, netlist, symbols, params or other; the server refuses files of another type")
 
 	rm := &cobra.Command{
 		Use:   "rm <id> [<artifact>]",
@@ -1115,4 +1124,31 @@ func displayFolder(f string) string {
 		return "."
 	}
 	return f
+}
+
+// putTypes are the types put --type takes, in the order its refusal lists them. A BOM is left out,
+// since the server refuses it as an expect_type: no format makes a file a BOM.
+var putTypes = []webapi.ArtifactType{
+	webapi.ArtifactType_ARTIFACT_TYPE_SCHEMATIC,
+	webapi.ArtifactType_ARTIFACT_TYPE_BOARD,
+	webapi.ArtifactType_ARTIFACT_TYPE_NETLIST,
+	webapi.ArtifactType_ARTIFACT_TYPE_SYMBOLS,
+	webapi.ArtifactType_ARTIFACT_TYPE_PARAMS,
+	webapi.ArtifactType_ARTIFACT_TYPE_OTHER,
+}
+
+// putType reads put's --type. Empty is UNSPECIFIED, so the server takes whatever the files read as
+// (agni issue 2217).
+func putType(s string) (webapi.ArtifactType, error) {
+	if s == "" {
+		return webapi.ArtifactType_ARTIFACT_TYPE_UNSPECIFIED, nil
+	}
+	words := make([]string, len(putTypes))
+	for i, t := range putTypes {
+		words[i] = strings.ToLower(strings.TrimPrefix(t.String(), "ARTIFACT_TYPE_"))
+		if strings.EqualFold(s, words[i]) {
+			return t, nil
+		}
+	}
+	return 0, fmt.Errorf("--type takes %s or %s, not %q", strings.Join(words[:len(words)-1], ", "), words[len(words)-1], s)
 }

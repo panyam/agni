@@ -256,13 +256,14 @@ Say a user keeps a design `memory_unit` from a KiCad folder:
 ```bash
 agni designs push ./memory_unit --series b200 --remote http://localhost:8080
 agni designs list --series b200 --remote http://localhost:8080
-agni designs put memory_unit schematic ./memory_unit-fixed/ --remote http://localhost:8080
+agni designs put memory_unit schematic ./memory_unit-fixed/ --type schematic --remote http://localhost:8080
 ```
 
 `push` puts the folder's schematic, with its sheets, and its board as two artifacts of the design.
-`put` later replaces the schematic, every sheet in one write, and leaves the board alone. The
-`check`, `diff` and `query` commands then name the stored design instead of a folder, and the server
-reads its own copy (agni issue 1695):
+`put` later replaces the schematic, every sheet in one write, and leaves the board alone. With
+`--type schematic` the server refuses the folder if its files read as a board or a netlist, and
+writes nothing (agni issue 2217). The `check`, `diff` and `query` commands then name the stored
+design instead of a folder, and the server reads its own copy (agni issue 1695):
 
 ```bash
 agni check designs/memory_unit --remote http://localhost:8080
