@@ -7,6 +7,13 @@
 //
 // The output is the same for the same flags. Outer and inner signal layers carry a track between
 // each pair of neighbouring vias, so the first frame has copper to draw.
+//
+// -meander and -parts make the board dense, for timing Measure (agni issue 2181) and the switch to
+// SVG (agni issue 2183) on a board of a few hundred thousand primitives. -meander draws each track
+// as that many zigzag segments. -parts places a part in every grid cell on both outer sides, with
+// -pins pads each. Both are off by default, so the slow-link exercise's board does not change.
+//
+//	go run ./tools/pourboard -meander 16 -parts -o /tmp/pourboard/pourboard.xml
 package main
 
 import (
@@ -24,6 +31,9 @@ func main() {
 	rows := flag.Int("rows", 48, "via rows")
 	planes := flag.Int("planes", 6, "inner plane layers, each a board-sized pour")
 	segs := flag.Int("segments", 24, "segments in each clearance hole's circle")
+	meander := flag.Int("meander", 1, "segments in each track, drawn as a zigzag when more than 1")
+	parts := flag.Bool("parts", false, "place a part in every grid cell on the top and bottom sides")
+	pins := flag.Int("pins", 8, "pads on each part, in two rows; rounded up to even")
 	flag.Parse()
 	if err := os.MkdirAll(filepath.Dir(*out), 0o750); err != nil {
 		fail(err)
@@ -33,7 +43,7 @@ func main() {
 		fail(err)
 	}
 	w := bufio.NewWriter(f)
-	write(w, board{cols: *cols, rows: *rows, planes: *planes, segments: *segs})
+	write(w, board{cols: *cols, rows: *rows, planes: *planes, segments: *segs, meander: max(*meander, 1), parts: *parts, pins: max((*pins+1)/2*2, 2)})
 	if err := w.Flush(); err != nil {
 		fail(err)
 	}
@@ -50,6 +60,9 @@ func fail(err error) {
 // board is the generated board's shape. Vias sit on a grid with a 2.5 mm pitch inside a 3 mm margin.
 type board struct {
 	cols, rows, planes, segments int
+	meander                      int
+	parts                        bool
+	pins                         int
 }
 
 const (
@@ -58,6 +71,9 @@ const (
 	clearance = 0.6 // each plane's hole radius around a via, in mm
 	drill     = 0.3
 	inset     = 0.5 // each plane's pour stops this far inside the board edge
+	zigzag    = 0.3 // a meandered track's swing either side of the straight line, in mm
+	pinPitch  = 0.25
+	rowGap    = 0.5 // each pad row sits this far from the part's centre line
 )
 
 func (b board) width() float64  { return 2*margin + float64(b.cols-1)*pitch }
@@ -84,7 +100,11 @@ func write(w *bufio.Writer, b board) {
   <Content>
     <DictionaryStandard units="MILLIMETER">
       <EntryStandard id="VIAPAD"><Circle diameter="0.600000"/></EntryStandard>
-    </DictionaryStandard>
+`)
+	if b.parts {
+		p("      <EntryStandard id=\"PARTPAD\"><RectCenter width=\"0.150000\" height=\"0.400000\"/></EntryStandard>\n")
+	}
+	p(`    </DictionaryStandard>
     <DictionaryLineDesc units="MILLIMETER">
       <EntryLineDesc id="TRACK"><LineDesc lineEnd="ROUND" lineWidth="0.200000"/></EntryLineDesc>
     </DictionaryLineDesc>
@@ -114,6 +134,9 @@ func write(w *bufio.Writer, b board) {
 	p("        </StackupGroup>\n      </Stackup>\n      <Step name=\"step\">\n        <Profile>\n")
 	rect(p, 0, 0, b.width(), b.height(), "          ")
 	p("        </Profile>\n")
+	if b.parts {
+		b.partsXML(p)
+	}
 
 	for i, l := range layers {
 		p("        <LayerFeature layerRef=%q>\n", l)
@@ -146,11 +169,60 @@ func (b board) tracks(p func(string, ...any), layer int) {
 			}
 			if nc < b.cols && nr < b.rows {
 				tx, ty := b.via(nc, nr)
-				p("            <Features><Location x=\"0.0\" y=\"0.0\"/><Polyline><PolyBegin x=\"%.6f\" y=\"%.6f\"/><PolyStepSegment x=\"%.6f\" y=\"%.6f\"/><LineDescRef id=\"TRACK\"/></Polyline></Features>\n", x, y, tx, ty)
+				p("            <Features><Location x=\"0.0\" y=\"0.0\"/><Polyline><PolyBegin x=\"%.6f\" y=\"%.6f\"/>", x, y)
+				for i := 1; i <= b.meander; i++ {
+					px, py := b.meanderAt(x, y, tx, ty, i)
+					p("<PolyStepSegment x=\"%.6f\" y=\"%.6f\"/>", px, py)
+				}
+				p("<LineDescRef id=\"TRACK\"/></Polyline></Features>\n")
 			}
 			p("          </Set>\n")
 			if layer == 0 {
 				p("          <Set net=%q geometry=\"VIA\"><Hole name=\"V%d_%d\" diameter=\"%.6f\" platingStatus=\"VIA\" x=\"%.6f\" y=\"%.6f\"/></Set>\n", net(c, r), c, r, drill, x, y)
+			}
+		}
+	}
+}
+
+// meanderAt is the i-th of b.meander points along the track from (x, y) to (tx, ty). Inner points
+// swing zigzag mm to alternate sides of the line, and the last point is the far via.
+func (b board) meanderAt(x, y, tx, ty float64, i int) (float64, float64) {
+	f := float64(i) / float64(b.meander)
+	px, py := x+(tx-x)*f, y+(ty-y)*f
+	if i == b.meander {
+		return tx, ty
+	}
+	swing := zigzag
+	if i%2 == 0 {
+		swing = -zigzag
+	}
+	if tx != x {
+		return px, py + swing
+	}
+	return px + swing, py
+}
+
+// partsXML writes one package and a part at the centre of every grid cell, on the top and on the
+// bottom. A cell's centre is half a pitch from its four vias, so the pads clear them, and a
+// meandered track's swing stays clear of the pad rows.
+func (b board) partsXML(p func(string, ...any)) {
+	p("        <Package name=\"CELLPART\" type=\"OTHER\">\n")
+	per := b.pins / 2
+	for i := range b.pins {
+		row, col := i/per, i%per
+		x := (float64(col) - float64(per-1)/2) * pinPitch
+		y := -rowGap
+		if row == 1 {
+			y = rowGap
+		}
+		p("          <Pin number=\"%d\" type=\"SURFACE\"><Location x=\"%.6f\" y=\"%.6f\"/><StandardPrimitiveRef id=\"PARTPAD\"/></Pin>\n", i+1, x, y)
+	}
+	p("        </Package>\n")
+	for _, side := range []string{"TOP", "BOTTOM"} {
+		for c := range b.cols - 1 {
+			for r := range b.rows - 1 {
+				x, y := b.via(c, r)
+				p("        <Component refDes=\"%s%d_%d\" packageRef=\"CELLPART\" layerRef=%q part=\"CELL\" mountType=\"SMT\"><Xform rotation=\"0.000\"/><Location x=\"%.6f\" y=\"%.6f\"/></Component>\n", side[:1], c, r, side, x+pitch/2, y+pitch/2)
 			}
 		}
 	}

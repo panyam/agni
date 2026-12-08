@@ -1,0 +1,482 @@
+// The viewer improvements mission's exercise (agni issue 2190, mission #2191). A reviewer opens
+// Jetson's cut beside its schematic, inspects the board, and measures on it. Then the same reviewer
+// opens a ten-layer board with full plane pours, meandered tracks and a part in every grid cell. Each
+// server runs with --diagnostics, so the run reports each server's peak memory and its design
+// cache's held bytes beside the steps.
+//
+// The walk was written before the viewer can do most of it. Each step names the tickets it waits on
+// (`waitsOn`). A waiting step that fails reads "not available". A waiting step that passes fails the
+// walk, so the PR that makes it pass also drops the wait. `make exercise-viewer-review` passes the
+// waited-on tickets GitHub reports closed as CLOSED_TICKETS, and a step waiting only on closed tickets
+// must pass. A probe names a control by the `data-action` its ticket is expected to add. The PR that
+// adds the control may rename it here.
+//
+// Timed steps and memory are judged only under `make exercise-viewer-review`, which sets JUDGE=1,
+// runs headed and generates the full pour board. The gate runs this spec headless on a small pour
+// board. There a timed step reads "not judged", since a small board in SwiftShader neither lags nor
+// freezes the way the full one does, and its pass would say nothing.
+//
+// The memory baseline is viewer-review-baseline.json beside this spec, written from a run at
+// v0.15.14 on the board `make exercise-viewer-review` generates. Under JUDGE=1 a server's peak more than BASELINE_SLACK over its baseline fails the
+// memory row. A run writes its own numbers to $(EXERCISE_OUT)/viewer-review-memory.json, so a
+// baseline is refreshed by copying that file here.
+
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import type { Browser, Page, Request, Response } from "playwright-core";
+import { fromBinary } from "@bufbuild/protobuf";
+import { GetBoardCatalogResponseSchema, GetBoardLayersRequestSchema } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { headed, launch, viewportFor } from "./browser.js";
+import { timed } from "./boardopen.js";
+import { screenOf } from "./boardscreen.js";
+import { freePort, start, type Server } from "./childserver.js";
+import { exitCode, table, waitedOn, type Row, type Status } from "./exercise-report.js";
+import { showPanel } from "./panels.js";
+import { PANE, TITLE, picked } from "./picks.js";
+
+const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
+const judge = process.env.JUDGE === "1";
+const closed = new Set((process.env.CLOSED_TICKETS ?? "").split(",").filter((t) => t !== "").map((t) => `#${t.replace(/^#/, "")}`));
+
+// BASELINE_SLACK is how far over its baseline a server's peak may run before the memory row fails.
+// Two runs of one build differ by a few MB in the runtime's own bookkeeping.
+const BASELINE_SLACK = 1.1;
+// FRAME_MS is one frame at 60 Hz. Measure's readout keeps up when a move costs less.
+const FRAME_MS = 1000 / 60;
+// ANSWER_MS is how long a page may take to answer while a board view switches to SVG.
+const ANSWER_MS = 500;
+// PROBE_MS bounds a wait for a control a ticket has yet to add, so a missing one fails quickly.
+const PROBE_MS = 5_000;
+// STALL_GIVE_UP_MS is how long a frozen page is waited on before the step gives up on it.
+const STALL_GIVE_UP_MS = 30_000;
+
+// The dimensions board's J1 pins sit 2.54 mm apart, at (80, -65) and (80, -67.54) mm, on 1.7 mm
+// lands (measure.spec.ts). Their copper is 2.54 - 1.7 = 0.84 mm apart.
+const J1 = [{ x: 80, y: -65 }, { x: 80, y: -67.54 }];
+const J1_GAP = "0.840 mm";
+
+let browser: Browser;
+beforeAll(async () => {
+  browser = await launch();
+}, 180_000);
+afterAll(async () => {
+  await browser?.close();
+});
+
+// A Served is one agni server of the exercise's own, with --diagnostics writing to a file.
+interface Served {
+  name: string;
+  server: Server;
+  diag: string;
+}
+
+async function serve(name: string, mounts: string[]): Promise<Served> {
+  const port = await freePort();
+  const base = `http://127.0.0.1:${port}`;
+  const diag = join(mkdtempSync(join(tmpdir(), "agni-review-diag-")), "diag.jsonl");
+  const server = await start({
+    what: `agni serve (viewer-review, ${name})`,
+    command: inject("agniBin"),
+    args: ["serve", "--addr", `:${port}`, ...mounts.flatMap((m) => ["--mount", m]), "--web-dir", "web", "--diagnostics", diag, "--diagnostics-interval", "1s"],
+    cwd: repoRoot,
+    base,
+    health: base,
+  });
+  return { name, server, diag };
+}
+
+// Memory is the most a server held through the run, from its --diagnostics interval lines.
+interface Memory {
+  peak: number;
+  live: number;
+  cacheHeld: number;
+}
+
+function memoryOf(diag: string): Memory {
+  const m: Memory = { peak: 0, live: 0, cacheHeld: 0 };
+  if (!existsSync(diag)) return m;
+  for (const line of readFileSync(diag, "utf8").split("\n")) {
+    if (!line.trim()) continue;
+    const v = JSON.parse(line) as { kind?: string; peak_bytes?: number; live_bytes?: number; cache_held_bytes?: number };
+    if (v.kind !== "interval") continue;
+    m.peak = Math.max(m.peak, v.peak_bytes ?? 0);
+    m.live = Math.max(m.live, v.live_bytes ?? 0);
+    m.cacheHeld = Math.max(m.cacheHeld, v.cache_held_bytes ?? 0);
+  }
+  return m;
+}
+
+const mb = (n: number) => `${(n / (1 << 20)).toFixed(1)} MB`;
+
+function pourBoardDir(): string {
+  if (process.env.POURBOARD_DIR) return process.env.POURBOARD_DIR;
+  const dir = mkdtempSync(join(tmpdir(), "agni-review-pourboard-"));
+  execFileSync("go", ["run", "./tools/pourboard", "-cols", "12", "-rows", "10", "-meander", "4", "-parts", "-o", join(dir, "pourboard.xml")], { cwd: repoRoot, stdio: "inherit" });
+  return dir;
+}
+
+// LayerWatch records the board's rows from GetBoardCatalog and each layer GetBoardLayers asked for,
+// with when it asked. A GET carries its message in the URL, and a POST in its body.
+interface LayerWatch {
+  rows: Map<string, string>;
+  asked: { at: number; layer: string }[];
+}
+
+function watchLayers(page: Page): LayerWatch {
+  const w: LayerWatch = { rows: new Map(), asked: [] };
+  page.on("request", (req: Request) => {
+    const url = new URL(req.url());
+    if (!url.pathname.endsWith("/GetBoardLayers")) return;
+    let bytes: Uint8Array | undefined;
+    const message = url.searchParams.get("message");
+    if (message) bytes = new Uint8Array(Buffer.from(message, url.searchParams.get("base64") === "1" ? "base64url" : "utf8"));
+    else if (req.postDataBuffer()) bytes = new Uint8Array(req.postDataBuffer()!);
+    if (!bytes) return;
+    const at = Date.now();
+    for (const layer of fromBinary(GetBoardLayersRequestSchema, bytes).layers) w.asked.push({ at, layer });
+  });
+  page.on("response", (resp: Response) => {
+    if (!new URL(resp.url()).pathname.endsWith("/GetBoardCatalog")) return;
+    void resp
+      .body()
+      .then((b) => {
+        for (const r of fromBinary(GetBoardCatalogResponseSchema, new Uint8Array(b)).boardLayers) w.rows.set(r.name, r.side);
+      })
+      .catch(() => {});
+  });
+  return w;
+}
+
+// drawnIn waits for a sheet view's first draw, in either renderer, from its agni:sheet-drawn mark.
+async function drawnIn(page: Page): Promise<void> {
+  await page.waitForFunction(
+    () => performance.getEntriesByName("agni:sheet-drawn").some((e) => ((e as PerformanceMark).detail as { view?: string } | null)?.view !== undefined && ((e as PerformanceMark).detail as { view?: string }).view !== "canvas"),
+    null,
+    { timeout: 60_000 },
+  );
+}
+
+// boardBeside opens the cut's schematic on the canvas and its board in a view beside it.
+async function boardBeside(page: Page, base: string): Promise<void> {
+  await page.goto(`${base}/mounts/probe/boards/jetson-cut/view?mode=svg`, { waitUntil: "networkidle" });
+  await page.waitForSelector("#svg-view svg", { timeout: 60_000 });
+  await showPanel(page, "overview");
+  const row = page.locator(".sheet-tile-row", { has: page.locator(".sheet-tile-name", { hasText: /^Board$/ }) });
+  await row.locator(".sheet-tile-beside").click();
+  await drawnIn(page);
+}
+
+async function select(page: Page, ref: string, add = false): Promise<void> {
+  await page.keyboard.press("Control+f");
+  await page.keyboard.type(ref);
+  await page.keyboard.press("Enter");
+  await page.locator(".query-row .query-locate", { hasText: new RegExp(`^${ref}$`) }).first().click({ timeout: 30_000, modifiers: add ? ["Shift"] : [] });
+  if (!add) await picked(page, ref);
+}
+
+const propertiesText = async (page: Page): Promise<string> => (await page.locator('[data-component="properties"]').first().innerText()).replace(/\s+/g, " ");
+
+// pressed clicks a control in the board view and returns its aria-pressed after.
+async function press(page: Page, action: string): Promise<string | null> {
+  const b = page.locator(`${PANE} [data-action=${action}]`).first();
+  await b.click({ timeout: PROBE_MS });
+  return b.getAttribute("aria-pressed");
+}
+
+describe("the viewer improvements exercise", () => {
+  it("reviews a board in the browser, with the server's memory beside", async () => {
+    const rows: Row[] = [];
+    const passed = new Set<string>();
+    const out = process.env.EXERCISE_OUT;
+    if (out) mkdirSync(out, { recursive: true });
+    const probe = await serve("cut", ["probe=examples/cross-probe-project", "render=core/render/testdata"]);
+    const pb = await serve("pour board", [`pb=${pourBoardDir()}`]);
+    const context = await browser.newContext({ viewport: viewportFor({ width: 1400, height: 1000 }) });
+    let page = await context.newPage();
+
+    const step = async (name: string, design: string, opts: { waitsOn?: string[]; needs?: string[]; timed?: boolean }, body: () => Promise<string>): Promise<void> => {
+      const waitsOn = opts.waitsOn ?? [];
+      const missing = (opts.needs ?? []).filter((s) => !passed.has(s));
+      if (missing.length > 0) {
+        rows.push({ step: name, design, status: "not available", detail: `not reached, after ${missing.join(", ")}` });
+        return;
+      }
+      const t0 = Date.now();
+      let ok = false;
+      let detail: string;
+      try {
+        detail = await body();
+        ok = true;
+        passed.add(name);
+      } catch (e) {
+        detail = (e instanceof Error ? e.message : String(e)).split("\n")[0];
+      }
+      if (out) await page.screenshot({ path: join(out, `viewer-review-${rows.length + 1}-${name.replace(/\W+/g, "-")}.png`) }).catch(() => {});
+      const ms = Date.now() - t0;
+      if (opts.timed && !judge) {
+        rows.push({ step: name, design, ms, status: "not judged", detail: `not judged outside make exercise-viewer-review: ${detail}` });
+        return;
+      }
+      const open = waitsOn.filter((t) => !closed.has(t));
+      const shut = waitsOn.filter((t) => closed.has(t));
+      if (shut.length > 0) detail += ` (${shut.join(", ")} closed)`;
+      rows.push({ step: name, design, ms, ...waitedOn(ok, open, detail) });
+    };
+
+    try {
+      // A control, which passes today. The board draws, and the spec reads which layers it asked for
+      // before the draw.
+      let watch: LayerWatch = { rows: new Map(), asked: [] };
+      let drawnAt = 0;
+      await step("open the board", "jetson-cut", {}, async () => {
+        watch = watchLayers(page);
+        const t0 = Date.now();
+        const open = await timed(page, () => page.goto(`${probe.server.base}/mounts/probe/boards/jetson-cut/view?mode=webgl&sheet=board&timing=1`, { waitUntil: "commit" }));
+        drawnAt = t0 + open.ms;
+        const before = [...new Set(watch.asked.filter((a) => a.at <= drawnAt).map((a) => a.layer))];
+        if (before.length === 0) throw new Error("the board drew with no GetBoardLayers request before it");
+        return `first draw in ${Math.round(open.ms)} ms, ${before.length} layers asked before it: ${before.join(", ")}`;
+      });
+
+      // #2185: the first frame asks for the side in view alone.
+      await step("one side first", "jetson-cut", { waitsOn: ["#2185"], needs: ["open the board"] }, async () => {
+        if (watch.rows.size === 0) throw new Error("no GetBoardCatalog answer was read");
+        const before = [...new Set(watch.asked.filter((a) => a.at <= drawnAt).map((a) => a.layer))];
+        const other = before.filter((l) => watch.rows.get(l) === "back" || watch.rows.get(l) === "inner");
+        if (other.length > 0) throw new Error(`the first frame asked for ${other.join(", ")} from the other side or inside`);
+        return `the first frame asked for ${before.join(", ")}, none from the back or inside`;
+      });
+
+      await step("board beside schematic", "jetson-cut", {}, async () => {
+        await boardBeside(page, probe.server.base);
+        return "the schematic on the canvas and the board in a view beside it";
+      });
+
+      // #2173: Properties gives a part's footprint extent and its side.
+      await step("part size", "jetson-cut", { waitsOn: ["#2173"], needs: ["board beside schematic"] }, async () => {
+        await select(page, "R119");
+        const text = await propertiesText(page);
+        if (!/footprint/i.test(text)) throw new Error(`Properties for ${await page.locator(TITLE).textContent()} names no footprint`);
+        const size = /\d+(\.\d+)?\s*[×x]\s*\d+(\.\d+)?\s*(mm|mil)/.exec(text);
+        if (!size) throw new Error("Properties gives no footprint size");
+        if (!/\b(top|bottom)\b/i.test(text)) throw new Error("Properties gives no side");
+        return `R119's footprint is ${size[0]}`;
+      });
+
+      // #2177: two selected parts read their centre and edge distances.
+      await step("two parts apart", "jetson-cut", { waitsOn: ["#2177"], needs: ["board beside schematic"] }, async () => {
+        await select(page, "R119");
+        await select(page, "R120", true);
+        const text = await propertiesText(page);
+        const centre = /centre[^0-9]*(\d+(\.\d+)?)\s*mm/i.exec(text);
+        const gap = /(gap|edge)[^0-9]*(\d+(\.\d+)?)\s*mm/i.exec(text);
+        if (!centre || !gap) throw new Error("Properties gives no centre and edge distance for R119 and R120");
+        return `R119 to R120: ${centre[1]} mm centre to centre, ${gap[2]} mm edge to edge`;
+      });
+
+      // #2178: Single layer steps through the layers with the arrow keys.
+      await step("walk the layers", "jetson-cut", { waitsOn: ["#2178"], needs: ["board beside schematic"] }, async () => {
+        await press(page, "single-layer");
+        const shown = page.locator(`${PANE} [data-single-layer]`).first();
+        const first = (await shown.textContent({ timeout: PROBE_MS })) ?? "";
+        await page.keyboard.press("ArrowDown");
+        const second = (await shown.textContent()) ?? "";
+        if (!first || first === second) throw new Error(`Down left the bar on ${JSON.stringify(first)}`);
+        await page.keyboard.press("ArrowUp");
+        if ((await shown.textContent()) !== first) throw new Error("Up did not step back");
+        await press(page, "single-layer");
+        return `Down stepped from ${first} to ${second}, and Up back`;
+      });
+
+      // #2184: Silk, Paste and Mask each toggle the side shown, and a reload keeps the choice.
+      await step("silk, paste and mask", "jetson-cut", { waitsOn: ["#2184"], needs: ["board beside schematic"] }, async () => {
+        const got: string[] = [];
+        for (const a of ["silk", "paste", "mask"]) got.push(`${a} ${await press(page, a)}`);
+        const silk = await page.locator(`${PANE} [data-action=silk]`).first().getAttribute("aria-pressed");
+        await boardBeside(page, probe.server.base);
+        const after = await page.locator(`${PANE} [data-action=silk]`).first().getAttribute("aria-pressed", { timeout: PROBE_MS });
+        if (after !== silk) throw new Error(`Silk read ${silk} before the reload and ${after} after`);
+        return `${got.join(", ")}, and Silk kept ${silk} across a reload`;
+      });
+
+      // #2182: the net names hide while the Stack view shows. The labels must show before Stack, or
+      // their absence after would prove nothing.
+      await step("nets hide in Stack", "jetson-cut", { waitsOn: ["#2182"], needs: ["board beside schematic"] }, async () => {
+        await press(page, "net-names");
+        const labels = page.locator(`${PANE} .net-labels`).first();
+        await labels.waitFor({ state: "visible", timeout: 30_000 });
+        await press(page, "explode");
+        await page.waitForFunction((sel) => document.querySelector<HTMLElement>(`${sel}[data-exploded]`)?.dataset.exploded === "true", PANE, { timeout: 60_000 });
+        if (await labels.isVisible()) throw new Error("the net names still show over the Stack view");
+        await press(page, "explode");
+        await labels.waitFor({ state: "visible", timeout: 30_000 });
+        await press(page, "net-names");
+        return "the net names hid in the Stack view and came back after it";
+      });
+
+      // #2176: Measure gives the gap between two pads' copper, and the angle of the line.
+      await step("copper gap", "dimensions", { waitsOn: ["#2176"] }, async () => {
+        await page.goto(`${probe.server.base}/mounts/render/dimensions.kicad_pcb/view?mode=svg`, { waitUntil: "networkidle" });
+        await page.waitForSelector("#svg-view svg", { timeout: 60_000 });
+        await page.locator(".canvas-measure").click();
+        await page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".canvas-wrap [data-measure]")?.dataset.measureFeatures ?? 0) > 0, null, { timeout: 30_000 });
+        const at = await screenOf(page, ".canvas-wrap");
+        const [p1, p2] = J1.map(at);
+        await page.mouse.click(p1.x + 2, p1.y + 2);
+        await page.mouse.click(p2.x - 2, p2.y + 1);
+        const text = (await page.locator(".canvas-wrap [data-measure]").innerText()).replace(/\s+/g, " ");
+        if (!text.includes(J1_GAP)) throw new Error(`the readout gives no ${J1_GAP} gap: ${text}`);
+        if (!text.includes("°")) throw new Error(`the readout gives no angle: ${text}`);
+        return text;
+      });
+
+      // #2181: on the pour board, Measure's readout keeps up with the cursor.
+      await step("Measure keeps up", "pourboard", { waitsOn: ["#2181"], timed: true }, async () => {
+        await page.goto(`${pb.server.base}/mounts/pb/pourboard.xml/view?mode=webgl&sheet=board`, { waitUntil: "commit" });
+        await page.waitForSelector(".canvas-measure", { timeout: 120_000 });
+        await page.locator(".canvas-measure").click();
+        await page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".canvas-wrap [data-measure]")?.dataset.measureFeatures ?? 0) > 0, null, { timeout: 120_000 });
+        const box = await page.locator(".canvas-wrap").boundingBox();
+        if (!box) throw new Error("the canvas has no box");
+        // Each move's work is timed in the page, from a capturing listener on the window to a bubbling
+        // one, so it covers the tool's own mousemove handler and nothing of the test's round trip.
+        await page.evaluate(() => {
+          const w = window as unknown as { __moves: number[] };
+          w.__moves = [];
+          let t0 = 0;
+          window.addEventListener("mousemove", () => (t0 = performance.now()), { capture: true });
+          window.addEventListener("mousemove", () => w.__moves.push(performance.now() - t0));
+          const f = window as unknown as { __frames: number[] };
+          f.__frames = [];
+          let last = performance.now();
+          const tick = (t: number) => {
+            f.__frames.push(t - last);
+            last = t;
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+        const cursor = page.locator(".canvas-wrap [data-measure-cursor]");
+        const before = await cursor.textContent();
+        for (let i = 0; i < 120; i++) {
+          const f = i / 119;
+          await page.mouse.move(box.x + box.width * (0.15 + 0.7 * f), box.y + box.height * (0.3 + 0.4 * Math.sin(f * Math.PI)));
+        }
+        if ((await cursor.textContent()) === before) throw new Error("the readout did not follow the cursor");
+        const times = (await page.evaluate(() => (window as unknown as { __moves: number[] }).__moves)).sort((x, y) => x - y);
+        if (times.length < 60) throw new Error(`only ${times.length} of 120 moves reached the page`);
+        // The frames drawn during the sweep, the first one dropped since it started before it.
+        const frames = (await page.evaluate(() => (window as unknown as { __frames: number[] }).__frames)).slice(1).sort((x, y) => x - y);
+        const p95Frame = frames[Math.floor(frames.length * 0.95)] ?? 0;
+        const p95 = Math.max(times[Math.floor(times.length * 0.95)], p95Frame - FRAME_MS);
+        const detail = `${times.length} moves, handler median ${times[times.length >> 1].toFixed(1)} ms, p95 ${times[Math.floor(times.length * 0.95)].toFixed(1)} ms; ${frames.length} frames, p95 ${p95Frame.toFixed(1)} ms, worst ${(frames[frames.length - 1] ?? 0).toFixed(1)} ms; against ${FRAME_MS.toFixed(1)} ms`;
+        if (p95 > FRAME_MS) throw new Error(detail);
+        return detail;
+      });
+
+      // #2183: unchecking WebGL on the pour board keeps the page answering, or asks first. A view that
+      // asks shows an element marked data-confirm-svg.
+      await step("WebGL off answers", "pourboard", { waitsOn: ["#2183"], timed: true }, async () => {
+        await page.goto(`${pb.server.base}/mounts/pb/pourboard.xml/view?mode=webgl&sheet=board`, { waitUntil: "commit" });
+        await page.waitForSelector("#sheet-overview, .canvas-wrap", { timeout: 120_000 });
+        await showPanel(page, "overview");
+        await page.locator(".sheet-tile-row .sheet-tile-beside").first().click({ timeout: 60_000 });
+        await drawnIn(page);
+        const box = page.locator(`${PANE} .sheetview-webgl`).first();
+        if (!(await box.isChecked())) throw new Error("the board view did not open in WebGL");
+        await box.click();
+        // The page is asked to answer every 100 ms until the view draws in SVG, and the longest wait
+        // for an answer is the stall. A page that freezes for minutes is given up on after STALL_GIVE_UP_MS.
+        const t0 = Date.now();
+        let worst = 0;
+        let asked = false;
+        for (;;) {
+          const s0 = Date.now();
+          const answered = await Promise.race([page.evaluate(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), STALL_GIVE_UP_MS))]);
+          worst = Math.max(worst, Date.now() - s0);
+          if (!answered) {
+            // A frozen page may stay frozen for minutes. A new page carries on.
+            await page.close().catch(() => {});
+            page = await context.newPage();
+            throw new Error(`the page gave no answer for ${STALL_GIVE_UP_MS / 1000} s while the view switched to SVG`);
+          }
+          if ((await page.locator("[data-confirm-svg]").count()) > 0) {
+            asked = true;
+            break;
+          }
+          const svgDrawn = await page.evaluate(() =>
+            performance.getEntriesByName("agni:sheet-drawn").some((e) => {
+              const d = (e as PerformanceMark).detail as { mode?: string; view?: string } | null;
+              return d?.mode === "svg" && d.view !== undefined && d.view !== "canvas";
+            }),
+          );
+          if (svgDrawn) break;
+          if (Date.now() - t0 > STALL_GIVE_UP_MS * 4) throw new Error("the view never drew in SVG");
+          await new Promise((r) => setTimeout(r, 100));
+        }
+        if (asked) return "the view asked before switching to SVG";
+        const ms = worst;
+        if (ms > ANSWER_MS) throw new Error(`the page went ${ms} ms without answering while the view switched to SVG, against ${ANSWER_MS} ms`);
+        return `the page answered within ${ms} ms throughout the switch to SVG, which took ${Date.now() - t0} ms`;
+      });
+
+      // #2175: the board view pops out into its own window, and selection follows into it.
+      await step("pop out", "jetson-cut", { waitsOn: ["#2175"] }, async () => {
+        await boardBeside(page, probe.server.base);
+        const popup = page.waitForEvent("popup", { timeout: PROBE_MS * 2 });
+        // A view with no Pop out control never opens one, and the wait then rejects after the step.
+        popup.catch(() => {});
+        await page.locator(`${PANE} [data-action=pop-out]`).first().click({ timeout: PROBE_MS });
+        const win = await popup;
+        await win.waitForSelector(PANE, { timeout: 60_000 });
+        await select(page, "R119");
+        await win.waitForFunction(() => document.querySelector("[data-highlight]")?.getAttribute("data-highlight")?.includes("R119") ?? false, null, { timeout: 30_000 });
+        await win.close();
+        return "the board view opened in its own window and lit R119 when the schematic selected it";
+      });
+    } finally {
+      await context.close().catch(() => {});
+      for (const s of [probe, pb]) s.server.assertAlive();
+      await probe.server.stop();
+      await pb.server.stop();
+    }
+
+    // The memory rows, one per server, against the v0.15.14 baseline.
+    const baselinePath = fileURLToPath(new URL("./viewer-review-baseline.json", import.meta.url));
+    const baseline = existsSync(baselinePath) ? (JSON.parse(readFileSync(baselinePath, "utf8")) as Record<string, Memory>) : {};
+    const measured: Record<string, Memory> = {};
+    for (const s of [probe, pb]) {
+      const m = memoryOf(s.diag);
+      measured[s.name] = m;
+      const b = baseline[s.name];
+      let status: Status = "ok";
+      let detail = `peak ${mb(m.peak)}, live ${mb(m.live)}, cache held ${mb(m.cacheHeld)}`;
+      if (m.peak === 0) {
+        status = "fail";
+        detail = "the server wrote no --diagnostics interval line";
+      } else if (!judge || !headed) {
+        status = "not judged";
+        detail += "; judged only under make exercise-viewer-review";
+      } else if (!b) {
+        status = "not judged";
+        detail += "; no baseline for this server";
+      } else {
+        detail += `; baseline peak ${mb(b.peak)}, cache held ${mb(b.cacheHeld)}`;
+        if (m.peak > b.peak * BASELINE_SLACK || m.cacheHeld > b.cacheHeld * BASELINE_SLACK) status = "fail";
+      }
+      rows.push({ step: `server memory`, design: s.name, status, detail });
+    }
+
+    const report = `## Viewer improvements (mission #2191)\n\n${table(rows)}\n`;
+    console.log(`\n${report}`);
+    if (out) {
+      writeFileSync(join(out, "viewer-review.md"), report);
+      writeFileSync(join(out, "viewer-review-memory.json"), `${JSON.stringify(measured, null, 2)}\n`);
+    }
+    expect(exitCode(rows)).toBe(0);
+  }, 900_000);
+});

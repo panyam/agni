@@ -1,6 +1,6 @@
 GO ?= go
 
-.PHONY: test-weights go-test-check test-stores testall-stores exercise-design-store exercise-mounts exercise-linked-sources exercise-enterprise exercise-enterprise-bundle exercise-enterprise-helm exercise-multi-replica kind-up image-present binaries-check fetch-remote-check nul-check pipefail-grep-check exercise-formats-check exercise-formats samples-clean samples-revisions hooks dist dist-check testall-core testall-test testall-go testall-web testall-dist testall-scan testall-docs lint vulncheck seccheck secrets audit compose-release compose-smoke all proto proto-web proto-py proto-check python-venv python-test python-dist python-dist-check exercise-revision-audit exercise-odb exercise-allegro exercise-altium odb-fixtures exercise-public-demo exercise-browser-review exercise-cross-probe exercise-clients wire-fixtures exercise-walk try exercise-webgl exercise-board-open exercise-board-slowlink exercise-board-analysis exercise-mcp-ask exercise-pin-functions exercise-checks exercise-rules exercise-naming exercise-viewer-page exercise-viewer-rooms agnids dsserve datasheet-test tidy tidyall tidyall-check build agni install vet ir-model-check fixture-copies-check samples samples-oracle oracle odb-oracle test web-test browser-test web-install testall wasm wasm-test wasm-bench wasm-layers seed-triage demo-site docs-site docs-deploy examples-test docsite-test catalog-docs catalog-docs-check tutorial-runs tutorial-runs-check docsite-images-check serve demo ghserve ghbuild ui natimage natup natdown natlogs natrender natopen image dsimage dockserve dockstop tag tag-push tutorial-runs setup datasheet-models pdf2doc pdf2doc-all datasheets-status
+.PHONY: test-weights go-test-check test-stores testall-stores exercise-design-store exercise-mounts exercise-linked-sources exercise-enterprise exercise-enterprise-bundle exercise-enterprise-helm exercise-multi-replica kind-up image-present binaries-check fetch-remote-check nul-check pipefail-grep-check exercise-formats-check exercise-formats samples-clean samples-revisions hooks dist dist-check testall-core testall-test testall-go testall-web testall-dist testall-scan testall-docs lint vulncheck seccheck secrets audit compose-release compose-smoke all proto proto-web proto-py proto-check python-venv python-test python-dist python-dist-check exercise-revision-audit exercise-odb exercise-allegro exercise-altium odb-fixtures exercise-public-demo exercise-browser-review exercise-cross-probe exercise-clients wire-fixtures exercise-walk try exercise-webgl exercise-board-open exercise-board-slowlink exercise-viewer-review exercise-board-analysis exercise-mcp-ask exercise-pin-functions exercise-checks exercise-rules exercise-naming exercise-viewer-page exercise-viewer-rooms agnids dsserve datasheet-test tidy tidyall tidyall-check build agni install vet ir-model-check fixture-copies-check samples samples-oracle oracle odb-oracle test web-test browser-test web-install testall wasm wasm-test wasm-bench wasm-layers seed-triage demo-site docs-site docs-deploy examples-test docsite-test catalog-docs catalog-docs-check tutorial-runs tutorial-runs-check docsite-images-check serve demo ghserve ghbuild ui natimage natup natdown natlogs natrender natopen image dsimage dockserve dockstop tag tag-push tutorial-runs setup datasheet-models pdf2doc pdf2doc-all datasheets-status
 
 all: proto build
 
@@ -777,6 +777,20 @@ exercise-board-slowlink: ui agni
 	$(GO) run ./tools/pourboard -o $(EXERCISE_OUT)/pourboard/pourboard.xml
 	cd web && POURBOARD_DIR=$(abspath $(EXERCISE_OUT))/pourboard HEADED=$(HEADED) SLOWMO=0 EXERCISE_OUT=$(EXERCISE_OUT) pnpm exec vitest run -c vitest.browser.config.ts browser/board-slowlink.spec.ts; \
 		status=$$?; cat $(EXERCISE_OUT)/board-slowlink.md 2>/dev/null; exit $$status
+
+# The viewer improvements mission's exercise (#2191, agni issue 2190). It reviews the Jetson cut
+# beside its schematic, then the ten-layer pour board tools/pourboard writes, with meandered tracks
+# and a part in every cell (about 250k primitives), on two servers run with --diagnostics. Each step waits on its ticket until GitHub reports it closed (hack/closed_tickets.sh).
+# JUDGE=1 judges the timed steps and each server's peak memory against
+# web/browser/viewer-review-baseline.json. It prints the table and writes it to
+# $(EXERCISE_OUT)/viewer-review.md, with the memory it read in viewer-review-memory.json.
+#   make exercise-viewer-review
+exercise-viewer-review: HEADED ?= 1
+exercise-viewer-review: ui agni
+	mkdir -p $(EXERCISE_OUT)/pourboard
+	$(GO) run ./tools/pourboard -meander 16 -parts -o $(EXERCISE_OUT)/pourboard/pourboard.xml
+	cd web && CLOSED_TICKETS=$$(../hack/closed_tickets.sh browser/viewer-review.spec.ts) JUDGE=1 POURBOARD_DIR=$(abspath $(EXERCISE_OUT))/pourboard HEADED=$(HEADED) SLOWMO=0 EXERCISE_OUT=$(EXERCISE_OUT) pnpm exec vitest run -c vitest.browser.config.ts browser/viewer-review.spec.ts; \
+		status=$$?; cat $(EXERCISE_OUT)/viewer-review.md 2>/dev/null; exit $$status
 
 # The board analysis mission's exercise (#2032, agni issue 2034). On Jetson's board it times the open
 # as exercise-board-open does, with the browser engine's start and the server's first read split
