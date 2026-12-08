@@ -31,7 +31,7 @@ This file covers the transport-neutral services, their ports, snapshots, kept re
 - **`DesignViewService.LocateSubjects` says where a part, pin or net is drawn** (agni 1325). It and a check run's findings read one index, so a subject locates where its finding badges. A pin answers the sheets that draw its own unit.
 - **The board sheet joins a locate only when the request sets `board`.** It matches by ref-des and net NAME, since an EDIF schematic and an ODB++ job share no net id.
 - **The packed Board sheet is its own cache layer** (agni 1522, `service/packedboard.go`). Its chunks are one entry, and only the `keys` entries name the netlist. Bump `packedBoardVersion` when `PackBoard`, `BoardLayers`, `BoardStack` or `BoardFeatures` writes something new, since the content key hashes it (agni 2105).
-- **A per-click caller goes through `boardIndexFor`, never `Board`.** `Board` copies the board. A model takes `KeptBoard` (agni 2195). A run whose model read the board badges its findings with `"board"` after the schematic sheets.
+- **A per-click caller goes through `boardIndexFor`, never `Board`.** A reader takes `readOnlyBoard`, since `Board` copies (agni 2207). A run whose model read the board badges its findings with `"board"` after the schematic sheets.
 - **`boardFor` renames a net the board names differently** to the schematic's name (`viewRenames`, agni 1590). Read `Board` for the board's own names.
 
 ## Kept reads

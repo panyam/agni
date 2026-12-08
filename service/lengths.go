@@ -50,7 +50,7 @@ func (s *DesignViewService) MeasureNetLengths(ctx context.Context, req *webapi.M
 	}
 	var order []string
 	if m.HasBoard() {
-		bg, err := loader.Board(ctx, snap.BoardRead())
+		bg, _, err := readOnlyBoard(ctx, loader, snap.BoardRead())
 		if err != nil {
 			return nil, ClassifyLoadErr(err)
 		}

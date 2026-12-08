@@ -309,7 +309,7 @@ func (s *DiffService) compareViews(ctx context.Context, name string) (*webapi.Di
 	if err != nil {
 		return notCompared("the schematic did not read: " + ClassifyLoadErr(err).Error())
 	}
-	b, err := bl.Board(ctx, snap.BoardRead())
+	b, _, err := readOnlyBoard(ctx, bl, snap.BoardRead())
 	if err != nil {
 		return notCompared("the board did not read: " + ClassifyLoadErr(err).Error())
 	}

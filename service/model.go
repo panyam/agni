@@ -107,12 +107,15 @@ type boardKeeper interface {
 	KeptBoard(ctx context.Context, uri mounts.URI) (*geom.BoardGeometry, *formats.Touched, error)
 }
 
-// modelBoard is the board a model is built over. A model only reads its board, so a loader that keeps
-// the board lends it, and shared says so (agni issue 2195). A 112 MB board file parses to about 450
-// MB of heap, and the model's own copy held that again. The kept board's files join ctx's, so the
-// model's entry goes stale with them. A loader that keeps no board, or did not keep this one, reads a
-// copy.
-func modelBoard(ctx context.Context, loader ModelLoader, uri mounts.URI) (bg *geom.BoardGeometry, shared bool, err error) {
+// readOnlyBoard is the board at uri for a caller that only reads it, such as a model, a packer or a
+// page of the board's geometry. A loader that keeps the board lends it, and shared says so (agni
+// issues 2195, 2207). A 112 MB board file parses to about 450 MB of heap, and each copy held that
+// again. The kept board's files join ctx's, so an entry built on it goes stale with them. A loader
+// that keeps no board, or did not keep this one, reads a copy.
+//
+// The board may be the cache's own, so the caller must not change it. render.RenameBoardNets copies
+// before it renames.
+func readOnlyBoard(ctx context.Context, loader boardReader, uri mounts.URI) (bg *geom.BoardGeometry, shared bool, err error) {
 	if k, ok := loader.(boardKeeper); ok {
 		b, t, err := k.KeptBoard(ctx, uri)
 		if err != nil {
@@ -138,7 +141,7 @@ func BuildModelTier(ctx context.Context, loader ModelLoader, uri, boardURI mount
 }
 
 // buildModelTier is BuildModelTier, and says whether the model reads the board its loader keeps
-// rather than a copy (modelBoard).
+// rather than a copy (readOnlyBoard).
 func buildModelTier(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI, specs param.ParamProvider, board BoardTier, opts ...ReadOption) (check.Model, bool, error) {
 	var bg *geom.BoardGeometry
 	var shared bool
@@ -148,7 +151,7 @@ func buildModelTier(ctx context.Context, loader ModelLoader, uri, boardURI mount
 		go func() {
 			defer close(boardRead)
 			endBoard := timing.Begin(ctx, "read.board")
-			bg, shared, boardErr = modelBoard(ctx, loader, boardReadURI(uri, boardURI))
+			bg, shared, boardErr = readOnlyBoard(ctx, loader, boardReadURI(uri, boardURI))
 			endBoard()
 		}()
 	} else {

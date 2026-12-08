@@ -115,8 +115,10 @@ func TestServeDiagnosticsWritesWhatAViewerCost(t *testing.T) {
 		steps[s.Step] = s
 	}
 	// Each viewer opens with Ingest and GetSummary, ingests again for the board, packs it with a
-	// catalog and its layers, and runs the check once.
-	want := map[feedback.ViewerStep]int{feedback.ViewOpen: 4, feedback.ViewBoard: 2, feedback.ViewLayers: 4, feedback.ViewCheck: 2}
+	// catalog and its layers, and runs the check once. Layers go by GET, as the viewer sends them, so
+	// the second viewer's come from the cache of compressed answers and never reach a handler (agni
+	// issue 2207). That step counts both catalogs and one layers request.
+	want := map[feedback.ViewerStep]int{feedback.ViewOpen: 4, feedback.ViewBoard: 2, feedback.ViewLayers: 3, feedback.ViewCheck: 2}
 	for step, n := range want {
 		if s := steps[step]; s.Requests != n || s.Failed != 0 || s.Total < 0 {
 			t.Errorf("step %q = %+v, want %d requests, none failed, total %v not negative", step, s, n, s.Total)

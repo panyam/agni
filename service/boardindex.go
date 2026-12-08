@@ -301,7 +301,7 @@ func boardIndexFor(ctx context.Context, loader interface {
 	Board(context.Context, mounts.URI) (*geom.BoardGeometry, error)
 }, uri mounts.URI) (*boardIndex, error) {
 	build := func(ctx context.Context) (any, error) {
-		b, err := loader.Board(ctx, uri)
+		b, _, err := readOnlyBoard(ctx, loader, uri)
 		if err != nil || b == nil {
 			return (*boardIndex)(nil), err
 		}

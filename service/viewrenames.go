@@ -47,7 +47,7 @@ func readRenames(ctx context.Context, loader DesignLoader, snap Snap, b *geom.Bo
 			if !ok {
 				return map[string]string(nil), nil
 			}
-			if board, err = bl.Board(ctx, snap.BoardRead()); err != nil || board == nil {
+			if board, _, err = readOnlyBoard(ctx, bl, snap.BoardRead()); err != nil || board == nil {
 				return map[string]string(nil), nil
 			}
 		}

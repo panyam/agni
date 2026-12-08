@@ -131,7 +131,7 @@ const boardSheetID = "board"
 // highlights join that net to the schematic by name, as they join every other net.
 func (s *DesignViewService) boardFor(ctx context.Context, snap Snap) (*geom.BoardGeometry, error) {
 	loader := LoaderOr(snap, s.loader)
-	b, err := loader.Board(ctx, snap.BoardRead())
+	b, _, err := readOnlyBoard(ctx, loader, snap.BoardRead())
 	if err != nil {
 		return nil, ClassifyLoadErr(err)
 	}
@@ -144,7 +144,7 @@ func (s *DesignViewService) boardFor(ctx context.Context, snap Snap) (*geom.Boar
 // rawBoardFor is boardFor's board as its file reads, with no schematic name in it (agni issue 2048).
 // packedBoardRead packs it, and packedBoardKeys joins its keys with the schematic.
 func (s *DesignViewService) rawBoardFor(ctx context.Context, snap Snap) (*geom.BoardGeometry, error) {
-	b, err := LoaderOr(snap, s.loader).Board(ctx, snap.BoardRead())
+	b, _, err := readOnlyBoard(ctx, LoaderOr(snap, s.loader), snap.BoardRead())
 	if err != nil {
 		return nil, ClassifyLoadErr(err)
 	}

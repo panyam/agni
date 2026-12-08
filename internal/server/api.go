@@ -11,6 +11,7 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/internal/version"
 	"github.com/panyam/agni/service"
+	"github.com/panyam/goapplib/immutable"
 )
 
 // API is the set of services one host serves over Connect. `agni serve` and the wasm engine both
@@ -43,6 +44,9 @@ type API struct {
 	// Timing times the requests that ask, and logs the slow ones (agni issue 914). Its zero value
 	// still answers a request that asks with the Agni-Timing header.
 	Timing Timing
+	// AnswerCache keeps DesignViewService's immutable answers and their brotli copies. Nil makes one
+	// with NewAnswerCache. A host that reports what it holds passes its own (agni issue 2207).
+	AnswerCache *immutable.Cache
 	// Hooks run inside Timing around every service's requests, so a host can act on what a request
 	// names. `agni serve` warms a design's browser-engine seed this way (agni issue 1572).
 	Hooks []connect.Interceptor
@@ -84,7 +88,11 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 		return webapiconnect.NewDesignViewServiceHandler(webapiconnect.UnimplementedDesignViewServiceHandler{}, timed)
 	}, func() (string, http.Handler) {
 		p, h := webapiconnect.NewDesignViewServiceHandler(NewDesignView(a.DesignView), timed)
-		return p, newImmutableCache(immutableCacheBytes).Wrap(h)
+		answers := a.AnswerCache
+		if answers == nil {
+			answers = NewAnswerCache()
+		}
+		return p, answers.Wrap(h)
 	}))
 	design := a.Design
 	if design == nil {

@@ -16,6 +16,10 @@ func newImmutableCache(max int64) *immutable.Cache {
 	})
 }
 
+// NewAnswerCache is the cache API.Register wraps DesignViewService in when API.AnswerCache is nil. A
+// host that reports what the cache holds (agni issue 2207) makes it here and hands it to the API.
+func NewAnswerCache() *immutable.Cache { return newImmutableCache(immutableCacheBytes) }
+
 // immutableCacheBytes is how much the cache holds, enough for Jetson's shown layers about a hundred
 // times over at 2.7 MB each.
 const immutableCacheBytes = 256 << 20
