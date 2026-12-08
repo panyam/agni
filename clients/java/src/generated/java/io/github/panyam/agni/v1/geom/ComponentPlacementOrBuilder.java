@@ -209,6 +209,60 @@ public interface ComponentPlacementOrBuilder extends
       int index);
 
   /**
+   * <pre>
+   * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+   * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+   * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.geom.Pad> 
+      getOpeningsList();
+  /**
+   * <pre>
+   * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+   * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+   * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+   */
+  io.github.panyam.agni.v1.geom.Pad getOpenings(int index);
+  /**
+   * <pre>
+   * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+   * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+   * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+   */
+  int getOpeningsCount();
+  /**
+   * <pre>
+   * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+   * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+   * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.geom.PadOrBuilder> 
+      getOpeningsOrBuilderList();
+  /**
+   * <pre>
+   * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+   * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+   * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+   */
+  io.github.panyam.agni.v1.geom.PadOrBuilder getOpeningsOrBuilder(
+      int index);
+
+  /**
    * <code>.agni.v1.geom.Provenance prov = 16 [json_name = "prov"];</code>
    * @return Whether the prov field is set.
    */

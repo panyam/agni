@@ -4122,6 +4122,9 @@ impl serde::Serialize for ComponentPlacement {
         if !self.model_instances.is_empty() {
             len += 1;
         }
+        if !self.openings.is_empty() {
+            len += 1;
+        }
         if self.prov.is_some() {
             len += 1;
         }
@@ -4152,6 +4155,9 @@ impl serde::Serialize for ComponentPlacement {
         if !self.model_instances.is_empty() {
             struct_ser.serialize_field("modelInstances", &self.model_instances)?;
         }
+        if !self.openings.is_empty() {
+            struct_ser.serialize_field("openings", &self.openings)?;
+        }
         if let Some(v) = self.prov.as_ref() {
             struct_ser.serialize_field("prov", v)?;
         }
@@ -4176,6 +4182,7 @@ impl<'de> serde::Deserialize<'de> for ComponentPlacement {
             "height",
             "model_instances",
             "modelInstances",
+            "openings",
             "prov",
         ];
 
@@ -4189,6 +4196,7 @@ impl<'de> serde::Deserialize<'de> for ComponentPlacement {
             Mirror,
             Height,
             ModelInstances,
+            Openings,
             Prov,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -4219,6 +4227,7 @@ impl<'de> serde::Deserialize<'de> for ComponentPlacement {
                             "mirror" => Ok(GeneratedField::Mirror),
                             "height" => Ok(GeneratedField::Height),
                             "modelInstances" | "model_instances" => Ok(GeneratedField::ModelInstances),
+                            "openings" => Ok(GeneratedField::Openings),
                             "prov" => Ok(GeneratedField::Prov),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
@@ -4247,6 +4256,7 @@ impl<'de> serde::Deserialize<'de> for ComponentPlacement {
                 let mut mirror__ = None;
                 let mut height__ = None;
                 let mut model_instances__ = None;
+                let mut openings__ = None;
                 let mut prov__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
@@ -4302,6 +4312,12 @@ impl<'de> serde::Deserialize<'de> for ComponentPlacement {
                             }
                             model_instances__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Openings => {
+                            if openings__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("openings"));
+                            }
+                            openings__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::Prov => {
                             if prov__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("prov"));
@@ -4319,6 +4335,7 @@ impl<'de> serde::Deserialize<'de> for ComponentPlacement {
                     mirror: mirror__.unwrap_or_default(),
                     height: height__,
                     model_instances: model_instances__.unwrap_or_default(),
+                    openings: openings__.unwrap_or_default(),
                     prov: prov__,
                 })
             }
@@ -7999,6 +8016,12 @@ impl serde::Serialize for Pad {
         if self.round_ratio.is_some() {
             len += 1;
         }
+        if self.mask_margin.is_some() {
+            len += 1;
+        }
+        if self.paste_margin.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.Pad", len)?;
         if !self.number.is_empty() {
             struct_ser.serialize_field("number", &self.number)?;
@@ -8038,6 +8061,14 @@ impl serde::Serialize for Pad {
         if let Some(v) = self.round_ratio.as_ref() {
             struct_ser.serialize_field("roundRatio", v)?;
         }
+        if let Some(v) = self.mask_margin.as_ref() {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("maskMargin", ToString::to_string(&v).as_str())?;
+        }
+        if let Some(v) = self.paste_margin.as_ref() {
+            struct_ser.serialize_field("pasteMargin", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -8063,6 +8094,10 @@ impl<'de> serde::Deserialize<'de> for Pad {
             "chamfer",
             "round_ratio",
             "roundRatio",
+            "mask_margin",
+            "maskMargin",
+            "paste_margin",
+            "pasteMargin",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -8079,6 +8114,8 @@ impl<'de> serde::Deserialize<'de> for Pad {
             DrillSlot,
             Chamfer,
             RoundRatio,
+            MaskMargin,
+            PasteMargin,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -8112,6 +8149,8 @@ impl<'de> serde::Deserialize<'de> for Pad {
                             "drillSlot" | "drill_slot" => Ok(GeneratedField::DrillSlot),
                             "chamfer" => Ok(GeneratedField::Chamfer),
                             "roundRatio" | "round_ratio" => Ok(GeneratedField::RoundRatio),
+                            "maskMargin" | "mask_margin" => Ok(GeneratedField::MaskMargin),
+                            "pasteMargin" | "paste_margin" => Ok(GeneratedField::PasteMargin),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -8143,6 +8182,8 @@ impl<'de> serde::Deserialize<'de> for Pad {
                 let mut drill_slot__ = None;
                 let mut chamfer__ = None;
                 let mut round_ratio__ = None;
+                let mut mask_margin__ = None;
+                let mut paste_margin__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Number => {
@@ -8223,6 +8264,20 @@ impl<'de> serde::Deserialize<'de> for Pad {
                                 map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
                             ;
                         }
+                        GeneratedField::MaskMargin => {
+                            if mask_margin__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("maskMargin"));
+                            }
+                            mask_margin__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
+                        GeneratedField::PasteMargin => {
+                            if paste_margin__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pasteMargin"));
+                            }
+                            paste_margin__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(Pad {
@@ -8238,6 +8293,8 @@ impl<'de> serde::Deserialize<'de> for Pad {
                     drill_slot: drill_slot__,
                     chamfer: chamfer__,
                     round_ratio: round_ratio__,
+                    mask_margin: mask_margin__,
+                    paste_margin: paste_margin__,
                 })
             }
         }

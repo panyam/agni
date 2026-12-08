@@ -500,6 +500,81 @@ private static final long serialVersionUID = 0L;
     return roundRatio_;
   }
 
+  public static final int MASK_MARGIN_FIELD_NUMBER = 13;
+  private long maskMargin_ = 0L;
+  /**
+   * <pre>
+   * mask_margin is how far the pad's solder mask opening reaches past its land on each side, in
+   * unit_nm units, as the reader resolved it from the pad, its footprint and the board (agni issue
+   * 2226). Unset means 0. A pad opens the mask only on the mask layers its layers name.
+   * </pre>
+   *
+   * <code>optional int64 mask_margin = 13 [json_name = "maskMargin"];</code>
+   * @return Whether the maskMargin field is set.
+   */
+  @java.lang.Override
+  public boolean hasMaskMargin() {
+    return ((bitField0_ & 0x00000020) != 0);
+  }
+  /**
+   * <pre>
+   * mask_margin is how far the pad's solder mask opening reaches past its land on each side, in
+   * unit_nm units, as the reader resolved it from the pad, its footprint and the board (agni issue
+   * 2226). Unset means 0. A pad opens the mask only on the mask layers its layers name.
+   * </pre>
+   *
+   * <code>optional int64 mask_margin = 13 [json_name = "maskMargin"];</code>
+   * @return The maskMargin.
+   */
+  @java.lang.Override
+  public long getMaskMargin() {
+    return maskMargin_;
+  }
+
+  public static final int PASTE_MARGIN_FIELD_NUMBER = 14;
+  private io.github.panyam.agni.v1.geom.Point pasteMargin_;
+  /**
+   * <pre>
+   * paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+   * unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+   * shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Point paste_margin = 14 [json_name = "pasteMargin"];</code>
+   * @return Whether the pasteMargin field is set.
+   */
+  @java.lang.Override
+  public boolean hasPasteMargin() {
+    return ((bitField0_ & 0x00000040) != 0);
+  }
+  /**
+   * <pre>
+   * paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+   * unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+   * shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Point paste_margin = 14 [json_name = "pasteMargin"];</code>
+   * @return The pasteMargin.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.Point getPasteMargin() {
+    return pasteMargin_ == null ? io.github.panyam.agni.v1.geom.Point.getDefaultInstance() : pasteMargin_;
+  }
+  /**
+   * <pre>
+   * paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+   * unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+   * shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Point paste_margin = 14 [json_name = "pasteMargin"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.PointOrBuilder getPasteMarginOrBuilder() {
+    return pasteMargin_ == null ? io.github.panyam.agni.v1.geom.Point.getDefaultInstance() : pasteMargin_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -549,6 +624,12 @@ private static final long serialVersionUID = 0L;
     }
     if (((bitField0_ & 0x00000010) != 0)) {
       output.writeDouble(12, roundRatio_);
+    }
+    if (((bitField0_ & 0x00000020) != 0)) {
+      output.writeInt64(13, maskMargin_);
+    }
+    if (((bitField0_ & 0x00000040) != 0)) {
+      output.writeMessage(14, getPasteMargin());
     }
     getUnknownFields().writeTo(output);
   }
@@ -601,6 +682,14 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000010) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeDoubleSize(12, roundRatio_);
+    }
+    if (((bitField0_ & 0x00000020) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt64Size(13, maskMargin_);
+    }
+    if (((bitField0_ & 0x00000040) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(14, getPasteMargin());
     }
     return size;
   }
@@ -667,6 +756,16 @@ private static final long serialVersionUID = 0L;
           != java.lang.Double.doubleToLongBits(
               other.getRoundRatio())) return false;
     }
+    if (hasMaskMargin() != other.hasMaskMargin()) return false;
+    if (hasMaskMargin()) {
+      if (getMaskMargin()
+          != other.getMaskMargin()) return false;
+    }
+    if (hasPasteMargin() != other.hasPasteMargin()) return false;
+    if (hasPasteMargin()) {
+      if (!getPasteMargin()
+          .equals(other.getPasteMargin())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -716,6 +815,15 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + ROUND_RATIO_FIELD_NUMBER;
       hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
           java.lang.Double.doubleToLongBits(getRoundRatio()));
+    }
+    if (hasMaskMargin()) {
+      hash = (37 * hash) + MASK_MARGIN_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+          getMaskMargin());
+    }
+    if (hasPasteMargin()) {
+      hash = (37 * hash) + PASTE_MARGIN_FIELD_NUMBER;
+      hash = (53 * hash) + getPasteMargin().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -860,6 +968,7 @@ private static final long serialVersionUID = 0L;
         internalGetSizeFieldBuilder();
         internalGetDrillSlotFieldBuilder();
         internalGetChamferFieldBuilder();
+        internalGetPasteMarginFieldBuilder();
       }
     }
     @java.lang.Override
@@ -895,6 +1004,12 @@ private static final long serialVersionUID = 0L;
         chamferBuilder_ = null;
       }
       roundRatio_ = 0D;
+      maskMargin_ = 0L;
+      pasteMargin_ = null;
+      if (pasteMarginBuilder_ != null) {
+        pasteMarginBuilder_.dispose();
+        pasteMarginBuilder_ = null;
+      }
       return this;
     }
 
@@ -979,6 +1094,16 @@ private static final long serialVersionUID = 0L;
         result.roundRatio_ = roundRatio_;
         to_bitField0_ |= 0x00000010;
       }
+      if (((from_bitField0_ & 0x00001000) != 0)) {
+        result.maskMargin_ = maskMargin_;
+        to_bitField0_ |= 0x00000020;
+      }
+      if (((from_bitField0_ & 0x00002000) != 0)) {
+        result.pasteMargin_ = pasteMarginBuilder_ == null
+            ? pasteMargin_
+            : pasteMarginBuilder_.build();
+        to_bitField0_ |= 0x00000040;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -1044,6 +1169,12 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasRoundRatio()) {
         setRoundRatio(other.getRoundRatio());
+      }
+      if (other.hasMaskMargin()) {
+        setMaskMargin(other.getMaskMargin());
+      }
+      if (other.hasPasteMargin()) {
+        mergePasteMargin(other.getPasteMargin());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1137,6 +1268,18 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000800;
               break;
             } // case 97
+            case 104: {
+              maskMargin_ = input.readInt64();
+              bitField0_ |= 0x00001000;
+              break;
+            } // case 104
+            case 114: {
+              input.readMessage(
+                  internalGetPasteMarginFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00002000;
+              break;
+            } // case 114
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2391,6 +2534,243 @@ private static final long serialVersionUID = 0L;
       roundRatio_ = 0D;
       onChanged();
       return this;
+    }
+
+    private long maskMargin_ ;
+    /**
+     * <pre>
+     * mask_margin is how far the pad's solder mask opening reaches past its land on each side, in
+     * unit_nm units, as the reader resolved it from the pad, its footprint and the board (agni issue
+     * 2226). Unset means 0. A pad opens the mask only on the mask layers its layers name.
+     * </pre>
+     *
+     * <code>optional int64 mask_margin = 13 [json_name = "maskMargin"];</code>
+     * @return Whether the maskMargin field is set.
+     */
+    @java.lang.Override
+    public boolean hasMaskMargin() {
+      return ((bitField0_ & 0x00001000) != 0);
+    }
+    /**
+     * <pre>
+     * mask_margin is how far the pad's solder mask opening reaches past its land on each side, in
+     * unit_nm units, as the reader resolved it from the pad, its footprint and the board (agni issue
+     * 2226). Unset means 0. A pad opens the mask only on the mask layers its layers name.
+     * </pre>
+     *
+     * <code>optional int64 mask_margin = 13 [json_name = "maskMargin"];</code>
+     * @return The maskMargin.
+     */
+    @java.lang.Override
+    public long getMaskMargin() {
+      return maskMargin_;
+    }
+    /**
+     * <pre>
+     * mask_margin is how far the pad's solder mask opening reaches past its land on each side, in
+     * unit_nm units, as the reader resolved it from the pad, its footprint and the board (agni issue
+     * 2226). Unset means 0. A pad opens the mask only on the mask layers its layers name.
+     * </pre>
+     *
+     * <code>optional int64 mask_margin = 13 [json_name = "maskMargin"];</code>
+     * @param value The maskMargin to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMaskMargin(long value) {
+
+      maskMargin_ = value;
+      bitField0_ |= 0x00001000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * mask_margin is how far the pad's solder mask opening reaches past its land on each side, in
+     * unit_nm units, as the reader resolved it from the pad, its footprint and the board (agni issue
+     * 2226). Unset means 0. A pad opens the mask only on the mask layers its layers name.
+     * </pre>
+     *
+     * <code>optional int64 mask_margin = 13 [json_name = "maskMargin"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearMaskMargin() {
+      bitField0_ = (bitField0_ & ~0x00001000);
+      maskMargin_ = 0L;
+      onChanged();
+      return this;
+    }
+
+    private io.github.panyam.agni.v1.geom.Point pasteMargin_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.geom.Point, io.github.panyam.agni.v1.geom.Point.Builder, io.github.panyam.agni.v1.geom.PointOrBuilder> pasteMarginBuilder_;
+    /**
+     * <pre>
+     * paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+     * unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+     * shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Point paste_margin = 14 [json_name = "pasteMargin"];</code>
+     * @return Whether the pasteMargin field is set.
+     */
+    public boolean hasPasteMargin() {
+      return ((bitField0_ & 0x00002000) != 0);
+    }
+    /**
+     * <pre>
+     * paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+     * unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+     * shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Point paste_margin = 14 [json_name = "pasteMargin"];</code>
+     * @return The pasteMargin.
+     */
+    public io.github.panyam.agni.v1.geom.Point getPasteMargin() {
+      if (pasteMarginBuilder_ == null) {
+        return pasteMargin_ == null ? io.github.panyam.agni.v1.geom.Point.getDefaultInstance() : pasteMargin_;
+      } else {
+        return pasteMarginBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+     * unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+     * shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Point paste_margin = 14 [json_name = "pasteMargin"];</code>
+     */
+    public Builder setPasteMargin(io.github.panyam.agni.v1.geom.Point value) {
+      if (pasteMarginBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        pasteMargin_ = value;
+      } else {
+        pasteMarginBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+     * unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+     * shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Point paste_margin = 14 [json_name = "pasteMargin"];</code>
+     */
+    public Builder setPasteMargin(
+        io.github.panyam.agni.v1.geom.Point.Builder builderForValue) {
+      if (pasteMarginBuilder_ == null) {
+        pasteMargin_ = builderForValue.build();
+      } else {
+        pasteMarginBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+     * unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+     * shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Point paste_margin = 14 [json_name = "pasteMargin"];</code>
+     */
+    public Builder mergePasteMargin(io.github.panyam.agni.v1.geom.Point value) {
+      if (pasteMarginBuilder_ == null) {
+        if (((bitField0_ & 0x00002000) != 0) &&
+          pasteMargin_ != null &&
+          pasteMargin_ != io.github.panyam.agni.v1.geom.Point.getDefaultInstance()) {
+          getPasteMarginBuilder().mergeFrom(value);
+        } else {
+          pasteMargin_ = value;
+        }
+      } else {
+        pasteMarginBuilder_.mergeFrom(value);
+      }
+      if (pasteMargin_ != null) {
+        bitField0_ |= 0x00002000;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+     * unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+     * shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Point paste_margin = 14 [json_name = "pasteMargin"];</code>
+     */
+    public Builder clearPasteMargin() {
+      bitField0_ = (bitField0_ & ~0x00002000);
+      pasteMargin_ = null;
+      if (pasteMarginBuilder_ != null) {
+        pasteMarginBuilder_.dispose();
+        pasteMarginBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+     * unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+     * shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Point paste_margin = 14 [json_name = "pasteMargin"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Point.Builder getPasteMarginBuilder() {
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return internalGetPasteMarginFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+     * unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+     * shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Point paste_margin = 14 [json_name = "pasteMargin"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PointOrBuilder getPasteMarginOrBuilder() {
+      if (pasteMarginBuilder_ != null) {
+        return pasteMarginBuilder_.getMessageOrBuilder();
+      } else {
+        return pasteMargin_ == null ?
+            io.github.panyam.agni.v1.geom.Point.getDefaultInstance() : pasteMargin_;
+      }
+    }
+    /**
+     * <pre>
+     * paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+     * unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+     * shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+     * </pre>
+     *
+     * <code>.agni.v1.geom.Point paste_margin = 14 [json_name = "pasteMargin"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.geom.Point, io.github.panyam.agni.v1.geom.Point.Builder, io.github.panyam.agni.v1.geom.PointOrBuilder> 
+        internalGetPasteMarginFieldBuilder() {
+      if (pasteMarginBuilder_ == null) {
+        pasteMarginBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.geom.Point, io.github.panyam.agni.v1.geom.Point.Builder, io.github.panyam.agni.v1.geom.PointOrBuilder>(
+                getPasteMargin(),
+                getParentForChildren(),
+                isClean());
+        pasteMargin_ = null;
+      }
+      return pasteMarginBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.geom.Pad)

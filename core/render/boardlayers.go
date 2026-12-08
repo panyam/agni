@@ -278,6 +278,9 @@ func artLayers(b *geom.BoardGeometry) []string {
 			used[t.GetLayer()] = true
 		}
 	}
+	for _, o := range padOpenings(b) {
+		used[o.layer] = true
+	}
 	out := byLayerTable(b, used)
 	sort.SliceStable(out, func(i, j int) bool {
 		return boardlayer.DocKind(out[i]) == "" && boardlayer.DocKind(out[j]) != ""
@@ -326,9 +329,10 @@ func artKind(layer string) string {
 // hiddenByDefault says a viewer opens the board with a row of this kind hidden (agni issue 2016). A
 // fab row's text is each part's value and reference, and on a dense board it covers the copper (agni
 // 1486). An assembly drawing repeats the fab drawing, and a drill drawing, dimensions and notes draw
-// off the board or over it, so the documentation kinds open hidden too (agni issue 2079).
+// off the board or over it, so the documentation kinds open hidden too (agni issue 2079). A mask or
+// paste row draws a window over every pad, so it opens hidden as well (agni issue 2226).
 func hiddenByDefault(kind string) bool {
-	return kind == "fab" || boardlayer.IsDocKind(kind)
+	return kind == "fab" || kind == "mask" || kind == "paste" || boardlayer.IsDocKind(kind)
 }
 
 // FirstChunks names the chunks a viewer asks for first, given the board's rows and its layer choice

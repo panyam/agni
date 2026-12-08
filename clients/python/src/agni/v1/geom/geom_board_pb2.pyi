@@ -150,7 +150,7 @@ class ReadNote(_message.Message):
     def __init__(self, file: _Optional[str] = ..., line: _Optional[int] = ..., field: _Optional[str] = ..., value: _Optional[str] = ..., reason: _Optional[str] = ...) -> None: ...
 
 class ComponentPlacement(_message.Message):
-    __slots__ = ("ref_des", "at", "rotation_deg", "layer", "pads", "mirror", "height", "model_instances", "prov")
+    __slots__ = ("ref_des", "at", "rotation_deg", "layer", "pads", "mirror", "height", "model_instances", "openings", "prov")
     REF_DES_FIELD_NUMBER: _ClassVar[int]
     AT_FIELD_NUMBER: _ClassVar[int]
     ROTATION_DEG_FIELD_NUMBER: _ClassVar[int]
@@ -159,6 +159,7 @@ class ComponentPlacement(_message.Message):
     MIRROR_FIELD_NUMBER: _ClassVar[int]
     HEIGHT_FIELD_NUMBER: _ClassVar[int]
     MODEL_INSTANCES_FIELD_NUMBER: _ClassVar[int]
+    OPENINGS_FIELD_NUMBER: _ClassVar[int]
     PROV_FIELD_NUMBER: _ClassVar[int]
     ref_des: str
     at: _geom_pb2.Point
@@ -168,8 +169,9 @@ class ComponentPlacement(_message.Message):
     mirror: bool
     height: int
     model_instances: _containers.RepeatedCompositeFieldContainer[ModelInstance]
+    openings: _containers.RepeatedCompositeFieldContainer[Pad]
     prov: _geom_pb2.Provenance
-    def __init__(self, ref_des: _Optional[str] = ..., at: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., rotation_deg: _Optional[float] = ..., layer: _Optional[str] = ..., pads: _Optional[_Iterable[_Union[Pad, _Mapping]]] = ..., mirror: _Optional[bool] = ..., height: _Optional[int] = ..., model_instances: _Optional[_Iterable[_Union[ModelInstance, _Mapping]]] = ..., prov: _Optional[_Union[_geom_pb2.Provenance, _Mapping]] = ...) -> None: ...
+    def __init__(self, ref_des: _Optional[str] = ..., at: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., rotation_deg: _Optional[float] = ..., layer: _Optional[str] = ..., pads: _Optional[_Iterable[_Union[Pad, _Mapping]]] = ..., mirror: _Optional[bool] = ..., height: _Optional[int] = ..., model_instances: _Optional[_Iterable[_Union[ModelInstance, _Mapping]]] = ..., openings: _Optional[_Iterable[_Union[Pad, _Mapping]]] = ..., prov: _Optional[_Union[_geom_pb2.Provenance, _Mapping]] = ...) -> None: ...
 
 class ModelInstance(_message.Message):
     __slots__ = ("mesh", "transform")
@@ -200,7 +202,7 @@ class MeshPart(_message.Message):
     def __init__(self, positions: _Optional[_Iterable[float]] = ..., indices: _Optional[_Iterable[int]] = ..., rgba: _Optional[int] = ...) -> None: ...
 
 class Pad(_message.Message):
-    __slots__ = ("number", "at", "rotation_deg", "size", "shape", "layers", "drill", "net", "padstack", "drill_slot", "chamfer", "round_ratio")
+    __slots__ = ("number", "at", "rotation_deg", "size", "shape", "layers", "drill", "net", "padstack", "drill_slot", "chamfer", "round_ratio", "mask_margin", "paste_margin")
     NUMBER_FIELD_NUMBER: _ClassVar[int]
     AT_FIELD_NUMBER: _ClassVar[int]
     ROTATION_DEG_FIELD_NUMBER: _ClassVar[int]
@@ -213,6 +215,8 @@ class Pad(_message.Message):
     DRILL_SLOT_FIELD_NUMBER: _ClassVar[int]
     CHAMFER_FIELD_NUMBER: _ClassVar[int]
     ROUND_RATIO_FIELD_NUMBER: _ClassVar[int]
+    MASK_MARGIN_FIELD_NUMBER: _ClassVar[int]
+    PASTE_MARGIN_FIELD_NUMBER: _ClassVar[int]
     number: str
     at: _geom_pb2.Point
     rotation_deg: float
@@ -225,7 +229,9 @@ class Pad(_message.Message):
     drill_slot: DrillSlot
     chamfer: Chamfer
     round_ratio: float
-    def __init__(self, number: _Optional[str] = ..., at: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., rotation_deg: _Optional[float] = ..., size: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., shape: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ..., drill: _Optional[int] = ..., net: _Optional[str] = ..., padstack: _Optional[str] = ..., drill_slot: _Optional[_Union[DrillSlot, _Mapping]] = ..., chamfer: _Optional[_Union[Chamfer, _Mapping]] = ..., round_ratio: _Optional[float] = ...) -> None: ...
+    mask_margin: int
+    paste_margin: _geom_pb2.Point
+    def __init__(self, number: _Optional[str] = ..., at: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., rotation_deg: _Optional[float] = ..., size: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., shape: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ..., drill: _Optional[int] = ..., net: _Optional[str] = ..., padstack: _Optional[str] = ..., drill_slot: _Optional[_Union[DrillSlot, _Mapping]] = ..., chamfer: _Optional[_Union[Chamfer, _Mapping]] = ..., round_ratio: _Optional[float] = ..., mask_margin: _Optional[int] = ..., paste_margin: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ...) -> None: ...
 
 class Chamfer(_message.Message):
     __slots__ = ("ratio", "corners")

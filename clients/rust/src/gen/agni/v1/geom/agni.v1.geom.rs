@@ -1080,6 +1080,11 @@ pub struct ComponentPlacement {
     /// part with none draws as a block of its height.
     #[prost(message, repeated, tag="8")]
     pub model_instances: ::prost::alloc::vec::Vec<ModelInstance>,
+    /// openings are the part's pads that name only mask or paste layers, a window in the solder mask
+    /// or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+    /// are kept apart from pads, which hold copper lands alone, and draw at their own size.
+    #[prost(message, repeated, tag="9")]
+    pub openings: ::prost::alloc::vec::Vec<Pad>,
     #[prost(message, optional, tag="16")]
     pub prov: ::core::option::Option<Provenance>,
 }
@@ -1172,6 +1177,16 @@ pub struct Pad {
     /// KiCad writes, and 0 means square corners. A shape word other than "roundrect" ignores it.
     #[prost(double, optional, tag="12")]
     pub round_ratio: ::core::option::Option<f64>,
+    /// mask_margin is how far the pad's solder mask opening reaches past its land on each side, in
+    /// unit_nm units, as the reader resolved it from the pad, its footprint and the board (agni issue
+    /// 2226). Unset means 0. A pad opens the mask only on the mask layers its layers name.
+    #[prost(int64, optional, tag="13")]
+    pub mask_margin: ::core::option::Option<i64>,
+    /// paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+    /// unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+    /// shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+    #[prost(message, optional, tag="14")]
+    pub paste_margin: ::core::option::Option<Point>,
 }
 /// Chamfer cuts corners off a rectangular shape at 45 degrees (agni 2095). ratio sizes each cut as a
 /// fraction of the shape's smaller side, as KiCad's chamfer_ratio does. A cut runs

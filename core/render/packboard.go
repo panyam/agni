@@ -358,6 +358,20 @@ func packBoard(b *geom.BoardGeometry, want map[string]bool, opts []Option) []*ge
 		})
 	}
 
+	// Each pad's windows on the mask and paste layers, under the artwork (agni issue 2226). A window
+	// carries no keys, so it takes no click and no highlight.
+	for _, o := range padOpenings(b) {
+		group := strata.artGroup(o.layer)
+		chunk := chunkOf(o.layer, group)
+		n, ok := next(chunk)
+		if !ok {
+			continue
+		}
+		emit(chunk, n, func(add func(kind, group uint8, ref, net, pin string, pts [][2]int64), _ *primCollector) {
+			packPad(func(kind, group uint8, _, _, _ string, pts [][2]int64) { add(kind, group, "", "", "", pts) }, group, o.pl, o.pad)
+		})
+	}
+
 	// Silkscreen, fab and courtyard graphics go through the schematic packer's shapeVerts, keyed by
 	// ref_des so a component highlight picks them.
 	for _, gr := range b.GetGraphics() {

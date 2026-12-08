@@ -24,6 +24,32 @@
 <polyline fill="none" stroke="#8a6d3b" stroke-width="1.2" points="40.0,40.0 1540.0,40.0 1540.0,1040.0 40.0,1040.0 40.0,40.0"/>
 <polyline fill="none" stroke="#8a6d3b" stroke-width="1.2" points="1540.0,540.0 1559.5,541.9 1578.3,547.6 1595.6,556.9 1610.7,569.3 1623.1,584.4 1632.4,601.7 1638.1,620.5 1640.0,640.0 1638.1,659.5 1632.4,678.3 1623.1,695.6 1610.7,710.7 1595.6,723.1 1578.3,732.4 1559.5,738.1 1540.0,740.0"/>
 </g>
+<g class="openings">
+<g data-layer="F.Paste">
+<rect x="510.000" y="555.000" width="60.000" height="70.000" fill="#b4a0a0" rx="15.0"/>
+</g>
+<g data-layer="F.Mask">
+<rect x="510.000" y="555.000" width="60.000" height="70.000" fill="#d864ff" rx="15.0"/>
+</g>
+<g data-layer="F.Paste">
+<rect x="510.000" y="455.000" width="60.000" height="70.000" fill="#b4a0a0" transform="rotate(-90.0 540.000 490.000)" rx="15.0"/>
+</g>
+<g data-layer="F.Mask">
+<rect x="510.000" y="455.000" width="60.000" height="70.000" fill="#d864ff" transform="rotate(-90.0 540.000 490.000)" rx="15.0"/>
+</g>
+<g data-layer="F.Mask">
+<circle cx="1040.000" cy="790.000" r="42.500" fill="#d864ff"/>
+</g>
+<g data-layer="B.Mask">
+<circle cx="1040.000" cy="790.000" r="42.500" fill="#02c2bb"/>
+</g>
+<g data-layer="F.Mask">
+<circle cx="1040.000" cy="917.000" r="42.500" fill="#d864ff"/>
+</g>
+<g data-layer="B.Mask">
+<circle cx="1040.000" cy="917.000" r="42.500" fill="#02c2bb"/>
+</g>
+</g>
 <g class="silk">
 <g data-layer="F.SilkS">
 <polyline fill="none" stroke="#c1b61b" stroke-width="6.0" points="505.0,615.0 505.0,465.0"/>

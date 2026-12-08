@@ -204,6 +204,10 @@ message ComponentPlacement {
   // (agni issue 1652). DesignViewService.GetBoardMeshes returns each mesh by its key. A
   // part with none draws as a block of its height.
   repeated ModelInstance model_instances = 8;
+  // openings are the part's pads that name only mask or paste layers, a window in the solder mask
+  // or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+  // are kept apart from pads, which hold copper lands alone, and draw at their own size.
+  repeated Pad openings = 9;
   Provenance prov = 16;
 }
 
@@ -270,6 +274,14 @@ message Pad {
   // KiCad's roundrect_rratio does (agni 2105). It is at most 0.5. Unset means 0.25, the default
   // KiCad writes, and 0 means square corners. A shape word other than "roundrect" ignores it.
   optional double round_ratio = 12;
+  // mask_margin is how far the pad's solder mask opening reaches past its land on each side, in
+  // unit_nm units, as the reader resolved it from the pad, its footprint and the board (agni issue
+  // 2226). Unset means 0. A pad opens the mask only on the mask layers its layers name.
+  optional int64 mask_margin = 13;
+  // paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+  // unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+  // shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+  Point paste_margin = 14;
 }
 
 // Chamfer cuts corners off a rectangular shape at 45 degrees (agni 2095). ratio sizes each cut as a
