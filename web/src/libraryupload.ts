@@ -1,13 +1,14 @@
 // Sending files to a server's design store from the designs page (agni issue 1719). A design's
 // files go up the way the CLI's `agni designs push` sends them: a manifest of paths and hashes
-// first, then only the contents the server says it lacks, then the same request again. The server
-// groups a folder into artifacts (ImportDesignFiles), so this page never decides which file is the
-// schematic and which the board.
+// first, then only the contents the server says it lacks, then the same request again. A whole folder
+// goes to ImportDesignFiles, and the server groups it into artifacts. One artifact goes to
+// UpdateArtifact with the kind the person named, and the server checks the files hold it (agni issue
+// 2205). Either way the server reads the files, and this page never decides which is the entry.
 import { ConnectError } from "@connectrpc/connect";
 import { create } from "@bufbuild/protobuf";
 import type { Design } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { SnapshotFileSchema, BlobsMissingSchema, type SnapshotFile } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
-import type { Artifact, ImportDesignFilesResponse } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
+import { ArtifactType, type Artifact, type ImportDesignFilesResponse } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 
 // Picked is files read from a drop or a file input, by their path in what was picked.
 export type Picked = Record<string, Uint8Array>;
@@ -172,7 +173,7 @@ export async function uploadMissing(uploads: UploadsClient, m: Manifest, missing
 // DesignsClient is the part of DesignService the library page calls.
 export interface DesignsClient {
   importDesignFiles(req: { parent: string; files: SnapshotFile[] }): Promise<ImportDesignFilesResponse>;
-  updateArtifact(req: { artifact: { name: string; files: SnapshotFile[] }; allowMissing: boolean }): Promise<Artifact>;
+  updateArtifact(req: { artifact: { name: string; files: SnapshotFile[] }; allowMissing: boolean; expectType?: ArtifactType }): Promise<Artifact>;
 }
 
 // importFolder sends picked files to a design, and the server groups them into artifacts. The server
@@ -181,6 +182,55 @@ export async function importFolder(designs: DesignsClient, uploads: UploadsClien
   const m = await manifestOf(stripCommonFolder(files));
   if (m.files.length === 0) throw new Error("nothing to send: every file picked is hidden");
   return withUploads(uploads, m, () => designs.importDesignFiles({ parent: design, files: m.files }), (r) => status(roundWords(r)));
+}
+
+// ArtifactKind is what a person says an artifact holds when they add it (agni issue 2205). The server
+// checks the files read as that type. "folder" sends a whole design folder for the server to sort
+// into artifacts, as New from folder does.
+export type ArtifactKind = "schematic" | "board" | "netlist" | "symbols" | "other" | "folder";
+
+// KindChoice is one entry of the Add artifact choices: the words it shows, what to pick (hint reads
+// after "Pick"), whether a folder may be picked for it, and the type the server checks the files
+// against.
+export interface KindChoice {
+  kind: ArtifactKind;
+  label: string;
+  hint: string;
+  folder: boolean;
+  type: ArtifactType;
+}
+
+// ARTIFACT_KINDS are the Add artifact choices, in the order the page shows them. A folder fits a
+// schematic's sheets, an ODB++ job or a symbol library, and never a netlist, which is one file.
+export const ARTIFACT_KINDS: KindChoice[] = [
+  { kind: "schematic", label: "Schematic", hint: "a root sheet and its child sheets, with the .kicad_pro if there is one", folder: true, type: ArtifactType.SCHEMATIC },
+  { kind: "board", label: "Board", hint: "a .kicad_pcb with its .kicad_pro, or an ODB++ job's folder", folder: true, type: ArtifactType.BOARD },
+  { kind: "netlist", label: "Netlist", hint: "one netlist file, such as an EDIF .edn", folder: false, type: ArtifactType.NETLIST },
+  { kind: "symbols", label: "Symbol library", hint: "a folder of .sym or .kicad_sym files", folder: true, type: ArtifactType.SYMBOLS },
+  { kind: "other", label: "Other files", hint: "files kept with the design and never read, such as a PDF", folder: false, type: ArtifactType.OTHER },
+  { kind: "folder", label: "Whole design folder", hint: "a folder the server sorts into artifacts, leaving out files no reader opens", folder: true, type: ArtifactType.UNSPECIFIED },
+];
+
+// kindChoice is the choice for a kind.
+export function kindChoice(kind: ArtifactKind): KindChoice {
+  return ARTIFACT_KINDS.find((c) => c.kind === kind)!;
+}
+
+// nextArtifactId names a new artifact of kind for a design that holds taken, as the server names an
+// imported one: the kind's word, then "-2", "-3" past one already there. Other files are "files".
+export function nextArtifactId(kind: ArtifactKind, taken: string[]): string {
+  const base = kind === "other" ? "files" : kind;
+  let id = base;
+  for (let i = 2; taken.includes(id); i++) id = `${base}-${i}`;
+  return id;
+}
+
+// addArtifact sends picked files to a design as one new artifact, id, that the server checks holds
+// kind. It never groups them, so a board picked alone is a board (agni issue 2205).
+export async function addArtifact(designs: DesignsClient, uploads: UploadsClient, design: string, id: string, kind: ArtifactKind, files: Picked): Promise<Artifact> {
+  const m = await manifestOf(stripCommonFolder(files));
+  if (m.files.length === 0) throw new Error("nothing to send: every file picked is hidden");
+  return withUploads(uploads, m, () => designs.updateArtifact({ artifact: { name: `${design}/artifacts/${id}`, files: m.files }, allowMissing: true, expectType: kindChoice(kind).type }));
 }
 
 // unreadWords says which files an import left out because no reader opens them, naming the first

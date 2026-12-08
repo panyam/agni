@@ -438,12 +438,14 @@ class ListArtifactsResponse(_message.Message):
     def __init__(self, artifacts: _Optional[_Iterable[_Union[Artifact, _Mapping]]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
 
 class UpdateArtifactRequest(_message.Message):
-    __slots__ = ("artifact", "allow_missing")
+    __slots__ = ("artifact", "allow_missing", "expect_type")
     ARTIFACT_FIELD_NUMBER: _ClassVar[int]
     ALLOW_MISSING_FIELD_NUMBER: _ClassVar[int]
+    EXPECT_TYPE_FIELD_NUMBER: _ClassVar[int]
     artifact: Artifact
     allow_missing: bool
-    def __init__(self, artifact: _Optional[_Union[Artifact, _Mapping]] = ..., allow_missing: _Optional[bool] = ...) -> None: ...
+    expect_type: ArtifactType
+    def __init__(self, artifact: _Optional[_Union[Artifact, _Mapping]] = ..., allow_missing: _Optional[bool] = ..., expect_type: _Optional[_Union[ArtifactType, str]] = ...) -> None: ...
 
 class BatchUpdateArtifactsRequest(_message.Message):
     __slots__ = ("parent", "requests")

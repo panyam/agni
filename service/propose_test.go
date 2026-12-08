@@ -294,3 +294,56 @@ func TestProposeAClayFolderAsOneCaptureDesign(t *testing.T) {
 		t.Errorf("the design holds %d .DSN files, want the top and its ten blocks: %v", len(dsns), dsns)
 	}
 }
+
+// A board dropped on its own is a design, and the plan makes it one board artifact (agni issue 2205).
+func TestProposeABoardAloneInItsFolderIsADesign(t *testing.T) {
+	d := onlyDesign(t, propose(t, map[string]string{"g/glasgow.kicad_pcb": "(kicad_pcb)"}))
+	if d.GetDesign().GetEntryUri() != "mount://m/g/glasgow.kicad_pcb" || strings.Join(d.GetFiles(), ",") != "g/glasgow.kicad_pcb" {
+		t.Errorf("design = %v, want entry g/glasgow.kicad_pcb holding only it", d)
+	}
+	plan, err := service.PlanArtifacts([]string{"glasgow.kicad_pcb"}, func(string) ([]byte, error) { return []byte("(kicad_pcb)"), nil })
+	if err != nil || strings.Join(plan.IDs, ",") != "board" || len(plan.Files["board"]) != 1 {
+		t.Errorf("plan = %+v, %v; want one board artifact of one file", plan, err)
+	}
+}
+
+// A board with its .kicad_pro and no schematic reads from the board, and lists each file once (agni
+// issue 2206).
+func TestProposeABoardWithItsProjectReadsTheBoardAndListsEachFileOnce(t *testing.T) {
+	files := map[string]string{"glasgow.kicad_pcb": "(kicad_pcb)", "glasgow.kicad_pro": "{}"}
+	d := onlyDesign(t, propose(t, files))
+	if d.GetDesign().GetEntryUri() != "mount://m/glasgow.kicad_pcb" || len(d.GetDesign().GetCompanionUris()) != 0 {
+		t.Errorf("design = %v, want entry glasgow.kicad_pcb with no companions", d.GetDesign())
+	}
+	if got := strings.Join(d.GetFiles(), ","); got != "glasgow.kicad_pcb,glasgow.kicad_pro" {
+		t.Errorf("files = %s, want the board and its project once each", got)
+	}
+	plan, err := service.PlanArtifacts([]string{"glasgow.kicad_pcb", "glasgow.kicad_pro"}, func(p string) ([]byte, error) { return []byte(files[p]), nil })
+	if err != nil || strings.Join(plan.IDs, ",") != "board" || len(plan.Files["board"]) != 2 || len(plan.Unread) != 0 {
+		t.Errorf("plan = %+v, %v; want one board artifact of two files and nothing unread", plan, err)
+	}
+}
+
+// A .kicad_pro with neither a schematic nor a board of its stem reads as nothing, so it is unread
+// with a reason rather than a design no reader opens.
+func TestProposeAKicadProjectWithNoSheetOrBoardIsUnread(t *testing.T) {
+	r := propose(t, map[string]string{"glasgow.kicad_pro": "{}"})
+	if len(r.GetDesigns()) != 0 {
+		t.Errorf("designs = %v, want none", r.GetDesigns())
+	}
+	if got := unread(r)["glasgow.kicad_pro"]; !strings.Contains(got, "no schematic or board named glasgow") {
+		t.Errorf("reason = %q", got)
+	}
+}
+
+// A stray board stays unread when another design shares its folder, so a folder of main.kicad_sch
+// and an old other.kicad_pcb still uploads as one design.
+func TestProposeAStrayBoardBesideAnotherDesignStaysUnread(t *testing.T) {
+	r := propose(t, map[string]string{"main.kicad_sch": "(kicad_sch)", "other.kicad_pcb": "(kicad_pcb)", "b/lone.kicad_pcb": "(kicad_pcb)"})
+	if len(r.GetDesigns()) != 2 {
+		t.Fatalf("designs = %v, want main's and b/lone's", r.GetDesigns())
+	}
+	if got := unread(r)["other.kicad_pcb"]; !strings.Contains(got, "no schematic or netlist named other") {
+		t.Errorf("other.kicad_pcb reason = %q, want it unread", got)
+	}
+}

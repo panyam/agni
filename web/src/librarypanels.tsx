@@ -18,7 +18,7 @@ import { uriMount } from "@agni/web-shared/uri.js";
 import { designClient, packClient, projectClient, serverClient, uploadsClient } from "./api.js";
 import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, lastSegment, packUrl, projectUrl, reportState, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
-import { designId, groupBySeries, importFolder, libraryUrl, pickWords, replaceArtifact, summarize, unreadWords, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
+import { addArtifact, ARTIFACT_KINDS, designId, groupBySeries, importFolder, kindChoice, libraryUrl, nextArtifactId, pickWords, replaceArtifact, summarize, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact } from "./linkform.js";
 
 // noStore words the answer of a server started without --store or --uploads.
@@ -182,8 +182,8 @@ export function DesignList(props: { designs: Design[]; action?: (d: Design) => J
 }
 
 // FilePicker is a pair of buttons that pick files or a whole folder, and a drop zone, each handing
-// what it read to onPick.
-export function FilePicker(props: { label: string; onPick: (files: Picked) => void; testid: string }) {
+// what it read to onPick. folder false leaves out the folder button, for a pick that is one file.
+export function FilePicker(props: { label: string; onPick: (files: Picked) => void; testid: string; folder?: boolean }) {
   let files!: HTMLInputElement;
   let folder!: HTMLInputElement;
   const [over, setOver] = createSignal(false);
@@ -207,13 +207,17 @@ export function FilePicker(props: { label: string; onPick: (files: Picked) => vo
         take(filesFromDrop(ev.dataTransfer));
       }}
     >
-      <span>{props.label}</span>
+      <Show when={props.label}>
+        <span>{props.label}</span>
+      </Show>
       <button type="button" class="lb-pick" onClick={() => files.click()}>
         Choose files
       </button>
-      <button type="button" class="lb-pick" onClick={() => folder.click()}>
-        Choose folder
-      </button>
+      <Show when={props.folder !== false}>
+        <button type="button" class="lb-pick" data-testid={props.testid + "-choose-folder"} onClick={() => folder.click()}>
+          Choose folder
+        </button>
+      </Show>
       <input
         ref={files}
         type="file"
@@ -236,6 +240,29 @@ export function FilePicker(props: { label: string; onPick: (files: Picked) => vo
           folder.value = "";
         }}
       />
+    </div>
+  );
+}
+
+// AddUpload adds one artifact from picked files. The person says what the artifact holds, so the
+// server checks the files rather than grouping them (agni issue 2205), and a folder can be picked only
+// for a kind that is one. "A whole design folder" still sends a folder for the server to sort.
+function AddUpload(props: { taken: () => string[]; onPick: (kind: ArtifactKind, id: string, files: Picked) => void }) {
+  const [kind, setKind] = createSignal<ArtifactKind>("schematic");
+  const choice = () => kindChoice(kind());
+  return (
+    <div class="lb-add-upload" data-testid="import-files">
+      <label>
+        Upload as{" "}
+        <select data-testid="artifact-kind" value={kind()} onChange={(ev) => setKind(ev.currentTarget.value as ArtifactKind)}>
+          <For each={ARTIFACT_KINDS}>{(c) => <option value={c.kind}>{c.label}</option>}</For>
+        </select>
+      </label>
+      <p class="lb-note" data-testid="artifact-kind-hint">
+        {`Pick ${choice().hint}`}
+        <Show when={kind() !== "folder"}>{`. It is added as ${nextArtifactId(kind(), props.taken())}.`}</Show>
+      </p>
+      <FilePicker label="" testid="add-files" folder={choice().folder} onPick={(files) => props.onPick(kind(), nextArtifactId(kind(), props.taken()), files)} />
     </div>
   );
 }
@@ -1026,14 +1053,17 @@ function DesignPage(props: { id: string }) {
         <section class="lb-add" data-testid="add-artifact">
           <h3>Add artifact</h3>
           <Show when={keepsFiles()} fallback={<p class="lb-note">{noFiles}</p>}>
-            <FilePicker
-              label="Upload files, or a folder the server groups into artifacts:"
-              testid="import-files"
-              onPick={(files) =>
+            <AddUpload
+              taken={() => artifacts().map((a) => a.name.slice(a.name.lastIndexOf("/") + 1))}
+              onPick={(kind, id, files) =>
                 act("Sending files…", async () => {
                   setLeftOut("");
-                  const r = await importFolder(designClient(), uploadsClient(), name, files, setStatus);
-                  setLeftOut(unreadWords(r.unread));
+                  if (kind === "folder") {
+                    const r = await importFolder(designClient(), uploadsClient(), name, files, setStatus);
+                    setLeftOut(unreadWords(r.unread));
+                  } else {
+                    await addArtifact(designClient(), uploadsClient(), name, id, kind, files);
+                  }
                 })
               }
             />

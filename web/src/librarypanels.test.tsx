@@ -30,6 +30,7 @@ const fake = vi.hoisted(() => ({
   mounts: [] as unknown[],
   dirs: {} as Record<string, unknown[]>,
   features: [] as string[],
+  updated: [] as unknown[],
 }));
 vi.mock("./api.js", () => ({
   designClient: () => ({
@@ -59,6 +60,10 @@ vi.mock("./api.js", () => ({
       if (fake.linkError) throw fake.linkError;
       fake.linked.push({ name: req.name, mount: req.source.mount, path: req.source.path, ref: req.source.ref, allowMissing: req.allowMissing });
       return create(ArtifactSchema, { name: req.name });
+    },
+    updateArtifact: async (req: { artifact: { name: string; files: { path: string }[] }; allowMissing: boolean; expectType?: number }) => {
+      fake.updated.push({ name: req.artifact.name, paths: req.artifact.files.map((f) => f.path), allowMissing: req.allowMissing, expectType: req.expectType });
+      return create(ArtifactSchema, { name: req.artifact.name });
     },
     unlinkArtifact: async (req: unknown) => {
       fake.unlinked.push(req);
@@ -112,6 +117,7 @@ beforeEach(() => {
   fake.mounts = [];
   fake.dirs = {};
   fake.features = ["design_files", "design_import", "design_store", "grpc"];
+  fake.updated = [];
   forgetFeatures();
 });
 
@@ -267,6 +273,31 @@ describe("a design's page", () => {
     const add = el.querySelector('[data-testid="add-artifact"]')!;
     expect(add.querySelector('[data-testid="import-files"]')).not.toBeNull();
     expect(add.querySelector('[data-testid="link-artifact"]')).not.toBeNull();
+  });
+
+  it("adds picked files as the kind named, next to an artifact of that kind already there (agni issue 2205)", async () => {
+    fake.design = create(DesignSchema, { name: "designs/bb", artifacts: ["designs/bb/artifacts/board"] });
+    fake.artifacts = [create(ArtifactSchema, { name: "designs/bb/artifacts/board", type: ArtifactType.BOARD, entry: "bb.kicad_pcb", files: [{ path: "bb.kicad_pcb" }] })];
+    const el = mount((e) => designIsland(e, null, "bb"));
+    await vi.waitFor(() => expect(el.querySelectorAll("tr[data-artifact]").length).toBe(1));
+    set(el.querySelector('[data-testid="artifact-kind"]'), "board", "change");
+    expect(el.querySelector('[data-testid="artifact-kind-hint"]')?.textContent).toContain("added as board-2");
+    const input = el.querySelector('[data-testid="add-files-files"]') as HTMLInputElement;
+    Object.defineProperty(input, "files", { value: [new File(["(kicad_pcb)"], "glasgow.kicad_pcb")] });
+    input.dispatchEvent(new Event("change"));
+    await vi.waitFor(() => expect(fake.updated).toEqual([{ name: "designs/bb/artifacts/board-2", paths: ["glasgow.kicad_pcb"], allowMissing: true, expectType: ArtifactType.BOARD }]));
+  });
+
+  it("offers a folder only for a kind that can be one", async () => {
+    fake.design = create(DesignSchema, { name: "designs/bb" });
+    const el = mount((e) => designIsland(e, null, "bb"));
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="artifact-kind"]')).not.toBeNull());
+    const folder = () => el.querySelector('[data-testid="add-files-choose-folder"]');
+    expect(folder()).not.toBeNull();
+    set(el.querySelector('[data-testid="artifact-kind"]'), "netlist", "change");
+    await vi.waitFor(() => expect(folder()).toBeNull());
+    set(el.querySelector('[data-testid="artifact-kind"]'), "folder", "change");
+    await vi.waitFor(() => expect(folder()).not.toBeNull());
   });
 
   it("says a store with no uploads adds no artifacts, and offers no replace", async () => {

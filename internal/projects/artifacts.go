@@ -23,8 +23,7 @@ type artifactRole struct {
 // classifyArtifact finds an artifact's entry, companions and type. It groups the files with the same
 // rules ProposeDesigns uses on a dropped folder, so a KiCad root and its sheets read as one design and
 // an ODB++ job as another. Files making two designs are an error, since the artifact would hold two
-// sources. Files making none hold no design, unless there is one file a reader opens, such as a lone
-// `.kicad_pcb`, which the proposer leaves to its schematic.
+// sources. Files making none hold no design, unless there is one file a reader opens.
 func classifyArtifact(id string, files []string, read func(string) ([]byte, error)) (artifactRole, error) {
 	role := artifactRole{id: id, typ: webapi.ArtifactType_ARTIFACT_TYPE_OTHER}
 	// A folder of symbol files alone is a symbol library the design's schematic searches (agni issue

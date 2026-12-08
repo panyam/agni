@@ -50,4 +50,29 @@ public interface UpdateArtifactRequestOrBuilder extends
    * @return The allowMissing.
    */
   boolean getAllowMissing();
+
+  /**
+   * <pre>
+   * expect_type is what the caller says the files hold, such as a board a person picked on the
+   * designs page (agni issue 2205). Files that read as another type are INVALID_ARGUMENT, and the
+   * message says what they read as, so nothing is written. UNSPECIFIED takes whatever the files read
+   * as. ARTIFACT_TYPE_BOM is refused, since no format makes a file a BOM.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ArtifactType expect_type = 3 [json_name = "expectType"];</code>
+   * @return The enum numeric value on the wire for expectType.
+   */
+  int getExpectTypeValue();
+  /**
+   * <pre>
+   * expect_type is what the caller says the files hold, such as a board a person picked on the
+   * designs page (agni issue 2205). Files that read as another type are INVALID_ARGUMENT, and the
+   * message says what they read as, so nothing is written. UNSPECIFIED takes whatever the files read
+   * as. ARTIFACT_TYPE_BOM is refused, since no format makes a file a BOM.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ArtifactType expect_type = 3 [json_name = "expectType"];</code>
+   * @return The expectType.
+   */
+  io.github.panyam.agni.v1.webapi.ArtifactType getExpectType();
 }

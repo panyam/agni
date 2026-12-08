@@ -331,6 +331,14 @@ its artifacts and replaces or deletes one. Its **Add artifact** block adds one m
 linked from a mount, and each artifact records where it came from. The folder browser is at
 `/mounts/`, and an older `/designs/<mount>/<path>/view` link redirects there.
 
+An upload in **Add artifact** names what it holds (agni issue 2205). The person picks Schematic,
+Board, Netlist, Symbol library or Other files, then the files. The page names the artifact by the
+kind, as `board` or `board-2`, and sends `UpdateArtifact` with `expect_type`. The server reads the
+files the way it reads any artifact. When they read as another type it refuses them, and the
+message names the file it read and the type it found. So a `.kicad_pcb` picked alone, or with its
+`.kicad_pro`, becomes one board artifact. A kind that is one file, such as a netlist, offers no
+folder button. "Whole design folder" is the one choice that groups, as New from folder does.
+
 The page asks the server what it keeps as it loads (agni issue 2202). `GetServerInfo` names
 `design_store` when the server has `--store`, `design_files` when it also has `--uploads`, and
 `design_import` when it imports from GitHub. A server with no store says so in place of "No designs
