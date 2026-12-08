@@ -134,7 +134,8 @@ func (s *DesignService) Features() []string {
 
 // trimArtifact holds one artifact's upload to the files a reader opens, as ImportDesignFiles does
 // (agni issue 2212). A folder picked to replace a schematic then keeps its sheets and leaves its
-// README and build output behind. An artifact the caller says holds symbols or other files keeps
+// README and build output behind. A file in a format agni reads always stays, so the store's own
+// checks still see a second board or schematic. An artifact the caller says holds symbols or other files keeps
 // every file, and so does one no reader opens at all, since nothing then says which files matter.
 //
 // The split depends on the contents held, as importNeeds says, so a file the artifact needs and the
@@ -163,9 +164,13 @@ func (s *DesignService) trimArtifact(ctx context.Context, w *ArtifactWrite) erro
 	if len(needed) == 0 {
 		return nil
 	}
+	// A file in a format agni reads stays though no reader opened it, such as a .kicad_pcb beside an
+	// ODB++ job. The store then refuses it by name rather than the trim dropping it unseen (agni issue
+	// 2218).
+	keep := func(p string) bool { return needed[p] || ArtifactTypeOf(p) != webapi.ArtifactType_ARTIFACT_TYPE_OTHER }
 	var missing []string
 	for _, p := range paths {
-		if _, ok := s.blobs(ctx, byPath[p].GetSha256()); needed[p] && !ok {
+		if _, ok := s.blobs(ctx, byPath[p].GetSha256()); keep(p) && !ok {
 			missing = append(missing, byPath[p].GetSha256())
 		}
 	}
@@ -175,7 +180,7 @@ func (s *DesignService) trimArtifact(ctx context.Context, w *ArtifactWrite) erro
 	}
 	var kept []*webapi.SnapshotFile
 	for _, f := range w.Files {
-		if needed[f.GetPath()] {
+		if keep(f.GetPath()) {
 			kept = append(kept, f)
 		}
 	}

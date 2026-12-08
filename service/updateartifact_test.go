@@ -74,6 +74,16 @@ func TestUpdateArtifactKeepsOnlyTheFilesAReaderOpens(t *testing.T) {
 		t.Errorf("the first round named %v unread, want %v", unread, want)
 	}
 
+	// A board no reader opens stays in the upload beside the README the trim drops, so the store refuses
+	// it by name rather than the trim dropping it unseen (agni issue 2218).
+	stray := map[string]string{"a.kicad_pcb": "(kicad_pcb)", "job/matrix/matrix": "STEP {\n}\n", "job/steps/pcb/profile": "", "README.md": "notes"}
+	_, _, err = updateInRounds(t, svc, b, &webapi.UpdateArtifactRequest{
+		Artifact: &webapi.Artifact{Name: "designs/bb/artifacts/board"}, AllowMissing: true,
+	}, stray)
+	if !errors.Is(err, service.ErrInvalidArgument) || !strings.Contains(err.Error(), "a.kicad_pcb") {
+		t.Errorf("a .kicad_pcb beside an ODB++ job and a README = %v, want ErrInvalidArgument naming a.kicad_pcb", err)
+	}
+
 	other := map[string]string{"datasheet.pdf": "pdf", "README.md": "notes"}
 	a, _, err = updateInRounds(t, svc, b, &webapi.UpdateArtifactRequest{
 		Artifact: &webapi.Artifact{Name: "designs/bb/artifacts/files"}, AllowMissing: true, ExpectType: webapi.ArtifactType_ARTIFACT_TYPE_OTHER,
