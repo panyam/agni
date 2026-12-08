@@ -2,6 +2,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { sheetOverviewPanelIsland } from "./sheetoverviewpanel.jsx";
 import type { OverviewState, SheetTile } from "./sheetoverview.js";
+import { createSignal } from "solid-js";
+import { create } from "@bufbuild/protobuf";
+import { Code, ConnectError } from "@connectrpc/connect";
+import { ArtifactSchema, ArtifactType } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
+import type { FilesControl } from "./designslots.jsx";
 
 function mkTile(t: Pick<SheetTile, "id" | "name" | "count" | "unresolved"> & Partial<SheetTile>): SheetTile {
   return { parentId: "", local: 0, ...t };
@@ -281,5 +286,57 @@ describe("the Board tile's layers", () => {
     const back = [...el.querySelectorAll<HTMLButtonElement>(".board-layer-preset")].find((b) => b.textContent === "Back");
     back!.click();
     expect(layers.onPreset).toHaveBeenCalledWith("back");
+  });
+});
+
+// agni issue 2219: a stored design shows its netlist, schematic and board as slots in place of the
+// board strip, and a refused upload says why in the panel.
+describe("a stored design's slots in the Sheets panel", () => {
+  const board = { attached: "", onPick: () => undefined, onClear: () => undefined };
+  const held = [create(ArtifactSchema, { name: "designs/g/artifacts/schematic", type: ArtifactType.SCHEMATIC, entry: "g.kicad_sch" })];
+  const mountWith = (files: FilesControl | undefined) => {
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const [control] = createSignal(files);
+    const { island, view } = sheetOverviewPanelIsland(el, null, { onSelect: vi.fn(), board, files: control });
+    island.activate();
+    view.setState(state({}));
+    return el;
+  };
+
+  it("shows the board strip when the page has no stored design", () => {
+    const el = mountWith(undefined);
+    expect(el.querySelector(".sheet-board-pick")).not.toBeNull();
+    expect(el.querySelector('[data-testid="sheet-slots"]')).toBeNull();
+  });
+
+  it("shows a slot each, with what the design holds, and sends a pick to its slot", async () => {
+    const sent: [string, string[]][] = [];
+    const el = mountWith({
+      artifacts: async () => held,
+      upload: async (kind, files) => {
+        sent.push([kind, Object.keys(files)]);
+      },
+    });
+    expect(el.querySelector(".sheet-board-pick")).toBeNull();
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="slot-schematic"]')?.getAttribute("data-held")).toBe("schematic"));
+    expect(el.querySelector('[data-testid="slot-board"]')?.textContent).toContain("none yet");
+    const input = el.querySelector('[data-testid="slot-board-pick-files"]') as HTMLInputElement;
+    Object.defineProperty(input, "files", { value: [new File(["(kicad_pcb)"], "g.kicad_pcb")] });
+    input.dispatchEvent(new Event("change"));
+    await vi.waitFor(() => expect(sent).toEqual([["board", ["g.kicad_pcb"]]]));
+  });
+
+  it("shows the server's refusal under the slots", async () => {
+    const el = mountWith({
+      artifacts: async () => held,
+      upload: async () => {
+        throw new ConnectError("artifact board's files read as a schematic, from g.kicad_sch, not a board", Code.InvalidArgument);
+      },
+    });
+    const input = el.querySelector('[data-testid="slot-board-pick-files"]') as HTMLInputElement;
+    Object.defineProperty(input, "files", { value: [new File(["x"], "g.kicad_sch")] });
+    input.dispatchEvent(new Event("change"));
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="sheet-slots-status"]')?.textContent).toBe("artifact board's files read as a schematic, from g.kicad_sch, not a board"));
   });
 });

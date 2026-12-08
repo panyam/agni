@@ -326,6 +326,39 @@ describe("the designs page", () => {
     });
   }, 300_000);
 
+  // agni issue 2219: the viewer's Sheets drawer shows a stored design's slots, and a board added there
+  // opens the design's new version with the board in its slot.
+  it("adds a board from the viewer's Sheets drawer, and opens the new version", async () => {
+    const gateway = join(repoRoot, "examples", "tutorial-project", "boards", "gateway");
+    await withPage(browser, async (page) => {
+      await page.goto(`${server.base}/designs/`);
+      await page.getByTestId("new-btn").click();
+      await page.locator('[data-source="empty"]').click();
+      const form = page.getByTestId("new-design");
+      await form.locator('input[name="id"]').fill("bb-viewer");
+      await form.locator("button.lb-submit").click();
+      await page.waitForURL(`${server.base}/designs/bb-viewer`, { timeout: 60_000 });
+      await page.getByTestId("slot-schematic-pick-files").setInputFiles([join(gateway, "gateway.kicad_sch")]);
+      await page.locator('tr[data-artifact="schematic"]').waitFor({ timeout: 120_000 });
+
+      await page.locator("a.lb-open").first().click();
+      await page.waitForURL(/\/mounts\/uploads\/bb-viewer\/[0-9a-f]{12}\/schematic\/gateway\.kicad_sch\/view\?.*design=designs%2Fbb-viewer/, { timeout: 60_000 });
+      const before = new URL(page.url()).pathname;
+      await showPanel(page, "overview");
+      const slot = (k: string) => page.locator(`[data-testid="sheet-slots"] [data-testid="slot-${k}"]`);
+      await expect.poll(() => slot("schematic").getAttribute("data-held"), { timeout: 60_000 }).toBe("schematic");
+      expect(await slot("board").textContent()).toContain("none yet");
+      expect(await page.locator(".sheet-board-pick").count()).toBe(0);
+      await shot(page, "viewer-slots.png");
+
+      await page.getByTestId("slot-board-pick-files").setInputFiles([join(gateway, "gateway.kicad_pcb")]);
+      await page.waitForURL((u) => u.pathname.startsWith("/mounts/uploads/bb-viewer/") && u.pathname !== before, { timeout: 120_000 });
+      await showPanel(page, "overview");
+      await expect.poll(() => slot("board").getAttribute("data-held"), { timeout: 60_000 }).toBe("board");
+      await shot(page, "viewer-slots-board.png");
+    });
+  }, 300_000);
+
   // agni issue 2202: a server with no --store says so as the page loads, before any form is filled.
   it("says up front when the server keeps no designs", async () => {
     const bare = await freePort();

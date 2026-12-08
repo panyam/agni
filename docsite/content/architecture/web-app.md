@@ -265,3 +265,8 @@ page has the full argument.
   Sheets panel lists the rows under the Board entry, and the viewer keeps a design's hidden rows in
   browser storage. A sheet view beside the canvas lists the same rows over a hidden set of its own,
   with its rules scoped to its own drawing (agni issue 1401).
+- The top of the Sheets panel changes a stored design's netlist, schematic and board when the page
+  reads a design by name (agni issue 2219). It shares `Slot` and `FilePicker` with the designs page
+  through `web/src/designslots.tsx`, which imports nothing of that page, so `app.js` does not carry
+  `library.js`. An upload reopens the page through `/designs/<id>/view`. Any other page keeps the
+  "Use a board…" strip, which attaches a board through `?board=` (agni issue 1367).

@@ -61,7 +61,9 @@ import { glDrawing, locatedOf, parseTurn, turnKey, type Located, type SheetPane 
 import { chooseSheet } from "./sheetfollow.js";
 import { SheetFormat } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { highlightMenu, loadHighlightStyle, loadShowAll } from "./highlightstyle.js";
-import { BOARD_PARAM, appBase, currentLocation, hasFile, locationToUrl, pageFlattens, withBoard, withFlatten, type ViewerLocation } from "./router.js";
+import { BOARD_PARAM, appBase, currentLocation, hasFile, locationToUrl, pageDesign, pageFlattens, withBoard, withFlatten, type ViewerLocation } from "./router.js";
+import { storedFilesControl, type FilesControl } from "./designslots.js";
+import { createSignal } from "solid-js";
 import { pickBoard } from "./boardpicker.js";
 import { overlayPath, showDeclared } from "./declareboard.js";
 import { FileKind } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
@@ -666,6 +668,9 @@ class AppRoot extends BaseComponent {
     });
     // The sheet overview (WS9-025) shows per-sheet violation tiles, and clicking one shows that
     // sheet.
+    const [storedFiles, setStoredFiles] = createSignal<FilesControl | undefined>();
+    const stored = pageDesign(window.location.pathname, window.location.search);
+    if (stored) void storedFilesControl(stored.name, stored.packs).then(setStoredFiles, () => undefined);
     const sheetOverview = sheetOverviewPanelIsland(sheetOverviewEl, this._eventBus, {
       // Choosing a sheet closes the Sheets drawer, so the sheet chosen is in view (agni issue 1542).
       onSelect: (sheetId) => {
@@ -683,6 +688,9 @@ class AppRoot extends BaseComponent {
         onPreset: (preset) => presenter.presetBoardLayers(preset),
         everyLayer,
       },
+      // A stored design shows its own netlist, schematic and board as slots in place of the board
+      // strip, once the server says it keeps files (agni issue 2219).
+      files: storedFiles,
       // A board the design does not declare is attached by opening the page again with ?board=
       // (agni issue 1367), so every snapshot the page ingests reads it and a link keeps it.
       board: {

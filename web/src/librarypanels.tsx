@@ -8,18 +8,22 @@ import { createEffect, createMemo, createSignal, For, Match, onCleanup, Show, Sw
 import { Code, ConnectError } from "@connectrpc/connect";
 import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
-import { filesFromDrop, filesFromFileList } from "@panyam/tsappkit/wasmhost";
 import type { Design } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { create } from "@bufbuild/protobuf";
 import { ArtifactSourceSchema, ArtifactType, type Artifact, type ArtifactSource, DesignRevisionSource, type DesignRevision, type Report } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import type { Pack } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
 import type { Project } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { uriMount } from "@agni/web-shared/uri.js";
-import { designClient, packClient, projectClient, serverClient, uploadsClient } from "./api.js";
+import { designClient, packClient, projectClient, uploadsClient } from "./api.js";
 import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, lastSegment, packUrl, projectUrl, reportState, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
 import { addArtifact, designId, groupBySeries, importFolder, kindChoice, leftOutOf, libraryUrl, nextArtifactId, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, SUPPORT_KINDS, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact } from "./linkform.js";
+import { designFeatures, FilePicker, Slot, type DesignFeatures } from "./designslots.js";
+
+// The designs page and the viewer share these (agni issue 2219), and other store pages import them
+// from here.
+export { designFeatures, FilePicker, forgetFeatures, type DesignFeatures } from "./designslots.js";
 
 // noStore words the answer of a server started without --store or --uploads.
 export const noStore = "This server keeps no designs of its own. Start it with --store and --uploads to create and upload designs here.";
@@ -31,30 +35,6 @@ export const noFiles = "This server keeps no files for its designs. Start it wit
 // noImport words a server that copies no GitHub repos into designs.
 export const noImport = "This server imports no designs from GitHub. Start it with --store, --uploads and --connections-key.";
 
-// DesignFeatures are the design features a server has on, from GetServerInfo (agni issue 2202).
-export interface DesignFeatures {
-  store: boolean;
-  files: boolean;
-  import: boolean;
-}
-
-let featuresAsked: Promise<DesignFeatures> | null = null;
-
-// designFeatures asks the server once which design features it has on. A page served by an agni
-// server reads its own server, so the answer and the page come from one release. A server that does
-// not answer is read as having them all, and its refusals still explain themselves.
-export function designFeatures(): Promise<DesignFeatures> {
-  featuresAsked ??= serverClient()
-    .getServerInfo({})
-    .then((info) => ({ store: info.features.includes("design_store"), files: info.features.includes("design_files"), import: info.features.includes("design_import") }))
-    .catch(() => ({ store: true, files: true, import: true }));
-  return featuresAsked;
-}
-
-// forgetFeatures drops the asked answer, so a test can serve another.
-export function forgetFeatures(): void {
-  featuresAsked = null;
-}
 
 // explain turns a failed call into a sentence for the status line.
 export function explain(err: unknown): string {
@@ -178,90 +158,6 @@ export function DesignList(props: { designs: Design[]; action?: (d: Design) => J
         </section>
       )}
     </For>
-  );
-}
-
-// FilePicker is a pair of buttons that pick files or a whole folder, and a drop zone, each handing
-// what it read to onPick. folder false leaves out the folder button, for a pick that is one file.
-export function FilePicker(props: { label: string; onPick: (files: Picked) => void; testid: string; folder?: boolean }) {
-  let files!: HTMLInputElement;
-  let folder!: HTMLInputElement;
-  const [over, setOver] = createSignal(false);
-  const take = (read: Promise<Picked>) => void read.then(props.onPick);
-  return (
-    <div
-      class="lb-drop"
-      classList={{ "lb-drop-over": over() }}
-      data-testid={props.testid}
-      onDragOver={(ev) => {
-        if (ev.dataTransfer?.types.includes("Files")) {
-          ev.preventDefault();
-          setOver(true);
-        }
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(ev) => {
-        if (!ev.dataTransfer?.types.includes("Files")) return;
-        ev.preventDefault();
-        setOver(false);
-        take(filesFromDrop(ev.dataTransfer));
-      }}
-    >
-      <Show when={props.label}>
-        <span>{props.label}</span>
-      </Show>
-      <button type="button" class="lb-pick" onClick={() => files.click()}>
-        Choose files
-      </button>
-      <Show when={props.folder !== false}>
-        <button type="button" class="lb-pick" data-testid={props.testid + "-choose-folder"} onClick={() => folder.click()}>
-          Choose folder
-        </button>
-      </Show>
-      <input
-        ref={files}
-        type="file"
-        multiple
-        hidden
-        data-testid={props.testid + "-files"}
-        onChange={() => {
-          if (files.files?.length) take(filesFromFileList(files.files));
-          files.value = "";
-        }}
-      />
-      <input
-        ref={folder}
-        type="file"
-        hidden
-        data-testid={props.testid + "-folder"}
-        {...{ webkitdirectory: true }}
-        onChange={() => {
-          if (folder.files?.length) take(filesFromFileList(folder.files));
-          folder.value = "";
-        }}
-      />
-    </div>
-  );
-}
-
-// Slot is one of a design's netlist, schematic and board. It names the artifact it holds, and its
-// picker adds one or replaces it (agni issue 2218). A linked artifact is replaced at its source, so
-// its slot offers no picker.
-function Slot(props: { kind: ArtifactKind; held: Artifact | undefined; onPick: (files: Picked) => void }) {
-  const choice = () => kindChoice(props.kind);
-  const short = () => (props.held ? props.held.name.slice(props.held.name.lastIndexOf("/") + 1) : "");
-  return (
-    <div class="lb-slot" data-testid={`slot-${props.kind}`} data-held={short()}>
-      <strong>{choice().label}</strong>{" "}
-      <span class="lb-slot-held">{props.held ? `${short()}, reads ${props.held.entry || "nothing"}` : "none yet"}</span>
-      <Show
-        when={!props.held?.source?.readHash}
-        fallback={<p class="lb-note">Linked from a mount. Unlink it to replace it with an upload.</p>}
-      >
-        <p class="lb-note">{`${props.held ? "Replace with" : "Pick"} ${choice().hint}.`}</p>
-        <FilePicker label="" testid={`slot-${props.kind}-pick`} folder={choice().folder} onPick={props.onPick} />
-      </Show>
-    </div>
   );
 }
 

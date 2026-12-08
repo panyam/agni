@@ -343,6 +343,13 @@ board slot. The netlist and other files take files only, and the others take a f
 **Supporting files** a person adds a symbol library or files no reader opens, any number of each.
 "Whole design folder" is the one choice that groups, as New from folder does.
 
+The viewer shows the same three slots for a stored design, at the top of its Sheets drawer (agni
+issue 2219). They appear when the page reads a design by name, as `/designs/<id>/view` opens it, and
+the server keeps uploads. A revision opened as `/designs/<id>@<ref>/view` and a design declared in a
+mounted folder show the "Use a board…" strip instead, since neither can change. An upload opens the
+design's new version through `/designs/<id>/view`, keeping the page's `pack=`, so the viewer reopens
+on its first sheet. A refused upload leaves the page where it is and shows the server's message.
+
 The page asks the server what it keeps as it loads (agni issue 2202). `GetServerInfo` names
 `design_store` when the server has `--store`, `design_files` when it also has `--uploads`, and
 `design_import` when it imports from GitHub. A server with no store says so in place of "No designs
