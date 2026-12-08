@@ -25,6 +25,8 @@ were built. Read them in any order. Each stands on its own.
   presenter contract.
 - **[Web service contract](web-services/)** lists the Connect services behind `agni serve` and the
   contract details a caller has to know.
+- **[A board as parts](board-parts/)** lists a board's parts in a catalog and serves each by the
+  hash of its bytes, so a server never holds the whole board to answer a viewer.
 - **[Questions, links and the live page](viewer-control/)** decides whether a viewer feature belongs
   in an answer, a link, or a call to a page already open.
 - **[Picking and querying](web-picking/)** explains how a reader names an entity in the viewer and

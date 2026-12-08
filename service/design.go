@@ -9,6 +9,7 @@ import (
 	"github.com/panyam/agni/core/num"
 	"path"
 	"strings"
+	"sync"
 
 	"google.golang.org/protobuf/proto"
 
@@ -200,6 +201,10 @@ type DesignViewService struct {
 	// layerKeys remembers which snapshot each layers_key GetBoardCatalog handed out came from, so
 	// GetBoardLayers finds the layers by the key alone (agni issue 2044).
 	layerKeys keyRegistry
+	// parts keeps the board parts GetBoardParts lists (agni issue 2196). Nil keeps them in a
+	// MemoryPartStore, made on first use.
+	parts     PartStore
+	partsOnce sync.Once
 }
 
 // NewDesignViewService returns a DesignViewService backed by the given ports and render style. A nil
