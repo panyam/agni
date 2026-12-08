@@ -9,7 +9,7 @@ package io.github.panyam.agni.v1.webapi;
  * <pre>
  * BoardFeaturePart is one placed part's footprint size, side and height (agni issue 2173). The sizes
  * are in millimetres along the footprint's own axes, the longer side first, as
- * component.footprint_size gives them: length_mm and width_mm span its pads' copper, and the
+ * board.footprint_size gives them: length_mm and width_mm span its pads' copper, and the
  * courtyard's are unset when the part has no courtyard. side is "front" or "back". height_mm is how
  * far the body stands off the board, as the file or its 3D model states it, and is unset when neither
  * gives one. A part with no pad on the board has no sizes and is left out.
@@ -471,7 +471,7 @@ private static final long serialVersionUID = 0L;
    * <pre>
    * BoardFeaturePart is one placed part's footprint size, side and height (agni issue 2173). The sizes
    * are in millimetres along the footprint's own axes, the longer side first, as
-   * component.footprint_size gives them: length_mm and width_mm span its pads' copper, and the
+   * board.footprint_size gives them: length_mm and width_mm span its pads' copper, and the
    * courtyard's are unset when the part has no courtyard. side is "front" or "back". height_mm is how
    * far the body stands off the board, as the file or its 3D model states it, and is unset when neither
    * gives one. A part with no pad on the board has no sizes and is left out.

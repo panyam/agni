@@ -487,7 +487,7 @@ func (s *DesignViewService) GetBoardFeatures(ctx context.Context, req *webapi.Ge
 }
 
 // featureParts is each placed part's footprint size, side and height, for Properties (agni issue
-// 2173). geomath.FootprintExtent measures it, as component.footprint_size does, so the panel and a
+// 2173). geomath.FootprintExtent measures it, as board.footprint_size does, so the panel and a
 // query agree. Heights are in millimetres, as BoardPartBody gives them.
 func featureParts(b *geom.BoardGeometry, features []*geom.BoardFeature) []*webapi.BoardFeaturePart {
 	per := render.BoardUnitsPerMm(b)

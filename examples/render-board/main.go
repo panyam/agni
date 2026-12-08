@@ -175,11 +175,11 @@ func main() {
 		m := check.NewModel(&ir.Design{}, check.WithBoard(b))
 		for _, p := range b.GetPlacements() {
 			ref := p.GetRefDes()
-			size, err := (query.Naive{}).Eval(context.Background(), query.MustParse(`component.footprint_size("`+ref+`", ?l, ?w) => ?l, ?w`), query.NewBase(m))
+			size, err := (query.Naive{}).Eval(context.Background(), query.MustParse(`board.footprint_size("`+ref+`", ?l, ?w) => ?l, ?w`), query.NewBase(m))
 			if err != nil {
 				return demokit.Errf("ask: %v", err)
 			}
-			tall, err := (query.Naive{}).Eval(context.Background(), query.MustParse(`component.footprint_size("`+ref+`", ?l, ?w, ?h) => ?h`), query.NewBase(m))
+			tall, err := (query.Naive{}).Eval(context.Background(), query.MustParse(`board.footprint_size("`+ref+`", ?l, ?w, ?h) => ?h`), query.NewBase(m))
 			if err != nil {
 				return demokit.Errf("ask: %v", err)
 			}

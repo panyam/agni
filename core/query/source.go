@@ -2,6 +2,7 @@ package query
 
 import (
 	"slices"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -215,6 +216,42 @@ func Reads(q Query) []string { return ReadsFrom(facts.DefaultRegistry(), q) }
 // ReadsFrom is Reads over an explicit relation vocabulary, for a caller composing its own.
 func ReadsFrom(reg *facts.Registry, q Query) []string {
 	return datalog.Reads(q, reg.Vocabulary())
+}
+
+// Calls returns every relation and predicate a query's atoms name, after linking its library
+// members, sorted and deduped (agni issue 2227). ReadsFrom lists only the stored relations, so a
+// caller asking whether a query needs the board also asks here, since a Go predicate such as
+// board.part_distance reads the board without a stored board relation.
+func Calls(reg *facts.Registry, q Query) []string {
+	if linked, err := datalog.Link(q, reg.Vocabulary()); err == nil {
+		q = linked
+	}
+	seen := map[string]bool{}
+	var visit func(b datalog.Body)
+	visit = func(b datalog.Body) {
+		for _, l := range b.Literals {
+			switch {
+			case l.Pos != nil:
+				seen[l.Pos.Relation] = true
+			case l.Neg != nil:
+				seen[l.Neg.Relation] = true
+			case l.Agg != nil:
+				visit(l.Agg.Body)
+			case l.Opt != nil:
+				visit(*l.Opt)
+			}
+		}
+	}
+	for _, r := range q.Rules {
+		visit(r.Body)
+	}
+	visit(q.Goal)
+	out := make([]string, 0, len(seen))
+	for name := range seen {
+		out = append(out, name)
+	}
+	sort.Strings(out)
+	return out
 }
 
 // ColumnKind says what one answer column denotes. See the engine's documentation.

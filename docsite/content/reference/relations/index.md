@@ -127,9 +127,9 @@ Defined in Datalog over the relations above rather than projected from the desig
 | Relation | Summary |
 |---|---|
 | [`absent(value)`](absent/) | reports whether the field carried no value at all, which is different from an empty string and from zero; `not absent(?x)` reads "this field is stated" |
+| [`board.footprint_size(part, length_mm, width_mm, height_mm?)`](board.footprint_size/) | how big `part`'s footprint is on the board, along its own axes: the length and width of the box around its pads' copper, the longer side first, shown in mm and compared with a unit (`?w <= 1mm`); the optional fourth argument binds the part's height off the board, and a part the board gives no height then yields no row. `part` must be bound |
 | [`board.part_distance(from, part, centre_mm, copper_mm, courtyard_mm?)`](board.part_distance/) | how far `part` sits from `from` on the board: the distance between their centres and the gap between their nearest pads' copper, shown in mm and compared with a unit (`?g <= 2mm`); the optional fifth argument binds the gap between their courtyards, and a pair where either part has no courtyard then yields no row. `from` must be bound |
 | [`coalesce(value, fallback, result)`](coalesce/) | binds the value, or the fallback when the value is absent |
-| [`component.footprint_size(part, length_mm, width_mm, height_mm?)`](component.footprint_size/) | how big `part`'s footprint is on the board, along its own axes: the length and width of the box around its pads' copper, the longer side first, shown in mm and compared with a unit (`?w <= 1mm`); the optional fourth argument binds the part's height off the board, and a part the board gives no height then yields no row. `part` must be bound |
 | [`list.at(list, index, value)`](list.at/) | binds the value at an index from 0, a negative one counting from the end (-1 is the last) |
 | [`list.length(list, length)`](list.length/) | binds how many values the list holds |
 | [`list.member(list, index, value)`](list.member/) | binds each value of the list with its index from 0; given a value, binds where it is |

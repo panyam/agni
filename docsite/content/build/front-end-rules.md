@@ -208,4 +208,4 @@ A front end that shows how big a part is asks `GetBoardFeatures` with `parts` se
 answer then holds no features and one `BoardFeaturePart` per placed part with a pad: its footprint's
 length and width over its pads and its courtyard, along the footprint's own axes with the longer
 side first, its side, and its height when the board gives one. The host measures them as
-`component.footprint_size` does, so a client does no geometry of its own (agni issue 2173).
+`board.footprint_size` does, so a client does no geometry of its own (agni issue 2173).

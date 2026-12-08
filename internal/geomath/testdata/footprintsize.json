@@ -1,5 +1,5 @@
 {
-  "comment": "Footprint sizes along a part's own axes, in mm, longer side first. Features are BoardFeature in protojson, in nanometres (unitsPerMm 1000000), for one part placed at rotationDeg on side. internal/geomath/footprint_test.go reads this file. component.footprint_size and GetBoardFeatures' parts both measure with geomath.FootprintExtent (agni issue 2173).",
+  "comment": "Footprint sizes along a part's own axes, in mm, longer side first. Features are BoardFeature in protojson, in nanometres (unitsPerMm 1000000), for one part placed at rotationDeg on side. internal/geomath/footprint_test.go reads this file. board.footprint_size and GetBoardFeatures' parts both measure with geomath.FootprintExtent (agni issue 2173).",
   "unitsPerMm": 1000000,
   "cases": [
     {

@@ -1,13 +1,13 @@
-## component.footprint_size
+## board.footprint_size
 
 ### What it is
 
-`component.footprint_size(part, length, width)` says how big `part`'s footprint is on the board.
+`board.footprint_size(part, length, width)` says how big `part`'s footprint is on the board.
 `length` and `width` are the sides of the box around its pads' copper, measured along the
 footprint's own axes, the longer side first. Both are lengths, shown in millimetres and compared
 with a unit, as the `board.*` lengths are (`?w <= 1mm`).
 
-`component.footprint_size(part, length, width, height)` adds how far the part's body stands off the
+`board.footprint_size(part, length, width, height)` adds how far the part's body stands off the
 board. A part the board gives no height yields no row in this form, since there is no height to
 bind. KiCad states no heights in the board file. Its reader measures each part's 3D model instead,
 so a board read without its model library has no heights. IPC-2581 states a height on each package.
@@ -39,11 +39,11 @@ Properties shows.
 How big U1's footprint is:
 
 ```
-component.footprint_size("U1", ?l, ?w) => ?l, ?w
+board.footprint_size("U1", ?l, ?w) => ?l, ?w
 ```
 
 Whether U1 stands more than 2 mm off the board:
 
 ```
-component.footprint_size("U1", ?l, ?w, ?h), ?h > 2mm => ?h
+board.footprint_size("U1", ?l, ?w, ?h), ?h > 2mm => ?h
 ```

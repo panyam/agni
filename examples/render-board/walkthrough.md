@@ -73,7 +73,7 @@ KiCad and IPC-2581 both produce the board sidecar, and this example reads the Ki
 
 ## Size each part's footprint {#footprint-size}
 
-> A reviewer checking a keep-out or a height limit asks how big a part is. `component.footprint_size`
+> A reviewer checking a keep-out or a height limit asks how big a part is. `board.footprint_size`
 > gives the box around a part's pads along the footprint's own axes, the longer side first, so a part
 > turned 45 degrees reads the same as one placed square. A fourth argument binds the part's height,
 > and a part the board gives no height then yields no row. This step reads the same board as the one
