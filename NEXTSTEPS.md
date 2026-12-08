@@ -9,9 +9,19 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-06, at `8bd67d3d`.
+Last pruned 2026-12-07, at `8a4624c9`.
 
 ## At a glance
+
+**Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**, at
+1 of 16. PR 2199 closed #2190 and #2197. `make exercise-viewer-review` walks a step per ticket on
+Jetson's cut and on `tools/pourboard -meander 16 -parts` (about 250k primitives), and judges each
+server's peak against `web/browser/viewer-review-baseline.json`. It last ran headed at `7c7f647f` on
+2026-12-07. #2182, #2185, #2176 and #2183 reproduce. #2181 does not (handler p95 3.1 ms), so the
+target exits non-zero on that row until #2181 gets the reporter's board or closes as not reproduced.
+Next ready is #2182. On memory, #2195 has the server holding two copies of a parsed board, #2198
+extends `trial --profile` to say what the server holds, and #2196 (epic) proposes serving a board
+from parts written at ingest.
 
 **Mission #1499 (board open) reopened on 2026-12-06** for slow links and pour-heavy boards, and
 is active. PR 2160 closed #2158. The loader names each phase of a board open, counts the download
