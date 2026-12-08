@@ -387,7 +387,7 @@ describe("the viewer improvements exercise", () => {
 
       // #2183: unchecking WebGL on the pour board keeps the page answering, or asks first. A view that
       // asks shows an element marked data-confirm-svg.
-      await step("WebGL off answers", "pourboard", { waitsOn: ["#2183"], timed: true }, async () => {
+      await step("WebGL off answers", "pourboard", { timed: true }, async () => {
         await page.goto(`${pb.server.base}/mounts/pb/pourboard.xml/view?mode=webgl&sheet=board`, { waitUntil: "commit" });
         await page.waitForSelector("#sheet-overview, .canvas-wrap", { timeout: 120_000 });
         await showPanel(page, "overview");
