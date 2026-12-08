@@ -17,7 +17,7 @@
 // freezes the way the full one does, and its pass would say nothing.
 //
 // The memory baseline is viewer-review-baseline.json beside this spec, written from a run at
-// v0.15.14 on the board `make exercise-viewer-review` generates. Under JUDGE=1 a server's peak more than BASELINE_SLACK over its baseline fails the
+// v0.15.14 and moved down once the model stopped copying the board (agni issue 2195), on the board `make exercise-viewer-review` generates. Under JUDGE=1 a server's peak more than BASELINE_SLACK over its baseline fails the
 // memory row. A run writes its own numbers to $(EXERCISE_OUT)/viewer-review-memory.json, so a
 // baseline is refreshed by copying that file here.
 
@@ -445,7 +445,7 @@ describe("the viewer improvements exercise", () => {
       await pb.server.stop();
     }
 
-    // The memory rows, one per server, against the v0.15.14 baseline.
+    // The memory rows, one per server, against the baseline.
     const baselinePath = fileURLToPath(new URL("./viewer-review-baseline.json", import.meta.url));
     const baseline = existsSync(baselinePath) ? (JSON.parse(readFileSync(baselinePath, "utf8")) as Record<string, Memory>) : {};
     const measured: Record<string, Memory> = {};

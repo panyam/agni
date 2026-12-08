@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,8 +12,10 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"runtime/debug"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/panyam/goapplib/storage/mounts"
@@ -20,11 +23,13 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/panyam/agni/feedback"
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/memwatch"
 	"github.com/panyam/agni/internal/server"
 	"github.com/panyam/agni/internal/storeurl"
 	"github.com/panyam/agni/mountset"
+	"github.com/panyam/agni/service"
 )
 
 // profileDesign measures what serving the design named by arg costs a server (agni issue 2123). It
@@ -62,6 +67,21 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 	mem := memwatch.Start()
 	defer mem.Stop()
 	p := &feedback.Profile{SeedsOff: o.noWarmSeeds}
+	// The board is read once before any server runs, through the CLI's own loader, so the heap it
+	// adds is the board's alone.
+	if src.BoardURI != "" {
+		if b, err := newLoader().BoardGeometry(localOf(src.BoardURI)); err == nil && b != nil {
+			p.Board = boardShape(b)
+			p.BoardSize = &feedback.BoardSize{Proto: int64(proto.Size(b))}
+			// The heap is what letting the board go frees, measured across two collections with
+			// nothing between them, so little else can move.
+			held := memwatch.Live()
+			runtime.KeepAlive(b)
+			b = nil
+			p.BoardSize.Heap = max(held-memwatch.Live(), 0)
+		}
+		mem.Reset()
+	}
 
 	srv, err := startProfileServer(m, o.noWarmSeeds)
 	if err != nil {
@@ -81,17 +101,15 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 		s.Live, s.Peak = memwatch.Live()-idle, mem.Reset()
 		p.Steps = append(p.Steps, s)
 	})
-	if files, err := srv.designFiles(ctx, def.GetUri()); err == nil {
-		for _, f := range files {
-			if f.GetBoard() {
-				p.Inputs.BoardFiles++
-				p.Inputs.BoardBytes += f.GetSize()
-			} else {
-				p.Inputs.DesignFiles++
-				p.Inputs.DesignBytes += f.GetSize()
-			}
-		}
+	p.Held = heldByKind(srv.cache())
+	if inv, err := srv.inventory(ctx, def); err == nil {
+		p.Layers, p.Sheets = inv.layers, inv.sheets
 	}
+	if files, err := srv.designFiles(ctx, def.GetUri()); err == nil {
+		p.Inputs = countInputs(files, src.BoardURI)
+	}
+	// What the profile asked for itself above is not a viewer's, so the next run's peak starts here.
+	mem.Reset()
 	if viewers > 0 {
 		p.Viewers = append(p.Viewers, viewersAtOnce(ctx, srv, def, feedback.Warm, viewers, idle, mem))
 	}
@@ -127,12 +145,132 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 			p.Pins += len(n.GetConnections())
 		}
 	}
-	if src.BoardURI != "" {
-		if b, err := loader.BoardGeometry(localOf(src.BoardURI)); err == nil && b != nil {
-			p.Board = boardShape(b)
-		}
+	if p.BoardSize != nil {
+		p.BoardSize.File = p.Inputs.BoardBytes
 	}
 	return p, nil
+}
+
+// countInputs sorts a design's files into the board and the rest. A file that holds both, as an
+// IPC-2581 file does, is flagged as no board file, since the design reads it. It counts as the board
+// too when it is the file the board is read from (agni issue 2198).
+func countInputs(files []*webapi.DesignFile, boardURI string) feedback.Inputs {
+	var in feedback.Inputs
+	flagged := false
+	for _, f := range files {
+		if f.GetBoard() {
+			flagged = true
+			in.BoardFiles++
+			in.BoardBytes += f.GetSize()
+		} else {
+			in.DesignFiles++
+			in.DesignBytes += f.GetSize()
+		}
+	}
+	if flagged || boardURI == "" {
+		return in
+	}
+	u, err := mounts.ParseURI(boardURI)
+	if err != nil {
+		return in
+	}
+	for _, f := range files {
+		if f.GetPath() == u.Path {
+			in.BoardFiles++
+			in.BoardBytes += f.GetSize()
+		}
+	}
+	return in
+}
+
+// heldByKind is what c holds, for the report.
+func heldByKind(c *service.DesignCache) []feedback.HeldKind {
+	var out []feedback.HeldKind
+	for _, h := range c.HeldByKind() {
+		out = append(out, feedback.HeldKind{Kind: feedback.CacheKindOf(h.Kind), Entries: h.Entries, Bytes: h.Bytes})
+	}
+	return out
+}
+
+// designInventory is the board's packed layers and the schematic's drawn sheets, by place rather
+// than by name.
+type designInventory struct {
+	layers []feedback.LayerSize
+	sheets []feedback.SheetSize
+}
+
+// inventory sizes the design's sheets and the board's layers, under a snapshot of its own. It runs
+// after the measured steps, on a server that already keeps everything it asks for.
+func (s *profileServer) inventory(ctx context.Context, def *webapi.Snapshot) (designInventory, error) {
+	var inv designInventory
+	var c stepCost
+	var snap webapi.Snapshot
+	if err := s.call(ctx, "SnapshotService/Ingest", &webapi.IngestRequest{Snapshot: def, SnapshotId: "profile-inventory"}, &snap, &c); err != nil {
+		return inv, err
+	}
+	var summary webapi.GetSummaryResponse
+	if err := s.call(ctx, "DesignViewService/GetSummary", &webapi.GetSummaryRequest{Snapshot: snap.GetName()}, &summary, &c); err != nil {
+		return inv, err
+	}
+	hasBoard := false
+	for i, sh := range summary.GetSheets() {
+		if sh.GetId() == "board" {
+			hasBoard = true
+			continue
+		}
+		var sheet webapi.GetSheetResponse
+		var sc stepCost
+		if err := s.call(ctx, "DesignViewService/GetSheet", &webapi.GetSheetRequest{Snapshot: snap.GetName(), Sheet: sh.GetId()}, &sheet, &sc); err != nil {
+			return inv, err
+		}
+		inv.sheets = append(inv.sheets, feedback.SheetSize{Sheet: i + 1, Bytes: sc.answer, Parts: sheetParts(sheet.GetPacked())})
+	}
+	if !hasBoard {
+		return inv, nil
+	}
+	var cat webapi.GetBoardCatalogResponse
+	if err := s.call(ctx, "DesignViewService/GetBoardCatalog", &webapi.GetBoardCatalogRequest{Snapshot: snap.GetName()}, &cat, &c); err != nil {
+		return inv, err
+	}
+	inv.layers = layerSizes(cat.GetBoardLayers(), cat.GetLayerStats())
+	return inv, nil
+}
+
+// sheetParts counts the parts a packed sheet draws, as the distinct ref-des its keys name.
+func sheetParts(sh *geom.PackedSheet) int {
+	const words = 7 // (primitive, ref_des, net, net_id, pin, bus_id, placement)
+	rec := sh.GetKeyColumns().GetRecords()
+	seen := map[uint32]bool{}
+	for i := 0; i+4*words <= len(rec); i += 4 * words {
+		if r := binary.LittleEndian.Uint32(rec[i+4:]); r != 0 {
+			seen[r] = true
+		}
+	}
+	return len(seen)
+}
+
+// layerSizes gives each board row with a chunk of its own its chunk's stats, under a label from its
+// kind and place (feedback.BoardLayerLabels), since a row's own name is its designer's. What no row
+// hides is the "other" chunk.
+func layerSizes(rows []*geom.BoardLayerRow, stats map[string]*geom.PayloadStats) []feedback.LayerSize {
+	var kinds, sides []string
+	for _, r := range rows {
+		kinds, sides = append(kinds, r.GetKind()), append(sides, r.GetSide())
+	}
+	labels := feedback.BoardLayerLabels(kinds, sides)
+	var out []feedback.LayerSize
+	add := func(label feedback.LayerLabel, st *geom.PayloadStats) {
+		out = append(out, feedback.LayerSize{Layer: label, Bytes: st.GetBytes(), Vertices: st.GetVertices(), Primitives: st.GetPrimitives(), Labels: st.GetLabels()})
+	}
+	for i, r := range rows {
+		if st, ok := stats[r.GetName()]; ok {
+			add(labels[i], st)
+		}
+	}
+	if st, ok := stats["(other)"]; ok {
+		add("other", st)
+	}
+	return out
 }
 
 // restoredRun measures one viewer on a fresh server whose --answers-store another server filled, as
@@ -207,6 +345,8 @@ func viewersAtOnce(ctx context.Context, srv *profileServer, def *webapi.Snapshot
 type profileServer struct {
 	url  string
 	stop func()
+	// held is the server's design cache, which runViewer hands over as it starts.
+	held atomic.Pointer[service.DesignCache]
 	// noWarmSeeds marks a server that builds a seed only when a page asks, so a server-engine viewer
 	// never causes one.
 	noWarmSeeds bool
@@ -227,6 +367,8 @@ func startServing(m mounts.Mount, o viewerOpts) (*profileServer, error) {
 	if err != nil {
 		return nil, err
 	}
+	s := &profileServer{url: "http://" + ln.Addr().String(), noWarmSeeds: noWarmSeeds}
+	o.onCache = func(c *service.DesignCache) { s.held.Store(c) }
 	cmd := rootCmd()
 	cmd.SetOut(io.Discard)
 	cmd.SetErr(io.Discard)
@@ -235,7 +377,6 @@ func startServing(m mounts.Mount, o viewerOpts) (*profileServer, error) {
 		o.listener = ln
 		done <- runViewer(cmd, o)
 	}()
-	s := &profileServer{url: "http://" + ln.Addr().String(), noWarmSeeds: noWarmSeeds}
 	var once sync.Once
 	s.stop = func() { once.Do(func() { ln.Close(); <-done }) }
 	client := http.Client{Timeout: time.Second}
@@ -254,6 +395,9 @@ func startServing(m mounts.Mount, o viewerOpts) (*profileServer, error) {
 	s.stop()
 	return nil, errors.New("the profile's server never answered")
 }
+
+// cache is the server's design cache, or nil before it started.
+func (s *profileServer) cache() *service.DesignCache { return s.held.Load() }
 
 // stepCost is what one step's requests cost, as the client sees them.
 type stepCost struct {

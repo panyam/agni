@@ -10,6 +10,7 @@ import (
 	"github.com/panyam/agni/core/timing"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"github.com/panyam/agni/readers/formats"
 )
 
 // ModelLoader is the file surface BuildModel needs: the netlist design and its board sidecar, both
@@ -101,20 +102,53 @@ func boardReadURI(uri, boardURI mounts.URI) mounts.URI {
 	return uri
 }
 
+// boardKeeper is a loader that lends the board it keeps, with no copy. CachingLoader is one.
+type boardKeeper interface {
+	KeptBoard(ctx context.Context, uri mounts.URI) (*geom.BoardGeometry, *formats.Touched, error)
+}
+
+// modelBoard is the board a model is built over. A model only reads its board, so a loader that keeps
+// the board lends it, and shared says so (agni issue 2195). A 112 MB board file parses to about 450
+// MB of heap, and the model's own copy held that again. The kept board's files join ctx's, so the
+// model's entry goes stale with them. A loader that keeps no board, or did not keep this one, reads a
+// copy.
+func modelBoard(ctx context.Context, loader ModelLoader, uri mounts.URI) (bg *geom.BoardGeometry, shared bool, err error) {
+	if k, ok := loader.(boardKeeper); ok {
+		b, t, err := k.KeptBoard(ctx, uri)
+		if err != nil {
+			return nil, false, err
+		}
+		if b != nil {
+			touchedFrom(ctx).Merge(t)
+			return b, true, nil
+		}
+	}
+	bg, err = loader.Board(ctx, uri)
+	return bg, false, err
+}
+
 // BuildModelTier is BuildModel with the board tier chosen by the caller. With SkipBoard the loader is
 // never asked for a board, boardURI included.
 //
 // The netlist and the board are read at the same time, since neither read needs the other. On
 // Jetson's first read each takes about 175 ms on a server (agni issue 2040).
 func BuildModelTier(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI, specs param.ParamProvider, board BoardTier, opts ...ReadOption) (check.Model, error) {
+	m, _, err := buildModelTier(ctx, loader, uri, boardURI, specs, board, opts...)
+	return m, err
+}
+
+// buildModelTier is BuildModelTier, and says whether the model reads the board its loader keeps
+// rather than a copy (modelBoard).
+func buildModelTier(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI, specs param.ParamProvider, board BoardTier, opts ...ReadOption) (check.Model, bool, error) {
 	var bg *geom.BoardGeometry
+	var shared bool
 	var boardErr error
 	boardRead := make(chan struct{})
 	if board == ReadBoard {
 		go func() {
 			defer close(boardRead)
 			endBoard := timing.Begin(ctx, "read.board")
-			bg, boardErr = loader.Board(ctx, boardReadURI(uri, boardURI))
+			bg, shared, boardErr = modelBoard(ctx, loader, boardReadURI(uri, boardURI))
 			endBoard()
 		}()
 	} else {
@@ -125,16 +159,16 @@ func BuildModelTier(ctx context.Context, loader ModelLoader, uri, boardURI mount
 	endRead()
 	<-boardRead
 	if err != nil {
-		return nil, ClassifyLoadErr(err)
+		return nil, false, ClassifyLoadErr(err)
 	}
 	if d == nil {
-		return nil, fmt.Errorf("%w: %s carries no netlist", ErrInvalidArgument, uri)
+		return nil, false, fmt.Errorf("%w: %s carries no netlist", ErrInvalidArgument, uri)
 	}
 	if boardErr != nil {
-		return nil, ClassifyLoadErr(boardErr)
+		return nil, false, ClassifyLoadErr(boardErr)
 	}
 	if board == ReadBoard && !boardURI.IsZero() && bg == nil {
-		return nil, fmt.Errorf("%w: board_uri %q carries no board geometry", ErrInvalidArgument, boardURI)
+		return nil, false, fmt.Errorf("%w: board_uri %q carries no board geometry", ErrInvalidArgument, boardURI)
 	}
 	// A corpus reached over a network fetches the design's parts here, where a failure can be an
 	// error. Its Lookup cannot report one, and a nil from it reads as "not seeded", which would make
@@ -148,7 +182,7 @@ func BuildModelTier(ctx context.Context, loader ModelLoader, uri, boardURI mount
 		err := p.Prefetch(ctx, mpns)
 		endFetch()
 		if err != nil {
-			return nil, fmt.Errorf("%w: %v", ErrUnavailable, err)
+			return nil, false, fmt.Errorf("%w: %v", ErrUnavailable, err)
 		}
 	}
 	// The read's lexicon also reaches the MODEL. Some name matches hold no net (spec name FFIs,
@@ -162,5 +196,5 @@ func BuildModelTier(ctx context.Context, loader ModelLoader, uri, boardURI mount
 		mopts = append(mopts, check.WithIntent(ro.Intent))
 	}
 	defer timing.Begin(ctx, "model")()
-	return check.NewModel(d, mopts...), nil
+	return check.NewModel(d, mopts...), shared, nil
 }

@@ -1,12 +1,12 @@
 {
   "cut": {
-    "peak": 63985944,
-    "live": 22873584,
-    "cacheHeld": 3286063
+    "peak": 66296088,
+    "live": 20994088,
+    "cacheHeld": 2756703
   },
   "pour board": {
-    "peak": 940621272,
-    "live": 494892480,
-    "cacheHeld": 373003570
+    "peak": 728019416,
+    "live": 345213320,
+    "cacheHeld": 301960655
   }
 }

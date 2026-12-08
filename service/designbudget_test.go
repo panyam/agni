@@ -12,6 +12,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/panyam/agni/core/facts"
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/readers/formats"
 )
@@ -254,5 +255,67 @@ func TestTheByteBudgetGovernsAndTheCountOnlyWithoutOne(t *testing.T) {
 		if n != tc.want || !last {
 			t.Errorf("%s: the cache keeps %d of 30 reads (the newest kept: %v), want %d", tc.name, n, last, tc.want)
 		}
+	}
+}
+
+// HeldByKind gives a line per kind of entry, and a line of its own for a model's copy of its board
+// (agni issue 2198). A model the budget sized with its own copy shows the copy, and its lines add up
+// to Held. A model with no budget is sized as the budget would, over the board the cache keeps, so it
+// shows no copy (agni issue 2195).
+func TestHeldByKindSplitsOutTheModelsBoardCopy(t *testing.T) {
+	const uri = "mount://m/a"
+	board := &geom.BoardGeometry{DesignRef: strings.Repeat("b", 30<<10)}
+	design := sizedDesign(10 << 10)
+	own := modelSize{design: int64(proto.Size(design)), board: int64(proto.Size(board))}
+	shared := own
+	shared.shared = true
+	for _, tc := range []struct {
+		name   string
+		budget int64
+		size   modelSize
+	}{
+		{"sized, with its own copy", 10 << 20, own},
+		{"unsized, over the kept board", 0, shared},
+	} {
+		total, boardCopy := tc.size.heap()
+		c := NewDesignCache(100).WithBudget(tc.budget)
+		ctx := context.Background()
+		model := &builtModel{sharedBoard: tc.size.shared}
+		if tc.budget > 0 {
+			model.bytes, model.boardCopy = total, boardCopy
+		}
+		for key, v := range map[string]any{
+			"design\x00" + uri + "\x00-":                    design,
+			"board\x00" + uri + "\x00-":                     board,
+			"model\x00" + uri + "\x00mount://\x00-":         model,
+			"geometry\x00" + uri + "\x00faithful\x00x\x00-": sizedDesign(100),
+		} {
+			if _, err := c.get(ctx, key, readThrough(v)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		got := map[string]KindHeld{}
+		var sum int64
+		for _, h := range c.HeldByKind() {
+			got[h.Kind] = h
+			sum += h.Bytes
+		}
+		if h := got[modelBoardCopy]; h.Bytes != boardCopy {
+			t.Errorf("%s: the model's board copy = %+v, want %d bytes", tc.name, h, boardCopy)
+		}
+		if h := got["model"]; h.Entries != 1 || h.Bytes != total-boardCopy || h.Bytes <= 0 {
+			t.Errorf("%s: the model = %+v, want %d bytes", tc.name, h, total-boardCopy)
+		}
+		for _, kind := range []string{"design", "board", "geometry"} {
+			if got[kind].Entries != 1 {
+				t.Errorf("%s: HeldByKind = %+v, want a line for %s", tc.name, got, kind)
+			}
+		}
+		if held, _ := c.Held(); tc.budget > 0 && held != sum {
+			t.Errorf("%s: the lines add up to %d, Held says %d", tc.name, sum, held)
+		}
+	}
+	if _, boardCopy := own.heap(); boardCopy == 0 {
+		t.Fatal("a model with its own board copy estimated none, so the first case checked nothing")
 	}
 }
