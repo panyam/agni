@@ -1,3 +1,4 @@
+import { EveryLayerSetting } from "./boardlayers.js";
 import { emptyLocation } from "./router.js";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { TextPositionSchema } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
@@ -164,6 +165,8 @@ function harness() {
     // port being present changes nothing else.
     conventionBar: { setState: vi.fn() },
   }, { runQuery, runQueries, listQuerySets, listRelations } as any, undefined, undefined, undefined, snaps);
+  // The board opens with every layer, as before agni issue 2185. The side-in-view tests clear it.
+  presenter.everyLayer = new EveryLayerSetting(null, true);
   return { presenter, runQuery, runQueries, listQuerySets, listRelations, onUndrawnNote, onStaleLinkNote, onHierarchyNote, onDrawingNote, getSummary, getSheet, getBoardCatalog, getBoardLayers, getBoardKeys, getBoardFeatures, checkDesign, readBoard, listRules, getLayoutReport, highlightSheet, getExpectations, canvas, query, navA, navB, render, onControls, onSummary, onFindings, onExpectCaption, onRules, onReport, onLocation, onOverview, onCompare, onShowPanel, onCloseSheetViews };
 }
 
@@ -1592,6 +1595,96 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     expect(layerCalls(h)[1]).toEqual({ geometryKey: "g1", layers: ["In1.Cu"], stackData: false });
     await vi.waitFor(() => expect(drawnLines(h)).toBe(4));
     expect(drawnNets(h)).toEqual(["B.Cu@k1", "Edge@k1", "F.Cu@k1", "In1.Cu@k1"]);
+  });
+
+  // agni issue 2185: a board the reader has chosen no layers for opens with the side in view, and a
+  // hidden layer comes over the network only when it shows.
+  describe("opening the side in view", () => {
+    const inner = { name: "In1.Cu", kind: "copper", side: "inner", color: "#c2c200", svgSelector: '[data-layer="In1.Cu"]', groups: [8] };
+    const sideHarness = () => {
+      const h = layeredHarness();
+      h.presenter.everyLayer = new EveryLayerSetting(null, false);
+      const catalog = h.getBoardCatalog.getMockImplementation()!;
+      h.getBoardCatalog.mockImplementation((async (req: unknown) => ({ ...(await catalog(req)), boardLayers: [...rows, inner] })) as never);
+      return h;
+    };
+
+    it("asks for the front's layers alone before the first frame, and the back copper when idle", async () => {
+      const h = sideHarness();
+      await h.presenter.openFile("m", "x.kicad_pcb");
+      await h.presenter.setMode("webgl");
+      await h.presenter.showSheet("board");
+      expect(layerCalls(h)[0]).toEqual({ geometryKey: "g1", layers: ["(other)", "F.Cu", "Edge"], stackData: true });
+      expect(drawnLines(h)).toBe(2);
+      expect(h.render.setBoardLayers).toHaveBeenLastCalledWith([...rows, inner], new Set(["B.Cu", "F.Fab", "In1.Cu"]));
+      await vi.waitFor(() => expect(layerCalls(h)).toHaveLength(2));
+      expect(layerCalls(h)[1]).toEqual({ geometryKey: "g1", layers: ["B.Cu"], stackData: false });
+      // The early fetch draws nothing and keeps nothing.
+      await new Promise((r) => setTimeout(r, 0));
+      expect(drawnLines(h)).toBe(2);
+      expect(layerCalls(h)).toHaveLength(2);
+    });
+
+    it("fetches an inner layer when the reader shows it", async () => {
+      const h = sideHarness();
+      await h.presenter.openFile("m", "x.kicad_pcb");
+      await h.presenter.setMode("webgl");
+      await h.presenter.showSheet("board");
+      await vi.waitFor(() => expect(layerCalls(h)).toHaveLength(2));
+      h.presenter.toggleBoardLayer("In1.Cu");
+      await vi.waitFor(() => expect(drawnLines(h)).toBe(3));
+      expect(layerCalls(h)[2]).toEqual({ geometryKey: "g1", layers: ["In1.Cu"], stackData: false });
+    });
+
+    it("opens with the reader's kept choice and fetches nothing ahead", async () => {
+      const h = sideHarness();
+      h.presenter.layerStore = { load: vi.fn(() => ["F.Fab"]), save: vi.fn() };
+      await h.presenter.openFile("m", "x.kicad_pcb");
+      await h.presenter.setMode("webgl");
+      await h.presenter.showSheet("board");
+      expect(layerCalls(h)[0]).toEqual({ geometryKey: "g1", layers: ["(other)", "F.Cu", "B.Cu", "Edge"], stackData: true });
+      await new Promise((r) => setTimeout(r, 250));
+      expect(layerCalls(h).map((c) => c.layers)).toEqual([["(other)", "F.Cu", "B.Cu", "Edge"], ["In1.Cu"]]);
+    });
+
+    it("shows a selection's side on the canvas, fetches it, and keeps no choice for the design", async () => {
+      const h = sideHarness();
+      const save = vi.fn();
+      h.presenter.layerStore = { load: vi.fn(() => null), save };
+      await h.presenter.openFile("m", "x.kicad_pcb");
+      await h.presenter.setMode("webgl");
+      await h.presenter.showSheet("board");
+      await vi.waitFor(() => expect(layerCalls(h)).toHaveLength(2));
+      h.presenter.showSelectionSide("back", ["In1.Cu"]);
+      expect(h.render.setBoardLayers).toHaveBeenLastCalledWith([...rows, inner], new Set(["F.Fab"]));
+      await vi.waitFor(() => expect(layerCalls(h)).toHaveLength(3));
+      expect(layerCalls(h)[2]).toEqual({ geometryKey: "g1", layers: ["B.Cu", "In1.Cu"], stackData: false });
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it("fetches nothing ahead with warmAhead off, as on the browser engine", async () => {
+      const h = sideHarness();
+      h.presenter.warmAhead = false;
+      await h.presenter.openFile("m", "x.kicad_pcb");
+      await h.presenter.setMode("webgl");
+      await h.presenter.showSheet("board");
+      await new Promise((r) => setTimeout(r, 250));
+      expect(layerCalls(h)).toHaveLength(1);
+    });
+
+    it("gives a sheet view only the layers it shows", async () => {
+      const h = sideHarness();
+      await h.presenter.openFile("m", "x.kicad_pcb");
+      await h.presenter.setMode("webgl");
+      await h.presenter.showSheet("board");
+      await vi.waitFor(() => expect(layerCalls(h)).toHaveLength(2));
+      const view = await h.presenter.boardForView(undefined, () => new Set(["B.Cu", "F.Fab", "In1.Cu"]));
+      expect(layerCalls(h)).toHaveLength(2);
+      expect(view.chunks.sort()).toEqual(["(other)", "Edge", "F.Cu"]);
+      const all = await h.presenter.boardForView(undefined, () => new Set());
+      expect(layerCalls(h)[2].layers).toEqual(["B.Cu", "F.Fab", "In1.Cu"]);
+      expect(all.chunks.sort()).toEqual(["(other)", "B.Cu", "Edge", "F.Cu", "F.Fab", "In1.Cu"]);
+    });
   });
 
   it("opens with the reader's kept choice", async () => {

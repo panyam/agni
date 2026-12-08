@@ -8,6 +8,8 @@
 // front and R1 the right way round, and the reverse with --mirror. The legend is written on two
 // lines, and the spec reads its first, "Demo".
 
+// The pages open with every layer (?layers=all), as boards opened before agni issue 2185, since these
+// tests pick and hide layers on both sides.
 import { beforeAll, afterAll, describe, expect, it, inject } from "vitest";
 import type { Browser, Page } from "playwright-core";
 import { launch, withPage } from "./browser.js";
@@ -26,7 +28,7 @@ afterAll(async () => {
 const PANE = "[data-sheetview]";
 
 async function openBoardView(page: Page): Promise<void> {
-  await page.goto(`${base()}/mounts/kicad/board.kicad_pcb/view?mode=svg`, { waitUntil: "networkidle" });
+  await page.goto(`${base()}/mounts/kicad/board.kicad_pcb/view?mode=svg&layers=all`, { waitUntil: "networkidle" });
   await page.waitForSelector("#svg-view svg", { timeout: 30_000 });
   const row = page.locator(".sheet-tile-row", { has: page.locator(".sheet-tile-name", { hasText: /^Board$/ }) });
   await showPanel(page, "overview");

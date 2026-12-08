@@ -1,7 +1,7 @@
-import { For, Show } from "solid-js";
+import { For, Show, createSignal, onCleanup } from "solid-js";
 import { SolidIsland, signalView } from "@panyam/tsappkit-solid";
 import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
-import type { LayerPreset } from "./boardlayers.js";
+import type { EveryLayerSetting, LayerPreset } from "./boardlayers.js";
 
 // LayerControl is what a board layer list asks of its owner (agni 1351). A click on a row toggles
 // it, a double-click shows it alone, and a preset button replaces the whole hidden set.
@@ -9,6 +9,8 @@ export interface LayerControl {
   onToggle: (name: string) => void;
   onSolo: (name: string) => void;
   onPreset: (preset: LayerPreset) => void;
+  // everyLayer, when given, adds the checkbox that opens boards with every layer (agni issue 2185).
+  everyLayer?: EveryLayerSetting;
 }
 
 const PRESETS: { preset: LayerPreset; label: string; title: string }[] = [
@@ -44,6 +46,7 @@ export function BoardLayerList(props: {
           )}
         </For>
       </div>
+      <Show when={props.layers.everyLayer}>{(setting) => <EveryLayerBox setting={setting()} />}</Show>
       <ul class="board-layer-rows" aria-label="board layers">
         <For each={props.rows()}>
           {(r) => (
@@ -87,6 +90,23 @@ export function BoardLayerList(props: {
         <BoardStackTable stack={props.stack!()!} />
       </Show>
     </div>
+  );
+}
+
+// EveryLayerBox is the reader's choice to open boards with every layer rather than the side in view
+// (agni issue 2185). It takes effect at the next open. Under the page's or the server's flag it shows
+// on and cannot be changed.
+function EveryLayerBox(props: { setting: EveryLayerSetting }) {
+  const [on, setOn] = createSignal(props.setting.on);
+  onCleanup(props.setting.subscribe(() => setOn(props.setting.on)));
+  return (
+    <label
+      class="board-layer-every"
+      title={props.setting.forced ? "this page opens boards with every layer, by its address or its server" : "open boards with every layer rather than the side in view, from the next open"}
+    >
+      <input type="checkbox" data-action="every-layer" checked={on()} disabled={props.setting.forced} onChange={(e) => props.setting.set(e.currentTarget.checked)} />
+      Open boards with every layer
+    </label>
   );
 }
 

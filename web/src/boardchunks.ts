@@ -13,12 +13,25 @@ import {
   PackedLabelsSchema,
   PackedSheetSchema,
   type PackedLabelRuns,
+  type BoardLayerRow,
   type PackedSheet,
 } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 
 // OTHER_CHUNK names the chunk holding what no layer row hides (render.OtherChunk). A board view asks
 // for it with its first layers.
 export const OTHER_CHUNK = "(other)";
+
+// everyChunk names the chunks that draw rows: "(other)", and each row's own chunk. The Pours and
+// Zones rows hide groups of the copper layers' chunks, so they hold none of their own.
+export function everyChunk(rows: readonly BoardLayerRow[]): string[] {
+  return [OTHER_CHUNK, ...rows.filter((r) => r.kind !== "pours" && r.kind !== "zones").map((r) => r.name)];
+}
+
+// shownChunks names the chunks a board drawn with hidden rows needs: "(other)", and each shown row's
+// own chunk.
+export function shownChunks(rows: readonly BoardLayerRow[], hidden: ReadonlySet<string>): string[] {
+  return everyChunk(rows.filter((r) => !hidden.has(r.name)));
+}
 
 const RECORD = 12; // bytes per primitive record (packed.ts PRIMITIVE_RECORD_SIZE)
 const KEY_WORDS = 7; // primitive, ref_des, net, net_id, pin, bus_id, placement

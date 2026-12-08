@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { defaultHidden, layerHiding, layersKey, parseHidden, presetHidden, soloHidden, storageLayers, toggled } from "./boardlayers.js";
+import { EVERY_LAYER_KEY, EveryLayerSetting, defaultHidden, everyLayerForced, layerHiding, openHidden, sideRows, layersKey, parseHidden, presetHidden, soloHidden, storageLayers, toggled } from "./boardlayers.js";
 import type { BoardLayerRow } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 
 const rows = [
@@ -86,5 +86,73 @@ describe("the kept choice", () => {
     });
     expect(broken.load("m", "b")).toBeNull();
     expect(() => broken.save("m", "b", ["F.Cu"])).not.toThrow();
+  });
+});
+
+// agni issue 2185: a board opens with the side in view, and every layer only on a reader's choice or a
+// flag.
+describe("openHidden", () => {
+  const board = [
+    ...rows,
+    { name: "F.SilkS", kind: "silk", side: "front", color: "", svgSelector: "", groups: [19] },
+    { name: "F.Mask", kind: "mask", side: "front", color: "", svgSelector: "", groups: [20] },
+    { name: "F.Paste", kind: "paste", side: "front", color: "", svgSelector: "", groups: [21] },
+    { name: "F.CrtYd", kind: "courtyard", side: "front", color: "", svgSelector: "", groups: [18] },
+    { name: "Edge", kind: "edge", side: "", color: "", svgSelector: ".edge", groups: [5] },
+    { name: "Through", kind: "through", side: "", color: "", svgSelector: ".through", groups: [3] },
+    { name: "F.Fab", kind: "fab", side: "front", color: "", svgSelector: "", groups: [16], hiddenByDefault: true },
+  ] as unknown as BoardLayerRow[];
+  const shown = (hidden: Set<string>) => board.map((r) => r.name).filter((n) => !hidden.has(n)).sort();
+
+  it("shows the front's copper and silkscreen and the rows of both sides", () => {
+    expect(shown(openHidden(board, "front"))).toEqual(["Edge", "F.Cu", "F.SilkS", "Through", "Zones"]);
+  });
+
+  it("shows the back's from below", () => {
+    expect(shown(openHidden(board, "back"))).toEqual(["B.Cu", "B.SilkS", "Edge", "Through", "Zones"]);
+  });
+
+  it("names a side's copper and silkscreen as the rows a selection on that side shows", () => {
+    expect(sideRows(board, "back")).toEqual(["B.Cu", "B.SilkS"]);
+    expect(sideRows(board, "front")).toEqual(["F.Cu", "F.SilkS"]);
+  });
+
+  it("opens as defaultHidden with every layer", () => {
+    expect(sorted(openHidden(board, "front", true))).toEqual(sorted(defaultHidden(board)));
+  });
+});
+
+describe("EveryLayerSetting", () => {
+  const store = () => {
+    const m = new Map<string, string>();
+    return { m, s: { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) } as unknown as Storage };
+  };
+
+  it("keeps the reader's choice and tells its listeners", () => {
+    const { m, s } = store();
+    const setting = new EveryLayerSetting(s);
+    const heard: boolean[] = [];
+    setting.subscribe((on) => heard.push(on));
+    expect(setting.on).toBe(false);
+    setting.set(true);
+    expect(m.get(EVERY_LAYER_KEY)).toBe("1");
+    expect(new EveryLayerSetting(s).on).toBe(true);
+    setting.set(false);
+    expect(m.has(EVERY_LAYER_KEY)).toBe(false);
+    expect(heard).toEqual([true, false]);
+  });
+
+  it("is on under a flag and leaves the reader's choice alone", () => {
+    const { m, s } = store();
+    const forced = new EveryLayerSetting(s, true);
+    expect(forced.on).toBe(true);
+    expect(forced.chosen).toBe(false);
+    expect(m.size).toBe(0);
+  });
+
+  it("reads the page's ?layers=all and the server's flag", () => {
+    expect(everyLayerForced("?layers=all", undefined)).toBe(true);
+    expect(everyLayerForced("?sheet=board", "all")).toBe(true);
+    expect(everyLayerForced("?sheet=board&layers=side", "")).toBe(false);
   });
 });

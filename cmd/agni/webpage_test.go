@@ -325,6 +325,29 @@ func TestViewerPageCarriesItsEngine(t *testing.T) {
 	}
 }
 
+// TestViewerPageCarriesItsBoardLayers checks that `--board-layers all` reaches the shell, so boards
+// open with every layer, and that the default leaves the page to open the side in view (agni issue
+// 2185).
+func TestViewerPageCarriesItsBoardLayers(t *testing.T) {
+	for _, c := range []struct{ flag, want string }{{"", `data-board-layers=""`}, {"side", `data-board-layers=""`}, {"all", `data-board-layers="all"`}} {
+		mux := http.NewServeMux()
+		registerPages(newPageApp(filepath.Join("..", "..", "web"), &serveApp{boardLayers: c.flag}), mux)
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/mounts/tut/boards/gateway/view", nil))
+		if !strings.Contains(rec.Body.String(), c.want) {
+			t.Errorf("--board-layers %q: the shell does not carry %s", c.flag, c.want)
+		}
+	}
+}
+
+func TestServeRefusesAnUnknownBoardLayers(t *testing.T) {
+	cmd := rootCmd()
+	cmd.SetArgs([]string{"serve", "--board-layers", "front", "--addr", "192.0.2.1:0"})
+	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "--board-layers") {
+		t.Fatalf("serve --board-layers front: %v", err)
+	}
+}
+
 // /designs/ and every design under it serve the designs shell, whose bundle reads which from the URL
 // (agni issue 1719). The folder browser serves /mounts/.
 func TestLibrarySpaceServesTheLibraryPage(t *testing.T) {

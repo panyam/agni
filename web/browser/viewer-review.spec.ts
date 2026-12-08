@@ -243,7 +243,7 @@ describe("the viewer improvements exercise", () => {
       });
 
       // #2185: the first frame asks for the side in view alone.
-      await step("one side first", "jetson-cut", { waitsOn: ["#2185"], needs: ["open the board"] }, async () => {
+      await step("one side first", "jetson-cut", { needs: ["open the board"] }, async () => {
         if (watch.rows.size === 0) throw new Error("no GetBoardCatalog answer was read");
         const before = [...new Set(watch.asked.filter((a) => a.at <= drawnAt).map((a) => a.layer))];
         const other = before.filter((l) => watch.rows.get(l) === "back" || watch.rows.get(l) === "inner");

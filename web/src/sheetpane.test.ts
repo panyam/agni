@@ -2,6 +2,8 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { NetNamesSetting, netNamesKey } from "./netlabeloverlay.js";
+import { EveryLayerSetting } from "./boardlayers.js";
+import { flip } from "./orient.js";
 import { SheetPane, locatedOf, parseTurn, heavyDrawing, HEAVY_DRAWING_BYTES, FOLLOW_SIDE_KEY, PARK_AFTER_MS, SVG_ASK_PRIMITIVES, type Located, type SheetPaneDeps } from "./sheetpane.js";
 import type { Selection } from "./selection.js";
 import type { HighlightSpec } from "./highlights.js";
@@ -37,6 +39,8 @@ afterEach(() => {
   for (const p of built.splice(0)) p.dispose();
 });
 
+const EVERY = new EveryLayerSetting(null, true);
+
 function pane(drawnOn: string[], rows: BoardLayerRow[] = ROWS) {
   const calls = { render: [] as string[], overlay: [] as string[], drawnOn: [] as boolean[] };
   const deps: SheetPaneDeps = {
@@ -60,6 +64,8 @@ function pane(drawnOn: string[], rows: BoardLayerRow[] = ROWS) {
     onFloat: vi.fn(),
     onClose: vi.fn(),
     onOpened: vi.fn(),
+    // The views open with every layer, as before agni issue 2185. The side-in-view tests clear it.
+    everyLayer: EVERY,
   };
   const p = new SheetPane(`sheetview-${++panes}`, deps);
   mount(p);
@@ -700,6 +706,7 @@ describe("a sheet view in WebGL", () => {
       onOpened: vi.fn(),
       renderer: () => "webgl",
       gl: () => gl as never,
+      everyLayer: EVERY,
     };
     const p = new SheetPane(`sheetview-${++panes}`, deps);
     mount(p);
@@ -830,6 +837,112 @@ describe("a sheet view in WebGL", () => {
 // agni issue 1587: a board view turns to the side a selection is on and shows the copper it uses. The
 // engine decides both (service/boardindex.go's followOf, agni issue 1635), and these check the view
 // applies its answer.
+// agni issue 2185: a board view opens with the side in view and fetches a hidden row's chunk only
+// once it shows the row.
+describe("a board view opening the side in view", () => {
+  const SIDED = [
+    { name: "F.Cu", kind: "copper", side: "front", color: "", svgSelector: "", groups: [6] },
+    { name: "In1.Cu", kind: "copper", side: "inner", color: "", svgSelector: "", groups: [8] },
+    { name: "B.Cu", kind: "copper", side: "back", color: "", svgSelector: "", groups: [7] },
+    { name: "Edge", kind: "edge", side: "", color: "", svgSelector: "", groups: [5] },
+  ] as unknown as BoardLayerRow[];
+  const STACK = { rows: [], totalMm: 0, bodies: [], drills: [], outlineTris: [], unitsPerMm: 1e6 } as unknown as BoardStackView;
+
+  function sidePane(follow?: { side: string; layers: string[] }) {
+    const hiddenAsked: string[][] = [];
+    const more: string[][] = [];
+    const { gl, calls } = fakeGl();
+    Object.assign(gl, { enterStack: () => (calls.push("enter"), true), leaveStack: () => calls.push("leave"), setExplode: () => {}, setStackBodies: () => {}, setStackLook: () => {} });
+    const setting = new EveryLayerSetting(null, false);
+    const chunksFor = (hidden: ReadonlySet<string>) => ["(other)", ...SIDED.filter((r) => !hidden.has(r.name)).map((r) => r.name)];
+    const deps: SheetPaneDeps = {
+      sheets: () => SHEETS,
+      render: async (id, _mode, _phase, hidden) => {
+        const h = hidden?.(SIDED) ?? new Set<string>();
+        hiddenAsked.push([...h].sort());
+        return { svg: "", packed: { sheetId: id } as never, boardLayers: SIDED, boardStack: STACK, chunks: chunksFor(h) };
+      },
+      boardMore: async (hidden) => {
+        more.push([...hidden].sort());
+        calls.push("more");
+        return { packed: { sheetId: "board" } as never, chunks: chunksFor(hidden) };
+      },
+      overlay: async () => "",
+      drawnOn: async () => ({ sheets: ["board"], follow: follow ? create(BoardFollowSchema, follow) : undefined }),
+      specs: () => [],
+      onPick: vi.fn(),
+      onPickEmpty: vi.fn(),
+      onViewChange: vi.fn(),
+      onFloat: vi.fn(),
+      onClose: vi.fn(),
+      onOpened: vi.fn(),
+      renderer: () => "webgl",
+      gl: () => gl as never,
+      everyLayer: setting,
+    };
+    const p = new SheetPane(`sheetview-${++panes}`, deps);
+    mount(p);
+    return { p, hiddenAsked, more, calls, setting };
+  }
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+  const shownRows = (p: SheetPane) => SIDED.map((r) => r.name).filter((n) => !p.hiddenLayersOf().has(n));
+
+  it("asks for the front alone, and for a row's chunk once the reader shows it", async () => {
+    const { p, hiddenAsked, more } = sidePane();
+    await p.open("board");
+    expect(hiddenAsked).toEqual([["B.Cu", "In1.Cu"]]);
+    expect(shownRows(p)).toEqual(["F.Cu", "Edge"]);
+    ([...p.element.querySelectorAll(".board-layer-row")].find((r) => r.textContent?.startsWith("In1.Cu")) as HTMLElement).click();
+    await settle();
+    expect(more).toEqual([["B.Cu"]]);
+    // A row already drawn asks for nothing.
+    ([...p.element.querySelectorAll(".board-layer-row")].find((r) => r.textContent?.startsWith("In1.Cu")) as HTMLElement).click();
+    ([...p.element.querySelectorAll(".board-layer-row")].find((r) => r.textContent?.startsWith("In1.Cu")) as HTMLElement).click();
+    await settle();
+    expect(more).toEqual([["B.Cu"]]);
+  });
+
+  it("shows the back once it turns over, and fetches it, hiding nothing", async () => {
+    const { p, more } = sidePane();
+    await p.open("board");
+    p.setTurn({ orientation: flip(p.turnOf().orientation, "h") });
+    await settle();
+    expect(shownRows(p)).toEqual(["F.Cu", "B.Cu", "Edge"]);
+    expect(more).toEqual([["In1.Cu"]]);
+  });
+
+  it("shows a selected part's side, even where the reader chose the front", async () => {
+    // A part whose follow names no copper layer, after the Front preset, which turning over keeps.
+    const { p, more } = sidePane({ side: "back", layers: [] });
+    await p.open("board");
+    p.element.querySelector<HTMLButtonElement>('.board-layer-preset[title^="show the front side"]')!.click();
+    await p.follow({ kind: "component", ref: "C1" });
+    await settle();
+    expect(p.element.dataset.side).toBe("back");
+    expect(shownRows(p)).toEqual(["F.Cu", "B.Cu", "Edge"]);
+    expect(more[more.length - 1]).toEqual(["In1.Cu"]);
+  });
+
+  it("keeps the reader's choice to open boards with every layer from the layer list", async () => {
+    const { p, setting } = sidePane();
+    const box = p.element.querySelector<HTMLInputElement>('[data-action="every-layer"]')!;
+    expect(box.checked).toBe(false);
+    box.checked = true;
+    box.dispatchEvent(new Event("change"));
+    expect(setting.on).toBe(true);
+    await p.open("board");
+    expect(shownRows(p)).toEqual(["F.Cu", "In1.Cu", "B.Cu", "Edge"]);
+  });
+
+  it("fetches every layer before the stack view", async () => {
+    const { p, more, calls } = sidePane();
+    await p.open("board");
+    await p.toggleStack();
+    expect(more).toEqual([[]]);
+    expect(calls.indexOf("more")).toBeLessThan(calls.indexOf("enter"));
+  });
+});
+
 describe("a board view following a selection's side and layers", () => {
   const SIDED = [
     ["F.Cu", "copper", "front"],
@@ -1055,6 +1168,7 @@ describe("a board view's stack view", () => {
       onOpened: vi.fn(),
       renderer: () => "svg",
       gl: (_id, canvas) => (canvases.push(canvas), gl as never),
+      everyLayer: EVERY,
     };
     const p = new SheetPane(`sheetview-${++panes}`, deps);
     mount(p);

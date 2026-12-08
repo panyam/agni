@@ -36,6 +36,8 @@ type serveApp struct {
 	static bool
 	// viewerRooms says the server lets agents drive its viewer tabs (--viewer-rooms, agni issue 1154).
 	viewerRooms bool
+	// boardLayers is "all" when boards open with every layer (--board-layers, agni issue 2185).
+	boardLayers string
 	// siteSeeds are the example boards the static demo's landing page lists.
 	siteSeeds []siteSeed
 	// socialImage is the absolute image URL for the link card of the static demo's landing page.
@@ -83,6 +85,10 @@ type ViewerPage struct {
 	// issue 1154), so the page asks ViewerRoomService for its room and offers its tools there. Empty
 	// on every other server and on a static page.
 	ViewerRooms string
+	// BoardLayers is "all" when the server opens boards with every layer rather than the side in view
+	// (--board-layers, agni issue 2185). Empty opens the side in view, unless the reader chose
+	// otherwise.
+	BoardLayers string
 	// DesignKey is the routing key of the design the page opens (agni issue 1827). The page sends it
 	// as X-Agni-Design with every request, its first included, so a router in front of several
 	// servers sends them all to the one reading the design. Empty sends no header.
@@ -117,6 +123,9 @@ func (p *ViewerPage) fill(a *serveApp) {
 	p.EmbedOrigins = strings.Join(a.embedOrigins, " ")
 	if a.viewerRooms {
 		p.ViewerRooms = "on"
+	}
+	if a.boardLayers == "all" {
+		p.BoardLayers = "all"
 	}
 }
 

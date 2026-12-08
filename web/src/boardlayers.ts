@@ -35,6 +35,83 @@ export function defaultHidden(rows: BoardLayerRow[]): Set<string> {
   return new Set(rows.filter((r) => r.hiddenByDefault).map((r) => r.name));
 }
 
+// BoardSide is the side of a board a view shows, front from above or back from below.
+export type BoardSide = "front" | "back";
+
+// openHidden is the set of rows a board opens with hidden, before a reader has chosen any (agni issue
+// 2185). The view shows the side in view: its outer copper and silkscreen, and the rows of both sides
+// (the edge, the through copper, the pours and the zones). The inner copper, the other side and the
+// side's mask, paste and courtyard start hidden, with every row defaultHidden hides. Each hidden
+// layer is fetched only when a reader shows it. everyLayer opens as defaultHidden alone, as boards
+// opened before.
+export function openHidden(rows: BoardLayerRow[], side: BoardSide, everyLayer = false): Set<string> {
+  const hidden = defaultHidden(rows);
+  if (everyLayer) return hidden;
+  for (const r of rows) {
+    if (r.side === "") continue;
+    if (r.side !== side || (r.kind !== "copper" && r.kind !== "silk")) hidden.add(r.name);
+  }
+  return hidden;
+}
+
+// sideRows names a side's outer copper and silkscreen, the rows openHidden shows for that side. A
+// selection on a side shows them, so a part on the hidden side draws with its footprint (agni issue
+// 2185).
+export function sideRows(rows: BoardLayerRow[], side: BoardSide): string[] {
+  return rows.filter((r) => r.side === side && (r.kind === "copper" || r.kind === "silk")).map((r) => r.name);
+}
+
+// EVERY_LAYER_KEY keeps a reader's choice to open boards with every layer, in this browser.
+export const EVERY_LAYER_KEY = "agni.boardLayers.openEvery";
+
+// EveryLayerSetting is whether boards open with every layer rather than the side in view (agni issue
+// 2185). The page's ?layers=all and a server started with every layer on turn it on for the page and
+// keep the reader's own choice untouched. Every board on the page reads one setting.
+export class EveryLayerSetting {
+  private value: boolean;
+  private readonly listeners = new Set<(on: boolean) => void>();
+
+  constructor(
+    private readonly storage: Storage | null,
+    readonly forced = false,
+  ) {
+    this.value = storage?.getItem(EVERY_LAYER_KEY) === "1";
+  }
+
+  // on says boards open with every layer, by the reader's choice or a flag.
+  get on(): boolean {
+    return this.forced || this.value;
+  }
+
+  // chosen is the reader's own choice, which the layer list's checkbox shows.
+  get chosen(): boolean {
+    return this.value;
+  }
+
+  set(on: boolean): void {
+    if (on === this.value) return;
+    this.value = on;
+    try {
+      if (on) this.storage?.setItem(EVERY_LAYER_KEY, "1");
+      else this.storage?.removeItem(EVERY_LAYER_KEY);
+    } catch {
+      // A full or refused store keeps the choice for this page alone.
+    }
+    for (const l of this.listeners) l(on);
+  }
+
+  subscribe(l: (on: boolean) => void): () => void {
+    this.listeners.add(l);
+    return () => this.listeners.delete(l);
+  }
+}
+
+// everyLayerForced says a page flag or the server asks boards to open with every layer: the page's
+// ?layers=all, or the shell's data-board-layers="all".
+export function everyLayerForced(search: string, shell: string | undefined): boolean {
+  return new URLSearchParams(search).get("layers") === "all" || shell === "all";
+}
+
 // soloHidden shows one row alone.
 export function soloHidden(rows: BoardLayerRow[], name: string): Set<string> {
   return new Set(rows.filter((r) => r.name !== name).map((r) => r.name));

@@ -16,6 +16,14 @@ anywhere. **Checks** and **Review** stand on the rail down the right edge, and e
 of its own. A tab's ⋯ menu moves a panel into another drawer or into a new one, and a new drawer adds
 its own button to the rail.
 
+A board opens showing the side in view: its outer copper and silkscreen, the edge, the drills, the
+pours and the zones. The inner copper, the other side, and the side's mask, paste and courtyard
+start hidden, and each comes over the network only when you show it. Turn a board view over and it
+shows the other side too. A part you select on a hidden side shows with that side's copper and
+silkscreen, on the canvas and in each board view. **Layers** turns on any row. Its **Open boards with every layer** checkbox
+opens every board with all its layers from the next open. Adding `?layers=all` to the page's address
+does the same for that page.
+
 The board view draws in WebGL, and its **WebGL** checkbox switches it to SVG. The browser draws an SVG
 board in one go and answers no clicks until it finishes. On a board of more than 150,000 shapes, a
 board view asks before it switches to SVG and keeps WebGL until you press **Switch to SVG**.

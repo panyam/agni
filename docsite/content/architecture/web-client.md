@@ -232,6 +232,20 @@ panel from the ones above.
   picks the rows whose kind is `fab`, and the canvas and every board view start from it until the
   reader chooses. The canvas keeps a choice per design in browser storage. Showing every layer is
   stored as `[]`, so it survives a reload, and only a design with no stored choice gets the default.
+- **A board opens with the side in view** (agni issue 2185). `openHidden` in
+  `web/src/boardlayers.ts` adds the inner copper, the other side, and the side's mask, paste and
+  courtyard to `defaultHidden`'s rows. The canvas opens the front. A board view opens the side its
+  kept turn shows, and turning over shows the other side while the reader has chosen no layers. The
+  canvas and every view fetch only the shown rows' chunks. A view tracks the chunks its drawing
+  holds, asks `boardForView` for more when it shows a row, and asks for every chunk before the stack
+  view. Turning a view over only turns the other side's rows on. A selection shows its side's
+  copper and silkscreen (`sideRows`): a board view through Follow side, and the canvas through
+  `showSelectionSide`, which reads the side off the drawing where it can and asks `LocateSubjects`
+  only where it cannot, since on the browser engine a located board reads the whole board file.
+  After the first frame the canvas warms the back's outer copper and keeps nothing, so a flip
+  reads it from the browser's cache. It warms nothing else, since each layer costs the server a
+  packing. `EveryLayerSetting` restores the old open, from the layer list's checkbox, `?layers=all`
+  or `agni serve --board-layers all`.
 - **A view costs nothing per frame while nobody touches it** (agni issue 1479). Every WebGL drawing,
   the canvas, each view and each side of the visual diff, asks a `DrawGate` (`web/src/drawgate.ts`)
   before it draws a frame. It draws only when the camera's matrix, its size, the pixel ratio or

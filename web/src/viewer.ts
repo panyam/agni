@@ -21,8 +21,8 @@ import type { PackedSheet } from "@panyam/agni-client/gen/agni/v1/geom/geom_pack
 import type { SheetsView } from "./sheets.js";
 import type { ControlsView } from "./controls.js";
 import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
-import { type LayerPreset, type LayerStore, defaultHidden, presetHidden, soloHidden, toggled } from "./boardlayers.js";
-import { OTHER_CHUNK, boardOrigin, mergeBoardChunks, type Origin } from "./boardchunks.js";
+import { type BoardSide, type EveryLayerSetting, type LayerPreset, type LayerStore, openHidden, presetHidden, sideRows, soloHidden, toggled } from "./boardlayers.js";
+import { OTHER_CHUNK, boardOrigin, everyChunk, mergeBoardChunks, shownChunks, type Origin } from "./boardchunks.js";
 import { joinStack } from "./boardstack.js";
 import { featureSet, type FeatureSet } from "./measurefeatures.js";
 import { type SubjectRef, type ViewerLocation, againstTarget, bindsFromLink, emptyLocation, subjectFromParam, subjectParam } from "./router.js";
@@ -144,6 +144,9 @@ interface BoardChunks {
   stats: Record<string, PayloadStats>;
   sheets: Map<string, PackedSheet>;
   asked: Set<string>;
+  // fetched names the chunks whose answer has come, those the answer held no sheet for included. A
+  // chunk asked for and still on the way is in asked alone.
+  fetched: Set<string>;
   origin: Origin | null;
 }
 
@@ -825,6 +828,15 @@ export class ViewerPresenter {
   // layerStore keeps a design's hidden layers in this browser. The composition root sets it, and
   // a presenter without one keeps the choice for the page alone.
   layerStore: LayerStore | null = null;
+  // everyLayer opens a board with every layer rather than the side in view (agni issue 2185). The
+  // composition root sets it, and a presenter without one opens the side in view.
+  everyLayer: EveryLayerSetting | null = null;
+  // openedBySide says the board opened with the side in view because the reader had chosen no layers,
+  // so the other side's outer copper is fetched once the first frame is up.
+  private openedBySide = false;
+  // warmAhead fetches the back's outer copper after a side-in-view open. The composition root turns it
+  // off on the browser engine, which has no HTTP cache for the answer to fill.
+  warmAhead = true;
 
   // pushControls reflects the current renderer/native/layout state to the control bar.
   private pushControls(): void {
@@ -849,6 +861,20 @@ export class ViewerPresenter {
     this.setHiddenLayers(presetHidden(this.boardRows, preset));
   }
 
+  // showSelectionSide shows a selection's side on the canvas's board: that side's copper and
+  // silkscreen, and the copper layers it uses (agni issue 2185). The canvas has no turn, so a part on
+  // a side the open hid would draw nothing. It only turns rows on, and keeps no choice for the design.
+  showSelectionSide(side: string, layers: readonly string[]): void {
+    if (this.currentSheet !== "board") return;
+    const show = new Set(layers);
+    if (side === "front" || side === "back") for (const name of sideRows(this.boardRows, side as BoardSide)) show.add(name);
+    if (![...show].some((name) => this.hiddenLayers.has(name))) return;
+    this.hiddenLayers = new Set([...this.hiddenLayers].filter((name) => !show.has(name)));
+    this.render.setBoardLayers(this.boardRows, this.hiddenLayers);
+    this.pushOverview();
+    void this.fetchShownLayers();
+  }
+
   private setHiddenLayers(hidden: Set<string>): void {
     this.hiddenLayers = hidden;
     this.layerStore?.save(this.doc.mount, this.doc.path, [...hidden].sort());
@@ -871,6 +897,7 @@ export class ViewerPresenter {
     const chunks = this.boardChunks;
     if (!chunks || (names.length === 0 && !stack)) return;
     for (const n of names) chunks.asked.add(n);
+    let done = names;
     let got;
     try {
       got = await this.askBoardHalves(chunks, names, stack, progress);
@@ -886,12 +913,14 @@ export class ViewerPresenter {
       const fresh = await this.boardCatalog(chunks.snapshot);
       const again = [...new Set([...chunks.asked, ...names])];
       const sameGeometry = fresh.geometryKey === chunks.geometryKey;
-      Object.assign(chunks, { geometryKey: fresh.geometryKey, keysKey: fresh.keysKey, rows: fresh.rows, stats: fresh.stats, asked: new Set(again) });
+      Object.assign(chunks, { geometryKey: fresh.geometryKey, keysKey: fresh.keysKey, rows: fresh.rows, stats: fresh.stats, asked: new Set(again), fetched: new Set() });
       if (!sameGeometry) Object.assign(chunks, { sheets: new Map(), origin: null });
       this.adoptBoardRows(fresh.rows);
       got = await this.askBoardHalves(chunks, again, true, progress);
+      done = again;
     }
     for (const c of got.sheets) chunks.sheets.set(c.layer, c);
+    for (const n of done) chunks.fetched.add(n);
     if (got.stack) chunks.stack = got.stack;
   }
 
@@ -975,7 +1004,7 @@ export class ViewerPresenter {
   // boardCatalog asks for a board's rows and the keys of its two halves, and starts its chunks.
   private async boardCatalog(snapshot: string): Promise<BoardChunks> {
     const cat = await this.client.getBoardCatalog({ snapshot });
-    return { snapshot, geometryKey: cat.geometryKey, keysKey: cat.keysKey, rows: cat.boardLayers, stack: undefined, stats: cat.layerStats, sheets: new Map(), asked: new Set(), origin: null };
+    return { snapshot, geometryKey: cat.geometryKey, keysKey: cat.keysKey, rows: cat.boardLayers, stack: undefined, stats: cat.layerStats, sheets: new Map(), asked: new Set(), fetched: new Set(), origin: null };
   }
 
   // mergedBoard is every fetched chunk merged in the whole board's order, about the origin the first
@@ -985,6 +1014,21 @@ export class ViewerPresenter {
     const sheets = [...chunks.sheets.values()];
     chunks.origin ??= boardOrigin(sheets);
     return mergeBoardChunks(sheets, chunks.origin ?? undefined);
+  }
+
+  // warmOtherSide asks for the back's outer copper and keeps nothing, so the browser and the server
+  // hold the answer when a reader shows it. Only that layer: a fetch of every hidden layer would cost
+  // the server the packing and the bytes the side-in-view open saves (agni issue 2185).
+  private async warmOtherSide(): Promise<void> {
+    const chunks = this.boardChunks;
+    if (!chunks) return;
+    const back = chunks.rows.filter((r) => r.kind === "copper" && r.side === "back" && !chunks.asked.has(r.name)).map((r) => r.name);
+    if (back.length === 0) return;
+    try {
+      await this.askBoardHalves(chunks, back, false);
+    } catch (e) {
+      console.warn("agni: the back copper did not load ahead", e);
+    }
   }
 
   // fetchShownLayers fetches the layers a newly shown row needs, and redraws the board with them. The
@@ -1005,12 +1049,16 @@ export class ViewerPresenter {
     this.render.setBoardLayers(this.boardRows, this.hiddenLayers);
   }
 
-  // boardForView answers a sheet view's WebGL board from the chunks the canvas holds (agni issue
-  // 2016). A view hides layers on its own, so it draws every layer, and only the layers the canvas
-  // never fetched go over the network. A design whose board the canvas never drew in WebGL asks for
-  // every layer in one answer.
+  // boardForView answers a sheet view's WebGL board from the chunks the page holds (agni issue 2016).
+  // A view hides layers on its own. hidden names the rows it hides, given the board's rows, and only
+  // the shown rows' chunks the page lacks go over the network (agni issue 2185). Without hidden the
+  // view gets every layer. chunks names every chunk the answer draws, which can be more than the view
+  // asked for, since the canvas and the other views share the page's chunks.
   // label, when given, hears the phase the open is in, for the view's own loader (agni issue 2158).
-  async boardForView(label?: (text: string) => void): Promise<{ packed: PackedSheet; boardLayers: BoardLayerRow[]; boardStack: BoardStackView | undefined; boardStats: Record<string, PayloadStats> }> {
+  async boardForView(
+    label?: (text: string) => void,
+    hidden?: (rows: BoardLayerRow[]) => ReadonlySet<string>,
+  ): Promise<{ packed: PackedSheet; chunks: string[]; boardLayers: BoardLayerRow[]; boardStack: BoardStackView | undefined; boardStats: Record<string, PayloadStats> }> {
     label?.("reading design…");
     const snapshot = await this.drawn();
     let chunks = this.boardChunks?.snapshot === snapshot ? this.boardChunks : null;
@@ -1019,9 +1067,10 @@ export class ViewerPresenter {
       chunks = this.boardChunks = await this.boardCatalog(snapshot);
     }
     const held = chunks;
-    await this.fetchBoardLayers(everyChunk(held.rows).filter((n) => !held.asked.has(n)), held.stack === undefined, label ? { label } : undefined);
+    const wanted = hidden ? shownChunks(held.rows, hidden(held.rows)) : everyChunk(held.rows);
+    await this.fetchBoardLayers(wanted.filter((n) => !held.asked.has(n)), held.stack === undefined, label ? { label } : undefined);
     label?.("decoding…");
-    return { packed: this.mergedBoard(), boardLayers: held.rows, boardStack: held.stack, boardStats: held.stats };
+    return { packed: this.mergedBoard(), chunks: [...held.fetched], boardLayers: held.rows, boardStack: held.stack, boardStats: held.stats };
   }
 
   // adoptBoardRows takes a board's rows from its sheet and loads the design's kept choice the first
@@ -1032,7 +1081,9 @@ export class ViewerPresenter {
     if (this.layersFor !== key) {
       this.layersFor = key;
       const kept = this.layerStore?.load(this.doc.mount, this.doc.path) ?? null;
-      this.hiddenLayers = kept ? new Set(kept) : defaultHidden(rows);
+      const every = this.everyLayer?.on ?? false;
+      this.hiddenLayers = kept ? new Set(kept) : openHidden(rows, "front", every);
+      this.openedBySide = !kept && !every;
     }
   }
 
@@ -2581,6 +2632,9 @@ export class ViewerPresenter {
       // The inner copper the first draw left out comes now, and the board redraws with it, keeping
       // any view the reader has moved to meanwhile.
       if (innerLater) void this.fetchShownLayers();
+      // A board opened with the side in view fetches the other side's outer copper when the page is
+      // idle, so a flip or the Back preset draws without a wait (agni issue 2185).
+      if (packedBoard && this.openedBySide && this.warmAhead) whenIdle(() => void this.warmOtherSide());
     } else {
       // A schematic draws every layer row, so no rule meant for the board reaches it.
       this.render.setBoardLayers([], new Set());
@@ -2693,11 +2747,6 @@ export function areaSubjects(area: Selection): { kind: string; subject: string; 
   return out;
 }
 
-// everyChunk names the chunks that draw rows: "(other)", and each row's own chunk. The Pours and
-// Zones rows hide groups of the copper layers' chunks, so they hold none of their own.
-function everyChunk(rows: readonly BoardLayerRow[]): string[] {
-  return [OTHER_CHUNK, ...rows.filter((r) => r.kind !== "pours" && r.kind !== "zones").map((r) => r.name)];
-}
 
 // firstFrame splits the chunks a board's first draw asks for into those it draws first and those it
 // fetches after (agni issue 2159). Inner copper waits: on a board with full inner planes those
@@ -2706,6 +2755,13 @@ function everyChunk(rows: readonly BoardLayerRow[]): string[] {
 export function firstFrame(names: readonly string[], rows: readonly BoardLayerRow[]): { now: string[]; later: string[] } {
   const inner = new Set(rows.filter((r) => r.kind === "copper" && r.side === "inner").map((r) => r.name));
   return { now: names.filter((n) => !inner.has(n)), later: names.filter((n) => inner.has(n)) };
+}
+
+// whenIdle runs f once the page is idle, or after a short wait where the browser has no idle callback.
+function whenIdle(f: () => void): void {
+  const w = globalThis as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(f, { timeout: 2000 });
+  else setTimeout(f, 200);
 }
 
 // paintIfShown lets the browser paint the loader's new label before the page blocks on a merge or a

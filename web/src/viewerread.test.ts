@@ -17,6 +17,7 @@ const servedFields: Record<string, string> = {
   "{{ .Build }}": "v-test",
   "{{ .EmbedOrigins }}": "",
   "{{ .ViewerRooms }}": "",
+  "{{ .BoardLayers }}": "",
   "{{ .DesignKey }}": "",
   '{{ if .BrandLogo }}<img class="brand-logo" src="{{ .BrandLogo }}" alt="" />{{ end }}': "",
   "{{ .BrandName }}": "Agni",
