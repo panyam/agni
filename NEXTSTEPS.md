@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-08, at `9b0c4ef9`.
+Last pruned 2026-12-08, at `0fcb9076`.
 
 ## At a glance
 
@@ -64,10 +64,13 @@ bundle run connect-only. PR 2069 closed #2031, so a `postgres://` store signs in
 token (`?azure_auth=entra`). panyam/goapplib#267 (waiting) and #268 (P3) hold the goapplib side: a
 migration test, a server-scope GitHub user connection, and a fakegithub browser sign-in.
 
-**PR 2211 merged off-mission on 2026-12-08**, closing #2202, #2203 and #2204 on the designs page.
-`/designs/` reads `design_store`, `design_files` and `design_import` from `GetServerInfo`. New
-makes an empty design, and `ImportDesignFiles` asks only for files a design reads, in rounds.
-#2212 (P3, no mission) holds its follow-ups. #2205 and #2206 are open bugs on the same import path.
+**The designs page moved on off-mission on 2026-12-08** (#1691 is closed). PR 2211 closed #2202,
+#2203 and #2204: New makes an empty design, and `ImportDesignFiles` asks only for files a design
+reads. PR 2216 closed #2205 and #2206, so a `.kicad_pcb` uploads alone or with its `.kicad_pro`, and
+`UpdateArtifactRequest.expect_type` refuses files of another type. PR 2220 closed #2218: a design
+holds one netlist, one schematic and one board, and its page shows a slot for each that adds or
+replaces in place. #2219 (P2) puts those slots in a viewer drawer. #2217 (P3, waiting) is
+`agni designs put --type`, and #2212 (P3) holds PR 2211's follow-ups.
 
 **Missions #2161 (light server) and #2162 (nodes) were filed on 2026-12-07.** In #2161 a team
 server stores designs and each browser runs the engine. In #2162 a person's own `agni serve` answers
