@@ -39,11 +39,11 @@ func jetsonPartsService(t *testing.T) (*DesignViewService, string) {
 	return svc, schematicWithBoard(t, svc)
 }
 
-// openPart reads a part through OpenBoardPart, checks its bytes against its ref, and decodes it as the
+// openPart reads a part through OpenPart, checks its bytes against its ref, and decodes it as the
 // type the ref names.
 func openPart(t *testing.T, svc *DesignViewService, ref *webapi.PartRef) proto.Message {
 	t.Helper()
-	rc, n, err := svc.OpenBoardPart(context.Background(), ref.GetKey())
+	rc, n, err := svc.OpenPart(context.Background(), ref.GetKey())
 	if err != nil {
 		t.Fatalf("open %s part %s: %v", ref.GetType(), ref.GetKey(), err)
 	}
@@ -197,9 +197,9 @@ func TestABoardPartTheStoreDroppedIsBuiltAgain(t *testing.T) {
 // GetBoardLayers.
 func TestABoardPartKeyNeverHandedOutIsNotFound(t *testing.T) {
 	svc, _ := jetsonPartsService(t)
-	_, _, err := svc.OpenBoardPart(context.Background(), strings.Repeat("ab", 32))
+	_, _, err := svc.OpenPart(context.Background(), strings.Repeat("ab", 32))
 	if !errors.Is(err, ErrNotFound) {
-		t.Errorf("OpenBoardPart(unknown key) = %v, want ErrNotFound", err)
+		t.Errorf("OpenPart(unknown key) = %v, want ErrNotFound", err)
 	}
 }
 

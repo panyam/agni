@@ -36,7 +36,7 @@ func partsHandler(svc *service.DesignViewService) http.Handler {
 			w.WriteHeader(http.StatusNotModified)
 			return
 		}
-		rc, n, err := svc.OpenBoardPart(r.Context(), key)
+		rc, n, err := svc.OpenPart(r.Context(), key)
 		if err != nil {
 			ce := ConnectError(err)
 			http.Error(w, ce.Message(), partStatus(ce.Code()))

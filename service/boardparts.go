@@ -265,7 +265,7 @@ func (s *DesignViewService) putParts(ctx context.Context, parts []boardPart) err
 }
 
 // GetBoardParts answers the board's catalog of parts (agni issue 2196), and remembers the snapshot
-// it worked from under each part's key, so OpenBoardPart can build a part again that the store
+// it worked from under each part's key, so OpenPart can build a part again that the store
 // dropped.
 func (s *DesignViewService) GetBoardParts(ctx context.Context, req *webapi.GetBoardPartsRequest) (*webapi.GetBoardPartsResponse, error) {
 	ctx, snap, err := s.projects.Snapshot(ctx, req.GetSnapshot())
@@ -304,15 +304,16 @@ func catalogRefs(cat *webapi.BoardPartCatalog) []*webapi.PartRef {
 	return out
 }
 
-// OpenBoardPart answers a part's bytes and their length by key, for the /parts/{key} fetch. Only a
-// key GetBoardParts handed out opens, as only a geometry_key GetBoardCatalog handed out does for
+// OpenPart answers a part's bytes and their length by key, for the /parts/{key} fetch. Only a key
+// a parts catalog handed out opens, as only a geometry_key GetBoardCatalog handed out does for
 // GetBoardLayers. A part the store dropped is built again from the snapshot it came from. The caller
-// closes the reader.
+// closes the reader. Only GetBoardParts lists parts today, and schematic sheets join it under agni
+// issue 2240, so the fetch names no surface.
 //
 // ErrNotFound means this host never handed out the key, or the snapshot behind it has gone, and the
 // client asks GetBoardParts again. ErrFailedPrecondition means the board changed, so the snapshot's
 // parts no longer hold the key.
-func (s *DesignViewService) OpenBoardPart(ctx context.Context, key string) (io.ReadCloser, int64, error) {
+func (s *DesignViewService) OpenPart(ctx context.Context, key string) (io.ReadCloser, int64, error) {
 	ctx, snap, err := s.heldSnapshot(ctx, "part", key)
 	if err != nil {
 		return nil, 0, err
