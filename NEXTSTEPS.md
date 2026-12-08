@@ -70,7 +70,9 @@ reads. PR 2216 closed #2205 and #2206, so a `.kicad_pcb` uploads alone or with i
 `UpdateArtifactRequest.expect_type` refuses files of another type. PR 2220 closed #2218: a design
 holds one netlist, one schematic and one board, and its page shows a slot for each that adds or
 replaces in place. #2219 (P2) puts those slots in a viewer drawer. #2217 (P3, waiting) is
-`agni designs put --type`, and #2212 (P3) holds PR 2211's follow-ups.
+`agni designs put --type`. PR 2222 closed #2212: one artifact's upload is held to the import caps
+and keeps the files a reader opens, plus any file in a format agni reads, so the store still refuses
+a stray board. New from folder names what it left out before it opens the design.
 
 **Missions #2161 (light server) and #2162 (nodes) were filed on 2026-12-07.** In #2161 a team
 server stores designs and each browser runs the engine. In #2162 a person's own `agni serve` answers
