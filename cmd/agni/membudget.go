@@ -24,6 +24,11 @@ func memoryLimit() int64 {
 	if l := debug.SetMemoryLimit(-1); l > 0 && l < math.MaxInt64 {
 		return l
 	}
+	return cgroupLimit()
+}
+
+// cgroupLimit is the container's memory limit, or 0 for none known.
+func cgroupLimit() int64 {
 	for _, f := range cgroupLimitFiles {
 		b, err := os.ReadFile(f) // #nosec G304 -- a fixed cgroup path
 		if err != nil {
@@ -50,4 +55,28 @@ func designCacheBytes(flag int64) int64 {
 		return flag
 	}
 	return memoryLimit() / designCacheShare
+}
+
+// The collector's limit sits below the container's, so memory the Go heap does not count, such as
+// goroutine stacks and what the runtime has not yet returned, still fits (agni issue 2195).
+const (
+	gcLimitPercent = 90
+	gcMinHeadroom  = 64 << 20
+)
+
+// setGCLimit tells the Go collector the container's memory limit, less headroom, and returns the
+// limit it set. Go otherwise collects only when the heap doubles over what is live. A server's peak
+// then ran three times its live heap, past a pod's limit the collector never knew of. With GOMEMLIMIT
+// set, or no container limit, it sets nothing and returns 0.
+func setGCLimit() int64 {
+	if l := debug.SetMemoryLimit(-1); l > 0 && l < math.MaxInt64 {
+		return 0
+	}
+	lim := cgroupLimit()
+	set := min(lim*gcLimitPercent/100, lim-gcMinHeadroom)
+	if set <= 0 {
+		return 0
+	}
+	debug.SetMemoryLimit(set)
+	return set
 }

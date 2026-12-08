@@ -127,14 +127,19 @@ func TestTrialProfileOfAServerThatDoesNotWarmSeeds(t *testing.T) {
 func TestTrialProfileSizesWhatTheServerHoldsAndNamesNothing(t *testing.T) {
 	p := profileOf(t, "cross-probe-project", "xp", "boards/jetson-cut", 0)
 
-	held := map[string]feedback.HeldKind{}
+	held := map[feedback.CacheKind]feedback.HeldKind{}
 	for _, h := range p.Held {
 		held[h.Kind] = h
 	}
-	for _, kind := range []string{"parse", "design", "board", "model"} {
+	for _, kind := range []feedback.CacheKind{"parse", "design", "board", "model"} {
 		if h := held[kind]; h.Entries == 0 || h.Bytes <= 0 {
 			t.Errorf("held %q = %+v, want the entry sized", kind, h)
 		}
+	}
+	// The model reads the board the cache keeps, so the server holds the board once (agni issue
+	// 2195).
+	if h, ok := held["model's board copy"]; ok {
+		t.Errorf("the server holds the model's own copy of the board, %+v", h)
 	}
 	if bs := p.BoardSize; bs == nil || bs.File <= 0 || bs.Proto <= 0 || bs.Heap <= bs.Proto {
 		t.Errorf("board size = %+v, want the file, the proto and a heap above the proto", bs)

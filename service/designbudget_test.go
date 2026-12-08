@@ -259,19 +259,29 @@ func TestTheByteBudgetGovernsAndTheCountOnlyWithoutOne(t *testing.T) {
 }
 
 // HeldByKind gives a line per kind of entry, and a line of its own for a model's copy of its board
-// (agni issue 2198). With a budget its lines add up to Held. With none it sizes them as the budget
-// would.
+// (agni issue 2198). A model the budget sized with its own copy shows the copy, and its lines add up
+// to Held. A model with no budget is sized as the budget would, over the board the cache keeps, so it
+// shows no copy (agni issue 2195).
 func TestHeldByKindSplitsOutTheModelsBoardCopy(t *testing.T) {
 	const uri = "mount://m/a"
 	board := &geom.BoardGeometry{DesignRef: strings.Repeat("b", 30<<10)}
 	design := sizedDesign(10 << 10)
-	size := modelSize{design: int64(proto.Size(design)), board: int64(proto.Size(board))}
-	total, boardCopy := size.heap()
-	for _, budget := range []int64{0, 10 << 20} {
-		c := NewDesignCache(100).WithBudget(budget)
+	own := modelSize{design: int64(proto.Size(design)), board: int64(proto.Size(board))}
+	shared := own
+	shared.shared = true
+	for _, tc := range []struct {
+		name   string
+		budget int64
+		size   modelSize
+	}{
+		{"sized, with its own copy", 10 << 20, own},
+		{"unsized, over the kept board", 0, shared},
+	} {
+		total, boardCopy := tc.size.heap()
+		c := NewDesignCache(100).WithBudget(tc.budget)
 		ctx := context.Background()
-		model := &builtModel{}
-		if budget > 0 {
+		model := &builtModel{sharedBoard: tc.size.shared}
+		if tc.budget > 0 {
 			model.bytes, model.boardCopy = total, boardCopy
 		}
 		for key, v := range map[string]any{
@@ -290,17 +300,22 @@ func TestHeldByKindSplitsOutTheModelsBoardCopy(t *testing.T) {
 			got[h.Kind] = h
 			sum += h.Bytes
 		}
-		if len(got) != 5 {
-			t.Errorf("budget %d: HeldByKind = %+v, want design, board, model, the model's board copy and geometry", budget, got)
+		if h := got[modelBoardCopy]; h.Bytes != boardCopy {
+			t.Errorf("%s: the model's board copy = %+v, want %d bytes", tc.name, h, boardCopy)
 		}
-		if h := got[modelBoardCopy]; h.Entries != 1 || h.Bytes != boardCopy {
-			t.Errorf("budget %d: the model's board copy = %+v, want %d bytes", budget, h, boardCopy)
+		if h := got["model"]; h.Entries != 1 || h.Bytes != total-boardCopy || h.Bytes <= 0 {
+			t.Errorf("%s: the model = %+v, want %d bytes", tc.name, h, total-boardCopy)
 		}
-		if h := got["model"]; h.Entries != 1 || h.Bytes != total-boardCopy {
-			t.Errorf("budget %d: the model = %+v, want %d bytes", budget, h, total-boardCopy)
+		for _, kind := range []string{"design", "board", "geometry"} {
+			if got[kind].Entries != 1 {
+				t.Errorf("%s: HeldByKind = %+v, want a line for %s", tc.name, got, kind)
+			}
 		}
-		if held, _ := c.Held(); budget > 0 && held != sum {
-			t.Errorf("budget %d: the lines add up to %d, Held says %d", budget, sum, held)
+		if held, _ := c.Held(); tc.budget > 0 && held != sum {
+			t.Errorf("%s: the lines add up to %d, Held says %d", tc.name, sum, held)
 		}
+	}
+	if _, boardCopy := own.heap(); boardCopy == 0 {
+		t.Fatal("a model with its own board copy estimated none, so the first case checked nothing")
 	}
 }

@@ -42,10 +42,10 @@ type Profile struct {
 	Sheets []SheetSize `json:"sheets,omitempty"`
 }
 
-// HeldKind is the cache's entries of one kind, such as "board" or "model". The engine names the kind.
+// HeldKind is the cache's entries of one kind, such as "board" or "model".
 type HeldKind struct {
-	Kind    string `json:"kind"`
-	Entries int    `json:"entries"`
+	Kind    CacheKind `json:"kind"`
+	Entries int       `json:"entries"`
 	// Bytes is the entries' heap by the cache's estimate, not a measurement.
 	Bytes int64 `json:"bytes"`
 }
@@ -63,11 +63,74 @@ type BoardSize struct {
 // rows of that kind, such as "copper 1" or "silk front", since a layer's own name is whatever its
 // designer typed.
 type LayerSize struct {
-	Layer      string `json:"layer"`
-	Bytes      int64  `json:"bytes"`
-	Vertices   int64  `json:"vertices"`
-	Primitives int64  `json:"primitives"`
-	Labels     int64  `json:"labels"`
+	Layer      LayerLabel `json:"layer"`
+	Bytes      int64      `json:"bytes"`
+	Vertices   int64      `json:"vertices"`
+	Primitives int64      `json:"primitives"`
+	Labels     int64      `json:"labels"`
+}
+
+// CacheKind is a kind of entry a server's design cache holds, from a fixed list (agni issue 2198).
+type CacheKind string
+
+// CacheOther is any kind the list does not name, so a new kind in the engine never carries text
+// into a report unchecked.
+const CacheOther CacheKind = "other"
+
+// cacheKinds are the design cache's kinds, as the service package keys its entries, and the line
+// HeldByKind gives a model's own copy of its board.
+var cacheKinds = map[CacheKind]bool{
+	"parse": true, "design": true, "geometry": true, "board": true, "boardindex": true,
+	"viewrenames": true, "model": true, "model's board copy": true, "packedboard": true,
+	"packedboardkeys": true, "packedboardread": true, "packedboardrows": true,
+	"packedboardstackkeys": true,
+}
+
+// CacheKindOf is kind when the list names it, and CacheOther when it does not.
+func CacheKindOf(kind string) CacheKind {
+	if k := CacheKind(kind); cacheKinds[k] {
+		return k
+	}
+	return CacheOther
+}
+
+// LayerLabel names a board layer by its kind and place, such as "copper 2" or "silk front", since
+// its own name is whatever its designer typed. BoardLayerLabels makes them.
+type LayerLabel string
+
+// boardRowKinds and boardSides are a board layer row's kinds and sides, as geom.BoardLayerRow lists
+// them.
+var (
+	boardRowKinds = map[string]bool{"copper": true, "edge": true, "through": true, "zones": true, "silk": true, "fab": true, "courtyard": true, "graphic": true}
+	boardSides    = map[string]bool{"front": true, "back": true, "inner": true}
+)
+
+// BoardLayerLabels labels a board's layer rows, given each row's kind and side in stack order.
+// Copper is numbered from the front. Another kind takes its side, and a number when two rows would
+// read alike. A kind or side outside the lists reads as "other".
+func BoardLayerLabels(kinds, sides []string) []LayerLabel {
+	out := make([]LayerLabel, len(kinds))
+	seen := map[string]int{}
+	copper := 0
+	for i, kind := range kinds {
+		if !boardRowKinds[kind] {
+			kind = "other"
+		}
+		label := kind
+		switch {
+		case kind == "copper":
+			copper++
+			label = fmt.Sprintf("copper %d", copper)
+		case i < len(sides) && boardSides[sides[i]]:
+			label += " " + sides[i]
+		}
+		seen[label]++
+		if n := seen[label]; n > 1 {
+			label = fmt.Sprintf("%s %d", label, n)
+		}
+		out[i] = LayerLabel(label)
+	}
+	return out
 }
 
 // SheetSize is one drawn schematic sheet, by its place in the design from 1, since a sheet's own

@@ -1371,8 +1371,9 @@ with the designs people open (agni issue 1972). By default it is half of `GOMEML
 container's cgroup memory limit when that is unset. With neither, nothing bounds it.
 `--design-cache-bytes <n>` sets it, and 0 turns it off. With a budget, the budget alone decides what
 is kept, and `--design-cache` stops counting (agni issue 2155). The sizes are estimates. A kept design or
-board counts five times its encoded size, and a model six times its design's and board's together,
-which is about what each held on two real boards. The fact base a query builds on a model adds three
+board counts five times its encoded size, which is about what each held on two real boards. A model
+counts six times its design and once its board. It reads the board the cache keeps rather than a
+copy, so the board counts once (agni issue 2195). The fact base a query builds on a model adds three
 times more. Past the budget the least recently used reads go
 first. A read that cannot fit is refused with `resource_exhausted` before it runs. Before a parse,
 the server counts the design's files on disk, with an archive's members at their expanded size.
@@ -1470,7 +1471,10 @@ go tool pprof -top http://localhost:6060/debug/pprof/heap
 
 The profiles ask nobody who they are, and a heap profile shows what the server holds, so an address
 off loopback is refused. `GOMEMLIMIT` makes Go collect sooner as the process nears it, but cannot
-free what is still referenced, and a profile shows what references it.
+free what is still referenced, and a profile shows what references it. With `GOMEMLIMIT` unset,
+`agni serve` sets the same limit to 90% of the container's cgroup memory limit, keeping at least
+64 MiB below it, and says so on stderr (agni issue 2195). Without it Go collects only when the heap
+doubles, and a server's peak ran three times its live heap.
 
 Read the heap with `?gc=1` once no request is running. An answer the server has just sent stays live
 for a short while, and on Jetson a check answer is about 10 MB. A reading taken right after a check

@@ -265,6 +265,12 @@ func serveCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			// The cache's share comes from the whole limit, so it is read before the collector's
+			// limit is set below it.
+			designBytes := designCacheBytes(designCacheBytesFlag)
+			if lim := setGCLimit(); lim > 0 {
+				fmt.Fprintf(cmd.ErrOrStderr(), "note: the Go collector aims to stay under %d MiB, below the container's memory limit\n", lim>>20)
+			}
 			return runViewer(cmd, viewerOpts{
 				localAccounts: localAccounts,
 				grants:        granted,
@@ -290,7 +296,7 @@ func serveCmd() *cobra.Command {
 				embedOrigins:   embedOrigins,
 				designCache:    designCache,
 				coldOpens:      coldOpens,
-				designBytes:    designCacheBytes(designCacheBytesFlag),
+				designBytes:    designBytes,
 				designFilesMax: designFilesMaxBytes,
 				brand:          b,
 				uploadMaxBytes: uploadMaxBytes,

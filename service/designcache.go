@@ -310,9 +310,10 @@ func (c *DesignCache) Kept(uris map[string]bool) KeptReads {
 	}
 	var design, board *formats.Touched
 	var unsized []any
-	// models counts the unsized models, and boardModels those built with the board, which the budget
-	// would size from the design and board reads (modelNeed).
-	var models, boardModels int64
+	// models counts the unsized models, boardModels those built with the board, and sharedModels
+	// those of them over the board the cache keeps. The budget would size each from the design and
+	// board reads (modelNeed).
+	var models, boardModels, sharedModels int64
 	c.mu.Lock()
 	for key, e := range c.entries {
 		layer, uri := keyParts(key)
@@ -327,13 +328,16 @@ func (c *DesignCache) Kept(uris map[string]bool) KeptReads {
 		if e.err != nil {
 			continue
 		}
-		switch _, isModel := e.val.(*builtModel); {
+		switch bm, isModel := e.val.(*builtModel); {
 		case e.bytes != 0:
 			k.Bytes += e.bytes
 		case isModel:
 			models++
 			if parts := strings.Split(key, "\x00"); len(parts) > 2 && parts[2] != "" {
 				boardModels++
+				if bm.sharedBoard {
+					sharedModels++
+				}
 			}
 		default:
 			unsized = append(unsized, e.val)
@@ -357,7 +361,10 @@ func (c *DesignCache) Kept(uris map[string]bool) KeptReads {
 		k.Bytes += models * modelHeapFactor * int64(proto.Size(k.Design))
 	}
 	if boardModels > 0 && k.Board != nil {
-		k.Bytes += boardModels * modelHeapFactor * int64(proto.Size(k.Board))
+		// A model that reads the board the cache keeps adds only its indexes (modelBoard).
+		own, _ := modelSize{board: int64(proto.Size(k.Board))}.heap()
+		shared, _ := modelSize{board: int64(proto.Size(k.Board)), shared: true}.heap()
+		k.Bytes += (boardModels-sharedModels)*own + sharedModels*shared
 	}
 	onBoard := board.Sizes()
 	for _, n := range onBoard {
@@ -392,7 +399,10 @@ func (c *DesignCache) HeldByKind() []KindHeld {
 	if c == nil {
 		return nil
 	}
-	type unsizedModel struct{ uri, board string }
+	type unsizedModel struct {
+		uri, board string
+		shared     bool
+	}
 	type unsizedEntry struct {
 		kind string
 		val  any
@@ -439,7 +449,7 @@ func (c *DesignCache) HeldByKind() []KindHeld {
 		case isModel:
 			// A model's key is model, design URI, board URI, identity, and "noboard" when it read none.
 			parts := strings.Split(key, "\x00")
-			m := unsizedModel{uri: uri}
+			m := unsizedModel{uri: uri, shared: bm.sharedBoard}
 			if len(parts) < 5 || parts[4] != "noboard" {
 				m.board = uri
 				if len(parts) > 2 && parts[2] != "" && parts[2] != (mounts.URI{}).String() {
@@ -456,7 +466,7 @@ func (c *DesignCache) HeldByKind() []KindHeld {
 		byKind[u.kind].Bytes += heapBytes(u.val)
 	}
 	for _, m := range models {
-		total, boardCopy := modelSize{design: designs[m.uri], board: boards[m.board]}.heap()
+		total, boardCopy := modelSize{design: designs[m.uri], board: boards[m.board], shared: m.shared}.heap()
 		byKind["model"].Bytes += total - boardCopy
 		copies = append(copies, boardCopy)
 	}
@@ -945,12 +955,21 @@ const (
 )
 
 // modelSize is the proto sizes of the design and board a model is built from. A model built with no
-// board has a board of 0.
-type modelSize struct{ design, board int64 }
+// board has a board of 0. shared says the model reads the board the cache keeps, rather than a copy
+// of its own (agni issue 2195).
+type modelSize struct {
+	design, board int64
+	shared        bool
+}
 
 // heap estimates what a model holds, and the part of that which is the model's own copy of the board.
+// A model over a shared board holds only its indexes over it.
 func (s modelSize) heap() (total, boardCopy int64) {
-	return modelHeapFactor * (s.design + s.board), protoHeapFactor * s.board
+	total, boardCopy = modelHeapFactor*(s.design+s.board), protoHeapFactor*s.board
+	if s.shared {
+		total, boardCopy = total-boardCopy, 0
+	}
+	return total, boardCopy
 }
 
 // heapBytes estimates what v holds in memory. A model records its own estimate when it is built.
@@ -1277,11 +1296,11 @@ func modelNeed(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI
 	}
 	size.design = int64(proto.Size(d))
 	if board == ReadBoard {
-		bg, err := loader.Board(ctx, boardReadURI(uri, boardURI))
+		bg, shared, err := modelBoard(ctx, loader, boardReadURI(uri, boardURI))
 		if err != nil {
 			return size, ClassifyLoadErr(err)
 		}
-		size.board = int64(proto.Size(bg))
+		size.board, size.shared = int64(proto.Size(bg)), shared
 	}
 	return size, nil
 }
@@ -1308,6 +1327,9 @@ type builtModel struct {
 	bytes int64
 	// boardCopy is the part of bytes that is the model's own copy of the board, for HeldByKind.
 	boardCopy int64
+	// sharedBoard says the model reads the board the cache keeps, with no copy of its own
+	// (modelBoard), so HeldByKind can size a model the budget did not.
+	sharedBoard bool
 	// source is the proto size of the design and board the model was built from. A fact base built
 	// on the model later is sized from it.
 	source int64
@@ -1395,11 +1417,11 @@ func buildModelEntry(ctx context.Context, loader ModelLoader, uri, boardURI moun
 			return nil, err
 		}
 		defer release()
-		m, err := BuildModelTier(ctx, loader, uri, boardURI, specs, board, opts...)
+		m, shared, err := buildModelTier(ctx, loader, uri, boardURI, specs, board, opts...)
 		if err != nil {
 			return nil, err
 		}
-		return &builtModel{model: m, bases: map[*facts.Registry]*query.Base{}, kept: true, bytes: need, boardCopy: boardCopy, source: size.design + size.board}, nil
+		return &builtModel{model: m, bases: map[*facts.Registry]*query.Base{}, kept: true, bytes: need, boardCopy: boardCopy, sharedBoard: shared, source: size.design + size.board}, nil
 	})
 	if err != nil {
 		return nil, err

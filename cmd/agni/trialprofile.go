@@ -187,7 +187,7 @@ func countInputs(files []*webapi.DesignFile, boardURI string) feedback.Inputs {
 func heldByKind(c *service.DesignCache) []feedback.HeldKind {
 	var out []feedback.HeldKind
 	for _, h := range c.HeldByKind() {
-		out = append(out, feedback.HeldKind{Kind: h.Kind, Entries: h.Entries, Bytes: h.Bytes})
+		out = append(out, feedback.HeldKind{Kind: feedback.CacheKindOf(h.Kind), Entries: h.Entries, Bytes: h.Bytes})
 	}
 	return out
 }
@@ -249,31 +249,22 @@ func sheetParts(sh *geom.PackedSheet) int {
 	return len(seen)
 }
 
-// layerSizes gives each board row with a chunk of its own a label from its kind and side, and its
-// chunk's stats. A row's name is what its designer typed, so the label never carries it. Copper is
-// numbered in stack order from the front. Another kind takes its side, and a number when two rows
-// would read alike.
+// layerSizes gives each board row with a chunk of its own its chunk's stats, under a label from its
+// kind and place (feedback.BoardLayerLabels), since a row's own name is its designer's. What no row
+// hides is the "other" chunk.
 func layerSizes(rows []*geom.BoardLayerRow, stats map[string]*geom.PayloadStats) []feedback.LayerSize {
+	var kinds, sides []string
+	for _, r := range rows {
+		kinds, sides = append(kinds, r.GetKind()), append(sides, r.GetSide())
+	}
+	labels := feedback.BoardLayerLabels(kinds, sides)
 	var out []feedback.LayerSize
-	seen := map[string]int{}
-	add := func(label string, st *geom.PayloadStats) {
-		seen[label]++
-		if n := seen[label]; n > 1 {
-			label = fmt.Sprintf("%s %d", label, n)
-		}
+	add := func(label feedback.LayerLabel, st *geom.PayloadStats) {
 		out = append(out, feedback.LayerSize{Layer: label, Bytes: st.GetBytes(), Vertices: st.GetVertices(), Primitives: st.GetPrimitives(), Labels: st.GetLabels()})
 	}
-	copper := 0
-	for _, r := range rows {
-		label := r.GetKind()
-		if label == "copper" {
-			copper++
-			label = fmt.Sprintf("copper %d", copper)
-		} else if r.GetSide() != "" {
-			label += " " + r.GetSide()
-		}
+	for i, r := range rows {
 		if st, ok := stats[r.GetName()]; ok {
-			add(label, st)
+			add(labels[i], st)
 		}
 	}
 	if st, ok := stats["(other)"]; ok {

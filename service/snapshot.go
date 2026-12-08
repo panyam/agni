@@ -678,7 +678,8 @@ func (s *SnapshotService) load(ctx context.Context, name string, def *webapi.Sna
 		if p, ok := ld.(interface{ BoardPersisted(mounts.URI) bool }); ok {
 			out.Tiers.BoardPersisted = p.BoardPersisted(boardReadURI(nu, bu))
 		}
-		if bg, err := ml.Board(rctx, boardReadURI(nu, bu)); err == nil && bg != nil {
+		// The comparison only reads the board, so it takes the one the cache keeps (agni issue 2195).
+		if bg, _, err := modelBoard(rctx, ml, boardReadURI(nu, bu)); err == nil && bg != nil {
 			out.Consistency = consistency(b.model.Components(), bg)
 		}
 	}
