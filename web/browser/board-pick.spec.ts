@@ -5,6 +5,8 @@
 // The board is readers/kicad/testdata/board.kicad_pcb, the one served board with both a via and a
 // part on the back.
 
+// The pages open with every layer (?layers=all), as boards opened before agni issue 2185, since these
+// tests pick and hide layers on both sides.
 import { beforeAll, afterAll, describe, expect, it, inject } from "vitest";
 import type { Browser, Page } from "playwright-core";
 import { launch, withPage } from "./browser.js";
@@ -23,7 +25,7 @@ afterAll(async () => {
 
 // A board opened on its own opens on the board, its only sheet (agni issue 1466).
 async function openBoard(page: Page): Promise<void> {
-  await page.goto(`${base()}/mounts/kicad/board.kicad_pcb/view?mode=svg`, { waitUntil: "networkidle" });
+  await page.goto(`${base()}/mounts/kicad/board.kicad_pcb/view?mode=svg&layers=all`, { waitUntil: "networkidle" });
   await page.waitForSelector("#svg-view .picks-front", { timeout: 30_000 });
 }
 
@@ -120,7 +122,7 @@ describe("picking the board", () => {
   // (agni issue 1325), so a reader can open the schematic from the copper.
   it("lists the schematic sheet and the board for a part picked on the board", async () => {
     await withPage(browser, async (page) => {
-      await page.goto(`${base()}/mounts/tut/boards/gateway/view?mode=svg`, { waitUntil: "networkidle" });
+      await page.goto(`${base()}/mounts/tut/boards/gateway/view?mode=svg&layers=all`, { waitUntil: "networkidle" });
       // Exactly "Board", since gateway's schematic sheet is called "Sample Board".
       await showPanel(page, "overview");
       await page.locator(".sheet-tile", { hasText: /^\s*Board\s*$/ }).first().click();
@@ -172,7 +174,7 @@ describe("hiding a board layer", () => {
         await page.locator(".sheet-tile-name", { hasText: /^Board$/ }).click();
         await page.waitForSelector('#svg-view [data-layer="In1.Cu"]', { state: "attached", timeout: 30_000 });
       };
-      await page.goto(`${base()}/mounts/kicad/board_inner.kicad_pcb/view?mode=svg`, { waitUntil: "networkidle" });
+      await page.goto(`${base()}/mounts/kicad/board_inner.kicad_pcb/view?mode=svg&layers=all`, { waitUntil: "networkidle" });
       await open();
       const net = await page.$eval(track, (el) => el.parentElement!.getAttribute("data-net")!);
       const at = await clearPoint(page, track, "net");
@@ -221,7 +223,7 @@ describe("hiding a board layer", () => {
     await withPage(browser, async (page) => {
       const inner = (scope: string) => `${scope} .copper-inner[data-layer="In1.Cu"] g[data-kind="net"] > line`;
       const drawn = (sel: string) => page.$eval(sel, (el) => el.getClientRects().length > 0);
-      await page.goto(`${base()}/mounts/kicad/board_inner.kicad_pcb/view?mode=svg`, { waitUntil: "networkidle" });
+      await page.goto(`${base()}/mounts/kicad/board_inner.kicad_pcb/view?mode=svg&layers=all`, { waitUntil: "networkidle" });
       await showPanel(page, "overview");
       await page.locator(".sheet-tile-name", { hasText: /^Board$/ }).click();
       await page.waitForSelector(inner("#svg-view"), { state: "attached", timeout: 30_000 });

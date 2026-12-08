@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { EVERY_LAYER_KEY, EveryLayerSetting, defaultHidden, everyLayerForced, layerHiding, openHidden, layersKey, parseHidden, presetHidden, soloHidden, storageLayers, toggled } from "./boardlayers.js";
+import { EVERY_LAYER_KEY, EveryLayerSetting, defaultHidden, everyLayerForced, layerHiding, openHidden, sideRows, layersKey, parseHidden, presetHidden, soloHidden, storageLayers, toggled } from "./boardlayers.js";
 import type { BoardLayerRow } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 
 const rows = [
@@ -110,6 +110,11 @@ describe("openHidden", () => {
 
   it("shows the back's from below", () => {
     expect(shown(openHidden(board, "back"))).toEqual(["B.Cu", "B.SilkS", "Edge", "Through", "Zones"]);
+  });
+
+  it("names a side's copper and silkscreen as the rows a selection on that side shows", () => {
+    expect(sideRows(board, "back")).toEqual(["B.Cu", "B.SilkS"]);
+    expect(sideRows(board, "front")).toEqual(["F.Cu", "F.SilkS"]);
   });
 
   it("opens as defaultHidden with every layer", () => {

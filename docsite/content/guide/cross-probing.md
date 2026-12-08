@@ -19,7 +19,8 @@ its own button to the rail.
 A board opens showing the side in view: its outer copper and silkscreen, the edge, the drills, the
 pours and the zones. The inner copper, the other side, and the side's mask, paste and courtyard
 start hidden, and each comes over the network only when you show it. Turn a board view over and it
-shows the other side. **Layers** turns on any row. Its **Open boards with every layer** checkbox
+shows the other side too. A part you select on a hidden side shows with that side's copper and
+silkscreen, on the canvas and in each board view. **Layers** turns on any row. Its **Open boards with every layer** checkbox
 opens every board with all its layers from the next open. Adding `?layers=all` to the page's address
 does the same for that page.
 

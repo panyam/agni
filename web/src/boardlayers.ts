@@ -54,6 +54,13 @@ export function openHidden(rows: BoardLayerRow[], side: BoardSide, everyLayer = 
   return hidden;
 }
 
+// sideRows names a side's outer copper and silkscreen, the rows openHidden shows for that side. A
+// selection on a side shows them, so a part on the hidden side draws with its footprint (agni issue
+// 2185).
+export function sideRows(rows: BoardLayerRow[], side: BoardSide): string[] {
+  return rows.filter((r) => r.side === side && (r.kind === "copper" || r.kind === "silk")).map((r) => r.name);
+}
+
 // EVERY_LAYER_KEY keeps a reader's choice to open boards with every layer, in this browser.
 export const EVERY_LAYER_KEY = "agni.boardLayers.openEvery";
 

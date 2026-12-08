@@ -1647,6 +1647,31 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
       expect(layerCalls(h).map((c) => c.layers)).toEqual([["(other)", "F.Cu", "B.Cu", "Edge"], ["In1.Cu"]]);
     });
 
+    it("shows a selection's side on the canvas, fetches it, and keeps no choice for the design", async () => {
+      const h = sideHarness();
+      const save = vi.fn();
+      h.presenter.layerStore = { load: vi.fn(() => null), save };
+      await h.presenter.openFile("m", "x.kicad_pcb");
+      await h.presenter.setMode("webgl");
+      await h.presenter.showSheet("board");
+      await vi.waitFor(() => expect(layerCalls(h)).toHaveLength(2));
+      h.presenter.showSelectionSide("back", ["In1.Cu"]);
+      expect(h.render.setBoardLayers).toHaveBeenLastCalledWith([...rows, inner], new Set(["F.Fab"]));
+      await vi.waitFor(() => expect(layerCalls(h)).toHaveLength(3));
+      expect(layerCalls(h)[2]).toEqual({ geometryKey: "g1", layers: ["B.Cu", "In1.Cu"], stackData: false });
+      expect(save).not.toHaveBeenCalled();
+    });
+
+    it("fetches nothing ahead with warmAhead off, as on the browser engine", async () => {
+      const h = sideHarness();
+      h.presenter.warmAhead = false;
+      await h.presenter.openFile("m", "x.kicad_pcb");
+      await h.presenter.setMode("webgl");
+      await h.presenter.showSheet("board");
+      await new Promise((r) => setTimeout(r, 250));
+      expect(layerCalls(h)).toHaveLength(1);
+    });
+
     it("gives a sheet view only the layers it shows", async () => {
       const h = sideHarness();
       await h.presenter.openFile("m", "x.kicad_pcb");

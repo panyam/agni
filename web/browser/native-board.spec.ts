@@ -2,6 +2,9 @@
 // board, and click a pad to pick that pad (agni issue 1383). The boards come from the samples corpus
 // (`make samples-oracle`), so a board that is missing fails the spec rather than skipping it.
 
+// The pages open with every layer (?layers=all), as boards opened before agni issue 2185, since a pad
+// the spec picks, such as MH3's, can sit on a layer the side-in-view open hides.
+
 import { afterAll, beforeAll, describe, expect, it, inject } from "vitest";
 import type { Browser, Page } from "playwright-core";
 import { launch, withPage } from "./browser.js";
@@ -23,7 +26,7 @@ const boards = [
 ];
 
 async function openBoard(page: Page, design: string): Promise<void> {
-  await page.goto(`${base()}/mounts/${design}/view?mode=svg`, { waitUntil: "networkidle" });
+  await page.goto(`${base()}/mounts/${design}/view?mode=svg&layers=all`, { waitUntil: "networkidle" });
   // A board-only design opens on its board, its only sheet (agni issue 1466).
   await page.waitForSelector("#svg-view .copper-front [data-kind=\"pin\"][data-net]", { timeout: 60_000 });
 }

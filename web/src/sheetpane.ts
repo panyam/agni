@@ -15,7 +15,7 @@ import type { HighlightSpec } from "./highlights.js";
 import { chooseSheet, LINKS, type Link } from "./sheetfollow.js";
 import { UPRIGHT, flip, flipped, fromBelow, rotateBy, type Orientation } from "./orient.js";
 import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
-import { openHidden, presetHidden, soloHidden, toggled, type EveryLayerSetting } from "./boardlayers.js";
+import { openHidden, presetHidden, sideRows, soloHidden, toggled, type EveryLayerSetting } from "./boardlayers.js";
 import { everyChunk, shownChunks } from "./boardchunks.js";
 import { boardLayerListIsland } from "./boardlayerlist.js";
 import type { BoardFollow } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
@@ -893,6 +893,9 @@ export class SheetPane {
     if (!this.followSide || this.sheet !== BOARD_SHEET) return;
     const side = follow.side;
     const show = new Set(follow.layers);
+    // A part on a side shows with that side's copper and silkscreen, which a board opened on the other
+    // side hides (agni issue 2185).
+    if (side === "front" || side === "back") for (const name of sideRows(this.layerRows, side)) show.add(name);
     if ((side === "front" || side === "back") && (side === "back") !== this.seenFromBelow()) this.setTurn({ ...this.turn, orientation: flip(this.turn.orientation, "h") });
     if ([...show].some((name) => this.hiddenLayers.has(name))) {
       this.setHiddenLayers(new Set([...this.hiddenLayers].filter((name) => !show.has(name))));
@@ -1057,10 +1060,14 @@ export class SheetPane {
     this.turn = turn;
     if (this.sheet) this.deps.turns?.save(this.sheet, turn);
     this.applyTurn();
-    // A view showing the side in view by default shows the other side once it turns over.
+    // A view showing the side in view by default shows the other side once it turns over. Turning only
+    // turns rows on, so a part a selection showed on the far side stays drawn.
     if (!this.layersChosen && this.seenFromBelow() !== below) {
-      this.hiddenLayers = new Set(this.hiddenFor(this.sheet, this.layerRows, this.turn));
-      this.applyLayers();
+      const show = new Set(sideRows(this.layerRows, this.seenFromBelow() ? "back" : "front"));
+      if ([...show].some((name) => this.hiddenLayers.has(name))) {
+        this.hiddenLayers = new Set([...this.hiddenLayers].filter((name) => !show.has(name)));
+        this.applyLayers();
+      }
     }
   }
 

@@ -848,7 +848,7 @@ describe("a board view opening the side in view", () => {
   ] as unknown as BoardLayerRow[];
   const STACK = { rows: [], totalMm: 0, bodies: [], drills: [], outlineTris: [], unitsPerMm: 1e6 } as unknown as BoardStackView;
 
-  function sidePane() {
+  function sidePane(follow?: { side: string; layers: string[] }) {
     const hiddenAsked: string[][] = [];
     const more: string[][] = [];
     const { gl, calls } = fakeGl();
@@ -868,7 +868,7 @@ describe("a board view opening the side in view", () => {
         return { packed: { sheetId: "board" } as never, chunks: chunksFor(hidden) };
       },
       overlay: async () => "",
-      drawnOn: async () => ({ sheets: ["board"] }),
+      drawnOn: async () => ({ sheets: ["board"], follow: follow ? create(BoardFollowSchema, follow) : undefined }),
       specs: () => [],
       onPick: vi.fn(),
       onPickEmpty: vi.fn(),
@@ -902,13 +902,25 @@ describe("a board view opening the side in view", () => {
     expect(more).toEqual([["B.Cu"]]);
   });
 
-  it("shows the back once it turns over, and fetches it", async () => {
+  it("shows the back once it turns over, and fetches it, hiding nothing", async () => {
     const { p, more } = sidePane();
     await p.open("board");
     p.setTurn({ orientation: flip(p.turnOf().orientation, "h") });
     await settle();
-    expect(shownRows(p)).toEqual(["B.Cu", "Edge"]);
-    expect(more).toEqual([["F.Cu", "In1.Cu"]]);
+    expect(shownRows(p)).toEqual(["F.Cu", "B.Cu", "Edge"]);
+    expect(more).toEqual([["In1.Cu"]]);
+  });
+
+  it("shows a selected part's side, even where the reader chose the front", async () => {
+    // A part whose follow names no copper layer, after the Front preset, which turning over keeps.
+    const { p, more } = sidePane({ side: "back", layers: [] });
+    await p.open("board");
+    p.element.querySelector<HTMLButtonElement>('.board-layer-preset[title^="show the front side"]')!.click();
+    await p.follow({ kind: "component", ref: "C1" });
+    await settle();
+    expect(p.element.dataset.side).toBe("back");
+    expect(shownRows(p)).toEqual(["F.Cu", "B.Cu", "Edge"]);
+    expect(more[more.length - 1]).toEqual(["In1.Cu"]);
   });
 
   it("keeps the reader's choice to open boards with every layer from the layer list", async () => {

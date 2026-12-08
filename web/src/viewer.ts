@@ -21,7 +21,7 @@ import type { PackedSheet } from "@panyam/agni-client/gen/agni/v1/geom/geom_pack
 import type { SheetsView } from "./sheets.js";
 import type { ControlsView } from "./controls.js";
 import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
-import { type EveryLayerSetting, type LayerPreset, type LayerStore, openHidden, presetHidden, soloHidden, toggled } from "./boardlayers.js";
+import { type BoardSide, type EveryLayerSetting, type LayerPreset, type LayerStore, openHidden, presetHidden, sideRows, soloHidden, toggled } from "./boardlayers.js";
 import { OTHER_CHUNK, boardOrigin, everyChunk, mergeBoardChunks, shownChunks, type Origin } from "./boardchunks.js";
 import { joinStack } from "./boardstack.js";
 import { featureSet, type FeatureSet } from "./measurefeatures.js";
@@ -834,6 +834,9 @@ export class ViewerPresenter {
   // openedBySide says the board opened with the side in view because the reader had chosen no layers,
   // so the other side's outer copper is fetched once the first frame is up.
   private openedBySide = false;
+  // warmAhead fetches the back's outer copper after a side-in-view open. The composition root turns it
+  // off on the browser engine, which has no HTTP cache for the answer to fill.
+  warmAhead = true;
 
   // pushControls reflects the current renderer/native/layout state to the control bar.
   private pushControls(): void {
@@ -856,6 +859,20 @@ export class ViewerPresenter {
 
   presetBoardLayers(preset: LayerPreset): void {
     this.setHiddenLayers(presetHidden(this.boardRows, preset));
+  }
+
+  // showSelectionSide shows a selection's side on the canvas's board: that side's copper and
+  // silkscreen, and the copper layers it uses (agni issue 2185). The canvas has no turn, so a part on
+  // a side the open hid would draw nothing. It only turns rows on, and keeps no choice for the design.
+  showSelectionSide(side: string, layers: readonly string[]): void {
+    if (this.currentSheet !== "board") return;
+    const show = new Set(layers);
+    if (side === "front" || side === "back") for (const name of sideRows(this.boardRows, side as BoardSide)) show.add(name);
+    if (![...show].some((name) => this.hiddenLayers.has(name))) return;
+    this.hiddenLayers = new Set([...this.hiddenLayers].filter((name) => !show.has(name)));
+    this.render.setBoardLayers(this.boardRows, this.hiddenLayers);
+    this.pushOverview();
+    void this.fetchShownLayers();
   }
 
   private setHiddenLayers(hidden: Set<string>): void {
@@ -2617,7 +2634,7 @@ export class ViewerPresenter {
       if (innerLater) void this.fetchShownLayers();
       // A board opened with the side in view fetches the other side's outer copper when the page is
       // idle, so a flip or the Back preset draws without a wait (agni issue 2185).
-      if (packedBoard && this.openedBySide) whenIdle(() => void this.warmOtherSide());
+      if (packedBoard && this.openedBySide && this.warmAhead) whenIdle(() => void this.warmOtherSide());
     } else {
       // A schematic draws every layer row, so no rule meant for the board reaches it.
       this.render.setBoardLayers([], new Set());

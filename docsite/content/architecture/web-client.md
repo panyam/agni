@@ -238,7 +238,11 @@ panel from the ones above.
   kept turn shows, and turning over shows the other side while the reader has chosen no layers. The
   canvas and every view fetch only the shown rows' chunks. A view tracks the chunks its drawing
   holds, asks `boardForView` for more when it shows a row, and asks for every chunk before the stack
-  view. After the first frame the canvas warms the back's outer copper and keeps nothing, so a flip
+  view. Turning a view over only turns the other side's rows on. A selection shows its side's
+  copper and silkscreen (`sideRows`): a board view through Follow side, and the canvas through
+  `showSelectionSide`, which reads the side off the drawing where it can and asks `LocateSubjects`
+  only where it cannot, since on the browser engine a located board reads the whole board file.
+  After the first frame the canvas warms the back's outer copper and keeps nothing, so a flip
   reads it from the browser's cache. It warms nothing else, since each layer costs the server a
   packing. `EveryLayerSetting` restores the old open, from the layer list's checkbox, `?layers=all`
   or `agni serve --board-layers all`.

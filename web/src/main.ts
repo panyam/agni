@@ -880,6 +880,8 @@ class AppRoot extends BaseComponent {
         // Every sheet view hears the selection (agni issue 1326). The view it was picked in lights it
         // where it is, and the others follow it as their link says.
         void sheetViews.follow(focus.level === "entity" ? focus.sel : null, from);
+        // A part on the side the canvas's board hides shows with that side (agni issue 2185).
+        if (sel && presenter.currentSheetId() === "board") void showSideOnCanvas(sel);
       },
     });
     const locateSelection = (sel: Selection) =>
@@ -900,6 +902,27 @@ class AppRoot extends BaseComponent {
       const sheets = got?.sheetIds ?? [];
       if (!board || !got || !sheets.includes("board")) return { sheets };
       return { sheets, follow: resp.boardFollow };
+    };
+    // showSideOnCanvas finds the side of a selection the canvas's board hides and shows it (agni issue
+    // 2185). A part's side comes off the drawing where it can: an SVG board draws every layer and
+    // hides rows with CSS, its pick areas sitting under .picks-front or .picks-back, and a WebGL board
+    // holds the keys of the chunks it fetched. The engine is asked only where neither says, since on
+    // the browser engine a located board reads the whole board file.
+    const showSideOnCanvas = async (sel: Selection) => {
+      const ref = sel.kind === "component" || sel.kind === "pin" ? sel.ref : undefined;
+      if (surface.drawnBy === "svg" && ref) {
+        const sel1 = (side: string) => svgEl.querySelector(`.picks-${side} [data-ref="${CSS.escape(ref)}"]`);
+        const side = sel1("front") ? "front" : sel1("back") ? "back" : "";
+        if (side) return presenter.showSelectionSide(side, []);
+      }
+      const drawn = surface.drawnBy === "webgl" ? surface.drawn() : null;
+      if (drawn && (ref ? drawn.refs.includes(ref) : sel.net !== undefined && drawn.nets.includes(sel.net))) return;
+      try {
+        const got = await drawnOnFor(sel, true);
+        if (selected === sel && got.follow) presenter.showSelectionSide(got.follow.side, got.follow.layers);
+      } catch (e) {
+        console.warn("agni: could not find the selection's side", e);
+      }
     };
     // followOnCanvas moves the canvas to a pick made in a sheet view, by the rule a view follows, and
     // centres on it. A pick on the canvas itself does not move the canvas.
@@ -1392,6 +1415,7 @@ class AppRoot extends BaseComponent {
     // A design's hidden board layers are kept in this browser (agni 1351), as a board view's turn is.
     presenter.layerStore = storageLayers(() => window.localStorage);
     presenter.everyLayer = everyLayer;
+    presenter.warmAhead = pageEngine() !== "wasm";
     this.presenter = presenter;
 
     // WS9-044 added the highlight-style dropdown. Apply any saved style at boot, then update the

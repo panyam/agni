@@ -124,11 +124,16 @@ afterAll(async () => {
 // sheetParam is a sheet's id in a view URL. The board's is "board", and a schematic sheet's its path.
 const sheetParam = (name: string): string => (name === "Board" ? "board" : `/${name}`);
 
+// EVERY_LAYER opens boards with every layer, as before agni issue 2185. The walk compares what SVG and
+// WebGL draw. An SVG board holds every layer and hides rows with CSS, while a WebGL board holds only
+// the chunks it fetched, so with one side open the two would differ by design (agni issue 2196).
+const EVERY_LAYER = "&layers=all";
+
 // open loads a design in one mode on one sheet and waits for it to be drawn.
 // view names the drawing to wait for. A comparison covers the canvas, and a WebGL view with no size
 // draws nothing (agni issue 1479), so a compare step waits for its old side instead.
 async function open(page: Page, walk: Walk, mode: Mode, sheet: string, extra = "", view = "canvas"): Promise<void> {
-  const q = `mode=${mode}&sheet=${encodeURIComponent(sheetParam(sheet))}${extra}`;
+  const q = `mode=${mode}&sheet=${encodeURIComponent(sheetParam(sheet))}${EVERY_LAYER}${extra}`;
   await page.goto(`${base()}/mounts/${walk.mount}/${walk.path}/view?${q}`, { waitUntil: "networkidle", timeout: 180_000 });
   await drawnSince(page, mode, 0, view);
   await idle(page);
@@ -574,7 +579,7 @@ async function readLit(page: Page, mode: Mode): Promise<string[]> {
 async function compareLit(page: Page, walk: Walk, extra: string): Promise<string> {
   const got: { sheet: string; lit: string[] }[] = [];
   for (const mode of MODES) {
-    await page.goto(`${base()}/mounts/${walk.mount}/${walk.path}/view?mode=${mode}${extra}`, { waitUntil: "networkidle", timeout: 180_000 });
+    await page.goto(`${base()}/mounts/${walk.mount}/${walk.path}/view?mode=${mode}${EVERY_LAYER}${extra}`, { waitUntil: "networkidle", timeout: 180_000 });
     await drawnSince(page, mode, 0);
     const lit = await litSubjects(page, mode);
     const sheet = ((await page.locator(".sheet-tile.active .sheet-tile-name").textContent().catch(() => "")) ?? "").trim();
