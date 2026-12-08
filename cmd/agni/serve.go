@@ -449,6 +449,9 @@ type viewerOpts struct {
 	// apiOnly serves the API alone and looks for no viewer assets, for `trial --profile`, whose
 	// server only its own requests reach (agni issue 2123).
 	apiOnly bool
+	// onCache, when non-nil, is handed the server's design cache once it is built, so `trial
+	// --profile` can report what the cache holds (agni issue 2198).
+	onCache func(*service.DesignCache)
 
 	// datasheetsURL is where the datasheets workbench is served, for the landing page's links.
 	datasheetsURL string
@@ -759,6 +762,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		guard = service.NewAccessGuard(table, uploadsMount)
 	}
 	cache := service.NewDesignCache(o.designCache).WithBudget(o.designBytes).WithColdOpens(o.coldOpens)
+	if o.onCache != nil {
+		o.onCache(cache)
+	}
 	// One key numbers a design for --diagnostics and for the routing key every answer about it
 	// carries, so a router in front of replicas sends its requests to one (agni issue 1827).
 	keys := o.diagnostics.designKeys()

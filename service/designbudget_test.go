@@ -12,6 +12,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/panyam/agni/core/facts"
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/readers/formats"
 )
@@ -253,6 +254,53 @@ func TestTheByteBudgetGovernsAndTheCountOnlyWithoutOne(t *testing.T) {
 		tc.cache.mu.Unlock()
 		if n != tc.want || !last {
 			t.Errorf("%s: the cache keeps %d of 30 reads (the newest kept: %v), want %d", tc.name, n, last, tc.want)
+		}
+	}
+}
+
+// HeldByKind gives a line per kind of entry, and a line of its own for a model's copy of its board
+// (agni issue 2198). With a budget its lines add up to Held. With none it sizes them as the budget
+// would.
+func TestHeldByKindSplitsOutTheModelsBoardCopy(t *testing.T) {
+	const uri = "mount://m/a"
+	board := &geom.BoardGeometry{DesignRef: strings.Repeat("b", 30<<10)}
+	design := sizedDesign(10 << 10)
+	size := modelSize{design: int64(proto.Size(design)), board: int64(proto.Size(board))}
+	total, boardCopy := size.heap()
+	for _, budget := range []int64{0, 10 << 20} {
+		c := NewDesignCache(100).WithBudget(budget)
+		ctx := context.Background()
+		model := &builtModel{}
+		if budget > 0 {
+			model.bytes, model.boardCopy = total, boardCopy
+		}
+		for key, v := range map[string]any{
+			"design\x00" + uri + "\x00-":                    design,
+			"board\x00" + uri + "\x00-":                     board,
+			"model\x00" + uri + "\x00mount://\x00-":         model,
+			"geometry\x00" + uri + "\x00faithful\x00x\x00-": sizedDesign(100),
+		} {
+			if _, err := c.get(ctx, key, readThrough(v)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		got := map[string]KindHeld{}
+		var sum int64
+		for _, h := range c.HeldByKind() {
+			got[h.Kind] = h
+			sum += h.Bytes
+		}
+		if len(got) != 5 {
+			t.Errorf("budget %d: HeldByKind = %+v, want design, board, model, the model's board copy and geometry", budget, got)
+		}
+		if h := got[modelBoardCopy]; h.Entries != 1 || h.Bytes != boardCopy {
+			t.Errorf("budget %d: the model's board copy = %+v, want %d bytes", budget, h, boardCopy)
+		}
+		if h := got["model"]; h.Entries != 1 || h.Bytes != total-boardCopy {
+			t.Errorf("budget %d: the model = %+v, want %d bytes", budget, h, total-boardCopy)
+		}
+		if held, _ := c.Held(); budget > 0 && held != sum {
+			t.Errorf("budget %d: the lines add up to %d, Held says %d", budget, sum, held)
 		}
 	}
 }

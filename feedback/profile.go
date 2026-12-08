@@ -31,6 +31,51 @@ type Profile struct {
 	SeedsOff bool          `json:"seeds_off,omitempty"`
 	Steps    []ProfileStep `json:"steps"`
 	Viewers  []ViewerRun   `json:"viewers"`
+	// Held is what the server's design cache held once one viewer had walked every step, a line per
+	// kind of entry (agni issue 2198).
+	Held []HeldKind `json:"held,omitempty"`
+	// BoardSize is the board's size as a file, as a proto and in the heap, or nil for a design with
+	// no board.
+	BoardSize *BoardSize `json:"board_size,omitempty"`
+	// Layers are the board's packed layer chunks, and Sheets the schematic's drawn sheets.
+	Layers []LayerSize `json:"layers,omitempty"`
+	Sheets []SheetSize `json:"sheets,omitempty"`
+}
+
+// HeldKind is the cache's entries of one kind, such as "board" or "model". The engine names the kind.
+type HeldKind struct {
+	Kind    string `json:"kind"`
+	Entries int    `json:"entries"`
+	// Bytes is the entries' heap by the cache's estimate, not a measurement.
+	Bytes int64 `json:"bytes"`
+}
+
+// BoardSize is the board three ways. Heap over Proto is how much a parsed board inflates in memory.
+type BoardSize struct {
+	File  int64 `json:"file_bytes"`
+	Proto int64 `json:"proto_bytes"`
+	// Heap is the live heap after the board is read less the live heap before, each after a
+	// collection.
+	Heap int64 `json:"heap_bytes"`
+}
+
+// LayerSize is one packed layer chunk of the board. Layer is the row's kind with its place among
+// rows of that kind, such as "copper 1" or "silk front", since a layer's own name is whatever its
+// designer typed.
+type LayerSize struct {
+	Layer      string `json:"layer"`
+	Bytes      int64  `json:"bytes"`
+	Vertices   int64  `json:"vertices"`
+	Primitives int64  `json:"primitives"`
+	Labels     int64  `json:"labels"`
+}
+
+// SheetSize is one drawn schematic sheet, by its place in the design from 1, since a sheet's own
+// name is the designer's.
+type SheetSize struct {
+	Sheet int   `json:"sheet"`
+	Bytes int64 `json:"bytes"`
+	Parts int   `json:"parts"`
 }
 
 // Inputs are the files the design's analysis reads, as the server lists them for a browser. The
@@ -141,6 +186,27 @@ func (p *Profile) markdown(b *strings.Builder) {
 	if p.MaxRSS > 0 {
 		fmt.Fprintf(b, "\nThe OS counted at most %s resident across the whole profile.\n", mib(p.MaxRSS))
 	}
+	if len(p.Held) > 0 {
+		b.WriteString("\nAfter one viewer, the design cache held these, by its own estimate.\n\n| kind | entries | held (estimate) |\n|---|---|---|\n")
+		for _, h := range p.Held {
+			fmt.Fprintf(b, "| %s | %d | %s |\n", h.Kind, h.Entries, size(h.Bytes))
+		}
+	}
+	if bs := p.BoardSize; bs != nil {
+		fmt.Fprintf(b, "\nThe board is %s as files, %s as a proto, and %s in the heap once parsed.\n", mib(bs.File), mib(bs.Proto), mib(bs.Heap))
+	}
+	if len(p.Layers) > 0 {
+		b.WriteString("\n| board layer | packed | vertices | primitives | labels |\n|---|---|---|---|---|\n")
+		for _, l := range p.Layers {
+			fmt.Fprintf(b, "| %s | %s | %d | %d | %d |\n", l.Layer, size(l.Bytes), l.Vertices, l.Primitives, l.Labels)
+		}
+	}
+	if len(p.Sheets) > 0 {
+		b.WriteString("\n| sheet | drawing | parts |\n|---|---|---|\n")
+		for _, s := range p.Sheets {
+			fmt.Fprintf(b, "| %d | %s | %d |\n", s.Sheet, size(s.Bytes), s.Parts)
+		}
+	}
 	if len(p.Viewers) > 0 {
 		b.WriteString("\n| viewers at once | design | failed | time | live | peak | built | restored |\n|---|---|---|---|---|---|---|---|\n")
 		for _, v := range p.Viewers {
@@ -155,6 +221,15 @@ func files(n int) string {
 		return "1 file"
 	}
 	return fmt.Sprintf("%d files", n)
+}
+
+// size is n bytes in mebibytes, or in kibibytes below one mebibyte, so a small layer does not read
+// as nothing.
+func size(n int64) string {
+	if n < 1<<20 {
+		return fmt.Sprintf("%.1f KiB", float64(n)/(1<<10))
+	}
+	return mib(n)
 }
 
 // mib is n bytes in mebibytes, to one decimal.

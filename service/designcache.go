@@ -373,6 +373,114 @@ func (c *DesignCache) Kept(uris map[string]bool) KeptReads {
 	return k
 }
 
+// KindHeld is what a DesignCache holds of one kind of entry, such as "board" or "model" (agni issue
+// 2198). The kind is the first part of an entry's key. The engine names it, and a design never does.
+type KindHeld struct {
+	Kind    string
+	Entries int
+	// Bytes is the entries' heap by estimate, as the budget counts it. A cache with no budget sized
+	// none of them, so they are estimated here as the budget would.
+	Bytes int64
+}
+
+// modelBoardCopy is HeldByKind's kind for a model's own copy of its board. The model's entry holds
+// it, and the "model" line leaves it out.
+const modelBoardCopy = "model's board copy"
+
+// HeldByKind reports what the cache holds, a line per kind of entry, sorted by kind. It reads nothing.
+func (c *DesignCache) HeldByKind() []KindHeld {
+	if c == nil {
+		return nil
+	}
+	type unsizedModel struct{ uri, board string }
+	type unsizedEntry struct {
+		kind string
+		val  any
+	}
+	byKind := map[string]*KindHeld{}
+	designs, boards := map[string]int64{}, map[string]int64{}
+	var models []unsizedModel
+	var unsized []unsizedEntry
+	var copies []int64
+	c.mu.Lock()
+	for key, e := range c.entries {
+		select {
+		case <-e.ready:
+		default:
+			continue
+		}
+		if e.err != nil || e.val == nil {
+			continue
+		}
+		kind, uri := keyParts(key)
+		h := byKind[kind]
+		if h == nil {
+			h = &KindHeld{Kind: kind}
+			byKind[kind] = h
+		}
+		h.Entries++
+		switch v := e.val.(type) {
+		case *ir.Design:
+			if kind == "design" {
+				designs[uri] = int64(proto.Size(v))
+			}
+		case *geom.BoardGeometry:
+			if kind == "board" {
+				boards[uri] = int64(proto.Size(v))
+			}
+		}
+		bm, isModel := e.val.(*builtModel)
+		switch {
+		case e.bytes != 0 && isModel:
+			h.Bytes += e.bytes - bm.boardCopy
+			copies = append(copies, bm.boardCopy)
+		case e.bytes != 0:
+			h.Bytes += e.bytes
+		case isModel:
+			// A model's key is model, design URI, board URI, identity, and "noboard" when it read none.
+			parts := strings.Split(key, "\x00")
+			m := unsizedModel{uri: uri}
+			if len(parts) < 5 || parts[4] != "noboard" {
+				m.board = uri
+				if len(parts) > 2 && parts[2] != "" && parts[2] != (mounts.URI{}).String() {
+					m.board = parts[2]
+				}
+			}
+			models = append(models, m)
+		default:
+			unsized = append(unsized, unsizedEntry{kind, e.val})
+		}
+	}
+	c.mu.Unlock()
+	for _, u := range unsized {
+		byKind[u.kind].Bytes += heapBytes(u.val)
+	}
+	for _, m := range models {
+		total, boardCopy := modelSize{design: designs[m.uri], board: boards[m.board]}.heap()
+		byKind["model"].Bytes += total - boardCopy
+		copies = append(copies, boardCopy)
+	}
+	// A model's copy of the board is a line of its own, so a report shows the board held twice.
+	for _, n := range copies {
+		if n == 0 {
+			continue
+		}
+		h := byKind[modelBoardCopy]
+		if h == nil {
+			h = &KindHeld{Kind: modelBoardCopy}
+			byKind[modelBoardCopy] = h
+		}
+		h.Entries++
+		h.Bytes += n
+	}
+	out := make([]KindHeld, 0, len(byKind))
+	for _, h := range byKind {
+		out = append(out, *h)
+	}
+	slices.SortFunc(out, func(a, b KindHeld) int { return strings.Compare(a.Kind, b.Kind) })
+	return out
+}
+
 // preparingKey marks a context whose reads are made for the Preparer rather than for a request.
 type preparingKey struct{}
 
@@ -836,6 +944,15 @@ const (
 	factbaseHeapFactor = 3
 )
 
+// modelSize is the proto sizes of the design and board a model is built from. A model built with no
+// board has a board of 0.
+type modelSize struct{ design, board int64 }
+
+// heap estimates what a model holds, and the part of that which is the model's own copy of the board.
+func (s modelSize) heap() (total, boardCopy int64) {
+	return modelHeapFactor * (s.design + s.board), protoHeapFactor * s.board
+}
+
 // heapBytes estimates what v holds in memory. A model records its own estimate when it is built.
 func heapBytes(v any) int64 {
 	switch v := v.(type) {
@@ -1149,23 +1266,24 @@ func (l *CachingLoader) key(kind, what string, opts []ReadOption) (bool, string)
 // modelNeed estimates what a model of uri holds, from its design and board as the loader reads them
 // (agni issue 1972). The model holds a copy of each and its indexes over them. Both reads are kept,
 // so the model's own read of them hits the cache. With no budget it reads nothing and returns 0.
-func modelNeed(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI, board BoardTier, opts []ReadOption) (int64, error) {
+func modelNeed(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI, board BoardTier, opts []ReadOption) (modelSize, error) {
+	var size modelSize
 	if cacheOf(loader).budget() == nil {
-		return 0, nil
+		return size, nil
 	}
 	d, err := loader.Design(ctx, uri, opts...)
 	if err != nil {
-		return 0, ClassifyLoadErr(err)
+		return size, ClassifyLoadErr(err)
 	}
-	size := proto.Size(d)
+	size.design = int64(proto.Size(d))
 	if board == ReadBoard {
 		bg, err := loader.Board(ctx, boardReadURI(uri, boardURI))
 		if err != nil {
-			return 0, ClassifyLoadErr(err)
+			return size, ClassifyLoadErr(err)
 		}
-		size += proto.Size(bg)
+		size.board = int64(proto.Size(bg))
 	}
-	return modelHeapFactor * int64(size), nil
+	return size, nil
 }
 
 // cacheOf is the DesignCache a service's loader reads through, or nil.
@@ -1188,6 +1306,8 @@ type builtModel struct {
 	results ruleResults
 	// bytes is what the model holds by estimate, recorded when it was built (agni issue 1972).
 	bytes int64
+	// boardCopy is the part of bytes that is the model's own copy of the board, for HeldByKind.
+	boardCopy int64
 	// source is the proto size of the design and board the model was built from. A fact base built
 	// on the model later is sized from it.
 	source int64
@@ -1265,10 +1385,11 @@ func buildModelEntry(ctx context.Context, loader ModelLoader, uri, boardURI moun
 		key = cacheKey("model", uri.String(), "", id, "noboard")
 	}
 	v, err := c.get(ctx, key, func(ctx context.Context) (any, error) {
-		need, err := modelNeed(ctx, loader, uri, boardURI, board, opts)
+		size, err := modelNeed(ctx, loader, uri, boardURI, board, opts)
 		if err != nil {
 			return nil, err
 		}
+		need, boardCopy := size.heap()
 		release, err := c.Admit(need, "building the model of "+uri.String())
 		if err != nil {
 			return nil, err
@@ -1278,7 +1399,7 @@ func buildModelEntry(ctx context.Context, loader ModelLoader, uri, boardURI moun
 		if err != nil {
 			return nil, err
 		}
-		return &builtModel{model: m, bases: map[*facts.Registry]*query.Base{}, kept: true, bytes: need, source: need / modelHeapFactor}, nil
+		return &builtModel{model: m, bases: map[*facts.Registry]*query.Base{}, kept: true, bytes: need, boardCopy: boardCopy, source: size.design + size.board}, nil
 	})
 	if err != nil {
 		return nil, err
