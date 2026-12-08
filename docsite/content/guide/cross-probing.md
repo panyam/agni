@@ -16,6 +16,10 @@ anywhere. **Checks** and **Review** stand on the rail down the right edge, and e
 of its own. A tab's ⋯ menu moves a panel into another drawer or into a new one, and a new drawer adds
 its own button to the rail.
 
+The board view draws in WebGL, and its **WebGL** checkbox switches it to SVG. The browser draws an SVG
+board in one go and answers no clicks until it finishes. On a board of more than 150,000 shapes, a
+board view asks before it switches to SVG and keeps WebGL until you press **Switch to SVG**.
+
 To jump to a part, a net or a pin by name, press **Find** under the canvas's bar, or press **/**.
 Type part of the name, and Enter goes to the first match. When no name holds what you typed, its
 letters in order find a name too, so `usbc4dp` finds `/USB Hub/USBC4_D+`. There a `p` or an `n`
