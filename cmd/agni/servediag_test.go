@@ -118,9 +118,14 @@ func TestServeDiagnosticsWritesWhatAViewerCost(t *testing.T) {
 	// catalog and its layers, and runs the check once.
 	want := map[feedback.ViewerStep]int{feedback.ViewOpen: 4, feedback.ViewBoard: 2, feedback.ViewLayers: 4, feedback.ViewCheck: 2}
 	for step, n := range want {
-		if s := steps[step]; s.Requests != n || s.Failed != 0 || s.Total <= 0 {
-			t.Errorf("step %q = %+v, want %d requests, none failed", step, s, n)
+		if s := steps[step]; s.Requests != n || s.Failed != 0 || s.Total < 0 {
+			t.Errorf("step %q = %+v, want %d requests, none failed, total %v not negative", step, s, n, s.Total)
 		}
+	}
+	// Only the open is held to a time above zero, since it parses the design. A step that a kept answer
+	// serves can sum to 0s on Windows's coarse clock (agni issue 2197).
+	if s := steps[feedback.ViewOpen]; s.Total <= 0 {
+		t.Errorf("open = %+v, total %v, want the parse's time recorded", s, s.Total)
 	}
 	if s := steps[feedback.ViewSheets]; s.Requests == 0 || s.Requests%2 != 0 {
 		t.Errorf("sheets = %+v, want each viewer's sheets", s)
