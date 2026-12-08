@@ -897,6 +897,7 @@ class AppRoot extends BaseComponent {
       // An area of parts reads how far apart they sit from the features the measuring tool reads, in
       // the page (agni issue 2177). A design with no board gives none.
       boardFeatures: () => presenter.designBoardFeatures().catch(() => null),
+      boardParts: () => presenter.designBoardParts(),
       // The trace pickers list the parts and pins Properties has already read.
       onInventory: (inv) => {
         trace.view.setPicks(tracePicks(inv));
@@ -1116,6 +1117,7 @@ class AppRoot extends BaseComponent {
           }
           const format = mode === "webgl" ? SheetFormat.PACKED : SheetFormat.SVG;
           const resp = await designViewClient().getSheet({ snapshot: await d.snapshot, sheet: sheetId, layout: d.layout, symbols: d.symbols, format });
+          if (sheetId === "board") await presenter.boardDrawn();
           return {
             svg: resp.content.case === "svg" ? resp.content.value : "",
             packed: resp.content.case === "packed" ? resp.content.value : undefined,

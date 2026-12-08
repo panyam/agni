@@ -7,7 +7,7 @@ import { Code, ConnectError, type Client } from "@connectrpc/connect";
 import { textPosition } from "@panyam/agni-client";
 import { emptyProject, type ProjectState, type ProjectBarView } from "./project.js";
 import { artifactUri, uriPath } from "@agni/web-shared/uri.js";
-import { DesignViewService, SheetFormat, SymbolSource, type SheetRef, type ConversionReport } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
+import { DesignViewService, SheetFormat, SymbolSource, type SheetRef, type ConversionReport, type GetBoardFeaturesResponse } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { CheckService, CheckReportFormat, CheckDesignResponseSchema, type CheckDesignResponse } from "@panyam/agni-client/gen/agni/v1/webapi/checks_pb";
 import { BROWSER_MOUNT } from "./wasm/drop.js";
 import { QueryService, type QuerySet, type RunQueryResponse } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
@@ -26,6 +26,7 @@ import { type BoardSide, type EveryLayerSetting, type LayerPreset, type LayerSto
 import { OTHER_CHUNK, boardOrigin, everyChunk, mergeBoardChunks, shownChunks, type Origin } from "./boardchunks.js";
 import { joinStack } from "./boardstack.js";
 import { featureSet, type FeatureSet } from "./measurefeatures.js";
+import { boardParts, type BoardPart } from "./footprint.js";
 import { type SubjectRef, type ViewerLocation, againstTarget, bindsFromLink, emptyLocation, subjectFromParam, subjectParam } from "./router.js";
 import { DocumentStore, messageOf } from "./document.js";
 import { type FindingItem, type FindingsState, type FindingsView, type SheetBadge, type VerdictItem, subjectsToSpecs, findingSpec, entitySpecs, focusStack, selectionFromFinding, contextFromWire, outcomeWord, verdictProofStack, verdictFigures } from "./findings.js";
@@ -826,6 +827,8 @@ export class ViewerPresenter {
   // views draw from the same chunks (agni issue 2016), so it outlives the canvas showing another
   // sheet. It is null until a board is drawn in WebGL, and a new snapshot replaces it.
   private boardChunks: BoardChunks | null = null;
+  // boardDrawnFor is the snapshot whose board the page has drawn, in the canvas or a view.
+  private boardDrawnFor: string | null = null;
   // layerStore keeps a design's hidden layers in this browser. The composition root sets it, and
   // a presenter without one keeps the choice for the page alone.
   layerStore: LayerStore | null = null;
@@ -984,15 +987,39 @@ export class ViewerPresenter {
     let chunks = this.boardChunks?.snapshot === snapshot ? this.boardChunks : null;
     if (!chunks) chunks = this.boardChunks = await this.boardCatalog(snapshot);
     const layers = everyChunk(chunks.rows).filter((n) => n !== OTHER_CHUNK);
+    return featureSet(await this.askFeatures(snapshot, chunks, layers, false));
+  }
+
+  // designBoardParts asks for each placed part's footprint size, side and height, for Properties (agni
+  // issue 2173). It asks with no layers, so the answer holds no features. It answers null until the
+  // page has drawn the board, in the canvas or a view and in either renderer, since asking from a
+  // schematic would have the host read a board the reader never opened, for one panel row (agni issue
+  // 943).
+  async designBoardParts(): Promise<BoardPart[] | null> {
+    const snapshot = await this.drawn();
+    if (this.boardDrawnFor !== snapshot) return null;
+    let chunks = this.boardChunks?.snapshot === snapshot ? this.boardChunks : null;
+    if (!chunks) chunks = this.boardChunks = await this.boardCatalog(snapshot);
+    return boardParts(await this.askFeatures(snapshot, chunks, [], true));
+  }
+
+  // boardDrawn notes that a view drew the open design's board, as an SVG view does with no chunks.
+  async boardDrawn(): Promise<void> {
+    this.boardDrawnFor = await this.drawn();
+  }
+
+  // askFeatures asks for a board's features by the geometry's key. When the host no longer holds the
+  // key, the catalog hands it out again, as for the layers.
+  private async askFeatures(snapshot: string, chunks: BoardChunks, layers: string[], parts: boolean): Promise<GetBoardFeaturesResponse> {
     try {
-      return featureSet(await this.client.getBoardFeatures({ geometryKey: chunks.geometryKey, layers }));
+      // Measure's request names no parts, so it reads as it did before parts existed.
+      return await this.client.getBoardFeatures({ geometryKey: chunks.geometryKey, layers, ...(parts ? { parts } : {}) });
     } catch (e) {
       const code = ConnectError.from(e).code;
       if (code !== Code.NotFound && code !== Code.FailedPrecondition) throw e;
-      // The host no longer holds the key, so the catalog hands it out again, as for the layers.
       const fresh = await this.boardCatalog(snapshot);
       Object.assign(chunks, { geometryKey: fresh.geometryKey, keysKey: fresh.keysKey });
-      return featureSet(await this.client.getBoardFeatures({ geometryKey: fresh.geometryKey, layers }));
+      return this.client.getBoardFeatures({ geometryKey: fresh.geometryKey, layers, ...(parts ? { parts } : {}) });
     }
   }
 
@@ -1084,6 +1111,7 @@ export class ViewerPresenter {
     const wanted = hidden ? shownChunks(held.rows, hidden(held.rows)) : everyChunk(held.rows);
     await this.fetchBoardLayers(wanted.filter((n) => !held.asked.has(n)), held.stack === undefined, label ? { label } : undefined);
     label?.("decoding…");
+    this.boardDrawnFor = snapshot;
     return { packed: this.mergedBoard(), chunks: [...held.fetched], boardLayers: held.rows, boardStack: held.stack, boardStats: held.stats };
   }
 
@@ -2630,6 +2658,7 @@ export class ViewerPresenter {
           break;
       }
     }
+    if (sheetId === "board") this.boardDrawnFor = snapshot;
     const key = this.viewKey(this.mode, sheetId);
     const saved = this.viewMemory.get(key);
     if (saved != null) this.render.setView(this.mode, saved);

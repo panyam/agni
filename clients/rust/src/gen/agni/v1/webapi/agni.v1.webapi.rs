@@ -1744,6 +1744,11 @@ pub struct GetBoardFeaturesRequest {
     /// layers names the BoardLayerRows whose features to answer: a copper layer, or "Through".
     #[prost(string, repeated, tag="2")]
     pub layers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// parts asks for each placed part's footprint size, side and height in the answer's parts (agni
+    /// issue 2173). Properties asks for them with no layers, so the answer holds no features. The
+    /// measuring tool leaves it unset.
+    #[prost(bool, tag="3")]
+    pub parts: bool,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetBoardFeaturesResponse {
@@ -1756,6 +1761,33 @@ pub struct GetBoardFeaturesResponse {
     /// units_per_mm turns the board units into millimetres.
     #[prost(double, tag="3")]
     pub units_per_mm: f64,
+    /// parts holds one entry per placed part with a pad, in the board's order, when the request set
+    /// parts.
+    #[prost(message, repeated, tag="4")]
+    pub parts: ::prost::alloc::vec::Vec<BoardFeaturePart>,
+}
+/// BoardFeaturePart is one placed part's footprint size, side and height (agni issue 2173). The sizes
+/// are in millimetres along the footprint's own axes, the longer side first, as
+/// component.footprint_size gives them: length_mm and width_mm span its pads' copper, and the
+/// courtyard's are unset when the part has no courtyard. side is "front" or "back". height_mm is how
+/// far the body stands off the board, as the file or its 3D model states it, and is unset when neither
+/// gives one. A part with no pad on the board has no sizes and is left out.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BoardFeaturePart {
+    #[prost(string, tag="1")]
+    pub ref_des: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub side: ::prost::alloc::string::String,
+    #[prost(double, tag="3")]
+    pub length_mm: f64,
+    #[prost(double, tag="4")]
+    pub width_mm: f64,
+    #[prost(double, optional, tag="5")]
+    pub courtyard_length_mm: ::core::option::Option<f64>,
+    #[prost(double, optional, tag="6")]
+    pub courtyard_width_mm: ::core::option::Option<f64>,
+    #[prost(double, optional, tag="7")]
+    pub height_mm: ::core::option::Option<f64>,
 }
 /// LayerKeys is one chunk's keys: the key_columns its PackedSheet leaves out in GetBoardLayers.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

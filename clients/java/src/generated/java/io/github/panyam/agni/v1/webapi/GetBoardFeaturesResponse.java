@@ -30,6 +30,7 @@ private static final long serialVersionUID = 0L;
   private GetBoardFeaturesResponse() {
     features_ = java.util.Collections.emptyList();
     outline_ = java.util.Collections.emptyList();
+    parts_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -187,6 +188,72 @@ private static final long serialVersionUID = 0L;
     return unitsPerMm_;
   }
 
+  public static final int PARTS_FIELD_NUMBER = 4;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.webapi.BoardFeaturePart> parts_;
+  /**
+   * <pre>
+   * parts holds one entry per placed part with a pad, in the board's order, when the request set
+   * parts.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.webapi.BoardFeaturePart> getPartsList() {
+    return parts_;
+  }
+  /**
+   * <pre>
+   * parts holds one entry per placed part with a pad, in the board's order, when the request set
+   * parts.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.webapi.BoardFeaturePartOrBuilder> 
+      getPartsOrBuilderList() {
+    return parts_;
+  }
+  /**
+   * <pre>
+   * parts holds one entry per placed part with a pad, in the board's order, when the request set
+   * parts.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+   */
+  @java.lang.Override
+  public int getPartsCount() {
+    return parts_.size();
+  }
+  /**
+   * <pre>
+   * parts holds one entry per placed part with a pad, in the board's order, when the request set
+   * parts.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.BoardFeaturePart getParts(int index) {
+    return parts_.get(index);
+  }
+  /**
+   * <pre>
+   * parts holds one entry per placed part with a pad, in the board's order, when the request set
+   * parts.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.BoardFeaturePartOrBuilder getPartsOrBuilder(
+      int index) {
+    return parts_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -209,6 +276,9 @@ private static final long serialVersionUID = 0L;
     }
     if (java.lang.Double.doubleToRawLongBits(unitsPerMm_) != 0) {
       output.writeDouble(3, unitsPerMm_);
+    }
+    for (int i = 0; i < parts_.size(); i++) {
+      output.writeMessage(4, parts_.get(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -236,6 +306,15 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeDoubleSize(3, unitsPerMm_);
     }
+
+        {
+          final int count = parts_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(parts_.get(i));
+          }
+          size += 1 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -267,6 +346,8 @@ private static final long serialVersionUID = 0L;
     if (java.lang.Double.doubleToLongBits(getUnitsPerMm())
         != java.lang.Double.doubleToLongBits(
             other.getUnitsPerMm())) return false;
+    if (!getPartsList()
+        .equals(other.getPartsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -289,6 +370,10 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + UNITS_PER_MM_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
         java.lang.Double.doubleToLongBits(getUnitsPerMm()));
+    if (getPartsCount() > 0) {
+      hash = (37 * hash) + PARTS_FIELD_NUMBER;
+      hash = (53 * hash) + getPartsList().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -435,6 +520,13 @@ private static final long serialVersionUID = 0L;
       }
       bitField0_ = (bitField0_ & ~0x00000002);
       unitsPerMm_ = 0D;
+      if (partsBuilder_ == null) {
+        parts_ = java.util.Collections.emptyList();
+      } else {
+        parts_ = null;
+        partsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000008);
       return this;
     }
 
@@ -485,6 +577,15 @@ private static final long serialVersionUID = 0L;
         result.outline_ = outline_;
       } else {
         result.outline_ = outlineBuilder_.build();
+      }
+      if (partsBuilder_ == null) {
+        if (((bitField0_ & 0x00000008) != 0)) {
+          parts_ = java.util.Collections.unmodifiableList(parts_);
+          bitField0_ = (bitField0_ & ~0x00000008);
+        }
+        result.parts_ = parts_;
+      } else {
+        result.parts_ = partsBuilder_.build();
       }
     }
 
@@ -562,6 +663,32 @@ private static final long serialVersionUID = 0L;
       if (java.lang.Double.doubleToRawLongBits(other.getUnitsPerMm()) != 0) {
         setUnitsPerMm(other.getUnitsPerMm());
       }
+      if (partsBuilder_ == null) {
+        if (!other.parts_.isEmpty()) {
+          if (parts_.isEmpty()) {
+            parts_ = other.parts_;
+            bitField0_ = (bitField0_ & ~0x00000008);
+          } else {
+            ensurePartsIsMutable();
+            parts_.addAll(other.parts_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.parts_.isEmpty()) {
+          if (partsBuilder_.isEmpty()) {
+            partsBuilder_.dispose();
+            partsBuilder_ = null;
+            parts_ = other.parts_;
+            bitField0_ = (bitField0_ & ~0x00000008);
+            partsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetPartsFieldBuilder() : null;
+          } else {
+            partsBuilder_.addAllMessages(other.parts_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -617,6 +744,19 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000004;
               break;
             } // case 25
+            case 34: {
+              io.github.panyam.agni.v1.webapi.BoardFeaturePart m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.webapi.BoardFeaturePart.parser(),
+                      extensionRegistry);
+              if (partsBuilder_ == null) {
+                ensurePartsIsMutable();
+                parts_.add(m);
+              } else {
+                partsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 34
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1288,6 +1428,330 @@ private static final long serialVersionUID = 0L;
       unitsPerMm_ = 0D;
       onChanged();
       return this;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.webapi.BoardFeaturePart> parts_ =
+      java.util.Collections.emptyList();
+    private void ensurePartsIsMutable() {
+      if (!((bitField0_ & 0x00000008) != 0)) {
+        parts_ = new java.util.ArrayList<io.github.panyam.agni.v1.webapi.BoardFeaturePart>(parts_);
+        bitField0_ |= 0x00000008;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.webapi.BoardFeaturePart, io.github.panyam.agni.v1.webapi.BoardFeaturePart.Builder, io.github.panyam.agni.v1.webapi.BoardFeaturePartOrBuilder> partsBuilder_;
+
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.webapi.BoardFeaturePart> getPartsList() {
+      if (partsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(parts_);
+      } else {
+        return partsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public int getPartsCount() {
+      if (partsBuilder_ == null) {
+        return parts_.size();
+      } else {
+        return partsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.BoardFeaturePart getParts(int index) {
+      if (partsBuilder_ == null) {
+        return parts_.get(index);
+      } else {
+        return partsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public Builder setParts(
+        int index, io.github.panyam.agni.v1.webapi.BoardFeaturePart value) {
+      if (partsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePartsIsMutable();
+        parts_.set(index, value);
+        onChanged();
+      } else {
+        partsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public Builder setParts(
+        int index, io.github.panyam.agni.v1.webapi.BoardFeaturePart.Builder builderForValue) {
+      if (partsBuilder_ == null) {
+        ensurePartsIsMutable();
+        parts_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        partsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public Builder addParts(io.github.panyam.agni.v1.webapi.BoardFeaturePart value) {
+      if (partsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePartsIsMutable();
+        parts_.add(value);
+        onChanged();
+      } else {
+        partsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public Builder addParts(
+        int index, io.github.panyam.agni.v1.webapi.BoardFeaturePart value) {
+      if (partsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePartsIsMutable();
+        parts_.add(index, value);
+        onChanged();
+      } else {
+        partsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public Builder addParts(
+        io.github.panyam.agni.v1.webapi.BoardFeaturePart.Builder builderForValue) {
+      if (partsBuilder_ == null) {
+        ensurePartsIsMutable();
+        parts_.add(builderForValue.build());
+        onChanged();
+      } else {
+        partsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public Builder addParts(
+        int index, io.github.panyam.agni.v1.webapi.BoardFeaturePart.Builder builderForValue) {
+      if (partsBuilder_ == null) {
+        ensurePartsIsMutable();
+        parts_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        partsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public Builder addAllParts(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.webapi.BoardFeaturePart> values) {
+      if (partsBuilder_ == null) {
+        ensurePartsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, parts_);
+        onChanged();
+      } else {
+        partsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public Builder clearParts() {
+      if (partsBuilder_ == null) {
+        parts_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000008);
+        onChanged();
+      } else {
+        partsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public Builder removeParts(int index) {
+      if (partsBuilder_ == null) {
+        ensurePartsIsMutable();
+        parts_.remove(index);
+        onChanged();
+      } else {
+        partsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.BoardFeaturePart.Builder getPartsBuilder(
+        int index) {
+      return internalGetPartsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.BoardFeaturePartOrBuilder getPartsOrBuilder(
+        int index) {
+      if (partsBuilder_ == null) {
+        return parts_.get(index);  } else {
+        return partsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.webapi.BoardFeaturePartOrBuilder> 
+         getPartsOrBuilderList() {
+      if (partsBuilder_ != null) {
+        return partsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(parts_);
+      }
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.BoardFeaturePart.Builder addPartsBuilder() {
+      return internalGetPartsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.webapi.BoardFeaturePart.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.BoardFeaturePart.Builder addPartsBuilder(
+        int index) {
+      return internalGetPartsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.webapi.BoardFeaturePart.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * parts holds one entry per placed part with a pad, in the board's order, when the request set
+     * parts.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.webapi.BoardFeaturePart.Builder> 
+         getPartsBuilderList() {
+      return internalGetPartsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.webapi.BoardFeaturePart, io.github.panyam.agni.v1.webapi.BoardFeaturePart.Builder, io.github.panyam.agni.v1.webapi.BoardFeaturePartOrBuilder> 
+        internalGetPartsFieldBuilder() {
+      if (partsBuilder_ == null) {
+        partsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.webapi.BoardFeaturePart, io.github.panyam.agni.v1.webapi.BoardFeaturePart.Builder, io.github.panyam.agni.v1.webapi.BoardFeaturePartOrBuilder>(
+                parts_,
+                ((bitField0_ & 0x00000008) != 0),
+                getParentForChildren(),
+                isClean());
+        parts_ = null;
+      }
+      return partsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.GetBoardFeaturesResponse)

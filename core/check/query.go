@@ -601,6 +601,13 @@ func (m *irModel) BoardFeatures() []*geom.BoardFeature {
 	return m.Memo(boardFeaturesKey{}, func() any { return render.BoardFeatures(m.board) }).([]*geom.BoardFeature)
 }
 
+func (m *irModel) BoardPlacements() []*geom.ComponentPlacement {
+	if m.board == nil {
+		return nil
+	}
+	return m.board.GetPlacements()
+}
+
 func (m *irModel) BoardUnitsPerMm() float64 {
 	if m.board == nil {
 		return 0

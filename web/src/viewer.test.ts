@@ -1814,6 +1814,21 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
     expect(h.getBoardFeatures.mock.calls.map((c) => c[0])).toEqual([{ geometryKey: "g1", layers: ["F.Cu", "B.Cu", "Edge", "F.Fab"] }]);
   });
 
+  // Properties sizes a part from the host's parts, asked with no layers and only once the page has
+  // drawn the board, in either renderer (agni issues 2173, 943).
+  it("asks for the board's parts only after the board draws", async () => {
+    const h = layeredHarness();
+    await h.presenter.openFile("m", "x.kicad_pcb");
+    await h.presenter.setMode("svg");
+    await h.presenter.showSheet("graph");
+    expect(await h.presenter.designBoardParts()).toBeNull();
+    expect(h.getBoardFeatures).not.toHaveBeenCalled();
+    await h.presenter.showSheet("board");
+    h.getBoardFeatures.mockResolvedValueOnce({ features: [], outline: [], unitsPerMm: 1e6, parts: [{ refDes: "R1", side: "back", lengthMm: 1.55, widthMm: 0.64 }] } as never);
+    expect(await h.presenter.designBoardParts()).toEqual([{ ref: "R1", side: "back", pads: [1.55, 0.64], courtyard: null, heightMm: null }]);
+    expect(h.getBoardFeatures.mock.calls.map((c) => c[0])).toEqual([{ geometryKey: "g1", layers: [], parts: true }]);
+  });
+
   it("asks for the whole board in SVG", async () => {
     const h = layeredHarness();
     await h.presenter.openFile("m", "x.kicad_pcb");

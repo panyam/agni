@@ -293,6 +293,9 @@ type Model interface {
 	BoardFeatures() []*geom.BoardFeature
 	// BoardUnitsPerMm is how many of the board's units make a millimetre, and 0 without a board.
 	BoardUnitsPerMm() float64
+	// BoardPlacements returns each placed part as the board file places it: its side, rotation and
+	// height, and its pads in the footprint's own frame (agni issue 2173). Empty without a board.
+	BoardPlacements() []*geom.ComponentPlacement
 	// BoardRules returns the copper minimums the design declares (board_rules, agni issue 933). Today
 	// they come from a KiCad project's board.design_settings.rules. It returns the zero value when the
 	// design declares none, so a rule can fall back to a fabrication floor of its own.

@@ -107,4 +107,53 @@ public interface GetBoardFeaturesResponseOrBuilder extends
    * @return The unitsPerMm.
    */
   double getUnitsPerMm();
+
+  /**
+   * <pre>
+   * parts holds one entry per placed part with a pad, in the board's order, when the request set
+   * parts.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.webapi.BoardFeaturePart> 
+      getPartsList();
+  /**
+   * <pre>
+   * parts holds one entry per placed part with a pad, in the board's order, when the request set
+   * parts.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.BoardFeaturePart getParts(int index);
+  /**
+   * <pre>
+   * parts holds one entry per placed part with a pad, in the board's order, when the request set
+   * parts.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+   */
+  int getPartsCount();
+  /**
+   * <pre>
+   * parts holds one entry per placed part with a pad, in the board's order, when the request set
+   * parts.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.webapi.BoardFeaturePartOrBuilder> 
+      getPartsOrBuilderList();
+  /**
+   * <pre>
+   * parts holds one entry per placed part with a pad, in the board's order, when the request set
+   * parts.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.BoardFeaturePart parts = 4 [json_name = "parts"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.BoardFeaturePartOrBuilder getPartsOrBuilder(
+      int index);
 }
