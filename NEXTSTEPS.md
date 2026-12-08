@@ -20,15 +20,17 @@ to six selected parts' centre, copper and courtyard gaps. `board.part_distance` 
 query, and `internal/geomath/testdata/featuregap.json` holds the Go and TypeScript gap code
 together. PR 2215 closed #2213: a board view follows an area by its parts, and the KiCad reader closes a poly drawn unfilled, so Jetson's 294 polygon courtyards draw and measure their last edge. PR 2201 closed #2183. `make exercise-viewer-review`
 walks a step per ticket on Jetson's cut and on `tools/pourboard -meander 16 -parts`, and judges each
-server's peak against `web/browser/viewer-review-baseline.json`. It last ran headless at PR 2210's
+server's peak against `web/browser/viewer-review-baseline.json`. It last ran headless at PR 2214's
 branch on 2026-12-08, with "copper gap" and "two parts apart" ok. "Measure keeps up" passes its
 thresholds while it still waits on #2181, so the target exits non-zero on that row until #2181
 closes. PR 2208 closed #2195 and #2198. A model reads
 the board the cache keeps, so a board is held once, and `agni serve` sets the Go collector's limit
 from the pod's. The pour board's server peak fell from 941 to 694 MB, and the baseline moved with
 it. `trial --profile` lists what the cache holds by kind, the board three ways, and each layer and
-sheet. #2207 holds the compressed answers line (needs a goapplib release) and the request paths
-that still copy the board. #2196 (epic) proposes serving a board from parts written at ingest.
+sheet. PR 2214 closed #2207. Every request that only reads a board takes the
+kept one through `readOnlyBoard`, so Measure's features read copies nothing, and the pour board's
+peak fell again to 577 MB. goapplib v0.8.5's `immutable.Cache.Held` gives the profile a
+`compressed answers` line. #2196 (epic) proposes serving a board from parts written at ingest.
 
 **Mission #1499 (board open) reopened on 2026-12-06** for slow links and pour-heavy boards, and
 is active. PR 2160 closed #2158. The loader names each phase of a board open, counts the download
