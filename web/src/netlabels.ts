@@ -165,7 +165,7 @@ interface Candidate extends NetLabel {
   rank: number;
 }
 
-const KIND_RANK: Record<FeatureKind, number> = { track: 0, arc: 0, pad: 1, via: 2, pour: 3 };
+const KIND_RANK: Record<FeatureKind, number> = { track: 0, arc: 0, pad: 1, via: 2, pour: 3, courtyard: 4 };
 
 // placeNetLabels picks the names that fit on the features shown, in a view width × height pixels whose
 // map from the board is toScreen.

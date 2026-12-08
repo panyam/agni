@@ -2614,10 +2614,11 @@ export const DesignViewService: GenService<{
     output: typeof GetBoardKeysResponseSchema;
   },
   /**
-   * GetBoardFeatures answers the copper features of a set of a board's layers, and the board's
-   * outline, by geometry_key, for the measuring tool (agni issue 2027). A feature comes from the board
-   * file alone, so it shares the geometry's key, and the viewer asks for it once, when Measure turns
-   * on. Caching and refusals are as GetBoardLayers'.
+   * GetBoardFeatures answers the copper features and part courtyards of a set of a board's layers,
+   * and the board's outline, by geometry_key, for the measuring tool (agni issue 2027). A feature
+   * comes from the board file alone, so it shares the geometry's key, and the viewer asks for it once,
+   * when Measure turns on or an area of parts asks how far apart they sit (agni issue 2177). Caching
+   * and refusals are as GetBoardLayers'.
    *
    * @generated from rpc agni.v1.webapi.DesignViewService.GetBoardFeatures
    */

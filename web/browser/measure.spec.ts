@@ -46,14 +46,14 @@ describe("the board measuring tool", () => {
         await button.click();
         expect(await button.getAttribute("aria-pressed")).toBe("true");
 
-        expect(await measureJ1(page, ".canvas-wrap")).toBe("2.540 mm centre to centre  (Δx 0.000, Δy -2.540)");
+        expect(await measureJ1(page, ".canvas-wrap")).toBe("2.540 mm centre to centre  gap 0.840 mm  270.0°  (Δx 0.000, Δy -2.540)");
         expect(await page.locator(".canvas-wrap [data-measure]").getAttribute("data-measure-points")).toBe("2");
         expect(await page.locator(".canvas-wrap .measure-lines line").count()).toBe(1);
         // Measuring selects nothing. Properties still names the design.
         expect(await page.locator('[data-component="properties"] .pr-title').textContent()).toBe("dimensions.kicad_pcb");
 
         await page.locator(".canvas-wrap [data-action=measure-unit]").click();
-        expect(await page.locator(".canvas-wrap [data-measure-span]").textContent()).toBe("100.0 mil centre to centre  (Δx 0.0, Δy -100.0)");
+        expect(await page.locator(".canvas-wrap [data-measure-span]").textContent()).toBe("100.0 mil centre to centre  gap 33.1 mil  270.0°  (Δx 0.0, Δy -100.0)");
 
         await page.keyboard.press("Escape");
         expect(await button.getAttribute("aria-pressed")).toBe("false");
@@ -87,7 +87,7 @@ describe("the board measuring tool", () => {
         await page.keyboard.up("Alt");
         const span = (await page.locator(".canvas-wrap [data-measure-span]").textContent()) ?? "";
         expect(span).not.toContain("centre to centre");
-        expect(span).not.toBe("2.540 mm  (Δx 0.000, Δy -2.540)");
+        expect(span).not.toBe("2.540 mm  270.0°  (Δx 0.000, Δy -2.540)");
       });
     }, 120_000);
   }
@@ -108,7 +108,7 @@ describe("the board measuring tool", () => {
       const facts = JSON.parse((await page.locator(`${stage} [data-measure-feature]`).getAttribute("data-measure-feature")) || "{}");
       expect(facts).toMatchObject({ kind: "pad", ref: "J1", pin: "1" });
       expect(await page.locator(`${stage} [data-measure-feature]`).textContent()).toMatch(/^pad J1\.1 /);
-      expect(await measureJ1(page, stage)).toBe("2.540 mm centre to centre  (Δx 0.000, Δy -2.540)");
+      expect(await measureJ1(page, stage)).toBe("2.540 mm centre to centre  gap 0.840 mm  270.0°  (Δx 0.000, Δy -2.540)");
       // The canvas's own tool stays off, so one view's clicks measure in that view alone.
       expect(await page.locator(".canvas-wrap [data-measure]").isHidden()).toBe(true);
       // A press on the unit button switches units and sets no point, as a reader's mouse would.
@@ -118,7 +118,7 @@ describe("the board measuring tool", () => {
       await page.mouse.move(unit.x + unit.width / 2, unit.y + unit.height / 2);
       await page.mouse.down();
       await page.mouse.up();
-      expect(await page.locator(`${stage} [data-measure-span]`).textContent()).toBe("100.0 mil centre to centre  (Δx 0.0, Δy -100.0)");
+      expect(await page.locator(`${stage} [data-measure-span]`).textContent()).toBe("100.0 mil centre to centre  gap 33.1 mil  270.0°  (Δx 0.0, Δy -100.0)");
     });
   }, 120_000);
 

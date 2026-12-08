@@ -12,7 +12,7 @@ import type { GetBoardFeaturesResponse } from "@panyam/agni-client/gen/agni/v1/w
 import { BoardFeature_Kind, type BoardFeature } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { formatLength, type BoardPoint, type LengthUnit } from "./measure.js";
 
-export type FeatureKind = "track" | "arc" | "pad" | "via" | "pour";
+export type FeatureKind = "track" | "arc" | "pad" | "via" | "pour" | "courtyard";
 
 // Feature is one copper feature in millimetres.
 export interface Feature {
@@ -45,6 +45,8 @@ export interface Feature {
   area: number;
   // rings are a pour's outline, then its holes.
   rings: BoardPoint[][];
+  // paths are a courtyard's lines, a closed one ending on its first point (agni issue 2177).
+  paths: BoardPoint[][];
   box: { minX: number; minY: number; maxX: number; maxY: number };
 }
 
@@ -66,6 +68,7 @@ const KINDS: Record<number, FeatureKind> = {
   [BoardFeature_Kind.PAD]: "pad",
   [BoardFeature_Kind.VIA]: "via",
   [BoardFeature_Kind.POUR]: "pour",
+  [BoardFeature_Kind.COURTYARD]: "courtyard",
 };
 
 // featureSet turns a GetBoardFeatures answer into millimetres.
@@ -101,6 +104,7 @@ export function featureSet(resp: Pick<GetBoardFeaturesResponse, "features" | "ou
       to: f.toLayer,
       area: f.area / (per * per),
       rings: ringsOf(f, pt),
+      paths: f.paths.map((l) => l.points.map((q) => pt(q.x, q.y))),
       box: { minX: 0, minY: 0, maxX: 0, maxY: 0 },
     }));
   }
@@ -115,8 +119,8 @@ function ringsOf(f: BoardFeature, pt: (x: bigint | number, y: bigint | number) =
 // withBox works out a feature's bounding box, grown by half its width or its pad's reach.
 function withBox(f: Feature): Feature {
   const pts: BoardPoint[] =
-    f.kind === "pour" ? (f.rings[0] ?? []) : f.kind === "arc" ? [f.a, f.b, { x: f.c.x - f.radius, y: f.c.y - f.radius }, { x: f.c.x + f.radius, y: f.c.y + f.radius }] : f.kind === "track" ? [f.a, f.b] : [f.a];
-  const reach = f.kind === "track" || f.kind === "arc" ? f.width / 2 : f.kind === "pour" ? 0 : Math.hypot(f.sizeX, f.sizeY) / 2;
+    f.kind === "courtyard" ? f.paths.flat() : f.kind === "pour" ? (f.rings[0] ?? []) : f.kind === "arc" ? [f.a, f.b, { x: f.c.x - f.radius, y: f.c.y - f.radius }, { x: f.c.x + f.radius, y: f.c.y + f.radius }] : f.kind === "track" ? [f.a, f.b] : [f.a];
+  const reach = f.kind === "track" || f.kind === "arc" ? f.width / 2 : f.kind === "pour" || f.kind === "courtyard" ? 0 : Math.hypot(f.sizeX, f.sizeY) / 2;
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
   f.box = { minX: Math.min(...xs) - reach, minY: Math.min(...ys) - reach, maxX: Math.max(...xs) + reach, maxY: Math.max(...ys) + reach };
@@ -137,21 +141,24 @@ export interface FeatureHit {
 // wins over the track under it, and a track or an arc over the pour it crosses, as a reader aims at
 // the smaller thing.
 export function featureAt(set: FeatureSet, p: BoardPoint, tol: number, shown: (f: Feature) => boolean = () => true): FeatureHit | null {
-  let best: FeatureHit | null = null;
-  let bestRank = Infinity;
+  return featuresAt(set, p, tol, shown)[0] ?? null;
+}
+
+// featuresAt lists every copper feature under p in featureAt's order, so a reader can pick another
+// where a via sits on a pour or a pad on a track (agni issue 2176). A courtyard is no copper, so it
+// never takes a point.
+export function featuresAt(set: FeatureSet, p: BoardPoint, tol: number, shown: (f: Feature) => boolean = () => true): FeatureHit[] {
+  const hits: { hit: FeatureHit; rank: number }[] = [];
   for (const f of set.features) {
+    if (f.kind === "courtyard") continue;
     if (p.x < f.box.minX - tol || p.x > f.box.maxX + tol || p.y < f.box.minY - tol || p.y > f.box.maxY + tol) continue;
     if (!shown(f)) continue;
     const hit = hitOf(f, p);
     if (!hit || hit.distance > tol) continue;
     // The nearest first, and at one distance pads and vias, then tracks and arcs, then pours.
-    const rank = hit.distance * 10 + (f.kind === "pad" || f.kind === "via" ? 0 : f.kind === "pour" ? 2 : 1) * 1e-9;
-    if (rank < bestRank) {
-      best = hit;
-      bestRank = rank;
-    }
+    hits.push({ hit, rank: hit.distance * 10 + (f.kind === "pad" || f.kind === "via" ? 0 : f.kind === "pour" ? 2 : 1) * 1e-9 });
   }
-  return best;
+  return hits.sort((a, b) => a.rank - b.rank).map((h) => h.hit);
 }
 
 function hitOf(f: Feature, p: BoardPoint): FeatureHit | null {
@@ -170,6 +177,8 @@ function hitOf(f: Feature, p: BoardPoint): FeatureHit | null {
       return { feature: f, at: f.a, centre: true, distance: padDistance(f, p) };
     case "pour":
       return pointInRings(p, f.rings) ? { feature: f, at: p, centre: false, distance: 0 } : null;
+    case "courtyard":
+      return null;
   }
 }
 
@@ -202,6 +211,9 @@ export function describeFeature(f: Feature, unit: LengthUnit, outline: BoardPoin
     case "pour":
       what = `pour ${unit === "mil" ? `${(f.area * (1000 / 25.4) ** 2).toFixed(0)} mil²` : `${f.area.toFixed(3)} mm²`}`;
       break;
+    case "courtyard":
+      what = `courtyard ${f.ref}`;
+      break;
   }
   const edge = outline.length ? edgeDistance(f, outline) : null;
   return [what, where, edge === null ? "" : `${L(edge)} to the board edge`].filter(Boolean).join(" · ");
@@ -223,6 +235,7 @@ export function featureFacts(f: Feature): Record<string, string | number> {
   if (f.kind === "via") Object.assign(facts, { drill: f.drill, from: f.from, to: f.to, lands: f.lands.length });
   if ((f.kind === "pad" || f.kind === "via") && f.slotLength > 0) facts.slotLength = f.slotLength;
   if (f.kind === "pour") facts.area = f.area;
+  if (f.kind === "courtyard") facts.ref = f.ref;
   return facts;
 }
 
@@ -238,7 +251,7 @@ export function edgeDistance(f: Feature, outline: BoardPoint[][]): number | null
       return Math.max(0, toOutline(f.a, f.b) - f.width / 2);
     case "arc": {
       // The arc as short chords, close enough for a clearance read to the micrometre on any board arc.
-      const pts = arcPoints(f, 32);
+      const pts = arcPoints(f, ARC_CHORDS);
       let d = Infinity;
       for (let i = 1; i < pts.length; i++) d = Math.min(d, toOutline(pts[i - 1], pts[i]));
       return Math.max(0, d - f.width / 2);
@@ -259,7 +272,123 @@ export function edgeDistance(f: Feature, outline: BoardPoint[][]): number | null
       for (let i = 0; i < ring.length; i++) d = Math.min(d, toOutline(ring[i], ring[(i + 1) % ring.length]));
       return d;
     }
+    case "courtyard": {
+      let d = Infinity;
+      for (const path of f.paths) eachSeg(path, (a, b) => (d = Math.min(d, toOutline(a, b))));
+      return d;
+    }
   }
+}
+
+// Outline is a feature as a gap reads it: lines, the regions they enclose, and a rounding. The feature
+// is every point within round of its lines or inside one of its regions. A track is its centreline
+// with half its width as the rounding, a via a point with its radius, a pad its core polygon and its
+// corner rounding, a pour its rings, and a courtyard its lines (agni issues 2176, 2177).
+//
+// internal/geomath/gap.go builds the same outlines in Go for board.part_distance, and
+// testdata/featuregap.json holds cases both sides must agree on.
+export interface Outline {
+  // paths are polylines. A closed ring repeats its first point last, and a path of one point is a dot.
+  paths: BoardPoint[][];
+  // regions are areas, each its outer ring and then its holes.
+  regions: BoardPoint[][][];
+  round: number;
+}
+
+// ARC_CHORDS is how many chords an arc becomes, as edgeDistance cuts one.
+const ARC_CHORDS = 32;
+
+export function outlineOf(f: Feature): Outline {
+  switch (f.kind) {
+    case "track":
+      return { paths: [[f.a, f.b]], regions: [], round: f.width / 2 };
+    case "arc":
+      return { paths: [arcPoints(f, ARC_CHORDS)], regions: [], round: f.width / 2 };
+    case "via":
+      return { paths: [[f.a]], regions: [], round: f.sizeX / 2 };
+    case "pad": {
+      const { core, round } = padCore(f);
+      return { paths: [closed(core)], regions: [[core]], round };
+    }
+    case "pour":
+      return { paths: f.rings.map(closed), regions: [f.rings], round: 0 };
+    case "courtyard":
+      return courtyardOutline(f.paths);
+  }
+}
+
+// courtyardOutline is a courtyard's lines, with a region for each closed ring among them. A courtyard
+// drawn as loose lines encloses the convex hull of its points instead.
+function courtyardOutline(paths: BoardPoint[][]): Outline {
+  const o: Outline = { paths: paths.filter((p) => p.length > 0), regions: [], round: 0 };
+  for (const p of o.paths) if (p.length > 3 && samePoint(p[0], p[p.length - 1])) o.regions.push([p.slice(0, -1)]);
+  if (o.regions.length === 0) {
+    const h = hull(o.paths.flat());
+    if (h.length >= 3) o.regions.push([h]);
+  }
+  return o;
+}
+
+// mergeOutlines joins outlines into one, as a part's courtyard drawn on two layers.
+export function mergeOutlines(os: Outline[]): Outline {
+  return { paths: os.flatMap((o) => o.paths), regions: os.flatMap((o) => o.regions), round: Math.max(0, ...os.map((o) => o.round)) };
+}
+
+// gapBetween is the distance between two outlines' edges, and 0 where they touch or overlap.
+export function gapBetween(a: Outline, b: Outline): number {
+  if (outlinesCross(a, b) || holds(a, b) || holds(b, a)) return 0;
+  let d = Infinity;
+  for (const pa of a.paths) for (const pb of b.paths) eachSeg(pa, (p, q) => eachSeg(pb, (r, s) => (d = Math.min(d, segmentDistance(p, q, r, s)))));
+  return Math.max(0, d - a.round - b.round);
+}
+
+// featureGap is the edge-to-edge clearance between two features' copper, or their courtyards'
+// lines, in millimetres.
+export function featureGap(a: Feature, b: Feature): number {
+  return gapBetween(outlineOf(a), outlineOf(b));
+}
+
+function outlinesCross(a: Outline, b: Outline): boolean {
+  let hit = false;
+  for (const pa of a.paths) for (const pb of b.paths) eachSeg(pa, (p, q) => eachSeg(pb, (r, s) => (hit = hit || segmentsCross(p, q, r, s))));
+  return hit;
+}
+
+// holds says one of b's points lies inside one of a's regions.
+function holds(a: Outline, b: Outline): boolean {
+  return a.regions.some((reg) => b.paths.some((path) => path.some((p) => pointInRings(p, reg))));
+}
+
+function eachSeg(path: BoardPoint[], f: (p: BoardPoint, q: BoardPoint) => void): void {
+  if (path.length === 1) f(path[0], path[0]);
+  for (let i = 1; i < path.length; i++) f(path[i - 1], path[i]);
+}
+
+function samePoint(a: BoardPoint, b: BoardPoint): boolean {
+  return a.x === b.x && a.y === b.y;
+}
+
+function closed(ring: BoardPoint[]): BoardPoint[] {
+  return ring.length < 2 || samePoint(ring[0], ring[ring.length - 1]) ? ring : [...ring, ring[0]];
+}
+
+// hull is the convex hull of pts, counter-clockwise, by the monotone chain.
+export function hull(pts: BoardPoint[]): BoardPoint[] {
+  if (pts.length < 3) return [];
+  const p = [...pts].sort((a, b) => a.x - b.x || a.y - b.y);
+  const cross = (o: BoardPoint, a: BoardPoint, b: BoardPoint) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const h: BoardPoint[] = [];
+  for (const q of p) {
+    while (h.length >= 2 && cross(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop();
+    h.push(q);
+  }
+  const lower = h.length + 1;
+  for (let i = p.length - 2; i >= 0; i--) {
+    while (h.length >= lower && cross(h[h.length - 2], h[h.length - 1], p[i]) <= 0) h.pop();
+    h.push(p[i]);
+  }
+  h.pop();
+  return h;
 }
 
 function dist(a: BoardPoint, b: BoardPoint): number {

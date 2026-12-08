@@ -9,18 +9,21 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-07, at `a0f6a2df`.
+Last pruned 2026-12-08, at `e2e0cb0c`.
 
 ## At a glance
 
-**Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**, at
-5 of 17. PR 2199 closed #2190 and #2197, and PR 2200 closed #2182 (net names hide in a board view's
-Stack). `make exercise-viewer-review` walks a step per ticket on Jetson's cut and on
-`tools/pourboard -meander 16 -parts` (about 250k primitives), and judges each server's peak against
-`web/browser/viewer-review-baseline.json`. It last ran headless at PR 2200's branch on 2026-12-07,
-with "nets hide in Stack" ok. #2185, #2176 and #2183 reproduce. #2181 does not (handler p95 3.1 ms),
-so the target exits non-zero on that row until #2181 gets the reporter's board or closes as not
-reproduced. Next ready is #2183. PR 2208 closed #2195 and #2198. A model reads
+**Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**.
+18 of the 29 issues labelled for it are closed. PR 2210 closed #2176 and #2177. Measure gives the
+copper gap and the angle, Tab picks among overlapping features, and Properties gives each pair of up
+to six selected parts' centre, copper and courtyard gaps. `board.part_distance` gives the same to a
+query, and `internal/geomath/testdata/featuregap.json` holds the Go and TypeScript gap code
+together. #2213 (P3) holds its two follow-ups. PR 2201 closed #2183. `make exercise-viewer-review`
+walks a step per ticket on Jetson's cut and on `tools/pourboard -meander 16 -parts`, and judges each
+server's peak against `web/browser/viewer-review-baseline.json`. It last ran headless at PR 2210's
+branch on 2026-12-08, with "copper gap" and "two parts apart" ok. "Measure keeps up" passes its
+thresholds while it still waits on #2181, so the target exits non-zero on that row until #2181
+closes. PR 2208 closed #2195 and #2198. A model reads
 the board the cache keeps, so a board is held once, and `agni serve` sets the Go collector's limit
 from the pod's. The pour board's server peak fell from 941 to 694 MB, and the baseline moved with
 it. `trial --profile` lists what the cache holds by kind, the board three ways, and each layer and

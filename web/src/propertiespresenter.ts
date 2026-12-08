@@ -22,6 +22,8 @@ import {
 } from "./properties.js";
 import type { PropertiesView } from "./propertiespanel.js";
 import { type Selection, sameSelection } from "./selection.js";
+import type { FeatureSet } from "./measurefeatures.js";
+import { type PartGap, partGaps } from "./partdistance.js";
 import type { SubjectRef } from "./router.js";
 import { artifactUri } from "@agni/web-shared/uri.js";
 
@@ -50,6 +52,10 @@ export interface PropertiesSources {
   // onSelect hears every focus the panel takes, so a viewer room can tell agents what the reader
   // selected (agni issue 1173).
   onSelect?: (focus: Focus) => void;
+  // boardFeatures asks for the design's board features, as the measuring tool does, so an area of
+  // parts can say how far apart they sit (agni issue 2177). It answers null for a design with no
+  // board. Absent, the panel gives no distances.
+  boardFeatures?: () => Promise<FeatureSet | null>;
 }
 
 // subjectOf returns the subject to ask a selection's checks about. It returns null for a bus, since
@@ -103,6 +109,11 @@ export class PropertiesPresenter {
   // about. An answer is never shown once the reader has left its selection or the rules have
   // changed.
   private checked: { sel: Selection; key: string; value: SelectionChecks } | null = null;
+  // apart is how far apart an area's parts sit, for the area it was measured for, with gaps null
+  // while the board's features are on their way (agni issue 2177).
+  private apart: { sel: Selection; gaps: PartGap[] | null } | null = null;
+  // features is the open design's board features, asked once per design.
+  private features: Promise<FeatureSet | null> | null = null;
 
   constructor(
     private readonly view: PropertiesView,
@@ -122,6 +133,8 @@ export class PropertiesPresenter {
       this.focus = { level: "design" };
       this.located = null;
       this.checked = null;
+      this.apart = null;
+      this.features = null;
       this.inventory = null;
       this.src.onInventory?.(null);
       this.designName = "";
@@ -180,6 +193,7 @@ export class PropertiesPresenter {
     if (focus.level === "entity") {
       void this.locate(focus.sel);
       void this.check(focus.sel);
+      void this.measureApart(focus.sel);
     }
   }
 
@@ -228,6 +242,33 @@ export class PropertiesPresenter {
       this.located = { sel, sheets: [] };
     }
     this.push();
+  }
+
+  // measureApart works out how far apart an area's parts sit on the board, in the page, from the
+  // features the measuring tool reads. A part the board does not place is left out.
+  private async measureApart(sel: Selection): Promise<void> {
+    if (!this.src.boardFeatures || sel.kind !== "area" || (sel.refs?.length ?? 0) < 2) return;
+    if (this.apart && sameSelection(this.apart.sel, sel)) return;
+    this.apart = { sel, gaps: null };
+    this.push();
+    let gaps: PartGap[] = [];
+    try {
+      this.features ??= this.src.boardFeatures();
+      const set = await this.features;
+      if (set) gaps = partGaps(set, sel.refs ?? []);
+    } catch {
+      this.features = null;
+    }
+    if (!this.isSelected(sel)) return;
+    this.apart = { sel, gaps };
+    this.push();
+  }
+
+  // partGaps is the area's distances for the panel: undefined where nothing measures them, and null
+  // while they are on their way.
+  private partGaps(): PartGap[] | null | undefined {
+    if (this.focus.level !== "entity" || !this.apart || !sameSelection(this.apart.sel, this.focus.sel)) return undefined;
+    return this.apart.gaps;
   }
 
   private checkKey(): string {
@@ -320,6 +361,7 @@ export class PropertiesPresenter {
         questions: this.questions,
         drawnOn: this.drawnOn(),
         checks: this.checks(),
+        partGaps: this.partGaps(),
       }),
     );
   }
