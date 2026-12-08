@@ -9,19 +9,29 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-08, at `00055b34`.
+Last pruned 2026-12-08, at `f6fa3594`.
 
 ## At a glance
 
 **Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**.
-18 of the 29 issues labelled for it are closed. PR 2210 closed #2176 and #2177. Measure gives the
+PR 2224 closed #2173: Properties gives a part's footprint size over its pads and courtyard, its
+imperial code, height and side. PR 2225 closed #2178 and #2184: L opens the board's layers beside the
+pointer, Enter shows one alone and the arrows walk them, and a flip carries each row's state to its
+partner on the other side. The page's keys go through tsappkit 0.8.7's `KeyboardShortcutManager`, ?
+lists them, and the Layers, Measure and Nets buttons left the bars. In flight: #2227 (P2, `agni query`
+reads no board for a Go predicate; the user chose to rename `component.footprint_size` to
+`board.footprint_size` before any release has it) and #2226 (draw KiCad pads' mask and paste
+openings; the user wants them compared with `kicad-cli pcb export svg` too). Browser specs press
+board keys through `pressOver` in `web/browser/picks.ts`, which waits a frame for Chrome's pointer
+move. PR 2210 closed #2176 and #2177. Measure gives the
 copper gap and the angle, Tab picks among overlapping features, and Properties gives each pair of up
 to six selected parts' centre, copper and courtyard gaps. `board.part_distance` gives the same to a
 query, and `internal/geomath/testdata/featuregap.json` holds the Go and TypeScript gap code
 together. PR 2215 closed #2213: a board view follows an area by its parts, and the KiCad reader closes a poly drawn unfilled, so Jetson's 294 polygon courtyards draw and measure their last edge. PR 2201 closed #2183: a board view asks before switching a board of more than 150k primitives to SVG. PR 2209 closed #2185: a board opens with the side in view and fetches each other layer when shown, a selection shows its side, and `?layers=all`, the layer list's checkbox or `agni serve --board-layers all` restore every layer. A WebGL board's Properties now counts only its fetched chunks, noted on #2196. PR 2221 gathers #2181's evidence: `agni trial --profile` counts the features and pour edges a Measure move tests, and the viewer logs an `agni measure:` console line every 120 moves. #2181 waits on a team's numbers from v0.16.0, with the inner planes shown, since a board now opens on its front. `make exercise-viewer-review`
 walks a step per ticket on Jetson's cut and on `tools/pourboard -meander 16 -parts`, and judges each
-server's peak against `web/browser/viewer-review-baseline.json`. It last ran headless at PR 2214's
-branch on 2026-12-08, with "copper gap" and "two parts apart" ok. "Measure keeps up" passes its
+server's peak against `web/browser/viewer-review-baseline.json`. It last ran headless on main at
+PR 2224's merge on 2026-12-08, with "part size" ok; PR 2225's branch passed "walk the layers" and
+"silk follows the flip". "Measure keeps up" passes its
 thresholds while it still waits on #2181, so the target exits non-zero on that row until #2181
 closes. PR 2208 closed #2195 and #2198. A model reads
 the board the cache keeps, so a board is held once, and `agni serve` sets the Go collector's limit
