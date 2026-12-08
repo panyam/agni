@@ -347,3 +347,16 @@ func TestProposeAStrayBoardBesideAnotherDesignStaysUnread(t *testing.T) {
 		t.Errorf("other.kicad_pcb reason = %q, want it unread", got)
 	}
 }
+
+// A netlist with an .eds and a .kicad_sch of its stem takes the .eds as its one drawing, and leaves
+// the other unread with a reason, since a design reads one schematic.
+func TestProposeANetlistTakesOneDrawing(t *testing.T) {
+	r := propose(t, map[string]string{"x.edn": "", "x.eds": "", "x.kicad_sch": "(kicad_sch)", "x.kicad_pcb": "(kicad_pcb)"})
+	d := onlyDesign(t, r)
+	if got := strings.Join(d.GetDesign().GetCompanionUris(), ","); got != "mount://m/x.eds,mount://m/x.kicad_pcb" {
+		t.Errorf("companions = %s, want the .eds and the board", got)
+	}
+	if got := unread(r)["x.kicad_sch"]; !strings.Contains(got, "second schematic") {
+		t.Errorf("x.kicad_sch reason = %q, want it unread as a second schematic", got)
+	}
+}

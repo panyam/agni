@@ -451,6 +451,33 @@ func TestUpdateArtifactRefusesFilesThatAreNotTheTypeExpected(t *testing.T) {
 	}
 }
 
+// A design reads one schematic even when a netlist is its entry, and an artifact that holds a board
+// no design reads is refused rather than kept unread.
+func TestUpdateArtifactRefusesASecondSchematicAndAnUnreadBoard(t *testing.T) {
+	ctx := context.Background()
+	svc, b, _ := designService(t)
+	if _, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "two"}); err != nil {
+		t.Fatal(err)
+	}
+	add := func(id string, files map[string]string) error {
+		_, err := svc.UpdateArtifact(ctx, &webapi.UpdateArtifactRequest{Artifact: &webapi.Artifact{Name: "designs/two/artifacts/" + id, Files: b.files(files)}, AllowMissing: true})
+		return err
+	}
+	if err := add("netlist", map[string]string{"n.edn": "(edif n)"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := add("schematic", map[string]string{"a.kicad_sch": "(kicad_sch)"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := add("schematic-2", map[string]string{"b.sch": "v {xschem version=3.4.5}\n"}); !errors.Is(err, service.ErrFailedPrecondition) || !regexp.MustCompile(`two schematics`).MatchString(err.Error()) {
+		t.Errorf("a second schematic under a netlist = %v, want ErrFailedPrecondition naming two schematics", err)
+	}
+	err := add("board", map[string]string{"a.kicad_pcb": "(kicad_pcb)", "job/matrix/matrix": "STEP {\n}\n", "job/steps/pcb/profile": ""})
+	if !errors.Is(err, service.ErrInvalidArgument) || !regexp.MustCompile(`a\.kicad_pcb`).MatchString(err.Error()) {
+		t.Errorf("a .kicad_pcb beside an ODB++ job in one artifact = %v, want ErrInvalidArgument naming a.kicad_pcb", err)
+	}
+}
+
 // A folder holding sheets its root never places imports the design its design.yaml names, and the
 // other sheets are reported as not kept, as Jetson 1.1.0's folder holds two.
 func TestImportDesignFilesKeepsTheDesignItsDescriptorNames(t *testing.T) {

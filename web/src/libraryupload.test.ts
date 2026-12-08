@@ -3,8 +3,8 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import { create } from "@bufbuild/protobuf";
 import { BlobsMissingSchema } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
 import { DesignSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
-import { ArtifactType } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
-import { addArtifact, groupBySeries, importFolder, nextArtifactId, libraryRoute, libraryUrl, manifestOf, missingUnread, pickWords, roundWords, sizeWords, stripCommonFolder, summarize, unreadWords, withUploads, type Picked, type Round } from "./libraryupload.js";
+import { ArtifactSchema, ArtifactType } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
+import { addArtifact, slotId, groupBySeries, importFolder, nextArtifactId, libraryRoute, libraryUrl, manifestOf, missingUnread, pickWords, roundWords, sizeWords, stripCommonFolder, summarize, unreadWords, withUploads, type Picked, type Round } from "./libraryupload.js";
 
 const bytes = (s: string) => new TextEncoder().encode(s);
 
@@ -121,6 +121,13 @@ describe("adding one artifact (agni issue 2205)", () => {
     expect(nextArtifactId("board", [])).toBe("board");
     expect(nextArtifactId("board", ["board", "board-2", "schematic"])).toBe("board-3");
     expect(nextArtifactId("other", ["files"])).toBe("files-2");
+  });
+
+  it("writes a slot's upload over the artifact it holds, or names a new one (agni issue 2218)", () => {
+    const art = (name: string, type: ArtifactType) => create(ArtifactSchema, { name: `designs/g/artifacts/${name}`, type });
+    expect(slotId("board", [art("pcb", ArtifactType.BOARD)])).toBe("pcb");
+    expect(slotId("board", [art("board", ArtifactType.OTHER)])).toBe("board-2");
+    expect(slotId("schematic", [art("pcb", ArtifactType.BOARD)])).toBe("schematic");
   });
 
   it("sends the picked files as one artifact of the kind, never grouped", async () => {
