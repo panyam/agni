@@ -629,12 +629,7 @@ for (const name of chosen) {
             await filter.press("Enter");
             const alone = await page.locator(`${LAYER_POP} [data-single]`).getAttribute("data-single");
             if (alone !== layer) throw new Error(`Enter on ${layer} showed ${JSON.stringify(alone)} alone`);
-            // Single-layer mode keeps the board edge, and the stack's front edge is where the step looks
-            // for copper to click, so it hides the edge too.
-            await filter.fill("edge");
-            await filter.press(" ");
             await page.keyboard.press("Escape");
-            if (!((await board.getAttribute("data-hidden-layers")) ?? "").split(" ").includes("Edge")) throw new Error("the board edge stayed shown");
             await page
               .waitForFunction(({ p, l }) => (JSON.parse(document.querySelector(`${p} canvas.sheetview-gl`)?.getAttribute("data-stack-probes") ?? "[]") as Probe[]).some((q) => q.layer === l), { p: PANE, l: layer }, { timeout: 5_000 })
               .catch(() => {});

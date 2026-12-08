@@ -690,6 +690,7 @@ export class CanvasComponent extends BaseComponent {
     if (!st) return;
     const dpr = this.dpr();
     const probes: { layer: string; net: string; x: number; y: number }[] = [];
+    const hidden = new Set(this.hidden);
     for (const [layer, c] of st.candidates) {
       if (c.groups.every((g) => this.hidden.includes(g))) continue;
       const z = this.stackZOf(st, c.groups[0]);
@@ -697,15 +698,16 @@ export class CanvasComponent extends BaseComponent {
       // The lowest on screen first, since a nearer layer covers a farther one least at the stack's
       // front edge. A click lands on a whole CSS pixel, so a probe does too, and it counts only if a
       // pick there finds its net.
-      // Only points on the canvas count, since a click lands nowhere else. A view a little taller or
-      // shorter frames the stack so that a layer's lowest points can fall below the canvas.
+      // A point on a hidden group, such as a pour the Pours row hides, takes no click, and nor does one
+      // off the canvas, so the tries leave both out.
       const canvas = this.rootElement as HTMLCanvasElement;
       const all: { x: number; y: number }[] = [];
-      for (let i = 0; i + 1 < c.points.length; i += 2) {
+      for (let i = 0; i + 2 < c.points.length; i += 3) {
+        if (hidden.has(c.points[i + 2])) continue;
         const p = st.camera.project({ x: c.points[i], y: c.points[i + 1], z });
         if (p.x >= 0 && p.y >= 0 && p.x < canvas.width && p.y < canvas.height) all.push(p);
       }
-      const tries = all.sort((a, b) => b.y - a.y).slice(0, PROBE_TRIES);
+      const tries = spreadTries(all, dpr);
       const own = this.pickPlanes(st).filter((p) => c.groups.some((g) => p.groups.has(g)));
       for (const t of tries) {
         const x = Math.round(t.x / dpr);
@@ -1254,6 +1256,26 @@ function bodyColor(view: BoardStackView, hex: string, defaulted: boolean): Rgba 
 // DEFAULTED_PALER is how far a class colour mixes toward white for a body at the default height.
 const DEFAULTED_PALER = 0.2;
 
+// spreadTries picks the points writeProbes tries on one layer: one per CSS pixel, the PROBE_TRIES
+// lowest on screen first, then PROBE_TRIES more spread evenly through the rest. Many shapes can put
+// their lowest point on the same corner, and a layer whose corner takes no click still offers copper
+// elsewhere.
+export function spreadTries(points: { x: number; y: number }[], dpr: number): { x: number; y: number }[] {
+  const seen = new Set<string>();
+  const distinct: { x: number; y: number }[] = [];
+  for (const p of [...points].sort((a, b) => b.y - a.y)) {
+    const key = `${Math.round(p.x / dpr)},${Math.round(p.y / dpr)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    distinct.push(p);
+  }
+  const lowest = distinct.slice(0, PROBE_TRIES);
+  const rest = distinct.slice(PROBE_TRIES);
+  const step = Math.max(1, Math.floor(rest.length / PROBE_TRIES));
+  for (let i = 0; i < rest.length && lowest.length < 2 * PROBE_TRIES; i += step) lowest.push(rest[i]);
+  return lowest;
+}
+
 // PROBE_TRIES is how many points on a layer writeProbes tries before it gives the layer up.
 const PROBE_TRIES = 24;
 
@@ -1263,7 +1285,8 @@ const BODY_PROBES = 3;
 // ProbeCandidates is a copper layer's groups and points inside the net shapes drawn in them.
 interface ProbeCandidates {
   groups: readonly number[];
-  // points holds x, y pairs.
+  // points holds x, y, group triples. A point keeps its group, since a layer's pours sit in a group
+  // the Pours and Zones rows hide too, and a hidden pour takes no click.
   points: Float64Array;
 }
 
@@ -1282,10 +1305,16 @@ function probeCandidates(sheet: DecodedSheet, rows: readonly BoardLayerRow[]): M
     points.set(r.name, []);
     for (const g of groups) if (!layerOf.has(g)) layerOf.set(g, r.name);
   }
+  const pairs: number[] = [];
   for (const k of sheet.keys) {
     if (!k.net || k.pin || k.refDes) continue;
-    const layer = layerOf.get(sheet.primitives[k.primitive]?.group ?? -1);
-    if (layer !== undefined) shapePoints(sheet, k.primitive, points.get(layer)!);
+    const group = sheet.primitives[k.primitive]?.group ?? -1;
+    const layer = layerOf.get(group);
+    if (layer === undefined) continue;
+    pairs.length = 0;
+    shapePoints(sheet, k.primitive, pairs);
+    const out = points.get(layer)!;
+    for (let i = 0; i + 1 < pairs.length; i += 2) out.push(pairs[i], pairs[i + 1], group);
   }
   const out = new Map<string, ProbeCandidates>();
   for (const [layer, groups] of groupsOf) out.set(layer, { groups, points: Float64Array.from(points.get(layer)!) });
