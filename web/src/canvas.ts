@@ -697,8 +697,14 @@ export class CanvasComponent extends BaseComponent {
       // The lowest on screen first, since a nearer layer covers a farther one least at the stack's
       // front edge. A click lands on a whole CSS pixel, so a probe does too, and it counts only if a
       // pick there finds its net.
+      // Only points on the canvas count, since a click lands nowhere else. A view a little taller or
+      // shorter frames the stack so that a layer's lowest points can fall below the canvas.
+      const canvas = this.rootElement as HTMLCanvasElement;
       const all: { x: number; y: number }[] = [];
-      for (let i = 0; i + 1 < c.points.length; i += 2) all.push(st.camera.project({ x: c.points[i], y: c.points[i + 1], z }));
+      for (let i = 0; i + 1 < c.points.length; i += 2) {
+        const p = st.camera.project({ x: c.points[i], y: c.points[i + 1], z });
+        if (p.x >= 0 && p.y >= 0 && p.x < canvas.width && p.y < canvas.height) all.push(p);
+      }
       const tries = all.sort((a, b) => b.y - a.y).slice(0, PROBE_TRIES);
       const own = this.pickPlanes(st).filter((p) => c.groups.some((g) => p.groups.has(g)));
       for (const t of tries) {
