@@ -2,6 +2,7 @@ package feedback
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 )
@@ -40,6 +41,49 @@ type Profile struct {
 	// Layers are the board's packed layer chunks, and Sheets the schematic's drawn sheets.
 	Layers []LayerSize `json:"layers,omitempty"`
 	Sheets []SheetSize `json:"sheets,omitempty"`
+	// Measure is the work the viewer's Measure readout does on each cursor move over the board, or
+	// nil for a design with no board (agni issue 2181).
+	Measure *MeasureLoad `json:"measure,omitempty"`
+}
+
+// MeasureLoad counts what the viewer's Measure readout tests on a cursor move over the board (agni
+// issue 2181). Each move hit-tests every copper feature whose bounding box holds the cursor, and a
+// pour's test walks its outline's edges, then each hole's until one holds the cursor. The counts come
+// from the features the viewer reads, at a grid of cursor points over the board's edge, so they
+// compare across boards whatever browser runs the viewer.
+type MeasureLoad struct {
+	Pads   int `json:"pads"`
+	Vias   int `json:"vias"`
+	Tracks int `json:"tracks"`
+	Arcs   int `json:"arcs"`
+	Pours  int `json:"pours"`
+	// PourRings and PourVertices spread over the pours: each pour's rings, its outline and holes, and
+	// its vertices across them.
+	PourRings    Spread `json:"pour_rings"`
+	PourVertices Spread `json:"pour_vertices"`
+	// Points is how many cursor points the grid sampled. Candidates spreads over them the features a
+	// move hit-tests, PourCandidates the pours among them, and PourEdges the pour edges the tests walk.
+	Points         int    `json:"points"`
+	Candidates     Spread `json:"candidates"`
+	PourCandidates Spread `json:"pour_candidates"`
+	PourEdges      Spread `json:"pour_edges"`
+}
+
+// Spread is a count's median, 95th percentile and most over a set of samples.
+type Spread struct {
+	Median int64 `json:"median"`
+	P95    int64 `json:"p95"`
+	Max    int64 `json:"max"`
+}
+
+// SpreadOf is the spread of samples, which it sorts. It is zero for none.
+func SpreadOf(samples []int64) Spread {
+	if len(samples) == 0 {
+		return Spread{}
+	}
+	slices.Sort(samples)
+	at := func(q float64) int64 { return samples[min(len(samples)-1, int(q*float64(len(samples))))] }
+	return Spread{Median: at(0.5), P95: at(0.95), Max: samples[len(samples)-1]}
 }
 
 // HeldKind is the cache's entries of one kind, such as "board" or "model".
@@ -272,6 +316,16 @@ func (p *Profile) markdown(b *strings.Builder) {
 		b.WriteString("\n| sheet | drawing | parts |\n|---|---|---|\n")
 		for _, s := range p.Sheets {
 			fmt.Fprintf(b, "| %d | %s | %d |\n", s.Sheet, size(s.Bytes), s.Parts)
+		}
+	}
+	if m := p.Measure; m != nil {
+		fmt.Fprintf(b, "\nMeasure reads %d pads, %d vias, %d tracks, %d arcs and %d pours. Over %d cursor points on the board, each move hit-tests the features whose box holds the cursor, and a pour's test walks its edges.\n\n", m.Pads, m.Vias, m.Tracks, m.Arcs, m.Pours, m.Points)
+		b.WriteString("| measure | median | p95 | most |\n|---|---|---|---|\n")
+		for _, r := range []struct {
+			name string
+			s    Spread
+		}{{"rings per pour", m.PourRings}, {"vertices per pour", m.PourVertices}, {"features tested per move", m.Candidates}, {"pours tested per move", m.PourCandidates}, {"pour edges walked per move", m.PourEdges}} {
+			fmt.Fprintf(b, "| %s | %d | %d | %d |\n", r.name, r.s.Median, r.s.P95, r.s.Max)
 		}
 	}
 	if len(p.Viewers) > 0 {

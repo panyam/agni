@@ -113,6 +113,14 @@ where the cursor is, as a clearance to the board's edge wants. Copper on a layer
 nothing. A board view beside the canvas reads the copper too, whatever sheet the canvas shows, and
 reads only the layers that view shows (agni issue 2056).
 
+If the readout trails the cursor, open the browser's console. After every 120 moves with Measure
+on, it logs one line such as `agni measure: 120 moves, handler median 0.9 ms, p95 1.6 ms, worst
+119.2 ms; of 228118 features, 52 tested per move at p95 (most 54); 0 pour edges walked per move at
+p95 (most 0)`. A move tests only the copper on show, so a pour on a hidden layer walks no edges. The
+line holds times and counts alone, so you can send it to us from a board you cannot share (agni
+issue 2181). `agni trial --profile` gives the counts for every layer from the command line
+([Sizing a server](../sizing-a-server/#read-the-report)).
+
 Select two parts on the board, by Shift-clicking the second, and Properties gives how far apart they
 sit (agni issue 2177). Shift-clicking a part's name in a query answer adds it the same way. A board
 view beside the canvas follows the area by its parts and loose pins, turning to their side, and leaves
