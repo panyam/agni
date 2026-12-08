@@ -1,7 +1,7 @@
 import { For, Show, createSignal, onCleanup } from "solid-js";
 import { SolidIsland, signalView } from "@panyam/tsappkit-solid";
 import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
-import type { EveryLayerSetting, LayerPreset } from "./boardlayers.js";
+import { filterRows, type EveryLayerSetting, type LayerPreset } from "./boardlayers.js";
 
 // LayerControl is what a board layer list asks of its owner (agni 1351). A click on a row toggles
 // it, a double-click shows it alone, and a preset button replaces the whole hidden set.
@@ -34,9 +34,29 @@ export function BoardLayerList(props: {
   stack?: () => BoardStackView | undefined;
   stats?: () => Record<string, PayloadStats> | undefined;
   indent?: number;
+  nav?: () => LayerNav | undefined;
+  onFilter?: (text: string) => void;
 }) {
+  const shown = () => filterRows(props.rows(), props.nav?.()?.filter ?? "");
   return (
     <div class="board-layers" style={props.indent ? { "padding-left": `${props.indent}px` } : undefined}>
+      <Show when={props.nav?.()}>
+        {(nav) => (
+          <>
+            <input
+              type="text"
+              class="board-layer-filter"
+              placeholder="filter layers"
+              aria-label="filter layers"
+              value={nav().filter}
+              onInput={(e) => props.onFilter?.(e.currentTarget.value)}
+            />
+            <div class="board-layer-single" data-single={nav().single ?? ""}>
+              {nav().single ? `${nav().single} alone · Enter shows the layers again` : "↑ ↓ move · Space shows or hides · Enter shows one alone"}
+            </div>
+          </>
+        )}
+      </Show>
       <div class="board-layer-presets" role="group" aria-label="board layer presets">
         <For each={PRESETS}>
           {(p) => (
@@ -48,9 +68,9 @@ export function BoardLayerList(props: {
       </div>
       <Show when={props.layers.everyLayer}>{(setting) => <EveryLayerBox setting={setting()} />}</Show>
       <ul class="board-layer-rows" aria-label="board layers">
-        <For each={props.rows()}>
+        <For each={shown()}>
           {(r) => (
-            <li>
+            <li classList={{ cursor: props.nav?.()?.cursor === r.name }} data-cursor={props.nav?.()?.cursor === r.name ? "" : undefined}>
               {/*
                 One click handler for the whole row, the checkbox included, read by the browser's own
                 click count. The list draws its rows again on every state push, so a dblclick
@@ -193,22 +213,45 @@ export function sizeLabel(bytes: number): string {
   return `${(bytes / (1 << 20)).toFixed(1)} MB`;
 }
 
-// LayerListState is what a mounted list draws.
+// LayerNav is the layer popup's keyboard state (agni issue 2178): the filter typed, the row the
+// arrow keys are on, and the row shown alone, if any.
+export interface LayerNav {
+  filter: string;
+  cursor: string | null;
+  single: string | null;
+}
+
+// LayerListState is what a mounted list draws. nav is set while the list is the layer popup.
 export interface LayerListState {
   rows: BoardLayerRow[];
   hidden: ReadonlySet<string>;
   stack?: BoardStackView;
   stats?: Record<string, PayloadStats>;
+  nav?: LayerNav;
 }
 
 // boardLayerListIsland mounts a list into an element that plain DOM code owns, such as a sheet
 // view's popover, and returns the setter that redraws it.
-export function boardLayerListIsland(el: HTMLElement, layers: LayerControl): { island: SolidIsland; setState: (s: LayerListState) => void } {
+export function boardLayerListIsland(
+  el: HTMLElement,
+  layers: LayerControl,
+  onFilter?: (text: string) => void,
+): { island: SolidIsland; setState: (s: LayerListState) => void } {
   const [state, setState] = signalView<LayerListState>({ rows: [], hidden: new Set() });
   const island = new SolidIsland(
     "board-layer-list",
     el,
-    () => <BoardLayerList rows={() => state().rows} hidden={() => state().hidden} stack={() => state().stack} stats={() => state().stats} layers={layers} />,
+    () => (
+      <BoardLayerList
+        rows={() => state().rows}
+        hidden={() => state().hidden}
+        stack={() => state().stack}
+        stats={() => state().stats}
+        nav={() => state().nav}
+        onFilter={onFilter}
+        layers={layers}
+      />
+    ),
     null,
   );
   return { island, setState };

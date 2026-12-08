@@ -53,7 +53,7 @@ import { join } from "node:path";
 import { launch, viewportFor } from "./browser.js";
 import { showPanel } from "./panels.js";
 import { exitCode, table, waitedOn, type Row } from "./exercise-report.js";
-import { PANE, TITLE, centreOf, centredIn, clearPoint, clickableNet, extent, findIn, lit, openBeside, picked, zoomTo } from "./picks.js";
+import { LAYER_POP, PANE, TITLE, centreOf, centredIn, clearPoint, clickableNet, extent, findIn, lit, openBeside, openLayers, picked, zoomTo } from "./picks.js";
 
 const base = (): string => inject("baseUrl");
 // Each walk names a part to click on the schematic, a footprint to click on the board, and a net to
@@ -197,20 +197,28 @@ async function stepThrough(page: Page): Promise<string[]> {
 const opposite = (side: string): string => (side === "back" ? "front" : "back");
 
 // layerShown reads a board view's layer list for whether a row is on.
+// LAYERS_AT is where the walk presses L: the board view's bar, so the pointer never crosses the
+// drawing, where it would hover the board or the stack view.
+const LAYERS_AT = `${PANE} .sheetview-bar`;
+
 async function layerShown(page: Page, name: string): Promise<boolean> {
-  const box = page.locator(`${PANE} .sheetview-layer-pop input[aria-label="${name}"]`).first();
-  if ((await box.count()) === 0) throw new Error(`the board view lists no ${name} row`);
-  return box.isChecked();
+  await openLayers(page, LAYERS_AT);
+  try {
+    const box = page.locator(`${LAYER_POP} input[aria-label="${name}"]`).first();
+    if ((await box.count()) === 0) throw new Error(`the board view lists no ${name} row`);
+    return await box.isChecked();
+  } finally {
+    await page.keyboard.press("Escape");
+  }
 }
 
-// setLayer turns one row of a board view's layer list on or off, as a reader does from its Layers
-// button, and closes the list again.
+// setLayer turns one row of a board view's layer list on or off, as a reader does from the layer
+// popup L opens over the view (agni issue 2178), and closes the popup again.
 async function setLayer(page: Page, name: string, on: boolean): Promise<void> {
   if ((await layerShown(page, name)) === on) return;
-  const board = page.locator(PANE).first();
-  await board.locator('[data-action="layers"]').click({ timeout: 10_000 });
-  await board.locator(`.sheetview-layer-pop input[aria-label="${name}"]`).click({ timeout: 10_000 });
-  await board.locator('[data-action="layers"]').click({ timeout: 10_000 });
+  await openLayers(page, LAYERS_AT);
+  await page.locator(`${LAYER_POP} input[aria-label="${name}"]`).click({ timeout: 10_000 });
+  await page.keyboard.press("Escape");
   if ((await layerShown(page, name)) !== on) throw new Error(`${name} did not turn ${on ? "on" : "off"}`);
 }
 
@@ -465,7 +473,7 @@ for (const name of chosen) {
           await page.mouse.click(at.x, at.y);
           await picked(page, inner.net);
           await page.waitForFunction(
-            ({ pane, layer }) => (document.querySelector(`${pane} .sheetview-layer-pop input[aria-label="${layer}"]`) as HTMLInputElement | null)?.checked === true,
+            ({ pane, layer }) => !(document.querySelector<HTMLElement>(pane)?.dataset.hiddenLayers ?? layer).split(" ").includes(layer),
             { pane: PANE, layer: inner.layer },
             { timeout: 10_000 },
           ).catch(() => {
@@ -552,9 +560,8 @@ for (const name of chosen) {
         });
 
         await step("read each board layer's thickness", { needs: ["two views"] }, async () => {
-          const board = page.locator(PANE).first();
-          const pop = board.locator(".sheetview-layer-pop");
-          await board.locator('[data-action="layers"]').click({ timeout: 10_000 });
+          const pop = page.locator(LAYER_POP);
+          await openLayers(page, LAYERS_AT);
           try {
             await pop.locator(".board-layer-row").first().waitFor({ state: "visible", timeout: 10_000 });
             const n = await pop.locator("[data-thickness]").count();
@@ -571,7 +578,7 @@ for (const name of chosen) {
             if (summary !== walk.stack.summary) throw new Error(`the stack says "${summary}", not "${walk.stack.summary}"`);
             return `${n} layer rows state a thickness, F.Cu ${fCu}, and the stack lists ${await stackRows.count()} rows, ${dielectrics} of them dielectric, at ${summary}`;
           } finally {
-            await board.locator('[data-action="layers"]').click({ timeout: 10_000 });
+            await page.keyboard.press("Escape");
           }
         });
 
@@ -587,10 +594,12 @@ for (const name of chosen) {
             if (!(await button.isDisabled())) throw new Error("the Stack button is on for a board whose file states no stack");
             return `the Stack button is off, "${await button.getAttribute("title")}"`;
           }
-          const pop = board.locator(".sheetview-layer-pop");
+          const pop = page.locator(LAYER_POP);
           const shown = () => pop.locator(".board-layer-row input").evaluateAll((ins) => ins.map((i) => [i.getAttribute("aria-label")!, (i as HTMLInputElement).checked] as [string, boolean]));
           const rowOf = (name: string) => pop.locator(".board-layer-row", { has: page.locator(`input[aria-label="${name}"]`) });
+          await openLayers(page, LAYERS_AT);
           const before = { renderer: await board.getAttribute("data-renderer"), shown: await shown() };
+          await page.keyboard.press("Escape");
           const innerLayers = before.shown.map(([name]) => name).filter((name) => /^In\d+\.Cu$/.test(name));
           if (innerLayers.length === 0) throw new Error("the board view lists no inner copper layer");
           await button.click({ timeout: 5_000 });
@@ -601,14 +610,26 @@ for (const name of chosen) {
           const height = Number(await gl.getAttribute("data-stack-height-mm"));
           if (!(Math.abs(height - walk.stack.thicknessMm) <= 0.001)) throw new Error(`at explode 0 the stack draws ${height} mm tall, not the stated ${walk.stack.thicknessMm} mm`);
           await slider.fill("60");
+          // What the stack offers before any layer shows alone, for the failure message below.
+          await page.waitForTimeout(1000);
+          const probesAtOpen = await page.evaluate((p) => {
+            const gl = document.querySelector(`${p} canvas.sheetview-gl`) as HTMLCanvasElement | null;
+            const probes = JSON.parse(gl?.getAttribute("data-stack-probes") ?? "[]") as { layer: string }[];
+            return `${[...new Set(probes.map((q) => q.layer))].join(", ") || "no layer"} (canvas ${gl?.width}x${gl?.height}, renderer ${document.querySelector(p)?.getAttribute("data-renderer")})`;
+          }, PANE);
           // An inner layer that is all plane draws nothing with the Zones row hidden, as on the flat board,
           // so the step shows each inner layer alone until one has copper to click.
           type Probe = { layer: string; net: string; x: number; y: number };
           let inner: Probe | undefined;
           for (const layer of innerLayers) {
-            await board.locator('[data-action="layers"]').click({ timeout: 10_000 });
-            await rowOf(layer).dblclick({ timeout: 10_000 });
-            await board.locator('[data-action="layers"]').click({ timeout: 10_000 });
+            // L, the layer's name and Enter show it alone (agni issue 2178).
+            await openLayers(page, LAYERS_AT);
+            const filter = page.locator(`${LAYER_POP} .board-layer-filter`);
+            await filter.fill(layer);
+            await filter.press("Enter");
+            const alone = await page.locator(`${LAYER_POP} [data-single]`).getAttribute("data-single");
+            if (alone !== layer) throw new Error(`Enter on ${layer} showed ${JSON.stringify(alone)} alone`);
+            await page.keyboard.press("Escape");
             await page
               .waitForFunction(({ p, l }) => (JSON.parse(document.querySelector(`${p} canvas.sheetview-gl`)?.getAttribute("data-stack-probes") ?? "[]") as Probe[]).some((q) => q.layer === l), { p: PANE, l: layer }, { timeout: 5_000 })
               .catch(() => {});
@@ -616,16 +637,23 @@ for (const name of chosen) {
             inner = probes.find((q) => q.layer === layer);
             if (inner) break;
           }
-          if (!inner) throw new Error(`none of ${innerLayers.join(", ")} shown alone offers copper to click`);
+          if (!inner) {
+            const draws = async () => Number(await page.locator(`${PANE} canvas.sheetview-gl`).getAttribute("data-draws"));
+            const d0 = await draws();
+            await page.waitForTimeout(1000);
+            const drawsNote = `the stack drew ${(await draws()) - d0} times in the next second`;
+            const probes = await page.evaluate((p) => JSON.parse(document.querySelector(`${p} canvas.sheetview-gl`)?.getAttribute("data-stack-probes") ?? "[]") as Probe[], PANE);
+            throw new Error(`none of ${innerLayers.join(", ")} shown alone offers copper to click: probes on ${[...new Set(probes.map((q) => q.layer))].join(", ") || "no layer"}, hidden ${await board.getAttribute("data-hidden-layers")}; when the stack opened, probes on ${probesAtOpen}; ${drawsNote}`);
+          }
           const box = (await gl.boundingBox())!;
           await page.mouse.click(box.x + inner.x, box.y + inner.y);
           await picked(page, inner.net);
           await lit(page, SHEET);
           // The reader's layers go back as they were, one row at a time.
-          await board.locator('[data-action="layers"]').click({ timeout: 10_000 });
+          await openLayers(page, LAYERS_AT);
           const now = new Map(await shown());
           for (const [name, on] of before.shown) if (now.get(name) !== on) await rowOf(name).click({ timeout: 10_000 });
-          await board.locator('[data-action="layers"]').click({ timeout: 10_000 });
+          await page.keyboard.press("Escape");
           await button.click({ timeout: 5_000 });
           // Leaving draws the board again in the renderer it had, so the step waits for that drawing.
           await page
@@ -633,7 +661,9 @@ for (const name of chosen) {
             .catch(async () => {
               throw new Error(`the board view came back exploded ${await board.getAttribute("data-exploded")} in ${await board.getAttribute("data-renderer")}, not flat in ${before.renderer}`);
             });
+          await openLayers(page, LAYERS_AT);
           const after = { shown: await shown() };
+          await page.keyboard.press("Escape");
           if (JSON.stringify(after.shown) !== JSON.stringify(before.shown)) throw new Error("the board view came back with other layers hidden");
           return `the stack drew ${height} mm tall at explode 0, and a click on ${inner.layer} picked ${inner.net}, which the schematic lit`;
         });

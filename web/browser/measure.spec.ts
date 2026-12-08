@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it, inject } from "vitest";
 import type { Browser, Page } from "playwright-core";
 import { launch, withPage } from "./browser.js";
 import { screenOf } from "./boardscreen.js";
-import { PANE, openBeside } from "./picks.js";
+import { BOARD_ON_CANVAS, PANE, openBeside, pressOver } from "./picks.js";
 
 const base = (): string => inject("baseUrl");
 
@@ -41,10 +41,10 @@ describe("the board measuring tool", () => {
     it(`measures J1's pitch to the micrometre in ${mode}`, async () => {
       await withPage(browser, async (page) => {
         await page.goto(`${base()}/mounts/render/dimensions.kicad_pcb/view?mode=${mode}`, { waitUntil: "networkidle" });
-        const button = page.locator(".canvas-measure");
-        await button.waitFor({ state: "visible", timeout: 30_000 });
-        await button.click();
-        expect(await button.getAttribute("aria-pressed")).toBe("true");
+        // M over the canvas turns Measure on (agni issue 2184).
+        await page.waitForSelector(BOARD_ON_CANVAS, { timeout: 30_000 });
+        await pressOver(page, ".canvas-wrap", "m");
+        expect(await page.locator("#view").getAttribute("data-measuring")).toBe("true");
 
         expect(await measureJ1(page, ".canvas-wrap")).toBe("2.540 mm centre to centre  gap 0.840 mm  270.0°  (Δx 0.000, Δy -2.540)");
         expect(await page.locator(".canvas-wrap [data-measure]").getAttribute("data-measure-points")).toBe("2");
@@ -56,7 +56,7 @@ describe("the board measuring tool", () => {
         expect(await page.locator(".canvas-wrap [data-measure-span]").textContent()).toBe("100.0 mil centre to centre  gap 33.1 mil  270.0°  (Δx 0.0, Δy -100.0)");
 
         await page.keyboard.press("Escape");
-        expect(await button.getAttribute("aria-pressed")).toBe("false");
+        expect(await page.locator("#view").getAttribute("data-measuring")).toBe("false");
         expect(await page.locator(".canvas-wrap [data-measure]").isHidden()).toBe(true);
       });
     }, 120_000);
@@ -69,9 +69,8 @@ describe("the board measuring tool", () => {
     it(`reads the pad under the cursor and places a free point with Alt in ${mode}`, async () => {
       await withPage(browser, async (page) => {
         await page.goto(`${base()}/mounts/render/dimensions.kicad_pcb/view?mode=${mode}`, { waitUntil: "networkidle" });
-        const button = page.locator(".canvas-measure");
-        await button.waitFor({ state: "visible", timeout: 30_000 });
-        await button.click();
+        await page.waitForSelector(BOARD_ON_CANVAS, { timeout: 30_000 });
+        await pressOver(page, ".canvas-wrap", "m");
         await page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".canvas-wrap [data-measure]")?.dataset.measureFeatures ?? 0) > 0, null, { timeout: 30_000 });
         const at = await screenOf(page, ".canvas-wrap");
         const p1 = at(PIN_1);
@@ -98,9 +97,8 @@ describe("the board measuring tool", () => {
       await page.waitForSelector("#svg-view svg", { timeout: 30_000 });
       await openBeside(page, "Board");
       const stage = `${PANE} .sheetview-stage`;
-      const button = page.locator(`${PANE} [data-action=measure]`);
-      await button.click();
-      expect(await button.getAttribute("aria-pressed")).toBe("true");
+      await pressOver(page, stage, "m");
+      expect(await page.locator(PANE).getAttribute("data-measuring")).toBe("true");
       // The view's tool reads the copper under its cursor, as the canvas's does (agni issue 2056).
       await page.waitForFunction((sel) => Number(document.querySelector<HTMLElement>(`${sel} [data-measure]`)?.dataset.measureFeatures ?? 0) > 0, stage, { timeout: 30_000 });
       const pin1 = (await screenOf(page, stage))(PIN_1);
@@ -128,10 +126,10 @@ describe("the board measuring tool", () => {
     await withPage(browser, async (page) => {
       await page.goto(`${base()}/mounts/tut/boards/gateway/view?mode=svg`, { waitUntil: "networkidle" });
       await page.waitForSelector("#svg-view svg", { timeout: 30_000 });
-      expect(await page.locator(".canvas-measure").isHidden()).toBe(true);
+      expect(await page.locator(BOARD_ON_CANVAS).count()).toBe(0);
       await openBeside(page, "Board");
       const stage = `${PANE} .sheetview-stage`;
-      await page.locator(`${PANE} [data-action=measure]`).click();
+      await pressOver(page, stage, "m");
       await page.waitForFunction((sel) => Number(document.querySelector<HTMLElement>(`${sel} [data-measure]`)?.dataset.measureFeatures ?? 0) > 0, stage, { timeout: 30_000 });
       // An idle board view parks its drawing as an image, so the pointer wakes it before the spec reads
       // the live svg's pads.
@@ -158,7 +156,7 @@ describe("the board measuring tool", () => {
     await withPage(browser, async (page) => {
       await page.goto(`${base()}/mounts/kicad/bus.kicad_sch/view?mode=svg`, { waitUntil: "networkidle" });
       await page.waitForSelector("#svg-view svg", { timeout: 30_000 });
-      expect(await page.locator(".canvas-measure").isHidden()).toBe(true);
+      expect(await page.locator(BOARD_ON_CANVAS).count()).toBe(0);
     });
   }, 120_000);
 });

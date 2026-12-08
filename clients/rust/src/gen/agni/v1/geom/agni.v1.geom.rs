@@ -1794,7 +1794,8 @@ pub struct BoardLayerRow {
     /// for the three rows that hold no single layer.
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
-    /// kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard" or "graphic".
+    /// kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard", "mask", "paste" or
+    /// "graphic", or a documentation kind such as "assembly".
     #[prost(string, tag="2")]
     pub kind: ::prost::alloc::string::String,
     /// side is "front", "back" or "inner", or "" for a row that belongs to both sides.

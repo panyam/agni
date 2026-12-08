@@ -11,7 +11,7 @@ import { beforeAll, afterAll, describe, expect, it, inject } from "vitest";
 import type { Browser, Page } from "playwright-core";
 import { launch, withPage } from "./browser.js";
 import { hideDrawers, showPanel } from "./panels.js";
-import { PANE, openBeside, pickPoint as clearPoint } from "./picks.js";
+import { LAYER_POP, PANE, openBeside, openLayers, pickPoint as clearPoint } from "./picks.js";
 
 const base = (): string => inject("baseUrl");
 
@@ -233,8 +233,8 @@ describe("hiding a board layer", () => {
       expect(await drawn(inner(`${PANE} .sheetview-canvas`))).toBe(true);
       expect(await drawn(inner("#svg-view"))).toBe(true);
 
-      await page.locator(`${PANE} [data-action="layers"]`).click();
-      const rows = page.locator(`${PANE} .sheetview-layer-pop .board-layer-row`);
+      await openLayers(page, `${PANE} .sheetview-stage`);
+      const rows = page.locator(`${LAYER_POP} .board-layer-row`);
       await rows.first().waitFor({ state: "visible", timeout: 10_000 });
       const swatch = (name: string) =>
         rows.filter({ hasText: name }).locator(".board-layer-swatch").evaluate((el) => getComputedStyle(el).backgroundColor);

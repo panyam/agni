@@ -159,12 +159,18 @@ panel from the ones above.
   through it, and the text layer takes the same turn. From below, `strataDrawOrder` draws the zones,
   pick areas and copper nearest last, and a click reads that order. Back-side board text arrives
   marked `PackedLabel.mirror`, so the text layer flips it as `BoardSVG` does.
-- **A view hides board layers on its own** (agni issue 1401). Its Layers button opens the list that
-  the Sheets panel shows for the canvas (`BoardLayerList` in `web/src/boardlayerlist.tsx`), over a
-  hidden set of the view's own. The view writes its rules scoped to its own drawing
+- **A view hides board layers on its own** (agni issue 1401). L over the view opens the list that
+  the Sheets panel shows for the canvas (`LayerPopover` in `web/src/layerpopover.ts` over
+  `BoardLayerList` in `web/src/boardlayerlist.tsx`), over a hidden set of the view's own. The popup
+  adds a filter, arrow keys and single-layer mode (agni issue 2178). The view writes its rules scoped to its own drawing
   (`[data-sheetview="<id>"] .sheetview-canvas`), so a reader can show In2.Cu alone beside the canvas
-  and keep the whole board on the canvas. The set lasts as long as the view, since a view's id does
-  not outlive the page.
+  and keep the whole board on the canvas. Once the reader chooses, the view keeps the set with its
+  turn (`ViewTurn.hidden`), per design and sheet. A flip gives each row on the side now in view its
+  partner's state on the side it left (`carrySide`, agni issue 2184).
+- **The page's keys go through tsappkit's `KeyboardShortcutManager`** (agni issues 2178 and 2184).
+  `main.ts` registers them with a description each, and `?` lists them. L and M act on the board
+  under the pointer, a board view's or the canvas's. A key some other code handles, such as Tab while
+  measuring, is registered `listOnly`, so the list names it and the manager leaves it alone.
 - **The layer list states each layer's thickness** (agni issue 1603). Say a reader wants to know
   how far In2.Cu sits under the surface. The list shows each row's thickness from the board's stack,
   "0.035 mm" or "thickness unknown". Edge, Through and Zones have no stack row, so they show none. A

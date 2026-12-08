@@ -225,11 +225,11 @@ importers:
         specifier: ^2.0.0
         version: 2.1.2(@bufbuild/protobuf@2.12.1)(@connectrpc/connect@2.1.2(@bufbuild/protobuf@2.12.1))
       '@panyam/tsappkit':
-        specifier: ^0.8.6
-        version: 0.8.6
+        specifier: ^0.8.7
+        version: 0.8.7
       '@panyam/tsappkit-solid':
-        specifier: ^0.8.6
-        version: 0.8.6(@panyam/tsappkit@0.8.6)(solid-js@1.9.18)
+        specifier: ^0.8.7
+        version: 0.8.7(@panyam/tsappkit@0.8.7)(solid-js@1.9.18)
       pdfjs-dist:
         specifier: ^6.2.108
         version: 6.2.108
@@ -283,14 +283,14 @@ importers:
         specifier: 0.8.27
         version: 0.8.27
       '@panyam/tsappkit':
-        specifier: ^0.8.6
-        version: 0.8.6
+        specifier: ^0.8.7
+        version: 0.8.7
       '@panyam/tsappkit-dock':
-        specifier: ^0.8.6
-        version: 0.8.6(dockview-core@7.0.4)
+        specifier: ^0.8.7
+        version: 0.8.7(dockview-core@7.0.4)
       '@panyam/tsappkit-solid':
-        specifier: ^0.8.6
-        version: 0.8.6(@panyam/tsappkit@0.8.6)(solid-js@1.9.18)
+        specifier: ^0.8.7
+        version: 0.8.7(@panyam/tsappkit@0.8.7)(solid-js@1.9.18)
       dockview-core:
         specifier: ^7.0.4
         version: 7.0.4
@@ -834,19 +834,19 @@ packages:
     resolution: {integrity: sha512-vH+nNzCPLPZQNfMydtbGEItyotxg+qR14FODhvpqjK+nn0GuK6RHpNfS1/KqRkIBHPSYf58aQbr6M1YFD39YsA==}
     engines: {node: '>=16.0.0'}
 
-  '@panyam/tsappkit-dock@0.8.6':
-    resolution: {integrity: sha512-Aq3zKaLf+TK9kwCDj0Kn5gmmjLD5XYz5Nhz6duMyxhEGYQ77I3zNUWfm/gGeNcqlaIV6OPe16IXeVIJZLpNMFg==}
+  '@panyam/tsappkit-dock@0.8.7':
+    resolution: {integrity: sha512-eB+0l+wZjE5yST9fhCZU4lZ1KUmDghY1GND+QbIpBEXpuwpaUkUzbpAfSWc/aQzLh0EAs6AZfE9a4jFOerogPQ==}
     peerDependencies:
       dockview-core: '>=4.13.0 <9.0.0'
 
-  '@panyam/tsappkit-solid@0.8.6':
-    resolution: {integrity: sha512-fqTKnYX1MD/Iszi1XewL1egVCH+nCqzw7oj22ovZOb5jXq+mZIP6C4syGlpijYYmuSC8bckSz+TPar6C+ij03g==}
+  '@panyam/tsappkit-solid@0.8.7':
+    resolution: {integrity: sha512-NZwLcU5CIW+RFqwpFVxzFc7jYaxP9O/foZZyh1GXb4xdhrHOPJz0eheQ7c3JFOpBsQ8GhNiTs5T/cia0RIeU7A==}
     peerDependencies:
       '@panyam/tsappkit': '>=0.0.5 <1.0.0'
       solid-js: ^1.9.0
 
-  '@panyam/tsappkit@0.8.6':
-    resolution: {integrity: sha512-xXHIdK+lJsnXtlncDJROio22N6BEdPNItArb/LJ5P9O67fmKzYuNlK0NwuRLPLW/fU0eZRot061lNbT0ujdjOw==}
+  '@panyam/tsappkit@0.8.7':
+    resolution: {integrity: sha512-0o0Qui6wA0bSh+B1ZgyQB5lqeIwjIwfAWbnfsq5HaJ+n233YJKoCRViHnkDbfSUufSN4wazJ3Ld4SqsPBoEI2g==}
     peerDependencies:
       ace-builds: ^1.0.0
     peerDependenciesMeta:
@@ -1960,16 +1960,16 @@ snapshots:
 
   '@panyam/servicekit-client@0.2.9': {}
 
-  '@panyam/tsappkit-dock@0.8.6(dockview-core@7.0.4)':
+  '@panyam/tsappkit-dock@0.8.7(dockview-core@7.0.4)':
     dependencies:
       dockview-core: 7.0.4
 
-  '@panyam/tsappkit-solid@0.8.6(@panyam/tsappkit@0.8.6)(solid-js@1.9.18)':
+  '@panyam/tsappkit-solid@0.8.7(@panyam/tsappkit@0.8.7)(solid-js@1.9.18)':
     dependencies:
-      '@panyam/tsappkit': 0.8.6
+      '@panyam/tsappkit': 0.8.7
       solid-js: 1.9.18
 
-  '@panyam/tsappkit@0.8.6': {}
+  '@panyam/tsappkit@0.8.7': {}
 
   '@rolldown/binding-android-arm-eabi@1.2.16':
     optional: true

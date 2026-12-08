@@ -85,3 +85,25 @@ func TestFirstChunksFollowTheChoiceOrTheDefault(t *testing.T) {
 		}
 	}
 }
+
+// A board's solder mask and paste rows say so, so a viewer's layer list can name them and carry a
+// reader's choice to the other side when the view turns over (agni issue 2184).
+func TestMaskAndPasteRowsHaveTheirOwnKinds(t *testing.T) {
+	line := func(layer string) *geom.BoardGraphic {
+		return &geom.BoardGraphic{Layer: layer, Shape: &geom.Shape{Kind: geom.Shape_KIND_POLYLINE, Points: []*geom.Point{{X: 0, Y: 0}, {X: 1_000_000, Y: 0}}}}
+	}
+	b := &geom.BoardGeometry{Graphics: []*geom.BoardGraphic{line("F.Mask"), line("B.Mask"), line("F.Paste"), line("B.Paste"), line("F.Adhes")}}
+	want := map[string]string{"F.Mask": "mask", "B.Mask": "mask", "F.Paste": "paste", "B.Paste": "paste", "F.Adhes": "graphic"}
+	got := map[string]string{}
+	for _, r := range BoardLayers(b) {
+		got[r.GetName()] = r.GetKind()
+	}
+	if len(got) != len(want) {
+		t.Errorf("%d rows, want %d: %v", len(got), len(want), got)
+	}
+	for name, kind := range want {
+		if got[name] != kind {
+			t.Errorf("row %s kind %q, want %q", name, got[name], kind)
+		}
+	}
+}

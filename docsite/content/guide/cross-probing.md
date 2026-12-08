@@ -20,9 +20,31 @@ A board opens showing the side in view: its outer copper and silkscreen, the edg
 pours and the zones. The inner copper, the other side, and the side's mask, paste and courtyard
 start hidden, and each comes over the network only when you show it. Turn a board view over and it
 shows the other side too. A part you select on a hidden side shows with that side's copper and
-silkscreen, on the canvas and in each board view. **Layers** turns on any row. Its **Open boards with every layer** checkbox
-opens every board with all its layers from the next open. Adding `?layers=all` to the page's address
-does the same for that page.
+silkscreen, on the canvas and in each board view. Press **L** over a board to list its layers, and
+turn on any row there. The list's **Open boards with every layer** checkbox opens every board with
+all its layers from the next open. Adding `?layers=all` to the page's address does the same for that
+page.
+
+## Keys for the board
+
+Say you want to hide the silkscreen to read the pads under it. Move the pointer over the board and
+press **L**. The board's layers open beside the pointer (agni issues 2178 and 2184). Type `silk` and
+the list keeps the two silkscreen rows. The arrow keys move along the rows, and **Space** shows or
+hides the row you are on. **Escape** closes the list.
+
+To walk a board a layer at a time, press **Enter** on a row. The board then shows that layer alone,
+with its edge, and the arrow keys step to the next layer and the one before. On Jetson, **L**,
+**Enter**, then the down arrow walks the copper from F.Cu to B.Cu. **Enter** again shows the layers
+you had before.
+
+Turn a board view over and each layer on the side now in view takes the state of its partner on the
+side you left. Silkscreen you hid on the front stays hidden on the back, and so do the mask and paste.
+The view keeps its layers with its turn, so a reload brings both back.
+
+**M** turns Measure on and off, and **N** draws net names on the copper. Both act on the board under
+the pointer, the canvas or a board view. Press **?**, or the **?** button under the canvas's bar, to
+list every key. A row in that list runs its key when you click it, so a reader with no keyboard
+reaches each one too.
 
 The board view draws in WebGL, and its **WebGL** checkbox switches it to SVG. The browser draws an SVG
 board in one go and answers no clicks until it finishes. On a board of more than 150,000 shapes, a
@@ -55,7 +77,9 @@ made elsewhere on the page changes the board view in two ways.
   included. Vias and through-hole pads add no layer, since each runs through the whole stack and
   the Through row draws it.
 
-The board view only turns layers on. A layer you hid by hand stays hidden until a selection uses it.
+A selection only turns layers on. A layer you hid by hand stays hidden until a selection uses it.
+When the view turns over for a selection, the side now in view takes your choices from the side it
+left, as a flip by hand does ([keys for the board](#keys-for-the-board)).
 A side you turned to by hand, with the flip buttons, holds until the next selection.
 
 Clear **Follow side** to keep the side and the layers you chose. The board view then behaves as
@@ -68,8 +92,8 @@ selection's side and the layers to show along with the sheets that draw it (agni
 
 ## Read how thick each layer is
 
-Say a net runs on In2.Cu and you want to know how far under the surface it sits. Press **Layers** in
-the board view's bar. Each row the board's stack names states its thickness, such as "0.035 mm",
+Say a net runs on In2.Cu and you want to know how far under the surface it sits. Press **L** over
+the board view. Each row the board's stack names states its thickness, such as "0.035 mm",
 or "thickness unknown" when the stack gives none. Copper, mask and silkscreen rows have one, and Edge,
 Through and the fab rows have none. Under the
 rows, a **Stack** table lists the whole board from the top down, the dielectrics between the copper
@@ -84,8 +108,8 @@ whose file gives no thicknesses has a list that states none.
 
 ## Measure on the board
 
-Say you want to check a connector's pitch against its datasheet. Press **Measure** in the board
-view's bar, or press **M** on the canvas. A box in the view's corner shows where the cursor is, in
+Say you want to check a connector's pitch against its datasheet. Press **M** with the pointer over
+the board view or the canvas. A box in the view's corner shows where the cursor is, in
 millimetres on the board, with Y up as the file places it. Click a point, then another, and the box
 shows the distance between them and its steps along x and y. A third click starts a new
 measurement. A click on a pad sets the pad's centre rather than the point under the cursor, so two
@@ -148,7 +172,7 @@ and it stops while the Stack view shows. `make try JOURNEY=measure-a-board` play
 ## See net names on the copper
 
 Say you zoom into a dense corner of the board and want to know which net each track carries. Press
-**Nets** in the board view's bar, or press **N**. Each track then carries its net's name along it,
+**N**. Each track then carries its net's name along it,
 turned so it never reads upside down. A pad or a via carries the name at its centre, and a pour
 carries a few names spread across its copper (agni issue 2029).
 
@@ -159,7 +183,7 @@ hierarchy, such as `/USB Hub/USBC4_D+`, carries its last part, `USBC4_D+`, as Ki
 shows it. A subscript or an overbar in the name draws as one.
 
 The copper on a layer you hide carries no names. The canvas and every board view beside it follow one
-**Nets** setting, and the page keeps it for the design when you reload. The names draw in WebGL and in
+net-names setting, and the page keeps it for the design when you reload. The names draw in WebGL and in
 SVG, and they stay off while the Stack view shows.
 
 ## Measure a net's length

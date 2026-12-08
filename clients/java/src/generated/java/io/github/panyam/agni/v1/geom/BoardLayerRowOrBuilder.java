@@ -34,7 +34,8 @@ public interface BoardLayerRowOrBuilder extends
 
   /**
    * <pre>
-   * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard" or "graphic".
+   * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard", "mask", "paste" or
+   * "graphic", or a documentation kind such as "assembly".
    * </pre>
    *
    * <code>string kind = 2 [json_name = "kind"];</code>
@@ -43,7 +44,8 @@ public interface BoardLayerRowOrBuilder extends
   java.lang.String getKind();
   /**
    * <pre>
-   * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard" or "graphic".
+   * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard", "mask", "paste" or
+   * "graphic", or a documentation kind such as "assembly".
    * </pre>
    *
    * <code>string kind = 2 [json_name = "kind"];</code>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { EVERY_LAYER_KEY, EveryLayerSetting, defaultHidden, everyLayerForced, layerHiding, openHidden, sideRows, layersKey, parseHidden, presetHidden, soloHidden, storageLayers, toggled } from "./boardlayers.js";
+import { EVERY_LAYER_KEY, EveryLayerSetting, carrySide, defaultHidden, filterRows, singleHidden, stepRow, everyLayerForced, layerHiding, openHidden, sideRows, layersKey, parseHidden, presetHidden, soloHidden, storageLayers, toggled } from "./boardlayers.js";
 import type { BoardLayerRow } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 
 const rows = [
@@ -154,5 +154,62 @@ describe("EveryLayerSetting", () => {
     expect(everyLayerForced("?layers=all", undefined)).toBe(true);
     expect(everyLayerForced("?sheet=board", "all")).toBe(true);
     expect(everyLayerForced("?sheet=board&layers=side", "")).toBe(false);
+  });
+});
+
+// The layer list's keys (agni issues 2178 and 2184).
+const board = [
+  { name: "F.SilkS", kind: "silk", side: "front" },
+  { name: "F.Mask", kind: "mask", side: "front" },
+  { name: "F.Cu", kind: "copper", side: "front" },
+  { name: "In1.Cu", kind: "copper", side: "inner" },
+  { name: "B.Cu", kind: "copper", side: "back" },
+  { name: "B.Mask", kind: "mask", side: "back" },
+  { name: "B.SilkS", kind: "silk", side: "back" },
+  { name: "Edge", kind: "edge", side: "" },
+  { name: "Through", kind: "through", side: "" },
+] as unknown as BoardLayerRow[];
+
+describe("singleHidden", () => {
+  it("shows one row and the board edge", () => {
+    const hidden = singleHidden(board, "In1.Cu");
+    expect(board.filter((r) => !hidden.has(r.name)).map((r) => r.name)).toEqual(["In1.Cu", "Edge"]);
+  });
+});
+
+describe("carrySide", () => {
+  it("gives each row on the side turned to its counterpart's state", () => {
+    const hidden = new Set(["F.SilkS", "F.Mask", "B.Cu", "B.SilkS", "In1.Cu"]);
+    expect(sorted(carrySide(board, hidden, "front", "back"))).toEqual(["B.Mask", "B.SilkS", "F.Mask", "F.SilkS", "In1.Cu"]);
+  });
+
+  it("leaves the side turned from, the inner rows and the rows of both sides alone", () => {
+    const hidden = new Set(["B.Cu", "B.Mask", "B.SilkS", "Edge", "In1.Cu"]);
+    expect(sorted(carrySide(board, hidden, "front", "back"))).toEqual(["Edge", "In1.Cu"]);
+  });
+
+  it("pairs rows by kind when their names do not mirror", () => {
+    const ipc = [
+      { name: "SILK_TOP", kind: "silk", side: "front" },
+      { name: "SILK_BOTTOM", kind: "silk", side: "back" },
+    ] as unknown as BoardLayerRow[];
+    expect(sorted(carrySide(ipc, new Set(["SILK_TOP"]), "front", "back"))).toEqual(["SILK_BOTTOM", "SILK_TOP"]);
+  });
+});
+
+describe("filterRows and stepRow", () => {
+  it("keeps the rows whose name or kind holds the text, in stack order", () => {
+    expect(filterRows(board, "silk").map((r) => r.name)).toEqual(["F.SilkS", "B.SilkS"]);
+    expect(filterRows(board, "cu").map((r) => r.name)).toEqual(["F.Cu", "In1.Cu", "B.Cu"]);
+    expect(filterRows(board, "").length).toBe(board.length);
+  });
+
+  it("steps through the rows and stops at either end", () => {
+    const cu = filterRows(board, "copper");
+    expect(stepRow(cu, "F.Cu", 1)).toBe("In1.Cu");
+    expect(stepRow(cu, "B.Cu", 1)).toBe("B.Cu");
+    expect(stepRow(cu, "F.Cu", -1)).toBe("F.Cu");
+    expect(stepRow(cu, "F.SilkS", 1)).toBe("F.Cu");
+    expect(stepRow([], "F.Cu", 1)).toBeNull();
   });
 });

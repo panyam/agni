@@ -39,6 +39,18 @@ afterEach(() => {
   for (const p of built.splice(0)) p.dispose();
 });
 
+// layerPop opens a view's layer popup, as L over the view does (agni issue 2178), and returns it.
+function layerPop(p: SheetPane): HTMLElement {
+  p.openLayers({ x: 0, y: 0 });
+  const open = [...document.querySelectorAll<HTMLElement>(".board-layer-popover:not([hidden])")];
+  return open[open.length - 1];
+}
+
+// layerRow is the row named name in a view's layer popup, which it opens.
+function layerRow(p: SheetPane, name: string): HTMLElement {
+  return [...layerPop(p).querySelectorAll<HTMLElement>(".board-layer-row")].find((r) => r.querySelector(".board-layer-name")?.textContent === name)!;
+}
+
 const EVERY = new EveryLayerSetting(null, true);
 
 function pane(drawnOn: string[], rows: BoardLayerRow[] = ROWS) {
@@ -236,19 +248,19 @@ describe("a sheet view", () => {
 
   it("offers its own board layer list on the board alone", async () => {
     const { p } = pane([]);
-    const button = p.element.querySelector('[data-action="layers"]') as HTMLButtonElement;
-    const pop = p.element.querySelector(".sheetview-layer-pop") as HTMLElement;
     await p.open("s1");
-    expect(button.style.display).toBe("none");
-    expect(p.element.querySelector(".sheetview-layers select, select.sheetview-layers")).toBeNull();
+    expect(p.showsBoard()).toBe(false);
+    p.openLayers({ x: 0, y: 0 });
+    expect(p.layersOpen()).toBe(false);
+    expect(p.element.querySelector('[data-action="layers"]')).toBeNull();
     await p.open("board");
-    expect(button.style.display).toBe("");
-    expect(pop.hidden).toBe(true);
-    button.click();
-    expect(pop.hidden).toBe(false);
+    expect(p.showsBoard()).toBe(true);
+    expect(p.layersOpen()).toBe(false);
+    const pop = layerPop(p);
+    expect(p.layersOpen()).toBe(true);
     expect([...pop.querySelectorAll(".board-layer-name")].map((n) => n.textContent)).toEqual(["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"]);
     await p.open("s1");
-    expect(pop.hidden).toBe(true);
+    expect(p.layersOpen()).toBe(false);
   });
 
   // agni issue 1603: a row the stack names states its thickness, and the stack follows the rows.
@@ -266,13 +278,12 @@ describe("a sheet view", () => {
     } as unknown as BoardStackView;
     deps.render = async (id) => ({ svg: `<svg width="100" height="100"></svg>`, boardLayers: id === "board" ? thick : [], boardStack: id === "board" ? stack : undefined });
     await p.open("board");
-    (p.element.querySelector('[data-action="layers"]') as HTMLButtonElement).click();
-    const pop = p.element.querySelector(".sheetview-layer-pop") as HTMLElement;
+    const pop = layerPop(p);
     expect([...pop.querySelectorAll("[data-thickness]")].map((n) => n.getAttribute("data-thickness"))).toEqual(["0.035 mm", "thickness unknown", "thickness unknown", "0.035 mm"]);
     expect([...pop.querySelectorAll("[data-board-stack] tr")].map((r) => r.textContent)).toEqual(["F.Cu0.035 mm", "dielectric 11.53 mmFR4", "B.Cu0.035 mm"]);
     expect(pop.querySelector(".board-stack-summary")?.textContent).toBe("1.6 mm, as the file states");
     await p.open("s1");
-    expect(pop.querySelector("[data-board-stack]")).toBeNull();
+    expect(pop.hidden).toBe(true);
   });
 
   // agni issue 1486: a board view opens with the fab rows hidden, as the canvas does, and keeps the
@@ -282,9 +293,7 @@ describe("a sheet view", () => {
     const { p } = pane([], [...ROWS, fab]);
     await p.open("board");
     expect(p.hiddenLayersOf()).toEqual(new Set(["F.Fab"]));
-    (p.element.querySelector('[data-action="layers"]') as HTMLButtonElement).click();
-    const row = [...p.element.querySelectorAll(".board-layer-row")].find((r) => r.textContent === "F.Fab") as HTMLElement;
-    row.click();
+    layerRow(p, "F.Fab").click();
     expect(p.hiddenLayersOf().size).toBe(0);
     await p.open("s1");
     await p.open("board");
@@ -303,10 +312,10 @@ describe("a sheet view", () => {
     deps.render = async (id) => ({ svg: `<svg width="100" height="100" data-sheet="${id}" data-mm-per-px="0.1" data-mm-x0="0" data-mm-y0="10"></svg>`, boardLayers: ROWS });
     const handed = vi.spyOn(MeasureTool.prototype, "setFeatures");
     await p.open("board");
-    (p.element.querySelector('[data-action="layers"]') as HTMLButtonElement).click();
-    ([...p.element.querySelectorAll(".board-layer-row")].find((r) => r.textContent === "In1.Cu") as HTMLElement).click();
+    layerRow(p, "In1.Cu").click();
     expect(features).not.toHaveBeenCalled();
-    (p.element.querySelector('[data-action="measure"]') as HTMLButtonElement).click();
+    p.toggleMeasure();
+    expect(p.element.dataset.measuring).toBe("true");
     await vi.waitFor(() => expect(handed).toHaveBeenCalledTimes(1));
     expect(features).toHaveBeenCalledTimes(1);
     const [got, shown] = handed.mock.calls[0];
@@ -337,18 +346,13 @@ describe("a sheet view", () => {
     other.followNetNames(netNames);
     await p.open("board");
     await other.open("board");
-    const button = (v: SheetPane) => v.element.querySelector<HTMLButtonElement>('[data-action="net-names"]')!;
-    expect(button(p).hidden).toBe(false);
-    expect(button(p).getAttribute("aria-pressed")).toBe("false");
-    button(p).click();
+    expect(p.netLabelsActive()).toBe(false);
+    netNames.toggle();
     expect(netNames.on).toBe(true);
     expect(store.get("agni.netNames:/mounts/x/boards/b")).toBe("1");
-    for (const v of [p, other]) {
-      expect(button(v).getAttribute("aria-pressed")).toBe("true");
-      expect(v.netLabelsActive()).toBe(true);
-    }
+    for (const v of [p, other]) expect(v.netLabelsActive()).toBe(true);
     await vi.waitFor(() => expect(features).toHaveBeenCalled());
-    button(other).click();
+    netNames.toggle();
     expect(p.netLabelsActive()).toBe(false);
     expect(store.has("agni.netNames:/mounts/x/boards/b")).toBe(false);
   });
@@ -358,8 +362,7 @@ describe("a sheet view", () => {
     const { p: other } = pane([]);
     await p.open("board");
     await other.open("board");
-    (p.element.querySelector('[data-action="layers"]') as HTMLButtonElement).click();
-    const row = [...p.element.querySelectorAll(".board-layer-row")].find((r) => r.textContent === "In1.Cu") as HTMLElement;
+    const row = layerRow(p, "In1.Cu");
     row.click();
     expect(p.hiddenLayersOf()).toEqual(new Set(["In1.Cu"]));
     expect(p.element.querySelector("style")!.textContent).toBe(`[data-sheetview="${p.id}"] .sheetview-canvas :is([data-layer="In1.Cu"]) { display: none; }`);
@@ -892,12 +895,12 @@ describe("a board view opening the side in view", () => {
     await p.open("board");
     expect(hiddenAsked).toEqual([["B.Cu", "In1.Cu"]]);
     expect(shownRows(p)).toEqual(["F.Cu", "Edge"]);
-    ([...p.element.querySelectorAll(".board-layer-row")].find((r) => r.textContent?.startsWith("In1.Cu")) as HTMLElement).click();
+    layerRow(p, "In1.Cu").click();
     await settle();
     expect(more).toEqual([["B.Cu"]]);
     // A row already drawn asks for nothing.
-    ([...p.element.querySelectorAll(".board-layer-row")].find((r) => r.textContent?.startsWith("In1.Cu")) as HTMLElement).click();
-    ([...p.element.querySelectorAll(".board-layer-row")].find((r) => r.textContent?.startsWith("In1.Cu")) as HTMLElement).click();
+    layerRow(p, "In1.Cu").click();
+    layerRow(p, "In1.Cu").click();
     await settle();
     expect(more).toEqual([["B.Cu"]]);
   });
@@ -915,7 +918,7 @@ describe("a board view opening the side in view", () => {
     // A part whose follow names no copper layer, after the Front preset, which turning over keeps.
     const { p, more } = sidePane({ side: "back", layers: [] });
     await p.open("board");
-    p.element.querySelector<HTMLButtonElement>('.board-layer-preset[title^="show the front side"]')!.click();
+    layerPop(p).querySelector<HTMLButtonElement>('.board-layer-preset[title^="show the front side"]')!.click();
     await p.follow({ kind: "component", ref: "C1" });
     await settle();
     expect(p.element.dataset.side).toBe("back");
@@ -925,7 +928,8 @@ describe("a board view opening the side in view", () => {
 
   it("keeps the reader's choice to open boards with every layer from the layer list", async () => {
     const { p, setting } = sidePane();
-    const box = p.element.querySelector<HTMLInputElement>('[data-action="every-layer"]')!;
+    await p.open("board");
+    const box = layerPop(p).querySelector<HTMLInputElement>('[data-action="every-layer"]')!;
     expect(box.checked).toBe(false);
     box.checked = true;
     box.dispatchEvent(new Event("change"));
@@ -967,8 +971,7 @@ describe("a board view following a selection's side and layers", () => {
     return p;
   };
   const hide = (p: SheetPane, name: string) => {
-    (p.element.querySelector('[data-action="layers"]') as HTMLButtonElement).click();
-    ([...p.element.querySelectorAll(".board-layer-row")].find((r) => r.textContent === name) as HTMLElement).click();
+    layerRow(p, name).click();
   };
   const followBox = (p: SheetPane) => p.element.querySelector('[data-action="follow-side"]') as HTMLInputElement;
 
@@ -984,6 +987,27 @@ describe("a board view following a selection's side and layers", () => {
     expect(p.element.dataset.side).toBe("front");
   });
 
+  // agni issue 2184: silkscreen hidden on the front stays hidden once the view turns to the back, and
+  // a reload keeps the choice with the view's turn.
+  it("carries the silkscreen choice to the side it turns to, and keeps it across a reload", async () => {
+    const store = new Map<string, string>();
+    const turns: SheetPaneDeps["turns"] = { load: (id) => parseTurn(store.get(id) ?? null), save: (id, turn) => void store.set(id, JSON.stringify(turn)) };
+    const { p, deps } = pane([], SIDED);
+    deps.turns = turns;
+    await p.open("board");
+    hide(p, "F.SilkS");
+    (p.element.querySelector('[data-action="flip-h"]') as HTMLButtonElement).click();
+    expect(p.element.dataset.side).toBe("back");
+    expect(p.hiddenLayersOf().has("B.SilkS")).toBe(true);
+    expect(p.hiddenLayersOf().has("B.Cu")).toBe(false);
+    const { p: again, deps: reloaded } = pane([], SIDED);
+    reloaded.turns = turns;
+    await again.open("board");
+    expect(again.element.dataset.side).toBe("back");
+    expect([...again.hiddenLayersOf()].sort()).toEqual([...p.hiddenLayersOf()].sort());
+  });
+
+  // The flip carries the hidden front silkscreen to the back (agni issue 2184).
   it("shows an inner-layer net's layer and keeps the side and every other choice", async () => {
     const p = await onBoard();
     hide(p, "In1.Cu");
@@ -991,7 +1015,7 @@ describe("a board view following a selection's side and layers", () => {
     (p.element.querySelector('[data-action="flip-h"]') as HTMLButtonElement).click();
     await p.follow(N1);
     expect(p.element.dataset.side).toBe("back");
-    expect([...p.hiddenLayersOf()]).toEqual(["F.SilkS"]);
+    expect([...p.hiddenLayersOf()].sort()).toEqual(["B.SilkS", "F.SilkS"]);
   });
 
   it("keeps a side the reader set by hand until the next selection", async () => {
@@ -1310,8 +1334,7 @@ describe("a board view's stack view", () => {
   it("labels each stack row the file gives no thickness with the thickness the stack view draws it at", async () => {
     const { p } = stackPane(true, stackGl().gl);
     await p.open("board");
-    press(p, '[data-action="layers"]');
-    const defaults = [...p.element.querySelectorAll("[data-board-stack] tr")].map((r) => [
+    const defaults = [...layerPop(p).querySelectorAll("[data-board-stack] tr")].map((r) => [
       r.querySelector(".board-stack-name")?.textContent,
       r.querySelector("[data-stack-default]")?.textContent ?? null,
     ]);

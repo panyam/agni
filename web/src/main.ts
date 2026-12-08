@@ -3,7 +3,7 @@
 // the canvas, the panel islands and the ViewerPresenter that feeds them, and the LifecycleController
 // initializes each island. The page has no file tree (WS9-049).
 
-import { BaseComponent, EventBus, LifecycleController, type LCMComponent } from "@panyam/tsappkit";
+import { BaseComponent, EventBus, KeyboardShortcutManager, LifecycleController, type LCMComponent } from "@panyam/tsappkit";
 import { CanvasComponent } from "./canvas.js";
 import { type CompareTarget, comparePickerIsland } from "./comparepicker.js";
 import { controlBarIsland } from "./controlbar.js";
@@ -58,6 +58,7 @@ import { admit } from "./admit.js";
 import { createViewerDock, openDiffPanel, closeDiffPanel } from "./dock.js";
 import { SheetViews } from "./sheetviews.js";
 import { glDrawing, locatedOf, parseTurn, turnKey, type Located, type SheetPane } from "./sheetpane.js";
+import { LayerPopover } from "./layerpopover.js";
 import { chooseSheet } from "./sheetfollow.js";
 import { SheetFormat } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { highlightMenu, loadHighlightStyle, loadShowAll } from "./highlightstyle.js";
@@ -518,47 +519,24 @@ class AppRoot extends BaseComponent {
       onMode: (mode) => void presenter.setMode(mode),
       onClearHighlights: () => void presenter.clearHighlights(),
     });
-    // Measure sits beside the control bar and shows while the canvas draws a board (agni issue 133).
-    // M turns it on and off there, and Escape stops it.
-    const measureButton = document.createElement("button");
-    measureButton.type = "button";
-    measureButton.className = "mode-btn canvas-measure";
-    measureButton.dataset.action = "measure";
-    measureButton.textContent = "Measure";
-    measureButton.title = "measure on the board: click two points, or two pads (M, Esc stops)";
-    measureButton.hidden = true;
-    measureButton.setAttribute("aria-pressed", "false");
-    measureButton.addEventListener("click", () => surface.measure.toggle());
-    // Measure, Nets and Find sit in one row under the canvas's bar, outside the bar's grid, so the
-    // step controls keep their places (agni issue 2001) and Measure takes its own width (agni 2029).
+    // Find and the keys button sit in one row under the canvas's bar, outside the bar's grid, so the
+    // step controls keep their places (agni issue 2001). Measure and Nets are the keys M and N, and
+    // the keys button lists every key (agni issue 2184).
     const tools = document.createElement("div");
     tools.className = "canvas-tools";
     (controlsEl.closest(".canvas-bar") ?? controlsEl).after(tools);
-    // Nets draws each net's name on the board's copper (agni issue 2029). N turns it on and off, and
-    // every board on the page follows the one setting, kept for the design across reloads.
-    const netsButton = document.createElement("button");
-    netsButton.type = "button";
-    netsButton.className = "mode-btn canvas-nets";
-    netsButton.dataset.action = "net-names";
-    netsButton.textContent = "Nets";
-    netsButton.title = "draw net names on the copper (N)";
-    netsButton.hidden = true;
-    netsButton.addEventListener("click", () => netNames.toggle());
-    tools.append(measureButton, netsButton);
+    // The page says when the canvas draws a board Measure can read, for the board keys and the walks.
     surface.measure.onSheet = (available) => {
-      measureButton.hidden = !available;
-      netsButton.hidden = !available;
+      document.body.dataset.boardOnCanvas = String(available);
     };
     surface.netLabels.load = () => presenter.boardFeatures();
     surface.netLabels.setFeatures(null, (f) => featureOnShow(f, (row) => presenter.boardRowShown(row)));
     netNames.subscribe((on) => {
-      netsButton.setAttribute("aria-pressed", String(on));
-      netsButton.classList.toggle("active", on);
+      document.body.dataset.netNames = String(on);
       surface.netLabels.setActive(on);
     });
     surface.measure.onChange = (on) => {
-      measureButton.setAttribute("aria-pressed", String(on));
-      measureButton.classList.toggle("active", on);
+      canvasEl.dataset.measuring = String(on);
       // The board's features come once Measure turns on, so a reader who never measures never fetches
       // them (agni issue 2027). The tool reads only the copper of the rows on show.
       if (!on) return;
@@ -600,22 +578,67 @@ class AppRoot extends BaseComponent {
       },
     });
     tools.append(findBox.element);
-    document.addEventListener("keydown", (e) => {
-      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || isTextEntry(e.target)) return;
-      e.preventDefault();
-      findBox.focus();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key.toLowerCase() !== "m" || e.metaKey || e.ctrlKey || e.altKey || isTextEntry(e.target)) return;
-      if (!surface.measure.available()) return;
-      e.preventDefault();
-      surface.measure.toggle();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key.toLowerCase() !== "n" || e.metaKey || e.ctrlKey || e.altKey || isTextEntry(e.target)) return;
-      e.preventDefault();
-      netNames.toggle();
-    });
+    // The page's keys, and the list of them that ? or the keys button shows (agni issues 2178 and
+    // 2184). The board keys act on the board under the pointer: a board view's, or the canvas's.
+    const keys = new KeyboardShortcutManager({ helpTitle: "Keyboard shortcuts" });
+    const keysButton = document.createElement("button");
+    keysButton.type = "button";
+    keysButton.className = "mode-btn canvas-keys";
+    keysButton.dataset.action = "keys";
+    keysButton.textContent = "?";
+    keysButton.title = "list the keyboard shortcuts (?)";
+    keysButton.setAttribute("aria-label", "keyboard shortcuts");
+    keysButton.addEventListener("click", () => keys.toggleHelp());
+    tools.append(keysButton);
+    let pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    document.addEventListener("pointermove", (e) => (pointer = { x: e.clientX, y: e.clientY }), { capture: true, passive: true });
+    // boardUnderPointer is the board view under the pointer when it shows a board, the canvas when the
+    // pointer is anywhere else and the canvas shows a board, and null otherwise.
+    const boardUnderPointer = (): SheetPane | "canvas" | null => {
+      const pane = sheetViews.holding(document.elementFromPoint(pointer.x, pointer.y));
+      if (pane) return pane.showsBoard() ? pane : null;
+      return surface.measure.available() ? "canvas" : null;
+    };
+    let canvasLayers: LayerPopover | null = null;
+    keys.register([
+      { key: "/", category: "Find", description: "Find a part, net or pin by name", handler: () => findBox.focus() },
+      { key: "mod+f", category: "Find", description: "Find by name in the Query panel", listOnly: true, handler: () => {} },
+      { key: "mod+shift+f", category: "Find", description: "Put the cursor in the query box", listOnly: true, handler: () => {} },
+      {
+        key: "l",
+        category: "Board",
+        description: "Show the layers of the board under the pointer",
+        contextFilter: () => boardUnderPointer() !== null,
+        handler: () => {
+          const board = boardUnderPointer();
+          if (board === "canvas") (canvasLayers ??= new LayerPopover(presenter.boardLayerHost())).show(pointer);
+          else board?.openLayers(pointer);
+        },
+      },
+      {
+        key: "m",
+        category: "Board",
+        description: "Measure on the board under the pointer: click two points, or two pads",
+        contextFilter: () => boardUnderPointer() !== null,
+        handler: () => {
+          const board = boardUnderPointer();
+          if (board === "canvas") surface.measure.toggle();
+          else board?.toggleMeasure();
+        },
+      },
+      { key: "n", category: "Board", description: "Draw net names on the copper of every board", handler: () => netNames.toggle() },
+      { key: "Tab", category: "Board", description: "While measuring, take the next feature under the cursor", listOnly: true, handler: () => {} },
+      { key: "Escape", category: "Board", description: "Stop measuring, or clear the highlight", listOnly: true, handler: () => {} },
+      { key: "ArrowDown", category: "Layer list", description: "Move to the next layer, or show it alone in single-layer mode", listOnly: true, handler: () => {} },
+      { key: "ArrowUp", category: "Layer list", description: "Move to the previous layer", listOnly: true, handler: () => {} },
+      { key: " ", category: "Layer list", description: "Show or hide the layer", listOnly: true, handler: () => {} },
+      { key: "Enter", category: "Layer list", description: "Show the layer alone, or show the layers again", listOnly: true, handler: () => {} },
+      { key: "[", category: "Selection", description: "Step back to the previous selection", listOnly: true, handler: () => {} },
+      { key: "]", category: "Selection", description: "Step forward to the next selection", listOnly: true, handler: () => {} },
+      { key: ",", category: "Selection", description: "Open the previous sheet that draws the selection", listOnly: true, handler: () => {} },
+      { key: ".", category: "Selection", description: "Open the next sheet that draws the selection", listOnly: true, handler: () => {} },
+      { key: "mod+g", category: "Page", description: "Show or hide the Sheets drawer", listOnly: true, handler: () => {} },
+    ]);
     // Escape clears the highlight. It lives here and not in pagegestures, which routes only the
     // datasheet workbench's keys and never sees this canvas (agni issue 348). An open picker owns
     // Escape, and so does a text field the reader is typing in. An open drawer owns it too, and the

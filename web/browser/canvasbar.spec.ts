@@ -93,24 +93,26 @@ describe("the canvas toolbar", () => {
     }
   }, 150_000);
 
-  // agni issue 2029: on a board, Measure, Nets and the Find button sit in one row under the bar, each
-  // as wide as its text, with the step controls where they were on a schematic sheet. Measure once sat
-  // in the bar's grid with no slot and stretched across its wide first column.
-  it("keeps Measure, Nets and Find as wide as their text on a board, in one row", async () => {
+  // agni issue 2029: on a board, the tools under the bar sit in one row, each as wide as its text,
+  // with the step controls where they were on a schematic sheet. Measure once sat in the bar's grid
+  // with no slot and stretched across its wide first column. Measure and Nets are now the keys M and
+  // N, and the keys button lists them (agni issue 2184).
+  it("keeps the keys button and Find as wide as their text on a board, in one row", async () => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     try {
       await openCut(page);
       const onSchematic = await boxes(page);
       await page.goto(`${base()}/mounts/probe/boards/jetson-cut/view?mode=svg&sheet=board`, { waitUntil: "networkidle" });
-      await page.waitForSelector(".canvas-measure:not([hidden])", { timeout: 60_000 });
+      await page.waitForSelector('body[data-board-on-canvas="true"]', { timeout: 60_000 });
       const tools = await page.evaluate(() =>
-        [".canvas-measure", ".canvas-nets", ".find-open"].map((s) => {
+        [".canvas-keys", ".find-open"].map((s) => {
           const r = document.querySelector(s)!.getBoundingClientRect();
           return { s, width: r.width, top: Math.round(r.top) };
         }),
       );
       for (const t of tools) expect(t.width, `${t.s} spans the canvas`).toBeLessThan(100);
       expect(new Set(tools.map((t) => t.top)).size, "the tools share one row").toBe(1);
+      expect(await page.locator(".canvas-measure, .canvas-nets").count(), "Measure and Nets are keys now").toBe(0);
       expect(await boxes(page), "a board moved the step controls").toBe(onSchematic);
     } finally {
       await page.close();

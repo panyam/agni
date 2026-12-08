@@ -340,7 +340,8 @@ message BoardLayerRow {
   // name is the layer's own name ("F.Cu", "In1.Cu", "F.SilkS"), or "Edge", "Through" or "Zones"
   // for the three rows that hold no single layer.
   string name = 1;
-  // kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard" or "graphic".
+  // kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard", "mask", "paste" or
+  // "graphic", or a documentation kind such as "assembly".
   string kind = 2;
   // side is "front", "back" or "inner", or "" for a row that belongs to both sides.
   string side = 3;
