@@ -464,8 +464,16 @@ when a followed source moves, or notes the new version as `newer_version` on a d
 
 The server reads each artifact to find its type and its entry, with the grouping `ProposeDesigns`
 uses on a dropped folder. Files that make two designs are refused, since the artifact would hold two
-sources. From the types it picks the file analysis reads, the netlist, else the schematic, else the
+sources. So is a board the artifact's design leaves unread, such as a `.kicad_pcb` beside an ODB++
+job. From the types it picks the file analysis reads, the netlist, else the schematic, else the
 board (C21). Every other artifact a reader opens is a companion.
+
+A design holds at most one netlist, one schematic and one board (agni issue 2218). `SourcesFor` reads
+the first schematic and the first board among the companions, so a second of either would be kept
+and never read. A `design.yaml` that names two schematics or two boards is refused where it is
+parsed, and so is a stored design whose artifacts would hold two. Both name the two files, and the
+CLI and a server refuse the same designs (C32). A netlist's grouping takes one drawing of its stem,
+the `.eds` over a `.kicad_sch`, and lists the other as unread.
 
 Picture a folder holding an ODB++ board and an EDIF schematic export. No file name pairs the two,
 so grouping alone sees two designs. The folder's `design.yaml` names the board as its entry and the

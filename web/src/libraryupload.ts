@@ -205,11 +205,32 @@ export interface KindChoice {
 export const ARTIFACT_KINDS: KindChoice[] = [
   { kind: "schematic", label: "Schematic", hint: "a root sheet and its child sheets, with the .kicad_pro if there is one", folder: true, type: ArtifactType.SCHEMATIC },
   { kind: "board", label: "Board", hint: "a .kicad_pcb with its .kicad_pro, or an ODB++ job's folder", folder: true, type: ArtifactType.BOARD },
-  { kind: "netlist", label: "Netlist", hint: "one netlist file, such as an EDIF .edn", folder: false, type: ArtifactType.NETLIST },
+  { kind: "netlist", label: "Netlist", hint: "one netlist file, such as an EDIF .edn. A KiCad schematic carries its own netlist, so a KiCad design leaves this empty", folder: false, type: ArtifactType.NETLIST },
   { kind: "symbols", label: "Symbol library", hint: "a folder of .sym or .kicad_sym files", folder: true, type: ArtifactType.SYMBOLS },
   { kind: "other", label: "Other files", hint: "files kept with the design and never read, such as a PDF", folder: false, type: ArtifactType.OTHER },
   { kind: "folder", label: "Whole design folder", hint: "a folder the server sorts into artifacts, leaving out files no reader opens", folder: true, type: ArtifactType.UNSPECIFIED },
 ];
+
+// SLOT_KINDS are the three kinds a design reads at most one of each (agni issue 2218). The page shows
+// a slot for each, and a slot that holds one replaces it.
+export const SLOT_KINDS: ArtifactKind[] = ["netlist", "schematic", "board"];
+
+// SUPPORT_KINDS are the kinds a design may hold any number of, and the whole-folder upload.
+export const SUPPORT_KINDS: ArtifactKind[] = ["symbols", "other", "folder"];
+
+// slotArtifact is the artifact a design holds in kind's slot, or undefined when the slot is empty.
+export function slotArtifact(kind: ArtifactKind, artifacts: Artifact[]): Artifact | undefined {
+  const t = kindChoice(kind).type;
+  return artifacts.find((a) => a.type === t);
+}
+
+// slotId names the artifact an upload into kind's slot writes: the one already there, so an upload
+// replaces it, or else a new id named for the kind.
+export function slotId(kind: ArtifactKind, artifacts: Artifact[]): string {
+  const id = (name: string) => name.slice(name.lastIndexOf("/") + 1);
+  const held = slotArtifact(kind, artifacts);
+  return held ? id(held.name) : nextArtifactId(kind, artifacts.map((a) => id(a.name)));
+}
 
 // kindChoice is the choice for a kind.
 export function kindChoice(kind: ArtifactKind): KindChoice {
@@ -225,8 +246,9 @@ export function nextArtifactId(kind: ArtifactKind, taken: string[]): string {
   return id;
 }
 
-// addArtifact sends picked files to a design as one new artifact, id, that the server checks holds
-// kind. It never groups them, so a board picked alone is a board (agni issue 2205).
+// addArtifact sends picked files to a design as artifact id, which the server checks holds kind. An
+// artifact of that id is replaced whole. It never groups them, so a board picked alone is a board
+// (agni issue 2205).
 export async function addArtifact(designs: DesignsClient, uploads: UploadsClient, design: string, id: string, kind: ArtifactKind, files: Picked): Promise<Artifact> {
   const m = await manifestOf(stripCommonFolder(files));
   if (m.files.length === 0) throw new Error("nothing to send: every file picked is hidden");

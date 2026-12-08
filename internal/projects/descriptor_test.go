@@ -83,6 +83,11 @@ func TestParseDesignRejects(t *testing.T) {
 		// believes they declared companions, and nothing says otherwise.
 		{"unknown field", "name: g\nentry: a.edn\ncompanion: [b.kicad_pcb]\n", "field companion not found"},
 		{"empty", "", "is empty"},
+		// A design reads one schematic and one board, so a second of either is refused rather than
+		// silently left unread.
+		{"two schematics", "name: g\nentry: a.edn\ncompanions: [a.eds, a.kicad_sch]\n", "two schematics, a.eds and a.kicad_sch"},
+		{"schematic entry and companion", "name: g\nentry: a.kicad_sch\ncompanions: [b.kicad_sch]\n", "two schematics, a.kicad_sch and b.kicad_sch"},
+		{"two boards", "name: g\nentry: a.edn\ncompanions: [a.kicad_pcb, b.kicad_pcb]\n", "two boards, a.kicad_pcb and b.kicad_pcb"},
 		// A revision is declared file by file, and a file belongs to one revision at most, so a board
 		// is never shared between two netlists that differ (agni issue 848).
 	}

@@ -18,7 +18,7 @@ import { uriMount } from "@agni/web-shared/uri.js";
 import { designClient, packClient, projectClient, serverClient, uploadsClient } from "./api.js";
 import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, lastSegment, packUrl, projectUrl, reportState, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
-import { addArtifact, ARTIFACT_KINDS, designId, groupBySeries, importFolder, kindChoice, libraryUrl, nextArtifactId, pickWords, replaceArtifact, summarize, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
+import { addArtifact, designId, groupBySeries, importFolder, kindChoice, libraryUrl, nextArtifactId, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, SUPPORT_KINDS, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact } from "./linkform.js";
 
 // noStore words the answer of a server started without --store or --uploads.
@@ -244,18 +244,39 @@ export function FilePicker(props: { label: string; onPick: (files: Picked) => vo
   );
 }
 
+// Slot is one of a design's netlist, schematic and board. It names the artifact it holds, and its
+// picker adds one or replaces it (agni issue 2218). A linked artifact is replaced at its source, so
+// its slot offers no picker.
+function Slot(props: { kind: ArtifactKind; held: Artifact | undefined; onPick: (files: Picked) => void }) {
+  const choice = () => kindChoice(props.kind);
+  const short = () => (props.held ? props.held.name.slice(props.held.name.lastIndexOf("/") + 1) : "");
+  return (
+    <div class="lb-slot" data-testid={`slot-${props.kind}`} data-held={short()}>
+      <strong>{choice().label}</strong>{" "}
+      <span class="lb-slot-held">{props.held ? `${short()}, reads ${props.held.entry || "nothing"}` : "none yet"}</span>
+      <Show
+        when={!props.held?.source?.readHash}
+        fallback={<p class="lb-note">Linked from a mount. Unlink it to replace it with an upload.</p>}
+      >
+        <p class="lb-note">{`${props.held ? "Replace with" : "Pick"} ${choice().hint}.`}</p>
+        <FilePicker label="" testid={`slot-${props.kind}-pick`} folder={choice().folder} onPick={props.onPick} />
+      </Show>
+    </div>
+  );
+}
+
 // AddUpload adds one artifact from picked files. The person says what the artifact holds, so the
 // server checks the files rather than grouping them (agni issue 2205), and a folder can be picked only
 // for a kind that is one. "A whole design folder" still sends a folder for the server to sort.
 function AddUpload(props: { taken: () => string[]; onPick: (kind: ArtifactKind, id: string, files: Picked) => void }) {
-  const [kind, setKind] = createSignal<ArtifactKind>("schematic");
+  const [kind, setKind] = createSignal<ArtifactKind>(SUPPORT_KINDS[0]);
   const choice = () => kindChoice(kind());
   return (
     <div class="lb-add-upload" data-testid="import-files">
       <label>
         Upload as{" "}
         <select data-testid="artifact-kind" value={kind()} onChange={(ev) => setKind(ev.currentTarget.value as ArtifactKind)}>
-          <For each={ARTIFACT_KINDS}>{(c) => <option value={c.kind}>{c.label}</option>}</For>
+          <For each={SUPPORT_KINDS}>{(k) => <option value={k}>{kindChoice(k).label}</option>}</For>
         </select>
       </label>
       <p class="lb-note" data-testid="artifact-kind-hint">
@@ -1053,6 +1074,20 @@ function DesignPage(props: { id: string }) {
         <section class="lb-add" data-testid="add-artifact">
           <h3>Add artifact</h3>
           <Show when={keepsFiles()} fallback={<p class="lb-note">{noFiles}</p>}>
+            <h4>Netlist, schematic and board</h4>
+            <p class="lb-note">A design reads one of each. An upload into a slot that holds one replaces it.</p>
+            <div class="lb-slots" data-testid="slots">
+              <For each={SLOT_KINDS}>
+                {(kind) => (
+                  <Slot
+                    kind={kind}
+                    held={slotArtifact(kind, artifacts())}
+                    onPick={(files) => act(`Sending the ${kind}…`, () => addArtifact(designClient(), uploadsClient(), name, slotId(kind, artifacts()), kind, files))}
+                  />
+                )}
+              </For>
+            </div>
+            <h4>Supporting files</h4>
             <AddUpload
               taken={() => artifacts().map((a) => a.name.slice(a.name.lastIndexOf("/") + 1))}
               onPick={(kind, id, files) =>

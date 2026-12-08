@@ -68,8 +68,9 @@ func (s *WorkspaceService) ProposeDesigns(ctx context.Context, req *webapi.Propo
 //   - In each folder, netlists whose names share a first word (board.edn, board-rev-b.edn) are ONE
 //     design's revisions, never merged. The entry is the first with a `.eds` of its stem, or else
 //     the first. Each `.eds` of a netlist's stem is that netlist's schematic companion, and every
-//     other netlist is a revision. A netlist's companions are the `.eds`, `.kicad_sch` and
-//     `.kicad_pcb` of its own stem. Netlists with different first words are separate designs.
+//     other netlist is a revision. A netlist's companions are one drawing of its own stem, the
+//     `.eds` or else the `.kicad_sch`, and the `.kicad_pcb`. A design reads one schematic, so a
+//     `.kicad_sch` beside the `.eds` is unread. Netlists with different first words are separate designs.
 //     Inferring this is safe here because the visitor sees the proposal and edits it first. On a
 //     server it is not safe (agni 528).
 //   - A `.eds` with no netlist of its stem is a design of its own, with a note, since a drawing's
@@ -343,14 +344,26 @@ func (p *proposer) edif() {
 		nets := groups[k]
 		// A netlist's companions are the views of the same name beside it. They are a schematic
 		// export, a KiCad schematic (with its child sheets, read through it) and a KiCad board.
+		// A design reads one schematic, so the .eds wins over a .kicad_sch of the same stem, and
+		// secondDrawing names the one left over.
 		companionOf := func(n string) []string {
 			var out []string
+			drawn := false
 			for _, e := range []string{".eds", ".kicad_sch", ".kicad_pcb"} {
-				if c := sibling(n, e); p.free(c) {
-					out = append(out, c)
+				c := sibling(n, e)
+				if !p.free(c) || (e != ".kicad_pcb" && drawn) {
+					continue
 				}
+				drawn = drawn || e != ".kicad_pcb"
+				out = append(out, c)
 			}
 			return out
+		}
+		secondDrawing := func(n string) string {
+			if eds, sch := sibling(n, ".eds"), sibling(n, ".kicad_sch"); p.free(eds) && p.free(sch) {
+				return sch
+			}
+			return ""
 		}
 		readsOf := func(n string) []string {
 			out := []string{n}
@@ -390,6 +403,14 @@ func (p *proposer) edif() {
 				// in the same folder. The note names them to move out instead.
 				for _, f := range readsOf(n) {
 					p.claim(f)
+				}
+			}
+		}
+		if second := secondDrawing(entry); second != "" {
+			for _, f := range p.sheetClosure(second) {
+				if p.free(f) {
+					p.claim(f)
+					p.resp.Unread = append(p.resp.Unread, &webapi.UnreadFile{Path: f, Reason: fmt.Sprintf("a second schematic of %s, beside %s; a design reads one, so give it a folder of its own", path.Base(entry), path.Base(sibling(entry, ".eds")))})
 				}
 			}
 		}
