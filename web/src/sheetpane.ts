@@ -628,8 +628,9 @@ export class SheetPane {
   }
 
   private setExploded(on: boolean): void {
-    // The stack view is 3D, so the 2D measuring tool stops while it shows.
+    // The stack view is 3D, so the 2D measuring tool stops and the flat net names hide while it shows.
     if (on) this.surface.measure.setActive(false);
+    this.surface.netLabels.setPaused(on);
     this.measureButton.disabled = on;
     this.netsButton.disabled = on;
     this.exploded = on;

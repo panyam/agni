@@ -305,7 +305,7 @@ describe("the viewer improvements exercise", () => {
 
       // #2182: the net names hide while the Stack view shows. The labels must show before Stack, or
       // their absence after would prove nothing.
-      await step("nets hide in Stack", "jetson-cut", { waitsOn: ["#2182"], needs: ["board beside schematic"] }, async () => {
+      await step("nets hide in Stack", "jetson-cut", { needs: ["board beside schematic"] }, async () => {
         await press(page, "net-names");
         const labels = page.locator(`${PANE} .net-labels`).first();
         await labels.waitFor({ state: "visible", timeout: 30_000 });
