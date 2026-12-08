@@ -117,6 +117,10 @@ func TestEveryTrackSegmentConsumerSeesArcs(t *testing.T) {
 			case "gen", "node_modules", "web", "tools", "docsite", ".git":
 				return filepath.SkipDir
 			}
+			// A nested worktree or clone, such as an agent's under .claude/worktrees, holds another branch's code.
+			if _, err := os.Stat(filepath.Join(path, ".git")); err == nil && rel != "." {
+				return filepath.SkipDir
+			}
 			return nil
 		}
 		if !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
