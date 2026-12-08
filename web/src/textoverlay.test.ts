@@ -281,3 +281,22 @@ describe("recoloured layers", () => {
     expect(fill("R1")).toBe("#c1b61b");
   });
 });
+
+// A board's WebGL text draws in DarkStyle's colours on a dark page, and a reader's layer colour still
+// wins (agni issue 2179).
+describe("themed text", () => {
+  it("maps each label's colour through the dark palette, text colours first", () => {
+    const host = document.createElement("div");
+    const overlay = new TextOverlay(host);
+    const label = { x: 10, y: 20, text: "", height: 5, rotationDeg: 0, justify: "", color: "#c1b61b", maxWidth: 0, runs: [] };
+    overlay.setContent([], [{ ...label, text: "R1", group: 11 }, { ...label, text: "note", color: "#333333" }], "");
+    const fill = (t: string) => [...host.querySelectorAll<SVGElement>("text")].find((e) => e.textContent === t)!.getAttribute("fill");
+    overlay.setTheme("dark");
+    expect([fill("R1"), fill("note")]).toEqual(["#f2eda1", "#dddddd"]);
+    overlay.setRecolour([{ groups: [11], from: "#c1b61b", to: "#ff8800" }]);
+    expect(fill("R1")).toBe("#ff8800");
+    overlay.setTheme("light");
+    overlay.setRecolour([]);
+    expect([fill("R1"), fill("note")]).toEqual(["#c1b61b", "#333333"]);
+  });
+});

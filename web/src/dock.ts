@@ -331,8 +331,6 @@ export function createViewerDock(container: HTMLElement, park: HTMLElement, menu
     drawersChanged: () => syncChips(),
     storage,
     key: LAYOUT_KEY,
-    // The viewer's page is light-only.
-    theme: () => "light",
     drawers: { left: { size: 280 }, right: { size: 0.34 } },
   });
   dockReady = true;

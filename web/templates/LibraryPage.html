@@ -3,22 +3,22 @@
 {{ define "HeadExtra" }}
 <style>
   .lb-app { max-width: 920px; margin: 0 auto; padding: 32px 20px 60px; }
-  .lb-app h1 { font-size: 20px; margin: 0 0 4px; color: #222; }
-  .lb-app h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: #888; margin: 22px 0 8px; border-top: 1px solid #e5e5e5; padding-top: 10px; }
-  .lb-tagline { color: #777; margin: 0 0 20px; }
-  .lb-app h2.lb-title { font-size: 18px; text-transform: none; letter-spacing: 0; color: #222; border: 0; padding: 0; margin: 8px 0 4px; }
+  .lb-app h1 { font-size: 20px; margin: 0 0 4px; color: var(--fg-222); }
+  .lb-app h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--fg-888); margin: 22px 0 8px; border-top: 1px solid var(--line-e5e5e5); padding-top: 10px; }
+  .lb-tagline { color: var(--fg-777); margin: 0 0 20px; }
+  .lb-app h2.lb-title { font-size: 18px; text-transform: none; letter-spacing: 0; color: var(--fg-222); border: 0; padding: 0; margin: 8px 0 4px; }
   .lb-artifacts td .lb-drop { display: inline-flex; border: 0; padding: 0; gap: 6px; }
   .lb-delete { margin-left: 6px; }
   .lb-list { list-style: none; margin: 0; padding: 0; }
-  .lb-row { display: flex; align-items: baseline; gap: 12px; padding: 5px 0; border-bottom: 1px solid #f0f0f0; }
+  .lb-row { display: flex; align-items: baseline; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--line-f0f0f0); }
   .lb-link { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: inherit; }
   .lb-link:hover .lb-label { text-decoration: underline; }
-  .lb-label { font-weight: 600; color: #222; }
-  .lb-id, .lb-when, .lb-meta { color: #999; font-size: 12px; }
-  .lb-latest { font-size: 11px; color: #166534; background: #dcfce7; border-radius: 3px; padding: 1px 6px; }
-  .lb-open { font-size: 12px; color: #2563eb; }
-  .lb-note { color: #888; font-size: 12px; margin: 6px 0; }
-  .lb-status { color: #555; min-height: 1.2em; }
+  .lb-label { font-weight: 600; color: var(--fg-222); }
+  .lb-id, .lb-when, .lb-meta { color: var(--fg-999); font-size: 12px; }
+  .lb-latest { font-size: 11px; color: var(--fg-166534); background: var(--bg-dcfce7); border-radius: 3px; padding: 1px 6px; }
+  .lb-open { font-size: 12px; color: var(--fg-2563eb); }
+  .lb-note { color: var(--fg-888); font-size: 12px; margin: 6px 0; }
+  .lb-status { color: var(--fg-555); min-height: 1.2em; }
   .lb-new { margin-top: 30px; display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
   .lb-new label { display: flex; gap: 8px; align-items: baseline; }
   .lb-new label input { flex: 1; padding: 4px 6px; }
@@ -30,59 +30,59 @@
   .lb-link label { display: flex; gap: 8px; align-items: baseline; }
   .lb-link label input, .lb-link label select { flex: 1; padding: 4px 6px; }
   .lb-link .mount-add form { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .lb-browse { border: 1px solid #e5e5e5; border-radius: 4px; padding: 4px 8px; max-height: 240px; overflow-y: auto; }
+  .lb-browse { border: 1px solid var(--line-e5e5e5); border-radius: 4px; padding: 4px 8px; max-height: 240px; overflow-y: auto; }
   .lb-browse ul { list-style: none; margin: 0; padding: 0; }
-  .lb-browse button { background: none; border: 0; padding: 2px 0; cursor: pointer; font: inherit; color: #1a5fd0; text-align: left; }
-  .lb-browse .lb-picked { font-weight: 600; color: #222; }
+  .lb-browse button { background: none; border: 0; padding: 2px 0; cursor: pointer; font: inherit; color: var(--fg-1a5fd0); text-align: left; }
+  .lb-browse .lb-picked { font-weight: 600; color: var(--fg-222); }
   .lb-link-more { margin: 10px 0; }
   .lb-link-controls .lb-ref { width: 9em; padding: 2px 4px; }
-  .lb-access { color: #8a5a00; }
+  .lb-access { color: var(--fg-8a5a00); }
   .lb-revisions td { padding: 2px 10px 2px 0; font-size: 13px; }
-  .lb-versions { font-family: ui-monospace, monospace; color: #555; }
-  .lb-drop { border: 1px dashed #bbb; border-radius: 6px; padding: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; color: #666; }
-  .lb-drop-over { border-color: #2563eb; background: #f8faff; }
-  .lb-slot { border-top: 1px solid #eee; padding: 10px 0; }
+  .lb-versions { font-family: ui-monospace, monospace; color: var(--fg-555); }
+  .lb-drop { border: 1px dashed var(--line-bbb); border-radius: 6px; padding: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--fg-666); }
+  .lb-drop-over { border-color: var(--line-2563eb); background: var(--bg-f8faff); }
+  .lb-slot { border-top: 1px solid var(--line-eee); padding: 10px 0; }
   .lb-slot .lb-note { margin: 4px 0 8px; }
   .lb-submit { align-self: flex-start; padding: 5px 12px; }
   .lb-new-btn { flex: none; padding: 4px 14px; }
   .lb-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.3); display: flex; align-items: flex-start; justify-content: center; padding-top: 10vh; z-index: 50; }
-  .lb-dialog { background: #fff; border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); padding: 4px 22px 16px; width: min(580px, 92vw); max-height: 80vh; overflow-y: auto; }
+  .lb-dialog { background: var(--bg-fff); border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); padding: 4px 22px 16px; width: min(580px, 92vw); max-height: 80vh; overflow-y: auto; }
   .lb-dialog .lb-new { margin-top: 0; }
   .lb-dialog h2 { border-top: 0; }
   .lb-sources { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .lb-source { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border: 1px solid #e5e5e5; border-radius: 6px; background: #fff; cursor: pointer; text-align: left; font: inherit; }
-  .lb-source:hover { border-color: #2563eb; background: #f8faff; }
+  .lb-source { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border: 1px solid var(--line-e5e5e5); border-radius: 6px; background: var(--bg-fff); cursor: pointer; text-align: left; font: inherit; }
+  .lb-source:hover { border-color: var(--line-2563eb); background: var(--bg-f8faff); }
   .lb-source .lb-note { margin: 0; }
-  .lb-source:disabled { cursor: not-allowed; background: #fafafa; color: #888; border-color: #eee; }
+  .lb-source:disabled { cursor: not-allowed; background: var(--bg-fafafa); color: var(--fg-888); border-color: var(--line-eee); }
   .lb-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin: 14px 0 0; }
   .lb-artifacts { border-collapse: collapse; width: 100%; margin: 12px 0; }
-  .lb-artifacts th, .lb-artifacts td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: top; font-size: 13px; }
+  .lb-artifacts th, .lb-artifacts td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line-eee); vertical-align: top; font-size: 13px; }
   .lb-artifacts .lb-drop { padding: 4px 6px; font-size: 12px; }
   .lb-nav { display: flex; gap: 14px; margin: 0 0 14px; font-size: 14px; }
-  .lb-nav-link { color: #2563eb; text-decoration: none; }
-  .lb-nav-here { color: #222; font-weight: 600; }
+  .lb-nav-link { color: var(--fg-2563eb); text-decoration: none; }
+  .lb-nav-here { color: var(--fg-222); font-weight: 600; }
   .lb-filter { display: flex; gap: 8px; margin: 8px 0; }
   .lb-filter input { flex: 1; padding: 4px 6px; }
-  .lb-where { font-size: 11px; color: #555; background: #f1f5f9; border-radius: 3px; padding: 1px 6px; }
+  .lb-where { font-size: 11px; color: var(--fg-555); background: var(--bg-f1f5f9); border-radius: 3px; padding: 1px 6px; }
   .lb-info { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin: 8px 0; }
   .lb-info label { display: flex; gap: 6px; align-items: baseline; }
   .lb-validate { margin: 8px 0 14px; }
-  .lb-validate fieldset { border: 1px solid #e5e5e5; display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
-  .lb-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid #e5e5e5; margin: 10px 0; }
-  .lb-tab { border: 1px solid #e5e5e5; border-bottom: 0; background: #fafafa; padding: 4px 10px; font-size: 12px; cursor: pointer; }
-  .lb-tab-on { background: #fff; font-weight: 600; }
-  .lb-tab.lb-stale { color: #9a3412; }
-  .lb-state { font-size: 12px; color: #166534; margin: 4px 0; }
-  .lb-state.lb-stale { color: #9a3412; }
-  .lb-newer { color: #9a3412; }
+  .lb-validate fieldset { border: 1px solid var(--line-e5e5e5); display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+  .lb-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line-e5e5e5); margin: 10px 0; }
+  .lb-tab { border: 1px solid var(--line-e5e5e5); border-bottom: 0; background: var(--bg-fafafa); padding: 4px 10px; font-size: 12px; cursor: pointer; }
+  .lb-tab-on { background: var(--bg-fff); font-weight: 600; }
+  .lb-tab.lb-stale { color: var(--fg-9a3412); }
+  .lb-state { font-size: 12px; color: var(--fg-166534); margin: 4px 0; }
+  .lb-state.lb-stale { color: var(--fg-9a3412); }
+  .lb-newer { color: var(--fg-9a3412); }
   .lb-packs { margin: 4px 0 8px; padding-left: 20px; }
-  .lb-files { font-size: 12px; color: #555; }
-  .lb-rule { border-bottom: 1px solid #f0f0f0; padding: 4px 0; font-size: 13px; }
-  .lb-rule ul { margin: 4px 0 6px; padding-left: 22px; color: #444; }
+  .lb-files { font-size: 12px; color: var(--fg-555); }
+  .lb-rule { border-bottom: 1px solid var(--line-f0f0f0); padding: 4px 0; font-size: 13px; }
+  .lb-rule ul { margin: 4px 0 6px; padding-left: 22px; color: var(--fg-444); }
   .lb-subject { font-family: ui-monospace, monospace; font-size: 12px; }
-  .lb-sev { font-size: 11px; border-radius: 3px; padding: 0 5px; background: #f1f5f9; color: #555; }
-  .lb-sev-error { background: #fee2e2; color: #991b1b; }
-  .lb-sev-warning { background: #fef3c7; color: #92400e; }
+  .lb-sev { font-size: 11px; border-radius: 3px; padding: 0 5px; background: var(--bg-f1f5f9); color: var(--fg-555); }
+  .lb-sev-error { background: var(--bg-fee2e2); color: var(--fg-991b1b); }
+  .lb-sev-warning { background: var(--bg-fef3c7); color: var(--fg-92400e); }
   @media (max-width: 600px) { .lb-row { flex-wrap: wrap; } .lb-filter { flex-direction: column; } }
 </style>
 {{ end }}

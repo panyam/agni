@@ -258,6 +258,15 @@ page has the full argument.
   failure.
 - `--theme` selects the render palette on the server for both renderers, since the packed payload
   carries the group colors, so WebGL and SVG draw identical colors.
+- A reader's light or dark theme is the page's, not the server's (agni issue 2179). Say a reader
+  picks dark from the viewer's theme button. tsappkit's `ThemeManager` keeps the choice under
+  `theme` in the browser and sets `<html data-theme>`, and `BasePage.html` sets it before the page
+  paints. Every page colour is a CSS variable with a light and a dark value in `BasePage.html`, and
+  `themevars.test.ts` keeps raw colours out of the pages' CSS. The server still renders DefaultStyle.
+  The browser draws it as DarkStyle would, by the pairs in `core/render/testdata/darkpalette.json`
+  (`web/src/darkpalette.ts`). SVG drawings take style rules over the colours they carry, and WebGL
+  maps its packed colours. A reader's own layer colour wins over both. The pairs assume the
+  server's default palette, so a server started with `--theme dark` draws dark for every reader.
 - Board layer visibility is client-side in both renderers, never a render parameter. The board
   sheet's `GetSheet` answer lists its layers as `BoardLayerRow`s (agni 1351). Each row names the
   SVG elements that draw it (`svg_selector`) and the packed groups (`groups`). So the viewer hides a

@@ -4,6 +4,7 @@ import type { Turn } from "./orient.js";
 import type { Vec3 } from "./stackcamera.js";
 import { planeMatrix } from "./stacktext.js";
 import type { Recolour } from "./layercolours.js";
+import { themed, type Theme } from "./theme.js";
 
 const SVGNS = "http://www.w3.org/2000/svg";
 
@@ -220,7 +221,6 @@ export class TextOverlay {
         t.setAttribute("y", String(line.y));
         t.setAttribute("font-size", String(fontPx));
         if (l.fontFamily) t.setAttribute("font-family", l.fontFamily);
-        t.setAttribute("fill", l.color);
         t.setAttribute("data-fill", l.color);
         t.setAttribute("text-anchor", labelAnchor(l.justify));
         t.setAttribute("dominant-baseline", labelBaseline(l.justify));
@@ -357,11 +357,19 @@ export class TextOverlay {
   }
   private recolour = new Map<string, string>();
 
+  // setTheme draws the text in the theme's colours (agni issue 2179), as the renderer draws the
+  // geometry. A reader's layer colour wins over it. It is kept across setContent.
+  setTheme(theme: Theme): void {
+    this.theme = theme;
+    this.applyRecolour();
+  }
+  private theme: Theme = "light";
+
   private applyRecolour(): void {
     for (const el of this.svg.querySelectorAll<SVGElement>("text[data-fill]")) {
       const from = el.getAttribute("data-fill") ?? "";
       const to = this.recolour.get(`${el.getAttribute("data-group") ?? "0"} ${from.toLowerCase()}`);
-      el.setAttribute("fill", to ?? from);
+      el.setAttribute("fill", to ?? themed(from, this.theme, true));
     }
   }
 

@@ -27,6 +27,7 @@ This file covers the viewer's TypeScript, the pnpm workspace it sits in, and how
 
 ## Drawing sheets
 
+- **Page CSS names a variable, never a colour** (agni 2179). Add a new colour to both theme blocks at the top of `BasePage.html`. `themevars.test.ts` fails a raw one.
 - **A page opens in WebGL on a hardware GPU, and in SVG otherwise** (`web/src/rendercaps.ts`, DECISIONS.md, agni 1329). Headless Chrome reports SwiftShader, so a headless spec opens in SVG. A spec that reads the SVG view names `?mode=svg`, so a headed run on a GPU tests the same view.
 - **The canvas and every sheet view draw through one `SheetSurface`** (`web/src/sheetsurface.ts`, agni 1368).
 - **A lost WebGL context stays with its canvas.** `dispose` calls `loseContext()`, and `getContext` on that element then returns the lost context, so every shader fails to compile with a null log. A sheet view's `dropGl` swaps in a fresh canvas for the next WebGL drawing (agni 1352).

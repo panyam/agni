@@ -48,6 +48,7 @@ import { boardLookPlan, padPrimitives, type BoardLookPlan, type StackLook } from
 import { mmOfWorld, worldOfMm, type BoardMeasurer } from "./measure.js";
 import { writeReadout } from "./readout.js";
 import type { Recolour } from "./layercolours.js";
+import { currentTheme, onThemeChange } from "./theme.js";
 
 type Rgba = [number, number, number, number];
 
@@ -243,6 +244,11 @@ export class CanvasComponent extends BaseComponent {
     this.overlay?.setRecolour(changes);
   }
   private recolour: readonly Recolour[] = [];
+  // The drawing follows the page's theme as it changes (agni issue 2179).
+  private readonly stopTheme = onThemeChange((t) => {
+    this.renderer?.setTheme(t);
+    this.overlay?.setTheme(t);
+  });
 
   // shownBounds is what a fit frames: the vertices of the layers the reader shows. A board's
   // documentation row, such as a drawing sheet, can sit far off the board, and a hidden one would
@@ -767,6 +773,7 @@ export class CanvasComponent extends BaseComponent {
   // or switched to SVG.
   dispose(): void {
     this.disposed = true;
+    this.stopTheme();
     if (this.stack) this.leaveStack();
     cancelAnimationFrame(this.frameId);
     this.resizeObserver?.disconnect();
@@ -806,6 +813,7 @@ export class CanvasComponent extends BaseComponent {
     lap("rendererMs");
     this.renderer.setHiddenGroups(this.hidden);
     this.renderer.setRecolour(this.recolour);
+    this.renderer.setTheme(currentTheme());
     // A new sheet's camera replaces the old one, and a glide toward the old sheet stops with it.
     this.glide.stop();
     this.camera = new Camera(this.shownBounds(sheet));
@@ -815,6 +823,7 @@ export class CanvasComponent extends BaseComponent {
     this.overlay ??= this.makeOverlay();
     this.overlay?.setHiddenGroups(this.hidden);
     this.overlay?.setRecolour(this.recolour);
+    this.overlay?.setTheme(currentTheme());
     lap("cameraMs");
     // The labels go in after the first frame (agni issue 1503). Laying out a board's text, 5,732
     // labels on Jetson, held the first paint of its copper. Until then the layer shows nothing.

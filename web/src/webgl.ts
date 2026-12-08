@@ -9,6 +9,7 @@ import { DecodedSheet, Primitive, KIND_LINE_STRIP, KIND_LINE_LOOP, KIND_POINTS, 
 import { Bounds } from "./camera.js";
 import { buildBatches, wideCount, type Batches, type Chunk, type Stroke } from "./glbatch.js";
 import { groupColours, type Recolour } from "./layercolours.js";
+import { themed, type Theme } from "./theme.js";
 
 type Rgba = [number, number, number, number];
 
@@ -311,11 +312,13 @@ export class Renderer {
     enableBlending(gl);
 
     // A group with an alpha draws translucent, as a board's zones wash over it (agni issue 1334).
-    this.colors = sheet.groupColors.map((c, g) => hexToRgba(c, DEFAULT_COLOR, sheet.groupAlphas?.[g] || 1));
     this.packedColors = sheet.groupColors;
     this.packedAlphas = sheet.groupAlphas ?? [];
+    this.packedBackground = sheet.backgroundColor;
+    this.colors = [];
+    this.background = WHITE;
+    this.resolveTheme();
     this.resolveRecolour();
-    this.background = hexToRgba(sheet.backgroundColor, WHITE);
     if (!this.defer) this.prepare();
   }
 
@@ -353,6 +356,23 @@ export class Renderer {
     this.lookGroups = groups;
     this.lookPrims = prims;
     this.markLit();
+  }
+
+  // setTheme draws the sheet in the theme's colours (agni issue 2179). The server packs DefaultStyle,
+  // and dark maps each group's colour and the background to DarkStyle's. A reader's own layer colour
+  // still wins.
+  setTheme(theme: Theme): void {
+    if (theme === this.theme) return;
+    this.version++;
+    this.theme = theme;
+    this.resolveTheme();
+  }
+  private theme: Theme = "light";
+  private packedBackground = "";
+
+  private resolveTheme(): void {
+    this.colors = this.packedColors.map((c, g) => hexToRgba(themed(c, this.theme), DEFAULT_COLOR, this.packedAlphas[g] || 1));
+    this.background = hexToRgba(themed(this.packedBackground, this.theme), WHITE);
   }
 
   // setRecolour replaces the reader's layer colours. A group keeps its packed alpha, so a zone's wash

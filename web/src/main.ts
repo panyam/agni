@@ -70,6 +70,7 @@ import { overlayPath, showDeclared } from "./declareboard.js";
 import { FileKind } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { EveryLayerSetting, everyLayerForced, layerHiding, storageLayers } from "./boardlayers.js";
 import { LayerColours } from "./layercolours.js";
+import { installDarkDrawings, themeButton } from "./theme.js";
 import { LocateReason } from "./query.js";
 import { delayedBusy } from "./busy.js";
 import { expectationCaptionStrip } from "./expectcaption.js";
@@ -1467,6 +1468,10 @@ class AppRoot extends BaseComponent {
     // WS9-044 added the highlight-style dropdown. Apply any saved style at boot, then update the
     // presenter (and persist) whenever the user edits color / opacity / width. It is top-bar
     // chrome, so it lives here, not in an island.
+    // The theme button cycles light, dark and the system's (agni issue 2179), and the drawings follow.
+    installDarkDrawings();
+    const themeEl = document.getElementById("theme-toggle");
+    if (themeEl instanceof HTMLButtonElement) themeButton(themeEl);
     const highlightMenuEl = document.getElementById("highlight-menu");
     if (highlightMenuEl) {
       const saved = loadHighlightStyle(window.localStorage);
