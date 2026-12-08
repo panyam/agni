@@ -11,8 +11,8 @@ import (
 
 // RelFootprintSize gives a placed part's footprint size along its own axes and its height (agni issue
 // 2173). It is worked out from the board's features and placements when asked, never stored. See
-// docsite/content/reference/relations/component.footprint_size.md.
-const RelFootprintSize = "component.footprint_size"
+// docsite/content/reference/relations/board.footprint_size.md.
+const RelFootprintSize = "board.footprint_size"
 
 // footprintSizeModes require `part` bound, like board.part_distance's `from`, so a query names the
 // part it asks about.
@@ -27,7 +27,7 @@ func init() {
 	})
 }
 
-// genFootprintSize binds component.footprint_size(part, length, width[, height]) for the bound part.
+// genFootprintSize binds board.footprint_size(part, length, width[, height]) for the bound part.
 // A part the board does not place, or places with no pad, yields nothing.
 func genFootprintSize(ctx context.Context, src ns.Source, args []ns.Arg, emit func([]ns.Value, []string) error) error {
 	env := facts.EnvOf(src)

@@ -7,7 +7,7 @@ import "math"
 // courtyard when it has one. Each box is length then width, the longer side first, so a part reads
 // the same at any rotation.
 //
-// component.footprint_size and GetBoardFeatures' parts both measure with FootprintExtent, so a query
+// board.footprint_size and GetBoardFeatures' parts both measure with FootprintExtent, so a query
 // and the viewer's Properties agree. testdata/footprintsize.json holds its cases.
 type FootprintSize struct {
 	Pads         [2]float64

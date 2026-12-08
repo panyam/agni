@@ -313,11 +313,12 @@ func (s *QueryService) read(ctx context.Context, snap Snap, qs ...query.Query) (
 	return &designRead{loader: LoaderOr(snap, s.loader), u: u, source: source, model: model, base: baseOver(reg), reg: reg, ov: ov, snap: snap}, nil
 }
 
-// boardTierFor returns ReadBoard when any of qs reads a board.* relation. A query's own rules and
-// the library members it calls count too, since query.ReadsFrom links them over reg first.
+// boardTierFor returns ReadBoard when any of qs names a board.* relation or predicate. A query's own
+// rules and the library members it calls count too, since query.Calls links them over reg first. A
+// Go predicate such as board.part_distance counts, though it is no stored relation (agni issue 2227).
 func boardTierFor(reg *facts.Registry, qs ...query.Query) BoardTier {
 	for _, q := range qs {
-		for _, rel := range query.ReadsFrom(reg, q) {
+		for _, rel := range query.Calls(reg, q) {
 			if check.TierOf(rel) == check.TierBoard {
 				return ReadBoard
 			}

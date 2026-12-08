@@ -162,7 +162,7 @@ mm over pads · courtyard 1.850 × 0.940 mm` although the board turns it 180 deg
 as `R_0402_1005Metric` adds its chip size code, `0402 (1005 metric)`. The height comes from the board
 file or the part's 3D model, and reads "not given" when neither states one. No reader gives a body's
 length and width. A rule reads the same size through
-[`component.footprint_size`](../../reference/relations/component.footprint_size/).
+[`board.footprint_size`](../../reference/relations/board.footprint_size/).
 
 The **mm** button switches to mils. **Escape** puts the tool away, and while it is on a click
 measures and selects nothing. It works in WebGL and in SVG, on the canvas and in each board view,

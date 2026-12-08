@@ -1,5 +1,5 @@
 // How big a selected part is on the board, for Properties (agni issue 2173). The host measures each
-// part's footprint with geomath.FootprintExtent, as component.footprint_size does, so the panel and
+// part's footprint with geomath.FootprintExtent, as board.footprint_size does, so the panel and
 // a query agree. This module reads the answer and writes the panel's rows.
 
 import type { GetBoardFeaturesResponse } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
