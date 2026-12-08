@@ -8,7 +8,7 @@ import { fromBinary, toBinary, toJson, type DescMessage } from "@bufbuild/protob
 import { HighlightSheetRequestSchema, LocateSubjectsRequestSchema, LocateSubjectsResponseSchema } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { launch, withPage } from "./browser.js";
 import { showPanel } from "./panels.js";
-import { PANE, TITLE, centreOf, centredIn, clearPoint, firstClear, lit, openBeside, openViewer, picked } from "./picks.js";
+import { LAYER_POP, PANE, TITLE, centreOf, centredIn, clearPoint, firstClear, lit, openBeside, openLayers, openViewer, picked } from "./picks.js";
 
 // bodyOf is a request's body in its JSON form. The viewer speaks binary Connect (agni issue 1502), so
 // a route reads the body against its method's schema.
@@ -281,9 +281,9 @@ describe("a sheet view beside the canvas", () => {
       await picked(page, `${part.ref}.${pin}`);
 
       // A hidden layer makes a new image once the board is idle again.
-      await page.locator(`${PANE} [data-action="layers"]`).click();
-      await page.locator(`${PANE} .board-layer-row`, { has: page.locator('input[aria-label="F.Cu"]') }).click();
-      await page.locator(`${PANE} [data-action="layers"]`).click();
+      await openLayers(page, `${PANE} .sheetview-stage`);
+      await page.locator(`${LAYER_POP} .board-layer-row`, { has: page.locator('input[aria-label="F.Cu"]') }).click();
+      await page.keyboard.press("Escape");
       await away();
       await parks();
       expect(await parkedSrc()).not.toBe(first);

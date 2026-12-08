@@ -32,7 +32,8 @@ stack, such as a hand-written ODB++ job with no layer thicknesses.
   on Jetson is 1.711 mm against a board some 100 mm wide, so it reads as one sheet. Further right,
   every gap grows by the same factor, so a 0.2 mm core still draws twice as tall as a 0.1 mm prepreg.
 
-The **Layers** list hides and shows layers here as it does on the flat board. Hide the top copper and
+The layer list, which **L** opens over the view, hides and shows layers here as it does on the flat
+board. Hide the top copper and
 the layers under it show through.
 
 ## Click a track on any layer
@@ -113,7 +114,7 @@ gives a height.
 
 Each layer draws as thick as the board's file says. A layer with no thickness draws at a typical
 value for its kind, 0.035 mm for copper and 0.1 mm for a dielectric. The **Stack** table under the
-**Layers** list says so on that row, as "(drawn at 0.1 mm)". Silkscreen and paste draw on the
+layer list says so on that row, as "(drawn at 0.1 mm)". Silkscreen and paste draw on the
 surface, since KiCad gives them no thickness and a board's stated thickness leaves them out.
 
 ## Fill in what the file leaves out

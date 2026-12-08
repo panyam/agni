@@ -302,7 +302,7 @@ func hasThrough(b *geom.BoardGeometry) bool {
 }
 
 // artKind is a graphics layer's row kind, read off its name in the contract's vocabulary. KiCad's
-// suffixes give silk, fab and courtyard. The suffix boardlayer.DocName gives names a documentation
+// suffixes give silk, fab, courtyard, mask and paste (agni issue 2184). The suffix boardlayer.DocName gives names a documentation
 // kind (agni issue 2079). Any other layer, such as KiCad's Dwgs.User, is graphic.
 func artKind(layer string) string {
 	if k := boardlayer.DocKind(layer); k != "" {
@@ -315,6 +315,10 @@ func artKind(layer string) string {
 		return "fab"
 	case strings.HasSuffix(layer, ".CrtYd"):
 		return "courtyard"
+	case strings.HasSuffix(layer, ".Mask"):
+		return "mask"
+	case strings.HasSuffix(layer, ".Paste"):
+		return "paste"
 	}
 	return "graphic"
 }

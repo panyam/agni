@@ -36,7 +36,7 @@ import { screenOf } from "./boardscreen.js";
 import { freePort, start, type Server } from "./childserver.js";
 import { exitCode, table, waitedOn, type Row, type Status } from "./exercise-report.js";
 import { showPanel } from "./panels.js";
-import { PANE, TITLE, picked } from "./picks.js";
+import { BOARD_ON_CANVAS, LAYER_POP, PANE, TITLE, openLayers, picked, pressOver } from "./picks.js";
 
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 const judge = process.env.JUDGE === "1";
@@ -289,35 +289,64 @@ describe("the viewer improvements exercise", () => {
         return `R119 to R120: ${centre[1]} mm centre to centre, ${gap[2]} mm edge to edge, and the board view follows both`;
       });
 
-      // #2178: Single layer steps through the layers with the arrow keys.
-      await step("walk the layers", "jetson-cut", { waitsOn: ["#2178"], needs: ["board beside schematic"] }, async () => {
-        await press(page, "single-layer");
-        const shown = page.locator(`${PANE} [data-single-layer]`).first();
-        const first = (await shown.textContent({ timeout: PROBE_MS })) ?? "";
-        await page.keyboard.press("ArrowDown");
-        const second = (await shown.textContent()) ?? "";
-        if (!first || first === second) throw new Error(`Down left the bar on ${JSON.stringify(first)}`);
-        await page.keyboard.press("ArrowUp");
-        if ((await shown.textContent()) !== first) throw new Error("Up did not step back");
-        await press(page, "single-layer");
-        return `Down stepped from ${first} to ${second}, and Up back`;
+      // #2178: L opens the board view's layers, Enter shows one alone, the arrow keys walk the copper
+      // from top to bottom, and Enter again shows the layers there were before.
+      await step("walk the layers", "jetson-cut", { needs: ["board beside schematic"] }, async () => {
+        const view = page.locator(PANE).first();
+        const before = await view.getAttribute("data-hidden-layers");
+        await openLayers(page, `${PANE} .sheetview-stage`);
+        await page.keyboard.type(".cu");
+        await page.keyboard.press("Enter");
+        const alone = async () => (await page.locator(`${LAYER_POP} [data-single]`).getAttribute("data-single")) ?? "";
+        const walked = [await alone()];
+        for (let i = 0; i < 16; i++) {
+          await page.keyboard.press("ArrowDown");
+          const name = await alone();
+          if (name === walked[walked.length - 1]) break;
+          walked.push(name);
+        }
+        const hiddenNow = ((await view.getAttribute("data-hidden-layers")) ?? "").split(" ");
+        if (hiddenNow.includes(walked[walked.length - 1]) || !hiddenNow.includes(walked[0])) throw new Error(`single-layer mode on ${walked[walked.length - 1]} hides ${hiddenNow.join(" ")}`);
+        if (walked[0] !== "F.Cu" || walked[walked.length - 1] !== "B.Cu" || walked.length < 3) throw new Error(`the walk went ${walked.join(", ")}`);
+        await page.keyboard.press("Enter");
+        await page.keyboard.press("Escape");
+        const after = await view.getAttribute("data-hidden-layers");
+        if (after !== before) throw new Error(`Enter left "${after}" hidden, not "${before}"`);
+        return `L, Enter and Down walked ${walked.join(" → ")}, one layer at a time, and Enter showed the earlier layers again`;
       });
 
-      // #2184: Silk, Paste and Mask each toggle the side shown, and a reload keeps the choice.
-      await step("silk, paste and mask", "jetson-cut", { waitsOn: ["#2184"], needs: ["board beside schematic"] }, async () => {
-        const got: string[] = [];
-        for (const a of ["silk", "paste", "mask"]) got.push(`${a} ${await press(page, a)}`);
-        const silk = await page.locator(`${PANE} [data-action=silk]`).first().getAttribute("aria-pressed");
+      // #2184: silkscreen hidden on the front stays hidden once the view turns to the back, and a
+      // reload keeps the choice.
+      await step("silk follows the flip", "jetson-cut", { needs: ["board beside schematic"] }, async () => {
+        const view = page.locator(PANE).first();
+        const stage = `${PANE} .sheetview-stage`;
+        const hidden = async () => ((await view.getAttribute("data-hidden-layers")) ?? "").split(" ");
+        if ((await view.getAttribute("data-side")) !== "front") await press(page, "flip-h");
+        await openLayers(page, stage);
+        await page.keyboard.type("F.Silk");
+        await page.keyboard.press(" ");
+        await page.keyboard.press("Escape");
+        if (!(await hidden()).includes("F.SilkS")) throw new Error("Space over F.SilkS left it shown");
+        await press(page, "flip-h");
+        await page.waitForFunction((pane) => document.querySelector(pane)?.getAttribute("data-side") === "back", PANE, { timeout: PROBE_MS });
+        if (!(await hidden()).includes("B.SilkS")) throw new Error(`B.SilkS shows after the flip: hidden ${(await hidden()).join(" ")}`);
         await boardBeside(page, probe.server.base);
-        const after = await page.locator(`${PANE} [data-action=silk]`).first().getAttribute("aria-pressed", { timeout: PROBE_MS });
-        if (after !== silk) throw new Error(`Silk read ${silk} before the reload and ${after} after`);
-        return `${got.join(", ")}, and Silk kept ${silk} across a reload`;
+        const reloaded = await hidden();
+        if ((await view.getAttribute("data-side")) !== "back" || !reloaded.includes("F.SilkS") || !reloaded.includes("B.SilkS")) {
+          throw new Error(`after a reload the view shows the ${await view.getAttribute("data-side")} with ${reloaded.join(" ")} hidden`);
+        }
+        // Put the view back as the later steps expect it.
+        await openLayers(page, stage);
+        for (const name of ["F.SilkS", "B.SilkS"]) await page.locator(`${LAYER_POP} .board-layer-row`, { has: page.locator(`input[aria-label="${name}"]`) }).click({ timeout: PROBE_MS });
+        await page.keyboard.press("Escape");
+        await press(page, "flip-h");
+        return "F.SilkS hidden on the front left B.SilkS hidden after the flip, and a reload kept the side and both";
       });
 
       // #2182: the net names hide while the Stack view shows. The labels must show before Stack, or
       // their absence after would prove nothing.
       await step("nets hide in Stack", "jetson-cut", { needs: ["board beside schematic"] }, async () => {
-        await press(page, "net-names");
+        await pressOver(page, `${PANE} .sheetview-stage`, "n");
         const labels = page.locator(`${PANE} .net-labels`).first();
         await labels.waitFor({ state: "visible", timeout: 30_000 });
         await press(page, "explode");
@@ -325,15 +354,15 @@ describe("the viewer improvements exercise", () => {
         if (await labels.isVisible()) throw new Error("the net names still show over the Stack view");
         await press(page, "explode");
         await labels.waitFor({ state: "visible", timeout: 30_000 });
-        await press(page, "net-names");
+        await pressOver(page, `${PANE} .sheetview-stage`, "n");
         return "the net names hid in the Stack view and came back after it";
       });
 
       // #2176: Measure gives the gap between two pads' copper, and the angle of the line.
       await step("copper gap", "dimensions", {}, async () => {
         await page.goto(`${probe.server.base}/mounts/render/dimensions.kicad_pcb/view?mode=svg`, { waitUntil: "networkidle" });
-        await page.waitForSelector("#svg-view svg", { timeout: 60_000 });
-        await page.locator(".canvas-measure").click();
+        await page.waitForSelector(BOARD_ON_CANVAS, { timeout: 60_000 });
+        await pressOver(page, ".canvas-wrap", "m");
         await page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".canvas-wrap [data-measure]")?.dataset.measureFeatures ?? 0) > 0, null, { timeout: 30_000 });
         const at = await screenOf(page, ".canvas-wrap");
         const [p1, p2] = J1.map(at);
@@ -348,8 +377,8 @@ describe("the viewer improvements exercise", () => {
       // #2181: on the pour board, Measure's readout keeps up with the cursor.
       await step("Measure keeps up", "pourboard", { waitsOn: ["#2181"], timed: true }, async () => {
         await page.goto(`${pb.server.base}/mounts/pb/pourboard.xml/view?mode=webgl&sheet=board`, { waitUntil: "commit" });
-        await page.waitForSelector(".canvas-measure", { timeout: 120_000 });
-        await page.locator(".canvas-measure").click();
+        await page.waitForSelector(BOARD_ON_CANVAS, { timeout: 120_000 });
+        await pressOver(page, '[data-dock-panel="canvas"]', "m");
         await page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".canvas-wrap [data-measure]")?.dataset.measureFeatures ?? 0) > 0, null, { timeout: 120_000 });
         const box = await page.locator(".canvas-wrap").boundingBox();
         if (!box) throw new Error("the canvas has no box");

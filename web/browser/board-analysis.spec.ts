@@ -23,6 +23,7 @@ import { loadavg } from "node:os";
 import { join } from "node:path";
 import { launch } from "./browser.js";
 import { screenOf } from "./boardscreen.js";
+import { BOARD_ON_CANVAS, pressOver } from "./picks.js";
 import { designs, freshPage, serve, timed, waitIdle, type DesignName, type Open } from "./boardopen.js";
 import { couldNotRun, exitCode, judgeTimed, loadNote, median, openDetail, stageMs, table, type Row } from "./exercise-report.js";
 
@@ -173,7 +174,8 @@ async function measureTrace(page: Page, step = "measure a trace's width"): Promi
   const t = TRACE[chosen];
   const stage = ".canvas-wrap";
   const t0 = Date.now();
-  await page.locator(".canvas-measure").click();
+  await page.waitForSelector(BOARD_ON_CANVAS, { timeout: 60_000 });
+  await pressOver(page, stage, "m");
   await page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".canvas-wrap [data-measure]")?.dataset.measureFeatures ?? 0) > 0, null, { timeout: 60_000 });
   const loadMs = Date.now() - t0;
   // Zoom in about the track, so the cursor lands on it to well under its width.

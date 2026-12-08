@@ -15,9 +15,9 @@ import type { HighlightSpec } from "./highlights.js";
 import { chooseSheet, LINKS, type Link } from "./sheetfollow.js";
 import { UPRIGHT, flip, flipped, fromBelow, rotateBy, type Orientation } from "./orient.js";
 import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
-import { openHidden, presetHidden, sideRows, soloHidden, toggled, type EveryLayerSetting } from "./boardlayers.js";
+import { carrySide, openHidden, sideRows, type EveryLayerSetting } from "./boardlayers.js";
 import { everyChunk, shownChunks } from "./boardchunks.js";
-import { boardLayerListIsland } from "./boardlayerlist.js";
+import { LayerPopover } from "./layerpopover.js";
 import type { BoardFollow } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { delayedBusy, nextPaint, type Busy } from "./busy.js";
 import { sheetStep, stepLabel } from "./sheetstep.js";
@@ -33,6 +33,9 @@ import type { NetNamesSetting } from "./netlabeloverlay.js";
 // times is seen from underneath, the back copper nearest (fromBelow, agni issue 1472).
 export interface ViewTurn {
   orientation: Orientation;
+  // hidden names the board rows the reader hid in this view, kept with the turn so a reload keeps
+  // them (agni issue 2184). It is unset until the reader chooses.
+  hidden?: string[];
 }
 
 // turnKey names a sheet's kept turn in storage, by the design's mount and path and the sheet.
@@ -46,10 +49,12 @@ export function turnKey(mount: string, path: string, sheetId: string): string {
 export function parseTurn(text: string | null): ViewTurn | null {
   if (!text) return null;
   try {
-    const v = JSON.parse(text) as { orientation?: Partial<Orientation> };
+    const v = JSON.parse(text) as { orientation?: Partial<Orientation>; hidden?: unknown };
     const o = v.orientation;
     if (!o || ![0, 90, 180, 270].includes(o.rot as number) || typeof o.flipH !== "boolean" || typeof o.flipV !== "boolean") return null;
-    return { orientation: { rot: o.rot as Orientation["rot"], flipH: o.flipH, flipV: o.flipV } };
+    const turn: ViewTurn = { orientation: { rot: o.rot as Orientation["rot"], flipH: o.flipH, flipV: o.flipV } };
+    if (Array.isArray(v.hidden) && v.hidden.every((x) => typeof x === "string")) turn.hidden = v.hidden;
+    return turn;
   } catch {
     return null;
   }
@@ -234,10 +239,9 @@ export class SheetPane {
   private readonly picker: HTMLSelectElement;
   // The board's layer rows and the ones this view hides, apart from the canvas's (agni issue 1401).
   // layerStyle holds the rules that hide them, scoped to this view's drawing.
-  private readonly layersButton: HTMLButtonElement;
-  private readonly layerPop: HTMLElement;
+  // layerPop is the layer popup L opens over this view (agni issue 2178).
+  private readonly layerPop: LayerPopover;
   private readonly layerStyle: HTMLStyleElement;
-  private readonly layerList: ReturnType<typeof boardLayerListIsland>;
   private layerRows: BoardLayerRow[] = [];
   private layerStack: BoardStackView | undefined;
   private layerStats: Record<string, PayloadStats> | undefined;
@@ -285,10 +289,8 @@ export class SheetPane {
   // control and camera presets. stackFrom is the renderer and view the board had before, which leaving
   // restores.
   private readonly stackButton: HTMLButtonElement;
-  // measureButton turns the board measuring tool on and off (agni issue 133).
-  private readonly measureButton: HTMLButtonElement;
-  // netsButton turns net names on the copper on and off for every board on the page (agni issue 2029).
-  private readonly netsButton: HTMLButtonElement;
+  // M turns the board measuring tool on and off, and N the net names on the copper (agni issues 133,
+  // 2029). Both act on the board under the pointer, so the view has no buttons for them.
   private stopNetNames: (() => void) | null = null;
   private netNames: NetNamesSetting | null = null;
   private readonly stackBar: HTMLElement;
@@ -360,27 +362,20 @@ export class SheetPane {
     float.textContent = "Float";
     float.title = "float this view over the page";
     float.addEventListener("click", () => this.deps.onFloat(this));
-    // The Layers button opens this view's own layer rows, the list the Sheets panel shows for the
-    // canvas, so a reader can show In2.Cu alone here and keep the whole board on the canvas.
-    this.layersButton = button("sheetview-layers", "layers", "Layers", "show or hide this view's board layers", () =>
-      this.showLayerPop(this.layerPop.hidden),
+    // L opens this view's own layer rows beside the pointer (agni issue 2178), the list the Sheets
+    // panel shows for the canvas, so a reader can show In2.Cu alone here and keep the whole board on
+    // the canvas.
+    this.layerPop = new LayerPopover(
+      {
+        rows: () => this.layerRows,
+        hidden: () => this.hiddenLayers,
+        setHidden: (hidden) => this.setHiddenLayers(hidden),
+        stack: () => this.layerStack,
+        stats: () => this.layerStats,
+        everyLayer: deps.everyLayer,
+      },
+      doc,
     );
-    this.layersButton.setAttribute("aria-haspopup", "true");
-    this.layersButton.setAttribute("aria-expanded", "false");
-    this.layerPop = el("div", "sheetview-layer-pop");
-    this.layerPop.hidden = true;
-    this.layerList = boardLayerListIsland(this.layerPop, {
-      onToggle: (name) => this.setHiddenLayers(toggled(this.hiddenLayers, name)),
-      onSolo: (name) => this.setHiddenLayers(soloHidden(this.layerRows, name)),
-      onPreset: (preset) => this.setHiddenLayers(presetHidden(this.layerRows, preset)),
-      everyLayer: deps.everyLayer,
-    });
-    this.layerList.island.activate();
-    // A press anywhere outside the list and its button closes the list.
-    doc.addEventListener("pointerdown", (e) => {
-      const t = e.target as Node | null;
-      if (!this.layerPop.hidden && t && !this.layerPop.contains(t) && !this.layersButton.contains(t)) this.showLayerPop(false);
-    });
     this.layerStyle = doc.createElement("style");
     // The renderer this view draws in, chosen per view (agni issue 1368). It is one WebGL checkbox, off
     // for SVG, as the canvas's is (agni issue 1469).
@@ -417,11 +412,6 @@ export class SheetPane {
     };
     this.stackButton = button("sheetview-stack", "explode", "Stack", "show the board's layers apart, in stack order", () => void this.toggleStack());
     this.stackButton.setAttribute("aria-pressed", "false");
-    this.measureButton = button("sheetview-measure", "measure", "Measure", "measure on the board: click two points, or two pads (Esc stops)", () => this.surface.measure.toggle());
-    this.measureButton.setAttribute("aria-pressed", "false");
-    this.netsButton = button("sheetview-nets", "net-names", "Nets", "draw net names on the copper (N)", () => this.netNames?.toggle());
-    this.netsButton.setAttribute("aria-pressed", "false");
-    this.netsButton.hidden = true;
     this.stackBar = el("span", "sheetview-stack-bar");
     this.stackBar.hidden = true;
     this.explodeInput = el("input", "sheetview-explode") as HTMLInputElement;
@@ -486,9 +476,6 @@ export class SheetPane {
       this.historyButtons.back,
       this.historyButtons.forward,
       renderer,
-      this.layersButton,
-      this.measureButton,
-      this.netsButton,
       this.stackButton,
       this.stackBar,
       rotate,
@@ -498,7 +485,6 @@ export class SheetPane {
       this.linkSelect,
       float,
       close,
-      this.layerPop,
     );
     this.also = el("div", "sheetview-also");
     this.absentNote = el("span", "sheetview-absent");
@@ -549,8 +535,7 @@ export class SheetPane {
     this.surface.onPick = (sel) => this.deps.onPick(this, sel);
     this.surface.onPickEmpty = () => this.deps.onPickEmpty(this);
     this.surface.measure.onChange = (on) => {
-      this.measureButton.setAttribute("aria-pressed", String(on));
-      this.measureButton.classList.toggle("active", on);
+      this.element.dataset.measuring = String(on);
       // The features come once Measure turns on, as on the canvas. The tool reads only the copper of
       // the rows this view shows, whatever the canvas or another view hides.
       if (!on || !this.deps.features) return;
@@ -569,8 +554,6 @@ export class SheetPane {
     this.webglBox.checked = this.surface.mode === "webgl";
     this.element.dataset.exploded = "false";
     this.stackButton.style.display = "none";
-    this.measureButton.style.display = "none";
-    this.netsButton.style.display = "none";
   }
 
   // toggleStack shows the board's stack apart, or puts it back (agni issue 1593). The stack draws in
@@ -678,8 +661,6 @@ export class SheetPane {
     // The stack view is 3D, so the 2D measuring tool stops and the flat net names hide while it shows.
     if (on) this.surface.measure.setActive(false);
     this.surface.netLabels.setPaused(on);
-    this.measureButton.disabled = on;
-    this.netsButton.disabled = on;
     this.exploded = on;
     this.element.dataset.exploded = String(on);
     this.stackBar.hidden = !on;
@@ -839,13 +820,10 @@ export class SheetPane {
     this.deps.onOpened(this);
     this.applyLayers();
     this.applyTurn();
-    this.layersButton.style.display = this.layerRows.length > 0 ? "" : "none";
     this.followLabel.style.display = this.layerRows.length > 0 ? "" : "none";
     this.stackButton.style.display = this.layerRows.length > 0 ? "" : "none";
-    this.measureButton.style.display = this.layerRows.length > 0 ? "" : "none";
-    this.netsButton.style.display = this.layerRows.length > 0 ? "" : "none";
     this.showStackButton();
-    if (this.layerRows.length === 0) this.showLayerPop(false);
+    if (this.layerRows.length === 0) this.layerPop.close();
     this.showPlace();
     await this.paint(false);
   }
@@ -1069,12 +1047,15 @@ export class SheetPane {
     this.turn = turn;
     if (this.sheet) this.deps.turns?.save(this.sheet, turn);
     this.applyTurn();
-    // A view showing the side in view by default shows the other side once it turns over. Turning only
-    // turns rows on, so a part a selection showed on the far side stays drawn.
-    if (!this.layersChosen && this.seenFromBelow() !== below) {
-      const show = new Set(sideRows(this.layerRows, this.seenFromBelow() ? "back" : "front"));
-      if ([...show].some((name) => this.hiddenLayers.has(name))) {
-        this.hiddenLayers = new Set([...this.hiddenLayers].filter((name) => !show.has(name)));
+    // A view that turns over gives each row on the side now in view the state of its counterpart on
+    // the side it turned from, so silkscreen hidden on the front stays hidden on the back (agni issue
+    // 2184). The side turned from keeps its rows, so a part a selection showed there stays drawn.
+    if (this.seenFromBelow() !== below) {
+      const from = below ? "back" : "front";
+      const next = carrySide(this.layerRows, this.hiddenLayers, from, below ? "front" : "back");
+      if (next.size !== this.hiddenLayers.size || [...next].some((name) => !this.hiddenLayers.has(name))) {
+        this.hiddenLayers = next;
+        this.keepLayers();
         this.applyLayers();
       }
     }
@@ -1084,6 +1065,10 @@ export class SheetPane {
   // shows (agni issue 2185).
   private hiddenFor(sheetId: string, rows: BoardLayerRow[], turn: ViewTurn): ReadonlySet<string> {
     if (this.layersChosen) return this.hiddenLayers;
+    if (sheetId === BOARD_SHEET && turn.hidden) {
+      this.layersChosen = true;
+      return new Set(turn.hidden);
+    }
     const side = sheetId === BOARD_SHEET && fromBelow(turn.orientation) ? "back" : "front";
     return openHidden(rows, side, this.deps.everyLayer?.on ?? false);
   }
@@ -1138,17 +1123,12 @@ export class SheetPane {
   }
 
   // dispose unmounts the layer list and frees the WebGL drawing, for a view the dock has closed.
-  // followNetNames makes the view draw net names on its board's copper while setting is on, and shows
-  // the Nets button that turns it on and off for every board on the page (agni issue 2029).
+  // followNetNames makes the view draw net names on its board's copper while setting is on. N turns
+  // the setting on and off for every board on the page (agni issue 2029).
   followNetNames(setting: NetNamesSetting): void {
     this.stopNetNames?.();
     this.netNames = setting;
-    this.netsButton.hidden = false;
-    this.stopNetNames = setting.subscribe((on) => {
-      this.netsButton.setAttribute("aria-pressed", String(on));
-      this.netsButton.classList.toggle("active", on);
-      this.surface.netLabels.setActive(on);
-    });
+    this.stopNetNames = setting.subscribe((on) => this.surface.netLabels.setActive(on));
   }
 
   // netLabelsActive says whether the view draws net names now.
@@ -1159,34 +1139,55 @@ export class SheetPane {
   dispose(): void {
     this.stopNetNames?.();
     this.surface.svg.dispose();
-    this.layerList.island.deactivate();
+    this.layerPop.dispose();
     this.gl?.dispose();
     this.gl = null;
   }
 
+  // setHiddenLayers applies a reader's choice of layers and keeps it with the view's turn.
   private setHiddenLayers(hidden: Set<string>): void {
     this.hiddenLayers = hidden;
     this.layersChosen = true;
+    this.keepLayers();
     this.applyLayers();
   }
 
-  private showLayerPop(open: boolean): void {
-    this.layerPop.hidden = !open;
-    this.layersButton.classList.toggle("active", open);
-    this.layersButton.setAttribute("aria-expanded", String(open));
-    // The list scrolls inside the view, so a short view still shows the stack's last line (agni
-    // 1603). The stylesheet's 60vh holds where the view is taller.
-    if (open) {
-      const room = this.element.getBoundingClientRect().bottom - this.layerPop.getBoundingClientRect().top - 6;
-      this.layerPop.style.maxHeight = room > 0 ? `min(60vh, ${Math.max(room, 120)}px)` : "";
-    }
+  private keepLayers(): void {
+    if (this.sheet !== BOARD_SHEET || !this.layersChosen) return;
+    this.turn = { ...this.turn, hidden: [...this.hiddenLayers].sort() };
+    this.deps.turns?.save(this.sheet, this.turn);
+  }
+
+  // shows says whether this view shows a board, for the page's board keys.
+  showsBoard(): boolean {
+    return this.layerRows.length > 0;
+  }
+
+  // openLayers opens the layer popup at a point on the page (agni issue 2178).
+  openLayers(at: { x: number; y: number }): void {
+    if (this.layerRows.length === 0) return;
+    this.layerPop.show(at);
+  }
+
+  // layersOpen says the layer popup is open.
+  layersOpen(): boolean {
+    return this.layerPop.isOpen;
+  }
+
+  // toggleMeasure turns the measuring tool on this view's board on or off, as M does. The stack view
+  // is 3D, so it measures nothing.
+  toggleMeasure(): void {
+    if (this.layerRows.length === 0 || this.exploded) return;
+    this.surface.measure.toggle();
   }
 
   // applyLayers hides this view's hidden layers with rules scoped to its own drawing, so the canvas
   // and every other view keep theirs.
   private applyLayers(): void {
+    // The view names its hidden rows, for a walk or a test to read with the popup closed.
+    this.element.dataset.hiddenLayers = [...this.hiddenLayers].sort().join(" ");
     this.surface.setBoardLayers(this.layerRows, this.hiddenLayers);
-    this.layerList.setState({ rows: this.layerRows, hidden: this.hiddenLayers, stack: this.layerStack, stats: this.layerStats });
+    this.layerPop.refresh();
     void this.fetchShown();
   }
 

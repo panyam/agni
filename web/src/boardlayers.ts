@@ -117,6 +117,47 @@ export function soloHidden(rows: BoardLayerRow[], name: string): Set<string> {
   return new Set(rows.filter((r) => r.name !== name).map((r) => r.name));
 }
 
+// singleHidden shows one row and the board's edge, for stepping through a board a layer at a time
+// (agni issue 2178).
+export function singleHidden(rows: BoardLayerRow[], name: string): Set<string> {
+  return new Set(rows.filter((r) => r.name !== name && r.kind !== "edge").map((r) => r.name));
+}
+
+// carrySide gives each row on the side a view turned to the state of its counterpart on the side it
+// turned from, so a reader who hid the front silkscreen finds the back's hidden after a flip (agni
+// issue 2184). A row's counterpart has the mirrored KiCad name (F.SilkS and B.SilkS), or else is the
+// one row of its kind on the other side. The side turned from, the inner rows and the rows of both
+// sides keep their state.
+export function carrySide(rows: BoardLayerRow[], hidden: ReadonlySet<string>, from: BoardSide, to: BoardSide): Set<string> {
+  const next = new Set(hidden);
+  const mirror = (name: string): string => (name.startsWith("F.") ? `B.${name.slice(2)}` : name.startsWith("B.") ? `F.${name.slice(2)}` : name);
+  const onFrom = rows.filter((r) => r.side === from);
+  for (const r of rows) {
+    if (r.side !== to) continue;
+    const same = onFrom.filter((f) => f.kind === r.kind);
+    const pair = onFrom.find((f) => f.name === mirror(r.name)) ?? (same.length === 1 ? same[0] : undefined);
+    if (!pair) continue;
+    if (hidden.has(pair.name)) next.add(r.name);
+    else next.delete(r.name);
+  }
+  return next;
+}
+
+// filterRows keeps the rows whose name or kind holds text, ignoring case, in stack order.
+export function filterRows(rows: BoardLayerRow[], text: string): BoardLayerRow[] {
+  const t = text.trim().toLowerCase();
+  return t ? rows.filter((r) => r.name.toLowerCase().includes(t) || r.kind.toLowerCase().includes(t)) : rows;
+}
+
+// stepRow is the row dir steps from name to among rows, stopping at either end. A name not among them
+// steps to the first row. It is null when rows is empty.
+export function stepRow(rows: BoardLayerRow[], name: string | null, dir: 1 | -1): string | null {
+  if (rows.length === 0) return null;
+  const at = rows.findIndex((r) => r.name === name);
+  if (at < 0) return rows[0].name;
+  return rows[Math.min(rows.length - 1, Math.max(0, at + dir))].name;
+}
+
 // toggled flips one row.
 export function toggled(hidden: ReadonlySet<string>, name: string): Set<string> {
   const next = new Set(hidden);

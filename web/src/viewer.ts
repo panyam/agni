@@ -1,4 +1,5 @@
 import type { Reach } from "./tracepick.js";
+import type { LayerHost } from "./layerpopover.js";
 import { snapshots } from "./api.js";
 import type { SnapshotSource } from "./snapshots.js";
 import type { Busy } from "./busy.js";
@@ -993,6 +994,19 @@ export class ViewerPresenter {
       Object.assign(chunks, { geometryKey: fresh.geometryKey, keysKey: fresh.keysKey });
       return featureSet(await this.client.getBoardFeatures({ geometryKey: fresh.geometryKey, layers }));
     }
+  }
+
+  // boardLayerHost is the canvas's board for the layer popup L opens (agni issue 2178): its rows when
+  // the canvas shows the board, and none otherwise.
+  boardLayerHost(): LayerHost {
+    return {
+      rows: () => (this.currentSheet === "board" ? this.boardRows : []),
+      hidden: () => this.hiddenLayers,
+      setHidden: (hidden) => this.setHiddenLayers(hidden),
+      stack: () => this.boardStack,
+      stats: () => this.boardChunks?.stats,
+      everyLayer: this.everyLayer ?? undefined,
+    };
   }
 
   // boardRowShown says the reader shows a board row, for the measuring tool to read only the copper on

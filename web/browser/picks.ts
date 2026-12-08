@@ -25,6 +25,65 @@ export async function openBeside(page: Page, name: string): Promise<void> {
   await page.waitForSelector(`${PANE} .sheetview-canvas svg`, { timeout: 30_000 });
 }
 
+// pressOver moves the pointer to the middle of sel and presses key there. The board keys act on the
+// board under the pointer (agni issue 2184).
+export async function pressOver(page: Page, sel: string, key: string): Promise<void> {
+  // The point is one sel shows on top, since a drawer or a popup can cover its middle, and the key
+  // then goes to whatever is under the pointer.
+  // A board still drawing sits under its loader, so the press waits until it shows.
+  await page
+    .waitForFunction(
+      (sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !!top && el.contains(top);
+      },
+      sel,
+      { timeout: 60_000 },
+    )
+    .catch(() => {});
+  const at = await page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return { cover: "nothing, since it is not on the page" };
+    const r = el.getBoundingClientRect();
+    for (const fy of [0.5, 0.3, 0.7, 0.15, 0.85]) {
+      for (const fx of [0.5, 0.3, 0.7, 0.15, 0.85]) {
+        const x = r.left + r.width * fx;
+        const y = r.top + r.height * fy;
+        const top = document.elementFromPoint(x, y);
+        if (top && el.contains(top)) return { x, y };
+      }
+    }
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) as HTMLElement | null;
+    return { cover: top ? `${top.tagName.toLowerCase()}.${String(top.className)}#${top.id} covers it` : `nothing, at ${Math.round(r.width)}x${Math.round(r.height)} px` };
+  }, sel);
+  if ("cover" in at) throw new Error(`nothing of ${sel} shows on top to press ${key} over: ${at.cover}`);
+  // The pointer moves in two steps, since a move to where Playwright last left the mouse sends the
+  // page no pointer move. Chrome hands the page a move with the next animation frame, so the key
+  // waits for it.
+  await page.mouse.move(at.x - 4, at.y - 4);
+  await page.mouse.move(at.x, at.y, { steps: 2 });
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await page.keyboard.press(key);
+}
+
+// LAYER_POP is the open layer popup (agni issue 2178).
+export const LAYER_POP = ".board-layer-popover:not([hidden])";
+
+// openLayers opens the layer popup of the board under sel, as L over it does.
+export async function openLayers(page: Page, sel: string): Promise<void> {
+  await pressOver(page, sel, "l");
+  await page.waitForSelector(LAYER_POP, { timeout: 10_000 }).catch(async () => {
+    const focus = await page.evaluate(() => `${document.activeElement?.tagName}.${(document.activeElement as HTMLElement | null)?.className ?? ""}`);
+    throw new Error(`L over ${sel} opened no layer popup, with the focus on ${focus}`);
+  });
+}
+
+// BOARD_ON_CANVAS matches once the canvas draws a board that Measure reads.
+export const BOARD_ON_CANVAS = 'body[data-board-on-canvas="true"]';
+
 // centreOf is an element's centre in client pixels.
 export async function centreOf(page: Page, sel: string): Promise<{ x: number; y: number }> {
   return page.evaluate((sel) => {

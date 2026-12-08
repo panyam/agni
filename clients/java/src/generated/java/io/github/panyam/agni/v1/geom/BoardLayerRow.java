@@ -122,7 +122,8 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object kind_ = "";
   /**
    * <pre>
-   * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard" or "graphic".
+   * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard", "mask", "paste" or
+   * "graphic", or a documentation kind such as "assembly".
    * </pre>
    *
    * <code>string kind = 2 [json_name = "kind"];</code>
@@ -143,7 +144,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard" or "graphic".
+   * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard", "mask", "paste" or
+   * "graphic", or a documentation kind such as "assembly".
    * </pre>
    *
    * <code>string kind = 2 [json_name = "kind"];</code>
@@ -1008,7 +1010,8 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object kind_ = "";
     /**
      * <pre>
-     * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard" or "graphic".
+     * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard", "mask", "paste" or
+     * "graphic", or a documentation kind such as "assembly".
      * </pre>
      *
      * <code>string kind = 2 [json_name = "kind"];</code>
@@ -1028,7 +1031,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard" or "graphic".
+     * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard", "mask", "paste" or
+     * "graphic", or a documentation kind such as "assembly".
      * </pre>
      *
      * <code>string kind = 2 [json_name = "kind"];</code>
@@ -1049,7 +1053,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard" or "graphic".
+     * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard", "mask", "paste" or
+     * "graphic", or a documentation kind such as "assembly".
      * </pre>
      *
      * <code>string kind = 2 [json_name = "kind"];</code>
@@ -1066,7 +1071,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard" or "graphic".
+     * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard", "mask", "paste" or
+     * "graphic", or a documentation kind such as "assembly".
      * </pre>
      *
      * <code>string kind = 2 [json_name = "kind"];</code>
@@ -1080,7 +1086,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard" or "graphic".
+     * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard", "mask", "paste" or
+     * "graphic", or a documentation kind such as "assembly".
      * </pre>
      *
      * <code>string kind = 2 [json_name = "kind"];</code>

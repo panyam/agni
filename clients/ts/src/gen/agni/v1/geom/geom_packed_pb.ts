@@ -902,7 +902,8 @@ export type BoardLayerRow = Message<"agni.v1.geom.BoardLayerRow"> & {
   name: string;
 
   /**
-   * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard" or "graphic".
+   * kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard", "mask", "paste" or
+   * "graphic", or a documentation kind such as "assembly".
    *
    * @generated from field: string kind = 2;
    */

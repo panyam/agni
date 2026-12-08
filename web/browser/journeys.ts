@@ -10,7 +10,7 @@
 // the backlog.
 
 import type { Page } from "playwright-core";
-import { PANE, TITLE, centreOf, centredIn } from "./picks.js";
+import { BOARD_ON_CANVAS, PANE, TITLE, centreOf, centredIn } from "./picks.js";
 import { zoomStep } from "./zoomstep.js";
 
 // Example is one changed subject the compare journey clicks, and what to say about it.
@@ -526,12 +526,15 @@ export const journeys: Journey[] = [
     steps: [
       ...findOnBoard,
       {
-        caption: "Turn on Measure in the board view. The corner shows where the cursor is, in millimetres on the board",
+        caption: "Press M over the board view to turn on Measure. The corner shows where the cursor is, in millimetres on the board",
         run: async (r) => {
           const host = await r.page.locator(BOARD).first().boundingBox();
           if (!host) throw new Error("the board view is not on screen");
           await r.page.mouse.move(host.x + host.width / 2, host.y + host.height / 2, { steps: r.pace.moveSteps });
-          await clickOn(r, r.page.locator(`${PANE} [data-action=measure]`));
+          // The page takes the pointer's place with the next frame, and M acts on the board under it.
+          await r.page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+          await r.press("m");
+          if ((await r.page.locator(PANE).first().getAttribute("data-measuring")) !== "true") throw new Error("M left Measure off");
           await r.page.mouse.move(host.x + host.width / 3, host.y + host.height / 3, { steps: r.pace.moveSteps });
           const at = (await r.page.locator(`${PANE} [data-measure-cursor]`).textContent()) ?? "";
           if (!/x -?[\d.]+\s+y -?[\d.]+ mm/.test(at)) throw new Error(`the readout says ${JSON.stringify(at)}`);
@@ -553,7 +556,7 @@ export const journeys: Journey[] = [
           const span = (await r.page.locator(`${PANE} [data-measure-span]`).textContent()) ?? "";
           if (!span.includes(" mil")) throw new Error(`the span reads ${JSON.stringify(span)} after the switch`);
           await r.press("Escape");
-          if ((await r.page.locator(`${PANE} [data-action=measure]`).getAttribute("aria-pressed")) !== "false") throw new Error("Escape left Measure on");
+          if ((await r.page.locator(PANE).first().getAttribute("data-measuring")) !== "false") throw new Error("Escape left Measure on");
         },
       },
     ],
@@ -612,7 +615,7 @@ export const journeys: Journey[] = [
         run: async (r, d) => {
           await r.page.goto(`${r.base}/mounts/${d.mount}/${d.path}/view?mode=svg&sheet=board`, { waitUntil: "networkidle" });
           await r.page.waitForSelector(`${SHEET} svg`, { timeout: 60_000 });
-          await r.page.waitForSelector(".canvas-nets:not([hidden])", { timeout: 60_000 });
+          await r.page.waitForSelector(BOARD_ON_CANVAS, { timeout: 60_000 });
         },
       },
       {

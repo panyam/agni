@@ -1468,7 +1468,8 @@ type BoardLayerRow struct {
 	// name is the layer's own name ("F.Cu", "In1.Cu", "F.SilkS"), or "Edge", "Through" or "Zones"
 	// for the three rows that hold no single layer.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard" or "graphic".
+	// kind is "copper", "edge", "through", "zones", "silk", "fab", "courtyard", "mask", "paste" or
+	// "graphic", or a documentation kind such as "assembly".
 	Kind string `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
 	// side is "front", "back" or "inner", or "" for a row that belongs to both sides.
 	Side string `protobuf:"bytes,3,opt,name=side,proto3" json:"side,omitempty"`
