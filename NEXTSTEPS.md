@@ -9,11 +9,17 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-08, at `268ede25`.
+Last pruned 2026-12-08, at `3f990114`.
 
 ## At a glance
 
 **Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**.
+14 of its 20 queued tickets are closed. PR 2232 did #2179's first half: each layer row's swatch is a
+colour picker, kept per reader in localStorage (`agni.boardLayers.colours`), and the browser
+recolours what the server drew (`web/src/layercolours.ts`). #2179's dark theme is next on it: map
+`DefaultStyle` to `DarkStyle` in the browser, and move `BasePage.html`'s hard-coded colours to
+variables. Shared per-design colours would be a sidecar the store keeps, noted on #2180. #2175
+(pop out) waits on panyam/goapplib#294, which puts Pop out for any panel in tsappkit-dock.
 PR 2224 closed #2173: Properties gives a part's footprint size over its pads and courtyard, its
 imperial code, height and side. PR 2225 closed #2178 and #2184: L opens the board's layers beside the
 pointer, Enter shows one alone and the arrows walk them, and a flip carries each row's state to its
