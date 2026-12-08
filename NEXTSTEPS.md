@@ -71,7 +71,9 @@ audited yet. `cmd/agni/CLAUDE.md` and `build/check-rule.md` cover the oracles an
 admin through it, and nobody has followed it by hand on a fresh VM yet. v0.15.8 is the latest
 release.
 
-- **agni is on goapplib v0.8.3, oneauth v0.3.29, servicekit v0.2.8 and ci-actions v0.1.6.**
+- **agni is on goapplib v0.8.3 (tsappkit 0.8.4 on npm), oneauth v0.3.29, servicekit v0.2.8 and ci-actions v0.1.6.**
+  PR 2193 closed #2189, #2188 and #2186 in #1806: a rail chip per drawer, an Agreement chip that
+  compares and never closes the panel, and a New dialog on `/designs`.
   `--trusted-proxy` reads through servicekit's `TrustedProxies` (PR 1829). `--oidc-*` signs people
   in through an OpenID Connect provider beside or instead of GitHub, and `agni login --with oidc`
   uses its device flow (PR 1842). On Entra ID, `domain:` needs the `xms_edov` optional claim or
