@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-08, at `0fcb9076`.
+Last pruned 2026-12-08, at `e487ddc8`.
 
 ## At a glance
 
@@ -18,7 +18,7 @@ Last pruned 2026-12-08, at `0fcb9076`.
 copper gap and the angle, Tab picks among overlapping features, and Properties gives each pair of up
 to six selected parts' centre, copper and courtyard gaps. `board.part_distance` gives the same to a
 query, and `internal/geomath/testdata/featuregap.json` holds the Go and TypeScript gap code
-together. PR 2215 closed #2213: a board view follows an area by its parts, and the KiCad reader closes a poly drawn unfilled, so Jetson's 294 polygon courtyards draw and measure their last edge. PR 2201 closed #2183: a board view asks before switching a board of more than 150k primitives to SVG. PR 2209 closed #2185: a board opens with the side in view and fetches each other layer when shown, a selection shows its side, and `?layers=all`, the layer list's checkbox or `agni serve --board-layers all` restore every layer. A WebGL board's Properties now counts only its fetched chunks, noted on #2196. `make exercise-viewer-review`
+together. PR 2215 closed #2213: a board view follows an area by its parts, and the KiCad reader closes a poly drawn unfilled, so Jetson's 294 polygon courtyards draw and measure their last edge. PR 2201 closed #2183: a board view asks before switching a board of more than 150k primitives to SVG. PR 2209 closed #2185: a board opens with the side in view and fetches each other layer when shown, a selection shows its side, and `?layers=all`, the layer list's checkbox or `agni serve --board-layers all` restore every layer. A WebGL board's Properties now counts only its fetched chunks, noted on #2196. PR 2221 gathers #2181's evidence: `agni trial --profile` counts the features and pour edges a Measure move tests, and the viewer logs an `agni measure:` console line every 120 moves. #2181 waits on a team's numbers from v0.16.0, with the inner planes shown, since a board now opens on its front. `make exercise-viewer-review`
 walks a step per ticket on Jetson's cut and on `tools/pourboard -meander 16 -parts`, and judges each
 server's peak against `web/browser/viewer-review-baseline.json`. It last ran headless at PR 2214's
 branch on 2026-12-08, with "copper gap" and "two parts apart" ok. "Measure keeps up" passes its
