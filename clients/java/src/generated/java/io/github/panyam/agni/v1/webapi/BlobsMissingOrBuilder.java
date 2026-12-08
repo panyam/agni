@@ -34,4 +34,53 @@ public interface BlobsMissingOrBuilder extends
    */
   com.google.protobuf.ByteString
       getSha256Bytes(int index);
+
+  /**
+   * <pre>
+   * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+   * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+   * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+   * </pre>
+   *
+   * <code>repeated string unread = 2 [json_name = "unread"];</code>
+   * @return A list containing the unread.
+   */
+  java.util.List<java.lang.String>
+      getUnreadList();
+  /**
+   * <pre>
+   * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+   * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+   * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+   * </pre>
+   *
+   * <code>repeated string unread = 2 [json_name = "unread"];</code>
+   * @return The count of unread.
+   */
+  int getUnreadCount();
+  /**
+   * <pre>
+   * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+   * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+   * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+   * </pre>
+   *
+   * <code>repeated string unread = 2 [json_name = "unread"];</code>
+   * @param index The index of the element to return.
+   * @return The unread at the given index.
+   */
+  java.lang.String getUnread(int index);
+  /**
+   * <pre>
+   * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+   * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+   * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+   * </pre>
+   *
+   * <code>repeated string unread = 2 [json_name = "unread"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the unread at the given index.
+   */
+  com.google.protobuf.ByteString
+      getUnreadBytes(int index);
 }

@@ -17,7 +17,7 @@
 // freezes the way the full one does, and its pass would say nothing.
 //
 // The memory baseline is viewer-review-baseline.json beside this spec, written from a run at
-// v0.15.14 on the board `make exercise-viewer-review` generates. Under JUDGE=1 a server's peak more than BASELINE_SLACK over its baseline fails the
+// v0.15.14 and moved down once the model stopped copying the board (agni issue 2195), on the board `make exercise-viewer-review` generates. Under JUDGE=1 a server's peak more than BASELINE_SLACK over its baseline fails the
 // memory row. A run writes its own numbers to $(EXERCISE_OUT)/viewer-review-memory.json, so a
 // baseline is refreshed by copying that file here.
 
@@ -268,14 +268,25 @@ describe("the viewer improvements exercise", () => {
       });
 
       // #2177: two selected parts read their centre and edge distances.
-      await step("two parts apart", "jetson-cut", { waitsOn: ["#2177"], needs: ["board beside schematic"] }, async () => {
+      await step("two parts apart", "jetson-cut", { needs: ["board beside schematic"] }, async () => {
         await select(page, "R119");
         await select(page, "R120", true);
+        // The distances arrive with the board's features, after the area shows.
+        await page
+          .locator('[data-component="properties"]')
+          .first()
+          .getByText(/R119 to R120/)
+          .waitFor({ timeout: 30_000 })
+          .catch(() => {});
         const text = await propertiesText(page);
         const centre = /centre[^0-9]*(\d+(\.\d+)?)\s*mm/i.exec(text);
         const gap = /(gap|edge)[^0-9]*(\d+(\.\d+)?)\s*mm/i.exec(text);
         if (!centre || !gap) throw new Error("Properties gives no centre and edge distance for R119 and R120");
-        return `R119 to R120: ${centre[1]} mm centre to centre, ${gap[2]} mm edge to edge`;
+        // #2213: the board view beside follows the area of both parts rather than calling it absent.
+        await page.waitForFunction((pane) => document.querySelector(pane)?.getAttribute("data-followed") === "Area (2)", PANE, { timeout: 30_000 });
+        const absent = await page.locator(PANE).first().getAttribute("data-absent");
+        if (absent !== "false") throw new Error(`the board view says Area (2) is not on the board (data-absent ${absent})`);
+        return `R119 to R120: ${centre[1]} mm centre to centre, ${gap[2]} mm edge to edge, and the board view follows both`;
       });
 
       // #2178: Single layer steps through the layers with the arrow keys.
@@ -319,7 +330,7 @@ describe("the viewer improvements exercise", () => {
       });
 
       // #2176: Measure gives the gap between two pads' copper, and the angle of the line.
-      await step("copper gap", "dimensions", { waitsOn: ["#2176"] }, async () => {
+      await step("copper gap", "dimensions", {}, async () => {
         await page.goto(`${probe.server.base}/mounts/render/dimensions.kicad_pcb/view?mode=svg`, { waitUntil: "networkidle" });
         await page.waitForSelector("#svg-view svg", { timeout: 60_000 });
         await page.locator(".canvas-measure").click();
@@ -445,7 +456,7 @@ describe("the viewer improvements exercise", () => {
       await pb.server.stop();
     }
 
-    // The memory rows, one per server, against the v0.15.14 baseline.
+    // The memory rows, one per server, against the baseline.
     const baselinePath = fileURLToPath(new URL("./viewer-review-baseline.json", import.meta.url));
     const baseline = existsSync(baselinePath) ? (JSON.parse(readFileSync(baselinePath, "utf8")) as Record<string, Memory>) : {};
     const measured: Record<string, Memory> = {};

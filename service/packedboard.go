@@ -33,8 +33,9 @@ import (
 // 2079). Version 17 draws a chamfered pad with its corners cut (agni issue 2095). Version 18 rounds a
 // chamfered roundrect's other corners by its round_ratio, and fills a filled board graphic less its
 // holes (agni issue 2105). Version 19 rounds a roundrect's corners and an oval's ends (agni issue
-// 2114).
-var packedBoardVersion = "19"
+// 2114). Version 20 adds each part's courtyard to GetBoardFeatures' answer (agni issue 2177). Version
+// 21 closes a KiCad poly drawn unfilled, such as a courtyard (agni issue 2213).
+var packedBoardVersion = "21"
 
 var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.GetSheetResponse{} }}
 
@@ -440,8 +441,9 @@ func (s *DesignViewService) GetBoardKeys(ctx context.Context, req *webapi.GetBoa
 	return out, nil
 }
 
-// GetBoardFeatures answers the copper features of the named layers and the board's outline, by
-// geometry_key, for the measuring tool (agni issue 2027). The features come from the board file
+// GetBoardFeatures answers the copper features and part courtyards of the named layers and the
+// board's outline, by geometry_key, for the measuring tool (agni issue 2027) and an area's part
+// distances (agni issue 2177). The features come from the board file
 // alone, as the geometry does, so they share its key, and a feature is worked out from the board as
 // read each time, which is quick next to packing. Its errors are GetBoardLayers'.
 func (s *DesignViewService) GetBoardFeatures(ctx context.Context, req *webapi.GetBoardFeaturesRequest) (*webapi.GetBoardFeaturesResponse, error) {

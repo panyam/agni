@@ -196,3 +196,10 @@ middle of the land's bounds, since every land is a disk or a quad centred on its
 pad geometry to a thousandth of a pixel for that snap. `web/src/measure.ts` holds both maps, and
 `TestBoardPadsSitWhereKiCadPutsThem` and `TestBoardSVGStatesItsMillimetres` hold them to kicad-cli
 (agni issue 133).
+
+A front end that gives the gap between two features reads them from `GetBoardFeatures` and builds
+each one's outline as `internal/geomath/gap.go` does. A track is its centreline grown by half its
+width, a via its centre grown by its radius, a pad its core polygon grown by its corner rounding,
+a pour its rings, and a courtyard its lines. `internal/geomath/testdata/featuregap.json` lists
+feature pairs and their gaps. The Go and TypeScript gap code both read it, and another client can
+read it too (agni issues 2176, 2177).

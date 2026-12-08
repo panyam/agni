@@ -27,8 +27,12 @@ import (
 var ErrBlobsMissing = errors.New("blobs missing")
 
 // BlobsMissingError names the contents an Ingest needs sent. A transport sends it as a
-// webapi.BlobsMissing detail.
-type BlobsMissingError struct{ Hashes []string }
+// webapi.BlobsMissing detail. Unread names the paths an ImportDesignFiles leaves out, whose contents
+// the host never asks for (agni issue 2204), and is empty for every other write.
+type BlobsMissingError struct {
+	Hashes []string
+	Unread []string
+}
 
 func (e *BlobsMissingError) Error() string {
 	return fmt.Sprintf("%d of the design's files have not been sent; send them with UploadBlobs and ingest again", len(e.Hashes))
@@ -38,7 +42,7 @@ func (e *BlobsMissingError) Unwrap() error { return ErrBlobsMissing }
 
 // Detail is the error as the wire carries it.
 func (e *BlobsMissingError) Detail() *webapi.BlobsMissing {
-	return &webapi.BlobsMissing{Sha256: e.Hashes}
+	return &webapi.BlobsMissing{Sha256: e.Hashes, Unread: e.Unread}
 }
 
 // FilesWithheldError reports a question that read a file whose contents its host was not given. The

@@ -133,10 +133,12 @@ class DeleteSnapshotRequest(_message.Message):
     def __init__(self, name: _Optional[str] = ...) -> None: ...
 
 class BlobsMissing(_message.Message):
-    __slots__ = ("sha256",)
+    __slots__ = ("sha256", "unread")
     SHA256_FIELD_NUMBER: _ClassVar[int]
+    UNREAD_FIELD_NUMBER: _ClassVar[int]
     sha256: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, sha256: _Optional[_Iterable[str]] = ...) -> None: ...
+    unread: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, sha256: _Optional[_Iterable[str]] = ..., unread: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class UploadBlobsRequest(_message.Message):
     __slots__ = ("contents",)

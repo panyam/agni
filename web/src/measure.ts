@@ -8,6 +8,8 @@
 // units_per_mm, and SVG through the drawing's screen matrix and the data-mm-* attributes BoardSVG
 // writes on its root. Both implement BoardMeasurer, and everything here is the same for both.
 
+import type { Feature } from "./measurefeatures.js";
+
 // BoardPoint is a position on the board in millimetres, Y up.
 export interface BoardPoint {
   x: number;
@@ -16,11 +18,14 @@ export interface BoardPoint {
 
 // MeasurePoint is a point the reader set or is hovering over. pad names the pad it snapped to, as
 // "U1.3", and is null for a free point. centre says it snapped to a pad's or a via's centre, so a
-// span between two such points reads centre to centre (agni issue 2027).
+// span between two such points reads centre to centre (agni issue 2027). feature is the copper the
+// point landed on, so a span between two features reads the gap between their edges too (agni issue
+// 2176).
 export interface MeasurePoint {
   at: BoardPoint;
   pad: string | null;
   centre?: boolean;
+  feature?: Feature;
 }
 
 // BoardMeasurer is what a renderer gives the tool. at maps a client point to the board, snapping to
@@ -53,23 +58,28 @@ export function formatPoint(p: MeasurePoint, unit: LengthUnit): string {
   return p.pad ? `${p.pad}  ${at}` : at;
 }
 
-// Span is the step from one point to another.
+// Span is the step from one point to another. angleDeg is its direction, counterclockwise from the
+// board's +x axis, from 0 up to 360 (agni issue 2176).
 export interface Span {
   dx: number;
   dy: number;
   d: number;
+  angleDeg: number;
 }
 
 export function spanOf(a: BoardPoint, b: BoardPoint): Span {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
-  return { dx, dy, d: Math.hypot(dx, dy) };
+  const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+  return { dx, dy, d: Math.hypot(dx, dy), angleDeg: dx === 0 && dy === 0 ? 0 : (deg + 360) % 360 };
 }
 
-// formatSpan writes a span as its distance and its two steps. centres says both ends snapped to
-// centres, and the span says so, so a reader tells it from an edge-to-edge gap.
-export function formatSpan(s: Span, unit: LengthUnit, centres = false): string {
-  return `${formatLength(s.d, unit)}${centres ? " centre to centre" : ""}  (Δx ${formatNumber(s.dx, unit)}, Δy ${formatNumber(s.dy, unit)})`;
+// formatSpan writes a span as its distance, its angle and its two steps. centres says both ends
+// snapped to centres, and the span says so. gap is the clearance between the two ends' copper edges,
+// written beside it when both ends landed on copper.
+export function formatSpan(s: Span, unit: LengthUnit, centres = false, gap: number | null = null): string {
+  const edge = gap === null ? "" : `  gap ${formatLength(gap, unit)}`;
+  return `${formatLength(s.d, unit)}${centres ? " centre to centre" : ""}${edge}  ${s.angleDeg.toFixed(1)}°  (Δx ${formatNumber(s.dx, unit)}, Δy ${formatNumber(s.dy, unit)})`;
 }
 
 // Measurement holds the points the reader set. A click sets the first point, the next sets the
@@ -97,6 +107,12 @@ export class Measurement {
   // centres says both points snapped to centres.
   centres(): boolean {
     return this.pts.length === 2 && this.pts.every((p) => p.centre === true);
+  }
+
+  // replaceLast swaps the last point set for another reading of the same click, as when the reader
+  // picks a different feature under it (agni issue 2176).
+  replaceLast(p: MeasurePoint): void {
+    if (this.pts.length > 0) this.pts = [...this.pts.slice(0, -1), p];
   }
 }
 

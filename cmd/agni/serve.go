@@ -97,6 +97,8 @@ func serveCmd() *cobra.Command {
 	var designFilesMaxBytes int64
 	var brandName, brandLogo, brandNote string
 	var uploadMaxBytes int64
+	var importMaxFiles int
+	var importMaxBytes int64
 	var mcp bool
 	var viewerRooms bool
 	var boardLayers string
@@ -269,6 +271,12 @@ func serveCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			// The cache's share comes from the whole limit, so it is read before the collector's
+			// limit is set below it.
+			designBytes := designCacheBytes(designCacheBytesFlag)
+			if lim := setGCLimit(); lim > 0 {
+				fmt.Fprintf(cmd.ErrOrStderr(), "note: the Go collector aims to stay under %d MiB, below the container's memory limit\n", lim>>20)
+			}
 			return runViewer(cmd, viewerOpts{
 				localAccounts: localAccounts,
 				grants:        granted,
@@ -294,10 +302,12 @@ func serveCmd() *cobra.Command {
 				embedOrigins:   embedOrigins,
 				designCache:    designCache,
 				coldOpens:      coldOpens,
-				designBytes:    designCacheBytes(designCacheBytesFlag),
+				designBytes:    designBytes,
 				designFilesMax: designFilesMaxBytes,
 				brand:          b,
 				uploadMaxBytes: uploadMaxBytes,
+				importMaxFiles: importMaxFiles,
+				importMaxBytes: importMaxBytes,
 				mcp:            mcpMode,
 				viewerRooms:    viewerRooms,
 				boardLayers:    boardLayers,
@@ -320,6 +330,8 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&mountRoot, "mount-root", "", "expose every subdirectory of this path as a mount named after it, so folders can be bind-mounted in without a --mount flag each; an explicit --mount of the same name wins, and a missing root yields no mounts rather than an error")
 	c.Flags().Int64Var(&queryBudget, "query-budget", 0, "cap each query's work, in the units a fact base counts (comparisons, generator rows and the connections a circuit walk examines), for queries and query-backed rules alike; a request may ask for less but never more. 0 enforces nothing, so a deployment can watch what its queries cost first (see --query-budget-warn)")
 	c.Flags().Int64Var(&uploadMaxBytes, "upload-max-bytes", 1<<30, "how much of the designs clients send as files (agni query --remote and the like) the server keeps, the least recently used dropped past it; a client sends a file again when it is asked for. 0 takes no files from clients")
+	c.Flags().IntVar(&importMaxFiles, "import-max-files", service.DefaultImportMaxFiles, "how many files one upload of a design's folder may hold, from the designs page or agni designs push; past it the server refuses the folder before any file goes up, as a pick that holds build output or a node_modules is refused (agni issue 2204). 0 takes any number")
+	c.Flags().Int64Var(&importMaxBytes, "import-max-bytes", service.DefaultImportMaxBytes, "how many bytes one upload of a design's folder may hold, by the sizes its files list, refused as --import-max-files is (agni issue 2204). 0 takes any size")
 	c.Flags().IntVar(&designCache, "design-cache", defaultDesignCache, "how many reads to keep between requests when --design-cache-bytes bounds nothing: a parse, a derived design, each sheet's drawing, a board, each packed board layer or a built model each count once, so a large board's open holds about 25. With a byte budget the budget alone decides. Each is checked against its files on every use and read again when one changed. 0 keeps none")
 	c.Flags().StringVar(&brandName, "brand-name", "", "what the web pages, the sign-in page and the reports call this server, in place of Agni, as a deployment names its own (agni issue 1986). The binary and the CLI keep agni's name")
 	c.Flags().StringVar(&brandLogo, "brand-logo", "", "a logo shown with --brand-name on the landing page, the viewer and the sign-in page: an https:// URL, or an image file of up to 1 MB, which the server serves at /brand/logo")
@@ -455,6 +467,9 @@ type viewerOpts struct {
 	// apiOnly serves the API alone and looks for no viewer assets, for `trial --profile`, whose
 	// server only its own requests reach (agni issue 2123).
 	apiOnly bool
+	// onCache, when non-nil, is handed the server's design cache once it is built, so `trial
+	// --profile` can report what the cache holds (agni issue 2198).
+	onCache func(*service.DesignCache)
 
 	// datasheetsURL is where the datasheets workbench is served, for the landing page's links.
 	datasheetsURL string
@@ -485,6 +500,10 @@ type viewerOpts struct {
 	// uploadMaxBytes caps how many bytes of uploaded designs the server keeps. A client uploads a
 	// design by sending its files (agni issue 1061). 0 takes none.
 	uploadMaxBytes int64
+	// importMaxFiles and importMaxBytes cap one upload of a design's folder (agni issue 2204). 0
+	// lifts a cap.
+	importMaxFiles int
+	importMaxBytes int64
 
 	// mcp serves the services over the Model Context Protocol as well (agni issue 910): mcpHTTP at
 	// /mcp beside the Connect API, or mcpStdio on stdin and stdout in place of the listener.
@@ -768,6 +787,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		guard = service.NewAccessGuard(table, uploadsMount)
 	}
 	cache := service.NewDesignCache(o.designCache).WithBudget(o.designBytes).WithColdOpens(o.coldOpens)
+	if o.onCache != nil {
+		o.onCache(cache)
+	}
 	// One key numbers a design for --diagnostics and for the routing key every answer about it
 	// carries, so a router in front of replicas sends its requests to one (agni issue 1827).
 	keys := o.diagnostics.designKeys()
@@ -890,7 +912,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if err != nil {
 		return err
 	}
-	designSvc.WithRouting(keys)
+	designSvc.WithRouting(keys).WithImportLimits(o.importMaxFiles, o.importMaxBytes)
 	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver)
 	// With --answers-store, a design written to --store is prepared in the background: ingested
 	// with its board, and its board packed, so the cache and the store hold its answers before anyone
@@ -1007,7 +1029,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		Timing:     server.Timing{Slow: o.slowRequest, Log: budget.Log, Diagnostics: diag},
 		Hooks:      seedHooks(seedCache, !o.noWarmSeeds),
 		// The listener speaks gRPC beside Connect (newHTTPServer, agni issue 1626).
-		Info: &service.ServerInfoService{Version: version.Version(), Features: features, Projects: projectResolver, Brand: o.brand.name},
+		// The designs page reads the design features to say what it cannot do up front (agni issue
+		// 2202).
+		Info: &service.ServerInfoService{Version: version.Version(), Features: append(features, designSvc.Features()...), Projects: projectResolver, Brand: o.brand.name},
 	}
 	apiPaths := api.Register(mux, budgeted)
 	if o.listener == nil && o.mcp != mcpStdio {

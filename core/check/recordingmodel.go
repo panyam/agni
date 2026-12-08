@@ -3,6 +3,7 @@ package check
 import (
 	"sort"
 
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 )
@@ -71,6 +72,18 @@ func (r *RecordingModel) PartSpec(refDes string) *parampb.PartSpec {
 func (r *RecordingModel) BoardNets() []BoardNet {
 	r.note(TierBoard)
 	return r.Model.BoardNets()
+}
+
+// BoardFeatures reads the board tier.
+func (r *RecordingModel) BoardFeatures() []*geom.BoardFeature {
+	r.note(TierBoard)
+	return r.Model.BoardFeatures()
+}
+
+// BoardUnitsPerMm reads the board tier.
+func (r *RecordingModel) BoardUnitsPerMm() float64 {
+	r.note(TierBoard)
+	return r.Model.BoardUnitsPerMm()
 }
 
 // BoardZones reads the board tier.

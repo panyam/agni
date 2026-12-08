@@ -7,8 +7,8 @@ package io.github.panyam.agni.v1.geom;
 
 /**
  * <pre>
- * BoardFeature is one copper feature of a board, as the measuring tool reads it (agni issue 2027): a
- * track, an arc, a pad, a via or a pour. It comes from the board file alone, so it travels with a
+ * BoardFeature is one feature of a board, as the measuring tool reads it (agni issue 2027): a track,
+ * an arc, a pad, a via or a pour of copper, or a part's courtyard (agni issue 2177). It comes from the board file alone, so it travels with a
  * board's geometry and its geometry_key. Positions and lengths are board units, as a board's
  * BoardGeometry states them and before a PackedSheet's origin comes off. units_per_mm on the answer
  * that carries it turns them into millimetres.
@@ -46,6 +46,7 @@ private static final long serialVersionUID = 0L;
     fromLayer_ = "";
     toLayer_ = "";
     outline_ = java.util.Collections.emptyList();
+    paths_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -95,6 +96,14 @@ private static final long serialVersionUID = 0L;
      * <code>KIND_POUR = 5;</code>
      */
     KIND_POUR(5),
+    /**
+     * <pre>
+     * KIND_COURTYARD is a part's courtyard, with ref_des naming the part and paths its lines.
+     * </pre>
+     *
+     * <code>KIND_COURTYARD = 6;</code>
+     */
+    KIND_COURTYARD(6),
     UNRECOGNIZED(-1),
     ;
 
@@ -131,6 +140,14 @@ private static final long serialVersionUID = 0L;
      * <code>KIND_POUR = 5;</code>
      */
     public static final int KIND_POUR_VALUE = 5;
+    /**
+     * <pre>
+     * KIND_COURTYARD is a part's courtyard, with ref_des naming the part and paths its lines.
+     * </pre>
+     *
+     * <code>KIND_COURTYARD = 6;</code>
+     */
+    public static final int KIND_COURTYARD_VALUE = 6;
 
 
     public final int getNumber() {
@@ -163,6 +180,7 @@ private static final long serialVersionUID = 0L;
         case 3: return KIND_PAD;
         case 4: return KIND_VIA;
         case 5: return KIND_POUR;
+        case 6: return KIND_COURTYARD;
         default: return null;
       }
     }
@@ -941,6 +959,77 @@ private static final long serialVersionUID = 0L;
     return outline_.get(index);
   }
 
+  public static final int PATHS_FIELD_NUMBER = 28;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.geom.Polyline> paths_;
+  /**
+   * <pre>
+   * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+   * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+   * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.geom.Polyline> getPathsList() {
+    return paths_;
+  }
+  /**
+   * <pre>
+   * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+   * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+   * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.geom.PolylineOrBuilder> 
+      getPathsOrBuilderList() {
+    return paths_;
+  }
+  /**
+   * <pre>
+   * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+   * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+   * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+   */
+  @java.lang.Override
+  public int getPathsCount() {
+    return paths_.size();
+  }
+  /**
+   * <pre>
+   * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+   * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+   * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.Polyline getPaths(int index) {
+    return paths_.get(index);
+  }
+  /**
+   * <pre>
+   * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+   * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+   * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.PolylineOrBuilder getPathsOrBuilder(
+      int index) {
+    return paths_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -1035,6 +1124,9 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < outline_.size(); i++) {
       output.writeMessage(27, outline_.get(i));
+    }
+    for (int i = 0; i < paths_.size(); i++) {
+      output.writeMessage(28, paths_.get(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -1151,6 +1243,15 @@ private static final long serialVersionUID = 0L;
           }
           size += 2 * count;
         }
+
+        {
+          final int count = paths_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(paths_.get(i));
+          }
+          size += 2 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -1238,6 +1339,8 @@ private static final long serialVersionUID = 0L;
         != other.getCornerRadius()) return false;
     if (!getOutlineList()
         .equals(other.getOutlineList())) return false;
+    if (!getPathsList()
+        .equals(other.getPathsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -1325,6 +1428,10 @@ private static final long serialVersionUID = 0L;
     if (getOutlineCount() > 0) {
       hash = (37 * hash) + OUTLINE_FIELD_NUMBER;
       hash = (53 * hash) + getOutlineList().hashCode();
+    }
+    if (getPathsCount() > 0) {
+      hash = (37 * hash) + PATHS_FIELD_NUMBER;
+      hash = (53 * hash) + getPathsList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -1425,8 +1532,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * BoardFeature is one copper feature of a board, as the measuring tool reads it (agni issue 2027): a
-   * track, an arc, a pad, a via or a pour. It comes from the board file alone, so it travels with a
+   * BoardFeature is one feature of a board, as the measuring tool reads it (agni issue 2027): a track,
+   * an arc, a pad, a via or a pour of copper, or a part's courtyard (agni issue 2177). It comes from the board file alone, so it travels with a
    * board's geometry and its geometry_key. Positions and lengths are board units, as a board's
    * BoardGeometry states them and before a PackedSheet's origin comes off. units_per_mm on the answer
    * that carries it turns them into millimetres.
@@ -1468,6 +1575,7 @@ private static final long serialVersionUID = 0L;
         internalGetPourFieldBuilder();
         internalGetDrillSlotFieldBuilder();
         internalGetOutlineFieldBuilder();
+        internalGetPathsFieldBuilder();
       }
     }
     @java.lang.Override
@@ -1521,6 +1629,13 @@ private static final long serialVersionUID = 0L;
         outlineBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x04000000);
+      if (pathsBuilder_ == null) {
+        paths_ = java.util.Collections.emptyList();
+      } else {
+        paths_ = null;
+        pathsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x08000000);
       return this;
     }
 
@@ -1571,6 +1686,15 @@ private static final long serialVersionUID = 0L;
         result.outline_ = outline_;
       } else {
         result.outline_ = outlineBuilder_.build();
+      }
+      if (pathsBuilder_ == null) {
+        if (((bitField0_ & 0x08000000) != 0)) {
+          paths_ = java.util.Collections.unmodifiableList(paths_);
+          bitField0_ = (bitField0_ & ~0x08000000);
+        }
+        result.paths_ = paths_;
+      } else {
+        result.paths_ = pathsBuilder_.build();
       }
     }
 
@@ -1814,6 +1938,32 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (pathsBuilder_ == null) {
+        if (!other.paths_.isEmpty()) {
+          if (paths_.isEmpty()) {
+            paths_ = other.paths_;
+            bitField0_ = (bitField0_ & ~0x08000000);
+          } else {
+            ensurePathsIsMutable();
+            paths_.addAll(other.paths_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.paths_.isEmpty()) {
+          if (pathsBuilder_.isEmpty()) {
+            pathsBuilder_.dispose();
+            pathsBuilder_ = null;
+            paths_ = other.paths_;
+            bitField0_ = (bitField0_ & ~0x08000000);
+            pathsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetPathsFieldBuilder() : null;
+          } else {
+            pathsBuilder_.addAllMessages(other.paths_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -1993,6 +2143,19 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 218
+            case 226: {
+              io.github.panyam.agni.v1.geom.Polyline m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.geom.Polyline.parser(),
+                      extensionRegistry);
+              if (pathsBuilder_ == null) {
+                ensurePathsIsMutable();
+                paths_.add(m);
+              } else {
+                pathsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 226
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -4160,6 +4323,348 @@ private static final long serialVersionUID = 0L;
         outline_ = null;
       }
       return outlineBuilder_;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.geom.Polyline> paths_ =
+      java.util.Collections.emptyList();
+    private void ensurePathsIsMutable() {
+      if (!((bitField0_ & 0x08000000) != 0)) {
+        paths_ = new java.util.ArrayList<io.github.panyam.agni.v1.geom.Polyline>(paths_);
+        bitField0_ |= 0x08000000;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.Polyline, io.github.panyam.agni.v1.geom.Polyline.Builder, io.github.panyam.agni.v1.geom.PolylineOrBuilder> pathsBuilder_;
+
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.Polyline> getPathsList() {
+      if (pathsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(paths_);
+      } else {
+        return pathsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public int getPathsCount() {
+      if (pathsBuilder_ == null) {
+        return paths_.size();
+      } else {
+        return pathsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Polyline getPaths(int index) {
+      if (pathsBuilder_ == null) {
+        return paths_.get(index);
+      } else {
+        return pathsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public Builder setPaths(
+        int index, io.github.panyam.agni.v1.geom.Polyline value) {
+      if (pathsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePathsIsMutable();
+        paths_.set(index, value);
+        onChanged();
+      } else {
+        pathsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public Builder setPaths(
+        int index, io.github.panyam.agni.v1.geom.Polyline.Builder builderForValue) {
+      if (pathsBuilder_ == null) {
+        ensurePathsIsMutable();
+        paths_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        pathsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public Builder addPaths(io.github.panyam.agni.v1.geom.Polyline value) {
+      if (pathsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePathsIsMutable();
+        paths_.add(value);
+        onChanged();
+      } else {
+        pathsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public Builder addPaths(
+        int index, io.github.panyam.agni.v1.geom.Polyline value) {
+      if (pathsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePathsIsMutable();
+        paths_.add(index, value);
+        onChanged();
+      } else {
+        pathsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public Builder addPaths(
+        io.github.panyam.agni.v1.geom.Polyline.Builder builderForValue) {
+      if (pathsBuilder_ == null) {
+        ensurePathsIsMutable();
+        paths_.add(builderForValue.build());
+        onChanged();
+      } else {
+        pathsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public Builder addPaths(
+        int index, io.github.panyam.agni.v1.geom.Polyline.Builder builderForValue) {
+      if (pathsBuilder_ == null) {
+        ensurePathsIsMutable();
+        paths_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        pathsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public Builder addAllPaths(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.geom.Polyline> values) {
+      if (pathsBuilder_ == null) {
+        ensurePathsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, paths_);
+        onChanged();
+      } else {
+        pathsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public Builder clearPaths() {
+      if (pathsBuilder_ == null) {
+        paths_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x08000000);
+        onChanged();
+      } else {
+        pathsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public Builder removePaths(int index) {
+      if (pathsBuilder_ == null) {
+        ensurePathsIsMutable();
+        paths_.remove(index);
+        onChanged();
+      } else {
+        pathsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Polyline.Builder getPathsBuilder(
+        int index) {
+      return internalGetPathsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PolylineOrBuilder getPathsOrBuilder(
+        int index) {
+      if (pathsBuilder_ == null) {
+        return paths_.get(index);  } else {
+        return pathsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.geom.PolylineOrBuilder> 
+         getPathsOrBuilderList() {
+      if (pathsBuilder_ != null) {
+        return pathsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(paths_);
+      }
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Polyline.Builder addPathsBuilder() {
+      return internalGetPathsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.geom.Polyline.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Polyline.Builder addPathsBuilder(
+        int index) {
+      return internalGetPathsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.geom.Polyline.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+     * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+     * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.Polyline.Builder> 
+         getPathsBuilderList() {
+      return internalGetPathsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.Polyline, io.github.panyam.agni.v1.geom.Polyline.Builder, io.github.panyam.agni.v1.geom.PolylineOrBuilder> 
+        internalGetPathsFieldBuilder() {
+      if (pathsBuilder_ == null) {
+        pathsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.geom.Polyline, io.github.panyam.agni.v1.geom.Polyline.Builder, io.github.panyam.agni.v1.geom.PolylineOrBuilder>(
+                paths_,
+                ((bitField0_ & 0x08000000) != 0),
+                getParentForChildren(),
+                isClean());
+        paths_ = null;
+      }
+      return pathsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.geom.BoardFeature)

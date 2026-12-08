@@ -6,6 +6,11 @@ board.layer	arg0=net	kind="net"	kindVar=""	ref=-
 board.layer	arg1=layer	kind=""	kindVar=""	ref=-
 board.length	arg0=net	kind="net"	kindVar=""	ref=-
 board.length	arg1=mm	kind=""	kindVar=""	ref=-
+board.part_distance	arg0=from	kind="component"	kindVar=""	ref=-
+board.part_distance	arg1=part	kind="component"	kindVar=""	ref=-
+board.part_distance	arg2=centre_mm	kind=""	kindVar=""	ref=-
+board.part_distance	arg3=copper_mm	kind=""	kindVar=""	ref=-
+board.part_distance	arg4=courtyard_mm?	kind=""	kindVar=""	ref=-
 board.track_width	arg0=net	kind="net"	kindVar=""	ref=-
 board.track_width	arg1=mm	kind=""	kindVar=""	ref=-
 board.via_count	arg0=net	kind="net"	kindVar=""	ref=-

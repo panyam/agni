@@ -2,6 +2,7 @@ package feedback
 
 import (
 	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -30,6 +31,8 @@ func holdsNoFreeText(t *testing.T, root reflect.Type, min int) {
 		reflect.TypeFor[ViewerStep](): true,
 		reflect.TypeFor[Warmth]():     true,
 		reflect.TypeFor[DiagKind]():   true,
+		reflect.TypeFor[CacheKind]():  true,
+		reflect.TypeFor[LayerLabel](): true,
 	}
 	seen := map[reflect.Type]bool{}
 	fields := 0
@@ -62,5 +65,24 @@ func holdsNoFreeText(t *testing.T, root reflect.Type, min int) {
 	walk(root.Name(), root)
 	if fields < min {
 		t.Fatalf("walked %d fields of %s, too few to have reached all of it", fields, root.Name())
+	}
+}
+
+// A cache kind or a layer's kind outside the fixed lists reads as "other", so a design's own text
+// never reaches a report through them (agni issue 2198).
+func TestCacheKindsAndLayerLabelsComeFromFixedLists(t *testing.T) {
+	if got := CacheKindOf("board"); got != "board" {
+		t.Errorf(`CacheKindOf("board") = %q`, got)
+	}
+	if got := CacheKindOf("VDD_3V3"); got != CacheOther {
+		t.Errorf(`CacheKindOf("VDD_3V3") = %q, want %q`, got, CacheOther)
+	}
+	got := BoardLayerLabels(
+		[]string{"copper", "copper", "silk", "silk", "graphic", "graphic", "F.Cu"},
+		[]string{"front", "back", "front", "back", "front", "front", "My Layer"},
+	)
+	want := []LayerLabel{"copper 1", "copper 2", "silk front", "silk back", "graphic front", "graphic front 2", "other"}
+	if !slices.Equal(got, want) {
+		t.Errorf("labels = %q, want %q", got, want)
 	}
 }

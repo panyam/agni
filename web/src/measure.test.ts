@@ -52,7 +52,7 @@ describe("the measuring tool's model", () => {
     m.click(p(0, 0));
     expect(m.span()).toBeNull();
     m.click(p(3, 4));
-    expect(m.span()).toEqual({ dx: 3, dy: 4, d: 5 });
+    expect(m.span()).toEqual({ dx: 3, dy: 4, d: 5, angleDeg: expect.closeTo(53.130102, 5) });
     m.click(p(10, 10));
     expect(m.points).toHaveLength(1);
     expect(m.span()).toBeNull();
@@ -63,7 +63,19 @@ describe("the measuring tool's model", () => {
   it("writes lengths in mm and mil", () => {
     expect(formatLength(2.54, "mm")).toBe("2.540 mm");
     expect(formatLength(2.54, "mil")).toBe("100.0 mil");
-    expect(formatSpan(spanOf({ x: 0, y: 0 }, { x: 0, y: -2.54 }), "mm")).toBe("2.540 mm  (Δx 0.000, Δy -2.540)");
+    expect(formatSpan(spanOf({ x: 0, y: 0 }, { x: 0, y: -2.54 }), "mm")).toBe("2.540 mm  270.0°  (Δx 0.000, Δy -2.540)");
+  });
+
+  it("gives a span's angle counterclockwise from +x, and the gap between two features' edges (agni issue 2176)", () => {
+    expect(spanOf({ x: 0, y: 0 }, { x: 1, y: 0 }).angleDeg).toBe(0);
+    expect(spanOf({ x: 0, y: 0 }, { x: 0, y: 1 }).angleDeg).toBe(90);
+    expect(spanOf({ x: 0, y: 0 }, { x: -1, y: 0 }).angleDeg).toBe(180);
+    expect(spanOf({ x: 1, y: 1 }, { x: 0, y: 0 }).angleDeg).toBe(225);
+    expect(spanOf({ x: 2, y: 2 }, { x: 2, y: 2 }).angleDeg).toBe(0);
+    expect(formatSpan(spanOf({ x: 80, y: -65 }, { x: 80, y: -67.54 }), "mm", true, 0.84)).toBe(
+      "2.540 mm centre to centre  gap 0.840 mm  270.0°  (Δx 0.000, Δy -2.540)",
+    );
+    expect(formatSpan(spanOf({ x: 0, y: 0 }, { x: 2.54, y: 0 }), "mil", true, 0.84)).toBe("100.0 mil centre to centre  gap 33.1 mil  0.0°  (Δx 100.0, Δy 0.0)");
   });
 });
 

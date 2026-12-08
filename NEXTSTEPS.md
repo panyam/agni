@@ -9,20 +9,26 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-07, at `a0f6a2df`.
+Last pruned 2026-12-08, at `d7e93760`.
 
 ## At a glance
 
-**Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**, at
-2 of 16. PR 2199 closed #2190 and #2197, and PR 2200 closed #2182 (net names hide in a board view's
-Stack). `make exercise-viewer-review` walks a step per ticket on Jetson's cut and on
-`tools/pourboard -meander 16 -parts` (about 250k primitives), and judges each server's peak against
-`web/browser/viewer-review-baseline.json`. It last ran headless at PR 2200's branch on 2026-12-07,
-with "nets hide in Stack" ok. #2185, #2176 and #2183 reproduce. #2181 does not (handler p95 3.1 ms),
-so the target exits non-zero on that row until #2181 gets the reporter's board or closes as not
-reproduced. Next ready is #2183. On memory, #2195 has the server holding two copies of a parsed
-board, #2198 extends `trial --profile` to say what the server holds, and #2196 (epic) proposes
-serving a board from parts written at ingest.
+**Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**.
+18 of the 29 issues labelled for it are closed. PR 2210 closed #2176 and #2177. Measure gives the
+copper gap and the angle, Tab picks among overlapping features, and Properties gives each pair of up
+to six selected parts' centre, copper and courtyard gaps. `board.part_distance` gives the same to a
+query, and `internal/geomath/testdata/featuregap.json` holds the Go and TypeScript gap code
+together. PR 2215 closed #2213: a board view follows an area by its parts, and the KiCad reader closes a poly drawn unfilled, so Jetson's 294 polygon courtyards draw and measure their last edge. PR 2201 closed #2183. `make exercise-viewer-review`
+walks a step per ticket on Jetson's cut and on `tools/pourboard -meander 16 -parts`, and judges each
+server's peak against `web/browser/viewer-review-baseline.json`. It last ran headless at PR 2210's
+branch on 2026-12-08, with "copper gap" and "two parts apart" ok. "Measure keeps up" passes its
+thresholds while it still waits on #2181, so the target exits non-zero on that row until #2181
+closes. PR 2208 closed #2195 and #2198. A model reads
+the board the cache keeps, so a board is held once, and `agni serve` sets the Go collector's limit
+from the pod's. The pour board's server peak fell from 941 to 694 MB, and the baseline moved with
+it. `trial --profile` lists what the cache holds by kind, the board three ways, and each layer and
+sheet. #2207 holds the compressed answers line (needs a goapplib release) and the request paths
+that still copy the board. #2196 (epic) proposes serving a board from parts written at ingest.
 
 **Mission #1499 (board open) reopened on 2026-12-06** for slow links and pour-heavy boards, and
 is active. PR 2160 closed #2158. The loader names each phase of a board open, counts the download
@@ -55,6 +61,11 @@ An import now brings its project as a pack, a push marks an imported design, and
 bundle run connect-only. PR 2069 closed #2031, so a `postgres://` store signs in with an Entra ID
 token (`?azure_auth=entra`). panyam/goapplib#267 (waiting) and #268 (P3) hold the goapplib side: a
 migration test, a server-scope GitHub user connection, and a fakegithub browser sign-in.
+
+**PR 2211 merged off-mission on 2026-12-08**, closing #2202, #2203 and #2204 on the designs page.
+`/designs/` reads `design_store`, `design_files` and `design_import` from `GetServerInfo`. New
+makes an empty design, and `ImportDesignFiles` asks only for files a design reads, in rounds.
+#2212 (P3, no mission) holds its follow-ups. #2205 and #2206 are open bugs on the same import path.
 
 **Missions #2161 (light server) and #2162 (nodes) were filed on 2026-12-07.** In #2161 a team
 server stores designs and each browser runs the engine. In #2162 a person's own `agni serve` answers

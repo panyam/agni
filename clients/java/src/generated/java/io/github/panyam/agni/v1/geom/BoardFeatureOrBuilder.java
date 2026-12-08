@@ -403,4 +403,58 @@ public interface BoardFeatureOrBuilder extends
    */
   io.github.panyam.agni.v1.geom.PointOrBuilder getOutlineOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+   * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+   * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.geom.Polyline> 
+      getPathsList();
+  /**
+   * <pre>
+   * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+   * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+   * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+   */
+  io.github.panyam.agni.v1.geom.Polyline getPaths(int index);
+  /**
+   * <pre>
+   * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+   * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+   * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+   */
+  int getPathsCount();
+  /**
+   * <pre>
+   * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+   * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+   * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.geom.PolylineOrBuilder> 
+      getPathsOrBuilderList();
+  /**
+   * <pre>
+   * paths are a courtyard's lines in board points, one per graphic the footprint draws on its
+   * courtyard layer. A rectangle or a circle comes as a closed ring, its last point its first, and an
+   * arc as chords. layer is then the courtyard layer, such as "F.CrtYd".
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Polyline paths = 28 [json_name = "paths"];</code>
+   */
+  io.github.panyam.agni.v1.geom.PolylineOrBuilder getPathsOrBuilder(
+      int index);
 }

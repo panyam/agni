@@ -8,7 +8,7 @@ import { FileKind, MountKind, MountSchema } from "@panyam/agni-client/gen/agni/v
 import { artifactUri } from "@agni/web-shared/uri.js";
 import { artifactFor } from "./linkform.jsx";
 import { PackSchema } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
-import { createAndLink, createAndUpload, designIsland, explain, findingsByRule, libraryIsland } from "./librarypanels.jsx";
+import { createAndUpload, designIsland, explain, findingsByRule, forgetFeatures, libraryIsland, noFiles, noImport, noStore } from "./librarypanels.jsx";
 
 const fake = vi.hoisted(() => ({
   designs: [] as unknown[],
@@ -29,6 +29,7 @@ const fake = vi.hoisted(() => ({
   tagLists: [] as unknown[],
   mounts: [] as unknown[],
   dirs: {} as Record<string, unknown[]>,
+  features: [] as string[],
 }));
 vi.mock("./api.js", () => ({
   designClient: () => ({
@@ -75,6 +76,7 @@ vi.mock("./api.js", () => ({
   packClient: () => ({ listPacks: async () => ({ packs: fake.packs, nextPageToken: "" }) }),
   projectClient: () => ({ listProjects: async () => ({ projects: [], nextPageToken: "" }) }),
   uploadsClient: () => ({}),
+  serverClient: () => ({ getServerInfo: async () => ({ features: fake.features }) }),
   workspaceClient: () => ({
     listMounts: async () => ({ mounts: fake.mounts, prunedMounts: 0, canCreateMounts: false, signInUrl: "" }),
     listDir: async (req: { uri: string }) => ({ entries: fake.dirs[req.uri] ?? [] }),
@@ -109,6 +111,8 @@ beforeEach(() => {
   fake.tagLists = [];
   fake.mounts = [];
   fake.dirs = {};
+  fake.features = ["design_files", "design_import", "design_store", "grpc"];
+  forgetFeatures();
 });
 
 describe("the library list", () => {
@@ -139,12 +143,13 @@ describe("the library list", () => {
     expect(q('[data-testid="import-design"]')).toBeNull();
     expect(q('[data-testid="new-dialog"]')).toBeNull();
 
+    await vi.waitFor(() => expect((q('[data-testid="new-btn"]') as HTMLButtonElement).disabled).toBe(false));
     q('[data-testid="new-btn"]')!.click();
     expect(q('[data-testid="new-dialog"]')?.getAttribute("role")).toBe("dialog");
-    expect([...el.querySelectorAll<HTMLElement>("[data-source]")].map((b) => b.dataset.source)).toEqual(["upload", "link", "github"]);
+    expect([...el.querySelectorAll<HTMLElement>("[data-source]")].map((b) => b.dataset.source)).toEqual(["empty", "upload", "github"]);
 
     q('[data-source="upload"]')!.click();
-    expect(q('[data-testid="new-design"] h2')?.textContent).toBe("Upload files");
+    expect(q('[data-testid="new-design"] h2')?.textContent).toBe("New from folder");
     expect(q('[data-testid="new-design"] button.lb-submit')?.textContent).toBe("Create and upload");
     q('[data-action="back"]')!.click();
     q('[data-source="github"]')!.click();
@@ -163,6 +168,50 @@ describe("the library list", () => {
     q('[data-testid="new-btn"]')!.click();
     q('[data-action="cancel"]')!.click();
     expect(q('[data-testid="new-dialog"]'), "Cancel closes it").toBeNull();
+  });
+
+  // agni issue 2202: the page asks the server what it keeps as it loads.
+  it("says up front when the server keeps no designs, and turns New off", async () => {
+    fake.features = ["grpc", "snapshot_recovery"];
+    const el = mount((e) => libraryIsland(e, null));
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="library-status"]')?.textContent).toBe(noStore));
+    const nb = el.querySelector('[data-testid="new-btn"]') as HTMLButtonElement;
+    expect(nb.disabled).toBe(true);
+    expect(nb.title).toBe(noStore);
+  });
+
+  it("turns off the choices a store with no uploads can't make, and keeps an empty design", async () => {
+    fake.features = ["design_store"];
+    const el = mount((e) => libraryIsland(e, null));
+    const nb = () => el.querySelector('[data-testid="new-btn"]') as HTMLButtonElement;
+    await vi.waitFor(() => expect(nb().disabled).toBe(false));
+    expect(el.querySelector('[data-testid="library-status"]')?.textContent).toBe("No designs yet. Press New to add one.");
+    nb().click();
+    const choice = (id: string) => el.querySelector(`[data-source="${id}"]`) as HTMLButtonElement;
+    expect([choice("empty").disabled, choice("upload").disabled, choice("github").disabled]).toEqual([false, true, true]);
+    expect(choice("upload").title).toBe(noFiles);
+    expect(choice("github").title).toBe(noImport);
+  });
+
+  // agni issue 2203: New asks for the design's names alone, and its page adds the artifacts.
+  it("makes an empty design from its id, title and series", async () => {
+    const el = mount((e) => libraryIsland(e, null));
+    const q = (sel: string) => el.querySelector(sel) as HTMLElement | null;
+    await vi.waitFor(() => expect((q('[data-testid="new-btn"]') as HTMLButtonElement).disabled).toBe(false));
+    q('[data-testid="new-btn"]')!.click();
+    q('[data-source="empty"]')!.click();
+    const form = q('[data-testid="new-design"]')!;
+    expect(form.querySelector("h2")?.textContent).toBe("Empty design");
+    expect(form.querySelector('[data-testid="new-files"]')).toBeNull();
+    const submit = form.querySelector("button.lb-submit") as HTMLButtonElement;
+    expect(submit.textContent).toBe("Create");
+    expect(submit.disabled).toBe(true);
+    set(form.querySelector('input[name="id"]'), "bb");
+    set(form.querySelector('input[name="series"]'), "baseboard");
+    await vi.waitFor(() => expect(submit.disabled).toBe(false));
+    submit.click();
+    await vi.waitFor(() => expect(fake.madeDesigns).toHaveLength(1));
+    expect(fake.madeDesigns).toEqual([{ designId: "bb", design: { title: "", series: "baseboard" } }]);
   });
 
   it("says when the server keeps no designs", () => {
@@ -209,6 +258,26 @@ describe("a design's page", () => {
     expect(el.querySelector('[data-testid="sync-notes"]')).toBeNull();
     (el.querySelector('[data-testid="sync-schematic"]') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(fake.synced).toEqual([{ name: "designs/bb", artifacts: ["schematic"] }]));
+  });
+
+  it("offers to add an artifact to an empty design, from an upload or a link", async () => {
+    fake.design = create(DesignSchema, { name: "designs/bb" });
+    const el = mount((e) => designIsland(e, null, "bb"));
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="no-artifacts"]')?.textContent).toMatch(/No artifacts yet/));
+    const add = el.querySelector('[data-testid="add-artifact"]')!;
+    expect(add.querySelector('[data-testid="import-files"]')).not.toBeNull();
+    expect(add.querySelector('[data-testid="link-artifact"]')).not.toBeNull();
+  });
+
+  it("says a store with no uploads adds no artifacts, and offers no replace", async () => {
+    fake.features = ["design_store"];
+    fake.design = create(DesignSchema, { name: "designs/bb", artifacts: ["designs/bb/artifacts/board"] });
+    fake.artifacts = [create(ArtifactSchema, { name: "designs/bb/artifacts/board", type: ArtifactType.BOARD, entry: "bb.kicad_pcb", files: [{ path: "bb.kicad_pcb" }] })];
+    const el = mount((e) => designIsland(e, null, "bb"));
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="add-artifact"]')?.textContent).toContain(noFiles));
+    expect(el.querySelector('[data-testid="import-files"]')).toBeNull();
+    expect(el.querySelector('[data-testid="link-artifact"]')).toBeNull();
+    expect(el.querySelector('[data-testid="replace-board"]')).toBeNull();
   });
 
   it("shows a mounted design as read-only", async () => {
@@ -294,18 +363,19 @@ describe("linking a design to a mount (agni issue 1727)", () => {
     expect(el.querySelector('tr[data-revision="1.1.3"]')?.textContent).toMatch(/current/);
   });
 
-  it("makes a design by linking a file it walks to in a mount, at the mount's ref", async () => {
+  // agni issue 2203: a link adds one artifact to a design from its page, where New once made both.
+  it("links an artifact into a design from a file it walks to in a mount, at the mount's ref", async () => {
     fake.mounts = [create(MountSchema, { name: "uploads", kind: MountKind.UPLOADS }), create(MountSchema, { name: "board", kind: MountKind.GITHUB, source: "github://acme/board", ref: "1.1.2" })];
     fake.dirs = {
       [artifactUri("board", "")]: [{ name: "hw", isDir: true }, { name: "README.md", isDir: false, kind: FileKind.UNSPECIFIED }],
       [artifactUri("board", "hw")]: [{ name: "bb.kicad_sch", isDir: false, kind: FileKind.DESIGN }],
     };
-    const el = mount((e) => libraryIsland(e, null));
-    const form = () => el.querySelector('[data-testid="new-design"]') as HTMLElement;
-    (el.querySelector('[data-testid="new-btn"]') as HTMLButtonElement).click();
-    (el.querySelector('[data-source="link"]') as HTMLButtonElement).click();
+    fake.design = create(DesignSchema, { name: "designs/bb" });
+    const el = mount((e) => designIsland(e, null, "bb"));
+    const form = () => el.querySelector('[data-testid="link-artifact"]') as HTMLDetailsElement;
     await vi.waitFor(() => expect(form()).not.toBeNull());
-    set(form().querySelector('input[name="id"]'), "bb");
+    form().open = true;
+    form().dispatchEvent(new Event("toggle"));
     await vi.waitFor(() => expect(form().querySelectorAll('select[name="mount"] option').length).toBe(2));
     // The uploads mount holds uploads, not sources, so it isn't offered.
     expect([...form().querySelectorAll('select[name="mount"] option')].map((o) => o.textContent)).toEqual(["choose a mount", "board (acme/board)"]);
@@ -314,7 +384,7 @@ describe("linking a design to a mount (agni issue 1727)", () => {
     expect(form().querySelector('button[data-path="README.md"]')).toBeNull();
     expect((form().querySelector('input[name="link-ref"]') as HTMLInputElement).value).toBe("1.1.2");
     const submit = form().querySelector("button.lb-submit") as HTMLButtonElement;
-    expect(submit.textContent).toBe("Create and link");
+    expect(submit.textContent).toBe("Link");
     expect(submit.disabled).toBe(true);
     (form().querySelector('button[data-path="hw"]') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(form().querySelector('button[data-path="hw/bb.kicad_sch"]')).not.toBeNull());
@@ -324,15 +394,8 @@ describe("linking a design to a mount (agni issue 1727)", () => {
     expect(form().querySelector('[data-testid="link-picked"]')?.textContent).toBe("Links hw/bb.kicad_sch@1.1.2");
     submit.click();
     await vi.waitFor(() => expect(fake.linked).toHaveLength(1));
-    expect(fake.madeDesigns).toEqual([{ designId: "bb", design: { title: "", series: "" } }]);
+    expect(fake.madeDesigns).toEqual([]);
     expect(fake.linked).toEqual([{ name: "designs/bb/artifacts/schematic", mount: "board", path: "hw/bb.kicad_sch", ref: "1.1.2", allowMissing: true }]);
-  });
-
-  it("deletes a design it made when the link fails, and passes the error on", async () => {
-    fake.linkError = new ConnectError("GitHub has no ref 9.9", Code.NotFound);
-    const c = (await import("./api.js")).designClient() as unknown as Parameters<typeof createAndLink>[0];
-    await expect(createAndLink(c, { id: "bb", title: "", series: "" }, { artifact: "schematic", mount: "board", path: "hw/bb.kicad_sch", ref: "9.9" })).rejects.toThrow(/no ref 9.9/);
-    expect(fake.deletedDesigns).toEqual([{ name: "designs/bb" }]);
   });
 
   it("names a picked file's artifact by its kind", () => {

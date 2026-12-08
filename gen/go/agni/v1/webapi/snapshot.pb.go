@@ -853,8 +853,12 @@ func (x *DeleteSnapshotRequest) GetName() string {
 // host does not hold (FAILED_PRECONDITION). It lists their hashes. The client sends those contents
 // with UploadBlobs and then asks again.
 type BlobsMissing struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Sha256        []string               `protobuf:"bytes,1,rep,name=sha256,proto3" json:"sha256,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Sha256 []string               `protobuf:"bytes,1,rep,name=sha256,proto3" json:"sha256,omitempty"`
+	// unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+	// README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+	// stores none of them, so a client sends only what sha256 names. Empty for every other call.
+	Unread        []string `protobuf:"bytes,2,rep,name=unread,proto3" json:"unread,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -892,6 +896,13 @@ func (*BlobsMissing) Descriptor() ([]byte, []int) {
 func (x *BlobsMissing) GetSha256() []string {
 	if x != nil {
 		return x.Sha256
+	}
+	return nil
+}
+
+func (x *BlobsMissing) GetUnread() []string {
+	if x != nil {
+		return x.Unread
 	}
 	return nil
 }
@@ -1120,9 +1131,10 @@ const file_agni_v1_webapi_snapshot_proto_rawDesc = "" +
 	"\n" +
 	"read_board\x18\x03 \x01(\bR\treadBoard\"+\n" +
 	"\x15DeleteSnapshotRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"&\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\">\n" +
 	"\fBlobsMissing\x12\x16\n" +
-	"\x06sha256\x18\x01 \x03(\tR\x06sha256\"0\n" +
+	"\x06sha256\x18\x01 \x03(\tR\x06sha256\x12\x16\n" +
+	"\x06unread\x18\x02 \x03(\tR\x06unread\"0\n" +
 	"\x12UploadBlobsRequest\x12\x1a\n" +
 	"\bcontents\x18\x01 \x03(\fR\bcontents\"-\n" +
 	"\x13UploadBlobsResponse\x12\x16\n" +

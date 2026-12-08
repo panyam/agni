@@ -8,7 +8,7 @@
 // redraw when the view moves.
 
 import { Measurement, formatPoint, formatSpan, type BoardMeasurer, type LengthUnit, type MeasurePoint } from "./measure.js";
-import { describeFeature, featureAt, featureFacts, type Feature, type FeatureSet } from "./measurefeatures.js";
+import { describeFeature, featureFacts, featureGap, featuresAt, type Feature, type FeatureHit, type FeatureSet } from "./measurefeatures.js";
 
 // SNAP_PX is how near, in screen pixels, the cursor must come to a feature's copper to read it.
 const SNAP_PX = 6;
@@ -31,6 +31,13 @@ export class MeasureTool {
   private shown: (f: Feature) => boolean = () => true;
   // alt is whether Alt is held, so a click places a free point (agni issue 2027).
   private alt = false;
+  // hits are the features under the cursor, nearest first, and pick the one a click takes. Tab moves
+  // pick through them, so a via on a pour or a pad on a track can be measured either way (agni issue
+  // 2176). placed is the list the last click took its point from, while the cursor stays over it, so
+  // Tab can change that point too.
+  private hits: FeatureHit[] = [];
+  private pick = 0;
+  private placed: FeatureHit[] | null = null;
 
   // onChange fires when the tool turns on or off, so a toggle button can show its state.
   onChange: ((on: boolean) => void) | null = null;
@@ -73,9 +80,19 @@ export class MeasureTool {
       this.alt = e.altKey;
       if (this.on) this.showCursor(this.pointAt(e.clientX, e.clientY));
     });
+    // Every view's tool hears the document's keys, so only the one under the cursor keeps features
+    // for Tab to switch between.
+    stage.addEventListener("mouseleave", () => {
+      this.setHits([]);
+      this.placed = null;
+    });
     doc.addEventListener("keydown", (e) => {
       if (e.key === "Alt") this.alt = true;
       if (this.on && e.key === "Escape") this.setActive(false);
+      if (this.on && e.key === "Tab" && !e.altKey && !e.metaKey && !e.ctrlKey && this.hits.length > 1) {
+        e.preventDefault();
+        this.nextPick(e.shiftKey ? -1 : 1);
+      }
     });
     doc.addEventListener("keyup", (e) => {
       if (e.key === "Alt") this.alt = false;
@@ -122,8 +139,22 @@ export class MeasureTool {
     if (!this.on) return false;
     const p = this.pointAt(clientX, clientY);
     if (p) this.measurement.click(p);
+    this.placed = p?.feature ? this.hits : null;
     this.redraw();
     return true;
+  }
+
+  // nextPick moves the pick to the next feature under the cursor, or the one before with step -1. When
+  // the cursor still sits where the last click set its point, that point moves to the new pick.
+  private nextPick(step: number): void {
+    const n = this.hits.length;
+    this.pick = (((this.pick + step) % n) + n) % n;
+    const hit = this.hits[this.pick];
+    this.showFeature(hit.feature);
+    if (this.placed === this.hits) {
+      this.measurement.replaceLast(this.pointOf(hit));
+      this.redraw();
+    }
   }
 
   // sheetChanged clears the points when the surface draws another sheet, and turns the tool off when
@@ -141,7 +172,11 @@ export class MeasureTool {
     const pts = this.measurement.points;
     this.root.dataset.measurePoints = String(pts.length);
     const span = this.measurement.span();
-    this.result.textContent = span ? formatSpan(span, this.unit, this.measurement.centres()) : pts.length === 1 ? `from ${formatPoint(pts[0], this.unit)}` : "click a point";
+    const fa = pts[0]?.feature;
+    const fb = pts[1]?.feature;
+    const gap = span && fa && fb ? featureGap(fa, fb) : null;
+    this.result.textContent = span ? formatSpan(span, this.unit, this.measurement.centres(), gap) : pts.length === 1 ? `from ${formatPoint(pts[0], this.unit)}` : "click a point";
+    this.result.dataset.measureGap = gap === null ? "" : String(gap);
     this.lines.replaceChildren();
     const m = this.on ? this.measurer() : null;
     if (!m || pts.length === 0) return;
@@ -165,14 +200,34 @@ export class MeasureTool {
     if (!m) return null;
     const free = m.at(clientX, clientY, false);
     if (!free || this.alt || !this.features) {
+      this.setHits([]);
       this.showFeature(null);
       return this.alt ? free : m.at(clientX, clientY);
     }
-    const hit = featureAt(this.features, free.at, this.snapMm(m, free.at), this.shown);
+    this.setHits(featuresAt(this.features, free.at, this.snapMm(m, free.at), this.shown));
+    const hit = this.hits[this.pick];
     this.showFeature(hit?.feature ?? null);
     if (!hit) return m.at(clientX, clientY);
+    return this.pointOf(hit);
+  }
+
+  // setHits takes the features under the cursor. The pick stays on its feature while the same ones are
+  // under it, and goes back to the nearest when they change.
+  private setHits(hits: FeatureHit[]): void {
+    const same = hits.length === this.hits.length && hits.every((h, i) => h.feature === this.hits[i].feature);
+    if (same) {
+      // The cursor moved over the same features, so a track's snapped point follows it.
+      for (let i = 0; i < hits.length; i++) this.hits[i].at = hits[i].at;
+      return;
+    }
+    this.hits = hits;
+    this.pick = 0;
+    this.root.dataset.measureChoices = String(hits.length);
+  }
+
+  private pointOf(hit: FeatureHit): MeasurePoint {
     const f = hit.feature;
-    return { at: hit.at, pad: f.kind === "pad" ? `${f.ref}.${f.pin}` : null, centre: hit.centre };
+    return { at: hit.at, pad: f.kind === "pad" ? `${f.ref}.${f.pin}` : null, centre: hit.centre, feature: f };
   }
 
   // snapMm is SNAP_PX in board millimetres at the view's zoom about p.
@@ -184,7 +239,9 @@ export class MeasureTool {
   }
 
   private showFeature(f: Feature | null): void {
-    this.feature.textContent = f ? describeFeature(f, this.unit, this.features?.outline ?? []) : "";
+    const n = this.hits.length;
+    const others = n > 1 ? `  (${this.pick + 1} of ${n}: ${this.hits.map((h) => h.feature.kind).join(", ")}; Tab to switch)` : "";
+    this.feature.textContent = f ? describeFeature(f, this.unit, this.features?.outline ?? []) + others : "";
     if (f) this.feature.dataset.measureFeature = JSON.stringify(featureFacts(f));
     else this.feature.dataset.measureFeature = "";
   }

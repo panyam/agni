@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"encoding/json"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -116,5 +118,115 @@ func TestTrialProfileOfAServerThatDoesNotWarmSeeds(t *testing.T) {
 	md := (feedback.Report{Profile: p}).Markdown()
 	if !p.SeedsOff || !strings.Contains(md, "--warm-seeds=false") {
 		t.Errorf("seeds off %v; the report should say the server warmed none:\n%s", p.SeedsOff, md)
+	}
+}
+
+// A profile says what the server's cache held, by kind, the board's size three ways, and each packed
+// layer and drawn sheet, and none of those lines carries a name from the design (agni issue 2198).
+// A layer, sheet, net or part name is whatever its designer typed.
+func TestTrialProfileSizesWhatTheServerHoldsAndNamesNothing(t *testing.T) {
+	p := profileOf(t, "cross-probe-project", "xp", "boards/jetson-cut", 0)
+
+	held := map[feedback.CacheKind]feedback.HeldKind{}
+	for _, h := range p.Held {
+		held[h.Kind] = h
+	}
+	for _, kind := range []feedback.CacheKind{"parse", "design", "board", "model"} {
+		if h := held[kind]; h.Entries == 0 || h.Bytes <= 0 {
+			t.Errorf("held %q = %+v, want the entry sized", kind, h)
+		}
+	}
+	// The model reads the board the cache keeps, so the server holds the board once (agni issue
+	// 2195).
+	if h, ok := held["model's board copy"]; ok {
+		t.Errorf("the server holds the model's own copy of the board, %+v", h)
+	}
+	if bs := p.BoardSize; bs == nil || bs.File <= 0 || bs.Proto <= 0 || bs.Heap <= bs.Proto {
+		t.Errorf("board size = %+v, want the file, the proto and a heap above the proto", bs)
+	}
+	if len(p.Layers) < 5 || p.Layers[0].Layer != "copper 1" || p.Layers[0].Primitives == 0 {
+		t.Errorf("layers = %+v, want Jetson's copper first, numbered", p.Layers)
+	}
+	parts := 0
+	for _, s := range p.Sheets {
+		parts += s.Parts
+	}
+	if len(p.Sheets) < 2 || parts == 0 {
+		t.Errorf("sheets = %+v, want the schematic's sheets and their parts", p.Sheets)
+	}
+
+	ws, err := workspace()
+	if err != nil {
+		t.Fatal(err)
+	}
+	src, err := newDesignResolver(ws).Resolve(context.Background(), "mount://xp/boards/jetson-cut")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := newLoader().BoardGeometry(localOf(src.BoardURI))
+	if err != nil || b == nil {
+		t.Fatalf("board: %v", err)
+	}
+	d, err := newLoader().ReadDesign(localOf(src.NetlistURI))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, l := range b.GetLayers() {
+		names = append(names, l.GetName())
+	}
+	for _, n := range b.GetNets() {
+		names = append(names, n.GetNet())
+	}
+	for _, c := range d.GetComponents() {
+		names = append(names, c.GetRefDes())
+	}
+	for _, s := range d.GetSheets() {
+		names = append(names, s.GetName())
+	}
+	out, err := json.Marshal(struct {
+		Held   []feedback.HeldKind
+		Size   *feedback.BoardSize
+		Layers []feedback.LayerSize
+		Sheets []feedback.SheetSize
+	}{p.Held, p.BoardSize, p.Layers, p.Sheets})
+	if err != nil {
+		t.Fatal(err)
+	}
+	checked := 0
+	for _, n := range names {
+		// A two-letter name such as R1 can turn up inside a number, so only longer ones are checked.
+		if len(n) < 4 {
+			continue
+		}
+		checked++
+		if strings.Contains(string(out), n) {
+			t.Errorf("the profile's new lines carry %q from the design:\n%s", n, out)
+		}
+	}
+	if checked < 20 {
+		t.Fatalf("checked %d names from Jetson's cut, want its layers, nets, parts and sheets", checked)
+	}
+}
+
+// An IPC-2581 file is both the design and the board, and the profile counts it as the board too
+// (agni issue 2198).
+func TestTrialProfileCountsAnIPC2581FileAsTheBoard(t *testing.T) {
+	dir := t.TempDir()
+	data, err := os.ReadFile(filepath.Join("..", "..", "examples", "common", "boards", "demo-board.ipc2581.xml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "demo-board.ipc2581.xml"), data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	freshWorkspace(t)
+	cliMountSpecs = []string{"b=" + dir}
+	p, err := profileDesign(context.Background(), "mount://b/demo-board.ipc2581.xml", profileOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if in := p.Inputs; in.BoardFiles != 1 || in.BoardBytes == 0 || in.DesignFiles != 1 {
+		t.Errorf("inputs = %+v, want the one file counted as the design and as the board", in)
 	}
 }

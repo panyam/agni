@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { create } from "@bufbuild/protobuf";
+import { create, fromJson, type JsonValue } from "@bufbuild/protobuf";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { BoardFeatureSchema, BoardFeature_Kind, ViaLandSchema } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { CopperShapeSchema, DrillSlotSchema } from "@panyam/agni-client/gen/agni/v1/geom/geom_board_pb";
 import { PolylineSchema, PointSchema } from "@panyam/agni-client/gen/agni/v1/geom/geom_pb";
 import { GetBoardFeaturesResponseSchema } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
-import { describeFeature, edgeDistance, featureAt, featureFacts, featureSet } from "./measurefeatures.js";
+import { describeFeature, edgeDistance, featureAt, featureFacts, featureGap, featureSet, featuresAt } from "./measurefeatures.js";
 
 // Board units are nanometres, as KiCad's are.
 const n = (mm: number) => BigInt(Math.round(mm * 1e6));
@@ -184,5 +187,50 @@ describe("a pad's corners (agni issue 2105)", () => {
     expect(edge("rect")).toBeCloseTo(1 / Math.SQRT2, 6);
     expect(edge("roundrect")).toBeCloseTo(2 / Math.SQRT2 - 0.5, 6);
     expect(edge("chamfered")).toBeCloseTo(1.5 / Math.SQRT2, 6);
+  });
+});
+
+// The Go gap code reads the same table (internal/geomath/gap_test.go), so the page's Measure and
+// Properties agree with board.part_distance (agni issues 2176, 2177).
+describe("featureGap against the shared table", () => {
+  const path = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "internal", "geomath", "testdata", "featuregap.json");
+  const table = JSON.parse(readFileSync(path, "utf8")) as { unitsPerMm: number; cases: { name: string; a: JsonValue; b: JsonValue; gap: number }[] };
+
+  it("holds the cases", () => {
+    expect(table.cases.length).toBeGreaterThanOrEqual(9);
+  });
+
+  for (const c of table.cases) {
+    it(c.name, () => {
+      const set = featureSet(create(GetBoardFeaturesResponseSchema, { unitsPerMm: table.unitsPerMm, features: [fromJson(BoardFeatureSchema, c.a), fromJson(BoardFeatureSchema, c.b)] }));
+      expect(set.features).toHaveLength(2);
+      const [a, b] = set.features;
+      expect(featureGap(a, b)).toBeCloseTo(c.gap, 6);
+      expect(featureGap(b, a)).toBeCloseTo(c.gap, 6);
+    });
+  }
+});
+
+describe("features under one point (agni issue 2176)", () => {
+  const set = board();
+
+  it("lists a via and the track under it, the via first", () => {
+    const hits = featuresAt(set, { x: 10.1, y: 5.05 }, 0.05);
+    expect(hits.map((h) => h.feature.kind)).toEqual(["via", "track"]);
+    expect(featureAt(set, { x: 10.1, y: 5.05 }, 0.05)?.feature.kind).toBe("via");
+  });
+
+  it("never takes a point on a courtyard, and reads one's lines", () => {
+    const yard = featureSet(
+      create(GetBoardFeaturesResponseSchema, {
+        unitsPerMm: 1e6,
+        features: [create(BoardFeatureSchema, { kind: BoardFeature_Kind.COURTYARD, layer: "F.CrtYd", refDes: "U1", paths: [poly([[0, 0], [4, 0], [4, 2], [0, 2], [0, 0]])] })],
+      }),
+    );
+    expect(yard.features[0].kind).toBe("courtyard");
+    expect(yard.features[0].paths[0]).toHaveLength(5);
+    expect(yard.features[0].box).toEqual({ minX: 0, minY: 0, maxX: 4, maxY: 2 });
+    expect(featuresAt(yard, { x: 0, y: 1 }, 0.5)).toEqual([]);
+    expect(describeFeature(yard.features[0], "mm")).toBe("courtyard U1 · F.CrtYd");
   });
 });

@@ -26,11 +26,11 @@ report can go into an issue or a ticket outside your network.
 
 ## Read the report
 
-The profile adds three things to the trial's report.
+The profile adds these to the trial's report.
 
 The inputs line gives the bytes the design's analysis reads, with the board apart from the rest. It
 also gives the pins the design's nets connect and the board's layers, parts, tracks, vias, zones and
-pads.
+pads. An IPC-2581 file holds both the design and the board, so it counts on both sides.
 
 The step table walks one viewer's open. Each row says how long the step took and how many bytes it
 answered. `live` is the heap left after a collection, above the idle server's, and it shows what
@@ -43,6 +43,19 @@ The viewers table gives the same two figures for several viewers at once, warm a
 the one restoring viewer, with each run's built and restored reads. A line
 under the steps gives the most resident memory the OS counted for the whole run. On Jetson it ran
 about 20% above the steps' highest peak, since the peaks count only the Go runtime's memory.
+
+After one viewer's open, a table gives what the server's kept reads hold, a line per kind, by the
+cache's own estimate (agni issue 2198). `board` is the parsed board, `packedboardread` the packed
+layers every open sends, and `model` what checks and queries read. A model reads the board the cache
+keeps, so a `model's board copy` line means a second copy of the board, which an older server held
+(agni issue 2195).
+
+A line gives the board's size three ways. These are its files, its encoded size, and the heap it
+holds once parsed. On a synthetic 112 MiB pour board those were 112, 71 and 451 MiB.
+
+A table gives each packed board layer's bytes, vertices, primitives and labels, and another gives
+each schematic sheet's drawing bytes and parts. A layer is named by its kind and place, such as
+`copper 2` or `silk front`, and a sheet by its number, since their own names are the designer's.
 
 One step builds the browser engine's seed. By default a server builds a seed for each design a
 request names, in the background, so a page that analyses the design in the browser can start from

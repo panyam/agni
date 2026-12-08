@@ -222,6 +222,10 @@ message DeleteSnapshotRequest {
 // with UploadBlobs and then asks again.
 message BlobsMissing {
   repeated string sha256 = 1;
+  // unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+  // README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+  // stores none of them, so a client sends only what sha256 names. Empty for every other call.
+  repeated string unread = 2;
 }
 
 message UploadBlobsRequest {

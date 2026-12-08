@@ -1892,6 +1892,13 @@ export const DesignService: GenService<{
    * design, or more than one, are INVALID_ARGUMENT naming what they make. Contents the server lacks
    * are FAILED_PRECONDITION with a BlobsMissing detail, as UpdateArtifact reports them.
    *
+   * The server asks only for the files the design reads or keeps, and names the rest in the
+   * detail's unread (agni issue 2204). It works that out from the contents it holds, so a folder can
+   * take several rounds. A KiCad root sheet goes up in one round, and the child sheets it names in
+   * the next. A client sends what each answer names and asks again until none is missing. A folder
+   * of more files, or more bytes by the sizes it lists, than the server's --import-max-files or
+   * --import-max-bytes is INVALID_ARGUMENT before any contents are asked for.
+   *
    * @generated from rpc agni.v1.webapi.DesignService.ImportDesignFiles
    */
   importDesignFiles: {

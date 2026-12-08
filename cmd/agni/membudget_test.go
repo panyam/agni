@@ -35,6 +35,50 @@ func TestTheDesignBudgetDefaultsToHalfTheMemoryLimit(t *testing.T) {
 	}
 }
 
+// With no GOMEMLIMIT, serve tells the collector the container's limit less headroom, and the design
+// cache still takes half the whole limit (agni issue 2195). GOMEMLIMIT, or no container limit, leaves
+// the collector as it was.
+func TestServeSetsTheCollectorsLimitFromTheContainers(t *testing.T) {
+	old := debug.SetMemoryLimit(-1)
+	oldFiles := cgroupLimitFiles
+	t.Cleanup(func() { debug.SetMemoryLimit(old); cgroupLimitFiles = oldFiles })
+	cgroup := filepath.Join(t.TempDir(), "memory.max")
+	cgroupLimitFiles = []string{cgroup}
+	for _, tc := range []struct {
+		name, file string
+		gomemlimit int64
+		want       int64
+	}{
+		{"a 2 GiB pod", "2147483648\n", 0, 2147483648 * 9 / 10},
+		{"a 256 MiB pod keeps 64 MiB", "268435456\n", 0, 192 << 20},
+		{"GOMEMLIMIT set", "2147483648\n", 1 << 30, 0},
+		{"no container limit", "max\n", 0, 0},
+	} {
+		if err := os.WriteFile(cgroup, []byte(tc.file), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		before := int64(math.MaxInt64)
+		if tc.gomemlimit > 0 {
+			before = tc.gomemlimit
+		}
+		debug.SetMemoryLimit(before)
+		cache := designCacheBytes(-1)
+		if got := setGCLimit(); got != tc.want {
+			t.Errorf("%s: set %d, want %d", tc.name, got, tc.want)
+		}
+		now := debug.SetMemoryLimit(-1)
+		switch {
+		case tc.want > 0 && now != tc.want:
+			t.Errorf("%s: the collector's limit is %d, want %d", tc.name, now, tc.want)
+		case tc.want == 0 && now != before:
+			t.Errorf("%s: the collector's limit moved from %d to %d", tc.name, before, now)
+		}
+		if tc.want > 0 && cache != cgroupLimit()/designCacheShare {
+			t.Errorf("%s: the cache took %d, want half the container's %d", tc.name, cache, cgroupLimit())
+		}
+	}
+}
+
 // A design's input counts its sibling sheets, a folder counts every file in it, and an archive's
 // members count at their expanded size.
 func TestInputBytesCountsWhatADesignReads(t *testing.T) {

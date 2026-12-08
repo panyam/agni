@@ -2,9 +2,9 @@ package render
 
 import (
 	"math"
-	"sort"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	"github.com/panyam/agni/internal/geomath"
 )
 
 // partBodies gives each placed part a body for the stack view to stand on its side's face (agni
@@ -36,7 +36,7 @@ func partBodies(b *geom.BoardGeometry, style Style) []*geom.BoardPartBody {
 		if len(pts) < 3 {
 			pts = padSquares(pl)
 		}
-		ring := convexHull(pts)
+		ring := geomath.Hull(pts)
 		if len(ring) < 3 {
 			continue
 		}
@@ -189,32 +189,4 @@ func padSquares(pl *geom.ComponentPlacement) [][2]float64 {
 		out = append(out, [2]float64{x - h, y - h}, [2]float64{x + h, y - h}, [2]float64{x + h, y + h}, [2]float64{x - h, y + h})
 	}
 	return out
-}
-
-// convexHull is the hull of pts, counter-clockwise, by Andrew's monotone chain. It drops points
-// that sit on an edge.
-func convexHull(pts [][2]float64) [][2]float64 {
-	if len(pts) < 3 {
-		return nil
-	}
-	p := append([][2]float64{}, pts...)
-	sort.Slice(p, func(i, j int) bool { return p[i][0] < p[j][0] || (p[i][0] == p[j][0] && p[i][1] < p[j][1]) })
-	cross := func(o, a, b [2]float64) float64 {
-		return (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0])
-	}
-	hull := make([][2]float64, 0, 2*len(p))
-	for _, q := range p {
-		for len(hull) >= 2 && cross(hull[len(hull)-2], hull[len(hull)-1], q) <= 0 {
-			hull = hull[:len(hull)-1]
-		}
-		hull = append(hull, q)
-	}
-	lower := len(hull) + 1
-	for i := len(p) - 2; i >= 0; i-- {
-		for len(hull) >= lower && cross(hull[len(hull)-2], hull[len(hull)-1], p[i]) <= 0 {
-			hull = hull[:len(hull)-1]
-		}
-		hull = append(hull, p[i])
-	}
-	return hull[:len(hull)-1]
 }

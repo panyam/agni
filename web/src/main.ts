@@ -57,7 +57,7 @@ import { LoadFlow, loadingLabel } from "./loadflow.js";
 import { admit } from "./admit.js";
 import { createViewerDock, openDiffPanel, closeDiffPanel } from "./dock.js";
 import { SheetViews } from "./sheetviews.js";
-import { glDrawing, parseTurn, turnKey, type Located, type SheetPane } from "./sheetpane.js";
+import { glDrawing, locatedOf, parseTurn, turnKey, type Located, type SheetPane } from "./sheetpane.js";
 import { chooseSheet } from "./sheetfollow.js";
 import { SheetFormat } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { highlightMenu, loadHighlightStyle, loadShowAll } from "./highlightstyle.js";
@@ -75,7 +75,7 @@ import { hierarchyStrip } from "./hierarchy.js";
 import { drawingStrip } from "./drawingnote.js";
 import { labelFor, pinOf, selectionFromCell, type Selection } from "./selection.js";
 import { propertiesPanelIsland } from "./propertiespanel.js";
-import { PropertiesPresenter, areaSubjects, subjectOf } from "./propertiespresenter.js";
+import { PropertiesPresenter, areaSubjects, followSubjects, subjectOf } from "./propertiespresenter.js";
 import { embedOrigins, listenForHosts } from "./embed.js";
 import { pageApi, type ViewerPageAPI } from "./pageapi.js";
 import { pageDispatcher } from "./pageservice.js";
@@ -745,10 +745,16 @@ class AppRoot extends BaseComponent {
             if (r.set) query.view.openSet(r.set.title ? r.set : { ...r.set, title: name });
           })
           .catch((e: unknown) => query.view.setLocateNote(`${name}: ${e instanceof Error ? e.message : String(e)}`)),
-      onLocate: (kind, subject, sheet, reason, pin) => {
+      onLocate: (kind, subject, sheet, reason, pin, add) => {
         // A located cell is also selected, so Properties follows the walk through an answer. A pin
         // arrives as its component and designator, the other cells name themselves.
         const sel = kind === "pin" ? (pin ? { kind: "pin" as const, ref: subject, pin } : null) : selectionFromCell(kind, subject);
+        // Shift adds the cell to the selection, as a Shift-click on the drawing does, so two parts
+        // found by name can be measured apart (agni issue 2177).
+        if (add && sel && surface.onToggle) {
+          surface.onToggle(sel);
+          return;
+        }
         void presenter.locateEntity(kind, subject, sheet, reason, pin ?? "").then(() => {
           revealOnCanvas(sel);
           emit("cell.located", { kind, subject });
@@ -857,6 +863,9 @@ class AppRoot extends BaseComponent {
         return { verdicts: (r.resp.verdicts ?? []).map(verdictItem), notAsked: r.notAsked };
       },
       checkKey: () => presenter.checkKey(),
+      // An area of parts reads how far apart they sit from the features the measuring tool reads, in
+      // the page (agni issue 2177). A design with no board gives none.
+      boardFeatures: () => presenter.designBoardFeatures().catch(() => null),
       // The trace pickers list the parts and pins Properties has already read.
       onInventory: (inv) => {
         trace.view.setPicks(tracePicks(inv));
@@ -895,13 +904,9 @@ class AppRoot extends BaseComponent {
     // drawnOnFor says where a selection is drawn, and with board set how a board view follows it, the
     // side and layers the engine names (agni issues 1587 and 1635).
     const drawnOnFor = async (sel: Selection, board: boolean): Promise<Located> => {
-      const subject = subjectOf(sel);
-      if (!subject) return { sheets: [] };
-      const resp = await designViewClient().locateSubjects({ snapshot: await presenter.drawing().snapshot, subjects: [subject], board });
-      const got = resp.subjects[0];
-      const sheets = got?.sheetIds ?? [];
-      if (!board || !got || !sheets.includes("board")) return { sheets };
-      return { sheets, follow: resp.boardFollow };
+      const subjects = followSubjects(sel);
+      if (subjects.length === 0) return { sheets: [] };
+      return locatedOf(await designViewClient().locateSubjects({ snapshot: await presenter.drawing().snapshot, subjects, board }), board);
     };
     // showSideOnCanvas finds the side of a selection the canvas's board hides and shows it (agni issue
     // 2185). A part's side comes off the drawing where it can: an SVG board draws every layer and

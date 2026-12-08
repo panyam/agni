@@ -324,10 +324,25 @@ designs in it.
 
 The viewer's designs page, `/designs/`, does the same from a browser (agni issue 1719). It lists
 every design the server holds, by series with each series' latest marked. Its **New** button opens a
-dialog that makes a design from a dropped folder, a link into a mount, or a GitHub import (agni issue
-2186). A design's page, `/designs/<id>`, lists its artifacts and replaces or
-deletes one. The folder browser
-is at `/mounts/`, and an older `/designs/<mount>/<path>/view` link redirects there.
+dialog with three choices (agni issues 2186, 2203). "Empty design" asks for an id, a title and a
+series, and makes a design with no artifacts. "New from folder" makes a design from a dropped
+folder, and "Import from GitHub" copies one commit of a repo. A design's page, `/designs/<id>`, lists
+its artifacts and replaces or deletes one. Its **Add artifact** block adds one more, uploaded or
+linked from a mount, and each artifact records where it came from. The folder browser is at
+`/mounts/`, and an older `/designs/<mount>/<path>/view` link redirects there.
+
+The page asks the server what it keeps as it loads (agni issue 2202). `GetServerInfo` names
+`design_store` when the server has `--store`, `design_files` when it also has `--uploads`, and
+`design_import` when it imports from GitHub. A server with no store says so in place of "No designs
+yet", and turns New off. A store with no uploads makes empty designs, and turns off the choices that
+send files.
+
+A folder upload sends only the files a design reads or keeps (agni issue 2204). The page shows the
+pick's file count and size first. The server answers the manifest with the hashes it needs and the
+paths no reader opens, such as a README or a `node_modules` folder, and never asks for those. A KiCad
+root sheet goes up before the child sheets it names, so an upload can take a few rounds. `agni
+designs push` sends the same way. A folder of more than 500 files or 1 GB is refused before anything
+goes up. `--import-max-files` and `--import-max-bytes` raise either cap, and 0 lifts it.
 
 `DesignService` and `ProjectService` create, change and delete them over the wire. A client sends an
 artifact as a manifest of paths and hashes, and sends any contents the server asks for with
@@ -582,10 +597,10 @@ they are unlinked or deleted. The calls are `DesignService.LinkArtifact`, `Unlin
 it to 1.1.3, syncs, and reads it all back after a restart. A private repo links and syncs the same
 way, through the connection its mount names.
 
-The designs page does the same from a browser (agni issue 1727). Its **New** dialog offers "Upload
-files", "Link from a mount" and "Import from GitHub". Linking picks a mount, or adds one over a GitHub repo in place. Then
-it walks the mount's folders to a file, takes a ref, and names the artifact by the file's kind, such
-as `schematic`. The design's page links more artifacts the same way. Each linked artifact has three
+The designs page does the same from a browser (agni issue 1727). A design's page links an artifact
+from its **Add artifact** block, on an empty design or one with artifacts (agni issue 2203). Linking
+picks a mount, or adds one over a GitHub repo in place. Then it walks the mount's folders to a file,
+takes a ref, and names the artifact by the file's kind, such as `schematic`. Each linked artifact has three
 controls on its row. Sync shows when the artifact follows a branch. Move reads the same path at
 another ref, and Unlink keeps the files. The page also lists the design's revisions, and each opens
 in the viewer as `/designs/<id>@<ref>/view`. `make exercise-linked-sources` ends by doing this in a
@@ -1371,8 +1386,9 @@ with the designs people open (agni issue 1972). By default it is half of `GOMEML
 container's cgroup memory limit when that is unset. With neither, nothing bounds it.
 `--design-cache-bytes <n>` sets it, and 0 turns it off. With a budget, the budget alone decides what
 is kept, and `--design-cache` stops counting (agni issue 2155). The sizes are estimates. A kept design or
-board counts five times its encoded size, and a model six times its design's and board's together,
-which is about what each held on two real boards. The fact base a query builds on a model adds three
+board counts five times its encoded size, which is about what each held on two real boards. A model
+counts six times its design and once its board. It reads the board the cache keeps rather than a
+copy, so the board counts once (agni issue 2195). The fact base a query builds on a model adds three
 times more. Past the budget the least recently used reads go
 first. A read that cannot fit is refused with `resource_exhausted` before it runs. Before a parse,
 the server counts the design's files on disk, with an archive's members at their expanded size.
@@ -1470,7 +1486,10 @@ go tool pprof -top http://localhost:6060/debug/pprof/heap
 
 The profiles ask nobody who they are, and a heap profile shows what the server holds, so an address
 off loopback is refused. `GOMEMLIMIT` makes Go collect sooner as the process nears it, but cannot
-free what is still referenced, and a profile shows what references it.
+free what is still referenced, and a profile shows what references it. With `GOMEMLIMIT` unset,
+`agni serve` sets the same limit to 90% of the container's cgroup memory limit, keeping at least
+64 MiB below it, and says so on stderr (agni issue 2195). Without it Go collects only when the heap
+doubles, and a server's peak ran three times its live heap.
 
 Read the heap with `?gc=1` once no request is running. An answer the server has just sent stays live
 for a short while, and on Jetson a check answer is about 10 MB. A reading taken right after a check

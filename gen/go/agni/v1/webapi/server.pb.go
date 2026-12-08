@@ -70,6 +70,10 @@ type ServerInfo struct {
 	//   grpc               the host answers gRPC and gRPC-Web beside Connect, on the same port
 	//   snapshot_recovery  a question on a snapshot the host lost re-ingests it (SnapshotService)
 	//   snapshot_store     the host keeps snapshot definitions across a restart, not only in memory
+	//   design_store       the host keeps designs, so CreateDesign makes one (--store)
+	//   design_files       the host keeps a stored design's files, so ImportDesignFiles, UpdateArtifact
+	//                      and LinkArtifact write them (--store and --uploads)
+	//   design_import      the host copies a commit of a GitHub repo into a design (ImportDesign)
 	// A client tests for a name rather than comparing versions, so a feature can be turned off by
 	// configuration without a client mistaking the host's age.
 	Features []string `protobuf:"bytes,3,rep,name=features,proto3" json:"features,omitempty"`
