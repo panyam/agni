@@ -89,8 +89,9 @@ func extractBoardGeometry(root *node, src string) *geom.BoardGeometry {
 
 	g.Outline = boardOutline(root)
 	stacks := newPadstacks(g)
+	boardMargins := marginsOf(root.Child("setup"), "pad_to_mask_clearance", "pad_to_paste_clearance", "pad_to_paste_clearance_ratio", false)
 	for _, fp := range root.Children("footprint") {
-		if p := boardPlacement(fp, src, stacks); p != nil {
+		if p := boardPlacement(fp, src, stacks, boardMargins); p != nil {
 			g.Placements = append(g.Placements, p)
 		}
 	}
@@ -629,7 +630,7 @@ func circumcenter(ax, ay, bx, by, cx, cy float64) (x, y float64, ok bool) {
 // boardPlacement extracts one footprint's placement and pads; a footprint with no Reference
 // (a graphic) yields nil, mirroring the netlist reader's skip so the two artifacts agree
 // on which components exist.
-func boardPlacement(fp *node, src string, stacks *padstacks) *geom.ComponentPlacement {
+func boardPlacement(fp *node, src string, stacks *padstacks, board padMargins) *geom.ComponentPlacement {
 	ref := propValue(fp, "Reference")
 	if ref == "" || refdes.IsPlaceholder(ref) {
 		return nil
@@ -646,6 +647,11 @@ func boardPlacement(fp *node, src string, stacks *padstacks) *geom.ComponentPlac
 		Mirror:      back,
 		Prov:        &geom.Provenance{SourceFile: src, SourceId: uuidOf(fp)},
 	}
+	// A footprint's margins stand in for its pads' own, and the board's for its footprint's. KiCad
+	// writes a footprint's paste ratio as solder_paste_ratio in some versions.
+	own := marginsOf(fp, "solder_mask_margin", "solder_paste_margin", "solder_paste_margin_ratio", true)
+	own = own.or(marginsOf(fp, "", "", "solder_paste_ratio", true))
+	footprint := own.or(board)
 	for _, pad := range fp.Children("pad") {
 		pat := pad.Child("at")
 		g := &geom.Pad{
@@ -668,11 +674,16 @@ func boardPlacement(fp *node, src string, stacks *padstacks) *geom.ComponentPlac
 			}
 		}
 		// A pad that lists only non-copper layers is a paste or mask window, not a land, and a
-		// placement holds only its copper pads. Glasgow's U1 has four (agni issue 133). A pad that
-		// lists no layers stays, as before.
+		// placement holds only its copper pads. Glasgow's U1 has four (agni issue 133). The window
+		// goes in openings at its own size, since KiCad applies no margin to a pad with no copper
+		// (agni issue 2226). A pad that lists no layers stays, as before.
 		if len(g.Layers) > 0 && !onCopper(g.Layers) {
+			if onLayerKind(g.Layers, ".Mask") || onLayerKind(g.Layers, ".Paste") {
+				p.Openings = append(p.Openings, g)
+			}
 			continue
 		}
+		marginsOf(pad, "solder_mask_margin", "solder_paste_margin", "solder_paste_margin_ratio", true).or(footprint).apply(g)
 		if nr := pad.Child("net"); nr != nil {
 			g.Net = atomOf(nr.Arg(len(nr.Kids) - 1)) // name is the last argument in both forms
 		}
@@ -722,6 +733,80 @@ func roundRatioOf(n *node) *float64 {
 		return nil
 	}
 	return &v
+}
+
+// padMargins is how far a pad's solder mask and paste openings reach past its land, as one level of
+// KiCad's file sets them: a pad, its footprint, or the board's setup (agni issue 2226). Each has* says
+// the level wrote that value, so a level that left it out takes the next one's.
+type padMargins struct {
+	mask, paste                 int64
+	ratio                       float64
+	hasMask, hasPaste, hasRatio bool
+}
+
+// marginsOf reads one level's margins from the named children of n. An empty name reads nothing.
+// zeroInherits makes a value of 0 count as unset, as KiCad reads a pad's or a footprint's: a pad that
+// writes (solder_paste_margin_ratio 0) still takes its board's ratio in KiCad's plot. The board's own
+// 0 is a value.
+func marginsOf(n *node, maskKey, pasteKey, ratioKey string, zeroInherits bool) padMargins {
+	var m padMargins
+	if n == nil {
+		return m
+	}
+	if c := n.Child(maskKey); maskKey != "" && c != nil {
+		m.mask = mmToNm(atomOf(c.Arg(1)))
+		m.hasMask = m.mask != 0 || !zeroInherits
+	}
+	if c := n.Child(pasteKey); pasteKey != "" && c != nil {
+		m.paste = mmToNm(atomOf(c.Arg(1)))
+		m.hasPaste = m.paste != 0 || !zeroInherits
+	}
+	if c := n.Child(ratioKey); ratioKey != "" && c != nil {
+		if v, err := strconv.ParseFloat(atomOf(c.Arg(1)), 64); err == nil {
+			m.ratio, m.hasRatio = v, v != 0 || !zeroInherits
+		}
+	}
+	return m
+}
+
+// or fills each value m left unset from base.
+func (m padMargins) or(base padMargins) padMargins {
+	if !m.hasMask {
+		m.mask, m.hasMask = base.mask, base.hasMask
+	}
+	if !m.hasPaste {
+		m.paste, m.hasPaste = base.paste, base.hasPaste
+	}
+	if !m.hasRatio {
+		m.ratio, m.hasRatio = base.ratio, base.hasRatio
+	}
+	return m
+}
+
+// apply sets a copper pad's resolved margins on the layers it opens. The paste ratio adds a
+// fraction of the pad's size on each axis, as KiCad's PAD::GetSolderPasteMargin does. A margin of 0
+// stays unset.
+func (m padMargins) apply(g *geom.Pad) {
+	if onLayerKind(g.GetLayers(), ".Mask") && m.mask != 0 {
+		g.MaskMargin = &m.mask
+	}
+	if onLayerKind(g.GetLayers(), ".Paste") {
+		x := m.paste + int64(math.Round(float64(g.GetSize().GetX())*m.ratio))
+		y := m.paste + int64(math.Round(float64(g.GetSize().GetY())*m.ratio))
+		if x != 0 || y != 0 {
+			g.PasteMargin = &geom.Point{X: x, Y: y}
+		}
+	}
+}
+
+// onLayerKind reports whether a pad's layer list names a layer with suffix, "*.Mask" included.
+func onLayerKind(layers []string, suffix string) bool {
+	for _, l := range layers {
+		if strings.HasSuffix(l, suffix) {
+			return true
+		}
+	}
+	return false
 }
 
 // onCopper reports whether a pad's layer list names a copper layer. KiCad names every copper layer

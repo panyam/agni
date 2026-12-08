@@ -867,9 +867,13 @@ type ComponentPlacement struct {
 	// (agni issue 1652). DesignViewService.GetBoardMeshes returns each mesh by its key. A
 	// part with none draws as a block of its height.
 	ModelInstances []*ModelInstance `protobuf:"bytes,8,rep,name=model_instances,json=modelInstances,proto3" json:"model_instances,omitempty"`
-	Prov           *Provenance      `protobuf:"bytes,16,opt,name=prov,proto3" json:"prov,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// openings are the part's pads that name only mask or paste layers, a window in the solder mask
+	// or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+	// are kept apart from pads, which hold copper lands alone, and draw at their own size.
+	Openings      []*Pad      `protobuf:"bytes,9,rep,name=openings,proto3" json:"openings,omitempty"`
+	Prov          *Provenance `protobuf:"bytes,16,opt,name=prov,proto3" json:"prov,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ComponentPlacement) Reset() {
@@ -954,6 +958,13 @@ func (x *ComponentPlacement) GetHeight() int64 {
 func (x *ComponentPlacement) GetModelInstances() []*ModelInstance {
 	if x != nil {
 		return x.ModelInstances
+	}
+	return nil
+}
+
+func (x *ComponentPlacement) GetOpenings() []*Pad {
+	if x != nil {
+		return x.Openings
 	}
 	return nil
 }
@@ -1183,7 +1194,15 @@ type Pad struct {
 	// round_ratio sizes a "roundrect" pad's corner radius as a fraction of its smaller side, as
 	// KiCad's roundrect_rratio does (agni 2105). It is at most 0.5. Unset means 0.25, the default
 	// KiCad writes, and 0 means square corners. A shape word other than "roundrect" ignores it.
-	RoundRatio    *float64 `protobuf:"fixed64,12,opt,name=round_ratio,json=roundRatio,proto3,oneof" json:"round_ratio,omitempty"`
+	RoundRatio *float64 `protobuf:"fixed64,12,opt,name=round_ratio,json=roundRatio,proto3,oneof" json:"round_ratio,omitempty"`
+	// mask_margin is how far the pad's solder mask opening reaches past its land on each side, in
+	// unit_nm units, as the reader resolved it from the pad, its footprint and the board (agni issue
+	// 2226). Unset means 0. A pad opens the mask only on the mask layers its layers name.
+	MaskMargin *int64 `protobuf:"varint,13,opt,name=mask_margin,json=maskMargin,proto3,oneof" json:"mask_margin,omitempty"`
+	// paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+	// unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+	// shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+	PasteMargin   *Point `protobuf:"bytes,14,opt,name=paste_margin,json=pasteMargin,proto3" json:"paste_margin,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1300,6 +1319,20 @@ func (x *Pad) GetRoundRatio() float64 {
 		return *x.RoundRatio
 	}
 	return 0
+}
+
+func (x *Pad) GetMaskMargin() int64 {
+	if x != nil && x.MaskMargin != nil {
+		return *x.MaskMargin
+	}
+	return 0
+}
+
+func (x *Pad) GetPasteMargin() *Point {
+	if x != nil {
+		return x.PasteMargin
+	}
+	return nil
 }
 
 // Chamfer cuts corners off a rectangular shape at 45 degrees (agni 2095). ratio sizes each cut as a
@@ -2112,7 +2145,7 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\x04line\x18\x02 \x01(\x05R\x04line\x12\x14\n" +
 	"\x05field\x18\x03 \x01(\tR\x05field\x12\x14\n" +
 	"\x05value\x18\x04 \x01(\tR\x05value\x12\x16\n" +
-	"\x06reason\x18\x05 \x01(\tR\x06reason\"\xe6\x02\n" +
+	"\x06reason\x18\x05 \x01(\tR\x06reason\"\x95\x03\n" +
 	"\x12ComponentPlacement\x12\x17\n" +
 	"\aref_des\x18\x01 \x01(\tR\x06refDes\x12#\n" +
 	"\x02at\x18\x02 \x01(\v2\x13.agni.v1.geom.PointR\x02at\x12!\n" +
@@ -2121,7 +2154,8 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\x04pads\x18\x05 \x03(\v2\x11.agni.v1.geom.PadR\x04pads\x12\x16\n" +
 	"\x06mirror\x18\x06 \x01(\bR\x06mirror\x12\x1b\n" +
 	"\x06height\x18\a \x01(\x03H\x00R\x06height\x88\x01\x01\x12D\n" +
-	"\x0fmodel_instances\x18\b \x03(\v2\x1b.agni.v1.geom.ModelInstanceR\x0emodelInstances\x12,\n" +
+	"\x0fmodel_instances\x18\b \x03(\v2\x1b.agni.v1.geom.ModelInstanceR\x0emodelInstances\x12-\n" +
+	"\bopenings\x18\t \x03(\v2\x11.agni.v1.geom.PadR\bopenings\x12,\n" +
 	"\x04prov\x18\x10 \x01(\v2\x18.agni.v1.geom.ProvenanceR\x04provB\t\n" +
 	"\a_height\"A\n" +
 	"\rModelInstance\x12\x12\n" +
@@ -2134,7 +2168,7 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\bMeshPart\x12\x1c\n" +
 	"\tpositions\x18\x01 \x03(\x02R\tpositions\x12\x18\n" +
 	"\aindices\x18\x02 \x03(\rR\aindices\x12\x12\n" +
-	"\x04rgba\x18\x03 \x01(\aR\x04rgba\"\x9f\x03\n" +
+	"\x04rgba\x18\x03 \x01(\aR\x04rgba\"\x8d\x04\n" +
 	"\x03Pad\x12\x16\n" +
 	"\x06number\x18\x01 \x01(\tR\x06number\x12#\n" +
 	"\x02at\x18\x02 \x01(\v2\x13.agni.v1.geom.PointR\x02at\x12!\n" +
@@ -2150,8 +2184,12 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	" \x01(\v2\x17.agni.v1.geom.DrillSlotR\tdrillSlot\x12/\n" +
 	"\achamfer\x18\v \x01(\v2\x15.agni.v1.geom.ChamferR\achamfer\x12$\n" +
 	"\vround_ratio\x18\f \x01(\x01H\x00R\n" +
-	"roundRatio\x88\x01\x01B\x0e\n" +
-	"\f_round_ratio\"9\n" +
+	"roundRatio\x88\x01\x01\x12$\n" +
+	"\vmask_margin\x18\r \x01(\x03H\x01R\n" +
+	"maskMargin\x88\x01\x01\x126\n" +
+	"\fpaste_margin\x18\x0e \x01(\v2\x13.agni.v1.geom.PointR\vpasteMarginB\x0e\n" +
+	"\f_round_ratioB\x0e\n" +
+	"\f_mask_margin\"9\n" +
 	"\aChamfer\x12\x14\n" +
 	"\x05ratio\x18\x01 \x01(\x01R\x05ratio\x12\x18\n" +
 	"\acorners\x18\x02 \x03(\tR\acorners\"F\n" +
@@ -2270,36 +2308,38 @@ var file_agni_v1_geom_geom_board_proto_depIdxs = []int32{
 	25, // 17: agni.v1.geom.ComponentPlacement.at:type_name -> agni.v1.geom.Point
 	13, // 18: agni.v1.geom.ComponentPlacement.pads:type_name -> agni.v1.geom.Pad
 	10, // 19: agni.v1.geom.ComponentPlacement.model_instances:type_name -> agni.v1.geom.ModelInstance
-	24, // 20: agni.v1.geom.ComponentPlacement.prov:type_name -> agni.v1.geom.Provenance
-	12, // 21: agni.v1.geom.ModelMesh.parts:type_name -> agni.v1.geom.MeshPart
-	25, // 22: agni.v1.geom.Pad.at:type_name -> agni.v1.geom.Point
-	25, // 23: agni.v1.geom.Pad.size:type_name -> agni.v1.geom.Point
-	15, // 24: agni.v1.geom.Pad.drill_slot:type_name -> agni.v1.geom.DrillSlot
-	14, // 25: agni.v1.geom.Pad.chamfer:type_name -> agni.v1.geom.Chamfer
-	17, // 26: agni.v1.geom.Padstack.layers:type_name -> agni.v1.geom.PadstackLayer
-	18, // 27: agni.v1.geom.PadstackLayer.pad:type_name -> agni.v1.geom.PadShape
-	18, // 28: agni.v1.geom.PadstackLayer.thermal:type_name -> agni.v1.geom.PadShape
-	18, // 29: agni.v1.geom.PadstackLayer.antipad:type_name -> agni.v1.geom.PadShape
-	25, // 30: agni.v1.geom.PadShape.size:type_name -> agni.v1.geom.Point
-	25, // 31: agni.v1.geom.PadShape.offset:type_name -> agni.v1.geom.Point
-	25, // 32: agni.v1.geom.PadShape.outline:type_name -> agni.v1.geom.Point
-	14, // 33: agni.v1.geom.PadShape.chamfer:type_name -> agni.v1.geom.Chamfer
-	21, // 34: agni.v1.geom.NetCopper.segments:type_name -> agni.v1.geom.TrackSegment
-	22, // 35: agni.v1.geom.NetCopper.vias:type_name -> agni.v1.geom.Via
-	20, // 36: agni.v1.geom.NetCopper.shapes:type_name -> agni.v1.geom.CopperShape
-	27, // 37: agni.v1.geom.CopperShape.outline:type_name -> agni.v1.geom.Polyline
-	27, // 38: agni.v1.geom.CopperShape.holes:type_name -> agni.v1.geom.Polyline
-	25, // 39: agni.v1.geom.TrackSegment.a:type_name -> agni.v1.geom.Point
-	25, // 40: agni.v1.geom.TrackSegment.b:type_name -> agni.v1.geom.Point
-	25, // 41: agni.v1.geom.TrackSegment.mid:type_name -> agni.v1.geom.Point
-	25, // 42: agni.v1.geom.Via.at:type_name -> agni.v1.geom.Point
-	15, // 43: agni.v1.geom.Via.drill_slot:type_name -> agni.v1.geom.DrillSlot
-	27, // 44: agni.v1.geom.Zone.outline:type_name -> agni.v1.geom.Polyline
-	45, // [45:45] is the sub-list for method output_type
-	45, // [45:45] is the sub-list for method input_type
-	45, // [45:45] is the sub-list for extension type_name
-	45, // [45:45] is the sub-list for extension extendee
-	0,  // [0:45] is the sub-list for field type_name
+	13, // 20: agni.v1.geom.ComponentPlacement.openings:type_name -> agni.v1.geom.Pad
+	24, // 21: agni.v1.geom.ComponentPlacement.prov:type_name -> agni.v1.geom.Provenance
+	12, // 22: agni.v1.geom.ModelMesh.parts:type_name -> agni.v1.geom.MeshPart
+	25, // 23: agni.v1.geom.Pad.at:type_name -> agni.v1.geom.Point
+	25, // 24: agni.v1.geom.Pad.size:type_name -> agni.v1.geom.Point
+	15, // 25: agni.v1.geom.Pad.drill_slot:type_name -> agni.v1.geom.DrillSlot
+	14, // 26: agni.v1.geom.Pad.chamfer:type_name -> agni.v1.geom.Chamfer
+	25, // 27: agni.v1.geom.Pad.paste_margin:type_name -> agni.v1.geom.Point
+	17, // 28: agni.v1.geom.Padstack.layers:type_name -> agni.v1.geom.PadstackLayer
+	18, // 29: agni.v1.geom.PadstackLayer.pad:type_name -> agni.v1.geom.PadShape
+	18, // 30: agni.v1.geom.PadstackLayer.thermal:type_name -> agni.v1.geom.PadShape
+	18, // 31: agni.v1.geom.PadstackLayer.antipad:type_name -> agni.v1.geom.PadShape
+	25, // 32: agni.v1.geom.PadShape.size:type_name -> agni.v1.geom.Point
+	25, // 33: agni.v1.geom.PadShape.offset:type_name -> agni.v1.geom.Point
+	25, // 34: agni.v1.geom.PadShape.outline:type_name -> agni.v1.geom.Point
+	14, // 35: agni.v1.geom.PadShape.chamfer:type_name -> agni.v1.geom.Chamfer
+	21, // 36: agni.v1.geom.NetCopper.segments:type_name -> agni.v1.geom.TrackSegment
+	22, // 37: agni.v1.geom.NetCopper.vias:type_name -> agni.v1.geom.Via
+	20, // 38: agni.v1.geom.NetCopper.shapes:type_name -> agni.v1.geom.CopperShape
+	27, // 39: agni.v1.geom.CopperShape.outline:type_name -> agni.v1.geom.Polyline
+	27, // 40: agni.v1.geom.CopperShape.holes:type_name -> agni.v1.geom.Polyline
+	25, // 41: agni.v1.geom.TrackSegment.a:type_name -> agni.v1.geom.Point
+	25, // 42: agni.v1.geom.TrackSegment.b:type_name -> agni.v1.geom.Point
+	25, // 43: agni.v1.geom.TrackSegment.mid:type_name -> agni.v1.geom.Point
+	25, // 44: agni.v1.geom.Via.at:type_name -> agni.v1.geom.Point
+	15, // 45: agni.v1.geom.Via.drill_slot:type_name -> agni.v1.geom.DrillSlot
+	27, // 46: agni.v1.geom.Zone.outline:type_name -> agni.v1.geom.Polyline
+	47, // [47:47] is the sub-list for method output_type
+	47, // [47:47] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_geom_geom_board_proto_init() }

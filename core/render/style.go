@@ -48,6 +48,12 @@ type Style struct {
 	FabBack        string // B.Fab
 	CourtyardFront string // F.CrtYd
 	CourtyardBack  string // B.CrtYd
+	// MaskFront and the rest colour a pad's solder mask and paste openings (agni issue 2226), in
+	// KiCad's colours for F.Mask, B.Mask, F.Paste and B.Paste.
+	MaskFront  string
+	MaskBack   string
+	PasteFront string
+	PasteBack  string
 	// A board view drawn as its exploded stack fills each dielectric and solder mask as a translucent
 	// slab in these (agni 1593). They travel as BoardStackRow.color.
 	Dielectric string // a core or prepreg
@@ -160,6 +166,10 @@ var DefaultStyle = Style{
 	FabBack:         "#585d84",
 	CourtyardFront:  "#ff26e2",
 	CourtyardBack:   "#00c7de",
+	MaskFront:       "#d864ff",
+	MaskBack:        "#02c2bb",
+	PasteFront:      "#b4a0a0",
+	PasteBack:       "#00a2a2",
 	Dielectric:      "#b59a5b",
 	SolderMask:      "#2f7d3b",
 	PartBody:        "#4a4f57",
@@ -207,6 +217,10 @@ var DarkStyle = Style{
 	FabBack:         "#585d84",
 	CourtyardFront:  "#ff26e2",
 	CourtyardBack:   "#26e9ff",
+	MaskFront:       "#d864ff",
+	MaskBack:        "#02ffee",
+	PasteFront:      "#b4a0a0",
+	PasteBack:       "#00c2c2",
 	Dielectric:      "#c9ae6e",
 	SolderMask:      "#3f9a4c",
 	PartBody:        "#5b616b",

@@ -263,4 +263,60 @@ public interface PadOrBuilder extends
    * @return The roundRatio.
    */
   double getRoundRatio();
+
+  /**
+   * <pre>
+   * mask_margin is how far the pad's solder mask opening reaches past its land on each side, in
+   * unit_nm units, as the reader resolved it from the pad, its footprint and the board (agni issue
+   * 2226). Unset means 0. A pad opens the mask only on the mask layers its layers name.
+   * </pre>
+   *
+   * <code>optional int64 mask_margin = 13 [json_name = "maskMargin"];</code>
+   * @return Whether the maskMargin field is set.
+   */
+  boolean hasMaskMargin();
+  /**
+   * <pre>
+   * mask_margin is how far the pad's solder mask opening reaches past its land on each side, in
+   * unit_nm units, as the reader resolved it from the pad, its footprint and the board (agni issue
+   * 2226). Unset means 0. A pad opens the mask only on the mask layers its layers name.
+   * </pre>
+   *
+   * <code>optional int64 mask_margin = 13 [json_name = "maskMargin"];</code>
+   * @return The maskMargin.
+   */
+  long getMaskMargin();
+
+  /**
+   * <pre>
+   * paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+   * unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+   * shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Point paste_margin = 14 [json_name = "pasteMargin"];</code>
+   * @return Whether the pasteMargin field is set.
+   */
+  boolean hasPasteMargin();
+  /**
+   * <pre>
+   * paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+   * unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+   * shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Point paste_margin = 14 [json_name = "pasteMargin"];</code>
+   * @return The pasteMargin.
+   */
+  io.github.panyam.agni.v1.geom.Point getPasteMargin();
+  /**
+   * <pre>
+   * paste_margin is how far the pad's paste opening reaches past its land along x and along y, in
+   * unit_nm units, with the ratio KiCad applies to the pad's size already added. A negative margin
+   * shrinks the opening. Unset means 0. A pad takes paste only on the paste layers its layers name.
+   * </pre>
+   *
+   * <code>.agni.v1.geom.Point paste_margin = 14 [json_name = "pasteMargin"];</code>
+   */
+  io.github.panyam.agni.v1.geom.PointOrBuilder getPasteMarginOrBuilder();
 }

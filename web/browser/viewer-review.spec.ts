@@ -352,6 +352,42 @@ describe("the viewer improvements exercise", () => {
         return "F.SilkS hidden on the front left B.SilkS hidden after the flip, and a reload kept the side and both";
       });
 
+      // #2226: L then "mask" lists the board's mask rows, and showing F.Mask draws each front pad's
+      // window: in SVG as elements on F.Mask, in WebGL as the F.Mask chunk the view fetches.
+      await step("mask windows", "jetson-cut", { needs: ["board beside schematic"] }, async () => {
+        const view = page.locator(PANE).first();
+        const hidden = async () => ((await view.getAttribute("data-hidden-layers")) ?? "").split(" ");
+        await openLayers(page, `${PANE} .sheetview-bar`);
+        const filter = page.locator(`${LAYER_POP} .board-layer-filter`);
+        await filter.fill("mask");
+        const rows = await page.locator(`${LAYER_POP} .board-layer-name`).allTextContents();
+        if (!rows.includes("F.Mask") || !rows.includes("B.Mask")) throw new Error(`"mask" lists ${rows.join(", ") || "no row"}`);
+        if (!(await hidden()).includes("F.Mask")) throw new Error("F.Mask opened shown");
+        const asked = watch.asked.length;
+        await filter.fill("F.Mask");
+        await filter.press(" ");
+        await page.keyboard.press("Escape");
+        if ((await hidden()).includes("F.Mask")) throw new Error("Space left F.Mask hidden");
+        const renderer = await view.getAttribute("data-renderer");
+        let drawn: string;
+        if (renderer === "svg") {
+          const n = await page.locator(`${PANE} .sheetview-canvas [data-layer="F.Mask"] > *`).count();
+          if (n === 0) throw new Error("the SVG board draws no F.Mask window");
+          drawn = `${n} F.Mask windows in SVG`;
+        } else {
+          const deadline = Date.now() + 30_000;
+          while (!watch.asked.slice(asked).some((a) => a.layer === "F.Mask") && Date.now() < deadline) await page.waitForTimeout(100);
+          if (!watch.asked.slice(asked).some((a) => a.layer === "F.Mask")) throw new Error("showing F.Mask fetched no F.Mask chunk");
+          drawn = "the F.Mask chunk fetched for WebGL";
+        }
+        // Hide it again, as the later steps expect the view.
+        await openLayers(page, `${PANE} .sheetview-bar`);
+        await page.locator(`${LAYER_POP} .board-layer-filter`).fill("F.Mask");
+        await page.locator(`${LAYER_POP} .board-layer-filter`).press(" ");
+        await page.keyboard.press("Escape");
+        return `"mask" listed ${rows.join(" and ")}, hidden at open, and showing F.Mask drew ${drawn}`;
+      });
+
       // #2182: the net names hide while the Stack view shows. The labels must show before Stack, or
       // their absence after would prove nothing.
       await step("nets hide in Stack", "jetson-cut", { needs: ["board beside schematic"] }, async () => {

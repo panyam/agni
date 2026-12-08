@@ -32,6 +32,7 @@ private static final long serialVersionUID = 0L;
     layer_ = "";
     pads_ = java.util.Collections.emptyList();
     modelInstances_ = java.util.Collections.emptyList();
+    openings_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -368,6 +369,77 @@ private static final long serialVersionUID = 0L;
     return modelInstances_.get(index);
   }
 
+  public static final int OPENINGS_FIELD_NUMBER = 9;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.geom.Pad> openings_;
+  /**
+   * <pre>
+   * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+   * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+   * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.geom.Pad> getOpeningsList() {
+    return openings_;
+  }
+  /**
+   * <pre>
+   * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+   * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+   * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.geom.PadOrBuilder> 
+      getOpeningsOrBuilderList() {
+    return openings_;
+  }
+  /**
+   * <pre>
+   * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+   * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+   * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+   */
+  @java.lang.Override
+  public int getOpeningsCount() {
+    return openings_.size();
+  }
+  /**
+   * <pre>
+   * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+   * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+   * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.Pad getOpenings(int index) {
+    return openings_.get(index);
+  }
+  /**
+   * <pre>
+   * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+   * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+   * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.PadOrBuilder getOpeningsOrBuilder(
+      int index) {
+    return openings_.get(index);
+  }
+
   public static final int PROV_FIELD_NUMBER = 16;
   private io.github.panyam.agni.v1.geom.Provenance prov_;
   /**
@@ -432,6 +504,9 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < modelInstances_.size(); i++) {
       output.writeMessage(8, modelInstances_.get(i));
     }
+    for (int i = 0; i < openings_.size(); i++) {
+      output.writeMessage(9, openings_.get(i));
+    }
     if (((bitField0_ & 0x00000004) != 0)) {
       output.writeMessage(16, getProv());
     }
@@ -476,6 +551,15 @@ private static final long serialVersionUID = 0L;
           for (int i = 0; i < count; i++) {
             size += com.google.protobuf.CodedOutputStream
               .computeMessageSizeNoTag(modelInstances_.get(i));
+          }
+          size += 1 * count;
+        }
+
+        {
+          final int count = openings_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(openings_.get(i));
           }
           size += 1 * count;
         }
@@ -530,6 +614,8 @@ private static final long serialVersionUID = 0L;
     }
     if (!getModelInstancesList()
         .equals(other.getModelInstancesList())) return false;
+    if (!getOpeningsList()
+        .equals(other.getOpeningsList())) return false;
     if (hasProv() != other.hasProv()) return false;
     if (hasProv()) {
       if (!getProv()
@@ -572,6 +658,10 @@ private static final long serialVersionUID = 0L;
     if (getModelInstancesCount() > 0) {
       hash = (37 * hash) + MODEL_INSTANCES_FIELD_NUMBER;
       hash = (53 * hash) + getModelInstancesList().hashCode();
+    }
+    if (getOpeningsCount() > 0) {
+      hash = (37 * hash) + OPENINGS_FIELD_NUMBER;
+      hash = (53 * hash) + getOpeningsList().hashCode();
     }
     if (hasProv()) {
       hash = (37 * hash) + PROV_FIELD_NUMBER;
@@ -710,6 +800,7 @@ private static final long serialVersionUID = 0L;
         internalGetAtFieldBuilder();
         internalGetPadsFieldBuilder();
         internalGetModelInstancesFieldBuilder();
+        internalGetOpeningsFieldBuilder();
         internalGetProvFieldBuilder();
       }
     }
@@ -741,6 +832,13 @@ private static final long serialVersionUID = 0L;
         modelInstancesBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000080);
+      if (openingsBuilder_ == null) {
+        openings_ = java.util.Collections.emptyList();
+      } else {
+        openings_ = null;
+        openingsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000100);
       prov_ = null;
       if (provBuilder_ != null) {
         provBuilder_.dispose();
@@ -797,6 +895,15 @@ private static final long serialVersionUID = 0L;
       } else {
         result.modelInstances_ = modelInstancesBuilder_.build();
       }
+      if (openingsBuilder_ == null) {
+        if (((bitField0_ & 0x00000100) != 0)) {
+          openings_ = java.util.Collections.unmodifiableList(openings_);
+          bitField0_ = (bitField0_ & ~0x00000100);
+        }
+        result.openings_ = openings_;
+      } else {
+        result.openings_ = openingsBuilder_.build();
+      }
     }
 
     private void buildPartial0(io.github.panyam.agni.v1.geom.ComponentPlacement result) {
@@ -824,7 +931,7 @@ private static final long serialVersionUID = 0L;
         result.height_ = height_;
         to_bitField0_ |= 0x00000002;
       }
-      if (((from_bitField0_ & 0x00000100) != 0)) {
+      if (((from_bitField0_ & 0x00000200) != 0)) {
         result.prov_ = provBuilder_ == null
             ? prov_
             : provBuilder_.build();
@@ -919,6 +1026,32 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (openingsBuilder_ == null) {
+        if (!other.openings_.isEmpty()) {
+          if (openings_.isEmpty()) {
+            openings_ = other.openings_;
+            bitField0_ = (bitField0_ & ~0x00000100);
+          } else {
+            ensureOpeningsIsMutable();
+            openings_.addAll(other.openings_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.openings_.isEmpty()) {
+          if (openingsBuilder_.isEmpty()) {
+            openingsBuilder_.dispose();
+            openingsBuilder_ = null;
+            openings_ = other.openings_;
+            bitField0_ = (bitField0_ & ~0x00000100);
+            openingsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetOpeningsFieldBuilder() : null;
+          } else {
+            openingsBuilder_.addAllMessages(other.openings_);
+          }
+        }
+      }
       if (other.hasProv()) {
         mergeProv(other.getProv());
       }
@@ -1004,11 +1137,24 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 66
+            case 74: {
+              io.github.panyam.agni.v1.geom.Pad m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.geom.Pad.parser(),
+                      extensionRegistry);
+              if (openingsBuilder_ == null) {
+                ensureOpeningsIsMutable();
+                openings_.add(m);
+              } else {
+                openingsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 74
             case 130: {
               input.readMessage(
                   internalGetProvFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00000100;
+              bitField0_ |= 0x00000200;
               break;
             } // case 130
             default: {
@@ -2116,6 +2262,348 @@ private static final long serialVersionUID = 0L;
       return modelInstancesBuilder_;
     }
 
+    private java.util.List<io.github.panyam.agni.v1.geom.Pad> openings_ =
+      java.util.Collections.emptyList();
+    private void ensureOpeningsIsMutable() {
+      if (!((bitField0_ & 0x00000100) != 0)) {
+        openings_ = new java.util.ArrayList<io.github.panyam.agni.v1.geom.Pad>(openings_);
+        bitField0_ |= 0x00000100;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.Pad, io.github.panyam.agni.v1.geom.Pad.Builder, io.github.panyam.agni.v1.geom.PadOrBuilder> openingsBuilder_;
+
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.Pad> getOpeningsList() {
+      if (openingsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(openings_);
+      } else {
+        return openingsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public int getOpeningsCount() {
+      if (openingsBuilder_ == null) {
+        return openings_.size();
+      } else {
+        return openingsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Pad getOpenings(int index) {
+      if (openingsBuilder_ == null) {
+        return openings_.get(index);
+      } else {
+        return openingsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public Builder setOpenings(
+        int index, io.github.panyam.agni.v1.geom.Pad value) {
+      if (openingsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureOpeningsIsMutable();
+        openings_.set(index, value);
+        onChanged();
+      } else {
+        openingsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public Builder setOpenings(
+        int index, io.github.panyam.agni.v1.geom.Pad.Builder builderForValue) {
+      if (openingsBuilder_ == null) {
+        ensureOpeningsIsMutable();
+        openings_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        openingsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public Builder addOpenings(io.github.panyam.agni.v1.geom.Pad value) {
+      if (openingsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureOpeningsIsMutable();
+        openings_.add(value);
+        onChanged();
+      } else {
+        openingsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public Builder addOpenings(
+        int index, io.github.panyam.agni.v1.geom.Pad value) {
+      if (openingsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureOpeningsIsMutable();
+        openings_.add(index, value);
+        onChanged();
+      } else {
+        openingsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public Builder addOpenings(
+        io.github.panyam.agni.v1.geom.Pad.Builder builderForValue) {
+      if (openingsBuilder_ == null) {
+        ensureOpeningsIsMutable();
+        openings_.add(builderForValue.build());
+        onChanged();
+      } else {
+        openingsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public Builder addOpenings(
+        int index, io.github.panyam.agni.v1.geom.Pad.Builder builderForValue) {
+      if (openingsBuilder_ == null) {
+        ensureOpeningsIsMutable();
+        openings_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        openingsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public Builder addAllOpenings(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.geom.Pad> values) {
+      if (openingsBuilder_ == null) {
+        ensureOpeningsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, openings_);
+        onChanged();
+      } else {
+        openingsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public Builder clearOpenings() {
+      if (openingsBuilder_ == null) {
+        openings_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000100);
+        onChanged();
+      } else {
+        openingsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public Builder removeOpenings(int index) {
+      if (openingsBuilder_ == null) {
+        ensureOpeningsIsMutable();
+        openings_.remove(index);
+        onChanged();
+      } else {
+        openingsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Pad.Builder getOpeningsBuilder(
+        int index) {
+      return internalGetOpeningsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.PadOrBuilder getOpeningsOrBuilder(
+        int index) {
+      if (openingsBuilder_ == null) {
+        return openings_.get(index);  } else {
+        return openingsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.geom.PadOrBuilder> 
+         getOpeningsOrBuilderList() {
+      if (openingsBuilder_ != null) {
+        return openingsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(openings_);
+      }
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Pad.Builder addOpeningsBuilder() {
+      return internalGetOpeningsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.geom.Pad.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.Pad.Builder addOpeningsBuilder(
+        int index) {
+      return internalGetOpeningsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.geom.Pad.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * openings are the part's pads that name only mask or paste layers, a window in the solder mask
+     * or the stencil with no copper (agni issue 2226). Glasgow revC3's U1 has four paste windows. They
+     * are kept apart from pads, which hold copper lands alone, and draw at their own size.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.Pad openings = 9 [json_name = "openings"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.Pad.Builder> 
+         getOpeningsBuilderList() {
+      return internalGetOpeningsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.Pad, io.github.panyam.agni.v1.geom.Pad.Builder, io.github.panyam.agni.v1.geom.PadOrBuilder> 
+        internalGetOpeningsFieldBuilder() {
+      if (openingsBuilder_ == null) {
+        openingsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.geom.Pad, io.github.panyam.agni.v1.geom.Pad.Builder, io.github.panyam.agni.v1.geom.PadOrBuilder>(
+                openings_,
+                ((bitField0_ & 0x00000100) != 0),
+                getParentForChildren(),
+                isClean());
+        openings_ = null;
+      }
+      return openingsBuilder_;
+    }
+
     private io.github.panyam.agni.v1.geom.Provenance prov_;
     private com.google.protobuf.SingleFieldBuilder<
         io.github.panyam.agni.v1.geom.Provenance, io.github.panyam.agni.v1.geom.Provenance.Builder, io.github.panyam.agni.v1.geom.ProvenanceOrBuilder> provBuilder_;
@@ -2124,7 +2612,7 @@ private static final long serialVersionUID = 0L;
      * @return Whether the prov field is set.
      */
     public boolean hasProv() {
-      return ((bitField0_ & 0x00000100) != 0);
+      return ((bitField0_ & 0x00000200) != 0);
     }
     /**
      * <code>.agni.v1.geom.Provenance prov = 16 [json_name = "prov"];</code>
@@ -2147,7 +2635,7 @@ private static final long serialVersionUID = 0L;
       } else {
         provBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -2161,7 +2649,7 @@ private static final long serialVersionUID = 0L;
       } else {
         provBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -2170,7 +2658,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder mergeProv(io.github.panyam.agni.v1.geom.Provenance value) {
       if (provBuilder_ == null) {
-        if (((bitField0_ & 0x00000100) != 0) &&
+        if (((bitField0_ & 0x00000200) != 0) &&
           prov_ != null &&
           prov_ != io.github.panyam.agni.v1.geom.Provenance.getDefaultInstance()) {
           getProvBuilder().mergeFrom(value);
@@ -2181,7 +2669,7 @@ private static final long serialVersionUID = 0L;
         provBuilder_.mergeFrom(value);
       }
       if (prov_ != null) {
-        bitField0_ |= 0x00000100;
+        bitField0_ |= 0x00000200;
         onChanged();
       }
       return this;
@@ -2190,7 +2678,7 @@ private static final long serialVersionUID = 0L;
      * <code>.agni.v1.geom.Provenance prov = 16 [json_name = "prov"];</code>
      */
     public Builder clearProv() {
-      bitField0_ = (bitField0_ & ~0x00000100);
+      bitField0_ = (bitField0_ & ~0x00000200);
       prov_ = null;
       if (provBuilder_ != null) {
         provBuilder_.dispose();
@@ -2203,7 +2691,7 @@ private static final long serialVersionUID = 0L;
      * <code>.agni.v1.geom.Provenance prov = 16 [json_name = "prov"];</code>
      */
     public io.github.panyam.agni.v1.geom.Provenance.Builder getProvBuilder() {
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000200;
       onChanged();
       return internalGetProvFieldBuilder().getBuilder();
     }

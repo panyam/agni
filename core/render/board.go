@@ -180,6 +180,18 @@ func BoardSVG(b *geom.BoardGeometry, opts ...Option) string {
 	}
 	c.GroupEnd()
 
+	// Each pad's windows on the mask and paste layers, under the artwork (agni issue 2226). They pass
+	// clicks through, so a window never takes a pad's click.
+	if openings := padOpenings(b); len(openings) > 0 {
+		c.Group(append([]svg.Attr{svg.A("class", "openings")}, pk.passThrough()...)...)
+		for _, o := range openings {
+			c.Group(svg.AEsc("data-layer", o.layer))
+			drawPadWith(c, o.pl, o.pad, fr, svg.A("fill", boardArtColor(style, o.layer)))
+			c.GroupEnd()
+		}
+		c.GroupEnd()
+	}
+
 	// Silkscreen / fab body graphics (component outlines, courtyards, polarity marks), under
 	// the text so labels remain legible. Each element records its source layer in data-layer, so
 	// client-side CSS sets per-layer visibility here as it does for the copper strata.
@@ -365,7 +377,7 @@ func boardArtColor(s Style, layer string) string {
 	return s.SilkFront
 }
 
-// layerColor is the colour of a silkscreen, fab or courtyard layer, by its kind and its side. An
+// layerColor is the colour of a silkscreen, fab, courtyard, mask or paste layer, by its kind and its side. An
 // assembly layer takes the fab colours, since an assembly drawing is what KiCad's fab layer draws. A
 // layer of another kind answers "". Every reader names its layers in KiCad's vocabulary, so an
 // ODB++, Allegro or IPC-2581 board colours its layers the same way.
@@ -384,6 +396,10 @@ func layerColor(s Style, layer string) string {
 		return pick(s.FabFront, s.FabBack)
 	case "courtyard":
 		return pick(s.CourtyardFront, s.CourtyardBack)
+	case "mask":
+		return pick(s.MaskFront, s.MaskBack)
+	case "paste":
+		return pick(s.PasteFront, s.PasteBack)
 	}
 	return ""
 }

@@ -55,7 +55,8 @@ func packedGroups(p *geom.PackedSheet) map[uint32]int {
 
 func TestBoardLayersListTheStackFrontFirst(t *testing.T) {
 	rows := BoardLayers(innerBoard(t))
-	want := []string{"F.Cu", "In1.Cu", "In2.Cu", "B.Cu", "Edge", "Through", "Zones", "B.SilkS", "F.SilkS"}
+	// The pads' mask and paste windows list after the artwork the board draws (agni issue 2226).
+	want := []string{"F.Cu", "In1.Cu", "In2.Cu", "B.Cu", "Edge", "Through", "Zones", "B.SilkS", "F.SilkS", "F.Mask", "F.Paste"}
 	if got := strings.Join(rowNames(rows), " "); got != strings.Join(want, " ") {
 		t.Fatalf("rows %q, want %q", got, strings.Join(want, " "))
 	}

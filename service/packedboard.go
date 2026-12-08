@@ -35,8 +35,9 @@ import (
 // chamfered roundrect's other corners by its round_ratio, and fills a filled board graphic less its
 // holes (agni issue 2105). Version 19 rounds a roundrect's corners and an oval's ends (agni issue
 // 2114). Version 20 adds each part's courtyard to GetBoardFeatures' answer (agni issue 2177). Version
-// 21 closes a KiCad poly drawn unfilled, such as a courtyard (agni issue 2213).
-var packedBoardVersion = "21"
+// 21 closes a KiCad poly drawn unfilled, such as a courtyard (agni issue 2213). Version 22 draws each
+// pad's solder mask and paste windows as rows of their own, hidden by default (agni issue 2226).
+var packedBoardVersion = "22"
 
 var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.GetSheetResponse{} }}
 

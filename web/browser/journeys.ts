@@ -307,7 +307,8 @@ const findOnBoard: Step[] = [
       const b = await row.locator(".sheet-tile-beside").boundingBox({ timeout: 30_000 });
       if (!b) throw new Error("the Sheets panel lists no Board");
       await r.click(b.x + b.width / 2, b.y + b.height / 2);
-      await r.page.waitForSelector(`${PANE} .sheetview-canvas svg`, { timeout: 30_000 });
+      // The view names its renderer once it has drawn the board, in SVG or in WebGL.
+      await r.page.waitForSelector(`${PANE}[data-renderer]`, { timeout: 30_000 });
     },
   },
   {

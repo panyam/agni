@@ -37,6 +37,13 @@ with its edge, and the arrow keys step to the next layer and the one before. On 
 **Enter**, then the down arrow walks the copper from F.Cu to B.Cu. **Enter** again shows the layers
 you had before.
 
+Say you want to see where the solder mask opens over a part's pads. Press **L**, type `mask`, and
+show F.Mask. Each pad on the front draws its mask window, the pad grown by its mask margin, and a
+paste window shows on F.Paste the same way, shrunk by its paste margin (agni issue 2226). A window
+with no copper under it, such as the four paste windows over Glasgow's U1, draws at its own size.
+The mask and paste rows open hidden, even with every layer shown, since a window covers each pad.
+agni reads these windows from KiCad boards.
+
 Turn a board view over and each layer on the side now in view takes the state of its partner on the
 side you left. Silkscreen you hid on the front stays hidden on the back, and so do the mask and paste.
 The view keeps its layers with its turn, so a reload brings both back.
