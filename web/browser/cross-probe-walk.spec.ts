@@ -601,6 +601,12 @@ for (const name of chosen) {
           const height = Number(await gl.getAttribute("data-stack-height-mm"));
           if (!(Math.abs(height - walk.stack.thicknessMm) <= 0.001)) throw new Error(`at explode 0 the stack draws ${height} mm tall, not the stated ${walk.stack.thicknessMm} mm`);
           await slider.fill("60");
+          await page.waitForTimeout(1000);
+          const probesAtOpen = await page.evaluate((p) => {
+            const gl = document.querySelector(`${p} canvas.sheetview-gl`) as HTMLCanvasElement | null;
+            const probes = JSON.parse(gl?.getAttribute("data-stack-probes") ?? "[]") as { layer: string }[];
+            return `${[...new Set(probes.map((q) => q.layer))].join(", ") || "no layer"} (canvas ${gl?.width}x${gl?.height})`;
+          }, PANE);
           // An inner layer that is all plane draws nothing with the Zones row hidden, as on the flat board,
           // so the step shows each inner layer alone until one has copper to click.
           type Probe = { layer: string; net: string; x: number; y: number };
@@ -616,7 +622,7 @@ for (const name of chosen) {
             inner = probes.find((q) => q.layer === layer);
             if (inner) break;
           }
-          if (!inner) throw new Error(`none of ${innerLayers.join(", ")} shown alone offers copper to click`);
+          if (!inner) throw new Error(`none of ${innerLayers.join(", ")} shown alone offers copper to click; when the stack opened, probes on ${probesAtOpen}`);
           const box = (await gl.boundingBox())!;
           await page.mouse.click(box.x + inner.x, box.y + inner.y);
           await picked(page, inner.net);
@@ -635,7 +641,7 @@ for (const name of chosen) {
             });
           const after = { shown: await shown() };
           if (JSON.stringify(after.shown) !== JSON.stringify(before.shown)) throw new Error("the board view came back with other layers hidden");
-          return `the stack drew ${height} mm tall at explode 0, and a click on ${inner.layer} picked ${inner.net}, which the schematic lit`;
+          return `the stack drew ${height} mm tall at explode 0, and a click on ${inner.layer} picked ${inner.net}, which the schematic lit; DIAG when the stack opened, probes on ${probesAtOpen}; hidden at the click ${await board.getAttribute("data-hidden-layers") ?? "(main sets none)"}`;
         });
 
         // Part bodies in the stack view (agni issue 1352). Each placed part stands on its side's face,
