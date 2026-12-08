@@ -565,6 +565,13 @@ changes, the circuit, the hardware primer, prerequisite knowledge, then the revi
   lands and drills too, so show the Through row beside it, or a missing drill reads as a fill bug.
   When the Playwright MCP browser is busy in another session, `web/node_modules/playwright-core`
   launches a headless Chromium of its own.
+- **A viewer change that a mission exercise walks takes its before/after from the exercise.** Each
+  step of `make exercise-viewer-review` writes a screenshot to `EXERCISE_OUT`, and the report names
+  each step's result. Run it on the PR branch, and on the base commit in a detached worktree
+  (`git worktree add --detach ../main-<N>-base <sha>`), with a different `EXERCISE_OUT` each. Then
+  crop the two frames of the step with `sips -c <h> <w> --cropOffset <y> <x>`. A step still waiting
+  on its ticket screenshots on the base commit too, so the "before" shows what the ticket reported
+  (PRs 2210 and 2215).
 - **A rendering before/after carries a third frame, from the format's own tool, whenever one
   exists.** That means `kicad-cli sch export svg` or `pcb export svg` for KiCad, xschem and Lepton
   for their schematics through `make natrender`, and gerbv for Gerbers. Render the same fixture
