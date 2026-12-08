@@ -82,8 +82,8 @@ migration test, a server-scope GitHub user connection, and a fakegithub browser 
 reads. PR 2216 closed #2205 and #2206, so a `.kicad_pcb` uploads alone or with its `.kicad_pro`, and
 `UpdateArtifactRequest.expect_type` refuses files of another type. PR 2220 closed #2218: a design
 holds one netlist, one schematic and one board, and its page shows a slot for each that adds or
-replaces in place. PR 2223 closed #2219: the viewer's Sheets drawer shows the same slots for a stored design, and a pick reopens the viewer on the new version. Redrawing in place waits on #2162 item 5. #2217 (P3, waiting) is
-`agni designs put --type`. PR 2222 closed #2212: one artifact's upload is held to the import caps
+replaces in place. PR 2223 closed #2219: the viewer's Sheets drawer shows the same slots for a stored design, and a pick reopens the viewer on the new version. Redrawing in place waits on #2162 item 5. PR 2233 closed #2217:
+`agni designs put --type` sends `expect_type`. PR 2222 closed #2212: one artifact's upload is held to the import caps
 and keeps the files a reader opens, plus any file in a format agni reads, so the store still refuses
 a stray board. New from folder names what it left out before it opens the design.
 
