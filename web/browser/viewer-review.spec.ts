@@ -282,7 +282,11 @@ describe("the viewer improvements exercise", () => {
         const centre = /centre[^0-9]*(\d+(\.\d+)?)\s*mm/i.exec(text);
         const gap = /(gap|edge)[^0-9]*(\d+(\.\d+)?)\s*mm/i.exec(text);
         if (!centre || !gap) throw new Error("Properties gives no centre and edge distance for R119 and R120");
-        return `R119 to R120: ${centre[1]} mm centre to centre, ${gap[2]} mm edge to edge`;
+        // #2213: the board view beside follows the area of both parts rather than calling it absent.
+        await page.waitForFunction((pane) => document.querySelector(pane)?.getAttribute("data-followed") === "Area (2)", PANE, { timeout: 30_000 });
+        const absent = await page.locator(PANE).first().getAttribute("data-absent");
+        if (absent !== "false") throw new Error(`the board view says Area (2) is not on the board (data-absent ${absent})`);
+        return `R119 to R120: ${centre[1]} mm centre to centre, ${gap[2]} mm edge to edge, and the board view follows both`;
       });
 
       // #2178: Single layer steps through the layers with the arrow keys.

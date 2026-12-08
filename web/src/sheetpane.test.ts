@@ -2,7 +2,7 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { NetNamesSetting, netNamesKey } from "./netlabeloverlay.js";
-import { SheetPane, parseTurn, heavyDrawing, HEAVY_DRAWING_BYTES, FOLLOW_SIDE_KEY, PARK_AFTER_MS, SVG_ASK_PRIMITIVES, type Located, type SheetPaneDeps } from "./sheetpane.js";
+import { SheetPane, locatedOf, parseTurn, heavyDrawing, HEAVY_DRAWING_BYTES, FOLLOW_SIDE_KEY, PARK_AFTER_MS, SVG_ASK_PRIMITIVES, type Located, type SheetPaneDeps } from "./sheetpane.js";
 import type { Selection } from "./selection.js";
 import type { HighlightSpec } from "./highlights.js";
 import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
@@ -1207,5 +1207,22 @@ describe("a board view's stack view", () => {
       ["dielectric 1", " (drawn at 0.1 mm)"],
       ["B.Cu", null],
     ]);
+  });
+});
+
+// agni issue 2213: an area's answer names a subject per part, and the view reads every sheet that
+// draws one, so a board view does not call a two-part area absent.
+describe("locatedOf", () => {
+  const follow = create(BoardFollowSchema, { side: "back", layers: ["B.Cu", "B.SilkS"] });
+  const resp = { subjects: [{ sheetIds: ["s1", "board"] }, { sheetIds: ["s2", "board"] }], boardFollow: follow };
+
+  it("joins every subject's sheets, and follows the board when it was asked", () => {
+    expect(locatedOf(resp, true)).toEqual({ sheets: ["s1", "board", "s2"], follow });
+    expect(locatedOf(resp, false)).toEqual({ sheets: ["s1", "board", "s2"] });
+  });
+
+  it("gives no follow when the board draws none of them", () => {
+    expect(locatedOf({ subjects: [{ sheetIds: ["s1"] }], boardFollow: follow }, true)).toEqual({ sheets: ["s1"] });
+    expect(locatedOf({ subjects: [] }, true)).toEqual({ sheets: [] });
   });
 });

@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { GetSummaryResponseSchema, type GetSummaryResponse } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { INVENTORY_PATHS, SERVED_QUERIES, type PropertiesState } from "./properties.js";
-import { PropertiesPresenter, areaSubjects } from "./propertiespresenter.js";
+import { PropertiesPresenter, areaSubjects, followSubjects } from "./propertiespresenter.js";
 import type { VerdictItem } from "./findings.js";
 import type { SubjectRef } from "./router.js";
 import type { Feature, FeatureSet } from "./measurefeatures.js";
@@ -229,6 +229,24 @@ describe("sharing the inventory (agni issue 1133)", () => {
     await vi.waitFor(() => expect(heard).toEqual([null, ["U1"]]));
     p.setSheets({ mount: "m", path: "other", sheets, activeId: "s1" });
     await vi.waitFor(() => expect(heard).toEqual([null, ["U1"], null, ["U1"]]));
+  });
+});
+
+// agni issue 2213: a board view follows an area by its parts and loose pins, and by its nets only when
+// it holds nothing else.
+describe("followSubjects", () => {
+  it("names an area's parts and loose pins, and leaves its nets out", () => {
+    expect(followSubjects({ kind: "area", refs: ["R119", "R120"], pins: ["J1.3"], nets: ["GND", "VBUS"] })).toEqual([
+      { kind: "component", ref: "R119", pin: "" },
+      { kind: "component", ref: "R120", pin: "" },
+      { kind: "pin", ref: "J1", pin: "3" },
+    ]);
+  });
+
+  it("names an area's nets when it holds no part or pin, and one entity as itself", () => {
+    expect(followSubjects({ kind: "area", wires: ["GND"], nets: ["GND"] })).toEqual([{ kind: "net", ref: "GND", pin: "" }]);
+    expect(followSubjects({ kind: "component", ref: "U1" })).toEqual([{ kind: "component", ref: "U1", pin: "" }]);
+    expect(followSubjects({ kind: "bus", busId: "D" })).toEqual([]);
   });
 });
 
