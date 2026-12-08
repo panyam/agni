@@ -307,7 +307,7 @@ reaches GitHub.
 Only the import itself needs GitHub. The server reads the repo through the importer's own GitHub
 connection. Someone with none gets a link to `/connect/github`, which runs the GitHub App's web flow
 and keeps their GitHub token as their connection. Their sign-in doesn't change. The page's
-**Import from GitHub** form opens that link in a window of its own and imports again once GitHub is
+**New** dialog's **Import from GitHub** form opens that link in a window of its own and imports again once GitHub is
 connected. From a terminal:
 
 ```bash

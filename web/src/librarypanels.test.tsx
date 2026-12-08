@@ -129,6 +129,42 @@ describe("the library list", () => {
     expect(el.querySelector('[data-design="designs/draft"] a.lb-open')).toBeNull();
   });
 
+  // agni issue 2186: the list leads, and a New button opens the forms in a dialog.
+  it("shows no form until New opens a dialog that picks where the files come from", async () => {
+    fake.designs = [];
+    const el = mount((e) => libraryIsland(e, null));
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="library-status"]')?.textContent).toBe("No designs yet. Press New to add one."));
+    const q = (sel: string) => el.querySelector(sel) as HTMLElement | null;
+    expect(q('[data-testid="new-design"]')).toBeNull();
+    expect(q('[data-testid="import-design"]')).toBeNull();
+    expect(q('[data-testid="new-dialog"]')).toBeNull();
+
+    q('[data-testid="new-btn"]')!.click();
+    expect(q('[data-testid="new-dialog"]')?.getAttribute("role")).toBe("dialog");
+    expect([...el.querySelectorAll<HTMLElement>("[data-source]")].map((b) => b.dataset.source)).toEqual(["upload", "link", "github"]);
+
+    q('[data-source="upload"]')!.click();
+    expect(q('[data-testid="new-design"] h2')?.textContent).toBe("Upload files");
+    expect(q('[data-testid="new-design"] button.lb-submit')?.textContent).toBe("Create and upload");
+    q('[data-action="back"]')!.click();
+    q('[data-source="github"]')!.click();
+    expect(q('[data-testid="import-design"]')).not.toBeNull();
+    expect(q('[data-testid="new-design"]')).toBeNull();
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(q('[data-testid="new-dialog"]'), "Escape closes it").toBeNull();
+
+    q('[data-testid="new-btn"]')!.click();
+    q('[data-testid="new-dialog"]')!.click();
+    expect(q('[data-testid="new-dialog"]'), "a click inside leaves it open").not.toBeNull();
+    q('[data-testid="new-backdrop"]')!.click();
+    expect(q('[data-testid="new-dialog"]'), "a click on the backdrop closes it").toBeNull();
+
+    q('[data-testid="new-btn"]')!.click();
+    q('[data-action="cancel"]')!.click();
+    expect(q('[data-testid="new-dialog"]'), "Cancel closes it").toBeNull();
+  });
+
   it("says when the server keeps no designs", () => {
     const err = new ConnectError("this server keeps no designs; start it with --store", Code.FailedPrecondition);
     expect(explain(err)).toMatch(/Start it with --store and --uploads/);
@@ -266,11 +302,10 @@ describe("linking a design to a mount (agni issue 1727)", () => {
     };
     const el = mount((e) => libraryIsland(e, null));
     const form = () => el.querySelector('[data-testid="new-design"]') as HTMLElement;
+    (el.querySelector('[data-testid="new-btn"]') as HTMLButtonElement).click();
+    (el.querySelector('[data-source="link"]') as HTMLButtonElement).click();
     await vi.waitFor(() => expect(form()).not.toBeNull());
     set(form().querySelector('input[name="id"]'), "bb");
-    const link = form().querySelector('input[name="from"][value="link"]') as HTMLInputElement;
-    link.checked = true;
-    link.dispatchEvent(new Event("change", { bubbles: true }));
     await vi.waitFor(() => expect(form().querySelectorAll('select[name="mount"] option').length).toBe(2));
     // The uploads mount holds uploads, not sources, so it isn't offered.
     expect([...form().querySelectorAll('select[name="mount"] option')].map((o) => o.textContent)).toEqual(["choose a mount", "board (acme/board)"]);

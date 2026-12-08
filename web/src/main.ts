@@ -461,17 +461,18 @@ class AppRoot extends BaseComponent {
       : null;
     // The agreement control says how well the schematic and the board agree (agni issue 1590). The
     // engine compares them on the jobs lane, which check runs share, so it asks only when the reader
-    // opens the panel or a board view draws beside the schematic, and once per design.
-    // agreementFor names the design the answer is about.
+    // presses the chip or Compare, or a board view draws beside the schematic. A board view asks once
+    // per design, and a press asks again (agni issue 2188). agreementFor names the design the answer
+    // is about.
     let agreementState: AgreementBarState = { agreement: null, busy: false, open: false };
     let agreementFor = "";
     const showAgreement = (patch: Partial<AgreementBarState>): void => {
       agreementState = { ...agreementState, ...patch };
       agreementBar?.view.setState(agreementState);
     };
-    const refreshAgreement = async (): Promise<void> => {
+    const refreshAgreement = async (again = false): Promise<void> => {
       const design = stepsDesign;
-      if (agreementState.busy || (agreementState.agreement && agreementFor === design)) return;
+      if (agreementState.busy || (!again && agreementState.agreement && agreementFor === design)) return;
       showAgreement({ busy: true });
       try {
         const resp = await diffClient().diffDesigns({ viewsSnapshot: await presenter.drawing().snapshot });
@@ -491,15 +492,16 @@ class AppRoot extends BaseComponent {
       propertiesPresenter.selectEntity(e.sel);
       if (onCanvas) void followOnCanvas(e.sel);
     };
-    // The chip opens the Agreement dock panel beside the canvas, and closes it there (agni issue
-    // 2003). A page with no dock shows nothing more than the chip.
+    // The chip opens the Agreement dock panel beside the canvas (agni issue 2003) and compares. It
+    // never closes the panel, which the panel's tab does (agni issue 2188). A page with no dock shows
+    // nothing more than the chip.
     const agreementEl = document.getElementById("agreement");
     const agreementBar = agreementEl
       ? agreementIslands(agreementEl, document.getElementById("agreement-panel"), {
-          onToggle: () => {
-            const open = viewerDock ? viewerDock.toggleAgreement() : !agreementState.open;
-            showAgreement({ open });
-            if (open) void refreshAgreement();
+          onCompare: () => {
+            viewerDock?.openAgreement();
+            showAgreement({ open: true });
+            void refreshAgreement(true);
           },
           onPick: (e) => void pickAgreement(e),
         })
@@ -1301,8 +1303,8 @@ class AppRoot extends BaseComponent {
               // the button says so rather than offering a comparison that cannot run (agni issue 1989).
               const noBoard = st.sheets.length > 0 && !st.sheets.some((sh) => sh.id === "board");
               if (noBoard !== !!agreementState.noBoard) showAgreement({ noBoard });
-              // The Agreement panel can stay open across designs, so it compares the next one too.
-              if (newDesign && agreementState.open && !noBoard) void refreshAgreement();
+              // An Agreement panel left open across designs offers Compare for the next one, and
+              // compares nothing on its own (agni issue 2188).
               showSteps();
             },
           },

@@ -323,8 +323,9 @@ design can sit in several projects. `agni projects create` and `agni projects ad
 designs in it.
 
 The viewer's designs page, `/designs/`, does the same from a browser (agni issue 1719). It lists
-every design the server holds, by series with each series' latest marked, and a form there makes a
-design from a dropped folder. A design's page, `/designs/<id>`, lists its artifacts and replaces or
+every design the server holds, by series with each series' latest marked. Its **New** button opens a
+dialog that makes a design from a dropped folder, a link into a mount, or a GitHub import (agni issue
+2186). A design's page, `/designs/<id>`, lists its artifacts and replaces or
 deletes one. The folder browser
 is at `/mounts/`, and an older `/designs/<mount>/<path>/view` link redirects there.
 
@@ -581,8 +582,8 @@ they are unlinked or deleted. The calls are `DesignService.LinkArtifact`, `Unlin
 it to 1.1.3, syncs, and reads it all back after a restart. A private repo links and syncs the same
 way, through the connection its mount names.
 
-The designs page does the same from a browser (agni issue 1727). The new-design form offers "Upload
-files" or "Link from a mount". Linking picks a mount, or adds one over a GitHub repo in place. Then
+The designs page does the same from a browser (agni issue 1727). Its **New** dialog offers "Upload
+files", "Link from a mount" and "Import from GitHub". Linking picks a mount, or adds one over a GitHub repo in place. Then
 it walks the mount's folders to a file, takes a ref, and names the artifact by the file's kind, such
 as `schematic`. The design's page links more artifacts the same way. Each linked artifact has three
 controls on its row. Sync shows when the artifact follows a branch. Move reads the same path at

@@ -89,6 +89,41 @@ describe("the drawer buttons", () => {
     });
   }, 90_000);
 
+  // agni issue 2189: each chip opens a drawer of its own, and a panel moves between drawers, into a
+  // new one, and back to the grid from its tab's ⋯ menu. A reload keeps the chips.
+  it("gives each drawer its own chip and tabs, as panels move between them", async () => {
+    await withPage(browser, async (page) => {
+      await open(page);
+      const rightChips = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>("#dock-rail-right .dock-drawer-btn")].map((b) => b.textContent));
+      const openTabs = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".dock-drawer-tab")].filter((t) => t.getBoundingClientRect().width > 0 && t.closest<HTMLElement>(".dock-drawer")?.getBoundingClientRect().right! > 0 && t.closest<HTMLElement>(".dock-drawer")!.getBoundingClientRect().left < innerWidth).map((t) => t.dataset.panel));
+      const move = async (id: string, to: string) => {
+        await page.locator(`.dock-drawer-tab[data-panel="${id}"] .dock-drawer-tab-menu`).click();
+        await page.locator(".dock-menu-item", { hasText: to }).click();
+      };
+      expect(await rightChips()).toEqual(["Checks", "Review"]);
+
+      await page.locator('.dock-drawer-btn[data-panel="checks"]').click();
+      await expect.poll(openTabs).toEqual(["checks", "rules", "lexicon", "coverage"]);
+      await move("rules", "Move to Review (right)");
+      await expect.poll(openTabs, { message: "Rules opens beside Review, in Review's drawer" }).toEqual(["review", "rules"]);
+      expect(await rightChips()).toEqual(["Checks", "Review"]);
+
+      await page.locator('.dock-drawer-btn[data-panel="checks"]').click();
+      await expect.poll(openTabs, { message: "Checks' drawer lost Rules" }).toEqual(["checks", "lexicon", "coverage"]);
+      await move("lexicon", "New drawer on the right");
+      await expect.poll(rightChips, { message: "a new drawer adds a chip" }).toEqual(["Checks", "Review", "Lexicon"]);
+
+      await page.reload({ waitUntil: "networkidle" });
+      await page.locator(".dock-drawer-btn").first().waitFor({ timeout: 30_000 });
+      expect(await rightChips(), "a reload keeps the chips").toEqual(["Checks", "Review", "Lexicon"]);
+
+      await page.locator('.dock-drawer-btn[data-panel="lexicon"]').click();
+      await expect.poll(openTabs).toEqual(["lexicon"]);
+      await move("lexicon", "Dock");
+      await expect.poll(rightChips, { message: "an emptied drawer takes its chip with it" }).toEqual(["Checks", "Review"]);
+    });
+  }, 120_000);
+
   it("closes the Sheets drawer once a sheet is picked, on that sheet", async () => {
     await withPage(browser, async (page) => {
       await open(page);

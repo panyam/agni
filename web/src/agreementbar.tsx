@@ -22,7 +22,9 @@ export interface AgreementBarView {
   setState(s: AgreementBarState): void;
 }
 
-type Handlers = { onToggle: () => void; onPick: (e: AgreementEntry) => void };
+// onCompare runs the comparison for the open design, and opens the panel. The chip and the panel's
+// Compare or Refresh button both call it (agni issue 2188).
+type Handlers = { onCompare: () => void; onPick: (e: AgreementEntry) => void };
 
 // label is the button's text. It names the comparison until the engine has answered, then reads
 // its short count, or "not compared".
@@ -33,8 +35,9 @@ function label(s: AgreementBarState): string {
 
 // The chip names its action in data-action, which the cross-probe walk clicks by. It opens the
 // Agreement dock panel rather than a popover, since a popover sat over the sheet its lists are about
-// and could not be moved or closed (agni issue 2003).
-function AgreementBar(props: { state: () => AgreementBarState; onToggle: () => void }) {
+// and could not be moved or closed (agni issue 2003). A click compares and never closes the panel,
+// so a first click on an open, empty panel fills it (agni issue 2188).
+function AgreementBar(props: { state: () => AgreementBarState; onCompare: () => void }) {
   const s = () => props.state();
   return (
     <div class="agreement-bar">
@@ -47,7 +50,7 @@ function AgreementBar(props: { state: () => AgreementBarState; onToggle: () => v
         aria-controls="agreement-panel"
         disabled={!!s().noBoard}
         title={s().noBoard ? NO_BOARD_TITLE : "how well the schematic and the board agree: parts by ref-des, nets by name or by identical pins"}
-        onClick={() => props.onToggle()}
+        onClick={() => props.onCompare()}
       >
         {label(s())}
       </button>
@@ -56,15 +59,22 @@ function AgreementBar(props: { state: () => AgreementBarState; onToggle: () => v
 }
 
 // AgreementPanel lists what did not match. The walk reads data-agreement, and an entry's click
-// selects it in the view that draws it.
-function AgreementPanel(props: { state: () => AgreementBarState; onPick: (e: AgreementEntry) => void }) {
+// selects it in the view that draws it. The page compares nothing until someone asks, since the
+// comparison shares the jobs lane with check runs. So an empty panel offers Compare, and a filled one
+// offers Refresh (agni issue 2188).
+function AgreementPanel(props: { state: () => AgreementBarState; onCompare: () => void; onPick: (e: AgreementEntry) => void }) {
   const s = () => props.state();
   return (
     <div class="agreement-panel" data-agreement>
       <Show when={!s().noBoard} fallback={<p class="agreement-line">This design has no board to compare the schematic with.</p>}>
+        <p class="agreement-actions">
+          <button type="button" class="mode-btn agreement-compare" data-action="agreement-compare" disabled={s().busy} onClick={() => props.onCompare()}>
+            {s().agreement ? "Refresh" : "Compare"}
+          </button>
+        </p>
         <Show
           when={s().agreement}
-          fallback={<p class="agreement-line">{s().busy ? "Comparing the schematic with the board…" : "Open it from the schematic ↔ board chip on the canvas to compare."}</p>}
+          fallback={<p class="agreement-line">{s().busy ? "Comparing the schematic with the board…" : "Compare the schematic with the board to list what differs."}</p>}
         >
           {(a) => (
             <>
@@ -108,7 +118,7 @@ export function agreementIslands(
   handlers: Handlers,
 ): { islands: SolidIsland[]; view: AgreementBarView } {
   const [state, setState] = signalView<AgreementBarState>({ agreement: null, busy: false, open: false });
-  const islands = [new SolidIsland("agreement", chipEl, () => <AgreementBar state={state} onToggle={handlers.onToggle} />, null)];
-  if (panelEl) islands.push(new SolidIsland("agreement-panel", panelEl, () => <AgreementPanel state={state} onPick={handlers.onPick} />, null));
+  const islands = [new SolidIsland("agreement", chipEl, () => <AgreementBar state={state} onCompare={handlers.onCompare} />, null)];
+  if (panelEl) islands.push(new SolidIsland("agreement-panel", panelEl, () => <AgreementPanel state={state} onCompare={handlers.onCompare} onPick={handlers.onPick} />, null));
   return { islands, view: { setState } };
 }

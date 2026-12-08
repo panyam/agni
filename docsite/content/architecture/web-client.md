@@ -27,10 +27,16 @@ after the one it tabs with.
 ## Drawers
 
 The dock is goapplib's `tsappkit-dock` over dockview 7 (agni issue 1549). Sheets starts in a left
-drawer, and Checks, Review, Rules, Lexicon and Coverage start as tabs in a right drawer (agni issue
-1542). A drawer slides over the grid with a scrim behind it, and a click on the scrim or Escape
-closes it. The header's Sheets, Checks and Review buttons open and close their drawers, and
-⌘/Ctrl+G shows or hides Sheets. A reader can dock any drawer panel into the grid from its tab's menu.
+drawer (agni issue 1542). On the right, Checks, Rules, Lexicon and Coverage start as tabs in one
+drawer, and Review starts in a drawer of its own (agni issue 2189). A drawer slides over the grid with
+a scrim behind it, and a click on the scrim or Escape closes it. Only one drawer on an edge is open at
+a time. ⌘/Ctrl+G shows or hides Sheets.
+
+- **Each drawer has a chip on its edge's rail.** `createViewerDock` builds the chips from
+  `dock.drawers()`, and rebuilds them on `drawersChanged` and after every move. A chip carries its
+  drawer's id in `data-drawer`, and its first panel in `data-panel`, which also names it. A tab's ⋯
+  menu moves its panel into another drawer, into a new drawer on an edge, or into the grid. A tab
+  dragged onto a chip moves into that chip's drawer. An emptied drawer takes its chip with it.
 
 - **Bring a panel forward with `ViewerDock.reveal`, not `dock.show`.** dockview shows a panel brought
   forward in its group on its next animation frame, and a hidden field takes no focus. `reveal` shows

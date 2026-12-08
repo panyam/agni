@@ -58,6 +58,8 @@ async function shot(page: Page, name: string): Promise<void> {
 // upload makes a design through the list page's form from a folder.
 async function upload(page: Page, id: string, folder: string): Promise<void> {
   await page.goto(`${server.base}/designs/`);
+  await page.getByTestId("new-btn").click();
+  await page.locator('[data-source="upload"]').click();
   const form = page.getByTestId("new-design");
   await form.locator('input[name="id"]').fill(id);
   await form.locator('input[name="series"]').fill("jetson");
@@ -98,7 +100,7 @@ describe("the designs page", () => {
       await page.goto(`${server.base}/`);
       await shot(page, "landing.png");
       await page.goto(`${server.base}/designs/`);
-      await expect.poll(() => page.getByTestId("library-status").textContent()).toBe("No designs yet.");
+      await expect.poll(() => page.getByTestId("library-status").textContent()).toBe("No designs yet. Press New to add one.");
 
       await upload(page, "bb-1.1.2", older);
       await upload(page, "bb-1.1.3", newer);

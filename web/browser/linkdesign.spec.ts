@@ -140,10 +140,11 @@ describe("linking a design from a repo", () => {
   it(`links ${repo}'s schematic at ${oldRef}, moves it to ${newRef}, and opens both revisions`, async () => {
     await withPage(browser, async (page) => {
       await page.goto(`${base}/designs/`);
+      await page.getByTestId("new-btn").click();
+      await page.locator('[data-source="link"]').click();
       const form = page.getByTestId("new-design");
       await form.locator('input[name="id"]').fill(design);
       await form.locator('input[name="series"]').fill("board");
-      await form.locator('input[name="from"][value="link"]').check();
 
       // Add the repo as a mount from inside the form. The form then chooses it.
       const add = form.getByTestId("add-mount");

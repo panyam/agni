@@ -12,8 +12,9 @@ The capacitor sits on the bottom of the board, so the board view turns over to s
 Open the design in the viewer with `agni open <design>` or from the server's file browser. The
 canvas shows a schematic sheet. Press **Sheets** on the rail down the page's left edge, and open the
 Board tile beside the canvas. The board now sits in a view of its own, and you can dock or float it
-anywhere. **Checks** and **Review** stand on the rail down the right edge, beside the drawer each
-opens.
+anywhere. **Checks** and **Review** stand on the rail down the right edge, and each opens a drawer
+of its own. A tab's ⋯ menu moves a panel into another drawer or into a new one, and a new drawer adds
+its own button to the rail.
 
 To jump to a part, a net or a pin by name, press **Find** under the canvas's bar, or press **/**.
 Type part of the name, and Enter goes to the first match. When no name holds what you typed, its
@@ -183,9 +184,10 @@ board and says how much of each they share, such as "146 of 149 parts on the boa
 button reads the short form, such as "146/149 parts · 160/167 nets", until you open another design. On a
 design with no board the button is greyed out, and its tooltip says there is no board to compare
 with (agni issue 1989). The lists open in the Agreement panel, in a rail at the right of the
-canvas, so the sheet stays in view beside them. Click the button again to put the panel away. Like
-any other panel, you can drag it to another group or a drawer, resize it, or close it from its tab
-(agni issue 2003).
+canvas, so the sheet stays in view beside them. Click the button again, or the panel's **Refresh**,
+to compare again. Opening a design compares nothing, so a panel left open shows **Compare** until
+you press it (agni issue 2188). Like any other panel, you can drag it to another group or a drawer,
+resize it, or close it from its tab (agni issue 2003).
 
 The comparison follows three rules.
 
