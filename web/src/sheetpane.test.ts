@@ -4,10 +4,10 @@ import { create } from "@bufbuild/protobuf";
 import { NetNamesSetting, netNamesKey } from "./netlabeloverlay.js";
 import { EveryLayerSetting } from "./boardlayers.js";
 import { flip } from "./orient.js";
-import { SheetPane, parseTurn, heavyDrawing, HEAVY_DRAWING_BYTES, FOLLOW_SIDE_KEY, PARK_AFTER_MS, type Located, type SheetPaneDeps } from "./sheetpane.js";
+import { SheetPane, parseTurn, heavyDrawing, HEAVY_DRAWING_BYTES, FOLLOW_SIDE_KEY, PARK_AFTER_MS, SVG_ASK_PRIMITIVES, type Located, type SheetPaneDeps } from "./sheetpane.js";
 import type { Selection } from "./selection.js";
 import type { HighlightSpec } from "./highlights.js";
-import type { BoardLayerRow, BoardStackView } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
+import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { BoardFollowSchema } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { MeasureTool } from "./measuretool.js";
 import type { Feature } from "./measurefeatures.js";
@@ -682,7 +682,7 @@ function fakeGl() {
 // A view draws in WebGL when its reader picks it (agni issue 1368), from the packed sheet, and lights
 // a selection against the keys it holds rather than fetching an overlay.
 describe("a sheet view in WebGL", () => {
-  function glPane(gl: FakeGl | null, drawnOn: string[] = ["board"]) {
+  function glPane(gl: FakeGl | null, drawnOn: string[] = ["board"], boardStats?: Record<string, PayloadStats>) {
     const asked: string[] = [];
     let overlays = 0;
     const deps: SheetPaneDeps = {
@@ -690,7 +690,7 @@ describe("a sheet view in WebGL", () => {
       render: async (id, mode) => {
         asked.push(`${id} ${mode}`);
         const packed = mode === "webgl" ? ({ sheetId: id } as never) : undefined;
-        return { svg: `<svg width="100" height="100" data-sheet="${id}"></svg>`, packed, boardLayers: id === "board" ? ROWS : [] };
+        return { svg: `<svg width="100" height="100" data-sheet="${id}"></svg>`, packed, boardLayers: id === "board" ? ROWS : [], boardStats: id === "board" ? boardStats : undefined };
       },
       overlay: async () => {
         overlays++;
@@ -712,6 +712,63 @@ describe("a sheet view in WebGL", () => {
     mount(p);
     return { p, asked, overlays: () => overlays };
   }
+
+  // agni issue 2183: the browser parses an SVG board in one task, so a large board's switch asks first.
+  describe("unchecking WebGL on a board", () => {
+    const stats = (primitives: number) => ({ "F.Cu": { primitives: BigInt(primitives - 10) }, "(other)": { primitives: 10n } }) as unknown as Record<string, PayloadStats>;
+    const settle = () => new Promise((r) => setTimeout(r, 0));
+    const uncheck = (p: SheetPane) => {
+      const box = p.element.querySelector<HTMLInputElement>(".sheetview-webgl")!;
+      box.checked = false;
+      box.dispatchEvent(new Event("change"));
+      return box;
+    };
+
+    it("asks first on a board above the limit, and keeps WebGL until the reader agrees", async () => {
+      const { gl } = fakeGl();
+      const { p, asked } = glPane(gl, ["board"], stats(SVG_ASK_PRIMITIVES + 1));
+      await p.open("board");
+      expect(p.element.dataset.boardPrimitives).toBe(String(SVG_ASK_PRIMITIVES + 1));
+      const box = uncheck(p);
+      await settle();
+      const ask = p.element.querySelector<HTMLElement>(".sheetview-confirm-svg")!;
+      expect(ask.hidden).toBe(false);
+      expect(ask.dataset.confirmSvg).toBe("");
+      expect(ask.textContent).toContain("150,001 shapes");
+      expect(box.checked).toBe(true);
+      expect(asked).toEqual(["board webgl"]);
+      ask.querySelector<HTMLButtonElement>('[data-action="confirm-svg"]')!.click();
+      await settle();
+      expect(ask.hidden).toBe(true);
+      expect(p.element.querySelector("[data-confirm-svg]")).toBeNull();
+      expect(asked).toEqual(["board webgl", "board svg"]);
+      expect(p.element.dataset.renderer).toBe("svg");
+    });
+
+    it("stays in WebGL when the reader keeps it", async () => {
+      const { gl } = fakeGl();
+      const { p, asked } = glPane(gl, ["board"], stats(SVG_ASK_PRIMITIVES + 1));
+      await p.open("board");
+      const box = uncheck(p);
+      await settle();
+      p.element.querySelector<HTMLButtonElement>('[data-action="keep-webgl"]')!.click();
+      await settle();
+      expect(p.element.querySelector("[data-confirm-svg]")).toBeNull();
+      expect(box.checked).toBe(true);
+      expect(asked).toEqual(["board webgl"]);
+      expect(p.element.dataset.renderer).toBe("webgl");
+    });
+
+    it("switches a board at the limit with no question", async () => {
+      const { gl } = fakeGl();
+      const { p, asked } = glPane(gl, ["board"], stats(SVG_ASK_PRIMITIVES));
+      await p.open("board");
+      uncheck(p);
+      await settle();
+      expect(p.element.querySelector("[data-confirm-svg]")).toBeNull();
+      expect(asked).toEqual(["board webgl", "board svg"]);
+    });
+  });
 
   it("draws the packed sheet, lights a selection itself and frames the pin", async () => {
     const { gl, calls } = fakeGl();

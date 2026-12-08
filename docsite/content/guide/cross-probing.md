@@ -23,6 +23,10 @@ shows the other side. **Layers** turns on any row. Its **Open boards with every 
 opens every board with all its layers from the next open. Adding `?layers=all` to the page's address
 does the same for that page.
 
+The board view draws in WebGL, and its **WebGL** checkbox switches it to SVG. The browser draws an SVG
+board in one go and answers no clicks until it finishes. On a board of more than 150,000 shapes, a
+board view asks before it switches to SVG and keeps WebGL until you press **Switch to SVG**.
+
 To jump to a part, a net or a pin by name, press **Find** under the canvas's bar, or press **/**.
 Type part of the name, and Enter goes to the first match. When no name holds what you typed, its
 letters in order find a name too, so `usbc4dp` finds `/USB Hub/USBC4_D+`. There a `p` or an `n`

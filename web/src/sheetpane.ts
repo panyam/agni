@@ -126,6 +126,20 @@ export const glDrawing: GlFactory = (id, canvas, textHost) => {
 // on screen before it starts. Jetson's 5.6 MB board SVG blocked the page for about 190 ms.
 export const HEAVY_DRAWING_BYTES = 1_000_000;
 
+// SVG_ASK_PRIMITIVES is the board size above which unchecking WebGL asks first (agni issue 2183). The
+// browser parses an SVG board into the page in one task, at about 2.5 ms per thousand primitives.
+// Jetson's board, 41k primitives, blocked for 0.19 s. The viewer-review exercise's pour board, 237k,
+// blocked for 0.6 s. The limit asks before a block of about 0.4 s.
+export const SVG_ASK_PRIMITIVES = 150_000;
+
+// boardPrimitives counts the primitives of every layer in a board's layer stats. The SVG answer draws
+// every layer, shown or hidden, so the count is the whole board's.
+export function boardPrimitives(stats: Record<string, PayloadStats> | undefined): number {
+  let n = 0;
+  for (const s of Object.values(stats ?? {})) n += Number(s.primitives);
+  return n;
+}
+
 // heavyDrawing says whether drawing a sheet in mode will block the page for long, by the size of the
 // SVG document or of the packed sheet's buffers.
 export function heavyDrawing(d: SheetDrawing, mode: SurfaceMode): boolean {
@@ -236,6 +250,7 @@ export class SheetPane {
   private turn: ViewTurn = { orientation: UPRIGHT };
   private readonly linkSelect: HTMLSelectElement;
   private readonly also: HTMLElement;
+  private readonly confirmSvg: HTMLElement;
   // absentNote says the board does not place the selection, on a view that keeps the board.
   private readonly absentNote: HTMLElement;
   private sel: Selection | null = null;
@@ -364,7 +379,7 @@ export class SheetPane {
     renderer.title = "draw this view with WebGL, or with SVG when off";
     this.webglBox = el("input", "sheetview-webgl") as HTMLInputElement;
     this.webglBox.type = "checkbox";
-    this.webglBox.addEventListener("change", () => void this.setRenderer(this.webglBox.checked ? "webgl" : "svg"));
+    this.webglBox.addEventListener("change", () => void this.pickRenderer(this.webglBox.checked ? "webgl" : "svg"));
     renderer.append(this.webglBox, doc.createTextNode("WebGL"));
     // The follow checkbox turns the board to each selection's side and shows its copper layers. Off,
     // the view keeps the side and layers its reader chose. The choice holds across views and reloads.
@@ -478,6 +493,11 @@ export class SheetPane {
     );
     this.also = el("div", "sheetview-also");
     this.absentNote = el("span", "sheetview-absent");
+    // The question a large board's switch to SVG asks first (agni issue 2183). It carries
+    // data-confirm-svg while it asks.
+    this.confirmSvg = el("div", "sheetview-confirm-svg");
+    this.confirmSvg.setAttribute("role", "alertdialog");
+    this.confirmSvg.hidden = true;
     // The stage holds the WebGL canvas and its text layer under the SVG host, as the page's canvas
     // panel does (#view, #text-overlay, #svg-view).
     const stage = el("div", "sheetview-stage");
@@ -495,7 +515,7 @@ export class SheetPane {
     busy.append(busyLabel);
     this.setBusy = delayedBusy(busy);
     stage.append(this.glCanvas, this.textHost, this.host, busy);
-    this.element.append(this.layerStyle, bar, this.also, stage);
+    this.element.append(this.layerStyle, bar, this.also, this.confirmSvg, stage);
     this.surface = new SheetSurface({
       svgHost: this.host,
       gl: (create) => {
@@ -673,8 +693,48 @@ export class SheetPane {
     return this.surface.svg;
   }
 
+  // pickRenderer takes the reader's WebGL checkbox. Switching a large board to SVG holds the page while
+  // the browser parses it, so above SVG_ASK_PRIMITIVES the view asks first and keeps WebGL meanwhile.
+  private async pickRenderer(mode: SurfaceMode): Promise<void> {
+    const primitives = boardPrimitives(this.layerStats);
+    if (mode === "svg" && this.sheet === BOARD_SHEET && this.surface.drawnBy === "webgl" && primitives > SVG_ASK_PRIMITIVES) {
+      this.webglBox.checked = true;
+      this.askSvg(primitives);
+      return;
+    }
+    await this.setRenderer(mode);
+  }
+
+  private askSvg(primitives: number): void {
+    const doc = this.element.ownerDocument;
+    const text = doc.createElement("span");
+    text.textContent = `This board draws ${primitives.toLocaleString("en-US")} shapes. In SVG the page stops answering while it draws them. `;
+    const yes = doc.createElement("button");
+    yes.textContent = "Switch to SVG";
+    yes.dataset.action = "confirm-svg";
+    yes.addEventListener("click", () => {
+      this.closeAsk();
+      void this.setRenderer("svg");
+    });
+    const no = doc.createElement("button");
+    no.textContent = "Keep WebGL";
+    no.dataset.action = "keep-webgl";
+    no.addEventListener("click", () => this.closeAsk());
+    this.confirmSvg.replaceChildren(text, yes, no);
+    this.confirmSvg.dataset.confirmSvg = "";
+    this.confirmSvg.hidden = false;
+    no.focus();
+  }
+
+  private closeAsk(): void {
+    this.confirmSvg.hidden = true;
+    delete this.confirmSvg.dataset.confirmSvg;
+    this.confirmSvg.replaceChildren();
+  }
+
   // setRenderer switches this view to SVG or WebGL and draws its sheet again in it.
   async setRenderer(mode: SurfaceMode): Promise<void> {
+    this.closeAsk();
     this.rendererChosen = true;
     this.surface.setMode(mode);
     this.webglBox.checked = mode === "webgl";
@@ -699,6 +759,7 @@ export class SheetPane {
   // open draws a sheet and lights the current selection on it. The view's loader shows while it does.
   // A reader can pick another sheet before the first is drawn, so only the latest draw hides it.
   async open(sheetId: string): Promise<void> {
+    if (sheetId !== this.sheet) this.closeAsk();
     const n = ++this.drawing;
     this.setBusy(true, "rendering…");
     try {
@@ -744,6 +805,8 @@ export class SheetPane {
     this.layerRows = sheetId === BOARD_SHEET ? drawing.boardLayers : [];
     this.layerStack = sheetId === BOARD_SHEET ? drawing.boardStack : undefined;
     this.layerStats = sheetId === BOARD_SHEET ? drawing.boardStats : undefined;
+    if (this.layerStats) this.element.dataset.boardPrimitives = String(boardPrimitives(this.layerStats));
+    else delete this.element.dataset.boardPrimitives;
     this.meshSets.clear();
     // Drawing a sheet again ends the stack view, since the canvas draws the new sheet flat.
     if (this.exploded) this.setExploded(false);
