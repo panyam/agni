@@ -62,6 +62,11 @@ bundle run connect-only. PR 2069 closed #2031, so a `postgres://` store signs in
 token (`?azure_auth=entra`). panyam/goapplib#267 (waiting) and #268 (P3) hold the goapplib side: a
 migration test, a server-scope GitHub user connection, and a fakegithub browser sign-in.
 
+**PR 2211 merged off-mission on 2026-12-08**, closing #2202, #2203 and #2204 on the designs page.
+`/designs/` reads `design_store`, `design_files` and `design_import` from `GetServerInfo`. New
+makes an empty design, and `ImportDesignFiles` asks only for files a design reads, in rounds.
+#2212 (P3, no mission) holds its follow-ups. #2205 and #2206 are open bugs on the same import path.
+
 **Missions #2161 (light server) and #2162 (nodes) were filed on 2026-12-07.** In #2161 a team
 server stores designs and each browser runs the engine. In #2162 a person's own `agni serve` answers
 for a design through the team server. #2162 is active, and its design doc is PR 2169 for #2168. That

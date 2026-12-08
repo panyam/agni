@@ -82,7 +82,8 @@ or a connection. Never add a free-text field to it.
 - After any proto change run `make proto`, `make proto-web`, `make proto-py`, `make proto-java` and
   `make proto-rust` (`protos/CLAUDE.md`).
 - A stray `agni serve` can answer instead of yours. `pgrep -af "agni serve"` before trusting a
-  served answer, and never `pkill` from the shell that runs the gate.
+  served answer, and never `pkill` from the shell that runs the gate. One on :8080 fails
+  `cmd/agni`'s link-check tests with "serves no mount named" (agni 2212).
 - `go test` prints FAIL for a build failure too. A red-check names the assertion it failed on.
 - Restore a red-checked file from a copy, never `git checkout <file>`, in a command of its own.
 - Never `git add -A`, and never `gofmt -w` or `goimports -w` a directory or a glob. Use
