@@ -4,6 +4,7 @@ import type { EventBus } from "@panyam/tsappkit";
 import type { OverviewState, OverviewView, SheetTile } from "./sheetoverview.js";
 import { type SheetNode, sheetForest } from "./sheettree.js";
 import { BoardLayerList, type LayerControl } from "./boardlayerlist.js";
+import { SlotsStrip, type FilesControl } from "./designslots.js";
 
 export type { LayerControl };
 
@@ -21,12 +22,50 @@ export interface BoardControl {
   onSave?: () => void;
 }
 
+// BoardStrip attaches a board the design does not declare, through ?board= (agni issue 1367).
+function BoardStrip(props: { board?: BoardControl }) {
+  return (
+    <>
+      <Show when={props.board}>
+        {(b) => (
+          <div class="sheet-board">
+            <Show
+              when={b().attached}
+              fallback={
+                <button type="button" class="mode-btn sheet-board-pick" title="attach a board this design does not declare" onClick={() => b().onPick()}>
+                  Use a board…
+                </button>
+              }
+            >
+              <span class="sheet-board-attached" title="this page attaches this board; the design does not declare it">
+                board: {b().attached}
+              </span>
+              <button type="button" class="mode-btn sheet-board-pick" onClick={() => b().onPick()}>
+                Change…
+              </button>
+              <Show when={b().onSave}>
+                <button type="button" class="mode-btn sheet-board-save" title="declare this board in the design's design.yaml" onClick={() => b().onSave?.()}>
+                  Save to design.yaml
+                </button>
+              </Show>
+              <button type="button" class="mode-btn sheet-board-clear" title="read the board the design declares, if any" onClick={() => b().onClear()}>
+                Use the design's own
+              </button>
+            </Show>
+          </div>
+        )}
+      </Show>
+    </>
+  );
+}
+
 function SheetOverviewPanel(props: {
   state: () => OverviewState;
   onSelect: (sheetId: string) => void;
   onOpenBeside?: (sheetId: string) => void;
   board?: BoardControl;
   layers?: LayerControl;
+  files?: () => FilesControl | undefined;
 }) {
   const forest = createMemo(() => sheetForest(props.state().tiles));
   const [folded, setFolded] = createSignal(new Set<string>());
@@ -124,34 +163,10 @@ function SheetOverviewPanel(props: {
 
   return (
     <Show when={props.state().tiles.length > 0} fallback={<div class="findings-empty">No design open.</div>}>
-      <Show when={props.board}>
-        {(b) => (
-          <div class="sheet-board">
-            <Show
-              when={b().attached}
-              fallback={
-                <button type="button" class="mode-btn sheet-board-pick" title="attach a board this design does not declare" onClick={() => b().onPick()}>
-                  Use a board…
-                </button>
-              }
-            >
-              <span class="sheet-board-attached" title="this page attaches this board; the design does not declare it">
-                board: {b().attached}
-              </span>
-              <button type="button" class="mode-btn sheet-board-pick" onClick={() => b().onPick()}>
-                Change…
-              </button>
-              <Show when={b().onSave}>
-                <button type="button" class="mode-btn sheet-board-save" title="declare this board in the design's design.yaml" onClick={() => b().onSave?.()}>
-                  Save to design.yaml
-                </button>
-              </Show>
-              <button type="button" class="mode-btn sheet-board-clear" title="read the board the design declares, if any" onClick={() => b().onClear()}>
-                Use the design's own
-              </button>
-            </Show>
-          </div>
-        )}
+      {/* A stored design's own netlist, schematic and board, each added or replaced here, in place of
+          attaching a board from a mount (agni issue 2219). */}
+      <Show when={props.files?.()} fallback={<BoardStrip board={props.board} />}>
+        {(f) => <SlotsStrip control={f()} />}
       </Show>
       <ul class="sheet-tiles">
         <For each={forest()}>{(n) => <Tile node={n} depth={0} />}</For>
@@ -181,13 +196,13 @@ export function defectsTitle(t: SheetTile): string {
 export function sheetOverviewPanelIsland(
   el: HTMLElement,
   eventBus: EventBus | null,
-  handlers: { onSelect: (sheetId: string) => void; onOpenBeside?: (sheetId: string) => void; board?: BoardControl; layers?: LayerControl },
+  handlers: { onSelect: (sheetId: string) => void; onOpenBeside?: (sheetId: string) => void; board?: BoardControl; layers?: LayerControl; files?: () => FilesControl | undefined },
 ): { island: SolidIsland; view: OverviewView } {
   const [state, setState] = signalView<OverviewState>({ tiles: [], activeId: "", ruleCount: 0, ranCount: 0 });
   const island = new SolidIsland(
     "sheet-overview",
     el,
-    () => <SheetOverviewPanel state={state} onSelect={handlers.onSelect} onOpenBeside={handlers.onOpenBeside} board={handlers.board} layers={handlers.layers} />,
+    () => <SheetOverviewPanel state={state} onSelect={handlers.onSelect} onOpenBeside={handlers.onOpenBeside} board={handlers.board} layers={handlers.layers} files={handlers.files} />,
     eventBus,
   );
   return { island, view: { setState } };
