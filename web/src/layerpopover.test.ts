@@ -118,6 +118,18 @@ describe("LayerPopover", () => {
     expect(p.isOpen).toBe(false);
   });
 
+  it("Enter on another row while one shows alone switches to it, and Enter on it restores the view", () => {
+    const h = host();
+    const p = open(h);
+    type(p, "In1");
+    key(p, "Enter");
+    type(p, "In2");
+    key(p, "Enter");
+    expect(shown(h)).toEqual(["In2.Cu", "Edge"]);
+    key(p, "Enter");
+    expect(shown(h)).toEqual(rows.map((r) => r.name));
+  });
+
   it("a press outside closes it", () => {
     const p = open(host());
     document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));

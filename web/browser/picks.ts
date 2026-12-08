@@ -30,6 +30,11 @@ export async function openBeside(page: Page, name: string): Promise<void> {
 export async function pressOver(page: Page, sel: string, key: string): Promise<void> {
   // The point is one sel shows on top, since a drawer or a popup can cover its middle, and the key
   // then goes to whatever is under the pointer.
+  // A reader typing in a field clicks away before a board key, since the field takes the letter.
+  await page.evaluate(() => {
+    const el = document.activeElement as HTMLElement | null;
+    if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) el.blur();
+  });
   // A board still drawing sits under its loader, so the press waits until it shows.
   await page
     .waitForFunction(

@@ -611,8 +611,10 @@ for (const name of chosen) {
           type Probe = { layer: string; net: string; x: number; y: number };
           let inner: Probe | undefined;
           for (const layer of innerLayers) {
+            // L, the layer's name and Enter show it alone (agni issue 2178).
             await openLayers(page, `${PANE} .sheetview-stage`);
-            await rowOf(layer).dblclick({ timeout: 10_000 });
+            await page.keyboard.type(layer);
+            await page.keyboard.press("Enter");
             await page.keyboard.press("Escape");
             await page
               .waitForFunction(({ p, l }) => (JSON.parse(document.querySelector(`${p} canvas.sheetview-gl`)?.getAttribute("data-stack-probes") ?? "[]") as Probe[]).some((q) => q.layer === l), { p: PANE, l: layer }, { timeout: 5_000 })
