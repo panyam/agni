@@ -20,6 +20,7 @@ import { QueryService } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
 import { ReviewService } from "@panyam/agni-client/gen/agni/v1/webapi/review_pb";
 import { TableService } from "@panyam/agni-client/gen/agni/v1/webapi/tables_pb";
 import { SnapshotService } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
+import { ServerService } from "@panyam/agni-client/gen/agni/v1/webapi/server_pb";
 import { SnapshotRegistry, recoveringInterceptor } from "./snapshots.js";
 import { pageBoard, pageDesign, pageFlattens } from "./router.js";
 import { routingInterceptor } from "./routing.js";
@@ -183,6 +184,12 @@ export function packClient(baseUrl?: string): Client<typeof PackService> {
 // agni issue 1719). It skips snapshot recovery, since an upload names no snapshot.
 export function uploadsClient(baseUrl = "/"): Client<typeof SnapshotService> {
   return createClient(SnapshotService, newTransport(baseUrl, false));
+}
+
+// serverClient returns a typed client for ServerService, which says what the host is and the
+// optional features it has on (agni issues 1629, 2202).
+export function serverClient(baseUrl?: string): Client<typeof ServerService> {
+  return createClient(ServerService, newTransport(baseUrl, false));
 }
 
 // queryClient returns a typed client for QueryService (ad-hoc datalog queries over a design's

@@ -324,10 +324,25 @@ designs in it.
 
 The viewer's designs page, `/designs/`, does the same from a browser (agni issue 1719). It lists
 every design the server holds, by series with each series' latest marked. Its **New** button opens a
-dialog that makes a design from a dropped folder, a link into a mount, or a GitHub import (agni issue
-2186). A design's page, `/designs/<id>`, lists its artifacts and replaces or
-deletes one. The folder browser
-is at `/mounts/`, and an older `/designs/<mount>/<path>/view` link redirects there.
+dialog with three choices (agni issues 2186, 2203). "Empty design" asks for an id, a title and a
+series, and makes a design with no artifacts. "New from folder" makes a design from a dropped
+folder, and "Import from GitHub" copies one commit of a repo. A design's page, `/designs/<id>`, lists
+its artifacts and replaces or deletes one. Its **Add artifact** block adds one more, uploaded or
+linked from a mount, and each artifact records where it came from. The folder browser is at
+`/mounts/`, and an older `/designs/<mount>/<path>/view` link redirects there.
+
+The page asks the server what it keeps as it loads (agni issue 2202). `GetServerInfo` names
+`design_store` when the server has `--store`, `design_files` when it also has `--uploads`, and
+`design_import` when it imports from GitHub. A server with no store says so in place of "No designs
+yet", and turns New off. A store with no uploads makes empty designs, and turns off the choices that
+send files.
+
+A folder upload sends only the files a design reads or keeps (agni issue 2204). The page shows the
+pick's file count and size first. The server answers the manifest with the hashes it needs and the
+paths no reader opens, such as a README or a `node_modules` folder, and never asks for those. A KiCad
+root sheet goes up before the child sheets it names, so an upload can take a few rounds. `agni
+designs push` sends the same way. A folder of more than 500 files or 1 GB is refused before anything
+goes up. `--import-max-files` and `--import-max-bytes` raise either cap, and 0 lifts it.
 
 `DesignService` and `ProjectService` create, change and delete them over the wire. A client sends an
 artifact as a manifest of paths and hashes, and sends any contents the server asks for with
@@ -582,10 +597,10 @@ they are unlinked or deleted. The calls are `DesignService.LinkArtifact`, `Unlin
 it to 1.1.3, syncs, and reads it all back after a restart. A private repo links and syncs the same
 way, through the connection its mount names.
 
-The designs page does the same from a browser (agni issue 1727). Its **New** dialog offers "Upload
-files", "Link from a mount" and "Import from GitHub". Linking picks a mount, or adds one over a GitHub repo in place. Then
-it walks the mount's folders to a file, takes a ref, and names the artifact by the file's kind, such
-as `schematic`. The design's page links more artifacts the same way. Each linked artifact has three
+The designs page does the same from a browser (agni issue 1727). A design's page links an artifact
+from its **Add artifact** block, on an empty design or one with artifacts (agni issue 2203). Linking
+picks a mount, or adds one over a GitHub repo in place. Then it walks the mount's folders to a file,
+takes a ref, and names the artifact by the file's kind, such as `schematic`. Each linked artifact has three
 controls on its row. Sync shows when the artifact follows a branch. Move reads the same path at
 another ref, and Unlink keeps the files. The page also lists the design's revisions, and each opens
 in the viewer as `/designs/<id>@<ref>/view`. `make exercise-linked-sources` ends by doing this in a

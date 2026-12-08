@@ -46,6 +46,10 @@ type DesignService struct {
 	connectURL string
 	// routing numbers each design for Design.routing_key, and is set by WithRouting (agni issue 1827).
 	routing *DesignKeys
+	// importMaxFiles and importMaxBytes cap one ImportDesignFiles, and zero lifts a cap.
+	// WithImportLimits sets them (agni issue 2204).
+	importMaxFiles int
+	importMaxBytes int64
 }
 
 // NewDesignService returns a DesignService over catalog, reading uploaded file contents from blobs.
@@ -58,7 +62,7 @@ func NewDesignService(catalog *DesignCatalog, blobs BlobSource) *DesignService {
 	if blobs == nil {
 		blobs = func(context.Context, string) ([]byte, bool) { return nil, false }
 	}
-	s := &DesignService{catalog: catalog, blobs: blobs}
+	s := &DesignService{catalog: catalog, blobs: blobs, importMaxFiles: DefaultImportMaxFiles, importMaxBytes: DefaultImportMaxBytes}
 	catalog.revise = s.revisionOf
 	return s
 }
@@ -316,21 +320,36 @@ func (s *DesignService) ImportDesignFiles(ctx context.Context, req *webapi.Impor
 	if len(req.GetFiles()) == 0 {
 		return nil, fmt.Errorf("%w: the import holds no files", ErrInvalidArgument)
 	}
+	if err := s.checkImportSize(req.GetFiles()); err != nil {
+		return nil, err
+	}
 	byPath := map[string]*webapi.SnapshotFile{}
-	var paths, missing []string
+	var paths []string
 	for _, f := range req.GetFiles() {
 		if _, dup := byPath[f.GetPath()]; dup {
 			return nil, fmt.Errorf("%w: %q is listed twice", ErrInvalidArgument, f.GetPath())
 		}
 		byPath[f.GetPath()] = f
 		paths = append(paths, f.GetPath())
-		if _, ok := s.blobs(ctx, f.GetSha256()); !ok {
-			missing = append(missing, f.GetSha256())
+	}
+	// The server asks only for the files the design reads or keeps, so a README or a node_modules
+	// never goes up (agni issue 2204). It splits them by the contents it holds, so a client asks again
+	// after each upload until nothing it needs is missing.
+	needed, unread := importNeeds(paths, func(p string) ([]byte, error) {
+		if b, ok := s.blobs(ctx, byPath[p].GetSha256()); ok {
+			return b, nil
+		}
+		return nil, errNotHeld
+	})
+	var missing []string
+	for _, p := range paths {
+		if _, ok := s.blobs(ctx, byPath[p].GetSha256()); needed[p] && !ok {
+			missing = append(missing, byPath[p].GetSha256())
 		}
 	}
 	if len(missing) > 0 {
 		slices.Sort(missing)
-		return nil, &BlobsMissingError{Hashes: slices.Compact(missing)}
+		return nil, &BlobsMissingError{Hashes: slices.Compact(missing), Unread: unread}
 	}
 	plan, err := PlanArtifacts(paths, func(p string) ([]byte, error) {
 		f, ok := byPath[p]

@@ -15,14 +15,46 @@ import { ArtifactSourceSchema, ArtifactType, type Artifact, type ArtifactSource,
 import type { Pack } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
 import type { Project } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { uriMount } from "@agni/web-shared/uri.js";
-import { designClient, packClient, projectClient, uploadsClient } from "./api.js";
+import { designClient, packClient, projectClient, serverClient, uploadsClient } from "./api.js";
 import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, lastSegment, packUrl, projectUrl, reportState, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
-import { designId, groupBySeries, importFolder, libraryUrl, replaceArtifact, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
-import { LinkArtifact, LinkFields, linkInto, type LinkClient, type LinkTarget } from "./linkform.js";
+import { designId, groupBySeries, importFolder, libraryUrl, pickWords, replaceArtifact, summarize, unreadWords, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
+import { LinkArtifact } from "./linkform.js";
 
 // noStore words the answer of a server started without --store or --uploads.
-const noStore = "This server keeps no designs of its own. Start it with --store and --uploads to create and upload designs here.";
+export const noStore = "This server keeps no designs of its own. Start it with --store and --uploads to create and upload designs here.";
+
+// noFiles words a server with --store and no --uploads, which makes designs but keeps no files for
+// them (agni issue 2202).
+export const noFiles = "This server keeps no files for its designs. Start it with --uploads to upload or link them.";
+
+// noImport words a server that copies no GitHub repos into designs.
+export const noImport = "This server imports no designs from GitHub. Start it with --store, --uploads and --connections-key.";
+
+// DesignFeatures are the design features a server has on, from GetServerInfo (agni issue 2202).
+export interface DesignFeatures {
+  store: boolean;
+  files: boolean;
+  import: boolean;
+}
+
+let featuresAsked: Promise<DesignFeatures> | null = null;
+
+// designFeatures asks the server once which design features it has on. A page served by an agni
+// server reads its own server, so the answer and the page come from one release. A server that does
+// not answer is read as having them all, and its refusals still explain themselves.
+export function designFeatures(): Promise<DesignFeatures> {
+  featuresAsked ??= serverClient()
+    .getServerInfo({})
+    .then((info) => ({ store: info.features.includes("design_store"), files: info.features.includes("design_files"), import: info.features.includes("design_import") }))
+    .catch(() => ({ store: true, files: true, import: true }));
+  return featuresAsked;
+}
+
+// forgetFeatures drops the asked answer, so a test can serve another.
+export function forgetFeatures(): void {
+  featuresAsked = null;
+}
 
 // explain turns a failed call into a sentence for the status line.
 export function explain(err: unknown): string {
@@ -221,7 +253,7 @@ export async function createAndUpload(c: LibraryClient, uploads: UploadsClient, 
   const made = await c.createDesign({ designId: d.id, design: { title: d.title, series: d.series } });
   try {
     status("Sending files…");
-    await importFolder(c, uploads, made.name, files);
+    await importFolder(c, uploads, made.name, files, status);
   } catch (err) {
     await c.deleteDesign({ name: made.name }).catch(() => undefined);
     throw err;
@@ -231,43 +263,27 @@ export async function createAndUpload(c: LibraryClient, uploads: UploadsClient, 
 // DESIGN_ID is the server's pattern for a design id.
 const DESIGN_ID = /^[a-z0-9][a-z0-9._-]*$/;
 
-// createAndLink makes a design and links its first artifact (agni issue 1727). A design it made and
-// could not link is deleted before the error is passed on, as createAndUpload does.
-export async function createAndLink(c: LibraryClient & LinkClient, d: { id: string; title: string; series: string }, t: LinkTarget, status: (s: string) => void = () => undefined): Promise<void> {
-  status("Creating the design…");
-  const made = await c.createDesign({ designId: d.id, design: { title: d.title, series: d.series } });
-  try {
-    status(`Reading ${t.mount}/${t.path}${t.ref ? `@${t.ref}` : ""}…`);
-    await linkInto(c, made.name, t);
-  } catch (err) {
-    await c.deleteDesign({ name: made.name }).catch(() => undefined);
-    throw err;
-  }
-}
-
-// NewDesign makes a design from uploaded files, or links its first artifact from a mount (agni issue
-// 1727). The New dialog picks which (agni issue 2186). A design it made and could not fill is
-// deleted, so a failure leaves nothing behind. It is a plain block rather than a <form>, since the
-// link fields hold the add-mount form and forms don't nest.
-function NewDesign(props: { mode: "upload" | "link"; onDone: (id: string) => void }) {
+// NewDesign makes a design, empty or from uploaded files (agni issue 2203). An empty design gets
+// its artifacts on its own page, each from its own source. Uploading a folder at once stays as a
+// shortcut, since a whole KiCad folder is the common case. A design it made and could not fill is
+// deleted, so a failure leaves nothing behind.
+function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => void }) {
   const mode = () => props.mode;
   const [id, setId] = createSignal("");
   const [title, setTitle] = createSignal("");
   const [series, setSeries] = createSignal("");
   const [picked, setPicked] = createSignal<Picked | null>(null);
-  const [target, setTarget] = createSignal<LinkTarget | null>(null);
   const [status, setStatus] = createSignal("");
   const [busy, setBusy] = createSignal(false);
-  const ready = () => DESIGN_ID.test(id()) && (mode() === "upload" ? picked() !== null : target() !== null);
+  const ready = () => DESIGN_ID.test(id()) && (mode() === "empty" || picked() !== null);
   const submit = async () => {
     if (!ready()) return;
     setBusy(true);
     const d = { id: id(), title: title(), series: series() };
     try {
       const files = picked();
-      const t = target();
       if (mode() === "upload" && files) await createAndUpload(designClient(), uploadsClient(), d, files, setStatus);
-      else if (mode() === "link" && t) await createAndLink(designClient(), d, t, setStatus);
+      else await designClient().createDesign({ designId: d.id, design: { title: d.title, series: d.series } });
       props.onDone(id());
     } catch (err) {
       setStatus(explain(err));
@@ -276,8 +292,15 @@ function NewDesign(props: { mode: "upload" | "link"; onDone: (id: string) => voi
     }
   };
   return (
-    <div class="lb-new" data-testid="new-design">
-      <h2>{mode() === "link" ? "Link from a mount" : "Upload files"}</h2>
+    <form
+      class="lb-new"
+      data-testid="new-design"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit();
+      }}
+    >
+      <h2>{mode() === "empty" ? "Empty design" : "New from folder"}</h2>
       <label>
         Id <input name="id" required pattern="[a-z0-9][a-z0-9._\-]*" placeholder="bb-1.1.3" value={id()} onInput={(e) => setId(e.currentTarget.value)} />
       </label>
@@ -287,40 +310,42 @@ function NewDesign(props: { mode: "upload" | "link"; onDone: (id: string) => voi
       <label>
         Series <input name="series" placeholder="baseboard" value={series()} onInput={(e) => setSeries(e.currentTarget.value)} />
       </label>
-      <Show
-        when={mode() === "link"}
-        fallback={
-          <>
-            <FilePicker label="Drop a design's folder here, or" testid="new-files" onPick={setPicked} />
-            <Show when={picked()}>{(p) => <p class="lb-note">{Object.keys(p()).length} files picked</p>}</Show>
-          </>
-        }
-      >
-        <LinkFields onTarget={setTarget} />
+      <Show when={mode() === "upload"}>
+        <FilePicker label="Drop a design's folder here, or" testid="new-files" onPick={setPicked} />
+        <Show when={picked()}>
+          {(p) => (
+            <p class="lb-note" data-testid="new-picked">
+              {pickWords(summarize(p()))}
+            </p>
+          )}
+        </Show>
       </Show>
-      <button type="button" class="lb-submit" disabled={busy() || !ready()} onClick={() => void submit()}>
-        {mode() === "link" ? "Create and link" : "Create and upload"}
+      <button type="submit" class="lb-submit" disabled={busy() || !ready()}>
+        {mode() === "empty" ? "Create" : "Create and upload"}
       </button>
       <p class="lb-status" data-testid="new-status">
         {status()}
       </p>
-    </div>
+    </form>
   );
 }
 
-// SOURCES are the New dialog's first step: where a new design's files come from.
+// SOURCES are the New dialog's first step. An empty design gets its artifacts on its own page, and
+// the other two make a design and its artifacts in one step (agni issues 2186, 2203). off says why
+// a choice is off on this server, from its features, or "" when it is on.
 const SOURCES = [
-  { id: "upload", label: "Upload files", note: "Drop a design's folder, or pick its files." },
-  { id: "link", label: "Link from a mount", note: "Follow a file in a GitHub repo, a bucket or another mount the server has." },
-  { id: "github", label: "Import from GitHub", note: "Copy one commit of a repo into the server." },
+  { id: "empty", label: "Empty design", note: "Name it here, then add each artifact on its page: upload one, or link one from a mount.", off: (f: DesignFeatures) => (f.store ? "" : noStore) },
+  { id: "upload", label: "New from folder", note: "Drop a design's folder, and the server groups its files into artifacts.", off: (f: DesignFeatures) => (f.files ? "" : noFiles) },
+  { id: "github", label: "Import from GitHub", note: "Copy one commit of a repo into the server.", off: (f: DesignFeatures) => (f.import ? "" : noImport) },
 ] as const;
 
 type Source = (typeof SOURCES)[number]["id"];
 
-// NewDesignDialog is the New button's dialog (agni issue 2186). Its first step picks where the files
-// come from, and its second shows that source's fields. Escape, Cancel or a click on the backdrop
-// closes it. A failure keeps it open with the form's status line.
-export function NewDesignDialog(props: { onClose: () => void; onDone: (id: string) => void }) {
+// NewDesignDialog is the New button's dialog (agni issue 2186). Its first step picks how to start the
+// design, and its second shows that choice's fields. A choice this server can't make is off, with
+// the reason as its tooltip (agni issue 2202). Escape, Cancel or a click on the backdrop closes it. A
+// failure keeps it open with the form's status line.
+export function NewDesignDialog(props: { features: DesignFeatures; onClose: () => void; onDone: (id: string) => void }) {
   const [source, setSource] = createSignal<Source | null>(null);
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "Escape") props.onClose();
@@ -343,9 +368,9 @@ export function NewDesignDialog(props: { onClose: () => void; onDone: (id: strin
               <For each={SOURCES}>
                 {(s) => (
                   <li>
-                    <button type="button" class="lb-source" data-source={s.id} onClick={() => setSource(s.id)}>
+                    <button type="button" class="lb-source" data-source={s.id} disabled={s.off(props.features) !== ""} title={s.off(props.features)} onClick={() => setSource(s.id)}>
                       <span class="lb-label">{s.label}</span>
-                      <span class="lb-note">{s.note}</span>
+                      <span class="lb-note">{s.off(props.features) || s.note}</span>
                     </button>
                   </li>
                 )}
@@ -355,8 +380,8 @@ export function NewDesignDialog(props: { onClose: () => void; onDone: (id: strin
           <Match when={source() === "github"}>
             <ImportFromGitHub onDone={props.onDone} />
           </Match>
-          <Match when={source() === "upload" || source() === "link"}>
-            <NewDesign mode={source() as "upload" | "link"} onDone={props.onDone} />
+          <Match when={source() === "empty" || source() === "upload"}>
+            <NewDesign mode={source() as "empty" | "upload"} onDone={props.onDone} />
           </Match>
         </Switch>
         <p class="lb-dialog-actions">
@@ -386,11 +411,15 @@ function Library() {
   const [status, setStatus] = createSignal("Loading…");
   const [text, setText] = createSignal("");
   const [where, setWhere] = createSignal(ALL_WHERES);
-  void listAll()
-    .then((r) => {
+  const [features, setFeatures] = createSignal<DesignFeatures | null>(null);
+  // The page asks what the server keeps as it loads, so a server with no store says so before anyone
+  // fills the form (agni issue 2202).
+  void Promise.all([listAll(), designFeatures()])
+    .then(([r, f]) => {
       setDesigns(r.designs);
       setUnreachable(r.unreachable);
-      setStatus(r.designs.length ? "" : "No designs yet. Press New to add one.");
+      setFeatures(f);
+      setStatus(!f.store ? noStore : r.designs.length ? "" : "No designs yet. Press New to add one.");
     })
     .catch((err) => setStatus(explain(err)));
   const shown = createMemo(() => filterDesigns(designs(), { text: text(), where: where() === ALL_WHERES ? undefined : where() }));
@@ -402,7 +431,7 @@ function Library() {
       </p>
       <div class="lb-filter" data-testid="design-filter">
         <input type="search" name="text" placeholder="Filter by id, title or series" value={text()} onInput={(e) => setText(e.currentTarget.value)} />
-        <button type="button" class="lb-new-btn" data-testid="new-btn" onClick={() => setAdding(true)}>
+        <button type="button" class="lb-new-btn" data-testid="new-btn" disabled={!features()?.store} title={features() && !features()!.store ? noStore : ""} onClick={() => setAdding(true)}>
           New
         </button>
         {/* Only the browser engine still lists mounted designs (agni issue 1736), so the choice of
@@ -425,8 +454,8 @@ function Library() {
       <Show when={unreachable().length > 0}>
         <p class="lb-note">Left out, as two mounted folders declare each: {unreachable().join(", ")}</p>
       </Show>
-      <Show when={adding()}>
-        <NewDesignDialog onClose={() => setAdding(false)} onDone={(id) => window.location.assign(libraryUrl(id))} />
+      <Show when={adding() && features()}>
+        {(f) => <NewDesignDialog features={f()} onClose={() => setAdding(false)} onDone={(id) => window.location.assign(libraryUrl(id))} />}
       </Show>
     </div>
   );
@@ -870,6 +899,11 @@ function DesignPage(props: { id: string }) {
   const [design, setDesign] = createSignal<Design | null>(null);
   const [artifacts, setArtifacts] = createSignal<Artifact[]>([]);
   const [status, setStatus] = createSignal("Loading…");
+  const [leftOut, setLeftOut] = createSignal("");
+  const [features, setFeatures] = createSignal<DesignFeatures | null>(null);
+  void designFeatures().then(setFeatures);
+  // Until the server answers, the page offers what it always did.
+  const keepsFiles = () => features()?.files !== false;
   const load = async () => {
     const c = designClient();
     const d = await c.getDesign({ name });
@@ -965,11 +999,13 @@ function DesignPage(props: { id: string }) {
                     </td>
                     <td>{when(a)}</td>
                     <td>
-                      <FilePicker
-                        label="Replace with"
-                        testid={`replace-${short}`}
-                        onPick={(files) => act(`Replacing ${short}…`, () => replaceArtifact(designClient(), uploadsClient(), a.name, files))}
-                      />
+                      <Show when={keepsFiles()}>
+                        <FilePicker
+                          label="Replace with"
+                          testid={`replace-${short}`}
+                          onPick={(files) => act(`Replacing ${short}…`, () => replaceArtifact(designClient(), uploadsClient(), a.name, files))}
+                        />
+                      </Show>
                       <button type="button" class="lb-delete" onClick={() => act(`Deleting ${short}…`, () => designClient().deleteArtifact({ name: a.name }))}>
                         Delete
                       </button>
@@ -980,16 +1016,39 @@ function DesignPage(props: { id: string }) {
             </For>
           </tbody>
         </table>
-        <FilePicker
-          label="Add a design's folder, grouped into artifacts:"
-          testid="import-files"
-          onPick={(files) => act("Sending files…", () => importFolder(designClient(), uploadsClient(), name, files))}
-        />
-        <LinkArtifact design={name} onLinked={reload} />
+        <Show when={design() && artifacts().length === 0}>
+          <p class="lb-note" data-testid="no-artifacts">
+            No artifacts yet. Add one below.
+          </p>
+        </Show>
+        {/* Each artifact is added from its own source, an upload or a link, and records where it came
+            from (agni issue 2203). */}
+        <section class="lb-add" data-testid="add-artifact">
+          <h3>Add artifact</h3>
+          <Show when={keepsFiles()} fallback={<p class="lb-note">{noFiles}</p>}>
+            <FilePicker
+              label="Upload files, or a folder the server groups into artifacts:"
+              testid="import-files"
+              onPick={(files) =>
+                act("Sending files…", async () => {
+                  setLeftOut("");
+                  const r = await importFolder(designClient(), uploadsClient(), name, files, setStatus);
+                  setLeftOut(unreadWords(r.unread));
+                })
+              }
+            />
+            <LinkArtifact design={name} onLinked={reload} />
+          </Show>
+        </section>
       </Show>
       <p class="lb-status" data-testid="design-status">
         {status()}
       </p>
+      <Show when={leftOut()}>
+        <p class="lb-note" data-testid="left-out">
+          {leftOut()}
+        </p>
+      </Show>
       <Show when={design() && !mounted()}>
         <Revisions design={name} version={artifacts()} />
       </Show>

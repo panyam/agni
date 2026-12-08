@@ -3,12 +3,12 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import { create } from "@bufbuild/protobuf";
 import { BlobsMissingSchema } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
 import { DesignSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
-import { groupBySeries, importFolder, libraryRoute, libraryUrl, manifestOf, stripCommonFolder, withUploads, type Picked } from "./libraryupload.js";
+import { groupBySeries, importFolder, libraryRoute, libraryUrl, manifestOf, missingUnread, pickWords, roundWords, sizeWords, stripCommonFolder, summarize, unreadWords, withUploads, type Picked, type Round } from "./libraryupload.js";
 
 const bytes = (s: string) => new TextEncoder().encode(s);
 
-function blobsMissing(hashes: string[]): ConnectError {
-  return new ConnectError("contents missing", Code.FailedPrecondition, undefined, [{ desc: BlobsMissingSchema, value: { sha256: hashes } }]);
+function blobsMissing(hashes: string[], unread: string[] = []): ConnectError {
+  return new ConnectError("contents missing", Code.FailedPrecondition, undefined, [{ desc: BlobsMissingSchema, value: { sha256: hashes, unread } }]);
 }
 
 describe("stripCommonFolder", () => {
@@ -45,6 +45,44 @@ describe("withUploads", () => {
     expect(sent).toEqual([[bytes("b")]]);
   });
 
+  // agni issue 2204: an import asks in rounds, a root sheet before the sheets it names.
+  it("keeps uploading while each answer asks for contents not sent yet, and tells each round", async () => {
+    const m = await manifestOf({ "bb.kicad_sch": bytes("root"), "sub.kicad_sch": bytes("child"), "README.md": bytes("notes") });
+    const h = (p: string) => m.files.find((f) => f.path === p)!.sha256;
+    const answers = [blobsMissing([h("bb.kicad_sch")], ["README.md", "sub.kicad_sch"]), blobsMissing([h("sub.kicad_sch")], ["README.md"])];
+    const sent: Uint8Array[][] = [];
+    const rounds: Round[] = [];
+    let calls = 0;
+    const got = await withUploads(
+      { uploadBlobs: async ({ contents }) => sent.push(contents) },
+      m,
+      async () => {
+        const a = answers[calls++];
+        if (a) throw a;
+        return "written";
+      },
+      (r) => rounds.push(r),
+    );
+    expect(got).toBe("written");
+    expect(calls).toBe(3);
+    expect(sent).toEqual([[bytes("root")], [bytes("child")]]);
+    expect(rounds).toEqual([
+      { files: 1, bytes: 4, unread: ["README.md", "sub.kicad_sch"] },
+      { files: 1, bytes: 5, unread: ["README.md"] },
+    ]);
+  });
+
+  it("passes the server's error on when it asks again for contents already sent", async () => {
+    const m = await manifestOf({ "a.edn": bytes("a") });
+    let uploads = 0;
+    await expect(
+      withUploads({ uploadBlobs: async () => uploads++ }, m, async () => {
+        throw blobsMissing([m.files[0].sha256]);
+      }),
+    ).rejects.toThrow("contents missing");
+    expect(uploads).toBe(1);
+  });
+
   it("passes any other error through without uploading", async () => {
     const m = await manifestOf({ "a.edn": bytes("a") });
     let uploads = 0;
@@ -74,6 +112,28 @@ describe("importFolder", () => {
       files,
     );
     expect(seen).toEqual([["bb.kicad_pcb", "bb.kicad_sch"]]);
+  });
+});
+
+describe("what a pick and an import say (agni issue 2204)", () => {
+  it("counts a pick's files and bytes as it will go, with hidden files apart", () => {
+    const s = summarize({ "bb/a.kicad_sch": bytes("abc"), "bb/b.kicad_pcb": new Uint8Array(3 << 20), "bb/.git/config": bytes("x") });
+    expect(s).toEqual({ files: 2, bytes: 3 + (3 << 20), hidden: 1 });
+    expect(pickWords(s)).toBe("2 files, 3 MB. 1 hidden file stays behind");
+    expect(pickWords({ files: 1, bytes: 512, hidden: 0 })).toBe("1 file, 512 bytes");
+    expect(sizeWords(1536)).toBe("1.5 KB");
+  });
+
+  it("says what a round sends and what stays behind", () => {
+    expect(roundWords({ files: 18, bytes: 12 << 20, unread: ["README.md", "a.png", "b.png", "c.png", "d.png"] })).toBe("Sending 18 files, 12 MB. 5 files no reader opens stay behind…");
+    expect(roundWords({ files: 1, bytes: 10, unread: [] })).toBe("Sending 1 file, 10 bytes…");
+    expect(unreadWords([])).toBe("");
+    expect(unreadWords(["README.md", "a.png", "b.png", "c.png", "d.png"])).toBe("Left out 5 files no reader opens: README.md, a.png, b.png and 2 more.");
+  });
+
+  it("reads the unread paths a BlobsMissing names", () => {
+    expect(missingUnread(blobsMissing(["sha256:1"], ["README.md"]))).toEqual(["README.md"]);
+    expect(missingUnread(new ConnectError("no", Code.NotFound))).toEqual([]);
   });
 });
 

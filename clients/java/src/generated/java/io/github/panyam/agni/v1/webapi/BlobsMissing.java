@@ -36,6 +36,8 @@ private static final long serialVersionUID = 0L;
   private BlobsMissing() {
     sha256_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
+    unread_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -93,6 +95,67 @@ private static final long serialVersionUID = 0L;
     return sha256_.getByteString(index);
   }
 
+  public static final int UNREAD_FIELD_NUMBER = 2;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList unread_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+   * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+   * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+   * </pre>
+   *
+   * <code>repeated string unread = 2 [json_name = "unread"];</code>
+   * @return A list containing the unread.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getUnreadList() {
+    return unread_;
+  }
+  /**
+   * <pre>
+   * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+   * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+   * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+   * </pre>
+   *
+   * <code>repeated string unread = 2 [json_name = "unread"];</code>
+   * @return The count of unread.
+   */
+  public int getUnreadCount() {
+    return unread_.size();
+  }
+  /**
+   * <pre>
+   * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+   * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+   * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+   * </pre>
+   *
+   * <code>repeated string unread = 2 [json_name = "unread"];</code>
+   * @param index The index of the element to return.
+   * @return The unread at the given index.
+   */
+  public java.lang.String getUnread(int index) {
+    return unread_.get(index);
+  }
+  /**
+   * <pre>
+   * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+   * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+   * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+   * </pre>
+   *
+   * <code>repeated string unread = 2 [json_name = "unread"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the unread at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getUnreadBytes(int index) {
+    return unread_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -110,6 +173,9 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < sha256_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 1, sha256_.getRaw(i));
     }
+    for (int i = 0; i < unread_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 2, unread_.getRaw(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -121,6 +187,14 @@ private static final long serialVersionUID = 0L;
       }
       size += dataSize;
       size += 1 * getSha256List().size();
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < unread_.size(); i++) {
+        dataSize += computeStringSizeNoTag(unread_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getUnreadList().size();
     }
     return size;
   }
@@ -148,6 +222,8 @@ private static final long serialVersionUID = 0L;
 
     if (!getSha256List()
         .equals(other.getSha256List())) return false;
+    if (!getUnreadList()
+        .equals(other.getUnreadList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -162,6 +238,10 @@ private static final long serialVersionUID = 0L;
     if (getSha256Count() > 0) {
       hash = (37 * hash) + SHA256_FIELD_NUMBER;
       hash = (53 * hash) + getSha256List().hashCode();
+    }
+    if (getUnreadCount() > 0) {
+      hash = (37 * hash) + UNREAD_FIELD_NUMBER;
+      hash = (53 * hash) + getUnreadList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -302,6 +382,8 @@ private static final long serialVersionUID = 0L;
       bitField0_ = 0;
       sha256_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      unread_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -339,6 +421,10 @@ private static final long serialVersionUID = 0L;
         sha256_.makeImmutable();
         result.sha256_ = sha256_;
       }
+      if (((from_bitField0_ & 0x00000002) != 0)) {
+        unread_.makeImmutable();
+        result.unread_ = unread_;
+      }
     }
 
     @java.lang.Override
@@ -360,6 +446,16 @@ private static final long serialVersionUID = 0L;
         } else {
           ensureSha256IsMutable();
           sha256_.addAll(other.sha256_);
+        }
+        onChanged();
+      }
+      if (!other.unread_.isEmpty()) {
+        if (unread_.isEmpty()) {
+          unread_ = other.unread_;
+          bitField0_ |= 0x00000002;
+        } else {
+          ensureUnreadIsMutable();
+          unread_.addAll(other.unread_);
         }
         onChanged();
       }
@@ -392,6 +488,11 @@ private static final long serialVersionUID = 0L;
               sha256_.add(input.readStringRequireUtf8());
               break;
             } // case 10
+            case 18: {
+              ensureUnreadIsMutable();
+              unread_.add(input.readStringRequireUtf8());
+              break;
+            } // case 18
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -516,6 +617,171 @@ private static final long serialVersionUID = 0L;
       ensureSha256IsMutable();
       sha256_.add(value);
       bitField0_ |= 0x00000001;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList unread_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureUnreadIsMutable() {
+      if (!unread_.isModifiable()) {
+        unread_ = new com.google.protobuf.LazyStringArrayList(unread_);
+      }
+      bitField0_ |= 0x00000002;
+    }
+    /**
+     * <pre>
+     * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+     * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+     * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+     * </pre>
+     *
+     * <code>repeated string unread = 2 [json_name = "unread"];</code>
+     * @return A list containing the unread.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getUnreadList() {
+      unread_.makeImmutable();
+      return unread_;
+    }
+    /**
+     * <pre>
+     * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+     * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+     * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+     * </pre>
+     *
+     * <code>repeated string unread = 2 [json_name = "unread"];</code>
+     * @return The count of unread.
+     */
+    public int getUnreadCount() {
+      return unread_.size();
+    }
+    /**
+     * <pre>
+     * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+     * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+     * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+     * </pre>
+     *
+     * <code>repeated string unread = 2 [json_name = "unread"];</code>
+     * @param index The index of the element to return.
+     * @return The unread at the given index.
+     */
+    public java.lang.String getUnread(int index) {
+      return unread_.get(index);
+    }
+    /**
+     * <pre>
+     * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+     * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+     * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+     * </pre>
+     *
+     * <code>repeated string unread = 2 [json_name = "unread"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the unread at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getUnreadBytes(int index) {
+      return unread_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+     * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+     * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+     * </pre>
+     *
+     * <code>repeated string unread = 2 [json_name = "unread"];</code>
+     * @param index The index to set the value at.
+     * @param value The unread to set.
+     * @return This builder for chaining.
+     */
+    public Builder setUnread(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureUnreadIsMutable();
+      unread_.set(index, value);
+      bitField0_ |= 0x00000002;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+     * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+     * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+     * </pre>
+     *
+     * <code>repeated string unread = 2 [json_name = "unread"];</code>
+     * @param value The unread to add.
+     * @return This builder for chaining.
+     */
+    public Builder addUnread(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureUnreadIsMutable();
+      unread_.add(value);
+      bitField0_ |= 0x00000002;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+     * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+     * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+     * </pre>
+     *
+     * <code>repeated string unread = 2 [json_name = "unread"];</code>
+     * @param values The unread to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllUnread(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureUnreadIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, unread_);
+      bitField0_ |= 0x00000002;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+     * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+     * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+     * </pre>
+     *
+     * <code>repeated string unread = 2 [json_name = "unread"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearUnread() {
+      unread_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000002);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+     * README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+     * stores none of them, so a client sends only what sha256 names. Empty for every other call.
+     * </pre>
+     *
+     * <code>repeated string unread = 2 [json_name = "unread"];</code>
+     * @param value The bytes of the unread to add.
+     * @return This builder for chaining.
+     */
+    public Builder addUnreadBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureUnreadIsMutable();
+      unread_.add(value);
+      bitField0_ |= 0x00000002;
       onChanged();
       return this;
     }

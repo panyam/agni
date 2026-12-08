@@ -129,6 +129,10 @@ func ViewsRoot(uploads string) string {
 // uploaded contents through it, so an upload outlives a restart.
 func (s *DirStore) Blobs() *BlobDir { return s.blobs }
 
+// KeepsFiles reports whether the store writes a design's files, which it does only with --uploads.
+// ServerInfo names the design_files feature from it (agni issue 2202).
+func (s *DirStore) KeepsFiles() bool { return s.blobs != nil }
+
 var _ service.DesignStore = (*DirStore)(nil)
 
 // recordYAML is a design's record as the store writes it.
