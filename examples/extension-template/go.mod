@@ -18,7 +18,7 @@ require (
 	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
 	github.com/hashicorp/golang-lru/v2 v2.0.7 // indirect
 	github.com/klauspost/compress v1.20.2 // indirect
-	github.com/panyam/goapplib/storage v0.8.3 // indirect
+	github.com/panyam/goapplib/storage v0.8.4 // indirect
 	github.com/panyam/goutils v0.1.17 // indirect
 	github.com/panyam/jaala v0.1.113 // indirect
 	github.com/panyam/oneauth v0.3.29 // indirect
