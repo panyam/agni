@@ -96,6 +96,7 @@ export function BoardLayerList(props: {
                   {(c) => <LayerSwatch row={r} own={own(r)} colours={c()} />}
                 </Show>
                 <span class="board-layer-name">{r.name}</span>
+                <Show when={colours && own(r) ? colours : undefined}>{(c) => <ColourReset row={r} colours={c()} />}</Show>
                 <Show when={r.thickness}>
                   <span class="board-layer-thickness" data-thickness={r.thickness}>
                     {r.thickness}
@@ -124,38 +125,41 @@ export function BoardLayerList(props: {
   );
 }
 
-// LayerSwatch is a row's colour as a picker (agni issue 2179). A colour the reader chose shows a
-// reset button beside it. A click on either stops at it, so it never toggles the row.
+// LayerSwatch is a row's colour as a picker (agni issue 2179). A click on it stops there, so it never
+// toggles the row.
 function LayerSwatch(props: { row: BoardLayerRow; own: string | undefined; colours: LayerColours }) {
   return (
-    <>
-      <input
-        type="color"
-        class="board-layer-swatch board-layer-colour"
-        data-layer-colour={props.row.name}
-        data-own={props.own ? "" : undefined}
-        value={props.own ?? props.row.color}
-        title={`${props.row.name}'s colour`}
-        aria-label={`${props.row.name} colour`}
-        onClick={(e) => e.stopPropagation()}
-        onInput={(e) => props.colours.set(props.row.name, e.currentTarget.value)}
-      />
-      <Show when={props.own}>
-        <button
-          type="button"
-          class="board-layer-colour-reset"
-          data-action="reset-colour"
-          title={`back to ${props.row.name}'s own colour`}
-          aria-label={`reset ${props.row.name} colour`}
-          onClick={(e) => {
-            e.stopPropagation();
-            props.colours.reset(props.row.name);
-          }}
-        >
-          ↺
-        </button>
-      </Show>
-    </>
+    <input
+      type="color"
+      class="board-layer-swatch board-layer-colour"
+      data-layer-colour={props.row.name}
+      data-own={props.own ? "" : undefined}
+      value={props.own ?? props.row.color}
+      title={`${props.row.name}'s colour`}
+      aria-label={`${props.row.name} colour`}
+      onClick={(e) => e.stopPropagation()}
+      onInput={(e) => props.colours.set(props.row.name, e.currentTarget.value)}
+    />
+  );
+}
+
+// ColourReset puts a row the reader recoloured back in the server's colour. It follows the row's
+// name, so the names stay in line.
+function ColourReset(props: { row: BoardLayerRow; colours: LayerColours }) {
+  return (
+    <button
+      type="button"
+      class="board-layer-colour-reset"
+      data-action="reset-colour"
+      title={`back to ${props.row.name}'s own colour`}
+      aria-label={`reset ${props.row.name} colour`}
+      onClick={(e) => {
+        e.stopPropagation();
+        props.colours.reset(props.row.name);
+      }}
+    >
+      ↺
+    </button>
   );
 }
 
