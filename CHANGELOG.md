@@ -8,6 +8,21 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.16.2] - 2026-12-08
+
+This release only moves agni onto today's panyam library releases.
+
+### Dependencies
+
+- github.com/panyam/goapplib and its storage modules v0.8.5 -> v0.8.6
+- github.com/panyam/jaala and its frontends v0.1.113 -> v0.1.115
+- github.com/panyam/mcpkit and its experimental events and rooms modules v0.8.25 -> v0.8.27, @panyam/mcpkit-rooms 0.8.25 -> 0.8.27
+- github.com/panyam/oneauth, oauth2, grpc, stores/gae and stores/gorm -> v0.3.30
+- github.com/panyam/massrelay v0.3.10 -> v0.3.12
+- github.com/panyam/s3gen v0.1.9 -> v0.1.10
+- github.com/panyam/servicekit -> v0.2.9, goutils v0.1.16 -> v0.1.17, templar v0.1.4 -> v0.1.5, demokit and demokit/notebook v0.0.34 -> v0.0.35
+- @panyam/tsappkit, tsappkit-solid and tsappkit-dock ^0.8.4 -> 0.8.6
+
 ## [Unreleased]
 
 ## [v0.16.1] - 2026-12-08

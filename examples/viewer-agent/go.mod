@@ -5,9 +5,9 @@ go 1.27.4
 require (
 	connectrpc.com/connect v1.21.1
 	github.com/panyam/agni v0.0.0
-	github.com/panyam/mcpkit v0.8.25
-	github.com/panyam/mcpkit/experimental/ext/rooms v0.8.25
-	github.com/panyam/mcpkit/experimental/ext/rooms/massrelay v0.8.25
+	github.com/panyam/mcpkit v0.8.27
+	github.com/panyam/mcpkit/experimental/ext/rooms v0.8.27
+	github.com/panyam/mcpkit/experimental/ext/rooms/massrelay v0.8.27
 )
 
 require (
@@ -28,11 +28,11 @@ require (
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/panyam/gocurrent v0.1.4 // indirect
 	github.com/panyam/goutils v0.1.17 // indirect
-	github.com/panyam/massrelay v0.3.10 // indirect
-	github.com/panyam/mcpkit/experimental/ext/events v0.8.25 // indirect
-	github.com/panyam/mcpkit/experimental/integrations/roomsevents v0.8.25 // indirect
-	github.com/panyam/oneauth v0.3.29 // indirect
-	github.com/panyam/servicekit v0.2.8 // indirect
+	github.com/panyam/massrelay v0.3.12 // indirect
+	github.com/panyam/mcpkit/experimental/ext/events v0.8.27 // indirect
+	github.com/panyam/mcpkit/experimental/integrations/roomsevents v0.8.27 // indirect
+	github.com/panyam/oneauth v0.3.30 // indirect
+	github.com/panyam/servicekit v0.2.9 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.1 // indirect
 	github.com/prometheus/client_golang v1.24.1 // indirect
 	github.com/prometheus/client_model v0.6.3 // indirect
