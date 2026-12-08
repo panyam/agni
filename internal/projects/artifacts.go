@@ -54,6 +54,13 @@ func classifyArtifact(id string, files []string, read func(string) ([]byte, erro
 		d := resp.GetDesigns()[0].GetDesign()
 		role.entry = d.GetEntryUri()
 		role.companions = d.GetCompanionUris()
+		// A board the design leaves unread, such as a .kicad_pcb beside an ODB++ job, would be kept and
+		// never read, so it is refused instead.
+		for _, u := range resp.GetUnread() {
+			if formats.HasBoard(u.GetPath()) {
+				return role, fmt.Errorf("%w: artifact %s holds %s, and its design reads %s; put the other board in a design of its own", service.ErrInvalidArgument, id, u.GetPath(), role.entry)
+			}
+		}
 	default:
 		var entries []string
 		for _, d := range resp.GetDesigns() {
@@ -113,17 +120,33 @@ func composeDesign(roles []artifactRole, prefer string) (entry string, companion
 			companions = append(companions, in(r, c))
 		}
 	}
-	var boards []string
-	for _, f := range append([]string{entry}, companions...) {
-		if typeOf(f) == webapi.ArtifactType_ARTIFACT_TYPE_BOARD {
-			boards = append(boards, f)
-		}
-	}
-	if len(boards) > 1 {
-		return "", nil, fmt.Errorf("%w: the design would hold two boards, %s, and a design has one", service.ErrFailedPrecondition, strings.Join(boards, " and "))
+	if err := oneOfEach(append([]string{entry}, companions...)); err != nil {
+		return "", nil, fmt.Errorf("%w: %w", service.ErrFailedPrecondition, err)
 	}
 	slices.Sort(companions)
 	return entry, companions, nil
+}
+
+// oneOfEach refuses files that would give one design two schematics or two boards (agni issue 2218).
+// A design reads one of each, and a second would be left unread with nothing to say so. A design.yaml and a stored
+// design's artifacts both hold to it, so the CLI and a server read one design the same way (C32).
+func oneOfEach(files []string) error {
+	for _, t := range []webapi.ArtifactType{webapi.ArtifactType_ARTIFACT_TYPE_SCHEMATIC, webapi.ArtifactType_ARTIFACT_TYPE_BOARD} {
+		var of []string
+		for _, f := range files {
+			if typeOf(f) == t {
+				of = append(of, f)
+			}
+		}
+		if len(of) > 1 {
+			n := fmt.Sprint(len(of))
+			if len(of) == 2 {
+				n = "two"
+			}
+			return fmt.Errorf("the design would hold %s %ss, %s, and a design reads one", n, typeWord(t), strings.Join(of, " and "))
+		}
+	}
+	return nil
 }
 
 func ids(rs []artifactRole) string {

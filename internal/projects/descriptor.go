@@ -171,6 +171,9 @@ func ParseDesign(r io.Reader) (id string, d *webapi.Design, src Sources, err err
 		seen[clean] = true
 		out.CompanionUris = append(out.CompanionUris, clean)
 	}
+	if err := oneOfEach(append([]string{entry}, out.CompanionUris...)); err != nil {
+		return fail(err)
+	}
 	if y.Bom != "" {
 		if err := validRel("bom", y.Bom); err != nil {
 			return fail(err)

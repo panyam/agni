@@ -268,8 +268,8 @@ describe("the designs page", () => {
     expect(existsSync(blob(leftPad)), "node_modules stayed behind").toBe(false);
   }, 300_000);
 
-  // agni issues 2205 and 2206: a board added as a board, alone or with its .kicad_pro, is one board
-  // artifact, and a schematic added as a board is refused with what it reads as.
+  // agni issues 2205, 2206 and 2218: a board added in the board slot, alone or with its .kicad_pro, is
+  // one board artifact, and a schematic picked into that slot is refused with what it reads as.
   it("adds a board on its own as a board, and refuses a schematic picked as one", async () => {
     const pcb = join(older, "jetson-agx-thor-baseboard.kicad_pcb");
     const pro = join(older, "jetson-agx-thor-baseboard.kicad_pro");
@@ -284,8 +284,7 @@ describe("the designs page", () => {
         await form.locator("button.lb-submit").click();
         await page.waitForURL(`${server.base}/designs/${id}`, { timeout: 60_000 });
         await page.getByTestId("no-artifacts").waitFor();
-        await page.getByTestId("artifact-kind").selectOption("board");
-        await page.getByTestId("add-files-files").setInputFiles(files);
+        await page.getByTestId("slot-board-pick-files").setInputFiles(files);
         await page.locator('tr[data-artifact="board"]').waitFor({ timeout: 120_000 });
         expect(await page.locator("tr[data-artifact] td:nth-child(2)").allTextContents()).toEqual(["board"]);
       };
@@ -293,7 +292,7 @@ describe("the designs page", () => {
       await shot(page, "board-alone.png");
       await addBoard("bb-board-pro", [pcb, pro]);
 
-      await page.getByTestId("add-files-files").setInputFiles([sch]);
+      await page.getByTestId("slot-board-pick-files").setInputFiles([sch]);
       await expect.poll(() => page.getByTestId("design-status").textContent(), { timeout: 120_000 }).toMatch(/read as a schematic, from jetson-agx-thor-baseboard\.kicad_sch, not a board/);
       expect(await page.locator("tr[data-artifact]").count()).toBe(1);
       await shot(page, "board-refused.png");
