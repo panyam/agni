@@ -613,8 +613,11 @@ for (const name of chosen) {
           for (const layer of innerLayers) {
             // L, the layer's name and Enter show it alone (agni issue 2178).
             await openLayers(page, `${PANE} .sheetview-stage`);
-            await page.keyboard.type(layer);
-            await page.keyboard.press("Enter");
+            const filter = page.locator(`${LAYER_POP} .board-layer-filter`);
+            await filter.fill(layer);
+            await filter.press("Enter");
+            const alone = await page.locator(`${LAYER_POP} [data-single]`).getAttribute("data-single");
+            if (alone !== layer) throw new Error(`Enter on ${layer} showed ${JSON.stringify(alone)} alone`);
             await page.keyboard.press("Escape");
             await page
               .waitForFunction(({ p, l }) => (JSON.parse(document.querySelector(`${p} canvas.sheetview-gl`)?.getAttribute("data-stack-probes") ?? "[]") as Probe[]).some((q) => q.layer === l), { p: PANE, l: layer }, { timeout: 5_000 })
@@ -623,7 +626,10 @@ for (const name of chosen) {
             inner = probes.find((q) => q.layer === layer);
             if (inner) break;
           }
-          if (!inner) throw new Error(`none of ${innerLayers.join(", ")} shown alone offers copper to click`);
+          if (!inner) {
+            const probes = await page.evaluate((p) => JSON.parse(document.querySelector(`${p} canvas.sheetview-gl`)?.getAttribute("data-stack-probes") ?? "[]") as Probe[], PANE);
+            throw new Error(`none of ${innerLayers.join(", ")} shown alone offers copper to click: probes on ${[...new Set(probes.map((q) => q.layer))].join(", ") || "no layer"}, hidden ${await board.getAttribute("data-hidden-layers")}`);
+          }
           const box = (await gl.boundingBox())!;
           await page.mouse.click(box.x + inner.x, box.y + inner.y);
           await picked(page, inner.net);
