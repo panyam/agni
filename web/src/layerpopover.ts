@@ -145,9 +145,10 @@ export class LayerPopover {
   // toggleSingle shows the cursor's row alone, or shows again the rows shown before.
   // Enter on another row while one shows alone shows that row alone instead.
   toggleSingle(): void {
-    if (this.nav.single && this.nav.cursor && this.nav.cursor !== this.nav.single) {
-      this.nav = { ...this.nav, single: this.nav.cursor };
-      this.host.setHidden(singleHidden(this.host.rows(), this.nav.cursor));
+    const cursor = this.nav.cursor;
+    if (this.nav.single && cursor && cursor !== this.nav.single) {
+      this.nav = { ...this.nav, single: cursor };
+      this.host.setHidden(singleHidden(this.host.rows(), cursor));
       this.refresh();
       return;
     }
