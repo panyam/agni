@@ -48,7 +48,9 @@ After one viewer's open, a table gives what the server's kept reads hold, a line
 cache's own estimate (agni issue 2198). `board` is the parsed board, `packedboardread` the packed
 layers every open sends, and `model` what checks and queries read. A model reads the board the cache
 keeps, so a `model's board copy` line means a second copy of the board, which an older server held
-(agni issue 2195).
+(agni issue 2195). The last line, `compressed answers`, is the server's cache of the board
+layers it has sent and their brotli copies. Its bytes are measured, not estimated, and the profile
+fetches the layers by GET, as the viewer does, so they reach it (agni issue 2207).
 
 A line gives the board's size three ways. These are its files, its encoded size, and the heap it
 holds once parsed. On a synthetic 112 MiB pour board those were 112, 71 and 451 MiB.

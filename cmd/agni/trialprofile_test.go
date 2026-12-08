@@ -136,6 +136,11 @@ func TestTrialProfileSizesWhatTheServerHoldsAndNamesNothing(t *testing.T) {
 			t.Errorf("held %q = %+v, want the entry sized", kind, h)
 		}
 	}
+	// The viewer fetches the board's layers by GET, which the server keeps compressed (agni issue
+	// 2207).
+	if h := held[feedback.CompressedAnswers]; h.Entries == 0 || h.Bytes <= 0 {
+		t.Errorf("compressed answers = %+v, want the board's layers", h)
+	}
 	// The model reads the board the cache keeps, so the server holds the board once (agni issue
 	// 2195).
 	if h, ok := held["model's board copy"]; ok {

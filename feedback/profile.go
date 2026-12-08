@@ -73,6 +73,10 @@ type LayerSize struct {
 // CacheKind is a kind of entry a server's design cache holds, from a fixed list (agni issue 2198).
 type CacheKind string
 
+// CompressedAnswers is the server's cache of answers marked immutable, such as a board's layers, and
+// their brotli copies. Its bytes are measured rather than estimated (agni issue 2207).
+const CompressedAnswers CacheKind = "compressed answers"
+
 // CacheOther is any kind the list does not name, so a new kind in the engine never carries text
 // into a report unchecked.
 const CacheOther CacheKind = "other"

@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -10,6 +11,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -18,6 +20,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/panyam/goapplib/immutable"
 	"github.com/panyam/goapplib/storage/mounts"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -101,7 +104,7 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 		s.Live, s.Peak = memwatch.Live()-idle, mem.Reset()
 		p.Steps = append(p.Steps, s)
 	})
-	p.Held = heldByKind(srv.cache())
+	p.Held = heldByKind(srv.cache(), srv.answers.Load())
 	if inv, err := srv.inventory(ctx, def); err == nil {
 		p.Layers, p.Sheets = inv.layers, inv.sheets
 	}
@@ -183,11 +186,17 @@ func countInputs(files []*webapi.DesignFile, boardURI string) feedback.Inputs {
 	return in
 }
 
-// heldByKind is what c holds, for the report.
-func heldByKind(c *service.DesignCache) []feedback.HeldKind {
+// heldByKind is what c holds, for the report, and then the compressed answers, once the cache has
+// finished writing any brotli copy it started.
+func heldByKind(c *service.DesignCache, answers *immutable.Cache) []feedback.HeldKind {
 	var out []feedback.HeldKind
 	for _, h := range c.HeldByKind() {
 		out = append(out, feedback.HeldKind{Kind: feedback.CacheKindOf(h.Kind), Entries: h.Entries, Bytes: h.Bytes})
+	}
+	if answers != nil {
+		answers.Wait()
+		bytes, n := answers.Held()
+		out = append(out, feedback.HeldKind{Kind: feedback.CompressedAnswers, Entries: n, Bytes: bytes})
 	}
 	return out
 }
@@ -345,8 +354,10 @@ func viewersAtOnce(ctx context.Context, srv *profileServer, def *webapi.Snapshot
 type profileServer struct {
 	url  string
 	stop func()
-	// held is the server's design cache, which runViewer hands over as it starts.
-	held atomic.Pointer[service.DesignCache]
+	// held and answers are the server's design cache and its cache of compressed answers, which
+	// runViewer hands over as it starts.
+	held    atomic.Pointer[service.DesignCache]
+	answers atomic.Pointer[immutable.Cache]
 	// noWarmSeeds marks a server that builds a seed only when a page asks, so a server-engine viewer
 	// never causes one.
 	noWarmSeeds bool
@@ -368,7 +379,7 @@ func startServing(m mounts.Mount, o viewerOpts) (*profileServer, error) {
 		return nil, err
 	}
 	s := &profileServer{url: "http://" + ln.Addr().String(), noWarmSeeds: noWarmSeeds}
-	o.onCache = func(c *service.DesignCache) { s.held.Store(c) }
+	o.onCaches = func(c *service.DesignCache, a *immutable.Cache) { s.held.Store(c); s.answers.Store(a) }
 	cmd := rootCmd()
 	cmd.SetOut(io.Discard)
 	cmd.SetErr(io.Discard)
@@ -419,6 +430,28 @@ func (s *profileServer) call(ctx context.Context, procedure string, req, out pro
 		return err
 	}
 	r.Header.Set("Content-Type", "application/proto")
+	return s.send(r, out, c)
+}
+
+// getCall is call as a Connect GET, as the viewer sends the rpcs it marks free of side effects, such
+// as GetBoardLayers. The server keeps those answers, and their brotli copies, in its cache of
+// compressed answers, which a POST never reaches (agni issue 2207).
+func (s *profileServer) getCall(ctx context.Context, procedure string, req, out proto.Message, c *stepCost) error {
+	body, err := proto.Marshal(req)
+	if err != nil {
+		return err
+	}
+	q := url.Values{"connect": {"v1"}, "encoding": {"proto"}, "base64": {"1"}, "message": {base64.RawURLEncoding.EncodeToString(body)}}
+	r, err := http.NewRequestWithContext(ctx, http.MethodGet, s.url+"/agni.v1.webapi."+procedure+"?"+q.Encode(), nil)
+	if err != nil {
+		return err
+	}
+	return s.send(r, out, c)
+}
+
+// send sends r, asking for its timing, and decodes the answer into out, or only counts its bytes
+// when out is nil.
+func (s *profileServer) send(r *http.Request, out proto.Message, c *stepCost) error {
 	r.Header.Set(server.TimingHeader, "1")
 	resp, err := http.DefaultClient.Do(r)
 	if err != nil {
@@ -570,7 +603,7 @@ func (v *profileViewer) walk(ctx context.Context, report func(feedback.ViewerSte
 		for _, l := range cat.GetBoardLayers() {
 			layers = append(layers, l.GetName())
 		}
-		return v.srv.call(ctx, "DesignViewService/GetBoardLayers", &webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: layers}, nil, c)
+		return v.srv.getCall(ctx, "DesignViewService/GetBoardLayers", &webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: layers}, nil, c)
 	})
 	step(feedback.ViewCheck, func(c *stepCost) error {
 		if snap == "" {
