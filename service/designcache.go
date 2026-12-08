@@ -361,7 +361,7 @@ func (c *DesignCache) Kept(uris map[string]bool) KeptReads {
 		k.Bytes += models * modelHeapFactor * int64(proto.Size(k.Design))
 	}
 	if boardModels > 0 && k.Board != nil {
-		// A model that reads the board the cache keeps adds only its indexes (modelBoard).
+		// A model that reads the board the cache keeps adds only its indexes (readOnlyBoard).
 		own, _ := modelSize{board: int64(proto.Size(k.Board))}.heap()
 		shared, _ := modelSize{board: int64(proto.Size(k.Board)), shared: true}.heap()
 		k.Bytes += (boardModels-sharedModels)*own + sharedModels*shared
@@ -1296,7 +1296,7 @@ func modelNeed(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI
 	}
 	size.design = int64(proto.Size(d))
 	if board == ReadBoard {
-		bg, shared, err := modelBoard(ctx, loader, boardReadURI(uri, boardURI))
+		bg, shared, err := readOnlyBoard(ctx, loader, boardReadURI(uri, boardURI))
 		if err != nil {
 			return size, ClassifyLoadErr(err)
 		}
@@ -1328,7 +1328,7 @@ type builtModel struct {
 	// boardCopy is the part of bytes that is the model's own copy of the board, for HeldByKind.
 	boardCopy int64
 	// sharedBoard says the model reads the board the cache keeps, with no copy of its own
-	// (modelBoard), so HeldByKind can size a model the budget did not.
+	// (readOnlyBoard), so HeldByKind can size a model the budget did not.
 	sharedBoard bool
 	// source is the proto size of the design and board the model was built from. A fact base built
 	// on the model later is sized from it.
