@@ -350,7 +350,10 @@ pick's file count and size first. The server answers the manifest with the hashe
 paths no reader opens, such as a README or a `node_modules` folder, and never asks for those. A KiCad
 root sheet goes up before the child sheets it names, so an upload can take a few rounds. `agni
 designs push` sends the same way. A folder of more than 500 files or 1 GB is refused before anything
-goes up. `--import-max-files` and `--import-max-bytes` raise either cap, and 0 lifts it.
+goes up. `--import-max-files` and `--import-max-bytes` raise either cap, and 0 lifts it. One
+artifact's upload, such as a Replace on the design's page, is held to the same caps and keeps the
+same files. A schematic, board or netlist keeps what its reader opens, and leaves a README beside it
+behind. Symbol libraries and other files keep every file picked (agni issue 2212).
 
 `DesignService` and `ProjectService` create, change and delete them over the wire. A client sends an
 artifact as a manifest of paths and hashes, and sends any contents the server asks for with
