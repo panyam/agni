@@ -51,7 +51,7 @@ for a design through the team server. #2162 is active, and its design doc is PR 
 PR waits on six open questions it lists for the user, the transport first. #2161 is not active. It
 needs a C7 decision before its ticket 3, since it makes the browser a team server's default engine.
 Neither mission's other tickets are filed yet. PR 2167 closed #2125 and #2163. agni is on goapplib
-v0.8.3, so static files go through `PrecompressedFileServer` and the layer cache is goapplib's
+v0.8.4 (PR 2194 closed #2192), so static files go through `PrecompressedFileServer` and the layer cache is goapplib's
 `immutable.Cache`. goapplib#281 (seeds) and #282 (build id) shipped in v0.8.3, and they wait for
 #2161's tickets 8 and 3. goapplib#283 and massrelay#86 wait on #2168's transport choice. #2170 (P3)
 holds `--viewer-rooms` across replicas.
@@ -71,7 +71,7 @@ audited yet. `cmd/agni/CLAUDE.md` and `build/check-rule.md` cover the oracles an
 admin through it, and nobody has followed it by hand on a fresh VM yet. v0.15.8 is the latest
 release.
 
-- **agni is on goapplib v0.8.3 (tsappkit 0.8.4 on npm), oneauth v0.3.29, servicekit v0.2.8 and ci-actions v0.1.6.**
+- **agni is on goapplib v0.8.4 (tsappkit 0.8.4 on npm), oneauth v0.3.29, servicekit v0.2.8 and ci-actions v0.1.6.**
   PR 2193 closed #2189, #2188 and #2186 in #1806: a rail chip per drawer, an Agreement chip that
   compares and never closes the panel, and a New dialog on `/designs`.
   `--trusted-proxy` reads through servicekit's `TrustedProxies` (PR 1829). `--oidc-*` signs people
