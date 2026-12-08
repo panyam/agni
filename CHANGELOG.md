@@ -10,6 +10,14 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.16.1] - 2026-12-08
+
+The viewer's Sheets drawer adds or replaces a stored design's netlist, schematic and board. Full write-up in [`RELEASES/v0.16.1.md`](RELEASES/v0.16.1.md).
+
+### Added
+
+- Netlist, schematic and board slots in the viewer's Sheets drawer for a stored design; a pick reopens the viewer on the new version (PR 2223).
+
 ## [v0.16.0] - 2026-12-08
 
 A server holds a board once, a board opens with the side in view, Measure gives copper gaps, and a design holds one schematic and one board. Full write-up in [`RELEASES/v0.16.0.md`](RELEASES/v0.16.0.md).
