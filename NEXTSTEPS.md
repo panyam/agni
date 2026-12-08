@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-08, at `e487ddc8`.
+Last pruned 2026-12-08, at `00055b34`.
 
 ## At a glance
 
@@ -32,14 +32,10 @@ kept one through `readOnlyBoard`, so Measure's features read copies nothing, and
 peak fell again to 577 MB. goapplib v0.8.5's `immutable.Cache.Held` gives the profile a
 `compressed answers` line. #2196 (epic) proposes serving a board from parts written at ingest.
 
-**Mission #1499 (board open) reopened on 2026-12-06** for slow links and pour-heavy boards, and
-is active. PR 2160 closed #2158. The loader names each phase of a board open, counts the download
-against the catalog's `layer_stats`, and a finished open logs `agni drew board <uri> in N ms` with
-each phase's time. PR 2164 closed #2159. The viewer draws a board before its inner copper arrives,
-and the server sends kept layer answers as brotli once it has compressed them in the background.
-`make exercise-board-slowlink` opens `tools/pourboard`'s synthetic ten-layer board over 10 Mbit/s:
-the board draws at 3.7 s where main drew at 7.5 s, and a second browser takes 0.98 MB rather than
-5.15 MB. Jetson's opens came out a little faster. All 15 of the mission's tickets are closed.
+**Missions #1499 (board open) and #1708 (trust every verdict) closed on 2026-12-08.** #1499's
+slow-link exercise last passed at `632b4dfb`. #1708's `make exercise-checks` passed at `6ef8482c`, and
+Jetson's six `fet-vgs-gate-rail` verdicts closed with it unaudited. #1708's Later lines went to #1709,
+#1711 and #1806.
 
 **Mission #2032 closed on 2026-12-02**, finding anything on a board by typing and measuring it as
 fast as the board's own tool. Its exercise, `make exercise-board-analysis WAIT_IDLE=1`, passed every
@@ -85,22 +81,15 @@ v0.8.4 (PR 2194 closed #2192), so static files go through `PrecompressedFileServ
 #2161's tickets 8 and 3. goapplib#283 and massrelay#86 wait on #2168's transport choice. #2170 (P3)
 holds `--viewer-rooms` across replicas.
 
-**Mission #1708 is paused** with all 52 tickets closed, the last in PRs 2042 and 2047. It aims at
-running agni check on a real board and trusting every verdict. Its exercise, `make exercise-checks` (#1712), holds Glasgow revC3's and
-Jetson's verdicts to the hand-audited files in `cmd/agni/testdata/verdict-audit`, and last ran clean
-on 2026-12-01 at `6cb3a205`. Closing it waits on the user's own look at the verdicts and on moving
-its 11 `## Later` lines to other missions or #1806. Its six `fet-vgs-gate-rail` verdicts on Jetson are not
-audited yet. `cmd/agni/CLAUDE.md` and `build/check-rule.md` cover the oracles and audit rows.
-
 **`make test` runs `cmd/agni` as one process per 4 cores, up to 4** (PRs 2057 and 2059), so CI's
 4-core runner keeps one. #2054 (waiting) holds the CLI-globals refactor and CI-runner shards.
 
 #1799 (enterprise) closed on 2026-11-23, and CI keeps running `make exercise-enterprise`,
 `exercise-enterprise-bundle` and `kind-up exercise-enterprise-helm`. `guide/deploying/` walks an
-admin through it, and nobody has followed it by hand on a fresh VM yet. v0.15.8 is the latest
+admin through it, and nobody has followed it by hand on a fresh VM yet. v0.16.2 is the latest
 release.
 
-- **agni is on goapplib v0.8.4 (tsappkit 0.8.4 on npm), oneauth v0.3.29, servicekit v0.2.8 and ci-actions v0.1.6.**
+- **agni is on goapplib v0.8.6 (tsappkit 0.8.6 on npm), oneauth v0.3.30, servicekit v0.2.9 and ci-actions v0.1.6.**
   PR 2193 closed #2189, #2188 and #2186 in #1806: a rail chip per drawer, an Agreement chip that
   compares and never closes the panel, and a New dialog on `/designs`.
   `--trusted-proxy` reads through servicekit's `TrustedProxies` (PR 1829). `--oidc-*` signs people
