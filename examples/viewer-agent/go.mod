@@ -26,7 +26,7 @@ require (
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.30.0 // indirect
 	github.com/invopop/jsonschema v0.14.0 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
-	github.com/panyam/gocurrent v0.1.4 // indirect
+	github.com/panyam/gocurrent v0.1.5 // indirect
 	github.com/panyam/goutils v0.1.17 // indirect
 	github.com/panyam/massrelay v0.3.12 // indirect
 	github.com/panyam/mcpkit/experimental/ext/events v0.8.27 // indirect

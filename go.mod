@@ -27,6 +27,7 @@ require (
 	github.com/panyam/goapplib/storage/drivers/gcs v0.8.6
 	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.6
 	github.com/panyam/goapplib/storage/drivers/s3 v0.8.6
+	github.com/panyam/gocurrent v0.1.5
 	github.com/panyam/goutils v0.1.17
 	github.com/panyam/jaala v0.1.115
 	github.com/panyam/jaala/frontends/mcp v0.1.115
@@ -131,7 +132,6 @@ require (
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/ncruces/go-strftime v1.0.0 // indirect
 	github.com/panyam/goapplib/dsmigrate v0.8.5 // indirect
-	github.com/panyam/gocurrent v0.1.4 // indirect
 	github.com/panyam/jaala/frontends/cypher v0.1.115 // indirect
 	github.com/panyam/templar v0.1.5 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.1 // indirect

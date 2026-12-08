@@ -22,6 +22,7 @@ import (
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/readers/formats"
 	"github.com/panyam/goapplib/storage/mounts"
+	"github.com/panyam/gocurrent"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -55,7 +56,7 @@ type DesignCache struct {
 	bud  *byteBudget
 	tick uint64
 	// cold bounds the designs read at once on a miss, and nil bounds none (see WithColdOpens).
-	cold *coldGate
+	cold *gocurrent.KeyGate[string]
 	// evictions counts the entries dropped to make room, by count or by budget.
 	evictions atomic.Int64
 	hits      atomic.Int64
@@ -692,7 +693,7 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 			c.mu.Unlock()
 			_, uri := keyParts(key)
 			endWait := timing.Begin(ctx, "wait.cold")
-			gctx, done, err := c.cold.enter(ctx, uri)
+			gctx, done, err := c.cold.Enter(ctx, uri)
 			endWait()
 			if err != nil {
 				return nil, err
