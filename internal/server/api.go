@@ -94,6 +94,11 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 		}
 		return p, answers.Wrap(h)
 	}))
+	// A board's parts are fetched by key over plain HTTP, outside Connect, so a part streams from its
+	// store rather than being marshalled into an answer (agni issue 2196).
+	if a.DesignView != nil {
+		mux.Handle(PartsPath, partsHandler(a.DesignView))
+	}
 	design := a.Design
 	if design == nil {
 		design = service.NewDesignService(nil, nil)

@@ -290,6 +290,16 @@ func (a *DesignView) GetBoardFeatures(ctx context.Context, req *connect.Request[
 	return out, nil
 }
 
+// GetBoardParts answers a board's catalog of parts (agni issue 2196). The catalog names a snapshot's
+// read, so it is not marked immutable. Its parts are, at /parts/{key}.
+func (a *DesignView) GetBoardParts(ctx context.Context, req *connect.Request[webapi.GetBoardPartsRequest]) (*connect.Response[webapi.GetBoardPartsResponse], error) {
+	resp, err := a.svc.GetBoardParts(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
 func (a *DesignView) HighlightSheet(ctx context.Context, req *connect.Request[webapi.HighlightSheetRequest]) (*connect.Response[webapi.HighlightSheetResponse], error) {
 	resp, err := a.svc.HighlightSheet(ctx, req.Msg)
 	if err != nil {
