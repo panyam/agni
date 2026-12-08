@@ -139,12 +139,17 @@ afterAll(async () => {
 describe("linking a design from a repo", () => {
   it(`links ${repo}'s schematic at ${oldRef}, moves it to ${newRef}, and opens both revisions`, async () => {
     await withPage(browser, async (page) => {
+      // New makes an empty design, and its page links the schematic (agni issue 2203).
       await page.goto(`${base}/designs/`);
       await page.getByTestId("new-btn").click();
-      await page.locator('[data-source="link"]').click();
-      const form = page.getByTestId("new-design");
-      await form.locator('input[name="id"]').fill(design);
-      await form.locator('input[name="series"]').fill("board");
+      await page.locator('[data-source="empty"]').click();
+      const made = page.getByTestId("new-design");
+      await made.locator('input[name="id"]').fill(design);
+      await made.locator('input[name="series"]').fill("board");
+      await made.locator("button.lb-submit").click();
+      await page.waitForURL(`${base}/designs/${design}`, { timeout: 60_000 });
+      const form = page.getByTestId("link-artifact");
+      await form.locator("summary").click();
 
       // Add the repo as a mount from inside the form. The form then chooses it.
       const add = form.getByTestId("add-mount");
@@ -165,10 +170,9 @@ describe("linking a design from a repo", () => {
       expect(await form.locator('input[name="artifact"]').inputValue()).toBe("schematic");
       await shot(page, "new-design-link.png");
       await form.locator("button.lb-submit").click();
-      await page.waitForURL(`${base}/designs/${design}`, { timeout: 300_000 });
 
       const source = page.locator('tr[data-artifact="schematic"] .lb-source');
-      await expect.poll(() => source.textContent(), { timeout: 60_000 }).toMatch(new RegExp(`^${mountName}/${file.replace(/[.]/g, "\\.")}${readAt(oldRef)}`));
+      await expect.poll(() => source.textContent(), { timeout: 300_000 }).toMatch(new RegExp(`^${mountName}/${file.replace(/[.]/g, "\\.")}${readAt(oldRef)}`));
       await revisionAt(page, oldRef).waitFor({ timeout: 60_000 });
       await shot(page, "design-linked.png");
 

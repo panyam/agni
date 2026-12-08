@@ -149,34 +149,34 @@ public final class SnapshotProto extends com.google.protobuf.GeneratedFile {
       "pshotR\010snapshot\022;\n\013update_mask\030\002 \001(\0132\032.g" +
       "oogle.protobuf.FieldMaskR\nupdateMask\022\035\n\n" +
       "read_board\030\003 \001(\010R\treadBoard\"+\n\025DeleteSna" +
-      "pshotRequest\022\022\n\004name\030\001 \001(\tR\004name\"&\n\014Blob" +
-      "sMissing\022\026\n\006sha256\030\001 \003(\tR\006sha256\"0\n\022Uplo" +
-      "adBlobsRequest\022\032\n\010contents\030\001 \003(\014R\010conten" +
-      "ts\"-\n\023UploadBlobsResponse\022\026\n\006sha256\030\001 \003(" +
-      "\tR\006sha256\"\317\001\n\023SnapshotUnavailable\022\022\n\004nam" +
-      "e\030\001 \001(\tR\004name\022B\n\006reason\030\002 \001(\0162*.agni.v1." +
-      "webapi.SnapshotUnavailable.ReasonR\006reaso" +
-      "n\022\030\n\007changed\030\003 \003(\tR\007changed\"F\n\006Reason\022\026\n" +
-      "\022REASON_UNSPECIFIED\020\000\022\022\n\016REASON_MISSING\020" +
-      "\001\022\020\n\014REASON_STALE\020\0022\373\003\n\017SnapshotService\022" +
-      "A\n\006Ingest\022\035.agni.v1.webapi.IngestRequest" +
-      "\032\030.agni.v1.webapi.Snapshot\022K\n\013GetSnapsho" +
-      "t\022\".agni.v1.webapi.GetSnapshotRequest\032\030." +
-      "agni.v1.webapi.Snapshot\022\\\n\rListSnapshots" +
-      "\022$.agni.v1.webapi.ListSnapshotsRequest\032%" +
-      ".agni.v1.webapi.ListSnapshotsResponse\022Q\n" +
-      "\016UpdateSnapshot\022%.agni.v1.webapi.UpdateS" +
-      "napshotRequest\032\030.agni.v1.webapi.Snapshot" +
-      "\022O\n\016DeleteSnapshot\022%.agni.v1.webapi.Dele" +
-      "teSnapshotRequest\032\026.google.protobuf.Empt" +
-      "y\022V\n\013UploadBlobs\022\".agni.v1.webapi.Upload" +
-      "BlobsRequest\032#.agni.v1.webapi.UploadBlob" +
-      "sResponseB\270\001\n\037io.github.panyam.agni.v1.w" +
-      "ebapiB\rSnapshotProtoP\001Z,github.com/panya" +
-      "m/agni/gen/go/agni/v1/webapi\242\002\003AVW\252\002\016Agn" +
-      "i.V1.Webapi\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\W" +
-      "ebapi\\GPBMetadata\352\002\020Agni::V1::Webapib\006pr" +
-      "oto3"
+      "pshotRequest\022\022\n\004name\030\001 \001(\tR\004name\">\n\014Blob" +
+      "sMissing\022\026\n\006sha256\030\001 \003(\tR\006sha256\022\026\n\006unre" +
+      "ad\030\002 \003(\tR\006unread\"0\n\022UploadBlobsRequest\022\032" +
+      "\n\010contents\030\001 \003(\014R\010contents\"-\n\023UploadBlob" +
+      "sResponse\022\026\n\006sha256\030\001 \003(\tR\006sha256\"\317\001\n\023Sn" +
+      "apshotUnavailable\022\022\n\004name\030\001 \001(\tR\004name\022B\n" +
+      "\006reason\030\002 \001(\0162*.agni.v1.webapi.SnapshotU" +
+      "navailable.ReasonR\006reason\022\030\n\007changed\030\003 \003" +
+      "(\tR\007changed\"F\n\006Reason\022\026\n\022REASON_UNSPECIF" +
+      "IED\020\000\022\022\n\016REASON_MISSING\020\001\022\020\n\014REASON_STAL" +
+      "E\020\0022\373\003\n\017SnapshotService\022A\n\006Ingest\022\035.agni" +
+      ".v1.webapi.IngestRequest\032\030.agni.v1.webap" +
+      "i.Snapshot\022K\n\013GetSnapshot\022\".agni.v1.weba" +
+      "pi.GetSnapshotRequest\032\030.agni.v1.webapi.S" +
+      "napshot\022\\\n\rListSnapshots\022$.agni.v1.webap" +
+      "i.ListSnapshotsRequest\032%.agni.v1.webapi." +
+      "ListSnapshotsResponse\022Q\n\016UpdateSnapshot\022" +
+      "%.agni.v1.webapi.UpdateSnapshotRequest\032\030" +
+      ".agni.v1.webapi.Snapshot\022O\n\016DeleteSnapsh" +
+      "ot\022%.agni.v1.webapi.DeleteSnapshotReques" +
+      "t\032\026.google.protobuf.Empty\022V\n\013UploadBlobs" +
+      "\022\".agni.v1.webapi.UploadBlobsRequest\032#.a" +
+      "gni.v1.webapi.UploadBlobsResponseB\270\001\n\037io" +
+      ".github.panyam.agni.v1.webapiB\rSnapshotP" +
+      "rotoP\001Z,github.com/panyam/agni/gen/go/ag" +
+      "ni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Ag" +
+      "ni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMetadat" +
+      "a\352\002\020Agni::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -250,7 +250,7 @@ public final class SnapshotProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_BlobsMissing_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_BlobsMissing_descriptor,
-        new java.lang.String[] { "Sha256", });
+        new java.lang.String[] { "Sha256", "Unread", });
     internal_static_agni_v1_webapi_UploadBlobsRequest_descriptor =
       getDescriptor().getMessageType(11);
     internal_static_agni_v1_webapi_UploadBlobsRequest_fieldAccessorTable = new

@@ -3037,6 +3037,11 @@ pub struct DeleteSnapshotRequest {
 pub struct BlobsMissing {
     #[prost(string, repeated, tag="1")]
     pub sha256: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// unread names the paths an ImportDesignFiles left out because no reader opens them, such as a
+    /// README or a node_modules folder (agni issue 2204). The server never asks for their contents and
+    /// stores none of them, so a client sends only what sha256 names. Empty for every other call.
+    #[prost(string, repeated, tag="2")]
+    pub unread: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UploadBlobsRequest {
@@ -4922,6 +4927,10 @@ pub struct ServerInfo {
     ///    grpc               the host answers gRPC and gRPC-Web beside Connect, on the same port
     ///    snapshot_recovery  a question on a snapshot the host lost re-ingests it (SnapshotService)
     ///    snapshot_store     the host keeps snapshot definitions across a restart, not only in memory
+    ///    design_store       the host keeps designs, so CreateDesign makes one (--store)
+    ///    design_files       the host keeps a stored design's files, so ImportDesignFiles, UpdateArtifact
+    ///                       and LinkArtifact write them (--store and --uploads)
+    ///    design_import      the host copies a commit of a GitHub repo into a design (ImportDesign)
     /// A client tests for a name rather than comparing versions, so a feature can be turned off by
     /// configuration without a client mistaking the host's age.
     #[prost(string, repeated, tag="3")]

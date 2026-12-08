@@ -13,7 +13,8 @@
 
 import { afterAll, beforeAll, describe, expect, it, inject } from "vitest";
 import type { Browser, Page } from "playwright-core";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, appendFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -60,11 +61,13 @@ async function upload(page: Page, id: string, folder: string): Promise<void> {
   await page.goto(`${server.base}/designs/`);
   await page.getByTestId("new-btn").click();
   await page.locator('[data-source="upload"]').click();
+  expect(await page.getByTestId("new-design").locator("h2").textContent()).toBe("New from folder");
   const form = page.getByTestId("new-design");
   await form.locator('input[name="id"]').fill(id);
   await form.locator('input[name="series"]').fill("jetson");
   await page.getByTestId("new-files-folder").setInputFiles(folder);
-  await form.locator("text=files picked").waitFor();
+  // The form shows what it will send before it sends it (agni issue 2204).
+  await expect.poll(() => form.getByTestId("new-picked").textContent()).toMatch(/^\d+ files, [\d.]+ (KB|MB)/);
   await form.locator("button.lb-submit").click();
   await page.waitForURL(`${server.base}/designs/${id}`, { timeout: 120_000 });
   await page.locator("tr[data-artifact]").nth(1).waitFor({ timeout: 60_000 });
@@ -224,4 +227,61 @@ describe("the designs page", () => {
       await shot(page, "viewer.png");
     });
   }, 600_000);
+
+  // agni issues 2203 and 2204: New makes an empty design, and a folder added on its page sends only
+  // the files the design reads. A README and a node_modules stay on the machine.
+  it("makes an empty design, and adds a folder to it without the files no reader opens", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "agni-library-extra-"));
+    cpSync(older, folder, { recursive: true });
+    const readme = `notes for ${folder}\n`;
+    const leftPad = `module.exports = "${folder}";\n`;
+    writeFileSync(join(folder, "README.md"), readme);
+    mkdirSync(join(folder, "node_modules", "left-pad"), { recursive: true });
+    writeFileSync(join(folder, "node_modules", "left-pad", "index.js"), leftPad);
+    const blob = (b: string | Buffer) => {
+      const h = createHash("sha256").update(b).digest("hex");
+      return join(uploads, "blobs", "sha256", h.slice(0, 2), h.slice(2));
+    };
+    const board = readFileSync(join(older, "jetson-agx-thor-baseboard.kicad_pcb"));
+
+    await withPage(browser, async (page) => {
+      await page.goto(`${server.base}/designs/`);
+      await page.getByTestId("new-btn").click();
+      await page.locator('[data-source="empty"]').click();
+      const form = page.getByTestId("new-design");
+      await form.locator('input[name="id"]').fill("bb-empty");
+      await form.locator("button.lb-submit").click();
+      await page.waitForURL(`${server.base}/designs/bb-empty`, { timeout: 60_000 });
+      await page.getByTestId("no-artifacts").waitFor();
+      await shot(page, "empty-design.png");
+
+      await page.getByTestId("import-files-folder").setInputFiles(folder);
+      await expect.poll(() => page.getByTestId("left-out").textContent(), { timeout: 120_000 }).toMatch(/^Left out \d+ files? no reader opens: /);
+      await page.locator("tr[data-artifact]").nth(1).waitFor({ timeout: 60_000 });
+      expect((await page.locator("tr[data-artifact] td:nth-child(2)").allTextContents()).sort()).toEqual(["board", "schematic"]);
+      await shot(page, "left-out.png");
+    });
+    // The board went up, and neither extra file did.
+    expect(existsSync(blob(board)), "the board's contents are kept").toBe(true);
+    expect(existsSync(blob(readme)), "the README stayed behind").toBe(false);
+    expect(existsSync(blob(leftPad)), "node_modules stayed behind").toBe(false);
+  }, 300_000);
+
+  // agni issue 2202: a server with no --store says so as the page loads, before any form is filled.
+  it("says up front when the server keeps no designs", async () => {
+    const bare = await freePort();
+    const base = `http://127.0.0.1:${bare}`;
+    const storeless = await start({ what: "agni serve (no store)", command: inject("agniBin"), args: ["serve", "--addr", `127.0.0.1:${bare}`, "--web-dir", "web"], cwd: repoRoot, base, health: base });
+    try {
+      await withPage(browser, async (page) => {
+        await page.goto(`${base}/designs/`);
+        await expect.poll(() => page.getByTestId("library-status").textContent()).toMatch(/^This server keeps no designs of its own\./);
+        expect(await page.getByTestId("new-btn").isDisabled()).toBe(true);
+        expect(await page.getByTestId("new-btn").getAttribute("title")).toMatch(/Start it with --store and --uploads/);
+        await shot(page, "no-store.png");
+      });
+    } finally {
+      await storeless.stop();
+    }
+  }, 120_000);
 });
