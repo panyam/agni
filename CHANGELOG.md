@@ -10,6 +10,33 @@ GitHub Release body carries.
 
 ## [Unreleased]
 
+## [v0.16.0] - 2026-12-08
+
+A server holds a board once, a board opens with the side in view, Measure gives copper gaps, and a design holds one schematic and one board. Full write-up in [`RELEASES/v0.16.0.md`](RELEASES/v0.16.0.md).
+
+### Breaking
+
+- A design with a second schematic or board is refused, naming both files, where it was read in part (PR 2220).
+
+### Added
+
+- Measure's copper gap and angle, Tab between features, and part distances in Properties and `board.part_distance` (PR 2210).
+- A board view follows an area of parts (PR 2215).
+- A board view asks before switching a board of more than 150k primitives to SVG (PR 2201).
+- `trial --profile` reports what a server holds (PRs 2208, 2214) and what Measure tests per move, with an `agni measure:` console line (PR 2221).
+
+### Changed
+
+- A board opens with the side in view and fetches each other layer when shown; `?layers=all`, the layer list or `agni serve --board-layers all` restore every layer (PR 2209).
+- A server holds a board once, and `agni serve` sets the Go collector's limit from the container's (PR 2208).
+- Read-only requests read the kept board and copy nothing (PR 2214).
+- `/designs` says what it can't do, makes empty designs, sends only files a design reads (PR 2211), and adds artifacts by kind into slots (PRs 2216, 2220).
+
+### Fixed
+
+- Net names hide in a board view's Stack (PR 2200).
+- A KiCad poly drawn unfilled closes (PR 2215).
+
 ## [v0.15.15] - 2026-12-07
 
 Each drawer on the rail has its own chip, the Agreement chip compares on every press, and agni moves onto goapplib v0.8.4. Full write-up in [`RELEASES/v0.15.15.md`](RELEASES/v0.15.15.md).
