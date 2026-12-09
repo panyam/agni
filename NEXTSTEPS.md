@@ -9,18 +9,22 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-08, at `ab349aac`.
+Last pruned 2026-12-09, at `68c83b21`.
 
 ## At a glance
 
 **Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**.
-15 of its 23 queued tickets are closed. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
+17 of its 25 queued tickets are closed. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
 colour picker, kept per reader in localStorage (`agni.boardLayers.colours`). A theme button cycles
 light, dark and the system's through tsappkit's `ThemeManager`, every page colour is a variable in
 `BasePage.html`, and the browser draws DefaultStyle sheets as DarkStyle by
 `core/render/testdata/darkpalette.json`. The dark panel values are a first pass, and the Files page's
-blue buttons read dim. Shared per-design colours would be a sidecar the store keeps, noted on #2180. #2175
-(pop out) waits on panyam/goapplib#294, which puts Pop out for any panel in tsappkit-dock.
+blue buttons read dim. Shared per-design colours would be a sidecar the store keeps, noted on #2180. PR 2244
+closed #2175 on goapplib v0.8.9: any panel but the canvas pops out into its own window, and
+`make exercise-viewer-review`'s `pop out` step passes. A style the viewer rewrites comes from
+`liveStyle()` (`web/src/popouts.ts`). #2243 (waiting) brings the board keys into a window once
+panyam/goapplib#301 ships. "Measure keeps up" now reads p95 9.2 ms against 16.7 ms, so whether #2181
+can close is worth asking.
 PR 2224 closed #2173: Properties gives a part's footprint size over its pads and courtyard, its
 imperial code, height and side. PR 2225 closed #2178 and #2184: L opens the board's layers beside the
 pointer, Enter shows one alone and the arrows walk them, and a flip carries each row's state to its
