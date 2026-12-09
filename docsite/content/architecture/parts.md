@@ -222,7 +222,8 @@ each in the design's manifest, a `PartsManifest`. A manifest entry holds:
 
 - the producer and variant, such as `sheets` under the file's own layout;
 - `inputs`, a SHA-256 over the producer's version, the style, the design record's config, packs and
-  flattening, and each file of the artifacts the producer's tiers read;
+  flattening, each pack's content hash, and each file of the artifacts the producer's tiers read. A
+  pack keeps its name when its files change, so its hash makes the parts again (agni issue 2259);
 - the state, `BUILDING`, `DONE` or `FAILED`, and the catalog, which is written as a part too;
 - how many parts the catalog names, when the build finished and how long it took;
 - `building`, set while a newer build runs or after one failed. Readers keep reading `catalog` until
