@@ -13,6 +13,9 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/reflect/protoregistry"
 
+	goapplibpb "github.com/panyam/goapplib/gen/go/goapplib/v1"
+	"github.com/panyam/goapplib/storage/blobs"
+
 	"github.com/panyam/agni/core/render"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/ir"
@@ -43,9 +46,9 @@ func jetsonPartsService(t *testing.T) (*DesignViewService, string) {
 // type the ref names.
 func openPart(t *testing.T, svc *DesignViewService, ref *webapi.PartRef) proto.Message {
 	t.Helper()
-	rc, n, err := svc.OpenPart(context.Background(), ref.GetKey())
+	rc, n, err := svc.OpenPart(context.Background(), ref.GetHash())
 	if err != nil {
-		t.Fatalf("open %s part %s: %v", ref.GetType(), ref.GetKey(), err)
+		t.Fatalf("open %s part %s: %v", ref.GetType(), ref.GetHash(), err)
 	}
 	defer rc.Close()
 	b, err := io.ReadAll(rc)
@@ -55,10 +58,10 @@ func openPart(t *testing.T, svc *DesignViewService, ref *webapi.PartRef) proto.M
 	if int64(len(b)) != n || n != ref.GetSize() {
 		t.Errorf("%s part: read %d bytes, Open said %d, the ref says %d", ref.GetType(), len(b), n, ref.GetSize())
 	}
-	if partKey(b) != ref.GetKey() {
-		t.Errorf("%s part: bytes hash to %s, want its key %s", ref.GetType(), partKey(b), ref.GetKey())
+	if partKey(b) != ref.GetHash() {
+		t.Errorf("%s part: bytes hash to %s, want its key %s", ref.GetType(), partKey(b), ref.GetHash())
 	}
-	mt, err := protoregistry.GlobalTypes.FindMessageByName(protoreflect.FullName(ref.GetType()))
+	mt, err := protoregistry.GlobalTypes.FindMessageByName(protoreflect.FullName(partMessage(ref)))
 	if err != nil {
 		t.Fatalf("part type %q: %v", ref.GetType(), err)
 	}
@@ -185,7 +188,7 @@ func TestABoardPartTheStoreDroppedIsBuiltAgain(t *testing.T) {
 		t.Fatal(err)
 	}
 	first := resp.GetCatalog().GetLayers()[0].GetGeometry()
-	if _, _, err := store.Open(ctx, first.GetKey()); !errors.Is(err, ErrNotFound) {
+	if _, _, err := store.Open(ctx, first.GetHash()); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("a one-byte store still holds the first part (err %v), so nothing was dropped", err)
 	}
 	if got := openPart(t, svc, first).(*geom.PackedSheet); got.GetLayer() != resp.GetCatalog().GetLayers()[0].GetLayer() {
@@ -197,7 +200,7 @@ func TestABoardPartTheStoreDroppedIsBuiltAgain(t *testing.T) {
 // GetBoardLayers.
 func TestABoardPartKeyNeverHandedOutIsNotFound(t *testing.T) {
 	svc, _ := jetsonPartsService(t)
-	_, _, err := svc.OpenPart(context.Background(), strings.Repeat("ab", 32))
+	_, _, err := svc.OpenPart(context.Background(), "sha256:"+strings.Repeat("ab", 32))
 	if !errors.Is(err, ErrNotFound) {
 		t.Errorf("OpenPart(unknown key) = %v, want ErrNotFound", err)
 	}
@@ -293,5 +296,40 @@ func TestTheBoardRpcsAnswerTheSameFromParts(t *testing.T) {
 	}
 	if len(direct.features[0].(*webapi.GetBoardFeaturesResponse).GetFeatures()) == 0 || len(direct.features[0].(*webapi.GetBoardFeaturesResponse).GetParts()) == 0 {
 		t.Error("the whole board's features answer holds no features or parts to compare")
+	}
+}
+
+// PartRef has goapplib's BlobRef's fields, numbers, names and kinds, and its hash is the one
+// goapplib's blobs.HashOf gives (agni issue 2237). So a catalog's PartRef decodes as a BlobRef byte
+// for byte, tsappkit's fetchBlob takes one as it is, and moving to BlobRef later changes no byte on
+// the wire.
+func TestAPartRefIsShapedAsGoapplibsBlobRef(t *testing.T) {
+	part := (&webapi.PartRef{}).ProtoReflect().Descriptor().Fields()
+	blob := (&goapplibpb.BlobRef{}).ProtoReflect().Descriptor().Fields()
+	if part.Len() != blob.Len() || blob.Len() < 4 {
+		t.Fatalf("PartRef has %d fields and BlobRef %d, want the same, at least 4", part.Len(), blob.Len())
+	}
+	for i := range blob.Len() {
+		b := blob.Get(i)
+		p := part.ByNumber(b.Number())
+		if p == nil || p.Name() != b.Name() || p.Kind() != b.Kind() || p.Cardinality() != b.Cardinality() {
+			t.Errorf("BlobRef field %d is %s %s %s; PartRef's is %v", b.Number(), b.Cardinality(), b.Kind(), b.Name(), p)
+		}
+	}
+	bs := []byte("a part's bytes")
+	if got, want := partKey(bs), string(blobs.HashOf(bs)); got != want {
+		t.Errorf("a part's hash is %s, want blobs.HashOf's %s", got, want)
+	}
+	ref := &webapi.PartRef{Hash: partKey(bs), Size: int64(len(bs)), Type: partTypePrefix + "agni.v1.geom.PackedSheet", Encodings: []string{"br"}}
+	wire, err := proto.Marshal(ref)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var as goapplibpb.BlobRef
+	if err := proto.Unmarshal(wire, &as); err != nil {
+		t.Fatal(err)
+	}
+	if as.GetHash() != ref.GetHash() || as.GetSize() != ref.GetSize() || as.GetType() != ref.GetType() || len(as.GetEncodings()) != 1 {
+		t.Errorf("a PartRef read as a BlobRef is %v, want %v", &as, ref)
 	}
 }

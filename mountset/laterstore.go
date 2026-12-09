@@ -148,3 +148,46 @@ func (b *laterBlobs) Link(h blobs.Hash, to string) error {
 	}
 	return d.Link(h, to)
 }
+
+// Stat forwards to the folder once it exists, as Open does (goapplib v0.8.10 added it to
+// blobs.Store).
+func (b *laterBlobs) Stat(ctx context.Context, h blobs.Hash) (int64, error) {
+	d, err := b.dir()
+	if err != nil {
+		return 0, err
+	}
+	if d == nil {
+		return 0, blobs.ErrNotFound
+	}
+	return d.Stat(ctx, h)
+}
+
+// PutEncoded refuses, as Put does, since a read-only reader never writes.
+func (b *laterBlobs) PutEncoded(context.Context, blobs.Hash, string, io.Reader) error {
+	return errReadOnlyBlobs
+}
+
+// OpenEncoded forwards to the folder once it exists, as Open does.
+func (b *laterBlobs) OpenEncoded(ctx context.Context, h blobs.Hash, enc string) (io.ReadCloser, int64, error) {
+	d, err := b.dir()
+	if err != nil {
+		return nil, 0, err
+	}
+	if d == nil {
+		return nil, 0, blobs.ErrNotFound
+	}
+	return d.OpenEncoded(ctx, h, enc)
+}
+
+// OpenFile forwards to the folder once it exists, so a blobs.Handler over this store sends a file
+// with sendfile and answers Range.
+func (b *laterBlobs) OpenFile(ctx context.Context, h blobs.Hash) (*os.File, error) {
+	d, err := b.dir()
+	if err != nil {
+		return nil, err
+	}
+	if d == nil {
+		return nil, blobs.ErrNotFound
+	}
+	return d.OpenFile(ctx, h)
+}

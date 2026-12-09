@@ -2471,25 +2471,29 @@ pub struct LayerLength {
 // A board read as parts (agni issue 2196). A viewer asks GetBoardParts for a small
 // catalog, then fetches the parts it shows, one at a time, by key. A part is one message's bytes,
 // stored by their SHA-256 and never changed. docsite/content/architecture/board-parts.md has the
-// contract, the fetch at /parts/{key} included.
+// contract, the fetch at /parts/{hash} included.
 
 /// PartRef describes one part to a client without saying where it lives. A server serves it at
-/// /parts/{key}, and a replica or the browser engine may resolve the key its own way, so a cached
-/// catalog stays good on any of them. goapplib's BlobRef replaces it once panyam/goapplib#297 ships.
+/// /parts/{hash}, and a replica or the browser engine may resolve the hash its own way, so a cached
+/// catalog stays good on any of them. Its fields, their numbers and their values are those of
+/// goapplib's BlobRef (goapplib/v1/blobs.proto), so tsappkit's fetchBlob takes one as it is, and a
+/// move to BlobRef changes no byte on the wire. agni keeps its own copy so its clients in five
+/// languages need no goapplib protos (agni issue 2237).
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PartRef {
-    /// key is the SHA-256 of the part's bytes, in lowercase hex. A client may check the bytes it
-    /// fetched against it.
+    /// hash names the part: "sha256:" and 64 lowercase hex digits of the SHA-256 of its bytes. A
+    /// client may check the bytes it fetched against it.
     #[prost(string, tag="1")]
-    pub key: ::prost::alloc::string::String,
-    /// size is the length of the part's bytes, uncompressed.
+    pub hash: ::prost::alloc::string::String,
+    /// size is the length of the part's bytes, before any content encoding.
     #[prost(int64, tag="2")]
     pub size: i64,
-    /// type is the full name of the message the bytes decode as, such as "agni.v1.geom.PackedSheet".
+    /// type is the media type of the bytes, "application/x-protobuf; messageType=" and the full name
+    /// of the message they decode as, such as agni.v1.geom.PackedSheet.
     #[prost(string, tag="3")]
     pub r#type: ::prost::alloc::string::String,
-    /// encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-    /// when the request accepts it. Empty means the part is served as stored.
+    /// encodings lists the content encodings the store keeps a copy in, such as "br", in no
+    /// particular order. A browser negotiates the encoding itself. Empty means none.
     #[prost(string, repeated, tag="4")]
     pub encodings: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }

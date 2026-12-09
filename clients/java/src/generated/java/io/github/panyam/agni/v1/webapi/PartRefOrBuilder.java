@@ -12,29 +12,29 @@ public interface PartRefOrBuilder extends
 
   /**
    * <pre>
-   * key is the SHA-256 of the part's bytes, in lowercase hex. A client may check the bytes it
-   * fetched against it.
+   * hash names the part: "sha256:" and 64 lowercase hex digits of the SHA-256 of its bytes. A
+   * client may check the bytes it fetched against it.
    * </pre>
    *
-   * <code>string key = 1 [json_name = "key"];</code>
-   * @return The key.
+   * <code>string hash = 1 [json_name = "hash"];</code>
+   * @return The hash.
    */
-  java.lang.String getKey();
+  java.lang.String getHash();
   /**
    * <pre>
-   * key is the SHA-256 of the part's bytes, in lowercase hex. A client may check the bytes it
-   * fetched against it.
+   * hash names the part: "sha256:" and 64 lowercase hex digits of the SHA-256 of its bytes. A
+   * client may check the bytes it fetched against it.
    * </pre>
    *
-   * <code>string key = 1 [json_name = "key"];</code>
-   * @return The bytes for key.
+   * <code>string hash = 1 [json_name = "hash"];</code>
+   * @return The bytes for hash.
    */
   com.google.protobuf.ByteString
-      getKeyBytes();
+      getHashBytes();
 
   /**
    * <pre>
-   * size is the length of the part's bytes, uncompressed.
+   * size is the length of the part's bytes, before any content encoding.
    * </pre>
    *
    * <code>int64 size = 2 [json_name = "size"];</code>
@@ -44,7 +44,8 @@ public interface PartRefOrBuilder extends
 
   /**
    * <pre>
-   * type is the full name of the message the bytes decode as, such as "agni.v1.geom.PackedSheet".
+   * type is the media type of the bytes, "application/x-protobuf; messageType=" and the full name
+   * of the message they decode as, such as agni.v1.geom.PackedSheet.
    * </pre>
    *
    * <code>string type = 3 [json_name = "type"];</code>
@@ -53,7 +54,8 @@ public interface PartRefOrBuilder extends
   java.lang.String getType();
   /**
    * <pre>
-   * type is the full name of the message the bytes decode as, such as "agni.v1.geom.PackedSheet".
+   * type is the media type of the bytes, "application/x-protobuf; messageType=" and the full name
+   * of the message they decode as, such as agni.v1.geom.PackedSheet.
    * </pre>
    *
    * <code>string type = 3 [json_name = "type"];</code>
@@ -64,8 +66,8 @@ public interface PartRefOrBuilder extends
 
   /**
    * <pre>
-   * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-   * when the request accepts it. Empty means the part is served as stored.
+   * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+   * particular order. A browser negotiates the encoding itself. Empty means none.
    * </pre>
    *
    * <code>repeated string encodings = 4 [json_name = "encodings"];</code>
@@ -75,8 +77,8 @@ public interface PartRefOrBuilder extends
       getEncodingsList();
   /**
    * <pre>
-   * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-   * when the request accepts it. Empty means the part is served as stored.
+   * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+   * particular order. A browser negotiates the encoding itself. Empty means none.
    * </pre>
    *
    * <code>repeated string encodings = 4 [json_name = "encodings"];</code>
@@ -85,8 +87,8 @@ public interface PartRefOrBuilder extends
   int getEncodingsCount();
   /**
    * <pre>
-   * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-   * when the request accepts it. Empty means the part is served as stored.
+   * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+   * particular order. A browser negotiates the encoding itself. Empty means none.
    * </pre>
    *
    * <code>repeated string encodings = 4 [json_name = "encodings"];</code>
@@ -96,8 +98,8 @@ public interface PartRefOrBuilder extends
   java.lang.String getEncodings(int index);
   /**
    * <pre>
-   * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-   * when the request accepts it. Empty means the part is served as stored.
+   * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+   * particular order. A browser negotiates the encoding itself. Empty means none.
    * </pre>
    *
    * <code>repeated string encodings = 4 [json_name = "encodings"];</code>

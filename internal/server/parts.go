@@ -11,10 +11,10 @@ import (
 	"github.com/panyam/agni/service"
 )
 
-// PartsPath is where a server serves a board's parts by key (agni issue 2196).
+// PartsPath is where a server serves a board's parts by hash (agni issue 2196).
 const PartsPath = "/parts/"
 
-// partsHandler serves GET and HEAD on /parts/{key}, the bytes of a part GetBoardParts listed. It
+// partsHandler serves GET and HEAD on /parts/{hash}, the bytes of a part GetBoardParts listed. It
 // streams the part from the store with a fixed buffer, so a part is never copied whole for the
 // answer. The key names the bytes, so the answer is the key's ETag and immutable for a year, and
 // private, as GetBoardLayers' is. The bytes go as stored, with no compression, until
@@ -28,7 +28,7 @@ func partsHandler(svc *service.DesignViewService) http.Handler {
 		}
 		key := strings.TrimPrefix(r.URL.Path, PartsPath)
 		if !isPartKey(key) {
-			http.Error(w, "a part key is 64 lowercase hex digits", http.StatusBadRequest)
+			http.Error(w, "a part hash is sha256: and 64 lowercase hex digits", http.StatusBadRequest)
 			return
 		}
 		etag := `"` + key + `"`
@@ -55,8 +55,9 @@ func partsHandler(svc *service.DesignViewService) http.Handler {
 	})
 }
 
-func isPartKey(k string) bool {
-	if len(k) != 64 {
+func isPartKey(h string) bool {
+	k, ok := strings.CutPrefix(h, "sha256:")
+	if !ok || len(k) != 64 {
 		return false
 	}
 	for _, c := range k {

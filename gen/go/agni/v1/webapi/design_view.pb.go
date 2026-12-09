@@ -4579,19 +4579,23 @@ func (x *LayerLength) GetLengthMm() float64 {
 }
 
 // PartRef describes one part to a client without saying where it lives. A server serves it at
-// /parts/{key}, and a replica or the browser engine may resolve the key its own way, so a cached
-// catalog stays good on any of them. goapplib's BlobRef replaces it once panyam/goapplib#297 ships.
+// /parts/{hash}, and a replica or the browser engine may resolve the hash its own way, so a cached
+// catalog stays good on any of them. Its fields, their numbers and their values are those of
+// goapplib's BlobRef (goapplib/v1/blobs.proto), so tsappkit's fetchBlob takes one as it is, and a
+// move to BlobRef changes no byte on the wire. agni keeps its own copy so its clients in five
+// languages need no goapplib protos (agni issue 2237).
 type PartRef struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// key is the SHA-256 of the part's bytes, in lowercase hex. A client may check the bytes it
-	// fetched against it.
-	Key string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
-	// size is the length of the part's bytes, uncompressed.
+	// hash names the part: "sha256:" and 64 lowercase hex digits of the SHA-256 of its bytes. A
+	// client may check the bytes it fetched against it.
+	Hash string `protobuf:"bytes,1,opt,name=hash,proto3" json:"hash,omitempty"`
+	// size is the length of the part's bytes, before any content encoding.
 	Size int64 `protobuf:"varint,2,opt,name=size,proto3" json:"size,omitempty"`
-	// type is the full name of the message the bytes decode as, such as "agni.v1.geom.PackedSheet".
+	// type is the media type of the bytes, "application/x-protobuf; messageType=" and the full name
+	// of the message they decode as, such as agni.v1.geom.PackedSheet.
 	Type string `protobuf:"bytes,3,opt,name=type,proto3" json:"type,omitempty"`
-	// encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-	// when the request accepts it. Empty means the part is served as stored.
+	// encodings lists the content encodings the store keeps a copy in, such as "br", in no
+	// particular order. A browser negotiates the encoding itself. Empty means none.
 	Encodings     []string `protobuf:"bytes,4,rep,name=encodings,proto3" json:"encodings,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -4627,9 +4631,9 @@ func (*PartRef) Descriptor() ([]byte, []int) {
 	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{58}
 }
 
-func (x *PartRef) GetKey() string {
+func (x *PartRef) GetHash() string {
 	if x != nil {
-		return x.Key
+		return x.Hash
 	}
 	return ""
 }
@@ -5429,9 +5433,9 @@ const file_agni_v1_webapi_design_view_proto_rawDesc = "" +
 	"\x10_chain_barrel_mm\"@\n" +
 	"\vLayerLength\x12\x14\n" +
 	"\x05layer\x18\x01 \x01(\tR\x05layer\x12\x1b\n" +
-	"\tlength_mm\x18\x02 \x01(\x01R\blengthMm\"a\n" +
-	"\aPartRef\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
+	"\tlength_mm\x18\x02 \x01(\x01R\blengthMm\"c\n" +
+	"\aPartRef\x12\x12\n" +
+	"\x04hash\x18\x01 \x01(\tR\x04hash\x12\x12\n" +
 	"\x04size\x18\x02 \x01(\x03R\x04size\x12\x12\n" +
 	"\x04type\x18\x03 \x01(\tR\x04type\x12\x1c\n" +
 	"\tencodings\x18\x04 \x03(\tR\tencodings\"\xf0\x01\n" +

@@ -9,8 +9,8 @@ Each of those copies holds the whole board, and the viewer only ever asks for pi
 issue 2196).
 
 This page describes the board as parts. A part is one message's bytes, such as one layer's packed
-geometry, and its key is the SHA-256 of those bytes. A server writes a board's parts once, lists them
-in a small catalog, and sends each part from its store when a client asks for it by key.
+geometry, and its hash is the SHA-256 of those bytes. A server writes a board's parts once, lists them
+in a small catalog, and sends each part from its store when a client asks for it by hash.
 
 The first step ships the catalog and the fetch. The parts hold exactly what `GetBoardLayers`,
 `GetBoardKeys` and `GetBoardFeatures` answer, so a client can move to them with no change in what it
@@ -31,9 +31,12 @@ browser engine and the language clients.
 - The `stack` and `stack_keys` parts, when the board file states a stack.
 - The `outline` and `footprints` parts, and `units_per_mm`.
 
-Each part is named by a `PartRef`. It carries the key, the size in bytes, the full name of the
-message the bytes decode as, and the precompressed copies the store holds. A `PartRef` says nothing
-about where the part lives. A server, a replica behind a router and the browser engine each resolve
+Each part is named by a `PartRef`. It carries the part's hash, `sha256:` and the SHA-256 of its
+bytes in hex, the size in bytes, a media type naming the message the bytes decode as, and the
+content encodings the store keeps a copy in. A `PartRef` has the fields, numbers and values of
+goapplib's `BlobRef`, which `TestAPartRefIsShapedAsGoapplibsBlobRef` holds, so tsappkit's
+`fetchBlob` takes one as it is. agni keeps its own copy so its five language clients need no
+goapplib protos. A `PartRef` says nothing about where the part lives. A server, a replica behind a router and the browser engine each resolve
 a key their own way, and a URL in the catalog would tie the catalog to one host.
 
 "Part" here means a piece of a board's read. The `footprints` part lists placed parts in the
@@ -53,15 +56,15 @@ component sense, as `GetBoardFeatures` does when asked for parts.
 
 ## The fetch
 
-A client fetches a part with `GET /parts/{key}`, outside Connect. A Connect answer is one message, so
+A client fetches a part with `GET /parts/{hash}`, outside Connect. A Connect answer is one message, so
 the server would marshal the whole part into memory to send it. A plain HTTP answer streams from the
 store through a fixed buffer, and later sends a file with sendfile or redirects to a bucket.
 
 - The answer is the part's bytes, `application/octet-stream`, with its `Content-Length`.
-- Its ETag is the key, and it is `private, max-age=31536000, immutable`. A request naming the ETag
+- Its ETag is the hash, and it is `private, max-age=31536000, immutable`. A request naming the ETag
   in `If-None-Match` answers 304.
-- A key that is not 64 lowercase hex digits answers 400. `HEAD` answers the headers alone.
-- A client may check the bytes it fetched against the key.
+- A hash that is not `sha256:` and 64 lowercase hex digits answers 400. `HEAD` answers the headers alone.
+- A client may check the bytes it fetched against the hash.
 
 A host opens only a key its catalog handed out, as it opens only a `geometry_key` its catalog handed
 out. After a restart or an eviction it answers 404, and the client asks `GetBoardParts` again. A part

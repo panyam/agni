@@ -26491,7 +26491,7 @@ impl serde::Serialize for PartRef {
     {
         use serde::ser::SerializeStruct;
         let mut len = 0;
-        if !self.key.is_empty() {
+        if !self.hash.is_empty() {
             len += 1;
         }
         if self.size != 0 {
@@ -26504,8 +26504,8 @@ impl serde::Serialize for PartRef {
             len += 1;
         }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.PartRef", len)?;
-        if !self.key.is_empty() {
-            struct_ser.serialize_field("key", &self.key)?;
+        if !self.hash.is_empty() {
+            struct_ser.serialize_field("hash", &self.hash)?;
         }
         if self.size != 0 {
             #[allow(clippy::needless_borrow)]
@@ -26528,7 +26528,7 @@ impl<'de> serde::Deserialize<'de> for PartRef {
         D: serde::Deserializer<'de>,
     {
         const FIELDS: &[&str] = &[
-            "key",
+            "hash",
             "size",
             "type",
             "encodings",
@@ -26536,7 +26536,7 @@ impl<'de> serde::Deserialize<'de> for PartRef {
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
-            Key,
+            Hash,
             Size,
             Type,
             Encodings,
@@ -26561,7 +26561,7 @@ impl<'de> serde::Deserialize<'de> for PartRef {
                         E: serde::de::Error,
                     {
                         match value {
-                            "key" => Ok(GeneratedField::Key),
+                            "hash" => Ok(GeneratedField::Hash),
                             "size" => Ok(GeneratedField::Size),
                             "type" => Ok(GeneratedField::Type),
                             "encodings" => Ok(GeneratedField::Encodings),
@@ -26584,17 +26584,17 @@ impl<'de> serde::Deserialize<'de> for PartRef {
                 where
                     V: serde::de::MapAccess<'de>,
             {
-                let mut key__ = None;
+                let mut hash__ = None;
                 let mut size__ = None;
                 let mut r#type__ = None;
                 let mut encodings__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
-                        GeneratedField::Key => {
-                            if key__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("key"));
+                        GeneratedField::Hash => {
+                            if hash__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("hash"));
                             }
-                            key__ = Some(map_.next_value()?);
+                            hash__ = Some(map_.next_value()?);
                         }
                         GeneratedField::Size => {
                             if size__.is_some() {
@@ -26619,7 +26619,7 @@ impl<'de> serde::Deserialize<'de> for PartRef {
                     }
                 }
                 Ok(PartRef {
-                    key: key__.unwrap_or_default(),
+                    hash: hash__.unwrap_or_default(),
                     size: size__.unwrap_or_default(),
                     r#type: r#type__.unwrap_or_default(),
                     encodings: encodings__.unwrap_or_default(),

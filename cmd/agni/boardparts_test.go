@@ -61,19 +61,19 @@ func TestAServedBoardsPartsFetchByKey(t *testing.T) {
 		if ref == nil {
 			continue
 		}
-		r := get(ref.GetKey(), nil)
+		r := get(ref.GetHash(), nil)
 		if r.StatusCode != http.StatusOK {
-			t.Fatalf("GET part %s: %s", ref.GetKey(), r.Status)
+			t.Fatalf("GET part %s: %s", ref.GetHash(), r.Status)
 		}
 		b, err := io.ReadAll(r.Body)
 		if err != nil {
 			t.Fatal(err)
 		}
 		sum := sha256.Sum256(b)
-		if hex.EncodeToString(sum[:]) != ref.GetKey() || int64(len(b)) != ref.GetSize() || r.Header.Get("Content-Length") != strconv.FormatInt(ref.GetSize(), 10) {
+		if "sha256:"+hex.EncodeToString(sum[:]) != ref.GetHash() || int64(len(b)) != ref.GetSize() || r.Header.Get("Content-Length") != strconv.FormatInt(ref.GetSize(), 10) {
 			t.Errorf("%s: %d bytes hashing to %x, Content-Length %s; want %d bytes hashing to its key", lp.GetLayer(), len(b), sum, r.Header.Get("Content-Length"), ref.GetSize())
 		}
-		if !strings.Contains(r.Header.Get("Cache-Control"), "immutable") || r.Header.Get("ETag") != `"`+ref.GetKey()+`"` {
+		if !strings.Contains(r.Header.Get("Cache-Control"), "immutable") || r.Header.Get("ETag") != `"`+ref.GetHash()+`"` {
 			t.Errorf("%s: Cache-Control %q, ETag %q; want immutable under its key", lp.GetLayer(), r.Header.Get("Cache-Control"), r.Header.Get("ETag"))
 		}
 		var got geom.PackedSheet
@@ -87,7 +87,7 @@ func TestAServedBoardsPartsFetchByKey(t *testing.T) {
 		if len(layers.Msg.GetLayerSheets()) != 1 || !proto.Equal(&got, layers.Msg.GetLayerSheets()[0]) {
 			t.Errorf("%s: the fetched part differs from GetBoardLayers' chunk", lp.GetLayer())
 		}
-		if again := get(ref.GetKey(), http.Header{"If-None-Match": {r.Header.Get("ETag")}}); again.StatusCode != http.StatusNotModified {
+		if again := get(ref.GetHash(), http.Header{"If-None-Match": {r.Header.Get("ETag")}}); again.StatusCode != http.StatusNotModified {
 			t.Errorf("%s: a fetch naming its ETag = %s, want 304", lp.GetLayer(), again.Status)
 		}
 		fetched++
@@ -96,9 +96,10 @@ func TestAServedBoardsPartsFetchByKey(t *testing.T) {
 		t.Errorf("fetched %d geometry parts, want one per drawn layer", fetched)
 	}
 	for key, want := range map[string]int{
-		strings.Repeat("ab", 32): http.StatusNotFound,
-		"not-a-key":              http.StatusBadRequest,
-		strings.Repeat("AB", 32): http.StatusBadRequest,
+		"sha256:" + strings.Repeat("ab", 32): http.StatusNotFound,
+		"not-a-key":                          http.StatusBadRequest,
+		"sha256:" + strings.Repeat("AB", 32): http.StatusBadRequest,
+		strings.Repeat("ab", 32):             http.StatusBadRequest,
 	} {
 		if r := get(key, nil); r.StatusCode != want {
 			t.Errorf("GET /parts/%s = %s, want %d", key, r.Status, want)

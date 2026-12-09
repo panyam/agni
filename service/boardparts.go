@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 	"sync"
 
 	"github.com/panyam/agni/core/render"
@@ -17,7 +18,8 @@ import (
 )
 
 // A PartStore keeps a board's parts by the SHA-256 of their bytes (agni issue 2196). Put stores the
-// bytes it reads and returns their key, 64 lowercase hex digits. Open answers ErrNotFound for a key
+// bytes it reads and returns their hash, "sha256:" and 64 lowercase hex digits, as goapplib's
+// blobs.Hash names a blob. Open answers ErrNotFound for a key
 // it does not hold, and the caller builds the part again. A part never changes, since its key is its
 // content, so a store may keep or drop it at any time.
 //
@@ -113,9 +115,19 @@ func (s *DesignViewService) partStore() PartStore {
 	return s.parts
 }
 
+// partKey is a part's hash, as PartRef.hash and goapplib's blobs.HashOf give it.
 func partKey(b []byte) string {
 	sum := sha256.Sum256(b)
-	return hex.EncodeToString(sum[:])
+	return "sha256:" + hex.EncodeToString(sum[:])
+}
+
+// partTypePrefix starts a part's media type. The full name of the message the bytes decode as
+// follows it.
+const partTypePrefix = "application/x-protobuf; messageType="
+
+// partMessage is the full name of the message a part decodes as, from its media type.
+func partMessage(ref *webapi.PartRef) string {
+	return strings.TrimPrefix(ref.GetType(), partTypePrefix)
 }
 
 // boardPart is one part's bytes and the ref the catalog names it by.
@@ -154,7 +166,7 @@ func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap) (*webap
 		if err != nil {
 			return nil, err
 		}
-		ref := &webapi.PartRef{Key: partKey(bs), Size: int64(len(bs)), Type: string(m.ProtoReflect().Descriptor().FullName())}
+		ref := &webapi.PartRef{Hash: partKey(bs), Size: int64(len(bs)), Type: partTypePrefix + string(m.ProtoReflect().Descriptor().FullName())}
 		parts = append(parts, boardPart{ref: ref, bytes: bs})
 		return ref, nil
 	}
@@ -265,8 +277,8 @@ func (s *DesignViewService) putParts(ctx context.Context, parts []boardPart) err
 		if err != nil {
 			return err
 		}
-		if key != p.ref.GetKey() {
-			return fmt.Errorf("the part store keyed a %s part %s, want %s", p.ref.GetType(), key, p.ref.GetKey())
+		if key != p.ref.GetHash() {
+			return fmt.Errorf("the part store keyed a %s part %s, want %s", partMessage(p.ref), key, p.ref.GetHash())
 		}
 	}
 	return nil
@@ -289,7 +301,7 @@ func (s *DesignViewService) GetBoardParts(ctx context.Context, req *webapi.GetBo
 	s.layerKeys.put("geometry:"+cat.GetGeometryKey(), req.GetSnapshot())
 	s.layerKeys.put("keys:"+cat.GetKeysKey(), req.GetSnapshot())
 	for _, ref := range catalogRefs(cat) {
-		s.layerKeys.put("part:"+ref.GetKey(), req.GetSnapshot())
+		s.layerKeys.put("part:"+ref.GetHash(), req.GetSnapshot())
 	}
 	return &webapi.GetBoardPartsResponse{Catalog: cat}, nil
 }
@@ -342,7 +354,7 @@ func (s *DesignViewService) openSnapPart(ctx context.Context, snap Snap, key str
 		return nil, 0, err
 	}
 	for _, p := range parts {
-		if p.ref.GetKey() == key {
+		if p.ref.GetHash() == key {
 			if err := s.putParts(ctx, []boardPart{p}); err != nil {
 				return nil, 0, err
 			}
@@ -354,7 +366,7 @@ func (s *DesignViewService) openSnapPart(ctx context.Context, snap Snap, key str
 
 // readPart decodes one of snap's parts into m.
 func (s *DesignViewService) readPart(ctx context.Context, snap Snap, ref *webapi.PartRef, m proto.Message) error {
-	rc, _, err := s.openSnapPart(ctx, snap, ref.GetKey())
+	rc, _, err := s.openSnapPart(ctx, snap, ref.GetHash())
 	if err != nil {
 		return err
 	}
