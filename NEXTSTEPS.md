@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `9e28f9e2`.
+Last pruned 2026-12-09, at `4ffc8ea9`.
 
 ## At a glance
 
@@ -28,9 +28,10 @@ Last pruned 2026-12-09, at `9e28f9e2`.
   pour board peaked at 393.6 MiB against a 550.3 MiB baseline, so the baseline wants lowering or the
   row stops catching a regression. PR 2307 closed #2278 at `9e28f9e2`: the viewer keeps fetched parts
   in Cache Storage by hash, so a reopen after the tokens change fetches none again. #2302 lands in
-  three stacked PRs, following the kind-service design on #2196. PR 2308 is step 1: rules, relations
-  and builtins read through a `model.Board` whose reads return errors, and the results stay the same
-  byte for byte. Epic #2196 blocks the mission. #2259 is next after #2302, P2. #2298 and #2299 are
+  three stacked PRs, following the kind-service design on #2196. PR 2308 merged step 1 at `4ffc8ea9`:
+  rules, relations and builtins read through a `model.Board` whose reads return errors, and the results
+  stay the same byte for byte. Step 2 is next: `Layer` handles, and lazy kind services reading
+  per-layer, drill and net-index parts (`architecture/reading-parts.md`). Epic #2196 blocks the mission. #2259 is next after #2302, P2. #2298 and #2299 are
   P3. The memory rows judge only headed runs.
 - **#2124, several replicas and pod sizing** (12 of 14). `make exercise-multi-replica` worked on the
   chart's defaults at `89d3ccd2` on 2026-12-07. Next is #2145 (P3, OpenTelemetry), then #2170 (P3).
