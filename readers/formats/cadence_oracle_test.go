@@ -19,7 +19,7 @@ const cadenceBaselineHeader = `# Known differences between each Cadence corpus f
 # rewrites a row's lines once the move is understood.
 `
 
-// cadenceOracle runs one row: it logs the three lines exercise_formats.sh reads, and holds diffs
+// cadenceOracle runs one row: it logs the three lines exercises/formats.sh reads, and holds diffs
 // to the baseline's lines for format and file. The files are in the corpus the default suite
 // already reads, so the rows run in every go test as well as in the exercise.
 func cadenceOracle(t *testing.T, format, file, compared string, read func() (string, []string, error)) {

@@ -45,7 +45,7 @@ afterAll(async () => {
 
 describe("the Lexicon panel", () => {
   it("tries an edit, matches agni lexicon --try row for row, saves the same file, and applies it", async () => {
-    const want = cliTry("hack/exercise-naming-usbh.yaml");
+    const want = cliTry("exercises/naming-usbh.yaml");
     expect(want.role_changes.length).toBeGreaterThan(0);
     expect(want.finding_changes.length).toBeGreaterThan(0);
     await withPage(browser, async (page) => {

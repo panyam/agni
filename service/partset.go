@@ -192,29 +192,40 @@ var errNoCatalog = errors.New("nothing to make parts from")
 
 // DefaultPartCopyLevel is the brotli quality of a part's copy unless the host picks another
 // (--part-copy-level, agni issue 2279). On the full pour board's 49 MB of parts, level 5 writes the
-// same 6.2 MB as level 6 in three quarters of the time, about a second on one core. Level 9 writes
-// the same bytes as 5, and level 11 about half on the pour board, at many times the time and twice
-// the encoder's memory.
+// same 6.2 MB as level 6 in three quarters of the time, about a second on one core.
 const DefaultPartCopyLevel = 5
+
+// partCopyWindow is the base-2 log of the copies' brotli window, 256 KiB. At brotli's own window for
+// quality 5, 4 MiB, an encoder sets up about 150 MiB to compress a 4 MiB part, and over 256 KiB
+// about 14 MiB. A part's repeats sit close together, so the pour board's 49 MB of parts compress to
+// 5.77 MiB rather than 5.82, and the parts build peaks about 65 MiB lower (agni issue 2258).
+const partCopyWindow = 18
+
+// CopyEncoder is the brotli encoding the parts' copies are written in at DefaultPartCopyLevel,
+// named "br". A host that hands the service a stage with WithCompressStage gives the stage this
+// encoder, and may compress its other copies, such as cached answers, with the same one, so each
+// worker keeps one encoder for both.
+func CopyEncoder() compress.Encoder { return compress.Brotli(DefaultPartCopyLevel, partCopyWindow) }
 
 // PartCopyEncoding is the name PartCopyEncoder gives its encoder on a compress.Stage. It is a lookup
 // key on the stage alone: the copy is still stored and sent as the Content-Encoding "br".
 const PartCopyEncoding = "br-parts"
 
-// PartCopyEncoder is a brotli encoder at level, named PartCopyEncoding, for a host that puts the
-// parts' copies on a stage beside an answer cache whose "br" encoder works at another level.
+// PartCopyEncoder is CopyEncoder at level, named PartCopyEncoding, for a host that puts the parts'
+// copies on a stage beside an answer cache whose "br" encoder works at another level (agni issue
+// 2279).
 func PartCopyEncoder(level int) compress.Encoder {
-	e := compress.Brotli(level, 0)
+	e := compress.Brotli(level, partCopyWindow)
 	e.Name = PartCopyEncoding
 	return e
 }
 
 // WithCompressStage has the service write its parts' brotli copies through stage, with the encoder
-// stage holds under encoding, which a host shares with anything else that compresses, such as the
-// answer cache, so the stage's workers bound the encoders the process holds at once (agni issue
-// 2258, goapplib#314). The encoder must write brotli, since each copy is sent as "br". A stage
-// without it fails each copy with compress.ErrUnknownEncoding. Without a stage, the service makes
-// one of one worker at DefaultPartCopyLevel on first use.
+// stage holds under encoding. A host shares stage with anything else that compresses and sizes by
+// how many encoders it may hold at once (agni issue 2258). The encoder must write brotli, since each
+// copy is sent as "br", such as CopyEncoder under "br" or PartCopyEncoder under PartCopyEncoding. A
+// stage without it fails each copy with compress.ErrUnknownEncoding. Without a stage, the service
+// makes one of one worker with CopyEncoder on first use.
 func (s *DesignViewService) WithCompressStage(stage *compress.Stage, encoding string) *DesignViewService {
 	s.copies, s.copyEncoding = stage, encoding
 	return s
@@ -224,8 +235,8 @@ func (s *DesignViewService) WithCompressStage(stage *compress.Stage, encoding st
 func (s *DesignViewService) compressStage() (*compress.Stage, string) {
 	s.copiesOnce.Do(func() {
 		if s.copies == nil {
-			s.copies = compress.NewStage(compress.StageOptions{Workers: 1, Encoders: []compress.Encoder{PartCopyEncoder(DefaultPartCopyLevel)}})
-			s.copyEncoding = PartCopyEncoding
+			s.copies = compress.NewStage(compress.StageOptions{Workers: 1, Encoders: []compress.Encoder{CopyEncoder()}})
+			s.copyEncoding = partEncoding
 		}
 	})
 	return s.copies, s.copyEncoding

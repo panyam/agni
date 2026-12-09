@@ -93,7 +93,7 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 		p, h := webapiconnect.NewDesignViewServiceHandler(NewDesignView(a.DesignView), timed)
 		answers := a.AnswerCache
 		if answers == nil {
-			answers = NewAnswerCache()
+			answers = NewAnswerCache(nil)
 		}
 		return p, answers.Wrap(h)
 	}))
