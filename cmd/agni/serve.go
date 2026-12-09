@@ -1262,6 +1262,14 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		if o.viewerRooms {
 			gate = gate.WithOwnAuth(relayPath)
 		}
+		if o.mcp == mcpHTTP {
+			// An MCP client finds where to sign in from /mcp's refusal (agni issue 2271).
+			pub := o.publicURL
+			if pub == "" {
+				pub = strings.TrimSuffix(urls[0], "/")
+			}
+			gate = gate.WithResource(authgate.Resource{Path: "/mcp", PublicURL: pub})
+		}
 		handler = gate.Wrap(mux)
 	}
 	srv := newHTTPServer(addr, requestQoS(handler))
