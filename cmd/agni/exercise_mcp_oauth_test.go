@@ -30,7 +30,7 @@ import (
 // in through agni, which signs her in through an OIDC issuer standing in for Entra. Her group, hw,
 // holds a grant on one private repo's board and not the other's. The test prints one row per step
 // and writes the table to $EXERCISE_OUT/mcp-oauth.md when that is set. It fails on a step that ran
-// and failed, and a step whose ticket hasn't landed waits on it.
+// and failed.
 func TestExerciseMCPOAuth(t *testing.T) {
 	g := newGrantStore(t)
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
@@ -54,7 +54,7 @@ func TestExerciseMCPOAuth(t *testing.T) {
 	} else {
 		rows = append(rows, exerciseRow{"3. tools answer", "fail", "no token, since step 2 failed"}, exerciseRow{"4. refresh and revoke", "fail", "no token, since step 2 failed"})
 	}
-	rows = append(rows, exerciseRow{"5. open on a trusted network", "waits", "waits on #2273: with --mcp-auth none the tools answer with no token"})
+	rows = append(rows, openMCPStep(t, g))
 
 	report := "## MCP sign-in exercise (mission #2276)\n\n" + exerciseTable(rows) + "\n"
 	fmt.Print(report)
@@ -68,6 +68,42 @@ func TestExerciseMCPOAuth(t *testing.T) {
 			t.Errorf("%s: %s", r.step, r.detail)
 		}
 	}
+}
+
+// openMCPStep is step 5. The same store served with --mcp-auth none on localhost, and a grant to
+// mcp:open on one repo, answers an MCP client that sends no token: the granted board reads, and the
+// other repo's board is refused (agni issue 2273).
+func openMCPStep(t *testing.T, g *grantStore) exerciseRow {
+	const step = "5. open on a trusted network"
+	o := g.opts("github://acme/board=" + openMCPCaller)
+	o.store, o.mcp, o.mcpAuth = testStore(t, g.store), mcpHTTP, mcpAuthNone
+	server := strings.TrimSuffix(serveViewer(t, o), "/")
+	c := client.NewClient(server+"/mcp", core.Implementation{Name: "mcp-oauth-exercise", Version: "0"})
+	if err := c.Connect(context.Background()); err != nil {
+		return exerciseRow{step, "fail", "connecting with no token: " + err.Error()}
+	}
+	defer c.Close()
+	listed, err := toolText(c, "designs", map[string]any{})
+	if err != nil {
+		return exerciseRow{step, "fail", "designs with no token: " + err.Error()}
+	}
+	path := func(name string) string {
+		m := regexp.MustCompile(`(\S+)\s+\(` + name + `\)`).FindStringSubmatch(listed)
+		if m == nil {
+			return ""
+		}
+		return m[1]
+	}
+	if _, err := toolText(c, "design", map[string]any{"design": path("bb")}); err != nil {
+		return exerciseRow{step, "fail", fmt.Sprintf("design bb, granted to %s: %v", openMCPCaller, err)}
+	}
+	if _, err := toolText(c, "design", map[string]any{"design": path("oo")}); err == nil {
+		return exerciseRow{step, "fail", "design oo, which no grant opens to " + openMCPCaller + ", answered"}
+	}
+	if !strings.Contains(listed, "bb") {
+		return exerciseRow{step, "fail", "designs lists " + listed}
+	}
+	return exerciseRow{step, "ok", "with --mcp-auth none on localhost, a client with no token reads bb, granted to " + openMCPCaller + ", and is refused oo"}
 }
 
 type exerciseRow struct{ step, status, detail string }

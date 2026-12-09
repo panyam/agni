@@ -10,6 +10,7 @@ import (
 	"maps"
 	"net"
 	"net/http"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"sort"
@@ -21,8 +22,8 @@ import (
 
 	"github.com/panyam/agni/internal/archivefs"
 	"github.com/panyam/agni/internal/authgate"
-	"github.com/panyam/agni/internal/mcpauth"
 	"github.com/panyam/agni/internal/grants"
+	"github.com/panyam/agni/internal/mcpauth"
 	"github.com/panyam/agni/internal/wasmengine"
 	"github.com/panyam/goapplib/immutable"
 	"github.com/panyam/goapplib/storage/connections"
@@ -105,6 +106,8 @@ func serveCmd() *cobra.Command {
 	var importMaxFiles int
 	var importMaxBytes int64
 	var mcp bool
+	var mcpAuth string
+	var trustedNetworks []string
 	var viewerRooms bool
 	var boardLayers string
 	var auth, tlsCert, tlsKey, connectionsKey string
@@ -166,6 +169,14 @@ func serveCmd() *cobra.Command {
 			}
 			if err := authgate.CheckFlags(auth, storeURL, tlsCert, tlsKey, addr, proxies); err != nil {
 				return err
+			}
+			var mcpNets []netip.Prefix
+			if mcp {
+				if mcpAuth, mcpNets, err = checkMCPAuth(mcpAuth, auth, addr, trustedNetworks); err != nil {
+					return err
+				}
+			} else if mcpAuth != "" || len(trustedNetworks) > 0 {
+				return fmt.Errorf("--mcp-auth and --trusted-network decide who may call /mcp, so they need --mcp")
 			}
 			if connectionsKey != "" && (store == nil || uploadsDir == "") {
 				return fmt.Errorf("--connections-key seals people's tokens in --store, so it needs --store and --uploads")
@@ -318,12 +329,16 @@ func serveCmd() *cobra.Command {
 				importMaxFiles:  importMaxFiles,
 				importMaxBytes:  importMaxBytes,
 				mcp:             mcpMode,
+				mcpAuth:         mcpAuth,
+				mcpNets:         mcpNets,
 				viewerRooms:     viewerRooms,
 				boardLayers:     boardLayers,
 			})
 		},
 	}
 	c.Flags().StringVar(&addr, "addr", ":8080", "address to listen on")
+	c.Flags().StringVar(&mcpAuth, "mcp-auth", "", "how /mcp checks its callers (agni issue 2273): \""+mcpAuthOAuth+"\" signs each MCP client in through this server, which signs the person in as the viewer does, and is the default with --auth; \""+mcpAuthNone+"\" serves /mcp with no sign-in, and is the default without --auth. With --auth and none, every call acts as "+openMCPCaller+", which a --grant names to open a source to it. none on an address other than localhost needs --trusted-network")
+	c.Flags().StringArrayVar(&trustedNetworks, "trusted-network", nil, "with --mcp-auth none, a network that may call /mcp, as a CIDR such as 10.0.0.0/8; a call from elsewhere gets 403. It repeats. The caller's address is read through --trusted-proxy. 0.0.0.0/0 and ::/0 admit every address")
 	c.Flags().BoolVar(&mcp, "mcp", false, "also serve the analysis over the Model Context Protocol at /mcp (streamable HTTP), for an LLM client such as Claude Code: queries, checks, traces, diffs and reviews as tools, each answer with its rows, citations and a viewer link. `agni mcp` serves the same tools over stdio")
 	c.Flags().BoolVar(&viewerRooms, "viewer-rooms", false, "with --mcp, let an agent drive the viewer tabs open on this server (agni issue 1154): each tab offers viewer_show_sheet, viewer_locate_verdict and the rest of ViewerPageService as tools, through a relay served at /relay/, and takes calls only once its reader turns on \"Let agents drive this tab\". Off by default")
 	c.Flags().StringVar(&boardLayers, "board-layers", "side", "the layers a board opens with in the viewer when its reader has chosen none (agni issue 2185): side shows the side in view, its outer copper, silkscreen, edge and drills, and fetches each other layer when it is shown; all shows every layer but the fab and documentation rows, as boards opened before")
@@ -538,6 +553,10 @@ type viewerOpts struct {
 	// mcp serves the services over the Model Context Protocol as well (agni issue 910): mcpHTTP at
 	// /mcp beside the Connect API, or mcpStdio on stdin and stdout in place of the listener.
 	mcp string
+	// mcpAuth is how /mcp checks its callers, mcpAuthOAuth or mcpAuthNone (agni issue 2273), and
+	// mcpNets the networks an open /mcp answers. No networks admits every address.
+	mcpAuth string
+	mcpNets []netip.Prefix
 	// mcpLinks names a running `agni serve`, and an answer over stdio links to that viewer. Empty
 	// withholds links. Over HTTP the server links to itself.
 	mcpLinks string
@@ -657,6 +676,14 @@ const defaultDesignCache = 75
 
 // runViewer builds and runs the viewer server for both `serve` and `open`.
 func runViewer(cmd *cobra.Command, o viewerOpts) error {
+	if o.mcpAuth == "" {
+		// serve's flags settle it. A caller that builds viewerOpts itself, as a test does, gets the
+		// same default: oauth with --auth, none without (agni issue 2273).
+		o.mcpAuth = mcpAuthNone
+		if o.auth != "" {
+			o.mcpAuth = mcpAuthOAuth
+		}
+	}
 	// life ends when the server stops, and stops the work it started, such as the uploads sweep.
 	base := cmd.Context()
 	if base == nil {
@@ -945,6 +972,12 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		workspace.WithSignInURL(authgate.SignInPath)
 	}
 	features := []string{"grpc"}
+	switch {
+	case o.mcp == mcpHTTP && o.mcpAuth == mcpAuthOAuth:
+		features = append(features, "mcp_oauth")
+	case o.mcp == mcpHTTP:
+		features = append(features, "mcp_open")
+	}
 	if o.auth != "" {
 		// A caller on another machine has no business with the server's folder layout.
 		workspace.WithHiddenRoots()
@@ -1153,7 +1186,11 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			}
 			defer vr.Close()
 		}
-		mux.Handle("/mcp", mcpserver.HTTPHandler(mcpSrv, "/mcp"))
+		var mcpHandler http.Handler = mcpserver.HTTPHandler(mcpSrv, "/mcp")
+		if o.mcpAuth == mcpAuthNone {
+			mcpHandler = openMCP(mcpHandler, o.mcpNets, o.trustedProxies, o.auth != "")
+		}
+		mux.Handle("/mcp", mcpHandler)
 	}
 	if assets.viewer {
 		mux.Handle("/static/", http.StripPrefix("/static/", staticHandler(filepath.Join(dir, "static"))))
@@ -1263,7 +1300,11 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		if o.viewerRooms {
 			gate = gate.WithOwnAuth(relayPath)
 		}
-		if o.mcp == mcpHTTP {
+		if o.mcp == mcpHTTP && o.mcpAuth == mcpAuthNone {
+			// An open /mcp checks its own callers' networks, and acts as openMCPCaller (agni issue 2273).
+			gate = gate.WithOwnAuth("/mcp")
+		}
+		if o.mcp == mcpHTTP && o.mcpAuth == mcpAuthOAuth {
 			// An MCP client finds where to sign in from /mcp's refusal (agni issue 2271).
 			pub := o.publicURL
 			if pub == "" {
@@ -1305,7 +1346,14 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			}
 		}
 		if o.mcp == mcpHTTP {
-			fmt.Fprintf(os.Stderr, "  MCP: %smcp (streamable HTTP; localhost origins only)\n", urls[0])
+			who := "MCP clients sign in through this server"
+			switch {
+			case o.mcpAuth == mcpAuthNone && len(o.mcpNets) > 0:
+				who = fmt.Sprintf("open, with no sign-in, to %v", o.mcpNets)
+			case o.mcpAuth == mcpAuthNone:
+				who = "open, with no sign-in"
+			}
+			fmt.Fprintf(os.Stderr, "  MCP: %smcp (streamable HTTP; localhost origins only; %s)\n", urls[0], who)
 		}
 		if o.viewerRooms {
 			fmt.Fprintf(os.Stderr, "  viewer rooms: %srelay/ (an agent drives a tab once its reader turns on \"Let agents drive this tab\")\n", urls[0])
