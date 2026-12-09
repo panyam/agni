@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/panyam/goapplib/compress"
 	"github.com/panyam/goapplib/storage/blobs"
 	"github.com/panyam/goapplib/storage/mounts"
 	"golang.org/x/sync/errgroup"
@@ -194,23 +195,31 @@ var errNoCatalog = errors.New("nothing to make parts from")
 // core.
 const partCopyLevel = 5
 
-// PartCopyLevel is the brotli quality the parts' copies are written at, for a host that makes the
-// CompressStage it hands WithCompressStage.
-const PartCopyLevel = partCopyLevel
+// partCopyWindow is the base-2 log of the copies' brotli window, 256 KiB. At brotli's own window for
+// quality 5, 4 MiB, an encoder sets up about 150 MiB to compress a 4 MiB part, and over 256 KiB
+// about 14 MiB. A part's repeats sit close together, so the pour board's 49 MB of parts compress to
+// 5.77 MiB rather than 5.82, and the parts build peaks about 65 MiB lower (agni issue 2258).
+const partCopyWindow = 18
+
+// CopyEncoder is the brotli encoding the parts' copies are written in. A host that hands the
+// service a stage with WithCompressStage gives the stage this encoder, and may compress its other
+// copies, such as cached answers, with the same one, so each worker keeps one encoder for both.
+func CopyEncoder() compress.Encoder { return compress.Brotli(partCopyLevel, partCopyWindow) }
 
 // WithCompressStage has the service write its parts' brotli copies through stage, which a host
 // shares with anything else that compresses and sizes by how many encoders it may hold at once
-// (agni issue 2258). Without one, the service makes a stage of one worker on first use.
-func (s *DesignViewService) WithCompressStage(stage *CompressStage) *DesignViewService {
+// (agni issue 2258). The stage needs CopyEncoder among its encoders. Without one, the service makes
+// a stage of one worker on first use.
+func (s *DesignViewService) WithCompressStage(stage *compress.Stage) *DesignViewService {
 	s.copies = stage
 	return s
 }
 
 // compressStage is the stage the service writes copies through.
-func (s *DesignViewService) compressStage() *CompressStage {
+func (s *DesignViewService) compressStage() *compress.Stage {
 	s.copiesOnce.Do(func() {
 		if s.copies == nil {
-			s.copies = NewCompressStage(1, partCopyLevel)
+			s.copies = compress.NewStage(compress.StageOptions{Workers: 1, Encoders: []compress.Encoder{CopyEncoder()}})
 		}
 	})
 	return s.copies
@@ -225,7 +234,7 @@ func (s *DesignViewService) compressStage() *CompressStage {
 type partWriter struct {
 	ctx    context.Context
 	store  PartStore
-	copies *CompressStage
+	copies *compress.Stage
 	g      *errgroup.Group
 	// keep, when set, picks the parts to write by hash, and the rest are passed over.
 	keep func(hash string) bool
@@ -237,7 +246,7 @@ type partWriter struct {
 func (s *DesignViewService) writeParts(ctx context.Context, keep func(hash string) bool) *partWriter {
 	g, gctx := errgroup.WithContext(ctx)
 	copies := s.compressStage()
-	g.SetLimit(copies.Workers())
+	g.SetLimit(copies.Stats().Workers)
 	return &partWriter{ctx: gctx, store: s.Parts(), copies: copies, g: g, keep: keep, wrote: map[string]bool{}}
 }
 
@@ -265,7 +274,7 @@ func (w *partWriter) wait() error { return w.g.Wait() }
 
 // putCopy writes p's brotli copy beside it, compressed by the stage.
 func (w *partWriter) putCopy(p designPart) error {
-	out, err := w.copies.Compress(w.ctx, p.bytes)
+	out, err := w.copies.Compress(w.ctx, partEncoding, p.bytes)
 	if err != nil {
 		return err
 	}
