@@ -45,6 +45,9 @@ export const BUS_HALF_WIDTH = 150_000;
 // rather than into each cell.
 const GRID = 256;
 const BIG_CELLS = 256;
+// A triangles primitive with more than CELLED_TRIANGLES triangles, such as a plane's pour, buckets its
+// triangles by the same cells, so a pick tests only those near it (agni issue 2181).
+const CELLED_TRIANGLES = 64;
 
 // A Target is one keyed primitive the picker can return, with the selection it names and the slack
 // its kind gets beyond its drawn shape, in world units. A filled target covers the inside of its
@@ -58,6 +61,12 @@ interface Target {
   filled: boolean;
 }
 
+// PickCount counts the triangles a pick tests, for a test to hold a pick to the triangles near it
+// (agni issue 2181).
+export interface PickCount {
+  triangles: number;
+}
+
 // PickIndex answers which keyed thing lies under a world point on one packed sheet.
 export class PickIndex {
   private readonly targets: Target[] = [];
@@ -65,6 +74,11 @@ export class PickIndex {
   private readonly big: number[] = [];
   // parts lists each part's targets, since an area holds a part only when all of them lie inside.
   private readonly parts = new Map<string, number[]>();
+  // pins lists each pin's targets by "ref.pin", for padCentre to find a pin's lands.
+  private readonly pins = new Map<string, number[]>();
+  // triCells holds, for each primitive with more than CELLED_TRIANGLES triangles, its triangles'
+  // first vertices by cell, built the first time a pick reaches it.
+  private readonly triCells = new Map<number, TriCells>();
   private readonly cell: number;
   private readonly minX: number;
   private readonly minY: number;
@@ -94,8 +108,21 @@ export class PickIndex {
   //
   // depth gives a primitive's place in the draw order, for a view that draws out of pack order, such
   // as a board seen from below (strataDrawOrder). Without it the pack order is the draw order.
-  pick(x: number, y: number, perPx: number, hidden: ReadonlySet<number> = new Set(), depth?: Int32Array): Selection | null {
-    const near = [...this.near(x, y, PROBE_R * Math.SQRT2 * perPx)];
+  //
+  // count, when given, adds the triangles the pick tests.
+  pick(x: number, y: number, perPx: number, hidden: ReadonlySet<number> = new Set(), depth?: Int32Array, count?: PickCount): Selection | null {
+    return this.pickAmong([...this.near(x, y, PROBE_R * Math.SQRT2 * perPx)], x, y, perPx, hidden, depth, count);
+  }
+
+  // pinAt returns the pin pick would name at world (x, y), or null where pick names anything else or
+  // nothing. It tests only pins, so the measuring tool's snap never walks a pour (agni issue 2181).
+  // bestOf ranks a pin first, so a pin pick finds is the one pinAt finds.
+  pinAt(x: number, y: number, perPx: number, hidden: ReadonlySet<number> = new Set(), depth?: Int32Array, count?: PickCount): Selection | null {
+    const near = [...this.near(x, y, PROBE_R * Math.SQRT2 * perPx)].filter((i) => this.targets[i].sel.kind === "pin");
+    return this.pickAmong(near, x, y, perPx, hidden, depth, count);
+  }
+
+  private pickAmong(near: number[], x: number, y: number, perPx: number, hidden: ReadonlySet<number>, depth: Int32Array | undefined, count: PickCount | undefined): Selection | null {
     const found: Selection[] = [];
     for (const [dx, dy] of PROBES) {
       // Screen Y runs down and world Y up, so a probe below the click is lower in the world.
@@ -106,7 +133,7 @@ export class PickIndex {
         if (hidden.has(this.sheet.primitives[t.primitive].group)) continue;
         const b = t.bounds;
         if (px < b.minX - t.slack || px > b.maxX + t.slack || py < b.minY - t.slack || py > b.maxY + t.slack) continue;
-        if ((t.filled && this.inside(t.primitive, px, py)) || this.distance(t.primitive, px, py) <= t.slack) here.push({ sel: t.sel, z: depth ? depth[t.primitive] : t.primitive });
+        if ((t.filled && this.inside(t.primitive, px, py)) || this.distance(t.primitive, px, py, t.slack, count) <= t.slack) here.push({ sel: t.sel, z: depth ? depth[t.primitive] : t.primitive });
       }
       // Under one probe the topmost comes first, as elementFromPoint answers. A sheet packs in
       // paint order, so a later primitive is drawn over an earlier one, and a front track beats a
@@ -125,8 +152,8 @@ export class PickIndex {
   padCentre(sel: Selection, x: number, y: number, hidden: ReadonlySet<number> = new Set()): { x: number; y: number } | null {
     let best: { x: number; y: number } | null = null;
     let bestD = Infinity;
-    for (const t of this.targets) {
-      if (t.sel.kind !== "pin" || t.sel.ref !== sel.ref || t.sel.pin !== sel.pin) continue;
+    for (const i of this.pins.get(`${sel.ref}.${sel.pin}`) ?? []) {
+      const t = this.targets[i];
       if (hidden.has(this.sheet.primitives[t.primitive].group)) continue;
       const c = { x: (t.bounds.minX + t.bounds.maxX) / 2, y: (t.bounds.minY + t.bounds.maxY) / 2 };
       const d = Math.hypot(c.x - x, c.y - y);
@@ -179,6 +206,12 @@ export class PickIndex {
       const list = this.parts.get(t.sel.ref);
       if (list) list.push(i);
       else this.parts.set(t.sel.ref, [i]);
+    }
+    if (t.sel.kind === "pin") {
+      const key = `${t.sel.ref}.${t.sel.pin}`;
+      const list = this.pins.get(key);
+      if (list) list.push(i);
+      else this.pins.set(key, [i]);
     }
     const b = t.bounds;
     const x0 = this.cellX(b.minX - t.slack), x1 = this.cellX(b.maxX + t.slack);
@@ -253,7 +286,9 @@ export class PickIndex {
 
   // distance is how far (x, y) lies from a primitive's drawn shape: 0 inside a filled one, and the
   // distance to the nearest point, segment or triangle edge otherwise.
-  private distance(i: number, x: number, y: number): number {
+  // slack is as far as the caller looks. A primitive whose triangles sit in cells answers Infinity when
+  // none lies within slack of the point.
+  private distance(i: number, x: number, y: number, slack = 0, count?: PickCount): number {
     const p = this.sheet.primitives[i];
     const v = this.sheet.vertices;
     const at = (j: number): [number, number] => [v[(p.firstVertex + j) * 2], v[(p.firstVertex + j) * 2 + 1]];
@@ -272,17 +307,82 @@ export class PickIndex {
         for (let j = 0; j < n; j++) best = Math.min(best, segmentDistance(x, y, at(j), at((j + 1) % p.count)));
         return best;
       }
-      case KIND_TRIANGLES:
+      case KIND_TRIANGLES: {
+        const n = Math.floor(p.count / 3);
+        if (n > CELLED_TRIANGLES) return this.celledDistance(i, x, y, slack, count);
+        if (count) count.triangles += n;
         for (let j = 0; j + 2 < p.count; j += 3) {
           const a = at(j), b = at(j + 1), c = at(j + 2);
           if (inTriangle(x, y, a, b, c)) return 0;
           best = Math.min(best, segmentDistance(x, y, a, b), segmentDistance(x, y, b, c), segmentDistance(x, y, c, a));
         }
         return best;
+      }
       default:
         return Infinity;
     }
   }
+
+  // celledDistance is distance for a primitive with many triangles. It tests only the triangles in
+  // the cells within slack of the point, since no other triangle can lie within slack of it.
+  private celledDistance(i: number, x: number, y: number, slack: number, count?: PickCount): number {
+    const tc = this.triCellsOf(i);
+    const v = this.sheet.vertices;
+    const base = this.sheet.primitives[i].firstVertex;
+    let best = Infinity;
+    const test = (j: number): boolean => {
+      if (count) count.triangles++;
+      const o = (base + j) * 2;
+      const a: [number, number] = [v[o], v[o + 1]], b: [number, number] = [v[o + 2], v[o + 3]], c: [number, number] = [v[o + 4], v[o + 5]];
+      if (inTriangle(x, y, a, b, c)) return true;
+      best = Math.min(best, segmentDistance(x, y, a, b), segmentDistance(x, y, b, c), segmentDistance(x, y, c, a));
+      return false;
+    };
+    for (const j of tc.wide) if (test(j)) return 0;
+    const x0 = this.cellX(x - slack), x1 = this.cellX(x + slack);
+    const y0 = this.cellY(y - slack), y1 = this.cellY(y + slack);
+    for (let cx = x0; cx <= x1; cx++) {
+      for (let cy = y0; cy <= y1; cy++) {
+        for (const j of tc.cells.get(cx * 65536 + cy) ?? []) if (test(j)) return 0;
+      }
+    }
+    return best;
+  }
+
+  // triCellsOf buckets a primitive's triangles by the cells their bounds cover. A triangle spanning
+  // more than BIG_CELLS cells, such as a long sliver, goes on a list tested on every pick.
+  private triCellsOf(i: number): TriCells {
+    const have = this.triCells.get(i);
+    if (have) return have;
+    const p = this.sheet.primitives[i];
+    const v = this.sheet.vertices;
+    const tc: TriCells = { cells: new Map(), wide: [] };
+    for (let j = 0; j + 2 < p.count; j += 3) {
+      const o = (p.firstVertex + j) * 2;
+      const x0 = this.cellX(Math.min(v[o], v[o + 2], v[o + 4])), x1 = this.cellX(Math.max(v[o], v[o + 2], v[o + 4]));
+      const y0 = this.cellY(Math.min(v[o + 1], v[o + 3], v[o + 5])), y1 = this.cellY(Math.max(v[o + 1], v[o + 3], v[o + 5]));
+      if ((x1 - x0 + 1) * (y1 - y0 + 1) > BIG_CELLS) {
+        tc.wide.push(j);
+        continue;
+      }
+      for (let cx = x0; cx <= x1; cx++) {
+        for (let cy = y0; cy <= y1; cy++) {
+          const key = cx * 65536 + cy;
+          const list = tc.cells.get(key);
+          if (list) list.push(j);
+          else tc.cells.set(key, [j]);
+        }
+      }
+    }
+    this.triCells.set(i, tc);
+    return tc;
+  }
+}
+
+// TriCells is one primitive's triangles by cell, each named by its first vertex within the primitive.
+interface TriCells {
+  cells: Map<number, number[]>;
+  wide: number[];
 }
 
 // drawnOnPacked lists the parts and nets a packed sheet draws, as svgview.ts's drawnOnSheet reads

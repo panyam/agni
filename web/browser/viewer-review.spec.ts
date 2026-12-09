@@ -115,7 +115,7 @@ const mb = (n: number) => `${(n / (1 << 20)).toFixed(1)} MB`;
 function pourBoardDir(): string {
   if (process.env.POURBOARD_DIR) return process.env.POURBOARD_DIR;
   const dir = mkdtempSync(join(tmpdir(), "agni-review-pourboard-"));
-  execFileSync("go", ["run", "./tools/pourboard", "-cols", "12", "-rows", "10", "-meander", "4", "-parts", "-o", join(dir, "pourboard.xml")], { cwd: repoRoot, stdio: "inherit" });
+  execFileSync("go", ["run", "./tools/pourboard", "-cols", "12", "-rows", "10", "-meander", "4", "-parts", "-keepout", "2", "-o", join(dir, "pourboard.xml")], { cwd: repoRoot, stdio: "inherit" });
   return dir;
 }
 
@@ -419,9 +419,11 @@ describe("the viewer improvements exercise", () => {
         return text;
       });
 
-      // #2181: on the pour board, Measure's readout keeps up with the cursor.
+      // #2181: on the pour board with its planes shown, Measure's readout keeps up with the cursor,
+      // across the board and in the keepout at its centre. No copper lies near the keepout, so there
+      // the canvas's own snap runs inside every plane's bounds.
       await step("Measure keeps up", "pourboard", { waitsOn: ["#2181"], timed: true }, async () => {
-        await page.goto(`${pb.server.base}/mounts/pb/pourboard.xml/view?mode=webgl&sheet=board`, { waitUntil: "commit" });
+        await page.goto(`${pb.server.base}/mounts/pb/pourboard.xml/view?mode=webgl&sheet=board&layers=all`, { waitUntil: "commit" });
         await page.waitForSelector(BOARD_ON_CANVAS, { timeout: 120_000 });
         await pressOver(page, '[data-dock-panel="canvas"]', "m");
         await page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".canvas-wrap [data-measure]")?.dataset.measureFeatures ?? 0) > 0, null, { timeout: 120_000 });
@@ -452,8 +454,17 @@ describe("the viewer improvements exercise", () => {
           await page.mouse.move(box.x + box.width * (0.15 + 0.7 * f), box.y + box.height * (0.3 + 0.4 * Math.sin(f * Math.PI)));
         }
         if ((await cursor.textContent()) === before) throw new Error("the readout did not follow the cursor");
+        // The board fits the canvas, so the keepout sits at its centre. A spiral inside it reads no
+        // feature, or the sweep missed it.
+        const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+        for (let i = 0; i < 120; i++) {
+          const a = (i / 120) * 6 * Math.PI;
+          const r = 0.02 * box.width * (0.3 + 0.7 * (i / 119));
+          await page.mouse.move(cx + r * Math.cos(a), cy + r * Math.sin(a));
+          if (i % 30 === 0 && (await page.locator(".canvas-wrap [data-measure-feature]").first().textContent())) throw new Error("the sweep left the keepout");
+        }
         const times = (await page.evaluate(() => (window as unknown as { __moves: number[] }).__moves)).sort((x, y) => x - y);
-        if (times.length < 60) throw new Error(`only ${times.length} of 120 moves reached the page`);
+        if (times.length < 120) throw new Error(`only ${times.length} of 240 moves reached the page`);
         // The frames drawn during the sweep, the first one dropped since it started before it.
         const frames = (await page.evaluate(() => (window as unknown as { __frames: number[] }).__frames)).slice(1).sort((x, y) => x - y);
         const p95Frame = frames[Math.floor(frames.length * 0.95)] ?? 0;
@@ -514,6 +525,14 @@ describe("the viewer improvements exercise", () => {
       // R119 is too small to click alone, so the step clicks the first part with a clear point.
       await step("pop out", "jetson-cut", { needs: ["board beside schematic"] }, async () => {
         await boardBeside(page, probe.server.base);
+        // The step picks a part through the SVG view's pick layer, which a WebGL view has none of. On a
+        // GPU the view opens in WebGL, so the step draws it in SVG first, as the canvas's ?mode=svg
+        // does (agni issue 2263). popout.spec.ts pops a WebGL view out and draws it again.
+        const webgl = page.locator(`${PANE} .sheetview-renderer input`).first();
+        if (await webgl.isChecked()) {
+          await webgl.uncheck({ timeout: PROBE_MS });
+          await page.waitForSelector(`${PANE} .picks-front`, { timeout: 60_000 });
+        }
         const boardRow = async () => {
           await page.locator(".dock-panels-btn").click({ timeout: PROBE_MS });
           return page.locator(".dock-panels-row", { hasText: /Board/ }).last();
