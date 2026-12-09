@@ -16,7 +16,8 @@ type padOpening struct {
 	layer string
 }
 
-// padOpenings lists every pad's windows on the board's mask and paste layers, in placement order.
+// padOpenings lists every pad's windows on the board's mask and paste layers, in placement order,
+// then each untented via's.
 // A copper pad opens the mask by its mask margin and takes paste by its paste margin, on each mask
 // and paste layer its layers name. A pad in openings, which has no copper, opens at its own size, as
 // KiCad draws it.
@@ -41,6 +42,23 @@ func padOpenings(b *geom.BoardGeometry) []padOpening {
 				if g := grownPad(pad, 0, 0); g != nil {
 					out = append(out, padOpening{pl: pl, pad: g, layer: ly})
 				}
+			}
+		}
+	}
+	// A via the mask leaves open on a side has a round window there, its land grown by its mask
+	// margin (agni issue 2231). It draws as a pad of a placement at the via's centre.
+	for _, nc := range b.GetNets() {
+		for _, v := range nc.GetVias() {
+			if len(v.GetMaskLayers()) == 0 {
+				continue
+			}
+			d := v.GetSize() + 2*v.GetMaskMargin()
+			if d <= 0 {
+				continue
+			}
+			pl := &geom.ComponentPlacement{At: v.GetAt()}
+			for _, ly := range v.GetMaskLayers() {
+				out = append(out, padOpening{pl: pl, pad: &geom.Pad{Shape: "circle", Size: &geom.Point{X: d, Y: d}}, layer: ly})
 			}
 		}
 	}

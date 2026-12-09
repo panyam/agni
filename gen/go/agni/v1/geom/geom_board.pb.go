@@ -1915,7 +1915,14 @@ type Via struct {
 	Padstack string `protobuf:"bytes,6,opt,name=padstack,proto3" json:"padstack,omitempty"`
 	// drill_slot makes the hole a slot, as Pad.drill_slot does, turned in the board's frame. drill
 	// is then the slot's width (agni 2068).
-	DrillSlot     *DrillSlot `protobuf:"bytes,7,opt,name=drill_slot,json=drillSlot,proto3" json:"drill_slot,omitempty"`
+	DrillSlot *DrillSlot `protobuf:"bytes,7,opt,name=drill_slot,json=drillSlot,proto3" json:"drill_slot,omitempty"`
+	// mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+	// (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+	// that names none is tented on both sides.
+	MaskLayers []string `protobuf:"bytes,8,rep,name=mask_layers,json=maskLayers,proto3" json:"mask_layers,omitempty"`
+	// mask_margin is how far the mask's window reaches past the via's land on each side, in unit_nm
+	// units, as the reader resolved it. Unset means 0.
+	MaskMargin    *int64 `protobuf:"varint,9,opt,name=mask_margin,json=maskMargin,proto3,oneof" json:"mask_margin,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1997,6 +2004,20 @@ func (x *Via) GetDrillSlot() *DrillSlot {
 		return x.DrillSlot
 	}
 	return nil
+}
+
+func (x *Via) GetMaskLayers() []string {
+	if x != nil {
+		return x.MaskLayers
+	}
+	return nil
+}
+
+func (x *Via) GetMaskMargin() int64 {
+	if x != nil && x.MaskMargin != nil {
+		return *x.MaskMargin
+	}
+	return 0
 }
 
 // Zone is a region the designer drew to be filled with a net's copper, with its net, its layer, and
@@ -2228,7 +2249,7 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\x01b\x18\x02 \x01(\v2\x13.agni.v1.geom.PointR\x01b\x12\x14\n" +
 	"\x05width\x18\x03 \x01(\x03R\x05width\x12\x14\n" +
 	"\x05layer\x18\x04 \x01(\tR\x05layer\x12%\n" +
-	"\x03mid\x18\x05 \x01(\v2\x13.agni.v1.geom.PointR\x03mid\"\xe2\x01\n" +
+	"\x03mid\x18\x05 \x01(\v2\x13.agni.v1.geom.PointR\x03mid\"\xb9\x02\n" +
 	"\x03Via\x12#\n" +
 	"\x02at\x18\x01 \x01(\v2\x13.agni.v1.geom.PointR\x02at\x12\x12\n" +
 	"\x04size\x18\x02 \x01(\x03R\x04size\x12\x14\n" +
@@ -2238,7 +2259,12 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\blayer_to\x18\x05 \x01(\tR\alayerTo\x12\x1a\n" +
 	"\bpadstack\x18\x06 \x01(\tR\bpadstack\x126\n" +
 	"\n" +
-	"drill_slot\x18\a \x01(\v2\x17.agni.v1.geom.DrillSlotR\tdrillSlot\"`\n" +
+	"drill_slot\x18\a \x01(\v2\x17.agni.v1.geom.DrillSlotR\tdrillSlot\x12\x1f\n" +
+	"\vmask_layers\x18\b \x03(\tR\n" +
+	"maskLayers\x12$\n" +
+	"\vmask_margin\x18\t \x01(\x03H\x00R\n" +
+	"maskMargin\x88\x01\x01B\x0e\n" +
+	"\f_mask_margin\"`\n" +
 	"\x04Zone\x12\x10\n" +
 	"\x03net\x18\x01 \x01(\tR\x03net\x12\x14\n" +
 	"\x05layer\x18\x02 \x01(\tR\x05layer\x120\n" +
@@ -2353,6 +2379,7 @@ func file_agni_v1_geom_geom_board_proto_init() {
 	file_agni_v1_geom_geom_board_proto_msgTypes[9].OneofWrappers = []any{}
 	file_agni_v1_geom_geom_board_proto_msgTypes[13].OneofWrappers = []any{}
 	file_agni_v1_geom_geom_board_proto_msgTypes[18].OneofWrappers = []any{}
+	file_agni_v1_geom_geom_board_proto_msgTypes[22].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

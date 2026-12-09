@@ -6,7 +6,7 @@
 # the window's size and centre. A region, a filled graphic on the layer, is left out. This writes core/render/testdata/<board>.kicadmask.tsv in agni's
 # board frame (millimetres, Y up), one `window` row per flash: its layer, centre, and the width and
 # height of the box around it. TestPadWindowsSitWhereKiCadPlotsThem holds agni's windows to these
-# rows, so CI needs no KiCad. Do not hand-edit an output; the point of the file is that we did not
+# rows, so CI needs no KiCad. It also writes the openings board's IPC-2581 export beside them. Do not hand-edit an output; the point of the file is that we did not
 # choose it.
 #
 # Usage: hack/kicad_mask_oracle.sh [path/to/kicad-cli]   (make samples-oracle first, for Glasgow)
@@ -20,6 +20,7 @@ tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 # <name> <design dir> <board file>
 boards=(
   "openings core/render/testdata openings.kicad_pcb"
+  "vias core/render/testdata vias.kicad_pcb"
   "glasgow tools/samples/boards/glasgow-revC3 glasgow.kicad_pcb"
 )
 
@@ -105,3 +106,17 @@ for r in sorted(rows):
 PY
   echo "wrote core/render/testdata/$name.kicadmask.tsv ($(grep -c '^window' "$root/core/render/testdata/$name.kicadmask.tsv") windows)"
 done
+
+# The openings and vias boards as kicad-cli exports them to IPC-2581, and the vias board as an
+# ODB++ job, which the window tests read and hold to the same plots (agni issue 2231).
+for name in openings vias; do
+  rm -rf "$tmp/d"; mkdir "$tmp/d"; cp "$root/core/render/testdata/$name.kicad_pcb" "$tmp/d/"
+  "$cli" pcb export ipc2581 --version C --units mm -o "$tmp/d/$name.xml" "$tmp/d/$name.kicad_pcb" >/dev/null 2>&1
+  cp "$tmp/d/$name.xml" "$root/core/render/testdata/$name.ipc2581.xml"
+  echo "wrote core/render/testdata/$name.ipc2581.xml"
+done
+rm -rf "$tmp/d"; mkdir "$tmp/d"; cp "$root/core/render/testdata/vias.kicad_pcb" "$tmp/d/"
+"$cli" pcb export odb -o "$tmp/d/vias.zip" "$tmp/d/vias.kicad_pcb" >/dev/null 2>&1
+rm -rf "$root/core/render/testdata/vias.odb"; mkdir "$root/core/render/testdata/vias.odb"
+unzip -q "$tmp/d/vias.zip" -d "$root/core/render/testdata/vias.odb"
+echo "wrote core/render/testdata/vias.odb"

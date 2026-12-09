@@ -1,0 +1,33 @@
+# 2026-12-08T21:17:43
+HDR KiCad EDA 10.0.6
+UNITS=MM
+LYR b.cu b.mask drill_plated_f.cu-b.cu f.cu f.mask tenting_back
+
+#
+#Feature attribute names
+#
+
+#
+#Feature attribute text strings
+#
+#NET 0
+NET $NONE$ 
+#NET 1
+NET GND 
+SNT VIA
+FID C 0 0
+FID C 1 0
+FID H 2 0
+FID C 3 0
+SNT VIA
+FID C 0 1
+FID H 2 1
+FID C 3 1
+FID C 4 0
+FID C 5 0
+SNT VIA
+FID C 0 2
+FID C 1 1
+FID H 2 2
+FID C 3 2
+FID C 4 1

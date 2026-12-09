@@ -12677,6 +12677,12 @@ impl serde::Serialize for Via {
         if self.drill_slot.is_some() {
             len += 1;
         }
+        if !self.mask_layers.is_empty() {
+            len += 1;
+        }
+        if self.mask_margin.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.Via", len)?;
         if let Some(v) = self.at.as_ref() {
             struct_ser.serialize_field("at", v)?;
@@ -12703,6 +12709,14 @@ impl serde::Serialize for Via {
         if let Some(v) = self.drill_slot.as_ref() {
             struct_ser.serialize_field("drillSlot", v)?;
         }
+        if !self.mask_layers.is_empty() {
+            struct_ser.serialize_field("maskLayers", &self.mask_layers)?;
+        }
+        if let Some(v) = self.mask_margin.as_ref() {
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("maskMargin", ToString::to_string(&v).as_str())?;
+        }
         struct_ser.end()
     }
 }
@@ -12723,6 +12737,10 @@ impl<'de> serde::Deserialize<'de> for Via {
             "padstack",
             "drill_slot",
             "drillSlot",
+            "mask_layers",
+            "maskLayers",
+            "mask_margin",
+            "maskMargin",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -12734,6 +12752,8 @@ impl<'de> serde::Deserialize<'de> for Via {
             LayerTo,
             Padstack,
             DrillSlot,
+            MaskLayers,
+            MaskMargin,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -12762,6 +12782,8 @@ impl<'de> serde::Deserialize<'de> for Via {
                             "layerTo" | "layer_to" => Ok(GeneratedField::LayerTo),
                             "padstack" => Ok(GeneratedField::Padstack),
                             "drillSlot" | "drill_slot" => Ok(GeneratedField::DrillSlot),
+                            "maskLayers" | "mask_layers" => Ok(GeneratedField::MaskLayers),
+                            "maskMargin" | "mask_margin" => Ok(GeneratedField::MaskMargin),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -12788,6 +12810,8 @@ impl<'de> serde::Deserialize<'de> for Via {
                 let mut layer_to__ = None;
                 let mut padstack__ = None;
                 let mut drill_slot__ = None;
+                let mut mask_layers__ = None;
+                let mut mask_margin__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::At => {
@@ -12836,6 +12860,20 @@ impl<'de> serde::Deserialize<'de> for Via {
                             }
                             drill_slot__ = map_.next_value()?;
                         }
+                        GeneratedField::MaskLayers => {
+                            if mask_layers__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("maskLayers"));
+                            }
+                            mask_layers__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::MaskMargin => {
+                            if mask_margin__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("maskMargin"));
+                            }
+                            mask_margin__ = 
+                                map_.next_value::<::std::option::Option<::pbjson::private::NumberDeserialize<_>>>()?.map(|x| x.0)
+                            ;
+                        }
                     }
                 }
                 Ok(Via {
@@ -12846,6 +12884,8 @@ impl<'de> serde::Deserialize<'de> for Via {
                     layer_to: layer_to__.unwrap_or_default(),
                     padstack: padstack__.unwrap_or_default(),
                     drill_slot: drill_slot__,
+                    mask_layers: mask_layers__.unwrap_or_default(),
+                    mask_margin: mask_margin__,
                 })
             }
         }

@@ -33,7 +33,10 @@ import (
 // export that names padstacks on its lands defines none. It emits silkscreen/fab body graphics,
 // composing a package's Marking/Outline/AssemblyDrawing per placement. It emits each ASSEMBLY and
 // DOCUMENT layer's lines, polylines and contour outlines on a documentation row named by
-// boardlayer.DocName (agni issue 2079). Text on those layers is not read. It emits copper plane and
+// boardlayer.DocName (agni issue 2079). Text on those layers is not read. Each pin's mask and paste
+// windows come from the pads its mask and paste layers tie to it by PinRef, as margins or openings
+// (agni issue 2231), and a via is open on a side whose mask layer holds a padUsage VIA pad at its
+// centre. A pin turns its standard primitive by its own Xform, and a RectRound is a roundrect. It emits copper plane and
 // pour fills as copper shapes on their net, each cutout a hole (WS1-031, agni 1357). IPC-2581
 // states no zone a designer drew, so the read has none. Emitted coordinates are integer
 // nanometers (unit_nm=1), matching the KiCad producer so downstream consumers see one frame.
@@ -86,6 +89,14 @@ type entryStdEl struct {
 	Rect   *rectEl    `xml:"RectCenter"`
 	Oval   *rectEl    `xml:"Oval"`
 	Cont   *contourEl `xml:"Contour"`
+	// RectRound is a rect with rounded corners, which KiCad writes for its roundrect pads.
+	RectRound *rectRoundEl `xml:"RectRound"`
+}
+
+type rectRoundEl struct {
+	Width  string `xml:"width,attr"`
+	Height string `xml:"height,attr"`
+	Radius string `xml:"radius,attr"`
 }
 
 // dictUser is a user-primitive dictionary of pad shapes. IPC has no standard element for these
@@ -180,6 +191,7 @@ func (p gPkgEl) graphics() []pkgGraphic {
 type gPinEl struct {
 	Number   string    `xml:"number,attr"`
 	Electric string    `xml:"electricalType,attr"`
+	Xform    xformEl   `xml:"Xform"`
 	Location ptEl      `xml:"Location"`
 	PrimRef  primRefEl `xml:"StandardPrimitiveRef"`
 	UserRef  primRefEl `xml:"UserPrimitiveRef"`
@@ -220,6 +232,8 @@ type primShape struct {
 	// since an export writes one primitive per pin orientation with the pin's turn folded in.
 	offset  *geom.Point
 	outline []*geom.Point
+	// ratio is a roundrect's corner radius over its shorter side.
+	ratio *float64
 }
 
 func (f *ipcGeomFile) toBoardGeometry(src string) *geom.BoardGeometry {
@@ -330,6 +344,14 @@ func (f *ipcGeomFile) primitives(nmPerUnit float64) map[string]primShape {
 				m[e.ID] = primShape{shape: "circle", sizeX: dia, sizeY: dia}
 			case e.Rect != nil:
 				m[e.ID] = primShape{shape: "rect", sizeX: lenNm(e.Rect.Width, nmPerUnit), sizeY: lenNm(e.Rect.Height, nmPerUnit)}
+			case e.RectRound != nil:
+				w, h := lenNm(e.RectRound.Width, nmPerUnit), lenNm(e.RectRound.Height, nmPerUnit)
+				ps := primShape{shape: "rect", sizeX: w, sizeY: h}
+				if r := lenNm(e.RectRound.Radius, nmPerUnit); r > 0 && min(w, h) > 0 {
+					ratio := float64(r) / float64(min(w, h))
+					ps.shape, ps.ratio = "roundrect", &ratio
+				}
+				m[e.ID] = ps
 			case e.Oval != nil:
 				m[e.ID] = primShape{shape: "oval", sizeX: lenNm(e.Oval.Width, nmPerUnit), sizeY: lenNm(e.Oval.Height, nmPerUnit)}
 			case e.Cont != nil:
@@ -410,6 +432,7 @@ func (f *ipcGeomFile) packageHeights(nmPerUnit float64) map[string]int64 {
 func (f *ipcGeomFile) placements(src string, nmPerUnit float64, prims map[string]primShape, pkgPins map[string][]gPinEl, stacks *padstackIndex) []*geom.ComponentPlacement {
 	var out []*geom.ComponentPlacement
 	nets, holes, unplated := f.pinNets(), f.pinHoles(nmPerUnit, prims), f.unplatedHoles(nmPerUnit, prims)
+	windows := f.pinWindows(nmPerUnit, prims)
 	// A file that names its pins on copper lands says which pins are lands (agni 1679). The
 	// hand-written fixtures name none, and keep every pin.
 	landsNamed := len(nets) > 0
@@ -447,6 +470,9 @@ func (f *ipcGeomFile) placements(src string, nmPerUnit float64, prims map[string
 				case unplated[hole]:
 					number = ""
 				case !strings.EqualFold(pin.Electric, "MECHANICAL"):
+					// The pin's windows are openings at their own size, as the KiCad reader keeps a
+					// pad with no copper (agni issue 2231).
+					pl.Openings = append(pl.Openings, takeWindows(pl, &geom.Pad{Number: pin.Number, At: at}, windows[[2]string{c.RefDes, pin.Number}])...)
 					continue
 				}
 			}
@@ -457,18 +483,28 @@ func (f *ipcGeomFile) placements(src string, nmPerUnit float64, prims map[string
 				// reader writes no pad angle, so the pad's frame is its placement's.
 				slot.RotationDeg = geomath.PadLocalAngle(pl, slot.RotationDeg)
 			}
-			pl.Pads = append(pl.Pads, &geom.Pad{
-				Net:       nets[[2]string{c.RefDes, pin.Number}],
-				Drill:     drill.drill,
-				DrillSlot: slot,
-				Number:    number,
-				At:        at,
-				Size:      &geom.Point{X: p.sizeX, Y: p.sizeY},
-				Shape:     p.shape,
-				Layers:    []string{side},
+			pad := &geom.Pad{
+				Net:        nets[[2]string{c.RefDes, pin.Number}],
+				Drill:      drill.drill,
+				DrillSlot:  slot,
+				Number:     number,
+				At:         at,
+				Size:       &geom.Point{X: p.sizeX, Y: p.sizeY},
+				Shape:      p.shape,
+				RoundRatio: p.ratio,
+				Layers:     []string{side},
 				// The padstack the pin's lands name, when the file names one (agni 1356).
 				Padstack: stacks.pin[[2]string{c.RefDes, pin.Number}],
-			})
+			}
+			// A pin turns its standard primitive by its own Xform, in the package's frame. A contour
+			// primitive has the pin's turn folded into its outline already (agni 1407).
+			if p.shape != "polygon" {
+				pad.RotationDeg = geomath.NormDeg(degrees(pin.Xform.Rotation))
+			}
+			if wins := windows[[2]string{c.RefDes, pin.Number}]; len(wins) > 0 {
+				pl.Openings = append(pl.Openings, takeWindows(pl, pad, wins)...)
+			}
+			pl.Pads = append(pl.Pads, pad)
 		}
 		out = append(out, pl)
 	}

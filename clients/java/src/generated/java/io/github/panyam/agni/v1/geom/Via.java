@@ -36,6 +36,8 @@ private static final long serialVersionUID = 0L;
     layerFrom_ = "";
     layerTo_ = "";
     padstack_ = "";
+    maskLayers_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -279,6 +281,96 @@ private static final long serialVersionUID = 0L;
     return drillSlot_ == null ? io.github.panyam.agni.v1.geom.DrillSlot.getDefaultInstance() : drillSlot_;
   }
 
+  public static final int MASK_LAYERS_FIELD_NUMBER = 8;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList maskLayers_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+   * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+   * that names none is tented on both sides.
+   * </pre>
+   *
+   * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+   * @return A list containing the maskLayers.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getMaskLayersList() {
+    return maskLayers_;
+  }
+  /**
+   * <pre>
+   * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+   * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+   * that names none is tented on both sides.
+   * </pre>
+   *
+   * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+   * @return The count of maskLayers.
+   */
+  public int getMaskLayersCount() {
+    return maskLayers_.size();
+  }
+  /**
+   * <pre>
+   * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+   * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+   * that names none is tented on both sides.
+   * </pre>
+   *
+   * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+   * @param index The index of the element to return.
+   * @return The maskLayers at the given index.
+   */
+  public java.lang.String getMaskLayers(int index) {
+    return maskLayers_.get(index);
+  }
+  /**
+   * <pre>
+   * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+   * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+   * that names none is tented on both sides.
+   * </pre>
+   *
+   * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the maskLayers at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getMaskLayersBytes(int index) {
+    return maskLayers_.getByteString(index);
+  }
+
+  public static final int MASK_MARGIN_FIELD_NUMBER = 9;
+  private long maskMargin_ = 0L;
+  /**
+   * <pre>
+   * mask_margin is how far the mask's window reaches past the via's land on each side, in unit_nm
+   * units, as the reader resolved it. Unset means 0.
+   * </pre>
+   *
+   * <code>optional int64 mask_margin = 9 [json_name = "maskMargin"];</code>
+   * @return Whether the maskMargin field is set.
+   */
+  @java.lang.Override
+  public boolean hasMaskMargin() {
+    return ((bitField0_ & 0x00000004) != 0);
+  }
+  /**
+   * <pre>
+   * mask_margin is how far the mask's window reaches past the via's land on each side, in unit_nm
+   * units, as the reader resolved it. Unset means 0.
+   * </pre>
+   *
+   * <code>optional int64 mask_margin = 9 [json_name = "maskMargin"];</code>
+   * @return The maskMargin.
+   */
+  @java.lang.Override
+  public long getMaskMargin() {
+    return maskMargin_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -314,6 +406,12 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeMessage(7, getDrillSlot());
     }
+    for (int i = 0; i < maskLayers_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 8, maskLayers_.getRaw(i));
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      output.writeInt64(9, maskMargin_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -342,6 +440,18 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000002) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(7, getDrillSlot());
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < maskLayers_.size(); i++) {
+        dataSize += computeStringSizeNoTag(maskLayers_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getMaskLayersList().size();
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt64Size(9, maskMargin_);
     }
     return size;
   }
@@ -387,6 +497,13 @@ private static final long serialVersionUID = 0L;
       if (!getDrillSlot()
           .equals(other.getDrillSlot())) return false;
     }
+    if (!getMaskLayersList()
+        .equals(other.getMaskLayersList())) return false;
+    if (hasMaskMargin() != other.hasMaskMargin()) return false;
+    if (hasMaskMargin()) {
+      if (getMaskMargin()
+          != other.getMaskMargin()) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -417,6 +534,15 @@ private static final long serialVersionUID = 0L;
     if (hasDrillSlot()) {
       hash = (37 * hash) + DRILL_SLOT_FIELD_NUMBER;
       hash = (53 * hash) + getDrillSlot().hashCode();
+    }
+    if (getMaskLayersCount() > 0) {
+      hash = (37 * hash) + MASK_LAYERS_FIELD_NUMBER;
+      hash = (53 * hash) + getMaskLayersList().hashCode();
+    }
+    if (hasMaskMargin()) {
+      hash = (37 * hash) + MASK_MARGIN_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+          getMaskMargin());
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -576,6 +702,9 @@ private static final long serialVersionUID = 0L;
         drillSlotBuilder_.dispose();
         drillSlotBuilder_ = null;
       }
+      maskLayers_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
+      maskMargin_ = 0L;
       return this;
     }
 
@@ -637,6 +766,14 @@ private static final long serialVersionUID = 0L;
             : drillSlotBuilder_.build();
         to_bitField0_ |= 0x00000002;
       }
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        maskLayers_.makeImmutable();
+        result.maskLayers_ = maskLayers_;
+      }
+      if (((from_bitField0_ & 0x00000100) != 0)) {
+        result.maskMargin_ = maskMargin_;
+        to_bitField0_ |= 0x00000004;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -678,6 +815,19 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasDrillSlot()) {
         mergeDrillSlot(other.getDrillSlot());
+      }
+      if (!other.maskLayers_.isEmpty()) {
+        if (maskLayers_.isEmpty()) {
+          maskLayers_ = other.maskLayers_;
+          bitField0_ |= 0x00000080;
+        } else {
+          ensureMaskLayersIsMutable();
+          maskLayers_.addAll(other.maskLayers_);
+        }
+        onChanged();
+      }
+      if (other.hasMaskMargin()) {
+        setMaskMargin(other.getMaskMargin());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -742,6 +892,16 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000040;
               break;
             } // case 58
+            case 66: {
+              ensureMaskLayersIsMutable();
+              maskLayers_.add(input.readStringRequireUtf8());
+              break;
+            } // case 66
+            case 72: {
+              maskMargin_ = input.readInt64();
+              bitField0_ |= 0x00000100;
+              break;
+            } // case 72
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1364,6 +1524,231 @@ private static final long serialVersionUID = 0L;
         drillSlot_ = null;
       }
       return drillSlotBuilder_;
+    }
+
+    private com.google.protobuf.LazyStringArrayList maskLayers_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureMaskLayersIsMutable() {
+      if (!maskLayers_.isModifiable()) {
+        maskLayers_ = new com.google.protobuf.LazyStringArrayList(maskLayers_);
+      }
+      bitField0_ |= 0x00000080;
+    }
+    /**
+     * <pre>
+     * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+     * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+     * that names none is tented on both sides.
+     * </pre>
+     *
+     * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+     * @return A list containing the maskLayers.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getMaskLayersList() {
+      maskLayers_.makeImmutable();
+      return maskLayers_;
+    }
+    /**
+     * <pre>
+     * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+     * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+     * that names none is tented on both sides.
+     * </pre>
+     *
+     * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+     * @return The count of maskLayers.
+     */
+    public int getMaskLayersCount() {
+      return maskLayers_.size();
+    }
+    /**
+     * <pre>
+     * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+     * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+     * that names none is tented on both sides.
+     * </pre>
+     *
+     * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+     * @param index The index of the element to return.
+     * @return The maskLayers at the given index.
+     */
+    public java.lang.String getMaskLayers(int index) {
+      return maskLayers_.get(index);
+    }
+    /**
+     * <pre>
+     * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+     * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+     * that names none is tented on both sides.
+     * </pre>
+     *
+     * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the maskLayers at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getMaskLayersBytes(int index) {
+      return maskLayers_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+     * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+     * that names none is tented on both sides.
+     * </pre>
+     *
+     * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+     * @param index The index to set the value at.
+     * @param value The maskLayers to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMaskLayers(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureMaskLayersIsMutable();
+      maskLayers_.set(index, value);
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+     * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+     * that names none is tented on both sides.
+     * </pre>
+     *
+     * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+     * @param value The maskLayers to add.
+     * @return This builder for chaining.
+     */
+    public Builder addMaskLayers(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureMaskLayersIsMutable();
+      maskLayers_.add(value);
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+     * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+     * that names none is tented on both sides.
+     * </pre>
+     *
+     * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+     * @param values The maskLayers to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllMaskLayers(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureMaskLayersIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, maskLayers_);
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+     * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+     * that names none is tented on both sides.
+     * </pre>
+     *
+     * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearMaskLayers() {
+      maskLayers_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000080);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+     * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+     * that names none is tented on both sides.
+     * </pre>
+     *
+     * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+     * @param value The bytes of the maskLayers to add.
+     * @return This builder for chaining.
+     */
+    public Builder addMaskLayersBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureMaskLayersIsMutable();
+      maskLayers_.add(value);
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+
+    private long maskMargin_ ;
+    /**
+     * <pre>
+     * mask_margin is how far the mask's window reaches past the via's land on each side, in unit_nm
+     * units, as the reader resolved it. Unset means 0.
+     * </pre>
+     *
+     * <code>optional int64 mask_margin = 9 [json_name = "maskMargin"];</code>
+     * @return Whether the maskMargin field is set.
+     */
+    @java.lang.Override
+    public boolean hasMaskMargin() {
+      return ((bitField0_ & 0x00000100) != 0);
+    }
+    /**
+     * <pre>
+     * mask_margin is how far the mask's window reaches past the via's land on each side, in unit_nm
+     * units, as the reader resolved it. Unset means 0.
+     * </pre>
+     *
+     * <code>optional int64 mask_margin = 9 [json_name = "maskMargin"];</code>
+     * @return The maskMargin.
+     */
+    @java.lang.Override
+    public long getMaskMargin() {
+      return maskMargin_;
+    }
+    /**
+     * <pre>
+     * mask_margin is how far the mask's window reaches past the via's land on each side, in unit_nm
+     * units, as the reader resolved it. Unset means 0.
+     * </pre>
+     *
+     * <code>optional int64 mask_margin = 9 [json_name = "maskMargin"];</code>
+     * @param value The maskMargin to set.
+     * @return This builder for chaining.
+     */
+    public Builder setMaskMargin(long value) {
+
+      maskMargin_ = value;
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * mask_margin is how far the mask's window reaches past the via's land on each side, in unit_nm
+     * units, as the reader resolved it. Unset means 0.
+     * </pre>
+     *
+     * <code>optional int64 mask_margin = 9 [json_name = "maskMargin"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearMaskMargin() {
+      bitField0_ = (bitField0_ & ~0x00000100);
+      maskMargin_ = 0L;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.geom.Via)
