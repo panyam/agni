@@ -202,11 +202,11 @@ type DesignViewService struct {
 	// layerKeys remembers which snapshot each layers_key GetBoardCatalog handed out came from, so
 	// GetBoardLayers finds the layers by the key alone (agni issue 2044).
 	layerKeys keyRegistry
-	// parts keeps the board parts GetBoardParts lists (agni issue 2196). Nil keeps them in a
+	// parts keeps the parts GetParts lists (agni issue 2196). Nil keeps them in a
 	// blobs.Memory, made on first use.
 	parts     PartStore
 	partsOnce sync.Once
-	// partTokenKey signs the tokens GetBoardParts hands out, good for partTokenTTL (see
+	// partTokenKey signs the tokens GetParts hands out, good for partTokenTTL (see
 	// WithPartTokens). Empty hands out none.
 	partTokenKey []byte
 	partTokenTTL time.Duration

@@ -599,8 +599,8 @@ type viewerOpts struct {
 	prepared func(*service.DesignCache, *service.Preparer)
 }
 
-// partTokenTTL is how long a token GetBoardParts hands out lets a client fetch a part. A viewer left
-// open past it asks GetBoardParts again when a fetch answers 403.
+// partTokenTTL is how long a token GetParts hands out lets a client fetch a part. A viewer left
+// open past it asks GetParts again when a fetch answers 403.
 const partTokenTTL = 12 * time.Hour
 
 // answersVersion is the version a server's answers are stored under: the browser engine's store
