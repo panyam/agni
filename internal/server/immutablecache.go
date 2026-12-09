@@ -1,6 +1,9 @@
 package server
 
-import "github.com/panyam/goapplib/immutable"
+import (
+	"github.com/panyam/goapplib/compress"
+	"github.com/panyam/goapplib/immutable"
+)
 
 // newImmutableCache keeps the bytes of GET answers their handler marked immutable, through
 // goapplib's immutable cache (agni issues 2044 and 2159). A board's layers are the large case. Their
@@ -19,6 +22,13 @@ func newImmutableCache(max int64) *immutable.Cache {
 // NewAnswerCache is the cache API.Register wraps DesignViewService in when API.AnswerCache is nil. A
 // host that reports what the cache holds (agni issue 2207) makes it here and hands it to the API.
 func NewAnswerCache() *immutable.Cache { return newImmutableCache(immutableCacheBytes) }
+
+// NewAnswerCacheOn is NewAnswerCache compressing its brotli copies on stage, which the host shares
+// with the parts' copies, so the two hold no more encoders between them than stage's workers
+// (goapplib#314). stage's encoders, strongest first, replace the cache's own quality 5 brotli.
+func NewAnswerCacheOn(stage *compress.Stage) *immutable.Cache {
+	return immutable.New(immutable.Options{MaxBytes: immutableCacheBytes, Stage: stage, DropHeaders: []string{TimingHeader}})
+}
 
 // immutableCacheBytes is how much the cache holds, enough for Jetson's shown layers about a hundred
 // times over at 2.7 MB each.

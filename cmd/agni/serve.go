@@ -23,6 +23,7 @@ import (
 	"github.com/panyam/agni/internal/authgate"
 	"github.com/panyam/agni/internal/grants"
 	"github.com/panyam/agni/internal/wasmengine"
+	"github.com/panyam/goapplib/compress"
 	"github.com/panyam/goapplib/immutable"
 	"github.com/panyam/goapplib/storage/connections"
 	"github.com/panyam/goapplib/storage/mounts"
@@ -352,7 +353,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().BoolVar(&partsFlag, "board-parts", true, "the old name of --parts")
 	_ = c.Flags().MarkDeprecated("board-parts", "use --parts")
 	c.Flags().DurationVar(&prepareWait, "prepare-wait", time.Minute, "how long a write that sets wait_prepared, such as `agni designs put`, waits for the design's parts before it answers anyway (agni issue 2240). 0 waits as long as the preparing takes")
-	c.Flags().IntVar(&compressWorkers, "compress-workers", 1, "how many brotli copies of parts the server writes at once (agni issue 2258). Each worker reuses one encoder, about 40 MB at the quality parts use, and drops it after a second with no copy to write, so the copies' memory stays under this many encoders. More workers write a large board's copies sooner")
+	c.Flags().IntVar(&compressWorkers, "compress-workers", 1, "how many brotli copies the server writes at once, of parts and of the answers the answer cache keeps, which share one stage (agni issue 2258, goapplib#314). Each worker reuses one encoder, about 40 MB at the quality parts use, and drops it after a second with no copy to write, so the copies' memory stays under this many encoders. More workers write a large board's copies sooner")
 	c.Flags().BoolVar(&warmSeedsFlag, "warm-seeds", true, "build a design's browser-engine seed in the background whenever a request names the design, so a page analysing it in the browser finds the seed built (agni issues 1572, 2122). A seed borrows the board the server parsed, and reading and packing the rest added about 90 MiB to Jetson's first open (agni issue 2129). false builds a seed only when a browser-engine page asks for it, as a server whose viewers use the server engine wants")
 	c.Flags().StringVar(&diagPath, "diagnostics", "", "append a JSON line to this file at every --diagnostics-interval: one for the server's memory and design cache, and one for each design a request touched, with its shape, what the server keeps of it and what its requests cost (agni issue 2123). Every field is a number or a word from a fixed list, so the file names no design and can be sent on. - writes to standard output. Empty writes none")
 	c.Flags().DurationVar(&diagEvery, "diagnostics-interval", time.Minute, "how often --diagnostics writes its lines")
@@ -966,10 +967,10 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		return err
 	}
 	designSvc.WithRouting(keys).WithImportLimits(o.importMaxFiles, o.importMaxBytes)
-	// The parts' brotli copies go through one stage, so their encoders' memory has one bound however
-	// many designs are being made into parts at once (agni issue 2258).
-	copies := service.NewCompressStage(o.compressWorkers, service.PartCopyLevel)
-	defer copies.Close()
+	// The parts' brotli copies and the answer cache's go through one goapplib stage, so their
+	// encoders' memory has one bound however many designs are being made into parts at once (agni
+	// issue 2258, goapplib#314).
+	copies := compress.NewStage(compress.StageOptions{Workers: o.compressWorkers, Encoders: []compress.Encoder{service.PartCopyEncoder()}})
 	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts).WithCompressStage(copies)
 	// With --answers-store or --parts, a design written to --store is prepared in the background:
 	// ingested with its board, and made into parts, or its board packed without --parts, so the cache
@@ -1094,7 +1095,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			spawn(func() { boot.run(life) })
 		}
 	}
-	answerCache := server.NewAnswerCache()
+	// The answer cache's brotli copies share the parts' stage, so the two hold no more encoders
+	// between them than --compress-workers (goapplib#314).
+	answerCache := server.NewAnswerCacheOn(copies)
 	if o.onCaches != nil {
 		o.onCaches(cache, answerCache)
 	}

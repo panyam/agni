@@ -156,11 +156,12 @@ persistent tier restores it for them rather than reading the file again.
 
 ## The compression stage
 
-The server writes every part's brotli copy through one `CompressStage` (`service/compressstage.go`,
-agni issue 2258). The stage has `--compress-workers` workers, one by default. Each worker sets up one
+The server writes every part's brotli copy through one goapplib `compress.Stage` (agni issue 2258,
+goapplib#314). The answer cache writes its brotli copies through the same stage. The stage has
+`--compress-workers` workers, one by default. Each worker sets up one
 brotli encoder, reuses it for every copy it takes, and drops it after a second with no copy to write.
 So the copies hold at most that many encoders, however many designs are being made into parts at
-once, and an idle server holds none.
+once and however many answers the cache keeps, and an idle server holds none.
 
 An encoder at quality 5 is big, so the stage's size matters. On the full pour board, a fresh
 encoder per part, four at once, allocated 2.4 GB to build the parts. One reused encoder allocated
@@ -168,8 +169,7 @@ encoder per part, four at once, allocated 2.4 GB to build the parts. One reused 
 server peaked at 673 MB with fresh encoders, 616 MB with one reused encoder, and 454 MB with no
 copies. So the copies are still the largest cost of parts on a server. Agni issue 2265 measures the
 encoder's window and quality, and whether an ingest process should write the copies apart from the
-processes that serve them. goapplib#314 moves the stage into goapplib, for the answer cache's copies
-too.
+processes that serve them.
 
 ## Preparing a design when it is written
 
