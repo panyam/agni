@@ -88,6 +88,12 @@ service DesignViewService {
   // so a server can send each from its store without holding the board.
   rpc GetBoardParts(GetBoardPartsRequest) returns (GetBoardPartsResponse);
 
+  // GetSheetParts answers a schematic's catalog of parts (agni issue 2240), one part per sheet: its
+  // packed drawing, as GetSheet answers it in PACKED under the same layout and symbols. A client
+  // fetches a part at /parts/{hash}?t={token} as it fetches a board part. The sheets' catalog is kept
+  // apart from the board's, since a schematic edit and a board edit go stale apart.
+  rpc GetSheetParts(GetSheetPartsRequest) returns (GetSheetPartsResponse);
+
   // GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
   // device class, and says whether the node is a glyph, the generic box, the design's own symbol,
   // or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -1060,6 +1066,41 @@ message BoardOutline {
 // BoardFootprints is every placed part's footprint size, side and height, in the board's order.
 message BoardFootprints {
   repeated BoardFeaturePart parts = 1;
+}
+
+// SheetPartCatalog lists a schematic's sheets as parts, under one layout and symbol source.
+message SheetPartCatalog {
+  // layout is the layout the sheets were drawn in, as GetSummary names it.
+  string layout = 1;
+  SymbolSource symbols = 2;
+  // sheets are in the drawing's order, as GetSummary lists them.
+  repeated SheetPart sheets = 3;
+}
+
+// SheetPart is one sheet of a SheetPartCatalog.
+message SheetPart {
+  string id = 1;
+  string name = 2;
+  string parent_id = 3;
+  // packed decodes as agni.v1.geom.PackedSheet, the bytes GetSheet answers in PACKED.
+  PartRef packed = 4;
+  // stats counts the sheet's primitives and labels.
+  agni.v1.geom.PayloadStats stats = 5;
+}
+
+message GetSheetPartsRequest {
+  // snapshot names the design whose sheets to list, "snapshots/{snapshot}".
+  string snapshot = 1;
+  // layout and symbols pick the drawing, as on GetSheet. Empty layout is the file's own.
+  string layout = 2;
+  SymbolSource symbols = 3;
+}
+
+message GetSheetPartsResponse {
+  SheetPartCatalog catalog = 1;
+  // tokens holds a token for each part the catalog names, by the part's hash, as
+  // GetBoardPartsResponse's do.
+  map<string, string> tokens = 2;
 }
 
 message GetBoardPartsRequest {

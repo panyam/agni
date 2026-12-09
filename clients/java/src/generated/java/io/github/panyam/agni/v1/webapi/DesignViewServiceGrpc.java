@@ -269,6 +269,37 @@ public final class DesignViewServiceGrpc {
     return getGetBoardPartsMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetSheetPartsRequest,
+      io.github.panyam.agni.v1.webapi.GetSheetPartsResponse> getGetSheetPartsMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetSheetParts",
+      requestType = io.github.panyam.agni.v1.webapi.GetSheetPartsRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.GetSheetPartsResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetSheetPartsRequest,
+      io.github.panyam.agni.v1.webapi.GetSheetPartsResponse> getGetSheetPartsMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetSheetPartsRequest, io.github.panyam.agni.v1.webapi.GetSheetPartsResponse> getGetSheetPartsMethod;
+    if ((getGetSheetPartsMethod = DesignViewServiceGrpc.getGetSheetPartsMethod) == null) {
+      synchronized (DesignViewServiceGrpc.class) {
+        if ((getGetSheetPartsMethod = DesignViewServiceGrpc.getGetSheetPartsMethod) == null) {
+          DesignViewServiceGrpc.getGetSheetPartsMethod = getGetSheetPartsMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetSheetPartsRequest, io.github.panyam.agni.v1.webapi.GetSheetPartsResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetSheetParts"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetSheetPartsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetSheetPartsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new DesignViewServiceMethodDescriptorSupplier("GetSheetParts"))
+              .build();
+        }
+      }
+    }
+    return getGetSheetPartsMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLayoutReportRequest,
       io.github.panyam.agni.v1.webapi.GetLayoutReportResponse> getGetLayoutReportMethod;
 
@@ -737,6 +768,19 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
+     * GetSheetParts answers a schematic's catalog of parts (agni issue 2240), one part per sheet: its
+     * packed drawing, as GetSheet answers it in PACKED under the same layout and symbols. A client
+     * fetches a part at /parts/{hash}?t={token} as it fetches a board part. The sheets' catalog is kept
+     * apart from the board's, since a schematic edit and a board edit go stale apart.
+     * </pre>
+     */
+    default void getSheetParts(io.github.panyam.agni.v1.webapi.GetSheetPartsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetSheetPartsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetSheetPartsMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
      * GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
      * device class, and says whether the node is a glyph, the generic box, the design's own symbol,
      * or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -1034,6 +1078,20 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
+     * GetSheetParts answers a schematic's catalog of parts (agni issue 2240), one part per sheet: its
+     * packed drawing, as GetSheet answers it in PACKED under the same layout and symbols. A client
+     * fetches a part at /parts/{hash}?t={token} as it fetches a board part. The sheets' catalog is kept
+     * apart from the board's, since a schematic edit and a board edit go stale apart.
+     * </pre>
+     */
+    public void getSheetParts(io.github.panyam.agni.v1.webapi.GetSheetPartsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetSheetPartsResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetSheetPartsMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
      * GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
      * device class, and says whether the node is a glyph, the generic box, the design's own symbol,
      * or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -1315,6 +1373,19 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
+     * GetSheetParts answers a schematic's catalog of parts (agni issue 2240), one part per sheet: its
+     * packed drawing, as GetSheet answers it in PACKED under the same layout and symbols. A client
+     * fetches a part at /parts/{hash}?t={token} as it fetches a board part. The sheets' catalog is kept
+     * apart from the board's, since a schematic edit and a board edit go stale apart.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.GetSheetPartsResponse getSheetParts(io.github.panyam.agni.v1.webapi.GetSheetPartsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetSheetPartsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
      * GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
      * device class, and says whether the node is a glyph, the generic box, the design's own symbol,
      * or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -1583,6 +1654,19 @@ public final class DesignViewServiceGrpc {
     public io.github.panyam.agni.v1.webapi.GetBoardPartsResponse getBoardParts(io.github.panyam.agni.v1.webapi.GetBoardPartsRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getGetBoardPartsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetSheetParts answers a schematic's catalog of parts (agni issue 2240), one part per sheet: its
+     * packed drawing, as GetSheet answers it in PACKED under the same layout and symbols. A client
+     * fetches a part at /parts/{hash}?t={token} as it fetches a board part. The sheets' catalog is kept
+     * apart from the board's, since a schematic edit and a board edit go stale apart.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.GetSheetPartsResponse getSheetParts(io.github.panyam.agni.v1.webapi.GetSheetPartsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetSheetPartsMethod(), getCallOptions(), request);
     }
 
     /**
@@ -1867,6 +1951,20 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
+     * GetSheetParts answers a schematic's catalog of parts (agni issue 2240), one part per sheet: its
+     * packed drawing, as GetSheet answers it in PACKED under the same layout and symbols. A client
+     * fetches a part at /parts/{hash}?t={token} as it fetches a board part. The sheets' catalog is kept
+     * apart from the board's, since a schematic edit and a board edit go stale apart.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.GetSheetPartsResponse> getSheetParts(
+        io.github.panyam.agni.v1.webapi.GetSheetPartsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetSheetPartsMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
      * GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
      * device class, and says whether the node is a glyph, the generic box, the design's own symbol,
      * or an unresolved fallback. It uses the same symbol source as the render, so it describes what
@@ -2014,15 +2112,16 @@ public final class DesignViewServiceGrpc {
   private static final int METHODID_GET_BOARD_KEYS = 5;
   private static final int METHODID_GET_BOARD_FEATURES = 6;
   private static final int METHODID_GET_BOARD_PARTS = 7;
-  private static final int METHODID_GET_LAYOUT_REPORT = 8;
-  private static final int METHODID_GET_BOARD_GEOMETRY = 9;
-  private static final int METHODID_GET_BOARD_MESHES = 10;
-  private static final int METHODID_LOCATE_SUBJECTS = 11;
-  private static final int METHODID_TRACE_DESIGN = 12;
-  private static final int METHODID_REACHABLE_PINS = 13;
-  private static final int METHODID_WALK_DESIGN = 14;
-  private static final int METHODID_LIST_WALK_KINDS = 15;
-  private static final int METHODID_MEASURE_NET_LENGTHS = 16;
+  private static final int METHODID_GET_SHEET_PARTS = 8;
+  private static final int METHODID_GET_LAYOUT_REPORT = 9;
+  private static final int METHODID_GET_BOARD_GEOMETRY = 10;
+  private static final int METHODID_GET_BOARD_MESHES = 11;
+  private static final int METHODID_LOCATE_SUBJECTS = 12;
+  private static final int METHODID_TRACE_DESIGN = 13;
+  private static final int METHODID_REACHABLE_PINS = 14;
+  private static final int METHODID_WALK_DESIGN = 15;
+  private static final int METHODID_LIST_WALK_KINDS = 16;
+  private static final int METHODID_MEASURE_NET_LENGTHS = 17;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -2072,6 +2171,10 @@ public final class DesignViewServiceGrpc {
         case METHODID_GET_BOARD_PARTS:
           serviceImpl.getBoardParts((io.github.panyam.agni.v1.webapi.GetBoardPartsRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardPartsResponse>) responseObserver);
+          break;
+        case METHODID_GET_SHEET_PARTS:
+          serviceImpl.getSheetParts((io.github.panyam.agni.v1.webapi.GetSheetPartsRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetSheetPartsResponse>) responseObserver);
           break;
         case METHODID_GET_LAYOUT_REPORT:
           serviceImpl.getLayoutReport((io.github.panyam.agni.v1.webapi.GetLayoutReportRequest) request,
@@ -2183,6 +2286,13 @@ public final class DesignViewServiceGrpc {
               io.github.panyam.agni.v1.webapi.GetBoardPartsRequest,
               io.github.panyam.agni.v1.webapi.GetBoardPartsResponse>(
                 service, METHODID_GET_BOARD_PARTS)))
+        .addMethod(
+          getGetSheetPartsMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.GetSheetPartsRequest,
+              io.github.panyam.agni.v1.webapi.GetSheetPartsResponse>(
+                service, METHODID_GET_SHEET_PARTS)))
         .addMethod(
           getGetLayoutReportMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
@@ -2302,6 +2412,7 @@ public final class DesignViewServiceGrpc {
               .addMethod(getGetBoardKeysMethod())
               .addMethod(getGetBoardFeaturesMethod())
               .addMethod(getGetBoardPartsMethod())
+              .addMethod(getGetSheetPartsMethod())
               .addMethod(getGetLayoutReportMethod())
               .addMethod(getGetBoardGeometryMethod())
               .addMethod(getGetBoardMeshesMethod())

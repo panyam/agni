@@ -812,6 +812,55 @@ class BoardFootprints(_message.Message):
     parts: _containers.RepeatedCompositeFieldContainer[BoardFeaturePart]
     def __init__(self, parts: _Optional[_Iterable[_Union[BoardFeaturePart, _Mapping]]] = ...) -> None: ...
 
+class SheetPartCatalog(_message.Message):
+    __slots__ = ("layout", "symbols", "sheets")
+    LAYOUT_FIELD_NUMBER: _ClassVar[int]
+    SYMBOLS_FIELD_NUMBER: _ClassVar[int]
+    SHEETS_FIELD_NUMBER: _ClassVar[int]
+    layout: str
+    symbols: SymbolSource
+    sheets: _containers.RepeatedCompositeFieldContainer[SheetPart]
+    def __init__(self, layout: _Optional[str] = ..., symbols: _Optional[_Union[SymbolSource, str]] = ..., sheets: _Optional[_Iterable[_Union[SheetPart, _Mapping]]] = ...) -> None: ...
+
+class SheetPart(_message.Message):
+    __slots__ = ("id", "name", "parent_id", "packed", "stats")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    PARENT_ID_FIELD_NUMBER: _ClassVar[int]
+    PACKED_FIELD_NUMBER: _ClassVar[int]
+    STATS_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    name: str
+    parent_id: str
+    packed: PartRef
+    stats: _geom_packed_pb2.PayloadStats
+    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., parent_id: _Optional[str] = ..., packed: _Optional[_Union[PartRef, _Mapping]] = ..., stats: _Optional[_Union[_geom_packed_pb2.PayloadStats, _Mapping]] = ...) -> None: ...
+
+class GetSheetPartsRequest(_message.Message):
+    __slots__ = ("snapshot", "layout", "symbols")
+    SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
+    LAYOUT_FIELD_NUMBER: _ClassVar[int]
+    SYMBOLS_FIELD_NUMBER: _ClassVar[int]
+    snapshot: str
+    layout: str
+    symbols: SymbolSource
+    def __init__(self, snapshot: _Optional[str] = ..., layout: _Optional[str] = ..., symbols: _Optional[_Union[SymbolSource, str]] = ...) -> None: ...
+
+class GetSheetPartsResponse(_message.Message):
+    __slots__ = ("catalog", "tokens")
+    class TokensEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: str
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
+    CATALOG_FIELD_NUMBER: _ClassVar[int]
+    TOKENS_FIELD_NUMBER: _ClassVar[int]
+    catalog: SheetPartCatalog
+    tokens: _containers.ScalarMap[str, str]
+    def __init__(self, catalog: _Optional[_Union[SheetPartCatalog, _Mapping]] = ..., tokens: _Optional[_Mapping[str, str]] = ...) -> None: ...
+
 class GetBoardPartsRequest(_message.Message):
     __slots__ = ("snapshot",)
     SNAPSHOT_FIELD_NUMBER: _ClassVar[int]

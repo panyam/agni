@@ -63,6 +63,9 @@ const (
 	// DesignServiceImportDesignFilesProcedure is the fully-qualified name of the DesignService's
 	// ImportDesignFiles RPC.
 	DesignServiceImportDesignFilesProcedure = "/agni.v1.webapi.DesignService/ImportDesignFiles"
+	// DesignServiceGetPartsManifestProcedure is the fully-qualified name of the DesignService's
+	// GetPartsManifest RPC.
+	DesignServiceGetPartsManifestProcedure = "/agni.v1.webapi.DesignService/GetPartsManifest"
 	// DesignServiceAddDesignsProcedure is the fully-qualified name of the DesignService's AddDesigns
 	// RPC.
 	DesignServiceAddDesignsProcedure = "/agni.v1.webapi.DesignService/AddDesigns"
@@ -149,6 +152,13 @@ type DesignServiceClient interface {
 	// of more files, or more bytes by the sizes it lists, than the server's --import-max-files or
 	// --import-max-bytes is INVALID_ARGUMENT before any contents are asked for.
 	ImportDesignFiles(context.Context, *connect.Request[webapi.ImportDesignFilesRequest]) (*connect.Response[webapi.ImportDesignFilesResponse], error)
+	// GetPartsManifest answers what a design's parts hold (agni issue 2240). When a design is written,
+	// the server turns each kind of its data into parts, the board's layers and each schematic sheet,
+	// and the manifest says for each kind which version of the design's files its parts were made
+	// from, whether they are done, and the catalog that lists them. name is
+	// "designs/{design}/partsManifest". A design the server has not prepared answers an empty
+	// manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+	GetPartsManifest(context.Context, *connect.Request[webapi.GetPartsManifestRequest]) (*connect.Response[webapi.PartsManifest], error)
 	// AddDesigns makes designs from boards in a mounted folder (agni issue 1736). The server proposes
 	// the folder's designs as WorkspaceService.ProposeDesigns does, and a person picks which to add.
 	// Each added design is a stored one: the server copies its files by hash, groups them into
@@ -289,6 +299,12 @@ func NewDesignServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(designServiceMethods.ByName("ImportDesignFiles")),
 			connect.WithClientOptions(opts...),
 		),
+		getPartsManifest: connect.NewClient[webapi.GetPartsManifestRequest, webapi.PartsManifest](
+			httpClient,
+			baseURL+DesignServiceGetPartsManifestProcedure,
+			connect.WithSchema(designServiceMethods.ByName("GetPartsManifest")),
+			connect.WithClientOptions(opts...),
+		),
 		addDesigns: connect.NewClient[webapi.AddDesignsRequest, webapi.AddDesignsResponse](
 			httpClient,
 			baseURL+DesignServiceAddDesignsProcedure,
@@ -370,6 +386,7 @@ type designServiceClient struct {
 	updateArtifact       *connect.Client[webapi.UpdateArtifactRequest, webapi.Artifact]
 	batchUpdateArtifacts *connect.Client[webapi.BatchUpdateArtifactsRequest, webapi.BatchUpdateArtifactsResponse]
 	importDesignFiles    *connect.Client[webapi.ImportDesignFilesRequest, webapi.ImportDesignFilesResponse]
+	getPartsManifest     *connect.Client[webapi.GetPartsManifestRequest, webapi.PartsManifest]
 	addDesigns           *connect.Client[webapi.AddDesignsRequest, webapi.AddDesignsResponse]
 	deleteArtifact       *connect.Client[webapi.DeleteArtifactRequest, emptypb.Empty]
 	linkArtifact         *connect.Client[webapi.LinkArtifactRequest, webapi.Artifact]
@@ -431,6 +448,11 @@ func (c *designServiceClient) BatchUpdateArtifacts(ctx context.Context, req *con
 // ImportDesignFiles calls agni.v1.webapi.DesignService.ImportDesignFiles.
 func (c *designServiceClient) ImportDesignFiles(ctx context.Context, req *connect.Request[webapi.ImportDesignFilesRequest]) (*connect.Response[webapi.ImportDesignFilesResponse], error) {
 	return c.importDesignFiles.CallUnary(ctx, req)
+}
+
+// GetPartsManifest calls agni.v1.webapi.DesignService.GetPartsManifest.
+func (c *designServiceClient) GetPartsManifest(ctx context.Context, req *connect.Request[webapi.GetPartsManifestRequest]) (*connect.Response[webapi.PartsManifest], error) {
+	return c.getPartsManifest.CallUnary(ctx, req)
 }
 
 // AddDesigns calls agni.v1.webapi.DesignService.AddDesigns.
@@ -540,6 +562,13 @@ type DesignServiceHandler interface {
 	// of more files, or more bytes by the sizes it lists, than the server's --import-max-files or
 	// --import-max-bytes is INVALID_ARGUMENT before any contents are asked for.
 	ImportDesignFiles(context.Context, *connect.Request[webapi.ImportDesignFilesRequest]) (*connect.Response[webapi.ImportDesignFilesResponse], error)
+	// GetPartsManifest answers what a design's parts hold (agni issue 2240). When a design is written,
+	// the server turns each kind of its data into parts, the board's layers and each schematic sheet,
+	// and the manifest says for each kind which version of the design's files its parts were made
+	// from, whether they are done, and the catalog that lists them. name is
+	// "designs/{design}/partsManifest". A design the server has not prepared answers an empty
+	// manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+	GetPartsManifest(context.Context, *connect.Request[webapi.GetPartsManifestRequest]) (*connect.Response[webapi.PartsManifest], error)
 	// AddDesigns makes designs from boards in a mounted folder (agni issue 1736). The server proposes
 	// the folder's designs as WorkspaceService.ProposeDesigns does, and a person picks which to add.
 	// Each added design is a stored one: the server copies its files by hash, groups them into
@@ -676,6 +705,12 @@ func NewDesignServiceHandler(svc DesignServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(designServiceMethods.ByName("ImportDesignFiles")),
 		connect.WithHandlerOptions(opts...),
 	)
+	designServiceGetPartsManifestHandler := connect.NewUnaryHandler(
+		DesignServiceGetPartsManifestProcedure,
+		svc.GetPartsManifest,
+		connect.WithSchema(designServiceMethods.ByName("GetPartsManifest")),
+		connect.WithHandlerOptions(opts...),
+	)
 	designServiceAddDesignsHandler := connect.NewUnaryHandler(
 		DesignServiceAddDesignsProcedure,
 		svc.AddDesigns,
@@ -764,6 +799,8 @@ func NewDesignServiceHandler(svc DesignServiceHandler, opts ...connect.HandlerOp
 			designServiceBatchUpdateArtifactsHandler.ServeHTTP(w, r)
 		case DesignServiceImportDesignFilesProcedure:
 			designServiceImportDesignFilesHandler.ServeHTTP(w, r)
+		case DesignServiceGetPartsManifestProcedure:
+			designServiceGetPartsManifestHandler.ServeHTTP(w, r)
 		case DesignServiceAddDesignsProcedure:
 			designServiceAddDesignsHandler.ServeHTTP(w, r)
 		case DesignServiceDeleteArtifactProcedure:
@@ -833,6 +870,10 @@ func (UnimplementedDesignServiceHandler) BatchUpdateArtifacts(context.Context, *
 
 func (UnimplementedDesignServiceHandler) ImportDesignFiles(context.Context, *connect.Request[webapi.ImportDesignFilesRequest]) (*connect.Response[webapi.ImportDesignFilesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.ImportDesignFiles is not implemented"))
+}
+
+func (UnimplementedDesignServiceHandler) GetPartsManifest(context.Context, *connect.Request[webapi.GetPartsManifestRequest]) (*connect.Response[webapi.PartsManifest], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.DesignService.GetPartsManifest is not implemented"))
 }
 
 func (UnimplementedDesignServiceHandler) AddDesigns(context.Context, *connect.Request[webapi.AddDesignsRequest]) (*connect.Response[webapi.AddDesignsResponse], error) {

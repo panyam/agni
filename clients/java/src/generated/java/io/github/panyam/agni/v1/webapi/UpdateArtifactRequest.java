@@ -139,6 +139,23 @@ private static final long serialVersionUID = 0L;
     return result == null ? io.github.panyam.agni.v1.webapi.ArtifactType.UNRECOGNIZED : result;
   }
 
+  public static final int WAIT_PREPARED_FIELD_NUMBER = 4;
+  private boolean waitPrepared_ = false;
+  /**
+   * <pre>
+   * wait_prepared answers once the design's parts are made from the files written, or once the
+   * server's --prepare-wait has passed, whichever comes first. GetPartsManifest then says how each
+   * kind stands. A preparation that fails or runs past the wait fails nothing: the files are written.
+   * </pre>
+   *
+   * <code>bool wait_prepared = 4 [json_name = "waitPrepared"];</code>
+   * @return The waitPrepared.
+   */
+  @java.lang.Override
+  public boolean getWaitPrepared() {
+    return waitPrepared_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -162,6 +179,9 @@ private static final long serialVersionUID = 0L;
     if (expectType_ != io.github.panyam.agni.v1.webapi.ArtifactType.ARTIFACT_TYPE_UNSPECIFIED.getNumber()) {
       output.writeEnum(3, expectType_);
     }
+    if (waitPrepared_ != false) {
+      output.writeBool(4, waitPrepared_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -177,6 +197,10 @@ private static final long serialVersionUID = 0L;
     if (expectType_ != io.github.panyam.agni.v1.webapi.ArtifactType.ARTIFACT_TYPE_UNSPECIFIED.getNumber()) {
       size += com.google.protobuf.CodedOutputStream
         .computeEnumSize(3, expectType_);
+    }
+    if (waitPrepared_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(4, waitPrepared_);
     }
     return size;
   }
@@ -210,6 +234,8 @@ private static final long serialVersionUID = 0L;
     if (getAllowMissing()
         != other.getAllowMissing()) return false;
     if (expectType_ != other.expectType_) return false;
+    if (getWaitPrepared()
+        != other.getWaitPrepared()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -230,6 +256,9 @@ private static final long serialVersionUID = 0L;
         getAllowMissing());
     hash = (37 * hash) + EXPECT_TYPE_FIELD_NUMBER;
     hash = (53 * hash) + expectType_;
+    hash = (37 * hash) + WAIT_PREPARED_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getWaitPrepared());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -374,6 +403,7 @@ private static final long serialVersionUID = 0L;
       }
       allowMissing_ = false;
       expectType_ = 0;
+      waitPrepared_ = false;
       return this;
     }
 
@@ -420,6 +450,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000004) != 0)) {
         result.expectType_ = expectType_;
       }
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        result.waitPrepared_ = waitPrepared_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -443,6 +476,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.expectType_ != 0) {
         setExpectTypeValue(other.getExpectTypeValue());
+      }
+      if (other.getWaitPrepared() != false) {
+        setWaitPrepared(other.getWaitPrepared());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -485,6 +521,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000004;
               break;
             } // case 24
+            case 32: {
+              waitPrepared_ = input.readBool();
+              bitField0_ |= 0x00000008;
+              break;
+            } // case 32
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -796,6 +837,56 @@ private static final long serialVersionUID = 0L;
     public Builder clearExpectType() {
       bitField0_ = (bitField0_ & ~0x00000004);
       expectType_ = 0;
+      onChanged();
+      return this;
+    }
+
+    private boolean waitPrepared_ ;
+    /**
+     * <pre>
+     * wait_prepared answers once the design's parts are made from the files written, or once the
+     * server's --prepare-wait has passed, whichever comes first. GetPartsManifest then says how each
+     * kind stands. A preparation that fails or runs past the wait fails nothing: the files are written.
+     * </pre>
+     *
+     * <code>bool wait_prepared = 4 [json_name = "waitPrepared"];</code>
+     * @return The waitPrepared.
+     */
+    @java.lang.Override
+    public boolean getWaitPrepared() {
+      return waitPrepared_;
+    }
+    /**
+     * <pre>
+     * wait_prepared answers once the design's parts are made from the files written, or once the
+     * server's --prepare-wait has passed, whichever comes first. GetPartsManifest then says how each
+     * kind stands. A preparation that fails or runs past the wait fails nothing: the files are written.
+     * </pre>
+     *
+     * <code>bool wait_prepared = 4 [json_name = "waitPrepared"];</code>
+     * @param value The waitPrepared to set.
+     * @return This builder for chaining.
+     */
+    public Builder setWaitPrepared(boolean value) {
+
+      waitPrepared_ = value;
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * wait_prepared answers once the design's parts are made from the files written, or once the
+     * server's --prepare-wait has passed, whichever comes first. GetPartsManifest then says how each
+     * kind stands. A preparation that fails or runs past the wait fails nothing: the files are written.
+     * </pre>
+     *
+     * <code>bool wait_prepared = 4 [json_name = "waitPrepared"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearWaitPrepared() {
+      bitField0_ = (bitField0_ & ~0x00000008);
+      waitPrepared_ = false;
       onChanged();
       return this;
     }

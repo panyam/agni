@@ -1038,6 +1038,32 @@ pub mod design_view_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        pub async fn get_sheet_parts(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetSheetPartsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetSheetPartsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.DesignViewService/GetSheetParts",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("agni.v1.webapi.DesignViewService", "GetSheetParts"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         pub async fn get_layout_report(
             &mut self,
             request: impl tonic::IntoRequest<super::GetLayoutReportRequest>,
@@ -2074,6 +2100,29 @@ pub mod design_service_client {
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new("agni.v1.webapi.DesignService", "ImportDesignFiles"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_parts_manifest(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetPartsManifestRequest>,
+        ) -> std::result::Result<tonic::Response<super::PartsManifest>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.DesignService/GetPartsManifest",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("agni.v1.webapi.DesignService", "GetPartsManifest"),
                 );
             self.inner.unary(req, path, codec).await
         }

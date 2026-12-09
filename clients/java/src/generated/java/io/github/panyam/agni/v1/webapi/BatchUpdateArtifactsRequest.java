@@ -158,6 +158,22 @@ private static final long serialVersionUID = 0L;
     return requests_.get(index);
   }
 
+  public static final int WAIT_PREPARED_FIELD_NUMBER = 3;
+  private boolean waitPrepared_ = false;
+  /**
+   * <pre>
+   * wait_prepared waits for the design's parts once, after every artifact is written, as
+   * UpdateArtifactRequest's does. The requests' own wait_prepared are ignored.
+   * </pre>
+   *
+   * <code>bool wait_prepared = 3 [json_name = "waitPrepared"];</code>
+   * @return The waitPrepared.
+   */
+  @java.lang.Override
+  public boolean getWaitPrepared() {
+    return waitPrepared_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -178,6 +194,9 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < requests_.size(); i++) {
       output.writeMessage(2, requests_.get(i));
     }
+    if (waitPrepared_ != false) {
+      output.writeBool(3, waitPrepared_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -194,6 +213,10 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
+    if (waitPrepared_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(3, waitPrepared_);
+    }
     return size;
   }
   @java.lang.Override
@@ -222,6 +245,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getParent())) return false;
     if (!getRequestsList()
         .equals(other.getRequestsList())) return false;
+    if (getWaitPrepared()
+        != other.getWaitPrepared()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -239,6 +264,9 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + REQUESTS_FIELD_NUMBER;
       hash = (53 * hash) + getRequestsList().hashCode();
     }
+    hash = (37 * hash) + WAIT_PREPARED_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getWaitPrepared());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -378,6 +406,7 @@ private static final long serialVersionUID = 0L;
         requestsBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000002);
+      waitPrepared_ = false;
       return this;
     }
 
@@ -427,6 +456,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000001) != 0)) {
         result.parent_ = parent_;
       }
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        result.waitPrepared_ = waitPrepared_;
+      }
     }
 
     @java.lang.Override
@@ -472,6 +504,9 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (other.getWaitPrepared() != false) {
+        setWaitPrepared(other.getWaitPrepared());
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -514,6 +549,11 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 18
+            case 24: {
+              waitPrepared_ = input.readBool();
+              bitField0_ |= 0x00000004;
+              break;
+            } // case 24
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -927,6 +967,53 @@ private static final long serialVersionUID = 0L;
         requests_ = null;
       }
       return requestsBuilder_;
+    }
+
+    private boolean waitPrepared_ ;
+    /**
+     * <pre>
+     * wait_prepared waits for the design's parts once, after every artifact is written, as
+     * UpdateArtifactRequest's does. The requests' own wait_prepared are ignored.
+     * </pre>
+     *
+     * <code>bool wait_prepared = 3 [json_name = "waitPrepared"];</code>
+     * @return The waitPrepared.
+     */
+    @java.lang.Override
+    public boolean getWaitPrepared() {
+      return waitPrepared_;
+    }
+    /**
+     * <pre>
+     * wait_prepared waits for the design's parts once, after every artifact is written, as
+     * UpdateArtifactRequest's does. The requests' own wait_prepared are ignored.
+     * </pre>
+     *
+     * <code>bool wait_prepared = 3 [json_name = "waitPrepared"];</code>
+     * @param value The waitPrepared to set.
+     * @return This builder for chaining.
+     */
+    public Builder setWaitPrepared(boolean value) {
+
+      waitPrepared_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * wait_prepared waits for the design's parts once, after every artifact is written, as
+     * UpdateArtifactRequest's does. The requests' own wait_prepared are ignored.
+     * </pre>
+     *
+     * <code>bool wait_prepared = 3 [json_name = "waitPrepared"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearWaitPrepared() {
+      bitField0_ = (bitField0_ & ~0x00000004);
+      waitPrepared_ = false;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.BatchUpdateArtifactsRequest)
