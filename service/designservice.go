@@ -92,6 +92,19 @@ func (s *DesignService) Stored(ctx context.Context, name string) (*webapi.Design
 	return d, arts, err
 }
 
+// DesignNames lists every design the catalog serves by name, for the parts sweep (agni issue 2240).
+func (s *DesignService) DesignNames(ctx context.Context) ([]string, error) {
+	ds, _, err := s.catalog.Designs(ctx)
+	if err != nil {
+		return nil, err
+	}
+	names := make([]string, 0, len(ds))
+	for _, d := range ds {
+		names = append(names, d.GetName())
+	}
+	return names, nil
+}
+
 // GetPartsManifest answers the design's parts manifest (agni issue 2240). A design not yet prepared
 // answers an empty one. A server that keeps no manifests is FAILED_PRECONDITION.
 func (s *DesignService) GetPartsManifest(ctx context.Context, req *webapi.GetPartsManifestRequest) (*webapi.PartsManifest, error) {

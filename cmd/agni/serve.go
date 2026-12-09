@@ -972,6 +972,10 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		prep.WithManifests(manifests, designSvc.Stored)
 		designSvc.WithPartsManifests(manifests, prep.Wait, o.prepareWait)
+		// Parts no manifest names go once they are older than partsGrace, such as an earlier
+		// version's (agni issue 2240).
+		referrer := service.PartsReferrer(manifests, designSvc.DesignNames, parts)
+		spawn(func() { sweepParts(life, parts, referrer, cmd.ErrOrStderr()) })
 	}
 	if o.prepared != nil {
 		o.prepared(cache, prep)

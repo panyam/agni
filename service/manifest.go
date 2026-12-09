@@ -4,7 +4,9 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
+	"io"
 	"path"
 	"slices"
 	"strings"
@@ -12,6 +14,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
+	"github.com/panyam/goapplib/storage/blobs"
 	"github.com/panyam/goapplib/storage/mounts"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -168,4 +171,63 @@ func artifactOf(uri mounts.URI, arts []*webapi.Artifact) *webapi.Artifact {
 		}
 	}
 	return nil
+}
+
+// PartsReferrer names every part a design's manifest keeps, for a blobs.Store's Sweep over the parts
+// store (agni issue 2240): each entry's catalog and every part the catalog lists. designs lists the
+// stored designs, so a deleted design's manifest keeps nothing. A part a read made for a design no
+// manifest names, such as one in a mounted folder, is swept once it is older than the sweep's grace,
+// and the next read that needs it makes it again.
+func PartsReferrer(manifests ManifestStore, designs func(ctx context.Context) ([]string, error), parts PartStore) blobs.Referrer {
+	byName := map[string]partProducer{}
+	for _, p := range partProducers {
+		byName[p.name()] = p
+	}
+	return func(ctx context.Context, keep func(blobs.Hash)) error {
+		names, err := designs(ctx)
+		if err != nil {
+			return err
+		}
+		for _, name := range names {
+			m, err := manifests.Get(ctx, name)
+			if err != nil {
+				return err
+			}
+			for _, e := range m.GetEntries() {
+				ref := e.GetCatalog()
+				p := byName[e.GetProducer()]
+				if ref == nil || p == nil {
+					continue
+				}
+				keep(blobs.Hash(ref.GetHash()))
+				cat, err := readCatalog(ctx, parts, ref, p)
+				if err != nil {
+					return fmt.Errorf("%s's %s catalog: %w", name, e.GetProducer(), err)
+				}
+				for _, r := range p.refs(cat) {
+					keep(blobs.Hash(r.GetHash()))
+				}
+			}
+		}
+		return nil
+	}
+}
+
+// readCatalog decodes p's catalog from the part ref names. A catalog the store lost names nothing,
+// since the Preparer writes it again with the design's next write.
+func readCatalog(ctx context.Context, parts PartStore, ref *webapi.PartRef, p partProducer) (proto.Message, error) {
+	cat := p.newCatalog()
+	rc, err := parts.Open(ctx, blobs.Hash(ref.GetHash()))
+	if errors.Is(err, blobs.ErrNotFound) {
+		return cat, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer rc.Close()
+	b, err := io.ReadAll(rc)
+	if err != nil {
+		return nil, err
+	}
+	return cat, proto.Unmarshal(b, cat)
 }
