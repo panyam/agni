@@ -603,6 +603,9 @@ type viewerOpts struct {
 	// prepared, when non-nil, receives the server's design cache and its background preparer, for a
 	// test to read their counters.
 	prepared func(*service.DesignCache, *service.Preparer)
+	// backfilled, when non-nil, hears the designs the start's backfill queued, once they are
+	// prepared, or nil when this server did not hold its lease.
+	backfilled func(queued []string)
 }
 
 // partTokenTTL is how long a token GetParts hands out lets a client fetch a part. A viewer left
@@ -984,6 +987,17 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		// version's (agni issue 2240).
 		referrer := service.PartsReferrer(manifests, designSvc.DesignNames, parts)
 		spawn(func() { sweepParts(life, parts, referrer, cmd.ErrOrStderr()) })
+		// A design stored before parts existed, or packed by an earlier version, is prepared now,
+		// rather than packed on each open and swept each day (agni issue 2274). With manifests kept
+		// in memory alone every design would qualify on every start, so that server opens on demand.
+		if o.answers != nil && o.store != nil {
+			leases, err := storeRecords(o.store, storeLeasesDir)
+			if err != nil {
+				return err
+			}
+			lease := records.NewLease(leases, backfillLeaseKey, records.Holder(), backfillLeaseTTL)
+			spawn(func() { backfillParts(life, prep, designSvc.DesignNames, lease, cmd.ErrOrStderr(), o.backfilled) })
+		}
 	}
 	if o.prepared != nil {
 		o.prepared(cache, prep)
