@@ -178,8 +178,9 @@ def cmd_no_parse(a):
     built, requests = 0, 0
     for path in a.logs:
         for l in lines(path):
-            # A line's time is in seconds.
-            if l.get("kind") != "design" or l.get("time", 0) < a.since:
+            # A line's time is the end of its interval, in whole seconds, so a line closing the
+            # second a.since falls in reads as that second.
+            if l.get("kind") != "design" or l.get("time", 0) < int(a.since):
                 continue
             for s in l.get("steps", []):
                 built += s.get("built", 0)

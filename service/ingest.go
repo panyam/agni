@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"path"
 	"slices"
+	"strings"
 
 	"github.com/panyam/goapplib/storage/mounts"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -24,7 +25,7 @@ import (
 // bucket mount's own view is pinned at the version it had when it was made, so a later drop is not
 // in it. Each artifact it writes follows its folder, so a change to an ingested board also reaches the
 // design through SourceChanged and PollSources, as any linked design's does. A design.yaml's project,
-// symbol and params folders are still read through the mount's own view.
+// symbol and params folders in the same mount are listed and read the same way (agni issue 2293).
 //
 // A proposal whose design id names a stored design the mount never made is refused, so a drop never
 // overwrites a design someone pushed or imported. A design whose folder left the mount is kept, since
@@ -50,7 +51,7 @@ func (s *DesignService) IngestMount(ctx context.Context, mount string) ([]*webap
 	if err != nil {
 		return nil, err
 	}
-	live := &liveFiles{reader: r, version: version, blobs: s.blobs, byPath: map[string]MountFile{}}
+	live := &liveFiles{mount: mount, reader: r, version: version, blobs: s.blobs, byPath: map[string]MountFile{}}
 	paths := make([]string, 0, len(listed))
 	for _, f := range listed {
 		live.byPath[f.Path] = f
@@ -118,10 +119,26 @@ func followedPath(folder, entry string, files []*webapi.SnapshotFile) string {
 // liveFiles reads a mount's files at one version through its reader, so AddDesigns reads the source
 // as it is now rather than the mount's pinned view.
 type liveFiles struct {
+	mount   string
 	reader  MountReader
 	version string
 	blobs   BlobSource
 	byPath  map[string]MountFile
+}
+
+// Holds implements ProjectFiles: it reads u when u is in the reader's mount.
+func (l *liveFiles) Holds(u mounts.URI) bool { return u.Mount == l.mount }
+
+// Walk implements ProjectFiles: every file under dir at the version it read, in path order.
+func (l *liveFiles) Walk(_ context.Context, dir mounts.URI) ([]mounts.URI, error) {
+	var out []mounts.URI
+	for p := range l.byPath {
+		if dir.Path == "" || strings.HasPrefix(p, dir.Path+"/") {
+			out = append(out, mounts.URI{Mount: l.mount, Path: p})
+		}
+	}
+	slices.SortFunc(out, func(a, b mounts.URI) int { return strings.Compare(a.Path, b.Path) })
+	return out, nil
 }
 
 // ReadFile implements FileReader for a file of the reader's mount.

@@ -127,3 +127,27 @@ func TestServeCheckNamesAPostgresRoleThatIsMissing(t *testing.T) {
 		t.Errorf("--check with a missing role: err = %v; want a store FAIL line naming it\n%s", err, out)
 	}
 }
+
+// --check lists each S3 mount through the bucket driver's Check, as it does a Blob Storage one, and
+// names a missing bucket and a prefix with nothing under it (agni issue 2293).
+func TestServeCheckNamesAnS3MountItCannotList(t *testing.T) {
+	endpoint, c := fakeS3(t)
+	putS3(t, c, "boards/gw/gateway.kicad_sch", []byte("(kicad_sch)"))
+	t.Setenv("AWS_ACCESS_KEY_ID", "AKIAFAKE")
+	t.Setenv("AWS_SECRET_ACCESS_KEY", "fake-secret")
+	t.Setenv("AWS_REGION", "us-east-1")
+	store := "file:///" + strings.TrimPrefix(filepath.ToSlash(t.TempDir()), "/")
+	out, err := runServeCheck(t, "store: "+store+"\ns3_endpoint: "+endpoint+"\nbootstrap:\n  mounts:\n"+
+		"    - {id: boards, source: s3://designs/boards}\n"+
+		"    - {id: typo, source: s3://designs/bords}\n"+
+		"    - {id: gone, source: s3://nosuchbucket/boards}\n"+
+		"    - {id: theirs, source: s3://designs/boards, connection: aws}\n")
+	if err == nil || !strings.Contains(err.Error(), "2 of 5 checks failed") {
+		t.Errorf("--check over three S3 mounts, two of them wrong: err = %v; want 2 of 5 failed\n%s", err, out)
+	}
+	for _, want := range []string{"ok    mount boards", "FAIL  mount typo", "FAIL  mount gone", "skip  mount theirs", "signs as the connection aws"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("--check printed\n%s\nwant a line with %q", out, want)
+		}
+	}
+}

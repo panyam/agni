@@ -187,17 +187,13 @@ YAML
   azport=$(forward svc/azurite 10000) || { no "no port-forward to Azurite"; return 1; }
   azurite="http://127.0.0.1:$azport/{account}"
   for _ in $(seq 1 100); do curl -s -o /dev/null "http://127.0.0.1:$azport/" && break; sleep 0.2; done
-  # An operator makes the containers before installing. The design container is readable by anyone,
-  # as agni's own Azurite tests make theirs, since agni mounts it through no connection.
+  # An operator makes the containers before installing, and the design container starts empty. It is
+  # readable by anyone, as agni's own Azurite tests make theirs, since agni mounts it through no
+  # connection.
   $check container --endpoint "$azurite" --account "$account" --key "$account_key" --container agni ||
     { no "Azurite made no container agni"; return 1; }
   $check container --endpoint "$azurite" --account "$account" --key "$account_key" --container designs --public ||
     { no "Azurite made no container designs"; return 1; }
-  # A mount over an empty container is refused, and the chart then never turns ready, so the drop
-  # container holds a note before the install, as an operator's first file might.
-  printf 'Drop each board in a folder of its own.\n' >"$out/README.txt"
-  $check put --endpoint "$azurite" --account "$account" --key "$account_key" --container designs --prefix _about "$out/README.txt" ||
-    { no "could not put a note into the design container"; return 1; }
 
   local store_url="postgres://agni@postgres:5432/agni?sslmode=disable"
   # Every Azure setting is in azure:. The stand-ins differ from Azure in three keys: the Blob

@@ -4,6 +4,8 @@ import (
 	"context"
 	"testing"
 
+	"google.golang.org/protobuf/types/known/timestamppb"
+
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -111,5 +113,48 @@ func TestOverlayWithoutAConfigDigestRefusesToIdentify(t *testing.T) {
 func TestHandBuiltOverlayRefusesToIdentify(t *testing.T) {
 	if got, ok := (Overlay{}).Identity(); ok {
 		t.Errorf("a hand-built overlay identified as %q, want a refusal", got)
+	}
+}
+
+// A design's, project's or pack's output-only fields say when or for whom it was stored, not what a
+// read of it reads, so they leave the identity alone (agni issue 2293). A view folder rebuilt from
+// the same blobs gives the design a new update_time, and without this every stored answer missed.
+func TestOutputOnlyFieldsLeaveTheIdentity(t *testing.T) {
+	cfg := digestResolver{digest: "sha256:cfg"}
+	id := func(p *webapi.Project, d *webapi.Design, packs ...*webapi.Pack) string {
+		t.Helper()
+		o, err := overlayFor(context.Background(), cfg, nil, p, d, packs, &webapi.OverlayConfig{}, "house")
+		if err != nil {
+			t.Fatal(err)
+		}
+		v, ok := o.Identity()
+		if !ok {
+			t.Fatal("identity refused")
+		}
+		return v
+	}
+	pack := func() *webapi.Pack {
+		return &webapi.Pack{Name: "packs/house", Uri: "mount://packs/house", Hash: "sha256:h"}
+	}
+	baseline := id(project("projects/p"), &webapi.Design{Name: "designs/d", Uri: "mount://uploads/d/1/x.kicad_sch"}, pack())
+
+	stored := &webapi.Design{
+		Name: "designs/d", Uri: "mount://uploads/d/1/x.kicad_sch",
+		UpdateTime: timestamppb.Now(), SeriesLatest: true, ReadOnly: true,
+		AccessSources: []string{"github://hw/board"}, RoutingKey: "12345",
+	}
+	withDesigns := project("projects/p")
+	withDesigns.Designs = []string{"designs/d", "designs/e"}
+	synced := pack()
+	synced.UpdateTime = timestamppb.Now()
+	synced.Source = &webapi.ArtifactSource{Mount: "packs", ReadTime: timestamppb.Now()}
+	if got := id(withDesigns, stored, synced); got != baseline {
+		t.Errorf("output-only fields moved the identity from %s to %s", baseline, got)
+	}
+
+	moved := pack()
+	moved.Hash = "sha256:other"
+	if got := id(project("projects/p"), &webapi.Design{Name: "designs/d", Uri: "mount://uploads/d/1/x.kicad_sch"}, moved); got == baseline {
+		t.Error("a pack whose files changed kept the identity; its hash has to move it")
 	}
 }

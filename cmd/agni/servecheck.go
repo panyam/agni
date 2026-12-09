@@ -55,7 +55,10 @@ func (c serveCheck) run(ctx context.Context, w io.Writer) error {
 	}
 	for _, m := range c.mounts {
 		checks = append(checks, check{"mount " + m.ID, m.Source, func(ctx context.Context) error {
-			return storeurl.ListContainer(ctx, m.Source, c.opts...)
+			if m.Connection != "" {
+				return storeurl.NotChecked("it signs as the connection " + m.Connection + ", which the server reads from its store at start")
+			}
+			return storeurl.CheckSource(ctx, m.Source, c.opts...)
 		}})
 	}
 	if c.issuer != "" {
