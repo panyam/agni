@@ -514,6 +514,14 @@ describe("the viewer improvements exercise", () => {
       // R119 is too small to click alone, so the step clicks the first part with a clear point.
       await step("pop out", "jetson-cut", { needs: ["board beside schematic"] }, async () => {
         await boardBeside(page, probe.server.base);
+        // The step picks a part through the SVG view's pick layer, which a WebGL view has none of. On a
+        // GPU the view opens in WebGL, so the step draws it in SVG first, as the canvas's ?mode=svg
+        // does (agni issue 2263). popout.spec.ts pops a WebGL view out and draws it again.
+        const webgl = page.locator(`${PANE} .sheetview-renderer input`).first();
+        if (await webgl.isChecked()) {
+          await webgl.uncheck({ timeout: PROBE_MS });
+          await page.waitForSelector(`${PANE} .picks-front`, { timeout: 60_000 });
+        }
         const boardRow = async () => {
           await page.locator(".dock-panels-btn").click({ timeout: PROBE_MS });
           return page.locator(".dock-panels-row", { hasText: /Board/ }).last();
