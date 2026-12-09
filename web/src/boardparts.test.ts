@@ -96,10 +96,14 @@ describe("a board read from its parts", () => {
     expect(s.asked).toEqual([ref.hash, ref.hash]);
   });
 
-  it("reads parts only when the page asks with ?parts=1", () => {
+  // agni issue 2320: parts are the default, so a server keeps no compressed copies of the board rpcs'
+  // answers for a viewer, and ?parts=0 reads through the rpcs.
+  it("reads parts unless the page asks for the rpcs with ?parts=0", () => {
+    expect(pageReadsParts("")).toBe(true);
+    expect(pageReadsParts("?board=x")).toBe(true);
     expect(pageReadsParts("?parts=1")).toBe(true);
     expect(pageReadsParts("?board=x&parts=1")).toBe(true);
-    expect(pageReadsParts("")).toBe(false);
     expect(pageReadsParts("?parts=0")).toBe(false);
+    expect(pageReadsParts("?board=x&parts=0")).toBe(false);
   });
 });
