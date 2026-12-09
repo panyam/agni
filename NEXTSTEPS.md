@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `064868af6`.
+Last pruned 2026-12-09, at `1c878bf0`.
 
 ## At a glance
 
@@ -23,7 +23,10 @@ blue buttons read dim. Shared per-design colours would be a sidecar the store ke
 closed #2175 on goapplib v0.8.9: any panel but the canvas pops out into its own window, and
 `make exercise-viewer-review`'s `pop out` step passes. A style the viewer rewrites comes from
 `liveStyle()` (`web/src/popouts.ts`). PR 2252 closed #2243: L, M and N work over a popped-out board, through
-tsappkit 0.8.13's `KeyboardShortcutManager.listenTo`.
+tsappkit 0.8.13's `KeyboardShortcutManager.listenTo`. PR 2260 closed #2257: a fresh page opens on the Sheet and the Query strip,
+Agreement, Diff and Changes rest in a Compare drawer, and a comparison moves Diff and Changes into the grid
+until it closes (`LAYOUT_KEY` is `agni-dock-v6`). #2258 (P1) holds the five rows `make exercise-viewer-review` fails
+on main, which fail before PRs 2252 and 2254 too.
 PR 2224 closed #2173: Properties gives a part's footprint size over its pads and courtyard, its
 imperial code, height and side. PR 2225 closed #2178 and #2184: L opens the board's layers beside the
 pointer, Enter shows one alone and the arrows walk them, and a flip carries each row's state to its
