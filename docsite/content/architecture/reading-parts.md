@@ -74,6 +74,22 @@ twice decodes it once. A run whose parts cannot fit is refused with `resource_ex
 that cannot fit is today, and it never loads and drops in a loop. No level tracks lifetimes on its
 own.
 
+## A failed read
+
+Every read on a `Board` takes the caller's context and returns an error, so a caller can tell a board
+with no copper from a board it could not read. A local run almost never fails one, and a server can
+fail one when its store is unreachable or its budget refuses a part.
+
+- A rule wraps its body in `check.ReadsBoard`. When the body returns an error, the rule answers one
+  inconclusive verdict, "could not read the board", in the shape a query rule's engine failure takes
+  (agni issue 540). A rule that can judge the copper it did read returns those verdicts instead.
+- A query over a `board.*` relation, and a board builtin such as `board.part_distance`, fails with the
+  read's error. The query source is a jaala `ns.ContextSource`, and a failed projection files nothing,
+  so the next query reads the board again.
+- `check.FailingBoardReads` makes a board's reads fail from the nth on.
+  `TestEveryBoardRuleSaysWhenItCannotReadTheBoard` uses it to hold every rule that reads `board.*` to
+  the first point, and a board rule added later is held to it too.
+
 ## Not proto services
 
 These levels are Go interfaces inside one process, and the browser engine runs the same Go in wasm.
@@ -82,12 +98,14 @@ binding can wrap the levels for another surface, while the core stays small.
 
 ## Order of work
 
-Agni issue 2302 builds the `Layers`, `Drills` and `NetIndexes` kind services, the `Board` aggregate
+Agni issue 2302 builds the `Board` aggregate, the `Layers`, `Drills` and `NetIndexes` kind services
 and the run scope, in three steps.
 
-1. Handles and the kind services over the board parsed today, read eagerly. The rules move onto the
-   handles, and every rule's results stay the same, byte for byte.
-2. Lazy kind services on the server, and the per-layer, drill and net-index parts they read.
+1. The `Board` aggregate over the board parsed today, with its nets served by one kind service
+   (`model.Parts`) keyed by net name. Every rule, relation and builtin that read the board moves onto
+   it, and every result stays the same, byte for byte (`TestBoardResultsMatchTheGoldenRecord`).
+2. `Layer` handles, lazy kind services on the server, and the per-layer, drill and net-index parts
+   they read.
 3. Each kind's share of the budget, enforced through the run's pins.
 
 `Schematic`, and design questions beyond the net renames, come when a rule or the browser engine
