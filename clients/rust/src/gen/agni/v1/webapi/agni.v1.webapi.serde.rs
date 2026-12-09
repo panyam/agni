@@ -34039,7 +34039,7 @@ impl serde::Serialize for SheetPartCatalog {
         if !self.sheets.is_empty() {
             len += 1;
         }
-        if !self.design_ref.is_empty() {
+        if !self.design_name.is_empty() {
             len += 1;
         }
         if !self.undrawn.is_empty() {
@@ -34060,8 +34060,8 @@ impl serde::Serialize for SheetPartCatalog {
         if !self.sheets.is_empty() {
             struct_ser.serialize_field("sheets", &self.sheets)?;
         }
-        if !self.design_ref.is_empty() {
-            struct_ser.serialize_field("designRef", &self.design_ref)?;
+        if !self.design_name.is_empty() {
+            struct_ser.serialize_field("designName", &self.design_name)?;
         }
         if !self.undrawn.is_empty() {
             struct_ser.serialize_field("undrawn", &self.undrawn)?;
@@ -34082,8 +34082,8 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
             "layout",
             "symbols",
             "sheets",
-            "design_ref",
-            "designRef",
+            "design_name",
+            "designName",
             "undrawn",
             "back_annotated",
             "backAnnotated",
@@ -34094,7 +34094,7 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
             Layout,
             Symbols,
             Sheets,
-            DesignRef,
+            DesignName,
             Undrawn,
             BackAnnotated,
         }
@@ -34121,7 +34121,7 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
                             "layout" => Ok(GeneratedField::Layout),
                             "symbols" => Ok(GeneratedField::Symbols),
                             "sheets" => Ok(GeneratedField::Sheets),
-                            "designRef" | "design_ref" => Ok(GeneratedField::DesignRef),
+                            "designName" | "design_name" => Ok(GeneratedField::DesignName),
                             "undrawn" => Ok(GeneratedField::Undrawn),
                             "backAnnotated" | "back_annotated" => Ok(GeneratedField::BackAnnotated),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
@@ -34146,7 +34146,7 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
                 let mut layout__ = None;
                 let mut symbols__ = None;
                 let mut sheets__ = None;
-                let mut design_ref__ = None;
+                let mut design_name__ = None;
                 let mut undrawn__ = None;
                 let mut back_annotated__ = None;
                 while let Some(k) = map_.next_key()? {
@@ -34169,11 +34169,11 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
                             }
                             sheets__ = Some(map_.next_value()?);
                         }
-                        GeneratedField::DesignRef => {
-                            if design_ref__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("designRef"));
+                        GeneratedField::DesignName => {
+                            if design_name__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("designName"));
                             }
-                            design_ref__ = Some(map_.next_value()?);
+                            design_name__ = Some(map_.next_value()?);
                         }
                         GeneratedField::Undrawn => {
                             if undrawn__.is_some() {
@@ -34193,7 +34193,7 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
                     layout: layout__.unwrap_or_default(),
                     symbols: symbols__.unwrap_or_default(),
                     sheets: sheets__.unwrap_or_default(),
-                    design_ref: design_ref__.unwrap_or_default(),
+                    design_name: design_name__.unwrap_or_default(),
                     undrawn: undrawn__.unwrap_or_default(),
                     back_annotated: back_annotated__.unwrap_or_default(),
                 })

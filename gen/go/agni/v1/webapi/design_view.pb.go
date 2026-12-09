@@ -5017,9 +5017,10 @@ type SheetPartCatalog struct {
 	Symbols SymbolSource `protobuf:"varint,2,opt,name=symbols,proto3,enum=agni.v1.webapi.SymbolSource" json:"symbols,omitempty"`
 	// sheets are in the drawing's order, as GetSummary lists them.
 	Sheets []*SheetPart `protobuf:"bytes,3,rep,name=sheets,proto3" json:"sheets,omitempty"`
-	// design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
-	// catalog once the drawing is no longer kept.
-	DesignRef     string                         `protobuf:"bytes,4,opt,name=design_ref,json=designRef,proto3" json:"design_ref,omitempty"`
+	// design_name, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+	// catalog once the drawing is no longer kept. design_name is the name the drawing gives the design,
+	// which GetSummary answers as name under the faithful layout.
+	DesignName    string                         `protobuf:"bytes,4,opt,name=design_name,json=designName,proto3" json:"design_name,omitempty"`
 	Undrawn       []*geom.UndrawnPlacement       `protobuf:"bytes,5,rep,name=undrawn,proto3" json:"undrawn,omitempty"`
 	BackAnnotated []*geom.BackAnnotatedPlacement `protobuf:"bytes,6,rep,name=back_annotated,json=backAnnotated,proto3" json:"back_annotated,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -5077,9 +5078,9 @@ func (x *SheetPartCatalog) GetSheets() []*SheetPart {
 	return nil
 }
 
-func (x *SheetPartCatalog) GetDesignRef() string {
+func (x *SheetPartCatalog) GetDesignName() string {
 	if x != nil {
-		return x.DesignRef
+		return x.DesignName
 	}
 	return ""
 }
@@ -5825,13 +5826,13 @@ const file_agni_v1_webapi_design_view_proto_rawDesc = "" +
 	"\fBoardOutline\x12,\n" +
 	"\x05paths\x18\x01 \x03(\v2\x16.agni.v1.geom.PolylineR\x05paths\"I\n" +
 	"\x0fBoardFootprints\x126\n" +
-	"\x05parts\x18\x01 \x03(\v2 .agni.v1.webapi.BoardFeaturePartR\x05parts\"\xbb\x02\n" +
+	"\x05parts\x18\x01 \x03(\v2 .agni.v1.webapi.BoardFeaturePartR\x05parts\"\xbd\x02\n" +
 	"\x10SheetPartCatalog\x12\x16\n" +
 	"\x06layout\x18\x01 \x01(\tR\x06layout\x126\n" +
 	"\asymbols\x18\x02 \x01(\x0e2\x1c.agni.v1.webapi.SymbolSourceR\asymbols\x121\n" +
-	"\x06sheets\x18\x03 \x03(\v2\x19.agni.v1.webapi.SheetPartR\x06sheets\x12\x1d\n" +
-	"\n" +
-	"design_ref\x18\x04 \x01(\tR\tdesignRef\x128\n" +
+	"\x06sheets\x18\x03 \x03(\v2\x19.agni.v1.webapi.SheetPartR\x06sheets\x12\x1f\n" +
+	"\vdesign_name\x18\x04 \x01(\tR\n" +
+	"designName\x128\n" +
 	"\aundrawn\x18\x05 \x03(\v2\x1e.agni.v1.geom.UndrawnPlacementR\aundrawn\x12K\n" +
 	"\x0eback_annotated\x18\x06 \x03(\v2$.agni.v1.geom.BackAnnotatedPlacementR\rbackAnnotated\"\xaf\x01\n" +
 	"\tSheetPart\x12\x0e\n" +

@@ -78,7 +78,7 @@ func (sheetParts) produce(ctx context.Context, s *DesignViewService, snap Snap, 
 	if faithful {
 		symbols = webapi.SymbolSource_SYMBOL_SOURCE_FAITHFUL
 	}
-	cat := &webapi.SheetPartCatalog{Layout: layout, Symbols: symbols, DesignRef: g.GetDesignRef(), Undrawn: g.GetUndrawn(), BackAnnotated: g.GetBackAnnotated()}
+	cat := &webapi.SheetPartCatalog{Layout: layout, Symbols: symbols, DesignName: g.GetDesignRef(), Undrawn: g.GetUndrawn(), BackAnnotated: g.GetBackAnnotated()}
 	add := partEmitter(emit)
 	style := render.WithStyle(s.styleOrDefault())
 	for _, sh := range g.GetSheets() {
@@ -192,7 +192,7 @@ func (s *DesignViewService) drawingSummary(ctx context.Context, snap Snap, layou
 		if err != nil {
 			return nil, err
 		}
-		out := &drawingSummary{designRef: cat.GetDesignRef(), undrawn: cat.GetUndrawn(), backAnnotated: cat.GetBackAnnotated()}
+		out := &drawingSummary{designRef: cat.GetDesignName(), undrawn: cat.GetUndrawn(), backAnnotated: cat.GetBackAnnotated()}
 		for _, sh := range cat.GetSheets() {
 			out.sheets = append(out.sheets, &webapi.SheetRef{Id: sh.GetId(), Name: sh.GetName(), ParentId: sh.GetParentId()})
 		}

@@ -1072,9 +1072,10 @@ message SheetPartCatalog {
   SymbolSource symbols = 2;
   // sheets are in the drawing's order, as GetSummary lists them.
   repeated SheetPart sheets = 3;
-  // design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
-  // catalog once the drawing is no longer kept.
-  string design_ref = 4;
+  // design_name, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+  // catalog once the drawing is no longer kept. design_name is the name the drawing gives the design,
+  // which GetSummary answers as name under the faithful layout.
+  string design_name = 4;
   repeated agni.v1.geom.UndrawnPlacement undrawn = 5;
   repeated agni.v1.geom.BackAnnotatedPlacement back_annotated = 6;
 }

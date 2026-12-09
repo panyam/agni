@@ -82,7 +82,7 @@ component sense, as `GetBoardFeatures` does when asked for parts.
 A `SheetPartCatalog` holds the layout and symbol source it was drawn under, and one `SheetPart` per
 sheet in the drawing's order: its id, name and parent, a `packed` part that decodes as
 `agni.v1.geom.PackedSheet`, and its `PayloadStats`. The part is the bytes `GetSheet` answers in
-PACKED for that sheet, wire net ids included. The catalog also carries the drawing's design ref and
+PACKED for that sheet, wire net ids included. The catalog also carries the drawing's design name and
 its undrawn and back-annotated placements, so `GetSummary` answers from it.
 `TestSheetPartsHoldWhatGetSheetAnswers` holds every sheet's part to `GetSheet` on Jetson's 15 KiCad
 sheets and on an EDIF design.

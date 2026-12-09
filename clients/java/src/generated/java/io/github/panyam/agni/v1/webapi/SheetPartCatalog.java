@@ -35,7 +35,7 @@ private static final long serialVersionUID = 0L;
     layout_ = "";
     symbols_ = 0;
     sheets_ = java.util.Collections.emptyList();
-    designRef_ = "";
+    designName_ = "";
     undrawn_ = java.util.Collections.emptyList();
     backAnnotated_ = java.util.Collections.emptyList();
   }
@@ -184,49 +184,51 @@ private static final long serialVersionUID = 0L;
     return sheets_.get(index);
   }
 
-  public static final int DESIGN_REF_FIELD_NUMBER = 4;
+  public static final int DESIGN_NAME_FIELD_NUMBER = 4;
   @SuppressWarnings("serial")
-  private volatile java.lang.Object designRef_ = "";
+  private volatile java.lang.Object designName_ = "";
   /**
    * <pre>
-   * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
-   * catalog once the drawing is no longer kept.
+   * design_name, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+   * catalog once the drawing is no longer kept. design_name is the name the drawing gives the design,
+   * which GetSummary answers as name under the faithful layout.
    * </pre>
    *
-   * <code>string design_ref = 4 [json_name = "designRef"];</code>
-   * @return The designRef.
+   * <code>string design_name = 4 [json_name = "designName"];</code>
+   * @return The designName.
    */
   @java.lang.Override
-  public java.lang.String getDesignRef() {
-    java.lang.Object ref = designRef_;
+  public java.lang.String getDesignName() {
+    java.lang.Object ref = designName_;
     if (ref instanceof java.lang.String) {
       return (java.lang.String) ref;
     } else {
       com.google.protobuf.ByteString bs = 
           (com.google.protobuf.ByteString) ref;
       java.lang.String s = bs.toStringUtf8();
-      designRef_ = s;
+      designName_ = s;
       return s;
     }
   }
   /**
    * <pre>
-   * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
-   * catalog once the drawing is no longer kept.
+   * design_name, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+   * catalog once the drawing is no longer kept. design_name is the name the drawing gives the design,
+   * which GetSummary answers as name under the faithful layout.
    * </pre>
    *
-   * <code>string design_ref = 4 [json_name = "designRef"];</code>
-   * @return The bytes for designRef.
+   * <code>string design_name = 4 [json_name = "designName"];</code>
+   * @return The bytes for designName.
    */
   @java.lang.Override
   public com.google.protobuf.ByteString
-      getDesignRefBytes() {
-    java.lang.Object ref = designRef_;
+      getDesignNameBytes() {
+    java.lang.Object ref = designName_;
     if (ref instanceof java.lang.String) {
       com.google.protobuf.ByteString b = 
           com.google.protobuf.ByteString.copyFromUtf8(
               (java.lang.String) ref);
-      designRef_ = b;
+      designName_ = b;
       return b;
     } else {
       return (com.google.protobuf.ByteString) ref;
@@ -338,8 +340,8 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < sheets_.size(); i++) {
       output.writeMessage(3, sheets_.get(i));
     }
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(designRef_)) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 4, designRef_);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(designName_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 4, designName_);
     }
     for (int i = 0; i < undrawn_.size(); i++) {
       output.writeMessage(5, undrawn_.get(i));
@@ -367,8 +369,8 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(designRef_)) {
-      size += com.google.protobuf.GeneratedMessage.computeStringSize(4, designRef_);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(designName_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(4, designName_);
     }
 
         {
@@ -417,8 +419,8 @@ private static final long serialVersionUID = 0L;
     if (symbols_ != other.symbols_) return false;
     if (!getSheetsList()
         .equals(other.getSheetsList())) return false;
-    if (!getDesignRef()
-        .equals(other.getDesignRef())) return false;
+    if (!getDesignName()
+        .equals(other.getDesignName())) return false;
     if (!getUndrawnList()
         .equals(other.getUndrawnList())) return false;
     if (!getBackAnnotatedList()
@@ -442,8 +444,8 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + SHEETS_FIELD_NUMBER;
       hash = (53 * hash) + getSheetsList().hashCode();
     }
-    hash = (37 * hash) + DESIGN_REF_FIELD_NUMBER;
-    hash = (53 * hash) + getDesignRef().hashCode();
+    hash = (37 * hash) + DESIGN_NAME_FIELD_NUMBER;
+    hash = (53 * hash) + getDesignName().hashCode();
     if (getUndrawnCount() > 0) {
       hash = (37 * hash) + UNDRAWN_FIELD_NUMBER;
       hash = (53 * hash) + getUndrawnList().hashCode();
@@ -596,7 +598,7 @@ private static final long serialVersionUID = 0L;
         sheetsBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000004);
-      designRef_ = "";
+      designName_ = "";
       if (undrawnBuilder_ == null) {
         undrawn_ = java.util.Collections.emptyList();
       } else {
@@ -682,7 +684,7 @@ private static final long serialVersionUID = 0L;
         result.symbols_ = symbols_;
       }
       if (((from_bitField0_ & 0x00000008) != 0)) {
-        result.designRef_ = designRef_;
+        result.designName_ = designName_;
       }
     }
 
@@ -732,8 +734,8 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
-      if (!other.getDesignRef().isEmpty()) {
-        designRef_ = other.designRef_;
+      if (!other.getDesignName().isEmpty()) {
+        designName_ = other.designName_;
         bitField0_ |= 0x00000008;
         onChanged();
       }
@@ -837,7 +839,7 @@ private static final long serialVersionUID = 0L;
               break;
             } // case 26
             case 34: {
-              designRef_ = input.readStringRequireUtf8();
+              designName_ = input.readStringRequireUtf8();
               bitField0_ |= 0x00000008;
               break;
             } // case 34
@@ -1334,23 +1336,24 @@ private static final long serialVersionUID = 0L;
       return sheetsBuilder_;
     }
 
-    private java.lang.Object designRef_ = "";
+    private java.lang.Object designName_ = "";
     /**
      * <pre>
-     * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
-     * catalog once the drawing is no longer kept.
+     * design_name, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+     * catalog once the drawing is no longer kept. design_name is the name the drawing gives the design,
+     * which GetSummary answers as name under the faithful layout.
      * </pre>
      *
-     * <code>string design_ref = 4 [json_name = "designRef"];</code>
-     * @return The designRef.
+     * <code>string design_name = 4 [json_name = "designName"];</code>
+     * @return The designName.
      */
-    public java.lang.String getDesignRef() {
-      java.lang.Object ref = designRef_;
+    public java.lang.String getDesignName() {
+      java.lang.Object ref = designName_;
       if (!(ref instanceof java.lang.String)) {
         com.google.protobuf.ByteString bs =
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        designRef_ = s;
+        designName_ = s;
         return s;
       } else {
         return (java.lang.String) ref;
@@ -1358,21 +1361,22 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
-     * catalog once the drawing is no longer kept.
+     * design_name, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+     * catalog once the drawing is no longer kept. design_name is the name the drawing gives the design,
+     * which GetSummary answers as name under the faithful layout.
      * </pre>
      *
-     * <code>string design_ref = 4 [json_name = "designRef"];</code>
-     * @return The bytes for designRef.
+     * <code>string design_name = 4 [json_name = "designName"];</code>
+     * @return The bytes for designName.
      */
     public com.google.protobuf.ByteString
-        getDesignRefBytes() {
-      java.lang.Object ref = designRef_;
+        getDesignNameBytes() {
+      java.lang.Object ref = designName_;
       if (ref instanceof String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        designRef_ = b;
+        designName_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -1380,52 +1384,55 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
-     * catalog once the drawing is no longer kept.
+     * design_name, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+     * catalog once the drawing is no longer kept. design_name is the name the drawing gives the design,
+     * which GetSummary answers as name under the faithful layout.
      * </pre>
      *
-     * <code>string design_ref = 4 [json_name = "designRef"];</code>
-     * @param value The designRef to set.
+     * <code>string design_name = 4 [json_name = "designName"];</code>
+     * @param value The designName to set.
      * @return This builder for chaining.
      */
-    public Builder setDesignRef(
+    public Builder setDesignName(
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
-      designRef_ = value;
+      designName_ = value;
       bitField0_ |= 0x00000008;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
-     * catalog once the drawing is no longer kept.
+     * design_name, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+     * catalog once the drawing is no longer kept. design_name is the name the drawing gives the design,
+     * which GetSummary answers as name under the faithful layout.
      * </pre>
      *
-     * <code>string design_ref = 4 [json_name = "designRef"];</code>
+     * <code>string design_name = 4 [json_name = "designName"];</code>
      * @return This builder for chaining.
      */
-    public Builder clearDesignRef() {
-      designRef_ = getDefaultInstance().getDesignRef();
+    public Builder clearDesignName() {
+      designName_ = getDefaultInstance().getDesignName();
       bitField0_ = (bitField0_ & ~0x00000008);
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
-     * catalog once the drawing is no longer kept.
+     * design_name, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+     * catalog once the drawing is no longer kept. design_name is the name the drawing gives the design,
+     * which GetSummary answers as name under the faithful layout.
      * </pre>
      *
-     * <code>string design_ref = 4 [json_name = "designRef"];</code>
-     * @param value The bytes for designRef to set.
+     * <code>string design_name = 4 [json_name = "designName"];</code>
+     * @param value The bytes for designName to set.
      * @return This builder for chaining.
      */
-    public Builder setDesignRefBytes(
+    public Builder setDesignNameBytes(
         com.google.protobuf.ByteString value) {
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
-      designRef_ = value;
+      designName_ = value;
       bitField0_ |= 0x00000008;
       onChanged();
       return this;

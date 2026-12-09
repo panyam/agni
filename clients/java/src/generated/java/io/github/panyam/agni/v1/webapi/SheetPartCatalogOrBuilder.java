@@ -87,25 +87,27 @@ public interface SheetPartCatalogOrBuilder extends
 
   /**
    * <pre>
-   * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
-   * catalog once the drawing is no longer kept.
+   * design_name, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+   * catalog once the drawing is no longer kept. design_name is the name the drawing gives the design,
+   * which GetSummary answers as name under the faithful layout.
    * </pre>
    *
-   * <code>string design_ref = 4 [json_name = "designRef"];</code>
-   * @return The designRef.
+   * <code>string design_name = 4 [json_name = "designName"];</code>
+   * @return The designName.
    */
-  java.lang.String getDesignRef();
+  java.lang.String getDesignName();
   /**
    * <pre>
-   * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
-   * catalog once the drawing is no longer kept.
+   * design_name, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+   * catalog once the drawing is no longer kept. design_name is the name the drawing gives the design,
+   * which GetSummary answers as name under the faithful layout.
    * </pre>
    *
-   * <code>string design_ref = 4 [json_name = "designRef"];</code>
-   * @return The bytes for designRef.
+   * <code>string design_name = 4 [json_name = "designName"];</code>
+   * @return The bytes for designName.
    */
   com.google.protobuf.ByteString
-      getDesignRefBytes();
+      getDesignNameBytes();
 
   /**
    * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
