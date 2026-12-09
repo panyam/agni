@@ -29,7 +29,7 @@ Last pruned 2026-12-09, at `881e7c4c`.
   three stacked PRs, following the kind-service design on #2196. PR 2308 merged step 1 at `4ffc8ea9`:
   rules, relations and builtins read through a `model.Board` whose reads return errors, and the results
   stay the same byte for byte. Step 2 is next: `Layer` handles, and lazy kind services reading
-  per-layer, drill and net-index parts (`architecture/reading-parts.md`). Epic #2196 blocks the mission. #2259 (P2) lands as five PRs it tracks: PR 2310 (A, locating answers reads the kept drawing) and PR 2312 (B, pack hashes in a manifest's inputs) merged at `23f9a9f5`. C, measuring GetSummary's first open on a large schematic, is next. A's row in #2191's table waits on a quiet five-viewer run. #2298 and #2299 are
+  per-layer, drill and net-index parts (`architecture/reading-parts.md`). Epic #2196 blocks the mission. #2259 (P2) tracks six items as PRs. A (PR 2310), B (PR 2312) and F (PR 2316, each cache entry sized once, which cut the A/B's parts-off server CPU about 0.9 s) merged by `d5555ea8`, and C was measured with no change. D, the viewer showing the parts manifest, is next, then E, a replica lease. #2253 now also holds IPC-2581's double parse, and #2314 (waiting) holds lean structs generated from the protos. #2298 and #2299 are
   P3. The memory rows judge only headed runs.
 - **#2124, several replicas and pod sizing** (12 of 14). `make exercise-multi-replica` worked on the
   chart's defaults at `89d3ccd2` on 2026-12-07. Next is #2145 (P3, OpenTelemetry), then #2170 (P3).
