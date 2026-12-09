@@ -93,4 +93,8 @@ type DiagStep struct {
 	Built    int `json:"built"`
 	Restored int `json:"restored"`
 	Kept     int `json:"kept"`
+	// BuiltLayers names the cache layers the step built, such as "parse" or "packedboardkeys", once
+	// each in order (agni issue 2309). A layer outside CacheKindOf's list reads as "other", so the
+	// line still names no design. A step that built nothing has none.
+	BuiltLayers []CacheKind `json:"built_layers,omitempty"`
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"slices"
 	"sync"
 	"time"
 
@@ -330,6 +331,9 @@ func (d *Diagnostics) observe(req connect.AnyRequest, resp connect.AnyResponse, 
 		switch l.Source {
 		case "built", "uncached":
 			st.Built++
+			if k := feedback.CacheKindOf(l.Layer); !slices.Contains(st.BuiltLayers, k) {
+				st.BuiltLayers = append(st.BuiltLayers, k)
+			}
 		case "store":
 			st.Restored++
 		case "memory":

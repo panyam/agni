@@ -153,6 +153,13 @@ store: ""
 # keeps them in a Blob Storage container, signed by the workload identity below.
 uploads: ""
 
+# The local copies of a bucket uploads, kept on the data volume at /var/lib/agni/uploads-cache
+# (agni issue 2305). maxBytes bounds them, and the hourly sweep drops the views of designs no one
+# read for an hour, then the copies read longest ago, which refill from the bucket when read. Empty
+# takes half the space the cache can use when the pod starts, and 0 bounds nothing.
+uploadsCache:
+  maxBytes: ""
+
 # A customer's whole Azure setup (agni issues 1910 and 2267). The chart writes it into serve.yaml's
 # azure: section, which agni serve expands to its flags. Leave a key empty to leave its part off.
 #   tenant: the Entra tenant, such as contoso.onmicrosoft.com, which people sign in through.
