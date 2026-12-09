@@ -203,21 +203,37 @@ func TestABoardDroppedIntoAContainerAfterItsMountIsPrepared(t *testing.T) {
 	}
 }
 
-// A drop that brings its project and its symbol library in the same container, after the mount was
-// made, becomes a design under that project's pack and with its symbols (agni issue 2293). The mount's
+// A drop that brings its project and its symbol library in the same container, after the server
+// mounted the container while it was empty, becomes a design under that project's pack and with its
+// symbols (agni issue 2293). The bootstrap mount over the empty container applies, so the server is
+// ready before anything lands. The mount's
 // own view is pinned at the version it had when it was made, so the ingest lists and reads those
 // folders from the container as it is now. `make test-stores` runs this against Azurite.
 func TestADropBringsItsProjectAndSymbolsAfterItsMountIsMade(t *testing.T) {
 	endpoint, c := azurite(t)
 	ctx := context.Background()
+	// The container is empty when the server mounts it, as a customer's new drop container is.
 	name := newBlobContainer(t, c, true)
-	putBlob(t, c, name, "_about/README.txt", []byte("Drop each project in a folder of its own.\n"))
 	root := t.TempDir()
 	srv := serveAnswers(t, viewerOpts{
 		store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26,
 		azblobEndpoint: endpoint, ingest: []string{"boards"}, poll: 100 * time.Millisecond,
 		bootstrap: &service.BootstrapPlan{Mounts: []service.BootstrapMount{{ID: "boards", Source: "azblob://" + azuriteAccount + "/" + name}}},
 	})
+	ready := time.Now().Add(30 * time.Second)
+	for {
+		resp, err := http.Get(srv.url + "/readyz")
+		if err == nil {
+			resp.Body.Close()
+			if resp.StatusCode == http.StatusOK {
+				break
+			}
+		}
+		if time.Now().After(ready) {
+			t.Fatalf("the server never turned ready with its bootstrap mount over an empty container: %v", err)
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.url)
 	packs := webapiconnect.NewPackServiceClient(http.DefaultClient, srv.url)
 
