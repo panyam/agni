@@ -30,3 +30,6 @@ table. They live here (agni issue 2284).
 - `exercises.mk` is included where the exercises used to start in the root Makefile, before the dev
   server's `STORE` and the demo's `DEMO_OUT`. `make` keeps the first `?=`, so moving the include
   changes `STORE` for `design-store` and `DEMO_OUT` for `public-demo`.
+- A Go-test exercise reads what it set up through the server's API, never the store's files.
+  `make test-stores` runs it again on sqlite, postgres and Datastore, where no `designs/*.yaml`
+  exists (agni 2292).
