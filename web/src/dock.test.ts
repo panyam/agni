@@ -234,17 +234,23 @@ describe("the viewer's dock", () => {
     expect(v.reveal("no-such-panel")).toBe(false);
   });
 
-  // A first page keeps the comparisons in their drawer (agni issue 2257), and a comparison opens it
-  // on Diff.
-  it("opens a comparison in the Compare drawer, on Diff, and closes it back to the canvas", () => {
+  // A first page keeps Diff and Changes in the Compare drawer (agni issue 2257). The drawer's scrim
+  // would cover the Tables a comparison fills, so a comparison moves them into the grid, Diff behind
+  // the canvas and Changes in a rail, and closing it puts them back.
+  it("moves Diff and Changes out of the Compare drawer for a comparison, and back once closed", () => {
     const { v } = boot();
-    const compare = () => v.dock.drawers().find((d) => d.id === "compare");
+    const group = (id: string) => v.dock.api.getPanel(id)?.group;
+    const inDrawer = { kind: "drawer", edge: "right", drawer: "compare" };
     openDiffPanel(v.dock);
-    expect(compare()?.open).toBe(true);
-    expect(v.dock.where("diff")).toEqual({ kind: "drawer", edge: "right", drawer: "compare" });
-    expect(v.dock.where("changes"), "Changes stays a tab in the drawer").toEqual({ kind: "drawer", edge: "right", drawer: "compare" });
+    expect(v.dock.where("diff")).toEqual({ kind: "grid" });
+    expect(v.dock.where("changes")).toEqual({ kind: "grid" });
+    expect(group("diff"), "Diff tabs behind the canvas").toBe(group("canvas"));
+    expect(group("diff")?.activePanel?.id).toBe("diff");
+    expect(group("changes")?.panels.map((p) => p.id), "Changes sits in a rail of its own").toEqual(["changes"]);
     closeDiffPanel(v.dock);
-    expect(v.dock.api.getPanel("canvas")?.group?.activePanel?.id).toBe("canvas");
+    expect(v.dock.where("diff")).toEqual(inDrawer);
+    expect(v.dock.where("changes")).toEqual(inDrawer);
+    expect(group("canvas")?.activePanel?.id).toBe("canvas");
   });
 
   // A reader who drags Diff and Changes into the grid behind the canvas, as the layout before agni

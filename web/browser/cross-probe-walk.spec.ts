@@ -540,7 +540,13 @@ for (const name of chosen) {
           // The panel's Refresh button sits above its lines (agni issue 2188), so this reads the first line.
           const first = (await panel.locator(".agreement-line").first().innerText()).trim();
           if (first !== agreement.parts) throw new Error(`the agreement reads "${first}", want "${agreement.parts}"`);
-          if (!agreement.pick) return first;
+          // The panel opens in the Compare drawer, over the right of the grid (agni issue 2257), so
+          // the step closes the drawer from its chip before the walk goes on to the board view.
+          const closeCompare = () => page.locator('.dock-drawer-btn[data-drawer="compare"].active').first().click({ timeout: 5_000 });
+          if (!agreement.pick) {
+            await closeCompare();
+            return first;
+          }
           const entry = panel.locator(".agreement-entry", { hasText: agreement.pick }).first();
           const view = await entry.getAttribute("data-agreement-view");
           await entry.click({ timeout: 5_000 });
@@ -555,7 +561,7 @@ for (const name of chosen) {
           if ((await board.getAttribute("data-absent")) !== "false") {
             throw new Error(`the board view says "${((await board.locator(".sheetview-absent").textContent()) ?? "").trim()}"`);
           }
-          await page.locator('[data-action="agreement"]').first().click({ timeout: 5_000 });
+          await closeCompare();
           return `${first}, and ${agreement.pick} selected and found on the board`;
         });
 

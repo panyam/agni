@@ -402,12 +402,33 @@ export function createViewerDock(container: HTMLElement, park: HTMLElement, menu
   return viewer;
 }
 
+// promoted holds the docks whose comparison moved Diff and Changes out of the Compare drawer, so
+// closeDiffPanel puts them back.
+const promoted = new WeakSet<Dock>();
+
+// inCompare says a panel rests in the Compare drawer.
+function inCompare(dock: Dock, id: string): boolean {
+  const at = dock.where(id);
+  return at?.kind === "drawer" && at.drawer === COMPARE.drawer;
+}
+
 // openDiffPanel shows a comparison: the diff view, with its changed-item list in a rail to its right,
-// opening either first if the reader closed it. The default layout tabs Changes with Diff, where a
-// reader sees the drawings or the list but never both, so a Changes in Diff's group moves out to the
-// rail (agni issue 1559). A Changes the reader put somewhere else stays there.
+// opening either first if the reader closed it. Diff and Changes rest in the Compare drawer (agni
+// issue 2257), whose scrim would cover the Tables a comparison fills, so a comparison moves them
+// into the grid behind the canvas first. A Changes tabbed with Diff, where a reader sees the drawings
+// or the list but never both, moves out to the rail (agni issue 1559). A Changes the reader put
+// somewhere else stays there.
 export function openDiffPanel(dock: Dock): void {
   if (!dock.where("changes")) dock.show("changes");
+  if (inCompare(dock, "diff")) {
+    const canvas = dock.api.getPanel("canvas")?.group;
+    for (const id of ["diff", "changes"]) {
+      if (!inCompare(dock, id)) continue;
+      dock.place(id, { kind: "grid" });
+      if (canvas) dock.api.getPanel(id)?.api.moveTo({ group: canvas, position: "center" });
+    }
+    promoted.add(dock);
+  }
   dock.show("diff");
   const diff = dock.api.getPanel("diff")?.group;
   const changes = dock.api.getPanel("changes");
@@ -418,10 +439,16 @@ export function openDiffPanel(dock: Dock): void {
   }
 }
 
-// closeDiffPanel ends a comparison by returning attention to the drawing. Changes goes back to a
-// tab beside Diff when it sits alone in the rail openDiffPanel made, so a closed comparison leaves
-// no empty rail. Both panels stay open, since each says "No comparison open" on its own.
+// closeDiffPanel ends a comparison by returning attention to the drawing. Diff and Changes go back
+// to the Compare drawer when openDiffPanel took them out of it. Otherwise Changes goes back to a tab
+// beside Diff when it sits alone in the rail openDiffPanel made, so a closed comparison leaves no
+// empty rail. Both panels stay open, since each says "No comparison open" on its own.
 export function closeDiffPanel(dock: Dock): void {
+  if (promoted.delete(dock)) {
+    for (const id of ["diff", "changes"]) if (dock.where(id)?.kind === "grid") dock.place(id, COMPARE);
+    dock.show("canvas");
+    return;
+  }
   const diff = dock.api.getPanel("diff")?.group;
   const changes = dock.api.getPanel("changes");
   if (diff && changes && changes.group !== diff && changes.group.panels.length === 1 && dock.where("changes")?.kind === "grid") {
