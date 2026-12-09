@@ -104,9 +104,17 @@ and the run scope, in three steps.
 1. The `Board` aggregate over the board parsed today, with its nets served by one kind service
    (`model.Parts`) keyed by net name. Every rule, relation and builtin that read the board moves onto
    it, and every result stays the same, byte for byte (`TestBoardResultsMatchTheGoldenRecord`).
-2. `Layer` handles, lazy kind services on the server, and the per-layer, drill and net-index parts
-   they read.
-3. Each kind's share of the budget, enforced through the run's pins.
+2. The analysis parts and the lazy server. `check.SplitBoard` cuts a board into the net index,
+   with the zones and the layer table, one copper part per layer, the drills and the placements.
+   Each chord and shape keeps its place in its net's board order, so `WithBoardParts` rebuilds every
+   net as the parsed board has it. The board producer writes these parts beside the viewer's. With
+   `--parts`, `agni serve` hands the check, query and review services a `BoardPartsReader`, and
+   their models read the parts, each decoded once into a design-cache entry keyed by its hash. The
+   board index, what a finding, a locate or a pick badges on the board, is built from the net index
+   and placements on every host, so a server with parts restores no board for it either. The golden
+   record runs every board through its parts too, each piece through its wire form.
+3. `Layer` handles, each kind's share of the budget enforced through the run's pins, and
+   copper-clearance sweeping one layer at a time.
 
 `Schematic`, and design questions beyond the net renames, come when a rule or the browser engine
 needs them. The design was discussed on agni issue 2196.

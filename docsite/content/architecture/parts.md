@@ -53,6 +53,9 @@ A `BoardPartCatalog` holds:
   features part.
 - The `stack` and `stack_keys` parts, when the board file states a stack.
 - The `outline` and `footprints` parts, and `units_per_mm`.
+- The analysis parts a check reads (agni issue 2302): a `copper` part on each `BoardLayerParts` with
+  copper, and the `net_index`, `drills` and `placements` parts. [Reading a design through its
+  parts](../reading-parts/) says how a check uses them.
 
 Each part is named by a `PartRef`. It carries the part's hash, `sha256:` and the SHA-256 of its
 bytes in hex, the size in bytes, a media type naming the message the bytes decode as, and the
@@ -171,7 +174,8 @@ and `GetSummary` reads the catalog. SVG, highlights and analysis still read the 
 persistent tier restores it for them rather than reading the file again.
 
 The board's catalog drops the parsed board too, once the persistent tier holds it (agni issue 2297).
-Only checks, queries and picks read the board after its parts are written, and they restore it. With
+Checks, queries, reviews, locates and picks then read the board's analysis parts, and none of them
+restores the board (agni issue 2302). With
 `--parts` and no `--answers-store`, the cache keeps its answers in a temp folder this process
 removes when it stops, so the board can be dropped there too. An open's `Ingest` with `read_board`
 builds no model under `--parts`. It reports `board_read` for a design with a board, and the first
@@ -301,3 +305,17 @@ two paths to the same answers, so a run with each measures the same build.
 Packing the board a chunk at a time took the full pour board's server peak with parts on from 666 MB
 to 602 MB, and to 568 MB with the page fetching the parts itself, medians of three runs each (agni
 issue 2246). With parts off both builds peaked at about 635 MB.
+
+Reading a check's board from the analysis parts (agni issue 2302) changed what a server holds while
+it runs every rule on the pour board. Each run below is alone in a fresh process, since `agni trial`
+runs its warm, cold and restored servers in one process, and a stopped server leaves about 60 MiB
+live that the next run's peak counts.
+
+| run on the pour board | before | after |
+|---|---|---|
+| cold, peak | 447 MiB | 364 to 427 MiB |
+| restored from an answers store, peak | 611 to 614 MiB | 461 to 523 MiB |
+| restored, live after every rule | 333 MiB | 128 MiB |
+
+A restored server still sits above a cold one. It makes the board's parts again although they are on
+disk, and restores the parsed board to do so.
