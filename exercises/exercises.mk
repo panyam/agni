@@ -66,13 +66,14 @@ exercise-multi-replica: agni
 
 # The azure_customer mission's exercise (agni issues 2266, 2275): a customer's Azure set up on kind,
 # with Azurite for Blob Storage, Postgres for the store and oneauth's fake OIDC issuer for Entra. It
-# writes the config, installs the chart, signs a person in, drops two boards into the design container
-# and waits for their parts, restarts the pod and opens them with no parse, and refuses a person
-# outside the group. It needs helm, kubectl, and a cluster with ingress-nginx and $(IMAGE) loaded.
+# installs the chart from one azure: section and runs agni serve --check in the pod, signs a person
+# in, drops two boards into the design container and waits for their parts, restarts the pod and
+# opens them with no parse, and refuses a person outside the group. It needs helm, kubectl, and a
+# cluster with ingress-nginx and $(IMAGE) loaded, and runs agni only in the image.
 #   make image kind-up exercise-azure
 #   make -C exercises azure
-exercise-azure: agni
-	AGNI=$(CURDIR)/bin/agni EXERCISE_OUT=$(EXERCISE_OUT) AGNI_IMAGE=$(IMAGE_NAME) AGNI_VERSION=$(IMAGE_TAG) ./exercises/azure.sh
+exercise-azure:
+	EXERCISE_OUT=$(EXERCISE_OUT) AGNI_IMAGE=$(IMAGE_NAME) AGNI_VERSION=$(IMAGE_TAG) ./exercises/azure.sh
 
 # The linked-sources mission's exercise (agni issues 1722, 1723): a design's schematic and board linked
 # to Antmicro's Jetson baseboard repo at 1.1.2, checked, moved to 1.1.3, synced, and read back after a

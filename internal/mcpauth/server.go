@@ -38,6 +38,11 @@ const ClaimsClaim = "agni_claims"
 // refused at once through the store's blacklist.
 const AccessExpiry = 15 * time.Minute
 
+// RefreshExpiry is how long a sign-in lasts. Each refresh replaces the refresh token and keeps
+// the first one's deadline, so a client signs in again this long after the person approved it
+// (agni issue 2272).
+const RefreshExpiry = 30 * 24 * time.Hour
+
 // Config is what the authorization server needs from agni.
 type Config struct {
 	// PublicURL is the server's URL as a client reaches it, with no trailing slash. It is the issuer.
@@ -85,6 +90,7 @@ func New(cfg Config) (*Server, error) {
 		Audience:                  cfg.Resource,
 		AllowedResources:          []string{cfg.Resource},
 		AccessExpiry:              AccessExpiry,
+		RefreshExpiry:             RefreshExpiry,
 		ClientIDMetadataDocuments: true,
 		AcceptedAudiences:         []string{cfg.PublicURL, cfg.PublicURL + TokenPath, cfg.PublicURL + RevokePath},
 		CustomClaims:              s.customClaims,

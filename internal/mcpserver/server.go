@@ -24,6 +24,7 @@ import (
 	"github.com/panyam/agni/core/query"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/server"
+	"github.com/panyam/agni/service"
 	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/jaala/datalog"
 	"github.com/panyam/jaala/frontends/mcp"
@@ -55,6 +56,11 @@ type Options struct {
 	// its path, and a read by path honours the folder's design.yaml, so the designs tool lists these
 	// beside the server's stored designs (agni issue 1736). Nil lists none.
 	Folders FolderDesigns
+	// Guard leaves out of the designs tool a folder's design the caller can't read, as the design
+	// service's list leaves out a stored one (agni issue 2292). A stored design's files sit in the
+	// uploads mount, so the folder walk finds them too. A design the guard can't decide on is left out.
+	// Nil lists every folder's design, as a server without --auth does.
+	Guard *service.AccessGuard
 	// SignedIn says agni's gate wraps /mcp, as it does under `agni serve --auth`. Each call then acts
 	// for the gate's caller, and the room bridge and room events act for that person. It stays off
 	// without the gate, since mcpkit lets a request carrying a bearer header past its Origin check

@@ -26,12 +26,74 @@ app.kubernetes.io/component: datasheets
 {{- .Values.persistence.existingClaim | default (printf "%s-data" (include "agni.name" .)) -}}
 {{- end -}}
 
-{{/* The store and uploads URLs, on the claim unless the values name another. */}}
+{{/* The store and uploads URLs, on the claim unless the values name another. An azure.postgres or
+azure.storage.uploads gives the URL serve.yaml's azure: section expands to, as agni serve writes it
+(agni issue 2267), for the workbench and the notes, which take the flags. */}}
 {{- define "agni.store" -}}
+{{- $pg := (.Values.azure | default dict).postgres | default dict -}}
+{{- if $pg.host -}}
+{{- if .Values.store }}{{ fail "set store or azure.postgres, not both" }}{{ end -}}
+{{- $auth := $pg.auth | default "entra" -}}
+{{- if not (has $auth (list "entra" "password")) }}{{ fail (printf "azure.postgres.auth takes entra or password, not %s" $auth) }}{{ end -}}
+{{- $q := list -}}
+{{- if eq $auth "entra" }}{{ $q = append $q "azure_auth=entra" }}{{ end -}}
+{{- with $pg.schema }}{{ $q = append $q (printf "search_path=%s" (urlquery .)) }}{{ end -}}
+{{- $q = append $q (printf "sslmode=%s" (urlquery ($pg.sslmode | default "require"))) -}}
+{{- printf "postgres://%s@%s%s/%s?%s" (required "set azure.postgres.role, the Postgres role agni signs in as" $pg.role) $pg.host (ternary (printf ":%v" $pg.port) "" (ne (toString ($pg.port | default "")) "")) (required "set azure.postgres.database" $pg.database) (join "&" $q) -}}
+{{- else -}}
 {{- .Values.store | default "file:///var/lib/agni/meta" -}}
 {{- end -}}
+{{- end -}}
 {{- define "agni.uploads" -}}
+{{- $st := (.Values.azure | default dict).storage | default dict -}}
+{{- if $st.uploads -}}
+{{- if .Values.uploads }}{{ fail "set uploads or azure.storage.uploads, not both" }}{{ end -}}
+{{- printf "azblob://%s/%s" (required "set azure.storage.account, the storage account azure.storage.uploads is in" $st.account) (trimAll "/" $st.uploads) -}}
+{{- else -}}
 {{- .Values.uploads | default "file:///var/lib/agni/files" -}}
+{{- end -}}
+{{- end -}}
+
+{{/* serve.yaml's azure: section, from the values' azure (agni issue 2267). Each key the values leave
+empty is left out, and a secret is the file: reference to its key in secretName. */}}
+{{- define "agni.azureSection" -}}
+{{- $az := .Values.azure | default dict -}}
+{{- if hasKey $az "workloadIdentity" }}{{ fail "azure.workloadIdentity.clientId moved to azure.identity.clientId" }}{{ end -}}
+{{- if hasKey $az "azblobEndpoint" }}{{ fail "azure.azblobEndpoint moved to azure.storage.endpoint" }}{{ end -}}
+{{- if hasKey $az "eventSecret" }}{{ fail "azure.eventSecret moved to azure.storage.eventSecret" }}{{ end -}}
+{{- $sec := dict -}}
+{{- with $az.tenant }}{{ $_ := set $sec "tenant" . }}{{ end -}}
+{{- with ($az.identity | default dict).clientId }}{{ $_ := set $sec "identity" (dict "client_id" .) }}{{ end -}}
+{{- $st := $az.storage | default dict -}}
+{{- $s := dict -}}
+{{- range $k := list "account" "endpoint" "uploads" "answers" }}{{ with index $st $k }}{{ $_ := set $s $k . }}{{ end }}{{ end -}}
+{{- with $st.designs }}{{ $_ := set $s "designs" . }}{{ end -}}
+{{- if $st.eventSecret }}{{ $_ := set $s "event_secret" "file:/run/secrets/agni/azure-event-secret" }}{{ end -}}
+{{- if $s }}{{ $_ := set $sec "storage" $s }}{{ end -}}
+{{- $pg := $az.postgres | default dict -}}
+{{- if $pg.host -}}
+{{- $p := dict -}}
+{{- range $k := list "host" "port" "database" "role" "schema" "auth" "sslmode" }}{{ with index $pg $k }}{{ $_ := set $p $k (toString .) }}{{ end }}{{ end -}}
+{{- $_ := set $sec "postgres" $p -}}
+{{- end -}}
+{{- $si := $az.signin | default dict -}}
+{{- if $si.clientId -}}
+{{- if not $si.allow }}{{ fail "set azure.signin.allow, such as [group:<object id>]" }}{{ end -}}
+{{- $o := dict "client_id" $si.clientId "allow" $si.allow -}}
+{{- if or (not (hasKey $si "clientSecret")) $si.clientSecret }}{{ $_ := set $o "client_secret" "file:/run/secrets/agni/oidc-client-secret" }}{{ end -}}
+{{- with $si.label }}{{ $_ := set $o "label" . }}{{ end -}}
+{{- with $si.issuer }}{{ $_ := set $o "issuer" . }}{{ end -}}
+{{- if $si.allowUnverifiedEmail }}{{ $_ := set $o "allow_unverified_email" true }}{{ end -}}
+{{- $_ := set $sec "signin" $o -}}
+{{- end -}}
+{{- if $sec }}{{ toYaml $sec }}{{ end -}}
+{{- end -}}
+
+{{/* Whether secretName holds oidc-client-secret, for oidc or azure.signin. */}}
+{{- define "agni.oidcSecret" -}}
+{{- $oidc := .Values.oidc | default dict -}}
+{{- $si := (.Values.azure | default dict).signin | default dict -}}
+{{- if or (and $oidc.issuer $oidc.clientSecret) (and $si.clientId (or (not (hasKey $si "clientSecret")) $si.clientSecret)) }}true{{ end -}}
 {{- end -}}
 
 {{/* The replica count. Above 1 every pod shares the store and the uploads, so both must live
@@ -73,17 +135,30 @@ the values' serve section for the rest, then the bootstrap. A key the chart sets
 key in serve, since the pod's ports, mounts and Secret are built around it. */}}
 {{- define "agni.serveConfig" -}}
 {{- $publicURL := required "set publicURL, the URL people open, such as https://agni.example.com" .Values.publicURL -}}
-{{- $clientID := required "set github.clientID, the GitHub App's client id" .Values.github.clientID -}}
+{{- $az := .Values.azure | default dict -}}
+{{- $azure := include "agni.azureSection" . | fromYaml -}}
 {{- /* With no github.allow the App signs no one in and only connects GitHub for an import (agni issue
-2036), so people sign in with local accounts or OIDC. */ -}}
+2036), so people sign in with local accounts or OIDC. With no github.clientID there is no App
+(agni issue 2293). */ -}}
 {{- $allow := .Values.github.allow | default list -}}
-{{- $github := dict "client_id" $clientID "client_secret" "file:/run/secrets/agni/github-client-secret" "webhook_secret" "file:/run/secrets/agni/github-webhook-secret" -}}
+{{- $cfg := dict "addr" ":8080" "auth" "tokens" "trusted_proxy" (splitList "," (include "agni.proxies" .)) "connections_key" "file:/run/secrets/agni/connections-key" "public_url" $publicURL -}}
+{{- if .Values.github.clientID -}}
+{{- $github := dict "client_id" .Values.github.clientID "client_secret" "file:/run/secrets/agni/github-client-secret" "webhook_secret" "file:/run/secrets/agni/github-webhook-secret" -}}
 {{- if $allow }}{{ $_ := set $github "allow" $allow }}{{ end -}}
 {{- with .Values.github.api }}{{ $_ := set $github "api" . }}{{ end -}}
-{{- $cfg := dict "addr" ":8080" "store" (include "agni.store" .) "uploads" (include "agni.uploads" .) "auth" "tokens" "trusted_proxy" (splitList "," (include "agni.proxies" .)) "connections_key" "file:/run/secrets/agni/connections-key" "public_url" $publicURL "github" $github -}}
+{{- $_ := set $cfg "github" $github -}}
+{{- else if $allow -}}
+{{- fail "github.allow signs people in through a GitHub App: set github.clientID too" -}}
+{{- end -}}
+{{- /* The azure: section names the store and the uploads itself, and the server refuses a second
+key for one flag. */ -}}
+{{- if not $azure.postgres }}{{ $_ := set $cfg "store" (include "agni.store" .) }}{{ end -}}
+{{- if not ($azure.storage | default dict).uploads }}{{ $_ := set $cfg "uploads" (include "agni.uploads" .) }}{{ end -}}
+{{- if $azure }}{{ $_ := set $cfg "azure" $azure }}{{ end -}}
 {{- if regexMatch "^(s3|gs|azblob)://" (include "agni.uploads" .) }}{{ $_ := set $cfg "uploads_cache" "/var/lib/agni/uploads-cache" }}{{ end -}}
 {{- $oidc := .Values.oidc | default dict -}}
 {{- if $oidc.issuer -}}
+{{- if $azure.signin }}{{ fail "set oidc or azure.signin, not both" }}{{ end -}}
 {{- if not $oidc.clientID }}{{ fail "set oidc.clientID, the client registered with oidc.issuer" }}{{ end -}}
 {{- if not $oidc.allow }}{{ fail "set oidc.allow, such as [domain:example.com]" }}{{ end -}}
 {{- $o := dict "issuer" $oidc.issuer "client_id" $oidc.clientID "allow" $oidc.allow -}}
@@ -104,20 +179,18 @@ asks for one (agni issue 2122). warmSeeds: true warms one for every design a req
 {{- /* The key numbers designs for the lines and for the routing key each answer carries, so it
 keys routing with the lines off too (agni issue 1827). */ -}}
 {{- if $diag.key }}{{ $_ := set $cfg "diagnostics_key_file" "/run/secrets/agni/diagnostics-key" }}{{ end -}}
-{{- $azure := .Values.azure | default dict -}}
-{{- with $azure.azblobEndpoint }}{{ $_ := set $cfg "azblob_endpoint" . }}{{ end -}}
-{{- if $azure.eventSecret }}{{ $_ := set $cfg "azure_event_secret" "file:/run/secrets/agni/azure-event-secret" }}{{ end -}}
 {{- $brand := .Values.brand | default dict -}}
 {{- $b := dict -}}
 {{- with $brand.name }}{{ $_ := set $b "name" . }}{{ end -}}
 {{- with $brand.note }}{{ $_ := set $b "note" . }}{{ end -}}
 {{- if $brand.logoConfigMap }}{{ $_ := set $b "logo" "/etc/agni/brand/logo" }}{{ else if $brand.logo }}{{ $_ := set $b "logo" $brand.logo }}{{ end -}}
 {{- if $b }}{{ $_ := set $cfg "brand" $b }}{{ end -}}
+{{- if and ($azure.storage | default dict).answers (hasKey (.Values.serve | default dict) "answers_store") }}{{ fail "set serve.answers_store or azure.storage.answers, not both" }}{{ end -}}
 {{- $cfg = merge $cfg (deepCopy (.Values.serve | default dict)) -}}
 {{- /* A bucket answers store keeps its parts' local copies on the data volume, so a restart sends
 them from disk with no bucket read (agni issue 2277). That volume is the claim with one pod, and an
 emptyDir that outlives a container restart with several. */ -}}
-{{- if and (regexMatch "^(s3|gs|azblob)://" (toString $cfg.answers_store)) (not (hasKey $cfg "parts_cache")) }}{{ $_ := set $cfg "parts_cache" "/var/lib/agni/parts-cache" }}{{ end -}}
+{{- if and (or (regexMatch "^(s3|gs|azblob)://" (toString $cfg.answers_store)) ($azure.storage | default dict).answers) (not (hasKey $cfg "parts_cache")) }}{{ $_ := set $cfg "parts_cache" "/var/lib/agni/parts-cache" }}{{ end -}}
 {{- with .Values.bootstrap }}{{ $_ := set $cfg "bootstrap" . }}{{ end -}}
 {{- toYaml $cfg -}}
 {{- end -}}

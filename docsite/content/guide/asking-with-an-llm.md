@@ -219,12 +219,14 @@ browser on the server's own sign-in page, the one the viewer uses, so Entra, Git
 account, whichever the server offers. You approve the client by name, and it gets a token for `/mcp`
 alone.
 
-- The tools answer as you. A design your grants don't open is refused, as it is in the viewer. A
-  grant on a group, such as `--grant github://acme/board=oidc:group:hw`, counts the groups you were
-  in when you last signed in.
-- An access token lasts 15 minutes and the client refreshes it. A refresh token lasts 7 days from
-  the sign-in, and each refresh replaces it. A refresh token used twice ends the sign-in, since only
-  a stolen copy is used twice.
+- The tools answer as you. A design your grants don't open is left out of `designs` and refused by
+  name, as it is in the viewer. A grant on a group, such as `--grant
+  github://acme/board=oidc:group:hw`, counts the groups you were in when you last signed in.
+- An access token lasts 15 minutes and the client refreshes it. A sign-in lasts 30 days, and each
+  refresh replaces the refresh token without moving that deadline. A refresh token used twice ends
+  the sign-in, since only a stolen copy is used twice.
+- A client signs itself out at `/oauth/revoke`, which the server's metadata names. It sends its
+  `client_id` alone, since a client that registered itself has no secret.
 - The tokens are signed under a key from `--diagnostics-key-file`, so every replica given one file
   takes them. Without the file a restart sends each client back to sign in.
 - A token from `agni token create` still works, sent as `Authorization: Bearer <token>`.

@@ -1,6 +1,6 @@
 {{- $oidc := .Values.oidc | default dict -}}
 {{- $azure := .Values.azure | default dict -}}
-{{- $wi := ($azure.workloadIdentity | default dict).clientId -}}
+{{- $wi := ($azure.identity | default dict).clientId -}}
 {{- $replicas := int (include "agni.replicas" .) -}}
 apiVersion: apps/v1
 kind: Deployment
@@ -121,15 +121,17 @@ spec:
             items:
               - key: connections-key
                 path: connections-key
+              {{- if .Values.github.clientID }}
               - key: github-client-secret
                 path: github-client-secret
               - key: github-webhook-secret
                 path: github-webhook-secret
-              {{- if and $oidc.issuer $oidc.clientSecret }}
+              {{- end }}
+              {{- if include "agni.oidcSecret" . }}
               - key: oidc-client-secret
                 path: oidc-client-secret
               {{- end }}
-              {{- if $azure.eventSecret }}
+              {{- if ($azure.storage | default dict).eventSecret }}
               - key: azure-event-secret
                 path: azure-event-secret
               {{- end }}
