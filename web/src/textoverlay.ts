@@ -252,6 +252,8 @@ export class TextOverlay {
         if (l.runs.length > 0 && !l.text.includes("\n")) appendRuns(t, l.runs);
         else t.textContent = line.text;
         if (l.group) t.setAttribute("data-group", String(l.group));
+        // Its kind lets the reader show, hide or thin each kind of board text (agni issue 2251).
+        if (l.textKind) t.setAttribute("data-text-kind", l.textKind);
         entry.els.push(t);
         this.plane(l.group ?? 0).appendChild(t);
       }

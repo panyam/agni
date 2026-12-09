@@ -4,6 +4,7 @@
 // shows the layers that were shown before. The board's owner keeps the hidden set; the popup only
 // asks it to change.
 
+import { boardText, TEXT_KINDS, TEXT_KIND_TITLES, type BoardTextSetting, type TextKind, type TextMode } from "./boardtext.js";
 import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { boardLayerListIsland, type LayerNav } from "./boardlayerlist.js";
 import { filterRows, presetHidden, singleHidden, soloHidden, stepRow, toggled, type EveryLayerSetting } from "./boardlayers.js";
@@ -37,6 +38,8 @@ export class LayerPopover {
     this.close();
   };
   private nav: LayerNav = { filter: "", cursor: null, single: null };
+  // textModes sets each kind of board text On, Off or Smart (agni issue 2251).
+  private readonly textModes: { element: HTMLElement; dispose: () => void };
   // before is the hidden set to go back to when single-layer mode ends.
   private before: Set<string> | null = null;
 
@@ -61,6 +64,8 @@ export class LayerPopover {
       (text) => this.setFilter(text),
     );
     this.list.island.activate();
+    this.textModes = textModesSection(doc, boardText());
+    this.element.append(this.textModes.element);
     this.element.addEventListener("keydown", (e) => this.onKey(e));
     doc.addEventListener("keydown", this.onDocKey, true);
     doc.addEventListener("pointerdown", this.onDocPointer, true);
@@ -122,6 +127,7 @@ export class LayerPopover {
     this.doc.removeEventListener("keydown", this.onDocKey, true);
     this.doc.removeEventListener("pointerdown", this.onDocPointer, true);
     this.list.island.deactivate();
+    this.textModes.dispose();
     this.element.remove();
   }
 
@@ -208,4 +214,41 @@ export class LayerPopover {
     e.preventDefault();
     e.stopPropagation();
   }
+}
+
+// textModesSection is the popup's Text section: a row per kind of board text, each with On, Off and
+// Smart buttons, kept in step with the reader's setting however it changes.
+export function textModesSection(doc: Document, setting: BoardTextSetting): { element: HTMLElement; dispose: () => void } {
+  const element = doc.createElement("div");
+  element.className = "board-text-modes";
+  element.setAttribute("role", "group");
+  element.setAttribute("aria-label", "board text");
+  const head = doc.createElement("h4");
+  head.textContent = "Text";
+  element.append(head);
+  const buttons: { kind: TextKind; mode: TextMode; el: HTMLButtonElement }[] = [];
+  for (const kind of TEXT_KINDS) {
+    const row = doc.createElement("div");
+    row.className = "board-text-mode";
+    row.dataset.textKind = kind;
+    const name = doc.createElement("span");
+    name.className = "board-text-mode-name";
+    name.textContent = TEXT_KIND_TITLES[kind];
+    row.append(name);
+    for (const mode of ["on", "off", "smart"] as const) {
+      const b = doc.createElement("button");
+      b.type = "button";
+      b.dataset.mode = mode;
+      b.textContent = mode === "on" ? "On" : mode === "off" ? "Off" : "Smart";
+      b.addEventListener("click", () => setting.set(kind, mode));
+      buttons.push({ kind, mode, el: b });
+      row.append(b);
+    }
+    element.append(row);
+  }
+  const sync = (): void => {
+    for (const b of buttons) b.el.setAttribute("aria-pressed", String(setting.mode(b.kind) === b.mode));
+  };
+  sync();
+  return { element, dispose: setting.onChange(sync) };
 }

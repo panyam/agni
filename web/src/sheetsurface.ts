@@ -28,6 +28,7 @@ import { DrawProfile, pageEnv } from "./drawprofile.js";
 import { timingMode } from "./api.js";
 import { MeasureTool } from "./measuretool.js";
 import { NetLabelOverlay } from "./netlabeloverlay.js";
+import { SmartText } from "./boardtext.js";
 import type { BoardMeasurer } from "./measure.js";
 import { writeReadout } from "./readout.js";
 
@@ -83,6 +84,9 @@ export class SheetSurface {
   readonly measure: MeasureTool;
   // netLabels draws net names on the board's copper over this surface (agni issue 2029).
   readonly netLabels: NetLabelOverlay;
+  // smartText keeps the board's Smart text placed, and shows a value or a note near the cursor (agni
+  // issue 2251).
+  readonly smartText: SmartText;
 
   // profile times pan and zoom on this surface when the page's address carries ?timing, and logs an
   // "agni draw" line per burst (drawprofile.ts, agni issue 1331). It is null otherwise.
@@ -100,6 +104,7 @@ export class SheetSurface {
     this.svg.onClick = (x, y) => this.measure.click(x, y);
     this.measure = new MeasureTool(parts.svgHost.parentElement ?? parts.svgHost, () => this.boardMeasurer());
     this.netLabels = new NetLabelOverlay(parts.svgHost.parentElement ?? parts.svgHost, () => this.boardMeasurer());
+    this.smartText = new SmartText(parts.svgHost.parentElement ?? parts.svgHost);
     this.svg.onArea = (r) => {
       this.svg.wake();
       const doc = parts.svgHost.querySelector("svg");
@@ -127,6 +132,7 @@ export class SheetSurface {
     this.profile?.input();
     this.measure.redraw();
     this.netLabels.redraw();
+    this.smartText.viewChanged();
     this.onViewChange?.();
   }
 
@@ -167,6 +173,7 @@ export class SheetSurface {
     gl.showText();
     this.measure.sheetChanged();
     this.netLabels.redraw();
+    this.smartText.viewChanged();
     return true;
   }
 
@@ -181,6 +188,7 @@ export class SheetSurface {
     this.applyTurn();
     this.measure.sheetChanged();
     this.netLabels.redraw();
+    this.smartText.viewChanged();
     this.profile?.sheet("svg", { elements: this.svg.stats().elements, buildMs: performance.now() - built });
     const view = this.parts.markView;
     requestAnimationFrame(() => requestAnimationFrame(() => performance.mark(SHEET_DRAWN, { detail: { mode: "svg", view } })));
@@ -297,6 +305,7 @@ export class SheetSurface {
     gl?.setHiddenGroups(h.groups);
     gl?.setRecolour(c.groups);
     this.netLabels.redraw();
+    this.smartText.viewChanged();
   }
   private layerRows: BoardLayerRow[] = [];
   private hiddenRows: ReadonlySet<string> = new Set();

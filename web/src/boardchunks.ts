@@ -157,12 +157,16 @@ export function mergeBoardChunks(chunks: readonly PackedSheet[], origin?: Origin
   const labelStrings = new Strings();
   const labelRecords: number[] = [];
   const labelRuns: { label: number; runs: PackedLabelRuns["runs"] }[] = [];
+  // Each label's kind goes with it, so the merged board shows, hides or thins its text as the whole
+  // board does (agni issue 2251).
+  const labelKinds: number[] = [];
   let label = 0;
   for (const p of labelPieces) {
     const c = chunks[p.chunk];
     const w = words(c.labelColumns?.records);
     const strs = c.labelColumns?.strings ?? [];
     const runsByLabel = new Map((c.labelColumns?.runs ?? []).map((r) => [r.label, r.runs]));
+    const kinds = c.labelColumns?.kinds ?? [];
     const dx = Number(c.originX - base.x);
     const dy = Number(c.originY - base.y);
     for (let i = p.first; i < p.first + p.count; i++, label++) {
@@ -172,6 +176,7 @@ export function mergeBoardChunks(chunks: readonly PackedSheet[], origin?: Origin
       labelRecords.push(s(0) + dx, s(1) + dy, s(2), s(3), s(4), s(5), str(6), str(7), str(8), u(9), u(10));
       const runs = runsByLabel.get(i);
       if (runs) labelRuns.push({ label, runs });
+      labelKinds.push(labelStrings.index(strs[kinds[i] ?? 0] ?? ""));
     }
   }
 
@@ -193,6 +198,7 @@ export function mergeBoardChunks(chunks: readonly PackedSheet[], origin?: Origin
       strings: labelStrings.list,
       records: u32Bytes(labelRecords),
       runs: labelRuns.map((r) => create(PackedLabelRunsSchema, r)),
+      kinds: labelKinds.some((k) => labelStrings.list[k]) ? labelKinds : [],
     }),
   });
 }
