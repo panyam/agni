@@ -3,7 +3,6 @@ package check
 import (
 	"sort"
 
-	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 )
@@ -74,34 +73,10 @@ func (r *RecordingModel) Board() Board {
 	return r.Model.Board()
 }
 
-// BoardNets reads the board tier.
-func (r *RecordingModel) BoardNets() []BoardNet {
-	r.note(TierBoard)
-	return r.Model.BoardNets()
-}
-
-// BoardFeatures reads the board tier.
-func (r *RecordingModel) BoardFeatures() []*geom.BoardFeature {
-	r.note(TierBoard)
-	return r.Model.BoardFeatures()
-}
-
-// BoardPlacements reads the board tier.
-func (r *RecordingModel) BoardPlacements() []*geom.ComponentPlacement {
-	r.note(TierBoard)
-	return r.Model.BoardPlacements()
-}
-
 // BoardUnitsPerMm reads the board tier.
 func (r *RecordingModel) BoardUnitsPerMm() float64 {
 	r.note(TierBoard)
 	return r.Model.BoardUnitsPerMm()
-}
-
-// BoardZones reads the board tier.
-func (r *RecordingModel) BoardZones() []BoardZone {
-	r.note(TierBoard)
-	return r.Model.BoardZones()
 }
 
 // Pins reads the connectivity tier, everything sourced from a component's pins. A placement that

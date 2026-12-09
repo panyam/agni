@@ -131,7 +131,9 @@ func TestBoardResultsMatchTheGoldenRecord(t *testing.T) {
 			for _, nc := range bg.GetNets() {
 				nets = append(nets, nc.GetNet())
 			}
-			g.Lengths = check.NetLengths(check.NewModel(d, check.WithBoard(bg)), bg.GetStackup(), nets, "")
+			if g.Lengths, err = check.NetLengths(context.Background(), check.NewModel(d, check.WithBoard(bg)), bg.GetStackup(), nets, ""); err != nil {
+				t.Fatal(err)
+			}
 			got, err := json.MarshalIndent(g, "", " ")
 			if err != nil {
 				t.Fatal(err)

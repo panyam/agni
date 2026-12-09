@@ -98,7 +98,10 @@ func BenchmarkCopperClearancePlane(b *testing.B) {
 // own edges again, or the containment ray walk the plane's whole outline, multiplies it.
 func TestAPlaneCostsTheRuleABoundedAmountOfWork(t *testing.T) {
 	m := check.NewModel(&ir.Design{}, check.WithBoard(planeBoard(2000, 40)))
-	vs, work := copperClearanceWork(context.Background(), m)
+	vs, work, err := copperClearanceWork(context.Background(), m)
+	if err != nil {
+		t.Fatal(err)
+	}
 	t.Logf("%d verdicts, work %d", len(vs), work)
 	// The positive control: the plane is measured. Each track's hole leaves exactly the floor, so
 	// every track's net meets the plane and passes.

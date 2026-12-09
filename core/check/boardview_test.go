@@ -90,3 +90,13 @@ func TestARuleThatCannotReadTheBoardSaysSo(t *testing.T) {
 		t.Errorf("a failed read = %+v, want one inconclusive verdict naming the error", vs)
 	}
 }
+
+// boardNets reads every net's copper through m's Board, failing the test on a read error.
+func boardNets(t *testing.T, m Model) []BoardNet {
+	t.Helper()
+	ns, err := m.Board().BatchNets(context.Background(), m.Board().NetNames())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return ns
+}

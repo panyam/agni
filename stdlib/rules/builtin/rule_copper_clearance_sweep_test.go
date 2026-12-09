@@ -28,7 +28,7 @@ func allPairsClearance(m check.Model) []check.Verdict {
 		edge bool
 	}
 	var segs []flatSeg
-	for _, bn := range m.BoardNets() {
+	for _, bn := range mustBoardNets(m) {
 		for _, s := range bn.Segments {
 			segs = append(segs, flatSeg{net: bn.Net, s: s})
 		}
@@ -38,7 +38,7 @@ func allPairsClearance(m check.Model) []check.Verdict {
 		sh  check.BoardShape
 	}
 	var pours []pourRef
-	for _, bn := range m.BoardNets() {
+	for _, bn := range mustBoardNets(m) {
 		for _, sh := range bn.Shapes {
 			if len(sh.Outline) < 3 {
 				continue
@@ -319,4 +319,13 @@ func TestAScopedSweepGivesTheFullSweepsVerdictsAboutItsNets(t *testing.T) {
 	if asked < 100 || both < 10 {
 		t.Fatalf("%d scoped questions, %d pairs inside a scope, too few to prove anything", asked, both)
 	}
+}
+
+// mustBoardNets reads every net's copper through m's Board, for a test board whose reads cannot fail.
+func mustBoardNets(m check.Model) []check.BoardNet {
+	ns, err := m.Board().BatchNets(context.Background(), m.Board().NetNames())
+	if err != nil {
+		panic(err)
+	}
+	return ns
 }

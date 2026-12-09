@@ -333,9 +333,9 @@ var modelTiers = []struct {
 		esdRatedFacts,
 		componentDeviceClassFacts,
 	)},
-	{facts.KindBoard, plain(
+	{facts.KindBoard, []facts.TierProjector{
 		boardFacts,
-	)},
+	}},
 }
 
 // sortFacts orders fact rows by (relation, subject, object), for both Facts and SpecLibFacts.
@@ -1411,10 +1411,20 @@ func hasNetClassFacts(m check.Model) []facts.Row {
 
 // boardFacts projects the board tier (WS1-006). Per net it emits the MINIMUM track width and via
 // drill, in metres with mm text, and the layers its copper occupies. It is empty without a board
-// tier. The cite names the board net, since a derived BoardNet has no file span.
-func boardFacts(m check.Model) []facts.Row {
+// tier. The cite names the board net, since a derived BoardNet has no file span. A board it cannot
+// read fails the projection, so a query tells no copper from copper it could not read (agni 2302).
+func boardFacts(ctx context.Context, m check.Model) ([]facts.Row, error) {
+	b := m.Board()
+	bns, err := b.BatchNets(ctx, b.NetNames())
+	if err != nil {
+		return nil, err
+	}
+	zones, err := b.Zones(ctx)
+	if err != nil {
+		return nil, err
+	}
 	var out []facts.Row
-	for _, bn := range m.BoardNets() {
+	for _, bn := range bns {
 		cites := cite("board net " + bn.Net)
 		if w, ok := minSegmentWidthNm(bn.Segments); ok {
 			mm := nmToMM(w)
@@ -1440,7 +1450,7 @@ func boardFacts(m check.Model) []facts.Row {
 		}
 	}
 	seen := map[[2]string]bool{}
-	for _, z := range m.BoardZones() {
+	for _, z := range zones {
 		k := [2]string{z.Net, z.Layer}
 		if z.Layer == "" || seen[k] {
 			continue
@@ -1448,7 +1458,7 @@ func boardFacts(m check.Model) []facts.Row {
 		seen[k] = true
 		out = append(out, facts.Row{Relation: RelBoardZone, Subject: z.Net, Object: z.Layer, Cites: cite("board zone " + z.Net + " on " + z.Layer)})
 	}
-	return out
+	return out, nil
 }
 
 // netCopper lists the (layer, kind) pairs a net's copper occupies, once each, in a stable order:

@@ -588,27 +588,6 @@ func (m *irModel) BoardRules() BoardRules {
 	return r
 }
 
-func (m *irModel) BoardNets() []BoardNet { return m.boardNets }
-
-func (m *irModel) BoardZones() []BoardZone { return m.boardZones }
-
-// boardFeaturesKey memoizes BoardFeatures, so a model works the features out once.
-type boardFeaturesKey struct{}
-
-func (m *irModel) BoardFeatures() []*geom.BoardFeature {
-	if m.board == nil {
-		return nil
-	}
-	return m.Memo(boardFeaturesKey{}, func() any { return render.BoardFeatures(m.board) }).([]*geom.BoardFeature)
-}
-
-func (m *irModel) BoardPlacements() []*geom.ComponentPlacement {
-	if m.board == nil {
-		return nil
-	}
-	return m.board.GetPlacements()
-}
-
 func (m *irModel) BoardUnitsPerMm() float64 {
 	if m.board == nil {
 		return 0

@@ -59,12 +59,20 @@ func (s *DesignViewService) MeasureNetLengths(ctx context.Context, req *webapi.M
 				order = append(order, l.GetLayer())
 			}
 		}
-		for _, r := range check.NetLengths(m, bg.GetStackup(), names, ref) {
+		rows, err := check.NetLengths(ctx, m, bg.GetStackup(), names, ref)
+		if err != nil {
+			return nil, ClassifyLoadErr(err)
+		}
+		for _, r := range rows {
 			resp.Rows = append(resp.Rows, netLengthProto(r, order))
 		}
 		return resp, nil
 	}
-	for _, r := range check.NetLengths(m, nil, names, ref) {
+	rows, err := check.NetLengths(ctx, m, nil, names, ref)
+	if err != nil {
+		return nil, ClassifyLoadErr(err)
+	}
+	for _, r := range rows {
 		resp.Rows = append(resp.Rows, netLengthProto(r, nil))
 	}
 	return resp, nil
@@ -79,9 +87,7 @@ func MatchNetNames(m check.Model, patterns []string) (names, unmatched []string)
 	for _, n := range m.Nets() {
 		all = append(all, n.GetName())
 	}
-	for _, bn := range m.BoardNets() {
-		all = append(all, bn.Net)
-	}
+	all = append(all, m.Board().NetNames()...)
 	seen := map[string]bool{}
 	for _, p := range patterns {
 		p = strings.TrimSpace(p)

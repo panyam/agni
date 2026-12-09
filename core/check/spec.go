@@ -198,7 +198,7 @@ type overDef struct {
 	scope   string // the scope name entities bind under ("net", "component", ...)
 	kind    string // Finding.Kind for this set
 	reads   []string
-	elems   func(m Model) []any
+	elems   func(ctx context.Context, m Model) ([]any, error)
 	subject func(e any) string
 	prov    func(e any) *ir.Provenance
 	bind    func(e any, ents map[string]any)
@@ -211,20 +211,20 @@ type overDef struct {
 var specOvers = map[string]overDef{
 	"nets": {
 		scope: "net", kind: KindNet,
-		elems:   func(m Model) []any { return anySlice(m.Nets()) },
+		elems:   func(_ context.Context, m Model) ([]any, error) { return anySlice(m.Nets()), nil },
 		subject: func(e any) string { return e.(*ir.Net).Name },
 		prov:    func(e any) *ir.Provenance { return e.(*ir.Net).Prov },
 		netID:   func(e any) string { return e.(*ir.Net).GetId() },
 	},
 	"components": {
 		scope: "component", kind: KindComponent,
-		elems:   func(m Model) []any { return anySlice(m.Components()) },
+		elems:   func(_ context.Context, m Model) ([]any, error) { return anySlice(m.Components()), nil },
 		subject: func(e any) string { return e.(*ir.Component).RefDes },
 		prov:    func(e any) *ir.Provenance { return e.(*ir.Component).Prov },
 	},
 	"pins": {
 		scope: "pin", kind: KindPin,
-		elems:   func(m Model) []any { return anySlice(m.Pins()) },
+		elems:   func(_ context.Context, m Model) ([]any, error) { return anySlice(m.Pins()), nil },
 		subject: func(e any) string { return e.(PinInst).Component.RefDes },
 		prov:    func(e any) *ir.Provenance { return e.(PinInst).Component.Prov },
 		bind:    func(e any, ents map[string]any) { ents["component"] = e.(PinInst).Component },
@@ -233,7 +233,7 @@ var specOvers = map[string]overDef{
 	"dangling_endpoints": {
 		scope: "endpoint", kind: KindEndpoint,
 		reads: []string{"wire.endpoint", "wire.junction"},
-		elems: func(m Model) []any { return anySlice(m.DanglingEndpoints()) },
+		elems: func(_ context.Context, m Model) ([]any, error) { return anySlice(m.DanglingEndpoints()), nil },
 		subject: func(e any) string {
 			p := e.(*ir.DanglingEndpoint)
 			return SheetEndpointEntity(p.GetSheet(), p.GetX(), p.GetY()).Ref
@@ -243,7 +243,7 @@ var specOvers = map[string]overDef{
 	"no_junction_endpoints": {
 		scope: "endpoint", kind: KindEndpoint,
 		reads: []string{"wire.endpoint", "wire.junction"},
-		elems: func(m Model) []any { return anySlice(m.NoJunctionEndpoints()) },
+		elems: func(_ context.Context, m Model) ([]any, error) { return anySlice(m.NoJunctionEndpoints()), nil },
 		subject: func(e any) string {
 			p := e.(*ir.DanglingEndpoint)
 			return SheetEndpointEntity(p.GetSheet(), p.GetX(), p.GetY()).Ref
@@ -253,7 +253,7 @@ var specOvers = map[string]overDef{
 	"ref_des_collisions": {
 		scope: "collision", kind: KindComponent,
 		reads:   []string{"reader.ref_des_collision"},
-		elems:   func(m Model) []any { return anySlice(m.RefDesCollisions()) },
+		elems:   func(_ context.Context, m Model) ([]any, error) { return anySlice(m.RefDesCollisions()), nil },
 		subject: func(e any) string { return e.(*ir.RefDesCollision).RefDes },
 		prov: func(e any) *ir.Provenance {
 			if c := e.(*ir.RefDesCollision); len(c.Instances) > 0 {
@@ -269,7 +269,7 @@ var specOvers = map[string]overDef{
 		scope: "pin_conflict", kind: KindPin,
 		reads: []string{"pin.on_net", "reader.ref_des_collision"}, // collision is the suppression input
 
-		elems:   func(m Model) []any { return anySlice(m.PinNetConflicts()) },
+		elems:   func(_ context.Context, m Model) ([]any, error) { return anySlice(m.PinNetConflicts()), nil },
 		subject: func(e any) string { return e.(PinNetConflict).RefDes },
 		prov:    func(e any) *ir.Provenance { return e.(PinNetConflict).Prov },
 		pin:     func(e any) string { return e.(PinNetConflict).Pin },
@@ -280,7 +280,7 @@ var specOvers = map[string]overDef{
 	"board.nets": {
 		scope: "bnet", kind: KindNet,
 		reads:   []string{"board.copper"},
-		elems:   func(m Model) []any { return anySlice(m.BoardNets()) },
+		elems:   boardNetElems,
 		subject: func(e any) string { return e.(BoardNet).Net },
 		prov:    func(e any) *ir.Provenance { return nil },
 	},
@@ -579,7 +579,11 @@ func (s *Spec) Verdicts(ctx context.Context, m Model) []Verdict {
 	// clauses run. A spec's verdict is about its element alone, so the run would drop every skipped
 	// element afterwards anyway.
 	asked := SubjectScope(ctx)
-	for _, e := range over.elems(m) {
+	elems, err := over.elems(ctx, m)
+	if err != nil {
+		return []Verdict{BoardReadFailed(err)}
+	}
+	for _, e := range elems {
 		if ctx.Err() != nil {
 			return out
 		}
@@ -1298,4 +1302,15 @@ func renderTerm(t Term) string {
 		return "count of " + x.Over
 	}
 	return "a value"
+}
+
+// boardNetElems is the board.nets element set: every net's copper, in the board's order. Only a
+// board read can fail, so a spec over any other set never reports a failed read.
+func boardNetElems(ctx context.Context, m Model) ([]any, error) {
+	b := m.Board()
+	ns, err := b.BatchNets(ctx, b.NetNames())
+	if err != nil {
+		return nil, err
+	}
+	return anySlice(ns), nil
 }

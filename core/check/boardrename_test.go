@@ -1,6 +1,7 @@
 package check
 
 import (
+	"context"
 	"testing"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -31,13 +32,13 @@ func TestBoardNetsTakeTheSchematicName(t *testing.T) {
 	}
 	m := NewModel(d, WithBoard(bg))
 	var nets []string
-	for _, bn := range m.BoardNets() {
+	for _, bn := range boardNets(t, m) {
 		nets = append(nets, bn.Net)
 	}
 	if len(nets) != 2 || nets[0] != "Net-(U1-VIN)" || nets[1] != "GND" {
 		t.Errorf("board nets = %v, want [Net-(U1-VIN) GND]", nets)
 	}
-	if z := m.BoardZones(); len(z) != 1 || z[0].Net != "Net-(U1-VIN)" {
+	if z, err := m.Board().Zones(context.Background()); err != nil || len(z) != 1 || z[0].Net != "Net-(U1-VIN)" {
 		t.Errorf("board zones = %+v, want one on Net-(U1-VIN)", z)
 	}
 	if bg.GetNets()[0].GetNet() != "Net-(C1-Pad1)" {

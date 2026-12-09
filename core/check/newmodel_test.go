@@ -42,8 +42,8 @@ func TestWithBoardAttachesTheBoardTier(t *testing.T) {
 		Segments: []*geom.TrackSegment{{Layer: "F.Cu", Width: 250}},
 	}}}
 	m := NewModel(supplyDesign("+5V", false, ""), WithBoard(bg))
-	if !m.HasBoard() || len(m.BoardNets()) != 1 || len(m.BoardNets()[0].Segments) != 1 {
-		t.Errorf("HasBoard = %v, BoardNets = %+v; want the one net and its segment", m.HasBoard(), m.BoardNets())
+	if !m.HasBoard() || len(boardNets(t, m)) != 1 || len(boardNets(t, m)[0].Segments) != 1 {
+		t.Errorf("HasBoard = %v, BoardNets = %+v; want the one net and its segment", m.HasBoard(), boardNets(t, m))
 	}
 	// The netlist half is unaffected by the board half.
 	if m.ComponentMPN("U1") != "" || len(m.Pins()) != 1 {
@@ -59,7 +59,7 @@ func TestAnArcTrackReachesTheRulesAsItsChords(t *testing.T) {
 		Width: 250_000, Layer: "F.Cu",
 	}}}}}
 	m := NewModel(supplyDesign("+5V", false, ""), WithBoard(bg))
-	segs := m.BoardNets()[0].Segments
+	segs := boardNets(t, m)[0].Segments
 	if len(segs) < 10 {
 		t.Fatalf("the arc reached the model as %d segments, want its chords", len(segs))
 	}

@@ -55,7 +55,7 @@ var copperClearance = &check.Rule{
 	// with one id. Ordering belongs to the rule because a framework that sorted every tuple would
 	// break the directional rules.
 	SubjectShape:        []string{check.KindNet, check.KindNet},
-	Eval:                copperClearanceVerdicts,
+	Eval:                check.ReadsBoard(copperClearanceRead),
 	StatesConsideredSet: true,
 	// Asked about some nets, it measures only the segments of those nets against their neighbours
 	// (agni issue 1070). Those are the same pairs a full sweep filtered to the nets would hold.
@@ -79,15 +79,25 @@ var copperClearance = &check.Rule{
 // its outline and holes, and copper wholly inside another net's pour is a short. A net with no
 // track and no pour appears in no pair, so a net present only as vias and pads is never measured.
 func copperClearanceVerdicts(ctx context.Context, m check.Model) []check.Verdict {
-	vs, _ := copperClearanceWork(ctx, m)
-	return vs
+	return check.ReadsBoard(copperClearanceRead)(ctx, m)
+}
+
+// copperClearanceRead is the rule's body as check.ReadsBoard takes it, failing when the board's copper
+// could not be read.
+func copperClearanceRead(ctx context.Context, m check.Model) ([]check.Verdict, error) {
+	vs, _, err := copperClearanceWork(ctx, m)
+	return vs, err
 }
 
 // copperClearanceWork is the rule's body. It also returns the work it did, every candidate pair or
 // edge it looked at, so a test can hold the rule to a work budget the way the ESD plans are held to
 // theirs (agni 1410). A budget on time would vary with the machine; this does not.
-func copperClearanceWork(ctx context.Context, m check.Model) ([]check.Verdict, int64) {
+func copperClearanceWork(ctx context.Context, m check.Model) ([]check.Verdict, int64, error) {
 	var work int64
+	bns, err := m.Board().BatchNets(ctx, m.Board().NetNames())
+	if err != nil {
+		return nil, 0, err
+	}
 	floor, floorDesc := floorFor(m, "clearance")
 	// idx is a segment's place in the board's own order, which decides ties below.
 	type flatSeg struct {
@@ -101,7 +111,7 @@ func copperClearanceWork(ctx context.Context, m check.Model) ([]check.Verdict, i
 	// Sized up front: a plane adds tens of thousands of edges, and regrowing the slice was a tenth of
 	// the rule's time on the BeagleBone AI.
 	n := 0
-	for _, bn := range m.BoardNets() {
+	for _, bn := range bns {
 		n += len(bn.Segments)
 		for _, sh := range bn.Shapes {
 			n += len(sh.Outline)
@@ -118,7 +128,7 @@ func copperClearanceWork(ctx context.Context, m check.Model) ([]check.Verdict, i
 			minY: min64(s.A.Y, s.B.Y), maxY: max64(s.A.Y, s.B.Y),
 		})
 	}
-	for _, bn := range m.BoardNets() {
+	for _, bn := range bns {
 		for _, s := range bn.Segments {
 			addSeg(bn.Net, s, false, -1)
 		}
@@ -136,7 +146,7 @@ func copperClearanceWork(ctx context.Context, m check.Model) ([]check.Verdict, i
 		minX, maxX, minY, maxY int64
 	}
 	var pours []pourBox
-	for _, bn := range m.BoardNets() {
+	for _, bn := range bns {
 		for _, sh := range bn.Shapes {
 			if len(sh.Outline) < 3 {
 				continue
@@ -519,7 +529,7 @@ func copperClearanceWork(ctx context.Context, m check.Model) ([]check.Verdict, i
 		}
 		out = append(out, v)
 	}
-	return out, work
+	return out, work, nil
 }
 
 // bboxNear is the cheap reject. It reports whether two segments' bounding boxes, inflated
