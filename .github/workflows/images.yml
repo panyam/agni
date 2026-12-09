@@ -19,12 +19,12 @@ on:
       - hack/compose_smoke.sh
       # The enterprise exercise runs against the enterprise bundle (agni issue 1802) and the Helm
       # chart (agni issue 1803) here.
-      - hack/exercise_enterprise.sh
-      - hack/exercise-enterprise.compose.yaml
+      - exercises/enterprise.sh
+      - exercises/enterprise.compose.yaml
       - hack/kind_up.sh
       # The multi-replica exercise runs the chart as three replicas here (agni issue 1827).
-      - hack/exercise_multi_replica.sh
-      - hack/exercise_multi_replica.py
+      - exercises/multi_replica.sh
+      - exercises/multi_replica.py
       - hack/lib/**
       # The exercise builds goapplib's fake GHES at the version go.mod names (agni issue 1841).
       - go.mod
@@ -44,12 +44,12 @@ on:
       - hack/compose_smoke.sh
       # The enterprise exercise runs against the enterprise bundle (agni issue 1802) and the Helm
       # chart (agni issue 1803) here.
-      - hack/exercise_enterprise.sh
-      - hack/exercise-enterprise.compose.yaml
+      - exercises/enterprise.sh
+      - exercises/enterprise.compose.yaml
       - hack/kind_up.sh
       # The multi-replica exercise runs the chart as three replicas here (agni issue 1827).
-      - hack/exercise_multi_replica.sh
-      - hack/exercise_multi_replica.py
+      - exercises/multi_replica.sh
+      - exercises/multi_replica.py
       - hack/lib/**
       # The exercise builds goapplib's fake GHES at the version go.mod names (agni issue 1841).
       - go.mod

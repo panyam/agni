@@ -1,4 +1,4 @@
-# Sourced by hack/exercise_enterprise.sh and hack/exercise_multi_replica.sh. It makes a throwaway CA
+# Sourced by exercises/enterprise.sh and exercises/multi_replica.sh. It makes a throwaway CA
 # and starts goapplib's fake GitHub Enterprise Server (githubtest's cmd/fakegithub, agni issue
 # 1841), so an exercise signs people in with no network and no GitHub account. Each function writes
 # its files and logs under the folder it is given.

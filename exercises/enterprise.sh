@@ -70,7 +70,7 @@ pids=()
 serve_pid=
 project=agni-exercise-$$
 bundle() {
-  "$container" compose -f "$root/deploy/enterprise/compose.yaml" -f "$root/hack/exercise-enterprise.compose.yaml" \
+  "$container" compose -f "$root/deploy/enterprise/compose.yaml" -f "$root/exercises/enterprise.compose.yaml" \
     --env-file "$out/bundle.env" -p "$project" "$@"
 }
 # kube runs kubectl in this run's own namespace.

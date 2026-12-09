@@ -2,9 +2,9 @@
 # The format-fidelity mission's exercise (agni issues 1710 and 1714). It runs every format oracle,
 # keeps going past a failure, and prints one row per format and corpus file.
 #
-#   hack/exercise_formats.sh                     run every oracle and print the table
-#   hack/exercise_formats.sh rows FORMAT FILE    turn one `go test -json` log into table rows
-#   hack/exercise_formats.sh table               align rows read from stdin
+#   exercises/formats.sh                     run every oracle and print the table
+#   exercises/formats.sh rows FORMAT FILE    turn one `go test -json` log into table rows
+#   exercises/formats.sh table               align rows read from stdin
 #
 # A row is five tab-separated fields: format, corpus file, what read, what was compared, verdict.
 # An oracle test logs `read:`, `compared:`, `gaps:` and optionally `file:` lines for each corpus

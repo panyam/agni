@@ -1,4 +1,4 @@
-"""The multi-replica exercise's checks (agni issue 2124), run by hack/exercise_multi_replica.sh.
+"""The multi-replica exercise's checks (agni issue 2124), run by exercises/multi_replica.sh.
 
 Each subcommand prints PASS lines on stdout and its reasons for failing on stderr, and exits 1 when
 a check fails. A design's requests go over Connect's JSON form, as the viewer sends them, with the
