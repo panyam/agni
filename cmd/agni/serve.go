@@ -493,7 +493,7 @@ type viewerOpts struct {
 	parts bool
 	// prepareWait caps how long a write with wait_prepared waits for its parts (--prepare-wait).
 	prepareWait time.Duration
-	// compressWorkers is how many brotli encoders the parts' copies may hold at once
+	// compressWorkers is how many brotli encoders the parts' and answers' copies may hold at once
 	// (--compress-workers). Zero means one.
 	compressWorkers int
 	// partsURL is where the board's parts are kept: --answers-store's URL, whose folder or prefix
