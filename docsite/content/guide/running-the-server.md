@@ -1453,6 +1453,10 @@ each design a routing key so a router can send its requests to one replica (agni
   request can reach one replica and its part fetches another, and with one key file the second
   replica accepts the first's tokens. Without it the second answers 403, and the viewer asks again
   for the catalog (agni issue 2247).
+- It also signs the access tokens MCP clients get when they sign in through the server, so one
+  replica takes another's (agni issue 2272). The clients, codes and refresh tokens live in `--store`,
+  and a revoked token goes on a list there that every replica checks. [Connecting to a shared
+  server](../asking-with-an-llm/#connecting-to-a-shared-server) covers the sign-in.
 - `GetDesign`, `ListDesigns` and `Ingest` return it as `routing_key`. The viewer page for a design
   carries it from the start, so the page's first request already names its design. The viewer sends
   it as the `X-Agni-Design` header on every request, its raw files and seed included, and so does

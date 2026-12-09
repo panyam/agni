@@ -22,6 +22,7 @@ table. They live here (agni issue 2284).
   variables it takes. A rule in the root Makefile fails `make exercises-check`, in the gate.
 - Write under `$(EXERCISE_OUT)`, which is `/tmp/agni-exercise` by default, never into the repo.
 - Its first version may fail. Each failing step is a ticket on the mission.
+- An exercise that needs a fake only a test can start, such as oidctest's issuer, is a Go test its rule runs with `-run`, as `rules` and `mcp-oauth` are. The gate runs it too.
 - The mission issue's Exercise section names it by its short form, `make -C exercises <name>`.
 
 ## Traps

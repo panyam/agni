@@ -203,6 +203,43 @@ gh skill install panyam/agni verify-lexicon --agent cursor --scope user
 A Cursor team can also import this repository as a team marketplace, from **Customize**, **From
 GitHub Repository**, which installs the same `agni` plugin.
 
+## Connecting to a shared server
+
+A server that signs people in, `agni serve --mcp --auth tokens`, signs MCP clients in too (agni
+issues 2271 and 2272). Give the client the URL alone:
+
+```sh
+claude mcp add --transport http agni https://agni.example.com/mcp
+```
+
+The client's first call is refused with a pointer to `/.well-known/oauth-protected-resource/mcp`,
+which names the server as where to sign in. The client then registers itself with the server, so no
+app registration is needed for Claude Code, Cursor or any client that registers itself. It opens a
+browser on the server's own sign-in page, the one the viewer uses, so Entra, GitHub or a local
+account, whichever the server offers. You approve the client by name, and it gets a token for `/mcp`
+alone.
+
+- The tools answer as you. A design your grants don't open is refused, as it is in the viewer. A
+  grant on a group, such as `--grant github://acme/board=oidc:group:hw`, counts the groups you were
+  in when you last signed in.
+- An access token lasts 15 minutes and the client refreshes it. A refresh token lasts 7 days from
+  the sign-in, and each refresh replaces it. A refresh token used twice ends the sign-in, since only
+  a stolen copy is used twice.
+- The tokens are signed under a key from `--diagnostics-key-file`, so every replica given one file
+  takes them. Without the file a restart sends each client back to sign in.
+- A token from `agni token create` still works, sent as `Authorization: Bearer <token>`.
+
+An operator ends a person's access with `agni token revoke --person oidc:ada@example.com --store
+<the server's store>`. Their tokens and every MCP client's access stop at once, on every replica.
+`agni token ls --person` lists what they hold, the MCP clients they signed in included.
+
+On a private network where nobody should have to sign in, `--mcp-auth none` serves `/mcp` with no
+sign-in (agni issue 2273). It needs `--trusted-network` naming who may call it, such as
+`--trusted-network 10.0.0.0/8`, unless the server listens on localhost alone. A call from elsewhere
+gets 403, and a server that would answer every address refuses to start. With `--auth` on, the viewer
+still signs people in, and every MCP call acts as `mcp:open`, which a grant names to open a source:
+`--grant github://acme/board=mcp:open`.
+
 ## What it doesn't do
 
 agni hosts no model, so the client brings its own, and nothing about a design leaves the machine
