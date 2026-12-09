@@ -46,7 +46,7 @@ func TestExerciseMCPOAuth(t *testing.T) {
 	o.listener, o.store, o.mcp, o.publicURL = ln, testStore(t, g.store), mcpHTTP, base
 	o.oidcSignIn = &oidcSignIn{issuer: iss.URL, clientID: oidcClientID, clientSecret: oidcSecret, allow: []string{"domain:example.com"}}
 	server := serveViewer(t, o)
-	x := &mcpOAuthRun{t: t, server: strings.TrimSuffix(server, "/"), iss: iss, store: testStoreURL(t, g.store), dir: g.store}
+	x := &mcpOAuthRun{t: t, server: strings.TrimSuffix(server, "/"), iss: iss, store: testStoreURL(t, g.store), open: strings.TrimSuffix(g.open, "/")}
 
 	rows := []exerciseRow{x.refusal()}
 	signIn := x.signIn()
@@ -99,7 +99,7 @@ func openMCPStep(t *testing.T, g *grantStore) exerciseRow {
 	if _, err := toolText(c, "design", map[string]any{"design": path("bb")}); err != nil {
 		return exerciseRow{step, "fail", fmt.Sprintf("design bb, granted to %s: %v", openMCPCaller, err)}
 	}
-	oo, err := storedPath(g.store, "oo")
+	oo, err := storedPath(strings.TrimSuffix(g.open, "/"), "oo")
 	if err != nil {
 		return exerciseRow{step, "fail", err.Error()}
 	}
@@ -127,7 +127,7 @@ func exerciseTable(rows []exerciseRow) string {
 type mcpOAuthRun struct {
 	t       *testing.T
 	store   string
-	dir     string
+	open    string
 	server  string
 	iss     *oidctest.Server
 	client  string
@@ -298,7 +298,7 @@ func (x *mcpOAuthRun) toolsAnswer() exerciseRow {
 	if _, err := toolText(c, "design", map[string]any{"design": bb}); err != nil {
 		return fail("design %s, which hw is granted: %v", bb, err)
 	}
-	oo, err := storedPath(x.dir, "oo")
+	oo, err := storedPath(x.open, "oo")
 	if err != nil {
 		return fail("%v", err)
 	}
@@ -386,18 +386,22 @@ func (x *mcpOAuthRun) revoke(token string) error {
 	return nil
 }
 
-// storedPath is the path the tools name a stored design by, uploads/<design>/<rev>, read from the
-// store's record, so a step can ask for a design the list leaves out.
-func storedPath(store, design string) (string, error) {
-	b, err := os.ReadFile(filepath.Join(store, "designs", design+".yaml"))
+// storedPath is the path the tools name a stored design by, such as uploads/oo/<rev>. It asks the
+// grant store's setup server, which runs without --auth and so answers for every design, so a step
+// can ask for a design the list leaves out.
+func storedPath(open, design string) (string, error) {
+	r, err := http.Post(open+"/agni.v1.webapi.DesignService/GetDesign", "application/json", strings.NewReader(`{"name":"designs/`+design+`"}`))
 	if err != nil {
 		return "", err
 	}
-	m := regexp.MustCompile(`(?m)^rev: (\S+)$`).FindSubmatch(b)
-	if m == nil {
-		return "", fmt.Errorf("the store's record of %s names no rev: %q", design, b)
+	defer r.Body.Close()
+	var d struct {
+		URI string `json:"uri"`
 	}
-	return "uploads/" + design + "/" + string(m[1]), nil
+	if err := json.NewDecoder(r.Body).Decode(&d); err != nil || !strings.HasPrefix(d.URI, "mount://") {
+		return "", fmt.Errorf("GetDesign %s on the setup server answered %s, uri %q, %v", design, r.Status, d.URI, err)
+	}
+	return strings.TrimPrefix(d.URI, "mount://"), nil
 }
 
 // jwtSubject reads the sub claim from a JWT's payload, unverified, to name the person to revoke.
