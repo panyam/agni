@@ -9,7 +9,8 @@
 #   2. The server is ready behind the ingress.
 #   3. Sign in as the person in the group.
 #   4. Drop two boards into the design container. Each manifest says the board is prepared.
-#   5. Restart the pod. Open both boards. --diagnostics shows no parse.
+#   5. Restart the pod. Open both boards. --diagnostics shows no parse, and the uploads cache, bounded
+#      at 1 byte, was trimmed.
 #   6. The person outside the group is refused.
 #
 # The cluster kubectl points at needs ingress-nginx on this machine's port 443 and
@@ -224,6 +225,10 @@ azure:
     designs: [{name: boards, container: designs}]
   postgres: {host: postgres, port: "5432", database: agni, role: agni, auth: password, sslmode: disable}
   signin: {issuer: "$entra_issuer", clientId: agni-exercise, allow: ["group:$group"], label: Contoso}
+# A 1-byte bound makes every sweep trim the uploads cache, so step 5's opens show reads still answer
+# from copies the bucket refills (agni issue 2305).
+uploadsCache:
+  maxBytes: 1
 serve:
   # Azurite sends no Event Grid events, so the server polls the container.
   poll: 3s
@@ -284,6 +289,12 @@ VALUES
     kube logs deploy/agni --tail=-1 >"$out/restarted-$round.log" 2>&1 || true
     $check no-parse --since "$since" "$out/restarted-$round.log" || no "restart $round: the pod parsed a board it should have opened from parts"
   done
+  # The sweep at start trims the cache to its bound, or says the views still read link the rest.
+  if grep -q -e "trimmed --uploads-cache" -e "warning: --uploads-cache holds" "$out/restarted-${RESTARTS:-1}.log"; then
+    pass "the restarted pod bounded its uploads cache, and the boards still opened"
+  else
+    no "the restarted pod's log shows no trim of its uploads cache (agni issue 2305)"
+  fi
 
   step "6. a person outside the group is refused"
   $check signin --base "$url" --ca "$out/ca.pem" --ctl "$entra_ctl" --sub u-eve --refused || no "eve, outside $group, was not refused"
