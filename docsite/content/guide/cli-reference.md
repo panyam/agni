@@ -439,6 +439,7 @@ row's pin, net or function (agni issue 1196).
 | `-o, --out <file>` | write the report to a file rather than stdout |
 | `--profile` | also measure what serving the design costs a server: the server `agni serve` runs opens it on a loopback port as the viewer does, and the report gains each step's time, answer bytes and memory, and the design's file sizes, pins and board counts. [Sizing a server](../sizing-a-server/) turns the report into a pod size |
 | `--viewers <n>` | with `--profile`, how many viewers open the design at once, first on the warm server and then on a fresh one (default 5; 0 measures one viewer alone) |
+| `--board-parts` | with `--profile`, run the server as `agni serve --board-parts` does, and add the bytes its store of board parts holds to the cache table (agni issue 2237) |
 | `--warm-seeds` | with `--profile`, run the server as `agni serve --warm-seeds` does; false builds no browser-engine seed for a viewer, as the Helm chart's pods run, and skips that step (default true) |
 
 ### `params <mpn>`
@@ -764,6 +765,7 @@ Host the browser viewer and the web API on one port. Build the web bundle first.
 | `--azblob-endpoint <url>` | the Blob service an `azblob://` mount or `--uploads` reads, with `{account}` for the storage account; empty is Azure's public cloud (see [Azure Blob Storage](../running-the-server/#azure-blob-storage)) |
 | `--azure-event-secret <ref>` | where the secret an Event Grid subscription's endpoint carries as `?key=` is, as `env:NAME` or `file:/abs/path`; with it the server takes blob events at `/hooks/azure` |
 | `--grant-write <source>=<pattern>,...` | who may publish into a mount's source through agni, as `--grant` names readers; needs `--auth tokens` (see [Publishing through agni](../running-the-server/#publishing-through-agni)) |
+| `--board-parts` | answer a board's layers, keys and features from its parts rather than from the packed board the cache keeps. The answers are the same bytes, so a server with it and one without measure the two paths in one build. The parts sit in memory for now, so it costs memory rather than saving it (see [A board as parts](../../architecture/board-parts/), agni issue 2237) |
 | `--warm-seeds` | build a design's browser-engine seed in the background whenever a request names it (default true); false builds one only when a `wasm` page asks, which halves a large board's first-open peak on a server whose viewers use the server engine (see [Analysing in the visitor's browser](../running-the-server/#analysing-in-the-visitors-browser), agni issue 2122) |
 | `--diagnostics <file>` | append JSON lines to this file at every `--diagnostics-interval`: one for the server's memory and design cache, and one for each design a request touched; every field is a number or a word from a fixed list, and `-` writes to standard output (see [Watch a running server](../sizing-a-server/#watch-a-running-server), agni issue 2123) |
 | `--diagnostics-interval <duration>` | how often `--diagnostics` writes its lines (default 1m) |

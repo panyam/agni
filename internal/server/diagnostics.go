@@ -35,6 +35,9 @@ type Diagnostics struct {
 	Keys *service.DesignKeys
 	// Cache is the server's design cache, for what it keeps of each design and its budget.
 	Cache *service.DesignCache
+	// Parts is the server's store of board parts held in memory, for an interval line's
+	// parts_held_bytes. Nil counts none.
+	Parts interface{ Held() int64 }
 	// Board counts a kept board for a design line. Nil leaves a line's board out.
 	Board func(*geom.BoardGeometry) *feedback.BoardShape
 
@@ -42,6 +45,8 @@ type Diagnostics struct {
 	start    time.Time
 	last     time.Time
 	idleLive int64
+	// cpu is the process's CPU time at the end of the last interval (see memwatch.CPU).
+	cpu      time.Duration
 	watch    *memwatch.Watch
 	evicted  int64
 	refused  int64
@@ -90,6 +95,7 @@ func (d *Diagnostics) Start() {
 	d.start = time.Now()
 	d.last = d.start
 	d.idleLive = memwatch.Live()
+	d.cpu = memwatch.CPU()
 	d.watch = memwatch.Start()
 	d.evicted, d.refused = d.Cache.Evictions(), d.Cache.Refusals()
 	d.snapshots = map[string]string{}
@@ -119,12 +125,17 @@ func (d *Diagnostics) Run(ctx context.Context) {
 func (d *Diagnostics) Flush() {
 	live := memwatch.Live()
 	peak := d.watch.Reset()
+	cpu := memwatch.CPU()
 	held, budget := d.Cache.Held()
 	if budget <= 0 {
 		// With no budget the cache sizes nothing as it goes, so the line estimates what it holds.
 		held = d.Cache.Kept(nil).Bytes
 	}
 	evicted, refused := d.Cache.Evictions(), d.Cache.Refusals()
+	var parts int64
+	if d.Parts != nil {
+		parts = d.Parts.Held()
+	}
 
 	d.mu.Lock()
 	now := time.Now()
@@ -133,7 +144,8 @@ func (d *Diagnostics) Flush() {
 		Kind: feedback.DiagInterval, Time: now.Unix(),
 		Interval: now.Sub(d.last), Uptime: now.Sub(d.start),
 		IdleLive: d.idleLive, Live: live, Peak: peak,
-		CacheHeld: held, CacheBudget: budget,
+		CacheHeld: held, CacheBudget: budget, PartsHeld: parts,
+		CPU:       max(cpu-d.cpu, 0),
 		Evictions: evicted - d.evicted, Refusals: refused - d.refused,
 		Requests: d.requests, Designs: len(d.active),
 	})
@@ -159,7 +171,7 @@ func (d *Diagnostics) Flush() {
 		}
 		designs = append(designs, pending{line, uris})
 	}
-	d.last, d.requests = now, 0
+	d.last, d.requests, d.cpu = now, 0, cpu
 	d.evicted, d.refused = evicted, refused
 	d.active = map[string]*diagActivity{}
 	d.mu.Unlock()

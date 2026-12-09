@@ -5,12 +5,15 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"strings"
 	"testing"
+	"time"
 
 	"connectrpc.com/connect"
 	"github.com/panyam/agni/core/timing"
 	"github.com/panyam/agni/feedback"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/internal/memwatch"
 	"github.com/panyam/agni/service"
 )
 
@@ -179,5 +182,52 @@ func TestNoDiagnosticsTimesNoRequestThatDidNotAsk(t *testing.T) {
 	defer d.watch.Stop()
 	if !call(Timing{Diagnostics: d}) {
 		t.Error("control: with diagnostics the request was not timed")
+	}
+}
+
+// An interval line counts what the server's store of board parts holds, apart from the design cache
+// (agni issue 2237), so a run with --board-parts shows where its bytes went.
+func TestAnIntervalLineCountsTheBoardParts(t *testing.T) {
+	var out bytes.Buffer
+	d := newDiag(&out)
+	parts := service.NewMemoryPartStore(0)
+	d.Parts = parts
+	d.Start()
+	d.Flush()
+	if _, err := parts.Put(context.Background(), strings.NewReader("twelve bytes")); err != nil {
+		t.Fatal(err)
+	}
+	d.Flush()
+	intervals, _ := diagLines(t, &out)
+	if len(intervals) != 2 {
+		t.Fatalf("got %d interval lines, want 2", len(intervals))
+	}
+	if intervals[0].PartsHeld != 0 || intervals[1].PartsHeld != 12 {
+		t.Errorf("parts held = %d then %d, want 0 then 12", intervals[0].PartsHeld, intervals[1].PartsHeld)
+	}
+}
+
+// An interval line counts the CPU the process used over it (agni issue 2237), so an A/B of two
+// server paths can compare what each cost in CPU as well as memory.
+func TestAnIntervalLineCountsTheCPUItUsed(t *testing.T) {
+	if memwatch.CPU() == 0 {
+		t.Skip("this platform gives no process CPU time")
+	}
+	var out bytes.Buffer
+	d := newDiag(&out)
+	d.Start()
+	for start := time.Now(); time.Since(start) < 200*time.Millisecond; {
+	}
+	d.Flush()
+	d.Flush()
+	intervals, _ := diagLines(t, &out)
+	if len(intervals) != 2 {
+		t.Fatalf("got %d interval lines, want 2", len(intervals))
+	}
+	if busy := intervals[0].CPU; busy < 50*time.Millisecond {
+		t.Errorf("the busy interval counted %v of CPU over 200 ms of spinning, want at least 50 ms", busy)
+	}
+	if quiet := intervals[1].CPU; quiet >= intervals[0].CPU {
+		t.Errorf("the quiet interval counted %v, no less than the busy one's %v", quiet, intervals[0].CPU)
 	}
 }

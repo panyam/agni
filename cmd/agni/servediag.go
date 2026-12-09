@@ -56,7 +56,7 @@ func (c *diagnosticsConfig) designKeys() *service.DesignKeys {
 // start opens the diagnostics file and starts writing to it on life, or returns nil when there is
 // no --diagnostics.
 // "-" writes to stdout, which carries nothing else from agni serve.
-func (c *diagnosticsConfig) start(life context.Context, spawn func(func()), cache *service.DesignCache, stdout io.Writer) (*server.Diagnostics, error) {
+func (c *diagnosticsConfig) start(life context.Context, spawn func(func()), cache *service.DesignCache, parts *service.MemoryPartStore, stdout io.Writer) (*server.Diagnostics, error) {
 	if c == nil || c.path == "" {
 		return nil, nil
 	}
@@ -70,7 +70,7 @@ func (c *diagnosticsConfig) start(life context.Context, spawn func(func()), cach
 		}
 		out = f
 	}
-	d := &server.Diagnostics{Out: out, Interval: c.every, Keys: c.keys, Cache: cache, Board: boardShape}
+	d := &server.Diagnostics{Out: out, Interval: c.every, Keys: c.keys, Cache: cache, Parts: parts, Board: boardShape}
 	d.Start()
 	spawn(func() {
 		d.Run(life)

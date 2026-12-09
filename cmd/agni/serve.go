@@ -90,6 +90,7 @@ func serveCmd() *cobra.Command {
 	var diagPath, diagKeyFile string
 	var diagEvery time.Duration
 	warmSeedsFlag := true
+	var boardPartsFlag bool
 	var engine string
 	var wasmMaxBytes int64
 	var embedOrigins []string
@@ -298,6 +299,7 @@ func serveCmd() *cobra.Command {
 				pprof:          pprofAddr,
 				diagnostics:    diag,
 				noWarmSeeds:    !warmSeedsFlag,
+				boardParts:     boardPartsFlag,
 				engine:         engine,
 				wasmMaxBytes:   wasmMaxBytes,
 				embedOrigins:   embedOrigins,
@@ -340,6 +342,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().Int64Var(&designFilesMaxBytes, "design-files-max-bytes", service.DesignFilesMaxBytes, "the most a design's files may add up to, an archive's members counted unpacked (agni issue 1998). A design over it opens on the server engine, since the browser would fetch every file, and `check --remote` cannot send it. 0 takes the default")
 	c.Flags().Int64Var(&designCacheBytesFlag, "design-cache-bytes", -1, "how many bytes the kept reads may hold, by estimate. Past it the least recently used go first, and a read that cannot fit is refused with resource_exhausted rather than run. The default, -1, is half of GOMEMLIMIT, or of the container's cgroup memory limit, and bounds nothing when neither is set. 0 bounds nothing")
 	c.Flags().Int64Var(&queryBudgetWarn, "query-budget-warn", defaultQueryBudgetWarn, "log each query whose work passes this, with a suggested --query-budget; 0 logs nothing")
+	c.Flags().BoolVar(&boardPartsFlag, "board-parts", false, "answer a board's layers, keys and features from its parts, the pieces GetBoardParts lists, rather than from the packed board the cache keeps (agni issue 2237). The answers are the same bytes either way, so a run with it and a run without measure the two paths in one build. The parts are held in memory for now, so today it costs more memory, not less")
 	c.Flags().BoolVar(&warmSeedsFlag, "warm-seeds", true, "build a design's browser-engine seed in the background whenever a request names the design, so a page analysing it in the browser finds the seed built (agni issues 1572, 2122). A seed borrows the board the server parsed, and reading and packing the rest added about 90 MiB to Jetson's first open (agni issue 2129). false builds a seed only when a browser-engine page asks for it, as a server whose viewers use the server engine wants")
 	c.Flags().StringVar(&diagPath, "diagnostics", "", "append a JSON line to this file at every --diagnostics-interval: one for the server's memory and design cache, and one for each design a request touched, with its shape, what the server keeps of it and what its requests cost (agni issue 2123). Every field is a number or a word from a fixed list, so the file names no design and can be sent on. - writes to standard output. Empty writes none")
 	c.Flags().DurationVar(&diagEvery, "diagnostics-interval", time.Minute, "how often --diagnostics writes its lines")
@@ -472,6 +475,12 @@ type viewerOpts struct {
 	// answers once both are built, so `trial --profile` can report what they hold (agni issues 2198,
 	// 2207).
 	onCaches func(*service.DesignCache, *immutable.Cache)
+	// onParts, when non-nil, is handed the server's store of board parts, so `trial --profile` can
+	// report what it holds (agni issue 2237).
+	onParts func(*service.MemoryPartStore)
+	// boardParts answers the board's layers, keys and features from its parts (--board-parts, agni
+	// issue 2237).
+	boardParts bool
 
 	// datasheetsURL is where the datasheets workbench is served, for the landing page's links.
 	datasheetsURL string
@@ -804,7 +813,12 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}, o.answersVersion)
 	}
 	loader := service.NewCachingLoader(&osLoader{mounts: table, loader: newLoader(), guard: guard}, cache).WithGuard(guard)
-	diag, err := o.diagnostics.start(life, spawn, cache, cmd.OutOrStdout())
+	// The board's parts live in memory until agni issue 2237 keeps them in a folder or a bucket.
+	parts := service.NewMemoryPartStore(service.MemoryPartsMax)
+	if o.onParts != nil {
+		o.onParts(parts)
+	}
+	diag, err := o.diagnostics.start(life, spawn, cache, parts, cmd.OutOrStdout())
 	if err != nil {
 		return err
 	}
@@ -912,7 +926,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		return err
 	}
 	designSvc.WithRouting(keys).WithImportLimits(o.importMaxFiles, o.importMaxBytes)
-	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver)
+	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).ServeFromParts(o.boardParts)
 	// With --answers-store, a design written to --store is prepared in the background: ingested
 	// with its board, and its board packed, so the cache and the store hold its answers before anyone
 	// opens it (agni issue 2045). Every write reaches the catalog, so the one hook hears them all.

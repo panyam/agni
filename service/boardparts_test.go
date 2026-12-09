@@ -232,3 +232,66 @@ func TestTheMemoryPartStoreDropsItsOldestPartsPastItsBound(t *testing.T) {
 		t.Errorf("held = %d, want 8", m.Held())
 	}
 }
+
+// With ServeFromParts, GetBoardLayers, GetBoardKeys and GetBoardFeatures answer what they answer from
+// the kept packed board, for the same requests (agni issue 2237). So `agni serve --board-parts` can be
+// measured against the old path in one build with nothing else changed.
+func TestTheBoardRpcsAnswerTheSameFromParts(t *testing.T) {
+	svc, snap := jetsonPartsService(t)
+	ctx := context.Background()
+	cat, err := svc.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var all []string
+	for _, r := range cat.GetBoardLayers() {
+		all = append(all, r.GetName())
+	}
+	if len(all) < 10 {
+		t.Fatalf("the Jetson cut has %d rows, want its copper, silk and more", len(all))
+	}
+	sets := [][]string{all, {"F.Cu"}, {"B.Cu", "F.Cu", "B.Cu"}, {"no such layer", "Edge"}, {"Through"}, nil}
+	type answers struct{ layers, keys, features []proto.Message }
+	ask := func() answers {
+		var a answers
+		for _, layers := range sets {
+			l, err := svc.GetBoardLayers(ctx, &webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: layers, StackData: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			k, err := svc.GetBoardKeys(ctx, &webapi.GetBoardKeysRequest{KeysKey: cat.GetKeysKey(), Layers: layers, Stack: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			f, err := svc.GetBoardFeatures(ctx, &webapi.GetBoardFeaturesRequest{GeometryKey: cat.GetGeometryKey(), Layers: layers, Parts: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			a.layers, a.keys, a.features = append(a.layers, l), append(a.keys, k), append(a.features, f)
+		}
+		return a
+	}
+	direct := ask()
+	svc.ServeFromParts(true)
+	parts := ask()
+	for i, layers := range sets {
+		for _, c := range []struct {
+			rpc       string
+			want, got proto.Message
+		}{
+			{"GetBoardLayers", direct.layers[i], parts.layers[i]},
+			{"GetBoardKeys", direct.keys[i], parts.keys[i]},
+			{"GetBoardFeatures", direct.features[i], parts.features[i]},
+		} {
+			if !proto.Equal(c.want, c.got) {
+				t.Errorf("%s(%v) from parts differs from the kept packed board's answer", c.rpc, layers)
+			}
+		}
+	}
+	if len(direct.layers[0].(*webapi.GetBoardLayersResponse).GetLayerSheets()) < 10 || direct.layers[0].(*webapi.GetBoardLayersResponse).GetStackData() == nil {
+		t.Error("the whole board's answer holds too little to compare: want ten chunks and the stack")
+	}
+	if len(direct.features[0].(*webapi.GetBoardFeaturesResponse).GetFeatures()) == 0 || len(direct.features[0].(*webapi.GetBoardFeaturesResponse).GetParts()) == 0 {
+		t.Error("the whole board's features answer holds no features or parts to compare")
+	}
+}
