@@ -8,6 +8,30 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.17.2] - 2026-12-09
+
+Measure keeps up on boards with large planes, a server stays within its memory baseline with parts on, and a board view keeps its hidden layers in WebGL. Full write-up in [`RELEASES/v0.17.2.md`](RELEASES/v0.17.2.md).
+
+### Fixed
+
+- Measure's readout measures a plane's distance to the board edge, and the two-point gap, through a segment index, once per feature or pair (PR 2290).
+- Measure's snap on empty board inside a plane no longer walks every plane triangle (PR 2282, in v0.17.1).
+- A board view keeps its hidden layers when it opens in WebGL (PR 2280).
+- Parts and cached answers compress on one stage of reused encoders, and `agni serve --compress-workers` bounds them (PRs 2264, 2285).
+
+### Added
+
+- Measure's console line times the snap and the readout, and counts the board-edge segments (PRs 2282, 2290).
+- `tools/pourboard -keepout`, `-ring-points` and `-outline-points` (PRs 2282, 2290).
+
+### Changed
+
+- The exercises live in `exercises/` (PR 2286); goapplib v0.8.16 (PR 2285).
+
+## [v0.17.1] - 2026-12-09
+
+Tagged without notes. Its change, PR 2282, is described under v0.17.2.
+
 ## [v0.17.0] - 2026-12-09
 
 A server keeps a design's board layers and sheets as parts on disk, panels pop out into their own windows, the viewer has a dark theme and layer colours, boards draw their mask and paste windows, and a fresh page opens on the sheet. Full write-up in [`RELEASES/v0.17.0.md`](RELEASES/v0.17.0.md).
