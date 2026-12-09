@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `881e7c4c`.
+Last pruned 2026-12-09, at `22dc8f4f`.
 
 ## At a glance
 
@@ -22,14 +22,17 @@ Last pruned 2026-12-09, at `881e7c4c`.
   `Cached.Trim`). #2309's restore failure didn't recur in 14 restarts and stays unexplained.
   `make -C exercises azure RESTARTS=2` passed every step on kind at `881e7c4c`. Only #2266 (P1) is left: `AZURE=live`, a run against a real sandbox subscription.
 - **#2191, inspect a board quickly with no more server memory** (35 of 44). `make
-  exercise-viewer-review` passed all 16 rows headed at `1fde106e`, after PR 2304 closed #2297. The
-  pour board peaked at 393.6 MiB against a 550.3 MiB baseline, so the baseline wants lowering or the
-  row stops catching a regression. PR 2307 closed #2278 at `9e28f9e2`: the viewer keeps fetched parts
-  in Cache Storage by hash, so a reopen after the tokens change fetches none again. #2302 lands in
-  three stacked PRs, following the kind-service design on #2196. PR 2308 merged step 1 at `4ffc8ea9`:
-  rules, relations and builtins read through a `model.Board` whose reads return errors, and the results
-  stay the same byte for byte. Step 2 is next: `Layer` handles, and lazy kind services reading
-  per-layer, drill and net-index parts (`architecture/reading-parts.md`). Epic #2196 blocks the mission. #2259 (P2) tracks six items as PRs. A (PR 2310), B (PR 2312) and F (PR 2316, each cache entry sized once, which cut the A/B's parts-off server CPU about 0.9 s) merged by `d5555ea8`, and C was measured with no change. D, the viewer showing the parts manifest, is next, then E, a replica lease. #2253 now also holds IPC-2581's double parse, and #2314 (waiting) holds lean structs generated from the protos. #2298 and #2299 are
+  exercise-viewer-review` passed all 16 rows headed at `1fde106e`, after PR 2304 closed #2297. PR
+  2313 moved the pour board's baseline to 398.9 MiB peak, from three headed runs, and the cut design's
+  row now fails about one run in three, at 65.7 MiB against the 65.6 MiB it allows; nobody has looked
+  for why. PR 2307 closed #2278 at `9e28f9e2`: the viewer keeps fetched parts in Cache Storage by
+  hash. #2302 follows the kind-service design on #2196 (`architecture/reading-parts.md`). PR 2308
+  merged step 1 at `4ffc8ea9`, and PR 2313 step 2 at `22dc8f4f`: the producer writes analysis parts,
+  and a check, query, review or pick on a server with parts reads them and restores no board. A
+  restored pour board server's peak fell from 611 to about 462 to 523 MiB, each run in a fresh
+  process. #2317 (P2) holds the rest of #2302's first done-when: a restored server makes the board's
+  parts again, and `agni trial` counts earlier runs in its restored peak. Step 3 of #2302 is `Layer`
+  handles, budgets and a per-layer copper-clearance. Epic #2196 blocks the mission. #2259 (P2) tracks six items as PRs. A (PR 2310), B (PR 2312) and F (PR 2316, each cache entry sized once, which cut the A/B's parts-off server CPU about 0.9 s) merged by `d5555ea8`, and C was measured with no change. D, the viewer showing the parts manifest, is next, then E, a replica lease. #2253 now also holds IPC-2581's double parse, and #2314 (waiting) holds lean structs generated from the protos. #2298 and #2299 are
   P3. The memory rows judge only headed runs.
 - **#2124, several replicas and pod sizing** (12 of 14). `make exercise-multi-replica` worked on the
   chart's defaults at `89d3ccd2` on 2026-12-07. Next is #2145 (P3, OpenTelemetry), then #2170 (P3).
