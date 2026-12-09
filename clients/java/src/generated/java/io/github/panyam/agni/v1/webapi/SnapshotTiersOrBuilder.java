@@ -72,9 +72,11 @@ public interface SnapshotTiersOrBuilder extends
 
   /**
    * <pre>
-   * board_read says whether this host has read the board for this snapshot. board_persisted says
-   * whether that board is in the host's persistent store. If it is, another process restores the
-   * board rather than parsing it. Both are false on a host that has not read the board yet.
+   * board_read says whether this host has read the board for this snapshot. A host that serves the
+   * board from its parts reads it only for a check, so there it says the design has a board (agni
+   * issue 2297). board_persisted says whether that board is in the host's persistent store. If it
+   * is, another process restores the board rather than parsing it. Both are false on a host that has
+   * not read the board yet.
    * </pre>
    *
    * <code>bool board_read = 4 [json_name = "boardRead"];</code>

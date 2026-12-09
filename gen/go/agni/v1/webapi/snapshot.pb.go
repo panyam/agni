@@ -365,9 +365,11 @@ type SnapshotTiers struct {
 	BoardUri string `protobuf:"bytes,2,opt,name=board_uri,json=boardUri,proto3" json:"board_uri,omitempty"`
 	// geometry_uri is what its sheets are drawn from.
 	GeometryUri string `protobuf:"bytes,3,opt,name=geometry_uri,json=geometryUri,proto3" json:"geometry_uri,omitempty"`
-	// board_read says whether this host has read the board for this snapshot. board_persisted says
-	// whether that board is in the host's persistent store. If it is, another process restores the
-	// board rather than parsing it. Both are false on a host that has not read the board yet.
+	// board_read says whether this host has read the board for this snapshot. A host that serves the
+	// board from its parts reads it only for a check, so there it says the design has a board (agni
+	// issue 2297). board_persisted says whether that board is in the host's persistent store. If it
+	// is, another process restores the board rather than parsing it. Both are false on a host that has
+	// not read the board yet.
 	BoardRead      bool `protobuf:"varint,4,opt,name=board_read,json=boardRead,proto3" json:"board_read,omitempty"`
 	BoardPersisted bool `protobuf:"varint,5,opt,name=board_persisted,json=boardPersisted,proto3" json:"board_persisted,omitempty"`
 	unknownFields  protoimpl.UnknownFields
@@ -524,7 +526,9 @@ type IngestRequest struct {
 	SnapshotId string `protobuf:"bytes,2,opt,name=snapshot_id,json=snapshotId,proto3" json:"snapshot_id,omitempty"`
 	// read_board reads the board now, so a later question finds it parsed (agni issue 1061). The
 	// browser's prepare lane sends this from a worker that ends when it answers. The board is left in
-	// the store, and the worker that runs the checks restores it from there.
+	// the store, and the worker that runs the checks restores it from there. A server that serves the
+	// board from its parts reads nothing more for it, since the viewer reads the parts and the first
+	// check reads the board (agni issue 2297).
 	ReadBoard     bool `protobuf:"varint,3,opt,name=read_board,json=readBoard,proto3" json:"read_board,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

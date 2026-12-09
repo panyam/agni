@@ -3177,9 +3177,11 @@ pub struct SnapshotTiers {
     /// geometry_uri is what its sheets are drawn from.
     #[prost(string, tag="3")]
     pub geometry_uri: ::prost::alloc::string::String,
-    /// board_read says whether this host has read the board for this snapshot. board_persisted says
-    /// whether that board is in the host's persistent store. If it is, another process restores the
-    /// board rather than parsing it. Both are false on a host that has not read the board yet.
+    /// board_read says whether this host has read the board for this snapshot. A host that serves the
+    /// board from its parts reads it only for a check, so there it says the design has a board (agni
+    /// issue 2297). board_persisted says whether that board is in the host's persistent store. If it
+    /// is, another process restores the board rather than parsing it. Both are false on a host that has
+    /// not read the board yet.
     #[prost(bool, tag="4")]
     pub board_read: bool,
     #[prost(bool, tag="5")]
@@ -3215,7 +3217,9 @@ pub struct IngestRequest {
     pub snapshot_id: ::prost::alloc::string::String,
     /// read_board reads the board now, so a later question finds it parsed (agni issue 1061). The
     /// browser's prepare lane sends this from a worker that ends when it answers. The board is left in
-    /// the store, and the worker that runs the checks restores it from there.
+    /// the store, and the worker that runs the checks restores it from there. A server that serves the
+    /// board from its parts reads nothing more for it, since the viewer reads the parts and the first
+    /// check reads the board (agni issue 2297).
     #[prost(bool, tag="3")]
     pub read_board: bool,
 }
