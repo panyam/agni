@@ -3,6 +3,9 @@ package server
 import (
 	"bytes"
 	"compress/gzip"
+	"context"
+	"math/rand"
+	"runtime"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -11,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/andybalholm/brotli"
+	"github.com/panyam/goapplib/compress"
 	"github.com/panyam/goapplib/immutable"
 )
 
@@ -41,7 +45,7 @@ func get(t *testing.T, h http.Handler, method, path, auth string) *httptest.Resp
 // request's timing (agni issue 2044).
 func TestAnImmutableAnswerIsSentAgainFromTheCache(t *testing.T) {
 	var n int
-	h := newImmutableCache(1 << 20).Wrap(counting(&n))
+	h := newImmutableCache(1 << 20, nil).Wrap(counting(&n))
 	get(t, h, http.MethodGet, "/fixed?k=1", "")
 	w := get(t, h, http.MethodGet, "/fixed?k=1", "")
 	if n != 1 || w.Body.String() != "/fixed" || w.Header().Get("Cache-Control") == "" {
@@ -89,7 +93,7 @@ func getWith(t *testing.T, h http.Handler, path, accept string) *httptest.Respon
 func TestAnImmutableAnswerGoesOutAsBrotliOnceCompressed(t *testing.T) {
 	body := strings.Repeat("a pour with a clearance hole around every via ", 2000)
 	var runs, background atomic.Int32
-	c := newImmutableCache(1 << 24)
+	c := newImmutableCache(1 << 24, nil)
 	h := c.Wrap(layersLike(body, &runs, &background))
 	const browser = "gzip, deflate, br, zstd"
 
@@ -132,7 +136,7 @@ func TestAnImmutableAnswerGoesOutAsBrotliOnceCompressed(t *testing.T) {
 // past its size the cache drops the oldest answer.
 func TestTheImmutableCacheKeepsOnlyWhatItMay(t *testing.T) {
 	var n int
-	h := newImmutableCache(1 << 20).Wrap(counting(&n))
+	h := newImmutableCache(1 << 20, nil).Wrap(counting(&n))
 	get(t, h, http.MethodGet, "/other", "")
 	get(t, h, http.MethodGet, "/other", "")
 	if n != 2 {
@@ -152,11 +156,32 @@ func TestTheImmutableCacheKeepsOnlyWhatItMay(t *testing.T) {
 		t.Errorf("alice, bob and alice again ran it %d times, want 2", n)
 	}
 	n = 0
-	small := newImmutableCache(int64(len("/fixed"))).Wrap(counting(&n))
+	small := newImmutableCache(int64(len("/fixed")), nil).Wrap(counting(&n))
 	get(t, small, http.MethodGet, "/fixed?k=a", "")
 	get(t, small, http.MethodGet, "/fixed?k=b", "")
 	get(t, small, http.MethodGet, "/fixed?k=a", "")
 	if n != 3 {
 		t.Errorf("a cache holding one answer ran it %d times for a, b, a, want 3", n)
+	}
+}
+
+// The answer cache's brotli copies go over a 256 KiB window, since an encoder at brotli's own
+// 4 MiB window sets up about 150 MiB for a 4 MiB board layer (agni issue 2258).
+func TestAnAnswersCopyEncoderStaysSmallOnALargeAnswer(t *testing.T) {
+	r := rand.New(rand.NewSource(1))
+	in := make([]byte, 4<<20)
+	for i := range in {
+		in[i] = byte(r.Intn(16))
+	}
+	stage := compress.NewStage(compress.StageOptions{Encoders: []compress.Encoder{AnswerEncoder()}})
+	var before, after runtime.MemStats
+	runtime.GC()
+	runtime.ReadMemStats(&before)
+	if _, err := stage.Compress(context.Background(), "br", in); err != nil {
+		t.Fatal(err)
+	}
+	runtime.ReadMemStats(&after)
+	if got := float64(after.TotalAlloc-before.TotalAlloc) / (1 << 20); got > 40 {
+		t.Errorf("one 4 MiB answer's copy allocated %.1f MiB, want at most 40", got)
 	}
 }

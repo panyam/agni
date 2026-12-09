@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/panyam/goapplib/compress"
 	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/num"
 	"path"
@@ -214,7 +215,7 @@ type DesignViewService struct {
 	fromParts bool
 	// copies writes the parts' brotli copies (see WithCompressStage). Nil makes a stage of one
 	// worker on first use.
-	copies     *CompressStage
+	copies     *compress.Stage
 	copiesOnce sync.Once
 }
 
