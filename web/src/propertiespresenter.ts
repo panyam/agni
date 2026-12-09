@@ -123,6 +123,8 @@ export class PropertiesPresenter {
   // the inventory when they arrive. served names the design whose engine answers were asked for.
   private design: Design | null = null;
   private servedKey = "";
+  // servedWanted says a search asked for the engine's answers before the design's lists arrived.
+  private servedWanted = false;
   private focus: Focus = { level: "design" };
   private questions: EntityQueryItem[] = [];
   // located is where the selected entity is drawn, for the selection it was asked for, so an answer
@@ -167,6 +169,7 @@ export class PropertiesPresenter {
       this.inventory = null;
       this.design = null;
       this.servedKey = "";
+      this.servedWanted = false;
       this.src.onInventory?.(null);
       this.designName = "";
       this.datasheet = null;
@@ -404,13 +407,20 @@ export class PropertiesPresenter {
     }
     this.src.onInventory?.(this.inventory);
     this.push();
-    // A selection made before the design's lists arrived asks for the engine's answers now.
-    if (this.focus.level === "entity") void this.loadServed();
+    // A selection or a search made before the design's lists arrived asks for the engine's answers now.
+    if (this.focus.level === "entity" || this.servedWanted) void this.loadServed();
+  }
+
+  // askServed asks the engine for its answers about the open design, for a reader about to read them
+  // outside this panel, as the find box's pin names are.
+  askServed(): void {
+    this.servedWanted = true;
+    void this.loadServed();
   }
 
   // loadServed asks the engine for its answers about the open design, pin names and test points (agni
-  // issue 1045), once per open and only once a selection shows them. Each question builds the
-  // engine's model on the server, about 16 MB on a large board, so an open that only looks at the
+  // issue 1045), once per open and only once a selection or a search reads them. Each question builds
+  // the engine's model on the server, about 16 MB on a large board, so an open that only looks at the
   // drawing asks neither (agni issue 2319).
   private async loadServed(): Promise<void> {
     const key = this.inventoryKey;

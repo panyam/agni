@@ -26,6 +26,16 @@ function setup() {
 }
 
 describe("FindBox (agni issue 2035)", () => {
+  // agni issue 2319: the page fetches the engine's pin names for a search only once someone searches.
+  it("tells the page when the field takes the focus", () => {
+    const opened = vi.fn();
+    const box = new FindBox({ choose: vi.fn(), chooseAll: vi.fn(async (): Promise<LitCount | null> => null), opened });
+    document.body.replaceChildren(box.element);
+    expect(opened).not.toHaveBeenCalled();
+    box.focus();
+    expect(opened).toHaveBeenCalledTimes(1);
+  });
+
   it("lists the matches as the reader types, and Enter goes to the first", () => {
     const h = setup();
     h.box.focus();

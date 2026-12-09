@@ -18,6 +18,9 @@ export interface FindBoxHost {
   // matches are drawn, for the count line, or null when it cannot say.
   choose(entry: FindEntry): void;
   chooseAll(entries: FindEntry[]): Promise<LitCount | null>;
+  // opened hears the field take the focus, so the page can fetch what a search reads only once
+  // someone searches, such as the engine's pin names (agni issue 2319).
+  opened?(): void;
 }
 
 export class FindBox {
@@ -62,7 +65,10 @@ export class FindBox {
     this.setOpen(false);
     this.input.addEventListener("input", () => this.update());
     this.input.addEventListener("keydown", (e) => this.key(e));
-    this.input.addEventListener("focus", () => this.render());
+    this.input.addEventListener("focus", () => {
+      this.host.opened?.();
+      this.render();
+    });
     // The list closes once the field loses focus. A press on a row keeps the focus, so its click lands.
     this.input.addEventListener("blur", () => {
       this.list.hidden = true;
