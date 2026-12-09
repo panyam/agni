@@ -270,16 +270,20 @@ VALUES
     no "a dropped board was not prepared before anyone opened it (agni issue 2268); see $out/serve.log"
 
   step "5. restart the pod, open both boards, and the diagnostics show no parse"
-  kube rollout restart deploy/agni >/dev/null
-  kube rollout status deploy/agni --timeout 3m >>"$out/helm.log" 2>&1 || { no "the restarted pod didn't come up"; return 1; }
-  for _ in $(seq 1 150); do curl -s -f -o /dev/null --cacert "$out/ca.pem" "$url/readyz" && break; sleep 0.2; done
-  local since
-  since=$(python3 -c 'import time; print(time.time())')
-  $check open --base "$url" --token "$token" --ca "$out/ca.pem" "${designs[@]}" || no "a board didn't open from its parts after the restart"
-  # A design line comes with the next interval, 2s on.
-  sleep 5
-  kube logs deploy/agni --tail=-1 >"$out/restarted.log" 2>&1 || true
-  $check no-parse --since "$since" "$out/restarted.log" || no "the restarted pod parsed a board it should have opened from parts"
+  # RESTARTS repeats the restart and the opens, to catch a restore that fails only sometimes (agni
+  # issue 2309). Each round's log is kept as restarted-<n>.log.
+  local round since
+  for round in $(seq 1 "${RESTARTS:-1}"); do
+    kube rollout restart deploy/agni >/dev/null
+    kube rollout status deploy/agni --timeout 3m >>"$out/helm.log" 2>&1 || { no "the restarted pod didn't come up"; return 1; }
+    for _ in $(seq 1 150); do curl -s -f -o /dev/null --cacert "$out/ca.pem" "$url/readyz" && break; sleep 0.2; done
+    since=$(python3 -c 'import time; print(time.time())')
+    $check open --base "$url" --token "$token" --ca "$out/ca.pem" "${designs[@]}" || no "a board didn't open from its parts after restart $round"
+    # A design line comes with the next interval, 2s on.
+    sleep 5
+    kube logs deploy/agni --tail=-1 >"$out/restarted-$round.log" 2>&1 || true
+    $check no-parse --since "$since" "$out/restarted-$round.log" || no "restart $round: the pod parsed a board it should have opened from parts"
+  done
 
   step "6. a person outside the group is refused"
   $check signin --base "$url" --ca "$out/ca.pem" --ctl "$entra_ctl" --sub u-eve --refused || no "eve, outside $group, was not refused"
