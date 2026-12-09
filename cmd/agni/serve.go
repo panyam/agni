@@ -1202,7 +1202,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	}
 	if o.mcp != "" {
 		// The tools name designs by path, so they list the designs the mounted folders declare too.
-		mcpOpts := mcpserver.Options{Version: version.Version(), Budget: budget.Enforce, Folders: projects.NewMountedDesignsFunc(trees), SignedIn: o.auth != "" && o.mcp == mcpHTTP}
+		mcpOpts := mcpserver.Options{Version: version.Version(), Budget: budget.Enforce, Folders: projects.NewMountedDesignsFunc(trees), Guard: guard, SignedIn: o.auth != "" && o.mcp == mcpHTTP}
 		switch {
 		case o.mcp == mcpStdio && o.mcpLinks != "":
 			mcpOpts.URLBase = o.mcpLinks

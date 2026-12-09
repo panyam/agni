@@ -17,12 +17,14 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/panyam/mcpkit/client"
 	"github.com/panyam/mcpkit/core"
 	"github.com/panyam/oneauth/oauth2/oidc/oidctest"
 
 	"github.com/panyam/agni/internal/authgate"
+	"github.com/panyam/agni/internal/mcpauth"
 )
 
 // TestExerciseMCPOAuth is mission #2276's exercise, `make -C exercises mcp-oauth` (agni issues 2270
@@ -44,7 +46,7 @@ func TestExerciseMCPOAuth(t *testing.T) {
 	o.listener, o.store, o.mcp, o.publicURL = ln, testStore(t, g.store), mcpHTTP, base
 	o.oidcSignIn = &oidcSignIn{issuer: iss.URL, clientID: oidcClientID, clientSecret: oidcSecret, allow: []string{"domain:example.com"}}
 	server := serveViewer(t, o)
-	x := &mcpOAuthRun{t: t, server: strings.TrimSuffix(server, "/"), iss: iss, store: testStoreURL(t, g.store)}
+	x := &mcpOAuthRun{t: t, server: strings.TrimSuffix(server, "/"), iss: iss, store: testStoreURL(t, g.store), open: strings.TrimSuffix(g.open, "/")}
 
 	rows := []exerciseRow{x.refusal()}
 	signIn := x.signIn()
@@ -97,13 +99,17 @@ func openMCPStep(t *testing.T, g *grantStore) exerciseRow {
 	if _, err := toolText(c, "design", map[string]any{"design": path("bb")}); err != nil {
 		return exerciseRow{step, "fail", fmt.Sprintf("design bb, granted to %s: %v", openMCPCaller, err)}
 	}
-	if _, err := toolText(c, "design", map[string]any{"design": path("oo")}); err == nil {
-		return exerciseRow{step, "fail", "design oo, which no grant opens to " + openMCPCaller + ", answered"}
+	oo, err := storedPath(strings.TrimSuffix(g.open, "/"), "oo")
+	if err != nil {
+		return exerciseRow{step, "fail", err.Error()}
 	}
-	if !strings.Contains(listed, "bb") {
-		return exerciseRow{step, "fail", "designs lists " + listed}
+	if _, err := toolText(c, "design", map[string]any{"design": oo}); err == nil || !strings.Contains(err.Error(), "permission denied") {
+		return exerciseRow{step, "fail", fmt.Sprintf("design %s, which no grant opens to %s, answered %v; want permission denied", oo, openMCPCaller, err)}
 	}
-	return exerciseRow{step, "ok", "with --mcp-auth none on localhost, a client with no token reads bb, granted to " + openMCPCaller + ", and is refused oo"}
+	if path("bb") == "" || path("oo") != "" {
+		return exerciseRow{step, "fail", "designs lists " + listed + "; want bb and not oo"}
+	}
+	return exerciseRow{step, "ok", "with --mcp-auth none on localhost, a client with no token lists and reads bb, granted to " + openMCPCaller + ", and neither lists nor reads oo"}
 }
 
 type exerciseRow struct{ step, status, detail string }
@@ -121,6 +127,7 @@ func exerciseTable(rows []exerciseRow) string {
 type mcpOAuthRun struct {
 	t       *testing.T
 	store   string
+	open    string
 	server  string
 	iss     *oidctest.Server
 	client  string
@@ -240,12 +247,32 @@ func (x *mcpOAuthRun) signIn() exerciseRow {
 		return fail("redeeming the code: %v", err)
 	}
 	x.access, x.refresh = tok.Access, tok.Refresh
-	return exerciseRow{step, "ok", fmt.Sprintf("registered as %s, ada signed in through the issuer and approved it, and the code bought an access token and a refresh token", x.client)}
+	until, err := x.signedInUntil(jwtSubject(tok.Access))
+	if err != nil {
+		return fail("%v", err)
+	}
+	if left := time.Until(until); left < mcpauth.RefreshExpiry-time.Hour || left > mcpauth.RefreshExpiry {
+		return fail("agni token ls --person says the sign-in lasts until %s, %s from now; want %s", until.Format(time.RFC3339), left.Round(time.Hour), mcpauth.RefreshExpiry)
+	}
+	return exerciseRow{step, "ok", fmt.Sprintf("registered as %s, ada signed in through the issuer and approved it, and the code bought an access token and a refresh token good until %s", x.client, until.Format(time.DateOnly))}
+}
+
+// signedInUntil is when the newest MCP sign-in of sub ends, as agni token ls --person prints it.
+func (x *mcpOAuthRun) signedInUntil(sub string) (time.Time, error) {
+	out, err := runCobra(x.t, tokenCmd(), "ls", "--person", sub, "--store", x.store)
+	if err != nil {
+		return time.Time{}, fmt.Errorf("agni token ls --person %s: %v", sub, err)
+	}
+	m := regexp.MustCompile(`(?m)^mcp\t.*\tuntil (\S+)$`).FindAllStringSubmatch(out, -1)
+	if m == nil {
+		return time.Time{}, fmt.Errorf("agni token ls --person %s lists no MCP sign-in: %q", sub, out)
+	}
+	return time.Parse(time.RFC3339, m[len(m)-1][1])
 }
 
 // toolsAnswer is step 3. The client calls the tools with ada's token. A design her group hw is
-// granted answers, and the other private repo's design is refused, as it is to her in the viewer.
-// designs lists both, since listing shows every design's name to every caller.
+// granted lists and answers. The other private repo's design isn't listed, and asked for by its path
+// it is refused, as it is to her in the viewer.
 func (x *mcpOAuthRun) toolsAnswer() exerciseRow {
 	const step = "3. tools answer"
 	fail := func(format string, a ...any) exerciseRow { return exerciseRow{step, "fail", fmt.Sprintf(format, a...)} }
@@ -264,23 +291,28 @@ func (x *mcpOAuthRun) toolsAnswer() exerciseRow {
 		}
 		return m[1]
 	}
-	bb, oo := path("bb"), path("oo")
-	if bb == "" || oo == "" {
-		return fail("designs lists %q; want bb and oo", listed)
+	bb := path("bb")
+	if bb == "" || path("oo") != "" {
+		return fail("designs lists %q; want bb and not oo", listed)
 	}
 	if _, err := toolText(c, "design", map[string]any{"design": bb}); err != nil {
 		return fail("design %s, which hw is granted: %v", bb, err)
 	}
-	if out, err := toolText(c, "design", map[string]any{"design": oo}); err == nil {
-		return fail("design %s, which no grant opens to ada, answered %q", oo, out)
+	oo, err := storedPath(x.open, "oo")
+	if err != nil {
+		return fail("%v", err)
 	}
-	return exerciseRow{step, "ok", "design answers on bb, which ada's group hw is granted through her sign-in, and refuses oo"}
+	if out, err := toolText(c, "design", map[string]any{"design": oo}); err == nil || !strings.Contains(err.Error(), "permission denied") {
+		return fail("design %s, which no grant opens to ada, answered %q, %v; want permission denied", oo, out, err)
+	}
+	return exerciseRow{step, "ok", "designs lists bb and not oo; design answers on bb, which ada's group hw is granted through her sign-in, and refuses oo by its path"}
 }
 
 // refreshAndRevoke is step 4. The refresh token buys a new access token. Replaying the used refresh
 // token is refused, and as theft it ends the whole chain, the new access token too. Then ada signs in
-// again, and an operator revokes her with agni token revoke --person: /mcp refuses her new access
-// token at once, and her refresh token buys nothing.
+// again, and the client revokes its own tokens with client_id alone, and neither works. She signs
+// in a third time, and an operator revokes her with agni token revoke --person: /mcp refuses her
+// new access token at once, and her refresh token buys nothing.
 func (x *mcpOAuthRun) refreshAndRevoke() exerciseRow {
 	const step = "4. refresh and revoke"
 	fail := func(format string, a ...any) exerciseRow { return exerciseRow{step, "fail", fmt.Sprintf(format, a...)} }
@@ -304,6 +336,24 @@ func (x *mcpOAuthRun) refreshAndRevoke() exerciseRow {
 	if err := x.works(x.access); err != nil {
 		return fail("the new session's access token: %v", err)
 	}
+	for _, tok := range []string{x.refresh, x.access} {
+		if err := x.revoke(tok); err != nil {
+			return fail("the client revoking its own token with client_id alone: %v", err)
+		}
+	}
+	if _, err := x.token(url.Values{"grant_type": {"refresh_token"}, "refresh_token": {x.refresh}, "client_id": {x.client}}); err == nil {
+		return fail("the refresh token bought a token after the client revoked it")
+	}
+	if status := x.status(x.access); status != http.StatusUnauthorized {
+		return fail("/mcp with the access token the client revoked answered %d, want 401", status)
+	}
+
+	if again := x.signIn(); again.status != "ok" {
+		return fail("signing ada in a third time: %s", again.detail)
+	}
+	if err := x.works(x.access); err != nil {
+		return fail("the third session's access token: %v", err)
+	}
 	sub := jwtSubject(x.access)
 	if sub == "" {
 		return fail("the access token names no subject")
@@ -318,7 +368,40 @@ func (x *mcpOAuthRun) refreshAndRevoke() exerciseRow {
 	if _, err := x.token(url.Values{"grant_type": {"refresh_token"}, "refresh_token": {x.refresh}, "client_id": {x.client}}); err == nil {
 		return fail("%s's refresh token bought a token after the revoke", sub)
 	}
-	return exerciseRow{step, "ok", fmt.Sprintf("a refresh bought a working token, and replaying the used one ended the chain; after a second sign-in, %s, and /mcp refused the access token and the refresh token bought nothing", strings.TrimSpace(out))}
+	return exerciseRow{step, "ok", fmt.Sprintf("a refresh bought a working token, and replaying the used one ended the chain; after a second sign-in the client revoked its own tokens and neither worked; after a third, %s, and /mcp refused the access token and the refresh token bought nothing", strings.TrimSpace(out))}
+}
+
+// revoke is the client signing itself out at /oauth/revoke. A public client has no secret, so it
+// names itself with client_id alone (RFC 7009 section 2.1).
+func (x *mcpOAuthRun) revoke(token string) error {
+	r, err := http.PostForm(x.server+"/oauth/revoke", url.Values{"token": {token}, "client_id": {x.client}})
+	if err != nil {
+		return err
+	}
+	defer r.Body.Close()
+	if r.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(r.Body)
+		return fmt.Errorf("%s %s", r.Status, body)
+	}
+	return nil
+}
+
+// storedPath is the path the tools name a stored design by, such as uploads/oo/<rev>. It asks the
+// grant store's setup server, which runs without --auth and so answers for every design, so a step
+// can ask for a design the list leaves out.
+func storedPath(open, design string) (string, error) {
+	r, err := http.Post(open+"/agni.v1.webapi.DesignService/GetDesign", "application/json", strings.NewReader(`{"name":"designs/`+design+`"}`))
+	if err != nil {
+		return "", err
+	}
+	defer r.Body.Close()
+	var d struct {
+		URI string `json:"uri"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&d); err != nil || !strings.HasPrefix(d.URI, "mount://") {
+		return "", fmt.Errorf("GetDesign %s on the setup server answered %s, uri %q, %v", design, r.Status, d.URI, err)
+	}
+	return strings.TrimPrefix(d.URI, "mount://"), nil
 }
 
 // jwtSubject reads the sub claim from a JWT's payload, unverified, to name the person to revoke.
