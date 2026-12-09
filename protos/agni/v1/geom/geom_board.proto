@@ -416,3 +416,72 @@ message Zone {
   string layer = 2;
   Polyline outline = 3;
 }
+
+// The analysis parts below are the board as a server's rules read it, one piece at a time (agni
+// issue 2302, docsite architecture/reading-parts.md). The board producer writes them beside the
+// viewer's parts, and a check reads only the pieces its rules ask for. Every name is the board's
+// own, before the schematic renames a net.
+
+// AnalysisSegment is one straight piece of a track as the rules measure it. An arc is cut into
+// chords, and each chord carries an equal share of the arc's length in run.
+message AnalysisSegment {
+  Point a = 1;
+  Point b = 2;
+  int64 width = 3;
+  // run is the length of copper this piece stands for, in board units.
+  double run = 4;
+  // seq is the piece's place among its net's pieces in the board's order, across every layer, so a
+  // net read back from several layers comes back in the order the board had it.
+  uint32 seq = 5;
+}
+
+// AnalysisShape is one filled copper polygon of a net, with its place among the net's shapes in the
+// board's order, across every layer.
+message AnalysisShape {
+  CopperShape shape = 1;
+  uint32 seq = 2;
+}
+
+// LayerNetCopper is one net's copper on one layer.
+message LayerNetCopper {
+  string net = 1;
+  repeated AnalysisSegment segments = 2;
+  repeated AnalysisShape shapes = 3;
+}
+
+// BoardLayerCopper is one copper layer's tracks and pours, grouped by net in the board's order.
+message BoardLayerCopper {
+  string layer = 1;
+  repeated LayerNetCopper nets = 2;
+}
+
+// NetVias is one net's vias, in the board's order.
+message NetVias {
+  string net = 1;
+  repeated Via vias = 2;
+}
+
+// BoardDrills is every via on the board, grouped by net. A via joins several layers, so it is kept
+// once here and not on each layer.
+message BoardDrills {
+  repeated NetVias nets = 1;
+}
+
+// BoardNetEntry names one net with copper and the layers its tracks and pours sit on, in the order
+// the board first reaches them.
+message BoardNetEntry {
+  string net = 1;
+  repeated string layers = 2;
+}
+
+// BoardNetIndex lists the board's nets with copper in the board's order, and the zones the designer
+// drew.
+message BoardNetIndex {
+  repeated BoardNetEntry nets = 1;
+  repeated Zone zones = 2;
+}
+
+// BoardPlacements is every placed part as the board file places it.
+message BoardPlacements {
+  repeated ComponentPlacement placements = 1;
+}
