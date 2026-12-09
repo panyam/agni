@@ -307,7 +307,7 @@ func TestLocateSubjectsNamesTheBoardSideAndLayers(t *testing.T) {
 // A part whose board names neither outer layer and does not mirror it has no side, so a board view
 // keeps the side it shows.
 func TestBoardIndexLeavesAnUnstatedSideEmpty(t *testing.T) {
-	ix := newBoardIndex(&geom.BoardGeometry{Placements: []*geom.ComponentPlacement{{RefDes: "J1", Layer: "TOP_SIDE", At: &geom.Point{}}}})
+	ix := newBoardIndexOf(&geom.BoardGeometry{Placements: []*geom.ComponentPlacement{{RefDes: "J1", Layer: "TOP_SIDE", At: &geom.Point{}}}})
 	if got := ix.sideOf(part("J1")); got != "" {
 		t.Errorf("J1's side = %q, want none", got)
 	}
@@ -332,7 +332,7 @@ func silkFixture() (*ir.Design, *geom.SchematicGeometry, *geom.BoardGeometry) {
 // side a part sits on, in the board's row order.
 func TestBoardIndexFollowsASelection(t *testing.T) {
 	_, _, b := silkFixture()
-	ix := newBoardIndex(b)
+	ix := newBoardIndexOf(b)
 	cases := []struct {
 		name     string
 		subjects []*checkspb.Subject

@@ -40,7 +40,8 @@ type irModel struct {
 	board      *geom.BoardGeometry         // staged by WithBoard, built into boardNets by attachBoard
 	boardNets  []BoardNet                  // board tier, populated only when WithBoard attached one
 	boardZones []BoardZone                 // board tier: the zones drawn, agni 1410
-	boardView  *eagerBoard                 // board tier's handles over the parsed board, agni 2302
+	boardView  Board                       // board tier's handles, over the parsed board or its parts, agni 2302
+	unitsPerMm float64                     // a board read from parts gives its units from its catalog, agni 2302
 	hasBoard   bool                        // a non-nil board geometry was attached (tier present, may be empty)
 	connected  map[string]bool             // ref_des present on >= 1 net
 	netByName  map[string]*ir.Net          // exact net name -> net (rail/attribute lookups)
@@ -590,7 +591,7 @@ func (m *irModel) BoardRules() BoardRules {
 
 func (m *irModel) BoardUnitsPerMm() float64 {
 	if m.board == nil {
-		return 0
+		return m.unitsPerMm
 	}
 	return render.BoardUnitsPerMm(m.board)
 }

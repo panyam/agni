@@ -259,4 +259,88 @@ public interface BoardPartCatalogOrBuilder extends
    * @return The unitsPerMm.
    */
   double getUnitsPerMm();
+
+  /**
+   * <pre>
+   * net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+   * as a check reads them (agni issue 2302).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef net_index = 10 [json_name = "netIndex"];</code>
+   * @return Whether the netIndex field is set.
+   */
+  boolean hasNetIndex();
+  /**
+   * <pre>
+   * net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+   * as a check reads them (agni issue 2302).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef net_index = 10 [json_name = "netIndex"];</code>
+   * @return The netIndex.
+   */
+  io.github.panyam.agni.v1.webapi.PartRef getNetIndex();
+  /**
+   * <pre>
+   * net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+   * as a check reads them (agni issue 2302).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef net_index = 10 [json_name = "netIndex"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.PartRefOrBuilder getNetIndexOrBuilder();
+
+  /**
+   * <pre>
+   * drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef drills = 11 [json_name = "drills"];</code>
+   * @return Whether the drills field is set.
+   */
+  boolean hasDrills();
+  /**
+   * <pre>
+   * drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef drills = 11 [json_name = "drills"];</code>
+   * @return The drills.
+   */
+  io.github.panyam.agni.v1.webapi.PartRef getDrills();
+  /**
+   * <pre>
+   * drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef drills = 11 [json_name = "drills"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.PartRefOrBuilder getDrillsOrBuilder();
+
+  /**
+   * <pre>
+   * placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef placements = 12 [json_name = "placements"];</code>
+   * @return Whether the placements field is set.
+   */
+  boolean hasPlacements();
+  /**
+   * <pre>
+   * placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef placements = 12 [json_name = "placements"];</code>
+   * @return The placements.
+   */
+  io.github.panyam.agni.v1.webapi.PartRef getPlacements();
+  /**
+   * <pre>
+   * placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef placements = 12 [json_name = "placements"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.PartRefOrBuilder getPlacementsOrBuilder();
 }

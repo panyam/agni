@@ -757,21 +757,23 @@ class PartRef(_message.Message):
     def __init__(self, hash: _Optional[str] = ..., size: _Optional[int] = ..., type: _Optional[str] = ..., encodings: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class BoardLayerParts(_message.Message):
-    __slots__ = ("layer", "geometry", "keys", "features", "stats")
+    __slots__ = ("layer", "geometry", "keys", "features", "stats", "copper")
     LAYER_FIELD_NUMBER: _ClassVar[int]
     GEOMETRY_FIELD_NUMBER: _ClassVar[int]
     KEYS_FIELD_NUMBER: _ClassVar[int]
     FEATURES_FIELD_NUMBER: _ClassVar[int]
     STATS_FIELD_NUMBER: _ClassVar[int]
+    COPPER_FIELD_NUMBER: _ClassVar[int]
     layer: str
     geometry: PartRef
     keys: PartRef
     features: PartRef
     stats: _geom_packed_pb2.PayloadStats
-    def __init__(self, layer: _Optional[str] = ..., geometry: _Optional[_Union[PartRef, _Mapping]] = ..., keys: _Optional[_Union[PartRef, _Mapping]] = ..., features: _Optional[_Union[PartRef, _Mapping]] = ..., stats: _Optional[_Union[_geom_packed_pb2.PayloadStats, _Mapping]] = ...) -> None: ...
+    copper: PartRef
+    def __init__(self, layer: _Optional[str] = ..., geometry: _Optional[_Union[PartRef, _Mapping]] = ..., keys: _Optional[_Union[PartRef, _Mapping]] = ..., features: _Optional[_Union[PartRef, _Mapping]] = ..., stats: _Optional[_Union[_geom_packed_pb2.PayloadStats, _Mapping]] = ..., copper: _Optional[_Union[PartRef, _Mapping]] = ...) -> None: ...
 
 class BoardPartCatalog(_message.Message):
-    __slots__ = ("geometry_key", "keys_key", "board_layers", "layers", "stack", "stack_keys", "outline", "footprints", "units_per_mm")
+    __slots__ = ("geometry_key", "keys_key", "board_layers", "layers", "stack", "stack_keys", "outline", "footprints", "units_per_mm", "net_index", "drills", "placements")
     GEOMETRY_KEY_FIELD_NUMBER: _ClassVar[int]
     KEYS_KEY_FIELD_NUMBER: _ClassVar[int]
     BOARD_LAYERS_FIELD_NUMBER: _ClassVar[int]
@@ -781,6 +783,9 @@ class BoardPartCatalog(_message.Message):
     OUTLINE_FIELD_NUMBER: _ClassVar[int]
     FOOTPRINTS_FIELD_NUMBER: _ClassVar[int]
     UNITS_PER_MM_FIELD_NUMBER: _ClassVar[int]
+    NET_INDEX_FIELD_NUMBER: _ClassVar[int]
+    DRILLS_FIELD_NUMBER: _ClassVar[int]
+    PLACEMENTS_FIELD_NUMBER: _ClassVar[int]
     geometry_key: str
     keys_key: str
     board_layers: _containers.RepeatedCompositeFieldContainer[_geom_packed_pb2.BoardLayerRow]
@@ -790,7 +795,10 @@ class BoardPartCatalog(_message.Message):
     outline: PartRef
     footprints: PartRef
     units_per_mm: float
-    def __init__(self, geometry_key: _Optional[str] = ..., keys_key: _Optional[str] = ..., board_layers: _Optional[_Iterable[_Union[_geom_packed_pb2.BoardLayerRow, _Mapping]]] = ..., layers: _Optional[_Iterable[_Union[BoardLayerParts, _Mapping]]] = ..., stack: _Optional[_Union[PartRef, _Mapping]] = ..., stack_keys: _Optional[_Union[PartRef, _Mapping]] = ..., outline: _Optional[_Union[PartRef, _Mapping]] = ..., footprints: _Optional[_Union[PartRef, _Mapping]] = ..., units_per_mm: _Optional[float] = ...) -> None: ...
+    net_index: PartRef
+    drills: PartRef
+    placements: PartRef
+    def __init__(self, geometry_key: _Optional[str] = ..., keys_key: _Optional[str] = ..., board_layers: _Optional[_Iterable[_Union[_geom_packed_pb2.BoardLayerRow, _Mapping]]] = ..., layers: _Optional[_Iterable[_Union[BoardLayerParts, _Mapping]]] = ..., stack: _Optional[_Union[PartRef, _Mapping]] = ..., stack_keys: _Optional[_Union[PartRef, _Mapping]] = ..., outline: _Optional[_Union[PartRef, _Mapping]] = ..., footprints: _Optional[_Union[PartRef, _Mapping]] = ..., units_per_mm: _Optional[float] = ..., net_index: _Optional[_Union[PartRef, _Mapping]] = ..., drills: _Optional[_Union[PartRef, _Mapping]] = ..., placements: _Optional[_Union[PartRef, _Mapping]] = ...) -> None: ...
 
 class BoardFeatureSet(_message.Message):
     __slots__ = ("layer", "features")

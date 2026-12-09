@@ -1021,6 +1021,9 @@ message BoardLayerParts {
   PartRef features = 4;
   // stats counts the geometry's primitives and labels, as GetBoardCatalog's layer_stats does.
   agni.v1.geom.PayloadStats stats = 5;
+  // copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+  // them (agni issue 2302). It is unset on a layer with no copper.
+  PartRef copper = 6;
 }
 
 // BoardPartCatalog lists a board's parts. It is small, a few KB on a large board, and holds the
@@ -1047,6 +1050,13 @@ message BoardPartCatalog {
   PartRef footprints = 8;
   // units_per_mm turns the board units the parts use into millimetres.
   double units_per_mm = 9;
+  // net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+  // as a check reads them (agni issue 2302).
+  PartRef net_index = 10;
+  // drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+  PartRef drills = 11;
+  // placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+  PartRef placements = 12;
 }
 
 // BoardFeatureSet is one layer's copper features, for the measuring tool (agni issue 2027).

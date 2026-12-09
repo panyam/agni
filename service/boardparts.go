@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/render"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -109,6 +110,23 @@ func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap, emit fu
 	if cat.Footprints, err = add(&webapi.BoardFootprints{Parts: featureParts(b, features)}); err != nil {
 		return nil, err
 	}
+	// The analysis parts are the board as a check reads it (agni issue 2302), so a check on a server
+	// with parts reads these and never restores the parsed board.
+	pieces := check.SplitBoard(b)
+	for _, l := range pieces.Layers {
+		if layer(l.GetLayer()).Copper, err = add(l); err != nil {
+			return nil, err
+		}
+	}
+	if cat.NetIndex, err = add(pieces.Index); err != nil {
+		return nil, err
+	}
+	if cat.Drills, err = add(pieces.Drills); err != nil {
+		return nil, err
+	}
+	if cat.Placements, err = add(pieces.Placements); err != nil {
+		return nil, err
+	}
 	return cat, nil
 }
 
@@ -209,13 +227,13 @@ func boardCatalogFromParts(cat *webapi.BoardPartCatalog) *webapi.GetBoardCatalog
 func catalogRefs(cat *webapi.BoardPartCatalog) []*webapi.PartRef {
 	var out []*webapi.PartRef
 	for _, lp := range cat.GetLayers() {
-		for _, r := range []*webapi.PartRef{lp.GetGeometry(), lp.GetKeys(), lp.GetFeatures()} {
+		for _, r := range []*webapi.PartRef{lp.GetGeometry(), lp.GetKeys(), lp.GetFeatures(), lp.GetCopper()} {
 			if r != nil {
 				out = append(out, r)
 			}
 		}
 	}
-	for _, r := range []*webapi.PartRef{cat.GetStack(), cat.GetStackKeys(), cat.GetOutline(), cat.GetFootprints()} {
+	for _, r := range []*webapi.PartRef{cat.GetStack(), cat.GetStackKeys(), cat.GetOutline(), cat.GetFootprints(), cat.GetNetIndex(), cat.GetDrills(), cat.GetPlacements()} {
 		if r != nil {
 			out = append(out, r)
 		}

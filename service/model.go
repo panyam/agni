@@ -155,18 +155,29 @@ func readOnlyBoard(ctx context.Context, loader boardReader, uri mounts.URI) (bg 
 // The netlist and the board are read at the same time, since neither read needs the other. On
 // Jetson's first read each takes about 175 ms on a server (agni issue 2040).
 func BuildModelTier(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI, specs param.ParamProvider, board BoardTier, opts ...ReadOption) (check.Model, error) {
-	m, _, err := buildModelTier(ctx, loader, uri, boardURI, specs, board, opts...)
+	m, _, err := buildModelTier(ctx, loader, uri, boardURI, specs, board, nil, opts...)
 	return m, err
 }
 
 // buildModelTier is BuildModelTier, and says whether the model reads the board its loader keeps
-// rather than a copy (readOnlyBoard).
-func buildModelTier(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI, specs param.ParamProvider, board BoardTier, opts ...ReadOption) (check.Model, bool, error) {
+// rather than a copy (readOnlyBoard). When parts answers ok, the model reads the board's parts and
+// the board is never read (agni issue 2302).
+func buildModelTier(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI, specs param.ParamProvider, board BoardTier, parts modelBoardParts, opts ...ReadOption) (check.Model, bool, error) {
 	var bg *geom.BoardGeometry
 	var shared bool
 	var boardErr error
+	var fromParts check.BoardPartsSource
+	var unitsPerMm float64
+	partsOK := false
+	if board == ReadBoard && parts != nil {
+		src, units, ok, err := parts(ctx)
+		if err != nil {
+			return nil, false, err
+		}
+		fromParts, unitsPerMm, partsOK = src, units, ok
+	}
 	boardRead := make(chan struct{})
-	if board == ReadBoard {
+	if board == ReadBoard && !partsOK {
 		go func() {
 			defer close(boardRead)
 			endBoard := timing.Begin(ctx, "read.board")
@@ -189,7 +200,7 @@ func buildModelTier(ctx context.Context, loader ModelLoader, uri, boardURI mount
 	if boardErr != nil {
 		return nil, false, ClassifyLoadErr(boardErr)
 	}
-	if board == ReadBoard && !boardURI.IsZero() && bg == nil {
+	if board == ReadBoard && !partsOK && !boardURI.IsZero() && bg == nil {
 		return nil, false, fmt.Errorf("%w: board_uri %q carries no board geometry", ErrInvalidArgument, boardURI)
 	}
 	// A corpus reached over a network fetches the design's parts here, where a failure can be an
@@ -210,6 +221,9 @@ func buildModelTier(ctx context.Context, loader ModelLoader, uri, boardURI mount
 	// The read's lexicon also reaches the MODEL. Some name matches hold no net (spec name FFIs,
 	// pin-role derivation), and they use the same vocabulary the design was stamped with.
 	mopts := []check.ModelOption{check.WithBoard(bg), check.WithParamProvider(specs)}
+	if partsOK {
+		mopts = append(mopts, check.WithBoardParts(fromParts, unitsPerMm))
+	}
 	ro := ReadOpts(opts...)
 	if ro.Lexicon != nil {
 		mopts = append(mopts, check.WithLexicon(ro.Lexicon))

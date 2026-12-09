@@ -72,8 +72,11 @@ type ReviewEnv struct {
 type ReviewService struct {
 	// projects plays the same role as on CheckService; see ProjectResolver.
 	projects *ProjectResolver
-	loader   ReviewLoader
-	catalog  *check.Catalog
+	// boardParts gives a snapshot's board as parts, nil when the host reads the board itself (agni
+	// issue 2302). See WithBoardParts.
+	boardParts BoardPartsReader
+	loader     ReviewLoader
+	catalog    *check.Catalog
 	// byName is every profile (built-in + overlay) keyed by Name, for the interface-absence check that
 	// marks a profile item not-applicable when its interface is absent from the design.
 	byName map[string][]profiles.Profile
@@ -97,6 +100,13 @@ type ReviewService struct {
 func NewReviewService(loader ReviewLoader, store ReviewStore, catalog *check.Catalog, byName map[string][]profiles.Profile, specs param.ParamProvider, env ReviewEnv, baseConvention string, projects *ProjectResolver) *ReviewService {
 	projects = orEmptyResolver(projects)
 	return &ReviewService{loader: loader, store: store, catalog: catalog, byName: byName, specs: specs, env: env, baseConvention: baseConvention, projects: projects}
+}
+
+// WithBoardParts has the service's reviews read a board from its parts when r serves them (agni
+// issue 2302), rather than restoring the parsed board. nil reads the board.
+func (s *ReviewService) WithBoardParts(r BoardPartsReader) *ReviewService {
+	s.boardParts = r
+	return s
 }
 
 // requirementKnown reports whether req can name a requirement of profile. A profile name byName does
@@ -195,7 +205,7 @@ func (s *ReviewService) CreateReview(ctx context.Context, req *webapi.CreateRevi
 	if err != nil {
 		return nil, err
 	}
-	rep, cat, m, err := s.runOne(query.NarrowBudget(ctx, req.GetWorkBudget()), loader, netlistURI, boardURI, man, req.GetRatifiedFloor(), ov, external)
+	rep, cat, m, err := s.runOne(query.NarrowBudget(ctx, req.GetWorkBudget()), loader, netlistURI, boardURI, boardPartsFor(s.boardParts, snap), man, req.GetRatifiedFloor(), ov, external)
 	if err != nil {
 		return nil, err
 	}
@@ -209,7 +219,7 @@ func (s *ReviewService) CreateReview(ctx context.Context, req *webapi.CreateRevi
 		if bl, ok := loader.(interface {
 			Board(context.Context, mounts.URI) (*geom.BoardGeometry, error)
 		}); ok {
-			board = locateBoard(ctx, bl, snap, m)
+			board = locateBoard(ctx, bl, snap, m, s.boardParts)
 		}
 		annotateSheets(reviewFindings(areas), g, m, unreadable, board)
 	}
@@ -418,8 +428,8 @@ func (s *ReviewService) GetReviewManifest(ctx context.Context, req *webapi.GetRe
 //
 // It returns the per-request catalog, overlay spliced on, because the stored document records the
 // rules that ACTUALLY ran.
-func (s *ReviewService) runOne(ctx context.Context, loader ReviewLoader, designURI, boardURI mounts.URI, man review.Manifest, floor float64, ov Overlay, external []review.ExternalReport) (review.Report, *check.Catalog, check.Model, error) {
-	m, _, err := BuildModelCached(ctx, loader, designURI, boardURI, ov, s.specs)
+func (s *ReviewService) runOne(ctx context.Context, loader ReviewLoader, designURI, boardURI mounts.URI, parts modelBoardParts, man review.Manifest, floor float64, ov Overlay, external []review.ExternalReport) (review.Report, *check.Catalog, check.Model, error) {
+	m, _, err := buildModelCachedTier(ctx, loader, designURI, boardURI, ov, s.specs, ReadBoard, parts)
 	if err != nil {
 		return review.Report{}, nil, nil, err
 	}

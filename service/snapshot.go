@@ -691,7 +691,7 @@ func (s *SnapshotService) load(ctx context.Context, name string, def *webapi.Sna
 		}
 	} else if ml, ok := ld.(ModelLoader); !ok {
 		return nil, fmt.Errorf("%w: this host reads no boards, so read_board cannot be honoured", ErrInvalidArgument)
-	} else if b, err := buildModelEntry(rctx, ml, nu, bu, ov, s.specs, ReadBoard); err != nil {
+	} else if b, err := buildModelEntry(rctx, ml, nu, bu, ov, s.specs, ReadBoard, nil); err != nil {
 		return nil, err
 	} else if b.model.HasBoard() {
 		out.Tiers.BoardRead = true

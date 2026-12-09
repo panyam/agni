@@ -253,6 +253,47 @@ private static final long serialVersionUID = 0L;
     return stats_ == null ? io.github.panyam.agni.v1.geom.PayloadStats.getDefaultInstance() : stats_;
   }
 
+  public static final int COPPER_FIELD_NUMBER = 6;
+  private io.github.panyam.agni.v1.webapi.PartRef copper_;
+  /**
+   * <pre>
+   * copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+   * them (agni issue 2302). It is unset on a layer with no copper.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef copper = 6 [json_name = "copper"];</code>
+   * @return Whether the copper field is set.
+   */
+  @java.lang.Override
+  public boolean hasCopper() {
+    return ((bitField0_ & 0x00000010) != 0);
+  }
+  /**
+   * <pre>
+   * copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+   * them (agni issue 2302). It is unset on a layer with no copper.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef copper = 6 [json_name = "copper"];</code>
+   * @return The copper.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.PartRef getCopper() {
+    return copper_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : copper_;
+  }
+  /**
+   * <pre>
+   * copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+   * them (agni issue 2302). It is unset on a layer with no copper.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef copper = 6 [json_name = "copper"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.PartRefOrBuilder getCopperOrBuilder() {
+    return copper_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : copper_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -282,6 +323,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000008) != 0)) {
       output.writeMessage(5, getStats());
     }
+    if (((bitField0_ & 0x00000010) != 0)) {
+      output.writeMessage(6, getCopper());
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -304,6 +348,10 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000008) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(5, getStats());
+    }
+    if (((bitField0_ & 0x00000010) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(6, getCopper());
     }
     return size;
   }
@@ -351,6 +399,11 @@ private static final long serialVersionUID = 0L;
       if (!getStats()
           .equals(other.getStats())) return false;
     }
+    if (hasCopper() != other.hasCopper()) return false;
+    if (hasCopper()) {
+      if (!getCopper()
+          .equals(other.getCopper())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -379,6 +432,10 @@ private static final long serialVersionUID = 0L;
     if (hasStats()) {
       hash = (37 * hash) + STATS_FIELD_NUMBER;
       hash = (53 * hash) + getStats().hashCode();
+    }
+    if (hasCopper()) {
+      hash = (37 * hash) + COPPER_FIELD_NUMBER;
+      hash = (53 * hash) + getCopper().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -520,6 +577,7 @@ private static final long serialVersionUID = 0L;
         internalGetKeysFieldBuilder();
         internalGetFeaturesFieldBuilder();
         internalGetStatsFieldBuilder();
+        internalGetCopperFieldBuilder();
       }
     }
     @java.lang.Override
@@ -546,6 +604,11 @@ private static final long serialVersionUID = 0L;
       if (statsBuilder_ != null) {
         statsBuilder_.dispose();
         statsBuilder_ = null;
+      }
+      copper_ = null;
+      if (copperBuilder_ != null) {
+        copperBuilder_.dispose();
+        copperBuilder_ = null;
       }
       return this;
     }
@@ -608,6 +671,12 @@ private static final long serialVersionUID = 0L;
             : statsBuilder_.build();
         to_bitField0_ |= 0x00000008;
       }
+      if (((from_bitField0_ & 0x00000020) != 0)) {
+        result.copper_ = copperBuilder_ == null
+            ? copper_
+            : copperBuilder_.build();
+        to_bitField0_ |= 0x00000010;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -639,6 +708,9 @@ private static final long serialVersionUID = 0L;
       }
       if (other.hasStats()) {
         mergeStats(other.getStats());
+      }
+      if (other.hasCopper()) {
+        mergeCopper(other.getCopper());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -697,6 +769,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000010;
               break;
             } // case 42
+            case 50: {
+              input.readMessage(
+                  internalGetCopperFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000020;
+              break;
+            } // case 50
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1422,6 +1501,170 @@ private static final long serialVersionUID = 0L;
         stats_ = null;
       }
       return statsBuilder_;
+    }
+
+    private io.github.panyam.agni.v1.webapi.PartRef copper_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder> copperBuilder_;
+    /**
+     * <pre>
+     * copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+     * them (agni issue 2302). It is unset on a layer with no copper.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef copper = 6 [json_name = "copper"];</code>
+     * @return Whether the copper field is set.
+     */
+    public boolean hasCopper() {
+      return ((bitField0_ & 0x00000020) != 0);
+    }
+    /**
+     * <pre>
+     * copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+     * them (agni issue 2302). It is unset on a layer with no copper.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef copper = 6 [json_name = "copper"];</code>
+     * @return The copper.
+     */
+    public io.github.panyam.agni.v1.webapi.PartRef getCopper() {
+      if (copperBuilder_ == null) {
+        return copper_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : copper_;
+      } else {
+        return copperBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+     * them (agni issue 2302). It is unset on a layer with no copper.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef copper = 6 [json_name = "copper"];</code>
+     */
+    public Builder setCopper(io.github.panyam.agni.v1.webapi.PartRef value) {
+      if (copperBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        copper_ = value;
+      } else {
+        copperBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+     * them (agni issue 2302). It is unset on a layer with no copper.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef copper = 6 [json_name = "copper"];</code>
+     */
+    public Builder setCopper(
+        io.github.panyam.agni.v1.webapi.PartRef.Builder builderForValue) {
+      if (copperBuilder_ == null) {
+        copper_ = builderForValue.build();
+      } else {
+        copperBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+     * them (agni issue 2302). It is unset on a layer with no copper.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef copper = 6 [json_name = "copper"];</code>
+     */
+    public Builder mergeCopper(io.github.panyam.agni.v1.webapi.PartRef value) {
+      if (copperBuilder_ == null) {
+        if (((bitField0_ & 0x00000020) != 0) &&
+          copper_ != null &&
+          copper_ != io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance()) {
+          getCopperBuilder().mergeFrom(value);
+        } else {
+          copper_ = value;
+        }
+      } else {
+        copperBuilder_.mergeFrom(value);
+      }
+      if (copper_ != null) {
+        bitField0_ |= 0x00000020;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+     * them (agni issue 2302). It is unset on a layer with no copper.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef copper = 6 [json_name = "copper"];</code>
+     */
+    public Builder clearCopper() {
+      bitField0_ = (bitField0_ & ~0x00000020);
+      copper_ = null;
+      if (copperBuilder_ != null) {
+        copperBuilder_.dispose();
+        copperBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+     * them (agni issue 2302). It is unset on a layer with no copper.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef copper = 6 [json_name = "copper"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartRef.Builder getCopperBuilder() {
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return internalGetCopperFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+     * them (agni issue 2302). It is unset on a layer with no copper.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef copper = 6 [json_name = "copper"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartRefOrBuilder getCopperOrBuilder() {
+      if (copperBuilder_ != null) {
+        return copperBuilder_.getMessageOrBuilder();
+      } else {
+        return copper_ == null ?
+            io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : copper_;
+      }
+    }
+    /**
+     * <pre>
+     * copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+     * them (agni issue 2302). It is unset on a layer with no copper.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef copper = 6 [json_name = "copper"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder> 
+        internalGetCopperFieldBuilder() {
+      if (copperBuilder_ == null) {
+        copperBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder>(
+                getCopper(),
+                getParentForChildren(),
+                isClean());
+        copper_ = null;
+      }
+      return copperBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.BoardLayerParts)

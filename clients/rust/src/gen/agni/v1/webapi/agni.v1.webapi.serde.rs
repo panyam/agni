@@ -2780,6 +2780,9 @@ impl serde::Serialize for BoardLayerParts {
         if self.stats.is_some() {
             len += 1;
         }
+        if self.copper.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.BoardLayerParts", len)?;
         if !self.layer.is_empty() {
             struct_ser.serialize_field("layer", &self.layer)?;
@@ -2796,6 +2799,9 @@ impl serde::Serialize for BoardLayerParts {
         if let Some(v) = self.stats.as_ref() {
             struct_ser.serialize_field("stats", v)?;
         }
+        if let Some(v) = self.copper.as_ref() {
+            struct_ser.serialize_field("copper", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -2811,6 +2817,7 @@ impl<'de> serde::Deserialize<'de> for BoardLayerParts {
             "keys",
             "features",
             "stats",
+            "copper",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -2820,6 +2827,7 @@ impl<'de> serde::Deserialize<'de> for BoardLayerParts {
             Keys,
             Features,
             Stats,
+            Copper,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -2846,6 +2854,7 @@ impl<'de> serde::Deserialize<'de> for BoardLayerParts {
                             "keys" => Ok(GeneratedField::Keys),
                             "features" => Ok(GeneratedField::Features),
                             "stats" => Ok(GeneratedField::Stats),
+                            "copper" => Ok(GeneratedField::Copper),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -2870,6 +2879,7 @@ impl<'de> serde::Deserialize<'de> for BoardLayerParts {
                 let mut keys__ = None;
                 let mut features__ = None;
                 let mut stats__ = None;
+                let mut copper__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Layer => {
@@ -2902,6 +2912,12 @@ impl<'de> serde::Deserialize<'de> for BoardLayerParts {
                             }
                             stats__ = map_.next_value()?;
                         }
+                        GeneratedField::Copper => {
+                            if copper__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("copper"));
+                            }
+                            copper__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(BoardLayerParts {
@@ -2910,6 +2926,7 @@ impl<'de> serde::Deserialize<'de> for BoardLayerParts {
                     keys: keys__,
                     features: features__,
                     stats: stats__,
+                    copper: copper__,
                 })
             }
         }
@@ -3042,6 +3059,15 @@ impl serde::Serialize for BoardPartCatalog {
         if self.units_per_mm != 0. {
             len += 1;
         }
+        if self.net_index.is_some() {
+            len += 1;
+        }
+        if self.drills.is_some() {
+            len += 1;
+        }
+        if self.placements.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.BoardPartCatalog", len)?;
         if !self.geometry_key.is_empty() {
             struct_ser.serialize_field("geometryKey", &self.geometry_key)?;
@@ -3070,6 +3096,15 @@ impl serde::Serialize for BoardPartCatalog {
         if self.units_per_mm != 0. {
             struct_ser.serialize_field("unitsPerMm", &self.units_per_mm)?;
         }
+        if let Some(v) = self.net_index.as_ref() {
+            struct_ser.serialize_field("netIndex", v)?;
+        }
+        if let Some(v) = self.drills.as_ref() {
+            struct_ser.serialize_field("drills", v)?;
+        }
+        if let Some(v) = self.placements.as_ref() {
+            struct_ser.serialize_field("placements", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -3094,6 +3129,10 @@ impl<'de> serde::Deserialize<'de> for BoardPartCatalog {
             "footprints",
             "units_per_mm",
             "unitsPerMm",
+            "net_index",
+            "netIndex",
+            "drills",
+            "placements",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -3107,6 +3146,9 @@ impl<'de> serde::Deserialize<'de> for BoardPartCatalog {
             Outline,
             Footprints,
             UnitsPerMm,
+            NetIndex,
+            Drills,
+            Placements,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -3137,6 +3179,9 @@ impl<'de> serde::Deserialize<'de> for BoardPartCatalog {
                             "outline" => Ok(GeneratedField::Outline),
                             "footprints" => Ok(GeneratedField::Footprints),
                             "unitsPerMm" | "units_per_mm" => Ok(GeneratedField::UnitsPerMm),
+                            "netIndex" | "net_index" => Ok(GeneratedField::NetIndex),
+                            "drills" => Ok(GeneratedField::Drills),
+                            "placements" => Ok(GeneratedField::Placements),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -3165,6 +3210,9 @@ impl<'de> serde::Deserialize<'de> for BoardPartCatalog {
                 let mut outline__ = None;
                 let mut footprints__ = None;
                 let mut units_per_mm__ = None;
+                let mut net_index__ = None;
+                let mut drills__ = None;
+                let mut placements__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::GeometryKey => {
@@ -3223,6 +3271,24 @@ impl<'de> serde::Deserialize<'de> for BoardPartCatalog {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::NetIndex => {
+                            if net_index__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("netIndex"));
+                            }
+                            net_index__ = map_.next_value()?;
+                        }
+                        GeneratedField::Drills => {
+                            if drills__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("drills"));
+                            }
+                            drills__ = map_.next_value()?;
+                        }
+                        GeneratedField::Placements => {
+                            if placements__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("placements"));
+                            }
+                            placements__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(BoardPartCatalog {
@@ -3235,6 +3301,9 @@ impl<'de> serde::Deserialize<'de> for BoardPartCatalog {
                     outline: outline__,
                     footprints: footprints__,
                     units_per_mm: units_per_mm__.unwrap_or_default(),
+                    net_index: net_index__,
+                    drills: drills__,
+                    placements: placements__,
                 })
             }
         }

@@ -27,6 +27,9 @@ type CheckService struct {
 	// brand is what the HTML report calls the tool that ran the check, set by WithBrand (agni issue
 	// 1986). Empty is "agni".
 	brand string
+	// boardParts gives a snapshot's board as parts, nil when the host reads the board itself (agni
+	// issue 2302). See WithBoardParts.
+	boardParts BoardPartsReader
 	// projects resolves a design to its project's config, nil when the deployment declares none. See
 	// ProjectResolver.Overlay.
 	projects *ProjectResolver
@@ -87,6 +90,13 @@ func NewCheckService(loader Loader, catalog *check.Catalog, specs param.ParamPro
 // s (agni issue 1986).
 func (s *CheckService) WithBrand(name string) *CheckService {
 	s.brand = name
+	return s
+}
+
+// WithBoardParts has the service's checks and reports read a board from its parts when r serves
+// them (agni issue 2302), rather than restoring the parsed board. nil reads the board.
+func (s *CheckService) WithBoardParts(r BoardPartsReader) *CheckService {
+	s.boardParts = r
 	return s
 }
 
@@ -189,7 +199,7 @@ func (s *CheckService) CheckDesign(ctx context.Context, req *webapi.CheckDesignR
 		return nil, err
 	}
 	ov, nu, bu := snap.Overlay, snap.Netlist, snap.Board
-	b, err := buildModelEntry(ctx, LoaderOr(snap, s.loader), nu, bu, ov, s.specs, ReadBoard)
+	b, err := buildModelEntry(ctx, LoaderOr(snap, s.loader), nu, bu, ov, s.specs, ReadBoard, boardPartsFor(s.boardParts, snap))
 	if err != nil {
 		return nil, err
 	}
@@ -249,7 +259,7 @@ func (s *CheckService) CheckDesign(ctx context.Context, req *webapi.CheckDesignR
 	}
 	g, unreadable := snapGeometry(ctx, LoaderOr(snap, s.loader), snap, ov.ReadOptions()...)
 	endLocate := timing.Begin(ctx, "locate")
-	annotateRunSheets(resp, g, m, unreadable, locateBoard(ctx, LoaderOr(snap, s.loader), snap, m))
+	annotateRunSheets(resp, g, m, unreadable, locateBoard(ctx, LoaderOr(snap, s.loader), snap, m, s.boardParts))
 	endLocate()
 	return resp, nil
 }
@@ -459,7 +469,7 @@ func (s *CheckService) listedGate(ctx context.Context, snap Snap, ok bool, ov Ov
 		return designLess
 	}
 	defer timing.Begin(ctx, "availability")()
-	b, err := buildModelEntry(ctx, LoaderOr(snap, s.loader), snap.Netlist, snap.Board, ov, s.specs, SkipBoard)
+	b, err := buildModelEntry(ctx, LoaderOr(snap, s.loader), snap.Netlist, snap.Board, ov, s.specs, SkipBoard, nil)
 	if err != nil {
 		return designLess
 	}
