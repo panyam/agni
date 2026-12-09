@@ -1,0 +1,151 @@
+package composetest
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/panyam/agni"
+	"github.com/panyam/agni/core/check"
+	"github.com/panyam/agni/core/query"
+	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"github.com/panyam/agni/readers/formats"
+)
+
+var updateBoardGolden = flag.Bool("update-board-golden", false, "rewrite testdata/boardgolden from this build")
+
+// boardGoldenCases are the boards the golden record covers: tracks and arcs, vias, pours with holes,
+// zones, placements, and a board whose net names the schematic renames (agni issue 1946). A case with
+// no design reads its board alone over an empty design, as a board-only check does.
+var boardGoldenCases = []struct {
+	name, design, board string
+}{
+	{"jetson-cut", "../../examples/cross-probe-project/boards/jetson-cut/jetson-cut.kicad_sch", "../../examples/cross-probe-project/boards/jetson-cut/jetson-cut.kicad_pcb"},
+	{"arc-slot", "", "../../readers/kicad/testdata/board_arc_slot.kicad_pcb"},
+	{"ipc-zone", "", "../../readers/ipc2581/testdata/board_geom_doc_zone.xml"},
+	{"pourboard", "", "testdata/boardgolden/pourboard.xml"},
+}
+
+// boardGolden is what a run reads off a board: every finding and verdict of the composed catalog,
+// every fact row whose relation reads the board, the answers of the board builtins that need a part
+// bound, and the length table.
+type boardGolden struct {
+	Findings []check.Finding
+	Verdicts []check.Verdict
+	Rows     []any
+	Queries  map[string][]string
+	Lengths  []check.NetLength
+}
+
+// distanceParts is how many parts board.part_distance is asked from, in designator order. Each asks
+// about every other part, so the record grows with the square of it.
+const distanceParts = 10
+
+// boardQueries asks the board builtins about each placed part.
+func boardQueries(t *testing.T, m check.Model, refs []string) map[string][]string {
+	t.Helper()
+	out := map[string][]string{}
+	ask := func(text string) {
+		rows, err := (query.Naive{}).Eval(context.Background(), query.MustParse(text), query.NewBase(m))
+		if err != nil {
+			t.Fatalf("%s: %v", text, err)
+		}
+		var got []string
+		for _, r := range rows {
+			b, err := json.Marshal(r.Bind)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got = append(got, string(b))
+		}
+		sort.Strings(got)
+		out[text] = got
+	}
+	for i, ref := range refs {
+		ask(fmt.Sprintf(`board.footprint_size(%q, ?l, ?w, ?h) => ?l, ?w, ?h`, ref))
+		ask(fmt.Sprintf(`board.footprint_size(%q, ?l, ?w) => ?l, ?w`, ref))
+		if i < distanceParts {
+			ask(fmt.Sprintf(`board.part_distance(%q, ?p, ?c, ?g, ?y) => ?p, ?c, ?g, ?y`, ref))
+			ask(fmt.Sprintf(`board.part_distance(%q, ?p, ?c, ?g) => ?p, ?c, ?g`, ref))
+		}
+	}
+	return out
+}
+
+// Every board rule's and board relation's results stay the same while the model's board methods move
+// onto handles (agni issue 2302). The record was written from the code before the move, with
+// -update-board-golden.
+func TestBoardResultsMatchTheGoldenRecord(t *testing.T) {
+	e, err := agni.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rules := e.Catalog().Rules()
+	for _, c := range boardGoldenCases {
+		t.Run(c.name, func(t *testing.T) {
+			l := &formats.Loader{}
+			d := &ir.Design{}
+			if c.design != "" {
+				if d, err = l.ReadDesign(c.design); err != nil {
+					t.Fatal(err)
+				}
+			}
+			bg, err := l.BoardGeometry(c.board)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if bg == nil || len(bg.GetNets()) == 0 {
+				t.Fatalf("%s read no board copper", c.board)
+			}
+			m := check.NewModel(d, check.WithBoard(bg))
+			fs, vs, err := check.RunAll(context.Background(), m, rules)
+			if err != nil {
+				t.Fatal(err)
+			}
+			g := boardGolden{Findings: fs, Verdicts: vs}
+			for _, r := range e.Registry().Rows(check.NewModel(d, check.WithBoard(bg))) {
+				if strings.HasPrefix(r.Relation, "board.") {
+					g.Rows = append(g.Rows, r)
+				}
+			}
+			if len(g.Rows) == 0 {
+				t.Fatal("no board.* fact rows; an empty record proves nothing")
+			}
+			var refs, nets []string
+			for _, pl := range bg.GetPlacements() {
+				refs = append(refs, pl.GetRefDes())
+			}
+			sort.Strings(refs)
+			g.Queries = boardQueries(t, check.NewModel(d, check.WithBoard(bg)), refs)
+			for _, nc := range bg.GetNets() {
+				nets = append(nets, nc.GetNet())
+			}
+			g.Lengths = check.NetLengths(check.NewModel(d, check.WithBoard(bg)), bg.GetStackup(), nets, "")
+			got, err := json.MarshalIndent(g, "", " ")
+			if err != nil {
+				t.Fatal(err)
+			}
+			path := filepath.Join("testdata", "boardgolden", c.name+".json")
+			if *updateBoardGolden {
+				if err := os.WriteFile(path, append(got, '\n'), 0o644); err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+			want, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatalf("%v (run go test ./internal/composetest -run BoardResults -update-board-golden on the code before a change)", err)
+			}
+			if !bytes.Equal(append(got, '\n'), want) {
+				t.Errorf("%s: results differ from %s (%d findings, %d verdicts, %d board rows)", c.name, path, len(fs), len(vs), len(g.Rows))
+			}
+		})
+	}
+}

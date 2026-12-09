@@ -1,0 +1,193 @@
+{
+ "Findings": null,
+ "Verdicts": [
+  {
+   "Rule": "annular-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "SHLD",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "hole-size",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "SHLD",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because small is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-track-width",
+   "Outcome": "no-limit",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "SHLD",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-via-drill",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "SHLD",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "the net carries no via, so there is no drill to compare",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "track-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "SHLD",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  }
+ ],
+ "Rows": [
+  {
+   "Relation": "board.copper",
+   "Subject": "SHLD",
+   "Object": "F.Cu",
+   "Value": "track",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SHLD"
+   ]
+  },
+  {
+   "Relation": "board.layer",
+   "Subject": "SHLD",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SHLD"
+   ]
+  },
+  {
+   "Relation": "board.length",
+   "Subject": "SHLD",
+   "Object": "",
+   "Value": "6.283mm",
+   "Num": 0.006283185307179591,
+   "Min": null,
+   "BaseUnit": "m",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SHLD"
+   ]
+  },
+  {
+   "Relation": "board.track_width",
+   "Subject": "SHLD",
+   "Object": "",
+   "Value": "0.2mm",
+   "Num": 0.0002,
+   "Min": null,
+   "BaseUnit": "m",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SHLD"
+   ]
+  }
+ ],
+ "Queries": {
+  "board.footprint_size(\"J1\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.6mm\",\"Num\":0.0016,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"1mm\",\"Num\":0.001,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"J1\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"J2\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"2.05mm\",\"Num\":0.0020499999999999997,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"1mm\",\"Num\":0.001,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"J2\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.part_distance(\"J1\", ?p, ?c, ?g) =\u003e ?p, ?c, ?g": [
+   "{\"c\":{\"S\":\"10mm\",\"Num\":0.01,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"8.545mm\",\"Num\":0.008545,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"J2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}"
+  ],
+  "board.part_distance(\"J1\", ?p, ?c, ?g, ?y) =\u003e ?p, ?c, ?g, ?y": null,
+  "board.part_distance(\"J2\", ?p, ?c, ?g) =\u003e ?p, ?c, ?g": [
+   "{\"c\":{\"S\":\"10mm\",\"Num\":0.01,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"8.545mm\",\"Num\":0.008545,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"J1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}"
+  ],
+  "board.part_distance(\"J2\", ?p, ?c, ?g, ?y) =\u003e ?p, ?c, ?g, ?y": null
+ },
+ "Lengths": [
+  {
+   "Net": "SHLD",
+   "Length": 6.283185307179591,
+   "ByLayer": {
+    "F.Cu": 6.283185307179591
+   },
+   "Vias": 0,
+   "Chain": [
+    "SHLD"
+   ],
+   "Through": null,
+   "ChainLength": 6.283185307179591,
+   "ChainVias": 0,
+   "Barrel": 0,
+   "ChainBarrel": 0,
+   "Skew": null,
+   "DelayPs": null
+  }
+ ]
+}
