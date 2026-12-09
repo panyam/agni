@@ -2470,7 +2470,7 @@ pub struct LayerLength {
 }
 // A board read as parts (agni issue 2196). A viewer asks GetParts for a small
 // catalog, then fetches the parts it shows, one at a time, by key. A part is one message's bytes,
-// stored by their SHA-256 and never changed. docsite/content/architecture/board-parts.md has the
+// stored by their SHA-256 and never changed. docsite/content/architecture/parts.md has the
 // contract, the fetch at /parts/{hash} included.
 
 /// PartRef describes one part to a client without saying where it lives. A server serves it at
