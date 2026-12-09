@@ -188,7 +188,10 @@ function hitOf(f: Feature, p: BoardPoint, count?: MoveCount): FeatureHit | null 
 
 // describeFeature is the readout's line for a feature, in the unit asked for, with its copper edge's
 // distance to the board outline when the board has one.
-export function describeFeature(f: Feature, unit: LengthUnit, outline: BoardPoint[][] = []): string {
+//
+// The edge distance is measured once per feature and outline, since it does not depend on the cursor
+// (agni issue 2289). count, when given, adds the board-edge segments a measure tests.
+export function describeFeature(f: Feature, unit: LengthUnit, outline: BoardPoint[][] = [], count?: { segments: number }): string {
   const L = (mm: number) => formatLength(mm, unit);
   const where = [f.layer, f.net].filter(Boolean).join(" · ");
   let what: string;
@@ -219,7 +222,7 @@ export function describeFeature(f: Feature, unit: LengthUnit, outline: BoardPoin
       what = `courtyard ${f.ref}`;
       break;
   }
-  const edge = outline.length ? edgeDistance(f, outline) : null;
+  const edge = outline.length ? edgeDistanceOnce(f, outline, count) : null;
   return [what, where, edge === null ? "" : `${L(edge)} to the board edge`].filter(Boolean).join(" · ");
 }
 
@@ -290,6 +293,17 @@ export function edgeDistance(f: Feature, outline: BoardPoint[][], count?: { segm
   }
   if (segs.length === 0) return Infinity;
   return Math.max(0, gapToIndex(segs, edge, count) - round);
+}
+
+const edgeDistances = new WeakMap<Feature, { outline: BoardPoint[][]; d: number | null }>();
+
+// edgeDistanceOnce is edgeDistance, kept per feature for the outline it was measured against.
+function edgeDistanceOnce(f: Feature, outline: BoardPoint[][], count?: { segments: number }): number | null {
+  const kept = edgeDistances.get(f);
+  if (kept && kept.outline === outline) return kept.d;
+  const d = edgeDistance(f, outline, count);
+  edgeDistances.set(f, { outline, d });
+  return d;
 }
 
 type Seg = [BoardPoint, BoardPoint];

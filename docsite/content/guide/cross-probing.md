@@ -149,7 +149,9 @@ If the readout trails the cursor, open the browser's console. After every 120 mo
 on, it logs one line such as `agni measure: 120 moves, handler median 0.9 ms, p95 1.6 ms, worst
 119.2 ms; of 228118 features, 52 tested per move at p95 (most 54); pour edges walked per move median
 0, p95 0 (most 0); the view's snap ran on 7 moves, median 0.2 ms, p95 0.4 ms, worst 0.4 ms; the
-readout took median 0.1 ms, p95 0.2 ms, worst 0.3 ms`. A move
+readout took median 0.1 ms, p95 0.2 ms, worst 0.3 ms, and tested 0 board-edge segments per move at p95
+(most 1204)`. The readout measures a feature's distance to the board edge once, the first time the
+cursor reaches it. A move
 tests only the copper on show, so a pour on a hidden layer walks no edges. Where no copper holds the
 point, the view snaps it to a pad itself, and the line times that and the readout apart. The line holds times and counts alone, so you can send it to us from a board you cannot share (agni
 issue 2181). `agni trial --profile` gives the counts for every layer from the command line

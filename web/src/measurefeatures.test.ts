@@ -79,13 +79,13 @@ describe("featureAt (agni issue 2027)", () => {
 
   // agni issue 2181: Measure's console line counts what each move tests.
   it("counts the features a move tests and the pour edges it walks", () => {
-    const count = { tested: 0, pourEdges: 0, snapMs: null, readoutMs: 0 };
+    const count = { tested: 0, pourEdges: 0, snapMs: null, readoutMs: 0, edgeSegments: 0 };
     featuresAt(set, { x: 40, y: 10 }, 0, undefined, count);
     // The pour alone holds the point in its box. Inside its outline, the test walks the outline's 4
     // edges, then the hole's 4.
-    expect(count).toEqual({ tested: 1, pourEdges: 8, snapMs: null, readoutMs: 0 });
+    expect(count).toEqual({ tested: 1, pourEdges: 8, snapMs: null, readoutMs: 0, edgeSegments: 0 });
     featuresAt(set, { x: 1, y: 1 }, 0, undefined, count);
-    expect(count).toEqual({ tested: 1, pourEdges: 8, snapMs: null, readoutMs: 0 });
+    expect(count).toEqual({ tested: 1, pourEdges: 8, snapMs: null, readoutMs: 0, edgeSegments: 0 });
   });
 
   it("takes the nearest copper over a via a few pixels off", () => {
@@ -114,6 +114,17 @@ describe("edgeDistance", () => {
     expect(edgeDistance(of("pour"), set.outline)).toBeCloseTo(2, 6);
     const j1 = set.features.find((f) => f.ref === "J1")!;
     expect(edgeDistance(j1, set.outline)).toBeCloseTo(5 - 0.85, 6);
+  });
+
+  it("measures a feature's edge distance once for the readout, and again for another outline", () => {
+    const first = { segments: 0 }, again = { segments: 0 }, other = { segments: 0 };
+    const text = describeFeature(of("pour"), "mm", set.outline, first);
+    expect(describeFeature(of("pour"), "mil", set.outline, again)).toContain("to the board edge");
+    expect(describeFeature(of("pour"), "mm", set.outline, again)).toBe(text);
+    expect(describeFeature(of("pour"), "mm", set.outline.map((p) => [...p]), other)).toBe(text);
+    expect(first.segments).toBeGreaterThan(0);
+    expect(again.segments).toBe(0);
+    expect(other.segments).toBeGreaterThan(0);
   });
 
   it("adds the distance to the readout, and nothing for a board with no outline", () => {
