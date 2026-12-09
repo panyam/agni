@@ -219,6 +219,11 @@ YAML
     { no "Azurite made no container agni"; return 1; }
   $check container --endpoint "$azurite" --account "$account" --key "$account_key" --container designs --public ||
     { no "Azurite made no container designs"; return 1; }
+  # A mount over an empty container is refused, and the chart then never turns ready, so the drop
+  # container holds a note before the install, as an operator's first file might.
+  printf 'Drop each board in a folder of its own.\n' >"$out/README.txt"
+  $check put --endpoint "$azurite" --account "$account" --key "$account_key" --container designs --prefix _about "$out/README.txt" ||
+    { no "could not put a note into the design container"; return 1; }
 
   local store_url="postgres://agni@postgres:5432/agni?sslmode=disable"
   cat >"$out/values.yaml" <<VALUES
@@ -229,6 +234,10 @@ store: "$store_url"
 uploads: azblob://$account/agni/uploads
 publicURL: $url
 trustedProxies: [${EXERCISE_POD_CIDR:-10.244.0.0/16}]
+# The chart refuses to install without a GitHub App, even when people sign in with Entra alone. With
+# no allow list the App signs no one in, so a placeholder stands in until the chart takes none.
+github:
+  clientID: Iv1.unused-exercise
 oidc:
   issuer: $entra_issuer
   clientID: agni-exercise

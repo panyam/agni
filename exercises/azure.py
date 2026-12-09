@@ -96,7 +96,7 @@ def cmd_signin(a):
             return
         print(f"{a.sub} ended at {where or '?'} with {status}, session {session}; want 403 and no session", file=sys.stderr)
         sys.exit(1)
-    if status == 200 and where == "/designs" and session:
+    if status == 200 and where.rstrip("/") == "/designs" and session:
         print(f"PASS: {a.sub} signed in through the fake Entra issuer and landed on /designs")
         return
     print(f"{a.sub} ended at {where or '?'} with {status}, session {session}; want /designs, signed in\n{body[:400]}", file=sys.stderr)
