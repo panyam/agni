@@ -69,29 +69,29 @@ type boardPart struct {
 
 // boardPartsOf splits the board's kept answers into parts and lists them in a catalog. The parts are
 // the bytes GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, marshalled deterministically,
-// so the same board makes the same keys on any server.
-func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap) (*webapi.BoardPartCatalog, []boardPart, error) {
+// so the same board makes the same keys on any server. It hands each part to emit as it makes it and
+// keeps only the ref, so the parts are never all in memory at once.
+func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap, emit func(boardPart) error) (*webapi.BoardPartCatalog, error) {
 	read, err := s.packedBoardRead(ctx, snap)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	keys, err := s.packedBoardKeys(ctx, snap)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	rows, err := s.packedBoardRowsRead(ctx, snap)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	stackKeys, err := s.packedBoardStackKeys(ctx, snap)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	b, err := s.rawBoardFor(ctx, snap)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	var parts []boardPart
 	add := func(m proto.Message) (*webapi.PartRef, error) {
 		bs, err := proto.MarshalOptions{Deterministic: true}.Marshal(m)
 		if err != nil {
@@ -101,8 +101,7 @@ func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap) (*webap
 		if len(bs) >= partEncodeMin {
 			ref.Encodings = []string{partEncoding}
 		}
-		parts = append(parts, boardPart{ref: ref, bytes: bs})
-		return ref, nil
+		return ref, emit(boardPart{ref: ref, bytes: bs})
 	}
 	cat := &webapi.BoardPartCatalog{
 		GeometryKey: read.GetGeometryKey(),
@@ -124,12 +123,12 @@ func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap) (*webap
 		lp := layer(c.GetLayer())
 		bare := withoutKeys(c)
 		if lp.Geometry, err = add(bare); err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 		lp.Stats = render.PayloadStatsOf(bare)
 		if i < len(keys.GetLayerSheets()) {
 			if lp.Keys, err = add(&webapi.LayerKeys{Layer: c.GetLayer(), Keys: keys.GetLayerSheets()[i].GetKeyColumns()}); err != nil {
-				return nil, nil, err
+				return nil, err
 			}
 		}
 	}
@@ -147,24 +146,24 @@ func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap) (*webap
 	}
 	for _, name := range setOrder {
 		if layer(name).Features, err = add(sets[name]); err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 	}
 	if st := rows.GetBoardStack(); st != nil {
 		if cat.Stack, err = add(st); err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 		if cat.StackKeys, err = add(stackKeys); err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 	}
 	if cat.Outline, err = add(&webapi.BoardOutline{Paths: b.GetOutline().GetPaths()}); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	if cat.Footprints, err = add(&webapi.BoardFootprints{Parts: featureParts(b, features)}); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	return cat, parts, nil
+	return cat, nil
 }
 
 var partCatalogCodec = &protoCodec{empty: func() proto.Message { return &webapi.BoardPartCatalog{} }}
@@ -192,11 +191,9 @@ var packedLayers = []string{"packedboard", "packedboardread", "packedboardkeys",
 func (s *DesignViewService) boardPartCatalog(ctx context.Context, snap Snap) (*webapi.BoardPartCatalog, error) {
 	built := false
 	build := func(ctx context.Context) (any, error) {
-		cat, parts, err := s.boardPartsOf(ctx, snap)
-		if err != nil {
-			return nil, err
-		}
-		if err := s.putParts(ctx, parts); err != nil {
+		w := s.writeParts(ctx, nil)
+		cat, err := s.boardPartsOf(ctx, snap, w.put)
+		if err := errors.Join(err, w.wait()); err != nil {
 			return nil, err
 		}
 		built = true
@@ -235,32 +232,49 @@ const partCopyLevel = 5
 // partCopiers bounds the brotli copies written at once. Each holds its own window, a few MB.
 const partCopiers = 4
 
-// putParts writes each part to the store, then the brotli copy of each part whose ref lists one.
-// The copies are written several at once, a part to a core, and before putParts returns, so the
-// first fetch of a part gets its copy. A client on a slow link waits on the bytes more than on the
-// quarter second the copies take the full pour board.
-func (s *DesignViewService) putParts(ctx context.Context, parts []boardPart) error {
-	store := s.Parts()
-	var copies []boardPart
-	for _, p := range parts {
-		h, err := store.Put(ctx, bytes.NewReader(p.bytes))
-		if err != nil {
-			return err
-		}
-		if string(h) != p.ref.GetHash() {
-			return fmt.Errorf("the part store keyed a %s part %s, want %s", partMessage(p.ref), h, p.ref.GetHash())
-		}
-		if len(p.ref.GetEncodings()) > 0 {
-			copies = append(copies, p)
-		}
-	}
-	g, ctx := errgroup.WithContext(ctx)
-	g.SetLimit(min(partCopiers, runtime.GOMAXPROCS(0)))
-	for _, p := range copies {
-		g.Go(func() error { return putCopy(ctx, store, p) })
-	}
-	return g.Wait()
+// partWriter writes parts to the store as boardPartsOf makes them, and their brotli copies several
+// at once, a part to a core. A part waits in memory only until its copy is written, and put blocks
+// while partCopiers copies are being written, so at most that many parts are held. The copies are
+// written before wait returns, so the first fetch of a part gets its copy. A client on a slow link
+// waits on the bytes more than on the quarter second the copies take the full pour board.
+type partWriter struct {
+	ctx   context.Context
+	store PartStore
+	g     *errgroup.Group
+	// keep, when set, picks the parts to write by hash, and the rest are passed over.
+	keep func(hash string) bool
+	// wrote names the parts written.
+	wrote map[string]bool
 }
+
+// writeParts starts a partWriter over the service's store. A nil keep writes every part.
+func (s *DesignViewService) writeParts(ctx context.Context, keep func(hash string) bool) *partWriter {
+	g, gctx := errgroup.WithContext(ctx)
+	g.SetLimit(min(partCopiers, runtime.GOMAXPROCS(0)))
+	return &partWriter{ctx: gctx, store: s.Parts(), g: g, keep: keep, wrote: map[string]bool{}}
+}
+
+// put writes p, and starts its copy when its ref lists one.
+func (w *partWriter) put(p boardPart) error {
+	if w.keep != nil && !w.keep(p.ref.GetHash()) {
+		return nil
+	}
+	h, err := w.store.Put(w.ctx, bytes.NewReader(p.bytes))
+	if err != nil {
+		return err
+	}
+	if string(h) != p.ref.GetHash() {
+		return fmt.Errorf("the part store keyed a %s part %s, want %s", partMessage(p.ref), h, p.ref.GetHash())
+	}
+	w.wrote[p.ref.GetHash()] = true
+	if len(p.ref.GetEncodings()) > 0 {
+		w.g.Go(func() error { return putCopy(w.ctx, w.store, p) })
+	}
+	return nil
+}
+
+// wait waits for the copies, and answers the first error any of them met.
+func (w *partWriter) wait() error { return w.g.Wait() }
 
 // putCopy writes p's brotli copy beside it.
 func putCopy(ctx context.Context, store PartStore, p boardPart) error {
@@ -293,21 +307,18 @@ func (s *DesignViewService) ensureParts(ctx context.Context, snap Snap, cat *web
 	if len(missing) == 0 {
 		return nil
 	}
-	_, parts, err := s.boardPartsOf(ctx, snap)
-	if err != nil {
+	w := s.writeParts(ctx, func(h string) bool { return missing[h] })
+	_, err := s.boardPartsOf(ctx, snap, w.put)
+	if err := errors.Join(err, w.wait()); err != nil {
 		return err
 	}
-	var put []boardPart
-	for _, p := range parts {
-		if missing[p.ref.GetHash()] {
-			put = append(put, p)
-			delete(missing, p.ref.GetHash())
-		}
+	for h := range w.wrote {
+		delete(missing, h)
 	}
 	if len(missing) > 0 {
 		return s.stale("part", slices.Sorted(maps.Keys(missing))[0], "gone from the board's parts")
 	}
-	return s.putParts(ctx, put)
+	return nil
 }
 
 // GetBoardParts answers the board's catalog of parts (agni issue 2196), with every part in the store
@@ -383,19 +394,15 @@ func (s *DesignViewService) openSnapPart(ctx context.Context, snap Snap, key str
 	if err == nil || !errors.Is(err, blobs.ErrNotFound) {
 		return rc, err
 	}
-	_, parts, err := s.boardPartsOf(ctx, snap)
-	if err != nil {
+	w := s.writeParts(ctx, func(h string) bool { return h == key })
+	_, err = s.boardPartsOf(ctx, snap, w.put)
+	if err := errors.Join(err, w.wait()); err != nil {
 		return nil, err
 	}
-	for _, p := range parts {
-		if p.ref.GetHash() == key {
-			if err := s.putParts(ctx, []boardPart{p}); err != nil {
-				return nil, err
-			}
-			return store.Open(ctx, blobs.Hash(key))
-		}
+	if !w.wrote[key] {
+		return nil, s.stale("part", key, "gone from the board's parts")
 	}
-	return nil, s.stale("part", key, "gone from the board's parts")
+	return store.Open(ctx, blobs.Hash(key))
 }
 
 // readPart decodes one of snap's parts into m.
