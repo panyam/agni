@@ -488,6 +488,10 @@ type viewerOpts struct {
 	// onParts, when non-nil, is handed the server's store of board parts, so `trial --profile` can
 	// report what it holds (agni issue 2237).
 	onParts func(service.PartStore)
+	// onStage, when non-nil, is handed the server's compression stage, so `trial --profile` can read
+	// the live heap once the stage holds no encoder, as a server's diagnostics line does (agni issue
+	// 2258).
+	onStage func(*compress.Stage)
 	// parts keeps a design's board layers and sheets as parts and answers from them (--parts, agni
 	// issues 2237 and 2240).
 	parts bool
@@ -963,6 +967,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// memory has one bound however many designs are being made into parts and answered at once (agni
 	// issue 2258). Both write brotli at the same quality and window, so a worker keeps one encoder.
 	copies := compress.NewStage(compress.StageOptions{Workers: o.compressWorkers, Encoders: []compress.Encoder{service.CopyEncoder()}})
+	if o.onStage != nil {
+		o.onStage(copies)
+	}
 	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts).WithCompressStage(copies)
 	// With --answers-store or --parts, a design written to --store is prepared in the background:
 	// ingested with its board, and made into parts, or its board packed without --parts, so the cache
