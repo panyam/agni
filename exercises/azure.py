@@ -144,19 +144,27 @@ def part_refs(v, out):
     return out
 
 
+def fetch_part(srv, path):
+    """Fetches a part's bytes, which are binary, with the server's token and CA."""
+    headers = {"Authorization": f"Bearer {srv.token}"} if srv.token else {}
+    req = urllib.request.Request(f"{srv.base}{path}", headers=headers)
+    with urllib.request.urlopen(req, timeout=60, context=srv.ctx) as r:
+        return r.read()
+
+
 def cmd_open(a):
     """Opens each design as the viewer does from parts: an ingest, then the board's and the sheets'
     catalogs, then every part they name, each fetched with its token."""
     srv = Server(a.base, a.token, a.ca)
     for d in a.designs:
-        snap = srv.call("SnapshotService/Ingest", {"snapshot": {"design": d}, "snapshotId": "exercise-azure"})["name"]
+        snap = srv.call("SnapshotService/Ingest", {"snapshot": {"design": d}, "snapshotId": "exercise-azure-" + d.split("/")[-1]})["name"]
         fetched = 0
         for kind in ("board", "sheets"):
             resp = srv.call("DesignViewService/GetParts", {"snapshot": snap, kind: {}})
             tokens = resp.get("tokens", {})
             for ref in part_refs(resp.get(kind, {}), []):
                 q = f"?t={urllib.parse.quote(tokens[ref['hash']])}" if ref["hash"] in tokens else ""
-                srv.get(f"/parts/{ref['hash']}{q}")
+                fetch_part(srv, f"/parts/{ref['hash']}{q}")
                 fetched += 1
         if not fetched:
             print(f"{d}: its catalogs named no parts to fetch", file=sys.stderr)
@@ -170,7 +178,8 @@ def cmd_no_parse(a):
     built, requests = 0, 0
     for path in a.logs:
         for l in lines(path):
-            if l.get("kind") != "design" or l.get("time", 0) < a.since * 1e3:
+            # A line's time is in seconds.
+            if l.get("kind") != "design" or l.get("time", 0) < a.since:
                 continue
             for s in l.get("steps", []):
                 built += s.get("built", 0)
