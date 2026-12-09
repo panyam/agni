@@ -13,6 +13,13 @@ Last pruned 2026-12-09, at `1c878bf0`.
 
 ## At a glance
 
+**Mission #2275 (set up a customer on their own Azure from one `azure:` section) is active since
+2026-12-09**, with 4 tickets. Its exercise, `make exercise-azure` (#2266), runs on kind with Azurite,
+Postgres and a fake Entra issuer, and does not exist yet. #2266 and #2267 (the `azure:` section) are
+next. Mission #2276 (an MCP client signs in to that server through agni and Entra) waits on #2275, and
+starts with #2271. agni fronts Entra as the OAuth server through oneauth (#2272), since Entra has no
+dynamic client registration.
+
 **Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**.
 24 of its 35 queued tickets are closed. Its exercise, run headed, fails three layer rows (flip, mask, pop out), now #2263, with or without parts, plus both memory rows (#2258), plus "Measure keeps up", which passes (p95 2.9 ms) while it still waits on #2181. Whether #2181 can close is the user's call. The memory rows judge only headed. PR 2264 sends parts' brotli copies through a `CompressStage` (`--compress-workers`, default 1), so the pour board's headed peak fell from 673 to 616 MB (baseline 550). With copies off it peaks at 454 MB, so #2258 is blocked by #2265, which measures the encoder's window and quality and an ingest process apart from serving ones. goapplib#314 (the user's) moves the stage into goapplib. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
 colour picker, kept per reader in localStorage (`agni.boardLayers.colours`). A theme button cycles
