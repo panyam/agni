@@ -612,13 +612,18 @@ class AppRoot extends BaseComponent {
       if (pane) return pane.showsBoard() ? pane : null;
       return pointer.doc === document && surface.measure.available() ? "canvas" : null;
     };
-    // A popout window's pointer counts for the board keys. Its keys reach them once tsappkit's
-    // KeyboardShortcutManager listens to another document (panyam/goapplib#301).
+    // A popout window's pointer and keys count for the board keys (agni issue 2243).
     if (viewerDock) {
       const untrack = new Map<Document, () => void>();
       viewerDock.onPopout = (doc, opened) => {
-        if (opened) untrack.set(doc, trackPointer(doc));
-        else {
+        if (opened) {
+          const stopPointer = trackPointer(doc);
+          const stopKeys = keys.listenTo(doc);
+          untrack.set(doc, () => {
+            stopPointer();
+            stopKeys();
+          });
+        } else {
           untrack.get(doc)?.();
           untrack.delete(doc);
           if (pointer.doc === doc) pointer = { ...pointer, doc: document };

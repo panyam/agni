@@ -8,7 +8,7 @@
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import type { Browser, Page } from "playwright-core";
 import { launch, withPage } from "./browser.js";
-import { PANE, clearPoint, firstClear, lit, openBeside, openViewer, picked } from "./picks.js";
+import { LAYER_POP, PANE, clearPoint, firstClear, lit, openBeside, openViewer, picked, pressOver } from "./picks.js";
 
 let browser: Browser;
 beforeAll(async () => {
@@ -91,6 +91,31 @@ describe("a board view popped out", () => {
       await page.waitForSelector("#svg-view svg", { timeout: 30_000 });
       await page.waitForTimeout(1500);
       expect(opened).toBe(false);
+    });
+  }, 240_000);
+
+  // The page's keys reach the window (agni issue 2243). L opens the layer popup in the window, M turns
+  // Measure on for the board there, and N draws the net names on its copper.
+  it("takes the board keys in the window", async () => {
+    await withPage(browser, async (page) => {
+      await openViewer(page, "probe/boards/jetson-cut");
+      await openBeside(page, "Board");
+      await page.waitForSelector(`${PANE} .picks-front`, { timeout: 30_000 });
+      const popup = await popOut(page);
+      await popup.waitForSelector(`${PANE} .picks-front`, { timeout: 30_000 });
+
+      await pressOver(popup, PANE, "l");
+      await popup.waitForSelector(LAYER_POP, { timeout: 10_000 });
+      expect(await page.locator(LAYER_POP).count()).toBe(0);
+      await popup.keyboard.press("Escape");
+      await popup.waitForSelector(LAYER_POP, { state: "detached", timeout: 10_000 }).catch(() => popup.waitForSelector(LAYER_POP, { state: "hidden", timeout: 10_000 }));
+
+      await pressOver(popup, PANE, "m");
+      await popup.waitForFunction((p) => document.querySelector<HTMLElement>(p)?.dataset.measuring === "true", PANE, { timeout: 10_000 });
+      await popup.keyboard.press("Escape");
+
+      await pressOver(popup, PANE, "n");
+      await popup.waitForFunction((p) => document.querySelector<HTMLElement>(`${p} .net-labels`)?.dataset.netLabelsMs !== undefined, PANE, { timeout: 60_000 });
     });
   }, 240_000);
 
