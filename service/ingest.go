@@ -5,44 +5,71 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/panyam/goapplib/storage/mounts"
+	"google.golang.org/protobuf/types/known/timestamppb"
+
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
-// IngestMount makes each design that mount's files propose into a stored design, or updates the one
-// it made before, as AddDesigns does with on_exists UPDATE (agni issue 2268). A customer drops a
-// board into a bucket the server mounts, and the board becomes a design before anyone opens it. Each
-// write reaches OnChange, so a server with a Preparer makes the design into parts then. A design whose
-// files are unchanged writes nothing.
+// IngestMount makes each design that mount's files propose, and that no stored design holds yet,
+// into a stored design whose artifacts follow their folder (agni issue 2268). A customer drops a
+// board into a bucket the server mounts, and the board becomes a design before anyone opens it. The
+// write reaches OnChange, so a server with a Preparer makes the design into parts then.
 //
-// A proposal whose design id names a stored design that mount never made is refused, so a drop never
+// It reads the source as it is now, through the mount's reader, as a linked artifact's sync does. A
+// bucket mount's own view is pinned at the version it had when it was made, so a later drop is not
+// in it. Each artifact it writes follows its folder, so a change to an ingested board reaches the
+// design through SourceChanged and PollSources, as any linked design's does, and IngestMount passes
+// over a design it made before. A design.yaml's project, symbol and params folders are still read
+// through the mount's own view.
+//
+// A proposal whose design id names a stored design the mount never made is refused, so a drop never
 // overwrites a design someone pushed or imported. A design whose folder left the mount is kept, since
 // a mount that lists nothing for a moment, as a bucket can, would otherwise remove every design.
 //
-// It runs as the server, past the access guard, since no one asked. It answers one AddResult per
-// proposal, and an error only when it could not propose or write at all.
+// It runs as the server, past the access guard, since no one asked. It answers one AddResult per new
+// or refused proposal, and an error only when it could not read the source or write at all. It needs
+// WithLinks and WithMountFiles.
 func (s *DesignService) IngestMount(ctx context.Context, mount string) ([]*webapi.AddResult, error) {
-	if s.proposer == nil || s.mountRead == nil {
+	if s.readers == nil || s.mountRead == nil {
 		return nil, fmt.Errorf("%w: this server reads no mounted folders into designs", ErrFailedPrecondition)
 	}
 	ctx = unguarded(ctx)
-	root := "mount://" + mount + "/"
-	proposed, err := s.proposer.ProposeDesigns(ctx, &webapi.ProposeDesignsRequest{Uri: root})
+	r, err := s.readers(ctx, mount)
 	if err != nil {
 		return nil, err
 	}
+	version, follow, err := r.Resolve(ctx, "")
+	if err != nil {
+		return nil, err
+	}
+	listed, err := r.List(ctx, version, "")
+	if err != nil {
+		return nil, err
+	}
+	live := &liveFiles{reader: r, version: version, blobs: s.blobs, byPath: map[string]MountFile{}}
+	paths := make([]string, 0, len(listed))
+	for _, f := range listed {
+		live.byPath[f.Path] = f
+		paths = append(paths, f.Path)
+	}
+	proposed := ProposeFromFiles(mount, paths, func(p string) ([]byte, error) { return live.read(ctx, p) })
 	ours, err := s.SourcedFrom(ctx, mount, "")
 	if err != nil {
 		return nil, err
 	}
+	root := "mount://" + mount + "/"
 	var refused []*webapi.AddResult
-	req := &webapi.AddDesignsRequest{Uri: root, OnExists: webapi.OnExists_ON_EXISTS_UPDATE, AllowPartial: true}
+	req := &webapi.AddDesignsRequest{Uri: root, OnExists: webapi.OnExists_ON_EXISTS_SKIP, AllowPartial: true}
 	for _, p := range proposed.GetDesigns() {
 		id := DefaultDesignID(p, proposed.GetDesigns())
 		name := StandaloneDesignName(id)
 		want := &webapi.DesignToAdd{Folder: p.GetFolder(), Entry: p.GetDesign().GetEntryUri(), DesignId: id}
-		if _, err := s.catalog.Design(ctx, name); err == nil && !slices.Contains(ours, name) {
-			refused = append(refused, &webapi.AddResult{Folder: want.GetFolder(), Entry: want.GetEntry(), Design: name, Outcome: webapi.AddOutcome_ADD_OUTCOME_REFUSED,
-				Reason: fmt.Sprintf("%s exists and was not made from %s, so the drop leaves it alone", name, root)})
+		if _, err := s.catalog.Design(ctx, name); err == nil {
+			if !slices.Contains(ours, name) {
+				refused = append(refused, &webapi.AddResult{Folder: want.GetFolder(), Entry: want.GetEntry(), Design: name, Outcome: webapi.AddOutcome_ADD_OUTCOME_REFUSED,
+					Reason: fmt.Sprintf("%s exists and was not made from %s, so the drop leaves it alone", name, root)})
+			}
 			continue
 		}
 		req.Designs = append(req.Designs, want)
@@ -50,9 +77,47 @@ func (s *DesignService) IngestMount(ctx context.Context, mount string) ([]*webap
 	if len(req.GetDesigns()) == 0 {
 		return refused, nil
 	}
-	resp, err := s.AddDesigns(ctx, req)
+	now := timestamppb.New(s.clock())
+	resp, err := s.addDesigns(ctx, req, addOptions{proposed: proposed, files: live, stamp: func(a *addedDesign) error {
+		for i := range a.writes {
+			src := a.writes[i].Source
+			src.Follow, src.Version, src.ReadTime = follow, version, now
+			src.ReadHash = manifestHash(a.writes[i].Files)
+		}
+		return nil
+	}})
 	if err != nil {
 		return refused, err
 	}
 	return append(resp.GetResults(), refused...), nil
+}
+
+// liveFiles reads a mount's files at one version through its reader, so AddDesigns reads the source
+// as it is now rather than the mount's pinned view.
+type liveFiles struct {
+	reader  MountReader
+	version string
+	blobs   BlobSource
+	byPath  map[string]MountFile
+}
+
+// ReadFile implements FileReader for a file of the reader's mount.
+func (l *liveFiles) ReadFile(ctx context.Context, uri mounts.URI) ([]byte, error) {
+	return l.read(ctx, uri.Path)
+}
+
+func (l *liveFiles) read(ctx context.Context, p string) ([]byte, error) {
+	f, ok := l.byPath[p]
+	if !ok {
+		return nil, fmt.Errorf("%w: the mount has no file %q at %s", ErrNotFound, p, l.version)
+	}
+	h, _, err := l.reader.Fetch(ctx, l.version, f)
+	if err != nil {
+		return nil, err
+	}
+	b, ok := l.blobs(ctx, h)
+	if !ok {
+		return nil, fmt.Errorf("%w: the server keeps no copy of %s after fetching it", ErrUnavailable, p)
+	}
+	return b, nil
 }

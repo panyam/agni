@@ -76,11 +76,20 @@ type addOptions struct {
 	// refreshPacks keeps the project an existing design extends as a pack again on an update, before
 	// the update compares files, so a commit that changes only the project moves its pack.
 	refreshPacks bool
+	// proposed and files stand in for the mount's own view, which pins a bucket at the version it
+	// had when it was made. IngestMount hands the proposals and the files of the source as it is now
+	// (agni issue 2268). Nil reads the mount.
+	proposed *webapi.ProposeDesignsResponse
+	files    FileReader
 }
 
 // addDesigns is AddDesigns with opts.
 func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRequest, opts addOptions) (*webapi.AddDesignsResponse, error) {
-	if s.proposer == nil || s.mountRead == nil {
+	files := opts.files
+	if files == nil {
+		files = s.mountRead
+	}
+	if files == nil || (opts.proposed == nil && s.proposer == nil) {
 		return nil, fmt.Errorf("%w: this server reads no mounted folders into designs", ErrFailedPrecondition)
 	}
 	u, err := ParseArtifactURI(req.GetUri())
@@ -93,9 +102,11 @@ func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRe
 	if len(req.GetDesigns()) == 0 {
 		return nil, fmt.Errorf("%w: name the proposals to add, each by its folder", ErrInvalidArgument)
 	}
-	proposed, err := s.proposer.ProposeDesigns(ctx, &webapi.ProposeDesignsRequest{Uri: req.GetUri()})
-	if err != nil {
-		return nil, err
+	proposed := opts.proposed
+	if proposed == nil {
+		if proposed, err = s.proposer.ProposeDesigns(ctx, &webapi.ProposeDesignsRequest{Uri: req.GetUri()}); err != nil {
+			return nil, err
+		}
 	}
 	resp := &webapi.AddDesignsResponse{}
 	// planned is a proposal that passed planning, with its result and whether it updates a design.
@@ -109,7 +120,7 @@ func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRe
 	for _, want := range req.GetDesigns() {
 		result := &webapi.AddResult{Folder: want.GetFolder(), Entry: want.GetEntry()}
 		resp.Results = append(resp.Results, result)
-		add, exists, err := s.planOne(ctx, u.Mount, req, proposed.GetDesigns(), want, ids)
+		add, exists, err := s.planOne(ctx, files, u.Mount, req, proposed.GetDesigns(), want, ids)
 		if err == nil && opts.stamp != nil {
 			err = opts.stamp(&add)
 		}
@@ -245,7 +256,7 @@ func (s *DesignService) refreshPack(ctx context.Context, a *addedDesign) error {
 // planOne plans the proposal want names: its id, its artifacts and its symbol folders. exists says
 // whether the server already holds a design with its id. ids holds the ids earlier proposals in the
 // request took, and planOne adds this one's.
-func (s *DesignService) planOne(ctx context.Context, mount string, req *webapi.AddDesignsRequest, proposed []*webapi.ProposedDesign, want *webapi.DesignToAdd, ids map[string]bool) (addedDesign, bool, error) {
+func (s *DesignService) planOne(ctx context.Context, files FileReader, mount string, req *webapi.AddDesignsRequest, proposed []*webapi.ProposedDesign, want *webapi.DesignToAdd, ids map[string]bool) (addedDesign, bool, error) {
 	p, err := pickProposal(req.GetUri(), proposed, want)
 	if err != nil {
 		return addedDesign{}, false, err
@@ -253,11 +264,11 @@ func (s *DesignService) planOne(ctx context.Context, mount string, req *webapi.A
 	if want.GetDesignId() == "" {
 		want = &webapi.DesignToAdd{Folder: want.GetFolder(), Entry: want.GetEntry(), DesignId: DefaultDesignID(p, proposed), Title: want.GetTitle(), Series: want.GetSeries()}
 	}
-	add, err := s.planAdd(ctx, mount, p, want)
+	add, err := s.planAdd(ctx, files, mount, p, want)
 	if err != nil {
 		return addedDesign{id: add.id}, false, err
 	}
-	if err := s.planSymbols(ctx, mount, p, &add, req.GetNoSymbolCopy()); err != nil {
+	if err := s.planSymbols(ctx, files, mount, p, &add, req.GetNoSymbolCopy()); err != nil {
 		return addedDesign{id: add.id}, false, err
 	}
 	if ids[add.id] {
@@ -356,7 +367,7 @@ func pickProposal(uri string, proposed []*webapi.ProposedDesign, want *webapi.De
 // planAdd reads one proposal's files from the mount and groups them into artifacts, each with its
 // source. Files outside the proposal's folder, such as a project's symbol library, are left out,
 // as a dropped folder holds only its own files.
-func (s *DesignService) planAdd(ctx context.Context, mount string, p *webapi.ProposedDesign, want *webapi.DesignToAdd) (addedDesign, error) {
+func (s *DesignService) planAdd(ctx context.Context, files FileReader, mount string, p *webapi.ProposedDesign, want *webapi.DesignToAdd) (addedDesign, error) {
 	id := want.GetDesignId()
 	if !newIDPattern.MatchString(id) {
 		return addedDesign{}, fmt.Errorf("%w: design id %q must be lowercase letters, digits, '.', '_' or '-', starting with a letter or digit", ErrInvalidArgument, id)
@@ -383,7 +394,7 @@ func (s *DesignService) planAdd(ctx context.Context, mount string, p *webapi.Pro
 		if err != nil {
 			return addedDesign{}, err
 		}
-		b, err := s.mountRead.ReadFile(ctx, fu)
+		b, err := files.ReadFile(ctx, fu)
 		if err != nil {
 			return addedDesign{}, ClassifyLoadErr(err)
 		}
@@ -450,7 +461,7 @@ func (s *DesignService) planAdd(ctx context.Context, mount string, p *webapi.Pro
 		if err != nil {
 			return nil, err
 		}
-		return s.mountRead.ReadFile(ctx, u)
+		return files.ReadFile(ctx, u)
 	})
 	if err != nil {
 		return addedDesign{}, fmt.Errorf("%s: %w", path.Join(folder, DesignDescriptorName), err)
@@ -572,12 +583,12 @@ func (s *DesignService) SourcedFrom(ctx context.Context, mount, dir string) ([]s
 // classifies as ARTIFACT_TYPE_PARAMS (agni issue 1922). A folder may sit outside the design's own folder, as a library a sibling
 // design keeps does. With noCopy the folders are listed in add.uncopied instead. A proposal with no
 // design.yaml has neither.
-func (s *DesignService) planSymbols(ctx context.Context, mount string, p *webapi.ProposedDesign, add *addedDesign, noCopy bool) error {
+func (s *DesignService) planSymbols(ctx context.Context, files FileReader, mount string, p *webapi.ProposedDesign, add *addedDesign, noCopy bool) error {
 	descriptor, err := mounts.NewURI(mount, path.Join(strings.Trim(p.GetFolder(), "/"), DesignDescriptorName))
 	if err != nil {
 		return err
 	}
-	raw, err := s.mountRead.ReadFile(ctx, descriptor)
+	raw, err := files.ReadFile(ctx, descriptor)
 	if err != nil {
 		return nil
 	}
@@ -618,7 +629,7 @@ func (s *DesignService) planSymbols(ctx context.Context, mount string, p *webapi
 			add.uncopied = append(add.uncopied, dir.String())
 			continue
 		}
-		files, err := s.walk(ctx, dir)
+		listed, err := s.walk(ctx, dir)
 		if err != nil {
 			return fmt.Errorf("%s names the %s folder %s: %w", descriptor, tr.kind, dir, err)
 		}
@@ -628,8 +639,8 @@ func (s *DesignService) planSymbols(ctx context.Context, mount string, p *webapi
 		}
 		taken[id] = true
 		w := ArtifactWrite{ID: id, AllowMissing: true, Source: &webapi.ArtifactSource{Mount: dir.Mount, Path: dir.Path}}
-		for _, f := range files {
-			b, err := s.mountRead.ReadFile(ctx, f)
+		for _, f := range listed {
+			b, err := files.ReadFile(ctx, f)
 			if err != nil {
 				return ClassifyLoadErr(err)
 			}

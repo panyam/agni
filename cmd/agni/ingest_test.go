@@ -14,6 +14,7 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/mountset"
+	"github.com/panyam/agni/service"
 )
 
 // dropBoard copies the tutorial's gateway schematic and board into folder under drop, as a customer
@@ -105,4 +106,65 @@ func TestABoardDroppedIntoAnIngestMountIsPreparedBeforeItsFirstOpen(t *testing.T
 	if n := len(taken.Msg.GetArtifacts()); n != 0 {
 		t.Errorf("the drop wrote %d artifacts into designs/taken, which someone made by hand; want it left alone", n)
 	}
+}
+
+// A board dropped into a Blob Storage container that the server mounts at runtime, after the mount
+// was made, becomes a design made into parts, and a later change to its board reaches the design
+// and its parts (agni issue 2268). A runtime bucket mount pins the files it had when it was made, so
+// the ingest reads the container as it is now. `make test-stores` runs this against Azurite.
+func TestABoardDroppedIntoAContainerAfterItsMountIsPrepared(t *testing.T) {
+	endpoint, c := azurite(t)
+	ctx := context.Background()
+	name := newBlobContainer(t, c, true)
+	putBlob(t, c, name, "_about/README.txt", []byte("Drop each board in a folder of its own.\n"))
+	root := t.TempDir()
+	answersDir := filepath.Join(root, "answers")
+	srv := serveAnswers(t, viewerOpts{
+		store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26,
+		answers: openAnswers(t, answersDir), answersVersion: "test-1", parts: true, partsURL: "file:///" + filepath.ToSlash(answersDir),
+		azblobEndpoint: endpoint, ingest: []string{"boards"}, poll: 100 * time.Millisecond,
+		bootstrap: &service.BootstrapPlan{Mounts: []service.BootstrapMount{{ID: "boards", Source: "azblob://" + azuriteAccount + "/" + name}}},
+	})
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.url)
+	boardEntry := func() *webapi.PartsEntry {
+		m, err := designs.GetPartsManifest(ctx, connect.NewRequest(&webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"}))
+		if err != nil {
+			return nil
+		}
+		for _, e := range m.Msg.GetEntries() {
+			if e.GetProducer() == "board" && e.GetState() == webapi.PartsState_PARTS_STATE_DONE && e.GetCatalog() != nil {
+				return e
+			}
+		}
+		return nil
+	}
+	waitFor := func(what string, ok func() bool) {
+		t.Helper()
+		deadline := time.Now().Add(60 * time.Second)
+		for !ok() {
+			if time.Now().After(deadline) {
+				t.Fatalf("%s within 60s", what)
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+	}
+
+	read := func(n string) []byte {
+		b, err := os.ReadFile(filepath.Join("../../examples/tutorial-project/boards/gateway", n))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	board := read("gateway.kicad_pcb")
+	putBlob(t, c, name, "gateway/gateway.kicad_sch", read("gateway.kicad_sch"))
+	putBlob(t, c, name, "gateway/gateway.kicad_pcb", board)
+	waitFor("the board dropped after the mount was made was not made into parts", func() bool { return boardEntry() != nil })
+	first := boardEntry().GetInputs()
+
+	putBlob(t, c, name, "gateway/gateway.kicad_pcb", append(append([]byte{}, board...), '\n'))
+	waitFor("a changed board in the container did not make the design's board parts again", func() bool {
+		e := boardEntry()
+		return e != nil && e.GetInputs() != first
+	})
 }
