@@ -9,12 +9,12 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `23c4f3e5`.
+Last pruned 2026-12-09, at `064868af6`.
 
 ## At a glance
 
 **Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**.
-22 of its 32 queued tickets are closed. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
+24 of its 35 queued tickets are closed. Its exercise ran headless at `064868af6` after PR 2256, and only "Measure keeps up" failed, because it passes (p95 2.2 ms) while it still waits on #2181. Whether #2181 can close is the user's call. #2258 is next: its flip, mask and pop-out rows pass now, and the memory rows judge only headed, where the cut's peak (71.2 MB against 59.6 MB) is the one still over. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
 colour picker, kept per reader in localStorage (`agni.boardLayers.colours`). A theme button cycles
 light, dark and the system's through tsappkit's `ThemeManager`, every page colour is a variable in
 `BasePage.html`, and the browser draws DefaultStyle sheets as DarkStyle by
@@ -23,8 +23,7 @@ blue buttons read dim. Shared per-design colours would be a sidecar the store ke
 closed #2175 on goapplib v0.8.9: any panel but the canvas pops out into its own window, and
 `make exercise-viewer-review`'s `pop out` step passes. A style the viewer rewrites comes from
 `liveStyle()` (`web/src/popouts.ts`). PR 2252 closed #2243: L, M and N work over a popped-out board, through
-tsappkit 0.8.13's `KeyboardShortcutManager.listenTo`. "Measure keeps up" now reads p95 9.2 ms against 16.7 ms, so whether #2181
-can close is worth asking.
+tsappkit 0.8.13's `KeyboardShortcutManager.listenTo`.
 PR 2224 closed #2173: Properties gives a part's footprint size over its pads and courtyard, its
 imperial code, height and side. PR 2225 closed #2178 and #2184: L opens the board's layers beside the
 pointer, Enter shows one alone and the arrows walk them, and a flip carries each row's state to its
@@ -55,18 +54,16 @@ sheet. PR 2214 closed #2207. Every request that only reads a board takes the
 kept one through `readOnlyBoard`, so Measure's features read copies nothing, and the pour board's
 peak fell again to 577 MB. goapplib v0.8.5's `immutable.Cache.Held` gives the profile a
 `compressed answers` line. Epic #2196 serves a board from parts written at ingest, and blocks #2191.
-PR 2239 closed #2236: `GetBoardParts` lists a board's parts by hash and `/parts/{hash}` fetches one.
-PR 2245 added the `--board-parts` A/B (`make measure-board-parts RUNS=3`). PR 2248 closed #2237:
-parts sit on disk beside `--answers-store` or in a temp folder, `/parts/` serves them through
-goapplib's `blobs.Handler` with a token per part, the catalog persists, and a built catalog drops the
-packed board. `--board-parts` is on by default, and `?parts=1` has the viewer fetch parts itself. The
-design cache held after an open fell from 288 MB to 92 MB. The peak is about 60 MB higher with parts
-on, and #2246 (pack one layer at a time) is next for it. #2247 holds the follow-ups: drop the parsed
-board, a token key replicas share, sweeping old parts, and `MemoryPartStore` as a goapplib pushdown.
-Then #2240 (sheets). A plan for it waits on the user: move the writer, catalog and ensure code out of
-`service/boardparts.go` into one pipeline, add a sheet producer that packs and writes one sheet at a time
-(the sheet half of #2246), and keep a catalog per layout and symbols pair. Open questions are one `--parts`
-flag for both kinds, and a catalog per layout.
+PRs 2239, 2245 and 2248 closed #2236 and #2237: a board's parts sit on disk beside `--answers-store`
+or in a temp folder, and `/parts/` serves them with a token per part. PR 2256 closed #2240 and #2246:
+producers (`service/partset.go`) make the board's layers, a chunk at a time, and each schematic sheet
+into parts; a write to `--store` prepares them and records a `PartsManifest`; `GetParts` takes a kind;
+`wait_prepared` and `--prepare-wait` let `agni designs push` wait; a sweep removes parts no manifest
+names; `--parts` replaces `--board-parts`. `architecture/parts.md` has it. The pour board's peak with
+parts on fell from 666 to 602 MB. `agni trial --profile` there shows 130 to 166 MiB live, with a
+551 MiB peak and no limit, and 400 MiB under `GOMEMLIMIT=400MiB`, so most of an unlimited peak is
+the collector's headroom. The retained part is the parsed board (68 MiB), #2247's "drop a producer's
+source". #2259 holds PR 2256's follow-ups, and #2253 reads EDIF a page at a time.
 PR 2249 closed #2187. A clean build at a release tag reports the tag, so `make install` at a tag downloads that release's viewer.
 
 **Missions #1499 (board open) and #1708 (trust every verdict) closed on 2026-12-08.** #1499's
