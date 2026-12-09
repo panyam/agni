@@ -6,6 +6,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/panyam/agni/internal/records/recordstest"
 	"github.com/panyam/oneauth/core"
@@ -178,7 +179,8 @@ func TestOpenALiveDatabaseOrDatastore(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			st, _, err := Open(u(t), "")
+			url := u(t)
+			st, _, err := Open(url, "")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -203,6 +205,54 @@ func TestOpenALiveDatabaseOrDatastore(t *testing.T) {
 			if _, err := keys.ListSubjectAPIKeys(t.Context(), &core.ListSubjectAPIKeysRequest{Subject: "nobody"}); err != nil {
 				t.Fatalf("tokens on a fresh store: %v", err)
 			}
+			mcpAuthRoundTrip(t, url)
 		})
+	}
+}
+
+// A client registered and a token revoked through one Open's MCPAuth are there through another over
+// the same store, as on a second replica (agni issue 2272).
+func TestMCPAuthKeepsClientsAndRevocationsInTheStore(t *testing.T) {
+	for _, backend := range []string{"file", "sqlite"} {
+		t.Run(backend, func(t *testing.T) {
+			dir := t.TempDir()
+			u := "file://" + filepath.ToSlash(dir)
+			if backend == "sqlite" {
+				u = "sqlite://" + filepath.ToSlash(filepath.Join(dir, "agni.db"))
+			}
+			mcpAuthRoundTrip(t, u)
+		})
+	}
+}
+
+func mcpAuthRoundTrip(t *testing.T, u string) {
+	t.Helper()
+	open := func() *Store {
+		st, _, err := Open(u, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { st.Close() })
+		return st
+	}
+	one, err := open().MCPAuth()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := one.Apps.SaveApp(t.Context(), &core.SaveAppRequest{App: &core.AppRegistration{ClientID: "claude-code", ClientDomain: "claude.ai"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := one.Revoked().Revoke("jti-1", time.Now().Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	other, err := open().MCPAuth()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := other.Apps.GetApp(t.Context(), &core.GetAppRequest{ClientID: "claude-code"}); err != nil || got.App == nil || got.App.ClientDomain != "claude.ai" {
+		t.Errorf("the registered client through a second Open: %+v, %v", got, err)
+	}
+	if !other.Revoked().IsRevoked("jti-1") {
+		t.Error("a token revoked through one Open passes through another")
 	}
 }
