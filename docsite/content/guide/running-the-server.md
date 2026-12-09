@@ -531,9 +531,10 @@ Azurite.
 Say a customer's engineers drop boards into the container, a folder per board.
 `--ingest-mount boards` makes each folder of the `boards` mount into a stored design, which the
 server prepares into parts before anyone opens it (agni issue 2268). In a serve.yaml the key is
-`ingest_mount`, a list. The server ingests at start, on each `--poll` pass and on each Event Grid
-delivery for the container. A design id that the mount did not make is left alone, and a folder that
-leaves the container keeps its design.
+`ingest_mount`, a list. The server looks for new folders at start, on each `--poll` pass and on each
+Event Grid delivery for the container. Each design it makes follows its folder, as a linked design
+does, so a board replaced in the container syncs into its design and is prepared again. A design id
+that the mount did not make is left alone, and a folder that leaves the container keeps its design.
 
 A linked design follows its prefix on `--poll`. For changes within seconds, start the server with
 `--azure-event-secret env:AGNI_AZURE_EVENT_SECRET` and subscribe the storage account's

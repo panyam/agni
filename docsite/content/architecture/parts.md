@@ -243,11 +243,15 @@ manifests are all current does no work. Replicas sharing a store run the pass on
 in `--store`. The holder renews the lease after each design it prepares and frees it at the end.
 
 Say a customer drops a board into a blob container the server mounts. `--ingest-mount <mount>` makes
-each folder of that mount into a stored design (agni issue 2268). `DesignService.IngestMount`
-proposes the mount's designs and adds them as `AddDesigns` does with `on_exists` UPDATE. A new folder
-becomes a design, a changed one is updated, and the write reaches the Preparer. The server ingests at
-start, on each `--poll` pass, and on an Event Grid or Graph change in the mount's source. A design id
-the mount did not make is left alone, so a drop never overwrites a pushed design.
+each folder of that mount into a stored design (agni issue 2268). A runtime bucket mount pins each
+file at the version it had when the mount was made, so `DesignService.IngestMount` reads the source
+as it is now through the mount's reader, as a linked artifact's sync does. It proposes designs from
+that listing and adds each new one through `AddDesigns`, with every artifact linked to its folder
+and following it. The write reaches the Preparer. A later change to an ingested board reaches its
+design through `SourceChanged` and `PollSources`, as any linked design's does, and the Preparer makes
+its parts again. The server ingests at start, on each `--poll` pass, and on an Event Grid or Graph
+change in the mount's source. A design id the mount did not make is left alone, so a drop never
+overwrites a pushed design.
 
 ## Sweeping old parts
 
