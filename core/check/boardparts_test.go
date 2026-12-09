@@ -94,7 +94,7 @@ func TestAReadOfOneNetFetchesOnlyItsLayers(t *testing.T) {
 // A failed part read is an error, and the board keeps nothing from it, so the next read tries again.
 func TestAFailedPartReadIsNotKept(t *testing.T) {
 	boom := errors.New("store unreachable")
-	m, layers, src := partsModel(t)
+	_, layers, src := partsModel(t)
 	index := src.Index
 	down := true
 	src.Index = func(ctx context.Context) (*geom.BoardNetIndex, error) {
@@ -104,7 +104,7 @@ func TestAFailedPartReadIsNotKept(t *testing.T) {
 		return index(ctx)
 	}
 	// The model copied the source when it was built, so rebuild it over the wrapped index.
-	m = NewModel(&ir.Design{}, WithBoardParts(*src, 1e6))
+	m := NewModel(&ir.Design{}, WithBoardParts(*src, 1e6))
 	ctx := context.Background()
 	if _, err := m.Board().NetNames(ctx); !errors.Is(err, boom) {
 		t.Fatalf("NetNames with the index unreachable = %v, want its error", err)
