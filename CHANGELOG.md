@@ -8,6 +8,33 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.17.0] - 2026-12-09
+
+A server keeps a design's board layers and sheets as parts on disk, panels pop out into their own windows, the viewer has a dark theme and layer colours, boards draw their mask and paste windows, and a fresh page opens on the sheet. Full write-up in [`RELEASES/v0.17.0.md`](RELEASES/v0.17.0.md).
+
+### Added
+
+- Board layers and sheets made into parts when a design is written, kept on disk with a manifest, served from `/parts/{hash}` with a token per part, and on by default (PRs 2239, 2245, 2248, 2256, 2261).
+- Any panel but the canvas pops out into its own window, and a popped-out board takes L, M and N (PRs 2244, 2252).
+- A dark theme (PR 2235) and a colour per board layer (PR 2232).
+- Solder mask and paste windows from KiCad, ODB++ and IPC-2581, and each untented via's (PRs 2230, 2254).
+- A part's footprint size, height and side in Properties, and `board.footprint_size` (PRs 2224, 2229).
+- L opens a board's layers beside the pointer, and a flip carries each layer's state (PR 2225).
+- `agni designs put --type` (PR 2233).
+
+### Changed
+
+- A fresh page opens on the sheet, with Agreement, Diff and Changes in a Compare drawer (PR 2260).
+- M and N act on the board under the pointer, and their buttons left the bars (PR 2225).
+- A query that reaches the board through a predicate reads the board (PR 2229).
+- Cold opens go through gocurrent's `KeyGate` (PR 2241); goapplib v0.8.15, tsappkit v0.8.14, gocurrent v0.1.5 (PRs 2241, 2250, 2261).
+
+### Fixed
+
+- A clean build at a release tag reports the tag (PR 2249).
+- IPC-2581 reads a pin's turn and `RectRound` pads (PR 2254).
+- `make try JOURNEY=measure-a-board` plays every step (PR 2234).
+
 ## [v0.16.2] - 2026-12-08
 
 This release only moves agni onto today's panyam library releases.
