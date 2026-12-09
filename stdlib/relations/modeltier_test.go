@@ -26,7 +26,7 @@ func TestModelTiersMatchTheCatalog(t *testing.T) {
 	}
 	var union []facts.Row
 	for _, kind := range []string{facts.KindNetlist, facts.KindDatasheet, facts.KindBoard} {
-		rows := ModelTier(m, kind)
+		rows := mustTier(m, kind)
 		if len(rows) == 0 {
 			t.Errorf("tier %s projects no row on the fixture, so it proves nothing", kind)
 		}
@@ -38,7 +38,7 @@ func TestModelTiersMatchTheCatalog(t *testing.T) {
 		union = append(union, rows...)
 	}
 	sortFacts(union)
-	all := Facts(m)
+	all := mustFacts(m)
 	if len(union) != len(all) {
 		t.Fatalf("the tiers project %d rows and Facts %d", len(union), len(all))
 	}
@@ -54,12 +54,12 @@ func TestModelTiersMatchTheCatalog(t *testing.T) {
 // only what it reads (agni issue 739).
 func TestTheNetlistTierReadsNoGatedTier(t *testing.T) {
 	rec := check.NewRecordingModel(tierModel())
-	ModelTier(rec, facts.KindNetlist)
+	mustTier(rec, facts.KindNetlist)
 	if got := rec.Read(); slices.Contains(got, check.TierParam) || slices.Contains(got, check.TierBoard) {
 		t.Errorf("projecting the netlist tier read %v", got)
 	}
 	rec.Reset()
-	Facts(rec)
+	mustFacts(rec)
 	if got := rec.Read(); !slices.Contains(got, check.TierParam) || !slices.Contains(got, check.TierBoard) {
 		t.Errorf("the whole base read %v, want both gated tiers, so the check above can fail", got)
 	}
@@ -70,7 +70,7 @@ func TestTheNetlistTierReadsNoGatedTier(t *testing.T) {
 func TestAModelTierIsSizedExactly(t *testing.T) {
 	m := tierModel()
 	for _, kind := range []string{facts.KindNetlist, facts.KindDatasheet, facts.KindBoard} {
-		rows := ModelTier(m, kind)
+		rows := mustTier(m, kind)
 		if len(rows) < 2 {
 			t.Fatalf("tier %s projects %d rows on the fixture, too few to regrow", kind, len(rows))
 		}

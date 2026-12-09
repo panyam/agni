@@ -1,6 +1,7 @@
 package facts
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"maps"
@@ -34,6 +35,11 @@ import (
 // rather than a copy.
 type Projector func(check.Model) []Row
 
+// TierProjector derives rows from a Model as Projector does, under the caller's context, and can fail.
+// A tier whose reads fetch parts, such as the board's (agni issue 2302), returns the error rather than
+// an empty result, so a query tells "no rows" from "could not read them".
+type TierProjector func(context.Context, check.Model) ([]Row, error)
+
 // SpecLibProjector derives rows from a whole datasheet spec library with NO design (WS10-010), the
 // library-wide analogue of Projector, so a corpus can be searched without loading a board.
 type SpecLibProjector func([]*parampb.PartSpec) []Row
@@ -49,12 +55,12 @@ type SpecLibProjector func([]*parampb.PartSpec) []Row
 type BuiltinFacts struct {
 	Schema  map[string][]Field
 	Catalog []RelationInfo
-	Model   Projector
+	Model   TierProjector
 	// ModelTier projects the rows of the relations whose catalog Kind is kind, and nothing else.
 	// Over every kind the catalog uses, its rows are exactly Model's. It is optional. When set, an
 	// engine projects one tier when a query first reads a relation of it, so a query over netlist
 	// relations never reads the board or the datasheet tier (agni issue 739).
-	ModelTier func(m check.Model, kind string) []Row
+	ModelTier func(ctx context.Context, m check.Model, kind string) ([]Row, error)
 	SpecLib   SpecLibProjector
 	Doc       func(name string) string
 }
@@ -446,10 +452,15 @@ func (r *Registry) Installed() bool { return len(r.schema) > 0 }
 // An extension row is stamped with the name it was REGISTERED under, overriding whatever the projector
 // put in Row.Relation, so a projector cannot answer under a name nothing registered and shadow
 // another. The built-in payload is one pass over many relations, so its rows keep their own Relation.
-func (r *Registry) Rows(m check.Model) []Row {
+// A tier that cannot read its part of the Model fails the whole projection.
+func (r *Registry) Rows(ctx context.Context, m check.Model) ([]Row, error) {
 	var out []Row
 	if r.builtin.Model != nil {
-		out = append(out, r.builtin.Model(m)...)
+		rows, err := r.builtin.Model(ctx, m)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, rows...)
 	}
 	for _, rel := range r.extension {
 		for _, row := range rel.Project(m) {
@@ -457,7 +468,7 @@ func (r *Registry) Rows(m check.Model) []Row {
 			out = append(out, row)
 		}
 	}
-	return out
+	return out, nil
 }
 
 // Unit names the projection that yields rel's rows, and returns that projection. Every relation
@@ -466,7 +477,7 @@ func (r *Registry) Rows(m check.Model) []Row {
 // ModelTier, and an extension relation is a unit of its own. Unit returns "" and Rows when the
 // registry cannot project rel alone, and the caller then projects the whole base. ok is false for
 // a name the registry holds no relation for.
-func (r *Registry) Unit(rel string) (unit string, project Projector, ok bool) {
+func (r *Registry) Unit(rel string) (unit string, project TierProjector, ok bool) {
 	if _, ok := r.schema[rel]; !ok {
 		return "", nil, false
 	}
@@ -474,19 +485,19 @@ func (r *Registry) Unit(rel string) (unit string, project Projector, ok bool) {
 		if ext.Name == rel {
 			name := ext.Name
 			p := ext.Project
-			return "relation:" + name, func(m check.Model) []Row {
+			return "relation:" + name, func(_ context.Context, m check.Model) ([]Row, error) {
 				var out []Row
 				for _, row := range p(m) {
 					row.Relation = name
 					out = append(out, row)
 				}
-				return out
+				return out, nil
 			}, true
 		}
 	}
 	if kind, has := r.kindOf[rel]; has && r.builtin.ModelTier != nil {
 		tier := r.builtin.ModelTier
-		return "tier:" + kind, func(m check.Model) []Row { return tier(m, kind) }, true
+		return "tier:" + kind, func(ctx context.Context, m check.Model) ([]Row, error) { return tier(ctx, m, kind) }, true
 	}
 	return "", r.Rows, true
 }

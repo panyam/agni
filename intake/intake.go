@@ -7,11 +7,13 @@
 package intake
 
 import (
+	"context"
 	"fmt"
 	"sort"
 	"strings"
 
 	"github.com/panyam/agni/core/check"
+	"github.com/panyam/agni/core/facts"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/stdlib/relations"
 )
@@ -134,7 +136,12 @@ func Build(m check.Model) *Skeleton {
 
 	// Rail nominals, the name-derived nominal of each rail net kept as the VOLTAGE only (Num), distinct.
 	seen := map[float64]bool{}
-	for _, f := range relations.Facts(m) {
+	// The netlist tier reads no board, so nothing in it fetches a part and it cannot fail.
+	netlist, err := relations.ModelTier(context.Background(), m, facts.KindNetlist)
+	if err != nil {
+		panic(fmt.Sprintf("intake: the netlist tier failed: %v", err))
+	}
+	for _, f := range netlist {
 		if f.Relation == relations.RelNetNominalVoltage && f.Num != nil && !seen[*f.Num] {
 			seen[*f.Num] = true
 			s.RailNominals = append(s.RailNominals, *f.Num)

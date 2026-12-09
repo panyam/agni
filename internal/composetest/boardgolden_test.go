@@ -110,7 +110,11 @@ func TestBoardResultsMatchTheGoldenRecord(t *testing.T) {
 				t.Fatal(err)
 			}
 			g := boardGolden{Findings: fs, Verdicts: vs}
-			for _, r := range e.Registry().Rows(check.NewModel(d, check.WithBoard(bg))) {
+			rows, err := e.Registry().Rows(context.Background(), check.NewModel(d, check.WithBoard(bg)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, r := range rows {
 				if strings.HasPrefix(r.Relation, "board.") {
 					g.Rows = append(g.Rows, r)
 				}

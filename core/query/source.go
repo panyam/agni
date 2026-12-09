@@ -1,6 +1,8 @@
 package query
 
 import (
+	"context"
+	"fmt"
 	"slices"
 	"sort"
 	"strconv"
@@ -43,27 +45,36 @@ func newModelSource(reg *facts.Registry, m check.Model) *modelSource {
 	return &modelSource{reg: reg, vocab: reg.Vocabulary(), env: facts.NewEnv(m), m: m, rows: map[string][]facts.Row{}, units: map[string]bool{}}
 }
 
-// rowsOf returns rel's rows, projecting the unit that yields them on first use.
-func (s *modelSource) rowsOf(rel string) []facts.Row {
+// rowsOf returns rel's rows, projecting the unit that yields them on first use. A projection that
+// fails files nothing, so the next query that needs the unit projects it again.
+func (s *modelSource) rowsOf(ctx context.Context, rel string) ([]facts.Row, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.m == nil {
-		return s.rows[rel]
+		return s.rows[rel], nil
 	}
 	unit, project, ok := s.reg.Unit(rel)
 	if !ok || s.units[unit] {
-		return s.rows[rel]
+		return s.rows[rel], nil
 	}
 	if unit == "" {
 		// The registry cannot project rel alone, so the whole base is filed at once.
+		rows, err := s.reg.Rows(ctx, s.m)
+		if err != nil {
+			return nil, err
+		}
 		clear(s.rows)
-		fileRows(s.rows, s.reg.Rows(s.m))
+		fileRows(s.rows, rows)
 		s.m = nil
-		return s.rows[rel]
+		return s.rows[rel], nil
+	}
+	rows, err := project(ctx, s.m)
+	if err != nil {
+		return nil, err
 	}
 	s.units[unit] = true
-	fileRows(s.rows, project(s.m))
-	return s.rows[rel]
+	fileRows(s.rows, rows)
+	return s.rows[rel], nil
 }
 
 // fileRows files rows under their relations. A model tier comes sorted by relation, so each
@@ -97,9 +108,25 @@ func (s *modelSource) Schema(rel string) (ns.Schema, bool) {
 }
 
 // Tuples implements ns.Source, reading each row's slots in the relation's declared order.
+//
+// The engine reads through TuplesContext instead, since a modelSource is an ns.ContextSource. A read
+// that fails here panics, because an empty answer would read as a relation with no rows.
 func (s *modelSource) Tuples(rel string) []ns.Tuple {
+	t, err := s.TuplesContext(context.Background(), rel)
+	if err != nil {
+		panic(fmt.Sprintf("reading %s: %v", rel, err))
+	}
+	return t
+}
+
+// TuplesContext implements ns.ContextSource. A tier that cannot read its part of the design, such as
+// a board whose parts the host could not fetch (agni issue 2302), fails the query that asked.
+func (s *modelSource) TuplesContext(ctx context.Context, rel string) ([]ns.Tuple, error) {
 	fields, _ := s.reg.SchemaOf(rel)
-	rows := s.rowsOf(rel)
+	rows, err := s.rowsOf(ctx, rel)
+	if err != nil {
+		return nil, err
+	}
 	out := make([]ns.Tuple, len(rows))
 	for i, f := range rows {
 		vals := make([]Value, len(fields))
@@ -108,7 +135,7 @@ func (s *modelSource) Tuples(rel string) []ns.Tuple {
 		}
 		out[i] = ns.Tuple{Vals: vals, Cites: f.Cites}
 	}
-	return out
+	return out, nil
 }
 
 // Relations implements ns.Source with the vocabulary's base relations, in the order a did-you-mean

@@ -1,6 +1,7 @@
 package relations
 
 import (
+	"context"
 	"fmt"
 	"math"
 	"sort"
@@ -216,22 +217,26 @@ func metres(mm float64) *float64 {
 // Facts projects the Model into the fact base, sorted so two calls on one Model are equal. A
 // relation is empty when the Model lacks its tier (no --params means no param rows); Facts never
 // fabricates.
-func Facts(m check.Model) []facts.Row {
+func Facts(ctx context.Context, m check.Model) ([]facts.Row, error) {
 	var out []facts.Row
 	for _, t := range modelTiers {
 		for _, project := range t.projectors {
-			out = append(out, project(m)...)
+			rows, err := project(ctx, m)
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, rows...)
 		}
 	}
 	sortFacts(out)
-	return out
+	return out, nil
 }
 
 // ModelTier projects the relations whose catalog Kind is kind, and nothing else. It is the
 // registry's facts.BuiltinFacts.ModelTier, so a query over netlist relations never reads the board
 // or the datasheet tier (agni issue 739). TestModelTiersMatchTheCatalog holds every row to its
 // tier.
-func ModelTier(m check.Model, kind string) []facts.Row {
+func ModelTier(ctx context.Context, m check.Model, kind string) ([]facts.Row, error) {
 	// Each projector's rows are gathered first and copied once into a slice of the exact size.
 	// Appending them in turn regrew the slice, about 25 MB on Jetson's check run (agni issue 2138).
 	var parts [][]facts.Row
@@ -241,7 +246,10 @@ func ModelTier(m check.Model, kind string) []facts.Row {
 			continue
 		}
 		for _, project := range t.projectors {
-			rows := project(m)
+			rows, err := project(ctx, m)
+			if err != nil {
+				return nil, err
+			}
 			parts = append(parts, rows)
 			n += len(rows)
 		}
@@ -251,15 +259,24 @@ func ModelTier(m check.Model, kind string) []facts.Row {
 		out = append(out, rows...)
 	}
 	sortFacts(out)
+	return out, nil
+}
+
+// plain lets projectors that cannot fail sit in a tier beside ones that can.
+func plain(ps ...facts.Projector) []facts.TierProjector {
+	out := make([]facts.TierProjector, len(ps))
+	for i, p := range ps {
+		out[i] = func(_ context.Context, m check.Model) ([]facts.Row, error) { return p(m), nil }
+	}
 	return out
 }
 
 // modelTiers lists each projector under the catalog Kind of the relations it emits.
 var modelTiers = []struct {
 	kind       string
-	projectors []facts.Projector
+	projectors []facts.TierProjector
 }{
-	{facts.KindNetlist, []facts.Projector{
+	{facts.KindNetlist, plain(
 		netMaxVoltageFacts,
 		netNominalVoltageFacts,
 		netSignalLevelFacts,
@@ -302,8 +319,8 @@ var modelTiers = []struct {
 		netClassDefFacts,
 		hasNetClassDefsFacts,
 		netDeclaredFacts,
-	}},
-	{facts.KindDatasheet, []facts.Projector{
+	)},
+	{facts.KindDatasheet, plain(
 		paramFacts,
 		paramRangeFacts,
 		paramTypFacts,
@@ -315,10 +332,10 @@ var modelTiers = []struct {
 		audienceFacts,
 		esdRatedFacts,
 		componentDeviceClassFacts,
-	}},
-	{facts.KindBoard, []facts.Projector{
+	)},
+	{facts.KindBoard, plain(
 		boardFacts,
-	}},
+	)},
 }
 
 // sortFacts orders fact rows by (relation, subject, object), for both Facts and SpecLibFacts.

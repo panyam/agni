@@ -23,7 +23,7 @@ func switchingRelationDesign() *ir.Design {
 // with the switching role, so "a rail that is not a power-stage node" becomes writable in
 // datalog. Until this existed only the feedback half of that pair could be said.
 func TestSwitchingRelationProjectsThePowerStageNodes(t *testing.T) {
-	byRel := factsByRelation(Facts(check.NewModel(switchingRelationDesign())))
+	byRel := factsByRelation(mustFacts(check.NewModel(switchingRelationDesign())))
 
 	got := map[string]bool{}
 	for _, f := range byRel[RelSwitching] {
@@ -49,7 +49,7 @@ func TestSwitchingRelationProjectsThePowerStageNodes(t *testing.T) {
 // exclusion. It is kept as a ratchet. The two answers agreed by delegation and nothing asserted
 // it, so a future change to either could part them silently.
 func TestRailExcludesBothRegulatorInternalRoles(t *testing.T) {
-	byRel := factsByRelation(Facts(check.NewModel(switchingRelationDesign())))
+	byRel := factsByRelation(mustFacts(check.NewModel(switchingRelationDesign())))
 
 	rails := map[string]bool{}
 	for _, f := range byRel[RelRail] {

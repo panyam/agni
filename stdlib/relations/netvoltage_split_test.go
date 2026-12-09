@@ -38,7 +38,7 @@ func voltageNameDesign() *ir.Design {
 // documented as a rail nominal. Before the split it did. The number was right, and the relation
 // holding it was wrong.
 func TestSignalNetLevelIsNotARailNominal(t *testing.T) {
-	byRel := factsByRelation(Facts(check.NewModel(voltageNameDesign())))
+	byRel := factsByRelation(mustFacts(check.NewModel(voltageNameDesign())))
 
 	for _, f := range byRel[RelNetNominalVoltage] {
 		if f.Subject == "U3_12_U7_4_3V3" {
@@ -62,7 +62,7 @@ func TestSignalNetLevelIsNotARailNominal(t *testing.T) {
 // The other half. Gating must not drop the relation's actual subject. A named rail still projects
 // a nominal, and does not leak into the signal relation.
 func TestRailStillProjectsANominalAndNotALevel(t *testing.T) {
-	byRel := factsByRelation(Facts(check.NewModel(voltageNameDesign())))
+	byRel := factsByRelation(mustFacts(check.NewModel(voltageNameDesign())))
 
 	found := false
 	for _, f := range byRel[RelNetNominalVoltage] {
@@ -87,7 +87,7 @@ func TestRailStillProjectsANominalAndNotALevel(t *testing.T) {
 // A consumer that wants both can then ask for both without deduping. A consumer that wants rails
 // can be sure it never receives a level.
 func TestNominalAndLevelArePartitioned(t *testing.T) {
-	byRel := factsByRelation(Facts(check.NewModel(voltageNameDesign())))
+	byRel := factsByRelation(mustFacts(check.NewModel(voltageNameDesign())))
 
 	seen := map[string]int{}
 	for _, f := range byRel[RelNetNominalVoltage] {
@@ -124,7 +124,7 @@ func regulatorInternalDesign() *ir.Design {
 // where they restate the identical wrong number under a relation that claims less. This test fails
 // for that fix as loudly as it does for no fix.
 func TestRegulatorInternalIsNeitherRailNorSignal(t *testing.T) {
-	byRel := factsByRelation(Facts(check.NewModel(regulatorInternalDesign())))
+	byRel := factsByRelation(mustFacts(check.NewModel(regulatorInternalDesign())))
 
 	for _, rel := range []string{RelNetNominalVoltage, RelNetSignalLevel} {
 		for _, f := range byRel[rel] {
