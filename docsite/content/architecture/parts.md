@@ -140,8 +140,14 @@ a sweep removes it and passes goapplib's store contract.
 | `--answers-store` | Where the parts go |
 |---|---|
 | `file:///srv/agni/answers` | `/srv/agni/answers/parts`, kept across restarts |
-| `s3://`, `gs://` or `azblob://` | the bucket's `<prefix>/parts`, behind a copy in a temp folder |
+| `s3://`, `gs://` or `azblob://` | the bucket's `<prefix>/parts`, behind a local copy in `--parts-cache`, or in a temp folder without it |
 | empty | a temp folder this process removes when it stops |
+
+A pod that restarts with no `--parts-cache` starts with no local copies, so the first reader of
+each part waits while the server fetches it from the bucket (agni issue 2277). With the flag, the
+copies stay in that folder, and a restarted server sends them from disk. A lost or partial copy is
+fetched again and checked against its hash. The Helm chart points the flag at its data volume when
+`serve.answers_store` is a bucket.
 
 Each catalog goes in the design cache's persistent tier. A server that restarts over the same store
 restores a catalog and sends its parts without reading the design. A restored catalog may name a
@@ -205,6 +211,24 @@ parts: sheets (faithful|glyph) ready, 16 parts in 900 ms
 Manifests sit beside the parts: in `--answers-store`, or in memory when the server has none. A read
 of a design no write reached, such as one in a mounted folder, still builds its catalogs when it
 first asks, as before.
+
+### Designs no write reaches
+
+Say a team upgrades from v0.16, whose stored designs have no manifests, or installs a release that
+bumps a producer's version. No write reaches those designs, so the Preparer never sees them. Each
+open then packs the board on demand, and the sweep removes those parts a day later, since no manifest
+names them. With `--answers-store`, a server runs `Preparer.Backfill` as it starts (agni issue
+2274). It reads each stored design's manifest and queues a design with none, or with an entry that is
+not done or that another producer version made. It reads no design file, so a server whose
+manifests are all current does no work. Replicas sharing a store run the pass once, through a lease
+in `--store`. The holder renews the lease after each design it prepares and frees it at the end.
+
+Say a customer drops a board into a blob container the server mounts. `--ingest-mount <mount>` makes
+each folder of that mount into a stored design (agni issue 2268). `DesignService.IngestMount`
+proposes the mount's designs and adds them as `AddDesigns` does with `on_exists` UPDATE. A new folder
+becomes a design, a changed one is updated, and the write reaches the Preparer. The server ingests at
+start, on each `--poll` pass, and on an Event Grid or Graph change in the mount's source. A design id
+the mount did not make is left alone, so a drop never overwrites a pushed design.
 
 ## Sweeping old parts
 
