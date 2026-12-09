@@ -19,6 +19,7 @@ import (
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/readers/formats"
+	"google.golang.org/protobuf/proto"
 )
 
 var updateBoardGolden = flag.Bool("update-board-golden", false, "rewrite testdata/boardgolden from this build")
@@ -112,9 +113,10 @@ func TestBoardResultsMatchTheGoldenRecord(t *testing.T) {
 			}{
 				{"parsed", func() check.Model { return check.NewModel(d, check.WithBoard(bg)) }},
 				// The same board cut into the parts a server writes, read back one part at a time
-				// (agni issue 2302). Features come back grouped by layer, as the parts serve them.
+				// (agni issue 2302). Each piece goes through its wire form, as a store holds it, and features come
+				// back grouped by layer, as the parts serve them.
 				{"parts", func() check.Model {
-					return check.NewModel(d, check.WithBoardParts(check.PartsFromPieces(check.SplitBoard(bg), featuresByLayer(render.BoardFeatures(bg))), render.BoardUnitsPerMm(bg)))
+					return check.NewModel(d, check.WithBoardParts(check.PartsFromPieces(stored(t, check.SplitBoard(bg)), storedFeatures(t, featuresByLayer(render.BoardFeatures(bg)))), render.BoardUnitsPerMm(bg)))
 				}},
 			}
 			for _, src := range sources {
@@ -188,6 +190,48 @@ func featuresByLayer(fs []*geom.BoardFeature) []*geom.BoardFeature {
 	var out []*geom.BoardFeature
 	for _, l := range order {
 		out = append(out, by[l]...)
+	}
+	return out
+}
+
+// stored is p as a part store hands it back: each piece marshalled and read again. The wire drops
+// what a proto3 scalar cannot carry, such as a negative zero.
+func stored(t *testing.T, p check.BoardPieces) check.BoardPieces {
+	t.Helper()
+	again := func(m, into proto.Message) {
+		b, err := proto.MarshalOptions{Deterministic: true}.Marshal(m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := proto.Unmarshal(b, into); err != nil {
+			t.Fatal(err)
+		}
+	}
+	out := check.BoardPieces{Index: &geom.BoardNetIndex{}, Drills: &geom.BoardDrills{}, Placements: &geom.BoardPlacements{}}
+	again(p.Index, out.Index)
+	again(p.Drills, out.Drills)
+	again(p.Placements, out.Placements)
+	for _, l := range p.Layers {
+		c := &geom.BoardLayerCopper{}
+		again(l, c)
+		out.Layers = append(out.Layers, c)
+	}
+	return out
+}
+
+// storedFeatures is fs as the board's feature parts hand them back, each through its wire form.
+func storedFeatures(t *testing.T, fs []*geom.BoardFeature) []*geom.BoardFeature {
+	t.Helper()
+	out := make([]*geom.BoardFeature, len(fs))
+	for i, f := range fs {
+		b, err := proto.Marshal(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out[i] = &geom.BoardFeature{}
+		if err := proto.Unmarshal(b, out[i]); err != nil {
+			t.Fatal(err)
+		}
 	}
 	return out
 }

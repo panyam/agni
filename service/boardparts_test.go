@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"github.com/panyam/agni/core/check"
 	"io"
 	"maps"
 	"slices"
@@ -582,4 +583,77 @@ func TestServingFromPartsDropsAPersistedBoard(t *testing.T) {
 			t.Errorf("persist %v: %d board parses after the next read; want 1, a restore or the kept board", persist, got)
 		}
 	}
+}
+
+// The board's parts hold the analysis parts a check reads (agni issue 2302), each what SplitBoard
+// cuts from the same board.
+func TestBoardPartsHoldTheAnalysisParts(t *testing.T) {
+	svc, snap := jetsonPartsService(t)
+	ctx := context.Background()
+	resp, err := svc.GetParts(ctx, &webapi.GetPartsRequest{Snapshot: snap, Kind: boardKind})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cat := resp.GetBoard()
+	// The service's own board, as its producer read it.
+	sctx, s, err := svc.projects.Snapshot(ctx, snap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := svc.rawBoardFor(sctx, s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := check.SplitBoard(b)
+	for _, c := range []struct {
+		name string
+		ref  *webapi.PartRef
+		want proto.Message
+	}{
+		{"net index", cat.GetNetIndex(), want.Index},
+		{"drills", cat.GetDrills(), want.Drills},
+		{"placements", cat.GetPlacements(), want.Placements},
+	} {
+		if c.ref == nil {
+			t.Errorf("the catalog names no %s part", c.name)
+			continue
+		}
+		if got := openPart(t, svc, c.ref); !proto.Equal(got, onWire(t, c.want)) {
+			t.Errorf("the %s part differs from SplitBoard's", c.name)
+		}
+	}
+	copper := map[string]*webapi.PartRef{}
+	for _, lp := range cat.GetLayers() {
+		if lp.GetCopper() != nil {
+			copper[lp.GetLayer()] = lp.GetCopper()
+		}
+	}
+	if len(copper) != len(want.Layers) || len(want.Layers) < 2 {
+		t.Fatalf("%d layers carry copper parts, want SplitBoard's %d", len(copper), len(want.Layers))
+	}
+	for _, l := range want.Layers {
+		ref := copper[l.GetLayer()]
+		if ref == nil {
+			t.Errorf("no copper part for %s", l.GetLayer())
+			continue
+		}
+		if got := openPart(t, svc, ref); !proto.Equal(got, onWire(t, l)) {
+			t.Errorf("%s's copper part differs from SplitBoard's", l.GetLayer())
+		}
+	}
+}
+
+// onWire is m as a part store hands it back, marshalled and read again. The wire drops what a proto3
+// scalar cannot carry, such as a pad's rotation of negative zero.
+func onWire(t *testing.T, m proto.Message) proto.Message {
+	t.Helper()
+	b, err := proto.Marshal(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := m.ProtoReflect().New().Interface()
+	if err := proto.Unmarshal(b, out); err != nil {
+		t.Fatal(err)
+	}
+	return out
 }
