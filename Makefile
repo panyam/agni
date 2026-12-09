@@ -780,7 +780,8 @@ exercise-board-slowlink: ui agni
 
 # The viewer improvements mission's exercise (#2191, agni issue 2190). It reviews the Jetson cut
 # beside its schematic, then the ten-layer pour board tools/pourboard writes, with meandered tracks
-# and a part in every cell (about 250k primitives), on two servers run with --diagnostics. Each step waits on its ticket until GitHub reports it closed (hack/closed_tickets.sh).
+# and a part in every cell (about 250k primitives) and a copper-free keepout at its centre, on two
+# servers run with --diagnostics. Each step waits on its ticket until GitHub reports it closed (hack/closed_tickets.sh).
 # JUDGE=1 judges the timed steps and each server's peak memory against
 # web/browser/viewer-review-baseline.json. It prints the table and writes it to
 # $(EXERCISE_OUT)/viewer-review.md, with the memory it read in viewer-review-memory.json.
@@ -788,7 +789,7 @@ exercise-board-slowlink: ui agni
 exercise-viewer-review: HEADED ?= 1
 exercise-viewer-review: ui agni
 	mkdir -p $(EXERCISE_OUT)/pourboard
-	$(GO) run ./tools/pourboard -meander 16 -parts -o $(EXERCISE_OUT)/pourboard/pourboard.xml
+	$(GO) run ./tools/pourboard -meander 16 -parts -keepout 4 -o $(EXERCISE_OUT)/pourboard/pourboard.xml
 	cd web && CLOSED_TICKETS=$$(../hack/closed_tickets.sh browser/viewer-review.spec.ts) JUDGE=1 POURBOARD_DIR=$(abspath $(EXERCISE_OUT))/pourboard HEADED=$(HEADED) SLOWMO=0 EXERCISE_OUT=$(EXERCISE_OUT) pnpm exec vitest run -c vitest.browser.config.ts browser/viewer-review.spec.ts; \
 		status=$$?; cat $(EXERCISE_OUT)/viewer-review.md 2>/dev/null; exit $$status
 
