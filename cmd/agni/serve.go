@@ -123,6 +123,7 @@ func serveCmd() *cobra.Command {
 	var grantWriteFlags []string
 	var grantsFile string
 	var pollEvery time.Duration
+	var ingestMounts []string
 	var bootstrapPath, configPath string
 	c := &cobra.Command{
 		Use:   "serve",
@@ -185,6 +186,9 @@ func serveCmd() *cobra.Command {
 			}
 			if pollEvery < 0 {
 				return fmt.Errorf("--poll %s: want a positive duration, such as 5m", pollEvery)
+			}
+			if len(ingestMounts) > 0 && (store == nil || uploadsDir == "") {
+				return fmt.Errorf("--ingest-mount makes stored designs from a mount's folders, so it needs --store and --uploads")
 			}
 			hookSecret, graphState, azureSecret, err := hookSecrets(webhookSecretRef, graphStateRef, azureEventRef)
 			if err != nil {
@@ -287,7 +291,7 @@ func serveCmd() *cobra.Command {
 				grants:        granted,
 				writeGrants:   writable,
 				auth:          auth, tlsCert: tlsCert, tlsKey: tlsKey, trustedProxies: proxies, connectionsKey: connectionsKey, oidcSignIn: oidcIn,
-				webhookSecret: hookSecret, graphState: graphState, azureEventSecret: azureSecret, s3Endpoint: s3Endpoint, gcsEndpoint: gcsEndpoint, graphAPI: graphAPI, azblobEndpoint: azblobEndpoint, mountLimits: mounts.Limits{MaxBytes: mountMaxBytes, MaxFiles: mountMaxFiles}, poll: pollEvery, bootstrap: plan, githubSignIn: signIn, publicURL: publicURL,
+				webhookSecret: hookSecret, graphState: graphState, azureEventSecret: azureSecret, s3Endpoint: s3Endpoint, gcsEndpoint: gcsEndpoint, graphAPI: graphAPI, azblobEndpoint: azblobEndpoint, mountLimits: mounts.Limits{MaxBytes: mountMaxBytes, MaxFiles: mountMaxFiles}, poll: pollEvery, ingest: ingestMounts, bootstrap: plan, githubSignIn: signIn, publicURL: publicURL,
 				addr: addr, webDir: webDir, mountRoot: mountRoot, nativeTools: nativeTools,
 				datasheetsURL: datasheetsURL, theme: theme, paramsDir: paramsDir, paramsURL: paramsURL,
 				profilePath: profilePath, conventions: conventions,
@@ -404,6 +408,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&bootstrapPath, "bootstrap", "", "a YAML file naming the connections, mounts, packs, designs and projects this server should hold (agni issue 1808). The server applies it at start and again until every entry applies, and /readyz answers 503 until then. An entry that already matches is left alone. A stored design, pack or project the file doesn't name is logged, and prune: true in the file deletes it. Needs --store and --uploads")
 	c.Flags().StringVar(&configPath, "config", "", "a YAML file that sets these flags (agni issue 1853). Each key is a flag's name, with underscores for dashes, and sections nest: github: {client_id: x} sets --github-client-id. A list sets a list flag. bootstrap: holds the --bootstrap resources inline, or names their file. A flag typed here wins over the file, and an unknown key stops the server before it listens. A value is passed as written, so a path resolves as the flag's would and a secret stays an env: or file: reference")
 	c.Flags().DurationVar(&pollEvery, "poll", 0, "ask every source a linked design follows whether it moved, this often, such as 5m (agni issue 1726). It resolves each branch or folder once per pass, one request to GitHub for a repo, and syncs or marks the designs behind it. Servers sharing a store take turns through a lease in it (agni issue 1827). 0 polls nothing. Needs --store and --uploads")
+	c.Flags().StringArrayVar(&ingestMounts, "ingest-mount", nil, "a mount whose folders become stored designs as they arrive, such as the blob container a customer drops boards into (agni issue 2268); repeatable. The server proposes the designs the mount's files make, as agni propose does, adds each new one and updates each one whose files changed, so it is prepared into parts before anyone opens it. It does this once at start, on each --poll pass, and on each Event Grid or Graph change in the mount's source. A design id the mount did not make is left alone, and a folder that leaves the mount keeps its design. Needs --store and --uploads")
 	c.Flags().StringVar(&tlsCert, "tls-cert", "", "a PEM certificate file to serve HTTPS with, HTTP/2 included, so gRPC clients reach the server over TLS; with --tls-key")
 	c.Flags().StringVar(&tlsKey, "tls-key", "", "the PEM private key file for --tls-cert")
 	c.Flags().StringSliceVar(&trustedProxy, "trusted-proxy", nil, "the proxy that ends TLS in front of the server, as an address or a CIDR range such as 10.0.0.0/8, comma-separated or repeated (agni issue 1810). With it, --auth serves plain HTTP on any address, and a request from one of these that says X-Forwarded-Proto: https gets Secure cookies. A forwarded header from any other peer is ignored. The proxy must set X-Forwarded-Proto itself rather than pass on the client's")
@@ -595,6 +600,8 @@ type viewerOpts struct {
 	mountLimits mounts.Limits
 	// poll is --poll, how often the server asks followed sources whether they moved. 0 never asks.
 	poll time.Duration
+	// ingest is --ingest-mount, the mounts whose folders become stored designs as they arrive.
+	ingest []string
 	// bootstrap is --bootstrap read, the resources the server makes at start. Nil makes none.
 	bootstrap *service.BootstrapPlan
 	// follow, when non-nil, receives the server's follower, for a test to wait on its moves.
@@ -1048,7 +1055,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		})
 		// A push or a poll moves the designs and packs that follow a branch or a folder (agni
 		// issues 1726, 1801).
-		f := &follower{designs: designSvc, packs: packSvc, life: life, log: cmd.ErrOrStderr()}
+		f := &follower{designs: designSvc, packs: packSvc, life: life, log: cmd.ErrOrStderr(), ingest: o.ingest, mountsOf: table.MountsOf}
 		// Replicas sharing a store take turns through leases in it, so one of them polls and one
 		// renews the Graph subscriptions (agni issue 1827).
 		leases, err := storeRecords(o.store, storeLeasesDir)
@@ -1092,7 +1099,10 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 				b:    service.Bootstrap{Connections: connSvc, Workspace: workspace, Packs: packSvc, Designs: designSvc, Projects: projectSvc},
 				plan: o.bootstrap, lock: &f.mu, log: cmd.ErrOrStderr(),
 			}
-			spawn(func() { boot.run(life) })
+			// A bootstrap may make the mount an --ingest-mount names, so the first ingest waits for it.
+			spawn(func() { boot.run(life); ingestAtStart(f) })
+		} else {
+			spawn(func() { ingestAtStart(f) })
 		}
 	}
 	// The answer cache's brotli copies share the parts' stage, so the two hold no more encoders
