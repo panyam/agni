@@ -29,6 +29,9 @@ def azure_request(endpoint, account, key, method, path, query="", body=b"", head
     url = base + urllib.parse.quote(path) + (("?" + query) if query else "")
     h = {"x-ms-date": email.utils.formatdate(usegmt=True), "x-ms-version": AZURE_VERSION}
     h.update(headers or {})
+    if method == "PUT":
+        # urllib sends a form Content-Type on a PUT that names none, so name one and sign it.
+        h.setdefault("Content-Type", "application/octet-stream")
     ms = "".join(f"{k}:{v}\n" for k, v in sorted((k.lower(), v) for k, v in h.items() if k.lower().startswith("x-ms-")))
     # Azurite serves the account in the path, and signs over /{account}{that path}.
     resource = "/" + account + urllib.parse.urlparse(url).path
