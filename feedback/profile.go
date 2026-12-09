@@ -38,6 +38,9 @@ type Profile struct {
 	// Held is what the server's design cache held once one viewer had walked every step, a line per
 	// kind of entry (agni issue 2198).
 	Held []HeldKind `json:"held,omitempty"`
+	// HeldDrawn is what the cache held once that viewer had drawn the board's layers, before its
+	// check. A viewer that only looks at a board stops there (agni issue 2297).
+	HeldDrawn []HeldKind `json:"held_drawn,omitempty"`
 	// BoardSize is the board's size as a file, as a proto and in the heap, or nil for a design with
 	// no board.
 	BoardSize *BoardSize `json:"board_size,omitempty"`
@@ -308,9 +311,27 @@ func (p *Profile) markdown(b *strings.Builder) {
 		fmt.Fprintf(b, "\nThe OS counted at most %s resident across the whole profile.\n", mib(p.MaxRSS))
 	}
 	if len(p.Held) > 0 {
-		b.WriteString("\nAfter one viewer, the design cache held these, by its own estimate.\n\n| kind | entries | held (estimate) |\n|---|---|---|\n")
+		b.WriteString("\nAfter one viewer, the design cache held these, by its own estimate. The first column is once the board was drawn, and the second once every rule had run.\n\n| kind | after the draw | after the check |\n|---|---|---|\n")
+		drawn := map[CacheKind]HeldKind{}
+		for _, h := range p.HeldDrawn {
+			drawn[h.Kind] = h
+		}
+		cell := func(h HeldKind, ok bool) string {
+			if !ok {
+				return "none"
+			}
+			return fmt.Sprintf("%d, %s", h.Entries, size(h.Bytes))
+		}
+		seen := map[CacheKind]bool{}
 		for _, h := range p.Held {
-			fmt.Fprintf(b, "| %s | %d | %s |\n", h.Kind, h.Entries, size(h.Bytes))
+			d, ok := drawn[h.Kind]
+			seen[h.Kind] = true
+			fmt.Fprintf(b, "| %s | %s | %s |\n", h.Kind, cell(d, ok), cell(h, true))
+		}
+		for _, d := range p.HeldDrawn {
+			if !seen[d.Kind] {
+				fmt.Fprintf(b, "| %s | %s | none |\n", d.Kind, cell(d, true))
+			}
 		}
 	}
 	if bs := p.BoardSize; bs != nil {

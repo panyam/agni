@@ -136,6 +136,15 @@ func TestTrialProfileSizesWhatTheServerHoldsAndNamesNothing(t *testing.T) {
 			t.Errorf("held %q = %+v, want the entry sized", kind, h)
 		}
 	}
+	// The board is drawn before the check, so what the cache held then is measured apart (agni issue
+	// 2297). Without parts, drawing the board reads it.
+	drawn := map[feedback.CacheKind]feedback.HeldKind{}
+	for _, h := range p.HeldDrawn {
+		drawn[h.Kind] = h
+	}
+	if h := drawn["board"]; h.Entries == 0 || h.Bytes <= 0 {
+		t.Errorf("held after the draw = %+v, want the board the packer read", p.HeldDrawn)
+	}
 	// The viewer fetches the board's layers by GET, which the server keeps compressed (agni issue
 	// 2207).
 	if h := held[feedback.CompressedAnswers]; h.Entries == 0 || h.Bytes <= 0 {

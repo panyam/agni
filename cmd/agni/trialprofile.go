@@ -107,6 +107,9 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 		}
 		s.Live, s.Peak = srv.live(idle), mem.Reset()
 		p.Steps = append(p.Steps, s)
+		if step == feedback.ViewLayers {
+			p.HeldDrawn = heldByKind(srv.cache(), srv.answers.Load(), srv.partStore())
+		}
 	})
 	p.Held = heldByKind(srv.cache(), srv.answers.Load(), srv.partStore())
 	if inv, err := srv.inventory(ctx, def); err == nil {
