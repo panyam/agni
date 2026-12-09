@@ -102,7 +102,7 @@ func declaredVsActual(
 	}
 
 	var out []check.Verdict
-	bns, err := m.Board().BatchNets(ctx, m.Board().NetNames())
+	bns, err := m.Board().Nets(ctx)
 	if err != nil {
 		return nil, err
 	}

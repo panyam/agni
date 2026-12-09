@@ -20,8 +20,12 @@ import (
 // placements, and 0 units per millimetre. Its reads never fail.
 type Board interface {
 	// NetNames lists the nets with copper on the board, in the board's own order. The order is the
-	// file's, and a rule that breaks ties by board order reads it here.
-	NetNames() []string
+	// file's, and a rule that breaks ties by board order reads it here. A host that keeps the list in a
+	// part fetches it, so the read can fail.
+	NetNames(ctx context.Context) ([]string, error)
+	// Nets returns every net's copper in the board's order, as BatchNets(NetNames) would, fetched
+	// together. A host that keeps copper per layer reads each layer once.
+	Nets(ctx context.Context) ([]BoardNet, error)
 	// Net returns one net's copper. ok is false for a name NetNames does not list.
 	Net(ctx context.Context, name string) (n BoardNet, ok bool, err error)
 	// BatchNets returns the named nets' copper in the order named, fetched together. A name NetNames

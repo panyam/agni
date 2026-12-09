@@ -323,7 +323,7 @@ func TestAScopedSweepGivesTheFullSweepsVerdictsAboutItsNets(t *testing.T) {
 
 // mustBoardNets reads every net's copper through m's Board, for a test board whose reads cannot fail.
 func mustBoardNets(m check.Model) []check.BoardNet {
-	ns, err := m.Board().BatchNets(context.Background(), m.Board().NetNames())
+	ns, err := m.Board().Nets(context.Background())
 	if err != nil {
 		panic(err)
 	}

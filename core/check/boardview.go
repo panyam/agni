@@ -68,7 +68,11 @@ func newEagerBoard(bg *geom.BoardGeometry, nets []BoardNet, zones []BoardZone) *
 	return b
 }
 
-func (b *eagerBoard) NetNames() []string { return b.names }
+func (b *eagerBoard) NetNames(context.Context) ([]string, error) { return b.names, nil }
+
+func (b *eagerBoard) Nets(ctx context.Context) ([]BoardNet, error) {
+	return b.nets.BatchGet(ctx, b.names)
+}
 
 func (b *eagerBoard) Net(ctx context.Context, name string) (BoardNet, bool, error) {
 	if _, ok := b.nets.by[name]; !ok {
@@ -102,7 +106,8 @@ func (b *eagerBoard) Placements(context.Context) ([]*geom.ComponentPlacement, er
 // noBoard is the Board of a model built without one. Every read answers empty and never fails.
 type noBoard struct{}
 
-func (noBoard) NetNames() []string { return nil }
+func (noBoard) NetNames(context.Context) ([]string, error) { return nil, nil }
+func (noBoard) Nets(context.Context) ([]BoardNet, error)   { return nil, nil }
 func (noBoard) Net(context.Context, string) (BoardNet, bool, error) {
 	return BoardNet{}, false, nil
 }
@@ -159,6 +164,20 @@ func (f *failingBoard) fail() error {
 		return f.err
 	}
 	return nil
+}
+
+func (f *failingBoard) NetNames(ctx context.Context) ([]string, error) {
+	if err := f.fail(); err != nil {
+		return nil, err
+	}
+	return f.Board.NetNames(ctx)
+}
+
+func (f *failingBoard) Nets(ctx context.Context) ([]BoardNet, error) {
+	if err := f.fail(); err != nil {
+		return nil, err
+	}
+	return f.Board.Nets(ctx)
 }
 
 func (f *failingBoard) Net(ctx context.Context, name string) (BoardNet, bool, error) {
