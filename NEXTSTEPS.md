@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `43d47f9a`.
+Last pruned 2026-12-09, at `9e28f9e2`.
 
 ## At a glance
 
@@ -23,15 +23,15 @@ Last pruned 2026-12-09, at `43d47f9a`.
   failed: the restarted pod built 2 reads for one design. Next ready is #2309 (P1), that
   intermittent restore, then #2305 (P2), evicting `--uploads-cache`, which grows on the chart's claim. #2266 (P1) stays open for `AZURE=live`, a run against a real sandbox
   subscription.
-- **#2191, inspect a board quickly with no more server memory** (34 of 44). `make
-  exercise-viewer-review` passed all 16 rows headed at `ec9ce85f`, the pour board's memory row at
-  602.0 MiB against 605.3 MiB allowed. PR 2304 closed #2297 at `1fde106e`: with `--parts`, an open
-  builds no model, and the cache drops the parsed board once its parts are written, keeping its
-  answers in a temp folder when there is no `--answers-store`. `agni trial --profile` puts the pour
-  board at 20.6 MiB live after the draw, against 129.3 MiB. The exercise has not run since, so its
-  memory baseline may want lowering. Epic #2196 blocks the mission. PR 2307 (draft) does #2278,
-  another session does #2302 (kind services on #2196), and #2259 is next, all P2.
-  #2298 and #2299 are P3. The memory rows judge only headed runs.
+- **#2191, inspect a board quickly with no more server memory** (35 of 44). `make
+  exercise-viewer-review` passed all 16 rows headed at `1fde106e`, after PR 2304 closed #2297. The
+  pour board peaked at 393.6 MiB against a 550.3 MiB baseline, so the baseline wants lowering or the
+  row stops catching a regression. PR 2307 closed #2278 at `9e28f9e2`: the viewer keeps fetched parts
+  in Cache Storage by hash, so a reopen after the tokens change fetches none again. #2302 lands in
+  three stacked PRs, following the kind-service design on #2196. PR 2308 is step 1: rules, relations
+  and builtins read through a `model.Board` whose reads return errors, and the results stay the same
+  byte for byte. Epic #2196 blocks the mission. #2259 is next after #2302, P2. #2298 and #2299 are
+  P3. The memory rows judge only headed runs.
 - **#2124, several replicas and pod sizing** (12 of 14). `make exercise-multi-replica` worked on the
   chart's defaults at `89d3ccd2` on 2026-12-07. Next is #2145 (P3, OpenTelemetry), then #2170 (P3).
 - **#1710, open any format** (33 of 36). `make exercise-formats` passed every row with an oracle at
