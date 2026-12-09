@@ -418,7 +418,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations composed into the catalog every rule-running surface uses")
 	c.Flags().StringVar(&storeURL, "store", "", "where this server keeps its records, as a URL: file:///srv/agni/meta keeps them as files in that folder, created if absent (agni issue 1732); sqlite:///srv/agni/agni.db in one sqlite file; postgres://agni@db/agni in postgres, with the password in PGPASSWORD; datastore://project?namespace=agni in Cloud Datastore (agni issue 1733). The records are designs, each artifact's manifest of paths and hashes, projects, packs, each design's reports, snapshot definitions and review runs; they hold no file bytes. Without it, snapshots live in memory, review runs are not kept, and no design can be created. In a container, mount a volume here")
 	c.Flags().StringVar(&uploadsURL, "uploads", "", "where this server keeps the files of designs its users upload, as a URL: file:///srv/agni/files, created if absent (agni issue 1739), or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, with a local copy in --uploads-cache (agni issues 1730, 1910). An azblob:// one signs with AZURE_STORAGE_KEY, or as the workload or managed identity the server runs as. It keeps each file once, by hash, and never changes one, and serves each design's files as the mount \""+uploadsMount+"\". Needs --store. Without it, a design's files cannot be written")
-	c.Flags().StringVar(&answersURL, "answers-store", "", "where this server keeps the answers it prepares for a design, as a URL: file:///srv/agni/answers, created if absent, or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, signed in as --uploads is (agni issue 2045). The answers are a design's parse, drawings, board, packed board layers and their keys, and its board's catalog of parts, each keyed by the files it read and by this build, and the board's parts sit under parts/, so a restart or a second replica over the same store restores them rather than building them, and a new release builds its own. With it, a design written to --store is prepared in the background, so its first open restores. Empty keeps them in memory alone")
+	c.Flags().StringVar(&answersURL, "answers-store", "", "where this server keeps the answers it prepares for a design, as a URL: file:///srv/agni/answers, created if absent, or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, signed in as --uploads is (agni issue 2045). The answers are a design's parse, drawings, board, packed board layers and their keys, and its board's catalog of parts, each keyed by the files it read and by this build, and the board's parts sit under parts/, so a restart or a second replica over the same store restores them rather than building them, and a new release builds its own. With it, a design written to --store is prepared in the background, so its first open restores. Empty keeps them in a temp folder that a stop removes with --parts, so the server can drop a parsed board it can restore, and in memory alone with --parts=false")
 	c.Flags().StringVar(&partsCache, "parts-cache", "", "the local folder in front of a bucket --answers-store's parts, as a path or file:// URL (agni issue 2277). It keeps a copy of each part the server wrote or fetched, past a restart, so a part it held before goes out from disk with no bucket read. Point it at a persistent volume. A lost or partial copy is fetched again and checked against its hash, and the parts sweep removes a copy no manifest names. Empty keeps the copies in a temp folder that a stop removes. A file:// --answers-store refuses it, since its parts are on disk already")
 	c.Flags().StringVar(&uploadsCache, "uploads-cache", "", "the local folder in front of an s3:// or gs:// --uploads, as a path or file:// URL. It keeps a copy of each file the server reads and every design's view, and refills from the bucket when lost. Empty takes a folder named for the bucket under the user's cache folder (agni issue 1730)")
 	c.Flags().StringVar(&githubAPI, "github-api", "", "the GitHub REST API the server reads github:// mounts through, signs people in with, and checks access against, such as https://github.example.com/api/v3 for a GitHub Enterprise Server (agni issue 1802). Sign-in goes through the same host. Empty is api.github.com")
@@ -913,6 +913,28 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		cache.PersistHost(o.answers, func(fp []byte) (*formats.Touched, bool) {
 			return formats.CheckHostFingerprint(nil, fp)
 		}, o.answersVersion)
+	}
+	// With --parts and no --answers-store, the cache keeps what it builds in a temp folder that a stop
+	// removes, so it can drop the parsed board once the board's parts are written and restore it for
+	// the next check rather than parse it again (agni issue 2297). Only this process reads the folder,
+	// so a build with no version keeps entries there too.
+	if o.answers == nil && o.parts {
+		dir, err := os.MkdirTemp("", "agni-answers-")
+		if err != nil {
+			return err
+		}
+		defer os.RemoveAll(dir)
+		local, err := storeurl.OpenAnswers(cmd.Context(), "file:///"+filepath.ToSlash(dir))
+		if err != nil {
+			return err
+		}
+		version := o.answersVersion
+		if version == "" {
+			version = "this-process"
+		}
+		cache.PersistHost(local, func(fp []byte) (*formats.Touched, bool) {
+			return formats.CheckHostFingerprint(nil, fp)
+		}, version)
 	}
 	loader := service.NewCachingLoader(&osLoader{mounts: table, loader: newLoader(), guard: guard}, cache).WithGuard(guard)
 	// The board's parts live on disk beside --answers-store's answers, or in a temp folder, and
