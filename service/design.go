@@ -215,8 +215,10 @@ type DesignViewService struct {
 	fromParts bool
 	// copies writes the parts' brotli copies (see WithCompressStage). Nil makes a stage of one
 	// worker on first use.
-	copies     *compress.Stage
-	copiesOnce sync.Once
+	copies *compress.Stage
+	// copyEncoding names the encoder on copies that writes the parts' copies.
+	copyEncoding string
+	copiesOnce   sync.Once
 }
 
 // NewDesignViewService returns a DesignViewService backed by the given ports and render style. A nil

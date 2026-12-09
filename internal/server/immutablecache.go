@@ -23,11 +23,21 @@ func newImmutableCache(max int64) *immutable.Cache {
 // host that reports what the cache holds (agni issue 2207) makes it here and hands it to the API.
 func NewAnswerCache() *immutable.Cache { return newImmutableCache(immutableCacheBytes) }
 
+// AnswerEncoder is the encoder the answer cache writes its brotli copies with: "br" at
+// AnswerQuality. A host that shares a stage with the cache puts it on that stage.
+func AnswerEncoder() compress.Encoder { return compress.Brotli(brotliQuality, 0) }
+
+// AnswerQuality is the brotli quality of the answer cache's copies, for a host that would write
+// other copies with the same encoder when their quality matches.
+const AnswerQuality = brotliQuality
+
 // NewAnswerCacheOn is NewAnswerCache compressing its brotli copies on stage, which the host shares
 // with the parts' copies, so the two hold no more encoders between them than stage's workers
-// (goapplib#314). stage's encoders, strongest first, replace the cache's own quality 5 brotli.
+// (goapplib#314). stage must hold AnswerEncoder. The cache offers only that "br", so another
+// encoder on the stage, such as the parts' at a slower level (agni issue 2279), never reaches a
+// browser as a Content-Encoding.
 func NewAnswerCacheOn(stage *compress.Stage) *immutable.Cache {
-	return immutable.New(immutable.Options{MaxBytes: immutableCacheBytes, Stage: stage, DropHeaders: []string{TimingHeader}})
+	return immutable.New(immutable.Options{MaxBytes: immutableCacheBytes, Stage: stage, Encodings: []string{AnswerEncoder().Name}, DropHeaders: []string{TimingHeader}})
 }
 
 // immutableCacheBytes is how much the cache holds, enough for Jetson's shown layers about a hundred

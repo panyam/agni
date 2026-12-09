@@ -190,33 +190,45 @@ func (s *DesignViewService) partCatalog(ctx context.Context, snap Snap, p partPr
 // schematic with no board.
 var errNoCatalog = errors.New("nothing to make parts from")
 
-// partCopyLevel is the brotli quality of a part's copy. On the full pour board's 49 MB of parts,
-// level 5 writes the same 6.2 MB as level 6 in three quarters of the time, about a second on one
-// core.
-const partCopyLevel = 5
+// DefaultPartCopyLevel is the brotli quality of a part's copy unless the host picks another
+// (--part-copy-level, agni issue 2279). On the full pour board's 49 MB of parts, level 5 writes the
+// same 6.2 MB as level 6 in three quarters of the time, about a second on one core. Level 9 writes
+// the same bytes as 5, and level 11 about half on the pour board, at many times the time and twice
+// the encoder's memory.
+const DefaultPartCopyLevel = 5
 
-// PartCopyEncoder is the encoder the parts' brotli copies are written with, for a host that makes
-// the compress.Stage it hands WithCompressStage. Its name is the Content-Encoding "br".
-func PartCopyEncoder() compress.Encoder { return compress.Brotli(partCopyLevel, 0) }
+// PartCopyEncoding is the name PartCopyEncoder gives its encoder on a compress.Stage. It is a lookup
+// key on the stage alone: the copy is still stored and sent as the Content-Encoding "br".
+const PartCopyEncoding = "br-parts"
 
-// WithCompressStage has the service write its parts' brotli copies through stage, which a host
-// shares with anything else that compresses, such as the answer cache, so the stage's workers bound
-// the encoders the process holds at once (agni issue 2258, goapplib#314). stage must hold an encoder
-// named "br", such as PartCopyEncoder, or each copy fails with compress.ErrUnknownEncoding. Without
-// one, the service makes a stage of one worker on first use.
-func (s *DesignViewService) WithCompressStage(stage *compress.Stage) *DesignViewService {
-	s.copies = stage
+// PartCopyEncoder is a brotli encoder at level, named PartCopyEncoding, for a host that puts the
+// parts' copies on a stage beside an answer cache whose "br" encoder works at another level.
+func PartCopyEncoder(level int) compress.Encoder {
+	e := compress.Brotli(level, 0)
+	e.Name = PartCopyEncoding
+	return e
+}
+
+// WithCompressStage has the service write its parts' brotli copies through stage, with the encoder
+// stage holds under encoding, which a host shares with anything else that compresses, such as the
+// answer cache, so the stage's workers bound the encoders the process holds at once (agni issue
+// 2258, goapplib#314). The encoder must write brotli, since each copy is sent as "br". A stage
+// without it fails each copy with compress.ErrUnknownEncoding. Without a stage, the service makes
+// one of one worker at DefaultPartCopyLevel on first use.
+func (s *DesignViewService) WithCompressStage(stage *compress.Stage, encoding string) *DesignViewService {
+	s.copies, s.copyEncoding = stage, encoding
 	return s
 }
 
-// compressStage is the stage the service writes copies through.
-func (s *DesignViewService) compressStage() *compress.Stage {
+// compressStage is the stage the service writes copies through, and the encoder's name on it.
+func (s *DesignViewService) compressStage() (*compress.Stage, string) {
 	s.copiesOnce.Do(func() {
 		if s.copies == nil {
-			s.copies = compress.NewStage(compress.StageOptions{Workers: 1, Encoders: []compress.Encoder{PartCopyEncoder()}})
+			s.copies = compress.NewStage(compress.StageOptions{Workers: 1, Encoders: []compress.Encoder{PartCopyEncoder(DefaultPartCopyLevel)}})
+			s.copyEncoding = PartCopyEncoding
 		}
 	})
-	return s.copies
+	return s.copies, s.copyEncoding
 }
 
 // partWriter writes parts to the store as a producer makes them, and sends their brotli copies to
@@ -229,7 +241,9 @@ type partWriter struct {
 	ctx    context.Context
 	store  PartStore
 	copies *compress.Stage
-	g      *errgroup.Group
+	// encoding names the encoder on copies that writes the brotli copies.
+	encoding string
+	g        *errgroup.Group
 	// keep, when set, picks the parts to write by hash, and the rest are passed over.
 	keep func(hash string) bool
 	// wrote names the parts written.
@@ -239,9 +253,9 @@ type partWriter struct {
 // writeParts starts a partWriter over the service's store. A nil keep writes every part.
 func (s *DesignViewService) writeParts(ctx context.Context, keep func(hash string) bool) *partWriter {
 	g, gctx := errgroup.WithContext(ctx)
-	copies := s.compressStage()
+	copies, encoding := s.compressStage()
 	g.SetLimit(copies.Stats().Workers)
-	return &partWriter{ctx: gctx, store: s.Parts(), copies: copies, g: g, keep: keep, wrote: map[string]bool{}}
+	return &partWriter{ctx: gctx, store: s.Parts(), copies: copies, encoding: encoding, g: g, keep: keep, wrote: map[string]bool{}}
 }
 
 // put writes p, and starts its copy when its ref lists one.
@@ -268,7 +282,7 @@ func (w *partWriter) wait() error { return w.g.Wait() }
 
 // putCopy writes p's brotli copy beside it, compressed by the stage.
 func (w *partWriter) putCopy(p designPart) error {
-	out, err := w.copies.Compress(w.ctx, partEncoding, p.bytes)
+	out, err := w.copies.Compress(w.ctx, w.encoding, p.bytes)
 	if err != nil {
 		return err
 	}

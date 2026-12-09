@@ -23,7 +23,6 @@ import (
 	"github.com/panyam/agni/internal/authgate"
 	"github.com/panyam/agni/internal/grants"
 	"github.com/panyam/agni/internal/wasmengine"
-	"github.com/panyam/goapplib/compress"
 	"github.com/panyam/goapplib/immutable"
 	"github.com/panyam/goapplib/storage/connections"
 	"github.com/panyam/goapplib/storage/mounts"
@@ -92,7 +91,7 @@ func serveCmd() *cobra.Command {
 	var diagEvery time.Duration
 	warmSeedsFlag := true
 	var partsFlag bool
-	var compressWorkers int
+	var compressWorkers, partCopyLevel int
 	var prepareWait time.Duration
 	var engine string
 	var wasmMaxBytes int64
@@ -186,6 +185,9 @@ func serveCmd() *cobra.Command {
 			}
 			if pollEvery < 0 {
 				return fmt.Errorf("--poll %s: want a positive duration, such as 5m", pollEvery)
+			}
+			if partCopyLevel < 0 || partCopyLevel > 11 {
+				return fmt.Errorf("--part-copy-level %d: want a brotli quality from 0 to 11", partCopyLevel)
 			}
 			if len(ingestMounts) > 0 && (store == nil || uploadsDir == "") {
 				return fmt.Errorf("--ingest-mount makes stored designs from a mount's folders, so it needs --store and --uploads")
@@ -311,6 +313,7 @@ func serveCmd() *cobra.Command {
 				parts:           partsFlag,
 				prepareWait:     prepareWait,
 				compressWorkers: compressWorkers,
+				partCopyLevel:   partCopyLevel,
 				engine:          engine,
 				wasmMaxBytes:    wasmMaxBytes,
 				embedOrigins:    embedOrigins,
@@ -358,6 +361,7 @@ func serveCmd() *cobra.Command {
 	_ = c.Flags().MarkDeprecated("board-parts", "use --parts")
 	c.Flags().DurationVar(&prepareWait, "prepare-wait", time.Minute, "how long a write that sets wait_prepared, such as `agni designs put`, waits for the design's parts before it answers anyway (agni issue 2240). 0 waits as long as the preparing takes")
 	c.Flags().IntVar(&compressWorkers, "compress-workers", 1, "how many brotli copies the server writes at once, of parts and of the answers the answer cache keeps, which share one stage (agni issue 2258, goapplib#314). Each worker reuses one encoder, about 40 MB at the quality parts use, and drops it after a second with no copy to write, so the copies' memory stays under this many encoders. More workers write a large board's copies sooner")
+	c.Flags().IntVar(&partCopyLevel, "part-copy-level", service.DefaultPartCopyLevel, "the brotli quality, 0 to 11, of each part's copy, the bytes a browser fetches (agni issue 2279). A server that prepares designs in the background pays a slow level once, and a browser decodes any level as fast. On the pour board's 51 MB of parts with 4 workers, level 5 writes 6.4 MB in 0.6 s, level 9 the same 6.4 MB in 1.1 s, and level 11 3.5 MB in 34 s with twice the encoder memory. On Jetson's 15 MB, 5 writes 3.9 MB in 0.1 s and 11 writes 3.2 MB in 7 s. So 11 is the slow-ingest choice and 9 gains nothing. The answer cache keeps its copies at 5 on the same stage, and a worker swaps encoders when the two alternate")
 	c.Flags().BoolVar(&warmSeedsFlag, "warm-seeds", true, "build a design's browser-engine seed in the background whenever a request names the design, so a page analysing it in the browser finds the seed built (agni issues 1572, 2122). A seed borrows the board the server parsed, and reading and packing the rest added about 90 MiB to Jetson's first open (agni issue 2129). false builds a seed only when a browser-engine page asks for it, as a server whose viewers use the server engine wants")
 	c.Flags().StringVar(&diagPath, "diagnostics", "", "append a JSON line to this file at every --diagnostics-interval: one for the server's memory and design cache, and one for each design a request touched, with its shape, what the server keeps of it and what its requests cost (agni issue 2123). Every field is a number or a word from a fixed list, so the file names no design and can be sent on. - writes to standard output. Empty writes none")
 	c.Flags().DurationVar(&diagEvery, "diagnostics-interval", time.Minute, "how often --diagnostics writes its lines")
@@ -503,6 +507,8 @@ type viewerOpts struct {
 	// compressWorkers is how many brotli encoders the parts' copies may hold at once
 	// (--compress-workers). Zero means one.
 	compressWorkers int
+	// partCopyLevel is --part-copy-level, the brotli quality of the parts' copies.
+	partCopyLevel int
 	// partsURL is where the board's parts are kept: --answers-store's URL, whose folder or prefix
 	// holds them under parts/. Empty keeps them in a temp folder for this process alone (see
 	// storeurl.OpenParts).
@@ -977,8 +983,8 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// The parts' brotli copies and the answer cache's go through one goapplib stage, so their
 	// encoders' memory has one bound however many designs are being made into parts at once (agni
 	// issue 2258, goapplib#314).
-	copies := compress.NewStage(compress.StageOptions{Workers: o.compressWorkers, Encoders: []compress.Encoder{service.PartCopyEncoder()}})
-	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts).WithCompressStage(copies)
+	copies, copyEncoding := copyStage(o.compressWorkers, o.partCopyLevel)
+	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts).WithCompressStage(copies, copyEncoding)
 	// With --answers-store or --parts, a design written to --store is prepared in the background:
 	// ingested with its board, and made into parts, or its board packed without --parts, so the cache
 	// and the stores hold its answers before anyone opens it (agni issues 2045 and 2240). Every write
