@@ -266,6 +266,8 @@ page has the full argument.
   `window`. A style element the viewer rewrites as the reader works comes from `liveStyle()` or
   carries `data-live-style`, so `web/src/popouts.ts` mirrors it into each window. A WebGL view draws
   again on a fresh canvas when it changes window, since its context stops once its window closes.
+  The page's `KeyboardShortcutManager` listens to each window's document too (agni issue 2243), so
+  L, M and N act on a popped-out board under the pointer.
 - A reader's light or dark theme is the page's, not the server's (agni issue 2179). Say a reader
   picks dark from the viewer's theme button. tsappkit's `ThemeManager` keeps the choice under
   `theme` in the browser and sets `<html data-theme>`, and `BasePage.html` sets it before the page
