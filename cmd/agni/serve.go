@@ -91,6 +91,7 @@ func serveCmd() *cobra.Command {
 	var diagEvery time.Duration
 	warmSeedsFlag := true
 	var partsFlag bool
+	var compressWorkers int
 	var prepareWait time.Duration
 	var engine string
 	var wasmMaxBytes int64
@@ -289,34 +290,35 @@ func serveCmd() *cobra.Command {
 				addr: addr, webDir: webDir, mountRoot: mountRoot, nativeTools: nativeTools,
 				datasheetsURL: datasheetsURL, theme: theme, paramsDir: paramsDir, paramsURL: paramsURL,
 				profilePath: profilePath, conventions: conventions,
-				store:          store,
-				uploadsDir:     uploadsDir,
-				answers:        answers,
-				answersVersion: answersVersion(),
-				partsURL:       answersURL,
-				githubAPI:      githubAPI,
-				githubRaw:      githubRaw,
-				budget:         server.Budget{Enforce: queryBudget, Warn: queryBudgetWarn},
-				slowRequest:    slowRequest,
-				pprof:          pprofAddr,
-				diagnostics:    diag,
-				noWarmSeeds:    !warmSeedsFlag,
-				parts:          partsFlag,
-				prepareWait:    prepareWait,
-				engine:         engine,
-				wasmMaxBytes:   wasmMaxBytes,
-				embedOrigins:   embedOrigins,
-				designCache:    designCache,
-				coldOpens:      coldOpens,
-				designBytes:    designBytes,
-				designFilesMax: designFilesMaxBytes,
-				brand:          b,
-				uploadMaxBytes: uploadMaxBytes,
-				importMaxFiles: importMaxFiles,
-				importMaxBytes: importMaxBytes,
-				mcp:            mcpMode,
-				viewerRooms:    viewerRooms,
-				boardLayers:    boardLayers,
+				store:           store,
+				uploadsDir:      uploadsDir,
+				answers:         answers,
+				answersVersion:  answersVersion(),
+				partsURL:        answersURL,
+				githubAPI:       githubAPI,
+				githubRaw:       githubRaw,
+				budget:          server.Budget{Enforce: queryBudget, Warn: queryBudgetWarn},
+				slowRequest:     slowRequest,
+				pprof:           pprofAddr,
+				diagnostics:     diag,
+				noWarmSeeds:     !warmSeedsFlag,
+				parts:           partsFlag,
+				prepareWait:     prepareWait,
+				compressWorkers: compressWorkers,
+				engine:          engine,
+				wasmMaxBytes:    wasmMaxBytes,
+				embedOrigins:    embedOrigins,
+				designCache:     designCache,
+				coldOpens:       coldOpens,
+				designBytes:     designBytes,
+				designFilesMax:  designFilesMaxBytes,
+				brand:           b,
+				uploadMaxBytes:  uploadMaxBytes,
+				importMaxFiles:  importMaxFiles,
+				importMaxBytes:  importMaxBytes,
+				mcp:             mcpMode,
+				viewerRooms:     viewerRooms,
+				boardLayers:     boardLayers,
 			})
 		},
 	}
@@ -349,6 +351,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().BoolVar(&partsFlag, "board-parts", true, "the old name of --parts")
 	_ = c.Flags().MarkDeprecated("board-parts", "use --parts")
 	c.Flags().DurationVar(&prepareWait, "prepare-wait", time.Minute, "how long a write that sets wait_prepared, such as `agni designs put`, waits for the design's parts before it answers anyway (agni issue 2240). 0 waits as long as the preparing takes")
+	c.Flags().IntVar(&compressWorkers, "compress-workers", 1, "how many brotli copies of parts the server writes at once (agni issue 2258). Each worker reuses one encoder, about 40 MB at the quality parts use, and drops it after a second with no copy to write, so the copies' memory stays under this many encoders. More workers write a large board's copies sooner")
 	c.Flags().BoolVar(&warmSeedsFlag, "warm-seeds", true, "build a design's browser-engine seed in the background whenever a request names the design, so a page analysing it in the browser finds the seed built (agni issues 1572, 2122). A seed borrows the board the server parsed, and reading and packing the rest added about 90 MiB to Jetson's first open (agni issue 2129). false builds a seed only when a browser-engine page asks for it, as a server whose viewers use the server engine wants")
 	c.Flags().StringVar(&diagPath, "diagnostics", "", "append a JSON line to this file at every --diagnostics-interval: one for the server's memory and design cache, and one for each design a request touched, with its shape, what the server keeps of it and what its requests cost (agni issue 2123). Every field is a number or a word from a fixed list, so the file names no design and can be sent on. - writes to standard output. Empty writes none")
 	c.Flags().DurationVar(&diagEvery, "diagnostics-interval", time.Minute, "how often --diagnostics writes its lines")
@@ -489,6 +492,9 @@ type viewerOpts struct {
 	parts bool
 	// prepareWait caps how long a write with wait_prepared waits for its parts (--prepare-wait).
 	prepareWait time.Duration
+	// compressWorkers is how many brotli encoders the parts' copies may hold at once
+	// (--compress-workers). Zero means one.
+	compressWorkers int
 	// partsURL is where the board's parts are kept: --answers-store's URL, whose folder or prefix
 	// holds them under parts/. Empty keeps them in a temp folder for this process alone (see
 	// storeurl.OpenParts).
@@ -952,7 +958,11 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		return err
 	}
 	designSvc.WithRouting(keys).WithImportLimits(o.importMaxFiles, o.importMaxBytes)
-	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts)
+	// The parts' brotli copies go through one stage, so their encoders' memory has one bound however
+	// many designs are being made into parts at once (agni issue 2258).
+	copies := service.NewCompressStage(o.compressWorkers, service.PartCopyLevel)
+	defer copies.Close()
+	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts).WithCompressStage(copies)
 	// With --answers-store or --parts, a design written to --store is prepared in the background:
 	// ingested with its board, and made into parts, or its board packed without --parts, so the cache
 	// and the stores hold its answers before anyone opens it (agni issues 2045 and 2240). Every write

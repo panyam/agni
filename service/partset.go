@@ -7,12 +7,10 @@ import (
 	"fmt"
 	"io"
 	"maps"
-	"runtime"
 	"slices"
 	"strings"
 	"time"
 
-	"github.com/andybalholm/brotli"
 	"github.com/panyam/goapplib/storage/blobs"
 	"github.com/panyam/goapplib/storage/mounts"
 	"golang.org/x/sync/errgroup"
@@ -196,18 +194,39 @@ var errNoCatalog = errors.New("nothing to make parts from")
 // core.
 const partCopyLevel = 5
 
-// partCopiers bounds the brotli copies written at once. Each holds its own window, a few MB.
-const partCopiers = 4
+// PartCopyLevel is the brotli quality the parts' copies are written at, for a host that makes the
+// CompressStage it hands WithCompressStage.
+const PartCopyLevel = partCopyLevel
 
-// partWriter writes parts to the store as a producer makes them, and their brotli copies several at
-// once, a part to a core. A part waits in memory only until its copy is written, and put blocks
-// while partCopiers copies are being written, so at most that many parts are held. The copies are
-// written before wait returns, so the first fetch of a part gets its copy. A client on a slow link
-// waits on the bytes more than on the quarter second the copies take the full pour board.
+// WithCompressStage has the service write its parts' brotli copies through stage, which a host
+// shares with anything else that compresses and sizes by how many encoders it may hold at once
+// (agni issue 2258). Without one, the service makes a stage of one worker on first use.
+func (s *DesignViewService) WithCompressStage(stage *CompressStage) *DesignViewService {
+	s.copies = stage
+	return s
+}
+
+// compressStage is the stage the service writes copies through.
+func (s *DesignViewService) compressStage() *CompressStage {
+	s.copiesOnce.Do(func() {
+		if s.copies == nil {
+			s.copies = NewCompressStage(1, partCopyLevel)
+		}
+	})
+	return s.copies
+}
+
+// partWriter writes parts to the store as a producer makes them, and sends their brotli copies to
+// the service's compression stage. A part waits in memory only until its copy is written, and put
+// blocks while the stage's workers each have a copy of this build's, so at most that many parts are
+// held. The copies are written before wait returns, so the first fetch of a part gets its copy. One
+// worker takes the full pour board's copies about half a second longer than four fresh encoders did,
+// and allocates 1.1 GB less.
 type partWriter struct {
-	ctx   context.Context
-	store PartStore
-	g     *errgroup.Group
+	ctx    context.Context
+	store  PartStore
+	copies *CompressStage
+	g      *errgroup.Group
 	// keep, when set, picks the parts to write by hash, and the rest are passed over.
 	keep func(hash string) bool
 	// wrote names the parts written.
@@ -217,8 +236,9 @@ type partWriter struct {
 // writeParts starts a partWriter over the service's store. A nil keep writes every part.
 func (s *DesignViewService) writeParts(ctx context.Context, keep func(hash string) bool) *partWriter {
 	g, gctx := errgroup.WithContext(ctx)
-	g.SetLimit(min(partCopiers, runtime.GOMAXPROCS(0)))
-	return &partWriter{ctx: gctx, store: s.Parts(), g: g, keep: keep, wrote: map[string]bool{}}
+	copies := s.compressStage()
+	g.SetLimit(copies.Workers())
+	return &partWriter{ctx: gctx, store: s.Parts(), copies: copies, g: g, keep: keep, wrote: map[string]bool{}}
 }
 
 // put writes p, and starts its copy when its ref lists one.
@@ -235,7 +255,7 @@ func (w *partWriter) put(p designPart) error {
 	}
 	w.wrote[p.ref.GetHash()] = true
 	if len(p.ref.GetEncodings()) > 0 {
-		w.g.Go(func() error { return putCopy(w.ctx, w.store, p) })
+		w.g.Go(func() error { return w.putCopy(p) })
 	}
 	return nil
 }
@@ -243,17 +263,13 @@ func (w *partWriter) put(p designPart) error {
 // wait waits for the copies, and answers the first error any of them met.
 func (w *partWriter) wait() error { return w.g.Wait() }
 
-// putCopy writes p's brotli copy beside it.
-func putCopy(ctx context.Context, store PartStore, p designPart) error {
-	var buf bytes.Buffer
-	w := brotli.NewWriterLevel(&buf, partCopyLevel)
-	if _, err := w.Write(p.bytes); err != nil {
+// putCopy writes p's brotli copy beside it, compressed by the stage.
+func (w *partWriter) putCopy(p designPart) error {
+	out, err := w.copies.Compress(w.ctx, p.bytes)
+	if err != nil {
 		return err
 	}
-	if err := w.Close(); err != nil {
-		return err
-	}
-	return store.PutEncoded(ctx, blobs.Hash(p.ref.GetHash()), partEncoding, &buf)
+	return w.store.PutEncoded(w.ctx, blobs.Hash(p.ref.GetHash()), partEncoding, bytes.NewReader(out))
 }
 
 // ensureParts puts back any part of cat the store lacks, made again by p from snap. A part snap no

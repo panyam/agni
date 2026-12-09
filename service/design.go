@@ -212,6 +212,10 @@ type DesignViewService struct {
 	partTokenTTL time.Duration
 	// fromParts answers the board rpcs from parts (see ServeFromParts).
 	fromParts bool
+	// copies writes the parts' brotli copies (see WithCompressStage). Nil makes a stage of one
+	// worker on first use.
+	copies     *CompressStage
+	copiesOnce sync.Once
 }
 
 // NewDesignViewService returns a DesignViewService backed by the given ports and render style. A nil

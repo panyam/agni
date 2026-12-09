@@ -100,9 +100,9 @@ file and the server never holds it.
 - The answer is the part's bytes, `application/x-protobuf`, with its `Content-Length`. A file
   answers a `Range` request.
 - A part over 1 KiB has a brotli copy, and its `PartRef` lists `br`. A request that accepts brotli
-  gets the copy with `Content-Encoding: br`. The server writes the copies, four at a time, before
-  the catalog answers. The full pour board's 49 MB of parts take 6.2 MB as copies, in about a
-  quarter of a second.
+  gets the copy with `Content-Encoding: br`, and a part whose copy is missing goes out plain. The
+  server writes the copies before the catalog answers, through its compression stage (see below).
+  The full pour board's 49 MB of parts take about 6.1 MB as copies.
 - Its ETag is the hash, and it is `private, max-age=31536000, immutable`. A request naming the ETag
   in `If-None-Match` answers 304.
 - A hash that is not `sha256:` and 64 lowercase hex digits answers 400, and a hash the store lacks
@@ -153,6 +153,23 @@ board's drops its packed entries, and `GetBoardCatalog` answers from the board's
 its keys, rows and stats. The sheets' drops the drawing, `GetSheet` in PACKED reads a sheet's part,
 and `GetSummary` reads the catalog. SVG, highlights and analysis still read the drawing, and the
 persistent tier restores it for them rather than reading the file again.
+
+## The compression stage
+
+The server writes every part's brotli copy through one `CompressStage` (`service/compressstage.go`,
+agni issue 2258). The stage has `--compress-workers` workers, one by default. Each worker sets up one
+brotli encoder, reuses it for every copy it takes, and drops it after a second with no copy to write.
+So the copies hold at most that many encoders, however many designs are being made into parts at
+once, and an idle server holds none.
+
+An encoder at quality 5 is big, so the stage's size matters. On the full pour board, a fresh
+encoder per part, four at once, allocated 2.4 GB to build the parts. One reused encoder allocated
+1.3 GB, and no copies at all 1.1 GB. In the headed `make exercise-viewer-review` the pour board's
+server peaked at 673 MB with fresh encoders, 616 MB with one reused encoder, and 454 MB with no
+copies. So the copies are still the largest cost of parts on a server. Agni issue 2265 measures the
+encoder's window and quality, and whether an ingest process should write the copies apart from the
+processes that serve them. goapplib#314 moves the stage into goapplib, for the answer cache's copies
+too.
 
 ## Preparing a design when it is written
 
