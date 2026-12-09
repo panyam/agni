@@ -147,6 +147,65 @@ func TestEarcutTiledWorkGrowsLinearly(t *testing.T) {
 	}
 }
 
+// sawtoothPlane is a 33 by 28 mm plane, in nanometres, whose sides each run as n points with every
+// odd point 5 um inward, the shape tools/pourboard draws with -ring-points (agni issue 2294). A grid
+// of 12 by 10 round holes sits inside it.
+func sawtoothPlane(n int) (data []float64, holes []int, want float64) {
+	const x0, y0, x1, y1, wiggle = 0.5e6, 0.5e6, 33e6, 28e6, 5000
+	sides := []struct{ ax, ay, bx, by, ix, iy float64 }{
+		{x0, y0, x1, y0, 0, 1},
+		{x1, y0, x1, y1, -1, 0},
+		{x1, y1, x0, y1, 0, -1},
+		{x0, y1, x0, y0, 1, 0},
+	}
+	var plane [][2]float64
+	for _, sd := range sides {
+		for i := range n {
+			f := float64(i) / float64(n)
+			x, y := sd.ax+(sd.bx-sd.ax)*f, sd.ay+(sd.by-sd.ay)*f
+			if i%2 == 1 {
+				x, y = x+sd.ix*wiggle, y+sd.iy*wiggle
+			}
+			plane = append(plane, [2]float64{math.Round(x), math.Round(y)})
+		}
+	}
+	rings := [][][2]float64{plane}
+	want = ringArea(plane)
+	for c := range 12 {
+		for r := range 10 {
+			ring := circle(3e6+float64(c)*2.5e6, 3e6+float64(r)*2.5e6, 0.6e6, 24, false)
+			for k := range ring {
+				ring[k] = [2]float64{math.Round(ring[k][0]), math.Round(ring[k][1])}
+			}
+			rings = append(rings, ring)
+			want -= ringArea(ring)
+		}
+	}
+	data, holes = flatten(rings...)
+	return data, holes, want
+}
+
+// A cut along a sawtooth side crosses every tooth and leaves a sliver cell per tooth, with every
+// crossing point added to the output. A cut across the side crosses it once, so a plane with
+// sawtooth sides is cut into about as many cells as one with straight sides, and each cut adds only
+// a few points.
+func TestEarcutTiledCutsAcrossASawtoothSide(t *testing.T) {
+	data, holes, _ := sawtoothPlane(8000)
+	var st TileStats
+	verts, tris, tl := earcutTiled(data, holes, tileAbove, tileCell, &st, nil)
+	// Earcut whole over-covers this plane by about 45 square um, so the cells are held to its area.
+	if got, want := trianglesArea(verts, tris), trianglesArea(data, Earcut(data, holes)); math.Abs(got-want) > 1e-9*want {
+		t.Errorf("triangles cover %.0f, want Earcut's %.0f", got, want)
+	}
+	added := len(verts)/2 - len(data)/2
+	if st.Cells < 2 || added > 4*st.Cells {
+		t.Errorf("stats %+v added %d points, want several cells and at most 4 points per cell", st, added)
+	}
+	if n := tJunctions(tl, verts, tris); n != 0 {
+		t.Errorf("%d triangle edges along a cut pass another triangle's corner", n)
+	}
+}
+
 func BenchmarkEarcutTiledManyHoles(b *testing.B) {
 	for _, n := range []int{1000, 4000} {
 		data, holes, _ := antipadPlane(n)
