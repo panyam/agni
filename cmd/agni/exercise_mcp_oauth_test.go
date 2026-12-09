@@ -17,12 +17,14 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/panyam/mcpkit/client"
 	"github.com/panyam/mcpkit/core"
 	"github.com/panyam/oneauth/oauth2/oidc/oidctest"
 
 	"github.com/panyam/agni/internal/authgate"
+	"github.com/panyam/agni/internal/mcpauth"
 )
 
 // TestExerciseMCPOAuth is mission #2276's exercise, `make -C exercises mcp-oauth` (agni issues 2270
@@ -240,7 +242,27 @@ func (x *mcpOAuthRun) signIn() exerciseRow {
 		return fail("redeeming the code: %v", err)
 	}
 	x.access, x.refresh = tok.Access, tok.Refresh
-	return exerciseRow{step, "ok", fmt.Sprintf("registered as %s, ada signed in through the issuer and approved it, and the code bought an access token and a refresh token", x.client)}
+	until, err := x.signedInUntil(jwtSubject(tok.Access))
+	if err != nil {
+		return fail("%v", err)
+	}
+	if left := time.Until(until); left < mcpauth.RefreshExpiry-time.Hour || left > mcpauth.RefreshExpiry {
+		return fail("agni token ls --person says the sign-in lasts until %s, %s from now; want %s", until.Format(time.RFC3339), left.Round(time.Hour), mcpauth.RefreshExpiry)
+	}
+	return exerciseRow{step, "ok", fmt.Sprintf("registered as %s, ada signed in through the issuer and approved it, and the code bought an access token and a refresh token good until %s", x.client, until.Format(time.DateOnly))}
+}
+
+// signedInUntil is when the newest MCP sign-in of sub ends, as agni token ls --person prints it.
+func (x *mcpOAuthRun) signedInUntil(sub string) (time.Time, error) {
+	out, err := runCobra(x.t, tokenCmd(), "ls", "--person", sub, "--store", x.store)
+	if err != nil {
+		return time.Time{}, fmt.Errorf("agni token ls --person %s: %v", sub, err)
+	}
+	m := regexp.MustCompile(`(?m)^mcp\t.*\tuntil (\S+)$`).FindAllStringSubmatch(out, -1)
+	if m == nil {
+		return time.Time{}, fmt.Errorf("agni token ls --person %s lists no MCP sign-in: %q", sub, out)
+	}
+	return time.Parse(time.RFC3339, m[len(m)-1][1])
 }
 
 // toolsAnswer is step 3. The client calls the tools with ada's token. A design her group hw is
