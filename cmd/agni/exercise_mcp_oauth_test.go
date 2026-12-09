@@ -46,7 +46,7 @@ func TestExerciseMCPOAuth(t *testing.T) {
 	o.listener, o.store, o.mcp, o.publicURL = ln, testStore(t, g.store), mcpHTTP, base
 	o.oidcSignIn = &oidcSignIn{issuer: iss.URL, clientID: oidcClientID, clientSecret: oidcSecret, allow: []string{"domain:example.com"}}
 	server := serveViewer(t, o)
-	x := &mcpOAuthRun{t: t, server: strings.TrimSuffix(server, "/"), iss: iss, store: testStoreURL(t, g.store)}
+	x := &mcpOAuthRun{t: t, server: strings.TrimSuffix(server, "/"), iss: iss, store: testStoreURL(t, g.store), dir: g.store}
 
 	rows := []exerciseRow{x.refusal()}
 	signIn := x.signIn()
@@ -99,13 +99,17 @@ func openMCPStep(t *testing.T, g *grantStore) exerciseRow {
 	if _, err := toolText(c, "design", map[string]any{"design": path("bb")}); err != nil {
 		return exerciseRow{step, "fail", fmt.Sprintf("design bb, granted to %s: %v", openMCPCaller, err)}
 	}
-	if _, err := toolText(c, "design", map[string]any{"design": path("oo")}); err == nil {
-		return exerciseRow{step, "fail", "design oo, which no grant opens to " + openMCPCaller + ", answered"}
+	oo, err := storedPath(g.store, "oo")
+	if err != nil {
+		return exerciseRow{step, "fail", err.Error()}
 	}
-	if !strings.Contains(listed, "bb") {
-		return exerciseRow{step, "fail", "designs lists " + listed}
+	if _, err := toolText(c, "design", map[string]any{"design": oo}); err == nil || !strings.Contains(err.Error(), "permission denied") {
+		return exerciseRow{step, "fail", fmt.Sprintf("design %s, which no grant opens to %s, answered %v; want permission denied", oo, openMCPCaller, err)}
 	}
-	return exerciseRow{step, "ok", "with --mcp-auth none on localhost, a client with no token reads bb, granted to " + openMCPCaller + ", and is refused oo"}
+	if path("bb") == "" || path("oo") != "" {
+		return exerciseRow{step, "fail", "designs lists " + listed + "; want bb and not oo"}
+	}
+	return exerciseRow{step, "ok", "with --mcp-auth none on localhost, a client with no token lists and reads bb, granted to " + openMCPCaller + ", and neither lists nor reads oo"}
 }
 
 type exerciseRow struct{ step, status, detail string }
@@ -123,6 +127,7 @@ func exerciseTable(rows []exerciseRow) string {
 type mcpOAuthRun struct {
 	t       *testing.T
 	store   string
+	dir     string
 	server  string
 	iss     *oidctest.Server
 	client  string
@@ -266,8 +271,8 @@ func (x *mcpOAuthRun) signedInUntil(sub string) (time.Time, error) {
 }
 
 // toolsAnswer is step 3. The client calls the tools with ada's token. A design her group hw is
-// granted answers, and the other private repo's design is refused, as it is to her in the viewer.
-// designs lists both, since listing shows every design's name to every caller.
+// granted lists and answers. The other private repo's design isn't listed, and asked for by its path
+// it is refused, as it is to her in the viewer.
 func (x *mcpOAuthRun) toolsAnswer() exerciseRow {
 	const step = "3. tools answer"
 	fail := func(format string, a ...any) exerciseRow { return exerciseRow{step, "fail", fmt.Sprintf(format, a...)} }
@@ -286,17 +291,21 @@ func (x *mcpOAuthRun) toolsAnswer() exerciseRow {
 		}
 		return m[1]
 	}
-	bb, oo := path("bb"), path("oo")
-	if bb == "" || oo == "" {
-		return fail("designs lists %q; want bb and oo", listed)
+	bb := path("bb")
+	if bb == "" || path("oo") != "" {
+		return fail("designs lists %q; want bb and not oo", listed)
 	}
 	if _, err := toolText(c, "design", map[string]any{"design": bb}); err != nil {
 		return fail("design %s, which hw is granted: %v", bb, err)
 	}
-	if out, err := toolText(c, "design", map[string]any{"design": oo}); err == nil {
-		return fail("design %s, which no grant opens to ada, answered %q", oo, out)
+	oo, err := storedPath(x.dir, "oo")
+	if err != nil {
+		return fail("%v", err)
 	}
-	return exerciseRow{step, "ok", "design answers on bb, which ada's group hw is granted through her sign-in, and refuses oo"}
+	if out, err := toolText(c, "design", map[string]any{"design": oo}); err == nil || !strings.Contains(err.Error(), "permission denied") {
+		return fail("design %s, which no grant opens to ada, answered %q, %v; want permission denied", oo, out, err)
+	}
+	return exerciseRow{step, "ok", "designs lists bb and not oo; design answers on bb, which ada's group hw is granted through her sign-in, and refuses oo by its path"}
 }
 
 // refreshAndRevoke is step 4. The refresh token buys a new access token. Replaying the used refresh
@@ -375,6 +384,20 @@ func (x *mcpOAuthRun) revoke(token string) error {
 		return fmt.Errorf("%s %s", r.Status, body)
 	}
 	return nil
+}
+
+// storedPath is the path the tools name a stored design by, uploads/<design>/<rev>, read from the
+// store's record, so a step can ask for a design the list leaves out.
+func storedPath(store, design string) (string, error) {
+	b, err := os.ReadFile(filepath.Join(store, "designs", design+".yaml"))
+	if err != nil {
+		return "", err
+	}
+	m := regexp.MustCompile(`(?m)^rev: (\S+)$`).FindSubmatch(b)
+	if m == nil {
+		return "", fmt.Errorf("the store's record of %s names no rev: %q", design, b)
+	}
+	return "uploads/" + design + "/" + string(m[1]), nil
 }
 
 // jwtSubject reads the sub claim from a JWT's payload, unverified, to name the person to revoke.

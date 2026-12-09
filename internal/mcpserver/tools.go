@@ -601,6 +601,9 @@ func (s *srv) listDesigns(ctx context.Context) (listed, error) {
 			return out, err
 		}
 		for _, d := range ds {
+			if s.o.Guard.URIString(ctx, d.GetUri()) != nil {
+				continue
+			}
 			seen[d.GetUri()] = true
 			out.Designs = append(out.Designs, listedDesign{Design: bare(d.GetUri()), Title: d.GetTitle(), Project: d.GetConfig().GetExtends(), Series: d.GetSeries()})
 		}
