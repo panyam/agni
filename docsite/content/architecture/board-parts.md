@@ -64,8 +64,9 @@ file and the server never holds it.
 - The answer is the part's bytes, `application/x-protobuf`, with its `Content-Length`. A file
   answers a `Range` request.
 - A part over 1 KiB has a brotli copy, and its `PartRef` lists `br`. A request that accepts brotli
-  gets the copy with `Content-Encoding: br`. The server writes the copies just after the catalog
-  answers, so a fetch in that moment gets the plain bytes.
+  gets the copy with `Content-Encoding: br`. The server writes the copies, four at a time, before
+  the catalog answers. The full pour board's 49 MB of parts take 6.2 MB as copies, in about a
+  quarter of a second.
 - Its ETag is the hash, and it is `private, max-age=31536000, immutable`. A request naming the ETag
   in `If-None-Match` answers 304.
 - A hash that is not `sha256:` and 64 lowercase hex digits answers 400, and a hash the store lacks

@@ -131,8 +131,8 @@ Each interval writes one line with `"kind": "interval"` for the whole server:
   reads refused because they could not fit.
 - `parts_held_bytes` is what the server's store of board parts holds in memory, apart from the cache
   and its budget. `agni serve` keeps its parts on disk, beside `--answers-store` or in a temp folder,
-  so it reads 0 there. Count that disk too: each board's parts and their brotli copies (see
-  [A board as parts](../../architecture/board-parts/)).
+  so it reads 0 there. Count that disk too. The full pour board, a 134 MB file, takes 49 MB of
+  parts and 6.2 MB of brotli copies (see [A board as parts](../../architecture/board-parts/)).
 - `cpu_ns` is the CPU time the process used over the interval, user and system together, as the OS
   counts it. Divide it by `interval_ns` for the cores the server kept busy.
 

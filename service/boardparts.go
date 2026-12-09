@@ -7,12 +7,14 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
 
 	"github.com/andybalholm/brotli"
 	"github.com/panyam/goapplib/storage/blobs"
+	"golang.org/x/sync/errgroup"
 
 	"github.com/panyam/agni/core/render"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -225,10 +227,18 @@ func (s *DesignViewService) boardPartCatalog(ctx context.Context, snap Snap) (*w
 	return cat, nil
 }
 
-// putParts writes each part to the store, and then, in the background, the brotli copy of each part
-// whose ref lists one. Brotli takes most of the time a large board's parts take to write, about a
-// second on the full pour board, and a client fetches the plain bytes until a copy is there, so the
-// copies wait for no request. waitCopies waits for them.
+// partCopyLevel is the brotli quality of a part's copy. On the full pour board's 49 MB of parts,
+// level 5 writes the same 6.2 MB as level 6 in three quarters of the time, about a second on one
+// core.
+const partCopyLevel = 5
+
+// partCopiers bounds the brotli copies written at once. Each holds its own window, a few MB.
+const partCopiers = 4
+
+// putParts writes each part to the store, then the brotli copy of each part whose ref lists one.
+// The copies are written several at once, a part to a core, and before putParts returns, so the
+// first fetch of a part gets its copy. A client on a slow link waits on the bytes more than on the
+// quarter second the copies take the full pour board.
 func (s *DesignViewService) putParts(ctx context.Context, parts []boardPart) error {
 	store := s.Parts()
 	var copies []boardPart
@@ -244,25 +254,18 @@ func (s *DesignViewService) putParts(ctx context.Context, parts []boardPart) err
 			copies = append(copies, p)
 		}
 	}
-	if len(copies) == 0 {
-		return nil
+	g, ctx := errgroup.WithContext(ctx)
+	g.SetLimit(min(partCopiers, runtime.GOMAXPROCS(0)))
+	for _, p := range copies {
+		g.Go(func() error { return putCopy(ctx, store, p) })
 	}
-	ctx = context.WithoutCancel(ctx)
-	s.partCopies.Add(1)
-	go func() {
-		defer s.partCopies.Done()
-		for _, p := range copies {
-			// A copy that failed costs bytes on the wire alone, since the plain part still serves.
-			_ = putCopy(ctx, store, p)
-		}
-	}()
-	return nil
+	return g.Wait()
 }
 
 // putCopy writes p's brotli copy beside it.
 func putCopy(ctx context.Context, store PartStore, p boardPart) error {
 	var buf bytes.Buffer
-	w := brotli.NewWriterLevel(&buf, brotli.DefaultCompression)
+	w := brotli.NewWriterLevel(&buf, partCopyLevel)
 	if _, err := w.Write(p.bytes); err != nil {
 		return err
 	}
@@ -271,9 +274,6 @@ func putCopy(ctx context.Context, store PartStore, p boardPart) error {
 	}
 	return store.PutEncoded(ctx, blobs.Hash(p.ref.GetHash()), partEncoding, &buf)
 }
-
-// waitCopies waits for the brotli copies putParts is writing.
-func (s *DesignViewService) waitCopies() { s.partCopies.Wait() }
 
 // ensureParts puts back any part of cat the store lacks, built again from snap. A part snap's board
 // no longer makes means the board changed under a catalog the cache still held, and is refused as

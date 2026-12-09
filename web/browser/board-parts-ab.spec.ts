@@ -73,7 +73,20 @@ interface Sample {
 interface BoardWatch {
   requests: { at: number; bytes: number }[];
   layers: { at: number; layer: string }[];
+  // parts are the part fetches, by hash, which layersBefore names once the catalogs are read.
+  parts: { at: number; hash: string }[];
+  // catalogs are the GetBoardParts answers being read.
+  catalogs: Promise<void>[];
   stop(): void;
+}
+
+// layersBefore is the layers a watch asked for up to at: those GetBoardLayers named, and those whose
+// geometry part the page fetched.
+async function layersBefore(w: BoardWatch, at: number): Promise<string[]> {
+  await Promise.all(w.catalogs);
+  const named = w.layers.filter((l) => l.at <= at).map((l) => l.layer);
+  const fetched = w.parts.filter((p) => p.at <= at).flatMap((p) => geometryLayers.get(p.hash) ?? []);
+  return [...new Set([...named, ...fetched])].sort();
 }
 
 // geometryLayers maps each geometry part's hash to its layer, from every GetBoardParts answer a page
@@ -81,12 +94,11 @@ interface BoardWatch {
 const geometryLayers = new Map<string, string>();
 
 function watchBoard(page: Page): BoardWatch {
-  const w: BoardWatch = { requests: [], layers: [], stop: () => {} };
+  const w: BoardWatch = { requests: [], layers: [], parts: [], catalogs: [], stop: () => {} };
   const onRequest = (req: Request) => {
     const url = new URL(req.url());
     if (url.pathname.startsWith("/parts/")) {
-      const layer = geometryLayers.get(decodeURIComponent(url.pathname.slice("/parts/".length)));
-      if (layer) w.layers.push({ at: Date.now(), layer });
+      w.parts.push({ at: Date.now(), hash: decodeURIComponent(url.pathname.slice("/parts/".length)) });
       return;
     }
     if (!url.pathname.endsWith("/GetBoardLayers")) return;
@@ -106,12 +118,14 @@ function watchBoard(page: Page): BoardWatch {
   };
   const onResponse = (res: Response) => {
     if (!new URL(res.url()).pathname.endsWith("/GetBoardParts") || !res.ok()) return;
-    void res
-      .body()
-      .then((b) => {
-        for (const lp of fromBinary(GetBoardPartsResponseSchema, new Uint8Array(b)).catalog?.layers ?? []) if (lp.geometry) geometryLayers.set(lp.geometry.hash, lp.layer);
-      })
-      .catch(() => {});
+    w.catalogs.push(
+      res
+        .body()
+        .then((b) => {
+          for (const lp of fromBinary(GetBoardPartsResponseSchema, new Uint8Array(b)).catalog?.layers ?? []) if (lp.geometry) geometryLayers.set(lp.geometry.hash, lp.layer);
+        })
+        .catch(() => {}),
+    );
   };
   page.on("request", onRequest);
   page.on("requestfinished", onFinished);
@@ -209,7 +223,7 @@ async function openOnce(browser: Browser, dir: string, mode: Mode): Promise<Samp
       firstDrawMs: open.ms,
       requestsBeforeDraw: before.length,
       bytesBeforeDraw: before.reduce((n, r) => n + r.bytes, 0),
-      layersBeforeDraw: [...new Set(first.layers.filter((l) => l.at <= drawnAt).map((l) => l.layer))].sort(),
+      layersBeforeDraw: await layersBefore(first, drawnAt),
       heapAfterDraw,
       heapAfterEveryLayer,
       bytesEveryLayer: every.requests.reduce((n, r) => n + r.bytes, 0),

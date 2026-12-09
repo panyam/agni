@@ -75,18 +75,11 @@ func serveParts(ctx context.Context, w io.Writer, dir, file string) ([]partFetch
 		}
 	}
 
-	// The largest geometry part, which has a brotli copy once it passes 1 KiB. The server writes the
-	// copies just after the catalog answers, so the step waits for this one.
+	// The largest geometry part, which has a brotli copy once it passes 1 KiB.
 	var ref *webapi.PartRef
 	for _, lp := range cat.GetLayers() {
 		if g := lp.GetGeometry(); g != nil && (ref == nil || g.GetSize() > ref.GetSize()) {
 			ref = g
-		}
-	}
-	for deadline := time.Now().Add(5 * time.Second); len(ref.GetEncodings()) > 0 && time.Now().Before(deadline); time.Sleep(10 * time.Millisecond) {
-		if rc, _, err := parts.OpenEncoded(ctx, blobs.Hash(ref.GetHash()), "br"); err == nil {
-			rc.Close()
-			break
 		}
 	}
 	var out []partFetch

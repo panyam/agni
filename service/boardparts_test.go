@@ -53,7 +53,6 @@ func jetsonPartsService(t *testing.T) (*DesignViewService, string) {
 func openPart(t *testing.T, svc *DesignViewService, ref *webapi.PartRef) proto.Message {
 	t.Helper()
 	ctx := context.Background()
-	svc.waitCopies()
 	n, err := svc.Parts().Stat(ctx, blobs.Hash(ref.GetHash()))
 	if err != nil {
 		t.Fatalf("stat %s part %s: %v", ref.GetType(), ref.GetHash(), err)
