@@ -111,6 +111,9 @@ export interface Label {
   // mirror flips the text left to right about its anchor after rotating it, as a board draws its
   // back-side text (geom.PackedLabel.mirror).
   mirror?: boolean;
+  // textKind is a board text's role, "reference", "value", "user" or "gr", which a viewer shows,
+  // hides or thins on its own (agni issue 2251). A schematic label has none.
+  textKind?: string;
   // fontFamily is the label's own font, such as an xschem code block's Monospace
   // (geom.PackedLabel.font_family, agni issue 154). Absent draws in the sheet's font.
   fontFamily?: string;
@@ -260,6 +263,9 @@ export function decodeLabels(cols: PackedLabels | undefined): Label[] {
   for (const f of cols?.fonts ?? []) {
     if (f.label < n && f.fontFamily) out[f.label].fontFamily = f.fontFamily;
   }
+  (cols?.kinds ?? []).forEach((k, i) => {
+    if (i < n && str(k)) out[i].textKind = str(k);
+  });
   return out;
 }
 

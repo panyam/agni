@@ -239,6 +239,10 @@ func BoardSVG(b *geom.BoardGeometry, opts ...Option) string {
 		if tf := boardTextTransform(-t.GetRotationDeg(), t.GetMirror(), x, y); tf != "" {
 			attrs = append(attrs, svg.A("transform", tf))
 		}
+		// Its kind lets a viewer show, hide or thin each kind of text on its own (agni issue 2251).
+		if t.GetKind() != "" {
+			attrs = append(attrs, svg.AEsc("data-text-kind", t.GetKind()))
+		}
 		// A text on a layer hides with it. A designator the renderer added has no layer and always draws.
 		if t.GetLayer() != "" {
 			attrs = append(attrs, svg.AEsc("data-layer", t.GetLayer()))
