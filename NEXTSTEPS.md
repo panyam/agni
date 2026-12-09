@@ -9,12 +9,12 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `13a4a230`.
+Last pruned 2026-12-09, at `23c4f3e5`.
 
 ## At a glance
 
 **Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**.
-17 of its 25 queued tickets are closed. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
+22 of its 32 queued tickets are closed. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
 colour picker, kept per reader in localStorage (`agni.boardLayers.colours`). A theme button cycles
 light, dark and the system's through tsappkit's `ThemeManager`, every page colour is a variable in
 `BasePage.html`, and the browser draws DefaultStyle sheets as DarkStyle by
@@ -22,8 +22,8 @@ light, dark and the system's through tsappkit's `ThemeManager`, every page colou
 blue buttons read dim. Shared per-design colours would be a sidecar the store keeps, noted on #2180. PR 2244
 closed #2175 on goapplib v0.8.9: any panel but the canvas pops out into its own window, and
 `make exercise-viewer-review`'s `pop out` step passes. A style the viewer rewrites comes from
-`liveStyle()` (`web/src/popouts.ts`). panyam/goapplib#301 shipped, so #2243 (board keys in a popped-out window)
-can start. "Measure keeps up" now reads p95 9.2 ms against 16.7 ms, so whether #2181
+`liveStyle()` (`web/src/popouts.ts`). PR 2252 closed #2243: L, M and N work over a popped-out board, through
+tsappkit 0.8.13's `KeyboardShortcutManager.listenTo`. "Measure keeps up" now reads p95 9.2 ms against 16.7 ms, so whether #2181
 can close is worth asking.
 PR 2224 closed #2173: Properties gives a part's footprint size over its pads and courtyard, its
 imperial code, height and side. PR 2225 closed #2178 and #2184: L opens the board's layers beside the
@@ -33,7 +33,9 @@ lists them, and the Layers, Measure and Nets buttons left the bars. PR 2229 clos
 that reaches the board through a Go predicate gets the board (`query.Calls`), and
 `component.footprint_size` is now `board.footprint_size`. PR 2230 closed #2226: KiCad pads' mask and
 paste openings draw on the F/B.Mask and F/B.Paste rows, held to KiCad's Gerber export by
-`hack/kicad_mask_oracle.sh`. #2231 (P3) holds its leftovers, `make try` journeys among them. Browser specs press
+`hack/kicad_mask_oracle.sh`. PR 2254 closed #2231: ODB++ and IPC-2581 boards draw their mask and paste
+windows, and a via the mask leaves open lists `Via.mask_layers`, each read held to kicad-cli's plot of the
+same board. #2255 (P3) holds native Altium and Allegro, and #2251 (P2) text kinds On/Off/Smart. Browser specs press
 board keys through `pressOver` in `web/browser/picks.ts`, which waits a frame for Chrome's pointer
 move. PR 2210 closed #2176 and #2177. Measure gives the
 copper gap and the angle, Tab picks among overlapping features, and Properties gives each pair of up
@@ -64,7 +66,7 @@ board, a token key replicas share, sweeping old parts, and `MemoryPartStore` as 
 Then #2240 (sheets). A plan for it waits on the user: move the writer, catalog and ensure code out of
 `service/boardparts.go` into one pipeline, add a sheet producer that packs and writes one sheet at a time
 (the sheet half of #2246), and keep a catalog per layout and symbols pair. Open questions are one `--parts`
-flag for both kinds, and a catalog per layout. #2242's last item is `/popout.html`, which #2244 may already cover.
+flag for both kinds, and a catalog per layout.
 PR 2249 closed #2187. A clean build at a release tag reports the tag, so `make install` at a tag downloads that release's viewer.
 
 **Missions #1499 (board open) and #1708 (trust every verdict) closed on 2026-12-08.** #1499's

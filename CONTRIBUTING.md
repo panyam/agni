@@ -417,6 +417,12 @@ Each of these exits 0.
   because the old file's test is gone. `git status` showing `M` for a file you meant to create is the
   sign, so check the name first.
 - **A test that loops over rows passes over zero rows.** Give it a count guard (agni 727).
+- **A Go file named `*_windows.go` builds only on Windows.** Its functions read as undefined
+  everywhere else. The same holds for `_linux`, `_darwin` and `_test` before `.go`, so name a file
+  for its subject (agni 2231).
+- **A sample-skip that matches `tools/samples` misses a `filepath.Join` path on Windows.** The
+  Windows runner has no samples, and the test fails instead of skipping. Match on
+  `filepath.ToSlash(path)` (agni 2231).
 - **A `cmd/agni` test without a CLI workspace names a file by its base name.** `agni serve` names a
   board's `source_file` within its mount, and so does the browser engine. A test that compares the
   two through `servedAPIFor(t, nil, ms)` sees them differ in that one field. Pass the mounts as its
