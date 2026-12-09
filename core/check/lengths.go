@@ -1,6 +1,7 @@
 package check
 
 import (
+	"context"
 	"math"
 	"slices"
 	"sort"
@@ -60,9 +61,14 @@ type NetLength struct {
 // load or a supply ends the chain, and the table never guesses which branch a signal takes. A
 // capacitor counts, unlike in the reach walk, because a series AC-coupling capacitor is part of a
 // high-speed signal's length.
-func NetLengths(m Model, st *geom.Stackup, nets []string, ref string) []NetLength {
+func NetLengths(ctx context.Context, m Model, st *geom.Stackup, nets []string, ref string) ([]NetLength, error) {
+	b := m.Board()
+	bns, err := b.BatchNets(ctx, b.NetNames())
+	if err != nil {
+		return nil, err
+	}
 	board := map[string]BoardNet{}
-	for _, bn := range m.BoardNets() {
+	for _, bn := range bns {
 		board[bn.Net] = bn
 	}
 	byName := map[string]*ir.Net{}
@@ -118,7 +124,7 @@ func NetLengths(m Model, st *geom.Stackup, nets []string, ref string) []NetLengt
 			break
 		}
 	}
-	return out
+	return out, nil
 }
 
 // lengthMM is RoutedLength in millimetres, from the board's nanometres.

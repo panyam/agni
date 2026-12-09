@@ -1,6 +1,7 @@
 package facts
 
 import (
+	"context"
 	"strings"
 	"testing"
 
@@ -24,7 +25,7 @@ func TestInstalledSeparatesEmptyFromAbsent(t *testing.T) {
 	if bare.Installed() {
 		t.Error("Installed() is true with nothing registered")
 	}
-	if got := bare.Rows(nil); len(got) != 0 {
+	if got, err := bare.Rows(context.Background(), nil); err != nil || len(got) != 0 {
 		t.Errorf("Rows on a bare registry = %d rows, want 0", len(got))
 	}
 	// An overlay-only registry IS installed, since relations came from somewhere, just not a
@@ -165,7 +166,10 @@ func TestOverlayRowsAreStampedWithTheRegisteredName(t *testing.T) {
 	if err != nil {
 		t.Fatalf("compose: %v", err)
 	}
-	rows := reg.Rows(nil)
+	rows, err := reg.Rows(context.Background(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(rows) != 1 {
 		t.Fatalf("got %d rows, want 1", len(rows))
 	}

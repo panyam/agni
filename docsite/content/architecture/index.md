@@ -28,6 +28,8 @@ were built. Read them in any order. Each stands on its own.
 - **[A design as parts](parts/)** turns a design's board layers and schematic sheets into parts
   when it is written, lists them in catalogs and a manifest, and serves each by the hash of its
   bytes, so a server never holds the whole board or drawing to answer a viewer.
+- **[Reading a design through its parts](reading-parts/)** has rules read a board one part at a time,
+  through handles, a service per part kind, and a run scope that holds what a run reads.
 - **[Questions, links and the live page](viewer-control/)** decides whether a viewer feature belongs
   in an answer, a link, or a call to a page already open.
 - **[Picking and querying](web-picking/)** explains how a reader names an entity in the viewer and

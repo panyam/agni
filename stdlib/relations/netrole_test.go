@@ -25,7 +25,7 @@ func rolesDesign() *ir.Design {
 // must be nameable in a query, and before agni 691 control and gate_drive were stamped and
 // projected nowhere.
 func TestNetRoleProjectsEveryStampedRole(t *testing.T) {
-	byRel := factsByRelation(Facts(check.NewModel(rolesDesign())))
+	byRel := factsByRelation(mustFacts(check.NewModel(rolesDesign())))
 
 	got := map[string]map[string]bool{}
 	for _, f := range byRel[RelNetRole] {
@@ -64,7 +64,7 @@ func TestNetRoleProjectsEveryStampedRole(t *testing.T) {
 // classify.AllNetRoles. A role added to the token list and forgotten here is invisible to every
 // query. control and gate_drive went a release unqueryable that way.
 func TestEveryRoleInTheVocabularyIsProjectable(t *testing.T) {
-	byRel := factsByRelation(Facts(check.NewModel(rolesDesign())))
+	byRel := factsByRelation(mustFacts(check.NewModel(rolesDesign())))
 	seen := map[string]bool{}
 	for _, f := range byRel[RelNetRole] {
 		seen[f.Value] = true
@@ -78,7 +78,7 @@ func TestEveryRoleInTheVocabularyIsProjectable(t *testing.T) {
 
 // TestNetAttrProjectsDeclaredAttributes covers the twin of component.attr, and the half nets never had.
 func TestNetAttrProjectsDeclaredAttributes(t *testing.T) {
-	byRel := factsByRelation(Facts(check.NewModel(rolesDesign())))
+	byRel := factsByRelation(mustFacts(check.NewModel(rolesDesign())))
 
 	var found bool
 	for _, f := range byRel[RelNetAttr] {

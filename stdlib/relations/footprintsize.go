@@ -40,12 +40,19 @@ func genFootprintSize(ctx context.Context, src ns.Source, args []ns.Arg, emit fu
 		return nil
 	}
 	ref := args[0].Value.S
-	parts := env.Memo("relations.boardParts", func() any { return geomath.PartsOf(m.BoardFeatures()) }).(map[string]*geomath.Part)
+	parts, err := boardParts(ctx, env, m)
+	if err != nil {
+		return err
+	}
 	p := parts[ref]
 	if p == nil {
 		return nil
 	}
-	for _, pl := range m.BoardPlacements() {
+	placements, err := m.Board().Placements(ctx)
+	if err != nil {
+		return err
+	}
+	for _, pl := range placements {
 		if pl.GetRefDes() != ref {
 			continue
 		}

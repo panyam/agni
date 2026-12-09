@@ -32,12 +32,12 @@ var netclassTrackWidth = &check.Rule{
 		check.KeyDistribution: check.DistOpen,
 	},
 	Detail: ruleDoc("netclass-track-width"),
-	Eval: func(ctx context.Context, m check.Model) []check.Verdict {
-		return declaredVsActual(m, "track_width", "routed width", "declared track width",
+	Eval: check.ReadsBoard(func(ctx context.Context, m check.Model) ([]check.Verdict, error) {
+		return declaredVsActual(ctx, m, "track_width", "routed width", "declared track width",
 			func(bn check.BoardNet) (float64, bool) { return minSegmentWidthMM(bn) },
 			"the net carries no routed track, so there is no width to compare",
 			"routed at %s, narrower than the %s its net class %q declares")
-	},
+	}),
 	StatesConsideredSet: true,
 }
 
@@ -56,12 +56,12 @@ var netclassViaDrill = &check.Rule{
 		check.KeyDistribution: check.DistOpen,
 	},
 	Detail: ruleDoc("netclass-via-drill"),
-	Eval: func(ctx context.Context, m check.Model) []check.Verdict {
-		return declaredVsActual(m, "via_drill", "smallest drill", "declared via drill",
+	Eval: check.ReadsBoard(func(ctx context.Context, m check.Model) ([]check.Verdict, error) {
+		return declaredVsActual(ctx, m, "via_drill", "smallest drill", "declared via drill",
 			func(bn check.BoardNet) (float64, bool) { return minViaDrillMM(bn) },
 			"the net carries no via, so there is no drill to compare",
 			"drilled at %s, smaller than the %s its net class %q declares")
-	},
+	}),
 	StatesConsideredSet: true,
 }
 
@@ -83,6 +83,7 @@ var netclassViaDrill = &check.Rule{
 // check.CompareToBound does the comparison and builds the witness in one call, so every pass carries
 // the statement that justifies it.
 func declaredVsActual(
+	ctx context.Context,
 	m check.Model,
 	param string,
 	quantity string, // names the measurement in a witness: "routed width"
@@ -90,7 +91,7 @@ func declaredVsActual(
 	actual func(check.BoardNet) (float64, bool),
 	noCopperReason string,
 	msg string,
-) []check.Verdict {
+) ([]check.Verdict, error) {
 	// No explicit empty-definitions guard. With no definitions no class states anything, so the
 	// cascade reports "not stated" for every net and every verdict is NoLimit.
 	// CapNetClassDefs reports that situation to a review as a rule-level answer.
@@ -101,7 +102,11 @@ func declaredVsActual(
 	}
 
 	var out []check.Verdict
-	for _, bn := range m.BoardNets() {
+	bns, err := m.Board().BatchNets(ctx, m.Board().NetNames())
+	if err != nil {
+		return nil, err
+	}
+	for _, bn := range bns {
 		v := check.Verdict{Subjects: []check.Entity{check.Entity{Kind: check.KindNet, Ref: bn.Net}}}
 		act, ok := actual(bn)
 		if !ok {
@@ -129,7 +134,7 @@ func declaredVsActual(
 		}
 		out = append(out, v)
 	}
-	return out
+	return out, nil
 }
 
 func mmText(mm float64) string { return strconv.FormatFloat(mm, 'g', -1, 64) + "mm" }

@@ -28,7 +28,7 @@ func pinNameDesign(format string) *ir.Design {
 }
 
 func TestPinNameProjectsTheFunctionalName(t *testing.T) {
-	rows := factsByRelation(Facts(check.NewModel(pinNameDesign("kicad-sch"))))[RelPinName]
+	rows := factsByRelation(mustFacts(check.NewModel(pinNameDesign("kicad-sch"))))[RelPinName]
 	if len(rows) != 1 {
 		t.Fatalf("pin.name = %+v, want one row (only pin 41 is named)", rows)
 	}
@@ -49,7 +49,7 @@ func TestPinNameProjectsTheFunctionalName(t *testing.T) {
 // and it reaches the IR verbatim, so a projector taking it at face value would publish a pin named
 // "~" and every downstream comparison would include it.
 func TestPinNameIsAbsentRatherThanEmpty(t *testing.T) {
-	byRel := factsByRelation(Facts(check.NewModel(pinNameDesign("kicad-sch"))))
+	byRel := factsByRelation(mustFacts(check.NewModel(pinNameDesign("kicad-sch"))))
 	// Two positive controls first. The loop below is a negative assertion and passes vacuously on a
 	// relation that emitted nothing at all, so it proves something only once we know the fixture
 	// declares three pins and the projector named exactly one of them.
@@ -83,7 +83,7 @@ func TestPinNameReachesAPinWithNoDesignator(t *testing.T) {
 			Sections: []*ir.ComponentSection{{PartRef: "MCU", LibraryRef: "lib"}},
 		}},
 	}
-	rows := factsByRelation(Facts(check.NewModel(d)))[RelPinName]
+	rows := factsByRelation(mustFacts(check.NewModel(d)))[RelPinName]
 	if len(rows) != 1 || rows[0].Value != "PTC11" {
 		t.Fatalf("pin.name on a design with no pin designators = %+v, want one row naming PTC11", rows)
 	}
@@ -98,7 +98,7 @@ func TestPinNameReachesAPinWithNoDesignator(t *testing.T) {
 func TestPinNameIsNotNormalized(t *testing.T) {
 	d := pinNameDesign("kicad-sch")
 	d.Libraries[0].Parts[0].Pins[0].Name = "PTE7"
-	rows := factsByRelation(Facts(check.NewModel(d)))[RelPinName]
+	rows := factsByRelation(mustFacts(check.NewModel(d)))[RelPinName]
 	if len(rows) != 1 || rows[0].Value != "PTE7" {
 		t.Errorf("pin.name = %+v, want the source spelling PTE7 verbatim (not zero-padded)", rows)
 	}

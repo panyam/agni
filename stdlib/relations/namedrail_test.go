@@ -35,7 +35,7 @@ func TestNamedRailFactsTwinTheCapability(t *testing.T) {
 	}
 	d := marked()
 	classify.StampNetRoles(d)
-	rows := factsByRelation(Facts(check.NewModel(d)))
+	rows := factsByRelation(mustFacts(check.NewModel(d)))
 	var got []string
 	for _, f := range rows[RelNetNamedRail] {
 		got = append(got, f.Subject)
@@ -55,7 +55,7 @@ func TestNamedRailFactsTwinTheCapability(t *testing.T) {
 	plain.Nets = plain.Nets[3:]
 	classify.StampNetRoles(plain)
 	m := check.NewModel(plain)
-	rows = factsByRelation(Facts(m))
+	rows = factsByRelation(mustFacts(m))
 	if len(rows[RelNetNamedRail]) != 0 || len(rows[RelHasNamedRails]) != 0 {
 		t.Errorf("a netlist with no rail mark yields named_rail %v and has_named_rails %v, want none",
 			rows[RelNetNamedRail], rows[RelHasNamedRails])

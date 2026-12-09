@@ -29,7 +29,7 @@ func efuseSpec(mpn string) *parampb.PartSpec {
 func TestComponentDeviceClassFact(t *testing.T) {
 	set := param.ParamSet{"TPS2HB16": efuseSpec("TPS2HB16")}
 	m := check.NewModel(supplyDesign("+5V", false, "TPS2HB16"), check.WithParamProvider(set))
-	rows := factsByRelation(Facts(m))[RelComponentDeviceClass]
+	rows := factsByRelation(mustFacts(m))[RelComponentDeviceClass]
 	if len(rows) != 1 || rows[0].Subject != "U1" || rows[0].Value != "efuse" {
 		t.Fatalf("component.device_class = %+v, want one (U1, efuse)", rows)
 	}
@@ -39,7 +39,7 @@ func TestComponentDeviceClassFact(t *testing.T) {
 
 	// No params tier attached -> the relation is empty (skip, never a false pass).
 	bare := check.NewModel(supplyDesign("+5V", false, "TPS2HB16"))
-	if rows := factsByRelation(Facts(bare))[RelComponentDeviceClass]; len(rows) != 0 {
+	if rows := factsByRelation(mustFacts(bare))[RelComponentDeviceClass]; len(rows) != 0 {
 		t.Errorf("component.device_class without --params = %+v, want empty", rows)
 	}
 }

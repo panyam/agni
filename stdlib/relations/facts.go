@@ -1,6 +1,7 @@
 package relations
 
 import (
+	"context"
 	"fmt"
 	"math"
 	"sort"
@@ -216,22 +217,26 @@ func metres(mm float64) *float64 {
 // Facts projects the Model into the fact base, sorted so two calls on one Model are equal. A
 // relation is empty when the Model lacks its tier (no --params means no param rows); Facts never
 // fabricates.
-func Facts(m check.Model) []facts.Row {
+func Facts(ctx context.Context, m check.Model) ([]facts.Row, error) {
 	var out []facts.Row
 	for _, t := range modelTiers {
 		for _, project := range t.projectors {
-			out = append(out, project(m)...)
+			rows, err := project(ctx, m)
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, rows...)
 		}
 	}
 	sortFacts(out)
-	return out
+	return out, nil
 }
 
 // ModelTier projects the relations whose catalog Kind is kind, and nothing else. It is the
 // registry's facts.BuiltinFacts.ModelTier, so a query over netlist relations never reads the board
 // or the datasheet tier (agni issue 739). TestModelTiersMatchTheCatalog holds every row to its
 // tier.
-func ModelTier(m check.Model, kind string) []facts.Row {
+func ModelTier(ctx context.Context, m check.Model, kind string) ([]facts.Row, error) {
 	// Each projector's rows are gathered first and copied once into a slice of the exact size.
 	// Appending them in turn regrew the slice, about 25 MB on Jetson's check run (agni issue 2138).
 	var parts [][]facts.Row
@@ -241,7 +246,10 @@ func ModelTier(m check.Model, kind string) []facts.Row {
 			continue
 		}
 		for _, project := range t.projectors {
-			rows := project(m)
+			rows, err := project(ctx, m)
+			if err != nil {
+				return nil, err
+			}
 			parts = append(parts, rows)
 			n += len(rows)
 		}
@@ -251,15 +259,24 @@ func ModelTier(m check.Model, kind string) []facts.Row {
 		out = append(out, rows...)
 	}
 	sortFacts(out)
+	return out, nil
+}
+
+// plain lets projectors that cannot fail sit in a tier beside ones that can.
+func plain(ps ...facts.Projector) []facts.TierProjector {
+	out := make([]facts.TierProjector, len(ps))
+	for i, p := range ps {
+		out[i] = func(_ context.Context, m check.Model) ([]facts.Row, error) { return p(m), nil }
+	}
 	return out
 }
 
 // modelTiers lists each projector under the catalog Kind of the relations it emits.
 var modelTiers = []struct {
 	kind       string
-	projectors []facts.Projector
+	projectors []facts.TierProjector
 }{
-	{facts.KindNetlist, []facts.Projector{
+	{facts.KindNetlist, plain(
 		netMaxVoltageFacts,
 		netNominalVoltageFacts,
 		netSignalLevelFacts,
@@ -302,8 +319,8 @@ var modelTiers = []struct {
 		netClassDefFacts,
 		hasNetClassDefsFacts,
 		netDeclaredFacts,
-	}},
-	{facts.KindDatasheet, []facts.Projector{
+	)},
+	{facts.KindDatasheet, plain(
 		paramFacts,
 		paramRangeFacts,
 		paramTypFacts,
@@ -315,8 +332,8 @@ var modelTiers = []struct {
 		audienceFacts,
 		esdRatedFacts,
 		componentDeviceClassFacts,
-	}},
-	{facts.KindBoard, []facts.Projector{
+	)},
+	{facts.KindBoard, []facts.TierProjector{
 		boardFacts,
 	}},
 }
@@ -1394,10 +1411,20 @@ func hasNetClassFacts(m check.Model) []facts.Row {
 
 // boardFacts projects the board tier (WS1-006). Per net it emits the MINIMUM track width and via
 // drill, in metres with mm text, and the layers its copper occupies. It is empty without a board
-// tier. The cite names the board net, since a derived BoardNet has no file span.
-func boardFacts(m check.Model) []facts.Row {
+// tier. The cite names the board net, since a derived BoardNet has no file span. A board it cannot
+// read fails the projection, so a query tells no copper from copper it could not read (agni 2302).
+func boardFacts(ctx context.Context, m check.Model) ([]facts.Row, error) {
+	b := m.Board()
+	bns, err := b.BatchNets(ctx, b.NetNames())
+	if err != nil {
+		return nil, err
+	}
+	zones, err := b.Zones(ctx)
+	if err != nil {
+		return nil, err
+	}
 	var out []facts.Row
-	for _, bn := range m.BoardNets() {
+	for _, bn := range bns {
 		cites := cite("board net " + bn.Net)
 		if w, ok := minSegmentWidthNm(bn.Segments); ok {
 			mm := nmToMM(w)
@@ -1423,7 +1450,7 @@ func boardFacts(m check.Model) []facts.Row {
 		}
 	}
 	seen := map[[2]string]bool{}
-	for _, z := range m.BoardZones() {
+	for _, z := range zones {
 		k := [2]string{z.Net, z.Layer}
 		if z.Layer == "" || seen[k] {
 			continue
@@ -1431,7 +1458,7 @@ func boardFacts(m check.Model) []facts.Row {
 		seen[k] = true
 		out = append(out, facts.Row{Relation: RelBoardZone, Subject: z.Net, Object: z.Layer, Cites: cite("board zone " + z.Net + " on " + z.Layer)})
 	}
-	return out
+	return out, nil
 }
 
 // netCopper lists the (layer, kind) pairs a net's copper occupies, once each, in a stable order:

@@ -22,7 +22,7 @@ func TestNetGroupProjectsEveryMember(t *testing.T) {
 			{Name: "ODD", Nets: []string{"D0"}, Prov: prov},
 		},
 	}
-	rows := factsByRelation(Facts(check.NewModel(d)))[RelNetGroup]
+	rows := factsByRelation(mustFacts(check.NewModel(d)))[RelNetGroup]
 	var got []string
 	for _, r := range rows {
 		got = append(got, r.Subject+" "+r.Object+" "+r.Value)

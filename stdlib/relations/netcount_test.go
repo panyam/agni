@@ -26,7 +26,7 @@ func netCountDesign() *ir.Design {
 func netCounts(t *testing.T, m check.Model) map[string]float64 {
 	t.Helper()
 	got := map[string]float64{}
-	for _, f := range factsByRelation(Facts(m))[RelComponentNetCount] {
+	for _, f := range factsByRelation(mustFacts(m))[RelComponentNetCount] {
 		if f.Num == nil {
 			t.Fatalf("component.net_count(%s) carries no number: %+v", f.Subject, f)
 		}
@@ -64,7 +64,7 @@ func TestComponentNetCountCountsDistinctNets(t *testing.T) {
 func TestComponentNetCountAgreesWithComponentOnNet(t *testing.T) {
 	m := check.NewModel(netCountDesign())
 	nets := map[string]map[string]bool{}
-	for _, f := range factsByRelation(Facts(m))[RelComponentOnNet] {
+	for _, f := range factsByRelation(mustFacts(m))[RelComponentOnNet] {
 		if nets[f.Subject] == nil {
 			nets[f.Subject] = map[string]bool{}
 		}
@@ -84,7 +84,7 @@ func TestComponentNetCountAgreesWithComponentOnNet(t *testing.T) {
 // TestComponentNetCountCitesTheComponent checks that a row cites its component's placement. A ref
 // with no component record has no placement to cite, so it cites nothing rather than inventing one.
 func TestComponentNetCountCitesTheComponent(t *testing.T) {
-	rows := factsByRelation(Facts(check.NewModel(netCountDesign())))[RelComponentNetCount]
+	rows := factsByRelation(mustFacts(check.NewModel(netCountDesign())))[RelComponentNetCount]
 	if len(rows) == 0 {
 		t.Fatal("no component.net_count rows, so there is nothing whose citations to check")
 	}

@@ -40,6 +40,7 @@ type irModel struct {
 	board      *geom.BoardGeometry         // staged by WithBoard, built into boardNets by attachBoard
 	boardNets  []BoardNet                  // board tier, populated only when WithBoard attached one
 	boardZones []BoardZone                 // board tier: the zones drawn, agni 1410
+	boardView  *eagerBoard                 // board tier's handles over the parsed board, agni 2302
 	hasBoard   bool                        // a non-nil board geometry was attached (tier present, may be empty)
 	connected  map[string]bool             // ref_des present on >= 1 net
 	netByName  map[string]*ir.Net          // exact net name -> net (rail/attribute lookups)
@@ -585,27 +586,6 @@ func (m *irModel) BoardRules() BoardRules {
 		}
 	}
 	return r
-}
-
-func (m *irModel) BoardNets() []BoardNet { return m.boardNets }
-
-func (m *irModel) BoardZones() []BoardZone { return m.boardZones }
-
-// boardFeaturesKey memoizes BoardFeatures, so a model works the features out once.
-type boardFeaturesKey struct{}
-
-func (m *irModel) BoardFeatures() []*geom.BoardFeature {
-	if m.board == nil {
-		return nil
-	}
-	return m.Memo(boardFeaturesKey{}, func() any { return render.BoardFeatures(m.board) }).([]*geom.BoardFeature)
-}
-
-func (m *irModel) BoardPlacements() []*geom.ComponentPlacement {
-	if m.board == nil {
-		return nil
-	}
-	return m.board.GetPlacements()
 }
 
 func (m *irModel) BoardUnitsPerMm() float64 {

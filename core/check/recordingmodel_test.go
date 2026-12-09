@@ -54,7 +54,7 @@ func TestRecordingModelNotesEveryGatedAccessor(t *testing.T) {
 		want FactTier
 	}{
 		"PartSpec":        {func(m Model) { m.PartSpec("U1") }, TierParam},
-		"BoardNets":       {func(m Model) { m.BoardNets() }, TierBoard},
+		"Board":           {func(m Model) { m.Board() }, TierBoard},
 		"Pins":            {func(m Model) { m.Pins() }, TierConnectivity},
 		"PinDir":          {func(m Model) { m.PinDir("U1", "1") }, TierConnectivity},
 		"PinDeclared":     {func(m Model) { m.PinDeclared("U1", "1") }, TierConnectivity},

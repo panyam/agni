@@ -35,7 +35,7 @@ func factsByRelation(fs []facts.Row) map[string][]facts.Row {
 func TestParamRangeAndNominalFacts(t *testing.T) {
 	set := param.ParamSet{"ACME-33": ldoRecommendedSpec("ACME-33", 3.0, 3.6)}
 	m := check.NewModel(supplyDesign("+5V", false, "ACME-33"), check.WithParamProvider(set))
-	byRel := factsByRelation(Facts(m))
+	byRel := factsByRelation(mustFacts(m))
 
 	// param.range(ACME-33, VDD, recommended_operating, 3.0, 3.6), with kind in Value, min in Min,
 	// max in Num.
@@ -73,7 +73,7 @@ func TestParamRangeAndNominalFacts(t *testing.T) {
 func TestFactsProjectsSeedRelations(t *testing.T) {
 	set := param.ParamSet{"DEMO-CAP-6V3": capSpec("DEMO-CAP-6V3", 6.3)}
 	m := check.NewModel(capDesign("+10V", "DEMO-CAP-6V3"), check.WithParamProvider(set))
-	byRel := factsByRelation(Facts(m))
+	byRel := factsByRelation(mustFacts(m))
 
 	// net.max_voltage(+10V, 10). GND yields none (no voltage token), so exactly one.
 	nv := byRel[RelNetMaxVoltage]
@@ -116,11 +116,11 @@ func TestFactsProjectsSeedRelations(t *testing.T) {
 // design.types_power_out gate, so "is a driver-absence check sound on this design" is answerable
 // from a query.
 func TestTypesPowerOutFact(t *testing.T) {
-	k := factsByRelation(Facts(check.NewModel(&ir.Design{SourceFormat: "kicad-sch"})))[RelTypesPowerOut]
+	k := factsByRelation(mustFacts(check.NewModel(&ir.Design{SourceFormat: "kicad-sch"})))[RelTypesPowerOut]
 	if len(k) != 1 || k[0].Subject != "true" {
 		t.Errorf("kicad-sch: want one design.types_power_out row (true), got %+v", k)
 	}
-	e := factsByRelation(Facts(check.NewModel(&ir.Design{SourceFormat: "edif-2.0.0"})))[RelTypesPowerOut]
+	e := factsByRelation(mustFacts(check.NewModel(&ir.Design{SourceFormat: "edif-2.0.0"})))[RelTypesPowerOut]
 	if len(e) != 0 {
 		t.Errorf("edif: want no design.types_power_out row, got %+v", e)
 	}
@@ -148,7 +148,7 @@ func TestExternalSignalNetFacts(t *testing.T) {
 		},
 	}
 	got := map[string]bool{}
-	for _, f := range factsByRelation(Facts(check.NewModel(d)))[RelExternalSignalNet] {
+	for _, f := range factsByRelation(mustFacts(check.NewModel(d)))[RelExternalSignalNet] {
 		got[f.Subject] = true
 		if len(f.Cites) == 0 {
 			t.Errorf("net.connector_signal(%s) has no provenance cite", f.Subject)
@@ -175,7 +175,7 @@ func TestNetClassFacts(t *testing.T) {
 		{Name: "VBUS", NetClasses: []string{"Power"}, Prov: &ir.Provenance{SourceFile: "t"}},
 		{Name: "SCL", Prov: &ir.Provenance{SourceFile: "t"}},
 	}}
-	byRel := factsByRelation(Facts(check.NewModel(d)))
+	byRel := factsByRelation(mustFacts(check.NewModel(d)))
 
 	got := map[string]string{}
 	for _, f := range byRel[RelNetNetClass] {
@@ -203,7 +203,7 @@ func TestNetClassFactsFanOut(t *testing.T) {
 		{Name: "VBUS", NetClasses: []string{"HighCurrent", "Power"}, Prov: &ir.Provenance{SourceFile: "t"}},
 		{Name: "SCL", Prov: &ir.Provenance{SourceFile: "t"}},
 	}}
-	rows := factsByRelation(Facts(check.NewModel(d)))[RelNetNetClass]
+	rows := factsByRelation(mustFacts(check.NewModel(d)))[RelNetNetClass]
 	if len(rows) != 2 {
 		t.Fatalf("want 2 net.netclass rows for a two-class net, got %d: %+v", len(rows), rows)
 	}
@@ -228,7 +228,7 @@ func TestNetClassFactsAbsent(t *testing.T) {
 	d := &ir.Design{SourceFormat: "edif-2.0.0", Nets: []*ir.Net{
 		{Name: "USB_D+", Prov: &ir.Provenance{SourceFile: "t"}},
 	}}
-	byRel := factsByRelation(Facts(check.NewModel(d)))
+	byRel := factsByRelation(mustFacts(check.NewModel(d)))
 	if n := byRel[RelNetNetClass]; len(n) != 0 {
 		t.Errorf("want no net.netclass rows on a classless design, got %+v", n)
 	}
@@ -244,7 +244,7 @@ func TestFeedbackFacts(t *testing.T) {
 		{Name: "VCC1V2_FB", Prov: &ir.Provenance{SourceFile: "t"}},
 		{Name: "VCC", Prov: &ir.Provenance{SourceFile: "t"}},
 	}}
-	fb := factsByRelation(Facts(check.NewModel(d)))[RelFeedback]
+	fb := factsByRelation(mustFacts(check.NewModel(d)))[RelFeedback]
 	if len(fb) != 1 || fb[0].Subject != "VCC1V2_FB" {
 		t.Errorf("feedback facts = %+v, want one (VCC1V2_FB)", fb)
 	}
@@ -264,14 +264,14 @@ func TestEsdRatedFacts(t *testing.T) {
 		"DEMO-XCVR": esdSpec("DEMO-XCVR", 8000), // 8 kV, above the 2 kV floor -> rated
 		"DEMO-WEAK": esdSpec("DEMO-WEAK", 500),  // below floor -> not credited
 	}
-	rated := factsByRelation(Facts(check.NewModel(d, check.WithParamProvider(set))))[RelEsdRated]
+	rated := factsByRelation(mustFacts(check.NewModel(d, check.WithParamProvider(set))))[RelEsdRated]
 	if len(rated) != 1 || rated[0].Subject != "U9" {
 		t.Fatalf("component.esd_rated = %+v, want one (U9); DEMO-WEAK below floor and R1 unseeded must not appear", rated)
 	}
 	if len(rated[0].Cites) == 0 {
 		t.Error("component.esd_rated fact has no cite; it should point to the datasheet ESD row")
 	}
-	if got := factsByRelation(Facts(check.NewModel(d)))[RelEsdRated]; len(got) != 0 {
+	if got := factsByRelation(mustFacts(check.NewModel(d)))[RelEsdRated]; len(got) != 0 {
 		t.Errorf("component.esd_rated without --params = %+v, want none (silent by construction)", got)
 	}
 }
@@ -291,7 +291,7 @@ func TestNetBusLikeFacts(t *testing.T) {
 			{ComponentRef: "U1", PinRef: "a"}, {ComponentRef: "U2", PinRef: "b"}}}, // 2-pin -> not
 	}}
 	got := map[string]bool{}
-	for _, f := range factsByRelation(Facts(check.NewModel(d)))[RelNetBusLike] {
+	for _, f := range factsByRelation(mustFacts(check.NewModel(d)))[RelNetBusLike] {
 		got[f.Subject] = true
 	}
 	if !got["WIDE"] || !got["GND"] {
@@ -307,7 +307,7 @@ func TestNetBusLikeFacts(t *testing.T) {
 // cites the datasheet document/page; the IR facts cite the source file.
 func TestFactsAlwaysCited(t *testing.T) {
 	set := param.ParamSet{"DEMO-CAP-6V3": capSpec("DEMO-CAP-6V3", 6.3)}
-	facts := Facts(check.NewModel(capDesign("+10V", "DEMO-CAP-6V3"), check.WithParamProvider(set)))
+	facts := mustFacts(check.NewModel(capDesign("+10V", "DEMO-CAP-6V3"), check.WithParamProvider(set)))
 	if len(facts) == 0 {
 		t.Fatal("no facts derived")
 	}
@@ -330,8 +330,8 @@ func TestFactsAlwaysCited(t *testing.T) {
 func TestFactsRegenerable(t *testing.T) {
 	set := param.ParamSet{"DEMO-CAP-6V3": capSpec("DEMO-CAP-6V3", 6.3)}
 	m := check.NewModel(capDesign("+10V", "DEMO-CAP-6V3"), check.WithParamProvider(set))
-	if !reflect.DeepEqual(Facts(m), Facts(m)) {
-		t.Error("Facts(m) is not deterministic across calls")
+	if !reflect.DeepEqual(mustFacts(m), mustFacts(m)) {
+		t.Error("mustFacts(m) is not deterministic across calls")
 	}
 }
 
@@ -339,7 +339,7 @@ func TestFactsRegenerable(t *testing.T) {
 // DRC board fixture. The facts are the minimum track width and via drill, and layer membership.
 // Board geometry is then queryable through the same fact base, with no query-engine change.
 func TestBoardFacts(t *testing.T) {
-	byRel := factsByRelation(Facts(check.NewModel(&ir.Design{}, check.WithBoard(drcBoard()))))
+	byRel := factsByRelation(mustFacts(check.NewModel(&ir.Design{}, check.WithBoard(drcBoard()))))
 
 	tw := map[string]float64{}
 	for _, f := range byRel[RelBoardTrackWidth] {
@@ -382,7 +382,7 @@ func TestBoardFacts(t *testing.T) {
 		}
 	}
 	// A netlist-only design yields no board facts (silent-by-construction, like the params tier).
-	if n := len(factsByRelation(Facts(check.NewModel(&ir.Design{})))[RelBoardTrackWidth]); n != 0 {
+	if n := len(factsByRelation(mustFacts(check.NewModel(&ir.Design{})))[RelBoardTrackWidth]); n != 0 {
 		t.Errorf("board.track_width facts without a board tier = %d, want 0", n)
 	}
 }
@@ -396,7 +396,7 @@ func TestBoardLengthFollowsTheCopper(t *testing.T) {
 	bg.Nets = append(bg.Nets, &geom.NetCopper{Net: "ARC", Segments: []*geom.TrackSegment{
 		{A: mm(50, 50), Mid: mm(51, 51), B: mm(52, 50), Width: 150_000, Layer: "F.Cu"},
 	}})
-	byRel := factsByRelation(Facts(check.NewModel(&ir.Design{}, check.WithBoard(bg))))
+	byRel := factsByRelation(mustFacts(check.NewModel(&ir.Design{}, check.WithBoard(bg))))
 	length := map[string]float64{}
 	for _, f := range byRel[RelBoardLength] {
 		if f.BaseUnit != "m" {
@@ -441,7 +441,7 @@ func TestComponentClassAndNetAttrFacts(t *testing.T) {
 			ext,
 		},
 	}
-	byRel := factsByRelation(Facts(check.NewModel(d)))
+	byRel := factsByRelation(mustFacts(check.NewModel(d)))
 
 	// component.class maps Y1->clock (bare Y is the ambiguous clock family, WS10-015),
 	// C1->capacitor; the unclassifiable W1 yields no row.
@@ -488,7 +488,7 @@ func TestComponentClassAndNetAttrFacts(t *testing.T) {
 // silent by construction in the same way. The projection never fabricates a datasheet it does not
 // have.
 func TestFactsSilentWithoutDatasheet(t *testing.T) {
-	byRel := factsByRelation(Facts(check.NewModel(capDesign("+10V", ""))))
+	byRel := factsByRelation(mustFacts(check.NewModel(capDesign("+10V", ""))))
 	if len(byRel[RelParam]) != 0 || len(byRel[RelComponentMPN]) != 0 {
 		t.Errorf("param/mpn facts without a seeded set = %d/%d, want 0/0", len(byRel[RelParam]), len(byRel[RelComponentMPN]))
 	}
@@ -526,7 +526,7 @@ func TestNetBiasAndACCoupledFacts(t *testing.T) {
 			net("+3V3", "R1", "R2"), net("GND", "R3", "C2"),
 		},
 	}
-	byRel := factsByRelation(Facts(check.NewModel(d)))
+	byRel := factsByRelation(mustFacts(check.NewModel(d)))
 
 	bias := map[string]string{}
 	for _, f := range byRel[RelNetBias] {
@@ -593,7 +593,7 @@ func TestNetClassDefCascade(t *testing.T) {
 			{Name: "UNCLASSED", Prov: &ir.Provenance{SourceFile: "t"}},
 		},
 	}
-	byRel := factsByRelation(Facts(check.NewModel(d)))
+	byRel := factsByRelation(mustFacts(check.NewModel(d)))
 
 	got := map[string]float64{}
 	cite := map[string]string{}
@@ -647,7 +647,7 @@ func TestNetClassDefAbsent(t *testing.T) {
 		// would read as a clean pass over zero comparisons.
 		{Name: "VBUS", NetClasses: []string{"Power"}, Prov: &ir.Provenance{SourceFile: "t"}},
 	}}
-	byRel := factsByRelation(Facts(check.NewModel(d)))
+	byRel := factsByRelation(mustFacts(check.NewModel(d)))
 	for _, rel := range []string{RelNetClassTrackWidth, RelNetDeclaredTrackWidth, RelHasNetClassDefs} {
 		if rows := byRel[rel]; len(rows) != 0 {
 			t.Errorf("%s on a design with membership but no definitions = %+v, want empty", rel, rows)
@@ -681,7 +681,7 @@ func TestNetClassDefCascadeHonoursPriority(t *testing.T) {
 		},
 		Nets: []*ir.Net{{Name: "SIG", NetClasses: []string{"Alpha", "Zeta"}, Prov: &ir.Provenance{SourceFile: "t"}}},
 	}
-	rows := factsByRelation(Facts(check.NewModel(d)))[RelNetDeclaredTrackWidth]
+	rows := factsByRelation(mustFacts(check.NewModel(d)))[RelNetDeclaredTrackWidth]
 	if len(rows) != 1 {
 		t.Fatalf("rows = %+v, want exactly 1 (the cascade resolves to one value)", rows)
 	}
@@ -725,7 +725,7 @@ func TestEsdRatedFactsCiteEveryQualifyingRating(t *testing.T) {
 	spec := twoEsdRatingSpec("ACME-TVS")
 	m := check.NewModel(supplyDesign("+3V3", false, "ACME-TVS"), check.WithParamProvider(param.ParamSet{"ACME-TVS": spec}))
 
-	rows := factsByRelation(Facts(m))[RelEsdRated]
+	rows := factsByRelation(mustFacts(m))[RelEsdRated]
 	if len(rows) != 1 {
 		t.Fatalf("component.esd_rated rows = %d, want 1", len(rows))
 	}
@@ -746,7 +746,7 @@ func TestEveryFactCitesSomething(t *testing.T) {
 	m := check.NewModel(d, check.WithBoard(drcBoard()), check.WithParamProvider(param.ParamSet{"ACME-33": spec}))
 
 	seen := 0
-	for _, f := range Facts(m) {
+	for _, f := range mustFacts(m) {
 		seen++
 		if len(f.Cites) == 0 {
 			t.Errorf("relation %q (subject %q, object %q) cites nothing", f.Relation, f.Subject, f.Object)
@@ -816,8 +816,8 @@ func TestParamFactsAreInBaseUnits(t *testing.T) {
 	milli.Parameters[0].Unit = "mV"
 
 	d := supplyDesign("+5V", false, "ACME-33")
-	inVolts := factsByRelation(Facts(check.NewModel(d, check.WithParamProvider(param.ParamSet{"ACME-33": volts}))))
-	inMilli := factsByRelation(Facts(check.NewModel(d, check.WithParamProvider(param.ParamSet{"ACME-33": milli}))))
+	inVolts := factsByRelation(mustFacts(check.NewModel(d, check.WithParamProvider(param.ParamSet{"ACME-33": volts}))))
+	inMilli := factsByRelation(mustFacts(check.NewModel(d, check.WithParamProvider(param.ParamSet{"ACME-33": milli}))))
 
 	v, mv := inVolts[RelParam], inMilli[RelParam]
 	if len(v) != 1 || len(mv) != 1 {
@@ -836,7 +836,7 @@ func TestParamRangeFactsConvertBothBounds(t *testing.T) {
 	milli.Parameters[0].Unit = "mV"
 	m := check.NewModel(supplyDesign("+5V", false, "ACME-33"), check.WithParamProvider(param.ParamSet{"ACME-33": milli}))
 
-	pr := factsByRelation(Facts(m))[RelParamRange]
+	pr := factsByRelation(mustFacts(m))[RelParamRange]
 	if len(pr) != 1 {
 		t.Fatalf("param.range = %+v, want one", pr)
 	}
@@ -855,7 +855,7 @@ func TestParamUnitFactExposesPrintedUnit(t *testing.T) {
 	milli.Parameters[0].Unit = "mV"
 	m := check.NewModel(supplyDesign("+5V", false, "ACME-33"), check.WithParamProvider(param.ParamSet{"ACME-33": milli}))
 
-	pu := factsByRelation(Facts(m))[RelParamUnit]
+	pu := factsByRelation(mustFacts(m))[RelParamUnit]
 	if len(pu) != 1 {
 		t.Fatalf("param.unit = %+v, want one", pu)
 	}
@@ -877,7 +877,7 @@ func TestParamFactsKeepUnconvertibleRowsWithoutNumbers(t *testing.T) {
 	spec := ldoRecommendedSpec("ACME-33", 3.0, 3.6)
 	spec.Parameters[0].Unit = "dBm"
 	m := check.NewModel(supplyDesign("+5V", false, "ACME-33"), check.WithParamProvider(param.ParamSet{"ACME-33": spec}))
-	byRel := factsByRelation(Facts(m))
+	byRel := factsByRelation(mustFacts(m))
 
 	pf := byRel[RelParam]
 	if len(pf) != 1 {
@@ -923,7 +923,7 @@ func TestRelationBaseUnitsAreCanonical(t *testing.T) {
 	m := check.NewModel(supplyDesign("+5V", false, "ACME-33"), check.WithParamProvider(param.ParamSet{"ACME-33": milli}))
 
 	seen := map[string]string{} // base unit -> a relation that publishes it
-	for _, f := range Facts(m) {
+	for _, f := range mustFacts(m) {
 		u := f.BaseUnit
 		if u == "" {
 			continue // dimensionless (a count, or a non-numeric relation)
@@ -953,7 +953,7 @@ func TestParamTypFacts(t *testing.T) {
 	spec := typSpec("ACME-LDO", "A", 0.000042)
 	m := check.NewModel(supplyDesign("+3V3", false, "ACME-LDO"), check.WithParamProvider(param.ParamSet{"ACME-LDO": spec}))
 
-	rows := factsByRelation(Facts(m))[RelParamTyp]
+	rows := factsByRelation(mustFacts(m))[RelParamTyp]
 	if len(rows) != 1 {
 		t.Fatalf("param.typ = %d rows, want exactly 1: the VDD row states min and max but no typ, so it "+
 			"must not appear here", len(rows))
@@ -981,7 +981,7 @@ func TestParamTypFactsConvertToBaseUnit(t *testing.T) {
 	spec := typSpec("ACME-LDO", "mA", 42)
 	m := check.NewModel(supplyDesign("+3V3", false, "ACME-LDO"), check.WithParamProvider(param.ParamSet{"ACME-LDO": spec}))
 
-	rows := factsByRelation(Facts(m))[RelParamTyp]
+	rows := factsByRelation(mustFacts(m))[RelParamTyp]
 	if len(rows) != 1 {
 		t.Fatalf("param.typ = %d rows, want 1", len(rows))
 	}
@@ -1000,7 +1000,7 @@ func TestParamTypFactsKeepUnconvertibleRow(t *testing.T) {
 	spec := typSpec("ACME-LDO", "dBm", 12)
 	m := check.NewModel(supplyDesign("+3V3", false, "ACME-LDO"), check.WithParamProvider(param.ParamSet{"ACME-LDO": spec}))
 
-	rows := factsByRelation(Facts(m))[RelParamTyp]
+	rows := factsByRelation(mustFacts(m))[RelParamTyp]
 	if len(rows) != 1 {
 		t.Fatalf("param.typ = %d rows, want the row kept", len(rows))
 	}
@@ -1025,7 +1025,7 @@ func TestParamProvPageIsNotAQuantity(t *testing.T) {
 	spec := ldoRecommendedSpec("ACME-33", 3.0, 3.6)
 	m := check.NewModel(supplyDesign("+5V", false, "ACME-33"), check.WithParamProvider(param.ParamSet{"ACME-33": spec}))
 
-	rows := factsByRelation(Facts(m))[RelParamProv]
+	rows := factsByRelation(mustFacts(m))[RelParamProv]
 	if len(rows) != 1 {
 		t.Fatalf("param.prov = %d rows, want 1", len(rows))
 	}
@@ -1064,7 +1064,7 @@ var numericRelationControl = []string{
 // above.
 func TestNoRelationPublishesAnUnlabelledNumber(t *testing.T) {
 	seen := map[string]bool{}
-	for _, f := range Facts(everyNumericFamily()) {
+	for _, f := range mustFacts(everyNumericFamily()) {
 		if f.Num == nil && f.Min == nil {
 			continue
 		}
@@ -1117,7 +1117,7 @@ func TestEveryDimensionedRelationDeclaresItsUnit(t *testing.T) {
 		}
 	}
 	checked := 0
-	for _, f := range Facts(everyNumericFamily()) {
+	for _, f := range mustFacts(everyNumericFamily()) {
 		if f.BaseUnit == "" {
 			continue
 		}
@@ -1145,7 +1145,7 @@ func TestParamFactsCarryBaseUnit(t *testing.T) {
 	milli := ldoRecommendedSpec("ACME-33", 3000, 3600)
 	milli.Parameters[0].Unit = "mV"
 	m := check.NewModel(supplyDesign("+5V", false, "ACME-33"), check.WithParamProvider(param.ParamSet{"ACME-33": milli}))
-	byRel := factsByRelation(Facts(m))
+	byRel := factsByRelation(mustFacts(m))
 
 	if pf := byRel[RelParam]; len(pf) != 1 || pf[0].BaseUnit != "V" {
 		t.Errorf("param BaseUnit = %+v, want V (converted from the printed mV)", pf)
@@ -1165,7 +1165,7 @@ func TestParamFactsMarkUnconvertibleRowsAbsent(t *testing.T) {
 	spec := ldoRecommendedSpec("ACME-33", 3.0, 3.6)
 	spec.Parameters[0].Unit = "dBm"
 	m := check.NewModel(supplyDesign("+5V", false, "ACME-33"), check.WithParamProvider(param.ParamSet{"ACME-33": spec}))
-	byRel := factsByRelation(Facts(m))
+	byRel := factsByRelation(mustFacts(m))
 
 	if pf := byRel[RelParam]; len(pf) != 1 || pf[0].Num != nil || pf[0].BaseUnit != "" {
 		t.Errorf("param = %+v, want the row kept with no number and no base unit", pf)
@@ -1181,7 +1181,7 @@ func TestParamPinFactsDeclarePinsWithFunction(t *testing.T) {
 	spec := dualSupplySpec("ACME-XLAT")
 	m := check.NewModel(supplyDesign("+3V3", false, "ACME-XLAT"), check.WithParamProvider(param.ParamSet{"ACME-XLAT": spec}))
 
-	rows := factsByRelation(Facts(m))[RelParamPin]
+	rows := factsByRelation(mustFacts(m))[RelParamPin]
 	if len(rows) != 4 {
 		t.Fatalf("param.pin = %d rows, want one per declared pin (4)", len(rows))
 	}
@@ -1211,7 +1211,7 @@ func TestParamPinRangeFactsAnswerPerTerminal(t *testing.T) {
 	m := check.NewModel(supplyDesign("+3V3", false, "ACME-XLAT"), check.WithParamProvider(param.ParamSet{"ACME-XLAT": spec}))
 
 	byPinKind := map[string]facts.Row{}
-	for _, r := range factsByRelation(Facts(m))[RelParamPinRange] {
+	for _, r := range factsByRelation(mustFacts(m))[RelParamPinRange] {
 		byPinKind[r.Object+"/"+r.Qualifier] = r
 	}
 
@@ -1243,7 +1243,7 @@ func TestParamPinRangeFanOutsAGroupBinding(t *testing.T) {
 	m := check.NewModel(supplyDesign("+3V3", false, "ACME-XLAT"), check.WithParamProvider(param.ParamSet{"ACME-XLAT": spec}))
 
 	seen := map[string]bool{}
-	for _, r := range factsByRelation(Facts(m))[RelParamPinRange] {
+	for _, r := range factsByRelation(mustFacts(m))[RelParamPinRange] {
 		if r.Value == "VO" {
 			seen[r.Object] = true
 		}
@@ -1259,7 +1259,7 @@ func TestParamPinRangeFanOutsAGroupBinding(t *testing.T) {
 func TestParamPinRangeOmitsPartWideRows(t *testing.T) {
 	spec := dualSupplySpec("ACME-XLAT")
 	m := check.NewModel(supplyDesign("+3V3", false, "ACME-XLAT"), check.WithParamProvider(param.ParamSet{"ACME-XLAT": spec}))
-	byRel := factsByRelation(Facts(m))
+	byRel := factsByRelation(mustFacts(m))
 
 	for _, r := range byRel[RelParamPinRange] {
 		if r.Value == "TJ" {
@@ -1283,7 +1283,7 @@ func TestParamPinRangeOmitsPartWideRows(t *testing.T) {
 func TestParamPinFactsEmptyWithoutPinData(t *testing.T) {
 	spec := ldoRecommendedSpec("ACME-33", 3.0, 3.6) // no Pins, no Packages
 	m := check.NewModel(supplyDesign("+5V", false, "ACME-33"), check.WithParamProvider(param.ParamSet{"ACME-33": spec}))
-	byRel := factsByRelation(Facts(m))
+	byRel := factsByRelation(mustFacts(m))
 
 	if n := len(byRel[RelParamPin]); n != 0 {
 		t.Errorf("param.pin = %d rows for a spec with no pins, want 0", n)
@@ -1366,7 +1366,7 @@ func TestEntityFacts(t *testing.T) {
 		Prov:       &ir.Provenance{SourceFile: "t"},
 	})
 	d.Nets = append(d.Nets, &ir.Net{Name: "SPARE", Prov: &ir.Provenance{SourceFile: "t"}}) // no connections
-	byRel := factsByRelation(Facts(check.NewModel(d)))
+	byRel := factsByRelation(mustFacts(check.NewModel(d)))
 
 	got := map[string]string{}
 	for _, f := range byRel[RelEntity] {
@@ -1400,7 +1400,7 @@ func TestEntityFacts(t *testing.T) {
 func TestEntityFactsSkipsUnnamed(t *testing.T) {
 	d := supplyDesign("+3V3", false, "")
 	d.Nets = append(d.Nets, &ir.Net{Prov: &ir.Provenance{SourceFile: "t"}})
-	for _, f := range factsByRelation(Facts(check.NewModel(d)))[RelEntity] {
+	for _, f := range factsByRelation(mustFacts(check.NewModel(d)))[RelEntity] {
 		if f.Subject == "" {
 			t.Fatalf("entity emitted an empty name: %+v", f)
 		}
@@ -1425,7 +1425,7 @@ func TestBoardCopperAndZones(t *testing.T) {
 		},
 		Zones: []*geom.Zone{{Net: "GND", Layer: "In1.Cu", Outline: sq}, {Net: "GND", Layer: "In1.Cu", Outline: sq}, {Net: "VCC", Layer: "In2.Cu", Outline: sq}},
 	}
-	byRel := factsByRelation(Facts(check.NewModel(&ir.Design{}, check.WithBoard(bg))))
+	byRel := factsByRelation(mustFacts(check.NewModel(&ir.Design{}, check.WithBoard(bg))))
 	var copper, zones []string
 	for _, f := range byRel[RelBoardCopper] {
 		copper = append(copper, f.Subject+" "+f.Object+" "+f.Value)
@@ -1457,7 +1457,7 @@ func TestComponentMPNCitesTheBomLineThatSuppliedIt(t *testing.T) {
 		{RefDes: []string{"C2"}, Prov: &ir.Provenance{SourceFile: "bom.csv", Span: &ir.Span{Line: 5}}},
 	}
 	got := map[string]string{}
-	for _, r := range factsByRelation(Facts(check.NewModel(d)))[RelComponentMPN] {
+	for _, r := range factsByRelation(mustFacts(check.NewModel(d)))[RelComponentMPN] {
 		got[r.Subject+" "+r.Value] = strings.Join(r.Cites, ",")
 	}
 	want := map[string]string{"C1 CAP-B": "bom.csv:4", "C2 CAP-C": "board.edn"}

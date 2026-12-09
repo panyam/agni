@@ -17,7 +17,7 @@ func TestNetRoleStampedIsAuthoritative(t *testing.T) {
 	d := &ir.Design{Nets: []*ir.Net{
 		{Name: "MYSTERY", Roles: classify.ConventionRoles(ir.Role_ROLE_GROUND), Prov: &ir.Provenance{SourceFile: "t"}},
 	}}
-	gf := factsByRelation(Facts(check.NewModel(d)))[RelNetGround]
+	gf := factsByRelation(mustFacts(check.NewModel(d)))[RelNetGround]
 	if len(gf) != 1 || gf[0].Subject != "MYSTERY" {
 		t.Errorf("stamped ground role must drive net.ground regardless of name, got %+v", gf)
 	}
@@ -32,7 +32,7 @@ func TestNetRoleFallsBackToName(t *testing.T) {
 		{Name: "GND", Prov: &ir.Provenance{SourceFile: "t"}},
 		{Name: "SDA", Prov: &ir.Provenance{SourceFile: "t"}},
 	}}
-	gf := factsByRelation(Facts(check.NewModel(d)))[RelNetGround]
+	gf := factsByRelation(mustFacts(check.NewModel(d)))[RelNetGround]
 	if len(gf) != 1 || gf[0].Subject != "GND" {
 		t.Errorf("unstamped GND must fall back to name match, got %+v", gf)
 	}

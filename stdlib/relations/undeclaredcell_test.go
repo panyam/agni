@@ -31,7 +31,7 @@ func undeclaredCellDesign() *ir.Design {
 // a direction, so pin.type says nothing rather than "unspecified".
 func TestAPartFromAnUndeclaredCellHasThePinsItsConnectionsName(t *testing.T) {
 	m := check.NewModel(undeclaredCellDesign())
-	byRel := factsByRelation(Facts(m))
+	byRel := factsByRelation(mustFacts(m))
 	on := map[string]string{}
 	for _, r := range byRel[RelPinNet] {
 		on[r.Subject+"."+r.Object] = r.Value
@@ -63,7 +63,7 @@ func TestPinNetAgreesWithNetPinCountOnTheCompanionDemo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	byRel := factsByRelation(Facts(check.NewModel(d)))
+	byRel := factsByRelation(mustFacts(check.NewModel(d)))
 	pins := map[string]int{}
 	for _, r := range byRel[RelPinNet] {
 		pins[r.Value]++

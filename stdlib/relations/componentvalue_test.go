@@ -20,7 +20,7 @@ func TestComponentValueIsANumberInItsBaseUnit(t *testing.T) {
 		Nets: []*ir.Net{{Name: "N", Connections: []*ir.Connection{{ComponentRef: "C1", PinRef: "1"}, {ComponentRef: "R1", PinRef: "1"}, {ComponentRef: "U1", PinRef: "1"}}}},
 	}
 	got := map[string]valueRow{}
-	for _, r := range Facts(check.NewModel(d)) {
+	for _, r := range mustFacts(check.NewModel(d)) {
 		if r.Relation == RelComponentValue {
 			got[r.Subject] = valueRow{*r.Num, r.BaseUnit}
 		}

@@ -1,6 +1,7 @@
 package check
 
 import (
+	"context"
 	"math"
 	"reflect"
 	"testing"
@@ -59,7 +60,7 @@ func lengthsFixture() (*ir.Design, *geom.BoardGeometry) {
 func TestNetLengthsFollowTheSignalThroughSeriesParts(t *testing.T) {
 	d, bg := lengthsFixture()
 	m := NewModel(d, WithBoard(bg))
-	rows := NetLengths(m, nil, []string{"D_MID", "REF", "FORK", "NOPE", "LED_A", "LOAD_IN"}, "REF")
+	rows := mustNetLengths(t, m, nil, []string{"D_MID", "REF", "FORK", "NOPE", "LED_A", "LOAD_IN"}, "REF")
 	if len(rows) != 6 {
 		t.Fatalf("rows = %d, want 6, one per named net", len(rows))
 	}
@@ -107,7 +108,7 @@ func TestNetLengthsDelayNeedsEveryLayer(t *testing.T) {
 		{Name: "d2", Kind: "dielectric", Thickness: th(1_000_000), EpsilonR: er(4.6)},
 		{Name: "B.Cu", Kind: "copper", Layer: "B.Cu"},
 	}}
-	row := NetLengths(m, st, []string{"D_MID"}, "")[0]
+	row := mustNetLengths(t, m, st, []string{"D_MID"}, "")[0]
 	f, _ := stackup.Delay(st, 1, "F.Cu", 200_000)
 	in1, _ := stackup.Delay(st, 1, "In1.Cu", 200_000)
 	want := 12*f + 5*in1
@@ -118,7 +119,7 @@ func TestNetLengthsDelayNeedsEveryLayer(t *testing.T) {
 		t.Errorf("skew = %v with no reference, want none", *row.Skew)
 	}
 	st.Layers[3].EpsilonR = nil
-	if row := NetLengths(m, st, []string{"D_MID"}, "")[0]; row.DelayPs != nil {
+	if row := mustNetLengths(t, m, st, []string{"D_MID"}, "")[0]; row.DelayPs != nil {
 		t.Errorf("delay = %v with In1.Cu's lower dielectric unknown, want blank", *row.DelayPs)
 	}
 }
@@ -139,7 +140,7 @@ func TestNetLengthsAddTheViaBarrelFromTheStack(t *testing.T) {
 		{Name: "d2", Kind: "dielectric", Thickness: th(1_000_000)},
 		{Name: "B.Cu", Kind: "copper", Layer: "B.Cu", Thickness: th(35_000)},
 	}}
-	rows := NetLengths(m, st, []string{"D_CONN", "D_MID"}, "")
+	rows := mustNetLengths(t, m, st, []string{"D_CONN", "D_MID"}, "")
 	conn, mid := rows[0], rows[1]
 	// Half of F.Cu, all of d1 and half of In1.Cu: 17.5 + 100 + 17.5 um.
 	const want = 0.135
@@ -156,10 +157,10 @@ func TestNetLengthsAddTheViaBarrelFromTheStack(t *testing.T) {
 		t.Errorf("lengths %v and %v, want 10 and 17 with the barrel kept out of them", conn.Length, mid.ChainLength)
 	}
 	st.Layers[2].Thickness = nil
-	if row := NetLengths(m, st, []string{"D_CONN"}, "")[0]; row.Barrel != nil || row.ChainBarrel != nil {
+	if row := mustNetLengths(t, m, st, []string{"D_CONN"}, "")[0]; row.Barrel != nil || row.ChainBarrel != nil {
 		t.Errorf("barrel %v chain barrel %v with d1's thickness unknown, want both unknown", row.Barrel, row.ChainBarrel)
 	}
-	if row := NetLengths(m, nil, []string{"D_MID"}, "")[0]; row.ChainBarrel != nil || row.Barrel == nil || *row.Barrel != 0 {
+	if row := mustNetLengths(t, m, nil, []string{"D_MID"}, "")[0]; row.ChainBarrel != nil || row.Barrel == nil || *row.Barrel != 0 {
 		t.Errorf("with no stack, D_MID barrel %v chain barrel %v, want 0 and unknown", row.Barrel, row.ChainBarrel)
 	}
 }
@@ -187,7 +188,7 @@ func TestNetLengthsChainPassesATestPoint(t *testing.T) {
 	if !m.HasClass("TP1", ClassTestPoint) {
 		t.Fatalf("TP1 is not classed a test point, so this test proves nothing")
 	}
-	rows := NetLengths(m, nil, []string{"A_CONN", "A_MID", "B_MID"}, "")
+	rows := mustNetLengths(t, m, nil, []string{"A_CONN", "A_MID", "B_MID"}, "")
 	if want := []string{"A_CONN", "A_MID", "A_CHIP"}; !reflect.DeepEqual(rows[0].Chain, want) {
 		t.Errorf("A_CONN chain = %v, want %v through TP1's node", rows[0].Chain, want)
 	}
@@ -214,4 +215,14 @@ func TestDiffPartnerReadsTheDeclaredPairThenTheConvention(t *testing.T) {
 			t.Errorf("DiffPartner(%s) = %q, %v, want %q", net, got, ok, want)
 		}
 	}
+}
+
+// mustNetLengths is NetLengths for a test whose board reads cannot fail.
+func mustNetLengths(t *testing.T, m Model, st *geom.Stackup, nets []string, ref string) []NetLength {
+	t.Helper()
+	rows, err := NetLengths(context.Background(), m, st, nets, ref)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return rows
 }

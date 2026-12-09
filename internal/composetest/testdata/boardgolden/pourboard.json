@@ -1,0 +1,1718 @@
+{
+ "Findings": [
+  {
+   "Severity": "error",
+   "Inconclusive": false,
+   "Rule": "copper-clearance",
+   "Subject": {
+    "Kind": "net",
+    "Ref": "SIG0",
+    "Pin": "",
+    "NetID": ""
+   },
+   "Message": "copper of \"SIG0\" and \"SIG1\" closer than the 0.127mm fabrication floor at 48 place(s); worst gap -0.200mm near (4.67, 2.70)mm",
+   "Prov": null,
+   "Context": [
+    {
+     "Kind": "net",
+     "Ref": "SIG1",
+     "Pin": "",
+     "NetID": "",
+     "Role": "neighbour"
+    }
+   ],
+   "DatasheetProv": null,
+   "VerdictIDs": [
+    "copper-clearance:(net:SIG0,net:SIG1)"
+   ]
+  }
+ ],
+ "Verdicts": [
+  {
+   "Rule": "annular-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE2",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "annular-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE3",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "annular-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE4",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "annular-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE5",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "annular-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE6",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "annular-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE7",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "annular-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "SIG0",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "annular-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "SIG1",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "copper-clearance",
+   "Outcome": "fail",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "SIG0",
+     "Pin": "",
+     "NetID": ""
+    },
+    {
+     "Kind": "net",
+     "Ref": "SIG1",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "copper of \"SIG0\" and \"SIG1\" closer than the 0.127mm fabrication floor at 48 place(s); worst gap -0.200mm near (4.67, 2.70)mm",
+    "Terms": [
+     {
+      "Label": "places under the floor",
+      "Value": "48"
+     },
+     {
+      "Label": "worst gap",
+      "Value": "-0.200mm"
+     }
+    ],
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": {
+    "Severity": "",
+    "Inconclusive": false,
+    "Rule": "",
+    "Subject": {
+     "Kind": "net",
+     "Ref": "SIG0",
+     "Pin": "",
+     "NetID": ""
+    },
+    "Message": "copper of \"SIG0\" and \"SIG1\" closer than the 0.127mm fabrication floor at 48 place(s); worst gap -0.200mm near (4.67, 2.70)mm",
+    "Prov": null,
+    "Context": [
+     {
+      "Kind": "net",
+      "Ref": "SIG1",
+      "Pin": "",
+      "NetID": "",
+      "Role": "neighbour"
+     }
+    ],
+    "DatasheetProv": null,
+    "VerdictIDs": null
+   }
+  },
+  {
+   "Rule": "hole-size",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE2",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because small is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "hole-size",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE3",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because small is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "hole-size",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE4",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because small is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "hole-size",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE5",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because small is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "hole-size",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE6",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because small is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "hole-size",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE7",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because small is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "hole-size",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "SIG0",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because small is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "hole-size",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "SIG1",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because small is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-track-width",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE2",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "the net carries no routed track, so there is no width to compare",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-track-width",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE3",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "the net carries no routed track, so there is no width to compare",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-track-width",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE4",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "the net carries no routed track, so there is no width to compare",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-track-width",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE5",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "the net carries no routed track, so there is no width to compare",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-track-width",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE6",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "the net carries no routed track, so there is no width to compare",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-track-width",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE7",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "the net carries no routed track, so there is no width to compare",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-track-width",
+   "Outcome": "no-limit",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "SIG0",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-track-width",
+   "Outcome": "no-limit",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "SIG1",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-via-drill",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE2",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "the net carries no via, so there is no drill to compare",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-via-drill",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE3",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "the net carries no via, so there is no drill to compare",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-via-drill",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE4",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "the net carries no via, so there is no drill to compare",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-via-drill",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE5",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "the net carries no via, so there is no drill to compare",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-via-drill",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE6",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "the net carries no via, so there is no drill to compare",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-via-drill",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE7",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "the net carries no via, so there is no drill to compare",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-via-drill",
+   "Outcome": "no-limit",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "SIG0",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-via-drill",
+   "Outcome": "no-limit",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "SIG1",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "track-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE2",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "track-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE3",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "track-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE4",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "track-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE5",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "track-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE6",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "track-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "PLANE7",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "track-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "SIG0",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "track-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "SIG1",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  }
+ ],
+ "Rows": [
+  {
+   "Relation": "board.copper",
+   "Subject": "PLANE2",
+   "Object": "In2.Cu",
+   "Value": "pour",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net PLANE2"
+   ]
+  },
+  {
+   "Relation": "board.copper",
+   "Subject": "PLANE3",
+   "Object": "In3.Cu",
+   "Value": "pour",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net PLANE3"
+   ]
+  },
+  {
+   "Relation": "board.copper",
+   "Subject": "PLANE4",
+   "Object": "In4.Cu",
+   "Value": "pour",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net PLANE4"
+   ]
+  },
+  {
+   "Relation": "board.copper",
+   "Subject": "PLANE5",
+   "Object": "In5.Cu",
+   "Value": "pour",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net PLANE5"
+   ]
+  },
+  {
+   "Relation": "board.copper",
+   "Subject": "PLANE6",
+   "Object": "In6.Cu",
+   "Value": "pour",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net PLANE6"
+   ]
+  },
+  {
+   "Relation": "board.copper",
+   "Subject": "PLANE7",
+   "Object": "In7.Cu",
+   "Value": "pour",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net PLANE7"
+   ]
+  },
+  {
+   "Relation": "board.copper",
+   "Subject": "SIG0",
+   "Object": "B.Cu",
+   "Value": "track",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG0"
+   ]
+  },
+  {
+   "Relation": "board.copper",
+   "Subject": "SIG0",
+   "Object": "F.Cu",
+   "Value": "track",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG0"
+   ]
+  },
+  {
+   "Relation": "board.copper",
+   "Subject": "SIG0",
+   "Object": "In1.Cu",
+   "Value": "track",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG0"
+   ]
+  },
+  {
+   "Relation": "board.copper",
+   "Subject": "SIG0",
+   "Object": "In8.Cu",
+   "Value": "track",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG0"
+   ]
+  },
+  {
+   "Relation": "board.copper",
+   "Subject": "SIG1",
+   "Object": "B.Cu",
+   "Value": "track",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG1"
+   ]
+  },
+  {
+   "Relation": "board.copper",
+   "Subject": "SIG1",
+   "Object": "F.Cu",
+   "Value": "track",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG1"
+   ]
+  },
+  {
+   "Relation": "board.copper",
+   "Subject": "SIG1",
+   "Object": "In1.Cu",
+   "Value": "track",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG1"
+   ]
+  },
+  {
+   "Relation": "board.copper",
+   "Subject": "SIG1",
+   "Object": "In8.Cu",
+   "Value": "track",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG1"
+   ]
+  },
+  {
+   "Relation": "board.layer",
+   "Subject": "SIG0",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG0"
+   ]
+  },
+  {
+   "Relation": "board.layer",
+   "Subject": "SIG0",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG0"
+   ]
+  },
+  {
+   "Relation": "board.layer",
+   "Subject": "SIG0",
+   "Object": "In1.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG0"
+   ]
+  },
+  {
+   "Relation": "board.layer",
+   "Subject": "SIG0",
+   "Object": "In8.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG0"
+   ]
+  },
+  {
+   "Relation": "board.layer",
+   "Subject": "SIG1",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG1"
+   ]
+  },
+  {
+   "Relation": "board.layer",
+   "Subject": "SIG1",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG1"
+   ]
+  },
+  {
+   "Relation": "board.layer",
+   "Subject": "SIG1",
+   "Object": "In1.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG1"
+   ]
+  },
+  {
+   "Relation": "board.layer",
+   "Subject": "SIG1",
+   "Object": "In8.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG1"
+   ]
+  },
+  {
+   "Relation": "board.length",
+   "Subject": "SIG0",
+   "Object": "",
+   "Value": "106.333mm",
+   "Num": 0.10633307191326168,
+   "Min": null,
+   "BaseUnit": "m",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG0"
+   ]
+  },
+  {
+   "Relation": "board.length",
+   "Subject": "SIG1",
+   "Object": "",
+   "Value": "100.737mm",
+   "Num": 0.10073659444414267,
+   "Min": null,
+   "BaseUnit": "m",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG1"
+   ]
+  },
+  {
+   "Relation": "board.track_width",
+   "Subject": "SIG0",
+   "Object": "",
+   "Value": "0.2mm",
+   "Num": 0.0002,
+   "Min": null,
+   "BaseUnit": "m",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG0"
+   ]
+  },
+  {
+   "Relation": "board.track_width",
+   "Subject": "SIG1",
+   "Object": "",
+   "Value": "0.2mm",
+   "Num": 0.0002,
+   "Min": null,
+   "BaseUnit": "m",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG1"
+   ]
+  },
+  {
+   "Relation": "board.via_count",
+   "Subject": "SIG0",
+   "Object": "",
+   "Value": "13",
+   "Num": 13,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG0"
+   ]
+  },
+  {
+   "Relation": "board.via_count",
+   "Subject": "SIG1",
+   "Object": "",
+   "Value": "13",
+   "Num": 13,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG1"
+   ]
+  },
+  {
+   "Relation": "board.via_drill",
+   "Subject": "SIG0",
+   "Object": "",
+   "Value": "0.3mm",
+   "Num": 0.0003,
+   "Min": null,
+   "BaseUnit": "m",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG0"
+   ]
+  },
+  {
+   "Relation": "board.via_drill",
+   "Subject": "SIG1",
+   "Object": "",
+   "Value": "0.3mm",
+   "Num": 0.0003,
+   "Min": null,
+   "BaseUnit": "m",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net SIG1"
+   ]
+  }
+ ],
+ "Queries": {
+  "board.footprint_size(\"B0_0\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"B0_0\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"B0_1\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"B0_1\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"B0_2\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"B0_2\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"B0_3\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"B0_3\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"B1_3\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"B1_3\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"B2_3\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"B2_3\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"B3_3\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"B3_3\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"B4_0\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"B4_0\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"B4_1\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"B4_1\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"B4_2\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"B4_2\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"B4_3\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"B4_3\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"T0_0\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"T0_0\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"T0_1\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"T0_1\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"T0_2\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"T0_2\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"T0_3\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"T0_3\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"T1_3\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"T1_3\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"T2_3\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"T2_3\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"T3_3\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"T3_3\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"T4_0\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"T4_0\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"T4_1\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"T4_1\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"T4_2\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"T4_2\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.footprint_size(\"T4_3\", ?l, ?w) =\u003e ?l, ?w": [
+   "{\"l\":{\"S\":\"1.4mm\",\"Num\":0.0014,\"Absent\":false,\"BaseUnit\":\"m\"},\"w\":{\"S\":\"0.9mm\",\"Num\":0.0009,\"Absent\":false,\"BaseUnit\":\"m\"}}"
+  ],
+  "board.footprint_size(\"T4_3\", ?l, ?w, ?h) =\u003e ?l, ?w, ?h": null,
+  "board.part_distance(\"B0_0\", ?p, ?c, ?g) =\u003e ?p, ?c, ?g": [
+   "{\"c\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.607mm\",\"Num\":0.010607,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"8.987mm\",\"Num\":0.008987,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.607mm\",\"Num\":0.010607,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"8.987mm\",\"Num\":0.008987,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10mm\",\"Num\":0.01,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.1mm\",\"Num\":0.0091,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10mm\",\"Num\":0.01,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.1mm\",\"Num\":0.0091,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"11.18mm\",\"Num\":0.011179999999999999,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.786mm\",\"Num\":0.009786,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"11.18mm\",\"Num\":0.011179999999999999,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.786mm\",\"Num\":0.009786,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"12.5mm\",\"Num\":0.0125,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"10.955mm\",\"Num\":0.010955,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"12.5mm\",\"Num\":0.0125,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"10.955mm\",\"Num\":0.010955,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.6mm\",\"Num\":0.0036,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.6mm\",\"Num\":0.0036,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.5mm\",\"Num\":0.0075,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.1mm\",\"Num\":0.0060999999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.5mm\",\"Num\":0.0075,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.1mm\",\"Num\":0.0060999999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.906mm\",\"Num\":0.007906,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.306mm\",\"Num\":0.006306,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.906mm\",\"Num\":0.007906,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.306mm\",\"Num\":0.006306,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"9.014mm\",\"Num\":0.009014,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"7.35mm\",\"Num\":0.00735,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"9.014mm\",\"Num\":0.009014,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"7.35mm\",\"Num\":0.00735,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}"
+  ],
+  "board.part_distance(\"B0_0\", ?p, ?c, ?g, ?y) =\u003e ?p, ?c, ?g, ?y": null,
+  "board.part_distance(\"B0_1\", ?p, ?c, ?g) =\u003e ?p, ?c, ?g": [
+   "{\"c\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10mm\",\"Num\":0.01,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.1mm\",\"Num\":0.0091,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10mm\",\"Num\":0.01,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.1mm\",\"Num\":0.0091,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"11.18mm\",\"Num\":0.011179999999999999,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.786mm\",\"Num\":0.009786,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"11.18mm\",\"Num\":0.011179999999999999,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.786mm\",\"Num\":0.009786,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5.59mm\",\"Num\":0.0055899999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.94mm\",\"Num\":0.00394,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5.59mm\",\"Num\":0.0055899999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.94mm\",\"Num\":0.00394,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.6mm\",\"Num\":0.0036,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.6mm\",\"Num\":0.0036,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.071mm\",\"Num\":0.007071,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"5.456mm\",\"Num\":0.005456000000000001,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.071mm\",\"Num\":0.007071,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"5.456mm\",\"Num\":0.005456000000000001,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"9.014mm\",\"Num\":0.009014,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"7.518mm\",\"Num\":0.0075179999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"9.014mm\",\"Num\":0.009014,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"7.518mm\",\"Num\":0.0075179999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}"
+  ],
+  "board.part_distance(\"B0_1\", ?p, ?c, ?g, ?y) =\u003e ?p, ?c, ?g, ?y": null,
+  "board.part_distance(\"B0_2\", ?p, ?c, ?g) =\u003e ?p, ?c, ?g": [
+   "{\"c\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10mm\",\"Num\":0.01,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.1mm\",\"Num\":0.0091,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10mm\",\"Num\":0.01,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.1mm\",\"Num\":0.0091,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"11.18mm\",\"Num\":0.011179999999999999,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.786mm\",\"Num\":0.009786,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"11.18mm\",\"Num\":0.011179999999999999,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.786mm\",\"Num\":0.009786,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"3.536mm\",\"Num\":0.003536,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.942mm\",\"Num\":0.001942,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"3.536mm\",\"Num\":0.003536,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.942mm\",\"Num\":0.001942,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5.59mm\",\"Num\":0.0055899999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.245mm\",\"Num\":0.0042450000000000005,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5.59mm\",\"Num\":0.0055899999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.245mm\",\"Num\":0.0042450000000000005,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.6mm\",\"Num\":0.0036,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.6mm\",\"Num\":0.0036,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.906mm\",\"Num\":0.007906,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.691mm\",\"Num\":0.006691,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.906mm\",\"Num\":0.007906,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.691mm\",\"Num\":0.006691,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}"
+  ],
+  "board.part_distance(\"B0_2\", ?p, ?c, ?g, ?y) =\u003e ?p, ?c, ?g, ?y": null,
+  "board.part_distance(\"B0_3\", ?p, ?c, ?g) =\u003e ?p, ?c, ?g": [
+   "{\"c\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10mm\",\"Num\":0.01,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.1mm\",\"Num\":0.0091,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10mm\",\"Num\":0.01,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.1mm\",\"Num\":0.0091,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"11.18mm\",\"Num\":0.011179999999999999,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.786mm\",\"Num\":0.009786,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"11.18mm\",\"Num\":0.011179999999999999,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.786mm\",\"Num\":0.009786,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"12.5mm\",\"Num\":0.0125,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"10.955mm\",\"Num\":0.010955,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"12.5mm\",\"Num\":0.0125,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"10.955mm\",\"Num\":0.010955,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.6mm\",\"Num\":0.0016,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.6mm\",\"Num\":0.0016,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.6mm\",\"Num\":0.0036,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.6mm\",\"Num\":0.0036,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.1mm\",\"Num\":0.0040999999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.1mm\",\"Num\":0.0040999999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.5mm\",\"Num\":0.0075,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.1mm\",\"Num\":0.0060999999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.5mm\",\"Num\":0.0075,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.1mm\",\"Num\":0.0060999999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.5mm\",\"Num\":0.0075,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.6mm\",\"Num\":0.0066,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.5mm\",\"Num\":0.0075,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.6mm\",\"Num\":0.0066,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}"
+  ],
+  "board.part_distance(\"B0_3\", ?p, ?c, ?g, ?y) =\u003e ?p, ?c, ?g, ?y": null,
+  "board.part_distance(\"B1_3\", ?p, ?c, ?g) =\u003e ?p, ?c, ?g": [
+   "{\"c\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.607mm\",\"Num\":0.010607,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"8.987mm\",\"Num\":0.008987,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.607mm\",\"Num\":0.010607,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"8.987mm\",\"Num\":0.008987,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.6mm\",\"Num\":0.0016,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.6mm\",\"Num\":0.0016,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.6mm\",\"Num\":0.0016,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.6mm\",\"Num\":0.0016,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"3.536mm\",\"Num\":0.003536,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.942mm\",\"Num\":0.001942,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"3.536mm\",\"Num\":0.003536,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.942mm\",\"Num\":0.001942,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5.59mm\",\"Num\":0.0055899999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.94mm\",\"Num\":0.00394,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5.59mm\",\"Num\":0.0055899999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.94mm\",\"Num\":0.00394,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.1mm\",\"Num\":0.0040999999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.1mm\",\"Num\":0.0040999999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.5mm\",\"Num\":0.0075,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.6mm\",\"Num\":0.0066,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.5mm\",\"Num\":0.0075,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.6mm\",\"Num\":0.0066,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.906mm\",\"Num\":0.007906,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.306mm\",\"Num\":0.006306,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.906mm\",\"Num\":0.007906,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.306mm\",\"Num\":0.006306,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.906mm\",\"Num\":0.007906,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.691mm\",\"Num\":0.006691,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.906mm\",\"Num\":0.007906,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.691mm\",\"Num\":0.006691,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"9.014mm\",\"Num\":0.009014,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"7.518mm\",\"Num\":0.0075179999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"9.014mm\",\"Num\":0.009014,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"7.518mm\",\"Num\":0.0075179999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}"
+  ],
+  "board.part_distance(\"B1_3\", ?p, ?c, ?g, ?y) =\u003e ?p, ?c, ?g, ?y": null,
+  "board.part_distance(\"B2_3\", ?p, ?c, ?g) =\u003e ?p, ?c, ?g": [
+   "{\"c\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.6mm\",\"Num\":0.0016,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.6mm\",\"Num\":0.0016,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.6mm\",\"Num\":0.0016,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.6mm\",\"Num\":0.0016,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5.59mm\",\"Num\":0.0055899999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.245mm\",\"Num\":0.0042450000000000005,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5.59mm\",\"Num\":0.0055899999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.245mm\",\"Num\":0.0042450000000000005,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5.59mm\",\"Num\":0.0055899999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.245mm\",\"Num\":0.0042450000000000005,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5.59mm\",\"Num\":0.0055899999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.245mm\",\"Num\":0.0042450000000000005,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.1mm\",\"Num\":0.0040999999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.1mm\",\"Num\":0.0040999999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.1mm\",\"Num\":0.0040999999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.1mm\",\"Num\":0.0040999999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.071mm\",\"Num\":0.007071,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"5.456mm\",\"Num\":0.005456000000000001,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.071mm\",\"Num\":0.007071,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"5.456mm\",\"Num\":0.005456000000000001,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.071mm\",\"Num\":0.007071,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"5.456mm\",\"Num\":0.005456000000000001,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.071mm\",\"Num\":0.007071,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"5.456mm\",\"Num\":0.005456000000000001,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"9.014mm\",\"Num\":0.009014,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"7.35mm\",\"Num\":0.00735,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"9.014mm\",\"Num\":0.009014,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"7.35mm\",\"Num\":0.00735,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"9.014mm\",\"Num\":0.009014,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"7.35mm\",\"Num\":0.00735,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"9.014mm\",\"Num\":0.009014,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"7.35mm\",\"Num\":0.00735,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}"
+  ],
+  "board.part_distance(\"B2_3\", ?p, ?c, ?g, ?y) =\u003e ?p, ?c, ?g, ?y": null,
+  "board.part_distance(\"B3_3\", ?p, ?c, ?g) =\u003e ?p, ?c, ?g": [
+   "{\"c\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.607mm\",\"Num\":0.010607,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"8.987mm\",\"Num\":0.008987,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.607mm\",\"Num\":0.010607,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"8.987mm\",\"Num\":0.008987,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.6mm\",\"Num\":0.0016,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.6mm\",\"Num\":0.0016,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.6mm\",\"Num\":0.0016,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.6mm\",\"Num\":0.0016,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"3.536mm\",\"Num\":0.003536,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.942mm\",\"Num\":0.001942,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"3.536mm\",\"Num\":0.003536,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.942mm\",\"Num\":0.001942,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5.59mm\",\"Num\":0.0055899999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.94mm\",\"Num\":0.00394,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5.59mm\",\"Num\":0.0055899999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.94mm\",\"Num\":0.00394,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.1mm\",\"Num\":0.0040999999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.1mm\",\"Num\":0.0040999999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.5mm\",\"Num\":0.0075,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.6mm\",\"Num\":0.0066,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.5mm\",\"Num\":0.0075,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.6mm\",\"Num\":0.0066,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.906mm\",\"Num\":0.007906,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.306mm\",\"Num\":0.006306,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.906mm\",\"Num\":0.007906,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.306mm\",\"Num\":0.006306,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.906mm\",\"Num\":0.007906,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.691mm\",\"Num\":0.006691,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.906mm\",\"Num\":0.007906,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.691mm\",\"Num\":0.006691,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"9.014mm\",\"Num\":0.009014,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"7.518mm\",\"Num\":0.0075179999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"9.014mm\",\"Num\":0.009014,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"7.518mm\",\"Num\":0.0075179999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}"
+  ],
+  "board.part_distance(\"B3_3\", ?p, ?c, ?g, ?y) =\u003e ?p, ?c, ?g, ?y": null,
+  "board.part_distance(\"B4_0\", ?p, ?c, ?g) =\u003e ?p, ?c, ?g": [
+   "{\"c\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.607mm\",\"Num\":0.010607,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"8.987mm\",\"Num\":0.008987,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.607mm\",\"Num\":0.010607,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"8.987mm\",\"Num\":0.008987,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10mm\",\"Num\":0.01,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.1mm\",\"Num\":0.0091,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10mm\",\"Num\":0.01,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.1mm\",\"Num\":0.0091,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"11.18mm\",\"Num\":0.011179999999999999,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.786mm\",\"Num\":0.009786,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"11.18mm\",\"Num\":0.011179999999999999,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.786mm\",\"Num\":0.009786,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"12.5mm\",\"Num\":0.0125,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"10.955mm\",\"Num\":0.010955,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"12.5mm\",\"Num\":0.0125,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"10.955mm\",\"Num\":0.010955,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.6mm\",\"Num\":0.0036,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.6mm\",\"Num\":0.0036,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.5mm\",\"Num\":0.0075,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.1mm\",\"Num\":0.0060999999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.5mm\",\"Num\":0.0075,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.1mm\",\"Num\":0.0060999999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.906mm\",\"Num\":0.007906,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.306mm\",\"Num\":0.006306,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.906mm\",\"Num\":0.007906,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.306mm\",\"Num\":0.006306,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"9.014mm\",\"Num\":0.009014,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"7.35mm\",\"Num\":0.00735,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"9.014mm\",\"Num\":0.009014,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"7.35mm\",\"Num\":0.00735,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}"
+  ],
+  "board.part_distance(\"B4_0\", ?p, ?c, ?g, ?y) =\u003e ?p, ?c, ?g, ?y": null,
+  "board.part_distance(\"B4_1\", ?p, ?c, ?g) =\u003e ?p, ?c, ?g": [
+   "{\"c\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10mm\",\"Num\":0.01,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.1mm\",\"Num\":0.0091,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10mm\",\"Num\":0.01,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.1mm\",\"Num\":0.0091,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"11.18mm\",\"Num\":0.011179999999999999,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.786mm\",\"Num\":0.009786,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"11.18mm\",\"Num\":0.011179999999999999,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.786mm\",\"Num\":0.009786,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5.59mm\",\"Num\":0.0055899999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.94mm\",\"Num\":0.00394,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5.59mm\",\"Num\":0.0055899999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.94mm\",\"Num\":0.00394,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.6mm\",\"Num\":0.0036,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.6mm\",\"Num\":0.0036,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.071mm\",\"Num\":0.007071,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"5.456mm\",\"Num\":0.005456000000000001,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.071mm\",\"Num\":0.007071,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"5.456mm\",\"Num\":0.005456000000000001,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"9.014mm\",\"Num\":0.009014,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"7.518mm\",\"Num\":0.0075179999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"9.014mm\",\"Num\":0.009014,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"7.518mm\",\"Num\":0.0075179999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}"
+  ],
+  "board.part_distance(\"B4_1\", ?p, ?c, ?g, ?y) =\u003e ?p, ?c, ?g, ?y": null,
+  "board.part_distance(\"B4_2\", ?p, ?c, ?g) =\u003e ?p, ?c, ?g": [
+   "{\"c\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"0mm\",\"Num\":0,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10.308mm\",\"Num\":0.010308,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.166mm\",\"Num\":0.009166,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10mm\",\"Num\":0.01,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.1mm\",\"Num\":0.0091,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"10mm\",\"Num\":0.01,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.1mm\",\"Num\":0.0091,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_2\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"11.18mm\",\"Num\":0.011179999999999999,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.786mm\",\"Num\":0.009786,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"11.18mm\",\"Num\":0.011179999999999999,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"9.786mm\",\"Num\":0.009786,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T0_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_1\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"2.5mm\",\"Num\":0.0025,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.1mm\",\"Num\":0.0011,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"3.536mm\",\"Num\":0.003536,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.942mm\",\"Num\":0.001942,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"3.536mm\",\"Num\":0.003536,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"1.942mm\",\"Num\":0.001942,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T3_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5.59mm\",\"Num\":0.0055899999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.245mm\",\"Num\":0.0042450000000000005,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5.59mm\",\"Num\":0.0055899999999999995,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"4.245mm\",\"Num\":0.0042450000000000005,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T2_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.6mm\",\"Num\":0.0036,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"5mm\",\"Num\":0.005,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"3.6mm\",\"Num\":0.0036,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T4_0\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.906mm\",\"Num\":0.007906,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.691mm\",\"Num\":0.006691,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"B1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}",
+   "{\"c\":{\"S\":\"7.906mm\",\"Num\":0.007906,\"Absent\":false,\"BaseUnit\":\"m\"},\"g\":{\"S\":\"6.691mm\",\"Num\":0.006691,\"Absent\":false,\"BaseUnit\":\"m\"},\"p\":{\"S\":\"T1_3\",\"Num\":null,\"Absent\":false,\"BaseUnit\":\"\"}}"
+  ],
+  "board.part_distance(\"B4_2\", ?p, ?c, ?g, ?y) =\u003e ?p, ?c, ?g, ?y": null
+ },
+ "Lengths": [
+  {
+   "Net": "PLANE2",
+   "Length": 0,
+   "ByLayer": {},
+   "Vias": 0,
+   "Chain": [
+    "PLANE2"
+   ],
+   "Through": null,
+   "ChainLength": 0,
+   "ChainVias": 0,
+   "Barrel": 0,
+   "ChainBarrel": 0,
+   "Skew": null,
+   "DelayPs": null
+  },
+  {
+   "Net": "PLANE3",
+   "Length": 0,
+   "ByLayer": {},
+   "Vias": 0,
+   "Chain": [
+    "PLANE3"
+   ],
+   "Through": null,
+   "ChainLength": 0,
+   "ChainVias": 0,
+   "Barrel": 0,
+   "ChainBarrel": 0,
+   "Skew": null,
+   "DelayPs": null
+  },
+  {
+   "Net": "PLANE4",
+   "Length": 0,
+   "ByLayer": {},
+   "Vias": 0,
+   "Chain": [
+    "PLANE4"
+   ],
+   "Through": null,
+   "ChainLength": 0,
+   "ChainVias": 0,
+   "Barrel": 0,
+   "ChainBarrel": 0,
+   "Skew": null,
+   "DelayPs": null
+  },
+  {
+   "Net": "PLANE5",
+   "Length": 0,
+   "ByLayer": {},
+   "Vias": 0,
+   "Chain": [
+    "PLANE5"
+   ],
+   "Through": null,
+   "ChainLength": 0,
+   "ChainVias": 0,
+   "Barrel": 0,
+   "ChainBarrel": 0,
+   "Skew": null,
+   "DelayPs": null
+  },
+  {
+   "Net": "PLANE6",
+   "Length": 0,
+   "ByLayer": {},
+   "Vias": 0,
+   "Chain": [
+    "PLANE6"
+   ],
+   "Through": null,
+   "ChainLength": 0,
+   "ChainVias": 0,
+   "Barrel": 0,
+   "ChainBarrel": 0,
+   "Skew": null,
+   "DelayPs": null
+  },
+  {
+   "Net": "PLANE7",
+   "Length": 0,
+   "ByLayer": {},
+   "Vias": 0,
+   "Chain": [
+    "PLANE7"
+   ],
+   "Through": null,
+   "ChainLength": 0,
+   "ChainVias": 0,
+   "Barrel": 0,
+   "ChainBarrel": 0,
+   "Skew": null,
+   "DelayPs": null
+  },
+  {
+   "Net": "SIG0",
+   "Length": 106.33307191326168,
+   "ByLayer": {
+    "B.Cu": 25.1841486110357,
+    "F.Cu": 27.982387345595217,
+    "In1.Cu": 25.1841486110357,
+    "In8.Cu": 27.982387345595217
+   },
+   "Vias": 13,
+   "Chain": [
+    "SIG0"
+   ],
+   "Through": null,
+   "ChainLength": 106.33307191326168,
+   "ChainVias": 13,
+   "Barrel": null,
+   "ChainBarrel": null,
+   "Skew": null,
+   "DelayPs": null
+  },
+  {
+   "Net": "SIG1",
+   "Length": 100.73659444414267,
+   "ByLayer": {
+    "B.Cu": 25.1841486110357,
+    "F.Cu": 25.1841486110357,
+    "In1.Cu": 25.1841486110357,
+    "In8.Cu": 25.1841486110357
+   },
+   "Vias": 13,
+   "Chain": [
+    "SIG1"
+   ],
+   "Through": null,
+   "ChainLength": 100.73659444414267,
+   "ChainVias": 13,
+   "Barrel": null,
+   "ChainBarrel": null,
+   "Skew": null,
+   "DelayPs": null
+  }
+ ]
+}

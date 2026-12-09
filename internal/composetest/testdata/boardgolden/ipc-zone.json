@@ -1,0 +1,132 @@
+{
+ "Findings": null,
+ "Verdicts": [
+  {
+   "Rule": "annular-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "GNDPLANE",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "hole-size",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "GNDPLANE",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because small is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-track-width",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "GNDPLANE",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "the net carries no routed track, so there is no width to compare",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "netclass-via-drill",
+   "Outcome": "not-considered",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "GNDPLANE",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": null,
+   "Reason": "the net carries no via, so there is no drill to compare",
+   "Context": null,
+   "Finding": null
+  },
+  {
+   "Rule": "track-width",
+   "Outcome": "pass",
+   "Subjects": [
+    {
+     "Kind": "net",
+     "Ref": "GNDPLANE",
+     "Pin": "",
+     "NetID": ""
+    }
+   ],
+   "Witness": {
+    "Statement": "passes because thin is 0, not \u003e= 1",
+    "Terms": null,
+    "Datasheet": null
+   },
+   "Reason": "",
+   "Context": null,
+   "Finding": null
+  }
+ ],
+ "Rows": [
+  {
+   "Relation": "board.copper",
+   "Subject": "GNDPLANE",
+   "Object": "F.Cu",
+   "Value": "pour",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Cites": [
+    "board net GNDPLANE"
+   ]
+  }
+ ],
+ "Queries": {},
+ "Lengths": [
+  {
+   "Net": "GNDPLANE",
+   "Length": 0,
+   "ByLayer": {},
+   "Vias": 0,
+   "Chain": [
+    "GNDPLANE"
+   ],
+   "Through": null,
+   "ChainLength": 0,
+   "ChainVias": 0,
+   "Barrel": 0,
+   "ChainBarrel": 0,
+   "Skew": null,
+   "DelayPs": null
+  }
+ ]
+}

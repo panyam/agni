@@ -42,7 +42,10 @@ func genPartDistance(ctx context.Context, src ns.Source, args []ns.Arg, emit fun
 	if per <= 0 {
 		return nil
 	}
-	parts := env.Memo("relations.boardParts", func() any { return geomath.PartsOf(m.BoardFeatures()) }).(map[string]*geomath.Part)
+	parts, err := boardParts(ctx, env, m)
+	if err != nil {
+		return err
+	}
 	from := parts[args[0].Value.S]
 	if from == nil {
 		return nil
@@ -92,4 +95,15 @@ func genPartDistance(ctx context.Context, src ns.Source, args []ns.Arg, emit fun
 func length(mm float64) ns.Value {
 	mm = math.Round(mm*1000) / 1000
 	return ns.Value{S: mmStr(mm), Num: metres(mm), BaseUnit: unitMetre}
+}
+
+// boardParts is each part on the board with its pads and courtyard, worked out once per fact base. A
+// board whose features could not be read returns the error and memoizes nothing, so the next query
+// reads them again.
+func boardParts(ctx context.Context, env *facts.Env, m check.Model) (map[string]*geomath.Part, error) {
+	fs, err := m.Board().Features(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return env.Memo("relations.boardParts", func() any { return geomath.PartsOf(fs) }).(map[string]*geomath.Part), nil
 }
