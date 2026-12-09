@@ -14,6 +14,10 @@
 // -pins pads each. Both are off by default, so the slow-link exercise's board does not change.
 //
 //	go run ./tools/pourboard -meander 16 -parts -o /tmp/pourboard/pourboard.xml
+//
+// -keepout N clears a square of N by N vias at the board's centre on every layer, and cuts it out of
+// every plane, so a cursor there lies inside the planes' bounds with no copper near it. Measure's
+// snap then falls back to the view's own pick there (agni issue 2181).
 package main
 
 import (
@@ -34,6 +38,7 @@ func main() {
 	meander := flag.Int("meander", 1, "segments in each track, drawn as a zigzag when more than 1")
 	parts := flag.Bool("parts", false, "place a part in every grid cell on the top and bottom sides")
 	pins := flag.Int("pins", 8, "pads on each part, in two rows; rounded up to even")
+	keepout := flag.Int("keepout", 0, "vias along each side of a copper-free square at the board's centre")
 	flag.Parse()
 	if err := os.MkdirAll(filepath.Dir(*out), 0o750); err != nil {
 		fail(err)
@@ -43,7 +48,7 @@ func main() {
 		fail(err)
 	}
 	w := bufio.NewWriter(f)
-	write(w, board{cols: *cols, rows: *rows, planes: *planes, segments: *segs, meander: max(*meander, 1), parts: *parts, pins: max((*pins+1)/2*2, 2)})
+	write(w, board{cols: *cols, rows: *rows, planes: *planes, segments: *segs, meander: max(*meander, 1), parts: *parts, pins: max((*pins+1)/2*2, 2), keepout: max(*keepout, 0)})
 	if err := w.Flush(); err != nil {
 		fail(err)
 	}
@@ -63,6 +68,7 @@ type board struct {
 	meander                      int
 	parts                        bool
 	pins                         int
+	keepout                      int
 }
 
 const (
@@ -90,6 +96,21 @@ func (b board) layers() []string {
 
 func (b board) via(c, r int) (float64, float64) {
 	return margin + float64(c)*pitch, margin + float64(r)*pitch
+}
+
+// kept says the via at (c, r) lies in the keepout, so the board draws nothing for it.
+func (b board) kept(c, r int) bool {
+	c0, r0 := (b.cols-b.keepout)/2, (b.rows-b.keepout)/2
+	return b.keepout > 0 && c >= c0 && c < c0+b.keepout && r >= r0 && r < r0+b.keepout
+}
+
+// keepoutRect is the keepout's square in mm, half a pitch past its outer vias, so it ends midway to
+// the next via and that via's clearance hole stays outside it.
+func (b board) keepoutRect() (x0, y0, x1, y1 float64) {
+	c0, r0 := (b.cols-b.keepout)/2, (b.rows-b.keepout)/2
+	x0, y0 = b.via(c0, r0)
+	x1, y1 = b.via(c0+b.keepout-1, r0+b.keepout-1)
+	return x0 - pitch/2, y0 - pitch/2, x1 + pitch/2, y1 + pitch/2
 }
 
 func write(w *bufio.Writer, b board) {
@@ -161,13 +182,16 @@ func (b board) tracks(p func(string, ...any), layer int) {
 	horizontal := layer%2 == 0
 	for c := range b.cols {
 		for r := range b.rows {
+			if b.kept(c, r) {
+				continue
+			}
 			x, y := b.via(c, r)
 			p("          <Set net=%q>\n            <Pad><Location x=\"%.6f\" y=\"%.6f\"/><StandardPrimitiveRef id=\"VIAPAD\"/></Pad>\n", net(c, r), x, y)
 			nc, nr := c+1, r
 			if !horizontal {
 				nc, nr = c, r+1
 			}
-			if nc < b.cols && nr < b.rows {
+			if nc < b.cols && nr < b.rows && !b.kept(nc, nr) {
 				tx, ty := b.via(nc, nr)
 				p("            <Features><Location x=\"0.0\" y=\"0.0\"/><Polyline><PolyBegin x=\"%.6f\" y=\"%.6f\"/>", x, y)
 				for i := 1; i <= b.meander; i++ {
@@ -221,6 +245,9 @@ func (b board) partsXML(p func(string, ...any)) {
 	for _, side := range []string{"TOP", "BOTTOM"} {
 		for c := range b.cols - 1 {
 			for r := range b.rows - 1 {
+				if b.kept(c, r) || b.kept(c+1, r) || b.kept(c, r+1) || b.kept(c+1, r+1) {
+					continue
+				}
 				x, y := b.via(c, r)
 				p("        <Component refDes=\"%s%d_%d\" packageRef=\"CELLPART\" layerRef=%q part=\"CELL\" mountType=\"SMT\"><Xform rotation=\"0.000\"/><Location x=\"%.6f\" y=\"%.6f\"/></Component>\n", side[:1], c, r, side, x+pitch/2, y+pitch/2)
 			}
@@ -232,8 +259,23 @@ func (b board) partsXML(p func(string, ...any)) {
 func (b board) plane(p func(string, ...any), layer int) {
 	p("          <Set net=\"PLANE%d\">\n            <Features>\n              <Contour>\n", layer)
 	rect(p, inset, inset, b.width()-inset, b.height()-inset, "                ")
+	if b.keepout > 0 {
+		x0, y0, x1, y1 := b.keepoutRect()
+		p("                <Cutout>\n")
+		for i, pt := range [][2]float64{{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}, {x0, y0}} {
+			tag := "PolyStepSegment"
+			if i == 0 {
+				tag = "PolyBegin"
+			}
+			p("                  <%s x=\"%.6f\" y=\"%.6f\"/>\n", tag, pt[0], pt[1])
+		}
+		p("                </Cutout>\n")
+	}
 	for c := range b.cols {
 		for r := range b.rows {
+			if b.kept(c, r) {
+				continue
+			}
 			x, y := b.via(c, r)
 			p("                <Cutout>\n")
 			for i := 0; i <= b.segments; i++ {

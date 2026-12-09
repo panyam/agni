@@ -156,20 +156,24 @@ persistent tier restores it for them rather than reading the file again.
 
 ## The compression stage
 
-The server writes every part's brotli copy through one `CompressStage` (`service/compressstage.go`,
-agni issue 2258). The stage has `--compress-workers` workers, one by default. Each worker sets up one
-brotli encoder, reuses it for every copy it takes, and drops it after a second with no copy to write.
-So the copies hold at most that many encoders, however many designs are being made into parts at
-once, and an idle server holds none.
+The server writes every part's brotli copy, and every cached answer's, through one goapplib
+`compress.Stage` (agni issue 2258). `agni serve` makes it in `cmd/agni/serve.go` and hands it to
+both the parts (`DesignViewService.WithCompressStage`) and the answer cache
+(`server.NewAnswerCache`). The stage has `--compress-workers` workers, one by default. Each worker
+sets up one brotli encoder, reuses it for every copy it takes, and drops it after a second with no
+copy to write. So the server holds at most that many encoders, however many designs are being made
+into parts or answered at once, and an idle server holds none. Parts and answers both write brotli
+at quality 5 over a 256 KiB window (`service.CopyEncoder`, `server.AnswerEncoder`), so a worker keeps
+one encoder for both.
 
-An encoder at quality 5 is big, so the stage's size matters. On the full pour board, a fresh
-encoder per part, four at once, allocated 2.4 GB to build the parts. One reused encoder allocated
-1.3 GB, and no copies at all 1.1 GB. In the headed `make exercise-viewer-review` the pour board's
-server peaked at 673 MB with fresh encoders, 616 MB with one reused encoder, and 454 MB with no
-copies. So the copies are still the largest cost of parts on a server. Agni issue 2265 measures the
-encoder's window and quality, and whether an ingest process should write the copies apart from the
-processes that serve them. goapplib#314 moves the stage into goapplib, for the answer cache's copies
-too.
+The window sets an encoder's size. At brotli's own window for quality 5, 4 MiB, an encoder sets up
+about 150 MiB to compress a 4 MiB layer, and over 256 KiB about 14 MiB. A part's repeats sit close
+together, so the pour board's 49 MB of parts compress to 5.77 MiB over 256 KiB, against 5.82 MiB
+over 4 MiB. In the headed `make exercise-viewer-review` the pour board's server peaked at 616 to
+716 MB with the parts' copies on a reused encoder and each cached answer on a fresh 4 MiB-window
+encoder. With one shared stage over 256 KiB it peaked at 525 and 561 MB, against a 550 MB baseline
+for the board served without parts. Agni issue 2265 measures whether an ingest process should write
+the copies apart from the processes that serve them.
 
 ## Preparing a design when it is written
 

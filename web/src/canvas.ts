@@ -1228,8 +1228,8 @@ export class CanvasComponent extends BaseComponent {
         if (!snap) return { at: mmOfWorld(w, sheet.originX, sheet.originY, perMm), pad: null };
         this.picks ??= new PickIndex(sheet);
         const hidden = new Set(this.hidden);
-        const sel = this.picks.pick(w.x, w.y, this.dpr() * camera.worldPerDevicePixel(), hidden, this.depth);
-        const centre = sel?.kind === "pin" ? this.picks.padCentre(sel, w.x, w.y, hidden) : null;
+        const sel = this.picks.pinAt(w.x, w.y, this.dpr() * camera.worldPerDevicePixel(), hidden, this.depth);
+        const centre = sel ? this.picks.padCentre(sel, w.x, w.y, hidden) : null;
         return {
           at: mmOfWorld(centre ?? w, sheet.originX, sheet.originY, perMm),
           pad: centre && sel ? `${sel.ref}.${sel.pin}` : null,

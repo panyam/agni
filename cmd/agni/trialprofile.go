@@ -20,6 +20,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/panyam/goapplib/compress"
 	"github.com/panyam/goapplib/immutable"
 	"github.com/panyam/goapplib/storage/blobs"
 	"github.com/panyam/goapplib/storage/mounts"
@@ -104,7 +105,7 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 		case err != nil:
 			s.Status, s.Error = feedback.StatusFailed, profileErrorKind(err)
 		}
-		s.Live, s.Peak = memwatch.Live()-idle, mem.Reset()
+		s.Live, s.Peak = srv.live(idle), mem.Reset()
 		p.Steps = append(p.Steps, s)
 	})
 	p.Held = heldByKind(srv.cache(), srv.answers.Load(), srv.partStore())
@@ -367,7 +368,7 @@ func viewersAtOnce(ctx context.Context, srv *profileServer, def *webapi.Snapshot
 	}
 	wg.Wait()
 	run.Duration = time.Since(start)
-	run.Live, run.Peak = memwatch.Live()-idle, mem.Reset()
+	run.Live, run.Peak = srv.live(idle), mem.Reset()
 	return run
 }
 
@@ -381,6 +382,8 @@ type profileServer struct {
 	answers atomic.Pointer[immutable.Cache]
 	// parts is the server's store of board parts (agni issue 2237).
 	parts atomic.Pointer[service.PartStore]
+	// stage is the server's compression stage (agni issue 2258).
+	stage atomic.Pointer[compress.Stage]
 	// noWarmSeeds marks a server that builds a seed only when a page asks, so a server-engine viewer
 	// never causes one.
 	noWarmSeeds bool
@@ -406,6 +409,7 @@ func startServing(m mounts.Mount, o viewerOpts) (*profileServer, error) {
 	s := &profileServer{url: "http://" + ln.Addr().String(), noWarmSeeds: noWarmSeeds}
 	o.onCaches = func(c *service.DesignCache, a *immutable.Cache) { s.held.Store(c); s.answers.Store(a) }
 	o.onParts = func(p service.PartStore) { s.parts.Store(&p) }
+	o.onStage = func(st *compress.Stage) { s.stage.Store(st) }
 	cmd := rootCmd()
 	cmd.SetOut(io.Discard)
 	cmd.SetErr(io.Discard)
@@ -432,6 +436,23 @@ func startServing(m mounts.Mount, o viewerOpts) (*profileServer, error) {
 	s.stop()
 	return nil, errors.New("the profile's server never answered")
 }
+
+// live is the server's live heap above idle, read once its compression stage holds no encoder (agni
+// issue 2258). A worker keeps its encoder for the stage's idle spell after a copy, about 4 MiB on
+// Glasgow, so a reading inside that spell holds an encoder the server's own --diagnostics line, read
+// a second later, no longer does. The wait gives up after quietWait and reads anyway.
+func (s *profileServer) live(idle int64) int64 {
+	if st := s.stage.Load(); st != nil {
+		for deadline := time.Now().Add(quietWait); st.Stats().Held > 0 && time.Now().Before(deadline); {
+			time.Sleep(20 * time.Millisecond)
+		}
+	}
+	return memwatch.Live() - idle
+}
+
+// quietWait bounds how long live waits for the stage to let its encoders go. The stage's idle spell
+// is a second.
+const quietWait = 3 * time.Second
 
 // cache is the server's design cache, or nil before it started.
 func (s *profileServer) cache() *service.DesignCache { return s.held.Load() }

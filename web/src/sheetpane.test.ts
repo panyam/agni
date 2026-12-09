@@ -886,10 +886,30 @@ describe("a board view opening the side in view", () => {
     };
     const p = new SheetPane(`sheetview-${++panes}`, deps);
     mount(p);
-    return { p, hiddenAsked, more, calls, setting };
+    return { p, deps, hiddenAsked, more, calls, setting };
   }
   const settle = () => new Promise((r) => setTimeout(r, 0));
   const shownRows = (p: SheetPane) => SIDED.map((r) => r.name).filter((n) => !p.hiddenLayersOf().has(n));
+
+  // agni issue 2263: a WebGL view's render asks for its hidden rows before it draws, so the view
+  // reads its kept turn there first. A reopened view keeps the reader's rows, as an SVG one does.
+  it("opens again with the rows the reader chose, when its render asks for them", async () => {
+    const store = new Map<string, string>();
+    const turns: SheetPaneDeps["turns"] = { load: (id) => parseTurn(store.get(id) ?? null), save: (id, turn) => void store.set(id, JSON.stringify(turn)) };
+    const first = sidePane();
+    first.deps.turns = turns;
+    await first.p.open("board");
+    layerRow(first.p, "In1.Cu").click();
+    await settle();
+    const chosen = [...first.p.hiddenLayersOf()].sort();
+    expect(chosen).toEqual(["B.Cu"]);
+    const again = sidePane();
+    again.deps.turns = turns;
+    await again.p.open("board");
+    expect(again.hiddenAsked, "the render asks with the kept rows").toEqual([chosen]);
+    expect([...again.p.hiddenLayersOf()].sort(), "and the view keeps them once drawn").toEqual(chosen);
+    expect(again.p.element.dataset.hiddenLayers).toBe(chosen.join(" "));
+  });
 
   it("asks for the front alone, and for a row's chunk once the reader shows it", async () => {
     const { p, hiddenAsked, more } = sidePane();

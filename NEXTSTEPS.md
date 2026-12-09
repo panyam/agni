@@ -9,19 +9,34 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `1c878bf0`.
+Last pruned 2026-12-09, at `8ba4d92a`.
 
 ## At a glance
 
 **Mission #2275 (set up a customer on their own Azure from one `azure:` section) is active since
-2026-12-09**, with 4 tickets. Its exercise, `make exercise-azure` (#2266), runs on kind with Azurite,
+2026-12-09**, with 6 tickets. Its exercise, `make exercise-azure` (#2266), runs on kind with Azurite,
 Postgres and a fake Entra issuer, and does not exist yet. #2266 and #2267 (the `azure:` section) are
-next. Mission #2276 (an MCP client signs in to that server through agni and Entra) waits on #2275, and
-starts with #2271. agni fronts Entra as the OAuth server through oneauth (#2272), since Entra has no
-dynamic client registration.
+next.
+
+**Mission #2276 (an MCP client signs in to agni through Entra) is active since 2026-12-09.** Draft PR
+2288 (`mcp/oauth-2276`) takes all four tickets, #2270 to #2273. `make -C exercises mcp-oauth` is its
+exercise, and step 1 passes: `/mcp` refuses with a challenge naming its RFC 9728 metadata. Next is
+agni as the authorization server through oneauth: DCR, `/authorize` through agni's own sign-in, HS256
+JWTs of 15 minutes from a key derived from `--diagnostics-key-file`, 30-day rotating refresh tokens,
+and a store-backed blacklist, since oneauth's is in memory. The JWT carries the person's sign-in
+claims as `agni_claims`, so `--grant` patterns on groups still match. Then `--mcp-auth none`, which
+acts as the caller `mcp:open` and needs `--trusted-network` off localhost. Only #2275's Azure sandbox
+check (step 6) waits on #2275.
+
+**The exercises live in `exercises/`** (PR 2286). `make -C exercises <name>` runs
+`make exercise-<name>`, and `make exercises-check` fails a new rule in the root Makefile. The image
+workflow's `exercise-multi-replica` fails on main since PR 2264: `agni trial --profile` read the live
+heap while the compression stage still held an encoder. PR 2285 fixes it, so a PR touching that
+workflow's paths fails the check until 2285 merges. #2287: `make serve`'s `STORE` is `file`, since
+the design-store exercise's `STORE ?= file` comes first.
 
 **Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**.
-24 of its 35 queued tickets are closed. Its exercise, run headed, fails three layer rows (flip, mask, pop out), now #2263, with or without parts, plus both memory rows (#2258), plus "Measure keeps up", which passes (p95 2.9 ms) while it still waits on #2181. Whether #2181 can close is the user's call. The memory rows judge only headed. PR 2264 sends parts' brotli copies through a `CompressStage` (`--compress-workers`, default 1), so the pour board's headed peak fell from 673 to 616 MB (baseline 550). With copies off it peaks at 454 MB, so #2258 is blocked by #2265, which measures the encoder's window and quality and an ingest process apart from serving ones. goapplib#314 (the user's) moves the stage into goapplib. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
+28 of its 38 queued tickets are closed. PR 2280 closed #2263: a board view opening in WebGL kept its saved layers only for the render, so headed the exercise's flip, mask and Stack rows failed, and its pop out step now draws the view in SVG before it picks. PR 2285 closed #2258: parts and cached answers compress on one goapplib `compress.Stage` (`--compress-workers`) over a 256 KiB window, so the headed pour board peaks at 525 to 561 MB against the 550 MB baseline (616 to 716 before), and `agni trial --profile` reads its live heap once the stage holds no encoder. Headed at `a87e51f7` the exercise passes 14 of 15 rows, the pour board at 492 MB. "Measure keeps up" fails on its keepout spiral, whose radius follows the canvas's width, noted on #2289 for PR 2290. PR 2282 closed #2181: where no copper lies near the cursor, Measure's snap fell back to the canvas pick, which walked every plane triangle under nine probes, 300 ms a move on the pour board's new keepout. The memory rows judge only headed. #2265 (P2) still asks whether an ingest process should write the copies apart from serving ones. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
 colour picker, kept per reader in localStorage (`agni.boardLayers.colours`). A theme button cycles
 light, dark and the system's through tsappkit's `ThemeManager`, every page colour is a variable in
 `BasePage.html`, and the browser draws DefaultStyle sheets as DarkStyle by
@@ -32,8 +47,7 @@ closed #2175 on goapplib v0.8.9: any panel but the canvas pops out into its own 
 `liveStyle()` (`web/src/popouts.ts`). PR 2252 closed #2243: L, M and N work over a popped-out board, through
 tsappkit 0.8.13's `KeyboardShortcutManager.listenTo`. PR 2260 closed #2257: a fresh page opens on the Sheet and the Query strip,
 Agreement, Diff and Changes rest in a Compare drawer, and a comparison moves Diff and Changes into the grid
-until it closes (`LAYOUT_KEY` is `agni-dock-v6`). #2258 (P1) holds the five rows `make exercise-viewer-review` fails
-on main, which fail before PRs 2252 and 2254 too.
+until it closes (`LAYOUT_KEY` is `agni-dock-v6`).
 PR 2224 closed #2173: Properties gives a part's footprint size over its pads and courtyard, its
 imperial code, height and side. PR 2225 closed #2178 and #2184: L opens the board's layers beside the
 pointer, Enter shows one alone and the arrows walk them, and a flip carries each row's state to its
@@ -50,13 +64,11 @@ move. PR 2210 closed #2176 and #2177. Measure gives the
 copper gap and the angle, Tab picks among overlapping features, and Properties gives each pair of up
 to six selected parts' centre, copper and courtyard gaps. `board.part_distance` gives the same to a
 query, and `internal/geomath/testdata/featuregap.json` holds the Go and TypeScript gap code
-together. PR 2215 closed #2213: a board view follows an area by its parts, and the KiCad reader closes a poly drawn unfilled, so Jetson's 294 polygon courtyards draw and measure their last edge. PR 2201 closed #2183: a board view asks before switching a board of more than 150k primitives to SVG. PR 2209 closed #2185: a board opens with the side in view and fetches each other layer when shown, a selection shows its side, and `?layers=all`, the layer list's checkbox or `agni serve --board-layers all` restore every layer. A WebGL board's Properties now counts only its fetched chunks, noted on #2196. PR 2221 gathers #2181's evidence: `agni trial --profile` counts the features and pour edges a Measure move tests, and the viewer logs an `agni measure:` console line every 120 moves. #2181 waits on a team's numbers from v0.16.0, with the inner planes shown, since a board now opens on its front. `make exercise-viewer-review`
-walks a step per ticket on Jetson's cut and on `tools/pourboard -meander 16 -parts`, and judges each
+together. PR 2215 closed #2213: a board view follows an area by its parts, and the KiCad reader closes a poly drawn unfilled, so Jetson's 294 polygon courtyards draw and measure their last edge. PR 2201 closed #2183: a board view asks before switching a board of more than 150k primitives to SVG. PR 2209 closed #2185: a board opens with the side in view and fetches each other layer when shown, a selection shows its side, and `?layers=all`, the layer list's checkbox or `agni serve --board-layers all` restore every layer. A WebGL board's Properties now counts only its fetched chunks, noted on #2196. `make exercise-viewer-review`
+walks a step per ticket on Jetson's cut and on `tools/pourboard -meander 16 -parts -keepout 4`, and judges each
 server's peak against `web/browser/viewer-review-baseline.json`. It last ran headless on main at
 PR 2224's merge on 2026-12-08, with "part size" ok; PR 2225's branch passed "walk the layers" and
-"silk follows the flip". "Measure keeps up" passes its
-thresholds while it still waits on #2181, so the target exits non-zero on that row until #2181
-closes. PR 2208 closed #2195 and #2198. A model reads
+"silk follows the flip". PR 2282's branch passed every row headless on 2026-12-09. PR 2208 closed #2195 and #2198. A model reads
 the board the cache keeps, so a board is held once, and `agni serve` sets the Go collector's limit
 from the pod's. The pour board's server peak fell from 941 to 694 MB, and the baseline moved with
 it. `trial --profile` lists what the cache holds by kind, the board three ways, and each layer and
