@@ -1447,6 +1447,10 @@ each design a routing key so a router can send its requests to one replica (agni
 - Every replica given one `--diagnostics-key-file` issues a design the same key. Without the file,
   each process draws its own key, which only a single server should do. The key file works without
   `--diagnostics`.
+- The same file signs the tokens the viewer fetches a board's parts with. A viewer's catalog
+  request can reach one replica and its part fetches another, and with one key file the second
+  replica accepts the first's tokens. Without it the second answers 403, and the viewer asks again
+  for the catalog (agni issue 2247).
 - `GetDesign`, `ListDesigns` and `Ingest` return it as `routing_key`. The viewer page for a design
   carries it from the start, so the page's first request already names its design. The viewer sends
   it as the `X-Agni-Design` header on every request, its raw files and seed included, and so does

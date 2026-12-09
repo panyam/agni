@@ -131,7 +131,8 @@ warmSeeds: false
 # a server" in the guide reads them. key: true numbers each design from secretName's diagnostics-key,
 # so every replica numbers a design alike and their lines join. Without it each pod draws its own.
 # The same number is the routing key each answer about a design carries, so key: true is required
-# above one replica, with or without the lines.
+# above one replica, with or without the lines. The key also signs the tokens a viewer fetches a
+# board's parts with, so one replica accepts another's (agni issue 2247).
 diagnostics:
   enabled: false
   interval: 1m

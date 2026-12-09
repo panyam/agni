@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"io"
 	"net/http"
+	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -190,5 +191,53 @@ func TestASecondServerServesTheBoardsPartsWithoutPackingIt(t *testing.T) {
 	}
 	if served != 3 {
 		t.Errorf("the second server sent %d of 3 parts", served)
+	}
+}
+
+// Replicas behind a router with no sticky routing each answer some of a viewer's requests, so a part
+// token one mints has to pass on another (agni issue 2247). Two servers given one
+// --diagnostics-key-file sign part tokens alike, and two servers with no key file do not.
+func TestAPartTokenFromOneReplicaPassesOnAnotherWithTheSameKeyFile(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "answers")
+	keyFile := filepath.Join(t.TempDir(), "diagnostics.key")
+	if err := os.WriteFile(keyFile, []byte("a key the replicas share\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	gateway := &webapi.Snapshot{Uri: "mount://tut/boards/gateway"}
+	ctx := context.Background()
+	fetchAcross := func(keyFile string) int {
+		t.Helper()
+		var keys *diagnosticsConfig
+		if keyFile != "" {
+			var err error
+			if keys, err = diagnosticsOpts("", 0, keyFile); err != nil {
+				t.Fatal(err)
+			}
+		}
+		o := viewerOpts{extraMounts: tutorialMount(t), answers: openAnswers(t, dir), answersVersion: "test-1", boardParts: true, partsURL: "file:///" + filepath.ToSlash(dir), diagnostics: keys}
+		a, b := serveAnswers(t, o), serveAnswers(t, o)
+		snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, a.url)
+		view := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, a.url)
+		snap, err := snaps.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: gateway, ReadBoard: true}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp, err := view.GetBoardParts(ctx, connect.NewRequest(&webapi.GetBoardPartsRequest{Snapshot: snap.Msg.GetName()}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		h := resp.Msg.GetCatalog().GetOutline().GetHash()
+		r, err := http.Get(b.url + "/parts/" + h + "?t=" + resp.Msg.GetTokens()[h])
+		if err != nil {
+			t.Fatal(err)
+		}
+		r.Body.Close()
+		return r.StatusCode
+	}
+	if got := fetchAcross(keyFile); got != http.StatusOK {
+		t.Errorf("a part fetched from the second replica with the first's token, one key file: %d, want 200", got)
+	}
+	if got := fetchAcross(""); got != http.StatusForbidden {
+		t.Errorf("the same fetch with no key file: %d, want 403, since each process draws its own key", got)
 	}
 }

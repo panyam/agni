@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
 	"errors"
 	"fmt"
 	"io"
@@ -348,7 +347,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().BoolVar(&warmSeedsFlag, "warm-seeds", true, "build a design's browser-engine seed in the background whenever a request names the design, so a page analysing it in the browser finds the seed built (agni issues 1572, 2122). A seed borrows the board the server parsed, and reading and packing the rest added about 90 MiB to Jetson's first open (agni issue 2129). false builds a seed only when a browser-engine page asks for it, as a server whose viewers use the server engine wants")
 	c.Flags().StringVar(&diagPath, "diagnostics", "", "append a JSON line to this file at every --diagnostics-interval: one for the server's memory and design cache, and one for each design a request touched, with its shape, what the server keeps of it and what its requests cost (agni issue 2123). Every field is a number or a word from a fixed list, so the file names no design and can be sent on. - writes to standard output. Empty writes none")
 	c.Flags().DurationVar(&diagEvery, "diagnostics-interval", time.Minute, "how often --diagnostics writes its lines")
-	c.Flags().StringVar(&diagKeyFile, "diagnostics-key-file", "", "a file whose bytes key the number --diagnostics gives each design, which is also the routing key the server issues for it (agni issue 1827). Replicas given one key number a design alike, so their lines join and a router sends a design's requests to one of them; nobody without the key can tell which design a number is. It works without --diagnostics. Empty draws a key for this process alone")
+	c.Flags().StringVar(&diagKeyFile, "diagnostics-key-file", "", "a file whose bytes key the number --diagnostics gives each design, which is also the routing key the server issues for it (agni issue 1827). Replicas given one key number a design alike, so their lines join and a router sends a design's requests to one of them; nobody without the key can tell which design a number is. It also signs the part tokens GetBoardParts hands out, so replicas accept each other's (agni issue 2247). It works without --diagnostics. Empty draws a key for this process alone")
 	c.Flags().IntVar(&coldOpens, "cold-opens", 1, "how many designs the server reads at once when they are not in its design cache (agni issue 1827). A read past that waits, so a burst of first opens doesn't parse every design in memory at once. Viewers of one design share its read. 0 reads any number at once")
 	c.Flags().StringVar(&pprofAddr, "pprof", "", "serve Go's runtime profiles at /debug/pprof/ on this loopback address, such as localhost:6060, on a listener of its own (agni issue 1966). go tool pprof http://localhost:6060/debug/pprof/heap shows where a live server's memory goes. A profile names the designs the server holds and the endpoint asks nobody who they are, so an address off loopback is refused; reach it on a pod with kubectl port-forward. Empty serves none")
 	c.Flags().DurationVar(&slowRequest, "slow-request", 0, "log each request that takes longer than this (e.g. 2s), with the stage that took the most, which cache tier answered each read, its slowest rules, the routing key it carried, and its query plan when evaluating was the slowest stage; 0 logs nothing. A client can ask for any request's breakdown with an Agni-Timing header")
@@ -830,12 +829,11 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		return err
 	}
 	defer closeParts()
-	// A part's fetch carries a token GetBoardParts minted under this key. The key lives as long as
-	// the process, so a restart sends a client back to GetBoardParts for fresh tokens.
-	partTokenKey := make([]byte, 32)
-	if _, err := rand.Read(partTokenKey); err != nil {
-		return err
-	}
+	// A part's fetch carries a token GetBoardParts minted under this key. It comes from
+	// --diagnostics-key-file's key, so replicas given one file accept each other's tokens (agni issue
+	// 2247). With no file it lives as long as the process, and a restart sends a client back to
+	// GetBoardParts for fresh tokens.
+	partTokenKey := keys.Derive("part tokens")
 	if o.onParts != nil {
 		o.onParts(parts)
 	}
