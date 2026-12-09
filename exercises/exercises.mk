@@ -280,6 +280,13 @@ exercise-mcp-ask: agni ui $(if $(filter jetson,$(WALK_DESIGN)),samples-oracle)
 	cd examples/ask-over-mcp && AGNI_BIN=$(CURDIR)/bin/agni $(GO) run . exercise --wire stateless --out $(EXERCISE_OUT)/mcp-ask.md exercise/$(WALK_DESIGN).yaml
 	cd examples/ask-over-mcp && AGNI_BIN=$(CURDIR)/bin/agni $(GO) run . exercise --wire session --out $(EXERCISE_OUT)/mcp-ask-session.md exercise/$(WALK_DESIGN).yaml
 
+# Mission #2276's exercise (agni issue 2270): an MCP client signs in to `agni serve --mcp --auth
+# tokens` through agni, which signs the person in through an OIDC issuer standing in for Entra. It
+# prints one row per step, and a step whose ticket hasn't landed waits on it.
+#   make -C exercises mcp-oauth
+exercise-mcp-oauth: agni
+	$(GO) run ./exercises/mcpoauth -agni bin/agni -out $(EXERCISE_OUT)
+
 # The pin-map sign-off mission's exercise (#1194, agni issue 667): a design's IO map laid out one row
 # per declared pin, beside the net the netlist puts there and the functions the part's datasheet lists
 # for the pin, as the pin_map table and the HTML report's "Pins on" sections. PIN_DESIGN names any
