@@ -18,7 +18,8 @@ Last pruned 2026-12-09, at `1fde106e`.
   Azure sandbox, waits on #2275's live run.
 - **#2275, a customer's Azure from one `azure:` section** (5 of 7). `make -C exercises azure` passes
   all six steps on kind at `8e506b9e`. Next ready is #2293 (P1), the gaps the kind run found. #2266
-  (P1) stays open for `AZURE=live`, a run against a real sandbox subscription.
+  (P1) stays open for `AZURE=live`, a run against a real sandbox subscription. #2305 (P2)
+  evicts `--uploads-cache`, which today grows on the chart's claim.
 - **#2191, inspect a board quickly with no more server memory** (34 of 44). `make
   exercise-viewer-review` passed all 16 rows headed at `ec9ce85f`, the pour board's memory row at
   602.0 MiB against 605.3 MiB allowed. PR 2304 closed #2297 at `1fde106e`: with `--parts`, an open
@@ -44,7 +45,6 @@ Last pruned 2026-12-09, at `1fde106e`.
   serve`'s `STORE` is `file`, since the design-store exercise's `STORE ?= file` comes first.
 - **agni is on goapplib v0.8.18 (tsappkit 0.8.14), oneauth v0.4.0, mcpkit v0.8.28, servicekit
   v0.2.10 and ci-actions v0.1.6.** v0.17.2 is the latest release.
-- **Nothing evicts the `--uploads-cache`**, so it grows on the chart's claim. No issue holds it yet.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
 - **Missions not active.** #1611 (markup) starts at #1612 and #1613, both P1. #1709 (rule
