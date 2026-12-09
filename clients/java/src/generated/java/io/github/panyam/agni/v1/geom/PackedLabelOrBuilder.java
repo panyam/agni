@@ -222,4 +222,28 @@ public interface PackedLabelOrBuilder extends
    */
   com.google.protobuf.ByteString
       getFontFamilyBytes();
+
+  /**
+   * <pre>
+   * kind is a board text's role, as BoardText.kind gives it: "reference", "value", "user" or "gr".
+   * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a schematic
+   * label, and for a board text its reader gave no kind.
+   * </pre>
+   *
+   * <code>string kind = 14 [json_name = "kind"];</code>
+   * @return The kind.
+   */
+  java.lang.String getKind();
+  /**
+   * <pre>
+   * kind is a board text's role, as BoardText.kind gives it: "reference", "value", "user" or "gr".
+   * A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a schematic
+   * label, and for a board text its reader gave no kind.
+   * </pre>
+   *
+   * <code>string kind = 14 [json_name = "kind"];</code>
+   * @return The bytes for kind.
+   */
+  com.google.protobuf.ByteString
+      getKindBytes();
 }

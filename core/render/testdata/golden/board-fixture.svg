@@ -62,11 +62,11 @@
 </g>
 </g>
 <g class="labels">
-<text x="393.1" y="540.0" fill="#c1b61b" font-size="88.7" text-anchor="start" dominant-baseline="central" textLength="96.8" lengthAdjust="spacingAndGlyphs" data-layer="F.SilkS">R1</text>
-<text x="565.9" y="540.0" fill="#afafaf" font-size="88.7" text-anchor="start" dominant-baseline="central" textLength="148.2" lengthAdjust="spacingAndGlyphs" data-layer="F.Fab">10k</text>
-<text x="994.6" y="690.0" fill="#c1b61b" font-size="88.7" text-anchor="start" dominant-baseline="central" textLength="87.7" lengthAdjust="spacingAndGlyphs" data-layer="F.SilkS">J1</text>
-<text x="920.6" y="890.0" fill="#afafaf" font-size="88.7" text-anchor="start" dominant-baseline="central" textLength="235.9" lengthAdjust="spacingAndGlyphs" data-layer="F.Fab">CONN</text>
-<text x="971.0" y="109.5" fill="#e8b2a7" font-size="139.7" text-anchor="start" dominant-baseline="central" textLength="366.7" lengthAdjust="spacingAndGlyphs" transform="translate(971.0 109.5) scale(-1 1) translate(-971.0 -109.5)" data-layer="B.SilkS">Demo</text>
-<text x="982.9" y="270.5" fill="#e8b2a7" font-size="139.7" text-anchor="start" dominant-baseline="central" textLength="385.7" lengthAdjust="spacingAndGlyphs" transform="translate(982.9 270.5) scale(-1 1) translate(-982.9 -270.5)" data-layer="B.SilkS">Board</text>
+<text x="393.1" y="540.0" fill="#c1b61b" font-size="88.7" text-anchor="start" dominant-baseline="central" textLength="96.8" lengthAdjust="spacingAndGlyphs" data-text-kind="reference" data-layer="F.SilkS">R1</text>
+<text x="565.9" y="540.0" fill="#afafaf" font-size="88.7" text-anchor="start" dominant-baseline="central" textLength="148.2" lengthAdjust="spacingAndGlyphs" data-text-kind="value" data-layer="F.Fab">10k</text>
+<text x="994.6" y="690.0" fill="#c1b61b" font-size="88.7" text-anchor="start" dominant-baseline="central" textLength="87.7" lengthAdjust="spacingAndGlyphs" data-text-kind="reference" data-layer="F.SilkS">J1</text>
+<text x="920.6" y="890.0" fill="#afafaf" font-size="88.7" text-anchor="start" dominant-baseline="central" textLength="235.9" lengthAdjust="spacingAndGlyphs" data-text-kind="value" data-layer="F.Fab">CONN</text>
+<text x="971.0" y="109.5" fill="#e8b2a7" font-size="139.7" text-anchor="start" dominant-baseline="central" textLength="366.7" lengthAdjust="spacingAndGlyphs" transform="translate(971.0 109.5) scale(-1 1) translate(-971.0 -109.5)" data-text-kind="gr" data-layer="B.SilkS">Demo</text>
+<text x="982.9" y="270.5" fill="#e8b2a7" font-size="139.7" text-anchor="start" dominant-baseline="central" textLength="385.7" lengthAdjust="spacingAndGlyphs" transform="translate(982.9 270.5) scale(-1 1) translate(-982.9 -270.5)" data-text-kind="gr" data-layer="B.SilkS">Board</text>
 </g>
 </svg>

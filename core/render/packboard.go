@@ -448,6 +448,7 @@ func packBoard(b *geom.BoardGeometry, want map[string]bool, opts []Option) []*ge
 				Justify:     justifyWord(justify), Color: boardTextColor(style, t.GetLayer()),
 				Group:  uint32(strata.art[t.GetLayer()]),
 				Mirror: t.GetMirror(),
+				Kind:   t.GetKind(),
 			})
 			labelRuns = extendRun(labelRuns, bl.seq, 1)
 		}

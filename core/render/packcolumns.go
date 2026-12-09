@@ -76,6 +76,16 @@ func packLabels(labels []*geom.PackedLabel) *geom.PackedLabels {
 			out.Fonts = append(out.Fonts, &geom.PackedLabelFont{Label: num.Uint32(i), FontFamily: l.GetFontFamily()})
 		}
 	}
+	// A kind column only when some label has a kind, so a schematic's labels carry none.
+	for _, l := range labels {
+		if l.GetKind() != "" {
+			out.Kinds = make([]uint32, len(labels))
+			for i, l := range labels {
+				out.Kinds[i] = t.of(l.GetKind())
+			}
+			break
+		}
+	}
 	out.Strings, out.Records = t.strings, rec
 	return out
 }
@@ -130,6 +140,11 @@ func PackedLabels(sheet *geom.PackedSheet) []*geom.PackedLabel {
 	for _, f := range c.GetFonts() {
 		if int(f.GetLabel()) < n {
 			out[f.GetLabel()].FontFamily = f.GetFontFamily()
+		}
+	}
+	for i, k := range c.GetKinds() {
+		if i < n {
+			out[i].Kind = str(k)
 		}
 	}
 	return out

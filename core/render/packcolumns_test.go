@@ -28,9 +28,9 @@ func columnFixture() *geom.PackedSheet {
 			{Primitive: 11, Net: "GND"},
 		}),
 		LabelColumns: packLabels([]*geom.PackedLabel{
-			{X: -120, Y: 340, Text: "U1", Height: 900, RotationDeg: 90, Justify: "left bottom", Color: "#112233", MaxWidth: 4000, Group: 11, Mirror: true, Width: 2500, FontFamily: "Monospace",
+			{X: -120, Y: 340, Text: "U1", Height: 900, RotationDeg: 90, Justify: "left bottom", Color: "#112233", MaxWidth: 4000, Group: 11, Mirror: true, Width: 2500, FontFamily: "Monospace", Kind: "reference",
 				Runs: []*geom.TextRun{{Text: "U", Kind: geom.TextRun_KIND_OVERBAR}, {Text: "1"}}},
-			{X: 50, Y: -60, Text: "~RESET", Height: 700, RotationDeg: 270, Justify: "center center", Color: "#445566", MaxWidth: 1, Group: 3, Mirror: true, Width: 1, FontFamily: "Courier New",
+			{X: 50, Y: -60, Text: "~RESET", Height: 700, RotationDeg: 270, Justify: "center center", Color: "#445566", MaxWidth: 1, Group: 3, Mirror: true, Width: 1, FontFamily: "Courier New", Kind: "user",
 				Runs: []*geom.TextRun{{Text: "RESET", Kind: geom.TextRun_KIND_SUBSCRIPT}}},
 			{X: 7, Y: 8, Text: "U1", Height: 1},
 		}),
@@ -62,9 +62,9 @@ func TestPackedKeysRoundTrip(t *testing.T) {
 
 func TestPackedLabelsRoundTrip(t *testing.T) {
 	in := []*geom.PackedLabel{
-		{X: -120, Y: 340, Text: "U1", Height: 900, RotationDeg: 90, Justify: "left bottom", Color: "#112233", MaxWidth: 4000, Group: 11, Mirror: true, Width: 2500, FontFamily: "Monospace",
+		{X: -120, Y: 340, Text: "U1", Height: 900, RotationDeg: 90, Justify: "left bottom", Color: "#112233", MaxWidth: 4000, Group: 11, Mirror: true, Width: 2500, FontFamily: "Monospace", Kind: "reference",
 			Runs: []*geom.TextRun{{Text: "U", Kind: geom.TextRun_KIND_OVERBAR}, {Text: "1"}}},
-		{X: 50, Y: -60, Text: "~RESET", Height: 700, RotationDeg: 270, Justify: "center center", Color: "#445566", MaxWidth: 1, Group: 3, Mirror: true, Width: 1, FontFamily: "Courier New",
+		{X: 50, Y: -60, Text: "~RESET", Height: 700, RotationDeg: 270, Justify: "center center", Color: "#445566", MaxWidth: 1, Group: 3, Mirror: true, Width: 1, FontFamily: "Courier New", Kind: "user",
 			Runs: []*geom.TextRun{{Text: "RESET", Kind: geom.TextRun_KIND_SUBSCRIPT}}},
 		{X: 7, Y: 8, Text: "U1", Height: 1},
 	}

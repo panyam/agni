@@ -140,4 +140,39 @@ public interface PackedLabelsOrBuilder extends
    */
   io.github.panyam.agni.v1.geom.PackedLabelFontOrBuilder getFontsOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
+   * records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
+   * It is empty when no label has a kind, as on a schematic.
+   * </pre>
+   *
+   * <code>repeated uint32 kinds = 5 [json_name = "kinds"];</code>
+   * @return A list containing the kinds.
+   */
+  java.util.List<java.lang.Integer> getKindsList();
+  /**
+   * <pre>
+   * kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
+   * records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
+   * It is empty when no label has a kind, as on a schematic.
+   * </pre>
+   *
+   * <code>repeated uint32 kinds = 5 [json_name = "kinds"];</code>
+   * @return The count of kinds.
+   */
+  int getKindsCount();
+  /**
+   * <pre>
+   * kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
+   * records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
+   * It is empty when no label has a kind, as on a schematic.
+   * </pre>
+   *
+   * <code>repeated uint32 kinds = 5 [json_name = "kinds"];</code>
+   * @param index The index of the element to return.
+   * @return The kinds at the given index.
+   */
+  int getKinds(int index);
 }

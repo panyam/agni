@@ -38,6 +38,7 @@ private static final long serialVersionUID = 0L;
     records_ = com.google.protobuf.ByteString.EMPTY;
     runs_ = java.util.Collections.emptyList();
     fonts_ = java.util.Collections.emptyList();
+    kinds_ = emptyIntList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -240,6 +241,54 @@ private static final long serialVersionUID = 0L;
     return fonts_.get(index);
   }
 
+  public static final int KINDS_FIELD_NUMBER = 5;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.Internal.IntList kinds_ =
+      emptyIntList();
+  /**
+   * <pre>
+   * kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
+   * records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
+   * It is empty when no label has a kind, as on a schematic.
+   * </pre>
+   *
+   * <code>repeated uint32 kinds = 5 [json_name = "kinds"];</code>
+   * @return A list containing the kinds.
+   */
+  @java.lang.Override
+  public java.util.List<java.lang.Integer>
+      getKindsList() {
+    return kinds_;
+  }
+  /**
+   * <pre>
+   * kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
+   * records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
+   * It is empty when no label has a kind, as on a schematic.
+   * </pre>
+   *
+   * <code>repeated uint32 kinds = 5 [json_name = "kinds"];</code>
+   * @return The count of kinds.
+   */
+  public int getKindsCount() {
+    return kinds_.size();
+  }
+  /**
+   * <pre>
+   * kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
+   * records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
+   * It is empty when no label has a kind, as on a schematic.
+   * </pre>
+   *
+   * <code>repeated uint32 kinds = 5 [json_name = "kinds"];</code>
+   * @param index The index of the element to return.
+   * @return The kinds at the given index.
+   */
+  public int getKinds(int index) {
+    return kinds_.getInt(index);
+  }
+  private int kindsMemoizedSerializedSize = -1;
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -254,6 +303,7 @@ private static final long serialVersionUID = 0L;
   @java.lang.Override
   public void writeTo(com.google.protobuf.CodedOutputStream output)
                       throws java.io.IOException {
+    getSerializedSize();
     for (int i = 0; i < strings_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 1, strings_.getRaw(i));
     }
@@ -265,6 +315,13 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < fonts_.size(); i++) {
       output.writeMessage(4, fonts_.get(i));
+    }
+    if (getKindsList().size() > 0) {
+      output.writeUInt32NoTag(42);
+      output.writeUInt32NoTag(kindsMemoizedSerializedSize);
+    }
+    for (int i = 0; i < kinds_.size(); i++) {
+      output.writeUInt32NoTag(kinds_.getInt(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -300,6 +357,20 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < kinds_.size(); i++) {
+        dataSize += com.google.protobuf.CodedOutputStream
+          .computeUInt32SizeNoTag(kinds_.getInt(i));
+      }
+      size += dataSize;
+      if (!getKindsList().isEmpty()) {
+        size += 1;
+        size += com.google.protobuf.CodedOutputStream
+            .computeInt32SizeNoTag(dataSize);
+      }
+      kindsMemoizedSerializedSize = dataSize;
+    }
     return size;
   }
   @java.lang.Override
@@ -332,6 +403,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getRunsList())) return false;
     if (!getFontsList()
         .equals(other.getFontsList())) return false;
+    if (!getKindsList()
+        .equals(other.getKindsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -356,6 +429,10 @@ private static final long serialVersionUID = 0L;
     if (getFontsCount() > 0) {
       hash = (37 * hash) + FONTS_FIELD_NUMBER;
       hash = (53 * hash) + getFontsList().hashCode();
+    }
+    if (getKindsCount() > 0) {
+      hash = (37 * hash) + KINDS_FIELD_NUMBER;
+      hash = (53 * hash) + getKindsList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -510,6 +587,7 @@ private static final long serialVersionUID = 0L;
         fontsBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000008);
+      kinds_ = emptyIntList();
       return this;
     }
 
@@ -571,6 +649,10 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00000002) != 0)) {
         result.records_ = records_;
+      }
+      if (((from_bitField0_ & 0x00000010) != 0)) {
+        kinds_.makeImmutable();
+        result.kinds_ = kinds_;
       }
     }
 
@@ -651,6 +733,17 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (!other.kinds_.isEmpty()) {
+        if (kinds_.isEmpty()) {
+          kinds_ = other.kinds_;
+          kinds_.makeImmutable();
+          bitField0_ |= 0x00000010;
+        } else {
+          ensureKindsIsMutable();
+          kinds_.addAll(other.kinds_);
+        }
+        onChanged();
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -711,6 +804,22 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 34
+            case 40: {
+              int v = input.readUInt32();
+              ensureKindsIsMutable();
+              kinds_.addInt(v);
+              break;
+            } // case 40
+            case 42: {
+              int length = input.readRawVarint32();
+              int limit = input.pushLimit(length);
+              ensureKindsIsMutable();
+              while (input.getBytesUntilLimit() > 0) {
+                kinds_.addInt(input.readUInt32());
+              }
+              input.popLimit(limit);
+              break;
+            } // case 42
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1520,6 +1629,132 @@ private static final long serialVersionUID = 0L;
         fonts_ = null;
       }
       return fontsBuilder_;
+    }
+
+    private com.google.protobuf.Internal.IntList kinds_ = emptyIntList();
+    private void ensureKindsIsMutable() {
+      if (!kinds_.isModifiable()) {
+        kinds_ = makeMutableCopy(kinds_);
+      }
+      bitField0_ |= 0x00000010;
+    }
+    /**
+     * <pre>
+     * kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
+     * records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
+     * It is empty when no label has a kind, as on a schematic.
+     * </pre>
+     *
+     * <code>repeated uint32 kinds = 5 [json_name = "kinds"];</code>
+     * @return A list containing the kinds.
+     */
+    public java.util.List<java.lang.Integer>
+        getKindsList() {
+      kinds_.makeImmutable();
+      return kinds_;
+    }
+    /**
+     * <pre>
+     * kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
+     * records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
+     * It is empty when no label has a kind, as on a schematic.
+     * </pre>
+     *
+     * <code>repeated uint32 kinds = 5 [json_name = "kinds"];</code>
+     * @return The count of kinds.
+     */
+    public int getKindsCount() {
+      return kinds_.size();
+    }
+    /**
+     * <pre>
+     * kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
+     * records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
+     * It is empty when no label has a kind, as on a schematic.
+     * </pre>
+     *
+     * <code>repeated uint32 kinds = 5 [json_name = "kinds"];</code>
+     * @param index The index of the element to return.
+     * @return The kinds at the given index.
+     */
+    public int getKinds(int index) {
+      return kinds_.getInt(index);
+    }
+    /**
+     * <pre>
+     * kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
+     * records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
+     * It is empty when no label has a kind, as on a schematic.
+     * </pre>
+     *
+     * <code>repeated uint32 kinds = 5 [json_name = "kinds"];</code>
+     * @param index The index to set the value at.
+     * @param value The kinds to set.
+     * @return This builder for chaining.
+     */
+    public Builder setKinds(
+        int index, int value) {
+
+      ensureKindsIsMutable();
+      kinds_.setInt(index, value);
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
+     * records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
+     * It is empty when no label has a kind, as on a schematic.
+     * </pre>
+     *
+     * <code>repeated uint32 kinds = 5 [json_name = "kinds"];</code>
+     * @param value The kinds to add.
+     * @return This builder for chaining.
+     */
+    public Builder addKinds(int value) {
+
+      ensureKindsIsMutable();
+      kinds_.addInt(value);
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
+     * records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
+     * It is empty when no label has a kind, as on a schematic.
+     * </pre>
+     *
+     * <code>repeated uint32 kinds = 5 [json_name = "kinds"];</code>
+     * @param values The kinds to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllKinds(
+        java.lang.Iterable<? extends java.lang.Integer> values) {
+      ensureKindsIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, kinds_);
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
+     * records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
+     * It is empty when no label has a kind, as on a schematic.
+     * </pre>
+     *
+     * <code>repeated uint32 kinds = 5 [json_name = "kinds"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearKinds() {
+      kinds_ = emptyIntList();
+      bitField0_ = (bitField0_ & ~0x00000010);
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.geom.PackedLabels)

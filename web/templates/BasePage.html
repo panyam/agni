@@ -916,6 +916,13 @@
     .board-layer-presets { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
     .board-layer-every { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; font-size: 12px; color: var(--fg-555); }
     .board-layer-rows { list-style: none; margin: 0; padding: 0; }
+    /* agni issue 2251: each kind of board text On, Off or Smart, under the rows */
+    .board-text-modes { padding: 4px 8px 6px; border-top: 1px solid var(--line-eee); font-size: 12px; }
+    .board-text-modes h4 { margin: 2px 0 4px; font-size: 12px; font-weight: 600; color: var(--fg-555); }
+    .board-text-mode { display: flex; align-items: center; gap: 6px; padding: 1px 0; }
+    .board-text-mode-name { flex: 1; }
+    .board-text-mode button { font-size: 11px; padding: 0 6px; }
+    .board-text-mode button[aria-pressed="true"] { font-weight: 600; background: var(--line-eee); }
     .board-layer-row { display: flex; align-items: center; gap: 6px; padding: 1px 0; cursor: pointer; user-select: none; }
     .board-layer-swatch { width: 10px; height: 10px; border-radius: 2px; flex: none; border: 1px solid rgba(0,0,0,.25); }
     .board-layer-colour { padding: 0; margin: 0; cursor: pointer; background: none; -webkit-appearance: none; appearance: none; }

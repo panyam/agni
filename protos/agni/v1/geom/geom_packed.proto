@@ -178,6 +178,10 @@ message PackedLabel {
   // font_family is the label's own font family (geom.Field.font, agni issue 154). Empty draws in
   // the sheet's PackedSheet.font_family.
   string font_family = 13;
+  // kind is a board text's role, as BoardText.kind gives it: "reference", "value", "user" or "gr".
+  // A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a schematic
+  // label, and for a board text its reader gave no kind.
+  string kind = 14;
 }
 
 // PackedImage is one raster image positioned in sheet-relative world coordinates (rebased by
@@ -297,6 +301,10 @@ message PackedLabels {
   // fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
   // by label index, so the records keep their layout.
   repeated PackedLabelFont fonts = 4;
+  // kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
+  // records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
+  // It is empty when no label has a kind, as on a schematic.
+  repeated uint32 kinds = 5;
 }
 
 // PackedLabelFont is one label's own font family, for PackedLabels.fonts.

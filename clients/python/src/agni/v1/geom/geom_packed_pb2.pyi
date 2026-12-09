@@ -106,7 +106,7 @@ class TextRun(_message.Message):
     def __init__(self, text: _Optional[str] = ..., kind: _Optional[_Union[TextRun.Kind, str]] = ...) -> None: ...
 
 class PackedLabel(_message.Message):
-    __slots__ = ("x", "y", "text", "height", "rotation_deg", "justify", "color", "max_width", "runs", "group", "mirror", "width", "font_family")
+    __slots__ = ("x", "y", "text", "height", "rotation_deg", "justify", "color", "max_width", "runs", "group", "mirror", "width", "font_family", "kind")
     X_FIELD_NUMBER: _ClassVar[int]
     Y_FIELD_NUMBER: _ClassVar[int]
     TEXT_FIELD_NUMBER: _ClassVar[int]
@@ -120,6 +120,7 @@ class PackedLabel(_message.Message):
     MIRROR_FIELD_NUMBER: _ClassVar[int]
     WIDTH_FIELD_NUMBER: _ClassVar[int]
     FONT_FAMILY_FIELD_NUMBER: _ClassVar[int]
+    KIND_FIELD_NUMBER: _ClassVar[int]
     x: int
     y: int
     text: str
@@ -133,7 +134,8 @@ class PackedLabel(_message.Message):
     mirror: bool
     width: int
     font_family: str
-    def __init__(self, x: _Optional[int] = ..., y: _Optional[int] = ..., text: _Optional[str] = ..., height: _Optional[int] = ..., rotation_deg: _Optional[int] = ..., justify: _Optional[str] = ..., color: _Optional[str] = ..., max_width: _Optional[int] = ..., runs: _Optional[_Iterable[_Union[TextRun, _Mapping]]] = ..., group: _Optional[int] = ..., mirror: _Optional[bool] = ..., width: _Optional[int] = ..., font_family: _Optional[str] = ...) -> None: ...
+    kind: str
+    def __init__(self, x: _Optional[int] = ..., y: _Optional[int] = ..., text: _Optional[str] = ..., height: _Optional[int] = ..., rotation_deg: _Optional[int] = ..., justify: _Optional[str] = ..., color: _Optional[str] = ..., max_width: _Optional[int] = ..., runs: _Optional[_Iterable[_Union[TextRun, _Mapping]]] = ..., group: _Optional[int] = ..., mirror: _Optional[bool] = ..., width: _Optional[int] = ..., font_family: _Optional[str] = ..., kind: _Optional[str] = ...) -> None: ...
 
 class PackedImage(_message.Message):
     __slots__ = ("x", "y", "w", "h", "mime", "data", "rotation_deg", "mirror")
@@ -210,16 +212,18 @@ class PackedKeys(_message.Message):
     def __init__(self, strings: _Optional[_Iterable[str]] = ..., records: _Optional[bytes] = ...) -> None: ...
 
 class PackedLabels(_message.Message):
-    __slots__ = ("strings", "records", "runs", "fonts")
+    __slots__ = ("strings", "records", "runs", "fonts", "kinds")
     STRINGS_FIELD_NUMBER: _ClassVar[int]
     RECORDS_FIELD_NUMBER: _ClassVar[int]
     RUNS_FIELD_NUMBER: _ClassVar[int]
     FONTS_FIELD_NUMBER: _ClassVar[int]
+    KINDS_FIELD_NUMBER: _ClassVar[int]
     strings: _containers.RepeatedScalarFieldContainer[str]
     records: bytes
     runs: _containers.RepeatedCompositeFieldContainer[PackedLabelRuns]
     fonts: _containers.RepeatedCompositeFieldContainer[PackedLabelFont]
-    def __init__(self, strings: _Optional[_Iterable[str]] = ..., records: _Optional[bytes] = ..., runs: _Optional[_Iterable[_Union[PackedLabelRuns, _Mapping]]] = ..., fonts: _Optional[_Iterable[_Union[PackedLabelFont, _Mapping]]] = ...) -> None: ...
+    kinds: _containers.RepeatedScalarFieldContainer[int]
+    def __init__(self, strings: _Optional[_Iterable[str]] = ..., records: _Optional[bytes] = ..., runs: _Optional[_Iterable[_Union[PackedLabelRuns, _Mapping]]] = ..., fonts: _Optional[_Iterable[_Union[PackedLabelFont, _Mapping]]] = ..., kinds: _Optional[_Iterable[int]] = ...) -> None: ...
 
 class PackedLabelFont(_message.Message):
     __slots__ = ("label", "font_family")
