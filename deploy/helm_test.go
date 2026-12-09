@@ -284,8 +284,9 @@ func TestTheChartsProbesAskThePortAgniListensOn(t *testing.T) {
 
 func TestTheChartKeepsItsWritesOnTheClaimWithOneWriter(t *testing.T) {
 	cases := map[string][]string{
-		"on the claim": nil,
-		"in a bucket":  {"uploads=s3://bucket/agni"},
+		"on the claim":        nil,
+		"in a bucket":         {"uploads=s3://bucket/agni"},
+		"in a blob container": {"uploads=azblob://contoso/agni/uploads"},
 	}
 	for name, sets := range cases {
 		t.Run(name, func(t *testing.T) {

@@ -81,7 +81,7 @@ key in serve, since the pod's ports, mounts and Secret are built around it. */}}
 {{- if $allow }}{{ $_ := set $github "allow" $allow }}{{ end -}}
 {{- with .Values.github.api }}{{ $_ := set $github "api" . }}{{ end -}}
 {{- $cfg := dict "addr" ":8080" "store" (include "agni.store" .) "uploads" (include "agni.uploads" .) "auth" "tokens" "trusted_proxy" (splitList "," (include "agni.proxies" .)) "connections_key" "file:/run/secrets/agni/connections-key" "public_url" $publicURL "github" $github -}}
-{{- if regexMatch "^(s3|gs)://" (include "agni.uploads" .) }}{{ $_ := set $cfg "uploads_cache" "/var/lib/agni/uploads-cache" }}{{ end -}}
+{{- if regexMatch "^(s3|gs|azblob)://" (include "agni.uploads" .) }}{{ $_ := set $cfg "uploads_cache" "/var/lib/agni/uploads-cache" }}{{ end -}}
 {{- $oidc := .Values.oidc | default dict -}}
 {{- if $oidc.issuer -}}
 {{- if not $oidc.clientID }}{{ fail "set oidc.clientID, the client registered with oidc.issuer" }}{{ end -}}
