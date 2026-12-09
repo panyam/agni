@@ -1,0 +1,129 @@
+package main
+
+import (
+	"bytes"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// runServeCheck runs agni serve --config <yml> --check and returns what it printed and its error.
+func runServeCheck(t *testing.T, yml string) (string, error) {
+	t.Helper()
+	t.Setenv("AGNI_CONFIG_DIR", t.TempDir())
+	path := filepath.Join(t.TempDir(), "serve.yaml")
+	if err := os.WriteFile(path, []byte(yml), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	cmd := rootCmd()
+	cmd.SetOut(&out)
+	cmd.SetErr(&out)
+	cmd.SetArgs([]string{"serve", "--config", path, "--check"})
+	err := cmd.Execute()
+	return out.String(), err
+}
+
+// fakeIssuer serves a discovery document naming its own URL as the issuer.
+func fakeIssuer(t *testing.T) *httptest.Server {
+	t.Helper()
+	var srv *httptest.Server
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/t1/v2.0/.well-known/openid-configuration" {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = w.Write([]byte(`{"issuer":"` + srv.URL + `/t1/v2.0"}`))
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+// --check reads the issuer's discovery document, says so, and names an issuer it can't read
+// (agni issue 2269). A store in a folder has nothing to reach and is skipped.
+func TestServeCheckNamesAnIssuerItCannotRead(t *testing.T) {
+	issuer := fakeIssuer(t).URL + "/t1/v2.0"
+	store := "file:///" + strings.TrimPrefix(filepath.ToSlash(t.TempDir()), "/")
+	signin := "\n  signin: {client_id: app, allow: [group:g], issuer: %s}\n"
+
+	out, err := runServeCheck(t, "store: "+store+"\nazure:"+strings.ReplaceAll(signin, "%s", issuer))
+	if err != nil {
+		t.Fatalf("--check with a live issuer: %v\n%s", err, out)
+	}
+	for _, want := range []string{"ok    issuer", "skip  store", "all 2 checks passed"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("--check printed\n%s\nwant a line with %q", out, want)
+		}
+	}
+
+	wrong := strings.Replace(issuer, "/t1/", "/t2/", 1)
+	out, err = runServeCheck(t, "store: "+store+"\nazure:"+strings.ReplaceAll(signin, "%s", wrong))
+	if err == nil || !strings.Contains(err.Error(), "1 of 2 checks failed") {
+		t.Errorf("--check with an issuer that answers 404: err = %v; want 1 of 2 failed", err)
+	}
+	if !strings.Contains(out, "FAIL  issuer         "+wrong+": discovery answered 404") {
+		t.Errorf("--check printed\n%s\nwant the issuer's FAIL line", out)
+	}
+}
+
+// --check writes a probe to each bucket the server writes, lists each design container, and names
+// the one it can't reach (agni issue 2269). Azurite has no roles, so a container that isn't there
+// stands in for one the identity has no role on.
+func TestServeCheckNamesAContainerItCannotReach(t *testing.T) {
+	endpoint, c := azurite(t)
+	t.Setenv("AZURE_STORAGE_KEY", azuriteKey)
+	agni := newBlobContainer(t, c, false)
+	designs := newBlobContainer(t, c, false)
+	cfg := func(answers string) string {
+		return "azure:\n  storage:\n    account: " + azuriteAccount + "\n    endpoint: \"" + endpoint + "\"\n" +
+			"    uploads: " + agni + "/uploads\n    answers: " + answers + "\n" +
+			"    designs: [{name: boards, container: " + designs + "}]\n"
+	}
+
+	out, err := runServeCheck(t, cfg(agni+"/answers"))
+	if err != nil {
+		t.Fatalf("--check over Azurite: %v\n%s", err, out)
+	}
+	for _, want := range []string{"ok    uploads", "ok    answers", "ok    mount boards", "all 3 checks passed"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("--check printed\n%s\nwant a line with %q", out, want)
+		}
+	}
+
+	out, err = runServeCheck(t, cfg("cmissing/answers"))
+	if err == nil || !strings.Contains(err.Error(), "1 of 3 checks failed") {
+		t.Errorf("--check with no answers container: err = %v; want 1 of 3 failed\n%s", err, out)
+	}
+	if !strings.Contains(out, "FAIL  answers        azblob://"+azuriteAccount+"/cmissing/answers: ") {
+		t.Errorf("--check printed\n%s\nwant the answers container's FAIL line", out)
+	}
+
+	t.Setenv("AZURE_STORAGE_KEY", strings.Repeat("A", 86)+"==")
+	out, _ = runServeCheck(t, cfg(agni+"/answers"))
+	if n := strings.Count(out, "FAIL"); n != 3 {
+		t.Errorf("--check with the wrong account key printed\n%s\nwant 3 FAIL lines, got %d", out, n)
+	}
+}
+
+// --check pings a postgres:// store and names one whose role doesn't exist.
+func TestServeCheckNamesAPostgresRoleThatIsMissing(t *testing.T) {
+	pg := os.Getenv("AGNI_TEST_POSTGRES")
+	if pg == "" {
+		t.Skip("AGNI_TEST_POSTGRES is unset; run make test-stores")
+	}
+	out, err := runServeCheck(t, "store: "+pg+"\n")
+	if err != nil || !strings.Contains(out, "ok    store") {
+		t.Fatalf("--check over %s: %v\n%s", redactURL(pg), err, out)
+	}
+	missing := strings.Replace(pg, "://", "://nosuchrole@", 1)
+	if i := strings.Index(pg, "@"); i >= 0 {
+		missing = "postgres://nosuchrole" + pg[i:]
+	}
+	out, err = runServeCheck(t, "store: "+missing+"\n")
+	if err == nil || !strings.Contains(out, "FAIL  store") || !strings.Contains(out, "nosuchrole") {
+		t.Errorf("--check with a missing role: err = %v; want a store FAIL line naming it\n%s", err, out)
+	}
+}

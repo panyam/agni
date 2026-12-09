@@ -129,6 +129,7 @@ func serveCmd() *cobra.Command {
 	var pollEvery time.Duration
 	var ingestMounts []string
 	var bootstrapPath, configPath string
+	var checkOnly bool
 	c := &cobra.Command{
 		Use:   "serve",
 		Short: "Serve the web viewer (static assets + Connect API) over HTTP for local development",
@@ -145,6 +146,30 @@ func serveCmd() *cobra.Command {
 			}
 			if err := useAzureClientID(azureClientID); err != nil {
 				return err
+			}
+			if bootstrapPath != "" {
+				// A plan here with --bootstrap set holds only the azure: section's mounts, since a
+				// typed --bootstrap wins over one written inline.
+				file, err := readBootstrap(bootstrapPath)
+				if err != nil {
+					return err
+				}
+				if plan != nil {
+					if file, err = withMounts(file, plan.Mounts); err != nil {
+						return fmt.Errorf("--bootstrap %s: %w", bootstrapPath, err)
+					}
+				}
+				plan = file
+			}
+			if checkOnly {
+				var mounts []service.BootstrapMount
+				if plan != nil {
+					mounts = plan.Mounts
+				}
+				return serveCheck{
+					store: storeURL, uploads: uploadsURL, answers: answersURL, mounts: mounts, issuer: oidcIssuer,
+					opts: []storeurl.Option{storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint)},
+				}.run(cmd.Context(), cmd.OutOrStdout())
 			}
 			if err := checkEmbedOrigins(embedOrigins); err != nil {
 				return err
@@ -193,20 +218,6 @@ func serveCmd() *cobra.Command {
 				if store == nil || uploadsDir == "" {
 					return fmt.Errorf("--bootstrap makes designs, packs and mounts in the store, so it needs --store and --uploads")
 				}
-			}
-			if bootstrapPath != "" {
-				// A plan here with --bootstrap set holds only the azure: section's mounts, since a
-				// typed --bootstrap wins over one written inline.
-				file, err := readBootstrap(bootstrapPath)
-				if err != nil {
-					return err
-				}
-				if plan != nil {
-					if file, err = withMounts(file, plan.Mounts); err != nil {
-						return fmt.Errorf("--bootstrap %s: %w", bootstrapPath, err)
-					}
-				}
-				plan = file
 			}
 			if pollEvery < 0 {
 				return fmt.Errorf("--poll %s: want a positive duration, such as 5m", pollEvery)
@@ -440,6 +451,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().Int64Var(&mountMaxBytes, "mount-max-bytes", mounts.DefaultLimits.MaxBytes, "the most one read from a github://, s3://, gs:// or msgraph:// mount may download, in bytes, LFS objects counted at their own size (agni issue 1877). A GitHub mount fetches each folder as it is read, so this caps one board's folder, not the repo. A bucket or SharePoint mount downloads all of it when made, so this caps the whole mount. It also caps a file written through a mount. 0 takes the default")
 	c.Flags().IntVar(&mountMaxFiles, "mount-max-files", mounts.DefaultLimits.MaxFiles, "the most files one read from a github://, s3://, gs:// or msgraph:// mount may download, counted as --mount-max-bytes counts bytes (agni issue 1877). 0 takes the default")
 	c.Flags().StringVar(&bootstrapPath, "bootstrap", "", "a YAML file naming the connections, mounts, packs, designs and projects this server should hold (agni issue 1808). The server applies it at start and again until every entry applies, and /readyz answers 503 until then. An entry that already matches is left alone. A stored design, pack or project the file doesn't name is logged, and prune: true in the file deletes it. Needs --store and --uploads")
+	c.Flags().BoolVar(&checkOnly, "check", false, "reach what the server would at start and exit without listening (agni issue 2269): ping a postgres:// --store, write and read a probe blob in a bucket --uploads and --answers-store, list each bootstrap mount's Blob Storage container, read --oidc-issuer's discovery document, and fetch the Azure identity's token when one signs. It prints a line for each, ok, FAIL with the error, or skip, and exits 1 if any failed. It reads no design")
 	c.Flags().StringVar(&configPath, "config", "", "a YAML file that sets these flags (agni issue 1853). Each key is a flag's name, with underscores for dashes, and sections nest: github: {client_id: x} sets --github-client-id. A list sets a list flag. bootstrap: holds the --bootstrap resources inline, or names their file. A flag typed here wins over the file, and an unknown key stops the server before it listens. A value is passed as written, so a path resolves as the flag's would and a secret stays an env: or file: reference")
 	c.Flags().DurationVar(&pollEvery, "poll", 0, "ask every source a linked design follows whether it moved, this often, such as 5m (agni issue 1726). It resolves each branch or folder once per pass, one request to GitHub for a repo, and syncs or marks the designs behind it. Servers sharing a store take turns through a lease in it (agni issue 1827). 0 polls nothing. Needs --store and --uploads")
 	c.Flags().StringArrayVar(&ingestMounts, "ingest-mount", nil, "a mount whose folders become stored designs as they arrive, such as the blob container a customer drops boards into (agni issue 2268); repeatable. The server reads the source as it is now, proposes the designs its files make, as agni propose does, and adds each with its artifacts following their files, as a linked design's do, so it is prepared into parts before anyone opens it. A later look adds a file that landed late, such as a board after its schematic, and a changed file syncs as any linked design's does. It looks at start, on each --poll pass, and on each Event Grid or Graph change in the mount's source. A design id the mount did not make is left alone, and a folder that leaves the mount keeps its design. Needs --store and --uploads")
