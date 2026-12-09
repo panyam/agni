@@ -1,0 +1,109 @@
+// Reads a board from its parts (agni issues 2196 and 2237). GetBoardParts answers a catalog that names
+// each layer's geometry, keys and features, the stack and its keys, the outline and the footprints,
+// each by the hash of its bytes. The page fetches a part from /parts/{hash} with the token the catalog
+// came with, through tsappkit's fetchBlob, and decodes it as the message its ref names. The parts hold
+// what GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, so these functions answer the same
+// shapes and the viewer draws the same board either way.
+//
+// A part is immutable under its hash, so the browser's cache answers a part any open fetched before,
+// and two boards that share a layer share its part.
+
+import { Code, ConnectError } from "@connectrpc/connect";
+import { create, fromBinary, type DescMessage, type MessageShape } from "@bufbuild/protobuf";
+import { BlobFetchError, fetchBlob } from "@panyam/tsappkit";
+import { BoardStackKeysSchema, BoardStackViewSchema, PackedSheetSchema, type BoardStackView, type PackedSheet } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
+import {
+  BoardFeatureSetSchema,
+  BoardFootprintsSchema,
+  BoardOutlineSchema,
+  GetBoardFeaturesResponseSchema,
+  LayerKeysSchema,
+  type BoardLayerParts,
+  type BoardPartCatalog,
+  type GetBoardFeaturesResponse,
+  type PartRef,
+} from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
+import { joinStack } from "./boardstack.js";
+
+// PARTS_PARAM is the query parameter that has the viewer read a board from its parts.
+export const PARTS_PARAM = "parts";
+
+// pageReadsParts reports whether the page at search asks to read its board from parts.
+export function pageReadsParts(search: string): boolean {
+  return new URLSearchParams(search).get(PARTS_PARAM) === "1";
+}
+
+// PartsSource is a board's catalog, the tokens to fetch its parts with, and the fetch to use.
+export interface PartsSource {
+  cat: BoardPartCatalog;
+  tokens: Record<string, string>;
+  fetch: typeof globalThis.fetch;
+  // base is where the server serves parts, "/parts".
+  base: string;
+}
+
+// fetchPart fetches one part and decodes it as schema. A part the server refuses or no longer holds
+// throws NotFound, as an rpc does for a key the host no longer holds, so the viewer asks for the
+// catalog again: a token expires, and a restarted server holds other tokens' key.
+export async function fetchPart<D extends DescMessage>(src: PartsSource, ref: PartRef, schema: D): Promise<MessageShape<D>> {
+  let buf: ArrayBuffer;
+  try {
+    buf = await fetchBlob(ref, { base: src.base, token: src.tokens[ref.hash], fetch: src.fetch });
+  } catch (e) {
+    if (e instanceof BlobFetchError && e.kind === "status") throw new ConnectError(`board part ${ref.hash}: ${e.message}`, Code.NotFound);
+    throw e;
+  }
+  return fromBinary(schema, new Uint8Array(buf));
+}
+
+// partsFor is the catalog's entries for the named layers, in the order named, each once, as the
+// server picks them. A layer the catalog lacks is left out.
+export function partsFor(cat: BoardPartCatalog, layers: string[]): BoardLayerParts[] {
+  const by = new Map(cat.layers.map((lp) => [lp.layer, lp]));
+  const seen = new Set<string>();
+  const out: BoardLayerParts[] = [];
+  for (const l of layers) {
+    const lp = by.get(l);
+    if (lp && !seen.has(l)) out.push(lp);
+    seen.add(l);
+  }
+  return out;
+}
+
+// partsHalves answers what GetBoardLayers and GetBoardKeys answer together for layers: each chunk
+// with its keys put back, and, with stack, the stack joined with what the schematic adds.
+export async function partsHalves(src: PartsSource, layers: string[], stack: boolean): Promise<{ sheets: PackedSheet[]; stack: BoardStackView | undefined }> {
+  const picked = partsFor(src.cat, layers).filter((lp) => lp.geometry);
+  const sheets = await Promise.all(
+    picked.map(async (lp) => {
+      const [sheet, keys] = await Promise.all([fetchPart(src, lp.geometry!, PackedSheetSchema), lp.keys ? fetchPart(src, lp.keys, LayerKeysSchema) : undefined]);
+      return { ...sheet, keyColumns: keys?.keys };
+    }),
+  );
+  let view: BoardStackView | undefined;
+  if (stack && src.cat.stack) {
+    const [v, keys] = await Promise.all([fetchPart(src, src.cat.stack, BoardStackViewSchema), src.cat.stackKeys ? fetchPart(src, src.cat.stackKeys, BoardStackKeysSchema) : undefined]);
+    view = joinStack(v, keys && (keys.bodies.length > 0 || keys.drills.length > 0) ? keys : undefined);
+  }
+  return { sheets, stack: view };
+}
+
+// partsFeatures answers what GetBoardFeatures answers for layers, and with parts, each placed part's
+// footprint.
+export async function partsFeatures(src: PartsSource, layers: string[], parts: boolean): Promise<GetBoardFeaturesResponse> {
+  const [outline, sets, footprints] = await Promise.all([
+    src.cat.outline ? fetchPart(src, src.cat.outline, BoardOutlineSchema) : undefined,
+    Promise.all(
+      partsFor(src.cat, layers)
+        .filter((lp) => lp.features)
+        .map((lp) => fetchPart(src, lp.features!, BoardFeatureSetSchema)),
+    ),
+    parts && src.cat.footprints ? fetchPart(src, src.cat.footprints, BoardFootprintsSchema) : undefined,
+  ]);
+  return create(GetBoardFeaturesResponseSchema, {
+    outline: outline?.paths ?? [],
+    unitsPerMm: src.cat.unitsPerMm,
+    features: sets.flatMap((s) => s.features),
+    parts: footprints?.parts ?? [],
+  });
+}

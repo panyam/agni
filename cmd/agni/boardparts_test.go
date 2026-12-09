@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"connectrpc.com/connect"
 	"github.com/andybalholm/brotli"
@@ -98,7 +99,13 @@ func TestAServedBoardsPartsFetchByKey(t *testing.T) {
 			t.Errorf("%s: a fetch naming its ETag = %s, want 304", lp.GetLayer(), again.Status)
 		}
 		if len(ref.GetEncodings()) > 0 {
+			// The server writes the br copies after the catalog answers, so a fetch at first may get
+			// the plain bytes.
 			br := get(ref.GetHash(), tokens[ref.GetHash()], http.Header{"Accept-Encoding": {"br"}})
+			for deadline := time.Now().Add(10 * time.Second); br.Header.Get("Content-Encoding") != "br" && time.Now().Before(deadline); {
+				time.Sleep(20 * time.Millisecond)
+				br = get(ref.GetHash(), tokens[ref.GetHash()], http.Header{"Accept-Encoding": {"br"}})
+			}
 			plain, err := io.ReadAll(brotli.NewReader(br.Body))
 			if br.Header.Get("Content-Encoding") != "br" || err != nil || !bytes.Equal(plain, b) {
 				t.Errorf("%s: a fetch that accepts br got Content-Encoding %q decoding to %d bytes (%v); want the br copy of its %d bytes", lp.GetLayer(), br.Header.Get("Content-Encoding"), len(plain), err, len(b))

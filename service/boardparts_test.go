@@ -4,7 +4,10 @@ import (
 	"bytes"
 	"context"
 	"io"
+	"maps"
 	"slices"
+	"strconv"
+	"strings"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -50,6 +53,7 @@ func jetsonPartsService(t *testing.T) (*DesignViewService, string) {
 func openPart(t *testing.T, svc *DesignViewService, ref *webapi.PartRef) proto.Message {
 	t.Helper()
 	ctx := context.Background()
+	svc.waitCopies()
 	n, err := svc.Parts().Stat(ctx, blobs.Hash(ref.GetHash()))
 	if err != nil {
 		t.Fatalf("stat %s part %s: %v", ref.GetType(), ref.GetHash(), err)
@@ -259,6 +263,22 @@ func TestGetBoardPartsHandsOutATokenForEachPart(t *testing.T) {
 	refs := catalogRefs(resp.GetCatalog())
 	if len(refs) < 10 || len(resp.GetTokens()) != len(refs) {
 		t.Fatalf("GetBoardParts handed out %d tokens for %d parts, want one each, and at least ten parts", len(resp.GetTokens()), len(refs))
+	}
+	again, err := svc.GetBoardParts(ctx, &webapi.GetBoardPartsRequest{Snapshot: snap})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !maps.Equal(again.GetTokens(), resp.GetTokens()) {
+		t.Error("a second GetBoardParts in the same window minted other tokens, so a part's URL changes and the browser's cache misses")
+	}
+	// A token is subject.expiry.mac, and the expiry falls on a half-hour, so every call in one
+	// half-hour mints the same token.
+	for _, tok := range resp.GetTokens() {
+		parts := strings.Split(tok, ".")
+		exp, err := strconv.ParseInt(parts[len(parts)-2], 10, 64)
+		if err != nil || exp%1800 != 0 {
+			t.Fatalf("a token expires at %d (%v); want a multiple of half the hour TTL", exp, err)
+		}
 	}
 	now := time.Now()
 	for i, ref := range refs {

@@ -1,6 +1,7 @@
 import type { Reach } from "./tracepick.js";
 import type { LayerHost } from "./layerpopover.js";
-import { snapshots } from "./api.js";
+import { partsFetch, snapshots } from "./api.js";
+import { pageReadsParts, partsFeatures, partsHalves, type PartsSource } from "./boardparts.js";
 import type { SnapshotSource } from "./snapshots.js";
 import type { Busy } from "./busy.js";
 import { Code, ConnectError, type Client } from "@connectrpc/connect";
@@ -150,6 +151,9 @@ interface BoardChunks {
   // fetched names the chunks whose answer has come, those the answer held no sheet for included. A
   // chunk asked for and still on the way is in asked alone.
   fetched: Set<string>;
+  // parts, when set, reads the board from its parts rather than through GetBoardLayers, GetBoardKeys
+  // and GetBoardFeatures (?parts=1, agni issue 2237).
+  parts?: PartsSource;
   origin: Origin | null;
 }
 
@@ -920,7 +924,7 @@ export class ViewerPresenter {
       const fresh = await this.boardCatalog(chunks.snapshot);
       const again = [...new Set([...chunks.asked, ...names])];
       const sameGeometry = fresh.geometryKey === chunks.geometryKey;
-      Object.assign(chunks, { geometryKey: fresh.geometryKey, keysKey: fresh.keysKey, rows: fresh.rows, stats: fresh.stats, asked: new Set(again), fetched: new Set() });
+      Object.assign(chunks, { geometryKey: fresh.geometryKey, keysKey: fresh.keysKey, rows: fresh.rows, stats: fresh.stats, parts: fresh.parts, asked: new Set(again), fetched: new Set() });
       if (!sameGeometry) Object.assign(chunks, { sheets: new Map(), origin: null });
       this.adoptBoardRows(fresh.rows);
       got = await this.askBoardHalves(chunks, again, true, progress);
@@ -948,7 +952,7 @@ export class ViewerPresenter {
     phases?.enter("downloading board");
     progress?.label(downloadLabel(0, total));
     const stop = progress
-      ? pageMeter.watch((url) => url.includes("/GetBoardLayers"), {
+      ? pageMeter.watch((url) => url.includes(chunks.parts ? "/parts/" : "/GetBoardLayers"), {
           onBytes: (n) => {
             got += n;
             progress.label(downloadLabel(got, total));
@@ -956,6 +960,16 @@ export class ViewerPresenter {
           onDone: () => (lastByte = phases?.now()),
         })
       : () => {};
+    if (chunks.parts) {
+      try {
+        const got = await partsHalves(chunks.parts, layers, stack);
+        if (phases) phases.enter("decoding", lastByte);
+        return got;
+      } finally {
+        stop();
+        if (phases) phases.bytes += got;
+      }
+    }
     let geometry, keys;
     try {
       [geometry, keys] = await Promise.all([
@@ -1015,13 +1029,15 @@ export class ViewerPresenter {
   // key, the catalog hands it out again, as for the layers.
   private async askFeatures(snapshot: string, chunks: BoardChunks, layers: string[], parts: boolean): Promise<GetBoardFeaturesResponse> {
     try {
+      if (chunks.parts) return await partsFeatures(chunks.parts, layers, parts);
       // Measure's request names no parts, so it reads as it did before parts existed.
       return await this.client.getBoardFeatures({ geometryKey: chunks.geometryKey, layers, ...(parts ? { parts } : {}) });
     } catch (e) {
       const code = ConnectError.from(e).code;
       if (code !== Code.NotFound && code !== Code.FailedPrecondition) throw e;
       const fresh = await this.boardCatalog(snapshot);
-      Object.assign(chunks, { geometryKey: fresh.geometryKey, keysKey: fresh.keysKey });
+      Object.assign(chunks, { geometryKey: fresh.geometryKey, keysKey: fresh.keysKey, parts: fresh.parts });
+      if (fresh.parts) return partsFeatures(fresh.parts, layers, parts);
       return this.client.getBoardFeatures({ geometryKey: fresh.geometryKey, layers, ...(parts ? { parts } : {}) });
     }
   }
@@ -1046,8 +1062,19 @@ export class ViewerPresenter {
     return !this.hiddenLayers.has(name);
   }
 
-  // boardCatalog asks for a board's rows and the keys of its two halves, and starts its chunks.
+  // boardCatalog asks for a board's rows and the keys of its two halves, and starts its chunks. A page
+  // with ?parts=1 asks GetBoardParts instead, and reads the chunks from the parts it lists, when its
+  // engine reaches /parts/ (agni issue 2237).
   private async boardCatalog(snapshot: string): Promise<BoardChunks> {
+    const fetch = pageReadsParts(globalThis.location?.search ?? "") ? partsFetch() : null;
+    if (fetch) {
+      const resp = await this.client.getBoardParts({ snapshot });
+      const cat = resp.catalog!;
+      const stats: Record<string, PayloadStats> = {};
+      for (const lp of cat.layers) if (lp.stats) stats[lp.layer] = lp.stats;
+      const parts = { cat, tokens: resp.tokens, fetch, base: "/parts" };
+      return { snapshot, geometryKey: cat.geometryKey, keysKey: cat.keysKey, rows: cat.boardLayers, stack: undefined, stats, sheets: new Map(), asked: new Set(), fetched: new Set(), origin: null, parts };
+    }
     const cat = await this.client.getBoardCatalog({ snapshot });
     return { snapshot, geometryKey: cat.geometryKey, keysKey: cat.keysKey, rows: cat.boardLayers, stack: undefined, stats: cat.layerStats, sheets: new Map(), asked: new Set(), fetched: new Set(), origin: null };
   }

@@ -110,6 +110,16 @@ export function newTransport(baseUrl = "/", recover = true) {
   return createConnectTransport({ baseUrl, fetch: countingFetch((input, init) => globalThis.fetch(input, init)), interceptors, useBinaryFormat: true, useHttpGet: true });
 }
 
+// partsFetch is the fetch the page reads a board's parts with, from /parts/{hash} (agni issue 2237),
+// counted as the Connect clients' answers are. It is null when the page's engine reaches no /parts/:
+// the browser engine's worker answers Connect requests alone, and serves no parts until agni issue
+// 2238.
+export function partsFetch(): typeof globalThis.fetch | null {
+  if (engineFetch && !engineGets) return null;
+  const inner = engineFetch ?? ((input: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(input, init));
+  return countingFetch(inner);
+}
+
 let registry: SnapshotRegistry | undefined;
 
 // snapshots is the page's one SnapshotRegistry, made on first use over the engine the page chose,

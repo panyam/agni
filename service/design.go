@@ -210,6 +210,8 @@ type DesignViewService struct {
 	// WithPartTokens). Empty hands out none.
 	partTokenKey []byte
 	partTokenTTL time.Duration
+	// partCopies counts the brotli copies of parts being written in the background (see putParts).
+	partCopies sync.WaitGroup
 	// fromParts answers the board rpcs from parts (see ServeFromParts).
 	fromParts bool
 }

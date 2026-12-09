@@ -37,7 +37,7 @@ func (s *DesignViewService) Parts() PartStore {
 }
 
 // WithPartTokens makes GetBoardParts hand out a token for each part, signed with key and good for
-// ttl, as blobs.MintToken mints them. The host serves /parts/{hash} with blobs.AllowToken(key), so
+// between half of ttl and all of it, as blobs.MintToken mints them. The host serves /parts/{hash} with blobs.AllowToken(key), so
 // only a caller GetBoardParts answered can fetch a part. key needs at least 16 bytes. With no key,
 // GetBoardParts hands out none.
 func (s *DesignViewService) WithPartTokens(key []byte, ttl time.Duration) *DesignViewService {
@@ -225,9 +225,13 @@ func (s *DesignViewService) boardPartCatalog(ctx context.Context, snap Snap) (*w
 	return cat, nil
 }
 
-// putParts writes each part to the store, and its brotli copy when its ref lists one.
+// putParts writes each part to the store, and then, in the background, the brotli copy of each part
+// whose ref lists one. Brotli takes most of the time a large board's parts take to write, about a
+// second on the full pour board, and a client fetches the plain bytes until a copy is there, so the
+// copies wait for no request. waitCopies waits for them.
 func (s *DesignViewService) putParts(ctx context.Context, parts []boardPart) error {
 	store := s.Parts()
+	var copies []boardPart
 	for _, p := range parts {
 		h, err := store.Put(ctx, bytes.NewReader(p.bytes))
 		if err != nil {
@@ -236,23 +240,40 @@ func (s *DesignViewService) putParts(ctx context.Context, parts []boardPart) err
 		if string(h) != p.ref.GetHash() {
 			return fmt.Errorf("the part store keyed a %s part %s, want %s", partMessage(p.ref), h, p.ref.GetHash())
 		}
-		if len(p.ref.GetEncodings()) == 0 {
-			continue
-		}
-		var buf bytes.Buffer
-		w := brotli.NewWriterLevel(&buf, brotli.DefaultCompression)
-		if _, err := w.Write(p.bytes); err != nil {
-			return err
-		}
-		if err := w.Close(); err != nil {
-			return err
-		}
-		if err := store.PutEncoded(ctx, h, partEncoding, &buf); err != nil {
-			return err
+		if len(p.ref.GetEncodings()) > 0 {
+			copies = append(copies, p)
 		}
 	}
+	if len(copies) == 0 {
+		return nil
+	}
+	ctx = context.WithoutCancel(ctx)
+	s.partCopies.Add(1)
+	go func() {
+		defer s.partCopies.Done()
+		for _, p := range copies {
+			// A copy that failed costs bytes on the wire alone, since the plain part still serves.
+			_ = putCopy(ctx, store, p)
+		}
+	}()
 	return nil
 }
+
+// putCopy writes p's brotli copy beside it.
+func putCopy(ctx context.Context, store PartStore, p boardPart) error {
+	var buf bytes.Buffer
+	w := brotli.NewWriterLevel(&buf, brotli.DefaultCompression)
+	if _, err := w.Write(p.bytes); err != nil {
+		return err
+	}
+	if err := w.Close(); err != nil {
+		return err
+	}
+	return store.PutEncoded(ctx, blobs.Hash(p.ref.GetHash()), partEncoding, &buf)
+}
+
+// waitCopies waits for the brotli copies putParts is writing.
+func (s *DesignViewService) waitCopies() { s.partCopies.Wait() }
 
 // ensureParts puts back any part of cat the store lacks, built again from snap. A part snap's board
 // no longer makes means the board changed under a catalog the cache still held, and is refused as
@@ -308,7 +329,10 @@ func (s *DesignViewService) GetBoardParts(ctx context.Context, req *webapi.GetBo
 	s.layerKeys.put("keys:"+cat.GetKeysKey(), req.GetSnapshot())
 	resp := &webapi.GetBoardPartsResponse{Catalog: cat}
 	if len(s.partTokenKey) > 0 {
-		exp := time.Now().Add(s.partTokenTTL)
+		// The expiry is rounded to half the TTL, so every call in one window mints the same token,
+		// a part's URL stays the same, and the browser's cache answers a reload. A token lives
+		// between half the TTL and the whole of it.
+		exp := time.Now().Truncate(s.partTokenTTL / 2).Add(s.partTokenTTL)
 		resp.Tokens = map[string]string{}
 		for _, ref := range catalogRefs(cat) {
 			t, err := blobs.MintToken(s.partTokenKey, blobs.Hash(ref.GetHash()), "", exp)
