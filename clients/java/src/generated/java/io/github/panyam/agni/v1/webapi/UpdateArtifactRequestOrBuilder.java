@@ -75,4 +75,16 @@ public interface UpdateArtifactRequestOrBuilder extends
    * @return The expectType.
    */
   io.github.panyam.agni.v1.webapi.ArtifactType getExpectType();
+
+  /**
+   * <pre>
+   * wait_prepared answers once the design's parts are made from the files written, or once the
+   * server's --prepare-wait has passed, whichever comes first. GetPartsManifest then says how each
+   * kind stands. A preparation that fails or runs past the wait fails nothing: the files are written.
+   * </pre>
+   *
+   * <code>bool wait_prepared = 4 [json_name = "waitPrepared"];</code>
+   * @return The waitPrepared.
+   */
+  boolean getWaitPrepared();
 }

@@ -6,6 +6,8 @@ import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobu
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { CheckDesignResponse } from "./checks_pb.js";
 import { file_agni_v1_webapi_checks } from "./checks_pb.js";
+import type { PartRef } from "./design_view_pb.js";
+import { file_agni_v1_webapi_design_view } from "./design_view_pb.js";
 import type { Design, DesignSchema } from "./project_pb.js";
 import { file_agni_v1_webapi_project } from "./project_pb.js";
 import type { SnapshotFile } from "./snapshot_pb.js";
@@ -18,7 +20,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/designs.proto.
  */
 export const file_agni_v1_webapi_designs: GenFile = /*@__PURE__*/
-  fileDesc("ChxhZ25pL3YxL3dlYmFwaS9kZXNpZ25zLnByb3RvEg5hZ25pLnYxLndlYmFwaSKRBAoGUmVwb3J0EgwKBG5hbWUYASABKAkSDQoFcGFja3MYAiADKAkSDwoHcHJvamVjdBgDIAEoCRITCgtkZXNpZ25faGFzaBgEIAEoCRITCgtwYWNrX2hhc2hlcxgFIAMoCRI0CgdyZXN1bHRzGAYgASgLMiMuYWduaS52MS53ZWJhcGkuQ2hlY2tEZXNpZ25SZXNwb25zZRIvCgtjcmVhdGVfdGltZRgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFgoOZGVzaWduX2NoYW5nZWQYCCABKAgSFQoNcGFja3NfY2hhbmdlZBgJIAMoCRIVCg1maW5kaW5nX2NvdW50GAogASgFEkMKD3NvdXJjZV92ZXJzaW9ucxgLIAMoCzIqLmFnbmkudjEud2ViYXBpLlJlcG9ydC5Tb3VyY2VWZXJzaW9uc0VudHJ5EhAKCHJldmlzaW9uGAwgASgJEj8KDXBhY2tfdmVyc2lvbnMYDSADKAsyKC5hZ25pLnYxLndlYmFwaS5SZXBvcnQuUGFja1ZlcnNpb25zRW50cnkaNQoTU291cmNlVmVyc2lvbnNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBGjMKEVBhY2tWZXJzaW9uc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEi+gIKDkRlc2lnblJldmlzaW9uEgwKBG5hbWUYASABKAkSEwoLcmV2aXNpb25faWQYAiABKAkSDAoEcmVmcxgDIAMoCRJLCg9zb3VyY2VfdmVyc2lvbnMYBCADKAsyMi5hZ25pLnYxLndlYmFwaS5EZXNpZ25SZXZpc2lvbi5Tb3VyY2VWZXJzaW9uc0VudHJ5Ei8KC2NyZWF0ZV90aW1lGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIPCgdjdXJyZW50GAYgASgIEi8KC2NvbW1pdF90aW1lGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIPCgdtZXNzYWdlGAggASgJEi8KB2ltcG9ydHMYCSADKAsyHi5hZ25pLnYxLndlYmFwaS5BcnRpZmFjdEltcG9ydBo1ChNTb3VyY2VWZXJzaW9uc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEimQEKGkxpc3REZXNpZ25SZXZpc2lvbnNSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRIRCglwYWdlX3NpemUYAiABKAUSEgoKcGFnZV90b2tlbhgDIAEoCRI0CgZzb3VyY2UYBCABKA4yJC5hZ25pLnYxLndlYmFwaS5EZXNpZ25SZXZpc2lvblNvdXJjZRIOCgZicmFuY2gYBSABKAkiaQobTGlzdERlc2lnblJldmlzaW9uc1Jlc3BvbnNlEjEKCXJldmlzaW9ucxgBIAMoCzIeLmFnbmkudjEud2ViYXBpLkRlc2lnblJldmlzaW9uEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJxChNDcmVhdGVSZXBvcnRSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRIRCglyZXBvcnRfaWQYAiABKAkSJgoGcmVwb3J0GAMgASgLMhYuYWduaS52MS53ZWJhcGkuUmVwb3J0Eg8KB3Byb2plY3QYBCABKAkiSgoQR2V0UmVwb3J0UmVxdWVzdBIMCgRuYW1lGAEgASgJEigKBHZpZXcYAiABKA4yGi5hZ25pLnYxLndlYmFwaS5SZXBvcnRWaWV3IoUBChJMaXN0UmVwb3J0c1JlcXVlc3QSDgoGcGFyZW50GAEgASgJEhEKCXBhZ2Vfc2l6ZRgCIAEoBRISCgpwYWdlX3Rva2VuGAMgASgJEg4KBmZpbHRlchgEIAEoCRIoCgR2aWV3GAUgASgOMhouYWduaS52MS53ZWJhcGkuUmVwb3J0VmlldyJXChNMaXN0UmVwb3J0c1Jlc3BvbnNlEicKB3JlcG9ydHMYASADKAsyFi5hZ25pLnYxLndlYmFwaS5SZXBvcnQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIiMKE0RlbGV0ZVJlcG9ydFJlcXVlc3QSDAoEbmFtZRgBIAEoCSJdChNDcmVhdGVEZXNpZ25SZXF1ZXN0EhEKCWRlc2lnbl9pZBgBIAEoCRImCgZkZXNpZ24YAyABKAsyFi5hZ25pLnYxLndlYmFwaS5EZXNpZ25KBAgCEANSBWZpbGVzIiAKEEdldERlc2lnblJlcXVlc3QSDAoEbmFtZRgBIAEoCSJLChJMaXN0RGVzaWduc1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkSDgoGZmlsdGVyGAMgASgJImwKE0xpc3REZXNpZ25zUmVzcG9uc2USJwoHZGVzaWducxgBIAMoCzIWLmFnbmkudjEud2ViYXBpLkRlc2lnbhIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkSEwoLdW5yZWFjaGFibGUYAyADKAkihwEKE1VwZGF0ZURlc2lnblJlcXVlc3QSJgoGZGVzaWduGAMgASgLMhYuYWduaS52MS53ZWJhcGkuRGVzaWduEi8KC3VwZGF0ZV9tYXNrGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFza0oECAEQAkoECAIQA1IEbmFtZVIFZmlsZXMiIwoTRGVsZXRlRGVzaWduUmVxdWVzdBIMCgRuYW1lGAEgASgJIuEBCghBcnRpZmFjdBIMCgRuYW1lGAEgASgJEisKBWZpbGVzGAIgAygLMhwuYWduaS52MS53ZWJhcGkuU25hcHNob3RGaWxlEioKBHR5cGUYAyABKA4yHC5hZ25pLnYxLndlYmFwaS5BcnRpZmFjdFR5cGUSDQoFZW50cnkYBCABKAkSLwoLdXBkYXRlX3RpbWUYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KBnNvdXJjZRgGIAEoCzIeLmFnbmkudjEud2ViYXBpLkFydGlmYWN0U291cmNlIsMCCg5BcnRpZmFjdFNvdXJjZRINCgVtb3VudBgBIAEoCRIMCgRwYXRoGAIgASgJEgsKA3JlZhgDIAEoCRIOCgZmb2xsb3cYBCABKAgSDwoHdmVyc2lvbhgFIAEoCRItCglyZWFkX3RpbWUYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCXJlYWRfaGFzaBgHIAEoCRIVCg1hY2Nlc3Nfc291cmNlGAggASgJEhUKDW5ld2VyX3ZlcnNpb24YCSABKAkSLgoKbmV3ZXJfdGltZRgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFAoMY29tcGFuaW9uX29mGAsgASgJEjAKCGltcG9ydGVkGAwgASgLMh4uYWduaS52MS53ZWJhcGkuQXJ0aWZhY3RJbXBvcnQiwQEKEUFkZERlc2lnbnNSZXF1ZXN0EgsKA3VyaRgBIAEoCRIsCgdkZXNpZ25zGAIgAygLMhsuYWduaS52MS53ZWJhcGkuRGVzaWduVG9BZGQSFQoNdmFsaWRhdGVfb25seRgDIAEoCBIWCg5ub19zeW1ib2xfY29weRgEIAEoCBIrCglvbl9leGlzdHMYBSABKA4yGC5hZ25pLnYxLndlYmFwaS5PbkV4aXN0cxIVCg1hbGxvd19wYXJ0aWFsGAYgASgIIncKCUFkZFJlc3VsdBIOCgZmb2xkZXIYASABKAkSDQoFZW50cnkYAiABKAkSDgoGZGVzaWduGAMgASgJEisKB291dGNvbWUYBCABKA4yGi5hZ25pLnYxLndlYmFwaS5BZGRPdXRjb21lEg4KBnJlYXNvbhgFIAEoCSJeCgtEZXNpZ25Ub0FkZBIOCgZmb2xkZXIYASABKAkSEQoJZGVzaWduX2lkGAIgASgJEg0KBXRpdGxlGAMgASgJEg4KBnNlcmllcxgEIAEoCRINCgVlbnRyeRgFIAEoCSKDAQoSQWRkRGVzaWduc1Jlc3BvbnNlEicKB2Rlc2lnbnMYASADKAsyFi5hZ25pLnYxLndlYmFwaS5EZXNpZ24SGAoQdW5jb3BpZWRfc3ltYm9scxgCIAMoCRIqCgdyZXN1bHRzGAMgAygLMhkuYWduaS52MS53ZWJhcGkuQWRkUmVzdWx0ImQKE0ltcG9ydERlc2lnblJlcXVlc3QSEQoJZGVzaWduX2lkGAEgASgJEg4KBnNvdXJjZRgCIAEoCRILCgNyZWYYAyABKAkSDgoGZm9sZGVyGAQgASgJEg0KBWVudHJ5GAUgASgJIp0BChRJbXBvcnREZXNpZ25SZXNwb25zZRImCgZkZXNpZ24YASABKAsyFi5hZ25pLnYxLndlYmFwaS5EZXNpZ24SMAoIcmV2aXNpb24YAiABKAsyHi5hZ25pLnYxLndlYmFwaS5EZXNpZ25SZXZpc2lvbhIrCgdvdXRjb21lGAMgASgOMhouYWduaS52MS53ZWJhcGkuQWRkT3V0Y29tZSKAAQoOQXJ0aWZhY3RJbXBvcnQSDgoGc291cmNlGAEgASgJEgsKA3JlZhgCIAEoCRIOCgZjb21taXQYAyABKAkSEAoIaW1wb3J0ZXIYBCABKAkSLwoLaW1wb3J0X3RpbWUYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIiwKDUNvbm5lY3RHaXRIdWISDgoGc291cmNlGAEgASgJEgsKA3VybBgCIAEoCSIiChJHZXRBcnRpZmFjdFJlcXVlc3QSDAoEbmFtZRgBIAEoCSJNChRMaXN0QXJ0aWZhY3RzUmVxdWVzdBIOCgZwYXJlbnQYASABKAkSEQoJcGFnZV9zaXplGAIgASgFEhIKCnBhZ2VfdG9rZW4YAyABKAkiXQoVTGlzdEFydGlmYWN0c1Jlc3BvbnNlEisKCWFydGlmYWN0cxgBIAMoCzIYLmFnbmkudjEud2ViYXBpLkFydGlmYWN0EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSKNAQoVVXBkYXRlQXJ0aWZhY3RSZXF1ZXN0EioKCGFydGlmYWN0GAEgASgLMhguYWduaS52MS53ZWJhcGkuQXJ0aWZhY3QSFQoNYWxsb3dfbWlzc2luZxgCIAEoCBIxCgtleHBlY3RfdHlwZRgDIAEoDjIcLmFnbmkudjEud2ViYXBpLkFydGlmYWN0VHlwZSJmChtCYXRjaFVwZGF0ZUFydGlmYWN0c1JlcXVlc3QSDgoGcGFyZW50GAEgASgJEjcKCHJlcXVlc3RzGAIgAygLMiUuYWduaS52MS53ZWJhcGkuVXBkYXRlQXJ0aWZhY3RSZXF1ZXN0IksKHEJhdGNoVXBkYXRlQXJ0aWZhY3RzUmVzcG9uc2USKwoJYXJ0aWZhY3RzGAEgAygLMhguYWduaS52MS53ZWJhcGkuQXJ0aWZhY3QiJQoVRGVsZXRlQXJ0aWZhY3RSZXF1ZXN0EgwKBG5hbWUYASABKAkiagoTTGlua0FydGlmYWN0UmVxdWVzdBIMCgRuYW1lGAEgASgJEi4KBnNvdXJjZRgCIAEoCzIeLmFnbmkudjEud2ViYXBpLkFydGlmYWN0U291cmNlEhUKDWFsbG93X21pc3NpbmcYAyABKAgiJQoVVW5saW5rQXJ0aWZhY3RSZXF1ZXN0EgwKBG5hbWUYASABKAkiSwoRU3luY0Rlc2lnblJlcXVlc3QSDAoEbmFtZRgBIAEoCRIRCglhcnRpZmFjdHMYAiADKAkSFQoNdmFsaWRhdGVfb25seRgDIAEoCCJFChJTeW5jRGVzaWduUmVzcG9uc2USLwoJYXJ0aWZhY3RzGAEgAygLMhwuYWduaS52MS53ZWJhcGkuQXJ0aWZhY3RTeW5jIokBCgxBcnRpZmFjdFN5bmMSEAoIYXJ0aWZhY3QYASABKAkSFAoMZnJvbV92ZXJzaW9uGAIgASgJEhIKCnRvX3ZlcnNpb24YAyABKAkSDwoHY2hhbmdlZBgEIAEoCBIVCg1maWxlc19mZXRjaGVkGAUgASgFEhUKDWJ5dGVzX2ZldGNoZWQYBiABKAMiVwoYSW1wb3J0RGVzaWduRmlsZXNSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRIrCgVmaWxlcxgCIAMoCzIcLmFnbmkudjEud2ViYXBpLlNuYXBzaG90RmlsZSJYChlJbXBvcnREZXNpZ25GaWxlc1Jlc3BvbnNlEisKCWFydGlmYWN0cxgBIAMoCzIYLmFnbmkudjEud2ViYXBpLkFydGlmYWN0Eg4KBnVucmVhZBgCIAMoCSqDAQoURGVzaWduUmV2aXNpb25Tb3VyY2USJgoiREVTSUdOX1JFVklTSU9OX1NPVVJDRV9VTlNQRUNJRklFRBAAEh8KG0RFU0lHTl9SRVZJU0lPTl9TT1VSQ0VfVEFHUxABEiIKHkRFU0lHTl9SRVZJU0lPTl9TT1VSQ0VfQ09NTUlUUxACKlYKClJlcG9ydFZpZXcSGwoXUkVQT1JUX1ZJRVdfVU5TUEVDSUZJRUQQABIVChFSRVBPUlRfVklFV19CQVNJQxABEhQKEFJFUE9SVF9WSUVXX0ZVTEwQAipjCghPbkV4aXN0cxIZChVPTl9FWElTVFNfVU5TUEVDSUZJRUQQABISCg5PTl9FWElTVFNfRkFJTBABEhIKDk9OX0VYSVNUU19TS0lQEAISFAoQT05fRVhJU1RTX1VQREFURRADKqYBCgpBZGRPdXRjb21lEhsKF0FERF9PVVRDT01FX1VOU1BFQ0lGSUVEEAASFQoRQUREX09VVENPTUVfQURERUQQARIXChNBRERfT1VUQ09NRV9VUERBVEVEEAISGQoVQUREX09VVENPTUVfVU5DSEFOR0VEEAMSFwoTQUREX09VVENPTUVfU0tJUFBFRBAEEhcKE0FERF9PVVRDT01FX1JFRlVTRUQQBSrjAQoMQXJ0aWZhY3RUeXBlEh0KGUFSVElGQUNUX1RZUEVfVU5TUEVDSUZJRUQQABIZChVBUlRJRkFDVF9UWVBFX05FVExJU1QQARIbChdBUlRJRkFDVF9UWVBFX1NDSEVNQVRJQxACEhcKE0FSVElGQUNUX1RZUEVfQk9BUkQQAxIXChNBUlRJRkFDVF9UWVBFX09USEVSEAQSGQoVQVJUSUZBQ1RfVFlQRV9TWU1CT0xTEAUSGAoUQVJUSUZBQ1RfVFlQRV9QQVJBTVMQBhIVChFBUlRJRkFDVF9UWVBFX0JPTRAHMpEOCg1EZXNpZ25TZXJ2aWNlEksKDENyZWF0ZURlc2lnbhIjLmFnbmkudjEud2ViYXBpLkNyZWF0ZURlc2lnblJlcXVlc3QaFi5hZ25pLnYxLndlYmFwaS5EZXNpZ24SRQoJR2V0RGVzaWduEiAuYWduaS52MS53ZWJhcGkuR2V0RGVzaWduUmVxdWVzdBoWLmFnbmkudjEud2ViYXBpLkRlc2lnbhJWCgtMaXN0RGVzaWducxIiLmFnbmkudjEud2ViYXBpLkxpc3REZXNpZ25zUmVxdWVzdBojLmFnbmkudjEud2ViYXBpLkxpc3REZXNpZ25zUmVzcG9uc2USSwoMVXBkYXRlRGVzaWduEiMuYWduaS52MS53ZWJhcGkuVXBkYXRlRGVzaWduUmVxdWVzdBoWLmFnbmkudjEud2ViYXBpLkRlc2lnbhJLCgxEZWxldGVEZXNpZ24SIy5hZ25pLnYxLndlYmFwaS5EZWxldGVEZXNpZ25SZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5EksKC0dldEFydGlmYWN0EiIuYWduaS52MS53ZWJhcGkuR2V0QXJ0aWZhY3RSZXF1ZXN0GhguYWduaS52MS53ZWJhcGkuQXJ0aWZhY3QSXAoNTGlzdEFydGlmYWN0cxIkLmFnbmkudjEud2ViYXBpLkxpc3RBcnRpZmFjdHNSZXF1ZXN0GiUuYWduaS52MS53ZWJhcGkuTGlzdEFydGlmYWN0c1Jlc3BvbnNlElEKDlVwZGF0ZUFydGlmYWN0EiUuYWduaS52MS53ZWJhcGkuVXBkYXRlQXJ0aWZhY3RSZXF1ZXN0GhguYWduaS52MS53ZWJhcGkuQXJ0aWZhY3QScQoUQmF0Y2hVcGRhdGVBcnRpZmFjdHMSKy5hZ25pLnYxLndlYmFwaS5CYXRjaFVwZGF0ZUFydGlmYWN0c1JlcXVlc3QaLC5hZ25pLnYxLndlYmFwaS5CYXRjaFVwZGF0ZUFydGlmYWN0c1Jlc3BvbnNlEmgKEUltcG9ydERlc2lnbkZpbGVzEiguYWduaS52MS53ZWJhcGkuSW1wb3J0RGVzaWduRmlsZXNSZXF1ZXN0GikuYWduaS52MS53ZWJhcGkuSW1wb3J0RGVzaWduRmlsZXNSZXNwb25zZRJTCgpBZGREZXNpZ25zEiEuYWduaS52MS53ZWJhcGkuQWRkRGVzaWduc1JlcXVlc3QaIi5hZ25pLnYxLndlYmFwaS5BZGREZXNpZ25zUmVzcG9uc2USTwoORGVsZXRlQXJ0aWZhY3QSJS5hZ25pLnYxLndlYmFwaS5EZWxldGVBcnRpZmFjdFJlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkSTQoMTGlua0FydGlmYWN0EiMuYWduaS52MS53ZWJhcGkuTGlua0FydGlmYWN0UmVxdWVzdBoYLmFnbmkudjEud2ViYXBpLkFydGlmYWN0ElEKDlVubGlua0FydGlmYWN0EiUuYWduaS52MS53ZWJhcGkuVW5saW5rQXJ0aWZhY3RSZXF1ZXN0GhguYWduaS52MS53ZWJhcGkuQXJ0aWZhY3QSUwoKU3luY0Rlc2lnbhIhLmFnbmkudjEud2ViYXBpLlN5bmNEZXNpZ25SZXF1ZXN0GiIuYWduaS52MS53ZWJhcGkuU3luY0Rlc2lnblJlc3BvbnNlEm4KE0xpc3REZXNpZ25SZXZpc2lvbnMSKi5hZ25pLnYxLndlYmFwaS5MaXN0RGVzaWduUmV2aXNpb25zUmVxdWVzdBorLmFnbmkudjEud2ViYXBpLkxpc3REZXNpZ25SZXZpc2lvbnNSZXNwb25zZRJZCgxJbXBvcnREZXNpZ24SIy5hZ25pLnYxLndlYmFwaS5JbXBvcnREZXNpZ25SZXF1ZXN0GiQuYWduaS52MS53ZWJhcGkuSW1wb3J0RGVzaWduUmVzcG9uc2USSwoMQ3JlYXRlUmVwb3J0EiMuYWduaS52MS53ZWJhcGkuQ3JlYXRlUmVwb3J0UmVxdWVzdBoWLmFnbmkudjEud2ViYXBpLlJlcG9ydBJFCglHZXRSZXBvcnQSIC5hZ25pLnYxLndlYmFwaS5HZXRSZXBvcnRSZXF1ZXN0GhYuYWduaS52MS53ZWJhcGkuUmVwb3J0ElYKC0xpc3RSZXBvcnRzEiIuYWduaS52MS53ZWJhcGkuTGlzdFJlcG9ydHNSZXF1ZXN0GiMuYWduaS52MS53ZWJhcGkuTGlzdFJlcG9ydHNSZXNwb25zZRJLCgxEZWxldGVSZXBvcnQSIy5hZ25pLnYxLndlYmFwaS5EZWxldGVSZXBvcnRSZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5Qi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_agni_v1_webapi_checks, file_agni_v1_webapi_project, file_agni_v1_webapi_snapshot, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
+  fileDesc("ChxhZ25pL3YxL3dlYmFwaS9kZXNpZ25zLnByb3RvEg5hZ25pLnYxLndlYmFwaSKRBAoGUmVwb3J0EgwKBG5hbWUYASABKAkSDQoFcGFja3MYAiADKAkSDwoHcHJvamVjdBgDIAEoCRITCgtkZXNpZ25faGFzaBgEIAEoCRITCgtwYWNrX2hhc2hlcxgFIAMoCRI0CgdyZXN1bHRzGAYgASgLMiMuYWduaS52MS53ZWJhcGkuQ2hlY2tEZXNpZ25SZXNwb25zZRIvCgtjcmVhdGVfdGltZRgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFgoOZGVzaWduX2NoYW5nZWQYCCABKAgSFQoNcGFja3NfY2hhbmdlZBgJIAMoCRIVCg1maW5kaW5nX2NvdW50GAogASgFEkMKD3NvdXJjZV92ZXJzaW9ucxgLIAMoCzIqLmFnbmkudjEud2ViYXBpLlJlcG9ydC5Tb3VyY2VWZXJzaW9uc0VudHJ5EhAKCHJldmlzaW9uGAwgASgJEj8KDXBhY2tfdmVyc2lvbnMYDSADKAsyKC5hZ25pLnYxLndlYmFwaS5SZXBvcnQuUGFja1ZlcnNpb25zRW50cnkaNQoTU291cmNlVmVyc2lvbnNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBGjMKEVBhY2tWZXJzaW9uc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEi+gIKDkRlc2lnblJldmlzaW9uEgwKBG5hbWUYASABKAkSEwoLcmV2aXNpb25faWQYAiABKAkSDAoEcmVmcxgDIAMoCRJLCg9zb3VyY2VfdmVyc2lvbnMYBCADKAsyMi5hZ25pLnYxLndlYmFwaS5EZXNpZ25SZXZpc2lvbi5Tb3VyY2VWZXJzaW9uc0VudHJ5Ei8KC2NyZWF0ZV90aW1lGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIPCgdjdXJyZW50GAYgASgIEi8KC2NvbW1pdF90aW1lGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIPCgdtZXNzYWdlGAggASgJEi8KB2ltcG9ydHMYCSADKAsyHi5hZ25pLnYxLndlYmFwaS5BcnRpZmFjdEltcG9ydBo1ChNTb3VyY2VWZXJzaW9uc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEimQEKGkxpc3REZXNpZ25SZXZpc2lvbnNSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRIRCglwYWdlX3NpemUYAiABKAUSEgoKcGFnZV90b2tlbhgDIAEoCRI0CgZzb3VyY2UYBCABKA4yJC5hZ25pLnYxLndlYmFwaS5EZXNpZ25SZXZpc2lvblNvdXJjZRIOCgZicmFuY2gYBSABKAkiaQobTGlzdERlc2lnblJldmlzaW9uc1Jlc3BvbnNlEjEKCXJldmlzaW9ucxgBIAMoCzIeLmFnbmkudjEud2ViYXBpLkRlc2lnblJldmlzaW9uEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJxChNDcmVhdGVSZXBvcnRSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRIRCglyZXBvcnRfaWQYAiABKAkSJgoGcmVwb3J0GAMgASgLMhYuYWduaS52MS53ZWJhcGkuUmVwb3J0Eg8KB3Byb2plY3QYBCABKAkiSgoQR2V0UmVwb3J0UmVxdWVzdBIMCgRuYW1lGAEgASgJEigKBHZpZXcYAiABKA4yGi5hZ25pLnYxLndlYmFwaS5SZXBvcnRWaWV3IoUBChJMaXN0UmVwb3J0c1JlcXVlc3QSDgoGcGFyZW50GAEgASgJEhEKCXBhZ2Vfc2l6ZRgCIAEoBRISCgpwYWdlX3Rva2VuGAMgASgJEg4KBmZpbHRlchgEIAEoCRIoCgR2aWV3GAUgASgOMhouYWduaS52MS53ZWJhcGkuUmVwb3J0VmlldyJXChNMaXN0UmVwb3J0c1Jlc3BvbnNlEicKB3JlcG9ydHMYASADKAsyFi5hZ25pLnYxLndlYmFwaS5SZXBvcnQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIiMKE0RlbGV0ZVJlcG9ydFJlcXVlc3QSDAoEbmFtZRgBIAEoCSJdChNDcmVhdGVEZXNpZ25SZXF1ZXN0EhEKCWRlc2lnbl9pZBgBIAEoCRImCgZkZXNpZ24YAyABKAsyFi5hZ25pLnYxLndlYmFwaS5EZXNpZ25KBAgCEANSBWZpbGVzIiAKEEdldERlc2lnblJlcXVlc3QSDAoEbmFtZRgBIAEoCSJLChJMaXN0RGVzaWduc1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkSDgoGZmlsdGVyGAMgASgJImwKE0xpc3REZXNpZ25zUmVzcG9uc2USJwoHZGVzaWducxgBIAMoCzIWLmFnbmkudjEud2ViYXBpLkRlc2lnbhIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkSEwoLdW5yZWFjaGFibGUYAyADKAkihwEKE1VwZGF0ZURlc2lnblJlcXVlc3QSJgoGZGVzaWduGAMgASgLMhYuYWduaS52MS53ZWJhcGkuRGVzaWduEi8KC3VwZGF0ZV9tYXNrGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFza0oECAEQAkoECAIQA1IEbmFtZVIFZmlsZXMiIwoTRGVsZXRlRGVzaWduUmVxdWVzdBIMCgRuYW1lGAEgASgJIuEBCghBcnRpZmFjdBIMCgRuYW1lGAEgASgJEisKBWZpbGVzGAIgAygLMhwuYWduaS52MS53ZWJhcGkuU25hcHNob3RGaWxlEioKBHR5cGUYAyABKA4yHC5hZ25pLnYxLndlYmFwaS5BcnRpZmFjdFR5cGUSDQoFZW50cnkYBCABKAkSLwoLdXBkYXRlX3RpbWUYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KBnNvdXJjZRgGIAEoCzIeLmFnbmkudjEud2ViYXBpLkFydGlmYWN0U291cmNlIsMCCg5BcnRpZmFjdFNvdXJjZRINCgVtb3VudBgBIAEoCRIMCgRwYXRoGAIgASgJEgsKA3JlZhgDIAEoCRIOCgZmb2xsb3cYBCABKAgSDwoHdmVyc2lvbhgFIAEoCRItCglyZWFkX3RpbWUYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCXJlYWRfaGFzaBgHIAEoCRIVCg1hY2Nlc3Nfc291cmNlGAggASgJEhUKDW5ld2VyX3ZlcnNpb24YCSABKAkSLgoKbmV3ZXJfdGltZRgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFAoMY29tcGFuaW9uX29mGAsgASgJEjAKCGltcG9ydGVkGAwgASgLMh4uYWduaS52MS53ZWJhcGkuQXJ0aWZhY3RJbXBvcnQiwQEKEUFkZERlc2lnbnNSZXF1ZXN0EgsKA3VyaRgBIAEoCRIsCgdkZXNpZ25zGAIgAygLMhsuYWduaS52MS53ZWJhcGkuRGVzaWduVG9BZGQSFQoNdmFsaWRhdGVfb25seRgDIAEoCBIWCg5ub19zeW1ib2xfY29weRgEIAEoCBIrCglvbl9leGlzdHMYBSABKA4yGC5hZ25pLnYxLndlYmFwaS5PbkV4aXN0cxIVCg1hbGxvd19wYXJ0aWFsGAYgASgIIncKCUFkZFJlc3VsdBIOCgZmb2xkZXIYASABKAkSDQoFZW50cnkYAiABKAkSDgoGZGVzaWduGAMgASgJEisKB291dGNvbWUYBCABKA4yGi5hZ25pLnYxLndlYmFwaS5BZGRPdXRjb21lEg4KBnJlYXNvbhgFIAEoCSJeCgtEZXNpZ25Ub0FkZBIOCgZmb2xkZXIYASABKAkSEQoJZGVzaWduX2lkGAIgASgJEg0KBXRpdGxlGAMgASgJEg4KBnNlcmllcxgEIAEoCRINCgVlbnRyeRgFIAEoCSKDAQoSQWRkRGVzaWduc1Jlc3BvbnNlEicKB2Rlc2lnbnMYASADKAsyFi5hZ25pLnYxLndlYmFwaS5EZXNpZ24SGAoQdW5jb3BpZWRfc3ltYm9scxgCIAMoCRIqCgdyZXN1bHRzGAMgAygLMhkuYWduaS52MS53ZWJhcGkuQWRkUmVzdWx0ImQKE0ltcG9ydERlc2lnblJlcXVlc3QSEQoJZGVzaWduX2lkGAEgASgJEg4KBnNvdXJjZRgCIAEoCRILCgNyZWYYAyABKAkSDgoGZm9sZGVyGAQgASgJEg0KBWVudHJ5GAUgASgJIp0BChRJbXBvcnREZXNpZ25SZXNwb25zZRImCgZkZXNpZ24YASABKAsyFi5hZ25pLnYxLndlYmFwaS5EZXNpZ24SMAoIcmV2aXNpb24YAiABKAsyHi5hZ25pLnYxLndlYmFwaS5EZXNpZ25SZXZpc2lvbhIrCgdvdXRjb21lGAMgASgOMhouYWduaS52MS53ZWJhcGkuQWRkT3V0Y29tZSKAAQoOQXJ0aWZhY3RJbXBvcnQSDgoGc291cmNlGAEgASgJEgsKA3JlZhgCIAEoCRIOCgZjb21taXQYAyABKAkSEAoIaW1wb3J0ZXIYBCABKAkSLwoLaW1wb3J0X3RpbWUYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIiwKDUNvbm5lY3RHaXRIdWISDgoGc291cmNlGAEgASgJEgsKA3VybBgCIAEoCSIiChJHZXRBcnRpZmFjdFJlcXVlc3QSDAoEbmFtZRgBIAEoCSJNChRMaXN0QXJ0aWZhY3RzUmVxdWVzdBIOCgZwYXJlbnQYASABKAkSEQoJcGFnZV9zaXplGAIgASgFEhIKCnBhZ2VfdG9rZW4YAyABKAkiXQoVTGlzdEFydGlmYWN0c1Jlc3BvbnNlEisKCWFydGlmYWN0cxgBIAMoCzIYLmFnbmkudjEud2ViYXBpLkFydGlmYWN0EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSKkAQoVVXBkYXRlQXJ0aWZhY3RSZXF1ZXN0EioKCGFydGlmYWN0GAEgASgLMhguYWduaS52MS53ZWJhcGkuQXJ0aWZhY3QSFQoNYWxsb3dfbWlzc2luZxgCIAEoCBIxCgtleHBlY3RfdHlwZRgDIAEoDjIcLmFnbmkudjEud2ViYXBpLkFydGlmYWN0VHlwZRIVCg13YWl0X3ByZXBhcmVkGAQgASgIIn0KG0JhdGNoVXBkYXRlQXJ0aWZhY3RzUmVxdWVzdBIOCgZwYXJlbnQYASABKAkSNwoIcmVxdWVzdHMYAiADKAsyJS5hZ25pLnYxLndlYmFwaS5VcGRhdGVBcnRpZmFjdFJlcXVlc3QSFQoNd2FpdF9wcmVwYXJlZBgDIAEoCCJLChxCYXRjaFVwZGF0ZUFydGlmYWN0c1Jlc3BvbnNlEisKCWFydGlmYWN0cxgBIAMoCzIYLmFnbmkudjEud2ViYXBpLkFydGlmYWN0IiUKFURlbGV0ZUFydGlmYWN0UmVxdWVzdBIMCgRuYW1lGAEgASgJImoKE0xpbmtBcnRpZmFjdFJlcXVlc3QSDAoEbmFtZRgBIAEoCRIuCgZzb3VyY2UYAiABKAsyHi5hZ25pLnYxLndlYmFwaS5BcnRpZmFjdFNvdXJjZRIVCg1hbGxvd19taXNzaW5nGAMgASgIIiUKFVVubGlua0FydGlmYWN0UmVxdWVzdBIMCgRuYW1lGAEgASgJIksKEVN5bmNEZXNpZ25SZXF1ZXN0EgwKBG5hbWUYASABKAkSEQoJYXJ0aWZhY3RzGAIgAygJEhUKDXZhbGlkYXRlX29ubHkYAyABKAgiRQoSU3luY0Rlc2lnblJlc3BvbnNlEi8KCWFydGlmYWN0cxgBIAMoCzIcLmFnbmkudjEud2ViYXBpLkFydGlmYWN0U3luYyKJAQoMQXJ0aWZhY3RTeW5jEhAKCGFydGlmYWN0GAEgASgJEhQKDGZyb21fdmVyc2lvbhgCIAEoCRISCgp0b192ZXJzaW9uGAMgASgJEg8KB2NoYW5nZWQYBCABKAgSFQoNZmlsZXNfZmV0Y2hlZBgFIAEoBRIVCg1ieXRlc19mZXRjaGVkGAYgASgDIm4KGEltcG9ydERlc2lnbkZpbGVzUmVxdWVzdBIOCgZwYXJlbnQYASABKAkSKwoFZmlsZXMYAiADKAsyHC5hZ25pLnYxLndlYmFwaS5TbmFwc2hvdEZpbGUSFQoNd2FpdF9wcmVwYXJlZBgDIAEoCCKJAQoZSW1wb3J0RGVzaWduRmlsZXNSZXNwb25zZRIrCglhcnRpZmFjdHMYASADKAsyGC5hZ25pLnYxLndlYmFwaS5BcnRpZmFjdBIOCgZ1bnJlYWQYAiADKAkSLwoIbWFuaWZlc3QYAyABKAsyHS5hZ25pLnYxLndlYmFwaS5QYXJ0c01hbmlmZXN0IicKF0dldFBhcnRzTWFuaWZlc3RSZXF1ZXN0EgwKBG5hbWUYASABKAkiewoNUGFydHNNYW5pZmVzdBIMCgRuYW1lGAEgASgJEisKB2VudHJpZXMYAiADKAsyGi5hZ25pLnYxLndlYmFwaS5QYXJ0c0VudHJ5Ei8KC3VwZGF0ZV90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKeAgoKUGFydHNFbnRyeRIQCghwcm9kdWNlchgBIAEoCRIPCgd2YXJpYW50GAIgASgJEg8KB3ZlcnNpb24YAyABKAkSDgoGaW5wdXRzGAQgASgJEikKBXN0YXRlGAUgASgOMhouYWduaS52MS53ZWJhcGkuUGFydHNTdGF0ZRIoCgdjYXRhbG9nGAYgASgLMhcuYWduaS52MS53ZWJhcGkuUGFydFJlZhINCgVwYXJ0cxgHIAEoAxIpCgVidWlsdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDwoHdG9va19tcxgJIAEoAxIsCghidWlsZGluZxgKIAEoCzIaLmFnbmkudjEud2ViYXBpLlBhcnRzQnVpbGQilAEKClBhcnRzQnVpbGQSDgoGaW5wdXRzGAEgASgJEg8KB3ZlcnNpb24YAiABKAkSKQoFc3RhdGUYAyABKA4yGi5hZ25pLnYxLndlYmFwaS5QYXJ0c1N0YXRlEisKB3N0YXJ0ZWQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg0KBWVycm9yGAUgASgJKoMBChREZXNpZ25SZXZpc2lvblNvdXJjZRImCiJERVNJR05fUkVWSVNJT05fU09VUkNFX1VOU1BFQ0lGSUVEEAASHwobREVTSUdOX1JFVklTSU9OX1NPVVJDRV9UQUdTEAESIgoeREVTSUdOX1JFVklTSU9OX1NPVVJDRV9DT01NSVRTEAIqVgoKUmVwb3J0VmlldxIbChdSRVBPUlRfVklFV19VTlNQRUNJRklFRBAAEhUKEVJFUE9SVF9WSUVXX0JBU0lDEAESFAoQUkVQT1JUX1ZJRVdfRlVMTBACKmMKCE9uRXhpc3RzEhkKFU9OX0VYSVNUU19VTlNQRUNJRklFRBAAEhIKDk9OX0VYSVNUU19GQUlMEAESEgoOT05fRVhJU1RTX1NLSVAQAhIUChBPTl9FWElTVFNfVVBEQVRFEAMqpgEKCkFkZE91dGNvbWUSGwoXQUREX09VVENPTUVfVU5TUEVDSUZJRUQQABIVChFBRERfT1VUQ09NRV9BRERFRBABEhcKE0FERF9PVVRDT01FX1VQREFURUQQAhIZChVBRERfT1VUQ09NRV9VTkNIQU5HRUQQAxIXChNBRERfT1VUQ09NRV9TS0lQUEVEEAQSFwoTQUREX09VVENPTUVfUkVGVVNFRBAFKuMBCgxBcnRpZmFjdFR5cGUSHQoZQVJUSUZBQ1RfVFlQRV9VTlNQRUNJRklFRBAAEhkKFUFSVElGQUNUX1RZUEVfTkVUTElTVBABEhsKF0FSVElGQUNUX1RZUEVfU0NIRU1BVElDEAISFwoTQVJUSUZBQ1RfVFlQRV9CT0FSRBADEhcKE0FSVElGQUNUX1RZUEVfT1RIRVIQBBIZChVBUlRJRkFDVF9UWVBFX1NZTUJPTFMQBRIYChRBUlRJRkFDVF9UWVBFX1BBUkFNUxAGEhUKEUFSVElGQUNUX1RZUEVfQk9NEAcqcQoKUGFydHNTdGF0ZRIbChdQQVJUU19TVEFURV9VTlNQRUNJRklFRBAAEhgKFFBBUlRTX1NUQVRFX0JVSUxESU5HEAESFAoQUEFSVFNfU1RBVEVfRE9ORRACEhYKElBBUlRTX1NUQVRFX0ZBSUxFRBADMu0OCg1EZXNpZ25TZXJ2aWNlEksKDENyZWF0ZURlc2lnbhIjLmFnbmkudjEud2ViYXBpLkNyZWF0ZURlc2lnblJlcXVlc3QaFi5hZ25pLnYxLndlYmFwaS5EZXNpZ24SRQoJR2V0RGVzaWduEiAuYWduaS52MS53ZWJhcGkuR2V0RGVzaWduUmVxdWVzdBoWLmFnbmkudjEud2ViYXBpLkRlc2lnbhJWCgtMaXN0RGVzaWducxIiLmFnbmkudjEud2ViYXBpLkxpc3REZXNpZ25zUmVxdWVzdBojLmFnbmkudjEud2ViYXBpLkxpc3REZXNpZ25zUmVzcG9uc2USSwoMVXBkYXRlRGVzaWduEiMuYWduaS52MS53ZWJhcGkuVXBkYXRlRGVzaWduUmVxdWVzdBoWLmFnbmkudjEud2ViYXBpLkRlc2lnbhJLCgxEZWxldGVEZXNpZ24SIy5hZ25pLnYxLndlYmFwaS5EZWxldGVEZXNpZ25SZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5EksKC0dldEFydGlmYWN0EiIuYWduaS52MS53ZWJhcGkuR2V0QXJ0aWZhY3RSZXF1ZXN0GhguYWduaS52MS53ZWJhcGkuQXJ0aWZhY3QSXAoNTGlzdEFydGlmYWN0cxIkLmFnbmkudjEud2ViYXBpLkxpc3RBcnRpZmFjdHNSZXF1ZXN0GiUuYWduaS52MS53ZWJhcGkuTGlzdEFydGlmYWN0c1Jlc3BvbnNlElEKDlVwZGF0ZUFydGlmYWN0EiUuYWduaS52MS53ZWJhcGkuVXBkYXRlQXJ0aWZhY3RSZXF1ZXN0GhguYWduaS52MS53ZWJhcGkuQXJ0aWZhY3QScQoUQmF0Y2hVcGRhdGVBcnRpZmFjdHMSKy5hZ25pLnYxLndlYmFwaS5CYXRjaFVwZGF0ZUFydGlmYWN0c1JlcXVlc3QaLC5hZ25pLnYxLndlYmFwaS5CYXRjaFVwZGF0ZUFydGlmYWN0c1Jlc3BvbnNlEmgKEUltcG9ydERlc2lnbkZpbGVzEiguYWduaS52MS53ZWJhcGkuSW1wb3J0RGVzaWduRmlsZXNSZXF1ZXN0GikuYWduaS52MS53ZWJhcGkuSW1wb3J0RGVzaWduRmlsZXNSZXNwb25zZRJaChBHZXRQYXJ0c01hbmlmZXN0EicuYWduaS52MS53ZWJhcGkuR2V0UGFydHNNYW5pZmVzdFJlcXVlc3QaHS5hZ25pLnYxLndlYmFwaS5QYXJ0c01hbmlmZXN0ElMKCkFkZERlc2lnbnMSIS5hZ25pLnYxLndlYmFwaS5BZGREZXNpZ25zUmVxdWVzdBoiLmFnbmkudjEud2ViYXBpLkFkZERlc2lnbnNSZXNwb25zZRJPCg5EZWxldGVBcnRpZmFjdBIlLmFnbmkudjEud2ViYXBpLkRlbGV0ZUFydGlmYWN0UmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eRJNCgxMaW5rQXJ0aWZhY3QSIy5hZ25pLnYxLndlYmFwaS5MaW5rQXJ0aWZhY3RSZXF1ZXN0GhguYWduaS52MS53ZWJhcGkuQXJ0aWZhY3QSUQoOVW5saW5rQXJ0aWZhY3QSJS5hZ25pLnYxLndlYmFwaS5VbmxpbmtBcnRpZmFjdFJlcXVlc3QaGC5hZ25pLnYxLndlYmFwaS5BcnRpZmFjdBJTCgpTeW5jRGVzaWduEiEuYWduaS52MS53ZWJhcGkuU3luY0Rlc2lnblJlcXVlc3QaIi5hZ25pLnYxLndlYmFwaS5TeW5jRGVzaWduUmVzcG9uc2USbgoTTGlzdERlc2lnblJldmlzaW9ucxIqLmFnbmkudjEud2ViYXBpLkxpc3REZXNpZ25SZXZpc2lvbnNSZXF1ZXN0GisuYWduaS52MS53ZWJhcGkuTGlzdERlc2lnblJldmlzaW9uc1Jlc3BvbnNlElkKDEltcG9ydERlc2lnbhIjLmFnbmkudjEud2ViYXBpLkltcG9ydERlc2lnblJlcXVlc3QaJC5hZ25pLnYxLndlYmFwaS5JbXBvcnREZXNpZ25SZXNwb25zZRJLCgxDcmVhdGVSZXBvcnQSIy5hZ25pLnYxLndlYmFwaS5DcmVhdGVSZXBvcnRSZXF1ZXN0GhYuYWduaS52MS53ZWJhcGkuUmVwb3J0EkUKCUdldFJlcG9ydBIgLmFnbmkudjEud2ViYXBpLkdldFJlcG9ydFJlcXVlc3QaFi5hZ25pLnYxLndlYmFwaS5SZXBvcnQSVgoLTGlzdFJlcG9ydHMSIi5hZ25pLnYxLndlYmFwaS5MaXN0UmVwb3J0c1JlcXVlc3QaIy5hZ25pLnYxLndlYmFwaS5MaXN0UmVwb3J0c1Jlc3BvbnNlEksKDERlbGV0ZVJlcG9ydBIjLmFnbmkudjEud2ViYXBpLkRlbGV0ZVJlcG9ydFJlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHlCLlosZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS93ZWJhcGliBnByb3RvMw", [file_agni_v1_webapi_checks, file_agni_v1_webapi_design_view, file_agni_v1_webapi_project, file_agni_v1_webapi_snapshot, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
 
 /**
  * Report is one check of a stored design against packs, kept under the design (agni issue 1704). It
@@ -1247,6 +1249,15 @@ export type UpdateArtifactRequest = Message<"agni.v1.webapi.UpdateArtifactReques
    * @generated from field: agni.v1.webapi.ArtifactType expect_type = 3;
    */
   expectType: ArtifactType;
+
+  /**
+   * wait_prepared answers once the design's parts are made from the files written, or once the
+   * server's --prepare-wait has passed, whichever comes first. GetPartsManifest then says how each
+   * kind stands. A preparation that fails or runs past the wait fails nothing: the files are written.
+   *
+   * @generated from field: bool wait_prepared = 4;
+   */
+  waitPrepared: boolean;
 };
 
 /**
@@ -1273,6 +1284,14 @@ export type BatchUpdateArtifactsRequest = Message<"agni.v1.webapi.BatchUpdateArt
    * @generated from field: repeated agni.v1.webapi.UpdateArtifactRequest requests = 2;
    */
   requests: UpdateArtifactRequest[];
+
+  /**
+   * wait_prepared waits for the design's parts once, after every artifact is written, as
+   * UpdateArtifactRequest's does. The requests' own wait_prepared are ignored.
+   *
+   * @generated from field: bool wait_prepared = 3;
+   */
+  waitPrepared: boolean;
 };
 
 /**
@@ -1498,6 +1517,13 @@ export type ImportDesignFilesRequest = Message<"agni.v1.webapi.ImportDesignFiles
    * @generated from field: repeated agni.v1.webapi.SnapshotFile files = 2;
    */
   files: SnapshotFile[];
+
+  /**
+   * wait_prepared waits for the design's parts, as UpdateArtifactRequest's does.
+   *
+   * @generated from field: bool wait_prepared = 3;
+   */
+  waitPrepared: boolean;
 };
 
 /**
@@ -1524,6 +1550,13 @@ export type ImportDesignFilesResponse = Message<"agni.v1.webapi.ImportDesignFile
    * @generated from field: repeated string unread = 2;
    */
   unread: string[];
+
+  /**
+   * manifest is the design's parts manifest when the request set wait_prepared.
+   *
+   * @generated from field: agni.v1.webapi.PartsManifest manifest = 3;
+   */
+  manifest?: PartsManifest | undefined;
 };
 
 /**
@@ -1532,6 +1565,188 @@ export type ImportDesignFilesResponse = Message<"agni.v1.webapi.ImportDesignFile
  */
 export const ImportDesignFilesResponseSchema: GenMessage<ImportDesignFilesResponse> = /*@__PURE__*/
   messageDesc(file_agni_v1_webapi_designs, 38);
+
+/**
+ * @generated from message agni.v1.webapi.GetPartsManifestRequest
+ */
+export type GetPartsManifestRequest = Message<"agni.v1.webapi.GetPartsManifestRequest"> & {
+  /**
+   * "designs/{design}/partsManifest"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.GetPartsManifestRequest.
+ * Use `create(GetPartsManifestRequestSchema)` to create a new message.
+ */
+export const GetPartsManifestRequestSchema: GenMessage<GetPartsManifestRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_designs, 39);
+
+/**
+ * PartsManifest records how a design's data stands as parts (agni issue 2240). A producer turns one
+ * kind of the design into parts, such as "board" for the board's layers and "sheets" for each
+ * schematic sheet. The server keeps one manifest per design and rewrites it as producers finish, so
+ * a write that changed nothing a producer reads runs that producer no more, and every part a
+ * manifest's catalogs name is kept from the sweep that removes old parts.
+ *
+ * @generated from message agni.v1.webapi.PartsManifest
+ */
+export type PartsManifest = Message<"agni.v1.webapi.PartsManifest"> & {
+  /**
+   * "designs/{design}/partsManifest"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * entries holds one entry per producer and variant, ordered by producer, then variant.
+   *
+   * @generated from field: repeated agni.v1.webapi.PartsEntry entries = 2;
+   */
+  entries: PartsEntry[];
+
+  /**
+   * @generated from field: google.protobuf.Timestamp update_time = 3;
+   */
+  updateTime?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message agni.v1.webapi.PartsManifest.
+ * Use `create(PartsManifestSchema)` to create a new message.
+ */
+export const PartsManifestSchema: GenMessage<PartsManifest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_designs, 40);
+
+/**
+ * PartsEntry is one producer's parts for one variant of a design.
+ *
+ * @generated from message agni.v1.webapi.PartsEntry
+ */
+export type PartsEntry = Message<"agni.v1.webapi.PartsEntry"> & {
+  /**
+   * producer names what made the parts, such as "board" or "sheets".
+   *
+   * @generated from field: string producer = 1;
+   */
+  producer: string;
+
+  /**
+   * variant tells apart the parts one producer makes from one design, such as the sheets' layout
+   * and symbols. A producer with one variant leaves it empty.
+   *
+   * @generated from field: string variant = 2;
+   */
+  variant: string;
+
+  /**
+   * version is the producer's version. A server whose producer has another version makes the parts
+   * again.
+   *
+   * @generated from field: string version = 3;
+   */
+  version: string;
+
+  /**
+   * inputs is a SHA-256 over what the producer read, the files and options both. Parts made from
+   * the same inputs by the same version are the same parts.
+   *
+   * @generated from field: string inputs = 4;
+   */
+  inputs: string;
+
+  /**
+   * @generated from field: agni.v1.webapi.PartsState state = 5;
+   */
+  state: PartsState;
+
+  /**
+   * catalog is the part that lists the producer's parts, BoardPartCatalog or SheetPartCatalog by its
+   * type. It is set once a build is done, and stays on the last done build while a newer one runs.
+   *
+   * @generated from field: agni.v1.webapi.PartRef catalog = 6;
+   */
+  catalog?: PartRef | undefined;
+
+  /**
+   * parts counts the parts catalog names.
+   *
+   * @generated from field: int64 parts = 7;
+   */
+  parts: bigint;
+
+  /**
+   * built is when catalog's build finished, and took_ms how long it ran.
+   *
+   * @generated from field: google.protobuf.Timestamp built = 8;
+   */
+  built?: Timestamp | undefined;
+
+  /**
+   * @generated from field: int64 took_ms = 9;
+   */
+  tookMs: bigint;
+
+  /**
+   * building is set while a build for newer inputs runs, or after one failed. Readers keep reading
+   * catalog until it is done.
+   *
+   * @generated from field: agni.v1.webapi.PartsBuild building = 10;
+   */
+  building?: PartsBuild | undefined;
+};
+
+/**
+ * Describes the message agni.v1.webapi.PartsEntry.
+ * Use `create(PartsEntrySchema)` to create a new message.
+ */
+export const PartsEntrySchema: GenMessage<PartsEntry> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_designs, 41);
+
+/**
+ * PartsBuild is a build of a producer's parts that has not replaced the entry's catalog.
+ *
+ * @generated from message agni.v1.webapi.PartsBuild
+ */
+export type PartsBuild = Message<"agni.v1.webapi.PartsBuild"> & {
+  /**
+   * @generated from field: string inputs = 1;
+   */
+  inputs: string;
+
+  /**
+   * @generated from field: string version = 2;
+   */
+  version: string;
+
+  /**
+   * @generated from field: agni.v1.webapi.PartsState state = 3;
+   */
+  state: PartsState;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp started = 4;
+   */
+  started?: Timestamp | undefined;
+
+  /**
+   * error says why a FAILED build failed.
+   *
+   * @generated from field: string error = 5;
+   */
+  error: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.PartsBuild.
+ * Use `create(PartsBuildSchema)` to create a new message.
+ */
+export const PartsBuildSchema: GenMessage<PartsBuild> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_designs, 42);
 
 /**
  * DesignRevisionSource says what ListDesignRevisions lists.
@@ -1773,6 +1988,39 @@ export const ArtifactTypeSchema: GenEnum<ArtifactType> = /*@__PURE__*/
   enumDesc(file_agni_v1_webapi_designs, 4);
 
 /**
+ * PartsState says where a producer's build stands.
+ *
+ * @generated from enum agni.v1.webapi.PartsState
+ */
+export enum PartsState {
+  /**
+   * @generated from enum value: PARTS_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: PARTS_STATE_BUILDING = 1;
+   */
+  BUILDING = 1,
+
+  /**
+   * @generated from enum value: PARTS_STATE_DONE = 2;
+   */
+  DONE = 2,
+
+  /**
+   * @generated from enum value: PARTS_STATE_FAILED = 3;
+   */
+  FAILED = 3,
+}
+
+/**
+ * Describes the enum agni.v1.webapi.PartsState.
+ */
+export const PartsStateSchema: GenEnum<PartsState> = /*@__PURE__*/
+  enumDesc(file_agni_v1_webapi_designs, 5);
+
+/**
  * This file defines DesignService, which keeps the designs a server holds (agni issues 1694, 1696).
  * A design is named "designs/{design}". It holds artifacts, each one source of the design such as a
  * schematic with its sheets, a board, or a BOM. It ties to no project, and a project lists it by
@@ -1915,6 +2163,21 @@ export const DesignService: GenService<{
     methodKind: "unary";
     input: typeof ImportDesignFilesRequestSchema;
     output: typeof ImportDesignFilesResponseSchema;
+  },
+  /**
+   * GetPartsManifest answers what a design's parts hold (agni issue 2240). When a design is written,
+   * the server turns each kind of its data into parts, the board's layers and each schematic sheet,
+   * and the manifest says for each kind which version of the design's files its parts were made
+   * from, whether they are done, and the catalog that lists them. name is
+   * "designs/{design}/partsManifest". A design the server has not prepared answers an empty
+   * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+   *
+   * @generated from rpc agni.v1.webapi.DesignService.GetPartsManifest
+   */
+  getPartsManifest: {
+    methodKind: "unary";
+    input: typeof GetPartsManifestRequestSchema;
+    output: typeof PartsManifestSchema;
   },
   /**
    * AddDesigns makes designs from boards in a mounted folder (agni issue 1736). The server proposes

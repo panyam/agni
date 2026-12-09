@@ -51,6 +51,7 @@ private static final long serialVersionUID = 0L;
             io.github.panyam.agni.v1.webapi.ImportDesignFilesResponse.class, io.github.panyam.agni.v1.webapi.ImportDesignFilesResponse.Builder.class);
   }
 
+  private int bitField0_;
   public static final int ARTIFACTS_FIELD_NUMBER = 1;
   @SuppressWarnings("serial")
   private java.util.List<io.github.panyam.agni.v1.webapi.Artifact> artifacts_;
@@ -165,6 +166,44 @@ private static final long serialVersionUID = 0L;
     return unread_.getByteString(index);
   }
 
+  public static final int MANIFEST_FIELD_NUMBER = 3;
+  private io.github.panyam.agni.v1.webapi.PartsManifest manifest_;
+  /**
+   * <pre>
+   * manifest is the design's parts manifest when the request set wait_prepared.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartsManifest manifest = 3 [json_name = "manifest"];</code>
+   * @return Whether the manifest field is set.
+   */
+  @java.lang.Override
+  public boolean hasManifest() {
+    return ((bitField0_ & 0x00000001) != 0);
+  }
+  /**
+   * <pre>
+   * manifest is the design's parts manifest when the request set wait_prepared.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartsManifest manifest = 3 [json_name = "manifest"];</code>
+   * @return The manifest.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.PartsManifest getManifest() {
+    return manifest_ == null ? io.github.panyam.agni.v1.webapi.PartsManifest.getDefaultInstance() : manifest_;
+  }
+  /**
+   * <pre>
+   * manifest is the design's parts manifest when the request set wait_prepared.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartsManifest manifest = 3 [json_name = "manifest"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.PartsManifestOrBuilder getManifestOrBuilder() {
+    return manifest_ == null ? io.github.panyam.agni.v1.webapi.PartsManifest.getDefaultInstance() : manifest_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -184,6 +223,9 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < unread_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 2, unread_.getRaw(i));
+    }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      output.writeMessage(3, getManifest());
     }
     getUnknownFields().writeTo(output);
   }
@@ -205,6 +247,10 @@ private static final long serialVersionUID = 0L;
       }
       size += dataSize;
       size += 1 * getUnreadList().size();
+    }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(3, getManifest());
     }
     return size;
   }
@@ -234,6 +280,11 @@ private static final long serialVersionUID = 0L;
         .equals(other.getArtifactsList())) return false;
     if (!getUnreadList()
         .equals(other.getUnreadList())) return false;
+    if (hasManifest() != other.hasManifest()) return false;
+    if (hasManifest()) {
+      if (!getManifest()
+          .equals(other.getManifest())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -252,6 +303,10 @@ private static final long serialVersionUID = 0L;
     if (getUnreadCount() > 0) {
       hash = (37 * hash) + UNREAD_FIELD_NUMBER;
       hash = (53 * hash) + getUnreadList().hashCode();
+    }
+    if (hasManifest()) {
+      hash = (37 * hash) + MANIFEST_FIELD_NUMBER;
+      hash = (53 * hash) + getManifest().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -372,13 +427,20 @@ private static final long serialVersionUID = 0L;
 
     // Construct using io.github.panyam.agni.v1.webapi.ImportDesignFilesResponse.newBuilder()
     private Builder() {
-
+      maybeForceBuilderInitialization();
     }
 
     private Builder(
         com.google.protobuf.GeneratedMessage.BuilderParent parent) {
       super(parent);
-
+      maybeForceBuilderInitialization();
+    }
+    private void maybeForceBuilderInitialization() {
+      if (com.google.protobuf.GeneratedMessage
+              .alwaysUseFieldBuilders) {
+        internalGetArtifactsFieldBuilder();
+        internalGetManifestFieldBuilder();
+      }
     }
     @java.lang.Override
     public Builder clear() {
@@ -393,6 +455,11 @@ private static final long serialVersionUID = 0L;
       bitField0_ = (bitField0_ & ~0x00000001);
       unread_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      manifest_ = null;
+      if (manifestBuilder_ != null) {
+        manifestBuilder_.dispose();
+        manifestBuilder_ = null;
+      }
       return this;
     }
 
@@ -443,6 +510,14 @@ private static final long serialVersionUID = 0L;
         unread_.makeImmutable();
         result.unread_ = unread_;
       }
+      int to_bitField0_ = 0;
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        result.manifest_ = manifestBuilder_ == null
+            ? manifest_
+            : manifestBuilder_.build();
+        to_bitField0_ |= 0x00000001;
+      }
+      result.bitField0_ |= to_bitField0_;
     }
 
     @java.lang.Override
@@ -493,6 +568,9 @@ private static final long serialVersionUID = 0L;
         }
         onChanged();
       }
+      if (other.hasManifest()) {
+        mergeManifest(other.getManifest());
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -535,6 +613,13 @@ private static final long serialVersionUID = 0L;
               unread_.add(input.readStringRequireUtf8());
               break;
             } // case 18
+            case 26: {
+              input.readMessage(
+                  internalGetManifestFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000004;
+              break;
+            } // case 26
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1003,6 +1088,161 @@ private static final long serialVersionUID = 0L;
       bitField0_ |= 0x00000002;
       onChanged();
       return this;
+    }
+
+    private io.github.panyam.agni.v1.webapi.PartsManifest manifest_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.PartsManifest, io.github.panyam.agni.v1.webapi.PartsManifest.Builder, io.github.panyam.agni.v1.webapi.PartsManifestOrBuilder> manifestBuilder_;
+    /**
+     * <pre>
+     * manifest is the design's parts manifest when the request set wait_prepared.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartsManifest manifest = 3 [json_name = "manifest"];</code>
+     * @return Whether the manifest field is set.
+     */
+    public boolean hasManifest() {
+      return ((bitField0_ & 0x00000004) != 0);
+    }
+    /**
+     * <pre>
+     * manifest is the design's parts manifest when the request set wait_prepared.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartsManifest manifest = 3 [json_name = "manifest"];</code>
+     * @return The manifest.
+     */
+    public io.github.panyam.agni.v1.webapi.PartsManifest getManifest() {
+      if (manifestBuilder_ == null) {
+        return manifest_ == null ? io.github.panyam.agni.v1.webapi.PartsManifest.getDefaultInstance() : manifest_;
+      } else {
+        return manifestBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * manifest is the design's parts manifest when the request set wait_prepared.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartsManifest manifest = 3 [json_name = "manifest"];</code>
+     */
+    public Builder setManifest(io.github.panyam.agni.v1.webapi.PartsManifest value) {
+      if (manifestBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        manifest_ = value;
+      } else {
+        manifestBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * manifest is the design's parts manifest when the request set wait_prepared.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartsManifest manifest = 3 [json_name = "manifest"];</code>
+     */
+    public Builder setManifest(
+        io.github.panyam.agni.v1.webapi.PartsManifest.Builder builderForValue) {
+      if (manifestBuilder_ == null) {
+        manifest_ = builderForValue.build();
+      } else {
+        manifestBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * manifest is the design's parts manifest when the request set wait_prepared.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartsManifest manifest = 3 [json_name = "manifest"];</code>
+     */
+    public Builder mergeManifest(io.github.panyam.agni.v1.webapi.PartsManifest value) {
+      if (manifestBuilder_ == null) {
+        if (((bitField0_ & 0x00000004) != 0) &&
+          manifest_ != null &&
+          manifest_ != io.github.panyam.agni.v1.webapi.PartsManifest.getDefaultInstance()) {
+          getManifestBuilder().mergeFrom(value);
+        } else {
+          manifest_ = value;
+        }
+      } else {
+        manifestBuilder_.mergeFrom(value);
+      }
+      if (manifest_ != null) {
+        bitField0_ |= 0x00000004;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * manifest is the design's parts manifest when the request set wait_prepared.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartsManifest manifest = 3 [json_name = "manifest"];</code>
+     */
+    public Builder clearManifest() {
+      bitField0_ = (bitField0_ & ~0x00000004);
+      manifest_ = null;
+      if (manifestBuilder_ != null) {
+        manifestBuilder_.dispose();
+        manifestBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * manifest is the design's parts manifest when the request set wait_prepared.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartsManifest manifest = 3 [json_name = "manifest"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartsManifest.Builder getManifestBuilder() {
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return internalGetManifestFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * manifest is the design's parts manifest when the request set wait_prepared.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartsManifest manifest = 3 [json_name = "manifest"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartsManifestOrBuilder getManifestOrBuilder() {
+      if (manifestBuilder_ != null) {
+        return manifestBuilder_.getMessageOrBuilder();
+      } else {
+        return manifest_ == null ?
+            io.github.panyam.agni.v1.webapi.PartsManifest.getDefaultInstance() : manifest_;
+      }
+    }
+    /**
+     * <pre>
+     * manifest is the design's parts manifest when the request set wait_prepared.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartsManifest manifest = 3 [json_name = "manifest"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.PartsManifest, io.github.panyam.agni.v1.webapi.PartsManifest.Builder, io.github.panyam.agni.v1.webapi.PartsManifestOrBuilder> 
+        internalGetManifestFieldBuilder() {
+      if (manifestBuilder_ == null) {
+        manifestBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.PartsManifest, io.github.panyam.agni.v1.webapi.PartsManifest.Builder, io.github.panyam.agni.v1.webapi.PartsManifestOrBuilder>(
+                getManifest(),
+                getParentForChildren(),
+                isClean());
+        manifest_ = null;
+      }
+      return manifestBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.ImportDesignFilesResponse)

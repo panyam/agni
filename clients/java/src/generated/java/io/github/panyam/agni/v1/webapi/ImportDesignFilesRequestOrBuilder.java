@@ -73,4 +73,14 @@ public interface ImportDesignFilesRequestOrBuilder extends
    */
   io.github.panyam.agni.v1.webapi.SnapshotFileOrBuilder getFilesOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * wait_prepared waits for the design's parts, as UpdateArtifactRequest's does.
+   * </pre>
+   *
+   * <code>bool wait_prepared = 3 [json_name = "waitPrepared"];</code>
+   * @return The waitPrepared.
+   */
+  boolean getWaitPrepared();
 }

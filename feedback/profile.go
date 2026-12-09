@@ -30,7 +30,7 @@ type Profile struct {
 	// SeedsOff says the server ran with --warm-seeds=false, as the Helm chart's pods do, so no viewer
 	// step built a browser-engine seed.
 	SeedsOff bool `json:"seeds_off,omitempty"`
-	// BoardPartsOn says the server ran with --board-parts, so the board's layers, keys and features
+	// BoardPartsOn says the server ran with --parts, so the board's layers, keys and features
 	// were answered from its parts (agni issue 2237).
 	BoardPartsOn bool          `json:"board_parts,omitempty"`
 	Steps        []ProfileStep `json:"steps"`
@@ -302,7 +302,7 @@ func (p *Profile) markdown(b *strings.Builder) {
 		}
 	}
 	if p.BoardPartsOn {
-		b.WriteString("\nThe server ran with --board-parts, so it answered the board's layers, keys and features from its parts.\n")
+		b.WriteString("\nThe server ran with --parts, so it answered the board's layers, keys and features and the sheets from their parts.\n")
 	}
 	if p.MaxRSS > 0 {
 		fmt.Fprintf(b, "\nThe OS counted at most %s resident across the whole profile.\n", mib(p.MaxRSS))

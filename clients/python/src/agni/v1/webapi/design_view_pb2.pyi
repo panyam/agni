@@ -812,14 +812,60 @@ class BoardFootprints(_message.Message):
     parts: _containers.RepeatedCompositeFieldContainer[BoardFeaturePart]
     def __init__(self, parts: _Optional[_Iterable[_Union[BoardFeaturePart, _Mapping]]] = ...) -> None: ...
 
-class GetBoardPartsRequest(_message.Message):
-    __slots__ = ("snapshot",)
-    SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
-    snapshot: str
-    def __init__(self, snapshot: _Optional[str] = ...) -> None: ...
+class SheetPartCatalog(_message.Message):
+    __slots__ = ("layout", "symbols", "sheets", "design_name", "undrawn", "back_annotated")
+    LAYOUT_FIELD_NUMBER: _ClassVar[int]
+    SYMBOLS_FIELD_NUMBER: _ClassVar[int]
+    SHEETS_FIELD_NUMBER: _ClassVar[int]
+    DESIGN_NAME_FIELD_NUMBER: _ClassVar[int]
+    UNDRAWN_FIELD_NUMBER: _ClassVar[int]
+    BACK_ANNOTATED_FIELD_NUMBER: _ClassVar[int]
+    layout: str
+    symbols: SymbolSource
+    sheets: _containers.RepeatedCompositeFieldContainer[SheetPart]
+    design_name: str
+    undrawn: _containers.RepeatedCompositeFieldContainer[_geom_pb2.UndrawnPlacement]
+    back_annotated: _containers.RepeatedCompositeFieldContainer[_geom_pb2.BackAnnotatedPlacement]
+    def __init__(self, layout: _Optional[str] = ..., symbols: _Optional[_Union[SymbolSource, str]] = ..., sheets: _Optional[_Iterable[_Union[SheetPart, _Mapping]]] = ..., design_name: _Optional[str] = ..., undrawn: _Optional[_Iterable[_Union[_geom_pb2.UndrawnPlacement, _Mapping]]] = ..., back_annotated: _Optional[_Iterable[_Union[_geom_pb2.BackAnnotatedPlacement, _Mapping]]] = ...) -> None: ...
 
-class GetBoardPartsResponse(_message.Message):
-    __slots__ = ("catalog", "tokens")
+class SheetPart(_message.Message):
+    __slots__ = ("id", "name", "parent_id", "packed", "stats")
+    ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    PARENT_ID_FIELD_NUMBER: _ClassVar[int]
+    PACKED_FIELD_NUMBER: _ClassVar[int]
+    STATS_FIELD_NUMBER: _ClassVar[int]
+    id: str
+    name: str
+    parent_id: str
+    packed: PartRef
+    stats: _geom_packed_pb2.PayloadStats
+    def __init__(self, id: _Optional[str] = ..., name: _Optional[str] = ..., parent_id: _Optional[str] = ..., packed: _Optional[_Union[PartRef, _Mapping]] = ..., stats: _Optional[_Union[_geom_packed_pb2.PayloadStats, _Mapping]] = ...) -> None: ...
+
+class GetPartsRequest(_message.Message):
+    __slots__ = ("snapshot", "board", "sheets")
+    SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
+    BOARD_FIELD_NUMBER: _ClassVar[int]
+    SHEETS_FIELD_NUMBER: _ClassVar[int]
+    snapshot: str
+    board: BoardPartsKind
+    sheets: SheetPartsKind
+    def __init__(self, snapshot: _Optional[str] = ..., board: _Optional[_Union[BoardPartsKind, _Mapping]] = ..., sheets: _Optional[_Union[SheetPartsKind, _Mapping]] = ...) -> None: ...
+
+class BoardPartsKind(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class SheetPartsKind(_message.Message):
+    __slots__ = ("layout", "symbols")
+    LAYOUT_FIELD_NUMBER: _ClassVar[int]
+    SYMBOLS_FIELD_NUMBER: _ClassVar[int]
+    layout: str
+    symbols: SymbolSource
+    def __init__(self, layout: _Optional[str] = ..., symbols: _Optional[_Union[SymbolSource, str]] = ...) -> None: ...
+
+class GetPartsResponse(_message.Message):
+    __slots__ = ("board", "sheets", "tokens")
     class TokensEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -827,8 +873,10 @@ class GetBoardPartsResponse(_message.Message):
         key: str
         value: str
         def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
-    CATALOG_FIELD_NUMBER: _ClassVar[int]
+    BOARD_FIELD_NUMBER: _ClassVar[int]
+    SHEETS_FIELD_NUMBER: _ClassVar[int]
     TOKENS_FIELD_NUMBER: _ClassVar[int]
-    catalog: BoardPartCatalog
+    board: BoardPartCatalog
+    sheets: SheetPartCatalog
     tokens: _containers.ScalarMap[str, str]
-    def __init__(self, catalog: _Optional[_Union[BoardPartCatalog, _Mapping]] = ..., tokens: _Optional[_Mapping[str, str]] = ...) -> None: ...
+    def __init__(self, board: _Optional[_Union[BoardPartCatalog, _Mapping]] = ..., sheets: _Optional[_Union[SheetPartCatalog, _Mapping]] = ..., tokens: _Optional[_Mapping[str, str]] = ...) -> None: ...

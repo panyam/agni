@@ -5,6 +5,7 @@ package agni.v1.webapi;
 option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
 
 import "agni/v1/webapi/checks.proto";
+import "agni/v1/webapi/design_view.proto";
 import "agni/v1/webapi/project.proto";
 import "agni/v1/webapi/snapshot.proto";
 import "google/protobuf/empty.proto";
@@ -80,6 +81,14 @@ service DesignService {
   // of more files, or more bytes by the sizes it lists, than the server's --import-max-files or
   // --import-max-bytes is INVALID_ARGUMENT before any contents are asked for.
   rpc ImportDesignFiles(ImportDesignFilesRequest) returns (ImportDesignFilesResponse);
+
+  // GetPartsManifest answers what a design's parts hold (agni issue 2240). When a design is written,
+  // the server turns each kind of its data into parts, the board's layers and each schematic sheet,
+  // and the manifest says for each kind which version of the design's files its parts were made
+  // from, whether they are done, and the catalog that lists them. name is
+  // "designs/{design}/partsManifest". A design the server has not prepared answers an empty
+  // manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+  rpc GetPartsManifest(GetPartsManifestRequest) returns (PartsManifest);
 
   // AddDesigns makes designs from boards in a mounted folder (agni issue 1736). The server proposes
   // the folder's designs as WorkspaceService.ProposeDesigns does, and a person picks which to add.
@@ -628,12 +637,19 @@ message UpdateArtifactRequest {
   // message says what they read as, so nothing is written. UNSPECIFIED takes whatever the files read
   // as. ARTIFACT_TYPE_BOM is refused, since no format makes a file a BOM.
   ArtifactType expect_type = 3;
+  // wait_prepared answers once the design's parts are made from the files written, or once the
+  // server's --prepare-wait has passed, whichever comes first. GetPartsManifest then says how each
+  // kind stands. A preparation that fails or runs past the wait fails nothing: the files are written.
+  bool wait_prepared = 4;
 }
 
 message BatchUpdateArtifactsRequest {
   string parent = 1; // "designs/{design}"
   // requests each name an artifact of parent. Two naming one artifact is INVALID_ARGUMENT.
   repeated UpdateArtifactRequest requests = 2;
+  // wait_prepared waits for the design's parts once, after every artifact is written, as
+  // UpdateArtifactRequest's does. The requests' own wait_prepared are ignored.
+  bool wait_prepared = 3;
 }
 
 message BatchUpdateArtifactsResponse {
@@ -692,6 +708,8 @@ message ImportDesignFilesRequest {
   string parent = 1; // "designs/{design}"
   // files are the folder's files, each by its path relative to the folder.
   repeated SnapshotFile files = 2;
+  // wait_prepared waits for the design's parts, as UpdateArtifactRequest's does.
+  bool wait_prepared = 3;
 }
 
 message ImportDesignFilesResponse {
@@ -699,4 +717,67 @@ message ImportDesignFilesResponse {
   repeated Artifact artifacts = 1;
   // unread names the files no reader opens, such as a README. They are not stored.
   repeated string unread = 2;
+  // manifest is the design's parts manifest when the request set wait_prepared.
+  PartsManifest manifest = 3;
+}
+
+message GetPartsManifestRequest {
+  string name = 1; // "designs/{design}/partsManifest"
+}
+
+// PartsManifest records how a design's data stands as parts (agni issue 2240). A producer turns one
+// kind of the design into parts, such as "board" for the board's layers and "sheets" for each
+// schematic sheet. The server keeps one manifest per design and rewrites it as producers finish, so
+// a write that changed nothing a producer reads runs that producer no more, and every part a
+// manifest's catalogs name is kept from the sweep that removes old parts.
+message PartsManifest {
+  string name = 1; // "designs/{design}/partsManifest"
+  // entries holds one entry per producer and variant, ordered by producer, then variant.
+  repeated PartsEntry entries = 2;
+  google.protobuf.Timestamp update_time = 3;
+}
+
+// PartsEntry is one producer's parts for one variant of a design.
+message PartsEntry {
+  // producer names what made the parts, such as "board" or "sheets".
+  string producer = 1;
+  // variant tells apart the parts one producer makes from one design, such as the sheets' layout
+  // and symbols. A producer with one variant leaves it empty.
+  string variant = 2;
+  // version is the producer's version. A server whose producer has another version makes the parts
+  // again.
+  string version = 3;
+  // inputs is a SHA-256 over what the producer read, the files and options both. Parts made from
+  // the same inputs by the same version are the same parts.
+  string inputs = 4;
+  PartsState state = 5;
+  // catalog is the part that lists the producer's parts, BoardPartCatalog or SheetPartCatalog by its
+  // type. It is set once a build is done, and stays on the last done build while a newer one runs.
+  PartRef catalog = 6;
+  // parts counts the parts catalog names.
+  int64 parts = 7;
+  // built is when catalog's build finished, and took_ms how long it ran.
+  google.protobuf.Timestamp built = 8;
+  int64 took_ms = 9;
+  // building is set while a build for newer inputs runs, or after one failed. Readers keep reading
+  // catalog until it is done.
+  PartsBuild building = 10;
+}
+
+// PartsBuild is a build of a producer's parts that has not replaced the entry's catalog.
+message PartsBuild {
+  string inputs = 1;
+  string version = 2;
+  PartsState state = 3;
+  google.protobuf.Timestamp started = 4;
+  // error says why a FAILED build failed.
+  string error = 5;
+}
+
+// PartsState says where a producer's build stands.
+enum PartsState {
+  PARTS_STATE_UNSPECIFIED = 0;
+  PARTS_STATE_BUILDING = 1;
+  PARTS_STATE_DONE = 2;
+  PARTS_STATE_FAILED = 3;
 }

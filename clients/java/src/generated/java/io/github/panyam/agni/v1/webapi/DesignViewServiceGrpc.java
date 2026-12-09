@@ -238,35 +238,35 @@ public final class DesignViewServiceGrpc {
     return getGetBoardFeaturesMethod;
   }
 
-  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetBoardPartsRequest,
-      io.github.panyam.agni.v1.webapi.GetBoardPartsResponse> getGetBoardPartsMethod;
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetPartsRequest,
+      io.github.panyam.agni.v1.webapi.GetPartsResponse> getGetPartsMethod;
 
   @io.grpc.stub.annotations.RpcMethod(
-      fullMethodName = SERVICE_NAME + '/' + "GetBoardParts",
-      requestType = io.github.panyam.agni.v1.webapi.GetBoardPartsRequest.class,
-      responseType = io.github.panyam.agni.v1.webapi.GetBoardPartsResponse.class,
+      fullMethodName = SERVICE_NAME + '/' + "GetParts",
+      requestType = io.github.panyam.agni.v1.webapi.GetPartsRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.GetPartsResponse.class,
       methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
-  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetBoardPartsRequest,
-      io.github.panyam.agni.v1.webapi.GetBoardPartsResponse> getGetBoardPartsMethod() {
-    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetBoardPartsRequest, io.github.panyam.agni.v1.webapi.GetBoardPartsResponse> getGetBoardPartsMethod;
-    if ((getGetBoardPartsMethod = DesignViewServiceGrpc.getGetBoardPartsMethod) == null) {
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetPartsRequest,
+      io.github.panyam.agni.v1.webapi.GetPartsResponse> getGetPartsMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetPartsRequest, io.github.panyam.agni.v1.webapi.GetPartsResponse> getGetPartsMethod;
+    if ((getGetPartsMethod = DesignViewServiceGrpc.getGetPartsMethod) == null) {
       synchronized (DesignViewServiceGrpc.class) {
-        if ((getGetBoardPartsMethod = DesignViewServiceGrpc.getGetBoardPartsMethod) == null) {
-          DesignViewServiceGrpc.getGetBoardPartsMethod = getGetBoardPartsMethod =
-              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetBoardPartsRequest, io.github.panyam.agni.v1.webapi.GetBoardPartsResponse>newBuilder()
+        if ((getGetPartsMethod = DesignViewServiceGrpc.getGetPartsMethod) == null) {
+          DesignViewServiceGrpc.getGetPartsMethod = getGetPartsMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetPartsRequest, io.github.panyam.agni.v1.webapi.GetPartsResponse>newBuilder()
               .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
-              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetBoardParts"))
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetParts"))
               .setSampledToLocalTracing(true)
               .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  io.github.panyam.agni.v1.webapi.GetBoardPartsRequest.getDefaultInstance()))
+                  io.github.panyam.agni.v1.webapi.GetPartsRequest.getDefaultInstance()))
               .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  io.github.panyam.agni.v1.webapi.GetBoardPartsResponse.getDefaultInstance()))
-              .setSchemaDescriptor(new DesignViewServiceMethodDescriptorSupplier("GetBoardParts"))
+                  io.github.panyam.agni.v1.webapi.GetPartsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new DesignViewServiceMethodDescriptorSupplier("GetParts"))
               .build();
         }
       }
     }
-    return getGetBoardPartsMethod;
+    return getGetPartsMethod;
   }
 
   private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLayoutReportRequest,
@@ -723,16 +723,19 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
-     * GetBoardParts answers a board's catalog of parts (agni issue 2196). Each part is one message's
-     * bytes, stored by its SHA-256: a layer's geometry, keys or features, the stack, its keys, the
-     * outline or the footprints. A client fetches a part at /parts/{hash}?t={token}, with the token
-     * the response holds for it, and decodes it as the message its PartRef's type names. The parts hold what GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, split
-     * so a server can send each from its store without holding the board.
+     * GetParts answers one kind of a design's catalog of parts (agni issues 2196 and 2240), the kind
+     * the request names: the board's, or the schematic's sheets under a layout and symbol source. Each
+     * part is one message's bytes, stored by its SHA-256, such as a board layer's geometry, keys or
+     * features, or one sheet's packed drawing. A client fetches a part at /parts/{hash}?t={token}, with
+     * the token the response holds for it, and decodes it as the message its PartRef's type names. The
+     * parts hold what GetBoardLayers, GetBoardKeys, GetBoardFeatures and GetSheet answer, split so a
+     * server can send each from its store without holding the design. A new kind of part adds a case
+     * to the request's kind and the response's catalog.
      * </pre>
      */
-    default void getBoardParts(io.github.panyam.agni.v1.webapi.GetBoardPartsRequest request,
-        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardPartsResponse> responseObserver) {
-      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetBoardPartsMethod(), responseObserver);
+    default void getParts(io.github.panyam.agni.v1.webapi.GetPartsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetPartsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetPartsMethod(), responseObserver);
     }
 
     /**
@@ -1019,17 +1022,20 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
-     * GetBoardParts answers a board's catalog of parts (agni issue 2196). Each part is one message's
-     * bytes, stored by its SHA-256: a layer's geometry, keys or features, the stack, its keys, the
-     * outline or the footprints. A client fetches a part at /parts/{hash}?t={token}, with the token
-     * the response holds for it, and decodes it as the message its PartRef's type names. The parts hold what GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, split
-     * so a server can send each from its store without holding the board.
+     * GetParts answers one kind of a design's catalog of parts (agni issues 2196 and 2240), the kind
+     * the request names: the board's, or the schematic's sheets under a layout and symbol source. Each
+     * part is one message's bytes, stored by its SHA-256, such as a board layer's geometry, keys or
+     * features, or one sheet's packed drawing. A client fetches a part at /parts/{hash}?t={token}, with
+     * the token the response holds for it, and decodes it as the message its PartRef's type names. The
+     * parts hold what GetBoardLayers, GetBoardKeys, GetBoardFeatures and GetSheet answer, split so a
+     * server can send each from its store without holding the design. A new kind of part adds a case
+     * to the request's kind and the response's catalog.
      * </pre>
      */
-    public void getBoardParts(io.github.panyam.agni.v1.webapi.GetBoardPartsRequest request,
-        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardPartsResponse> responseObserver) {
+    public void getParts(io.github.panyam.agni.v1.webapi.GetPartsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetPartsResponse> responseObserver) {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
-          getChannel().newCall(getGetBoardPartsMethod(), getCallOptions()), request, responseObserver);
+          getChannel().newCall(getGetPartsMethod(), getCallOptions()), request, responseObserver);
     }
 
     /**
@@ -1301,16 +1307,19 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
-     * GetBoardParts answers a board's catalog of parts (agni issue 2196). Each part is one message's
-     * bytes, stored by its SHA-256: a layer's geometry, keys or features, the stack, its keys, the
-     * outline or the footprints. A client fetches a part at /parts/{hash}?t={token}, with the token
-     * the response holds for it, and decodes it as the message its PartRef's type names. The parts hold what GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, split
-     * so a server can send each from its store without holding the board.
+     * GetParts answers one kind of a design's catalog of parts (agni issues 2196 and 2240), the kind
+     * the request names: the board's, or the schematic's sheets under a layout and symbol source. Each
+     * part is one message's bytes, stored by its SHA-256, such as a board layer's geometry, keys or
+     * features, or one sheet's packed drawing. A client fetches a part at /parts/{hash}?t={token}, with
+     * the token the response holds for it, and decodes it as the message its PartRef's type names. The
+     * parts hold what GetBoardLayers, GetBoardKeys, GetBoardFeatures and GetSheet answer, split so a
+     * server can send each from its store without holding the design. A new kind of part adds a case
+     * to the request's kind and the response's catalog.
      * </pre>
      */
-    public io.github.panyam.agni.v1.webapi.GetBoardPartsResponse getBoardParts(io.github.panyam.agni.v1.webapi.GetBoardPartsRequest request) throws io.grpc.StatusException {
+    public io.github.panyam.agni.v1.webapi.GetPartsResponse getParts(io.github.panyam.agni.v1.webapi.GetPartsRequest request) throws io.grpc.StatusException {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
-          getChannel(), getGetBoardPartsMethod(), getCallOptions(), request);
+          getChannel(), getGetPartsMethod(), getCallOptions(), request);
     }
 
     /**
@@ -1573,16 +1582,19 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
-     * GetBoardParts answers a board's catalog of parts (agni issue 2196). Each part is one message's
-     * bytes, stored by its SHA-256: a layer's geometry, keys or features, the stack, its keys, the
-     * outline or the footprints. A client fetches a part at /parts/{hash}?t={token}, with the token
-     * the response holds for it, and decodes it as the message its PartRef's type names. The parts hold what GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, split
-     * so a server can send each from its store without holding the board.
+     * GetParts answers one kind of a design's catalog of parts (agni issues 2196 and 2240), the kind
+     * the request names: the board's, or the schematic's sheets under a layout and symbol source. Each
+     * part is one message's bytes, stored by its SHA-256, such as a board layer's geometry, keys or
+     * features, or one sheet's packed drawing. A client fetches a part at /parts/{hash}?t={token}, with
+     * the token the response holds for it, and decodes it as the message its PartRef's type names. The
+     * parts hold what GetBoardLayers, GetBoardKeys, GetBoardFeatures and GetSheet answer, split so a
+     * server can send each from its store without holding the design. A new kind of part adds a case
+     * to the request's kind and the response's catalog.
      * </pre>
      */
-    public io.github.panyam.agni.v1.webapi.GetBoardPartsResponse getBoardParts(io.github.panyam.agni.v1.webapi.GetBoardPartsRequest request) {
+    public io.github.panyam.agni.v1.webapi.GetPartsResponse getParts(io.github.panyam.agni.v1.webapi.GetPartsRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
-          getChannel(), getGetBoardPartsMethod(), getCallOptions(), request);
+          getChannel(), getGetPartsMethod(), getCallOptions(), request);
     }
 
     /**
@@ -1852,17 +1864,20 @@ public final class DesignViewServiceGrpc {
 
     /**
      * <pre>
-     * GetBoardParts answers a board's catalog of parts (agni issue 2196). Each part is one message's
-     * bytes, stored by its SHA-256: a layer's geometry, keys or features, the stack, its keys, the
-     * outline or the footprints. A client fetches a part at /parts/{hash}?t={token}, with the token
-     * the response holds for it, and decodes it as the message its PartRef's type names. The parts hold what GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, split
-     * so a server can send each from its store without holding the board.
+     * GetParts answers one kind of a design's catalog of parts (agni issues 2196 and 2240), the kind
+     * the request names: the board's, or the schematic's sheets under a layout and symbol source. Each
+     * part is one message's bytes, stored by its SHA-256, such as a board layer's geometry, keys or
+     * features, or one sheet's packed drawing. A client fetches a part at /parts/{hash}?t={token}, with
+     * the token the response holds for it, and decodes it as the message its PartRef's type names. The
+     * parts hold what GetBoardLayers, GetBoardKeys, GetBoardFeatures and GetSheet answer, split so a
+     * server can send each from its store without holding the design. A new kind of part adds a case
+     * to the request's kind and the response's catalog.
      * </pre>
      */
-    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.GetBoardPartsResponse> getBoardParts(
-        io.github.panyam.agni.v1.webapi.GetBoardPartsRequest request) {
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.GetPartsResponse> getParts(
+        io.github.panyam.agni.v1.webapi.GetPartsRequest request) {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
-          getChannel().newCall(getGetBoardPartsMethod(), getCallOptions()), request);
+          getChannel().newCall(getGetPartsMethod(), getCallOptions()), request);
     }
 
     /**
@@ -2013,7 +2028,7 @@ public final class DesignViewServiceGrpc {
   private static final int METHODID_GET_BOARD_LAYERS = 4;
   private static final int METHODID_GET_BOARD_KEYS = 5;
   private static final int METHODID_GET_BOARD_FEATURES = 6;
-  private static final int METHODID_GET_BOARD_PARTS = 7;
+  private static final int METHODID_GET_PARTS = 7;
   private static final int METHODID_GET_LAYOUT_REPORT = 8;
   private static final int METHODID_GET_BOARD_GEOMETRY = 9;
   private static final int METHODID_GET_BOARD_MESHES = 10;
@@ -2069,9 +2084,9 @@ public final class DesignViewServiceGrpc {
           serviceImpl.getBoardFeatures((io.github.panyam.agni.v1.webapi.GetBoardFeaturesRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardFeaturesResponse>) responseObserver);
           break;
-        case METHODID_GET_BOARD_PARTS:
-          serviceImpl.getBoardParts((io.github.panyam.agni.v1.webapi.GetBoardPartsRequest) request,
-              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetBoardPartsResponse>) responseObserver);
+        case METHODID_GET_PARTS:
+          serviceImpl.getParts((io.github.panyam.agni.v1.webapi.GetPartsRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetPartsResponse>) responseObserver);
           break;
         case METHODID_GET_LAYOUT_REPORT:
           serviceImpl.getLayoutReport((io.github.panyam.agni.v1.webapi.GetLayoutReportRequest) request,
@@ -2177,12 +2192,12 @@ public final class DesignViewServiceGrpc {
               io.github.panyam.agni.v1.webapi.GetBoardFeaturesResponse>(
                 service, METHODID_GET_BOARD_FEATURES)))
         .addMethod(
-          getGetBoardPartsMethod(),
+          getGetPartsMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
             new MethodHandlers<
-              io.github.panyam.agni.v1.webapi.GetBoardPartsRequest,
-              io.github.panyam.agni.v1.webapi.GetBoardPartsResponse>(
-                service, METHODID_GET_BOARD_PARTS)))
+              io.github.panyam.agni.v1.webapi.GetPartsRequest,
+              io.github.panyam.agni.v1.webapi.GetPartsResponse>(
+                service, METHODID_GET_PARTS)))
         .addMethod(
           getGetLayoutReportMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
@@ -2301,7 +2316,7 @@ public final class DesignViewServiceGrpc {
               .addMethod(getGetBoardLayersMethod())
               .addMethod(getGetBoardKeysMethod())
               .addMethod(getGetBoardFeaturesMethod())
-              .addMethod(getGetBoardPartsMethod())
+              .addMethod(getGetPartsMethod())
               .addMethod(getGetLayoutReportMethod())
               .addMethod(getGetBoardGeometryMethod())
               .addMethod(getGetBoardMeshesMethod())

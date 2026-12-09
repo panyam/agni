@@ -2468,9 +2468,9 @@ pub struct LayerLength {
     #[prost(double, tag="2")]
     pub length_mm: f64,
 }
-// A board read as parts (agni issue 2196). A viewer asks GetBoardParts for a small
+// A board read as parts (agni issue 2196). A viewer asks GetParts for a small
 // catalog, then fetches the parts it shows, one at a time, by key. A part is one message's bytes,
-// stored by their SHA-256 and never changed. docsite/content/architecture/board-parts.md has the
+// stored by their SHA-256 and never changed. docsite/content/architecture/parts.md has the
 // contract, the fetch at /parts/{hash} included.
 
 /// PartRef describes one part to a client without saying where it lives. A server serves it at
@@ -2574,23 +2574,99 @@ pub struct BoardFootprints {
     #[prost(message, repeated, tag="1")]
     pub parts: ::prost::alloc::vec::Vec<BoardFeaturePart>,
 }
+/// SheetPartCatalog lists a schematic's sheets as parts, under one layout and symbol source.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SheetPartCatalog {
+    /// layout is the layout the sheets were drawn in, as GetSummary names it.
+    #[prost(string, tag="1")]
+    pub layout: ::prost::alloc::string::String,
+    #[prost(enumeration="SymbolSource", tag="2")]
+    pub symbols: i32,
+    /// sheets are in the drawing's order, as GetSummary lists them.
+    #[prost(message, repeated, tag="3")]
+    pub sheets: ::prost::alloc::vec::Vec<SheetPart>,
+    /// design_name, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+    /// catalog once the drawing is no longer kept. design_name is the name the drawing gives the design,
+    /// which GetSummary answers as name under the faithful layout.
+    #[prost(string, tag="4")]
+    pub design_name: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="5")]
+    pub undrawn: ::prost::alloc::vec::Vec<super::geom::UndrawnPlacement>,
+    #[prost(message, repeated, tag="6")]
+    pub back_annotated: ::prost::alloc::vec::Vec<super::geom::BackAnnotatedPlacement>,
+}
+/// SheetPart is one sheet of a SheetPartCatalog.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct GetBoardPartsRequest {
-    /// snapshot names the design whose board to list, "snapshots/{snapshot}".
+pub struct SheetPart {
+    #[prost(string, tag="1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub parent_id: ::prost::alloc::string::String,
+    /// packed decodes as agni.v1.geom.PackedSheet, the bytes GetSheet answers in PACKED.
+    #[prost(message, optional, tag="4")]
+    pub packed: ::core::option::Option<PartRef>,
+    /// stats counts the sheet's primitives and labels.
+    #[prost(message, optional, tag="5")]
+    pub stats: ::core::option::Option<super::geom::PayloadStats>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetPartsRequest {
+    /// snapshot names the design whose parts to list, "snapshots/{snapshot}".
     #[prost(string, tag="1")]
     pub snapshot: ::prost::alloc::string::String,
+    /// kind names the producer whose catalog to answer.
+    #[prost(oneof="get_parts_request::Kind", tags="2, 3")]
+    pub kind: ::core::option::Option<get_parts_request::Kind>,
+}
+/// Nested message and enum types in `GetPartsRequest`.
+pub mod get_parts_request {
+    /// kind names the producer whose catalog to answer.
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Kind {
+        #[prost(message, tag="2")]
+        Board(super::BoardPartsKind),
+        #[prost(message, tag="3")]
+        Sheets(super::SheetPartsKind),
+    }
+}
+/// BoardPartsKind asks for the board's catalog.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BoardPartsKind {
+}
+/// SheetPartsKind asks for the schematic's catalog of sheets under one layout and symbol source, as
+/// GetSheet draws them. Empty layout is the file's own.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SheetPartsKind {
+    #[prost(string, tag="1")]
+    pub layout: ::prost::alloc::string::String,
+    #[prost(enumeration="SymbolSource", tag="2")]
+    pub symbols: i32,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GetBoardPartsResponse {
-    #[prost(message, optional, tag="1")]
-    pub catalog: ::core::option::Option<BoardPartCatalog>,
+pub struct GetPartsResponse {
     /// tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
     /// the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
-    /// client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
-    /// the catalog rather than in it, so a catalog stays the same bytes for every caller and every
-    /// call. A server that checks no tokens leaves it empty.
-    #[prost(map="string, string", tag="2")]
+    /// client asks GetParts again for fresh ones when a fetch answers 403. The tokens sit beside the
+    /// catalog rather than in it, so a catalog stays the same bytes for every caller and every call. A
+    /// server that checks no tokens leaves it empty.
+    #[prost(map="string, string", tag="3")]
     pub tokens: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// catalog is the kind of catalog the request named.
+    #[prost(oneof="get_parts_response::Catalog", tags="1, 2")]
+    pub catalog: ::core::option::Option<get_parts_response::Catalog>,
+}
+/// Nested message and enum types in `GetPartsResponse`.
+pub mod get_parts_response {
+    /// catalog is the kind of catalog the request named.
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Catalog {
+        #[prost(message, tag="1")]
+        Board(super::BoardPartCatalog),
+        #[prost(message, tag="2")]
+        Sheets(super::SheetPartCatalog),
+    }
 }
 /// SheetFormat selects which renderer draws a sheet. It is a separate axis from
 /// GetSheetRequest.layout, which picks faithful or auto-layout geometry. layout chooses the
@@ -3774,6 +3850,11 @@ pub struct UpdateArtifactRequest {
     /// as. ARTIFACT_TYPE_BOM is refused, since no format makes a file a BOM.
     #[prost(enumeration="ArtifactType", tag="3")]
     pub expect_type: i32,
+    /// wait_prepared answers once the design's parts are made from the files written, or once the
+    /// server's --prepare-wait has passed, whichever comes first. GetPartsManifest then says how each
+    /// kind stands. A preparation that fails or runs past the wait fails nothing: the files are written.
+    #[prost(bool, tag="4")]
+    pub wait_prepared: bool,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct BatchUpdateArtifactsRequest {
@@ -3783,6 +3864,10 @@ pub struct BatchUpdateArtifactsRequest {
     /// requests each name an artifact of parent. Two naming one artifact is INVALID_ARGUMENT.
     #[prost(message, repeated, tag="2")]
     pub requests: ::prost::alloc::vec::Vec<UpdateArtifactRequest>,
+    /// wait_prepared waits for the design's parts once, after every artifact is written, as
+    /// UpdateArtifactRequest's does. The requests' own wait_prepared are ignored.
+    #[prost(bool, tag="3")]
+    pub wait_prepared: bool,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct BatchUpdateArtifactsResponse {
@@ -3865,6 +3950,9 @@ pub struct ImportDesignFilesRequest {
     /// files are the folder's files, each by its path relative to the folder.
     #[prost(message, repeated, tag="2")]
     pub files: ::prost::alloc::vec::Vec<SnapshotFile>,
+    /// wait_prepared waits for the design's parts, as UpdateArtifactRequest's does.
+    #[prost(bool, tag="3")]
+    pub wait_prepared: bool,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ImportDesignFilesResponse {
@@ -3874,6 +3962,83 @@ pub struct ImportDesignFilesResponse {
     /// unread names the files no reader opens, such as a README. They are not stored.
     #[prost(string, repeated, tag="2")]
     pub unread: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// manifest is the design's parts manifest when the request set wait_prepared.
+    #[prost(message, optional, tag="3")]
+    pub manifest: ::core::option::Option<PartsManifest>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetPartsManifestRequest {
+    /// "designs/{design}/partsManifest"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// PartsManifest records how a design's data stands as parts (agni issue 2240). A producer turns one
+/// kind of the design into parts, such as "board" for the board's layers and "sheets" for each
+/// schematic sheet. The server keeps one manifest per design and rewrites it as producers finish, so
+/// a write that changed nothing a producer reads runs that producer no more, and every part a
+/// manifest's catalogs name is kept from the sweep that removes old parts.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct PartsManifest {
+    /// "designs/{design}/partsManifest"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// entries holds one entry per producer and variant, ordered by producer, then variant.
+    #[prost(message, repeated, tag="2")]
+    pub entries: ::prost::alloc::vec::Vec<PartsEntry>,
+    #[prost(message, optional, tag="3")]
+    pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// PartsEntry is one producer's parts for one variant of a design.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PartsEntry {
+    /// producer names what made the parts, such as "board" or "sheets".
+    #[prost(string, tag="1")]
+    pub producer: ::prost::alloc::string::String,
+    /// variant tells apart the parts one producer makes from one design, such as the sheets' layout
+    /// and symbols. A producer with one variant leaves it empty.
+    #[prost(string, tag="2")]
+    pub variant: ::prost::alloc::string::String,
+    /// version is the producer's version. A server whose producer has another version makes the parts
+    /// again.
+    #[prost(string, tag="3")]
+    pub version: ::prost::alloc::string::String,
+    /// inputs is a SHA-256 over what the producer read, the files and options both. Parts made from
+    /// the same inputs by the same version are the same parts.
+    #[prost(string, tag="4")]
+    pub inputs: ::prost::alloc::string::String,
+    #[prost(enumeration="PartsState", tag="5")]
+    pub state: i32,
+    /// catalog is the part that lists the producer's parts, BoardPartCatalog or SheetPartCatalog by its
+    /// type. It is set once a build is done, and stays on the last done build while a newer one runs.
+    #[prost(message, optional, tag="6")]
+    pub catalog: ::core::option::Option<PartRef>,
+    /// parts counts the parts catalog names.
+    #[prost(int64, tag="7")]
+    pub parts: i64,
+    /// built is when catalog's build finished, and took_ms how long it ran.
+    #[prost(message, optional, tag="8")]
+    pub built: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(int64, tag="9")]
+    pub took_ms: i64,
+    /// building is set while a build for newer inputs runs, or after one failed. Readers keep reading
+    /// catalog until it is done.
+    #[prost(message, optional, tag="10")]
+    pub building: ::core::option::Option<PartsBuild>,
+}
+/// PartsBuild is a build of a producer's parts that has not replaced the entry's catalog.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PartsBuild {
+    #[prost(string, tag="1")]
+    pub inputs: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub version: ::prost::alloc::string::String,
+    #[prost(enumeration="PartsState", tag="3")]
+    pub state: i32,
+    #[prost(message, optional, tag="4")]
+    pub started: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// error says why a FAILED build failed.
+    #[prost(string, tag="5")]
+    pub error: ::prost::alloc::string::String,
 }
 /// DesignRevisionSource says what ListDesignRevisions lists.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -4081,6 +4246,39 @@ impl ArtifactType {
             "ARTIFACT_TYPE_SYMBOLS" => Some(Self::Symbols),
             "ARTIFACT_TYPE_PARAMS" => Some(Self::Params),
             "ARTIFACT_TYPE_BOM" => Some(Self::Bom),
+            _ => None,
+        }
+    }
+}
+/// PartsState says where a producer's build stands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum PartsState {
+    Unspecified = 0,
+    Building = 1,
+    Done = 2,
+    Failed = 3,
+}
+impl PartsState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "PARTS_STATE_UNSPECIFIED",
+            Self::Building => "PARTS_STATE_BUILDING",
+            Self::Done => "PARTS_STATE_DONE",
+            Self::Failed => "PARTS_STATE_FAILED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "PARTS_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "PARTS_STATE_BUILDING" => Some(Self::Building),
+            "PARTS_STATE_DONE" => Some(Self::Done),
+            "PARTS_STATE_FAILED" => Some(Self::Failed),
             _ => None,
         }
     }

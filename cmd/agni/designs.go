@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"github.com/panyam/goapplib/storage/mounts"
 	"io"
 	"io/fs"
 	"maps"
@@ -14,6 +13,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"github.com/panyam/goapplib/storage/mounts"
 
 	"connectrpc.com/connect"
 	"github.com/spf13/cobra"
@@ -229,7 +230,7 @@ refuses files that read as another type, and writes nothing.`,
 			if err != nil {
 				return err
 			}
-			req := &webapi.UpdateArtifactRequest{Artifact: files.artifact(service.ArtifactName(designID(args[0]), args[1])), AllowMissing: true, ExpectType: expect}
+			req := &webapi.UpdateArtifactRequest{Artifact: files.artifact(service.ArtifactName(designID(args[0]), args[1])), AllowMissing: true, ExpectType: expect, WaitPrepared: true}
 			a, err := retryUpload(cmd.Context(), c, files, func() (*webapi.Artifact, error) { return unary(cmd.Context(), c.designs.UpdateArtifact, req) })
 			if err != nil {
 				return err
@@ -1055,7 +1056,9 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir, id, title, s
 	}
 	// The server groups the files into artifacts (ImportDesignFiles, agni issue 1719), as the viewer's
 	// upload does, so the two cannot group one folder two ways.
-	req := &webapi.ImportDesignFilesRequest{Parent: name, Files: all.files}
+	// It waits for the server to make the design's parts (agni issue 2240), up to the server's
+	// --prepare-wait, so the first open after a push finds them.
+	req := &webapi.ImportDesignFilesRequest{Parent: name, Files: all.files, WaitPrepared: true}
 	resp, err := retryUpload(ctx, c, all, func() (*webapi.ImportDesignFilesResponse, error) {
 		return unary(ctx, c.designs.ImportDesignFiles, req)
 	})
@@ -1085,7 +1088,27 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir, id, title, s
 	if u := resp.GetUnread(); len(u) > 0 {
 		fmt.Fprintf(w, "not kept, as no reader opens them: %s\n", strings.Join(u, ", "))
 	}
+	printManifest(w, resp.GetManifest())
 	return nil
+}
+
+// printManifest says how each kind of the design's parts stands, a line each, and nothing for a
+// server that keeps no parts.
+func printManifest(w io.Writer, m *webapi.PartsManifest) {
+	for _, e := range m.GetEntries() {
+		what := e.GetProducer()
+		if v := e.GetVariant(); v != "" {
+			what += " (" + v + ")"
+		}
+		switch {
+		case e.GetBuilding().GetState() == webapi.PartsState_PARTS_STATE_FAILED:
+			fmt.Fprintf(w, "parts: %s failed: %s\n", what, e.GetBuilding().GetError())
+		case e.GetBuilding() != nil:
+			fmt.Fprintf(w, "parts: %s still being made\n", what)
+		case e.GetState() == webapi.PartsState_PARTS_STATE_DONE:
+			fmt.Fprintf(w, "parts: %s ready, %d parts in %d ms\n", what, e.GetParts(), e.GetTookMs())
+		}
+	}
 }
 
 // localDescriptor is the part of a local design.yaml push reads for defaults. It reads loosely, as

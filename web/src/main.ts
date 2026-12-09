@@ -1148,6 +1148,9 @@ class AppRoot extends BaseComponent {
             return { svg: "", packed: b.packed, chunks: b.chunks, boardLayers: b.boardLayers, boardStack: b.boardStack, boardStats: b.boardStats };
           }
           const format = mode === "webgl" ? SheetFormat.PACKED : SheetFormat.SVG;
+          // Under ?parts=1 a packed sheet comes from its part (agni issue 2240).
+          const fromParts = sheetId !== "board" && format === SheetFormat.PACKED ? await presenter.packedSheetFromParts(await d.snapshot, sheetId, d.layout, d.symbols) : null;
+          if (fromParts) return { svg: "", packed: fromParts, boardLayers: [], boardStack: undefined };
           const resp = await designViewClient().getSheet({ snapshot: await d.snapshot, sheet: sheetId, layout: d.layout, symbols: d.symbols, format });
           if (sheetId === "board") await presenter.boardDrawn();
           return {
