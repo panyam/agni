@@ -169,15 +169,17 @@ describe("edgeDistance on large rings", () => {
   }
   const ringSegs = (ring: P[]): [P, P][] => ring.map((p, i) => [p, ring[(i + 1) % ring.length]]);
 
-  it("tests under a twentieth of every pair for a 10,000-point pour against a 2,000-segment outline", () => {
-    const ring = star(10_000, 40, 3);
-    const outline = [closed(star(2_000, 47, 1.5, 50, 50, 1))];
+  // The sizes keep the all-pairs answer inside the test's time on a CI runner. The team's 114,060-point
+  // ring against 453 segments is in the PR's numbers.
+  it("tests under a fiftieth of every pair for a 5,000-point pour against a 1,000-segment outline", () => {
+    const ring = star(5_000, 40, 3);
+    const outline = [closed(star(1_000, 47, 1.5, 50, 50, 1))];
     const count = { segments: 0 };
     const d = edgeDistance(pour(ring), outline, count)!;
     expect(d).toBeCloseTo(allPairs(ringSegs(ring), outline), 9);
     expect(count.segments).toBeGreaterThan(0);
-    // Every pair is 20,000,000.
-    expect(count.segments).toBeLessThan(1_000_000);
+    // Every pair is 5,000,000.
+    expect(count.segments).toBeLessThan(100_000);
   });
 
   it("agrees with every pair on shapes near, touching and crossing the outline", () => {
@@ -240,13 +242,13 @@ describe("featureGap on large rings", () => {
     return Math.max(0, d - A.round - B.round);
   }
 
-  it("tests under a tenth of every pair between two 5,000-point planes", () => {
-    const a = pour(star(5_000, 20, 2, 30, 50)), b = pour(star(5_000, 20, 2, 75, 50, 1));
+  it("tests under a fiftieth of every pair between two 2,000-point planes", () => {
+    const a = pour(star(2_000, 20, 2, 30, 50)), b = pour(star(2_000, 20, 2, 75, 50, 1));
     const count = { segments: 0 };
     expect(featureGap(a, b, count)).toBeCloseTo(allPairs(a, b), 9);
     expect(count.segments).toBeGreaterThan(0);
-    // Every pair is 25,000,000.
-    expect(count.segments).toBeLessThan(2_500_000);
+    // Every pair is 4,000,000.
+    expect(count.segments).toBeLessThan(80_000);
   });
 
   it("agrees with every pair on planes apart, crossing, nested, in a hole, and with tracks", () => {
