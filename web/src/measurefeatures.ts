@@ -315,6 +315,8 @@ class SegIndex {
   private readonly cell: number;
   private readonly minX: number;
   private readonly minY: number;
+  private readonly maxX: number;
+  private readonly maxY: number;
   private readonly nx: number;
   private readonly ny: number;
   private seen: Uint32Array;
@@ -333,6 +335,8 @@ class SegIndex {
     this.cell = span / Math.max(1, Math.ceil(Math.sqrt(segs.length) * 2));
     this.minX = minX;
     this.minY = minY;
+    this.maxX = maxX;
+    this.maxY = maxY;
     this.nx = Math.floor((maxX - minX) / this.cell) + 1;
     this.ny = Math.floor((maxY - minY) / this.cell) + 1;
     this.seen = new Uint32Array(segs.length);
@@ -387,6 +391,8 @@ class SegIndex {
   // limit. It searches rings of cells outward from p's cell and stops once no cell left can hold a
   // segment nearer than both.
   nearest(p: BoardPoint, limit = Infinity, count?: { segments: number }): number {
+    // No segment lies nearer than the index's own box.
+    if (Math.hypot(Math.max(this.minX - p.x, 0, p.x - this.maxX), Math.max(this.minY - p.y, 0, p.y - this.maxY)) >= limit) return limit;
     this.nextStamp();
     const x = this.cx(p.x), y = this.cy(p.y);
     let best = limit;
@@ -504,29 +510,46 @@ export function mergeOutlines(os: Outline[]): Outline {
   return { paths: os.flatMap((o) => o.paths), regions: os.flatMap((o) => o.regions), round: Math.max(0, ...os.map((o) => o.round)) };
 }
 
-// gapBetween is the distance between two outlines' edges, and 0 where they touch or overlap.
-export function gapBetween(a: Outline, b: Outline): number {
-  if (outlinesCross(a, b) || holds(a, b) || holds(b, a)) return 0;
-  let d = Infinity;
-  for (const pa of a.paths) for (const pb of b.paths) eachSeg(pa, (p, q) => eachSeg(pb, (r, s) => (d = Math.min(d, segmentDistance(p, q, r, s)))));
-  return Math.max(0, d - a.round - b.round);
+// gapBetween is the distance between two outlines' edges, and 0 where they touch or overlap. It
+// reads both through segment indexes, as edgeDistance does, so two planes of 100k points each
+// measure in well under a second (agni issue 2289).
+//
+// count, when given, adds the segment pairs the call tests.
+export function gapBetween(a: Outline, b: Outline, count?: { segments: number }): number {
+  const sa = pathSegs(a.paths), sb = pathSegs(b.paths);
+  if (sa.length === 0 || sb.length === 0) return Infinity;
+  if (holds(a, sb, count) || holds(b, sa, count)) return 0;
+  return Math.max(0, gapToIndex(sa, new SegIndex(sb), count) - a.round - b.round);
 }
+
+const featureGaps = new WeakMap<Feature, WeakMap<Feature, number>>();
 
 // featureGap is the edge-to-edge clearance between two features' copper, or their courtyards'
-// lines, in millimetres.
-export function featureGap(a: Feature, b: Feature): number {
-  return gapBetween(outlineOf(a), outlineOf(b));
+// lines, in millimetres. It is kept per pair, since the measuring tool asks again on every redraw,
+// and a pan redraws on every frame.
+export function featureGap(a: Feature, b: Feature, count?: { segments: number }): number {
+  const kept = featureGaps.get(a)?.get(b) ?? featureGaps.get(b)?.get(a);
+  if (kept !== undefined) return kept;
+  const d = gapBetween(outlineOf(a), outlineOf(b), count);
+  if (!featureGaps.has(a)) featureGaps.set(a, new WeakMap());
+  featureGaps.get(a)!.set(b, d);
+  return d;
 }
 
-function outlinesCross(a: Outline, b: Outline): boolean {
-  let hit = false;
-  for (const pa of a.paths) for (const pb of b.paths) eachSeg(pa, (p, q) => eachSeg(pb, (r, s) => (hit = hit || segmentsCross(p, q, r, s))));
-  return hit;
+function pathSegs(paths: BoardPoint[][]): Seg[] {
+  const segs: Seg[] = [];
+  for (const path of paths) eachSeg(path, (p, q) => segs.push([p, q]));
+  return segs;
 }
 
-// holds says one of b's points lies inside one of a's regions.
-function holds(a: Outline, b: Outline): boolean {
-  return a.regions.some((reg) => b.paths.some((path) => path.some((p) => pointInRings(p, reg))));
+// holds says one of b's segments lies at least partly inside one of a's regions. A path of b that
+// crosses no ring of a region lies wholly inside it or wholly outside, so its first point says which.
+// Where it does cross, part of it lies inside.
+function holds(a: Outline, sb: Seg[], count?: { segments: number }): boolean {
+  return a.regions.some((reg) => {
+    const edge = new SegIndex(reg.flatMap((ring) => ring.map((p, i): Seg => [p, ring[(i + 1) % ring.length]])));
+    return sb.some(([p, q], i) => (i === 0 || sb[i - 1][1] !== p ? pointInRings(p, reg) : false) || (p !== q && edge.crosses(p, q, count)));
+  });
 }
 
 function eachSeg(path: BoardPoint[], f: (p: BoardPoint, q: BoardPoint) => void): void {

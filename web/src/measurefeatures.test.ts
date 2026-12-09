@@ -194,6 +194,92 @@ describe("edgeDistance on large rings", () => {
   });
 });
 
+// agni issue 2289: the gap between two features' copper goes through the segment index too, so two
+// points on two large planes do not hang the page, and it agrees with the all-pairs answer.
+describe("featureGap on large rings", () => {
+  type P = { x: number; y: number };
+  const star = (n: number, r: number, w: number, cx: number, cy: number, phase = 0): P[] =>
+    Array.from({ length: n }, (_, i) => {
+      const a = (2 * Math.PI * i) / n;
+      const rr = r + w * Math.sin(5 * a + phase) * Math.cos(2 * a);
+      return { x: cx + rr * Math.cos(a), y: cy + rr * Math.sin(a) };
+    });
+  const pour = (outer: P[], ...holes: P[][]): Feature => ({ kind: "pour", rings: [outer, ...holes] }) as unknown as Feature;
+  const track = (a: P, b: P, width: number): Feature => ({ kind: "track", a, b, width }) as unknown as Feature;
+
+  // allPairs is gapBetween as it was before the index, over pours and tracks: 0 where the copper
+  // crosses or one holds a point of the other, else the least distance over every pair of segments.
+  function allPairs(fa: Feature, fb: Feature): number {
+    const cross = (a: P, b: P, c: P, d: P) => {
+      const o = (p: P, q: P, r: P) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
+      return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
+    };
+    const toSeg = (p: P, a: P, b: P) => {
+      const dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy;
+      const t = l === 0 ? 0 : Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l));
+      return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+    };
+    const inRing = (p: P, ring: P[]) => {
+      let c = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const a = ring[i], b = ring[j];
+        if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) c = !c;
+      }
+      return c;
+    };
+    const shape = (f: Feature) => {
+      if (f.kind === "track") return { segs: [[f.a, f.b]] as [P, P][], pts: [f.a, f.b], rings: [] as P[][], round: f.width / 2 };
+      const segs = f.rings.flatMap((r) => r.map((p, i) => [p, r[(i + 1) % r.length]] as [P, P]));
+      return { segs, pts: f.rings.flat(), rings: f.rings, round: 0 };
+    };
+    const A = shape(fa), B = shape(fb);
+    const inside = (p: P, rings: P[][]) => rings.length > 0 && inRing(p, rings[0]) && !rings.slice(1).some((h) => inRing(p, h));
+    if (B.pts.some((p) => inside(p, A.rings)) || A.pts.some((p) => inside(p, B.rings))) return 0;
+    let d = Infinity;
+    for (const [a, b] of A.segs) for (const [c, e] of B.segs) d = Math.min(d, cross(a, b, c, e) ? 0 : Math.min(toSeg(a, c, e), toSeg(b, c, e), toSeg(c, a, b), toSeg(e, a, b)));
+    return Math.max(0, d - A.round - B.round);
+  }
+
+  it("tests under a tenth of every pair between two 5,000-point planes", () => {
+    const a = pour(star(5_000, 20, 2, 30, 50)), b = pour(star(5_000, 20, 2, 75, 50, 1));
+    const count = { segments: 0 };
+    expect(featureGap(a, b, count)).toBeCloseTo(allPairs(a, b), 9);
+    expect(count.segments).toBeGreaterThan(0);
+    // Every pair is 25,000,000.
+    expect(count.segments).toBeLessThan(2_500_000);
+  });
+
+  it("agrees with every pair on planes apart, crossing, nested, in a hole, and with tracks", () => {
+    let cases = 0;
+    for (let k = 0; k < 30; k++) {
+      const a = pour(star(60 + 5 * k, 20, 3, 30, 50, k), star(20, 4, 1, 30 + (k % 4), 50));
+      const shapes = [
+        pour(star(40 + 3 * k, 15, 2, 55 + k, 50, k / 2)),
+        pour(star(30, 2, 0.5, 30 + (k % 4), 50)),
+        pour(star(30, 3, 0.5, 20, 48 + (k % 3))),
+        track({ x: 5 + k, y: 50 }, { x: 60, y: 20 + k }, 0.3),
+        track({ x: 30 + (k % 4), y: 50 }, { x: 31 + (k % 4), y: 51 }, 0.2),
+      ];
+      for (const b of shapes) {
+        expect(featureGap(a, b)).toBeCloseTo(allPairs(a, b), 9);
+        expect(featureGap(b, a)).toBeCloseTo(allPairs(a, b), 9);
+        cases++;
+      }
+    }
+    expect(cases).toBe(150);
+  });
+
+  it("measures a pair once, so a redraw on every pan measures nothing", () => {
+    const a = pour(star(500, 20, 2, 30, 50)), b = pour(star(500, 20, 2, 75, 50, 1));
+    const first = { segments: 0 }, again = { segments: 0 };
+    const d = featureGap(a, b, first);
+    expect(featureGap(a, b, again)).toBe(d);
+    expect(featureGap(b, a, again)).toBe(d);
+    expect(first.segments).toBeGreaterThan(0);
+    expect(again.segments).toBe(0);
+  });
+});
+
 // A slotted pad's or via's readout names the slot by its width and length, where a round hole's names
 // its drill (agni issue 2084). The ring is the land's narrow side less the slot's width, both halved.
 describe("a slot's readout", () => {
