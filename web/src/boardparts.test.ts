@@ -3,7 +3,8 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import { create, toBinary, type DescMessage, type MessageShape } from "@bufbuild/protobuf";
 import { BoardFeatureSchema, PackedKeysSchema, PackedSheetSchema } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { BoardFeatureSetSchema, BoardLayerPartsSchema, BoardOutlineSchema, BoardPartCatalogSchema, LayerKeysSchema, PartRefSchema, type PartRef } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
-import { pageReadsParts, partsFeatures, partsFor, partsHalves, type PartsSource } from "./boardparts.js";
+import { fetchPart, pageReadsParts, partsFeatures, partsFor, partsHalves, type PartsSource } from "./boardparts.js";
+import type { PartCache } from "./partcache.js";
 
 async function sha256(b: Uint8Array): Promise<string> {
   const d = await crypto.subtle.digest("SHA-256", new Uint8Array(b));
@@ -72,6 +73,27 @@ describe("a board read from its parts", () => {
     const err = await partsHalves({ cat, tokens: expired, fetch: s.fetch, base: "/parts" }, ["F.Cu"], false).catch((e) => e);
     expect(err).toBeInstanceOf(ConnectError);
     expect((err as ConnectError).code).toBe(Code.NotFound);
+  });
+
+  it("reads a part it fetched before from the part cache, after its token changes", async () => {
+    const s = await store();
+    const ref = await s.put(PackedSheetSchema, create(PackedSheetSchema, {}));
+    const held = new Map<string, ArrayBuffer>();
+    const cache: PartCache = {
+      get: async (r) => held.get(r.hash),
+      put: async (r, b) => void held.set(r.hash, b),
+    };
+    await fetchPart({ tokens: s.tokens, fetch: s.fetch, base: "/parts", cache }, ref, PackedSheetSchema);
+    expect(s.asked).toEqual([ref.hash]);
+
+    // A restarted server signs with a new key, so every token, and every part URL, changes.
+    s.tokens[ref.hash] = "t-after-restart";
+    await fetchPart({ tokens: s.tokens, fetch: s.fetch, base: "/parts", cache }, ref, PackedSheetSchema);
+    expect(s.asked).toEqual([ref.hash]);
+
+    // With no cache the page fetches the part again.
+    await fetchPart({ tokens: s.tokens, fetch: s.fetch, base: "/parts", cache: null }, ref, PackedSheetSchema);
+    expect(s.asked).toEqual([ref.hash, ref.hash]);
   });
 
   it("reads parts only when the page asks with ?parts=1", () => {
