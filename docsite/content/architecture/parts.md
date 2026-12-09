@@ -246,8 +246,10 @@ Say a customer drops a board into a blob container the server mounts. `--ingest-
 each folder of that mount into a stored design (agni issue 2268). A runtime bucket mount pins each
 file at the version it had when the mount was made, so `DesignService.IngestMount` reads the source
 as it is now through the mount's reader, as a linked artifact's sync does. It proposes designs from
-that listing and adds each new one through `AddDesigns`, with every artifact linked to its folder
-and following it. The write reaches the Preparer. A later change to an ingested board reaches its
+that listing and adds them through `AddDesigns` with `on_exists` UPDATE, each artifact linked to its
+own file, or to its folder for an ODB++ job, and following it. A drop lands one file at a time, so a
+later pass brings a design the mount made up to date, adding a board that landed after its
+schematic. The write reaches the Preparer. A later change to an ingested board also reaches its
 design through `SourceChanged` and `PollSources`, as any linked design's does, and the Preparer makes
 its parts again. The server ingests at start, on each `--poll` pass, and on an Event Grid or Graph
 change in the mount's source. A design id the mount did not make is left alone, so a drop never
