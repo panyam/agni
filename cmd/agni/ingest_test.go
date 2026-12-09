@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"testing"
 	"time"
@@ -109,8 +110,8 @@ func TestABoardDroppedIntoAnIngestMountIsPreparedBeforeItsFirstOpen(t *testing.T
 }
 
 // A board dropped into a Blob Storage container that the server mounts at runtime, after the mount
-// was made, becomes a design made into parts, and a later change to its board reaches the design
-// and its parts (agni issue 2268). A runtime bucket mount pins the files it had when it was made, so
+// was made, becomes a design made into parts, even when its schematic lands a pass before its board,
+// and a later change to its board reaches the design and its parts (agni issue 2268). A runtime bucket mount pins the files it had when it was made, so
 // the ingest reads the container as it is now. `make test-stores` runs this against Azurite.
 func TestABoardDroppedIntoAContainerAfterItsMountIsPrepared(t *testing.T) {
 	endpoint, c := azurite(t)
@@ -157,14 +158,44 @@ func TestABoardDroppedIntoAContainerAfterItsMountIsPrepared(t *testing.T) {
 		return b
 	}
 	board := read("gateway.kicad_pcb")
+	// A drop lands one file at a time, so a pass can see the schematic before the board. The design
+	// it makes then gains the board on a later pass.
 	putBlob(t, c, name, "gateway/gateway.kicad_sch", read("gateway.kicad_sch"))
+	waitFor("the schematic dropped after the mount was made did not become a design", func() bool {
+		_, err := designs.GetDesign(ctx, connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/gateway"}))
+		return err == nil
+	})
 	putBlob(t, c, name, "gateway/gateway.kicad_pcb", board)
-	waitFor("the board dropped after the mount was made was not made into parts", func() bool { return boardEntry() != nil })
+	waitFor("the board dropped after its schematic was not made into parts", func() bool { return boardEntry() != nil })
 	first := boardEntry().GetInputs()
+
+	arts, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/gateway"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	follows := map[string]string{}
+	for _, a := range arts.Msg.GetArtifacts() {
+		follows[path.Base(a.GetName())] = a.GetSource().GetPath()
+		if !a.GetSource().GetFollow() {
+			t.Errorf("artifact %s does not follow its source, so a change in the container would never reach it", a.GetName())
+		}
+	}
+	if follows["board"] != "gateway/gateway.kicad_pcb" || follows["schematic"] != "gateway/gateway.kicad_sch" {
+		t.Errorf("the ingested artifacts follow %v; want each its own file, so a sync reads the board as a board", follows)
+	}
 
 	putBlob(t, c, name, "gateway/gateway.kicad_pcb", append(append([]byte{}, board...), '\n'))
 	waitFor("a changed board in the container did not make the design's board parts again", func() bool {
 		e := boardEntry()
 		return e != nil && e.GetInputs() != first
 	})
+	arts, err = designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/gateway"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, a := range arts.Msg.GetArtifacts() {
+		if v := a.GetSource().GetNewerVersion(); v != "" {
+			t.Errorf("after the change, artifact %s is marked newer at the source (%s) rather than synced", a.GetName(), v)
+		}
+	}
 }
