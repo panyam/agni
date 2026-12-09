@@ -74,6 +74,8 @@ export class PickIndex {
   private readonly big: number[] = [];
   // parts lists each part's targets, since an area holds a part only when all of them lie inside.
   private readonly parts = new Map<string, number[]>();
+  // pins lists each pin's targets by "ref.pin", for padCentre to find a pin's lands.
+  private readonly pins = new Map<string, number[]>();
   // triCells holds, for each primitive with more than CELLED_TRIANGLES triangles, its triangles'
   // first vertices by cell, built the first time a pick reaches it.
   private readonly triCells = new Map<number, TriCells>();
@@ -109,7 +111,18 @@ export class PickIndex {
   //
   // count, when given, adds the triangles the pick tests.
   pick(x: number, y: number, perPx: number, hidden: ReadonlySet<number> = new Set(), depth?: Int32Array, count?: PickCount): Selection | null {
-    const near = [...this.near(x, y, PROBE_R * Math.SQRT2 * perPx)];
+    return this.pickAmong([...this.near(x, y, PROBE_R * Math.SQRT2 * perPx)], x, y, perPx, hidden, depth, count);
+  }
+
+  // pinAt returns the pin pick would name at world (x, y), or null where pick names anything else or
+  // nothing. It tests only pins, so the measuring tool's snap never walks a pour (agni issue 2181).
+  // bestOf ranks a pin first, so a pin pick finds is the one pinAt finds.
+  pinAt(x: number, y: number, perPx: number, hidden: ReadonlySet<number> = new Set(), depth?: Int32Array, count?: PickCount): Selection | null {
+    const near = [...this.near(x, y, PROBE_R * Math.SQRT2 * perPx)].filter((i) => this.targets[i].sel.kind === "pin");
+    return this.pickAmong(near, x, y, perPx, hidden, depth, count);
+  }
+
+  private pickAmong(near: number[], x: number, y: number, perPx: number, hidden: ReadonlySet<number>, depth: Int32Array | undefined, count: PickCount | undefined): Selection | null {
     const found: Selection[] = [];
     for (const [dx, dy] of PROBES) {
       // Screen Y runs down and world Y up, so a probe below the click is lower in the world.
@@ -139,8 +152,8 @@ export class PickIndex {
   padCentre(sel: Selection, x: number, y: number, hidden: ReadonlySet<number> = new Set()): { x: number; y: number } | null {
     let best: { x: number; y: number } | null = null;
     let bestD = Infinity;
-    for (const t of this.targets) {
-      if (t.sel.kind !== "pin" || t.sel.ref !== sel.ref || t.sel.pin !== sel.pin) continue;
+    for (const i of this.pins.get(`${sel.ref}.${sel.pin}`) ?? []) {
+      const t = this.targets[i];
       if (hidden.has(this.sheet.primitives[t.primitive].group)) continue;
       const c = { x: (t.bounds.minX + t.bounds.maxX) / 2, y: (t.bounds.minY + t.bounds.maxY) / 2 };
       const d = Math.hypot(c.x - x, c.y - y);
@@ -193,6 +206,12 @@ export class PickIndex {
       const list = this.parts.get(t.sel.ref);
       if (list) list.push(i);
       else this.parts.set(t.sel.ref, [i]);
+    }
+    if (t.sel.kind === "pin") {
+      const key = `${t.sel.ref}.${t.sel.pin}`;
+      const list = this.pins.get(key);
+      if (list) list.push(i);
+      else this.pins.set(key, [i]);
     }
     const b = t.bounds;
     const x0 = this.cellX(b.minX - t.slack), x1 = this.cellX(b.maxX + t.slack);

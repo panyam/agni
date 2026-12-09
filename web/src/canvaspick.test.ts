@@ -161,6 +161,20 @@ describe("PickIndex on a board", () => {
     expect(idx.pick(395, 445, 0)).toEqual({ kind: "component", ref: "U1" });
   });
 
+  it("finds a pin where pick finds one, and nothing where pick names a part or a net", () => {
+    expect(idx.pinAt(420, 420, 0)).toEqual({ kind: "pin", ref: "U1", pin: "1" });
+    expect(idx.pinAt(500, 420, 0)).toBeNull();
+    expect(idx.pinAt(900, 700, 0)).toBeNull();
+    // A probe 5 px out at 4 world units a pixel reaches the pad from 20 units away.
+    expect(idx.pick(420, 460, 4)).toEqual({ kind: "pin", ref: "U1", pin: "1" });
+    expect(idx.pinAt(420, 460, 4)).toEqual({ kind: "pin", ref: "U1", pin: "1" });
+  });
+
+  it("gives a pad's centre from its land", () => {
+    expect(idx.padCentre({ kind: "pin", ref: "U1", pin: "2" }, 570, 410)).toEqual({ x: 580, y: 420 });
+    expect(idx.padCentre({ kind: "pin", ref: "U1", pin: "9" }, 570, 410)).toBeNull();
+  });
+
   it("picks a pad with no number as its part", () => {
     expect(idx.pick(1120, 220, 0)).toEqual({ kind: "component", ref: "U2" });
   });
@@ -229,6 +243,13 @@ describe("PickIndex on a tiled plane", () => {
     expect(idx.pick(305, 3, 0)).toEqual({ kind: "net", net: "GND", netId: "" });
     // The probes sit 5 px out, so at 2 world units a pixel they reach 10 units past the hole's edge.
     expect(idx.pick(55, 55, 2)?.kind).toBe("net");
+  });
+
+  it("tests no triangle of the plane when it looks for a pin", () => {
+    const count = { triangles: 0 };
+    expect(idx.pinAt(42, 42, 1, new Set(), undefined, count)).toBeNull();
+    expect(idx.pinAt(55, 55, 1, new Set(), undefined, count)).toBeNull();
+    expect(count.triangles).toBe(0);
   });
 
   it("tests few triangles over a sweep of the board", () => {
