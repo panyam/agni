@@ -54,14 +54,14 @@ kept one through `readOnlyBoard`, so Measure's features read copies nothing, and
 peak fell again to 577 MB. goapplib v0.8.5's `immutable.Cache.Held` gives the profile a
 `compressed answers` line. Epic #2196 serves a board from parts written at ingest, and blocks #2191.
 PR 2239 closed #2236: `GetBoardParts` lists a board's parts by hash and `/parts/{hash}` fetches one.
-PR 2245 did #2237's measuring half: `agni serve --board-parts` answers the board rpcs from parts,
-`make measure-board-parts RUNS=3` A/Bs one build, and `--diagnostics` carries `cpu_ns` and
-`parts_held_bytes`. With parts a second copy, the pour board's peak is 588 MB off and 733 MB on, at
-equal CPU. #2191's body keeps a server memory journey table, one row per merge that moves it.
-#2237's store half is on `board/parts-store-2237`: PartRef is shaped as goapplib v0.8.12's BlobRef,
-and every module is on v0.8.12. Next there is `blobs.Handler` with a token, a folder store, persisting
-the catalog, dropping the packed board, and the viewer on `fetchBlob`. Then #2246 (pack one layer at
-a time) and #2240 (sheets). goapplib #299 (signed bucket redirects) is not needed for #2237.
+PR 2245 added the `--board-parts` A/B (`make measure-board-parts RUNS=3`). PR 2248 closed #2237:
+parts sit on disk beside `--answers-store` or in a temp folder, `/parts/` serves them through
+goapplib's `blobs.Handler` with a token per part, the catalog persists, and a built catalog drops the
+packed board. `--board-parts` is on by default, and `?parts=1` has the viewer fetch parts itself. The
+design cache held after an open fell from 288 MB to 92 MB. The peak is about 60 MB higher with parts
+on, and #2246 (pack one layer at a time) is next for it. #2247 holds the follow-ups: drop the parsed
+board, a token key replicas share, sweeping old parts, and `MemoryPartStore` as a goapplib pushdown.
+Then #2240 (sheets). #2242's last item is `/popout.html`, which #2244 may already cover.
 
 **Missions #1499 (board open) and #1708 (trust every verdict) closed on 2026-12-08.** #1499's
 slow-link exercise last passed at `632b4dfb`. #1708's `make exercise-checks` passed at `6ef8482c`, and
