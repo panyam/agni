@@ -18,22 +18,16 @@ Last pruned 2026-12-09, at `8ba4d92a`.
 Postgres and a fake Entra issuer, and does not exist yet. #2266 and #2267 (the `azure:` section) are
 next.
 
-**Mission #2276 (an MCP client signs in to agni through Entra) is active since 2026-12-09.** Draft PR
-2288 (`mcp/oauth-2276`) takes all four tickets, #2270 to #2273. `make -C exercises mcp-oauth` is its
-exercise, and step 1 passes: `/mcp` refuses with a challenge naming its RFC 9728 metadata. Next is
-agni as the authorization server through oneauth: DCR, `/authorize` through agni's own sign-in, HS256
-JWTs of 15 minutes from a key derived from `--diagnostics-key-file`, 30-day rotating refresh tokens,
-and a store-backed blacklist, since oneauth's is in memory. The JWT carries the person's sign-in
-claims as `agni_claims`, so `--grant` patterns on groups still match. Then `--mcp-auth none`, which
-acts as the caller `mcp:open` and needs `--trusted-network` off localhost. Only #2275's Azure sandbox
-check (step 6) waits on #2275.
+**Mission #2276 (an MCP client signs in to agni through Entra) is active since 2026-12-09.** 4 of
+6 tickets closed. PR 2288 closed #2270 to #2273, and `make -C exercises mcp-oauth`
+(`TestExerciseMCPOAuth`, which the gate runs) passes steps 1 to 5 at `1a6d2360`. Next ready is
+#2292: listing shows every design's name to every caller, refresh tokens last 7 days rather than the
+30 decided, and a public client can't revoke its own token. The last two wait on panyam/oneauth#598.
+Step 6, Claude Code by hand against the Azure sandbox, waits on #2275.
 
 **The exercises live in `exercises/`** (PR 2286). `make -C exercises <name>` runs
-`make exercise-<name>`, and `make exercises-check` fails a new rule in the root Makefile. The image
-workflow's `exercise-multi-replica` fails on main since PR 2264: `agni trial --profile` read the live
-heap while the compression stage still held an encoder. PR 2285 fixes it, so a PR touching that
-workflow's paths fails the check until 2285 merges. #2287: `make serve`'s `STORE` is `file`, since
-the design-store exercise's `STORE ?= file` comes first.
+`make exercise-<name>`, and `make exercises-check` fails a new rule in the root Makefile. #2287:
+`make serve`'s `STORE` is `file`, since the design-store exercise's `STORE ?= file` comes first.
 
 **Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**.
 32 of its 40 queued tickets are closed. PR 2291 closed #2251: each board text carries its kind, and the layer popup's Text section sets designators, values, notes and board text On, Off or Smart (`web/src/boardtext.ts`), kept per reader. Smart keeps no two labels overlapping and shows values and notes near the cursor. #2294 (P1) holds three exercise rows after PR 2290: the detail board never prepares in 120 s, the pour board peaks about 100 MB higher, and the keepout spiral. PR 2290 closed #2289: Measure's readout measured a plane's distance to the board edge, and the two-point gap, against every segment on every move or redraw, seconds on a team's 114k-point plane. Both now go through a segment index (`SegIndex` in `web/src/measurefeatures.ts`) and are kept per feature or pair. PR 2280 closed #2263: a board view opening in WebGL kept its saved layers only for the render, so headed the exercise's flip, mask and Stack rows failed, and its pop out step now draws the view in SVG before it picks. PR 2285 closed #2258: parts and cached answers compress on one goapplib `compress.Stage` (`--compress-workers`) over a 256 KiB window, so the headed pour board peaks at 525 to 561 MB against the 550 MB baseline (616 to 716 before), and `agni trial --profile` reads its live heap once the stage holds no encoder. PR 2282 closed #2181: where no copper lies near the cursor, Measure's snap fell back to the canvas pick, which walked every plane triangle under nine probes, 300 ms a move on the pour board's new keepout. The memory rows judge only headed. #2265 (P2) still asks whether an ingest process should write the copies apart from serving ones. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
