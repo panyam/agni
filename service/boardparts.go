@@ -22,7 +22,7 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// WithParts keeps the service's board parts in store rather than in a MemoryPartStore.
+// WithParts keeps the service's board parts in store rather than in a blobs.Memory.
 func (s *DesignViewService) WithParts(store PartStore) *DesignViewService {
 	s.parts = store
 	return s
@@ -32,7 +32,7 @@ func (s *DesignViewService) WithParts(store PartStore) *DesignViewService {
 func (s *DesignViewService) Parts() PartStore {
 	s.partsOnce.Do(func() {
 		if s.parts == nil {
-			s.parts = NewMemoryPartStore()
+			s.parts = blobs.NewMemory()
 		}
 	})
 	return s.parts

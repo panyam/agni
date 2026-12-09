@@ -15,6 +15,7 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/memwatch"
 	"github.com/panyam/agni/service"
+	"github.com/panyam/goapplib/storage/blobs"
 )
 
 // diagCall runs one request through a Timing that feeds d, its handler reading one cached layer of
@@ -190,7 +191,7 @@ func TestNoDiagnosticsTimesNoRequestThatDidNotAsk(t *testing.T) {
 func TestAnIntervalLineCountsTheBoardParts(t *testing.T) {
 	var out bytes.Buffer
 	d := newDiag(&out)
-	parts := service.NewMemoryPartStore()
+	parts := blobs.NewMemory()
 	d.Parts = parts
 	d.Start()
 	d.Flush()
