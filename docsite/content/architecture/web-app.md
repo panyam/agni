@@ -258,6 +258,14 @@ page has the full argument.
   failure.
 - `--theme` selects the render palette on the server for both renderers, since the packed payload
   carries the group colors, so WebGL and SVG draw identical colors.
+- Any panel but the canvas can pop out into its own window (agni issue 2175). Say a reviewer pops
+  the board view out onto a second monitor. tsappkit-dock moves the view's elements into a window
+  that opens at `static/popout.html`, and both windows run the page's one script, so a selection
+  follows with no messaging. Two rules keep a view working there. A listener for a drag's moves and
+  release goes on the drawing's own window (`ownerDocument.defaultView`), never on the page's
+  `window`. A style element the viewer rewrites as the reader works comes from `liveStyle()` or
+  carries `data-live-style`, so `web/src/popouts.ts` mirrors it into each window. A WebGL view draws
+  again on a fresh canvas when it changes window, since its context stops once its window closes.
 - A reader's light or dark theme is the page's, not the server's (agni issue 2179). Say a reader
   picks dark from the viewer's theme button. tsappkit's `ThemeManager` keeps the choice under
   `theme` in the browser and sets `<html data-theme>`, and `BasePage.html` sets it before the page

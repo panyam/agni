@@ -10,6 +10,9 @@
 // a chip on its edge's rail. A reader can move a panel into another drawer, into a new one, or back
 // into the grid from its ⋯ menu, and Reset layout puts them back in their drawers.
 import { createDock, type Dock, type DrawerEdge, type PanelDef } from "@panyam/tsappkit-dock";
+import { solidPopoutEvents } from "@panyam/tsappkit-solid";
+import { PopoutDocuments } from "./popouts.js";
+import { appBase } from "./router.js";
 import type { DockviewApi } from "dockview-core";
 import "dockview-core/dist/styles/dockview.css";
 
@@ -21,7 +24,9 @@ const REVIEW = { kind: "drawer", edge: "right", drawer: "review" } as const;
 // the data-dock-panel key of the server-rendered hole. Every panel opens on a fresh page, in the grid
 // or in its drawer. The order is the Panels menu's, and the drawers' tab order.
 export const VIEWER_PANELS: readonly PanelDef[] = [
-  { id: "canvas", title: "Canvas" },
+  // The canvas is the page's own drawing, built once with its listeners on its element, so it stays in
+  // the page. A board for a second monitor is a sheet view, which can pop out (agni issue 2175).
+  { id: "canvas", title: "Canvas", popout: false },
   // Properties describes whatever is selected (agni issue 902), so a fresh page needs it visible or a
   // click on the drawing paints nowhere. Parts tabs with it, since both answer "what is this".
   { id: "properties", title: "Properties" },
@@ -176,6 +181,13 @@ export interface ViewerDock {
   // openAgreement opens the Agreement panel beside the canvas, or brings it forward where it is
   // (openAgreementPanel). It never closes it (agni issue 2188).
   openAgreement(): void;
+  // popouts keeps each popout window's document in step with the page (agni issue 2175).
+  popouts: PopoutDocuments;
+  // onPopout hears a popout window's document arrive (opened) and go, after the dock's own work,
+  // for the page's keys and pointer. onMoved hears a panel whose element changed documents, for a
+  // view to draw on a fresh WebGL canvas.
+  onPopout: ((doc: Document, opened: boolean) => void) | null;
+  onMoved: ((id: string) => void) | null;
 }
 
 // DrawerChip is what a drawer's chip shows: the drawer it opens, the edge it sits on, and the drawer's
@@ -299,6 +311,11 @@ export function createViewerDock(container: HTMLElement, park: HTMLElement, menu
   };
   // The chips go in before the dock exists, so the header has its height when dockview lays the grid
   // out. A button added after shrank the grid, and the query strip with it.
+  const popouts = new PopoutDocuments(doc);
+  const solidEvents = solidPopoutEvents();
+  // viewer is the ViewerDock this returns, set once it is built, so the dock's callbacks reach the
+  // hooks the page sets on it.
+  let viewer: ViewerDock | null = null;
   let dockReady = false;
   showChips(defaultChips());
   const dock: Dock = createDock({
@@ -315,13 +332,22 @@ export function createViewerDock(container: HTMLElement, park: HTMLElement, menu
     },
     // A sheet view that leaves the dock altogether is closed, and one that only moves is not. A move
     // between drawers can change the panel a drawer's chip is named by, so the chips follow.
-    moved: (id, _el, to) => {
+    moved: (id, _el, to, _from, info) => {
       const v = sheetViews.get(id);
       if (v && to === null) {
         sheetViews.delete(id);
         v.closed();
       }
+      if (to !== null && info.documentChanged) viewer?.onMoved?.(id);
       syncChips();
+    },
+    // A panel pops out into a window at this empty page (agni issue 2175), which build.mjs writes.
+    popoutUrl: `${appBase()}static/popout.html`,
+    onDocument: (d, opened) => {
+      solidEvents(d, opened);
+      if (opened) popouts.opened(d);
+      else popouts.closed(d);
+      viewer?.onPopout?.(d, opened);
     },
     drawerChanged: (_edge, open, active, drawer) => {
       if (open && active) fronts.set(drawer, active);
@@ -336,7 +362,7 @@ export function createViewerDock(container: HTMLElement, park: HTMLElement, menu
   dockReady = true;
   syncChips();
   dock.panelsMenu(menuHost);
-  return {
+  viewer = {
     dock,
     toggleShown,
     hideDrawerOf: (id) => {
@@ -370,7 +396,11 @@ export function createViewerDock(container: HTMLElement, park: HTMLElement, menu
       if (v) v.title = title;
       dock.api.getPanel(id)?.api.setTitle(title);
     },
+    popouts,
+    onPopout: null,
+    onMoved: null,
   };
+  return viewer;
 }
 
 // openDiffPanel shows a comparison: the diff view, with its changed-item list in a rail to its right,
