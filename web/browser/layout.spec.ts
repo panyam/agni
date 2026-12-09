@@ -911,10 +911,14 @@ describe("the default dock", () => {
     await withPage(browser, async (page) => {
       await page.goto(`${base()}/mounts/tut/boards/gateway/gateway.edn/view?mode=svg`, { waitUntil: "networkidle" });
       await page.waitForSelector(".query textarea.query-text", { timeout: 30_000 });
-      const tab = page.locator(".dv-tab", { hasText: "Changes" });
-      await tab.hover();
-      await tab.locator(".dv-default-tab-action").click();
-      await expect.poll(() => page.locator(".dv-tab", { hasText: "Changes" }).count()).toBe(0);
+      // Changes rests in the Compare drawer (agni issue 2257), so the Panels menu closes it.
+      const row = async () => {
+        await page.locator(".dock-panels-btn").click();
+        return page.locator(".dock-panels-row", { hasText: "Changes" }).first();
+      };
+      await (await row()).locator(".dock-panels-item").click();
+      await expect.poll(async () => ((await (await row()).textContent()) ?? "").trim().startsWith("✓")).toBe(false);
+      await page.keyboard.press("Escape");
       await page.click("#compare button");
       await page.locator("#compare-tree").getByText("gateway-rev-c.edn").click();
       await page.locator(".dv-tab", { hasText: "Changes" }).waitFor({ timeout: 30_000 });

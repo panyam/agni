@@ -1,6 +1,6 @@
-// The schematic-board agreement lists open as a dock panel beside the sheet they are about (agni
-// issue 2003). Before that fix they opened in a popover above the canvas that nothing could move or
-// close, so it covered the sheet. A press on the chip compares and never puts the panel away (agni
+// The schematic-board agreement lists open as a dock panel (agni issue 2003), in the Compare drawer on
+// the right (agni issue 2257). Before agni issue 2003 they opened in a popover above the canvas that
+// nothing could move or close. A press on the chip compares and never puts the panel away (agni
 // issue 2188). jsdom has no layout, so only a browser shows where the panel lands.
 
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
@@ -43,7 +43,9 @@ function comparisons(page: Page): () => number {
 const overlaps = (a: Box, b: Box): boolean => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
 
 describe("the agreement panel", () => {
-  it("opens beside the sheet without covering it, and a second press compares again and leaves it open", async () => {
+  // The open drawer covers the chip at the right of the canvas bar, so the panel's Refresh compares
+  // again (agni issue 2257).
+  it("opens in the Compare drawer at the right of the sheet, and Refresh compares again and leaves it open", async () => {
     await withPage(browser, async (page) => {
       await page.goto(`${base()}/mounts/probe/boards/jetson-cut/view?mode=svg`, { waitUntil: "networkidle" });
       await page.waitForSelector(`${SHEET} svg`, { timeout: 60_000 });
@@ -56,23 +58,26 @@ describe("the agreement panel", () => {
       expect(panel, "the panel is not on screen").not.toBeNull();
       expect(sheet, "the sheet is not on screen").not.toBeNull();
       expect(sheet!.right - sheet!.left, "the sheet keeps a usable width").toBeGreaterThan(300);
-      expect(overlaps(panel!, sheet!), "the panel covers the sheet").toBe(false);
+      expect(await page.locator(PANEL).first().evaluate((el) => el.closest(".dock-drawer") !== null), "the panel sits in a drawer").toBe(true);
+      expect(panel!.left, "the drawer opens at the sheet's right").toBeGreaterThan((sheet!.left + sheet!.right) / 2);
+      expect(overlaps(panel!, { ...sheet!, right: (sheet!.left + sheet!.right) / 2 }), "the panel covers the sheet's left half").toBe(false);
       expect(await page.locator(CHIP).first().getAttribute("aria-expanded")).toBe("true");
 
       const first = count();
       expect(first, "the first press compares").toBeGreaterThan(0);
 
-      await page.locator(CHIP).first().click();
-      await expect.poll(count, { message: "the second press compares again" }).toBeGreaterThan(first);
+      expect(await page.locator(`${PANEL} [data-action="agreement-compare"]`).first().textContent()).toBe("Refresh");
+      await page.locator(`${PANEL} [data-action="agreement-compare"]`).first().click();
+      await expect.poll(count, { message: "Refresh compares again" }).toBeGreaterThan(first);
       await page.waitForFunction((p) => /[\d,]+ of [\d,]+ parts/.test(document.querySelector(p)?.textContent ?? ""), PANEL, { timeout: 60_000 });
-      expect(await visible(page), "the second press leaves the panel open").toBe(true);
+      expect(await visible(page), "Refresh leaves the panel open").toBe(true);
       expect(await page.locator(CHIP).first().getAttribute("aria-expanded")).toBe("true");
       expect(await page.locator(`${PANEL} [data-action="agreement-compare"]`).first().textContent()).toBe("Refresh");
     });
   }, 150_000);
 
-  // agni issue 2188: the saved layout brings the panel back open beside the canvas, and empty. It
-  // offers Compare, and a press on the chip fills it where it is, rather than putting it away.
+  // agni issue 2188: the saved layout brings the panel back in its drawer, and empty. It offers
+  // Compare, and a press on the chip opens the drawer and fills it, rather than putting it away.
   it("fills an open, empty panel from one press on the chip, and compares nothing before", async () => {
     await withPage(browser, async (page) => {
       await page.goto(`${base()}/mounts/probe/boards/jetson-cut/view?mode=svg`, { waitUntil: "networkidle" });
@@ -83,8 +88,7 @@ describe("the agreement panel", () => {
       const count = comparisons(page);
       await page.reload({ waitUntil: "networkidle" });
       await page.waitForSelector(`${SHEET} svg`, { timeout: 60_000 });
-      await expect.poll(() => visible(page), { message: "the layout keeps the panel beside the canvas" }).toBe(true);
-      expect(await page.locator(`${PANEL} [data-action="agreement-compare"]`).first().textContent()).toBe("Compare");
+      await expect.poll(() => page.locator(`${PANEL} [data-action="agreement-compare"]`).first().textContent(), { message: "the panel comes back empty" }).toBe("Compare");
       expect(count(), "opening the design compares nothing").toBe(0);
 
       await page.locator(CHIP).first().click();

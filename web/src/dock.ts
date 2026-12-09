@@ -5,8 +5,9 @@
 // its panel being closed, reopened or moved, and C11's shell + islands split is untouched.
 //
 // The design's own navigation (Sheets) opens from a drawer on the left. What the engine found (Checks
-// and its reference panels) and what a person asked for (Review) open from two drawers on the right,
-// so the drawing and the board beside it keep the width (agni issues 1542 and 2189). Each drawer has
+// and its reference panels), what a person asked for (Review) and the comparisons (Compare) open from
+// three drawers on the right, so the drawing and the board beside it keep the width (agni issues 1542,
+// 2189 and 2257). Each drawer has
 // a chip on its edge's rail. A reader can move a panel into another drawer, into a new one, or back
 // into the grid from its ⋯ menu, and Reset layout puts them back in their drawers.
 import { createDock, type Dock, type DrawerEdge, type PanelDef } from "@panyam/tsappkit-dock";
@@ -19,6 +20,7 @@ import "dockview-core/dist/styles/dockview.css";
 const SHEETS = { kind: "drawer", edge: "left", drawer: "sheets" } as const;
 const CHECKS = { kind: "drawer", edge: "right", drawer: "checks" } as const;
 const REVIEW = { kind: "drawer", edge: "right", drawer: "review" } as const;
+const COMPARE = { kind: "drawer", edge: "right", drawer: "compare" } as const;
 
 // VIEWER_PANELS is the registry that the dock is built from. Panel ids double as dockview ids and as
 // the data-dock-panel key of the server-rendered hole. Every panel opens on a fresh page, in the grid
@@ -36,12 +38,6 @@ export const VIEWER_PANELS: readonly PanelDef[] = [
   { id: "query", title: "Query" },
   { id: "trace", title: "Trace" },
   { id: "tables", title: "Tables" },
-  // Diff (WS9-005) and its changed-item list (WS9-006) tab beside the canvas.
-  { id: "diff", title: "Diff" },
-  { id: "changes", title: "Changes" },
-  // How well the schematic and the board agree, and what did not match (agni issues 1590 and 2003).
-  // It tabs behind the canvas and opens as a rail beside it, so its lists sit next to the sheet.
-  { id: "agreement", title: "Agreement" },
   // The birds-eye sheet list (WS9-025), in the left drawer (agni issue 1542).
   { id: "overview", title: "Sheets", defaultPlacement: SHEETS },
   // The findings with the Run button (WS9) and the references that explain them are tabs in one right
@@ -51,14 +47,20 @@ export const VIEWER_PANELS: readonly PanelDef[] = [
   { id: "rules", title: "Rules", defaultPlacement: CHECKS },
   { id: "lexicon", title: "Lexicon", defaultPlacement: CHECKS },
   { id: "coverage", title: "Coverage", defaultPlacement: CHECKS },
+  // How well the schematic and the board agree (agni issues 1590 and 2003), the diff view (WS9-005)
+  // and its changed-item list (WS9-006) compare the design with something else. A first visit
+  // rarely does, so they share a right drawer and the grid keeps the drawing (agni issue 2257).
+  { id: "agreement", title: "Agreement", defaultPlacement: COMPARE },
+  { id: "diff", title: "Diff", defaultPlacement: COMPARE },
+  { id: "changes", title: "Changes", defaultPlacement: COMPARE },
 ];
 
 // LAYOUT_KEY is where the dock saves its layout. tsappkit-dock saves a different shape from the
 // layout agni's own dock saved under "agni-work-page-dockview-layout-v3", so a new key starts every
-// reader on the default once, with Sheets, Checks and Review in their drawers. Bump it when the
-// default arrangement changes, since a saved layout wins over the default. v5 splits Review into a
-// drawer of its own (agni issue 2189), and a v4 save would load as one right drawer.
-export const LAYOUT_KEY = "agni-dock-v5";
+// reader on the default once, with Sheets, Checks, Review and Compare in their drawers. Bump it when the
+// default arrangement changes, since a saved layout wins over the default. v6 moves Agreement, Diff
+// and Changes into the Compare drawer (agni issue 2257), and a v5 save would keep them in the grid.
+export const LAYOUT_KEY = "agni-dock-v6";
 
 // RAIL_FRACTION and QUERY_FRACTION size the boot layout, a west rail for Properties beside a centre
 // column whose bottom fifth is the query panel. Fractions rather than pixels, so the rail's tab labels
@@ -84,7 +86,7 @@ export function queryHeight(dockHeight: number): number {
 //
 //   west 15%     centre
 //   ┌──────────┬───────────────────────────────────────┐
-//   │Properties│ [Canvas] Diff  Changes  Agreement     │
+//   │Properties│ [Canvas]                              │
 //   │ Parts    │                                       │
 //   │          ├───────────────────────────────────────┤
 //   │          │ [Query] Trace Tables  20% h, ≥ 320px  │
@@ -99,9 +101,6 @@ export function defaultLayout(api: DockviewApi, whenReady: (apply: () => void) =
   api.addPanel({ id: "query", component: "query", title: "Query", position: { direction: "below", referencePanel: "canvas" } });
   api.addPanel({ id: "trace", component: "trace", title: "Trace", position: { direction: "within", referencePanel: "query" } });
   api.addPanel({ id: "tables", component: "tables", title: "Tables", position: { direction: "within", referencePanel: "query" } });
-  api.addPanel({ id: "diff", component: "diff", title: "Diff", position: { direction: "within", referencePanel: "canvas" } });
-  api.addPanel({ id: "changes", component: "changes", title: "Changes", position: { direction: "within", referencePanel: "canvas" } });
-  api.addPanel({ id: "agreement", component: "agreement", title: "Agreement", position: { direction: "within", referencePanel: "canvas" } });
   // Each stack opens on its first tab, since dockview makes the last panel added the active one. This
   // runs at once rather than with the sizes, since a page that isn't in front gets no animation
   // frames, and a hidden Query tab would wait on a reader who never arrives.
@@ -178,7 +177,7 @@ export interface ViewerDock {
   reveal(id: string): boolean;
   // drawerOpen reports whether any drawer is open.
   drawerOpen(): boolean;
-  // openAgreement opens the Agreement panel beside the canvas, or brings it forward where it is
+  // openAgreement opens the Agreement panel in its drawer, or brings it forward where it is
   // (openAgreementPanel). It never closes it (agni issue 2188).
   openAgreement(): void;
   // popouts keeps each popout window's document in step with the page (agni issue 2175).
@@ -403,12 +402,33 @@ export function createViewerDock(container: HTMLElement, park: HTMLElement, menu
   return viewer;
 }
 
+// promoted holds the docks whose comparison moved Diff and Changes out of the Compare drawer, so
+// closeDiffPanel puts them back.
+const promoted = new WeakSet<Dock>();
+
+// inCompare says a panel rests in the Compare drawer.
+function inCompare(dock: Dock, id: string): boolean {
+  const at = dock.where(id);
+  return at?.kind === "drawer" && at.drawer === COMPARE.drawer;
+}
+
 // openDiffPanel shows a comparison: the diff view, with its changed-item list in a rail to its right,
-// opening either first if the reader closed it. The default layout tabs Changes with Diff, where a
-// reader sees the drawings or the list but never both, so a Changes in Diff's group moves out to the
-// rail (agni issue 1559). A Changes the reader put somewhere else stays there.
+// opening either first if the reader closed it. Diff and Changes rest in the Compare drawer (agni
+// issue 2257), whose scrim would cover the Tables a comparison fills, so a comparison moves them
+// into the grid behind the canvas first. A Changes tabbed with Diff, where a reader sees the drawings
+// or the list but never both, moves out to the rail (agni issue 1559). A Changes the reader put
+// somewhere else stays there.
 export function openDiffPanel(dock: Dock): void {
   if (!dock.where("changes")) dock.show("changes");
+  if (inCompare(dock, "diff")) {
+    const canvas = dock.api.getPanel("canvas")?.group;
+    for (const id of ["diff", "changes"]) {
+      if (!inCompare(dock, id)) continue;
+      dock.place(id, { kind: "grid" });
+      if (canvas) dock.api.getPanel(id)?.api.moveTo({ group: canvas, position: "center" });
+    }
+    promoted.add(dock);
+  }
   dock.show("diff");
   const diff = dock.api.getPanel("diff")?.group;
   const changes = dock.api.getPanel("changes");
@@ -419,10 +439,16 @@ export function openDiffPanel(dock: Dock): void {
   }
 }
 
-// closeDiffPanel ends a comparison by returning attention to the drawing. Changes goes back to a
-// tab beside Diff when it sits alone in the rail openDiffPanel made, so a closed comparison leaves
-// no empty rail. Both panels stay open, since each says "No comparison open" on its own.
+// closeDiffPanel ends a comparison by returning attention to the drawing. Diff and Changes go back
+// to the Compare drawer when openDiffPanel took them out of it. Otherwise Changes goes back to a tab
+// beside Diff when it sits alone in the rail openDiffPanel made, so a closed comparison leaves no
+// empty rail. Both panels stay open, since each says "No comparison open" on its own.
 export function closeDiffPanel(dock: Dock): void {
+  if (promoted.delete(dock)) {
+    for (const id of ["diff", "changes"]) if (dock.where(id)?.kind === "grid") dock.place(id, COMPARE);
+    dock.show("canvas");
+    return;
+  }
   const diff = dock.api.getPanel("diff")?.group;
   const changes = dock.api.getPanel("changes");
   if (diff && changes && changes.group !== diff && changes.group.panels.length === 1 && dock.where("changes")?.kind === "grid") {
@@ -431,10 +457,11 @@ export function closeDiffPanel(dock: Dock): void {
   dock.show("canvas");
 }
 
-// openAgreementPanel opens the Agreement panel beside the canvas, or brings it forward where it is
-// (agni issues 2003 and 2188). The default layout tabs it behind the canvas, where it would hide the
-// sheet its lists are about, so opening moves it to a rail at the canvas's right, as openDiffPanel
-// does for Changes. A panel the reader moved to a drawer or another group opens where it is. It never
+// openAgreementPanel opens the Agreement panel, or brings it forward where it is (agni issues 2003
+// and 2188). The default layout keeps it in the Compare drawer (agni issue 2257), which opens. A
+// reader who moved it behind the canvas, where it would hide the sheet its lists are about, gets it
+// moved to a rail at the canvas's right, as openDiffPanel does for Changes. A panel in another
+// group opens where it is. It never
 // puts the panel away, since a press on the chip means "compare", and the panel's tab closes it.
 export function openAgreementPanel(dock: Dock): void {
   const canvas = dock.api.getPanel("canvas")?.group;
