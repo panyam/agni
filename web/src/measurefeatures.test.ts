@@ -7,7 +7,7 @@ import { BoardFeatureSchema, BoardFeature_Kind, ViaLandSchema } from "@panyam/ag
 import { CopperShapeSchema, DrillSlotSchema } from "@panyam/agni-client/gen/agni/v1/geom/geom_board_pb";
 import { PolylineSchema, PointSchema } from "@panyam/agni-client/gen/agni/v1/geom/geom_pb";
 import { GetBoardFeaturesResponseSchema } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
-import { describeFeature, edgeDistance, featureAt, featureFacts, featureGap, featureSet, featuresAt } from "./measurefeatures.js";
+import { describeFeature, edgeDistance, featureAt, featureFacts, featureGap, featureSet, featuresAt, type Feature } from "./measurefeatures.js";
 
 // Board units are nanometres, as KiCad's are.
 const n = (mm: number) => BigInt(Math.round(mm * 1e6));
@@ -119,6 +119,67 @@ describe("edgeDistance", () => {
   it("adds the distance to the readout, and nothing for a board with no outline", () => {
     expect(describeFeature(of("track"), "mm", set.outline)).toBe("track 0.170 mm wide, 10.000 mm long · F.Cu · USB_DP · 4.915 mm to the board edge");
     expect(edgeDistance(of("track"), [])).toBeNull();
+  });
+});
+
+// agni issue 2289: a pour's distance to the board edge comes from an index over the segments, not every
+// pair, and agrees with the all-pairs answer.
+describe("edgeDistance on large rings", () => {
+  type P = { x: number; y: number };
+  // star is a closed ring of n points about (cx, cy), its radius wobbling between r - w and r + w.
+  const star = (n: number, r: number, w: number, cx = 50, cy = 50, phase = 0): P[] =>
+    Array.from({ length: n }, (_, i) => {
+      const a = (2 * Math.PI * i) / n;
+      const rr = r + w * Math.sin(7 * a + phase) * Math.cos(3 * a);
+      return { x: cx + rr * Math.cos(a), y: cy + rr * Math.sin(a) };
+    });
+  const closed = (ring: P[]) => [...ring, ring[0]];
+  const pour = (ring: P[]): Feature => ({ kind: "pour", rings: [ring] }) as unknown as Feature;
+  const track = (a: P, b: P, width: number): Feature => ({ kind: "track", a, b, width }) as unknown as Feature;
+
+  // allPairs is the answer edgeDistance gave before the index: the least distance over every pair of a
+  // feature segment and an outline segment.
+  function allPairs(segs: [P, P][], outline: P[][]): number {
+    const cross = (a: P, b: P, c: P, d: P) => {
+      const o = (p: P, q: P, r: P) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
+      return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
+    };
+    const toSeg = (p: P, a: P, b: P) => {
+      const dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy;
+      const t = l === 0 ? 0 : Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l));
+      return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+    };
+    let d = Infinity;
+    for (const path of outline) for (let i = 1; i < path.length; i++) {
+      const c = path[i - 1], e = path[i];
+      for (const [a, b] of segs) d = Math.min(d, cross(a, b, c, e) ? 0 : Math.min(toSeg(a, c, e), toSeg(b, c, e), toSeg(c, a, b), toSeg(e, a, b)));
+    }
+    return d;
+  }
+  const ringSegs = (ring: P[]): [P, P][] => ring.map((p, i) => [p, ring[(i + 1) % ring.length]]);
+
+  it("tests under a twentieth of every pair for a 10,000-point pour against a 2,000-segment outline", () => {
+    const ring = star(10_000, 40, 3);
+    const outline = [closed(star(2_000, 47, 1.5, 50, 50, 1))];
+    const count = { segments: 0 };
+    const d = edgeDistance(pour(ring), outline, count)!;
+    expect(d).toBeCloseTo(allPairs(ringSegs(ring), outline), 9);
+    expect(count.segments).toBeGreaterThan(0);
+    // Every pair is 20,000,000.
+    expect(count.segments).toBeLessThan(1_000_000);
+  });
+
+  it("agrees with every pair on shapes near, touching and crossing the outline", () => {
+    let cases = 0;
+    for (let k = 0; k < 40; k++) {
+      const ring = star(50 + k * 7, 30 + (k % 9) * 2.2, 4, 50 + (k % 5), 50 - (k % 3), k);
+      const outline = [closed(star(30 + k * 3, 48, 2, 50, 50, k / 3)), closed(star(12, 3, 1, 20 + k, 50))];
+      expect(edgeDistance(pour(ring), outline)!).toBeCloseTo(allPairs(ringSegs(ring), outline), 9);
+      const a = ring[k % ring.length], b = { x: 99 - k, y: 10 + k };
+      expect(edgeDistance(track(a, b, 0.2), outline)!).toBeCloseTo(Math.max(0, allPairs([[a, b]], outline) - 0.1), 9);
+      cases++;
+    }
+    expect(cases).toBe(40);
   });
 });
 
