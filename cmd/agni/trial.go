@@ -83,7 +83,9 @@ func trialCmd() *cobra.Command {
 	cmd.Flags().StringVar(&format, "format", "md", "md (for a person to read) | json")
 	cmd.Flags().BoolVar(&profile, "profile", false, "also measure what serving the design costs a server, to size one (agni issue 2123): the server agni serve runs, started on a loopback port in this process, opens the design as the viewer does, and the report gains each step's time, answer bytes and memory, and the design's file sizes, pins and board counts")
 	cmd.Flags().BoolVar(&warmSeeds, "warm-seeds", true, "with --profile, run the server as agni serve --warm-seeds does: false builds no browser-engine seed for a server-engine viewer, as the Helm chart's pods run, and the profile skips that step")
-	cmd.Flags().BoolVar(&boardParts, "board-parts", true, "with --profile, run the server as agni serve --board-parts does, answering the board's layers from its parts on disk and dropping the packed board (agni issue 2237). --board-parts=false profiles the packed path, so a profile with it and one without compare the two in one build")
+	cmd.Flags().BoolVar(&boardParts, "parts", true, "with --profile, run the server as agni serve --parts does, answering the board's layers and the sheets from their parts on disk and dropping the packed board and the drawing (agni issues 2237 and 2240). --parts=false profiles the kept path, so a profile with it and one without compare the two in one build")
+	cmd.Flags().BoolVar(&boardParts, "board-parts", true, "the old name of --parts")
+	_ = cmd.Flags().MarkDeprecated("board-parts", "use --parts")
 	cmd.Flags().IntVar(&viewers, "viewers", 5, "with --profile, how many viewers open the design at once, first on the warm server and then on a fresh one. 0 measures one viewer alone")
 	outFileFlag(cmd, &outPath)
 	return cmd

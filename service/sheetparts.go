@@ -12,6 +12,7 @@ import (
 	"github.com/panyam/agni/core/render"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/goapplib/storage/mounts"
 )
 
 // packedSheetVersion changes whenever PackSheet or withWireNetIDs writes something new for the same
@@ -46,6 +47,17 @@ func defaultSheetVariant(snap Snap) string {
 }
 
 func (sheetParts) name() string { return "sheets" }
+
+func (sheetParts) version() string { return packedSheetVersion }
+
+func (sheetParts) tiers(snap Snap) []mounts.URI { return []mounts.URI{snap.Geometry, snap.Netlist} }
+
+func (sheetParts) prepare(snap Snap) []string {
+	if snap.BoardOnly() {
+		return nil
+	}
+	return []string{defaultSheetVariant(snap)}
+}
 
 func (sheetParts) key(s *DesignViewService, snap Snap, variant string) string {
 	return cacheKey(snap.Geometry.String(), snap.Netlist.String(), variant, styleKey(s.styleOrDefault()), packedSheetVersion)

@@ -14,6 +14,7 @@ import (
 
 	"github.com/andybalholm/brotli"
 	"github.com/panyam/goapplib/storage/blobs"
+	"github.com/panyam/goapplib/storage/mounts"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/protobuf/proto"
 
@@ -110,6 +111,14 @@ type partProducer interface {
 	// name names the producer in a manifest, such as "board". The catalog's cache layer is name
 	// followed by "parts".
 	name() string
+	// version changes whenever the producer makes other parts from the same files. A manifest
+	// records it, so a server with another version makes the parts again.
+	version() string
+	// tiers are the snapshot's tiers the producer reads, for a manifest's inputs.
+	tiers(snap Snap) []mounts.URI
+	// prepare are the variants the Preparer makes when a design is written, none when snap has
+	// nothing for the producer, such as a schematic with no board.
+	prepare(snap Snap) []string
 	// key is what the catalog's cache key holds besides the layer and the read options: the tiers
 	// the producer reads, the variant, the style, and a version that changes whenever the parts
 	// change for the same files.
@@ -309,6 +318,28 @@ func (s *DesignViewService) readPart(ctx context.Context, snap Snap, p partProdu
 		return err
 	}
 	return proto.Unmarshal(b, m)
+}
+
+// preparedCatalog builds or restores p's catalog for variant of snap, puts back any part the store
+// lost, and writes the catalog itself as a part, which a manifest names. It answers the catalog's ref
+// and how many parts the catalog names.
+func (s *DesignViewService) preparedCatalog(ctx context.Context, snap Snap, p partProducer, variant string) (*webapi.PartRef, int, error) {
+	cat, err := s.partCatalog(ctx, snap, p, variant)
+	if err != nil {
+		return nil, 0, err
+	}
+	if err := s.ensureParts(ctx, snap, p, variant, cat); err != nil {
+		return nil, 0, err
+	}
+	part, err := newPart(cat)
+	if err != nil {
+		return nil, 0, err
+	}
+	w := s.writeParts(ctx, nil)
+	if err := errors.Join(w.put(part), w.wait()); err != nil {
+		return nil, 0, err
+	}
+	return part.ref, len(p.refs(cat)), nil
 }
 
 // GetParts answers the catalog of parts the request's kind names, with every part in the store and,

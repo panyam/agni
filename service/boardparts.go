@@ -8,6 +8,7 @@ import (
 	"github.com/panyam/agni/core/render"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/goapplib/storage/mounts"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -122,6 +123,17 @@ var packedLayers = []string{"packedboard", "packedboardread", "packedboardkeys",
 type boardParts struct{}
 
 func (boardParts) name() string { return "board" }
+
+func (boardParts) version() string { return packedBoardVersion }
+
+func (boardParts) tiers(snap Snap) []mounts.URI { return []mounts.URI{snap.BoardRead(), snap.Netlist} }
+
+func (boardParts) prepare(snap Snap) []string {
+	if snap.BoardRead().IsZero() {
+		return nil
+	}
+	return []string{""}
+}
 
 func (boardParts) key(s *DesignViewService, snap Snap, _ string) string {
 	return cacheKey(snap.BoardRead().String(), snap.Netlist.String(), styleKey(s.styleOrDefault()), packedBoardVersion)

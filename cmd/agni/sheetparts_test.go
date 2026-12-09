@@ -44,8 +44,8 @@ func TestSheetPartsHoldWhatGetSheetAnswers(t *testing.T) {
 		"clay-r6 (EDIF)":            "mount://s/cadence/clay-r6",
 	}
 	ms := samplesMount(t, "boards/jetson-agx-thor-baseboard", "cadence/clay-r6")
-	parts := serveAnswers(t, viewerOpts{extraMounts: ms, boardParts: true})
-	plain := serveAnswers(t, viewerOpts{extraMounts: ms, boardParts: false})
+	parts := serveAnswers(t, viewerOpts{extraMounts: ms, parts: true})
+	plain := serveAnswers(t, viewerOpts{extraMounts: ms, parts: false})
 	ctx := context.Background()
 	for name, uri := range designs {
 		t.Run(name, func(t *testing.T) {
@@ -116,7 +116,7 @@ func TestSheetPartsHoldWhatGetSheetAnswers(t *testing.T) {
 func TestDrawingEverySheetFromPartsKeepsNoDrawing(t *testing.T) {
 	ms := samplesMount(t, "boards/jetson-agx-thor-baseboard")
 	for _, on := range []bool{true, false} {
-		s := serveAnswers(t, viewerOpts{extraMounts: ms, boardParts: on})
+		s := serveAnswers(t, viewerOpts{extraMounts: ms, parts: on})
 		ctx := context.Background()
 		snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, s.url)
 		view := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, s.url)

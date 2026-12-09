@@ -1,5 +1,5 @@
 // Measures a board's open with the server's board parts off and on, in one build (agni issue 2237).
-// Each run starts a fresh server over the pour board, once as `agni serve --board-parts=false` and
+// Each run starts a fresh server over the pour board, once as `agni serve --parts=false` and
 // once as `agni serve`, alternating, so the two paths share the build, the machine and its load. A page
 // opens the board in WebGL, then shows every layer, then reloads. The spec reads, per open:
 //
@@ -179,7 +179,7 @@ async function openOnce(browser: Browser, dir: string, mode: Mode): Promise<Samp
   const server = await start({
     what: `agni serve (board parts ${mode})`,
     command: inject("agniBin"),
-    args: ["serve", "--addr", `:${port}`, "--mount", `pb=${dir}`, "--web-dir", "web", "--diagnostics", diag, "--diagnostics-interval", "1s", `--board-parts=${mode !== "off"}`],
+    args: ["serve", "--addr", `:${port}`, "--mount", `pb=${dir}`, "--web-dir", "web", "--diagnostics", diag, "--diagnostics-interval", "1s", `--parts=${mode !== "off"}`],
     cwd: repoRoot,
     base,
     health: base,

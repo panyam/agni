@@ -136,7 +136,7 @@ func TestAServedBoardsPartsFetchByKey(t *testing.T) {
 func TestASecondServerServesTheBoardsPartsWithoutPackingIt(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "answers")
 	gateway := &webapi.Snapshot{Uri: "mount://tut/boards/gateway"}
-	o := viewerOpts{extraMounts: tutorialMount(t), answers: openAnswers(t, dir), answersVersion: "test-1", boardParts: true, partsURL: "file:///" + filepath.ToSlash(dir)}
+	o := viewerOpts{extraMounts: tutorialMount(t), answers: openAnswers(t, dir), answersVersion: "test-1", parts: true, partsURL: "file:///" + filepath.ToSlash(dir)}
 	ctx := context.Background()
 	open := func(s *answersServer) *webapi.GetPartsResponse {
 		t.Helper()

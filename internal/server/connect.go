@@ -753,6 +753,15 @@ func (a *Design) AddDesigns(ctx context.Context, req *connect.Request[webapi.Add
 	return connect.NewResponse(resp), nil
 }
 
+// GetPartsManifest answers what a design's parts hold (agni issue 2240).
+func (a *Design) GetPartsManifest(ctx context.Context, req *connect.Request[webapi.GetPartsManifestRequest]) (*connect.Response[webapi.PartsManifest], error) {
+	resp, err := a.svc.GetPartsManifest(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
 func (a *Design) ImportDesignFiles(ctx context.Context, req *connect.Request[webapi.ImportDesignFilesRequest]) (*connect.Response[webapi.ImportDesignFilesResponse], error) {
 	resp, err := a.svc.ImportDesignFiles(ctx, req.Msg)
 	if err != nil {
