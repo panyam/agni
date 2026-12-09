@@ -224,7 +224,9 @@ func (t *tiler) split(c tcell) {
 
 // cut picks the line that splits c most evenly by vertex count while crossing no hole's box. It
 // tries each axis, and on each the whole coordinate nearest the weighted median that lies in a gap
-// between the holes.
+// between the holes. Each point where the line crosses the outline counts on both sides, since both
+// pieces gain it. A line along a jagged side crosses it at every tooth, so the line
+// across that side wins (agni issue 2294).
 func (t *tiler) cut(c tcell, w int) (axis int, at float64, ok bool) {
 	best := w
 	for a := range 2 {
@@ -291,6 +293,12 @@ func (t *tiler) cut(c tcell, w int) (axis int, at float64, ok bool) {
 				below += h.end - h.start
 			} else {
 				above += h.end - h.start
+			}
+		}
+		for i, v := range c.ring {
+			if q := c.ring[(i+1)%len(c.ring)]; (v.at(a) <= cand) != (q.at(a) <= cand) {
+				below++
+				above++
 			}
 		}
 		if m := max(below, above); m < best {
