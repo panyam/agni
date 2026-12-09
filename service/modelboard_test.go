@@ -54,7 +54,7 @@ func TestAModelSharesTheBoardTheCacheKeeps(t *testing.T) {
 	host := newBoardHost()
 	l := &copyCounter{CachingLoader: NewCachingLoader(host, NewDesignCache(10).WithBudget(1<<30))}
 	uri := mounts.URI{Mount: "m", Path: "d.kicad_sch"}
-	b, err := buildModelEntry(context.Background(), l, uri, mounts.URI{}, Overlay{}, nil, ReadBoard)
+	b, err := buildModelEntry(context.Background(), l, uri, mounts.URI{}, Overlay{}, nil, ReadBoard, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,11 +84,11 @@ func TestAModelOverTheKeptBoardGoesStaleWithIt(t *testing.T) {
 	host := newBoardHost()
 	l := NewCachingLoader(host, NewDesignCache(10).WithBudget(1<<30))
 	uri := mounts.URI{Mount: "m", Path: "d.kicad_sch"}
-	first, err := buildModelEntry(context.Background(), l, uri, mounts.URI{}, Overlay{}, nil, ReadBoard)
+	first, err := buildModelEntry(context.Background(), l, uri, mounts.URI{}, Overlay{}, nil, ReadBoard, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	again, err := buildModelEntry(context.Background(), l, uri, mounts.URI{}, Overlay{}, nil, ReadBoard)
+	again, err := buildModelEntry(context.Background(), l, uri, mounts.URI{}, Overlay{}, nil, ReadBoard, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +96,7 @@ func TestAModelOverTheKeptBoardGoesStaleWithIt(t *testing.T) {
 		t.Fatal("an unchanged design built its model again, so the check below proves nothing")
 	}
 	host.files["b"] = &fstest.MapFile{Data: []byte("bb"), ModTime: time.Unix(2, 0)}
-	after, err := buildModelEntry(context.Background(), l, uri, mounts.URI{}, Overlay{}, nil, ReadBoard)
+	after, err := buildModelEntry(context.Background(), l, uri, mounts.URI{}, Overlay{}, nil, ReadBoard, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

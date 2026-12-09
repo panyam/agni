@@ -45,7 +45,7 @@ func (s *CheckService) GetCheckReport(ctx context.Context, req *webapi.GetCheckR
 		return nil, err
 	}
 	u, ov, nu, bu, gu := snap.Design, snap.Overlay, snap.Netlist, snap.Board, snap.Geometry
-	m, _, err := BuildModelCached(ctx, LoaderOr(snap, s.loader), nu, bu, ov, s.specs)
+	m, _, err := buildModelCachedTier(ctx, LoaderOr(snap, s.loader), nu, bu, ov, s.specs, ReadBoard, boardPartsFor(s.boardParts, snap))
 	if err != nil {
 		return nil, err
 	}

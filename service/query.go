@@ -27,8 +27,11 @@ import (
 type QueryService struct {
 	// projects is documented on ProjectResolver.
 	projects *ProjectResolver
-	loader   Loader
-	eval     query.Evaluator
+	// boardParts gives a snapshot's board as parts, nil when the host reads the board itself (agni
+	// issue 2302). See WithBoardParts.
+	boardParts BoardPartsReader
+	loader     Loader
+	eval       query.Evaluator
 	// specs is the datasheet provider. The param.* and component.device_class relations read it
 	// (WS9-048). It is nil when serve ran without --params. A project's own params are layered over
 	// it per MPN (Overlay.SpecsOver).
@@ -42,6 +45,13 @@ type QueryService struct {
 func NewQueryService(loader Loader, specs param.ParamProvider, projects *ProjectResolver) *QueryService {
 	projects = orEmptyResolver(projects)
 	return &QueryService{loader: loader, eval: query.Default, specs: specs, projects: projects}
+}
+
+// WithBoardParts has the service's queries read a board from its parts when r serves them (agni
+// issue 2302), rather than restoring the parsed board. nil reads the board.
+func (s *QueryService) WithBoardParts(r BoardPartsReader) *QueryService {
+	s.boardParts = r
+	return s
 }
 
 // RunQuery loads the design, parses and evaluates the datalog query over its fact base, and returns
@@ -306,7 +316,7 @@ func (s *QueryService) read(ctx context.Context, snap Snap, qs ...query.Query) (
 	}
 	// Kept between requests when the loader caches (agni issue 895), so a second query on a design
 	// costs its evaluation rather than a read and a projection of every relation.
-	model, baseOver, err := BuildModelCachedTier(ctx, LoaderOr(snap, s.loader), nu, bu, ov, s.specs, boardTierFor(reg, qs...))
+	model, baseOver, err := buildModelCachedTier(ctx, LoaderOr(snap, s.loader), nu, bu, ov, s.specs, boardTierFor(reg, qs...), boardPartsFor(s.boardParts, snap))
 	if err != nil {
 		return nil, err
 	}

@@ -1424,7 +1424,13 @@ func BuildModelCached(ctx context.Context, loader ModelLoader, uri, boardURI mou
 // since that model answers everything the board-less one would. So a server that has run checks on
 // a design builds no second model for its coverage panel (agni issues 985, 987).
 func BuildModelCachedTier(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI, ov Overlay, serverSpecs param.ParamProvider, board BoardTier) (check.Model, func(*facts.Registry) *query.Base, error) {
-	b, err := buildModelEntry(ctx, loader, uri, boardURI, ov, serverSpecs, board)
+	return buildModelCachedTier(ctx, loader, uri, boardURI, ov, serverSpecs, board, nil)
+}
+
+// buildModelCachedTier is BuildModelCachedTier with the board's parts, which a model reads in place
+// of the parsed board when parts answers ok (agni issue 2302). nil reads the board.
+func buildModelCachedTier(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI, ov Overlay, serverSpecs param.ParamProvider, board BoardTier, parts modelBoardParts) (check.Model, func(*facts.Registry) *query.Base, error) {
+	b, err := buildModelEntry(ctx, loader, uri, boardURI, ov, serverSpecs, board, parts)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -1433,14 +1439,15 @@ func BuildModelCachedTier(ctx context.Context, loader ModelLoader, uri, boardURI
 
 // buildModelEntry is BuildModelCachedTier returning the entry itself. A check run also keeps its
 // rules' results on that entry (runKept). An entry built for one request alone is marked unkept, so
-// nothing is stored on it for a later request to find.
-func buildModelEntry(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI, ov Overlay, serverSpecs param.ParamProvider, board BoardTier) (*builtModel, error) {
+// nothing is stored on it for a later request to find. parts, when not nil, gives the board as parts
+// (agni issue 2302).
+func buildModelEntry(ctx context.Context, loader ModelLoader, uri, boardURI mounts.URI, ov Overlay, serverSpecs param.ParamProvider, board BoardTier, parts modelBoardParts) (*builtModel, error) {
 	specs := ov.SpecsOver(serverSpecs)
 	opts := ov.ReadOptions()
 	c := cacheOf(loader)
 	id, ok := optsKey(opts)
 	if c == nil || !ok || param.Fetches(specs) {
-		m, err := BuildModelTier(ctx, loader, uri, boardURI, specs, board, opts...)
+		m, _, err := buildModelTier(ctx, loader, uri, boardURI, specs, board, parts, opts...)
 		if err != nil {
 			return nil, err
 		}
@@ -1455,7 +1462,16 @@ func buildModelEntry(ctx context.Context, loader ModelLoader, uri, boardURI moun
 		key = cacheKey("model", uri.String(), "", id, "noboard")
 	}
 	v, err := c.get(ctx, key, func(ctx context.Context) (any, error) {
-		size, err := modelNeed(ctx, loader, uri, boardURI, board, opts)
+		// A model over the board's parts holds no parsed board, so its size leaves the board out.
+		sizeBoard := board
+		if parts != nil {
+			if _, _, ok, err := parts(ctx); err != nil {
+				return nil, err
+			} else if ok {
+				sizeBoard = SkipBoard
+			}
+		}
+		size, err := modelNeed(ctx, loader, uri, boardURI, sizeBoard, opts)
 		if err != nil {
 			return nil, err
 		}
@@ -1465,7 +1481,7 @@ func buildModelEntry(ctx context.Context, loader ModelLoader, uri, boardURI moun
 			return nil, err
 		}
 		defer release()
-		m, shared, err := buildModelTier(ctx, loader, uri, boardURI, specs, board, opts...)
+		m, shared, err := buildModelTier(ctx, loader, uri, boardURI, specs, board, parts, opts...)
 		if err != nil {
 			return nil, err
 		}

@@ -1076,8 +1076,15 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	}
 	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts).WithCompressStage(copies, copyEncoding)
 	// With --parts, an open's read_board builds no model, since the viewer reads the board's parts
-	// (agni issue 2297).
+	// (agni issue 2297), and a check, a query or a review reads the board's parts too, never
+	// restoring the parsed board (agni issue 2302).
 	snapshots := checkSvc.Snapshots().ReadsBoardAsParts(o.parts)
+	var boardParts service.BoardPartsReader
+	if o.parts {
+		boardParts = designView
+	}
+	checkSvc.WithBoardParts(boardParts)
+	reviewSvc.WithBoardParts(boardParts)
 	// With --answers-store or --parts, a design written to --store is prepared in the background:
 	// ingested with its board, and made into parts, or its board packed without --parts, so the cache
 	// and the stores hold its answers before anyone opens it (agni issues 2045 and 2240). Every write
@@ -1221,7 +1228,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		DesignView: designView,
 		Check:      checkSvc,
 		Diff:       service.NewDiffService(loader, projectResolver),
-		Query:      service.NewQueryService(loader, specs, projectResolver),
+		Query:      service.NewQueryService(loader, specs, projectResolver).WithBoardParts(boardParts),
 		Review:     reviewSvc,
 		Timing:     server.Timing{Slow: o.slowRequest, Log: budget.Log, Diagnostics: diag},
 		Hooks:      seedHooks(seedCache, !o.noWarmSeeds),

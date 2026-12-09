@@ -23,7 +23,7 @@ func (s *DesignViewService) MeasureNetLengths(ctx context.Context, req *webapi.M
 		return nil, err
 	}
 	loader := LoaderOr(snap, s.loader)
-	m, _, err := BuildModelCachedTier(ctx, loader, snap.Netlist, snap.Board, snap.Overlay, nil, ReadBoard)
+	m, _, err := buildModelCachedTier(ctx, loader, snap.Netlist, snap.Board, snap.Overlay, nil, ReadBoard, boardPartsFor(s, snap))
 	if err != nil {
 		return nil, err
 	}
