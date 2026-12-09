@@ -1075,12 +1075,15 @@ export class SheetPane {
   }
 
   // hiddenFor is the rows a board shows hidden: the reader's choice, or the side the sheet's kept turn
-  // shows (agni issue 2185).
+  // shows (agni issue 2185). The kept choice becomes the view's own the first time it is read. A WebGL
+  // render reads it before the view has its rows, and the view reads it again once drawn, so a choice
+  // read only for the render would come back empty the second time (agni issue 2263).
   private hiddenFor(sheetId: string, rows: BoardLayerRow[], turn: ViewTurn): ReadonlySet<string> {
     if (this.layersChosen) return this.hiddenLayers;
     if (sheetId === BOARD_SHEET && turn.hidden) {
       this.layersChosen = true;
-      return new Set(turn.hidden);
+      this.hiddenLayers = new Set(turn.hidden);
+      return this.hiddenLayers;
     }
     const side = sheetId === BOARD_SHEET && fromBelow(turn.orientation) ? "back" : "front";
     return openHidden(rows, side, this.deps.everyLayer?.on ?? false);
