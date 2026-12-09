@@ -1368,6 +1368,95 @@ pub struct Zone {
     #[prost(message, optional, tag="3")]
     pub outline: ::core::option::Option<Polyline>,
 }
+// The analysis parts below are the board as a server's rules read it, one piece at a time (agni
+// issue 2302, docsite architecture/reading-parts.md). The board producer writes them beside the
+// viewer's parts, and a check reads only the pieces its rules ask for. Every name is the board's
+// own, before the schematic renames a net.
+
+/// AnalysisSegment is one straight piece of a track as the rules measure it. An arc is cut into
+/// chords, and each chord carries an equal share of the arc's length in run.
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct AnalysisSegment {
+    #[prost(message, optional, tag="1")]
+    pub a: ::core::option::Option<Point>,
+    #[prost(message, optional, tag="2")]
+    pub b: ::core::option::Option<Point>,
+    #[prost(int64, tag="3")]
+    pub width: i64,
+    /// run is the length of copper this piece stands for, in board units.
+    #[prost(double, tag="4")]
+    pub run: f64,
+    /// seq is the piece's place among its net's pieces in the board's order, across every layer, so a
+    /// net read back from several layers comes back in the order the board had it.
+    #[prost(uint32, tag="5")]
+    pub seq: u32,
+}
+/// AnalysisShape is one filled copper polygon of a net, with its place among the net's shapes in the
+/// board's order, across every layer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct AnalysisShape {
+    #[prost(message, optional, tag="1")]
+    pub shape: ::core::option::Option<CopperShape>,
+    #[prost(uint32, tag="2")]
+    pub seq: u32,
+}
+/// LayerNetCopper is one net's copper on one layer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LayerNetCopper {
+    #[prost(string, tag="1")]
+    pub net: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="2")]
+    pub segments: ::prost::alloc::vec::Vec<AnalysisSegment>,
+    #[prost(message, repeated, tag="3")]
+    pub shapes: ::prost::alloc::vec::Vec<AnalysisShape>,
+}
+/// BoardLayerCopper is one copper layer's tracks and pours, grouped by net in the board's order.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BoardLayerCopper {
+    #[prost(string, tag="1")]
+    pub layer: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="2")]
+    pub nets: ::prost::alloc::vec::Vec<LayerNetCopper>,
+}
+/// NetVias is one net's vias, in the board's order.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct NetVias {
+    #[prost(string, tag="1")]
+    pub net: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="2")]
+    pub vias: ::prost::alloc::vec::Vec<Via>,
+}
+/// BoardDrills is every via on the board, grouped by net. A via joins several layers, so it is kept
+/// once here and not on each layer.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BoardDrills {
+    #[prost(message, repeated, tag="1")]
+    pub nets: ::prost::alloc::vec::Vec<NetVias>,
+}
+/// BoardNetEntry names one net with copper and the layers its tracks and pours sit on, in the order
+/// the board first reaches them.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BoardNetEntry {
+    #[prost(string, tag="1")]
+    pub net: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="2")]
+    pub layers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// BoardNetIndex lists the board's nets with copper in the board's order, and the zones the designer
+/// drew.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BoardNetIndex {
+    #[prost(message, repeated, tag="1")]
+    pub nets: ::prost::alloc::vec::Vec<BoardNetEntry>,
+    #[prost(message, repeated, tag="2")]
+    pub zones: ::prost::alloc::vec::Vec<Zone>,
+}
+/// BoardPlacements is every placed part as the board file places it.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BoardPlacements {
+    #[prost(message, repeated, tag="1")]
+    pub placements: ::prost::alloc::vec::Vec<ComponentPlacement>,
+}
 // Tier 2 is the columnar transport for schematic geometry (CONSTRAINTS C8).
 //
 // This is a DERIVED PROJECTION of the tier-1 logical contract in geom.proto, not a

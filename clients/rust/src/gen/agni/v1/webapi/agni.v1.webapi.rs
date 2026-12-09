@@ -2518,6 +2518,10 @@ pub struct BoardLayerParts {
     /// stats counts the geometry's primitives and labels, as GetBoardCatalog's layer_stats does.
     #[prost(message, optional, tag="5")]
     pub stats: ::core::option::Option<super::geom::PayloadStats>,
+    /// copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+    /// them (agni issue 2302). It is unset on a layer with no copper.
+    #[prost(message, optional, tag="6")]
+    pub copper: ::core::option::Option<PartRef>,
 }
 /// BoardPartCatalog lists a board's parts. It is small, a few KB on a large board, and holds the
 /// rows a Layers panel draws before any part arrives.
@@ -2553,6 +2557,16 @@ pub struct BoardPartCatalog {
     /// units_per_mm turns the board units the parts use into millimetres.
     #[prost(double, tag="9")]
     pub units_per_mm: f64,
+    /// net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+    /// as a check reads them (agni issue 2302).
+    #[prost(message, optional, tag="10")]
+    pub net_index: ::core::option::Option<PartRef>,
+    /// drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+    #[prost(message, optional, tag="11")]
+    pub drills: ::core::option::Option<PartRef>,
+    /// placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+    #[prost(message, optional, tag="12")]
+    pub placements: ::core::option::Option<PartRef>,
 }
 /// BoardFeatureSet is one layer's copper features, for the measuring tool (agni issue 2027).
 #[derive(Clone, PartialEq, ::prost::Message)]

@@ -135,4 +135,34 @@ public interface BoardLayerPartsOrBuilder extends
    * <code>.agni.v1.geom.PayloadStats stats = 5 [json_name = "stats"];</code>
    */
   io.github.panyam.agni.v1.geom.PayloadStatsOrBuilder getStatsOrBuilder();
+
+  /**
+   * <pre>
+   * copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+   * them (agni issue 2302). It is unset on a layer with no copper.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef copper = 6 [json_name = "copper"];</code>
+   * @return Whether the copper field is set.
+   */
+  boolean hasCopper();
+  /**
+   * <pre>
+   * copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+   * them (agni issue 2302). It is unset on a layer with no copper.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef copper = 6 [json_name = "copper"];</code>
+   * @return The copper.
+   */
+  io.github.panyam.agni.v1.webapi.PartRef getCopper();
+  /**
+   * <pre>
+   * copper decodes as agni.v1.geom.BoardLayerCopper, the layer's tracks and pours as a check reads
+   * them (agni issue 2302). It is unset on a layer with no copper.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef copper = 6 [json_name = "copper"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.PartRefOrBuilder getCopperOrBuilder();
 }

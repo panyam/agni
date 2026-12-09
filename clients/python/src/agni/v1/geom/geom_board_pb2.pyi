@@ -354,3 +354,79 @@ class Zone(_message.Message):
     layer: str
     outline: _geom_pb2.Polyline
     def __init__(self, net: _Optional[str] = ..., layer: _Optional[str] = ..., outline: _Optional[_Union[_geom_pb2.Polyline, _Mapping]] = ...) -> None: ...
+
+class AnalysisSegment(_message.Message):
+    __slots__ = ("a", "b", "width", "run", "seq")
+    A_FIELD_NUMBER: _ClassVar[int]
+    B_FIELD_NUMBER: _ClassVar[int]
+    WIDTH_FIELD_NUMBER: _ClassVar[int]
+    RUN_FIELD_NUMBER: _ClassVar[int]
+    SEQ_FIELD_NUMBER: _ClassVar[int]
+    a: _geom_pb2.Point
+    b: _geom_pb2.Point
+    width: int
+    run: float
+    seq: int
+    def __init__(self, a: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., b: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., width: _Optional[int] = ..., run: _Optional[float] = ..., seq: _Optional[int] = ...) -> None: ...
+
+class AnalysisShape(_message.Message):
+    __slots__ = ("shape", "seq")
+    SHAPE_FIELD_NUMBER: _ClassVar[int]
+    SEQ_FIELD_NUMBER: _ClassVar[int]
+    shape: CopperShape
+    seq: int
+    def __init__(self, shape: _Optional[_Union[CopperShape, _Mapping]] = ..., seq: _Optional[int] = ...) -> None: ...
+
+class LayerNetCopper(_message.Message):
+    __slots__ = ("net", "segments", "shapes")
+    NET_FIELD_NUMBER: _ClassVar[int]
+    SEGMENTS_FIELD_NUMBER: _ClassVar[int]
+    SHAPES_FIELD_NUMBER: _ClassVar[int]
+    net: str
+    segments: _containers.RepeatedCompositeFieldContainer[AnalysisSegment]
+    shapes: _containers.RepeatedCompositeFieldContainer[AnalysisShape]
+    def __init__(self, net: _Optional[str] = ..., segments: _Optional[_Iterable[_Union[AnalysisSegment, _Mapping]]] = ..., shapes: _Optional[_Iterable[_Union[AnalysisShape, _Mapping]]] = ...) -> None: ...
+
+class BoardLayerCopper(_message.Message):
+    __slots__ = ("layer", "nets")
+    LAYER_FIELD_NUMBER: _ClassVar[int]
+    NETS_FIELD_NUMBER: _ClassVar[int]
+    layer: str
+    nets: _containers.RepeatedCompositeFieldContainer[LayerNetCopper]
+    def __init__(self, layer: _Optional[str] = ..., nets: _Optional[_Iterable[_Union[LayerNetCopper, _Mapping]]] = ...) -> None: ...
+
+class NetVias(_message.Message):
+    __slots__ = ("net", "vias")
+    NET_FIELD_NUMBER: _ClassVar[int]
+    VIAS_FIELD_NUMBER: _ClassVar[int]
+    net: str
+    vias: _containers.RepeatedCompositeFieldContainer[Via]
+    def __init__(self, net: _Optional[str] = ..., vias: _Optional[_Iterable[_Union[Via, _Mapping]]] = ...) -> None: ...
+
+class BoardDrills(_message.Message):
+    __slots__ = ("nets",)
+    NETS_FIELD_NUMBER: _ClassVar[int]
+    nets: _containers.RepeatedCompositeFieldContainer[NetVias]
+    def __init__(self, nets: _Optional[_Iterable[_Union[NetVias, _Mapping]]] = ...) -> None: ...
+
+class BoardNetEntry(_message.Message):
+    __slots__ = ("net", "layers")
+    NET_FIELD_NUMBER: _ClassVar[int]
+    LAYERS_FIELD_NUMBER: _ClassVar[int]
+    net: str
+    layers: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, net: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class BoardNetIndex(_message.Message):
+    __slots__ = ("nets", "zones")
+    NETS_FIELD_NUMBER: _ClassVar[int]
+    ZONES_FIELD_NUMBER: _ClassVar[int]
+    nets: _containers.RepeatedCompositeFieldContainer[BoardNetEntry]
+    zones: _containers.RepeatedCompositeFieldContainer[Zone]
+    def __init__(self, nets: _Optional[_Iterable[_Union[BoardNetEntry, _Mapping]]] = ..., zones: _Optional[_Iterable[_Union[Zone, _Mapping]]] = ...) -> None: ...
+
+class BoardPlacements(_message.Message):
+    __slots__ = ("placements",)
+    PLACEMENTS_FIELD_NUMBER: _ClassVar[int]
+    placements: _containers.RepeatedCompositeFieldContainer[ComponentPlacement]
+    def __init__(self, placements: _Optional[_Iterable[_Union[ComponentPlacement, _Mapping]]] = ...) -> None: ...

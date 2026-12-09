@@ -2085,6 +2085,507 @@ func (x *Zone) GetOutline() *Polyline {
 	return nil
 }
 
+// AnalysisSegment is one straight piece of a track as the rules measure it. An arc is cut into
+// chords, and each chord carries an equal share of the arc's length in run.
+type AnalysisSegment struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	A     *Point                 `protobuf:"bytes,1,opt,name=a,proto3" json:"a,omitempty"`
+	B     *Point                 `protobuf:"bytes,2,opt,name=b,proto3" json:"b,omitempty"`
+	Width int64                  `protobuf:"varint,3,opt,name=width,proto3" json:"width,omitempty"`
+	// run is the length of copper this piece stands for, in board units.
+	Run float64 `protobuf:"fixed64,4,opt,name=run,proto3" json:"run,omitempty"`
+	// seq is the piece's place among its net's pieces in the board's order, across every layer, so a
+	// net read back from several layers comes back in the order the board had it.
+	Seq           uint32 `protobuf:"varint,5,opt,name=seq,proto3" json:"seq,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnalysisSegment) Reset() {
+	*x = AnalysisSegment{}
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnalysisSegment) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnalysisSegment) ProtoMessage() {}
+
+func (x *AnalysisSegment) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnalysisSegment.ProtoReflect.Descriptor instead.
+func (*AnalysisSegment) Descriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *AnalysisSegment) GetA() *Point {
+	if x != nil {
+		return x.A
+	}
+	return nil
+}
+
+func (x *AnalysisSegment) GetB() *Point {
+	if x != nil {
+		return x.B
+	}
+	return nil
+}
+
+func (x *AnalysisSegment) GetWidth() int64 {
+	if x != nil {
+		return x.Width
+	}
+	return 0
+}
+
+func (x *AnalysisSegment) GetRun() float64 {
+	if x != nil {
+		return x.Run
+	}
+	return 0
+}
+
+func (x *AnalysisSegment) GetSeq() uint32 {
+	if x != nil {
+		return x.Seq
+	}
+	return 0
+}
+
+// AnalysisShape is one filled copper polygon of a net, with its place among the net's shapes in the
+// board's order, across every layer.
+type AnalysisShape struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Shape         *CopperShape           `protobuf:"bytes,1,opt,name=shape,proto3" json:"shape,omitempty"`
+	Seq           uint32                 `protobuf:"varint,2,opt,name=seq,proto3" json:"seq,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnalysisShape) Reset() {
+	*x = AnalysisShape{}
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnalysisShape) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnalysisShape) ProtoMessage() {}
+
+func (x *AnalysisShape) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnalysisShape.ProtoReflect.Descriptor instead.
+func (*AnalysisShape) Descriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *AnalysisShape) GetShape() *CopperShape {
+	if x != nil {
+		return x.Shape
+	}
+	return nil
+}
+
+func (x *AnalysisShape) GetSeq() uint32 {
+	if x != nil {
+		return x.Seq
+	}
+	return 0
+}
+
+// LayerNetCopper is one net's copper on one layer.
+type LayerNetCopper struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Net           string                 `protobuf:"bytes,1,opt,name=net,proto3" json:"net,omitempty"`
+	Segments      []*AnalysisSegment     `protobuf:"bytes,2,rep,name=segments,proto3" json:"segments,omitempty"`
+	Shapes        []*AnalysisShape       `protobuf:"bytes,3,rep,name=shapes,proto3" json:"shapes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LayerNetCopper) Reset() {
+	*x = LayerNetCopper{}
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LayerNetCopper) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LayerNetCopper) ProtoMessage() {}
+
+func (x *LayerNetCopper) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LayerNetCopper.ProtoReflect.Descriptor instead.
+func (*LayerNetCopper) Descriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *LayerNetCopper) GetNet() string {
+	if x != nil {
+		return x.Net
+	}
+	return ""
+}
+
+func (x *LayerNetCopper) GetSegments() []*AnalysisSegment {
+	if x != nil {
+		return x.Segments
+	}
+	return nil
+}
+
+func (x *LayerNetCopper) GetShapes() []*AnalysisShape {
+	if x != nil {
+		return x.Shapes
+	}
+	return nil
+}
+
+// BoardLayerCopper is one copper layer's tracks and pours, grouped by net in the board's order.
+type BoardLayerCopper struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Layer         string                 `protobuf:"bytes,1,opt,name=layer,proto3" json:"layer,omitempty"`
+	Nets          []*LayerNetCopper      `protobuf:"bytes,2,rep,name=nets,proto3" json:"nets,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BoardLayerCopper) Reset() {
+	*x = BoardLayerCopper{}
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BoardLayerCopper) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BoardLayerCopper) ProtoMessage() {}
+
+func (x *BoardLayerCopper) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BoardLayerCopper.ProtoReflect.Descriptor instead.
+func (*BoardLayerCopper) Descriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *BoardLayerCopper) GetLayer() string {
+	if x != nil {
+		return x.Layer
+	}
+	return ""
+}
+
+func (x *BoardLayerCopper) GetNets() []*LayerNetCopper {
+	if x != nil {
+		return x.Nets
+	}
+	return nil
+}
+
+// NetVias is one net's vias, in the board's order.
+type NetVias struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Net           string                 `protobuf:"bytes,1,opt,name=net,proto3" json:"net,omitempty"`
+	Vias          []*Via                 `protobuf:"bytes,2,rep,name=vias,proto3" json:"vias,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NetVias) Reset() {
+	*x = NetVias{}
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NetVias) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NetVias) ProtoMessage() {}
+
+func (x *NetVias) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NetVias.ProtoReflect.Descriptor instead.
+func (*NetVias) Descriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *NetVias) GetNet() string {
+	if x != nil {
+		return x.Net
+	}
+	return ""
+}
+
+func (x *NetVias) GetVias() []*Via {
+	if x != nil {
+		return x.Vias
+	}
+	return nil
+}
+
+// BoardDrills is every via on the board, grouped by net. A via joins several layers, so it is kept
+// once here and not on each layer.
+type BoardDrills struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Nets          []*NetVias             `protobuf:"bytes,1,rep,name=nets,proto3" json:"nets,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BoardDrills) Reset() {
+	*x = BoardDrills{}
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BoardDrills) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BoardDrills) ProtoMessage() {}
+
+func (x *BoardDrills) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BoardDrills.ProtoReflect.Descriptor instead.
+func (*BoardDrills) Descriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *BoardDrills) GetNets() []*NetVias {
+	if x != nil {
+		return x.Nets
+	}
+	return nil
+}
+
+// BoardNetEntry names one net with copper and the layers its tracks and pours sit on, in the order
+// the board first reaches them.
+type BoardNetEntry struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Net           string                 `protobuf:"bytes,1,opt,name=net,proto3" json:"net,omitempty"`
+	Layers        []string               `protobuf:"bytes,2,rep,name=layers,proto3" json:"layers,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BoardNetEntry) Reset() {
+	*x = BoardNetEntry{}
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BoardNetEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BoardNetEntry) ProtoMessage() {}
+
+func (x *BoardNetEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BoardNetEntry.ProtoReflect.Descriptor instead.
+func (*BoardNetEntry) Descriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *BoardNetEntry) GetNet() string {
+	if x != nil {
+		return x.Net
+	}
+	return ""
+}
+
+func (x *BoardNetEntry) GetLayers() []string {
+	if x != nil {
+		return x.Layers
+	}
+	return nil
+}
+
+// BoardNetIndex lists the board's nets with copper in the board's order, and the zones the designer
+// drew.
+type BoardNetIndex struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Nets          []*BoardNetEntry       `protobuf:"bytes,1,rep,name=nets,proto3" json:"nets,omitempty"`
+	Zones         []*Zone                `protobuf:"bytes,2,rep,name=zones,proto3" json:"zones,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BoardNetIndex) Reset() {
+	*x = BoardNetIndex{}
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BoardNetIndex) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BoardNetIndex) ProtoMessage() {}
+
+func (x *BoardNetIndex) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BoardNetIndex.ProtoReflect.Descriptor instead.
+func (*BoardNetIndex) Descriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *BoardNetIndex) GetNets() []*BoardNetEntry {
+	if x != nil {
+		return x.Nets
+	}
+	return nil
+}
+
+func (x *BoardNetIndex) GetZones() []*Zone {
+	if x != nil {
+		return x.Zones
+	}
+	return nil
+}
+
+// BoardPlacements is every placed part as the board file places it.
+type BoardPlacements struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Placements    []*ComponentPlacement  `protobuf:"bytes,1,rep,name=placements,proto3" json:"placements,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BoardPlacements) Reset() {
+	*x = BoardPlacements{}
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BoardPlacements) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BoardPlacements) ProtoMessage() {}
+
+func (x *BoardPlacements) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_geom_geom_board_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BoardPlacements.ProtoReflect.Descriptor instead.
+func (*BoardPlacements) Descriptor() ([]byte, []int) {
+	return file_agni_v1_geom_geom_board_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *BoardPlacements) GetPlacements() []*ComponentPlacement {
+	if x != nil {
+		return x.Placements
+	}
+	return nil
+}
+
 var File_agni_v1_geom_geom_board_proto protoreflect.FileDescriptor
 
 const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
@@ -2268,7 +2769,38 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\x04Zone\x12\x10\n" +
 	"\x03net\x18\x01 \x01(\tR\x03net\x12\x14\n" +
 	"\x05layer\x18\x02 \x01(\tR\x05layer\x120\n" +
-	"\aoutline\x18\x03 \x01(\v2\x16.agni.v1.geom.PolylineR\aoutlineB,Z*github.com/panyam/agni/gen/go/agni/v1/geomb\x06proto3"
+	"\aoutline\x18\x03 \x01(\v2\x16.agni.v1.geom.PolylineR\aoutline\"\x91\x01\n" +
+	"\x0fAnalysisSegment\x12!\n" +
+	"\x01a\x18\x01 \x01(\v2\x13.agni.v1.geom.PointR\x01a\x12!\n" +
+	"\x01b\x18\x02 \x01(\v2\x13.agni.v1.geom.PointR\x01b\x12\x14\n" +
+	"\x05width\x18\x03 \x01(\x03R\x05width\x12\x10\n" +
+	"\x03run\x18\x04 \x01(\x01R\x03run\x12\x10\n" +
+	"\x03seq\x18\x05 \x01(\rR\x03seq\"R\n" +
+	"\rAnalysisShape\x12/\n" +
+	"\x05shape\x18\x01 \x01(\v2\x19.agni.v1.geom.CopperShapeR\x05shape\x12\x10\n" +
+	"\x03seq\x18\x02 \x01(\rR\x03seq\"\x92\x01\n" +
+	"\x0eLayerNetCopper\x12\x10\n" +
+	"\x03net\x18\x01 \x01(\tR\x03net\x129\n" +
+	"\bsegments\x18\x02 \x03(\v2\x1d.agni.v1.geom.AnalysisSegmentR\bsegments\x123\n" +
+	"\x06shapes\x18\x03 \x03(\v2\x1b.agni.v1.geom.AnalysisShapeR\x06shapes\"Z\n" +
+	"\x10BoardLayerCopper\x12\x14\n" +
+	"\x05layer\x18\x01 \x01(\tR\x05layer\x120\n" +
+	"\x04nets\x18\x02 \x03(\v2\x1c.agni.v1.geom.LayerNetCopperR\x04nets\"B\n" +
+	"\aNetVias\x12\x10\n" +
+	"\x03net\x18\x01 \x01(\tR\x03net\x12%\n" +
+	"\x04vias\x18\x02 \x03(\v2\x11.agni.v1.geom.ViaR\x04vias\"8\n" +
+	"\vBoardDrills\x12)\n" +
+	"\x04nets\x18\x01 \x03(\v2\x15.agni.v1.geom.NetViasR\x04nets\"9\n" +
+	"\rBoardNetEntry\x12\x10\n" +
+	"\x03net\x18\x01 \x01(\tR\x03net\x12\x16\n" +
+	"\x06layers\x18\x02 \x03(\tR\x06layers\"j\n" +
+	"\rBoardNetIndex\x12/\n" +
+	"\x04nets\x18\x01 \x03(\v2\x1b.agni.v1.geom.BoardNetEntryR\x04nets\x12(\n" +
+	"\x05zones\x18\x02 \x03(\v2\x12.agni.v1.geom.ZoneR\x05zones\"S\n" +
+	"\x0fBoardPlacements\x12@\n" +
+	"\n" +
+	"placements\x18\x01 \x03(\v2 .agni.v1.geom.ComponentPlacementR\n" +
+	"placementsB,Z*github.com/panyam/agni/gen/go/agni/v1/geomb\x06proto3"
 
 var (
 	file_agni_v1_geom_geom_board_proto_rawDescOnce sync.Once
@@ -2282,7 +2814,7 @@ func file_agni_v1_geom_geom_board_proto_rawDescGZIP() []byte {
 	return file_agni_v1_geom_geom_board_proto_rawDescData
 }
 
-var file_agni_v1_geom_geom_board_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
+var file_agni_v1_geom_geom_board_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
 var file_agni_v1_geom_geom_board_proto_goTypes = []any{
 	(*BoardGeometry)(nil),      // 0: agni.v1.geom.BoardGeometry
 	(*BoardText)(nil),          // 1: agni.v1.geom.BoardText
@@ -2308,10 +2840,19 @@ var file_agni_v1_geom_geom_board_proto_goTypes = []any{
 	(*TrackSegment)(nil),       // 21: agni.v1.geom.TrackSegment
 	(*Via)(nil),                // 22: agni.v1.geom.Via
 	(*Zone)(nil),               // 23: agni.v1.geom.Zone
-	(*Provenance)(nil),         // 24: agni.v1.geom.Provenance
-	(*Point)(nil),              // 25: agni.v1.geom.Point
-	(*Shape)(nil),              // 26: agni.v1.geom.Shape
-	(*Polyline)(nil),           // 27: agni.v1.geom.Polyline
+	(*AnalysisSegment)(nil),    // 24: agni.v1.geom.AnalysisSegment
+	(*AnalysisShape)(nil),      // 25: agni.v1.geom.AnalysisShape
+	(*LayerNetCopper)(nil),     // 26: agni.v1.geom.LayerNetCopper
+	(*BoardLayerCopper)(nil),   // 27: agni.v1.geom.BoardLayerCopper
+	(*NetVias)(nil),            // 28: agni.v1.geom.NetVias
+	(*BoardDrills)(nil),        // 29: agni.v1.geom.BoardDrills
+	(*BoardNetEntry)(nil),      // 30: agni.v1.geom.BoardNetEntry
+	(*BoardNetIndex)(nil),      // 31: agni.v1.geom.BoardNetIndex
+	(*BoardPlacements)(nil),    // 32: agni.v1.geom.BoardPlacements
+	(*Provenance)(nil),         // 33: agni.v1.geom.Provenance
+	(*Point)(nil),              // 34: agni.v1.geom.Point
+	(*Shape)(nil),              // 35: agni.v1.geom.Shape
+	(*Polyline)(nil),           // 36: agni.v1.geom.Polyline
 }
 var file_agni_v1_geom_geom_board_proto_depIdxs = []int32{
 	3,  // 0: agni.v1.geom.BoardGeometry.layers:type_name -> agni.v1.geom.BoardLayer
@@ -2325,47 +2866,58 @@ var file_agni_v1_geom_geom_board_proto_depIdxs = []int32{
 	4,  // 8: agni.v1.geom.BoardGeometry.stackup:type_name -> agni.v1.geom.Stackup
 	7,  // 9: agni.v1.geom.BoardGeometry.unread_models:type_name -> agni.v1.geom.UnreadModel
 	8,  // 10: agni.v1.geom.BoardGeometry.read_notes:type_name -> agni.v1.geom.ReadNote
-	24, // 11: agni.v1.geom.BoardGeometry.prov:type_name -> agni.v1.geom.Provenance
-	25, // 12: agni.v1.geom.BoardText.at:type_name -> agni.v1.geom.Point
-	26, // 13: agni.v1.geom.BoardGraphic.shape:type_name -> agni.v1.geom.Shape
-	27, // 14: agni.v1.geom.BoardGraphic.holes:type_name -> agni.v1.geom.Polyline
+	33, // 11: agni.v1.geom.BoardGeometry.prov:type_name -> agni.v1.geom.Provenance
+	34, // 12: agni.v1.geom.BoardText.at:type_name -> agni.v1.geom.Point
+	35, // 13: agni.v1.geom.BoardGraphic.shape:type_name -> agni.v1.geom.Shape
+	36, // 14: agni.v1.geom.BoardGraphic.holes:type_name -> agni.v1.geom.Polyline
 	5,  // 15: agni.v1.geom.Stackup.layers:type_name -> agni.v1.geom.StackLayer
-	27, // 16: agni.v1.geom.BoardOutline.paths:type_name -> agni.v1.geom.Polyline
-	25, // 17: agni.v1.geom.ComponentPlacement.at:type_name -> agni.v1.geom.Point
+	36, // 16: agni.v1.geom.BoardOutline.paths:type_name -> agni.v1.geom.Polyline
+	34, // 17: agni.v1.geom.ComponentPlacement.at:type_name -> agni.v1.geom.Point
 	13, // 18: agni.v1.geom.ComponentPlacement.pads:type_name -> agni.v1.geom.Pad
 	10, // 19: agni.v1.geom.ComponentPlacement.model_instances:type_name -> agni.v1.geom.ModelInstance
 	13, // 20: agni.v1.geom.ComponentPlacement.openings:type_name -> agni.v1.geom.Pad
-	24, // 21: agni.v1.geom.ComponentPlacement.prov:type_name -> agni.v1.geom.Provenance
+	33, // 21: agni.v1.geom.ComponentPlacement.prov:type_name -> agni.v1.geom.Provenance
 	12, // 22: agni.v1.geom.ModelMesh.parts:type_name -> agni.v1.geom.MeshPart
-	25, // 23: agni.v1.geom.Pad.at:type_name -> agni.v1.geom.Point
-	25, // 24: agni.v1.geom.Pad.size:type_name -> agni.v1.geom.Point
+	34, // 23: agni.v1.geom.Pad.at:type_name -> agni.v1.geom.Point
+	34, // 24: agni.v1.geom.Pad.size:type_name -> agni.v1.geom.Point
 	15, // 25: agni.v1.geom.Pad.drill_slot:type_name -> agni.v1.geom.DrillSlot
 	14, // 26: agni.v1.geom.Pad.chamfer:type_name -> agni.v1.geom.Chamfer
-	25, // 27: agni.v1.geom.Pad.paste_margin:type_name -> agni.v1.geom.Point
+	34, // 27: agni.v1.geom.Pad.paste_margin:type_name -> agni.v1.geom.Point
 	17, // 28: agni.v1.geom.Padstack.layers:type_name -> agni.v1.geom.PadstackLayer
 	18, // 29: agni.v1.geom.PadstackLayer.pad:type_name -> agni.v1.geom.PadShape
 	18, // 30: agni.v1.geom.PadstackLayer.thermal:type_name -> agni.v1.geom.PadShape
 	18, // 31: agni.v1.geom.PadstackLayer.antipad:type_name -> agni.v1.geom.PadShape
-	25, // 32: agni.v1.geom.PadShape.size:type_name -> agni.v1.geom.Point
-	25, // 33: agni.v1.geom.PadShape.offset:type_name -> agni.v1.geom.Point
-	25, // 34: agni.v1.geom.PadShape.outline:type_name -> agni.v1.geom.Point
+	34, // 32: agni.v1.geom.PadShape.size:type_name -> agni.v1.geom.Point
+	34, // 33: agni.v1.geom.PadShape.offset:type_name -> agni.v1.geom.Point
+	34, // 34: agni.v1.geom.PadShape.outline:type_name -> agni.v1.geom.Point
 	14, // 35: agni.v1.geom.PadShape.chamfer:type_name -> agni.v1.geom.Chamfer
 	21, // 36: agni.v1.geom.NetCopper.segments:type_name -> agni.v1.geom.TrackSegment
 	22, // 37: agni.v1.geom.NetCopper.vias:type_name -> agni.v1.geom.Via
 	20, // 38: agni.v1.geom.NetCopper.shapes:type_name -> agni.v1.geom.CopperShape
-	27, // 39: agni.v1.geom.CopperShape.outline:type_name -> agni.v1.geom.Polyline
-	27, // 40: agni.v1.geom.CopperShape.holes:type_name -> agni.v1.geom.Polyline
-	25, // 41: agni.v1.geom.TrackSegment.a:type_name -> agni.v1.geom.Point
-	25, // 42: agni.v1.geom.TrackSegment.b:type_name -> agni.v1.geom.Point
-	25, // 43: agni.v1.geom.TrackSegment.mid:type_name -> agni.v1.geom.Point
-	25, // 44: agni.v1.geom.Via.at:type_name -> agni.v1.geom.Point
+	36, // 39: agni.v1.geom.CopperShape.outline:type_name -> agni.v1.geom.Polyline
+	36, // 40: agni.v1.geom.CopperShape.holes:type_name -> agni.v1.geom.Polyline
+	34, // 41: agni.v1.geom.TrackSegment.a:type_name -> agni.v1.geom.Point
+	34, // 42: agni.v1.geom.TrackSegment.b:type_name -> agni.v1.geom.Point
+	34, // 43: agni.v1.geom.TrackSegment.mid:type_name -> agni.v1.geom.Point
+	34, // 44: agni.v1.geom.Via.at:type_name -> agni.v1.geom.Point
 	15, // 45: agni.v1.geom.Via.drill_slot:type_name -> agni.v1.geom.DrillSlot
-	27, // 46: agni.v1.geom.Zone.outline:type_name -> agni.v1.geom.Polyline
-	47, // [47:47] is the sub-list for method output_type
-	47, // [47:47] is the sub-list for method input_type
-	47, // [47:47] is the sub-list for extension type_name
-	47, // [47:47] is the sub-list for extension extendee
-	0,  // [0:47] is the sub-list for field type_name
+	36, // 46: agni.v1.geom.Zone.outline:type_name -> agni.v1.geom.Polyline
+	34, // 47: agni.v1.geom.AnalysisSegment.a:type_name -> agni.v1.geom.Point
+	34, // 48: agni.v1.geom.AnalysisSegment.b:type_name -> agni.v1.geom.Point
+	20, // 49: agni.v1.geom.AnalysisShape.shape:type_name -> agni.v1.geom.CopperShape
+	24, // 50: agni.v1.geom.LayerNetCopper.segments:type_name -> agni.v1.geom.AnalysisSegment
+	25, // 51: agni.v1.geom.LayerNetCopper.shapes:type_name -> agni.v1.geom.AnalysisShape
+	26, // 52: agni.v1.geom.BoardLayerCopper.nets:type_name -> agni.v1.geom.LayerNetCopper
+	22, // 53: agni.v1.geom.NetVias.vias:type_name -> agni.v1.geom.Via
+	28, // 54: agni.v1.geom.BoardDrills.nets:type_name -> agni.v1.geom.NetVias
+	30, // 55: agni.v1.geom.BoardNetIndex.nets:type_name -> agni.v1.geom.BoardNetEntry
+	23, // 56: agni.v1.geom.BoardNetIndex.zones:type_name -> agni.v1.geom.Zone
+	9,  // 57: agni.v1.geom.BoardPlacements.placements:type_name -> agni.v1.geom.ComponentPlacement
+	58, // [58:58] is the sub-list for method output_type
+	58, // [58:58] is the sub-list for method input_type
+	58, // [58:58] is the sub-list for extension type_name
+	58, // [58:58] is the sub-list for extension extendee
+	0,  // [0:58] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_geom_geom_board_proto_init() }
@@ -2386,7 +2938,7 @@ func file_agni_v1_geom_geom_board_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_geom_geom_board_proto_rawDesc), len(file_agni_v1_geom_geom_board_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   24,
+			NumMessages:   33,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

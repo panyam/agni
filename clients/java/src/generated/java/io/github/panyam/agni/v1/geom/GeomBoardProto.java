@@ -146,6 +146,51 @@ public final class GeomBoardProto extends com.google.protobuf.GeneratedFile {
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_geom_Zone_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_geom_AnalysisSegment_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_geom_AnalysisSegment_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_geom_AnalysisShape_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_geom_AnalysisShape_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_geom_LayerNetCopper_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_geom_LayerNetCopper_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_geom_BoardLayerCopper_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_geom_BoardLayerCopper_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_geom_NetVias_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_geom_NetVias_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_geom_BoardDrills_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_geom_BoardDrills_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_geom_BoardNetEntry_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_geom_BoardNetEntry_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_geom_BoardNetIndex_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_geom_BoardNetIndex_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_geom_BoardPlacements_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_geom_BoardPlacements_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -275,11 +320,33 @@ public final class GeomBoardProto extends com.google.protobuf.GeneratedFile {
       " \001(\003H\000R\nmaskMargin\210\001\001B\016\n\014_mask_margin\"`\n" +
       "\004Zone\022\020\n\003net\030\001 \001(\tR\003net\022\024\n\005layer\030\002 \001(\tR\005" +
       "layer\0220\n\007outline\030\003 \001(\0132\026.agni.v1.geom.Po" +
-      "lylineR\007outlineB\255\001\n\035io.github.panyam.agn" +
-      "i.v1.geomB\016GeomBoardProtoP\001Z*github.com/" +
-      "panyam/agni/gen/go/agni/v1/geom\242\002\003AVG\252\002\014" +
-      "Agni.V1.Geom\312\002\014Agni\\V1\\Geom\342\002\030Agni\\V1\\Ge" +
-      "om\\GPBMetadata\352\002\016Agni::V1::Geomb\006proto3"
+      "lylineR\007outline\"\221\001\n\017AnalysisSegment\022!\n\001a" +
+      "\030\001 \001(\0132\023.agni.v1.geom.PointR\001a\022!\n\001b\030\002 \001(" +
+      "\0132\023.agni.v1.geom.PointR\001b\022\024\n\005width\030\003 \001(\003" +
+      "R\005width\022\020\n\003run\030\004 \001(\001R\003run\022\020\n\003seq\030\005 \001(\rR\003" +
+      "seq\"R\n\rAnalysisShape\022/\n\005shape\030\001 \001(\0132\031.ag" +
+      "ni.v1.geom.CopperShapeR\005shape\022\020\n\003seq\030\002 \001" +
+      "(\rR\003seq\"\222\001\n\016LayerNetCopper\022\020\n\003net\030\001 \001(\tR" +
+      "\003net\0229\n\010segments\030\002 \003(\0132\035.agni.v1.geom.An" +
+      "alysisSegmentR\010segments\0223\n\006shapes\030\003 \003(\0132" +
+      "\033.agni.v1.geom.AnalysisShapeR\006shapes\"Z\n\020" +
+      "BoardLayerCopper\022\024\n\005layer\030\001 \001(\tR\005layer\0220" +
+      "\n\004nets\030\002 \003(\0132\034.agni.v1.geom.LayerNetCopp" +
+      "erR\004nets\"B\n\007NetVias\022\020\n\003net\030\001 \001(\tR\003net\022%\n" +
+      "\004vias\030\002 \003(\0132\021.agni.v1.geom.ViaR\004vias\"8\n\013" +
+      "BoardDrills\022)\n\004nets\030\001 \003(\0132\025.agni.v1.geom" +
+      ".NetViasR\004nets\"9\n\rBoardNetEntry\022\020\n\003net\030\001" +
+      " \001(\tR\003net\022\026\n\006layers\030\002 \003(\tR\006layers\"j\n\rBoa" +
+      "rdNetIndex\022/\n\004nets\030\001 \003(\0132\033.agni.v1.geom." +
+      "BoardNetEntryR\004nets\022(\n\005zones\030\002 \003(\0132\022.agn" +
+      "i.v1.geom.ZoneR\005zones\"S\n\017BoardPlacements" +
+      "\022@\n\nplacements\030\001 \003(\0132 .agni.v1.geom.Comp" +
+      "onentPlacementR\nplacementsB\255\001\n\035io.github" +
+      ".panyam.agni.v1.geomB\016GeomBoardProtoP\001Z*" +
+      "github.com/panyam/agni/gen/go/agni/v1/ge" +
+      "om\242\002\003AVG\252\002\014Agni.V1.Geom\312\002\014Agni\\V1\\Geom\342\002" +
+      "\030Agni\\V1\\Geom\\GPBMetadata\352\002\016Agni::V1::Ge" +
+      "omb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -430,6 +497,60 @@ public final class GeomBoardProto extends com.google.protobuf.GeneratedFile {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_Zone_descriptor,
         new java.lang.String[] { "Net", "Layer", "Outline", });
+    internal_static_agni_v1_geom_AnalysisSegment_descriptor =
+      getDescriptor().getMessageType(24);
+    internal_static_agni_v1_geom_AnalysisSegment_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_geom_AnalysisSegment_descriptor,
+        new java.lang.String[] { "A", "B", "Width", "Run", "Seq", });
+    internal_static_agni_v1_geom_AnalysisShape_descriptor =
+      getDescriptor().getMessageType(25);
+    internal_static_agni_v1_geom_AnalysisShape_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_geom_AnalysisShape_descriptor,
+        new java.lang.String[] { "Shape", "Seq", });
+    internal_static_agni_v1_geom_LayerNetCopper_descriptor =
+      getDescriptor().getMessageType(26);
+    internal_static_agni_v1_geom_LayerNetCopper_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_geom_LayerNetCopper_descriptor,
+        new java.lang.String[] { "Net", "Segments", "Shapes", });
+    internal_static_agni_v1_geom_BoardLayerCopper_descriptor =
+      getDescriptor().getMessageType(27);
+    internal_static_agni_v1_geom_BoardLayerCopper_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_geom_BoardLayerCopper_descriptor,
+        new java.lang.String[] { "Layer", "Nets", });
+    internal_static_agni_v1_geom_NetVias_descriptor =
+      getDescriptor().getMessageType(28);
+    internal_static_agni_v1_geom_NetVias_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_geom_NetVias_descriptor,
+        new java.lang.String[] { "Net", "Vias", });
+    internal_static_agni_v1_geom_BoardDrills_descriptor =
+      getDescriptor().getMessageType(29);
+    internal_static_agni_v1_geom_BoardDrills_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_geom_BoardDrills_descriptor,
+        new java.lang.String[] { "Nets", });
+    internal_static_agni_v1_geom_BoardNetEntry_descriptor =
+      getDescriptor().getMessageType(30);
+    internal_static_agni_v1_geom_BoardNetEntry_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_geom_BoardNetEntry_descriptor,
+        new java.lang.String[] { "Net", "Layers", });
+    internal_static_agni_v1_geom_BoardNetIndex_descriptor =
+      getDescriptor().getMessageType(31);
+    internal_static_agni_v1_geom_BoardNetIndex_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_geom_BoardNetIndex_descriptor,
+        new java.lang.String[] { "Nets", "Zones", });
+    internal_static_agni_v1_geom_BoardPlacements_descriptor =
+      getDescriptor().getMessageType(32);
+    internal_static_agni_v1_geom_BoardPlacements_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_geom_BoardPlacements_descriptor,
+        new java.lang.String[] { "Placements", });
     descriptor.resolveAllFeaturesImmutable();
     io.github.panyam.agni.v1.geom.GeomProto.getDescriptor();
   }
