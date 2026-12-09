@@ -121,7 +121,9 @@ an HMAC over the hash and an expiry, and the fetch checks it with `blobs.AllowTo
 no token, an expired one or another part's answers 403, and the client asks `GetParts` again. A
 hash that leaks into a log opens nothing on its own.
 
-The key lives as long as the server process, so a restart sends every client back for fresh tokens.
+The key comes from `--diagnostics-key-file` (agni issue 2247). Replicas given one file sign tokens
+alike, so a catalog from one replica opens parts on another. Without the file each process draws its
+own key, and a restart sends every client back for fresh tokens.
 A token lives between six and twelve hours: its expiry is rounded to six hours, so one window's
 tokens are the same bytes, a part's URL stays the same, and a reload reads the part from the
 browser's cache. With `--auth` the fetch also sits behind the sign-in every rpc does.
@@ -130,7 +132,7 @@ browser's cache. With `--auth` the fetch also sits behind the sign-in every rpc 
 
 The service keeps parts in a `PartStore`, which is goapplib's `blobs.Store`. The service package
 does no file I/O (C13), so the host opens the store and hands it in with `WithParts`. A
-`DesignViewService` with none keeps its parts in a `MemoryPartStore`, which holds every part until
+`DesignViewService` with none keeps its parts in a goapplib `blobs.Memory`, which holds every part until
 a sweep removes it and passes goapplib's store contract.
 
 `agni serve` opens the store with `storeurl.OpenParts`, from `--answers-store`:
@@ -208,7 +210,7 @@ two paths to the same answers, so a run with each measures the same build.
 - `agni trial --profile --parts=false` profiles the kept path, so a profile with it and one without
   compare the two.
 - `--diagnostics` interval lines carry `cache_held_bytes`, `parts_held_bytes` and `cpu_ns`, the CPU
-  the process used over the interval. `parts_held_bytes` counts a `MemoryPartStore` alone, since a
+  the process used over the interval. `parts_held_bytes` counts a `blobs.Memory` alone, since a
   folder's parts are on disk.
 
 Packing the board a chunk at a time took the full pour board's server peak with parts on from 666 MB

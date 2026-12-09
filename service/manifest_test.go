@@ -16,7 +16,7 @@ import (
 // store no longer lists keeps nothing.
 func TestThePartsSweepKeepsWhatAManifestNames(t *testing.T) {
 	svc, snapName := jetsonPartsService(t)
-	store := NewMemoryPartStore()
+	store := blobs.NewMemory()
 	svc.WithParts(store)
 	ctx := context.Background()
 	_, snap, err := svc.projects.Snapshot(ctx, snapName)

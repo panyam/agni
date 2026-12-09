@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/panyam/goapplib/immutable"
+	"github.com/panyam/goapplib/storage/blobs"
 	"github.com/panyam/goapplib/storage/mounts"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -201,7 +202,7 @@ func heldByKind(c *service.DesignCache, answers *immutable.Cache, parts service.
 		out = append(out, feedback.HeldKind{Kind: feedback.CompressedAnswers, Entries: n, Bytes: bytes})
 	}
 	// Only a store in memory holds anything. A folder's parts are on disk.
-	if m, ok := parts.(*service.MemoryPartStore); ok && m.Held() > 0 {
+	if m, ok := parts.(*blobs.Memory); ok && m.Held() > 0 {
 		out = append(out, feedback.HeldKind{Kind: feedback.BoardParts, Entries: m.Count(), Bytes: m.Held()})
 	}
 	return out

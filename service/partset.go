@@ -28,7 +28,7 @@ import (
 // brotli copies, keeps the catalog, puts back any part the store has lost, and opens parts for the
 // rpcs that answer from them. docsite/content/architecture/parts.md has the contract.
 
-// WithParts keeps the service's parts in store rather than in a MemoryPartStore.
+// WithParts keeps the service's parts in store rather than in a blobs.Memory.
 func (s *DesignViewService) WithParts(store PartStore) *DesignViewService {
 	s.parts = store
 	return s
@@ -38,7 +38,7 @@ func (s *DesignViewService) WithParts(store PartStore) *DesignViewService {
 func (s *DesignViewService) Parts() PartStore {
 	s.partsOnce.Do(func() {
 		if s.parts == nil {
-			s.parts = NewMemoryPartStore()
+			s.parts = blobs.NewMemory()
 		}
 	})
 	return s.parts

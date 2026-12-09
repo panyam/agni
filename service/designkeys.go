@@ -40,6 +40,16 @@ func (k *DesignKeys) Number(id string) uint64 {
 	return binary.BigEndian.Uint64(b[:])
 }
 
+// Derive returns a 32-byte key for another use of this key, named by label, such as the key that
+// signs part tokens (agni issue 2247). Servers given one key derive one key per label, so a token one
+// replica signs passes on another. A key drawn at random derives keys that mean nothing past this
+// process. Different labels give unrelated keys, so no derived key reveals a design's number.
+func (k *DesignKeys) Derive(label string) []byte {
+	m := hmac.New(sha256.New, k.key)
+	m.Write([]byte("agni derive\x00" + label))
+	return m.Sum(nil)
+}
+
 // Key is the routing key of the design whose DesignIdentity is id, its Number in decimal. A nil
 // DesignKeys or an empty uri gives "", which a client sends as no header.
 func (k *DesignKeys) Key(id string) string {

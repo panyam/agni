@@ -20,7 +20,6 @@ import (
 
 	goapplibpb "github.com/panyam/goapplib/gen/go/goapplib/v1"
 	"github.com/panyam/goapplib/storage/blobs"
-	"github.com/panyam/goapplib/storage/blobs/blobstest"
 
 	"github.com/panyam/agni/core/render"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -208,7 +207,7 @@ func TestBoardPartsHoldWhatTheBoardRpcsAnswer(t *testing.T) {
 // persistent tier restored still serves after its store's folder has gone.
 func TestABoardPartTheStoreLostIsPutBack(t *testing.T) {
 	svc, snap := jetsonPartsService(t)
-	store := NewMemoryPartStore()
+	store := blobs.NewMemory()
 	svc.WithParts(store).ServeFromParts(true)
 	ctx := context.Background()
 	lose := func() {
@@ -296,19 +295,6 @@ func TestGetPartsHandsOutATokenForEachPart(t *testing.T) {
 			t.Errorf("the token for %s still opens it past its hour", h)
 		}
 	}
-}
-
-// MemoryPartStore keeps goapplib's blobs.Store contract, so the service treats it as it treats a
-// folder or a bucket.
-func TestTheMemoryPartStoreKeepsTheBlobStoreContract(t *testing.T) {
-	blobstest.RunStore(t, func(t *testing.T) blobstest.Fixture {
-		m := NewMemoryPartStore()
-		return blobstest.Fixture{
-			Store:   m,
-			Later:   func(_ *testing.T, by time.Duration) { m.Later(by) },
-			Corrupt: func(_ *testing.T, h blobs.Hash, b []byte) { m.Corrupt(h, b) },
-		}
-	})
 }
 
 // A service that serves from parts drops the board's packed entries from the cache once it has
