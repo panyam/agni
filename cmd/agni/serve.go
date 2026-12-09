@@ -113,7 +113,7 @@ func serveCmd() *cobra.Command {
 	var boardLayers string
 	var auth, tlsCert, tlsKey, connectionsKey string
 	var webhookSecretRef, graphStateRef, uploadsCache, partsCache string
-	var s3Endpoint, gcsEndpoint, graphAPI, azblobEndpoint string
+	var s3Endpoint, gcsEndpoint, graphAPI, azblobEndpoint, azureClientID string
 	var azureEventRef string
 	var mountMaxBytes int64
 	var mountMaxFiles int
@@ -141,6 +141,9 @@ func serveCmd() *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			plan, err := applyServeConfig(cmd, configPath)
 			if err != nil {
+				return err
+			}
+			if err := useAzureClientID(azureClientID); err != nil {
 				return err
 			}
 			if err := checkEmbedOrigins(embedOrigins); err != nil {
@@ -422,6 +425,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&azureEventRef, "azure-event-secret", "", "where the secret an Event Grid subscription's endpoint carries as ?key= is, as env:NAME or file:/abs/path (agni issue 1910). With it, the server takes a storage account's BlobCreated and BlobDeleted events at "+azureHookPath+"?key=<secret>, answers the subscription's validation, and syncs or marks the designs that follow a prefix above each blob. Event Grid can't sign a delivery, so the secret proves it. Needs --store and --uploads")
 	c.Flags().StringVar(&s3Endpoint, "s3-endpoint", "", "the S3 API an s3:// mount reads, for an S3-compatible store such as MinIO. Empty is AWS (agni issue 1730)")
 	c.Flags().StringVar(&gcsEndpoint, "gcs-endpoint", "", "the Cloud Storage API a gs:// mount reads. Empty is Google's (agni issue 1730)")
+	c.Flags().StringVar(&azureClientID, "azure-client-id", "", "the client id of the managed identity the server signs in to Azure as, for Blob Storage and an azure_auth=entra --store (agni issue 2267). It sets AZURE_CLIENT_ID, which a user-assigned managed identity needs. AKS workload identity sets that variable itself, and a different value here stops the server. Empty leaves the environment alone")
 	c.Flags().StringVar(&azblobEndpoint, "azblob-endpoint", "", "the Blob service an azblob:// mount or --uploads reads, with {account} for the storage account, such as http://127.0.0.1:10000/{account} for Azurite or https://{account}.blob.core.chinacloudapi.cn for a national cloud. Empty is https://{account}.blob.core.windows.net (agni issue 1910)")
 	c.Flags().StringVar(&graphAPI, "graph-api", "", "the Microsoft Graph API a msgraph:// mount reads, for a national cloud. Empty is https://graph.microsoft.com/v1.0 (agni issue 1729)")
 	c.Flags().Int64Var(&mountMaxBytes, "mount-max-bytes", mounts.DefaultLimits.MaxBytes, "the most one read from a github://, s3://, gs:// or msgraph:// mount may download, in bytes, LFS objects counted at their own size (agni issue 1877). A GitHub mount fetches each folder as it is read, so this caps one board's folder, not the repo. A bucket or SharePoint mount downloads all of it when made, so this caps the whole mount. It also caps a file written through a mount. 0 takes the default")
