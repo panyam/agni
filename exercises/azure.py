@@ -175,7 +175,7 @@ def cmd_open(a):
 def cmd_no_parse(a):
     """Reads the pods' diagnostics lines since a.since, and passes when a design line shows
     requests and no step built anything, so every read came from parts or the answers store."""
-    built, requests = 0, 0
+    built, requests, layers = 0, 0, []
     for path in a.logs:
         for l in lines(path):
             # A line's time is the end of its interval, in whole seconds, so a line closing the
@@ -185,11 +185,12 @@ def cmd_no_parse(a):
             for s in l.get("steps", []):
                 built += s.get("built", 0)
                 requests += s.get("requests", 0)
+                layers += [x for x in s.get("built_layers", []) if x not in layers]
     if requests == 0:
         print("no design line since the restart shows a request; the opens were not seen", file=sys.stderr)
         sys.exit(1)
     if built:
-        print(f"after the restart, the design lines show {built} reads built over {requests} requests; want none built", file=sys.stderr)
+        print(f"after the restart, the design lines show {built} reads built over {requests} requests ({', '.join(layers)}); want none built", file=sys.stderr)
         sys.exit(1)
     print(f"PASS: after the restart, {requests} requests built nothing, so nothing was parsed")
 

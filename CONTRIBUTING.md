@@ -152,7 +152,10 @@ updates (PR 782). A bump that touches the root alone leaves every nested module 
 A goapplib or jaala release tags each module (`v0.7.27`, `storage/v0.7.27`,
 `frontends/mcp/v0.1.112`), and agni bumps every one it imports, in the root and in `datasheet`, in one PR. Right after a tag, proxy.golang.org and
 sum.golang.org can answer 404 for a module for some minutes. Wait for them, and never set
-`GONOSUMDB` or `GOPROXY=direct` to get past it, since CI fetches through both (agni issue 1820).
+`GONOSUMDB` or `GOPROXY=direct` to get past it, since CI fetches through both (agni issue 1820). Another session can tag a release
+between your library PR's checks and its merge, so check the tag holds your commit before bumping to
+it (`git merge-base --is-ancestor <commit> <tag>`). goapplib v0.8.21 didn't, and v0.8.22 did
+(agni issue 2305).
 
 ## Wiring, per subsystem
 

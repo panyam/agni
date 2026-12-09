@@ -209,6 +209,15 @@ folder. A server that loses the folder, as a pod on a fresh node does, fetches e
 bucket when it needs it and rebuilds the views at start. The bucket signs in with the server's own
 credentials, the AWS default chain or Application Default Credentials, and `--s3-endpoint` or
 `--gcs-endpoint` points it at another host, such as MinIO.
+
+Say a pod serves designs from a bucket for months. Every file it reads gets a copy in the folder, so
+the folder grows until its volume is full. `--uploads-cache-max-bytes` bounds it (agni issue 2305).
+The hourly sweep trims the copies read longest ago. When views still link too much, it drops the
+views of designs no one read in the last hour and trims again. A dropped copy or view comes back
+from the bucket the next time someone reads it. The default is half the space the cache can use when
+the server starts, which is what its copies hold plus the volume's free space. 0 bounds nothing.
+`agni serve --check` prints the folder's size against its bound, and fails when the volume can't
+hold the cache up to that bound.
 `--store` takes one of four kinds of URL (agni issue 1733). A bare path is refused with the `file://`
 form it meant.
 

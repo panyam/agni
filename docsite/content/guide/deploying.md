@@ -235,6 +235,11 @@ needs only `connections-key`, `oidc-client-secret` and `azure-event-secret`. The
 `azure.workloadIdentity.clientId`, `azure.azblobEndpoint` and `azure.eventSecret` moved under
 `identity` and `storage`, and the chart names the new key when it meets an old one.
 
+The pod keeps a local copy of each uploaded file it reads on its claim. `uploadsCache.maxBytes`
+bounds those copies, and the server's default is half the space they can use when the pod starts.
+See [the store and the uploads](../running-the-server/#the-store-and-the-uploads) for what a trim
+drops (agni issue 2305).
+
 #### What to make in Azure first
 
 1. A user-assigned managed identity, federated with the release's ServiceAccount

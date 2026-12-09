@@ -113,6 +113,7 @@ func serveCmd() *cobra.Command {
 	var boardLayers string
 	var auth, tlsCert, tlsKey, connectionsKey string
 	var webhookSecretRef, graphStateRef, uploadsCache, partsCache string
+	var uploadsCacheMax int64
 	var s3Endpoint, gcsEndpoint, graphAPI, azblobEndpoint, azureClientID string
 	var azureEventRef string
 	var mountMaxBytes int64
@@ -168,7 +169,7 @@ func serveCmd() *cobra.Command {
 				}
 				return serveCheck{
 					store: storeURL, uploads: uploadsURL, answers: answersURL, mounts: mounts, issuer: oidcIssuer,
-					opts: []storeurl.Option{storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint)},
+					opts: []storeurl.Option{storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint), storeurl.WithUploadsCache(uploadsCache), storeurl.WithUploadsCacheMax(uploadsCacheMax)},
 				}.run(cmd.Context(), cmd.OutOrStdout())
 			}
 			if err := checkEmbedOrigins(embedOrigins); err != nil {
@@ -184,7 +185,7 @@ func serveCmd() *cobra.Command {
 			if viewerRooms && !mcp {
 				return fmt.Errorf("--viewer-rooms needs --mcp, since agents reach the viewer's tabs through /mcp")
 			}
-			store, uploadsDir, err := storeurl.Open(storeURL, uploadsURL, storeurl.WithUploadsCache(uploadsCache), storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint))
+			store, uploadsDir, err := storeurl.Open(storeURL, uploadsURL, storeurl.WithUploadsCache(uploadsCache), storeurl.WithUploadsCacheMax(uploadsCacheMax), storeurl.WithEndpoints(s3Endpoint, gcsEndpoint), storeurl.WithAzBlobEndpoint(azblobEndpoint))
 			if err != nil {
 				return err
 			}
@@ -420,6 +421,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&uploadsURL, "uploads", "", "where this server keeps the files of designs its users upload, as a URL: file:///srv/agni/files, created if absent (agni issue 1739), or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, with a local copy in --uploads-cache (agni issues 1730, 1910). An azblob:// one signs with AZURE_STORAGE_KEY, or as the workload or managed identity the server runs as. It keeps each file once, by hash, and never changes one, and serves each design's files as the mount \""+uploadsMount+"\". Needs --store. Without it, a design's files cannot be written")
 	c.Flags().StringVar(&answersURL, "answers-store", "", "where this server keeps the answers it prepares for a design, as a URL: file:///srv/agni/answers, created if absent, or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, signed in as --uploads is (agni issue 2045). The answers are a design's parse, drawings, board, packed board layers and their keys, and its board's catalog of parts, each keyed by the files it read and by this build, and the board's parts sit under parts/, so a restart or a second replica over the same store restores them rather than building them, and a new release builds its own. With it, a design written to --store is prepared in the background, so its first open restores. Empty keeps them in a temp folder that a stop removes with --parts, so the server can drop a parsed board it can restore, and in memory alone with --parts=false")
 	c.Flags().StringVar(&partsCache, "parts-cache", "", "the local folder in front of a bucket --answers-store's parts, as a path or file:// URL (agni issue 2277). It keeps a copy of each part the server wrote or fetched, past a restart, so a part it held before goes out from disk with no bucket read. Point it at a persistent volume. A lost or partial copy is fetched again and checked against its hash, and the parts sweep removes a copy no manifest names. Empty keeps the copies in a temp folder that a stop removes. A file:// --answers-store refuses it, since its parts are on disk already")
+	c.Flags().Int64Var(&uploadsCacheMax, "uploads-cache-max-bytes", -1, "the most bytes --uploads-cache's copies may hold (agni issue 2305). Past it, the hourly sweep drops the views of designs no one has read for an hour, then the copies read longest ago, and a dropped copy refills from the bucket when read. A copy a view still links stays. -1, the default, is half the space the cache can use at start: what its copies hold plus the volume's free space. 0 bounds nothing")
 	c.Flags().StringVar(&uploadsCache, "uploads-cache", "", "the local folder in front of an s3:// or gs:// --uploads, as a path or file:// URL. It keeps a copy of each file the server reads and every design's view, and refills from the bucket when lost. Empty takes a folder named for the bucket under the user's cache folder (agni issue 1730)")
 	c.Flags().StringVar(&githubAPI, "github-api", "", "the GitHub REST API the server reads github:// mounts through, signs people in with, and checks access against, such as https://github.example.com/api/v3 for a GitHub Enterprise Server (agni issue 1802). Sign-in goes through the same host. Empty is api.github.com")
 	c.Flags().StringVar(&githubRaw, "github-raw", "", "the host a linked github:// artifact's files are downloaded from; a test names its own")
