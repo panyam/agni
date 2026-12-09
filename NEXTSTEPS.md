@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `8e506b9e`.
+Last pruned 2026-12-09, at `ec9ce85f`.
 
 ## At a glance
 
@@ -19,10 +19,11 @@ Last pruned 2026-12-09, at `8e506b9e`.
 - **#2275, a customer's Azure from one `azure:` section** (5 of 7). `make -C exercises azure` passes
   all six steps on kind at `8e506b9e`. Next ready is #2293 (P1), the gaps the kind run found. #2266
   (P1) stays open for `AZURE=live`, a run against a real sandbox subscription.
-- **#2191, inspect a board quickly with no more server memory** (32 of 44). `make
-  exercise-viewer-review` passed 13 of 16 rows headed at `939e033f`. #2294 (P1) holds the three
-  failing rows, with PR 2300 open for the keepout spiral. #2297 (P1) drops the parsed board once
-  parts are written, with PR 2304 open. Epic #2196 (serve a board from parts) blocks the mission.
+- **#2191, inspect a board quickly with no more server memory** (33 of 44). `make
+  exercise-viewer-review` passed all 16 rows headed on PR 2300's branch, which merged at `ec9ce85f`
+  and closed #2294. The pour board's memory row passed at 602.0 MiB, just under the 605.3 MiB it
+  allows. The peak swings about 50 MiB between runs, since the board is parsed twice on open (#2196's
+  comment of 2026-12-09). #2297 (P1) drops the parsed board once parts are written, with PR 2304 open. Epic #2196 (serve a board from parts) blocks the mission.
   Then #2302, #2278, #2259, #2253 and #2265, all P2. The memory rows judge only headed runs.
 - **#2124, several replicas and pod sizing** (12 of 14). `make exercise-multi-replica` worked on the
   chart's defaults at `89d3ccd2` on 2026-12-07. Next is #2145 (P3, OpenTelemetry), then #2170 (P3).
@@ -32,7 +33,7 @@ Last pruned 2026-12-09, at `8e506b9e`.
 - **#2162, nodes**. Its one ticket, #2168, has design doc PR 2169, which waits on six questions for
   the user, the transport first.
 - **Several PRs merged since some exercises last ran.** #2124's and #1710's date from 2026-12-07.
-- This run: rewrote the file from the open issues and PRs alone, and dropped the merged PR history.
+- This run: PR 2300 merged and closed #2294. #2303 (P3, waiting) holds earcut over-covering steep sawtooth teeth.
 
 ## Across threads
 
