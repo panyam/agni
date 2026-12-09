@@ -2468,6 +2468,119 @@ pub struct LayerLength {
     #[prost(double, tag="2")]
     pub length_mm: f64,
 }
+// A board read as parts (agni issue 2196). A viewer asks GetBoardParts for a small
+// catalog, then fetches the parts it shows, one at a time, by key. A part is one message's bytes,
+// stored by their SHA-256 and never changed. docsite/content/architecture/board-parts.md has the
+// contract, the fetch at /parts/{key} included.
+
+/// PartRef describes one part to a client without saying where it lives. A server serves it at
+/// /parts/{key}, and a replica or the browser engine may resolve the key its own way, so a cached
+/// catalog stays good on any of them. goapplib's BlobRef replaces it once panyam/goapplib#297 ships.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PartRef {
+    /// key is the SHA-256 of the part's bytes, in lowercase hex. A client may check the bytes it
+    /// fetched against it.
+    #[prost(string, tag="1")]
+    pub key: ::prost::alloc::string::String,
+    /// size is the length of the part's bytes, uncompressed.
+    #[prost(int64, tag="2")]
+    pub size: i64,
+    /// type is the full name of the message the bytes decode as, such as "agni.v1.geom.PackedSheet".
+    #[prost(string, tag="3")]
+    pub r#type: ::prost::alloc::string::String,
+    /// encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
+    /// when the request accepts it. Empty means the part is served as stored.
+    #[prost(string, repeated, tag="4")]
+    pub encodings: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// BoardLayerParts names one chunk's parts, by the chunk's name: a BoardLayerRow's name, or
+/// "(other)". A chunk that draws nothing has no geometry and no keys, and a layer with no copper
+/// feature has no features.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BoardLayerParts {
+    #[prost(string, tag="1")]
+    pub layer: ::prost::alloc::string::String,
+    /// geometry decodes as agni.v1.geom.PackedSheet with no key_columns, as GetBoardLayers answers it.
+    #[prost(message, optional, tag="2")]
+    pub geometry: ::core::option::Option<PartRef>,
+    /// keys decodes as LayerKeys, the chunk's keys joined with the schematic, as GetBoardKeys answers
+    /// them.
+    #[prost(message, optional, tag="3")]
+    pub keys: ::core::option::Option<PartRef>,
+    /// features decodes as BoardFeatureSet, the layer's copper features, as GetBoardFeatures answers
+    /// them.
+    #[prost(message, optional, tag="4")]
+    pub features: ::core::option::Option<PartRef>,
+    /// stats counts the geometry's primitives and labels, as GetBoardCatalog's layer_stats does.
+    #[prost(message, optional, tag="5")]
+    pub stats: ::core::option::Option<super::geom::PayloadStats>,
+}
+/// BoardPartCatalog lists a board's parts. It is small, a few KB on a large board, and holds the
+/// rows a Layers panel draws before any part arrives.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BoardPartCatalog {
+    /// geometry_key and keys_key are GetBoardCatalog's, so a client can move between the two reads.
+    #[prost(string, tag="1")]
+    pub geometry_key: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub keys_key: ::prost::alloc::string::String,
+    /// board_layers lists the board's rows, as GetBoardCatalog does.
+    #[prost(message, repeated, tag="3")]
+    pub board_layers: ::prost::alloc::vec::Vec<super::geom::BoardLayerRow>,
+    /// layers holds each chunk's parts, in the order the board packs them.
+    #[prost(message, repeated, tag="4")]
+    pub layers: ::prost::alloc::vec::Vec<BoardLayerParts>,
+    /// stack decodes as agni.v1.geom.BoardStackView, the stack as the board file reads. It is unset
+    /// when the file states no stack.
+    #[prost(message, optional, tag="5")]
+    pub stack: ::core::option::Option<PartRef>,
+    /// stack_keys decodes as agni.v1.geom.BoardStackKeys, what the schematic adds to the stack. It is
+    /// unset when the file states no stack.
+    #[prost(message, optional, tag="6")]
+    pub stack_keys: ::core::option::Option<PartRef>,
+    /// outline decodes as BoardOutline, the board's edge.
+    #[prost(message, optional, tag="7")]
+    pub outline: ::core::option::Option<PartRef>,
+    /// footprints decodes as BoardFootprints, each placed part's footprint size, side and height, as
+    /// GetBoardFeatures answers them when asked for parts. "Part" in a PartRef means a piece of the
+    /// board's read; here it means a placed component.
+    #[prost(message, optional, tag="8")]
+    pub footprints: ::core::option::Option<PartRef>,
+    /// units_per_mm turns the board units the parts use into millimetres.
+    #[prost(double, tag="9")]
+    pub units_per_mm: f64,
+}
+/// BoardFeatureSet is one layer's copper features, for the measuring tool (agni issue 2027).
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BoardFeatureSet {
+    #[prost(string, tag="1")]
+    pub layer: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="2")]
+    pub features: ::prost::alloc::vec::Vec<super::geom::BoardFeature>,
+}
+/// BoardOutline is a board's edge, each path in board units.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BoardOutline {
+    #[prost(message, repeated, tag="1")]
+    pub paths: ::prost::alloc::vec::Vec<super::geom::Polyline>,
+}
+/// BoardFootprints is every placed part's footprint size, side and height, in the board's order.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BoardFootprints {
+    #[prost(message, repeated, tag="1")]
+    pub parts: ::prost::alloc::vec::Vec<BoardFeaturePart>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetBoardPartsRequest {
+    /// snapshot names the design whose board to list, "snapshots/{snapshot}".
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetBoardPartsResponse {
+    #[prost(message, optional, tag="1")]
+    pub catalog: ::core::option::Option<BoardPartCatalog>,
+}
 /// SheetFormat selects which renderer draws a sheet. It is a separate axis from
 /// GetSheetRequest.layout, which picks faithful or auto-layout geometry. layout chooses the
 /// geometry, and format chooses how it is rendered.

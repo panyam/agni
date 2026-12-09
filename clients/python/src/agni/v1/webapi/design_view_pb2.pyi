@@ -743,3 +743,83 @@ class LayerLength(_message.Message):
     layer: str
     length_mm: float
     def __init__(self, layer: _Optional[str] = ..., length_mm: _Optional[float] = ...) -> None: ...
+
+class PartRef(_message.Message):
+    __slots__ = ("key", "size", "type", "encodings")
+    KEY_FIELD_NUMBER: _ClassVar[int]
+    SIZE_FIELD_NUMBER: _ClassVar[int]
+    TYPE_FIELD_NUMBER: _ClassVar[int]
+    ENCODINGS_FIELD_NUMBER: _ClassVar[int]
+    key: str
+    size: int
+    type: str
+    encodings: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, key: _Optional[str] = ..., size: _Optional[int] = ..., type: _Optional[str] = ..., encodings: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class BoardLayerParts(_message.Message):
+    __slots__ = ("layer", "geometry", "keys", "features", "stats")
+    LAYER_FIELD_NUMBER: _ClassVar[int]
+    GEOMETRY_FIELD_NUMBER: _ClassVar[int]
+    KEYS_FIELD_NUMBER: _ClassVar[int]
+    FEATURES_FIELD_NUMBER: _ClassVar[int]
+    STATS_FIELD_NUMBER: _ClassVar[int]
+    layer: str
+    geometry: PartRef
+    keys: PartRef
+    features: PartRef
+    stats: _geom_packed_pb2.PayloadStats
+    def __init__(self, layer: _Optional[str] = ..., geometry: _Optional[_Union[PartRef, _Mapping]] = ..., keys: _Optional[_Union[PartRef, _Mapping]] = ..., features: _Optional[_Union[PartRef, _Mapping]] = ..., stats: _Optional[_Union[_geom_packed_pb2.PayloadStats, _Mapping]] = ...) -> None: ...
+
+class BoardPartCatalog(_message.Message):
+    __slots__ = ("geometry_key", "keys_key", "board_layers", "layers", "stack", "stack_keys", "outline", "footprints", "units_per_mm")
+    GEOMETRY_KEY_FIELD_NUMBER: _ClassVar[int]
+    KEYS_KEY_FIELD_NUMBER: _ClassVar[int]
+    BOARD_LAYERS_FIELD_NUMBER: _ClassVar[int]
+    LAYERS_FIELD_NUMBER: _ClassVar[int]
+    STACK_FIELD_NUMBER: _ClassVar[int]
+    STACK_KEYS_FIELD_NUMBER: _ClassVar[int]
+    OUTLINE_FIELD_NUMBER: _ClassVar[int]
+    FOOTPRINTS_FIELD_NUMBER: _ClassVar[int]
+    UNITS_PER_MM_FIELD_NUMBER: _ClassVar[int]
+    geometry_key: str
+    keys_key: str
+    board_layers: _containers.RepeatedCompositeFieldContainer[_geom_packed_pb2.BoardLayerRow]
+    layers: _containers.RepeatedCompositeFieldContainer[BoardLayerParts]
+    stack: PartRef
+    stack_keys: PartRef
+    outline: PartRef
+    footprints: PartRef
+    units_per_mm: float
+    def __init__(self, geometry_key: _Optional[str] = ..., keys_key: _Optional[str] = ..., board_layers: _Optional[_Iterable[_Union[_geom_packed_pb2.BoardLayerRow, _Mapping]]] = ..., layers: _Optional[_Iterable[_Union[BoardLayerParts, _Mapping]]] = ..., stack: _Optional[_Union[PartRef, _Mapping]] = ..., stack_keys: _Optional[_Union[PartRef, _Mapping]] = ..., outline: _Optional[_Union[PartRef, _Mapping]] = ..., footprints: _Optional[_Union[PartRef, _Mapping]] = ..., units_per_mm: _Optional[float] = ...) -> None: ...
+
+class BoardFeatureSet(_message.Message):
+    __slots__ = ("layer", "features")
+    LAYER_FIELD_NUMBER: _ClassVar[int]
+    FEATURES_FIELD_NUMBER: _ClassVar[int]
+    layer: str
+    features: _containers.RepeatedCompositeFieldContainer[_geom_packed_pb2.BoardFeature]
+    def __init__(self, layer: _Optional[str] = ..., features: _Optional[_Iterable[_Union[_geom_packed_pb2.BoardFeature, _Mapping]]] = ...) -> None: ...
+
+class BoardOutline(_message.Message):
+    __slots__ = ("paths",)
+    PATHS_FIELD_NUMBER: _ClassVar[int]
+    paths: _containers.RepeatedCompositeFieldContainer[_geom_pb2.Polyline]
+    def __init__(self, paths: _Optional[_Iterable[_Union[_geom_pb2.Polyline, _Mapping]]] = ...) -> None: ...
+
+class BoardFootprints(_message.Message):
+    __slots__ = ("parts",)
+    PARTS_FIELD_NUMBER: _ClassVar[int]
+    parts: _containers.RepeatedCompositeFieldContainer[BoardFeaturePart]
+    def __init__(self, parts: _Optional[_Iterable[_Union[BoardFeaturePart, _Mapping]]] = ...) -> None: ...
+
+class GetBoardPartsRequest(_message.Message):
+    __slots__ = ("snapshot",)
+    SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
+    snapshot: str
+    def __init__(self, snapshot: _Optional[str] = ...) -> None: ...
+
+class GetBoardPartsResponse(_message.Message):
+    __slots__ = ("catalog",)
+    CATALOG_FIELD_NUMBER: _ClassVar[int]
+    catalog: BoardPartCatalog
+    def __init__(self, catalog: _Optional[_Union[BoardPartCatalog, _Mapping]] = ...) -> None: ...
