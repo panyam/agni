@@ -156,6 +156,7 @@ key for one flag. */ -}}
 {{- if not ($azure.storage | default dict).uploads }}{{ $_ := set $cfg "uploads" (include "agni.uploads" .) }}{{ end -}}
 {{- if $azure }}{{ $_ := set $cfg "azure" $azure }}{{ end -}}
 {{- if regexMatch "^(s3|gs|azblob)://" (include "agni.uploads" .) }}{{ $_ := set $cfg "uploads_cache" "/var/lib/agni/uploads-cache" }}{{ end -}}
+{{- with (.Values.uploadsCache | default dict).maxBytes }}{{ $_ := set $cfg "uploads_cache_max_bytes" (int64 .) }}{{ end -}}
 {{- $oidc := .Values.oidc | default dict -}}
 {{- if $oidc.issuer -}}
 {{- if $azure.signin }}{{ fail "set oidc or azure.signin, not both" }}{{ end -}}

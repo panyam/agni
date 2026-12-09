@@ -899,3 +899,14 @@ func TestTheChartRoutesADesignToOnePod(t *testing.T) {
 		t.Errorf("one pod's ingress hashes on %q", got)
 	}
 }
+
+// uploadsCache.maxBytes bounds a bucket uploads' local copies through serve.yaml, and the chart
+// passes no bound without it, so the server takes its own default (agni issue 2305).
+func TestTheChartBoundsTheUploadsCacheWhenAsked(t *testing.T) {
+	if v, ok := argValue(flagsOf(t, mustRender(t, "uploads=s3://b/agni"), "agni"), "--uploads-cache-max-bytes"); ok {
+		t.Errorf("with uploadsCache.maxBytes unset, --uploads-cache-max-bytes = %s; want none", v)
+	}
+	if v, _ := argValue(flagsOf(t, mustRender(t, "uploads=s3://b/agni", "uploadsCache.maxBytes=5368709120"), "agni"), "--uploads-cache-max-bytes"); v != "5368709120" {
+		t.Errorf("--uploads-cache-max-bytes = %q; want 5368709120", v)
+	}
+}
