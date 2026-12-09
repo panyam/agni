@@ -110,6 +110,30 @@ type cacheEntry struct {
 	// bytes is what the value holds in memory, by estimate (see heapBytes). It counts toward the
 	// cache's held bytes once the value is ready.
 	bytes int64
+	// wire is the value's proto.Size, computed once by wireSize, since a ready value never changes.
+	wireOnce sync.Once
+	wire     int64
+}
+
+// wireSize is the entry's value's proto.Size, or 0 for a value that is no message. It is computed
+// the first time it is asked for and kept, so a diagnostics line that asks what the cache keeps
+// every interval doesn't walk every point of a parsed board each time (agni issue 2259). Call it
+// only once the entry's value is final, as it is when the entry is ready.
+func (e *cacheEntry) wireSize() int64 {
+	e.wireOnce.Do(func() {
+		if m, ok := e.val.(proto.Message); ok {
+			e.wire = sizeOf(m)
+		}
+	})
+	return e.wire
+}
+
+// estimate is heapBytes of the entry's value, with a message's size computed once (wireSize).
+func (e *cacheEntry) estimate() int64 {
+	if _, ok := e.val.(proto.Message); ok {
+		return protoHeapFactor * e.wireSize()
+	}
+	return heapBytes(e.val)
 }
 
 // NewDesignCache keeps at most max entries, evicting the least recently used. Each layer's entry
@@ -310,7 +334,8 @@ func (c *DesignCache) Kept(uris map[string]bool) KeptReads {
 		return k
 	}
 	var design, board *formats.Touched
-	var unsized []any
+	var designEntry, boardEntry *cacheEntry
+	var unsized []*cacheEntry
 	// models counts the unsized models, boardModels those built with the board, and sharedModels
 	// those of them over the board the cache keeps. The budget would size each from the design and
 	// board reads (modelNeed).
@@ -341,30 +366,30 @@ func (c *DesignCache) Kept(uris map[string]bool) KeptReads {
 				}
 			}
 		default:
-			unsized = append(unsized, e.val)
+			unsized = append(unsized, e)
 		}
 		switch v := e.val.(type) {
 		case *ir.Design:
 			if layer == "design" && k.Design == nil {
-				k.Design, design = v, e.touched
+				k.Design, design, designEntry = v, e.touched, e
 			}
 		case *geom.BoardGeometry:
 			if layer == "board" && k.Board == nil {
-				k.Board, board = v, e.touched
+				k.Board, board, boardEntry = v, e.touched, e
 			}
 		}
 	}
 	c.mu.Unlock()
-	for _, v := range unsized {
-		k.Bytes += heapBytes(v)
+	for _, e := range unsized {
+		k.Bytes += e.estimate()
 	}
-	if models > 0 && k.Design != nil {
-		k.Bytes += models * modelHeapFactor * int64(proto.Size(k.Design))
+	if models > 0 && designEntry != nil {
+		k.Bytes += models * modelHeapFactor * designEntry.wireSize()
 	}
-	if boardModels > 0 && k.Board != nil {
+	if boardModels > 0 && boardEntry != nil {
 		// A model that reads the board the cache keeps adds only its indexes (readOnlyBoard).
-		own, _ := modelSize{board: int64(proto.Size(k.Board))}.heap()
-		shared, _ := modelSize{board: int64(proto.Size(k.Board)), shared: true}.heap()
+		own, _ := modelSize{board: boardEntry.wireSize()}.heap()
+		shared, _ := modelSize{board: boardEntry.wireSize(), shared: true}.heap()
 		k.Bytes += (boardModels-sharedModels)*own + sharedModels*shared
 	}
 	onBoard := board.Sizes()
@@ -406,10 +431,10 @@ func (c *DesignCache) HeldByKind() []KindHeld {
 	}
 	type unsizedEntry struct {
 		kind string
-		val  any
+		e    *cacheEntry
 	}
 	byKind := map[string]*KindHeld{}
-	designs, boards := map[string]int64{}, map[string]int64{}
+	designs, boards := map[string]*cacheEntry{}, map[string]*cacheEntry{}
 	var models []unsizedModel
 	var unsized []unsizedEntry
 	var copies []int64
@@ -430,14 +455,14 @@ func (c *DesignCache) HeldByKind() []KindHeld {
 			byKind[kind] = h
 		}
 		h.Entries++
-		switch v := e.val.(type) {
+		switch e.val.(type) {
 		case *ir.Design:
 			if kind == "design" {
-				designs[uri] = int64(proto.Size(v))
+				designs[uri] = e
 			}
 		case *geom.BoardGeometry:
 			if kind == "board" {
-				boards[uri] = int64(proto.Size(v))
+				boards[uri] = e
 			}
 		}
 		bm, isModel := e.val.(*builtModel)
@@ -459,15 +484,21 @@ func (c *DesignCache) HeldByKind() []KindHeld {
 			}
 			models = append(models, m)
 		default:
-			unsized = append(unsized, unsizedEntry{kind, e.val})
+			unsized = append(unsized, unsizedEntry{kind, e})
 		}
 	}
 	c.mu.Unlock()
 	for _, u := range unsized {
-		byKind[u.kind].Bytes += heapBytes(u.val)
+		byKind[u.kind].Bytes += u.e.estimate()
+	}
+	wire := func(e *cacheEntry) int64 {
+		if e == nil {
+			return 0
+		}
+		return e.wireSize()
 	}
 	for _, m := range models {
-		total, boardCopy := modelSize{design: designs[m.uri], board: boards[m.board], shared: m.shared}.heap()
+		total, boardCopy := modelSize{design: wire(designs[m.uri]), board: wire(boards[m.board]), shared: m.shared}.heap()
 		byKind["model"].Bytes += total - boardCopy
 		copies = append(copies, boardCopy)
 	}
@@ -777,7 +808,7 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 		}
 		if e.err == nil && c.budget() != nil {
 			// The entry counts for itself from here. The read's reservation is released by its caller.
-			n := heapBytes(e.val)
+			n := e.estimate()
 			c.mu.Lock()
 			if c.entries[key] == e && c.bud != nil {
 				e.bytes = n
@@ -1000,11 +1031,14 @@ func (s modelSize) heap() (total, boardCopy int64) {
 	return total, boardCopy
 }
 
+// sizeOf is proto.Size for the cache's estimates. A test counts the calls through it.
+var sizeOf = func(m proto.Message) int64 { return int64(proto.Size(m)) }
+
 // heapBytes estimates what v holds in memory. A model records its own estimate when it is built.
 func heapBytes(v any) int64 {
 	switch v := v.(type) {
 	case proto.Message:
-		return protoHeapFactor * int64(proto.Size(v))
+		return protoHeapFactor * sizeOf(v)
 	case interface{ heapBytes() int64 }:
 		return v.heapBytes()
 	}
