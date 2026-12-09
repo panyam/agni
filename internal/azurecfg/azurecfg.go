@@ -1,9 +1,12 @@
-package main
+// Package azurecfg reads serve.yaml's azure: section, a customer's whole Azure setup in one place,
+// into the flags it stands for (agni issue 2267). agni serve and the Helm chart's tests both read it
+// here, so the chart is held to the expansion the server runs.
+package azurecfg
 
 import (
 	"fmt"
 	"net/url"
-	"os"
+	"slices"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -12,9 +15,8 @@ import (
 	"github.com/panyam/agni/service"
 )
 
-// azureConfig is serve.yaml's azure: section, a customer's whole Azure setup in one place (agni
-// issue 2267). expandAzure turns it into the flags it stands for, so nothing past the config reads
-// it.
+// azureConfig is the azure: section. Expand turns it into the flags it stands for, so nothing past
+// the config reads it.
 type azureConfig struct {
 	// Tenant is the Entra tenant, such as contoso.onmicrosoft.com or its id. Sign-in reads its
 	// issuer from it.
@@ -114,12 +116,12 @@ func checkKeys(n *yaml.Node, path string, tree keyTree) error {
 // entraIssuer is the OIDC issuer of an Entra tenant on Azure's public cloud.
 const entraIssuer = "https://login.microsoftonline.com/%s/v2.0"
 
-// expandAzure reads the azure: section in n and returns the flags it stands for, keyed by the
+// Expand reads the azure: section in n and returns the flags it stands for, keyed by the
 // section's own paths for errors, and a bootstrap mount for each of storage.designs, which
 // --ingest-mount names. Each container path is <container>/<prefix> in
 // storage.account. postgres signs in with Entra unless auth is password, which reads PGPASSWORD
 // as a postgres:// --store does. signin's issuer is the tenant's unless signin.issuer names one.
-func expandAzure(n *yaml.Node) ([]flagfile.Entry, []service.BootstrapMount, error) {
+func Expand(n *yaml.Node) ([]flagfile.Entry, []service.BootstrapMount, error) {
 	if err := checkKeys(n, "azure", azureKeys); err != nil {
 		return nil, nil, err
 	}
@@ -232,16 +234,25 @@ func azblobURL(account, path string) (string, error) {
 	return "azblob://" + account + "/" + path, nil
 }
 
-// useAzureClientID sets AZURE_CLIENT_ID to id for the Azure credentials the server makes, which
-// read it to pick a user-assigned managed identity. AKS workload identity sets the variable from
-// the ServiceAccount, and a different id here is refused, since one of the two names the wrong
-// identity.
-func useAzureClientID(id string) error {
-	if id == "" {
-		return nil
+// Apply replaces the azure: entry in entries with the flags its section stands for. A flag the
+// section sets and another key also sets is refused, naming both keys, so the file says one thing. It returns the bootstrap mounts the section adds. Entries with no azure:
+// entry come back as they are.
+func Apply(entries []flagfile.Entry) ([]flagfile.Entry, []service.BootstrapMount, error) {
+	i := slices.IndexFunc(entries, func(e flagfile.Entry) bool { return e.Flag == "azure" })
+	if i < 0 {
+		return entries, nil, nil
 	}
-	if have := os.Getenv("AZURE_CLIENT_ID"); have != "" && have != id {
-		return fmt.Errorf("--azure-client-id %s: AZURE_CLIENT_ID is already %s; drop one, since they name different identities", id, have)
+	expanded, mounts, err := Expand(entries[i].Raw)
+	if err != nil {
+		return nil, nil, err
 	}
-	return os.Setenv("AZURE_CLIENT_ID", id)
+	rest := slices.Delete(slices.Clone(entries), i, i+1)
+	for _, x := range expanded {
+		for _, e := range rest {
+			if e.Flag == x.Flag {
+				return nil, nil, fmt.Errorf("%s and %s both set --%s; keep one", x.Key, e.Key, x.Flag)
+			}
+		}
+	}
+	return append(rest, expanded...), mounts, nil
 }

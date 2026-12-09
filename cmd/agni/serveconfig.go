@@ -8,6 +8,7 @@ import (
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 
+	"github.com/panyam/agni/internal/azurecfg"
 	"github.com/panyam/agni/internal/flagfile"
 	"github.com/panyam/agni/internal/grants"
 	"github.com/panyam/agni/service"
@@ -31,7 +32,7 @@ func applyServeConfig(cmd *cobra.Command, path string) (*service.BootstrapPlan, 
 	if err != nil {
 		return nil, fmt.Errorf("--config %s: %w", path, err)
 	}
-	entries, azureMounts, err := withAzure(entries)
+	entries, azureMounts, err := azurecfg.Apply(entries)
 	if err != nil {
 		return nil, fmt.Errorf("--config %s: %w", path, err)
 	}
@@ -89,28 +90,6 @@ func applyServeConfig(cmd *cobra.Command, path string) (*service.BootstrapPlan, 
 		return nil, fmt.Errorf("--config %s: %w", path, err)
 	}
 	return plan, nil
-}
-
-// withAzure replaces the azure: entry in entries with the flags its section stands for. A flag the
-// section sets and another key also sets is refused, naming both keys, so the file says one thing.
-func withAzure(entries []flagfile.Entry) ([]flagfile.Entry, []service.BootstrapMount, error) {
-	i := slices.IndexFunc(entries, func(e flagfile.Entry) bool { return e.Flag == "azure" })
-	if i < 0 {
-		return entries, nil, nil
-	}
-	expanded, mounts, err := expandAzure(entries[i].Raw)
-	if err != nil {
-		return nil, nil, err
-	}
-	rest := slices.Delete(slices.Clone(entries), i, i+1)
-	for _, x := range expanded {
-		for _, e := range rest {
-			if e.Flag == x.Flag {
-				return nil, nil, fmt.Errorf("%s and %s both set --%s; keep one", x.Key, e.Key, x.Flag)
-			}
-		}
-	}
-	return append(rest, expanded...), mounts, nil
 }
 
 // withMounts adds the azure: section's design containers to plan, making one if there is none. A
