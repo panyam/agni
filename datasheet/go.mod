@@ -5,8 +5,8 @@ go 1.27.4
 require (
 	connectrpc.com/connect v1.21.1
 	github.com/panyam/agni v0.0.0
-	github.com/panyam/goapplib v0.8.12
-	github.com/panyam/goapplib/storage v0.8.12
+	github.com/panyam/goapplib v0.8.13
+	github.com/panyam/goapplib/storage v0.8.13
 	github.com/panyam/oneauth v0.3.30
 	github.com/panyam/servicekit v0.2.9
 	github.com/spf13/cobra v1.10.2
@@ -89,13 +89,13 @@ require (
 	github.com/kylelemons/godebug v1.1.0 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/ncruces/go-strftime v1.0.0 // indirect
-	github.com/panyam/goapplib/dsmigrate v0.8.5 // indirect
-	github.com/panyam/goapplib/storage/backends/gae v0.8.12 // indirect
-	github.com/panyam/goapplib/storage/backends/gorm v0.8.12 // indirect
-	github.com/panyam/goapplib/storage/drivers/azblob v0.8.12 // indirect
-	github.com/panyam/goapplib/storage/drivers/gcs v0.8.12 // indirect
-	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.12 // indirect
-	github.com/panyam/goapplib/storage/drivers/s3 v0.8.12 // indirect
+	github.com/panyam/goapplib/dsmigrate v0.8.13 // indirect
+	github.com/panyam/goapplib/storage/backends/gae v0.8.13 // indirect
+	github.com/panyam/goapplib/storage/backends/gorm v0.8.13 // indirect
+	github.com/panyam/goapplib/storage/drivers/azblob v0.8.13 // indirect
+	github.com/panyam/goapplib/storage/drivers/gcs v0.8.13 // indirect
+	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.13 // indirect
+	github.com/panyam/goapplib/storage/drivers/s3 v0.8.13 // indirect
 	github.com/panyam/gocurrent v0.1.5 // indirect
 	github.com/panyam/goutils v0.1.17 // indirect
 	github.com/panyam/jaala v0.1.115 // indirect
