@@ -182,8 +182,20 @@ func (s *DesignViewService) partCatalog(ctx context.Context, snap Snap, p partPr
 	if built && ok && s.fromParts {
 		uri, layers := p.sources(snap, variant)
 		l.cache.dropLayers(uri, layers...)
+		if r, isR := p.(restorableSource); isR {
+			if layer, src := r.restorable(snap); l.persisted(layer, src) {
+				l.cache.dropLayers(src.String(), layer)
+			}
+		}
 	}
 	return cat, nil
+}
+
+// A restorableSource is a producer whose source the cache's persistent tier can restore, such as the
+// parsed board. partCatalog drops the source too once the parts are written, but only when it is
+// persisted, so the next reader restores it rather than parsing it again (agni issue 2297).
+type restorableSource interface {
+	restorable(snap Snap) (layer string, uri mounts.URI)
 }
 
 // errNoCatalog is partCatalog's answer for a design with nothing for the producer to read, such as a

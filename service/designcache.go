@@ -1310,8 +1310,12 @@ func (l *CachingLoader) BoardMeshes(ctx context.Context, uri mounts.URI, keys []
 
 // BoardPersisted reports whether the board read for uri is in the cache's persistent tier, so another
 // process over the same files restores it rather than parsing it.
-func (l *CachingLoader) BoardPersisted(uri mounts.URI) bool {
-	ok, key := l.key("board", uri.String(), nil)
+func (l *CachingLoader) BoardPersisted(uri mounts.URI) bool { return l.persisted("board", uri) }
+
+// persisted reports whether the cache's layer read of uri, with no read options, is in its
+// persistent tier.
+func (l *CachingLoader) persisted(layer string, uri mounts.URI) bool {
+	ok, key := l.key(layer, uri.String(), nil)
 	return ok && l.cache.persisted(key)
 }
 

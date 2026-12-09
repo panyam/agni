@@ -3,11 +3,14 @@ package service
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io"
 	"maps"
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -20,6 +23,7 @@ import (
 
 	goapplibpb "github.com/panyam/goapplib/gen/go/goapplib/v1"
 	"github.com/panyam/goapplib/storage/blobs"
+	"github.com/panyam/goapplib/storage/mounts"
 
 	"github.com/panyam/agni/core/render"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -487,6 +491,95 @@ func TestReadBoardBuildsNoModelWhenTheBoardIsServedAsParts(t *testing.T) {
 			if !asParts && held[kind] == 0 {
 				t.Errorf("not as parts: read_board left no %s entry; the check above would pass for nothing", kind)
 			}
+		}
+	}
+}
+
+// mapStore is a persistent tier in a test.
+type mapStore struct {
+	mu sync.Mutex
+	m  map[string][]byte
+}
+
+func (s *mapStore) Get(_ context.Context, key string) ([]byte, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if b, ok := s.m[key]; ok {
+		return b, nil
+	}
+	return nil, errors.New("absent")
+}
+
+func (s *mapStore) Put(_ context.Context, key string, b []byte) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.m[key] = b
+	return nil
+}
+
+// countedBoardHost counts the host's board parses.
+type countedBoardHost struct {
+	keptBoardHost
+	parses *atomic.Int64
+}
+
+func (h countedBoardHost) Board(ctx context.Context, u mounts.URI) (*geom.BoardGeometry, error) {
+	h.parses.Add(1)
+	return h.keptBoardHost.Board(ctx, u)
+}
+
+// Serving from parts with a persistent tier, the cache drops the parsed board once the board's parts
+// are written, and the next reader of the board restores it with no parse (agni issue 2297). With no
+// persistent tier the board stays, since a drop would cost the next check a parse.
+func TestServingFromPartsDropsAPersistedBoard(t *testing.T) {
+	b, err := (&formats.Loader{}).BoardGeometry("../examples/cross-probe-project/boards/jetson-cut/jetson-cut.kicad_pcb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, persist := range []bool{false, true} {
+		files := fstest.MapFS{"b": {Data: []byte("b"), ModTime: time.Unix(1, 0)}}
+		host := countedBoardHost{keptBoardHost: keptBoardHost{
+			fake: fakeLoader{
+				design: &ir.Design{Components: []*ir.Component{{RefDes: b.GetPlacements()[0].GetRefDes()}}},
+				geom:   &geom.SchematicGeometry{Sheets: []*geom.SheetGeometry{{Id: "graph"}}},
+			},
+			files: files,
+			board: b,
+		}, parses: &atomic.Int64{}}
+		cache := NewDesignCache(100)
+		if persist {
+			cache.Persist(&mapStore{m: map[string][]byte{}}, func(fp []byte) (*formats.Touched, bool) {
+				return formats.CheckFingerprint(files, fp)
+			}, "test")
+		}
+		l := NewCachingLoader(host, cache)
+		svc := NewDesignViewService(l, noNative{}, render.DefaultStyle, nil).ServeFromParts(true)
+		snap := schematicWithBoard(t, svc)
+		ctx := context.Background()
+		if _, err := svc.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap}); err != nil {
+			t.Fatal(err)
+		}
+		boards := 0
+		for _, h := range cache.HeldByKind() {
+			if h.Kind == "board" {
+				boards = h.Entries
+			}
+		}
+		if persist && boards != 0 {
+			t.Errorf("persisted: the cache holds %d boards once the parts are written; want none", boards)
+		}
+		if !persist && boards == 0 {
+			t.Error("not persisted: the cache dropped the board, so the next check parses it again")
+		}
+		if got := host.parses.Load(); got != 1 {
+			t.Fatalf("persist %v: %d board parses to write the parts; want 1", persist, got)
+		}
+		// The next reader of the board, as a check is, restores it rather than parsing it.
+		if bg, _, err := readOnlyBoard(ctx, l, mounts.URI{Mount: "m", Path: "x.kicad_pcb"}); err != nil || bg == nil {
+			t.Fatalf("persist %v: the board reads again as %v, %v", persist, bg, err)
+		}
+		if got := host.parses.Load(); got != 1 {
+			t.Errorf("persist %v: %d board parses after the next read; want 1, a restore or the kept board", persist, got)
 		}
 	}
 }
