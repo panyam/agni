@@ -1028,13 +1028,16 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		o.onStage(copies)
 	}
 	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts).WithCompressStage(copies, copyEncoding)
+	// With --parts, an open's read_board builds no model, since the viewer reads the board's parts
+	// (agni issue 2297).
+	snapshots := checkSvc.Snapshots().ReadsBoardAsParts(o.parts)
 	// With --answers-store or --parts, a design written to --store is prepared in the background:
 	// ingested with its board, and made into parts, or its board packed without --parts, so the cache
 	// and the stores hold its answers before anyone opens it (agni issues 2045 and 2240). Every write
 	// reaches the catalog, so the one hook hears them all.
 	var prep *service.Preparer
 	if o.answers != nil || o.parts {
-		prep = service.NewPreparer(life, checkSvc.Snapshots(), designView, cache, budget.Log)
+		prep = service.NewPreparer(life, snapshots, designView, cache, budget.Log)
 		defer prep.Close()
 		designSvc.OnChange(prep.Arrived)
 	}
@@ -1167,7 +1170,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		Pack:         packSvc,
 		// A private source is read through a connection the server keeps (agni issue 1724).
 		Connection: connSvc,
-		Snapshot:   checkSvc.Snapshots(),
+		Snapshot:   snapshots,
 		DesignView: designView,
 		Check:      checkSvc,
 		Diff:       service.NewDiffService(loader, projectResolver),

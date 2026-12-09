@@ -458,3 +458,35 @@ func TestBoardPartsPackNoWholeBoard(t *testing.T) {
 		t.Errorf("GetBoardLayers without parts built packedboardread %d times, want once, so this test checks nothing", built)
 	}
 }
+
+// On a host that serves the board from its parts, an open's read_board builds no model and reads no
+// board, and still says the design has one (agni issue 2297). A host that does not keeps building
+// the model a check would, board included, which is the positive control.
+func TestReadBoardBuildsNoModelWhenTheBoardIsServedAsParts(t *testing.T) {
+	for _, asParts := range []bool{false, true} {
+		svc, _ := jetsonPartsService(t)
+		snaps := svc.Snapshots().ReadsBoardAsParts(asParts)
+		snap, err := snaps.Ingest(context.Background(), &webapi.IngestRequest{
+			Snapshot:  &webapi.Snapshot{Uri: "mount://m/x.kicad_sch", BoardUri: "mount://m/x.kicad_pcb"},
+			ReadBoard: true,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !snap.GetTiers().GetBoardRead() {
+			t.Errorf("as parts %v: board_read is false for a design with a board", asParts)
+		}
+		held := map[string]int{}
+		for _, h := range svc.loader.(*CachingLoader).Cache().HeldByKind() {
+			held[h.Kind] = h.Entries
+		}
+		for _, kind := range []string{"board", "model"} {
+			if asParts && held[kind] != 0 {
+				t.Errorf("as parts: read_board left %d %s entries in the cache; want none", held[kind], kind)
+			}
+			if !asParts && held[kind] == 0 {
+				t.Errorf("not as parts: read_board left no %s entry; the check above would pass for nothing", kind)
+			}
+		}
+	}
+}

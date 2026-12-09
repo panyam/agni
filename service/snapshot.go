@@ -376,6 +376,18 @@ type SnapshotService struct {
 	projects       *ProjectResolver
 	specs          param.ParamProvider
 	baseConvention string
+	// boardAsParts is set by ReadsBoardAsParts.
+	boardAsParts bool
+}
+
+// ReadsBoardAsParts makes read_board build no model on a host that serves the board from its parts
+// (agni issue 2297). The viewer sends read_board on every open, and a model holds the parsed board,
+// about 67 MiB for the exercise's pour board, while the viewer reads only parts. With it, read_board
+// says whether the design has a board, and the first check, query or pick reads the board. `agni
+// serve --parts` sets it, beside DesignViewService.ServeFromParts.
+func (s *SnapshotService) ReadsBoardAsParts(on bool) *SnapshotService {
+	s.boardAsParts = on
+	return s
 }
 
 // SnapshotLoader is the loader that ingesting reads through. Ingest always reads the netlist. With
@@ -667,8 +679,16 @@ func (s *SnapshotService) load(ctx context.Context, name string, def *webapi.Sna
 	// and it parses the netlist only for the first check or query. Reading the netlist here added a
 	// second of parsing to Jetson's open in the browser. A design that cannot be read fails at its
 	// first question, as it did before snapshots. With read_board, Ingest builds and keeps the model a
-	// check would build, board included (agni issue 1061).
+	// check would build, board included (agni issue 1061), unless the host serves the board from its
+	// parts (ReadsBoardAsParts).
 	if !readBoard {
+	} else if s.boardAsParts {
+		if br := boardReadURI(nu, bu); formats.HasBoard(br.Path) {
+			out.Tiers.BoardRead = true
+			if p, ok := ld.(interface{ BoardPersisted(mounts.URI) bool }); ok {
+				out.Tiers.BoardPersisted = p.BoardPersisted(br)
+			}
+		}
 	} else if ml, ok := ld.(ModelLoader); !ok {
 		return nil, fmt.Errorf("%w: this host reads no boards, so read_board cannot be honoured", ErrInvalidArgument)
 	} else if b, err := buildModelEntry(rctx, ml, nu, bu, ov, s.specs, ReadBoard); err != nil {
