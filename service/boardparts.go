@@ -11,19 +11,13 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// boardPartsOf splits the board's kept answers into parts and lists them in a catalog. The parts are
-// the bytes GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, marshalled deterministically,
-// so the same board makes the same keys on any server. It hands each part to emit as it makes it and
-// keeps only the ref, so the parts are never all in memory at once.
+// boardPartsOf splits the board into parts and lists them in a catalog. The parts are the bytes
+// GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, marshalled deterministically, so the same
+// board makes the same keys on any server. It packs one chunk at a time, hands its geometry and keys
+// on, and drops it before packing the next (agni issue 2246), so it never holds the whole packed
+// board. geometry_key and keys_key hash the chunks as they go by, in the order packedBoardRead and
+// packedBoardKeys hash them, so they name what those answer.
 func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap, emit func(designPart) error) (*webapi.BoardPartCatalog, error) {
-	read, err := s.packedBoardRead(ctx, snap)
-	if err != nil {
-		return nil, err
-	}
-	keys, err := s.packedBoardKeys(ctx, snap)
-	if err != nil {
-		return nil, err
-	}
 	rows, err := s.packedBoardRowsRead(ctx, snap)
 	if err != nil {
 		return nil, err
@@ -36,10 +30,10 @@ func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap, emit fu
 	if err != nil {
 		return nil, err
 	}
+	style := render.WithStyle(s.styleOrDefault())
+	join := render.NewKeyJoin(b, viewRenames(ctx, LoaderOr(snap, s.loader), snap, b), style, s.boardNetIDs(ctx, snap))
 	add := partEmitter(emit)
 	cat := &webapi.BoardPartCatalog{
-		GeometryKey: read.GetGeometryKey(),
-		KeysKey:     keys.GetKeysKey(),
 		BoardLayers: rows.GetBoardLayers(),
 		UnitsPerMm:  render.BoardUnitsPerMm(b),
 	}
@@ -53,19 +47,36 @@ func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap, emit fu
 		cat.Layers = append(cat.Layers, lp)
 		return lp
 	}
-	for i, c := range read.GetLayerSheets() {
-		lp := layer(c.GetLayer())
-		bare := withoutKeys(c)
-		if lp.Geometry, err = add(bare); err != nil {
-			return nil, err
-		}
-		lp.Stats = render.PayloadStatsOf(bare)
-		if i < len(keys.GetLayerSheets()) {
-			if lp.Keys, err = add(&webapi.LayerKeys{Layer: c.GetLayer(), Keys: keys.GetLayerSheets()[i].GetKeyColumns()}); err != nil {
+	geomKey, keysKey := newContentHash(), newContentHash()
+	for _, name := range render.FirstChunks(render.BoardLayers(b, style), true, nil) {
+		for _, c := range render.PackBoardLayers(b, []string{name}, style, tiledInto(ctx)) {
+			lp := layer(c.GetLayer())
+			bare := withoutKeys(c)
+			if lp.Geometry, err = add(bare); err != nil {
+				return nil, err
+			}
+			lp.Stats = render.PayloadStatsOf(bare)
+			if err := geomKey.add(bare); err != nil {
+				return nil, err
+			}
+			joined := join.Keys(c.GetKeyColumns())
+			if lp.Keys, err = add(&webapi.LayerKeys{Layer: c.GetLayer(), Keys: joined}); err != nil {
+				return nil, err
+			}
+			if err := keysKey.add(&geom.PackedSheet{Layer: c.GetLayer(), KeyColumns: joined}); err != nil {
 				return nil, err
 			}
 		}
 	}
+	if st := rows.GetBoardStack(); st != nil {
+		if err := geomKey.add(st); err != nil {
+			return nil, err
+		}
+	}
+	if err := keysKey.add(stackKeys); err != nil {
+		return nil, err
+	}
+	cat.GeometryKey, cat.KeysKey = geomKey.sum(), keysKey.sum()
 	features := render.BoardFeatures(b)
 	sets := map[string]*webapi.BoardFeatureSet{}
 	var setOrder []string

@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"hash"
 	"sync"
 
 	"github.com/panyam/agni/core/render"
@@ -312,6 +313,27 @@ func contentKey(each func(add func(proto.Message) error) error) (string, error) 
 	}
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
+
+// contentHash is contentKey fed one message at a time, for a caller that hands each message on
+// before making the next.
+type contentHash struct{ h hash.Hash }
+
+func newContentHash() *contentHash {
+	h := sha256.New()
+	h.Write([]byte("packed/" + packedBoardVersion + "\x00"))
+	return &contentHash{h: h}
+}
+
+func (c *contentHash) add(m proto.Message) error {
+	b, err := proto.MarshalOptions{Deterministic: true}.Marshal(m)
+	if err != nil {
+		return err
+	}
+	c.h.Write(b)
+	return nil
+}
+
+func (c *contentHash) sum() string { return hex.EncodeToString(c.h.Sum(nil)) }
 
 // pickLayers returns the kept answer's chunks for the named layers, in the order named.
 func pickLayers(all *webapi.GetSheetResponse, layers []string) []*geom.PackedSheet {

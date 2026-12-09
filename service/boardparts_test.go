@@ -445,3 +445,30 @@ func TestAPartRefIsShapedAsGoapplibsBlobRef(t *testing.T) {
 		t.Errorf("a PartRef read as a BlobRef is %v, want %v", &as, ref)
 	}
 }
+
+// The board's parts are packed a chunk at a time, so building them never packs the whole board into
+// the cache's packedboardread or packedboardkeys entry (agni issue 2246). A GetBoardLayers without
+// parts still packs it whole.
+func TestBoardPartsPackNoWholeBoard(t *testing.T) {
+	svc, snap := jetsonPartsService(t)
+	cache := svc.loader.(*CachingLoader).cache
+	ctx := context.Background()
+	if _, err := svc.GetParts(ctx, &webapi.GetPartsRequest{Snapshot: snap, Kind: boardKind}); err != nil {
+		t.Fatal(err)
+	}
+	for _, layer := range []string{"packedboardread", "packedboardkeys"} {
+		if built, restored := cache.Tally(layer); built+restored != 0 {
+			t.Errorf("building the board's parts built %s %d times and restored it %d, want neither", layer, built, restored)
+		}
+	}
+	cat, err := svc.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.GetBoardLayers(ctx, &webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: []string{"F.Cu"}}); err != nil {
+		t.Fatal(err)
+	}
+	if built, _ := cache.Tally("packedboardread"); built != 1 {
+		t.Errorf("GetBoardLayers without parts built packedboardread %d times, want once, so this test checks nothing", built)
+	}
+}
