@@ -5,8 +5,8 @@
 // what GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, so these functions answer the same
 // shapes and the viewer draws the same board either way.
 //
-// A part is immutable under its hash, so the browser's cache answers a part any open fetched before,
-// and two boards that share a layer share its part.
+// A part is immutable under its hash, so the page's part cache (partcache.ts) answers a part any open
+// fetched before, under fresh tokens too, and two boards that share a layer share its part.
 
 import { Code, ConnectError } from "@connectrpc/connect";
 import { create, fromBinary, type DescMessage, type MessageShape } from "@bufbuild/protobuf";
@@ -24,6 +24,7 @@ import {
   type PartRef,
 } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { joinStack } from "./boardstack.js";
+import { defaultPartCache, type PartCache } from "./partcache.js";
 
 // PARTS_PARAM is the query parameter that has the viewer read a board from its parts.
 export const PARTS_PARAM = "parts";
@@ -34,11 +35,14 @@ export function pageReadsParts(search: string): boolean {
 }
 
 // PartsFetcher is how a page fetches any catalog's parts: the tokens GetParts handed out with the
-// catalog, the fetch to use, and where the server serves parts, "/parts".
+// catalog, the fetch to use, and where the server serves parts, "/parts". cache answers a part before
+// the network: left out, it is the page's own (defaultPartCache), and null reads every part from the
+// network.
 export interface PartsFetcher {
   tokens: Record<string, string>;
   fetch: typeof globalThis.fetch;
   base: string;
+  cache?: PartCache | null;
 }
 
 // PartsSource is a board's catalog with what fetches its parts.
@@ -46,16 +50,23 @@ export interface PartsSource extends PartsFetcher {
   cat: BoardPartCatalog;
 }
 
-// fetchPart fetches one part and decodes it as schema. A part the server refuses or no longer holds
-// throws NotFound, as an rpc does for a key the host no longer holds, so the viewer asks for the
-// catalog again: a token expires, and a restarted server holds other tokens' key.
+// fetchPart reads one part, from the part cache when it holds the part and from the network
+// otherwise, and decodes it as schema. A part fetched from the network goes into the cache. A part the
+// server refuses or no longer holds throws NotFound, as an rpc does for a key the host no longer
+// holds, so the viewer asks for the catalog again: a token expires, and a restarted server holds other
+// tokens' key.
 export async function fetchPart<D extends DescMessage>(src: PartsFetcher, ref: PartRef, schema: D): Promise<MessageShape<D>> {
-  let buf: ArrayBuffer;
-  try {
-    buf = await fetchBlob(ref, { base: src.base, token: src.tokens[ref.hash], fetch: src.fetch });
-  } catch (e) {
-    if (e instanceof BlobFetchError && e.kind === "status") throw new ConnectError(`part ${ref.hash}: ${e.message}`, Code.NotFound);
-    throw e;
+  const cache = src.cache === undefined ? defaultPartCache() : src.cache;
+  let buf = cache ? await cache.get(ref) : undefined;
+  if (!buf) {
+    try {
+      buf = await fetchBlob(ref, { base: src.base, token: src.tokens[ref.hash], fetch: src.fetch });
+    } catch (e) {
+      if (e instanceof BlobFetchError && e.kind === "status") throw new ConnectError(`part ${ref.hash}: ${e.message}`, Code.NotFound);
+      throw e;
+    }
+    // The page draws without waiting on the cache's write.
+    if (cache) void cache.put(ref, buf);
   }
   return fromBinary(schema, new Uint8Array(buf));
 }

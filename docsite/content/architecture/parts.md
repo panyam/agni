@@ -128,6 +128,16 @@ A token lives between six and twelve hours: its expiry is rounded to six hours, 
 tokens are the same bytes, a part's URL stays the same, and a reload reads the part from the
 browser's cache. With `--auth` the fetch also sits behind the sign-in every rpc does.
 
+The browser's HTTP cache keys on the whole URL, token included, so it misses once the window turns
+or a restarted server draws a new key. The viewer keeps its own part cache for that
+(`web/src/partcache.ts`, agni issue 2278). `fetchPart` reads a part from Cache Storage under
+`/parts/{hash}`, with no query, before the network, and puts each part it fetches there. A cached
+copy is checked against its hash and size, as `fetchBlob` checks a fetched one, and a copy that
+fails is dropped and fetched again. The cache holds 256 MiB and drops the least recently used parts
+past that, by an index it keeps beside the parts. Where the browser offers no Cache Storage, as in
+an insecure context or some private windows, every part comes from the network. The cache knows
+nothing of fetching, so the browser engine can put it in front of its own parts later.
+
 ## The store
 
 The service keeps parts in a `PartStore`, which is goapplib's `blobs.Store`. The service package
