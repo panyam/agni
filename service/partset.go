@@ -194,6 +194,10 @@ var errNoCatalog = errors.New("nothing to make parts from")
 // core.
 const partCopyLevel = 5
 
+// PartCopyLevel is the brotli quality the parts' copies are written at, for a host that makes the
+// CompressStage it hands WithCompressStage.
+const PartCopyLevel = partCopyLevel
+
 // WithCompressStage has the service write its parts' brotli copies through stage, which a host
 // shares with anything else that compresses and sizes by how many encoders it may hold at once
 // (agni issue 2258). Without one, the service makes a stage of one worker on first use.
