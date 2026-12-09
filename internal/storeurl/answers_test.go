@@ -6,10 +6,12 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"io"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -17,6 +19,7 @@ import (
 	"github.com/fsouza/fake-gcs-server/fakestorage"
 	"github.com/johannesboyne/gofakes3"
 	"github.com/johannesboyne/gofakes3/backend/s3mem"
+	"github.com/panyam/goapplib/storage/blobs"
 	azdrv "github.com/panyam/goapplib/storage/drivers/azblob"
 )
 
@@ -151,5 +154,91 @@ func TestAnswersKeepToABlobContainer(t *testing.T) {
 	defer r.Body.Close()
 	if got, err := io.ReadAll(r.Body); err != nil || string(got) != "second" {
 		t.Errorf("the blob at agni/ab/%s holds %q, %v; want the second value put", answersKey, got, err)
+	}
+}
+
+// With WithPartsCache, a bucket's parts keep their local copies past close, so a store opened again
+// on the same folder serves a part it held before with no bucket read. The sweep still removes a
+// local copy that nothing names (agni issue 2277).
+func TestPartsKeepTheirLocalCopyInThePartsCache(t *testing.T) {
+	ctx := context.Background()
+	var gets atomic.Int64
+	fake := gofakes3.New(s3mem.New()).Server()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet || r.Method == http.MethodHead {
+			gets.Add(1)
+		}
+		fake.ServeHTTP(w, r)
+	}))
+	t.Cleanup(srv.Close)
+	c := awss3.New(awss3.Options{Region: "us-east-1", BaseEndpoint: aws.String(srv.URL), UsePathStyle: true, Credentials: aws.AnonymousCredentials{}})
+	if _, err := c.CreateBucket(ctx, &awss3.CreateBucketInput{Bucket: aws.String("answers")}); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("AWS_ACCESS_KEY_ID", "AKIAFAKE")
+	t.Setenv("AWS_SECRET_ACCESS_KEY", "fake-secret")
+	t.Setenv("AWS_REGION", "us-east-1")
+	cache := t.TempDir()
+	open := func() (blobs.Store, func() error) {
+		t.Helper()
+		s, closeParts, err := OpenParts(ctx, "s3://answers/agni", WithEndpoints(srv.URL, ""), WithPartsCache(cache))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return s, closeParts
+	}
+
+	first, closeFirst := open()
+	h, err := first.Put(ctx, strings.NewReader("a part"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := closeFirst(); err != nil {
+		t.Fatal(err)
+	}
+
+	again, closeAgain := open()
+	defer closeAgain()
+	gets.Store(0)
+	rc, err := again.Open(ctx, h)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := io.ReadAll(rc)
+	rc.Close()
+	if string(b) != "a part" {
+		t.Fatalf("the reopened store read %q, want the part it held", b)
+	}
+	if n := gets.Load(); n != 0 {
+		t.Errorf("reading a part the parts cache held read the bucket %d times, want none", n)
+	}
+
+	copies := func() []string {
+		var files []string
+		_ = filepath.WalkDir(filepath.Join(cache, "blobs"), func(p string, d os.DirEntry, err error) error {
+			if err == nil && d.Type().IsRegular() {
+				files = append(files, p)
+			}
+			return nil
+		})
+		return files
+	}
+	if n := len(copies()); n != 1 {
+		t.Fatalf("before the sweep, the parts cache holds %d copies, want the one part", n)
+	}
+	if _, err := again.Sweep(ctx, 0); err != nil {
+		t.Fatal(err)
+	}
+	if files := copies(); len(files) != 0 {
+		t.Errorf("after a sweep that names nothing, the parts cache holds %v, want no copy", files)
+	}
+}
+
+// --parts-cache fronts a bucket alone, so a file:// or empty --answers-store refuses it.
+func TestPartsRefuseAPartsCacheWithNoBucket(t *testing.T) {
+	for _, value := range []string{"", "file:///" + filepath.ToSlash(t.TempDir())} {
+		if _, _, err := OpenParts(context.Background(), value, WithPartsCache(t.TempDir())); err == nil || !strings.Contains(err.Error(), "only a bucket") {
+			t.Errorf("OpenParts(%q) with a parts cache answered %v, want a refusal naming the bucket", value, err)
+		}
 	}
 }
