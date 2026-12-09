@@ -1,0 +1,331 @@
+package service
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"maps"
+	"runtime"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/andybalholm/brotli"
+	"github.com/panyam/goapplib/storage/blobs"
+	"golang.org/x/sync/errgroup"
+	"google.golang.org/protobuf/proto"
+
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+)
+
+// A design's data is kept as parts (agni issues 2196 and 2240). A part is one message's bytes, named
+// by their SHA-256 and never changed. A producer turns one kind of a design's data into parts: the
+// board's layers, or each schematic sheet. It hands each part to the pipeline as it makes it, and
+// answers a small catalog that names them all by hash. The pipeline below writes the parts and their
+// brotli copies, keeps the catalog, puts back any part the store has lost, and opens parts for the
+// rpcs that answer from them. docsite/content/architecture/parts.md has the contract.
+
+// WithParts keeps the service's parts in store rather than in a MemoryPartStore.
+func (s *DesignViewService) WithParts(store PartStore) *DesignViewService {
+	s.parts = store
+	return s
+}
+
+// Parts is the store the service keeps its parts in, which a host serves /parts/{hash} from.
+func (s *DesignViewService) Parts() PartStore {
+	s.partsOnce.Do(func() {
+		if s.parts == nil {
+			s.parts = NewMemoryPartStore()
+		}
+	})
+	return s.parts
+}
+
+// WithPartTokens makes GetBoardParts and GetSheetParts hand out a token for each part, signed with
+// key and good for between half of ttl and all of it, as blobs.MintToken mints them. The host serves
+// /parts/{hash} with blobs.AllowToken(key), so only a caller one of them answered can fetch a part.
+// key needs at least 16 bytes. With no key, they hand out none.
+func (s *DesignViewService) WithPartTokens(key []byte, ttl time.Duration) *DesignViewService {
+	s.partTokenKey, s.partTokenTTL = key, ttl
+	return s
+}
+
+// ServeFromParts makes the rpcs a producer's parts hold answer from the parts rather than from the
+// reads the cache keeps (agni issue 2237). The answers are the same bytes either way, which
+// TestTheBoardRpcsAnswerTheSameFromParts holds, so a host can measure the two paths against each
+// other in one build. `agni serve --parts` sets it.
+func (s *DesignViewService) ServeFromParts(on bool) *DesignViewService {
+	s.fromParts = on
+	return s
+}
+
+// partKey is a part's hash, as PartRef.hash and goapplib's blobs.HashOf give it.
+func partKey(b []byte) string {
+	return string(blobs.HashOf(b))
+}
+
+// partTypePrefix starts a part's media type. The full name of the message the bytes decode as
+// follows it.
+const partTypePrefix = "application/x-protobuf; messageType="
+
+func partMessage(ref *webapi.PartRef) string {
+	return strings.TrimPrefix(ref.GetType(), partTypePrefix)
+}
+
+// designPart is one part's bytes and the ref a catalog names it by.
+type designPart struct {
+	ref   *webapi.PartRef
+	bytes []byte
+}
+
+// newPart marshals m deterministically, so the same message makes the same part on any server.
+func newPart(m proto.Message) (designPart, error) {
+	bs, err := proto.MarshalOptions{Deterministic: true}.Marshal(m)
+	if err != nil {
+		return designPart{}, err
+	}
+	ref := &webapi.PartRef{Hash: partKey(bs), Size: int64(len(bs)), Type: partTypePrefix + string(m.ProtoReflect().Descriptor().FullName())}
+	if len(bs) >= partEncodeMin {
+		ref.Encodings = []string{partEncoding}
+	}
+	return designPart{ref: ref, bytes: bs}, nil
+}
+
+// partEmitter makes parts from messages and hands each to emit, for a producer.
+func partEmitter(emit func(designPart) error) func(proto.Message) (*webapi.PartRef, error) {
+	return func(m proto.Message) (*webapi.PartRef, error) {
+		p, err := newPart(m)
+		if err != nil {
+			return nil, err
+		}
+		return p.ref, emit(p)
+	}
+}
+
+// A partProducer turns one kind of a design's data into parts (agni issue 2240). The pipeline runs
+// it when a catalog is first asked for, and the Preparer runs it when a design is written.
+type partProducer interface {
+	// name names the producer in a manifest, such as "board". The catalog's cache layer is name
+	// followed by "parts".
+	name() string
+	// key is what the catalog's cache key holds besides the layer and the read options: the tiers
+	// the producer reads, the variant, the style, and a version that changes whenever the parts
+	// change for the same files.
+	key(s *DesignViewService, snap Snap, variant string) string
+	// newCatalog is an empty catalog, to decode a kept one into.
+	newCatalog() proto.Message
+	// produce makes variant's parts for snap, hands each to emit as it makes it, and answers the
+	// catalog that names them. It keeps no part once it has handed it on.
+	produce(ctx context.Context, s *DesignViewService, snap Snap, variant string, emit func(designPart) error) (proto.Message, error)
+	// refs is every part cat names.
+	refs(cat proto.Message) []*webapi.PartRef
+	// sources are the cache's entries a built catalog makes unneeded when the service serves from
+	// parts: the URI they are kept on, and their layers.
+	sources(snap Snap, variant string) (string, []string)
+}
+
+// partEncoding is the copy a partWriter writes beside a part, for a browser that accepts it. A part
+// under partEncodeMin goes without one, since brotli saves less there than the copy costs to keep.
+const (
+	partEncoding  = "br"
+	partEncodeMin = 1 << 10
+)
+
+// partCatalog keeps p's catalog for variant of snap, on the tiers, the variant and the read options
+// as p's key names them, and writes its parts to the store when it builds it. The persistent tier
+// keeps the catalog too, so a restart answers it without reading the design. A restored catalog may
+// name a part the store no longer holds, as when the store was a folder that has gone, or a sweep
+// removed it. ensureParts puts any such part back before a catalog is handed out.
+//
+// When the service serves from parts, a catalog it built drops p's sources from the cache, since
+// the rpcs then read the parts.
+func (s *DesignViewService) partCatalog(ctx context.Context, snap Snap, p partProducer, variant string) (proto.Message, error) {
+	built := false
+	build := func(ctx context.Context) (any, error) {
+		w := s.writeParts(ctx, nil)
+		cat, err := p.produce(ctx, s, snap, variant, w.put)
+		if err := errors.Join(err, w.wait()); err != nil {
+			return nil, err
+		}
+		built = true
+		return cat, nil
+	}
+	l, ok := LoaderOr(snap, s.loader).(*CachingLoader)
+	var key string
+	if ok {
+		ok, key = l.key(p.name()+"parts", p.key(s, snap, variant), snap.Overlay.ReadOptions())
+	}
+	var v any
+	var err error
+	if ok {
+		v, err = l.cache.getPersisted(ctx, key, &protoCodec{empty: p.newCatalog}, build)
+	} else {
+		v, err = build(ctx)
+	}
+	if err != nil {
+		return nil, err
+	}
+	cat, _ := v.(proto.Message)
+	if cat == nil {
+		return nil, fmt.Errorf("%w: %w: %s", ErrNotFound, errNoCatalog, p.name())
+	}
+	if built && ok && s.fromParts {
+		uri, layers := p.sources(snap, variant)
+		l.cache.dropLayers(uri, layers...)
+	}
+	return cat, nil
+}
+
+// errNoCatalog is partCatalog's answer for a design with nothing for the producer to read, such as a
+// schematic with no board.
+var errNoCatalog = errors.New("nothing to make parts from")
+
+// partCopyLevel is the brotli quality of a part's copy. On the full pour board's 49 MB of parts,
+// level 5 writes the same 6.2 MB as level 6 in three quarters of the time, about a second on one
+// core.
+const partCopyLevel = 5
+
+// partCopiers bounds the brotli copies written at once. Each holds its own window, a few MB.
+const partCopiers = 4
+
+// partWriter writes parts to the store as a producer makes them, and their brotli copies several at
+// once, a part to a core. A part waits in memory only until its copy is written, and put blocks
+// while partCopiers copies are being written, so at most that many parts are held. The copies are
+// written before wait returns, so the first fetch of a part gets its copy. A client on a slow link
+// waits on the bytes more than on the quarter second the copies take the full pour board.
+type partWriter struct {
+	ctx   context.Context
+	store PartStore
+	g     *errgroup.Group
+	// keep, when set, picks the parts to write by hash, and the rest are passed over.
+	keep func(hash string) bool
+	// wrote names the parts written.
+	wrote map[string]bool
+}
+
+// writeParts starts a partWriter over the service's store. A nil keep writes every part.
+func (s *DesignViewService) writeParts(ctx context.Context, keep func(hash string) bool) *partWriter {
+	g, gctx := errgroup.WithContext(ctx)
+	g.SetLimit(min(partCopiers, runtime.GOMAXPROCS(0)))
+	return &partWriter{ctx: gctx, store: s.Parts(), g: g, keep: keep, wrote: map[string]bool{}}
+}
+
+// put writes p, and starts its copy when its ref lists one.
+func (w *partWriter) put(p designPart) error {
+	if w.keep != nil && !w.keep(p.ref.GetHash()) {
+		return nil
+	}
+	h, err := w.store.Put(w.ctx, bytes.NewReader(p.bytes))
+	if err != nil {
+		return err
+	}
+	if string(h) != p.ref.GetHash() {
+		return fmt.Errorf("the part store keyed a %s part %s, want %s", partMessage(p.ref), h, p.ref.GetHash())
+	}
+	w.wrote[p.ref.GetHash()] = true
+	if len(p.ref.GetEncodings()) > 0 {
+		w.g.Go(func() error { return putCopy(w.ctx, w.store, p) })
+	}
+	return nil
+}
+
+// wait waits for the copies, and answers the first error any of them met.
+func (w *partWriter) wait() error { return w.g.Wait() }
+
+// putCopy writes p's brotli copy beside it.
+func putCopy(ctx context.Context, store PartStore, p designPart) error {
+	var buf bytes.Buffer
+	w := brotli.NewWriterLevel(&buf, partCopyLevel)
+	if _, err := w.Write(p.bytes); err != nil {
+		return err
+	}
+	if err := w.Close(); err != nil {
+		return err
+	}
+	return store.PutEncoded(ctx, blobs.Hash(p.ref.GetHash()), partEncoding, &buf)
+}
+
+// ensureParts puts back any part of cat the store lacks, made again by p from snap. A part snap no
+// longer makes means a file changed under a catalog the cache still held, and is refused as stale.
+func (s *DesignViewService) ensureParts(ctx context.Context, snap Snap, p partProducer, variant string, cat proto.Message) error {
+	store := s.Parts()
+	missing := map[string]bool{}
+	for _, ref := range p.refs(cat) {
+		ok, err := store.Has(ctx, blobs.Hash(ref.GetHash()))
+		if err != nil {
+			return err
+		}
+		if !ok {
+			missing[ref.GetHash()] = true
+		}
+	}
+	if len(missing) == 0 {
+		return nil
+	}
+	w := s.writeParts(ctx, func(h string) bool { return missing[h] })
+	_, err := p.produce(ctx, s, snap, variant, w.put)
+	if err := errors.Join(err, w.wait()); err != nil {
+		return err
+	}
+	for h := range w.wrote {
+		delete(missing, h)
+	}
+	if len(missing) > 0 {
+		return s.stale("part", slices.Sorted(maps.Keys(missing))[0], "gone from the "+p.name()+"'s parts")
+	}
+	return nil
+}
+
+// openSnapPart opens one of p's parts of snap from the store, and makes it again from snap when the
+// store lacks it.
+func (s *DesignViewService) openSnapPart(ctx context.Context, snap Snap, p partProducer, variant, key string) (io.ReadCloser, error) {
+	store := s.Parts()
+	rc, err := store.Open(ctx, blobs.Hash(key))
+	if err == nil || !errors.Is(err, blobs.ErrNotFound) {
+		return rc, err
+	}
+	w := s.writeParts(ctx, func(h string) bool { return h == key })
+	_, err = p.produce(ctx, s, snap, variant, w.put)
+	if err := errors.Join(err, w.wait()); err != nil {
+		return nil, err
+	}
+	if !w.wrote[key] {
+		return nil, s.stale("part", key, "gone from the "+p.name()+"'s parts")
+	}
+	return store.Open(ctx, blobs.Hash(key))
+}
+
+// readPart decodes one of p's parts of snap into m.
+func (s *DesignViewService) readPart(ctx context.Context, snap Snap, p partProducer, variant string, ref *webapi.PartRef, m proto.Message) error {
+	rc, err := s.openSnapPart(ctx, snap, p, variant, ref.GetHash())
+	if err != nil {
+		return err
+	}
+	defer rc.Close()
+	b, err := io.ReadAll(rc)
+	if err != nil {
+		return err
+	}
+	return proto.Unmarshal(b, m)
+}
+
+// partTokens mints a token for each of refs, or none under no WithPartTokens. The expiry is rounded
+// to half the TTL, so every call in one window mints the same token, a part's URL stays the same,
+// and the browser's cache answers a reload. A token lives between half the TTL and the whole of it.
+func (s *DesignViewService) partTokens(refs []*webapi.PartRef) (map[string]string, error) {
+	if len(s.partTokenKey) == 0 {
+		return nil, nil
+	}
+	exp := time.Now().Truncate(s.partTokenTTL / 2).Add(s.partTokenTTL)
+	out := map[string]string{}
+	for _, ref := range refs {
+		t, err := blobs.MintToken(s.partTokenKey, blobs.Hash(ref.GetHash()), "", exp)
+		if err != nil {
+			return nil, err
+		}
+		out[ref.GetHash()] = t
+	}
+	return out, nil
+}
