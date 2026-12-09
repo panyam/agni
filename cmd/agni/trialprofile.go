@@ -384,14 +384,8 @@ type profileServer struct {
 	noWarmSeeds bool
 }
 
-// startProfileServer starts the server `agni serve` runs, serving m alone, with serve's own cache
-// defaults, and returns once it answers.
-func startProfileServer(m mounts.Mount, noWarmSeeds bool) (*profileServer, error) {
-	return startServing(m, viewerOpts{noWarmSeeds: noWarmSeeds})
-}
-
-// startServing is startProfileServer with more of serve's options, such as --diagnostics in a test.
-// It serves the API alone, m alone, with serve's cache defaults.
+// startServing starts the server `agni serve` runs with o, such as --board-parts or --diagnostics in
+// a test, and returns once it answers. It serves the API alone, m alone, with serve's cache defaults.
 func startServing(m mounts.Mount, o viewerOpts) (*profileServer, error) {
 	noWarmSeeds := o.noWarmSeeds
 	o.apiOnly, o.extraMounts, o.designCache, o.designBytes = true, []mounts.Mount{m}, defaultDesignCache, designCacheBytes(-1)
