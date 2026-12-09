@@ -359,7 +359,7 @@ func (s *DesignViewService) designSummary(ctx context.Context, req *webapi.GetSu
 	var g *geom.SchematicGeometry
 	if !snap.BoardOnly() {
 		var err error
-		if g, err = LoaderOr(snap, s.loader).Geometry(ctx, gu, layout, false, opts...); err != nil {
+		if g, err = readOnlyGeometry(ctx, LoaderOr(snap, s.loader), gu, layout, false, opts...); err != nil {
 			return nil, ClassifyLoadErr(err)
 		}
 		resp.Layout = layout
@@ -542,7 +542,7 @@ func (s *DesignViewService) GetSheet(ctx context.Context, req *webapi.GetSheetRe
 	// Read the geometry tier, so a sheet request against a netlist entry renders the schematic
 	// companion the design declares rather than an auto-layout of the netlist (agni issue 656).
 	gu := snap.Geometry
-	g, err := LoaderOr(snap, s.loader).Geometry(ctx, gu, layoutForFile(gu.Path, requested), faithful, opts...)
+	g, err := readOnlyGeometry(ctx, LoaderOr(snap, s.loader), gu, layoutForFile(gu.Path, requested), faithful, opts...)
 	if err != nil {
 		return nil, ClassifyLoadErr(err)
 	}
@@ -638,7 +638,7 @@ func (s *DesignViewService) HighlightSheet(ctx context.Context, req *webapi.High
 	opts := snap.Overlay.ReadOptions()
 	// Same tier as GetSheet's, so a highlight is drawn against the artifact the sheet came from.
 	hu := snap.Geometry
-	g, err := LoaderOr(snap, s.loader).Geometry(ctx, hu, layoutForFile(hu.Path, req.GetLayout()), faithful, opts...)
+	g, err := readOnlyGeometry(ctx, LoaderOr(snap, s.loader), hu, layoutForFile(hu.Path, req.GetLayout()), faithful, opts...)
 	if err != nil {
 		return nil, ClassifyLoadErr(err)
 	}
