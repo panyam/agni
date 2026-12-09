@@ -191,28 +191,102 @@ above. "Signing in with a local account" in the server guide covers `agni users 
 
 ### Running on Azure
 
-On AKS, agni signs in to Blob Storage as a workload identity, with no key (agni issue 1910). Make a
-user-assigned managed identity, federate it with the release's ServiceAccount, and give it a Storage
-Blob Data role on the containers agni reads and writes. Then set the chart's `azure` values:
+Say Contoso wants agni on their own Azure. Their boards land in a Blob Storage container, the store
+sits on their Azure Database for PostgreSQL, and people sign in through Entra ID. The chart takes all
+of that in one `azure:` block of values, and the pod signs in as a managed identity with no key or
+password (agni issues 1910 and 2267).
 
-```bash
-helm upgrade agni deploy/helm/agni --reuse-values \
-  --set azure.identity.clientId=<client-id> \
-  --set uploads=azblob://acmeboards/agni/uploads
+```yaml
+publicURL: https://agni.contoso.com
+ingress: {host: agni.contoso.com}
+trustedProxies: [10.244.0.0/16]
+azure:
+  tenant: contoso.onmicrosoft.com
+  identity: {clientId: <managed identity client id>}
+  storage:
+    account: contosoboards
+    uploads: agni/uploads
+    answers: agni/answers
+    designs: [{name: boards, container: designs}]
+    eventSecret: true
+  postgres: {host: contoso-pg.postgres.database.azure.com, database: agni, role: agni-app, schema: agni}
+  signin: {clientId: <app registration client id>, allow: ["group:<object id>"], label: Contoso}
 ```
 
-- `azure.identity.clientId` makes the ServiceAccount, annotated with the identity, and labels
-  the pod for workload identity.
-- `azure.storage.eventSecret: true` mounts `azure-event-secret` from the chart's Secret and serves
-  `/hooks/azure`, where an Event Grid subscription sends blob events.
-- `azure.storage.endpoint` names a national cloud's Blob service.
-- `serve.access` entries take `write:` beside `allow:`, which names who may publish into a source
-  through agni.
+The chart writes the block into `serve.yaml` as an `azure:` section, and `agni serve` expands it to
+its flags.
+
+| Key | What agni serve gets |
+|---|---|
+| `tenant` | `--oidc-issuer https://login.microsoftonline.com/<tenant>/v2.0` |
+| `identity.clientId` | a ServiceAccount annotated with the identity, the pod labelled for workload identity, and `--azure-client-id` |
+| `storage.uploads`, `storage.answers` | `--uploads` and `--answers-store`, as `azblob://<account>/<container>/<prefix>` |
+| `storage.designs` | a mount for each container, named `name`, and `--ingest-mount` on it, so a board dropped there is prepared before anyone opens it |
+| `storage.endpoint` | `--azblob-endpoint`, for a national cloud |
+| `storage.eventSecret` | `--azure-event-secret`, read from `azure-event-secret` in the chart's Secret |
+| `postgres` | `--store postgres://<role>@<host>/<database>?azure_auth=entra&search_path=<schema>&sslmode=require` |
+| `signin` | `--oidc-client-id`, `--oidc-allow` and `--oidc-label`, and `--oidc-client-secret` from `oidc-client-secret` in the Secret |
+
+Leave a key out and its part is left off. A flat value that sets the same flag, such as `store` or
+`oidc`, is refused beside it. `postgres.auth: password` reads `PGPASSWORD` from `env` in place of
+an Entra token, `postgres.sslmode` overrides `require`, and `signin.issuer` names an issuer other
+than the tenant's. The chart needs no GitHub App, so leave `github.clientID` empty, and the Secret
+needs only `connections-key`, `oidc-client-secret` and `azure-event-secret`. The chart's older keys
+`azure.workloadIdentity.clientId`, `azure.azblobEndpoint` and `azure.eventSecret` moved under
+`identity` and `storage`, and the chart names the new key when it meets an old one.
+
+#### What to make in Azure first
+
+1. A user-assigned managed identity, federated with the release's ServiceAccount
+   (`system:serviceaccount:<namespace>:<release>`) on the AKS cluster's OIDC issuer.
+2. Role assignments for that identity:
+   ```bash
+   az role assignment create --assignee <identity> --role "Storage Blob Data Contributor" \
+     --scope /subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.Storage/storageAccounts/contosoboards/blobServices/default/containers/agni
+   az role assignment create --assignee <identity> --role "Storage Blob Data Reader" \
+     --scope /subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.Storage/storageAccounts/contosoboards/blobServices/default/containers/designs
+   ```
+   agni writes to the container that holds uploads and answers, and only reads the design container.
+3. An app registration for sign-in, with the redirect URI `<publicURL>/signin/oidc/callback/`, a
+   client secret, and a groups claim in the ID token. Put the secret in the chart's Secret as
+   `oidc-client-secret`. An Entra work account carries no `email_verified`, so allow by
+   `group:<object id>`, or set `signin.allowUnverifiedEmail: true` for a `domain:` rule on a
+   single-tenant app.
+4. The Postgres role, as the next section shows.
+5. With `storage.eventSecret: true`, an Event Grid subscription on the storage account for
+   `BlobCreated` and `BlobDeleted`, sending to `<publicURL>/hooks/azure?key=<secret>`, and the same
+   secret in the chart's Secret as `azure-event-secret`. Without it, set `serve.poll` and the server
+   looks at the design containers on that interval.
+
+#### Check the setup before anyone signs in
+
+A missing role or a misspelt container stops nothing at start. The first request that needs it
+fails. So run `agni serve --check` in the pod once it starts:
+
+```bash
+kubectl exec deploy/agni -- agni serve --config /etc/agni/serve.yaml --check
+```
+
+```text
+ok    store          postgres://agni-app@contoso-pg.postgres.database.azure.com/agni?azure_auth=entra&search_path=agni&sslmode=require
+ok    uploads        azblob://contosoboards/agni/uploads
+FAIL  answers        azblob://contosoboards/agni/answers: writing a probe: ... AuthorizationPermissionMismatch
+ok    mount boards   azblob://contosoboards/designs
+ok    issuer         https://login.microsoftonline.com/contoso.onmicrosoft.com/v2.0
+ok    identity       a token for https://storage.azure.com/.default
+--check: 1 of 6 checks failed
+```
+
+It pings the store, writes and reads a small probe blob where agni writes, lists each design
+container, reads the issuer's discovery document, and fetches the identity's token. It reads no
+design and exits without listening, and it exits 1 when a check fails (agni issue 2269). The probe
+blob is named by its hash, so every run writes the same one.
 
 The compose bundle takes the same settings in `.env` (agni issue 2005). On an Azure VM, agni signs
 in as the VM's managed identity, and `AZURE_CLIENT_ID` picks one when the VM has several.
 `AGNI_AZBLOB_ENDPOINT` names a national cloud. `AGNI_AZURE_EVENT_SECRET` names a file holding the
-Event Grid secret, as `AGNI_OIDC_CLIENT_SECRET` does, and `access.yaml` takes `write:`.
+Event Grid secret, as `AGNI_OIDC_CLIENT_SECRET` does, and `access.yaml` takes `write:`, which names
+who may publish into a source through agni.
 
 The server guide's [Azure Blob Storage](../running-the-server/#azure-blob-storage) section covers
 mounts, Event Grid and publishing.
@@ -221,13 +295,8 @@ mounts, Event Grid and publishing.
 
 Many Azure Database for PostgreSQL Flexible Servers turn password sign-in off. agni signs in to one
 with an Entra ID access token as its password, fetched as the same workload identity that reaches
-Blob Storage (agni issue 2031). Add `azure_auth=entra` to the store URL, and leave `PGPASSWORD` unset.
-
-```bash
-helm upgrade agni deploy/helm/agni --reuse-values \
-  --set azure.identity.clientId=<client-id> \
-  --set store='postgres://agni-app@acme-pg.postgres.database.azure.com:5432/agni?sslmode=require&search_path=agni&azure_auth=entra'
-```
+Blob Storage (agni issue 2031). `azure.postgres` asks for that. Outside the chart, add
+`azure_auth=entra` to the store URL and leave `PGPASSWORD` unset.
 
 The URL's user is the Postgres role the identity signs in as, and agni sends it as written. That
 role is often an Entra group with the identity in it. An Entra administrator on the server makes the
@@ -483,6 +552,10 @@ Each key names a flag from `agni serve --help`, with underscores for dashes. Sec
 sets a flag that takes several values. `bootstrap` names the file from the section above, or holds
 its entries inline. A secret stays an `env:` or `file:` reference. `access` lists the private repos
 that people who sign in may read with no GitHub token of their own, as the next section shows.
+
+An `azure:` section holds a customer's whole Azure setup and sets the flags it stands for, as
+[Running on Azure](#running-on-azure) shows with the chart's values. In `serve.yaml` its keys are
+snake_case, such as `identity: {client_id: ...}` and `storage: {event_secret: file:...}`.
 
 A flag typed on the command line wins over the file. A key that names no flag stops the server
 before it listens, so a typo can't slip by. A relative path resolves against the folder the server
