@@ -84,7 +84,7 @@ export class MeasureTool {
       this.alt = e.altKey;
       if (!this.on) return;
       const t0 = performance.now();
-      this.moveCount = { tested: 0, pourEdges: 0, snapMs: null };
+      this.moveCount = { tested: 0, pourEdges: 0, snapMs: null, readoutMs: 0 };
       this.showCursor(this.pointAt(e.clientX, e.clientY));
       // Every MOVES_PER_LINE moves, the console gets what the readout cost, numbers alone (agni issue
       // 2181).
@@ -219,7 +219,10 @@ export class MeasureTool {
     }
     this.setHits(featuresAt(this.features, free.at, this.snapMm(m, free.at), this.shown, this.moveCount));
     const hit = this.hits[this.pick];
+    // The console line times the readout apart from the features' tests (agni issue 2289).
+    const t0 = performance.now();
     this.showFeature(hit?.feature ?? null);
+    if (this.moveCount) this.moveCount.readoutMs = performance.now() - t0;
     if (!hit) {
       // No feature holds the point, so the view snaps it to a pad on its own. The console line times
       // this apart from the features' tests (agni issue 2181).

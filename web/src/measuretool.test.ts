@@ -117,7 +117,7 @@ describe("MeasureTool's console line", () => {
       for (let i = 0; i < MOVES_PER_LINE; i++) move(stage, ...px(30, 5));
       expect(info).toHaveBeenCalledTimes(1);
       // The via and the pour hold the point in their boxes, and the pour's test walks its 4 edges.
-      expect(info.mock.calls[0][0]).toMatch(/^agni measure: 120 moves, handler median [\d.]+ ms, p95 [\d.]+ ms, worst [\d.]+ ms; of 5 features, 2 tested per move at p95 \(most 2\); pour edges walked per move median 4, p95 4 \(most 4\); the view's snap ran on 0 moves$/);
+      expect(info.mock.calls[0][0]).toMatch(/^agni measure: 120 moves, handler median [\d.]+ ms, p95 [\d.]+ ms, worst [\d.]+ ms; of 5 features, 2 tested per move at p95 \(most 2\); pour edges walked per move median 4, p95 4 \(most 4\); the view's snap ran on 0 moves; the readout took median [\d.]+ ms, p95 [\d.]+ ms, worst [\d.]+ ms$/);
       t.setActive(false);
       for (let i = 0; i < MOVES_PER_LINE; i++) move(stage, ...px(30, 5));
       expect(info).toHaveBeenCalledTimes(1);

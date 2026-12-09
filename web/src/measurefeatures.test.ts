@@ -79,13 +79,13 @@ describe("featureAt (agni issue 2027)", () => {
 
   // agni issue 2181: Measure's console line counts what each move tests.
   it("counts the features a move tests and the pour edges it walks", () => {
-    const count = { tested: 0, pourEdges: 0, snapMs: null };
+    const count = { tested: 0, pourEdges: 0, snapMs: null, readoutMs: 0 };
     featuresAt(set, { x: 40, y: 10 }, 0, undefined, count);
     // The pour alone holds the point in its box. Inside its outline, the test walks the outline's 4
     // edges, then the hole's 4.
-    expect(count).toEqual({ tested: 1, pourEdges: 8, snapMs: null });
+    expect(count).toEqual({ tested: 1, pourEdges: 8, snapMs: null, readoutMs: 0 });
     featuresAt(set, { x: 1, y: 1 }, 0, undefined, count);
-    expect(count).toEqual({ tested: 1, pourEdges: 8, snapMs: null });
+    expect(count).toEqual({ tested: 1, pourEdges: 8, snapMs: null, readoutMs: 0 });
   });
 
   it("takes the nearest copper over a via a few pixels off", () => {

@@ -7,11 +7,13 @@ export const MOVES_PER_LINE = 120;
 
 // MoveCount is what one move tested: the features whose box held the cursor, and the pour edges their
 // tests walked. snapMs is how long the view's own snap ran, on a move where no feature held the
-// cursor, and null on a move where it did not run.
+// cursor, and null on a move where it did not run. readoutMs is how long writing the readout took
+// (agni issue 2289).
 export interface MoveCount {
   tested: number;
   pourEdges: number;
   snapMs: number | null;
+  readoutMs: number;
 }
 
 export class MoveStats {
@@ -19,6 +21,7 @@ export class MoveStats {
   private tested: number[] = [];
   private edges: number[] = [];
   private snaps: number[] = [];
+  private readouts: number[] = [];
 
   // record adds one move, whose handler ran for took ms. It returns the line once the run reaches
   // MOVES_PER_LINE moves, and null before.
@@ -27,18 +30,22 @@ export class MoveStats {
     this.tested.push(count.tested);
     this.edges.push(count.pourEdges);
     if (count.snapMs !== null) this.snaps.push(count.snapMs);
+    this.readouts.push(count.readoutMs);
     if (this.ms.length < MOVES_PER_LINE) return null;
     const ms = spread(this.ms);
     const tested = spread(this.tested);
     const edges = spread(this.edges);
     const snaps = this.snaps.length ? spread(this.snaps) : null;
+    const readouts = spread(this.readouts);
     const line =
       `agni measure: ${this.ms.length} moves, handler median ${ms.median.toFixed(1)} ms, p95 ${ms.p95.toFixed(1)} ms, worst ${ms.max.toFixed(1)} ms; ` +
       `of ${features} features, ${tested.p95} tested per move at p95 (most ${tested.max}); ` +
       `pour edges walked per move median ${edges.median}, p95 ${edges.p95} (most ${edges.max}); ` +
-      (snaps ? `the view's snap ran on ${this.snaps.length} moves, median ${snaps.median.toFixed(1)} ms, p95 ${snaps.p95.toFixed(1)} ms, worst ${snaps.max.toFixed(1)} ms` : "the view's snap ran on 0 moves");
+      (snaps ? `the view's snap ran on ${this.snaps.length} moves, median ${snaps.median.toFixed(1)} ms, p95 ${snaps.p95.toFixed(1)} ms, worst ${snaps.max.toFixed(1)} ms` : "the view's snap ran on 0 moves") +
+      `; the readout took median ${readouts.median.toFixed(1)} ms, p95 ${readouts.p95.toFixed(1)} ms, worst ${readouts.max.toFixed(1)} ms`;
     this.ms = [];
     this.snaps = [];
+    this.readouts = [];
     this.tested = [];
     this.edges = [];
     return line;
