@@ -169,6 +169,21 @@ brotli encoder, reuses it for every copy it takes, and drops it after a second w
 So the copies hold at most that many encoders, however many designs are being made into parts at
 once and however many answers the cache keeps, and an idle server holds none.
 
+`--part-copy-level` sets the parts' brotli quality, 5 by default (agni issue 2279). At 5 the parts
+use the answer cache's own `br` encoder. At another level they use a `br-parts` encoder beside it on
+the same stage. The answer cache offers only `br`, through goapplib's `immutable.Options.Encodings`,
+so the slower level never reaches the serving path. A worker that takes a part copy after an answer
+copy sets up the other encoder, so the two levels cost an encoder's setup per switch. Measured with
+four workers, one level per process:
+
+| Board, raw parts | Level 5 | Level 9 | Level 11 |
+|---|---|---|---|
+| pour board, 51.3 MB | 6.39 MB in 0.62 s, 290 MB peak | 6.37 MB in 1.13 s, 412 MB peak | 3.49 MB in 34.1 s, 669 MB peak |
+| Jetson, 14.9 MB | 3.87 MB in 0.11 s, 116 MB peak | 3.88 MB in 0.28 s, 244 MB peak | 3.18 MB in 7.4 s, 532 MB peak |
+
+Level 9 gains nothing over 5. Level 11 suits a server that prepares designs in the background, since
+a browser decodes any level at the same speed.
+
 An encoder at quality 5 is big, so the stage's size matters. On the full pour board, a fresh
 encoder per part, four at once, allocated 2.4 GB to build the parts. One reused encoder allocated
 1.3 GB, and no copies at all 1.1 GB. In the headed `make exercise-viewer-review` the pour board's
