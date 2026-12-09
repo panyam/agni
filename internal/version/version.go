@@ -6,6 +6,7 @@
 package version
 
 import (
+	"regexp"
 	"runtime/debug"
 	"sync"
 )
@@ -22,7 +23,12 @@ var resolve = sync.OnceValue(func() string {
 		return stamped
 	}
 	info, ok := debug.ReadBuildInfo()
-	if !ok {
+	return fromBuildInfo(info, ok)
+})
+
+// fromBuildInfo names a build from what Go recorded in it, for a binary nobody stamped.
+func fromBuildInfo(info *debug.BuildInfo, ok bool) string {
+	if !ok || info == nil {
 		return "unknown"
 	}
 	var rev string
@@ -43,6 +49,11 @@ var resolve = sync.OnceValue(func() string {
 		}
 		return "unknown"
 	}
+	if !dirty && IsRelease(info.Main.Version) {
+		// Go stamps the tag into Main.Version for a clean checkout sitting on it (agni 2187). The
+		// tag names that commit, and a caller fetching release assets needs the tag.
+		return info.Main.Version
+	}
 	if len(rev) > 12 {
 		rev = rev[:12]
 	}
@@ -51,10 +62,20 @@ var resolve = sync.OnceValue(func() string {
 		return rev + "+dirty"
 	}
 	return rev
-})
+}
 
-// Version returns the engine build identity: the ldflags-stamped release if a distribution build set
-// one, else the VCS revision (suffixed "+dirty" when the tree had uncommitted changes), else the
-// module version, else "unknown". It never returns the empty string, so a caller writing provenance
+// Version returns the engine build identity. A distribution build returns the release it was stamped
+// with. A clean build at a release tag returns that tag. Any other build with VCS metadata returns
+// the 12-character revision, suffixed "+dirty" when the tree had uncommitted changes. A build with no
+// VCS metadata returns the module version, else "unknown". It never returns the empty string, so a caller writing provenance
 // always has something to write. Resolved once and cached.
 func Version() string { return resolve() }
+
+// releaseTag matches the only version shape an agni release has. A pseudo-version
+// (v0.15.15-0.20261201-abc123) or a dirty tagged build (v0.15.14+dirty) never matches.
+var releaseTag = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`)
+
+// IsRelease reports whether v names a published release, so a caller may fetch that release's
+// assets. Version returns such a string for a stamped release build, a clean build at a release
+// tag, and a `go install ...@vX.Y.Z` binary.
+func IsRelease(v string) bool { return releaseTag.MatchString(v) }

@@ -24,9 +24,10 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/panyam/agni/internal/version"
 )
 
 // ErrNoBundle means this binary has no viewer to offer, neither embedded nor a release to fetch from.
@@ -43,10 +44,6 @@ const ChecksumsName = "checksums.txt"
 
 // maxBundle caps what a download or an extracted file may hold. The bundle is about 1 MB gzipped.
 const maxBundle = 64 << 20
-
-// releaseTag matches the only version shape a release has. A pseudo-version or a dirty build then
-// never names a download that does not exist.
-var releaseTag = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`)
 
 // Source says where a viewer may come from and where to keep it.
 type Source struct {
@@ -76,7 +73,7 @@ func (s Source) Dir(ctx context.Context) (dir, how string, err error) {
 		dir, err := s.materialize("embedded-"+key, func(tmp string) error { return copyTree(s.Embedded, tmp) })
 		return dir, "embedded", err
 	}
-	if !releaseTag.MatchString(s.Version) {
+	if !version.IsRelease(s.Version) {
 		return "", "", fmt.Errorf("%w: %s is not a release, so there is no bundle to download", ErrNoBundle, s.Version)
 	}
 	dir, err = s.materialize(s.Version, func(tmp string) error { return s.download(ctx, tmp) })
