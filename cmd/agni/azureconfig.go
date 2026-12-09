@@ -9,6 +9,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/panyam/agni/internal/flagfile"
+	"github.com/panyam/agni/service"
 )
 
 // azureConfig is serve.yaml's azure: section, a customer's whole Azure setup in one place (agni
@@ -114,16 +115,17 @@ func checkKeys(n *yaml.Node, path string, tree keyTree) error {
 const entraIssuer = "https://login.microsoftonline.com/%s/v2.0"
 
 // expandAzure reads the azure: section in n and returns the flags it stands for, keyed by the
-// section's own paths for errors. Each container path is <container>/<prefix> in
+// section's own paths for errors, and a bootstrap mount for each of storage.designs, which
+// --ingest-mount names. Each container path is <container>/<prefix> in
 // storage.account. postgres signs in with Entra unless auth is password, which reads PGPASSWORD
 // as a postgres:// --store does. signin's issuer is the tenant's unless signin.issuer names one.
-func expandAzure(n *yaml.Node) ([]flagfile.Entry, error) {
+func expandAzure(n *yaml.Node) ([]flagfile.Entry, []service.BootstrapMount, error) {
 	if err := checkKeys(n, "azure", azureKeys); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	var c azureConfig
 	if err := n.Decode(&c); err != nil {
-		return nil, fmt.Errorf("azure: %w", err)
+		return nil, nil, fmt.Errorf("azure: %w", err)
 	}
 	var out []flagfile.Entry
 	set := func(key, flag, value string) {
@@ -145,7 +147,7 @@ func expandAzure(n *yaml.Node) ([]flagfile.Entry, error) {
 		}
 		u, err := azblobURL(s.Account, p.path)
 		if err != nil {
-			return nil, fmt.Errorf("%s: %w", p.key, err)
+			return nil, nil, fmt.Errorf("%s: %w", p.key, err)
 		}
 		set(p.key, p.flag, u)
 	}
@@ -153,7 +155,7 @@ func expandAzure(n *yaml.Node) ([]flagfile.Entry, error) {
 	if pg := c.Postgres; pg != (azurePostgres{}) {
 		for _, req := range []struct{ key, v string }{{"host", pg.Host}, {"database", pg.Database}, {"role", pg.Role}} {
 			if req.v == "" {
-				return nil, fmt.Errorf("azure.postgres.%s: set it, since the store needs it", req.key)
+				return nil, nil, fmt.Errorf("azure.postgres.%s: set it, since the store needs it", req.key)
 			}
 		}
 		host := pg.Host
@@ -170,7 +172,7 @@ func expandAzure(n *yaml.Node) ([]flagfile.Entry, error) {
 			q.Set("azure_auth", "entra")
 		case "password":
 		default:
-			return nil, fmt.Errorf("azure.postgres.auth: takes entra or password, not %q", pg.Auth)
+			return nil, nil, fmt.Errorf("azure.postgres.auth: takes entra or password, not %q", pg.Auth)
 		}
 		if pg.Schema != "" {
 			q.Set("search_path", pg.Schema)
@@ -183,7 +185,7 @@ func expandAzure(n *yaml.Node) ([]flagfile.Entry, error) {
 		issuer := si.Issuer
 		if issuer == "" {
 			if c.Tenant == "" {
-				return nil, fmt.Errorf("azure.signin: set azure.tenant, whose Entra issuer people sign in through, or azure.signin.issuer")
+				return nil, nil, fmt.Errorf("azure.signin: set azure.tenant, whose Entra issuer people sign in through, or azure.signin.issuer")
 			}
 			issuer = fmt.Sprintf(entraIssuer, url.PathEscape(c.Tenant))
 		}
@@ -198,7 +200,24 @@ func expandAzure(n *yaml.Node) ([]flagfile.Entry, error) {
 			set("azure.signin.allow_unverified_email", "oidc-allow-unverified-email", "true")
 		}
 	}
-	return out, nil
+	var mounts []service.BootstrapMount
+	var names []string
+	for i, d := range s.Designs {
+		key := fmt.Sprintf("azure.storage.designs[%d]", i)
+		if d.Name == "" || d.Container == "" {
+			return nil, nil, fmt.Errorf("%s: set name, the mount's id, and container", key)
+		}
+		src, err := azblobURL(s.Account, d.Container+"/"+strings.Trim(d.Prefix, "/"))
+		if err != nil {
+			return nil, nil, fmt.Errorf("%s: %w", key, err)
+		}
+		mounts = append(mounts, service.BootstrapMount{ID: d.Name, Source: src})
+		names = append(names, d.Name)
+	}
+	if len(names) > 0 {
+		out = append(out, flagfile.Entry{Key: "azure.storage.designs", Flag: "ingest-mount", Values: names, List: true})
+	}
+	return out, mounts, nil
 }
 
 // azblobURL is the azblob:// URL of path, <container>/<prefix>, in account.

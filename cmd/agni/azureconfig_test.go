@@ -124,3 +124,44 @@ func TestAzureClientIDSetsTheEnvironmentOrRefusesAnother(t *testing.T) {
 		t.Errorf("a different id: err = %v; want it refused", err)
 	}
 }
+
+// Each of storage.designs becomes a bootstrap mount over its container, beside any the file's
+// bootstrap: holds, and the server ingests what lands in it.
+func TestAnAzureSectionMountsAndIngestsEachDesignContainer(t *testing.T) {
+	cmd, plan, err := configured(t, `
+azure:
+  storage:
+    account: contosoboards
+    uploads: agni/uploads
+    designs:
+      - {name: boards, container: designs}
+      - {name: archive, container: designs, prefix: /old/}
+bootstrap:
+  mounts:
+    - {id: lib, source: azblob://contosoboards/lib}
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := flagString(t, cmd, "ingest-mount"); got != "[boards,archive]" {
+		t.Errorf("--ingest-mount = %s; want [boards,archive]", got)
+	}
+	var got []string
+	for _, m := range plan.Mounts {
+		got = append(got, m.ID+"="+m.Source)
+	}
+	want := "lib=azblob://contosoboards/lib boards=azblob://contosoboards/designs archive=azblob://contosoboards/designs/old"
+	if strings.Join(got, " ") != want {
+		t.Errorf("mounts = %s; want %s", strings.Join(got, " "), want)
+	}
+
+	for _, tc := range []struct{ yml, want string }{
+		{"ingest_mount: [x]\nazure:\n  storage: {account: a, designs: [{name: b, container: d}]}\n", "azure.storage.designs and ingest_mount both set --ingest-mount"},
+		{"azure:\n  storage: {account: a, designs: [{name: b, container: d}]}\nbootstrap:\n  mounts: [{id: b, source: azblob://a/e}]\n", "names the mount b, which bootstrap.mounts holds too"},
+		{"azure:\n  storage: {account: a, designs: [{name: b}]}\n", "azure.storage.designs[0]: set name"},
+	} {
+		if _, _, err := configured(t, tc.yml); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%q: err = %v; want it to say %q", tc.yml, err, tc.want)
+		}
+	}
+}

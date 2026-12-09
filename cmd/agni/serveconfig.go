@@ -31,7 +31,8 @@ func applyServeConfig(cmd *cobra.Command, path string) (*service.BootstrapPlan, 
 	if err != nil {
 		return nil, fmt.Errorf("--config %s: %w", path, err)
 	}
-	if entries, err = withAzure(entries); err != nil {
+	entries, azureMounts, err := withAzure(entries)
+	if err != nil {
 		return nil, fmt.Errorf("--config %s: %w", path, err)
 	}
 	local := cmd.LocalFlags()
@@ -84,27 +85,48 @@ func applyServeConfig(cmd *cobra.Command, path string) (*service.BootstrapPlan, 
 	if err := flagfile.Apply(local, entries); err != nil {
 		return nil, fmt.Errorf("--config %s: %w", path, err)
 	}
+	if plan, err = withMounts(plan, azureMounts); err != nil {
+		return nil, fmt.Errorf("--config %s: %w", path, err)
+	}
 	return plan, nil
 }
 
 // withAzure replaces the azure: entry in entries with the flags its section stands for. A flag the
 // section sets and another key also sets is refused, naming both keys, so the file says one thing.
-func withAzure(entries []flagfile.Entry) ([]flagfile.Entry, error) {
+func withAzure(entries []flagfile.Entry) ([]flagfile.Entry, []service.BootstrapMount, error) {
 	i := slices.IndexFunc(entries, func(e flagfile.Entry) bool { return e.Flag == "azure" })
 	if i < 0 {
-		return entries, nil
+		return entries, nil, nil
 	}
-	expanded, err := expandAzure(entries[i].Raw)
+	expanded, mounts, err := expandAzure(entries[i].Raw)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	rest := slices.Delete(slices.Clone(entries), i, i+1)
 	for _, x := range expanded {
 		for _, e := range rest {
 			if e.Flag == x.Flag {
-				return nil, fmt.Errorf("%s and %s both set --%s; keep one", x.Key, e.Key, x.Flag)
+				return nil, nil, fmt.Errorf("%s and %s both set --%s; keep one", x.Key, e.Key, x.Flag)
 			}
 		}
 	}
-	return append(rest, expanded...), nil
+	return append(rest, expanded...), mounts, nil
+}
+
+// withMounts adds the azure: section's design containers to plan, making one if there is none. A
+// mount id the plan already holds is refused, since the two would name different sources.
+func withMounts(plan *service.BootstrapPlan, mounts []service.BootstrapMount) (*service.BootstrapPlan, error) {
+	if len(mounts) == 0 {
+		return plan, nil
+	}
+	if plan == nil {
+		plan = &service.BootstrapPlan{}
+	}
+	for _, m := range mounts {
+		if slices.ContainsFunc(plan.Mounts, func(o service.BootstrapMount) bool { return o.ID == m.ID }) {
+			return nil, fmt.Errorf("azure.storage.designs names the mount %s, which bootstrap.mounts holds too; keep one", m.ID)
+		}
+		plan.Mounts = append(plan.Mounts, m)
+	}
+	return plan, nil
 }

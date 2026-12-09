@@ -194,10 +194,19 @@ func serveCmd() *cobra.Command {
 					return fmt.Errorf("--bootstrap makes designs, packs and mounts in the store, so it needs --store and --uploads")
 				}
 			}
-			if plan == nil && bootstrapPath != "" {
-				if plan, err = readBootstrap(bootstrapPath); err != nil {
+			if bootstrapPath != "" {
+				// A plan here with --bootstrap set holds only the azure: section's mounts, since a
+				// typed --bootstrap wins over one written inline.
+				file, err := readBootstrap(bootstrapPath)
+				if err != nil {
 					return err
 				}
+				if plan != nil {
+					if file, err = withMounts(file, plan.Mounts); err != nil {
+						return fmt.Errorf("--bootstrap %s: %w", bootstrapPath, err)
+					}
+				}
+				plan = file
 			}
 			if pollEvery < 0 {
 				return fmt.Errorf("--poll %s: want a positive duration, such as 5m", pollEvery)
