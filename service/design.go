@@ -1,14 +1,14 @@
 package service
 
 import (
-	"slices"
 	"context"
 	"errors"
 	"fmt"
+	"github.com/panyam/agni/core/num"
 	"github.com/panyam/goapplib/compress"
 	"github.com/panyam/goapplib/storage/mounts"
-	"github.com/panyam/agni/core/num"
 	"path"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -18,8 +18,8 @@ import (
 	"github.com/panyam/agni/core/graph"
 	"github.com/panyam/agni/core/render"
 	"github.com/panyam/agni/core/report"
-	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/expect"
@@ -215,8 +215,10 @@ type DesignViewService struct {
 	fromParts bool
 	// copies writes the parts' brotli copies (see WithCompressStage). Nil makes a stage of one
 	// worker on first use.
-	copies     *compress.Stage
-	copiesOnce sync.Once
+	copies *compress.Stage
+	// copyEncoding names the encoder on copies that writes the parts' copies.
+	copyEncoding string
+	copiesOnce   sync.Once
 }
 
 // NewDesignViewService returns a DesignViewService backed by the given ports and render style. A nil

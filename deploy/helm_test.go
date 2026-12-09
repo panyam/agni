@@ -284,8 +284,9 @@ func TestTheChartsProbesAskThePortAgniListensOn(t *testing.T) {
 
 func TestTheChartKeepsItsWritesOnTheClaimWithOneWriter(t *testing.T) {
 	cases := map[string][]string{
-		"on the claim": nil,
-		"in a bucket":  {"uploads=s3://bucket/agni"},
+		"on the claim":        nil,
+		"in a bucket":         {"uploads=s3://bucket/agni"},
+		"in a blob container": {"uploads=azblob://contoso/agni/uploads"},
 	}
 	for name, sets := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -630,6 +631,27 @@ func TestTheChartPassesTheAnswersStore(t *testing.T) {
 	}
 	if v, _ := argValue(flagsOf(t, mustRender(t, "serve.answers_store=s3://answers/agni"), "agni"), "--answers-store"); v != "s3://answers/agni" {
 		t.Errorf("with serve.answers_store=s3://answers/agni, --answers-store = %q; want s3://answers/agni", v)
+	}
+}
+
+// A bucket serve.answers_store keeps its parts' local copies on the data volume through
+// --parts-cache, so a restarted pod sends them from disk, and a folder answers store passes none
+// (agni issue 2277). A parts_cache in serve wins.
+func TestTheChartKeepsABucketAnswersStoresPartsOnTheDataVolume(t *testing.T) {
+	for _, c := range []struct {
+		sets []string
+		want string
+	}{
+		{nil, ""},
+		{[]string{"serve.answers_store=file:///var/lib/agni/answers"}, ""},
+		{[]string{"serve.answers_store=azblob://contoso/answers/agni"}, "/var/lib/agni/parts-cache"},
+		{[]string{"serve.answers_store=s3://answers/agni"}, "/var/lib/agni/parts-cache"},
+		{[]string{"serve.answers_store=s3://answers/agni", "serve.parts_cache=/mnt/parts"}, "/mnt/parts"},
+	} {
+		v, _ := argValue(flagsOf(t, mustRender(t, c.sets...), "agni"), "--parts-cache")
+		if v != c.want {
+			t.Errorf("with %v, --parts-cache = %q; want %q", c.sets, v, c.want)
+		}
 	}
 }
 

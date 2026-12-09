@@ -94,7 +94,7 @@ func serveCmd() *cobra.Command {
 	var diagEvery time.Duration
 	warmSeedsFlag := true
 	var partsFlag bool
-	var compressWorkers int
+	var compressWorkers, partCopyLevel int
 	var prepareWait time.Duration
 	var engine string
 	var wasmMaxBytes int64
@@ -112,7 +112,7 @@ func serveCmd() *cobra.Command {
 	var viewerRooms bool
 	var boardLayers string
 	var auth, tlsCert, tlsKey, connectionsKey string
-	var webhookSecretRef, graphStateRef, uploadsCache string
+	var webhookSecretRef, graphStateRef, uploadsCache, partsCache string
 	var s3Endpoint, gcsEndpoint, graphAPI, azblobEndpoint string
 	var azureEventRef string
 	var mountMaxBytes int64
@@ -127,6 +127,7 @@ func serveCmd() *cobra.Command {
 	var grantWriteFlags []string
 	var grantsFile string
 	var pollEvery time.Duration
+	var ingestMounts []string
 	var bootstrapPath, configPath string
 	c := &cobra.Command{
 		Use:   "serve",
@@ -197,6 +198,12 @@ func serveCmd() *cobra.Command {
 			}
 			if pollEvery < 0 {
 				return fmt.Errorf("--poll %s: want a positive duration, such as 5m", pollEvery)
+			}
+			if partCopyLevel < 0 || partCopyLevel > 11 {
+				return fmt.Errorf("--part-copy-level %d: want a brotli quality from 0 to 11", partCopyLevel)
+			}
+			if len(ingestMounts) > 0 && (store == nil || uploadsDir == "") {
+				return fmt.Errorf("--ingest-mount makes stored designs from a mount's folders, so it needs --store and --uploads")
 			}
 			hookSecret, graphState, azureSecret, err := hookSecrets(webhookSecretRef, graphStateRef, azureEventRef)
 			if err != nil {
@@ -299,7 +306,7 @@ func serveCmd() *cobra.Command {
 				grants:        granted,
 				writeGrants:   writable,
 				auth:          auth, tlsCert: tlsCert, tlsKey: tlsKey, trustedProxies: proxies, connectionsKey: connectionsKey, oidcSignIn: oidcIn,
-				webhookSecret: hookSecret, graphState: graphState, azureEventSecret: azureSecret, s3Endpoint: s3Endpoint, gcsEndpoint: gcsEndpoint, graphAPI: graphAPI, azblobEndpoint: azblobEndpoint, mountLimits: mounts.Limits{MaxBytes: mountMaxBytes, MaxFiles: mountMaxFiles}, poll: pollEvery, bootstrap: plan, githubSignIn: signIn, publicURL: publicURL,
+				webhookSecret: hookSecret, graphState: graphState, azureEventSecret: azureSecret, s3Endpoint: s3Endpoint, gcsEndpoint: gcsEndpoint, graphAPI: graphAPI, azblobEndpoint: azblobEndpoint, mountLimits: mounts.Limits{MaxBytes: mountMaxBytes, MaxFiles: mountMaxFiles}, poll: pollEvery, ingest: ingestMounts, bootstrap: plan, githubSignIn: signIn, publicURL: publicURL,
 				addr: addr, webDir: webDir, mountRoot: mountRoot, nativeTools: nativeTools,
 				datasheetsURL: datasheetsURL, theme: theme, paramsDir: paramsDir, paramsURL: paramsURL,
 				profilePath: profilePath, conventions: conventions,
@@ -308,6 +315,7 @@ func serveCmd() *cobra.Command {
 				answers:         answers,
 				answersVersion:  answersVersion(),
 				partsURL:        answersURL,
+				partsCache:      partsCache,
 				githubAPI:       githubAPI,
 				githubRaw:       githubRaw,
 				budget:          server.Budget{Enforce: queryBudget, Warn: queryBudgetWarn},
@@ -318,6 +326,7 @@ func serveCmd() *cobra.Command {
 				parts:           partsFlag,
 				prepareWait:     prepareWait,
 				compressWorkers: compressWorkers,
+				partCopyLevel:   partCopyLevel,
 				engine:          engine,
 				wasmMaxBytes:    wasmMaxBytes,
 				embedOrigins:    embedOrigins,
@@ -369,6 +378,7 @@ func serveCmd() *cobra.Command {
 	_ = c.Flags().MarkDeprecated("board-parts", "use --parts")
 	c.Flags().DurationVar(&prepareWait, "prepare-wait", time.Minute, "how long a write that sets wait_prepared, such as `agni designs put`, waits for the design's parts before it answers anyway (agni issue 2240). 0 waits as long as the preparing takes")
 	c.Flags().IntVar(&compressWorkers, "compress-workers", 1, "how many brotli copies the server writes at once, of parts and of cached answers (agni issue 2258). Each worker reuses one encoder, about 14 MB for a 4 MB part, and drops it after a second with no copy to write, so the copies' memory stays under this many encoders. More workers write a large board's copies sooner")
+	c.Flags().IntVar(&partCopyLevel, "part-copy-level", service.DefaultPartCopyLevel, "the brotli quality, 0 to 11, of each part's copy, the bytes a browser fetches (agni issue 2279). A server that prepares designs in the background pays a slow level once, and a browser decodes any level as fast. Over the 256 KiB window with 4 workers, on the pour board's 51 MB of parts level 5 writes 6.1 MB in 0.4 s, level 9 the same 6.0 MB in 1.3 s, and level 11 3.5 MB in 23 s with five times the encoder memory. On Jetson's 15 MB, 5 writes 3.8 MB in 0.1 s and 11 writes 3.2 MB in 9 s. So 11 is the slow-ingest choice and 9 gains nothing. The answer cache keeps its copies at 5 on the same stage, and a worker swaps encoders when the two alternate")
 	c.Flags().BoolVar(&warmSeedsFlag, "warm-seeds", true, "build a design's browser-engine seed in the background whenever a request names the design, so a page analysing it in the browser finds the seed built (agni issues 1572, 2122). A seed borrows the board the server parsed, and reading and packing the rest added about 90 MiB to Jetson's first open (agni issue 2129). false builds a seed only when a browser-engine page asks for it, as a server whose viewers use the server engine wants")
 	c.Flags().StringVar(&diagPath, "diagnostics", "", "append a JSON line to this file at every --diagnostics-interval: one for the server's memory and design cache, and one for each design a request touched, with its shape, what the server keeps of it and what its requests cost (agni issue 2123). Every field is a number or a word from a fixed list, so the file names no design and can be sent on. - writes to standard output. Empty writes none")
 	c.Flags().DurationVar(&diagEvery, "diagnostics-interval", time.Minute, "how often --diagnostics writes its lines")
@@ -386,6 +396,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&storeURL, "store", "", "where this server keeps its records, as a URL: file:///srv/agni/meta keeps them as files in that folder, created if absent (agni issue 1732); sqlite:///srv/agni/agni.db in one sqlite file; postgres://agni@db/agni in postgres, with the password in PGPASSWORD; datastore://project?namespace=agni in Cloud Datastore (agni issue 1733). The records are designs, each artifact's manifest of paths and hashes, projects, packs, each design's reports, snapshot definitions and review runs; they hold no file bytes. Without it, snapshots live in memory, review runs are not kept, and no design can be created. In a container, mount a volume here")
 	c.Flags().StringVar(&uploadsURL, "uploads", "", "where this server keeps the files of designs its users upload, as a URL: file:///srv/agni/files, created if absent (agni issue 1739), or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, with a local copy in --uploads-cache (agni issues 1730, 1910). An azblob:// one signs with AZURE_STORAGE_KEY, or as the workload or managed identity the server runs as. It keeps each file once, by hash, and never changes one, and serves each design's files as the mount \""+uploadsMount+"\". Needs --store. Without it, a design's files cannot be written")
 	c.Flags().StringVar(&answersURL, "answers-store", "", "where this server keeps the answers it prepares for a design, as a URL: file:///srv/agni/answers, created if absent, or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, signed in as --uploads is (agni issue 2045). The answers are a design's parse, drawings, board, packed board layers and their keys, and its board's catalog of parts, each keyed by the files it read and by this build, and the board's parts sit under parts/, so a restart or a second replica over the same store restores them rather than building them, and a new release builds its own. With it, a design written to --store is prepared in the background, so its first open restores. Empty keeps them in memory alone")
+	c.Flags().StringVar(&partsCache, "parts-cache", "", "the local folder in front of a bucket --answers-store's parts, as a path or file:// URL (agni issue 2277). It keeps a copy of each part the server wrote or fetched, past a restart, so a part it held before goes out from disk with no bucket read. Point it at a persistent volume. A lost or partial copy is fetched again and checked against its hash, and the parts sweep removes a copy no manifest names. Empty keeps the copies in a temp folder that a stop removes. A file:// --answers-store refuses it, since its parts are on disk already")
 	c.Flags().StringVar(&uploadsCache, "uploads-cache", "", "the local folder in front of an s3:// or gs:// --uploads, as a path or file:// URL. It keeps a copy of each file the server reads and every design's view, and refills from the bucket when lost. Empty takes a folder named for the bucket under the user's cache folder (agni issue 1730)")
 	c.Flags().StringVar(&githubAPI, "github-api", "", "the GitHub REST API the server reads github:// mounts through, signs people in with, and checks access against, such as https://github.example.com/api/v3 for a GitHub Enterprise Server (agni issue 1802). Sign-in goes through the same host. Empty is api.github.com")
 	c.Flags().StringVar(&githubRaw, "github-raw", "", "the host a linked github:// artifact's files are downloaded from; a test names its own")
@@ -418,6 +429,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&bootstrapPath, "bootstrap", "", "a YAML file naming the connections, mounts, packs, designs and projects this server should hold (agni issue 1808). The server applies it at start and again until every entry applies, and /readyz answers 503 until then. An entry that already matches is left alone. A stored design, pack or project the file doesn't name is logged, and prune: true in the file deletes it. Needs --store and --uploads")
 	c.Flags().StringVar(&configPath, "config", "", "a YAML file that sets these flags (agni issue 1853). Each key is a flag's name, with underscores for dashes, and sections nest: github: {client_id: x} sets --github-client-id. A list sets a list flag. bootstrap: holds the --bootstrap resources inline, or names their file. A flag typed here wins over the file, and an unknown key stops the server before it listens. A value is passed as written, so a path resolves as the flag's would and a secret stays an env: or file: reference")
 	c.Flags().DurationVar(&pollEvery, "poll", 0, "ask every source a linked design follows whether it moved, this often, such as 5m (agni issue 1726). It resolves each branch or folder once per pass, one request to GitHub for a repo, and syncs or marks the designs behind it. Servers sharing a store take turns through a lease in it (agni issue 1827). 0 polls nothing. Needs --store and --uploads")
+	c.Flags().StringArrayVar(&ingestMounts, "ingest-mount", nil, "a mount whose folders become stored designs as they arrive, such as the blob container a customer drops boards into (agni issue 2268); repeatable. The server reads the source as it is now, proposes the designs its files make, as agni propose does, and adds each with its artifacts following their files, as a linked design's do, so it is prepared into parts before anyone opens it. A later look adds a file that landed late, such as a board after its schematic, and a changed file syncs as any linked design's does. It looks at start, on each --poll pass, and on each Event Grid or Graph change in the mount's source. A design id the mount did not make is left alone, and a folder that leaves the mount keeps its design. Needs --store and --uploads")
 	c.Flags().StringVar(&tlsCert, "tls-cert", "", "a PEM certificate file to serve HTTPS with, HTTP/2 included, so gRPC clients reach the server over TLS; with --tls-key")
 	c.Flags().StringVar(&tlsKey, "tls-key", "", "the PEM private key file for --tls-cert")
 	c.Flags().StringSliceVar(&trustedProxy, "trusted-proxy", nil, "the proxy that ends TLS in front of the server, as an address or a CIDR range such as 10.0.0.0/8, comma-separated or repeated (agni issue 1810). With it, --auth serves plain HTTP on any address, and a request from one of these that says X-Forwarded-Proto: https gets Secure cookies. A forwarded header from any other peer is ignored. The proxy must set X-Forwarded-Proto itself rather than pass on the client's")
@@ -516,10 +528,15 @@ type viewerOpts struct {
 	// compressWorkers is how many brotli encoders the parts' and answers' copies may hold at once
 	// (--compress-workers). Zero means one.
 	compressWorkers int
+	// partCopyLevel is --part-copy-level, the brotli quality of the parts' copies.
+	partCopyLevel int
 	// partsURL is where the board's parts are kept: --answers-store's URL, whose folder or prefix
 	// holds them under parts/. Empty keeps them in a temp folder for this process alone (see
 	// storeurl.OpenParts).
 	partsURL string
+	// partsCache is --parts-cache, the folder a bucket parts store keeps its local copies in past
+	// the process. Empty takes a temp folder.
+	partsCache string
 
 	// datasheetsURL is where the datasheets workbench is served, for the landing page's links.
 	datasheetsURL string
@@ -614,6 +631,8 @@ type viewerOpts struct {
 	mountLimits mounts.Limits
 	// poll is --poll, how often the server asks followed sources whether they moved. 0 never asks.
 	poll time.Duration
+	// ingest is --ingest-mount, the mounts whose folders become stored designs as they arrive.
+	ingest []string
 	// bootstrap is --bootstrap read, the resources the server makes at start. Nil makes none.
 	bootstrap *service.BootstrapPlan
 	// follow, when non-nil, receives the server's follower, for a test to wait on its moves.
@@ -628,6 +647,9 @@ type viewerOpts struct {
 	// prepared, when non-nil, receives the server's design cache and its background preparer, for a
 	// test to read their counters.
 	prepared func(*service.DesignCache, *service.Preparer)
+	// backfilled, when non-nil, hears the designs the start's backfill queued, once they are
+	// prepared, or nil when this server did not hold its lease.
+	backfilled func(queued []string)
 }
 
 // partTokenTTL is how long a token GetParts hands out lets a client fetch a part. A viewer left
@@ -870,7 +892,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	loader := service.NewCachingLoader(&osLoader{mounts: table, loader: newLoader(), guard: guard}, cache).WithGuard(guard)
 	// The board's parts live on disk beside --answers-store's answers, or in a temp folder, and
 	// /parts/{hash} sends them as files (agni issue 2237).
-	parts, closeParts, err := storeurl.OpenParts(cmd.Context(), o.partsURL, storeurl.WithEndpoints(o.s3Endpoint, o.gcsEndpoint), storeurl.WithAzBlobEndpoint(o.azblobEndpoint))
+	parts, closeParts, err := storeurl.OpenParts(cmd.Context(), o.partsURL, storeurl.WithEndpoints(o.s3Endpoint, o.gcsEndpoint), storeurl.WithAzBlobEndpoint(o.azblobEndpoint), storeurl.WithPartsCache(o.partsCache))
 	if err != nil {
 		return err
 	}
@@ -999,12 +1021,13 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	designSvc.WithRouting(keys).WithImportLimits(o.importMaxFiles, o.importMaxBytes)
 	// The parts' brotli copies and the cached answers' go through one stage, so their encoders'
 	// memory has one bound however many designs are being made into parts and answered at once (agni
-	// issue 2258). Both write brotli at the same quality and window, so a worker keeps one encoder.
-	copies := compress.NewStage(compress.StageOptions{Workers: o.compressWorkers, Encoders: []compress.Encoder{service.CopyEncoder()}})
+	// issue 2258). At the default --part-copy-level both write brotli at one quality and window, so a
+	// worker keeps one encoder. Another level gives the parts an encoder of their own (agni issue 2279).
+	copies, copyEncoding := copyStage(o.compressWorkers, o.partCopyLevel)
 	if o.onStage != nil {
 		o.onStage(copies)
 	}
-	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts).WithCompressStage(copies)
+	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts).WithCompressStage(copies, copyEncoding)
 	// With --answers-store or --parts, a design written to --store is prepared in the background:
 	// ingested with its board, and made into parts, or its board packed without --parts, so the cache
 	// and the stores hold its answers before anyone opens it (agni issues 2045 and 2240). Every write
@@ -1026,6 +1049,17 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		// version's (agni issue 2240).
 		referrer := service.PartsReferrer(manifests, designSvc.DesignNames, parts)
 		spawn(func() { sweepParts(life, parts, referrer, cmd.ErrOrStderr()) })
+		// A design stored before parts existed, or packed by an earlier version, is prepared now,
+		// rather than packed on each open and swept each day (agni issue 2274). With manifests kept
+		// in memory alone every design would qualify on every start, so that server opens on demand.
+		if o.answers != nil && o.store != nil {
+			leases, err := storeRecords(o.store, storeLeasesDir)
+			if err != nil {
+				return err
+			}
+			lease := records.NewLease(leases, backfillLeaseKey, records.Holder(), backfillLeaseTTL)
+			spawn(func() { backfillParts(life, prep, designSvc.DesignNames, lease, cmd.ErrOrStderr(), o.backfilled) })
+		}
 	}
 	if o.prepared != nil {
 		o.prepared(cache, prep)
@@ -1070,7 +1104,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		})
 		// A push or a poll moves the designs and packs that follow a branch or a folder (agni
 		// issues 1726, 1801).
-		f := &follower{designs: designSvc, packs: packSvc, life: life, log: cmd.ErrOrStderr()}
+		f := &follower{designs: designSvc, packs: packSvc, life: life, log: cmd.ErrOrStderr(), ingest: o.ingest, mountsOf: table.MountsOf}
 		// Replicas sharing a store take turns through leases in it, so one of them polls and one
 		// renews the Graph subscriptions (agni issue 1827).
 		leases, err := storeRecords(o.store, storeLeasesDir)
@@ -1114,7 +1148,10 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 				b:    service.Bootstrap{Connections: connSvc, Workspace: workspace, Packs: packSvc, Designs: designSvc, Projects: projectSvc},
 				plan: o.bootstrap, lock: &f.mu, log: cmd.ErrOrStderr(),
 			}
-			spawn(func() { boot.run(life) })
+			// A bootstrap may make the mount an --ingest-mount names, so the first ingest waits for it.
+			spawn(func() { boot.run(life); ingestAtStart(f) })
+		} else {
+			spawn(func() { ingestAtStart(f) })
 		}
 	}
 	answerCache := server.NewAnswerCache(copies)

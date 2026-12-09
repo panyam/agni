@@ -16,6 +16,10 @@ func newImmutableCache(max int64, stage *compress.Stage) *immutable.Cache {
 	opts := immutable.Options{MaxBytes: max, Stage: stage, DropHeaders: []string{TimingHeader}}
 	if stage == nil {
 		opts.Encoders = []immutable.Encoder{AnswerEncoder()}
+	} else {
+		// Only "br": another encoder on a shared stage, such as the parts' at a slower level, never
+		// reaches a browser as a Content-Encoding (agni issue 2279).
+		opts.Encodings = []string{AnswerEncoder().Name}
 	}
 	return immutable.New(opts)
 }
@@ -33,6 +37,10 @@ func NewAnswerCache(stage *compress.Stage) *immutable.Cache {
 // 256 KiB window. At brotli's own window, 4 MiB, an encoder sets up about 150 MiB to compress a
 // 4 MiB board layer, and over 256 KiB about 14 MiB (agni issue 2258).
 func AnswerEncoder() compress.Encoder { return compress.Brotli(brotliQuality, brotliWindow) }
+
+// AnswerQuality is the brotli quality of the answer cache's copies, for a host that writes other
+// copies with AnswerEncoder when their quality matches.
+const AnswerQuality = brotliQuality
 
 // brotliWindow is the base-2 log of AnswerEncoder's window.
 const brotliWindow = 18

@@ -7,11 +7,13 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/mountset"
 	"github.com/panyam/goapplib/storage/drivers/azblob"
 	"github.com/panyam/goapplib/storage/drivers/msgraph"
@@ -50,6 +52,89 @@ type follower struct {
 	polled atomic.Int32
 	// leading says whether the last pass held the lease, so the log names each change once.
 	leading bool
+	// ingest names the mounts whose folders become stored designs as they arrive (--ingest-mount,
+	// agni issue 2268). A poll pass ingests each, and so does a change in one's source.
+	ingest []string
+	// mountsOf names the mounts over a source, so a change ingests the --ingest-mount it reaches.
+	mountsOf func(ctx context.Context, source string) ([]string, error)
+	// ingested counts the ingest passes this server ran, for a test to wait on.
+	ingested atomic.Int32
+}
+
+// ingestAtStart ingests each --ingest-mount once as the server starts, so a board dropped while it
+// was down is ingested with no event. Behind the poll lease only the replica holding it does.
+func ingestAtStart(f *follower) {
+	if len(f.ingest) == 0 {
+		return
+	}
+	if f.lease != nil {
+		if held, err := f.lease.Hold(f.life); err != nil || !held {
+			return
+		}
+	}
+	f.ingestAll("start")
+}
+
+// ingestAll makes each --ingest-mount's new or changed folders into stored designs, now, after any
+// move still running (agni issue 2268). It logs one line per design it added or updated or refused.
+func (f *follower) ingestAll(what string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.ingestLocked(what, f.ingest)
+}
+
+// ingestLocked ingests mounts while the caller holds f.mu.
+func (f *follower) ingestLocked(what string, mounts []string) {
+	for _, m := range mounts {
+		if f.life.Err() != nil {
+			return
+		}
+		results, err := f.designs.IngestMount(f.life, m)
+		for _, r := range results {
+			switch r.GetOutcome() {
+			case webapi.AddOutcome_ADD_OUTCOME_ADDED:
+				fmt.Fprintf(f.log, "%s: ingested %s from %s in %s\n", what, r.GetDesign(), folderName(r.GetFolder()), m)
+			case webapi.AddOutcome_ADD_OUTCOME_UPDATED:
+				fmt.Fprintf(f.log, "%s: updated %s from %s in %s\n", what, r.GetDesign(), folderName(r.GetFolder()), m)
+			case webapi.AddOutcome_ADD_OUTCOME_REFUSED:
+				fmt.Fprintf(f.log, "%s: did not ingest %s in %s: %s\n", what, folderName(r.GetFolder()), m, r.GetReason())
+			}
+		}
+		if err != nil && f.life.Err() == nil {
+			fmt.Fprintf(f.log, "%s: ingesting %s: %v\n", what, m, err)
+		}
+	}
+	f.ingested.Add(1)
+}
+
+// ingestChanged ingests each --ingest-mount over c's source, after the move c set off. The caller
+// holds f.mu, as a move does.
+func (f *follower) ingestChanged(ctx context.Context, what string, c mounts.Change) {
+	if len(f.ingest) == 0 || f.mountsOf == nil {
+		return
+	}
+	names, err := f.mountsOf(ctx, c.Source)
+	if err != nil {
+		fmt.Fprintf(f.log, "%s: %v\n", what, err)
+		return
+	}
+	var hit []string
+	for _, m := range f.ingest {
+		if slices.Contains(names, m) {
+			hit = append(hit, m)
+		}
+	}
+	if len(hit) > 0 {
+		f.ingestLocked(what, hit)
+	}
+}
+
+// folderName is a proposal's folder for the log, "the root" for the mount's own.
+func folderName(folder string) string {
+	if folder == "" {
+		return "the root"
+	}
+	return folder
 }
 
 // secretFlag reads the secret flag names, given as a secret reference such as env:NAME. An empty
@@ -134,6 +219,7 @@ func (f *follower) graphHook(clientState []byte) http.Handler {
 					moves, err := f.packs.SourceChanged(ctx, c)
 					f.reportPacks(what, moves, err)
 				}
+				defer f.ingestChanged(ctx, what, c)
 				return f.designs.SourceChanged(ctx, c)
 			})
 		}
@@ -193,6 +279,7 @@ func (f *follower) azureHook(secret []byte) http.Handler {
 					moves, err := f.packs.SourceChanged(ctx, c)
 					f.reportPacks(what, moves, err)
 				}
+				defer f.ingestChanged(ctx, what, c)
 				return f.designs.SourceChanged(ctx, c)
 			})
 		}
@@ -262,6 +349,9 @@ func (f *follower) poll(every time.Duration) {
 					f.reportPacks("poll", moves, err)
 				}
 				moves, err := f.designs.PollSources(f.life)
+				if len(f.ingest) > 0 {
+					f.ingestLocked("poll", f.ingest)
+				}
 				f.mu.Unlock()
 				f.report("poll", moves, err)
 			}

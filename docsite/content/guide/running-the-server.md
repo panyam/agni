@@ -528,6 +528,16 @@ with public access needs no connection. `--azblob-endpoint` names a national clo
 signs as the server itself: the pod's workload or managed identity, or `AZURE_STORAGE_KEY` on
 Azurite.
 
+Say a customer's engineers drop boards into the container, a folder per board.
+`--ingest-mount boards` makes each folder of the `boards` mount into a stored design, which the
+server prepares into parts before anyone opens it (agni issue 2268). In a serve.yaml the key is
+`ingest_mount`, a list. The server looks at the container at start, on each `--poll` pass and on
+each Event Grid delivery for it. A folder's files may land one at a time, and a later look adds what
+landed late, such as a board after its schematic. Each design it makes follows its files, as a
+linked design does, so a board replaced in the container syncs into its design and is prepared
+again. A design id
+that the mount did not make is left alone, and a folder that leaves the container keeps its design.
+
 A linked design follows its prefix on `--poll`. For changes within seconds, start the server with
 `--azure-event-secret env:AGNI_AZURE_EVENT_SECRET` and subscribe the storage account's
 `Microsoft.Storage.BlobCreated` and `BlobDeleted` events to
@@ -1510,7 +1520,15 @@ it drops the design from its own cache. Behind a router, the replica that took t
 the one the design's viewers reach, so it keeps none of the design, and the first open on any
 replica restores it (agni issue 1827). Any other write answers before the preparing starts. A failed
 preparation is logged, and the write stands. A design in a mounted folder is stored when someone
-first opens it.
+first opens it, unless its mount is an `--ingest-mount` (see [Azure Blob Storage](#azure-blob-storage)).
+
+A design stored before parts existed, or packed by an earlier release, is prepared when the server
+starts (agni issue 2274). The server logs `preparing designs/<id>, whose parts this version has not
+made` for each one, and one replica does this for all of them.
+
+With a bucket `--answers-store`, `--parts-cache <dir>` keeps the server's local copy of each part
+past a restart, so a restarted server sends the parts from disk (agni issue 2277). Point it at a
+persistent volume. The Helm chart sets it to `/var/lib/agni/parts-cache` on its data volume.
 
 Under `--parts=false`, the compressed bytes a server sends for a board's layers stay in
 memory, and a restored server compresses each layer again the first time someone asks for it.

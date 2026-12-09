@@ -140,8 +140,14 @@ a sweep removes it and passes goapplib's store contract.
 | `--answers-store` | Where the parts go |
 |---|---|
 | `file:///srv/agni/answers` | `/srv/agni/answers/parts`, kept across restarts |
-| `s3://`, `gs://` or `azblob://` | the bucket's `<prefix>/parts`, behind a copy in a temp folder |
+| `s3://`, `gs://` or `azblob://` | the bucket's `<prefix>/parts`, behind a local copy in `--parts-cache`, or in a temp folder without it |
 | empty | a temp folder this process removes when it stops |
+
+A pod that restarts with no `--parts-cache` starts with no local copies, so the first reader of
+each part waits while the server fetches it from the bucket (agni issue 2277). With the flag, the
+copies stay in that folder, and a restarted server sends them from disk. A lost or partial copy is
+fetched again and checked against its hash. The Helm chart points the flag at its data volume when
+`serve.answers_store` is a bucket.
 
 Each catalog goes in the design cache's persistent tier. A server that restarts over the same store
 restores a catalog and sends its parts without reading the design. A restored catalog may name a
@@ -174,6 +180,21 @@ over 4 MiB. In the headed `make exercise-viewer-review` the pour board's server 
 encoder. With one shared stage over 256 KiB it peaked at 525 and 561 MB, against a 550 MB baseline
 for the board served without parts. Agni issue 2265 measures whether an ingest process should write
 the copies apart from the processes that serve them.
+
+`--part-copy-level` sets the parts' brotli quality, 5 by default (agni issue 2279). At 5 the parts
+use the answer cache's own `br` encoder. At another level they use a `br-parts` encoder beside it on
+the same stage. The answer cache offers only `br`, through goapplib's `immutable.Options.Encodings`,
+so the slower level never reaches the serving path. A worker that takes a part copy after an answer
+copy sets up the other encoder, so the two levels cost an encoder's setup per switch. Measured over
+the 256 KiB window with four workers, one level per process, peak above the idle heap:
+
+| Board, raw parts | Level 5 | Level 9 | Level 11 |
+|---|---|---|---|
+| pour board, 51.3 MB | 6.05 MB in 0.37 s, 58 MB peak | 6.02 MB in 1.32 s, 197 MB peak | 3.54 MB in 22.5 s, 280 MB peak |
+| Jetson, 14.9 MB | 3.83 MB in 0.12 s, 44 MB peak | 3.82 MB in 0.24 s, 179 MB peak | 3.20 MB in 8.9 s, 192 MB peak |
+
+Level 9 gains nothing over 5. Level 11 suits a server that prepares designs in the background, since
+a browser decodes any level at the same speed.
 
 ## Preparing a design when it is written
 
@@ -209,6 +230,30 @@ parts: sheets (faithful|glyph) ready, 16 parts in 900 ms
 Manifests sit beside the parts: in `--answers-store`, or in memory when the server has none. A read
 of a design no write reached, such as one in a mounted folder, still builds its catalogs when it
 first asks, as before.
+
+### Designs no write reaches
+
+Say a team upgrades from v0.16, whose stored designs have no manifests, or installs a release that
+bumps a producer's version. No write reaches those designs, so the Preparer never sees them. Each
+open then packs the board on demand, and the sweep removes those parts a day later, since no manifest
+names them. With `--answers-store`, a server runs `Preparer.Backfill` as it starts (agni issue
+2274). It reads each stored design's manifest and queues a design with none, or with an entry that is
+not done or that another producer version made. It reads no design file, so a server whose
+manifests are all current does no work. Replicas sharing a store run the pass once, through a lease
+in `--store`. The holder renews the lease after each design it prepares and frees it at the end.
+
+Say a customer drops a board into a blob container the server mounts. `--ingest-mount <mount>` makes
+each folder of that mount into a stored design (agni issue 2268). A runtime bucket mount pins each
+file at the version it had when the mount was made, so `DesignService.IngestMount` reads the source
+as it is now through the mount's reader, as a linked artifact's sync does. It proposes designs from
+that listing and adds them through `AddDesigns` with `on_exists` UPDATE, each artifact linked to its
+own file, or to its folder for an ODB++ job, and following it. A drop lands one file at a time, so a
+later pass brings a design the mount made up to date, adding a board that landed after its
+schematic. The write reaches the Preparer. A later change to an ingested board also reaches its
+design through `SourceChanged` and `PollSources`, as any linked design's does, and the Preparer makes
+its parts again. The server ingests at start, on each `--poll` pass, and on an Event Grid or Graph
+change in the mount's source. A design id the mount did not make is left alone, so a drop never
+overwrites a pushed design.
 
 ## Sweeping old parts
 

@@ -172,6 +172,55 @@ func (p *Preparer) WithManifests(manifests ManifestStore, stored func(ctx contex
 	return p
 }
 
+// Backfill queues, with Arrived, each design names lists whose parts this build has not made (agni
+// issue 2274), and answers the names it queued. That is a design with no manifest, such as one stored
+// before parts existed, or one with an entry that is not done or that another producer version made.
+// A design whose manifest is current is left alone, so a server whose every manifest is current reads
+// one manifest per design and prepares nothing. It reads no design file, and it does nothing without
+// WithManifests. A failed entry is queued again, so each start retries it once. A producer the
+// manifest has no entry for is not noticed, since only the design's files say whether it has, say, a
+// board. A manifest the store cannot read stops the pass, and answers the names queued so far.
+func (p *Preparer) Backfill(ctx context.Context, names func(context.Context) ([]string, error)) ([]string, error) {
+	if p == nil || p.manifests == nil {
+		return nil, nil
+	}
+	all, err := names(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var queued []string
+	for _, name := range all {
+		m, err := p.manifests.Get(ctx, name)
+		if err != nil {
+			return queued, err
+		}
+		if manifestCurrent(m) {
+			continue
+		}
+		p.Arrived(name)
+		queued = append(queued, name)
+	}
+	return queued, nil
+}
+
+// manifestCurrent reports whether m records each of its parts done by this build's producers. An
+// entry for a producer this build no longer runs is passed over, since the next prepare drops it.
+func manifestCurrent(m *webapi.PartsManifest) bool {
+	if m == nil {
+		return false
+	}
+	for _, e := range m.GetEntries() {
+		i := slices.IndexFunc(partProducers, func(pr partProducer) bool { return pr.name() == e.GetProducer() })
+		if i < 0 {
+			continue
+		}
+		if e.GetState() != webapi.PartsState_PARTS_STATE_DONE || e.GetVersion() != partProducers[i].version() {
+			return false
+		}
+	}
+	return true
+}
+
 // Prepare ingests the design named "designs/{design}" with its board, makes its parts (or, with no
 // manifests, packs its board), and drops the design's reads from the cache, now, unless a request opened the design here meanwhile. A design with no artifact a reader opens yet, or with no board,
 // has nothing to prepare and answers nil. It reads as the server itself, past the access guard, since

@@ -81,7 +81,7 @@ key in serve, since the pod's ports, mounts and Secret are built around it. */}}
 {{- if $allow }}{{ $_ := set $github "allow" $allow }}{{ end -}}
 {{- with .Values.github.api }}{{ $_ := set $github "api" . }}{{ end -}}
 {{- $cfg := dict "addr" ":8080" "store" (include "agni.store" .) "uploads" (include "agni.uploads" .) "auth" "tokens" "trusted_proxy" (splitList "," (include "agni.proxies" .)) "connections_key" "file:/run/secrets/agni/connections-key" "public_url" $publicURL "github" $github -}}
-{{- if regexMatch "^(s3|gs)://" (include "agni.uploads" .) }}{{ $_ := set $cfg "uploads_cache" "/var/lib/agni/uploads-cache" }}{{ end -}}
+{{- if regexMatch "^(s3|gs|azblob)://" (include "agni.uploads" .) }}{{ $_ := set $cfg "uploads_cache" "/var/lib/agni/uploads-cache" }}{{ end -}}
 {{- $oidc := .Values.oidc | default dict -}}
 {{- if $oidc.issuer -}}
 {{- if not $oidc.clientID }}{{ fail "set oidc.clientID, the client registered with oidc.issuer" }}{{ end -}}
@@ -114,6 +114,10 @@ keys routing with the lines off too (agni issue 1827). */ -}}
 {{- if $brand.logoConfigMap }}{{ $_ := set $b "logo" "/etc/agni/brand/logo" }}{{ else if $brand.logo }}{{ $_ := set $b "logo" $brand.logo }}{{ end -}}
 {{- if $b }}{{ $_ := set $cfg "brand" $b }}{{ end -}}
 {{- $cfg = merge $cfg (deepCopy (.Values.serve | default dict)) -}}
+{{- /* A bucket answers store keeps its parts' local copies on the data volume, so a restart sends
+them from disk with no bucket read (agni issue 2277). That volume is the claim with one pod, and an
+emptyDir that outlives a container restart with several. */ -}}
+{{- if and (regexMatch "^(s3|gs|azblob)://" (toString $cfg.answers_store)) (not (hasKey $cfg "parts_cache")) }}{{ $_ := set $cfg "parts_cache" "/var/lib/agni/parts-cache" }}{{ end -}}
 {{- with .Values.bootstrap }}{{ $_ := set $cfg "bootstrap" . }}{{ end -}}
 {{- toYaml $cfg -}}
 {{- end -}}

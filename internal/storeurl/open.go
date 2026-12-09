@@ -71,6 +71,7 @@ type Store struct {
 // options are Open's optional settings.
 type options struct {
 	uploadsCache            string
+	partsCache              string
 	s3Endpoint, gcsEndpoint string
 	azblobEndpoint          string
 	readOnly                bool
@@ -84,6 +85,12 @@ type Option func(*options)
 // copies of the files and every view (--uploads-cache). Empty takes a folder named for the URL under
 // the user's cache folder.
 func WithUploadsCache(dir string) Option { return func(o *options) { o.uploadsCache = dir } }
+
+// WithPartsCache names the local folder in front of a bucket --answers-store's parts, as a path or
+// file:// URL (--parts-cache, agni issue 2277). OpenParts keeps its copies there past the process,
+// so a restart serves a part it fetched before from disk. Empty takes a temp folder, removed on
+// close.
+func WithPartsCache(dir string) Option { return func(o *options) { o.partsCache = dir } }
 
 // ReadOnly opens a file:// store without making its folder, for a server that only reads another's
 // store, such as agnids (agni issue 1847). A folder that isn't there yet reads as empty.
