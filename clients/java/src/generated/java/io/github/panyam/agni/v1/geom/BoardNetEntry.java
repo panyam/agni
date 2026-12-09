@@ -7,8 +7,8 @@ package io.github.panyam.agni.v1.geom;
 
 /**
  * <pre>
- * BoardNetEntry names one net with copper and the layers its tracks and pours sit on, in the order
- * the board first reaches them.
+ * BoardNetEntry names one net the board lists and the layers its tracks and pours sit on, in the
+ * order the board first reaches them.
  * </pre>
  *
  * Protobuf type {@code agni.v1.geom.BoardNetEntry}
@@ -132,6 +132,22 @@ private static final long serialVersionUID = 0L;
     return layers_.getByteString(index);
   }
 
+  public static final int COPPER_FIELD_NUMBER = 3;
+  private boolean copper_ = false;
+  /**
+   * <pre>
+   * copper is whether the net has any track, via or pour. A net with only vias has copper and no
+   * layers here, since a via joins layers rather than sitting on one.
+   * </pre>
+   *
+   * <code>bool copper = 3 [json_name = "copper"];</code>
+   * @return The copper.
+   */
+  @java.lang.Override
+  public boolean getCopper() {
+    return copper_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -152,6 +168,9 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < layers_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 2, layers_.getRaw(i));
     }
+    if (copper_ != false) {
+      output.writeBool(3, copper_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -166,6 +185,10 @@ private static final long serialVersionUID = 0L;
       }
       size += dataSize;
       size += 1 * getLayersList().size();
+    }
+    if (copper_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(3, copper_);
     }
     return size;
   }
@@ -195,6 +218,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getNet())) return false;
     if (!getLayersList()
         .equals(other.getLayersList())) return false;
+    if (getCopper()
+        != other.getCopper()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -212,6 +237,9 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + LAYERS_FIELD_NUMBER;
       hash = (53 * hash) + getLayersList().hashCode();
     }
+    hash = (37 * hash) + COPPER_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getCopper());
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -311,8 +339,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * BoardNetEntry names one net with copper and the layers its tracks and pours sit on, in the order
-   * the board first reaches them.
+   * BoardNetEntry names one net the board lists and the layers its tracks and pours sit on, in the
+   * order the board first reaches them.
    * </pre>
    *
    * Protobuf type {@code agni.v1.geom.BoardNetEntry}
@@ -351,6 +379,7 @@ private static final long serialVersionUID = 0L;
       net_ = "";
       layers_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      copper_ = false;
       return this;
     }
 
@@ -391,6 +420,9 @@ private static final long serialVersionUID = 0L;
         layers_.makeImmutable();
         result.layers_ = layers_;
       }
+      if (((from_bitField0_ & 0x00000004) != 0)) {
+        result.copper_ = copper_;
+      }
     }
 
     @java.lang.Override
@@ -419,6 +451,9 @@ private static final long serialVersionUID = 0L;
           layers_.addAll(other.layers_);
         }
         onChanged();
+      }
+      if (other.getCopper() != false) {
+        setCopper(other.getCopper());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -454,6 +489,11 @@ private static final long serialVersionUID = 0L;
               layers_.add(input.readStringRequireUtf8());
               break;
             } // case 18
+            case 24: {
+              copper_ = input.readBool();
+              bitField0_ |= 0x00000004;
+              break;
+            } // case 24
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -650,6 +690,53 @@ private static final long serialVersionUID = 0L;
       ensureLayersIsMutable();
       layers_.add(value);
       bitField0_ |= 0x00000002;
+      onChanged();
+      return this;
+    }
+
+    private boolean copper_ ;
+    /**
+     * <pre>
+     * copper is whether the net has any track, via or pour. A net with only vias has copper and no
+     * layers here, since a via joins layers rather than sitting on one.
+     * </pre>
+     *
+     * <code>bool copper = 3 [json_name = "copper"];</code>
+     * @return The copper.
+     */
+    @java.lang.Override
+    public boolean getCopper() {
+      return copper_;
+    }
+    /**
+     * <pre>
+     * copper is whether the net has any track, via or pour. A net with only vias has copper and no
+     * layers here, since a via joins layers rather than sitting on one.
+     * </pre>
+     *
+     * <code>bool copper = 3 [json_name = "copper"];</code>
+     * @param value The copper to set.
+     * @return This builder for chaining.
+     */
+    public Builder setCopper(boolean value) {
+
+      copper_ = value;
+      bitField0_ |= 0x00000004;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * copper is whether the net has any track, via or pour. A net with only vias has copper and no
+     * layers here, since a via joins layers rather than sitting on one.
+     * </pre>
+     *
+     * <code>bool copper = 3 [json_name = "copper"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearCopper() {
+      bitField0_ = (bitField0_ & ~0x00000004);
+      copper_ = false;
       onChanged();
       return this;
     }

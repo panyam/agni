@@ -410,20 +410,24 @@ class BoardDrills(_message.Message):
     def __init__(self, nets: _Optional[_Iterable[_Union[NetVias, _Mapping]]] = ...) -> None: ...
 
 class BoardNetEntry(_message.Message):
-    __slots__ = ("net", "layers")
+    __slots__ = ("net", "layers", "copper")
     NET_FIELD_NUMBER: _ClassVar[int]
     LAYERS_FIELD_NUMBER: _ClassVar[int]
+    COPPER_FIELD_NUMBER: _ClassVar[int]
     net: str
     layers: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, net: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ...) -> None: ...
+    copper: bool
+    def __init__(self, net: _Optional[str] = ..., layers: _Optional[_Iterable[str]] = ..., copper: _Optional[bool] = ...) -> None: ...
 
 class BoardNetIndex(_message.Message):
-    __slots__ = ("nets", "zones")
+    __slots__ = ("nets", "zones", "layers")
     NETS_FIELD_NUMBER: _ClassVar[int]
     ZONES_FIELD_NUMBER: _ClassVar[int]
+    LAYERS_FIELD_NUMBER: _ClassVar[int]
     nets: _containers.RepeatedCompositeFieldContainer[BoardNetEntry]
     zones: _containers.RepeatedCompositeFieldContainer[Zone]
-    def __init__(self, nets: _Optional[_Iterable[_Union[BoardNetEntry, _Mapping]]] = ..., zones: _Optional[_Iterable[_Union[Zone, _Mapping]]] = ...) -> None: ...
+    layers: _containers.RepeatedCompositeFieldContainer[BoardLayer]
+    def __init__(self, nets: _Optional[_Iterable[_Union[BoardNetEntry, _Mapping]]] = ..., zones: _Optional[_Iterable[_Union[Zone, _Mapping]]] = ..., layers: _Optional[_Iterable[_Union[BoardLayer, _Mapping]]] = ...) -> None: ...
 
 class BoardPlacements(_message.Message):
     __slots__ = ("placements",)

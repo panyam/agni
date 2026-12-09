@@ -46,4 +46,15 @@ public interface BoardNetEntryOrBuilder extends
    */
   com.google.protobuf.ByteString
       getLayersBytes(int index);
+
+  /**
+   * <pre>
+   * copper is whether the net has any track, via or pour. A net with only vias has copper and no
+   * layers here, since a via joins layers rather than sitting on one.
+   * </pre>
+   *
+   * <code>bool copper = 3 [json_name = "copper"];</code>
+   * @return The copper.
+   */
+  boolean getCopper();
 }

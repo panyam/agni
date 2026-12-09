@@ -335,18 +335,20 @@ public final class GeomBoardProto extends com.google.protobuf.GeneratedFile {
       "erR\004nets\"B\n\007NetVias\022\020\n\003net\030\001 \001(\tR\003net\022%\n" +
       "\004vias\030\002 \003(\0132\021.agni.v1.geom.ViaR\004vias\"8\n\013" +
       "BoardDrills\022)\n\004nets\030\001 \003(\0132\025.agni.v1.geom" +
-      ".NetViasR\004nets\"9\n\rBoardNetEntry\022\020\n\003net\030\001" +
-      " \001(\tR\003net\022\026\n\006layers\030\002 \003(\tR\006layers\"j\n\rBoa" +
-      "rdNetIndex\022/\n\004nets\030\001 \003(\0132\033.agni.v1.geom." +
-      "BoardNetEntryR\004nets\022(\n\005zones\030\002 \003(\0132\022.agn" +
-      "i.v1.geom.ZoneR\005zones\"S\n\017BoardPlacements" +
-      "\022@\n\nplacements\030\001 \003(\0132 .agni.v1.geom.Comp" +
-      "onentPlacementR\nplacementsB\255\001\n\035io.github" +
-      ".panyam.agni.v1.geomB\016GeomBoardProtoP\001Z*" +
-      "github.com/panyam/agni/gen/go/agni/v1/ge" +
-      "om\242\002\003AVG\252\002\014Agni.V1.Geom\312\002\014Agni\\V1\\Geom\342\002" +
-      "\030Agni\\V1\\Geom\\GPBMetadata\352\002\016Agni::V1::Ge" +
-      "omb\006proto3"
+      ".NetViasR\004nets\"Q\n\rBoardNetEntry\022\020\n\003net\030\001" +
+      " \001(\tR\003net\022\026\n\006layers\030\002 \003(\tR\006layers\022\026\n\006cop" +
+      "per\030\003 \001(\010R\006copper\"\234\001\n\rBoardNetIndex\022/\n\004n" +
+      "ets\030\001 \003(\0132\033.agni.v1.geom.BoardNetEntryR\004" +
+      "nets\022(\n\005zones\030\002 \003(\0132\022.agni.v1.geom.ZoneR" +
+      "\005zones\0220\n\006layers\030\003 \003(\0132\030.agni.v1.geom.Bo" +
+      "ardLayerR\006layers\"S\n\017BoardPlacements\022@\n\np" +
+      "lacements\030\001 \003(\0132 .agni.v1.geom.Component" +
+      "PlacementR\nplacementsB\255\001\n\035io.github.pany" +
+      "am.agni.v1.geomB\016GeomBoardProtoP\001Z*githu" +
+      "b.com/panyam/agni/gen/go/agni/v1/geom\242\002\003" +
+      "AVG\252\002\014Agni.V1.Geom\312\002\014Agni\\V1\\Geom\342\002\030Agni" +
+      "\\V1\\Geom\\GPBMetadata\352\002\016Agni::V1::Geomb\006p" +
+      "roto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -538,13 +540,13 @@ public final class GeomBoardProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_geom_BoardNetEntry_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_BoardNetEntry_descriptor,
-        new java.lang.String[] { "Net", "Layers", });
+        new java.lang.String[] { "Net", "Layers", "Copper", });
     internal_static_agni_v1_geom_BoardNetIndex_descriptor =
       getDescriptor().getMessageType(31);
     internal_static_agni_v1_geom_BoardNetIndex_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_BoardNetIndex_descriptor,
-        new java.lang.String[] { "Nets", "Zones", });
+        new java.lang.String[] { "Nets", "Zones", "Layers", });
     internal_static_agni_v1_geom_BoardPlacements_descriptor =
       getDescriptor().getMessageType(32);
     internal_static_agni_v1_geom_BoardPlacements_fieldAccessorTable = new

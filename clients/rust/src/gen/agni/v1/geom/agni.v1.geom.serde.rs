@@ -3063,12 +3063,18 @@ impl serde::Serialize for BoardNetEntry {
         if !self.layers.is_empty() {
             len += 1;
         }
+        if self.copper {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.BoardNetEntry", len)?;
         if !self.net.is_empty() {
             struct_ser.serialize_field("net", &self.net)?;
         }
         if !self.layers.is_empty() {
             struct_ser.serialize_field("layers", &self.layers)?;
+        }
+        if self.copper {
+            struct_ser.serialize_field("copper", &self.copper)?;
         }
         struct_ser.end()
     }
@@ -3082,12 +3088,14 @@ impl<'de> serde::Deserialize<'de> for BoardNetEntry {
         const FIELDS: &[&str] = &[
             "net",
             "layers",
+            "copper",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Net,
             Layers,
+            Copper,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -3111,6 +3119,7 @@ impl<'de> serde::Deserialize<'de> for BoardNetEntry {
                         match value {
                             "net" => Ok(GeneratedField::Net),
                             "layers" => Ok(GeneratedField::Layers),
+                            "copper" => Ok(GeneratedField::Copper),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -3132,6 +3141,7 @@ impl<'de> serde::Deserialize<'de> for BoardNetEntry {
             {
                 let mut net__ = None;
                 let mut layers__ = None;
+                let mut copper__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Net => {
@@ -3146,11 +3156,18 @@ impl<'de> serde::Deserialize<'de> for BoardNetEntry {
                             }
                             layers__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Copper => {
+                            if copper__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("copper"));
+                            }
+                            copper__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(BoardNetEntry {
                     net: net__.unwrap_or_default(),
                     layers: layers__.unwrap_or_default(),
+                    copper: copper__.unwrap_or_default(),
                 })
             }
         }
@@ -3171,12 +3188,18 @@ impl serde::Serialize for BoardNetIndex {
         if !self.zones.is_empty() {
             len += 1;
         }
+        if !self.layers.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.geom.BoardNetIndex", len)?;
         if !self.nets.is_empty() {
             struct_ser.serialize_field("nets", &self.nets)?;
         }
         if !self.zones.is_empty() {
             struct_ser.serialize_field("zones", &self.zones)?;
+        }
+        if !self.layers.is_empty() {
+            struct_ser.serialize_field("layers", &self.layers)?;
         }
         struct_ser.end()
     }
@@ -3190,12 +3213,14 @@ impl<'de> serde::Deserialize<'de> for BoardNetIndex {
         const FIELDS: &[&str] = &[
             "nets",
             "zones",
+            "layers",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Nets,
             Zones,
+            Layers,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -3219,6 +3244,7 @@ impl<'de> serde::Deserialize<'de> for BoardNetIndex {
                         match value {
                             "nets" => Ok(GeneratedField::Nets),
                             "zones" => Ok(GeneratedField::Zones),
+                            "layers" => Ok(GeneratedField::Layers),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -3240,6 +3266,7 @@ impl<'de> serde::Deserialize<'de> for BoardNetIndex {
             {
                 let mut nets__ = None;
                 let mut zones__ = None;
+                let mut layers__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Nets => {
@@ -3254,11 +3281,18 @@ impl<'de> serde::Deserialize<'de> for BoardNetIndex {
                             }
                             zones__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Layers => {
+                            if layers__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("layers"));
+                            }
+                            layers__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(BoardNetIndex {
                     nets: nets__.unwrap_or_default(),
                     zones: zones__.unwrap_or_default(),
+                    layers: layers__.unwrap_or_default(),
                 })
             }
         }

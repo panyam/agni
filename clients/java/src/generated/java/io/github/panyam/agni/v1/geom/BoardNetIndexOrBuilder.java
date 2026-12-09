@@ -57,4 +57,48 @@ public interface BoardNetIndexOrBuilder extends
    */
   io.github.panyam.agni.v1.geom.ZoneOrBuilder getZonesOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * layers is the board's layer table, BoardGeometry.layers, in source order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.geom.BoardLayer> 
+      getLayersList();
+  /**
+   * <pre>
+   * layers is the board's layer table, BoardGeometry.layers, in source order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+   */
+  io.github.panyam.agni.v1.geom.BoardLayer getLayers(int index);
+  /**
+   * <pre>
+   * layers is the board's layer table, BoardGeometry.layers, in source order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+   */
+  int getLayersCount();
+  /**
+   * <pre>
+   * layers is the board's layer table, BoardGeometry.layers, in source order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.geom.BoardLayerOrBuilder> 
+      getLayersOrBuilderList();
+  /**
+   * <pre>
+   * layers is the board's layer table, BoardGeometry.layers, in source order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+   */
+  io.github.panyam.agni.v1.geom.BoardLayerOrBuilder getLayersOrBuilder(
+      int index);
 }

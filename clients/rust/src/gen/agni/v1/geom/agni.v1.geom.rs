@@ -1433,23 +1433,31 @@ pub struct BoardDrills {
     #[prost(message, repeated, tag="1")]
     pub nets: ::prost::alloc::vec::Vec<NetVias>,
 }
-/// BoardNetEntry names one net with copper and the layers its tracks and pours sit on, in the order
-/// the board first reaches them.
+/// BoardNetEntry names one net the board lists and the layers its tracks and pours sit on, in the
+/// order the board first reaches them.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BoardNetEntry {
     #[prost(string, tag="1")]
     pub net: ::prost::alloc::string::String,
     #[prost(string, repeated, tag="2")]
     pub layers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// copper is whether the net has any track, via or pour. A net with only vias has copper and no
+    /// layers here, since a via joins layers rather than sitting on one.
+    #[prost(bool, tag="3")]
+    pub copper: bool,
 }
-/// BoardNetIndex lists the board's nets with copper in the board's order, and the zones the designer
-/// drew.
+/// BoardNetIndex lists the board's nets in the board's order, the zones the designer drew, and the
+/// board's layer table. A server builds its board index, the locations a finding or a pick badges,
+/// from it and the placements (agni issue 2302).
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct BoardNetIndex {
     #[prost(message, repeated, tag="1")]
     pub nets: ::prost::alloc::vec::Vec<BoardNetEntry>,
     #[prost(message, repeated, tag="2")]
     pub zones: ::prost::alloc::vec::Vec<Zone>,
+    /// layers is the board's layer table, BoardGeometry.layers, in source order.
+    #[prost(message, repeated, tag="3")]
+    pub layers: ::prost::alloc::vec::Vec<BoardLayer>,
 }
 /// BoardPlacements is every placed part as the board file places it.
 #[derive(Clone, PartialEq, ::prost::Message)]

@@ -2433,12 +2433,15 @@ func (x *BoardDrills) GetNets() []*NetVias {
 	return nil
 }
 
-// BoardNetEntry names one net with copper and the layers its tracks and pours sit on, in the order
-// the board first reaches them.
+// BoardNetEntry names one net the board lists and the layers its tracks and pours sit on, in the
+// order the board first reaches them.
 type BoardNetEntry struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Net           string                 `protobuf:"bytes,1,opt,name=net,proto3" json:"net,omitempty"`
-	Layers        []string               `protobuf:"bytes,2,rep,name=layers,proto3" json:"layers,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Net    string                 `protobuf:"bytes,1,opt,name=net,proto3" json:"net,omitempty"`
+	Layers []string               `protobuf:"bytes,2,rep,name=layers,proto3" json:"layers,omitempty"`
+	// copper is whether the net has any track, via or pour. A net with only vias has copper and no
+	// layers here, since a via joins layers rather than sitting on one.
+	Copper        bool `protobuf:"varint,3,opt,name=copper,proto3" json:"copper,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2487,12 +2490,22 @@ func (x *BoardNetEntry) GetLayers() []string {
 	return nil
 }
 
-// BoardNetIndex lists the board's nets with copper in the board's order, and the zones the designer
-// drew.
+func (x *BoardNetEntry) GetCopper() bool {
+	if x != nil {
+		return x.Copper
+	}
+	return false
+}
+
+// BoardNetIndex lists the board's nets in the board's order, the zones the designer drew, and the
+// board's layer table. A server builds its board index, the locations a finding or a pick badges,
+// from it and the placements (agni issue 2302).
 type BoardNetIndex struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Nets          []*BoardNetEntry       `protobuf:"bytes,1,rep,name=nets,proto3" json:"nets,omitempty"`
-	Zones         []*Zone                `protobuf:"bytes,2,rep,name=zones,proto3" json:"zones,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Nets  []*BoardNetEntry       `protobuf:"bytes,1,rep,name=nets,proto3" json:"nets,omitempty"`
+	Zones []*Zone                `protobuf:"bytes,2,rep,name=zones,proto3" json:"zones,omitempty"`
+	// layers is the board's layer table, BoardGeometry.layers, in source order.
+	Layers        []*BoardLayer `protobuf:"bytes,3,rep,name=layers,proto3" json:"layers,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2537,6 +2550,13 @@ func (x *BoardNetIndex) GetNets() []*BoardNetEntry {
 func (x *BoardNetIndex) GetZones() []*Zone {
 	if x != nil {
 		return x.Zones
+	}
+	return nil
+}
+
+func (x *BoardNetIndex) GetLayers() []*BoardLayer {
+	if x != nil {
+		return x.Layers
 	}
 	return nil
 }
@@ -2790,13 +2810,15 @@ const file_agni_v1_geom_geom_board_proto_rawDesc = "" +
 	"\x03net\x18\x01 \x01(\tR\x03net\x12%\n" +
 	"\x04vias\x18\x02 \x03(\v2\x11.agni.v1.geom.ViaR\x04vias\"8\n" +
 	"\vBoardDrills\x12)\n" +
-	"\x04nets\x18\x01 \x03(\v2\x15.agni.v1.geom.NetViasR\x04nets\"9\n" +
+	"\x04nets\x18\x01 \x03(\v2\x15.agni.v1.geom.NetViasR\x04nets\"Q\n" +
 	"\rBoardNetEntry\x12\x10\n" +
 	"\x03net\x18\x01 \x01(\tR\x03net\x12\x16\n" +
-	"\x06layers\x18\x02 \x03(\tR\x06layers\"j\n" +
+	"\x06layers\x18\x02 \x03(\tR\x06layers\x12\x16\n" +
+	"\x06copper\x18\x03 \x01(\bR\x06copper\"\x9c\x01\n" +
 	"\rBoardNetIndex\x12/\n" +
 	"\x04nets\x18\x01 \x03(\v2\x1b.agni.v1.geom.BoardNetEntryR\x04nets\x12(\n" +
-	"\x05zones\x18\x02 \x03(\v2\x12.agni.v1.geom.ZoneR\x05zones\"S\n" +
+	"\x05zones\x18\x02 \x03(\v2\x12.agni.v1.geom.ZoneR\x05zones\x120\n" +
+	"\x06layers\x18\x03 \x03(\v2\x18.agni.v1.geom.BoardLayerR\x06layers\"S\n" +
 	"\x0fBoardPlacements\x12@\n" +
 	"\n" +
 	"placements\x18\x01 \x03(\v2 .agni.v1.geom.ComponentPlacementR\n" +
@@ -2912,12 +2934,13 @@ var file_agni_v1_geom_geom_board_proto_depIdxs = []int32{
 	28, // 54: agni.v1.geom.BoardDrills.nets:type_name -> agni.v1.geom.NetVias
 	30, // 55: agni.v1.geom.BoardNetIndex.nets:type_name -> agni.v1.geom.BoardNetEntry
 	23, // 56: agni.v1.geom.BoardNetIndex.zones:type_name -> agni.v1.geom.Zone
-	9,  // 57: agni.v1.geom.BoardPlacements.placements:type_name -> agni.v1.geom.ComponentPlacement
-	58, // [58:58] is the sub-list for method output_type
-	58, // [58:58] is the sub-list for method input_type
-	58, // [58:58] is the sub-list for extension type_name
-	58, // [58:58] is the sub-list for extension extendee
-	0,  // [0:58] is the sub-list for field type_name
+	3,  // 57: agni.v1.geom.BoardNetIndex.layers:type_name -> agni.v1.geom.BoardLayer
+	9,  // 58: agni.v1.geom.BoardPlacements.placements:type_name -> agni.v1.geom.ComponentPlacement
+	59, // [59:59] is the sub-list for method output_type
+	59, // [59:59] is the sub-list for method input_type
+	59, // [59:59] is the sub-list for extension type_name
+	59, // [59:59] is the sub-list for extension extendee
+	0,  // [0:59] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_geom_geom_board_proto_init() }

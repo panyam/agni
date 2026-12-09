@@ -7,8 +7,9 @@ package io.github.panyam.agni.v1.geom;
 
 /**
  * <pre>
- * BoardNetIndex lists the board's nets with copper in the board's order, and the zones the designer
- * drew.
+ * BoardNetIndex lists the board's nets in the board's order, the zones the designer drew, and the
+ * board's layer table. A server builds its board index, the locations a finding or a pick badges,
+ * from it and the placements (agni issue 2302).
  * </pre>
  *
  * Protobuf type {@code agni.v1.geom.BoardNetIndex}
@@ -35,6 +36,7 @@ private static final long serialVersionUID = 0L;
   private BoardNetIndex() {
     nets_ = java.util.Collections.emptyList();
     zones_ = java.util.Collections.emptyList();
+    layers_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -137,6 +139,67 @@ private static final long serialVersionUID = 0L;
     return zones_.get(index);
   }
 
+  public static final int LAYERS_FIELD_NUMBER = 3;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.geom.BoardLayer> layers_;
+  /**
+   * <pre>
+   * layers is the board's layer table, BoardGeometry.layers, in source order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.geom.BoardLayer> getLayersList() {
+    return layers_;
+  }
+  /**
+   * <pre>
+   * layers is the board's layer table, BoardGeometry.layers, in source order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.geom.BoardLayerOrBuilder> 
+      getLayersOrBuilderList() {
+    return layers_;
+  }
+  /**
+   * <pre>
+   * layers is the board's layer table, BoardGeometry.layers, in source order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+   */
+  @java.lang.Override
+  public int getLayersCount() {
+    return layers_.size();
+  }
+  /**
+   * <pre>
+   * layers is the board's layer table, BoardGeometry.layers, in source order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.BoardLayer getLayers(int index) {
+    return layers_.get(index);
+  }
+  /**
+   * <pre>
+   * layers is the board's layer table, BoardGeometry.layers, in source order.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.BoardLayerOrBuilder getLayersOrBuilder(
+      int index) {
+    return layers_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -157,6 +220,9 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < zones_.size(); i++) {
       output.writeMessage(2, zones_.get(i));
     }
+    for (int i = 0; i < layers_.size(); i++) {
+      output.writeMessage(3, layers_.get(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -176,6 +242,15 @@ private static final long serialVersionUID = 0L;
           for (int i = 0; i < count; i++) {
             size += com.google.protobuf.CodedOutputStream
               .computeMessageSizeNoTag(zones_.get(i));
+          }
+          size += 1 * count;
+        }
+
+        {
+          final int count = layers_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(layers_.get(i));
           }
           size += 1 * count;
         }
@@ -207,6 +282,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getNetsList())) return false;
     if (!getZonesList()
         .equals(other.getZonesList())) return false;
+    if (!getLayersList()
+        .equals(other.getLayersList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -225,6 +302,10 @@ private static final long serialVersionUID = 0L;
     if (getZonesCount() > 0) {
       hash = (37 * hash) + ZONES_FIELD_NUMBER;
       hash = (53 * hash) + getZonesList().hashCode();
+    }
+    if (getLayersCount() > 0) {
+      hash = (37 * hash) + LAYERS_FIELD_NUMBER;
+      hash = (53 * hash) + getLayersList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -325,8 +406,9 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * BoardNetIndex lists the board's nets with copper in the board's order, and the zones the designer
-   * drew.
+   * BoardNetIndex lists the board's nets in the board's order, the zones the designer drew, and the
+   * board's layer table. A server builds its board index, the locations a finding or a pick badges,
+   * from it and the placements (agni issue 2302).
    * </pre>
    *
    * Protobuf type {@code agni.v1.geom.BoardNetIndex}
@@ -376,6 +458,13 @@ private static final long serialVersionUID = 0L;
         zonesBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000002);
+      if (layersBuilder_ == null) {
+        layers_ = java.util.Collections.emptyList();
+      } else {
+        layers_ = null;
+        layersBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000004);
       return this;
     }
 
@@ -426,6 +515,15 @@ private static final long serialVersionUID = 0L;
         result.zones_ = zones_;
       } else {
         result.zones_ = zonesBuilder_.build();
+      }
+      if (layersBuilder_ == null) {
+        if (((bitField0_ & 0x00000004) != 0)) {
+          layers_ = java.util.Collections.unmodifiableList(layers_);
+          bitField0_ = (bitField0_ & ~0x00000004);
+        }
+        result.layers_ = layers_;
+      } else {
+        result.layers_ = layersBuilder_.build();
       }
     }
 
@@ -497,6 +595,32 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (layersBuilder_ == null) {
+        if (!other.layers_.isEmpty()) {
+          if (layers_.isEmpty()) {
+            layers_ = other.layers_;
+            bitField0_ = (bitField0_ & ~0x00000004);
+          } else {
+            ensureLayersIsMutable();
+            layers_.addAll(other.layers_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.layers_.isEmpty()) {
+          if (layersBuilder_.isEmpty()) {
+            layersBuilder_.dispose();
+            layersBuilder_ = null;
+            layers_ = other.layers_;
+            bitField0_ = (bitField0_ & ~0x00000004);
+            layersBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetLayersFieldBuilder() : null;
+          } else {
+            layersBuilder_.addAllMessages(other.layers_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -547,6 +671,19 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 18
+            case 26: {
+              io.github.panyam.agni.v1.geom.BoardLayer m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.geom.BoardLayer.parser(),
+                      extensionRegistry);
+              if (layersBuilder_ == null) {
+                ensureLayersIsMutable();
+                layers_.add(m);
+              } else {
+                layersBuilder_.addMessage(m);
+              }
+              break;
+            } // case 26
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1030,6 +1167,312 @@ private static final long serialVersionUID = 0L;
         zones_ = null;
       }
       return zonesBuilder_;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.geom.BoardLayer> layers_ =
+      java.util.Collections.emptyList();
+    private void ensureLayersIsMutable() {
+      if (!((bitField0_ & 0x00000004) != 0)) {
+        layers_ = new java.util.ArrayList<io.github.panyam.agni.v1.geom.BoardLayer>(layers_);
+        bitField0_ |= 0x00000004;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.BoardLayer, io.github.panyam.agni.v1.geom.BoardLayer.Builder, io.github.panyam.agni.v1.geom.BoardLayerOrBuilder> layersBuilder_;
+
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.BoardLayer> getLayersList() {
+      if (layersBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(layers_);
+      } else {
+        return layersBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public int getLayersCount() {
+      if (layersBuilder_ == null) {
+        return layers_.size();
+      } else {
+        return layersBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.BoardLayer getLayers(int index) {
+      if (layersBuilder_ == null) {
+        return layers_.get(index);
+      } else {
+        return layersBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public Builder setLayers(
+        int index, io.github.panyam.agni.v1.geom.BoardLayer value) {
+      if (layersBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureLayersIsMutable();
+        layers_.set(index, value);
+        onChanged();
+      } else {
+        layersBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public Builder setLayers(
+        int index, io.github.panyam.agni.v1.geom.BoardLayer.Builder builderForValue) {
+      if (layersBuilder_ == null) {
+        ensureLayersIsMutable();
+        layers_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        layersBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public Builder addLayers(io.github.panyam.agni.v1.geom.BoardLayer value) {
+      if (layersBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureLayersIsMutable();
+        layers_.add(value);
+        onChanged();
+      } else {
+        layersBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public Builder addLayers(
+        int index, io.github.panyam.agni.v1.geom.BoardLayer value) {
+      if (layersBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureLayersIsMutable();
+        layers_.add(index, value);
+        onChanged();
+      } else {
+        layersBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public Builder addLayers(
+        io.github.panyam.agni.v1.geom.BoardLayer.Builder builderForValue) {
+      if (layersBuilder_ == null) {
+        ensureLayersIsMutable();
+        layers_.add(builderForValue.build());
+        onChanged();
+      } else {
+        layersBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public Builder addLayers(
+        int index, io.github.panyam.agni.v1.geom.BoardLayer.Builder builderForValue) {
+      if (layersBuilder_ == null) {
+        ensureLayersIsMutable();
+        layers_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        layersBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public Builder addAllLayers(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.geom.BoardLayer> values) {
+      if (layersBuilder_ == null) {
+        ensureLayersIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, layers_);
+        onChanged();
+      } else {
+        layersBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public Builder clearLayers() {
+      if (layersBuilder_ == null) {
+        layers_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000004);
+        onChanged();
+      } else {
+        layersBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public Builder removeLayers(int index) {
+      if (layersBuilder_ == null) {
+        ensureLayersIsMutable();
+        layers_.remove(index);
+        onChanged();
+      } else {
+        layersBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.BoardLayer.Builder getLayersBuilder(
+        int index) {
+      return internalGetLayersFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.BoardLayerOrBuilder getLayersOrBuilder(
+        int index) {
+      if (layersBuilder_ == null) {
+        return layers_.get(index);  } else {
+        return layersBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.geom.BoardLayerOrBuilder> 
+         getLayersOrBuilderList() {
+      if (layersBuilder_ != null) {
+        return layersBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(layers_);
+      }
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.BoardLayer.Builder addLayersBuilder() {
+      return internalGetLayersFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.geom.BoardLayer.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.BoardLayer.Builder addLayersBuilder(
+        int index) {
+      return internalGetLayersFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.geom.BoardLayer.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * layers is the board's layer table, BoardGeometry.layers, in source order.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.BoardLayer layers = 3 [json_name = "layers"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.BoardLayer.Builder> 
+         getLayersBuilderList() {
+      return internalGetLayersFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.BoardLayer, io.github.panyam.agni.v1.geom.BoardLayer.Builder, io.github.panyam.agni.v1.geom.BoardLayerOrBuilder> 
+        internalGetLayersFieldBuilder() {
+      if (layersBuilder_ == null) {
+        layersBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.geom.BoardLayer, io.github.panyam.agni.v1.geom.BoardLayer.Builder, io.github.panyam.agni.v1.geom.BoardLayerOrBuilder>(
+                layers_,
+                ((bitField0_ & 0x00000004) != 0),
+                getParentForChildren(),
+                isClean());
+        layers_ = null;
+      }
+      return layersBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.geom.BoardNetIndex)
