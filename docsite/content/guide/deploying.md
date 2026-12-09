@@ -197,15 +197,15 @@ Blob Data role on the containers agni reads and writes. Then set the chart's `az
 
 ```bash
 helm upgrade agni deploy/helm/agni --reuse-values \
-  --set azure.workloadIdentity.clientId=<client-id> \
+  --set azure.identity.clientId=<client-id> \
   --set uploads=azblob://acmeboards/agni/uploads
 ```
 
-- `azure.workloadIdentity.clientId` makes the ServiceAccount, annotated with the identity, and labels
+- `azure.identity.clientId` makes the ServiceAccount, annotated with the identity, and labels
   the pod for workload identity.
-- `azure.eventSecret: true` mounts `azure-event-secret` from the chart's Secret and serves
+- `azure.storage.eventSecret: true` mounts `azure-event-secret` from the chart's Secret and serves
   `/hooks/azure`, where an Event Grid subscription sends blob events.
-- `azure.azblobEndpoint` names a national cloud's Blob service.
+- `azure.storage.endpoint` names a national cloud's Blob service.
 - `serve.access` entries take `write:` beside `allow:`, which names who may publish into a source
   through agni.
 
@@ -225,7 +225,7 @@ Blob Storage (agni issue 2031). Add `azure_auth=entra` to the store URL, and lea
 
 ```bash
 helm upgrade agni deploy/helm/agni --reuse-values \
-  --set azure.workloadIdentity.clientId=<client-id> \
+  --set azure.identity.clientId=<client-id> \
   --set store='postgres://agni-app@acme-pg.postgres.database.azure.com:5432/agni?sslmode=require&search_path=agni&azure_auth=entra'
 ```
 
