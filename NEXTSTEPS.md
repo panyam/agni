@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `ec9ce85f`.
+Last pruned 2026-12-09, at `1fde106e`.
 
 ## At a glance
 
@@ -19,21 +19,24 @@ Last pruned 2026-12-09, at `ec9ce85f`.
 - **#2275, a customer's Azure from one `azure:` section** (5 of 7). `make -C exercises azure` passes
   all six steps on kind at `8e506b9e`. Next ready is #2293 (P1), the gaps the kind run found. #2266
   (P1) stays open for `AZURE=live`, a run against a real sandbox subscription.
-- **#2191, inspect a board quickly with no more server memory** (33 of 44). `make
-  exercise-viewer-review` passed all 16 rows headed on PR 2300's branch, which merged at `ec9ce85f`
-  and closed #2294. The pour board's memory row passed at 602.0 MiB, just under the 605.3 MiB it
-  allows. The peak swings about 50 MiB between runs, since the board is parsed twice on open (#2196's
-  comment of 2026-12-09). #2297 (P1) drops the parsed board once parts are written, with PR 2304 open. Epic #2196 (serve a board from parts) blocks the mission.
-  Then #2302, #2278, #2259, #2253 and #2265, all P2. The memory rows judge only headed runs.
+- **#2191, inspect a board quickly with no more server memory** (34 of 44). `make
+  exercise-viewer-review` passed all 16 rows headed at `ec9ce85f`, the pour board's memory row at
+  602.0 MiB against 605.3 MiB allowed. PR 2304 closed #2297 at `1fde106e`: with `--parts`, an open
+  builds no model, and the cache drops the parsed board once its parts are written, keeping its
+  answers in a temp folder when there is no `--answers-store`. `agni trial --profile` puts the pour
+  board at 20.6 MiB live after the draw, against 129.3 MiB. The exercise has not run since, so its
+  memory baseline may want lowering. Epic #2196 blocks the mission. Next are #2278 (browser-only),
+  #2259, then #2302 (rules read the board per layer, and the restored open's 1.1 GB peak), all P2.
+  #2298 and #2299 are P3. The memory rows judge only headed runs.
 - **#2124, several replicas and pod sizing** (12 of 14). `make exercise-multi-replica` worked on the
   chart's defaults at `89d3ccd2` on 2026-12-07. Next is #2145 (P3, OpenTelemetry), then #2170 (P3).
 - **#1710, open any format** (33 of 36). `make exercise-formats` passed every row with an oracle at
   `65246dca` on 2026-12-07. Next is #1355 (P3), then #2066 and #2255. #2103 (waiting) needs an EDIF
   pair from one save, and the user may have an `.edn`/`.eds` pair. #2118, #2120 and #2171 wait too.
-- **#2162, nodes**. Its one ticket, #2168, has design doc PR 2169, which waits on six questions for
-  the user, the transport first.
+- **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
+  questions for the user, the transport first.
 - **Several PRs merged since some exercises last ran.** #2124's and #1710's date from 2026-12-07.
-- This run: PR 2300 merged and closed #2294. #2303 (P3, waiting) holds earcut over-covering steep sawtooth teeth.
+- This run: PR 2304 merged and closed #2297. #2168 (nodes) moved to P3, since parts brought server memory down.
 
 ## Across threads
 
