@@ -27,11 +27,13 @@ import (
 
 	gaestore "github.com/panyam/goapplib/storage/backends/gae"
 	gormstore "github.com/panyam/goapplib/storage/backends/gorm"
+	oafs "github.com/panyam/oneauth/stores/fs"
 	oagae "github.com/panyam/oneauth/stores/gae"
 	oagorm "github.com/panyam/oneauth/stores/gorm"
 	"gorm.io/gorm"
 
 	"github.com/panyam/agni/internal/authgate"
+	"github.com/panyam/agni/internal/mcpauth"
 	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/internal/records/gaerecords"
 	"github.com/panyam/agni/internal/records/sqlrecords"
@@ -360,6 +362,36 @@ func (s *Store) Accounts() (authgate.Accounts, error) {
 		return authgate.SQLAccounts(s.DB)
 	}
 	return authgate.AccountsStore(s.Dir), nil
+}
+
+// MCPAuth is where the MCP authorization server keeps its registered clients, codes, refresh
+// tokens, consents and revocations (agni issue 2272). It sits beside Tokens in the same --store, so
+// every replica over one store signs a client in alike.
+func (s *Store) MCPAuth() (*mcpauth.Stores, error) {
+	rec := records.Sub(s.Records, "mcpauth")
+	if s.Dir != "" {
+		d, err := records.NewDir(filepath.Join(s.Dir, "mcpauth", "records"))
+		if err != nil {
+			return nil, fmt.Errorf("--store: %w", err)
+		}
+		rec = d
+	}
+	switch {
+	case s.Datastore != nil:
+		c, ns := s.Datastore, s.Namespace
+		return &mcpauth.Stores{Apps: oagae.NewAppStore(c, ns), Keys: oagae.NewKeyStore(c, ns), Codes: oagae.NewAuthorizationCodeStore(c, ns),
+			Refresh: oagae.NewRefreshTokenStore(c, ns), Consent: oagae.NewConsentStore(c, ns), Records: rec}, nil
+	case s.DB != nil:
+		if err := s.DB.AutoMigrate(&oagorm.AppRegistrationModel{}, &oagorm.SigningKeyModel{}, &oagorm.AuthorizationCodeModel{}, &oagorm.RefreshTokenModel{}, &oagorm.ConsentModel{}); err != nil {
+			return nil, fmt.Errorf("mcp auth: %w", err)
+		}
+		return &mcpauth.Stores{Apps: oagorm.NewAppStore(s.DB), Keys: oagorm.NewKeyStore(s.DB), Codes: oagorm.NewAuthorizationCodeStore(s.DB),
+			Refresh: oagorm.NewRefreshTokenStore(s.DB), Consent: oagorm.NewConsentStore(s.DB), Records: rec}, nil
+	}
+	d := filepath.Join(s.Dir, "mcpauth")
+	return &mcpauth.Stores{Apps: oafs.NewFSAppStore(filepath.Join(d, "apps")), Keys: oafs.NewFSKeyStore(filepath.Join(d, "keys")),
+		Codes: oafs.NewFSAuthorizationCodeStore(filepath.Join(d, "codes")), Refresh: oafs.NewFSRefreshTokenStore(filepath.Join(d, "refresh")),
+		Consent: oafs.NewFSConsentStore(filepath.Join(d, "consent")), Records: rec}, nil
 }
 
 // TableStores returns the stores a mountset.Table keeps runtime mounts, connections and people's

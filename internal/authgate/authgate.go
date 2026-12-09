@@ -70,6 +70,8 @@ type Gate struct {
 	// ownAuth are path prefixes whose handler checks a token of its own, and is set by WithOwnAuth
 	// (agni issue 1901).
 	ownAuth []string
+	// resources are the paths WithResource guards as OAuth protected resources (agni issue 2271).
+	resources []*resourceGuard
 }
 
 // WithOwnAuth passes every request under each prefix to the wrapped handler unchecked, and copies no
@@ -103,10 +105,22 @@ func New(store core.APIKeyStore, proxies skmw.TrustedProxies) *Gate {
 
 // Wrap guards next.
 func (g *Gate) Wrap(next http.Handler) http.Handler {
-	checked := g.mw.ValidateToken(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	asCaller := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		caller := service.Caller{Subject: apiauth.GetSubjectFromAPIContext(r.Context()), Claims: Claims(apiauth.GetScopesFromAPIContext(r.Context()))}
+		if c := tokenClaims(apiauth.GetCustomClaimsFromContext(r.Context())); c != nil {
+			caller.Claims = c
+		}
 		next.ServeHTTP(w, r.WithContext(service.WithCaller(r.Context(), caller)))
-	}))
+	})
+	checked := g.mw.ValidateToken(asCaller)
+	type guarded struct {
+		*resourceGuard
+		checked http.Handler
+	}
+	resources := make([]guarded, len(g.resources))
+	for i, rg := range g.resources {
+		resources[i] = guarded{rg, rg.mw.ValidateToken(asCaller)}
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == AnyDevicePath || r.URL.Path == AnyDeviceTokenPath {
 			g.anyDevice(w, r)
@@ -151,10 +165,23 @@ func (g *Gate) Wrap(next http.Handler) http.Handler {
 				return
 			}
 		}
+		for _, rg := range resources {
+			if r.URL.Path == rg.MetadataPath() {
+				// A client reads where to sign in before it has signed in.
+				rg.metadata.ServeHTTP(w, r)
+				return
+			}
+		}
 		if r.Header.Get("Authorization") == "" {
 			if c, err := r.Cookie(SessionCookie); err == nil && c.Value != "" {
 				r = r.Clone(r.Context())
 				r.Header.Set("Authorization", "Bearer "+c.Value)
+			}
+		}
+		for _, rg := range resources {
+			if rg.covers(r.URL.Path) {
+				rg.checked.ServeHTTP(w, r)
+				return
 			}
 		}
 		checked.ServeHTTP(w, r)
