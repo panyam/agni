@@ -62,6 +62,7 @@ design cache held after an open fell from 288 MB to 92 MB. The peak is about 60 
 on, and #2246 (pack one layer at a time) is next for it. #2247 holds the follow-ups: drop the parsed
 board, a token key replicas share, sweeping old parts, and `MemoryPartStore` as a goapplib pushdown.
 Then #2240 (sheets). #2242's last item is `/popout.html`, which #2244 may already cover.
+PR 2249 closed #2187. A clean build at a release tag reports the tag, so `make install` at a tag downloads that release's viewer.
 
 **Missions #1499 (board open) and #1708 (trust every verdict) closed on 2026-12-08.** #1499's
 slow-link exercise last passed at `632b4dfb`. #1708's `make exercise-checks` passed at `6ef8482c`, and

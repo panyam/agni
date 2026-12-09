@@ -92,7 +92,8 @@ the rules for generated code.
 - **From a worktree, run `make -k testall`.** A plain `make` stops at the first failure, and then
   `python-test`, `tutorial-runs-check` and `docsite-images-check` never run. Run
   `pnpm install --frozen-lockfile` in a new worktree first, or `proto-check` fails on a missing
-  `protoc-gen-es`.
+  `protoc-gen-es`. `test-stores` needs a running Docker daemon. When the daemon is down it fails on
+  `_ping`, and CI's `testall-stores` job runs it instead.
 - **`tutorial-runs-check` regenerates captures and does not read the prose quoting them.** A
   tutorial can cite numbers that a change moved, and the gate stays green. A capture step that exits
   non-zero and captures nothing is a build error unless its spec sets `exit: true` (agni 825).
