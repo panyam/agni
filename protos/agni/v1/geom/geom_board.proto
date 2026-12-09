@@ -467,18 +467,24 @@ message BoardDrills {
   repeated NetVias nets = 1;
 }
 
-// BoardNetEntry names one net with copper and the layers its tracks and pours sit on, in the order
-// the board first reaches them.
+// BoardNetEntry names one net the board lists and the layers its tracks and pours sit on, in the
+// order the board first reaches them.
 message BoardNetEntry {
   string net = 1;
   repeated string layers = 2;
+  // copper is whether the net has any track, via or pour. A net with only vias has copper and no
+  // layers here, since a via joins layers rather than sitting on one.
+  bool copper = 3;
 }
 
-// BoardNetIndex lists the board's nets with copper in the board's order, and the zones the designer
-// drew.
+// BoardNetIndex lists the board's nets in the board's order, the zones the designer drew, and the
+// board's layer table. A server builds its board index, the locations a finding or a pick badges,
+// from it and the placements (agni issue 2302).
 message BoardNetIndex {
   repeated BoardNetEntry nets = 1;
   repeated Zone zones = 2;
+  // layers is the board's layer table, BoardGeometry.layers, in source order.
+  repeated BoardLayer layers = 3;
 }
 
 // BoardPlacements is every placed part as the board file places it.
