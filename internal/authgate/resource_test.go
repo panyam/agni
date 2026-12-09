@@ -5,12 +5,14 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/panyam/oneauth/core"
 
+	"github.com/panyam/agni/internal/records/recordstest"
 	"github.com/panyam/agni/service"
 )
 
@@ -18,7 +20,7 @@ import (
 // a Connect route keeps its own refusal and a token from agni token create still opens /mcp (agni
 // issue 2271).
 func TestARefusedMCPCallNamesTheProtectedResourceMetadata(t *testing.T) {
-	keys := testKeys(t)
+	keys := keysOutlivingTheTest(t)
 	made, err := keys.CreateAPIKey(context.Background(), &core.CreateAPIKeyRequest{Subject: "local:bob", Name: "bob"})
 	if err != nil {
 		t.Fatal(err)
@@ -66,13 +68,24 @@ func TestARefusedMCPCallNamesTheProtectedResourceMetadata(t *testing.T) {
 	if w = do(http.MethodPost, "/mcp", made.FullKey); w.Code != http.StatusTeapot || caller != "local:bob" {
 		t.Errorf("POST /mcp with bob's token: %d as %q, want it through as local:bob", w.Code, caller)
 	}
-	// The middleware records the key's use in the background. Wait for it, so the store's folder is
-	// still for the test's cleanup.
-	for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
-		got, err := keys.GetAPIKeyByID(context.Background(), &core.GetAPIKeyByIDRequest{KeyID: made.APIKey.KeyID})
-		if err == nil && !got.APIKey.LastUsedAt.IsZero() {
-			return
-		}
+}
+
+// keysOutlivingTheTest is a token store in a folder of its own. The middleware's key cache records a
+// key's use from a goroutine the test can't wait on, so a t.TempDir can still be taking that write
+// when it is removed. The cleanup here retries until the write has finished.
+func keysOutlivingTheTest(t *testing.T) Keys {
+	t.Helper()
+	if recordstest.Backend() != "" && recordstest.Backend() != "file" {
+		return testKeys(t)
 	}
-	t.Error("bob's token never recorded its use")
+	dir, err := os.MkdirTemp("", "authgate-keys-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		for i := 0; i < 50 && os.RemoveAll(dir) != nil; i++ {
+			time.Sleep(20 * time.Millisecond)
+		}
+	})
+	return Store(dir)
 }

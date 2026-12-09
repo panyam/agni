@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/panyam/oneauth/apiauth"
+	"github.com/panyam/oneauth/core"
 )
 
 // ProtectedResourcePrefix starts the path of a protected resource's metadata document (RFC 9728 §3).
@@ -21,6 +22,11 @@ type Resource struct {
 	// PublicURL is the server's URL as a client reaches it, such as https://agni.example.com, with no
 	// trailing slash. The resource is PublicURL+Path, and the authorization server is PublicURL.
 	PublicURL string
+	// Tokens, when set, checks the access tokens agni's authorization server mints (agni issue 2272).
+	// The resource then takes one whose audience is its URL, as well as a token from agni token create.
+	Tokens apiauth.TokenValidator
+	// Revoked refuses an access token revoked before it expires.
+	Revoked core.TokenBlacklist
 }
 
 // URL is the resource's identifier: the URL a client calls, and the audience a token for it carries.
@@ -51,6 +57,10 @@ func (g *Gate) WithResource(r Resource) *Gate {
 		APIKeyStore:         g.store,
 		APIKeyCache:         &apiauth.APIKeyCacheConfig{TTL: CacheTTL},
 		ResourceMetadataURL: r.PublicURL + r.MetadataPath(),
+		Validator:           r.Tokens,
+		JWTIssuer:           r.PublicURL,
+		JWTAudience:         r.URL(),
+		Blacklist:           r.Revoked,
 	}
 	g.resources = append(g.resources, &resourceGuard{
 		Resource: r,
@@ -62,4 +72,35 @@ func (g *Gate) WithResource(r Resource) *Gate {
 		}),
 	})
 	return g
+}
+
+// ClaimsClaim is the access token claim that carries a person's sign-in claims, as agni's
+// authorization server mints it (agni issue 2272).
+const ClaimsClaim = "agni_claims"
+
+// tokenClaims are the sign-in claims an access token carries in ClaimsClaim, or nil for a token
+// that carries none, such as one from agni token create.
+func tokenClaims(custom map[string]any) []string {
+	l, _ := custom[ClaimsClaim].([]any)
+	var out []string
+	for _, v := range l {
+		if c, ok := v.(string); ok {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// SignedIn is the person signed in on r's session cookie, and their sign-in claims, or "" when no
+// one is. agni's authorization server reads it at /authorize, which the gate passes through.
+func (g *Gate) SignedIn(r *http.Request) (string, []string) {
+	c, err := r.Cookie(SessionCookie)
+	if err != nil || c.Value == "" {
+		return "", nil
+	}
+	got, err := g.store.ValidateAPIKey(r.Context(), &core.ValidateAPIKeyRequest{FullKey: c.Value})
+	if err != nil || got.APIKey == nil {
+		return "", nil
+	}
+	return got.APIKey.Subject, Claims(got.APIKey.Scopes)
 }

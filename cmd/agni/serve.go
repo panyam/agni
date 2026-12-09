@@ -21,6 +21,7 @@ import (
 
 	"github.com/panyam/agni/internal/archivefs"
 	"github.com/panyam/agni/internal/authgate"
+	"github.com/panyam/agni/internal/mcpauth"
 	"github.com/panyam/agni/internal/grants"
 	"github.com/panyam/agni/internal/wasmengine"
 	"github.com/panyam/goapplib/immutable"
@@ -1268,7 +1269,22 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			if pub == "" {
 				pub = strings.TrimSuffix(urls[0], "/")
 			}
-			gate = gate.WithResource(authgate.Resource{Path: "/mcp", PublicURL: pub})
+			// agni is /mcp's authorization server (agni issue 2272): a client registers itself, sends
+			// the person through agni's own sign-in, and gets a token for /mcp alone. Its tokens are
+			// signed under a key from --diagnostics-key-file, so every replica given one takes them.
+			stores, err := o.store.MCPAuth()
+			if err != nil {
+				return err
+			}
+			as, err := mcpauth.New(mcpauth.Config{
+				PublicURL: pub, Resource: pub + "/mcp", SigningKey: keys.Derive("mcp tokens"), Stores: stores,
+				SignedIn: gate.SignedIn, LoginPath: "/signin", HTTPS: o.trustedProxies.IsHTTPS,
+			})
+			if err != nil {
+				return err
+			}
+			as.Mount(mux)
+			gate = gate.WithOwnAuth(as.Paths()...).WithResource(authgate.Resource{Path: "/mcp", PublicURL: pub, Tokens: as.Validator(), Revoked: as.Revoked()})
 		}
 		handler = gate.Wrap(mux)
 	}

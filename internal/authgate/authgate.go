@@ -107,6 +107,9 @@ func New(store core.APIKeyStore, proxies skmw.TrustedProxies) *Gate {
 func (g *Gate) Wrap(next http.Handler) http.Handler {
 	asCaller := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		caller := service.Caller{Subject: apiauth.GetSubjectFromAPIContext(r.Context()), Claims: Claims(apiauth.GetScopesFromAPIContext(r.Context()))}
+		if c := tokenClaims(apiauth.GetCustomClaimsFromContext(r.Context())); c != nil {
+			caller.Claims = c
+		}
 		next.ServeHTTP(w, r.WithContext(service.WithCaller(r.Context(), caller)))
 	})
 	checked := g.mw.ValidateToken(asCaller)
