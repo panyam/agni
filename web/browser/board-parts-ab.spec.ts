@@ -7,7 +7,7 @@
 // - the page's JS heap after the first draw and after every layer, through the DevTools protocol,
 // - on the reload, how many board requests the browser's cache answered,
 // - the server's peak and live heap, its design cache's held bytes and its part store's bytes, from
-//   its --diagnostics lines.
+//   its --diagnostics lines, and the CPU time it used across them.
 //
 // It prints the median of each over RUNS runs per mode. The gate runs it once on a small pour board,
 // where it checks only that both modes draw and ask for the same layers. `make measure-board-parts`
@@ -62,6 +62,7 @@ interface Sample {
   serverLive: number;
   cacheHeld: number;
   partsHeld: number;
+  serverCpuMs: number;
 }
 
 // BoardWatch counts the board's requests and their bytes on the wire, and the layers GetBoardLayers
@@ -114,17 +115,19 @@ async function jsHeap(page: Page): Promise<number> {
 }
 
 // serverMemory is the most a server held through its run, from its --diagnostics interval lines.
-function serverMemory(diag: string): Pick<Sample, "serverPeak" | "serverLive" | "cacheHeld" | "partsHeld"> {
-  const m = { serverPeak: 0, serverLive: 0, cacheHeld: 0, partsHeld: 0 };
+// serverMemory also sums the CPU time the interval lines count, from the server's start to its stop.
+function serverMemory(diag: string): Pick<Sample, "serverPeak" | "serverLive" | "cacheHeld" | "partsHeld" | "serverCpuMs"> {
+  const m = { serverPeak: 0, serverLive: 0, cacheHeld: 0, partsHeld: 0, serverCpuMs: 0 };
   if (!existsSync(diag)) return m;
   for (const line of readFileSync(diag, "utf8").split("\n")) {
     if (!line.trim()) continue;
-    const v = JSON.parse(line) as { kind?: string; peak_bytes?: number; live_bytes?: number; cache_held_bytes?: number; parts_held_bytes?: number };
+    const v = JSON.parse(line) as { kind?: string; peak_bytes?: number; live_bytes?: number; cache_held_bytes?: number; parts_held_bytes?: number; cpu_ns?: number };
     if (v.kind !== "interval") continue;
     m.serverPeak = Math.max(m.serverPeak, v.peak_bytes ?? 0);
     m.serverLive = Math.max(m.serverLive, v.live_bytes ?? 0);
     m.cacheHeld = Math.max(m.cacheHeld, v.cache_held_bytes ?? 0);
     m.partsHeld = Math.max(m.partsHeld, v.parts_held_bytes ?? 0);
+    m.serverCpuMs += (v.cpu_ns ?? 0) / 1e6;
   }
   return m;
 }
@@ -214,6 +217,7 @@ const ROWS: { label: string; of: (s: Sample) => number; show: (n: number) => str
   { label: "of those, from the browser's cache", of: (s) => s.reloadFromCache, show: String },
   { label: "server peak", of: (s) => s.serverPeak, show: mb },
   { label: "server live", of: (s) => s.serverLive, show: mb },
+  { label: "server CPU", of: (s) => s.serverCpuMs, show: (n) => `${(n / 1000).toFixed(2)} s` },
   { label: "design cache held", of: (s) => s.cacheHeld, show: mb },
   { label: "part store held", of: (s) => s.partsHeld, show: mb },
 ];
@@ -250,6 +254,7 @@ describe("a board's open with board parts off and on", () => {
       for (const s of samples[mode]) {
         expect(s.requestsBeforeDraw, `${mode}: board requests before the first draw`).toBeGreaterThan(0);
         expect(s.serverPeak, `${mode}: the server wrote no --diagnostics interval line`).toBeGreaterThan(0);
+        expect(s.serverCpuMs, `${mode}: the server's interval lines counted no CPU`).toBeGreaterThan(0);
       }
     }
     // The two paths answer the same bytes, so the viewer asks for the same layers before its draw.

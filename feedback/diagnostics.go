@@ -32,6 +32,9 @@ type IntervalLine struct {
 	// Peak is the most memory the runtime held from the OS at any sample in the interval, as a pod's
 	// limit would count it.
 	Peak int64 `json:"peak_bytes"`
+	// CPU is the CPU time the process used over the interval, user and system together, as the OS
+	// counts it, or 0 where it will not say (agni issue 2237).
+	CPU time.Duration `json:"cpu_ns"`
 	// CacheHeld is what the kept reads hold by estimate, against CacheBudget
 	// (--design-cache-bytes). A budget of 0 bounds nothing.
 	CacheHeld   int64 `json:"cache_held_bytes"`

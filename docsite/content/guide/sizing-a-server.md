@@ -129,6 +129,10 @@ Each interval writes one line with `"kind": "interval"` for the whole server:
 - `cache_held_bytes` is what the kept reads hold by estimate, against `cache_budget_bytes`
   (`--design-cache-bytes`). `evictions` and `refusals` count the reads dropped to make room and the
   reads refused because they could not fit.
+- `parts_held_bytes` is what the server's store of board parts holds in memory, measured, apart from
+  the cache and its budget.
+- `cpu_ns` is the CPU time the process used over the interval, user and system together, as the OS
+  counts it. Divide it by `interval_ns` for the cores the server kept busy.
 
 It also writes one line with `"kind": "design"` for each design a request touched in the interval:
 

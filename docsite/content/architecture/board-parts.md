@@ -98,11 +98,12 @@ flag and a run without measure the same build, and only the server's path differ
 - `make measure-board-parts RUNS=3` opens the full pour board in a browser on a fresh server per
   mode, alternating off and on. It reports medians of the first draw, the board's bytes and requests
   before it, the page's JS heap after the draw and with every layer shown, how many board requests a
-  reload takes from the browser's cache, and each server's peak, live heap, cache bytes and part
-  store bytes.
+  reload takes from the browser's cache, and each server's peak, live heap, CPU time, cache bytes
+  and part store bytes.
 - `agni trial --profile --board-parts` runs the profile's server with the flag, and its cache table
   gains a `board parts` line with the bytes the part store holds.
-- `--diagnostics` interval lines carry `parts_held_bytes` beside `cache_held_bytes`.
+- `--diagnostics` interval lines carry `parts_held_bytes` beside `cache_held_bytes`, and `cpu_ns`,
+  the CPU the process used over the interval.
 
 Until agni issue 2237 drops the packed board, the parts are a second copy, so the flag shows the
 cost of the parts on top of today's memory.

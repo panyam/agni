@@ -45,6 +45,8 @@ type Diagnostics struct {
 	start    time.Time
 	last     time.Time
 	idleLive int64
+	// cpu is the process's CPU time at the end of the last interval (see memwatch.CPU).
+	cpu      time.Duration
 	watch    *memwatch.Watch
 	evicted  int64
 	refused  int64
@@ -93,6 +95,7 @@ func (d *Diagnostics) Start() {
 	d.start = time.Now()
 	d.last = d.start
 	d.idleLive = memwatch.Live()
+	d.cpu = memwatch.CPU()
 	d.watch = memwatch.Start()
 	d.evicted, d.refused = d.Cache.Evictions(), d.Cache.Refusals()
 	d.snapshots = map[string]string{}
@@ -122,6 +125,7 @@ func (d *Diagnostics) Run(ctx context.Context) {
 func (d *Diagnostics) Flush() {
 	live := memwatch.Live()
 	peak := d.watch.Reset()
+	cpu := memwatch.CPU()
 	held, budget := d.Cache.Held()
 	if budget <= 0 {
 		// With no budget the cache sizes nothing as it goes, so the line estimates what it holds.
@@ -141,6 +145,7 @@ func (d *Diagnostics) Flush() {
 		Interval: now.Sub(d.last), Uptime: now.Sub(d.start),
 		IdleLive: d.idleLive, Live: live, Peak: peak,
 		CacheHeld: held, CacheBudget: budget, PartsHeld: parts,
+		CPU:       max(cpu-d.cpu, 0),
 		Evictions: evicted - d.evicted, Refusals: refused - d.refused,
 		Requests: d.requests, Designs: len(d.active),
 	})
@@ -166,7 +171,7 @@ func (d *Diagnostics) Flush() {
 		}
 		designs = append(designs, pending{line, uris})
 	}
-	d.last, d.requests = now, 0
+	d.last, d.requests, d.cpu = now, 0, cpu
 	d.evicted, d.refused = evicted, refused
 	d.active = map[string]*diagActivity{}
 	d.mu.Unlock()
