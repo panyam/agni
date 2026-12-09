@@ -444,15 +444,6 @@ exercises-check:
 # order they had in this file: STORE ?= file still comes before the dev server's STORE below.
 include exercises/exercises.mk
 
-# The azure_customer mission's exercise (agni issues 2266, 2275): a customer's Azure set up on kind,
-# with Azurite for Blob Storage, Postgres for the store and oneauth's fake OIDC issuer for Entra. It
-# writes the config, installs the chart, signs a person in, drops two boards into the design container
-# and waits for their parts, restarts the pod and opens them with no parse, and refuses a person
-# outside the group. It needs helm, kubectl, and a cluster with ingress-nginx and $(IMAGE) loaded.
-#   make image kind-up exercise-azure
-exercise-azure: agni
-	AGNI=$(CURDIR)/bin/agni EXERCISE_OUT=$(EXERCISE_OUT) AGNI_IMAGE=$(IMAGE_NAME) AGNI_VERSION=$(IMAGE_TAG) ./hack/exercise_azure.sh
-
 # A kind cluster named $(KIND_CLUSTER) with ingress-nginx on this machine's ports 80 and 443, as
 # ci-actions' kind-ingress makes one, and $(IMAGE) loaded into it. It builds the image when it is
 # missing, and keeps a cluster that is already up. `kind delete cluster --name agni` removes it.

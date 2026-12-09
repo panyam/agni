@@ -1,4 +1,4 @@
-"""The checks hack/exercise_azure.sh runs against a server, each a subcommand that prints PASS lines or
+"""The checks exercises/azure.sh runs against a server, each a subcommand that prints PASS lines or
 exits 1 with its reason on stderr (agni issue 2266). It needs nothing past the standard library, so
 it signs Azurite's requests with the account key itself, as an operator's az CLI would."""
 
@@ -17,7 +17,7 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
-from exercise_multi_replica import CallError, Server, lines  # noqa: E402
+from multi_replica import CallError, Server, lines  # noqa: E402
 
 AZURE_VERSION = "2021-08-06"
 

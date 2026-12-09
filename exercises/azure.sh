@@ -23,7 +23,7 @@ set -euo pipefail
 agni=${AGNI:-bin/agni}
 out=${EXERCISE_OUT:-/tmp/agni-exercise}/azure
 root=$(cd "$(dirname "$0")/.." && pwd)
-check="python3 $root/hack/exercise_azure.py"
+check="python3 $root/exercises/azure.py"
 image=${AGNI_IMAGE:-ghcr.io/panyam/agni}
 version=${AGNI_VERSION:-dev}
 namespace=agni-azure-$$
