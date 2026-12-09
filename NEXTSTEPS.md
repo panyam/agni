@@ -29,8 +29,8 @@ Last pruned 2026-12-09, at `43d47f9a`.
   builds no model, and the cache drops the parsed board once its parts are written, keeping its
   answers in a temp folder when there is no `--answers-store`. `agni trial --profile` puts the pour
   board at 20.6 MiB live after the draw, against 129.3 MiB. The exercise has not run since, so its
-  memory baseline may want lowering. Epic #2196 blocks the mission. Next are #2278 (browser-only),
-  #2259, then #2302 (rules read the board per layer, and the restored open's 1.1 GB peak), all P2.
+  memory baseline may want lowering. Epic #2196 blocks the mission. PR 2307 (draft) does #2278,
+  another session does #2302 (kind services on #2196), and #2259 is next, all P2.
   #2298 and #2299 are P3. The memory rows judge only headed runs.
 - **#2124, several replicas and pod sizing** (12 of 14). `make exercise-multi-replica` worked on the
   chart's defaults at `89d3ccd2` on 2026-12-07. Next is #2145 (P3, OpenTelemetry), then #2170 (P3).
