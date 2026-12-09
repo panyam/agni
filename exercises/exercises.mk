@@ -70,10 +70,11 @@ exercise-multi-replica: agni
 # in, drops two boards into the design container and waits for their parts, restarts the pod and
 # opens them with no parse, and refuses a person outside the group. It needs helm, kubectl, and a
 # cluster with ingress-nginx and $(IMAGE) loaded, and runs agni only in the image.
+# RESTARTS=n repeats step 5's restart and opens n times.
 #   make image kind-up exercise-azure
 #   make -C exercises azure
 exercise-azure:
-	EXERCISE_OUT=$(EXERCISE_OUT) AGNI_IMAGE=$(IMAGE_NAME) AGNI_VERSION=$(IMAGE_TAG) ./exercises/azure.sh
+	RESTARTS=$(RESTARTS) EXERCISE_OUT=$(EXERCISE_OUT) AGNI_IMAGE=$(IMAGE_NAME) AGNI_VERSION=$(IMAGE_TAG) ./exercises/azure.sh
 
 # The linked-sources mission's exercise (agni issues 1722, 1723): a design's schematic and board linked
 # to Antmicro's Jetson baseboard repo at 1.1.2, checked, moved to 1.1.3, synced, and read back after a

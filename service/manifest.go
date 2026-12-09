@@ -119,19 +119,22 @@ func manifestEntry(m *webapi.PartsManifest, producer, variant string) *webapi.Pa
 }
 
 // partInputs hashes what p reads to make variant's parts for snap, without reading it: p's version,
-// the variant, the style, the design record's config, packs and flattening, and for each of p's
-// tiers the artifact it names and the hash of each of its files. It names artifacts rather than
-// paths, and the record rather than the overlay's identity, since both of those name the folder of
-// the revision every write makes. A tier that names no artifact of arts hashes every artifact's
+// the variant, the style, the design record's config, packs and flattening, each pack's content
+// hash, and for each of p's tiers the artifact it names and the hash of each of its files. It names
+// artifacts rather than paths, and the record rather than the overlay's identity, since both of
+// those name the folder of the revision every write makes. A tier that names no artifact of arts hashes every artifact's
 // files, which is never wrong, only coarser. Two writes with the same inputs make the same parts, so
-// the Preparer runs p only when they differ. A pack whose own files change keeps its name, so a
-// manifest can call parts done that a read would make again under the new pack; the read's cache key
-// covers that case.
+// the Preparer runs p only when they differ.
 func partInputs(s *DesignViewService, snap Snap, p partProducer, variant string, rec *webapi.Design, arts []*webapi.Artifact) string {
 	h := sha256.New()
 	fmt.Fprintf(h, "%s\x00%s\x00%s\x00%s\x00", p.name(), p.version(), variant, styleKey(s.styleOrDefault()))
 	conf, _ := proto.MarshalOptions{Deterministic: true}.Marshal(&webapi.Design{Config: rec.GetConfig(), FlattenHierarchy: rec.GetFlattenHierarchy(), Packs: rec.GetPacks()})
 	h.Write(conf)
+	// A pack keeps its name when its files change, so each pack's content hash goes in too (agni issue
+	// 2259). Without it a manifest called parts done that a read would make again under the new pack.
+	for _, p := range snap.Packs {
+		fmt.Fprintf(h, "pack\x00%s\x00%s\x00", p.GetName(), p.GetHash())
+	}
 	write := func(a *webapi.Artifact) {
 		fmt.Fprintf(h, "%s\x00", path.Base(a.GetName()))
 		for _, f := range a.GetFiles() {

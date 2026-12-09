@@ -77,8 +77,9 @@ func TestServeCheckNamesAContainerItCannotReach(t *testing.T) {
 	t.Setenv("AZURE_STORAGE_KEY", azuriteKey)
 	agni := newBlobContainer(t, c, false)
 	designs := newBlobContainer(t, c, false)
+	cache := t.TempDir()
 	cfg := func(answers string) string {
-		return "azure:\n  storage:\n    account: " + azuriteAccount + "\n    endpoint: \"" + endpoint + "\"\n" +
+		return "uploads_cache: " + cache + "\nazure:\n  storage:\n    account: " + azuriteAccount + "\n    endpoint: \"" + endpoint + "\"\n" +
 			"    uploads: " + agni + "/uploads\n    answers: " + answers + "\n" +
 			"    designs: [{name: boards, container: " + designs + "}]\n"
 	}
@@ -87,18 +88,24 @@ func TestServeCheckNamesAContainerItCannotReach(t *testing.T) {
 	if err != nil {
 		t.Fatalf("--check over Azurite: %v\n%s", err, out)
 	}
-	for _, want := range []string{"ok    uploads", "ok    answers", "ok    mount boards", "all 3 checks passed"} {
+	for _, want := range []string{"ok    uploads", "ok    answers", "ok    mount boards", "ok    uploads cache", "held, limit", "all 4 checks passed"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("--check printed\n%s\nwant a line with %q", out, want)
 		}
 	}
 
 	out, err = runServeCheck(t, cfg("cmissing/answers"))
-	if err == nil || !strings.Contains(err.Error(), "1 of 3 checks failed") {
-		t.Errorf("--check with no answers container: err = %v; want 1 of 3 failed\n%s", err, out)
+	if err == nil || !strings.Contains(err.Error(), "1 of 4 checks failed") {
+		t.Errorf("--check with no answers container: err = %v; want 1 of 4 failed\n%s", err, out)
 	}
 	if !strings.Contains(out, "FAIL  answers        azblob://"+azuriteAccount+"/cmissing/answers: ") {
 		t.Errorf("--check printed\n%s\nwant the answers container's FAIL line", out)
+	}
+
+	// A bound past the volume's free space would let the claim fill before a trim ran.
+	out, _ = runServeCheck(t, "uploads_cache_max_bytes: 4611686018427387904\n"+cfg(agni+"/answers"))
+	if !strings.Contains(out, "FAIL  uploads cache") || !strings.Contains(out, "lower --uploads-cache-max-bytes") {
+		t.Errorf("--check with a cache bound past the volume printed\n%s\nwant the uploads cache's FAIL line", out)
 	}
 
 	t.Setenv("AZURE_STORAGE_KEY", strings.Repeat("A", 86)+"==")

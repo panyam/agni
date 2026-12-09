@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"io/fs"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -64,13 +65,18 @@ type Store struct {
 	// and "" for a file:// one (agni issue 1730). The uploads folder Open returns is then the local
 	// cache in front of it, which also holds the views.
 	UploadsRemote string
-	uploadsDir    string
-	opts          options
+	// UploadsCacheMax is the most bytes the local copies of a bucket --uploads may hold, and 0 for no
+	// bound or a file:// --uploads (agni issue 2305). The sweep trims the copies past it.
+	UploadsCacheMax int64
+	uploadsDir      string
+	opts            options
 }
 
 // options are Open's optional settings.
 type options struct {
 	uploadsCache            string
+	uploadsCacheMax         int64
+	uploadsCacheMaxSet      bool
 	partsCache              string
 	s3Endpoint, gcsEndpoint string
 	azblobEndpoint          string
@@ -85,6 +91,13 @@ type Option func(*options)
 // copies of the files and every view (--uploads-cache). Empty takes a folder named for the URL under
 // the user's cache folder.
 func WithUploadsCache(dir string) Option { return func(o *options) { o.uploadsCache = dir } }
+
+// WithUploadsCacheMax bounds the copies --uploads-cache keeps, in bytes (--uploads-cache-max-bytes,
+// agni issue 2305). A negative n, or no option, takes half the space the cache can use at start:
+// what its copies hold plus the volume's free space. 0 bounds nothing.
+func WithUploadsCacheMax(n int64) Option {
+	return func(o *options) { o.uploadsCacheMax, o.uploadsCacheMaxSet = n, true }
+}
 
 // WithPartsCache names the local folder in front of a bucket --answers-store's parts, as a path or
 // file:// URL (--parts-cache, agni issue 2277). OpenParts keeps its copies there past the process,
@@ -167,6 +180,9 @@ func Open(store, uploads string, opts ...Option) (*Store, string, error) {
 	st, up, err := open(store, uploads, o)
 	if st != nil {
 		st.UploadsRemote, st.uploadsDir, st.opts = remote, up, o
+		if remote != "" {
+			st.UploadsCacheMax = cacheMax(up, o)
+		}
 	}
 	return st, up, err
 }
@@ -527,3 +543,33 @@ func remoteBlobs(ctx context.Context, flag, url string, o options) (blobs.Store,
 
 // gcsReadWrite is the OAuth scope a gs:// --uploads signs with, since it writes objects.
 const gcsReadWrite = "https://www.googleapis.com/auth/devstorage.read_write"
+
+// cacheMax is the bound on the uploads cache at dir: the option when it is 0 or more, and otherwise
+// half the space the cache can use, which is what its copies hold now plus the volume's free space.
+// Half the volume would promise space another tenant of a shared volume already took. Where the
+// system doesn't report free space there is no bound.
+func cacheMax(dir string, o options) int64 {
+	if o.uploadsCacheMaxSet && o.uploadsCacheMax >= 0 {
+		return o.uploadsCacheMax
+	}
+	free, ok := volumeFree(dir)
+	if !ok {
+		return 0
+	}
+	return (free + bytesUnder(filepath.Join(dir, "blobs"))) / 2
+}
+
+// bytesUnder is what the files under dir hold, 0 when it doesn't exist.
+func bytesUnder(dir string) int64 {
+	var n int64
+	_ = filepath.WalkDir(dir, func(_ string, de fs.DirEntry, err error) error {
+		if err != nil || de.IsDir() {
+			return nil
+		}
+		if fi, err := de.Info(); err == nil {
+			n += fi.Size()
+		}
+		return nil
+	})
+	return n
+}

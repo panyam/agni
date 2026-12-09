@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"path/filepath"
 	"strings"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
@@ -157,4 +158,30 @@ func PingStore(ctx context.Context, store string, opts ...Option) error {
 		return err
 	}
 	return sqlDB.PingContext(ctx)
+}
+
+// UploadsCacheUse reports a bucket --uploads' local cache: its folder, the bytes its copies hold,
+// the bound the sweep trims it to, and the bytes free on its volume, -1 where the system doesn't say
+// (agni issue 2305). A file:// or empty --uploads returns ErrNotChecked.
+func UploadsCacheUse(uploads string, opts ...Option) (dir string, held, max, free int64, err error) {
+	var o options
+	for _, f := range opts {
+		f(&o)
+	}
+	local, remote, err := uploadsLocal(uploads, o)
+	if err != nil {
+		return "", 0, 0, 0, err
+	}
+	if remote == "" {
+		return "", 0, 0, 0, ErrNotChecked
+	}
+	if dir, err = folderOf("uploads-cache", local, map[string]string{"file": ""}); err != nil {
+		return "", 0, 0, 0, err
+	}
+	held = bytesUnder(filepath.Join(dir, "blobs"))
+	free = -1
+	if f, ok := volumeFree(dir); ok {
+		free = f
+	}
+	return dir, held, cacheMax(dir, o), free, nil
 }

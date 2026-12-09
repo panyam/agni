@@ -8,6 +8,7 @@ import (
 
 	"github.com/panyam/goapplib/storage/blobs"
 
+	"github.com/panyam/agni/core/render"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -68,5 +69,23 @@ func TestThePartsSweepKeepsWhatAManifestNames(t *testing.T) {
 	listed = nil
 	if removed, err = store.Sweep(ctx, 24*time.Hour, referrer); err != nil || removed != len(refs) {
 		t.Errorf("with the design gone, the sweep removed %d parts (%v), want all %d its manifest named", removed, err, len(refs))
+	}
+}
+
+// A manifest's inputs follow what each pack holds, not only its name (agni issue 2259). A pack whose
+// files change keeps its name, so inputs that hashed the name alone called the old parts done.
+func TestAManifestsInputsFollowEachPacksContent(t *testing.T) {
+	svc := NewDesignViewService(fakeLoader{}, noNative{}, render.DefaultStyle, nil)
+	rec := &webapi.Design{Packs: []string{"packs/house"}}
+	inputs := func(hash string) string {
+		snap := Snap{Packs: []*webapi.Pack{{Name: "packs/house", Hash: hash}}}
+		return partInputs(svc, snap, boardParts{}, "", rec, nil)
+	}
+	before, same, after := inputs("sha256:aaa"), inputs("sha256:aaa"), inputs("sha256:bbb")
+	if before != same {
+		t.Fatalf("one pack read twice gives inputs %s and %s; want the same", before, same)
+	}
+	if before == after {
+		t.Errorf("a pack whose content changed under the same name gives the same inputs %s; want new ones", before)
 	}
 }

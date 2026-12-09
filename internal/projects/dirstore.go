@@ -274,10 +274,58 @@ func (s *DirStore) ensureView(id string, rec recordYAML) error {
 	if err != nil || raw == nil {
 		return err
 	}
-	if _, err := s.buildView(id, rec, raw); err != nil {
+	rev, err := s.buildView(id, rec, raw)
+	if err != nil {
 		return fmt.Errorf("building the view of %s: %w", service.StandaloneDesignName(id), err)
 	}
+	// The folder's time says when the view was last read, so a trim drops the views no one reads
+	// first (agni issue 2305). A view that can't be marked is only dropped sooner.
+	now := s.clock()
+	_ = os.Chtimes(filepath.Join(s.views, id, rev), now, now)
 	return nil
+}
+
+// DropViewsReadBefore removes each design view last read before cutoff, current and kept revisions
+// alike, and returns how many it removed (agni issue 2305). A view is a folder of links to blobs, so
+// its blobs' local copies can then be trimmed. Design builds a dropped view again from the blobs,
+// which the bucket refills, the next time someone reads the design.
+func (s *DirStore) DropViewsReadBefore(cutoff time.Time) (int, error) {
+	if s.blobs == nil {
+		return 0, nil
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	ids, err := os.ReadDir(s.views)
+	if errors.Is(err, fs.ErrNotExist) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	dropped := 0
+	for _, id := range ids {
+		if !id.IsDir() || strings.HasPrefix(id.Name(), ".") {
+			continue
+		}
+		revs, err := os.ReadDir(filepath.Join(s.views, id.Name()))
+		if err != nil {
+			return dropped, err
+		}
+		for _, rev := range revs {
+			if !rev.IsDir() || strings.HasPrefix(rev.Name(), ".") {
+				continue
+			}
+			fi, err := rev.Info()
+			if err != nil || !fi.ModTime().Before(cutoff) {
+				continue
+			}
+			if err := os.RemoveAll(filepath.Join(s.views, id.Name(), rev.Name())); err != nil {
+				return dropped, err
+			}
+			dropped++
+		}
+	}
+	return dropped, nil
 }
 
 func (s *DirStore) designOf(id string, rec recordYAML) (*webapi.Design, error) {

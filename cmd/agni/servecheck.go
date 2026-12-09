@@ -53,6 +53,21 @@ func (c serveCheck) run(ctx context.Context, w io.Writer) error {
 			}})
 		}
 	}
+	if dir, held, max, free, err := storeurl.UploadsCacheUse(c.uploads, c.opts...); c.uploads != "" && !errors.Is(err, storeurl.ErrNotChecked) {
+		what := fmt.Sprintf("%s: %s held, %s", dir, bytesOf(held), limitOf(max))
+		if free >= 0 {
+			what += fmt.Sprintf(", %s free", bytesOf(free))
+		}
+		checks = append(checks, check{"uploads cache", what, func(context.Context) error {
+			switch {
+			case err != nil:
+				return err
+			case max > 0 && free >= 0 && free < max-held:
+				return fmt.Errorf("the volume has %s free, less than the %s the cache may still grow by; lower --uploads-cache-max-bytes or grow the volume", bytesOf(free), bytesOf(max-held))
+			}
+			return nil
+		}})
+	}
 	for _, m := range c.mounts {
 		checks = append(checks, check{"mount " + m.ID, m.Source, func(ctx context.Context) error {
 			if m.Connection != "" {
@@ -151,4 +166,26 @@ func redactURL(u string) string {
 		return p.Redacted()
 	}
 	return u
+}
+
+// bytesOf is n bytes as a reader would write it, such as 1.5 GiB.
+func bytesOf(n int64) string {
+	const unit = 1024
+	if n < unit {
+		return fmt.Sprintf("%d B", n)
+	}
+	div, exp := int64(unit), 0
+	for m := n / unit; m >= unit; m /= unit {
+		div *= unit
+		exp++
+	}
+	return fmt.Sprintf("%.1f %ciB", float64(n)/float64(div), "KMGTPE"[exp])
+}
+
+// limitOf says the cache's bound, or that it has none.
+func limitOf(max int64) string {
+	if max <= 0 {
+		return "no limit"
+	}
+	return "limit " + bytesOf(max)
 }

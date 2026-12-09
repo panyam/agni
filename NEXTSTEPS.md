@@ -9,20 +9,18 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `4ffc8ea9`.
+Last pruned 2026-12-09, at `881e7c4c`.
 
 ## At a glance
 
 - **#2276, an MCP client signs in through Entra** (5 of 6). `make -C exercises mcp-oauth` passes
   steps 1 to 5 at `feac4828`. Nothing is ready. Step 6, Claude Code signing in by hand against the
   Azure sandbox, waits on #2275's live run.
-- **#2275, a customer's Azure from one `azure:` section** (7 of 10). PR 2306 closed #2293: a rebuilt
-  view folder restores its answers, a drop brings its own project and symbols, an empty drop
-  container mounts (goapplib v0.8.19), and `--check` checks S3 and GCS mounts too. `make -C
-  exercises azure` passed all six steps on kind at `43d47f9a` on its second run. The first run's step 5
-  failed: the restarted pod built 2 reads for one design. Next ready is #2309 (P1), that
-  intermittent restore, then #2305 (P2), evicting `--uploads-cache`, which grows on the chart's claim. #2266 (P1) stays open for `AZURE=live`, a run against a real sandbox
-  subscription.
+- **#2275, a customer's Azure from one `azure:` section** (9 of 10). PR 2311 closed #2309 and #2305:
+  a `--diagnostics` design line names the layers each step built, `RESTARTS=n` repeats the exercise's
+  step 5, and `--uploads-cache-max-bytes` bounds a bucket uploads' copies (goapplib v0.8.22's
+  `Cached.Trim`). #2309's restore failure didn't recur in 14 restarts and stays unexplained.
+  `make -C exercises azure RESTARTS=2` passed every step on kind at `881e7c4c`. Only #2266 (P1) is left: `AZURE=live`, a run against a real sandbox subscription.
 - **#2191, inspect a board quickly with no more server memory** (35 of 44). `make
   exercise-viewer-review` passed all 16 rows headed at `1fde106e`, after PR 2304 closed #2297. The
   pour board peaked at 393.6 MiB against a 550.3 MiB baseline, so the baseline wants lowering or the
@@ -31,7 +29,7 @@ Last pruned 2026-12-09, at `4ffc8ea9`.
   three stacked PRs, following the kind-service design on #2196. PR 2308 merged step 1 at `4ffc8ea9`:
   rules, relations and builtins read through a `model.Board` whose reads return errors, and the results
   stay the same byte for byte. Step 2 is next: `Layer` handles, and lazy kind services reading
-  per-layer, drill and net-index parts (`architecture/reading-parts.md`). Epic #2196 blocks the mission. #2259 is next after #2302, P2. #2298 and #2299 are
+  per-layer, drill and net-index parts (`architecture/reading-parts.md`). Epic #2196 blocks the mission. #2259 (P2) lands as five PRs it tracks: PR 2310 (A, locating answers reads the kept drawing) and PR 2312 (B, pack hashes in a manifest's inputs) merged at `23f9a9f5`. C, measuring GetSummary's first open on a large schematic, is next. A's row in #2191's table waits on a quiet five-viewer run. #2298 and #2299 are
   P3. The memory rows judge only headed runs.
 - **#2124, several replicas and pod sizing** (12 of 14). `make exercise-multi-replica` worked on the
   chart's defaults at `89d3ccd2` on 2026-12-07. Next is #2145 (P3, OpenTelemetry), then #2170 (P3).
@@ -47,7 +45,7 @@ Last pruned 2026-12-09, at `4ffc8ea9`.
 
 - **The exercises live in `exercises/`**, run as `make -C exercises <name>`. #2287 (P2): `make
   serve`'s `STORE` is `file`, since the design-store exercise's `STORE ?= file` comes first.
-- **agni is on goapplib v0.8.19 (tsappkit 0.8.14), oneauth v0.4.0, mcpkit v0.8.28, servicekit
+- **agni is on goapplib v0.8.22 (tsappkit 0.8.14), oneauth v0.4.1, mcpkit v0.8.28, servicekit
   v0.2.10 and ci-actions v0.1.6.** v0.17.2 is the latest release.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.

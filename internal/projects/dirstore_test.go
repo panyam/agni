@@ -591,3 +591,46 @@ func TestRebuildViewsRestoresLostViews(t *testing.T) {
 		t.Errorf("a second RebuildViews = %d, %v; want nothing left to build", n, err)
 	}
 }
+
+// A view no one has read since a cutoff is dropped, one read since is kept, and Design builds a
+// dropped view again from the blobs (agni issue 2305). Reading a design marks its view as read.
+func TestDropViewsReadBeforeDropsOnlyTheUnread(t *testing.T) {
+	ctx := context.Background()
+	ds, l := dirStore(t)
+	mustDesign(t, ds, "old", arts{"netlist": {"a.edn": "(edif a)"}})
+	mustDesign(t, ds, "new", arts{"netlist": {"b.edn": "(edif b)"}})
+	oldD, err := ds.Design(ctx, "old")
+	if err != nil {
+		t.Fatal(err)
+	}
+	newD, err := ds.Design(ctx, "new")
+	if err != nil {
+		t.Fatal(err)
+	}
+	long := time.Now().Add(-2 * time.Hour)
+	for _, d := range []*webapi.Design{oldD, newD} {
+		if err := os.Chtimes(viewDir(l, d), long, long); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Reading a design marks its view read now.
+	if _, err := ds.Design(ctx, "new"); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := ds.DropViewsReadBefore(time.Now().Add(-time.Hour)); err != nil || n != 1 {
+		t.Fatalf("DropViewsReadBefore = %d, %v; want the one view unread for two hours", n, err)
+	}
+	if _, err := os.Stat(viewDir(l, oldD)); !os.IsNotExist(err) {
+		t.Errorf("the unread view is still there: %v", err)
+	}
+	if _, err := os.Stat(viewDir(l, newD)); err != nil {
+		t.Errorf("the view of the design read just now was dropped: %v", err)
+	}
+	again, err := ds.Design(ctx, "old")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, err := os.ReadFile(filepath.Join(viewDir(l, again), "netlist", "a.edn")); err != nil || string(b) != "(edif a)" {
+		t.Errorf("reading the design again gives a view holding %q, %v; want the netlist", b, err)
+	}
+}
