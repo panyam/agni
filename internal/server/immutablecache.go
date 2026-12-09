@@ -11,7 +11,7 @@ import "github.com/panyam/goapplib/immutable"
 func newImmutableCache(max int64) *immutable.Cache {
 	return immutable.New(immutable.Options{
 		MaxBytes:    max,
-		Encoders:    []immutable.Encoder{immutable.Brotli(brotliQuality)},
+		Encoders:    []immutable.Encoder{immutable.Brotli(brotliQuality, 0)},
 		DropHeaders: []string{TimingHeader},
 	})
 }
