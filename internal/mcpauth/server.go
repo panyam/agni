@@ -26,7 +26,7 @@ const (
 	MetadataPath  = "/.well-known/oauth-authorization-server"
 	RegisterPath  = "/apps/dcr"
 	AuthorizePath = "/authorize"
-	TokenPath     = "/oauth/token"
+	TokenPath     = "/oauth/token" // #nosec G101 -- the token endpoint's path, not a credential
 	RevokePath    = "/oauth/revoke"
 )
 
