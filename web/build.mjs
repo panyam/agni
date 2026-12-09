@@ -8,7 +8,7 @@
 // separate pages with separate entries so each page downloads only what it uses: the browse page
 // carries neither dockview nor the WebGL renderer. The datasheets workbench, and pdf.js with it, is
 // built from datasheet/web, its own package (agni issue 744).
-import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import * as esbuild from "esbuild";
 import { solidPlugin } from "esbuild-plugin-solid";
@@ -79,6 +79,10 @@ const builds = [...appBundles.map(solidBuild), benchBuild, loadBuild].map((b) =>
 // checkout (CI, the Docker build) needs it made before the copy.
 mkdirSync("static", { recursive: true });
 copyFileSync(require.resolve("@panyam/tsappkit/wasmhost/worker.js"), "static/agni-worker.js");
+// A panel popped out into its own window (agni issue 2175) opens at this empty same-origin page
+// first, and dockview copies the page's styles in and moves the panel there. It is a file beside the
+// bundles, so `agni serve` under any --base and a static `agni site` both serve it.
+writeFileSync("static/popout.html", '<!doctype html><html><head><meta charset="utf-8"><title></title></head><body></body></html>\n');
 
 if (watch) {
   for (const b of builds) {

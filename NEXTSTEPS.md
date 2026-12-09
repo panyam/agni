@@ -9,18 +9,22 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-08, at `ab349aac`.
+Last pruned 2026-12-09, at `ddb72e2b`.
 
 ## At a glance
 
 **Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**.
-15 of its 23 queued tickets are closed. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
+17 of its 25 queued tickets are closed. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
 colour picker, kept per reader in localStorage (`agni.boardLayers.colours`). A theme button cycles
 light, dark and the system's through tsappkit's `ThemeManager`, every page colour is a variable in
 `BasePage.html`, and the browser draws DefaultStyle sheets as DarkStyle by
 `core/render/testdata/darkpalette.json`. The dark panel values are a first pass, and the Files page's
-blue buttons read dim. Shared per-design colours would be a sidecar the store keeps, noted on #2180. #2175
-(pop out) waits on panyam/goapplib#294, which puts Pop out for any panel in tsappkit-dock.
+blue buttons read dim. Shared per-design colours would be a sidecar the store keeps, noted on #2180. PR 2244
+closed #2175 on goapplib v0.8.9: any panel but the canvas pops out into its own window, and
+`make exercise-viewer-review`'s `pop out` step passes. A style the viewer rewrites comes from
+`liveStyle()` (`web/src/popouts.ts`). #2243 (waiting) brings the board keys into a window once
+panyam/goapplib#301 ships. "Measure keeps up" now reads p95 9.2 ms against 16.7 ms, so whether #2181
+can close is worth asking.
 PR 2224 closed #2173: Properties gives a part's footprint size over its pads and courtyard, its
 imperial code, height and side. PR 2225 closed #2178 and #2184: L opens the board's layers beside the
 pointer, Enter shows one alone and the arrows walk them, and a flip carries each row's state to its
@@ -48,7 +52,16 @@ it. `trial --profile` lists what the cache holds by kind, the board three ways, 
 sheet. PR 2214 closed #2207. Every request that only reads a board takes the
 kept one through `readOnlyBoard`, so Measure's features read copies nothing, and the pour board's
 peak fell again to 577 MB. goapplib v0.8.5's `immutable.Cache.Held` gives the profile a
-`compressed answers` line. #2196 (epic) proposes serving a board from parts written at ingest.
+`compressed answers` line. Epic #2196 serves a board from parts written at ingest, and blocks #2191.
+PR 2239 closed #2236: `GetBoardParts` lists a board's parts by hash and `/parts/{hash}` fetches one.
+PR 2245 did #2237's measuring half: `agni serve --board-parts` answers the board rpcs from parts,
+`make measure-board-parts RUNS=3` A/Bs one build, and `--diagnostics` carries `cpu_ns` and
+`parts_held_bytes`. With parts a second copy, the pour board's peak is 588 MB off and 733 MB on, at
+equal CPU. #2191's body keeps a server memory journey table, one row per merge that moves it.
+#2237's store half is on `board/parts-store-2237`: PartRef is shaped as goapplib v0.8.12's BlobRef,
+and every module is on v0.8.12. Next there is `blobs.Handler` with a token, a folder store, persisting
+the catalog, dropping the packed board, and the viewer on `fetchBlob`. Then #2246 (pack one layer at
+a time) and #2240 (sheets). goapplib #299 (signed bucket redirects) is not needed for #2237.
 
 **Missions #1499 (board open) and #1708 (trust every verdict) closed on 2026-12-08.** #1499's
 slow-link exercise last passed at `632b4dfb`. #1708's `make exercise-checks` passed at `6ef8482c`, and

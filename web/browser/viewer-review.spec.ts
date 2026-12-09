@@ -36,7 +36,7 @@ import { screenOf } from "./boardscreen.js";
 import { freePort, start, type Server } from "./childserver.js";
 import { exitCode, table, waitedOn, type Row, type Status } from "./exercise-report.js";
 import { showPanel } from "./panels.js";
-import { BOARD_ON_CANVAS, LAYER_POP, PANE, TITLE, openLayers, picked, pressOver } from "./picks.js";
+import { BOARD_ON_CANVAS, LAYER_POP, PANE, TITLE, firstClear, openLayers, picked, pressOver } from "./picks.js";
 
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 const judge = process.env.JUDGE === "1";
@@ -509,19 +509,23 @@ describe("the viewer improvements exercise", () => {
         return `the page answered within ${ms} ms throughout the switch to SVG, which took ${Date.now() - t0} ms`;
       });
 
-      // #2175: the board view pops out into its own window, and selection follows into it.
-      await step("pop out", "jetson-cut", { waitsOn: ["#2175"] }, async () => {
+      // #2175: the board view pops out into its own window from the Panels menu, and a part clicked in
+      // the window is selected in the page. Dock brings it back. At the window's fit an 0402 such as
+      // R119 is too small to click alone, so the step clicks the first part with a clear point.
+      await step("pop out", "jetson-cut", { needs: ["board beside schematic"] }, async () => {
         await boardBeside(page, probe.server.base);
-        const popup = page.waitForEvent("popup", { timeout: PROBE_MS * 2 });
-        // A view with no Pop out control never opens one, and the wait then rejects after the step.
-        popup.catch(() => {});
-        await page.locator(`${PANE} [data-action=pop-out]`).first().click({ timeout: PROBE_MS });
-        const win = await popup;
-        await win.waitForSelector(PANE, { timeout: 60_000 });
-        await select(page, "R119");
-        await win.waitForFunction(() => document.querySelector("[data-highlight]")?.getAttribute("data-highlight")?.includes("R119") ?? false, null, { timeout: 30_000 });
-        await win.close();
-        return "the board view opened in its own window and lit R119 when the schematic selected it";
+        const boardRow = async () => {
+          await page.locator(".dock-panels-btn").click({ timeout: PROBE_MS });
+          return page.locator(".dock-panels-row", { hasText: /Board/ }).last();
+        };
+        const [win] = await Promise.all([page.waitForEvent("popup", { timeout: PROBE_MS * 2 }), (await boardRow()).locator(".dock-panels-popout").click({ timeout: PROBE_MS })]);
+        await win.waitForSelector(`${PANE} .picks-front`, { timeout: 60_000 });
+        const part = await firstClear(win, `${PANE} .picks-front`);
+        await win.mouse.click(part.x, part.y);
+        await picked(page, part.ref);
+        await Promise.all([win.waitForEvent("close", { timeout: PROBE_MS * 2 }), (await boardRow()).locator(".dock-panels-popout").click({ timeout: PROBE_MS })]);
+        await page.waitForSelector(PANE, { timeout: PROBE_MS });
+        return `the board view opened in its own window, ${part.ref} clicked there was selected in the page, and Dock brought the view back`;
       });
     } finally {
       await context.close().catch(() => {});

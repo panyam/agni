@@ -42,7 +42,7 @@ export class LayerPopover {
 
   constructor(
     private readonly host: LayerHost,
-    private readonly doc: Document = document,
+    private doc: Document = document,
   ) {
     this.element = doc.createElement("div");
     this.element.className = "board-layer-popover";
@@ -77,8 +77,10 @@ export class LayerPopover {
   }
 
   // show opens the popup with its top left corner at the point, kept inside the window, and puts the
-  // cursor in its filter.
-  show(at: { x: number; y: number }): void {
+  // cursor in its filter. doc is the document of the board it is for, which a popout window's view
+  // makes another window's (agni issue 2175), and the popup moves there.
+  show(at: { x: number; y: number }, doc: Document = this.doc): void {
+    if (doc !== this.doc) this.moveTo(doc);
     this.nav = { ...this.nav, filter: "", cursor: this.nav.single ?? this.nav.cursor };
     this.element.hidden = false;
     this.refresh();
@@ -90,6 +92,16 @@ export class LayerPopover {
     this.element.style.top = `${Math.max(4, Math.min(at.y, h - Math.min(box.height, h * 0.7) - 4))}px`;
     this.element.style.maxHeight = `${Math.round(h * 0.7)}px`;
     this.focusFilter();
+  }
+
+  private moveTo(doc: Document): void {
+    this.close();
+    this.doc.removeEventListener("keydown", this.onDocKey, true);
+    this.doc.removeEventListener("pointerdown", this.onDocPointer, true);
+    this.doc = doc;
+    doc.addEventListener("keydown", this.onDocKey, true);
+    doc.addEventListener("pointerdown", this.onDocPointer, true);
+    doc.body.append(this.element);
   }
 
   // close hides the popup and takes the focus out of its filter, so the next key reaches the page's

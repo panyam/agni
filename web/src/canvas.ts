@@ -1009,12 +1009,18 @@ export class CanvasComponent extends BaseComponent {
     let downX = 0;
     let downY = 0;
     let moved = false;
+    let pressWin: Window | null = null;
     // selecting is a press with Shift held, which draws a box rather than panning.
     let selecting = false;
     let panning = false;
     const band = new AreaBand(canvas.parentElement ?? canvas);
     canvas.addEventListener("mousedown", (e) => {
       dragging = true;
+      // A press listens for its moves and its release on the window the drawing is in, which a popout
+      // makes another window (agni issue 2175).
+      pressWin = canvas.ownerDocument.defaultView;
+      pressWin?.addEventListener("mousemove", onMove);
+      pressWin?.addEventListener("mouseup", onUp);
       // The stack view orbits on a drag and pans on a Shift-drag, so it draws no box.
       selecting = !this.stack && e.shiftKey && (this.onArea !== null || this.onToggle !== null);
       panning = e.shiftKey;
@@ -1025,7 +1031,10 @@ export class CanvasComponent extends BaseComponent {
       downY = e.clientY;
       moved = false;
     });
-    window.addEventListener("mouseup", (e) => {
+    const onUp = (e: MouseEvent): void => {
+      pressWin?.removeEventListener("mousemove", onMove);
+      pressWin?.removeEventListener("mouseup", onUp);
+      pressWin = null;
       const wasDragging = dragging;
       dragging = false;
       if (wasDragging && selecting) {
@@ -1046,8 +1055,8 @@ export class CanvasComponent extends BaseComponent {
       const sel = this.stack ? this.pickStackAt(e.clientX, e.clientY) : this.pickAt(e.clientX, e.clientY);
       if (sel) this.onPick(sel);
       else this.onPickEmpty?.();
-    });
-    window.addEventListener("mousemove", (e) => {
+    };
+    const onMove = (e: MouseEvent): void => {
       if (!dragging || !this.camera) return;
       if (Math.abs(e.clientX - downX) > CLICK_SLOP_PX || Math.abs(e.clientY - downY) > CLICK_SLOP_PX) moved = true;
       if (selecting) {
@@ -1067,7 +1076,7 @@ export class CanvasComponent extends BaseComponent {
       this.onViewChange?.();
       lastX = e.clientX;
       lastY = e.clientY;
-    });
+    };
     canvas.addEventListener(
       "wheel",
       (e) => {

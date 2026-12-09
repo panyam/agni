@@ -471,10 +471,16 @@ export class SvgView {
     let downX = 0;
     let downY = 0;
     let moved = false;
+    let pressWin: Window | null = null;
     // selecting is a press with Shift held, which draws an area rather than panning (agni issue 904).
     let selecting = false;
     this.host.addEventListener("mousedown", (e) => {
       dragging = true;
+      // A press listens for its moves and its release on the window the drawing is in, which a popout
+      // makes another window (agni issue 2175).
+      pressWin = this.host.ownerDocument.defaultView;
+      pressWin?.addEventListener("mousemove", onMove);
+      pressWin?.addEventListener("mouseup", onUp);
       selecting = e.shiftKey && (this.onArea !== null || this.onToggle !== null);
       // A Shift-drag would otherwise select the page's text under the cursor.
       if (selecting) e.preventDefault();
@@ -484,7 +490,10 @@ export class SvgView {
       downY = e.clientY;
       moved = false;
     });
-    window.addEventListener("mouseup", (e) => {
+    const onUp = (e: MouseEvent): void => {
+      pressWin?.removeEventListener("mousemove", onMove);
+      pressWin?.removeEventListener("mouseup", onUp);
+      pressWin = null;
       const wasDragging = dragging;
       dragging = false;
       if (wasDragging && selecting) {
@@ -503,8 +512,8 @@ export class SvgView {
       const sel = pickAt(this.host.ownerDocument, e.clientX, e.clientY);
       if (sel) this.onPick(sel);
       else this.onPickEmpty?.();
-    });
-    window.addEventListener("mousemove", (e) => {
+    };
+    const onMove = (e: MouseEvent): void => {
       if (!dragging) return;
       if (Math.abs(e.clientX - downX) > CLICK_SLOP_PX || Math.abs(e.clientY - downY) > CLICK_SLOP_PX) moved = true;
       if (selecting) {
@@ -514,7 +523,7 @@ export class SvgView {
       this.commitUserView(panBy(this.getView(), e.clientX - lastX, e.clientY - lastY));
       lastX = e.clientX;
       lastY = e.clientY;
-    });
+    };
     this.host.addEventListener(
       "wheel",
       (e) => {

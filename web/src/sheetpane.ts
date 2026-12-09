@@ -16,6 +16,7 @@ import { chooseSheet, LINKS, type Link } from "./sheetfollow.js";
 import { UPRIGHT, flip, flipped, fromBelow, rotateBy, type Orientation } from "./orient.js";
 import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { carrySide, openHidden, sideRows, type EveryLayerSetting } from "./boardlayers.js";
+import { LIVE } from "./popouts.js";
 import type { LayerColours } from "./layercolours.js";
 import { everyChunk, shownChunks } from "./boardchunks.js";
 import { LayerPopover } from "./layerpopover.js";
@@ -381,7 +382,9 @@ export class SheetPane {
       },
       doc,
     );
+    // The view rewrites its layer rules as the reader works, so a popout window follows them.
     this.layerStyle = doc.createElement("style");
+    this.layerStyle.setAttribute(LIVE, "");
     // The renderer this view draws in, chosen per view (agni issue 1368). It is one WebGL checkbox, off
     // for SVG, as the canvas's is (agni issue 1469).
     const renderer = el("label", "render-toggle sheetview-renderer");
@@ -1174,10 +1177,21 @@ export class SheetPane {
     return this.layerRows.length > 0;
   }
 
-  // openLayers opens the layer popup at a point on the page (agni issue 2178).
+  // openLayers opens the layer popup at a point on the page (agni issue 2178), in the window this view
+  // is in.
   openLayers(at: { x: number; y: number }): void {
     if (this.layerRows.length === 0) return;
-    this.layerPop.show(at);
+    this.layerPop.show(at, this.element.ownerDocument);
+  }
+
+  // documentChanged draws a WebGL view again on a fresh canvas after it moved into or out of a popout
+  // window (agni issue 2175). A WebGL context stops drawing once the window it was made in closes, so
+  // the view drops it, as leaving WebGL does, and builds a new one in the document it is in now.
+  async documentChanged(): Promise<void> {
+    if (this.surface.mode !== "webgl") return;
+    this.surface.setMode("svg");
+    this.surface.setMode("webgl");
+    if (this.sheet) await this.open(this.sheet);
   }
 
   // layersOpen says the layer popup is open.
