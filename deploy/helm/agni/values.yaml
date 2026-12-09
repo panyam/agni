@@ -114,6 +114,8 @@ bootstrap: {}
 #       - {source: github://hw/baseboard, allow: ["local:*", "oidc:*"]}
 # access lets people who sign in read a private repo with no GitHub token of their own (agni issue
 # 1889). "Opening a private repo to everyone who signs in" in the server guide has the patterns.
+# A bucket answers_store keeps a copy of each part on the data volume, at /var/lib/agni/parts-cache,
+# so a restarted pod sends the parts from disk (agni issue 2277). parts_cache here names another folder.
 # The chart sets the address, store, uploads, sign-in and secrets itself, and its own value wins over
 # the same key here. A secret stays a file: or env: reference, never the secret itself.
 serve: {}
