@@ -160,6 +160,14 @@ its keys, rows and stats. The sheets' drops the drawing, `GetSheet` in PACKED re
 and `GetSummary` reads the catalog. SVG, highlights and analysis still read the drawing, and the
 persistent tier restores it for them rather than reading the file again.
 
+The board's catalog drops the parsed board too, once the persistent tier holds it (agni issue 2297).
+Only checks, queries and picks read the board after its parts are written, and they restore it. With
+`--parts` and no `--answers-store`, the cache keeps its answers in a temp folder this process
+removes when it stops, so the board can be dropped there too. An open's `Ingest` with `read_board`
+builds no model under `--parts`. It reports `board_read` for a design with a board, and the first
+check builds the model. So a server that has drawn the pour board for a viewer holds about 20 MiB
+for it, against 129 MiB when the open built the model and the board stayed.
+
 ## The compression stage
 
 The server writes every part's brotli copy, and every cached answer's, through one goapplib

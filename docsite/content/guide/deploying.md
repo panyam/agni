@@ -81,7 +81,7 @@ forward 443 to it or set `AGNI_PORT=443`.
 - The server keeps the answers it prepares for each design in the `data` volume too, under
   `/var/lib/agni/answers`, so the first open after a restart restores them. `AGNI_ANSWERS_STORE`
   sets where. An `s3://`, `gs://` or `azblob://` prefix shares them across servers, and an empty
-  value keeps them in memory alone. "Keeping prepared answers in a store" in the server guide says
+  value keeps them in a temp folder a stop removes. "Keeping prepared answers in a store" in the server guide says
   what the store holds.
 - `docker compose --profile datasheets up -d` adds the datasheet workbench on `AGNI_DATASHEETS_PORT`,
   with the same certificate and tokens.

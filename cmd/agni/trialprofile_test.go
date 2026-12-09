@@ -136,6 +136,15 @@ func TestTrialProfileSizesWhatTheServerHoldsAndNamesNothing(t *testing.T) {
 			t.Errorf("held %q = %+v, want the entry sized", kind, h)
 		}
 	}
+	// The board is drawn before the check, so what the cache held then is measured apart (agni issue
+	// 2297). Without parts, drawing the board reads it.
+	drawn := map[feedback.CacheKind]feedback.HeldKind{}
+	for _, h := range p.HeldDrawn {
+		drawn[h.Kind] = h
+	}
+	if h := drawn["board"]; h.Entries == 0 || h.Bytes <= 0 {
+		t.Errorf("held after the draw = %+v, want the board the packer read", p.HeldDrawn)
+	}
 	// The viewer fetches the board's layers by GET, which the server keeps compressed (agni issue
 	// 2207).
 	if h := held[feedback.CompressedAnswers]; h.Entries == 0 || h.Bytes <= 0 {
@@ -238,5 +247,36 @@ func TestTrialProfileCountsAnIPC2581FileAsTheBoard(t *testing.T) {
 	}
 	if in := p.Inputs; in.BoardFiles != 1 || in.BoardBytes == 0 || in.DesignFiles != 1 {
 		t.Errorf("inputs = %+v, want the one file counted as the design and as the board", in)
+	}
+}
+
+// With --parts and no --answers-store, a server that has drawn the board holds neither the parsed
+// board nor a model, since an open builds no model and the cache keeps the board in its temp folder
+// (agni issue 2297). The check after it reads the board back, which is the positive control.
+func TestTrialProfileOfAServerWithPartsHoldsNoBoardOnceDrawn(t *testing.T) {
+	freshWorkspace(t)
+	cliMountSpecs = []string{"xp=" + filepath.Join("..", "..", "examples", "cross-probe-project")}
+	p, err := profileDesign(context.Background(), "mount://xp/boards/jetson-cut", profileOptions{boardParts: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	kinds := func(hs []feedback.HeldKind) map[feedback.CacheKind]int {
+		out := map[feedback.CacheKind]int{}
+		for _, h := range hs {
+			out[h.Kind] = h.Entries
+		}
+		return out
+	}
+	drawn, checked := kinds(p.HeldDrawn), kinds(p.Held)
+	if drawn["boardparts"] == 0 {
+		t.Fatalf("held after the draw = %+v, want the board's part catalog", p.HeldDrawn)
+	}
+	for _, kind := range []feedback.CacheKind{"board", "model"} {
+		if drawn[kind] != 0 {
+			t.Errorf("after the draw the cache holds %d %s entries; want none", drawn[kind], kind)
+		}
+		if checked[kind] == 0 {
+			t.Errorf("after the check the cache holds no %s; the check above would pass for nothing", kind)
+		}
 	}
 }

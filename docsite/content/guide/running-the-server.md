@@ -1501,8 +1501,9 @@ agni serve --store file:///srv/agni/meta --uploads file:///srv/agni/files \
 The store keeps a design's parse and derived design, its drawings, its board, the board's packed
 rows, layers and keys, its catalogs of parts, and each stored design's parts manifest. The parts themselves sit under `parts/` in the
 folder or prefix, each with a brotli copy, and the server sends them from there (see
-[A design as parts](../../architecture/parts/)). With no `--answers-store`, the parts go in a
-temp folder the server removes when it stops. Each entry records the content of every file its read touched. A
+[A design as parts](../../architecture/parts/)). With no `--answers-store`, the parts and the answers go in
+temp folders the server removes when it stops. The cache then drops a parsed board once its parts
+are written, and restores it for the next check rather than parsing it (agni issue 2297). Each entry records the content of every file its read touched. A
 server restores an entry only when those files read the same now, so an edited design is read
 again. An entry names its files by their paths on the server. A replica restores it when it mounts
 the same folders at the same paths, and builds its own otherwise. Each entry is also keyed by the

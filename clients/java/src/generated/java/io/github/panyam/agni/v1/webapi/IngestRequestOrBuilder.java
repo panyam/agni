@@ -69,7 +69,9 @@ public interface IngestRequestOrBuilder extends
    * <pre>
    * read_board reads the board now, so a later question finds it parsed (agni issue 1061). The
    * browser's prepare lane sends this from a worker that ends when it answers. The board is left in
-   * the store, and the worker that runs the checks restores it from there.
+   * the store, and the worker that runs the checks restores it from there. A server that serves the
+   * board from its parts reads nothing more for it, since the viewer reads the parts and the first
+   * check reads the board (agni issue 2297).
    * </pre>
    *
    * <code>bool read_board = 3 [json_name = "readBoard"];</code>

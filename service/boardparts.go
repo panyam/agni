@@ -157,6 +157,10 @@ func (boardParts) sources(snap Snap, _ string) (string, []string) {
 	return snap.BoardRead().String(), packedLayers
 }
 
+// restorable names the parsed board. Once its parts are written, only checks, queries and picks
+// read it, and they restore it from the persistent tier.
+func (boardParts) restorable(snap Snap) (string, mounts.URI) { return "board", snap.BoardRead() }
+
 // boardPartCatalog is the board's catalog of parts, built and kept by partCatalog.
 func (s *DesignViewService) boardPartCatalog(ctx context.Context, snap Snap) (*webapi.BoardPartCatalog, error) {
 	cat, err := s.partCatalog(ctx, snap, boardParts{}, "")
