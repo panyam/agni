@@ -208,7 +208,11 @@ two levels (agni issue 1061). `formats.Loader.ParseDesign` produces the parse. I
 configuration and is keyed on the URI and the symbol search path alone. `formats.DeriveDesign`
 produces the derived design, adding the classes, roles, values and datasheet classes, and it is
 keyed on the parse and the overlay's identity. So a second project's conventions, or a request's own
-intent, derive from the kept parse and do not read the files again. Both levels are stored in the
+intent, derive from the kept parse and do not read the files again. The identity hashes what the
+overlay was composed from, and leaves out the output-only fields that say when, for whom or on which
+replica a design, project or pack was stored, such as a design's `update_time` and `routing_key`
+(`designInput` in `service/overlay.go`, agni issue 2293). A view folder rebuilt from the same files
+then keeps its answers' keys. Both levels are stored in the
 browser. A worker under the same overlay restores the derived design. A worker under another overlay
 restores the parse and only runs the derive, which takes about 22 ms natively on Jetson against 200
 ms for the parse. Each level has its timing stages (`build.parse`, `restore.parse`, `derive.design`,

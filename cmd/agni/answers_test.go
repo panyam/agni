@@ -304,3 +304,76 @@ func TestAWrittenDesignIsPreparedBeforeItsFirstOpen(t *testing.T) {
 		t.Errorf("the replica parsed the design %d times; want none, since it restored the derived design", built["parse"])
 	}
 }
+
+// storeGateway writes the tutorial's gateway as the stored design designs/gateway, with its netlist
+// and board, and waits for srv to prepare it.
+func storeGateway(t *testing.T, srv *answersServer) {
+	t.Helper()
+	ctx := context.Background()
+	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, srv.url)
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.url)
+	var files []*webapi.SnapshotFile
+	var contents [][]byte
+	for _, name := range []string{"gateway.edn", "gateway.kicad_pcb"} {
+		b, err := os.ReadFile(filepath.Join("../../examples/tutorial-project/boards/gateway", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		sum := sha256.Sum256(b)
+		files = append(files, &webapi.SnapshotFile{Path: name, Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))})
+		contents = append(contents, b)
+	}
+	if _, err := snaps.UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: contents})); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
+		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/netlist", Files: files[:1]}, AllowMissing: true},
+		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: files[1:]}, AllowMissing: true},
+	}})); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(60 * time.Second)
+	for srv.prep.Settled() < 1 {
+		if time.Now().After(deadline) {
+			t.Fatal("the written design was not prepared within 60s")
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+}
+
+// A server that lost its view folders, as a new pod over a bucket --uploads does, rebuilds them from
+// the blobs and restores what the first server stored rather than building it again (agni issue
+// 2293). The rebuilt view gives the design a new update_time, which must not move its answers' keys.
+func TestARebuiltViewRestoresTheAnswersTheFirstServerStored(t *testing.T) {
+	root := t.TempDir()
+	o := viewerOpts{
+		store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26,
+		answers: openAnswers(t, filepath.Join(root, "answers")), answersVersion: "test-1",
+	}
+	first := serveAnswers(t, o)
+	storeGateway(t, first)
+	design := &webapi.Snapshot{Design: "designs/gateway"}
+	key := first.openBoard(t, design)
+	first.stop()
+
+	views := filepath.Join(root, "uploads", "designs")
+	if _, err := os.Stat(views); err != nil {
+		t.Fatalf("the uploads folder keeps no views at %s: %v", views, err)
+	}
+	if err := os.RemoveAll(views); err != nil {
+		t.Fatal(err)
+	}
+	second := serveAnswers(t, o)
+	if got := second.openBoard(t, design); got != key {
+		t.Errorf("the second server's geometry key = %s, want the first's %s", got, key)
+	}
+	built, restored := second.tallies()
+	for _, l := range boardLayers {
+		if built[l] != 0 || restored[l] != 1 {
+			t.Errorf("after rebuilding the view, %s was built %d and restored %d times; want it restored once and never built", l, built[l], restored[l])
+		}
+	}
+}

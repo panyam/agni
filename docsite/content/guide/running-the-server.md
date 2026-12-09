@@ -535,8 +535,11 @@ server prepares into parts before anyone opens it (agni issue 2268). In a serve.
 each Event Grid delivery for it. A folder's files may land one at a time, and a later look adds what
 landed late, such as a board after its schematic. Each design it makes follows its files, as a
 linked design does, so a board replaced in the container syncs into its design and is prepared
-again. A design id
-that the mount did not make is left alone, and a folder that leaves the container keeps its design.
+again. A design whose `design.yaml` extends a project, or names a symbols or params folder, in the
+same container is read with them, from the container as it is now (agni issue 2293). The container
+can be empty when the server mounts it, as a new drop container is, and the server is ready at once.
+A design id that the mount did not make is left alone, and a folder that leaves the container keeps
+its design.
 
 A linked design follows its prefix on `--poll`. For changes within seconds, start the server with
 `--azure-event-secret env:AGNI_AZURE_EVENT_SECRET` and subscribe the storage account's
@@ -1506,8 +1509,9 @@ temp folders the server removes when it stops. The cache then drops a parsed boa
 are written, and restores it for the next check rather than parsing it (agni issue 2297). Each entry records the content of every file its read touched. A
 server restores an entry only when those files read the same now, so an edited design is read
 again. An entry names its files by their paths on the server. A replica restores it when it mounts
-the same folders at the same paths, and builds its own otherwise. Each entry is also keyed by the
-build that wrote it, so a new release builds its own answers and never reads an older release's. A
+the same folders at the same paths, and builds its own otherwise. A new pod over a bucket `--uploads`
+rebuilds each design's folder from the blobs at the same path, and restores its answers (agni issue
+2293). Each entry is also keyed by the build that wrote it, so a new release builds its own answers and never reads an older release's. A
 plain `go build` from a dirty tree names no build and keeps nothing in the store, and `make agni`
 stamps one.
 

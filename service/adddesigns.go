@@ -28,8 +28,28 @@ type DesignProposer interface {
 
 // ProjectPacker keeps the project a mounted design.yaml extends as a pack and returns its name,
 // "packs/{pack}", as `agni designs push` does from a folder (agni issue 1756). project is the
-// project.yaml's URI. A pack the server holds with the same hash is left as it is.
-type ProjectPacker func(ctx context.Context, project mounts.URI) (string, error)
+// project.yaml's URI. A pack the server holds with the same hash is left as it is. files reads the
+// project's folder from the source as it is now, as IngestMount reads a drop (agni issue 2293). Nil
+// files reads the mount's own view.
+type ProjectPacker func(ctx context.Context, project mounts.URI, files ProjectFiles) (string, error)
+
+// ProjectFiles reads a design's folders from somewhere other than its mount's own view, such as a
+// bucket's source as it is now, where a view is pinned when the mount is made (agni issue 2293).
+// Holds reports whether it reads u's mount. Walk lists every file under dir, at any depth.
+type ProjectFiles interface {
+	FileReader
+	Holds(u mounts.URI) bool
+	Walk(ctx context.Context, dir mounts.URI) ([]mounts.URI, error)
+}
+
+// projectFilesFor is files as ProjectFiles when it reads u's mount, and nil otherwise, so a folder
+// in another mount is read through that mount's view.
+func projectFilesFor(files FileReader, u mounts.URI) ProjectFiles {
+	if pf, ok := files.(ProjectFiles); ok && pf.Holds(u) {
+		return pf
+	}
+	return nil
+}
 
 // WithProjectPacks lets AddDesigns keep each design's project as a pack and read the design under
 // it, and returns s. Without it, an added design names no packs.
@@ -57,6 +77,8 @@ type addedDesign struct {
 	contents map[string][]byte
 	// project is the project.yaml the design's descriptor extends, zero for none.
 	project mounts.URI
+	// projectFiles reads project's folder, nil for the mount's own view.
+	projectFiles ProjectFiles
 	// uncopied are the symbol folders no_symbol_copy left out.
 	uncopied []string
 }
@@ -184,7 +206,7 @@ func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRe
 		if p.update || p.add.project.IsZero() || s.packer == nil {
 			continue
 		}
-		pack, err := s.packer(ctx, p.add.project)
+		pack, err := s.packer(ctx, p.add.project, p.add.projectFiles)
 		if err != nil {
 			err = fmt.Errorf("%s: keeping its project %s as a pack: %w", StandaloneDesignName(p.add.id), p.add.project, err)
 			if !req.GetAllowPartial() {
@@ -240,7 +262,7 @@ func (s *DesignService) refreshPack(ctx context.Context, a *addedDesign) error {
 		return nil
 	}
 	name := StandaloneDesignName(a.id)
-	pack, err := s.packer(ctx, a.project)
+	pack, err := s.packer(ctx, a.project, a.projectFiles)
 	if err != nil {
 		return fmt.Errorf("%s: keeping its project %s as a pack: %w", name, a.project, err)
 	}
@@ -604,6 +626,7 @@ func (s *DesignService) planSymbols(ctx context.Context, files FileReader, mount
 		if add.project, err = descriptor.Resolve(d.Extends); err != nil {
 			return fmt.Errorf("%w: %s extends %q: %v", ErrInvalidArgument, descriptor, d.Extends, err)
 		}
+		add.projectFiles = projectFilesFor(files, add.project)
 	}
 	taken := map[string]bool{}
 	for _, w := range add.writes {
@@ -629,7 +652,12 @@ func (s *DesignService) planSymbols(ctx context.Context, files FileReader, mount
 			add.uncopied = append(add.uncopied, dir.String())
 			continue
 		}
-		listed, err := s.walk(ctx, dir)
+		var listed []mounts.URI
+		if pf := projectFilesFor(files, dir); pf != nil {
+			listed, err = pf.Walk(ctx, dir)
+		} else {
+			listed, err = s.walk(ctx, dir)
+		}
 		if err != nil {
 			return fmt.Errorf("%s names the %s folder %s: %w", descriptor, tr.kind, dir, err)
 		}

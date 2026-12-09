@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/panyam/goapplib/storage/mounts"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/check/naming"
@@ -397,10 +398,10 @@ func overlayFor(ctx context.Context, resolver ConfigResolver, store ProjectStore
 	id := &overlayID{}
 	id.add("base-convention", []byte(baseConvention))
 	id.addProto("request", req)
-	id.addProto("project", p)
-	id.addProto("design", d)
+	id.addProto("project", projectInput(p))
+	id.addProto("design", designInput(d))
 	for _, pk := range packs {
-		id.addProto("pack", pk)
+		id.addProto("pack", packInput(pk))
 	}
 	if p == nil && d == nil {
 		base, err := layerPacks(ctx, resolver, packs, Overlay{}, baseConvention, id)
@@ -724,4 +725,39 @@ func kicadBoardCompanion(d *webapi.Design) (mounts.URI, error) {
 		return u, nil
 	}
 	return mounts.URI{}, nil
+}
+
+// designInput is d without the output-only fields that say when, for whom or on which replica the
+// design was stored, so the identity moves only with what a read of it reads (agni issue 2293). A
+// view folder rebuilt from the same blobs gives a new update_time, and replicas with different
+// diagnostics keys give different routing keys, and either would miss every stored answer. Nil
+// stays nil.
+func designInput(d *webapi.Design) *webapi.Design {
+	if d == nil {
+		return nil
+	}
+	d = proto.CloneOf(d)
+	d.UpdateTime, d.SeriesLatest, d.ReadOnly, d.AccessSources, d.RoutingKey = nil, false, false, nil, ""
+	return d
+}
+
+// projectInput is p without its designs, which lists who extends it rather than what it configures.
+func projectInput(p *webapi.Project) *webapi.Project {
+	if p == nil {
+		return nil
+	}
+	p = proto.CloneOf(p)
+	p.Designs = nil
+	return p
+}
+
+// packInput is pk without when it changed and where it was read from. Its hash, files and uri stay,
+// since they say what a read of it reads.
+func packInput(pk *webapi.Pack) *webapi.Pack {
+	if pk == nil {
+		return nil
+	}
+	pk = proto.CloneOf(pk)
+	pk.UpdateTime, pk.Source = nil, nil
+	return pk
 }

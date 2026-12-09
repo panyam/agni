@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -257,14 +258,23 @@ func sweepUploads(ms *mountset.Table, dirStore *projects.DirStore, packs *projec
 // localPack, puts the files' contents in the uploads, and imports the pack. A pack the server holds
 // with the same hash is left as it is.
 func projectPacker(ms *mountset.Table, packs *service.PackService, blobs service.UploadStore) service.ProjectPacker {
-	return func(ctx context.Context, project mounts.URI) (string, error) {
-		host, err := ms.Resolve(project)
+	return func(ctx context.Context, project mounts.URI, live service.ProjectFiles) (string, error) {
+		var pack *webapi.Pack
+		var files fileSet
+		var err error
+		if live != nil {
+			pack, files, err = sourcePack(ctx, project, live)
+		} else {
+			host, rerr := ms.Resolve(project)
+			if rerr != nil {
+				return "", rerr
+			}
+			if pack, files, _, err = localPack(host, "", ""); err != nil {
+				err = fmt.Errorf("%w: %v", service.ErrInvalidArgument, err)
+			}
+		}
 		if err != nil {
 			return "", err
-		}
-		pack, files, _, err := localPack(host, "", "")
-		if err != nil {
-			return "", fmt.Errorf("%w: %v", service.ErrInvalidArgument, err)
 		}
 		if have, err := packs.GetPack(ctx, &webapi.GetPackRequest{Name: pack.GetName()}); err == nil && have.GetHash() == service.PackHash(pack) {
 			return pack.GetName(), nil
@@ -280,4 +290,42 @@ func projectPacker(ms *mountset.Table, packs *service.PackService, blobs service
 		}
 		return out.GetName(), nil
 	}
+}
+
+// sourcePack is localPack over the project folder files reads, which is the source as it is now
+// rather than the mount's own view (agni issue 2293). project is the project.yaml's URI.
+func sourcePack(ctx context.Context, project mounts.URI, files service.ProjectFiles) (*webapi.Pack, fileSet, error) {
+	dir := project
+	dir.Path = path.Dir(project.Path)
+	if dir.Path == "." {
+		dir.Path = ""
+	}
+	listed, err := files.Walk(ctx, dir)
+	if err != nil {
+		return nil, fileSet{}, err
+	}
+	rels := make([]string, 0, len(listed))
+	for _, u := range listed {
+		rels = append(rels, strings.TrimPrefix(strings.TrimPrefix(u.Path, dir.Path), "/"))
+	}
+	read := func(rel string) ([]byte, error) {
+		u := dir
+		u.Path = path.Join(dir.Path, rel)
+		return files.ReadFile(ctx, u)
+	}
+	declared, pack, kept, err := projects.PackFromFiles(rels, read)
+	if err != nil {
+		return nil, fileSet{}, fmt.Errorf("%w: %s: %v", service.ErrInvalidArgument, project, err)
+	}
+	var set fileSet
+	for _, rel := range append([]string{projects.ProjectDescriptor}, kept...) {
+		b, err := read(rel)
+		if err != nil {
+			return nil, fileSet{}, err
+		}
+		set.addBytes(rel, b)
+	}
+	pack.Name = packName(declared)
+	pack.Files = set.files[1:]
+	return pack, set, nil
 }
