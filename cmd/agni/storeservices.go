@@ -100,7 +100,10 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 			// The sweep runs at startup and then every sweepInterval while the server runs, so a
 			// server up for weeks doesn't keep every replaced artifact's files (agni issue 1742).
 			sweep := func() error {
-				return sweepUploads(ms, dirStore, packs, snapshots, log)
+				if err := sweepUploads(ms, dirStore, packs, snapshots, log); err != nil {
+					return err
+				}
+				return trimUploads(ctx, dirStore, st.UploadsCacheMax, log)
 			}
 			if err := sweep(); err != nil {
 				return nil, nil, nil, err
@@ -249,6 +252,52 @@ func sweepUploads(ms *mountset.Table, dirStore *projects.DirStore, packs *projec
 	}
 	if views+packViews+removed > 0 {
 		fmt.Fprintf(log, "note: swept %d old design views, %d old pack views and %d files nothing names from --uploads\n", views, packViews, removed)
+	}
+	return nil
+}
+
+// trimmer is a blob store whose local copies can be trimmed, as goapplib's blobs.Cached in front of a
+// bucket --uploads is.
+type trimmer interface {
+	Trim(ctx context.Context, maxBytes int64) (removed int, held int64, err error)
+}
+
+// viewIdle is how long a design's view goes unread before a trim may drop it, so a view someone has
+// open is never pulled from under them.
+const viewIdle = time.Hour
+
+// trimUploads keeps --uploads-cache's copies under max bytes (agni issue 2305). It trims the copies
+// read longest ago, and when the views still link too many, drops the views of designs no one read
+// in viewIdle and trims again. The bucket holds every file, so a read brings back whatever went.
+// max 0, or a store whose copies can't be trimmed, trims nothing.
+func trimUploads(ctx context.Context, dirStore *projects.DirStore, max int64, log io.Writer) error {
+	if max <= 0 || dirStore.Blobs() == nil {
+		return nil
+	}
+	t, ok := dirStore.Blobs().Store().(trimmer)
+	if !ok {
+		return nil
+	}
+	removed, held, err := t.Trim(ctx, max)
+	if err != nil {
+		return fmt.Errorf("trimming --uploads-cache: %w", err)
+	}
+	views := 0
+	if held > max {
+		if views, err = dirStore.DropViewsReadBefore(time.Now().Add(-viewIdle)); err != nil {
+			return fmt.Errorf("trimming --uploads-cache: %w", err)
+		}
+		n := 0
+		if n, held, err = t.Trim(ctx, max); err != nil {
+			return fmt.Errorf("trimming --uploads-cache: %w", err)
+		}
+		removed += n
+	}
+	if removed+views > 0 {
+		fmt.Fprintf(log, "note: trimmed --uploads-cache to %d bytes of %d: %d copies and %d unread design views\n", held, max, removed, views)
+	}
+	if held > max {
+		fmt.Fprintf(log, "warning: --uploads-cache holds %d bytes, past its %d, since views read within %s link the rest\n", held, max, viewIdle)
 	}
 	return nil
 }
