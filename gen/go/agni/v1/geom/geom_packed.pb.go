@@ -635,7 +635,11 @@ type PackedLabel struct {
 	Width int32 `protobuf:"varint,12,opt,name=width,proto3" json:"width,omitempty"`
 	// font_family is the label's own font family (geom.Field.font, agni issue 154). Empty draws in
 	// the sheet's PackedSheet.font_family.
-	FontFamily    string `protobuf:"bytes,13,opt,name=font_family,json=fontFamily,proto3" json:"font_family,omitempty"`
+	FontFamily string `protobuf:"bytes,13,opt,name=font_family,json=fontFamily,proto3" json:"font_family,omitempty"`
+	// kind is a board text's role, as BoardText.kind gives it: "reference", "value", "user" or "gr".
+	// A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a schematic
+	// label, and for a board text its reader gave no kind.
+	Kind          string `protobuf:"bytes,14,opt,name=kind,proto3" json:"kind,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -757,6 +761,13 @@ func (x *PackedLabel) GetWidth() int32 {
 func (x *PackedLabel) GetFontFamily() string {
 	if x != nil {
 		return x.FontFamily
+	}
+	return ""
+}
+
+func (x *PackedLabel) GetKind() string {
+	if x != nil {
+		return x.Kind
 	}
 	return ""
 }
@@ -1208,7 +1219,11 @@ type PackedLabels struct {
 	Runs []*PackedLabelRuns `protobuf:"bytes,3,rep,name=runs,proto3" json:"runs,omitempty"`
 	// fonts holds the font family of the few labels that name their own (PackedLabel.font_family),
 	// by label index, so the records keep their layout.
-	Fonts         []*PackedLabelFont `protobuf:"bytes,4,rep,name=fonts,proto3" json:"fonts,omitempty"`
+	Fonts []*PackedLabelFont `protobuf:"bytes,4,rep,name=fonts,proto3" json:"fonts,omitempty"`
+	// kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
+	// records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
+	// It is empty when no label has a kind, as on a schematic.
+	Kinds         []uint32 `protobuf:"varint,5,rep,packed,name=kinds,proto3" json:"kinds,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1267,6 +1282,13 @@ func (x *PackedLabels) GetRuns() []*PackedLabelRuns {
 func (x *PackedLabels) GetFonts() []*PackedLabelFont {
 	if x != nil {
 		return x.Fonts
+	}
+	return nil
+}
+
+func (x *PackedLabels) GetKinds() []uint32 {
+	if x != nil {
+		return x.Kinds
 	}
 	return nil
 }
@@ -2863,7 +2885,7 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"KIND_PLAIN\x10\x00\x12\x10\n" +
 	"\fKIND_OVERBAR\x10\x01\x12\x12\n" +
 	"\x0eKIND_SUBSCRIPT\x10\x02\x12\x14\n" +
-	"\x10KIND_SUPERSCRIPT\x10\x03\"\xd5\x02\n" +
+	"\x10KIND_SUPERSCRIPT\x10\x03\"\xe9\x02\n" +
 	"\vPackedLabel\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x05R\x01x\x12\f\n" +
 	"\x01y\x18\x02 \x01(\x05R\x01y\x12\x12\n" +
@@ -2879,7 +2901,8 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\x06mirror\x18\v \x01(\bR\x06mirror\x12\x14\n" +
 	"\x05width\x18\f \x01(\x05R\x05width\x12\x1f\n" +
 	"\vfont_family\x18\r \x01(\tR\n" +
-	"fontFamily\"\xa8\x01\n" +
+	"fontFamily\x12\x12\n" +
+	"\x04kind\x18\x0e \x01(\tR\x04kind\"\xa8\x01\n" +
 	"\vPackedImage\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x05R\x01x\x12\f\n" +
 	"\x01y\x18\x02 \x01(\x05R\x01y\x12\f\n" +
@@ -2920,12 +2943,13 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\n" +
 	"PackedKeys\x12\x18\n" +
 	"\astrings\x18\x01 \x03(\tR\astrings\x12\x18\n" +
-	"\arecords\x18\x02 \x01(\fR\arecords\"\xaa\x01\n" +
+	"\arecords\x18\x02 \x01(\fR\arecords\"\xc0\x01\n" +
 	"\fPackedLabels\x12\x18\n" +
 	"\astrings\x18\x01 \x03(\tR\astrings\x12\x18\n" +
 	"\arecords\x18\x02 \x01(\fR\arecords\x121\n" +
 	"\x04runs\x18\x03 \x03(\v2\x1d.agni.v1.geom.PackedLabelRunsR\x04runs\x123\n" +
-	"\x05fonts\x18\x04 \x03(\v2\x1d.agni.v1.geom.PackedLabelFontR\x05fonts\"H\n" +
+	"\x05fonts\x18\x04 \x03(\v2\x1d.agni.v1.geom.PackedLabelFontR\x05fonts\x12\x14\n" +
+	"\x05kinds\x18\x05 \x03(\rR\x05kinds\"H\n" +
 	"\x0fPackedLabelFont\x12\x14\n" +
 	"\x05label\x18\x01 \x01(\rR\x05label\x12\x1f\n" +
 	"\vfont_family\x18\x02 \x01(\tR\n" +
