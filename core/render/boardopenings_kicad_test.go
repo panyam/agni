@@ -99,13 +99,9 @@ const windowTolMm = 0.001
 // windowErrors holds agni's windows to an oracle's, both ways. Each KiCad window needs an agni window
 // on its layer centred within windowTolMm and as large within it, and each agni window needs a KiCad
 // one, so a window agni draws and KiCad does not plot fails too.
-func windowErrors(oracle, drawn []kicadWindow) []string {
-	return windowErrorsSized(oracle, drawn, nil)
-}
-
-// windowErrorsSized is windowErrors, with sized saying which agni windows are held to KiCad's size
-// as well as its centre. A nil sized holds every one.
-func windowErrorsSized(oracle, drawn []kicadWindow, sized func(kicadWindow) bool) []string {
+// sized says which agni windows are held to KiCad's size as well as its centre, and a nil sized holds
+// every one.
+func windowErrors(oracle, drawn []kicadWindow, sized func(kicadWindow) bool) []string {
 	var errs []string
 	match := func(want kicadWindow, in []kicadWindow) *kicadWindow {
 		for i := range in {
@@ -147,7 +143,7 @@ func holdWindowsToKiCadSized(t *testing.T, b *geom.BoardGeometry, oraclePath str
 		t.Fatalf("%s holds %d windows, want at least %d; regenerate it with hack/kicad_mask_oracle.sh", oraclePath, len(oracle), want)
 	}
 	drawn := agniWindows(b)
-	errs := windowErrorsSized(oracle, drawn, sized)
+	errs := windowErrors(oracle, drawn, sized)
 	for i, e := range errs {
 		if i == 20 {
 			t.Errorf("... and %d more", len(errs)-i)
