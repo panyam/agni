@@ -265,19 +265,21 @@ public final class GeomBoardProto extends com.google.protobuf.GeneratedFile {
       "R\001a\022!\n\001b\030\002 \001(\0132\023.agni.v1.geom.PointR\001b\022\024" +
       "\n\005width\030\003 \001(\003R\005width\022\024\n\005layer\030\004 \001(\tR\005lay" +
       "er\022%\n\003mid\030\005 \001(\0132\023.agni.v1.geom.PointR\003mi" +
-      "d\"\342\001\n\003Via\022#\n\002at\030\001 \001(\0132\023.agni.v1.geom.Poi" +
+      "d\"\271\002\n\003Via\022#\n\002at\030\001 \001(\0132\023.agni.v1.geom.Poi" +
       "ntR\002at\022\022\n\004size\030\002 \001(\003R\004size\022\024\n\005drill\030\003 \001(" +
       "\003R\005drill\022\035\n\nlayer_from\030\004 \001(\tR\tlayerFrom\022" +
       "\031\n\010layer_to\030\005 \001(\tR\007layerTo\022\032\n\010padstack\030\006" +
       " \001(\tR\010padstack\0226\n\ndrill_slot\030\007 \001(\0132\027.agn" +
-      "i.v1.geom.DrillSlotR\tdrillSlot\"`\n\004Zone\022\020" +
-      "\n\003net\030\001 \001(\tR\003net\022\024\n\005layer\030\002 \001(\tR\005layer\0220" +
-      "\n\007outline\030\003 \001(\0132\026.agni.v1.geom.PolylineR" +
-      "\007outlineB\255\001\n\035io.github.panyam.agni.v1.ge" +
-      "omB\016GeomBoardProtoP\001Z*github.com/panyam/" +
-      "agni/gen/go/agni/v1/geom\242\002\003AVG\252\002\014Agni.V1" +
-      ".Geom\312\002\014Agni\\V1\\Geom\342\002\030Agni\\V1\\Geom\\GPBM" +
-      "etadata\352\002\016Agni::V1::Geomb\006proto3"
+      "i.v1.geom.DrillSlotR\tdrillSlot\022\037\n\013mask_l" +
+      "ayers\030\010 \003(\tR\nmaskLayers\022$\n\013mask_margin\030\t" +
+      " \001(\003H\000R\nmaskMargin\210\001\001B\016\n\014_mask_margin\"`\n" +
+      "\004Zone\022\020\n\003net\030\001 \001(\tR\003net\022\024\n\005layer\030\002 \001(\tR\005" +
+      "layer\0220\n\007outline\030\003 \001(\0132\026.agni.v1.geom.Po" +
+      "lylineR\007outlineB\255\001\n\035io.github.panyam.agn" +
+      "i.v1.geomB\016GeomBoardProtoP\001Z*github.com/" +
+      "panyam/agni/gen/go/agni/v1/geom\242\002\003AVG\252\002\014" +
+      "Agni.V1.Geom\312\002\014Agni\\V1\\Geom\342\002\030Agni\\V1\\Ge" +
+      "om\\GPBMetadata\352\002\016Agni::V1::Geomb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -421,7 +423,7 @@ public final class GeomBoardProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_geom_Via_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_Via_descriptor,
-        new java.lang.String[] { "At", "Size", "Drill", "LayerFrom", "LayerTo", "Padstack", "DrillSlot", });
+        new java.lang.String[] { "At", "Size", "Drill", "LayerFrom", "LayerTo", "Padstack", "DrillSlot", "MaskLayers", "MaskMargin", });
     internal_static_agni_v1_geom_Zone_descriptor =
       getDescriptor().getMessageType(23);
     internal_static_agni_v1_geom_Zone_fieldAccessorTable = new

@@ -324,7 +324,7 @@ class TrackSegment(_message.Message):
     def __init__(self, a: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., b: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., width: _Optional[int] = ..., layer: _Optional[str] = ..., mid: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ...) -> None: ...
 
 class Via(_message.Message):
-    __slots__ = ("at", "size", "drill", "layer_from", "layer_to", "padstack", "drill_slot")
+    __slots__ = ("at", "size", "drill", "layer_from", "layer_to", "padstack", "drill_slot", "mask_layers", "mask_margin")
     AT_FIELD_NUMBER: _ClassVar[int]
     SIZE_FIELD_NUMBER: _ClassVar[int]
     DRILL_FIELD_NUMBER: _ClassVar[int]
@@ -332,6 +332,8 @@ class Via(_message.Message):
     LAYER_TO_FIELD_NUMBER: _ClassVar[int]
     PADSTACK_FIELD_NUMBER: _ClassVar[int]
     DRILL_SLOT_FIELD_NUMBER: _ClassVar[int]
+    MASK_LAYERS_FIELD_NUMBER: _ClassVar[int]
+    MASK_MARGIN_FIELD_NUMBER: _ClassVar[int]
     at: _geom_pb2.Point
     size: int
     drill: int
@@ -339,7 +341,9 @@ class Via(_message.Message):
     layer_to: str
     padstack: str
     drill_slot: DrillSlot
-    def __init__(self, at: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., size: _Optional[int] = ..., drill: _Optional[int] = ..., layer_from: _Optional[str] = ..., layer_to: _Optional[str] = ..., padstack: _Optional[str] = ..., drill_slot: _Optional[_Union[DrillSlot, _Mapping]] = ...) -> None: ...
+    mask_layers: _containers.RepeatedScalarFieldContainer[str]
+    mask_margin: int
+    def __init__(self, at: _Optional[_Union[_geom_pb2.Point, _Mapping]] = ..., size: _Optional[int] = ..., drill: _Optional[int] = ..., layer_from: _Optional[str] = ..., layer_to: _Optional[str] = ..., padstack: _Optional[str] = ..., drill_slot: _Optional[_Union[DrillSlot, _Mapping]] = ..., mask_layers: _Optional[_Iterable[str]] = ..., mask_margin: _Optional[int] = ...) -> None: ...
 
 class Zone(_message.Message):
     __slots__ = ("net", "layer", "outline")

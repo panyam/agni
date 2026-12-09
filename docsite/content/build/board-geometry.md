@@ -135,7 +135,9 @@ shapes.
 - A `TrackSegment` runs from `a` to `b` on one layer, at a `width`. An arc sets `mid` to a point on
   the curve, and a straight run leaves it unset.
 - A `Via` spans `layer_from` to `layer_to`. A through via spans the outer copper, and a blind or
-  buried one a narrower pair.
+  buried one a narrower pair. `mask_layers` names the mask layers that leave its land bare, with
+  the window `mask_margin` past the land. A via that names none is tented, the mask covering it on
+  both sides.
 - A `CopperShape` is copper as etched, an outline with holes.
 
 A `Zone` is a region the designer marked to fill with a net's copper. It holds the authored outline,

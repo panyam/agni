@@ -95,7 +95,7 @@ func extractBoardGeometry(root *node, src string) *geom.BoardGeometry {
 			g.Placements = append(g.Placements, p)
 		}
 	}
-	g.Nets = netCopper(root, netName)
+	g.Nets = netCopper(root, netName, boardTenting(root.Child("setup")), boardMargins.mask)
 	for _, z := range root.Children("zone") {
 		g.Zones = append(g.Zones, zoneOutlines(z, netName)...)
 	}
@@ -823,7 +823,7 @@ func onCopper(layers []string) bool {
 // netCopper groups the board's segments and vias by resolved net name, sorted by name
 // for a deterministic artifact. Items on net 0 / an unknown number ("no net") are
 // dropped. The IR has no key for that copper, so it cannot join.
-func netCopper(root *node, netName map[string]string) []*geom.NetCopper {
+func netCopper(root *node, netName map[string]string, tent tenting, maskMargin int64) []*geom.NetCopper {
 	byNet := map[string]*geom.NetCopper{}
 	get := func(n *node) *geom.NetCopper {
 		name := copperNet(n.Child("net"), netName)
@@ -877,6 +877,20 @@ func netCopper(root *node, netName map[string]string) []*geom.NetCopper {
 		}
 		if ls := v.Child("layers"); ls != nil {
 			via.LayerFrom, via.LayerTo = atomOf(ls.Arg(1)), atomOf(ls.Arg(2))
+		}
+		// A side the via reaches and the mask leaves open is a window, grown by the board's mask
+		// clearance as KiCad plots it (agni issue 2231).
+		vt := tent.over(v.Child("tenting"))
+		for _, side := range []struct {
+			cu, mask string
+			tented   bool
+		}{{"F.Cu", "F.Mask", vt.front}, {"B.Cu", "B.Mask", vt.back}} {
+			if !side.tented && (via.LayerFrom == side.cu || via.LayerTo == side.cu) {
+				via.MaskLayers = append(via.MaskLayers, side.mask)
+			}
+		}
+		if len(via.MaskLayers) > 0 && maskMargin != 0 {
+			via.MaskMargin = &maskMargin
 		}
 		nc.Vias = append(nc.Vias, via)
 	}
@@ -1025,4 +1039,58 @@ func (ps *padstacks) entry(pad *geom.Pad, block *node, back bool) string {
 	ps.ids[sig.String()] = entry.Id
 	ps.g.Padstacks = append(ps.g.Padstacks, entry)
 	return entry.Id
+}
+
+// tenting says which sides of a board the solder mask covers its vias on (agni issue 2231).
+type tenting struct{ front, back bool }
+
+// boardTenting reads the board's tenting from its setup. KiCad 10 writes (tenting (front yes) (back
+// no)), and KiCad 9 lists the tented sides, as (tenting front back). A board from KiCad 8 or before
+// has no tenting, and its plot option viasonmask says whether the mask opens over every via, as
+// KiCad 10 reads such a file. With neither, both sides are tented, KiCad's default.
+func boardTenting(setup *node) tenting {
+	both := tenting{true, true}
+	if setup == nil {
+		return both
+	}
+	if t := setup.Child("tenting"); t != nil {
+		return tenting{}.over(t)
+	}
+	if p := setup.Child("pcbplotparams"); p != nil && atomOf(p.Child("viasonmask").Arg(1)) == "true" {
+		return tenting{}
+	}
+	return both
+}
+
+// over is t with a (tenting ...) node's sides set over it. A side the node writes as (front yes) or
+// (front no) takes that value, and a side it leaves out keeps t's. A node that lists bare sides, as
+// KiCad 9 writes, tents those sides and no others. A nil node is t.
+func (t tenting) over(n *node) tenting {
+	if n == nil {
+		return t
+	}
+	bare := false
+	for i := 1; n.Arg(i) != nil; i++ {
+		a := n.Arg(i)
+		if a.IsList {
+			on := atomOf(a.Arg(1)) == "yes"
+			switch a.Head() {
+			case "front":
+				t.front = on
+			case "back":
+				t.back = on
+			}
+			continue
+		}
+		if !bare {
+			t, bare = tenting{}, true
+		}
+		switch atomOf(a) {
+		case "front":
+			t.front = true
+		case "back":
+			t.back = true
+		}
+	}
+	return t
 }

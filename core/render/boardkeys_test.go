@@ -29,7 +29,7 @@ func readSplitBoard(t testing.TB, path string) *geom.BoardGeometry {
 	t.Helper()
 	raw, err := os.ReadFile(path)
 	if err != nil {
-		if strings.Contains(path, "tools/samples") {
+		if strings.Contains(filepath.ToSlash(path), "tools/samples") {
 			t.Skipf("sample missing (make samples-oracle): %v", err)
 		}
 		t.Fatal(err)
@@ -192,7 +192,7 @@ func holdStackSplit(t *testing.T, name, path string, b *geom.BoardGeometry, rena
 	}
 	asRead := BoardStack(b)
 	if asRead == nil {
-		if !strings.Contains(path, "tools/samples") {
+		if !strings.Contains(filepath.ToSlash(path), "tools/samples") {
 			t.Fatalf("%s: the board states no stack, so this proves nothing", name)
 		}
 		return

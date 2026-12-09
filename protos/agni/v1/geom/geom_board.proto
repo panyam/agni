@@ -397,6 +397,13 @@ message Via {
   // drill_slot makes the hole a slot, as Pad.drill_slot does, turned in the board's frame. drill
   // is then the slot's width (agni 2068).
   DrillSlot drill_slot = 7;
+  // mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+  // (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+  // that names none is tented on both sides.
+  repeated string mask_layers = 8;
+  // mask_margin is how far the mask's window reaches past the via's land on each side, in unit_nm
+  // units, as the reader resolved it. Unset means 0.
+  optional int64 mask_margin = 9;
 }
 
 // Zone is a region the designer drew to be filled with a net's copper, with its net, its layer, and

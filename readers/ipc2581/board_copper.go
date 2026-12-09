@@ -25,6 +25,7 @@ type layerFeatureEl struct {
 
 type setEl struct {
 	Net      string      `xml:"net,attr"`
+	PadUsage string      `xml:"padUsage,attr"`
 	Tracks   []polyPath  `xml:"Features>Polyline"`
 	Lines    []lineEl    `xml:"Features>Line"`
 	FeatPads []cPadEl    `xml:"Features>Pad"`
@@ -53,6 +54,7 @@ type cPadEl struct {
 	// land lacks (agni 1356).
 	Padstack string   `xml:"padstackDefRef,attr"`
 	PinRef   pinRefEl `xml:"PinRef"`
+	Xform    xformEl  `xml:"Xform"`
 }
 
 // primID returns the pad's primitive id. It prefers a standard-dictionary reference and falls
@@ -217,6 +219,7 @@ func (f *ipcGeomFile) copperNets(nmPerUnit float64, prims map[string]primShape, 
 	widths := f.lineWidths(nmPerUnit)
 	padSize := f.copperPadIndex(nmPerUnit, prims) // (net,x,y) -> annular pad radius source
 	spans := f.layerSpans()                       // drill-layer name -> (from,to) copper layers
+	viaWindows := f.viaWindows(nmPerUnit, prims)
 	byNet := map[string]*geom.NetCopper{}
 	order := []string{}
 	get := func(net string) *geom.NetCopper {
@@ -268,6 +271,7 @@ func (f *ipcGeomFile) copperNets(nmPerUnit float64, prims map[string]primShape, 
 				if sp, ok := spans[lf.LayerRef]; ok {
 					via.LayerFrom, via.LayerTo = names.of(sp[0]), names.of(sp[1])
 				}
+				viaWindows.set(via)
 				nc := get(net)
 				nc.Vias = append(nc.Vias, via)
 			}

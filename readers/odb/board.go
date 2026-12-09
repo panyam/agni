@@ -28,7 +28,11 @@ import (
 //     chamfer (agni 2095).
 //   - Routed copper, as lines and arcs, grouped by the net eda/data assigns each feature. An arc
 //     keeps its curve as a mid point (agni 1358); a full circle becomes two half arcs.
-//   - Vias, each a drill hit and its copper lands.
+//   - Vias, each a drill hit and its copper lands. A mask flash the via's subnet names leaves the
+//     via open on that side (agni issue 2231).
+//   - Each pin's mask and paste windows, from the flashes eda/data ties to its toeprint (agni issue
+//     2231). geomath.TakeWindow states a window as the pad's margin where it can, and any other
+//     window, and every window of a pin with no copper, is an opening at its own size.
 //   - An oval drill symbol as a slot, its width in drill and its length and angle in drill_slot
 //     (agni 2068). A slot with no copper is a pad of the slot's own shape.
 //   - Each pin's and via's lands on every copper layer, as padstacks (agni 1356). ODB++ names no
@@ -333,9 +337,17 @@ func (b *boardBuilder) placements() error {
 				pad := &geom.Pad{Number: t.name, At: localOffset(c.at, t.at, rot, c.back), Net: b.p.eda.netName(t.net)}
 				through := pkg != nil && t.num >= 0 && t.num < len(pkg.pins) && pkg.pins[t.num].typ == "T"
 				lands := map[string]*geom.PadShape{}
-				others, err := b.padShape(pad, pads[letter][[2]int{ci, ti}], sideLayer, t.at, &through, lands)
+				others, windows, err := b.padShape(pad, pads[letter][[2]int{ci, ti}], sideLayer, t.at, &through, lands)
 				if err != nil {
 					return err
+				}
+				// The windows are held to the land in the board's frame, before the pad turns into
+				// the footprint's.
+				opens := b.applyWindows(pad, windows, t.at)
+				for _, o := range opens {
+					o.At = localOffset(c.at, o.at, rot, c.back)
+					o.RotationDeg = geomath.PadLocalAngle(pl, o.RotationDeg)
+					pl.Openings = append(pl.Openings, o.Pad)
 				}
 				// A feature's angle is the pad's on the board, and the contract keeps it in the
 				// footprint's frame (agni 1407).
@@ -356,12 +368,17 @@ func (b *boardBuilder) placements() error {
 				pad.Padstack = b.stackEntry(lands)
 				switch {
 				case through:
-					pad.Layers = []string{"*.Cu"}
+					pad.Layers = append([]string{"*.Cu"}, pad.Layers...)
 				case pad.Shape != "":
-					pad.Layers = []string{sideLayer}
+					pad.Layers = append([]string{sideLayer}, pad.Layers...)
+				case len(opens) > 0:
+					// No copper and no hole. The toeprint's only features are paste or mask
+					// openings, which openings holds at their own size, as the KiCad reader does
+					// (agni issue 2231).
+					continue
 				default:
-					// No copper and no hole. The toeprint's only features are a paste or mask
-					// opening, so the pad is drawn on that layer.
+					// No copper, no hole and no window the reader could size. The pad is drawn
+					// on the layers its features name.
 					pad.Layers = others
 				}
 				pl.Pads = append(pl.Pads, pad)
@@ -385,7 +402,7 @@ func (b *boardBuilder) placements() error {
 // package said. eda/data may not tie a drill hit to the pin, as for a non-plated hole on a drill
 // layer of its own. For a through-hole or copperless pad, padShape then finds the hit by the pin's
 // position.
-func (b *boardBuilder) padShape(pad *geom.Pad, fids []fid, sideLayer string, at pt, through *bool, lands map[string]*geom.PadShape) (others []string, err error) {
+func (b *boardBuilder) padShape(pad *geom.Pad, fids []fid, sideLayer string, at pt, through *bool, lands map[string]*geom.PadShape) (others []string, windows []padWindow, err error) {
 	var best, surface *feature
 	var bestFF *featuresFile
 	for _, f := range fids {
@@ -396,7 +413,7 @@ func (b *boardBuilder) padShape(pad *geom.Pad, fids []fid, sideLayer string, at 
 		}
 		ff, err := b.layerFeatures(upper)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		if f.feat < 0 || f.feat >= len(ff.features) {
 			continue
@@ -404,6 +421,9 @@ func (b *boardBuilder) padShape(pad *geom.Pad, fids []fid, sideLayer string, at 
 		feat := &ff.features[f.feat]
 		if !ml.isCopper() && ml.typ != "DRILL" && f.typ != 'H' && !slices.Contains(others, b.names[upper]) {
 			others = append(others, b.names[upper])
+		}
+		if (ml.typ == "SOLDER_MASK" || ml.typ == "SOLDER_PASTE") && feat.kind == featPad && feat.positive {
+			windows = append(windows, padWindow{layer: b.names[upper], sym: b.symbol(ff, feat.sym).mirrored(feat.mirror), at: feat.a, rot: feat.rot, mirror: feat.mirror})
 		}
 		switch {
 		case ml.typ == "DRILL" || f.typ == 'H':
@@ -429,7 +449,7 @@ func (b *boardBuilder) padShape(pad *geom.Pad, fids []fid, sideLayer string, at 
 		// pad's copper.
 		f, ff, err := b.padAt(sideLayer, at)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		best, bestFF = f, ff
 		if best == nil {
@@ -437,7 +457,7 @@ func (b *boardBuilder) padShape(pad *geom.Pad, fids []fid, sideLayer string, at 
 			// since their subnets name only their paste openings. The pad takes the smallest
 			// copper surface on no net around the pin.
 			if surface, err = b.surfaceAround(sideLayer, at); err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 		}
 	}
@@ -447,7 +467,7 @@ func (b *boardBuilder) padShape(pad *geom.Pad, fids []fid, sideLayer string, at 
 	if pad.Drill == 0 && (*through || (bare && best == nil)) {
 		d, err := b.drillAt(at)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		if d.d > 0 {
 			pad.Drill, pad.DrillSlot, *through = d.d, d.slot(), true
@@ -480,7 +500,7 @@ func (b *boardBuilder) padShape(pad *geom.Pad, fids []fid, sideLayer string, at 
 		pad.Shape = "circle"
 		pad.Size = &geom.Point{X: pad.Drill, Y: pad.Drill}
 	}
-	return others, nil
+	return others, windows, nil
 }
 
 // drillHit is a drill hit's hole: its diameter, a slot's width, and for a slot its length and its
@@ -780,6 +800,9 @@ func (b *boardBuilder) vias(get func(string) *geom.NetCopper) error {
 			v := &geom.Via{}
 			have := false
 			lands := map[string]*geom.PadShape{}
+			// A mask flash the via's subnet names leaves the via open on that side (agni issue
+			// 2231). maskW is the widest one.
+			var maskW int64
 			for _, f := range s.fids {
 				upper := b.edaLayer(f.layer)
 				ml, ok := b.byUpper[upper]
@@ -815,7 +838,14 @@ func (b *boardBuilder) vias(get func(string) *geom.NetCopper) error {
 					if w > v.Size {
 						v.Size = w
 					}
+				case ml.typ == "SOLDER_MASK" && feat.kind == featPad && feat.positive && !slices.Contains(v.MaskLayers, b.names[upper]):
+					v.MaskLayers = append(v.MaskLayers, b.names[upper])
+					maskW = max(maskW, w)
 				}
+			}
+			slices.Sort(v.MaskLayers)
+			if m := (maskW - v.Size) / 2; len(v.MaskLayers) > 0 && m != 0 {
+				v.MaskMargin = &m
 			}
 			if !have && v.At == nil {
 				continue
@@ -1158,4 +1188,46 @@ func (b *boardBuilder) stackEntry(lands map[string]*geom.PadShape) string {
 	b.stackIDs[sig.String()] = id
 	b.g.Padstacks = append(b.g.Padstacks, &geom.Padstack{Id: id, Layers: layers})
 	return id
+}
+
+// padWindow is one mask or paste feature eda/data ties to a pin, in the board's frame: its layer's
+// contract name, its symbol, its centre, and its clockwise turn and mirror as the file writes them.
+type padWindow struct {
+	layer  string
+	sym    symbolShape
+	at     pt
+	rot    float64
+	mirror bool
+}
+
+// openingAt is a window kept at its own size, with its centre on the board until the caller moves it
+// into the footprint's frame.
+type openingAt struct {
+	*geom.Pad
+	at pt
+}
+
+// applyWindows sets a pad's mask and paste windows from the features eda/data ties to its pin (agni
+// issue 2231). A window on the land's centre that geomath.TakeWindow can state as a margin becomes
+// one. Any other window, and every window of a pad with no copper, is returned as an opening at its
+// own shape and size, as the source states it. pad's shape, size and turn are still in the board's
+// frame.
+func (b *boardBuilder) applyWindows(pad *geom.Pad, windows []padWindow, at pt) []openingAt {
+	var opens []openingAt
+	for _, w := range windows {
+		if w.sym.shape == "" || w.sym.w <= 0 || w.sym.h <= 0 {
+			continue
+		}
+		turn := normDeg(-w.rot)
+		if w.mirror {
+			turn = normDeg(w.rot)
+		}
+		win := &geom.Pad{Number: pad.Number, Shape: w.sym.shape, Size: &geom.Point{X: w.sym.w, Y: w.sym.h}, Chamfer: w.sym.chamfer, RotationDeg: turn, Layers: []string{w.layer}}
+		centred := max(w.at.x-at.x, at.x-w.at.x) <= geomath.WindowTolNm && max(w.at.y-at.y, at.y-w.at.y) <= geomath.WindowTolNm
+		if centred && geomath.TakeWindow(pad, win, w.layer) {
+			continue
+		}
+		opens = append(opens, openingAt{Pad: win, at: w.at})
+	}
+	return opens
 }

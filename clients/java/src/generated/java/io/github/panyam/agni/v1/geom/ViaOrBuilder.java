@@ -118,4 +118,74 @@ public interface ViaOrBuilder extends
    * <code>.agni.v1.geom.DrillSlot drill_slot = 7 [json_name = "drillSlot"];</code>
    */
   io.github.panyam.agni.v1.geom.DrillSlotOrBuilder getDrillSlotOrBuilder();
+
+  /**
+   * <pre>
+   * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+   * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+   * that names none is tented on both sides.
+   * </pre>
+   *
+   * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+   * @return A list containing the maskLayers.
+   */
+  java.util.List<java.lang.String>
+      getMaskLayersList();
+  /**
+   * <pre>
+   * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+   * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+   * that names none is tented on both sides.
+   * </pre>
+   *
+   * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+   * @return The count of maskLayers.
+   */
+  int getMaskLayersCount();
+  /**
+   * <pre>
+   * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+   * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+   * that names none is tented on both sides.
+   * </pre>
+   *
+   * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+   * @param index The index of the element to return.
+   * @return The maskLayers at the given index.
+   */
+  java.lang.String getMaskLayers(int index);
+  /**
+   * <pre>
+   * mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+   * (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+   * that names none is tented on both sides.
+   * </pre>
+   *
+   * <code>repeated string mask_layers = 8 [json_name = "maskLayers"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the maskLayers at the given index.
+   */
+  com.google.protobuf.ByteString
+      getMaskLayersBytes(int index);
+
+  /**
+   * <pre>
+   * mask_margin is how far the mask's window reaches past the via's land on each side, in unit_nm
+   * units, as the reader resolved it. Unset means 0.
+   * </pre>
+   *
+   * <code>optional int64 mask_margin = 9 [json_name = "maskMargin"];</code>
+   * @return Whether the maskMargin field is set.
+   */
+  boolean hasMaskMargin();
+  /**
+   * <pre>
+   * mask_margin is how far the mask's window reaches past the via's land on each side, in unit_nm
+   * units, as the reader resolved it. Unset means 0.
+   * </pre>
+   *
+   * <code>optional int64 mask_margin = 9 [json_name = "maskMargin"];</code>
+   * @return The maskMargin.
+   */
+  long getMaskMargin();
 }

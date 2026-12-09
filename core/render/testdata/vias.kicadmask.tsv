@@ -1,0 +1,5 @@
+# KiCad 10.0.6: kicad-cli pcb export gerbers of core/render/testdata/vias.kicad_pcb; mm, agni board frame (Y up). Regenerate with hack/kicad_mask_oracle.sh.
+window	B.Mask	40.000000	-40.000000	0.900000	0.900000
+window	B.Mask	48.000000	-40.000000	0.900000	0.900000
+window	F.Mask	44.000000	-40.000000	0.900000	0.900000
+window	F.Mask	48.000000	-40.000000	0.900000	0.900000

@@ -1344,6 +1344,15 @@ pub struct Via {
     /// is then the slot's width (agni 2068).
     #[prost(message, optional, tag="7")]
     pub drill_slot: ::core::option::Option<DrillSlot>,
+    /// mask_layers names the solder mask layers, F.Mask or B.Mask, that leave the via's land bare
+    /// (agni issue 2231). On every other side the mask covers it, and the via is tented there. A via
+    /// that names none is tented on both sides.
+    #[prost(string, repeated, tag="8")]
+    pub mask_layers: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// mask_margin is how far the mask's window reaches past the via's land on each side, in unit_nm
+    /// units, as the reader resolved it. Unset means 0.
+    #[prost(int64, optional, tag="9")]
+    pub mask_margin: ::core::option::Option<i64>,
 }
 /// Zone is a region the designer drew to be filled with a net's copper, with its net, its layer, and
 /// its AUTHORED outline (KiCad's zone, Allegro's shape boundary). It states intent, not copper. The

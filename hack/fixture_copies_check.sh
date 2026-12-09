@@ -36,11 +36,12 @@ MANIFEST="hack/fixture_copies.txt"
 # hack/odb_fixtures.sh writes (agni issue 1250). Every job carries the same boilerplate files (the
 # stroke font, an empty layer's attribute list, the info file once its timestamps are fixed), and
 # the script regenerates them from their KiCad sources, so the sameness is the exporter's and no
-# one keeps two of them in step by hand.
+# one keeps two of them in step by hand. A job under core/render/testdata is the same kind of export,
+# which hack/kicad_mask_oracle.sh writes (agni issue 2231).
 #
 # A go.sum is a lockfile, never a fixture. A nested module's (an example, the datasheet module) is
 # identical to the root's whenever their dependency graphs coincide, which is what a lockfile is for.
-EXCLUDE='^(docsite/static/images/catalog/|readers/odb/testdata/|examples/common/boards/odb/[^/]+-layout/|gen/|site/|web/src/gen/|datasheet/gen/|datasheet/web/src/gen/|node_modules/|\.git/)|(^|/)go\.sum$'
+EXCLUDE='^(docsite/static/images/catalog/|readers/odb/testdata/|core/render/testdata/[^/]+\.odb/|examples/common/boards/odb/[^/]+-layout/|gen/|site/|web/src/gen/|datasheet/gen/|datasheet/web/src/gen/|node_modules/|\.git/)|(^|/)go\.sum$'
 
 # Cross-directory duplicates in the tree, as `hash<TAB>path` sorted by hash. Files under 40 bytes are
 # skipped: `{}` and a bare newline collide across the tree and say nothing.
