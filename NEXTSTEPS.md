@@ -36,7 +36,7 @@ workflow's paths fails the check until 2285 merges. #2287: `make serve`'s `STORE
 the design-store exercise's `STORE ?= file` comes first.
 
 **Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**.
-28 of its 38 queued tickets are closed. Its exercise, run headed, fails three layer rows (flip, mask, pop out), now #2263, with or without parts, plus both memory rows (#2258). PR 2282 closed #2181: where no copper lies near the cursor, Measure's snap fell back to the canvas pick, which walked every plane triangle under nine probes, 300 ms a move on the pour board's new keepout. The memory rows judge only headed. PR 2264 sends parts' brotli copies through a `CompressStage` (`--compress-workers`, default 1), so the pour board's headed peak fell from 673 to 616 MB (baseline 550). With copies off it peaks at 454 MB, so #2258 is blocked by #2265, which measures the encoder's window and quality and an ingest process apart from serving ones. goapplib#314 (the user's) moves the stage into goapplib. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
+28 of its 38 queued tickets are closed. PR 2280 closed #2263: a board view opening in WebGL kept its saved layers only for the render, so headed the exercise's flip, mask and Stack rows failed, and its pop out step now draws the view in SVG before it picks. PR 2285 closed #2258: parts and cached answers compress on one goapplib `compress.Stage` (`--compress-workers`) over a 256 KiB window, so the headed pour board peaks at 525 to 561 MB against the 550 MB baseline (616 to 716 before), and `agni trial --profile` reads its live heap once the stage holds no encoder. With both merged the exercise passes headed, apart from rows #2282's merge may change. PR 2282 closed #2181: where no copper lies near the cursor, Measure's snap fell back to the canvas pick, which walked every plane triangle under nine probes, 300 ms a move on the pour board's new keepout. The memory rows judge only headed. #2265 (P2) still asks whether an ingest process should write the copies apart from serving ones. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
 colour picker, kept per reader in localStorage (`agni.boardLayers.colours`). A theme button cycles
 light, dark and the system's through tsappkit's `ThemeManager`, every page colour is a variable in
 `BasePage.html`, and the browser draws DefaultStyle sheets as DarkStyle by
@@ -47,8 +47,7 @@ closed #2175 on goapplib v0.8.9: any panel but the canvas pops out into its own 
 `liveStyle()` (`web/src/popouts.ts`). PR 2252 closed #2243: L, M and N work over a popped-out board, through
 tsappkit 0.8.13's `KeyboardShortcutManager.listenTo`. PR 2260 closed #2257: a fresh page opens on the Sheet and the Query strip,
 Agreement, Diff and Changes rest in a Compare drawer, and a comparison moves Diff and Changes into the grid
-until it closes (`LAYOUT_KEY` is `agni-dock-v6`). #2258 (P1) holds the five rows `make exercise-viewer-review` fails
-on main, which fail before PRs 2252 and 2254 too.
+until it closes (`LAYOUT_KEY` is `agni-dock-v6`).
 PR 2224 closed #2173: Properties gives a part's footprint size over its pads and courtyard, its
 imperial code, height and side. PR 2225 closed #2178 and #2184: L opens the board's layers beside the
 pointer, Enter shows one alone and the arrows walk them, and a flip carries each row's state to its
