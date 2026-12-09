@@ -486,11 +486,14 @@ describe("the viewer improvements exercise", () => {
         measureSweep(page, `${pb.server.base}/mounts/pb/pourboard.xml/view?mode=webgl&sheet=board&layers=all`, 240, async (box) => {
           await crossBoard(page, box);
           // The board fits the canvas, so the keepout sits at its centre. A spiral inside it reads no
-          // feature, or the sweep missed it.
+          // feature, or the sweep missed it. A wide window fits the board by its height, so the radius
+          // comes from the canvas's shorter side. The keepout's half-side is at least 3.2% of it
+          // (agni issue 2294).
           const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+          const reach = 0.02 * Math.min(box.width, box.height);
           for (let i = 0; i < 120; i++) {
             const a = (i / 120) * 6 * Math.PI;
-            const r = 0.02 * box.width * (0.3 + 0.7 * (i / 119));
+            const r = reach * (0.3 + 0.7 * (i / 119));
             await page.mouse.move(cx + r * Math.cos(a), cy + r * Math.sin(a));
             if (i % 30 === 0 && (await page.locator(".canvas-wrap [data-measure-feature]").first().textContent())) throw new Error("the sweep left the keepout");
           }
