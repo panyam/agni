@@ -70,8 +70,8 @@ github.com/mattn/go-isatty v0.0.20 h1:xfD0iDuEKnDkl03q4limB+vH+GxLEtL/jb4xVJSWWE
 github.com/mattn/go-isatty v0.0.20/go.mod h1:W+V8PltTTMOvKvAeJH7IuucS94S2C6jfK/D7dTCTo3Y=
 github.com/ncruces/go-strftime v1.0.0 h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOFAw7w=
 github.com/ncruces/go-strftime v1.0.0/go.mod h1:Fwc5htZGVVkseilnfgOVb9mKy6w1naJmn9CehxcKcls=
-github.com/panyam/goapplib v0.8.17 h1:/3v/bpQDZm9D60oU3eSoNDwOP/MWUKilqX83oSj18SM=
-github.com/panyam/goapplib v0.8.17/go.mod h1:URCDhSax6vu+McHuMUYYQYhSfzPmDEKQ7wGEPZnu6mA=
+github.com/panyam/goapplib v0.8.18 h1:S2+jToR3IL0qhaM4k9fJZaAO2UFGgWFM2ZvFNQPdBek=
+github.com/panyam/goapplib v0.8.18/go.mod h1:2pShANptypTaE8fTlIBRUqvZyibfKEXGryAcB6g0CsQ=
 github.com/panyam/goapplib/storage v0.8.17 h1:2qASg5loETPMslrCZMB8uqBlGGVjtDVXuHLcCYULKOQ=
 github.com/panyam/goapplib/storage v0.8.17/go.mod h1:hBABEY8M/Q+nAJl5A+KuXJKn6L07GABz+/u1r/zoixc=
 github.com/panyam/gocurrent v0.1.5 h1:vTS/D8XWq3+tK8fo6ljufbXeiF+9bSMWS8VuIDUqT8c=
@@ -80,8 +80,8 @@ github.com/panyam/goutils v0.1.17 h1:zHyDnNJKnDNu8ph2GJkrmEwdGY7xTRSyGPJe2xD6fHA
 github.com/panyam/goutils v0.1.17/go.mod h1:MyqYmsQontfyecNECIJzUIuI2Lpv7b/tkUvomL9XUWE=
 github.com/panyam/jaala v0.1.115 h1:6oXH76JMWfdpo+PTiRpKMhJO0trBlDXhys52jfDuTa4=
 github.com/panyam/jaala v0.1.115/go.mod h1:yBE49SXWZut+g/8qOTviUhn5eYRST83EIi24k6snELg=
-github.com/panyam/oneauth v0.3.31 h1:0QsVCvkijgHL76b4ojazhvLHQ8p/qospmwkRDJIryUc=
-github.com/panyam/oneauth v0.3.31/go.mod h1:cqpoY9Wc7wFGWtMpwMNP9aBV0CcIqj1pHmJvbu1osjU=
+github.com/panyam/oneauth v0.4.0 h1:Ua8ffmUn8jayT4dd6VZw9gGdzg28g1a+ssJ4vmCsFec=
+github.com/panyam/oneauth v0.4.0/go.mod h1:WgM6Qm2nn6qkxbxw3N9G3heSMlQVr+lFinn/vqwUNz4=
 github.com/panyam/oneauth/oauth2 v0.3.31 h1:lq6Id4RNY36ER8bzTFKGTgQcZFthL+PBrT3O0zdd12Q=
 github.com/panyam/oneauth/oauth2 v0.3.31/go.mod h1:CL+26WWjKmgpo2oSV7OnBR38CLlRXx0SebMd7TJ7Q2w=
 github.com/pierrec/lz4/v4 v4.1.28 h1:pPEPwRJ4kybBTfGt28q7lQsRJQHhC08axprdLD5Ppio=

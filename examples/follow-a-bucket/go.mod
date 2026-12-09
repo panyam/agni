@@ -8,7 +8,7 @@ require (
 	github.com/johannesboyne/gofakes3 v1.2.0
 	github.com/panyam/agni v0.0.0
 	github.com/panyam/agni/examples/common v0.0.0
-	github.com/panyam/demokit v0.0.35
+	github.com/panyam/demokit v0.0.36
 	github.com/panyam/goapplib/storage v0.8.17
 )
 
@@ -94,8 +94,8 @@ require (
 	github.com/muesli/ansi v0.0.0-20230316100256-276c6243b2f6 // indirect
 	github.com/muesli/cancelreader v0.2.2 // indirect
 	github.com/muesli/termenv v0.16.0 // indirect
-	github.com/panyam/demokit/notebook v0.0.35 // indirect
-	github.com/panyam/goapplib v0.8.17 // indirect
+	github.com/panyam/demokit/notebook v0.0.36 // indirect
+	github.com/panyam/goapplib v0.8.18 // indirect
 	github.com/panyam/goapplib/storage/drivers/azblob v0.8.17 // indirect
 	github.com/panyam/goapplib/storage/drivers/gcs v0.8.17 // indirect
 	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.17 // indirect
@@ -103,8 +103,8 @@ require (
 	github.com/panyam/gocurrent v0.1.5 // indirect
 	github.com/panyam/goutils v0.1.17 // indirect
 	github.com/panyam/jaala v0.1.115 // indirect
-	github.com/panyam/oneauth v0.3.31 // indirect
-	github.com/panyam/oneauth/oauth2 v0.3.31 // indirect
+	github.com/panyam/oneauth v0.4.0 // indirect
+	github.com/panyam/oneauth/oauth2 v0.4.0 // indirect
 	github.com/pierrec/lz4/v4 v4.1.28 // indirect
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c // indirect
 	github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10 // indirect
