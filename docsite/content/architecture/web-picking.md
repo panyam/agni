@@ -115,6 +115,13 @@ the packed sheet's `PrimitiveKey`s and answers with the same `Selection`, ranked
 - **The canvas indexes on the first click.** `PickIndex` lays a grid over the sheet's keyed
   primitives, and a pour or a frame line too big for the grid goes on a list it checks every time.
   A board that is only looked at never builds one.
+- **A plane's triangles sit in the grid's cells too.** A pour packs as one primitive of many
+  triangles. Past 64 triangles, the index buckets them by cell the first time a pick reaches the
+  pour, and a probe tests only the triangles in its own cell. Before, a probe in a clearance hole
+  matched no triangle and walked all of them, nine times a pick (agni issue 2181).
+- **Measure's snap asks for pins alone.** Where no feature lies near the cursor, the measuring tool
+  snaps the point through `PickIndex.pinAt`. `bestOf` ranks a pin first, so `pinAt` finds the pin
+  `pick` would, and it never tests a pour.
 - **A click samples SVG's nine probes**, the point and a ring 5 CSS pixels out, through the camera's
   inverse (`Camera.pixelToWorld`). A disc of the same radius would find a small pad between two
   probes that SVG misses, so the walk's footprint click picked a pin in WebGL and the part in SVG.
