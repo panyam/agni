@@ -9,17 +9,20 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `1fde106e`.
+Last pruned 2026-12-09, at `43d47f9a`.
 
 ## At a glance
 
 - **#2276, an MCP client signs in through Entra** (5 of 6). `make -C exercises mcp-oauth` passes
   steps 1 to 5 at `feac4828`. Nothing is ready. Step 6, Claude Code signing in by hand against the
   Azure sandbox, waits on #2275's live run.
-- **#2275, a customer's Azure from one `azure:` section** (5 of 7). `make -C exercises azure` passes
-  all six steps on kind at `8e506b9e`. Next ready is #2293 (P1), the gaps the kind run found. #2266
-  (P1) stays open for `AZURE=live`, a run against a real sandbox subscription. #2305 (P2)
-  evicts `--uploads-cache`, which today grows on the chart's claim.
+- **#2275, a customer's Azure from one `azure:` section** (7 of 10). PR 2306 closed #2293: a rebuilt
+  view folder restores its answers, a drop brings its own project and symbols, an empty drop
+  container mounts (goapplib v0.8.19), and `--check` checks S3 and GCS mounts too. `make -C
+  exercises azure` passed all six steps on kind at `43d47f9a` on its second run. The first run's step 5
+  failed: the restarted pod built 2 reads for one design. Next ready is #2309 (P1), that
+  intermittent restore, then #2305 (P2), evicting `--uploads-cache`, which grows on the chart's claim. #2266 (P1) stays open for `AZURE=live`, a run against a real sandbox
+  subscription.
 - **#2191, inspect a board quickly with no more server memory** (34 of 44). `make
   exercise-viewer-review` passed all 16 rows headed at `ec9ce85f`, the pour board's memory row at
   602.0 MiB against 605.3 MiB allowed. PR 2304 closed #2297 at `1fde106e`: with `--parts`, an open
@@ -43,7 +46,7 @@ Last pruned 2026-12-09, at `1fde106e`.
 
 - **The exercises live in `exercises/`**, run as `make -C exercises <name>`. #2287 (P2): `make
   serve`'s `STORE` is `file`, since the design-store exercise's `STORE ?= file` comes first.
-- **agni is on goapplib v0.8.18 (tsappkit 0.8.14), oneauth v0.4.0, mcpkit v0.8.28, servicekit
+- **agni is on goapplib v0.8.19 (tsappkit 0.8.14), oneauth v0.4.0, mcpkit v0.8.28, servicekit
   v0.2.10 and ci-actions v0.1.6.** v0.17.2 is the latest release.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
