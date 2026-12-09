@@ -10,7 +10,7 @@ GitHub Release body carries.
 
 ## [v0.17.2] - 2026-12-09
 
-Measure keeps up on boards with large planes, a server stays within its memory baseline with parts on, and a board view keeps its hidden layers in WebGL. Full write-up in [`RELEASES/v0.17.2.md`](RELEASES/v0.17.2.md).
+Measure keeps up on boards with large planes, board text can be shown, hidden or thinned by kind, a server stays within its memory baseline with parts on, and a board view keeps its hidden layers in WebGL. Full write-up in [`RELEASES/v0.17.2.md`](RELEASES/v0.17.2.md).
 
 ### Fixed
 
@@ -21,6 +21,7 @@ Measure keeps up on boards with large planes, a server stays within its memory b
 
 ### Added
 
+- Board text On, Off or Smart by kind, from the layer popup's Text section (PR 2291).
 - Measure's console line times the snap and the readout, and counts the board-edge segments (PRs 2282, 2290).
 - `tools/pourboard -keepout`, `-ring-points` and `-outline-points` (PRs 2282, 2290).
 
