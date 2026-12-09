@@ -45,6 +45,18 @@ The mask and paste rows open hidden, even with every layer shown, since a window
 agni reads these windows from KiCad, ODB++ and IPC-2581 boards. A via the mask leaves open draws
 its window on F.Mask or B.Mask too, and a tented via draws none (agni issue 2231).
 
+Say you show F.Fab on a dense board to see each part's outline. Every part also carries fab text:
+its value, its designator again, and often the author and licence lines its footprint library
+stamps, thousands of them across the board. The **Text** section at the foot of the layer list sets
+each kind of text apart from its layer: Designators, Values, Notes (a footprint's own text, such as
+those licence lines) and Board text (a title or a revision). Each is **On**, **Off** or **Smart**
+(agni issue 2251). Off hides that kind everywhere. Smart draws a kind's labels as room allows: a
+label drops when it would overlap one already drawn or when it is too small to read at this zoom,
+designators win over values, and a value or a note under the cursor draws ahead of the rest. So
+zoomed out you see the designators that fit, and zooming in brings in the rest. Designators and
+values start Smart, notes Off and board text On. The choice is yours, kept in the browser for every
+board.
+
 Turn a board view over and each layer on the side now in view takes the state of its partner on the
 side you left. Silkscreen you hid on the front stays hidden on the back, and so do the mask and paste.
 The view keeps its layers with its turn, so a reload brings both back.
