@@ -123,7 +123,7 @@ func (s *DesignViewService) WalkDesign(ctx context.Context, req *webapi.WalkDesi
 	}
 	p := WalkProto(w)
 	g, _ := snapGeometry(ctx, LoaderOr(snap, s.loader), snap, opts...)
-	annotateWalkSheets(p, g, m, traceBoard(ctx, LoaderOr(snap, s.loader), snap))
+	annotateWalkSheets(p, g, m, traceBoard(ctx, LoaderOr(snap, s.loader), snap, s))
 	return &webapi.WalkDesignResponse{Walk: p}, nil
 }
 

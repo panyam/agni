@@ -252,7 +252,8 @@ func TestTrialProfileCountsAnIPC2581FileAsTheBoard(t *testing.T) {
 
 // With --parts and no --answers-store, a server that has drawn the board holds neither the parsed
 // board nor a model, since an open builds no model and the cache keeps the board in its temp folder
-// (agni issue 2297). The check after it reads the board back, which is the positive control.
+// (agni issue 2297). The check after it builds its model over the board's parts and reads no board
+// either (agni issue 2302). The model it leaves is the positive control.
 func TestTrialProfileOfAServerWithPartsHoldsNoBoardOnceDrawn(t *testing.T) {
 	freshWorkspace(t)
 	cliMountSpecs = []string{"xp=" + filepath.Join("..", "..", "examples", "cross-probe-project")}
@@ -275,8 +276,13 @@ func TestTrialProfileOfAServerWithPartsHoldsNoBoardOnceDrawn(t *testing.T) {
 		if drawn[kind] != 0 {
 			t.Errorf("after the draw the cache holds %d %s entries; want none", drawn[kind], kind)
 		}
-		if checked[kind] == 0 {
-			t.Errorf("after the check the cache holds no %s; the check above would pass for nothing", kind)
-		}
+	}
+	// Before agni issue 2302 the model read the board whether or not a rule did. Now no board is
+	// read, and the model is the positive control.
+	if checked["board"] != 0 {
+		t.Errorf("after the check the cache holds %d boards; want none, since the check's model reads the board's parts", checked["board"])
+	}
+	if checked["model"] == 0 {
+		t.Error("after the check the cache holds no model; the check above would pass for nothing")
 	}
 }

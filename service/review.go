@@ -219,7 +219,7 @@ func (s *ReviewService) CreateReview(ctx context.Context, req *webapi.CreateRevi
 		if bl, ok := loader.(interface {
 			Board(context.Context, mounts.URI) (*geom.BoardGeometry, error)
 		}); ok {
-			board = locateBoard(ctx, bl, snap, m)
+			board = locateBoard(ctx, bl, snap, m, s.boardParts)
 		}
 		annotateSheets(reviewFindings(areas), g, m, unreadable, board)
 	}

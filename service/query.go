@@ -287,6 +287,9 @@ type designRead struct {
 	reg    *facts.Registry // the vocabulary base answers over, the project's library included
 	ov     Overlay
 	snap   Snap
+	// parts gives the board's index from its parts, nil when the host reads the board (agni issue
+	// 2302).
+	parts BoardPartsReader
 
 	geomLoaded bool
 	ix         sheetIndex
@@ -320,7 +323,7 @@ func (s *QueryService) read(ctx context.Context, snap Snap, qs ...query.Query) (
 	if err != nil {
 		return nil, err
 	}
-	return &designRead{loader: LoaderOr(snap, s.loader), u: u, source: source, model: model, base: baseOver(reg), reg: reg, ov: ov, snap: snap}, nil
+	return &designRead{loader: LoaderOr(snap, s.loader), u: u, source: source, model: model, base: baseOver(reg), reg: reg, ov: ov, snap: snap, parts: s.boardParts}, nil
 }
 
 // boardTierFor returns ReadBoard when any of qs names a board.* relation or predicate. A query's own
@@ -348,7 +351,7 @@ func (d *designRead) geometry(ctx context.Context, loader Loader) (sheetIndex, m
 		d.ix.unreadable = unreadable
 		// A board-only design's cells locate on its board, its only drawing (agni issue 1466).
 		if d.snap.BoardOnly() {
-			d.ix.board = locateBoard(ctx, loader, d.snap, nil)
+			d.ix.board = locateBoard(ctx, loader, d.snap, nil, d.parts)
 		}
 		if g != nil {
 			d.drawnComps, d.drawnNets = drawnEntities(g)

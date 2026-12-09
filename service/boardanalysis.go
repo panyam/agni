@@ -19,6 +19,9 @@ import (
 // serve from parts and could not, and the caller returns it.
 type BoardPartsReader interface {
 	AnalysisBoard(ctx context.Context, snap Snap) (src check.BoardPartsSource, unitsPerMm float64, ok bool, err error)
+	// boardIndex is the board's index, what a finding or a pick badges on the board, built from the
+	// board's parts. ok is false as for AnalysisBoard.
+	boardIndex(ctx context.Context, snap Snap) (ix *boardIndex, ok bool, err error)
 }
 
 // modelBoardParts is a BoardPartsReader bound to one snapshot, as buildModelEntry takes it. nil
@@ -40,7 +43,7 @@ func boardPartsFor(r BoardPartsReader, snap Snap) modelBoardParts {
 // once into a design-cache entry of its own, keyed by its hash, so a run's rules share a decoded
 // layer and the cache can drop one layer without the others.
 func (s *DesignViewService) AnalysisBoard(ctx context.Context, snap Snap) (check.BoardPartsSource, float64, bool, error) {
-	if !s.fromParts || s.parts == nil || snap.BoardRead().IsZero() {
+	if !s.fromParts || snap.BoardRead().IsZero() {
 		return check.BoardPartsSource{}, 0, false, nil
 	}
 	cat, err := s.boardPartCatalog(ctx, snap)
@@ -83,6 +86,43 @@ func (s *DesignViewService) AnalysisBoard(ctx context.Context, snap Snap) (check
 		},
 	}
 	return src, cat.GetUnitsPerMm(), true, nil
+}
+
+// boardIndex implements BoardPartsReader. It builds the index from the net index and placements
+// parts and the catalog's layer rows, once per cache under those parts' hashes, so it never goes
+// stale and never reads the parsed board.
+func (s *DesignViewService) boardIndex(ctx context.Context, snap Snap) (*boardIndex, bool, error) {
+	if !s.fromParts || snap.BoardRead().IsZero() {
+		return nil, false, nil
+	}
+	cat, err := s.boardPartCatalog(ctx, snap)
+	if err != nil {
+		if errors.Is(err, ErrNotFound) {
+			return nil, false, nil
+		}
+		return nil, false, err
+	}
+	build := func(ctx context.Context) (any, error) {
+		idx, err := analysisPart(ctx, s, snap, cat.GetNetIndex(), &geom.BoardNetIndex{})
+		if err != nil {
+			return nil, err
+		}
+		placed, err := analysisPart(ctx, s, snap, cat.GetPlacements(), &geom.BoardPlacements{})
+		if err != nil {
+			return nil, err
+		}
+		return newBoardIndex(idx, placed, cat.GetBoardLayers()), nil
+	}
+	var v any
+	if c := cacheOf(LoaderOr(snap, s.loader)); c != nil {
+		v, err = c.get(ctx, cacheKey("boardindexparts", cat.GetNetIndex().GetHash(), cat.GetPlacements().GetHash(), cat.GetGeometryKey()), build)
+	} else {
+		v, err = build(ctx)
+	}
+	if err != nil {
+		return nil, false, err
+	}
+	return v.(*boardIndex), true, nil
 }
 
 // analysisPart decodes the part ref names into m, once per cache. A failed read is not kept, so the

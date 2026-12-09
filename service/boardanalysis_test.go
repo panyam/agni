@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"reflect"
 	"sync/atomic"
 	"testing"
 	"testing/fstest"
@@ -48,16 +49,21 @@ func partsCheckHost(t *testing.T, parts bool) (*CheckService, *DesignViewService
 }
 
 // On a server that serves the board from parts, a check builds its model over the board's analysis
-// parts and parses no board (agni issue 2302). It answers what a check of the parsed board answers.
+// parts, badges its findings from the board index read from parts, and never parses or restores the
+// board (agni issue 2302). It answers what a check of the parsed board answers.
 func TestACheckOverPartsReadsTheAnalysisParts(t *testing.T) {
 	ctx := context.Background()
 	checks, view, cache, parses, snap := partsCheckHost(t, true)
 	if _, err := view.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap}); err != nil {
 		t.Fatal(err)
 	}
+	_, restored := cache.Tally("board")
 	got, err := checks.CheckDesign(ctx, &webapi.CheckDesignRequest{Snapshot: snap})
 	if err != nil {
 		t.Fatal(err)
+	}
+	if _, again := cache.Tally("board"); again != restored {
+		t.Errorf("the check restored the board %d times; want none, the index read from parts too", again-restored)
 	}
 	if n := parses.Load(); n != 1 {
 		t.Errorf("%d board parses, want the one that wrote the parts", n)
@@ -76,5 +82,31 @@ func TestACheckOverPartsReadsTheAnalysisParts(t *testing.T) {
 	}
 	if !proto.Equal(&webapi.CheckDesignResponse{Findings: got.GetFindings(), Verdicts: got.GetVerdicts()}, &webapi.CheckDesignResponse{Findings: want.GetFindings(), Verdicts: want.GetVerdicts()}) {
 		t.Errorf("a check over parts answered %d findings and %d verdicts; the parsed board's %d and %d", len(got.GetFindings()), len(got.GetVerdicts()), len(want.GetFindings()), len(want.GetVerdicts()))
+	}
+}
+
+// The board index read from a board's parts is the index the parsed board gives.
+func TestTheBoardIndexFromPartsIsTheParsedBoards(t *testing.T) {
+	ctx := context.Background()
+	_, view, _, _, snap := partsCheckHost(t, true)
+	sctx, s, err := view.projects.Snapshot(ctx, snap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := view.rawBoardFor(sctx, s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := newBoardIndexOf(b)
+	got, ok, err := view.boardIndex(sctx, s)
+	if err != nil || !ok {
+		t.Fatalf("boardIndex = %v, %v", ok, err)
+	}
+	if len(want.comps) == 0 || len(want.netLayers) == 0 {
+		t.Fatal("the parsed board's index is empty; the comparison proves nothing")
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("the index from parts differs from the parsed board's: %d parts, %d nets, %d net layers, %d rows against %d, %d, %d, %d",
+			len(got.comps), len(got.nets), len(got.netLayers), len(got.rows), len(want.comps), len(want.nets), len(want.netLayers), len(want.rows))
 	}
 }

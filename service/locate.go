@@ -44,7 +44,7 @@ func (s *DesignViewService) LocateSubjects(ctx context.Context, req *webapi.Loca
 	// A board-only design locates on its board whatever the request asks, since it lists no other
 	// sheet (agni issue 1466).
 	if req.GetBoard() || snap.BoardOnly() {
-		if ix.board, err = boardIndexFor(ctx, loader, snap.BoardRead()); err != nil {
+		if ix.board, err = boardIndexOf(ctx, loader, snap, s); err != nil {
 			return nil, err
 		}
 		ix.board = renamedIndex(ctx, loader, snap, ix.board, true)

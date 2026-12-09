@@ -259,7 +259,7 @@ func (s *CheckService) CheckDesign(ctx context.Context, req *webapi.CheckDesignR
 	}
 	g, unreadable := snapGeometry(ctx, LoaderOr(snap, s.loader), snap, ov.ReadOptions()...)
 	endLocate := timing.Begin(ctx, "locate")
-	annotateRunSheets(resp, g, m, unreadable, locateBoard(ctx, LoaderOr(snap, s.loader), snap, m))
+	annotateRunSheets(resp, g, m, unreadable, locateBoard(ctx, LoaderOr(snap, s.loader), snap, m, s.boardParts))
 	endLocate()
 	return resp, nil
 }

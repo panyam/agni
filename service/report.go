@@ -66,7 +66,7 @@ func (s *CheckService) GetCheckReport(ctx context.Context, req *webapi.GetCheckR
 	}
 	rep := CheckReportProto(u.String(), findings, rules)
 	g, unreadable := locateGeometry(ctx, LoaderOr(snap, s.loader), gu, ov.ReadOptions()...)
-	annotateReport(rep, g, m, unreadable, runBoardIndex(ctx, LoaderOr(snap, s.loader), snap.BoardRead(), m))
+	annotateReport(rep, g, m, unreadable, runBoardIndex(ctx, LoaderOr(snap, s.loader), snap, m, s.boardParts))
 	return &webapi.GetCheckReportResponse{Report: rep}, nil
 }
 

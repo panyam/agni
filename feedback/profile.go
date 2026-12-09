@@ -142,6 +142,9 @@ var cacheKinds = map[CacheKind]bool{
 	"viewrenames": true, "model": true, "model's board copy": true, "packedboard": true,
 	"packedboardkeys": true, "packedboardread": true, "packedboardrows": true,
 	"packedboardstackkeys": true, "boardparts": true,
+	// A check on a server with parts holds the board's decoded analysis parts and the board index
+	// built from them, not the board (agni issue 2302).
+	"analysispart": true, "boardindexparts": true,
 }
 
 // CacheKindOf is kind when the list names it, and CacheOther when it does not.

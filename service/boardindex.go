@@ -333,15 +333,32 @@ func pinKey(ref, pin string) string { return ref + "\x00" + pin }
 // so a run that never read the board does not read it to badge a finding.
 func locateBoard(ctx context.Context, loader interface {
 	Board(context.Context, mounts.URI) (*geom.BoardGeometry, error)
-}, snap Snap, m check.Model) *boardIndex {
+}, snap Snap, m check.Model, parts BoardPartsReader) *boardIndex {
 	if !snap.BoardOnly() {
-		return renamedIndex(ctx, loader, snap, runBoardIndex(ctx, loader, snap.BoardRead(), m), false)
+		return renamedIndex(ctx, loader, snap, runBoardIndex(ctx, loader, snap, m, parts), false)
 	}
-	ix, err := boardIndexFor(ctx, loader, snap.BoardRead())
+	ix, err := boardIndexOf(ctx, loader, snap, parts)
 	if err != nil {
 		return nil
 	}
 	return ix
+}
+
+// boardIndexOf is snap's board index, read from the board's parts when parts serves them (agni issue
+// 2302), and from the parsed board through boardIndexFor otherwise.
+func boardIndexOf(ctx context.Context, loader interface {
+	Board(context.Context, mounts.URI) (*geom.BoardGeometry, error)
+}, snap Snap, parts BoardPartsReader) (*boardIndex, error) {
+	if parts != nil {
+		ix, ok, err := parts.boardIndex(ctx, snap)
+		if err != nil {
+			return nil, err
+		}
+		if ok {
+			return ix, nil
+		}
+	}
+	return boardIndexFor(ctx, loader, snap.BoardRead())
 }
 
 // renamedIndex is ix answering a schematic net's name for the board net it is paired with
@@ -364,11 +381,11 @@ func renamedIndex(ctx context.Context, loader any, snap Snap, ix *boardIndex, bu
 // would cost seconds a reader asking about a schematic never sees.
 func traceBoard(ctx context.Context, loader interface {
 	Board(context.Context, mounts.URI) (*geom.BoardGeometry, error)
-}, snap Snap) *boardIndex {
+}, snap Snap, parts BoardPartsReader) *boardIndex {
 	if !snap.BoardOnly() {
 		return nil
 	}
-	return locateBoard(ctx, loader, snap, nil)
+	return locateBoard(ctx, loader, snap, nil, parts)
 }
 
 // runBoardIndex is the board index for a run whose model read the board, so its findings badge the
@@ -376,11 +393,11 @@ func traceBoard(ctx context.Context, loader interface {
 // to index, since the run already answered and a missing badge is all that is lost.
 func runBoardIndex(ctx context.Context, loader interface {
 	Board(context.Context, mounts.URI) (*geom.BoardGeometry, error)
-}, uri mounts.URI, m check.Model) *boardIndex {
+}, snap Snap, m check.Model, parts BoardPartsReader) *boardIndex {
 	if m == nil || !m.HasBoard() {
 		return nil
 	}
-	ix, err := boardIndexFor(ctx, loader, uri)
+	ix, err := boardIndexOf(ctx, loader, snap, parts)
 	if err != nil {
 		return nil
 	}
