@@ -44,7 +44,7 @@ func TestExerciseMCPOAuth(t *testing.T) {
 	o.listener, o.store, o.mcp, o.publicURL = ln, testStore(t, g.store), mcpHTTP, base
 	o.oidcSignIn = &oidcSignIn{issuer: iss.URL, clientID: oidcClientID, clientSecret: oidcSecret, allow: []string{"domain:example.com"}}
 	server := serveViewer(t, o)
-	x := &mcpOAuthRun{server: strings.TrimSuffix(server, "/"), iss: iss}
+	x := &mcpOAuthRun{t: t, server: strings.TrimSuffix(server, "/"), iss: iss, store: testStoreURL(t, g.store)}
 
 	rows := []exerciseRow{x.refusal()}
 	signIn := x.signIn()
@@ -83,6 +83,8 @@ func exerciseTable(rows []exerciseRow) string {
 
 // mcpOAuthRun is one run of the exercise against one server, carrying what each step hands the next.
 type mcpOAuthRun struct {
+	t       *testing.T
+	store   string
 	server  string
 	iss     *oidctest.Server
 	client  string
@@ -239,8 +241,10 @@ func (x *mcpOAuthRun) toolsAnswer() exerciseRow {
 	return exerciseRow{step, "ok", "design answers on bb, which ada's group hw is granted through her sign-in, and refuses oo"}
 }
 
-// refreshAndRevoke is step 4. The refresh token buys a new access token, and the used refresh token
-// is refused after it rotated.
+// refreshAndRevoke is step 4. The refresh token buys a new access token. Replaying the used refresh
+// token is refused, and as theft it ends the whole chain, the new access token too. Then ada signs in
+// again, and an operator revokes her with agni token revoke --person: /mcp refuses her new access
+// token at once, and her refresh token buys nothing.
 func (x *mcpOAuthRun) refreshAndRevoke() exerciseRow {
 	const step = "4. refresh and revoke"
 	fail := func(format string, a ...any) exerciseRow { return exerciseRow{step, "fail", fmt.Sprintf(format, a...)} }
@@ -248,17 +252,54 @@ func (x *mcpOAuthRun) refreshAndRevoke() exerciseRow {
 	if err != nil {
 		return fail("refreshing: %v", err)
 	}
-	c, err := x.mcp(next.Access)
-	if err != nil {
-		return fail("the refreshed token: %v", err)
-	}
-	if _, err := toolText(c, "designs", map[string]any{}); err != nil {
-		return fail("designs with the refreshed token: %v", err)
+	if err := x.works(next.Access); err != nil {
+		return fail("the refreshed access token: %v", err)
 	}
 	if _, err := x.token(url.Values{"grant_type": {"refresh_token"}, "refresh_token": {x.refresh}, "client_id": {x.client}}); err == nil {
 		return fail("the first refresh token bought a token again after it rotated")
 	}
-	return exerciseRow{step, "waits", "the refresh token bought a working token and its reuse was refused; revoking ada waits on agni token rm, this PR's next commit"}
+	if status := x.status(next.Access); status != http.StatusUnauthorized {
+		return fail("/mcp with the chain's access token after its refresh token was replayed answered %d, want 401", status)
+	}
+
+	if again := x.signIn(); again.status != "ok" {
+		return fail("signing ada in again: %s", again.detail)
+	}
+	if err := x.works(x.access); err != nil {
+		return fail("the new session's access token: %v", err)
+	}
+	sub := jwtSubject(x.access)
+	if sub == "" {
+		return fail("the access token names no subject")
+	}
+	out, err := runCobra(x.t, tokenCmd(), "revoke", "--person", sub, "--store", x.store)
+	if err != nil {
+		return fail("agni token revoke --person %s: %v", sub, err)
+	}
+	if status := x.status(x.access); status != http.StatusUnauthorized {
+		return fail("/mcp with %s's access token after the revoke answered %d, want 401", sub, status)
+	}
+	if _, err := x.token(url.Values{"grant_type": {"refresh_token"}, "refresh_token": {x.refresh}, "client_id": {x.client}}); err == nil {
+		return fail("%s's refresh token bought a token after the revoke", sub)
+	}
+	return exerciseRow{step, "ok", fmt.Sprintf("a refresh bought a working token, and replaying the used one ended the chain; after a second sign-in, %s, and /mcp refused the access token and the refresh token bought nothing", strings.TrimSpace(out))}
+}
+
+// jwtSubject reads the sub claim from a JWT's payload, unverified, to name the person to revoke.
+func jwtSubject(token string) string {
+	parts := strings.Split(token, ".")
+	if len(parts) != 3 {
+		return ""
+	}
+	body, err := base64.RawURLEncoding.DecodeString(parts[1])
+	if err != nil {
+		return ""
+	}
+	var c struct {
+		Sub string `json:"sub"`
+	}
+	_ = json.Unmarshal(body, &c)
+	return c.Sub
 }
 
 type tokenAnswer struct {
@@ -288,7 +329,18 @@ func (x *mcpOAuthRun) mcp(token string) (*client.Client, error) {
 	return c, nil
 }
 
-// status is what /mcp answers a server/discover sent with token.
+// works calls the designs tool with token, through an MCP client.
+func (x *mcpOAuthRun) works(token string) error {
+	c, err := x.mcp(token)
+	if err != nil {
+		return err
+	}
+	defer c.Close()
+	_, err = toolText(c, "designs", map[string]any{})
+	return err
+}
+
+// status is what /mcp answers a call sent with token. A refusal answers 401 before the body is read.
 func (x *mcpOAuthRun) status(token string) int {
 	req, _ := http.NewRequest(http.MethodPost, x.resource(), strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{}}`))
 	req.Header.Set("Content-Type", "application/json")
