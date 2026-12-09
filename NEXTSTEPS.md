@@ -14,7 +14,7 @@ Last pruned 2026-12-09, at `1c878bf0`.
 ## At a glance
 
 **Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**.
-24 of its 35 queued tickets are closed. Its exercise ran headless at `064868af6` after PR 2256, and only "Measure keeps up" failed, because it passes (p95 2.2 ms) while it still waits on #2181. Whether #2181 can close is the user's call. #2258 is next: its flip, mask and pop-out rows pass now, and the memory rows judge only headed, where the cut's peak (71.2 MB against 59.6 MB) is the one still over. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
+24 of its 35 queued tickets are closed. Its exercise ran headed at `064868af6` after PR 2256 and fails #2258's five rows (flip, mask, pop out, both peaks), plus "Measure keeps up", which passes (p95 2.9 ms) while it still waits on #2181. Whether #2181 can close is the user's call. #2258 is next. Headless the three layer rows pass, since the board draws in SVG, so they point at the rows the parts path hands a WebGL page. The memory rows judge only headed. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
 colour picker, kept per reader in localStorage (`agni.boardLayers.colours`). A theme button cycles
 light, dark and the system's through tsappkit's `ThemeManager`, every page colour is a variable in
 `BasePage.html`, and the browser draws DefaultStyle sheets as DarkStyle by
