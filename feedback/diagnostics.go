@@ -36,6 +36,9 @@ type IntervalLine struct {
 	// (--design-cache-bytes). A budget of 0 bounds nothing.
 	CacheHeld   int64 `json:"cache_held_bytes"`
 	CacheBudget int64 `json:"cache_budget_bytes"`
+	// PartsHeld is what the server's store of board parts holds in memory, measured (agni issue
+	// 2237). It is apart from CacheHeld, and the budget does not count it.
+	PartsHeld int64 `json:"parts_held_bytes"`
 	// Evictions and Refusals count, over the interval, the kept reads dropped to make room and the
 	// reads refused with resource_exhausted because they could not fit.
 	Evictions int64 `json:"evictions"`

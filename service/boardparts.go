@@ -11,6 +11,7 @@ import (
 	"sync"
 
 	"github.com/panyam/agni/core/render"
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"google.golang.org/protobuf/proto"
 )
@@ -79,6 +80,13 @@ func (m *MemoryPartStore) Open(ctx context.Context, key string) (io.ReadCloser, 
 	return io.NopCloser(bytes.NewReader(b)), int64(len(b)), nil
 }
 
+// Count is how many parts the store holds.
+func (m *MemoryPartStore) Count() int {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return len(m.parts)
+}
+
 // Held is how many bytes of parts the store holds.
 func (m *MemoryPartStore) Held() int64 {
 	m.mu.Lock()
@@ -86,9 +94,9 @@ func (m *MemoryPartStore) Held() int64 {
 	return m.held
 }
 
-// memoryPartsMax bounds the parts a DesignViewService keeps when its host names no store, as the
-// server's answer cache is bounded.
-const memoryPartsMax = 256 << 20
+// MemoryPartsMax bounds the parts a DesignViewService keeps when its host names no store, as the
+// server's answer cache is bounded. A host that makes its own MemoryPartStore starts from it.
+const MemoryPartsMax = 256 << 20
 
 // WithParts keeps the service's board parts in store rather than in memory.
 func (s *DesignViewService) WithParts(store PartStore) *DesignViewService {
@@ -99,7 +107,7 @@ func (s *DesignViewService) WithParts(store PartStore) *DesignViewService {
 func (s *DesignViewService) partStore() PartStore {
 	s.partsOnce.Do(func() {
 		if s.parts == nil {
-			s.parts = NewMemoryPartStore(memoryPartsMax)
+			s.parts = NewMemoryPartStore(MemoryPartsMax)
 		}
 	})
 	return s.parts
@@ -318,6 +326,12 @@ func (s *DesignViewService) OpenPart(ctx context.Context, key string) (io.ReadCl
 	if err != nil {
 		return nil, 0, err
 	}
+	return s.openSnapPart(ctx, snap, key)
+}
+
+// openSnapPart opens a part of snap's board from the store, and builds it again from snap when the
+// store dropped it.
+func (s *DesignViewService) openSnapPart(ctx context.Context, snap Snap, key string) (io.ReadCloser, int64, error) {
 	store := s.partStore()
 	rc, n, err := store.Open(ctx, key)
 	if err == nil || !errors.Is(err, ErrNotFound) {
@@ -336,4 +350,140 @@ func (s *DesignViewService) OpenPart(ctx context.Context, key string) (io.ReadCl
 		}
 	}
 	return nil, 0, s.stale("part", key, "gone from the board's parts")
+}
+
+// readPart decodes one of snap's parts into m.
+func (s *DesignViewService) readPart(ctx context.Context, snap Snap, ref *webapi.PartRef, m proto.Message) error {
+	rc, _, err := s.openSnapPart(ctx, snap, ref.GetKey())
+	if err != nil {
+		return err
+	}
+	defer rc.Close()
+	b, err := io.ReadAll(rc)
+	if err != nil {
+		return err
+	}
+	return proto.Unmarshal(b, m)
+}
+
+// ServeFromParts makes GetBoardLayers, GetBoardKeys and GetBoardFeatures answer from the board's
+// parts rather than from the kept packed board (agni issue 2237). The answers are the same bytes
+// either way, which TestTheBoardRpcsAnswerTheSameFromParts holds, so a host can measure the two
+// paths against each other in one build. `agni serve --board-parts` sets it.
+func (s *DesignViewService) ServeFromParts(on bool) *DesignViewService {
+	s.fromParts = on
+	return s
+}
+
+// boardLayersFromParts is GetBoardLayers read from the board's parts.
+func (s *DesignViewService) boardLayersFromParts(ctx context.Context, snap Snap, req *webapi.GetBoardLayersRequest) (*webapi.GetBoardLayersResponse, error) {
+	cat, err := s.boardPartCatalog(ctx, snap)
+	if err != nil {
+		return nil, err
+	}
+	if cat.GetGeometryKey() != req.GetGeometryKey() {
+		return nil, s.stale("geometry", req.GetGeometryKey(), cat.GetGeometryKey())
+	}
+	out := &webapi.GetBoardLayersResponse{}
+	for _, lp := range partsFor(cat, req.GetLayers()) {
+		if lp.GetGeometry() == nil {
+			continue
+		}
+		sheet := &geom.PackedSheet{}
+		if err := s.readPart(ctx, snap, lp.GetGeometry(), sheet); err != nil {
+			return nil, err
+		}
+		out.LayerSheets = append(out.LayerSheets, sheet)
+	}
+	if req.GetStackData() && cat.GetStack() != nil {
+		out.StackData = &geom.BoardStackView{}
+		if err := s.readPart(ctx, snap, cat.GetStack(), out.StackData); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// boardKeysFromParts is GetBoardKeys read from the board's parts.
+func (s *DesignViewService) boardKeysFromParts(ctx context.Context, snap Snap, req *webapi.GetBoardKeysRequest) (*webapi.GetBoardKeysResponse, error) {
+	cat, err := s.boardPartCatalog(ctx, snap)
+	if err != nil {
+		return nil, err
+	}
+	if cat.GetKeysKey() != req.GetKeysKey() {
+		return nil, s.stale("keys", req.GetKeysKey(), cat.GetKeysKey())
+	}
+	out := &webapi.GetBoardKeysResponse{}
+	for _, lp := range partsFor(cat, req.GetLayers()) {
+		if lp.GetKeys() == nil {
+			continue
+		}
+		k := &webapi.LayerKeys{}
+		if err := s.readPart(ctx, snap, lp.GetKeys(), k); err != nil {
+			return nil, err
+		}
+		out.LayerKeys = append(out.LayerKeys, k)
+	}
+	if req.GetStack() && cat.GetStackKeys() != nil {
+		stack := &geom.BoardStackKeys{}
+		if err := s.readPart(ctx, snap, cat.GetStackKeys(), stack); err != nil {
+			return nil, err
+		}
+		if len(stack.GetBodies()) > 0 || len(stack.GetDrills()) > 0 {
+			out.StackKeys = stack
+		}
+	}
+	return out, nil
+}
+
+// boardFeaturesFromParts is GetBoardFeatures read from the board's parts.
+func (s *DesignViewService) boardFeaturesFromParts(ctx context.Context, snap Snap, req *webapi.GetBoardFeaturesRequest) (*webapi.GetBoardFeaturesResponse, error) {
+	cat, err := s.boardPartCatalog(ctx, snap)
+	if err != nil {
+		return nil, err
+	}
+	if cat.GetGeometryKey() != req.GetGeometryKey() {
+		return nil, s.stale("geometry", req.GetGeometryKey(), cat.GetGeometryKey())
+	}
+	outline := &webapi.BoardOutline{}
+	if err := s.readPart(ctx, snap, cat.GetOutline(), outline); err != nil {
+		return nil, err
+	}
+	out := &webapi.GetBoardFeaturesResponse{Outline: outline.GetPaths(), UnitsPerMm: cat.GetUnitsPerMm()}
+	for _, lp := range partsFor(cat, req.GetLayers()) {
+		if lp.GetFeatures() == nil {
+			continue
+		}
+		set := &webapi.BoardFeatureSet{}
+		if err := s.readPart(ctx, snap, lp.GetFeatures(), set); err != nil {
+			return nil, err
+		}
+		out.Features = append(out.Features, set.GetFeatures()...)
+	}
+	if req.GetParts() {
+		fp := &webapi.BoardFootprints{}
+		if err := s.readPart(ctx, snap, cat.GetFootprints(), fp); err != nil {
+			return nil, err
+		}
+		out.Parts = fp.GetParts()
+	}
+	return out, nil
+}
+
+// partsFor is the catalog's entries for the named layers, in the order named, each once, as
+// pickLayers picks chunks. A layer the catalog lacks is left out.
+func partsFor(cat *webapi.BoardPartCatalog, layers []string) []*webapi.BoardLayerParts {
+	by := map[string]*webapi.BoardLayerParts{}
+	for _, lp := range cat.GetLayers() {
+		by[lp.GetLayer()] = lp
+	}
+	var out []*webapi.BoardLayerParts
+	seen := map[string]bool{}
+	for _, l := range layers {
+		if lp := by[l]; lp != nil && !seen[l] {
+			out = append(out, lp)
+		}
+		seen[l] = true
+	}
+	return out
 }

@@ -391,6 +391,9 @@ func (s *DesignViewService) GetBoardLayers(ctx context.Context, req *webapi.GetB
 	if err != nil {
 		return nil, err
 	}
+	if s.fromParts {
+		return s.boardLayersFromParts(ctx, snap, req)
+	}
 	read, err := s.packedBoardRead(ctx, snap)
 	if err != nil {
 		return nil, err
@@ -419,6 +422,9 @@ func (s *DesignViewService) GetBoardKeys(ctx context.Context, req *webapi.GetBoa
 	ctx, snap, err := s.heldSnapshot(ctx, "keys", req.GetKeysKey())
 	if err != nil {
 		return nil, err
+	}
+	if s.fromParts {
+		return s.boardKeysFromParts(ctx, snap, req)
 	}
 	keys, err := s.packedBoardKeys(ctx, snap)
 	if err != nil {
@@ -452,6 +458,9 @@ func (s *DesignViewService) GetBoardFeatures(ctx context.Context, req *webapi.Ge
 	ctx, snap, err := s.heldSnapshot(ctx, "geometry", req.GetGeometryKey())
 	if err != nil {
 		return nil, err
+	}
+	if s.fromParts {
+		return s.boardFeaturesFromParts(ctx, snap, req)
 	}
 	read, err := s.packedBoardRead(ctx, snap)
 	if err != nil {

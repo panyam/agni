@@ -35,6 +35,9 @@ type Diagnostics struct {
 	Keys *service.DesignKeys
 	// Cache is the server's design cache, for what it keeps of each design and its budget.
 	Cache *service.DesignCache
+	// Parts is the server's store of board parts held in memory, for an interval line's
+	// parts_held_bytes. Nil counts none.
+	Parts interface{ Held() int64 }
 	// Board counts a kept board for a design line. Nil leaves a line's board out.
 	Board func(*geom.BoardGeometry) *feedback.BoardShape
 
@@ -125,6 +128,10 @@ func (d *Diagnostics) Flush() {
 		held = d.Cache.Kept(nil).Bytes
 	}
 	evicted, refused := d.Cache.Evictions(), d.Cache.Refusals()
+	var parts int64
+	if d.Parts != nil {
+		parts = d.Parts.Held()
+	}
 
 	d.mu.Lock()
 	now := time.Now()
@@ -133,7 +140,7 @@ func (d *Diagnostics) Flush() {
 		Kind: feedback.DiagInterval, Time: now.Unix(),
 		Interval: now.Sub(d.last), Uptime: now.Sub(d.start),
 		IdleLive: d.idleLive, Live: live, Peak: peak,
-		CacheHeld: held, CacheBudget: budget,
+		CacheHeld: held, CacheBudget: budget, PartsHeld: parts,
 		Evictions: evicted - d.evicted, Refusals: refused - d.refused,
 		Requests: d.requests, Designs: len(d.active),
 	})

@@ -29,9 +29,12 @@ type Profile struct {
 	MaxRSS int64 `json:"max_rss_bytes"`
 	// SeedsOff says the server ran with --warm-seeds=false, as the Helm chart's pods do, so no viewer
 	// step built a browser-engine seed.
-	SeedsOff bool          `json:"seeds_off,omitempty"`
-	Steps    []ProfileStep `json:"steps"`
-	Viewers  []ViewerRun   `json:"viewers"`
+	SeedsOff bool `json:"seeds_off,omitempty"`
+	// BoardPartsOn says the server ran with --board-parts, so the board's layers, keys and features
+	// were answered from its parts (agni issue 2237).
+	BoardPartsOn bool          `json:"board_parts,omitempty"`
+	Steps        []ProfileStep `json:"steps"`
+	Viewers      []ViewerRun   `json:"viewers"`
 	// Held is what the server's design cache held once one viewer had walked every step, a line per
 	// kind of entry (agni issue 2198).
 	Held []HeldKind `json:"held,omitempty"`
@@ -121,6 +124,10 @@ type CacheKind string
 // their brotli copies. Its bytes are measured rather than estimated (agni issue 2207).
 const CompressedAnswers CacheKind = "compressed answers"
 
+// BoardParts is the server's store of board parts held in memory (agni issue 2237). Its bytes are
+// measured rather than estimated.
+const BoardParts CacheKind = "board parts"
+
 // CacheOther is any kind the list does not name, so a new kind in the engine never carries text
 // into a report unchecked.
 const CacheOther CacheKind = "other"
@@ -131,7 +138,7 @@ var cacheKinds = map[CacheKind]bool{
 	"parse": true, "design": true, "geometry": true, "board": true, "boardindex": true,
 	"viewrenames": true, "model": true, "model's board copy": true, "packedboard": true,
 	"packedboardkeys": true, "packedboardread": true, "packedboardrows": true,
-	"packedboardstackkeys": true,
+	"packedboardstackkeys": true, "boardparts": true,
 }
 
 // CacheKindOf is kind when the list names it, and CacheOther when it does not.
@@ -293,6 +300,9 @@ func (p *Profile) markdown(b *strings.Builder) {
 		} else if s.Step == ViewSeed && s.Status == StatusSkipped {
 			b.WriteString("\nThis build warms no browser-engine seeds, since it cannot name its version. A release build, or one from `make agni`, warms one per design it opens, which costs more.\n")
 		}
+	}
+	if p.BoardPartsOn {
+		b.WriteString("\nThe server ran with --board-parts, so it answered the board's layers, keys and features from its parts.\n")
 	}
 	if p.MaxRSS > 0 {
 		fmt.Fprintf(b, "\nThe OS counted at most %s resident across the whole profile.\n", mib(p.MaxRSS))

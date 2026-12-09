@@ -205,6 +205,8 @@ type DesignViewService struct {
 	// MemoryPartStore, made on first use.
 	parts     PartStore
 	partsOnce sync.Once
+	// fromParts answers the board rpcs from parts (see ServeFromParts).
+	fromParts bool
 }
 
 // NewDesignViewService returns a DesignViewService backed by the given ports and render style. A nil
