@@ -357,7 +357,7 @@ address ending `/view/` as the design.
 The public demo is this site, deployed with the docs. `make docs-site` builds the docsite into
 `docsite/dist`, which Pages serves at `/agni/`, writes the demo into `dist/demo/` under the base
 `/agni/demo/`, and runs `web/browser/site.spec.ts` against those files. The docs workflow runs that
-target and uploads the result, on every merge to main, and `make docs-deploy` dispatches the same
+target and uploads the result, on each published release, and `make docs-deploy` dispatches the same
 run by hand. The spec opens every seed listed in the built site, so a seed added to `DEMO_SEEDS` is
 checked on its first deploy.
 

@@ -1,33 +1,15 @@
 # Builds the agnids container image (the datasheet service, Dockerfile.agnids) and smoke-tests it,
 # without pushing anything.
 #
-# It installs torch and docling and takes minutes, so it runs on a push to main that changes what the
-# image is made from, and by hand, rather than on every PR (agni issue 1741). A break then shows up
-# within one merge and before any release, where `release` builds the same image again from the tag.
-# Its cache lives on main, which a release run can read. It builds both platforms, each on a runner
+# It installs torch and docling and takes minutes, so it runs when a release is published, and by
+# hand (agni issue 1741). A prerelease skips it. It builds both platforms, each on a runner
 # of its own architecture, because its arm64 half installs different torch wheels and release builds
 # it natively the same way.
 name: images-agnids
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - Dockerfile.agnids
-      - .dockerignore
-      - pnpm-lock.yaml
-      - pnpm-workspace.yaml
-      - datasheet/**
-      # agnids builds on the root module's store, mount and auth packages (agni issue 1847).
-      - internal/**
-      - mountset/**
-      - service/**
-      - web-shared/**
-      - go.mod
-      - go.sum
-      - hack/image_smoke.sh
-      - .github/workflows/images-agnids.yml
-      - .github/workflows/release.yml
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -35,6 +17,7 @@ permissions:
 
 jobs:
   build:
+    if: ${{ github.event_name != 'release' || !github.event.release.prerelease }}
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false

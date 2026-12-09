@@ -801,7 +801,7 @@ demo: ui
 
 # Documentation site. The live site is the s3gen app in docsite/, which owns its own targets
 # (make -C docsite run|build|gh-pages) and deploys via the docs.yml GitHub Actions workflow on
-# every push to main. ghserve/ghbuild are thin aliases to the docsite targets for muscle memory.
+# each published release. ghserve/ghbuild are thin aliases to the docsite targets for muscle memory.
 # docs-site builds what Pages serves, the demo included, and docs-deploy publishes by dispatching
 # that workflow, since Pages serves only its artifact. Regenerate the rule/relation catalog with
 # catalog-docs first if the engine catalog changed.
@@ -1206,7 +1206,7 @@ pdf2doc-all:
 
 # The TypeScript client (agni issue 1630): typecheck the client and its example, compile the client
 # as it would publish, and run its tests. The tests start an `agni serve` from bin/agni and replay
-# clients/wirefixtures/fixtures.json against it. CI runs this as its own job, ts-client.
+# clients/wirefixtures/fixtures.json against it. CI runs this in the clients job.
 .PHONY: ts-client-test
 ts-client-test: agni
 	cd clients/ts && pnpm run typecheck && pnpm run build && rm -rf dist

@@ -6,25 +6,9 @@ name: docs
 # (Settings -> Pages -> Build and deployment -> Source: GitHub Actions).
 
 on:
-  # Every merge to main, with no path filter, because the demo carries the engine as wasm and the
-  # viewer, so nearly any change to the repo changes what Pages serves.
-  push:
-    branches: [main]
-  # The BUILD half runs on a pull request too, because until it did, a docsite change could only be
-  # validated by merging it: this workflow had no pull_request trigger and Pages serves its artifact,
-  # so the first execution of any change to it was against the live site. Deploying stays on main.
-  # A pull request touching only the engine is not listed, since ci.yml's browser-test runs the same
-  # site spec on it.
-  pull_request:
-    paths:
-      - docsite/**
-      - .github/workflows/docs.yml
-      - Makefile
-      - hack/samples.pin
-      - cmd/agni/site*.go
-      - web/templates/SitePage.html
-      - web/browser/site.spec.ts
-      - web/vitest.site.config.ts
+  # Each published release. A prerelease skips it.
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -34,6 +18,7 @@ permissions:
 
 jobs:
   build:
+    if: ${{ github.event_name != 'release' || !github.event.release.prerelease }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -102,10 +87,7 @@ jobs:
 
   deploy:
     needs: build
-    # A pull request builds to prove the build works and publishes nothing.
-    if: github.event_name != 'pull_request'
-    # One publish at a time, which is what the workflow-level group used to give. It belongs here
-    # rather than over the whole workflow, so a PR build never queues behind a deploy.
+    # One publish at a time.
     concurrency:
       group: pages
       cancel-in-progress: false
