@@ -45,7 +45,7 @@ async function layerFetches(page: Page): Promise<{ method: string; transferred: 
 describe("a board's layers", () => {
   it("come over a cacheable GET, and a reload reads them from the browser's cache", async () => {
     await withPage(browser, async (page) => {
-      await page.goto(`${base()}/mounts/probe/boards/jetson-cut/view?mode=webgl&sheet=board`, { waitUntil: "commit" });
+      await page.goto(`${base()}/mounts/probe/boards/jetson-cut/view?mode=webgl&sheet=board&parts=0`, { waitUntil: "commit" });
       const first = await layerFetches(page);
       expect(first.length, "the first open asked for no layers").toBeGreaterThan(0);
       expect(first.every((f) => f.method === "GET")).toBe(true);

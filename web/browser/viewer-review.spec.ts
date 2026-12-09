@@ -24,7 +24,7 @@
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import type { Browser, Page, Request, Response } from "playwright-core";
 import { fromBinary } from "@bufbuild/protobuf";
-import { GetBoardCatalogResponseSchema, GetBoardLayersRequestSchema } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
+import { GetBoardCatalogResponseSchema, GetBoardLayersRequestSchema, GetPartsResponseSchema } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -178,8 +178,10 @@ async function crossBoard(page: Page, box: { x: number; y: number; width: number
   }
 }
 
-// LayerWatch records the board's rows from GetBoardCatalog and each layer GetBoardLayers asked for,
-// with when it asked. A GET carries its message in the URL, and a POST in its body.
+// LayerWatch records the board's rows and each layer the page fetched, with when it asked. The page
+// reads parts by default (agni issue 2320): GetParts answers the rows and names each layer's
+// geometry part by hash, and the page fetches /parts/{hash}. Under ?parts=0 GetBoardCatalog answers
+// the rows and GetBoardLayers names its layers, a GET in its URL and a POST in its body.
 interface LayerWatch {
   rows: Map<string, string>;
   asked: { at: number; layer: string }[];
@@ -187,8 +189,19 @@ interface LayerWatch {
 
 function watchLayers(page: Page): LayerWatch {
   const w: LayerWatch = { rows: new Map(), asked: [] };
+  const layerOf = new Map<string, string>();
+  // pending holds part fetches made before the spec read the catalog that names them, since the page
+  // fetches as soon as GetParts answers.
+  const pending: { at: number; hash: string }[] = [];
   page.on("request", (req: Request) => {
     const url = new URL(req.url());
+    if (url.pathname.startsWith("/parts/")) {
+      const hash = decodeURIComponent(url.pathname.slice("/parts/".length));
+      const layer = layerOf.get(hash);
+      if (layer) w.asked.push({ at: Date.now(), layer });
+      else pending.push({ at: Date.now(), hash });
+      return;
+    }
     if (!url.pathname.endsWith("/GetBoardLayers")) return;
     let bytes: Uint8Array | undefined;
     const message = url.searchParams.get("message");
@@ -199,6 +212,22 @@ function watchLayers(page: Page): LayerWatch {
     for (const layer of fromBinary(GetBoardLayersRequestSchema, bytes).layers) w.asked.push({ at, layer });
   });
   page.on("response", (resp: Response) => {
+    if (new URL(resp.url()).pathname.endsWith("/GetParts") && resp.ok()) {
+      void resp
+        .body()
+        .then((b) => {
+          const cat = fromBinary(GetPartsResponseSchema, new Uint8Array(b)).catalog;
+          if (cat.case !== "board") return;
+          for (const r of cat.value.boardLayers) w.rows.set(r.name, r.side);
+          for (const lp of cat.value.layers) if (lp.geometry) layerOf.set(lp.geometry.hash, lp.layer);
+          for (const p of pending.splice(0)) {
+            const layer = layerOf.get(p.hash);
+            if (layer) w.asked.push({ at: p.at, layer });
+          }
+        })
+        .catch(() => {});
+      return;
+    }
     if (!new URL(resp.url()).pathname.endsWith("/GetBoardCatalog")) return;
     void resp
       .body()
@@ -298,13 +327,13 @@ describe("the viewer improvements exercise", () => {
         const open = await timed(page, () => page.goto(`${probe.server.base}/mounts/probe/boards/jetson-cut/view?mode=webgl&sheet=board&timing=1`, { waitUntil: "commit" }));
         drawnAt = t0 + open.ms;
         const before = [...new Set(watch.asked.filter((a) => a.at <= drawnAt).map((a) => a.layer))];
-        if (before.length === 0) throw new Error("the board drew with no GetBoardLayers request before it");
+        if (before.length === 0) throw new Error("the board drew with no layer fetched before it");
         return `first draw in ${Math.round(open.ms)} ms, ${before.length} layers asked before it: ${before.join(", ")}`;
       });
 
       // #2185: the first frame asks for the side in view alone.
       await step("one side first", "jetson-cut", { needs: ["open the board"] }, async () => {
-        if (watch.rows.size === 0) throw new Error("no GetBoardCatalog answer was read");
+        if (watch.rows.size === 0) throw new Error("no GetParts or GetBoardCatalog answer was read");
         const before = [...new Set(watch.asked.filter((a) => a.at <= drawnAt).map((a) => a.layer))];
         const other = before.filter((l) => watch.rows.get(l) === "back" || watch.rows.get(l) === "inner");
         if (other.length > 0) throw new Error(`the first frame asked for ${other.join(", ")} from the other side or inside`);
