@@ -8,11 +8,14 @@ import (
 	"io"
 	"strings"
 
-	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
 	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
-	sdk "github.com/Azure/azure-sdk-for-go/sdk/storage/azblob"
+	"golang.org/x/oauth2/google"
 
 	azdrv "github.com/panyam/goapplib/storage/drivers/azblob"
+	gcsdrv "github.com/panyam/goapplib/storage/drivers/gcs"
+	s3drv "github.com/panyam/goapplib/storage/drivers/s3"
+	"github.com/panyam/goapplib/storage/mounts"
+	"github.com/panyam/goapplib/storage/mounts/bucket"
 
 	"github.com/panyam/agni/internal/records/sqlrecords"
 )
@@ -20,6 +23,15 @@ import (
 // ErrNotChecked means a check has nothing to reach for its URL, such as a store in a local folder.
 // agni serve --check reports it as skipped rather than failed.
 var ErrNotChecked = errors.New("nothing to reach")
+
+// NotChecked is an error that says why a check was skipped, and that errors.Is reports as
+// ErrNotChecked.
+func NotChecked(why string) error { return notChecked(why) }
+
+type notChecked string
+
+func (e notChecked) Error() string        { return string(e) }
+func (e notChecked) Is(target error) bool { return target == ErrNotChecked }
 
 // probeBlob is what ProbeBucket writes. A blob store names a blob by its hash, so every check writes
 // the same blob and the bucket holds one probe however often it runs.
@@ -59,49 +71,56 @@ func ProbeBucket(ctx context.Context, flag, url string, opts ...Option) error {
 	return nil
 }
 
-// ListContainer lists one name under an azblob://<account>/<container>/<prefix> mount source,
-// signed as the server signs, so it needs only a reader role and reads no file. An empty container
-// passes. Another scheme returns ErrNotChecked.
-func ListContainer(ctx context.Context, source string, opts ...Option) error {
-	rest, ok := strings.CutPrefix(source, "azblob://")
-	if !ok {
-		return ErrNotChecked
-	}
+// CheckSource asks whether an s3://, gs:// or azblob:// mount source is there and readable, signed as
+// the server signs --uploads, through the bucket driver's Check (agni issue 2293). It lists one level
+// under the source, so it needs only a reader role and reads no file. An empty Azure container
+// passes, and a missing bucket or container, or a prefix with nothing under it, is not found.
+// Another scheme returns ErrNotChecked.
+func CheckSource(ctx context.Context, source string, opts ...Option) error {
 	var o options
 	for _, f := range opts {
 		f(&o)
 	}
-	parts := strings.SplitN(strings.Trim(rest, "/"), "/", 3)
-	if len(parts) < 2 || parts[0] == "" || parts[1] == "" {
-		return fmt.Errorf("%s names no container; write it as azblob://<account>/<container>/<prefix>", source)
-	}
-	account, cont, prefix := parts[0], parts[1], ""
-	if len(parts) == 3 {
-		prefix = strings.TrimSuffix(parts[2], "/") + "/"
-	}
-	creds, err := azdrv.DefaultCredentials(account)
-	if err != nil {
-		return err
-	}
-	var aopts []azdrv.Option
-	if o.azblobEndpoint != "" {
-		aopts = append(aopts, azdrv.WithEndpoint(o.azblobEndpoint))
-	}
-	client, err := azdrv.NewClient(account, creds, aopts...)
-	if err != nil {
-		return err
-	}
-	one := int32(1)
-	pager := client.NewListBlobsFlatPager(cont, &sdk.ListBlobsFlatOptions{Prefix: &prefix, MaxResults: &one})
-	if _, err := pager.NextPage(ctx); err != nil {
-		var re *azcore.ResponseError
-		if errors.As(err, &re) {
-			return fmt.Errorf("listing %s: %d %s", cont, re.StatusCode, re.ErrorCode)
+	scheme, rest, _ := strings.Cut(source, "://")
+	var d *bucket.Driver
+	var creds mounts.Credentials
+	switch scheme {
+	case "s3":
+		var so []s3drv.Option
+		if o.s3Endpoint != "" {
+			so = append(so, s3drv.WithEndpoint(o.s3Endpoint))
 		}
-		return fmt.Errorf("listing %s: %w", cont, err)
+		d, creds = s3drv.New(nil, so...), mounts.AWSCredentials{DefaultChain: true}
+	case "gs":
+		var gopts []gcsdrv.Option
+		if o.gcsEndpoint != "" {
+			gopts = append(gopts, gcsdrv.WithEndpoint(o.gcsEndpoint))
+		}
+		d = gcsdrv.New(nil, gopts...)
+		if ts, err := google.DefaultTokenSource(ctx, gcsReadOnly); err == nil {
+			creds = mounts.Bearer(ts)
+		} else if o.gcsEndpoint == "" {
+			return fmt.Errorf("no Application Default Credentials: %w", err)
+		}
+	case "azblob":
+		var aopts []azdrv.Option
+		if o.azblobEndpoint != "" {
+			aopts = append(aopts, azdrv.WithEndpoint(o.azblobEndpoint))
+		}
+		account, _, _ := strings.Cut(rest, "/")
+		var err error
+		if creds, err = azdrv.DefaultCredentials(account); err != nil {
+			return err
+		}
+		d = azdrv.New(nil, aopts...)
+	default:
+		return ErrNotChecked
 	}
-	return nil
+	return d.Check(ctx, source, creds)
 }
+
+// gcsReadOnly is the OAuth scope CheckSource signs a gs:// source with, since it only lists.
+const gcsReadOnly = "https://www.googleapis.com/auth/devstorage.read_only"
 
 // PingStore opens a connection to a postgres:// --store and pings it, signing in with an Entra
 // token when the URL names azure_auth=entra. It runs no migration and reads no record. Another
