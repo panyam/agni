@@ -90,7 +90,8 @@ func serveCmd() *cobra.Command {
 	var diagPath, diagKeyFile string
 	var diagEvery time.Duration
 	warmSeedsFlag := true
-	var boardPartsFlag bool
+	var partsFlag bool
+	var prepareWait time.Duration
 	var engine string
 	var wasmMaxBytes int64
 	var embedOrigins []string
@@ -300,7 +301,8 @@ func serveCmd() *cobra.Command {
 				pprof:          pprofAddr,
 				diagnostics:    diag,
 				noWarmSeeds:    !warmSeedsFlag,
-				boardParts:     boardPartsFlag,
+				parts:          partsFlag,
+				prepareWait:    prepareWait,
 				engine:         engine,
 				wasmMaxBytes:   wasmMaxBytes,
 				embedOrigins:   embedOrigins,
@@ -343,11 +345,14 @@ func serveCmd() *cobra.Command {
 	c.Flags().Int64Var(&designFilesMaxBytes, "design-files-max-bytes", service.DesignFilesMaxBytes, "the most a design's files may add up to, an archive's members counted unpacked (agni issue 1998). A design over it opens on the server engine, since the browser would fetch every file, and `check --remote` cannot send it. 0 takes the default")
 	c.Flags().Int64Var(&designCacheBytesFlag, "design-cache-bytes", -1, "how many bytes the kept reads may hold, by estimate. Past it the least recently used go first, and a read that cannot fit is refused with resource_exhausted rather than run. The default, -1, is half of GOMEMLIMIT, or of the container's cgroup memory limit, and bounds nothing when neither is set. 0 bounds nothing")
 	c.Flags().Int64Var(&queryBudgetWarn, "query-budget-warn", defaultQueryBudgetWarn, "log each query whose work passes this, with a suggested --query-budget; 0 logs nothing")
-	c.Flags().BoolVar(&boardPartsFlag, "board-parts", true, "answer a board's layers, keys and features from its parts, the pieces GetBoardParts lists, rather than from the packed board the cache keeps (agni issue 2237). The parts are kept on disk beside --answers-store, or in a temp folder, so once they are written the server drops the packed board. --board-parts=false keeps the packed board in memory and answers from it, as before, for measuring the two paths in one build")
+	c.Flags().BoolVar(&partsFlag, "parts", true, "keep a design's board layers and schematic sheets as parts, the pieces GetParts lists, and answer them from the parts rather than from reads the cache keeps (agni issues 2237 and 2240). The parts sit on disk beside --answers-store, or in a temp folder, and a design written to --store is made into parts when it arrives, with a manifest GetPartsManifest answers. Once they are written the server drops the packed board and the drawing. --parts=false keeps both in memory and answers from them, as before, for measuring the two paths in one build")
+	c.Flags().BoolVar(&partsFlag, "board-parts", true, "the old name of --parts")
+	_ = c.Flags().MarkDeprecated("board-parts", "use --parts")
+	c.Flags().DurationVar(&prepareWait, "prepare-wait", time.Minute, "how long a write that sets wait_prepared, such as `agni designs put`, waits for the design's parts before it answers anyway (agni issue 2240). 0 waits as long as the preparing takes")
 	c.Flags().BoolVar(&warmSeedsFlag, "warm-seeds", true, "build a design's browser-engine seed in the background whenever a request names the design, so a page analysing it in the browser finds the seed built (agni issues 1572, 2122). A seed borrows the board the server parsed, and reading and packing the rest added about 90 MiB to Jetson's first open (agni issue 2129). false builds a seed only when a browser-engine page asks for it, as a server whose viewers use the server engine wants")
 	c.Flags().StringVar(&diagPath, "diagnostics", "", "append a JSON line to this file at every --diagnostics-interval: one for the server's memory and design cache, and one for each design a request touched, with its shape, what the server keeps of it and what its requests cost (agni issue 2123). Every field is a number or a word from a fixed list, so the file names no design and can be sent on. - writes to standard output. Empty writes none")
 	c.Flags().DurationVar(&diagEvery, "diagnostics-interval", time.Minute, "how often --diagnostics writes its lines")
-	c.Flags().StringVar(&diagKeyFile, "diagnostics-key-file", "", "a file whose bytes key the number --diagnostics gives each design, which is also the routing key the server issues for it (agni issue 1827). Replicas given one key number a design alike, so their lines join and a router sends a design's requests to one of them; nobody without the key can tell which design a number is. It also signs the part tokens GetBoardParts hands out, so replicas accept each other's (agni issue 2247). It works without --diagnostics. Empty draws a key for this process alone")
+	c.Flags().StringVar(&diagKeyFile, "diagnostics-key-file", "", "a file whose bytes key the number --diagnostics gives each design, which is also the routing key the server issues for it (agni issue 1827). Replicas given one key number a design alike, so their lines join and a router sends a design's requests to one of them; nobody without the key can tell which design a number is. It also signs the part tokens GetParts hands out, so replicas accept each other's (agni issue 2247). It works without --diagnostics. Empty draws a key for this process alone")
 	c.Flags().IntVar(&coldOpens, "cold-opens", 1, "how many designs the server reads at once when they are not in its design cache (agni issue 1827). A read past that waits, so a burst of first opens doesn't parse every design in memory at once. Viewers of one design share its read. 0 reads any number at once")
 	c.Flags().StringVar(&pprofAddr, "pprof", "", "serve Go's runtime profiles at /debug/pprof/ on this loopback address, such as localhost:6060, on a listener of its own (agni issue 1966). go tool pprof http://localhost:6060/debug/pprof/heap shows where a live server's memory goes. A profile names the designs the server holds and the endpoint asks nobody who they are, so an address off loopback is refused; reach it on a pod with kubectl port-forward. Empty serves none")
 	c.Flags().DurationVar(&slowRequest, "slow-request", 0, "log each request that takes longer than this (e.g. 2s), with the stage that took the most, which cache tier answered each read, its slowest rules, the routing key it carried, and its query plan when evaluating was the slowest stage; 0 logs nothing. A client can ask for any request's breakdown with an Agni-Timing header")
@@ -479,9 +484,11 @@ type viewerOpts struct {
 	// onParts, when non-nil, is handed the server's store of board parts, so `trial --profile` can
 	// report what it holds (agni issue 2237).
 	onParts func(service.PartStore)
-	// boardParts answers the board's layers, keys and features from its parts (--board-parts, agni
-	// issue 2237).
-	boardParts bool
+	// parts keeps a design's board layers and sheets as parts and answers from them (--parts, agni
+	// issues 2237 and 2240).
+	parts bool
+	// prepareWait caps how long a write with wait_prepared waits for its parts (--prepare-wait).
+	prepareWait time.Duration
 	// partsURL is where the board's parts are kept: --answers-store's URL, whose folder or prefix
 	// holds them under parts/. Empty keeps them in a temp folder for this process alone (see
 	// storeurl.OpenParts).
@@ -829,10 +836,10 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		return err
 	}
 	defer closeParts()
-	// A part's fetch carries a token GetBoardParts minted under this key. It comes from
+	// A part's fetch carries a token GetParts minted under this key. It comes from
 	// --diagnostics-key-file's key, so replicas given one file accept each other's tokens (agni issue
 	// 2247). With no file it lives as long as the process, and a restart sends a client back to
-	// GetBoardParts for fresh tokens.
+	// GetParts for fresh tokens.
 	partTokenKey := keys.Derive("part tokens")
 	if o.onParts != nil {
 		o.onParts(parts)
@@ -945,15 +952,28 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		return err
 	}
 	designSvc.WithRouting(keys).WithImportLimits(o.importMaxFiles, o.importMaxBytes)
-	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.boardParts)
-	// With --answers-store, a design written to --store is prepared in the background: ingested
-	// with its board, and its board packed, so the cache and the store hold its answers before anyone
-	// opens it (agni issue 2045). Every write reaches the catalog, so the one hook hears them all.
+	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts)
+	// With --answers-store or --parts, a design written to --store is prepared in the background:
+	// ingested with its board, and made into parts, or its board packed without --parts, so the cache
+	// and the stores hold its answers before anyone opens it (agni issues 2045 and 2240). Every write
+	// reaches the catalog, so the one hook hears them all.
 	var prep *service.Preparer
-	if o.answers != nil {
+	if o.answers != nil || o.parts {
 		prep = service.NewPreparer(life, checkSvc.Snapshots(), designView, cache, budget.Log)
 		defer prep.Close()
 		designSvc.OnChange(prep.Arrived)
+	}
+	if o.parts {
+		var manifests service.ManifestStore = service.NewMemoryManifests()
+		if o.answers != nil {
+			manifests = service.ManifestsIn(o.answers)
+		}
+		prep.WithManifests(manifests, designSvc.Stored)
+		designSvc.WithPartsManifests(manifests, prep.Wait, o.prepareWait)
+		// Parts no manifest names go once they are older than partsGrace, such as an earlier
+		// version's (agni issue 2240).
+		referrer := service.PartsReferrer(manifests, designSvc.DesignNames, parts)
+		spawn(func() { sweepParts(life, parts, referrer, cmd.ErrOrStderr()) })
 	}
 	if o.prepared != nil {
 		o.prepared(cache, prep)

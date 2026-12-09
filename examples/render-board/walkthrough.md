@@ -100,7 +100,7 @@ KiCad and IPC-2581 both produce the board sidecar, and this example reads the Ki
 
 > A server answers a viewer from the board's parts rather than from the whole board (agni issue
 > 2237). A part is one layer's geometry, keys or features, the stack, the outline or the
-> footprints, each stored once in a folder under the SHA-256 of its bytes. `GetBoardParts` lists
+> footprints, each stored once in a folder under the SHA-256 of its bytes. `GetParts` lists
 > them in a small catalog and hands out a token for each. A client fetches a part from
 > `/parts/{hash}?t={token}`, and the server sends the file. A browser that accepts brotli gets the
 > copy the server wrote beside a part over 1 KiB. A fetch with no token is refused, so a hash that

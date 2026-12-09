@@ -47,7 +47,7 @@ import (
 type profileOptions struct {
 	viewers     int
 	noWarmSeeds bool
-	// boardParts runs every server as `agni serve --board-parts` does (agni issue 2237).
+	// boardParts runs every server as `agni serve --parts` does (agni issues 2237 and 2240).
 	boardParts bool
 }
 
@@ -89,7 +89,7 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 		mem.Reset()
 	}
 
-	srv, err := startServing(m, viewerOpts{noWarmSeeds: o.noWarmSeeds, boardParts: o.boardParts})
+	srv, err := startServing(m, viewerOpts{noWarmSeeds: o.noWarmSeeds, parts: o.boardParts})
 	if err != nil {
 		return nil, err
 	}
@@ -125,7 +125,7 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 		// A cold run starts from a server that has read nothing, with what the first one held returned
 		// to the OS, so its peak is its own.
 		debug.FreeOSMemory()
-		cold, err := startServing(m, viewerOpts{noWarmSeeds: o.noWarmSeeds, boardParts: o.boardParts})
+		cold, err := startServing(m, viewerOpts{noWarmSeeds: o.noWarmSeeds, parts: o.boardParts})
 		if err != nil {
 			return nil, err
 		}
@@ -136,7 +136,7 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 	}
 
 	if viewers > 0 {
-		restored, err := restoredRun(ctx, m, def, viewerOpts{noWarmSeeds: o.noWarmSeeds, boardParts: o.boardParts}, mem)
+		restored, err := restoredRun(ctx, m, def, viewerOpts{noWarmSeeds: o.noWarmSeeds, parts: o.boardParts}, mem)
 		if err != nil {
 			return nil, err
 		}
@@ -321,7 +321,7 @@ func restoredRun(ctx context.Context, m mounts.Mount, def *webapi.Snapshot, base
 	if version == "" {
 		version = "profile"
 	}
-	o := viewerOpts{noWarmSeeds: base.noWarmSeeds, boardParts: base.boardParts, answers: answers, answersVersion: version, partsURL: "file:///" + filepath.ToSlash(dir)}
+	o := viewerOpts{noWarmSeeds: base.noWarmSeeds, parts: base.parts, answers: answers, answersVersion: version, partsURL: "file:///" + filepath.ToSlash(dir)}
 	filler, err := startServing(m, o)
 	if err != nil {
 		return feedback.ViewerRun{}, err
@@ -394,7 +394,7 @@ func (s *profileServer) partStore() service.PartStore {
 	return nil
 }
 
-// startServing starts the server `agni serve` runs with o, such as --board-parts or --diagnostics in
+// startServing starts the server `agni serve` runs with o, such as --parts or --diagnostics in
 // a test, and returns once it answers. It serves the API alone, m alone, with serve's cache defaults.
 func startServing(m mounts.Mount, o viewerOpts) (*profileServer, error) {
 	noWarmSeeds := o.noWarmSeeds

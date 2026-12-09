@@ -1,0 +1,218 @@
+---
+title: "A design as parts"
+description: "How a server turns a design's board layers and schematic sheets into parts when the design is written, lists them in catalogs and a manifest, and serves each part by the hash of its bytes."
+---
+
+A server opens a 134 MB pour board. Before parts, it parsed the whole file, kept all of it in the
+design cache, packed every layer and kept those chunks too. A 16-sheet schematic went the same way:
+the cache kept every sheet's drawing, 19.7 MiB on Jetson, and each sheet a viewer drew copied all
+of it. A viewer only ever asks for pieces (agni issues 2196 and 2240).
+
+This page describes a design as parts. A part is one message's bytes, such as one board layer's
+packed geometry or one sheet's packed drawing, and its hash is the SHA-256 of those bytes. A server
+writes a design's parts once, lists them in small catalogs, and sends each part from its store when
+a client asks for it by hash. The parts hold exactly what `GetBoardLayers`, `GetBoardKeys`,
+`GetBoardFeatures` and `GetSheet` answer, so a client can move to them with no change in what it
+draws.
+
+## Producers
+
+A producer turns one kind of a design's data into parts (`service/partset.go`). Two exist:
+
+| Producer | Reads | Makes | Variants |
+|---|---|---|---|
+| `board` | the board and the netlist its keys join | each layer's geometry, keys and features, the stack, the outline, the footprints | one |
+| `sheets` | the schematic drawing and the netlist its wire ids come from | one packed drawing per sheet | one per layout and symbol source |
+
+A producer hands each part on as it makes it and keeps only its ref, so it never holds all its
+parts at once. The board producer packs one chunk, hands on its geometry and keys, and drops it
+before it packs the next (agni issue 2246). The sheets producer does the same a sheet at a time.
+Neither ever holds the whole packed board or every packed sheet. The board is still parsed whole,
+and an EDIF schematic too, so the parse sets each one's floor (agni issue 2253 streams EDIF).
+
+A producer also names its version, the tiers it reads, and the variants to make when a design is
+written. A new kind of part, such as each net's copper, is a new producer, a new catalog message,
+and a new case in `GetParts`.
+
+## The catalogs
+
+`DesignViewService.GetParts` names a snapshot and a kind, and answers that kind's catalog with a
+token for each part. The kind is `board`, or `sheets` with a layout and a symbol source as
+`GetSheet` takes them. The answer's `catalog` is a oneof of `BoardPartCatalog` and
+`SheetPartCatalog`.
+
+### The board's
+
+A `BoardPartCatalog` holds:
+
+- `geometry_key` and `keys_key`, the same keys `GetBoardCatalog` answers. Either catalog's keys open
+  `GetBoardLayers`, `GetBoardKeys` and `GetBoardFeatures`.
+- The board's rows, so a Layers panel draws before any part arrives.
+- One `BoardLayerParts` per chunk, naming its `geometry`, `keys` and `features` parts and its
+  `PayloadStats`. A chunk that draws nothing has no geometry part, and a layer with no copper has no
+  features part.
+- The `stack` and `stack_keys` parts, when the board file states a stack.
+- The `outline` and `footprints` parts, and `units_per_mm`.
+
+Each part is named by a `PartRef`. It carries the part's hash, `sha256:` and the SHA-256 of its
+bytes in hex, the size in bytes, a media type naming the message the bytes decode as, and the
+content encodings the store keeps a copy in. A `PartRef` has the fields, numbers and values of
+goapplib's `BlobRef`, which `TestAPartRefIsShapedAsGoapplibsBlobRef` holds, so tsappkit's
+`fetchBlob` takes one as it is. agni keeps its own copy so its five language clients need no
+goapplib protos. A `PartRef` says nothing about where the part lives. A server, a replica behind a router and the browser engine each resolve
+a key their own way, and a URL in the catalog would tie the catalog to one host.
+
+"Part" here means a piece of a board's read. The `footprints` part lists placed parts in the
+component sense, as `GetBoardFeatures` does when asked for parts.
+
+| Part | Decodes as | Same bytes as |
+|---|---|---|
+| a layer's `geometry` | `agni.v1.geom.PackedSheet`, no `key_columns` | one chunk of `GetBoardLayers` |
+| a layer's `keys` | `agni.v1.webapi.LayerKeys` | one entry of `GetBoardKeys` |
+| a layer's `features` | `agni.v1.webapi.BoardFeatureSet` | `GetBoardFeatures` for that layer |
+| `stack` | `agni.v1.geom.BoardStackView` | `GetBoardLayers`' `stack_data` |
+| `stack_keys` | `agni.v1.geom.BoardStackKeys` | `GetBoardKeys`' `stack_keys` |
+| `outline` | `agni.v1.webapi.BoardOutline` | `GetBoardFeatures`' `outline` |
+| `footprints` | `agni.v1.webapi.BoardFootprints` | `GetBoardFeatures`' `parts` |
+
+`TestBoardPartsHoldWhatTheBoardRpcsAnswer` holds each row of that table on the Jetson cut.
+
+### The sheets'
+
+A `SheetPartCatalog` holds the layout and symbol source it was drawn under, and one `SheetPart` per
+sheet in the drawing's order: its id, name and parent, a `packed` part that decodes as
+`agni.v1.geom.PackedSheet`, and its `PayloadStats`. The part is the bytes `GetSheet` answers in
+PACKED for that sheet, wire net ids included. The catalog also carries the drawing's design name and
+its undrawn and back-annotated placements, so `GetSummary` answers from it.
+`TestSheetPartsHoldWhatGetSheetAnswers` holds every sheet's part to `GetSheet` on Jetson's 15 KiCad
+sheets and on an EDIF design.
+
+The sheets' catalog is kept apart from the board's, since a schematic edit and a board edit go stale
+apart.
+
+## The fetch
+
+A client fetches a part with `GET /parts/{hash}?t={token}`, outside Connect. A Connect answer is one
+message, so the server would marshal the whole part into memory to send it. The server serves
+`/parts/` with goapplib's `blobs.Handler` over its part store, so a part in a folder goes out as a
+file and the server never holds it.
+
+- The answer is the part's bytes, `application/x-protobuf`, with its `Content-Length`. A file
+  answers a `Range` request.
+- A part over 1 KiB has a brotli copy, and its `PartRef` lists `br`. A request that accepts brotli
+  gets the copy with `Content-Encoding: br`. The server writes the copies, four at a time, before
+  the catalog answers. The full pour board's 49 MB of parts take 6.2 MB as copies, in about a
+  quarter of a second.
+- Its ETag is the hash, and it is `private, max-age=31536000, immutable`. A request naming the ETag
+  in `If-None-Match` answers 304.
+- A hash that is not `sha256:` and 64 lowercase hex digits answers 400, and a hash the store lacks
+  answers 404. `HEAD` answers the headers alone.
+- tsappkit's `fetchBlob` checks the bytes it fetched against the hash and the size.
+
+The viewer reads a board, and each sheet in WebGL, this way when its address carries `?parts=1` and
+the page talks to a server. Without it, the viewer asks the board rpcs and `GetSheet`, and the server
+answers them from the same parts.
+
+## Access
+
+`GetParts` answers a token for each part in `tokens`, by hash, beside the catalog rather than in
+it, so the catalog stays the same bytes for every caller. A token is goapplib's `blobs.MintToken`,
+an HMAC over the hash and an expiry, and the fetch checks it with `blobs.AllowToken`. A fetch with
+no token, an expired one or another part's answers 403, and the client asks `GetParts` again. A
+hash that leaks into a log opens nothing on its own.
+
+The key comes from `--diagnostics-key-file` (agni issue 2247). Replicas given one file sign tokens
+alike, so a catalog from one replica opens parts on another. Without the file each process draws its
+own key, and a restart sends every client back for fresh tokens.
+A token lives between six and twelve hours: its expiry is rounded to six hours, so one window's
+tokens are the same bytes, a part's URL stays the same, and a reload reads the part from the
+browser's cache. With `--auth` the fetch also sits behind the sign-in every rpc does.
+
+## The store
+
+The service keeps parts in a `PartStore`, which is goapplib's `blobs.Store`. The service package
+does no file I/O (C13), so the host opens the store and hands it in with `WithParts`. A
+`DesignViewService` with none keeps its parts in a goapplib `blobs.Memory`, which holds every part until
+a sweep removes it and passes goapplib's store contract.
+
+`agni serve` opens the store with `storeurl.OpenParts`, from `--answers-store`:
+
+| `--answers-store` | Where the parts go |
+|---|---|
+| `file:///srv/agni/answers` | `/srv/agni/answers/parts`, kept across restarts |
+| `s3://`, `gs://` or `azblob://` | the bucket's `<prefix>/parts`, behind a copy in a temp folder |
+| empty | a temp folder this process removes when it stops |
+
+Each catalog goes in the design cache's persistent tier. A server that restarts over the same store
+restores a catalog and sends its parts without reading the design. A restored catalog may name a
+part the store lost, as when the store was a temp folder or a sweep removed it. `GetParts` makes any
+such part again before it hands the catalog out, and an rpc that reads a lost part does the same.
+
+A built catalog drops its producer's sources from the cache, since the rpcs then read the parts. The
+board's drops its packed entries, and `GetBoardCatalog` answers from the board's catalog, which holds
+its keys, rows and stats. The sheets' drops the drawing, `GetSheet` in PACKED reads a sheet's part,
+and `GetSummary` reads the catalog. SVG, highlights and analysis still read the drawing, and the
+persistent tier restores it for them rather than reading the file again.
+
+## Preparing a design when it is written
+
+A design written to `--store` is made into parts in the background as the write lands, by the
+`Preparer` (`service/prepare.go`). It ingests the design, runs each producer's variants, and records
+each in the design's manifest, a `PartsManifest`. A manifest entry holds:
+
+- the producer and variant, such as `sheets` under the file's own layout;
+- `inputs`, a SHA-256 over the producer's version, the style, the design record's config, packs and
+  flattening, and each file of the artifacts the producer's tiers read;
+- the state, `BUILDING`, `DONE` or `FAILED`, and the catalog, which is written as a part too;
+- how many parts the catalog names, when the build finished and how long it took;
+- `building`, set while a newer build runs or after one failed. Readers keep reading `catalog` until
+  the newer one is done.
+
+The Preparer passes over a producer whose inputs and version match a done entry. So writing the same
+files again makes nothing, and a new board file makes the board's parts again and leaves the sheets'
+as they were. The inputs name artifacts by their file hashes and not their paths, since every write
+serves the design from a new revision's folder. Parts are named by their bytes, so a sheet that did
+not change keeps its part, and only the changed sheet's part is new.
+
+`ImportDesignFiles`, `UpdateArtifact` and `BatchUpdateArtifacts` take `wait_prepared`. The write then
+answers once the Preparer is done with the design, or once `--prepare-wait` has passed, a minute by
+default. A slow or failed preparation fails nothing, since the files are written.
+`DesignService.GetPartsManifest` answers the manifest at any time, and `agni designs push` waits and
+prints a line per kind:
+
+```
+parts: board ready, 109 parts in 4200 ms
+parts: sheets (faithful|glyph) ready, 16 parts in 900 ms
+```
+
+Manifests sit beside the parts: in `--answers-store`, or in memory when the server has none. A read
+of a design no write reached, such as one in a mounted folder, still builds its catalogs when it
+first asks, as before.
+
+## Sweeping old parts
+
+A part no manifest names, such as an earlier version's or a deleted design's, is removed once it is
+a day old. `agni serve` sweeps the parts store every hour with `service.PartsReferrer`, which names
+each stored design's catalogs and every part they list. A mounted design's parts are named by no
+manifest, so they go after a day too, and the next read that needs one makes it again.
+
+## Measuring the switch
+
+`--parts` is on by default, and `--board-parts` is its old name. `--parts=false` keeps the packed
+board and the drawing in the cache and answers the rpcs from them, as before parts. `TestTheBoardRpcsAnswerTheSameFromParts` holds the
+two paths to the same answers, so a run with each measures the same build.
+
+- `make measure-board-parts RUNS=3` opens the full pour board in a browser on a fresh server per
+  mode, in turn: `off`, `on`, and `parts`, which is on with the page at `?parts=1`. It reports
+  medians of the first draw, the board's bytes and requests before it, the page's JS heap after the
+  draw and with every layer shown, how many board requests a reload takes from the browser's cache,
+  each server's peak and live heap and CPU time, and what its design cache holds at the end.
+- `agni trial --profile --parts=false` profiles the kept path, so a profile with it and one without
+  compare the two.
+- `--diagnostics` interval lines carry `cache_held_bytes`, `parts_held_bytes` and `cpu_ns`, the CPU
+  the process used over the interval. `parts_held_bytes` counts a `blobs.Memory` alone, since a
+  folder's parts are on disk.
+
+Packing the board a chunk at a time took the full pour board's server peak with parts on from 666 MB
+to 602 MB, and to 568 MB with the page fetching the parts itself, medians of three runs each (agni
+issue 2246). With parts off both builds peaked at about 635 MB.

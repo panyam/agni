@@ -28,6 +28,9 @@ import (
 	"github.com/panyam/agni/readers/formats"
 )
 
+// boardKind asks GetParts for the board's catalog.
+var boardKind = &webapi.GetPartsRequest_Board{Board: &webapi.BoardPartsKind{}}
+
 // jetsonPartsService serves the Jetson cut's board through a caching loader, as boardreads_test does.
 func jetsonPartsService(t *testing.T) (*DesignViewService, string) {
 	t.Helper()
@@ -101,22 +104,22 @@ func openPart(t *testing.T, svc *DesignViewService, ref *webapi.PartRef) proto.M
 func TestBoardPartsHoldWhatTheBoardRpcsAnswer(t *testing.T) {
 	svc, snap := jetsonPartsService(t)
 	ctx := context.Background()
-	// GetBoardParts goes first, so the keys it hands out must open the other reads on their own.
-	resp, err := svc.GetBoardParts(ctx, &webapi.GetBoardPartsRequest{Snapshot: snap})
+	// GetParts goes first, so the keys it hands out must open the other reads on their own.
+	resp, err := svc.GetParts(ctx, &webapi.GetPartsRequest{Snapshot: snap, Kind: boardKind})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := svc.GetBoardLayers(ctx, &webapi.GetBoardLayersRequest{GeometryKey: resp.GetCatalog().GetGeometryKey()}); err != nil {
+	if _, err := svc.GetBoardLayers(ctx, &webapi.GetBoardLayersRequest{GeometryKey: resp.GetBoard().GetGeometryKey()}); err != nil {
 		t.Fatalf("GetBoardLayers by the parts catalog's geometry_key: %v", err)
 	}
-	if _, err := svc.GetBoardKeys(ctx, &webapi.GetBoardKeysRequest{KeysKey: resp.GetCatalog().GetKeysKey()}); err != nil {
+	if _, err := svc.GetBoardKeys(ctx, &webapi.GetBoardKeysRequest{KeysKey: resp.GetBoard().GetKeysKey()}); err != nil {
 		t.Fatalf("GetBoardKeys by the parts catalog's keys_key: %v", err)
 	}
 	old, err := svc.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap})
 	if err != nil {
 		t.Fatal(err)
 	}
-	cat := resp.GetCatalog()
+	cat := resp.GetBoard()
 	if cat.GetGeometryKey() != old.GetGeometryKey() || cat.GetKeysKey() != old.GetKeysKey() {
 		t.Errorf("catalog keys = %s, %s; want GetBoardCatalog's %s, %s", cat.GetGeometryKey(), cat.GetKeysKey(), old.GetGeometryKey(), old.GetKeysKey())
 	}
@@ -199,7 +202,7 @@ func TestBoardPartsHoldWhatTheBoardRpcsAnswer(t *testing.T) {
 	}
 }
 
-// A part the store lost is put back from the snapshot that listed it: by GetBoardParts before it
+// A part the store lost is put back from the snapshot that listed it: by GetParts before it
 // hands the catalog out, and by a board rpc that reads it (agni issue 2237). So a catalog the
 // persistent tier restored still serves after its store's folder has gone.
 func TestABoardPartTheStoreLostIsPutBack(t *testing.T) {
@@ -214,23 +217,23 @@ func TestABoardPartTheStoreLostIsPutBack(t *testing.T) {
 			t.Fatalf("sweeping the store removed %d parts (%v) and left %d; want it emptied", n, err, store.Count())
 		}
 	}
-	resp, err := svc.GetBoardParts(ctx, &webapi.GetBoardPartsRequest{Snapshot: snap})
+	resp, err := svc.GetParts(ctx, &webapi.GetPartsRequest{Snapshot: snap, Kind: boardKind})
 	if err != nil {
 		t.Fatal(err)
 	}
-	refs := catalogRefs(resp.GetCatalog())
+	refs := catalogRefs(resp.GetBoard())
 	lose()
-	if _, err := svc.GetBoardParts(ctx, &webapi.GetBoardPartsRequest{Snapshot: snap}); err != nil {
+	if _, err := svc.GetParts(ctx, &webapi.GetPartsRequest{Snapshot: snap, Kind: boardKind}); err != nil {
 		t.Fatal(err)
 	}
 	for _, ref := range refs {
 		if ok, _ := store.Has(ctx, blobs.Hash(ref.GetHash())); !ok {
-			t.Errorf("GetBoardParts left the lost %s part %s out of the store", partMessage(ref), ref.GetHash())
+			t.Errorf("GetParts left the lost %s part %s out of the store", partMessage(ref), ref.GetHash())
 		}
 	}
 	lose()
-	first := resp.GetCatalog().GetLayers()[0]
-	layers, err := svc.GetBoardLayers(ctx, &webapi.GetBoardLayersRequest{GeometryKey: resp.GetCatalog().GetGeometryKey(), Layers: []string{first.GetLayer()}})
+	first := resp.GetBoard().GetLayers()[0]
+	layers, err := svc.GetBoardLayers(ctx, &webapi.GetBoardLayersRequest{GeometryKey: resp.GetBoard().GetGeometryKey(), Layers: []string{first.GetLayer()}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -239,35 +242,35 @@ func TestABoardPartTheStoreLostIsPutBack(t *testing.T) {
 	}
 }
 
-// Under WithPartTokens, GetBoardParts hands out a token for each part that blobs.CheckToken takes
+// Under WithPartTokens, GetParts hands out a token for each part that blobs.CheckToken takes
 // for that part alone, so the host's blobs.AllowToken lets only a caller it answered fetch a part
 // (agni issue 2237). With no key it hands out none.
-func TestGetBoardPartsHandsOutATokenForEachPart(t *testing.T) {
+func TestGetPartsHandsOutATokenForEachPart(t *testing.T) {
 	svc, snap := jetsonPartsService(t)
 	ctx := context.Background()
-	resp, err := svc.GetBoardParts(ctx, &webapi.GetBoardPartsRequest{Snapshot: snap})
+	resp, err := svc.GetParts(ctx, &webapi.GetPartsRequest{Snapshot: snap, Kind: boardKind})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(resp.GetTokens()) != 0 {
-		t.Fatalf("with no key, GetBoardParts handed out %d tokens, want none", len(resp.GetTokens()))
+		t.Fatalf("with no key, GetParts handed out %d tokens, want none", len(resp.GetTokens()))
 	}
 	key := []byte("a key of sixteen bytes or more")
 	svc.WithPartTokens(key, time.Hour)
-	resp, err = svc.GetBoardParts(ctx, &webapi.GetBoardPartsRequest{Snapshot: snap})
+	resp, err = svc.GetParts(ctx, &webapi.GetPartsRequest{Snapshot: snap, Kind: boardKind})
 	if err != nil {
 		t.Fatal(err)
 	}
-	refs := catalogRefs(resp.GetCatalog())
+	refs := catalogRefs(resp.GetBoard())
 	if len(refs) < 10 || len(resp.GetTokens()) != len(refs) {
-		t.Fatalf("GetBoardParts handed out %d tokens for %d parts, want one each, and at least ten parts", len(resp.GetTokens()), len(refs))
+		t.Fatalf("GetParts handed out %d tokens for %d parts, want one each, and at least ten parts", len(resp.GetTokens()), len(refs))
 	}
-	again, err := svc.GetBoardParts(ctx, &webapi.GetBoardPartsRequest{Snapshot: snap})
+	again, err := svc.GetParts(ctx, &webapi.GetPartsRequest{Snapshot: snap, Kind: boardKind})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !maps.Equal(again.GetTokens(), resp.GetTokens()) {
-		t.Error("a second GetBoardParts in the same window minted other tokens, so a part's URL changes and the browser's cache misses")
+		t.Error("a second GetParts in the same window minted other tokens, so a part's URL changes and the browser's cache misses")
 	}
 	// A token is subject.expiry.mac, and the expiry falls on a half-hour, so every call in one
 	// half-hour mints the same token.
@@ -426,5 +429,32 @@ func TestAPartRefIsShapedAsGoapplibsBlobRef(t *testing.T) {
 	}
 	if as.GetHash() != ref.GetHash() || as.GetSize() != ref.GetSize() || as.GetType() != ref.GetType() || len(as.GetEncodings()) != 1 {
 		t.Errorf("a PartRef read as a BlobRef is %v, want %v", &as, ref)
+	}
+}
+
+// The board's parts are packed a chunk at a time, so building them never packs the whole board into
+// the cache's packedboardread or packedboardkeys entry (agni issue 2246). A GetBoardLayers without
+// parts still packs it whole.
+func TestBoardPartsPackNoWholeBoard(t *testing.T) {
+	svc, snap := jetsonPartsService(t)
+	cache := svc.loader.(*CachingLoader).cache
+	ctx := context.Background()
+	if _, err := svc.GetParts(ctx, &webapi.GetPartsRequest{Snapshot: snap, Kind: boardKind}); err != nil {
+		t.Fatal(err)
+	}
+	for _, layer := range []string{"packedboardread", "packedboardkeys"} {
+		if built, restored := cache.Tally(layer); built+restored != 0 {
+			t.Errorf("building the board's parts built %s %d times and restored it %d, want neither", layer, built, restored)
+		}
+	}
+	cat, err := svc.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.GetBoardLayers(ctx, &webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: []string{"F.Cu"}}); err != nil {
+		t.Fatal(err)
+	}
+	if built, _ := cache.Tally("packedboardread"); built != 1 {
+		t.Errorf("GetBoardLayers without parts built packedboardread %d times, want once, so this test checks nothing", built)
 	}
 }

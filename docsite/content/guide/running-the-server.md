@@ -264,7 +264,9 @@ agni designs put memory_unit schematic ./memory_unit-fixed/ --type schematic --r
 `push` puts the folder's schematic, with its sheets, and its board as two artifacts of the design.
 `put` later replaces the schematic, every sheet in one write, and leaves the board alone. With
 `--type schematic` the server refuses the folder if its files read as a board or a netlist, and
-writes nothing (agni issue 2217). The `check`, `diff` and `query` commands then name the stored
+writes nothing (agni issue 2217). Both wait while the server makes the design's board layers and
+sheets into parts, and `push` prints a line per kind, such as `parts: board ready, 109 parts in 4200
+ms` (see [A design as parts](../../architecture/parts/), agni issue 2240). The `check`, `diff` and `query` commands then name the stored
 design instead of a folder, and the server reads its own copy (agni issue 1695):
 
 ```bash
@@ -1483,9 +1485,9 @@ agni serve --store file:///srv/agni/meta --uploads file:///srv/agni/files \
 ```
 
 The store keeps a design's parse and derived design, its drawings, its board, the board's packed
-rows, layers and keys, and its catalog of parts. The parts themselves sit under `parts/` in the
+rows, layers and keys, its catalogs of parts, and each stored design's parts manifest. The parts themselves sit under `parts/` in the
 folder or prefix, each with a brotli copy, and the server sends them from there (see
-[A board as parts](../../architecture/board-parts/)). With no `--answers-store`, the parts go in a
+[A design as parts](../../architecture/parts/)). With no `--answers-store`, the parts go in a
 temp folder the server removes when it stops. Each entry records the content of every file its read touched. A
 server restores an entry only when those files read the same now, so an edited design is read
 again. An entry names its files by their paths on the server. A replica restores it when it mounts
@@ -1494,16 +1496,19 @@ build that wrote it, so a new release builds its own answers and never reads an 
 plain `go build` from a dirty tree names no build and keeps nothing in the store, and `make agni`
 stamps one.
 
-With the flag set, a design written to `--store` is prepared in the background. An upload, a link,
-an import, a sync and an added design all count. The server ingests the design with its board and
-packs the board, one design at a time, so the store holds its answers before anyone opens it. Then
+With the flag set, or with `--parts`, which is on by default, a design written to `--store` is
+prepared in the background. An upload, a link, an import, a sync and an added design all count. The
+server ingests the design with its board and makes its board layers and schematic sheets into parts,
+one design at a time, so the stores hold its answers before anyone opens it. A write that sets
+`wait_prepared`, as `agni designs push` and `put` do, answers once that is done, or after
+`--prepare-wait`. Then
 it drops the design from its own cache. Behind a router, the replica that took the write is rarely
 the one the design's viewers reach, so it keeps none of the design, and the first open on any
-replica restores it (agni issue 1827). The write answers before the preparing starts. A failed
+replica restores it (agni issue 1827). Any other write answers before the preparing starts. A failed
 preparation is logged, and the write stands. A design in a mounted folder is stored when someone
 first opens it.
 
-Under `--board-parts=false`, the compressed bytes a server sends for a board's layers stay in
+Under `--parts=false`, the compressed bytes a server sends for a board's layers stay in
 memory, and a restored server compresses each layer again the first time someone asks for it.
 
 ## Where a server's memory goes

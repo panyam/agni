@@ -28,16 +28,18 @@ describe("panel registry", () => {
     expect(ids).not.toContain("details");
   });
 
-  it("starts Sheets in the left drawer, the findings and their references in one right drawer, and Review in another", () => {
+  it("starts Sheets in the left drawer, and the findings, Review and the comparisons each in a right drawer", () => {
     const at = (id: string) => VIEWER_PANELS.find((p) => p.id === id)?.defaultPlacement;
     expect(at("overview")).toEqual({ kind: "drawer", edge: "left", drawer: "sheets" });
     for (const id of ["checks", "rules", "lexicon", "coverage"]) expect(at(id)).toEqual({ kind: "drawer", edge: "right", drawer: "checks" });
     expect(at("review")).toEqual({ kind: "drawer", edge: "right", drawer: "review" });
-    for (const id of ["canvas", "properties", "parts", "query", "trace", "tables", "diff", "changes"]) expect(at(id)).toBeUndefined();
+    for (const id of ["agreement", "diff", "changes"]) expect(at(id)).toEqual({ kind: "drawer", edge: "right", drawer: "compare" });
+    for (const id of ["canvas", "properties", "parts", "query", "trace", "tables"]) expect(at(id)).toBeUndefined();
     expect(defaultChips()).toEqual([
       { drawer: "sheets", edge: "left", panels: ["overview"], title: "Sheets" },
       { drawer: "checks", edge: "right", panels: ["checks", "rules", "lexicon", "coverage"], title: "Checks" },
       { drawer: "review", edge: "right", panels: ["review"], title: "Review" },
+      { drawer: "compare", edge: "right", panels: ["agreement", "diff", "changes"], title: "Agreement" },
     ]);
   });
 
@@ -45,6 +47,8 @@ describe("panel registry", () => {
     expect(LAYOUT_KEY).not.toBe("agni-work-page-dockview-layout-v3");
     // A v4 save holds Checks and Review in one right drawer, and would load that way.
     expect(LAYOUT_KEY).not.toBe("agni-dock-v4");
+    // A v5 save holds Agreement, Diff and Changes in the grid beside the canvas.
+    expect(LAYOUT_KEY).not.toBe("agni-dock-v5");
   });
 });
 
@@ -76,9 +80,6 @@ describe("defaultLayout", () => {
       { id: "query", direction: "below", ref: "canvas" },
       { id: "trace", direction: "within", ref: "query" },
       { id: "tables", direction: "within", ref: "query" },
-      { id: "diff", direction: "within", ref: "canvas" },
-      { id: "changes", direction: "within", ref: "canvas" },
-      { id: "agreement", direction: "within", ref: "canvas" },
     ]);
   });
 
@@ -134,16 +135,17 @@ describe("the viewer's dock", () => {
     expect(v.dock.where("overview")).toEqual({ kind: "drawer", edge: "left", drawer: "sheets" });
     expect(v.dock.where("checks")).toEqual({ kind: "drawer", edge: "right", drawer: "checks" });
     expect(v.dock.where("review")).toEqual({ kind: "drawer", edge: "right", drawer: "review" });
+    for (const id of ["agreement", "diff", "changes"]) expect(v.dock.where(id)).toEqual({ kind: "drawer", edge: "right", drawer: "compare" });
     expect(v.dock.where("canvas")).toEqual({ kind: "grid" });
     v.dock.place("checks", { kind: "grid" });
     expect(document.querySelectorAll('[data-dock-panel="checks"]').length).toBe(1);
     expect(v.dock.where("checks")).toEqual({ kind: "grid" });
   });
 
-  it("adds a drawer button for Sheets, Checks and Review beside the Panels menu, which opens and closes its drawer", () => {
+  it("adds a drawer button for Sheets, Checks, Review and the comparisons beside the Panels menu, which opens and closes its drawer", () => {
     const { v, menu } = boot();
     const buttons = [...menu.querySelectorAll<HTMLButtonElement>(".dock-drawer-btn")];
-    expect(buttons.map((b) => b.textContent)).toEqual(["Sheets", "Checks", "Review"]);
+    expect(buttons.map((b) => b.textContent)).toEqual(["Sheets", "Checks", "Review", "Agreement"]);
     expect(menu.querySelector(".dock-panels-btn")).not.toBeNull();
     const opened = vi.spyOn(v.dock, "openDrawer");
     buttons[0].click();
@@ -168,7 +170,7 @@ describe("the viewer's dock", () => {
     made = createViewerDock(container, park, menu, null, { left, right });
     const texts = (el: HTMLElement) => [...el.querySelectorAll<HTMLButtonElement>(".dock-drawer-btn")].map((b) => b.textContent);
     expect(texts(left)).toEqual(["Sheets"]);
-    expect(texts(right)).toEqual(["Checks", "Review"]);
+    expect(texts(right)).toEqual(["Checks", "Review", "Agreement"]);
     expect(texts(menu)).toEqual([]);
     expect(menu.querySelector(".dock-panels-btn")).not.toBeNull();
     const checks = right.querySelector<HTMLButtonElement>('[data-panel="checks"]')!;
@@ -186,22 +188,22 @@ describe("the viewer's dock", () => {
     const { v, menu } = boot();
     const chips = () => [...menu.querySelectorAll<HTMLButtonElement>(".dock-drawer-btn")].map((b) => `${b.dataset.drawer}:${b.textContent}`);
     const panels = (drawer: string) => v.dock.drawers().find((d) => d.id === drawer)?.panels;
-    expect(chips()).toEqual(["sheets:Sheets", "checks:Checks", "review:Review"]);
+    expect(chips()).toEqual(["sheets:Sheets", "checks:Checks", "review:Review", "compare:Agreement"]);
     expect(panels("review")).toEqual(["review"]);
 
     v.dock.place("rules", { kind: "drawer", edge: "right", drawer: "review" });
     expect(panels("review"), "Rules tabs beside Review").toEqual(["review", "rules"]);
     expect(panels("checks")).toEqual(["checks", "lexicon", "coverage"]);
-    expect(chips()).toEqual(["sheets:Sheets", "checks:Checks", "review:Review"]);
+    expect(chips()).toEqual(["sheets:Sheets", "checks:Checks", "review:Review", "compare:Agreement"]);
 
     v.dock.place("lexicon", { kind: "drawer", edge: "right", drawer: "lexicon" });
-    expect(chips(), "a new drawer gets a chip of its own").toEqual(["sheets:Sheets", "checks:Checks", "review:Review", "lexicon:Lexicon"]);
+    expect(chips(), "a new drawer gets a chip of its own").toEqual(["sheets:Sheets", "checks:Checks", "review:Review", "compare:Agreement", "lexicon:Lexicon"]);
 
     v.dock.place("lexicon", { kind: "grid" });
-    expect(chips(), "an emptied drawer takes its chip with it").toEqual(["sheets:Sheets", "checks:Checks", "review:Review"]);
+    expect(chips(), "an emptied drawer takes its chip with it").toEqual(["sheets:Sheets", "checks:Checks", "review:Review", "compare:Agreement"]);
 
     v.dock.place("checks", { kind: "grid" });
-    expect(chips(), "a drawer's chip is named by the panel now first in it").toEqual(["sheets:Sheets", "checks:Coverage", "review:Review"]);
+    expect(chips(), "a drawer's chip is named by the panel now first in it").toEqual(["sheets:Sheets", "checks:Coverage", "review:Review", "compare:Agreement"]);
     const panelsBtn = menu.querySelector(".dock-panels-btn")!;
     for (const chip of menu.querySelectorAll(".dock-drawer-btn")) expect(chip.compareDocumentPosition(panelsBtn) & Node.DOCUMENT_POSITION_FOLLOWING, "the chips stay in front of the Panels menu").toBeTruthy();
   });
@@ -232,10 +234,35 @@ describe("the viewer's dock", () => {
     expect(v.reveal("no-such-panel")).toBe(false);
   });
 
+  // A first page keeps Diff and Changes in the Compare drawer (agni issue 2257). The drawer's scrim
+  // would cover the Tables a comparison fills, so a comparison moves them into the grid, Diff behind
+  // the canvas and Changes in a rail, and closing it puts them back.
+  it("moves Diff and Changes out of the Compare drawer for a comparison, and back once closed", () => {
+    const { v } = boot();
+    const group = (id: string) => v.dock.api.getPanel(id)?.group;
+    const inDrawer = { kind: "drawer", edge: "right", drawer: "compare" };
+    openDiffPanel(v.dock);
+    expect(v.dock.where("diff")).toEqual({ kind: "grid" });
+    expect(v.dock.where("changes")).toEqual({ kind: "grid" });
+    expect(group("diff"), "Diff tabs behind the canvas").toBe(group("canvas"));
+    expect(group("diff")?.activePanel?.id).toBe("diff");
+    expect(group("changes")?.panels.map((p) => p.id), "Changes sits in a rail of its own").toEqual(["changes"]);
+    closeDiffPanel(v.dock);
+    expect(v.dock.where("diff")).toEqual(inDrawer);
+    expect(v.dock.where("changes")).toEqual(inDrawer);
+    expect(group("canvas")?.activePanel?.id).toBe("canvas");
+  });
+
+  // A reader who drags Diff and Changes into the grid behind the canvas, as the layout before agni
+  // issue 2257 put them, gets Changes in a rail beside Diff (agni issue 1559).
   it("opens a comparison with Changes in a rail beside Diff, and tabs it back with Diff once closed", () => {
     const { v } = boot();
     const group = (id: string) => v.dock.api.getPanel(id)?.group;
-    expect(group("changes"), "the default layout tabs Changes with Diff").toBe(group("diff"));
+    v.dock.place("diff", { kind: "grid" });
+    v.dock.place("changes", { kind: "grid" });
+    v.dock.api.getPanel("diff")?.api.moveTo({ group: group("canvas")!, position: "center" });
+    v.dock.api.getPanel("changes")?.api.moveTo({ group: group("canvas")!, position: "center" });
+    expect(group("changes"), "Changes tabs with Diff").toBe(group("diff"));
     openDiffPanel(v.dock);
     expect(group("changes")).not.toBe(group("diff"));
     expect(group("changes")?.panels.map((p) => p.id)).toEqual(["changes"]);
@@ -246,12 +273,28 @@ describe("the viewer's dock", () => {
     expect(group("canvas")?.activePanel?.id).toBe("canvas");
   });
 
-  // The agreement chip opens its lists beside the sheet they are about (agni issue 2003). A second
-  // press compares again and leaves the panel open (agni issue 2188).
+  // A first page keeps Agreement in the Compare drawer (agni issue 2257). Its chip opens the drawer,
+  // and a second press leaves it open (agni issue 2188).
+  it("opens Agreement in the Compare drawer, and keeps the drawer open on a second press", () => {
+    const { v } = boot();
+    const compare = () => v.dock.drawers().find((d) => d.id === "compare");
+    expect(compare()?.open).toBe(false);
+    v.openAgreement();
+    expect(compare()?.open).toBe(true);
+    expect(v.dock.where("agreement")).toEqual({ kind: "drawer", edge: "right", drawer: "compare" });
+    v.openAgreement();
+    expect(compare()?.open, "a second press leaves the drawer open").toBe(true);
+  });
+
+  // An Agreement the reader put behind the canvas opens its lists beside the sheet they are about
+  // (agni issue 2003). A second press compares again and leaves the panel open (agni issue 2188).
   it("opens Agreement in a rail beside the canvas, and keeps it there on a second press", () => {
     const { v } = boot();
     const group = (id: string) => v.dock.api.getPanel(id)?.group;
-    expect(group("agreement"), "the default layout tabs Agreement behind the canvas").toBe(group("canvas"));
+    v.dock.place("agreement", { kind: "grid" });
+    v.dock.api.getPanel("agreement")?.api.moveTo({ group: group("canvas")!, position: "center" });
+    v.dock.show("canvas");
+    expect(group("agreement"), "Agreement tabs behind the canvas").toBe(group("canvas"));
     expect(group("canvas")?.activePanel?.id).toBe("canvas");
     v.openAgreement();
     expect(group("agreement")).not.toBe(group("canvas"));
@@ -266,7 +309,7 @@ describe("the viewer's dock", () => {
 
   it("opens an Agreement the reader moved to a drawer in its drawer, and leaves it there", () => {
     const { v } = boot();
-    v.dock.place("agreement", { kind: "drawer", edge: "right" });
+    v.dock.place("agreement", { kind: "drawer", edge: "right", drawer: "checks" });
     v.hideDrawerOf("agreement");
     const shown = vi.spyOn(v.dock, "show");
     v.openAgreement();
@@ -279,7 +322,7 @@ describe("the viewer's dock", () => {
 
   it("leaves a Changes the reader moved where they put it", () => {
     const { v } = boot();
-    v.dock.place("changes", { kind: "drawer", edge: "right" });
+    v.dock.place("changes", { kind: "drawer", edge: "right", drawer: "checks" });
     openDiffPanel(v.dock);
     expect(v.dock.where("changes")).toEqual({ kind: "drawer", edge: "right", drawer: "checks" });
     closeDiffPanel(v.dock);

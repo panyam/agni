@@ -1171,8 +1171,26 @@ func (l *CachingLoader) parse(ctx context.Context, uri mounts.URI, symbolPaths [
 
 // Geometry returns a copy of the drawing, read once per layout, symbol source and identity.
 func (l *CachingLoader) Geometry(ctx context.Context, uri mounts.URI, layout string, faithfulSymbols bool, opts ...ReadOption) (*geom.SchematicGeometry, error) {
+	g, kept, err := l.geometry(ctx, uri, layout, faithfulSymbols, opts...)
+	if err != nil || g == nil || !kept {
+		return g, err
+	}
+	return proto.Clone(g).(*geom.SchematicGeometry), nil
+}
+
+// KeptGeometry is Geometry without the copy, for a caller that only reads the drawing (agni issue
+// 2240). The drawing is the one the cache keeps, so the caller must not change it. Drawing one sheet
+// used to copy every sheet's drawing, 20 MB on Jetson's 16 sheets.
+func (l *CachingLoader) KeptGeometry(ctx context.Context, uri mounts.URI, layout string, faithfulSymbols bool, opts ...ReadOption) (*geom.SchematicGeometry, error) {
+	g, _, err := l.geometry(ctx, uri, layout, faithfulSymbols, opts...)
+	return g, err
+}
+
+// geometry is the drawing the cache keeps, and whether it is kept. A drawing the cache cannot key is
+// read fresh for this caller alone, so it needs no copy.
+func (l *CachingLoader) geometry(ctx context.Context, uri mounts.URI, layout string, faithfulSymbols bool, opts ...ReadOption) (*geom.SchematicGeometry, bool, error) {
 	if err := l.guard.URI(ctx, uri); err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	sym := "glyph"
 	if faithfulSymbols {
@@ -1186,19 +1204,17 @@ func (l *CachingLoader) Geometry(ctx context.Context, uri mounts.URI, layout str
 		opts = append(slices.Clone(opts), withWiresFrom(p))
 	}
 	if !ok {
-		return l.CacheableLoader.Geometry(ctx, uri, layout, faithfulSymbols, opts...)
+		g, err := l.CacheableLoader.Geometry(ctx, uri, layout, faithfulSymbols, opts...)
+		return g, false, err
 	}
 	v, err := l.cache.getPersisted(ctx, key, geometryCodec, func(ctx context.Context) (any, error) {
 		return l.CacheableLoader.Geometry(ctx, uri, layout, faithfulSymbols, opts...)
 	})
 	if err != nil || v == nil {
-		return nil, err
+		return nil, false, err
 	}
 	g, _ := v.(*geom.SchematicGeometry)
-	if g == nil {
-		return nil, nil
-	}
-	return proto.Clone(g).(*geom.SchematicGeometry), nil
+	return g, g != nil, nil
 }
 
 // parseKey is the cache key of uri's parse under symbolPaths and flattening.

@@ -50,6 +50,83 @@ type DesignService struct {
 	// WithImportLimits sets them (agni issue 2204).
 	importMaxFiles int
 	importMaxBytes int64
+	// manifests, prepared and prepareWait serve wait_prepared and GetPartsManifest (agni issue
+	// 2240). WithPartsManifests sets them.
+	manifests   ManifestStore
+	prepared    func(ctx context.Context, name string) error
+	prepareWait time.Duration
+}
+
+// WithPartsManifests has the service answer GetPartsManifest from manifests, and wait_prepared on a
+// write wait through prepared, at most limit, before it answers (agni issue 2240). prepared is
+// Preparer.Wait. It returns s.
+func (s *DesignService) WithPartsManifests(manifests ManifestStore, prepared func(ctx context.Context, name string) error, limit time.Duration) *DesignService {
+	s.manifests, s.prepared, s.prepareWait = manifests, prepared, limit
+	return s
+}
+
+// waitPrepared waits for design's parts when the request asked, at most the service's limit. A
+// preparation that fails or runs past it fails nothing, since the files are written, and
+// GetPartsManifest says how it stands.
+func (s *DesignService) waitPrepared(ctx context.Context, asked bool, design string) {
+	if !asked || s.prepared == nil {
+		return
+	}
+	if s.prepareWait > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, s.prepareWait)
+		defer cancel()
+	}
+	_ = s.prepared(ctx, design)
+}
+
+// Stored answers a stored design's record and artifacts by its name, "designs/{design}", as the
+// store keeps them, past the access guard. The Preparer reads the record's config and the artifacts'
+// file hashes (agni issue 2240).
+func (s *DesignService) Stored(ctx context.Context, name string) (*webapi.Design, []*webapi.Artifact, error) {
+	d, err := s.catalog.Design(ctx, name)
+	if err != nil {
+		return nil, nil, err
+	}
+	arts, err := s.catalog.Artifacts(ctx, name)
+	return d, arts, err
+}
+
+// DesignNames lists every design the catalog serves by name, for the parts sweep (agni issue 2240).
+func (s *DesignService) DesignNames(ctx context.Context) ([]string, error) {
+	ds, _, err := s.catalog.Designs(ctx)
+	if err != nil {
+		return nil, err
+	}
+	names := make([]string, 0, len(ds))
+	for _, d := range ds {
+		names = append(names, d.GetName())
+	}
+	return names, nil
+}
+
+// GetPartsManifest answers the design's parts manifest (agni issue 2240). A design not yet prepared
+// answers an empty one. A server that keeps no manifests is FAILED_PRECONDITION.
+func (s *DesignService) GetPartsManifest(ctx context.Context, req *webapi.GetPartsManifestRequest) (*webapi.PartsManifest, error) {
+	design, ok := strings.CutSuffix(req.GetName(), "/partsManifest")
+	if _, isDesign := StandaloneDesignID(design); !ok || !isDesign {
+		return nil, fmt.Errorf("%w: %q is not a parts manifest name, designs/{design}/partsManifest", ErrInvalidArgument, req.GetName())
+	}
+	if _, err := s.catalog.Design(ctx, design); err != nil {
+		return nil, err
+	}
+	if s.manifests == nil {
+		return nil, fmt.Errorf("%w: this server keeps no parts; start it with --parts", ErrFailedPrecondition)
+	}
+	m, err := s.manifests.Get(ctx, design)
+	if err != nil {
+		return nil, err
+	}
+	if m == nil {
+		m = &webapi.PartsManifest{}
+	}
+	m.Name = manifestName(design)
+	return m, nil
 }
 
 // NewDesignService returns a DesignService over catalog, reading uploaded file contents from blobs.
@@ -280,6 +357,7 @@ func (s *DesignService) UpdateArtifact(ctx context.Context, req *webapi.UpdateAr
 	if err != nil {
 		return nil, err
 	}
+	s.waitPrepared(ctx, req.GetWaitPrepared(), StandaloneDesignName(d))
 	return out[0], nil
 }
 
@@ -328,6 +406,7 @@ func (s *DesignService) BatchUpdateArtifacts(ctx context.Context, req *webapi.Ba
 	if err != nil {
 		return nil, err
 	}
+	s.waitPrepared(ctx, req.GetWaitPrepared(), req.GetParent())
 	return &webapi.BatchUpdateArtifactsResponse{Artifacts: out}, nil
 }
 
@@ -481,7 +560,16 @@ func (s *DesignService) ImportDesignFiles(ctx context.Context, req *webapi.Impor
 	}); err != nil {
 		return nil, err
 	}
-	return &webapi.ImportDesignFilesResponse{Artifacts: arts, Unread: plan.Unread}, nil
+	resp := &webapi.ImportDesignFilesResponse{Artifacts: arts, Unread: plan.Unread}
+	if req.GetWaitPrepared() {
+		s.waitPrepared(ctx, true, req.GetParent())
+		if s.manifests != nil {
+			if resp.Manifest, err = s.GetPartsManifest(ctx, &webapi.GetPartsManifestRequest{Name: manifestName(req.GetParent())}); err != nil {
+				return nil, err
+			}
+		}
+	}
+	return resp, nil
 }
 
 // dropBom deletes design's BomArtifactID artifact when it holds a BOM, and returns arts without it. A

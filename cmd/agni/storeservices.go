@@ -177,6 +177,34 @@ func sweepRecords(ctx context.Context, sw records.Sweeper, log io.Writer) {
 	}
 }
 
+// partsGrace is how long a part no manifest names stays in the parts store. A part a read made for a
+// design in a mounted folder is named by no manifest, so it goes after this and the next read that
+// needs it makes it again.
+const partsGrace = 24 * time.Hour
+
+// sweepParts sweeps the parts store now and every sweepInterval until ctx ends, keeping what
+// referrer names (agni issue 2240).
+func sweepParts(ctx context.Context, parts blobs.Store, referrer blobs.Referrer, log io.Writer) {
+	sweep := func() {
+		if n, err := parts.Sweep(ctx, partsGrace, referrer); err != nil {
+			fmt.Fprintf(log, "note: sweeping the parts store: %v\n", err)
+		} else if n > 0 {
+			fmt.Fprintf(log, "note: swept %d parts no design's manifest names\n", n)
+		}
+	}
+	sweep()
+	tick := time.NewTicker(sweepInterval)
+	defer tick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+			sweep()
+		}
+	}
+}
+
 // storeRecords is the records of one kind under --store, under the folder name. A file:// store
 // makes that folder now, so a path there that is no folder fails at startup. A sqlite store keeps
 // them as rows under the name.

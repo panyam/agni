@@ -33,7 +33,7 @@ const shown = (page: Page, id: string): Promise<boolean> =>
   }, id);
 
 describe("the drawer buttons", () => {
-  for (const id of ["overview", "checks", "review"]) {
+  for (const id of ["overview", "checks", "review", "agreement"]) {
     it(`open and close the ${id} drawer`, async () => {
       await withPage(browser, async (page) => {
         await open(page);
@@ -50,8 +50,8 @@ describe("the drawer buttons", () => {
   }
 
   // agni issue 2029: the buttons stand in rails down the page's edges, Sheets on the left beside the
-  // drawer it opens, and Checks and Review on the right. Each is taller than it is wide, its text
-  // turned, and an open drawer leaves its button in view.
+  // drawer it opens, and Checks, Review and Compare on the right (agni issue 2257). Each is taller
+  // than it is wide, its text turned, and an open drawer leaves its button in view.
   it("stand in rails down the page's left and right edges", async () => {
     await withPage(browser, async (page) => {
       await open(page);
@@ -63,7 +63,7 @@ describe("the drawer buttons", () => {
           }),
         );
       const before = await at();
-      expect(before.map((b) => b.id)).toEqual(["overview", "checks", "review"]);
+      expect(before.map((b) => b.id)).toEqual(["overview", "checks", "review", "agreement"]);
       expect(before[0].left).toBeLessThan(4);
       for (const b of before.slice(1)) expect(b.right).toBeLessThan(4);
       for (const b of before) expect(b.tall, `${b.id} stands upright`).toBe(true);
@@ -100,27 +100,27 @@ describe("the drawer buttons", () => {
         await page.locator(`.dock-drawer-tab[data-panel="${id}"] .dock-drawer-tab-menu`).click();
         await page.locator(".dock-menu-item", { hasText: to }).click();
       };
-      expect(await rightChips()).toEqual(["Checks", "Review"]);
+      expect(await rightChips()).toEqual(["Checks", "Review", "Agreement"]);
 
       await page.locator('.dock-drawer-btn[data-panel="checks"]').click();
       await expect.poll(openTabs).toEqual(["checks", "rules", "lexicon", "coverage"]);
       await move("rules", "Move to Review (right)");
       await expect.poll(openTabs, { message: "Rules opens beside Review, in Review's drawer" }).toEqual(["review", "rules"]);
-      expect(await rightChips()).toEqual(["Checks", "Review"]);
+      expect(await rightChips()).toEqual(["Checks", "Review", "Agreement"]);
 
       await page.locator('.dock-drawer-btn[data-panel="checks"]').click();
       await expect.poll(openTabs, { message: "Checks' drawer lost Rules" }).toEqual(["checks", "lexicon", "coverage"]);
       await move("lexicon", "New drawer on the right");
-      await expect.poll(rightChips, { message: "a new drawer adds a chip" }).toEqual(["Checks", "Review", "Lexicon"]);
+      await expect.poll(rightChips, { message: "a new drawer adds a chip" }).toEqual(["Checks", "Review", "Agreement", "Lexicon"]);
 
       await page.reload({ waitUntil: "networkidle" });
       await page.locator(".dock-drawer-btn").first().waitFor({ timeout: 30_000 });
-      expect(await rightChips(), "a reload keeps the chips").toEqual(["Checks", "Review", "Lexicon"]);
+      expect(await rightChips(), "a reload keeps the chips").toEqual(["Checks", "Review", "Agreement", "Lexicon"]);
 
       await page.locator('.dock-drawer-btn[data-panel="lexicon"]').click();
       await expect.poll(openTabs).toEqual(["lexicon"]);
       await move("lexicon", "Dock");
-      await expect.poll(rightChips, { message: "an emptied drawer takes its chip with it" }).toEqual(["Checks", "Review"]);
+      await expect.poll(rightChips, { message: "an emptied drawer takes its chip with it" }).toEqual(["Checks", "Review", "Agreement"]);
     });
   }, 120_000);
 

@@ -1,6 +1,7 @@
 import datetime
 
 from agni.v1.webapi import checks_pb2 as _checks_pb2
+from agni.v1.webapi import design_view_pb2 as _design_view_pb2
 from agni.v1.webapi import project_pb2 as _project_pb2
 from agni.v1.webapi import snapshot_pb2 as _snapshot_pb2
 from google.protobuf import empty_pb2 as _empty_pb2
@@ -53,6 +54,13 @@ class ArtifactType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     ARTIFACT_TYPE_SYMBOLS: _ClassVar[ArtifactType]
     ARTIFACT_TYPE_PARAMS: _ClassVar[ArtifactType]
     ARTIFACT_TYPE_BOM: _ClassVar[ArtifactType]
+
+class PartsState(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    PARTS_STATE_UNSPECIFIED: _ClassVar[PartsState]
+    PARTS_STATE_BUILDING: _ClassVar[PartsState]
+    PARTS_STATE_DONE: _ClassVar[PartsState]
+    PARTS_STATE_FAILED: _ClassVar[PartsState]
 DESIGN_REVISION_SOURCE_UNSPECIFIED: DesignRevisionSource
 DESIGN_REVISION_SOURCE_TAGS: DesignRevisionSource
 DESIGN_REVISION_SOURCE_COMMITS: DesignRevisionSource
@@ -77,6 +85,10 @@ ARTIFACT_TYPE_OTHER: ArtifactType
 ARTIFACT_TYPE_SYMBOLS: ArtifactType
 ARTIFACT_TYPE_PARAMS: ArtifactType
 ARTIFACT_TYPE_BOM: ArtifactType
+PARTS_STATE_UNSPECIFIED: PartsState
+PARTS_STATE_BUILDING: PartsState
+PARTS_STATE_DONE: PartsState
+PARTS_STATE_FAILED: PartsState
 
 class Report(_message.Message):
     __slots__ = ("name", "packs", "project", "design_hash", "pack_hashes", "results", "create_time", "design_changed", "packs_changed", "finding_count", "source_versions", "revision", "pack_versions")
@@ -438,22 +450,26 @@ class ListArtifactsResponse(_message.Message):
     def __init__(self, artifacts: _Optional[_Iterable[_Union[Artifact, _Mapping]]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
 
 class UpdateArtifactRequest(_message.Message):
-    __slots__ = ("artifact", "allow_missing", "expect_type")
+    __slots__ = ("artifact", "allow_missing", "expect_type", "wait_prepared")
     ARTIFACT_FIELD_NUMBER: _ClassVar[int]
     ALLOW_MISSING_FIELD_NUMBER: _ClassVar[int]
     EXPECT_TYPE_FIELD_NUMBER: _ClassVar[int]
+    WAIT_PREPARED_FIELD_NUMBER: _ClassVar[int]
     artifact: Artifact
     allow_missing: bool
     expect_type: ArtifactType
-    def __init__(self, artifact: _Optional[_Union[Artifact, _Mapping]] = ..., allow_missing: _Optional[bool] = ..., expect_type: _Optional[_Union[ArtifactType, str]] = ...) -> None: ...
+    wait_prepared: bool
+    def __init__(self, artifact: _Optional[_Union[Artifact, _Mapping]] = ..., allow_missing: _Optional[bool] = ..., expect_type: _Optional[_Union[ArtifactType, str]] = ..., wait_prepared: _Optional[bool] = ...) -> None: ...
 
 class BatchUpdateArtifactsRequest(_message.Message):
-    __slots__ = ("parent", "requests")
+    __slots__ = ("parent", "requests", "wait_prepared")
     PARENT_FIELD_NUMBER: _ClassVar[int]
     REQUESTS_FIELD_NUMBER: _ClassVar[int]
+    WAIT_PREPARED_FIELD_NUMBER: _ClassVar[int]
     parent: str
     requests: _containers.RepeatedCompositeFieldContainer[UpdateArtifactRequest]
-    def __init__(self, parent: _Optional[str] = ..., requests: _Optional[_Iterable[_Union[UpdateArtifactRequest, _Mapping]]] = ...) -> None: ...
+    wait_prepared: bool
+    def __init__(self, parent: _Optional[str] = ..., requests: _Optional[_Iterable[_Union[UpdateArtifactRequest, _Mapping]]] = ..., wait_prepared: _Optional[bool] = ...) -> None: ...
 
 class BatchUpdateArtifactsResponse(_message.Message):
     __slots__ = ("artifacts",)
@@ -516,17 +532,75 @@ class ArtifactSync(_message.Message):
     def __init__(self, artifact: _Optional[str] = ..., from_version: _Optional[str] = ..., to_version: _Optional[str] = ..., changed: _Optional[bool] = ..., files_fetched: _Optional[int] = ..., bytes_fetched: _Optional[int] = ...) -> None: ...
 
 class ImportDesignFilesRequest(_message.Message):
-    __slots__ = ("parent", "files")
+    __slots__ = ("parent", "files", "wait_prepared")
     PARENT_FIELD_NUMBER: _ClassVar[int]
     FILES_FIELD_NUMBER: _ClassVar[int]
+    WAIT_PREPARED_FIELD_NUMBER: _ClassVar[int]
     parent: str
     files: _containers.RepeatedCompositeFieldContainer[_snapshot_pb2.SnapshotFile]
-    def __init__(self, parent: _Optional[str] = ..., files: _Optional[_Iterable[_Union[_snapshot_pb2.SnapshotFile, _Mapping]]] = ...) -> None: ...
+    wait_prepared: bool
+    def __init__(self, parent: _Optional[str] = ..., files: _Optional[_Iterable[_Union[_snapshot_pb2.SnapshotFile, _Mapping]]] = ..., wait_prepared: _Optional[bool] = ...) -> None: ...
 
 class ImportDesignFilesResponse(_message.Message):
-    __slots__ = ("artifacts", "unread")
+    __slots__ = ("artifacts", "unread", "manifest")
     ARTIFACTS_FIELD_NUMBER: _ClassVar[int]
     UNREAD_FIELD_NUMBER: _ClassVar[int]
+    MANIFEST_FIELD_NUMBER: _ClassVar[int]
     artifacts: _containers.RepeatedCompositeFieldContainer[Artifact]
     unread: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, artifacts: _Optional[_Iterable[_Union[Artifact, _Mapping]]] = ..., unread: _Optional[_Iterable[str]] = ...) -> None: ...
+    manifest: PartsManifest
+    def __init__(self, artifacts: _Optional[_Iterable[_Union[Artifact, _Mapping]]] = ..., unread: _Optional[_Iterable[str]] = ..., manifest: _Optional[_Union[PartsManifest, _Mapping]] = ...) -> None: ...
+
+class GetPartsManifestRequest(_message.Message):
+    __slots__ = ("name",)
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    def __init__(self, name: _Optional[str] = ...) -> None: ...
+
+class PartsManifest(_message.Message):
+    __slots__ = ("name", "entries", "update_time")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    ENTRIES_FIELD_NUMBER: _ClassVar[int]
+    UPDATE_TIME_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    entries: _containers.RepeatedCompositeFieldContainer[PartsEntry]
+    update_time: _timestamp_pb2.Timestamp
+    def __init__(self, name: _Optional[str] = ..., entries: _Optional[_Iterable[_Union[PartsEntry, _Mapping]]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class PartsEntry(_message.Message):
+    __slots__ = ("producer", "variant", "version", "inputs", "state", "catalog", "parts", "built", "took_ms", "building")
+    PRODUCER_FIELD_NUMBER: _ClassVar[int]
+    VARIANT_FIELD_NUMBER: _ClassVar[int]
+    VERSION_FIELD_NUMBER: _ClassVar[int]
+    INPUTS_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    CATALOG_FIELD_NUMBER: _ClassVar[int]
+    PARTS_FIELD_NUMBER: _ClassVar[int]
+    BUILT_FIELD_NUMBER: _ClassVar[int]
+    TOOK_MS_FIELD_NUMBER: _ClassVar[int]
+    BUILDING_FIELD_NUMBER: _ClassVar[int]
+    producer: str
+    variant: str
+    version: str
+    inputs: str
+    state: PartsState
+    catalog: _design_view_pb2.PartRef
+    parts: int
+    built: _timestamp_pb2.Timestamp
+    took_ms: int
+    building: PartsBuild
+    def __init__(self, producer: _Optional[str] = ..., variant: _Optional[str] = ..., version: _Optional[str] = ..., inputs: _Optional[str] = ..., state: _Optional[_Union[PartsState, str]] = ..., catalog: _Optional[_Union[_design_view_pb2.PartRef, _Mapping]] = ..., parts: _Optional[int] = ..., built: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., took_ms: _Optional[int] = ..., building: _Optional[_Union[PartsBuild, _Mapping]] = ...) -> None: ...
+
+class PartsBuild(_message.Message):
+    __slots__ = ("inputs", "version", "state", "started", "error")
+    INPUTS_FIELD_NUMBER: _ClassVar[int]
+    VERSION_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    STARTED_FIELD_NUMBER: _ClassVar[int]
+    ERROR_FIELD_NUMBER: _ClassVar[int]
+    inputs: str
+    version: str
+    state: PartsState
+    started: _timestamp_pb2.Timestamp
+    error: str
+    def __init__(self, inputs: _Optional[str] = ..., version: _Optional[str] = ..., state: _Optional[_Union[PartsState, str]] = ..., started: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., error: _Optional[str] = ...) -> None: ...

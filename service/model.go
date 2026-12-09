@@ -107,6 +107,21 @@ type boardKeeper interface {
 	KeptBoard(ctx context.Context, uri mounts.URI) (*geom.BoardGeometry, *formats.Touched, error)
 }
 
+// geometryKeeper is a loader that can hand out the drawing it keeps rather than a copy.
+type geometryKeeper interface {
+	KeptGeometry(ctx context.Context, uri mounts.URI, layout string, faithfulSymbols bool, opts ...ReadOption) (*geom.SchematicGeometry, error)
+}
+
+// readOnlyGeometry is the drawing at uri for a caller that only reads it, as readOnlyBoard is the
+// board (agni issue 2240). It is the cache's own drawing when the loader keeps one, so the caller
+// copies any sheet it changes, as withWireNetIDs does.
+func readOnlyGeometry(ctx context.Context, loader GeometryLoader, uri mounts.URI, layout string, faithfulSymbols bool, opts ...ReadOption) (*geom.SchematicGeometry, error) {
+	if k, ok := loader.(geometryKeeper); ok {
+		return k.KeptGeometry(ctx, uri, layout, faithfulSymbols, opts...)
+	}
+	return loader.Geometry(ctx, uri, layout, faithfulSymbols, opts...)
+}
+
 // readOnlyBoard is the board at uri for a caller that only reads it, such as a model, a packer or a
 // page of the board's geometry. A loader that keeps the board lends it, and shared says so (agni
 // issues 2195, 2207). A 112 MB board file parses to about 450 MB of heap, and each copy held that

@@ -73,4 +73,15 @@ public interface BatchUpdateArtifactsRequestOrBuilder extends
    */
   io.github.panyam.agni.v1.webapi.UpdateArtifactRequestOrBuilder getRequestsOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * wait_prepared waits for the design's parts once, after every artifact is written, as
+   * UpdateArtifactRequest's does. The requests' own wait_prepared are ignored.
+   * </pre>
+   *
+   * <code>bool wait_prepared = 3 [json_name = "waitPrepared"];</code>
+   * @return The waitPrepared.
+   */
+  boolean getWaitPrepared();
 }

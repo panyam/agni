@@ -23,7 +23,10 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 )
 
-// A served board lists its parts with GetBoardParts, and each part fetches at /parts/{key}?t={token}
+// boardKind asks GetParts for the board's catalog.
+var boardKind = &webapi.GetPartsRequest_Board{Board: &webapi.BoardPartsKind{}}
+
+// A served board lists its parts with GetParts, and each part fetches at /parts/{key}?t={token}
 // as the bytes its key hashes, decoding to the chunk GetBoardLayers answers (agni issues 2196 and
 // 2237). The answer is immutable under its key, so a second fetch naming the ETag gets 304. A browser
 // that accepts brotli gets the copy the server wrote beside the part. A fetch with no token, or with
@@ -37,11 +40,11 @@ func TestAServedBoardsPartsFetchByKey(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	resp, err := view.GetBoardParts(ctx, connect.NewRequest(&webapi.GetBoardPartsRequest{Snapshot: snap.Msg.GetName()}))
+	resp, err := view.GetParts(ctx, connect.NewRequest(&webapi.GetPartsRequest{Snapshot: snap.Msg.GetName(), Kind: boardKind}))
 	if err != nil {
 		t.Fatal(err)
 	}
-	cat := resp.Msg.GetCatalog()
+	cat := resp.Msg.GetBoard()
 	if len(cat.GetLayers()) < 4 {
 		t.Fatalf("the gateway's catalog lists %d layers, want its copper, silk and more", len(cat.GetLayers()))
 	}
@@ -129,14 +132,14 @@ func TestAServedBoardsPartsFetchByKey(t *testing.T) {
 
 // A server serving from parts over --answers-store writes the board's parts and catalog beside its
 // answers, and drops the packed board (agni issue 2237). A second server over the same store answers
-// GetBoardParts from the persisted catalog, and sends its parts from the folder, without packing the
+// GetParts from the persisted catalog, and sends its parts from the folder, without packing the
 // board or restoring the pack.
 func TestASecondServerServesTheBoardsPartsWithoutPackingIt(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "answers")
 	gateway := &webapi.Snapshot{Uri: "mount://tut/boards/gateway"}
-	o := viewerOpts{extraMounts: tutorialMount(t), answers: openAnswers(t, dir), answersVersion: "test-1", boardParts: true, partsURL: "file:///" + filepath.ToSlash(dir)}
+	o := viewerOpts{extraMounts: tutorialMount(t), answers: openAnswers(t, dir), answersVersion: "test-1", parts: true, partsURL: "file:///" + filepath.ToSlash(dir)}
 	ctx := context.Background()
-	open := func(s *answersServer) *webapi.GetBoardPartsResponse {
+	open := func(s *answersServer) *webapi.GetPartsResponse {
 		t.Helper()
 		snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, s.url)
 		view := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, s.url)
@@ -144,7 +147,7 @@ func TestASecondServerServesTheBoardsPartsWithoutPackingIt(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		resp, err := view.GetBoardParts(ctx, connect.NewRequest(&webapi.GetBoardPartsRequest{Snapshot: snap.Msg.GetName()}))
+		resp, err := view.GetParts(ctx, connect.NewRequest(&webapi.GetPartsRequest{Snapshot: snap.Msg.GetName(), Kind: boardKind}))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -153,7 +156,7 @@ func TestASecondServerServesTheBoardsPartsWithoutPackingIt(t *testing.T) {
 	packed := []string{"packedboardread", "packedboardkeys", "packedboardrows"}
 
 	first := serveAnswers(t, o)
-	cat := open(first).GetCatalog()
+	cat := open(first).GetBoard()
 	for _, h := range first.cache.HeldByKind() {
 		if slices.Contains(packed, h.Kind) {
 			t.Errorf("the first server still holds %d %s entries once its parts are written; want the packed board dropped", h.Entries, h.Kind)
@@ -163,7 +166,7 @@ func TestASecondServerServesTheBoardsPartsWithoutPackingIt(t *testing.T) {
 
 	second := serveAnswers(t, o)
 	resp := open(second)
-	if !proto.Equal(resp.GetCatalog(), cat) {
+	if !proto.Equal(resp.GetBoard(), cat) {
 		t.Fatal("the second server's catalog differs from the first's")
 	}
 	for _, l := range packed {
@@ -214,7 +217,7 @@ func TestAPartTokenFromOneReplicaPassesOnAnotherWithTheSameKeyFile(t *testing.T)
 				t.Fatal(err)
 			}
 		}
-		o := viewerOpts{extraMounts: tutorialMount(t), answers: openAnswers(t, dir), answersVersion: "test-1", boardParts: true, partsURL: "file:///" + filepath.ToSlash(dir), diagnostics: keys}
+		o := viewerOpts{extraMounts: tutorialMount(t), answers: openAnswers(t, dir), answersVersion: "test-1", parts: true, partsURL: "file:///" + filepath.ToSlash(dir), diagnostics: keys}
 		a, b := serveAnswers(t, o), serveAnswers(t, o)
 		snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, a.url)
 		view := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, a.url)
@@ -222,11 +225,11 @@ func TestAPartTokenFromOneReplicaPassesOnAnotherWithTheSameKeyFile(t *testing.T)
 		if err != nil {
 			t.Fatal(err)
 		}
-		resp, err := view.GetBoardParts(ctx, connect.NewRequest(&webapi.GetBoardPartsRequest{Snapshot: snap.Msg.GetName()}))
+		resp, err := view.GetParts(ctx, connect.NewRequest(&webapi.GetPartsRequest{Snapshot: snap.Msg.GetName(), Kind: boardKind}))
 		if err != nil {
 			t.Fatal(err)
 		}
-		h := resp.Msg.GetCatalog().GetOutline().GetHash()
+		h := resp.Msg.GetBoard().GetOutline().GetHash()
 		r, err := http.Get(b.url + "/parts/" + h + "?t=" + resp.Msg.GetTokens()[h])
 		if err != nil {
 			t.Fatal(err)

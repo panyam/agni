@@ -14,7 +14,7 @@ vias, zones) plus a net-highlight overlay. It is the walkthrough form of the vie
 - `render.HighlightBoardSVG`, the board face of the highlight contract. It maps a net to its
   routed copper and connected pads, and a ref_des to its pads, framed exactly like the base
   document.
-- `DesignViewService.GetBoardParts` and `/parts/{hash}`, the board served as parts the way
+- `DesignViewService.GetParts` and `/parts/{hash}`, the board served as parts the way
   `agni serve` serves it (agni issue 2237). The parts sit in a goapplib `blobs.Dir`, each fetch
   needs the token the catalog came with, and a part over 1 KiB also goes out as its brotli copy.
 

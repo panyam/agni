@@ -6,13 +6,18 @@
 package io.github.panyam.agni.v1.webapi;
 
 /**
- * Protobuf type {@code agni.v1.webapi.GetBoardPartsRequest}
+ * <pre>
+ * SheetPartsKind asks for the schematic's catalog of sheets under one layout and symbol source, as
+ * GetSheet draws them. Empty layout is the file's own.
+ * </pre>
+ *
+ * Protobuf type {@code agni.v1.webapi.SheetPartsKind}
  */
 @com.google.protobuf.Generated
-public final class GetBoardPartsRequest extends
+public final class SheetPartsKind extends
     com.google.protobuf.GeneratedMessage implements
-    // @@protoc_insertion_point(message_implements:agni.v1.webapi.GetBoardPartsRequest)
-    GetBoardPartsRequestOrBuilder {
+    // @@protoc_insertion_point(message_implements:agni.v1.webapi.SheetPartsKind)
+    SheetPartsKindOrBuilder {
 private static final long serialVersionUID = 0L;
   static {
     com.google.protobuf.RuntimeVersion.validateProtobufGencodeVersion(
@@ -21,79 +26,90 @@ private static final long serialVersionUID = 0L;
       /* minor= */ 36,
       /* patch= */ 2,
       /* suffix= */ "",
-      "GetBoardPartsRequest");
+      "SheetPartsKind");
   }
-  // Use GetBoardPartsRequest.newBuilder() to construct.
-  private GetBoardPartsRequest(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
+  // Use SheetPartsKind.newBuilder() to construct.
+  private SheetPartsKind(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
     super(builder);
   }
-  private GetBoardPartsRequest() {
-    snapshot_ = "";
+  private SheetPartsKind() {
+    layout_ = "";
+    symbols_ = 0;
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
       getDescriptor() {
-    return io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_GetBoardPartsRequest_descriptor;
+    return io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_SheetPartsKind_descriptor;
   }
 
   @java.lang.Override
   public com.google.protobuf.Descriptors.Descriptor getDescriptorForType() {
-    return io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_GetBoardPartsRequest_descriptor;
+    return io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_SheetPartsKind_descriptor;
   }
 
   @java.lang.Override
   protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internalGetFieldAccessorTable() {
-    return io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_GetBoardPartsRequest_fieldAccessorTable
+    return io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_SheetPartsKind_fieldAccessorTable
         .ensureFieldAccessorsInitialized(
-            io.github.panyam.agni.v1.webapi.GetBoardPartsRequest.class, io.github.panyam.agni.v1.webapi.GetBoardPartsRequest.Builder.class);
+            io.github.panyam.agni.v1.webapi.SheetPartsKind.class, io.github.panyam.agni.v1.webapi.SheetPartsKind.Builder.class);
   }
 
-  public static final int SNAPSHOT_FIELD_NUMBER = 1;
+  public static final int LAYOUT_FIELD_NUMBER = 1;
   @SuppressWarnings("serial")
-  private volatile java.lang.Object snapshot_ = "";
+  private volatile java.lang.Object layout_ = "";
   /**
-   * <pre>
-   * snapshot names the design whose board to list, "snapshots/{snapshot}".
-   * </pre>
-   *
-   * <code>string snapshot = 1 [json_name = "snapshot"];</code>
-   * @return The snapshot.
+   * <code>string layout = 1 [json_name = "layout"];</code>
+   * @return The layout.
    */
   @java.lang.Override
-  public java.lang.String getSnapshot() {
-    java.lang.Object ref = snapshot_;
+  public java.lang.String getLayout() {
+    java.lang.Object ref = layout_;
     if (ref instanceof java.lang.String) {
       return (java.lang.String) ref;
     } else {
       com.google.protobuf.ByteString bs = 
           (com.google.protobuf.ByteString) ref;
       java.lang.String s = bs.toStringUtf8();
-      snapshot_ = s;
+      layout_ = s;
       return s;
     }
   }
   /**
-   * <pre>
-   * snapshot names the design whose board to list, "snapshots/{snapshot}".
-   * </pre>
-   *
-   * <code>string snapshot = 1 [json_name = "snapshot"];</code>
-   * @return The bytes for snapshot.
+   * <code>string layout = 1 [json_name = "layout"];</code>
+   * @return The bytes for layout.
    */
   @java.lang.Override
   public com.google.protobuf.ByteString
-      getSnapshotBytes() {
-    java.lang.Object ref = snapshot_;
+      getLayoutBytes() {
+    java.lang.Object ref = layout_;
     if (ref instanceof java.lang.String) {
       com.google.protobuf.ByteString b = 
           com.google.protobuf.ByteString.copyFromUtf8(
               (java.lang.String) ref);
-      snapshot_ = b;
+      layout_ = b;
       return b;
     } else {
       return (com.google.protobuf.ByteString) ref;
     }
+  }
+
+  public static final int SYMBOLS_FIELD_NUMBER = 2;
+  private int symbols_ = 0;
+  /**
+   * <code>.agni.v1.webapi.SymbolSource symbols = 2 [json_name = "symbols"];</code>
+   * @return The enum numeric value on the wire for symbols.
+   */
+  @java.lang.Override public int getSymbolsValue() {
+    return symbols_;
+  }
+  /**
+   * <code>.agni.v1.webapi.SymbolSource symbols = 2 [json_name = "symbols"];</code>
+   * @return The symbols.
+   */
+  @java.lang.Override public io.github.panyam.agni.v1.webapi.SymbolSource getSymbols() {
+    io.github.panyam.agni.v1.webapi.SymbolSource result = io.github.panyam.agni.v1.webapi.SymbolSource.forNumber(symbols_);
+    return result == null ? io.github.panyam.agni.v1.webapi.SymbolSource.UNRECOGNIZED : result;
   }
 
   private byte memoizedIsInitialized = -1;
@@ -110,15 +126,22 @@ private static final long serialVersionUID = 0L;
   @java.lang.Override
   public void writeTo(com.google.protobuf.CodedOutputStream output)
                       throws java.io.IOException {
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(snapshot_)) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 1, snapshot_);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(layout_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 1, layout_);
+    }
+    if (symbols_ != io.github.panyam.agni.v1.webapi.SymbolSource.SYMBOL_SOURCE_UNSPECIFIED.getNumber()) {
+      output.writeEnum(2, symbols_);
     }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
     int size = 0;
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(snapshot_)) {
-      size += com.google.protobuf.GeneratedMessage.computeStringSize(1, snapshot_);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(layout_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(1, layout_);
+    }
+    if (symbols_ != io.github.panyam.agni.v1.webapi.SymbolSource.SYMBOL_SOURCE_UNSPECIFIED.getNumber()) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeEnumSize(2, symbols_);
     }
     return size;
   }
@@ -139,13 +162,14 @@ private static final long serialVersionUID = 0L;
     if (obj == this) {
      return true;
     }
-    if (!(obj instanceof io.github.panyam.agni.v1.webapi.GetBoardPartsRequest)) {
+    if (!(obj instanceof io.github.panyam.agni.v1.webapi.SheetPartsKind)) {
       return super.equals(obj);
     }
-    io.github.panyam.agni.v1.webapi.GetBoardPartsRequest other = (io.github.panyam.agni.v1.webapi.GetBoardPartsRequest) obj;
+    io.github.panyam.agni.v1.webapi.SheetPartsKind other = (io.github.panyam.agni.v1.webapi.SheetPartsKind) obj;
 
-    if (!getSnapshot()
-        .equals(other.getSnapshot())) return false;
+    if (!getLayout()
+        .equals(other.getLayout())) return false;
+    if (symbols_ != other.symbols_) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -157,51 +181,53 @@ private static final long serialVersionUID = 0L;
     }
     int hash = 41;
     hash = (19 * hash) + getDescriptor().hashCode();
-    hash = (37 * hash) + SNAPSHOT_FIELD_NUMBER;
-    hash = (53 * hash) + getSnapshot().hashCode();
+    hash = (37 * hash) + LAYOUT_FIELD_NUMBER;
+    hash = (53 * hash) + getLayout().hashCode();
+    hash = (37 * hash) + SYMBOLS_FIELD_NUMBER;
+    hash = (53 * hash) + symbols_;
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
   }
 
-  public static io.github.panyam.agni.v1.webapi.GetBoardPartsRequest parseFrom(
+  public static io.github.panyam.agni.v1.webapi.SheetPartsKind parseFrom(
       java.nio.ByteBuffer data)
       throws com.google.protobuf.InvalidProtocolBufferException {
     return PARSER.parseFrom(data);
   }
-  public static io.github.panyam.agni.v1.webapi.GetBoardPartsRequest parseFrom(
+  public static io.github.panyam.agni.v1.webapi.SheetPartsKind parseFrom(
       java.nio.ByteBuffer data,
       com.google.protobuf.ExtensionRegistryLite extensionRegistry)
       throws com.google.protobuf.InvalidProtocolBufferException {
     return PARSER.parseFrom(data, extensionRegistry);
   }
-  public static io.github.panyam.agni.v1.webapi.GetBoardPartsRequest parseFrom(
+  public static io.github.panyam.agni.v1.webapi.SheetPartsKind parseFrom(
       com.google.protobuf.ByteString data)
       throws com.google.protobuf.InvalidProtocolBufferException {
     return PARSER.parseFrom(data);
   }
-  public static io.github.panyam.agni.v1.webapi.GetBoardPartsRequest parseFrom(
+  public static io.github.panyam.agni.v1.webapi.SheetPartsKind parseFrom(
       com.google.protobuf.ByteString data,
       com.google.protobuf.ExtensionRegistryLite extensionRegistry)
       throws com.google.protobuf.InvalidProtocolBufferException {
     return PARSER.parseFrom(data, extensionRegistry);
   }
-  public static io.github.panyam.agni.v1.webapi.GetBoardPartsRequest parseFrom(byte[] data)
+  public static io.github.panyam.agni.v1.webapi.SheetPartsKind parseFrom(byte[] data)
       throws com.google.protobuf.InvalidProtocolBufferException {
     return PARSER.parseFrom(data);
   }
-  public static io.github.panyam.agni.v1.webapi.GetBoardPartsRequest parseFrom(
+  public static io.github.panyam.agni.v1.webapi.SheetPartsKind parseFrom(
       byte[] data,
       com.google.protobuf.ExtensionRegistryLite extensionRegistry)
       throws com.google.protobuf.InvalidProtocolBufferException {
     return PARSER.parseFrom(data, extensionRegistry);
   }
-  public static io.github.panyam.agni.v1.webapi.GetBoardPartsRequest parseFrom(java.io.InputStream input)
+  public static io.github.panyam.agni.v1.webapi.SheetPartsKind parseFrom(java.io.InputStream input)
       throws java.io.IOException {
     return com.google.protobuf.GeneratedMessage
         .parseWithIOException(PARSER, input);
   }
-  public static io.github.panyam.agni.v1.webapi.GetBoardPartsRequest parseFrom(
+  public static io.github.panyam.agni.v1.webapi.SheetPartsKind parseFrom(
       java.io.InputStream input,
       com.google.protobuf.ExtensionRegistryLite extensionRegistry)
       throws java.io.IOException {
@@ -209,26 +235,26 @@ private static final long serialVersionUID = 0L;
         .parseWithIOException(PARSER, input, extensionRegistry);
   }
 
-  public static io.github.panyam.agni.v1.webapi.GetBoardPartsRequest parseDelimitedFrom(java.io.InputStream input)
+  public static io.github.panyam.agni.v1.webapi.SheetPartsKind parseDelimitedFrom(java.io.InputStream input)
       throws java.io.IOException {
     return com.google.protobuf.GeneratedMessage
         .parseDelimitedWithIOException(PARSER, input);
   }
 
-  public static io.github.panyam.agni.v1.webapi.GetBoardPartsRequest parseDelimitedFrom(
+  public static io.github.panyam.agni.v1.webapi.SheetPartsKind parseDelimitedFrom(
       java.io.InputStream input,
       com.google.protobuf.ExtensionRegistryLite extensionRegistry)
       throws java.io.IOException {
     return com.google.protobuf.GeneratedMessage
         .parseDelimitedWithIOException(PARSER, input, extensionRegistry);
   }
-  public static io.github.panyam.agni.v1.webapi.GetBoardPartsRequest parseFrom(
+  public static io.github.panyam.agni.v1.webapi.SheetPartsKind parseFrom(
       com.google.protobuf.CodedInputStream input)
       throws java.io.IOException {
     return com.google.protobuf.GeneratedMessage
         .parseWithIOException(PARSER, input);
   }
-  public static io.github.panyam.agni.v1.webapi.GetBoardPartsRequest parseFrom(
+  public static io.github.panyam.agni.v1.webapi.SheetPartsKind parseFrom(
       com.google.protobuf.CodedInputStream input,
       com.google.protobuf.ExtensionRegistryLite extensionRegistry)
       throws java.io.IOException {
@@ -241,7 +267,7 @@ private static final long serialVersionUID = 0L;
   public static Builder newBuilder() {
     return DEFAULT_INSTANCE.toBuilder();
   }
-  public static Builder newBuilder(io.github.panyam.agni.v1.webapi.GetBoardPartsRequest prototype) {
+  public static Builder newBuilder(io.github.panyam.agni.v1.webapi.SheetPartsKind prototype) {
     return DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype);
   }
   @java.lang.Override
@@ -257,26 +283,31 @@ private static final long serialVersionUID = 0L;
     return builder;
   }
   /**
-   * Protobuf type {@code agni.v1.webapi.GetBoardPartsRequest}
+   * <pre>
+   * SheetPartsKind asks for the schematic's catalog of sheets under one layout and symbol source, as
+   * GetSheet draws them. Empty layout is the file's own.
+   * </pre>
+   *
+   * Protobuf type {@code agni.v1.webapi.SheetPartsKind}
    */
   public static final class Builder extends
       com.google.protobuf.GeneratedMessage.Builder<Builder> implements
-      // @@protoc_insertion_point(builder_implements:agni.v1.webapi.GetBoardPartsRequest)
-      io.github.panyam.agni.v1.webapi.GetBoardPartsRequestOrBuilder {
+      // @@protoc_insertion_point(builder_implements:agni.v1.webapi.SheetPartsKind)
+      io.github.panyam.agni.v1.webapi.SheetPartsKindOrBuilder {
     public static final com.google.protobuf.Descriptors.Descriptor
         getDescriptor() {
-      return io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_GetBoardPartsRequest_descriptor;
+      return io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_SheetPartsKind_descriptor;
     }
 
     @java.lang.Override
     protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
         internalGetFieldAccessorTable() {
-      return io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_GetBoardPartsRequest_fieldAccessorTable
+      return io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_SheetPartsKind_fieldAccessorTable
           .ensureFieldAccessorsInitialized(
-              io.github.panyam.agni.v1.webapi.GetBoardPartsRequest.class, io.github.panyam.agni.v1.webapi.GetBoardPartsRequest.Builder.class);
+              io.github.panyam.agni.v1.webapi.SheetPartsKind.class, io.github.panyam.agni.v1.webapi.SheetPartsKind.Builder.class);
     }
 
-    // Construct using io.github.panyam.agni.v1.webapi.GetBoardPartsRequest.newBuilder()
+    // Construct using io.github.panyam.agni.v1.webapi.SheetPartsKind.newBuilder()
     private Builder() {
 
     }
@@ -290,24 +321,25 @@ private static final long serialVersionUID = 0L;
     public Builder clear() {
       super.clear();
       bitField0_ = 0;
-      snapshot_ = "";
+      layout_ = "";
+      symbols_ = 0;
       return this;
     }
 
     @java.lang.Override
     public com.google.protobuf.Descriptors.Descriptor
         getDescriptorForType() {
-      return io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_GetBoardPartsRequest_descriptor;
+      return io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_SheetPartsKind_descriptor;
     }
 
     @java.lang.Override
-    public io.github.panyam.agni.v1.webapi.GetBoardPartsRequest getDefaultInstanceForType() {
-      return io.github.panyam.agni.v1.webapi.GetBoardPartsRequest.getDefaultInstance();
+    public io.github.panyam.agni.v1.webapi.SheetPartsKind getDefaultInstanceForType() {
+      return io.github.panyam.agni.v1.webapi.SheetPartsKind.getDefaultInstance();
     }
 
     @java.lang.Override
-    public io.github.panyam.agni.v1.webapi.GetBoardPartsRequest build() {
-      io.github.panyam.agni.v1.webapi.GetBoardPartsRequest result = buildPartial();
+    public io.github.panyam.agni.v1.webapi.SheetPartsKind build() {
+      io.github.panyam.agni.v1.webapi.SheetPartsKind result = buildPartial();
       if (!result.isInitialized()) {
         throw newUninitializedMessageException(result);
       }
@@ -315,36 +347,42 @@ private static final long serialVersionUID = 0L;
     }
 
     @java.lang.Override
-    public io.github.panyam.agni.v1.webapi.GetBoardPartsRequest buildPartial() {
-      io.github.panyam.agni.v1.webapi.GetBoardPartsRequest result = new io.github.panyam.agni.v1.webapi.GetBoardPartsRequest(this);
+    public io.github.panyam.agni.v1.webapi.SheetPartsKind buildPartial() {
+      io.github.panyam.agni.v1.webapi.SheetPartsKind result = new io.github.panyam.agni.v1.webapi.SheetPartsKind(this);
       if (bitField0_ != 0) { buildPartial0(result); }
       onBuilt();
       return result;
     }
 
-    private void buildPartial0(io.github.panyam.agni.v1.webapi.GetBoardPartsRequest result) {
+    private void buildPartial0(io.github.panyam.agni.v1.webapi.SheetPartsKind result) {
       int from_bitField0_ = bitField0_;
       if (((from_bitField0_ & 0x00000001) != 0)) {
-        result.snapshot_ = snapshot_;
+        result.layout_ = layout_;
+      }
+      if (((from_bitField0_ & 0x00000002) != 0)) {
+        result.symbols_ = symbols_;
       }
     }
 
     @java.lang.Override
     public Builder mergeFrom(com.google.protobuf.Message other) {
-      if (other instanceof io.github.panyam.agni.v1.webapi.GetBoardPartsRequest) {
-        return mergeFrom((io.github.panyam.agni.v1.webapi.GetBoardPartsRequest)other);
+      if (other instanceof io.github.panyam.agni.v1.webapi.SheetPartsKind) {
+        return mergeFrom((io.github.panyam.agni.v1.webapi.SheetPartsKind)other);
       } else {
         super.mergeFrom(other);
         return this;
       }
     }
 
-    public Builder mergeFrom(io.github.panyam.agni.v1.webapi.GetBoardPartsRequest other) {
-      if (other == io.github.panyam.agni.v1.webapi.GetBoardPartsRequest.getDefaultInstance()) return this;
-      if (!other.getSnapshot().isEmpty()) {
-        snapshot_ = other.snapshot_;
+    public Builder mergeFrom(io.github.panyam.agni.v1.webapi.SheetPartsKind other) {
+      if (other == io.github.panyam.agni.v1.webapi.SheetPartsKind.getDefaultInstance()) return this;
+      if (!other.getLayout().isEmpty()) {
+        layout_ = other.layout_;
         bitField0_ |= 0x00000001;
         onChanged();
+      }
+      if (other.symbols_ != 0) {
+        setSymbolsValue(other.getSymbolsValue());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -371,10 +409,15 @@ private static final long serialVersionUID = 0L;
               done = true;
               break;
             case 10: {
-              snapshot_ = input.readStringRequireUtf8();
+              layout_ = input.readStringRequireUtf8();
               bitField0_ |= 0x00000001;
               break;
             } // case 10
+            case 16: {
+              symbols_ = input.readEnum();
+              bitField0_ |= 0x00000002;
+              break;
+            } // case 16
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -392,115 +435,147 @@ private static final long serialVersionUID = 0L;
     }
     private int bitField0_;
 
-    private java.lang.Object snapshot_ = "";
+    private java.lang.Object layout_ = "";
     /**
-     * <pre>
-     * snapshot names the design whose board to list, "snapshots/{snapshot}".
-     * </pre>
-     *
-     * <code>string snapshot = 1 [json_name = "snapshot"];</code>
-     * @return The snapshot.
+     * <code>string layout = 1 [json_name = "layout"];</code>
+     * @return The layout.
      */
-    public java.lang.String getSnapshot() {
-      java.lang.Object ref = snapshot_;
+    public java.lang.String getLayout() {
+      java.lang.Object ref = layout_;
       if (!(ref instanceof java.lang.String)) {
         com.google.protobuf.ByteString bs =
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        snapshot_ = s;
+        layout_ = s;
         return s;
       } else {
         return (java.lang.String) ref;
       }
     }
     /**
-     * <pre>
-     * snapshot names the design whose board to list, "snapshots/{snapshot}".
-     * </pre>
-     *
-     * <code>string snapshot = 1 [json_name = "snapshot"];</code>
-     * @return The bytes for snapshot.
+     * <code>string layout = 1 [json_name = "layout"];</code>
+     * @return The bytes for layout.
      */
     public com.google.protobuf.ByteString
-        getSnapshotBytes() {
-      java.lang.Object ref = snapshot_;
+        getLayoutBytes() {
+      java.lang.Object ref = layout_;
       if (ref instanceof String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        snapshot_ = b;
+        layout_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
       }
     }
     /**
-     * <pre>
-     * snapshot names the design whose board to list, "snapshots/{snapshot}".
-     * </pre>
-     *
-     * <code>string snapshot = 1 [json_name = "snapshot"];</code>
-     * @param value The snapshot to set.
+     * <code>string layout = 1 [json_name = "layout"];</code>
+     * @param value The layout to set.
      * @return This builder for chaining.
      */
-    public Builder setSnapshot(
+    public Builder setLayout(
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
-      snapshot_ = value;
+      layout_ = value;
       bitField0_ |= 0x00000001;
       onChanged();
       return this;
     }
     /**
-     * <pre>
-     * snapshot names the design whose board to list, "snapshots/{snapshot}".
-     * </pre>
-     *
-     * <code>string snapshot = 1 [json_name = "snapshot"];</code>
+     * <code>string layout = 1 [json_name = "layout"];</code>
      * @return This builder for chaining.
      */
-    public Builder clearSnapshot() {
-      snapshot_ = getDefaultInstance().getSnapshot();
+    public Builder clearLayout() {
+      layout_ = getDefaultInstance().getLayout();
       bitField0_ = (bitField0_ & ~0x00000001);
       onChanged();
       return this;
     }
     /**
-     * <pre>
-     * snapshot names the design whose board to list, "snapshots/{snapshot}".
-     * </pre>
-     *
-     * <code>string snapshot = 1 [json_name = "snapshot"];</code>
-     * @param value The bytes for snapshot to set.
+     * <code>string layout = 1 [json_name = "layout"];</code>
+     * @param value The bytes for layout to set.
      * @return This builder for chaining.
      */
-    public Builder setSnapshotBytes(
+    public Builder setLayoutBytes(
         com.google.protobuf.ByteString value) {
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
-      snapshot_ = value;
+      layout_ = value;
       bitField0_ |= 0x00000001;
       onChanged();
       return this;
     }
 
-    // @@protoc_insertion_point(builder_scope:agni.v1.webapi.GetBoardPartsRequest)
+    private int symbols_ = 0;
+    /**
+     * <code>.agni.v1.webapi.SymbolSource symbols = 2 [json_name = "symbols"];</code>
+     * @return The enum numeric value on the wire for symbols.
+     */
+    @java.lang.Override public int getSymbolsValue() {
+      return symbols_;
+    }
+    /**
+     * <code>.agni.v1.webapi.SymbolSource symbols = 2 [json_name = "symbols"];</code>
+     * @param value The enum numeric value on the wire for symbols to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSymbolsValue(int value) {
+      symbols_ = value;
+      bitField0_ |= 0x00000002;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.agni.v1.webapi.SymbolSource symbols = 2 [json_name = "symbols"];</code>
+     * @return The symbols.
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.webapi.SymbolSource getSymbols() {
+      io.github.panyam.agni.v1.webapi.SymbolSource result = io.github.panyam.agni.v1.webapi.SymbolSource.forNumber(symbols_);
+      return result == null ? io.github.panyam.agni.v1.webapi.SymbolSource.UNRECOGNIZED : result;
+    }
+    /**
+     * <code>.agni.v1.webapi.SymbolSource symbols = 2 [json_name = "symbols"];</code>
+     * @param value The symbols to set.
+     * @throws IllegalArgumentException if UNRECOGNIZED is provided.
+     * @return This builder for chaining.
+     */
+    public Builder setSymbols(io.github.panyam.agni.v1.webapi.SymbolSource value) {
+      java.util.Objects.requireNonNull(value);
+      bitField0_ |= 0x00000002;
+      symbols_ = value.getNumber();
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.agni.v1.webapi.SymbolSource symbols = 2 [json_name = "symbols"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearSymbols() {
+      bitField0_ = (bitField0_ & ~0x00000002);
+      symbols_ = 0;
+      onChanged();
+      return this;
+    }
+
+    // @@protoc_insertion_point(builder_scope:agni.v1.webapi.SheetPartsKind)
   }
 
-  // @@protoc_insertion_point(class_scope:agni.v1.webapi.GetBoardPartsRequest)
-  private static final io.github.panyam.agni.v1.webapi.GetBoardPartsRequest DEFAULT_INSTANCE;
+  // @@protoc_insertion_point(class_scope:agni.v1.webapi.SheetPartsKind)
+  private static final io.github.panyam.agni.v1.webapi.SheetPartsKind DEFAULT_INSTANCE;
   static {
-    DEFAULT_INSTANCE = new io.github.panyam.agni.v1.webapi.GetBoardPartsRequest();
+    DEFAULT_INSTANCE = new io.github.panyam.agni.v1.webapi.SheetPartsKind();
   }
 
-  public static io.github.panyam.agni.v1.webapi.GetBoardPartsRequest getDefaultInstance() {
+  public static io.github.panyam.agni.v1.webapi.SheetPartsKind getDefaultInstance() {
     return DEFAULT_INSTANCE;
   }
 
-  private static final com.google.protobuf.Parser<GetBoardPartsRequest>
-      PARSER = new com.google.protobuf.AbstractParser<GetBoardPartsRequest>() {
+  private static final com.google.protobuf.Parser<SheetPartsKind>
+      PARSER = new com.google.protobuf.AbstractParser<SheetPartsKind>() {
     @java.lang.Override
-    public GetBoardPartsRequest parsePartialFrom(
+    public SheetPartsKind parsePartialFrom(
         com.google.protobuf.CodedInputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
@@ -519,17 +594,17 @@ private static final long serialVersionUID = 0L;
     }
   };
 
-  public static com.google.protobuf.Parser<GetBoardPartsRequest> parser() {
+  public static com.google.protobuf.Parser<SheetPartsKind> parser() {
     return PARSER;
   }
 
   @java.lang.Override
-  public com.google.protobuf.Parser<GetBoardPartsRequest> getParserForType() {
+  public com.google.protobuf.Parser<SheetPartsKind> getParserForType() {
     return PARSER;
   }
 
   @java.lang.Override
-  public io.github.panyam.agni.v1.webapi.GetBoardPartsRequest getDefaultInstanceForType() {
+  public io.github.panyam.agni.v1.webapi.SheetPartsKind getDefaultInstanceForType() {
     return DEFAULT_INSTANCE;
   }
 

@@ -3,8 +3,14 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
+	"slices"
+	"time"
+
 	"sync"
 	"sync/atomic"
+
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
@@ -25,6 +31,11 @@ type Preparer struct {
 	cache *DesignCache
 	log   func(format string, args ...any)
 
+	// manifests and artifacts are set by WithManifests. Without them the Preparer packs the board
+	// alone, as before parts.
+	manifests ManifestStore
+	stored    func(ctx context.Context, name string) (*webapi.Design, []*webapi.Artifact, error)
+
 	life   context.Context
 	cancel context.CancelFunc
 	// slot holds one token while a design is being prepared.
@@ -41,6 +52,8 @@ type Preparer struct {
 type prepareJob struct {
 	running bool
 	again   bool
+	// done closes once the design is prepared and nothing more is queued for it.
+	done chan struct{}
 }
 
 // NewPreparer returns a Preparer that ingests through snaps and packs through view, drops what it
@@ -71,7 +84,7 @@ func (p *Preparer) Arrived(name string) {
 		}
 		return
 	}
-	p.jobs[name] = &prepareJob{}
+	p.jobs[name] = &prepareJob{done: make(chan struct{})}
 	p.wg.Add(1)
 	go p.run(name)
 }
@@ -103,6 +116,7 @@ func (p *Preparer) run(name string) {
 		case p.slot <- struct{}{}:
 		case <-p.life.Done():
 			p.mu.Lock()
+			close(p.jobs[name].done)
 			delete(p.jobs, name)
 			p.mu.Unlock()
 			return
@@ -123,14 +137,43 @@ func (p *Preparer) run(name string) {
 			p.mu.Unlock()
 			continue
 		}
+		close(j.done)
 		delete(p.jobs, name)
 		p.mu.Unlock()
 		return
 	}
 }
 
-// Prepare ingests the design named "designs/{design}" with its board, packs the board, and drops the
-// design's reads from the cache, now, unless a request opened the design here meanwhile. A design with no artifact a reader opens yet, or with no board,
+// Wait waits until the design named "designs/{design}" is prepared and nothing more is queued for it,
+// or until ctx ends, and answers ctx's error then. A design with nothing queued answers at once.
+func (p *Preparer) Wait(ctx context.Context, name string) error {
+	if p == nil {
+		return nil
+	}
+	p.mu.Lock()
+	j := p.jobs[name]
+	p.mu.Unlock()
+	if j == nil {
+		return nil
+	}
+	select {
+	case <-j.done:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+// WithManifests has the Preparer make each design's parts with every producer and record them in
+// manifests (agni issue 2240). stored answers a design's record and artifacts, whose config and file
+// hashes decide which producers have new inputs. It returns p.
+func (p *Preparer) WithManifests(manifests ManifestStore, stored func(ctx context.Context, name string) (*webapi.Design, []*webapi.Artifact, error)) *Preparer {
+	p.manifests, p.stored = manifests, stored
+	return p
+}
+
+// Prepare ingests the design named "designs/{design}" with its board, makes its parts (or, with no
+// manifests, packs its board), and drops the design's reads from the cache, now, unless a request opened the design here meanwhile. A design with no artifact a reader opens yet, or with no board,
 // has nothing to prepare and answers nil. It reads as the server itself, past the access guard, since
 // no caller asked.
 func (p *Preparer) Prepare(ctx context.Context, name string) error {
@@ -146,10 +189,85 @@ func (p *Preparer) Prepare(ctx context.Context, name string) error {
 	defer func() {
 		_, _ = p.snaps.DeleteSnapshot(context.WithoutCancel(ctx), &webapi.DeleteSnapshotRequest{Name: snap.GetName()})
 	}()
-	if _, err := p.view.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap.GetName()}); err != nil && !errors.Is(err, ErrNotFound) {
+	if p.manifests != nil {
+		if err := p.prepareParts(ctx, name, snap.GetName()); err != nil {
+			return err
+		}
+	} else if _, err := p.view.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap.GetName()}); err != nil && !errors.Is(err, ErrNotFound) {
 		return err
 	}
 	t := snap.GetTiers()
 	p.cache.Drop(map[string]bool{t.GetNetlistUri(): true, t.GetBoardUri(): true, t.GetGeometryUri(): true}, since)
 	return nil
+}
+
+// partProducers are the producers the Preparer runs, in the order it runs them.
+var partProducers = []partProducer{sheetParts{}, boardParts{}}
+
+// prepareParts runs each producer whose inputs changed since the design's manifest last recorded it,
+// and records each one's state as it goes, so GetPartsManifest shows a build under way. A producer
+// whose inputs and version match a done entry is passed over, so preparing a design twice does the
+// work once. A failed producer leaves its last done catalog in place, and the others still run.
+func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) error {
+	_, snap, err := p.view.projects.Snapshot(ctx, snapName)
+	if err != nil {
+		return err
+	}
+	rec, arts, err := p.stored(ctx, name)
+	if err != nil {
+		return err
+	}
+	m, err := p.manifests.Get(ctx, name)
+	if err != nil {
+		return err
+	}
+	if m == nil {
+		m = &webapi.PartsManifest{}
+	}
+	m.Name = manifestName(name)
+	put := func() error {
+		m.UpdateTime = timestamppb.Now()
+		return p.manifests.Put(ctx, name, m)
+	}
+	var errs []error
+	keep := map[[2]string]bool{}
+	for _, pr := range partProducers {
+		for _, v := range pr.prepare(snap) {
+			keep[[2]string{pr.name(), v}] = true
+			in := partInputs(p.view, snap, pr, v, rec, arts)
+			e := manifestEntry(m, pr.name(), v)
+			if e.GetState() == webapi.PartsState_PARTS_STATE_DONE && e.GetInputs() == in && e.GetVersion() == pr.version() && e.GetBuilding() == nil {
+				continue
+			}
+			e.Building = &webapi.PartsBuild{Inputs: in, Version: pr.version(), State: webapi.PartsState_PARTS_STATE_BUILDING, Started: timestamppb.Now()}
+			if e.GetState() == webapi.PartsState_PARTS_STATE_UNSPECIFIED || e.GetState() == webapi.PartsState_PARTS_STATE_FAILED {
+				e.State = webapi.PartsState_PARTS_STATE_BUILDING
+			}
+			if err := put(); err != nil {
+				return err
+			}
+			start := time.Now()
+			ref, n, err := p.view.preparedCatalog(ctx, snap, pr, v)
+			if err != nil {
+				e.Building.State, e.Building.Error = webapi.PartsState_PARTS_STATE_FAILED, err.Error()
+				if e.GetCatalog() == nil {
+					e.State = webapi.PartsState_PARTS_STATE_FAILED
+				}
+				errs = append(errs, fmt.Errorf("%s parts: %w", pr.name(), err))
+				if err := put(); err != nil {
+					return err
+				}
+				continue
+			}
+			e.Inputs, e.Version, e.State, e.Catalog, e.Parts = in, pr.version(), webapi.PartsState_PARTS_STATE_DONE, ref, int64(n)
+			e.Built, e.TookMs, e.Building = timestamppb.Now(), time.Since(start).Milliseconds(), nil
+			if err := put(); err != nil {
+				return err
+			}
+		}
+	}
+	// A kind the design no longer has, such as a board it dropped, leaves the manifest, so the sweep
+	// may remove its parts.
+	m.Entries = slices.DeleteFunc(m.Entries, func(e *webapi.PartsEntry) bool { return !keep[[2]string{e.GetProducer(), e.GetVariant()}] })
+	return errors.Join(append(errs, put())...)
 }

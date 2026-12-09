@@ -332,6 +332,37 @@ public final class DesignServiceGrpc {
     return getImportDesignFilesMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetPartsManifestRequest,
+      io.github.panyam.agni.v1.webapi.PartsManifest> getGetPartsManifestMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetPartsManifest",
+      requestType = io.github.panyam.agni.v1.webapi.GetPartsManifestRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.PartsManifest.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetPartsManifestRequest,
+      io.github.panyam.agni.v1.webapi.PartsManifest> getGetPartsManifestMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetPartsManifestRequest, io.github.panyam.agni.v1.webapi.PartsManifest> getGetPartsManifestMethod;
+    if ((getGetPartsManifestMethod = DesignServiceGrpc.getGetPartsManifestMethod) == null) {
+      synchronized (DesignServiceGrpc.class) {
+        if ((getGetPartsManifestMethod = DesignServiceGrpc.getGetPartsManifestMethod) == null) {
+          DesignServiceGrpc.getGetPartsManifestMethod = getGetPartsManifestMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetPartsManifestRequest, io.github.panyam.agni.v1.webapi.PartsManifest>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetPartsManifest"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetPartsManifestRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.PartsManifest.getDefaultInstance()))
+              .setSchemaDescriptor(new DesignServiceMethodDescriptorSupplier("GetPartsManifest"))
+              .build();
+        }
+      }
+    }
+    return getGetPartsManifestMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.AddDesignsRequest,
       io.github.panyam.agni.v1.webapi.AddDesignsResponse> getAddDesignsMethod;
 
@@ -876,6 +907,21 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
+     * GetPartsManifest answers what a design's parts hold (agni issue 2240). When a design is written,
+     * the server turns each kind of its data into parts, the board's layers and each schematic sheet,
+     * and the manifest says for each kind which version of the design's files its parts were made
+     * from, whether they are done, and the catalog that lists them. name is
+     * "designs/{design}/partsManifest". A design the server has not prepared answers an empty
+     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+     * </pre>
+     */
+    default void getPartsManifest(io.github.panyam.agni.v1.webapi.GetPartsManifestRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.PartsManifest> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetPartsManifestMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
      * AddDesigns makes designs from boards in a mounted folder (agni issue 1736). The server proposes
      * the folder's designs as WorkspaceService.ProposeDesigns does, and a person picks which to add.
      * Each added design is a stored one: the server copies its files by hash, groups them into
@@ -1216,6 +1262,22 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
+     * GetPartsManifest answers what a design's parts hold (agni issue 2240). When a design is written,
+     * the server turns each kind of its data into parts, the board's layers and each schematic sheet,
+     * and the manifest says for each kind which version of the design's files its parts were made
+     * from, whether they are done, and the catalog that lists them. name is
+     * "designs/{design}/partsManifest". A design the server has not prepared answers an empty
+     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+     * </pre>
+     */
+    public void getPartsManifest(io.github.panyam.agni.v1.webapi.GetPartsManifestRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.PartsManifest> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetPartsManifestMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
      * AddDesigns makes designs from boards in a mounted folder (agni issue 1736). The server proposes
      * the folder's designs as WorkspaceService.ProposeDesigns does, and a person picks which to add.
      * Each added design is a stored one: the server copies its files by hash, groups them into
@@ -1536,6 +1598,21 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
+     * GetPartsManifest answers what a design's parts hold (agni issue 2240). When a design is written,
+     * the server turns each kind of its data into parts, the board's layers and each schematic sheet,
+     * and the manifest says for each kind which version of the design's files its parts were made
+     * from, whether they are done, and the catalog that lists them. name is
+     * "designs/{design}/partsManifest". A design the server has not prepared answers an empty
+     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.PartsManifest getPartsManifest(io.github.panyam.agni.v1.webapi.GetPartsManifestRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetPartsManifestMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
      * AddDesigns makes designs from boards in a mounted folder (agni issue 1736). The server proposes
      * the folder's designs as WorkspaceService.ProposeDesigns does, and a person picks which to add.
      * Each added design is a stored one: the server copies its files by hash, groups them into
@@ -1841,6 +1918,21 @@ public final class DesignServiceGrpc {
     public io.github.panyam.agni.v1.webapi.ImportDesignFilesResponse importDesignFiles(io.github.panyam.agni.v1.webapi.ImportDesignFilesRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getImportDesignFilesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetPartsManifest answers what a design's parts hold (agni issue 2240). When a design is written,
+     * the server turns each kind of its data into parts, the board's layers and each schematic sheet,
+     * and the manifest says for each kind which version of the design's files its parts were made
+     * from, whether they are done, and the catalog that lists them. name is
+     * "designs/{design}/partsManifest". A design the server has not prepared answers an empty
+     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.PartsManifest getPartsManifest(io.github.panyam.agni.v1.webapi.GetPartsManifestRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetPartsManifestMethod(), getCallOptions(), request);
     }
 
     /**
@@ -2164,6 +2256,22 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
+     * GetPartsManifest answers what a design's parts hold (agni issue 2240). When a design is written,
+     * the server turns each kind of its data into parts, the board's layers and each schematic sheet,
+     * and the manifest says for each kind which version of the design's files its parts were made
+     * from, whether they are done, and the catalog that lists them. name is
+     * "designs/{design}/partsManifest". A design the server has not prepared answers an empty
+     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.PartsManifest> getPartsManifest(
+        io.github.panyam.agni.v1.webapi.GetPartsManifestRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetPartsManifestMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
      * AddDesigns makes designs from boards in a mounted folder (agni issue 1736). The server proposes
      * the folder's designs as WorkspaceService.ProposeDesigns does, and a person picks which to add.
      * Each added design is a stored one: the server copies its files by hash, groups them into
@@ -2338,17 +2446,18 @@ public final class DesignServiceGrpc {
   private static final int METHODID_UPDATE_ARTIFACT = 7;
   private static final int METHODID_BATCH_UPDATE_ARTIFACTS = 8;
   private static final int METHODID_IMPORT_DESIGN_FILES = 9;
-  private static final int METHODID_ADD_DESIGNS = 10;
-  private static final int METHODID_DELETE_ARTIFACT = 11;
-  private static final int METHODID_LINK_ARTIFACT = 12;
-  private static final int METHODID_UNLINK_ARTIFACT = 13;
-  private static final int METHODID_SYNC_DESIGN = 14;
-  private static final int METHODID_LIST_DESIGN_REVISIONS = 15;
-  private static final int METHODID_IMPORT_DESIGN = 16;
-  private static final int METHODID_CREATE_REPORT = 17;
-  private static final int METHODID_GET_REPORT = 18;
-  private static final int METHODID_LIST_REPORTS = 19;
-  private static final int METHODID_DELETE_REPORT = 20;
+  private static final int METHODID_GET_PARTS_MANIFEST = 10;
+  private static final int METHODID_ADD_DESIGNS = 11;
+  private static final int METHODID_DELETE_ARTIFACT = 12;
+  private static final int METHODID_LINK_ARTIFACT = 13;
+  private static final int METHODID_UNLINK_ARTIFACT = 14;
+  private static final int METHODID_SYNC_DESIGN = 15;
+  private static final int METHODID_LIST_DESIGN_REVISIONS = 16;
+  private static final int METHODID_IMPORT_DESIGN = 17;
+  private static final int METHODID_CREATE_REPORT = 18;
+  private static final int METHODID_GET_REPORT = 19;
+  private static final int METHODID_LIST_REPORTS = 20;
+  private static final int METHODID_DELETE_REPORT = 21;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -2406,6 +2515,10 @@ public final class DesignServiceGrpc {
         case METHODID_IMPORT_DESIGN_FILES:
           serviceImpl.importDesignFiles((io.github.panyam.agni.v1.webapi.ImportDesignFilesRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ImportDesignFilesResponse>) responseObserver);
+          break;
+        case METHODID_GET_PARTS_MANIFEST:
+          serviceImpl.getPartsManifest((io.github.panyam.agni.v1.webapi.GetPartsManifestRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.PartsManifest>) responseObserver);
           break;
         case METHODID_ADD_DESIGNS:
           serviceImpl.addDesigns((io.github.panyam.agni.v1.webapi.AddDesignsRequest) request,
@@ -2539,6 +2652,13 @@ public final class DesignServiceGrpc {
               io.github.panyam.agni.v1.webapi.ImportDesignFilesRequest,
               io.github.panyam.agni.v1.webapi.ImportDesignFilesResponse>(
                 service, METHODID_IMPORT_DESIGN_FILES)))
+        .addMethod(
+          getGetPartsManifestMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.GetPartsManifestRequest,
+              io.github.panyam.agni.v1.webapi.PartsManifest>(
+                service, METHODID_GET_PARTS_MANIFEST)))
         .addMethod(
           getAddDesignsMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
@@ -2674,6 +2794,7 @@ public final class DesignServiceGrpc {
               .addMethod(getUpdateArtifactMethod())
               .addMethod(getBatchUpdateArtifactsMethod())
               .addMethod(getImportDesignFilesMethod())
+              .addMethod(getGetPartsManifestMethod())
               .addMethod(getAddDesignsMethod())
               .addMethod(getDeleteArtifactMethod())
               .addMethod(getLinkArtifactMethod())

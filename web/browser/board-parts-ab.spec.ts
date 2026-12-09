@@ -1,5 +1,5 @@
 // Measures a board's open with the server's board parts off and on, in one build (agni issue 2237).
-// Each run starts a fresh server over the pour board, once as `agni serve --board-parts=false` and
+// Each run starts a fresh server over the pour board, once as `agni serve --parts=false` and
 // once as `agni serve`, alternating, so the two paths share the build, the machine and its load. A page
 // opens the board in WebGL, then shows every layer, then reloads. The spec reads, per open:
 //
@@ -16,7 +16,7 @@
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import type { Browser, Page, Request, Response } from "playwright-core";
 import { fromBinary } from "@bufbuild/protobuf";
-import { GetBoardLayersRequestSchema, GetBoardPartsResponseSchema } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
+import { GetBoardLayersRequestSchema, GetPartsResponseSchema } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -34,7 +34,7 @@ const MODES = ["off", "on", "parts"] as const;
 type Mode = (typeof MODES)[number];
 
 // BOARD_RPCS are the requests that carry a board's geometry, keys or features, and the part fetch.
-const BOARD_RPCS = ["/GetBoardCatalog", "/GetBoardLayers", "/GetBoardKeys", "/GetBoardFeatures", "/GetBoardParts"];
+const BOARD_RPCS = ["/GetBoardCatalog", "/GetBoardLayers", "/GetBoardKeys", "/GetBoardFeatures", "/GetParts"];
 const isBoard = (url: string): boolean => {
   const path = new URL(url).pathname;
   return path.startsWith("/parts/") || BOARD_RPCS.some((r) => path.endsWith(r));
@@ -69,13 +69,13 @@ interface Sample {
 
 // BoardWatch counts the board's requests and their bytes on the wire, and the layers GetBoardLayers
 // asked for, from when it starts. A page that fetches parts asks for a layer's geometry part, which
-// the watch names by the GetBoardParts answer that listed it.
+// the watch names by the GetParts answer that listed it.
 interface BoardWatch {
   requests: { at: number; bytes: number }[];
   layers: { at: number; layer: string }[];
   // parts are the part fetches, by hash, which layersBefore names once the catalogs are read.
   parts: { at: number; hash: string }[];
-  // catalogs are the GetBoardParts answers being read.
+  // catalogs are the GetParts answers being read.
   catalogs: Promise<void>[];
   stop(): void;
 }
@@ -89,7 +89,7 @@ async function layersBefore(w: BoardWatch, at: number): Promise<string[]> {
   return [...new Set([...named, ...fetched])].sort();
 }
 
-// geometryLayers maps each geometry part's hash to its layer, from every GetBoardParts answer a page
+// geometryLayers maps each geometry part's hash to its layer, from every GetParts answer a page
 // got.
 const geometryLayers = new Map<string, string>();
 
@@ -117,12 +117,13 @@ function watchBoard(page: Page): BoardWatch {
       .catch(() => {});
   };
   const onResponse = (res: Response) => {
-    if (!new URL(res.url()).pathname.endsWith("/GetBoardParts") || !res.ok()) return;
+    if (!new URL(res.url()).pathname.endsWith("/GetParts") || !res.ok()) return;
     w.catalogs.push(
       res
         .body()
         .then((b) => {
-          for (const lp of fromBinary(GetBoardPartsResponseSchema, new Uint8Array(b)).catalog?.layers ?? []) if (lp.geometry) geometryLayers.set(lp.geometry.hash, lp.layer);
+          const cat = fromBinary(GetPartsResponseSchema, new Uint8Array(b)).catalog;
+          for (const lp of cat.case === "board" ? cat.value.layers : []) if (lp.geometry) geometryLayers.set(lp.geometry.hash, lp.layer);
         })
         .catch(() => {}),
     );
@@ -178,7 +179,7 @@ async function openOnce(browser: Browser, dir: string, mode: Mode): Promise<Samp
   const server = await start({
     what: `agni serve (board parts ${mode})`,
     command: inject("agniBin"),
-    args: ["serve", "--addr", `:${port}`, "--mount", `pb=${dir}`, "--web-dir", "web", "--diagnostics", diag, "--diagnostics-interval", "1s", `--board-parts=${mode !== "off"}`],
+    args: ["serve", "--addr", `:${port}`, "--mount", `pb=${dir}`, "--web-dir", "web", "--diagnostics", diag, "--diagnostics-interval", "1s", `--parts=${mode !== "off"}`],
     cwd: repoRoot,
     base,
     health: base,

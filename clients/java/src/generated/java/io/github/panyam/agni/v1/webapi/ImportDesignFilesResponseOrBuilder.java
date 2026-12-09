@@ -94,4 +94,31 @@ public interface ImportDesignFilesResponseOrBuilder extends
    */
   com.google.protobuf.ByteString
       getUnreadBytes(int index);
+
+  /**
+   * <pre>
+   * manifest is the design's parts manifest when the request set wait_prepared.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartsManifest manifest = 3 [json_name = "manifest"];</code>
+   * @return Whether the manifest field is set.
+   */
+  boolean hasManifest();
+  /**
+   * <pre>
+   * manifest is the design's parts manifest when the request set wait_prepared.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartsManifest manifest = 3 [json_name = "manifest"];</code>
+   * @return The manifest.
+   */
+  io.github.panyam.agni.v1.webapi.PartsManifest getManifest();
+  /**
+   * <pre>
+   * manifest is the design's parts manifest when the request set wait_prepared.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartsManifest manifest = 3 [json_name = "manifest"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.PartsManifestOrBuilder getManifestOrBuilder();
 }
