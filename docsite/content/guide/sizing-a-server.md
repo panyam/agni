@@ -37,7 +37,9 @@ answered. `live` is the heap left after a collection, above the idle server's, a
 the server keeps. `peak` is the most memory the Go runtime held from the OS at any 10 ms sample
 during the step, idle server included, so it compares with a memory limit. The last three columns
 count the step's cached reads by what answered them. `built` reads came from the files, `restored`
-ones came from `--answers-store`, and `kept` ones were already in memory.
+ones came from `--answers-store`, and `kept` ones were already in memory. `built_layers` names
+what a step built, such as `parse` or `packedboardkeys`, so a restarted server that should have
+restored a read says which one it built (agni issue 2309).
 
 The viewers table gives the same two figures for several viewers at once, warm and cold, and for
 the one restoring viewer, with each run's built and restored reads. A line

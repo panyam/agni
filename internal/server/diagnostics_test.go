@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -230,5 +231,40 @@ func TestAnIntervalLineCountsTheCPUItUsed(t *testing.T) {
 	}
 	if quiet := intervals[1].CPU; quiet >= intervals[0].CPU {
 		t.Errorf("the quiet interval counted %v, no less than the busy one's %v", quiet, intervals[0].CPU)
+	}
+}
+
+// A design line names the cache layers each step built, once each, so an operator can tell which
+// read a restarted server failed to restore (agni issue 2309). A step that restored or kept its reads
+// names none.
+func TestADesignLineNamesTheLayersItsStepsBuilt(t *testing.T) {
+	var out bytes.Buffer
+	d := newDiag(&out)
+	defer d.watch.Stop()
+	call := func(req connect.AnyRequest, lookups ...timing.Lookup) {
+		t.Helper()
+		next := func(ctx context.Context, _ connect.AnyRequest) (connect.AnyResponse, error) {
+			for _, l := range lookups {
+				timing.CachedURI(ctx, l.Layer, l.Source, l.URI)
+			}
+			return connect.NewResponse(&webapi.Snapshot{Name: "snapshots/1", Uri: "mount://m/a"}), nil
+		}
+		if _, err := (Timing{Diagnostics: d}).Interceptor()(next)(context.Background(), req); err != nil {
+			t.Fatal(err)
+		}
+	}
+	open := connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://m/a"}})
+	call(open, timing.Lookup{Layer: "parse", Source: "built", URI: "mount://m/a"},
+		timing.Lookup{Layer: "design", Source: "built", URI: "mount://m/a"},
+		timing.Lookup{Layer: "parse", Source: "built", URI: "mount://m/a"})
+	call(connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: "snapshots/1"}), timing.Lookup{Layer: "design", Source: "store", URI: "mount://m/a"})
+	d.Flush()
+	_, ds := diagLines(t, &out)
+	if len(ds) != 1 || len(ds[0].Steps) != 1 {
+		t.Fatalf("design lines %+v, want one design with one step", ds)
+	}
+	st := ds[0].Steps[0]
+	if st.Built != 3 || st.Restored != 1 || !slices.Equal(st.BuiltLayers, []feedback.CacheKind{"parse", "design"}) {
+		t.Errorf("the step built %d, restored %d, and names %v; want 3, 1 and [parse design]", st.Built, st.Restored, st.BuiltLayers)
 	}
 }
