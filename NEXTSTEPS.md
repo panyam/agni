@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `68c83b21`.
+Last pruned 2026-12-09, at `ddb72e2b`.
 
 ## At a glance
 
@@ -52,7 +52,16 @@ it. `trial --profile` lists what the cache holds by kind, the board three ways, 
 sheet. PR 2214 closed #2207. Every request that only reads a board takes the
 kept one through `readOnlyBoard`, so Measure's features read copies nothing, and the pour board's
 peak fell again to 577 MB. goapplib v0.8.5's `immutable.Cache.Held` gives the profile a
-`compressed answers` line. #2196 (epic) proposes serving a board from parts written at ingest.
+`compressed answers` line. Epic #2196 serves a board from parts written at ingest, and blocks #2191.
+PR 2239 closed #2236: `GetBoardParts` lists a board's parts by hash and `/parts/{hash}` fetches one.
+PR 2245 did #2237's measuring half: `agni serve --board-parts` answers the board rpcs from parts,
+`make measure-board-parts RUNS=3` A/Bs one build, and `--diagnostics` carries `cpu_ns` and
+`parts_held_bytes`. With parts a second copy, the pour board's peak is 588 MB off and 733 MB on, at
+equal CPU. #2191's body keeps a server memory journey table, one row per merge that moves it.
+#2237's store half is on `board/parts-store-2237`: PartRef is shaped as goapplib v0.8.12's BlobRef,
+and every module is on v0.8.12. Next there is `blobs.Handler` with a token, a folder store, persisting
+the catalog, dropping the packed board, and the viewer on `fetchBlob`. Then #2246 (pack one layer at
+a time) and #2240 (sheets). goapplib #299 (signed bucket redirects) is not needed for #2237.
 
 **Missions #1499 (board open) and #1708 (trust every verdict) closed on 2026-12-08.** #1499's
 slow-link exercise last passed at `632b4dfb`. #1708's `make exercise-checks` passed at `6ef8482c`, and
