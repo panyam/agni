@@ -301,8 +301,9 @@ func (x *mcpOAuthRun) toolsAnswer() exerciseRow {
 
 // refreshAndRevoke is step 4. The refresh token buys a new access token. Replaying the used refresh
 // token is refused, and as theft it ends the whole chain, the new access token too. Then ada signs in
-// again, and an operator revokes her with agni token revoke --person: /mcp refuses her new access
-// token at once, and her refresh token buys nothing.
+// again, and the client revokes its own tokens with client_id alone, and neither works. She signs
+// in a third time, and an operator revokes her with agni token revoke --person: /mcp refuses her
+// new access token at once, and her refresh token buys nothing.
 func (x *mcpOAuthRun) refreshAndRevoke() exerciseRow {
 	const step = "4. refresh and revoke"
 	fail := func(format string, a ...any) exerciseRow { return exerciseRow{step, "fail", fmt.Sprintf(format, a...)} }
@@ -326,6 +327,24 @@ func (x *mcpOAuthRun) refreshAndRevoke() exerciseRow {
 	if err := x.works(x.access); err != nil {
 		return fail("the new session's access token: %v", err)
 	}
+	for _, tok := range []string{x.refresh, x.access} {
+		if err := x.revoke(tok); err != nil {
+			return fail("the client revoking its own token with client_id alone: %v", err)
+		}
+	}
+	if _, err := x.token(url.Values{"grant_type": {"refresh_token"}, "refresh_token": {x.refresh}, "client_id": {x.client}}); err == nil {
+		return fail("the refresh token bought a token after the client revoked it")
+	}
+	if status := x.status(x.access); status != http.StatusUnauthorized {
+		return fail("/mcp with the access token the client revoked answered %d, want 401", status)
+	}
+
+	if again := x.signIn(); again.status != "ok" {
+		return fail("signing ada in a third time: %s", again.detail)
+	}
+	if err := x.works(x.access); err != nil {
+		return fail("the third session's access token: %v", err)
+	}
 	sub := jwtSubject(x.access)
 	if sub == "" {
 		return fail("the access token names no subject")
@@ -340,7 +359,22 @@ func (x *mcpOAuthRun) refreshAndRevoke() exerciseRow {
 	if _, err := x.token(url.Values{"grant_type": {"refresh_token"}, "refresh_token": {x.refresh}, "client_id": {x.client}}); err == nil {
 		return fail("%s's refresh token bought a token after the revoke", sub)
 	}
-	return exerciseRow{step, "ok", fmt.Sprintf("a refresh bought a working token, and replaying the used one ended the chain; after a second sign-in, %s, and /mcp refused the access token and the refresh token bought nothing", strings.TrimSpace(out))}
+	return exerciseRow{step, "ok", fmt.Sprintf("a refresh bought a working token, and replaying the used one ended the chain; after a second sign-in the client revoked its own tokens and neither worked; after a third, %s, and /mcp refused the access token and the refresh token bought nothing", strings.TrimSpace(out))}
+}
+
+// revoke is the client signing itself out at /oauth/revoke. A public client has no secret, so it
+// names itself with client_id alone (RFC 7009 section 2.1).
+func (x *mcpOAuthRun) revoke(token string) error {
+	r, err := http.PostForm(x.server+"/oauth/revoke", url.Values{"token": {token}, "client_id": {x.client}})
+	if err != nil {
+		return err
+	}
+	defer r.Body.Close()
+	if r.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(r.Body)
+		return fmt.Errorf("%s %s", r.Status, body)
+	}
+	return nil
 }
 
 // jwtSubject reads the sub claim from a JWT's payload, unverified, to name the person to revoke.
