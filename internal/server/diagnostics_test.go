@@ -190,7 +190,7 @@ func TestNoDiagnosticsTimesNoRequestThatDidNotAsk(t *testing.T) {
 func TestAnIntervalLineCountsTheBoardParts(t *testing.T) {
 	var out bytes.Buffer
 	d := newDiag(&out)
-	parts := service.NewMemoryPartStore(0)
+	parts := service.NewMemoryPartStore()
 	d.Parts = parts
 	d.Start()
 	d.Flush()

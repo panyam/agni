@@ -1476,8 +1476,11 @@ agni serve --store file:///srv/agni/meta --uploads file:///srv/agni/files \
   --answers-store file:///srv/agni/answers
 ```
 
-The store keeps a design's parse and derived design, its drawings, its board, and the board's
-packed rows, layers and keys. Each entry records the content of every file its read touched. A
+The store keeps a design's parse and derived design, its drawings, its board, the board's packed
+rows, layers and keys, and its catalog of parts. The parts themselves sit under `parts/` in the
+folder or prefix, each with a brotli copy, and the server sends them from there (see
+[A board as parts](../../architecture/board-parts/)). With no `--answers-store`, the parts go in a
+temp folder the server removes when it stops. Each entry records the content of every file its read touched. A
 server restores an entry only when those files read the same now, so an edited design is read
 again. An entry names its files by their paths on the server. A replica restores it when it mounts
 the same folders at the same paths, and builds its own otherwise. Each entry is also keyed by the
@@ -1494,8 +1497,8 @@ replica restores it (agni issue 1827). The write answers before the preparing st
 preparation is logged, and the write stands. A design in a mounted folder is stored when someone
 first opens it.
 
-The compressed bytes a server sends for a board's layers stay in memory. A restored server
-compresses each layer again the first time someone asks for it.
+Under `--board-parts=false`, the compressed bytes a server sends for a board's layers stay in
+memory, and a restored server compresses each layer again the first time someone asks for it.
 
 ## Where a server's memory goes
 

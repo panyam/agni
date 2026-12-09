@@ -138,8 +138,8 @@ type DesignViewServiceClient interface {
 	GetBoardFeatures(context.Context, *connect.Request[webapi.GetBoardFeaturesRequest]) (*connect.Response[webapi.GetBoardFeaturesResponse], error)
 	// GetBoardParts answers a board's catalog of parts (agni issue 2196). Each part is one message's
 	// bytes, stored by its SHA-256: a layer's geometry, keys or features, the stack, its keys, the
-	// outline or the footprints. A client fetches a part at /parts/{key} and decodes it as the type its
-	// PartRef names. The parts hold what GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, split
+	// outline or the footprints. A client fetches a part at /parts/{hash}?t={token}, with the token
+	// the response holds for it, and decodes it as the message its PartRef's type names. The parts hold what GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, split
 	// so a server can send each from its store without holding the board.
 	GetBoardParts(context.Context, *connect.Request[webapi.GetBoardPartsRequest]) (*connect.Response[webapi.GetBoardPartsResponse], error)
 	// GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
@@ -483,8 +483,8 @@ type DesignViewServiceHandler interface {
 	GetBoardFeatures(context.Context, *connect.Request[webapi.GetBoardFeaturesRequest]) (*connect.Response[webapi.GetBoardFeaturesResponse], error)
 	// GetBoardParts answers a board's catalog of parts (agni issue 2196). Each part is one message's
 	// bytes, stored by its SHA-256: a layer's geometry, keys or features, the stack, its keys, the
-	// outline or the footprints. A client fetches a part at /parts/{key} and decodes it as the type its
-	// PartRef names. The parts hold what GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, split
+	// outline or the footprints. A client fetches a part at /parts/{hash}?t={token}, with the token
+	// the response holds for it, and decodes it as the message its PartRef's type names. The parts hold what GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, split
 	// so a server can send each from its store without holding the board.
 	GetBoardParts(context.Context, *connect.Request[webapi.GetBoardPartsRequest]) (*connect.Response[webapi.GetBoardPartsResponse], error)
 	// GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the

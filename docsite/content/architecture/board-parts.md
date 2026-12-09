@@ -9,14 +9,14 @@ Each of those copies holds the whole board, and the viewer only ever asks for pi
 issue 2196).
 
 This page describes the board as parts. A part is one message's bytes, such as one layer's packed
-geometry, and its key is the SHA-256 of those bytes. A server writes a board's parts once, lists them
-in a small catalog, and sends each part from its store when a client asks for it by key.
+geometry, and its hash is the SHA-256 of those bytes. A server writes a board's parts once, lists them
+in a small catalog, and sends each part from its store when a client asks for it by hash.
 
-The first step ships the catalog and the fetch. The parts hold exactly what `GetBoardLayers`,
-`GetBoardKeys` and `GetBoardFeatures` answer, so a client can move to them with no change in what it
-draws. The server still builds them from the board it holds, and keeps them in memory. Agni issue
-2237 writes them to a folder or a bucket and drops the board, and agni issue 2238 brings them to the
-browser engine and the language clients.
+The parts hold exactly what `GetBoardLayers`, `GetBoardKeys` and `GetBoardFeatures` answer, so a
+client can move to them with no change in what it draws. `agni serve` writes them to a folder once,
+then drops the packed board from its cache and answers every board rpc from the parts (agni issue
+2237). The server still reads the whole board to write them. Agni issue 2246 packs it a layer at a
+time, and agni issue 2238 brings the parts to the browser engine and the language clients.
 
 ## The catalog
 
@@ -31,9 +31,12 @@ browser engine and the language clients.
 - The `stack` and `stack_keys` parts, when the board file states a stack.
 - The `outline` and `footprints` parts, and `units_per_mm`.
 
-Each part is named by a `PartRef`. It carries the key, the size in bytes, the full name of the
-message the bytes decode as, and the precompressed copies the store holds. A `PartRef` says nothing
-about where the part lives. A server, a replica behind a router and the browser engine each resolve
+Each part is named by a `PartRef`. It carries the part's hash, `sha256:` and the SHA-256 of its
+bytes in hex, the size in bytes, a media type naming the message the bytes decode as, and the
+content encodings the store keeps a copy in. A `PartRef` has the fields, numbers and values of
+goapplib's `BlobRef`, which `TestAPartRefIsShapedAsGoapplibsBlobRef` holds, so tsappkit's
+`fetchBlob` takes one as it is. agni keeps its own copy so its five language clients need no
+goapplib protos. A `PartRef` says nothing about where the part lives. A server, a replica behind a router and the browser engine each resolve
 a key their own way, and a URL in the catalog would tie the catalog to one host.
 
 "Part" here means a piece of a board's read. The `footprints` part lists placed parts in the
@@ -53,57 +56,78 @@ component sense, as `GetBoardFeatures` does when asked for parts.
 
 ## The fetch
 
-A client fetches a part with `GET /parts/{key}`, outside Connect. A Connect answer is one message, so
-the server would marshal the whole part into memory to send it. A plain HTTP answer streams from the
-store through a fixed buffer, and later sends a file with sendfile or redirects to a bucket.
+A client fetches a part with `GET /parts/{hash}?t={token}`, outside Connect. A Connect answer is one
+message, so the server would marshal the whole part into memory to send it. The server serves
+`/parts/` with goapplib's `blobs.Handler` over its part store, so a part in a folder goes out as a
+file and the server never holds it.
 
-- The answer is the part's bytes, `application/octet-stream`, with its `Content-Length`.
-- Its ETag is the key, and it is `private, max-age=31536000, immutable`. A request naming the ETag
+- The answer is the part's bytes, `application/x-protobuf`, with its `Content-Length`. A file
+  answers a `Range` request.
+- A part over 1 KiB has a brotli copy, and its `PartRef` lists `br`. A request that accepts brotli
+  gets the copy with `Content-Encoding: br`. The server writes the copies, four at a time, before
+  the catalog answers. The full pour board's 49 MB of parts take 6.2 MB as copies, in about a
+  quarter of a second.
+- Its ETag is the hash, and it is `private, max-age=31536000, immutable`. A request naming the ETag
   in `If-None-Match` answers 304.
-- A key that is not 64 lowercase hex digits answers 400. `HEAD` answers the headers alone.
-- A client may check the bytes it fetched against the key.
+- A hash that is not `sha256:` and 64 lowercase hex digits answers 400, and a hash the store lacks
+  answers 404. `HEAD` answers the headers alone.
+- tsappkit's `fetchBlob` checks the bytes it fetched against the hash and the size.
 
-A host opens only a key its catalog handed out, as it opens only a `geometry_key` its catalog handed
-out. After a restart or an eviction it answers 404, and the client asks `GetBoardParts` again. A part
-the store dropped is built again from the snapshot that listed it, so a store may drop any part at
-any time.
+The viewer reads a board this way when its address carries `?parts=1` and the page talks to a
+server. Without it, the viewer asks the board rpcs, and the server answers them from the same parts.
 
 ## Access
 
-A key reaches the fetch with no snapshot, as a `geometry_key` reaches `GetBoardLayers`. With `--auth`
-the fetch sits behind the same sign-in as every rpc, but any signed-in caller who holds a key opens
-its part, whoever's design it came from. A key that leaks into a log would then open the part. Agni
-issue 2237 adds a token that `GetBoardParts` mints per caller, in a response header rather than in
-the catalog, and the fetch checks it. The token stays out of the catalog's body, since a cached
-catalog is shared across callers.
+`GetBoardParts` answers a token for each part in `tokens`, by hash, beside the catalog rather than
+in it, so the catalog stays the same bytes for every caller. A token is goapplib's `blobs.MintToken`,
+an HMAC over the hash and an expiry, and the fetch checks it with `blobs.AllowToken`. A fetch with
+no token, an expired one or another part's answers 403, and the client asks `GetBoardParts` again. A
+hash that leaks into a log opens nothing on its own.
+
+The key lives as long as the server process, so a restart sends every client back for fresh tokens.
+A token lives between six and twelve hours: its expiry is rounded to six hours, so one window's
+tokens are the same bytes, a part's URL stays the same, and a reload reads the part from the
+browser's cache. With `--auth` the fetch also sits behind the sign-in every rpc does.
 
 ## The store
 
-The service reads and writes parts through the `PartStore` port, `Put` and `Open`, since the service
-package does no file I/O (C13). `Open` answers a reader and a length, so a store backed by a file
-or a bucket never loads a part to serve it. A `DesignViewService` keeps its parts in a
-`MemoryPartStore` of 256 MB unless its host hands it one with `WithParts`.
+The service keeps parts in a `PartStore`, which is goapplib's `blobs.Store`. The service package
+does no file I/O (C13), so the host opens the store and hands it in with `WithParts`. A
+`DesignViewService` with none keeps its parts in a `MemoryPartStore`, which holds every part until
+a sweep removes it and passes goapplib's store contract.
 
-The port has the shape of goapplib's `blobs.Store`. panyam/goapplib#297 adds serving a blob over
-HTTP without holding it, precompressed copies, and the access hook. Agni then swaps its `PartRef` for
-goapplib's `BlobRef` and its handler for goapplib's.
+`agni serve` opens the store with `storeurl.OpenParts`, from `--answers-store`:
+
+| `--answers-store` | Where the parts go |
+|---|---|
+| `file:///srv/agni/answers` | `/srv/agni/answers/parts`, kept across restarts |
+| `s3://`, `gs://` or `azblob://` | the bucket's `<prefix>/parts`, behind a copy in a temp folder |
+| empty | a temp folder this process removes when it stops |
+
+The catalog goes in the design cache's persistent tier, beside the packed board. A server that
+restarts over the same store restores the catalog and sends its parts without packing the board. A
+restored catalog may name a part the store lost, as when the store was a temp folder. `GetBoardParts`
+builds any such part again from the board before it hands the catalog out, and a board rpc that
+reads a lost part does the same.
+
+A built catalog drops the board's packed entries from the cache, since every board rpc then reads
+the parts. `GetBoardCatalog` answers from the parts catalog too, which holds its keys, rows and
+stats. The persistent tier keeps the packed entries, so a client that asks for the packed board after
+all restores it rather than packing again.
 
 ## Measuring the switch
 
-A server takes `--board-parts` to answer `GetBoardLayers`, `GetBoardKeys` and `GetBoardFeatures`
-from the board's parts rather than from the packed board the cache keeps.
-`TestTheBoardRpcsAnswerTheSameFromParts` holds the two paths to the same answers. So a run with the
-flag and a run without measure the same build, and only the server's path differs.
+`--board-parts` is on by default. `--board-parts=false` keeps the packed board in the cache and
+answers the board rpcs from it, as before parts. `TestTheBoardRpcsAnswerTheSameFromParts` holds the
+two paths to the same answers, so a run with each measures the same build.
 
 - `make measure-board-parts RUNS=3` opens the full pour board in a browser on a fresh server per
-  mode, alternating off and on. It reports medians of the first draw, the board's bytes and requests
-  before it, the page's JS heap after the draw and with every layer shown, how many board requests a
-  reload takes from the browser's cache, and each server's peak, live heap, CPU time, cache bytes
-  and part store bytes.
-- `agni trial --profile --board-parts` runs the profile's server with the flag, and its cache table
-  gains a `board parts` line with the bytes the part store holds.
-- `--diagnostics` interval lines carry `parts_held_bytes` beside `cache_held_bytes`, and `cpu_ns`,
-  the CPU the process used over the interval.
-
-Until agni issue 2237 drops the packed board, the parts are a second copy, so the flag shows the
-cost of the parts on top of today's memory.
+  mode, in turn: `off`, `on`, and `parts`, which is on with the page at `?parts=1`. It reports
+  medians of the first draw, the board's bytes and requests before it, the page's JS heap after the
+  draw and with every layer shown, how many board requests a reload takes from the browser's cache,
+  each server's peak and live heap and CPU time, and what its design cache holds at the end.
+- `agni trial --profile --board-parts=false` profiles the packed path, so a profile with it and one
+  without compare the two.
+- `--diagnostics` interval lines carry `cache_held_bytes`, `parts_held_bytes` and `cpu_ns`, the CPU
+  the process used over the interval. `parts_held_bytes` counts a `MemoryPartStore` alone, since a
+  folder's parts are on disk.

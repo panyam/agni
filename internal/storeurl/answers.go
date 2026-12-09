@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/panyam/goapplib/storage/blobs"
 	azdrv "github.com/panyam/goapplib/storage/drivers/azblob"
 	gcsdrv "github.com/panyam/goapplib/storage/drivers/gcs"
 	s3drv "github.com/panyam/goapplib/storage/drivers/s3"
@@ -177,4 +178,58 @@ func (b *answersBucket) Put(ctx context.Context, key string, data []byte) error 
 	}
 	_, err = b.drv.Put(ctx, b.m, b.creds, mounts.PutRequest{Path: p, Data: data, IfMatch: mounts.AnyVersion})
 	return err
+}
+
+// OpenParts opens the store a server keeps its board parts in (agni issue 2237), beside its
+// --answers-store. For file:///srv/agni/answers the parts sit in /srv/agni/answers/parts, so a
+// restart serves them again. For a bucket they sit under <prefix>/parts, with a copy in a folder of
+// this server's own, so a part goes out as a file. An empty value keeps them in a fresh folder of
+// the system's temp space, which only this process reads. The parts never live in memory.
+//
+// close removes what only this process can read: the temp folder for an empty value, or a bucket's
+// local copy. It keeps a file:// store's parts.
+func OpenParts(ctx context.Context, value string, opts ...Option) (store blobs.Store, close func() error, err error) {
+	var o options
+	for _, f := range opts {
+		f(&o)
+	}
+	keep := func() error { return nil }
+	scheme, _, _ := strings.Cut(value, "://")
+	switch {
+	case value == "":
+		tmp, err := os.MkdirTemp("", "agni-parts-")
+		if err != nil {
+			return nil, nil, fmt.Errorf("board parts: %w", err)
+		}
+		d, err := blobs.NewDir(filepath.Join(tmp, "blobs"))
+		if err != nil {
+			os.RemoveAll(tmp)
+			return nil, nil, fmt.Errorf("board parts: %w", err)
+		}
+		return d, func() error { return os.RemoveAll(tmp) }, nil
+	case scheme == "s3" || scheme == "gs" || scheme == "azblob":
+		remote, err := remoteBlobs(ctx, "--answers-store", strings.TrimSuffix(value, "/")+"/parts", o)
+		if err != nil {
+			return nil, nil, err
+		}
+		tmp, err := os.MkdirTemp("", "agni-parts-")
+		if err != nil {
+			return nil, nil, fmt.Errorf("board parts: %w", err)
+		}
+		local, err := blobs.NewDir(filepath.Join(tmp, "blobs"))
+		if err != nil {
+			os.RemoveAll(tmp)
+			return nil, nil, fmt.Errorf("board parts: %w", err)
+		}
+		return blobs.NewCached(remote, local), func() error { return os.RemoveAll(tmp) }, nil
+	}
+	dir, err := folderOf("answers-store", value, answersSchemes)
+	if err != nil {
+		return nil, nil, err
+	}
+	d, err := blobs.NewDir(filepath.Join(dir, "parts", "blobs"))
+	if err != nil {
+		return nil, nil, fmt.Errorf("--answers-store %q: %w", value, err)
+	}
+	return d, keep, nil
 }

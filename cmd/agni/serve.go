@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"io"
@@ -292,6 +293,7 @@ func serveCmd() *cobra.Command {
 				uploadsDir:     uploadsDir,
 				answers:        answers,
 				answersVersion: answersVersion(),
+				partsURL:       answersURL,
 				githubAPI:      githubAPI,
 				githubRaw:      githubRaw,
 				budget:         server.Budget{Enforce: queryBudget, Warn: queryBudgetWarn},
@@ -342,7 +344,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().Int64Var(&designFilesMaxBytes, "design-files-max-bytes", service.DesignFilesMaxBytes, "the most a design's files may add up to, an archive's members counted unpacked (agni issue 1998). A design over it opens on the server engine, since the browser would fetch every file, and `check --remote` cannot send it. 0 takes the default")
 	c.Flags().Int64Var(&designCacheBytesFlag, "design-cache-bytes", -1, "how many bytes the kept reads may hold, by estimate. Past it the least recently used go first, and a read that cannot fit is refused with resource_exhausted rather than run. The default, -1, is half of GOMEMLIMIT, or of the container's cgroup memory limit, and bounds nothing when neither is set. 0 bounds nothing")
 	c.Flags().Int64Var(&queryBudgetWarn, "query-budget-warn", defaultQueryBudgetWarn, "log each query whose work passes this, with a suggested --query-budget; 0 logs nothing")
-	c.Flags().BoolVar(&boardPartsFlag, "board-parts", false, "answer a board's layers, keys and features from its parts, the pieces GetBoardParts lists, rather than from the packed board the cache keeps (agni issue 2237). The answers are the same bytes either way, so a run with it and a run without measure the two paths in one build. The parts are held in memory for now, so today it costs more memory, not less")
+	c.Flags().BoolVar(&boardPartsFlag, "board-parts", true, "answer a board's layers, keys and features from its parts, the pieces GetBoardParts lists, rather than from the packed board the cache keeps (agni issue 2237). The parts are kept on disk beside --answers-store, or in a temp folder, so once they are written the server drops the packed board. --board-parts=false keeps the packed board in memory and answers from it, as before, for measuring the two paths in one build")
 	c.Flags().BoolVar(&warmSeedsFlag, "warm-seeds", true, "build a design's browser-engine seed in the background whenever a request names the design, so a page analysing it in the browser finds the seed built (agni issues 1572, 2122). A seed borrows the board the server parsed, and reading and packing the rest added about 90 MiB to Jetson's first open (agni issue 2129). false builds a seed only when a browser-engine page asks for it, as a server whose viewers use the server engine wants")
 	c.Flags().StringVar(&diagPath, "diagnostics", "", "append a JSON line to this file at every --diagnostics-interval: one for the server's memory and design cache, and one for each design a request touched, with its shape, what the server keeps of it and what its requests cost (agni issue 2123). Every field is a number or a word from a fixed list, so the file names no design and can be sent on. - writes to standard output. Empty writes none")
 	c.Flags().DurationVar(&diagEvery, "diagnostics-interval", time.Minute, "how often --diagnostics writes its lines")
@@ -359,7 +361,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations composed into the catalog every rule-running surface uses")
 	c.Flags().StringVar(&storeURL, "store", "", "where this server keeps its records, as a URL: file:///srv/agni/meta keeps them as files in that folder, created if absent (agni issue 1732); sqlite:///srv/agni/agni.db in one sqlite file; postgres://agni@db/agni in postgres, with the password in PGPASSWORD; datastore://project?namespace=agni in Cloud Datastore (agni issue 1733). The records are designs, each artifact's manifest of paths and hashes, projects, packs, each design's reports, snapshot definitions and review runs; they hold no file bytes. Without it, snapshots live in memory, review runs are not kept, and no design can be created. In a container, mount a volume here")
 	c.Flags().StringVar(&uploadsURL, "uploads", "", "where this server keeps the files of designs its users upload, as a URL: file:///srv/agni/files, created if absent (agni issue 1739), or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, with a local copy in --uploads-cache (agni issues 1730, 1910). An azblob:// one signs with AZURE_STORAGE_KEY, or as the workload or managed identity the server runs as. It keeps each file once, by hash, and never changes one, and serves each design's files as the mount \""+uploadsMount+"\". Needs --store. Without it, a design's files cannot be written")
-	c.Flags().StringVar(&answersURL, "answers-store", "", "where this server keeps the answers it prepares for a design, as a URL: file:///srv/agni/answers, created if absent, or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, signed in as --uploads is (agni issue 2045). The answers are a design's parse, drawings, board, packed board layers and their keys, each keyed by the files it read and by this build, so a restart or a second replica over the same store restores them rather than building them, and a new release builds its own. With it, a design written to --store is prepared in the background, so its first open restores. Empty keeps them in memory alone")
+	c.Flags().StringVar(&answersURL, "answers-store", "", "where this server keeps the answers it prepares for a design, as a URL: file:///srv/agni/answers, created if absent, or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, signed in as --uploads is (agni issue 2045). The answers are a design's parse, drawings, board, packed board layers and their keys, and its board's catalog of parts, each keyed by the files it read and by this build, and the board's parts sit under parts/, so a restart or a second replica over the same store restores them rather than building them, and a new release builds its own. With it, a design written to --store is prepared in the background, so its first open restores. Empty keeps them in memory alone")
 	c.Flags().StringVar(&uploadsCache, "uploads-cache", "", "the local folder in front of an s3:// or gs:// --uploads, as a path or file:// URL. It keeps a copy of each file the server reads and every design's view, and refills from the bucket when lost. Empty takes a folder named for the bucket under the user's cache folder (agni issue 1730)")
 	c.Flags().StringVar(&githubAPI, "github-api", "", "the GitHub REST API the server reads github:// mounts through, signs people in with, and checks access against, such as https://github.example.com/api/v3 for a GitHub Enterprise Server (agni issue 1802). Sign-in goes through the same host. Empty is api.github.com")
 	c.Flags().StringVar(&githubRaw, "github-raw", "", "the host a linked github:// artifact's files are downloaded from; a test names its own")
@@ -477,10 +479,14 @@ type viewerOpts struct {
 	onCaches func(*service.DesignCache, *immutable.Cache)
 	// onParts, when non-nil, is handed the server's store of board parts, so `trial --profile` can
 	// report what it holds (agni issue 2237).
-	onParts func(*service.MemoryPartStore)
+	onParts func(service.PartStore)
 	// boardParts answers the board's layers, keys and features from its parts (--board-parts, agni
 	// issue 2237).
 	boardParts bool
+	// partsURL is where the board's parts are kept: --answers-store's URL, whose folder or prefix
+	// holds them under parts/. Empty keeps them in a temp folder for this process alone (see
+	// storeurl.OpenParts).
+	partsURL string
 
 	// datasheetsURL is where the datasheets workbench is served, for the landing page's links.
 	datasheetsURL string
@@ -586,6 +592,10 @@ type viewerOpts struct {
 	// test to read their counters.
 	prepared func(*service.DesignCache, *service.Preparer)
 }
+
+// partTokenTTL is how long a token GetBoardParts hands out lets a client fetch a part. A viewer left
+// open past it asks GetBoardParts again when a fetch answers 403.
+const partTokenTTL = 12 * time.Hour
 
 // answersVersion is the version a server's answers are stored under: the browser engine's store
 // version, which changes with every release and every uncommitted build that make agni stamps. A
@@ -813,8 +823,19 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}, o.answersVersion)
 	}
 	loader := service.NewCachingLoader(&osLoader{mounts: table, loader: newLoader(), guard: guard}, cache).WithGuard(guard)
-	// The board's parts live in memory until agni issue 2237 keeps them in a folder or a bucket.
-	parts := service.NewMemoryPartStore(service.MemoryPartsMax)
+	// The board's parts live on disk beside --answers-store's answers, or in a temp folder, and
+	// /parts/{hash} sends them as files (agni issue 2237).
+	parts, closeParts, err := storeurl.OpenParts(cmd.Context(), o.partsURL, storeurl.WithEndpoints(o.s3Endpoint, o.gcsEndpoint), storeurl.WithAzBlobEndpoint(o.azblobEndpoint))
+	if err != nil {
+		return err
+	}
+	defer closeParts()
+	// A part's fetch carries a token GetBoardParts minted under this key. The key lives as long as
+	// the process, so a restart sends a client back to GetBoardParts for fresh tokens.
+	partTokenKey := make([]byte, 32)
+	if _, err := rand.Read(partTokenKey); err != nil {
+		return err
+	}
 	if o.onParts != nil {
 		o.onParts(parts)
 	}
@@ -926,7 +947,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		return err
 	}
 	designSvc.WithRouting(keys).WithImportLimits(o.importMaxFiles, o.importMaxBytes)
-	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).ServeFromParts(o.boardParts)
+	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.boardParts)
 	// With --answers-store, a design written to --store is prepared in the background: ingested
 	// with its board, and its board packed, so the cache and the store hold its answers before anyone
 	// opens it (agni issue 2045). Every write reaches the catalog, so the one hook hears them all.
@@ -1031,11 +1052,12 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		o.onCaches(cache, answerCache)
 	}
 	api := server.API{
-		AnswerCache: answerCache,
-		Workspace:   workspace,
-		Project:     projectSvc,
-		Design:      designSvc,
-		Pack:        packSvc,
+		AnswerCache:  answerCache,
+		PartTokenKey: partTokenKey,
+		Workspace:    workspace,
+		Project:      projectSvc,
+		Design:       designSvc,
+		Pack:         packSvc,
 		// A private source is read through a connection the server keeps (agni issue 1724).
 		Connection: connSvc,
 		Snapshot:   checkSvc.Snapshots(),

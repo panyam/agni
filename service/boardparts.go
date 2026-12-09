@@ -3,12 +3,18 @@ package service
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
-	"sync"
+	"maps"
+	"runtime"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/andybalholm/brotli"
+	"github.com/panyam/goapplib/storage/blobs"
+	"golang.org/x/sync/errgroup"
 
 	"github.com/panyam/agni/core/render"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -16,106 +22,43 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// A PartStore keeps a board's parts by the SHA-256 of their bytes (agni issue 2196). Put stores the
-// bytes it reads and returns their key, 64 lowercase hex digits. Open answers ErrNotFound for a key
-// it does not hold, and the caller builds the part again. A part never changes, since its key is its
-// content, so a store may keep or drop it at any time.
-//
-// It has the shape of goapplib's blobs.Store with a size on Open, so a host can hand in a folder or
-// a bucket once panyam/goapplib#297 lets one be served without holding it.
-type PartStore interface {
-	Put(ctx context.Context, r io.Reader) (string, error)
-	Open(ctx context.Context, key string) (io.ReadCloser, int64, error)
-}
-
-// MemoryPartStore is a PartStore in memory, bounded by bytes. Past its bound it drops the oldest
-// parts first. It is the default store a DesignViewService keeps its parts in.
-type MemoryPartStore struct {
-	mu    sync.Mutex
-	max   int64
-	held  int64
-	parts map[string][]byte
-	order []string
-}
-
-// NewMemoryPartStore keeps at most max bytes of parts. A max of 0 or less bounds none.
-func NewMemoryPartStore(max int64) *MemoryPartStore {
-	return &MemoryPartStore{max: max, parts: map[string][]byte{}}
-}
-
-// Put reads r whole and keeps its bytes under their SHA-256. Putting a held part again keeps the one
-// copy and leaves its place in the eviction order.
-func (m *MemoryPartStore) Put(ctx context.Context, r io.Reader) (string, error) {
-	b, err := io.ReadAll(r)
-	if err != nil {
-		return "", err
-	}
-	key := partKey(b)
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if _, ok := m.parts[key]; ok {
-		return key, nil
-	}
-	m.parts[key] = b
-	m.order = append(m.order, key)
-	m.held += int64(len(b))
-	for m.max > 0 && m.held > m.max && len(m.order) > 1 {
-		old := m.order[0]
-		m.order = m.order[1:]
-		m.held -= int64(len(m.parts[old]))
-		delete(m.parts, old)
-	}
-	return key, nil
-}
-
-// Open answers the part's bytes and their length. The reader shares the kept bytes, so it costs no
-// copy.
-func (m *MemoryPartStore) Open(ctx context.Context, key string) (io.ReadCloser, int64, error) {
-	m.mu.Lock()
-	b, ok := m.parts[key]
-	m.mu.Unlock()
-	if !ok {
-		return nil, 0, fmt.Errorf("%w: no board part %q", ErrNotFound, key)
-	}
-	return io.NopCloser(bytes.NewReader(b)), int64(len(b)), nil
-}
-
-// Count is how many parts the store holds.
-func (m *MemoryPartStore) Count() int {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return len(m.parts)
-}
-
-// Held is how many bytes of parts the store holds.
-func (m *MemoryPartStore) Held() int64 {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return m.held
-}
-
-// MemoryPartsMax bounds the parts a DesignViewService keeps when its host names no store, as the
-// server's answer cache is bounded. A host that makes its own MemoryPartStore starts from it.
-const MemoryPartsMax = 256 << 20
-
-// WithParts keeps the service's board parts in store rather than in memory.
+// WithParts keeps the service's board parts in store rather than in a MemoryPartStore.
 func (s *DesignViewService) WithParts(store PartStore) *DesignViewService {
 	s.parts = store
 	return s
 }
 
-func (s *DesignViewService) partStore() PartStore {
+// Parts is the store the service keeps its board parts in, which a host serves /parts/{hash} from.
+func (s *DesignViewService) Parts() PartStore {
 	s.partsOnce.Do(func() {
 		if s.parts == nil {
-			s.parts = NewMemoryPartStore(MemoryPartsMax)
+			s.parts = NewMemoryPartStore()
 		}
 	})
 	return s.parts
 }
 
+// WithPartTokens makes GetBoardParts hand out a token for each part, signed with key and good for
+// between half of ttl and all of it, as blobs.MintToken mints them. The host serves /parts/{hash} with blobs.AllowToken(key), so
+// only a caller GetBoardParts answered can fetch a part. key needs at least 16 bytes. With no key,
+// GetBoardParts hands out none.
+func (s *DesignViewService) WithPartTokens(key []byte, ttl time.Duration) *DesignViewService {
+	s.partTokenKey, s.partTokenTTL = key, ttl
+	return s
+}
+
+// partKey is a part's hash, as PartRef.hash and goapplib's blobs.HashOf give it.
 func partKey(b []byte) string {
-	sum := sha256.Sum256(b)
-	return hex.EncodeToString(sum[:])
+	return string(blobs.HashOf(b))
+}
+
+// partTypePrefix starts a part's media type. The full name of the message the bytes decode as
+// follows it.
+const partTypePrefix = "application/x-protobuf; messageType="
+
+// partMessage is the full name of the message a part decodes as, from its media type.
+func partMessage(ref *webapi.PartRef) string {
+	return strings.TrimPrefix(ref.GetType(), partTypePrefix)
 }
 
 // boardPart is one part's bytes and the ref the catalog names it by.
@@ -126,37 +69,39 @@ type boardPart struct {
 
 // boardPartsOf splits the board's kept answers into parts and lists them in a catalog. The parts are
 // the bytes GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, marshalled deterministically,
-// so the same board makes the same keys on any server.
-func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap) (*webapi.BoardPartCatalog, []boardPart, error) {
+// so the same board makes the same keys on any server. It hands each part to emit as it makes it and
+// keeps only the ref, so the parts are never all in memory at once.
+func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap, emit func(boardPart) error) (*webapi.BoardPartCatalog, error) {
 	read, err := s.packedBoardRead(ctx, snap)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	keys, err := s.packedBoardKeys(ctx, snap)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	rows, err := s.packedBoardRowsRead(ctx, snap)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	stackKeys, err := s.packedBoardStackKeys(ctx, snap)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	b, err := s.rawBoardFor(ctx, snap)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	var parts []boardPart
 	add := func(m proto.Message) (*webapi.PartRef, error) {
 		bs, err := proto.MarshalOptions{Deterministic: true}.Marshal(m)
 		if err != nil {
 			return nil, err
 		}
-		ref := &webapi.PartRef{Key: partKey(bs), Size: int64(len(bs)), Type: string(m.ProtoReflect().Descriptor().FullName())}
-		parts = append(parts, boardPart{ref: ref, bytes: bs})
-		return ref, nil
+		ref := &webapi.PartRef{Hash: partKey(bs), Size: int64(len(bs)), Type: partTypePrefix + string(m.ProtoReflect().Descriptor().FullName())}
+		if len(bs) >= partEncodeMin {
+			ref.Encodings = []string{partEncoding}
+		}
+		return ref, emit(boardPart{ref: ref, bytes: bs})
 	}
 	cat := &webapi.BoardPartCatalog{
 		GeometryKey: read.GetGeometryKey(),
@@ -178,12 +123,12 @@ func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap) (*webap
 		lp := layer(c.GetLayer())
 		bare := withoutKeys(c)
 		if lp.Geometry, err = add(bare); err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 		lp.Stats = render.PayloadStatsOf(bare)
 		if i < len(keys.GetLayerSheets()) {
 			if lp.Keys, err = add(&webapi.LayerKeys{Layer: c.GetLayer(), Keys: keys.GetLayerSheets()[i].GetKeyColumns()}); err != nil {
-				return nil, nil, err
+				return nil, err
 			}
 		}
 	}
@@ -201,39 +146,57 @@ func (s *DesignViewService) boardPartsOf(ctx context.Context, snap Snap) (*webap
 	}
 	for _, name := range setOrder {
 		if layer(name).Features, err = add(sets[name]); err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 	}
 	if st := rows.GetBoardStack(); st != nil {
 		if cat.Stack, err = add(st); err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 		if cat.StackKeys, err = add(stackKeys); err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 	}
 	if cat.Outline, err = add(&webapi.BoardOutline{Paths: b.GetOutline().GetPaths()}); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	if cat.Footprints, err = add(&webapi.BoardFootprints{Parts: featureParts(b, features)}); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	return cat, parts, nil
+	return cat, nil
 }
 
+var partCatalogCodec = &protoCodec{empty: func() proto.Message { return &webapi.BoardPartCatalog{} }}
+
+// partEncoding is the copy putParts writes beside a part, for a browser that accepts it. A part
+// under partEncodeMin goes without one, since brotli saves less there than the copy costs to keep.
+const (
+	partEncoding  = "br"
+	partEncodeMin = 1 << 10
+)
+
+// packedLayers are the cache's entries for a board's packed read. Once the board's parts are in the
+// store, a service that serves from parts answers from them, so it drops these (agni issue 2237).
+// The persistent tier keeps them, so a client that asks for the packed board after all restores them.
+var packedLayers = []string{"packedboard", "packedboardread", "packedboardkeys", "packedboardrows", "packedboardstackkeys"}
+
 // boardPartCatalog keeps the board's catalog, on the board, the netlist and the read options as the
-// keys are, and writes its parts to the store when it is built. The catalog is not persisted, since
-// the default store is memory and a restored catalog would name parts no store holds (agni issue
-// 2237 persists both).
+// keys are, and writes its parts to the store when it builds it. The persistent tier keeps the
+// catalog too, so a restart answers it without reading the board. A restored catalog may name a part
+// the store no longer holds, as when the store was a folder that has gone. GetBoardParts puts any
+// such part back (see ensureParts) before it hands the catalog out.
+//
+// When the service serves from parts, a catalog it built drops the board's packed entries from the
+// cache, since every board rpc then reads the parts.
 func (s *DesignViewService) boardPartCatalog(ctx context.Context, snap Snap) (*webapi.BoardPartCatalog, error) {
+	built := false
 	build := func(ctx context.Context) (any, error) {
-		cat, parts, err := s.boardPartsOf(ctx, snap)
-		if err != nil {
+		w := s.writeParts(ctx, nil)
+		cat, err := s.boardPartsOf(ctx, snap, w.put)
+		if err := errors.Join(err, w.wait()); err != nil {
 			return nil, err
 		}
-		if err := s.putParts(ctx, parts); err != nil {
-			return nil, err
-		}
+		built = true
 		return cat, nil
 	}
 	l, ok := LoaderOr(snap, s.loader).(*CachingLoader)
@@ -244,7 +207,7 @@ func (s *DesignViewService) boardPartCatalog(ctx context.Context, snap Snap) (*w
 	var v any
 	var err error
 	if ok {
-		v, err = l.cache.get(ctx, key, build)
+		v, err = l.cache.getPersisted(ctx, key, partCatalogCodec, build)
 	} else {
 		v, err = build(ctx)
 	}
@@ -255,26 +218,112 @@ func (s *DesignViewService) boardPartCatalog(ctx context.Context, snap Snap) (*w
 	if cat == nil {
 		return nil, fmt.Errorf("%w: no board geometry for this file", ErrNotFound)
 	}
+	if built && ok && s.fromParts {
+		l.cache.dropLayers(snap.BoardRead().String(), packedLayers...)
+	}
 	return cat, nil
 }
 
-func (s *DesignViewService) putParts(ctx context.Context, parts []boardPart) error {
-	store := s.partStore()
-	for _, p := range parts {
-		key, err := store.Put(ctx, bytes.NewReader(p.bytes))
-		if err != nil {
-			return err
-		}
-		if key != p.ref.GetKey() {
-			return fmt.Errorf("the part store keyed a %s part %s, want %s", p.ref.GetType(), key, p.ref.GetKey())
-		}
+// partCopyLevel is the brotli quality of a part's copy. On the full pour board's 49 MB of parts,
+// level 5 writes the same 6.2 MB as level 6 in three quarters of the time, about a second on one
+// core.
+const partCopyLevel = 5
+
+// partCopiers bounds the brotli copies written at once. Each holds its own window, a few MB.
+const partCopiers = 4
+
+// partWriter writes parts to the store as boardPartsOf makes them, and their brotli copies several
+// at once, a part to a core. A part waits in memory only until its copy is written, and put blocks
+// while partCopiers copies are being written, so at most that many parts are held. The copies are
+// written before wait returns, so the first fetch of a part gets its copy. A client on a slow link
+// waits on the bytes more than on the quarter second the copies take the full pour board.
+type partWriter struct {
+	ctx   context.Context
+	store PartStore
+	g     *errgroup.Group
+	// keep, when set, picks the parts to write by hash, and the rest are passed over.
+	keep func(hash string) bool
+	// wrote names the parts written.
+	wrote map[string]bool
+}
+
+// writeParts starts a partWriter over the service's store. A nil keep writes every part.
+func (s *DesignViewService) writeParts(ctx context.Context, keep func(hash string) bool) *partWriter {
+	g, gctx := errgroup.WithContext(ctx)
+	g.SetLimit(min(partCopiers, runtime.GOMAXPROCS(0)))
+	return &partWriter{ctx: gctx, store: s.Parts(), g: g, keep: keep, wrote: map[string]bool{}}
+}
+
+// put writes p, and starts its copy when its ref lists one.
+func (w *partWriter) put(p boardPart) error {
+	if w.keep != nil && !w.keep(p.ref.GetHash()) {
+		return nil
+	}
+	h, err := w.store.Put(w.ctx, bytes.NewReader(p.bytes))
+	if err != nil {
+		return err
+	}
+	if string(h) != p.ref.GetHash() {
+		return fmt.Errorf("the part store keyed a %s part %s, want %s", partMessage(p.ref), h, p.ref.GetHash())
+	}
+	w.wrote[p.ref.GetHash()] = true
+	if len(p.ref.GetEncodings()) > 0 {
+		w.g.Go(func() error { return putCopy(w.ctx, w.store, p) })
 	}
 	return nil
 }
 
-// GetBoardParts answers the board's catalog of parts (agni issue 2196), and remembers the snapshot
-// it worked from under each part's key, so OpenPart can build a part again that the store
-// dropped.
+// wait waits for the copies, and answers the first error any of them met.
+func (w *partWriter) wait() error { return w.g.Wait() }
+
+// putCopy writes p's brotli copy beside it.
+func putCopy(ctx context.Context, store PartStore, p boardPart) error {
+	var buf bytes.Buffer
+	w := brotli.NewWriterLevel(&buf, partCopyLevel)
+	if _, err := w.Write(p.bytes); err != nil {
+		return err
+	}
+	if err := w.Close(); err != nil {
+		return err
+	}
+	return store.PutEncoded(ctx, blobs.Hash(p.ref.GetHash()), partEncoding, &buf)
+}
+
+// ensureParts puts back any part of cat the store lacks, built again from snap. A part snap's board
+// no longer makes means the board changed under a catalog the cache still held, and is refused as
+// stale.
+func (s *DesignViewService) ensureParts(ctx context.Context, snap Snap, cat *webapi.BoardPartCatalog) error {
+	store := s.Parts()
+	missing := map[string]bool{}
+	for _, ref := range catalogRefs(cat) {
+		ok, err := store.Has(ctx, blobs.Hash(ref.GetHash()))
+		if err != nil {
+			return err
+		}
+		if !ok {
+			missing[ref.GetHash()] = true
+		}
+	}
+	if len(missing) == 0 {
+		return nil
+	}
+	w := s.writeParts(ctx, func(h string) bool { return missing[h] })
+	_, err := s.boardPartsOf(ctx, snap, w.put)
+	if err := errors.Join(err, w.wait()); err != nil {
+		return err
+	}
+	for h := range w.wrote {
+		delete(missing, h)
+	}
+	if len(missing) > 0 {
+		return s.stale("part", slices.Sorted(maps.Keys(missing))[0], "gone from the board's parts")
+	}
+	return nil
+}
+
+// GetBoardParts answers the board's catalog of parts (agni issue 2196), with every part in the store
+// and, under WithPartTokens, a token to fetch each. It also hands out GetBoardCatalog's keys, so they
+// open GetBoardLayers, GetBoardKeys and GetBoardFeatures as GetBoardCatalog's would.
 func (s *DesignViewService) GetBoardParts(ctx context.Context, req *webapi.GetBoardPartsRequest) (*webapi.GetBoardPartsResponse, error) {
 	ctx, snap, err := s.projects.Snapshot(ctx, req.GetSnapshot())
 	if err != nil {
@@ -284,14 +333,39 @@ func (s *DesignViewService) GetBoardParts(ctx context.Context, req *webapi.GetBo
 	if err != nil {
 		return nil, err
 	}
-	// The catalog hands out GetBoardCatalog's keys too, so they open GetBoardLayers, GetBoardKeys and
-	// GetBoardFeatures as GetBoardCatalog's would.
+	if err := s.ensureParts(ctx, snap, cat); err != nil {
+		return nil, err
+	}
 	s.layerKeys.put("geometry:"+cat.GetGeometryKey(), req.GetSnapshot())
 	s.layerKeys.put("keys:"+cat.GetKeysKey(), req.GetSnapshot())
-	for _, ref := range catalogRefs(cat) {
-		s.layerKeys.put("part:"+ref.GetKey(), req.GetSnapshot())
+	resp := &webapi.GetBoardPartsResponse{Catalog: cat}
+	if len(s.partTokenKey) > 0 {
+		// The expiry is rounded to half the TTL, so every call in one window mints the same token,
+		// a part's URL stays the same, and the browser's cache answers a reload. A token lives
+		// between half the TTL and the whole of it.
+		exp := time.Now().Truncate(s.partTokenTTL / 2).Add(s.partTokenTTL)
+		resp.Tokens = map[string]string{}
+		for _, ref := range catalogRefs(cat) {
+			t, err := blobs.MintToken(s.partTokenKey, blobs.Hash(ref.GetHash()), "", exp)
+			if err != nil {
+				return nil, err
+			}
+			resp.Tokens[ref.GetHash()] = t
+		}
 	}
-	return &webapi.GetBoardPartsResponse{Catalog: cat}, nil
+	return resp, nil
+}
+
+// boardCatalogFromParts is GetBoardCatalog's answer read from the parts catalog, which holds the same
+// keys, rows and stats.
+func boardCatalogFromParts(cat *webapi.BoardPartCatalog) *webapi.GetBoardCatalogResponse {
+	stats := map[string]*geom.PayloadStats{}
+	for _, lp := range cat.GetLayers() {
+		if lp.GetStats() != nil {
+			stats[lp.GetLayer()] = lp.GetStats()
+		}
+	}
+	return &webapi.GetBoardCatalogResponse{BoardLayers: cat.GetBoardLayers(), GeometryKey: cat.GetGeometryKey(), KeysKey: cat.GetKeysKey(), LayerStats: stats}
 }
 
 // catalogRefs is every PartRef a catalog names.
@@ -312,49 +386,28 @@ func catalogRefs(cat *webapi.BoardPartCatalog) []*webapi.PartRef {
 	return out
 }
 
-// OpenPart answers a part's bytes and their length by key, for the /parts/{key} fetch. Only a key
-// a parts catalog handed out opens, as only a geometry_key GetBoardCatalog handed out does for
-// GetBoardLayers. A part the store dropped is built again from the snapshot it came from. The caller
-// closes the reader. Only GetBoardParts lists parts today, and schematic sheets join it under agni
-// issue 2240, so the fetch names no surface.
-//
-// ErrNotFound means this host never handed out the key, or the snapshot behind it has gone, and the
-// client asks GetBoardParts again. ErrFailedPrecondition means the board changed, so the snapshot's
-// parts no longer hold the key.
-func (s *DesignViewService) OpenPart(ctx context.Context, key string) (io.ReadCloser, int64, error) {
-	ctx, snap, err := s.heldSnapshot(ctx, "part", key)
-	if err != nil {
-		return nil, 0, err
-	}
-	return s.openSnapPart(ctx, snap, key)
-}
-
 // openSnapPart opens a part of snap's board from the store, and builds it again from snap when the
-// store dropped it.
-func (s *DesignViewService) openSnapPart(ctx context.Context, snap Snap, key string) (io.ReadCloser, int64, error) {
-	store := s.partStore()
-	rc, n, err := store.Open(ctx, key)
-	if err == nil || !errors.Is(err, ErrNotFound) {
-		return rc, n, err
+// store lacks it.
+func (s *DesignViewService) openSnapPart(ctx context.Context, snap Snap, key string) (io.ReadCloser, error) {
+	store := s.Parts()
+	rc, err := store.Open(ctx, blobs.Hash(key))
+	if err == nil || !errors.Is(err, blobs.ErrNotFound) {
+		return rc, err
 	}
-	_, parts, err := s.boardPartsOf(ctx, snap)
-	if err != nil {
-		return nil, 0, err
+	w := s.writeParts(ctx, func(h string) bool { return h == key })
+	_, err = s.boardPartsOf(ctx, snap, w.put)
+	if err := errors.Join(err, w.wait()); err != nil {
+		return nil, err
 	}
-	for _, p := range parts {
-		if p.ref.GetKey() == key {
-			if err := s.putParts(ctx, []boardPart{p}); err != nil {
-				return nil, 0, err
-			}
-			return store.Open(ctx, key)
-		}
+	if !w.wrote[key] {
+		return nil, s.stale("part", key, "gone from the board's parts")
 	}
-	return nil, 0, s.stale("part", key, "gone from the board's parts")
+	return store.Open(ctx, blobs.Hash(key))
 }
 
 // readPart decodes one of snap's parts into m.
 func (s *DesignViewService) readPart(ctx context.Context, snap Snap, ref *webapi.PartRef, m proto.Message) error {
-	rc, _, err := s.openSnapPart(ctx, snap, ref.GetKey())
+	rc, err := s.openSnapPart(ctx, snap, ref.GetHash())
 	if err != nil {
 		return err
 	}

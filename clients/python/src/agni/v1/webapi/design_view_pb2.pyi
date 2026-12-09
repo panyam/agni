@@ -745,16 +745,16 @@ class LayerLength(_message.Message):
     def __init__(self, layer: _Optional[str] = ..., length_mm: _Optional[float] = ...) -> None: ...
 
 class PartRef(_message.Message):
-    __slots__ = ("key", "size", "type", "encodings")
-    KEY_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("hash", "size", "type", "encodings")
+    HASH_FIELD_NUMBER: _ClassVar[int]
     SIZE_FIELD_NUMBER: _ClassVar[int]
     TYPE_FIELD_NUMBER: _ClassVar[int]
     ENCODINGS_FIELD_NUMBER: _ClassVar[int]
-    key: str
+    hash: str
     size: int
     type: str
     encodings: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, key: _Optional[str] = ..., size: _Optional[int] = ..., type: _Optional[str] = ..., encodings: _Optional[_Iterable[str]] = ...) -> None: ...
+    def __init__(self, hash: _Optional[str] = ..., size: _Optional[int] = ..., type: _Optional[str] = ..., encodings: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class BoardLayerParts(_message.Message):
     __slots__ = ("layer", "geometry", "keys", "features", "stats")
@@ -819,7 +819,16 @@ class GetBoardPartsRequest(_message.Message):
     def __init__(self, snapshot: _Optional[str] = ...) -> None: ...
 
 class GetBoardPartsResponse(_message.Message):
-    __slots__ = ("catalog",)
+    __slots__ = ("catalog", "tokens")
+    class TokensEntry(_message.Message):
+        __slots__ = ("key", "value")
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        VALUE_FIELD_NUMBER: _ClassVar[int]
+        key: str
+        value: str
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
     CATALOG_FIELD_NUMBER: _ClassVar[int]
+    TOKENS_FIELD_NUMBER: _ClassVar[int]
     catalog: BoardPartCatalog
-    def __init__(self, catalog: _Optional[_Union[BoardPartCatalog, _Mapping]] = ...) -> None: ...
+    tokens: _containers.ScalarMap[str, str]
+    def __init__(self, catalog: _Optional[_Union[BoardPartCatalog, _Mapping]] = ..., tokens: _Optional[_Mapping[str, str]] = ...) -> None: ...

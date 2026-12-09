@@ -106,7 +106,7 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 		s.Live, s.Peak = memwatch.Live()-idle, mem.Reset()
 		p.Steps = append(p.Steps, s)
 	})
-	p.Held = heldByKind(srv.cache(), srv.answers.Load(), srv.parts.Load())
+	p.Held = heldByKind(srv.cache(), srv.answers.Load(), srv.partStore())
 	if inv, err := srv.inventory(ctx, def); err == nil {
 		p.Layers, p.Sheets, p.Measure = inv.layers, inv.sheets, inv.measure
 	}
@@ -190,7 +190,7 @@ func countInputs(files []*webapi.DesignFile, boardURI string) feedback.Inputs {
 
 // heldByKind is what c holds, for the report, and then the compressed answers, once the cache has
 // finished writing any brotli copy it started.
-func heldByKind(c *service.DesignCache, answers *immutable.Cache, parts *service.MemoryPartStore) []feedback.HeldKind {
+func heldByKind(c *service.DesignCache, answers *immutable.Cache, parts service.PartStore) []feedback.HeldKind {
 	var out []feedback.HeldKind
 	for _, h := range c.HeldByKind() {
 		out = append(out, feedback.HeldKind{Kind: feedback.CacheKindOf(h.Kind), Entries: h.Entries, Bytes: h.Bytes})
@@ -200,8 +200,9 @@ func heldByKind(c *service.DesignCache, answers *immutable.Cache, parts *service
 		bytes, n := answers.Held()
 		out = append(out, feedback.HeldKind{Kind: feedback.CompressedAnswers, Entries: n, Bytes: bytes})
 	}
-	if parts != nil && parts.Held() > 0 {
-		out = append(out, feedback.HeldKind{Kind: feedback.BoardParts, Entries: parts.Count(), Bytes: parts.Held()})
+	// Only a store in memory holds anything. A folder's parts are on disk.
+	if m, ok := parts.(*service.MemoryPartStore); ok && m.Held() > 0 {
+		out = append(out, feedback.HeldKind{Kind: feedback.BoardParts, Entries: m.Count(), Bytes: m.Held()})
 	}
 	return out
 }
@@ -319,7 +320,7 @@ func restoredRun(ctx context.Context, m mounts.Mount, def *webapi.Snapshot, base
 	if version == "" {
 		version = "profile"
 	}
-	o := viewerOpts{noWarmSeeds: base.noWarmSeeds, boardParts: base.boardParts, answers: answers, answersVersion: version}
+	o := viewerOpts{noWarmSeeds: base.noWarmSeeds, boardParts: base.boardParts, answers: answers, answersVersion: version, partsURL: "file:///" + filepath.ToSlash(dir)}
 	filler, err := startServing(m, o)
 	if err != nil {
 		return feedback.ViewerRun{}, err
@@ -378,10 +379,18 @@ type profileServer struct {
 	held    atomic.Pointer[service.DesignCache]
 	answers atomic.Pointer[immutable.Cache]
 	// parts is the server's store of board parts (agni issue 2237).
-	parts atomic.Pointer[service.MemoryPartStore]
+	parts atomic.Pointer[service.PartStore]
 	// noWarmSeeds marks a server that builds a seed only when a page asks, so a server-engine viewer
 	// never causes one.
 	noWarmSeeds bool
+}
+
+// partStore is the server's store of board parts, or nil before runViewer hands it over.
+func (s *profileServer) partStore() service.PartStore {
+	if p := s.parts.Load(); p != nil {
+		return *p
+	}
+	return nil
 }
 
 // startServing starts the server `agni serve` runs with o, such as --board-parts or --diagnostics in
@@ -395,7 +404,7 @@ func startServing(m mounts.Mount, o viewerOpts) (*profileServer, error) {
 	}
 	s := &profileServer{url: "http://" + ln.Addr().String(), noWarmSeeds: noWarmSeeds}
 	o.onCaches = func(c *service.DesignCache, a *immutable.Cache) { s.held.Store(c); s.answers.Store(a) }
-	o.onParts = func(p *service.MemoryPartStore) { s.parts.Store(p) }
+	o.onParts = func(p service.PartStore) { s.parts.Store(&p) }
 	cmd := rootCmd()
 	cmd.SetOut(io.Discard)
 	cmd.SetErr(io.Discard)

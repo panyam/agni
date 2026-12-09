@@ -8,8 +8,11 @@ package io.github.panyam.agni.v1.webapi;
 /**
  * <pre>
  * PartRef describes one part to a client without saying where it lives. A server serves it at
- * /parts/{key}, and a replica or the browser engine may resolve the key its own way, so a cached
- * catalog stays good on any of them. goapplib's BlobRef replaces it once panyam/goapplib#297 ships.
+ * /parts/{hash}, and a replica or the browser engine may resolve the hash its own way, so a cached
+ * catalog stays good on any of them. Its fields, their numbers and their values are those of
+ * goapplib's BlobRef (goapplib/v1/blobs.proto), so tsappkit's fetchBlob takes one as it is, and a
+ * move to BlobRef changes no byte on the wire. agni keeps its own copy so its clients in five
+ * languages need no goapplib protos (agni issue 2237).
  * </pre>
  *
  * Protobuf type {@code agni.v1.webapi.PartRef}
@@ -34,7 +37,7 @@ private static final long serialVersionUID = 0L;
     super(builder);
   }
   private PartRef() {
-    key_ = "";
+    hash_ = "";
     type_ = "";
     encodings_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
@@ -58,49 +61,49 @@ private static final long serialVersionUID = 0L;
             io.github.panyam.agni.v1.webapi.PartRef.class, io.github.panyam.agni.v1.webapi.PartRef.Builder.class);
   }
 
-  public static final int KEY_FIELD_NUMBER = 1;
+  public static final int HASH_FIELD_NUMBER = 1;
   @SuppressWarnings("serial")
-  private volatile java.lang.Object key_ = "";
+  private volatile java.lang.Object hash_ = "";
   /**
    * <pre>
-   * key is the SHA-256 of the part's bytes, in lowercase hex. A client may check the bytes it
-   * fetched against it.
+   * hash names the part: "sha256:" and 64 lowercase hex digits of the SHA-256 of its bytes. A
+   * client may check the bytes it fetched against it.
    * </pre>
    *
-   * <code>string key = 1 [json_name = "key"];</code>
-   * @return The key.
+   * <code>string hash = 1 [json_name = "hash"];</code>
+   * @return The hash.
    */
   @java.lang.Override
-  public java.lang.String getKey() {
-    java.lang.Object ref = key_;
+  public java.lang.String getHash() {
+    java.lang.Object ref = hash_;
     if (ref instanceof java.lang.String) {
       return (java.lang.String) ref;
     } else {
       com.google.protobuf.ByteString bs = 
           (com.google.protobuf.ByteString) ref;
       java.lang.String s = bs.toStringUtf8();
-      key_ = s;
+      hash_ = s;
       return s;
     }
   }
   /**
    * <pre>
-   * key is the SHA-256 of the part's bytes, in lowercase hex. A client may check the bytes it
-   * fetched against it.
+   * hash names the part: "sha256:" and 64 lowercase hex digits of the SHA-256 of its bytes. A
+   * client may check the bytes it fetched against it.
    * </pre>
    *
-   * <code>string key = 1 [json_name = "key"];</code>
-   * @return The bytes for key.
+   * <code>string hash = 1 [json_name = "hash"];</code>
+   * @return The bytes for hash.
    */
   @java.lang.Override
   public com.google.protobuf.ByteString
-      getKeyBytes() {
-    java.lang.Object ref = key_;
+      getHashBytes() {
+    java.lang.Object ref = hash_;
     if (ref instanceof java.lang.String) {
       com.google.protobuf.ByteString b = 
           com.google.protobuf.ByteString.copyFromUtf8(
               (java.lang.String) ref);
-      key_ = b;
+      hash_ = b;
       return b;
     } else {
       return (com.google.protobuf.ByteString) ref;
@@ -111,7 +114,7 @@ private static final long serialVersionUID = 0L;
   private long size_ = 0L;
   /**
    * <pre>
-   * size is the length of the part's bytes, uncompressed.
+   * size is the length of the part's bytes, before any content encoding.
    * </pre>
    *
    * <code>int64 size = 2 [json_name = "size"];</code>
@@ -127,7 +130,8 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object type_ = "";
   /**
    * <pre>
-   * type is the full name of the message the bytes decode as, such as "agni.v1.geom.PackedSheet".
+   * type is the media type of the bytes, "application/x-protobuf; messageType=" and the full name
+   * of the message they decode as, such as agni.v1.geom.PackedSheet.
    * </pre>
    *
    * <code>string type = 3 [json_name = "type"];</code>
@@ -148,7 +152,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * type is the full name of the message the bytes decode as, such as "agni.v1.geom.PackedSheet".
+   * type is the media type of the bytes, "application/x-protobuf; messageType=" and the full name
+   * of the message they decode as, such as agni.v1.geom.PackedSheet.
    * </pre>
    *
    * <code>string type = 3 [json_name = "type"];</code>
@@ -175,8 +180,8 @@ private static final long serialVersionUID = 0L;
       com.google.protobuf.LazyStringArrayList.emptyList();
   /**
    * <pre>
-   * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-   * when the request accepts it. Empty means the part is served as stored.
+   * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+   * particular order. A browser negotiates the encoding itself. Empty means none.
    * </pre>
    *
    * <code>repeated string encodings = 4 [json_name = "encodings"];</code>
@@ -188,8 +193,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-   * when the request accepts it. Empty means the part is served as stored.
+   * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+   * particular order. A browser negotiates the encoding itself. Empty means none.
    * </pre>
    *
    * <code>repeated string encodings = 4 [json_name = "encodings"];</code>
@@ -200,8 +205,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-   * when the request accepts it. Empty means the part is served as stored.
+   * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+   * particular order. A browser negotiates the encoding itself. Empty means none.
    * </pre>
    *
    * <code>repeated string encodings = 4 [json_name = "encodings"];</code>
@@ -213,8 +218,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-   * when the request accepts it. Empty means the part is served as stored.
+   * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+   * particular order. A browser negotiates the encoding itself. Empty means none.
    * </pre>
    *
    * <code>repeated string encodings = 4 [json_name = "encodings"];</code>
@@ -240,8 +245,8 @@ private static final long serialVersionUID = 0L;
   @java.lang.Override
   public void writeTo(com.google.protobuf.CodedOutputStream output)
                       throws java.io.IOException {
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(key_)) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 1, key_);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(hash_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 1, hash_);
     }
     if (size_ != 0L) {
       output.writeInt64(2, size_);
@@ -256,8 +261,8 @@ private static final long serialVersionUID = 0L;
   }
   private int computeSerializedSize_0() {
     int size = 0;
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(key_)) {
-      size += com.google.protobuf.GeneratedMessage.computeStringSize(1, key_);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(hash_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(1, hash_);
     }
     if (size_ != 0L) {
       size += com.google.protobuf.CodedOutputStream
@@ -298,8 +303,8 @@ private static final long serialVersionUID = 0L;
     }
     io.github.panyam.agni.v1.webapi.PartRef other = (io.github.panyam.agni.v1.webapi.PartRef) obj;
 
-    if (!getKey()
-        .equals(other.getKey())) return false;
+    if (!getHash()
+        .equals(other.getHash())) return false;
     if (getSize()
         != other.getSize()) return false;
     if (!getType()
@@ -317,8 +322,8 @@ private static final long serialVersionUID = 0L;
     }
     int hash = 41;
     hash = (19 * hash) + getDescriptor().hashCode();
-    hash = (37 * hash) + KEY_FIELD_NUMBER;
-    hash = (53 * hash) + getKey().hashCode();
+    hash = (37 * hash) + HASH_FIELD_NUMBER;
+    hash = (53 * hash) + getHash().hashCode();
     hash = (37 * hash) + SIZE_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
         getSize());
@@ -428,8 +433,11 @@ private static final long serialVersionUID = 0L;
   /**
    * <pre>
    * PartRef describes one part to a client without saying where it lives. A server serves it at
-   * /parts/{key}, and a replica or the browser engine may resolve the key its own way, so a cached
-   * catalog stays good on any of them. goapplib's BlobRef replaces it once panyam/goapplib#297 ships.
+   * /parts/{hash}, and a replica or the browser engine may resolve the hash its own way, so a cached
+   * catalog stays good on any of them. Its fields, their numbers and their values are those of
+   * goapplib's BlobRef (goapplib/v1/blobs.proto), so tsappkit's fetchBlob takes one as it is, and a
+   * move to BlobRef changes no byte on the wire. agni keeps its own copy so its clients in five
+   * languages need no goapplib protos (agni issue 2237).
    * </pre>
    *
    * Protobuf type {@code agni.v1.webapi.PartRef}
@@ -465,7 +473,7 @@ private static final long serialVersionUID = 0L;
     public Builder clear() {
       super.clear();
       bitField0_ = 0;
-      key_ = "";
+      hash_ = "";
       size_ = 0L;
       type_ = "";
       encodings_ =
@@ -504,7 +512,7 @@ private static final long serialVersionUID = 0L;
     private void buildPartial0(io.github.panyam.agni.v1.webapi.PartRef result) {
       int from_bitField0_ = bitField0_;
       if (((from_bitField0_ & 0x00000001) != 0)) {
-        result.key_ = key_;
+        result.hash_ = hash_;
       }
       if (((from_bitField0_ & 0x00000002) != 0)) {
         result.size_ = size_;
@@ -530,8 +538,8 @@ private static final long serialVersionUID = 0L;
 
     public Builder mergeFrom(io.github.panyam.agni.v1.webapi.PartRef other) {
       if (other == io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance()) return this;
-      if (!other.getKey().isEmpty()) {
-        key_ = other.key_;
+      if (!other.getHash().isEmpty()) {
+        hash_ = other.hash_;
         bitField0_ |= 0x00000001;
         onChanged();
       }
@@ -578,7 +586,7 @@ private static final long serialVersionUID = 0L;
               done = true;
               break;
             case 10: {
-              key_ = input.readStringRequireUtf8();
+              hash_ = input.readStringRequireUtf8();
               bitField0_ |= 0x00000001;
               break;
             } // case 10
@@ -614,23 +622,23 @@ private static final long serialVersionUID = 0L;
     }
     private int bitField0_;
 
-    private java.lang.Object key_ = "";
+    private java.lang.Object hash_ = "";
     /**
      * <pre>
-     * key is the SHA-256 of the part's bytes, in lowercase hex. A client may check the bytes it
-     * fetched against it.
+     * hash names the part: "sha256:" and 64 lowercase hex digits of the SHA-256 of its bytes. A
+     * client may check the bytes it fetched against it.
      * </pre>
      *
-     * <code>string key = 1 [json_name = "key"];</code>
-     * @return The key.
+     * <code>string hash = 1 [json_name = "hash"];</code>
+     * @return The hash.
      */
-    public java.lang.String getKey() {
-      java.lang.Object ref = key_;
+    public java.lang.String getHash() {
+      java.lang.Object ref = hash_;
       if (!(ref instanceof java.lang.String)) {
         com.google.protobuf.ByteString bs =
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        key_ = s;
+        hash_ = s;
         return s;
       } else {
         return (java.lang.String) ref;
@@ -638,21 +646,21 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * key is the SHA-256 of the part's bytes, in lowercase hex. A client may check the bytes it
-     * fetched against it.
+     * hash names the part: "sha256:" and 64 lowercase hex digits of the SHA-256 of its bytes. A
+     * client may check the bytes it fetched against it.
      * </pre>
      *
-     * <code>string key = 1 [json_name = "key"];</code>
-     * @return The bytes for key.
+     * <code>string hash = 1 [json_name = "hash"];</code>
+     * @return The bytes for hash.
      */
     public com.google.protobuf.ByteString
-        getKeyBytes() {
-      java.lang.Object ref = key_;
+        getHashBytes() {
+      java.lang.Object ref = hash_;
       if (ref instanceof String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        key_ = b;
+        hash_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -660,52 +668,52 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * key is the SHA-256 of the part's bytes, in lowercase hex. A client may check the bytes it
-     * fetched against it.
+     * hash names the part: "sha256:" and 64 lowercase hex digits of the SHA-256 of its bytes. A
+     * client may check the bytes it fetched against it.
      * </pre>
      *
-     * <code>string key = 1 [json_name = "key"];</code>
-     * @param value The key to set.
+     * <code>string hash = 1 [json_name = "hash"];</code>
+     * @param value The hash to set.
      * @return This builder for chaining.
      */
-    public Builder setKey(
+    public Builder setHash(
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
-      key_ = value;
+      hash_ = value;
       bitField0_ |= 0x00000001;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * key is the SHA-256 of the part's bytes, in lowercase hex. A client may check the bytes it
-     * fetched against it.
+     * hash names the part: "sha256:" and 64 lowercase hex digits of the SHA-256 of its bytes. A
+     * client may check the bytes it fetched against it.
      * </pre>
      *
-     * <code>string key = 1 [json_name = "key"];</code>
+     * <code>string hash = 1 [json_name = "hash"];</code>
      * @return This builder for chaining.
      */
-    public Builder clearKey() {
-      key_ = getDefaultInstance().getKey();
+    public Builder clearHash() {
+      hash_ = getDefaultInstance().getHash();
       bitField0_ = (bitField0_ & ~0x00000001);
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * key is the SHA-256 of the part's bytes, in lowercase hex. A client may check the bytes it
-     * fetched against it.
+     * hash names the part: "sha256:" and 64 lowercase hex digits of the SHA-256 of its bytes. A
+     * client may check the bytes it fetched against it.
      * </pre>
      *
-     * <code>string key = 1 [json_name = "key"];</code>
-     * @param value The bytes for key to set.
+     * <code>string hash = 1 [json_name = "hash"];</code>
+     * @param value The bytes for hash to set.
      * @return This builder for chaining.
      */
-    public Builder setKeyBytes(
+    public Builder setHashBytes(
         com.google.protobuf.ByteString value) {
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
-      key_ = value;
+      hash_ = value;
       bitField0_ |= 0x00000001;
       onChanged();
       return this;
@@ -714,7 +722,7 @@ private static final long serialVersionUID = 0L;
     private long size_ ;
     /**
      * <pre>
-     * size is the length of the part's bytes, uncompressed.
+     * size is the length of the part's bytes, before any content encoding.
      * </pre>
      *
      * <code>int64 size = 2 [json_name = "size"];</code>
@@ -726,7 +734,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * size is the length of the part's bytes, uncompressed.
+     * size is the length of the part's bytes, before any content encoding.
      * </pre>
      *
      * <code>int64 size = 2 [json_name = "size"];</code>
@@ -742,7 +750,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * size is the length of the part's bytes, uncompressed.
+     * size is the length of the part's bytes, before any content encoding.
      * </pre>
      *
      * <code>int64 size = 2 [json_name = "size"];</code>
@@ -758,7 +766,8 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object type_ = "";
     /**
      * <pre>
-     * type is the full name of the message the bytes decode as, such as "agni.v1.geom.PackedSheet".
+     * type is the media type of the bytes, "application/x-protobuf; messageType=" and the full name
+     * of the message they decode as, such as agni.v1.geom.PackedSheet.
      * </pre>
      *
      * <code>string type = 3 [json_name = "type"];</code>
@@ -778,7 +787,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * type is the full name of the message the bytes decode as, such as "agni.v1.geom.PackedSheet".
+     * type is the media type of the bytes, "application/x-protobuf; messageType=" and the full name
+     * of the message they decode as, such as agni.v1.geom.PackedSheet.
      * </pre>
      *
      * <code>string type = 3 [json_name = "type"];</code>
@@ -799,7 +809,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * type is the full name of the message the bytes decode as, such as "agni.v1.geom.PackedSheet".
+     * type is the media type of the bytes, "application/x-protobuf; messageType=" and the full name
+     * of the message they decode as, such as agni.v1.geom.PackedSheet.
      * </pre>
      *
      * <code>string type = 3 [json_name = "type"];</code>
@@ -816,7 +827,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * type is the full name of the message the bytes decode as, such as "agni.v1.geom.PackedSheet".
+     * type is the media type of the bytes, "application/x-protobuf; messageType=" and the full name
+     * of the message they decode as, such as agni.v1.geom.PackedSheet.
      * </pre>
      *
      * <code>string type = 3 [json_name = "type"];</code>
@@ -830,7 +842,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * type is the full name of the message the bytes decode as, such as "agni.v1.geom.PackedSheet".
+     * type is the media type of the bytes, "application/x-protobuf; messageType=" and the full name
+     * of the message they decode as, such as agni.v1.geom.PackedSheet.
      * </pre>
      *
      * <code>string type = 3 [json_name = "type"];</code>
@@ -857,8 +870,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-     * when the request accepts it. Empty means the part is served as stored.
+     * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+     * particular order. A browser negotiates the encoding itself. Empty means none.
      * </pre>
      *
      * <code>repeated string encodings = 4 [json_name = "encodings"];</code>
@@ -871,8 +884,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-     * when the request accepts it. Empty means the part is served as stored.
+     * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+     * particular order. A browser negotiates the encoding itself. Empty means none.
      * </pre>
      *
      * <code>repeated string encodings = 4 [json_name = "encodings"];</code>
@@ -883,8 +896,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-     * when the request accepts it. Empty means the part is served as stored.
+     * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+     * particular order. A browser negotiates the encoding itself. Empty means none.
      * </pre>
      *
      * <code>repeated string encodings = 4 [json_name = "encodings"];</code>
@@ -896,8 +909,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-     * when the request accepts it. Empty means the part is served as stored.
+     * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+     * particular order. A browser negotiates the encoding itself. Empty means none.
      * </pre>
      *
      * <code>repeated string encodings = 4 [json_name = "encodings"];</code>
@@ -910,8 +923,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-     * when the request accepts it. Empty means the part is served as stored.
+     * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+     * particular order. A browser negotiates the encoding itself. Empty means none.
      * </pre>
      *
      * <code>repeated string encodings = 4 [json_name = "encodings"];</code>
@@ -930,8 +943,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-     * when the request accepts it. Empty means the part is served as stored.
+     * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+     * particular order. A browser negotiates the encoding itself. Empty means none.
      * </pre>
      *
      * <code>repeated string encodings = 4 [json_name = "encodings"];</code>
@@ -949,8 +962,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-     * when the request accepts it. Empty means the part is served as stored.
+     * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+     * particular order. A browser negotiates the encoding itself. Empty means none.
      * </pre>
      *
      * <code>repeated string encodings = 4 [json_name = "encodings"];</code>
@@ -968,8 +981,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-     * when the request accepts it. Empty means the part is served as stored.
+     * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+     * particular order. A browser negotiates the encoding itself. Empty means none.
      * </pre>
      *
      * <code>repeated string encodings = 4 [json_name = "encodings"];</code>
@@ -984,8 +997,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * encodings lists the precompressed copies the store holds, such as "br". The fetch sends one
-     * when the request accepts it. Empty means the part is served as stored.
+     * encodings lists the content encodings the store keeps a copy in, such as "br", in no
+     * particular order. A browser negotiates the encoding itself. Empty means none.
      * </pre>
      *
      * <code>repeated string encodings = 4 [json_name = "encodings"];</code>

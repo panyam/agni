@@ -19,14 +19,14 @@ require (
 	github.com/jackc/pgx/v5 v5.9.2
 	github.com/johannesboyne/gofakes3 v1.2.0
 	github.com/klauspost/compress v1.20.2
-	github.com/panyam/goapplib v0.8.9
-	github.com/panyam/goapplib/storage v0.8.9
-	github.com/panyam/goapplib/storage/backends/gae v0.8.9
-	github.com/panyam/goapplib/storage/backends/gorm v0.8.9
-	github.com/panyam/goapplib/storage/drivers/azblob v0.8.9
-	github.com/panyam/goapplib/storage/drivers/gcs v0.8.9
-	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.9
-	github.com/panyam/goapplib/storage/drivers/s3 v0.8.9
+	github.com/panyam/goapplib v0.8.13
+	github.com/panyam/goapplib/storage v0.8.13
+	github.com/panyam/goapplib/storage/backends/gae v0.8.13
+	github.com/panyam/goapplib/storage/backends/gorm v0.8.13
+	github.com/panyam/goapplib/storage/drivers/azblob v0.8.13
+	github.com/panyam/goapplib/storage/drivers/gcs v0.8.13
+	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.13
+	github.com/panyam/goapplib/storage/drivers/s3 v0.8.13
 	github.com/panyam/gocurrent v0.1.5
 	github.com/panyam/goutils v0.1.17
 	github.com/panyam/jaala v0.1.115
@@ -49,6 +49,7 @@ require (
 	github.com/spf13/pflag v1.0.10
 	github.com/ulikunitz/xz v0.5.15
 	golang.org/x/oauth2 v0.38.0
+	golang.org/x/sync v0.25.0
 	golang.org/x/text v0.43.0
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
@@ -131,7 +132,7 @@ require (
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/ncruces/go-strftime v1.0.0 // indirect
-	github.com/panyam/goapplib/dsmigrate v0.8.9 // indirect
+	github.com/panyam/goapplib/dsmigrate v0.8.13 // indirect
 	github.com/panyam/jaala/frontends/cypher v0.1.115 // indirect
 	github.com/panyam/templar v0.1.6 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.1 // indirect
@@ -174,7 +175,6 @@ require (
 	golang.org/x/crypto v0.58.0 // indirect
 	golang.org/x/exp v0.0.0-20260813180055-c1d0aacb2297 // indirect
 	golang.org/x/net v0.62.0 // indirect
-	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.49.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
 	golang.org/x/tools v0.51.0 // indirect

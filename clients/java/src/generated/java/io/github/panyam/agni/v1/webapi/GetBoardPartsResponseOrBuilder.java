@@ -24,4 +24,78 @@ public interface GetBoardPartsResponseOrBuilder extends
    * <code>.agni.v1.webapi.BoardPartCatalog catalog = 1 [json_name = "catalog"];</code>
    */
   io.github.panyam.agni.v1.webapi.BoardPartCatalogOrBuilder getCatalogOrBuilder();
+
+  /**
+   * <pre>
+   * tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+   * the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+   * client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+   * the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+   * call. A server that checks no tokens leaves it empty.
+   * </pre>
+   *
+   * <code>map&lt;string, string&gt; tokens = 2 [json_name = "tokens"];</code>
+   */
+  int getTokensCount();
+  /**
+   * <pre>
+   * tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+   * the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+   * client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+   * the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+   * call. A server that checks no tokens leaves it empty.
+   * </pre>
+   *
+   * <code>map&lt;string, string&gt; tokens = 2 [json_name = "tokens"];</code>
+   */
+  boolean containsTokens(
+      java.lang.String key);
+  /**
+   * Use {@link #getTokensMap()} instead.
+   */
+  @java.lang.Deprecated
+  java.util.Map<java.lang.String, java.lang.String>
+  getTokens();
+  /**
+   * <pre>
+   * tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+   * the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+   * client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+   * the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+   * call. A server that checks no tokens leaves it empty.
+   * </pre>
+   *
+   * <code>map&lt;string, string&gt; tokens = 2 [json_name = "tokens"];</code>
+   */
+  java.util.Map<java.lang.String, java.lang.String>
+  getTokensMap();
+  /**
+   * <pre>
+   * tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+   * the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+   * client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+   * the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+   * call. A server that checks no tokens leaves it empty.
+   * </pre>
+   *
+   * <code>map&lt;string, string&gt; tokens = 2 [json_name = "tokens"];</code>
+   */
+  /* nullable */
+java.lang.String getTokensOrDefault(
+      java.lang.String key,
+      /* nullable */
+java.lang.String defaultValue);
+  /**
+   * <pre>
+   * tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+   * the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+   * client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+   * the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+   * call. A server that checks no tokens leaves it empty.
+   * </pre>
+   *
+   * <code>map&lt;string, string&gt; tokens = 2 [json_name = "tokens"];</code>
+   */
+  java.lang.String getTokensOrThrow(
+      java.lang.String key);
 }

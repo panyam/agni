@@ -95,3 +95,14 @@ KiCad and IPC-2581 both produce the board sidecar, and this example reads the Ki
 > record-ids-layout from ../common/boards/odb. U1's height is 0.05 in, so it reads 1.27 mm. U2's
 > height reads `tall`. The board still reads, U2 has no height, and the board's `read_notes` names
 > the file, the line and the value.
+
+## Serve the board as parts {#parts}
+
+> A server answers a viewer from the board's parts rather than from the whole board (agni issue
+> 2237). A part is one layer's geometry, keys or features, the stack, the outline or the
+> footprints, each stored once in a folder under the SHA-256 of its bytes. `GetBoardParts` lists
+> them in a small catalog and hands out a token for each. A client fetches a part from
+> `/parts/{hash}?t={token}`, and the server sends the file. A browser that accepts brotli gets the
+> copy the server wrote beside a part over 1 KiB. A fetch with no token is refused, so a hash that
+> leaks into a log opens nothing. This step serves the board you picked the way `agni serve` does,
+> over a temp folder.

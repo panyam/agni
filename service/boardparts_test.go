@@ -1,17 +1,26 @@
 package service
 
 import (
+	"bytes"
 	"context"
-	"errors"
 	"io"
+	"maps"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"testing/fstest"
 	"time"
 
+	"github.com/andybalholm/brotli"
+
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/reflect/protoregistry"
+
+	goapplibpb "github.com/panyam/goapplib/gen/go/goapplib/v1"
+	"github.com/panyam/goapplib/storage/blobs"
+	"github.com/panyam/goapplib/storage/blobs/blobstest"
 
 	"github.com/panyam/agni/core/render"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
@@ -39,13 +48,18 @@ func jetsonPartsService(t *testing.T) (*DesignViewService, string) {
 	return svc, schematicWithBoard(t, svc)
 }
 
-// openPart reads a part through OpenPart, checks its bytes against its ref, and decodes it as the
-// type the ref names.
+// openPart reads a part from the service's store, checks its bytes against its ref, and decodes it
+// as the type the ref names.
 func openPart(t *testing.T, svc *DesignViewService, ref *webapi.PartRef) proto.Message {
 	t.Helper()
-	rc, n, err := svc.OpenPart(context.Background(), ref.GetKey())
+	ctx := context.Background()
+	n, err := svc.Parts().Stat(ctx, blobs.Hash(ref.GetHash()))
 	if err != nil {
-		t.Fatalf("open %s part %s: %v", ref.GetType(), ref.GetKey(), err)
+		t.Fatalf("stat %s part %s: %v", ref.GetType(), ref.GetHash(), err)
+	}
+	rc, err := svc.Parts().Open(ctx, blobs.Hash(ref.GetHash()))
+	if err != nil {
+		t.Fatalf("open %s part %s: %v", ref.GetType(), ref.GetHash(), err)
 	}
 	defer rc.Close()
 	b, err := io.ReadAll(rc)
@@ -53,12 +67,25 @@ func openPart(t *testing.T, svc *DesignViewService, ref *webapi.PartRef) proto.M
 		t.Fatal(err)
 	}
 	if int64(len(b)) != n || n != ref.GetSize() {
-		t.Errorf("%s part: read %d bytes, Open said %d, the ref says %d", ref.GetType(), len(b), n, ref.GetSize())
+		t.Errorf("%s part: read %d bytes, Stat said %d, the ref says %d", ref.GetType(), len(b), n, ref.GetSize())
 	}
-	if partKey(b) != ref.GetKey() {
-		t.Errorf("%s part: bytes hash to %s, want its key %s", ref.GetType(), partKey(b), ref.GetKey())
+	if len(ref.GetEncodings()) > 0 {
+		br, _, err := svc.Parts().OpenEncoded(ctx, blobs.Hash(ref.GetHash()), "br")
+		if err != nil {
+			t.Fatalf("%s part lists br, but its copy won't open: %v", ref.GetType(), err)
+		}
+		plain, err := io.ReadAll(brotli.NewReader(br))
+		br.Close()
+		if err != nil || !bytes.Equal(plain, b) {
+			t.Errorf("%s part: its br copy decodes to %d bytes (%v), want its %d bytes", ref.GetType(), len(plain), err, len(b))
+		}
+	} else if len(b) >= partEncodeMin {
+		t.Errorf("%s part of %d bytes lists no br copy", ref.GetType(), len(b))
 	}
-	mt, err := protoregistry.GlobalTypes.FindMessageByName(protoreflect.FullName(ref.GetType()))
+	if partKey(b) != ref.GetHash() {
+		t.Errorf("%s part: bytes hash to %s, want its key %s", ref.GetType(), partKey(b), ref.GetHash())
+	}
+	mt, err := protoregistry.GlobalTypes.FindMessageByName(protoreflect.FullName(partMessage(ref)))
 	if err != nil {
 		t.Fatalf("part type %q: %v", ref.GetType(), err)
 	}
@@ -173,63 +200,141 @@ func TestBoardPartsHoldWhatTheBoardRpcsAnswer(t *testing.T) {
 	}
 }
 
-// A part the store dropped is built again from the snapshot that listed it, so a store may drop any
-// part at any time (agni issue 2196).
-func TestABoardPartTheStoreDroppedIsBuiltAgain(t *testing.T) {
+// A part the store lost is put back from the snapshot that listed it: by GetBoardParts before it
+// hands the catalog out, and by a board rpc that reads it (agni issue 2237). So a catalog the
+// persistent tier restored still serves after its store's folder has gone.
+func TestABoardPartTheStoreLostIsPutBack(t *testing.T) {
 	svc, snap := jetsonPartsService(t)
-	store := NewMemoryPartStore(1)
-	svc.WithParts(store)
+	store := NewMemoryPartStore()
+	svc.WithParts(store).ServeFromParts(true)
+	ctx := context.Background()
+	lose := func() {
+		t.Helper()
+		store.Later(time.Hour)
+		if n, err := store.Sweep(ctx, 0); err != nil || n == 0 || store.Count() != 0 {
+			t.Fatalf("sweeping the store removed %d parts (%v) and left %d; want it emptied", n, err, store.Count())
+		}
+	}
+	resp, err := svc.GetBoardParts(ctx, &webapi.GetBoardPartsRequest{Snapshot: snap})
+	if err != nil {
+		t.Fatal(err)
+	}
+	refs := catalogRefs(resp.GetCatalog())
+	lose()
+	if _, err := svc.GetBoardParts(ctx, &webapi.GetBoardPartsRequest{Snapshot: snap}); err != nil {
+		t.Fatal(err)
+	}
+	for _, ref := range refs {
+		if ok, _ := store.Has(ctx, blobs.Hash(ref.GetHash())); !ok {
+			t.Errorf("GetBoardParts left the lost %s part %s out of the store", partMessage(ref), ref.GetHash())
+		}
+	}
+	lose()
+	first := resp.GetCatalog().GetLayers()[0]
+	layers, err := svc.GetBoardLayers(ctx, &webapi.GetBoardLayersRequest{GeometryKey: resp.GetCatalog().GetGeometryKey(), Layers: []string{first.GetLayer()}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(layers.GetLayerSheets()) != 1 || layers.GetLayerSheets()[0].GetLayer() != first.GetLayer() {
+		t.Errorf("GetBoardLayers over a lost part answered %d chunks, want %s", len(layers.GetLayerSheets()), first.GetLayer())
+	}
+}
+
+// Under WithPartTokens, GetBoardParts hands out a token for each part that blobs.CheckToken takes
+// for that part alone, so the host's blobs.AllowToken lets only a caller it answered fetch a part
+// (agni issue 2237). With no key it hands out none.
+func TestGetBoardPartsHandsOutATokenForEachPart(t *testing.T) {
+	svc, snap := jetsonPartsService(t)
 	ctx := context.Background()
 	resp, err := svc.GetBoardParts(ctx, &webapi.GetBoardPartsRequest{Snapshot: snap})
 	if err != nil {
 		t.Fatal(err)
 	}
-	first := resp.GetCatalog().GetLayers()[0].GetGeometry()
-	if _, _, err := store.Open(ctx, first.GetKey()); !errors.Is(err, ErrNotFound) {
-		t.Fatalf("a one-byte store still holds the first part (err %v), so nothing was dropped", err)
+	if len(resp.GetTokens()) != 0 {
+		t.Fatalf("with no key, GetBoardParts handed out %d tokens, want none", len(resp.GetTokens()))
 	}
-	if got := openPart(t, svc, first).(*geom.PackedSheet); got.GetLayer() != resp.GetCatalog().GetLayers()[0].GetLayer() {
-		t.Errorf("the rebuilt part draws %q, want %q", got.GetLayer(), resp.GetCatalog().GetLayers()[0].GetLayer())
+	key := []byte("a key of sixteen bytes or more")
+	svc.WithPartTokens(key, time.Hour)
+	resp, err = svc.GetBoardParts(ctx, &webapi.GetBoardPartsRequest{Snapshot: snap})
+	if err != nil {
+		t.Fatal(err)
+	}
+	refs := catalogRefs(resp.GetCatalog())
+	if len(refs) < 10 || len(resp.GetTokens()) != len(refs) {
+		t.Fatalf("GetBoardParts handed out %d tokens for %d parts, want one each, and at least ten parts", len(resp.GetTokens()), len(refs))
+	}
+	again, err := svc.GetBoardParts(ctx, &webapi.GetBoardPartsRequest{Snapshot: snap})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !maps.Equal(again.GetTokens(), resp.GetTokens()) {
+		t.Error("a second GetBoardParts in the same window minted other tokens, so a part's URL changes and the browser's cache misses")
+	}
+	// A token is subject.expiry.mac, and the expiry falls on a half-hour, so every call in one
+	// half-hour mints the same token.
+	for _, tok := range resp.GetTokens() {
+		parts := strings.Split(tok, ".")
+		exp, err := strconv.ParseInt(parts[len(parts)-2], 10, 64)
+		if err != nil || exp%1800 != 0 {
+			t.Fatalf("a token expires at %d (%v); want a multiple of half the hour TTL", exp, err)
+		}
+	}
+	now := time.Now()
+	for i, ref := range refs {
+		h := blobs.Hash(ref.GetHash())
+		if _, err := blobs.CheckToken(key, h, resp.GetTokens()[ref.GetHash()], now); err != nil {
+			t.Errorf("the token for %s part %s: %v", partMessage(ref), h, err)
+		}
+		other := refs[(i+1)%len(refs)].GetHash()
+		if _, err := blobs.CheckToken(key, blobs.Hash(other), resp.GetTokens()[ref.GetHash()], now); err == nil && other != ref.GetHash() {
+			t.Errorf("the token for %s also opens %s", h, other)
+		}
+		if _, err := blobs.CheckToken(key, h, resp.GetTokens()[ref.GetHash()], now.Add(2*time.Hour)); err == nil {
+			t.Errorf("the token for %s still opens it past its hour", h)
+		}
 	}
 }
 
-// Only a key GetBoardParts handed out opens, as only a geometry_key GetBoardCatalog handed out opens
-// GetBoardLayers.
-func TestABoardPartKeyNeverHandedOutIsNotFound(t *testing.T) {
-	svc, _ := jetsonPartsService(t)
-	_, _, err := svc.OpenPart(context.Background(), strings.Repeat("ab", 32))
-	if !errors.Is(err, ErrNotFound) {
-		t.Errorf("OpenPart(unknown key) = %v, want ErrNotFound", err)
-	}
+// MemoryPartStore keeps goapplib's blobs.Store contract, so the service treats it as it treats a
+// folder or a bucket.
+func TestTheMemoryPartStoreKeepsTheBlobStoreContract(t *testing.T) {
+	blobstest.RunStore(t, func(t *testing.T) blobstest.Fixture {
+		m := NewMemoryPartStore()
+		return blobstest.Fixture{
+			Store:   m,
+			Later:   func(_ *testing.T, by time.Duration) { m.Later(by) },
+			Corrupt: func(_ *testing.T, h blobs.Hash, b []byte) { m.Corrupt(h, b) },
+		}
+	})
 }
 
-// The memory store drops its oldest parts past its bound, and keeps one copy of a part put twice.
-func TestTheMemoryPartStoreDropsItsOldestPartsPastItsBound(t *testing.T) {
-	ctx := context.Background()
-	m := NewMemoryPartStore(10)
-	put := func(s string) string {
-		k, err := m.Put(ctx, strings.NewReader(s))
+// A service that serves from parts drops the board's packed entries from the cache once it has
+// written the parts, and one that does not keeps them (agni issue 2237). The packed board is what
+// held a large board's memory.
+func TestServingFromPartsDropsThePackedBoard(t *testing.T) {
+	for _, on := range []bool{false, true} {
+		svc, snap := jetsonPartsService(t)
+		svc.ServeFromParts(on)
+		ctx := context.Background()
+		cat, err := svc.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap})
 		if err != nil {
 			t.Fatal(err)
 		}
-		return k
-	}
-	a := put("aaaa")
-	if again := put("aaaa"); again != a || m.Held() != 4 {
-		t.Fatalf("putting a part twice: key %s then %s, held %d; want one key and 4 bytes", a, again, m.Held())
-	}
-	b := put("bbbb")
-	c := put("cccc")
-	if _, _, err := m.Open(ctx, a); !errors.Is(err, ErrNotFound) {
-		t.Errorf("the oldest part is still held past the bound (err %v)", err)
-	}
-	for _, k := range []string{b, c} {
-		if _, _, err := m.Open(ctx, k); err != nil {
-			t.Errorf("a newer part %s was dropped: %v", k, err)
+		if _, err := svc.GetBoardLayers(ctx, &webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: []string{"F.Cu"}}); err != nil {
+			t.Fatal(err)
 		}
-	}
-	if m.Held() != 8 {
-		t.Errorf("held = %d, want 8", m.Held())
+		packed := 0
+		for _, h := range svc.loader.(*CachingLoader).Cache().HeldByKind() {
+			if slices.Contains(packedLayers, h.Kind) {
+				packed += h.Entries
+			}
+		}
+		if on && packed != 0 {
+			t.Errorf("serving from parts, the cache still holds %d packed board entries after the first draw; want none", packed)
+		}
+		if !on && packed == 0 {
+			t.Error("serving from the packed board, the cache holds none of it; the check above would pass for nothing")
+		}
 	}
 }
 
@@ -273,6 +378,13 @@ func TestTheBoardRpcsAnswerTheSameFromParts(t *testing.T) {
 	}
 	direct := ask()
 	svc.ServeFromParts(true)
+	fromParts, err := svc.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !proto.Equal(cat, fromParts) {
+		t.Error("GetBoardCatalog from parts differs from the kept packed board's answer")
+	}
 	parts := ask()
 	for i, layers := range sets {
 		for _, c := range []struct {
@@ -293,5 +405,40 @@ func TestTheBoardRpcsAnswerTheSameFromParts(t *testing.T) {
 	}
 	if len(direct.features[0].(*webapi.GetBoardFeaturesResponse).GetFeatures()) == 0 || len(direct.features[0].(*webapi.GetBoardFeaturesResponse).GetParts()) == 0 {
 		t.Error("the whole board's features answer holds no features or parts to compare")
+	}
+}
+
+// PartRef has goapplib's BlobRef's fields, numbers, names and kinds, and its hash is the one
+// goapplib's blobs.HashOf gives (agni issue 2237). So a catalog's PartRef decodes as a BlobRef byte
+// for byte, tsappkit's fetchBlob takes one as it is, and moving to BlobRef later changes no byte on
+// the wire.
+func TestAPartRefIsShapedAsGoapplibsBlobRef(t *testing.T) {
+	part := (&webapi.PartRef{}).ProtoReflect().Descriptor().Fields()
+	blob := (&goapplibpb.BlobRef{}).ProtoReflect().Descriptor().Fields()
+	if part.Len() != blob.Len() || blob.Len() < 4 {
+		t.Fatalf("PartRef has %d fields and BlobRef %d, want the same, at least 4", part.Len(), blob.Len())
+	}
+	for i := range blob.Len() {
+		b := blob.Get(i)
+		p := part.ByNumber(b.Number())
+		if p == nil || p.Name() != b.Name() || p.Kind() != b.Kind() || p.Cardinality() != b.Cardinality() {
+			t.Errorf("BlobRef field %d is %s %s %s; PartRef's is %v", b.Number(), b.Cardinality(), b.Kind(), b.Name(), p)
+		}
+	}
+	bs := []byte("a part's bytes")
+	if got, want := partKey(bs), string(blobs.HashOf(bs)); got != want {
+		t.Errorf("a part's hash is %s, want blobs.HashOf's %s", got, want)
+	}
+	ref := &webapi.PartRef{Hash: partKey(bs), Size: int64(len(bs)), Type: partTypePrefix + "agni.v1.geom.PackedSheet", Encodings: []string{"br"}}
+	wire, err := proto.Marshal(ref)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var as goapplibpb.BlobRef
+	if err := proto.Unmarshal(wire, &as); err != nil {
+		t.Fatal(err)
+	}
+	if as.GetHash() != ref.GetHash() || as.GetSize() != ref.GetSize() || as.GetType() != ref.GetType() || len(as.GetEncodings()) != 1 {
+		t.Errorf("a PartRef read as a BlobRef is %v, want %v", &as, ref)
 	}
 }
