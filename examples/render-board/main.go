@@ -13,6 +13,7 @@ import (
 	_ "embed"
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/panyam/demokit"
 
@@ -246,6 +247,13 @@ func main() {
 		}
 		for _, n := range b.GetReadNotes() {
 			fmt.Printf("skipped: %s line %d: %s %q: %s\n", n.GetFile(), n.GetLine(), n.GetField(), n.GetValue(), n.GetReason())
+		}
+		return nil
+	})
+
+	demo.Bind("parts").Run(func(ctx demokit.StepContext) *demokit.StepResult {
+		if _, err := serveParts(context.Background(), os.Stdout, filepath.Dir(board.Path()), filepath.Base(board.Path())); err != nil {
+			return demokit.Errf("serve the board's parts: %v", err)
 		}
 		return nil
 	})
