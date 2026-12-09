@@ -8,6 +8,7 @@ import (
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 
+	"github.com/panyam/agni/internal/azurecfg"
 	"github.com/panyam/agni/internal/flagfile"
 	"github.com/panyam/agni/internal/grants"
 	"github.com/panyam/agni/service"
@@ -17,7 +18,8 @@ import (
 // the bootstrap plan when the file holds one inline. A flag typed on the command line wins. A
 // `bootstrap:` that is a string names a file, as --bootstrap does. An unknown key, or a value its
 // flag refuses, stops the server before it listens. An `access:` list sets --grant, one value per
-// entry, unless --grant was typed (agni issue 1889).
+// entry, unless --grant was typed (agni issue 1889). An `azure:` section sets the flags it stands
+// for, and a key of the file's that sets one of them too is refused (agni issue 2267).
 func applyServeConfig(cmd *cobra.Command, path string) (*service.BootstrapPlan, error) {
 	if path == "" {
 		return nil, nil
@@ -26,7 +28,11 @@ func applyServeConfig(cmd *cobra.Command, path string) (*service.BootstrapPlan, 
 	if err != nil {
 		return nil, fmt.Errorf("--config: %w", err)
 	}
-	entries, err := flagfile.Parse(b, "bootstrap", "access")
+	entries, err := flagfile.Parse(b, "bootstrap", "access", "azure")
+	if err != nil {
+		return nil, fmt.Errorf("--config %s: %w", path, err)
+	}
+	entries, azureMounts, err := azurecfg.Apply(entries)
 	if err != nil {
 		return nil, fmt.Errorf("--config %s: %w", path, err)
 	}
@@ -79,6 +85,27 @@ func applyServeConfig(cmd *cobra.Command, path string) (*service.BootstrapPlan, 
 	entries = slices.DeleteFunc(entries, func(e flagfile.Entry) bool { return e.Flag == "access" })
 	if err := flagfile.Apply(local, entries); err != nil {
 		return nil, fmt.Errorf("--config %s: %w", path, err)
+	}
+	if plan, err = withMounts(plan, azureMounts); err != nil {
+		return nil, fmt.Errorf("--config %s: %w", path, err)
+	}
+	return plan, nil
+}
+
+// withMounts adds the azure: section's design containers to plan, making one if there is none. A
+// mount id the plan already holds is refused, since the two would name different sources.
+func withMounts(plan *service.BootstrapPlan, mounts []service.BootstrapMount) (*service.BootstrapPlan, error) {
+	if len(mounts) == 0 {
+		return plan, nil
+	}
+	if plan == nil {
+		plan = &service.BootstrapPlan{}
+	}
+	for _, m := range mounts {
+		if slices.ContainsFunc(plan.Mounts, func(o service.BootstrapMount) bool { return o.ID == m.ID }) {
+			return nil, fmt.Errorf("azure.storage.designs names the mount %s, which bootstrap.mounts holds too; keep one", m.ID)
+		}
+		plan.Mounts = append(plan.Mounts, m)
 	}
 	return plan, nil
 }

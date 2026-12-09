@@ -33,7 +33,9 @@ trustedProxies: []
 github:
   # Your GitHub's REST API. For GitHub Enterprise Server it is https://<host>/api/v3.
   api: https://api.github.com
-  # The GitHub App people sign in through.
+  # The GitHub App people sign in through. Empty connects no GitHub App, for people who sign in
+  # through oidc or azure.signin alone, and secretName needs no github-client-secret or
+  # github-webhook-secret then (agni issue 2293).
   clientID: ""
   # Who may sign in: org:<org> for an org's members, user:<login> for one person.
   allow: []
@@ -77,7 +79,8 @@ brand:
   logoConfigMap: ""
 
 # The Secret holding connections-key (64 hex characters), github-client-secret and
-# github-webhook-secret, and oidc-client-secret when oidc.issuer is set.
+# github-webhook-secret when github.clientID is set, oidc-client-secret when oidc.issuer or
+# azure.signin.clientId is set, and azure-event-secret when azure.storage.eventSecret is true.
 secretName: agni
 
 # A ConfigMap of CA certificates, as PEM files, that agni and agnids trust beside the system's, for a
@@ -150,17 +153,52 @@ store: ""
 # keeps them in a Blob Storage container, signed by the workload identity below.
 uploads: ""
 
-# Azure (agni issue 1910). workloadIdentity.clientId makes a ServiceAccount for the pod, annotated
-# with that managed identity's client id, and labels the pod for AKS workload identity, so agni
-# signs in to Blob Storage as that identity with no key. Give the identity a Storage Blob Data role
-# on the containers agni reads and writes. azblobEndpoint is the Blob service for a national cloud,
-# with {account} for the storage account. eventSecret takes the Secret's azure-event-secret, which
-# an Event Grid subscription's endpoint carries as ?key=, and serves /hooks/azure.
+# A customer's whole Azure setup (agni issues 1910 and 2267). The chart writes it into serve.yaml's
+# azure: section, which agni serve expands to its flags. Leave a key empty to leave its part off.
+#   tenant: the Entra tenant, such as contoso.onmicrosoft.com, which people sign in through.
+#   identity.clientId: a managed identity's client id. The chart makes a ServiceAccount annotated
+#     with it and labels the pod for AKS workload identity, so agni signs in to Blob Storage and
+#     Postgres as that identity with no key or password.
+#   storage: the storage account, with uploads and answers as <container>/<prefix>, and designs as
+#     the containers a customer drops boards into, each a mount whose designs the server prepares
+#     as they land. endpoint is the Blob service for a national cloud, with {account} for the
+#     account. eventSecret: true takes secretName's azure-event-secret, which an Event Grid
+#     subscription's endpoint carries as ?key=, and serves /hooks/azure.
+#   postgres: the Azure Database for PostgreSQL server that holds the store. agni signs in as the
+#     identity with the Entra role named in role. auth: password reads PGPASSWORD from env instead.
+#   signin: the app registration people sign in through. clientSecret: true takes secretName's
+#     oidc-client-secret. allow takes group:<object id> or domain:<domain>.
+# Give the identity Storage Blob Data Contributor on uploads and answers, Storage Blob Data Reader
+# on each designs container, and the Postgres role. agni serve --check, run in the pod, reaches each.
+# The keys this replaces, workloadIdentity.clientId, azblobEndpoint and eventSecret, are refused.
 azure:
-  workloadIdentity:
+  tenant: ""
+  identity:
     clientId: ""
-  azblobEndpoint: ""
-  eventSecret: false
+  storage:
+    account: ""
+    endpoint: ""
+    uploads: ""
+    answers: ""
+    designs: []
+    #  - {name: boards, container: designs, prefix: ""}
+    eventSecret: false
+  postgres:
+    host: ""
+    port: ""
+    database: ""
+    role: ""
+    schema: ""
+    auth: ""
+    sslmode: ""
+  signin:
+    clientId: ""
+    clientSecret: true
+    allow: []
+    label: ""
+    # An issuer other than the tenant's, such as a stand-in for Entra in a test.
+    issuer: ""
+    allowUnverifiedEmail: false
 
 # How many agni pods serve behind the Service (agni issue 1827). Above 1 the pods share the store and
 # the uploads, so store must be postgres:// or datastore:// and uploads a bucket, and the chart

@@ -13,6 +13,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/panyam/agni/internal/azurecfg"
 	"github.com/panyam/agni/internal/flagfile"
 	"github.com/panyam/agni/service"
 )
@@ -169,16 +170,24 @@ func argValue(args []string, flag string) (string, bool) {
 
 // flagsOf is the flags a Deployment's server runs with. That is its args, plus, for one started
 // with --config, the flags its serve.yaml sets, read by the flagfile package agni serve reads it
-// with (agni issue 1853). An inline bootstrap reads as --bootstrap=<inline>.
+// with (agni issue 1853). An inline bootstrap reads as --bootstrap=<inline>. An azure: section
+// expands as agni serve expands it, and each mount it adds reads as --azure-mount=<id>=<source>.
 func flagsOf(t *testing.T, ms []manifest, name string) []string {
 	t.Helper()
 	args := slices.Clone(find(t, ms, "Deployment", name).Spec.Template.Spec.Containers[0].Args)
 	if _, ok := argValue(args, "--config"); !ok {
 		return args
 	}
-	entries, err := flagfile.Parse([]byte(find(t, ms, "ConfigMap", name+"-serve").Data["serve.yaml"]), "bootstrap", "access")
+	entries, err := flagfile.Parse([]byte(find(t, ms, "ConfigMap", name+"-serve").Data["serve.yaml"]), "bootstrap", "access", "azure")
 	if err != nil {
 		t.Fatalf("%s's serve.yaml: %v", name, err)
+	}
+	entries, mounts, err := azurecfg.Apply(entries)
+	if err != nil {
+		t.Fatalf("%s's serve.yaml: %v", name, err)
+	}
+	for _, m := range mounts {
+		args = append(args, "--azure-mount="+m.ID+"="+m.Source)
 	}
 	for _, e := range entries {
 		switch {
@@ -582,8 +591,9 @@ func TestTheChartLetsADomainRuleAdmitUnverifiedEmailWhenAsked(t *testing.T) {
 
 // azure.workloadIdentity.clientId gives the pod a ServiceAccount annotated with that managed
 // identity and labels it for AKS workload identity, so agni signs in to Blob Storage with no key.
-// azblobEndpoint and eventSecret reach serve.yaml, and the event secret is mounted from the Secret
-// (agni issue 1910). With none set the chart adds nothing.
+// azure.identity.clientId runs the pod as that managed identity through a ServiceAccount, and
+// storage.endpoint and storage.eventSecret reach serve.yaml, with the event secret mounted from the
+// Secret (agni issues 1910 and 2267). With none set the chart adds nothing.
 func TestTheChartRunsAsAnAzureWorkloadIdentityWhenAsked(t *testing.T) {
 	off := mustRender(t)
 	for _, m := range off {
@@ -594,7 +604,7 @@ func TestTheChartRunsAsAnAzureWorkloadIdentityWhenAsked(t *testing.T) {
 	if d := find(t, off, "Deployment", "agni").Spec.Template; d.Spec.ServiceAccountName != "" || d.Metadata.Labels["azure.workload.identity/use"] != "" {
 		t.Errorf("with no workload identity the pod runs as %q with labels %v", d.Spec.ServiceAccountName, d.Metadata.Labels)
 	}
-	ms := mustRender(t, "azure.workloadIdentity.clientId=11111111-2222-3333-4444-555555555555", "azure.azblobEndpoint=https://{account}.blob.core.chinacloudapi.cn", "azure.eventSecret=true")
+	ms := mustRender(t, "azure.identity.clientId=11111111-2222-3333-4444-555555555555", "azure.storage.endpoint=https://{account}.blob.core.chinacloudapi.cn", "azure.storage.eventSecret=true")
 	sa := find(t, ms, "ServiceAccount", "agni")
 	if sa.Metadata.Annotations["azure.workload.identity/client-id"] != "11111111-2222-3333-4444-555555555555" {
 		t.Errorf("the ServiceAccount's annotations are %v; want the identity's client id", sa.Metadata.Annotations)
@@ -604,22 +614,115 @@ func TestTheChartRunsAsAnAzureWorkloadIdentityWhenAsked(t *testing.T) {
 		t.Errorf("the pod runs as %q with labels %v; want the agni ServiceAccount and the workload identity label", d.Spec.ServiceAccountName, d.Metadata.Labels)
 	}
 	flags := flagsOf(t, ms, "agni")
-	if v, _ := argValue(flags, "--azblob-endpoint"); v != "https://{account}.blob.core.chinacloudapi.cn" {
-		t.Errorf("--azblob-endpoint = %q", v)
+	for flag, want := range map[string]string{
+		"--azure-client-id":    "11111111-2222-3333-4444-555555555555",
+		"--azblob-endpoint":    "https://{account}.blob.core.chinacloudapi.cn",
+		"--azure-event-secret": "file:/run/secrets/agni/azure-event-secret",
+	} {
+		if v, _ := argValue(flags, flag); v != want {
+			t.Errorf("%s = %q; want %q", flag, v, want)
+		}
 	}
-	if v, _ := argValue(flags, "--azure-event-secret"); v != "file:/run/secrets/agni/azure-event-secret" {
-		t.Errorf("--azure-event-secret = %q; want the mounted secret", v)
+	if !secretItems(d.Spec)["azure-event-secret"] {
+		t.Error("the chart doesn't mount azure-event-secret from the Secret")
 	}
-	mounted := false
-	for _, v := range d.Spec.Volumes {
+}
+
+// secretItems is the keys the pod mounts from secretName.
+func secretItems(pod podSpec) map[string]bool {
+	items := map[string]bool{}
+	for _, v := range pod.Volumes {
 		if v.Secret != nil {
 			for _, it := range v.Secret.Items {
-				mounted = mounted || it.Key == "azure-event-secret"
+				items[it.Key] = true
 			}
 		}
 	}
-	if !mounted {
-		t.Error("the chart doesn't mount azure-event-secret from the Secret")
+	return items
+}
+
+// azureOnly is a customer's whole setup as azure: values, with no store, uploads, oidc or GitHub App.
+var azureOnly = []string{
+	"publicURL=https://agni.contoso.example",
+	"ingress.host=agni.contoso.example",
+	"trustedProxies={10.244.0.0/16}",
+	"azure.tenant=contoso.onmicrosoft.com",
+	"azure.identity.clientId=11111111-2222-3333-4444-555555555555",
+	"azure.storage.account=contosoboards",
+	"azure.storage.uploads=agni/uploads",
+	"azure.storage.answers=agni/answers",
+	"azure.storage.designs[0].name=boards",
+	"azure.storage.designs[0].container=designs",
+	"azure.postgres.host=contoso-pg.postgres.database.azure.com",
+	"azure.postgres.database=agni",
+	"azure.postgres.role=agni-app",
+	"azure.postgres.schema=agni",
+	"azure.signin.clientId=app-1",
+	"azure.signin.allow={group:g-1}",
+}
+
+// A values file with only azure: installs, and the server it starts runs with the flags of the
+// flat setup it replaces (agni issue 2267). The workbench takes the same store and uploads.
+func TestTheChartWritesACustomersAzureSetup(t *testing.T) {
+	ms, err := render(t, append(slices.Clone(azureOnly), "datasheets.enabled=true", "datasheets.host=ds.example.com")...)
+	if err != nil {
+		t.Fatalf("helm template with azure: values alone: %v", err)
+	}
+	flags := flagsOf(t, ms, "agni")
+	store := "postgres://agni-app@contoso-pg.postgres.database.azure.com/agni?azure_auth=entra&search_path=agni&sslmode=require"
+	for flag, want := range map[string]string{
+		"--store":              store,
+		"--uploads":            "azblob://contosoboards/agni/uploads",
+		"--uploads-cache":      "/var/lib/agni/uploads-cache",
+		"--answers-store":      "azblob://contosoboards/agni/answers",
+		"--parts-cache":        "/var/lib/agni/parts-cache",
+		"--ingest-mount":       "boards",
+		"--azure-mount":        "boards=azblob://contosoboards/designs",
+		"--azure-client-id":    "11111111-2222-3333-4444-555555555555",
+		"--oidc-issuer":        "https://login.microsoftonline.com/contoso.onmicrosoft.com/v2.0",
+		"--oidc-client-id":     "app-1",
+		"--oidc-client-secret": "file:/run/secrets/agni/oidc-client-secret",
+		"--oidc-allow":         "group:g-1",
+	} {
+		if v, _ := argValue(flags, flag); v != want {
+			t.Errorf("%s = %q; want %q", flag, v, want)
+		}
+	}
+	if v, ok := argValue(flags, "--github-client-id"); ok {
+		t.Errorf("--github-client-id = %q; want no GitHub App", v)
+	}
+	ds := find(t, ms, "Deployment", "agni-datasheets").Spec.Template.Spec.Containers[0].Args
+	if v, _ := argValue(ds, "--store"); v != store {
+		t.Errorf("the workbench's --store = %q; want the server's %q", v, store)
+	}
+	if v, _ := argValue(ds, "--uploads"); v != "azblob://contosoboards/agni/uploads" {
+		t.Errorf("the workbench's --uploads = %q", v)
+	}
+	if got := secretItems(find(t, ms, "Deployment", "agni").Spec.Template.Spec); got["github-client-secret"] || got["github-webhook-secret"] || !got["oidc-client-secret"] {
+		t.Errorf("the pod mounts %v from the Secret; want oidc-client-secret and no GitHub secret", got)
+	}
+}
+
+// The chart refuses the azure keys this replaced, and two values that set one flag, naming them.
+func TestTheChartRefusesAzureValuesThatConflict(t *testing.T) {
+	for _, tc := range []struct {
+		sets []string
+		want string
+	}{
+		{[]string{"azure.workloadIdentity.clientId=x"}, "azure.workloadIdentity.clientId moved to azure.identity.clientId"},
+		{[]string{"azure.azblobEndpoint=x"}, "azure.azblobEndpoint moved to azure.storage.endpoint"},
+		{[]string{"azure.eventSecret=true"}, "azure.eventSecret moved to azure.storage.eventSecret"},
+		{[]string{"store=postgres://agni@db/agni"}, "set store or azure.postgres, not both"},
+		{[]string{"uploads=s3://b/agni"}, "set uploads or azure.storage.uploads, not both"},
+		{[]string{"serve.answers_store=s3://b/a"}, "set serve.answers_store or azure.storage.answers, not both"},
+		{[]string{"oidc.issuer=https://idp.example", "oidc.clientID=c", "oidc.allow={domain:x.com}"}, "set oidc or azure.signin, not both"},
+		{[]string{"azure.postgres.auth=key"}, "azure.postgres.auth takes entra or password"},
+		{[]string{"github.allow={org:acme}"}, "set github.clientID too"},
+	} {
+		_, err := render(t, append(slices.Clone(azureOnly), tc.sets...)...)
+		if err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("with %v: err = %v; want it to say %q", tc.sets, err, tc.want)
+		}
 	}
 }
 
