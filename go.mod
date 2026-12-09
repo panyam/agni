@@ -19,14 +19,14 @@ require (
 	github.com/jackc/pgx/v5 v5.9.2
 	github.com/johannesboyne/gofakes3 v1.2.0
 	github.com/klauspost/compress v1.20.2
-	github.com/panyam/goapplib v0.8.20
-	github.com/panyam/goapplib/storage v0.8.20
-	github.com/panyam/goapplib/storage/backends/gae v0.8.20
-	github.com/panyam/goapplib/storage/backends/gorm v0.8.20
-	github.com/panyam/goapplib/storage/drivers/azblob v0.8.20
-	github.com/panyam/goapplib/storage/drivers/gcs v0.8.20
-	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.20
-	github.com/panyam/goapplib/storage/drivers/s3 v0.8.20
+	github.com/panyam/goapplib v0.8.22
+	github.com/panyam/goapplib/storage v0.8.22
+	github.com/panyam/goapplib/storage/backends/gae v0.8.22
+	github.com/panyam/goapplib/storage/backends/gorm v0.8.22
+	github.com/panyam/goapplib/storage/drivers/azblob v0.8.22
+	github.com/panyam/goapplib/storage/drivers/gcs v0.8.22
+	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.22
+	github.com/panyam/goapplib/storage/drivers/s3 v0.8.22
 	github.com/panyam/gocurrent v0.1.5
 	github.com/panyam/goutils v0.1.17
 	github.com/panyam/jaala v0.1.115
@@ -39,9 +39,9 @@ require (
 	github.com/panyam/mcpkit/experimental/ext/rooms v0.8.27
 	github.com/panyam/mcpkit/experimental/ext/rooms/massrelay v0.8.27
 	github.com/panyam/mcpkit/experimental/integrations/roomsevents v0.8.27
-	github.com/panyam/oneauth v0.4.0
+	github.com/panyam/oneauth v0.4.1
 	github.com/panyam/oneauth/grpc v0.4.0
-	github.com/panyam/oneauth/oauth2 v0.4.0
+	github.com/panyam/oneauth/oauth2 v0.4.1
 	github.com/panyam/oneauth/stores/gae v0.4.0
 	github.com/panyam/oneauth/stores/gorm v0.4.0
 	github.com/panyam/servicekit v0.2.10
