@@ -16,9 +16,24 @@ Last pruned 2026-12-09, at `8ba4d92a`.
 **Mission #2275 (set up a customer on their own Azure from one `azure:` section) is active since
 2026-12-09**, with 6 tickets. Its exercise, `make exercise-azure` (#2266), runs on kind with Azurite,
 Postgres and a fake Entra issuer, and does not exist yet. #2266 and #2267 (the `azure:` section) are
-next. Mission #2276 (an MCP client signs in to that server through agni and Entra) waits on #2275, and
-starts with #2271. agni fronts Entra as the OAuth server through oneauth (#2272), since Entra has no
-dynamic client registration.
+next.
+
+**Mission #2276 (an MCP client signs in to agni through Entra) is active since 2026-12-09.** Draft PR
+2288 (`mcp/oauth-2276`) takes all four tickets, #2270 to #2273. `make -C exercises mcp-oauth` is its
+exercise, and step 1 passes: `/mcp` refuses with a challenge naming its RFC 9728 metadata. Next is
+agni as the authorization server through oneauth: DCR, `/authorize` through agni's own sign-in, HS256
+JWTs of 15 minutes from a key derived from `--diagnostics-key-file`, 30-day rotating refresh tokens,
+and a store-backed blacklist, since oneauth's is in memory. The JWT carries the person's sign-in
+claims as `agni_claims`, so `--grant` patterns on groups still match. Then `--mcp-auth none`, which
+acts as the caller `mcp:open` and needs `--trusted-network` off localhost. Only #2275's Azure sandbox
+check (step 6) waits on #2275.
+
+**The exercises live in `exercises/`** (PR 2286). `make -C exercises <name>` runs
+`make exercise-<name>`, and `make exercises-check` fails a new rule in the root Makefile. The image
+workflow's `exercise-multi-replica` fails on main since PR 2264: `agni trial --profile` read the live
+heap while the compression stage still held an encoder. PR 2285 fixes it, so a PR touching that
+workflow's paths fails the check until 2285 merges. #2287: `make serve`'s `STORE` is `file`, since
+the design-store exercise's `STORE ?= file` comes first.
 
 **Mission #2191 (inspect a board quickly, with no more server memory) is active since 2026-12-07**.
 28 of its 38 queued tickets are closed. Its exercise, run headed, fails three layer rows (flip, mask, pop out), now #2263, with or without parts, plus both memory rows (#2258). PR 2282 closed #2181: where no copper lies near the cursor, Measure's snap fell back to the canvas pick, which walked every plane triangle under nine probes, 300 ms a move on the pour board's new keepout. The memory rows judge only headed. PR 2264 sends parts' brotli copies through a `CompressStage` (`--compress-workers`, default 1), so the pour board's headed peak fell from 673 to 616 MB (baseline 550). With copies off it peaks at 454 MB, so #2258 is blocked by #2265, which measures the encoder's window and quality and an ingest process apart from serving ones. goapplib#314 (the user's) moves the stage into goapplib. PRs 2232 and 2235 closed #2179. Each layer row's swatch is a
