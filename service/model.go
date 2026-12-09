@@ -31,7 +31,7 @@ type GeometryLoader interface {
 // on sheets (AnnotateSheets badges, indexSheets query-cell navigation). It never feeds a rule, so
 // surfaces that run rules without locating them (GetComponentParams, scalar-only queries) skip it.
 // It is best-effort. A netlist-only file or an unresolvable layout yields nil, NOT an error, and the
-// caller shows no sheet badges. So geometry is not a BuildModel tier, since a bad board or params
+// caller shows no sheet badges. The drawing is the cache's own, so the caller must not change it. So geometry is not a BuildModel tier, since a bad board or params
 // tier there fails the run.
 //
 // Pass the same ReadOptions the Model was built with (agni issue 347). A geometry read without them
@@ -46,9 +46,13 @@ func BuildGeometry(ctx context.Context, loader GeometryLoader, uri mounts.URI, o
 // file draws an auto-layout rather than failing. So a read error means the file meant to draw the
 // design failed to read. The locate answer says so rather than calling every entity drawn nowhere
 // (agni issue 1230).
+//
+// The drawing is the one the cache keeps (readOnlyGeometry), since every caller only indexes it to
+// place answers on sheets. A copy cost every sheet's drawing per check, query or trace (agni issue
+// 2259). A caller must not change it.
 func locateGeometry(ctx context.Context, loader GeometryLoader, uri mounts.URI, opts ...ReadOption) (g *geom.SchematicGeometry, unreadable bool) {
 	defer timing.Begin(ctx, "read.geometry")()
-	g, err := loader.Geometry(ctx, uri, layoutForFile(uri.Path, ""), false, opts...)
+	g, err := readOnlyGeometry(ctx, loader, uri, layoutForFile(uri.Path, ""), false, opts...)
 	if err != nil {
 		return nil, true
 	}
