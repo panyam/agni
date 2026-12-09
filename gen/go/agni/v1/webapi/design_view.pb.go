@@ -5177,31 +5177,35 @@ func (x *SheetPart) GetStats() *geom.PayloadStats {
 	return nil
 }
 
-type GetSheetPartsRequest struct {
+type GetPartsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// snapshot names the design whose sheets to list, "snapshots/{snapshot}".
+	// snapshot names the design whose parts to list, "snapshots/{snapshot}".
 	Snapshot string `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
-	// layout and symbols pick the drawing, as on GetSheet. Empty layout is the file's own.
-	Layout        string       `protobuf:"bytes,2,opt,name=layout,proto3" json:"layout,omitempty"`
-	Symbols       SymbolSource `protobuf:"varint,3,opt,name=symbols,proto3,enum=agni.v1.webapi.SymbolSource" json:"symbols,omitempty"`
+	// kind names the producer whose catalog to answer.
+	//
+	// Types that are valid to be assigned to Kind:
+	//
+	//	*GetPartsRequest_Board
+	//	*GetPartsRequest_Sheets
+	Kind          isGetPartsRequest_Kind `protobuf_oneof:"kind"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetSheetPartsRequest) Reset() {
-	*x = GetSheetPartsRequest{}
+func (x *GetPartsRequest) Reset() {
+	*x = GetPartsRequest{}
 	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetSheetPartsRequest) String() string {
+func (x *GetPartsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetSheetPartsRequest) ProtoMessage() {}
+func (*GetPartsRequest) ProtoMessage() {}
 
-func (x *GetSheetPartsRequest) ProtoReflect() protoreflect.Message {
+func (x *GetPartsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -5213,158 +5217,183 @@ func (x *GetSheetPartsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetSheetPartsRequest.ProtoReflect.Descriptor instead.
-func (*GetSheetPartsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetPartsRequest.ProtoReflect.Descriptor instead.
+func (*GetPartsRequest) Descriptor() ([]byte, []int) {
 	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{66}
 }
 
-func (x *GetSheetPartsRequest) GetSnapshot() string {
+func (x *GetPartsRequest) GetSnapshot() string {
 	if x != nil {
 		return x.Snapshot
 	}
 	return ""
 }
 
-func (x *GetSheetPartsRequest) GetLayout() string {
+func (x *GetPartsRequest) GetKind() isGetPartsRequest_Kind {
+	if x != nil {
+		return x.Kind
+	}
+	return nil
+}
+
+func (x *GetPartsRequest) GetBoard() *BoardPartsKind {
+	if x != nil {
+		if x, ok := x.Kind.(*GetPartsRequest_Board); ok {
+			return x.Board
+		}
+	}
+	return nil
+}
+
+func (x *GetPartsRequest) GetSheets() *SheetPartsKind {
+	if x != nil {
+		if x, ok := x.Kind.(*GetPartsRequest_Sheets); ok {
+			return x.Sheets
+		}
+	}
+	return nil
+}
+
+type isGetPartsRequest_Kind interface {
+	isGetPartsRequest_Kind()
+}
+
+type GetPartsRequest_Board struct {
+	Board *BoardPartsKind `protobuf:"bytes,2,opt,name=board,proto3,oneof"`
+}
+
+type GetPartsRequest_Sheets struct {
+	Sheets *SheetPartsKind `protobuf:"bytes,3,opt,name=sheets,proto3,oneof"`
+}
+
+func (*GetPartsRequest_Board) isGetPartsRequest_Kind() {}
+
+func (*GetPartsRequest_Sheets) isGetPartsRequest_Kind() {}
+
+// BoardPartsKind asks for the board's catalog.
+type BoardPartsKind struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BoardPartsKind) Reset() {
+	*x = BoardPartsKind{}
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[67]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BoardPartsKind) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BoardPartsKind) ProtoMessage() {}
+
+func (x *BoardPartsKind) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[67]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BoardPartsKind.ProtoReflect.Descriptor instead.
+func (*BoardPartsKind) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{67}
+}
+
+// SheetPartsKind asks for the schematic's catalog of sheets under one layout and symbol source, as
+// GetSheet draws them. Empty layout is the file's own.
+type SheetPartsKind struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Layout        string                 `protobuf:"bytes,1,opt,name=layout,proto3" json:"layout,omitempty"`
+	Symbols       SymbolSource           `protobuf:"varint,2,opt,name=symbols,proto3,enum=agni.v1.webapi.SymbolSource" json:"symbols,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SheetPartsKind) Reset() {
+	*x = SheetPartsKind{}
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[68]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SheetPartsKind) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SheetPartsKind) ProtoMessage() {}
+
+func (x *SheetPartsKind) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[68]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SheetPartsKind.ProtoReflect.Descriptor instead.
+func (*SheetPartsKind) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{68}
+}
+
+func (x *SheetPartsKind) GetLayout() string {
 	if x != nil {
 		return x.Layout
 	}
 	return ""
 }
 
-func (x *GetSheetPartsRequest) GetSymbols() SymbolSource {
+func (x *SheetPartsKind) GetSymbols() SymbolSource {
 	if x != nil {
 		return x.Symbols
 	}
 	return SymbolSource_SYMBOL_SOURCE_UNSPECIFIED
 }
 
-type GetSheetPartsResponse struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Catalog *SheetPartCatalog      `protobuf:"bytes,1,opt,name=catalog,proto3" json:"catalog,omitempty"`
-	// tokens holds a token for each part the catalog names, by the part's hash, as
-	// GetBoardPartsResponse's do.
-	Tokens        map[string]string `protobuf:"bytes,2,rep,name=tokens,proto3" json:"tokens,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetSheetPartsResponse) Reset() {
-	*x = GetSheetPartsResponse{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[67]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetSheetPartsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetSheetPartsResponse) ProtoMessage() {}
-
-func (x *GetSheetPartsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[67]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetSheetPartsResponse.ProtoReflect.Descriptor instead.
-func (*GetSheetPartsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{67}
-}
-
-func (x *GetSheetPartsResponse) GetCatalog() *SheetPartCatalog {
-	if x != nil {
-		return x.Catalog
-	}
-	return nil
-}
-
-func (x *GetSheetPartsResponse) GetTokens() map[string]string {
-	if x != nil {
-		return x.Tokens
-	}
-	return nil
-}
-
-type GetBoardPartsRequest struct {
+type GetPartsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// snapshot names the design whose board to list, "snapshots/{snapshot}".
-	Snapshot      string `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetBoardPartsRequest) Reset() {
-	*x = GetBoardPartsRequest{}
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[68]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetBoardPartsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetBoardPartsRequest) ProtoMessage() {}
-
-func (x *GetBoardPartsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[68]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetBoardPartsRequest.ProtoReflect.Descriptor instead.
-func (*GetBoardPartsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{68}
-}
-
-func (x *GetBoardPartsRequest) GetSnapshot() string {
-	if x != nil {
-		return x.Snapshot
-	}
-	return ""
-}
-
-type GetBoardPartsResponse struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Catalog *BoardPartCatalog      `protobuf:"bytes,1,opt,name=catalog,proto3" json:"catalog,omitempty"`
+	// catalog is the kind of catalog the request named.
+	//
+	// Types that are valid to be assigned to Catalog:
+	//
+	//	*GetPartsResponse_Board
+	//	*GetPartsResponse_Sheets
+	Catalog isGetPartsResponse_Catalog `protobuf_oneof:"catalog"`
 	// tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
 	// the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
-	// client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
-	// the catalog rather than in it, so a catalog stays the same bytes for every caller and every
-	// call. A server that checks no tokens leaves it empty.
-	Tokens        map[string]string `protobuf:"bytes,2,rep,name=tokens,proto3" json:"tokens,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// client asks GetParts again for fresh ones when a fetch answers 403. The tokens sit beside the
+	// catalog rather than in it, so a catalog stays the same bytes for every caller and every call. A
+	// server that checks no tokens leaves it empty.
+	Tokens        map[string]string `protobuf:"bytes,3,rep,name=tokens,proto3" json:"tokens,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetBoardPartsResponse) Reset() {
-	*x = GetBoardPartsResponse{}
+func (x *GetPartsResponse) Reset() {
+	*x = GetPartsResponse{}
 	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetBoardPartsResponse) String() string {
+func (x *GetPartsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetBoardPartsResponse) ProtoMessage() {}
+func (*GetPartsResponse) ProtoMessage() {}
 
-func (x *GetBoardPartsResponse) ProtoReflect() protoreflect.Message {
+func (x *GetPartsResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_agni_v1_webapi_design_view_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -5376,24 +5405,58 @@ func (x *GetBoardPartsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetBoardPartsResponse.ProtoReflect.Descriptor instead.
-func (*GetBoardPartsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetPartsResponse.ProtoReflect.Descriptor instead.
+func (*GetPartsResponse) Descriptor() ([]byte, []int) {
 	return file_agni_v1_webapi_design_view_proto_rawDescGZIP(), []int{69}
 }
 
-func (x *GetBoardPartsResponse) GetCatalog() *BoardPartCatalog {
+func (x *GetPartsResponse) GetCatalog() isGetPartsResponse_Catalog {
 	if x != nil {
 		return x.Catalog
 	}
 	return nil
 }
 
-func (x *GetBoardPartsResponse) GetTokens() map[string]string {
+func (x *GetPartsResponse) GetBoard() *BoardPartCatalog {
+	if x != nil {
+		if x, ok := x.Catalog.(*GetPartsResponse_Board); ok {
+			return x.Board
+		}
+	}
+	return nil
+}
+
+func (x *GetPartsResponse) GetSheets() *SheetPartCatalog {
+	if x != nil {
+		if x, ok := x.Catalog.(*GetPartsResponse_Sheets); ok {
+			return x.Sheets
+		}
+	}
+	return nil
+}
+
+func (x *GetPartsResponse) GetTokens() map[string]string {
 	if x != nil {
 		return x.Tokens
 	}
 	return nil
 }
+
+type isGetPartsResponse_Catalog interface {
+	isGetPartsResponse_Catalog()
+}
+
+type GetPartsResponse_Board struct {
+	Board *BoardPartCatalog `protobuf:"bytes,1,opt,name=board,proto3,oneof"`
+}
+
+type GetPartsResponse_Sheets struct {
+	Sheets *SheetPartCatalog `protobuf:"bytes,2,opt,name=sheets,proto3,oneof"`
+}
+
+func (*GetPartsResponse_Board) isGetPartsResponse_Catalog() {}
+
+func (*GetPartsResponse_Sheets) isGetPartsResponse_Catalog() {}
 
 var File_agni_v1_webapi_design_view_proto protoreflect.FileDescriptor
 
@@ -5776,25 +5839,24 @@ const file_agni_v1_webapi_design_view_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
 	"\tparent_id\x18\x03 \x01(\tR\bparentId\x12/\n" +
 	"\x06packed\x18\x04 \x01(\v2\x17.agni.v1.webapi.PartRefR\x06packed\x120\n" +
-	"\x05stats\x18\x05 \x01(\v2\x1a.agni.v1.geom.PayloadStatsR\x05stats\"\x82\x01\n" +
-	"\x14GetSheetPartsRequest\x12\x1a\n" +
-	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\x12\x16\n" +
-	"\x06layout\x18\x02 \x01(\tR\x06layout\x126\n" +
-	"\asymbols\x18\x03 \x01(\x0e2\x1c.agni.v1.webapi.SymbolSourceR\asymbols\"\xd9\x01\n" +
-	"\x15GetSheetPartsResponse\x12:\n" +
-	"\acatalog\x18\x01 \x01(\v2 .agni.v1.webapi.SheetPartCatalogR\acatalog\x12I\n" +
-	"\x06tokens\x18\x02 \x03(\v21.agni.v1.webapi.GetSheetPartsResponse.TokensEntryR\x06tokens\x1a9\n" +
+	"\x05stats\x18\x05 \x01(\v2\x1a.agni.v1.geom.PayloadStatsR\x05stats\"\xa7\x01\n" +
+	"\x0fGetPartsRequest\x12\x1a\n" +
+	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\x126\n" +
+	"\x05board\x18\x02 \x01(\v2\x1e.agni.v1.webapi.BoardPartsKindH\x00R\x05board\x128\n" +
+	"\x06sheets\x18\x03 \x01(\v2\x1e.agni.v1.webapi.SheetPartsKindH\x00R\x06sheetsB\x06\n" +
+	"\x04kind\"\x10\n" +
+	"\x0eBoardPartsKind\"`\n" +
+	"\x0eSheetPartsKind\x12\x16\n" +
+	"\x06layout\x18\x01 \x01(\tR\x06layout\x126\n" +
+	"\asymbols\x18\x02 \x01(\x0e2\x1c.agni.v1.webapi.SymbolSourceR\asymbols\"\x94\x02\n" +
+	"\x10GetPartsResponse\x128\n" +
+	"\x05board\x18\x01 \x01(\v2 .agni.v1.webapi.BoardPartCatalogH\x00R\x05board\x12:\n" +
+	"\x06sheets\x18\x02 \x01(\v2 .agni.v1.webapi.SheetPartCatalogH\x00R\x06sheets\x12D\n" +
+	"\x06tokens\x18\x03 \x03(\v2,.agni.v1.webapi.GetPartsResponse.TokensEntryR\x06tokens\x1a9\n" +
 	"\vTokensEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"2\n" +
-	"\x14GetBoardPartsRequest\x12\x1a\n" +
-	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\"\xd9\x01\n" +
-	"\x15GetBoardPartsResponse\x12:\n" +
-	"\acatalog\x18\x01 \x01(\v2 .agni.v1.webapi.BoardPartCatalogR\acatalog\x12I\n" +
-	"\x06tokens\x18\x02 \x03(\v21.agni.v1.webapi.GetBoardPartsResponse.TokensEntryR\x06tokens\x1a9\n" +
-	"\vTokensEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01*s\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\t\n" +
+	"\acatalog*s\n" +
 	"\vSheetFormat\x12\x1c\n" +
 	"\x18SHEET_FORMAT_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13SHEET_FORMAT_PACKED\x10\x01\x12\x14\n" +
@@ -5808,7 +5870,7 @@ const file_agni_v1_webapi_design_view_proto_rawDesc = "" +
 	"\x19TRACE_OUTCOME_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14TRACE_OUTCOME_ROUTED\x10\x01\x12\x1a\n" +
 	"\x16TRACE_OUTCOME_NO_ROUTE\x10\x02\x12\x1c\n" +
-	"\x18TRACE_OUTCOME_UNRESOLVED\x10\x032\xca\r\n" +
+	"\x18TRACE_OUTCOME_UNRESOLVED\x10\x032\xdd\f\n" +
 	"\x11DesignViewService\x12S\n" +
 	"\n" +
 	"GetSummary\x12!.agni.v1.webapi.GetSummaryRequest\x1a\".agni.v1.webapi.GetSummaryResponse\x12M\n" +
@@ -5817,9 +5879,8 @@ const file_agni_v1_webapi_design_view_proto_rawDesc = "" +
 	"\x0fGetBoardCatalog\x12&.agni.v1.webapi.GetBoardCatalogRequest\x1a'.agni.v1.webapi.GetBoardCatalogResponse\x12d\n" +
 	"\x0eGetBoardLayers\x12%.agni.v1.webapi.GetBoardLayersRequest\x1a&.agni.v1.webapi.GetBoardLayersResponse\"\x03\x90\x02\x01\x12^\n" +
 	"\fGetBoardKeys\x12#.agni.v1.webapi.GetBoardKeysRequest\x1a$.agni.v1.webapi.GetBoardKeysResponse\"\x03\x90\x02\x01\x12j\n" +
-	"\x10GetBoardFeatures\x12'.agni.v1.webapi.GetBoardFeaturesRequest\x1a(.agni.v1.webapi.GetBoardFeaturesResponse\"\x03\x90\x02\x01\x12\\\n" +
-	"\rGetBoardParts\x12$.agni.v1.webapi.GetBoardPartsRequest\x1a%.agni.v1.webapi.GetBoardPartsResponse\x12\\\n" +
-	"\rGetSheetParts\x12$.agni.v1.webapi.GetSheetPartsRequest\x1a%.agni.v1.webapi.GetSheetPartsResponse\x12b\n" +
+	"\x10GetBoardFeatures\x12'.agni.v1.webapi.GetBoardFeaturesRequest\x1a(.agni.v1.webapi.GetBoardFeaturesResponse\"\x03\x90\x02\x01\x12M\n" +
+	"\bGetParts\x12\x1f.agni.v1.webapi.GetPartsRequest\x1a .agni.v1.webapi.GetPartsResponse\x12b\n" +
 	"\x0fGetLayoutReport\x12&.agni.v1.webapi.GetLayoutReportRequest\x1a'.agni.v1.webapi.GetLayoutReportResponse\x12e\n" +
 	"\x10GetBoardGeometry\x12'.agni.v1.webapi.GetBoardGeometryRequest\x1a(.agni.v1.webapi.GetBoardGeometryResponse\x12_\n" +
 	"\x0eGetBoardMeshes\x12%.agni.v1.webapi.GetBoardMeshesRequest\x1a&.agni.v1.webapi.GetBoardMeshesResponse\x12_\n" +
@@ -5844,7 +5905,7 @@ func file_agni_v1_webapi_design_view_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_webapi_design_view_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_agni_v1_webapi_design_view_proto_msgTypes = make([]protoimpl.MessageInfo, 73)
+var file_agni_v1_webapi_design_view_proto_msgTypes = make([]protoimpl.MessageInfo, 72)
 var file_agni_v1_webapi_design_view_proto_goTypes = []any{
 	(SheetFormat)(0),                    // 0: agni.v1.webapi.SheetFormat
 	(SymbolSource)(0),                   // 1: agni.v1.webapi.SymbolSource
@@ -5915,66 +5976,65 @@ var file_agni_v1_webapi_design_view_proto_goTypes = []any{
 	(*BoardFootprints)(nil),             // 66: agni.v1.webapi.BoardFootprints
 	(*SheetPartCatalog)(nil),            // 67: agni.v1.webapi.SheetPartCatalog
 	(*SheetPart)(nil),                   // 68: agni.v1.webapi.SheetPart
-	(*GetSheetPartsRequest)(nil),        // 69: agni.v1.webapi.GetSheetPartsRequest
-	(*GetSheetPartsResponse)(nil),       // 70: agni.v1.webapi.GetSheetPartsResponse
-	(*GetBoardPartsRequest)(nil),        // 71: agni.v1.webapi.GetBoardPartsRequest
-	(*GetBoardPartsResponse)(nil),       // 72: agni.v1.webapi.GetBoardPartsResponse
+	(*GetPartsRequest)(nil),             // 69: agni.v1.webapi.GetPartsRequest
+	(*BoardPartsKind)(nil),              // 70: agni.v1.webapi.BoardPartsKind
+	(*SheetPartsKind)(nil),              // 71: agni.v1.webapi.SheetPartsKind
+	(*GetPartsResponse)(nil),            // 72: agni.v1.webapi.GetPartsResponse
 	nil,                                 // 73: agni.v1.webapi.GetBoardCatalogResponse.LayerStatsEntry
-	nil,                                 // 74: agni.v1.webapi.GetSheetPartsResponse.TokensEntry
-	nil,                                 // 75: agni.v1.webapi.GetBoardPartsResponse.TokensEntry
-	(*fieldmaskpb.FieldMask)(nil),       // 76: google.protobuf.FieldMask
-	(*geom.UndrawnPlacement)(nil),       // 77: agni.v1.geom.UndrawnPlacement
-	(*ir.UnexpandedHierarchy)(nil),      // 78: agni.v1.ir.UnexpandedHierarchy
-	(*ir.Design)(nil),                   // 79: agni.v1.ir.Design
-	(*geom.PackedSheet)(nil),            // 80: agni.v1.geom.PackedSheet
-	(*geom.BoardLayerRow)(nil),          // 81: agni.v1.geom.BoardLayerRow
-	(*geom.BoardStackView)(nil),         // 82: agni.v1.geom.BoardStackView
-	(*geom.BoardStackKeys)(nil),         // 83: agni.v1.geom.BoardStackKeys
-	(*geom.BoardFeature)(nil),           // 84: agni.v1.geom.BoardFeature
-	(*geom.Polyline)(nil),               // 85: agni.v1.geom.Polyline
-	(*geom.PackedKeys)(nil),             // 86: agni.v1.geom.PackedKeys
-	(*geom.HighlightSpec)(nil),          // 87: agni.v1.geom.HighlightSpec
-	(*geom.PackedHighlight)(nil),        // 88: agni.v1.geom.PackedHighlight
-	(*geom.ModelMesh)(nil),              // 89: agni.v1.geom.ModelMesh
-	(*geom.UnreadModel)(nil),            // 90: agni.v1.geom.UnreadModel
-	(*geom.BoardGeometry)(nil),          // 91: agni.v1.geom.BoardGeometry
-	(*checks.Subject)(nil),              // 92: agni.v1.checks.Subject
-	(checks.LocateReason)(0),            // 93: agni.v1.checks.LocateReason
-	(*geom.PayloadStats)(nil),           // 94: agni.v1.geom.PayloadStats
-	(*geom.BackAnnotatedPlacement)(nil), // 95: agni.v1.geom.BackAnnotatedPlacement
+	nil,                                 // 74: agni.v1.webapi.GetPartsResponse.TokensEntry
+	(*fieldmaskpb.FieldMask)(nil),       // 75: google.protobuf.FieldMask
+	(*geom.UndrawnPlacement)(nil),       // 76: agni.v1.geom.UndrawnPlacement
+	(*ir.UnexpandedHierarchy)(nil),      // 77: agni.v1.ir.UnexpandedHierarchy
+	(*ir.Design)(nil),                   // 78: agni.v1.ir.Design
+	(*geom.PackedSheet)(nil),            // 79: agni.v1.geom.PackedSheet
+	(*geom.BoardLayerRow)(nil),          // 80: agni.v1.geom.BoardLayerRow
+	(*geom.BoardStackView)(nil),         // 81: agni.v1.geom.BoardStackView
+	(*geom.BoardStackKeys)(nil),         // 82: agni.v1.geom.BoardStackKeys
+	(*geom.BoardFeature)(nil),           // 83: agni.v1.geom.BoardFeature
+	(*geom.Polyline)(nil),               // 84: agni.v1.geom.Polyline
+	(*geom.PackedKeys)(nil),             // 85: agni.v1.geom.PackedKeys
+	(*geom.HighlightSpec)(nil),          // 86: agni.v1.geom.HighlightSpec
+	(*geom.PackedHighlight)(nil),        // 87: agni.v1.geom.PackedHighlight
+	(*geom.ModelMesh)(nil),              // 88: agni.v1.geom.ModelMesh
+	(*geom.UnreadModel)(nil),            // 89: agni.v1.geom.UnreadModel
+	(*geom.BoardGeometry)(nil),          // 90: agni.v1.geom.BoardGeometry
+	(*checks.Subject)(nil),              // 91: agni.v1.checks.Subject
+	(checks.LocateReason)(0),            // 92: agni.v1.checks.LocateReason
+	(*geom.PayloadStats)(nil),           // 93: agni.v1.geom.PayloadStats
+	(*geom.BackAnnotatedPlacement)(nil), // 94: agni.v1.geom.BackAnnotatedPlacement
 }
 var file_agni_v1_webapi_design_view_proto_depIdxs = []int32{
-	76,  // 0: agni.v1.webapi.GetSummaryRequest.read_mask:type_name -> google.protobuf.FieldMask
-	77,  // 1: agni.v1.webapi.GetSummaryResponse.undrawn:type_name -> agni.v1.geom.UndrawnPlacement
+	75,  // 0: agni.v1.webapi.GetSummaryRequest.read_mask:type_name -> google.protobuf.FieldMask
+	76,  // 1: agni.v1.webapi.GetSummaryResponse.undrawn:type_name -> agni.v1.geom.UndrawnPlacement
 	3,   // 2: agni.v1.webapi.GetSummaryResponse.sheets:type_name -> agni.v1.webapi.SheetRef
-	78,  // 3: agni.v1.webapi.GetSummaryResponse.unexpanded_hierarchy:type_name -> agni.v1.ir.UnexpandedHierarchy
-	79,  // 4: agni.v1.webapi.GetSummaryResponse.design:type_name -> agni.v1.ir.Design
+	77,  // 3: agni.v1.webapi.GetSummaryResponse.unexpanded_hierarchy:type_name -> agni.v1.ir.UnexpandedHierarchy
+	78,  // 4: agni.v1.webapi.GetSummaryResponse.design:type_name -> agni.v1.ir.Design
 	0,   // 5: agni.v1.webapi.GetSheetRequest.format:type_name -> agni.v1.webapi.SheetFormat
 	1,   // 6: agni.v1.webapi.GetSheetRequest.symbols:type_name -> agni.v1.webapi.SymbolSource
 	7,   // 7: agni.v1.webapi.GetSheetRequest.first_layers:type_name -> agni.v1.webapi.FirstLayers
-	80,  // 8: agni.v1.webapi.GetSheetResponse.packed:type_name -> agni.v1.geom.PackedSheet
-	81,  // 9: agni.v1.webapi.GetSheetResponse.board_layers:type_name -> agni.v1.geom.BoardLayerRow
-	82,  // 10: agni.v1.webapi.GetSheetResponse.board_stack:type_name -> agni.v1.geom.BoardStackView
-	80,  // 11: agni.v1.webapi.GetSheetResponse.layer_sheets:type_name -> agni.v1.geom.PackedSheet
-	81,  // 12: agni.v1.webapi.GetBoardCatalogResponse.board_layers:type_name -> agni.v1.geom.BoardLayerRow
+	79,  // 8: agni.v1.webapi.GetSheetResponse.packed:type_name -> agni.v1.geom.PackedSheet
+	80,  // 9: agni.v1.webapi.GetSheetResponse.board_layers:type_name -> agni.v1.geom.BoardLayerRow
+	81,  // 10: agni.v1.webapi.GetSheetResponse.board_stack:type_name -> agni.v1.geom.BoardStackView
+	79,  // 11: agni.v1.webapi.GetSheetResponse.layer_sheets:type_name -> agni.v1.geom.PackedSheet
+	80,  // 12: agni.v1.webapi.GetBoardCatalogResponse.board_layers:type_name -> agni.v1.geom.BoardLayerRow
 	73,  // 13: agni.v1.webapi.GetBoardCatalogResponse.layer_stats:type_name -> agni.v1.webapi.GetBoardCatalogResponse.LayerStatsEntry
-	80,  // 14: agni.v1.webapi.GetBoardLayersResponse.layer_sheets:type_name -> agni.v1.geom.PackedSheet
-	82,  // 15: agni.v1.webapi.GetBoardLayersResponse.stack_data:type_name -> agni.v1.geom.BoardStackView
+	79,  // 14: agni.v1.webapi.GetBoardLayersResponse.layer_sheets:type_name -> agni.v1.geom.PackedSheet
+	81,  // 15: agni.v1.webapi.GetBoardLayersResponse.stack_data:type_name -> agni.v1.geom.BoardStackView
 	18,  // 16: agni.v1.webapi.GetBoardKeysResponse.layer_keys:type_name -> agni.v1.webapi.LayerKeys
-	82,  // 17: agni.v1.webapi.GetBoardKeysResponse.board_stack:type_name -> agni.v1.geom.BoardStackView
-	83,  // 18: agni.v1.webapi.GetBoardKeysResponse.stack_keys:type_name -> agni.v1.geom.BoardStackKeys
-	84,  // 19: agni.v1.webapi.GetBoardFeaturesResponse.features:type_name -> agni.v1.geom.BoardFeature
-	85,  // 20: agni.v1.webapi.GetBoardFeaturesResponse.outline:type_name -> agni.v1.geom.Polyline
+	81,  // 17: agni.v1.webapi.GetBoardKeysResponse.board_stack:type_name -> agni.v1.geom.BoardStackView
+	82,  // 18: agni.v1.webapi.GetBoardKeysResponse.stack_keys:type_name -> agni.v1.geom.BoardStackKeys
+	83,  // 19: agni.v1.webapi.GetBoardFeaturesResponse.features:type_name -> agni.v1.geom.BoardFeature
+	84,  // 20: agni.v1.webapi.GetBoardFeaturesResponse.outline:type_name -> agni.v1.geom.Polyline
 	17,  // 21: agni.v1.webapi.GetBoardFeaturesResponse.parts:type_name -> agni.v1.webapi.BoardFeaturePart
-	86,  // 22: agni.v1.webapi.LayerKeys.keys:type_name -> agni.v1.geom.PackedKeys
+	85,  // 22: agni.v1.webapi.LayerKeys.keys:type_name -> agni.v1.geom.PackedKeys
 	1,   // 23: agni.v1.webapi.HighlightSheetRequest.symbols:type_name -> agni.v1.webapi.SymbolSource
 	0,   // 24: agni.v1.webapi.HighlightSheetRequest.format:type_name -> agni.v1.webapi.SheetFormat
-	87,  // 25: agni.v1.webapi.HighlightSheetRequest.specs:type_name -> agni.v1.geom.HighlightSpec
-	88,  // 26: agni.v1.webapi.HighlightSheetResponse.packed:type_name -> agni.v1.geom.PackedHighlight
-	88,  // 27: agni.v1.webapi.HighlightSheetResponse.layer_highlights:type_name -> agni.v1.geom.PackedHighlight
-	89,  // 28: agni.v1.webapi.GetBoardMeshesResponse.meshes:type_name -> agni.v1.geom.ModelMesh
-	90,  // 29: agni.v1.webapi.GetBoardMeshesResponse.unread:type_name -> agni.v1.geom.UnreadModel
-	91,  // 30: agni.v1.webapi.GetBoardGeometryResponse.board:type_name -> agni.v1.geom.BoardGeometry
+	86,  // 25: agni.v1.webapi.HighlightSheetRequest.specs:type_name -> agni.v1.geom.HighlightSpec
+	87,  // 26: agni.v1.webapi.HighlightSheetResponse.packed:type_name -> agni.v1.geom.PackedHighlight
+	87,  // 27: agni.v1.webapi.HighlightSheetResponse.layer_highlights:type_name -> agni.v1.geom.PackedHighlight
+	88,  // 28: agni.v1.webapi.GetBoardMeshesResponse.meshes:type_name -> agni.v1.geom.ModelMesh
+	89,  // 29: agni.v1.webapi.GetBoardMeshesResponse.unread:type_name -> agni.v1.geom.UnreadModel
+	90,  // 30: agni.v1.webapi.GetBoardGeometryResponse.board:type_name -> agni.v1.geom.BoardGeometry
 	1,   // 31: agni.v1.webapi.GetLayoutReportRequest.symbols:type_name -> agni.v1.webapi.SymbolSource
 	51,  // 32: agni.v1.webapi.GetLayoutReportResponse.report:type_name -> agni.v1.webapi.ConversionReport
 	28,  // 33: agni.v1.webapi.TraceDesignRequest.from:type_name -> agni.v1.webapi.TraceEndpoint
@@ -6011,47 +6071,47 @@ var file_agni_v1_webapi_design_view_proto_depIdxs = []int32{
 	36,  // 64: agni.v1.webapi.WalkNet.also_entered:type_name -> agni.v1.webapi.TraceCross
 	49,  // 65: agni.v1.webapi.ListWalkKindsResponse.kinds:type_name -> agni.v1.webapi.WalkKind
 	52,  // 66: agni.v1.webapi.ConversionReport.components:type_name -> agni.v1.webapi.ComponentReport
-	92,  // 67: agni.v1.webapi.LocateSubjectsRequest.subjects:type_name -> agni.v1.checks.Subject
+	91,  // 67: agni.v1.webapi.LocateSubjectsRequest.subjects:type_name -> agni.v1.checks.Subject
 	56,  // 68: agni.v1.webapi.LocateSubjectsResponse.subjects:type_name -> agni.v1.webapi.SubjectSheets
 	55,  // 69: agni.v1.webapi.LocateSubjectsResponse.board_follow:type_name -> agni.v1.webapi.BoardFollow
-	92,  // 70: agni.v1.webapi.SubjectSheets.subject:type_name -> agni.v1.checks.Subject
-	93,  // 71: agni.v1.webapi.SubjectSheets.locate_reason:type_name -> agni.v1.checks.LocateReason
+	91,  // 70: agni.v1.webapi.SubjectSheets.subject:type_name -> agni.v1.checks.Subject
+	92,  // 71: agni.v1.webapi.SubjectSheets.locate_reason:type_name -> agni.v1.checks.LocateReason
 	59,  // 72: agni.v1.webapi.MeasureNetLengthsResponse.rows:type_name -> agni.v1.webapi.NetLengthRow
 	60,  // 73: agni.v1.webapi.NetLengthRow.layers:type_name -> agni.v1.webapi.LayerLength
 	61,  // 74: agni.v1.webapi.BoardLayerParts.geometry:type_name -> agni.v1.webapi.PartRef
 	61,  // 75: agni.v1.webapi.BoardLayerParts.keys:type_name -> agni.v1.webapi.PartRef
 	61,  // 76: agni.v1.webapi.BoardLayerParts.features:type_name -> agni.v1.webapi.PartRef
-	94,  // 77: agni.v1.webapi.BoardLayerParts.stats:type_name -> agni.v1.geom.PayloadStats
-	81,  // 78: agni.v1.webapi.BoardPartCatalog.board_layers:type_name -> agni.v1.geom.BoardLayerRow
+	93,  // 77: agni.v1.webapi.BoardLayerParts.stats:type_name -> agni.v1.geom.PayloadStats
+	80,  // 78: agni.v1.webapi.BoardPartCatalog.board_layers:type_name -> agni.v1.geom.BoardLayerRow
 	62,  // 79: agni.v1.webapi.BoardPartCatalog.layers:type_name -> agni.v1.webapi.BoardLayerParts
 	61,  // 80: agni.v1.webapi.BoardPartCatalog.stack:type_name -> agni.v1.webapi.PartRef
 	61,  // 81: agni.v1.webapi.BoardPartCatalog.stack_keys:type_name -> agni.v1.webapi.PartRef
 	61,  // 82: agni.v1.webapi.BoardPartCatalog.outline:type_name -> agni.v1.webapi.PartRef
 	61,  // 83: agni.v1.webapi.BoardPartCatalog.footprints:type_name -> agni.v1.webapi.PartRef
-	84,  // 84: agni.v1.webapi.BoardFeatureSet.features:type_name -> agni.v1.geom.BoardFeature
-	85,  // 85: agni.v1.webapi.BoardOutline.paths:type_name -> agni.v1.geom.Polyline
+	83,  // 84: agni.v1.webapi.BoardFeatureSet.features:type_name -> agni.v1.geom.BoardFeature
+	84,  // 85: agni.v1.webapi.BoardOutline.paths:type_name -> agni.v1.geom.Polyline
 	17,  // 86: agni.v1.webapi.BoardFootprints.parts:type_name -> agni.v1.webapi.BoardFeaturePart
 	1,   // 87: agni.v1.webapi.SheetPartCatalog.symbols:type_name -> agni.v1.webapi.SymbolSource
 	68,  // 88: agni.v1.webapi.SheetPartCatalog.sheets:type_name -> agni.v1.webapi.SheetPart
-	77,  // 89: agni.v1.webapi.SheetPartCatalog.undrawn:type_name -> agni.v1.geom.UndrawnPlacement
-	95,  // 90: agni.v1.webapi.SheetPartCatalog.back_annotated:type_name -> agni.v1.geom.BackAnnotatedPlacement
+	76,  // 89: agni.v1.webapi.SheetPartCatalog.undrawn:type_name -> agni.v1.geom.UndrawnPlacement
+	94,  // 90: agni.v1.webapi.SheetPartCatalog.back_annotated:type_name -> agni.v1.geom.BackAnnotatedPlacement
 	61,  // 91: agni.v1.webapi.SheetPart.packed:type_name -> agni.v1.webapi.PartRef
-	94,  // 92: agni.v1.webapi.SheetPart.stats:type_name -> agni.v1.geom.PayloadStats
-	1,   // 93: agni.v1.webapi.GetSheetPartsRequest.symbols:type_name -> agni.v1.webapi.SymbolSource
-	67,  // 94: agni.v1.webapi.GetSheetPartsResponse.catalog:type_name -> agni.v1.webapi.SheetPartCatalog
-	74,  // 95: agni.v1.webapi.GetSheetPartsResponse.tokens:type_name -> agni.v1.webapi.GetSheetPartsResponse.TokensEntry
-	63,  // 96: agni.v1.webapi.GetBoardPartsResponse.catalog:type_name -> agni.v1.webapi.BoardPartCatalog
-	75,  // 97: agni.v1.webapi.GetBoardPartsResponse.tokens:type_name -> agni.v1.webapi.GetBoardPartsResponse.TokensEntry
-	94,  // 98: agni.v1.webapi.GetBoardCatalogResponse.LayerStatsEntry.value:type_name -> agni.v1.geom.PayloadStats
-	4,   // 99: agni.v1.webapi.DesignViewService.GetSummary:input_type -> agni.v1.webapi.GetSummaryRequest
-	6,   // 100: agni.v1.webapi.DesignViewService.GetSheet:input_type -> agni.v1.webapi.GetSheetRequest
-	19,  // 101: agni.v1.webapi.DesignViewService.HighlightSheet:input_type -> agni.v1.webapi.HighlightSheetRequest
-	9,   // 102: agni.v1.webapi.DesignViewService.GetBoardCatalog:input_type -> agni.v1.webapi.GetBoardCatalogRequest
-	11,  // 103: agni.v1.webapi.DesignViewService.GetBoardLayers:input_type -> agni.v1.webapi.GetBoardLayersRequest
-	13,  // 104: agni.v1.webapi.DesignViewService.GetBoardKeys:input_type -> agni.v1.webapi.GetBoardKeysRequest
-	15,  // 105: agni.v1.webapi.DesignViewService.GetBoardFeatures:input_type -> agni.v1.webapi.GetBoardFeaturesRequest
-	71,  // 106: agni.v1.webapi.DesignViewService.GetBoardParts:input_type -> agni.v1.webapi.GetBoardPartsRequest
-	69,  // 107: agni.v1.webapi.DesignViewService.GetSheetParts:input_type -> agni.v1.webapi.GetSheetPartsRequest
+	93,  // 92: agni.v1.webapi.SheetPart.stats:type_name -> agni.v1.geom.PayloadStats
+	70,  // 93: agni.v1.webapi.GetPartsRequest.board:type_name -> agni.v1.webapi.BoardPartsKind
+	71,  // 94: agni.v1.webapi.GetPartsRequest.sheets:type_name -> agni.v1.webapi.SheetPartsKind
+	1,   // 95: agni.v1.webapi.SheetPartsKind.symbols:type_name -> agni.v1.webapi.SymbolSource
+	63,  // 96: agni.v1.webapi.GetPartsResponse.board:type_name -> agni.v1.webapi.BoardPartCatalog
+	67,  // 97: agni.v1.webapi.GetPartsResponse.sheets:type_name -> agni.v1.webapi.SheetPartCatalog
+	74,  // 98: agni.v1.webapi.GetPartsResponse.tokens:type_name -> agni.v1.webapi.GetPartsResponse.TokensEntry
+	93,  // 99: agni.v1.webapi.GetBoardCatalogResponse.LayerStatsEntry.value:type_name -> agni.v1.geom.PayloadStats
+	4,   // 100: agni.v1.webapi.DesignViewService.GetSummary:input_type -> agni.v1.webapi.GetSummaryRequest
+	6,   // 101: agni.v1.webapi.DesignViewService.GetSheet:input_type -> agni.v1.webapi.GetSheetRequest
+	19,  // 102: agni.v1.webapi.DesignViewService.HighlightSheet:input_type -> agni.v1.webapi.HighlightSheetRequest
+	9,   // 103: agni.v1.webapi.DesignViewService.GetBoardCatalog:input_type -> agni.v1.webapi.GetBoardCatalogRequest
+	11,  // 104: agni.v1.webapi.DesignViewService.GetBoardLayers:input_type -> agni.v1.webapi.GetBoardLayersRequest
+	13,  // 105: agni.v1.webapi.DesignViewService.GetBoardKeys:input_type -> agni.v1.webapi.GetBoardKeysRequest
+	15,  // 106: agni.v1.webapi.DesignViewService.GetBoardFeatures:input_type -> agni.v1.webapi.GetBoardFeaturesRequest
+	69,  // 107: agni.v1.webapi.DesignViewService.GetParts:input_type -> agni.v1.webapi.GetPartsRequest
 	25,  // 108: agni.v1.webapi.DesignViewService.GetLayoutReport:input_type -> agni.v1.webapi.GetLayoutReportRequest
 	21,  // 109: agni.v1.webapi.DesignViewService.GetBoardGeometry:input_type -> agni.v1.webapi.GetBoardGeometryRequest
 	22,  // 110: agni.v1.webapi.DesignViewService.GetBoardMeshes:input_type -> agni.v1.webapi.GetBoardMeshesRequest
@@ -6068,22 +6128,21 @@ var file_agni_v1_webapi_design_view_proto_depIdxs = []int32{
 	12,  // 121: agni.v1.webapi.DesignViewService.GetBoardLayers:output_type -> agni.v1.webapi.GetBoardLayersResponse
 	14,  // 122: agni.v1.webapi.DesignViewService.GetBoardKeys:output_type -> agni.v1.webapi.GetBoardKeysResponse
 	16,  // 123: agni.v1.webapi.DesignViewService.GetBoardFeatures:output_type -> agni.v1.webapi.GetBoardFeaturesResponse
-	72,  // 124: agni.v1.webapi.DesignViewService.GetBoardParts:output_type -> agni.v1.webapi.GetBoardPartsResponse
-	70,  // 125: agni.v1.webapi.DesignViewService.GetSheetParts:output_type -> agni.v1.webapi.GetSheetPartsResponse
-	26,  // 126: agni.v1.webapi.DesignViewService.GetLayoutReport:output_type -> agni.v1.webapi.GetLayoutReportResponse
-	24,  // 127: agni.v1.webapi.DesignViewService.GetBoardGeometry:output_type -> agni.v1.webapi.GetBoardGeometryResponse
-	23,  // 128: agni.v1.webapi.DesignViewService.GetBoardMeshes:output_type -> agni.v1.webapi.GetBoardMeshesResponse
-	54,  // 129: agni.v1.webapi.DesignViewService.LocateSubjects:output_type -> agni.v1.webapi.LocateSubjectsResponse
-	33,  // 130: agni.v1.webapi.DesignViewService.TraceDesign:output_type -> agni.v1.webapi.TraceDesignResponse
-	30,  // 131: agni.v1.webapi.DesignViewService.ReachablePins:output_type -> agni.v1.webapi.ReachablePinsResponse
-	42,  // 132: agni.v1.webapi.DesignViewService.WalkDesign:output_type -> agni.v1.webapi.WalkDesignResponse
-	48,  // 133: agni.v1.webapi.DesignViewService.ListWalkKinds:output_type -> agni.v1.webapi.ListWalkKindsResponse
-	58,  // 134: agni.v1.webapi.DesignViewService.MeasureNetLengths:output_type -> agni.v1.webapi.MeasureNetLengthsResponse
-	117, // [117:135] is the sub-list for method output_type
-	99,  // [99:117] is the sub-list for method input_type
-	99,  // [99:99] is the sub-list for extension type_name
-	99,  // [99:99] is the sub-list for extension extendee
-	0,   // [0:99] is the sub-list for field type_name
+	72,  // 124: agni.v1.webapi.DesignViewService.GetParts:output_type -> agni.v1.webapi.GetPartsResponse
+	26,  // 125: agni.v1.webapi.DesignViewService.GetLayoutReport:output_type -> agni.v1.webapi.GetLayoutReportResponse
+	24,  // 126: agni.v1.webapi.DesignViewService.GetBoardGeometry:output_type -> agni.v1.webapi.GetBoardGeometryResponse
+	23,  // 127: agni.v1.webapi.DesignViewService.GetBoardMeshes:output_type -> agni.v1.webapi.GetBoardMeshesResponse
+	54,  // 128: agni.v1.webapi.DesignViewService.LocateSubjects:output_type -> agni.v1.webapi.LocateSubjectsResponse
+	33,  // 129: agni.v1.webapi.DesignViewService.TraceDesign:output_type -> agni.v1.webapi.TraceDesignResponse
+	30,  // 130: agni.v1.webapi.DesignViewService.ReachablePins:output_type -> agni.v1.webapi.ReachablePinsResponse
+	42,  // 131: agni.v1.webapi.DesignViewService.WalkDesign:output_type -> agni.v1.webapi.WalkDesignResponse
+	48,  // 132: agni.v1.webapi.DesignViewService.ListWalkKinds:output_type -> agni.v1.webapi.ListWalkKindsResponse
+	58,  // 133: agni.v1.webapi.DesignViewService.MeasureNetLengths:output_type -> agni.v1.webapi.MeasureNetLengthsResponse
+	117, // [117:134] is the sub-list for method output_type
+	100, // [100:117] is the sub-list for method input_type
+	100, // [100:100] is the sub-list for extension type_name
+	100, // [100:100] is the sub-list for extension extendee
+	0,   // [0:100] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_design_view_proto_init() }
@@ -6101,13 +6160,21 @@ func file_agni_v1_webapi_design_view_proto_init() {
 		(*HighlightSheetResponse_Svg)(nil),
 	}
 	file_agni_v1_webapi_design_view_proto_msgTypes[56].OneofWrappers = []any{}
+	file_agni_v1_webapi_design_view_proto_msgTypes[66].OneofWrappers = []any{
+		(*GetPartsRequest_Board)(nil),
+		(*GetPartsRequest_Sheets)(nil),
+	}
+	file_agni_v1_webapi_design_view_proto_msgTypes[69].OneofWrappers = []any{
+		(*GetPartsResponse_Board)(nil),
+		(*GetPartsResponse_Sheets)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_design_view_proto_rawDesc), len(file_agni_v1_webapi_design_view_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   73,
+			NumMessages:   72,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -81,18 +81,15 @@ service DesignViewService {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
 
-  // GetBoardParts answers a board's catalog of parts (agni issue 2196). Each part is one message's
-  // bytes, stored by its SHA-256: a layer's geometry, keys or features, the stack, its keys, the
-  // outline or the footprints. A client fetches a part at /parts/{hash}?t={token}, with the token
-  // the response holds for it, and decodes it as the message its PartRef's type names. The parts hold what GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, split
-  // so a server can send each from its store without holding the board.
-  rpc GetBoardParts(GetBoardPartsRequest) returns (GetBoardPartsResponse);
-
-  // GetSheetParts answers a schematic's catalog of parts (agni issue 2240), one part per sheet: its
-  // packed drawing, as GetSheet answers it in PACKED under the same layout and symbols. A client
-  // fetches a part at /parts/{hash}?t={token} as it fetches a board part. The sheets' catalog is kept
-  // apart from the board's, since a schematic edit and a board edit go stale apart.
-  rpc GetSheetParts(GetSheetPartsRequest) returns (GetSheetPartsResponse);
+  // GetParts answers one kind of a design's catalog of parts (agni issues 2196 and 2240), the kind
+  // the request names: the board's, or the schematic's sheets under a layout and symbol source. Each
+  // part is one message's bytes, stored by its SHA-256, such as a board layer's geometry, keys or
+  // features, or one sheet's packed drawing. A client fetches a part at /parts/{hash}?t={token}, with
+  // the token the response holds for it, and decodes it as the message its PartRef's type names. The
+  // parts hold what GetBoardLayers, GetBoardKeys, GetBoardFeatures and GetSheet answer, split so a
+  // server can send each from its store without holding the design. A new kind of part adds a case
+  // to the request's kind and the response's catalog.
+  rpc GetParts(GetPartsRequest) returns (GetPartsResponse);
 
   // GetLayoutReport explains how an auto-layout maps each component to a drawn node. It gives the
   // device class, and says whether the node is a glyph, the generic box, the design's own symbol,
@@ -984,7 +981,7 @@ message LayerLength {
   double length_mm = 2;
 }
 
-// A board read as parts (agni issue 2196). A viewer asks GetBoardParts for a small
+// A board read as parts (agni issue 2196). A viewer asks GetParts for a small
 // catalog, then fetches the parts it shows, one at a time, by key. A part is one message's bytes,
 // stored by their SHA-256 and never changed. docsite/content/architecture/board-parts.md has the
 // contract, the fetch at /parts/{hash} included.
@@ -1093,32 +1090,36 @@ message SheetPart {
   agni.v1.geom.PayloadStats stats = 5;
 }
 
-message GetSheetPartsRequest {
-  // snapshot names the design whose sheets to list, "snapshots/{snapshot}".
+message GetPartsRequest {
+  // snapshot names the design whose parts to list, "snapshots/{snapshot}".
   string snapshot = 1;
-  // layout and symbols pick the drawing, as on GetSheet. Empty layout is the file's own.
-  string layout = 2;
-  SymbolSource symbols = 3;
+  // kind names the producer whose catalog to answer.
+  oneof kind {
+    BoardPartsKind board = 2;
+    SheetPartsKind sheets = 3;
+  }
 }
 
-message GetSheetPartsResponse {
-  SheetPartCatalog catalog = 1;
-  // tokens holds a token for each part the catalog names, by the part's hash, as
-  // GetBoardPartsResponse's do.
-  map<string, string> tokens = 2;
+// BoardPartsKind asks for the board's catalog.
+message BoardPartsKind {}
+
+// SheetPartsKind asks for the schematic's catalog of sheets under one layout and symbol source, as
+// GetSheet draws them. Empty layout is the file's own.
+message SheetPartsKind {
+  string layout = 1;
+  SymbolSource symbols = 2;
 }
 
-message GetBoardPartsRequest {
-  // snapshot names the design whose board to list, "snapshots/{snapshot}".
-  string snapshot = 1;
-}
-
-message GetBoardPartsResponse {
-  BoardPartCatalog catalog = 1;
+message GetPartsResponse {
+  // catalog is the kind of catalog the request named.
+  oneof catalog {
+    BoardPartCatalog board = 1;
+    SheetPartCatalog sheets = 2;
+  }
   // tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
   // the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
-  // client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
-  // the catalog rather than in it, so a catalog stays the same bytes for every caller and every
-  // call. A server that checks no tokens leaves it empty.
-  map<string, string> tokens = 2;
+  // client asks GetParts again for fresh ones when a fetch answers 403. The tokens sit beside the
+  // catalog rather than in it, so a catalog stays the same bytes for every caller and every call. A
+  // server that checks no tokens leaves it empty.
+  map<string, string> tokens = 3;
 }

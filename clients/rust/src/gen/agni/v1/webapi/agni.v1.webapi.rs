@@ -2468,7 +2468,7 @@ pub struct LayerLength {
     #[prost(double, tag="2")]
     pub length_mm: f64,
 }
-// A board read as parts (agni issue 2196). A viewer asks GetBoardParts for a small
+// A board read as parts (agni issue 2196). A viewer asks GetParts for a small
 // catalog, then fetches the parts it shows, one at a time, by key. A part is one message's bytes,
 // stored by their SHA-256 and never changed. docsite/content/architecture/board-parts.md has the
 // contract, the fetch at /parts/{hash} included.
@@ -2611,42 +2611,61 @@ pub struct SheetPart {
     pub stats: ::core::option::Option<super::geom::PayloadStats>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct GetSheetPartsRequest {
-    /// snapshot names the design whose sheets to list, "snapshots/{snapshot}".
+pub struct GetPartsRequest {
+    /// snapshot names the design whose parts to list, "snapshots/{snapshot}".
     #[prost(string, tag="1")]
     pub snapshot: ::prost::alloc::string::String,
-    /// layout and symbols pick the drawing, as on GetSheet. Empty layout is the file's own.
-    #[prost(string, tag="2")]
+    /// kind names the producer whose catalog to answer.
+    #[prost(oneof="get_parts_request::Kind", tags="2, 3")]
+    pub kind: ::core::option::Option<get_parts_request::Kind>,
+}
+/// Nested message and enum types in `GetPartsRequest`.
+pub mod get_parts_request {
+    /// kind names the producer whose catalog to answer.
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Kind {
+        #[prost(message, tag="2")]
+        Board(super::BoardPartsKind),
+        #[prost(message, tag="3")]
+        Sheets(super::SheetPartsKind),
+    }
+}
+/// BoardPartsKind asks for the board's catalog.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BoardPartsKind {
+}
+/// SheetPartsKind asks for the schematic's catalog of sheets under one layout and symbol source, as
+/// GetSheet draws them. Empty layout is the file's own.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SheetPartsKind {
+    #[prost(string, tag="1")]
     pub layout: ::prost::alloc::string::String,
-    #[prost(enumeration="SymbolSource", tag="3")]
+    #[prost(enumeration="SymbolSource", tag="2")]
     pub symbols: i32,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GetSheetPartsResponse {
-    #[prost(message, optional, tag="1")]
-    pub catalog: ::core::option::Option<SheetPartCatalog>,
-    /// tokens holds a token for each part the catalog names, by the part's hash, as
-    /// GetBoardPartsResponse's do.
-    #[prost(map="string, string", tag="2")]
-    pub tokens: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
-}
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct GetBoardPartsRequest {
-    /// snapshot names the design whose board to list, "snapshots/{snapshot}".
-    #[prost(string, tag="1")]
-    pub snapshot: ::prost::alloc::string::String,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct GetBoardPartsResponse {
-    #[prost(message, optional, tag="1")]
-    pub catalog: ::core::option::Option<BoardPartCatalog>,
+pub struct GetPartsResponse {
     /// tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
     /// the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
-    /// client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
-    /// the catalog rather than in it, so a catalog stays the same bytes for every caller and every
-    /// call. A server that checks no tokens leaves it empty.
-    #[prost(map="string, string", tag="2")]
+    /// client asks GetParts again for fresh ones when a fetch answers 403. The tokens sit beside the
+    /// catalog rather than in it, so a catalog stays the same bytes for every caller and every call. A
+    /// server that checks no tokens leaves it empty.
+    #[prost(map="string, string", tag="3")]
     pub tokens: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// catalog is the kind of catalog the request named.
+    #[prost(oneof="get_parts_response::Catalog", tags="1, 2")]
+    pub catalog: ::core::option::Option<get_parts_response::Catalog>,
+}
+/// Nested message and enum types in `GetPartsResponse`.
+pub mod get_parts_response {
+    /// catalog is the kind of catalog the request named.
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
+    pub enum Catalog {
+        #[prost(message, tag="1")]
+        Board(super::BoardPartCatalog),
+        #[prost(message, tag="2")]
+        Sheets(super::SheetPartCatalog),
+    }
 }
 /// SheetFormat selects which renderer draws a sheet. It is a separate axis from
 /// GetSheetRequest.layout, which picks faithful or auto-layout geometry. layout chooses the

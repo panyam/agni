@@ -43,10 +43,10 @@ func (s *DesignViewService) Parts() PartStore {
 	return s.parts
 }
 
-// WithPartTokens makes GetBoardParts and GetSheetParts hand out a token for each part, signed with
+// WithPartTokens makes GetParts hand out a token for each part, signed with
 // key and good for between half of ttl and all of it, as blobs.MintToken mints them. The host serves
-// /parts/{hash} with blobs.AllowToken(key), so only a caller one of them answered can fetch a part.
-// key needs at least 16 bytes. With no key, they hand out none.
+// /parts/{hash} with blobs.AllowToken(key), so only a caller GetParts answered can fetch a part.
+// key needs at least 16 bytes. With no key, it hands out none.
 func (s *DesignViewService) WithPartTokens(key []byte, ttl time.Duration) *DesignViewService {
 	s.partTokenKey, s.partTokenTTL = key, ttl
 	return s
@@ -309,6 +309,24 @@ func (s *DesignViewService) readPart(ctx context.Context, snap Snap, p partProdu
 		return err
 	}
 	return proto.Unmarshal(b, m)
+}
+
+// GetParts answers the catalog of parts the request's kind names, with every part in the store and,
+// under WithPartTokens, a token to fetch each (agni issues 2196 and 2240). A request that names no
+// kind is INVALID_ARGUMENT.
+func (s *DesignViewService) GetParts(ctx context.Context, req *webapi.GetPartsRequest) (*webapi.GetPartsResponse, error) {
+	ctx, snap, err := s.projects.Snapshot(ctx, req.GetSnapshot())
+	if err != nil {
+		return nil, err
+	}
+	switch k := req.GetKind().(type) {
+	case *webapi.GetPartsRequest_Board:
+		return s.boardPartsAnswer(ctx, snap, req.GetSnapshot())
+	case *webapi.GetPartsRequest_Sheets:
+		return s.sheetPartsAnswer(ctx, snap, k.Sheets)
+	default:
+		return nil, fmt.Errorf("%w: GetParts names no kind of parts", ErrInvalidArgument)
+	}
 }
 
 // partTokens mints a token for each of refs, or none under no WithPartTokens. The expiry is rounded

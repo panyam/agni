@@ -1,4 +1,4 @@
-// Reads a board from its parts (agni issues 2196 and 2237). GetBoardParts answers a catalog that names
+// Reads a board from its parts (agni issues 2196 and 2237). GetParts answers the board's catalog, which names
 // each layer's geometry, keys and features, the stack and its keys, the outline and the footprints,
 // each by the hash of its bytes. The page fetches a part from /parts/{hash} with the token the catalog
 // came with, through tsappkit's fetchBlob, and decodes it as the message its ref names. The parts hold

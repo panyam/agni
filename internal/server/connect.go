@@ -290,20 +290,10 @@ func (a *DesignView) GetBoardFeatures(ctx context.Context, req *connect.Request[
 	return out, nil
 }
 
-// GetBoardParts answers a board's catalog of parts (agni issue 2196). The catalog names a snapshot's
-// read, so it is not marked immutable. Its parts are, at /parts/{key}.
-func (a *DesignView) GetBoardParts(ctx context.Context, req *connect.Request[webapi.GetBoardPartsRequest]) (*connect.Response[webapi.GetBoardPartsResponse], error) {
-	resp, err := a.svc.GetBoardParts(ctx, req.Msg)
-	if err != nil {
-		return nil, toConnectErr(err)
-	}
-	return connect.NewResponse(resp), nil
-}
-
-// GetSheetParts answers a schematic's catalog of sheet parts (agni issue 2240), not immutable for
-// the same reason as GetBoardParts.
-func (a *DesignView) GetSheetParts(ctx context.Context, req *connect.Request[webapi.GetSheetPartsRequest]) (*connect.Response[webapi.GetSheetPartsResponse], error) {
-	resp, err := a.svc.GetSheetParts(ctx, req.Msg)
+// GetParts answers a design's catalog of parts of one kind (agni issues 2196 and 2240). The catalog
+// names a snapshot's read, so it is not marked immutable. Its parts are, at /parts/{key}.
+func (a *DesignView) GetParts(ctx context.Context, req *connect.Request[webapi.GetPartsRequest]) (*connect.Response[webapi.GetPartsResponse], error) {
+	resp, err := a.svc.GetParts(ctx, req.Msg)
 	if err != nil {
 		return nil, toConnectErr(err)
 	}

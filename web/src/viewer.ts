@@ -1063,13 +1063,14 @@ export class ViewerPresenter {
   }
 
   // boardCatalog asks for a board's rows and the keys of its two halves, and starts its chunks. A page
-  // with ?parts=1 asks GetBoardParts instead, and reads the chunks from the parts it lists, when its
+  // with ?parts=1 asks GetParts for the board instead, and reads the chunks from the parts it lists, when its
   // engine reaches /parts/ (agni issue 2237).
   private async boardCatalog(snapshot: string): Promise<BoardChunks> {
     const fetch = pageReadsParts(globalThis.location?.search ?? "") ? partsFetch() : null;
     if (fetch) {
-      const resp = await this.client.getBoardParts({ snapshot });
-      const cat = resp.catalog!;
+      const resp = await this.client.getParts({ snapshot, kind: { case: "board", value: {} } });
+      if (resp.catalog.case !== "board") throw new Error("GetParts answered no board catalog");
+      const cat = resp.catalog.value;
       const stats: Record<string, PayloadStats> = {};
       for (const lp of cat.layers) if (lp.stats) stats[lp.layer] = lp.stats;
       const parts = { cat, tokens: resp.tokens, fetch, base: "/parts" };

@@ -109,15 +109,10 @@ func (s *DesignViewService) sheetPartCatalog(ctx context.Context, snap Snap, var
 	return cat.(*webapi.SheetPartCatalog), nil
 }
 
-// GetSheetParts answers the schematic's catalog of sheet parts under the request's layout and
-// symbols, with every part in the store and, under WithPartTokens, a token to fetch each (agni issue
-// 2240).
-func (s *DesignViewService) GetSheetParts(ctx context.Context, req *webapi.GetSheetPartsRequest) (*webapi.GetSheetPartsResponse, error) {
-	ctx, snap, err := s.projects.Snapshot(ctx, req.GetSnapshot())
-	if err != nil {
-		return nil, err
-	}
-	variant := sheetVariant(layoutForFile(snap.Geometry.Path, req.GetLayout()), req.GetSymbols() == webapi.SymbolSource_SYMBOL_SOURCE_FAITHFUL)
+// sheetPartsAnswer is GetParts for the schematic's sheets under kind's layout and symbols, with
+// every part in the store.
+func (s *DesignViewService) sheetPartsAnswer(ctx context.Context, snap Snap, kind *webapi.SheetPartsKind) (*webapi.GetPartsResponse, error) {
+	variant := sheetVariant(layoutForFile(snap.Geometry.Path, kind.GetLayout()), kind.GetSymbols() == webapi.SymbolSource_SYMBOL_SOURCE_FAITHFUL)
 	cat, err := s.sheetPartCatalog(ctx, snap, variant)
 	if err != nil {
 		return nil, err
@@ -129,7 +124,7 @@ func (s *DesignViewService) GetSheetParts(ctx context.Context, req *webapi.GetSh
 	if err != nil {
 		return nil, err
 	}
-	return &webapi.GetSheetPartsResponse{Catalog: cat, Tokens: tokens}, nil
+	return &webapi.GetPartsResponse{Catalog: &webapi.GetPartsResponse_Sheets{Sheets: cat}, Tokens: tokens}, nil
 }
 
 // pickSheetPart finds sel in cat as render.PickSheet finds it in a drawing: by id or name, then by

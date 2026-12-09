@@ -61,11 +61,11 @@ func TestSheetPartsHoldWhatGetSheetAnswers(t *testing.T) {
 			rv := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, plain.url)
 			psnap, rsnap := snapOf(parts.url), snapOf(plain.url)
 
-			resp, err := pv.GetSheetParts(ctx, connect.NewRequest(&webapi.GetSheetPartsRequest{Snapshot: psnap}))
+			resp, err := pv.GetParts(ctx, connect.NewRequest(&webapi.GetPartsRequest{Snapshot: psnap, Kind: &webapi.GetPartsRequest_Sheets{Sheets: &webapi.SheetPartsKind{}}}))
 			if err != nil {
 				t.Fatal(err)
 			}
-			cat := resp.Msg.GetCatalog()
+			cat := resp.Msg.GetSheets()
 			sum, err := rv.GetSummary(ctx, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: rsnap}))
 			if err != nil {
 				t.Fatal(err)

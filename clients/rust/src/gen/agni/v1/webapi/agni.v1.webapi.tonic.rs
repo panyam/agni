@@ -1012,11 +1012,11 @@ pub mod design_view_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
-        pub async fn get_board_parts(
+        pub async fn get_parts(
             &mut self,
-            request: impl tonic::IntoRequest<super::GetBoardPartsRequest>,
+            request: impl tonic::IntoRequest<super::GetPartsRequest>,
         ) -> std::result::Result<
-            tonic::Response<super::GetBoardPartsResponse>,
+            tonic::Response<super::GetPartsResponse>,
             tonic::Status,
         > {
             self.inner
@@ -1029,39 +1029,11 @@ pub mod design_view_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.DesignViewService/GetBoardParts",
+                "/agni.v1.webapi.DesignViewService/GetParts",
             );
             let mut req = request.into_request();
             req.extensions_mut()
-                .insert(
-                    GrpcMethod::new("agni.v1.webapi.DesignViewService", "GetBoardParts"),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn get_sheet_parts(
-            &mut self,
-            request: impl tonic::IntoRequest<super::GetSheetPartsRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::GetSheetPartsResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.DesignViewService/GetSheetParts",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new("agni.v1.webapi.DesignViewService", "GetSheetParts"),
-                );
+                .insert(GrpcMethod::new("agni.v1.webapi.DesignViewService", "GetParts"));
             self.inner.unary(req, path, codec).await
         }
         pub async fn get_layout_report(

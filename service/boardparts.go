@@ -146,14 +146,10 @@ func (s *DesignViewService) boardPartCatalog(ctx context.Context, snap Snap) (*w
 	return cat.(*webapi.BoardPartCatalog), nil
 }
 
-// GetBoardParts answers the board's catalog of parts (agni issue 2196), with every part in the store
-// and, under WithPartTokens, a token to fetch each. It also hands out GetBoardCatalog's keys, so they
-// open GetBoardLayers, GetBoardKeys and GetBoardFeatures as GetBoardCatalog's would.
-func (s *DesignViewService) GetBoardParts(ctx context.Context, req *webapi.GetBoardPartsRequest) (*webapi.GetBoardPartsResponse, error) {
-	ctx, snap, err := s.projects.Snapshot(ctx, req.GetSnapshot())
-	if err != nil {
-		return nil, err
-	}
+// boardPartsAnswer is GetParts for the board, with every part in the store. It also hands out
+// GetBoardCatalog's keys, so they open GetBoardLayers, GetBoardKeys and GetBoardFeatures as
+// GetBoardCatalog's would.
+func (s *DesignViewService) boardPartsAnswer(ctx context.Context, snap Snap, name string) (*webapi.GetPartsResponse, error) {
 	cat, err := s.boardPartCatalog(ctx, snap)
 	if err != nil {
 		return nil, err
@@ -161,13 +157,13 @@ func (s *DesignViewService) GetBoardParts(ctx context.Context, req *webapi.GetBo
 	if err := s.ensureParts(ctx, snap, boardParts{}, "", cat); err != nil {
 		return nil, err
 	}
-	s.layerKeys.put("geometry:"+cat.GetGeometryKey(), req.GetSnapshot())
-	s.layerKeys.put("keys:"+cat.GetKeysKey(), req.GetSnapshot())
+	s.layerKeys.put("geometry:"+cat.GetGeometryKey(), name)
+	s.layerKeys.put("keys:"+cat.GetKeysKey(), name)
 	tokens, err := s.partTokens(catalogRefs(cat))
 	if err != nil {
 		return nil, err
 	}
-	return &webapi.GetBoardPartsResponse{Catalog: cat, Tokens: tokens}, nil
+	return &webapi.GetPartsResponse{Catalog: &webapi.GetPartsResponse_Board{Board: cat}, Tokens: tokens}, nil
 }
 
 // boardCatalogFromParts is GetBoardCatalog's answer read from the parts catalog, which holds the same
