@@ -551,6 +551,33 @@ func (c *DesignCache) Drop(uris map[string]bool, since uint64) int {
 	return len(drop)
 }
 
+// dropLayers removes the finished entries of the named layers read for uri, and returns how many it
+// removed. A read still running stays, since its waiters hold it. The persistent tier keeps what it
+// holds, so a later read restores the entry rather than building it.
+func (c *DesignCache) dropLayers(uri string, layers ...string) int {
+	if c == nil {
+		return 0
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	var drop []string
+	for key, e := range c.entries {
+		layer, u := keyParts(key)
+		if u != uri || !slices.Contains(layers, layer) {
+			continue
+		}
+		select {
+		case <-e.ready:
+			drop = append(drop, key)
+		default:
+		}
+	}
+	for _, key := range drop {
+		c.removeLocked(key, c.entries[key])
+	}
+	return len(drop)
+}
+
 // mb is n bytes in whole megabytes, rounded up.
 func mb(n int64) int64 { return (n + 1<<20 - 1) >> 20 }
 

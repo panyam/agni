@@ -47,6 +47,9 @@ type API struct {
 	// AnswerCache keeps DesignViewService's immutable answers and their brotli copies. Nil makes one
 	// with NewAnswerCache. A host that reports what it holds passes its own (agni issue 2207).
 	AnswerCache *immutable.Cache
+	// PartTokenKey checks the tokens a fetch of /parts/{hash} carries. It is the key DesignView's
+	// WithPartTokens signs them with. Nil refuses every fetch of a part.
+	PartTokenKey []byte
 	// Hooks run inside Timing around every service's requests, so a host can act on what a request
 	// names. `agni serve` warms a design's browser-engine seed this way (agni issue 1572).
 	Hooks []connect.Interceptor
@@ -97,7 +100,7 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 	// A board's parts are fetched by key over plain HTTP, outside Connect, so a part streams from its
 	// store rather than being marshalled into an answer (agni issue 2196).
 	if a.DesignView != nil {
-		mux.Handle(PartsPath, partsHandler(a.DesignView))
+		mux.Handle(PartsPath, partsHandler(a.DesignView, a.PartTokenKey))
 	}
 	design := a.Design
 	if design == nil {

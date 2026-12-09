@@ -10,6 +10,7 @@ import (
 	"path"
 	"strings"
 	"sync"
+	"time"
 
 	"google.golang.org/protobuf/proto"
 
@@ -205,6 +206,10 @@ type DesignViewService struct {
 	// MemoryPartStore, made on first use.
 	parts     PartStore
 	partsOnce sync.Once
+	// partTokenKey signs the tokens GetBoardParts hands out, good for partTokenTTL (see
+	// WithPartTokens). Empty hands out none.
+	partTokenKey []byte
+	partTokenTTL time.Duration
 	// fromParts answers the board rpcs from parts (see ServeFromParts).
 	fromParts bool
 }

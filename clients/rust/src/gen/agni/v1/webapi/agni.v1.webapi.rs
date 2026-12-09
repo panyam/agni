@@ -2584,6 +2584,13 @@ pub struct GetBoardPartsRequest {
 pub struct GetBoardPartsResponse {
     #[prost(message, optional, tag="1")]
     pub catalog: ::core::option::Option<BoardPartCatalog>,
+    /// tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+    /// the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+    /// client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+    /// the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+    /// call. A server that checks no tokens leaves it empty.
+    #[prost(map="string, string", tag="2")]
+    pub tokens: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
 }
 /// SheetFormat selects which renderer draws a sheet. It is a separate axis from
 /// GetSheetRequest.layout, which picks faithful or auto-layout geometry. layout chooses the

@@ -427,47 +427,63 @@ func (s *Store) UploadBlobs(ctx context.Context) (blobs.Linker, error) {
 	if err != nil {
 		return nil, fmt.Errorf("--uploads: %w", err)
 	}
-	var remote blobs.Store
-	switch scheme, _, _ := strings.Cut(s.UploadsRemote, "://"); scheme {
-	case "":
+	if s.UploadsRemote == "" {
 		return local, nil
+	}
+	remote, err := remoteBlobs(ctx, "--uploads", s.UploadsRemote, s.opts)
+	if err != nil {
+		return nil, err
+	}
+	return blobs.NewCached(remote, local), nil
+}
+
+// remoteBlobs opens the blob store in a bucket, s3://, gs:// or azblob://<account>/<container>, and
+// a prefix, signed in as the server: the AWS default chain, Application Default Credentials for
+// Cloud Storage, or AZURE_STORAGE_KEY or a workload identity for Azure. flag names the flag the URL
+// came from, for its errors.
+func remoteBlobs(ctx context.Context, flag, url string, o options) (blobs.Store, error) {
+	var remote blobs.Store
+	var err error
+	switch scheme, _, _ := strings.Cut(url, "://"); scheme {
 	case "s3":
-		var o []s3blobs.Option
-		if s.opts.s3Endpoint != "" {
-			o = append(o, s3blobs.WithS3Options(s3drv.WithEndpoint(s.opts.s3Endpoint)))
+		var so []s3blobs.Option
+		if o.s3Endpoint != "" {
+			so = append(so, s3blobs.WithS3Options(s3drv.WithEndpoint(o.s3Endpoint)))
 		}
-		remote, err = s3blobs.New(ctx, s.UploadsRemote, mounts.AWSCredentials{DefaultChain: true}, o...)
+		remote, err = s3blobs.New(ctx, url, mounts.AWSCredentials{DefaultChain: true}, so...)
 	case "gs":
-		var o []gcsblobs.Option
-		if s.opts.gcsEndpoint != "" {
-			o = append(o, gcsblobs.WithGCSOptions(gcsdrv.WithEndpoint(s.opts.gcsEndpoint)))
+		var gopts []gcsblobs.Option
+		if o.gcsEndpoint != "" {
+			gopts = append(gopts, gcsblobs.WithGCSOptions(gcsdrv.WithEndpoint(o.gcsEndpoint)))
 		}
-		// Application Default Credentials sign the requests, with write access, since uploads put
-		// files. A fake at --gcs-endpoint, as a test runs, takes no token.
+		// Application Default Credentials sign the requests, with write access, since the server
+		// puts files. A fake at --gcs-endpoint, as a test runs, takes no token.
 		var creds mounts.Credentials
 		if ts, tsErr := google.DefaultTokenSource(ctx, gcsReadWrite); tsErr == nil {
 			creds = mounts.Bearer(ts)
-		} else if s.opts.gcsEndpoint == "" {
-			return nil, fmt.Errorf("--uploads %q: no Application Default Credentials: %w", s.UploadsRemote, tsErr)
+		} else if o.gcsEndpoint == "" {
+			return nil, fmt.Errorf("%s %q: no Application Default Credentials: %w", flag, url, tsErr)
 		}
-		remote, err = gcsblobs.New(ctx, s.UploadsRemote, creds, o...)
+		remote, err = gcsblobs.New(ctx, url, creds, gopts...)
 	case "azblob":
-		var o []azblobblobs.Option
-		if s.opts.azblobEndpoint != "" {
-			o = append(o, azblobblobs.WithAzBlobOptions(azdrv.WithEndpoint(s.opts.azblobEndpoint)))
+		var aopts []azblobblobs.Option
+		if o.azblobEndpoint != "" {
+			aopts = append(aopts, azblobblobs.WithAzBlobOptions(azdrv.WithEndpoint(o.azblobEndpoint)))
 		}
-		// The server signs as itself, with write access, since uploads put files: AZURE_STORAGE_KEY
-		// for Azurite, else a workload or managed identity (agni issue 1910).
-		account, _, _ := strings.Cut(strings.TrimPrefix(s.UploadsRemote, "azblob://"), "/")
+		// The server signs as itself, with write access: AZURE_STORAGE_KEY for Azurite, else a
+		// workload or managed identity (agni issue 1910).
+		account, _, _ := strings.Cut(strings.TrimPrefix(url, "azblob://"), "/")
 		var creds mounts.Credentials
 		if creds, err = azdrv.DefaultCredentials(account); err == nil {
-			remote, err = azblobblobs.New(ctx, s.UploadsRemote, creds, o...)
+			remote, err = azblobblobs.New(ctx, url, creds, aopts...)
 		}
+	default:
+		return nil, fmt.Errorf("%s %q: not a bucket URL", flag, url)
 	}
 	if err != nil {
-		return nil, fmt.Errorf("--uploads %q: %w", s.UploadsRemote, err)
+		return nil, fmt.Errorf("%s %q: %w", flag, url, err)
 	}
-	return blobs.NewCached(remote, local), nil
+	return remote, nil
 }
 
 // gcsReadWrite is the OAuth scope a gs:// --uploads signs with, since it writes objects.

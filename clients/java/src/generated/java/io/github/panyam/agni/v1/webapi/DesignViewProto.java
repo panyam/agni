@@ -361,6 +361,11 @@ public final class DesignViewProto extends com.google.protobuf.GeneratedFile {
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_webapi_GetBoardPartsResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_GetBoardPartsResponse_TokensEntry_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_GetBoardPartsResponse_TokensEntry_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -651,64 +656,68 @@ public final class DesignViewProto extends com.google.protobuf.GeneratedFile {
       "i.v1.geom.PolylineR\005paths\"I\n\017BoardFootpr" +
       "ints\0226\n\005parts\030\001 \003(\0132 .agni.v1.webapi.Boa" +
       "rdFeaturePartR\005parts\"2\n\024GetBoardPartsReq" +
-      "uest\022\032\n\010snapshot\030\001 \001(\tR\010snapshot\"S\n\025GetB" +
-      "oardPartsResponse\022:\n\007catalog\030\001 \001(\0132 .agn" +
-      "i.v1.webapi.BoardPartCatalogR\007catalog*s\n" +
-      "\013SheetFormat\022\034\n\030SHEET_FORMAT_UNSPECIFIED" +
-      "\020\000\022\027\n\023SHEET_FORMAT_PACKED\020\001\022\024\n\020SHEET_FOR" +
-      "MAT_SVG\020\002\022\027\n\023SHEET_FORMAT_NATIVE\020\003*b\n\014Sy" +
-      "mbolSource\022\035\n\031SYMBOL_SOURCE_UNSPECIFIED\020" +
-      "\000\022\027\n\023SYMBOL_SOURCE_GLYPH\020\001\022\032\n\026SYMBOL_SOU" +
-      "RCE_FAITHFUL\020\002*\201\001\n\014TraceOutcome\022\035\n\031TRACE" +
-      "_OUTCOME_UNSPECIFIED\020\000\022\030\n\024TRACE_OUTCOME_" +
-      "ROUTED\020\001\022\032\n\026TRACE_OUTCOME_NO_ROUTE\020\002\022\034\n\030" +
-      "TRACE_OUTCOME_UNRESOLVED\020\0032\354\014\n\021DesignVie" +
-      "wService\022S\n\nGetSummary\022!.agni.v1.webapi." +
-      "GetSummaryRequest\032\".agni.v1.webapi.GetSu" +
-      "mmaryResponse\022M\n\010GetSheet\022\037.agni.v1.weba" +
-      "pi.GetSheetRequest\032 .agni.v1.webapi.GetS" +
-      "heetResponse\022_\n\016HighlightSheet\022%.agni.v1" +
-      ".webapi.HighlightSheetRequest\032&.agni.v1." +
-      "webapi.HighlightSheetResponse\022b\n\017GetBoar" +
-      "dCatalog\022&.agni.v1.webapi.GetBoardCatalo" +
-      "gRequest\032\'.agni.v1.webapi.GetBoardCatalo" +
-      "gResponse\022d\n\016GetBoardLayers\022%.agni.v1.we" +
-      "bapi.GetBoardLayersRequest\032&.agni.v1.web" +
-      "api.GetBoardLayersResponse\"\003\220\002\001\022^\n\014GetBo" +
-      "ardKeys\022#.agni.v1.webapi.GetBoardKeysReq" +
-      "uest\032$.agni.v1.webapi.GetBoardKeysRespon" +
-      "se\"\003\220\002\001\022j\n\020GetBoardFeatures\022\'.agni.v1.we" +
-      "bapi.GetBoardFeaturesRequest\032(.agni.v1.w" +
-      "ebapi.GetBoardFeaturesResponse\"\003\220\002\001\022\\\n\rG" +
-      "etBoardParts\022$.agni.v1.webapi.GetBoardPa" +
-      "rtsRequest\032%.agni.v1.webapi.GetBoardPart" +
-      "sResponse\022b\n\017GetLayoutReport\022&.agni.v1.w" +
-      "ebapi.GetLayoutReportRequest\032\'.agni.v1.w" +
-      "ebapi.GetLayoutReportResponse\022e\n\020GetBoar" +
-      "dGeometry\022\'.agni.v1.webapi.GetBoardGeome" +
-      "tryRequest\032(.agni.v1.webapi.GetBoardGeom" +
-      "etryResponse\022_\n\016GetBoardMeshes\022%.agni.v1" +
-      ".webapi.GetBoardMeshesRequest\032&.agni.v1." +
-      "webapi.GetBoardMeshesResponse\022_\n\016LocateS" +
-      "ubjects\022%.agni.v1.webapi.LocateSubjectsR" +
-      "equest\032&.agni.v1.webapi.LocateSubjectsRe" +
-      "sponse\022V\n\013TraceDesign\022\".agni.v1.webapi.T" +
-      "raceDesignRequest\032#.agni.v1.webapi.Trace" +
-      "DesignResponse\022\\\n\rReachablePins\022$.agni.v" +
-      "1.webapi.ReachablePinsRequest\032%.agni.v1." +
-      "webapi.ReachablePinsResponse\022S\n\nWalkDesi" +
-      "gn\022!.agni.v1.webapi.WalkDesignRequest\032\"." +
-      "agni.v1.webapi.WalkDesignResponse\022\\\n\rLis" +
-      "tWalkKinds\022$.agni.v1.webapi.ListWalkKind" +
-      "sRequest\032%.agni.v1.webapi.ListWalkKindsR" +
-      "esponse\022h\n\021MeasureNetLengths\022(.agni.v1.w" +
-      "ebapi.MeasureNetLengthsRequest\032).agni.v1" +
-      ".webapi.MeasureNetLengthsResponseB\272\001\n\037io" +
-      ".github.panyam.agni.v1.webapiB\017DesignVie" +
-      "wProtoP\001Z,github.com/panyam/agni/gen/go/" +
-      "agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016" +
-      "Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMetad" +
-      "ata\352\002\020Agni::V1::Webapib\006proto3"
+      "uest\022\032\n\010snapshot\030\001 \001(\tR\010snapshot\"\331\001\n\025Get" +
+      "BoardPartsResponse\022:\n\007catalog\030\001 \001(\0132 .ag" +
+      "ni.v1.webapi.BoardPartCatalogR\007catalog\022I" +
+      "\n\006tokens\030\002 \003(\01321.agni.v1.webapi.GetBoard" +
+      "PartsResponse.TokensEntryR\006tokens\0329\n\013Tok" +
+      "ensEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(" +
+      "\tR\005value:\0028\001*s\n\013SheetFormat\022\034\n\030SHEET_FOR" +
+      "MAT_UNSPECIFIED\020\000\022\027\n\023SHEET_FORMAT_PACKED" +
+      "\020\001\022\024\n\020SHEET_FORMAT_SVG\020\002\022\027\n\023SHEET_FORMAT" +
+      "_NATIVE\020\003*b\n\014SymbolSource\022\035\n\031SYMBOL_SOUR" +
+      "CE_UNSPECIFIED\020\000\022\027\n\023SYMBOL_SOURCE_GLYPH\020" +
+      "\001\022\032\n\026SYMBOL_SOURCE_FAITHFUL\020\002*\201\001\n\014TraceO" +
+      "utcome\022\035\n\031TRACE_OUTCOME_UNSPECIFIED\020\000\022\030\n" +
+      "\024TRACE_OUTCOME_ROUTED\020\001\022\032\n\026TRACE_OUTCOME" +
+      "_NO_ROUTE\020\002\022\034\n\030TRACE_OUTCOME_UNRESOLVED\020" +
+      "\0032\354\014\n\021DesignViewService\022S\n\nGetSummary\022!." +
+      "agni.v1.webapi.GetSummaryRequest\032\".agni." +
+      "v1.webapi.GetSummaryResponse\022M\n\010GetSheet" +
+      "\022\037.agni.v1.webapi.GetSheetRequest\032 .agni" +
+      ".v1.webapi.GetSheetResponse\022_\n\016Highlight" +
+      "Sheet\022%.agni.v1.webapi.HighlightSheetReq" +
+      "uest\032&.agni.v1.webapi.HighlightSheetResp" +
+      "onse\022b\n\017GetBoardCatalog\022&.agni.v1.webapi" +
+      ".GetBoardCatalogRequest\032\'.agni.v1.webapi" +
+      ".GetBoardCatalogResponse\022d\n\016GetBoardLaye" +
+      "rs\022%.agni.v1.webapi.GetBoardLayersReques" +
+      "t\032&.agni.v1.webapi.GetBoardLayersRespons" +
+      "e\"\003\220\002\001\022^\n\014GetBoardKeys\022#.agni.v1.webapi." +
+      "GetBoardKeysRequest\032$.agni.v1.webapi.Get" +
+      "BoardKeysResponse\"\003\220\002\001\022j\n\020GetBoardFeatur" +
+      "es\022\'.agni.v1.webapi.GetBoardFeaturesRequ" +
+      "est\032(.agni.v1.webapi.GetBoardFeaturesRes" +
+      "ponse\"\003\220\002\001\022\\\n\rGetBoardParts\022$.agni.v1.we" +
+      "bapi.GetBoardPartsRequest\032%.agni.v1.weba" +
+      "pi.GetBoardPartsResponse\022b\n\017GetLayoutRep" +
+      "ort\022&.agni.v1.webapi.GetLayoutReportRequ" +
+      "est\032\'.agni.v1.webapi.GetLayoutReportResp" +
+      "onse\022e\n\020GetBoardGeometry\022\'.agni.v1.webap" +
+      "i.GetBoardGeometryRequest\032(.agni.v1.weba" +
+      "pi.GetBoardGeometryResponse\022_\n\016GetBoardM" +
+      "eshes\022%.agni.v1.webapi.GetBoardMeshesReq" +
+      "uest\032&.agni.v1.webapi.GetBoardMeshesResp" +
+      "onse\022_\n\016LocateSubjects\022%.agni.v1.webapi." +
+      "LocateSubjectsRequest\032&.agni.v1.webapi.L" +
+      "ocateSubjectsResponse\022V\n\013TraceDesign\022\".a" +
+      "gni.v1.webapi.TraceDesignRequest\032#.agni." +
+      "v1.webapi.TraceDesignResponse\022\\\n\rReachab" +
+      "lePins\022$.agni.v1.webapi.ReachablePinsReq" +
+      "uest\032%.agni.v1.webapi.ReachablePinsRespo" +
+      "nse\022S\n\nWalkDesign\022!.agni.v1.webapi.WalkD" +
+      "esignRequest\032\".agni.v1.webapi.WalkDesign" +
+      "Response\022\\\n\rListWalkKinds\022$.agni.v1.weba" +
+      "pi.ListWalkKindsRequest\032%.agni.v1.webapi" +
+      ".ListWalkKindsResponse\022h\n\021MeasureNetLeng" +
+      "ths\022(.agni.v1.webapi.MeasureNetLengthsRe" +
+      "quest\032).agni.v1.webapi.MeasureNetLengths" +
+      "ResponseB\272\001\n\037io.github.panyam.agni.v1.we" +
+      "bapiB\017DesignViewProtoP\001Z,github.com/pany" +
+      "am/agni/gen/go/agni/v1/webapi\242\002\003AVW\252\002\016Ag" +
+      "ni.V1.Webapi\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\" +
+      "Webapi\\GPBMetadata\352\002\020Agni::V1::Webapib\006p" +
+      "roto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -1121,7 +1130,13 @@ public final class DesignViewProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_GetBoardPartsResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_GetBoardPartsResponse_descriptor,
-        new java.lang.String[] { "Catalog", });
+        new java.lang.String[] { "Catalog", "Tokens", });
+    internal_static_agni_v1_webapi_GetBoardPartsResponse_TokensEntry_descriptor =
+      internal_static_agni_v1_webapi_GetBoardPartsResponse_descriptor.getNestedType(0);
+    internal_static_agni_v1_webapi_GetBoardPartsResponse_TokensEntry_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_GetBoardPartsResponse_TokensEntry_descriptor,
+        new java.lang.String[] { "Key", "Value", });
     descriptor.resolveAllFeaturesImmutable();
     io.github.panyam.agni.v1.checks.ChecksProto.getDescriptor();
     io.github.panyam.agni.v1.geom.GeomProto.getDescriptor();

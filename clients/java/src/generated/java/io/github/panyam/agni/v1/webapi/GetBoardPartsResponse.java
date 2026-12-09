@@ -40,6 +40,18 @@ private static final long serialVersionUID = 0L;
     return io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_GetBoardPartsResponse_descriptor;
   }
 
+  @SuppressWarnings({"rawtypes"})
+  @java.lang.Override
+  protected com.google.protobuf.MapFieldReflectionAccessor internalGetMapFieldReflection(
+      int number) {
+    switch (number) {
+      case 2:
+        return internalGetTokens();
+      default:
+        throw new RuntimeException(
+            "Invalid map field number: " + number);
+    }
+  }
   @java.lang.Override
   protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internalGetFieldAccessorTable() {
@@ -75,6 +87,117 @@ private static final long serialVersionUID = 0L;
     return catalog_ == null ? io.github.panyam.agni.v1.webapi.BoardPartCatalog.getDefaultInstance() : catalog_;
   }
 
+  public static final int TOKENS_FIELD_NUMBER = 2;
+  private static final class TokensDefaultEntryHolder {
+    static final com.google.protobuf.MapEntry<
+        java.lang.String, java.lang.String> defaultEntry =
+            com.google.protobuf.MapEntry
+            .<java.lang.String, java.lang.String>newDefaultInstance(
+                io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_GetBoardPartsResponse_TokensEntry_descriptor, 
+                com.google.protobuf.WireFormat.FieldType.STRING,
+                "",
+                com.google.protobuf.WireFormat.FieldType.STRING,
+                "");
+  }
+  @SuppressWarnings("serial")
+  private com.google.protobuf.MapField<
+      java.lang.String, java.lang.String> tokens_;
+  private com.google.protobuf.MapField<java.lang.String, java.lang.String>
+  internalGetTokens() {
+    if (tokens_ == null) {
+      return com.google.protobuf.MapField.emptyMapField(
+          TokensDefaultEntryHolder.defaultEntry);
+    }
+    return tokens_;
+  }
+  public int getTokensCount() {
+    return internalGetTokens().getMap().size();
+  }
+  /**
+   * <pre>
+   * tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+   * the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+   * client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+   * the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+   * call. A server that checks no tokens leaves it empty.
+   * </pre>
+   *
+   * <code>map&lt;string, string&gt; tokens = 2 [json_name = "tokens"];</code>
+   */
+  @java.lang.Override
+  public boolean containsTokens(
+      java.lang.String key) {
+    java.util.Objects.requireNonNull(key, "map key");
+    return internalGetTokens().getMap().containsKey(key);
+  }
+  /**
+   * Use {@link #getTokensMap()} instead.
+   */
+  @java.lang.Override
+  @java.lang.Deprecated
+  public java.util.Map<java.lang.String, java.lang.String> getTokens() {
+    return getTokensMap();
+  }
+  /**
+   * <pre>
+   * tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+   * the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+   * client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+   * the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+   * call. A server that checks no tokens leaves it empty.
+   * </pre>
+   *
+   * <code>map&lt;string, string&gt; tokens = 2 [json_name = "tokens"];</code>
+   */
+  @java.lang.Override
+  public java.util.Map<java.lang.String, java.lang.String> getTokensMap() {
+    return internalGetTokens().getMap();
+  }
+  /**
+   * <pre>
+   * tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+   * the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+   * client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+   * the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+   * call. A server that checks no tokens leaves it empty.
+   * </pre>
+   *
+   * <code>map&lt;string, string&gt; tokens = 2 [json_name = "tokens"];</code>
+   */
+  @java.lang.Override
+  public /* nullable */
+java.lang.String getTokensOrDefault(
+      java.lang.String key,
+      /* nullable */
+java.lang.String defaultValue) {
+    java.util.Objects.requireNonNull(key, "map key");
+    java.util.Map<java.lang.String, java.lang.String> map =
+        internalGetTokens().getMap();
+    return map.containsKey(key) ? map.get(key) : defaultValue;
+  }
+  /**
+   * <pre>
+   * tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+   * the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+   * client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+   * the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+   * call. A server that checks no tokens leaves it empty.
+   * </pre>
+   *
+   * <code>map&lt;string, string&gt; tokens = 2 [json_name = "tokens"];</code>
+   */
+  @java.lang.Override
+  public java.lang.String getTokensOrThrow(
+      java.lang.String key) {
+    java.util.Objects.requireNonNull(key, "map key");
+    java.util.Map<java.lang.String, java.lang.String> map =
+        internalGetTokens().getMap();
+    if (!map.containsKey(key)) {
+      throw new java.lang.IllegalArgumentException();
+    }
+    return map.get(key);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -92,6 +215,12 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(1, getCatalog());
     }
+    com.google.protobuf.GeneratedMessage
+      .serializeStringMapTo(
+        output,
+        internalGetTokens(),
+        TokensDefaultEntryHolder.defaultEntry,
+        2);
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -99,6 +228,16 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(1, getCatalog());
+    }
+    for (java.util.Map.Entry<java.lang.String, java.lang.String> entry
+         : internalGetTokens().getMap().entrySet()) {
+      com.google.protobuf.MapEntry<java.lang.String, java.lang.String>
+      tokens__ = TokensDefaultEntryHolder.defaultEntry.newBuilderForType()
+          .setKey(entry.getKey())
+          .setValue(entry.getValue())
+          .buildPartial();
+      size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(2, tokens__);
     }
     return size;
   }
@@ -129,6 +268,8 @@ private static final long serialVersionUID = 0L;
       if (!getCatalog()
           .equals(other.getCatalog())) return false;
     }
+    if (!internalGetTokens().equals(
+        other.internalGetTokens())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -143,6 +284,10 @@ private static final long serialVersionUID = 0L;
     if (hasCatalog()) {
       hash = (37 * hash) + CATALOG_FIELD_NUMBER;
       hash = (53 * hash) + getCatalog().hashCode();
+    }
+    if (!internalGetTokens().getMap().isEmpty()) {
+      hash = (37 * hash) + TOKENS_FIELD_NUMBER;
+      hash = (53 * hash) + internalGetTokens().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -253,6 +398,28 @@ private static final long serialVersionUID = 0L;
       return io.github.panyam.agni.v1.webapi.DesignViewProto.internal_static_agni_v1_webapi_GetBoardPartsResponse_descriptor;
     }
 
+    @SuppressWarnings({"rawtypes"})
+    protected com.google.protobuf.MapFieldReflectionAccessor internalGetMapFieldReflection(
+        int number) {
+      switch (number) {
+        case 2:
+          return internalGetTokens();
+        default:
+          throw new RuntimeException(
+              "Invalid map field number: " + number);
+      }
+    }
+    @SuppressWarnings({"rawtypes"})
+    protected com.google.protobuf.MapFieldReflectionAccessor internalGetMutableMapFieldReflection(
+        int number) {
+      switch (number) {
+        case 2:
+          return internalGetMutableTokens();
+        default:
+          throw new RuntimeException(
+              "Invalid map field number: " + number);
+      }
+    }
     @java.lang.Override
     protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
         internalGetFieldAccessorTable() {
@@ -286,6 +453,7 @@ private static final long serialVersionUID = 0L;
         catalogBuilder_.dispose();
         catalogBuilder_ = null;
       }
+      internalGetMutableTokens().clear();
       return this;
     }
 
@@ -326,6 +494,10 @@ private static final long serialVersionUID = 0L;
             : catalogBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
+      if (((from_bitField0_ & 0x00000002) != 0)) {
+        result.tokens_ = internalGetTokens();
+        result.tokens_.makeImmutable();
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -344,6 +516,9 @@ private static final long serialVersionUID = 0L;
       if (other.hasCatalog()) {
         mergeCatalog(other.getCatalog());
       }
+      internalGetMutableTokens().mergeFrom(
+          other.internalGetTokens());
+      bitField0_ |= 0x00000002;
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -375,6 +550,15 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000001;
               break;
             } // case 10
+            case 18: {
+              com.google.protobuf.MapEntry<java.lang.String, java.lang.String>
+              tokens__ = input.readMessage(
+                  TokensDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
+              internalGetMutableTokens().getMutableMap().put(
+                  tokens__.getKey(), tokens__.getValue());
+              bitField0_ |= 0x00000002;
+              break;
+            } // case 18
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -509,6 +693,189 @@ private static final long serialVersionUID = 0L;
         catalog_ = null;
       }
       return catalogBuilder_;
+    }
+
+    private com.google.protobuf.MapField<
+        java.lang.String, java.lang.String> tokens_;
+    private com.google.protobuf.MapField<java.lang.String, java.lang.String>
+        internalGetTokens() {
+      if (tokens_ == null) {
+        return com.google.protobuf.MapField.emptyMapField(
+            TokensDefaultEntryHolder.defaultEntry);
+      }
+      return tokens_;
+    }
+    private com.google.protobuf.MapField<java.lang.String, java.lang.String>
+        internalGetMutableTokens() {
+      if (tokens_ == null) {
+        tokens_ = com.google.protobuf.MapField.newMapField(
+            TokensDefaultEntryHolder.defaultEntry);
+      }
+      if (!tokens_.isMutable()) {
+        tokens_ = tokens_.copy();
+      }
+      bitField0_ |= 0x00000002;
+      onChanged();
+      return tokens_;
+    }
+    public int getTokensCount() {
+      return internalGetTokens().getMap().size();
+    }
+    /**
+     * <pre>
+     * tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+     * the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+     * client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+     * the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+     * call. A server that checks no tokens leaves it empty.
+     * </pre>
+     *
+     * <code>map&lt;string, string&gt; tokens = 2 [json_name = "tokens"];</code>
+     */
+    @java.lang.Override
+    public boolean containsTokens(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      return internalGetTokens().getMap().containsKey(key);
+    }
+    /**
+     * Use {@link #getTokensMap()} instead.
+     */
+    @java.lang.Override
+    @java.lang.Deprecated
+    public java.util.Map<java.lang.String, java.lang.String> getTokens() {
+      return getTokensMap();
+    }
+    /**
+     * <pre>
+     * tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+     * the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+     * client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+     * the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+     * call. A server that checks no tokens leaves it empty.
+     * </pre>
+     *
+     * <code>map&lt;string, string&gt; tokens = 2 [json_name = "tokens"];</code>
+     */
+    @java.lang.Override
+    public java.util.Map<java.lang.String, java.lang.String> getTokensMap() {
+      return internalGetTokens().getMap();
+    }
+    /**
+     * <pre>
+     * tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+     * the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+     * client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+     * the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+     * call. A server that checks no tokens leaves it empty.
+     * </pre>
+     *
+     * <code>map&lt;string, string&gt; tokens = 2 [json_name = "tokens"];</code>
+     */
+    @java.lang.Override
+    public /* nullable */
+java.lang.String getTokensOrDefault(
+        java.lang.String key,
+        /* nullable */
+java.lang.String defaultValue) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Map<java.lang.String, java.lang.String> map =
+          internalGetTokens().getMap();
+      return map.containsKey(key) ? map.get(key) : defaultValue;
+    }
+    /**
+     * <pre>
+     * tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+     * the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+     * client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+     * the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+     * call. A server that checks no tokens leaves it empty.
+     * </pre>
+     *
+     * <code>map&lt;string, string&gt; tokens = 2 [json_name = "tokens"];</code>
+     */
+    @java.lang.Override
+    public java.lang.String getTokensOrThrow(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Map<java.lang.String, java.lang.String> map =
+          internalGetTokens().getMap();
+      if (!map.containsKey(key)) {
+        throw new java.lang.IllegalArgumentException();
+      }
+      return map.get(key);
+    }
+    public Builder clearTokens() {
+      bitField0_ = (bitField0_ & ~0x00000002);
+      internalGetMutableTokens().getMutableMap()
+          .clear();
+      return this;
+    }
+    /**
+     * <pre>
+     * tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+     * the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+     * client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+     * the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+     * call. A server that checks no tokens leaves it empty.
+     * </pre>
+     *
+     * <code>map&lt;string, string&gt; tokens = 2 [json_name = "tokens"];</code>
+     */
+    public Builder removeTokens(
+        java.lang.String key) {
+      java.util.Objects.requireNonNull(key, "map key");
+      internalGetMutableTokens().getMutableMap()
+          .remove(key);
+      return this;
+    }
+    /**
+     * Use alternate mutation accessors instead.
+     */
+    @java.lang.Deprecated
+    public java.util.Map<java.lang.String, java.lang.String>
+        getMutableTokens() {
+      bitField0_ |= 0x00000002;
+      return internalGetMutableTokens().getMutableMap();
+    }
+    /**
+     * <pre>
+     * tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+     * the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+     * client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+     * the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+     * call. A server that checks no tokens leaves it empty.
+     * </pre>
+     *
+     * <code>map&lt;string, string&gt; tokens = 2 [json_name = "tokens"];</code>
+     */
+    public Builder putTokens(
+        java.lang.String key,
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(key, "map key");
+      java.util.Objects.requireNonNull(value, "map value");
+      internalGetMutableTokens().getMutableMap()
+          .put(key, value);
+      bitField0_ |= 0x00000002;
+      return this;
+    }
+    /**
+     * <pre>
+     * tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+     * the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+     * client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+     * the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+     * call. A server that checks no tokens leaves it empty.
+     * </pre>
+     *
+     * <code>map&lt;string, string&gt; tokens = 2 [json_name = "tokens"];</code>
+     */
+    public Builder putAllTokens(
+        java.util.Map<java.lang.String, java.lang.String> values) {
+      internalGetMutableTokens().getMutableMap()
+          .putAll(values);
+      bitField0_ |= 0x00000002;
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.GetBoardPartsResponse)

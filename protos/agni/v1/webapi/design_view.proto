@@ -83,8 +83,8 @@ service DesignViewService {
 
   // GetBoardParts answers a board's catalog of parts (agni issue 2196). Each part is one message's
   // bytes, stored by its SHA-256: a layer's geometry, keys or features, the stack, its keys, the
-  // outline or the footprints. A client fetches a part at /parts/{hash} and decodes it as the message its
-  // PartRef's type names. The parts hold what GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, split
+  // outline or the footprints. A client fetches a part at /parts/{hash}?t={token}, with the token
+  // the response holds for it, and decodes it as the message its PartRef's type names. The parts hold what GetBoardLayers, GetBoardKeys and GetBoardFeatures answer, split
   // so a server can send each from its store without holding the board.
   rpc GetBoardParts(GetBoardPartsRequest) returns (GetBoardPartsResponse);
 
@@ -1069,4 +1069,10 @@ message GetBoardPartsRequest {
 
 message GetBoardPartsResponse {
   BoardPartCatalog catalog = 1;
+  // tokens holds a token for each part the catalog names, by the part's hash. A client sends it as
+  // the "t" query parameter of the part's fetch, /parts/{hash}?t={token}. A token expires, and the
+  // client asks GetBoardParts again for fresh ones when a fetch answers 403. The tokens sit beside
+  // the catalog rather than in it, so a catalog stays the same bytes for every caller and every
+  // call. A server that checks no tokens leaves it empty.
+  map<string, string> tokens = 2;
 }

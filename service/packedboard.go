@@ -338,6 +338,15 @@ func (s *DesignViewService) GetBoardCatalog(ctx context.Context, req *webapi.Get
 	if err != nil {
 		return nil, err
 	}
+	if s.fromParts {
+		cat, err := s.boardPartCatalog(ctx, snap)
+		if err != nil {
+			return nil, err
+		}
+		s.layerKeys.put("geometry:"+cat.GetGeometryKey(), req.GetSnapshot())
+		s.layerKeys.put("keys:"+cat.GetKeysKey(), req.GetSnapshot())
+		return boardCatalogFromParts(cat), nil
+	}
 	rows, err := s.packedBoardRowsRead(ctx, snap)
 	if err != nil {
 		return nil, err
