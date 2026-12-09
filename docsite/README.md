@@ -223,7 +223,7 @@ today (agni issue 453). A new one is a line in `images.sh`, never a hand export.
 **To review a branch before it merges, use `make -C docsite preview PAGE=<page>`**, which folds one
 built page into a self-contained HTML file that opens anywhere. Do NOT reach for `make gh-pages`,
 which force-pushes `dist` to a branch that GitHub Pages does not serve. Pages here is configured
-`build_type: workflow`, so the live site is whatever `docs.yml` uploaded on the last push to `main`,
+`build_type: workflow`, so the live site is whatever `docs.yml` uploaded on the last release or dispatch,
 and the gh-pages branch has not been served since the MkDocs tree was retired. The target is kept,
 with that note written above it. Switching Pages back to branch-serving would enable real per-branch
 preview URLs, and deleting the target would hide that option.
