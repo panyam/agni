@@ -359,12 +359,12 @@ func (c *DesignCache) Kept(uris map[string]bool) KeptReads {
 		k.Bytes += heapBytes(v)
 	}
 	if models > 0 && k.Design != nil {
-		k.Bytes += models * modelHeapFactor * int64(proto.Size(k.Design))
+		k.Bytes += models * modelHeapFactor * sizeOf(k.Design)
 	}
 	if boardModels > 0 && k.Board != nil {
 		// A model that reads the board the cache keeps adds only its indexes (readOnlyBoard).
-		own, _ := modelSize{board: int64(proto.Size(k.Board))}.heap()
-		shared, _ := modelSize{board: int64(proto.Size(k.Board)), shared: true}.heap()
+		own, _ := modelSize{board: sizeOf(k.Board)}.heap()
+		shared, _ := modelSize{board: sizeOf(k.Board), shared: true}.heap()
 		k.Bytes += (boardModels-sharedModels)*own + sharedModels*shared
 	}
 	onBoard := board.Sizes()
@@ -433,11 +433,11 @@ func (c *DesignCache) HeldByKind() []KindHeld {
 		switch v := e.val.(type) {
 		case *ir.Design:
 			if kind == "design" {
-				designs[uri] = int64(proto.Size(v))
+				designs[uri] = sizeOf(v)
 			}
 		case *geom.BoardGeometry:
 			if kind == "board" {
-				boards[uri] = int64(proto.Size(v))
+				boards[uri] = sizeOf(v)
 			}
 		}
 		bm, isModel := e.val.(*builtModel)
@@ -1000,11 +1000,14 @@ func (s modelSize) heap() (total, boardCopy int64) {
 	return total, boardCopy
 }
 
+// sizeOf is proto.Size for the cache's estimates. A test counts the calls through it.
+var sizeOf = func(m proto.Message) int64 { return int64(proto.Size(m)) }
+
 // heapBytes estimates what v holds in memory. A model records its own estimate when it is built.
 func heapBytes(v any) int64 {
 	switch v := v.(type) {
 	case proto.Message:
-		return protoHeapFactor * int64(proto.Size(v))
+		return protoHeapFactor * sizeOf(v)
 	case interface{ heapBytes() int64 }:
 		return v.heapBytes()
 	}
