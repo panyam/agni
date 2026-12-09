@@ -6,6 +6,11 @@ registry holds, and the host paths the engine reads through.
 - **A GitHub commit past the cap is a lazy mount** (agni 1877). goapplib's `WithLazyPastLimits` lists
   the tree and downloads nothing, and `Lazy(m)` reports it (a snapshot with no manifest). A commit
   under the cap is snapshotted whole, as before.
+- **A runtime bucket or drive mount is a snapshot.** `CreateMount` pins each file at the version it
+  had then, so a blob added later is not in `FS`, `ProposeDesigns` or `AddDesigns`' reads. Code that
+  must see the source as it is now goes through `Table.Readers` (`Resolve`, `List`, `Fetch`), as
+  linked artifacts and `IngestMount` do (agni 2268). A `--mount` folder reads the disk live, so a
+  test over one cannot catch this.
 - **Read a mount's files through `Table.FS(m)`, never `os.DirFS(Root(m))`.** `Root` is "" for a lazy
   mount, since its view holds only what was read. `FS` lists from the tree and fetches one file on
   open. Discovery (`liveTrees`) and the config resolver go through it.

@@ -94,6 +94,9 @@ the rules for generated code.
   `pnpm install --frozen-lockfile` in a new worktree first, or `proto-check` fails on a missing
   `protoc-gen-es`. `test-stores` needs a running Docker daemon. When the daemon is down it fails on
   `_ping`, and CI's `testall-stores` job runs it instead.
+- **An Azurite or Postgres test skips without its URL, and a skip prints `ok`.** Run one by hand
+  with `-v` and look for `SKIP`, or set `AZURITE_BLOB_URL` and `AGNI_TEST_POSTGRES` as
+  `hack/test_stores.sh` does. In zsh, `env $VARS go test` passes one argument and sets nothing.
 - **`tutorial-runs-check` regenerates captures and does not read the prose quoting them.** A
   tutorial can cite numbers that a change moved, and the gate stays green. A capture step that exits
   non-zero and captures nothing is a build error unless its spec sets `exit: true` (agni 825).

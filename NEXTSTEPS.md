@@ -9,14 +9,16 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `8ba4d92a`.
+Last pruned 2026-12-09, at `cb71d98b`.
 
 ## At a glance
 
 **Mission #2275 (set up a customer on their own Azure from one `azure:` section) is active since
-2026-12-09**, with 6 tickets. Its exercise, `make exercise-azure` (#2266), runs on kind with Azurite,
-Postgres and a fake Entra issuer, and does not exist yet. #2266 and #2267 (the `azure:` section) are
-next.
+2026-12-09.** PR 2281 closed #2274, #2277, #2268 and #2279, and added `make -C exercises azure`
+(#2266, open for `AZURE=live`). On kind at `8f523841` the exercise passes steps 2 to 6. Step 1
+waits on #2267 (the `azure:` section, next ready) and #2269 (`agni serve --check`). #2293 holds the
+gaps the run found. The exercise works around two of them, the chart's required GitHub App and a
+bootstrap mount over an empty container.
 
 **Mission #2276 (an MCP client signs in to agni through Entra) is active since 2026-12-09.** 4 of
 6 tickets closed. PR 2288 closed #2270 to #2273, and `make -C exercises mcp-oauth`
