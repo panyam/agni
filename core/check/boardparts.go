@@ -28,7 +28,8 @@ type BoardPieces struct {
 // back from several layers comes back in the board's order. A net the board lists twice keeps its
 // first place and its last copper, as the eager model keeps it.
 func SplitBoard(bg *geom.BoardGeometry) BoardPieces {
-	p := BoardPieces{Index: &geom.BoardNetIndex{Zones: bg.GetZones()}, Drills: &geom.BoardDrills{}, Placements: &geom.BoardPlacements{Placements: bg.GetPlacements()}}
+	index, placements := BoardIndexPieces(bg)
+	p := BoardPieces{Index: index, Drills: &geom.BoardDrills{}, Placements: placements}
 	last := map[string]*geom.NetCopper{}
 	var order []string
 	for _, nc := range bg.GetNets() {
@@ -54,18 +55,11 @@ func SplitBoard(bg *geom.BoardGeometry) BoardPieces {
 	}
 	for _, name := range order {
 		nc := last[name]
-		entry := &geom.BoardNetEntry{Net: name}
-		reach := func(layer string) {
-			if !slices.Contains(entry.Layers, layer) {
-				entry.Layers = append(entry.Layers, layer)
-			}
-		}
 		var seq uint32
 		for _, s := range nc.GetSegments() {
 			pts := geomath.TrackPath(s)
 			run := geomath.TrackLength(s) / float64(len(pts)-1)
 			lc := on(s.GetLayer(), name)
-			reach(s.GetLayer())
 			for i := 1; i < len(pts); i++ {
 				lc.Segments = append(lc.Segments, &geom.AnalysisSegment{A: pts[i-1], B: pts[i], Width: s.GetWidth(), Run: run, Seq: seq})
 				seq++
@@ -73,14 +67,44 @@ func SplitBoard(bg *geom.BoardGeometry) BoardPieces {
 		}
 		for i, sh := range nc.GetShapes() {
 			on(sh.GetLayer(), name).Shapes = append(on(sh.GetLayer(), name).Shapes, &geom.AnalysisShape{Shape: sh, Seq: uint32(i)})
-			reach(sh.GetLayer())
 		}
 		if len(nc.GetVias()) > 0 {
 			p.Drills.Nets = append(p.Drills.Nets, &geom.NetVias{Net: name, Vias: nc.GetVias()})
 		}
-		p.Index.Nets = append(p.Index.Nets, entry)
 	}
 	return p
+}
+
+// BoardIndexPieces is the part of SplitBoard a board index reads: the net index and the placements.
+// It copies no copper, so a host with no parts builds its board index from it cheaply (agni issue
+// 2302). A net the board lists twice takes its first place, and the layers and copper of every
+// listing.
+func BoardIndexPieces(bg *geom.BoardGeometry) (*geom.BoardNetIndex, *geom.BoardPlacements) {
+	idx := &geom.BoardNetIndex{Zones: bg.GetZones(), Layers: bg.GetLayers()}
+	by := map[string]*geom.BoardNetEntry{}
+	for _, nc := range bg.GetNets() {
+		e := by[nc.GetNet()]
+		if e == nil {
+			e = &geom.BoardNetEntry{Net: nc.GetNet()}
+			by[nc.GetNet()] = e
+			idx.Nets = append(idx.Nets, e)
+		}
+		reach := func(layer string) {
+			if !slices.Contains(e.Layers, layer) {
+				e.Layers = append(e.Layers, layer)
+			}
+		}
+		for _, s := range nc.GetSegments() {
+			reach(s.GetLayer())
+		}
+		for _, sh := range nc.GetShapes() {
+			reach(sh.GetLayer())
+		}
+		if len(nc.GetSegments()) > 0 || len(nc.GetVias()) > 0 || len(nc.GetShapes()) > 0 {
+			e.Copper = true
+		}
+	}
+	return idx, &geom.BoardPlacements{Placements: bg.GetPlacements()}
 }
 
 // BoardPartsSource is where a model built WithBoardParts reads a board's pieces. Layers is the
