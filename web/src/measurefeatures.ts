@@ -188,7 +188,10 @@ function hitOf(f: Feature, p: BoardPoint, count?: MoveCount): FeatureHit | null 
 
 // describeFeature is the readout's line for a feature, in the unit asked for, with its copper edge's
 // distance to the board outline when the board has one.
-export function describeFeature(f: Feature, unit: LengthUnit, outline: BoardPoint[][] = []): string {
+//
+// The edge distance is measured once per feature and outline, since it does not depend on the cursor
+// (agni issue 2289). count, when given, adds the board-edge segments a measure tests.
+export function describeFeature(f: Feature, unit: LengthUnit, outline: BoardPoint[][] = [], count?: { segments: number }): string {
   const L = (mm: number) => formatLength(mm, unit);
   const where = [f.layer, f.net].filter(Boolean).join(" · ");
   let what: string;
@@ -219,7 +222,7 @@ export function describeFeature(f: Feature, unit: LengthUnit, outline: BoardPoin
       what = `courtyard ${f.ref}`;
       break;
   }
-  const edge = outline.length ? edgeDistance(f, outline) : null;
+  const edge = outline.length ? edgeDistanceOnce(f, outline, count) : null;
   return [what, where, edge === null ? "" : `${L(edge)} to the board edge`].filter(Boolean).join(" · ");
 }
 
@@ -244,44 +247,213 @@ export function featureFacts(f: Feature): Record<string, string | number> {
 }
 
 // edgeDistance is the distance from a feature's copper edge to the nearest board outline segment,
-// or null for a board with no outline.
-export function edgeDistance(f: Feature, outline: BoardPoint[][]): number | null {
-  const segs: [BoardPoint, BoardPoint][] = [];
-  for (const path of outline) for (let i = 1; i < path.length; i++) segs.push([path[i - 1], path[i]]);
-  if (segs.length === 0) return null;
-  const toOutline = (a: BoardPoint, b: BoardPoint) => Math.min(...segs.map(([c, d]) => segmentDistance(a, b, c, d)));
+// or null for a board with no outline. It reads the outline through an index of its segments, kept
+// per outline, so a pour's ring of thousands of points tests only the segments near it (agni issue
+// 2289).
+//
+// count, when given, adds the segment pairs the call tests.
+export function edgeDistance(f: Feature, outline: BoardPoint[][], count?: { segments: number }): number | null {
+  const edge = outlineIndex(outline);
+  if (!edge) return null;
+  const segs: Seg[] = [];
+  const path = (pts: BoardPoint[], closedRing: boolean) => {
+    if (pts.length === 1) segs.push([pts[0], pts[0]]);
+    for (let i = 1; i < pts.length; i++) segs.push([pts[i - 1], pts[i]]);
+    if (closedRing && pts.length > 2) segs.push([pts[pts.length - 1], pts[0]]);
+  };
+  let round = 0;
   switch (f.kind) {
     case "track":
-      return Math.max(0, toOutline(f.a, f.b) - f.width / 2);
-    case "arc": {
+      path([f.a, f.b], false);
+      round = f.width / 2;
+      break;
+    case "arc":
       // The arc as short chords, close enough for a clearance read to the micrometre on any board arc.
-      const pts = arcPoints(f, ARC_CHORDS);
-      let d = Infinity;
-      for (let i = 1; i < pts.length; i++) d = Math.min(d, toOutline(pts[i - 1], pts[i]));
-      return Math.max(0, d - f.width / 2);
-    }
+      path(arcPoints(f, ARC_CHORDS), false);
+      round = f.width / 2;
+      break;
     case "via":
-      return Math.max(0, toOutline(f.a, f.a) - f.sizeX / 2);
+      path([f.a], false);
+      round = f.sizeX / 2;
+      break;
     case "pad": {
       // A pad is its core, grown by its rounding: a chamfered outline grown by none, or a rectangle
       // shrunk by the radius on every side and grown back round.
-      const { core, round } = padCore(f);
-      let d = Infinity;
-      for (let i = 0; i < core.length; i++) d = Math.min(d, toOutline(core[i], core[(i + 1) % core.length]));
-      return Math.max(0, d - round);
+      const pc = padCore(f);
+      path(pc.core, true);
+      round = pc.round;
+      break;
     }
-    case "pour": {
-      const ring = f.rings[0] ?? [];
-      let d = Infinity;
-      for (let i = 0; i < ring.length; i++) d = Math.min(d, toOutline(ring[i], ring[(i + 1) % ring.length]));
-      return d;
+    case "pour":
+      path(f.rings[0] ?? [], true);
+      break;
+    case "courtyard":
+      for (const p of f.paths) path(p, false);
+      break;
+  }
+  if (segs.length === 0) return Infinity;
+  return Math.max(0, gapToIndex(segs, edge, count) - round);
+}
+
+const edgeDistances = new WeakMap<Feature, { outline: BoardPoint[][]; d: number | null }>();
+
+// edgeDistanceOnce is edgeDistance, kept per feature for the outline it was measured against.
+function edgeDistanceOnce(f: Feature, outline: BoardPoint[][], count?: { segments: number }): number | null {
+  const kept = edgeDistances.get(f);
+  if (kept && kept.outline === outline) return kept.d;
+  const d = edgeDistance(f, outline, count);
+  edgeDistances.set(f, { outline, d });
+  return d;
+}
+
+type Seg = [BoardPoint, BoardPoint];
+
+// SegIndex buckets segments by the grid cells their boxes cover, for the segments near a box and the
+// nearest segment to a point.
+class SegIndex {
+  private readonly cells = new Map<number, number[]>();
+  private readonly cell: number;
+  private readonly minX: number;
+  private readonly minY: number;
+  private readonly maxX: number;
+  private readonly maxY: number;
+  private readonly nx: number;
+  private readonly ny: number;
+  private seen: Uint32Array;
+  private stamp = 0;
+
+  constructor(readonly segs: Seg[]) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const [a, b] of segs) {
+      minX = Math.min(minX, a.x, b.x);
+      minY = Math.min(minY, a.y, b.y);
+      maxX = Math.max(maxX, a.x, b.x);
+      maxY = Math.max(maxY, a.y, b.y);
     }
-    case "courtyard": {
-      let d = Infinity;
-      for (const path of f.paths) eachSeg(path, (a, b) => (d = Math.min(d, toOutline(a, b))));
-      return d;
+    const span = Math.max(maxX - minX, maxY - minY, 1e-9);
+    // About one segment a cell along a ring's length.
+    this.cell = span / Math.max(1, Math.ceil(Math.sqrt(segs.length) * 2));
+    this.minX = minX;
+    this.minY = minY;
+    this.maxX = maxX;
+    this.maxY = maxY;
+    this.nx = Math.floor((maxX - minX) / this.cell) + 1;
+    this.ny = Math.floor((maxY - minY) / this.cell) + 1;
+    this.seen = new Uint32Array(segs.length);
+    segs.forEach(([a, b], i) => {
+      for (let cx = this.cx(Math.min(a.x, b.x)); cx <= this.cx(Math.max(a.x, b.x)); cx++)
+        for (let cy = this.cy(Math.min(a.y, b.y)); cy <= this.cy(Math.max(a.y, b.y)); cy++) {
+          const k = cx * 1_000_003 + cy;
+          const list = this.cells.get(k);
+          if (list) list.push(i);
+          else this.cells.set(k, [i]);
+        }
+    });
+  }
+
+  private cx(x: number): number {
+    return Math.min(this.nx - 1, Math.max(0, Math.floor((x - this.minX) / this.cell)));
+  }
+  private cy(y: number): number {
+    return Math.min(this.ny - 1, Math.max(0, Math.floor((y - this.minY) / this.cell)));
+  }
+
+  // eachIn calls f once for each segment in the cells x0..x1, y0..y1, and stops when f returns true.
+  private eachIn(x0: number, x1: number, y0: number, y1: number, f: (i: number) => boolean | void): boolean {
+    for (let cx = x0; cx <= x1; cx++)
+      for (let cy = y0; cy <= y1; cy++)
+        for (const i of this.cells.get(cx * 1_000_003 + cy) ?? []) {
+          if (this.seen[i] === this.stamp) continue;
+          this.seen[i] = this.stamp;
+          if (f(i)) return true;
+        }
+    return false;
+  }
+
+  private nextStamp(): void {
+    if (++this.stamp === 0xffffffff) {
+      this.seen.fill(0);
+      this.stamp = 1;
     }
   }
+
+  // crosses says a segment of the index properly crosses a to b.
+  crosses(a: BoardPoint, b: BoardPoint, count?: { segments: number }): boolean {
+    this.nextStamp();
+    return this.eachIn(this.cx(Math.min(a.x, b.x)), this.cx(Math.max(a.x, b.x)), this.cy(Math.min(a.y, b.y)), this.cy(Math.max(a.y, b.y)), (i) => {
+      if (count) count.segments++;
+      const [c, d] = this.segs[i];
+      return segmentsCross(a, b, c, d);
+    });
+  }
+
+  // nearest is the distance from p to the nearest segment, or limit when no segment lies nearer than
+  // limit. It searches rings of cells outward from p's cell and stops once no cell left can hold a
+  // segment nearer than both.
+  nearest(p: BoardPoint, limit = Infinity, count?: { segments: number }): number {
+    // No segment lies nearer than the index's own box.
+    if (Math.hypot(Math.max(this.minX - p.x, 0, p.x - this.maxX), Math.max(this.minY - p.y, 0, p.y - this.maxY)) >= limit) return limit;
+    this.nextStamp();
+    const x = this.cx(p.x), y = this.cy(p.y);
+    let best = limit;
+    const test = (i: number) => {
+      if (count) count.segments++;
+      const [c, d] = this.segs[i];
+      best = Math.min(best, dist(p, nearestOnSegment(p, c, d)));
+    };
+    const reach = Math.max(this.nx, this.ny);
+    for (let r = 0; r <= reach; r++) {
+      if (r === 0) this.eachIn(x, x, y, y, test);
+      else {
+        this.eachIn(x - r, x + r, y - r, y - r, test);
+        this.eachIn(x - r, x + r, y + r, y + r, test);
+        this.eachIn(x - r, x - r, y - r + 1, y + r - 1, test);
+        this.eachIn(x + r, x + r, y - r + 1, y + r - 1, test);
+      }
+      // Every cell not yet searched lies at least r cells from p's cell, so at least r cells' width
+      // from p, wherever p lies in or beyond its cell.
+      if (best <= r * this.cell) break;
+    }
+    return best;
+  }
+}
+
+// gapToIndex is the least distance between any of segs and any segment of the index, 0 where two
+// cross. For two segments that do not cross, it is the least distance from an end of one to the
+// other, so it takes every end of segs against the index, and every end of the index against segs.
+//
+// Each search stops at the least distance found so far, so a sample of ends goes first to find a
+// near one early.
+function gapToIndex(segs: Seg[], edge: SegIndex, count?: { segments: number }): number {
+  for (const [a, b] of segs) if (a !== b && edge.crosses(a, b, count)) return 0;
+  const own = new SegIndex(segs);
+  let d = Infinity;
+  const step = (n: number) => Math.max(1, Math.floor(n / 32));
+  for (let i = 0; i < segs.length; i += step(segs.length)) d = edge.nearest(segs[i][0], d, count);
+  for (let i = 0; i < edge.segs.length; i += step(edge.segs.length)) d = own.nearest(edge.segs[i][0], d, count);
+  // A ring's neighbouring segments share an end, so each point is searched once.
+  for (const p of ends(segs)) d = edge.nearest(p, d, count);
+  for (const p of ends(edge.segs)) d = own.nearest(p, d, count);
+  return d;
+}
+
+function ends(segs: Seg[]): Set<BoardPoint> {
+  const out = new Set<BoardPoint>();
+  for (const [a, b] of segs) out.add(a).add(b);
+  return out;
+}
+
+const outlineIndexes = new WeakMap<BoardPoint[][], SegIndex | null>();
+
+// outlineIndex is the index of a board outline's segments, built once per outline, or null for an
+// outline with none.
+function outlineIndex(outline: BoardPoint[][]): SegIndex | null {
+  if (outlineIndexes.has(outline)) return outlineIndexes.get(outline)!;
+  const segs: Seg[] = [];
+  for (const path of outline) for (let i = 1; i < path.length; i++) segs.push([path[i - 1], path[i]]);
+  const idx = segs.length ? new SegIndex(segs) : null;
+  outlineIndexes.set(outline, idx);
+  return idx;
 }
 
 // Outline is a feature as a gap reads it: lines, the regions they enclose, and a rounding. The feature
@@ -338,29 +510,46 @@ export function mergeOutlines(os: Outline[]): Outline {
   return { paths: os.flatMap((o) => o.paths), regions: os.flatMap((o) => o.regions), round: Math.max(0, ...os.map((o) => o.round)) };
 }
 
-// gapBetween is the distance between two outlines' edges, and 0 where they touch or overlap.
-export function gapBetween(a: Outline, b: Outline): number {
-  if (outlinesCross(a, b) || holds(a, b) || holds(b, a)) return 0;
-  let d = Infinity;
-  for (const pa of a.paths) for (const pb of b.paths) eachSeg(pa, (p, q) => eachSeg(pb, (r, s) => (d = Math.min(d, segmentDistance(p, q, r, s)))));
-  return Math.max(0, d - a.round - b.round);
+// gapBetween is the distance between two outlines' edges, and 0 where they touch or overlap. It
+// reads both through segment indexes, as edgeDistance does, so two planes of 100k points each
+// measure in well under a second (agni issue 2289).
+//
+// count, when given, adds the segment pairs the call tests.
+export function gapBetween(a: Outline, b: Outline, count?: { segments: number }): number {
+  const sa = pathSegs(a.paths), sb = pathSegs(b.paths);
+  if (sa.length === 0 || sb.length === 0) return Infinity;
+  if (holds(a, sb, count) || holds(b, sa, count)) return 0;
+  return Math.max(0, gapToIndex(sa, new SegIndex(sb), count) - a.round - b.round);
 }
+
+const featureGaps = new WeakMap<Feature, WeakMap<Feature, number>>();
 
 // featureGap is the edge-to-edge clearance between two features' copper, or their courtyards'
-// lines, in millimetres.
-export function featureGap(a: Feature, b: Feature): number {
-  return gapBetween(outlineOf(a), outlineOf(b));
+// lines, in millimetres. It is kept per pair, since the measuring tool asks again on every redraw,
+// and a pan redraws on every frame.
+export function featureGap(a: Feature, b: Feature, count?: { segments: number }): number {
+  const kept = featureGaps.get(a)?.get(b) ?? featureGaps.get(b)?.get(a);
+  if (kept !== undefined) return kept;
+  const d = gapBetween(outlineOf(a), outlineOf(b), count);
+  if (!featureGaps.has(a)) featureGaps.set(a, new WeakMap());
+  featureGaps.get(a)!.set(b, d);
+  return d;
 }
 
-function outlinesCross(a: Outline, b: Outline): boolean {
-  let hit = false;
-  for (const pa of a.paths) for (const pb of b.paths) eachSeg(pa, (p, q) => eachSeg(pb, (r, s) => (hit = hit || segmentsCross(p, q, r, s))));
-  return hit;
+function pathSegs(paths: BoardPoint[][]): Seg[] {
+  const segs: Seg[] = [];
+  for (const path of paths) eachSeg(path, (p, q) => segs.push([p, q]));
+  return segs;
 }
 
-// holds says one of b's points lies inside one of a's regions.
-function holds(a: Outline, b: Outline): boolean {
-  return a.regions.some((reg) => b.paths.some((path) => path.some((p) => pointInRings(p, reg))));
+// holds says one of b's segments lies at least partly inside one of a's regions. A path of b that
+// crosses no ring of a region lies wholly inside it or wholly outside, so its first point says which.
+// Where it does cross, part of it lies inside.
+function holds(a: Outline, sb: Seg[], count?: { segments: number }): boolean {
+  return a.regions.some((reg) => {
+    const edge = new SegIndex(reg.flatMap((ring) => ring.map((p, i): Seg => [p, ring[(i + 1) % ring.length]])));
+    return sb.some(([p, q], i) => (i === 0 || sb[i - 1][1] !== p ? pointInRings(p, reg) : false) || (p !== q && edge.crosses(p, q, count)));
+  });
 }
 
 function eachSeg(path: BoardPoint[], f: (p: BoardPoint, q: BoardPoint) => void): void {

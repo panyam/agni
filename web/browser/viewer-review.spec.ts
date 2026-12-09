@@ -119,6 +119,65 @@ function pourBoardDir(): string {
   return dir;
 }
 
+// detailBoardDir holds a pour board whose planes' outer rings have 112k points inside a 452-segment
+// outline, as a team's board has (agni issue 2289).
+function detailBoardDir(): string {
+  if (process.env.DETAILBOARD_DIR) return process.env.DETAILBOARD_DIR;
+  const dir = mkdtempSync(join(tmpdir(), "agni-review-detailboard-"));
+  execFileSync("go", ["run", "./tools/pourboard", "-cols", "12", "-rows", "10", "-meander", "4", "-ring-points", "28000", "-outline-points", "113", "-o", join(dir, "pourboard.xml")], { cwd: repoRoot, stdio: "inherit" });
+  return dir;
+}
+
+// measureSweep opens a board in WebGL with every layer shown, turns Measure on, runs moves, and judges
+// the handler's time per move and the frames drawn meanwhile against FRAME_MS. Each move's work is
+// timed in the page, from a capturing listener on the window to a bubbling one, so it covers the
+// tool's own mousemove handler and nothing of the test's round trip.
+async function measureSweep(page: Page, url: string, moves: number, sweep: (box: { x: number; y: number; width: number; height: number }) => Promise<void>): Promise<string> {
+  await page.goto(url, { waitUntil: "commit" });
+  await page.waitForSelector(BOARD_ON_CANVAS, { timeout: 120_000 });
+  await pressOver(page, '[data-dock-panel="canvas"]', "m");
+  await page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".canvas-wrap [data-measure]")?.dataset.measureFeatures ?? 0) > 0, null, { timeout: 120_000 });
+  const box = await page.locator(".canvas-wrap").boundingBox();
+  if (!box) throw new Error("the canvas has no box");
+  await page.evaluate(() => {
+    const w = window as unknown as { __moves: number[] };
+    w.__moves = [];
+    let t0 = 0;
+    window.addEventListener("mousemove", () => (t0 = performance.now()), { capture: true });
+    window.addEventListener("mousemove", () => w.__moves.push(performance.now() - t0));
+    const f = window as unknown as { __frames: number[] };
+    f.__frames = [];
+    let last = performance.now();
+    const tick = (t: number) => {
+      f.__frames.push(t - last);
+      last = t;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  const cursor = page.locator(".canvas-wrap [data-measure-cursor]");
+  const before = await cursor.textContent();
+  await sweep(box);
+  if ((await cursor.textContent()) === before) throw new Error("the readout did not follow the cursor");
+  const times = (await page.evaluate(() => (window as unknown as { __moves: number[] }).__moves)).sort((x, y) => x - y);
+  if (times.length < moves / 2) throw new Error(`only ${times.length} of ${moves} moves reached the page`);
+  // The frames drawn during the sweep, the first one dropped since it started before it.
+  const frames = (await page.evaluate(() => (window as unknown as { __frames: number[] }).__frames)).slice(1).sort((x, y) => x - y);
+  const p95Frame = frames[Math.floor(frames.length * 0.95)] ?? 0;
+  const p95 = Math.max(times[Math.floor(times.length * 0.95)], p95Frame - FRAME_MS);
+  const detail = `${times.length} moves, handler median ${times[times.length >> 1].toFixed(1)} ms, p95 ${times[Math.floor(times.length * 0.95)].toFixed(1)} ms; ${frames.length} frames, p95 ${p95Frame.toFixed(1)} ms, worst ${(frames[frames.length - 1] ?? 0).toFixed(1)} ms; against ${FRAME_MS.toFixed(1)} ms`;
+  if (p95 > FRAME_MS) throw new Error(detail);
+  return detail;
+}
+
+// crossBoard moves the cursor 120 times along a curve across the board.
+async function crossBoard(page: Page, box: { x: number; y: number; width: number; height: number }): Promise<void> {
+  for (let i = 0; i < 120; i++) {
+    const f = i / 119;
+    await page.mouse.move(box.x + box.width * (0.15 + 0.7 * f), box.y + box.height * (0.3 + 0.4 * Math.sin(f * Math.PI)));
+  }
+}
+
 // LayerWatch records the board's rows from GetBoardCatalog and each layer GetBoardLayers asked for,
 // with when it asked. A GET carries its message in the URL, and a POST in its body.
 interface LayerWatch {
@@ -195,6 +254,7 @@ describe("the viewer improvements exercise", () => {
     if (out) mkdirSync(out, { recursive: true });
     const probe = await serve("cut", ["probe=examples/cross-probe-project", "render=core/render/testdata"]);
     const pb = await serve("pour board", [`pb=${pourBoardDir()}`]);
+    const dt = await serve("detail board", [`dt=${detailBoardDir()}`]);
     const context = await browser.newContext({ viewport: viewportFor({ width: 1400, height: 1000 }) });
     let page = await context.newPage();
 
@@ -422,56 +482,34 @@ describe("the viewer improvements exercise", () => {
       // #2181: on the pour board with its planes shown, Measure's readout keeps up with the cursor,
       // across the board and in the keepout at its centre. No copper lies near the keepout, so there
       // the canvas's own snap runs inside every plane's bounds.
-      await step("Measure keeps up", "pourboard", { waitsOn: ["#2181"], timed: true }, async () => {
-        await page.goto(`${pb.server.base}/mounts/pb/pourboard.xml/view?mode=webgl&sheet=board&layers=all`, { waitUntil: "commit" });
-        await page.waitForSelector(BOARD_ON_CANVAS, { timeout: 120_000 });
-        await pressOver(page, '[data-dock-panel="canvas"]', "m");
-        await page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".canvas-wrap [data-measure]")?.dataset.measureFeatures ?? 0) > 0, null, { timeout: 120_000 });
-        const box = await page.locator(".canvas-wrap").boundingBox();
-        if (!box) throw new Error("the canvas has no box");
-        // Each move's work is timed in the page, from a capturing listener on the window to a bubbling
-        // one, so it covers the tool's own mousemove handler and nothing of the test's round trip.
-        await page.evaluate(() => {
-          const w = window as unknown as { __moves: number[] };
-          w.__moves = [];
-          let t0 = 0;
-          window.addEventListener("mousemove", () => (t0 = performance.now()), { capture: true });
-          window.addEventListener("mousemove", () => w.__moves.push(performance.now() - t0));
-          const f = window as unknown as { __frames: number[] };
-          f.__frames = [];
-          let last = performance.now();
-          const tick = (t: number) => {
-            f.__frames.push(t - last);
-            last = t;
-            requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
+      await step("Measure keeps up", "pourboard", { waitsOn: ["#2181"], timed: true }, async () =>
+        measureSweep(page, `${pb.server.base}/mounts/pb/pourboard.xml/view?mode=webgl&sheet=board&layers=all`, 240, async (box) => {
+          await crossBoard(page, box);
+          // The board fits the canvas, so the keepout sits at its centre. A spiral inside it reads no
+          // feature, or the sweep missed it.
+          const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+          for (let i = 0; i < 120; i++) {
+            const a = (i / 120) * 6 * Math.PI;
+            const r = 0.02 * box.width * (0.3 + 0.7 * (i / 119));
+            await page.mouse.move(cx + r * Math.cos(a), cy + r * Math.sin(a));
+            if (i % 30 === 0 && (await page.locator(".canvas-wrap [data-measure-feature]").first().textContent())) throw new Error("the sweep left the keepout");
+          }
+        }),
+      );
+
+      // #2289: on a board whose planes' outer rings have 112k points inside a 452-segment outline, the
+      // readout names a plane on many moves and gives its distance to the board edge, and still keeps up.
+      await step("Measure keeps up on detailed planes", "detailboard", { waitsOn: ["#2289"], timed: true }, async () => {
+        let pours = 0;
+        const detail = await measureSweep(page, `${dt.server.base}/mounts/dt/pourboard.xml/view?mode=webgl&sheet=board&layers=all`, 120, async (box) => {
+          for (let i = 0; i < 120; i++) {
+            const f = i / 119;
+            await page.mouse.move(box.x + box.width * (0.15 + 0.7 * f), box.y + box.height * (0.3 + 0.4 * Math.sin(f * Math.PI)));
+            if (i % 10 === 0 && ((await page.locator(".canvas-wrap [data-measure-feature]").first().getAttribute("data-measure-feature")) ?? "").includes('"pour"')) pours++;
+          }
         });
-        const cursor = page.locator(".canvas-wrap [data-measure-cursor]");
-        const before = await cursor.textContent();
-        for (let i = 0; i < 120; i++) {
-          const f = i / 119;
-          await page.mouse.move(box.x + box.width * (0.15 + 0.7 * f), box.y + box.height * (0.3 + 0.4 * Math.sin(f * Math.PI)));
-        }
-        if ((await cursor.textContent()) === before) throw new Error("the readout did not follow the cursor");
-        // The board fits the canvas, so the keepout sits at its centre. A spiral inside it reads no
-        // feature, or the sweep missed it.
-        const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
-        for (let i = 0; i < 120; i++) {
-          const a = (i / 120) * 6 * Math.PI;
-          const r = 0.02 * box.width * (0.3 + 0.7 * (i / 119));
-          await page.mouse.move(cx + r * Math.cos(a), cy + r * Math.sin(a));
-          if (i % 30 === 0 && (await page.locator(".canvas-wrap [data-measure-feature]").first().textContent())) throw new Error("the sweep left the keepout");
-        }
-        const times = (await page.evaluate(() => (window as unknown as { __moves: number[] }).__moves)).sort((x, y) => x - y);
-        if (times.length < 120) throw new Error(`only ${times.length} of 240 moves reached the page`);
-        // The frames drawn during the sweep, the first one dropped since it started before it.
-        const frames = (await page.evaluate(() => (window as unknown as { __frames: number[] }).__frames)).slice(1).sort((x, y) => x - y);
-        const p95Frame = frames[Math.floor(frames.length * 0.95)] ?? 0;
-        const p95 = Math.max(times[Math.floor(times.length * 0.95)], p95Frame - FRAME_MS);
-        const detail = `${times.length} moves, handler median ${times[times.length >> 1].toFixed(1)} ms, p95 ${times[Math.floor(times.length * 0.95)].toFixed(1)} ms; ${frames.length} frames, p95 ${p95Frame.toFixed(1)} ms, worst ${(frames[frames.length - 1] ?? 0).toFixed(1)} ms; against ${FRAME_MS.toFixed(1)} ms`;
-        if (p95 > FRAME_MS) throw new Error(detail);
-        return detail;
+        if (pours === 0) throw new Error(`the readout never named a plane: ${detail}`);
+        return `${detail}; a plane on ${pours} of 12 samples`;
       });
 
       // #2183: unchecking WebGL on the pour board keeps the page answering, or asks first. A view that
@@ -548,9 +586,10 @@ describe("the viewer improvements exercise", () => {
       });
     } finally {
       await context.close().catch(() => {});
-      for (const s of [probe, pb]) s.server.assertAlive();
+      for (const s of [probe, pb, dt]) s.server.assertAlive();
       await probe.server.stop();
       await pb.server.stop();
+      await dt.server.stop();
     }
 
     // The memory rows, one per server, against the baseline.

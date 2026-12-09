@@ -18,6 +18,11 @@
 // -keepout N clears a square of N by N vias at the board's centre on every layer, and cuts it out of
 // every plane, so a cursor there lies inside the planes' bounds with no copper near it. Measure's
 // snap then falls back to the view's own pick there (agni issue 2181).
+//
+// -ring-points and -outline-points draw each side of every plane's outer ring, and of the board
+// outline, as that many points, zigzagging wiggle mm inward so a polygon boolean keeps them. A team's
+// board has a plane ring of 114,060 points inside a 453-segment outline, and Measure's readout
+// measured one against the other on every move (agni issue 2289).
 package main
 
 import (
@@ -39,6 +44,8 @@ func main() {
 	parts := flag.Bool("parts", false, "place a part in every grid cell on the top and bottom sides")
 	pins := flag.Int("pins", 8, "pads on each part, in two rows; rounded up to even")
 	keepout := flag.Int("keepout", 0, "vias along each side of a copper-free square at the board's centre")
+	ringPoints := flag.Int("ring-points", 1, "points along each side of every plane's outer ring")
+	outlinePoints := flag.Int("outline-points", 1, "points along each side of the board outline")
 	flag.Parse()
 	if err := os.MkdirAll(filepath.Dir(*out), 0o750); err != nil {
 		fail(err)
@@ -48,7 +55,7 @@ func main() {
 		fail(err)
 	}
 	w := bufio.NewWriter(f)
-	write(w, board{cols: *cols, rows: *rows, planes: *planes, segments: *segs, meander: max(*meander, 1), parts: *parts, pins: max((*pins+1)/2*2, 2), keepout: max(*keepout, 0)})
+	write(w, board{cols: *cols, rows: *rows, planes: *planes, segments: *segs, meander: max(*meander, 1), parts: *parts, pins: max((*pins+1)/2*2, 2), keepout: max(*keepout, 0), ringPoints: max(*ringPoints, 1), outlinePoints: max(*outlinePoints, 1)})
 	if err := w.Flush(); err != nil {
 		fail(err)
 	}
@@ -69,6 +76,7 @@ type board struct {
 	parts                        bool
 	pins                         int
 	keepout                      int
+	ringPoints, outlinePoints    int
 }
 
 const (
@@ -153,7 +161,7 @@ func write(w *bufio.Writer, b board) {
 		p("          <StackupLayer layerOrGroupRef=%q materialType=\"COPPER\" thickness=\"0.035\"/>\n", l)
 	}
 	p("        </StackupGroup>\n      </Stackup>\n      <Step name=\"step\">\n        <Profile>\n")
-	rect(p, 0, 0, b.width(), b.height(), "          ")
+	rect(p, 0, 0, b.width(), b.height(), b.outlinePoints, "          ")
 	p("        </Profile>\n")
 	if b.parts {
 		b.partsXML(p)
@@ -258,7 +266,7 @@ func (b board) partsXML(p func(string, ...any)) {
 // plane writes one board-sized pour with a clearance hole around every via.
 func (b board) plane(p func(string, ...any), layer int) {
 	p("          <Set net=\"PLANE%d\">\n            <Features>\n              <Contour>\n", layer)
-	rect(p, inset, inset, b.width()-inset, b.height()-inset, "                ")
+	rect(p, inset, inset, b.width()-inset, b.height()-inset, b.ringPoints, "                ")
 	if b.keepout > 0 {
 		x0, y0, x1, y1 := b.keepoutRect()
 		p("                <Cutout>\n")
@@ -292,12 +300,30 @@ func (b board) plane(p func(string, ...any), layer int) {
 	p("              </Contour>\n            </Features>\n          </Set>\n")
 }
 
-// rect writes a closed rectangle as an IPC-2581 Polygon.
-func rect(p func(string, ...any), x0, y0, x1, y1 float64, indent string) {
+// wiggle is how far a side's odd points step inward, in mm, when a side has more than one point.
+const wiggle = 0.005
+
+// rect writes a closed rectangle as an IPC-2581 Polygon, with n points along each side. Past the
+// first, a side's odd points sit wiggle mm inward of the straight line.
+func rect(p func(string, ...any), x0, y0, x1, y1 float64, n int, indent string) {
 	p("%s<Polygon>\n", indent)
 	p("%s  <PolyBegin x=\"%.6f\" y=\"%.6f\"/>\n", indent, x0, y0)
-	for _, pt := range [][2]float64{{x1, y0}, {x1, y1}, {x0, y1}, {x0, y0}} {
-		p("%s  <PolyStepSegment x=\"%.6f\" y=\"%.6f\"/>\n", indent, pt[0], pt[1])
+	// Each side runs from one corner to the next, with the unit step inward of it.
+	sides := []struct{ ax, ay, bx, by, ix, iy float64 }{
+		{x0, y0, x1, y0, 0, 1},
+		{x1, y0, x1, y1, -1, 0},
+		{x1, y1, x0, y1, 0, -1},
+		{x0, y1, x0, y0, 1, 0},
+	}
+	for _, sd := range sides {
+		for i := 1; i <= n; i++ {
+			f := float64(i) / float64(n)
+			x, y := sd.ax+(sd.bx-sd.ax)*f, sd.ay+(sd.by-sd.ay)*f
+			if i < n && i%2 == 1 {
+				x, y = x+sd.ix*wiggle, y+sd.iy*wiggle
+			}
+			p("%s  <PolyStepSegment x=\"%.6f\" y=\"%.6f\"/>\n", indent, x, y)
+		}
 	}
 	p("%s</Polygon>\n", indent)
 }
