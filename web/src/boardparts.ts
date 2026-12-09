@@ -33,24 +33,28 @@ export function pageReadsParts(search: string): boolean {
   return new URLSearchParams(search).get(PARTS_PARAM) === "1";
 }
 
-// PartsSource is a board's catalog, the tokens to fetch its parts with, and the fetch to use.
-export interface PartsSource {
-  cat: BoardPartCatalog;
+// PartsFetcher is how a page fetches any catalog's parts: the tokens GetParts handed out with the
+// catalog, the fetch to use, and where the server serves parts, "/parts".
+export interface PartsFetcher {
   tokens: Record<string, string>;
   fetch: typeof globalThis.fetch;
-  // base is where the server serves parts, "/parts".
   base: string;
+}
+
+// PartsSource is a board's catalog with what fetches its parts.
+export interface PartsSource extends PartsFetcher {
+  cat: BoardPartCatalog;
 }
 
 // fetchPart fetches one part and decodes it as schema. A part the server refuses or no longer holds
 // throws NotFound, as an rpc does for a key the host no longer holds, so the viewer asks for the
 // catalog again: a token expires, and a restarted server holds other tokens' key.
-export async function fetchPart<D extends DescMessage>(src: PartsSource, ref: PartRef, schema: D): Promise<MessageShape<D>> {
+export async function fetchPart<D extends DescMessage>(src: PartsFetcher, ref: PartRef, schema: D): Promise<MessageShape<D>> {
   let buf: ArrayBuffer;
   try {
     buf = await fetchBlob(ref, { base: src.base, token: src.tokens[ref.hash], fetch: src.fetch });
   } catch (e) {
-    if (e instanceof BlobFetchError && e.kind === "status") throw new ConnectError(`board part ${ref.hash}: ${e.message}`, Code.NotFound);
+    if (e instanceof BlobFetchError && e.kind === "status") throw new ConnectError(`part ${ref.hash}: ${e.message}`, Code.NotFound);
     throw e;
   }
   return fromBinary(schema, new Uint8Array(buf));

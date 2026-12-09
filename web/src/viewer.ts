@@ -2,6 +2,7 @@ import type { Reach } from "./tracepick.js";
 import type { LayerHost } from "./layerpopover.js";
 import { partsFetch, snapshots } from "./api.js";
 import { pageReadsParts, partsFeatures, partsHalves, type PartsSource } from "./boardparts.js";
+import { SheetParts } from "./sheetparts.js";
 import type { SnapshotSource } from "./snapshots.js";
 import type { Busy } from "./busy.js";
 import { Code, ConnectError, type Client } from "@connectrpc/connect";
@@ -832,6 +833,8 @@ export class ViewerPresenter {
   // views draw from the same chunks (agni issue 2016), so it outlives the canvas showing another
   // sheet. It is null until a board is drawn in WebGL, and a new snapshot replaces it.
   private boardChunks: BoardChunks | null = null;
+  // sheetParts reads sheets from their parts under ?parts=1 (agni issue 2240), made on first use.
+  private sheetParts: SheetParts | null = null;
   // boardDrawnFor is the snapshot whose board the page has drawn, in the canvas or a view.
   private boardDrawnFor: string | null = null;
   // layerStore keeps a design's hidden layers in this browser. The composition root sets it, and
@@ -1060,6 +1063,18 @@ export class ViewerPresenter {
   // show.
   boardRowShown(name: string): boolean {
     return !this.hiddenLayers.has(name);
+  }
+
+  // packedSheetFromParts answers a sheet's packed drawing from its part when the page reads parts
+  // (?parts=1) and its engine reaches /parts/, and null otherwise (agni issue 2240).
+  async packedSheetFromParts(snapshot: string, sheetId: string, layout: string, symbols: SymbolSource): Promise<PackedSheet | null> {
+    if (!pageReadsParts(globalThis.location?.search ?? "")) return null;
+    if (!this.sheetParts) {
+      const fetch = partsFetch();
+      if (!fetch) return null;
+      this.sheetParts = new SheetParts(this.client, fetch);
+    }
+    return this.sheetParts.sheet(snapshot, sheetId, layout, symbols);
   }
 
   // boardCatalog asks for a board's rows and the keys of its two halves, and starts its chunks. A page
@@ -2679,7 +2694,8 @@ export class ViewerPresenter {
       console.info(`agni drew board ${artifactUri(this.doc.mount, this.doc.path)} in ${ms} ms: ${phases.line()}`);
       resp = { content: { case: undefined }, boardLayers: chunks.rows, boardStack: chunks.stack };
     } else {
-      resp = await this.client.getSheet({ snapshot, sheet: sheetId, layout: this.currentLayout, format, symbols });
+      const fromParts = sheetId !== "board" && format === SheetFormat.PACKED ? await this.packedSheetFromParts(snapshot, sheetId, this.currentLayout, symbols) : null;
+      resp = fromParts ? { content: { case: "packed", value: fromParts }, boardLayers: [], boardStack: undefined } : await this.client.getSheet({ snapshot, sheet: sheetId, layout: this.currentLayout, format, symbols });
       switch (resp.content.case) {
         case "packed":
           this.canvas.showSheet(resp.content.value);
