@@ -51,6 +51,22 @@ describe("PropertiesPresenter", () => {
     expect(ask.mock.calls.map((c) => c[1]).sort()).toEqual([SERVED_QUERIES.pinNames, SERVED_QUERIES.testPoints].sort());
   });
 
+  // agni issue 2319: the two queries build the engine's model on the server, about 16 MB on the pour
+  // board, so an open that selects nothing asks neither, and the first selection asks each once.
+  it("asks the engine nothing until a selection needs its answers, then once per open", async () => {
+    const getSummary = vi.fn(async () => design("g", ["3V3"]));
+    const ask = vi.fn(async (_uri: string, _q: string) => [] as string[][]);
+    const p = new PropertiesPresenter({ setState: () => {} }, { getSummary, drawn: () => null, ask });
+    p.setSheets({ mount: "m", path: "d", sheets, activeId: "s1" });
+    await vi.waitFor(() => expect(getSummary).toHaveBeenCalledTimes(1));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(ask).not.toHaveBeenCalled();
+    p.selectEntity({ kind: "net", net: "3V3" });
+    p.selectEntity({ kind: "net", net: "3V3" });
+    await vi.waitFor(() => expect(ask).toHaveBeenCalledTimes(2));
+    expect(ask.mock.calls.map((c) => c[1]).sort()).toEqual([SERVED_QUERIES.pinNames, SERVED_QUERIES.testPoints].sort());
+  });
+
   it("selects the sheet on screen for a click on empty paper, and follows it to the next sheet", () => {
     const { p, last } = harness();
     p.setSheets({ mount: "m", path: "d", sheets, activeId: "s1" });
