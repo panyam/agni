@@ -74,6 +74,7 @@ github.com/panyam/demokit v0.0.35/go.mod h1:NuNq8iFxV7HmqM1idz/jNvf/dOyk6LA9vc4X
 github.com/panyam/demokit/notebook v0.0.35 h1:kGb9JkiVwmWOyqAQ6gtL8jH4/KqR7bnI3roRBeozMww=
 github.com/panyam/demokit/notebook v0.0.35/go.mod h1:412YG4kCp9K/VqrfAg6cJqaBhcRQOi0Jc81Nc75nf0k=
 github.com/panyam/goapplib v0.8.16 h1:fUiB4AG6bvSNsjAPXwqLKTlpqW72r2pt2hNCA+IXTrI=
+github.com/panyam/goapplib v0.8.16/go.mod h1:URCDhSax6vu+McHuMUYYQYhSfzPmDEKQ7wGEPZnu6mA=
 github.com/panyam/goapplib/storage v0.8.16 h1:s3ProoDSNE8RCpnj0VHr4AMsYjJZPPR8d/Mk1vFzMAU=
 github.com/panyam/goapplib/storage v0.8.16/go.mod h1:hBABEY8M/Q+nAJl5A+KuXJKn6L07GABz+/u1r/zoixc=
 github.com/panyam/gocurrent v0.1.5 h1:vTS/D8XWq3+tK8fo6ljufbXeiF+9bSMWS8VuIDUqT8c=

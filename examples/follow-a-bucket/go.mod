@@ -95,6 +95,7 @@ require (
 	github.com/muesli/cancelreader v0.2.2 // indirect
 	github.com/muesli/termenv v0.16.0 // indirect
 	github.com/panyam/demokit/notebook v0.0.35 // indirect
+	github.com/panyam/goapplib v0.8.16 // indirect
 	github.com/panyam/goapplib/storage/drivers/azblob v0.8.16 // indirect
 	github.com/panyam/goapplib/storage/drivers/gcs v0.8.16 // indirect
 	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.16 // indirect
