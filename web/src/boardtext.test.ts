@@ -84,7 +84,7 @@ describe("SmartText", () => {
     smart.measure();
     expect(ref.hasAttribute(SMART_OFF)).toBe(false);
     expect(val.hasAttribute(SMART_OFF)).toBe(true);
-    expect(root.dataset.smartText).toBe("1/2");
+    expect(smart.counts()).toEqual({ shown: 1, measured: 2 });
     setting.set("value", "on");
     expect(val.hasAttribute(SMART_OFF)).toBe(false);
     smart.dispose();

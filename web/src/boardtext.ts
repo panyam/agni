@@ -242,8 +242,15 @@ export class SmartText {
         else l.el.removeAttribute(SMART_OFF);
       }
     });
-    if (this.root instanceof HTMLElement) this.root.dataset.smartText = `${kept.size}/${this.labels.length}`;
+    this.shownCount = kept.size;
   }
+
+  // counts is how many Smart labels the last placement drew, of how many it measured. It writes
+  // nothing to the page: an attribute on the drawing's stage broke Measure's first clicks in SVG.
+  counts(): { shown: number; measured: number } {
+    return { shown: this.shownCount, measured: this.labels.length };
+  }
+  private shownCount = 0;
 
   private readonly onMove = (e: PointerEvent): void => {
     this.cursor = { x: e.clientX, y: e.clientY };
