@@ -114,6 +114,12 @@ func (m *MemoryPartStore) Has(ctx context.Context, h blobs.Hash) (bool, error) {
 	return false, err
 }
 
+// SignURL returns blobs.ErrUnsupported. Parts live in memory, so no bucket can answer for
+// them, and blobs.Handler streams them instead of redirecting.
+func (m *MemoryPartStore) SignURL(context.Context, blobs.Hash, string, blobs.SignOptions) (string, error) {
+	return "", blobs.ErrUnsupported
+}
+
 // Stat answers the part's size.
 func (m *MemoryPartStore) Stat(ctx context.Context, h blobs.Hash) (int64, error) {
 	p, err := m.part(h)

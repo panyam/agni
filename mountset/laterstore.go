@@ -162,6 +162,12 @@ func (b *laterBlobs) Stat(ctx context.Context, h blobs.Hash) (int64, error) {
 	return d.Stat(ctx, h)
 }
 
+// SignURL returns blobs.ErrUnsupported. The blobs live in a local folder, as a blobs.Dir's do,
+// so blobs.Handler streams them instead of redirecting.
+func (b *laterBlobs) SignURL(context.Context, blobs.Hash, string, blobs.SignOptions) (string, error) {
+	return "", blobs.ErrUnsupported
+}
+
 // PutEncoded refuses, as Put does, since a read-only reader never writes.
 func (b *laterBlobs) PutEncoded(context.Context, blobs.Hash, string, io.Reader) error {
 	return errReadOnlyBlobs
