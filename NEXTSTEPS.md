@@ -9,16 +9,16 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `feac4828`.
+Last pruned 2026-12-09, at `8e506b9e`.
 
 ## At a glance
 
 **Mission #2275 (set up a customer on their own Azure from one `azure:` section) is active since
-2026-12-09.** PR 2281 closed #2274, #2277, #2268 and #2279, and added `make -C exercises azure`
-(#2266, open for `AZURE=live`). On kind at `8f523841` the exercise passes steps 2 to 6. Step 1
-waits on #2267 (the `azure:` section, next ready) and #2269 (`agni serve --check`). #2293 holds the
-gaps the run found. The exercise works around two of them, the chart's required GitHub App and a
-bootstrap mount over an empty container.
+2026-12-09.** 5 of 7 closed. PR 2281 closed #2274, #2277, #2268 and #2279, and PR 2295 closed #2267
+(serve.yaml's and the chart's `azure:` section, `internal/azurecfg`) and #2269 (`agni serve
+--check`). `make -C exercises azure` passes all six steps on kind at `8e506b9e`. Next ready is #2293:
+the exercise still puts a note into the empty drop container before install (item 2), and items 3
+and 4 are open. #2266 stays open for `AZURE=live`, a run against a real sandbox subscription.
 
 **Mission #2276 (an MCP client signs in to agni through Entra) is active since 2026-12-09.** 5 of
 6 tickets closed. PR 2288 closed #2270 to #2273, and PR 2296 closed #2292: 30-day sign-ins, a
