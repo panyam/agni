@@ -70,10 +70,10 @@ github.com/mattn/go-isatty v0.0.20 h1:xfD0iDuEKnDkl03q4limB+vH+GxLEtL/jb4xVJSWWE
 github.com/mattn/go-isatty v0.0.20/go.mod h1:W+V8PltTTMOvKvAeJH7IuucS94S2C6jfK/D7dTCTo3Y=
 github.com/ncruces/go-strftime v1.0.0 h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOFAw7w=
 github.com/ncruces/go-strftime v1.0.0/go.mod h1:Fwc5htZGVVkseilnfgOVb9mKy6w1naJmn9CehxcKcls=
-github.com/panyam/goapplib v0.8.13 h1:uuMF6IezDy7VvhA0yHxY97JqYJ6lticgSsjHB2rT0ho=
-github.com/panyam/goapplib v0.8.13/go.mod h1:e1yTto03hMARBMpMqa3ZcfsAc86vq3ccqIOys5yAT4A=
-github.com/panyam/goapplib/storage v0.8.13 h1:dq09ED7lm4KxpR/zXc1/mi7qCbyk2kAJ82RrGt8ARug=
-github.com/panyam/goapplib/storage v0.8.13/go.mod h1:hBABEY8M/Q+nAJl5A+KuXJKn6L07GABz+/u1r/zoixc=
+github.com/panyam/goapplib v0.8.14 h1:2Ui63uY0KTZXKW2RI7WxiP8/AgUfDT+M1xzTT3v3uow=
+github.com/panyam/goapplib v0.8.14/go.mod h1:URCDhSax6vu+McHuMUYYQYhSfzPmDEKQ7wGEPZnu6mA=
+github.com/panyam/goapplib/storage v0.8.14 h1:Ims9EW6fpeaMP130dG9n1ibFuNOZMeiK4u7nH1PczMY=
+github.com/panyam/goapplib/storage v0.8.14/go.mod h1:hBABEY8M/Q+nAJl5A+KuXJKn6L07GABz+/u1r/zoixc=
 github.com/panyam/gocurrent v0.1.5 h1:vTS/D8XWq3+tK8fo6ljufbXeiF+9bSMWS8VuIDUqT8c=
 github.com/panyam/gocurrent v0.1.5/go.mod h1:456+JKFMjKaVYkAk6zeqPE+5NYjnvgg9CwMLDcaXKS4=
 github.com/panyam/goutils v0.1.17 h1:zHyDnNJKnDNu8ph2GJkrmEwdGY7xTRSyGPJe2xD6fHA=
