@@ -1,0 +1,94 @@
+---
+title: "Reading a design through its parts"
+description: "How analysis reads a design from its parts: pure handles on decoded parts, one service per part kind that owns fetching and the budget, aggregates for a board or a schematic, and a run scope that holds what a rule run reads."
+---
+
+A server with an answers store runs every rule on a 10-layer pour board. The rules ask `check.Model`
+for whole slices, such as `BoardNets()`, and the model builds all of them from one parsed board. So
+the server restores the whole board as one blob before the first rule runs, and on the pour board
+that open peaks at about 1082 MiB, against 707 MiB for a cold parse of the file (agni issue 2302).
+The viewer already reads the same board one part at a time ([A design as parts](../parts/)).
+
+This page describes how analysis reads a design through its parts as well. The model becomes a facade
+over four levels. Each level answers one kind of question, and only one level fetches anything.
+
+| Level | Example | Holds | Fetches |
+|---|---|---|---|
+| Instance | `layer.FeaturesNear(box)` | one decoded part | nothing |
+| Kind service | `Layers.Get(ref)`, `Layers.BatchGet(refs)` | every part of one kind, across designs | parts, from its host's source |
+| Aggregate | `board.Net("GND")` | the catalog of one board or schematic | through kind services |
+| Design | `design.BoardNameFor(net)` | a board and its schematics together | through aggregates |
+
+## Instances
+
+A `Layer` is one copper layer's decoded part, plus what is built from it, such as a spatial index.
+Its methods are pure, so a rule that reads a layer behaves the same on every host and in a test. A
+handle is a projection of the proto part under C8. The proto stays the storage and wire contract,
+and the generated types get no methods of their own.
+
+## Kind services
+
+Each part kind has one service: `Layers`, `Drills`, `NetIndexes`, and later `Sheets`. A via joins
+several layers, so `Drills` stores each via once, and a layer asks it for the vias that span it.
+
+A kind service creates, reads and deletes its parts, and reads them in batches.
+
+- **Create.** A producer writes a part when the design is written (`service/partset.go`).
+- **Get** returns one handle, decoding the part on a miss.
+- **BatchGet** returns several handles, fetched in parallel, for a question that spans layers.
+- **Delete.** The cache evicts a kind's parts under the kind's share of the budget, and the store's
+  sweep removes a part no manifest names.
+
+A part is immutable under its hash, so a kind service has no update. A changed layer is a new part.
+
+The host chooses where a kind service reads from. The rules, the handles and the aggregates are the
+same on every host.
+
+| Host | A kind service reads |
+|---|---|
+| Server | parts from the store, lazily, under its share of `--design-cache-bytes` |
+| Browser engine | parts from the browser's part cache (agni issue 2278), under a tab's budget |
+| CLI | the file it was given, parsed once and kept, since one run reads all of it |
+
+A server may still read a small board eagerly, so a board like Jetson behaves as it did before parts.
+
+## Aggregates
+
+A `Board` holds its catalog of parts and no geometry. It answers a question across layers by asking
+the kind services. `board.Net(n)` reads the net index to find the layers the net touches, batch-gets
+those layers, and asks `Drills` for the net's vias. A `Schematic` has the same shape over `Sheets`
+(agni issue 2240).
+
+## The design
+
+Some questions need a board and a schematic together. A board net takes the schematic's name for the
+net with the same pads (agni issue 1946). At the design level that rename asks for one net's pads when
+a rule needs the net's name, rather than walking the whole board when the model is built. `check.Model`
+is the facade over this level, so rules keep reading through the model.
+
+## The run scope
+
+Each Get or BatchGet inside a rule run pins its part to the run, and the run releases its pins when
+it ends. Within a run the cache never evicts a part the run holds, so a rule that reads a layer
+twice decodes it once. A run whose parts cannot fit is refused with `resource_exhausted`, as a read
+that cannot fit is today, and it never loads and drops in a loop. No level tracks lifetimes on its
+own.
+
+## Not proto services
+
+These levels are Go interfaces inside one process, and the browser engine runs the same Go in wasm.
+The wire stays as [A design as parts](../parts/) describes it, `GetParts` and `/parts/{hash}`. A
+binding can wrap the levels for another surface, while the core stays small.
+
+## Order of work
+
+Agni issue 2302 builds the `Layers`, `Drills` and `NetIndexes` kind services, the `Board` aggregate
+and the run scope, in three steps.
+
+1. Handles and the kind services over the board parsed today, read eagerly. The rules move onto the
+   handles, and every rule's results stay the same, byte for byte.
+2. Lazy kind services on the server, and the per-layer, drill and net-index parts they read.
+3. Each kind's share of the budget, enforced through the run's pins.
+
+`Schematic`, and design questions beyond the net renames, come when a rule or the browser engine
+needs them. The design was discussed on agni issue 2196.
