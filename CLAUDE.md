@@ -54,6 +54,7 @@ These hold the detail. Each loads when a session reads files in its directory.
 - `internal/mcpserver`, `intake`, `datasheet`, `protos`, `clients`, `examples`, `docsite`,
   `hack`: MCP, sanitized summaries, datasheets, proto generation, the language clients, examples,
   docs, samples and seeds.
+- `exercises`: each mission's exercise, `make -C exercises <name>`, and how to add one.
 - `CONTRIBUTING.md`: the gate, the wiring edit-lists per subsystem, shell and test traps.
 
 ## Package layout

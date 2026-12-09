@@ -1,5 +1,5 @@
 #!/bin/sh
-# Holds hack/exercise_formats.sh's table step to canned `go test -json` output. It needs no corpus.
+# Holds exercises/formats.sh's table step to canned `go test -json` output. It needs no corpus.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
@@ -52,11 +52,11 @@ cat >"$t/broken.json" <<'EOF'
 {"Action":"fail","Package":"r","Elapsed":0}
 EOF
 
-[ -x "$here/exercise_formats.sh" ] || fail "hack/exercise_formats.sh is missing or not executable"
-"$here/exercise_formats.sh" rows KiCad "$t/kicad.json" >"$t/kicad.tsv"
-"$here/exercise_formats.sh" rows "ODB++ DRC" "$t/pour.json" >"$t/pour.tsv"
-"$here/exercise_formats.sh" rows Broken "$t/broken.json" >"$t/broken.tsv"
-"$here/exercise_formats.sh" rows EDIF "$t/edif.json" >"$t/edif.tsv"
+[ -x "$here/formats.sh" ] || fail "exercises/formats.sh is missing or not executable"
+"$here/formats.sh" rows KiCad "$t/kicad.json" >"$t/kicad.tsv"
+"$here/formats.sh" rows "ODB++ DRC" "$t/pour.json" >"$t/pour.tsv"
+"$here/formats.sh" rows Broken "$t/broken.json" >"$t/broken.tsv"
+"$here/formats.sh" rows EDIF "$t/edif.json" >"$t/edif.tsv"
 
 tab=$(printf '\t')
 want() { grep -qxF "$2" "$t/$1" || { echo "got $1:" >&2; cat "$t/$1" >&2; fail "no row: $2"; }; }
@@ -71,8 +71,8 @@ want edif.tsv "EDIF${tab}CLAYR6.EDF${tab}the top page, 74 parts${tab}no oracle; 
 [ "$(wc -l <"$t/kicad.tsv" | tr -d ' ')" = 4 ] || { cat "$t/kicad.tsv" >&2; fail "want 4 KiCad rows"; }
 [ "$(wc -l <"$t/pour.tsv" | tr -d ' ')" = 1 ] || fail "want 1 pour row"
 
-cat "$t/kicad.tsv" "$t/pour.tsv" | "$here/exercise_formats.sh" table >"$t/table"
+cat "$t/kicad.tsv" "$t/pour.tsv" | "$here/formats.sh" table >"$t/table"
 head -1 "$t/table" | grep -q '^format  *corpus file  *read  *compared  *verdict$' || { cat "$t/table" >&2; fail "table header"; }
 grep -q '^KiCad  *royalblue54L-feather  .*  does not read$' "$t/table" || { cat "$t/table" >&2; fail "table row for royalblue"; }
 [ "$(wc -l <"$t/table" | tr -d ' ')" = 7 ] || { cat "$t/table" >&2; fail "want a header, a rule and 5 rows"; }
-echo "ok   exercise_formats turns go test -json into one row per corpus file, and keeps a read failure visible"
+echo "ok   exercises/formats.sh turns go test -json into one row per corpus file, and keeps a read failure visible"

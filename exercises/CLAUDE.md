@@ -1,0 +1,31 @@
+# exercises/
+
+Each mission has one exercise: a run of the product that walks the mission's steps and prints a step
+table. They live here (agni issue 2284).
+
+## Layout
+
+- `exercises.mk` holds the rules. The top-level Makefile includes it, so each one runs from the repo
+  root as `make exercise-<name>`, with the root's variables and prerequisites.
+- `Makefile` runs them by their short names: `make -C exercises viewer-review` is
+  `make exercise-viewer-review`. Any `VAR=value` passes through. `make -C exercises` lists them.
+- A rule keeps the `exercise-` prefix inside `exercises.mk`, since the root already has targets such
+  as `walk`, `formats` and `checks`.
+- The shell and Python scripts an exercise runs sit here beside it, named without the prefix. Each
+  finds the repo root as `$(dirname "$0")/..`, and recipes run from the root.
+- A browser exercise's spec stays in `web/browser/`. `web/browser/CLAUDE.md` covers the walks, their
+  `waitsOn` tickets and `hack/closed_tickets.sh`.
+
+## Adding one
+
+- Add the rule and its comment to `exercises.mk`: the mission, the ticket, what it runs and the
+  variables it takes. A rule in the root Makefile fails `make exercises-check`, in the gate.
+- Write under `$(EXERCISE_OUT)`, which is `/tmp/agni-exercise` by default, never into the repo.
+- Its first version may fail. Each failing step is a ticket on the mission.
+- The mission issue's Exercise section names it by its short form, `make -C exercises <name>`.
+
+## Traps
+
+- `exercises.mk` is included where the exercises used to start in the root Makefile, before the dev
+  server's `STORE` and the demo's `DEMO_OUT`. `make` keeps the first `?=`, so moving the include
+  changes `STORE` for `design-store` and `DEMO_OUT` for `public-demo`.
