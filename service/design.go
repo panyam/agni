@@ -1,14 +1,14 @@
 package service
 
 import (
-	"slices"
 	"context"
 	"errors"
 	"fmt"
+	"github.com/panyam/agni/core/num"
 	"github.com/panyam/goapplib/compress"
 	"github.com/panyam/goapplib/storage/mounts"
-	"github.com/panyam/agni/core/num"
 	"path"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -18,8 +18,8 @@ import (
 	"github.com/panyam/agni/core/graph"
 	"github.com/panyam/agni/core/render"
 	"github.com/panyam/agni/core/report"
-	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/expect"
