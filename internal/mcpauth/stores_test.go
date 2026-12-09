@@ -1,6 +1,7 @@
 package mcpauth
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -29,5 +30,21 @@ func TestARevokedTokenIsRefusedOnEveryReplicaUntilItExpires(t *testing.T) {
 	}
 	if other.IsRevoked("jti/b") {
 		t.Error("a revocation past the token's expiry still refuses it")
+	}
+}
+
+// A record's name holds no character a file name refuses, such as a subject's colon on Windows, and
+// two ids never share one (agni issue 2272).
+func TestRecordNamesAreFileNamesAndDistinct(t *testing.T) {
+	seen := map[string]string{}
+	for _, id := range []string{"oidc:ada@example.com", "oidc_ada@example.com", "a/b", "a_b", "a.b", `a\b`} {
+		k := recordKey(id)
+		if strings.ContainsAny(k, `:/\*?"<>|.`) {
+			t.Errorf("%q names its record %q, which a file name refuses", id, k)
+		}
+		if other, ok := seen[k]; ok {
+			t.Errorf("%q and %q share the record %q", id, other, k)
+		}
+		seen[k] = id
 	}
 }

@@ -215,10 +215,12 @@ func TestOpenALiveDatabaseOrDatastore(t *testing.T) {
 func TestMCPAuthKeepsClientsAndRevocationsInTheStore(t *testing.T) {
 	for _, backend := range []string{"file", "sqlite"} {
 		t.Run(backend, func(t *testing.T) {
+			// file:///C:/... on Windows, file:///tmp/... elsewhere.
+			path := func(p string) string { return "/" + strings.TrimPrefix(filepath.ToSlash(p), "/") }
 			dir := t.TempDir()
-			u := "file://" + filepath.ToSlash(dir)
+			u := "file://" + path(dir)
 			if backend == "sqlite" {
-				u = "sqlite://" + filepath.ToSlash(filepath.Join(dir, "agni.db"))
+				u = "sqlite://" + path(filepath.Join(dir, "agni.db"))
 			}
 			mcpAuthRoundTrip(t, u)
 		})

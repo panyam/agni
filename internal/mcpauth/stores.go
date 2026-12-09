@@ -5,9 +5,10 @@ package mcpauth
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"strings"
 	"time"
 
 	"github.com/panyam/oneauth/core"
@@ -76,7 +77,10 @@ func (b blacklist) IsRevoked(jti string) bool {
 	return true
 }
 
-// recordKey makes a jti safe as a record name, which may not hold a slash.
+// recordKey names id's record: the hex of its SHA-256. A subject such as oidc:ada@example.com or a
+// jti may hold a character no file name takes, such as a colon on Windows, and a name made by
+// replacing those would give two ids one record.
 func recordKey(id string) string {
-	return strings.NewReplacer("/", "_", "\\", "_", ".", "_").Replace(id)
+	sum := sha256.Sum256([]byte(id))
+	return hex.EncodeToString(sum[:])
 }
