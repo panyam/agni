@@ -883,6 +883,12 @@ func (s *fileSet) add(abs, rel string) error {
 	if err != nil {
 		return err
 	}
+	s.addBytes(rel, b)
+	return nil
+}
+
+// addBytes records b under rel.
+func (s *fileSet) addBytes(rel string, b []byte) {
 	sum := sha256.Sum256(b)
 	h := "sha256:" + hex.EncodeToString(sum[:])
 	s.files = append(s.files, &webapi.SnapshotFile{Path: rel, Sha256: h, Size: int64(len(b))})
@@ -890,7 +896,6 @@ func (s *fileSet) add(abs, rel string) error {
 		s.byHash = map[string][]byte{}
 	}
 	s.byHash[h] = b
-	return nil
 }
 
 // localFiles reads a file, or every file under a folder by its path relative to the folder. Hidden

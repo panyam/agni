@@ -2,10 +2,13 @@ package main
 
 import (
 	"context"
+	"io/fs"
 	"net/http"
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -197,5 +200,83 @@ func TestABoardDroppedIntoAContainerAfterItsMountIsPrepared(t *testing.T) {
 		if v := a.GetSource().GetNewerVersion(); v != "" {
 			t.Errorf("after the change, artifact %s is marked newer at the source (%s) rather than synced", a.GetName(), v)
 		}
+	}
+}
+
+// A drop that brings its project and its symbol library in the same container, after the mount was
+// made, becomes a design under that project's pack and with its symbols (agni issue 2293). The mount's
+// own view is pinned at the version it had when it was made, so the ingest lists and reads those
+// folders from the container as it is now. `make test-stores` runs this against Azurite.
+func TestADropBringsItsProjectAndSymbolsAfterItsMountIsMade(t *testing.T) {
+	endpoint, c := azurite(t)
+	ctx := context.Background()
+	name := newBlobContainer(t, c, true)
+	putBlob(t, c, name, "_about/README.txt", []byte("Drop each project in a folder of its own.\n"))
+	root := t.TempDir()
+	srv := serveAnswers(t, viewerOpts{
+		store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26,
+		azblobEndpoint: endpoint, ingest: []string{"boards"}, poll: 100 * time.Millisecond,
+		bootstrap: &service.BootstrapPlan{Mounts: []service.BootstrapMount{{ID: "boards", Source: "azblob://" + azuriteAccount + "/" + name}}},
+	})
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.url)
+	packs := webapiconnect.NewPackServiceClient(http.DefaultClient, srv.url)
+
+	src := "../../examples/tutorial-project"
+	err := filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		rel, _ := filepath.Rel(src, p)
+		rel = filepath.ToSlash(rel)
+		if strings.HasPrefix(rel, "tools/") || strings.HasPrefix(rel, "boards/gateway-rev-b/") {
+			return nil
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		putBlob(t, c, name, "tutorial/"+rel, b)
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var design *webapi.Design
+	deadline := time.Now().Add(60 * time.Second)
+	for design == nil || len(design.GetPacks()) == 0 {
+		if time.Now().After(deadline) {
+			t.Fatalf("the dropped design did not become a design under its project's pack within 60s; last %v", design)
+		}
+		time.Sleep(50 * time.Millisecond)
+		if got, err := designs.GetDesign(ctx, connect.NewRequest(&webapi.GetDesignRequest{Name: "designs/gateway"})); err == nil {
+			design = got.Msg
+		}
+	}
+	pack, err := packs.GetPack(ctx, connect.NewRequest(&webapi.GetPackRequest{Name: design.GetPacks()[0]}))
+	if err != nil {
+		t.Fatalf("the design names the pack %s, which the server doesn't hold: %v", design.GetPacks()[0], err)
+	}
+	var packFiles []string
+	for _, f := range pack.Msg.GetFiles() {
+		packFiles = append(packFiles, f.GetPath())
+	}
+	for _, want := range []string{"profiles/", "params/"} {
+		if !slices.ContainsFunc(packFiles, func(p string) bool { return strings.HasPrefix(p, want) }) {
+			t.Errorf("the project's pack holds %v; want its %s folder, read from the container as it is now", packFiles, want)
+		}
+	}
+	arts, err := designs.ListArtifacts(ctx, connect.NewRequest(&webapi.ListArtifactsRequest{Parent: "designs/gateway"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	symbols := 0
+	for _, a := range arts.Msg.GetArtifacts() {
+		if path.Base(a.GetName()) == "symbols" {
+			symbols = len(a.GetFiles())
+		}
+	}
+	if symbols == 0 {
+		t.Error("the design has no symbols artifact with files; want the symbols folder its design.yaml names")
 	}
 }
