@@ -39,8 +39,9 @@ var viewerBundle = func() (dir, how string, err error) {
 // noViewerHint finishes the sentence a refusal starts when viewerBundle had nothing to give.
 func noViewerHint(err error) string {
 	if errors.Is(err, webbundle.ErrNoBundle) {
-		return "This build carries no viewer and is not a release, so it has none to download. A release binary " +
-			"(https://github.com/panyam/agni/releases) or `go install github.com/panyam/agni/cmd/agni@latest` has one"
+		return fmt.Sprintf("This build carries no viewer and reports %s, not a release tag, so it has none to download. "+
+			"A release binary (https://github.com/panyam/agni/releases) or `go install github.com/panyam/agni/cmd/agni@latest` "+
+			"run outside an agni checkout has one", version.Version())
 	}
 	return fmt.Sprintf("Getting the viewer failed: %v", err)
 }

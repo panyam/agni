@@ -65,8 +65,10 @@ folder of designs. It defaults to `web`. A repo checkout keeps them there, so fr
 leave it off.
 
 With no web dir at all, a release binary finds its own viewer. A `go install` of a release tag
-downloads the bundle its release attached. A build that is not a release, such as `make agni` or
-`go install ...@main`, has no bundle, so `agni serve` serves the API alone. The run says so on
+downloads the bundle its release attached. So does a build from a clean checkout of a release tag,
+such as `make install` at `v0.15.14`. A build that is not a release has no bundle, so `agni serve`
+serves the API alone. `make agni` on a branch, `go install ...@main` and a checkout with uncommitted
+changes all build one. `agni version` prints a tag such as `v0.15.14` for a release build. The run says so on
 stderr, and `/` answers with a short text page listing the services and how to get the viewer. The
 Connect API, `/healthz`, and the rule and relation doc images all work. A script or the
 [Python client](../../build/other-languages/) needs nothing more.
