@@ -1,0 +1,50 @@
+package model
+
+import (
+	"context"
+
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+)
+
+// Board is how a rule or a relation reads a board: as handles fetched from parts, never as one parsed
+// blob (agni issue 2302, docsite architecture/reading-parts.md). It is the aggregate over a board's
+// part catalog. It holds the catalog and no geometry of its own, and every read goes through a kind
+// service, so a host decides where each part comes from and what it keeps.
+//
+// Every read takes the caller's context and can fail, since a host may fetch a part from a store or
+// refuse one its budget cannot hold. A failed read returns an error and never an empty answer, so a
+// caller can tell "no copper" from "could not read it". A rule that cannot adapt to the error reports
+// it through check.ReadsBoard.
+//
+// A model built without a board answers an empty Board: no nets, no zones, no features, no
+// placements, and 0 units per millimetre. Its reads never fail.
+type Board interface {
+	// NetNames lists the nets with copper on the board, in the board's own order. The order is the
+	// file's, and a rule that breaks ties by board order reads it here.
+	NetNames() []string
+	// Net returns one net's copper. ok is false for a name NetNames does not list.
+	Net(ctx context.Context, name string) (n BoardNet, ok bool, err error)
+	// BatchNets returns the named nets' copper in the order named, fetched together. A name NetNames
+	// does not list is left out.
+	BatchNets(ctx context.Context, names []string) ([]BoardNet, error)
+	// Zones returns the regions the designer drew to be filled, each with its net and layer (agni
+	// 1410). A zone is intent, and a net's copper is in Net.
+	Zones(ctx context.Context) ([]BoardZone, error)
+	// Features returns the board's features as the measuring tool reads them: each track, arc, pad,
+	// via and pour, and each part's courtyard (agni issue 2177), in the board's own units.
+	Features(ctx context.Context) ([]*geom.BoardFeature, error)
+	// Placements returns each placed part as the board file places it: its side, rotation and height,
+	// and its pads in the footprint's own frame (agni issue 2173).
+	Placements(ctx context.Context) ([]*geom.ComponentPlacement, error)
+}
+
+// Parts is a kind service: it reads one kind of part by its ref, for every design a host holds. The
+// ref is the part's key in its board's catalog. Get returns one part, and BatchGet returns several in
+// the order asked, fetched together, failing as a whole if any one fails.
+//
+// A part is immutable under its ref, so a kind service has no update. Writing parts and dropping them
+// belong to the host's producers and its cache (agni issue 2302, step 2).
+type Parts[T any] interface {
+	Get(ctx context.Context, ref string) (T, error)
+	BatchGet(ctx context.Context, refs []string) ([]T, error)
+}

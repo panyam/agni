@@ -69,6 +69,15 @@ func (m *irModel) attachBoard() {
 	for _, z := range bg.Zones {
 		m.boardZones = append(m.boardZones, BoardZone{Net: name(z.Net), Layer: z.Layer, Outline: z.GetOutline().GetPoints()})
 	}
+	m.boardView = newEagerBoard(bg, m.boardNets, m.boardZones)
+}
+
+// Board returns the board's handles. A model built without a board answers noBoard.
+func (m *irModel) Board() Board {
+	if m.boardView == nil {
+		return noBoard{}
+	}
+	return m.boardView
 }
 
 // RoutedLength is a board net's copper length along its tracks, in the board's units, in all and on

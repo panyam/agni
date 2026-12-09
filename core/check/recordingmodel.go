@@ -68,6 +68,12 @@ func (r *RecordingModel) PartSpec(refDes string) *parampb.PartSpec {
 	return r.Model.PartSpec(refDes)
 }
 
+// Board reads the board tier.
+func (r *RecordingModel) Board() Board {
+	r.note(TierBoard)
+	return r.Model.Board()
+}
+
 // BoardNets reads the board tier.
 func (r *RecordingModel) BoardNets() []BoardNet {
 	r.note(TierBoard)

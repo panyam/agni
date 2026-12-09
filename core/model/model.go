@@ -280,6 +280,9 @@ type Model interface {
 	// net from the result set entirely.
 	ReachToTerminus(start *ir.Net, hops int) Reach
 	Between(from, to *ir.Net, class ComponentClass, hops int) bool
+	// Board returns the board's handles, read through kind services (agni issue 2302). A model built
+	// without a board answers an empty Board whose reads never fail.
+	Board() Board
 	// BoardNets returns each net's routed copper from the board-geometry sidecar (board tier, WS3-008).
 	// Empty when the model was built without a board; see check.WithBoard.
 	BoardNets() []BoardNet
