@@ -34152,6 +34152,15 @@ impl serde::Serialize for SheetPartCatalog {
         if !self.sheets.is_empty() {
             len += 1;
         }
+        if !self.design_ref.is_empty() {
+            len += 1;
+        }
+        if !self.undrawn.is_empty() {
+            len += 1;
+        }
+        if !self.back_annotated.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.SheetPartCatalog", len)?;
         if !self.layout.is_empty() {
             struct_ser.serialize_field("layout", &self.layout)?;
@@ -34163,6 +34172,15 @@ impl serde::Serialize for SheetPartCatalog {
         }
         if !self.sheets.is_empty() {
             struct_ser.serialize_field("sheets", &self.sheets)?;
+        }
+        if !self.design_ref.is_empty() {
+            struct_ser.serialize_field("designRef", &self.design_ref)?;
+        }
+        if !self.undrawn.is_empty() {
+            struct_ser.serialize_field("undrawn", &self.undrawn)?;
+        }
+        if !self.back_annotated.is_empty() {
+            struct_ser.serialize_field("backAnnotated", &self.back_annotated)?;
         }
         struct_ser.end()
     }
@@ -34177,6 +34195,11 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
             "layout",
             "symbols",
             "sheets",
+            "design_ref",
+            "designRef",
+            "undrawn",
+            "back_annotated",
+            "backAnnotated",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -34184,6 +34207,9 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
             Layout,
             Symbols,
             Sheets,
+            DesignRef,
+            Undrawn,
+            BackAnnotated,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -34208,6 +34234,9 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
                             "layout" => Ok(GeneratedField::Layout),
                             "symbols" => Ok(GeneratedField::Symbols),
                             "sheets" => Ok(GeneratedField::Sheets),
+                            "designRef" | "design_ref" => Ok(GeneratedField::DesignRef),
+                            "undrawn" => Ok(GeneratedField::Undrawn),
+                            "backAnnotated" | "back_annotated" => Ok(GeneratedField::BackAnnotated),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -34230,6 +34259,9 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
                 let mut layout__ = None;
                 let mut symbols__ = None;
                 let mut sheets__ = None;
+                let mut design_ref__ = None;
+                let mut undrawn__ = None;
+                let mut back_annotated__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Layout => {
@@ -34250,12 +34282,33 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
                             }
                             sheets__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::DesignRef => {
+                            if design_ref__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("designRef"));
+                            }
+                            design_ref__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Undrawn => {
+                            if undrawn__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("undrawn"));
+                            }
+                            undrawn__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::BackAnnotated => {
+                            if back_annotated__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("backAnnotated"));
+                            }
+                            back_annotated__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(SheetPartCatalog {
                     layout: layout__.unwrap_or_default(),
                     symbols: symbols__.unwrap_or_default(),
                     sheets: sheets__.unwrap_or_default(),
+                    design_ref: design_ref__.unwrap_or_default(),
+                    undrawn: undrawn__.unwrap_or_default(),
+                    back_annotated: back_annotated__.unwrap_or_default(),
                 })
             }
         }

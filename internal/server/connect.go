@@ -300,6 +300,16 @@ func (a *DesignView) GetBoardParts(ctx context.Context, req *connect.Request[web
 	return connect.NewResponse(resp), nil
 }
 
+// GetSheetParts answers a schematic's catalog of sheet parts (agni issue 2240), not immutable for
+// the same reason as GetBoardParts.
+func (a *DesignView) GetSheetParts(ctx context.Context, req *connect.Request[webapi.GetSheetPartsRequest]) (*connect.Response[webapi.GetSheetPartsResponse], error) {
+	resp, err := a.svc.GetSheetParts(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
 func (a *DesignView) HighlightSheet(ctx context.Context, req *connect.Request[webapi.HighlightSheetRequest]) (*connect.Response[webapi.HighlightSheetResponse], error) {
 	resp, err := a.svc.HighlightSheet(ctx, req.Msg)
 	if err != nil {

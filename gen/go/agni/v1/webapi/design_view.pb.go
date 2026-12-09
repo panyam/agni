@@ -5016,7 +5016,12 @@ type SheetPartCatalog struct {
 	Layout  string       `protobuf:"bytes,1,opt,name=layout,proto3" json:"layout,omitempty"`
 	Symbols SymbolSource `protobuf:"varint,2,opt,name=symbols,proto3,enum=agni.v1.webapi.SymbolSource" json:"symbols,omitempty"`
 	// sheets are in the drawing's order, as GetSummary lists them.
-	Sheets        []*SheetPart `protobuf:"bytes,3,rep,name=sheets,proto3" json:"sheets,omitempty"`
+	Sheets []*SheetPart `protobuf:"bytes,3,rep,name=sheets,proto3" json:"sheets,omitempty"`
+	// design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+	// catalog once the drawing is no longer kept.
+	DesignRef     string                         `protobuf:"bytes,4,opt,name=design_ref,json=designRef,proto3" json:"design_ref,omitempty"`
+	Undrawn       []*geom.UndrawnPlacement       `protobuf:"bytes,5,rep,name=undrawn,proto3" json:"undrawn,omitempty"`
+	BackAnnotated []*geom.BackAnnotatedPlacement `protobuf:"bytes,6,rep,name=back_annotated,json=backAnnotated,proto3" json:"back_annotated,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5068,6 +5073,27 @@ func (x *SheetPartCatalog) GetSymbols() SymbolSource {
 func (x *SheetPartCatalog) GetSheets() []*SheetPart {
 	if x != nil {
 		return x.Sheets
+	}
+	return nil
+}
+
+func (x *SheetPartCatalog) GetDesignRef() string {
+	if x != nil {
+		return x.DesignRef
+	}
+	return ""
+}
+
+func (x *SheetPartCatalog) GetUndrawn() []*geom.UndrawnPlacement {
+	if x != nil {
+		return x.Undrawn
+	}
+	return nil
+}
+
+func (x *SheetPartCatalog) GetBackAnnotated() []*geom.BackAnnotatedPlacement {
+	if x != nil {
+		return x.BackAnnotated
 	}
 	return nil
 }
@@ -5736,11 +5762,15 @@ const file_agni_v1_webapi_design_view_proto_rawDesc = "" +
 	"\fBoardOutline\x12,\n" +
 	"\x05paths\x18\x01 \x03(\v2\x16.agni.v1.geom.PolylineR\x05paths\"I\n" +
 	"\x0fBoardFootprints\x126\n" +
-	"\x05parts\x18\x01 \x03(\v2 .agni.v1.webapi.BoardFeaturePartR\x05parts\"\x95\x01\n" +
+	"\x05parts\x18\x01 \x03(\v2 .agni.v1.webapi.BoardFeaturePartR\x05parts\"\xbb\x02\n" +
 	"\x10SheetPartCatalog\x12\x16\n" +
 	"\x06layout\x18\x01 \x01(\tR\x06layout\x126\n" +
 	"\asymbols\x18\x02 \x01(\x0e2\x1c.agni.v1.webapi.SymbolSourceR\asymbols\x121\n" +
-	"\x06sheets\x18\x03 \x03(\v2\x19.agni.v1.webapi.SheetPartR\x06sheets\"\xaf\x01\n" +
+	"\x06sheets\x18\x03 \x03(\v2\x19.agni.v1.webapi.SheetPartR\x06sheets\x12\x1d\n" +
+	"\n" +
+	"design_ref\x18\x04 \x01(\tR\tdesignRef\x128\n" +
+	"\aundrawn\x18\x05 \x03(\v2\x1e.agni.v1.geom.UndrawnPlacementR\aundrawn\x12K\n" +
+	"\x0eback_annotated\x18\x06 \x03(\v2$.agni.v1.geom.BackAnnotatedPlacementR\rbackAnnotated\"\xaf\x01\n" +
 	"\tSheetPart\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
@@ -5816,101 +5846,102 @@ func file_agni_v1_webapi_design_view_proto_rawDescGZIP() []byte {
 var file_agni_v1_webapi_design_view_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
 var file_agni_v1_webapi_design_view_proto_msgTypes = make([]protoimpl.MessageInfo, 73)
 var file_agni_v1_webapi_design_view_proto_goTypes = []any{
-	(SheetFormat)(0),                  // 0: agni.v1.webapi.SheetFormat
-	(SymbolSource)(0),                 // 1: agni.v1.webapi.SymbolSource
-	(TraceOutcome)(0),                 // 2: agni.v1.webapi.TraceOutcome
-	(*SheetRef)(nil),                  // 3: agni.v1.webapi.SheetRef
-	(*GetSummaryRequest)(nil),         // 4: agni.v1.webapi.GetSummaryRequest
-	(*GetSummaryResponse)(nil),        // 5: agni.v1.webapi.GetSummaryResponse
-	(*GetSheetRequest)(nil),           // 6: agni.v1.webapi.GetSheetRequest
-	(*FirstLayers)(nil),               // 7: agni.v1.webapi.FirstLayers
-	(*GetSheetResponse)(nil),          // 8: agni.v1.webapi.GetSheetResponse
-	(*GetBoardCatalogRequest)(nil),    // 9: agni.v1.webapi.GetBoardCatalogRequest
-	(*GetBoardCatalogResponse)(nil),   // 10: agni.v1.webapi.GetBoardCatalogResponse
-	(*GetBoardLayersRequest)(nil),     // 11: agni.v1.webapi.GetBoardLayersRequest
-	(*GetBoardLayersResponse)(nil),    // 12: agni.v1.webapi.GetBoardLayersResponse
-	(*GetBoardKeysRequest)(nil),       // 13: agni.v1.webapi.GetBoardKeysRequest
-	(*GetBoardKeysResponse)(nil),      // 14: agni.v1.webapi.GetBoardKeysResponse
-	(*GetBoardFeaturesRequest)(nil),   // 15: agni.v1.webapi.GetBoardFeaturesRequest
-	(*GetBoardFeaturesResponse)(nil),  // 16: agni.v1.webapi.GetBoardFeaturesResponse
-	(*BoardFeaturePart)(nil),          // 17: agni.v1.webapi.BoardFeaturePart
-	(*LayerKeys)(nil),                 // 18: agni.v1.webapi.LayerKeys
-	(*HighlightSheetRequest)(nil),     // 19: agni.v1.webapi.HighlightSheetRequest
-	(*HighlightSheetResponse)(nil),    // 20: agni.v1.webapi.HighlightSheetResponse
-	(*GetBoardGeometryRequest)(nil),   // 21: agni.v1.webapi.GetBoardGeometryRequest
-	(*GetBoardMeshesRequest)(nil),     // 22: agni.v1.webapi.GetBoardMeshesRequest
-	(*GetBoardMeshesResponse)(nil),    // 23: agni.v1.webapi.GetBoardMeshesResponse
-	(*GetBoardGeometryResponse)(nil),  // 24: agni.v1.webapi.GetBoardGeometryResponse
-	(*GetLayoutReportRequest)(nil),    // 25: agni.v1.webapi.GetLayoutReportRequest
-	(*GetLayoutReportResponse)(nil),   // 26: agni.v1.webapi.GetLayoutReportResponse
-	(*TraceDesignRequest)(nil),        // 27: agni.v1.webapi.TraceDesignRequest
-	(*TraceEndpoint)(nil),             // 28: agni.v1.webapi.TraceEndpoint
-	(*ReachablePinsRequest)(nil),      // 29: agni.v1.webapi.ReachablePinsRequest
-	(*ReachablePinsResponse)(nil),     // 30: agni.v1.webapi.ReachablePinsResponse
-	(*ReachablePin)(nil),              // 31: agni.v1.webapi.ReachablePin
-	(*ReachedRail)(nil),               // 32: agni.v1.webapi.ReachedRail
-	(*TraceDesignResponse)(nil),       // 33: agni.v1.webapi.TraceDesignResponse
-	(*Trace)(nil),                     // 34: agni.v1.webapi.Trace
-	(*TraceEnd)(nil),                  // 35: agni.v1.webapi.TraceEnd
-	(*TraceCross)(nil),                // 36: agni.v1.webapi.TraceCross
-	(*TraceNet)(nil),                  // 37: agni.v1.webapi.TraceNet
-	(*WalkDesignRequest)(nil),         // 38: agni.v1.webapi.WalkDesignRequest
-	(*WalkGoal)(nil),                  // 39: agni.v1.webapi.WalkGoal
-	(*WalkGoalAnswer)(nil),            // 40: agni.v1.webapi.WalkGoalAnswer
-	(*WalkRoute)(nil),                 // 41: agni.v1.webapi.WalkRoute
-	(*WalkDesignResponse)(nil),        // 42: agni.v1.webapi.WalkDesignResponse
-	(*Walk)(nil),                      // 43: agni.v1.webapi.Walk
-	(*WalkNet)(nil),                   // 44: agni.v1.webapi.WalkNet
-	(*WalkBoundary)(nil),              // 45: agni.v1.webapi.WalkBoundary
-	(*WalkElided)(nil),                // 46: agni.v1.webapi.WalkElided
-	(*ListWalkKindsRequest)(nil),      // 47: agni.v1.webapi.ListWalkKindsRequest
-	(*ListWalkKindsResponse)(nil),     // 48: agni.v1.webapi.ListWalkKindsResponse
-	(*WalkKind)(nil),                  // 49: agni.v1.webapi.WalkKind
-	(*TraceStub)(nil),                 // 50: agni.v1.webapi.TraceStub
-	(*ConversionReport)(nil),          // 51: agni.v1.webapi.ConversionReport
-	(*ComponentReport)(nil),           // 52: agni.v1.webapi.ComponentReport
-	(*LocateSubjectsRequest)(nil),     // 53: agni.v1.webapi.LocateSubjectsRequest
-	(*LocateSubjectsResponse)(nil),    // 54: agni.v1.webapi.LocateSubjectsResponse
-	(*BoardFollow)(nil),               // 55: agni.v1.webapi.BoardFollow
-	(*SubjectSheets)(nil),             // 56: agni.v1.webapi.SubjectSheets
-	(*MeasureNetLengthsRequest)(nil),  // 57: agni.v1.webapi.MeasureNetLengthsRequest
-	(*MeasureNetLengthsResponse)(nil), // 58: agni.v1.webapi.MeasureNetLengthsResponse
-	(*NetLengthRow)(nil),              // 59: agni.v1.webapi.NetLengthRow
-	(*LayerLength)(nil),               // 60: agni.v1.webapi.LayerLength
-	(*PartRef)(nil),                   // 61: agni.v1.webapi.PartRef
-	(*BoardLayerParts)(nil),           // 62: agni.v1.webapi.BoardLayerParts
-	(*BoardPartCatalog)(nil),          // 63: agni.v1.webapi.BoardPartCatalog
-	(*BoardFeatureSet)(nil),           // 64: agni.v1.webapi.BoardFeatureSet
-	(*BoardOutline)(nil),              // 65: agni.v1.webapi.BoardOutline
-	(*BoardFootprints)(nil),           // 66: agni.v1.webapi.BoardFootprints
-	(*SheetPartCatalog)(nil),          // 67: agni.v1.webapi.SheetPartCatalog
-	(*SheetPart)(nil),                 // 68: agni.v1.webapi.SheetPart
-	(*GetSheetPartsRequest)(nil),      // 69: agni.v1.webapi.GetSheetPartsRequest
-	(*GetSheetPartsResponse)(nil),     // 70: agni.v1.webapi.GetSheetPartsResponse
-	(*GetBoardPartsRequest)(nil),      // 71: agni.v1.webapi.GetBoardPartsRequest
-	(*GetBoardPartsResponse)(nil),     // 72: agni.v1.webapi.GetBoardPartsResponse
-	nil,                               // 73: agni.v1.webapi.GetBoardCatalogResponse.LayerStatsEntry
-	nil,                               // 74: agni.v1.webapi.GetSheetPartsResponse.TokensEntry
-	nil,                               // 75: agni.v1.webapi.GetBoardPartsResponse.TokensEntry
-	(*fieldmaskpb.FieldMask)(nil),     // 76: google.protobuf.FieldMask
-	(*geom.UndrawnPlacement)(nil),     // 77: agni.v1.geom.UndrawnPlacement
-	(*ir.UnexpandedHierarchy)(nil),    // 78: agni.v1.ir.UnexpandedHierarchy
-	(*ir.Design)(nil),                 // 79: agni.v1.ir.Design
-	(*geom.PackedSheet)(nil),          // 80: agni.v1.geom.PackedSheet
-	(*geom.BoardLayerRow)(nil),        // 81: agni.v1.geom.BoardLayerRow
-	(*geom.BoardStackView)(nil),       // 82: agni.v1.geom.BoardStackView
-	(*geom.BoardStackKeys)(nil),       // 83: agni.v1.geom.BoardStackKeys
-	(*geom.BoardFeature)(nil),         // 84: agni.v1.geom.BoardFeature
-	(*geom.Polyline)(nil),             // 85: agni.v1.geom.Polyline
-	(*geom.PackedKeys)(nil),           // 86: agni.v1.geom.PackedKeys
-	(*geom.HighlightSpec)(nil),        // 87: agni.v1.geom.HighlightSpec
-	(*geom.PackedHighlight)(nil),      // 88: agni.v1.geom.PackedHighlight
-	(*geom.ModelMesh)(nil),            // 89: agni.v1.geom.ModelMesh
-	(*geom.UnreadModel)(nil),          // 90: agni.v1.geom.UnreadModel
-	(*geom.BoardGeometry)(nil),        // 91: agni.v1.geom.BoardGeometry
-	(*checks.Subject)(nil),            // 92: agni.v1.checks.Subject
-	(checks.LocateReason)(0),          // 93: agni.v1.checks.LocateReason
-	(*geom.PayloadStats)(nil),         // 94: agni.v1.geom.PayloadStats
+	(SheetFormat)(0),                    // 0: agni.v1.webapi.SheetFormat
+	(SymbolSource)(0),                   // 1: agni.v1.webapi.SymbolSource
+	(TraceOutcome)(0),                   // 2: agni.v1.webapi.TraceOutcome
+	(*SheetRef)(nil),                    // 3: agni.v1.webapi.SheetRef
+	(*GetSummaryRequest)(nil),           // 4: agni.v1.webapi.GetSummaryRequest
+	(*GetSummaryResponse)(nil),          // 5: agni.v1.webapi.GetSummaryResponse
+	(*GetSheetRequest)(nil),             // 6: agni.v1.webapi.GetSheetRequest
+	(*FirstLayers)(nil),                 // 7: agni.v1.webapi.FirstLayers
+	(*GetSheetResponse)(nil),            // 8: agni.v1.webapi.GetSheetResponse
+	(*GetBoardCatalogRequest)(nil),      // 9: agni.v1.webapi.GetBoardCatalogRequest
+	(*GetBoardCatalogResponse)(nil),     // 10: agni.v1.webapi.GetBoardCatalogResponse
+	(*GetBoardLayersRequest)(nil),       // 11: agni.v1.webapi.GetBoardLayersRequest
+	(*GetBoardLayersResponse)(nil),      // 12: agni.v1.webapi.GetBoardLayersResponse
+	(*GetBoardKeysRequest)(nil),         // 13: agni.v1.webapi.GetBoardKeysRequest
+	(*GetBoardKeysResponse)(nil),        // 14: agni.v1.webapi.GetBoardKeysResponse
+	(*GetBoardFeaturesRequest)(nil),     // 15: agni.v1.webapi.GetBoardFeaturesRequest
+	(*GetBoardFeaturesResponse)(nil),    // 16: agni.v1.webapi.GetBoardFeaturesResponse
+	(*BoardFeaturePart)(nil),            // 17: agni.v1.webapi.BoardFeaturePart
+	(*LayerKeys)(nil),                   // 18: agni.v1.webapi.LayerKeys
+	(*HighlightSheetRequest)(nil),       // 19: agni.v1.webapi.HighlightSheetRequest
+	(*HighlightSheetResponse)(nil),      // 20: agni.v1.webapi.HighlightSheetResponse
+	(*GetBoardGeometryRequest)(nil),     // 21: agni.v1.webapi.GetBoardGeometryRequest
+	(*GetBoardMeshesRequest)(nil),       // 22: agni.v1.webapi.GetBoardMeshesRequest
+	(*GetBoardMeshesResponse)(nil),      // 23: agni.v1.webapi.GetBoardMeshesResponse
+	(*GetBoardGeometryResponse)(nil),    // 24: agni.v1.webapi.GetBoardGeometryResponse
+	(*GetLayoutReportRequest)(nil),      // 25: agni.v1.webapi.GetLayoutReportRequest
+	(*GetLayoutReportResponse)(nil),     // 26: agni.v1.webapi.GetLayoutReportResponse
+	(*TraceDesignRequest)(nil),          // 27: agni.v1.webapi.TraceDesignRequest
+	(*TraceEndpoint)(nil),               // 28: agni.v1.webapi.TraceEndpoint
+	(*ReachablePinsRequest)(nil),        // 29: agni.v1.webapi.ReachablePinsRequest
+	(*ReachablePinsResponse)(nil),       // 30: agni.v1.webapi.ReachablePinsResponse
+	(*ReachablePin)(nil),                // 31: agni.v1.webapi.ReachablePin
+	(*ReachedRail)(nil),                 // 32: agni.v1.webapi.ReachedRail
+	(*TraceDesignResponse)(nil),         // 33: agni.v1.webapi.TraceDesignResponse
+	(*Trace)(nil),                       // 34: agni.v1.webapi.Trace
+	(*TraceEnd)(nil),                    // 35: agni.v1.webapi.TraceEnd
+	(*TraceCross)(nil),                  // 36: agni.v1.webapi.TraceCross
+	(*TraceNet)(nil),                    // 37: agni.v1.webapi.TraceNet
+	(*WalkDesignRequest)(nil),           // 38: agni.v1.webapi.WalkDesignRequest
+	(*WalkGoal)(nil),                    // 39: agni.v1.webapi.WalkGoal
+	(*WalkGoalAnswer)(nil),              // 40: agni.v1.webapi.WalkGoalAnswer
+	(*WalkRoute)(nil),                   // 41: agni.v1.webapi.WalkRoute
+	(*WalkDesignResponse)(nil),          // 42: agni.v1.webapi.WalkDesignResponse
+	(*Walk)(nil),                        // 43: agni.v1.webapi.Walk
+	(*WalkNet)(nil),                     // 44: agni.v1.webapi.WalkNet
+	(*WalkBoundary)(nil),                // 45: agni.v1.webapi.WalkBoundary
+	(*WalkElided)(nil),                  // 46: agni.v1.webapi.WalkElided
+	(*ListWalkKindsRequest)(nil),        // 47: agni.v1.webapi.ListWalkKindsRequest
+	(*ListWalkKindsResponse)(nil),       // 48: agni.v1.webapi.ListWalkKindsResponse
+	(*WalkKind)(nil),                    // 49: agni.v1.webapi.WalkKind
+	(*TraceStub)(nil),                   // 50: agni.v1.webapi.TraceStub
+	(*ConversionReport)(nil),            // 51: agni.v1.webapi.ConversionReport
+	(*ComponentReport)(nil),             // 52: agni.v1.webapi.ComponentReport
+	(*LocateSubjectsRequest)(nil),       // 53: agni.v1.webapi.LocateSubjectsRequest
+	(*LocateSubjectsResponse)(nil),      // 54: agni.v1.webapi.LocateSubjectsResponse
+	(*BoardFollow)(nil),                 // 55: agni.v1.webapi.BoardFollow
+	(*SubjectSheets)(nil),               // 56: agni.v1.webapi.SubjectSheets
+	(*MeasureNetLengthsRequest)(nil),    // 57: agni.v1.webapi.MeasureNetLengthsRequest
+	(*MeasureNetLengthsResponse)(nil),   // 58: agni.v1.webapi.MeasureNetLengthsResponse
+	(*NetLengthRow)(nil),                // 59: agni.v1.webapi.NetLengthRow
+	(*LayerLength)(nil),                 // 60: agni.v1.webapi.LayerLength
+	(*PartRef)(nil),                     // 61: agni.v1.webapi.PartRef
+	(*BoardLayerParts)(nil),             // 62: agni.v1.webapi.BoardLayerParts
+	(*BoardPartCatalog)(nil),            // 63: agni.v1.webapi.BoardPartCatalog
+	(*BoardFeatureSet)(nil),             // 64: agni.v1.webapi.BoardFeatureSet
+	(*BoardOutline)(nil),                // 65: agni.v1.webapi.BoardOutline
+	(*BoardFootprints)(nil),             // 66: agni.v1.webapi.BoardFootprints
+	(*SheetPartCatalog)(nil),            // 67: agni.v1.webapi.SheetPartCatalog
+	(*SheetPart)(nil),                   // 68: agni.v1.webapi.SheetPart
+	(*GetSheetPartsRequest)(nil),        // 69: agni.v1.webapi.GetSheetPartsRequest
+	(*GetSheetPartsResponse)(nil),       // 70: agni.v1.webapi.GetSheetPartsResponse
+	(*GetBoardPartsRequest)(nil),        // 71: agni.v1.webapi.GetBoardPartsRequest
+	(*GetBoardPartsResponse)(nil),       // 72: agni.v1.webapi.GetBoardPartsResponse
+	nil,                                 // 73: agni.v1.webapi.GetBoardCatalogResponse.LayerStatsEntry
+	nil,                                 // 74: agni.v1.webapi.GetSheetPartsResponse.TokensEntry
+	nil,                                 // 75: agni.v1.webapi.GetBoardPartsResponse.TokensEntry
+	(*fieldmaskpb.FieldMask)(nil),       // 76: google.protobuf.FieldMask
+	(*geom.UndrawnPlacement)(nil),       // 77: agni.v1.geom.UndrawnPlacement
+	(*ir.UnexpandedHierarchy)(nil),      // 78: agni.v1.ir.UnexpandedHierarchy
+	(*ir.Design)(nil),                   // 79: agni.v1.ir.Design
+	(*geom.PackedSheet)(nil),            // 80: agni.v1.geom.PackedSheet
+	(*geom.BoardLayerRow)(nil),          // 81: agni.v1.geom.BoardLayerRow
+	(*geom.BoardStackView)(nil),         // 82: agni.v1.geom.BoardStackView
+	(*geom.BoardStackKeys)(nil),         // 83: agni.v1.geom.BoardStackKeys
+	(*geom.BoardFeature)(nil),           // 84: agni.v1.geom.BoardFeature
+	(*geom.Polyline)(nil),               // 85: agni.v1.geom.Polyline
+	(*geom.PackedKeys)(nil),             // 86: agni.v1.geom.PackedKeys
+	(*geom.HighlightSpec)(nil),          // 87: agni.v1.geom.HighlightSpec
+	(*geom.PackedHighlight)(nil),        // 88: agni.v1.geom.PackedHighlight
+	(*geom.ModelMesh)(nil),              // 89: agni.v1.geom.ModelMesh
+	(*geom.UnreadModel)(nil),            // 90: agni.v1.geom.UnreadModel
+	(*geom.BoardGeometry)(nil),          // 91: agni.v1.geom.BoardGeometry
+	(*checks.Subject)(nil),              // 92: agni.v1.checks.Subject
+	(checks.LocateReason)(0),            // 93: agni.v1.checks.LocateReason
+	(*geom.PayloadStats)(nil),           // 94: agni.v1.geom.PayloadStats
+	(*geom.BackAnnotatedPlacement)(nil), // 95: agni.v1.geom.BackAnnotatedPlacement
 }
 var file_agni_v1_webapi_design_view_proto_depIdxs = []int32{
 	76,  // 0: agni.v1.webapi.GetSummaryRequest.read_mask:type_name -> google.protobuf.FieldMask
@@ -6002,55 +6033,57 @@ var file_agni_v1_webapi_design_view_proto_depIdxs = []int32{
 	17,  // 86: agni.v1.webapi.BoardFootprints.parts:type_name -> agni.v1.webapi.BoardFeaturePart
 	1,   // 87: agni.v1.webapi.SheetPartCatalog.symbols:type_name -> agni.v1.webapi.SymbolSource
 	68,  // 88: agni.v1.webapi.SheetPartCatalog.sheets:type_name -> agni.v1.webapi.SheetPart
-	61,  // 89: agni.v1.webapi.SheetPart.packed:type_name -> agni.v1.webapi.PartRef
-	94,  // 90: agni.v1.webapi.SheetPart.stats:type_name -> agni.v1.geom.PayloadStats
-	1,   // 91: agni.v1.webapi.GetSheetPartsRequest.symbols:type_name -> agni.v1.webapi.SymbolSource
-	67,  // 92: agni.v1.webapi.GetSheetPartsResponse.catalog:type_name -> agni.v1.webapi.SheetPartCatalog
-	74,  // 93: agni.v1.webapi.GetSheetPartsResponse.tokens:type_name -> agni.v1.webapi.GetSheetPartsResponse.TokensEntry
-	63,  // 94: agni.v1.webapi.GetBoardPartsResponse.catalog:type_name -> agni.v1.webapi.BoardPartCatalog
-	75,  // 95: agni.v1.webapi.GetBoardPartsResponse.tokens:type_name -> agni.v1.webapi.GetBoardPartsResponse.TokensEntry
-	94,  // 96: agni.v1.webapi.GetBoardCatalogResponse.LayerStatsEntry.value:type_name -> agni.v1.geom.PayloadStats
-	4,   // 97: agni.v1.webapi.DesignViewService.GetSummary:input_type -> agni.v1.webapi.GetSummaryRequest
-	6,   // 98: agni.v1.webapi.DesignViewService.GetSheet:input_type -> agni.v1.webapi.GetSheetRequest
-	19,  // 99: agni.v1.webapi.DesignViewService.HighlightSheet:input_type -> agni.v1.webapi.HighlightSheetRequest
-	9,   // 100: agni.v1.webapi.DesignViewService.GetBoardCatalog:input_type -> agni.v1.webapi.GetBoardCatalogRequest
-	11,  // 101: agni.v1.webapi.DesignViewService.GetBoardLayers:input_type -> agni.v1.webapi.GetBoardLayersRequest
-	13,  // 102: agni.v1.webapi.DesignViewService.GetBoardKeys:input_type -> agni.v1.webapi.GetBoardKeysRequest
-	15,  // 103: agni.v1.webapi.DesignViewService.GetBoardFeatures:input_type -> agni.v1.webapi.GetBoardFeaturesRequest
-	71,  // 104: agni.v1.webapi.DesignViewService.GetBoardParts:input_type -> agni.v1.webapi.GetBoardPartsRequest
-	69,  // 105: agni.v1.webapi.DesignViewService.GetSheetParts:input_type -> agni.v1.webapi.GetSheetPartsRequest
-	25,  // 106: agni.v1.webapi.DesignViewService.GetLayoutReport:input_type -> agni.v1.webapi.GetLayoutReportRequest
-	21,  // 107: agni.v1.webapi.DesignViewService.GetBoardGeometry:input_type -> agni.v1.webapi.GetBoardGeometryRequest
-	22,  // 108: agni.v1.webapi.DesignViewService.GetBoardMeshes:input_type -> agni.v1.webapi.GetBoardMeshesRequest
-	53,  // 109: agni.v1.webapi.DesignViewService.LocateSubjects:input_type -> agni.v1.webapi.LocateSubjectsRequest
-	27,  // 110: agni.v1.webapi.DesignViewService.TraceDesign:input_type -> agni.v1.webapi.TraceDesignRequest
-	29,  // 111: agni.v1.webapi.DesignViewService.ReachablePins:input_type -> agni.v1.webapi.ReachablePinsRequest
-	38,  // 112: agni.v1.webapi.DesignViewService.WalkDesign:input_type -> agni.v1.webapi.WalkDesignRequest
-	47,  // 113: agni.v1.webapi.DesignViewService.ListWalkKinds:input_type -> agni.v1.webapi.ListWalkKindsRequest
-	57,  // 114: agni.v1.webapi.DesignViewService.MeasureNetLengths:input_type -> agni.v1.webapi.MeasureNetLengthsRequest
-	5,   // 115: agni.v1.webapi.DesignViewService.GetSummary:output_type -> agni.v1.webapi.GetSummaryResponse
-	8,   // 116: agni.v1.webapi.DesignViewService.GetSheet:output_type -> agni.v1.webapi.GetSheetResponse
-	20,  // 117: agni.v1.webapi.DesignViewService.HighlightSheet:output_type -> agni.v1.webapi.HighlightSheetResponse
-	10,  // 118: agni.v1.webapi.DesignViewService.GetBoardCatalog:output_type -> agni.v1.webapi.GetBoardCatalogResponse
-	12,  // 119: agni.v1.webapi.DesignViewService.GetBoardLayers:output_type -> agni.v1.webapi.GetBoardLayersResponse
-	14,  // 120: agni.v1.webapi.DesignViewService.GetBoardKeys:output_type -> agni.v1.webapi.GetBoardKeysResponse
-	16,  // 121: agni.v1.webapi.DesignViewService.GetBoardFeatures:output_type -> agni.v1.webapi.GetBoardFeaturesResponse
-	72,  // 122: agni.v1.webapi.DesignViewService.GetBoardParts:output_type -> agni.v1.webapi.GetBoardPartsResponse
-	70,  // 123: agni.v1.webapi.DesignViewService.GetSheetParts:output_type -> agni.v1.webapi.GetSheetPartsResponse
-	26,  // 124: agni.v1.webapi.DesignViewService.GetLayoutReport:output_type -> agni.v1.webapi.GetLayoutReportResponse
-	24,  // 125: agni.v1.webapi.DesignViewService.GetBoardGeometry:output_type -> agni.v1.webapi.GetBoardGeometryResponse
-	23,  // 126: agni.v1.webapi.DesignViewService.GetBoardMeshes:output_type -> agni.v1.webapi.GetBoardMeshesResponse
-	54,  // 127: agni.v1.webapi.DesignViewService.LocateSubjects:output_type -> agni.v1.webapi.LocateSubjectsResponse
-	33,  // 128: agni.v1.webapi.DesignViewService.TraceDesign:output_type -> agni.v1.webapi.TraceDesignResponse
-	30,  // 129: agni.v1.webapi.DesignViewService.ReachablePins:output_type -> agni.v1.webapi.ReachablePinsResponse
-	42,  // 130: agni.v1.webapi.DesignViewService.WalkDesign:output_type -> agni.v1.webapi.WalkDesignResponse
-	48,  // 131: agni.v1.webapi.DesignViewService.ListWalkKinds:output_type -> agni.v1.webapi.ListWalkKindsResponse
-	58,  // 132: agni.v1.webapi.DesignViewService.MeasureNetLengths:output_type -> agni.v1.webapi.MeasureNetLengthsResponse
-	115, // [115:133] is the sub-list for method output_type
-	97,  // [97:115] is the sub-list for method input_type
-	97,  // [97:97] is the sub-list for extension type_name
-	97,  // [97:97] is the sub-list for extension extendee
-	0,   // [0:97] is the sub-list for field type_name
+	77,  // 89: agni.v1.webapi.SheetPartCatalog.undrawn:type_name -> agni.v1.geom.UndrawnPlacement
+	95,  // 90: agni.v1.webapi.SheetPartCatalog.back_annotated:type_name -> agni.v1.geom.BackAnnotatedPlacement
+	61,  // 91: agni.v1.webapi.SheetPart.packed:type_name -> agni.v1.webapi.PartRef
+	94,  // 92: agni.v1.webapi.SheetPart.stats:type_name -> agni.v1.geom.PayloadStats
+	1,   // 93: agni.v1.webapi.GetSheetPartsRequest.symbols:type_name -> agni.v1.webapi.SymbolSource
+	67,  // 94: agni.v1.webapi.GetSheetPartsResponse.catalog:type_name -> agni.v1.webapi.SheetPartCatalog
+	74,  // 95: agni.v1.webapi.GetSheetPartsResponse.tokens:type_name -> agni.v1.webapi.GetSheetPartsResponse.TokensEntry
+	63,  // 96: agni.v1.webapi.GetBoardPartsResponse.catalog:type_name -> agni.v1.webapi.BoardPartCatalog
+	75,  // 97: agni.v1.webapi.GetBoardPartsResponse.tokens:type_name -> agni.v1.webapi.GetBoardPartsResponse.TokensEntry
+	94,  // 98: agni.v1.webapi.GetBoardCatalogResponse.LayerStatsEntry.value:type_name -> agni.v1.geom.PayloadStats
+	4,   // 99: agni.v1.webapi.DesignViewService.GetSummary:input_type -> agni.v1.webapi.GetSummaryRequest
+	6,   // 100: agni.v1.webapi.DesignViewService.GetSheet:input_type -> agni.v1.webapi.GetSheetRequest
+	19,  // 101: agni.v1.webapi.DesignViewService.HighlightSheet:input_type -> agni.v1.webapi.HighlightSheetRequest
+	9,   // 102: agni.v1.webapi.DesignViewService.GetBoardCatalog:input_type -> agni.v1.webapi.GetBoardCatalogRequest
+	11,  // 103: agni.v1.webapi.DesignViewService.GetBoardLayers:input_type -> agni.v1.webapi.GetBoardLayersRequest
+	13,  // 104: agni.v1.webapi.DesignViewService.GetBoardKeys:input_type -> agni.v1.webapi.GetBoardKeysRequest
+	15,  // 105: agni.v1.webapi.DesignViewService.GetBoardFeatures:input_type -> agni.v1.webapi.GetBoardFeaturesRequest
+	71,  // 106: agni.v1.webapi.DesignViewService.GetBoardParts:input_type -> agni.v1.webapi.GetBoardPartsRequest
+	69,  // 107: agni.v1.webapi.DesignViewService.GetSheetParts:input_type -> agni.v1.webapi.GetSheetPartsRequest
+	25,  // 108: agni.v1.webapi.DesignViewService.GetLayoutReport:input_type -> agni.v1.webapi.GetLayoutReportRequest
+	21,  // 109: agni.v1.webapi.DesignViewService.GetBoardGeometry:input_type -> agni.v1.webapi.GetBoardGeometryRequest
+	22,  // 110: agni.v1.webapi.DesignViewService.GetBoardMeshes:input_type -> agni.v1.webapi.GetBoardMeshesRequest
+	53,  // 111: agni.v1.webapi.DesignViewService.LocateSubjects:input_type -> agni.v1.webapi.LocateSubjectsRequest
+	27,  // 112: agni.v1.webapi.DesignViewService.TraceDesign:input_type -> agni.v1.webapi.TraceDesignRequest
+	29,  // 113: agni.v1.webapi.DesignViewService.ReachablePins:input_type -> agni.v1.webapi.ReachablePinsRequest
+	38,  // 114: agni.v1.webapi.DesignViewService.WalkDesign:input_type -> agni.v1.webapi.WalkDesignRequest
+	47,  // 115: agni.v1.webapi.DesignViewService.ListWalkKinds:input_type -> agni.v1.webapi.ListWalkKindsRequest
+	57,  // 116: agni.v1.webapi.DesignViewService.MeasureNetLengths:input_type -> agni.v1.webapi.MeasureNetLengthsRequest
+	5,   // 117: agni.v1.webapi.DesignViewService.GetSummary:output_type -> agni.v1.webapi.GetSummaryResponse
+	8,   // 118: agni.v1.webapi.DesignViewService.GetSheet:output_type -> agni.v1.webapi.GetSheetResponse
+	20,  // 119: agni.v1.webapi.DesignViewService.HighlightSheet:output_type -> agni.v1.webapi.HighlightSheetResponse
+	10,  // 120: agni.v1.webapi.DesignViewService.GetBoardCatalog:output_type -> agni.v1.webapi.GetBoardCatalogResponse
+	12,  // 121: agni.v1.webapi.DesignViewService.GetBoardLayers:output_type -> agni.v1.webapi.GetBoardLayersResponse
+	14,  // 122: agni.v1.webapi.DesignViewService.GetBoardKeys:output_type -> agni.v1.webapi.GetBoardKeysResponse
+	16,  // 123: agni.v1.webapi.DesignViewService.GetBoardFeatures:output_type -> agni.v1.webapi.GetBoardFeaturesResponse
+	72,  // 124: agni.v1.webapi.DesignViewService.GetBoardParts:output_type -> agni.v1.webapi.GetBoardPartsResponse
+	70,  // 125: agni.v1.webapi.DesignViewService.GetSheetParts:output_type -> agni.v1.webapi.GetSheetPartsResponse
+	26,  // 126: agni.v1.webapi.DesignViewService.GetLayoutReport:output_type -> agni.v1.webapi.GetLayoutReportResponse
+	24,  // 127: agni.v1.webapi.DesignViewService.GetBoardGeometry:output_type -> agni.v1.webapi.GetBoardGeometryResponse
+	23,  // 128: agni.v1.webapi.DesignViewService.GetBoardMeshes:output_type -> agni.v1.webapi.GetBoardMeshesResponse
+	54,  // 129: agni.v1.webapi.DesignViewService.LocateSubjects:output_type -> agni.v1.webapi.LocateSubjectsResponse
+	33,  // 130: agni.v1.webapi.DesignViewService.TraceDesign:output_type -> agni.v1.webapi.TraceDesignResponse
+	30,  // 131: agni.v1.webapi.DesignViewService.ReachablePins:output_type -> agni.v1.webapi.ReachablePinsResponse
+	42,  // 132: agni.v1.webapi.DesignViewService.WalkDesign:output_type -> agni.v1.webapi.WalkDesignResponse
+	48,  // 133: agni.v1.webapi.DesignViewService.ListWalkKinds:output_type -> agni.v1.webapi.ListWalkKindsResponse
+	58,  // 134: agni.v1.webapi.DesignViewService.MeasureNetLengths:output_type -> agni.v1.webapi.MeasureNetLengthsResponse
+	117, // [117:135] is the sub-list for method output_type
+	99,  // [99:117] is the sub-list for method input_type
+	99,  // [99:99] is the sub-list for extension type_name
+	99,  // [99:99] is the sub-list for extension extendee
+	0,   // [0:99] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_design_view_proto_init() }

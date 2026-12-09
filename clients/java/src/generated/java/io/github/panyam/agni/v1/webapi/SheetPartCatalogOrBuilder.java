@@ -84,4 +84,74 @@ public interface SheetPartCatalogOrBuilder extends
    */
   io.github.panyam.agni.v1.webapi.SheetPartOrBuilder getSheetsOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+   * catalog once the drawing is no longer kept.
+   * </pre>
+   *
+   * <code>string design_ref = 4 [json_name = "designRef"];</code>
+   * @return The designRef.
+   */
+  java.lang.String getDesignRef();
+  /**
+   * <pre>
+   * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+   * catalog once the drawing is no longer kept.
+   * </pre>
+   *
+   * <code>string design_ref = 4 [json_name = "designRef"];</code>
+   * @return The bytes for designRef.
+   */
+  com.google.protobuf.ByteString
+      getDesignRefBytes();
+
+  /**
+   * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.geom.UndrawnPlacement> 
+      getUndrawnList();
+  /**
+   * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+   */
+  io.github.panyam.agni.v1.geom.UndrawnPlacement getUndrawn(int index);
+  /**
+   * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+   */
+  int getUndrawnCount();
+  /**
+   * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.geom.UndrawnPlacementOrBuilder> 
+      getUndrawnOrBuilderList();
+  /**
+   * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+   */
+  io.github.panyam.agni.v1.geom.UndrawnPlacementOrBuilder getUndrawnOrBuilder(
+      int index);
+
+  /**
+   * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.geom.BackAnnotatedPlacement> 
+      getBackAnnotatedList();
+  /**
+   * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+   */
+  io.github.panyam.agni.v1.geom.BackAnnotatedPlacement getBackAnnotated(int index);
+  /**
+   * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+   */
+  int getBackAnnotatedCount();
+  /**
+   * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.geom.BackAnnotatedPlacementOrBuilder> 
+      getBackAnnotatedOrBuilderList();
+  /**
+   * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+   */
+  io.github.panyam.agni.v1.geom.BackAnnotatedPlacementOrBuilder getBackAnnotatedOrBuilder(
+      int index);
 }

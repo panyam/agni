@@ -35,6 +35,9 @@ private static final long serialVersionUID = 0L;
     layout_ = "";
     symbols_ = 0;
     sheets_ = java.util.Collections.emptyList();
+    designRef_ = "";
+    undrawn_ = java.util.Collections.emptyList();
+    backAnnotated_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -181,6 +184,137 @@ private static final long serialVersionUID = 0L;
     return sheets_.get(index);
   }
 
+  public static final int DESIGN_REF_FIELD_NUMBER = 4;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object designRef_ = "";
+  /**
+   * <pre>
+   * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+   * catalog once the drawing is no longer kept.
+   * </pre>
+   *
+   * <code>string design_ref = 4 [json_name = "designRef"];</code>
+   * @return The designRef.
+   */
+  @java.lang.Override
+  public java.lang.String getDesignRef() {
+    java.lang.Object ref = designRef_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      designRef_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+   * catalog once the drawing is no longer kept.
+   * </pre>
+   *
+   * <code>string design_ref = 4 [json_name = "designRef"];</code>
+   * @return The bytes for designRef.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getDesignRefBytes() {
+    java.lang.Object ref = designRef_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      designRef_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int UNDRAWN_FIELD_NUMBER = 5;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.geom.UndrawnPlacement> undrawn_;
+  /**
+   * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.geom.UndrawnPlacement> getUndrawnList() {
+    return undrawn_;
+  }
+  /**
+   * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.geom.UndrawnPlacementOrBuilder> 
+      getUndrawnOrBuilderList() {
+    return undrawn_;
+  }
+  /**
+   * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+   */
+  @java.lang.Override
+  public int getUndrawnCount() {
+    return undrawn_.size();
+  }
+  /**
+   * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.UndrawnPlacement getUndrawn(int index) {
+    return undrawn_.get(index);
+  }
+  /**
+   * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.UndrawnPlacementOrBuilder getUndrawnOrBuilder(
+      int index) {
+    return undrawn_.get(index);
+  }
+
+  public static final int BACK_ANNOTATED_FIELD_NUMBER = 6;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.geom.BackAnnotatedPlacement> backAnnotated_;
+  /**
+   * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.geom.BackAnnotatedPlacement> getBackAnnotatedList() {
+    return backAnnotated_;
+  }
+  /**
+   * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.geom.BackAnnotatedPlacementOrBuilder> 
+      getBackAnnotatedOrBuilderList() {
+    return backAnnotated_;
+  }
+  /**
+   * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+   */
+  @java.lang.Override
+  public int getBackAnnotatedCount() {
+    return backAnnotated_.size();
+  }
+  /**
+   * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.BackAnnotatedPlacement getBackAnnotated(int index) {
+    return backAnnotated_.get(index);
+  }
+  /**
+   * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.BackAnnotatedPlacementOrBuilder getBackAnnotatedOrBuilder(
+      int index) {
+    return backAnnotated_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -204,6 +338,15 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < sheets_.size(); i++) {
       output.writeMessage(3, sheets_.get(i));
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(designRef_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 4, designRef_);
+    }
+    for (int i = 0; i < undrawn_.size(); i++) {
+      output.writeMessage(5, undrawn_.get(i));
+    }
+    for (int i = 0; i < backAnnotated_.size(); i++) {
+      output.writeMessage(6, backAnnotated_.get(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -221,6 +364,27 @@ private static final long serialVersionUID = 0L;
           for (int i = 0; i < count; i++) {
             size += com.google.protobuf.CodedOutputStream
               .computeMessageSizeNoTag(sheets_.get(i));
+          }
+          size += 1 * count;
+        }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(designRef_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(4, designRef_);
+    }
+
+        {
+          final int count = undrawn_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(undrawn_.get(i));
+          }
+          size += 1 * count;
+        }
+
+        {
+          final int count = backAnnotated_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(backAnnotated_.get(i));
           }
           size += 1 * count;
         }
@@ -253,6 +417,12 @@ private static final long serialVersionUID = 0L;
     if (symbols_ != other.symbols_) return false;
     if (!getSheetsList()
         .equals(other.getSheetsList())) return false;
+    if (!getDesignRef()
+        .equals(other.getDesignRef())) return false;
+    if (!getUndrawnList()
+        .equals(other.getUndrawnList())) return false;
+    if (!getBackAnnotatedList()
+        .equals(other.getBackAnnotatedList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -271,6 +441,16 @@ private static final long serialVersionUID = 0L;
     if (getSheetsCount() > 0) {
       hash = (37 * hash) + SHEETS_FIELD_NUMBER;
       hash = (53 * hash) + getSheetsList().hashCode();
+    }
+    hash = (37 * hash) + DESIGN_REF_FIELD_NUMBER;
+    hash = (53 * hash) + getDesignRef().hashCode();
+    if (getUndrawnCount() > 0) {
+      hash = (37 * hash) + UNDRAWN_FIELD_NUMBER;
+      hash = (53 * hash) + getUndrawnList().hashCode();
+    }
+    if (getBackAnnotatedCount() > 0) {
+      hash = (37 * hash) + BACK_ANNOTATED_FIELD_NUMBER;
+      hash = (53 * hash) + getBackAnnotatedList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -416,6 +596,21 @@ private static final long serialVersionUID = 0L;
         sheetsBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000004);
+      designRef_ = "";
+      if (undrawnBuilder_ == null) {
+        undrawn_ = java.util.Collections.emptyList();
+      } else {
+        undrawn_ = null;
+        undrawnBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000010);
+      if (backAnnotatedBuilder_ == null) {
+        backAnnotated_ = java.util.Collections.emptyList();
+      } else {
+        backAnnotated_ = null;
+        backAnnotatedBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000020);
       return this;
     }
 
@@ -458,6 +653,24 @@ private static final long serialVersionUID = 0L;
       } else {
         result.sheets_ = sheetsBuilder_.build();
       }
+      if (undrawnBuilder_ == null) {
+        if (((bitField0_ & 0x00000010) != 0)) {
+          undrawn_ = java.util.Collections.unmodifiableList(undrawn_);
+          bitField0_ = (bitField0_ & ~0x00000010);
+        }
+        result.undrawn_ = undrawn_;
+      } else {
+        result.undrawn_ = undrawnBuilder_.build();
+      }
+      if (backAnnotatedBuilder_ == null) {
+        if (((bitField0_ & 0x00000020) != 0)) {
+          backAnnotated_ = java.util.Collections.unmodifiableList(backAnnotated_);
+          bitField0_ = (bitField0_ & ~0x00000020);
+        }
+        result.backAnnotated_ = backAnnotated_;
+      } else {
+        result.backAnnotated_ = backAnnotatedBuilder_.build();
+      }
     }
 
     private void buildPartial0(io.github.panyam.agni.v1.webapi.SheetPartCatalog result) {
@@ -467,6 +680,9 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00000002) != 0)) {
         result.symbols_ = symbols_;
+      }
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        result.designRef_ = designRef_;
       }
     }
 
@@ -513,6 +729,63 @@ private static final long serialVersionUID = 0L;
                  internalGetSheetsFieldBuilder() : null;
           } else {
             sheetsBuilder_.addAllMessages(other.sheets_);
+          }
+        }
+      }
+      if (!other.getDesignRef().isEmpty()) {
+        designRef_ = other.designRef_;
+        bitField0_ |= 0x00000008;
+        onChanged();
+      }
+      if (undrawnBuilder_ == null) {
+        if (!other.undrawn_.isEmpty()) {
+          if (undrawn_.isEmpty()) {
+            undrawn_ = other.undrawn_;
+            bitField0_ = (bitField0_ & ~0x00000010);
+          } else {
+            ensureUndrawnIsMutable();
+            undrawn_.addAll(other.undrawn_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.undrawn_.isEmpty()) {
+          if (undrawnBuilder_.isEmpty()) {
+            undrawnBuilder_.dispose();
+            undrawnBuilder_ = null;
+            undrawn_ = other.undrawn_;
+            bitField0_ = (bitField0_ & ~0x00000010);
+            undrawnBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetUndrawnFieldBuilder() : null;
+          } else {
+            undrawnBuilder_.addAllMessages(other.undrawn_);
+          }
+        }
+      }
+      if (backAnnotatedBuilder_ == null) {
+        if (!other.backAnnotated_.isEmpty()) {
+          if (backAnnotated_.isEmpty()) {
+            backAnnotated_ = other.backAnnotated_;
+            bitField0_ = (bitField0_ & ~0x00000020);
+          } else {
+            ensureBackAnnotatedIsMutable();
+            backAnnotated_.addAll(other.backAnnotated_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.backAnnotated_.isEmpty()) {
+          if (backAnnotatedBuilder_.isEmpty()) {
+            backAnnotatedBuilder_.dispose();
+            backAnnotatedBuilder_ = null;
+            backAnnotated_ = other.backAnnotated_;
+            bitField0_ = (bitField0_ & ~0x00000020);
+            backAnnotatedBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetBackAnnotatedFieldBuilder() : null;
+          } else {
+            backAnnotatedBuilder_.addAllMessages(other.backAnnotated_);
           }
         }
       }
@@ -563,6 +836,37 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 26
+            case 34: {
+              designRef_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000008;
+              break;
+            } // case 34
+            case 42: {
+              io.github.panyam.agni.v1.geom.UndrawnPlacement m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.geom.UndrawnPlacement.parser(),
+                      extensionRegistry);
+              if (undrawnBuilder_ == null) {
+                ensureUndrawnIsMutable();
+                undrawn_.add(m);
+              } else {
+                undrawnBuilder_.addMessage(m);
+              }
+              break;
+            } // case 42
+            case 50: {
+              io.github.panyam.agni.v1.geom.BackAnnotatedPlacement m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.geom.BackAnnotatedPlacement.parser(),
+                      extensionRegistry);
+              if (backAnnotatedBuilder_ == null) {
+                ensureBackAnnotatedIsMutable();
+                backAnnotated_.add(m);
+              } else {
+                backAnnotatedBuilder_.addMessage(m);
+              }
+              break;
+            } // case 50
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1028,6 +1332,571 @@ private static final long serialVersionUID = 0L;
         sheets_ = null;
       }
       return sheetsBuilder_;
+    }
+
+    private java.lang.Object designRef_ = "";
+    /**
+     * <pre>
+     * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+     * catalog once the drawing is no longer kept.
+     * </pre>
+     *
+     * <code>string design_ref = 4 [json_name = "designRef"];</code>
+     * @return The designRef.
+     */
+    public java.lang.String getDesignRef() {
+      java.lang.Object ref = designRef_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        designRef_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+     * catalog once the drawing is no longer kept.
+     * </pre>
+     *
+     * <code>string design_ref = 4 [json_name = "designRef"];</code>
+     * @return The bytes for designRef.
+     */
+    public com.google.protobuf.ByteString
+        getDesignRefBytes() {
+      java.lang.Object ref = designRef_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        designRef_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+     * catalog once the drawing is no longer kept.
+     * </pre>
+     *
+     * <code>string design_ref = 4 [json_name = "designRef"];</code>
+     * @param value The designRef to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDesignRef(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      designRef_ = value;
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+     * catalog once the drawing is no longer kept.
+     * </pre>
+     *
+     * <code>string design_ref = 4 [json_name = "designRef"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearDesignRef() {
+      designRef_ = getDefaultInstance().getDesignRef();
+      bitField0_ = (bitField0_ & ~0x00000008);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+     * catalog once the drawing is no longer kept.
+     * </pre>
+     *
+     * <code>string design_ref = 4 [json_name = "designRef"];</code>
+     * @param value The bytes for designRef to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDesignRefBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      designRef_ = value;
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.geom.UndrawnPlacement> undrawn_ =
+      java.util.Collections.emptyList();
+    private void ensureUndrawnIsMutable() {
+      if (!((bitField0_ & 0x00000010) != 0)) {
+        undrawn_ = new java.util.ArrayList<io.github.panyam.agni.v1.geom.UndrawnPlacement>(undrawn_);
+        bitField0_ |= 0x00000010;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.UndrawnPlacement, io.github.panyam.agni.v1.geom.UndrawnPlacement.Builder, io.github.panyam.agni.v1.geom.UndrawnPlacementOrBuilder> undrawnBuilder_;
+
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.UndrawnPlacement> getUndrawnList() {
+      if (undrawnBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(undrawn_);
+      } else {
+        return undrawnBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public int getUndrawnCount() {
+      if (undrawnBuilder_ == null) {
+        return undrawn_.size();
+      } else {
+        return undrawnBuilder_.getCount();
+      }
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.UndrawnPlacement getUndrawn(int index) {
+      if (undrawnBuilder_ == null) {
+        return undrawn_.get(index);
+      } else {
+        return undrawnBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public Builder setUndrawn(
+        int index, io.github.panyam.agni.v1.geom.UndrawnPlacement value) {
+      if (undrawnBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureUndrawnIsMutable();
+        undrawn_.set(index, value);
+        onChanged();
+      } else {
+        undrawnBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public Builder setUndrawn(
+        int index, io.github.panyam.agni.v1.geom.UndrawnPlacement.Builder builderForValue) {
+      if (undrawnBuilder_ == null) {
+        ensureUndrawnIsMutable();
+        undrawn_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        undrawnBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public Builder addUndrawn(io.github.panyam.agni.v1.geom.UndrawnPlacement value) {
+      if (undrawnBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureUndrawnIsMutable();
+        undrawn_.add(value);
+        onChanged();
+      } else {
+        undrawnBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public Builder addUndrawn(
+        int index, io.github.panyam.agni.v1.geom.UndrawnPlacement value) {
+      if (undrawnBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureUndrawnIsMutable();
+        undrawn_.add(index, value);
+        onChanged();
+      } else {
+        undrawnBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public Builder addUndrawn(
+        io.github.panyam.agni.v1.geom.UndrawnPlacement.Builder builderForValue) {
+      if (undrawnBuilder_ == null) {
+        ensureUndrawnIsMutable();
+        undrawn_.add(builderForValue.build());
+        onChanged();
+      } else {
+        undrawnBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public Builder addUndrawn(
+        int index, io.github.panyam.agni.v1.geom.UndrawnPlacement.Builder builderForValue) {
+      if (undrawnBuilder_ == null) {
+        ensureUndrawnIsMutable();
+        undrawn_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        undrawnBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public Builder addAllUndrawn(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.geom.UndrawnPlacement> values) {
+      if (undrawnBuilder_ == null) {
+        ensureUndrawnIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, undrawn_);
+        onChanged();
+      } else {
+        undrawnBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public Builder clearUndrawn() {
+      if (undrawnBuilder_ == null) {
+        undrawn_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000010);
+        onChanged();
+      } else {
+        undrawnBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public Builder removeUndrawn(int index) {
+      if (undrawnBuilder_ == null) {
+        ensureUndrawnIsMutable();
+        undrawn_.remove(index);
+        onChanged();
+      } else {
+        undrawnBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.UndrawnPlacement.Builder getUndrawnBuilder(
+        int index) {
+      return internalGetUndrawnFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.UndrawnPlacementOrBuilder getUndrawnOrBuilder(
+        int index) {
+      if (undrawnBuilder_ == null) {
+        return undrawn_.get(index);  } else {
+        return undrawnBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.geom.UndrawnPlacementOrBuilder> 
+         getUndrawnOrBuilderList() {
+      if (undrawnBuilder_ != null) {
+        return undrawnBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(undrawn_);
+      }
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.UndrawnPlacement.Builder addUndrawnBuilder() {
+      return internalGetUndrawnFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.geom.UndrawnPlacement.getDefaultInstance());
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.UndrawnPlacement.Builder addUndrawnBuilder(
+        int index) {
+      return internalGetUndrawnFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.geom.UndrawnPlacement.getDefaultInstance());
+    }
+    /**
+     * <code>repeated .agni.v1.geom.UndrawnPlacement undrawn = 5 [json_name = "undrawn"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.UndrawnPlacement.Builder> 
+         getUndrawnBuilderList() {
+      return internalGetUndrawnFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.UndrawnPlacement, io.github.panyam.agni.v1.geom.UndrawnPlacement.Builder, io.github.panyam.agni.v1.geom.UndrawnPlacementOrBuilder> 
+        internalGetUndrawnFieldBuilder() {
+      if (undrawnBuilder_ == null) {
+        undrawnBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.geom.UndrawnPlacement, io.github.panyam.agni.v1.geom.UndrawnPlacement.Builder, io.github.panyam.agni.v1.geom.UndrawnPlacementOrBuilder>(
+                undrawn_,
+                ((bitField0_ & 0x00000010) != 0),
+                getParentForChildren(),
+                isClean());
+        undrawn_ = null;
+      }
+      return undrawnBuilder_;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.geom.BackAnnotatedPlacement> backAnnotated_ =
+      java.util.Collections.emptyList();
+    private void ensureBackAnnotatedIsMutable() {
+      if (!((bitField0_ & 0x00000020) != 0)) {
+        backAnnotated_ = new java.util.ArrayList<io.github.panyam.agni.v1.geom.BackAnnotatedPlacement>(backAnnotated_);
+        bitField0_ |= 0x00000020;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.BackAnnotatedPlacement, io.github.panyam.agni.v1.geom.BackAnnotatedPlacement.Builder, io.github.panyam.agni.v1.geom.BackAnnotatedPlacementOrBuilder> backAnnotatedBuilder_;
+
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.BackAnnotatedPlacement> getBackAnnotatedList() {
+      if (backAnnotatedBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(backAnnotated_);
+      } else {
+        return backAnnotatedBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public int getBackAnnotatedCount() {
+      if (backAnnotatedBuilder_ == null) {
+        return backAnnotated_.size();
+      } else {
+        return backAnnotatedBuilder_.getCount();
+      }
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.BackAnnotatedPlacement getBackAnnotated(int index) {
+      if (backAnnotatedBuilder_ == null) {
+        return backAnnotated_.get(index);
+      } else {
+        return backAnnotatedBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public Builder setBackAnnotated(
+        int index, io.github.panyam.agni.v1.geom.BackAnnotatedPlacement value) {
+      if (backAnnotatedBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureBackAnnotatedIsMutable();
+        backAnnotated_.set(index, value);
+        onChanged();
+      } else {
+        backAnnotatedBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public Builder setBackAnnotated(
+        int index, io.github.panyam.agni.v1.geom.BackAnnotatedPlacement.Builder builderForValue) {
+      if (backAnnotatedBuilder_ == null) {
+        ensureBackAnnotatedIsMutable();
+        backAnnotated_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        backAnnotatedBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public Builder addBackAnnotated(io.github.panyam.agni.v1.geom.BackAnnotatedPlacement value) {
+      if (backAnnotatedBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureBackAnnotatedIsMutable();
+        backAnnotated_.add(value);
+        onChanged();
+      } else {
+        backAnnotatedBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public Builder addBackAnnotated(
+        int index, io.github.panyam.agni.v1.geom.BackAnnotatedPlacement value) {
+      if (backAnnotatedBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureBackAnnotatedIsMutable();
+        backAnnotated_.add(index, value);
+        onChanged();
+      } else {
+        backAnnotatedBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public Builder addBackAnnotated(
+        io.github.panyam.agni.v1.geom.BackAnnotatedPlacement.Builder builderForValue) {
+      if (backAnnotatedBuilder_ == null) {
+        ensureBackAnnotatedIsMutable();
+        backAnnotated_.add(builderForValue.build());
+        onChanged();
+      } else {
+        backAnnotatedBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public Builder addBackAnnotated(
+        int index, io.github.panyam.agni.v1.geom.BackAnnotatedPlacement.Builder builderForValue) {
+      if (backAnnotatedBuilder_ == null) {
+        ensureBackAnnotatedIsMutable();
+        backAnnotated_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        backAnnotatedBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public Builder addAllBackAnnotated(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.geom.BackAnnotatedPlacement> values) {
+      if (backAnnotatedBuilder_ == null) {
+        ensureBackAnnotatedIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, backAnnotated_);
+        onChanged();
+      } else {
+        backAnnotatedBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public Builder clearBackAnnotated() {
+      if (backAnnotatedBuilder_ == null) {
+        backAnnotated_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000020);
+        onChanged();
+      } else {
+        backAnnotatedBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public Builder removeBackAnnotated(int index) {
+      if (backAnnotatedBuilder_ == null) {
+        ensureBackAnnotatedIsMutable();
+        backAnnotated_.remove(index);
+        onChanged();
+      } else {
+        backAnnotatedBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.BackAnnotatedPlacement.Builder getBackAnnotatedBuilder(
+        int index) {
+      return internalGetBackAnnotatedFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.BackAnnotatedPlacementOrBuilder getBackAnnotatedOrBuilder(
+        int index) {
+      if (backAnnotatedBuilder_ == null) {
+        return backAnnotated_.get(index);  } else {
+        return backAnnotatedBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.geom.BackAnnotatedPlacementOrBuilder> 
+         getBackAnnotatedOrBuilderList() {
+      if (backAnnotatedBuilder_ != null) {
+        return backAnnotatedBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(backAnnotated_);
+      }
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.BackAnnotatedPlacement.Builder addBackAnnotatedBuilder() {
+      return internalGetBackAnnotatedFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.geom.BackAnnotatedPlacement.getDefaultInstance());
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.BackAnnotatedPlacement.Builder addBackAnnotatedBuilder(
+        int index) {
+      return internalGetBackAnnotatedFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.geom.BackAnnotatedPlacement.getDefaultInstance());
+    }
+    /**
+     * <code>repeated .agni.v1.geom.BackAnnotatedPlacement back_annotated = 6 [json_name = "backAnnotated"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.BackAnnotatedPlacement.Builder> 
+         getBackAnnotatedBuilderList() {
+      return internalGetBackAnnotatedFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.BackAnnotatedPlacement, io.github.panyam.agni.v1.geom.BackAnnotatedPlacement.Builder, io.github.panyam.agni.v1.geom.BackAnnotatedPlacementOrBuilder> 
+        internalGetBackAnnotatedFieldBuilder() {
+      if (backAnnotatedBuilder_ == null) {
+        backAnnotatedBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.geom.BackAnnotatedPlacement, io.github.panyam.agni.v1.geom.BackAnnotatedPlacement.Builder, io.github.panyam.agni.v1.geom.BackAnnotatedPlacementOrBuilder>(
+                backAnnotated_,
+                ((bitField0_ & 0x00000020) != 0),
+                getParentForChildren(),
+                isClean());
+        backAnnotated_ = null;
+      }
+      return backAnnotatedBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.SheetPartCatalog)

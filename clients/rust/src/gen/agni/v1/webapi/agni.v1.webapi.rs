@@ -2585,6 +2585,14 @@ pub struct SheetPartCatalog {
     /// sheets are in the drawing's order, as GetSummary lists them.
     #[prost(message, repeated, tag="3")]
     pub sheets: ::prost::alloc::vec::Vec<SheetPart>,
+    /// design_ref, undrawn and back_annotated are the drawing's own, so GetSummary answers from the
+    /// catalog once the drawing is no longer kept.
+    #[prost(string, tag="4")]
+    pub design_ref: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="5")]
+    pub undrawn: ::prost::alloc::vec::Vec<super::geom::UndrawnPlacement>,
+    #[prost(message, repeated, tag="6")]
+    pub back_annotated: ::prost::alloc::vec::Vec<super::geom::BackAnnotatedPlacement>,
 }
 /// SheetPart is one sheet of a SheetPartCatalog.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

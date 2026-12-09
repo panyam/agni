@@ -356,20 +356,22 @@ func (s *DesignViewService) designSummary(ctx context.Context, req *webapi.GetSu
 	resp := &webapi.GetSummaryResponse{NativeAvailable: s.native != nil && s.native.Available(u)}
 	// A board-only design lists its board alone, so it lays nothing out (agni issue 1466). It has no
 	// layout to offer, and no drawing note, since the board is the drawing.
-	var g *geom.SchematicGeometry
+	// The drawing's summary comes from its sheet parts when the service serves from parts, so a
+	// viewer's open does not bring back a drawing the parts replaced (agni issue 2240).
+	var drawn *drawingSummary
 	if !snap.BoardOnly() {
 		var err error
-		if g, err = readOnlyGeometry(ctx, LoaderOr(snap, s.loader), gu, layout, false, opts...); err != nil {
-			return nil, ClassifyLoadErr(err)
+		if drawn, err = s.drawingSummary(ctx, snap, layout, opts); err != nil {
+			return nil, err
 		}
 		resp.Layout = layout
 		resp.AvailableLayouts = availableLayouts(gu.Path)
 		// Taken straight off the geometry, which computed it with the renderer's own resolution. A
 		// render that lost its symbols still draws every ref des and wire, so without this the
 		// viewer has no way to tell a complete sheet from a bodyless one (agni issue 354).
-		resp.Undrawn = g.GetUndrawn()
+		resp.Undrawn = drawn.undrawn
 		resp.DrawingNote = drawingNote(gu.Path)
-		resp.BackAnnotatedNote = report.BackAnnotatedNote(path.Base(gu.Path), g.GetBackAnnotated())
+		resp.BackAnnotatedNote = report.BackAnnotatedNote(path.Base(gu.Path), drawn.backAnnotated)
 	}
 	// A hash failure is not a read failure. ContentHash goes empty and the rest of the response is
 	// still sent. DesignRef.content_hash documents this case for a producer that did not hash. So
@@ -381,8 +383,8 @@ func (s *DesignViewService) designSummary(ctx context.Context, req *webapi.GetSu
 	if h, err := LoaderOr(snap, s.loader).DesignHash(ctx, nu); err == nil {
 		resp.ContentHash = h
 	}
-	for _, sh := range g.GetSheets() {
-		resp.Sheets = append(resp.Sheets, &webapi.SheetRef{Id: sh.GetId(), Name: sh.GetName(), ParentId: sh.GetParentId()})
+	if drawn != nil {
+		resp.Sheets = append(resp.Sheets, drawn.sheets...)
 	}
 	// A file with a board sidecar lists the physical board as one more sheet, after the drawable
 	// ones, regardless of the layout axis, since the board is faithful by nature. Listing it reads
@@ -393,8 +395,8 @@ func (s *DesignViewService) designSummary(ctx context.Context, req *webapi.GetSu
 	if formats.HasBoard(bu.Path) {
 		resp.Sheets = append(resp.Sheets, &webapi.SheetRef{Id: boardSheetID, Name: "Board"})
 	}
-	if layout == faithfulLayout {
-		resp.Name = g.GetDesignRef()
+	if layout == faithfulLayout && drawn != nil {
+		resp.Name = drawn.designRef
 	}
 	// A declared companion makes the netlist tier a different artifact from the geometry tier.
 	// WHENEVER the two differ, the netlist tier is read for the counts. Sheets then come from the
@@ -538,6 +540,10 @@ func (s *DesignViewService) GetSheet(ctx context.Context, req *webapi.GetSheetRe
 		requested = faithfulLayout
 	}
 	faithful := req.GetSymbols() == webapi.SymbolSource_SYMBOL_SOURCE_FAITHFUL
+	if f := req.GetFormat(); s.fromParts && f != webapi.SheetFormat_SHEET_FORMAT_SVG && f != webapi.SheetFormat_SHEET_FORMAT_NATIVE {
+		// A packed sheet is its part, so the drawing need not be kept (agni issue 2240).
+		return s.packedSheetFromParts(ctx, snap, sheetVariant(layoutForFile(snap.Geometry.Path, requested), faithful), req.GetSheet())
+	}
 	opts := snap.Overlay.ReadOptions()
 	// Read the geometry tier, so a sheet request against a netlist entry renders the schematic
 	// companion the design declares rather than an auto-layout of the netlist (agni issue 656).
