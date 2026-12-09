@@ -71,6 +71,7 @@ import { FileKind } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { EveryLayerSetting, everyLayerForced, layerHiding, storageLayers } from "./boardlayers.js";
 import { LayerColours } from "./layercolours.js";
 import { installDarkDrawings, themeButton } from "./theme.js";
+import { liveStyle } from "./popouts.js";
 import { LocateReason } from "./query.js";
 import { delayedBusy } from "./busy.js";
 import { expectationCaptionStrip } from "./expectcaption.js";
@@ -203,9 +204,8 @@ class AppRoot extends BaseComponent {
     const canvas = new CanvasComponent("canvas", canvasEl, this._eventBus);
     let boardLayerStyle = document.getElementById("board-layer-style") as HTMLStyleElement | null;
     if (!boardLayerStyle) {
-      boardLayerStyle = document.createElement("style");
+      boardLayerStyle = liveStyle();
       boardLayerStyle.id = "board-layer-style";
-      document.head.appendChild(boardLayerStyle);
     }
     // netNames says whether the design's boards draw net names on their copper (agni issue 2029). The
     // canvas and every board view beside it follow it.
@@ -264,8 +264,7 @@ class AppRoot extends BaseComponent {
       let gl: CanvasComponent | null = null;
       const canvasEl = document.getElementById(`diff-gl-${side}`) as HTMLCanvasElement | null;
       const textEl = document.getElementById(`diff-text-${side}`);
-      const style = document.createElement("style");
-      document.head.appendChild(style);
+      const style = liveStyle();
       return new SheetSurface({
         svgHost: svgEl,
         gl: (create) => {
@@ -596,15 +595,36 @@ class AppRoot extends BaseComponent {
     keysButton.setAttribute("aria-label", "keyboard shortcuts");
     keysButton.addEventListener("click", () => keys.toggleHelp());
     tools.append(keysButton);
-    let pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-    document.addEventListener("pointermove", (e) => (pointer = { x: e.clientX, y: e.clientY }), { capture: true, passive: true });
-    // boardUnderPointer is the board view under the pointer when it shows a board, the canvas when the
-    // pointer is anywhere else and the canvas shows a board, and null otherwise.
-    const boardUnderPointer = (): SheetPane | "canvas" | null => {
-      const pane = sheetViews.holding(document.elementFromPoint(pointer.x, pointer.y));
-      if (pane) return pane.showsBoard() ? pane : null;
-      return surface.measure.available() ? "canvas" : null;
+    // pointer is where the pointer last moved, in the page or in a popout window (agni issue 2175), with
+    // the document it moved in.
+    let pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2, doc: document };
+    const trackPointer = (doc: Document): (() => void) => {
+      const on = (e: PointerEvent) => (pointer = { x: e.clientX, y: e.clientY, doc });
+      doc.addEventListener("pointermove", on, { capture: true, passive: true });
+      return () => doc.removeEventListener("pointermove", on, { capture: true });
     };
+    trackPointer(document);
+    // boardUnderPointer is the board view under the pointer when it shows a board, the canvas when the
+    // pointer is anywhere else in the page and the canvas shows a board, and null otherwise. A popout
+    // window holds no canvas.
+    const boardUnderPointer = (): SheetPane | "canvas" | null => {
+      const pane = sheetViews.holding(pointer.doc.elementFromPoint(pointer.x, pointer.y));
+      if (pane) return pane.showsBoard() ? pane : null;
+      return pointer.doc === document && surface.measure.available() ? "canvas" : null;
+    };
+    // A popout window's pointer counts for the board keys. Its keys reach them once tsappkit's
+    // KeyboardShortcutManager listens to another document (panyam/goapplib#301).
+    if (viewerDock) {
+      const untrack = new Map<Document, () => void>();
+      viewerDock.onPopout = (doc, opened) => {
+        if (opened) untrack.set(doc, trackPointer(doc));
+        else {
+          untrack.get(doc)?.();
+          untrack.delete(doc);
+          if (pointer.doc === doc) pointer = { ...pointer, doc: document };
+        }
+      };
+    }
     let canvasLayers: LayerPopover | null = null;
     keys.register([
       { key: "/", category: "Find", description: "Find a part, net or pin by name", handler: () => findBox.focus() },
@@ -1196,6 +1216,9 @@ class AppRoot extends BaseComponent {
         },
       },
     ));
+    // A view that moved into or out of a popout window draws again on a fresh WebGL canvas (agni issue
+    // 2175).
+    if (viewerDock) viewerDock.onMoved = (id) => void sheetViews.get(id)?.documentChanged();
     // An area is selected by Shift-dragging over the drawing or Shift-clicking entities in and out of
     // it (agni issue 904). It is a Selection like any other from here on, so Properties describes it,
     // the drawing lights its members and its Ask rows bind the whole set.
