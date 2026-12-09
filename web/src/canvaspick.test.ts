@@ -194,6 +194,57 @@ describe("PickIndex on a board", () => {
   });
 });
 
+// plane is a pour over (0,0) to (1500,1500) cut into 10-unit squares, each two triangles, with a
+// clearance hole where every hundredth square is left out, as a tiled plane packs around its holes.
+function plane(): { pts: [number, number][]; triangles: number } {
+  const pts: [number, number][] = [];
+  for (let i = 0; i < 150; i++) {
+    for (let j = 0; j < 150; j++) {
+      if (i % 10 === 5 && j % 10 === 5) continue;
+      pts.push(...quad(i * 10, j * 10, i * 10 + 10, j * 10 + 10));
+    }
+  }
+  return { pts, triangles: pts.length / 3 };
+}
+
+// agni issue 2181: a pick in a plane's clearance hole tests only the plane's triangles near it, not all
+// of them under each of the nine probes.
+describe("PickIndex on a tiled plane", () => {
+  const { pts, triangles } = plane();
+  const idx = new PickIndex(sheetOf("board", [{ kind: KIND_TRIANGLES, group: GROUP_BOARD_COPPER_FRONT, pts, key: { net: "GND" } }]));
+
+  it("packs the plane as tens of thousands of triangles", () => {
+    expect(triangles).toBeGreaterThan(40_000);
+  });
+
+  it("picks nothing in a clearance hole, testing a few triangles", () => {
+    const count = { triangles: 0 };
+    expect(idx.pick(55, 55, 0, new Set(), undefined, count)).toBeNull();
+    expect(count.triangles).toBeGreaterThan(0);
+    expect(count.triangles).toBeLessThan(200);
+  });
+
+  it("picks the plane on its copper, and from a hole once a probe reaches copper", () => {
+    expect(idx.pick(42, 42, 0)).toEqual({ kind: "net", net: "GND", netId: "" });
+    expect(idx.pick(305, 3, 0)).toEqual({ kind: "net", net: "GND", netId: "" });
+    // The probes sit 5 px out, so at 2 world units a pixel they reach 10 units past the hole's edge.
+    expect(idx.pick(55, 55, 2)?.kind).toBe("net");
+  });
+
+  it("tests few triangles over a sweep of the board", () => {
+    const count = { triangles: 0 };
+    let picks = 0;
+    for (let x = 1; x < 1500; x += 37) {
+      for (let y = 1; y < 1500; y += 37) {
+        idx.pick(x, y, 1, new Set(), undefined, count);
+        picks++;
+      }
+    }
+    expect(picks).toBeGreaterThan(1500);
+    expect(count.triangles / picks).toBeLessThan(200);
+  });
+});
+
 describe("PickIndex paint order", () => {
   // A back track packs before the longer front track that crosses it, as PackBoard packs back to
   // front, so the front one is drawn on top and a click where they cross takes it.
