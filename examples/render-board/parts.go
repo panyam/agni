@@ -30,7 +30,7 @@ type partFetch struct {
 }
 
 // serveParts serves the board at dir/file the way `agni serve` does with its parts in a folder (agni
-// issue 2237): it lists the board's parts with GetBoardParts, then fetches the largest from
+// issue 2237): it lists the board's parts with GetParts, then fetches the largest from
 // /parts/{hash} with its token, once as plain bytes and once as the brotli copy, and once with no
 // token. It prints the catalog and each fetch to w, and returns the fetches.
 func serveParts(ctx context.Context, w io.Writer, dir, file string) ([]partFetch, error) {
@@ -63,12 +63,12 @@ func serveParts(ctx context.Context, w io.Writer, dir, file string) ([]partFetch
 	if err != nil {
 		return nil, err
 	}
-	resp, err := view.GetBoardParts(ctx, &webapi.GetBoardPartsRequest{Snapshot: snap.GetName()})
+	resp, err := view.GetParts(ctx, &webapi.GetPartsRequest{Snapshot: snap.GetName(), Kind: &webapi.GetPartsRequest_Board{Board: &webapi.BoardPartsKind{}}})
 	if err != nil {
 		return nil, err
 	}
-	cat := resp.GetCatalog()
-	fmt.Fprintf(w, "GetBoardParts lists %d layers and a token for each of its %d parts:\n", len(cat.GetLayers()), len(resp.GetTokens()))
+	cat := resp.GetBoard()
+	fmt.Fprintf(w, "GetParts lists %d layers and a token for each of its %d parts:\n", len(cat.GetLayers()), len(resp.GetTokens()))
 	for _, lp := range cat.GetLayers() {
 		if g := lp.GetGeometry(); g != nil {
 			fmt.Fprintf(w, "  %-10s geometry %6d bytes  %s…\n", lp.GetLayer(), g.GetSize(), g.GetHash()[:19])

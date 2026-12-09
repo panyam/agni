@@ -442,7 +442,7 @@ public final class DesignsProto extends com.google.protobuf.GeneratedFile {
       "s\030\004 \001(\tR\006inputs\0220\n\005state\030\005 \001(\0162\032.agni.v1" +
       ".webapi.PartsStateR\005state\0221\n\007catalog\030\006 \001" +
       "(\0132\027.agni.v1.webapi.PartRefR\007catalog\022\024\n\005" +
-      "parts\030\007 \001(\005R\005parts\0220\n\005built\030\010 \001(\0132\032.goog" +
+      "parts\030\007 \001(\003R\005parts\0220\n\005built\030\010 \001(\0132\032.goog" +
       "le.protobuf.TimestampR\005built\022\027\n\007took_ms\030" +
       "\t \001(\003R\006tookMs\0226\n\010building\030\n \001(\0132\032.agni.v" +
       "1.webapi.PartsBuildR\010building\"\274\001\n\nPartsB" +

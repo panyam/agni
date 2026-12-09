@@ -312,17 +312,17 @@ private static final long serialVersionUID = 0L;
   }
 
   public static final int PARTS_FIELD_NUMBER = 7;
-  private int parts_ = 0;
+  private long parts_ = 0L;
   /**
    * <pre>
    * parts counts the parts catalog names.
    * </pre>
    *
-   * <code>int32 parts = 7 [json_name = "parts"];</code>
+   * <code>int64 parts = 7 [json_name = "parts"];</code>
    * @return The parts.
    */
   @java.lang.Override
-  public int getParts() {
+  public long getParts() {
     return parts_;
   }
 
@@ -448,8 +448,8 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(6, getCatalog());
     }
-    if (parts_ != 0) {
-      output.writeInt32(7, parts_);
+    if (parts_ != 0L) {
+      output.writeInt64(7, parts_);
     }
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeMessage(8, getBuilt());
@@ -484,9 +484,9 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(6, getCatalog());
     }
-    if (parts_ != 0) {
+    if (parts_ != 0L) {
       size += com.google.protobuf.CodedOutputStream
-        .computeInt32Size(7, parts_);
+        .computeInt64Size(7, parts_);
     }
     if (((bitField0_ & 0x00000002) != 0)) {
       size += com.google.protobuf.CodedOutputStream
@@ -578,7 +578,8 @@ private static final long serialVersionUID = 0L;
       hash = (53 * hash) + getCatalog().hashCode();
     }
     hash = (37 * hash) + PARTS_FIELD_NUMBER;
-    hash = (53 * hash) + getParts();
+    hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+        getParts());
     if (hasBuilt()) {
       hash = (37 * hash) + BUILT_FIELD_NUMBER;
       hash = (53 * hash) + getBuilt().hashCode();
@@ -743,7 +744,7 @@ private static final long serialVersionUID = 0L;
         catalogBuilder_.dispose();
         catalogBuilder_ = null;
       }
-      parts_ = 0;
+      parts_ = 0L;
       built_ = null;
       if (builtBuilder_ != null) {
         builtBuilder_.dispose();
@@ -869,7 +870,7 @@ private static final long serialVersionUID = 0L;
       if (other.hasCatalog()) {
         mergeCatalog(other.getCatalog());
       }
-      if (other.getParts() != 0) {
+      if (other.getParts() != 0L) {
         setParts(other.getParts());
       }
       if (other.hasBuilt()) {
@@ -938,7 +939,7 @@ private static final long serialVersionUID = 0L;
               break;
             } // case 50
             case 56: {
-              parts_ = input.readInt32();
+              parts_ = input.readInt64();
               bitField0_ |= 0x00000040;
               break;
             } // case 56
@@ -1577,17 +1578,17 @@ private static final long serialVersionUID = 0L;
       return catalogBuilder_;
     }
 
-    private int parts_ ;
+    private long parts_ ;
     /**
      * <pre>
      * parts counts the parts catalog names.
      * </pre>
      *
-     * <code>int32 parts = 7 [json_name = "parts"];</code>
+     * <code>int64 parts = 7 [json_name = "parts"];</code>
      * @return The parts.
      */
     @java.lang.Override
-    public int getParts() {
+    public long getParts() {
       return parts_;
     }
     /**
@@ -1595,11 +1596,11 @@ private static final long serialVersionUID = 0L;
      * parts counts the parts catalog names.
      * </pre>
      *
-     * <code>int32 parts = 7 [json_name = "parts"];</code>
+     * <code>int64 parts = 7 [json_name = "parts"];</code>
      * @param value The parts to set.
      * @return This builder for chaining.
      */
-    public Builder setParts(int value) {
+    public Builder setParts(long value) {
 
       parts_ = value;
       bitField0_ |= 0x00000040;
@@ -1611,12 +1612,12 @@ private static final long serialVersionUID = 0L;
      * parts counts the parts catalog names.
      * </pre>
      *
-     * <code>int32 parts = 7 [json_name = "parts"];</code>
+     * <code>int64 parts = 7 [json_name = "parts"];</code>
      * @return This builder for chaining.
      */
     public Builder clearParts() {
       bitField0_ = (bitField0_ & ~0x00000040);
-      parts_ = 0;
+      parts_ = 0L;
       onChanged();
       return this;
     }

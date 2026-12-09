@@ -3268,7 +3268,7 @@ type PartsEntry struct {
 	// type. It is set once a build is done, and stays on the last done build while a newer one runs.
 	Catalog *PartRef `protobuf:"bytes,6,opt,name=catalog,proto3" json:"catalog,omitempty"`
 	// parts counts the parts catalog names.
-	Parts int32 `protobuf:"varint,7,opt,name=parts,proto3" json:"parts,omitempty"`
+	Parts int64 `protobuf:"varint,7,opt,name=parts,proto3" json:"parts,omitempty"`
 	// built is when catalog's build finished, and took_ms how long it ran.
 	Built  *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=built,proto3" json:"built,omitempty"`
 	TookMs int64                  `protobuf:"varint,9,opt,name=took_ms,json=tookMs,proto3" json:"took_ms,omitempty"`
@@ -3351,7 +3351,7 @@ func (x *PartsEntry) GetCatalog() *PartRef {
 	return nil
 }
 
-func (x *PartsEntry) GetParts() int32 {
+func (x *PartsEntry) GetParts() int64 {
 	if x != nil {
 		return x.Parts
 	}
@@ -3685,7 +3685,7 @@ const file_agni_v1_webapi_designs_proto_rawDesc = "" +
 	"\x06inputs\x18\x04 \x01(\tR\x06inputs\x120\n" +
 	"\x05state\x18\x05 \x01(\x0e2\x1a.agni.v1.webapi.PartsStateR\x05state\x121\n" +
 	"\acatalog\x18\x06 \x01(\v2\x17.agni.v1.webapi.PartRefR\acatalog\x12\x14\n" +
-	"\x05parts\x18\a \x01(\x05R\x05parts\x120\n" +
+	"\x05parts\x18\a \x01(\x03R\x05parts\x120\n" +
 	"\x05built\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\x05built\x12\x17\n" +
 	"\atook_ms\x18\t \x01(\x03R\x06tookMs\x126\n" +
 	"\bbuilding\x18\n" +

@@ -4013,8 +4013,8 @@ pub struct PartsEntry {
     #[prost(message, optional, tag="6")]
     pub catalog: ::core::option::Option<PartRef>,
     /// parts counts the parts catalog names.
-    #[prost(int32, tag="7")]
-    pub parts: i32,
+    #[prost(int64, tag="7")]
+    pub parts: i64,
     /// built is when catalog's build finished, and took_ms how long it ran.
     #[prost(message, optional, tag="8")]
     pub built: ::core::option::Option<::pbjson_types::Timestamp>,

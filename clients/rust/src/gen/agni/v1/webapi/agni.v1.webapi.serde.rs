@@ -27137,7 +27137,9 @@ impl serde::Serialize for PartsEntry {
             struct_ser.serialize_field("catalog", v)?;
         }
         if self.parts != 0 {
-            struct_ser.serialize_field("parts", &self.parts)?;
+            #[allow(clippy::needless_borrow)]
+            #[allow(clippy::needless_borrows_for_generic_args)]
+            struct_ser.serialize_field("parts", ToString::to_string(&self.parts).as_str())?;
         }
         if let Some(v) = self.built.as_ref() {
             struct_ser.serialize_field("built", v)?;

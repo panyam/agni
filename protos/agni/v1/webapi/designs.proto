@@ -755,7 +755,7 @@ message PartsEntry {
   // type. It is set once a build is done, and stays on the last done build while a newer one runs.
   PartRef catalog = 6;
   // parts counts the parts catalog names.
-  int32 parts = 7;
+  int64 parts = 7;
   // built is when catalog's build finished, and took_ms how long it ran.
   google.protobuf.Timestamp built = 8;
   int64 took_ms = 9;

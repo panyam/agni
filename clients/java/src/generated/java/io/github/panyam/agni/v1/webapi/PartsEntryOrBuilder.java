@@ -142,10 +142,10 @@ public interface PartsEntryOrBuilder extends
    * parts counts the parts catalog names.
    * </pre>
    *
-   * <code>int32 parts = 7 [json_name = "parts"];</code>
+   * <code>int64 parts = 7 [json_name = "parts"];</code>
    * @return The parts.
    */
-  int getParts();
+  long getParts();
 
   /**
    * <pre>

@@ -259,7 +259,7 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 				}
 				continue
 			}
-			e.Inputs, e.Version, e.State, e.Catalog, e.Parts = in, pr.version(), webapi.PartsState_PARTS_STATE_DONE, ref, int32(n)
+			e.Inputs, e.Version, e.State, e.Catalog, e.Parts = in, pr.version(), webapi.PartsState_PARTS_STATE_DONE, ref, int64(n)
 			e.Built, e.TookMs, e.Building = timestamppb.Now(), time.Since(start).Milliseconds(), nil
 			if err := put(); err != nil {
 				return err
