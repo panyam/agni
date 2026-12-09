@@ -15,6 +15,8 @@ import (
 	"github.com/panyam/agni"
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/query"
+	"github.com/panyam/agni/core/render"
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/readers/formats"
 )
@@ -104,54 +106,88 @@ func TestBoardResultsMatchTheGoldenRecord(t *testing.T) {
 			if bg == nil || len(bg.GetNets()) == 0 {
 				t.Fatalf("%s read no board copper", c.board)
 			}
-			m := check.NewModel(d, check.WithBoard(bg))
-			fs, vs, err := check.RunAll(context.Background(), m, rules)
-			if err != nil {
-				t.Fatal(err)
+			sources := []struct {
+				name     string
+				newModel func() check.Model
+			}{
+				{"parsed", func() check.Model { return check.NewModel(d, check.WithBoard(bg)) }},
+				// The same board cut into the parts a server writes, read back one part at a time
+				// (agni issue 2302). Features come back grouped by layer, as the parts serve them.
+				{"parts", func() check.Model {
+					return check.NewModel(d, check.WithBoardParts(check.PartsFromPieces(check.SplitBoard(bg), featuresByLayer(render.BoardFeatures(bg))), render.BoardUnitsPerMm(bg)))
+				}},
 			}
-			g := boardGolden{Findings: fs, Verdicts: vs}
-			rows, err := e.Registry().Rows(context.Background(), check.NewModel(d, check.WithBoard(bg)))
-			if err != nil {
-				t.Fatal(err)
-			}
-			for _, r := range rows {
-				if strings.HasPrefix(r.Relation, "board.") {
-					g.Rows = append(g.Rows, r)
-				}
-			}
-			if len(g.Rows) == 0 {
-				t.Fatal("no board.* fact rows; an empty record proves nothing")
-			}
-			var refs, nets []string
-			for _, pl := range bg.GetPlacements() {
-				refs = append(refs, pl.GetRefDes())
-			}
-			sort.Strings(refs)
-			g.Queries = boardQueries(t, check.NewModel(d, check.WithBoard(bg)), refs)
-			for _, nc := range bg.GetNets() {
-				nets = append(nets, nc.GetNet())
-			}
-			if g.Lengths, err = check.NetLengths(context.Background(), check.NewModel(d, check.WithBoard(bg)), bg.GetStackup(), nets, ""); err != nil {
-				t.Fatal(err)
-			}
-			got, err := json.MarshalIndent(g, "", " ")
-			if err != nil {
-				t.Fatal(err)
-			}
-			path := filepath.Join("testdata", "boardgolden", c.name+".json")
-			if *updateBoardGolden {
-				if err := os.WriteFile(path, append(got, '\n'), 0o644); err != nil {
-					t.Fatal(err)
-				}
-				return
-			}
-			want, err := os.ReadFile(path)
-			if err != nil {
-				t.Fatalf("%v (run go test ./internal/composetest -run BoardResults -update-board-golden on the code before a change)", err)
-			}
-			if !bytes.Equal(append(got, '\n'), want) {
-				t.Errorf("%s: results differ from %s (%d findings, %d verdicts, %d board rows)", c.name, path, len(fs), len(vs), len(g.Rows))
+			for _, src := range sources {
+				t.Run(src.name, func(t *testing.T) {
+					newModel := src.newModel
+					m := newModel()
+					fs, vs, err := check.RunAll(context.Background(), m, rules)
+					if err != nil {
+						t.Fatal(err)
+					}
+					g := boardGolden{Findings: fs, Verdicts: vs}
+					rows, err := e.Registry().Rows(context.Background(), newModel())
+					if err != nil {
+						t.Fatal(err)
+					}
+					for _, r := range rows {
+						if strings.HasPrefix(r.Relation, "board.") {
+							g.Rows = append(g.Rows, r)
+						}
+					}
+					if len(g.Rows) == 0 {
+						t.Fatal("no board.* fact rows; an empty record proves nothing")
+					}
+					var refs, nets []string
+					for _, pl := range bg.GetPlacements() {
+						refs = append(refs, pl.GetRefDes())
+					}
+					sort.Strings(refs)
+					g.Queries = boardQueries(t, newModel(), refs)
+					for _, nc := range bg.GetNets() {
+						nets = append(nets, nc.GetNet())
+					}
+					if g.Lengths, err = check.NetLengths(context.Background(), newModel(), bg.GetStackup(), nets, ""); err != nil {
+						t.Fatal(err)
+					}
+					got, err := json.MarshalIndent(g, "", " ")
+					if err != nil {
+						t.Fatal(err)
+					}
+					path := filepath.Join("testdata", "boardgolden", c.name+".json")
+					if *updateBoardGolden && src.name == "parsed" {
+						if err := os.WriteFile(path, append(got, '\n'), 0o644); err != nil {
+							t.Fatal(err)
+						}
+						return
+					}
+					want, err := os.ReadFile(path)
+					if err != nil {
+						t.Fatalf("%v (run go test ./internal/composetest -run BoardResults -update-board-golden on the code before a change)", err)
+					}
+					if !bytes.Equal(append(got, '\n'), want) {
+						t.Errorf("%s: results differ from %s (%d findings, %d verdicts, %d board rows)", c.name, path, len(fs), len(vs), len(g.Rows))
+					}
+				})
 			}
 		})
 	}
+}
+
+// featuresByLayer orders features as the board's parts serve them: grouped by layer, the layers in
+// the order the features first reach them, each layer's features in their own order.
+func featuresByLayer(fs []*geom.BoardFeature) []*geom.BoardFeature {
+	by := map[string][]*geom.BoardFeature{}
+	var order []string
+	for _, f := range fs {
+		if _, ok := by[f.GetLayer()]; !ok {
+			order = append(order, f.GetLayer())
+		}
+		by[f.GetLayer()] = append(by[f.GetLayer()], f)
+	}
+	var out []*geom.BoardFeature
+	for _, l := range order {
+		out = append(out, by[l]...)
+	}
+	return out
 }
