@@ -4,8 +4,9 @@
 # store, and oneauth's fake OIDC issuer labelled Entra, with one person in the allowed group and one
 # outside it. It needs no Azure account.
 #
-#   1. Write the config with only an azure: section, and run agni serve --check on it.
-#   2. Install the chart.
+#   1. Write chart values whose Azure settings are one azure: section, install, and run agni serve
+#      --check in the pod.
+#   2. The server is ready behind the ingress.
 #   3. Sign in as the person in the group.
 #   4. Drop two boards into the design container. Each manifest says the board is prepared.
 #   5. Restart the pod. Open both boards. --diagnostics shows no parse.
@@ -20,7 +21,6 @@
 # agni issue 2266.
 set -euo pipefail
 
-agni=${AGNI:-bin/agni}
 out=${EXERCISE_OUT:-/tmp/agni-exercise}/azure
 root=$(cd "$(dirname "$0")/.." && pwd)
 check="python3 $root/exercises/azure.py"
@@ -113,31 +113,8 @@ EOF
   entra_issuer=$(curl -s "$entra_ctl/" | python3 -c 'import json,sys; print(json.load(sys.stdin)["issuer"])') || return 1
 }
 
-step "1. write the config with only an azure: section, and run agni serve --check on it"
-# The block #2267 proposes. Every Azure setting lives in it, and nothing else names one.
-cat >"$out/serve.yaml" <<YAML
-azure:
-  tenant: contoso.onmicrosoft.com
-  identity: {client_id: 00000000-0000-0000-0000-000000000001}
-  storage:
-    account: $account
-    endpoint: http://azurite:10000/{account}
-    uploads: agni/uploads
-    answers: agni/answers
-    designs: [{name: boards, container: designs, prefix: ""}]
-  postgres: {host: postgres, database: agni, role: agni, schema: agni}
-  signin: {client_id: agni-exercise, client_secret: env:AGNI_OIDC_SECRET, allow: [group:$group], label: Contoso}
-YAML
-if "$agni" serve --config "$out/serve.yaml" --check >"$out/check.log" 2>&1; then
-  pass "agni serve --check passed on a config with only an azure: section"
-else
-  no "agni serve --check refused the azure: section (agni issues 2267 and 2269): $(head -1 "$out/check.log")"
-fi
-
-# The steps after this run the chart with the flat settings the azure: section stands for, so they
-# test the rest of the setup while step 1 waits on #2267.
 cluster() {
-  step "2. install the chart over Azurite, Postgres and a fake Entra issuer"
+  step "1. write chart values whose Azure settings are one azure: section, install, and run agni serve --check in the pod"
   if ! kubectl get nodes >/dev/null 2>&1; then
     no "kubectl reaches no cluster; run make image kind-up first"
     return 1
@@ -151,12 +128,9 @@ cluster() {
 
   kubectl create namespace "$namespace" >/dev/null && made_namespace=1
   openssl rand -hex 32 >"$out/connections.key"
-  printf 'unused' >"$out/github-client-secret"
-  printf 'unused' >"$out/github-webhook-secret"
   printf '%s' "$entra_secret" >"$out/oidc-client-secret"
   openssl rand -hex 32 >"$out/diagnostics-key"
   kube create secret generic agni --from-file=connections-key="$out/connections.key" \
-    --from-file=github-client-secret="$out/github-client-secret" --from-file=github-webhook-secret="$out/github-webhook-secret" \
     --from-file=oidc-client-secret="$out/oidc-client-secret" --from-file=diagnostics-key="$out/diagnostics-key" >/dev/null
   kube create secret tls agni-tls --cert="$out/server.pem" --key="$out/server.key" >/dev/null
   kube create configmap agni-ca --from-file=exercise-ca.pem="$out/ca.pem" >/dev/null
@@ -226,23 +200,16 @@ YAML
     { no "could not put a note into the design container"; return 1; }
 
   local store_url="postgres://agni@postgres:5432/agni?sslmode=disable"
+  # Every Azure setting is in azure:. The stand-ins differ from Azure in three keys: the Blob
+  # endpoint is Azurite's, Postgres takes a password rather than an Entra token, and sign-in goes to
+  # the fake issuer rather than the tenant's. env holds the two stand-in credentials, Azurite's key
+  # and Postgres's password, where a customer's pod would sign in as its workload identity.
   cat >"$out/values.yaml" <<VALUES
 image:
   repository: $image
   tag: "$version"
-store: "$store_url"
-uploads: azblob://$account/agni/uploads
 publicURL: $url
 trustedProxies: [${EXERCISE_POD_CIDR:-10.244.0.0/16}]
-# The chart refuses to install without a GitHub App, even when people sign in with Entra alone. With
-# no allow list the App signs no one in, so a placeholder stands in until the chart takes none.
-github:
-  clientID: Iv1.unused-exercise
-oidc:
-  issuer: $entra_issuer
-  clientID: agni-exercise
-  allow: ["group:$group"]
-  label: Contoso
 caConfigMap: agni-ca
 ingress:
   host: localhost
@@ -251,13 +218,17 @@ diagnostics:
   interval: 2s
   key: true
 azure:
-  azblobEndpoint: http://azurite:10000/{account}
-bootstrap:
-  mounts:
-    - {id: boards, source: azblob://$account/designs}
+  tenant: contoso.onmicrosoft.com
+  identity: {clientId: 00000000-0000-0000-0000-000000000001}
+  storage:
+    account: $account
+    endpoint: http://azurite:10000/{account}
+    uploads: agni/uploads
+    answers: agni/answers
+    designs: [{name: boards, container: designs}]
+  postgres: {host: postgres, port: "5432", database: agni, role: agni, auth: password, sslmode: disable}
+  signin: {issuer: "$entra_issuer", clientId: agni-exercise, allow: ["group:$group"], label: Contoso}
 serve:
-  answers_store: azblob://$account/agni/answers
-  ingest_mount: [boards]
   # Azurite sends no Event Grid events, so the server polls the container.
   poll: 3s
 env:
@@ -265,9 +236,16 @@ env:
   - {name: AZURE_STORAGE_KEY, value: "$account_key"}
 VALUES
   if ! helm install agni "$root/deploy/helm/agni" -n "$namespace" -f "$out/values.yaml" --wait --timeout 5m >>"$out/helm.log" 2>&1; then
-    no "the chart didn't install; see $out/helm.log"
+    no "the chart didn't install from azure: values; see $out/helm.log"
     return 1
   fi
+  if kube exec deploy/agni -- agni serve --config /etc/agni/serve.yaml --check >"$out/check.log" 2>&1; then
+    pass "the chart installed from one azure: section, and agni serve --check passed in the pod"
+  else
+    no "agni serve --check failed in the pod: $(grep -m1 FAIL "$out/check.log" || tail -1 "$out/check.log")"
+  fi
+
+  step "2. the server is ready behind the ingress"
   local ready=0
   for _ in $(seq 1 150); do
     curl -s -f -o /dev/null --cacert "$out/ca.pem" "$url/readyz" && { ready=1; break; }
