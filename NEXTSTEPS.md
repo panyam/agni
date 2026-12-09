@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `ddb72e2b`.
+Last pruned 2026-12-09, at `13a4a230`.
 
 ## At a glance
 
@@ -22,8 +22,8 @@ light, dark and the system's through tsappkit's `ThemeManager`, every page colou
 blue buttons read dim. Shared per-design colours would be a sidecar the store keeps, noted on #2180. PR 2244
 closed #2175 on goapplib v0.8.9: any panel but the canvas pops out into its own window, and
 `make exercise-viewer-review`'s `pop out` step passes. A style the viewer rewrites comes from
-`liveStyle()` (`web/src/popouts.ts`). #2243 (waiting) brings the board keys into a window once
-panyam/goapplib#301 ships. "Measure keeps up" now reads p95 9.2 ms against 16.7 ms, so whether #2181
+`liveStyle()` (`web/src/popouts.ts`). panyam/goapplib#301 shipped, so #2243 (board keys in a popped-out window)
+can start. "Measure keeps up" now reads p95 9.2 ms against 16.7 ms, so whether #2181
 can close is worth asking.
 PR 2224 closed #2173: Properties gives a part's footprint size over its pads and courtyard, its
 imperial code, height and side. PR 2225 closed #2178 and #2184: L opens the board's layers beside the
@@ -61,7 +61,10 @@ packed board. `--board-parts` is on by default, and `?parts=1` has the viewer fe
 design cache held after an open fell from 288 MB to 92 MB. The peak is about 60 MB higher with parts
 on, and #2246 (pack one layer at a time) is next for it. #2247 holds the follow-ups: drop the parsed
 board, a token key replicas share, sweeping old parts, and `MemoryPartStore` as a goapplib pushdown.
-Then #2240 (sheets). #2242's last item is `/popout.html`, which #2244 may already cover.
+Then #2240 (sheets). A plan for it waits on the user: move the writer, catalog and ensure code out of
+`service/boardparts.go` into one pipeline, add a sheet producer that packs and writes one sheet at a time
+(the sheet half of #2246), and keep a catalog per layout and symbols pair. Open questions are one `--parts`
+flag for both kinds, and a catalog per layout. #2242's last item is `/popout.html`, which #2244 may already cover.
 PR 2249 closed #2187. A clean build at a release tag reports the tag, so `make install` at a tag downloads that release's viewer.
 
 **Missions #1499 (board open) and #1708 (trust every verdict) closed on 2026-12-08.** #1499's
@@ -121,7 +124,7 @@ holds `--viewer-rooms` across replicas.
 admin through it, and nobody has followed it by hand on a fresh VM yet. v0.16.2 is the latest
 release.
 
-- **agni is on goapplib v0.8.6 (tsappkit 0.8.6 on npm), oneauth v0.3.30, servicekit v0.2.9 and ci-actions v0.1.6.**
+- **agni is on goapplib v0.8.14 (tsappkit 0.8.14 on npm, PR 2250), oneauth v0.3.30, servicekit v0.2.9 and ci-actions v0.1.6.**
   PR 2193 closed #2189, #2188 and #2186 in #1806: a rail chip per drawer, an Agreement chip that
   compares and never closes the panel, and a New dialog on `/designs`.
   `--trusted-proxy` reads through servicekit's `TrustedProxies` (PR 1829). `--oidc-*` signs people
