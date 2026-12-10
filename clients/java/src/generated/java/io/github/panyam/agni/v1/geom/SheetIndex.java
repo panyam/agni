@@ -52,6 +52,7 @@ private static final long serialVersionUID = 0L;
     buses_ = java.util.Collections.emptyList();
     drawnNets_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
+    placements_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -496,6 +497,72 @@ private static final long serialVersionUID = 0L;
     return drawnNets_.getByteString(index);
   }
 
+  public static final int PLACEMENTS_FIELD_NUMBER = 9;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.geom.SheetIndexPlacement> placements_;
+  /**
+   * <pre>
+   * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+   * diff samples to align two revisions' sheets.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.geom.SheetIndexPlacement> getPlacementsList() {
+    return placements_;
+  }
+  /**
+   * <pre>
+   * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+   * diff samples to align two revisions' sheets.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.geom.SheetIndexPlacementOrBuilder> 
+      getPlacementsOrBuilderList() {
+    return placements_;
+  }
+  /**
+   * <pre>
+   * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+   * diff samples to align two revisions' sheets.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+   */
+  @java.lang.Override
+  public int getPlacementsCount() {
+    return placements_.size();
+  }
+  /**
+   * <pre>
+   * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+   * diff samples to align two revisions' sheets.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.SheetIndexPlacement getPlacements(int index) {
+    return placements_.get(index);
+  }
+  /**
+   * <pre>
+   * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+   * diff samples to align two revisions' sheets.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.geom.SheetIndexPlacementOrBuilder getPlacementsOrBuilder(
+      int index) {
+    return placements_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -533,6 +600,9 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < drawnNets_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 8, drawnNets_.getRaw(i));
+    }
+    for (int i = 0; i < placements_.size(); i++) {
+      output.writeMessage(9, placements_.get(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -597,6 +667,15 @@ private static final long serialVersionUID = 0L;
       size += dataSize;
       size += 1 * getDrawnNetsList().size();
     }
+
+        {
+          final int count = placements_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(placements_.get(i));
+          }
+          size += 1 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -637,6 +716,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getBusesList())) return false;
     if (!getDrawnNetsList()
         .equals(other.getDrawnNetsList())) return false;
+    if (!getPlacementsList()
+        .equals(other.getPlacementsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -676,6 +757,10 @@ private static final long serialVersionUID = 0L;
     if (getDrawnNetsCount() > 0) {
       hash = (37 * hash) + DRAWN_NETS_FIELD_NUMBER;
       hash = (53 * hash) + getDrawnNetsList().hashCode();
+    }
+    if (getPlacementsCount() > 0) {
+      hash = (37 * hash) + PLACEMENTS_FIELD_NUMBER;
+      hash = (53 * hash) + getPlacementsList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -857,6 +942,13 @@ private static final long serialVersionUID = 0L;
       bitField0_ = (bitField0_ & ~0x00000040);
       drawnNets_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      if (placementsBuilder_ == null) {
+        placements_ = java.util.Collections.emptyList();
+      } else {
+        placements_ = null;
+        placementsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000100);
       return this;
     }
 
@@ -925,6 +1017,15 @@ private static final long serialVersionUID = 0L;
         result.buses_ = buses_;
       } else {
         result.buses_ = busesBuilder_.build();
+      }
+      if (placementsBuilder_ == null) {
+        if (((bitField0_ & 0x00000100) != 0)) {
+          placements_ = java.util.Collections.unmodifiableList(placements_);
+          bitField0_ = (bitField0_ & ~0x00000100);
+        }
+        result.placements_ = placements_;
+      } else {
+        result.placements_ = placementsBuilder_.build();
       }
     }
 
@@ -1090,6 +1191,32 @@ private static final long serialVersionUID = 0L;
         }
         onChanged();
       }
+      if (placementsBuilder_ == null) {
+        if (!other.placements_.isEmpty()) {
+          if (placements_.isEmpty()) {
+            placements_ = other.placements_;
+            bitField0_ = (bitField0_ & ~0x00000100);
+          } else {
+            ensurePlacementsIsMutable();
+            placements_.addAll(other.placements_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.placements_.isEmpty()) {
+          if (placementsBuilder_.isEmpty()) {
+            placementsBuilder_.dispose();
+            placementsBuilder_ = null;
+            placements_ = other.placements_;
+            bitField0_ = (bitField0_ & ~0x00000100);
+            placementsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetPlacementsFieldBuilder() : null;
+          } else {
+            placementsBuilder_.addAllMessages(other.placements_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -1186,6 +1313,19 @@ private static final long serialVersionUID = 0L;
               drawnNets_.add(input.readStringRequireUtf8());
               break;
             } // case 66
+            case 74: {
+              io.github.panyam.agni.v1.geom.SheetIndexPlacement m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.geom.SheetIndexPlacement.parser(),
+                      extensionRegistry);
+              if (placementsBuilder_ == null) {
+                ensurePlacementsIsMutable();
+                placements_.add(m);
+              } else {
+                placementsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 74
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2896,6 +3036,330 @@ private static final long serialVersionUID = 0L;
       bitField0_ |= 0x00000080;
       onChanged();
       return this;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.geom.SheetIndexPlacement> placements_ =
+      java.util.Collections.emptyList();
+    private void ensurePlacementsIsMutable() {
+      if (!((bitField0_ & 0x00000100) != 0)) {
+        placements_ = new java.util.ArrayList<io.github.panyam.agni.v1.geom.SheetIndexPlacement>(placements_);
+        bitField0_ |= 0x00000100;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.SheetIndexPlacement, io.github.panyam.agni.v1.geom.SheetIndexPlacement.Builder, io.github.panyam.agni.v1.geom.SheetIndexPlacementOrBuilder> placementsBuilder_;
+
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.SheetIndexPlacement> getPlacementsList() {
+      if (placementsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(placements_);
+      } else {
+        return placementsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public int getPlacementsCount() {
+      if (placementsBuilder_ == null) {
+        return placements_.size();
+      } else {
+        return placementsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.SheetIndexPlacement getPlacements(int index) {
+      if (placementsBuilder_ == null) {
+        return placements_.get(index);
+      } else {
+        return placementsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public Builder setPlacements(
+        int index, io.github.panyam.agni.v1.geom.SheetIndexPlacement value) {
+      if (placementsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePlacementsIsMutable();
+        placements_.set(index, value);
+        onChanged();
+      } else {
+        placementsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public Builder setPlacements(
+        int index, io.github.panyam.agni.v1.geom.SheetIndexPlacement.Builder builderForValue) {
+      if (placementsBuilder_ == null) {
+        ensurePlacementsIsMutable();
+        placements_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        placementsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public Builder addPlacements(io.github.panyam.agni.v1.geom.SheetIndexPlacement value) {
+      if (placementsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePlacementsIsMutable();
+        placements_.add(value);
+        onChanged();
+      } else {
+        placementsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public Builder addPlacements(
+        int index, io.github.panyam.agni.v1.geom.SheetIndexPlacement value) {
+      if (placementsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePlacementsIsMutable();
+        placements_.add(index, value);
+        onChanged();
+      } else {
+        placementsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public Builder addPlacements(
+        io.github.panyam.agni.v1.geom.SheetIndexPlacement.Builder builderForValue) {
+      if (placementsBuilder_ == null) {
+        ensurePlacementsIsMutable();
+        placements_.add(builderForValue.build());
+        onChanged();
+      } else {
+        placementsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public Builder addPlacements(
+        int index, io.github.panyam.agni.v1.geom.SheetIndexPlacement.Builder builderForValue) {
+      if (placementsBuilder_ == null) {
+        ensurePlacementsIsMutable();
+        placements_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        placementsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public Builder addAllPlacements(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.geom.SheetIndexPlacement> values) {
+      if (placementsBuilder_ == null) {
+        ensurePlacementsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, placements_);
+        onChanged();
+      } else {
+        placementsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public Builder clearPlacements() {
+      if (placementsBuilder_ == null) {
+        placements_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000100);
+        onChanged();
+      } else {
+        placementsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public Builder removePlacements(int index) {
+      if (placementsBuilder_ == null) {
+        ensurePlacementsIsMutable();
+        placements_.remove(index);
+        onChanged();
+      } else {
+        placementsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.SheetIndexPlacement.Builder getPlacementsBuilder(
+        int index) {
+      return internalGetPlacementsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.SheetIndexPlacementOrBuilder getPlacementsOrBuilder(
+        int index) {
+      if (placementsBuilder_ == null) {
+        return placements_.get(index);  } else {
+        return placementsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.geom.SheetIndexPlacementOrBuilder> 
+         getPlacementsOrBuilderList() {
+      if (placementsBuilder_ != null) {
+        return placementsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(placements_);
+      }
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.SheetIndexPlacement.Builder addPlacementsBuilder() {
+      return internalGetPlacementsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.geom.SheetIndexPlacement.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public io.github.panyam.agni.v1.geom.SheetIndexPlacement.Builder addPlacementsBuilder(
+        int index) {
+      return internalGetPlacementsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.geom.SheetIndexPlacement.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+     * diff samples to align two revisions' sheets.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.geom.SheetIndexPlacement.Builder> 
+         getPlacementsBuilderList() {
+      return internalGetPlacementsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.geom.SheetIndexPlacement, io.github.panyam.agni.v1.geom.SheetIndexPlacement.Builder, io.github.panyam.agni.v1.geom.SheetIndexPlacementOrBuilder> 
+        internalGetPlacementsFieldBuilder() {
+      if (placementsBuilder_ == null) {
+        placementsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.geom.SheetIndexPlacement, io.github.panyam.agni.v1.geom.SheetIndexPlacement.Builder, io.github.panyam.agni.v1.geom.SheetIndexPlacementOrBuilder>(
+                placements_,
+                ((bitField0_ & 0x00000100) != 0),
+                getParentForChildren(),
+                isClean());
+        placements_ = null;
+      }
+      return placementsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.geom.SheetIndex)

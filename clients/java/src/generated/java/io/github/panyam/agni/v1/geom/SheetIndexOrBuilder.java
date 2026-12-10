@@ -309,4 +309,53 @@ public interface SheetIndexOrBuilder extends
    */
   com.google.protobuf.ByteString
       getDrawnNetsBytes(int index);
+
+  /**
+   * <pre>
+   * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+   * diff samples to align two revisions' sheets.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.geom.SheetIndexPlacement> 
+      getPlacementsList();
+  /**
+   * <pre>
+   * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+   * diff samples to align two revisions' sheets.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+   */
+  io.github.panyam.agni.v1.geom.SheetIndexPlacement getPlacements(int index);
+  /**
+   * <pre>
+   * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+   * diff samples to align two revisions' sheets.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+   */
+  int getPlacementsCount();
+  /**
+   * <pre>
+   * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+   * diff samples to align two revisions' sheets.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.geom.SheetIndexPlacementOrBuilder> 
+      getPlacementsOrBuilderList();
+  /**
+   * <pre>
+   * placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+   * diff samples to align two revisions' sheets.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.geom.SheetIndexPlacement placements = 9 [json_name = "placements"];</code>
+   */
+  io.github.panyam.agni.v1.geom.SheetIndexPlacementOrBuilder getPlacementsOrBuilder(
+      int index);
 }

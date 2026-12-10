@@ -1862,6 +1862,23 @@ pub struct SheetIndex {
     /// drawn_nets are the names of every named wire, buses included, for a query cell's reason.
     #[prost(string, repeated, tag="8")]
     pub drawn_nets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// placements are each ref-des's first placement in sheet order, its sheet and its origin, which a
+    /// diff samples to align two revisions' sheets.
+    #[prost(message, repeated, tag="9")]
+    pub placements: ::prost::alloc::vec::Vec<SheetIndexPlacement>,
+}
+/// SheetIndexPlacement is where a ref-des is first placed: its sheet, as an index into
+/// SheetIndex.sheet_ids, and its transform's origin.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SheetIndexPlacement {
+    #[prost(string, tag="1")]
+    pub ref_des: ::prost::alloc::string::String,
+    #[prost(uint32, tag="2")]
+    pub sheet: u32,
+    #[prost(int64, tag="3")]
+    pub x: i64,
+    #[prost(int64, tag="4")]
+    pub y: i64,
 }
 /// SheetIndexEntry is one key and the sheets that draw it, as indexes into SheetIndex.sheet_ids.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

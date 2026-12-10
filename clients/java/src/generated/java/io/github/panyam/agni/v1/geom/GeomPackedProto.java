@@ -77,6 +77,11 @@ public final class GeomPackedProto extends com.google.protobuf.GeneratedFile {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_geom_SheetIndex_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_geom_SheetIndexPlacement_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_geom_SheetIndexPlacement_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_agni_v1_geom_SheetIndexEntry_descriptor;
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -241,7 +246,7 @@ public final class GeomPackedProto extends com.google.protobuf.GeneratedFile {
       "yer\022+\n\004runs\030\022 \003(\0132\027.agni.v1.geom.PackedR" +
       "unR\004runs\0226\n\nlabel_runs\030\023 \003(\0132\027.agni.v1.g" +
       "eom.PackedRunR\tlabelRunsJ\004\010\007\020\010J\004\010\010\020\tR\004ke" +
-      "ysR\006labels\"\317\002\n\nSheetIndex\022\033\n\tsheet_ids\030\001" +
+      "ysR\006labels\"\222\003\n\nSheetIndex\022\033\n\tsheet_ids\030\001" +
       " \003(\tR\010sheetIds\022\022\n\004root\030\002 \001(\tR\004root\022\031\n\010wi" +
       "re_ids\030\003 \001(\010R\007wireIds\022=\n\ncomponents\030\004 \003(" +
       "\0132\035.agni.v1.geom.SheetIndexEntryR\ncompon" +
@@ -249,114 +254,118 @@ public final class GeomPackedProto extends com.google.protobuf.GeneratedFile {
       "ndexPinR\004pins\0221\n\004nets\030\006 \003(\0132\035.agni.v1.ge" +
       "om.SheetIndexEntryR\004nets\0223\n\005buses\030\007 \003(\0132" +
       "\035.agni.v1.geom.SheetIndexEntryR\005buses\022\035\n" +
-      "\ndrawn_nets\030\010 \003(\tR\tdrawnNets\";\n\017SheetInd" +
-      "exEntry\022\020\n\003key\030\001 \001(\tR\003key\022\026\n\006sheets\030\002 \003(" +
-      "\rR\006sheets\"R\n\rSheetIndexPin\022\027\n\007ref_des\030\001 " +
-      "\001(\tR\006refDes\022\020\n\003pin\030\002 \001(\tR\003pin\022\026\n\006sheets\030" +
-      "\003 \003(\rR\006sheets\"7\n\tPackedRun\022\024\n\005start\030\001 \001(" +
-      "\rR\005start\022\024\n\005count\030\002 \001(\rR\005count\"@\n\nPacked" +
-      "Keys\022\030\n\007strings\030\001 \003(\tR\007strings\022\030\n\007record" +
-      "s\030\002 \001(\014R\007records\"\300\001\n\014PackedLabels\022\030\n\007str" +
-      "ings\030\001 \003(\tR\007strings\022\030\n\007records\030\002 \001(\014R\007re" +
-      "cords\0221\n\004runs\030\003 \003(\0132\035.agni.v1.geom.Packe" +
-      "dLabelRunsR\004runs\0223\n\005fonts\030\004 \003(\0132\035.agni.v" +
-      "1.geom.PackedLabelFontR\005fonts\022\024\n\005kinds\030\005" +
-      " \003(\rR\005kinds\"H\n\017PackedLabelFont\022\024\n\005label\030" +
-      "\001 \001(\rR\005label\022\037\n\013font_family\030\002 \001(\tR\nfontF" +
-      "amily\"R\n\017PackedLabelRuns\022\024\n\005label\030\001 \001(\rR" +
-      "\005label\022)\n\004runs\030\002 \003(\0132\025.agni.v1.geom.Text" +
-      "RunR\004runs\"x\n\014PayloadStats\022\024\n\005bytes\030\001 \001(\003" +
-      "R\005bytes\022\032\n\010vertices\030\002 \001(\003R\010vertices\022\036\n\np" +
-      "rimitives\030\003 \001(\003R\nprimitives\022\026\n\006labels\030\004 " +
-      "\001(\003R\006labels\"\346\001\n\rBoardLayerRow\022\022\n\004name\030\001 " +
-      "\001(\tR\004name\022\022\n\004kind\030\002 \001(\tR\004kind\022\022\n\004side\030\003 " +
-      "\001(\tR\004side\022\024\n\005color\030\004 \001(\tR\005color\022!\n\014svg_s" +
-      "elector\030\005 \001(\tR\013svgSelector\022\026\n\006groups\030\006 \003" +
-      "(\rR\006groups\022\034\n\tthickness\030\007 \001(\tR\tthickness" +
-      "\022*\n\021hidden_by_default\030\010 \001(\010R\017hiddenByDef" +
-      "ault\"\311\003\n\016BoardStackView\022/\n\004rows\030\001 \003(\0132\033." +
-      "agni.v1.geom.BoardStackRowR\004rows\022\030\n\007summ" +
-      "ary\030\002 \001(\tR\007summary\022\034\n\tdisagrees\030\003 \001(\010R\td" +
-      "isagrees\0224\n\006drills\030\004 \003(\0132\034.agni.v1.geom." +
-      "BoardDrillSpanR\006drills\022!\n\014outline_tris\030\005" +
-      " \003(\001R\013outlineTris\022 \n\014units_per_mm\030\006 \001(\001R" +
-      "\nunitsPerMm\0223\n\006bodies\030\007 \003(\0132\033.agni.v1.ge" +
-      "om.BoardPartBodyR\006bodies\022\035\n\nbody_color\030\010" +
-      " \001(\tR\tbodyColor\022,\n\022default_body_color\030\t " +
-      "\001(\tR\020defaultBodyColor\0226\n\nboard_look\030\n \001(" +
-      "\0132\027.agni.v1.geom.BoardLookR\tboardLook\022\031\n" +
-      "\010total_mm\030\013 \001(\001R\007totalMm\"z\n\016BoardStackKe" +
-      "ys\0222\n\006bodies\030\001 \003(\0132\032.agni.v1.geom.BoardB" +
-      "odyKeyR\006bodies\0224\n\006drills\030\002 \003(\0132\034.agni.v1" +
-      ".geom.BoardDrillNetsR\006drills\"C\n\014BoardBod" +
-      "yKey\022\035\n\npart_class\030\001 \001(\tR\tpartClass\022\024\n\005c" +
-      "olor\030\002 \001(\tR\005color\"\"\n\016BoardDrillNets\022\020\n\003n" +
-      "et\030\001 \003(\tR\003net\"|\n\tBoardLook\022\022\n\004mask\030\001 \001(\t" +
-      "R\004mask\022(\n\020mask_over_copper\030\002 \001(\tR\016maskOv" +
-      "erCopper\022\035\n\npad_finish\030\003 \001(\tR\tpadFinish\022" +
-      "\022\n\004silk\030\004 \001(\tR\004silk\"\277\002\n\rBoardPartBody\022\027\n" +
-      "\007ref_des\030\001 \001(\tR\006refDes\022\022\n\004side\030\002 \001(\tR\004si" +
-      "de\022\030\n\007outline\030\003 \003(\001R\007outline\022 \n\theight_m" +
-      "m\030\004 \001(\001H\000R\010heightMm\210\001\001\022\035\n\npart_class\030\005 \001" +
-      "(\tR\tpartClass\022\024\n\005color\030\006 \001(\tR\005color\022&\n\017d" +
-      "rawn_height_mm\030\007 \001(\001R\rdrawnHeightMm\022)\n\020h" +
-      "eight_defaulted\030\010 \001(\010R\017heightDefaulted\022/" +
-      "\n\006models\030\t \003(\0132\027.agni.v1.geom.BodyModelR" +
-      "\006modelsB\014\n\n_height_mm\"=\n\tBodyModel\022\022\n\004me" +
-      "sh\030\001 \001(\tR\004mesh\022\034\n\ttransform\030\002 \003(\001R\ttrans" +
-      "form\"\233\002\n\016BoardDrillSpan\022\035\n\nlayer_from\030\001 " +
-      "\001(\tR\tlayerFrom\022\031\n\010layer_to\030\002 \001(\tR\007layerT" +
-      "o\022\016\n\002xy\030\003 \003(\001R\002xy\022\032\n\010diameter\030\004 \003(\001R\010dia" +
-      "meter\022\020\n\003net\030\005 \003(\tR\003net\022\032\n\006top_mm\030\006 \001(\001H" +
-      "\000R\005topMm\210\001\001\022 \n\tbottom_mm\030\007 \001(\001H\001R\010bottom" +
-      "Mm\210\001\001\022\037\n\013slot_length\030\010 \003(\001R\nslotLength\022\031" +
-      "\n\010slot_deg\030\t \003(\001R\007slotDegB\t\n\007_top_mmB\014\n\n" +
-      "_bottom_mm\"\300\003\n\rBoardStackRow\022\022\n\004name\030\001 \001" +
-      "(\tR\004name\022\022\n\004kind\030\002 \001(\tR\004kind\022\024\n\005layer\030\003 " +
-      "\001(\tR\005layer\022\034\n\tthickness\030\004 \001(\tR\tthickness" +
-      "\022&\n\014thickness_mm\030\005 \001(\001H\000R\013thicknessMm\210\001\001" +
-      "\022\032\n\010material\030\006 \001(\tR\010material\022\024\n\005color\030\007 " +
-      "\001(\tR\005color\022\025\n\006top_mm\030\010 \001(\001R\005topMm\022\033\n\tbot" +
-      "tom_mm\030\t \001(\001R\010bottomMm\022/\n\023thickness_defa" +
-      "ulted\030\n \001(\010R\022thicknessDefaulted\022\032\n\010suppl" +
-      "ied\030\013 \003(\tR\010supplied\022 \n\tepsilon_r\030\014 \001(\001H\001" +
-      "R\010epsilonR\210\001\001\022&\n\014loss_tangent\030\r \001(\001H\002R\013l" +
-      "ossTangent\210\001\001B\017\n\r_thickness_mmB\014\n\n_epsil" +
-      "on_rB\017\n\r_loss_tangent\"\230\007\n\014BoardFeature\0223" +
-      "\n\004kind\030\001 \001(\0162\037.agni.v1.geom.BoardFeature" +
-      ".KindR\004kind\022\024\n\005layer\030\002 \001(\tR\005layer\022\020\n\003net" +
-      "\030\003 \001(\tR\003net\022\027\n\007ref_des\030\004 \001(\tR\006refDes\022\020\n\003" +
-      "pin\030\005 \001(\tR\003pin\022\016\n\002ax\030\006 \001(\003R\002ax\022\016\n\002ay\030\007 \001" +
-      "(\003R\002ay\022\016\n\002bx\030\010 \001(\003R\002bx\022\016\n\002by\030\t \001(\003R\002by\022\016" +
-      "\n\002cx\030\n \001(\003R\002cx\022\016\n\002cy\030\013 \001(\003R\002cy\022\024\n\005width\030" +
-      "\014 \001(\003R\005width\022\026\n\006radius\030\r \001(\001R\006radius\022\026\n\006" +
-      "length\030\016 \001(\001R\006length\022\025\n\006size_x\030\017 \001(\003R\005si" +
-      "zeX\022\025\n\006size_y\030\020 \001(\003R\005sizeY\022!\n\014rotation_d" +
-      "eg\030\021 \001(\001R\013rotationDeg\022\024\n\005shape\030\022 \001(\tR\005sh" +
-      "ape\022\024\n\005drill\030\023 \001(\003R\005drill\022+\n\005lands\030\024 \003(\013" +
-      "2\025.agni.v1.geom.ViaLandR\005lands\022\035\n\nfrom_l" +
-      "ayer\030\025 \001(\tR\tfromLayer\022\031\n\010to_layer\030\026 \001(\tR" +
-      "\007toLayer\022\022\n\004area\030\027 \001(\001R\004area\022-\n\004pour\030\030 \001" +
-      "(\0132\031.agni.v1.geom.CopperShapeR\004pour\0226\n\nd" +
-      "rill_slot\030\031 \001(\0132\027.agni.v1.geom.DrillSlot" +
-      "R\tdrillSlot\022#\n\rcorner_radius\030\032 \001(\003R\014corn" +
-      "erRadius\022-\n\007outline\030\033 \003(\0132\023.agni.v1.geom" +
-      ".PointR\007outline\022,\n\005paths\030\034 \003(\0132\026.agni.v1" +
-      ".geom.PolylineR\005paths\"y\n\004Kind\022\024\n\020KIND_UN" +
-      "SPECIFIED\020\000\022\016\n\nKIND_TRACK\020\001\022\014\n\010KIND_ARC\020" +
-      "\002\022\014\n\010KIND_PAD\020\003\022\014\n\010KIND_VIA\020\004\022\r\n\tKIND_PO" +
-      "UR\020\005\022\022\n\016KIND_COURTYARD\020\006\"3\n\007ViaLand\022\024\n\005l" +
-      "ayer\030\001 \001(\tR\005layer\022\022\n\004size\030\002 \001(\003R\004size*\260\001" +
-      "\n\016HighlightShape\022\037\n\033HIGHLIGHT_SHAPE_UNSP" +
-      "ECIFIED\020\000\022\033\n\027HIGHLIGHT_SHAPE_OUTLINE\020\001\022!" +
-      "\n\035HIGHLIGHT_SHAPE_BOUNDING_RECT\020\002\022#\n\037HIG" +
-      "HLIGHT_SHAPE_BOUNDING_CIRCLE\020\003\022\030\n\024HIGHLI" +
-      "GHT_SHAPE_PATH\020\004B\256\001\n\035io.github.panyam.ag" +
-      "ni.v1.geomB\017GeomPackedProtoP\001Z*github.co" +
-      "m/panyam/agni/gen/go/agni/v1/geom\242\002\003AVG\252" +
-      "\002\014Agni.V1.Geom\312\002\014Agni\\V1\\Geom\342\002\030Agni\\V1\\" +
-      "Geom\\GPBMetadata\352\002\016Agni::V1::Geomb\006proto" +
-      "3"
+      "\ndrawn_nets\030\010 \003(\tR\tdrawnNets\022A\n\nplacemen" +
+      "ts\030\t \003(\0132!.agni.v1.geom.SheetIndexPlacem" +
+      "entR\nplacements\"`\n\023SheetIndexPlacement\022\027" +
+      "\n\007ref_des\030\001 \001(\tR\006refDes\022\024\n\005sheet\030\002 \001(\rR\005" +
+      "sheet\022\014\n\001x\030\003 \001(\003R\001x\022\014\n\001y\030\004 \001(\003R\001y\";\n\017She" +
+      "etIndexEntry\022\020\n\003key\030\001 \001(\tR\003key\022\026\n\006sheets" +
+      "\030\002 \003(\rR\006sheets\"R\n\rSheetIndexPin\022\027\n\007ref_d" +
+      "es\030\001 \001(\tR\006refDes\022\020\n\003pin\030\002 \001(\tR\003pin\022\026\n\006sh" +
+      "eets\030\003 \003(\rR\006sheets\"7\n\tPackedRun\022\024\n\005start" +
+      "\030\001 \001(\rR\005start\022\024\n\005count\030\002 \001(\rR\005count\"@\n\nP" +
+      "ackedKeys\022\030\n\007strings\030\001 \003(\tR\007strings\022\030\n\007r" +
+      "ecords\030\002 \001(\014R\007records\"\300\001\n\014PackedLabels\022\030" +
+      "\n\007strings\030\001 \003(\tR\007strings\022\030\n\007records\030\002 \001(" +
+      "\014R\007records\0221\n\004runs\030\003 \003(\0132\035.agni.v1.geom." +
+      "PackedLabelRunsR\004runs\0223\n\005fonts\030\004 \003(\0132\035.a" +
+      "gni.v1.geom.PackedLabelFontR\005fonts\022\024\n\005ki" +
+      "nds\030\005 \003(\rR\005kinds\"H\n\017PackedLabelFont\022\024\n\005l" +
+      "abel\030\001 \001(\rR\005label\022\037\n\013font_family\030\002 \001(\tR\n" +
+      "fontFamily\"R\n\017PackedLabelRuns\022\024\n\005label\030\001" +
+      " \001(\rR\005label\022)\n\004runs\030\002 \003(\0132\025.agni.v1.geom" +
+      ".TextRunR\004runs\"x\n\014PayloadStats\022\024\n\005bytes\030" +
+      "\001 \001(\003R\005bytes\022\032\n\010vertices\030\002 \001(\003R\010vertices" +
+      "\022\036\n\nprimitives\030\003 \001(\003R\nprimitives\022\026\n\006labe" +
+      "ls\030\004 \001(\003R\006labels\"\346\001\n\rBoardLayerRow\022\022\n\004na" +
+      "me\030\001 \001(\tR\004name\022\022\n\004kind\030\002 \001(\tR\004kind\022\022\n\004si" +
+      "de\030\003 \001(\tR\004side\022\024\n\005color\030\004 \001(\tR\005color\022!\n\014" +
+      "svg_selector\030\005 \001(\tR\013svgSelector\022\026\n\006group" +
+      "s\030\006 \003(\rR\006groups\022\034\n\tthickness\030\007 \001(\tR\tthic" +
+      "kness\022*\n\021hidden_by_default\030\010 \001(\010R\017hidden" +
+      "ByDefault\"\311\003\n\016BoardStackView\022/\n\004rows\030\001 \003" +
+      "(\0132\033.agni.v1.geom.BoardStackRowR\004rows\022\030\n" +
+      "\007summary\030\002 \001(\tR\007summary\022\034\n\tdisagrees\030\003 \001" +
+      "(\010R\tdisagrees\0224\n\006drills\030\004 \003(\0132\034.agni.v1." +
+      "geom.BoardDrillSpanR\006drills\022!\n\014outline_t" +
+      "ris\030\005 \003(\001R\013outlineTris\022 \n\014units_per_mm\030\006" +
+      " \001(\001R\nunitsPerMm\0223\n\006bodies\030\007 \003(\0132\033.agni." +
+      "v1.geom.BoardPartBodyR\006bodies\022\035\n\nbody_co" +
+      "lor\030\010 \001(\tR\tbodyColor\022,\n\022default_body_col" +
+      "or\030\t \001(\tR\020defaultBodyColor\0226\n\nboard_look" +
+      "\030\n \001(\0132\027.agni.v1.geom.BoardLookR\tboardLo" +
+      "ok\022\031\n\010total_mm\030\013 \001(\001R\007totalMm\"z\n\016BoardSt" +
+      "ackKeys\0222\n\006bodies\030\001 \003(\0132\032.agni.v1.geom.B" +
+      "oardBodyKeyR\006bodies\0224\n\006drills\030\002 \003(\0132\034.ag" +
+      "ni.v1.geom.BoardDrillNetsR\006drills\"C\n\014Boa" +
+      "rdBodyKey\022\035\n\npart_class\030\001 \001(\tR\tpartClass" +
+      "\022\024\n\005color\030\002 \001(\tR\005color\"\"\n\016BoardDrillNets" +
+      "\022\020\n\003net\030\001 \003(\tR\003net\"|\n\tBoardLook\022\022\n\004mask\030" +
+      "\001 \001(\tR\004mask\022(\n\020mask_over_copper\030\002 \001(\tR\016m" +
+      "askOverCopper\022\035\n\npad_finish\030\003 \001(\tR\tpadFi" +
+      "nish\022\022\n\004silk\030\004 \001(\tR\004silk\"\277\002\n\rBoardPartBo" +
+      "dy\022\027\n\007ref_des\030\001 \001(\tR\006refDes\022\022\n\004side\030\002 \001(" +
+      "\tR\004side\022\030\n\007outline\030\003 \003(\001R\007outline\022 \n\thei" +
+      "ght_mm\030\004 \001(\001H\000R\010heightMm\210\001\001\022\035\n\npart_clas" +
+      "s\030\005 \001(\tR\tpartClass\022\024\n\005color\030\006 \001(\tR\005color" +
+      "\022&\n\017drawn_height_mm\030\007 \001(\001R\rdrawnHeightMm" +
+      "\022)\n\020height_defaulted\030\010 \001(\010R\017heightDefaul" +
+      "ted\022/\n\006models\030\t \003(\0132\027.agni.v1.geom.BodyM" +
+      "odelR\006modelsB\014\n\n_height_mm\"=\n\tBodyModel\022" +
+      "\022\n\004mesh\030\001 \001(\tR\004mesh\022\034\n\ttransform\030\002 \003(\001R\t" +
+      "transform\"\233\002\n\016BoardDrillSpan\022\035\n\nlayer_fr" +
+      "om\030\001 \001(\tR\tlayerFrom\022\031\n\010layer_to\030\002 \001(\tR\007l" +
+      "ayerTo\022\016\n\002xy\030\003 \003(\001R\002xy\022\032\n\010diameter\030\004 \003(\001" +
+      "R\010diameter\022\020\n\003net\030\005 \003(\tR\003net\022\032\n\006top_mm\030\006" +
+      " \001(\001H\000R\005topMm\210\001\001\022 \n\tbottom_mm\030\007 \001(\001H\001R\010b" +
+      "ottomMm\210\001\001\022\037\n\013slot_length\030\010 \003(\001R\nslotLen" +
+      "gth\022\031\n\010slot_deg\030\t \003(\001R\007slotDegB\t\n\007_top_m" +
+      "mB\014\n\n_bottom_mm\"\300\003\n\rBoardStackRow\022\022\n\004nam" +
+      "e\030\001 \001(\tR\004name\022\022\n\004kind\030\002 \001(\tR\004kind\022\024\n\005lay" +
+      "er\030\003 \001(\tR\005layer\022\034\n\tthickness\030\004 \001(\tR\tthic" +
+      "kness\022&\n\014thickness_mm\030\005 \001(\001H\000R\013thickness" +
+      "Mm\210\001\001\022\032\n\010material\030\006 \001(\tR\010material\022\024\n\005col" +
+      "or\030\007 \001(\tR\005color\022\025\n\006top_mm\030\010 \001(\001R\005topMm\022\033" +
+      "\n\tbottom_mm\030\t \001(\001R\010bottomMm\022/\n\023thickness" +
+      "_defaulted\030\n \001(\010R\022thicknessDefaulted\022\032\n\010" +
+      "supplied\030\013 \003(\tR\010supplied\022 \n\tepsilon_r\030\014 " +
+      "\001(\001H\001R\010epsilonR\210\001\001\022&\n\014loss_tangent\030\r \001(\001" +
+      "H\002R\013lossTangent\210\001\001B\017\n\r_thickness_mmB\014\n\n_" +
+      "epsilon_rB\017\n\r_loss_tangent\"\230\007\n\014BoardFeat" +
+      "ure\0223\n\004kind\030\001 \001(\0162\037.agni.v1.geom.BoardFe" +
+      "ature.KindR\004kind\022\024\n\005layer\030\002 \001(\tR\005layer\022\020" +
+      "\n\003net\030\003 \001(\tR\003net\022\027\n\007ref_des\030\004 \001(\tR\006refDe" +
+      "s\022\020\n\003pin\030\005 \001(\tR\003pin\022\016\n\002ax\030\006 \001(\003R\002ax\022\016\n\002a" +
+      "y\030\007 \001(\003R\002ay\022\016\n\002bx\030\010 \001(\003R\002bx\022\016\n\002by\030\t \001(\003R" +
+      "\002by\022\016\n\002cx\030\n \001(\003R\002cx\022\016\n\002cy\030\013 \001(\003R\002cy\022\024\n\005w" +
+      "idth\030\014 \001(\003R\005width\022\026\n\006radius\030\r \001(\001R\006radiu" +
+      "s\022\026\n\006length\030\016 \001(\001R\006length\022\025\n\006size_x\030\017 \001(" +
+      "\003R\005sizeX\022\025\n\006size_y\030\020 \001(\003R\005sizeY\022!\n\014rotat" +
+      "ion_deg\030\021 \001(\001R\013rotationDeg\022\024\n\005shape\030\022 \001(" +
+      "\tR\005shape\022\024\n\005drill\030\023 \001(\003R\005drill\022+\n\005lands\030" +
+      "\024 \003(\0132\025.agni.v1.geom.ViaLandR\005lands\022\035\n\nf" +
+      "rom_layer\030\025 \001(\tR\tfromLayer\022\031\n\010to_layer\030\026" +
+      " \001(\tR\007toLayer\022\022\n\004area\030\027 \001(\001R\004area\022-\n\004pou" +
+      "r\030\030 \001(\0132\031.agni.v1.geom.CopperShapeR\004pour" +
+      "\0226\n\ndrill_slot\030\031 \001(\0132\027.agni.v1.geom.Dril" +
+      "lSlotR\tdrillSlot\022#\n\rcorner_radius\030\032 \001(\003R" +
+      "\014cornerRadius\022-\n\007outline\030\033 \003(\0132\023.agni.v1" +
+      ".geom.PointR\007outline\022,\n\005paths\030\034 \003(\0132\026.ag" +
+      "ni.v1.geom.PolylineR\005paths\"y\n\004Kind\022\024\n\020KI" +
+      "ND_UNSPECIFIED\020\000\022\016\n\nKIND_TRACK\020\001\022\014\n\010KIND" +
+      "_ARC\020\002\022\014\n\010KIND_PAD\020\003\022\014\n\010KIND_VIA\020\004\022\r\n\tKI" +
+      "ND_POUR\020\005\022\022\n\016KIND_COURTYARD\020\006\"3\n\007ViaLand" +
+      "\022\024\n\005layer\030\001 \001(\tR\005layer\022\022\n\004size\030\002 \001(\003R\004si" +
+      "ze*\260\001\n\016HighlightShape\022\037\n\033HIGHLIGHT_SHAPE" +
+      "_UNSPECIFIED\020\000\022\033\n\027HIGHLIGHT_SHAPE_OUTLIN" +
+      "E\020\001\022!\n\035HIGHLIGHT_SHAPE_BOUNDING_RECT\020\002\022#" +
+      "\n\037HIGHLIGHT_SHAPE_BOUNDING_CIRCLE\020\003\022\030\n\024H" +
+      "IGHLIGHT_SHAPE_PATH\020\004B\256\001\n\035io.github.pany" +
+      "am.agni.v1.geomB\017GeomPackedProtoP\001Z*gith" +
+      "ub.com/panyam/agni/gen/go/agni/v1/geom\242\002" +
+      "\003AVG\252\002\014Agni.V1.Geom\312\002\014Agni\\V1\\Geom\342\002\030Agn" +
+      "i\\V1\\Geom\\GPBMetadata\352\002\016Agni::V1::Geomb\006" +
+      "proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -423,123 +432,129 @@ public final class GeomPackedProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_geom_SheetIndex_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_SheetIndex_descriptor,
-        new java.lang.String[] { "SheetIds", "Root", "WireIds", "Components", "Pins", "Nets", "Buses", "DrawnNets", });
-    internal_static_agni_v1_geom_SheetIndexEntry_descriptor =
+        new java.lang.String[] { "SheetIds", "Root", "WireIds", "Components", "Pins", "Nets", "Buses", "DrawnNets", "Placements", });
+    internal_static_agni_v1_geom_SheetIndexPlacement_descriptor =
       getDescriptor().getMessageType(9);
+    internal_static_agni_v1_geom_SheetIndexPlacement_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_geom_SheetIndexPlacement_descriptor,
+        new java.lang.String[] { "RefDes", "Sheet", "X", "Y", });
+    internal_static_agni_v1_geom_SheetIndexEntry_descriptor =
+      getDescriptor().getMessageType(10);
     internal_static_agni_v1_geom_SheetIndexEntry_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_SheetIndexEntry_descriptor,
         new java.lang.String[] { "Key", "Sheets", });
     internal_static_agni_v1_geom_SheetIndexPin_descriptor =
-      getDescriptor().getMessageType(10);
+      getDescriptor().getMessageType(11);
     internal_static_agni_v1_geom_SheetIndexPin_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_SheetIndexPin_descriptor,
         new java.lang.String[] { "RefDes", "Pin", "Sheets", });
     internal_static_agni_v1_geom_PackedRun_descriptor =
-      getDescriptor().getMessageType(11);
+      getDescriptor().getMessageType(12);
     internal_static_agni_v1_geom_PackedRun_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_PackedRun_descriptor,
         new java.lang.String[] { "Start", "Count", });
     internal_static_agni_v1_geom_PackedKeys_descriptor =
-      getDescriptor().getMessageType(12);
+      getDescriptor().getMessageType(13);
     internal_static_agni_v1_geom_PackedKeys_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_PackedKeys_descriptor,
         new java.lang.String[] { "Strings", "Records", });
     internal_static_agni_v1_geom_PackedLabels_descriptor =
-      getDescriptor().getMessageType(13);
+      getDescriptor().getMessageType(14);
     internal_static_agni_v1_geom_PackedLabels_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_PackedLabels_descriptor,
         new java.lang.String[] { "Strings", "Records", "Runs", "Fonts", "Kinds", });
     internal_static_agni_v1_geom_PackedLabelFont_descriptor =
-      getDescriptor().getMessageType(14);
+      getDescriptor().getMessageType(15);
     internal_static_agni_v1_geom_PackedLabelFont_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_PackedLabelFont_descriptor,
         new java.lang.String[] { "Label", "FontFamily", });
     internal_static_agni_v1_geom_PackedLabelRuns_descriptor =
-      getDescriptor().getMessageType(15);
+      getDescriptor().getMessageType(16);
     internal_static_agni_v1_geom_PackedLabelRuns_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_PackedLabelRuns_descriptor,
         new java.lang.String[] { "Label", "Runs", });
     internal_static_agni_v1_geom_PayloadStats_descriptor =
-      getDescriptor().getMessageType(16);
+      getDescriptor().getMessageType(17);
     internal_static_agni_v1_geom_PayloadStats_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_PayloadStats_descriptor,
         new java.lang.String[] { "Bytes", "Vertices", "Primitives", "Labels", });
     internal_static_agni_v1_geom_BoardLayerRow_descriptor =
-      getDescriptor().getMessageType(17);
+      getDescriptor().getMessageType(18);
     internal_static_agni_v1_geom_BoardLayerRow_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_BoardLayerRow_descriptor,
         new java.lang.String[] { "Name", "Kind", "Side", "Color", "SvgSelector", "Groups", "Thickness", "HiddenByDefault", });
     internal_static_agni_v1_geom_BoardStackView_descriptor =
-      getDescriptor().getMessageType(18);
+      getDescriptor().getMessageType(19);
     internal_static_agni_v1_geom_BoardStackView_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_BoardStackView_descriptor,
         new java.lang.String[] { "Rows", "Summary", "Disagrees", "Drills", "OutlineTris", "UnitsPerMm", "Bodies", "BodyColor", "DefaultBodyColor", "BoardLook", "TotalMm", });
     internal_static_agni_v1_geom_BoardStackKeys_descriptor =
-      getDescriptor().getMessageType(19);
+      getDescriptor().getMessageType(20);
     internal_static_agni_v1_geom_BoardStackKeys_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_BoardStackKeys_descriptor,
         new java.lang.String[] { "Bodies", "Drills", });
     internal_static_agni_v1_geom_BoardBodyKey_descriptor =
-      getDescriptor().getMessageType(20);
+      getDescriptor().getMessageType(21);
     internal_static_agni_v1_geom_BoardBodyKey_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_BoardBodyKey_descriptor,
         new java.lang.String[] { "PartClass", "Color", });
     internal_static_agni_v1_geom_BoardDrillNets_descriptor =
-      getDescriptor().getMessageType(21);
+      getDescriptor().getMessageType(22);
     internal_static_agni_v1_geom_BoardDrillNets_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_BoardDrillNets_descriptor,
         new java.lang.String[] { "Net", });
     internal_static_agni_v1_geom_BoardLook_descriptor =
-      getDescriptor().getMessageType(22);
+      getDescriptor().getMessageType(23);
     internal_static_agni_v1_geom_BoardLook_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_BoardLook_descriptor,
         new java.lang.String[] { "Mask", "MaskOverCopper", "PadFinish", "Silk", });
     internal_static_agni_v1_geom_BoardPartBody_descriptor =
-      getDescriptor().getMessageType(23);
+      getDescriptor().getMessageType(24);
     internal_static_agni_v1_geom_BoardPartBody_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_BoardPartBody_descriptor,
         new java.lang.String[] { "RefDes", "Side", "Outline", "HeightMm", "PartClass", "Color", "DrawnHeightMm", "HeightDefaulted", "Models", });
     internal_static_agni_v1_geom_BodyModel_descriptor =
-      getDescriptor().getMessageType(24);
+      getDescriptor().getMessageType(25);
     internal_static_agni_v1_geom_BodyModel_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_BodyModel_descriptor,
         new java.lang.String[] { "Mesh", "Transform", });
     internal_static_agni_v1_geom_BoardDrillSpan_descriptor =
-      getDescriptor().getMessageType(25);
+      getDescriptor().getMessageType(26);
     internal_static_agni_v1_geom_BoardDrillSpan_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_BoardDrillSpan_descriptor,
         new java.lang.String[] { "LayerFrom", "LayerTo", "Xy", "Diameter", "Net", "TopMm", "BottomMm", "SlotLength", "SlotDeg", });
     internal_static_agni_v1_geom_BoardStackRow_descriptor =
-      getDescriptor().getMessageType(26);
+      getDescriptor().getMessageType(27);
     internal_static_agni_v1_geom_BoardStackRow_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_BoardStackRow_descriptor,
         new java.lang.String[] { "Name", "Kind", "Layer", "Thickness", "ThicknessMm", "Material", "Color", "TopMm", "BottomMm", "ThicknessDefaulted", "Supplied", "EpsilonR", "LossTangent", });
     internal_static_agni_v1_geom_BoardFeature_descriptor =
-      getDescriptor().getMessageType(27);
+      getDescriptor().getMessageType(28);
     internal_static_agni_v1_geom_BoardFeature_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_BoardFeature_descriptor,
         new java.lang.String[] { "Kind", "Layer", "Net", "RefDes", "Pin", "Ax", "Ay", "Bx", "By", "Cx", "Cy", "Width", "Radius", "Length", "SizeX", "SizeY", "RotationDeg", "Shape", "Drill", "Lands", "FromLayer", "ToLayer", "Area", "Pour", "DrillSlot", "CornerRadius", "Outline", "Paths", });
     internal_static_agni_v1_geom_ViaLand_descriptor =
-      getDescriptor().getMessageType(28);
+      getDescriptor().getMessageType(29);
     internal_static_agni_v1_geom_ViaLand_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_geom_ViaLand_descriptor,

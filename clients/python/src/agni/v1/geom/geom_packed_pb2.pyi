@@ -196,7 +196,7 @@ class PackedSheet(_message.Message):
     def __init__(self, sheet_id: _Optional[str] = ..., layout_version: _Optional[int] = ..., origin_x: _Optional[int] = ..., origin_y: _Optional[int] = ..., vertices: _Optional[bytes] = ..., primitives: _Optional[bytes] = ..., font_family: _Optional[str] = ..., group_colors: _Optional[_Iterable[str]] = ..., background_color: _Optional[str] = ..., images: _Optional[_Iterable[_Union[PackedImage, _Mapping]]] = ..., group_alphas: _Optional[_Iterable[float]] = ..., key_columns: _Optional[_Union[PackedKeys, _Mapping]] = ..., label_columns: _Optional[_Union[PackedLabels, _Mapping]] = ..., units_per_mm: _Optional[float] = ..., layer: _Optional[str] = ..., runs: _Optional[_Iterable[_Union[PackedRun, _Mapping]]] = ..., label_runs: _Optional[_Iterable[_Union[PackedRun, _Mapping]]] = ...) -> None: ...
 
 class SheetIndex(_message.Message):
-    __slots__ = ("sheet_ids", "root", "wire_ids", "components", "pins", "nets", "buses", "drawn_nets")
+    __slots__ = ("sheet_ids", "root", "wire_ids", "components", "pins", "nets", "buses", "drawn_nets", "placements")
     SHEET_IDS_FIELD_NUMBER: _ClassVar[int]
     ROOT_FIELD_NUMBER: _ClassVar[int]
     WIRE_IDS_FIELD_NUMBER: _ClassVar[int]
@@ -205,6 +205,7 @@ class SheetIndex(_message.Message):
     NETS_FIELD_NUMBER: _ClassVar[int]
     BUSES_FIELD_NUMBER: _ClassVar[int]
     DRAWN_NETS_FIELD_NUMBER: _ClassVar[int]
+    PLACEMENTS_FIELD_NUMBER: _ClassVar[int]
     sheet_ids: _containers.RepeatedScalarFieldContainer[str]
     root: str
     wire_ids: bool
@@ -213,7 +214,20 @@ class SheetIndex(_message.Message):
     nets: _containers.RepeatedCompositeFieldContainer[SheetIndexEntry]
     buses: _containers.RepeatedCompositeFieldContainer[SheetIndexEntry]
     drawn_nets: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, sheet_ids: _Optional[_Iterable[str]] = ..., root: _Optional[str] = ..., wire_ids: _Optional[bool] = ..., components: _Optional[_Iterable[_Union[SheetIndexEntry, _Mapping]]] = ..., pins: _Optional[_Iterable[_Union[SheetIndexPin, _Mapping]]] = ..., nets: _Optional[_Iterable[_Union[SheetIndexEntry, _Mapping]]] = ..., buses: _Optional[_Iterable[_Union[SheetIndexEntry, _Mapping]]] = ..., drawn_nets: _Optional[_Iterable[str]] = ...) -> None: ...
+    placements: _containers.RepeatedCompositeFieldContainer[SheetIndexPlacement]
+    def __init__(self, sheet_ids: _Optional[_Iterable[str]] = ..., root: _Optional[str] = ..., wire_ids: _Optional[bool] = ..., components: _Optional[_Iterable[_Union[SheetIndexEntry, _Mapping]]] = ..., pins: _Optional[_Iterable[_Union[SheetIndexPin, _Mapping]]] = ..., nets: _Optional[_Iterable[_Union[SheetIndexEntry, _Mapping]]] = ..., buses: _Optional[_Iterable[_Union[SheetIndexEntry, _Mapping]]] = ..., drawn_nets: _Optional[_Iterable[str]] = ..., placements: _Optional[_Iterable[_Union[SheetIndexPlacement, _Mapping]]] = ...) -> None: ...
+
+class SheetIndexPlacement(_message.Message):
+    __slots__ = ("ref_des", "sheet", "x", "y")
+    REF_DES_FIELD_NUMBER: _ClassVar[int]
+    SHEET_FIELD_NUMBER: _ClassVar[int]
+    X_FIELD_NUMBER: _ClassVar[int]
+    Y_FIELD_NUMBER: _ClassVar[int]
+    ref_des: str
+    sheet: int
+    x: int
+    y: int
+    def __init__(self, ref_des: _Optional[str] = ..., sheet: _Optional[int] = ..., x: _Optional[int] = ..., y: _Optional[int] = ...) -> None: ...
 
 class SheetIndexEntry(_message.Message):
     __slots__ = ("key", "sheets")
