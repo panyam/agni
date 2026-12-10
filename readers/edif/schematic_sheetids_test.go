@@ -70,9 +70,8 @@ func TestDistinctPageRenamesAreLeftAlone(t *testing.T) {
 // order.
 func TestAPageRenameRepeatedInOneOwnerIsNumbered(t *testing.T) {
 	sheets := []*geom.SheetGeometry{{Id: "&1", Name: "1"}, {Id: "&1", Name: "1"}}
-	pages := []*node{{}, {}}
 	owner := pageOwner{id: "&c/&v", name: "C"}
-	qualifyRepeatedSheets(sheets, pages, map[*node]pageOwner{pages[0]: owner, pages[1]: owner})
+	qualifyRepeatedSheets(sheets, []*pageOwner{&owner, &owner})
 	if sheets[0].GetId() != "&c/&v/&1" || sheets[1].GetId() != "&c/&v/&1~2" {
 		t.Errorf("ids %q and %q, want &c/&v/&1 and &c/&v/&1~2", sheets[0].GetId(), sheets[1].GetId())
 	}
