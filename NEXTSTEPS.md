@@ -19,8 +19,9 @@ Last pruned 2026-12-10, at `0aaa6649`.
 - **#2275, a customer's Azure from one `azure:` section** (11 of 12). PR 2330 closed #2327 at
   `58081b8f`: goapplib v0.8.25 marks a cache read on the atime, so a view file's mtime stays put and
   a snapshot no longer reads as stale after a restart. #2309 closed with its cause unexplained. Only #2266
-  (P1) is left: `AZURE=live` against a real sandbox (`DRY_RUN=1` first). #2318 (P2) is the
-  operations design, its own PR. A view rebuilt after an hour unread still reads stale once, which we accepted.
+  (P1) is left: `AZURE=live` against a real sandbox (`DRY_RUN=1` first), which needs your
+  subscription. PR 2333 closed #2318: a drop's preparation is an operation, which `agni operations
+  list` and the library page show; #2335 (P3, waiting) would show a failed one after a reload. A view rebuilt after an hour unread still reads stale once, which we accepted.
 - **#2191, inspect a board quickly with no more server memory** (42 of 50). `make -C exercises
   viewer-review` passed every row headed at `8358ee9f`: the cut peaked at 58.4 MB against 60.6, the
   pour board at 337.5 MB against 339.4. PR 2328 closed #2317 and #2325 (stopped trial servers let
@@ -31,18 +32,20 @@ Last pruned 2026-12-10, at `0aaa6649`.
   `agni trial --profile`. Next by the queue is #2180 (P2, stackup import). #2334 (P2, sheets read a
   part at a time for analysis) and #2253 (P2, streaming EDIF) are the next memory changes, and the
   rest of the board side is on #2196's comment. #2298 and #2299 are P3, #2314 waits.
-- **#2124, several replicas and pod sizing** (14 of 15). `make exercise-multi-replica` worked on the
-  chart's defaults at `89d3ccd2` on 2026-12-07, and 30 PRs have merged since. PR 2333 closed #2331:
-  `agni serve --role ingest|serve` and the chart's two Deployments. Run the exercise next, then #2145
-  (P3, OpenTelemetry) and #2170 (P3).
+- **#2124, several replicas and pod sizing** (14 of 15). PR 2333 closed #2331: `agni serve --role
+  ingest|serve` and the chart's `ingest.enabled`. `make exercise-multi-replica` passed every step on
+  its branch at `2aee117a` (2026-12-10) as two serve pods and one ingest pod, logged on #2124. Only
+  #2145 (P3, OpenTelemetry) is left, so the mission can close once you've looked at the output, or
+  move #2145 to Later.
 - **#1710, open any format** (33 of 36). `make exercise-formats` passed every row with an oracle at
   `65246dca` on 2026-12-07. Next is #1355 (P3), then #2066 and #2255. #2103 (waiting) needs an EDIF
   pair from one save, and the user may have an `.edn`/`.eds` pair. #2118, #2120 and #2171 wait too.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- **30 PRs have merged since #2124's and #1710's exercises last ran** (2026-12-07). Run them before
-  picking their next tickets.
-- This run: PR 2332 closed #2302, PR 2328 closed #2317 and #2325, PR 2333 closed #2331. Filed #2334.
+- **30 PRs have merged since #1710's exercise last ran** (2026-12-07). Run it before picking its
+  next ticket.
+- This run: PR 2332 closed #2302, PR 2328 closed #2317 and #2325, PR 2333 closed #2331 and #2318
+  (closed by hand, the body's second `Closes` didn't take). Filed #2334 and #2335.
   Kept the `docs/checkpoint-public-demo-mission` branch's thread out (no PR, untouched since
   2026-10-03; ask before dropping).
 
@@ -84,7 +87,8 @@ issue 541 half-settled it), the `Witness.Statement` row that asks for a ticket, 
 - **`severitySections` in `web/src/findings.ts` has no renderer, on purpose.** It is a parity oracle.
   It pins the client against `GetCheckReport`. It exists to catch drift, and "improving" it would
   hide that drift.
-- **Some failures in a fresh worktree are not yours.** `TestCheckWebAssets` and, in the `datasheet`
-  module, `TestCheckWorkbenchAssets` need a built web bundle, and `TestSampleBoard*` needs the gitignored samples corpus (`make samples`, or an ABSOLUTE symlink to the main checkout's `tools/samples`, since a relative one resolves from `tools/`). The Glasgow oracle tests also need `tools/samples/remote/kicad-models`, which `make samples-oracle` fetches. `proto-check` needs `protoc-gen-es`, so run `make web-install` first.
+- **Some failures in a fresh worktree are not yours.** `TestCheckWebAssets`, the `datasheet`
+  module's `TestCheckWorkbenchAssets` and `exercise-multi-replica`'s step 2 need a built web bundle
+  (`cd web && pnpm build`), and `TestSampleBoard*` needs the gitignored samples corpus (`make samples`, or an ABSOLUTE symlink to the main checkout's `tools/samples`, since a relative one resolves from `tools/`). The Glasgow oracle tests also need `tools/samples/remote/kicad-models`, which `make samples-oracle` fetches. `proto-check` needs `protoc-gen-es`, so run `make web-install` first.
 - **The two `DesignHash` implementations differ on purpose** (see `OUT_OF_SCOPE.md`). Every caller now
   passes a resolved tier, so unifying them would change nothing a caller can observe.
