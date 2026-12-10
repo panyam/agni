@@ -9,7 +9,9 @@ import (
 
 // A zone names the net its copper fills, so a board read alone marks that net as poured (agni issue
 // 2012). A keepout zone names no net, and a net with only pads is left unmarked.
-func TestAZoneMarksTheNetItFills(t *testing.T) {
+func TestAZoneMarksTheNetItFills(t *testing.T) { bothBoardReads(t, testAZoneMarksTheNetItFills) }
+
+func testAZoneMarksTheNetItFills(t *testing.T) {
 	const board = `(kicad_pcb (version 20240108) (generator "pcbnew")
   (footprint "R" (layer "F.Cu") (property "Reference" "R1")
     (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net 1 "+3V3"))

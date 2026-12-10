@@ -25,7 +25,13 @@ const kicadNativeIDKind = "kicad-uuid"
 // component therefore has no ComponentSections. sourceFile is recorded in provenance only;
 // the caller owns file I/O so the core is runtime-agnostic (CONSTRAINTS C1).
 func Read(r io.Reader, sourceFile string) (*ir.Design, error) {
-	root, _, err := parseBoard(r)
+	var root *node
+	var err error
+	if readNetlistWholeTree {
+		root, _, err = parseBoard(r)
+	} else {
+		root, err = parseNetlist(r)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -34,6 +40,10 @@ func Read(r io.Reader, sourceFile string) (*ir.Design, error) {
 	}
 	return extractPCB(root, sourceFile), nil
 }
+
+// readNetlistWholeTree makes Read parse every list a board read keeps, as it did before agni issue
+// 2344. A test sets it to run a netlist test against both reads.
+var readNetlistWholeTree bool
 
 // extractPCB walks the board tree and builds the netlist IR: nets, physical components
 // (footprints), the footprint library, and pad-to-net connections.
