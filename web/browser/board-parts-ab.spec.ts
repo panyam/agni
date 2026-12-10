@@ -187,7 +187,7 @@ async function openOnce(browser: Browser, dir: string, mode: Mode): Promise<Samp
   const context = await browser.newContext({ viewport: viewportFor({ width: 1400, height: 1000 }) });
   try {
     const page = await context.newPage();
-    const url = `${base}/mounts/pb/pourboard.xml/view?mode=webgl&sheet=board${mode === "parts" ? "&parts=1" : ""}`;
+    const url = `${base}/mounts/pb/pourboard.xml/view?mode=webgl&sheet=board${mode === "parts" ? "" : "&parts=0"}`;
 
     const first = watchBoard(page);
     const t0 = Date.now();
@@ -280,7 +280,7 @@ describe("a board's open with board parts off and on", () => {
     }
 
     const lines = ROWS.map((r) => `| ${r.label} | ${MODES.map((m) => r.show(median(samples[m].map(r.of)))).join(" | ")} |`);
-    const report = `## Board parts off and on (agni issue 2237)\n\nMedians over ${RUNS} run${RUNS === 1 ? "" : "s"} per mode. off answers from the packed board, on from the parts through the board rpcs, and parts has the page fetch the parts (?parts=1).\n\n| measure | off | on | parts |\n|---|---|---|---|\n${lines.join("\n")}\n`;
+    const report = `## Board parts off and on (agni issue 2237)\n\nMedians over ${RUNS} run${RUNS === 1 ? "" : "s"} per mode. off answers from the packed board, on from the parts through the board rpcs, and parts has the page fetch the parts, which it does by default (?parts=0 asks for the rpcs, agni issue 2320).\n\n| measure | off | on | parts |\n|---|---|---|---|\n${lines.join("\n")}\n`;
     console.log(`\n${report}`);
     const out = process.env.EXERCISE_OUT;
     if (out) {

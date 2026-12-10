@@ -130,7 +130,7 @@ it(
     const server = await serve(dir);
     const seen: { step: string; got: Awaited<ReturnType<typeof openThrottled>> }[] = [];
     try {
-      const url = `${server.base}/mounts/pb/pourboard.xml/view?mode=webgl&sheet=board&timing=1`;
+      const url = `${server.base}/mounts/pb/pourboard.xml/view?mode=webgl&sheet=board&timing=1&parts=0`;
       seen.push({ step: "cold server", got: await openThrottled(url) });
       // The server compresses its brotli copies in the background, in well under a second here.
       await new Promise((r) => setTimeout(r, 2000));

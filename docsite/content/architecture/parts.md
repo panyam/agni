@@ -112,9 +112,11 @@ file and the server never holds it.
   answers 404. `HEAD` answers the headers alone.
 - tsappkit's `fetchBlob` checks the bytes it fetched against the hash and the size.
 
-The viewer reads a board, and each sheet in WebGL, this way when its address carries `?parts=1` and
-the page talks to a server. Without it, the viewer asks the board rpcs and `GetSheet`, and the server
-answers them from the same parts.
+The viewer reads a board, and each sheet in WebGL, this way whenever the page talks to a server (agni
+issue 2320). An address with `?parts=0` asks the board rpcs and `GetSheet` instead, and the server
+answers them from the same parts, keeping a compressed copy of each answer. On the pour board those
+copies were about 15 MB of the server's heap after an open. A page on the browser engine can't reach
+`/parts/`, so it reads through the rpcs either way.
 
 ## Access
 
@@ -292,7 +294,8 @@ board and the drawing in the cache and answers the rpcs from them, as before par
 two paths to the same answers, so a run with each measures the same build.
 
 - `make measure-board-parts RUNS=3` opens the full pour board in a browser on a fresh server per
-  mode, in turn: `off`, `on`, and `parts`, which is on with the page at `?parts=1`. It reports
+  mode, in turn: `off` and `on`, both with the page at `?parts=0`, and `parts`, which is on with the
+  page's default open. It reports
   medians of the first draw, the board's bytes and requests before it, the page's JS heap after the
   draw and with every layer shown, how many board requests a reload takes from the browser's cache,
   each server's peak and live heap and CPU time, and what its design cache holds at the end.

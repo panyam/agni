@@ -2,7 +2,7 @@ import { EveryLayerSetting } from "./boardlayers.js";
 import { emptyLocation } from "./router.js";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { TextPositionSchema } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach, beforeAll } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { PackedKeysSchema, PackedRunSchema, PackedSheetSchema, type PackedSheet } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { artifactUri } from "@agni/web-shared/uri.js";
@@ -221,6 +221,12 @@ function lastRules(h: ReturnType<typeof harness>) {
   const calls = h.onRules.mock.calls;
   return calls[calls.length - 1][0];
 }
+
+// These tests drive the board rpcs through a fake client, so the page reads through the rpcs rather
+// than from parts, which it does by default (agni issue 2320). boardparts.test.ts covers parts.
+beforeAll(() => {
+  globalThis.history?.replaceState(null, "", "?parts=0");
+});
 
 describe("ViewerPresenter", () => {
   it("opens a file in the default SVG mode: requests SVG and shows the svg", async () => {
