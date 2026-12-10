@@ -93,20 +93,90 @@ func sameEveryWay(src []byte, mode StringMode) string {
 	return ""
 }
 
+// withChunk runs fn with a parse reading size bytes at a time, so a refill lands inside tokens.
+func withChunk(size int, fn func()) {
+	defer func(was int) { chunkSize = was }(chunkSize)
+	chunkSize = size
+	fn()
+}
+
 func TestEveryReaderParsesTheEdgeInputsAlike(t *testing.T) {
-	for _, src := range append(append([]string{}, edgeInputs...), skipInputs...) {
-		for _, mode := range []StringMode{KiCadStrings, EDIFStrings} {
-			if diff := sameEveryWay([]byte(src), mode); diff != "" {
-				t.Errorf("%q (mode %d): %s", src, mode, diff)
+	for _, size := range []int{1, 2, 3, 7, 64, chunkSize} {
+		withChunk(size, func() {
+			for _, src := range append(append([]string{}, edgeInputs...), skipInputs...) {
+				for _, mode := range []StringMode{KiCadStrings, EDIFStrings} {
+					if diff := sameEveryWay([]byte(src), mode); diff != "" {
+						t.Errorf("chunk %d, %q (mode %d): %s", size, src, mode, diff)
+					}
+					if diff := sameParse([]byte(src), mode); diff != "" {
+						t.Errorf("chunk %d, %q (mode %d) against the reference: %s", size, src, mode, diff)
+					}
+				}
 			}
-		}
+		})
 	}
 }
 
 func TestEveryReaderParsesTheFixturesAlike(t *testing.T) {
-	eachFixture(t, func(rel string, src []byte) {
-		if diff := sameEveryWay(src, sexprExts[strings.ToLower(rel[strings.LastIndex(rel, "."):])]); diff != "" {
-			t.Errorf("%s: %s", rel, diff)
+	for _, size := range []int{61, chunkSize} {
+		withChunk(size, func() {
+			eachFixture(t, func(rel string, src []byte) {
+				if diff := sameEveryWay(src, sexprExts[strings.ToLower(rel[strings.LastIndex(rel, "."):])]); diff != "" {
+					t.Errorf("chunk %d, %s: %s", size, rel, diff)
+				}
+			})
+		})
+	}
+}
+
+// FuzzEveryReaderParsesAlike searches for an input, a dialect and a chunk size that the lent and
+// the buffered parses read differently.
+func FuzzEveryReaderParsesAlike(f *testing.F) {
+	for _, src := range append(append([]string{}, edgeInputs...), skipInputs...) {
+		f.Add([]byte(src), false, uint8(1))
+		f.Add([]byte(src), true, uint8(7))
+	}
+	f.Fuzz(func(t *testing.T, src []byte, edif bool, size uint8) {
+		mode := KiCadStrings
+		if edif {
+			mode = EDIFStrings
 		}
+		withChunk(1+int(size%32), func() {
+			if diff := sameEveryWay(src, mode); diff != "" {
+				t.Errorf("chunk %d, %q (mode %d): %s", 1+int(size%32), src, mode, diff)
+			}
+		})
 	})
+}
+
+// A parse of a reader that does not lend holds about a chunk of the input at a time, however large
+// the input. A skipped list never stays in the buffer, and a list kept for a lookahead stays only
+// while the lookahead runs (agni issue 2253).
+func TestAPlainInputIsHeldAChunkAtATime(t *testing.T) {
+	var b strings.Builder
+	b.WriteString("(kicad_pcb (version 20240108)\n")
+	for i := 0; i < 20000; i++ {
+		fmt.Fprintf(&b, "  (footprint \"R%d\" (at %d 2) (fp_line (start 0 0) (end 1 1) (layer \"Dwgs.User\"))\n", i, i)
+		fmt.Fprintf(&b, "    (fp_line (start 0 0) (end 1 1) (layer F.SilkS)) (property \"Value\" \"10k\"))\n")
+	}
+	b.WriteString("  (zone (filled_polygon (pts")
+	for i := 0; i < 200000; i++ {
+		fmt.Fprintf(&b, " (xy %d %d)", i, i)
+	}
+	b.WriteString(")))\n)\n")
+	src := []byte(b.String())
+	var log []string
+	_, tok, err := parseWith(bytes.NewReader(src), KiCadStrings, skipsUnderTest(&log))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(src) < 64*chunkSize {
+		t.Fatalf("the input is %d bytes, too small to show a chunked parse against %d-byte chunks", len(src), chunkSize)
+	}
+	if tok.maxSrc > 2*chunkSize {
+		t.Errorf("the parse held %d bytes of a %d-byte input at once, want at most two %d-byte chunks", tok.maxSrc, len(src), chunkSize)
+	}
+	if len(log) != 40000 {
+		t.Errorf("Drop was asked %d times, want once per fp_line", len(log))
+	}
 }

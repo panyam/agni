@@ -16,7 +16,6 @@ import (
 	"bytes"
 	"fmt"
 	"io"
-	"io/fs"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -164,11 +163,28 @@ type SkipWhen struct {
 // tokenized, so its strings cannot unbalance the parse, but it builds no node and its parent's Kids
 // hold nothing for it.
 func ParseWith(r io.Reader, mode StringMode, s Skips) (*Node, error) {
-	src, err := readAll(r)
-	if err != nil {
-		return nil, err
+	n, _, err := parseWith(r, mode, s)
+	return n, err
+}
+
+// parseWith is ParseWith, also returning the tokenizer for a test to inspect.
+func parseWith(r io.Reader, mode StringMode, s Skips) (*Node, *tokenizer, error) {
+	t := &tokenizer{mode: mode, pin: -1}
+	if l, ok := r.(Lender); ok {
+		b := l.BorrowBytes()
+		t.src = unsafe.String(unsafe.SliceData(b), len(b)) // #nosec G103 -- read-only view; the Lender contract forbids writes during the parse, and the tree keeps no substring
+	} else {
+		t.r = r
 	}
-	t := &tokenizer{src: src, mode: mode}
+	n, err := t.parse(s)
+	if t.readErr != nil {
+		return nil, t, t.readErr
+	}
+	return n, t, err
+}
+
+// parse reads the one top-level expression under s.
+func (t *tokenizer) parse(s Skips) (*Node, error) {
 	if len(s.Heads) > 0 {
 		t.skip = make(map[string]bool, len(s.Heads))
 		for _, h := range s.Heads {
@@ -232,35 +248,49 @@ type lent struct {
 
 func (l lent) BorrowBytes() []byte { return l.b }
 
-// readAll reads r into one string. A Lender's bytes become the string with no copy. Otherwise the
-// string is sized up front when r says how long it is, so an 80 MB board costs one 80 MB allocation
-// rather than a doubling series of them, and strings.Builder hands its buffer over as the string.
-func readAll(r io.Reader) (string, error) {
-	if l, ok := r.(Lender); ok {
-		b := l.BorrowBytes()
-		return unsafe.String(unsafe.SliceData(b), len(b)), nil // #nosec G103 -- read-only view; the Lender contract forbids writes during the parse, and the tree keeps no substring
-	}
-	var b strings.Builder
-	if n := sizeHint(r); n > 0 {
-		b.Grow(n)
-	}
-	if _, err := io.Copy(&b, r); err != nil {
-		return "", err
-	}
-	return b.String(), nil
-}
+// chunkSize is how many bytes a parse reads from a reader that does not lend at a time (agni issue
+// 2253). Reading the whole input first held an 81 MB copy of Jetson's board for the whole parse.
+// Tests shrink it, so a refill lands inside every kind of token.
+var chunkSize = 64 << 10
 
-// sizeHint is how many bytes r holds when it can say (a bytes or strings reader, or a file), else 0.
-func sizeHint(r io.Reader) int {
-	switch v := r.(type) {
-	case interface{ Len() int }:
-		return v.Len()
-	case interface{ Stat() (fs.FileInfo, error) }:
-		if fi, err := v.Stat(); err == nil && fi.Mode().IsRegular() {
-			return int(fi.Size())
+// fill reads more of the input into src, until the buffer is full or the input ends, and reports
+// whether it got any. It keeps src from the
+// token being scanned, or from a lookahead's start when one is running (see pin), and drops what
+// lies before. A kept stretch longer than a chunk doubles the buffer, so a long list kept for a
+// lookahead is copied a logarithmic number of times. A read error ends the input, and ParseWith
+// returns the error.
+func (t *tokenizer) fill() bool {
+	if t.r == nil {
+		return false
+	}
+	keep := t.mark
+	if t.pin >= 0 && t.pin < keep {
+		keep = t.pin
+	}
+	drop := min(max(keep-t.base, 0), t.pos)
+	kept := t.src[drop:]
+	t.lines += strings.Count(t.src[:drop], "\n")
+	buf := make([]byte, len(kept), len(kept)+max(chunkSize, len(kept)))
+	copy(buf, kept)
+	for len(buf) < cap(buf) && t.r != nil {
+		n, err := t.r.Read(buf[len(buf):cap(buf)])
+		buf = buf[:len(buf)+n]
+		if err != nil {
+			if err != io.EOF {
+				t.readErr = err
+			}
+			t.r = nil
 		}
 	}
-	return 0
+	t.base += drop
+	t.pos -= drop
+	if len(buf) == 0 {
+		t.src = ""
+	} else {
+		t.src = unsafe.String(unsafe.SliceData(buf), len(buf)) // #nosec G103 -- buf is never written after this; each fill makes a new one
+	}
+	t.maxSrc = max(t.maxSrc, len(t.src))
+	return len(buf) > len(kept)
 }
 
 type tokKind int
@@ -291,6 +321,16 @@ type tokenizer struct {
 	pos  int // offset of the next unread byte of src
 	mode StringMode
 
+	// A reader that does not lend is read a chunk at a time (see fill). src then holds a stretch of
+	// the input, from input offset base.
+	r       io.Reader // the input not yet read into src, or nil
+	readErr error     // the error that ended the input early
+	base    int       // input offset of src[0]
+	lines   int       // newlines in the input before src
+	mark    int       // input offset of the token being scanned, which fill keeps
+	pin     int       // input offset a lookahead returns to, which fill keeps, or -1
+	maxSrc  int       // the longest src held, for a test
+
 	stack []*Node // children gathered so far by every list still open, innermost last
 	nodes []Node  // unused tail of the current node slab
 	kids  []*Node // unused tail of the current Kids slab
@@ -310,12 +350,12 @@ type tokenizer struct {
 // line is the 1-based line of the next unread byte. Parse's own errors point there. It is counted
 // only when an error needs it.
 func (t *tokenizer) line() int {
-	return 1 + strings.Count(t.src[:t.pos], "\n")
+	return 1 + t.lines + strings.Count(t.src[:t.pos], "\n")
 }
 
 // next reads one byte, reporting false at the end of the input.
 func (t *tokenizer) next() (byte, bool) {
-	if t.pos >= len(t.src) {
+	if t.pos >= len(t.src) && !t.fill() {
 		return 0, false
 	}
 	b := t.src[t.pos]
@@ -325,6 +365,7 @@ func (t *tokenizer) next() (byte, bool) {
 
 func (t *tokenizer) scan() (token, error) {
 	for {
+		t.mark = t.base + t.pos
 		b, ok := t.next()
 		if !ok {
 			return token{kind: tokEOF}, nil
@@ -349,14 +390,24 @@ func (t *tokenizer) scan() (token, error) {
 // decodeString decodes it, and the two dialects (see StringMode) differ there.
 func (t *tokenizer) scanString() (token, error) {
 	start := t.pos
-	rest := t.src[start:]
 	// Every string ends at a '"' in both dialects, so a string with none after it is unterminated
 	// however its escapes resolve.
-	q := strings.IndexByte(rest, '"')
-	if q < 0 {
-		t.pos = len(t.src)
-		return token{}, fmt.Errorf("sexpr: unterminated string")
+	var q int
+	for from := start; ; {
+		if i := strings.IndexByte(t.src[from:], '"'); i >= 0 {
+			q = from + i - start
+			break
+		}
+		from = len(t.src)
+		base := t.base
+		if !t.fill() {
+			t.pos = len(t.src)
+			return token{}, fmt.Errorf("sexpr: unterminated string")
+		}
+		start -= t.base - base
+		from -= t.base - base
 	}
+	rest := t.src[start:]
 	var special int
 	if t.mode == KiCadStrings {
 		special = strings.IndexByte(rest[:q], '\\')
@@ -468,14 +519,21 @@ func decodeEDIFCodes(raw []byte) ([]byte, bool) {
 // at whitespace, a paren, or a quote, which is left unread. The atom is a substring of the input.
 func (t *tokenizer) scanAtom() token {
 	start := t.pos - 1
-	for t.pos < len(t.src) {
+	for {
+		if t.pos >= len(t.src) {
+			base := t.base
+			more := t.fill()
+			start -= t.base - base
+			if !more {
+				return token{kind: tokAtom, text: t.src[start:]}
+			}
+		}
 		switch t.src[t.pos] {
 		case ' ', '\t', '\r', '\n', '(', ')', '"':
 			return token{kind: tokAtom, text: t.src[start:t.pos]}
 		}
 		t.pos++
 	}
-	return token{kind: tokAtom, text: t.src[start:]}
 }
 
 // parseList reads elements until the matching ')'. The opening '(' is already consumed. Children
@@ -565,12 +623,16 @@ func (t *tokenizer) skipped() (bool, error) {
 	if len(t.skip) == 0 && len(t.when) == 0 {
 		return false, nil
 	}
-	at := t.pos
+	// The lookahead may come back here, so a refill keeps the input from here on until it decides.
+	at := t.base + t.pos
+	t.pin = at
+	defer func() { t.pin = -1 }()
 	head, err := t.scan()
 	if err != nil {
 		return false, err
 	}
 	if head.kind == tokAtom && t.skip[head.text] {
+		t.pin = -1 // left out by its head alone, so nothing comes back, and a refill keeps none of it
 		_, err := t.readToClose("")
 		return err == nil, err
 	}
@@ -583,7 +645,7 @@ func (t *tokenizer) skipped() (bool, error) {
 			return true, nil
 		}
 	}
-	t.pos = at
+	t.pos = at - t.base
 	return false, nil
 }
 
