@@ -118,3 +118,59 @@ func bytesOfDir(t *testing.T, dir string) int64 {
 	})
 	return n
 }
+
+// A design's view hard-links the cache's copies, and a snapshot stamps each file it read by its size
+// and mtime. Writing a second design with the same bytes puts and links the same copy. The first
+// design's view file must keep its mtime, or its snapshot reads as stale with nobody having edited it
+// (agni issue 2327).
+func TestAnotherDesignOfTheSameBytesKeepsAViewsMtime(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	uploads := filepath.Join(root, "uploads")
+	local, err := blobs.NewDir(filepath.Join(uploads, "blobs"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	recs, err := records.NewDir(filepath.Join(root, "store"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ds, err := projects.NewStoreOver(recs, uploads, uploadsMount, projects.NewBlobDirOver(blobs.NewCached(blobs.NewMemory(), local)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	netlist := []byte("(edif gw)")
+	sum := sha256.Sum256(netlist)
+	h := "sha256:" + hex.EncodeToString(sum[:])
+	write := func(id string) {
+		t.Helper()
+		if _, err := ds.CreateDesign(ctx, id, service.DesignRecord{}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := ds.WriteArtifacts(ctx, id, []service.ArtifactWrite{{ID: "netlist", AllowMissing: true,
+			Files: []*webapi.SnapshotFile{{Path: "gw.edn", Sha256: h, Size: int64(len(netlist))}}}},
+			func(context.Context, string) ([]byte, bool) { return netlist, true }); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := ds.Design(ctx, id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("gw")
+	m, _ := filepath.Glob(filepath.Join(uploads, "designs", "gw", "*", "netlist", "gw.edn"))
+	if len(m) != 1 {
+		t.Fatalf("found %d view files for gw, want 1", len(m))
+	}
+	read := time.Now().Add(-time.Hour).Truncate(time.Second)
+	if err := os.Chtimes(m[0], read, read); err != nil {
+		t.Fatal(err)
+	}
+	write("gw-copy")
+	fi, err := os.Stat(m[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !fi.ModTime().Equal(read) {
+		t.Errorf("writing a second design of the same bytes moved gw's view file mtime from %v to %v", read, fi.ModTime())
+	}
+}
