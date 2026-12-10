@@ -98,6 +98,13 @@ mid-build reads the build's short-lived data, so the highest live reading on the
 121 to 207 MiB at one build. The live heap of the last quiet interval read 30.1 to 30.2 MiB over
 the same twelve runs (agni issue 2325).
 
+A function's own peak read from `runtime.MemStats.HeapAlloc` counts garbage the collector has not
+reached yet, and at the default `GOGC` the heap grows to twice what is live before it collects.
+Copper-clearance on the pour board read 138 to 143 MiB before a per-layer sweep and 115 to 133 MiB
+after, which looked like a small saving. Under `GOGC=10` the same runs read 70.1 and 30.3 MiB, the
+same every run (agni issue 2302). Sample under `GOGC=10`, or read the heap after a forced
+collection.
+
 **7. NATIVE MEMORY HIDES CHURN, AND SHARED WORK SHOWS UP UNDER WHOEVER ASKS FOR IT FIRST.** Building a
 string replacer per KiCad net name allocated 130 MB in each of two open steps on Jetson (agni issue
 2130). Natively the peak did not move, since Go reuses freed memory between collections, so the fix

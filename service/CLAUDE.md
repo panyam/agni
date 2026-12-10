@@ -1,7 +1,5 @@
 # service
 
-This file covers the transport-neutral services, their ports, snapshots, kept reads and tables.
-
 - **An embedder composes against `service/`**, so it sits outside `internal/` (C13). A private deployment implements two ports, `ProjectStore` and `ConfigResolver`, to serve its own designs and config. Stored designs go through `DesignCatalog` and a `DesignStore` (`DirStore`, `--store` and `--uploads`, agni 1693, 1739).
 - **`ConfigResolver` turns config URIs into a `ResolvedConfig`.** It takes the URIs that a project's or a request's `AnalysisConfig` names. It returns rule sources, a param provider and symbol paths.
 - **The package does no file I/O.** It imports no `os`, no `path/filepath` and no transport. Every I/O concern arrives as an injected port. `internal/projects` holds the directory-walking `FSStore`, and it is internal on purpose.
@@ -36,7 +34,7 @@ This file covers the transport-neutral services, their ports, snapshots, kept re
 
 ## Kept reads
 
-- **A server and the browser engine keep what a request read** (agni 895, `service.DesignCache`, "Kept reads" in `architecture/web-services.md`). Validity is judged on the files the read touched. `formats.Loader` records them through `service.LoaderIn`. A host that reads around `LoaderIn` is never cached.
+- **A server and the browser engine keep what a request read** (agni 895, `service.DesignCache`, "Kept reads" in `architecture/web-services.md`). A kept read stays valid while the files it touched are unchanged, as `service.LoaderIn` records them, so a read around `LoaderIn` is never kept. A value keyed by its content, such as a part by its hash, goes through `getByContent` (agni 2302).
 - **The design is kept as a PARSE and a design DERIVED from it** (agni 1061). `formats.Loader.ParseDesign` reads no configuration and is keyed without the overlay. `formats.DeriveDesign` applies the vocabulary and corpus per overlay. A new ingestion pass that reads project config belongs in `DeriveDesign`, or one project's result is served to another.
 - **Ask `param.Fetches` whether a corpus fetches over the network** (agni 915). Never use a `Prefetcher` type assertion. `SpecsOver` wraps every corpus in a `Layered`, and `Layered` always implements `Prefetch`.
 - **A query's `work` is what THIS request spent.** The fact base is kept, so a warm server can report less work than a cold CLI.

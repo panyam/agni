@@ -33,5 +33,7 @@ table. They live here (agni issue 2284).
 - A Go-test exercise reads what it set up through the server's API, never the store's files.
   `make test-stores` runs it again on sqlite, postgres and Datastore, where no `designs/*.yaml`
   exists (agni 2292).
+- A browser exercise in a fresh worktree needs `make web-install` first, since its `ui` prerequisite
+  builds with the worktree's own `web/node_modules`.
 - A `--diagnostics` line's `time` is the end of its interval, in whole seconds. Compare it with a
   start time rounded down to the second, or the line that closes that second is skipped (agni 2293).
