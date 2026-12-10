@@ -70,7 +70,9 @@ exercise-multi-replica: agni
 # in, drops two boards into the design container and waits for their parts, restarts the pod and
 # opens them with no parse, and refuses a person outside the group. It needs helm, kubectl, and a
 # cluster with ingress-nginx and $(IMAGE) loaded, and runs agni only in the image.
-# RESTARTS=n repeats step 5's restart and opens n times.
+# RESTARTS=n repeats step 5's restart and opens n times. AZURE=live runs the same steps against a
+# sandbox subscription, by hand, with the AZURE_* variables "Try the whole setup on a sandbox
+# subscription" in guide/deploying.md lists and bin/agni from make agni (agni issue 2266).
 #   make image kind-up exercise-azure
 #   make -C exercises azure
 exercise-azure:

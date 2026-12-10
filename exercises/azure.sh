@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # The azure_customer mission's exercise (agni issues 2266, 2275). It sets up a customer on their own
-# Azure as an operator would, on kind with stand-ins: Azurite for Blob Storage, Postgres for the
-# store, and oneauth's fake OIDC issuer labelled Entra, with one person in the allowed group and one
-# outside it. It needs no Azure account.
+# Azure as an operator would, and walks six steps:
 #
 #   1. Write chart values whose Azure settings are one azure: section, install, and run agni serve
 #      --check in the pod.
@@ -13,13 +11,21 @@
 #      at 1 byte, was trimmed.
 #   6. The person outside the group is refused.
 #
-# The cluster kubectl points at needs ingress-nginx on this machine's port 443 and
-# AGNI_IMAGE:AGNI_VERSION loaded, as `make image kind-up` leaves it. Each step prints PASS or FAIL
-# with its reason, and the exercise exits non-zero on any FAIL. A step that waits on a ticket says
-# which. It kills only the processes it started, and deletes the namespace it made.
+# By default it runs on kind with stand-ins: Azurite for Blob Storage, Postgres for the store, and
+# oneauth's fake OIDC issuer labelled Entra, with one person in the allowed group and one outside it.
+# It needs no Azure account. The cluster kubectl points at needs ingress-nginx on this machine's port
+# 443 and AGNI_IMAGE:AGNI_VERSION loaded, as `make image kind-up` leaves it.
 #
-# AZURE=live runs the same steps by hand against a sandbox subscription. It is not written yet; see
-# agni issue 2266.
+# AZURE=live runs the same steps against a sandbox subscription (agni issue 2266), by hand: steps 3
+# and 6 sign in through Entra's device flow, and the operator types each code in a browser. It
+# expects what "What to make in Azure first" in guide/deploying.md lists, named by the AZURE_*
+# variables below, kubectl pointing at the AKS cluster, an `az login` with Storage Blob Data
+# Contributor on the account, and bin/agni from `make agni`. It makes two containers, a namespace
+# and a release, and removes them at the end unless KEEP=1. DRY_RUN=1 checks the variables and
+# renders the chart, and touches no Azure.
+#
+# Each step prints PASS or FAIL with its reason, and the exercise exits non-zero on any FAIL. It kills
+# only the processes it started, and deletes only what it made.
 set -euo pipefail
 
 out=${EXERCISE_OUT:-/tmp/agni-exercise}/azure
@@ -28,24 +34,10 @@ check="python3 $root/exercises/azure.py"
 image=${AGNI_IMAGE:-ghcr.io/panyam/agni}
 version=${AGNI_VERSION:-dev}
 namespace=agni-azure-$$
-url=https://localhost
-# Postgres and Azurite, pinned by digest (C37), the same images hack/test_stores.sh runs.
-postgres_image=postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
-azurite_image=mcr.microsoft.com/azure-storage/azurite@sha256:c26024d62bf4a5b88a40968afd217234c00e1fc9a4790dc6105d1ca7979f6eec
-# Azurite's well-known account and key.
-account=devstoreaccount1
-account_key=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==
 # The two boards a customer drops, from the repo's examples, so the exercise fetches nothing.
 boards=("$root/examples/tutorial-project/boards/gateway" "$root/examples/cross-probe-project/boards/jetson-cut")
-# The Entra group people must be in, and the two people.
-group=g-boards-team
 # shellcheck source=hack/lib/fakegithub.sh
 . "$root/hack/lib/fakegithub.sh"
-
-if [ "${AZURE:-}" = live ]; then
-  echo "AZURE=live is not written yet (agni issue 2266)" >&2
-  exit 1
-fi
 
 rm -rf "$out"
 mkdir -p "$out"
@@ -58,13 +50,23 @@ no() { echo "FAIL: $*" >&2; fail=1; }
 
 pids=()
 kube() { kubectl -n "$namespace" "$@"; }
+# undo holds what cleanup runs, newest first, for what this run made beyond the namespace.
+undo=()
 cleanup() {
   if [ -n "${made_namespace:-}" ]; then
     kube logs -l app.kubernetes.io/name=agni --prefix --tail=-1 >"$out/serve.log" 2>&1 || true
     kube logs deploy/azurite --tail=-1 >"$out/azurite.log" 2>&1 || true
     kube get pods,events >"$out/kube.log" 2>&1 || true
-    helm uninstall agni -n "$namespace" >/dev/null 2>&1 || true
-    kubectl delete namespace "$namespace" --wait=false >/dev/null 2>&1 || true
+  fi
+  if [ "${KEEP:-}" = 1 ]; then
+    echo "KEEP=1: left namespace $namespace and what it uses in place" >&2
+  else
+    local i
+    for ((i = ${#undo[@]} - 1; i >= 0; i--)); do eval "${undo[$i]}" >/dev/null 2>&1 || true; done
+    if [ -n "${made_namespace:-}" ]; then
+      helm uninstall agni -n "$namespace" >/dev/null 2>&1 || true
+      kubectl delete namespace "$namespace" --wait=false >/dev/null 2>&1 || true
+    fi
   fi
   for p in ${pids[@]+"${pids[@]}"}; do kill "$p" 2>/dev/null || true; done
 }
@@ -83,6 +85,23 @@ forward() {
   done
   return 1
 }
+
+# Each setup sets these for the steps: url, the public URL; ca, the CA file the steps trust, empty
+# for the system's; store_url, the store a token is made in; designs, filled by step 4; and the
+# functions drop (a board folder and the name to drop it under), signin_in and signin_out.
+ca=
+curl_ca() { if [ -n "$ca" ]; then printf '%s\n' --cacert "$ca"; fi; }
+
+# --- kind ------------------------------------------------------------------------------------------
+
+# Postgres and Azurite, pinned by digest (C37), the same images hack/test_stores.sh runs.
+postgres_image=postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+azurite_image=mcr.microsoft.com/azure-storage/azurite@sha256:c26024d62bf4a5b88a40968afd217234c00e1fc9a4790dc6105d1ca7979f6eec
+# Azurite's well-known account and key.
+account=devstoreaccount1
+account_key=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==
+# The Entra group people must be in on kind.
+group=g-boards-team
 
 # fake_entra_start starts oneauth's fake OIDC issuer (cmd/fakeoidc) on $host over HTTPS with a
 # certificate from the exercise CA, seeded with the chart's client and the two people. It sets
@@ -114,8 +133,9 @@ EOF
   entra_issuer=$(curl -s "$entra_ctl/" | python3 -c 'import json,sys; print(json.load(sys.stdin)["issuer"])') || return 1
 }
 
-cluster() {
-  step "1. write chart values whose Azure settings are one azure: section, install, and run agni serve --check in the pod"
+setup_kind() {
+  url=https://localhost
+  store_url="postgres://agni@postgres:5432/agni?sslmode=disable"
   if ! kubectl get nodes >/dev/null 2>&1; then
     no "kubectl reaches no cluster; run make image kind-up first"
     return 1
@@ -124,6 +144,7 @@ cluster() {
   host=$(exercise_host kind)
   [ -n "$host" ] || { no "found no address the cluster reaches; set EXERCISE_HOST"; return 1; }
   exercise_ca "$out"
+  ca=$out/ca.pem
   fake_entra_start "$host" || { no "the fake Entra issuer didn't start; see $out/fakeoidc.log"; return 1; }
   pids+=("$entra_pid")
 
@@ -196,7 +217,6 @@ YAML
   $check container --endpoint "$azurite" --account "$account" --key "$account_key" --container designs --public ||
     { no "Azurite made no container designs"; return 1; }
 
-  local store_url="postgres://agni@postgres:5432/agni?sslmode=disable"
   # Every Azure setting is in azure:. The stand-ins differ from Azure in three keys: the Blob
   # endpoint is Azurite's, Postgres takes a password rather than an Entra token, and sign-in goes to
   # the fake issuer rather than the tenant's. env holds the two stand-in credentials, Azurite's key
@@ -225,17 +245,158 @@ azure:
     designs: [{name: boards, container: designs}]
   postgres: {host: postgres, port: "5432", database: agni, role: agni, auth: password, sslmode: disable}
   signin: {issuer: "$entra_issuer", clientId: agni-exercise, allow: ["group:$group"], label: Contoso}
+$(common_values)
+env:
+  - {name: PGPASSWORD, value: agni}
+  - {name: AZURE_STORAGE_KEY, value: "$account_key"}
+VALUES
+}
+
+# drop_kind puts the board files in $1 into the design container under the folder $2.
+drop_kind() {
+  $check put --endpoint "$azurite" --account "$account" --key "$account_key" --container designs --prefix "$2" \
+    "$1"/*.kicad_sch "$1"/*.kicad_pcb
+}
+signin_in_kind() { $check signin --base "$url" --ca "$ca" --ctl "$entra_ctl" --sub u-ada || no "ada, in $group, could not sign in"; }
+signin_out_kind() { $check signin --base "$url" --ca "$ca" --ctl "$entra_ctl" --sub u-eve --refused || no "eve, outside $group, was not refused"; }
+
+# --- live ------------------------------------------------------------------------------------------
+
+# The sandbox the live run reads, each a variable an operator sets. The defaults are the guide's.
+live_vars=(AZURE_TENANT AZURE_IDENTITY_CLIENT_ID AZURE_STORAGE_ACCOUNT AZURE_PG_HOST AZURE_PG_ROLE
+  AZURE_SIGNIN_CLIENT_ID AZURE_SIGNIN_SECRET AZURE_GROUP AZURE_PUBLIC_URL AZURE_TLS_CERT AZURE_TLS_KEY AZURE_POD_CIDR)
+# run is this run's suffix for the containers and the design folders it makes, so a store or an
+# account that kept an earlier run's never collides with this one's.
+run=$(date +%m%d%H%M)$$
+agni=${AGNI:-$root/bin/agni}
+
+setup_live() {
+  local v missing=()
+  for v in "${live_vars[@]}"; do [ -n "${!v:-}" ] || missing+=("$v"); done
+  if [ ${#missing[@]} -gt 0 ]; then
+    no "AZURE=live needs ${missing[*]}; see the comment at the top of this script"
+    return 1
+  fi
+  url=${AZURE_PUBLIC_URL%/}
+  local host=${url#https://}
+  local db=${AZURE_PG_DATABASE:-agni} schema=${AZURE_PG_SCHEMA:-agni}
+  store_url="postgres://$AZURE_PG_ROLE@$AZURE_PG_HOST/$db?azure_auth=entra&search_path=$schema&sslmode=require"
+  live_agni=agni-ex-$run
+  live_drop=designs-ex-$run
+  # No stand-ins: Blob Storage and Postgres sign in as the workload identity, and people sign in
+  # through the tenant's own issuer.
+  cat >"$out/values.yaml" <<VALUES
+image:
+  repository: $image
+  tag: "$version"
+publicURL: $url
+trustedProxies: [$AZURE_POD_CIDR]
+ingress:
+  host: $host
+diagnostics:
+  enabled: true
+  interval: 2s
+  key: true
+azure:
+  tenant: $AZURE_TENANT
+  identity: {clientId: $AZURE_IDENTITY_CLIENT_ID}
+  storage:
+    account: $AZURE_STORAGE_ACCOUNT
+    uploads: $live_agni/uploads
+    answers: $live_agni/answers
+    designs: [{name: boards, container: $live_drop}]
+  postgres: {host: $AZURE_PG_HOST, database: $db, role: $AZURE_PG_ROLE, schema: $schema}
+  signin: {clientId: $AZURE_SIGNIN_CLIENT_ID, allow: ["group:$AZURE_GROUP"], label: Sandbox}
+$(common_values)
+VALUES
+  if [ "${DRY_RUN:-}" = 1 ]; then
+    if helm template agni "$root/deploy/helm/agni" -n "$namespace" -f "$out/values.yaml" >"$out/rendered.yaml" 2>"$out/helm.log"; then
+      pass "DRY_RUN: the chart renders from the azure: values in $out/values.yaml, into $out/rendered.yaml"
+    else
+      no "DRY_RUN: the chart refused the values; see $out/helm.log"
+    fi
+    cat <<EOF
+DRY_RUN: a live run would make, and remove at the end unless KEEP=1:
+  az storage container create --auth-mode login --account-name $AZURE_STORAGE_ACCOUNT --name $live_agni
+  az storage container create --auth-mode login --account-name $AZURE_STORAGE_ACCOUNT --name $live_drop
+  kubectl create namespace $namespace, with Secrets agni and agni-tls from AZURE_TLS_CERT and AZURE_TLS_KEY
+  helm install agni deploy/helm/agni -n $namespace -f $out/values.yaml
+and sign in twice with $agni login --remote $url --with oidc.
+EOF
+    return 1
+  fi
+  [ -x "$agni" ] || { no "no agni at $agni; run make agni"; return 1; }
+  az account show >/dev/null 2>&1 || { no "az has no signed-in account; run az login"; return 1; }
+  kubectl get nodes >/dev/null 2>&1 || { no "kubectl reaches no cluster; point it at the AKS cluster"; return 1; }
+  local c
+  for c in "$live_agni" "$live_drop"; do
+    az storage container create --auth-mode login --account-name "$AZURE_STORAGE_ACCOUNT" --name "$c" >>"$out/az.log" 2>&1 ||
+      { no "could not make the container $c; see $out/az.log"; return 1; }
+    undo+=("az storage container delete --auth-mode login --account-name '$AZURE_STORAGE_ACCOUNT' --name '$c'")
+  done
+  kubectl create namespace "$namespace" >/dev/null && made_namespace=1
+  openssl rand -hex 32 >"$out/connections.key"
+  printf '%s' "$AZURE_SIGNIN_SECRET" >"$out/oidc-client-secret"
+  openssl rand -hex 32 >"$out/diagnostics-key"
+  kube create secret generic agni --from-file=connections-key="$out/connections.key" \
+    --from-file=oidc-client-secret="$out/oidc-client-secret" --from-file=diagnostics-key="$out/diagnostics-key" >/dev/null
+  kube create secret tls agni-tls --cert="$AZURE_TLS_CERT" --key="$AZURE_TLS_KEY" >/dev/null
+  rm -f "$out/oidc-client-secret"
+}
+
+# drop_live uploads the board files in $1 to the design container under the folder $2, signed in as
+# the operator's az login.
+drop_live() {
+  local f
+  for f in "$1"/*.kicad_sch "$1"/*.kicad_pcb; do
+    az storage blob upload --auth-mode login --account-name "$AZURE_STORAGE_ACCOUNT" --container-name "$live_drop" \
+      --name "$2/$(basename "$f")" --file "$f" --overwrite >>"$out/az.log" 2>&1 || return 1
+  done
+}
+
+# live_login signs in through the tenant's device flow as whoever the operator signs in as, with a
+# config folder of its own, so the operator's own agni sign-ins are untouched. It prints agni login's
+# output and returns its status.
+live_login() {
+  local who=$1 dir
+  dir=$(mktemp -d "$out/login.XXXXXX")
+  echo ">> Sign in as $who. Open the address below in a private browser window and type the code."
+  AGNI_CONFIG_DIR=$dir "$agni" login --remote "$url" --with oidc 2>&1 | tee "$out/login-$2.log"
+  return "${PIPESTATUS[0]}"
+}
+signin_in_live() {
+  if live_login "a person in the group $AZURE_GROUP" in && grep -q "signed in to .* as oidc:" "$out/login-in.log"; then
+    pass "$(grep -o 'as oidc:[^;]*' "$out/login-in.log" | head -1 | cut -c4-) signed in through Entra"
+  else
+    no "the person in $AZURE_GROUP could not sign in; see $out/login-in.log"
+  fi
+}
+signin_out_live() {
+  if live_login "a person outside the group $AZURE_GROUP" out; then
+    no "the person outside $AZURE_GROUP signed in; see $out/login-out.log"
+  else
+    pass "the person outside $AZURE_GROUP is refused: $(tail -1 "$out/login-out.log")"
+  fi
+}
+
+# --- the steps -------------------------------------------------------------------------------------
+
+# common_values are the chart values both runs share.
+common_values() {
+  cat <<'YAML'
 # A 1-byte bound makes every sweep trim the uploads cache, so step 5's opens show reads still answer
 # from copies the bucket refills (agni issue 2305).
 uploadsCache:
   maxBytes: 1
 serve:
-  # Azurite sends no Event Grid events, so the server polls the container.
+  # The run subscribes no Event Grid events, so the server polls the container.
   poll: 3s
-env:
-  - {name: PGPASSWORD, value: agni}
-  - {name: AZURE_STORAGE_KEY, value: "$account_key"}
-VALUES
+YAML
+}
+
+steps() {
+  step "1. write chart values whose Azure settings are one azure: section, install, and run agni serve --check in the pod"
+  "setup_$mode" || return 1
   if ! helm install agni "$root/deploy/helm/agni" -n "$namespace" -f "$out/values.yaml" --wait --timeout 5m >>"$out/helm.log" 2>&1; then
     no "the chart didn't install from azure: values; see $out/helm.log"
     return 1
@@ -249,29 +410,35 @@ VALUES
   step "2. the server is ready behind the ingress"
   local ready=0
   for _ in $(seq 1 150); do
-    curl -s -f -o /dev/null --cacert "$out/ca.pem" "$url/readyz" && { ready=1; break; }
+    # shellcheck disable=SC2046
+    curl -s -f -o /dev/null $(curl_ca) "$url/readyz" && { ready=1; break; }
     sleep 0.2
   done
-  [ "$ready" = 1 ] || { no "the chart's agni serve wasn't ready through the ingress; see $out/helm.log"; return 1; }
-  pass "the chart serves behind the ingress over Postgres and Azurite, signing in through the fake Entra issuer"
+  [ "$ready" = 1 ] || { no "agni serve wasn't ready through the ingress at $url; see $out/helm.log"; return 1; }
+  pass "the chart serves behind the ingress at $url"
   kube exec deploy/agni -- agni token create admin --store "$store_url" >"$out/admin.token" 2>>"$out/helm.log" ||
     { no "no admin token; see $out/helm.log"; return 1; }
   local token
   token=$(cat "$out/admin.token")
 
   step "3. sign in as a person in the group"
-  $check signin --base "$url" --ca "$out/ca.pem" --ctl "$entra_ctl" --sub u-ada || no "ada, in $group, could not sign in"
+  "signin_in_$mode"
 
   step "4. drop two boards into the design container, and each is prepared before anyone opens it"
-  local b designs=()
+  local b name
+  designs=()
   for b in "${boards[@]}"; do
-    local name
     name=$(basename "$b")
-    $check put --endpoint "$azurite" --account "$account" --key "$account_key" --container designs --prefix "$name" \
-      "$b"/*.kicad_sch "$b"/*.kicad_pcb || { no "could not drop $name into the design container"; continue; }
+    [ "$mode" = live ] && name=$name-$run
+    "drop_$mode" "$b" "$name" || { no "could not drop $name into the design container"; continue; }
     designs+=("designs/$name")
   done
-  $check prepared --base "$url" --token "$token" --ca "$out/ca.pem" --timeout 300 "${designs[@]}" ||
+  if [ "$mode" = live ]; then
+    for name in "${designs[@]}"; do
+      undo+=("AGNI_TOKEN='$token' '$agni' designs rm '${name#designs/}' --remote '$url'")
+    done
+  fi
+  $check prepared --base "$url" --token "$token" --ca "$ca" --timeout 300 "${designs[@]}" ||
     no "a dropped board was not prepared before anyone opened it (agni issue 2268); see $out/serve.log"
 
   step "5. restart the pod, open both boards, and the diagnostics show no parse"
@@ -281,9 +448,10 @@ VALUES
   for round in $(seq 1 "${RESTARTS:-1}"); do
     kube rollout restart deploy/agni >/dev/null
     kube rollout status deploy/agni --timeout 3m >>"$out/helm.log" 2>&1 || { no "the restarted pod didn't come up"; return 1; }
-    for _ in $(seq 1 150); do curl -s -f -o /dev/null --cacert "$out/ca.pem" "$url/readyz" && break; sleep 0.2; done
+    # shellcheck disable=SC2046
+    for _ in $(seq 1 150); do curl -s -f -o /dev/null $(curl_ca) "$url/readyz" && break; sleep 0.2; done
     since=$(python3 -c 'import time; print(time.time())')
-    $check open --base "$url" --token "$token" --ca "$out/ca.pem" "${designs[@]}" || no "a board didn't open from its parts after restart $round"
+    $check open --base "$url" --token "$token" --ca "$ca" "${designs[@]}" || no "a board didn't open from its parts after restart $round"
     # A design line comes with the next interval, 2s on.
     sleep 5
     kube logs deploy/agni --tail=-1 >"$out/restarted-$round.log" 2>&1 || true
@@ -297,10 +465,12 @@ VALUES
   fi
 
   step "6. a person outside the group is refused"
-  $check signin --base "$url" --ca "$out/ca.pem" --ctl "$entra_ctl" --sub u-eve --refused || no "eve, outside $group, was not refused"
+  "signin_out_$mode"
 }
 
-cluster || true
+mode=kind
+[ "${AZURE:-}" = live ] && mode=live
+steps || true
 
 step "result"
 echo "reports in $out"
