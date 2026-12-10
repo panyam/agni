@@ -160,6 +160,27 @@ share, and `agni trial --profile` measures the heap step by step on a quiet serv
 `make exercise-multi-replica` checks the two against each other. On each sample board, the live
 heap a running server reports above idle comes within 9% of the profile's figure for one viewer.
 
+## Size ingest and serving apart
+
+One process that both prepares a design and serves it shares one Go heap between the two, so the
+build's peak hides what serving costs. `agni trial designs/<board> --profile --roles` runs them as two
+`agni serve` processes over one set of temp stores, as a deployment that splits them would (agni
+issue 2265). The ingest process takes the design's folder through `--ingest-mount` and prepares its
+parts, then stops. A serve process starts over the same stores with no mount, so it reads only what
+ingest wrote, and a viewer walks the stored design on it, then runs a check. Each process writes its
+own `--diagnostics` lines, and the report gives each its own row:
+
+| process | pour board, peak | Jetson, peak | what it built |
+|---|---|---|---|
+| ingest | 340 MiB | 235 MiB | the design's parts |
+| serve, viewing | 144 MiB | 96 MiB | nothing |
+| serve, after a check | 402 MiB | 163 MiB | the model and the analysis parts |
+
+A replica that serves viewers alone peaks at about two fifths of what ingest needs. A check on it
+still builds the engine's model from the board, which agni issue 2302 moves onto parts. The report
+names every cache layer the serve process built rather than restored, so a layer there is a place
+serving still reads the design.
+
 ## Choose a pod's memory
 
 Start from the largest board the pod will serve. Profile it with `--viewers` set to how many people

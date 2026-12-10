@@ -256,6 +256,37 @@ Manifests sit beside the parts: in `--answers-store`, or in memory when the serv
 of a design no write reached, such as one in a mounted folder, still builds its catalogs when it
 first asks, as before.
 
+### A design's parts as a resource
+
+`DesignService.ListParts` lists a design's parts, `designs/{design}/parts/{part}`, and `GetPart`
+answers one (agni issue 2265). Each part says what it is: its producer, variant and item, such as
+`board`, `""` and `F.Cu/geometry`, or `sheets`, a layout, and a sheet's id. It also carries its
+bytes' ref, an `etag` of their hash, when it was made and last changed, and `raw_uri`, the
+content-addressed `/parts/{hash}` with the token `GetParts` would hand out for it.
+
+A part's `{part}` is minted the first time a build makes its item, and kept after. Say a board is
+written again with one layer moved. The next build makes every item again, keeps each item's name,
+moves the update time of the parts whose bytes changed, mints a name for an item it hadn't made
+before, and drops the name of one it no longer makes. The manifest records the names in its `parts`.
+`GET /designs/{design}/parts/{part}/raw` redirects to the part's `raw_uri` with `Cache-Control:
+no-cache`, since the name stays while the bytes change, and the bytes it leads to may be cached for
+good. Parts are written by ingestion alone today. A client changes them by writing the design.
+
+`GetPartsManifest` still answers each producer's build state, its inputs, version, state and times,
+which moves to the design's operations with agni issue 2318.
+
+### Two servers preparing one design
+
+A manifest is written only on the version its writer read. Say two replicas over one
+`--answers-store` both take a write for one design. Each reads the manifest, makes its parts, and
+writes the manifest back, and the store lets only the first write land. The second finds the
+manifest moved, leaves the design to the first, and its own write still answers, since the files are
+stored and its parts sit in the store under their hashes. `generation` counts the manifest's writes.
+A bucket guards the write with its ETag precondition. A `file://` store does it with goapplib's
+`folder.WithLocks`, so two processes over one folder can't both pass the check, and keeps the lock
+files under `.goapplib-locks` in the store's folder. The in-memory store of a server with no
+`--answers-store` counts its own writes.
+
 ### Designs no write reaches
 
 Say a team upgrades from v0.16, whose stored designs have no manifests, or installs a release that
