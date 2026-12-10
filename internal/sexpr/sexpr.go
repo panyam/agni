@@ -140,7 +140,10 @@ func ParseSkipping(r io.Reader, mode StringMode, skip ...string) (*Node, error) 
 // issue 1005). A When rule leaves those out by the value of one of their children.
 type Skips struct {
 	Heads []string
-	When  []SkipWhen
+	// HeadsFold matches a head to Heads ignoring ASCII case, as TakeFold does for Take, so a dialect
+	// whose keywords ignore case leaves out every spelling of one (agni issue 2344).
+	HeadsFold bool
+	When      []SkipWhen
 	// Implicit names lists in which a bare atom after the head opens a list of its own, which the
 	// next ')' closes. KiCad's parser reads a keyword list this way, so a keyword written without
 	// its '(' still reads (agni issue 681). Opened, when set, hears each such list as the parse
@@ -214,6 +217,9 @@ func (t *tokenizer) parse(s Skips) (*Node, error) {
 		t.skip = make(map[string]bool, len(s.Heads))
 		for _, h := range s.Heads {
 			t.skip[h] = true
+		}
+		if s.HeadsFold {
+			t.skipFold = map[string]bool{}
 		}
 	}
 	if len(s.When) > 0 {
@@ -391,8 +397,9 @@ type tokenizer struct {
 	atoms  map[string]*Node // the shared bare atoms, by text
 	quoted map[string]*Node // the shared quoted atoms, by text
 
-	skip map[string]bool     // heads of the lists ParseSkipping leaves out
-	when map[string]SkipWhen // heads of the lists left out by a child's value, see SkipWhen
+	skip     map[string]bool     // heads of the lists ParseSkipping leaves out
+	skipFold map[string]bool     // under HeadsFold, whether each head seen is left out
+	when     map[string]SkipWhen // heads of the lists left out by a child's value, see SkipWhen
 
 	implicit map[string]bool              // heads of the lists that open a list at a bare atom, see Skips
 	opened   func(parent, keyword string) // hears each list opened at a bare atom
@@ -720,6 +727,24 @@ func (t *tokenizer) implicitList(parent, keyword string) (*Node, error) {
 	}
 }
 
+// skips reports whether Skips.Heads names head, ignoring case under HeadsFold.
+func (t *tokenizer) skips(head string) bool {
+	if t.skip[head] || t.skipFold == nil {
+		return t.skip[head]
+	}
+	skip, seen := t.skipFold[head]
+	if !seen {
+		for k := range t.skip {
+			if strings.EqualFold(k, head) {
+				skip = true
+				break
+			}
+		}
+		t.skipFold[strings.Clone(head)] = skip // a token's text lasts only until the next refill
+	}
+	return skip
+}
+
 // keep hands a list that just closed to Skips.Took when Skips.Take names its head, and reports
 // whether the list stays in its parent. A list Take does not name stays.
 func (t *tokenizer) keep(n *Node) bool {
@@ -788,7 +813,7 @@ func (t *tokenizer) skipped() (bool, error) {
 		t.pin = -1
 		return false, err
 	}
-	if head.kind == tokAtom && t.skip[head.text] {
+	if head.kind == tokAtom && t.skips(head.text) {
 		t.pin = -1 // left out by its head alone, so nothing comes back, and a refill keeps none of it
 		_, err := t.readToClose("")
 		return err == nil, err

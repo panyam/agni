@@ -19,7 +19,9 @@ func readFixture(t *testing.T, name string) []byte {
 	return b
 }
 
-func TestReadPCB(t *testing.T) {
+func TestReadPCB(t *testing.T) { bothBoardReads(t, testReadPCB) }
+
+func testReadPCB(t *testing.T) {
 	d, err := Read(bytes.NewReader(readFixture(t, "pcb.kicad_pcb")), "test.kicad_pcb")
 	if err != nil {
 		t.Fatalf("Read: %v", err)

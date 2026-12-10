@@ -35,7 +35,11 @@ func Read(r io.Reader, sourceFile string) (*ir.Design, error) {
 // C6. sourceFile is recorded in provenance only; the caller owns file I/O so the
 // core remains runtime-agnostic (CONSTRAINTS C1).
 func ReadWith(r io.Reader, sourceFile string, opts Options) (*ir.Design, error) {
-	root, err := parse(r)
+	parseFor := parseNetlist
+	if readNetlistWholeTree {
+		parseFor = parse
+	}
+	root, err := parseFor(r)
 	if err != nil {
 		return nil, err
 	}
@@ -54,6 +58,10 @@ func ReadWith(r io.Reader, sourceFile string, opts Options) (*ir.Design, error) 
 	}
 	return d, nil
 }
+
+// readNetlistWholeTree makes ReadWith parse every list, as it did before agni issue 2344. A test
+// sets it to compare the two reads.
+var readNetlistWholeTree bool
 
 // collectArrayBuses records each EDIF `(array name size)` bus-port declaration anywhere in the tree
 // as an unmodeled-bus diagnostic (WS1-034). The diagnostic's members are the `size` indices. The

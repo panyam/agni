@@ -8,7 +8,9 @@ import (
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 )
 
-func TestReadProject(t *testing.T) {
+func TestReadProject(t *testing.T) { bothBoardReads(t, testReadProject) }
+
+func testReadProject(t *testing.T) {
 	d, err := ReadProject(
 		bytes.NewReader(readFixture(t, "project.kicad_sch")), bytes.NewReader(readFixture(t, "project.kicad_pcb")),
 		"test.kicad_sch", "test.kicad_pcb", nil)

@@ -50,6 +50,21 @@ var footprintGraphicSkips = func() []sexpr.SkipWhen {
 // reads filter_ratio as a list the next ')' closes (agni issue 681).
 var implicitHeads = []string{"teardrops"}
 
+// netlistSkips lists the board lists the netlist read never reads, boardSkips among them. Tracks,
+// vias, board and footprint graphics, models, pour outlines and the layer setup are most of a large
+// board's lists, so the parse reads each to its close without building it (agni issue 2344).
+// TestBoardNetlistReadsMatch holds the read to the whole tree's.
+//
+// A via or a pad is never left out. KiCad 9.0 writes its teardrops without one '(' (implicitHeads),
+// and a list left out is read to its close by counting parentheses.
+var netlistSkips = append([]string{
+	"segment", "arc", "zone_layer_connections",
+	"gr_line", "gr_arc", "gr_circle", "gr_poly", "gr_rect", "gr_curve", "gr_text", "gr_text_box",
+	"gr_bbox", "dimension", "group", "image", "target", "embedded_fonts",
+	"fp_line", "fp_arc", "fp_circle", "fp_poly", "fp_rect", "fp_curve", "fp_text_box", "model",
+	"primitives", "polygon", "layers", "setup",
+}, boardSkips...)
+
 // parseBoard parses a .kicad_pcb, leaving out boardSkips and footprintGraphicSkips. unopened counts
 // the settings the parse read without their '(' (implicitHeads).
 func parseBoard(r io.Reader) (root *node, unopened int, err error) {

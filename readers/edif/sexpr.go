@@ -27,6 +27,27 @@ func parse(r io.Reader) (*node, error) {
 	return root, nil
 }
 
+// netlistSkips lists the EDIF lists the netlist read never reads. They hold a drawing's points and
+// shapes, and where and how a display draws its text. The parse reads each to its close without
+// building it, matching its head ignoring case (agni issue 2344). A figure and a display stay, since
+// the read asks for their names. TestEveryEDIFNetlistReadsAsTheWholeTreeDoes holds the read to the
+// whole tree's.
+var netlistSkips = []string{
+	"pointList", "path", "rectangle", "circle", "arc", "dot", "openShape", "polygon", "shape",
+	"origin", "transform", "orientation", "justify", "figureGroupOverride", "visible", "textHeight",
+	"boundingBox", "pageSize", "commentGraphics",
+}
+
+// parseNetlist reads one EDIF document for its netlist, leaving out netlistSkips.
+func parseNetlist(r io.Reader) (*node, error) {
+	root, err := sexpr.ParseWith(r, sexpr.EDIFStrings, sexpr.Skips{Heads: netlistSkips, HeadsFold: true})
+	if err != nil {
+		return nil, err
+	}
+	canonicalize(root)
+	return root, nil
+}
+
 // collect appends every list in n's subtree whose Head is head.
 func collect(n *node, head string, out *[]*node) {
 	sexpr.Collect(n, head, out)

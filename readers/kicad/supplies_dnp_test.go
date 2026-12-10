@@ -50,7 +50,9 @@ func boardWithDNP(version string) string {
 // TestBoardReaderSuppliesDNP holds the board reader to keeping a footprint's dnp attr token as
 // dnp=yes, the schematic's spelling, and to declaring dnp only on a file new enough to carry the
 // token (agni issue 1970). KiCad's board format added it at version 20230410.
-func TestBoardReaderSuppliesDNP(t *testing.T) {
+func TestBoardReaderSuppliesDNP(t *testing.T) { bothBoardReads(t, testBoardReaderSuppliesDNP) }
+
+func testBoardReaderSuppliesDNP(t *testing.T) {
 	for _, tc := range []struct {
 		version  string
 		supplied bool
