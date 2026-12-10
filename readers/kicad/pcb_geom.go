@@ -37,13 +37,6 @@ func ReadBoardGeometry(r io.Reader, sourceFile string) (*geom.BoardGeometry, err
 	return readBoard(r, sourceFile, nil, true)
 }
 
-func boardFromRoot(root *node, sourceFile string) (*geom.BoardGeometry, error) {
-	if root.Head() != "kicad_pcb" {
-		return nil, fmt.Errorf("kicad: not a .kicad_pcb file (root is %q)", root.Head())
-	}
-	return extractBoardGeometry(root, sourceFile), nil
-}
-
 func extractBoardGeometry(root *node, src string) *geom.BoardGeometry {
 	g, tableNames := boardHeader(src, root.Child("layers"))
 	g.DesignRef = boardTitle(root)
