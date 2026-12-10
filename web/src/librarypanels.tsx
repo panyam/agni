@@ -20,6 +20,9 @@ import { ImportFromGitHub } from "./importform.js";
 import { addArtifact, designId, groupBySeries, importFolder, kindChoice, leftOutOf, libraryUrl, nextArtifactId, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, SUPPORT_KINDS, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact } from "./linkform.js";
 import { designFeatures, FilePicker, Slot, type DesignFeatures } from "./designslots.js";
+import { OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
+import { operationWords } from "./preparing.js";
+import { createPreparing, PreparingLine, type Preparing } from "./preparingpanel.jsx";
 
 // The designs page and the viewer share these (agni issue 2219), and other store pages import them
 // from here.
@@ -223,6 +226,9 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
   // leftOut is what the upload left out, said before the page moves on, since the design's page
   // cannot know it (agni issue 2212).
   const [leftOut, setLeftOut] = createSignal("");
+  // preparing follows the new design's preparation, and the form waits on it before it opens the
+  // design (agni issue 2318).
+  const [preparing, setPreparing] = createSignal<Preparing | null>(null);
   const ready = () => DESIGN_ID.test(id()) && (mode() === "empty" || picked() !== null);
   const submit = async () => {
     if (!ready()) return;
@@ -231,11 +237,18 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
     try {
       const files = picked();
       let unread: string[] = [];
-      if (mode() === "upload" && files) unread = await createAndUpload(designClient(), uploadsClient(), d, files, setStatus);
-      else await designClient().createDesign({ designId: d.id, design: { title: d.title, series: d.series } });
-      if (unread.length > 0) {
+      let failed = "";
+      if (mode() === "upload" && files) {
+        unread = await createAndUpload(designClient(), uploadsClient(), d, files, setStatus);
         setStatus("");
-        setLeftOut(unreadWords(unread));
+        const p = createPreparing(`designs/${d.id}`);
+        setPreparing(p);
+        const op = await p.afterWrite();
+        if (op?.state === OperationState.FAILED) failed = operationWords(op);
+      } else await designClient().createDesign({ designId: d.id, design: { title: d.title, series: d.series } });
+      if (unread.length > 0 || failed) {
+        setStatus("");
+        setLeftOut([unreadWords(unread), failed].filter(Boolean).join(" "));
         return;
       }
       props.onDone(id());
@@ -292,6 +305,7 @@ function NewDesign(props: { mode: "empty" | "upload"; onDone: (id: string) => vo
       <p class="lb-status" data-testid="new-status">
         {status()}
       </p>
+      <Show when={!leftOut() && preparing()}>{(p) => <PreparingLine p={p()} />}</Show>
     </form>
   );
 }
@@ -866,6 +880,9 @@ function DesignPage(props: { id: string }) {
   const [artifacts, setArtifacts] = createSignal<Artifact[]>([]);
   const [status, setStatus] = createSignal("Loading…");
   const [leftOut, setLeftOut] = createSignal("");
+  // preparing follows the design's preparation: an upload's, which the upload waits on, or one still
+  // running when the page opened, as after a refresh mid-upload (agni issue 2318).
+  const preparing = createPreparing(name);
   const [features, setFeatures] = createSignal<DesignFeatures | null>(null);
   void designFeatures().then(setFeatures);
   // Until the server answers, the page offers what it always did.
@@ -892,6 +909,12 @@ function DesignPage(props: { id: string }) {
     void run()
       .then(load)
       .catch((err) => setStatus(explain(err)));
+  };
+  // prepared waits on an upload's preparation, with the status line cleared so the preparing line
+  // says how it stands.
+  const prepared = async () => {
+    setStatus("");
+    await preparing.afterWrite();
   };
   const mounted = () => design()?.readOnly ?? false;
   return (
@@ -975,6 +998,7 @@ function DesignPage(props: { id: string }) {
                               const rounds = leftOutOf(setStatus);
                               await replaceArtifact(designClient(), uploadsClient(), a.name, files, rounds.onRound);
                               setLeftOut(unreadWords(rounds.unread()));
+                              await prepared();
                             })
                           }
                         />
@@ -1013,6 +1037,7 @@ function DesignPage(props: { id: string }) {
                         const rounds = leftOutOf(setStatus);
                         await addArtifact(designClient(), uploadsClient(), name, slotId(kind, artifacts()), kind, files, rounds.onRound);
                         setLeftOut(unreadWords(rounds.unread()));
+                        await prepared();
                       })
                     }
                   />
@@ -1031,6 +1056,7 @@ function DesignPage(props: { id: string }) {
                   } else {
                     await addArtifact(designClient(), uploadsClient(), name, id, kind, files);
                   }
+                  await prepared();
                 })
               }
             />
@@ -1041,6 +1067,7 @@ function DesignPage(props: { id: string }) {
       <p class="lb-status" data-testid="design-status">
         {status()}
       </p>
+      <PreparingLine p={preparing} />
       <Show when={leftOut()}>
         <p class="lb-note" data-testid="left-out">
           {leftOut()}

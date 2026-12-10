@@ -21,6 +21,7 @@ import { ReviewService } from "@panyam/agni-client/gen/agni/v1/webapi/review_pb"
 import { TableService } from "@panyam/agni-client/gen/agni/v1/webapi/tables_pb";
 import { SnapshotService } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
 import { ServerService } from "@panyam/agni-client/gen/agni/v1/webapi/server_pb";
+import { OperationService } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
 import { SnapshotRegistry, recoveringInterceptor } from "./snapshots.js";
 import { pageBoard, pageDesign, pageFlattens } from "./router.js";
 import { routingInterceptor } from "./routing.js";
@@ -188,6 +189,12 @@ export function designClient(baseUrl?: string): Client<typeof DesignService> {
 // (agni issues 1704, 1697).
 export function packClient(baseUrl?: string): Client<typeof PackService> {
   return createClient(PackService, newTransport(baseUrl));
+}
+
+// operationsClient returns a typed client for OperationService, the work a server does on its
+// designs, such as preparing a write (agni issue 2318).
+export function operationsClient(baseUrl?: string): Client<typeof OperationService> {
+  return createClient(OperationService, newTransport(baseUrl));
 }
 
 // uploadsClient is the SnapshotService the library page sends file contents through (UploadBlobs,
