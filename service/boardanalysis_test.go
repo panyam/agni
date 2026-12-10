@@ -155,8 +155,9 @@ func boardPartBytes(t *testing.T, view *DesignViewService, snap string) (int64, 
 	return bytes, n
 }
 
-// With a budget that fits every part, two checks of every rule decode each part once (agni issue
-// 2302), and nothing stays pinned once a check answers.
+// With a budget that fits every part, a check of every rule decodes each part once (agni issue
+// 2302), a second answers from the first's kept results, and the server holds none of the parts once
+// a check answers.
 func TestTwoChecksWithRoomDecodeEachPartOnce(t *testing.T) {
 	ctx := context.Background()
 	checks, view, cache, _, snap := partsCheckHost(t, true)
@@ -175,6 +176,11 @@ func TestTwoChecksWithRoomDecodeEachPartOnce(t *testing.T) {
 	}
 	if got := cache.Pinned(boardPinKind); got != 0 {
 		t.Errorf("%d bytes still pinned after the checks answered", got)
+	}
+	for _, h := range cache.HeldByKind() {
+		if h.Kind == "analysispart" {
+			t.Errorf("the cache holds %d analysis parts after the checks answered", h.Entries)
+		}
 	}
 }
 

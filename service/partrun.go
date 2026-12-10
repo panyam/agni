@@ -9,7 +9,8 @@ import (
 
 // A part run holds the parts one rule run reads, from its first read of each until the run ends
 // (agni issue 2302, docsite architecture/reading-parts.md). The cache never evicts a part a run
-// holds, so a run that reads a layer from several rules decodes it once. Each kind of part may pin
+// holds, so a run that reads a layer from several rules decodes it once, and drops it when the last
+// run holding it ends, so a server holds no decoded layer between checks. Each kind of part may pin
 // at most its share of the cache's byte budget, so a check on a large board cannot evict every
 // open sheet. A run whose parts cannot fit is refused once, before it decodes the part that does not
 // fit, and never loads and drops in a loop.
@@ -142,8 +143,8 @@ func (c *DesignCache) reservePin(key, kind string, need int64, what string) (fun
 }
 
 // pin holds key's entry against eviction, counting its bytes toward kind's pins when it is the first
-// pin, and returns the unpin. A key the cache does not hold, such as a read it served its caller
-// alone, pins nothing.
+// pin, and returns the unpin. The last unpin drops the entry. A key the cache does not hold, such as
+// a read it served its caller alone, pins nothing.
 func (c *DesignCache) pin(key, kind string) func() {
 	if c == nil {
 		return func() {}
@@ -171,13 +172,16 @@ func (c *DesignCache) pin(key, kind string) func() {
 			c.mu.Lock()
 			defer c.mu.Unlock()
 			e.pins--
-			if e.pins == 0 && bud != nil {
+			if e.pins > 0 {
+				return
+			}
+			if bud != nil {
 				bud.mu.Lock()
 				bud.pinned[kind] -= e.pinned
 				bud.mu.Unlock()
 				e.pinned = 0
-				c.evictLocked("")
 			}
+			c.removeLocked(key, e)
 		})
 	}
 }

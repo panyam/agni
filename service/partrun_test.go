@@ -32,7 +32,7 @@ func held(c *DesignCache, key string) bool {
 	return ok
 }
 
-// A part a run pins stays past the budget, and goes the usual way once the run lets it go.
+// A part a run pins stays past the budget, and goes as soon as the run lets it go.
 func TestAPinnedPartOutlivesTheBudget(t *testing.T) {
 	c := NewDesignCache(100).WithBudget(1000 << 10)
 	keepPart(t, c, "a", layerOf("a", 400))
@@ -53,9 +53,11 @@ func TestAPinnedPartOutlivesTheBudget(t *testing.T) {
 	if got := c.Pinned(boardPinKind); got != 0 {
 		t.Errorf("pinned %d bytes after the unpin, want 0", got)
 	}
-	keepPart(t, c, "d", layerOf("d", 400))
 	if held(c, "a") {
-		t.Error("the part was kept past the budget after its run let it go")
+		t.Error("the part was kept after the last run holding it let it go")
+	}
+	if !held(c, "c") {
+		t.Error("dropping the unpinned part dropped another")
 	}
 }
 
@@ -117,5 +119,8 @@ func TestARunsEndReleasesItsPins(t *testing.T) {
 	}
 	if got := c.Pinned(boardPinKind); got != 0 {
 		t.Errorf("%d bytes still pinned after the run ended", got)
+	}
+	if held(c, "a") || held(c, "b") {
+		t.Error("the run's parts were kept after it ended")
 	}
 }
