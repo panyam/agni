@@ -31,7 +31,9 @@ func pinNet(d *ir.Design, ref, pin string) string {
 // while. Change nothing here but the spelling, to `DATA[0..1]`, and kicad-cli joins the two halves
 // into one net. TestBusVectorCrossesSheetBoundary is that fixture, against kicad-cli's own answer.
 // The pair is only meaningful together, and this one is the control.
-func TestHierBusMembersDoNotCross(t *testing.T) {
+func TestHierBusMembersDoNotCross(t *testing.T) { bothSheetReads(t, testHierBusMembersDoNotCross) }
+
+func testHierBusMembersDoNotCross(t *testing.T) {
 	d, _, err := ReadSchematicHierarchyNets("hier_bus_root.kicad_sch", readFixture(t, "hier_bus_root.kicad_sch"), hierOpen(t))
 	if err != nil {
 		t.Fatal(err)
@@ -56,7 +58,9 @@ func TestHierBusMembersDoNotCross(t *testing.T) {
 // member of every bus is then an actual net, so the finding is silent, and the sub-sheet bus's
 // members are the qualified `/sub/DATAn`. Before the fix, collectBuses emitted bare members that
 // never matched the sub-sheet's `/sub/DATAn` nets, so the flag false-fired.
-func TestHierBusMemberQualification(t *testing.T) {
+func TestHierBusMemberQualification(t *testing.T) { bothSheetReads(t, testHierBusMemberQualification) }
+
+func testHierBusMemberQualification(t *testing.T) {
 	localBus := func(b []byte) []byte {
 		return bytes.ReplaceAll(b, []byte(`(label "DATA[1:0]"`), []byte(`(label "DATA[0..1]"`))
 	}
@@ -97,6 +101,10 @@ func TestHierBusMemberQualification(t *testing.T) {
 // /sub/DATAn, as kicad-cli's netlist agrees. Each bus member must name a net the design holds, or
 // bus-not-modeled fails a bus whose connectivity is modelled.
 func TestCrossingBusMembersNameJoinedNets(t *testing.T) {
+	bothSheetReads(t, testCrossingBusMembersNameJoinedNets)
+}
+
+func testCrossingBusMembersNameJoinedNets(t *testing.T) {
 	d, _, err := ReadSchematicHierarchyNets("hier_busvec_root.kicad_sch", readFixture(t, "hier_busvec_root.kicad_sch"), hierOpen(t))
 	if err != nil {
 		t.Fatal(err)

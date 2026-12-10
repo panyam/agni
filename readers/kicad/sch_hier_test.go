@@ -37,7 +37,9 @@ func hierOpen(t *testing.T) func(string) ([]byte, error) {
 //   - hierarchical sheet ids matching the geometry walk, and
 //   - dangling diagnostics translated back to sheet-frame coordinates with the child
 //     file as their source.
-func TestReadSchematicHierarchyNets(t *testing.T) {
+func TestReadSchematicHierarchyNets(t *testing.T) { bothSheetReads(t, testReadSchematicHierarchyNets) }
+
+func testReadSchematicHierarchyNets(t *testing.T) {
 	d, complete, err := ReadSchematicHierarchyNets("hier_root.kicad_sch", readFixture(t, "hier_root.kicad_sch"), hierOpen(t))
 	if err != nil {
 		t.Fatal(err)
@@ -147,6 +149,10 @@ func TestReadSchematicHierarchyNets(t *testing.T) {
 // witness, so the project read downgrades the rail's external marking to global; the
 // bare hierarchy read above keeps it.
 func TestReadProjectResolvesWalkedHierarchy(t *testing.T) {
+	bothSheetReads(t, testReadProjectResolvesWalkedHierarchy)
+}
+
+func testReadProjectResolvesWalkedHierarchy(t *testing.T) {
 	d, err := ReadProject(strings.NewReader(string(readFixture(t, "hier_root.kicad_sch"))), nil,
 		"hier_root.kicad_sch", "", hierOpen(t))
 	if err != nil {
@@ -166,6 +172,10 @@ func TestReadProjectResolvesWalkedHierarchy(t *testing.T) {
 // TestReadProjectPartialWalkStaysExternal covers a sub-sheet that fails to open, which leaves the
 // design partial, so external markings must survive.
 func TestReadProjectPartialWalkStaysExternal(t *testing.T) {
+	bothSheetReads(t, testReadProjectPartialWalkStaysExternal)
+}
+
+func testReadProjectPartialWalkStaysExternal(t *testing.T) {
 	failOpen := func(string) ([]byte, error) { return nil, fmt.Errorf("gone") }
 	d, err := ReadProject(strings.NewReader(string(readFixture(t, "hier_root.kicad_sch"))), nil,
 		"hier_root.kicad_sch", "", failOpen)
@@ -187,7 +197,9 @@ func TestReadProjectPartialWalkStaysExternal(t *testing.T) {
 // A label anywhere ALONG a wire names and joins that wire's net. A pin whose connect point
 // lies mid-span does NOT connect (only a wire END on the pin joins). A second same-named
 // label connects by name.
-func TestLabelBindsMidSpan(t *testing.T) {
+func TestLabelBindsMidSpan(t *testing.T) { bothSheetReads(t, testLabelBindsMidSpan) }
+
+func testLabelBindsMidSpan(t *testing.T) {
 	d, err := ReadSchematic(bytes.NewReader(readFixture(t, "midspan.kicad_sch")), "midspan.kicad_sch")
 	if err != nil {
 		t.Fatal(err)

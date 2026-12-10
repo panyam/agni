@@ -38,6 +38,13 @@ func ReadSchematicHierarchyNets(rootName string, rootContent []byte, open func(r
 	return ReadSchematicHierarchyNetsWithSymbols(rootName, rootContent, open, nil)
 }
 
+// schNetlistSkips lists the sheet lists the netlist walk never reads (agni issue 2349).
+var schNetlistSkips []string
+
+// readSchNetlistWholeTree makes the netlist walk parse every list of every sheet. A test sets it to
+// run a netlist test against both reads.
+var readSchNetlistWholeTree bool
+
 // ReadSchematicHierarchyNetsWithSymbols is the walk plus external symbol-library resolution
 // (WS1-016). openSym fetches .kicad_sym bytes by library nickname for lib_id references that no
 // sheet embeds. One cache serves the whole walk, and a nil openSym resolves nothing.
@@ -49,6 +56,9 @@ func ReadSchematicHierarchyNetsWithSymbols(rootName string, rootContent []byte, 
 		Prov:         &ir.Provenance{SourceFile: rootName},
 	}
 	trees := newSheetTrees(open)
+	if !readSchNetlistWholeTree {
+		trees.skip = schNetlistSkips
+	}
 	w := &hierNetWalker{
 		aliases:  projectBusAliases(rootName, rootContent, trees),
 		d:        d,
