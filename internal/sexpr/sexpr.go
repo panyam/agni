@@ -913,6 +913,9 @@ func nextSlab(cur, limit int) int {
 // makes the Node, with a copy of text. A board repeats its atoms heavily (684K distinct among 7.9M
 // on an 80 MB one, mostly keywords and numbers), so sharing costs a map lookup per atom and saves a
 // Node.
+// atomTableCap bounds each atom table while Skips.Took drops lists.
+const atomTableCap = 1 << 14
+
 func (t *tokenizer) atom(text string, quoted bool) *Node {
 	m := &t.atoms
 	if quoted {
@@ -921,7 +924,10 @@ func (t *tokenizer) atom(text string, quoted bool) *Node {
 	if n, ok := (*m)[text]; ok {
 		return n
 	}
-	if *m == nil {
+	if *m == nil || t.took != nil && len(*m) >= atomTableCap {
+		// While Skips.Took drops lists, most atoms belong to lists already gone, and the table would
+		// keep every one until the parse ends. So the table starts again, and an atom a later list
+		// repeats gets a node of its own (agni issue 2338).
 		*m = make(map[string]*Node)
 	}
 	// Atoms come from slabs of their own. The atom map keeps every atom until the parse ends, and an
