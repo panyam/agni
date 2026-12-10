@@ -267,7 +267,7 @@ func (r *racingManifests) Put(ctx context.Context, design string, m *webapi.Part
 // Two servers preparing one design both read its manifest, and only the first write lands (agni
 // issue 2265). The second finds the manifest moved, leaves the design to the first, and its write
 // still answers, since the design's files are stored. Here the other server writes first, so this
-// one's manifest never lands, and the other's stays as written.
+// one's first manifest never lands, and anything written after builds on the other's.
 func TestAPrepareLeavesADesignToAServerThatWroteItsManifestFirst(t *testing.T) {
 	ctx := context.Background()
 	root := t.TempDir()
@@ -306,7 +306,10 @@ func TestAPrepareLeavesADesignToAServerThatWroteItsManifestFirst(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if m.Msg.GetGeneration() != 99 || len(m.Msg.GetEntries()) != 0 {
-		t.Errorf("the manifest is at generation %d with %d entries; want the other server's, at 99 with none", m.Msg.GetGeneration(), len(m.Msg.GetEntries()))
+	// Every write after the other server's lands on its version, so the generation counts on from
+	// 99. A store that fires the design's change again may prepare it once more, on top of 99. A write
+	// on the version this server first read would start again from where it left off, below 99.
+	if m.Msg.GetGeneration() < 99 {
+		t.Errorf("the manifest is at generation %d; want 99 or later, counted on from the other server's write", m.Msg.GetGeneration())
 	}
 }
