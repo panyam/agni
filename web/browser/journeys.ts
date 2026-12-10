@@ -641,13 +641,18 @@ export const journeys: Journey[] = [
           const box = await r.page.locator(".canvas-wrap").boundingBox();
           if (!box) throw new Error("the canvas is not on screen");
           await r.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: r.pace.moveSteps });
-          const named = () =>
-            r.page.evaluate((n) => [...document.querySelectorAll<SVGTextElement>(".canvas-wrap .net-labels text")].filter((t) => t.dataset.net === n && t.dataset.kind === "track").length, net);
-          for (let i = 0; i < 12 && (await named()) === 0; i++) {
+          // Each zoom places the names on a later frame, and a loaded machine can take longer than a fixed
+          // pause to draw them (agni issue 2325). So each zoom waits up to a second for the net's name.
+          const named = (timeout: number) =>
+            r.page
+              .waitForFunction((n) => [...document.querySelectorAll<SVGTextElement>(".canvas-wrap .net-labels text")].some((t) => t.dataset.net === n && t.dataset.kind === "track"), net, { timeout })
+              .then(() => true, () => false);
+          let found = await named(Math.max(300, r.pace.settle / 4));
+          for (let i = 0; i < 12 && !found; i++) {
             await r.page.mouse.wheel(0, -240);
-            await r.page.waitForTimeout(Math.max(300, r.pace.settle / 4));
+            found = await named(Math.max(1000, r.pace.settle / 4));
           }
-          if ((await named()) === 0) throw new Error(`no ${net} track carries its name`);
+          if (!found) throw new Error(`no ${net} track carries its name`);
         },
       },
     ],
