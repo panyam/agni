@@ -87,7 +87,21 @@ type addedDesign struct {
 // Each proposal gets one result. Without allow_partial, one refused proposal fails the request and
 // nothing is kept. A proposal whose design exists follows on_exists (agni issue 1860).
 func (s *DesignService) AddDesigns(ctx context.Context, req *webapi.AddDesignsRequest) (*webapi.AddDesignsResponse, error) {
-	return s.addDesigns(ctx, req, addOptions{})
+	resp, err := s.addDesigns(ctx, req, addOptions{})
+	if err == nil {
+		// One name per design in designs' order, and none at all when no design's write started one,
+		// as a validate_only request's doesn't.
+		var ops []string
+		any := false
+		for _, d := range resp.GetDesigns() {
+			op := s.operationOf(d.GetName())
+			ops, any = append(ops, op), any || op != ""
+		}
+		if any {
+			resp.Operations = ops
+		}
+	}
+	return resp, err
 }
 
 // addOptions are what ImportDesign changes about addDesigns (agni issues 2036, 2076).

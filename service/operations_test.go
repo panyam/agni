@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 	"errors"
-	"io/fs"
 	"sort"
 	"sync"
 	"testing"
@@ -25,7 +24,7 @@ func (f *fakeRecords) Get(_ context.Context, key string) ([]byte, error) {
 	defer f.mu.Unlock()
 	b, ok := f.m[key]
 	if !ok {
-		return nil, fs.ErrNotExist
+		return nil, ErrNotFound
 	}
 	return b, nil
 }
@@ -41,7 +40,7 @@ func (f *fakeRecords) Delete(_ context.Context, key string) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if _, ok := f.m[key]; !ok {
-		return fs.ErrNotExist
+		return ErrNotFound
 	}
 	delete(f.m, key)
 	return nil

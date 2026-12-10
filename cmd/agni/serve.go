@@ -1110,11 +1110,23 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// ingested with its board, and made into parts, or its board packed without --parts, so the cache
 	// and the stores hold its answers before anyone opens it (agni issues 2045 and 2240). Every write
 	// reaches the catalog, so the one hook hears them all.
+	// Each preparation is an operation, kept in --store so any replica answers for it, or in memory
+	// without one (agni issue 2318).
+	var ops service.OperationStore = service.NewMemoryOperations()
+	if o.store != nil {
+		recs, err := storeRecords(o.store, storeOperationsDir)
+		if err != nil {
+			return err
+		}
+		ops = service.OperationsIn(operationRecords{recs})
+	}
+	operationSvc := service.NewOperationService(ops)
+	spawn(func() { expireOperations(life, ops, cmd.ErrOrStderr()) })
 	var prep *service.Preparer
 	if o.answers != nil || o.parts {
-		prep = service.NewPreparer(life, snapshots, designView, cache, budget.Log)
+		prep = service.NewPreparer(life, snapshots, designView, cache, budget.Log).WithOperations(ops)
 		defer prep.Close()
-		designSvc.OnChange(prep.Arrived)
+		designSvc.OnChange(prep.Arrived).WithOperationOf(prep.OperationOf)
 	}
 	if o.parts {
 		var manifests service.ManifestStore = service.NewMemoryManifests()
@@ -1249,6 +1261,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		// A private source is read through a connection the server keeps (agni issue 1724).
 		Connection: connSvc,
 		Snapshot:   snapshots,
+		Operation:  operationSvc,
 		DesignView: designView,
 		Check:      checkSvc,
 		Diff:       service.NewDiffService(loader, projectResolver),
@@ -1529,6 +1542,8 @@ const (
 	storeDesignsDir   = "designs"
 	storeProjectsDir  = "projects"
 	storeSnapshotsDir = "snapshots"
+	// storeOperationsDir holds the server's operations (agni issue 2318).
+	storeOperationsDir = "operations"
 	storePacksDir     = "packs"
 	storeReportsDir   = "reports"
 	storeReviewsDir   = "reviews"

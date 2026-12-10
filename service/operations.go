@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
-	"io/fs"
 	"regexp"
 	"slices"
 	"strconv"
@@ -89,7 +88,8 @@ func (s *MemoryOperations) Delete(_ context.Context, name string) error {
 }
 
 // OperationRecords is the part of a records store that operations need, which --store's records
-// store has (internal/records.Store), so this package names no host.
+// store has (internal/records.Store), so this package names no host. Get and Delete of a key it
+// doesn't hold answer an error wrapping ErrNotFound.
 type OperationRecords interface {
 	Get(ctx context.Context, key string) ([]byte, error)
 	Put(ctx context.Context, key string, body []byte) error
@@ -118,7 +118,7 @@ func (s recordOperations) Put(ctx context.Context, op *webapi.Operation) error {
 
 func (s recordOperations) Get(ctx context.Context, name string) (*webapi.Operation, error) {
 	b, err := s.r.Get(ctx, operationID(name))
-	if errors.Is(err, fs.ErrNotExist) {
+	if errors.Is(err, ErrNotFound) {
 		return nil, fmt.Errorf("%w: no operation %q", ErrNotFound, name)
 	}
 	if err != nil {
@@ -152,7 +152,7 @@ func (s recordOperations) List(ctx context.Context) ([]*webapi.Operation, error)
 
 func (s recordOperations) Delete(ctx context.Context, name string) error {
 	err := s.r.Delete(ctx, operationID(name))
-	if errors.Is(err, fs.ErrNotExist) {
+	if errors.Is(err, ErrNotFound) {
 		return nil
 	}
 	return err

@@ -57,6 +57,8 @@ type DesignService struct {
 	manifests   ManifestStore
 	prepared    func(ctx context.Context, name string) error
 	prepareWait time.Duration
+	// opOf answers the operation a write to a design joined (WithOperationOf).
+	opOf func(design string) string
 	// partLinks mints the tokens a part's raw_uri carries (WithPartLinks).
 	partLinks func(refs []*webapi.PartRef) (map[string]string, error)
 }
@@ -480,8 +482,8 @@ func (s *DesignService) UpdateArtifact(ctx context.Context, req *webapi.UpdateAr
 	return out[0], nil
 }
 
-// BatchUpdateArtifacts applies several UpdateArtifact requests to one design in one write.
-func (s *DesignService) BatchUpdateArtifacts(ctx context.Context, req *webapi.BatchUpdateArtifactsRequest) (*webapi.BatchUpdateArtifactsResponse, error) {
+// batchUpdateArtifacts applies several UpdateArtifact requests to one design in one write.
+func (s *DesignService) batchUpdateArtifacts(ctx context.Context, req *webapi.BatchUpdateArtifactsRequest) (*webapi.BatchUpdateArtifactsResponse, error) {
 	parent, ok := StandaloneDesignID(req.GetParent())
 	if !ok {
 		return nil, fmt.Errorf("%w: %q is not a design resource name, designs/{design}", ErrInvalidArgument, req.GetParent())
@@ -529,9 +531,9 @@ func (s *DesignService) BatchUpdateArtifacts(ctx context.Context, req *webapi.Ba
 	return &webapi.BatchUpdateArtifactsResponse{Artifacts: out}, nil
 }
 
-// ImportDesignFiles groups a folder's files into artifacts with PlanArtifacts and writes them all in
+// importDesignFiles groups a folder's files into artifacts with PlanArtifacts and writes them all in
 // one write, creating or replacing each.
-func (s *DesignService) ImportDesignFiles(ctx context.Context, req *webapi.ImportDesignFilesRequest) (*webapi.ImportDesignFilesResponse, error) {
+func (s *DesignService) importDesignFiles(ctx context.Context, req *webapi.ImportDesignFilesRequest) (*webapi.ImportDesignFilesResponse, error) {
 	if _, ok := StandaloneDesignID(req.GetParent()); !ok {
 		return nil, fmt.Errorf("%w: %q is not a design resource name, designs/{design}", ErrInvalidArgument, req.GetParent())
 	}
