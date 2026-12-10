@@ -375,8 +375,8 @@ func (s *DesignService) UnlinkArtifact(ctx context.Context, req *webapi.UnlinkAr
 	return out[0], nil
 }
 
-// SyncDesign brings a design's followed artifacts to their sources' current versions in one write.
-func (s *DesignService) SyncDesign(ctx context.Context, req *webapi.SyncDesignRequest) (*webapi.SyncDesignResponse, error) {
+// syncDesign brings a design's followed artifacts to their sources' current versions in one write.
+func (s *DesignService) syncDesign(ctx context.Context, req *webapi.SyncDesignRequest) (*webapi.SyncDesignResponse, error) {
 	if s.readers == nil {
 		return nil, fmt.Errorf("%w: %s", ErrFailedPrecondition, noLinks)
 	}

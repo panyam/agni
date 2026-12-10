@@ -85,8 +85,8 @@ func (s *DesignService) WithImports(imp Importer, connectURL string) *DesignServ
 // repoPattern is a GitHub owner and repo, as GitHub allows them.
 var repoPattern = regexp.MustCompile(`^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$`)
 
-// ImportDesign copies one commit of a repo into a stored design.
-func (s *DesignService) ImportDesign(ctx context.Context, req *webapi.ImportDesignRequest) (*webapi.ImportDesignResponse, error) {
+// importDesign copies one commit of a repo into a stored design.
+func (s *DesignService) importDesign(ctx context.Context, req *webapi.ImportDesignRequest) (*webapi.ImportDesignResponse, error) {
 	if s.importer == nil || s.proposer == nil {
 		return nil, fmt.Errorf("%w: this server imports no designs from GitHub; start it with --store, --uploads and --connections-key", ErrFailedPrecondition)
 	}

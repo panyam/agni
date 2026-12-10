@@ -32,6 +32,8 @@ private static final long serialVersionUID = 0L;
     uncopiedSymbols_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
     results_ = java.util.Collections.emptyList();
+    operations_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -235,6 +237,63 @@ private static final long serialVersionUID = 0L;
     return results_.get(index);
   }
 
+  public static final int OPERATIONS_FIELD_NUMBER = 4;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList operations_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * operations name the preparations the added designs started, "operations/{operation}", one per
+   * design in designs' order (agni issue 2318).
+   * </pre>
+   *
+   * <code>repeated string operations = 4 [json_name = "operations"];</code>
+   * @return A list containing the operations.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getOperationsList() {
+    return operations_;
+  }
+  /**
+   * <pre>
+   * operations name the preparations the added designs started, "operations/{operation}", one per
+   * design in designs' order (agni issue 2318).
+   * </pre>
+   *
+   * <code>repeated string operations = 4 [json_name = "operations"];</code>
+   * @return The count of operations.
+   */
+  public int getOperationsCount() {
+    return operations_.size();
+  }
+  /**
+   * <pre>
+   * operations name the preparations the added designs started, "operations/{operation}", one per
+   * design in designs' order (agni issue 2318).
+   * </pre>
+   *
+   * <code>repeated string operations = 4 [json_name = "operations"];</code>
+   * @param index The index of the element to return.
+   * @return The operations at the given index.
+   */
+  public java.lang.String getOperations(int index) {
+    return operations_.get(index);
+  }
+  /**
+   * <pre>
+   * operations name the preparations the added designs started, "operations/{operation}", one per
+   * design in designs' order (agni issue 2318).
+   * </pre>
+   *
+   * <code>repeated string operations = 4 [json_name = "operations"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the operations at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getOperationsBytes(int index) {
+    return operations_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -257,6 +316,9 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < results_.size(); i++) {
       output.writeMessage(3, results_.get(i));
+    }
+    for (int i = 0; i < operations_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 4, operations_.getRaw(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -288,6 +350,14 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < operations_.size(); i++) {
+        dataSize += computeStringSizeNoTag(operations_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getOperationsList().size();
+    }
     return size;
   }
   @java.lang.Override
@@ -318,6 +388,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getUncopiedSymbolsList())) return false;
     if (!getResultsList()
         .equals(other.getResultsList())) return false;
+    if (!getOperationsList()
+        .equals(other.getOperationsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -340,6 +412,10 @@ private static final long serialVersionUID = 0L;
     if (getResultsCount() > 0) {
       hash = (37 * hash) + RESULTS_FIELD_NUMBER;
       hash = (53 * hash) + getResultsList().hashCode();
+    }
+    if (getOperationsCount() > 0) {
+      hash = (37 * hash) + OPERATIONS_FIELD_NUMBER;
+      hash = (53 * hash) + getOperationsList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -488,6 +564,8 @@ private static final long serialVersionUID = 0L;
         resultsBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000004);
+      operations_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -546,6 +624,10 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000002) != 0)) {
         uncopiedSymbols_.makeImmutable();
         result.uncopiedSymbols_ = uncopiedSymbols_;
+      }
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        operations_.makeImmutable();
+        result.operations_ = operations_;
       }
     }
 
@@ -623,6 +705,16 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (!other.operations_.isEmpty()) {
+        if (operations_.isEmpty()) {
+          operations_ = other.operations_;
+          bitField0_ |= 0x00000008;
+        } else {
+          ensureOperationsIsMutable();
+          operations_.addAll(other.operations_);
+        }
+        onChanged();
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -678,6 +770,11 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 26
+            case 34: {
+              ensureOperationsIsMutable();
+              operations_.add(input.readStringRequireUtf8());
+              break;
+            } // case 34
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1470,6 +1567,162 @@ private static final long serialVersionUID = 0L;
         results_ = null;
       }
       return resultsBuilder_;
+    }
+
+    private com.google.protobuf.LazyStringArrayList operations_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureOperationsIsMutable() {
+      if (!operations_.isModifiable()) {
+        operations_ = new com.google.protobuf.LazyStringArrayList(operations_);
+      }
+      bitField0_ |= 0x00000008;
+    }
+    /**
+     * <pre>
+     * operations name the preparations the added designs started, "operations/{operation}", one per
+     * design in designs' order (agni issue 2318).
+     * </pre>
+     *
+     * <code>repeated string operations = 4 [json_name = "operations"];</code>
+     * @return A list containing the operations.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getOperationsList() {
+      operations_.makeImmutable();
+      return operations_;
+    }
+    /**
+     * <pre>
+     * operations name the preparations the added designs started, "operations/{operation}", one per
+     * design in designs' order (agni issue 2318).
+     * </pre>
+     *
+     * <code>repeated string operations = 4 [json_name = "operations"];</code>
+     * @return The count of operations.
+     */
+    public int getOperationsCount() {
+      return operations_.size();
+    }
+    /**
+     * <pre>
+     * operations name the preparations the added designs started, "operations/{operation}", one per
+     * design in designs' order (agni issue 2318).
+     * </pre>
+     *
+     * <code>repeated string operations = 4 [json_name = "operations"];</code>
+     * @param index The index of the element to return.
+     * @return The operations at the given index.
+     */
+    public java.lang.String getOperations(int index) {
+      return operations_.get(index);
+    }
+    /**
+     * <pre>
+     * operations name the preparations the added designs started, "operations/{operation}", one per
+     * design in designs' order (agni issue 2318).
+     * </pre>
+     *
+     * <code>repeated string operations = 4 [json_name = "operations"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the operations at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getOperationsBytes(int index) {
+      return operations_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * operations name the preparations the added designs started, "operations/{operation}", one per
+     * design in designs' order (agni issue 2318).
+     * </pre>
+     *
+     * <code>repeated string operations = 4 [json_name = "operations"];</code>
+     * @param index The index to set the value at.
+     * @param value The operations to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOperations(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureOperationsIsMutable();
+      operations_.set(index, value);
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * operations name the preparations the added designs started, "operations/{operation}", one per
+     * design in designs' order (agni issue 2318).
+     * </pre>
+     *
+     * <code>repeated string operations = 4 [json_name = "operations"];</code>
+     * @param value The operations to add.
+     * @return This builder for chaining.
+     */
+    public Builder addOperations(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureOperationsIsMutable();
+      operations_.add(value);
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * operations name the preparations the added designs started, "operations/{operation}", one per
+     * design in designs' order (agni issue 2318).
+     * </pre>
+     *
+     * <code>repeated string operations = 4 [json_name = "operations"];</code>
+     * @param values The operations to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllOperations(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureOperationsIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, operations_);
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * operations name the preparations the added designs started, "operations/{operation}", one per
+     * design in designs' order (agni issue 2318).
+     * </pre>
+     *
+     * <code>repeated string operations = 4 [json_name = "operations"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearOperations() {
+      operations_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000008);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * operations name the preparations the added designs started, "operations/{operation}", one per
+     * design in designs' order (agni issue 2318).
+     * </pre>
+     *
+     * <code>repeated string operations = 4 [json_name = "operations"];</code>
+     * @param value The bytes of the operations to add.
+     * @return This builder for chaining.
+     */
+    public Builder addOperationsBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureOperationsIsMutable();
+      operations_.add(value);
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.AddDesignsResponse)

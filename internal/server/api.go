@@ -31,6 +31,9 @@ type API struct {
 	// Pack serves the stored packs, "packs/{pack}" (agni issue 1704). Nil serves none and refuses
 	// every write.
 	Pack *service.PackService
+	// Operation answers the server's operations, "operations/{operation}" (agni issue 2318). Nil
+	// answers an empty store.
+	Operation *service.OperationService
 	// Connection serves the sign-ins private sources are read through, "connections/{connection}"
 	// (agni issue 1724). Nil serves none and refuses a write.
 	Connection *service.ConnectionService
@@ -108,6 +111,11 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 	}
 	add(webapiconnect.NewDesignServiceHandler(NewDesign(design), timed))
 	mux.Handle(RawPartPath, rawPartHandler(design))
+	operation := a.Operation
+	if operation == nil {
+		operation = service.NewOperationService(service.NewMemoryOperations())
+	}
+	add(webapiconnect.NewOperationServiceHandler(NewOperation(operation), timed))
 	pack := a.Pack
 	if pack == nil {
 		pack = service.NewPackService(nil, nil)

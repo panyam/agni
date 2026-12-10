@@ -1,10 +1,16 @@
-# The settings and the bootstrap agni serve reads from --config (agni issues 1808 and 1853).
+{{- $ingest := (.Values.ingest | default dict).enabled -}}
+{{- $name := include "agni.name" . -}}
+{{- range $role := ternary (list "serve" "ingest") (list "") (not (not $ingest)) }}
+---
+# The settings and the bootstrap agni serve reads from --config (agni issues 1808 and 1853), for the
+# pods of one role with ingest.enabled (agni issue 2331).
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ include "agni.name" . }}-serve
+  name: {{ $name }}{{ if eq $role "ingest" }}-ingest{{ end }}-serve
   labels:
-    {{- include "agni.labels" . | nindent 4 }}
+    {{- include "agni.labels" $ | nindent 4 }}
 data:
   serve.yaml: |
-    {{- include "agni.serveConfig" . | nindent 4 }}
+    {{- include "agni.serveConfig" (merge (dict "Role" $role) $) | nindent 4 }}
+{{- end }}

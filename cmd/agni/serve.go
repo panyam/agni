@@ -95,6 +95,7 @@ func serveCmd() *cobra.Command {
 	var diagEvery time.Duration
 	warmSeedsFlag := true
 	var partsFlag bool
+	var role string
 	// apiOnlyFlag and answersVersionFlag are hidden, for agni trial --profile --roles, which runs
 	// agni serve as separate processes with no viewer and a build that may name no version (agni
 	// issue 2265).
@@ -232,6 +233,9 @@ func serveCmd() *cobra.Command {
 			if partCopyLevel < 0 || partCopyLevel > 11 {
 				return fmt.Errorf("--part-copy-level %d: want a brotli quality from 0 to 11", partCopyLevel)
 			}
+			if err := checkRole(role, store != nil, answersURL != "", partsFlag, len(ingestMounts) > 0 || pollEvery > 0 || bootstrapPath != "" || webhookSecretRef != "" || graphStateRef != "" || azureEventRef != ""); err != nil {
+				return err
+			}
 			if len(ingestMounts) > 0 && (store == nil || uploadsDir == "") {
 				return fmt.Errorf("--ingest-mount makes stored designs from a mount's folders, so it needs --store and --uploads")
 			}
@@ -355,6 +359,7 @@ func serveCmd() *cobra.Command {
 				diagnostics:     diag,
 				noWarmSeeds:     !warmSeedsFlag,
 				parts:           partsFlag,
+				role:            role,
 				prepareWait:     prepareWait,
 				compressWorkers: compressWorkers,
 				partCopyLevel:   partCopyLevel,
@@ -406,6 +411,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().Int64Var(&queryBudgetWarn, "query-budget-warn", defaultQueryBudgetWarn, "log each query whose work passes this, with a suggested --query-budget; 0 logs nothing")
 	c.Flags().BoolVar(&partsFlag, "parts", true, "keep a design's board layers and schematic sheets as parts, the pieces GetParts lists, and answer them from the parts rather than from reads the cache keeps (agni issues 2237 and 2240). The parts sit on disk beside --answers-store, or in a temp folder, and a design written to --store is made into parts when it arrives, with a manifest GetPartsManifest answers. Once they are written the server drops the packed board and the drawing. --parts=false keeps both in memory and answers from them, as before, for measuring the two paths in one build")
 	c.Flags().BoolVar(&partsFlag, "board-parts", true, "the old name of --parts")
+	c.Flags().StringVar(&role, "role", "both", "which half of the server this process runs, over stores another process shares (agni issue 2331). ingest takes the writes, follows sources and prepares designs into parts. serve answers reads from the parts ingest made: it refuses writes with FAILED_PRECONDITION, builds no parts, and answers a design not yet prepared with FAILED_PRECONDITION. both, the default, runs the two in one process. ingest and serve need --store and --answers-store, so the two read and write the same stores, and serve takes none of --ingest-mount, --poll, --bootstrap or the webhook secrets")
 	_ = c.Flags().MarkDeprecated("board-parts", "use --parts")
 	c.Flags().DurationVar(&prepareWait, "prepare-wait", time.Minute, "how long a write that sets wait_prepared, such as `agni designs put`, waits for the design's parts before it answers anyway (agni issue 2240). 0 waits as long as the preparing takes")
 	c.Flags().IntVar(&compressWorkers, "compress-workers", 1, "how many brotli copies the server writes at once, of parts and of cached answers (agni issue 2258). Each worker reuses one encoder, about 14 MB for a 4 MB part, and drops it after a second with no copy to write, so the copies' memory stays under this many encoders. More workers write a large board's copies sooner")
@@ -569,6 +575,8 @@ type viewerOpts struct {
 	// parts keeps a design's board layers and sheets as parts and answers from them (--parts, agni
 	// issues 2237 and 2240).
 	parts bool
+	// role is --role: ingest, serve or both (agni issue 2331).
+	role string
 	// prepareWait caps how long a write with wait_prepared waits for its parts (--prepare-wait).
 	prepareWait time.Duration
 	// compressWorkers is how many brotli encoders the parts' and answers' copies may hold at once
@@ -1095,7 +1103,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if o.onStage != nil {
 		o.onStage(copies)
 	}
-	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts).WithCompressStage(copies, copyEncoding)
+	designView := service.NewDesignViewService(loader, nativeR, style, projectResolver).WithParts(parts).WithPartTokens(partTokenKey, partTokenTTL).ServeFromParts(o.parts).BuildsNoParts(o.role == roleServe).WithCompressStage(copies, copyEncoding)
 	// With --parts, an open's read_board builds no model, since the viewer reads the board's parts
 	// (agni issue 2297), and a check, a query or a review reads the board's parts too, never
 	// restoring the parsed board (agni issue 2302).
@@ -1110,22 +1118,38 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// ingested with its board, and made into parts, or its board packed without --parts, so the cache
 	// and the stores hold its answers before anyone opens it (agni issues 2045 and 2240). Every write
 	// reaches the catalog, so the one hook hears them all.
-	var prep *service.Preparer
-	if o.answers != nil || o.parts {
-		prep = service.NewPreparer(life, snapshots, designView, cache, budget.Log)
-		defer prep.Close()
-		designSvc.OnChange(prep.Arrived)
+	// Each preparation is an operation, kept in --store so any replica answers for it, or in memory
+	// without one (agni issue 2318).
+	var ops service.OperationStore = service.NewMemoryOperations()
+	if o.store != nil {
+		recs, err := storeRecords(o.store, storeOperationsDir)
+		if err != nil {
+			return err
+		}
+		ops = service.OperationsIn(operationRecords{recs})
 	}
+	operationSvc := service.NewOperationService(ops)
+	spawn(func() { expireOperations(life, ops, cmd.ErrOrStderr()) })
+	var prep *service.Preparer
+	if (o.answers != nil || o.parts) && o.role != roleServe {
+		prep = service.NewPreparer(life, snapshots, designView, cache, budget.Log).WithOperations(ops)
+		defer prep.Close()
+		designSvc.OnChange(prep.Arrived).WithOperationOf(prep.OperationOf)
+	}
+	var manifests service.ManifestStore
 	if o.parts {
-		var manifests service.ManifestStore = service.NewMemoryManifests()
+		manifests = service.NewMemoryManifests()
 		if o.answers != nil {
 			manifests = service.ManifestsIn(o.answers)
 		}
 		if o.wrapManifests != nil {
 			manifests = o.wrapManifests(manifests)
 		}
-		prep.WithManifests(manifests, designSvc.Stored)
 		designSvc.WithPartsManifests(manifests, prep.Wait, o.prepareWait).WithPartLinks(designView.PartTokens)
+	}
+	// The serve role reads the manifests ingest writes, and leaves the sweep and the backfill to it.
+	if o.parts && prep != nil {
+		prep.WithManifests(manifests, designSvc.Stored)
 		// Parts no manifest names go once they are older than partsGrace, such as an earlier
 		// version's (agni issue 2240).
 		referrer := service.PartsReferrer(manifests, designSvc.DesignNames, parts)
@@ -1249,6 +1273,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		// A private source is read through a connection the server keeps (agni issue 1724).
 		Connection: connSvc,
 		Snapshot:   snapshots,
+		Operation:  operationSvc,
 		DesignView: designView,
 		Check:      checkSvc,
 		Diff:       service.NewDiffService(loader, projectResolver),
@@ -1370,6 +1395,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		mux.Handle(authgate.ConnectPath+"/callback", connect)
 	}
 	var handler http.Handler = mux
+	if o.role == roleServe {
+		handler = server.ServeOnly(mux)
+	}
 	if o.auth != "" {
 		tokens, err := o.store.Tokens()
 		if err != nil {
@@ -1453,7 +1481,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			as.Mount(mux)
 			gate = gate.WithOwnAuth(as.Paths()...).WithResource(authgate.Resource{Path: "/mcp", PublicURL: pub, Tokens: as.Validator(), Revoked: as.Revoked()})
 		}
-		handler = gate.Wrap(mux)
+		handler = gate.Wrap(handler)
 	}
 	srv := newHTTPServer(addr, requestQoS(handler))
 	if o.banner != nil {
@@ -1529,10 +1557,12 @@ const (
 	storeDesignsDir   = "designs"
 	storeProjectsDir  = "projects"
 	storeSnapshotsDir = "snapshots"
-	storePacksDir     = "packs"
-	storeReportsDir   = "reports"
-	storeReviewsDir   = "reviews"
-	storeMountsDir    = mountset.RecordsDir
+	// storeOperationsDir holds the server's operations (agni issue 2318).
+	storeOperationsDir = "operations"
+	storePacksDir      = "packs"
+	storeReportsDir    = "reports"
+	storeReviewsDir    = "reviews"
+	storeMountsDir     = mountset.RecordsDir
 	// storeDevicesDir holds the device sign-ins agni login has started and not finished.
 	storeDevicesDir = "signins/devices"
 	// storeLeasesDir holds the leases replicas take turns through, such as the poll's.

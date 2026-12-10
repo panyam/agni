@@ -15,6 +15,7 @@ import (
 
 	"github.com/panyam/agni/internal/azurecfg"
 	"github.com/panyam/agni/internal/flagfile"
+	"github.com/panyam/agni/internal/server"
 	"github.com/panyam/agni/service"
 )
 
@@ -45,6 +46,19 @@ type manifest struct {
 		Strategy struct {
 			Type string `yaml:"type"`
 		} `yaml:"strategy"`
+		Rules []struct {
+			HTTP struct {
+				Paths []struct {
+					Path     string `yaml:"path"`
+					PathType string `yaml:"pathType"`
+					Backend  struct {
+						Service struct {
+							Name string `yaml:"name"`
+						} `yaml:"service"`
+					} `yaml:"backend"`
+				} `yaml:"paths"`
+			} `yaml:"http"`
+		} `yaml:"rules"`
 		Template struct {
 			Metadata struct {
 				Annotations map[string]string `yaml:"annotations"`
@@ -908,5 +922,87 @@ func TestTheChartBoundsTheUploadsCacheWhenAsked(t *testing.T) {
 	}
 	if v, _ := argValue(flagsOf(t, mustRender(t, "uploads=s3://b/agni", "uploadsCache.maxBytes=5368709120"), "agni"), "--uploads-cache-max-bytes"); v != "5368709120" {
 		t.Errorf("--uploads-cache-max-bytes = %q; want 5368709120", v)
+	}
+}
+
+// ingest.enabled runs the writes in pods of their own (agni issue 2331). The agni pods run --role
+// serve with none of the settings that start writes, the agni-ingest pods run --role ingest with
+// them, and the ingress sends exactly the server's writes and webhooks to agni-ingest.
+func TestTheChartSplitsIngestFromServeWhenAsked(t *testing.T) {
+	ms := mustRender(t, "ingest.enabled=true", "ingest.replicas=2", "store=postgres://agni@db/agni", "uploads=s3://bucket/agni",
+		"serve.answers_store=s3://bucket/answers", "serve.poll=5m")
+	serve, ingest := flagsOf(t, ms, "agni"), flagsOf(t, ms, "agni-ingest")
+	if v, _ := argValue(serve, "--role"); v != "serve" {
+		t.Errorf("agni's --role = %q; want serve", v)
+	}
+	if v, _ := argValue(ingest, "--role"); v != "ingest" {
+		t.Errorf("agni-ingest's --role = %q; want ingest", v)
+	}
+	for _, f := range []string{"--poll", "--github-webhook-secret"} {
+		if v, ok := argValue(serve, f); ok {
+			t.Errorf("the serve pods run %s=%s; want it on ingest alone", f, v)
+		}
+		if _, ok := argValue(ingest, f); !ok {
+			t.Errorf("the ingest pods run no %s", f)
+		}
+	}
+	if n := find(t, ms, "Deployment", "agni-ingest").Spec.Replicas; n == nil || *n != 2 {
+		t.Errorf("agni-ingest's replicas = %v; want 2", n)
+	}
+	if sel := find(t, ms, "Deployment", "agni-ingest").Spec.Template.Metadata.Labels["app.kubernetes.io/component"]; sel != "ingest" {
+		t.Errorf("agni-ingest's pods are component %q; want ingest, so agni's Service never selects them", sel)
+	}
+	find(t, ms, "Service", "agni-ingest")
+	var routed []string
+	for _, r := range find(t, ms, "Ingress", "agni").Spec.Rules {
+		for _, p := range r.HTTP.Paths {
+			if p.Backend.Service.Name == "agni-ingest" {
+				if p.PathType != "Exact" {
+					t.Errorf("%s routes to ingest as %s; want Exact", p.Path, p.PathType)
+				}
+				routed = append(routed, p.Path)
+			}
+		}
+	}
+	want := append(slices.Clone(server.WriteProcedures), server.HookPaths...)
+	slices.Sort(routed)
+	slices.Sort(want)
+	if !slices.Equal(routed, want) {
+		t.Errorf("the ingress routes %v to agni-ingest; want the server's writes and hooks, %v", routed, want)
+	}
+	for _, m := range ms {
+		if m.Kind == "PersistentVolumeClaim" {
+			t.Errorf("the chart makes the claim %s, which the ingest and serve pods can't share", m.Metadata.Name)
+		}
+	}
+	if find(t, mustRender(t), "Ingress", "agni").Spec.Rules[0].HTTP.Paths[0].Path != "/" {
+		t.Error("with ingest off the ingress routes something past /")
+	}
+}
+
+// ingest.enabled shares the store, the uploads and the parts, so the chart refuses any of them on
+// one pod's claim.
+func TestTheChartRefusesIngestOverOnePodsClaim(t *testing.T) {
+	cases := []struct {
+		name string
+		sets []string
+		want string
+	}{
+		{"the store on the claim", []string{"ingest.enabled=true", "uploads=s3://bucket/agni", "serve.answers_store=s3://bucket/a"}, "ingest.enabled shares one store"},
+		{"the uploads on the claim", []string{"ingest.enabled=true", "store=postgres://agni@db/agni", "serve.answers_store=s3://bucket/a"}, "ingest.enabled shares the uploads"},
+		{"no answers bucket", []string{"ingest.enabled=true", "store=postgres://agni@db/agni", "uploads=s3://bucket/agni"}, "set serve.answers_store"},
+	}
+	checked := 0
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			_, err := render(t, append(slices.Clone(required), c.sets...)...)
+			if err == nil || !strings.Contains(err.Error(), c.want) {
+				t.Errorf("rendered %v with %v; want a refusal saying %q", c.sets, err, c.want)
+			}
+		})
+		checked++
+	}
+	if checked != 3 {
+		t.Errorf("checked %d of 3 cases", checked)
 	}
 }

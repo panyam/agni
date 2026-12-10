@@ -243,7 +243,8 @@ not change keeps its part, and only the changed sheet's part is new.
 
 `ImportDesignFiles`, `UpdateArtifact` and `BatchUpdateArtifacts` take `wait_prepared`. The write then
 answers once the Preparer is done with the design, or once `--prepare-wait` has passed, a minute by
-default. A slow or failed preparation fails nothing, since the files are written.
+default. A slow or failed preparation fails nothing, since the files are written, and the write's
+operation says how it went.
 `DesignService.GetPartsManifest` answers the manifest at any time, and `agni designs push` waits and
 prints a line per kind:
 
@@ -272,8 +273,46 @@ before, and drops the name of one it no longer makes. The manifest records the n
 no-cache`, since the name stays while the bytes change, and the bytes it leads to may be cached for
 good. Parts are written by ingestion alone today. A client changes them by writing the design.
 
-`GetPartsManifest` still answers each producer's build state, its inputs, version, state and times,
-which moves to the design's operations with agni issue 2318.
+`GetPartsManifest` still answers each producer's build state, its inputs, version, state and times.
+
+### A preparation as an operation
+
+Each preparation is an operation, `operations/{operation}`, which `OperationService` answers (agni
+issue 2318). Say a person uploads a board. The write creates a `QUEUED` operation for the design,
+and writes that arrive before its pass starts join it. A write that arrives while a pass runs starts
+the next operation, so no write is reported done by a pass that never read it. A pass marks its
+operation `RUNNING`, counts the producers it has finished in `producers_done` of `producers`, and
+ends `DONE` with the manifest `generation` it left, or `FAILED` with its error. A server stopped
+mid-pass marks the operation `FAILED`.
+
+The writes that start a preparation name its operation in their answer: `BatchUpdateArtifacts`,
+`ImportDesignFiles`, `ImportDesign`, `SyncDesign`, and `AddDesigns` once per design. The manifest's
+`operation` names the operation of the pass that wrote it. `ListOperations` filters on `design` and
+`state`, joined by `AND`, newest first. `WaitOperation` answers once the operation is done or failed,
+or after its `timeout_ms`, at most a minute, with the operation as it stands then.
+
+A server keeps operations in `--store`'s records, under `operations/`, so every replica and role
+answers for one, or in memory without a store. It removes one a week after it finished. `agni
+operations list` and `agni operations wait` read them, and `agni designs push` waits on its write's
+operation after the write's own `--prepare-wait`. The library's design page, its New design form
+and the viewer's slots strip wait on an upload's operation before they move on. A page opened while
+the design's newest operation is still queued or running, as after a refresh mid-upload, finds it
+and says how it stands.
+
+### Ingest and serve roles
+
+`agni serve --role` runs one half of the server, over a `--store` and an `--answers-store` the other
+half shares (agni issue 2331). The ingest role takes the writes, follows the linked sources, and
+prepares designs. The serve role answers reads from the parts ingest made. It refuses each rpc in
+`server.WriteProcedures` with `FAILED_PRECONDITION`, the blob uploads too, and runs no Preparer, no
+parts sweep and no backfill. `DesignViewService.BuildsNoParts` has it answer a design whose parts
+aren't made with `FAILED_PRECONDITION` rather than build them, so a serve replica never holds a
+parse. `both`, the default, runs the two in one process. A serve process takes none of the flags
+that start writes, `--ingest-mount`, `--poll`, `--bootstrap` and the webhook secrets. Reports and
+reviews stay on the serve role, since they store a check's answer and change no design.
+
+The Helm chart's `ingest.enabled` runs the two as Deployments of their own, and its ingress routes
+each write's path, the blob uploads and the webhooks to the ingest pods (`deploy/helm/agni`).
 
 ### Two servers preparing one design
 

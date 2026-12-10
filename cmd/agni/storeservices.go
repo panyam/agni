@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"maps"
 	"path"
 	"path/filepath"
@@ -377,4 +379,59 @@ func sourcePack(ctx context.Context, project mounts.URI, files service.ProjectFi
 	pack.Name = packName(declared)
 	pack.Files = set.files[1:]
 	return pack, set, nil
+}
+
+// operationRecords adapts --store's records to service.OperationRecords (agni issue 2318), with a
+// missing record as service.ErrNotFound.
+type operationRecords struct{ records.Store }
+
+func (r operationRecords) Get(ctx context.Context, key string) ([]byte, error) {
+	b, err := r.Store.Get(ctx, key)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, fmt.Errorf("%w: %v", service.ErrNotFound, err)
+	}
+	return b, err
+}
+
+func (r operationRecords) Delete(ctx context.Context, key string) error {
+	err := r.Store.Delete(ctx, key)
+	if errors.Is(err, fs.ErrNotExist) {
+		return fmt.Errorf("%w: %v", service.ErrNotFound, err)
+	}
+	return err
+}
+
+func (r operationRecords) List(ctx context.Context, dir string) ([]service.RecordEntry, error) {
+	es, err := r.Store.List(ctx, dir)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]service.RecordEntry, 0, len(es))
+	for _, e := range es {
+		out = append(out, service.RecordEntry{Name: e.Name, IsDir: e.Dir})
+	}
+	return out, nil
+}
+
+// expireOperations removes the operations past service.OperationRetention as the server starts and
+// each sweepInterval after (agni issue 2318).
+func expireOperations(ctx context.Context, ops service.OperationStore, log io.Writer) {
+	expire := func() {
+		if n, err := service.ExpireOperations(ctx, ops, time.Now(), service.OperationRetention); err != nil {
+			fmt.Fprintf(log, "note: expiring operations: %v\n", err)
+		} else if n > 0 {
+			fmt.Fprintf(log, "note: expired %d operations finished more than a week ago\n", n)
+		}
+	}
+	expire()
+	tick := time.NewTicker(sweepInterval)
+	defer tick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+			expire()
+		}
+	}
 }

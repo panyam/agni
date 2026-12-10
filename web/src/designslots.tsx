@@ -5,7 +5,10 @@ import { createSignal, For, Show } from "solid-js";
 import { ConnectError } from "@connectrpc/connect";
 import { filesFromDrop, filesFromFileList } from "@panyam/tsappkit/wasmhost";
 import type { Artifact } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
-import { designClient, serverClient, uploadsClient } from "./api.js";
+import { designClient, operationsClient, serverClient, uploadsClient } from "./api.js";
+import { OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
+import type { OperationsClient } from "./preparing.js";
+import { createPreparing, PreparingLine, type Preparing } from "./preparingpanel.jsx";
 import { addArtifact, kindChoice, SLOT_KINDS, slotArtifact, slotId, type ArtifactKind, type Picked } from "./libraryupload.js";
 import { designViewUrl } from "./storepages.js";
 
@@ -124,10 +127,13 @@ export function Slot(props: { kind: ArtifactKind; held: Artifact | undefined; on
 
 // FilesControl is what the viewer's Sheets panel needs to show a stored design's slots: the design's
 // artifacts, and an upload into one slot. The page supplies both, so the panel makes no call itself.
-// upload resolves once the server took the files, and the page then opens the new version.
+// upload resolves once the server took the files and prepared the design, and the page then opens
+// the new version. preparing, when set, says how the design's preparation stands, an upload's or
+// one still running when the page opened (agni issue 2318).
 export interface FilesControl {
   artifacts: () => Promise<Artifact[]>;
   upload: (kind: ArtifactKind, files: Picked) => Promise<void>;
+  preparing?: Preparing;
 }
 
 // errorText is the server's own message for a Connect error, and the error's text otherwise.
@@ -144,11 +150,15 @@ export function SlotsStrip(props: { control: FilesControl }) {
     .catch((err) => setStatus(errorText(err)));
   const send = (kind: ArtifactKind, files: Picked) => {
     setStatus(`Sending the ${kind}…`);
-    props.control.upload(kind, files).catch((err) => setStatus(errorText(err)));
+    props.control
+      .upload(kind, files)
+      .then(() => setStatus(""))
+      .catch((err) => setStatus(errorText(err)));
   };
   return (
     <div class="sheet-slots" data-testid="sheet-slots">
       <For each={SLOT_KINDS}>{(kind) => <Slot compact kind={kind} held={slotArtifact(kind, held())} onPick={(files) => send(kind, files)} />}</For>
+      <Show when={props.control.preparing}>{(p) => <PreparingLine p={p()} />}</Show>
       <Show when={status()}>
         <p class="lb-note" data-testid="sheet-slots-status">
           {status()}
@@ -167,12 +177,14 @@ export interface StoredClient {
 // storedFilesControl is the Sheets panel's slots for the stored design name, "designs/<id>", read
 // under packs, or undefined when the viewer may not change it. That is a revision, named
 // "designs/<id>@<ref>", a design declared in a mounted folder, or a server that keeps no files. An
-// upload opens the design's current version through /designs/<id>/view, which redirects to it.
+// upload waits until the server prepared the design, then opens its current version through
+// /designs/<id>/view, which redirects to it. A preparation that failed stays on the page and says why.
 export async function storedFilesControl(
   name: string,
   packs: string[],
   go: (url: string) => void = (u) => window.location.assign(u),
   c: StoredClient = designClient(),
+  ops: OperationsClient = operationsClient(),
 ): Promise<FilesControl | undefined> {
   if (!name.startsWith("designs/") || name.includes("@")) return undefined;
   if (!(await designFeatures()).files) return undefined;
@@ -188,11 +200,15 @@ export async function storedFilesControl(
     }
     return out;
   };
+  const preparing = createPreparing(name, ops);
   return {
     artifacts,
+    preparing,
     upload: async (kind, files) => {
       await addArtifact(designClient(), uploadsClient(), name, slotId(kind, await artifacts()), kind, files);
-      go(designViewUrl(name, packs));
+      // A failed preparation keeps the page, and the preparing line says why.
+      const op = await preparing.afterWrite();
+      if (op?.state !== OperationState.FAILED) go(designViewUrl(name, packs));
     },
   };
 }

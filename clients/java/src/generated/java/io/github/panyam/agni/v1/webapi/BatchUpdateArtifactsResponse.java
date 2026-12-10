@@ -29,6 +29,7 @@ private static final long serialVersionUID = 0L;
   }
   private BatchUpdateArtifactsResponse() {
     artifacts_ = java.util.Collections.emptyList();
+    operation_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -110,6 +111,53 @@ private static final long serialVersionUID = 0L;
     return artifacts_.get(index);
   }
 
+  public static final int OPERATION_FIELD_NUMBER = 2;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object operation_ = "";
+  /**
+   * <pre>
+   * operation names the preparation the write started, "operations/{operation}" (agni issue 2318).
+   * </pre>
+   *
+   * <code>string operation = 2 [json_name = "operation"];</code>
+   * @return The operation.
+   */
+  @java.lang.Override
+  public java.lang.String getOperation() {
+    java.lang.Object ref = operation_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      operation_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * operation names the preparation the write started, "operations/{operation}" (agni issue 2318).
+   * </pre>
+   *
+   * <code>string operation = 2 [json_name = "operation"];</code>
+   * @return The bytes for operation.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getOperationBytes() {
+    java.lang.Object ref = operation_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      operation_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -127,6 +175,9 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < artifacts_.size(); i++) {
       output.writeMessage(1, artifacts_.get(i));
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(operation_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 2, operation_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -140,6 +191,9 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(operation_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(2, operation_);
+    }
     return size;
   }
   @java.lang.Override
@@ -166,6 +220,8 @@ private static final long serialVersionUID = 0L;
 
     if (!getArtifactsList()
         .equals(other.getArtifactsList())) return false;
+    if (!getOperation()
+        .equals(other.getOperation())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -181,6 +237,8 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + ARTIFACTS_FIELD_NUMBER;
       hash = (53 * hash) + getArtifactsList().hashCode();
     }
+    hash = (37 * hash) + OPERATION_FIELD_NUMBER;
+    hash = (53 * hash) + getOperation().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -319,6 +377,7 @@ private static final long serialVersionUID = 0L;
         artifactsBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000001);
+      operation_ = "";
       return this;
     }
 
@@ -365,6 +424,9 @@ private static final long serialVersionUID = 0L;
 
     private void buildPartial0(io.github.panyam.agni.v1.webapi.BatchUpdateArtifactsResponse result) {
       int from_bitField0_ = bitField0_;
+      if (((from_bitField0_ & 0x00000002) != 0)) {
+        result.operation_ = operation_;
+      }
     }
 
     @java.lang.Override
@@ -405,6 +467,11 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (!other.getOperation().isEmpty()) {
+        operation_ = other.operation_;
+        bitField0_ |= 0x00000002;
+        onChanged();
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -442,6 +509,11 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 10
+            case 18: {
+              operation_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000002;
+              break;
+            } // case 18
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -763,6 +835,98 @@ private static final long serialVersionUID = 0L;
         artifacts_ = null;
       }
       return artifactsBuilder_;
+    }
+
+    private java.lang.Object operation_ = "";
+    /**
+     * <pre>
+     * operation names the preparation the write started, "operations/{operation}" (agni issue 2318).
+     * </pre>
+     *
+     * <code>string operation = 2 [json_name = "operation"];</code>
+     * @return The operation.
+     */
+    public java.lang.String getOperation() {
+      java.lang.Object ref = operation_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        operation_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * operation names the preparation the write started, "operations/{operation}" (agni issue 2318).
+     * </pre>
+     *
+     * <code>string operation = 2 [json_name = "operation"];</code>
+     * @return The bytes for operation.
+     */
+    public com.google.protobuf.ByteString
+        getOperationBytes() {
+      java.lang.Object ref = operation_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        operation_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * operation names the preparation the write started, "operations/{operation}" (agni issue 2318).
+     * </pre>
+     *
+     * <code>string operation = 2 [json_name = "operation"];</code>
+     * @param value The operation to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOperation(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      operation_ = value;
+      bitField0_ |= 0x00000002;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * operation names the preparation the write started, "operations/{operation}" (agni issue 2318).
+     * </pre>
+     *
+     * <code>string operation = 2 [json_name = "operation"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearOperation() {
+      operation_ = getDefaultInstance().getOperation();
+      bitField0_ = (bitField0_ & ~0x00000002);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * operation names the preparation the write started, "operations/{operation}" (agni issue 2318).
+     * </pre>
+     *
+     * <code>string operation = 2 [json_name = "operation"];</code>
+     * @param value The bytes for operation to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOperationBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      operation_ = value;
+      bitField0_ |= 0x00000002;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.BatchUpdateArtifactsResponse)

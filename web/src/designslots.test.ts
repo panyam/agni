@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { ArtifactSchema, ArtifactType } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
+import { OperationSchema, OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
+import type { OperationsClient } from "./preparing.js";
 
 const fake = vi.hoisted(() => ({ features: [] as string[], updated: [] as unknown[] }));
 vi.mock("./api.js", () => ({
@@ -12,6 +14,7 @@ vi.mock("./api.js", () => ({
     },
   }),
   uploadsClient: () => ({ uploadBlobs: async () => undefined }),
+  operationsClient: () => ({ listOperations: async () => ({ operations: [] }) }),
 }));
 import { forgetFeatures, storedFilesControl, type StoredClient } from "./designslots.jsx";
 
@@ -42,6 +45,41 @@ describe("storedFilesControl", () => {
     await c!.upload("board", { "g.kicad_pcb": new TextEncoder().encode("(kicad_pcb)") });
     expect(fake.updated).toEqual([{ name: "designs/g/artifacts/pcb", expectType: ArtifactType.BOARD }]);
     expect(go).toHaveBeenCalledWith("/designs/g/view?pack=house");
+  });
+
+  // agni issue 2318: the upload waits on the write's preparation before it opens the new version.
+  it("opens the design only once its preparation is done, and stays when it failed", async () => {
+    const ops = (end: OperationState): OperationsClient & { log: string[] } => {
+      const log: string[] = [];
+      let listed = 0;
+      return {
+        log,
+        listOperations: async () => {
+          listed++;
+          // The first list is the page's pickup on load, before any upload.
+          return { operations: listed === 1 ? [] : [create(OperationSchema, { name: "operations/1-a", design: "designs/g", state: OperationState.RUNNING })] };
+        },
+        waitOperation: async () => {
+          log.push("waited");
+          return create(OperationSchema, { name: "operations/1-a", design: "designs/g", state: end, error: "no board" });
+        },
+      };
+    };
+    const go = vi.fn((_u: string) => undefined);
+    const done = ops(OperationState.DONE);
+    const c = await storedFilesControl("designs/g", [], (u) => {
+      done.log.push("opened");
+      go(u);
+    }, client(false), done);
+    await c!.upload("board", { "g.kicad_pcb": new Uint8Array([1]) });
+    expect(done.log).toEqual(["waited", "opened"]);
+
+    const failed = ops(OperationState.FAILED);
+    const stay = vi.fn();
+    const f = await storedFilesControl("designs/g", [], stay, client(false), failed);
+    await f!.upload("board", { "g.kicad_pcb": new Uint8Array([1]) });
+    expect(stay).not.toHaveBeenCalled();
+    expect(f!.preparing!.words()).toBe("Preparing the design failed: no board");
   });
 
   it("does not move the page when the server refuses the files", async () => {

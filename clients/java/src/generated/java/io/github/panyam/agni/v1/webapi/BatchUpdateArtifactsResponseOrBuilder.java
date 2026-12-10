@@ -53,4 +53,24 @@ public interface BatchUpdateArtifactsResponseOrBuilder extends
    */
   io.github.panyam.agni.v1.webapi.ArtifactOrBuilder getArtifactsOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * operation names the preparation the write started, "operations/{operation}" (agni issue 2318).
+   * </pre>
+   *
+   * <code>string operation = 2 [json_name = "operation"];</code>
+   * @return The operation.
+   */
+  java.lang.String getOperation();
+  /**
+   * <pre>
+   * operation names the preparation the write started, "operations/{operation}" (agni issue 2318).
+   * </pre>
+   *
+   * <code>string operation = 2 [json_name = "operation"];</code>
+   * @return The bytes for operation.
+   */
+  com.google.protobuf.ByteString
+      getOperationBytes();
 }

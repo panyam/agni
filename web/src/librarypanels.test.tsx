@@ -8,6 +8,7 @@ import { FileKind, MountKind, MountSchema } from "@panyam/agni-client/gen/agni/v
 import { artifactUri } from "@agni/web-shared/uri.js";
 import { artifactFor } from "./linkform.jsx";
 import { PackSchema } from "@panyam/agni-client/gen/agni/v1/webapi/packs_pb";
+import { OperationSchema, OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
 import { createAndUpload, designIsland, explain, findingsByRule, forgetFeatures, libraryIsland, noFiles, noImport, noStore } from "./librarypanels.jsx";
 
 const fake = vi.hoisted(() => ({
@@ -31,6 +32,9 @@ const fake = vi.hoisted(() => ({
   dirs: {} as Record<string, unknown[]>,
   features: [] as string[],
   updated: [] as unknown[],
+  // operation is the design's newest operation, and finish ends the wait on it.
+  operation: undefined as unknown,
+  finish: undefined as undefined | ((op: unknown) => void),
 }));
 vi.mock("./api.js", () => ({
   designClient: () => ({
@@ -81,6 +85,10 @@ vi.mock("./api.js", () => ({
   packClient: () => ({ listPacks: async () => ({ packs: fake.packs, nextPageToken: "" }) }),
   projectClient: () => ({ listProjects: async () => ({ projects: [], nextPageToken: "" }) }),
   uploadsClient: () => ({}),
+  operationsClient: () => ({
+    listOperations: async () => ({ operations: fake.operation ? [fake.operation] : [] }),
+    waitOperation: () => new Promise((resolve) => (fake.finish = resolve)),
+  }),
   serverClient: () => ({ getServerInfo: async () => ({ features: fake.features }) }),
   workspaceClient: () => ({
     listMounts: async () => ({ mounts: fake.mounts, prunedMounts: 0, canCreateMounts: false, signInUrl: "" }),
@@ -102,6 +110,8 @@ beforeEach(() => {
   fake.artifacts = [];
   fake.design = undefined;
   fake.listError = undefined;
+  fake.operation = undefined;
+  fake.finish = undefined;
   fake.reports = [];
   fake.packs = [];
   fake.created = [];
@@ -277,6 +287,28 @@ describe("a design's page", () => {
 
   // agni issues 2205 and 2218: a design reads one netlist, schematic and board, so each is a slot. An
   // empty slot adds an artifact named for it, and a full one replaces the artifact it holds.
+  // agni issue 2318: a page opened while the design is prepared, as after a refresh mid-upload, says
+  // how it stands until the preparation is done.
+  it("picks up a preparation still running when the page opens", async () => {
+    fake.design = create(DesignSchema, { name: "designs/bb" });
+    fake.operation = create(OperationSchema, { name: "operations/1-a", design: "designs/bb", state: OperationState.RUNNING, producers: 2, producersDone: 1 });
+    const el = mount((e) => designIsland(e, null, "bb"));
+    const line = () => el.querySelector('[data-testid="preparing"]')?.textContent;
+    await vi.waitFor(() => expect(line()).toBe("Preparing the design, 1 of 2 kinds of parts made…"));
+    await vi.waitFor(() => expect(fake.finish).toBeDefined());
+    fake.finish!(create(OperationSchema, { name: "operations/1-a", design: "designs/bb", state: OperationState.DONE, producers: 2, producersDone: 2 }));
+    await vi.waitFor(() => expect(line()).toBeUndefined());
+  });
+
+  it("says nothing of a preparation that finished before the page opened", async () => {
+    fake.design = create(DesignSchema, { name: "designs/bb" });
+    fake.operation = create(OperationSchema, { name: "operations/1-a", design: "designs/bb", state: OperationState.FAILED, error: "old" });
+    const el = mount((e) => designIsland(e, null, "bb"));
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="design-page"]')).not.toBeNull());
+    await new Promise((r) => setTimeout(r, 20));
+    expect(el.querySelector('[data-testid="preparing"]')).toBeNull();
+  });
+
   it("adds into an empty slot, and replaces in place in a full one", async () => {
     fake.design = create(DesignSchema, { name: "designs/bb", artifacts: ["designs/bb/artifacts/pcb"] });
     fake.artifacts = [create(ArtifactSchema, { name: "designs/bb/artifacts/pcb", type: ArtifactType.BOARD, entry: "bb.kicad_pcb", files: [{ path: "bb.kicad_pcb" }] })];

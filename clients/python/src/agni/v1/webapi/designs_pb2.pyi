@@ -370,14 +370,16 @@ class DesignToAdd(_message.Message):
     def __init__(self, folder: _Optional[str] = ..., design_id: _Optional[str] = ..., title: _Optional[str] = ..., series: _Optional[str] = ..., entry: _Optional[str] = ...) -> None: ...
 
 class AddDesignsResponse(_message.Message):
-    __slots__ = ("designs", "uncopied_symbols", "results")
+    __slots__ = ("designs", "uncopied_symbols", "results", "operations")
     DESIGNS_FIELD_NUMBER: _ClassVar[int]
     UNCOPIED_SYMBOLS_FIELD_NUMBER: _ClassVar[int]
     RESULTS_FIELD_NUMBER: _ClassVar[int]
+    OPERATIONS_FIELD_NUMBER: _ClassVar[int]
     designs: _containers.RepeatedCompositeFieldContainer[_project_pb2.Design]
     uncopied_symbols: _containers.RepeatedScalarFieldContainer[str]
     results: _containers.RepeatedCompositeFieldContainer[AddResult]
-    def __init__(self, designs: _Optional[_Iterable[_Union[_project_pb2.Design, _Mapping]]] = ..., uncopied_symbols: _Optional[_Iterable[str]] = ..., results: _Optional[_Iterable[_Union[AddResult, _Mapping]]] = ...) -> None: ...
+    operations: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, designs: _Optional[_Iterable[_Union[_project_pb2.Design, _Mapping]]] = ..., uncopied_symbols: _Optional[_Iterable[str]] = ..., results: _Optional[_Iterable[_Union[AddResult, _Mapping]]] = ..., operations: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class ImportDesignRequest(_message.Message):
     __slots__ = ("design_id", "source", "ref", "folder", "entry")
@@ -394,14 +396,16 @@ class ImportDesignRequest(_message.Message):
     def __init__(self, design_id: _Optional[str] = ..., source: _Optional[str] = ..., ref: _Optional[str] = ..., folder: _Optional[str] = ..., entry: _Optional[str] = ...) -> None: ...
 
 class ImportDesignResponse(_message.Message):
-    __slots__ = ("design", "revision", "outcome")
+    __slots__ = ("design", "revision", "outcome", "operation")
     DESIGN_FIELD_NUMBER: _ClassVar[int]
     REVISION_FIELD_NUMBER: _ClassVar[int]
     OUTCOME_FIELD_NUMBER: _ClassVar[int]
+    OPERATION_FIELD_NUMBER: _ClassVar[int]
     design: _project_pb2.Design
     revision: DesignRevision
     outcome: AddOutcome
-    def __init__(self, design: _Optional[_Union[_project_pb2.Design, _Mapping]] = ..., revision: _Optional[_Union[DesignRevision, _Mapping]] = ..., outcome: _Optional[_Union[AddOutcome, str]] = ...) -> None: ...
+    operation: str
+    def __init__(self, design: _Optional[_Union[_project_pb2.Design, _Mapping]] = ..., revision: _Optional[_Union[DesignRevision, _Mapping]] = ..., outcome: _Optional[_Union[AddOutcome, str]] = ..., operation: _Optional[str] = ...) -> None: ...
 
 class ArtifactImport(_message.Message):
     __slots__ = ("source", "ref", "commit", "importer", "import_time")
@@ -472,10 +476,12 @@ class BatchUpdateArtifactsRequest(_message.Message):
     def __init__(self, parent: _Optional[str] = ..., requests: _Optional[_Iterable[_Union[UpdateArtifactRequest, _Mapping]]] = ..., wait_prepared: _Optional[bool] = ...) -> None: ...
 
 class BatchUpdateArtifactsResponse(_message.Message):
-    __slots__ = ("artifacts",)
+    __slots__ = ("artifacts", "operation")
     ARTIFACTS_FIELD_NUMBER: _ClassVar[int]
+    OPERATION_FIELD_NUMBER: _ClassVar[int]
     artifacts: _containers.RepeatedCompositeFieldContainer[Artifact]
-    def __init__(self, artifacts: _Optional[_Iterable[_Union[Artifact, _Mapping]]] = ...) -> None: ...
+    operation: str
+    def __init__(self, artifacts: _Optional[_Iterable[_Union[Artifact, _Mapping]]] = ..., operation: _Optional[str] = ...) -> None: ...
 
 class DeleteArtifactRequest(_message.Message):
     __slots__ = ("name",)
@@ -510,10 +516,12 @@ class SyncDesignRequest(_message.Message):
     def __init__(self, name: _Optional[str] = ..., artifacts: _Optional[_Iterable[str]] = ..., validate_only: _Optional[bool] = ...) -> None: ...
 
 class SyncDesignResponse(_message.Message):
-    __slots__ = ("artifacts",)
+    __slots__ = ("artifacts", "operation")
     ARTIFACTS_FIELD_NUMBER: _ClassVar[int]
+    OPERATION_FIELD_NUMBER: _ClassVar[int]
     artifacts: _containers.RepeatedCompositeFieldContainer[ArtifactSync]
-    def __init__(self, artifacts: _Optional[_Iterable[_Union[ArtifactSync, _Mapping]]] = ...) -> None: ...
+    operation: str
+    def __init__(self, artifacts: _Optional[_Iterable[_Union[ArtifactSync, _Mapping]]] = ..., operation: _Optional[str] = ...) -> None: ...
 
 class ArtifactSync(_message.Message):
     __slots__ = ("artifact", "from_version", "to_version", "changed", "files_fetched", "bytes_fetched")
@@ -542,14 +550,16 @@ class ImportDesignFilesRequest(_message.Message):
     def __init__(self, parent: _Optional[str] = ..., files: _Optional[_Iterable[_Union[_snapshot_pb2.SnapshotFile, _Mapping]]] = ..., wait_prepared: _Optional[bool] = ...) -> None: ...
 
 class ImportDesignFilesResponse(_message.Message):
-    __slots__ = ("artifacts", "unread", "manifest")
+    __slots__ = ("artifacts", "unread", "manifest", "operation")
     ARTIFACTS_FIELD_NUMBER: _ClassVar[int]
     UNREAD_FIELD_NUMBER: _ClassVar[int]
     MANIFEST_FIELD_NUMBER: _ClassVar[int]
+    OPERATION_FIELD_NUMBER: _ClassVar[int]
     artifacts: _containers.RepeatedCompositeFieldContainer[Artifact]
     unread: _containers.RepeatedScalarFieldContainer[str]
     manifest: PartsManifest
-    def __init__(self, artifacts: _Optional[_Iterable[_Union[Artifact, _Mapping]]] = ..., unread: _Optional[_Iterable[str]] = ..., manifest: _Optional[_Union[PartsManifest, _Mapping]] = ...) -> None: ...
+    operation: str
+    def __init__(self, artifacts: _Optional[_Iterable[_Union[Artifact, _Mapping]]] = ..., unread: _Optional[_Iterable[str]] = ..., manifest: _Optional[_Union[PartsManifest, _Mapping]] = ..., operation: _Optional[str] = ...) -> None: ...
 
 class GetPartsManifestRequest(_message.Message):
     __slots__ = ("name",)
@@ -558,18 +568,20 @@ class GetPartsManifestRequest(_message.Message):
     def __init__(self, name: _Optional[str] = ...) -> None: ...
 
 class PartsManifest(_message.Message):
-    __slots__ = ("name", "entries", "update_time", "generation", "parts")
+    __slots__ = ("name", "entries", "update_time", "generation", "parts", "operation")
     NAME_FIELD_NUMBER: _ClassVar[int]
     ENTRIES_FIELD_NUMBER: _ClassVar[int]
     UPDATE_TIME_FIELD_NUMBER: _ClassVar[int]
     GENERATION_FIELD_NUMBER: _ClassVar[int]
     PARTS_FIELD_NUMBER: _ClassVar[int]
+    OPERATION_FIELD_NUMBER: _ClassVar[int]
     name: str
     entries: _containers.RepeatedCompositeFieldContainer[PartsEntry]
     update_time: _timestamp_pb2.Timestamp
     generation: int
     parts: _containers.RepeatedCompositeFieldContainer[PartName]
-    def __init__(self, name: _Optional[str] = ..., entries: _Optional[_Iterable[_Union[PartsEntry, _Mapping]]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., generation: _Optional[int] = ..., parts: _Optional[_Iterable[_Union[PartName, _Mapping]]] = ...) -> None: ...
+    operation: str
+    def __init__(self, name: _Optional[str] = ..., entries: _Optional[_Iterable[_Union[PartsEntry, _Mapping]]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., generation: _Optional[int] = ..., parts: _Optional[_Iterable[_Union[PartName, _Mapping]]] = ..., operation: _Optional[str] = ...) -> None: ...
 
 class PartName(_message.Message):
     __slots__ = ("part", "producer", "variant", "item", "create_time", "update_time", "ref")

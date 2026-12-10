@@ -121,8 +121,15 @@ helm install agni oci://ghcr.io/panyam/charts/agni --version 0.11.0 \
   started on one pod finishes on any other. The ingress sends every request about one design to one
   pod, by a consistent hash on the design's routing key, so a design is read once across the pods.
   The pods share that key through the Secret's `diagnostics-key`, so the chart also needs
-  `diagnostics.key: true`, with or without the diagnostics lines. `make exercise-multi-replica`
-  installs the chart this way on kind and checks it.
+  `diagnostics.key: true`, with or without the diagnostics lines.
+- `--set ingest.enabled=true` runs the writes in pods of their own, `agni-ingest`, as `agni serve
+  --role ingest`, and the `replicas` pods as `--role serve` (agni issue 2331). The ingest pods take
+  the writes, the uploads and the webhooks, follow the linked sources and prepare each design into
+  parts. The serve pods read those parts and build nothing, so they need less memory, and
+  `ingest.resources` sizes the ingest pods apart. The ingress routes each write's path to
+  `agni-ingest`. The two share the store, the uploads and the answers store, so the chart also needs
+  `serve.answers_store` in a bucket. `make exercise-multi-replica` installs the chart this way on
+  kind, two serve pods and one ingest pod, and checks it.
 
 ## Sign in
 

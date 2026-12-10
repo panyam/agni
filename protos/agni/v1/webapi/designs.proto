@@ -542,6 +542,9 @@ message AddDesignsResponse {
   repeated string uncopied_symbols = 2;
   // results holds one outcome per proposal the request named, in its order (agni issue 1860).
   repeated AddResult results = 3;
+  // operations name the preparations the added designs started, "operations/{operation}", one per
+  // design in designs' order (agni issue 2318).
+  repeated string operations = 4;
 }
 
 message ImportDesignRequest {
@@ -565,6 +568,9 @@ message ImportDesignResponse {
   // outcome is ADD_OUTCOME_ADDED for a new design, ADD_OUTCOME_UPDATED when the commit's files
   // differ from the design's, and ADD_OUTCOME_UNCHANGED when they match.
   AddOutcome outcome = 3;
+  // operation names the preparation the import started, "operations/{operation}" (agni issue
+  // 2318).
+  string operation = 4;
 }
 
 // ArtifactImport records where an import copied an artifact's files from (agni issue 2036). An
@@ -667,6 +673,8 @@ message BatchUpdateArtifactsRequest {
 message BatchUpdateArtifactsResponse {
   // artifacts are the written artifacts, in the order of the requests.
   repeated Artifact artifacts = 1;
+  // operation names the preparation the write started, "operations/{operation}" (agni issue 2318).
+  string operation = 2;
 }
 
 message DeleteArtifactRequest {
@@ -698,6 +706,9 @@ message SyncDesignRequest {
 message SyncDesignResponse {
   // artifacts holds one entry per linked artifact the sync looked at, ordered by name.
   repeated ArtifactSync artifacts = 1;
+  // operation names the preparation the sync started, "operations/{operation}", or is empty when
+  // nothing changed (agni issue 2318).
+  string operation = 2;
 }
 
 // ArtifactSync is what a sync did to one artifact.
@@ -731,6 +742,8 @@ message ImportDesignFilesResponse {
   repeated string unread = 2;
   // manifest is the design's parts manifest when the request set wait_prepared.
   PartsManifest manifest = 3;
+  // operation names the preparation the import started, "operations/{operation}" (agni issue 2318).
+  string operation = 4;
 }
 
 message GetPartsManifestRequest {
@@ -755,6 +768,9 @@ message PartsManifest {
   // variant and item. A build that makes an item again keeps its name, and a build that no longer
   // makes an item drops it.
   repeated PartName parts = 5;
+  // operation names the latest preparation of the design, "operations/{operation}", so a page that
+  // reloads mid-upload finds the work still running (agni issue 2318).
+  string operation = 6;
 }
 
 // PartName is the name a design's part keeps from one build to the next.

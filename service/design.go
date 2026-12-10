@@ -213,6 +213,8 @@ type DesignViewService struct {
 	partTokenTTL time.Duration
 	// fromParts answers the board rpcs from parts (see ServeFromParts).
 	fromParts bool
+	// noBuild answers only from parts already made (see BuildsNoParts).
+	noBuild bool
 	// copies writes the parts' brotli copies (see WithCompressStage). Nil makes a stage of one
 	// worker on first use.
 	copies *compress.Stage

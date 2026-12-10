@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 	"time"
 
@@ -46,6 +47,11 @@ type Preparer struct {
 	closed  bool
 	wg      sync.WaitGroup
 	settled atomic.Int64
+
+	// ops keeps each preparation as an operation (WithOperations, agni issue 2318), and last is each
+	// design's latest, for a write that waited past its pass.
+	ops  OperationStore
+	last map[string]string
 }
 
 // prepareJob is one design waiting for the slot or being prepared.
@@ -54,6 +60,88 @@ type prepareJob struct {
 	again   bool
 	// done closes once the design is prepared and nothing more is queued for it.
 	done chan struct{}
+	// op is the operation of the pass queued or running, and next the one a write queued while it
+	// runs, which the following pass takes. Writes that arrive while a pass is queued join its op.
+	op, next string
+}
+
+// WithOperations has the Preparer keep each preparation as an operation in ops: QUEUED when a write
+// arrives, RUNNING while its pass runs, and DONE or FAILED after, with the producers it finished and
+// the manifest generation it left (agni issue 2318). It returns p.
+func (p *Preparer) WithOperations(ops OperationStore) *Preparer {
+	p.ops = ops
+	return p
+}
+
+// OperationOf answers the operation a write to the design named "designs/{design}" just joined: the
+// queued pass's, or the next one's while a pass runs, or once its pass is over, as after
+// wait_prepared, the design's latest. It answers "" for a design never prepared, or when the
+// Preparer keeps no operations.
+func (p *Preparer) OperationOf(name string) string {
+	if p == nil {
+		return ""
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	j := p.jobs[name]
+	if j == nil {
+		return p.last[name]
+	}
+	if j.next != "" {
+		return j.next
+	}
+	return j.op
+}
+
+// newOp writes a QUEUED operation for the design and answers its name, or "" with no store or when
+// the store refuses it, since an operation is a record of the work and the work goes on without it.
+func (p *Preparer) newOp(name string) string {
+	if p.ops == nil {
+		return ""
+	}
+	now := time.Now()
+	op := &webapi.Operation{Name: newOperationName(now), Design: name, Kind: "prepare", State: webapi.OperationState_OPERATION_STATE_QUEUED, CreateTime: timestamppb.New(now)}
+	stamp(op, now)
+	if err := p.ops.Put(context.WithoutCancel(p.life), op); err != nil {
+		p.log("note: recording %s's preparation: %v", name, err)
+		return ""
+	}
+	if p.last == nil {
+		p.last = map[string]string{}
+	}
+	p.last[name] = op.GetName()
+	return op.GetName()
+}
+
+// setOp moves the operation named to state, with change applied first, and stamps it.
+func (p *Preparer) setOp(op string, state webapi.OperationState, change func(*webapi.Operation)) {
+	if p.ops == nil || op == "" {
+		return
+	}
+	ctx := context.WithoutCancel(p.life)
+	o, err := p.ops.Get(ctx, op)
+	if err != nil {
+		p.log("note: updating %s: %v", op, err)
+		return
+	}
+	o.State = state
+	if change != nil {
+		change(o)
+	}
+	stamp(o, time.Now())
+	if err := p.ops.Put(ctx, o); err != nil {
+		p.log("note: updating %s: %v", op, err)
+	}
+}
+
+// runningOp is the operation of the pass running for the design named, or "".
+func (p *Preparer) runningOp(name string) string {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if j := p.jobs[name]; j != nil && j.running {
+		return j.op
+	}
+	return ""
 }
 
 // NewPreparer returns a Preparer that ingests through snaps and packs through view, drops what it
@@ -81,10 +169,13 @@ func (p *Preparer) Arrived(name string) {
 	if j, ok := p.jobs[name]; ok {
 		if j.running {
 			j.again = true
+			if j.next == "" {
+				j.next = p.newOp(name)
+			}
 		}
 		return
 	}
-	p.jobs[name] = &prepareJob{done: make(chan struct{})}
+	p.jobs[name] = &prepareJob{done: make(chan struct{}), op: p.newOp(name)}
 	p.wg.Add(1)
 	go p.run(name)
 }
@@ -116,20 +207,33 @@ func (p *Preparer) run(name string) {
 		case p.slot <- struct{}{}:
 		case <-p.life.Done():
 			p.mu.Lock()
-			close(p.jobs[name].done)
+			j := p.jobs[name]
+			close(j.done)
 			delete(p.jobs, name)
 			p.mu.Unlock()
+			p.setOp(j.op, webapi.OperationState_OPERATION_STATE_FAILED, func(o *webapi.Operation) { o.Error = "the server stopped before preparing it" })
+			p.setOp(j.next, webapi.OperationState_OPERATION_STATE_FAILED, func(o *webapi.Operation) { o.Error = "the server stopped before preparing it" })
 			return
 		}
 		p.mu.Lock()
 		j := p.jobs[name]
 		j.running, j.again = true, false
+		if j.next != "" {
+			j.op, j.next = j.next, ""
+		}
+		op := j.op
 		p.mu.Unlock()
+		p.setOp(op, webapi.OperationState_OPERATION_STATE_RUNNING, nil)
 		err := p.Prepare(p.life, name)
 		<-p.slot
 		p.settled.Add(1)
 		if err != nil && p.life.Err() == nil {
 			p.log("note: preparing %s in the background: %v", name, err)
+		}
+		if err != nil {
+			p.setOp(op, webapi.OperationState_OPERATION_STATE_FAILED, func(o *webapi.Operation) { o.Error = err.Error() })
+		} else {
+			p.setOp(op, webapi.OperationState_OPERATION_STATE_DONE, func(o *webapi.Operation) { o.Generation = p.generationOf(name) })
 		}
 		p.mu.Lock()
 		if j.again && !p.closed {
@@ -278,6 +382,12 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 		m = &webapi.PartsManifest{}
 	}
 	m.Name = manifestName(name)
+	// The manifest names the operation this pass runs under, so a page that reloads mid-upload finds
+	// the work (agni issue 2318).
+	op := p.runningOp(name)
+	if op != "" {
+		m.Operation = op
+	}
 	// Each write lands only on the version this Preparer last read or wrote, so another server that
 	// wrote the manifest meanwhile, preparing the same design, wins and this one stops (agni issue
 	// 2265). Its parts are already in the store under their hashes, so nothing is lost.
@@ -293,12 +403,22 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 	}
 	var errs []error
 	keep := map[[2]string]bool{}
+	total, finishedProducers := 0, 0
+	for _, pr := range partProducers {
+		total += len(pr.prepare(snap))
+	}
+	p.setOp(op, webapi.OperationState_OPERATION_STATE_RUNNING, func(o *webapi.Operation) { o.Producers = int32(min(total, math.MaxInt32)) }) // #nosec G115 -- clamped
+	progress := func() {
+		finishedProducers++
+		p.setOp(op, webapi.OperationState_OPERATION_STATE_RUNNING, func(o *webapi.Operation) { o.ProducersDone = int32(min(finishedProducers, math.MaxInt32)) }) // #nosec G115 -- clamped
+	}
 	for _, pr := range partProducers {
 		for _, v := range pr.prepare(snap) {
 			keep[[2]string{pr.name(), v}] = true
 			in := partInputs(p.view, snap, pr, v, rec, arts)
 			e := manifestEntry(m, pr.name(), v)
 			if e.GetState() == webapi.PartsState_PARTS_STATE_DONE && e.GetInputs() == in && e.GetVersion() == pr.version() && e.GetBuilding() == nil {
+				progress()
 				continue
 			}
 			e.Building = &webapi.PartsBuild{Inputs: in, Version: pr.version(), State: webapi.PartsState_PARTS_STATE_BUILDING, Started: timestamppb.Now()}
@@ -319,6 +439,7 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 				if err := put(); err != nil {
 					return err
 				}
+				progress()
 				continue
 			}
 			e.Inputs, e.Version, e.State, e.Catalog, e.Parts = in, pr.version(), webapi.PartsState_PARTS_STATE_DONE, ref, int64(len(items))
@@ -327,6 +448,7 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 			if err := put(); err != nil {
 				return err
 			}
+			progress()
 		}
 	}
 	// A kind the design no longer has, such as a board it dropped, leaves the manifest, so the sweep
@@ -334,4 +456,16 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 	m.Entries = slices.DeleteFunc(m.Entries, func(e *webapi.PartsEntry) bool { return !keep[[2]string{e.GetProducer(), e.GetVariant()}] })
 	dropPartNames(m, keep)
 	return errors.Join(append(errs, put())...)
+}
+
+// generationOf is the design's manifest's generation now, or 0 when the Preparer keeps no manifests.
+func (p *Preparer) generationOf(name string) int64 {
+	if p.manifests == nil {
+		return 0
+	}
+	m, _, err := p.manifests.Get(context.WithoutCancel(p.life), name)
+	if err != nil || m == nil {
+		return 0
+	}
+	return m.GetGeneration()
 }

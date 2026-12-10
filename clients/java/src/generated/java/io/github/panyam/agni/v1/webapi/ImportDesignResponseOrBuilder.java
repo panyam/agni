@@ -72,4 +72,26 @@ public interface ImportDesignResponseOrBuilder extends
    * @return The outcome.
    */
   io.github.panyam.agni.v1.webapi.AddOutcome getOutcome();
+
+  /**
+   * <pre>
+   * operation names the preparation the import started, "operations/{operation}" (agni issue
+   * 2318).
+   * </pre>
+   *
+   * <code>string operation = 4 [json_name = "operation"];</code>
+   * @return The operation.
+   */
+  java.lang.String getOperation();
+  /**
+   * <pre>
+   * operation names the preparation the import started, "operations/{operation}" (agni issue
+   * 2318).
+   * </pre>
+   *
+   * <code>string operation = 4 [json_name = "operation"];</code>
+   * @return The bytes for operation.
+   */
+  com.google.protobuf.ByteString
+      getOperationBytes();
 }

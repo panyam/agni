@@ -121,4 +121,24 @@ public interface ImportDesignFilesResponseOrBuilder extends
    * <code>.agni.v1.webapi.PartsManifest manifest = 3 [json_name = "manifest"];</code>
    */
   io.github.panyam.agni.v1.webapi.PartsManifestOrBuilder getManifestOrBuilder();
+
+  /**
+   * <pre>
+   * operation names the preparation the import started, "operations/{operation}" (agni issue 2318).
+   * </pre>
+   *
+   * <code>string operation = 4 [json_name = "operation"];</code>
+   * @return The operation.
+   */
+  java.lang.String getOperation();
+  /**
+   * <pre>
+   * operation names the preparation the import started, "operations/{operation}" (agni issue 2318).
+   * </pre>
+   *
+   * <code>string operation = 4 [json_name = "operation"];</code>
+   * @return The bytes for operation.
+   */
+  com.google.protobuf.ByteString
+      getOperationBytes();
 }

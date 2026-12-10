@@ -1130,3 +1130,33 @@ func (a *Connection) RotateConnection(ctx context.Context, req *connect.Request[
 	}
 	return connect.NewResponse(out), nil
 }
+
+// Operation adapts service.OperationService to its Connect handler (agni issue 2318).
+type Operation struct{ svc *service.OperationService }
+
+// NewOperation wraps svc for Connect.
+func NewOperation(svc *service.OperationService) *Operation { return &Operation{svc} }
+
+func (a *Operation) GetOperation(ctx context.Context, req *connect.Request[webapi.GetOperationRequest]) (*connect.Response[webapi.Operation], error) {
+	resp, err := a.svc.GetOperation(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (a *Operation) ListOperations(ctx context.Context, req *connect.Request[webapi.ListOperationsRequest]) (*connect.Response[webapi.ListOperationsResponse], error) {
+	resp, err := a.svc.ListOperations(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (a *Operation) WaitOperation(ctx context.Context, req *connect.Request[webapi.WaitOperationRequest]) (*connect.Response[webapi.Operation], error) {
+	resp, err := a.svc.WaitOperation(ctx, req.Msg)
+	if err != nil {
+		return nil, toConnectErr(err)
+	}
+	return connect.NewResponse(resp), nil
+}

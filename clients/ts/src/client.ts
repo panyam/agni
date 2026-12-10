@@ -19,6 +19,7 @@ import { ServerService, type ServerInfo } from "./gen/agni/v1/webapi/server_pb.j
 import { SnapshotService } from "./gen/agni/v1/webapi/snapshot_pb.js";
 import { TableService } from "./gen/agni/v1/webapi/tables_pb.js";
 import { ViewerRoomService } from "./gen/agni/v1/webapi/viewerroom_pb.js";
+import { OperationService } from "./gen/agni/v1/webapi/operations_pb.js";
 import { WorkspaceService } from "./gen/agni/v1/webapi/workspace_pb.js";
 
 /** API is the proto package this client was built for. A server that speaks another is refused. */
@@ -72,6 +73,7 @@ export class AgniClient {
   readonly partSpec: Client<typeof PartSpecService>;
   readonly viewerPage: Client<typeof ViewerPageService>;
   readonly viewerRoom: Client<typeof ViewerRoomService>;
+  readonly operation: Client<typeof OperationService>;
 
   constructor(readonly transport: Transport) {
     this.server = createClient(ServerService, transport);
@@ -91,6 +93,7 @@ export class AgniClient {
     this.partSpec = createClient(PartSpecService, transport);
     this.viewerPage = createClient(ViewerPageService, transport);
     this.viewerRoom = createClient(ViewerRoomService, transport);
+    this.operation = createClient(OperationService, transport);
   }
 
   /**

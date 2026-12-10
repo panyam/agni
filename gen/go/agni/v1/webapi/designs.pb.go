@@ -1977,7 +1977,10 @@ type AddDesignsResponse struct {
 	// a pack holding the folder.
 	UncopiedSymbols []string `protobuf:"bytes,2,rep,name=uncopied_symbols,json=uncopiedSymbols,proto3" json:"uncopied_symbols,omitempty"`
 	// results holds one outcome per proposal the request named, in its order (agni issue 1860).
-	Results       []*AddResult `protobuf:"bytes,3,rep,name=results,proto3" json:"results,omitempty"`
+	Results []*AddResult `protobuf:"bytes,3,rep,name=results,proto3" json:"results,omitempty"`
+	// operations name the preparations the added designs started, "operations/{operation}", one per
+	// design in designs' order (agni issue 2318).
+	Operations    []string `protobuf:"bytes,4,rep,name=operations,proto3" json:"operations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2029,6 +2032,13 @@ func (x *AddDesignsResponse) GetUncopiedSymbols() []string {
 func (x *AddDesignsResponse) GetResults() []*AddResult {
 	if x != nil {
 		return x.Results
+	}
+	return nil
+}
+
+func (x *AddDesignsResponse) GetOperations() []string {
+	if x != nil {
+		return x.Operations
 	}
 	return nil
 }
@@ -2122,7 +2132,10 @@ type ImportDesignResponse struct {
 	Revision *DesignRevision `protobuf:"bytes,2,opt,name=revision,proto3" json:"revision,omitempty"`
 	// outcome is ADD_OUTCOME_ADDED for a new design, ADD_OUTCOME_UPDATED when the commit's files
 	// differ from the design's, and ADD_OUTCOME_UNCHANGED when they match.
-	Outcome       AddOutcome `protobuf:"varint,3,opt,name=outcome,proto3,enum=agni.v1.webapi.AddOutcome" json:"outcome,omitempty"`
+	Outcome AddOutcome `protobuf:"varint,3,opt,name=outcome,proto3,enum=agni.v1.webapi.AddOutcome" json:"outcome,omitempty"`
+	// operation names the preparation the import started, "operations/{operation}" (agni issue
+	// 2318).
+	Operation     string `protobuf:"bytes,4,opt,name=operation,proto3" json:"operation,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2176,6 +2189,13 @@ func (x *ImportDesignResponse) GetOutcome() AddOutcome {
 		return x.Outcome
 	}
 	return AddOutcome_ADD_OUTCOME_UNSPECIFIED
+}
+
+func (x *ImportDesignResponse) GetOperation() string {
+	if x != nil {
+		return x.Operation
+	}
+	return ""
 }
 
 // ArtifactImport records where an import copied an artifact's files from (agni issue 2036). An
@@ -2622,7 +2642,9 @@ func (x *BatchUpdateArtifactsRequest) GetWaitPrepared() bool {
 type BatchUpdateArtifactsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// artifacts are the written artifacts, in the order of the requests.
-	Artifacts     []*Artifact `protobuf:"bytes,1,rep,name=artifacts,proto3" json:"artifacts,omitempty"`
+	Artifacts []*Artifact `protobuf:"bytes,1,rep,name=artifacts,proto3" json:"artifacts,omitempty"`
+	// operation names the preparation the write started, "operations/{operation}" (agni issue 2318).
+	Operation     string `protobuf:"bytes,2,opt,name=operation,proto3" json:"operation,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2662,6 +2684,13 @@ func (x *BatchUpdateArtifactsResponse) GetArtifacts() []*Artifact {
 		return x.Artifacts
 	}
 	return nil
+}
+
+func (x *BatchUpdateArtifactsResponse) GetOperation() string {
+	if x != nil {
+		return x.Operation
+	}
+	return ""
 }
 
 type DeleteArtifactRequest struct {
@@ -2881,7 +2910,10 @@ func (x *SyncDesignRequest) GetValidateOnly() bool {
 type SyncDesignResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// artifacts holds one entry per linked artifact the sync looked at, ordered by name.
-	Artifacts     []*ArtifactSync `protobuf:"bytes,1,rep,name=artifacts,proto3" json:"artifacts,omitempty"`
+	Artifacts []*ArtifactSync `protobuf:"bytes,1,rep,name=artifacts,proto3" json:"artifacts,omitempty"`
+	// operation names the preparation the sync started, "operations/{operation}", or is empty when
+	// nothing changed (agni issue 2318).
+	Operation     string `protobuf:"bytes,2,opt,name=operation,proto3" json:"operation,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2921,6 +2953,13 @@ func (x *SyncDesignResponse) GetArtifacts() []*ArtifactSync {
 		return x.Artifacts
 	}
 	return nil
+}
+
+func (x *SyncDesignResponse) GetOperation() string {
+	if x != nil {
+		return x.Operation
+	}
+	return ""
 }
 
 // ArtifactSync is what a sync did to one artifact.
@@ -3083,7 +3122,9 @@ type ImportDesignFilesResponse struct {
 	// unread names the files no reader opens, such as a README. They are not stored.
 	Unread []string `protobuf:"bytes,2,rep,name=unread,proto3" json:"unread,omitempty"`
 	// manifest is the design's parts manifest when the request set wait_prepared.
-	Manifest      *PartsManifest `protobuf:"bytes,3,opt,name=manifest,proto3" json:"manifest,omitempty"`
+	Manifest *PartsManifest `protobuf:"bytes,3,opt,name=manifest,proto3" json:"manifest,omitempty"`
+	// operation names the preparation the import started, "operations/{operation}" (agni issue 2318).
+	Operation     string `protobuf:"bytes,4,opt,name=operation,proto3" json:"operation,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3137,6 +3178,13 @@ func (x *ImportDesignFilesResponse) GetManifest() *PartsManifest {
 		return x.Manifest
 	}
 	return nil
+}
+
+func (x *ImportDesignFilesResponse) GetOperation() string {
+	if x != nil {
+		return x.Operation
+	}
+	return ""
 }
 
 type GetPartsManifestRequest struct {
@@ -3201,7 +3249,10 @@ type PartsManifest struct {
 	// parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
 	// variant and item. A build that makes an item again keeps its name, and a build that no longer
 	// makes an item drops it.
-	Parts         []*PartName `protobuf:"bytes,5,rep,name=parts,proto3" json:"parts,omitempty"`
+	Parts []*PartName `protobuf:"bytes,5,rep,name=parts,proto3" json:"parts,omitempty"`
+	// operation names the latest preparation of the design, "operations/{operation}", so a page that
+	// reloads mid-upload finds the work still running (agni issue 2318).
+	Operation     string `protobuf:"bytes,6,opt,name=operation,proto3" json:"operation,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3269,6 +3320,13 @@ func (x *PartsManifest) GetParts() []*PartName {
 		return x.Parts
 	}
 	return nil
+}
+
+func (x *PartsManifest) GetOperation() string {
+	if x != nil {
+		return x.Operation
+	}
+	return ""
 }
 
 // PartName is the name a design's part keeps from one build to the next.
@@ -3994,21 +4052,25 @@ const file_agni_v1_webapi_designs_proto_rawDesc = "" +
 	"\tdesign_id\x18\x02 \x01(\tR\bdesignId\x12\x14\n" +
 	"\x05title\x18\x03 \x01(\tR\x05title\x12\x16\n" +
 	"\x06series\x18\x04 \x01(\tR\x06series\x12\x14\n" +
-	"\x05entry\x18\x05 \x01(\tR\x05entry\"\xa6\x01\n" +
+	"\x05entry\x18\x05 \x01(\tR\x05entry\"\xc6\x01\n" +
 	"\x12AddDesignsResponse\x120\n" +
 	"\adesigns\x18\x01 \x03(\v2\x16.agni.v1.webapi.DesignR\adesigns\x12)\n" +
 	"\x10uncopied_symbols\x18\x02 \x03(\tR\x0funcopiedSymbols\x123\n" +
-	"\aresults\x18\x03 \x03(\v2\x19.agni.v1.webapi.AddResultR\aresults\"\x8a\x01\n" +
+	"\aresults\x18\x03 \x03(\v2\x19.agni.v1.webapi.AddResultR\aresults\x12\x1e\n" +
+	"\n" +
+	"operations\x18\x04 \x03(\tR\n" +
+	"operations\"\x8a\x01\n" +
 	"\x13ImportDesignRequest\x12\x1b\n" +
 	"\tdesign_id\x18\x01 \x01(\tR\bdesignId\x12\x16\n" +
 	"\x06source\x18\x02 \x01(\tR\x06source\x12\x10\n" +
 	"\x03ref\x18\x03 \x01(\tR\x03ref\x12\x16\n" +
 	"\x06folder\x18\x04 \x01(\tR\x06folder\x12\x14\n" +
-	"\x05entry\x18\x05 \x01(\tR\x05entry\"\xb8\x01\n" +
+	"\x05entry\x18\x05 \x01(\tR\x05entry\"\xd6\x01\n" +
 	"\x14ImportDesignResponse\x12.\n" +
 	"\x06design\x18\x01 \x01(\v2\x16.agni.v1.webapi.DesignR\x06design\x12:\n" +
 	"\brevision\x18\x02 \x01(\v2\x1e.agni.v1.webapi.DesignRevisionR\brevision\x124\n" +
-	"\aoutcome\x18\x03 \x01(\x0e2\x1a.agni.v1.webapi.AddOutcomeR\aoutcome\"\xab\x01\n" +
+	"\aoutcome\x18\x03 \x01(\x0e2\x1a.agni.v1.webapi.AddOutcomeR\aoutcome\x12\x1c\n" +
+	"\toperation\x18\x04 \x01(\tR\toperation\"\xab\x01\n" +
 	"\x0eArtifactImport\x12\x16\n" +
 	"\x06source\x18\x01 \x01(\tR\x06source\x12\x10\n" +
 	"\x03ref\x18\x02 \x01(\tR\x03ref\x12\x16\n" +
@@ -4038,9 +4100,10 @@ const file_agni_v1_webapi_designs_proto_rawDesc = "" +
 	"\x1bBatchUpdateArtifactsRequest\x12\x16\n" +
 	"\x06parent\x18\x01 \x01(\tR\x06parent\x12A\n" +
 	"\brequests\x18\x02 \x03(\v2%.agni.v1.webapi.UpdateArtifactRequestR\brequests\x12#\n" +
-	"\rwait_prepared\x18\x03 \x01(\bR\fwaitPrepared\"V\n" +
+	"\rwait_prepared\x18\x03 \x01(\bR\fwaitPrepared\"t\n" +
 	"\x1cBatchUpdateArtifactsResponse\x126\n" +
-	"\tartifacts\x18\x01 \x03(\v2\x18.agni.v1.webapi.ArtifactR\tartifacts\"+\n" +
+	"\tartifacts\x18\x01 \x03(\v2\x18.agni.v1.webapi.ArtifactR\tartifacts\x12\x1c\n" +
+	"\toperation\x18\x02 \x01(\tR\toperation\"+\n" +
 	"\x15DeleteArtifactRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"\x86\x01\n" +
 	"\x13LinkArtifactRequest\x12\x12\n" +
@@ -4052,9 +4115,10 @@ const file_agni_v1_webapi_designs_proto_rawDesc = "" +
 	"\x11SyncDesignRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1c\n" +
 	"\tartifacts\x18\x02 \x03(\tR\tartifacts\x12#\n" +
-	"\rvalidate_only\x18\x03 \x01(\bR\fvalidateOnly\"P\n" +
+	"\rvalidate_only\x18\x03 \x01(\bR\fvalidateOnly\"n\n" +
 	"\x12SyncDesignResponse\x12:\n" +
-	"\tartifacts\x18\x01 \x03(\v2\x1c.agni.v1.webapi.ArtifactSyncR\tartifacts\"\xd0\x01\n" +
+	"\tartifacts\x18\x01 \x03(\v2\x1c.agni.v1.webapi.ArtifactSyncR\tartifacts\x12\x1c\n" +
+	"\toperation\x18\x02 \x01(\tR\toperation\"\xd0\x01\n" +
 	"\fArtifactSync\x12\x1a\n" +
 	"\bartifact\x18\x01 \x01(\tR\bartifact\x12!\n" +
 	"\ffrom_version\x18\x02 \x01(\tR\vfromVersion\x12\x1d\n" +
@@ -4066,13 +4130,14 @@ const file_agni_v1_webapi_designs_proto_rawDesc = "" +
 	"\x18ImportDesignFilesRequest\x12\x16\n" +
 	"\x06parent\x18\x01 \x01(\tR\x06parent\x122\n" +
 	"\x05files\x18\x02 \x03(\v2\x1c.agni.v1.webapi.SnapshotFileR\x05files\x12#\n" +
-	"\rwait_prepared\x18\x03 \x01(\bR\fwaitPrepared\"\xa6\x01\n" +
+	"\rwait_prepared\x18\x03 \x01(\bR\fwaitPrepared\"\xc4\x01\n" +
 	"\x19ImportDesignFilesResponse\x126\n" +
 	"\tartifacts\x18\x01 \x03(\v2\x18.agni.v1.webapi.ArtifactR\tartifacts\x12\x16\n" +
 	"\x06unread\x18\x02 \x03(\tR\x06unread\x129\n" +
-	"\bmanifest\x18\x03 \x01(\v2\x1d.agni.v1.webapi.PartsManifestR\bmanifest\"-\n" +
+	"\bmanifest\x18\x03 \x01(\v2\x1d.agni.v1.webapi.PartsManifestR\bmanifest\x12\x1c\n" +
+	"\toperation\x18\x04 \x01(\tR\toperation\"-\n" +
 	"\x17GetPartsManifestRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"\xe6\x01\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"\x84\x02\n" +
 	"\rPartsManifest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x124\n" +
 	"\aentries\x18\x02 \x03(\v2\x1a.agni.v1.webapi.PartsEntryR\aentries\x12;\n" +
@@ -4081,7 +4146,8 @@ const file_agni_v1_webapi_designs_proto_rawDesc = "" +
 	"\n" +
 	"generation\x18\x04 \x01(\x03R\n" +
 	"generation\x12.\n" +
-	"\x05parts\x18\x05 \x03(\v2\x18.agni.v1.webapi.PartNameR\x05parts\"\x8d\x02\n" +
+	"\x05parts\x18\x05 \x03(\v2\x18.agni.v1.webapi.PartNameR\x05parts\x12\x1c\n" +
+	"\toperation\x18\x06 \x01(\tR\toperation\"\x8d\x02\n" +
 	"\bPartName\x12\x12\n" +
 	"\x04part\x18\x01 \x01(\tR\x04part\x12\x1a\n" +
 	"\bproducer\x18\x02 \x01(\tR\bproducer\x12\x18\n" +

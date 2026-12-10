@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"testing"
 
@@ -311,5 +312,85 @@ func TestAPrepareLeavesADesignToAServerThatWroteItsManifestFirst(t *testing.T) {
 	// on the version this server first read would start again from where it left off, below 99.
 	if m.Msg.GetGeneration() < 99 {
 		t.Errorf("the manifest is at generation %d; want 99 or later, counted on from the other server's write", m.Msg.GetGeneration())
+	}
+}
+
+// A write that starts preparation names its operation, which ends DONE with every producer
+// finished and the manifest generation it left. The design's manifest names it, ListOperations finds
+// it by design, and the next write starts another (agni issue 2318).
+func TestAWritesPreparationIsAnOperation(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	srv := serveAnswers(t, viewerOpts{
+		store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26,
+		parts: true,
+	})
+	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, srv.url)
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.url)
+	operations := webapiconnect.NewOperationServiceClient(http.DefaultClient, srv.url)
+	b, err := os.ReadFile("../../examples/tutorial-project/boards/gateway/gateway.kicad_pcb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+		t.Fatal(err)
+	}
+	write := func(board []byte) string {
+		t.Helper()
+		if _, err := snaps.UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{board}})); err != nil {
+			t.Fatal(err)
+		}
+		sum := sha256.Sum256(board)
+		resp, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", WaitPrepared: true, Requests: []*webapi.UpdateArtifactRequest{
+			{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{{Path: "gateway.kicad_pcb", Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(board))}}}, AllowMissing: true},
+		}}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return resp.Msg.GetOperation()
+	}
+	first := write(b)
+	if first == "" {
+		t.Fatal("the write named no operation")
+	}
+	op, err := operations.WaitOperation(ctx, connect.NewRequest(&webapi.WaitOperationRequest{Name: first, TimeoutMs: 30_000}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := op.Msg
+	if o.GetState() != webapi.OperationState_OPERATION_STATE_DONE || o.GetDesign() != "designs/gateway" || o.GetProducers() == 0 || o.GetProducersDone() != o.GetProducers() || o.GetGeneration() == 0 || o.GetDoneTime() == nil {
+		t.Errorf("the write's operation = %v; want DONE on designs/gateway, every producer finished, a generation and a done time", o)
+	}
+	m, err := designs.GetPartsManifest(ctx, connect.NewRequest(&webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.Msg.GetOperation() != first || m.Msg.GetGeneration() != o.GetGeneration() {
+		t.Errorf("the manifest names %q at generation %d; want %s at %d", m.Msg.GetOperation(), m.Msg.GetGeneration(), first, o.GetGeneration())
+	}
+	second := write(append(append([]byte{}, b...), '\n'))
+	if second == "" || second == first {
+		t.Errorf("a second write named %q; want an operation of its own, not %s", second, first)
+	}
+	list, err := operations.ListOperations(ctx, connect.NewRequest(&webapi.ListOperationsRequest{Filter: `design = "designs/gateway"`}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, op := range list.Msg.GetOperations() {
+		names = append(names, op.GetName())
+	}
+	if len(names) != 2 || names[0] != second || names[1] != first {
+		t.Errorf("designs/gateway's operations = %v; want the second write's, then the first's", names)
+	}
+	out, err := runAgni(t, "operations", "list", "--design", "gateway", "--remote", srv.url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, first+" designs/gateway done") || !strings.Contains(out, second+" designs/gateway") {
+		t.Errorf("agni operations list printed %q; want each write's operation, the first done", out)
+	}
+	if out, err := runAgni(t, "operations", "wait", second, "--remote", srv.url); err != nil || !strings.Contains(out, second+" designs/gateway done") {
+		t.Errorf("agni operations wait = %q, %v; want the second write's operation done", out, err)
 	}
 }
