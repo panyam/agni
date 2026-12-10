@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"testing"
 
@@ -381,5 +382,15 @@ func TestAWritesPreparationIsAnOperation(t *testing.T) {
 	}
 	if len(names) != 2 || names[0] != second || names[1] != first {
 		t.Errorf("designs/gateway's operations = %v; want the second write's, then the first's", names)
+	}
+	out, err := runAgni(t, "operations", "list", "--design", "gateway", "--remote", srv.url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, first+" designs/gateway done") || !strings.Contains(out, second+" designs/gateway") {
+		t.Errorf("agni operations list printed %q; want each write's operation, the first done", out)
+	}
+	if out, err := runAgni(t, "operations", "wait", second, "--remote", srv.url); err != nil || !strings.Contains(out, second+" designs/gateway done") {
+		t.Errorf("agni operations wait = %q, %v; want the second write's operation done", out, err)
 	}
 }

@@ -60,6 +60,7 @@ to find its type, and reads the design from its netlist, else its schematic, els
 			snaps:   webapiconnect.NewSnapshotServiceClient(r.http, r.url),
 			packs:   webapiconnect.NewPackServiceClient(r.http, r.url),
 			ws:      webapiconnect.NewWorkspaceServiceClient(r.http, r.url),
+			ops:     webapiconnect.NewOperationServiceClient(r.http, r.url),
 		}, nil
 	}
 
@@ -628,6 +629,7 @@ type designsClient struct {
 	snaps   webapiconnect.SnapshotServiceClient
 	packs   webapiconnect.PackServiceClient
 	ws      webapiconnect.WorkspaceServiceClient
+	ops     webapiconnect.OperationServiceClient
 }
 
 // pushExtends keeps the project.yaml that dir's design.yaml extends as a pack, under the project's
@@ -1093,7 +1095,20 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir, id, title, s
 	if u := resp.GetUnread(); len(u) > 0 {
 		fmt.Fprintf(w, "not kept, as no reader opens them: %s\n", strings.Join(u, ", "))
 	}
-	printManifest(w, resp.GetManifest())
+	m := resp.GetManifest()
+	// The write waited up to the server's --prepare-wait. A larger design is still being prepared
+	// then, so push waits on the write's operation and reads the manifest it left (agni issue 2318).
+	if op := resp.GetOperation(); op != "" && c.ops != nil {
+		if done, err := waitOperation(ctx, c.ops, op, w); err != nil {
+			return err
+		} else if done.GetState() == webapi.OperationState_OPERATION_STATE_FAILED {
+			fmt.Fprintf(w, "%s failed: %s\n", op, done.GetError())
+		}
+		if got, err := unary(ctx, c.designs.GetPartsManifest, &webapi.GetPartsManifestRequest{Name: name + "/partsManifest"}); err == nil {
+			m = got
+		}
+	}
+	printManifest(w, m)
 	return nil
 }
 
