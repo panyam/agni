@@ -81,6 +81,12 @@
                   (cellRef OFFPAGELEFT
                     (libraryRef CAPSYM)))))
             (portImplementation
+              (name VBAT)
+              (instance VBAT
+                (viewRef VCC
+                  (cellRef VCC
+                    (libraryRef CAPSYM)))))
+            (portImplementation
               (name SIGOUT
                 (display OFFPAGECONNECTORTEXT))
               (instance SIGOUT
@@ -97,6 +103,9 @@
                 (portRef P5V)
                 (portRef &1
                   (instanceRef I2))))
+            (net VBAT
+              (joined
+                (portRef VBAT)))
             (net SIGOUT
               (joined
                 (portRef SIGOUT)

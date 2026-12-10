@@ -18,6 +18,7 @@ func TestAPowerPortMarksItsNetAGlobalRail(t *testing.T) {
 	want := map[string]bool{
 		"VCC":    true,  // POWERTEXT name and a POWEROBJECT symbol
 		"P5V":    true,  // POWERTEXT name alone
+		"VBAT":   true,  // a POWEROBJECT symbol alone
 		"SIGOUT": false, // an off-page connector
 	}
 	seen := 0
