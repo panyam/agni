@@ -190,7 +190,7 @@ func (p *Preparer) Backfill(ctx context.Context, names func(context.Context) ([]
 	}
 	var queued []string
 	for _, name := range all {
-		m, err := p.manifests.Get(ctx, name)
+		m, _, err := p.manifests.Get(ctx, name)
 		if err != nil {
 			return queued, err
 		}
@@ -239,7 +239,11 @@ func (p *Preparer) Prepare(ctx context.Context, name string) error {
 		_, _ = p.snaps.DeleteSnapshot(context.WithoutCancel(ctx), &webapi.DeleteSnapshotRequest{Name: snap.GetName()})
 	}()
 	if p.manifests != nil {
-		if err := p.prepareParts(ctx, name, snap.GetName()); err != nil {
+		if err := p.prepareParts(ctx, name, snap.GetName()); errors.Is(err, ErrConflict) {
+			// Another server wrote the manifest while this one prepared, so it holds the design's
+			// parts, and this one leaves them to it.
+			p.log("prepare %s: another server prepared it meanwhile: %v", name, err)
+		} else if err != nil {
 			return err
 		}
 	} else if _, err := p.view.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap.GetName()}); err != nil && !errors.Is(err, ErrNotFound) {
@@ -266,7 +270,7 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 	if err != nil {
 		return err
 	}
-	m, err := p.manifests.Get(ctx, name)
+	m, version, err := p.manifests.Get(ctx, name)
 	if err != nil {
 		return err
 	}
@@ -274,9 +278,18 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 		m = &webapi.PartsManifest{}
 	}
 	m.Name = manifestName(name)
+	// Each write lands only on the version this Preparer last read or wrote, so another server that
+	// wrote the manifest meanwhile, preparing the same design, wins and this one stops (agni issue
+	// 2265). Its parts are already in the store under their hashes, so nothing is lost.
 	put := func() error {
 		m.UpdateTime = timestamppb.Now()
-		return p.manifests.Put(ctx, name, m)
+		m.Generation++
+		v, err := p.manifests.Put(ctx, name, m, version)
+		if err != nil {
+			return err
+		}
+		version = v
+		return nil
 	}
 	var errs []error
 	keep := map[[2]string]bool{}
@@ -296,7 +309,7 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 				return err
 			}
 			start := time.Now()
-			ref, n, err := p.view.preparedCatalog(ctx, snap, pr, v)
+			ref, items, err := p.view.preparedCatalog(ctx, snap, pr, v)
 			if err != nil {
 				e.Building.State, e.Building.Error = webapi.PartsState_PARTS_STATE_FAILED, err.Error()
 				if e.GetCatalog() == nil {
@@ -308,8 +321,9 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 				}
 				continue
 			}
-			e.Inputs, e.Version, e.State, e.Catalog, e.Parts = in, pr.version(), webapi.PartsState_PARTS_STATE_DONE, ref, int64(n)
+			e.Inputs, e.Version, e.State, e.Catalog, e.Parts = in, pr.version(), webapi.PartsState_PARTS_STATE_DONE, ref, int64(len(items))
 			e.Built, e.TookMs, e.Building = timestamppb.Now(), time.Since(start).Milliseconds(), nil
+			nameParts(m, pr.name(), v, items, e.Built)
 			if err := put(); err != nil {
 				return err
 			}
@@ -318,5 +332,6 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 	// A kind the design no longer has, such as a board it dropped, leaves the manifest, so the sweep
 	// may remove its parts.
 	m.Entries = slices.DeleteFunc(m.Entries, func(e *webapi.PartsEntry) bool { return !keep[[2]string{e.GetProducer(), e.GetVariant()}] })
+	dropPartNames(m, keep)
 	return errors.Join(append(errs, put())...)
 }

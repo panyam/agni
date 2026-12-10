@@ -38,6 +38,9 @@ type Profile struct {
 	// Held is what the server's design cache held once one viewer had walked every step, a line per
 	// kind of entry (agni issue 2198).
 	Held []HeldKind `json:"held,omitempty"`
+	// Roles is the design prepared by an ingest process and served by another, under --roles (agni
+	// issue 2265).
+	Roles *RolesRun `json:"roles,omitempty"`
 	// HeldDrawn is what the cache held once that viewer had drawn the board's layers, before its
 	// check. A viewer that only looks at a board stops there (agni issue 2297).
 	HeldDrawn []HeldKind `json:"held_drawn,omitempty"`
@@ -362,6 +365,30 @@ func (p *Profile) markdown(b *strings.Builder) {
 			fmt.Fprintf(b, "| %s | %d | %d | %d |\n", r.name, r.s.Median, r.s.P95, r.s.Max)
 		}
 	}
+	if r := p.Roles; r != nil {
+		fmt.Fprintf(b, "\nWith --roles, an ingest process took the design through --ingest-mount and prepared %d design(s) in %s. Then a serve process started over the same stores, with no mount, and one viewer walked the stored design on it. Each process is its own, so neither's heap counts in the other's.\n\n", r.Designs, r.PrepareTook.Round(time.Millisecond))
+		b.WriteString("| process | peak | live at the end | most live | CPU | cache at the end | most cache | built | restored |\n|---|---|---|---|---|---|---|---|---|\n")
+		for _, row := range []struct {
+			name string
+			run  ProcessRun
+		}{{"ingest", r.Ingest}, {"serve, viewing", r.ServeViewing}, {"serve, after a check", r.Serve}} {
+			fmt.Fprintf(b, "| %s | %s | %s | %s | %s | %s | %s | %d | %d |\n", row.name, mib(row.run.Peak), mib(row.run.Live), mib(row.run.LivePeak), row.run.CPU.Round(time.Millisecond), mib(row.run.CacheHeld), mib(row.run.CachePeak), row.run.Built, row.run.Restored)
+		}
+		if len(r.ServeViewing.BuiltLayers) == 0 {
+			b.WriteString("\nWhile viewing, the serve process built no cache layer, so it read only what ingest wrote.\n")
+		} else {
+			fmt.Fprintf(b, "\nWhile viewing, the serve process built these cache layers rather than restoring them: %s.\n", kindList(r.ServeViewing.BuiltLayers))
+		}
+		if extra := newKinds(r.ServeViewing.BuiltLayers, r.Serve.BuiltLayers); len(extra) > 0 {
+			fmt.Fprintf(b, "The check then built: %s.\n", kindList(extra))
+		}
+		if len(r.ServeSteps) > 0 {
+			b.WriteString("\n| serve step | status | time | answer | built | restored | kept |\n|---|---|---|---|---|---|---|\n")
+			for _, s := range r.ServeSteps {
+				fmt.Fprintf(b, "| %s | %s | %s | %s | %d | %d | %d |\n", s.Step, statusCell(s), s.Duration.Round(time.Millisecond), mib(s.Answer), s.Built, s.Restored, s.Kept)
+			}
+		}
+	}
 	if len(p.Viewers) > 0 {
 		b.WriteString("\n| viewers at once | design | failed | time | live | peak | built | restored |\n|---|---|---|---|---|---|---|---|\n")
 		for _, v := range p.Viewers {
@@ -389,3 +416,56 @@ func size(n int64) string {
 
 // mib is n bytes in mebibytes, to one decimal.
 func mib(n int64) string { return fmt.Sprintf("%.1f MiB", float64(n)/(1<<20)) }
+
+// RolesRun is agni trial --profile --roles: the design prepared by an ingest process, then served by
+// another over the same stores, each its own process (agni issue 2265). It names no design.
+type RolesRun struct {
+	// Designs counts the designs the ingest process added from the folder, and PrepareTook is how
+	// long it took to add and prepare them all.
+	Designs     int           `json:"designs"`
+	PrepareTook time.Duration `json:"prepare_took_ns"`
+	// Ingest and Serve are each process's run, from its own --diagnostics lines. ServeViewing is the
+	// serve process once the viewer had walked the design, before a check, and Serve the same
+	// process after the check.
+	Ingest       ProcessRun `json:"ingest"`
+	ServeViewing ProcessRun `json:"serve_viewing"`
+	Serve        ProcessRun `json:"serve"`
+	// ServeSteps are the viewer's steps on the serve process, with what each built, restored and
+	// kept.
+	ServeSteps []ProfileStep `json:"serve_steps,omitempty"`
+}
+
+// kindList joins cache kinds for a sentence.
+func kindList(ks []CacheKind) string {
+	out := ""
+	for i, k := range ks {
+		if i > 0 {
+			out += ", "
+		}
+		out += string(k)
+	}
+	return out
+}
+
+// statusCell is a step's status, with its error's kind when it failed.
+func statusCell(s ProfileStep) string {
+	if s.Error != ErrorNone {
+		return string(s.Status) + " (" + string(s.Error) + ")"
+	}
+	return string(s.Status)
+}
+
+// newKinds are the kinds in after that before lacks, in after's order.
+func newKinds(before, after []CacheKind) []CacheKind {
+	seen := map[CacheKind]bool{}
+	for _, k := range before {
+		seen[k] = true
+	}
+	var out []CacheKind
+	for _, k := range after {
+		if !seen[k] {
+			out = append(out, k)
+		}
+	}
+	return out
+}

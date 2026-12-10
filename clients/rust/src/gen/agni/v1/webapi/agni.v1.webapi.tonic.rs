@@ -2098,6 +2098,51 @@ pub mod design_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        pub async fn list_parts(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListPartsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListPartsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.DesignService/ListParts",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("agni.v1.webapi.DesignService", "ListParts"));
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn get_part(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetPartRequest>,
+        ) -> std::result::Result<tonic::Response<super::Part>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.DesignService/GetPart",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("agni.v1.webapi.DesignService", "GetPart"));
+            self.inner.unary(req, path, codec).await
+        }
         pub async fn add_designs(
             &mut self,
             request: impl tonic::IntoRequest<super::AddDesignsRequest>,

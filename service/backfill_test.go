@@ -15,7 +15,7 @@ func TestBackfillQueuesADesignWhoseManifestIsMissingOrStale(t *testing.T) {
 	manifests := NewMemoryManifests()
 	put := func(name string, entries ...*webapi.PartsEntry) {
 		t.Helper()
-		if err := manifests.Put(ctx, name, &webapi.PartsManifest{Name: manifestName(name), Entries: entries}); err != nil {
+		if _, err := manifests.Put(ctx, name, &webapi.PartsManifest{Name: manifestName(name), Entries: entries}, ""); err != nil {
 			t.Fatal(err)
 		}
 	}

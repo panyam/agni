@@ -32,6 +32,7 @@ func trialCmd() *cobra.Command {
 	var profile bool
 	var viewers int
 	var boardParts bool
+	var roles bool
 	warmSeeds := true
 	cmd := &cobra.Command{
 		Use:   "trial <design>",
@@ -54,7 +55,7 @@ func trialCmd() *cobra.Command {
 			// server's memory.
 			var prof *feedback.Profile
 			if profile {
-				if prof, err = profileDesign(cmd.Context(), args[0], profileOptions{viewers: viewers, noWarmSeeds: !warmSeeds, boardParts: boardParts}); err != nil {
+				if prof, err = profileDesign(cmd.Context(), args[0], profileOptions{viewers: viewers, noWarmSeeds: !warmSeeds, boardParts: boardParts, roles: roles}); err != nil {
 					return err
 				}
 			}
@@ -86,6 +87,7 @@ func trialCmd() *cobra.Command {
 	cmd.Flags().BoolVar(&boardParts, "parts", true, "with --profile, run the server as agni serve --parts does, answering the board's layers and the sheets from their parts on disk and dropping the packed board and the drawing (agni issues 2237 and 2240). --parts=false profiles the kept path, so a profile with it and one without compare the two in one build")
 	cmd.Flags().BoolVar(&boardParts, "board-parts", true, "the old name of --parts")
 	_ = cmd.Flags().MarkDeprecated("board-parts", "use --parts")
+	cmd.Flags().BoolVar(&roles, "roles", false, "with --profile, also run the design as a deployment that splits ingest from serving would (agni issue 2265): an agni serve process takes the design's folder through --ingest-mount and prepares its parts, then stops, and another serves it from the same stores with no mount. The report gains each process's peak, live heap and CPU from its own --diagnostics lines, and every cache layer the serve process built rather than restored")
 	cmd.Flags().IntVar(&viewers, "viewers", 5, "with --profile, how many viewers open the design at once, first on the warm server and then on a fresh one. 0 measures one viewer alone")
 	outFileFlag(cmd, &outPath)
 	return cmd

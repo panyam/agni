@@ -88,4 +88,70 @@ public interface PartsManifestOrBuilder extends
    * <code>.google.protobuf.Timestamp update_time = 3 [json_name = "updateTime"];</code>
    */
   com.google.protobuf.TimestampOrBuilder getUpdateTimeOrBuilder();
+
+  /**
+   * <pre>
+   * generation counts the manifest's writes. A writer reads it, makes its parts, and writes the
+   * manifest only while the stored one is still at the generation it read, so two servers preparing
+   * one design can't both win (agni issue 2265). A manifest never written is at 0.
+   * </pre>
+   *
+   * <code>int64 generation = 4 [json_name = "generation"];</code>
+   * @return The generation.
+   */
+  long getGeneration();
+
+  /**
+   * <pre>
+   * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+   * variant and item. A build that makes an item again keeps its name, and a build that no longer
+   * makes an item drops it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.webapi.PartName> 
+      getPartsList();
+  /**
+   * <pre>
+   * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+   * variant and item. A build that makes an item again keeps its name, and a build that no longer
+   * makes an item drops it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.PartName getParts(int index);
+  /**
+   * <pre>
+   * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+   * variant and item. A build that makes an item again keeps its name, and a build that no longer
+   * makes an item drops it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+   */
+  int getPartsCount();
+  /**
+   * <pre>
+   * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+   * variant and item. A build that makes an item again keeps its name, and a build that no longer
+   * makes an item drops it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.webapi.PartNameOrBuilder> 
+      getPartsOrBuilderList();
+  /**
+   * <pre>
+   * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+   * variant and item. A build that makes an item again keeps its name, and a build that no longer
+   * makes an item drops it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.PartNameOrBuilder getPartsOrBuilder(
+      int index);
 }

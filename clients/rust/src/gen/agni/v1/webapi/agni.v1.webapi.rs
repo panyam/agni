@@ -4005,6 +4005,100 @@ pub struct PartsManifest {
     pub entries: ::prost::alloc::vec::Vec<PartsEntry>,
     #[prost(message, optional, tag="3")]
     pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// generation counts the manifest's writes. A writer reads it, makes its parts, and writes the
+    /// manifest only while the stored one is still at the generation it read, so two servers preparing
+    /// one design can't both win (agni issue 2265). A manifest never written is at 0.
+    #[prost(int64, tag="4")]
+    pub generation: i64,
+    /// parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+    /// variant and item. A build that makes an item again keeps its name, and a build that no longer
+    /// makes an item drops it.
+    #[prost(message, repeated, tag="5")]
+    pub parts: ::prost::alloc::vec::Vec<PartName>,
+}
+/// PartName is the name a design's part keeps from one build to the next.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PartName {
+    /// part is the last element of the part's name, "designs/{design}/parts/{part}", minted when a
+    /// build first made the item.
+    #[prost(string, tag="1")]
+    pub part: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub producer: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub variant: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub item: ::prost::alloc::string::String,
+    /// create_time is when a build first made the item, and update_time when its bytes last changed.
+    #[prost(message, optional, tag="5")]
+    pub create_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="6")]
+    pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// ref is the part's bytes as the last build made them, so a build can tell an update from the
+    /// same bytes again, and ListParts answers each part's hash, size and type without reading its
+    /// catalog.
+    #[prost(message, optional, tag="7")]
+    pub r#ref: ::core::option::Option<PartRef>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListPartsRequest {
+    /// "designs/{design}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    /// page_size is the most parts to return. 0 uses the server's default.
+    #[prost(int32, tag="2")]
+    pub page_size: i32,
+    /// page_token continues a previous call. An empty token starts at the first part.
+    #[prost(string, tag="3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListPartsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub parts: ::prost::alloc::vec::Vec<Part>,
+    /// next_page_token is empty when the last page has been reached.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetPartRequest {
+    /// "designs/{design}/parts/{part}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Part is one piece of a design's data the server keeps (agni issue 2265), such as one board
+/// layer's geometry or one sheet's drawing. Its name stays while the design changes: a write that
+/// makes the same item from new files updates the part, and its bytes, ref and etag change. The bytes
+/// themselves are stored once by their hash, and raw_uri fetches them.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Part {
+    /// name is "designs/{design}/parts/{part}". The server mints {part} when a build first makes the
+    /// item, and keeps it after. Output only.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// producer, variant and item say what the part is within its design: what made it, such as
+    /// "board" or "sheets", the variant, such as a sheets layout, and the item, such as
+    /// "F.Cu/geometry" or a sheet's id.
+    #[prost(string, tag="2")]
+    pub producer: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub variant: ::prost::alloc::string::String,
+    #[prost(string, tag="4")]
+    pub item: ::prost::alloc::string::String,
+    /// ref is the part's bytes: their hash, size, type and encodings.
+    #[prost(message, optional, tag="5")]
+    pub r#ref: ::core::option::Option<PartRef>,
+    /// raw_uri fetches the bytes, "/parts/{hash}" with a token when the server hands them out. It names
+    /// the bytes by their hash, so a client may cache what it fetched for good.
+    #[prost(string, tag="6")]
+    pub raw_uri: ::prost::alloc::string::String,
+    /// etag is the part's bytes' hash, and changes whenever the part does.
+    #[prost(string, tag="7")]
+    pub etag: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="8")]
+    pub create_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="9")]
+    pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
 }
 /// PartsEntry is one producer's parts for one variant of a design.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

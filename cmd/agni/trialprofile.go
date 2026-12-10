@@ -50,6 +50,9 @@ type profileOptions struct {
 	noWarmSeeds bool
 	// boardParts runs every server as `agni serve --parts` does (agni issues 2237 and 2240).
 	boardParts bool
+	// roles adds a run of the design through an ingest process and a serve process apart (agni
+	// issue 2265).
+	roles bool
 }
 
 func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback.Profile, error) {
@@ -145,6 +148,12 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 			return nil, err
 		}
 		p.Viewers = append(p.Viewers, restored)
+	}
+
+	if o.roles {
+		if p.Roles, err = rolesRun(ctx, filepath.Dir(localOf(src.NetlistURI))); err != nil {
+			return nil, fmt.Errorf("--roles: %w", err)
+		}
 	}
 
 	p.MaxRSS = maxRSS()
@@ -584,6 +593,9 @@ type profileViewer struct {
 	srv *profileServer
 	def *webapi.Snapshot
 	id  string
+	// noCheck ends the walk before its check, for a run that measures viewing apart (agni issue
+	// 2265).
+	noCheck bool
 }
 
 // errStepSkipped marks a step the design gave nothing to do, such as the board's on a design with
@@ -654,6 +666,9 @@ func (v *profileViewer) walk(ctx context.Context, report func(feedback.ViewerSte
 		}
 		return v.srv.getCall(ctx, "DesignViewService/GetBoardLayers", &webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: layers}, nil, c)
 	})
+	if v.noCheck {
+		return
+	}
 	step(feedback.ViewCheck, func(c *stepCost) error {
 		if snap == "" {
 			return errStepSkipped

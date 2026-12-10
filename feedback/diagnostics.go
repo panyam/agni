@@ -1,6 +1,11 @@
 package feedback
 
-import "time"
+import (
+	"bufio"
+	"encoding/json"
+	"io"
+	"time"
+)
 
 // The lines `agni serve --diagnostics` writes, one JSON object to a line (agni issue 2123). A team
 // running agni serve sizes its pods from them without sending us a design. As in the Profile, every
@@ -97,4 +102,73 @@ type DiagStep struct {
 	// each in order (agni issue 2309). A layer outside CacheKindOf's list reads as "other", so the
 	// line still names no design. A step that built nothing has none.
 	BuiltLayers []CacheKind `json:"built_layers,omitempty"`
+}
+
+// ProcessRun is what one server process did, read back from its --diagnostics lines, as agni trial
+// --profile --roles reads an ingest process and a serve process apart (agni issue 2265). Each has its
+// own Go heap, so neither's garbage reaches the other's numbers.
+type ProcessRun struct {
+	// Peak is the most memory the process held from the OS at any sample, and Live the heap the last
+	// interval's collection left. LivePeak is the most that heap reached at any interval's end.
+	Peak     int64 `json:"peak_bytes"`
+	Live     int64 `json:"live_bytes"`
+	LivePeak int64 `json:"live_peak_bytes"`
+	// CPU is the CPU time over every interval.
+	CPU time.Duration `json:"cpu_ns"`
+	// CacheHeld is what the design cache held at the last interval, and CachePeak the most it held at
+	// any.
+	CacheHeld int64 `json:"cache_held_bytes"`
+	CachePeak int64 `json:"cache_peak_bytes"`
+	// Requests counts every request over the run.
+	Requests int `json:"requests"`
+	// Built and Restored count the cached reads its design lines say were built or restored, and
+	// BuiltLayers names each layer built, once, in the order first seen.
+	Built       int         `json:"built"`
+	Restored    int         `json:"restored"`
+	BuiltLayers []CacheKind `json:"built_layers,omitempty"`
+}
+
+// ReadDiagnostics reads a --diagnostics file's lines into a ProcessRun. A line that isn't JSON, or is
+// of a kind it doesn't know, is passed over, so a file cut short by a stop still reads.
+func ReadDiagnostics(r io.Reader) (ProcessRun, error) {
+	var run ProcessRun
+	seen := map[CacheKind]bool{}
+	sc := bufio.NewScanner(r)
+	sc.Buffer(make([]byte, 0, 64<<10), 16<<20)
+	for sc.Scan() {
+		var head struct {
+			Kind DiagKind `json:"kind"`
+		}
+		if json.Unmarshal(sc.Bytes(), &head) != nil {
+			continue
+		}
+		switch head.Kind {
+		case DiagInterval:
+			var l IntervalLine
+			if json.Unmarshal(sc.Bytes(), &l) != nil {
+				continue
+			}
+			run.Peak = max(run.Peak, l.Peak)
+			run.Live, run.LivePeak = l.Live, max(run.LivePeak, l.Live)
+			run.CPU += l.CPU
+			run.CacheHeld, run.CachePeak = l.CacheHeld, max(run.CachePeak, l.CacheHeld)
+			run.Requests += l.Requests
+		case DiagDesign:
+			var l DesignLine
+			if json.Unmarshal(sc.Bytes(), &l) != nil {
+				continue
+			}
+			for _, s := range l.Steps {
+				run.Built += s.Built
+				run.Restored += s.Restored
+				for _, k := range s.BuiltLayers {
+					if !seen[k] {
+						seen[k] = true
+						run.BuiltLayers = append(run.BuiltLayers, k)
+					}
+				}
+			}
+		}
+	}
+	return run, sc.Err()
 }

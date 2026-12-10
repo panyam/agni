@@ -379,23 +379,23 @@ func (s *DesignViewService) readPart(ctx context.Context, snap Snap, p partProdu
 // preparedCatalog builds or restores p's catalog for variant of snap, puts back any part the store
 // lost, and writes the catalog itself as a part, which a manifest names. It answers the catalog's ref
 // and how many parts the catalog names.
-func (s *DesignViewService) preparedCatalog(ctx context.Context, snap Snap, p partProducer, variant string) (*webapi.PartRef, int, error) {
+func (s *DesignViewService) preparedCatalog(ctx context.Context, snap Snap, p partProducer, variant string) (*webapi.PartRef, []partItem, error) {
 	cat, err := s.partCatalog(ctx, snap, p, variant)
 	if err != nil {
-		return nil, 0, err
+		return nil, nil, err
 	}
 	if err := s.ensureParts(ctx, snap, p, variant, cat); err != nil {
-		return nil, 0, err
+		return nil, nil, err
 	}
 	part, err := newPart(cat)
 	if err != nil {
-		return nil, 0, err
+		return nil, nil, err
 	}
 	w := s.writeParts(ctx, nil)
 	if err := errors.Join(w.put(part), w.wait()); err != nil {
-		return nil, 0, err
+		return nil, nil, err
 	}
-	return part.ref, len(p.refs(cat)), nil
+	return part.ref, itemsOf(cat), nil
 }
 
 // GetParts answers the catalog of parts the request's kind names, with every part in the store and,
@@ -419,6 +419,12 @@ func (s *DesignViewService) GetParts(ctx context.Context, req *webapi.GetPartsRe
 // partTokens mints a token for each of refs, or none under no WithPartTokens. The expiry is rounded
 // to half the TTL, so every call in one window mints the same token, a part's URL stays the same,
 // and the browser's cache answers a reload. A token lives between half the TTL and the whole of it.
+// PartTokens is partTokens for another service that hands out part links, such as DesignService's
+// ListParts (agni issue 2265).
+func (s *DesignViewService) PartTokens(refs []*webapi.PartRef) (map[string]string, error) {
+	return s.partTokens(refs)
+}
+
 func (s *DesignViewService) partTokens(refs []*webapi.PartRef) (map[string]string, error) {
 	if len(s.partTokenKey) == 0 {
 		return nil, nil

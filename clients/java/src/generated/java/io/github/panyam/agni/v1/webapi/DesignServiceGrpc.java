@@ -363,6 +363,68 @@ public final class DesignServiceGrpc {
     return getGetPartsManifestMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListPartsRequest,
+      io.github.panyam.agni.v1.webapi.ListPartsResponse> getListPartsMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListParts",
+      requestType = io.github.panyam.agni.v1.webapi.ListPartsRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.ListPartsResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListPartsRequest,
+      io.github.panyam.agni.v1.webapi.ListPartsResponse> getListPartsMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListPartsRequest, io.github.panyam.agni.v1.webapi.ListPartsResponse> getListPartsMethod;
+    if ((getListPartsMethod = DesignServiceGrpc.getListPartsMethod) == null) {
+      synchronized (DesignServiceGrpc.class) {
+        if ((getListPartsMethod = DesignServiceGrpc.getListPartsMethod) == null) {
+          DesignServiceGrpc.getListPartsMethod = getListPartsMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ListPartsRequest, io.github.panyam.agni.v1.webapi.ListPartsResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListParts"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListPartsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListPartsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new DesignServiceMethodDescriptorSupplier("ListParts"))
+              .build();
+        }
+      }
+    }
+    return getListPartsMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetPartRequest,
+      io.github.panyam.agni.v1.webapi.Part> getGetPartMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetPart",
+      requestType = io.github.panyam.agni.v1.webapi.GetPartRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.Part.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetPartRequest,
+      io.github.panyam.agni.v1.webapi.Part> getGetPartMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetPartRequest, io.github.panyam.agni.v1.webapi.Part> getGetPartMethod;
+    if ((getGetPartMethod = DesignServiceGrpc.getGetPartMethod) == null) {
+      synchronized (DesignServiceGrpc.class) {
+        if ((getGetPartMethod = DesignServiceGrpc.getGetPartMethod) == null) {
+          DesignServiceGrpc.getGetPartMethod = getGetPartMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetPartRequest, io.github.panyam.agni.v1.webapi.Part>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetPart"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetPartRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.Part.getDefaultInstance()))
+              .setSchemaDescriptor(new DesignServiceMethodDescriptorSupplier("GetPart"))
+              .build();
+        }
+      }
+    }
+    return getGetPartMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.AddDesignsRequest,
       io.github.panyam.agni.v1.webapi.AddDesignsResponse> getAddDesignsMethod;
 
@@ -912,12 +974,38 @@ public final class DesignServiceGrpc {
      * and the manifest says for each kind which version of the design's files its parts were made
      * from, whether they are done, and the catalog that lists them. name is
      * "designs/{design}/partsManifest". A design the server has not prepared answers an empty
-     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION. ListParts lists the
+     * parts themselves (agni issue 2265). The manifest keeps each producer's build state, which moves
+     * to the design's operations with agni issue 2318.
      * </pre>
      */
     default void getPartsManifest(io.github.panyam.agni.v1.webapi.GetPartsManifestRequest request,
         io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.PartsManifest> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetPartsManifestMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ListParts lists a design's parts (agni issue 2265): each board layer's geometry, keys and
+     * features, the stack, the outline and the footprints, and each schematic sheet's drawing, with
+     * what each is and where its bytes are. parent is "designs/{design}". A design the server has not
+     * prepared lists none, and one whose server keeps no parts is FAILED_PRECONDITION.
+     * </pre>
+     */
+    default void listParts(io.github.panyam.agni.v1.webapi.ListPartsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListPartsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListPartsMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * GetPart answers one of a design's parts by its name, "designs/{design}/parts/{part}". A part
+     * the design no longer has is NOT_FOUND.
+     * </pre>
+     */
+    default void getPart(io.github.panyam.agni.v1.webapi.GetPartRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Part> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetPartMethod(), responseObserver);
     }
 
     /**
@@ -1267,13 +1355,41 @@ public final class DesignServiceGrpc {
      * and the manifest says for each kind which version of the design's files its parts were made
      * from, whether they are done, and the catalog that lists them. name is
      * "designs/{design}/partsManifest". A design the server has not prepared answers an empty
-     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION. ListParts lists the
+     * parts themselves (agni issue 2265). The manifest keeps each producer's build state, which moves
+     * to the design's operations with agni issue 2318.
      * </pre>
      */
     public void getPartsManifest(io.github.panyam.agni.v1.webapi.GetPartsManifestRequest request,
         io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.PartsManifest> responseObserver) {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getGetPartsManifestMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ListParts lists a design's parts (agni issue 2265): each board layer's geometry, keys and
+     * features, the stack, the outline and the footprints, and each schematic sheet's drawing, with
+     * what each is and where its bytes are. parent is "designs/{design}". A design the server has not
+     * prepared lists none, and one whose server keeps no parts is FAILED_PRECONDITION.
+     * </pre>
+     */
+    public void listParts(io.github.panyam.agni.v1.webapi.ListPartsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListPartsResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListPartsMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * GetPart answers one of a design's parts by its name, "designs/{design}/parts/{part}". A part
+     * the design no longer has is NOT_FOUND.
+     * </pre>
+     */
+    public void getPart(io.github.panyam.agni.v1.webapi.GetPartRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Part> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetPartMethod(), getCallOptions()), request, responseObserver);
     }
 
     /**
@@ -1603,12 +1719,38 @@ public final class DesignServiceGrpc {
      * and the manifest says for each kind which version of the design's files its parts were made
      * from, whether they are done, and the catalog that lists them. name is
      * "designs/{design}/partsManifest". A design the server has not prepared answers an empty
-     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION. ListParts lists the
+     * parts themselves (agni issue 2265). The manifest keeps each producer's build state, which moves
+     * to the design's operations with agni issue 2318.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.PartsManifest getPartsManifest(io.github.panyam.agni.v1.webapi.GetPartsManifestRequest request) throws io.grpc.StatusException {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getGetPartsManifestMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ListParts lists a design's parts (agni issue 2265): each board layer's geometry, keys and
+     * features, the stack, the outline and the footprints, and each schematic sheet's drawing, with
+     * what each is and where its bytes are. parent is "designs/{design}". A design the server has not
+     * prepared lists none, and one whose server keeps no parts is FAILED_PRECONDITION.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListPartsResponse listParts(io.github.panyam.agni.v1.webapi.ListPartsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListPartsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetPart answers one of a design's parts by its name, "designs/{design}/parts/{part}". A part
+     * the design no longer has is NOT_FOUND.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Part getPart(io.github.panyam.agni.v1.webapi.GetPartRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetPartMethod(), getCallOptions(), request);
     }
 
     /**
@@ -1927,12 +2069,38 @@ public final class DesignServiceGrpc {
      * and the manifest says for each kind which version of the design's files its parts were made
      * from, whether they are done, and the catalog that lists them. name is
      * "designs/{design}/partsManifest". A design the server has not prepared answers an empty
-     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION. ListParts lists the
+     * parts themselves (agni issue 2265). The manifest keeps each producer's build state, which moves
+     * to the design's operations with agni issue 2318.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.PartsManifest getPartsManifest(io.github.panyam.agni.v1.webapi.GetPartsManifestRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getGetPartsManifestMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ListParts lists a design's parts (agni issue 2265): each board layer's geometry, keys and
+     * features, the stack, the outline and the footprints, and each schematic sheet's drawing, with
+     * what each is and where its bytes are. parent is "designs/{design}". A design the server has not
+     * prepared lists none, and one whose server keeps no parts is FAILED_PRECONDITION.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListPartsResponse listParts(io.github.panyam.agni.v1.webapi.ListPartsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListPartsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetPart answers one of a design's parts by its name, "designs/{design}/parts/{part}". A part
+     * the design no longer has is NOT_FOUND.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Part getPart(io.github.panyam.agni.v1.webapi.GetPartRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetPartMethod(), getCallOptions(), request);
     }
 
     /**
@@ -2261,13 +2429,41 @@ public final class DesignServiceGrpc {
      * and the manifest says for each kind which version of the design's files its parts were made
      * from, whether they are done, and the catalog that lists them. name is
      * "designs/{design}/partsManifest". A design the server has not prepared answers an empty
-     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
+     * manifest, and one whose server keeps no parts answers FAILED_PRECONDITION. ListParts lists the
+     * parts themselves (agni issue 2265). The manifest keeps each producer's build state, which moves
+     * to the design's operations with agni issue 2318.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.PartsManifest> getPartsManifest(
         io.github.panyam.agni.v1.webapi.GetPartsManifestRequest request) {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getGetPartsManifestMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * ListParts lists a design's parts (agni issue 2265): each board layer's geometry, keys and
+     * features, the stack, the outline and the footprints, and each schematic sheet's drawing, with
+     * what each is and where its bytes are. parent is "designs/{design}". A design the server has not
+     * prepared lists none, and one whose server keeps no parts is FAILED_PRECONDITION.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ListPartsResponse> listParts(
+        io.github.panyam.agni.v1.webapi.ListPartsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListPartsMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * GetPart answers one of a design's parts by its name, "designs/{design}/parts/{part}". A part
+     * the design no longer has is NOT_FOUND.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.Part> getPart(
+        io.github.panyam.agni.v1.webapi.GetPartRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetPartMethod(), getCallOptions()), request);
     }
 
     /**
@@ -2447,17 +2643,19 @@ public final class DesignServiceGrpc {
   private static final int METHODID_BATCH_UPDATE_ARTIFACTS = 8;
   private static final int METHODID_IMPORT_DESIGN_FILES = 9;
   private static final int METHODID_GET_PARTS_MANIFEST = 10;
-  private static final int METHODID_ADD_DESIGNS = 11;
-  private static final int METHODID_DELETE_ARTIFACT = 12;
-  private static final int METHODID_LINK_ARTIFACT = 13;
-  private static final int METHODID_UNLINK_ARTIFACT = 14;
-  private static final int METHODID_SYNC_DESIGN = 15;
-  private static final int METHODID_LIST_DESIGN_REVISIONS = 16;
-  private static final int METHODID_IMPORT_DESIGN = 17;
-  private static final int METHODID_CREATE_REPORT = 18;
-  private static final int METHODID_GET_REPORT = 19;
-  private static final int METHODID_LIST_REPORTS = 20;
-  private static final int METHODID_DELETE_REPORT = 21;
+  private static final int METHODID_LIST_PARTS = 11;
+  private static final int METHODID_GET_PART = 12;
+  private static final int METHODID_ADD_DESIGNS = 13;
+  private static final int METHODID_DELETE_ARTIFACT = 14;
+  private static final int METHODID_LINK_ARTIFACT = 15;
+  private static final int METHODID_UNLINK_ARTIFACT = 16;
+  private static final int METHODID_SYNC_DESIGN = 17;
+  private static final int METHODID_LIST_DESIGN_REVISIONS = 18;
+  private static final int METHODID_IMPORT_DESIGN = 19;
+  private static final int METHODID_CREATE_REPORT = 20;
+  private static final int METHODID_GET_REPORT = 21;
+  private static final int METHODID_LIST_REPORTS = 22;
+  private static final int METHODID_DELETE_REPORT = 23;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -2519,6 +2717,14 @@ public final class DesignServiceGrpc {
         case METHODID_GET_PARTS_MANIFEST:
           serviceImpl.getPartsManifest((io.github.panyam.agni.v1.webapi.GetPartsManifestRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.PartsManifest>) responseObserver);
+          break;
+        case METHODID_LIST_PARTS:
+          serviceImpl.listParts((io.github.panyam.agni.v1.webapi.ListPartsRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListPartsResponse>) responseObserver);
+          break;
+        case METHODID_GET_PART:
+          serviceImpl.getPart((io.github.panyam.agni.v1.webapi.GetPartRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Part>) responseObserver);
           break;
         case METHODID_ADD_DESIGNS:
           serviceImpl.addDesigns((io.github.panyam.agni.v1.webapi.AddDesignsRequest) request,
@@ -2660,6 +2866,20 @@ public final class DesignServiceGrpc {
               io.github.panyam.agni.v1.webapi.PartsManifest>(
                 service, METHODID_GET_PARTS_MANIFEST)))
         .addMethod(
+          getListPartsMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.ListPartsRequest,
+              io.github.panyam.agni.v1.webapi.ListPartsResponse>(
+                service, METHODID_LIST_PARTS)))
+        .addMethod(
+          getGetPartMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.GetPartRequest,
+              io.github.panyam.agni.v1.webapi.Part>(
+                service, METHODID_GET_PART)))
+        .addMethod(
           getAddDesignsMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
             new MethodHandlers<
@@ -2795,6 +3015,8 @@ public final class DesignServiceGrpc {
               .addMethod(getBatchUpdateArtifactsMethod())
               .addMethod(getImportDesignFilesMethod())
               .addMethod(getGetPartsManifestMethod())
+              .addMethod(getListPartsMethod())
+              .addMethod(getGetPartMethod())
               .addMethod(getAddDesignsMethod())
               .addMethod(getDeleteArtifactMethod())
               .addMethod(getLinkArtifactMethod())
