@@ -108,13 +108,26 @@ func TestSheetsPinWithinAQuarter(t *testing.T) {
 	}
 	defer rel()
 	_, err = c.reservePin("s2", sheetPinKind, 100<<10, "sheet 2's part")
-	if !errors.Is(err, ErrResourceExhausted) || !strings.Contains(err.Error(), "a quarter of --design-cache-bytes") {
+	if !errors.Is(err, ErrResourceExhausted) || !strings.Contains(err.Error(), "a quarter of --cache-design-bytes") {
 		t.Errorf("a second sheet past the quarter: %v; want ErrResourceExhausted naming a quarter", err)
 	}
 	if rb, err := c.reservePin("b", boardPinKind, 400<<10, "a layer"); err != nil {
 		t.Errorf("a 400 KiB board layer beside the sheets: %v; want room in the board's half", err)
 	} else {
 		rb()
+	}
+}
+
+// A share set on the cache replaces its kind's default, and leaves the other kinds' (agni issue 2334).
+func TestASetShareBoundsItsKind(t *testing.T) {
+	c := NewDesignCache(100).WithBudget(1000 << 10).WithPinShares(map[string]float64{sheetPinKind: 0.1})
+	if _, err := c.reservePin("s", sheetPinKind, 200<<10, "a sheet"); !errors.Is(err, ErrResourceExhausted) || !strings.Contains(err.Error(), "10% of") {
+		t.Errorf("a 200 KiB sheet against a 100 KiB share: %v; want a refusal naming 10%%", err)
+	}
+	if rel, err := c.reservePin("b", boardPinKind, 400<<10, "a layer"); err != nil {
+		t.Errorf("the board kept its default half: %v", err)
+	} else {
+		rel()
 	}
 }
 

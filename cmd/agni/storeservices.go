@@ -268,7 +268,7 @@ type trimmer interface {
 // open is never pulled from under them.
 const viewIdle = time.Hour
 
-// trimUploads keeps --uploads-cache's copies under max bytes (agni issue 2305). It trims the copies
+// trimUploads keeps --cache-uploads-dir's copies under max bytes (agni issue 2305). It trims the copies
 // read longest ago, and when the views still link too many, drops the views of designs no one read
 // in viewIdle and trims again. The bucket holds every file, so a read brings back whatever went.
 // max 0, or a store whose copies can't be trimmed, trims nothing.
@@ -282,24 +282,24 @@ func trimUploads(ctx context.Context, dirStore *projects.DirStore, max int64, lo
 	}
 	removed, held, err := t.Trim(ctx, max)
 	if err != nil {
-		return fmt.Errorf("trimming --uploads-cache: %w", err)
+		return fmt.Errorf("trimming --cache-uploads-dir: %w", err)
 	}
 	views := 0
 	if held > max {
 		if views, err = dirStore.DropViewsReadBefore(time.Now().Add(-viewIdle)); err != nil {
-			return fmt.Errorf("trimming --uploads-cache: %w", err)
+			return fmt.Errorf("trimming --cache-uploads-dir: %w", err)
 		}
 		n := 0
 		if n, held, err = t.Trim(ctx, max); err != nil {
-			return fmt.Errorf("trimming --uploads-cache: %w", err)
+			return fmt.Errorf("trimming --cache-uploads-dir: %w", err)
 		}
 		removed += n
 	}
 	if removed+views > 0 {
-		fmt.Fprintf(log, "note: trimmed --uploads-cache to %d bytes of %d: %d copies and %d unread design views\n", held, max, removed, views)
+		fmt.Fprintf(log, "note: trimmed --cache-uploads-dir to %d bytes of %d: %d copies and %d unread design views\n", held, max, removed, views)
 	}
 	if held > max {
-		fmt.Fprintf(log, "warning: --uploads-cache holds %d bytes, past its %d, since views read within %s link the rest\n", held, max, viewIdle)
+		fmt.Fprintf(log, "warning: --cache-uploads-dir holds %d bytes, past its %d, since views read within %s link the rest\n", held, max, viewIdle)
 	}
 	return nil
 }

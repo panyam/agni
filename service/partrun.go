@@ -109,15 +109,28 @@ func withPartRun[T any](ctx context.Context, f func(context.Context) (T, error))
 // not named takes half.
 var defaultPinShares = map[string]float64{boardPinKind: 0.5, sheetPinKind: 0.25}
 
-// pinShare is the part of the budget kind's pinned parts may hold.
-func pinShare(kind string) float64 {
+// pinShare is the part of the budget kind's pinned parts may hold: the share WithPinShares set, else
+// the default. b's mu is held.
+func (b *byteBudget) pinShare(kind string) float64 {
+	if f, ok := b.shares[kind]; ok {
+		return f
+	}
 	if f, ok := defaultPinShares[kind]; ok {
 		return f
 	}
 	return 0.5
 }
 
-// shareWords names a share of --design-cache-bytes for an error, such as "a quarter of".
+// DefaultPinShare is kind's share of the byte budget when nothing sets one: "board" or "sheets".
+func DefaultPinShare(kind string) float64 { return defaultPinShares[kind] }
+
+// The kinds of part a run pins, for WithPinShares.
+const (
+	BoardPinKind  = boardPinKind
+	SheetsPinKind = sheetPinKind
+)
+
+// shareWords names a share of --cache-design-bytes for an error, such as "a quarter of".
 func shareWords(f float64) string {
 	switch f {
 	case 0.5:
@@ -147,14 +160,14 @@ func (c *DesignCache) reservePin(key, kind string, need int64, what string) (fun
 	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	frac := pinShare(kind)
+	frac := b.pinShare(kind)
 	share := int64(float64(b.limit) * frac)
 	if b.pinned == nil {
 		b.pinned, b.pinReserved = map[string]int64{}, map[string]int64{}
 	}
 	if held := b.pinned[kind] + b.pinReserved[kind]; held+need > share {
 		b.refusals.Add(1)
-		return nil, fmt.Errorf("%w: %s needs about %d MB, and a run's %s parts already hold %d MB of the %d MB they may (%s --design-cache-bytes)",
+		return nil, fmt.Errorf("%w: %s needs about %d MB, and a run's %s parts already hold %d MB of the %d MB they may (%s --cache-design-bytes)",
 			ErrResourceExhausted, what, mb(need), kind, mb(held), mb(share), shareWords(frac))
 	}
 	b.pinReserved[kind] += need

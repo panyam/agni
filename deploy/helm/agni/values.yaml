@@ -118,7 +118,8 @@ bootstrap: {}
 # access lets people who sign in read a private repo with no GitHub token of their own (agni issue
 # 1889). "Opening a private repo to everyone who signs in" in the server guide has the patterns.
 # A bucket answers_store keeps a copy of each part on the data volume, at /var/lib/agni/parts-cache,
-# so a restarted pod sends the parts from disk (agni issue 2277). parts_cache here names another folder.
+# so a restarted pod sends the parts from disk (agni issue 2277). cache: {parts: {dir: ...}} here
+# names another folder.
 # The chart sets the address, store, uploads, sign-in and secrets itself, and its own value wins over
 # the same key here. A secret stays a file: or env: reference, never the secret itself.
 serve: {}
@@ -159,6 +160,20 @@ uploads: ""
 # takes half the space the cache can use when the pod starts, and 0 bounds nothing.
 uploadsCache:
   maxBytes: ""
+
+# The server's caches, written into serve.yaml's cache: section (agni issue 2334).
+#   design.bytes: how many bytes the kept reads may hold, --cache-design-bytes. Empty takes half the
+#     pod's memory limit, or of GOMEMLIMIT.
+#   design.boardShare and design.sheetsShare: the part of design.bytes the board parts and the
+#     schematic sheet parts one request holds may take. Empty takes a half and a quarter.
+#   uploads.maxBytes: as uploadsCache.maxBytes above, which it replaces.
+cache:
+  design:
+    bytes: ""
+    boardShare: ""
+    sheetsShare: ""
+  uploads:
+    maxBytes: ""
 
 # A customer's whole Azure setup (agni issues 1910 and 2267). The chart writes it into serve.yaml's
 # azure: section, which agni serve expands to its flags. Leave a key empty to leave its part off.

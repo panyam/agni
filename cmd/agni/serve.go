@@ -107,6 +107,7 @@ func serveCmd() *cobra.Command {
 	var wasmMaxBytes int64
 	var embedOrigins []string
 	var designCache, coldOpens int
+	var boardShare, sheetsShare float64
 	var designCacheBytesFlag int64
 	var designFilesMaxBytes int64
 	var brandName, brandLogo, brandNote string
@@ -225,6 +226,11 @@ func serveCmd() *cobra.Command {
 			if plan != nil || bootstrapPath != "" {
 				if store == nil || uploadsDir == "" {
 					return fmt.Errorf("--bootstrap makes designs, packs and mounts in the store, so it needs --store and --uploads")
+				}
+			}
+			for name, f := range map[string]float64{"--cache-design-board-share": boardShare, "--cache-design-sheets-share": sheetsShare} {
+				if f <= 0 || f > 1 {
+					return fmt.Errorf("%s %g: want a part of --cache-design-bytes, above 0 and at most 1", name, f)
 				}
 			}
 			if pollEvery < 0 {
@@ -369,6 +375,7 @@ func serveCmd() *cobra.Command {
 				designCache:     designCache,
 				coldOpens:       coldOpens,
 				designBytes:     designBytes,
+				pinShares:       map[string]float64{service.BoardPinKind: boardShare, service.SheetsPinKind: sheetsShare},
 				designFilesMax:  designFilesMaxBytes,
 				brand:           b,
 				uploadMaxBytes:  uploadMaxBytes,
@@ -402,12 +409,18 @@ func serveCmd() *cobra.Command {
 	c.Flags().Int64Var(&uploadMaxBytes, "upload-max-bytes", 1<<30, "how much of the designs clients send as files (agni query --remote and the like) the server keeps, the least recently used dropped past it; a client sends a file again when it is asked for. 0 takes no files from clients")
 	c.Flags().IntVar(&importMaxFiles, "import-max-files", service.DefaultImportMaxFiles, "how many files one upload of a design's folder may hold, from the designs page or agni designs push; past it the server refuses the folder before any file goes up, as a pick that holds build output or a node_modules is refused (agni issue 2204). 0 takes any number")
 	c.Flags().Int64Var(&importMaxBytes, "import-max-bytes", service.DefaultImportMaxBytes, "how many bytes one upload of a design's folder may hold, by the sizes its files list, refused as --import-max-files is (agni issue 2204). 0 takes any size")
-	c.Flags().IntVar(&designCache, "design-cache", defaultDesignCache, "how many reads to keep between requests when --design-cache-bytes bounds nothing: a parse, a derived design, each sheet's drawing, a board, each packed board layer or a built model each count once, so a large board's open holds about 25. With a byte budget the budget alone decides. Each is checked against its files on every use and read again when one changed. 0 keeps none")
+	c.Flags().IntVar(&designCache, "cache-design-entries", defaultDesignCache, "how many reads to keep between requests when --cache-design-bytes bounds nothing: a parse, a derived design, each sheet's drawing, a board, each packed board layer or a built model each count once, so a large board's open holds about 25. With a byte budget the budget alone decides. Each is checked against its files on every use and read again when one changed. 0 keeps none")
+	c.Flags().IntVar(&designCache, "design-cache", defaultDesignCache, "the old name of --cache-design-entries")
+	_ = c.Flags().MarkDeprecated("design-cache", "use --cache-design-entries")
 	c.Flags().StringVar(&brandName, "brand-name", "", "what the web pages, the sign-in page and the reports call this server, in place of Agni, as a deployment names its own (agni issue 1986). The binary and the CLI keep agni's name")
 	c.Flags().StringVar(&brandLogo, "brand-logo", "", "a logo shown with --brand-name on the landing page, the viewer and the sign-in page: an https:// URL, or an image file of up to 1 MB, which the server serves at /brand/logo")
 	c.Flags().StringVar(&brandNote, "brand-note", "", "one line of text under the sign-in page's heading, such as whose server this is")
 	c.Flags().Int64Var(&designFilesMaxBytes, "design-files-max-bytes", service.DesignFilesMaxBytes, "the most a design's files may add up to, an archive's members counted unpacked (agni issue 1998). A design over it opens on the server engine, since the browser would fetch every file, and `check --remote` cannot send it. 0 takes the default")
-	c.Flags().Int64Var(&designCacheBytesFlag, "design-cache-bytes", -1, "how many bytes the kept reads may hold, by estimate. Past it the least recently used go first, and a read that cannot fit is refused with resource_exhausted rather than run. The board parts a check, query or review holds may take half of it. The default, -1, is half of GOMEMLIMIT, or of the container's cgroup memory limit, and bounds nothing when neither is set. 0 bounds nothing")
+	c.Flags().Int64Var(&designCacheBytesFlag, "cache-design-bytes", -1, "how many bytes the kept reads may hold, by estimate. Past it the least recently used go first, and a read that cannot fit is refused with resource_exhausted rather than run. The board parts a check, query or review holds may take half of it. The default, -1, is half of GOMEMLIMIT, or of the container's cgroup memory limit, and bounds nothing when neither is set. 0 bounds nothing")
+	c.Flags().Int64Var(&designCacheBytesFlag, "design-cache-bytes", -1, "the old name of --cache-design-bytes")
+	_ = c.Flags().MarkDeprecated("design-cache-bytes", "use --cache-design-bytes")
+	c.Flags().Float64Var(&boardShare, "cache-design-board-share", service.DefaultPinShare(service.BoardPinKind), "the part of --cache-design-bytes the board parts one check, query or review holds may take, from above 0 to 1 (agni issue 2302). A run that would hold more is refused with resource_exhausted rather than evict every other read. A serve.yaml gives it as cache: {design: {board_share: 0.5}}")
+	c.Flags().Float64Var(&sheetsShare, "cache-design-sheets-share", service.DefaultPinShare(service.SheetsPinKind), "the part of --cache-design-bytes the schematic sheet parts one request holds may take, from above 0 to 1 (agni issue 2334). A request holds one sheet at a time, so a quarter is far more than one sheet needs. Each share is checked on its own")
 	c.Flags().Int64Var(&queryBudgetWarn, "query-budget-warn", defaultQueryBudgetWarn, "log each query whose work passes this, with a suggested --query-budget; 0 logs nothing")
 	c.Flags().BoolVar(&partsFlag, "parts", true, "keep a design's board layers and schematic sheets as parts, the pieces GetParts lists, and answer them from the parts rather than from reads the cache keeps (agni issues 2237 and 2240). The parts sit on disk beside --answers-store, or in a temp folder, and a design written to --store is made into parts when it arrives, with a manifest GetPartsManifest answers. Once they are written the server drops the packed board and the drawing. --parts=false keeps both in memory and answers from them, as before, for measuring the two paths in one build")
 	c.Flags().BoolVar(&partsFlag, "board-parts", true, "the old name of --parts")
@@ -431,11 +444,17 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&conventions, "conventions", "", "an operator naming-convention config (YAML) used as this server's DEFAULT: its rules join the catalog every rule-running surface uses, and its lexicon becomes the default naming vocabulary. A request may carry its own, which REPLACES this one for that request (both halves); reusing this config's name is fine and is the natural way to refine it")
 	c.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations composed into the catalog every rule-running surface uses")
 	c.Flags().StringVar(&storeURL, "store", "", "where this server keeps its records, as a URL: file:///srv/agni/meta keeps them as files in that folder, created if absent (agni issue 1732); sqlite:///srv/agni/agni.db in one sqlite file; postgres://agni@db/agni in postgres, with the password in PGPASSWORD; datastore://project?namespace=agni in Cloud Datastore (agni issue 1733). The records are designs, each artifact's manifest of paths and hashes, projects, packs, each design's reports, snapshot definitions and review runs; they hold no file bytes. Without it, snapshots live in memory, review runs are not kept, and no design can be created. In a container, mount a volume here")
-	c.Flags().StringVar(&uploadsURL, "uploads", "", "where this server keeps the files of designs its users upload, as a URL: file:///srv/agni/files, created if absent (agni issue 1739), or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, with a local copy in --uploads-cache (agni issues 1730, 1910). An azblob:// one signs with AZURE_STORAGE_KEY, or as the workload or managed identity the server runs as. It keeps each file once, by hash, and never changes one, and serves each design's files as the mount \""+uploadsMount+"\". Needs --store. Without it, a design's files cannot be written")
+	c.Flags().StringVar(&uploadsURL, "uploads", "", "where this server keeps the files of designs its users upload, as a URL: file:///srv/agni/files, created if absent (agni issue 1739), or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, with a local copy in --cache-uploads-dir (agni issues 1730, 1910). An azblob:// one signs with AZURE_STORAGE_KEY, or as the workload or managed identity the server runs as. It keeps each file once, by hash, and never changes one, and serves each design's files as the mount \""+uploadsMount+"\". Needs --store. Without it, a design's files cannot be written")
 	c.Flags().StringVar(&answersURL, "answers-store", "", "where this server keeps the answers it prepares for a design, as a URL: file:///srv/agni/answers, created if absent, or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, signed in as --uploads is (agni issue 2045). The answers are a design's parse, drawings, board, packed board layers and their keys, and its board's catalog of parts, each keyed by the files it read and by this build, and the board's parts sit under parts/, so a restart or a second replica over the same store restores them rather than building them, and a new release builds its own. With it, a design written to --store is prepared in the background, so its first open restores. Empty keeps them in a temp folder that a stop removes with --parts, so the server can drop a parsed board it can restore, and in memory alone with --parts=false")
-	c.Flags().StringVar(&partsCache, "parts-cache", "", "the local folder in front of a bucket --answers-store's parts, as a path or file:// URL (agni issue 2277). It keeps a copy of each part the server wrote or fetched, past a restart, so a part it held before goes out from disk with no bucket read. Point it at a persistent volume. A lost or partial copy is fetched again and checked against its hash, and the parts sweep removes a copy no manifest names. Empty keeps the copies in a temp folder that a stop removes. A file:// --answers-store refuses it, since its parts are on disk already")
-	c.Flags().Int64Var(&uploadsCacheMax, "uploads-cache-max-bytes", -1, "the most bytes --uploads-cache's copies may hold (agni issue 2305). Past it, the hourly sweep drops the views of designs no one has read for an hour, then the copies read longest ago, and a dropped copy refills from the bucket when read. A copy a view still links stays. -1, the default, is half the space the cache can use at start: what its copies hold plus the volume's free space. 0 bounds nothing")
-	c.Flags().StringVar(&uploadsCache, "uploads-cache", "", "the local folder in front of an s3:// or gs:// --uploads, as a path or file:// URL. It keeps a copy of each file the server reads and every design's view, and refills from the bucket when lost. Empty takes a folder named for the bucket under the user's cache folder (agni issue 1730)")
+	c.Flags().StringVar(&partsCache, "cache-parts-dir", "", "the local folder in front of a bucket --answers-store's parts, as a path or file:// URL (agni issue 2277). It keeps a copy of each part the server wrote or fetched, past a restart, so a part it held before goes out from disk with no bucket read. Point it at a persistent volume. A lost or partial copy is fetched again and checked against its hash, and the parts sweep removes a copy no manifest names. Empty keeps the copies in a temp folder that a stop removes. A file:// --answers-store refuses it, since its parts are on disk already")
+	c.Flags().StringVar(&partsCache, "parts-cache", "", "the old name of --cache-parts-dir")
+	_ = c.Flags().MarkDeprecated("parts-cache", "use --cache-parts-dir")
+	c.Flags().Int64Var(&uploadsCacheMax, "cache-uploads-max-bytes", -1, "the most bytes --cache-uploads-dir's copies may hold (agni issue 2305). Past it, the hourly sweep drops the views of designs no one has read for an hour, then the copies read longest ago, and a dropped copy refills from the bucket when read. A copy a view still links stays. -1, the default, is half the space the cache can use at start: what its copies hold plus the volume's free space. 0 bounds nothing")
+	c.Flags().Int64Var(&uploadsCacheMax, "uploads-cache-max-bytes", -1, "the old name of --cache-uploads-max-bytes")
+	_ = c.Flags().MarkDeprecated("uploads-cache-max-bytes", "use --cache-uploads-max-bytes")
+	c.Flags().StringVar(&uploadsCache, "cache-uploads-dir", "", "the local folder in front of an s3:// or gs:// --uploads, as a path or file:// URL. It keeps a copy of each file the server reads and every design's view, and refills from the bucket when lost. Empty takes a folder named for the bucket under the user's cache folder (agni issue 1730)")
+	c.Flags().StringVar(&uploadsCache, "uploads-cache", "", "the old name of --cache-uploads-dir")
+	_ = c.Flags().MarkDeprecated("uploads-cache", "use --cache-uploads-dir")
 	c.Flags().StringVar(&githubAPI, "github-api", "", "the GitHub REST API the server reads github:// mounts through, signs people in with, and checks access against, such as https://github.example.com/api/v3 for a GitHub Enterprise Server (agni issue 1802). Sign-in goes through the same host. Empty is api.github.com")
 	c.Flags().StringVar(&githubRaw, "github-raw", "", "the host a linked github:// artifact's files are downloaded from; a test names its own")
 	_ = c.Flags().MarkHidden("github-raw")
@@ -588,7 +607,7 @@ type viewerOpts struct {
 	// holds them under parts/. Empty keeps them in a temp folder for this process alone (see
 	// storeurl.OpenParts).
 	partsURL string
-	// partsCache is --parts-cache, the folder a bucket parts store keeps its local copies in past
+	// partsCache is --cache-parts-dir, the folder a bucket parts store keeps its local copies in past
 	// the process. Empty takes a temp folder.
 	partsCache string
 
@@ -609,6 +628,9 @@ type viewerOpts struct {
 	// designBytes bounds the bytes the server's kept reads hold, by estimate, and refuses a read past
 	// it (agni issue 1972). 0 bounds nothing.
 	designBytes int64
+	// pinShares is --cache-design-board-share and --cache-design-sheets-share, each kind's part of
+	// designBytes a run's pinned parts may hold (agni issues 2302, 2334). Nil takes the defaults.
+	pinShares map[string]float64
 	// coldOpens is how many designs the server reads at once on a cache miss (--cold-opens, agni
 	// issue 1827). 0 reads any number.
 	coldOpens int
@@ -928,7 +950,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if o.auth != "" {
 		guard = service.NewAccessGuard(table, uploadsMount)
 	}
-	cache := service.NewDesignCache(o.designCache).WithBudget(o.designBytes).WithColdOpens(o.coldOpens)
+	cache := service.NewDesignCache(o.designCache).WithBudget(o.designBytes).WithPinShares(o.pinShares).WithColdOpens(o.coldOpens)
 	// One key numbers a design for --diagnostics and for the routing key every answer about it
 	// carries, so a router in front of replicas sends its requests to one (agni issue 1827).
 	keys := o.diagnostics.designKeys()

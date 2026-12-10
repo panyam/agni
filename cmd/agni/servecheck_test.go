@@ -104,7 +104,7 @@ func TestServeCheckNamesAContainerItCannotReach(t *testing.T) {
 
 	// A bound past the volume's free space would let the claim fill before a trim ran.
 	out, _ = runServeCheck(t, "uploads_cache_max_bytes: 4611686018427387904\n"+cfg(agni+"/answers"))
-	if !strings.Contains(out, "FAIL  uploads cache") || !strings.Contains(out, "lower --uploads-cache-max-bytes") {
+	if !strings.Contains(out, "FAIL  uploads cache") || !strings.Contains(out, "lower --cache-uploads-max-bytes") {
 		t.Errorf("--check with a cache bound past the volume printed\n%s\nwant the uploads cache's FAIL line", out)
 	}
 

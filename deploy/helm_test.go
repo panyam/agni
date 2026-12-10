@@ -337,7 +337,7 @@ func TestTheChartKeepsItsWritesOnTheClaimWithOneWriter(t *testing.T) {
 			}
 			flags := slices.Clone(writableFlags)
 			if sets != nil {
-				flags = []string{"--store", "--uploads-cache"}
+				flags = []string{"--store", "--cache-uploads-dir"}
 			}
 			checked := 0
 			for _, f := range flags {
@@ -687,9 +687,9 @@ func TestTheChartWritesACustomersAzureSetup(t *testing.T) {
 	for flag, want := range map[string]string{
 		"--store":              store,
 		"--uploads":            "azblob://contosoboards/agni/uploads",
-		"--uploads-cache":      "/var/lib/agni/uploads-cache",
+		"--cache-uploads-dir":  "/var/lib/agni/uploads-cache",
 		"--answers-store":      "azblob://contosoboards/agni/answers",
-		"--parts-cache":        "/var/lib/agni/parts-cache",
+		"--cache-parts-dir":    "/var/lib/agni/parts-cache",
 		"--ingest-mount":       "boards",
 		"--azure-mount":        "boards=azblob://contosoboards/designs",
 		"--azure-client-id":    "11111111-2222-3333-4444-555555555555",
@@ -752,22 +752,30 @@ func TestTheChartPassesTheAnswersStore(t *testing.T) {
 }
 
 // A bucket serve.answers_store keeps its parts' local copies on the data volume through
-// --parts-cache, so a restarted pod sends them from disk, and a folder answers store passes none
-// (agni issue 2277). A parts_cache in serve wins.
+// --cache-parts-dir, so a restarted pod sends them from disk, and a folder answers store passes none
+// (agni issue 2277). A folder named in serve wins, by the cache: section or the old parts_cache key,
+// and the chart then writes no second spelling of the flag.
 func TestTheChartKeepsABucketAnswersStoresPartsOnTheDataVolume(t *testing.T) {
 	for _, c := range []struct {
-		sets []string
-		want string
+		sets       []string
+		flag, want string
 	}{
-		{nil, ""},
-		{[]string{"serve.answers_store=file:///var/lib/agni/answers"}, ""},
-		{[]string{"serve.answers_store=azblob://contoso/answers/agni"}, "/var/lib/agni/parts-cache"},
-		{[]string{"serve.answers_store=s3://answers/agni"}, "/var/lib/agni/parts-cache"},
-		{[]string{"serve.answers_store=s3://answers/agni", "serve.parts_cache=/mnt/parts"}, "/mnt/parts"},
+		{nil, "--cache-parts-dir", ""},
+		{[]string{"serve.answers_store=file:///var/lib/agni/answers"}, "--cache-parts-dir", ""},
+		{[]string{"serve.answers_store=azblob://contoso/answers/agni"}, "--cache-parts-dir", "/var/lib/agni/parts-cache"},
+		{[]string{"serve.answers_store=s3://answers/agni"}, "--cache-parts-dir", "/var/lib/agni/parts-cache"},
+		{[]string{"serve.answers_store=s3://answers/agni", "serve.cache.parts.dir=/mnt/parts"}, "--cache-parts-dir", "/mnt/parts"},
+		{[]string{"serve.answers_store=s3://answers/agni", "serve.parts_cache=/mnt/parts"}, "--parts-cache", "/mnt/parts"},
 	} {
-		v, _ := argValue(flagsOf(t, mustRender(t, c.sets...), "agni"), "--parts-cache")
+		flags := flagsOf(t, mustRender(t, c.sets...), "agni")
+		v, _ := argValue(flags, c.flag)
 		if v != c.want {
-			t.Errorf("with %v, --parts-cache = %q; want %q", c.sets, v, c.want)
+			t.Errorf("with %v, %s = %q; want %q", c.sets, c.flag, v, c.want)
+		}
+		if c.flag == "--parts-cache" {
+			if v, ok := argValue(flags, "--cache-parts-dir"); ok {
+				t.Errorf("with %v, the chart also writes --cache-parts-dir=%s", c.sets, v)
+			}
 		}
 	}
 }
@@ -917,11 +925,31 @@ func TestTheChartRoutesADesignToOnePod(t *testing.T) {
 // uploadsCache.maxBytes bounds a bucket uploads' local copies through serve.yaml, and the chart
 // passes no bound without it, so the server takes its own default (agni issue 2305).
 func TestTheChartBoundsTheUploadsCacheWhenAsked(t *testing.T) {
-	if v, ok := argValue(flagsOf(t, mustRender(t, "uploads=s3://b/agni"), "agni"), "--uploads-cache-max-bytes"); ok {
-		t.Errorf("with uploadsCache.maxBytes unset, --uploads-cache-max-bytes = %s; want none", v)
+	if v, ok := argValue(flagsOf(t, mustRender(t, "uploads=s3://b/agni"), "agni"), "--cache-uploads-max-bytes"); ok {
+		t.Errorf("with the bound unset, --cache-uploads-max-bytes = %s; want none", v)
 	}
-	if v, _ := argValue(flagsOf(t, mustRender(t, "uploads=s3://b/agni", "uploadsCache.maxBytes=5368709120"), "agni"), "--uploads-cache-max-bytes"); v != "5368709120" {
-		t.Errorf("--uploads-cache-max-bytes = %q; want 5368709120", v)
+	for _, set := range []string{"cache.uploads.maxBytes=5368709120", "uploadsCache.maxBytes=5368709120"} {
+		if v, _ := argValue(flagsOf(t, mustRender(t, "uploads=s3://b/agni", set), "agni"), "--cache-uploads-max-bytes"); v != "5368709120" {
+			t.Errorf("with %s, --cache-uploads-max-bytes = %q; want 5368709120", set, v)
+		}
+	}
+}
+
+// cache.design sets the design cache's budget and each kind's share of it through serve.yaml's cache:
+// section, and the chart writes none of them unasked, so the server takes its own defaults (agni
+// issue 2334).
+func TestTheChartSizesTheDesignCacheWhenAsked(t *testing.T) {
+	plain := flagsOf(t, mustRender(t), "agni")
+	for _, f := range []string{"--cache-design-bytes", "--cache-design-board-share", "--cache-design-sheets-share"} {
+		if v, ok := argValue(plain, f); ok {
+			t.Errorf("with cache.design unset, %s = %s; want none", f, v)
+		}
+	}
+	flags := flagsOf(t, mustRender(t, "cache.design.bytes=2147483648", "cache.design.boardShare=0.6", "cache.design.sheetsShare=0.1"), "agni")
+	for f, want := range map[string]string{"--cache-design-bytes": "2147483648", "--cache-design-board-share": "0.6", "--cache-design-sheets-share": "0.1"} {
+		if v, _ := argValue(flags, f); v != want {
+			t.Errorf("%s = %q; want %q", f, v, want)
+		}
 	}
 }
 
