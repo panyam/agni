@@ -572,22 +572,22 @@ class PartsManifest(_message.Message):
     def __init__(self, name: _Optional[str] = ..., entries: _Optional[_Iterable[_Union[PartsEntry, _Mapping]]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., generation: _Optional[int] = ..., parts: _Optional[_Iterable[_Union[PartName, _Mapping]]] = ...) -> None: ...
 
 class PartName(_message.Message):
-    __slots__ = ("part", "producer", "variant", "item", "create_time", "update_time", "hash")
+    __slots__ = ("part", "producer", "variant", "item", "create_time", "update_time", "ref")
     PART_FIELD_NUMBER: _ClassVar[int]
     PRODUCER_FIELD_NUMBER: _ClassVar[int]
     VARIANT_FIELD_NUMBER: _ClassVar[int]
     ITEM_FIELD_NUMBER: _ClassVar[int]
     CREATE_TIME_FIELD_NUMBER: _ClassVar[int]
     UPDATE_TIME_FIELD_NUMBER: _ClassVar[int]
-    HASH_FIELD_NUMBER: _ClassVar[int]
+    REF_FIELD_NUMBER: _ClassVar[int]
     part: str
     producer: str
     variant: str
     item: str
     create_time: _timestamp_pb2.Timestamp
     update_time: _timestamp_pb2.Timestamp
-    hash: str
-    def __init__(self, part: _Optional[str] = ..., producer: _Optional[str] = ..., variant: _Optional[str] = ..., item: _Optional[str] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., hash: _Optional[str] = ...) -> None: ...
+    ref: _design_view_pb2.PartRef
+    def __init__(self, part: _Optional[str] = ..., producer: _Optional[str] = ..., variant: _Optional[str] = ..., item: _Optional[str] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., ref: _Optional[_Union[_design_view_pb2.PartRef, _Mapping]] = ...) -> None: ...
 
 class ListPartsRequest(_message.Message):
     __slots__ = ("parent", "page_size", "page_token")

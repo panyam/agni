@@ -4034,10 +4034,11 @@ pub struct PartName {
     pub create_time: ::core::option::Option<::pbjson_types::Timestamp>,
     #[prost(message, optional, tag="6")]
     pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
-    /// hash is the part's bytes as the last build made them, so a build can tell an update from the
-    /// same bytes again.
-    #[prost(string, tag="7")]
-    pub hash: ::prost::alloc::string::String,
+    /// ref is the part's bytes as the last build made them, so a build can tell an update from the
+    /// same bytes again, and ListParts answers each part's hash, size and type without reading its
+    /// catalog.
+    #[prost(message, optional, tag="7")]
+    pub r#ref: ::core::option::Option<PartRef>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListPartsRequest {

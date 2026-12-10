@@ -36,7 +36,6 @@ private static final long serialVersionUID = 0L;
     producer_ = "";
     variant_ = "";
     item_ = "";
-    hash_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -288,53 +287,48 @@ private static final long serialVersionUID = 0L;
     return updateTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : updateTime_;
   }
 
-  public static final int HASH_FIELD_NUMBER = 7;
-  @SuppressWarnings("serial")
-  private volatile java.lang.Object hash_ = "";
+  public static final int REF_FIELD_NUMBER = 7;
+  private io.github.panyam.agni.v1.webapi.PartRef ref_;
   /**
    * <pre>
-   * hash is the part's bytes as the last build made them, so a build can tell an update from the
-   * same bytes again.
+   * ref is the part's bytes as the last build made them, so a build can tell an update from the
+   * same bytes again, and ListParts answers each part's hash, size and type without reading its
+   * catalog.
    * </pre>
    *
-   * <code>string hash = 7 [json_name = "hash"];</code>
-   * @return The hash.
+   * <code>.agni.v1.webapi.PartRef ref = 7 [json_name = "ref"];</code>
+   * @return Whether the ref field is set.
    */
   @java.lang.Override
-  public java.lang.String getHash() {
-    java.lang.Object ref = hash_;
-    if (ref instanceof java.lang.String) {
-      return (java.lang.String) ref;
-    } else {
-      com.google.protobuf.ByteString bs = 
-          (com.google.protobuf.ByteString) ref;
-      java.lang.String s = bs.toStringUtf8();
-      hash_ = s;
-      return s;
-    }
+  public boolean hasRef() {
+    return ((bitField0_ & 0x00000004) != 0);
   }
   /**
    * <pre>
-   * hash is the part's bytes as the last build made them, so a build can tell an update from the
-   * same bytes again.
+   * ref is the part's bytes as the last build made them, so a build can tell an update from the
+   * same bytes again, and ListParts answers each part's hash, size and type without reading its
+   * catalog.
    * </pre>
    *
-   * <code>string hash = 7 [json_name = "hash"];</code>
-   * @return The bytes for hash.
+   * <code>.agni.v1.webapi.PartRef ref = 7 [json_name = "ref"];</code>
+   * @return The ref.
    */
   @java.lang.Override
-  public com.google.protobuf.ByteString
-      getHashBytes() {
-    java.lang.Object ref = hash_;
-    if (ref instanceof java.lang.String) {
-      com.google.protobuf.ByteString b = 
-          com.google.protobuf.ByteString.copyFromUtf8(
-              (java.lang.String) ref);
-      hash_ = b;
-      return b;
-    } else {
-      return (com.google.protobuf.ByteString) ref;
-    }
+  public io.github.panyam.agni.v1.webapi.PartRef getRef() {
+    return ref_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : ref_;
+  }
+  /**
+   * <pre>
+   * ref is the part's bytes as the last build made them, so a build can tell an update from the
+   * same bytes again, and ListParts answers each part's hash, size and type without reading its
+   * catalog.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef ref = 7 [json_name = "ref"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.PartRefOrBuilder getRefOrBuilder() {
+    return ref_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : ref_;
   }
 
   private byte memoizedIsInitialized = -1;
@@ -369,8 +363,8 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeMessage(6, getUpdateTime());
     }
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(hash_)) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 7, hash_);
+    if (((bitField0_ & 0x00000004) != 0)) {
+      output.writeMessage(7, getRef());
     }
     getUnknownFields().writeTo(output);
   }
@@ -396,8 +390,9 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(6, getUpdateTime());
     }
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(hash_)) {
-      size += com.google.protobuf.GeneratedMessage.computeStringSize(7, hash_);
+    if (((bitField0_ & 0x00000004) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(7, getRef());
     }
     return size;
   }
@@ -441,8 +436,11 @@ private static final long serialVersionUID = 0L;
       if (!getUpdateTime()
           .equals(other.getUpdateTime())) return false;
     }
-    if (!getHash()
-        .equals(other.getHash())) return false;
+    if (hasRef() != other.hasRef()) return false;
+    if (hasRef()) {
+      if (!getRef()
+          .equals(other.getRef())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -470,8 +468,10 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + UPDATE_TIME_FIELD_NUMBER;
       hash = (53 * hash) + getUpdateTime().hashCode();
     }
-    hash = (37 * hash) + HASH_FIELD_NUMBER;
-    hash = (53 * hash) + getHash().hashCode();
+    if (hasRef()) {
+      hash = (37 * hash) + REF_FIELD_NUMBER;
+      hash = (53 * hash) + getRef().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -608,6 +608,7 @@ private static final long serialVersionUID = 0L;
               .alwaysUseFieldBuilders) {
         internalGetCreateTimeFieldBuilder();
         internalGetUpdateTimeFieldBuilder();
+        internalGetRefFieldBuilder();
       }
     }
     @java.lang.Override
@@ -628,7 +629,11 @@ private static final long serialVersionUID = 0L;
         updateTimeBuilder_.dispose();
         updateTimeBuilder_ = null;
       }
-      hash_ = "";
+      ref_ = null;
+      if (refBuilder_ != null) {
+        refBuilder_.dispose();
+        refBuilder_ = null;
+      }
       return this;
     }
 
@@ -688,7 +693,10 @@ private static final long serialVersionUID = 0L;
         to_bitField0_ |= 0x00000002;
       }
       if (((from_bitField0_ & 0x00000040) != 0)) {
-        result.hash_ = hash_;
+        result.ref_ = refBuilder_ == null
+            ? ref_
+            : refBuilder_.build();
+        to_bitField0_ |= 0x00000004;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -731,10 +739,8 @@ private static final long serialVersionUID = 0L;
       if (other.hasUpdateTime()) {
         mergeUpdateTime(other.getUpdateTime());
       }
-      if (!other.getHash().isEmpty()) {
-        hash_ = other.hash_;
-        bitField0_ |= 0x00000040;
-        onChanged();
+      if (other.hasRef()) {
+        mergeRef(other.getRef());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -795,7 +801,9 @@ private static final long serialVersionUID = 0L;
               break;
             } // case 50
             case 58: {
-              hash_ = input.readStringRequireUtf8();
+              input.readMessage(
+                  internalGetRefFieldBuilder().getBuilder(),
+                  extensionRegistry);
               bitField0_ |= 0x00000040;
               break;
             } // case 58
@@ -1403,101 +1411,177 @@ private static final long serialVersionUID = 0L;
       return updateTimeBuilder_;
     }
 
-    private java.lang.Object hash_ = "";
+    private io.github.panyam.agni.v1.webapi.PartRef ref_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder> refBuilder_;
     /**
      * <pre>
-     * hash is the part's bytes as the last build made them, so a build can tell an update from the
-     * same bytes again.
+     * ref is the part's bytes as the last build made them, so a build can tell an update from the
+     * same bytes again, and ListParts answers each part's hash, size and type without reading its
+     * catalog.
      * </pre>
      *
-     * <code>string hash = 7 [json_name = "hash"];</code>
-     * @return The hash.
+     * <code>.agni.v1.webapi.PartRef ref = 7 [json_name = "ref"];</code>
+     * @return Whether the ref field is set.
      */
-    public java.lang.String getHash() {
-      java.lang.Object ref = hash_;
-      if (!(ref instanceof java.lang.String)) {
-        com.google.protobuf.ByteString bs =
-            (com.google.protobuf.ByteString) ref;
-        java.lang.String s = bs.toStringUtf8();
-        hash_ = s;
-        return s;
+    public boolean hasRef() {
+      return ((bitField0_ & 0x00000040) != 0);
+    }
+    /**
+     * <pre>
+     * ref is the part's bytes as the last build made them, so a build can tell an update from the
+     * same bytes again, and ListParts answers each part's hash, size and type without reading its
+     * catalog.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef ref = 7 [json_name = "ref"];</code>
+     * @return The ref.
+     */
+    public io.github.panyam.agni.v1.webapi.PartRef getRef() {
+      if (refBuilder_ == null) {
+        return ref_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : ref_;
       } else {
-        return (java.lang.String) ref;
+        return refBuilder_.getMessage();
       }
     }
     /**
      * <pre>
-     * hash is the part's bytes as the last build made them, so a build can tell an update from the
-     * same bytes again.
+     * ref is the part's bytes as the last build made them, so a build can tell an update from the
+     * same bytes again, and ListParts answers each part's hash, size and type without reading its
+     * catalog.
      * </pre>
      *
-     * <code>string hash = 7 [json_name = "hash"];</code>
-     * @return The bytes for hash.
+     * <code>.agni.v1.webapi.PartRef ref = 7 [json_name = "ref"];</code>
      */
-    public com.google.protobuf.ByteString
-        getHashBytes() {
-      java.lang.Object ref = hash_;
-      if (ref instanceof String) {
-        com.google.protobuf.ByteString b = 
-            com.google.protobuf.ByteString.copyFromUtf8(
-                (java.lang.String) ref);
-        hash_ = b;
-        return b;
+    public Builder setRef(io.github.panyam.agni.v1.webapi.PartRef value) {
+      if (refBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ref_ = value;
       } else {
-        return (com.google.protobuf.ByteString) ref;
+        refBuilder_.setMessage(value);
       }
-    }
-    /**
-     * <pre>
-     * hash is the part's bytes as the last build made them, so a build can tell an update from the
-     * same bytes again.
-     * </pre>
-     *
-     * <code>string hash = 7 [json_name = "hash"];</code>
-     * @param value The hash to set.
-     * @return This builder for chaining.
-     */
-    public Builder setHash(
-        java.lang.String value) {
-      java.util.Objects.requireNonNull(value);
-      hash_ = value;
       bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * hash is the part's bytes as the last build made them, so a build can tell an update from the
-     * same bytes again.
+     * ref is the part's bytes as the last build made them, so a build can tell an update from the
+     * same bytes again, and ListParts answers each part's hash, size and type without reading its
+     * catalog.
      * </pre>
      *
-     * <code>string hash = 7 [json_name = "hash"];</code>
-     * @return This builder for chaining.
+     * <code>.agni.v1.webapi.PartRef ref = 7 [json_name = "ref"];</code>
      */
-    public Builder clearHash() {
-      hash_ = getDefaultInstance().getHash();
+    public Builder setRef(
+        io.github.panyam.agni.v1.webapi.PartRef.Builder builderForValue) {
+      if (refBuilder_ == null) {
+        ref_ = builderForValue.build();
+      } else {
+        refBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * ref is the part's bytes as the last build made them, so a build can tell an update from the
+     * same bytes again, and ListParts answers each part's hash, size and type without reading its
+     * catalog.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef ref = 7 [json_name = "ref"];</code>
+     */
+    public Builder mergeRef(io.github.panyam.agni.v1.webapi.PartRef value) {
+      if (refBuilder_ == null) {
+        if (((bitField0_ & 0x00000040) != 0) &&
+          ref_ != null &&
+          ref_ != io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance()) {
+          getRefBuilder().mergeFrom(value);
+        } else {
+          ref_ = value;
+        }
+      } else {
+        refBuilder_.mergeFrom(value);
+      }
+      if (ref_ != null) {
+        bitField0_ |= 0x00000040;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * ref is the part's bytes as the last build made them, so a build can tell an update from the
+     * same bytes again, and ListParts answers each part's hash, size and type without reading its
+     * catalog.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef ref = 7 [json_name = "ref"];</code>
+     */
+    public Builder clearRef() {
       bitField0_ = (bitField0_ & ~0x00000040);
+      ref_ = null;
+      if (refBuilder_ != null) {
+        refBuilder_.dispose();
+        refBuilder_ = null;
+      }
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * hash is the part's bytes as the last build made them, so a build can tell an update from the
-     * same bytes again.
+     * ref is the part's bytes as the last build made them, so a build can tell an update from the
+     * same bytes again, and ListParts answers each part's hash, size and type without reading its
+     * catalog.
      * </pre>
      *
-     * <code>string hash = 7 [json_name = "hash"];</code>
-     * @param value The bytes for hash to set.
-     * @return This builder for chaining.
+     * <code>.agni.v1.webapi.PartRef ref = 7 [json_name = "ref"];</code>
      */
-    public Builder setHashBytes(
-        com.google.protobuf.ByteString value) {
-      java.util.Objects.requireNonNull(value);
-      checkByteStringIsUtf8(value);
-      hash_ = value;
+    public io.github.panyam.agni.v1.webapi.PartRef.Builder getRefBuilder() {
       bitField0_ |= 0x00000040;
       onChanged();
-      return this;
+      return internalGetRefFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * ref is the part's bytes as the last build made them, so a build can tell an update from the
+     * same bytes again, and ListParts answers each part's hash, size and type without reading its
+     * catalog.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef ref = 7 [json_name = "ref"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartRefOrBuilder getRefOrBuilder() {
+      if (refBuilder_ != null) {
+        return refBuilder_.getMessageOrBuilder();
+      } else {
+        return ref_ == null ?
+            io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : ref_;
+      }
+    }
+    /**
+     * <pre>
+     * ref is the part's bytes as the last build made them, so a build can tell an update from the
+     * same bytes again, and ListParts answers each part's hash, size and type without reading its
+     * catalog.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef ref = 7 [json_name = "ref"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder> 
+        internalGetRefFieldBuilder() {
+      if (refBuilder_ == null) {
+        refBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder>(
+                getRef(),
+                getParentForChildren(),
+                isClean());
+        ref_ = null;
+      }
+      return refBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.PartName)

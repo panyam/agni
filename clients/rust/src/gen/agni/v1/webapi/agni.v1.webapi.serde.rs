@@ -27424,7 +27424,7 @@ impl serde::Serialize for PartName {
         if self.update_time.is_some() {
             len += 1;
         }
-        if !self.hash.is_empty() {
+        if self.r#ref.is_some() {
             len += 1;
         }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.PartName", len)?;
@@ -27446,8 +27446,8 @@ impl serde::Serialize for PartName {
         if let Some(v) = self.update_time.as_ref() {
             struct_ser.serialize_field("updateTime", v)?;
         }
-        if !self.hash.is_empty() {
-            struct_ser.serialize_field("hash", &self.hash)?;
+        if let Some(v) = self.r#ref.as_ref() {
+            struct_ser.serialize_field("ref", v)?;
         }
         struct_ser.end()
     }
@@ -27467,7 +27467,7 @@ impl<'de> serde::Deserialize<'de> for PartName {
             "createTime",
             "update_time",
             "updateTime",
-            "hash",
+            "ref",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -27478,7 +27478,7 @@ impl<'de> serde::Deserialize<'de> for PartName {
             Item,
             CreateTime,
             UpdateTime,
-            Hash,
+            Ref,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -27506,7 +27506,7 @@ impl<'de> serde::Deserialize<'de> for PartName {
                             "item" => Ok(GeneratedField::Item),
                             "createTime" | "create_time" => Ok(GeneratedField::CreateTime),
                             "updateTime" | "update_time" => Ok(GeneratedField::UpdateTime),
-                            "hash" => Ok(GeneratedField::Hash),
+                            "ref" => Ok(GeneratedField::Ref),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -27532,7 +27532,7 @@ impl<'de> serde::Deserialize<'de> for PartName {
                 let mut item__ = None;
                 let mut create_time__ = None;
                 let mut update_time__ = None;
-                let mut hash__ = None;
+                let mut r#ref__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Part => {
@@ -27571,11 +27571,11 @@ impl<'de> serde::Deserialize<'de> for PartName {
                             }
                             update_time__ = map_.next_value()?;
                         }
-                        GeneratedField::Hash => {
-                            if hash__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("hash"));
+                        GeneratedField::Ref => {
+                            if r#ref__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ref"));
                             }
-                            hash__ = Some(map_.next_value()?);
+                            r#ref__ = map_.next_value()?;
                         }
                     }
                 }
@@ -27586,7 +27586,7 @@ impl<'de> serde::Deserialize<'de> for PartName {
                     item: item__.unwrap_or_default(),
                     create_time: create_time__,
                     update_time: update_time__,
-                    hash: hash__.unwrap_or_default(),
+                    r#ref: r#ref__,
                 })
             }
         }

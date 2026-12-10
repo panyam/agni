@@ -112,23 +112,34 @@ public interface PartNameOrBuilder extends
 
   /**
    * <pre>
-   * hash is the part's bytes as the last build made them, so a build can tell an update from the
-   * same bytes again.
+   * ref is the part's bytes as the last build made them, so a build can tell an update from the
+   * same bytes again, and ListParts answers each part's hash, size and type without reading its
+   * catalog.
    * </pre>
    *
-   * <code>string hash = 7 [json_name = "hash"];</code>
-   * @return The hash.
+   * <code>.agni.v1.webapi.PartRef ref = 7 [json_name = "ref"];</code>
+   * @return Whether the ref field is set.
    */
-  java.lang.String getHash();
+  boolean hasRef();
   /**
    * <pre>
-   * hash is the part's bytes as the last build made them, so a build can tell an update from the
-   * same bytes again.
+   * ref is the part's bytes as the last build made them, so a build can tell an update from the
+   * same bytes again, and ListParts answers each part's hash, size and type without reading its
+   * catalog.
    * </pre>
    *
-   * <code>string hash = 7 [json_name = "hash"];</code>
-   * @return The bytes for hash.
+   * <code>.agni.v1.webapi.PartRef ref = 7 [json_name = "ref"];</code>
+   * @return The ref.
    */
-  com.google.protobuf.ByteString
-      getHashBytes();
+  io.github.panyam.agni.v1.webapi.PartRef getRef();
+  /**
+   * <pre>
+   * ref is the part's bytes as the last build made them, so a build can tell an update from the
+   * same bytes again, and ListParts answers each part's hash, size and type without reading its
+   * catalog.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef ref = 7 [json_name = "ref"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.PartRefOrBuilder getRefOrBuilder();
 }
