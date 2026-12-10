@@ -251,3 +251,14 @@ func TestARereadIsCounted(t *testing.T) {
 		t.Errorf("a read that started over counted %d rereads, want 1", got)
 	}
 }
+
+// schematicRead reads a schematic export into geometry.
+type schematicRead func(r io.Reader, sourceFile string) (*geom.SchematicGeometry, error)
+
+// bothReads runs a schematic test against the page-by-page read and the whole-tree read, as two
+// subtests (agni issue 2338). Every test that reads a fixture holds both parsers to one answer.
+func bothReads(t *testing.T, test func(t *testing.T, readSchematic schematicRead)) {
+	t.Helper()
+	t.Run("pages", func(t *testing.T) { test(t, ReadSchematic) })
+	t.Run("whole", func(t *testing.T) { test(t, readSchematicWhole) })
+}

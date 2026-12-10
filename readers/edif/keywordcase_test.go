@@ -73,72 +73,74 @@ func respell(src []byte, spell func(string) string) []byte {
 // with its keywords in upper case, lower case and a mixed case. Each read must equal the original.
 // The test compares the netlist for every fixture and the drawing for every schematic export.
 func TestKeywordCaseNeverChangesARead(t *testing.T) {
-	files, err := filepath.Glob("testdata/*.ed[ns]")
-	if err != nil || len(files) < 20 {
-		t.Fatalf("expected the EDIF fixtures, found %d: %v", len(files), err)
-	}
-	rng := rand.New(rand.NewSource(941))
-	spellings := map[string]func(string) string{
-		"upper": strings.ToUpper,
-		"lower": strings.ToLower,
-		"mixed": func(s string) string {
-			r := []rune(s)
-			for i := range r {
-				if rng.Intn(2) == 0 {
-					r[i] = unicode.ToUpper(r[i])
-				} else {
-					r[i] = unicode.ToLower(r[i])
+	bothReads(t, func(t *testing.T, readSchematic schematicRead) {
+		files, err := filepath.Glob("testdata/*.ed[ns]")
+		if err != nil || len(files) < 20 {
+			t.Fatalf("expected the EDIF fixtures, found %d: %v", len(files), err)
+		}
+		rng := rand.New(rand.NewSource(941))
+		spellings := map[string]func(string) string{
+			"upper": strings.ToUpper,
+			"lower": strings.ToLower,
+			"mixed": func(s string) string {
+				r := []rune(s)
+				for i := range r {
+					if rng.Intn(2) == 0 {
+						r[i] = unicode.ToUpper(r[i])
+					} else {
+						r[i] = unicode.ToLower(r[i])
+					}
 				}
+				return string(r)
+			},
+		}
+		schematics := 0
+		for _, f := range files {
+			name := filepath.Base(f)
+			src, err := os.ReadFile(f)
+			if err != nil {
+				t.Fatal(err)
 			}
-			return string(r)
-		},
-	}
-	schematics := 0
-	for _, f := range files {
-		name := filepath.Base(f)
-		src, err := os.ReadFile(f)
-		if err != nil {
-			t.Fatal(err)
-		}
-		want, err := Read(bytes.NewReader(src), name)
-		if err != nil {
-			t.Fatalf("%s: %v", name, err)
-		}
-		isSchematic := strings.HasSuffix(name, ".eds")
-		var wantGeo proto.Message
-		if isSchematic {
-			schematics++
-			if wantGeo, err = ReadSchematic(bytes.NewReader(src), name); err != nil {
+			want, err := Read(bytes.NewReader(src), name)
+			if err != nil {
 				t.Fatalf("%s: %v", name, err)
 			}
-		}
-		for how, spell := range spellings {
-			alt := respell(src, spell)
-			if bytes.Equal(alt, src) {
-				continue
-			}
-			got, err := Read(bytes.NewReader(alt), name)
-			if err != nil {
-				t.Errorf("%s in %s case: %v", name, how, err)
-				continue
-			}
-			if !proto.Equal(got, want) {
-				t.Errorf("%s in %s case reads %d components and %d nets, against %d and %d as written",
-					name, how, len(got.GetComponents()), len(got.GetNets()), len(want.GetComponents()), len(want.GetNets()))
-			}
+			isSchematic := strings.HasSuffix(name, ".eds")
+			var wantGeo proto.Message
 			if isSchematic {
-				geo, err := ReadSchematic(bytes.NewReader(alt), name)
+				schematics++
+				if wantGeo, err = readSchematic(bytes.NewReader(src), name); err != nil {
+					t.Fatalf("%s: %v", name, err)
+				}
+			}
+			for how, spell := range spellings {
+				alt := respell(src, spell)
+				if bytes.Equal(alt, src) {
+					continue
+				}
+				got, err := Read(bytes.NewReader(alt), name)
 				if err != nil {
-					t.Errorf("%s schematic in %s case: %v", name, how, err)
-				} else if !proto.Equal(geo, wantGeo) {
-					t.Errorf("%s in %s case draws differently from the file as written", name, how)
+					t.Errorf("%s in %s case: %v", name, how, err)
+					continue
+				}
+				if !proto.Equal(got, want) {
+					t.Errorf("%s in %s case reads %d components and %d nets, against %d and %d as written",
+						name, how, len(got.GetComponents()), len(got.GetNets()), len(want.GetComponents()), len(want.GetNets()))
+				}
+				if isSchematic {
+					geo, err := readSchematic(bytes.NewReader(alt), name)
+					if err != nil {
+						t.Errorf("%s schematic in %s case: %v", name, how, err)
+					} else if !proto.Equal(geo, wantGeo) {
+						t.Errorf("%s in %s case draws differently from the file as written", name, how)
+					}
 				}
 			}
 		}
-	}
-	if schematics == 0 {
-		t.Fatal("no schematic export among the fixtures, so the drawing half went unchecked")
-	}
+		if schematics == 0 {
+			t.Fatal("no schematic export among the fixtures, so the drawing half went unchecked")
+		}
+	})
 }
 
 // TestAltiumCasedNetlistReads reads a netlist in the casing of Altium's EDIF For PCB export. That
