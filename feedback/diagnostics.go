@@ -55,6 +55,9 @@ type IntervalLine struct {
 	// reads refused with resource_exhausted because they could not fit.
 	Evictions int64 `json:"evictions"`
 	Refusals  int64 `json:"refusals"`
+	// SchematicRereads counts, over the interval, the EDIF schematic reads that parsed their file a
+	// second time as one tree, since a guess made page by page turned out wrong (agni issue 2338).
+	SchematicRereads int64 `json:"schematic_rereads"`
 	// Requests counts the interval's requests, and Designs the designs they touched, one design line
 	// each.
 	Requests int `json:"requests"`

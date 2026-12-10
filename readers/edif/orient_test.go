@@ -17,48 +17,50 @@ import (
 // lists them: mirror first, then rotate counter-clockwise. The part's pins sit at (0,0), (600,0)
 // and (0,400), so no two codes put them in the same places (agni issue 1344).
 func TestEveryOrientationCodePlacesPinsByTheSpec(t *testing.T) {
-	want := map[string]map[string][2]int64{
-		"U1": {"1": {0, 0}, "2": {600, 0}, "3": {0, 400}},   // R0
-		"U2": {"1": {0, 0}, "2": {0, 600}, "3": {-400, 0}},  // R90
-		"U3": {"1": {0, 0}, "2": {-600, 0}, "3": {0, -400}}, // R180
-		"U4": {"1": {0, 0}, "2": {0, -600}, "3": {400, 0}},  // R270
-		"U5": {"1": {0, 0}, "2": {600, 0}, "3": {0, -400}},  // MX, flip Y
-		"U6": {"1": {0, 0}, "2": {-600, 0}, "3": {0, 400}},  // MY, flip X
-		"U7": {"1": {0, 0}, "2": {0, 600}, "3": {400, 0}},   // MXR90 = R90 * MX
-		"U8": {"1": {0, 0}, "2": {0, -600}, "3": {-400, 0}}, // MYR90 = R90 * MY
-	}
-	g, err := ReadSchematic(bytes.NewReader(readFixture(t, "orient-codes.eds")), "orient-codes.eds")
-	if err != nil {
-		t.Fatal(err)
-	}
-	pins := map[string]map[string]*[2]int64{}
-	for _, s := range g.GetSymbols() {
-		m := map[string]*[2]int64{}
-		for _, p := range s.GetPins() {
-			m[p.GetPortRef()] = &[2]int64{p.GetLoc().GetX(), p.GetLoc().GetY()}
+	bothReads(t, func(t *testing.T, readSchematic schematicRead) {
+		want := map[string]map[string][2]int64{
+			"U1": {"1": {0, 0}, "2": {600, 0}, "3": {0, 400}},   // R0
+			"U2": {"1": {0, 0}, "2": {0, 600}, "3": {-400, 0}},  // R90
+			"U3": {"1": {0, 0}, "2": {-600, 0}, "3": {0, -400}}, // R180
+			"U4": {"1": {0, 0}, "2": {0, -600}, "3": {400, 0}},  // R270
+			"U5": {"1": {0, 0}, "2": {600, 0}, "3": {0, -400}},  // MX, flip Y
+			"U6": {"1": {0, 0}, "2": {-600, 0}, "3": {0, 400}},  // MY, flip X
+			"U7": {"1": {0, 0}, "2": {0, 600}, "3": {400, 0}},   // MXR90 = R90 * MX
+			"U8": {"1": {0, 0}, "2": {0, -600}, "3": {-400, 0}}, // MYR90 = R90 * MY
 		}
-		pins[s.GetCellRef()] = m
-	}
-	checked := 0
-	for _, sheet := range g.GetSheets() {
-		for _, pl := range sheet.GetPlacements() {
-			w, ok := want[pl.GetRefDes()]
-			if !ok {
-				t.Errorf("unexpected placement %q", pl.GetRefDes())
-				continue
+		g, err := readSchematic(bytes.NewReader(readFixture(t, "orient-codes.eds")), "orient-codes.eds")
+		if err != nil {
+			t.Fatal(err)
+		}
+		pins := map[string]map[string]*[2]int64{}
+		for _, s := range g.GetSymbols() {
+			m := map[string]*[2]int64{}
+			for _, p := range s.GetPins() {
+				m[p.GetPortRef()] = &[2]int64{p.GetLoc().GetX(), p.GetLoc().GetY()}
 			}
-			o := pl.GetTransform().GetOrigin()
-			for num, loc := range pins[pl.GetCellRef()] {
-				at := geomath.ApplyTransform(pl.GetTransform(), &geom.Point{X: loc[0], Y: loc[1]})
-				got := [2]int64{at.GetX() - o.GetX(), at.GetY() - o.GetY()}
-				if got != w[num] {
-					t.Errorf("%s pin %s lands at %v from the origin, want %v", pl.GetRefDes(), num, got, w[num])
+			pins[s.GetCellRef()] = m
+		}
+		checked := 0
+		for _, sheet := range g.GetSheets() {
+			for _, pl := range sheet.GetPlacements() {
+				w, ok := want[pl.GetRefDes()]
+				if !ok {
+					t.Errorf("unexpected placement %q", pl.GetRefDes())
+					continue
 				}
-				checked++
+				o := pl.GetTransform().GetOrigin()
+				for num, loc := range pins[pl.GetCellRef()] {
+					at := geomath.ApplyTransform(pl.GetTransform(), &geom.Point{X: loc[0], Y: loc[1]})
+					got := [2]int64{at.GetX() - o.GetX(), at.GetY() - o.GetY()}
+					if got != w[num] {
+						t.Errorf("%s pin %s lands at %v from the origin, want %v", pl.GetRefDes(), num, got, w[num])
+					}
+					checked++
+				}
 			}
 		}
-	}
-	if checked != 24 {
-		t.Errorf("checked %d pins, want 24", checked)
-	}
+		if checked != 24 {
+			t.Errorf("checked %d pins, want 24", checked)
+		}
+	})
 }

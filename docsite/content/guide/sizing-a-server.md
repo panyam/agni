@@ -140,6 +140,9 @@ Each interval writes one line with `"kind": "interval"` for the whole server:
   parts and 6.2 MB of brotli copies (see [A design as parts](../../architecture/parts/)).
 - `cpu_ns` is the CPU time the process used over the interval, user and system together, as the OS
   counts it. Divide it by `interval_ns` for the cores the server kept busy.
+- `schematic_rereads` counts the EDIF schematic reads that parsed their file twice. The read builds
+  each page as it closes, and it starts over as one tree when a guess about a later part of the file
+  turns out wrong. A count that keeps rising means some exports pay two parses and the whole tree.
 
 It also writes one line with `"kind": "design"` for each design a request touched in the interval:
 

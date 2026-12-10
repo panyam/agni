@@ -1,0 +1,65 @@
+(edif LIBFIRST
+  (edifVersion 2 0 0)
+  (edifLevel 0)
+  (status
+    (written
+      (program "cap2edif")))
+  (library Proj
+    (technology
+      (numberDefinition
+        (scale 1 (e 1 -8) (unit DISTANCE))))
+    (cell (rename &top "Top")
+      (cellType GENERIC)
+      (view (rename &sch "Schematic")
+        (viewType SCHEMATIC)
+        (interface)
+        (contents
+          (page (rename &1 "1")
+            (pageSize (rectangle (pt 0 0) (pt 1000 800)))
+            (instance (rename &i1 "$i1")
+              (viewRef &v1 (cellRef &c1 (libraryRef Parts)))
+              (transform (origin (pt 300 400)))
+              (designator "R4"
+                (stringDisplay "R4"
+                  (display (figureGroupOverride PARTREFERENCE (textHeight 0)) (origin (pt 310 380))))))
+            (net (rename &n1 "N$1")
+              (joined (portRef &1 (instanceRef &i1)))
+              (figure WIRE (path (pointList (pt 300 400) (pt 300 350))))))
+          (page (rename &2 "2")
+            (pageSize (rectangle (pt 0 0) (pt 1000 800)))
+            (instance (rename &i2 "$i2")
+              (viewRef &v1 (cellRef &c1 (libraryRef Parts)))
+              (transform (origin (pt 100 200)) (orientation R90))
+              (designator "R5"
+                (stringDisplay "R5"
+                  (display (figureGroupOverride PARTREFERENCE) (origin (pt 110 180))))))
+            (commentGraphics
+              (annotate (stringDisplay "Note" (display (origin (pt 50 50))))))
+            (net (rename &n2 "N$2")
+              (joined (portRef &1 (instanceRef &i2)))
+              (figure WIRE (path (pointList (pt 100 200) (pt 500 600))))))))))
+  (library Parts
+    (technology
+      (numberDefinition
+        (scale 1 (e 1 -8) (unit DISTANCE)))
+      (figureGroup PARTREFERENCE
+        (textHeight 100)))
+    (cell (rename &c1 "Resistor")
+      (cellType GENERIC)
+      (view (rename &v1 "A")
+        (viewType SCHEMATIC)
+        (interface
+          (port (rename &1 "1") (direction INPUT) (designator "1")))
+        (symbol
+          (boundingBox (rectangle (pt 0 -100) (pt 200 0)))
+          (figure BOX (rectangle (pt 0 -100) (pt 200 0)))
+          (portImplementation
+            (name &1)
+            (connectLocation (figure GRAPHICS (dot (pt 200 -50))))
+            (figure PIN (path (pointList (pt 150 -50) (pt 200 -50)))))))))
+  (design LIBFIRST
+    (cellRef &top (libraryRef Proj))
+    (viewMap
+      (instanceBackAnnotate
+        (instanceRef &i1 (viewRef &sch (cellRef &top (libraryRef Proj))))
+        (designator "R101")))))

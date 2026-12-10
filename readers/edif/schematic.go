@@ -6,9 +6,11 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"sync/atomic"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/internal/geomath"
+	"github.com/panyam/agni/internal/sexpr"
 )
 
 // ReadSchematic parses an EDIF 2.0.0 SCHEMATIC export (.eds) into the tier-1 geometry
@@ -22,7 +24,73 @@ import (
 // and data-only properties, and the style palette. See
 // docsite/content/reference/edif-schematic-primer.md and
 // docsite/content/architecture/geometry-and-rendering.md. sourceFile is provenance only (C1).
+//
+// Each page becomes its sheet as the parse closes it, and the tree never holds the page (agni issue
+// 2338, pagewise.go). A page that cannot be built yet stays in the tree, and the read builds it at
+// the end. The two give the same geometry.
 func ReadSchematic(r io.Reader, sourceFile string) (*geom.SchematicGeometry, error) {
+	if readWholeTree {
+		return readSchematicWhole(r, sourceFile)
+	}
+	rewind := rewinder(r)
+	if rewind == nil {
+		// An archive member or a mounted file system's file may not seek. Its bytes cost far less
+		// than its tree, so the read holds them and lends them to the parse, which can then start
+		// over for free.
+		b, err := io.ReadAll(r)
+		if err != nil {
+			return nil, err
+		}
+		r = sexpr.Borrow(b)
+		rewind = func() error { return nil }
+	}
+	g, ok, err := readSchematicPages(r, sourceFile)
+	if err != nil || ok {
+		return g, err
+	}
+	// A guess made while a page closed turned out wrong once the whole file was read. The read
+	// starts over and parses the whole tree.
+	schematicRereads.Add(1)
+	if err := rewind(); err != nil {
+		return nil, err
+	}
+	return readSchematicWhole(r, sourceFile)
+}
+
+// schematicRereads counts the schematic reads that started over, see SchematicRereads.
+var schematicRereads atomic.Int64
+
+// SchematicRereads returns how many EDIF schematic reads in this process read their file twice,
+// since a guess made while a page closed turned out wrong (agni issue 2338). It only grows. A server
+// reports it per interval in its diagnostics, since each reread costs a whole-tree parse.
+func SchematicRereads() int64 { return schematicRereads.Load() }
+
+// readWholeTree makes ReadSchematic parse the whole file before it builds any sheet. A test sets it
+// to compare the two reads (agni issue 2338).
+var readWholeTree bool
+
+// rewinder returns a function that puts r back where it starts now, or nil when r cannot go back.
+// A reader that lends its bytes is read from its start whatever its position.
+func rewinder(r io.Reader) func() error {
+	if _, ok := r.(sexpr.Lender); ok {
+		return func() error { return nil }
+	}
+	s, ok := r.(io.Seeker)
+	if !ok {
+		return nil
+	}
+	at, err := s.Seek(0, io.SeekCurrent)
+	if err != nil {
+		return nil
+	}
+	return func() error {
+		_, err := s.Seek(at, io.SeekStart)
+		return err
+	}
+}
+
+// readSchematicWhole parses the whole file into one tree, then builds the geometry from it.
+func readSchematicWhole(r io.Reader, sourceFile string) (*geom.SchematicGeometry, error) {
 	root, err := parse(r)
 	if err != nil {
 		return nil, err
@@ -58,6 +126,30 @@ func worksheetOf(root *node) geom.WorksheetStyle {
 // extractGeom walks the parsed schematic tree and builds the geometry sidecar, holding the
 // symbol library (drawn once per part type) and the sheets (placements, wires, labels).
 func extractGeom(root *node, src string) *geom.SchematicGeometry {
+	g := geomHeader(root, src)
+	// Read before the symbol walk, because pin labels inherit figureGroup heights too.
+	fgh := figureGroupHeights(root)
+	names, symbols, _ := readLibraries(root, src, fgh, nil)
+	g.Symbols = symbols
+
+	// Sheets: each (page ...) holds placements, nets (wires), and annotations.
+	var pages []*node
+	collect(root, "page", &pages)
+	owners := pageOwners(root)
+	built := make([]*builtPage, len(pages))
+	for i, p := range pages {
+		built[i] = buildPage(p, src, names, fgh)
+		if o, ok := owners[p]; ok {
+			built[i].owner = &o
+		}
+	}
+	addSheets(g, built, names, backAnnotatedRefDes(root))
+	return g
+}
+
+// geomHeader starts the geometry with what the file says about itself: its unit, the frame of the
+// tool that wrote it, and the design's name.
+func geomHeader(root *node, src string) *geom.SchematicGeometry {
 	g := &geom.SchematicGeometry{
 		Prov:      &geom.Provenance{SourceFile: src},
 		UnitNm:    distanceUnitNm(root),
@@ -71,52 +163,96 @@ func extractGeom(root *node, src string) *geom.SchematicGeometry {
 	if g.DesignRef == "" {
 		g.DesignRef = atom(root.Arg(1))
 	}
+	return g
+}
 
-	// Read before the symbol walk, because pin labels inherit figureGroup heights too.
-	fgh := figureGroupHeights(root)
+// refNames normalizes an internal &id to its display name for cells, libraries and views. Instances
+// may reference a cell, library or view by either form, and the sidecar joins on the display name
+// (edif-schematic-primer.md section 8). A library such as (rename Ferrite_Bead "Ferrite Bead") is
+// keyed by display name but referenced by id. A later name for a key replaces an earlier one.
+type refNames struct {
+	cells, libs, views map[string]string
+}
 
-	// Symbols: library -> cell -> view -> symbol. The three maps normalize an internal &id
-	// to its display name, since instances may reference a cell, library or view by either
-	// form and the sidecar joins on the display name (edif-schematic-primer.md section 8).
-	// A library such as (rename Ferrite_Bead "Ferrite Bead") is keyed by display name but
-	// referenced by id. A multi-section cell has one view per bank, selected by view id.
-	cellByID := map[string]string{}
-	libByID := map[string]string{}
-	viewByID := map[string]string{}
+func newRefNames() refNames {
+	return refNames{cells: map[string]string{}, libs: map[string]string{}, views: map[string]string{}}
+}
+
+// addLibrary records a library's name, given the name's node, and returns its display name.
+func (m refNames) addLibrary(name *node) string {
+	libID, libName := nameParts(name)
+	if libName == "" {
+		libName = libID
+	}
+	if libID != "" {
+		m.libs[libID] = libName
+	}
+	m.libs[libName] = libName
+	return libName
+}
+
+// addCell records a cell's name and the names of its views.
+func (m refNames) addCell(cell *node) {
+	m.addCellName(cell.Arg(1))
+	for _, view := range cell.Children("view") {
+		vID, vName := viewNames(view)
+		if vID != "" {
+			m.views[vID] = vName
+		}
+		m.views[vName] = vName
+	}
+}
+
+// addCellName records a cell's name, given the name's node.
+func (m refNames) addCellName(name *node) {
+	id, disp := nameParts(name)
+	cell := disp
+	if cell == "" {
+		cell = id
+	}
+	if id != "" {
+		m.cells[id] = cell
+	}
+	m.cells[cell] = cell
+}
+
+// viewNames returns a view's id and its display name, which is the id when the view has no other.
+func viewNames(view *node) (id, name string) {
+	id, name = nameParts(view.Arg(1))
+	if name == "" {
+		name = id
+	}
+	return id, name
+}
+
+// resolve returns the display name m records for k, or k itself when m has none.
+func resolve(m map[string]string, k string) string {
+	if name, ok := m[k]; ok {
+		return name
+	}
+	return k
+}
+
+// readLibraries walks library -> cell -> view -> symbol. It records every library, cell and view
+// name, and draws one symbol per view, since each bank of a multi-section cell is its own graphic.
+// It prefers a (symbol ...) node and falls back to a GRAPHIC view's (contents ...), where builtin
+// cells keep their figures directly.
+//
+// A symbol takes every annotation in its view, and a page the read built as it closed is no longer
+// in the view. pagesWithNotes names the views that held such a page with an annotation in it. The
+// last result reports that one of them drew a symbol, so the read missed those annotations.
+func readLibraries(root *node, src string, fgh map[string]int64, pagesWithNotes map[*node]bool) (refNames, []*geom.SymbolDef, bool) {
+	names := newRefNames()
+	var symbols []*geom.SymbolDef
+	missed := false
 	var libs []*node
 	collect(root, "library", &libs)
 	for _, lib := range libs {
-		libID, libName := nameParts(lib.Arg(1))
-		if libName == "" {
-			libName = libID
-		}
-		if libID != "" {
-			libByID[libID] = libName
-		}
-		libByID[libName] = libName
+		libName := names.addLibrary(lib.Arg(1))
 		for _, cell := range lib.Children("cell") {
-			id, disp := nameParts(cell.Arg(1))
-			name := disp
-			if name == "" {
-				name = id
-			}
-			if id != "" {
-				cellByID[id] = name
-			}
-			cellByID[name] = name
-			// One symbol per view, since each bank of a multi-section cell is its own
-			// graphic. Prefer a (symbol ...) node; fall back to a GRAPHIC view's
-			// (contents ...), where builtin cells keep their figures directly.
+			names.addCell(cell)
 			for _, view := range cell.Children("view") {
-				vID, vDisp := nameParts(view.Arg(1))
-				vName := vDisp
-				if vName == "" {
-					vName = vID
-				}
-				if vID != "" {
-					viewByID[vID] = vName
-				}
-				viewByID[vName] = vName
+				_, vName := viewNames(view)
 				gnode := findFirst(view, "symbol")
 				if gnode == nil {
 					gnode = graphicContents(view)
@@ -124,40 +260,41 @@ func extractGeom(root *node, src string) *geom.SchematicGeometry {
 				if gnode == nil {
 					continue
 				}
-				g.Symbols = append(g.Symbols, symbolOf(gnode, cell, view, libName, vName, src, fgh))
+				missed = missed || pagesWithNotes[view]
+				symbols = append(symbols, symbolOf(gnode, cell, view, libName, vName, src, fgh))
 			}
 		}
 	}
+	return names, symbols, missed
+}
 
-	// Sheets: each (page ...) holds placements, nets (wires), and annotations.
-	var pages []*node
-	collect(root, "page", &pages)
-	owners := pageOwners(root)
-	backRef := backAnnotatedRefDes(root)
-	for _, p := range pages {
-		g.Sheets = append(g.Sheets, sheetOf(p, src, cellByID, libByID, viewByID, backRef, fgh))
+// addSheets finishes each built page and adds its sheet to g. pages are in file order. It applies
+// back-annotation, which the design's viewMap gives after the pages, then makes every sheet id
+// unique and lists the relabelled placements.
+func addSheets(g *geom.SchematicGeometry, pages []*builtPage, names refNames, backRef map[string]string) {
+	owners := make([]*pageOwner, len(pages))
+	for i, bp := range pages {
+		bp.finish(names, backRef)
+		g.Sheets = append(g.Sheets, bp.sheet)
+		owners[i] = bp.owner
 	}
-	qualifyRepeatedSheets(g.Sheets, pages, owners)
-	g.BackAnnotated = backAnnotatedPlacements(pages, g.Sheets, backRef)
-	return g
+	qualifyRepeatedSheets(g.Sheets, owners)
+	g.BackAnnotated = backAnnotatedPlacements(pages, backRef)
 }
 
 // backAnnotatedPlacements lists each placement where back-annotation replaced the page's designator,
-// so a reader can audit what the drawing relabelled (agni issue 1230). pages and sheets are
-// parallel, one sheet per page. The sheet ids are final, so an entry names the sheet a viewer opens.
-func backAnnotatedPlacements(pages []*node, sheets []*geom.SheetGeometry, backRef map[string]string) []*geom.BackAnnotatedPlacement {
+// so a reader can audit what the drawing relabelled (agni issue 1230). The sheet ids are final, so
+// an entry names the sheet a viewer opens.
+func backAnnotatedPlacements(pages []*builtPage, backRef map[string]string) []*geom.BackAnnotatedPlacement {
 	if len(backRef) == 0 {
 		return nil
 	}
 	var out []*geom.BackAnnotatedPlacement
-	for i, p := range pages {
-		var insts []*node
-		collect(p, "instance", &insts)
-		for _, in := range insts {
-			id, _ := nameParts(in.Arg(1))
-			des, ok := backRef[id]
-			if drawn := refDesOf(in); ok && des != drawn {
-				out = append(out, &geom.BackAnnotatedPlacement{RefDes: des, DrawnRefDes: drawn, SheetId: sheets[i].GetId()})
+	for _, bp := range pages {
+		for _, in := range bp.insts {
+			des, ok := backRef[in.id]
+			if ok && des != in.drawn {
+				out = append(out, &geom.BackAnnotatedPlacement{RefDes: des, DrawnRefDes: in.drawn, SheetId: bp.sheet.GetId()})
 			}
 		}
 	}
@@ -171,6 +308,18 @@ type pageOwner struct{ id, name string }
 // library -> cell -> view -> contents, and a design holds one as design -> contents. A page found
 // anywhere else has no owner.
 func pageOwners(root *node) map[*node]pageOwner {
+	out := map[*node]pageOwner{}
+	for c, o := range contentsOwners(root) {
+		for _, p := range c.Children("page") {
+			out[p] = o
+		}
+	}
+	return out
+}
+
+// contentsOwners maps each (contents ...) list that can hold an owned page to its owner: a cell
+// view's first contents, and a design's first contents.
+func contentsOwners(root *node) map[*node]pageOwner {
 	out := map[*node]pageOwner{}
 	display := func(n *node) (string, string) {
 		id, disp := nameParts(n.Arg(1))
@@ -190,9 +339,7 @@ func pageOwners(root *node) map[*node]pageOwner {
 			for _, view := range cell.Children("view") {
 				vID, _ := display(view)
 				if c := view.Child("contents"); c != nil {
-					for _, p := range c.Children("page") {
-						out[p] = pageOwner{id: cID + "/" + vID, name: cName}
-					}
+					out[c] = pageOwner{id: cID + "/" + vID, name: cName}
 				}
 			}
 		}
@@ -202,9 +349,7 @@ func pageOwners(root *node) map[*node]pageOwner {
 	for _, d := range designs {
 		dID, dName := display(d)
 		if c := d.Child("contents"); c != nil {
-			for _, p := range c.Children("page") {
-				out[p] = pageOwner{id: dID, name: dName}
-			}
+			out[c] = pageOwner{id: dID, name: dName}
 		}
 	}
 	return out
@@ -215,9 +360,9 @@ func pageOwners(root *node) map[*node]pageOwner {
 // alike, (page (rename &1 "1")) in every block. A repeated sheet id breaks everything keyed on it,
 // such as showing a sheet, a finding's sheet badges and the per-sheet counts. A repeated id or name
 // is prefixed with the owning cell view or design. A page whose id and name are already unique is
-// left exactly as the file spells it, so a single design's pages read as before. sheets[i] was read
-// from pages[i].
-func qualifyRepeatedSheets(sheets []*geom.SheetGeometry, pages []*node, owners map[*node]pageOwner) {
+// left exactly as the file spells it, so a single design's pages read as before. owners[i] holds
+// sheets[i]'s page, or is nil when nothing owns it.
+func qualifyRepeatedSheets(sheets []*geom.SheetGeometry, owners []*pageOwner) {
 	ids := map[string]int{}
 	names := map[string]int{}
 	for _, sh := range sheets {
@@ -225,8 +370,8 @@ func qualifyRepeatedSheets(sheets []*geom.SheetGeometry, pages []*node, owners m
 		names[sh.Name]++
 	}
 	for i, sh := range sheets {
-		o, ok := owners[pages[i]]
-		if !ok {
+		o := owners[i]
+		if o == nil {
 			continue
 		}
 		if ids[sh.Id] > 1 {
@@ -287,20 +432,25 @@ func figureGroupHeights(root *node) map[string]int64 {
 	var fgs []*node
 	collect(root, "figureGroup", &fgs)
 	for _, fg := range fgs {
-		name := atom(fg.Arg(1))
-		if name == "" {
-			continue
-		}
-		if _, seen := m[name]; seen {
-			continue // first definition wins
-		}
-		if th := fg.Child("textHeight"); th != nil {
-			if h := glyphHeight(parseInt(atom(th.Arg(1)))); h > 0 {
-				m[name] = h
-			}
-		}
+		addFigureGroup(m, fg)
 	}
 	return m
+}
+
+// addFigureGroup records one figureGroup's height in m, unless m has one for its name already.
+func addFigureGroup(m map[string]int64, fg *node) {
+	name := atom(fg.Arg(1))
+	if name == "" {
+		return
+	}
+	if _, seen := m[name]; seen {
+		return // first definition wins
+	}
+	if th := fg.Child("textHeight"); th != nil {
+		if h := glyphHeight(parseInt(atom(th.Arg(1)))); h > 0 {
+			m[name] = h
+		}
+	}
 }
 
 // displayGroup returns the figureGroup a (display ...) overrides via (figureGroupOverride GROUP),
@@ -542,16 +692,66 @@ func circleShape(k *node, group string) *geom.Shape {
 	return &geom.Shape{Kind: geom.Shape_KIND_CIRCLE, Points: []*geom.Point{{X: cx, Y: cy}}, Radius: r, FigureGroup: group}
 }
 
-// sheetOf builds a SheetGeometry from a (page ...) node. cellByID/libByID/viewByID
-// normalize each placement's cell, library, and view references to display names (see
-// placementOf).
-func sheetOf(p *node, src string, cellByID, libByID, viewByID, backRef map[string]string, fgh map[string]int64) *geom.SheetGeometry {
+// builtPage is the sheet read from one (page ...) node, with what the end of the read still settles
+// on it. A page can be read before the file's last library and before the design's viewMap, so the
+// end of the read resolves each placement's names and applies back-annotation (finish).
+type builtPage struct {
+	sheet *geom.SheetGeometry
+	insts []pageInstance // every instance on the page, in file order, title-block borders included
+	owner *pageOwner     // the cell view or design holding the page, or nil
+}
+
+// pageInstance is one instance on a page, as finish and backAnnotatedPlacements need it. The node
+// itself is gone by then.
+type pageInstance struct {
+	id, drawn string                // the instance's id, and the designator the page draws for it
+	refs      instRefs              // the names it references, before resolution
+	pl        *geom.SymbolPlacement // nil for a title-block border, which places nothing
+	ref, cell *geom.Field           // the placement's Reference and Cell fields, when it has them
+}
+
+// instRefs are the view, cell and library an instance references, as the file spells them. Each
+// has flags, since the absence of a reference and an empty one read differently.
+type instRefs struct {
+	view, cell, lib          string
+	hasView, hasCell, hasLib bool
+}
+
+// refsOf reads an instance's (viewRef V (cellRef C (libraryRef L))).
+func refsOf(in *node) instRefs {
+	var r instRefs
+	v := in.Child("viewRef")
+	if v == nil {
+		return r
+	}
+	r.view, r.hasView = atom(v.Arg(1)), true
+	cr := v.Child("cellRef")
+	if cr == nil {
+		return r
+	}
+	r.cell, r.hasCell = cellRefName(cr), true
+	if lr := cr.Child("libraryRef"); lr != nil {
+		r.lib, r.hasLib = atom(lr.Arg(1)), true
+	}
+	return r
+}
+
+// unsetRefDes stands in for an empty drawn designator while a page is built, so the Reference field
+// is built whenever the page places one. finish removes the field when the final designator is
+// still empty.
+const unsetRefDes = "\x00"
+
+// buildPage builds a SheetGeometry from a (page ...) node. names normalizes each placement's cell,
+// library and view references to display names (see placementOf), and decides which instance is a
+// title-block border.
+func buildPage(p *node, src string, names refNames, fgh map[string]int64) *builtPage {
 	id, disp := nameParts(p.Arg(1))
 	sh := &geom.SheetGeometry{
 		Id:   id,
 		Name: disp,
 		Prov: &geom.Provenance{SourceFile: src, SourceId: id},
 	}
+	bp := &builtPage{sheet: sh}
 	if ps := p.Child("pageSize"); ps != nil {
 		sh.Size = bboxOf(ps)
 	}
@@ -561,36 +761,46 @@ func sheetOf(p *node, src string, cellByID, libByID, viewByID, backRef map[strin
 	var insts []*node
 	collect(p, "instance", &insts)
 	for _, in := range insts {
+		instID, _ := nameParts(in.Arg(1))
+		pi := pageInstance{id: instID, drawn: refDesOf(in), refs: refsOf(in)}
 		// Promote the title-block border into the sheet's TitleBlock and drop its instance. The
 		// worksheet frame is synthesized from the page size, and drawing the raw border cell would
 		// double the frame and its captions (WS7-019).
-		if tb := titleBlockFromInstance(in, cellByID, libByID); tb != nil {
+		if tb := titleBlockFromInstance(in, names.cells, names.libs); tb != nil {
 			if sh.TitleBlock == nil {
 				sh.TitleBlock = tb
 			}
+			bp.insts = append(bp.insts, pi)
 			continue
 		}
-		pl := placementOf(in, src, cellByID, libByID, viewByID, backRef)
+		pl := placementOf(in, src, names.cells, names.libs, names.views)
 		// Suppose only back-annotation gives the ref-des. It keys the placement and draws nothing.
 		// The page gives it no position, and the tool that wrote the page printed no label there.
 		placed := pl.GetTransform().GetRotationDeg()
 		if in.Child("designator") != nil {
-			if f := refDesField(in, pl.RefDes, placementOrigin(pl), placed, fgh); f != nil {
+			refDes := pl.RefDes
+			if refDes == "" {
+				refDes = unsetRefDes
+			}
+			if f := refDesField(in, refDes, placementOrigin(pl), placed, fgh); f != nil {
 				pl.Fields = append(pl.Fields, f)
+				pi.ref = f
 			}
 		}
 		if f := cellNameField(in, pl.CellRef, placed, fgh); f != nil {
 			pl.Fields = append(pl.Fields, f)
+			pi.cell = f
 		}
 		pl.Fields = append(pl.Fields, placedFields(in, placed, fgh)...)
 		sh.Placements = append(sh.Placements, pl)
+		pi.pl = pl
+		bp.insts = append(bp.insts, pi)
 	}
 	for _, nn := range p.Children("net") {
 		if w := wireOf(nn, src); w != nil {
 			sh.Wires = append(sh.Wires, w)
 		}
 	}
-	stampNetAnchors(sh)
 	// Labels and free graphics in the page's commentGraphics. Figures here are stand-alone
 	// sheet drawings (not owned by a placed symbol), so they go in the sheet's shape list.
 	for _, cg := range p.Children("commentGraphics") {
@@ -612,43 +822,66 @@ func sheetOf(p *node, src string, cellByID, libByID, viewByID, backRef map[strin
 			sh.Labels = append(sh.Labels, l)
 		}
 	}
-	return sh
+	return bp
+}
+
+// finish settles what a page's sheet takes from the whole file. Each placement's view, cell and
+// library resolve through the file's final names. A placement that back-annotation names takes
+// its designator from backRef, as in the netlist read (backannotate.go). Then the designator-less
+// placements are anchored to their nets.
+func (bp *builtPage) finish(names refNames, backRef map[string]string) {
+	for _, in := range bp.insts {
+		pl := in.pl
+		if pl == nil {
+			continue
+		}
+		if in.refs.hasView {
+			pl.ViewRef = resolve(names.views, in.refs.view)
+		}
+		if in.refs.hasCell {
+			pl.CellRef = resolve(names.cells, in.refs.cell)
+		}
+		if in.refs.hasLib {
+			pl.LibraryRef = resolve(names.libs, in.refs.lib)
+		}
+		if in.cell != nil {
+			in.cell.Value = pl.CellRef
+		}
+		pl.RefDes = in.drawn
+		if des, ok := backRef[in.id]; ok {
+			pl.RefDes = des
+		}
+		if in.ref != nil {
+			if pl.RefDes == "" {
+				pl.Fields = pl.Fields[1:] // the Reference field comes first
+			} else {
+				in.ref.Value = pl.RefDes
+			}
+		}
+	}
+	stampNetAnchors(bp.sheet)
 }
 
 // placementOf builds a SymbolPlacement from an (instance ...) node on a sheet. Its
 // cell, library and view references are normalized to display names, so a placement resolves to
-// its SymbolDef whichever form the source used (see the maps in extractGeom). When backRef names
-// the instance, its ref-des is the back-annotated one, as in the netlist read (backannotate.go).
-func placementOf(in *node, src string, cellByID, libByID, viewByID, backRef map[string]string) *geom.SymbolPlacement {
+// its SymbolDef whichever form the source used (see refNames). Its ref-des is the one the page
+// draws, and finish applies back-annotation.
+func placementOf(in *node, src string, cellByID, libByID, viewByID map[string]string) *geom.SymbolPlacement {
 	id, _ := nameParts(in.Arg(1))
 	pl := &geom.SymbolPlacement{
 		RefDes: refDesOf(in),
 		Prov:   &geom.Provenance{SourceFile: src, SourceId: id},
 	}
-	if des, ok := backRef[id]; ok {
-		pl.RefDes = des
-	}
-	if v := in.Child("viewRef"); v != nil {
+	r := refsOf(in)
+	if r.hasView {
 		// The viewRef names the view (bank) this instance uses.
-		viewRef := atom(v.Arg(1))
-		if name, ok := viewByID[viewRef]; ok {
-			viewRef = name
-		}
-		pl.ViewRef = viewRef
-		if cr := v.Child("cellRef"); cr != nil {
-			ref := cellRefName(cr)
-			if name, ok := cellByID[ref]; ok {
-				ref = name
-			}
-			pl.CellRef = ref
-			if lr := cr.Child("libraryRef"); lr != nil {
-				libRef := atom(lr.Arg(1))
-				if name, ok := libByID[libRef]; ok {
-					libRef = name
-				}
-				pl.LibraryRef = libRef
-			}
-		}
+		pl.ViewRef = resolve(viewByID, r.view)
+	}
+	if r.hasCell {
+		pl.CellRef = resolve(cellByID, r.cell)
+	}
+	if r.hasLib {
+		pl.LibraryRef = resolve(libByID, r.lib)
 	}
 	pl.Transform = transformOf(in.Child("transform"))
 	return pl
@@ -844,23 +1077,17 @@ func titleBlockFromInstance(in *node, cellByID, libByID map[string]string) *geom
 // instanceCellLib resolves an instance's referenced cell and library to their display names
 // (normalized through cellByID/libByID like placementOf), or "" when absent.
 func instanceCellLib(in *node, cellByID, libByID map[string]string) (cell, lib string) {
-	v := in.Child("viewRef")
-	if v == nil {
+	return refsCellLib(refsOf(in), cellByID, libByID)
+}
+
+// refsCellLib is instanceCellLib over references already read.
+func refsCellLib(r instRefs, cellByID, libByID map[string]string) (cell, lib string) {
+	if !r.hasCell {
 		return "", ""
 	}
-	cr := v.Child("cellRef")
-	if cr == nil {
-		return "", ""
-	}
-	cell = cellRefName(cr)
-	if name, ok := cellByID[cell]; ok {
-		cell = name
-	}
-	if lr := cr.Child("libraryRef"); lr != nil {
-		lib = atom(lr.Arg(1))
-		if name, ok := libByID[lib]; ok {
-			lib = name
-		}
+	cell = resolve(cellByID, r.cell)
+	if r.hasLib {
+		lib = resolve(libByID, r.lib)
 	}
 	return cell, lib
 }

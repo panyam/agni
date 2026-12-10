@@ -1,0 +1,35 @@
+(edif BLOCKNOTES
+  (edifVersion 2 0 0)
+  (edifLevel 0)
+  (library Parts
+    (technology
+      (numberDefinition
+        (scale 1 (e 1 -8) (unit DISTANCE))))
+    (cell (rename &c1 "Resistor")
+      (cellType GENERIC)
+      (view (rename &v1 "A")
+        (viewType SCHEMATIC)
+        (interface)
+        (symbol
+          (boundingBox (rectangle (pt 0 -100) (pt 200 0)))
+          (figure BOX (rectangle (pt 0 -100) (pt 200 0)))))))
+  (library Proj
+    (cell (rename &blk "Block")
+      (cellType GENERIC)
+      (view (rename &sch "Schematic")
+        (viewType SCHEMATIC)
+        (interface
+          (symbol
+            (boundingBox (rectangle (pt 0 -300) (pt 400 0)))
+            (figure BOX (rectangle (pt 0 -300) (pt 400 0)))))
+        (contents
+          (page (rename &1 "1")
+            (pageSize (rectangle (pt 0 0) (pt 1000 800)))
+            (instance (rename &i1 "$i1")
+              (viewRef &v1 (cellRef &c1 (libraryRef Parts)))
+              (transform (origin (pt 300 400)))
+              (designator "R1"))
+            (commentGraphics
+              (annotate (stringDisplay "Block note" (display (origin (pt 50 50)))))))))))
+  (design BLOCKNOTES
+    (cellRef &blk (libraryRef Proj))))

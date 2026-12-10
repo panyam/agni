@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"os"
 	"reflect"
 	"slices"
 	"strings"
@@ -16,6 +17,7 @@ import (
 	"github.com/panyam/agni/feedback"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/memwatch"
+	"github.com/panyam/agni/readers/edif"
 	"github.com/panyam/agni/service"
 	"github.com/panyam/goapplib/storage/blobs"
 )
@@ -207,6 +209,30 @@ func TestAnIntervalLineCountsTheBoardParts(t *testing.T) {
 	}
 	if intervals[0].PartsHeld != 0 || intervals[1].PartsHeld != 12 {
 		t.Errorf("parts held = %d then %d, want 0 then 12", intervals[0].PartsHeld, intervals[1].PartsHeld)
+	}
+}
+
+// An interval line counts the EDIF schematic reads that read their file twice in it (agni issue
+// 2338), and the next interval starts again from none.
+func TestAnIntervalLineCountsSchematicRereads(t *testing.T) {
+	var out bytes.Buffer
+	d := newDiag(&out)
+	f, err := os.Open("../../readers/edif/testdata/renamed-after-page.eds")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	if _, err := edif.ReadSchematic(f, "renamed-after-page.eds"); err != nil {
+		t.Fatal(err)
+	}
+	d.Flush()
+	d.Flush()
+	intervals, _ := diagLines(t, &out)
+	if len(intervals) != 2 {
+		t.Fatalf("got %d interval lines, want 2", len(intervals))
+	}
+	if intervals[0].SchematicRereads != 1 || intervals[1].SchematicRereads != 0 {
+		t.Errorf("schematic rereads = %d then %d, want 1 then 0", intervals[0].SchematicRereads, intervals[1].SchematicRereads)
 	}
 }
 
