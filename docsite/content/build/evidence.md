@@ -86,6 +86,11 @@ build need the same treatment. An "after" binary built before committing skipped
 open peaked at 72 MiB against the "before" binary's 451 MiB, with the change itself moving nothing
 (agni PR 2133). Commit, then build both.
 
+`agni trial --profile` also runs its warm, cold and restored servers in one process, and a stopped
+server leaves about 60 MiB live. Its restored peak counts the two runs before it: on the pour board it
+read 1087.6 MiB, against 614 MiB for a restored server alone in a fresh process (agni issue 2317).
+Compare a run's own peak in a process of its own before believing the gap between two of its rows.
+
 **7. NATIVE MEMORY HIDES CHURN, AND SHARED WORK SHOWS UP UNDER WHOEVER ASKS FOR IT FIRST.** Building a
 string replacer per KiCad net name allocated 130 MB in each of two open steps on Jetson (agni issue
 2130). Natively the peak did not move, since Go reuses freed memory between collections, so the fix
