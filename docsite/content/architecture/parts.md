@@ -310,9 +310,7 @@ to 602 MB, and to 568 MB with the page fetching the parts itself, medians of thr
 issue 2246). With parts off both builds peaked at about 635 MB.
 
 Reading a check's board from the analysis parts (agni issue 2302) changed what a server holds while
-it runs every rule on the pour board. Each run below is alone in a fresh process, since `agni trial`
-runs its warm, cold and restored servers in one process, and a stopped server leaves about 60 MiB
-live that the next run's peak counts.
+it runs every rule on the pour board. Each run below started its own process.
 
 | run on the pour board | before | after |
 |---|---|---|
@@ -320,5 +318,8 @@ live that the next run's peak counts.
 | restored from an answers store, peak | 611 to 614 MiB | 461 to 523 MiB |
 | restored, live after every rule | 333 MiB | 128 MiB |
 
-A restored server restores the board's catalog and its parts and reads no board, yet its peak still
-sits above a cold one's. Agni issue 2317 tracks why.
+Those restored peaks counted a server that had stopped before them. A restored run starts a server to
+fill the answers store, stops it, then starts the restored one, all in one process. The stopped
+server's keep-alive connections were still served, and they held its caches. Once a stop shut the
+server down (agni issue 2317), a restored server peaked at 392 to 423 MiB against a cold one's 421
+to 445 MiB, over four `agni trial --profile --viewers 1` runs each.
