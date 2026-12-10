@@ -105,6 +105,12 @@ after, which looked like a small saving. Under `GOGC=10` the same runs read 70.1
 same every run (agni issue 2302). Sample under `GOGC=10`, or read the heap after a forced
 collection.
 
+A CPU profile on macOS can name the wrong cost. When the buffered s-expression parser read Jetson's
+board 40% slower, its profiles put most samples in `syscall.read` and `madvise`. Timing the
+refills directly gave 5 ms of a 180 ms parse, and the cause was two hot functions that no longer
+inlined (agni issue 2253, `go build -gcflags=-m=2` shows the decision). Time the suspect function
+before acting on a macOS profile's attribution.
+
 **7. NATIVE MEMORY HIDES CHURN, AND SHARED WORK SHOWS UP UNDER WHOEVER ASKS FOR IT FIRST.** Building a
 string replacer per KiCad net name allocated 130 MB in each of two open steps on Jetson (agni issue
 2130). Natively the peak did not move, since Go reuses freed memory between collections, so the fix

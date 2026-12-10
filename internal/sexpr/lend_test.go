@@ -22,11 +22,18 @@ func allocated(t *testing.T, r io.Reader) uint64 {
 	return after.TotalAlloc - before.TotalAlloc
 }
 
+// Neither a lent input nor a plain reader is copied whole (agni issues 2132, 2253). A lent input is
+// tokenized in place, and a plain reader is read a chunk at a time.
 func TestALentInputIsTokenizedInPlace(t *testing.T) {
 	src := []byte("(root (skip " + strings.Repeat("x ", 2<<20) + "))")
 	size := uint64(len(src))
-	if got := allocated(t, bytes.NewReader(src)); got < size {
-		t.Fatalf("a plain reader allocated %d bytes for a %d-byte input, want a copy at least its size, or the measure shows nothing", got, size)
+	withChunk(len(src), func() {
+		if got := allocated(t, bytes.NewReader(src)); got < size {
+			t.Fatalf("a plain reader read in one chunk allocated %d bytes for a %d-byte input, want a copy at least its size, or the measure shows nothing", got, size)
+		}
+	})
+	if got := allocated(t, bytes.NewReader(src)); got > size/8 {
+		t.Errorf("a plain reader allocated %d bytes for a %d-byte input, want no copy of it", got, size)
 	}
 	if got := allocated(t, Borrow(src)); got > size/8 {
 		t.Errorf("a lent input allocated %d bytes for a %d-byte input, want no copy of it", got, size)

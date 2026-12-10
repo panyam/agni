@@ -272,6 +272,20 @@ const maxFixture = 16 << 20
 // tree or the same error. Parsing in the other dialect too is cheap coverage of the string paths a
 // file's own dialect never takes.
 func TestParseMatchesReferenceOnEveryFixture(t *testing.T) {
+	eachFixture(t, func(rel string, src []byte) {
+		for _, mode := range []StringMode{KiCadStrings, EDIFStrings} {
+			if diff := sameParse(src, mode); diff != "" {
+				t.Errorf("%s (mode %d): %s", rel, mode, diff)
+			}
+		}
+	})
+}
+
+// eachFixture hands fn every KiCad and EDIF file in the repo, and in the fetched samples when they
+// are present, up to maxFixture unless AGNI_SEXPR_ALL=1. It fails a sweep that finds far fewer
+// files than the repo carries, since that sweep walked the wrong tree.
+func eachFixture(t *testing.T, fn func(rel string, src []byte)) {
+	t.Helper()
 	root, err := filepath.Abs("../..")
 	if err != nil {
 		t.Fatal(err)
@@ -305,11 +319,7 @@ func TestParseMatchesReferenceOnEveryFixture(t *testing.T) {
 			return err
 		}
 		rel, _ := filepath.Rel(root, path)
-		for _, mode := range []StringMode{KiCadStrings, EDIFStrings} {
-			if diff := sameParse(src, mode); diff != "" {
-				t.Errorf("%s (mode %d): %s", rel, mode, diff)
-			}
-		}
+		fn(rel, src)
 		counts[own]++
 		return nil
 	})
