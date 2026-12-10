@@ -177,7 +177,10 @@ own `--diagnostics` lines, and the report gives each its own row:
 | serve, after a check | 402 MiB | 163 MiB | the model and the analysis parts |
 
 A replica that serves viewers alone peaks at about two fifths of what ingest needs. A check on it
-still builds the engine's model from the board, which agni issue 2302 moves onto parts. The report
+still builds the engine's model from the board, which agni issue 2302 moves onto parts.
+`agni serve --role ingest` and `--role serve` run a deployment this way, and the Helm chart's
+`ingest.enabled` sizes the two apart, with `ingest.resources` for the ingest pods and `resources`
+for the serve pods (agni issue 2331). The report
 names every cache layer the serve process built rather than restored, so a layer there is a place
 serving still reads the design.
 

@@ -299,11 +299,21 @@ schematic, else its board.
 | `artifacts <id>` | list a design's artifacts, each with its type, entry, file count and a short content digest, and a linked one's source and version |
 | `put <id> <artifact> <file-or-folder>` | create an artifact, or replace all its files; a folder sends every file under it by its relative path |
 | `rm <id> [<artifact>]` | delete a design, or one artifact |
-| `push <folder> [--id] [--title] [--series]` | send the folder's files, and the server finds its design as `propose` does and puts each source as an artifact named for its type, all in one write (`ImportDesignFiles`, the call the viewer's library page sends); a `design.yaml` there gives the default id, title and series, and its intent is not sent |
+| `push <folder> [--id] [--title] [--series]` | send the folder's files, and the server finds its design as `propose` does and puts each source as an artifact named for its type, all in one write (`ImportDesignFiles`, the call the viewer's library page sends); a `design.yaml` there gives the default id, title and series, and its intent is not sent. It then waits on the write's operation until the design is prepared, and prints its parts (agni issue 2318) |
 | `add <mount>/<path> [--yes] [--only <folder\|id\|entry>[=<id>]] [--series] [--no-symbol-copy]` | propose the boards in a mounted folder and keep the ones named as stored designs (`AddDesigns`, agni issues 1736, 1756); each copies the symbol folders its design.yaml names, and reads under its project's pack |
 | `link <id> <artifact> <mount>[/<path>][@<ref>]` | point an artifact at a file or folder in a mount and read its files (`LinkArtifact`, agni issue 1723); a design's entry takes the files a reader opens from it, a folder takes every file under it, a branch or no ref is followed, and a tag or commit is pinned |
 | `unlink <id> <artifact>` | keep a linked artifact's files as uploaded ones, so `put` and `push` can replace them |
 | `sync <id> [<artifact>...] [--dry-run]` | move the followed artifacts to their sources' newest versions in one write, downloading only the files the server lacks; `--dry-run` writes nothing |
+
+### `operations`
+
+List and wait on the work an `agni serve` does on its designs, such as preparing a write, each an
+`operations/{operation}` (agni issue 2318). Every subcommand needs `--remote <url>`.
+
+| subcommand | what it does |
+|---|---|
+| `list [--design <id>] [--state queued\|running\|done\|failed] [--format json]` | list the server's operations, newest first, each with its design, state, the kinds of parts it has made and its error; `--format json` prints the `ListOperationsResponse` |
+| `wait <operation>` | wait until an operation is done or failed, saying how far it has got, and exit 1 if it failed |
 
 ### `connections`
 
@@ -769,6 +779,7 @@ Host the browser viewer and the web API on one port. Build the web bundle first.
 | `--check` | reach what the server would at start and exit without listening: ping a `postgres://` `--store`, write and read a probe blob in a bucket `--uploads` and `--answers-store`, list each bootstrap mount's Blob Storage container, read the issuer's discovery document, and fetch the Azure identity's token. One line each, `ok`, `FAIL` with the error, or `skip`, and exit 1 if any failed; it reads no design (see [Check the setup before anyone signs in](../deploying/#check-the-setup-before-anyone-signs-in), agni issue 2269) |
 | `--grant-write <source>=<pattern>,...` | who may publish into a mount's source through agni, as `--grant` names readers; needs `--auth tokens` (see [Publishing through agni](../running-the-server/#publishing-through-agni)) |
 | `--parts` | keep a design's board layers and schematic sheets as parts on disk, beside `--answers-store` or in a temp folder, make a stored design's parts when it is written, and drop the packed board and the drawing from the cache once the parts are written. On by default. `--parts=false` keeps both in memory and answers from them, so a server with each measures the two paths in one build (see [A design as parts](../../architecture/parts/), agni issues 2237 and 2240). `--board-parts` is its old name |
+| `--role ingest\|serve\|both` | which half of the server this process runs, over a `--store` and `--answers-store` another process shares (default `both`). `ingest` takes the writes, follows sources and prepares designs. `serve` answers reads from the parts ingest made, refuses writes and blob uploads with `failed_precondition`, and answers a design not yet prepared the same way rather than build it. `ingest` and `serve` need `--store`, and `--answers-store` with `--parts`; `serve` takes none of `--ingest-mount`, `--poll`, `--bootstrap` or the webhook secrets (see [Ingest and serve roles](../../architecture/parts/#ingest-and-serve-roles), agni issue 2331) |
 | `--prepare-wait <duration>` | how long a write that sets `wait_prepared`, as `agni designs push` and `put` do, waits for the design's parts before it answers anyway (default 1m; 0 waits as long as the preparing takes) |
 | `--compress-workers <n>` | how many brotli copies the server writes at once, of parts and of cached answers (default 1). Each worker reuses one encoder, about 14 MB for a 4 MB part, and drops it after a second with no copy to write, so the copies' memory stays under this many encoders (see [A design as parts](../../architecture/parts/#the-compression-stage), agni issue 2258) |
 | `--part-copy-level <n>` | the brotli quality, 0 to 11, of each part's copy (default 5). Level 9 writes the same bytes as 5; level 11 writes about 40% less on the pour board and 16% less on Jetson, at 60 to 75 times the time and four to five times the encoder memory, so it suits a server that prepares designs in the background. The answer cache keeps its own copies at 5 on the same stage (see [A design as parts](../../architecture/parts/#the-compression-stage), agni issue 2279) |
