@@ -61,6 +61,27 @@ func (s *DesignViewService) ServeFromParts(on bool) *DesignViewService {
 	return s
 }
 
+// BuildsNoParts makes the service answer only from parts already made, as agni serve's serve role
+// does (agni issue 2331). A catalog, or a part, the store lacks is FAILED_PRECONDITION naming the
+// design, rather than read from the design's files, so a serve replica never holds a build. The
+// ingest role prepares the design, and the design's operations say how that stands.
+func (s *DesignViewService) BuildsNoParts(on bool) *DesignViewService {
+	s.noBuild = on
+	return s
+}
+
+// mayBuild refuses a build of p's parts for snap under BuildsNoParts.
+func (s *DesignViewService) mayBuild(snap Snap, p partProducer) error {
+	if !s.noBuild {
+		return nil
+	}
+	what := snap.Design.String()
+	if snap.Name != "" {
+		what = snap.Name
+	}
+	return fmt.Errorf("%w: %s's %s parts aren't prepared yet, and this replica serves only prepared designs; its operations say how preparing it stands", ErrFailedPrecondition, what, p.name())
+}
+
 // partKey is a part's hash, as PartRef.hash and goapplib's blobs.HashOf give it.
 func partKey(b []byte) string {
 	return string(blobs.HashOf(b))
@@ -152,6 +173,9 @@ const (
 func (s *DesignViewService) partCatalog(ctx context.Context, snap Snap, p partProducer, variant string) (proto.Message, error) {
 	built := false
 	build := func(ctx context.Context) (any, error) {
+		if err := s.mayBuild(snap, p); err != nil {
+			return nil, err
+		}
 		w := s.writeParts(ctx, nil)
 		cat, err := p.produce(ctx, s, snap, variant, w.put)
 		if err := errors.Join(err, w.wait()); err != nil {
@@ -329,6 +353,9 @@ func (s *DesignViewService) ensureParts(ctx context.Context, snap Snap, p partPr
 	if len(missing) == 0 {
 		return nil
 	}
+	if err := s.mayBuild(snap, p); err != nil {
+		return err
+	}
 	w := s.writeParts(ctx, func(h string) bool { return missing[h] })
 	_, err := p.produce(ctx, s, snap, variant, w.put)
 	if err := errors.Join(err, w.wait()); err != nil {
@@ -350,6 +377,9 @@ func (s *DesignViewService) openSnapPart(ctx context.Context, snap Snap, p partP
 	rc, err := store.Open(ctx, blobs.Hash(key))
 	if err == nil || !errors.Is(err, blobs.ErrNotFound) {
 		return rc, err
+	}
+	if err := s.mayBuild(snap, p); err != nil {
+		return nil, err
 	}
 	w := s.writeParts(ctx, func(h string) bool { return h == key })
 	_, err = p.produce(ctx, s, snap, variant, w.put)

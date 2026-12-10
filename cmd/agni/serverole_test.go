@@ -1,0 +1,114 @@
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"connectrpc.com/connect"
+
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
+)
+
+// An ingest process and a serve process share one --store and one --answers-store (agni issue
+// 2331). Ingest takes the write and prepares the design. Serve refuses writes, answers the design's
+// operation and manifest, and opens the board from the parts ingest made. With the answers store
+// emptied, a fresh serve process answers FAILED_PRECONDITION where a both-role process would build them again.
+func TestTheServeRoleReadsWhatTheIngestRolePrepared(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	answersDir := filepath.Join(root, "answers")
+	start := func(role string) *answersServer {
+		return serveAnswers(t, viewerOpts{
+			store: testStore(t, filepath.Join(root, "store")), uploadsDir: filepath.Join(root, "uploads"), uploadMaxBytes: 1 << 26,
+			answers: openAnswers(t, answersDir), answersVersion: "test-1",
+			parts: true, partsURL: "file:///" + filepath.ToSlash(answersDir), role: role,
+		})
+	}
+	ingest, serve := start(roleIngest), start(roleServe)
+
+	b, err := os.ReadFile("../../examples/tutorial-project/boards/gateway/gateway.kicad_pcb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	served := webapiconnect.NewDesignServiceClient(http.DefaultClient, serve.url)
+	_, err = served.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}}))
+	if connect.CodeOf(err) != connect.CodeFailedPrecondition || !strings.Contains(err.Error(), "--role serve") {
+		t.Errorf("CreateDesign on the serve role = %v; want FAILED_PRECONDITION naming the role", err)
+	}
+	_, err = webapiconnect.NewSnapshotServiceClient(http.DefaultClient, serve.url).UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}}))
+	if connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Errorf("UploadBlobs on the serve role = %v; want FAILED_PRECONDITION", err)
+	}
+
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, ingest.url)
+	if _, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, ingest.url).UploadBlobs(ctx, connect.NewRequest(&webapi.UploadBlobsRequest{Contents: [][]byte{b}})); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := designs.CreateDesign(ctx, connect.NewRequest(&webapi.CreateDesignRequest{DesignId: "gateway", Design: &webapi.Design{Title: "Gateway"}})); err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(b)
+	resp, err := designs.BatchUpdateArtifacts(ctx, connect.NewRequest(&webapi.BatchUpdateArtifactsRequest{Parent: "designs/gateway", Requests: []*webapi.UpdateArtifactRequest{
+		{Artifact: &webapi.Artifact{Name: "designs/gateway/artifacts/board", Files: []*webapi.SnapshotFile{{Path: "gateway.kicad_pcb", Sha256: "sha256:" + hex.EncodeToString(sum[:]), Size: int64(len(b))}}}, AllowMissing: true},
+	}}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	op, err := webapiconnect.NewOperationServiceClient(http.DefaultClient, serve.url).WaitOperation(ctx, connect.NewRequest(&webapi.WaitOperationRequest{Name: resp.Msg.GetOperation(), TimeoutMs: 30_000}))
+	if err != nil || op.Msg.GetState() != webapi.OperationState_OPERATION_STATE_DONE {
+		t.Fatalf("the serve role's WaitOperation(%q) = %v, %v; want the ingest role's operation, done", resp.Msg.GetOperation(), op, err)
+	}
+	m, err := served.GetPartsManifest(ctx, connect.NewRequest(&webapi.GetPartsManifestRequest{Name: "designs/gateway/partsManifest"}))
+	if err != nil || m.Msg.GetOperation() != op.Msg.GetName() {
+		t.Fatalf("the serve role's manifest = %v, %v; want the one naming %s", m, err, op.Msg.GetName())
+	}
+	gateway := &webapi.Snapshot{Design: "designs/gateway"}
+	serve.openBoard(t, gateway)
+	if built, _ := serve.tallies(); built["parse"] != 0 {
+		t.Errorf("the serve role parsed the board %d times; want it read from parts alone", built["parse"])
+	}
+
+	if err := os.RemoveAll(answersDir); err != nil {
+		t.Fatal(err)
+	}
+	fresh := start(roleServe)
+	snap, err := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, fresh.url).Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: gateway, ReadBoard: true}))
+	if err == nil {
+		_, err = webapiconnect.NewDesignViewServiceClient(http.DefaultClient, fresh.url).GetBoardCatalog(ctx, connect.NewRequest(&webapi.GetBoardCatalogRequest{Snapshot: snap.Msg.GetName()}))
+	}
+	var ce *connect.Error
+	if !errors.As(err, &ce) || ce.Code() != connect.CodeFailedPrecondition || !strings.Contains(err.Error(), "aren't prepared") {
+		t.Errorf("a fresh serve role opening a design whose parts are gone = %v; want FAILED_PRECONDITION saying they aren't prepared", err)
+	}
+	start(roleBoth).openBoard(t, gateway)
+}
+
+func TestCheckRole(t *testing.T) {
+	for _, c := range []struct {
+		role                          string
+		store, answers, parts, writes bool
+		want                          string
+	}{
+		{role: "both", want: ""},
+		{role: "ingest", store: true, answers: true, parts: true, writes: true, want: ""},
+		{role: "serve", store: true, answers: true, parts: true, want: ""},
+		{role: "serve", store: true, parts: false, want: ""},
+		{role: "reader", store: true, answers: true, want: "want ingest, serve or both"},
+		{role: "serve", answers: true, parts: true, want: "needs --store"},
+		{role: "ingest", store: true, parts: true, want: "needs --answers-store"},
+		{role: "serve", store: true, answers: true, parts: true, writes: true, want: "belong on the ingest role"},
+	} {
+		err := checkRole(c.role, c.store, c.answers, c.parts, c.writes)
+		if (c.want == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), c.want)) {
+			t.Errorf("checkRole(%+v) = %v; want %q", c, err, c.want)
+		}
+	}
+}
