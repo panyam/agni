@@ -385,6 +385,8 @@ type tokenizer struct {
 	kids  []*Node // unused tail of the current Kids slab
 	nSlab int     // size of the next node slab
 	kSlab int     // size of the next Kids slab
+	atomN []Node  // unused tail of the current atom slab, see atom
+	aSlab int     // size of the next atom slab
 
 	atoms  map[string]*Node // the shared bare atoms, by text
 	quoted map[string]*Node // the shared quoted atoms, by text
@@ -638,6 +640,7 @@ func (t *tokenizer) parseList() (*Node, error) {
 		case tokRParen:
 			n.Kids = t.closeList(base)
 			if t.took != nil {
+				t.open[len(t.open)-1] = openList{}
 				t.open = t.open[:len(t.open)-1]
 			}
 			return n, nil
@@ -696,6 +699,7 @@ func (t *tokenizer) implicitList(parent, keyword string) (*Node, error) {
 		case tokRParen:
 			n.Kids = t.closeList(base)
 			if t.took != nil {
+				t.open[len(t.open)-1] = openList{}
 				t.open = t.open[:len(t.open)-1]
 			}
 			if t.opened != nil {
@@ -747,7 +751,25 @@ func (t *tokenizer) keep(n *Node) bool {
 		}
 		t.path = append(t.path, Open{List: o.n, Kids: t.stack[o.base:end:end]})
 	}
-	return t.took(n, t.path)
+	if t.took(n, t.path) {
+		return true
+	}
+	scrub(n)
+	return false
+}
+
+// scrub clears every list in a subtree Took let go, so the subtree holds no pointer. Lists and their
+// Kids come from slabs shared with the lists around them, and the collector keeps a whole slab while
+// anything points into it. A slab kept by a list in the tree would keep every list its pointers
+// reach, and so the whole parse (agni issue 2338). Atoms are shared, so scrub leaves them alone.
+func scrub(n *Node) {
+	for _, k := range n.Kids {
+		if k.IsList {
+			scrub(k)
+		}
+	}
+	clear(n.Kids)
+	n.Kids = nil
 }
 
 // skipped reads past the list just opened when the parse leaves it out, by its head or by a SkipWhen
@@ -902,7 +924,14 @@ func (t *tokenizer) atom(text string, quoted bool) *Node {
 	if *m == nil {
 		*m = make(map[string]*Node)
 	}
-	n := t.node()
+	// Atoms come from slabs of their own. The atom map keeps every atom until the parse ends, and an
+	// atom in a list's slab would keep the whole slab alive after Skips.Took let its lists go.
+	if len(t.atomN) == 0 {
+		t.aSlab = nextSlab(t.aSlab, maxNodeSlab)
+		t.atomN = make([]Node, t.aSlab)
+	}
+	n := &t.atomN[0]
+	t.atomN = t.atomN[1:]
 	n.Atom = strings.Clone(text)
 	n.Quoted = quoted
 	(*m)[n.Atom] = n

@@ -2,6 +2,7 @@ package sexpr
 
 import (
 	"fmt"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -226,5 +227,62 @@ func TestTakeReadsAlikeThroughEveryReaderAndChunk(t *testing.T) {
 	}
 	if want := len(takeInputs) * 6 * len(inputReaders); compared != want {
 		t.Fatalf("compared %d parses, want %d", compared, want)
+	}
+}
+
+// TestADroppedListIsCleared holds a list Took drops to holding nothing once the call returns, and the
+// atoms it shared with the tree to reading as before.
+func TestADroppedListIsCleared(t *testing.T) {
+	var dropped *Node
+	s := Skips{Take: []string{"item"}, Took: func(n *Node, _ []Open) bool {
+		dropped = n
+		return false
+	}}
+	root, err := ParseWith(strings.NewReader(`(a (item x (b x)) (c x))`), KiCadStrings, s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if dropped == nil || dropped.Kids != nil {
+		t.Errorf("the dropped list holds %v, want nothing", dropped)
+	}
+	if got := show(root); got != "(a (c x))" {
+		t.Errorf("tree %s, want (a (c x))", got)
+	}
+}
+
+// TestDroppedListsAreFreed holds the parse to letting the memory of the lists Took drops go while it
+// runs (agni issue 2338). Lists come from shared slabs, and the collector keeps a whole slab while
+// anything points into it. The parse keeps every atom until it ends, and every item here has names
+// of its own, as an EDIF page's instances do. The test reads the live heap as the last list closes.
+func TestDroppedListsAreFreed(t *testing.T) {
+	var b strings.Builder
+	b.WriteString("(design (library (cell part))")
+	for i := range 4000 {
+		fmt.Fprintf(&b, ` (item I%d (pt 1 2) (net N%d (pt 3 4) (pt 5 6)) (field (display (origin (pt 7 8)) (justify left)))`+
+			` (property (value (string "10K" (display (origin (pt 9 9))))) (visible (false))))`, i, i)
+	}
+	b.WriteString(" (end))")
+	src := b.String()
+	live := func(keep bool) uint64 {
+		runtime.GC()
+		var before, at runtime.MemStats
+		runtime.ReadMemStats(&before)
+		took := func(n *Node, _ []Open) bool {
+			if n.Head() == "end" {
+				runtime.GC()
+				runtime.ReadMemStats(&at)
+				return true
+			}
+			return keep
+		}
+		if _, err := ParseWith(strings.NewReader(src), KiCadStrings, Skips{Take: []string{"item", "end"}, Took: took}); err != nil {
+			t.Fatal(err)
+		}
+		return at.HeapAlloc - min(at.HeapAlloc, before.HeapAlloc)
+	}
+	kept, dropped := live(true), live(false)
+	t.Logf("live as the parse ends: %d bytes with every item kept, %d with every item dropped", kept, dropped)
+	if dropped*3 > kept {
+		t.Errorf("the parse holds %d bytes with every item dropped and %d with every item kept, want under a third", dropped, kept)
 	}
 }
