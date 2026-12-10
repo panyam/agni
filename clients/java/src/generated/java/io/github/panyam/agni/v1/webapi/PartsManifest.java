@@ -38,6 +38,7 @@ private static final long serialVersionUID = 0L;
   private PartsManifest() {
     name_ = "";
     entries_ = java.util.Collections.emptyList();
+    parts_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -193,6 +194,94 @@ private static final long serialVersionUID = 0L;
     return updateTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : updateTime_;
   }
 
+  public static final int GENERATION_FIELD_NUMBER = 4;
+  private long generation_ = 0L;
+  /**
+   * <pre>
+   * generation counts the manifest's writes. A writer reads it, makes its parts, and writes the
+   * manifest only while the stored one is still at the generation it read, so two servers preparing
+   * one design can't both win (agni issue 2265). A manifest never written is at 0.
+   * </pre>
+   *
+   * <code>int64 generation = 4 [json_name = "generation"];</code>
+   * @return The generation.
+   */
+  @java.lang.Override
+  public long getGeneration() {
+    return generation_;
+  }
+
+  public static final int PARTS_FIELD_NUMBER = 5;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.webapi.PartName> parts_;
+  /**
+   * <pre>
+   * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+   * variant and item. A build that makes an item again keeps its name, and a build that no longer
+   * makes an item drops it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.webapi.PartName> getPartsList() {
+    return parts_;
+  }
+  /**
+   * <pre>
+   * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+   * variant and item. A build that makes an item again keeps its name, and a build that no longer
+   * makes an item drops it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.webapi.PartNameOrBuilder> 
+      getPartsOrBuilderList() {
+    return parts_;
+  }
+  /**
+   * <pre>
+   * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+   * variant and item. A build that makes an item again keeps its name, and a build that no longer
+   * makes an item drops it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+   */
+  @java.lang.Override
+  public int getPartsCount() {
+    return parts_.size();
+  }
+  /**
+   * <pre>
+   * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+   * variant and item. A build that makes an item again keeps its name, and a build that no longer
+   * makes an item drops it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.PartName getParts(int index) {
+    return parts_.get(index);
+  }
+  /**
+   * <pre>
+   * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+   * variant and item. A build that makes an item again keeps its name, and a build that no longer
+   * makes an item drops it.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.PartNameOrBuilder getPartsOrBuilder(
+      int index) {
+    return parts_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -216,6 +305,12 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(3, getUpdateTime());
     }
+    if (generation_ != 0L) {
+      output.writeInt64(4, generation_);
+    }
+    for (int i = 0; i < parts_.size(); i++) {
+      output.writeMessage(5, parts_.get(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -236,6 +331,19 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(3, getUpdateTime());
     }
+    if (generation_ != 0L) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt64Size(4, generation_);
+    }
+
+        {
+          final int count = parts_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(parts_.get(i));
+          }
+          size += 1 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -269,6 +377,10 @@ private static final long serialVersionUID = 0L;
       if (!getUpdateTime()
           .equals(other.getUpdateTime())) return false;
     }
+    if (getGeneration()
+        != other.getGeneration()) return false;
+    if (!getPartsList()
+        .equals(other.getPartsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -289,6 +401,13 @@ private static final long serialVersionUID = 0L;
     if (hasUpdateTime()) {
       hash = (37 * hash) + UPDATE_TIME_FIELD_NUMBER;
       hash = (53 * hash) + getUpdateTime().hashCode();
+    }
+    hash = (37 * hash) + GENERATION_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
+        getGeneration());
+    if (getPartsCount() > 0) {
+      hash = (37 * hash) + PARTS_FIELD_NUMBER;
+      hash = (53 * hash) + getPartsList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -430,6 +549,7 @@ private static final long serialVersionUID = 0L;
               .alwaysUseFieldBuilders) {
         internalGetEntriesFieldBuilder();
         internalGetUpdateTimeFieldBuilder();
+        internalGetPartsFieldBuilder();
       }
     }
     @java.lang.Override
@@ -449,6 +569,14 @@ private static final long serialVersionUID = 0L;
         updateTimeBuilder_.dispose();
         updateTimeBuilder_ = null;
       }
+      generation_ = 0L;
+      if (partsBuilder_ == null) {
+        parts_ = java.util.Collections.emptyList();
+      } else {
+        parts_ = null;
+        partsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00000010);
       return this;
     }
 
@@ -491,6 +619,15 @@ private static final long serialVersionUID = 0L;
       } else {
         result.entries_ = entriesBuilder_.build();
       }
+      if (partsBuilder_ == null) {
+        if (((bitField0_ & 0x00000010) != 0)) {
+          parts_ = java.util.Collections.unmodifiableList(parts_);
+          bitField0_ = (bitField0_ & ~0x00000010);
+        }
+        result.parts_ = parts_;
+      } else {
+        result.parts_ = partsBuilder_.build();
+      }
     }
 
     private void buildPartial0(io.github.panyam.agni.v1.webapi.PartsManifest result) {
@@ -504,6 +641,9 @@ private static final long serialVersionUID = 0L;
             ? updateTime_
             : updateTimeBuilder_.build();
         to_bitField0_ |= 0x00000001;
+      }
+      if (((from_bitField0_ & 0x00000008) != 0)) {
+        result.generation_ = generation_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -554,6 +694,35 @@ private static final long serialVersionUID = 0L;
       if (other.hasUpdateTime()) {
         mergeUpdateTime(other.getUpdateTime());
       }
+      if (other.getGeneration() != 0L) {
+        setGeneration(other.getGeneration());
+      }
+      if (partsBuilder_ == null) {
+        if (!other.parts_.isEmpty()) {
+          if (parts_.isEmpty()) {
+            parts_ = other.parts_;
+            bitField0_ = (bitField0_ & ~0x00000010);
+          } else {
+            ensurePartsIsMutable();
+            parts_.addAll(other.parts_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.parts_.isEmpty()) {
+          if (partsBuilder_.isEmpty()) {
+            partsBuilder_.dispose();
+            partsBuilder_ = null;
+            parts_ = other.parts_;
+            bitField0_ = (bitField0_ & ~0x00000010);
+            partsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetPartsFieldBuilder() : null;
+          } else {
+            partsBuilder_.addAllMessages(other.parts_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -603,6 +772,24 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000004;
               break;
             } // case 26
+            case 32: {
+              generation_ = input.readInt64();
+              bitField0_ |= 0x00000008;
+              break;
+            } // case 32
+            case 42: {
+              io.github.panyam.agni.v1.webapi.PartName m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.webapi.PartName.parser(),
+                      extensionRegistry);
+              if (partsBuilder_ == null) {
+                ensurePartsIsMutable();
+                parts_.add(m);
+              } else {
+                partsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 42
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1135,6 +1322,398 @@ private static final long serialVersionUID = 0L;
         updateTime_ = null;
       }
       return updateTimeBuilder_;
+    }
+
+    private long generation_ ;
+    /**
+     * <pre>
+     * generation counts the manifest's writes. A writer reads it, makes its parts, and writes the
+     * manifest only while the stored one is still at the generation it read, so two servers preparing
+     * one design can't both win (agni issue 2265). A manifest never written is at 0.
+     * </pre>
+     *
+     * <code>int64 generation = 4 [json_name = "generation"];</code>
+     * @return The generation.
+     */
+    @java.lang.Override
+    public long getGeneration() {
+      return generation_;
+    }
+    /**
+     * <pre>
+     * generation counts the manifest's writes. A writer reads it, makes its parts, and writes the
+     * manifest only while the stored one is still at the generation it read, so two servers preparing
+     * one design can't both win (agni issue 2265). A manifest never written is at 0.
+     * </pre>
+     *
+     * <code>int64 generation = 4 [json_name = "generation"];</code>
+     * @param value The generation to set.
+     * @return This builder for chaining.
+     */
+    public Builder setGeneration(long value) {
+
+      generation_ = value;
+      bitField0_ |= 0x00000008;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * generation counts the manifest's writes. A writer reads it, makes its parts, and writes the
+     * manifest only while the stored one is still at the generation it read, so two servers preparing
+     * one design can't both win (agni issue 2265). A manifest never written is at 0.
+     * </pre>
+     *
+     * <code>int64 generation = 4 [json_name = "generation"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearGeneration() {
+      bitField0_ = (bitField0_ & ~0x00000008);
+      generation_ = 0L;
+      onChanged();
+      return this;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.webapi.PartName> parts_ =
+      java.util.Collections.emptyList();
+    private void ensurePartsIsMutable() {
+      if (!((bitField0_ & 0x00000010) != 0)) {
+        parts_ = new java.util.ArrayList<io.github.panyam.agni.v1.webapi.PartName>(parts_);
+        bitField0_ |= 0x00000010;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.webapi.PartName, io.github.panyam.agni.v1.webapi.PartName.Builder, io.github.panyam.agni.v1.webapi.PartNameOrBuilder> partsBuilder_;
+
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.webapi.PartName> getPartsList() {
+      if (partsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(parts_);
+      } else {
+        return partsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public int getPartsCount() {
+      if (partsBuilder_ == null) {
+        return parts_.size();
+      } else {
+        return partsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartName getParts(int index) {
+      if (partsBuilder_ == null) {
+        return parts_.get(index);
+      } else {
+        return partsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public Builder setParts(
+        int index, io.github.panyam.agni.v1.webapi.PartName value) {
+      if (partsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePartsIsMutable();
+        parts_.set(index, value);
+        onChanged();
+      } else {
+        partsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public Builder setParts(
+        int index, io.github.panyam.agni.v1.webapi.PartName.Builder builderForValue) {
+      if (partsBuilder_ == null) {
+        ensurePartsIsMutable();
+        parts_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        partsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public Builder addParts(io.github.panyam.agni.v1.webapi.PartName value) {
+      if (partsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePartsIsMutable();
+        parts_.add(value);
+        onChanged();
+      } else {
+        partsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public Builder addParts(
+        int index, io.github.panyam.agni.v1.webapi.PartName value) {
+      if (partsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensurePartsIsMutable();
+        parts_.add(index, value);
+        onChanged();
+      } else {
+        partsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public Builder addParts(
+        io.github.panyam.agni.v1.webapi.PartName.Builder builderForValue) {
+      if (partsBuilder_ == null) {
+        ensurePartsIsMutable();
+        parts_.add(builderForValue.build());
+        onChanged();
+      } else {
+        partsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public Builder addParts(
+        int index, io.github.panyam.agni.v1.webapi.PartName.Builder builderForValue) {
+      if (partsBuilder_ == null) {
+        ensurePartsIsMutable();
+        parts_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        partsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public Builder addAllParts(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.webapi.PartName> values) {
+      if (partsBuilder_ == null) {
+        ensurePartsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, parts_);
+        onChanged();
+      } else {
+        partsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public Builder clearParts() {
+      if (partsBuilder_ == null) {
+        parts_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000010);
+        onChanged();
+      } else {
+        partsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public Builder removeParts(int index) {
+      if (partsBuilder_ == null) {
+        ensurePartsIsMutable();
+        parts_.remove(index);
+        onChanged();
+      } else {
+        partsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartName.Builder getPartsBuilder(
+        int index) {
+      return internalGetPartsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartNameOrBuilder getPartsOrBuilder(
+        int index) {
+      if (partsBuilder_ == null) {
+        return parts_.get(index);  } else {
+        return partsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.webapi.PartNameOrBuilder> 
+         getPartsOrBuilderList() {
+      if (partsBuilder_ != null) {
+        return partsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(parts_);
+      }
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartName.Builder addPartsBuilder() {
+      return internalGetPartsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.webapi.PartName.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartName.Builder addPartsBuilder(
+        int index) {
+      return internalGetPartsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.webapi.PartName.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+     * variant and item. A build that makes an item again keeps its name, and a build that no longer
+     * makes an item drops it.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.webapi.PartName parts = 5 [json_name = "parts"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.webapi.PartName.Builder> 
+         getPartsBuilderList() {
+      return internalGetPartsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.webapi.PartName, io.github.panyam.agni.v1.webapi.PartName.Builder, io.github.panyam.agni.v1.webapi.PartNameOrBuilder> 
+        internalGetPartsFieldBuilder() {
+      if (partsBuilder_ == null) {
+        partsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.webapi.PartName, io.github.panyam.agni.v1.webapi.PartName.Builder, io.github.panyam.agni.v1.webapi.PartNameOrBuilder>(
+                parts_,
+                ((bitField0_ & 0x00000010) != 0),
+                getParentForChildren(),
+                isClean());
+        parts_ = null;
+      }
+      return partsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.PartsManifest)
