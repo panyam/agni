@@ -3,6 +3,7 @@ package check
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sync"
 
 	"github.com/panyam/agni/core/model"
@@ -52,6 +53,9 @@ type eagerBoard struct {
 
 	featuresOnce sync.Once
 	features     []*geom.BoardFeature
+
+	layersOnce sync.Once
+	layers     []string
 }
 
 // newEagerBoard serves nets, in the board's order, and zones built from bg.
@@ -103,6 +107,56 @@ func (b *eagerBoard) Placements(context.Context) ([]*geom.ComponentPlacement, er
 	return b.placements, nil
 }
 
+func (b *eagerBoard) CopperLayers(context.Context) ([]string, error) {
+	b.layersOnce.Do(func() {
+		seen := map[string]bool{}
+		reach := func(l string) {
+			if !seen[l] {
+				seen[l] = true
+				b.layers = append(b.layers, l)
+			}
+		}
+		for _, name := range b.names {
+			n := b.nets.by[name]
+			for _, s := range n.Segments {
+				reach(s.Layer)
+			}
+			for _, sh := range n.Shapes {
+				reach(sh.Layer)
+			}
+		}
+	})
+	return b.layers, nil
+}
+
+// Layer picks the layer's pieces out of every net the model holds, numbering each by its place in
+// its net, as SplitBoard numbers the parts.
+func (b *eagerBoard) Layer(ctx context.Context, name string) (Layer, bool, error) {
+	layers, _ := b.CopperLayers(ctx)
+	if !slices.Contains(layers, name) {
+		return Layer{}, false, nil
+	}
+	l := Layer{Name: name}
+	for rank, net := range b.names {
+		n := b.nets.by[net]
+		ln := LayerNet{Net: net, Rank: rank}
+		for i, s := range n.Segments {
+			if s.Layer == name {
+				ln.Segments = append(ln.Segments, LayerSeg{BoardSeg: s, Seq: uint32(i)}) // #nosec G115 -- a net has far fewer than 2^32 pieces
+			}
+		}
+		for i, sh := range n.Shapes {
+			if sh.Layer == name {
+				ln.Shapes = append(ln.Shapes, LayerShape{BoardShape: sh, Seq: uint32(i)}) // #nosec G115 -- as above
+			}
+		}
+		if len(ln.Segments) > 0 || len(ln.Shapes) > 0 {
+			l.Nets = append(l.Nets, ln)
+		}
+	}
+	return l, true, nil
+}
+
 // noBoard is the Board of a model built without one. Every read answers empty and never fails.
 type noBoard struct{}
 
@@ -115,6 +169,8 @@ func (noBoard) BatchNets(context.Context, []string) ([]BoardNet, error)        {
 func (noBoard) Zones(context.Context) ([]BoardZone, error)                     { return nil, nil }
 func (noBoard) Features(context.Context) ([]*geom.BoardFeature, error)         { return nil, nil }
 func (noBoard) Placements(context.Context) ([]*geom.ComponentPlacement, error) { return nil, nil }
+func (noBoard) CopperLayers(context.Context) ([]string, error)                 { return nil, nil }
+func (noBoard) Layer(context.Context, string) (Layer, bool, error)             { return Layer{}, false, nil }
 
 // ReadsBoard adapts a rule body that reads the board and can fail to read it. When the body returns
 // an error, the rule answers one inconclusive verdict saying it could not read the board, in the
@@ -213,4 +269,18 @@ func (f *failingBoard) Placements(ctx context.Context) ([]*geom.ComponentPlaceme
 		return nil, err
 	}
 	return f.Board.Placements(ctx)
+}
+
+func (f *failingBoard) CopperLayers(ctx context.Context) ([]string, error) {
+	if err := f.fail(); err != nil {
+		return nil, err
+	}
+	return f.Board.CopperLayers(ctx)
+}
+
+func (f *failingBoard) Layer(ctx context.Context, name string) (Layer, bool, error) {
+	if err := f.fail(); err != nil {
+		return Layer{}, false, err
+	}
+	return f.Board.Layer(ctx, name)
 }
