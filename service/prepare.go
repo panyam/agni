@@ -296,7 +296,7 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 				return err
 			}
 			start := time.Now()
-			ref, n, err := p.view.preparedCatalog(ctx, snap, pr, v)
+			ref, items, err := p.view.preparedCatalog(ctx, snap, pr, v)
 			if err != nil {
 				e.Building.State, e.Building.Error = webapi.PartsState_PARTS_STATE_FAILED, err.Error()
 				if e.GetCatalog() == nil {
@@ -308,8 +308,9 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 				}
 				continue
 			}
-			e.Inputs, e.Version, e.State, e.Catalog, e.Parts = in, pr.version(), webapi.PartsState_PARTS_STATE_DONE, ref, int64(n)
+			e.Inputs, e.Version, e.State, e.Catalog, e.Parts = in, pr.version(), webapi.PartsState_PARTS_STATE_DONE, ref, int64(len(items))
 			e.Built, e.TookMs, e.Building = timestamppb.Now(), time.Since(start).Milliseconds(), nil
+			nameParts(m, pr.name(), v, items, e.Built)
 			if err := put(); err != nil {
 				return err
 			}
@@ -318,5 +319,6 @@ func (p *Preparer) prepareParts(ctx context.Context, name, snapName string) erro
 	// A kind the design no longer has, such as a board it dropped, leaves the manifest, so the sweep
 	// may remove its parts.
 	m.Entries = slices.DeleteFunc(m.Entries, func(e *webapi.PartsEntry) bool { return !keep[[2]string{e.GetProducer(), e.GetVariant()}] })
+	dropPartNames(m, keep)
 	return errors.Join(append(errs, put())...)
 }

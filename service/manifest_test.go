@@ -24,11 +24,11 @@ func TestThePartsSweepKeepsWhatAManifestNames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ref, n, err := svc.preparedCatalog(ctx, snap, boardParts{}, "")
+	ref, items, err := svc.preparedCatalog(ctx, snap, boardParts{}, "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n < 10 {
+	if n := len(items); n < 10 {
 		t.Fatalf("the board's catalog names %d parts, want its layers' and more", n)
 	}
 	orphan, err := store.Put(ctx, bytes.NewReader([]byte("a part no catalog names")))
