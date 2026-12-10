@@ -120,10 +120,10 @@ github.com/panyam/demokit v0.0.36 h1:rL1okxAneUr/azY+zYddt53E+QhizSapNXDtHZ5+SG8
 github.com/panyam/demokit v0.0.36/go.mod h1:+ss2m59rPDmk3TVB3hf+NYcq7hwC1aB3Z75GQ2jebyk=
 github.com/panyam/demokit/notebook v0.0.36 h1:6WDTWZwTAJSv2YrO84EpjdosOsF5jZxstDArl8JbNyw=
 github.com/panyam/demokit/notebook v0.0.36/go.mod h1:412YG4kCp9K/VqrfAg6cJqaBhcRQOi0Jc81Nc75nf0k=
-github.com/panyam/goapplib v0.8.23 h1:UPT/IO52gZz2dIDWGqVtCD9I1bMI2Fu/o7abcRQZ0ZY=
-github.com/panyam/goapplib v0.8.23/go.mod h1:vj62I3pAr/1ZYXtLYcTe3b6oH3iBmlwOamsZh2Iv7cc=
-github.com/panyam/goapplib/storage v0.8.23 h1:u3sZ7zBMv8VWO7uzYJHhR5xNKaRaijdVKey0qwXP6Mg=
-github.com/panyam/goapplib/storage v0.8.23/go.mod h1:LPIpx+q7r1wSHBNOdDt7AArI2TPJpw55VKineoNsYA0=
+github.com/panyam/goapplib v0.8.24 h1:KvztLVr6ovXfyGRs5cpWp6yjnOHZpqbTxoP/6sdUzc8=
+github.com/panyam/goapplib v0.8.24/go.mod h1:vj62I3pAr/1ZYXtLYcTe3b6oH3iBmlwOamsZh2Iv7cc=
+github.com/panyam/goapplib/storage v0.8.24 h1:vu8RImmT3z/5ibmwMXH1nMHbZ7CV8rNw1O9I9C2RAfg=
+github.com/panyam/goapplib/storage v0.8.24/go.mod h1:QOEHPd9gta1hNNa803ksnoRIFD+fUqACNZA+D1dBdNk=
 github.com/panyam/gocurrent v0.1.5 h1:vTS/D8XWq3+tK8fo6ljufbXeiF+9bSMWS8VuIDUqT8c=
 github.com/panyam/gocurrent v0.1.5/go.mod h1:456+JKFMjKaVYkAk6zeqPE+5NYjnvgg9CwMLDcaXKS4=
 github.com/panyam/goutils v0.1.17 h1:zHyDnNJKnDNu8ph2GJkrmEwdGY7xTRSyGPJe2xD6fHA=
