@@ -38,6 +38,12 @@ func ReadBoardGeometry(r io.Reader, sourceFile string) (*geom.BoardGeometry, err
 }
 
 func extractBoardGeometry(root *node, src string) *geom.BoardGeometry {
+	return boardGeometryWith(root, src, boardNetNames(root))
+}
+
+// boardGeometryWith converts a board's tree, resolving copper nets through netName. A board read
+// that took the net table's rows out of the tree as they closed passes them here.
+func boardGeometryWith(root *node, src string, netName map[string]string) *geom.BoardGeometry {
 	g, tableNames := boardHeader(src, root.Child("layers"))
 	g.DesignRef = boardTitle(root)
 	g.Stackup = boardStackup(root, tableNames)
@@ -45,7 +51,7 @@ func extractBoardGeometry(root *node, src string) *geom.BoardGeometry {
 	for _, k := range root.Kids {
 		b.item(k)
 	}
-	b.finish(boardNetNames(root))
+	b.finish(netName)
 	return g
 }
 

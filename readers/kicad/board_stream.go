@@ -10,11 +10,11 @@ import (
 
 // boardItemHeads are the top-level lists boardBuild converts, which a board read takes as each one
 // closes (agni issue 2338). layers and setup are taken too, and stay in the tree: the first item
-// needs both.
+// needs both. Each row of the net table is read into a map and leaves the tree.
 var boardItemHeads = []string{
 	"footprint", "segment", "arc", "via", "zone", "gr_text",
 	"gr_line", "gr_arc", "gr_circle", "gr_poly", "gr_rect",
-	"layers", "setup",
+	"layers", "setup", "net",
 }
 
 // readBoardWholeTree makes the board read parse the whole file before it converts any item. A test
@@ -29,7 +29,7 @@ var readBoardWholeTree bool
 // item, as KiCad writes them. A board that puts an item first is read as one tree, and its items
 // convert at the end. Either way the board is the same.
 func readBoard(r io.Reader, src string, open ModelOpener, note bool) (*geom.BoardGeometry, error) {
-	s := &boardStream{src: src}
+	s := &boardStream{src: src, nets: map[string]string{}}
 	skips := sexpr.Skips{
 		Heads: boardSkips, When: footprintGraphicSkips,
 		Implicit: implicitHeads, Opened: func(string, string) { s.unopened++ },
@@ -47,14 +47,20 @@ func readBoard(r io.Reader, src string, open ModelOpener, note bool) (*geom.Boar
 	}
 	var g *geom.BoardGeometry
 	var models []footprintModels
-	if s.b != nil {
+	switch {
+	case s.b != nil:
 		g = s.b.g
 		g.DesignRef = boardTitle(root)
 		g.Stackup = boardStackup(root, s.tableNames)
-		s.b.finish(boardNetNames(root))
+		s.b.finish(s.nets)
 		models = s.models
-	} else {
+	case readBoardWholeTree:
 		g = extractBoardGeometry(root, src)
+	default:
+		// The items stayed in the tree, and the net table's rows went into s.nets as they closed.
+		g = boardGeometryWith(root, src, s.nets)
+	}
+	if s.b == nil {
 		for _, fp := range root.Children("footprint") {
 			models = append(models, footprintModelsOf(fp))
 		}
@@ -86,6 +92,7 @@ type boardStream struct {
 	decided       bool
 	b             *boardBuild // set at the first item, when it converts as it closes
 	tableNames    map[string]bool
+	nets          map[string]string // the net table, by number, as boardNetNames reads it
 	models        []footprintModels
 	built         int
 }
@@ -99,6 +106,11 @@ func (s *boardStream) took(n *node, path []sexpr.Open) bool {
 	}
 	head := n.Head()
 	switch head {
+	case "net":
+		// A row of the net table. Like boardNetNames, a later row for a number replaces an earlier
+		// one.
+		s.nets[atomOf(n.Arg(1))] = atomOf(n.Arg(2))
+		return false
 	case "layers":
 		if s.layers == nil {
 			s.layers = n
