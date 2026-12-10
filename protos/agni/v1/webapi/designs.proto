@@ -90,6 +90,16 @@ service DesignService {
   // manifest, and one whose server keeps no parts answers FAILED_PRECONDITION.
   rpc GetPartsManifest(GetPartsManifestRequest) returns (PartsManifest);
 
+  // ListParts lists a design's parts (agni issue 2265): each board layer's geometry, keys and
+  // features, the stack, the outline and the footprints, and each schematic sheet's drawing, with
+  // what each is and where its bytes are. parent is "designs/{design}". A design the server has not
+  // prepared lists none, and one whose server keeps no parts is FAILED_PRECONDITION.
+  rpc ListParts(ListPartsRequest) returns (ListPartsResponse);
+
+  // GetPart answers one of a design's parts by its name, "designs/{design}/parts/{part}". A part
+  // the design no longer has is NOT_FOUND.
+  rpc GetPart(GetPartRequest) returns (Part);
+
   // AddDesigns makes designs from boards in a mounted folder (agni issue 1736). The server proposes
   // the folder's designs as WorkspaceService.ProposeDesigns does, and a person picks which to add.
   // Each added design is a stored one: the server copies its files by hash, groups them into
@@ -735,6 +745,73 @@ message PartsManifest {
   // entries holds one entry per producer and variant, ordered by producer, then variant.
   repeated PartsEntry entries = 2;
   google.protobuf.Timestamp update_time = 3;
+  // generation counts the manifest's writes. A writer reads it, makes its parts, and writes the
+  // manifest only while the stored one is still at the generation it read, so two servers preparing
+  // one design can't both win (agni issue 2265). A manifest never written is at 0.
+  int64 generation = 4;
+  // parts are the names of the parts the entries' catalogs list, one per item, ordered by producer,
+  // variant and item. A build that makes an item again keeps its name, and a build that no longer
+  // makes an item drops it.
+  repeated PartName parts = 5;
+}
+
+// PartName is the name a design's part keeps from one build to the next.
+message PartName {
+  // part is the last element of the part's name, "designs/{design}/parts/{part}", minted when a
+  // build first made the item.
+  string part = 1;
+  string producer = 2;
+  string variant = 3;
+  string item = 4;
+  // create_time is when a build first made the item, and update_time when its bytes last changed.
+  google.protobuf.Timestamp create_time = 5;
+  google.protobuf.Timestamp update_time = 6;
+  // hash is the part's bytes as the last build made them, so a build can tell an update from the
+  // same bytes again.
+  string hash = 7;
+}
+
+message ListPartsRequest {
+  string parent = 1; // "designs/{design}"
+  // page_size is the most parts to return. 0 uses the server's default.
+  int32 page_size = 2;
+  // page_token continues a previous call. An empty token starts at the first part.
+  string page_token = 3;
+}
+
+message ListPartsResponse {
+  repeated Part parts = 1;
+  // next_page_token is empty when the last page has been reached.
+  string next_page_token = 2;
+}
+
+message GetPartRequest {
+  string name = 1; // "designs/{design}/parts/{part}"
+}
+
+// Part is one piece of a design's data the server keeps (agni issue 2265), such as one board
+// layer's geometry or one sheet's drawing. Its name stays while the design changes: a write that
+// makes the same item from new files updates the part, and its bytes, ref and etag change. The bytes
+// themselves are stored once by their hash, and raw_uri fetches them.
+message Part {
+  // name is "designs/{design}/parts/{part}". The server mints {part} when a build first makes the
+  // item, and keeps it after. Output only.
+  string name = 1;
+  // producer, variant and item say what the part is within its design: what made it, such as
+  // "board" or "sheets", the variant, such as a sheets layout, and the item, such as
+  // "F.Cu/geometry" or a sheet's id.
+  string producer = 2;
+  string variant = 3;
+  string item = 4;
+  // ref is the part's bytes: their hash, size, type and encodings.
+  PartRef ref = 5;
+  // raw_uri fetches the bytes, "/parts/{hash}" with a token when the server hands them out. It names
+  // the bytes by their hash, so a client may cache what it fetched for good.
+  string raw_uri = 6;
+  // etag is the part's bytes' hash, and changes whenever the part does.
+  string etag = 7;
+  google.protobuf.Timestamp create_time = 8;
+  google.protobuf.Timestamp update_time = 9;
 }
 
 // PartsEntry is one producer's parts for one variant of a design.
