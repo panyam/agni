@@ -23,6 +23,15 @@ import (
 // docsite/content/reference/edif-schematic-primer.md and
 // docsite/content/architecture/geometry-and-rendering.md. sourceFile is provenance only (C1).
 func ReadSchematic(r io.Reader, sourceFile string) (*geom.SchematicGeometry, error) {
+	return readSchematicWhole(r, sourceFile)
+}
+
+// readWholeTree makes ReadSchematic parse the whole file before it builds any sheet. A test sets it
+// to compare the two reads (agni issue 2338). Today every read parses the whole file.
+var readWholeTree bool
+
+// readSchematicWhole parses the whole file into one tree, then builds the geometry from it.
+func readSchematicWhole(r io.Reader, sourceFile string) (*geom.SchematicGeometry, error) {
 	root, err := parse(r)
 	if err != nil {
 		return nil, err
