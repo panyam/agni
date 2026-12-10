@@ -15,29 +15,31 @@ import (
 // geomath.SlotAngle gives back the board angle. The KiCad reader reads the same board to the same
 // slots (TestBoardGeometryArcTrackAndSlot).
 func TestASlotCavityIsItsPadsSlot(t *testing.T) {
-	g := readBoardGeom(t, "board_geom_slot.xml")
-	want := map[string]struct {
-		length int64
-		deg    float64
-	}{"J1": {1_200_000, 90}, "J2": {1_650_000, 30}}
-	checked := 0
-	for _, pl := range g.GetPlacements() {
-		w, ok := want[pl.GetRefDes()]
-		if !ok || len(pl.GetPads()) != 1 {
-			t.Fatalf("%s: %d pads", pl.GetRefDes(), len(pl.GetPads()))
+	bothBoardReads(t, func(t *testing.T) {
+		g := readBoardGeom(t, "board_geom_slot.xml")
+		want := map[string]struct {
+			length int64
+			deg    float64
+		}{"J1": {1_200_000, 90}, "J2": {1_650_000, 30}}
+		checked := 0
+		for _, pl := range g.GetPlacements() {
+			w, ok := want[pl.GetRefDes()]
+			if !ok || len(pl.GetPads()) != 1 {
+				t.Fatalf("%s: %d pads", pl.GetRefDes(), len(pl.GetPads()))
+			}
+			pad := pl.GetPads()[0]
+			if pad.GetDrill() != 600_000 || pad.GetDrillSlot().GetLength() != w.length {
+				t.Errorf("%s.%s: drill %d, slot %v, want 0.6mm wide and %d nm long", pl.GetRefDes(), pad.GetNumber(), pad.GetDrill(), pad.GetDrillSlot(), w.length)
+			}
+			if got := geomath.SlotAngle(pl, pad); pad.GetDrillSlot() == nil || math.Abs(got-w.deg) > 1e-9 {
+				t.Errorf("%s.%s: slot runs at %g degrees on the board, want %g", pl.GetRefDes(), pad.GetNumber(), got, w.deg)
+			}
+			checked++
 		}
-		pad := pl.GetPads()[0]
-		if pad.GetDrill() != 600_000 || pad.GetDrillSlot().GetLength() != w.length {
-			t.Errorf("%s.%s: drill %d, slot %v, want 0.6mm wide and %d nm long", pl.GetRefDes(), pad.GetNumber(), pad.GetDrill(), pad.GetDrillSlot(), w.length)
+		if checked != 2 {
+			t.Fatalf("checked %d pads, want J1 and J2", checked)
 		}
-		if got := geomath.SlotAngle(pl, pad); pad.GetDrillSlot() == nil || math.Abs(got-w.deg) > 1e-9 {
-			t.Errorf("%s.%s: slot runs at %g degrees on the board, want %g", pl.GetRefDes(), pad.GetNumber(), got, w.deg)
-		}
-		checked++
-	}
-	if checked != 2 {
-		t.Fatalf("checked %d pads, want J1 and J2", checked)
-	}
+	})
 }
 
 // slotVia is a via drilled as a slot, with its Oval in the dictionary and taller than it is wide,
@@ -92,31 +94,33 @@ const slotVia = `<?xml version="1.0" encoding="UTF-8"?>
 `
 
 func TestASlotCavityIsAViasSlot(t *testing.T) {
-	g, err := ReadBoardGeometry(strings.NewReader(slotVia), "slot_via.xml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var via *geom.Via
-	for _, nc := range g.GetNets() {
-		for _, v := range nc.GetVias() {
-			via = v
+	bothBoardReads(t, func(t *testing.T) {
+		g, err := ReadBoardGeometry(strings.NewReader(slotVia), "slot_via.xml")
+		if err != nil {
+			t.Fatal(err)
 		}
-	}
-	// The Oval stands 1.5mm tall, so its axis is 90 degrees past the Xform's 10.
-	if via.GetDrill() != 500_000 || via.GetDrillSlot().GetLength() != 1_500_000 || math.Abs(via.GetDrillSlot().GetRotationDeg()-100) > 1e-9 {
-		t.Errorf("via drill %d, slot %v, want 0.5mm wide, 1.5mm long, at 100 degrees", via.GetDrill(), via.GetDrillSlot())
-	}
-	// J1 sits on the bottom at (5, 5) turned 20 degrees, so its pin 1 at (1, 0) mirrors and turns
-	// to about (4.0603, 5.3420) on the board.
-	if len(g.GetPlacements()) != 1 || len(g.GetPlacements()[0].GetPads()) != 1 {
-		t.Fatalf("placements %v", g.GetPlacements())
-	}
-	pl := g.GetPlacements()[0]
-	pad := pl.GetPads()[0]
-	if pad.GetDrill() != 600_000 || pad.GetDrillSlot().GetLength() != 1_200_000 {
-		t.Errorf("J1.1 drill %d, slot %v, want 0.6mm wide and 1.2mm long", pad.GetDrill(), pad.GetDrillSlot())
-	}
-	if got := geomath.SlotAngle(pl, pad); pad.GetDrillSlot() == nil || math.Abs(got-45) > 1e-9 {
-		t.Errorf("J1.1's slot runs at %g degrees on the board, want 45", got)
-	}
+		var via *geom.Via
+		for _, nc := range g.GetNets() {
+			for _, v := range nc.GetVias() {
+				via = v
+			}
+		}
+		// The Oval stands 1.5mm tall, so its axis is 90 degrees past the Xform's 10.
+		if via.GetDrill() != 500_000 || via.GetDrillSlot().GetLength() != 1_500_000 || math.Abs(via.GetDrillSlot().GetRotationDeg()-100) > 1e-9 {
+			t.Errorf("via drill %d, slot %v, want 0.5mm wide, 1.5mm long, at 100 degrees", via.GetDrill(), via.GetDrillSlot())
+		}
+		// J1 sits on the bottom at (5, 5) turned 20 degrees, so its pin 1 at (1, 0) mirrors and turns
+		// to about (4.0603, 5.3420) on the board.
+		if len(g.GetPlacements()) != 1 || len(g.GetPlacements()[0].GetPads()) != 1 {
+			t.Fatalf("placements %v", g.GetPlacements())
+		}
+		pl := g.GetPlacements()[0]
+		pad := pl.GetPads()[0]
+		if pad.GetDrill() != 600_000 || pad.GetDrillSlot().GetLength() != 1_200_000 {
+			t.Errorf("J1.1 drill %d, slot %v, want 0.6mm wide and 1.2mm long", pad.GetDrill(), pad.GetDrillSlot())
+		}
+		if got := geomath.SlotAngle(pl, pad); pad.GetDrillSlot() == nil || math.Abs(got-45) > 1e-9 {
+			t.Errorf("J1.1's slot runs at %g degrees on the board, want 45", got)
+		}
+	})
 }

@@ -98,3 +98,16 @@ func TestBoardGeometryMatchesTheWholeTreeRead(t *testing.T) {
 	}
 	t.Logf("compared %d IPC-2581 files, %d LayerFeatures drawn as they decoded", compared, drawn)
 }
+
+// bothBoardReads runs a board test against the read that draws each LayerFeature as it decodes, as
+// the "drawn" subtest, and against the whole-tree read, as "whole" (agni issue 2338). A file whose
+// units come after its LayerFeatures takes the whole-tree read in both.
+func bothBoardReads(t *testing.T, test func(t *testing.T)) {
+	t.Helper()
+	t.Run("drawn", test)
+	t.Run("whole", func(t *testing.T) {
+		readWholeTree = true
+		defer func() { readWholeTree = false }()
+		test(t)
+	})
+}

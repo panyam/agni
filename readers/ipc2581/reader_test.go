@@ -22,65 +22,67 @@ func readFixture(t *testing.T, name string) []byte {
 }
 
 func TestRead(t *testing.T) {
-	d, err := Read(bytes.NewReader(readFixture(t, "board.xml")), "test.xml")
-	if err != nil {
-		t.Fatalf("Read: %v", err)
-	}
-	if d.SourceFormat != "ipc-2581" || d.IrVersion != "0" {
-		t.Errorf("source_format=%q ir_version=%q, want ipc-2581 / 0", d.SourceFormat, d.IrVersion)
-	}
+	bothBoardReads(t, func(t *testing.T) {
+		d, err := Read(bytes.NewReader(readFixture(t, "board.xml")), "test.xml")
+		if err != nil {
+			t.Fatalf("Read: %v", err)
+		}
+		if d.SourceFormat != "ipc-2581" || d.IrVersion != "0" {
+			t.Errorf("source_format=%q ir_version=%q, want ipc-2581 / 0", d.SourceFormat, d.IrVersion)
+		}
 
-	// Netlist tier: one section per placed component (part_ref = packageRef), footprint_ref =
-	// packageRef, so section-aware consumers match the EDIF/schematic readers.
-	if len(d.Components) != 3 {
-		t.Fatalf("components = %d, want 3", len(d.Components))
-	}
-	r1 := findComponent(d, "R1")
-	if r1 == nil || len(r1.Sections) != 1 || r1.FootprintRef != "R0603" {
-		t.Fatalf("R1 = %v, want 1 section + footprint_ref R0603", r1)
-	}
-	if s := r1.Sections[0]; s.PartRef != "R0603" {
-		t.Errorf("R1 section part_ref = %q, want R0603 (package)", s.PartRef)
-	}
-	// NonstandardAttribute VALUE maps to the conventional "Value" key (WS1-031).
-	if r1.Attributes["Value"] != "10K" {
-		t.Errorf("R1 Value = %q, want 10K (from NonstandardAttribute)", r1.Attributes["Value"])
-	}
-	if got := connKeys(findNet(d, "GND")); !eqSet(got, []string{"R1.2", "U1.4"}) {
-		t.Errorf("GND connections = %v, want [R1.2 U1.4]", got)
-	}
+		// Netlist tier: one section per placed component (part_ref = packageRef), footprint_ref =
+		// packageRef, so section-aware consumers match the EDIF/schematic readers.
+		if len(d.Components) != 3 {
+			t.Fatalf("components = %d, want 3", len(d.Components))
+		}
+		r1 := findComponent(d, "R1")
+		if r1 == nil || len(r1.Sections) != 1 || r1.FootprintRef != "R0603" {
+			t.Fatalf("R1 = %v, want 1 section + footprint_ref R0603", r1)
+		}
+		if s := r1.Sections[0]; s.PartRef != "R0603" {
+			t.Errorf("R1 section part_ref = %q, want R0603 (package)", s.PartRef)
+		}
+		// NonstandardAttribute VALUE maps to the conventional "Value" key (WS1-031).
+		if r1.Attributes["Value"] != "10K" {
+			t.Errorf("R1 Value = %q, want 10K (from NonstandardAttribute)", r1.Attributes["Value"])
+		}
+		if got := connKeys(findNet(d, "GND")); !eqSet(got, []string{"R1.2", "U1.4"}) {
+			t.Errorf("GND connections = %v, want [R1.2 U1.4]", got)
+		}
 
-	// Physical tier, the point of this reader.
-	if len(d.Footprints) != 2 {
-		t.Errorf("footprints = %d, want 2", len(d.Footprints))
-	}
-	if len(d.Layers) != 2 {
-		t.Fatalf("layers = %d, want 2", len(d.Layers))
-	}
-	top := findLayer(d, "TOP")
-	if top == nil || top.Function != ir.LayerFunction_LAYER_FUNCTION_SIGNAL {
-		t.Errorf("TOP layer = %v, want function SIGNAL (mapped from CONDUCTOR)", top)
-	}
-	if top != nil && top.Attributes["side"] != "TOP" {
-		t.Errorf("TOP layer side attr = %q, want TOP", top.Attributes["side"])
-	}
-	// The stack is the board's, read with the geometry (agni 1660).
-	g, err := ReadBoardGeometry(bytes.NewReader(readFixture(t, "board.xml")), "test.xml")
-	if err != nil {
-		t.Fatalf("ReadBoardGeometry: %v", err)
-	}
-	if st := g.GetStackup(); len(st.GetLayers()) != 2 {
-		t.Fatalf("stackup layers = %v, want 2", st)
-	}
-	if sl := g.GetStackup().GetLayers()[0]; sl.GetThickness() != 35000 || sl.GetMaterial() != "COPPER" {
-		t.Errorf("stackup layer 0 = %v, want thickness 35000 nm (0.035mm) material COPPER", sl)
-	}
-	if len(d.Bom) != 1 {
-		t.Fatalf("bom lines = %d, want 1", len(d.Bom))
-	}
-	if b := d.Bom[0]; !eqSet(b.RefDes, []string{"R1", "R2"}) || b.Quantity != 2 || b.Mpn != "RES-10K" {
-		t.Errorf("bom[0] = %+v, want ref_des [R1 R2] qty 2 mpn RES-10K", b)
-	}
+		// Physical tier, the point of this reader.
+		if len(d.Footprints) != 2 {
+			t.Errorf("footprints = %d, want 2", len(d.Footprints))
+		}
+		if len(d.Layers) != 2 {
+			t.Fatalf("layers = %d, want 2", len(d.Layers))
+		}
+		top := findLayer(d, "TOP")
+		if top == nil || top.Function != ir.LayerFunction_LAYER_FUNCTION_SIGNAL {
+			t.Errorf("TOP layer = %v, want function SIGNAL (mapped from CONDUCTOR)", top)
+		}
+		if top != nil && top.Attributes["side"] != "TOP" {
+			t.Errorf("TOP layer side attr = %q, want TOP", top.Attributes["side"])
+		}
+		// The stack is the board's, read with the geometry (agni 1660).
+		g, err := ReadBoardGeometry(bytes.NewReader(readFixture(t, "board.xml")), "test.xml")
+		if err != nil {
+			t.Fatalf("ReadBoardGeometry: %v", err)
+		}
+		if st := g.GetStackup(); len(st.GetLayers()) != 2 {
+			t.Fatalf("stackup layers = %v, want 2", st)
+		}
+		if sl := g.GetStackup().GetLayers()[0]; sl.GetThickness() != 35000 || sl.GetMaterial() != "COPPER" {
+			t.Errorf("stackup layer 0 = %v, want thickness 35000 nm (0.035mm) material COPPER", sl)
+		}
+		if len(d.Bom) != 1 {
+			t.Fatalf("bom lines = %d, want 1", len(d.Bom))
+		}
+		if b := d.Bom[0]; !eqSet(b.RefDes, []string{"R1", "R2"}) || b.Quantity != 2 || b.Mpn != "RES-10K" {
+			t.Errorf("bom[0] = %+v, want ref_des [R1 R2] qty 2 mpn RES-10K", b)
+		}
+	})
 }
 
 func findComponent(d *ir.Design, ref string) *ir.Component {
@@ -183,50 +185,52 @@ func TestDeclaredNetRole(t *testing.T) {
 // the board. The last assertion matters most. It checks that the two tiers agree on the component
 // set.
 func TestSkippedRefDes(t *testing.T) {
-	d, err := Read(bytes.NewReader(readFixture(t, "board.xml")), "board.xml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	refs := map[string]bool{}
-	for _, c := range d.Components {
-		refs[c.RefDes] = true
-	}
-	for _, bad := range []string{"REF**", "C?1845", ""} {
-		if refs[bad] {
-			t.Errorf("netlist kept the component %q, which names no part", bad)
+	bothBoardReads(t, func(t *testing.T) {
+		d, err := Read(bytes.NewReader(readFixture(t, "board.xml")), "board.xml")
+		if err != nil {
+			t.Fatal(err)
 		}
-	}
-	for _, want := range []string{"R1", "R2", "U1"} {
-		if !refs[want] {
-			t.Errorf("netlist dropped the real component %q; have %v", want, refs)
+		refs := map[string]bool{}
+		for _, c := range d.Components {
+			refs[c.RefDes] = true
 		}
-	}
-	// A connection to a skipped component would claim a pin on a part that is not in the design.
-	// Asserted against the component set rather than against skipRefDes. Imagine the test used the
-	// production predicate to decide what counts as a failure. Then a broken predicate would break
-	// the test's own judgement too, and the test could not fail.
-	for _, n := range d.Nets {
-		for _, c := range n.Connections {
-			if !refs[c.ComponentRef] {
-				t.Errorf("net %q keeps a connection to %q, which is not a component", n.Name, c.ComponentRef)
+		for _, bad := range []string{"REF**", "C?1845", ""} {
+			if refs[bad] {
+				t.Errorf("netlist kept the component %q, which names no part", bad)
 			}
 		}
-	}
+		for _, want := range []string{"R1", "R2", "U1"} {
+			if !refs[want] {
+				t.Errorf("netlist dropped the real component %q; have %v", want, refs)
+			}
+		}
+		// A connection to a skipped component would claim a pin on a part that is not in the design.
+		// Asserted against the component set rather than against skipRefDes. Imagine the test used the
+		// production predicate to decide what counts as a failure. Then a broken predicate would break
+		// the test's own judgement too, and the test could not fail.
+		for _, n := range d.Nets {
+			for _, c := range n.Connections {
+				if !refs[c.ComponentRef] {
+					t.Errorf("net %q keeps a connection to %q, which is not a component", n.Name, c.ComponentRef)
+				}
+			}
+		}
 
-	g, err := ReadBoardGeometry(bytes.NewReader(readFixture(t, "board_geom.xml")), "board_geom.xml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, p := range g.Placements {
-		if p.RefDes == "REF**" || p.RefDes == "" {
-			t.Errorf("board geometry kept the placement %q, which names no part", p.RefDes)
+		g, err := ReadBoardGeometry(bytes.NewReader(readFixture(t, "board_geom.xml")), "board_geom.xml")
+		if err != nil {
+			t.Fatal(err)
 		}
-	}
-	for _, gr := range g.Graphics {
-		if gr.GetRefDes() == "REF**" {
-			t.Error("board geometry kept body graphics for an unannotated component")
+		for _, p := range g.Placements {
+			if p.RefDes == "REF**" || p.RefDes == "" {
+				t.Errorf("board geometry kept the placement %q, which names no part", p.RefDes)
+			}
 		}
-	}
+		for _, gr := range g.Graphics {
+			if gr.GetRefDes() == "REF**" {
+				t.Error("board geometry kept body graphics for an unannotated component")
+			}
+		}
+	})
 }
 
 // TestRefDesCollisions (agni issue 309) covers the board case. A board states one placement per
