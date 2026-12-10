@@ -15,6 +15,9 @@ type sheetTrees struct {
 	opener func(string) ([]byte, error)
 	files  map[string]opened
 	trees  map[string]parsed
+	// skip names the lists every parse leaves out, wherever they sit. A read that never looks at a
+	// list's contents sets it, so the tree never holds them (agni issue 2349).
+	skip []string
 }
 
 type opened struct {
@@ -37,7 +40,8 @@ func newSheetTrees(open func(string) ([]byte, error)) *sheetTrees {
 }
 
 // open returns the file's bytes, read on the first call. An error is kept as well, so a missing
-// sheet is asked for once.
+// sheet is asked for once. Once parse has read a sheet, open returns no bytes for it, and parse
+// returns its tree.
 func (s *sheetTrees) open(name string) ([]byte, error) {
 	if o, ok := s.files[name]; ok {
 		return o.b, o.err
@@ -53,7 +57,21 @@ func (s *sheetTrees) parse(name string, content []byte) (*node, error) {
 	if p, ok := s.trees[name]; ok {
 		return p.n, p.err
 	}
-	n, err := parse(sexpr.Borrow(content))
+	var n *node
+	var err error
+	if len(s.skip) > 0 {
+		n, err = sexpr.ParseSkipping(sexpr.Borrow(content), sexpr.KiCadStrings, s.skip...)
+		if err == nil {
+			upgrade(n)
+		}
+	} else {
+		n, err = parse(sexpr.Borrow(content))
+	}
 	s.trees[name] = parsed{n, err}
+	// The tree keeps no part of the bytes, since the parse clones every atom, and a later parse of
+	// this sheet returns the tree. So the bytes go, and a later open returns none (agni issue 2349).
+	if o, ok := s.files[name]; ok && o.err == nil {
+		s.files[name] = opened{}
+	}
 	return n, err
 }

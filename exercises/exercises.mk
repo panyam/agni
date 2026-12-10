@@ -252,7 +252,8 @@ exercise-board-slowlink: ui agni
 # check on the Jetson cut, and the step after fails if that server then holds a whole drawing (agni
 # issue 2342). Each step waits on its ticket until GitHub reports it closed (hack/closed_tickets.sh).
 # JUDGE=1 judges the timed steps and each server's peak memory against
-# web/browser/viewer-review-baseline.json. It prints the table and writes it to
+# web/browser/viewer-review-baseline.json. The pour board's memory is the median over the walk's server
+# and two fresh ones that open the board as the walk does (agni issue 2346). It prints the table and writes it to
 # $(EXERCISE_OUT)/viewer-review.md, with the memory it read in viewer-review-memory.json.
 #   make exercise-viewer-review
 exercise-viewer-review: HEADED ?= 1

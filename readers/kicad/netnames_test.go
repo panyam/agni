@@ -13,7 +13,9 @@ import (
 // of each fixture (testdata/*.netnames, written by hack/kicad_net_names.sh). Nets are paired by the
 // pins on them, so a wrong name fails here and a wrong partition fails the partition oracles. Power
 // symbols are not pins in KiCad's netlist, so their virtual connections are left out of the pairing.
-func TestFixtureNetNamesAreKiCads(t *testing.T) {
+func TestFixtureNetNamesAreKiCads(t *testing.T) { bothSheetReads(t, testFixtureNetNamesAreKiCads) }
+
+func testFixtureNetNamesAreKiCads(t *testing.T) {
 	files, err := filepath.Glob(filepath.Join("testdata", "*.netnames"))
 	if err != nil {
 		t.Fatal(err)
