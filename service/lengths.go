@@ -23,12 +23,15 @@ func (s *DesignViewService) MeasureNetLengths(ctx context.Context, req *webapi.M
 		return nil, err
 	}
 	loader := LoaderOr(snap, s.loader)
-	m, _, err := BuildModelCachedTier(ctx, loader, snap.Netlist, snap.Board, snap.Overlay, nil, ReadBoard)
+	m, _, err := buildModelCachedTier(ctx, loader, snap.Netlist, snap.Board, snap.Overlay, nil, ReadBoard, boardPartsFor(s, snap))
 	if err != nil {
 		return nil, err
 	}
 	resp := &webapi.MeasureNetLengthsResponse{HasBoard: m.HasBoard()}
-	names, unmatched := MatchNetNames(m, req.GetNets())
+	names, unmatched, err := MatchNetNames(ctx, m, req.GetNets())
+	if err != nil {
+		return nil, ClassifyLoadErr(err)
+	}
 	resp.Unmatched = unmatched
 	if req.GetAddPartners() {
 		names, resp.Unpaired = withPartners(m, names)
@@ -82,12 +85,16 @@ func (s *DesignViewService) MeasureNetLengths(ctx context.Context, req *webapi.M
 // reads the netlist's nets and the board's, since a net with copper and no pad is on the board alone.
 // A pattern matches a whole name without case, where * matches any run and ? one character. The
 // second result lists the patterns that matched nothing.
-func MatchNetNames(m check.Model, patterns []string) (names, unmatched []string) {
+func MatchNetNames(ctx context.Context, m check.Model, patterns []string) (names, unmatched []string, err error) {
 	var all []string
 	for _, n := range m.Nets() {
 		all = append(all, n.GetName())
 	}
-	all = append(all, m.Board().NetNames()...)
+	board, err := m.Board().NetNames(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	all = append(all, board...)
 	seen := map[string]bool{}
 	for _, p := range patterns {
 		p = strings.TrimSpace(p)
@@ -110,7 +117,7 @@ func MatchNetNames(m check.Model, patterns []string) (names, unmatched []string)
 		}
 	}
 	sort.Strings(names)
-	return names, unmatched
+	return names, unmatched, nil
 }
 
 // withPartners adds each net's differential-pair partner to names, in name order and each once

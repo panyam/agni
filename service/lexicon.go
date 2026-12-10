@@ -140,7 +140,7 @@ func (s *LexiconService) ExplainNet(ctx context.Context, req *webapi.ExplainNetR
 	}
 	// Read through the model, as a rule reads the net, so a role backed by a datasheet shows that
 	// evidence. No role reads the copper, so the board is not read.
-	b, err := buildModelEntry(ctx, LoaderOr(snap, s.checks.loader), snap.Netlist, snap.Board, snap.Overlay, s.checks.specs, SkipBoard)
+	b, err := buildModelEntry(ctx, LoaderOr(snap, s.checks.loader), snap.Netlist, snap.Board, snap.Overlay, s.checks.specs, SkipBoard, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -252,7 +252,7 @@ func (s *LexiconService) CompareLexicons(ctx context.Context, req *webapi.Compar
 // run builds snap's model under ov and runs every rule of ov's catalog that model can answer, as
 // CheckDesign does for a request naming no rules.
 func (s *LexiconService) run(ctx context.Context, snap Snap, ov Overlay) (check.Model, []check.Finding, error) {
-	b, err := buildModelEntry(ctx, LoaderOr(snap, s.checks.loader), snap.Netlist, snap.Board, ov, s.checks.specs, ReadBoard)
+	b, err := buildModelEntry(ctx, LoaderOr(snap, s.checks.loader), snap.Netlist, snap.Board, ov, s.checks.specs, ReadBoard, boardPartsFor(s.checks.boardParts, snap))
 	if err != nil {
 		return nil, nil, err
 	}

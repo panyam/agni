@@ -556,6 +556,8 @@ class AppRoot extends BaseComponent {
     // pattern's matches light together on the sheet on show, as an area does, since they may share
     // no sheet.
     const findBox = new FindBox({
+      // A search reads the engine's pin names, which Properties asks for once per open (agni issue 2319).
+      opened: () => propertiesPresenter.askServed(),
       choose: (m) => {
         viewerDock?.dock.show("canvas");
         void followOnCanvas(m.sel).then(() => propertiesPresenter.selectEntity(m.sel));

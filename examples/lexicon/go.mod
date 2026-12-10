@@ -43,8 +43,8 @@ require (
 	github.com/muesli/cancelreader v0.2.2 // indirect
 	github.com/muesli/termenv v0.16.0 // indirect
 	github.com/panyam/demokit/notebook v0.0.36 // indirect
-	github.com/panyam/goapplib v0.8.22 // indirect
-	github.com/panyam/goapplib/storage v0.8.22 // indirect
+	github.com/panyam/goapplib v0.8.23 // indirect
+	github.com/panyam/goapplib/storage v0.8.23 // indirect
 	github.com/panyam/gocurrent v0.1.5 // indirect
 	github.com/panyam/goutils v0.1.17 // indirect
 	github.com/panyam/jaala v0.1.115 // indirect

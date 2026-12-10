@@ -1415,7 +1415,7 @@ func hasNetClassFacts(m check.Model) []facts.Row {
 // read fails the projection, so a query tells no copper from copper it could not read (agni 2302).
 func boardFacts(ctx context.Context, m check.Model) ([]facts.Row, error) {
 	b := m.Board()
-	bns, err := b.BatchNets(ctx, b.NetNames())
+	bns, err := b.Nets(ctx)
 	if err != nil {
 		return nil, err
 	}

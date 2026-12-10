@@ -445,6 +445,123 @@ private static final long serialVersionUID = 0L;
     return unitsPerMm_;
   }
 
+  public static final int NET_INDEX_FIELD_NUMBER = 10;
+  private io.github.panyam.agni.v1.webapi.PartRef netIndex_;
+  /**
+   * <pre>
+   * net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+   * as a check reads them (agni issue 2302).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef net_index = 10 [json_name = "netIndex"];</code>
+   * @return Whether the netIndex field is set.
+   */
+  @java.lang.Override
+  public boolean hasNetIndex() {
+    return ((bitField0_ & 0x00000010) != 0);
+  }
+  /**
+   * <pre>
+   * net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+   * as a check reads them (agni issue 2302).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef net_index = 10 [json_name = "netIndex"];</code>
+   * @return The netIndex.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.PartRef getNetIndex() {
+    return netIndex_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : netIndex_;
+  }
+  /**
+   * <pre>
+   * net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+   * as a check reads them (agni issue 2302).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef net_index = 10 [json_name = "netIndex"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.PartRefOrBuilder getNetIndexOrBuilder() {
+    return netIndex_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : netIndex_;
+  }
+
+  public static final int DRILLS_FIELD_NUMBER = 11;
+  private io.github.panyam.agni.v1.webapi.PartRef drills_;
+  /**
+   * <pre>
+   * drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef drills = 11 [json_name = "drills"];</code>
+   * @return Whether the drills field is set.
+   */
+  @java.lang.Override
+  public boolean hasDrills() {
+    return ((bitField0_ & 0x00000020) != 0);
+  }
+  /**
+   * <pre>
+   * drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef drills = 11 [json_name = "drills"];</code>
+   * @return The drills.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.PartRef getDrills() {
+    return drills_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : drills_;
+  }
+  /**
+   * <pre>
+   * drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef drills = 11 [json_name = "drills"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.PartRefOrBuilder getDrillsOrBuilder() {
+    return drills_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : drills_;
+  }
+
+  public static final int PLACEMENTS_FIELD_NUMBER = 12;
+  private io.github.panyam.agni.v1.webapi.PartRef placements_;
+  /**
+   * <pre>
+   * placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef placements = 12 [json_name = "placements"];</code>
+   * @return Whether the placements field is set.
+   */
+  @java.lang.Override
+  public boolean hasPlacements() {
+    return ((bitField0_ & 0x00000040) != 0);
+  }
+  /**
+   * <pre>
+   * placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef placements = 12 [json_name = "placements"];</code>
+   * @return The placements.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.PartRef getPlacements() {
+    return placements_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : placements_;
+  }
+  /**
+   * <pre>
+   * placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef placements = 12 [json_name = "placements"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.PartRefOrBuilder getPlacementsOrBuilder() {
+    return placements_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : placements_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -485,6 +602,15 @@ private static final long serialVersionUID = 0L;
     }
     if (java.lang.Double.doubleToRawLongBits(unitsPerMm_) != 0) {
       output.writeDouble(9, unitsPerMm_);
+    }
+    if (((bitField0_ & 0x00000010) != 0)) {
+      output.writeMessage(10, getNetIndex());
+    }
+    if (((bitField0_ & 0x00000020) != 0)) {
+      output.writeMessage(11, getDrills());
+    }
+    if (((bitField0_ & 0x00000040) != 0)) {
+      output.writeMessage(12, getPlacements());
     }
     getUnknownFields().writeTo(output);
   }
@@ -533,6 +659,18 @@ private static final long serialVersionUID = 0L;
     if (java.lang.Double.doubleToRawLongBits(unitsPerMm_) != 0) {
       size += com.google.protobuf.CodedOutputStream
         .computeDoubleSize(9, unitsPerMm_);
+    }
+    if (((bitField0_ & 0x00000010) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(10, getNetIndex());
+    }
+    if (((bitField0_ & 0x00000020) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(11, getDrills());
+    }
+    if (((bitField0_ & 0x00000040) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(12, getPlacements());
     }
     return size;
   }
@@ -589,6 +727,21 @@ private static final long serialVersionUID = 0L;
     if (java.lang.Double.doubleToLongBits(getUnitsPerMm())
         != java.lang.Double.doubleToLongBits(
             other.getUnitsPerMm())) return false;
+    if (hasNetIndex() != other.hasNetIndex()) return false;
+    if (hasNetIndex()) {
+      if (!getNetIndex()
+          .equals(other.getNetIndex())) return false;
+    }
+    if (hasDrills() != other.hasDrills()) return false;
+    if (hasDrills()) {
+      if (!getDrills()
+          .equals(other.getDrills())) return false;
+    }
+    if (hasPlacements() != other.hasPlacements()) return false;
+    if (hasPlacements()) {
+      if (!getPlacements()
+          .equals(other.getPlacements())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -631,6 +784,18 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + UNITS_PER_MM_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
         java.lang.Double.doubleToLongBits(getUnitsPerMm()));
+    if (hasNetIndex()) {
+      hash = (37 * hash) + NET_INDEX_FIELD_NUMBER;
+      hash = (53 * hash) + getNetIndex().hashCode();
+    }
+    if (hasDrills()) {
+      hash = (37 * hash) + DRILLS_FIELD_NUMBER;
+      hash = (53 * hash) + getDrills().hashCode();
+    }
+    if (hasPlacements()) {
+      hash = (37 * hash) + PLACEMENTS_FIELD_NUMBER;
+      hash = (53 * hash) + getPlacements().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -772,6 +937,9 @@ private static final long serialVersionUID = 0L;
         internalGetStackKeysFieldBuilder();
         internalGetOutlineFieldBuilder();
         internalGetFootprintsFieldBuilder();
+        internalGetNetIndexFieldBuilder();
+        internalGetDrillsFieldBuilder();
+        internalGetPlacementsFieldBuilder();
       }
     }
     @java.lang.Override
@@ -815,6 +983,21 @@ private static final long serialVersionUID = 0L;
         footprintsBuilder_ = null;
       }
       unitsPerMm_ = 0D;
+      netIndex_ = null;
+      if (netIndexBuilder_ != null) {
+        netIndexBuilder_.dispose();
+        netIndexBuilder_ = null;
+      }
+      drills_ = null;
+      if (drillsBuilder_ != null) {
+        drillsBuilder_.dispose();
+        drillsBuilder_ = null;
+      }
+      placements_ = null;
+      if (placementsBuilder_ != null) {
+        placementsBuilder_.dispose();
+        placementsBuilder_ = null;
+      }
       return this;
     }
 
@@ -903,6 +1086,24 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00000100) != 0)) {
         result.unitsPerMm_ = unitsPerMm_;
+      }
+      if (((from_bitField0_ & 0x00000200) != 0)) {
+        result.netIndex_ = netIndexBuilder_ == null
+            ? netIndex_
+            : netIndexBuilder_.build();
+        to_bitField0_ |= 0x00000010;
+      }
+      if (((from_bitField0_ & 0x00000400) != 0)) {
+        result.drills_ = drillsBuilder_ == null
+            ? drills_
+            : drillsBuilder_.build();
+        to_bitField0_ |= 0x00000020;
+      }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        result.placements_ = placementsBuilder_ == null
+            ? placements_
+            : placementsBuilder_.build();
+        to_bitField0_ |= 0x00000040;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -995,6 +1196,15 @@ private static final long serialVersionUID = 0L;
       }
       if (java.lang.Double.doubleToRawLongBits(other.getUnitsPerMm()) != 0) {
         setUnitsPerMm(other.getUnitsPerMm());
+      }
+      if (other.hasNetIndex()) {
+        mergeNetIndex(other.getNetIndex());
+      }
+      if (other.hasDrills()) {
+        mergeDrills(other.getDrills());
+      }
+      if (other.hasPlacements()) {
+        mergePlacements(other.getPlacements());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1089,6 +1299,27 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000100;
               break;
             } // case 73
+            case 82: {
+              input.readMessage(
+                  internalGetNetIndexFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000200;
+              break;
+            } // case 82
+            case 90: {
+              input.readMessage(
+                  internalGetDrillsFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000400;
+              break;
+            } // case 90
+            case 98: {
+              input.readMessage(
+                  internalGetPlacementsFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 98
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2580,6 +2811,480 @@ private static final long serialVersionUID = 0L;
       unitsPerMm_ = 0D;
       onChanged();
       return this;
+    }
+
+    private io.github.panyam.agni.v1.webapi.PartRef netIndex_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder> netIndexBuilder_;
+    /**
+     * <pre>
+     * net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+     * as a check reads them (agni issue 2302).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef net_index = 10 [json_name = "netIndex"];</code>
+     * @return Whether the netIndex field is set.
+     */
+    public boolean hasNetIndex() {
+      return ((bitField0_ & 0x00000200) != 0);
+    }
+    /**
+     * <pre>
+     * net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+     * as a check reads them (agni issue 2302).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef net_index = 10 [json_name = "netIndex"];</code>
+     * @return The netIndex.
+     */
+    public io.github.panyam.agni.v1.webapi.PartRef getNetIndex() {
+      if (netIndexBuilder_ == null) {
+        return netIndex_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : netIndex_;
+      } else {
+        return netIndexBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+     * as a check reads them (agni issue 2302).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef net_index = 10 [json_name = "netIndex"];</code>
+     */
+    public Builder setNetIndex(io.github.panyam.agni.v1.webapi.PartRef value) {
+      if (netIndexBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        netIndex_ = value;
+      } else {
+        netIndexBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+     * as a check reads them (agni issue 2302).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef net_index = 10 [json_name = "netIndex"];</code>
+     */
+    public Builder setNetIndex(
+        io.github.panyam.agni.v1.webapi.PartRef.Builder builderForValue) {
+      if (netIndexBuilder_ == null) {
+        netIndex_ = builderForValue.build();
+      } else {
+        netIndexBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+     * as a check reads them (agni issue 2302).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef net_index = 10 [json_name = "netIndex"];</code>
+     */
+    public Builder mergeNetIndex(io.github.panyam.agni.v1.webapi.PartRef value) {
+      if (netIndexBuilder_ == null) {
+        if (((bitField0_ & 0x00000200) != 0) &&
+          netIndex_ != null &&
+          netIndex_ != io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance()) {
+          getNetIndexBuilder().mergeFrom(value);
+        } else {
+          netIndex_ = value;
+        }
+      } else {
+        netIndexBuilder_.mergeFrom(value);
+      }
+      if (netIndex_ != null) {
+        bitField0_ |= 0x00000200;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+     * as a check reads them (agni issue 2302).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef net_index = 10 [json_name = "netIndex"];</code>
+     */
+    public Builder clearNetIndex() {
+      bitField0_ = (bitField0_ & ~0x00000200);
+      netIndex_ = null;
+      if (netIndexBuilder_ != null) {
+        netIndexBuilder_.dispose();
+        netIndexBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+     * as a check reads them (agni issue 2302).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef net_index = 10 [json_name = "netIndex"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartRef.Builder getNetIndexBuilder() {
+      bitField0_ |= 0x00000200;
+      onChanged();
+      return internalGetNetIndexFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+     * as a check reads them (agni issue 2302).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef net_index = 10 [json_name = "netIndex"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartRefOrBuilder getNetIndexOrBuilder() {
+      if (netIndexBuilder_ != null) {
+        return netIndexBuilder_.getMessageOrBuilder();
+      } else {
+        return netIndex_ == null ?
+            io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : netIndex_;
+      }
+    }
+    /**
+     * <pre>
+     * net_index decodes as agni.v1.geom.BoardNetIndex, the board's nets in its order and its zones,
+     * as a check reads them (agni issue 2302).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef net_index = 10 [json_name = "netIndex"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder> 
+        internalGetNetIndexFieldBuilder() {
+      if (netIndexBuilder_ == null) {
+        netIndexBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder>(
+                getNetIndex(),
+                getParentForChildren(),
+                isClean());
+        netIndex_ = null;
+      }
+      return netIndexBuilder_;
+    }
+
+    private io.github.panyam.agni.v1.webapi.PartRef drills_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder> drillsBuilder_;
+    /**
+     * <pre>
+     * drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef drills = 11 [json_name = "drills"];</code>
+     * @return Whether the drills field is set.
+     */
+    public boolean hasDrills() {
+      return ((bitField0_ & 0x00000400) != 0);
+    }
+    /**
+     * <pre>
+     * drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef drills = 11 [json_name = "drills"];</code>
+     * @return The drills.
+     */
+    public io.github.panyam.agni.v1.webapi.PartRef getDrills() {
+      if (drillsBuilder_ == null) {
+        return drills_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : drills_;
+      } else {
+        return drillsBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef drills = 11 [json_name = "drills"];</code>
+     */
+    public Builder setDrills(io.github.panyam.agni.v1.webapi.PartRef value) {
+      if (drillsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        drills_ = value;
+      } else {
+        drillsBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef drills = 11 [json_name = "drills"];</code>
+     */
+    public Builder setDrills(
+        io.github.panyam.agni.v1.webapi.PartRef.Builder builderForValue) {
+      if (drillsBuilder_ == null) {
+        drills_ = builderForValue.build();
+      } else {
+        drillsBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef drills = 11 [json_name = "drills"];</code>
+     */
+    public Builder mergeDrills(io.github.panyam.agni.v1.webapi.PartRef value) {
+      if (drillsBuilder_ == null) {
+        if (((bitField0_ & 0x00000400) != 0) &&
+          drills_ != null &&
+          drills_ != io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance()) {
+          getDrillsBuilder().mergeFrom(value);
+        } else {
+          drills_ = value;
+        }
+      } else {
+        drillsBuilder_.mergeFrom(value);
+      }
+      if (drills_ != null) {
+        bitField0_ |= 0x00000400;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef drills = 11 [json_name = "drills"];</code>
+     */
+    public Builder clearDrills() {
+      bitField0_ = (bitField0_ & ~0x00000400);
+      drills_ = null;
+      if (drillsBuilder_ != null) {
+        drillsBuilder_.dispose();
+        drillsBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef drills = 11 [json_name = "drills"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartRef.Builder getDrillsBuilder() {
+      bitField0_ |= 0x00000400;
+      onChanged();
+      return internalGetDrillsFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef drills = 11 [json_name = "drills"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartRefOrBuilder getDrillsOrBuilder() {
+      if (drillsBuilder_ != null) {
+        return drillsBuilder_.getMessageOrBuilder();
+      } else {
+        return drills_ == null ?
+            io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : drills_;
+      }
+    }
+    /**
+     * <pre>
+     * drills decodes as agni.v1.geom.BoardDrills, every via grouped by net.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef drills = 11 [json_name = "drills"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder> 
+        internalGetDrillsFieldBuilder() {
+      if (drillsBuilder_ == null) {
+        drillsBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder>(
+                getDrills(),
+                getParentForChildren(),
+                isClean());
+        drills_ = null;
+      }
+      return drillsBuilder_;
+    }
+
+    private io.github.panyam.agni.v1.webapi.PartRef placements_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder> placementsBuilder_;
+    /**
+     * <pre>
+     * placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef placements = 12 [json_name = "placements"];</code>
+     * @return Whether the placements field is set.
+     */
+    public boolean hasPlacements() {
+      return ((bitField0_ & 0x00000800) != 0);
+    }
+    /**
+     * <pre>
+     * placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef placements = 12 [json_name = "placements"];</code>
+     * @return The placements.
+     */
+    public io.github.panyam.agni.v1.webapi.PartRef getPlacements() {
+      if (placementsBuilder_ == null) {
+        return placements_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : placements_;
+      } else {
+        return placementsBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef placements = 12 [json_name = "placements"];</code>
+     */
+    public Builder setPlacements(io.github.panyam.agni.v1.webapi.PartRef value) {
+      if (placementsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        placements_ = value;
+      } else {
+        placementsBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef placements = 12 [json_name = "placements"];</code>
+     */
+    public Builder setPlacements(
+        io.github.panyam.agni.v1.webapi.PartRef.Builder builderForValue) {
+      if (placementsBuilder_ == null) {
+        placements_ = builderForValue.build();
+      } else {
+        placementsBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef placements = 12 [json_name = "placements"];</code>
+     */
+    public Builder mergePlacements(io.github.panyam.agni.v1.webapi.PartRef value) {
+      if (placementsBuilder_ == null) {
+        if (((bitField0_ & 0x00000800) != 0) &&
+          placements_ != null &&
+          placements_ != io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance()) {
+          getPlacementsBuilder().mergeFrom(value);
+        } else {
+          placements_ = value;
+        }
+      } else {
+        placementsBuilder_.mergeFrom(value);
+      }
+      if (placements_ != null) {
+        bitField0_ |= 0x00000800;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef placements = 12 [json_name = "placements"];</code>
+     */
+    public Builder clearPlacements() {
+      bitField0_ = (bitField0_ & ~0x00000800);
+      placements_ = null;
+      if (placementsBuilder_ != null) {
+        placementsBuilder_.dispose();
+        placementsBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef placements = 12 [json_name = "placements"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartRef.Builder getPlacementsBuilder() {
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return internalGetPlacementsFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef placements = 12 [json_name = "placements"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartRefOrBuilder getPlacementsOrBuilder() {
+      if (placementsBuilder_ != null) {
+        return placementsBuilder_.getMessageOrBuilder();
+      } else {
+        return placements_ == null ?
+            io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : placements_;
+      }
+    }
+    /**
+     * <pre>
+     * placements decodes as agni.v1.geom.BoardPlacements, every placed part.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef placements = 12 [json_name = "placements"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder> 
+        internalGetPlacementsFieldBuilder() {
+      if (placementsBuilder_ == null) {
+        placementsBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder>(
+                getPlacements(),
+                getParentForChildren(),
+                isClean());
+        placements_ = null;
+      }
+      return placementsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.BoardPartCatalog)

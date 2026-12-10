@@ -62,8 +62,7 @@ type NetLength struct {
 // capacitor counts, unlike in the reach walk, because a series AC-coupling capacitor is part of a
 // high-speed signal's length.
 func NetLengths(ctx context.Context, m Model, st *geom.Stackup, nets []string, ref string) ([]NetLength, error) {
-	b := m.Board()
-	bns, err := b.BatchNets(ctx, b.NetNames())
+	bns, err := m.Board().Nets(ctx)
 	if err != nil {
 		return nil, err
 	}

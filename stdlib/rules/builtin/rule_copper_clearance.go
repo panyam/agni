@@ -94,7 +94,7 @@ func copperClearanceRead(ctx context.Context, m check.Model) ([]check.Verdict, e
 // theirs (agni 1410). A budget on time would vary with the machine; this does not.
 func copperClearanceWork(ctx context.Context, m check.Model) ([]check.Verdict, int64, error) {
 	var work int64
-	bns, err := m.Board().BatchNets(ctx, m.Board().NetNames())
+	bns, err := m.Board().Nets(ctx)
 	if err != nil {
 		return nil, 0, err
 	}

@@ -5,12 +5,12 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/render"
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/goapplib/storage/mounts"
 )
 
 // boardIndex says what a board draws, for locating a subject on the board sheet (agni issue 1325).
@@ -54,10 +54,14 @@ func (ix *boardIndex) netName(s *checkspb.Subject) string {
 	return s.GetRef()
 }
 
-func newBoardIndex(b *geom.BoardGeometry) *boardIndex {
+// newBoardIndex builds the index from a board's net index and placements, as check.BoardIndexPieces
+// cuts them from a parsed board and a server with parts stores them (agni issue 2302), and the board's
+// layer rows, as render.BoardLayers lists them. Every host builds it from these, so a parsed board and
+// its parts badge alike.
+func newBoardIndex(idx *geom.BoardNetIndex, placed *geom.BoardPlacements, rows []*geom.BoardLayerRow) *boardIndex {
 	ix := &boardIndex{comps: map[string]bool{}, pins: map[string]bool{}, nets: map[string]bool{},
 		side: map[string]string{}, compLayer: map[string]string{}}
-	copper := copperLayers(b)
+	copper := copperLayers(idx, placed)
 	netLayers := map[string]map[string]bool{}
 	addLayer := func(net, layer string) {
 		if net == "" || !copper[layer] {
@@ -68,7 +72,7 @@ func newBoardIndex(b *geom.BoardGeometry) *boardIndex {
 		}
 		netLayers[net][layer] = true
 	}
-	for _, pl := range b.GetPlacements() {
+	for _, pl := range placed.GetPlacements() {
 		if pl.GetRefDes() == "" {
 			continue
 		}
@@ -93,32 +97,35 @@ func newBoardIndex(b *geom.BoardGeometry) *boardIndex {
 			}
 		}
 	}
-	for _, nc := range b.GetNets() {
-		if nc.GetNet() != "" && (len(nc.GetSegments()) > 0 || len(nc.GetVias()) > 0 || len(nc.GetShapes()) > 0) {
-			ix.nets[nc.GetNet()] = true
+	for _, e := range idx.GetNets() {
+		if e.GetNet() != "" && e.GetCopper() {
+			ix.nets[e.GetNet()] = true
 		}
-		for _, s := range nc.GetSegments() {
-			addLayer(nc.GetNet(), s.GetLayer())
-		}
-		for _, sh := range nc.GetShapes() {
-			addLayer(nc.GetNet(), sh.GetLayer())
+		for _, ly := range e.GetLayers() {
+			addLayer(e.GetNet(), ly)
 		}
 	}
-	for _, z := range b.GetZones() {
+	for _, z := range idx.GetZones() {
 		if z.GetNet() != "" {
 			ix.nets[z.GetNet()] = true
 		}
 		addLayer(z.GetNet(), z.GetLayer())
 	}
 	ix.netLayers = make(map[string][]string, len(netLayers))
-	order := layerOrder(b)
+	order := layerOrder(idx)
 	for net, set := range netLayers {
 		ix.netLayers[net] = order(set)
 	}
-	for _, r := range render.BoardLayers(b) {
+	for _, r := range rows {
 		ix.rows = append(ix.rows, layerRow{name: r.GetName(), kind: r.GetKind(), side: r.GetSide()})
 	}
 	return ix
+}
+
+// newBoardIndexOf is newBoardIndex over a parsed board.
+func newBoardIndexOf(b *geom.BoardGeometry) *boardIndex {
+	idx, placed := check.BoardIndexPieces(b)
+	return newBoardIndex(idx, placed, render.BoardLayers(b))
 }
 
 // layerRow is the part of a BoardLayerRow that followOf reads.
@@ -127,25 +134,22 @@ type layerRow struct{ name, kind, side string }
 // copperLayers names the board's copper layers. A layer is copper when a track, a copper shape, a
 // zone or a placement names it, or when the layer table lists it as anything but a user layer. A
 // pad also lists its mask and paste layers, and this set keeps those out of a net's layers.
-func copperLayers(b *geom.BoardGeometry) map[string]bool {
+func copperLayers(idx *geom.BoardNetIndex, placed *geom.BoardPlacements) map[string]bool {
 	out := map[string]bool{}
-	for _, l := range b.GetLayers() {
+	for _, l := range idx.GetLayers() {
 		if l.GetKind() != "" && l.GetKind() != "user" {
 			out[l.GetName()] = true
 		}
 	}
-	for _, nc := range b.GetNets() {
-		for _, s := range nc.GetSegments() {
-			out[s.GetLayer()] = true
-		}
-		for _, sh := range nc.GetShapes() {
-			out[sh.GetLayer()] = true
+	for _, e := range idx.GetNets() {
+		for _, ly := range e.GetLayers() {
+			out[ly] = true
 		}
 	}
-	for _, z := range b.GetZones() {
+	for _, z := range idx.GetZones() {
 		out[z.GetLayer()] = true
 	}
-	for _, pl := range b.GetPlacements() {
+	for _, pl := range placed.GetPlacements() {
 		out[pl.GetLayer()] = true
 	}
 	delete(out, "")
@@ -154,9 +158,9 @@ func copperLayers(b *geom.BoardGeometry) map[string]bool {
 
 // layerOrder sorts a set of layer names by the board's layer table, and a name the table lacks
 // after the rest, by name.
-func layerOrder(b *geom.BoardGeometry) func(map[string]bool) []string {
+func layerOrder(idx *geom.BoardNetIndex) func(map[string]bool) []string {
 	num := map[string]int{}
-	for i, l := range b.GetLayers() {
+	for i, l := range idx.GetLayers() {
 		if _, seen := num[l.GetName()]; !seen {
 			num[l.GetName()] = i
 		}
@@ -305,7 +309,7 @@ func boardIndexFor(ctx context.Context, loader interface {
 		if err != nil || b == nil {
 			return (*boardIndex)(nil), err
 		}
-		return newBoardIndex(b), nil
+		return newBoardIndexOf(b), nil
 	}
 	var v any
 	var err error
@@ -329,15 +333,32 @@ func pinKey(ref, pin string) string { return ref + "\x00" + pin }
 // so a run that never read the board does not read it to badge a finding.
 func locateBoard(ctx context.Context, loader interface {
 	Board(context.Context, mounts.URI) (*geom.BoardGeometry, error)
-}, snap Snap, m check.Model) *boardIndex {
+}, snap Snap, m check.Model, parts BoardPartsReader) *boardIndex {
 	if !snap.BoardOnly() {
-		return renamedIndex(ctx, loader, snap, runBoardIndex(ctx, loader, snap.BoardRead(), m), false)
+		return renamedIndex(ctx, loader, snap, runBoardIndex(ctx, loader, snap, m, parts), false)
 	}
-	ix, err := boardIndexFor(ctx, loader, snap.BoardRead())
+	ix, err := boardIndexOf(ctx, loader, snap, parts)
 	if err != nil {
 		return nil
 	}
 	return ix
+}
+
+// boardIndexOf is snap's board index, read from the board's parts when parts serves them (agni issue
+// 2302), and from the parsed board through boardIndexFor otherwise.
+func boardIndexOf(ctx context.Context, loader interface {
+	Board(context.Context, mounts.URI) (*geom.BoardGeometry, error)
+}, snap Snap, parts BoardPartsReader) (*boardIndex, error) {
+	if parts != nil {
+		ix, ok, err := parts.boardIndex(ctx, snap)
+		if err != nil {
+			return nil, err
+		}
+		if ok {
+			return ix, nil
+		}
+	}
+	return boardIndexFor(ctx, loader, snap.BoardRead())
 }
 
 // renamedIndex is ix answering a schematic net's name for the board net it is paired with
@@ -360,11 +381,11 @@ func renamedIndex(ctx context.Context, loader any, snap Snap, ix *boardIndex, bu
 // would cost seconds a reader asking about a schematic never sees.
 func traceBoard(ctx context.Context, loader interface {
 	Board(context.Context, mounts.URI) (*geom.BoardGeometry, error)
-}, snap Snap) *boardIndex {
+}, snap Snap, parts BoardPartsReader) *boardIndex {
 	if !snap.BoardOnly() {
 		return nil
 	}
-	return locateBoard(ctx, loader, snap, nil)
+	return locateBoard(ctx, loader, snap, nil, parts)
 }
 
 // runBoardIndex is the board index for a run whose model read the board, so its findings badge the
@@ -372,11 +393,11 @@ func traceBoard(ctx context.Context, loader interface {
 // to index, since the run already answered and a missing badge is all that is lost.
 func runBoardIndex(ctx context.Context, loader interface {
 	Board(context.Context, mounts.URI) (*geom.BoardGeometry, error)
-}, uri mounts.URI, m check.Model) *boardIndex {
+}, snap Snap, m check.Model, parts BoardPartsReader) *boardIndex {
 	if m == nil || !m.HasBoard() {
 		return nil
 	}
-	ix, err := boardIndexFor(ctx, loader, uri)
+	ix, err := boardIndexOf(ctx, loader, snap, parts)
 	if err != nil {
 		return nil
 	}

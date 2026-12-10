@@ -1307,8 +1307,7 @@ func renderTerm(t Term) string {
 // boardNetElems is the board.nets element set: every net's copper, in the board's order. Only a
 // board read can fail, so a spec over any other set never reports a failed read.
 func boardNetElems(ctx context.Context, m Model) ([]any, error) {
-	b := m.Board()
-	ns, err := b.BatchNets(ctx, b.NetNames())
+	ns, err := m.Board().Nets(ctx)
 	if err != nil {
 		return nil, err
 	}

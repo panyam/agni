@@ -39,8 +39,10 @@ import (
 // 21 closes a KiCad poly drawn unfilled, such as a courtyard (agni issue 2213). Version 22 draws each
 // pad's solder mask and paste windows as rows of their own, hidden by default (agni issue 2226).
 // Version 23 draws an untented via's mask window, and reads ODB++ and IPC-2581 windows (agni issue
-// 2231). Version 24 carries each board text's kind (agni issue 2251).
-var packedBoardVersion = "24"
+// 2231). Version 24 carries each board text's kind (agni issue 2251). Version 25 adds the analysis
+// parts a check reads, each layer's copper, the drills, the net index and the placements (agni issue
+// 2302).
+var packedBoardVersion = "25"
 
 var packedBoardCodec = &protoCodec{empty: func() proto.Message { return &webapi.GetSheetResponse{} }}
 
