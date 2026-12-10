@@ -149,7 +149,7 @@ func (d *Diagnostics) Flush() {
 		Kind: feedback.DiagInterval, Time: now.Unix(),
 		Interval: now.Sub(d.last), Uptime: now.Sub(d.start),
 		IdleLive: d.idleLive, Live: live, Peak: peak,
-		CacheHeld: held, CacheBudget: budget, PartsHeld: parts,
+		CacheHeld: held, CacheBudget: budget, PartsHeld: parts, CacheKinds: cacheKinds(d.Cache.HeldByKind()),
 		CPU:       max(cpu-d.cpu, 0),
 		Evictions: evicted - d.evicted, Refusals: refused - d.refused,
 		Requests: d.requests, Designs: len(d.active),
@@ -389,4 +389,20 @@ func stepOf(msg any) feedback.ViewerStep {
 		return feedback.ViewCheck
 	}
 	return feedback.ViewOther
+}
+
+// cacheKinds sums held by the kinds an interval line names, as a profile groups them, and leaves out
+// a kind that holds nothing. Nil when nothing is held.
+func cacheKinds(held []service.KindHeld) map[feedback.CacheKind]int64 {
+	var out map[feedback.CacheKind]int64
+	for _, k := range held {
+		if k.Bytes <= 0 {
+			continue
+		}
+		if out == nil {
+			out = map[feedback.CacheKind]int64{}
+		}
+		out[feedback.CacheKindOf(k.Kind)] += k.Bytes
+	}
+	return out
 }

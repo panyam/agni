@@ -248,7 +248,9 @@ exercise-board-slowlink: ui agni
 # and a part in every cell (about 250k primitives) and a copper-free keepout at its centre, on two
 # servers run with --diagnostics. A third server holds a smaller pour board whose planes' outer rings
 # have 112k points inside a 452-segment outline, the shape of a team's board in agni issue 2289, for
-# Measure alone. Its memory is not judged. Each step waits on its ticket until GitHub reports it closed (hack/closed_tickets.sh).
+# Measure alone. Its memory is not judged. Last, a fourth server that nothing else has read runs a
+# check on the Jetson cut, and the step after fails if that server then holds a whole drawing (agni
+# issue 2342). Each step waits on its ticket until GitHub reports it closed (hack/closed_tickets.sh).
 # JUDGE=1 judges the timed steps and each server's peak memory against
 # web/browser/viewer-review-baseline.json. It prints the table and writes it to
 # $(EXERCISE_OUT)/viewer-review.md, with the memory it read in viewer-review-memory.json.

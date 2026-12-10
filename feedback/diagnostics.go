@@ -44,6 +44,10 @@ type IntervalLine struct {
 	// (--cache-design-bytes). A budget of 0 bounds nothing.
 	CacheHeld   int64 `json:"cache_held_bytes"`
 	CacheBudget int64 `json:"cache_budget_bytes"`
+	// CacheKinds splits CacheHeld by the kind of entry, as CacheKindOf names them, such as
+	// "geometry" for a whole drawing, so a walk can tell which reads a server still holds (agni
+	// issue 2342). A kind that holds nothing is left out.
+	CacheKinds map[CacheKind]int64 `json:"cache_kinds,omitempty"`
 	// PartsHeld is what the server's store of board parts holds in memory, measured (agni issue
 	// 2237). It is apart from CacheHeld, and the budget does not count it.
 	PartsHeld int64 `json:"parts_held_bytes"`

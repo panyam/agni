@@ -106,13 +106,30 @@ interface Memory {
   cacheHeld: number;
 }
 
+// IntervalLine is the part of a --diagnostics interval line the exercise reads. time is the end of
+// its interval in whole seconds, and cache_kinds what the cache holds by kind (agni issue 2342).
+interface IntervalLine {
+  kind?: string;
+  time?: number;
+  peak_bytes?: number;
+  live_bytes?: number;
+  cache_held_bytes?: number;
+  cache_kinds?: Record<string, number>;
+  requests?: number;
+}
+
+function intervalsOf(diag: string): IntervalLine[] {
+  if (!existsSync(diag)) return [];
+  return readFileSync(diag, "utf8")
+    .split("\n")
+    .filter((l) => l.trim())
+    .map((l) => JSON.parse(l) as IntervalLine)
+    .filter((v) => v.kind === "interval");
+}
+
 function memoryOf(diag: string): Memory {
   const m: Memory = { peak: 0, live: 0, quiet: 0, cacheHeld: 0 };
-  if (!existsSync(diag)) return m;
-  for (const line of readFileSync(diag, "utf8").split("\n")) {
-    if (!line.trim()) continue;
-    const v = JSON.parse(line) as { kind?: string; peak_bytes?: number; live_bytes?: number; cache_held_bytes?: number; requests?: number };
-    if (v.kind !== "interval") continue;
+  for (const v of intervalsOf(diag)) {
     if (!v.requests) m.quiet = v.live_bytes ?? 0;
     m.peak = Math.max(m.peak, v.peak_bytes ?? 0);
     m.live = Math.max(m.live, v.live_bytes ?? 0);
@@ -122,6 +139,23 @@ function memoryOf(diag: string): Memory {
 }
 
 const mb = (n: number) => `${(n / (1 << 20)).toFixed(1)} MB`;
+
+// intervalAfter waits up to five seconds for the first interval line that ended after since, in whole
+// seconds, so it reads the cache as it stood once whatever came before had answered.
+async function intervalAfter(page: Page, diag: string, since: number): Promise<IntervalLine> {
+  for (let i = 0; i < 50; i++) {
+    const line = intervalsOf(diag).find((v) => (v.time ?? 0) > since);
+    if (line) return line;
+    await page.waitForTimeout(100);
+  }
+  throw new Error("the server wrote no interval line in five seconds");
+}
+
+// heldWords says what an interval line's cache holds by kind, largest first.
+function heldWords(line: IntervalLine): string {
+  const kinds = Object.entries(line.cache_kinds ?? {}).sort((a, b) => b[1] - a[1]);
+  return kinds.length ? kinds.map(([k, n]) => `${k} ${mb(n)}`).join(", ") : "nothing";
+}
 
 function pourBoardDir(): string {
   if (process.env.POURBOARD_DIR) return process.env.POURBOARD_DIR;
@@ -295,6 +329,9 @@ describe("the viewer improvements exercise", () => {
     const probe = await serve("cut", ["probe=examples/cross-probe-project", "render=core/render/testdata"]);
     const pb = await serve("pour board", [`pb=${pourBoardDir()}`]);
     const dt = await serve("detail board", [`dt=${detailBoardDir()}`]);
+    // The check runs on a server of its own, so what the viewing steps' SVG drawings left in the cut
+    // server's cache can't stand for what the check read (agni issue 2342).
+    const ck = await serve("check", ["probe=examples/cross-probe-project"]);
     const context = await browser.newContext({ viewport: viewportFor({ width: 1400, height: 1000 }) });
     let page = await context.newPage();
 
@@ -627,12 +664,45 @@ describe("the viewer improvements exercise", () => {
         await page.waitForSelector(PANE, { timeout: PROBE_MS });
         return `the board view opened in its own window, ${part.ref} clicked there was selected in the page, and Dock brought the view back`;
       });
+
+      // #2342: a check on the server places its findings on sheets from the sheets' index part (#2334),
+      // so after it the server holds no whole drawing. The page opens in WebGL, which draws each sheet
+      // from its part, on a server nothing else has read, and the step after reads what it holds.
+      let checkEnd = 0;
+      let heldBefore = "";
+      await step("run a check", "jetson-cut", {}, async () => {
+        await page.goto(`${ck.server.base}/mounts/probe/boards/jetson-cut/view?mode=webgl`, { waitUntil: "networkidle" });
+        await showPanel(page, "checks");
+        await page.waitForFunction(() => /\(\d+\)/.test(document.querySelector(".checks-run")?.textContent ?? ""), null, { timeout: 60_000 });
+        heldBefore = heldWords(await intervalAfter(page, ck.diag, Math.floor(Date.now() / 1000)));
+        const answered = page.waitForResponse((r) => r.url().includes("/agni.v1.webapi.CheckService/CheckDesign") && r.ok(), { timeout: 120_000 });
+        await page.click(".checks-run");
+        await answered.catch(() => {
+          throw new Error("the check never reached the server, so the server's memory after it says nothing");
+        });
+        await page.waitForFunction(() => document.querySelector(".checks-run")?.textContent?.trim() === "Run checks", null, { timeout: 120_000 });
+        checkEnd = Date.now();
+        const findings = await page.locator(".check-locate").count();
+        const placed = await page.locator("tr", { has: page.locator(".check-locate") }).filter({ has: page.locator(".sheet-badge") }).count();
+        if (findings === 0) throw new Error("the check listed no findings");
+        if (placed === 0) throw new Error(`none of the check's ${findings} findings is placed on a sheet`);
+        return `${findings} findings, ${placed} of them placed on sheets`;
+      });
+
+      await step("nothing held after a check", "jetson-cut", { needs: ["run a check"] }, async () => {
+        const line = await intervalAfter(page, ck.diag, Math.floor(checkEnd / 1000));
+        const kinds = line.cache_kinds ?? {};
+        const held = heldWords(line);
+        if ((kinds.geometry ?? 0) > 0) throw new Error(`the server holds ${mb(kinds.geometry)} of drawing after the check; before it, ${heldBefore}; after it, ${held}`);
+        return `live ${mb(line.live_bytes ?? 0)}, no drawing held; before the check the cache held ${heldBefore}, after it ${held}`;
+      });
     } finally {
       await context.close().catch(() => {});
-      for (const s of [probe, pb, dt]) s.server.assertAlive();
+      for (const s of [probe, pb, dt, ck]) s.server.assertAlive();
       await probe.server.stop();
       await pb.server.stop();
       await dt.server.stop();
+      await ck.server.stop();
     }
 
     // The memory rows, one per server, against the baseline.
