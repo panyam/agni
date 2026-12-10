@@ -9,18 +9,18 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `22dc8f4f`.
+Last pruned 2026-12-09, at `be3b4c6f`.
 
 ## At a glance
 
 - **#2276, an MCP client signs in through Entra** (5 of 6). `make -C exercises mcp-oauth` passes
   steps 1 to 5 at `feac4828`. Nothing is ready. Step 6, Claude Code signing in by hand against the
   Azure sandbox, waits on #2275's live run.
-- **#2275, a customer's Azure from one `azure:` section** (9 of 10). PR 2311 closed #2309 and #2305:
-  a `--diagnostics` design line names the layers each step built, `RESTARTS=n` repeats the exercise's
-  step 5, and `--uploads-cache-max-bytes` bounds a bucket uploads' copies (goapplib v0.8.22's
-  `Cached.Trim`). #2309's restore failure didn't recur in 14 restarts and stays unexplained.
-  `make -C exercises azure RESTARTS=2` passed every step on kind at `881e7c4c`. Only #2266 (P1) is left: `AZURE=live`, a run against a real sandbox subscription.
+- **#2275, a customer's Azure from one `azure:` section** (9 of 12). PR 2326 added `AZURE=live`
+  to `exercises/azure.sh` at `be3b4c6f`, and #2266 (P1) stays open until it runs against a real
+  sandbox (`DRY_RUN=1` first). `make -C exercises azure` on kind failed step 5 once with a stale
+  snapshot, then passed every step. #2327 (P1) holds the likely cause, a cache read moving a view
+  file's mtime, and probably explains #2309. #2318 (P2) is now the operations design, its own PR.
 - **#2191, inspect a board quickly with no more server memory** (35 of 44). `make
   exercise-viewer-review` passed all 16 rows headed at `1fde106e`, after PR 2304 closed #2297. PR
   2313 moved the pour board's baseline to 398.9 MiB peak, from three headed runs, and the cut design's
@@ -32,7 +32,7 @@ Last pruned 2026-12-09, at `22dc8f4f`.
   restored pour board server's peak fell from 611 to about 462 to 523 MiB, each run in a fresh
   process. #2317 (P2) holds the rest of #2302's first done-when: a restored server makes the board's
   parts again, and `agni trial` counts earlier runs in its restored peak. Step 3 of #2302 is `Layer`
-  handles, budgets and a per-layer copper-clearance. Epic #2196 blocks the mission. #2259 (P2) tracks six items as PRs. A (PR 2310), B (PR 2312) and F (PR 2316, each cache entry sized once, which cut the A/B's parts-off server CPU about 0.9 s) merged by `d5555ea8`, and C was measured with no change. D, the viewer showing the parts manifest, is next, then E, a replica lease. #2253 now also holds IPC-2581's double parse, and #2314 (waiting) holds lean structs generated from the protos. #2298 and #2299 are
+  handles, budgets and a per-layer copper-clearance. Epic #2196 blocks the mission. #2259 (P2) tracks six items as PRs. A (PR 2310), B (PR 2312) and F (PR 2316, each cache entry sized once, which cut the A/B's parts-off server CPU about 0.9 s) merged by `d5555ea8`, and C was measured with no change. D moved to #2318 (P3, mission #2275), and E, a replica lease, is left. PR 2322 closed #2319 at `c8021219`: Properties asks the engine for pin names and test points on a selection or a search, not on every open, and the find box holds its count and Enter until they arrive. The heap after the pour board's open fell from 85 to 62 MB with parts read through the rpcs. PR 2323 closed #2320 at `d5a69273`: the viewer reads boards and sheets from parts by default, and `?parts=0` asks for the rpcs. A default open sends 1.2 MB before the first draw against 2.6 MB, uses 6.3 s of server CPU against 7.9 s, and leaves about 35 MB of heap in use on the pour board. `board-slowlink.spec.ts` (mission #1499) now measures the rpcs under `?parts=0`, not the default open. #2253 now also holds IPC-2581's double parse, and #2314 (waiting) holds lean structs generated from the protos. #2298 and #2299 are
   P3. The memory rows judge only headed runs.
 - **#2124, several replicas and pod sizing** (12 of 14). `make exercise-multi-replica` worked on the
   chart's defaults at `89d3ccd2` on 2026-12-07. Next is #2145 (P3, OpenTelemetry), then #2170 (P3).
@@ -42,7 +42,7 @@ Last pruned 2026-12-09, at `22dc8f4f`.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
 - **Several PRs merged since some exercises last ran.** #2124's and #1710's date from 2026-12-07.
-- This run: PR 2304 merged and closed #2297. #2168 (nodes) moved to P3, since parts brought server memory down.
+- This run: PR 2326 merged (#2266's live path). Filed #2327 from the exercise's step 5.
 
 ## Across threads
 

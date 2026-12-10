@@ -153,7 +153,7 @@ interface BoardChunks {
   // chunk asked for and still on the way is in asked alone.
   fetched: Set<string>;
   // parts, when set, reads the board from its parts rather than through GetBoardLayers, GetBoardKeys
-  // and GetBoardFeatures (?parts=1, agni issue 2237).
+  // and GetBoardFeatures (unless ?parts=0, agni issues 2237 and 2320).
   parts?: PartsSource;
   origin: Origin | null;
 }
@@ -833,7 +833,7 @@ export class ViewerPresenter {
   // views draw from the same chunks (agni issue 2016), so it outlives the canvas showing another
   // sheet. It is null until a board is drawn in WebGL, and a new snapshot replaces it.
   private boardChunks: BoardChunks | null = null;
-  // sheetParts reads sheets from their parts under ?parts=1 (agni issue 2240), made on first use.
+  // sheetParts reads sheets from their parts unless ?parts=0 (agni issues 2240 and 2320), made on first use.
   private sheetParts: SheetParts | null = null;
   // boardDrawnFor is the snapshot whose board the page has drawn, in the canvas or a view.
   private boardDrawnFor: string | null = null;
@@ -1066,7 +1066,7 @@ export class ViewerPresenter {
   }
 
   // packedSheetFromParts answers a sheet's packed drawing from its part when the page reads parts
-  // (?parts=1) and its engine reaches /parts/, and null otherwise (agni issue 2240).
+  // (unless ?parts=0) and its engine reaches /parts/, and null otherwise (agni issues 2240 and 2320).
   async packedSheetFromParts(snapshot: string, sheetId: string, layout: string, symbols: SymbolSource): Promise<PackedSheet | null> {
     if (!pageReadsParts(globalThis.location?.search ?? "")) return null;
     if (!this.sheetParts) {
@@ -1078,7 +1078,7 @@ export class ViewerPresenter {
   }
 
   // boardCatalog asks for a board's rows and the keys of its two halves, and starts its chunks. A page
-  // with ?parts=1 asks GetParts for the board instead, and reads the chunks from the parts it lists, when its
+  // that reads parts, as every page does unless ?parts=0, asks GetParts for the board instead, and reads the chunks from the parts it lists, when its
   // engine reaches /parts/ (agni issue 2237).
   private async boardCatalog(snapshot: string): Promise<BoardChunks> {
     const fetch = pageReadsParts(globalThis.location?.search ?? "") ? partsFetch() : null;

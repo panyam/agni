@@ -556,6 +556,8 @@ class AppRoot extends BaseComponent {
     // pattern's matches light together on the sheet on show, as an area does, since they may share
     // no sheet.
     const findBox = new FindBox({
+      // A search reads the engine's pin names, which Properties asks for once per open (agni issue 2319).
+      opened: () => propertiesPresenter.askServed(),
       choose: (m) => {
         viewerDock?.dock.show("canvas");
         void followOnCanvas(m.sel).then(() => propertiesPresenter.selectEntity(m.sel));
@@ -1148,7 +1150,7 @@ class AppRoot extends BaseComponent {
             return { svg: "", packed: b.packed, chunks: b.chunks, boardLayers: b.boardLayers, boardStack: b.boardStack, boardStats: b.boardStats };
           }
           const format = mode === "webgl" ? SheetFormat.PACKED : SheetFormat.SVG;
-          // Under ?parts=1 a packed sheet comes from its part (agni issue 2240).
+          // Unless ?parts=0, a packed sheet comes from its part (agni issues 2240 and 2320).
           const fromParts = sheetId !== "board" && format === SheetFormat.PACKED ? await presenter.packedSheetFromParts(await d.snapshot, sheetId, d.layout, d.symbols) : null;
           if (fromParts) return { svg: "", packed: fromParts, boardLayers: [], boardStack: undefined };
           const resp = await designViewClient().getSheet({ snapshot: await d.snapshot, sheet: sheetId, layout: d.layout, symbols: d.symbols, format });

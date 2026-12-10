@@ -81,6 +81,9 @@ describe("the find box", () => {
       await page.keyboard.press("/");
       await page.keyboard.type("*GND*");
       await page.waitForSelector(".find-row", { timeout: 30_000 });
+      // The engine's pin names come after the find box opens (agni issue 2319), so the count settles
+      // once they are in.
+      await page.waitForSelector(".find-box:not([data-find-pending])", { timeout: 30_000 });
       expect(await page.locator(".find-box").getAttribute("data-find-count")).toBe("3");
       await page.keyboard.press("Enter");
       await page.waitForSelector(".find-box[data-find-lit]", { timeout: 30_000 });

@@ -26,12 +26,16 @@ import {
 import { joinStack } from "./boardstack.js";
 import { defaultPartCache, type PartCache } from "./partcache.js";
 
-// PARTS_PARAM is the query parameter that has the viewer read a board from its parts.
+// PARTS_PARAM is the query parameter that chooses how the viewer reads a board and its sheets.
 export const PARTS_PARAM = "parts";
 
-// pageReadsParts reports whether the page at search asks to read its board from parts.
+// pageReadsParts reports whether the page at search reads its board and sheets from their parts. It
+// does unless the page asks for the rpcs with ?parts=0 (agni issue 2320). Reading parts, the server
+// keeps no compressed copies of GetBoardLayers' answers for the viewer, about 15 MB on the pour
+// board. A page whose engine can't reach /parts/, as the browser engine can't, reads through the
+// rpcs either way (partsFetch).
 export function pageReadsParts(search: string): boolean {
-  return new URLSearchParams(search).get(PARTS_PARAM) === "1";
+  return new URLSearchParams(search).get(PARTS_PARAM) !== "0";
 }
 
 // PartsFetcher is how a page fetches any catalog's parts: the tokens GetParts handed out with the
