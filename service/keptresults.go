@@ -45,8 +45,8 @@ type ruleRun struct {
 // same rules. Findings and verdicts are sorted by rule, and within a rule they keep RunAll's order.
 // That order does not depend on which other rules ran beside it.
 //
-// A run stopped by its context stores nothing. Under a work budget, a rule that came back
-// inconclusive is not stored. The budget may be what stopped it, and a request with a larger budget
+// A run stopped by its context stores nothing, and nor does a run whose part reads failed. Under a
+// work budget, a rule that came back inconclusive is not stored. The budget may be what stopped it, and a request with a larger budget
 // is owed the real answer. Its results still answer this request.
 //
 // A run under a subject scope answers a kept rule by narrowing its whole run to the scope (agni
@@ -92,6 +92,9 @@ func (b *builtModel) runKept(ctx context.Context, base *check.Catalog, rules []*
 			ran[v.Rule] = run
 		}
 		budgeted := query.BudgetOf(ctx) > 0
+		// A run that failed to read a part answered what it could read, which is no rule's answer for
+		// the design, so it stores nothing (agni issue 2302).
+		failed := partRunOf(ctx) != nil && partRunOf(ctx).readFailed()
 		b.results.mu.Lock()
 		if b.results.rules == nil {
 			b.results.rules = map[ruleKey]ruleRun{}
@@ -99,7 +102,7 @@ func (b *builtModel) runKept(ctx context.Context, base *check.Catalog, rules []*
 		for _, r := range missing {
 			run := ran[r.Name]
 			have[r.Name] = run
-			if budgeted && run.inconclusive() {
+			if (budgeted && run.inconclusive()) || failed {
 				continue
 			}
 			b.results.rules[ruleKey{base, r.Name}] = run

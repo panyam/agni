@@ -91,6 +91,34 @@ func TestAReadOfOneNetFetchesOnlyItsLayers(t *testing.T) {
 	}
 }
 
+// Listing the copper layers decodes none, and reading one layer decodes that layer alone (agni issue
+// 2302).
+func TestALayerReadDecodesThatLayerAlone(t *testing.T) {
+	m, layers, _ := partsModel(t)
+	ctx := context.Background()
+	names, err := m.Board().CopperLayers(ctx)
+	if err != nil || !slices.Equal(names, []string{"F.Cu", "B.Cu", "In1.Cu"}) {
+		t.Fatalf("CopperLayers = %v, %v", names, err)
+	}
+	if len(layers.got) != 0 {
+		t.Fatalf("listing the layers decoded %v", layers.got)
+	}
+	l, ok, err := m.Board().Layer(ctx, "F.Cu")
+	if err != nil || !ok {
+		t.Fatalf("Layer(F.Cu): ok %v, %v", ok, err)
+	}
+	if !slices.Equal(layers.got, []string{"F.Cu"}) {
+		t.Errorf("decoded %v, want F.Cu alone", layers.got)
+	}
+	var nets []string
+	for _, n := range l.Nets {
+		nets = append(nets, n.Net)
+	}
+	if !slices.Equal(nets, []string{"VBUS", "CLK"}) || l.Nets[1].Rank != 2 {
+		t.Errorf("F.Cu holds %v (CLK rank %d), want VBUS and CLK in board order, CLK third", nets, l.Nets[len(l.Nets)-1].Rank)
+	}
+}
+
 // A failed part read is an error, and the board keeps nothing from it, so the next read tries again.
 func TestAFailedPartReadIsNotKept(t *testing.T) {
 	boom := errors.New("store unreachable")

@@ -59,6 +59,10 @@ func (s *QueryService) WithBoardParts(r BoardPartsReader) *QueryService {
 // malformed query are both invalid arguments, so the panel shows the parse error inline. A query
 // that matches nothing returns an empty row set, not an error.
 func (s *QueryService) RunQuery(ctx context.Context, req *webapi.RunQueryRequest) (*webapi.RunQueryResponse, error) {
+	return withPartRun(ctx, func(ctx context.Context) (*webapi.RunQueryResponse, error) { return s.runQuery(ctx, req) })
+}
+
+func (s *QueryService) runQuery(ctx context.Context, req *webapi.RunQueryRequest) (*webapi.RunQueryResponse, error) {
 	ctx, snap, err := s.projects.Snapshot(ctx, req.GetSnapshot())
 	if err != nil {
 		return nil, err
@@ -116,6 +120,10 @@ func stopped(err error) bool {
 // A set that is unusable as a whole is an invalid argument, and a design that cannot be read fails
 // the call as it would fail RunQuery.
 func (s *QueryService) RunQueries(ctx context.Context, req *webapi.RunQueriesRequest) (*webapi.RunQueriesResponse, error) {
+	return withPartRun(ctx, func(ctx context.Context) (*webapi.RunQueriesResponse, error) { return s.runQueries(ctx, req) })
+}
+
+func (s *QueryService) runQueries(ctx context.Context, req *webapi.RunQueriesRequest) (*webapi.RunQueriesResponse, error) {
 	ctx, snap, err := s.projects.Snapshot(ctx, req.GetSnapshot())
 	if err != nil {
 		return nil, err

@@ -40,6 +40,47 @@ type Board interface {
 	// Placements returns each placed part as the board file places it: its side, rotation and height,
 	// and its pads in the footprint's own frame (agni issue 2173).
 	Placements(ctx context.Context) ([]*geom.ComponentPlacement, error)
+	// CopperLayers lists the layers that hold any net's tracks or pours, in the order the board first
+	// reaches each. It reads the board's index and decodes no layer.
+	CopperLayers(ctx context.Context) ([]string, error)
+	// Layer returns one layer's copper, read from that layer alone, so a rule that sweeps the board a
+	// layer at a time never holds two layers' copper of its own. ok is false for a layer
+	// CopperLayers does not list.
+	Layer(ctx context.Context, name string) (l Layer, ok bool, err error)
+}
+
+// Layer is one copper layer's tracks and pours, grouped by net (agni issue 2302). It is a projection
+// of the layer's part under C8, and holds nothing a read of another layer would need.
+type Layer struct {
+	Name string
+	// Nets are the nets with copper on the layer, in the order NetNames lists them. Each net carries
+	// the name NetNames gives it, after the schematic's renames.
+	Nets []LayerNet
+}
+
+// LayerNet is one net's copper on one layer. Rank and Seq place each piece in the board's own order
+// across every layer, so a rule that reads one layer at a time can still break a tie the way a rule
+// that reads the whole board breaks it.
+type LayerNet struct {
+	Net string
+	// Rank is the net's place in NetNames, counting from 0.
+	Rank int
+	// Segments are the net's track pieces on the layer, in the board's order.
+	Segments []LayerSeg
+	// Shapes are the net's pours on the layer, in the board's order.
+	Shapes []LayerShape
+}
+
+// LayerSeg is a track piece with Seq, its place among its net's pieces in BoardNet.Segments.
+type LayerSeg struct {
+	BoardSeg
+	Seq uint32
+}
+
+// LayerShape is a pour with Seq, its place among its net's pours in BoardNet.Shapes.
+type LayerShape struct {
+	BoardShape
+	Seq uint32
 }
 
 // Parts is a kind service: it reads one kind of part by its ref, for every design a host holds. The

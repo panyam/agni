@@ -167,6 +167,8 @@ type boardIndex struct {
 	zones   []BoardZone
 	rename  func(string) string
 	entries []*geom.BoardNetEntry
+	rank    map[string]int // renamed net to its place in names
+	copper  []string       // the layers any net's copper sits on, in the order the board reaches each
 }
 
 func (b *partsBoard) indexOf(ctx context.Context) (*boardIndex, error) {
@@ -190,14 +192,20 @@ func (b *partsBoard) indexOf(ctx context.Context) (*boardIndex, error) {
 		}
 		return n
 	}
-	bi := &boardIndex{raw: map[string]string{}, layers: map[string][]string{}, rename: name, entries: idx.GetNets()}
+	bi := &boardIndex{raw: map[string]string{}, layers: map[string][]string{}, rename: name, entries: idx.GetNets(), rank: map[string]int{}}
 	for _, e := range idx.GetNets() {
 		to := name(e.GetNet())
 		if _, seen := bi.raw[to]; !seen {
+			bi.rank[to] = len(bi.names)
 			bi.names = append(bi.names, to)
 		}
 		bi.raw[to] = e.GetNet()
 		bi.layers[e.GetNet()] = e.GetLayers()
+		for _, l := range e.GetLayers() {
+			if !slices.Contains(bi.copper, l) {
+				bi.copper = append(bi.copper, l)
+			}
+		}
 	}
 	for _, z := range idx.GetZones() {
 		bi.zones = append(bi.zones, BoardZone{Net: name(z.GetNet()), Layer: z.GetLayer(), Outline: z.GetOutline().GetPoints()})
@@ -294,11 +302,7 @@ func (b *partsBoard) assemble(ctx context.Context, bi *boardIndex, names []strin
 				segs[nc.GetNet()] = append(segs[nc.GetNet()], piece{s.GetSeq(), BoardSeg{Layer: lc.GetLayer(), A: s.GetA(), B: s.GetB(), Width: s.GetWidth(), Run: s.GetRun()}})
 			}
 			for _, s := range nc.GetShapes() {
-				bs := BoardShape{Layer: s.GetShape().GetLayer(), Outline: s.GetShape().GetOutline().GetPoints()}
-				for _, h := range s.GetShape().GetHoles() {
-					bs.Holes = append(bs.Holes, h.GetPoints())
-				}
-				shapes[nc.GetNet()] = append(shapes[nc.GetNet()], shape{s.GetSeq(), bs})
+				shapes[nc.GetNet()] = append(shapes[nc.GetNet()], shape{s.GetSeq(), boardShapeOf(s.GetShape())})
 			}
 		}
 	}
@@ -348,4 +352,54 @@ func (b *partsBoard) Placements(ctx context.Context) ([]*geom.ComponentPlacement
 		return nil, err
 	}
 	return pl.GetPlacements(), nil
+}
+
+func (b *partsBoard) CopperLayers(ctx context.Context) ([]string, error) {
+	bi, err := b.indexOf(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return bi.copper, nil
+}
+
+// Layer decodes the one layer's part. A net the schematic renames onto another net's name keeps
+// only the copper Net would answer for that name, the last the board lists.
+func (b *partsBoard) Layer(ctx context.Context, name string) (Layer, bool, error) {
+	bi, err := b.indexOf(ctx)
+	if err != nil {
+		return Layer{}, false, err
+	}
+	if !slices.Contains(bi.copper, name) {
+		return Layer{}, false, nil
+	}
+	lc, err := b.src.Layers.Get(ctx, name)
+	if err != nil {
+		return Layer{}, false, err
+	}
+	l := Layer{Name: name}
+	for _, nc := range lc.GetNets() {
+		to := bi.rename(nc.GetNet())
+		if bi.raw[to] != nc.GetNet() {
+			continue
+		}
+		ln := LayerNet{Net: to, Rank: bi.rank[to]}
+		for _, s := range nc.GetSegments() {
+			ln.Segments = append(ln.Segments, LayerSeg{BoardSeg: BoardSeg{Layer: name, A: s.GetA(), B: s.GetB(), Width: s.GetWidth(), Run: s.GetRun()}, Seq: s.GetSeq()})
+		}
+		for _, s := range nc.GetShapes() {
+			ln.Shapes = append(ln.Shapes, LayerShape{BoardShape: boardShapeOf(s.GetShape()), Seq: s.GetSeq()})
+		}
+		l.Nets = append(l.Nets, ln)
+	}
+	slices.SortStableFunc(l.Nets, func(a, b LayerNet) int { return a.Rank - b.Rank })
+	return l, true, nil
+}
+
+// boardShapeOf is a pour as a rule reads it.
+func boardShapeOf(sh *geom.CopperShape) BoardShape {
+	bs := BoardShape{Layer: sh.GetLayer(), Outline: sh.GetOutline().GetPoints()}
+	for _, h := range sh.GetHoles() {
+		bs.Holes = append(bs.Holes, h.GetPoints())
+	}
+	return bs
 }

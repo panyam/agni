@@ -23,6 +23,10 @@ type (
 	BoardVia       = model.BoardVia
 	BoardShape     = model.BoardShape
 	BoardZone      = model.BoardZone
+	Layer          = model.Layer
+	LayerNet       = model.LayerNet
+	LayerSeg       = model.LayerSeg
+	LayerShape     = model.LayerShape
 	Reach          = model.Reach
 	ReachStep      = model.ReachStep
 	RouteHop       = model.RouteHop

@@ -22,7 +22,10 @@ over four levels. Each level answers one kind of question, and only one level fe
 ## Instances
 
 A `Layer` is one copper layer's decoded part, plus what is built from it, such as a spatial index.
-Its methods are pure, so a rule that reads a layer behaves the same on every host and in a test. A
+Its methods are pure, so a rule that reads a layer behaves the same on every host and in a test.
+`board.Layer(name)` returns one, with each net's rank in the board and each piece's place in its net.
+A rule that sweeps the board a layer at a time breaks a tie by those, as a rule reading the whole
+board breaks it by a piece's index. Copper-clearance reads the board this way. A
 handle is a projection of the proto part under C8. The proto stays the storage and wire contract,
 and the generated types get no methods of their own.
 
@@ -46,7 +49,7 @@ same on every host.
 
 | Host | A kind service reads |
 |---|---|
-| Server | parts from the store, lazily, under its share of `--design-cache-bytes` |
+| Server | parts from the store, lazily, held for the request that reads them, under half of `--design-cache-bytes` |
 | Browser engine | parts from the browser's part cache (agni issue 2278), under a tab's budget |
 | CLI | the file it was given, parsed once and kept, since one run reads all of it |
 
@@ -68,11 +71,18 @@ is the facade over this level, so rules keep reading through the model.
 
 ## The run scope
 
-Each Get or BatchGet inside a rule run pins its part to the run, and the run releases its pins when
-it ends. Within a run the cache never evicts a part the run holds, so a rule that reads a layer
-twice decodes it once. A run whose parts cannot fit is refused with `resource_exhausted`, as a read
-that cannot fit is today, and it never loads and drops in a loop. No level tracks lifetimes on its
-own.
+On a server, each check, query and review is one run (`service/partrun.go`). Each part read inside it
+pins the part to the run, and the run releases its pins when it answers. The cache never evicts a
+part a run holds, so a run whose rules read one layer several times decodes it once. When the last
+run holding a part ends, the cache drops it, so a server holds no decoded layer between requests.
+On the full pour board a check decodes its parts 16 times rather than 51. Its peak fell from between
+373 and 434 MiB to between 306 and 326 MiB (`agni trial --profile`, agni issue 2302).
+
+A board's parts may pin at most half of `--design-cache-bytes`, so a check on a large board leaves
+room for every other read. A part that would take the board's pins past that is refused before it
+is decoded, and the request answers `resource_exhausted` in place of its verdicts. It never loads
+and drops in a loop. A check keeps no rule's answer from a run that failed to read a part. No level
+tracks lifetimes on its own.
 
 ## A failed read
 
@@ -109,12 +119,13 @@ and the run scope, in three steps.
    Each chord and shape keeps its place in its net's board order, so `WithBoardParts` rebuilds every
    net as the parsed board has it. The board producer writes these parts beside the viewer's. With
    `--parts`, `agni serve` hands the check, query and review services a `BoardPartsReader`, and
-   their models read the parts, each decoded once into a design-cache entry keyed by its hash. The
+   their models read the parts, each decoded into a design-cache entry keyed by its hash. The
    board index, what a finding, a locate or a pick badges on the board, is built from the net index
    and placements on every host, so a server with parts restores no board for it either. The golden
    record runs every board through its parts too, each piece through its wire form.
 3. `Layer` handles, each kind's share of the budget enforced through the run's pins, and
-   copper-clearance sweeping one layer at a time.
+   copper-clearance sweeping one layer at a time. The rules that still read every net through
+   `Nets` decode every layer, and they move onto `Layer` one at a time.
 
 `Schematic`, and design questions beyond the net renames, come when a rule or the browser engine
 needs them. The design was discussed on agni issue 2196.

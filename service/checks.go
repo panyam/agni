@@ -192,6 +192,12 @@ func (s *CheckService) ListRules(ctx context.Context, req *webapi.ListRulesReque
 // Each finding's sheets locate its subject in the design's geometry (WS9-024). A design with no
 // resolvable geometry gets findings without sheets rather than an error.
 func (s *CheckService) CheckDesign(ctx context.Context, req *webapi.CheckDesignRequest) (*webapi.CheckDesignResponse, error) {
+	// One part run per check, so the parts its rules read stay decoded until it answers (agni issue
+	// 2302).
+	return withPartRun(ctx, func(ctx context.Context) (*webapi.CheckDesignResponse, error) { return s.checkDesign(ctx, req) })
+}
+
+func (s *CheckService) checkDesign(ctx context.Context, req *webapi.CheckDesignRequest) (*webapi.CheckDesignResponse, error) {
 	// The snapshot resolved the tiers and composed the config when it was ingested (agni issue 1061),
 	// so a check of a companion analyses the netlist and annotates against the schematic (agni 656).
 	ctx, snap, err := s.projects.Snapshot(ctx, req.GetSnapshot())
