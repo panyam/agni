@@ -126,7 +126,8 @@ func (s *DesignViewService) boardIndex(ctx context.Context, snap Snap) (*boardIn
 }
 
 // analysisPart decodes the part ref names into m, once per cache. A failed read is not kept, so the
-// next asks the store again.
+// next asks the store again. Inside a part run (beginPartRun) the part stays pinned until the run
+// ends.
 func analysisPart[T proto.Message](ctx context.Context, s *DesignViewService, snap Snap, ref *webapi.PartRef, m T) (T, error) {
 	var zero T
 	if ref == nil {
@@ -146,12 +147,33 @@ func analysisPart[T proto.Message](ctx context.Context, s *DesignViewService, sn
 		}
 		return v.(T), nil
 	}
-	v, err := c.getByContent(ctx, cacheKey("analysispart", ref.GetHash()), read)
+	key := cacheKey("analysispart", ref.GetHash())
+	run := partRunOf(ctx)
+	if run == nil || run.holds(key) {
+		v, err := c.getByContent(ctx, key, read)
+		if err != nil {
+			return zero, err
+		}
+		return v.(T), nil
+	}
+	// Inside a part run the part is pinned until the run ends, within the board's share of the
+	// budget, and a part that cannot fit is refused before it is decoded.
+	release, err := c.reservePin(key, boardPinKind, protoHeapFactor*ref.GetSize(), "the board's "+string(m.ProtoReflect().Descriptor().Name())+" part")
+	if err != nil {
+		run.refuse(err)
+		return zero, err
+	}
+	defer release()
+	v, err := c.getByContent(ctx, key, read)
 	if err != nil {
 		return zero, err
 	}
+	run.keep(key, c.pin(key, boardPinKind))
 	return v.(T), nil
 }
+
+// boardPinKind is the kind a board's analysis parts pin under, sharing one part of the budget.
+const boardPinKind = "board"
 
 // analysisLayers is the layers' kind service over a board's copper parts, keyed by layer name.
 type analysisLayers struct {

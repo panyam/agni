@@ -110,6 +110,11 @@ type cacheEntry struct {
 	// byContent says the entry's key names its value's content, such as a part's hash, so the value
 	// never goes stale and needs no touched files to be kept (see getByContent).
 	byContent bool
+	// pins counts the part runs holding the entry, which the cache never evicts while one does, and
+	// pinned is the bytes the entry counted toward its kind's pins when the first run pinned it (see
+	// partrun.go).
+	pins   int
+	pinned int64
 	// bytes is what the value holds in memory, by estimate (see heapBytes). It counts toward the
 	// cache's held bytes once the value is ready.
 	bytes int64
@@ -188,6 +193,10 @@ type byteBudget struct {
 	reserved int64
 	// refusals counts the reads Admit refused because they could not fit.
 	refusals atomic.Int64
+	// pinned and pinReserved are the bytes each kind's pinned entries hold, and the bytes reserved for
+	// pins whose reads are running. Together they stay within the kind's share (see reservePin).
+	pinned      map[string]int64
+	pinReserved map[string]int64
 }
 
 // over reports whether the budget's entries and reservations are past its limit.
@@ -973,8 +982,9 @@ func (c *DesignCache) evictLocked(keep string) {
 		var at uint64
 		for k, e := range c.entries {
 			// Past the budget alone, only an entry that holds bytes frees any. A read still running
-			// holds none yet, and dropping it would only make its waiters read again.
-			if k == keep || (!byCount && e.bytes == 0) {
+			// holds none yet, and dropping it would only make its waiters read again. A part a run
+			// holds stays until the run ends.
+			if k == keep || e.pins > 0 || (!byCount && e.bytes == 0) {
 				continue
 			}
 			if oldest == "" || e.used < at {
