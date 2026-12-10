@@ -18,6 +18,7 @@ import (
 	"github.com/panyam/goapplib/storage/mounts"
 
 	"github.com/panyam/agni/gen/go/agni/v1/checks"
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/mountset"
@@ -33,8 +34,9 @@ type locateDesign struct {
 // Every answer that places a subject on sheets reads the same from a server with parts as from one
 // that reads the drawing (agni issue 2334): locating each component, pin and net, a check run's
 // badges, its report, a query's cells, a trace, a walk, a review where a checklist applies, and a diff
-// of two EDIF revisions. Jetson is the KiCad hierarchy, rev-a and rev-b the EDIF designs, and the
-// tutorial's gateway the design with checklists.
+// of two EDIF revisions, and a packed highlight of each sheet. Jetson is the KiCad hierarchy, rev-a
+// and rev-b the EDIF designs, the tutorial's gateway the design with checklists, and shared-net-name
+// the EDIF drawing whose two nets share a name (agni issue 1208).
 func TestLocatingAnswersTheSameFromPartsAsFromTheDrawing(t *testing.T) {
 	examples, err := filepath.Abs("../../examples/common/boards")
 	if err != nil {
@@ -42,11 +44,17 @@ func TestLocatingAnswersTheSameFromPartsAsFromTheDrawing(t *testing.T) {
 	}
 	ms := append(samplesMount(t, "boards/jetson-agx-thor-baseboard"), mountset.Folder("e", examples))
 	ms = append(ms, tutorialMount(t)...)
+	edif, err := filepath.Abs("../../readers/edif/testdata")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ms = append(ms, mountset.Folder("x", edif))
 	designs := []locateDesign{
 		{"mount://s/boards/jetson-agx-thor-baseboard/jetson-agx-thor-baseboard.kicad_sch", "../../tools/samples/boards/jetson-agx-thor-baseboard/jetson-agx-thor-baseboard.kicad_sch"},
 		{"mount://e/rev-a.edn", "../../examples/common/boards/rev-a.edn"},
 		{"mount://e/rev-b.edn", "../../examples/common/boards/rev-b.edn"},
 		{"mount://tut/boards/gateway", "../../examples/tutorial-project/boards/gateway/gateway.edn"},
+		{"mount://x/shared-net-name.eds", "../../readers/edif/testdata/shared-net-name.eds"},
 	}
 	answers := map[bool]map[string]string{}
 	for _, on := range []bool{false, true} {
@@ -63,8 +71,14 @@ func TestLocatingAnswersTheSameFromPartsAsFromTheDrawing(t *testing.T) {
 			reviews++
 		}
 	}
-	if len(names) < 4*6+1 || reviews == 0 {
-		t.Fatalf("collected %d answers and %d reviews, want six for each of four designs, a diff, and a review", len(names), reviews)
+	highlights := 0
+	for _, name := range names {
+		if strings.Contains(name, " highlight ") {
+			highlights++
+		}
+	}
+	if len(names) < 5*6+1 || reviews == 0 || highlights < 19 {
+		t.Fatalf("collected %d answers, %d reviews and %d sheet highlights, want six for each of five designs, a diff, a review, and a highlight on each sheet", len(names), reviews, highlights)
 	}
 	jetson := answers[false][designs[0].uri+" locate"]
 	if n := strings.Count(jetson, `"sheetIds"`); n < 1000 {
@@ -122,6 +136,32 @@ func locateAnswers(t *testing.T, ms []mounts.Mount, designs []locateDesign, part
 		keep(d.uri+" trace", tr.Msg, err)
 		w, err := view.WalkDesign(ctx, connect.NewRequest(&webapi.WalkDesignRequest{Snapshot: sn, From: from, Hops: 3}))
 		keep(d.uri+" walk", w.Msg, err)
+		// A packed highlight of every sheet, over every net by name and by id, and every part, reads
+		// the sheet's part (agni issue 2334).
+		spec := &geom.HighlightSpec{}
+		for _, sub := range subjects {
+			switch sub.GetKind() {
+			case "component":
+				spec.Components = append(spec.Components, sub.GetRef())
+			case "net":
+				spec.Nets = append(spec.Nets, sub.GetRef())
+				if sub.GetNetId() != "" {
+					spec.NetIds = append(spec.NetIds, sub.GetNetId())
+				}
+			}
+		}
+		byID := &geom.HighlightSpec{NetIds: spec.GetNetIds()}
+		sum, err := view.GetSummary(ctx, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: sn}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, sh := range sum.Msg.GetSheets() {
+			if sh.GetId() == "board" {
+				continue
+			}
+			hl, err := view.HighlightSheet(ctx, connect.NewRequest(&webapi.HighlightSheetRequest{Snapshot: sn, Sheet: sh.GetId(), Format: webapi.SheetFormat_SHEET_FORMAT_PACKED, Specs: []*geom.HighlightSpec{spec, byID}}))
+			keep(d.uri+" highlight "+sh.GetId(), hl.Msg, err)
+		}
 		lists, err := review.ListChecklists(ctx, connect.NewRequest(&webapi.ListChecklistsRequest{Snapshot: sn}))
 		if err != nil {
 			t.Fatal(err)
@@ -283,5 +323,53 @@ func TestACheckOnPartsLocatesFromTheIndexPartAlone(t *testing.T) {
 			t.Error("without parts the server holds no drawing after the check, so this test counts nothing")
 		}
 		s.stop()
+	}
+}
+
+// A question about one sheet's drawing decodes that sheet's part alone, holds it under the sheets'
+// share of the budget while it answers, and keeps nothing after (agni issue 2334): a packed sheet,
+// then a packed highlight of it.
+func TestOneSheetsQuestionDecodesThatSheetAlone(t *testing.T) {
+	ctx := context.Background()
+	ms := samplesMount(t, "boards/jetson-agx-thor-baseboard")
+	s := serveAnswers(t, viewerOpts{extraMounts: ms, parts: true})
+	snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, s.url)
+	view := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, s.url)
+	snap, err := snaps.Ingest(ctx, connect.NewRequest(&webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: "mount://s/boards/jetson-agx-thor-baseboard/jetson-agx-thor-baseboard.kicad_sch"}}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sn := snap.Msg.GetName()
+	sum, err := view.GetSummary(ctx, connect.NewRequest(&webapi.GetSummaryRequest{Snapshot: sn}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(sum.Msg.GetSheets()) < 10 {
+		t.Fatalf("Jetson lists %d sheets, want fifteen", len(sum.Msg.GetSheets()))
+	}
+	one := sum.Msg.GetSheets()[3].GetId()
+	decoded := func() int64 {
+		built, _ := s.cache.Tally("sheetpart")
+		return built
+	}
+	if _, err := view.GetSheet(ctx, connect.NewRequest(&webapi.GetSheetRequest{Snapshot: sn, Sheet: one, Format: webapi.SheetFormat_SHEET_FORMAT_PACKED})); err != nil {
+		t.Fatal(err)
+	}
+	if n := decoded(); n != 1 {
+		t.Errorf("a packed sheet decoded %d sheet parts; want its own alone", n)
+	}
+	if _, err := view.HighlightSheet(ctx, connect.NewRequest(&webapi.HighlightSheetRequest{Snapshot: sn, Sheet: one, Format: webapi.SheetFormat_SHEET_FORMAT_PACKED, Specs: []*geom.HighlightSpec{{Nets: []string{"GND"}}}})); err != nil {
+		t.Fatal(err)
+	}
+	if n := decoded(); n != 2 {
+		t.Errorf("a packed sheet and a highlight of it decoded %d sheet parts; want one each", n)
+	}
+	if p := s.cache.Pinned("sheets"); p != 0 {
+		t.Errorf("%d bytes of sheet parts are still held after the requests answered; want none", p)
+	}
+	for _, k := range s.cache.HeldByKind() {
+		if (k.Kind == "sheetpart" || k.Kind == "geometry") && k.Entries > 0 {
+			t.Errorf("the cache keeps %d %s entries after the requests answered; want none", k.Entries, k.Kind)
+		}
 	}
 }

@@ -125,58 +125,14 @@ func (s *DesignViewService) boardIndex(ctx context.Context, snap Snap) (*boardIn
 	return v.(*boardIndex), true, nil
 }
 
-// analysisPart decodes the part ref names into m, once per cache. A failed read is not kept, so the
-// next asks the store again. Inside a part run (beginPartRun) the part stays pinned until the run
-// ends.
+// analysisPart decodes the board's part ref names into m, as runPart does, under the board's kind
+// and its cache layer, "analysispart".
 func analysisPart[T proto.Message](ctx context.Context, s *DesignViewService, snap Snap, ref *webapi.PartRef, m T) (T, error) {
-	var zero T
 	if ref == nil {
+		var zero T
 		return zero, errors.New("the board's catalog names no such part")
 	}
-	read := func(ctx context.Context) (any, error) {
-		if err := s.readPart(ctx, snap, boardParts{}, "", ref, m); err != nil {
-			return nil, err
-		}
-		return m, nil
-	}
-	c := cacheOf(LoaderOr(snap, s.loader))
-	if c == nil {
-		v, err := read(ctx)
-		if err != nil {
-			if run := partRunOf(ctx); run != nil {
-				run.fail(err)
-			}
-			return zero, err
-		}
-		return v.(T), nil
-	}
-	key := cacheKey("analysispart", ref.GetHash())
-	run := partRunOf(ctx)
-	if run == nil || run.holds(key) {
-		v, err := c.getByContent(ctx, key, read)
-		if err != nil {
-			if run != nil {
-				run.fail(err)
-			}
-			return zero, err
-		}
-		return v.(T), nil
-	}
-	// Inside a part run the part is pinned until the run ends, within the board's share of the
-	// budget, and a part that cannot fit is refused before it is decoded.
-	release, err := c.reservePin(key, boardPinKind, protoHeapFactor*ref.GetSize(), "the board's "+string(m.ProtoReflect().Descriptor().Name())+" part")
-	if err != nil {
-		run.fail(err)
-		return zero, err
-	}
-	defer release()
-	v, err := c.getByContent(ctx, key, read)
-	if err != nil {
-		run.fail(err)
-		return zero, err
-	}
-	run.keep(key, c.pin(key, boardPinKind))
-	return v.(T), nil
+	return runPart(ctx, s, snap, boardParts{}, "", "analysispart", boardPinKind, "the board's "+string(m.ProtoReflect().Descriptor().Name())+" part", ref, m)
 }
 
 // boardPinKind is the kind a board's analysis parts pin under, sharing one part of the budget.

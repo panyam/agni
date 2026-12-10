@@ -165,26 +165,6 @@ func pickSheetPart(cat *webapi.SheetPartCatalog, sel string) (*webapi.SheetPart,
 	return nil, fmt.Errorf("no sheet with id/name %q", sel)
 }
 
-// packedSheetFromParts is GetSheet's PACKED answer read from the sheet's part.
-func (s *DesignViewService) packedSheetFromParts(ctx context.Context, snap Snap, variant, sel string) (*webapi.GetSheetResponse, error) {
-	cat, err := s.sheetPartCatalog(ctx, snap, variant)
-	if err != nil {
-		return nil, err
-	}
-	if sel == "" {
-		sel = "0"
-	}
-	sh, err := pickSheetPart(cat, sel)
-	if err != nil {
-		return nil, fmt.Errorf("%w: %s", ErrNotFound, err)
-	}
-	packed := &geom.PackedSheet{}
-	if err := s.readPart(ctx, snap, sheetParts{}, variant, sh.GetPacked(), packed); err != nil {
-		return nil, err
-	}
-	return &webapi.GetSheetResponse{Content: &webapi.GetSheetResponse_Packed{Packed: packed}}, nil
-}
-
 // drawingSummary is what GetSummary reads off a drawing.
 type drawingSummary struct {
 	sheets        []*webapi.SheetRef

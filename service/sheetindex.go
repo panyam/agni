@@ -132,23 +132,11 @@ func (s *DesignViewService) sheetIndexPart(ctx context.Context, snap Snap) (*she
 	if err != nil || cat.GetIndex() == nil {
 		return nil, false
 	}
-	build := func(ctx context.Context) (any, error) {
-		var p geom.SheetIndex
-		if err := s.readPart(ctx, snap, sheetParts{}, variant, cat.GetIndex(), &p); err != nil {
-			return nil, err
-		}
-		return newSheetLocate(&p), nil
-	}
-	var v any
-	if c := cacheOf(LoaderOr(snap, s.loader)); c != nil {
-		v, err = c.getByContent(ctx, cacheKey("sheetindexpart", cat.GetIndex().GetHash()), build)
-	} else {
-		v, err = build(ctx)
-	}
+	l, err := s.sheetIndexOf(ctx, snap, variant, cat)
 	if err != nil {
 		return nil, false
 	}
-	return v.(*sheetLocate), true
+	return l, true
 }
 
 // sheetSource is what a request places its answers on sheets from: the drawing, as read before

@@ -98,6 +98,26 @@ func TestAPinPastItsKindsShareIsRefused(t *testing.T) {
 	}
 }
 
+// A schematic's sheets pin within a quarter of the budget, apart from the board's half, and a refusal
+// names the share it went past (agni issue 2334).
+func TestSheetsPinWithinAQuarter(t *testing.T) {
+	c := NewDesignCache(100).WithBudget(1000 << 10)
+	rel, err := c.reservePin("s1", sheetPinKind, 200<<10, "sheet 1's part")
+	if err != nil {
+		t.Fatalf("a 200 KiB sheet against a 250 KiB share: %v", err)
+	}
+	defer rel()
+	_, err = c.reservePin("s2", sheetPinKind, 100<<10, "sheet 2's part")
+	if !errors.Is(err, ErrResourceExhausted) || !strings.Contains(err.Error(), "a quarter of --design-cache-bytes") {
+		t.Errorf("a second sheet past the quarter: %v; want ErrResourceExhausted naming a quarter", err)
+	}
+	if rb, err := c.reservePin("b", boardPinKind, 400<<10, "a layer"); err != nil {
+		t.Errorf("a 400 KiB board layer beside the sheets: %v; want room in the board's half", err)
+	} else {
+		rb()
+	}
+}
+
 // A run's end releases every part it pinned and reports the first refusal its reads met.
 func TestARunsEndReleasesItsPins(t *testing.T) {
 	c := NewDesignCache(100).WithBudget(1000 << 10)
