@@ -131,6 +131,9 @@ Each interval writes one line with `"kind": "interval"` for the whole server:
 - `cache_held_bytes` is what the kept reads hold by estimate, against `cache_budget_bytes`
   (`--cache-design-bytes`). `evictions` and `refusals` count the reads dropped to make room and the
   reads refused because they could not fit.
+- `cache_kinds` splits `cache_held_bytes` by the kind of read, with the names the profile's held
+  table uses, such as `parse`, `model` or `geometry` for a whole drawing (agni issue 2342). A kind
+  that holds nothing is left out. A server with parts that has run a check holds no `geometry`.
 - `parts_held_bytes` is what the server's store of board parts holds in memory, apart from the cache
   and its budget. `agni serve` keeps its parts on disk, beside `--answers-store` or in a temp folder,
   so it reads 0 there. Count that disk too. The full pour board, a 40 MB file, takes 49 MB of
