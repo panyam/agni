@@ -270,6 +270,48 @@ message PackedSheet {
 // the board, whichever chunk it lands in, and start is the number of the run's first element. No
 // two chunks of one board share a number, so sorting runs by start puts each in the place the whole
 // board packs it.
+// SheetIndex says where a schematic draws each ref-des, pin, net and bus, cut from the drawing when
+// its sheet parts are written (agni issue 2334). A server places a check's findings, a query's cells,
+// a trace and a diff on sheets from it, and reads no sheet's drawing to do so. Each entry lists its
+// sheets as indexes into sheet_ids, in the drawing's sheet order.
+//
+// The index holds the drawing alone. The netlist's own sheet membership for a net, where the design
+// has it, still overrides net_ids and net_names when the index is read.
+message SheetIndex {
+  // sheet_ids are every sheet the drawing draws, in its order.
+  repeated string sheet_ids = 1;
+  // root is the sheet a bare "x,y" endpoint sits on: the hierarchy's root, or the only sheet of a
+  // one-sheet drawing, and "" when neither names one.
+  string root = 2;
+  // wire_ids says the drawing stamps a net id on its wires, so a net with an id locates by the id.
+  bool wire_ids = 3;
+  // components are each placement's ref-des.
+  repeated SheetIndexEntry components = 4;
+  // pins are each placed symbol's pins, by ref-des and pin, so a multi-unit part's pin names the
+  // sheet that draws its own unit.
+  repeated SheetIndexPin pins = 5;
+  // nets are each wire's net name and net id, and the id a shared name takes from the pins its wire
+  // touches, keyed as a finding names a net.
+  repeated SheetIndexEntry nets = 6;
+  // buses are each bus and bus entry by its name.
+  repeated SheetIndexEntry buses = 7;
+  // drawn_nets are the names of every named wire, buses included, for a query cell's reason.
+  repeated string drawn_nets = 8;
+}
+
+// SheetIndexEntry is one key and the sheets that draw it, as indexes into SheetIndex.sheet_ids.
+message SheetIndexEntry {
+  string key = 1;
+  repeated uint32 sheets = 2;
+}
+
+// SheetIndexPin is one pin and the sheets that draw it, as indexes into SheetIndex.sheet_ids.
+message SheetIndexPin {
+  string ref_des = 1;
+  string pin = 2;
+  repeated uint32 sheets = 3;
+}
+
 message PackedRun {
   uint32 start = 1;
   uint32 count = 2;
