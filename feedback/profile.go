@@ -148,6 +148,9 @@ var cacheKinds = map[CacheKind]bool{
 	// A check on a server with parts holds the board's decoded analysis parts and the board index
 	// built from them, not the board (agni issue 2302).
 	"analysispart": true, "boardindexparts": true,
+	// A server with parts places answers on sheets from the sheets' index part, and a question about
+	// one sheet holds that sheet's part while it answers (agni issue 2334).
+	"sheetindexpart": true, "sheetpart": true, "sheetsparts": true,
 }
 
 // CacheKindOf is kind when the list names it, and CacheOther when it does not.
