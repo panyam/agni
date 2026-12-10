@@ -53,4 +53,26 @@ public interface SyncDesignResponseOrBuilder extends
    */
   io.github.panyam.agni.v1.webapi.ArtifactSyncOrBuilder getArtifactsOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * operation names the preparation the sync started, "operations/{operation}", or is empty when
+   * nothing changed (agni issue 2318).
+   * </pre>
+   *
+   * <code>string operation = 2 [json_name = "operation"];</code>
+   * @return The operation.
+   */
+  java.lang.String getOperation();
+  /**
+   * <pre>
+   * operation names the preparation the sync started, "operations/{operation}", or is empty when
+   * nothing changed (agni issue 2318).
+   * </pre>
+   *
+   * <code>string operation = 2 [json_name = "operation"];</code>
+   * @return The bytes for operation.
+   */
+  com.google.protobuf.ByteString
+      getOperationBytes();
 }

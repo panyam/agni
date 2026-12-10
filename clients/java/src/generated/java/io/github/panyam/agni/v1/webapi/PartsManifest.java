@@ -39,6 +39,7 @@ private static final long serialVersionUID = 0L;
     name_ = "";
     entries_ = java.util.Collections.emptyList();
     parts_ = java.util.Collections.emptyList();
+    operation_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -282,6 +283,55 @@ private static final long serialVersionUID = 0L;
     return parts_.get(index);
   }
 
+  public static final int OPERATION_FIELD_NUMBER = 6;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object operation_ = "";
+  /**
+   * <pre>
+   * operation names the latest preparation of the design, "operations/{operation}", so a page that
+   * reloads mid-upload finds the work still running (agni issue 2318).
+   * </pre>
+   *
+   * <code>string operation = 6 [json_name = "operation"];</code>
+   * @return The operation.
+   */
+  @java.lang.Override
+  public java.lang.String getOperation() {
+    java.lang.Object ref = operation_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      operation_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * operation names the latest preparation of the design, "operations/{operation}", so a page that
+   * reloads mid-upload finds the work still running (agni issue 2318).
+   * </pre>
+   *
+   * <code>string operation = 6 [json_name = "operation"];</code>
+   * @return The bytes for operation.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getOperationBytes() {
+    java.lang.Object ref = operation_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      operation_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -310,6 +360,9 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < parts_.size(); i++) {
       output.writeMessage(5, parts_.get(i));
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(operation_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 6, operation_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -344,6 +397,9 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(operation_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(6, operation_);
+    }
     return size;
   }
   @java.lang.Override
@@ -381,6 +437,8 @@ private static final long serialVersionUID = 0L;
         != other.getGeneration()) return false;
     if (!getPartsList()
         .equals(other.getPartsList())) return false;
+    if (!getOperation()
+        .equals(other.getOperation())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -409,6 +467,8 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + PARTS_FIELD_NUMBER;
       hash = (53 * hash) + getPartsList().hashCode();
     }
+    hash = (37 * hash) + OPERATION_FIELD_NUMBER;
+    hash = (53 * hash) + getOperation().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -577,6 +637,7 @@ private static final long serialVersionUID = 0L;
         partsBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000010);
+      operation_ = "";
       return this;
     }
 
@@ -644,6 +705,9 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00000008) != 0)) {
         result.generation_ = generation_;
+      }
+      if (((from_bitField0_ & 0x00000020) != 0)) {
+        result.operation_ = operation_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -723,6 +787,11 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (!other.getOperation().isEmpty()) {
+        operation_ = other.operation_;
+        bitField0_ |= 0x00000020;
+        onChanged();
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -790,6 +859,11 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 42
+            case 50: {
+              operation_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000020;
+              break;
+            } // case 50
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1714,6 +1788,103 @@ private static final long serialVersionUID = 0L;
         parts_ = null;
       }
       return partsBuilder_;
+    }
+
+    private java.lang.Object operation_ = "";
+    /**
+     * <pre>
+     * operation names the latest preparation of the design, "operations/{operation}", so a page that
+     * reloads mid-upload finds the work still running (agni issue 2318).
+     * </pre>
+     *
+     * <code>string operation = 6 [json_name = "operation"];</code>
+     * @return The operation.
+     */
+    public java.lang.String getOperation() {
+      java.lang.Object ref = operation_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        operation_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * operation names the latest preparation of the design, "operations/{operation}", so a page that
+     * reloads mid-upload finds the work still running (agni issue 2318).
+     * </pre>
+     *
+     * <code>string operation = 6 [json_name = "operation"];</code>
+     * @return The bytes for operation.
+     */
+    public com.google.protobuf.ByteString
+        getOperationBytes() {
+      java.lang.Object ref = operation_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        operation_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * operation names the latest preparation of the design, "operations/{operation}", so a page that
+     * reloads mid-upload finds the work still running (agni issue 2318).
+     * </pre>
+     *
+     * <code>string operation = 6 [json_name = "operation"];</code>
+     * @param value The operation to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOperation(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      operation_ = value;
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * operation names the latest preparation of the design, "operations/{operation}", so a page that
+     * reloads mid-upload finds the work still running (agni issue 2318).
+     * </pre>
+     *
+     * <code>string operation = 6 [json_name = "operation"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearOperation() {
+      operation_ = getDefaultInstance().getOperation();
+      bitField0_ = (bitField0_ & ~0x00000020);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * operation names the latest preparation of the design, "operations/{operation}", so a page that
+     * reloads mid-upload finds the work still running (agni issue 2318).
+     * </pre>
+     *
+     * <code>string operation = 6 [json_name = "operation"];</code>
+     * @param value The bytes for operation to set.
+     * @return This builder for chaining.
+     */
+    public Builder setOperationBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      operation_ = value;
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.PartsManifest)

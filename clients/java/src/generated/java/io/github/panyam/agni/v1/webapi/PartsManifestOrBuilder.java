@@ -154,4 +154,26 @@ public interface PartsManifestOrBuilder extends
    */
   io.github.panyam.agni.v1.webapi.PartNameOrBuilder getPartsOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * operation names the latest preparation of the design, "operations/{operation}", so a page that
+   * reloads mid-upload finds the work still running (agni issue 2318).
+   * </pre>
+   *
+   * <code>string operation = 6 [json_name = "operation"];</code>
+   * @return The operation.
+   */
+  java.lang.String getOperation();
+  /**
+   * <pre>
+   * operation names the latest preparation of the design, "operations/{operation}", so a page that
+   * reloads mid-upload finds the work still running (agni issue 2318).
+   * </pre>
+   *
+   * <code>string operation = 6 [json_name = "operation"];</code>
+   * @return The bytes for operation.
+   */
+  com.google.protobuf.ByteString
+      getOperationBytes();
 }

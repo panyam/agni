@@ -146,4 +146,49 @@ public interface AddDesignsResponseOrBuilder extends
    */
   io.github.panyam.agni.v1.webapi.AddResultOrBuilder getResultsOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * operations name the preparations the added designs started, "operations/{operation}", one per
+   * design in designs' order (agni issue 2318).
+   * </pre>
+   *
+   * <code>repeated string operations = 4 [json_name = "operations"];</code>
+   * @return A list containing the operations.
+   */
+  java.util.List<java.lang.String>
+      getOperationsList();
+  /**
+   * <pre>
+   * operations name the preparations the added designs started, "operations/{operation}", one per
+   * design in designs' order (agni issue 2318).
+   * </pre>
+   *
+   * <code>repeated string operations = 4 [json_name = "operations"];</code>
+   * @return The count of operations.
+   */
+  int getOperationsCount();
+  /**
+   * <pre>
+   * operations name the preparations the added designs started, "operations/{operation}", one per
+   * design in designs' order (agni issue 2318).
+   * </pre>
+   *
+   * <code>repeated string operations = 4 [json_name = "operations"];</code>
+   * @param index The index of the element to return.
+   * @return The operations at the given index.
+   */
+  java.lang.String getOperations(int index);
+  /**
+   * <pre>
+   * operations name the preparations the added designs started, "operations/{operation}", one per
+   * design in designs' order (agni issue 2318).
+   * </pre>
+   *
+   * <code>repeated string operations = 4 [json_name = "operations"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the operations at the given index.
+   */
+  com.google.protobuf.ByteString
+      getOperationsBytes(int index);
 }

@@ -3762,6 +3762,10 @@ pub struct AddDesignsResponse {
     /// results holds one outcome per proposal the request named, in its order (agni issue 1860).
     #[prost(message, repeated, tag="3")]
     pub results: ::prost::alloc::vec::Vec<AddResult>,
+    /// operations name the preparations the added designs started, "operations/{operation}", one per
+    /// design in designs' order (agni issue 2318).
+    #[prost(string, repeated, tag="4")]
+    pub operations: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ImportDesignRequest {
@@ -3793,6 +3797,10 @@ pub struct ImportDesignResponse {
     /// differ from the design's, and ADD_OUTCOME_UNCHANGED when they match.
     #[prost(enumeration="AddOutcome", tag="3")]
     pub outcome: i32,
+    /// operation names the preparation the import started, "operations/{operation}" (agni issue
+    /// 2318).
+    #[prost(string, tag="4")]
+    pub operation: ::prost::alloc::string::String,
 }
 /// ArtifactImport records where an import copied an artifact's files from (agni issue 2036). An
 /// imported artifact is open to every caller, whatever the repo's access.
@@ -3892,6 +3900,9 @@ pub struct BatchUpdateArtifactsResponse {
     /// artifacts are the written artifacts, in the order of the requests.
     #[prost(message, repeated, tag="1")]
     pub artifacts: ::prost::alloc::vec::Vec<Artifact>,
+    /// operation names the preparation the write started, "operations/{operation}" (agni issue 2318).
+    #[prost(string, tag="2")]
+    pub operation: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteArtifactRequest {
@@ -3936,6 +3947,10 @@ pub struct SyncDesignResponse {
     /// artifacts holds one entry per linked artifact the sync looked at, ordered by name.
     #[prost(message, repeated, tag="1")]
     pub artifacts: ::prost::alloc::vec::Vec<ArtifactSync>,
+    /// operation names the preparation the sync started, "operations/{operation}", or is empty when
+    /// nothing changed (agni issue 2318).
+    #[prost(string, tag="2")]
+    pub operation: ::prost::alloc::string::String,
 }
 /// ArtifactSync is what a sync did to one artifact.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -3983,6 +3998,9 @@ pub struct ImportDesignFilesResponse {
     /// manifest is the design's parts manifest when the request set wait_prepared.
     #[prost(message, optional, tag="3")]
     pub manifest: ::core::option::Option<PartsManifest>,
+    /// operation names the preparation the import started, "operations/{operation}" (agni issue 2318).
+    #[prost(string, tag="4")]
+    pub operation: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetPartsManifestRequest {
@@ -4015,6 +4033,10 @@ pub struct PartsManifest {
     /// makes an item drops it.
     #[prost(message, repeated, tag="5")]
     pub parts: ::prost::alloc::vec::Vec<PartName>,
+    /// operation names the latest preparation of the design, "operations/{operation}", so a page that
+    /// reloads mid-upload finds the work still running (agni issue 2318).
+    #[prost(string, tag="6")]
+    pub operation: ::prost::alloc::string::String,
 }
 /// PartName is the name a design's part keeps from one build to the next.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -5232,6 +5254,111 @@ impl LexiconSource {
             "LEXICON_SOURCE_DESIGN" => Some(Self::Design),
             "LEXICON_SOURCE_REQUEST" => Some(Self::Request),
             "LEXICON_SOURCE_PACK" => Some(Self::Pack),
+            _ => None,
+        }
+    }
+}
+/// Operation is one piece of the server's long-running work on a design, today the preparation a
+/// write starts: making the design's parts (agni issue 2318). Writes that arrive while their design
+/// is still queued share its next preparation, so each finishes with it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Operation {
+    /// name is "operations/{operation}", minted by the server. Output only.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// design is the design the work is on, "designs/{design}".
+    #[prost(string, tag="2")]
+    pub design: ::prost::alloc::string::String,
+    /// kind says what the work is. "prepare" is the only kind today.
+    #[prost(string, tag="3")]
+    pub kind: ::prost::alloc::string::String,
+    #[prost(enumeration="OperationState", tag="4")]
+    pub state: i32,
+    /// producers_done and producers count the design's producers, such as the board and the sheets,
+    /// that this preparation has finished, out of how many it runs.
+    #[prost(int32, tag="5")]
+    pub producers_done: i32,
+    #[prost(int32, tag="6")]
+    pub producers: i32,
+    /// error says why a FAILED operation failed.
+    #[prost(string, tag="7")]
+    pub error: ::prost::alloc::string::String,
+    /// generation is the parts manifest's generation the work left, once it is DONE.
+    #[prost(int64, tag="8")]
+    pub generation: i64,
+    #[prost(message, optional, tag="9")]
+    pub create_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    #[prost(message, optional, tag="10")]
+    pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// done_time is when the operation finished, done or failed, and the clock its expiry runs from.
+    #[prost(message, optional, tag="11")]
+    pub done_time: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetOperationRequest {
+    /// "operations/{operation}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListOperationsRequest {
+    #[prost(int32, tag="1")]
+    pub page_size: i32,
+    #[prost(string, tag="2")]
+    pub page_token: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub filter: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListOperationsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub operations: ::prost::alloc::vec::Vec<Operation>,
+    /// next_page_token is empty when the last page has been reached.
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WaitOperationRequest {
+    /// "operations/{operation}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// timeout_ms is how long to wait at most. 0 uses the server's limit.
+    #[prost(int64, tag="2")]
+    pub timeout_ms: i64,
+}
+/// OperationState is where an operation stands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum OperationState {
+    Unspecified = 0,
+    /// QUEUED: waiting for its design's turn.
+    Queued = 1,
+    Running = 2,
+    Done = 3,
+    Failed = 4,
+}
+impl OperationState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "OPERATION_STATE_UNSPECIFIED",
+            Self::Queued => "OPERATION_STATE_QUEUED",
+            Self::Running => "OPERATION_STATE_RUNNING",
+            Self::Done => "OPERATION_STATE_DONE",
+            Self::Failed => "OPERATION_STATE_FAILED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "OPERATION_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "OPERATION_STATE_QUEUED" => Some(Self::Queued),
+            "OPERATION_STATE_RUNNING" => Some(Self::Running),
+            "OPERATION_STATE_DONE" => Some(Self::Done),
+            "OPERATION_STATE_FAILED" => Some(Self::Failed),
             _ => None,
         }
     }
