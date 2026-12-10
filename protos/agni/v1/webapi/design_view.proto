@@ -1088,6 +1088,9 @@ message SheetPartCatalog {
   string design_name = 4;
   repeated agni.v1.geom.UndrawnPlacement undrawn = 5;
   repeated agni.v1.geom.BackAnnotatedPlacement back_annotated = 6;
+  // index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+  // server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+  PartRef index = 7;
 }
 
 // SheetPart is one sheet of a SheetPartCatalog.

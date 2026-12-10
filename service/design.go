@@ -650,6 +650,11 @@ func (s *DesignViewService) HighlightSheet(ctx context.Context, req *webapi.High
 		}, nil
 	}
 	faithful := req.GetSymbols() == webapi.SymbolSource_SYMBOL_SOURCE_FAITHFUL
+	if s.fromParts && req.GetFormat() != webapi.SheetFormat_SHEET_FORMAT_SVG {
+		// A packed highlight reads the sheet's part alone, so the drawing need not be kept (agni issue
+		// 2334).
+		return s.packedHighlightFromParts(ctx, snap, sheetVariant(layoutForFile(snap.Geometry.Path, req.GetLayout()), faithful), req.GetSheet(), req.GetSpecs())
+	}
 	opts := snap.Overlay.ReadOptions()
 	// Same tier as GetSheet's, so a highlight is drawn against the artifact the sheet came from.
 	hu := snap.Geometry

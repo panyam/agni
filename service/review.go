@@ -75,6 +75,9 @@ type ReviewService struct {
 	// boardParts gives a snapshot's board as parts, nil when the host reads the board itself (agni
 	// issue 2302). See WithBoardParts.
 	boardParts BoardPartsReader
+	// sheetParts places answers on sheets from a snapshot's sheet index part, nil when the host
+	// reads the drawing (agni issue 2334). See WithSheetParts.
+	sheetParts SheetPartsReader
 	loader     ReviewLoader
 	catalog    *check.Catalog
 	// byName is every profile (built-in + overlay) keyed by Name, for the interface-absence check that
@@ -106,6 +109,13 @@ func NewReviewService(loader ReviewLoader, store ReviewStore, catalog *check.Cat
 // issue 2302), rather than restoring the parsed board. nil reads the board.
 func (s *ReviewService) WithBoardParts(r BoardPartsReader) *ReviewService {
 	s.boardParts = r
+	return s
+}
+
+// WithSheetParts has the service place its reviews' findings on sheets from a snapshot's sheet index part when
+// r serves it (agni issue 2334), rather than restoring the drawing. nil reads the drawing.
+func (s *ReviewService) WithSheetParts(r SheetPartsReader) *ReviewService {
+	s.sheetParts = r
 	return s
 }
 
@@ -222,14 +232,16 @@ func (s *ReviewService) createReview(ctx context.Context, req *webapi.CreateRevi
 	// Each finding names the sheets its subject is drawn on, as CheckDesign's do, so the Review panel
 	// opens the right sheet on a click and says why when there is none (agni issue 1132).
 	if gl, ok := loader.(GeometryLoader); ok {
-		g, unreadable := snapGeometry(ctx, gl, snap, ov.ReadOptions()...)
+		src := sheetsOf(ctx, s.sheetParts, snap, func() (*geom.SchematicGeometry, bool) {
+			return snapGeometry(ctx, gl, snap, ov.ReadOptions()...)
+		})
 		var board *boardIndex
 		if bl, ok := loader.(interface {
 			Board(context.Context, mounts.URI) (*geom.BoardGeometry, error)
 		}); ok {
 			board = locateBoard(ctx, bl, snap, m, s.boardParts)
 		}
-		annotateSheets(reviewFindings(areas), g, m, unreadable, board)
+		annotateSheets(reviewFindings(areas), src, m, board)
 	}
 	// The hash is provenance, not a precondition, so an unreadable source records no hash. It is taken
 	// from the NETLIST tier the run scored, not the request's URI, because a design folder does not hash.

@@ -129,7 +129,7 @@ Each interval writes one line with `"kind": "interval"` for the whole server:
   same reading taken as the server started.
 - `peak_bytes` is the most memory the Go runtime held from the OS at any sample in the interval.
 - `cache_held_bytes` is what the kept reads hold by estimate, against `cache_budget_bytes`
-  (`--design-cache-bytes`). `evictions` and `refusals` count the reads dropped to make room and the
+  (`--cache-design-bytes`). `evictions` and `refusals` count the reads dropped to make room and the
   reads refused because they could not fit.
 - `parts_held_bytes` is what the server's store of board parts holds in memory, apart from the cache
   and its budget. `agni serve` keeps its parts on disk, beside `--answers-store` or in a temp folder,
@@ -189,7 +189,7 @@ serving still reads the design.
 Start from the largest board the pod will serve. Profile it with `--viewers` set to how many people
 open it at once, and take the cold row's peak. Then add the other boards the pod keeps open. For each
 one, take `live` after its last step and add a few MiB per viewer. Leave the rest of the limit as
-headroom for the cache. By default `--design-cache-bytes` bounds the cache at half the limit.
+headroom for the cache. By default `--cache-design-bytes` bounds the cache at half the limit.
 
 On the table above, a 2 GiB pod serving Jetson-sized boards with `--warm-seeds=false` fits a cold
 open of five viewers with room for about ten more boards kept open. The same pod serving boards the size of

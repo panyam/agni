@@ -217,8 +217,22 @@ key for one flag. */ -}}
 {{- if not $azure.postgres }}{{ $_ := set $cfg "store" (include "agni.store" .) }}{{ end -}}
 {{- if not ($azure.storage | default dict).uploads }}{{ $_ := set $cfg "uploads" (include "agni.uploads" .) }}{{ end -}}
 {{- if $azure }}{{ $_ := set $cfg "azure" $azure }}{{ end -}}
-{{- if regexMatch "^(s3|gs|azblob)://" (include "agni.uploads" .) }}{{ $_ := set $cfg "uploads_cache" "/var/lib/agni/uploads-cache" }}{{ end -}}
-{{- with (.Values.uploadsCache | default dict).maxBytes }}{{ $_ := set $cfg "uploads_cache_max_bytes" (int64 .) }}{{ end -}}
+{{- /* The caches are one cache: section (agni issue 2334). cache.uploads.maxBytes takes over from
+uploadsCache.maxBytes, which still applies when it is unset. */ -}}
+{{- $cv := .Values.cache | default dict -}}
+{{- $cache := dict -}}
+{{- $up := dict -}}
+{{- if regexMatch "^(s3|gs|azblob)://" (include "agni.uploads" .) }}{{ $_ := set $up "dir" "/var/lib/agni/uploads-cache" }}{{ end -}}
+{{- with (($cv.uploads | default dict).maxBytes | default (.Values.uploadsCache | default dict).maxBytes) }}{{ $_ := set $up "max_bytes" (int64 .) }}{{ end -}}
+{{- if $up }}{{ $_ := set $cache "uploads" $up }}{{ end -}}
+{{- $dv := $cv.design | default dict -}}
+{{- $design := dict -}}
+{{- with $dv.bytes }}{{ $_ := set $design "bytes" (int64 .) }}{{ end -}}
+{{- with $dv.entries }}{{ $_ := set $design "entries" (int64 .) }}{{ end -}}
+{{- with $dv.boardShare }}{{ $_ := set $design "board_share" . }}{{ end -}}
+{{- with $dv.sheetsShare }}{{ $_ := set $design "sheets_share" . }}{{ end -}}
+{{- if $design }}{{ $_ := set $cache "design" $design }}{{ end -}}
+{{- if $cache }}{{ $_ := set $cfg "cache" $cache }}{{ end -}}
 {{- $oidc := .Values.oidc | default dict -}}
 {{- if $oidc.issuer -}}
 {{- if $azure.signin }}{{ fail "set oidc or azure.signin, not both" }}{{ end -}}
@@ -253,7 +267,12 @@ keys routing with the lines off too (agni issue 1827). */ -}}
 {{- /* A bucket answers store keeps its parts' local copies on the data volume, so a restart sends
 them from disk with no bucket read (agni issue 2277). That volume is the claim with one pod, and an
 emptyDir that outlives a container restart with several. */ -}}
-{{- if and (or (regexMatch "^(s3|gs|azblob)://" (toString $cfg.answers_store)) ($azure.storage | default dict).answers) (not (hasKey $cfg "parts_cache")) }}{{ $_ := set $cfg "parts_cache" "/var/lib/agni/parts-cache" }}{{ end -}}
+{{- $partsSet := or (hasKey $cfg "parts_cache") (hasKey (($cfg.cache | default dict).parts | default dict) "dir") -}}
+{{- if and (or (regexMatch "^(s3|gs|azblob)://" (toString $cfg.answers_store)) ($azure.storage | default dict).answers) (not $partsSet) -}}
+{{- $c := $cfg.cache | default dict -}}
+{{- $_ := set $c "parts" (dict "dir" "/var/lib/agni/parts-cache") -}}
+{{- $_ := set $cfg "cache" $c -}}
+{{- end -}}
 {{- with .Values.bootstrap }}{{ $_ := set $cfg "bootstrap" . }}{{ end -}}
 {{- /* With ingest.enabled each pod runs one role (agni issue 2331). The serve pods take no writes, so
 the settings that start them stay with ingest: the bootstrap, the poll, the mounts ingested, and the

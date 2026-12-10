@@ -458,7 +458,7 @@ steps() {
     $check no-parse --since "$since" "$out/restarted-$round.log" || no "restart $round: the pod parsed a board it should have opened from parts"
   done
   # The sweep at start trims the cache to its bound, or says the views still read link the rest.
-  if grep -q -e "trimmed --uploads-cache" -e "warning: --uploads-cache holds" "$out/restarted-${RESTARTS:-1}.log"; then
+  if grep -q -e "trimmed --cache-uploads-dir" -e "warning: --cache-uploads-dir holds" "$out/restarted-${RESTARTS:-1}.log"; then
     pass "the restarted pod bounded its uploads cache, and the boards still opened"
   else
     no "the restarted pod's log shows no trim of its uploads cache (agni issue 2305)"

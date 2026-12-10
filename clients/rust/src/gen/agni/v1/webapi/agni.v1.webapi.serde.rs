@@ -35680,6 +35680,9 @@ impl serde::Serialize for SheetPartCatalog {
         if !self.back_annotated.is_empty() {
             len += 1;
         }
+        if self.index.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.SheetPartCatalog", len)?;
         if !self.layout.is_empty() {
             struct_ser.serialize_field("layout", &self.layout)?;
@@ -35701,6 +35704,9 @@ impl serde::Serialize for SheetPartCatalog {
         if !self.back_annotated.is_empty() {
             struct_ser.serialize_field("backAnnotated", &self.back_annotated)?;
         }
+        if let Some(v) = self.index.as_ref() {
+            struct_ser.serialize_field("index", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -35719,6 +35725,7 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
             "undrawn",
             "back_annotated",
             "backAnnotated",
+            "index",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -35729,6 +35736,7 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
             DesignName,
             Undrawn,
             BackAnnotated,
+            Index,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -35756,6 +35764,7 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
                             "designName" | "design_name" => Ok(GeneratedField::DesignName),
                             "undrawn" => Ok(GeneratedField::Undrawn),
                             "backAnnotated" | "back_annotated" => Ok(GeneratedField::BackAnnotated),
+                            "index" => Ok(GeneratedField::Index),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -35781,6 +35790,7 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
                 let mut design_name__ = None;
                 let mut undrawn__ = None;
                 let mut back_annotated__ = None;
+                let mut index__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Layout => {
@@ -35819,6 +35829,12 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
                             }
                             back_annotated__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Index => {
+                            if index__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("index"));
+                            }
+                            index__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(SheetPartCatalog {
@@ -35828,6 +35844,7 @@ impl<'de> serde::Deserialize<'de> for SheetPartCatalog {
                     design_name: design_name__.unwrap_or_default(),
                     undrawn: undrawn__.unwrap_or_default(),
                     back_annotated: back_annotated__.unwrap_or_default(),
+                    index: index__,
                 })
             }
         }

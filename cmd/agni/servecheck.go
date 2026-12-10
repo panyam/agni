@@ -63,7 +63,7 @@ func (c serveCheck) run(ctx context.Context, w io.Writer) error {
 			case err != nil:
 				return err
 			case max > 0 && free >= 0 && free < max-held:
-				return fmt.Errorf("the volume has %s free, less than the %s the cache may still grow by; lower --uploads-cache-max-bytes or grow the volume", bytesOf(free), bytesOf(max-held))
+				return fmt.Errorf("the volume has %s free, less than the %s the cache may still grow by; lower --cache-uploads-max-bytes or grow the volume", bytesOf(free), bytesOf(max-held))
 			}
 			return nil
 		}})

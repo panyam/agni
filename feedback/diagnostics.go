@@ -41,7 +41,7 @@ type IntervalLine struct {
 	// counts it, or 0 where it will not say (agni issue 2237).
 	CPU time.Duration `json:"cpu_ns"`
 	// CacheHeld is what the kept reads hold by estimate, against CacheBudget
-	// (--design-cache-bytes). A budget of 0 bounds nothing.
+	// (--cache-design-bytes). A budget of 0 bounds nothing.
 	CacheHeld   int64 `json:"cache_held_bytes"`
 	CacheBudget int64 `json:"cache_budget_bytes"`
 	// PartsHeld is what the server's store of board parts holds in memory, measured (agni issue

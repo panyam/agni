@@ -6,6 +6,7 @@ import (
 
 	"github.com/panyam/agni/core/check"
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"google.golang.org/protobuf/proto"
 )
@@ -38,9 +39,10 @@ func (s *DesignViewService) LocateSubjects(ctx context.Context, req *webapi.Loca
 		return nil, ClassifyLoadErr(err)
 	}
 	m := check.NewModel(d)
-	g, unreadable := snapGeometry(ctx, loader, snap, opts...)
-	ix := indexSheets(g, m)
-	ix.unreadable = unreadable
+	src := sheetsOf(ctx, s, snap, func() (*geom.SchematicGeometry, bool) {
+		return snapGeometry(ctx, loader, snap, opts...)
+	})
+	ix := src.index(m)
 	// A board-only design locates on its board whatever the request asks, since it lists no other
 	// sheet (agni issue 1466).
 	if req.GetBoard() || snap.BoardOnly() {

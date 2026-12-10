@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -197,6 +198,9 @@ type byteBudget struct {
 	// pins whose reads are running. Together they stay within the kind's share (see reservePin).
 	pinned      map[string]int64
 	pinReserved map[string]int64
+	// shares are the parts of limit each kind's pins may hold, set by WithPinShares. A kind it does not
+	// name takes its default (see pinShare).
+	shares map[string]float64
 }
 
 // over reports whether the budget's entries and reservations are past its limit.
@@ -231,6 +235,21 @@ func (c *DesignCache) WithBudget(bytes int64) *DesignCache {
 			c.bud.held += e.bytes
 		}
 	}
+	return c
+}
+
+// WithPinShares sets the part of the byte budget a run's pinned parts of each kind may hold, such as
+// the board's layers and a schematic's sheets (agni issues 2302, 2334), and returns c. A kind it does
+// not name keeps its default. Each share is checked on its own, so the shares may sum past 1. With
+// no budget it does nothing.
+func (c *DesignCache) WithPinShares(shares map[string]float64) *DesignCache {
+	b := c.budget()
+	if b == nil {
+		return c
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.shares = maps.Clone(shares)
 	return c
 }
 
@@ -287,7 +306,7 @@ func (c *DesignCache) Admit(need int64, what string) (func(), error) {
 	if free := b.limit - b.reserved; need > free {
 		b.mu.Unlock()
 		b.refusals.Add(1)
-		return nil, fmt.Errorf("%w: %s needs about %d MB, and this server has %d MB of its %d MB design budget free (--design-cache-bytes)",
+		return nil, fmt.Errorf("%w: %s needs about %d MB, and this server has %d MB of its %d MB design budget free (--cache-design-bytes)",
 			ErrResourceExhausted, what, mb(need), mb(max(free, 0)), mb(b.limit))
 	}
 	b.reserved += need

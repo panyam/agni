@@ -110,6 +110,10 @@ helm install agni oci://ghcr.io/panyam/charts/agni --version 0.11.0 \
   a bucket, with its cache on the claim.
 - The chart keeps prepared answers in memory unless `serve.answers_store` names a store, such as
   `--set serve.answers_store=s3://bucket/answers`.
+- `cache.design.bytes` sets how much the pod's kept reads may hold, and `cache.design.boardShare` and
+  `cache.design.sheetsShare` how much of that one request's board and sheet parts may take. Unset,
+  the server takes half the pod's memory limit, a half and a quarter (agni issue 2334). The chart
+  writes them into serve.yaml's `cache:` section.
 - `connectionSecrets` names a Secret mounted at `/run/agni/connections`, for tokens the server reads
   itself, as the bundle's `AGNI_CONNECTION_SECRETS` folder is.
 - `--set datasheets.enabled=true --set datasheets.host=ds.example.com` adds the datasheet workbench
@@ -242,8 +246,9 @@ needs only `connections-key`, `oidc-client-secret` and `azure-event-secret`. The
 `azure.workloadIdentity.clientId`, `azure.azblobEndpoint` and `azure.eventSecret` moved under
 `identity` and `storage`, and the chart names the new key when it meets an old one.
 
-The pod keeps a local copy of each uploaded file it reads on its claim. `uploadsCache.maxBytes`
-bounds those copies, and the server's default is half the space they can use when the pod starts.
+The pod keeps a local copy of each uploaded file it reads on its claim. `cache.uploads.maxBytes`
+bounds those copies, and `uploadsCache.maxBytes`, its old name, still works. The server's default is
+half the space they can use when the pod starts.
 See [the store and the uploads](../running-the-server/#the-store-and-the-uploads) for what a trim
 drops (agni issue 2305).
 

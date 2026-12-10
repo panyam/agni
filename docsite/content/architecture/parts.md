@@ -155,10 +155,10 @@ a sweep removes it and passes goapplib's store contract.
 | `--answers-store` | Where the parts go |
 |---|---|
 | `file:///srv/agni/answers` | `/srv/agni/answers/parts`, kept across restarts |
-| `s3://`, `gs://` or `azblob://` | the bucket's `<prefix>/parts`, behind a local copy in `--parts-cache`, or in a temp folder without it |
+| `s3://`, `gs://` or `azblob://` | the bucket's `<prefix>/parts`, behind a local copy in `--cache-parts-dir`, or in a temp folder without it |
 | empty | a temp folder this process removes when it stops |
 
-A pod that restarts with no `--parts-cache` starts with no local copies, so the first reader of
+A pod that restarts with no `--cache-parts-dir` starts with no local copies, so the first reader of
 each part waits while the server fetches it from the bucket (agni issue 2277). With the flag, the
 copies stay in that folder, and a restarted server sends them from disk. A lost or partial copy is
 fetched again and checked against its hash. The Helm chart points the flag at its data volume when

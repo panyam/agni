@@ -2608,6 +2608,10 @@ pub struct SheetPartCatalog {
     pub undrawn: ::prost::alloc::vec::Vec<super::geom::UndrawnPlacement>,
     #[prost(message, repeated, tag="6")]
     pub back_annotated: ::prost::alloc::vec::Vec<super::geom::BackAnnotatedPlacement>,
+    /// index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+    /// server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+    #[prost(message, optional, tag="7")]
+    pub index: ::core::option::Option<PartRef>,
 }
 /// SheetPart is one sheet of a SheetPartCatalog.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

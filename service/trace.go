@@ -5,6 +5,7 @@ import (
 
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/num"
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	webapi "github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -130,8 +131,10 @@ func (s *DesignViewService) TraceDesign(ctx context.Context, req *webapi.TraceDe
 	p := TraceProto(t)
 	// Record where each net of the answer is drawn, so the panel can badge it. Both renderers can then
 	// open the sheet the route is actually on, rather than the design's first (agni issue 657).
-	g, _ := snapGeometry(ctx, LoaderOr(snap, s.loader), snap, opts...)
-	annotateTraceSheets(p, g, m, traceBoard(ctx, LoaderOr(snap, s.loader), snap, s))
+	src := sheetsOf(ctx, s, snap, func() (*geom.SchematicGeometry, bool) {
+		return snapGeometry(ctx, LoaderOr(snap, s.loader), snap, opts...)
+	})
+	annotateTraceSheets(p, src, m, traceBoard(ctx, LoaderOr(snap, s.loader), snap, s))
 	return &webapi.TraceDesignResponse{Trace: p}, nil
 }
 

@@ -94,6 +94,19 @@ func netKey(id, name string) string {
 // exports and formats without the attribute. Components and pins use the geometry alone, since
 // placements always exist.
 func indexSheets(g *geom.SchematicGeometry, m NetSource) sheetIndex {
+	var names netNames
+	if m != nil {
+		names = netNamesOf(m.Nets())
+	}
+	ix := indexDrawing(g, names)
+	ix.applyNetSheets(m)
+	return ix
+}
+
+// indexDrawing is indexSheets' walk of the drawing, before the netlist's own sheet membership
+// applies. names gives a wire whose name two nets share the id of the net its pins join. The sheets'
+// producer runs it once and keeps the answer as the index part (agni issue 2334).
+func indexDrawing(g *geom.SchematicGeometry, names netNames) sheetIndex {
 	ix := sheetIndex{comps: map[string][]string{}, pins: map[string][]string{}, nets: map[string][]string{}, buses: map[string][]string{}}
 	syms := geomath.IndexSymbols(g)
 	appendOnce := func(m map[string][]string, key, sheetID string) {
@@ -117,10 +130,6 @@ func indexSheets(g *geom.SchematicGeometry, m NetSource) sheetIndex {
 	}
 	// A wire whose name two of the design's nets share indexes under the id of the net its pins join
 	// too, so a finding on one of them badges its own sheets (agni issue 1208).
-	var names netNames
-	if m != nil {
-		names = netNamesOf(m.Nets())
-	}
 	for _, sh := range g.GetSheets() {
 		var pins map[[2]int64][][2]string
 		for _, w := range sh.GetWires() {
@@ -161,19 +170,24 @@ func indexSheets(g *geom.SchematicGeometry, m NetSource) sheetIndex {
 			}
 		}
 	}
-	// A nil source is the geometry-only path, with no netlist AttrSheets channel. Guarding the
-	// interface avoids a nil-method call.
-	if m != nil {
-		for _, n := range m.Nets() {
-			if ids := netgraph.ParseSheets(n.GetAttributes()[netgraph.AttrSheets]); len(ids) > 0 {
-				ix.nets[n.GetName()] = ids // name key, for the diff panel's name-based lookup
-				if id := n.GetId(); id != "" {
-					ix.nets[id] = ids // id key, for the finding's per-instance lookup
-				}
+	return ix
+}
+
+// applyNetSheets lets the netlist's own sheet membership for a net, its AttrSheets, override what the
+// drawing's wires say (WS9-028). A nil source is the geometry-only path, with no netlist AttrSheets
+// channel. Guarding the interface avoids a nil-method call.
+func (ix *sheetIndex) applyNetSheets(m NetSource) {
+	if m == nil {
+		return
+	}
+	for _, n := range m.Nets() {
+		if ids := netgraph.ParseSheets(n.GetAttributes()[netgraph.AttrSheets]); len(ids) > 0 {
+			ix.nets[n.GetName()] = ids // name key, for the diff panel's name-based lookup
+			if id := n.GetId(); id != "" {
+				ix.nets[id] = ids // id key, for the finding's per-instance lookup
 			}
 		}
 	}
-	return ix
 }
 
 // sheetsFor resolves one subject. Nets resolve by name, and components and pins by ref_des. A pin
@@ -254,17 +268,16 @@ func locateReasonProto(code string) checkspb.LocateReason {
 // the pass is a no-op, and findings keep empty sheets, which the viewer handles. A net-only channel,
 // with the design set and the geometry nil, still annotates net subjects.
 func AnnotateSheets(findings []*checkspb.Finding, g *geom.SchematicGeometry, m LocateSource) {
-	annotateSheets(findings, g, m, false, nil)
+	annotateSheets(findings, drawingSource(g, false), m, nil)
 }
 
 // annotateSheets is AnnotateSheets for a run that knows whether its schematic failed to read, and
 // that adds the board sheet from board when the run read one.
-func annotateSheets(findings []*checkspb.Finding, g *geom.SchematicGeometry, m LocateSource, unreadable bool, board *boardIndex) {
-	if !unreadable && g == nil && board == nil && (m == nil || len(m.Nets()) == 0) {
+func annotateSheets(findings []*checkspb.Finding, src sheetSource, m LocateSource, board *boardIndex) {
+	if !src.unreadable && !src.drawn() && board == nil && (m == nil || len(m.Nets()) == 0) {
 		return
 	}
-	ix := indexSheets(g, m)
-	ix.unreadable = unreadable
+	ix := src.index(m)
 	ix.board = board
 	ix.annotateFindings(findings, m)
 }
@@ -273,15 +286,14 @@ func annotateSheets(findings []*checkspb.Finding, g *geom.SchematicGeometry, m L
 // verdict gets the sheets that draw its subjects, so a viewer opens one before drawing the proof. A
 // passing verdict has no finding to borrow them from, and it gets them too (agni issue 1151).
 func AnnotateRunSheets(resp *webapi.CheckDesignResponse, g *geom.SchematicGeometry, m LocateSource) {
-	annotateRunSheets(resp, g, m, false, nil)
+	annotateRunSheets(resp, drawingSource(g, false), m, nil)
 }
 
-func annotateRunSheets(resp *webapi.CheckDesignResponse, g *geom.SchematicGeometry, m LocateSource, unreadable bool, board *boardIndex) {
-	if !unreadable && g == nil && board == nil && (m == nil || len(m.Nets()) == 0) {
+func annotateRunSheets(resp *webapi.CheckDesignResponse, src sheetSource, m LocateSource, board *boardIndex) {
+	if !src.unreadable && !src.drawn() && board == nil && (m == nil || len(m.Nets()) == 0) {
 		return
 	}
-	ix := indexSheets(g, m)
-	ix.unreadable = unreadable
+	ix := src.index(m)
 	ix.board = board
 	ix.annotateFindings(resp.GetFindings(), m)
 	for _, v := range resp.GetVerdicts() {
@@ -363,15 +375,16 @@ func (ix sheetIndex) reasonFor(s *checkspb.Subject, m LocateSource) checkspb.Loc
 // reader wants that picture once they learn the pins do not join. Empty sheet ids mean the
 // net is drawn nowhere, rather than that nobody looked.
 func AnnotateTraceSheets(t *webapi.Trace, g *geom.SchematicGeometry, m LocateSource) {
-	annotateTraceSheets(t, g, m, nil)
+	annotateTraceSheets(t, drawingSource(g, false), m, nil)
 }
 
 // annotateTraceSheets is AnnotateTraceSheets that also locates on board, when set.
-func annotateTraceSheets(t *webapi.Trace, g *geom.SchematicGeometry, m LocateSource, board *boardIndex) {
-	if t == nil || (g == nil && board == nil && (m == nil || len(m.Nets()) == 0)) {
+func annotateTraceSheets(t *webapi.Trace, src sheetSource, m LocateSource, board *boardIndex) {
+	if t == nil || (!src.drawn() && board == nil && (m == nil || len(m.Nets()) == 0)) {
 		return
 	}
-	ix := indexSheets(g, m)
+	ix := src.index(m)
+	ix.unreadable = false
 	ix.board = board
 	netSheets := func(name string) []string {
 		if name == "" {
@@ -388,15 +401,16 @@ func annotateTraceSheets(t *webapi.Trace, g *geom.SchematicGeometry, m LocateSou
 // AnnotateWalkSheets fills a walk's per-net sheet ids and its start's, as AnnotateTraceSheets does
 // for a trace, and its goal's route nets and pin. A walk started from a part locates by the part.
 func AnnotateWalkSheets(w *webapi.Walk, g *geom.SchematicGeometry, m LocateSource) {
-	annotateWalkSheets(w, g, m, nil)
+	annotateWalkSheets(w, drawingSource(g, false), m, nil)
 }
 
 // annotateWalkSheets is AnnotateWalkSheets that also locates on board, when set.
-func annotateWalkSheets(w *webapi.Walk, g *geom.SchematicGeometry, m LocateSource, board *boardIndex) {
-	if w == nil || (g == nil && board == nil && (m == nil || len(m.Nets()) == 0)) {
+func annotateWalkSheets(w *webapi.Walk, src sheetSource, m LocateSource, board *boardIndex) {
+	if w == nil || (!src.drawn() && board == nil && (m == nil || len(m.Nets()) == 0)) {
 		return
 	}
-	ix := indexSheets(g, m)
+	ix := src.index(m)
+	ix.unreadable = false
 	ix.board = board
 	netSheets := func(name string) []string {
 		if name == "" {

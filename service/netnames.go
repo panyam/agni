@@ -167,6 +167,15 @@ func sharedNameSpecs(names netNames, sheet *geom.SheetGeometry, specs []*geom.Hi
 			idless[w.GetNet()] = true
 		}
 	}
+	return specsForSharedNames(names, idless, specs)
+}
+
+// specsForSharedNames is sharedNameSpecs over the shared names a sheet's wires carry with no id,
+// idless, read from the drawing or from a packed sheet's keys (agni issue 2334).
+func specsForSharedNames(names netNames, idless map[string]bool, specs []*geom.HighlightSpec) []*geom.HighlightSpec {
+	if len(names.shared) == 0 {
+		return specs
+	}
 	out := make([]*geom.HighlightSpec, len(specs))
 	for i, sp := range specs {
 		out[i] = sp

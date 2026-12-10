@@ -7,6 +7,7 @@ import (
 
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/num"
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	webapi "github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -122,8 +123,10 @@ func (s *DesignViewService) WalkDesign(ctx context.Context, req *webapi.WalkDesi
 		}
 	}
 	p := WalkProto(w)
-	g, _ := snapGeometry(ctx, LoaderOr(snap, s.loader), snap, opts...)
-	annotateWalkSheets(p, g, m, traceBoard(ctx, LoaderOr(snap, s.loader), snap, s))
+	src := sheetsOf(ctx, s, snap, func() (*geom.SchematicGeometry, bool) {
+		return snapGeometry(ctx, LoaderOr(snap, s.loader), snap, opts...)
+	})
+	annotateWalkSheets(p, src, m, traceBoard(ctx, LoaderOr(snap, s.loader), snap, s))
 	return &webapi.WalkDesignResponse{Walk: p}, nil
 }
 

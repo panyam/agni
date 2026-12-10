@@ -47,7 +47,7 @@ func cgroupLimit() int64 {
 	return 0
 }
 
-// designCacheBytes is the budget --design-cache-bytes asks for. A negative value takes the default,
+// designCacheBytes is the budget --cache-design-bytes asks for. A negative value takes the default,
 // a share of memoryLimit, and 0 bounds nothing. With no limit known the default bounds nothing too,
 // as the cache did before it had a budget.
 func designCacheBytes(flag int64) int64 {

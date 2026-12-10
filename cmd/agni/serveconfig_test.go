@@ -184,6 +184,8 @@ func sample(typ string) string {
 		return "1"
 	case "duration":
 		return "1s"
+	case "float64":
+		return "0.5"
 	case "stringSlice", "stringArray":
 		return "[a]"
 	}
@@ -244,5 +246,54 @@ func TestServeRefusesANegativeMountCap(t *testing.T) {
 	cmd.SetArgs([]string{"serve", "--addr", "192.0.2.1:0", "--mount-max-bytes", "-1"})
 	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "--mount-max-bytes and --mount-max-files take 0 or more") {
 		t.Errorf("serve --mount-max-bytes -1 = %v; want it refused", err)
+	}
+}
+
+// The cache settings sit in one cache: section of serve.yaml, and the old flat keys still set the
+// same flags (agni issue 2334).
+func TestServeConfigTakesACacheSection(t *testing.T) {
+	cmd, _, err := configured(t, `
+cache:
+  design:
+    entries: 40
+    bytes: 2147483648
+    board_share: 0.6
+    sheets_share: 0.1
+  uploads:
+    dir: /var/lib/agni/uploads-cache
+    max_bytes: 5368709120
+  parts:
+    dir: /var/lib/agni/parts-cache
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for flag, want := range map[string]string{
+		"cache-design-entries": "40", "cache-design-bytes": "2147483648",
+		"cache-design-board-share": "0.6", "cache-design-sheets-share": "0.1",
+		"cache-uploads-dir": "/var/lib/agni/uploads-cache", "cache-uploads-max-bytes": "5368709120",
+		"cache-parts-dir": "/var/lib/agni/parts-cache",
+	} {
+		if got := flagString(t, cmd, flag); got != want {
+			t.Errorf("--%s = %q; want %q", flag, got, want)
+		}
+	}
+	old, _, err := configured(t, "design_cache_bytes: 1073741824\nuploads_cache: /srv/copies\nparts_cache: /srv/parts\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for flag, want := range map[string]string{"cache-design-bytes": "1073741824", "cache-uploads-dir": "/srv/copies", "cache-parts-dir": "/srv/parts"} {
+		if got := flagString(t, old, flag); got != want {
+			t.Errorf("the old key set --%s to %q; want %q", flag, got, want)
+		}
+	}
+}
+
+// A share outside (0, 1] stops serve before it listens.
+func TestServeRefusesAShareOutsideTheBudget(t *testing.T) {
+	for _, arg := range []string{"--cache-design-sheets-share=0", "--cache-design-board-share=1.5"} {
+		if _, err := runAgni(t, "serve", arg); err == nil || !strings.Contains(err.Error(), "above 0 and at most 1") {
+			t.Errorf("serve %s: %v; want a refusal naming the range", arg, err)
+		}
 	}
 }

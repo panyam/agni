@@ -15,6 +15,7 @@ import (
 	"github.com/panyam/agni/core/timing"
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/expect"
 	"github.com/panyam/agni/readers/formats"
@@ -30,6 +31,9 @@ type CheckService struct {
 	// boardParts gives a snapshot's board as parts, nil when the host reads the board itself (agni
 	// issue 2302). See WithBoardParts.
 	boardParts BoardPartsReader
+	// sheetParts places answers on sheets from a snapshot's sheet index part, nil when the host
+	// reads the drawing (agni issue 2334). See WithSheetParts.
+	sheetParts SheetPartsReader
 	// projects resolves a design to its project's config, nil when the deployment declares none. See
 	// ProjectResolver.Overlay.
 	projects *ProjectResolver
@@ -97,6 +101,13 @@ func (s *CheckService) WithBrand(name string) *CheckService {
 // them (agni issue 2302), rather than restoring the parsed board. nil reads the board.
 func (s *CheckService) WithBoardParts(r BoardPartsReader) *CheckService {
 	s.boardParts = r
+	return s
+}
+
+// WithSheetParts has the service place its checks and reports on sheets from a snapshot's sheet index part when
+// r serves it (agni issue 2334), rather than restoring the drawing. nil reads the drawing.
+func (s *CheckService) WithSheetParts(r SheetPartsReader) *CheckService {
+	s.sheetParts = r
 	return s
 }
 
@@ -263,9 +274,11 @@ func (s *CheckService) checkDesign(ctx context.Context, req *webapi.CheckDesignR
 	if ranIOMap(runnable) {
 		resp.IoMap = ov.DesignIntent.GetIoMap()
 	}
-	g, unreadable := snapGeometry(ctx, LoaderOr(snap, s.loader), snap, ov.ReadOptions()...)
+	src := sheetsOf(ctx, s.sheetParts, snap, func() (*geom.SchematicGeometry, bool) {
+		return snapGeometry(ctx, LoaderOr(snap, s.loader), snap, ov.ReadOptions()...)
+	})
 	endLocate := timing.Begin(ctx, "locate")
-	annotateRunSheets(resp, g, m, unreadable, locateBoard(ctx, LoaderOr(snap, s.loader), snap, m, s.boardParts))
+	annotateRunSheets(resp, src, m, locateBoard(ctx, LoaderOr(snap, s.loader), snap, m, s.boardParts))
 	endLocate()
 	return resp, nil
 }

@@ -58,6 +58,7 @@ private static final long serialVersionUID = 0L;
             io.github.panyam.agni.v1.webapi.SheetPartCatalog.class, io.github.panyam.agni.v1.webapi.SheetPartCatalog.Builder.class);
   }
 
+  private int bitField0_;
   public static final int LAYOUT_FIELD_NUMBER = 1;
   @SuppressWarnings("serial")
   private volatile java.lang.Object layout_ = "";
@@ -317,6 +318,47 @@ private static final long serialVersionUID = 0L;
     return backAnnotated_.get(index);
   }
 
+  public static final int INDEX_FIELD_NUMBER = 7;
+  private io.github.panyam.agni.v1.webapi.PartRef index_;
+  /**
+   * <pre>
+   * index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+   * server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef index = 7 [json_name = "index"];</code>
+   * @return Whether the index field is set.
+   */
+  @java.lang.Override
+  public boolean hasIndex() {
+    return ((bitField0_ & 0x00000001) != 0);
+  }
+  /**
+   * <pre>
+   * index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+   * server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef index = 7 [json_name = "index"];</code>
+   * @return The index.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.PartRef getIndex() {
+    return index_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : index_;
+  }
+  /**
+   * <pre>
+   * index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+   * server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef index = 7 [json_name = "index"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.PartRefOrBuilder getIndexOrBuilder() {
+    return index_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : index_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -348,6 +390,9 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < backAnnotated_.size(); i++) {
       output.writeMessage(6, backAnnotated_.get(i));
+    }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      output.writeMessage(7, getIndex());
     }
     getUnknownFields().writeTo(output);
   }
@@ -390,6 +435,10 @@ private static final long serialVersionUID = 0L;
           }
           size += 1 * count;
         }
+    if (((bitField0_ & 0x00000001) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(7, getIndex());
+    }
     return size;
   }
   @java.lang.Override
@@ -425,6 +474,11 @@ private static final long serialVersionUID = 0L;
         .equals(other.getUndrawnList())) return false;
     if (!getBackAnnotatedList()
         .equals(other.getBackAnnotatedList())) return false;
+    if (hasIndex() != other.hasIndex()) return false;
+    if (hasIndex()) {
+      if (!getIndex()
+          .equals(other.getIndex())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -453,6 +507,10 @@ private static final long serialVersionUID = 0L;
     if (getBackAnnotatedCount() > 0) {
       hash = (37 * hash) + BACK_ANNOTATED_FIELD_NUMBER;
       hash = (53 * hash) + getBackAnnotatedList().hashCode();
+    }
+    if (hasIndex()) {
+      hash = (37 * hash) + INDEX_FIELD_NUMBER;
+      hash = (53 * hash) + getIndex().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -577,13 +635,22 @@ private static final long serialVersionUID = 0L;
 
     // Construct using io.github.panyam.agni.v1.webapi.SheetPartCatalog.newBuilder()
     private Builder() {
-
+      maybeForceBuilderInitialization();
     }
 
     private Builder(
         com.google.protobuf.GeneratedMessage.BuilderParent parent) {
       super(parent);
-
+      maybeForceBuilderInitialization();
+    }
+    private void maybeForceBuilderInitialization() {
+      if (com.google.protobuf.GeneratedMessage
+              .alwaysUseFieldBuilders) {
+        internalGetSheetsFieldBuilder();
+        internalGetUndrawnFieldBuilder();
+        internalGetBackAnnotatedFieldBuilder();
+        internalGetIndexFieldBuilder();
+      }
     }
     @java.lang.Override
     public Builder clear() {
@@ -613,6 +680,11 @@ private static final long serialVersionUID = 0L;
         backAnnotatedBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00000020);
+      index_ = null;
+      if (indexBuilder_ != null) {
+        indexBuilder_.dispose();
+        indexBuilder_ = null;
+      }
       return this;
     }
 
@@ -686,6 +758,14 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000008) != 0)) {
         result.designName_ = designName_;
       }
+      int to_bitField0_ = 0;
+      if (((from_bitField0_ & 0x00000040) != 0)) {
+        result.index_ = indexBuilder_ == null
+            ? index_
+            : indexBuilder_.build();
+        to_bitField0_ |= 0x00000001;
+      }
+      result.bitField0_ |= to_bitField0_;
     }
 
     @java.lang.Override
@@ -791,6 +871,9 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
+      if (other.hasIndex()) {
+        mergeIndex(other.getIndex());
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -869,6 +952,13 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 50
+            case 58: {
+              input.readMessage(
+                  internalGetIndexFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00000040;
+              break;
+            } // case 58
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1904,6 +1994,170 @@ private static final long serialVersionUID = 0L;
         backAnnotated_ = null;
       }
       return backAnnotatedBuilder_;
+    }
+
+    private io.github.panyam.agni.v1.webapi.PartRef index_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder> indexBuilder_;
+    /**
+     * <pre>
+     * index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+     * server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef index = 7 [json_name = "index"];</code>
+     * @return Whether the index field is set.
+     */
+    public boolean hasIndex() {
+      return ((bitField0_ & 0x00000040) != 0);
+    }
+    /**
+     * <pre>
+     * index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+     * server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef index = 7 [json_name = "index"];</code>
+     * @return The index.
+     */
+    public io.github.panyam.agni.v1.webapi.PartRef getIndex() {
+      if (indexBuilder_ == null) {
+        return index_ == null ? io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : index_;
+      } else {
+        return indexBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+     * server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef index = 7 [json_name = "index"];</code>
+     */
+    public Builder setIndex(io.github.panyam.agni.v1.webapi.PartRef value) {
+      if (indexBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        index_ = value;
+      } else {
+        indexBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+     * server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef index = 7 [json_name = "index"];</code>
+     */
+    public Builder setIndex(
+        io.github.panyam.agni.v1.webapi.PartRef.Builder builderForValue) {
+      if (indexBuilder_ == null) {
+        index_ = builderForValue.build();
+      } else {
+        indexBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+     * server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef index = 7 [json_name = "index"];</code>
+     */
+    public Builder mergeIndex(io.github.panyam.agni.v1.webapi.PartRef value) {
+      if (indexBuilder_ == null) {
+        if (((bitField0_ & 0x00000040) != 0) &&
+          index_ != null &&
+          index_ != io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance()) {
+          getIndexBuilder().mergeFrom(value);
+        } else {
+          index_ = value;
+        }
+      } else {
+        indexBuilder_.mergeFrom(value);
+      }
+      if (index_ != null) {
+        bitField0_ |= 0x00000040;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+     * server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef index = 7 [json_name = "index"];</code>
+     */
+    public Builder clearIndex() {
+      bitField0_ = (bitField0_ & ~0x00000040);
+      index_ = null;
+      if (indexBuilder_ != null) {
+        indexBuilder_.dispose();
+        indexBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+     * server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef index = 7 [json_name = "index"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartRef.Builder getIndexBuilder() {
+      bitField0_ |= 0x00000040;
+      onChanged();
+      return internalGetIndexFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+     * server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef index = 7 [json_name = "index"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.PartRefOrBuilder getIndexOrBuilder() {
+      if (indexBuilder_ != null) {
+        return indexBuilder_.getMessageOrBuilder();
+      } else {
+        return index_ == null ?
+            io.github.panyam.agni.v1.webapi.PartRef.getDefaultInstance() : index_;
+      }
+    }
+    /**
+     * <pre>
+     * index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+     * server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.PartRef index = 7 [json_name = "index"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder> 
+        internalGetIndexFieldBuilder() {
+      if (indexBuilder_ == null) {
+        indexBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.PartRef, io.github.panyam.agni.v1.webapi.PartRef.Builder, io.github.panyam.agni.v1.webapi.PartRefOrBuilder>(
+                getIndex(),
+                getParentForChildren(),
+                isClean());
+        index_ = null;
+      }
+      return indexBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.SheetPartCatalog)
