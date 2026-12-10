@@ -314,3 +314,34 @@ func TestCacheKindsGroupsTheHeldBytes(t *testing.T) {
 		t.Errorf("an empty cache's kinds = %v; want none", got)
 	}
 }
+
+// TestDiagnosticsHandsObserveTheLinesItWrites holds Observe to the lines Out gets, interval and
+// design alike, and to running with no Out at all, as a server exporting over OpenTelemetry with no
+// --diagnostics file does (agni issue 2145).
+func TestDiagnosticsHandsObserveTheLinesItWrites(t *testing.T) {
+	var out bytes.Buffer
+	d := newDiag(&out)
+	defer d.watch.Stop()
+	var seen []feedback.IntervalLine
+	var seenDesigns []feedback.DesignLine
+	d.Observe = func(i feedback.IntervalLine, ds []feedback.DesignLine) {
+		seen = append(seen, i)
+		seenDesigns = append(seenDesigns, ds...)
+	}
+	diagCall(t, d, connect.NewRequest(&webapi.ListRulesRequest{}), "file:///a.kicad_sch", connect.NewResponse(&webapi.ListRulesResponse{}))
+	d.Flush()
+	intervals, designs := diagLines(t, &out)
+	if len(seen) != 1 || len(intervals) != 1 || seen[0].Requests != intervals[0].Requests || seen[0].Requests != 1 {
+		t.Fatalf("Observe saw %+v, the file %+v; want one interval of one request in each", seen, intervals)
+	}
+	if len(seenDesigns) != 1 || len(designs) != 1 || seenDesigns[0].Design != designs[0].Design {
+		t.Fatalf("Observe saw designs %+v, the file %+v; want the one design in each", seenDesigns, designs)
+	}
+
+	d.Out = nil
+	diagCall(t, d, connect.NewRequest(&webapi.ListRulesRequest{}), "file:///a.kicad_sch", connect.NewResponse(&webapi.ListRulesResponse{}))
+	d.Flush()
+	if len(seen) != 2 || seen[1].Requests != 1 || len(seenDesigns) != 2 {
+		t.Errorf("with no Out, Observe saw %d intervals and %d design lines, want 2 and 2", len(seen), len(seenDesigns))
+	}
+}

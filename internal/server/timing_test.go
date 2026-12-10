@@ -118,3 +118,28 @@ func TestASlowRequestNamesTheRoutingKeyItCarried(t *testing.T) {
 		t.Errorf("a request without the header names a key: %s", lines[1])
 	}
 }
+
+// TestOnRequestHearsEveryRequestWithItsStages holds OnRequest to every request, timed whether or not
+// it asked, with when it ended and its stages (agni issue 2145). A request built here carries no
+// procedure, so cmd/agni's OpenTelemetry test holds the procedure.
+func TestOnRequestHearsEveryRequestWithItsStages(t *testing.T) {
+	type heard struct {
+		end  time.Time
+		snap timing.Snapshot
+	}
+	var got []heard
+	before := time.Now()
+	slowCall(t, Timing{OnRequest: func(_ string, end time.Time, s timing.Snapshot, _ error) {
+		got = append(got, heard{end, s})
+	}})
+	if len(got) != 1 {
+		t.Fatalf("OnRequest heard %d requests, want 1", len(got))
+	}
+	h := got[0]
+	if h.end.Before(before) || h.snap.Total < 2*time.Millisecond {
+		t.Errorf("end %v before the call at %v, or total %v under the 2 ms stage", h.end, before, h.snap.Total)
+	}
+	if len(h.snap.Stages) != 1 || h.snap.Stages[0].Name != "rules" {
+		t.Errorf("stages %+v, want the rules stage", h.snap.Stages)
+	}
+}

@@ -27,8 +27,13 @@ import (
 // for. A request whose snapshot it never saw ingested, such as one another replica ingested, goes
 // to the design its cached reads name.
 type Diagnostics struct {
-	// Out receives the lines, one JSON object each.
+	// Out receives the lines, one JSON object each. Nil writes none, for a server that only hands
+	// them to Observe.
 	Out io.Writer
+	// Observe, when set, is handed each interval's lines as the interval ends, after Out gets them,
+	// so an exporter reads the numbers the file holds (agni issue 2145). It runs on the goroutine
+	// that ends the interval, and must not keep the slice past the call.
+	Observe func(interval feedback.IntervalLine, designs []feedback.DesignLine)
 	// Interval is how often lines are written. Zero means a minute.
 	Interval time.Duration
 	// Keys numbers each design, as it numbers the routing key the server issues (agni issue 1827).
@@ -144,8 +149,7 @@ func (d *Diagnostics) Flush() {
 
 	d.mu.Lock()
 	now := time.Now()
-	lines := make([]any, 0, len(d.active)+1)
-	lines = append(lines, feedback.IntervalLine{
+	interval := feedback.IntervalLine{
 		Kind: feedback.DiagInterval, Time: now.Unix(),
 		Interval: now.Sub(d.last), Uptime: now.Sub(d.start),
 		IdleLive: d.idleLive, Live: live, Peak: peak,
@@ -154,7 +158,7 @@ func (d *Diagnostics) Flush() {
 		Evictions: evicted - d.evicted, Refusals: refused - d.refused,
 		Requests: d.requests, Designs: len(d.active),
 		SchematicRereads: rereads - d.rereads,
-	})
+	}
 	type pending struct {
 		line *feedback.DesignLine
 		uris map[string]bool
@@ -183,19 +187,28 @@ func (d *Diagnostics) Flush() {
 	d.mu.Unlock()
 
 	// What the cache keeps is read outside the lock, since it takes the cache's own.
+	lines := make([]any, 0, len(designs)+1)
+	lines = append(lines, interval)
+	designLines := make([]feedback.DesignLine, 0, len(designs))
 	for _, p := range designs {
 		d.shape(p.line, d.Cache.Kept(p.uris))
 		lines = append(lines, p.line)
+		designLines = append(designLines, *p.line)
 	}
-	var buf []byte
-	for _, l := range lines {
-		b, err := json.Marshal(l)
-		if err != nil {
-			continue
+	if d.Out != nil {
+		var buf []byte
+		for _, l := range lines {
+			b, err := json.Marshal(l)
+			if err != nil {
+				continue
+			}
+			buf = append(append(buf, b...), '\n')
 		}
-		buf = append(append(buf, b...), '\n')
+		_, _ = d.Out.Write(buf)
 	}
-	_, _ = d.Out.Write(buf)
+	if d.Observe != nil {
+		d.Observe(interval, designLines)
+	}
 }
 
 // shape fills a design line from what the cache keeps of the design.
