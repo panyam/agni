@@ -821,20 +821,22 @@ class BoardFootprints(_message.Message):
     def __init__(self, parts: _Optional[_Iterable[_Union[BoardFeaturePart, _Mapping]]] = ...) -> None: ...
 
 class SheetPartCatalog(_message.Message):
-    __slots__ = ("layout", "symbols", "sheets", "design_name", "undrawn", "back_annotated")
+    __slots__ = ("layout", "symbols", "sheets", "design_name", "undrawn", "back_annotated", "index")
     LAYOUT_FIELD_NUMBER: _ClassVar[int]
     SYMBOLS_FIELD_NUMBER: _ClassVar[int]
     SHEETS_FIELD_NUMBER: _ClassVar[int]
     DESIGN_NAME_FIELD_NUMBER: _ClassVar[int]
     UNDRAWN_FIELD_NUMBER: _ClassVar[int]
     BACK_ANNOTATED_FIELD_NUMBER: _ClassVar[int]
+    INDEX_FIELD_NUMBER: _ClassVar[int]
     layout: str
     symbols: SymbolSource
     sheets: _containers.RepeatedCompositeFieldContainer[SheetPart]
     design_name: str
     undrawn: _containers.RepeatedCompositeFieldContainer[_geom_pb2.UndrawnPlacement]
     back_annotated: _containers.RepeatedCompositeFieldContainer[_geom_pb2.BackAnnotatedPlacement]
-    def __init__(self, layout: _Optional[str] = ..., symbols: _Optional[_Union[SymbolSource, str]] = ..., sheets: _Optional[_Iterable[_Union[SheetPart, _Mapping]]] = ..., design_name: _Optional[str] = ..., undrawn: _Optional[_Iterable[_Union[_geom_pb2.UndrawnPlacement, _Mapping]]] = ..., back_annotated: _Optional[_Iterable[_Union[_geom_pb2.BackAnnotatedPlacement, _Mapping]]] = ...) -> None: ...
+    index: PartRef
+    def __init__(self, layout: _Optional[str] = ..., symbols: _Optional[_Union[SymbolSource, str]] = ..., sheets: _Optional[_Iterable[_Union[SheetPart, _Mapping]]] = ..., design_name: _Optional[str] = ..., undrawn: _Optional[_Iterable[_Union[_geom_pb2.UndrawnPlacement, _Mapping]]] = ..., back_annotated: _Optional[_Iterable[_Union[_geom_pb2.BackAnnotatedPlacement, _Mapping]]] = ..., index: _Optional[_Union[PartRef, _Mapping]] = ...) -> None: ...
 
 class SheetPart(_message.Message):
     __slots__ = ("id", "name", "parent_id", "packed", "stats")

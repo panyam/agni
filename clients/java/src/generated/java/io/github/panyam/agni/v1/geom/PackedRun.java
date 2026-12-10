@@ -6,14 +6,6 @@
 package io.github.panyam.agni.v1.geom;
 
 /**
- * <pre>
- * PackedRun is a stretch of a board chunk's primitives, or labels, that sits together in the whole
- * board's order (agni issue 2010). The packer numbers every element it considers in one pass over
- * the board, whichever chunk it lands in, and start is the number of the run's first element. No
- * two chunks of one board share a number, so sorting runs by start puts each in the place the whole
- * board packs it.
- * </pre>
- *
  * Protobuf type {@code agni.v1.geom.PackedRun}
  */
 @com.google.protobuf.Generated
@@ -251,14 +243,6 @@ private static final long serialVersionUID = 0L;
     return builder;
   }
   /**
-   * <pre>
-   * PackedRun is a stretch of a board chunk's primitives, or labels, that sits together in the whole
-   * board's order (agni issue 2010). The packer numbers every element it considers in one pass over
-   * the board, whichever chunk it lands in, and start is the number of the run's first element. No
-   * two chunks of one board share a number, so sorting runs by start puts each in the place the whole
-   * board packs it.
-   * </pre>
-   *
    * Protobuf type {@code agni.v1.geom.PackedRun}
    */
   public static final class Builder extends

@@ -156,4 +156,34 @@ public interface SheetPartCatalogOrBuilder extends
    */
   io.github.panyam.agni.v1.geom.BackAnnotatedPlacementOrBuilder getBackAnnotatedOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+   * server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef index = 7 [json_name = "index"];</code>
+   * @return Whether the index field is set.
+   */
+  boolean hasIndex();
+  /**
+   * <pre>
+   * index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+   * server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef index = 7 [json_name = "index"];</code>
+   * @return The index.
+   */
+  io.github.panyam.agni.v1.webapi.PartRef getIndex();
+  /**
+   * <pre>
+   * index decodes as agni.v1.geom.SheetIndex, where each ref-des, pin, net and bus is drawn, so a
+   * server places a check's findings on sheets from it and decodes no sheet (agni issue 2334).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.PartRef index = 7 [json_name = "index"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.PartRefOrBuilder getIndexOrBuilder();
 }

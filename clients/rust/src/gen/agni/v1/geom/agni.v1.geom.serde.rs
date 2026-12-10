@@ -11899,6 +11899,459 @@ impl<'de> serde::Deserialize<'de> for SheetGeometry {
         deserializer.deserialize_struct("agni.v1.geom.SheetGeometry", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for SheetIndex {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.sheet_ids.is_empty() {
+            len += 1;
+        }
+        if !self.root.is_empty() {
+            len += 1;
+        }
+        if self.wire_ids {
+            len += 1;
+        }
+        if !self.components.is_empty() {
+            len += 1;
+        }
+        if !self.pins.is_empty() {
+            len += 1;
+        }
+        if !self.nets.is_empty() {
+            len += 1;
+        }
+        if !self.buses.is_empty() {
+            len += 1;
+        }
+        if !self.drawn_nets.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.geom.SheetIndex", len)?;
+        if !self.sheet_ids.is_empty() {
+            struct_ser.serialize_field("sheetIds", &self.sheet_ids)?;
+        }
+        if !self.root.is_empty() {
+            struct_ser.serialize_field("root", &self.root)?;
+        }
+        if self.wire_ids {
+            struct_ser.serialize_field("wireIds", &self.wire_ids)?;
+        }
+        if !self.components.is_empty() {
+            struct_ser.serialize_field("components", &self.components)?;
+        }
+        if !self.pins.is_empty() {
+            struct_ser.serialize_field("pins", &self.pins)?;
+        }
+        if !self.nets.is_empty() {
+            struct_ser.serialize_field("nets", &self.nets)?;
+        }
+        if !self.buses.is_empty() {
+            struct_ser.serialize_field("buses", &self.buses)?;
+        }
+        if !self.drawn_nets.is_empty() {
+            struct_ser.serialize_field("drawnNets", &self.drawn_nets)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SheetIndex {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "sheet_ids",
+            "sheetIds",
+            "root",
+            "wire_ids",
+            "wireIds",
+            "components",
+            "pins",
+            "nets",
+            "buses",
+            "drawn_nets",
+            "drawnNets",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            SheetIds,
+            Root,
+            WireIds,
+            Components,
+            Pins,
+            Nets,
+            Buses,
+            DrawnNets,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "sheetIds" | "sheet_ids" => Ok(GeneratedField::SheetIds),
+                            "root" => Ok(GeneratedField::Root),
+                            "wireIds" | "wire_ids" => Ok(GeneratedField::WireIds),
+                            "components" => Ok(GeneratedField::Components),
+                            "pins" => Ok(GeneratedField::Pins),
+                            "nets" => Ok(GeneratedField::Nets),
+                            "buses" => Ok(GeneratedField::Buses),
+                            "drawnNets" | "drawn_nets" => Ok(GeneratedField::DrawnNets),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SheetIndex;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.geom.SheetIndex")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SheetIndex, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut sheet_ids__ = None;
+                let mut root__ = None;
+                let mut wire_ids__ = None;
+                let mut components__ = None;
+                let mut pins__ = None;
+                let mut nets__ = None;
+                let mut buses__ = None;
+                let mut drawn_nets__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::SheetIds => {
+                            if sheet_ids__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sheetIds"));
+                            }
+                            sheet_ids__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Root => {
+                            if root__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("root"));
+                            }
+                            root__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::WireIds => {
+                            if wire_ids__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("wireIds"));
+                            }
+                            wire_ids__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Components => {
+                            if components__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("components"));
+                            }
+                            components__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Pins => {
+                            if pins__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pins"));
+                            }
+                            pins__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Nets => {
+                            if nets__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nets"));
+                            }
+                            nets__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Buses => {
+                            if buses__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("buses"));
+                            }
+                            buses__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::DrawnNets => {
+                            if drawn_nets__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("drawnNets"));
+                            }
+                            drawn_nets__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(SheetIndex {
+                    sheet_ids: sheet_ids__.unwrap_or_default(),
+                    root: root__.unwrap_or_default(),
+                    wire_ids: wire_ids__.unwrap_or_default(),
+                    components: components__.unwrap_or_default(),
+                    pins: pins__.unwrap_or_default(),
+                    nets: nets__.unwrap_or_default(),
+                    buses: buses__.unwrap_or_default(),
+                    drawn_nets: drawn_nets__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.geom.SheetIndex", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for SheetIndexEntry {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.key.is_empty() {
+            len += 1;
+        }
+        if !self.sheets.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.geom.SheetIndexEntry", len)?;
+        if !self.key.is_empty() {
+            struct_ser.serialize_field("key", &self.key)?;
+        }
+        if !self.sheets.is_empty() {
+            struct_ser.serialize_field("sheets", &self.sheets)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SheetIndexEntry {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "key",
+            "sheets",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Key,
+            Sheets,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "key" => Ok(GeneratedField::Key),
+                            "sheets" => Ok(GeneratedField::Sheets),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SheetIndexEntry;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.geom.SheetIndexEntry")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SheetIndexEntry, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut key__ = None;
+                let mut sheets__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Key => {
+                            if key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("key"));
+                            }
+                            key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Sheets => {
+                            if sheets__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sheets"));
+                            }
+                            sheets__ = 
+                                Some(map_.next_value::<Vec<::pbjson::private::NumberDeserialize<_>>>()?
+                                    .into_iter().map(|x| x.0).collect())
+                            ;
+                        }
+                    }
+                }
+                Ok(SheetIndexEntry {
+                    key: key__.unwrap_or_default(),
+                    sheets: sheets__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.geom.SheetIndexEntry", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for SheetIndexPin {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.ref_des.is_empty() {
+            len += 1;
+        }
+        if !self.pin.is_empty() {
+            len += 1;
+        }
+        if !self.sheets.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.geom.SheetIndexPin", len)?;
+        if !self.ref_des.is_empty() {
+            struct_ser.serialize_field("refDes", &self.ref_des)?;
+        }
+        if !self.pin.is_empty() {
+            struct_ser.serialize_field("pin", &self.pin)?;
+        }
+        if !self.sheets.is_empty() {
+            struct_ser.serialize_field("sheets", &self.sheets)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for SheetIndexPin {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "ref_des",
+            "refDes",
+            "pin",
+            "sheets",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            RefDes,
+            Pin,
+            Sheets,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "refDes" | "ref_des" => Ok(GeneratedField::RefDes),
+                            "pin" => Ok(GeneratedField::Pin),
+                            "sheets" => Ok(GeneratedField::Sheets),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = SheetIndexPin;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.geom.SheetIndexPin")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<SheetIndexPin, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut ref_des__ = None;
+                let mut pin__ = None;
+                let mut sheets__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::RefDes => {
+                            if ref_des__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("refDes"));
+                            }
+                            ref_des__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Pin => {
+                            if pin__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pin"));
+                            }
+                            pin__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Sheets => {
+                            if sheets__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sheets"));
+                            }
+                            sheets__ = 
+                                Some(map_.next_value::<Vec<::pbjson::private::NumberDeserialize<_>>>()?
+                                    .into_iter().map(|x| x.0).collect())
+                            ;
+                        }
+                    }
+                }
+                Ok(SheetIndexPin {
+                    ref_des: ref_des__.unwrap_or_default(),
+                    pin: pin__.unwrap_or_default(),
+                    sheets: sheets__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.geom.SheetIndexPin", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for StackLayer {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>

@@ -1826,6 +1826,61 @@ pub struct PackedSheet {
 /// the board, whichever chunk it lands in, and start is the number of the run's first element. No
 /// two chunks of one board share a number, so sorting runs by start puts each in the place the whole
 /// board packs it.
+/// SheetIndex says where a schematic draws each ref-des, pin, net and bus, cut from the drawing when
+/// its sheet parts are written (agni issue 2334). A server places a check's findings, a query's cells,
+/// a trace and a diff on sheets from it, and reads no sheet's drawing to do so. Each entry lists its
+/// sheets as indexes into sheet_ids, in the drawing's sheet order.
+///
+/// The index holds the drawing alone. The netlist's own sheet membership for a net, where the design
+/// has it, still overrides net_ids and net_names when the index is read.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SheetIndex {
+    /// sheet_ids are every sheet the drawing draws, in its order.
+    #[prost(string, repeated, tag="1")]
+    pub sheet_ids: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// root is the sheet a bare "x,y" endpoint sits on: the hierarchy's root, or the only sheet of a
+    /// one-sheet drawing, and "" when neither names one.
+    #[prost(string, tag="2")]
+    pub root: ::prost::alloc::string::String,
+    /// wire_ids says the drawing stamps a net id on its wires, so a net with an id locates by the id.
+    #[prost(bool, tag="3")]
+    pub wire_ids: bool,
+    /// components are each placement's ref-des.
+    #[prost(message, repeated, tag="4")]
+    pub components: ::prost::alloc::vec::Vec<SheetIndexEntry>,
+    /// pins are each placed symbol's pins, by ref-des and pin, so a multi-unit part's pin names the
+    /// sheet that draws its own unit.
+    #[prost(message, repeated, tag="5")]
+    pub pins: ::prost::alloc::vec::Vec<SheetIndexPin>,
+    /// nets are each wire's net name and net id, and the id a shared name takes from the pins its wire
+    /// touches, keyed as a finding names a net.
+    #[prost(message, repeated, tag="6")]
+    pub nets: ::prost::alloc::vec::Vec<SheetIndexEntry>,
+    /// buses are each bus and bus entry by its name.
+    #[prost(message, repeated, tag="7")]
+    pub buses: ::prost::alloc::vec::Vec<SheetIndexEntry>,
+    /// drawn_nets are the names of every named wire, buses included, for a query cell's reason.
+    #[prost(string, repeated, tag="8")]
+    pub drawn_nets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// SheetIndexEntry is one key and the sheets that draw it, as indexes into SheetIndex.sheet_ids.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SheetIndexEntry {
+    #[prost(string, tag="1")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(uint32, repeated, tag="2")]
+    pub sheets: ::prost::alloc::vec::Vec<u32>,
+}
+/// SheetIndexPin is one pin and the sheets that draw it, as indexes into SheetIndex.sheet_ids.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SheetIndexPin {
+    #[prost(string, tag="1")]
+    pub ref_des: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub pin: ::prost::alloc::string::String,
+    #[prost(uint32, repeated, tag="3")]
+    pub sheets: ::prost::alloc::vec::Vec<u32>,
+}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PackedRun {
     #[prost(uint32, tag="1")]
