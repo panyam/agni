@@ -115,7 +115,7 @@ func (s *DesignViewService) boardIndex(ctx context.Context, snap Snap) (*boardIn
 	}
 	var v any
 	if c := cacheOf(LoaderOr(snap, s.loader)); c != nil {
-		v, err = c.get(ctx, cacheKey("boardindexparts", cat.GetNetIndex().GetHash(), cat.GetPlacements().GetHash(), cat.GetGeometryKey()), build)
+		v, err = c.getByContent(ctx, cacheKey("boardindexparts", cat.GetNetIndex().GetHash(), cat.GetPlacements().GetHash(), cat.GetGeometryKey()), build)
 	} else {
 		v, err = build(ctx)
 	}
@@ -146,7 +146,7 @@ func analysisPart[T proto.Message](ctx context.Context, s *DesignViewService, sn
 		}
 		return v.(T), nil
 	}
-	v, err := c.get(ctx, cacheKey("analysispart", ref.GetHash()), read)
+	v, err := c.getByContent(ctx, cacheKey("analysispart", ref.GetHash()), read)
 	if err != nil {
 		return zero, err
 	}

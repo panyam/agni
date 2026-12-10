@@ -85,6 +85,46 @@ func TestACheckOverPartsReadsTheAnalysisParts(t *testing.T) {
 	}
 }
 
+// A part is named by its hash, so it never goes stale: a check decodes each analysis part once, and
+// a second check decodes none again (agni issue 2302).
+func TestACheckDecodesEachAnalysisPartOnce(t *testing.T) {
+	ctx := context.Background()
+	checks, view, cache, _, snap := partsCheckHost(t, true)
+	if _, err := view.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap}); err != nil {
+		t.Fatal(err)
+	}
+	sctx, sn, err := view.projects.Snapshot(ctx, snap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cat, err := view.boardPartCatalog(sctx, sn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parts := 3 // the net index, the drills and the placements
+	for _, lp := range cat.GetLayers() {
+		if lp.GetCopper() != nil {
+			parts++
+		}
+		if lp.GetFeatures() != nil {
+			parts++
+		}
+	}
+	if _, err := checks.CheckDesign(ctx, &webapi.CheckDesignRequest{Snapshot: snap}); err != nil {
+		t.Fatal(err)
+	}
+	once, _ := cache.Tally("analysispart")
+	if once == 0 || once > int64(parts) {
+		t.Errorf("one check decoded %d analysis parts; the board has %d", once, parts)
+	}
+	if _, err := checks.CheckDesign(ctx, &webapi.CheckDesignRequest{Snapshot: snap, Rules: []string{"copper-clearance"}}); err != nil {
+		t.Fatal(err)
+	}
+	if again, _ := cache.Tally("analysispart"); again != once {
+		t.Errorf("a second check decoded %d analysis parts again", again-once)
+	}
+}
+
 // The board index read from a board's parts is the index the parsed board gives.
 func TestTheBoardIndexFromPartsIsTheParsedBoards(t *testing.T) {
 	ctx := context.Background()

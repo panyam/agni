@@ -107,6 +107,9 @@ type cacheEntry struct {
 	asked uint64
 	// persisted is whether the persistent tier holds this value, restored from it or written to it.
 	persisted bool
+	// byContent says the entry's key names its value's content, such as a part's hash, so the value
+	// never goes stale and needs no touched files to be kept (see getByContent).
+	byContent bool
 	// bytes is what the value holds in memory, by estimate (see heapBytes). It counts toward the
 	// cache's held bytes once the value is ready.
 	bytes int64
@@ -689,7 +692,7 @@ func (c *DesignCache) peek(ctx context.Context, key string) (any, bool) {
 	default:
 		return nil, false
 	}
-	if e.err != nil || !e.touched.Unchanged() {
+	if e.err != nil || !(e.byContent || e.touched.Unchanged()) {
 		return nil, false
 	}
 	c.hits.Add(1)
@@ -701,6 +704,18 @@ func (c *DesignCache) peek(ctx context.Context, key string) (any, bool) {
 // getPersisted is get with a codec for values the persistent tier may keep. On a miss it tries the
 // store before building, and stores what it built.
 func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *protoCodec, build func(context.Context) (any, error)) (any, error) {
+	return c.getEntry(ctx, key, codec, false, build)
+}
+
+// getByContent is get for a value its key names by content, such as a part decoded from the bytes
+// its hash names (agni issue 2302). Such a value cannot go stale, so it is kept and served though
+// its read touched no file, where get serves an untouched read to its caller alone.
+func (c *DesignCache) getByContent(ctx context.Context, key string, build func(context.Context) (any, error)) (any, error) {
+	return c.getEntry(ctx, key, nil, true, build)
+}
+
+// getEntry is getPersisted, and getByContent when byContent is set.
+func (c *DesignCache) getEntry(ctx context.Context, key string, codec *protoCodec, byContent bool, build func(context.Context) (any, error)) (any, error) {
 	layer, _, _ := strings.Cut(key, "\x00")
 	if c == nil || c.max <= 0 || key == "" {
 		cached(ctx, key, "uncached")
@@ -726,7 +741,7 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 			case <-ctx.Done():
 				return nil, ctx.Err()
 			}
-			if e.err == nil && e.touched.Unchanged() {
+			if e.err == nil && (e.byContent || e.touched.Unchanged()) {
 				c.hits.Add(1)
 				outer.Merge(e.touched)
 				cached(ctx, key, "memory")
@@ -760,7 +775,7 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 			continue
 		}
 		c.misses.Add(1)
-		e = &cacheEntry{ready: make(chan struct{}), touched: formats.NewTouched()}
+		e = &cacheEntry{ready: make(chan struct{}), touched: formats.NewTouched(), byContent: byContent}
 		c.use(ctx, e)
 		c.entries[key] = e
 		c.evictLocked(key)
@@ -794,7 +809,7 @@ func (c *DesignCache) getPersisted(ctx context.Context, key string, codec *proto
 			c.loaded()
 			endCollect()
 		}
-		if e.err == nil && e.touched.Len() == 0 {
+		if e.err == nil && e.touched.Len() == 0 && !byContent {
 			// Nothing recorded, so nothing could say when this went stale. Serve it to this caller
 			// alone.
 			c.mu.Lock()
