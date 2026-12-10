@@ -16,6 +16,49 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/component: server
 {{- end -}}
 
+{{- define "agni.ingestSelector" -}}
+app.kubernetes.io/name: agni
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/component: ingest
+{{- end -}}
+
+{{/* The rpcs and paths the ingress sends to the ingest pods with ingest.enabled (agni issue 2331):
+every write, the blob uploads a write reads, and the webhooks that start syncs. They match
+server.WriteProcedures and server.HookPaths, which deploy/helm_test.go holds them to. */}}
+{{- define "agni.ingestPaths" -}}
+- /agni.v1.webapi.DesignService/CreateDesign
+- /agni.v1.webapi.DesignService/UpdateDesign
+- /agni.v1.webapi.DesignService/DeleteDesign
+- /agni.v1.webapi.DesignService/UpdateArtifact
+- /agni.v1.webapi.DesignService/BatchUpdateArtifacts
+- /agni.v1.webapi.DesignService/ImportDesignFiles
+- /agni.v1.webapi.DesignService/AddDesigns
+- /agni.v1.webapi.DesignService/DeleteArtifact
+- /agni.v1.webapi.DesignService/LinkArtifact
+- /agni.v1.webapi.DesignService/UnlinkArtifact
+- /agni.v1.webapi.DesignService/SyncDesign
+- /agni.v1.webapi.DesignService/ImportDesign
+- /agni.v1.webapi.PackService/CreatePack
+- /agni.v1.webapi.PackService/UpdatePack
+- /agni.v1.webapi.PackService/DeletePack
+- /agni.v1.webapi.PackService/ImportPackFiles
+- /agni.v1.webapi.PackService/LinkPack
+- /agni.v1.webapi.PackService/UnlinkPack
+- /agni.v1.webapi.PackService/SyncPack
+- /agni.v1.webapi.WorkspaceService/CreateMount
+- /agni.v1.webapi.WorkspaceService/DeleteMount
+- /agni.v1.webapi.WorkspaceService/CreateMountWebhook
+- /agni.v1.webapi.ProjectService/CreateProject
+- /agni.v1.webapi.ProjectService/UpdateProject
+- /agni.v1.webapi.ProjectService/DeleteProject
+- /agni.v1.webapi.SnapshotService/UploadBlobs
+- /agni.v1.webapi.SnapshotService/UpdateSnapshot
+- /agni.v1.webapi.SnapshotService/DeleteSnapshot
+- /hooks/github
+- /hooks/msgraph
+- /hooks/azure
+{{- end -}}
+
 {{- define "agni.dsSelector" -}}
 app.kubernetes.io/name: agni
 app.kubernetes.io/instance: {{ .Release.Name }}
@@ -101,18 +144,33 @@ outside any one pod (agni issue 1827). A file:// or sqlite:// store and file:// 
 pod's claim. */}}
 {{- define "agni.replicas" -}}
 {{- $n := int (.Values.replicas | default 1) -}}
-{{- if gt $n 1 -}}
+{{- $ingest := (.Values.ingest | default dict).enabled -}}
+{{- $who := ternary "ingest.enabled" "replicas above 1" (and $ingest (le $n 1)) -}}
+{{- if or (gt $n 1) $ingest -}}
 {{- if not (regexMatch "^(postgres|datastore)://" (include "agni.store" .)) -}}
-{{- fail "replicas above 1 share one store: set store to postgres:// or datastore://, since a file:// or sqlite:// store lives on one pod's claim" -}}
+{{- fail (printf "%s shares one store: set store to postgres:// or datastore://, since a file:// or sqlite:// store lives on one pod's claim" $who) -}}
 {{- end -}}
 {{- if not (regexMatch "^(s3|gs|azblob)://" (include "agni.uploads" .)) -}}
-{{- fail "replicas above 1 share the uploads: set uploads to s3://, gs:// or azblob://, since file:// uploads live on one pod's claim" -}}
+{{- fail (printf "%s shares the uploads: set uploads to s3://, gs:// or azblob://, since file:// uploads live on one pod's claim" $who) -}}
 {{- end -}}
+{{- end -}}
+{{- if $ingest -}}
+{{- if not (or (regexMatch "^(s3|gs|azblob)://" (toString ((.Values.serve | default dict).answers_store))) (((.Values.azure | default dict).storage | default dict).answers)) -}}
+{{- fail "ingest.enabled shares the parts ingest makes: set serve.answers_store to s3://, gs:// or azblob://, or azure.storage.answers" -}}
+{{- end -}}
+{{- end -}}
+{{- if gt $n 1 -}}
 {{- if not (.Values.diagnostics | default dict).key -}}
 {{- fail "replicas above 1 route each design to one pod by a key every pod shares: set diagnostics.key to true and put diagnostics-key in the Secret" -}}
 {{- end -}}
 {{- end -}}
 {{- $n -}}
+{{- end -}}
+
+{{/* Whether the server keeps its store and uploads on the claim: one pod, and no ingest pods beside
+it. */}}
+{{- define "agni.claimed" -}}
+{{- if and .Values.persistence.enabled (eq (int (include "agni.replicas" .)) 1) (not (.Values.ingest | default dict).enabled) }}true{{ end -}}
 {{- end -}}
 
 {{/* The proxies, required, since agni refuses --auth over plain HTTP without them. */}}
@@ -193,5 +251,16 @@ them from disk with no bucket read (agni issue 2277). That volume is the claim w
 emptyDir that outlives a container restart with several. */ -}}
 {{- if and (or (regexMatch "^(s3|gs|azblob)://" (toString $cfg.answers_store)) ($azure.storage | default dict).answers) (not (hasKey $cfg "parts_cache")) }}{{ $_ := set $cfg "parts_cache" "/var/lib/agni/parts-cache" }}{{ end -}}
 {{- with .Values.bootstrap }}{{ $_ := set $cfg "bootstrap" . }}{{ end -}}
+{{- /* With ingest.enabled each pod runs one role (agni issue 2331). The serve pods take no writes, so
+the settings that start them stay with ingest: the bootstrap, the poll, the mounts ingested, and the
+webhooks' secrets. The serve pods read the mounts ingest made from the store. */ -}}
+{{- with .Role -}}
+{{- $_ := set $cfg "role" . -}}
+{{- if eq . "serve" -}}
+{{- range list "bootstrap" "poll" "ingest_mount" "github_webhook_secret" "msgraph_client_state" "azure_event_secret" }}{{ $_ := unset $cfg . }}{{ end -}}
+{{- with $cfg.github }}{{ $_ := unset . "webhook_secret" }}{{ end -}}
+{{- with $cfg.azure }}{{ with .storage }}{{ $_ := unset . "event_secret" }}{{ $_ := unset . "designs" }}{{ end }}{{ end -}}
+{{- end -}}
+{{- end -}}
 {{- toYaml $cfg -}}
 {{- end -}}

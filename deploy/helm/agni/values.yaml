@@ -215,6 +215,18 @@ azure:
 # routing key, so set diagnostics.key to true as well.
 replicas: 1
 
+# Runs the half of agni serve that writes in pods of its own (agni issue 2331). The ingest pods take
+# the writes, the blob uploads and the webhooks, follow the linked sources and prepare each design
+# into parts, as --role ingest. The pods replicas counts serve the rest as --role serve: they read
+# the parts ingest made, refuse a write, and build nothing. The ingress routes each write's path to
+# the ingest pods. Both read and write one store, one uploads bucket and one answers store, so store
+# must be postgres:// or datastore://, uploads a bucket, and serve.answers_store (or
+# azure.storage.answers) a bucket, and the chart refuses to render otherwise.
+ingest:
+  enabled: false
+  replicas: 1
+  resources: {}
+
 persistence:
   # The claim the store, the uploads and their cache live on, with one agni pod. With replicas above
   # 1 no claim is made.
