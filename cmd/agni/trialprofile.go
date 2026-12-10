@@ -594,6 +594,9 @@ type profileViewer struct {
 	srv *profileServer
 	def *webapi.Snapshot
 	id  string
+	// noCheck ends the walk before its check, for a run that measures viewing apart (agni issue
+	// 2265).
+	noCheck bool
 }
 
 // errStepSkipped marks a step the design gave nothing to do, such as the board's on a design with
@@ -664,6 +667,9 @@ func (v *profileViewer) walk(ctx context.Context, report func(feedback.ViewerSte
 		}
 		return v.srv.getCall(ctx, "DesignViewService/GetBoardLayers", &webapi.GetBoardLayersRequest{GeometryKey: cat.GetGeometryKey(), Layers: layers}, nil, c)
 	})
+	if v.noCheck {
+		return
+	}
 	step(feedback.ViewCheck, func(c *stepCost) error {
 		if snap == "" {
 			return errStepSkipped

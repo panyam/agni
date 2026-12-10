@@ -371,13 +371,16 @@ func (p *Profile) markdown(b *strings.Builder) {
 		for _, row := range []struct {
 			name string
 			run  ProcessRun
-		}{{"ingest", r.Ingest}, {"serve", r.Serve}} {
+		}{{"ingest", r.Ingest}, {"serve, viewing", r.ServeViewing}, {"serve, after a check", r.Serve}} {
 			fmt.Fprintf(b, "| %s | %s | %s | %s | %s | %s | %s | %d | %d |\n", row.name, mib(row.run.Peak), mib(row.run.Live), mib(row.run.LivePeak), row.run.CPU.Round(time.Millisecond), mib(row.run.CacheHeld), mib(row.run.CachePeak), row.run.Built, row.run.Restored)
 		}
-		if len(r.Serve.BuiltLayers) == 0 {
-			b.WriteString("\nThe serve process built no cache layer, so it read only what ingest wrote.\n")
+		if len(r.ServeViewing.BuiltLayers) == 0 {
+			b.WriteString("\nWhile viewing, the serve process built no cache layer, so it read only what ingest wrote.\n")
 		} else {
-			fmt.Fprintf(b, "\nThe serve process built these cache layers rather than restoring them: %s.\n", kindList(r.Serve.BuiltLayers))
+			fmt.Fprintf(b, "\nWhile viewing, the serve process built these cache layers rather than restoring them: %s.\n", kindList(r.ServeViewing.BuiltLayers))
+		}
+		if extra := newKinds(r.ServeViewing.BuiltLayers, r.Serve.BuiltLayers); len(extra) > 0 {
+			fmt.Fprintf(b, "The check then built: %s.\n", kindList(extra))
 		}
 		if len(r.ServeSteps) > 0 {
 			b.WriteString("\n| serve step | status | time | answer | built | restored | kept |\n|---|---|---|---|---|---|---|\n")
@@ -421,9 +424,12 @@ type RolesRun struct {
 	// long it took to add and prepare them all.
 	Designs     int           `json:"designs"`
 	PrepareTook time.Duration `json:"prepare_took_ns"`
-	// Ingest and Serve are each process's run, from its own --diagnostics lines.
-	Ingest ProcessRun `json:"ingest"`
-	Serve  ProcessRun `json:"serve"`
+	// Ingest and Serve are each process's run, from its own --diagnostics lines. ServeViewing is the
+	// serve process once the viewer had walked the design, before a check, and Serve the same
+	// process after the check.
+	Ingest       ProcessRun `json:"ingest"`
+	ServeViewing ProcessRun `json:"serve_viewing"`
+	Serve        ProcessRun `json:"serve"`
 	// ServeSteps are the viewer's steps on the serve process, with what each built, restored and
 	// kept.
 	ServeSteps []ProfileStep `json:"serve_steps,omitempty"`
@@ -447,4 +453,19 @@ func statusCell(s ProfileStep) string {
 		return string(s.Status) + " (" + string(s.Error) + ")"
 	}
 	return string(s.Status)
+}
+
+// newKinds are the kinds in after that before lacks, in after's order.
+func newKinds(before, after []CacheKind) []CacheKind {
+	seen := map[CacheKind]bool{}
+	for _, k := range before {
+		seen[k] = true
+	}
+	var out []CacheKind
+	for _, k := range after {
+		if !seen[k] {
+			out = append(out, k)
+		}
+	}
+	return out
 }

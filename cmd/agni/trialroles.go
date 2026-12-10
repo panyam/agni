@@ -92,8 +92,7 @@ func rolesRun(ctx context.Context, folder string) (*feedback.RolesRun, error) {
 	if err != nil {
 		return nil, err
 	}
-	v := &profileViewer{srv: &profileServer{url: serve.url, noWarmSeeds: true}, def: &webapi.Snapshot{Design: walked}, id: "roles-1"}
-	v.walk(ctx, func(step feedback.ViewerStep, c stepCost, err error) {
+	record := func(step feedback.ViewerStep, c stepCost, err error) {
 		s := feedback.ProfileStep{Step: step, Status: feedback.StatusOK, Duration: c.took, Answer: c.answer, Built: c.built, Restored: c.restored, Kept: c.kept}
 		switch {
 		case errors.Is(err, errStepSkipped):
@@ -102,8 +101,26 @@ func rolesRun(ctx context.Context, folder string) (*feedback.RolesRun, error) {
 			s.Status, s.Error = feedback.StatusFailed, profileErrorKind(err)
 		}
 		run.ServeSteps = append(run.ServeSteps, s)
-	})
+	}
+	// The viewer's walk first, without its check, so what viewing costs reads apart from what a
+	// check adds: a check still builds the engine's model from the board (agni issue 2302).
+	srv := &profileServer{url: serve.url, noWarmSeeds: true}
+	(&profileViewer{srv: srv, def: &webapi.Snapshot{Design: walked}, id: "roles-1", noCheck: true}).walk(ctx, record)
 	// Let the serve process write an interval line after the walk's last request.
+	time.Sleep(1500 * time.Millisecond)
+	if run.ServeViewing, err = serve.read(); err != nil {
+		serve.stop()
+		return nil, err
+	}
+	var c stepCost
+	checkStart := time.Now()
+	var snap webapi.Snapshot
+	err = srv.call(ctx, "SnapshotService/Ingest", &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Design: walked}, SnapshotId: "roles-check"}, &snap, &c)
+	if err == nil {
+		err = srv.call(ctx, "CheckService/CheckDesign", &webapi.CheckDesignRequest{Snapshot: snap.GetName()}, nil, &c)
+	}
+	c.took = time.Since(checkStart)
+	record(feedback.ViewCheck, c, err)
 	time.Sleep(1500 * time.Millisecond)
 	serve.stop()
 	if run.Serve, err = serve.read(); err != nil {

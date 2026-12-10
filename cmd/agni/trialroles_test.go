@@ -44,6 +44,9 @@ func TestARolesRunServesWhatIngestWrote(t *testing.T) {
 			t.Errorf("the serve process built %s; want it restored from what ingest wrote (built: %v)", k, run.Serve.BuiltLayers)
 		}
 	}
+	if run.ServeViewing.Peak <= 0 || run.ServeViewing.Requests == 0 || run.ServeViewing.Requests >= run.Serve.Requests {
+		t.Errorf("serve while viewing %+v, after the check %+v; want viewing read before the check's requests", run.ServeViewing, run.Serve)
+	}
 	if run.Serve.Restored == 0 {
 		t.Error("the serve process restored nothing, so the check above passed for nothing")
 	}
