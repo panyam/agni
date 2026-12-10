@@ -425,13 +425,12 @@ func startServing(m mounts.Mount, o viewerOpts) (*profileServer, error) {
 	cmd := rootCmd()
 	cmd.SetOut(io.Discard)
 	cmd.SetErr(io.Discard)
+	stop, shut := context.WithCancel(context.Background())
+	o.listener, o.stop = ln, stop
 	done := make(chan error, 1)
-	go func() {
-		o.listener = ln
-		done <- runViewer(cmd, o)
-	}()
+	go func() { done <- runViewer(cmd, o) }()
 	var once sync.Once
-	s.stop = func() { once.Do(func() { ln.Close(); <-done }) }
+	s.stop = func() { once.Do(func() { shut(); <-done }) }
 	client := http.Client{Timeout: time.Second}
 	for range 400 {
 		select {

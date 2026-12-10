@@ -9,18 +9,18 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-09, at `be3b4c6f`.
+Last pruned 2026-12-09, at `58081b8f`.
 
 ## At a glance
 
 - **#2276, an MCP client signs in through Entra** (5 of 6). `make -C exercises mcp-oauth` passes
   steps 1 to 5 at `feac4828`. Nothing is ready. Step 6, Claude Code signing in by hand against the
   Azure sandbox, waits on #2275's live run.
-- **#2275, a customer's Azure from one `azure:` section** (9 of 12). PR 2326 added `AZURE=live`
-  to `exercises/azure.sh` at `be3b4c6f`, and #2266 (P1) stays open until it runs against a real
-  sandbox (`DRY_RUN=1` first). `make -C exercises azure` on kind failed step 5 once with a stale
-  snapshot, then passed every step. #2327 (P1) holds the likely cause, a cache read moving a view
-  file's mtime, and probably explains #2309. #2318 (P2) is now the operations design, its own PR.
+- **#2275, a customer's Azure from one `azure:` section** (10 of 12). PR 2330 closed #2327 at
+  `58081b8f`: goapplib v0.8.25 marks a cache read on the atime, so a view file's mtime stays put and
+  a snapshot no longer reads as stale after a restart. This likely explains #2309 too. Only #2266
+  (P1) is left: `AZURE=live` against a real sandbox (`DRY_RUN=1` first). #2318 (P2) is the
+  operations design, its own PR. A view rebuilt after an hour unread still reads stale once, which we accepted.
 - **#2191, inspect a board quickly with no more server memory** (35 of 44). `make
   exercise-viewer-review` passed all 16 rows headed at `1fde106e`, after PR 2304 closed #2297. PR
   2313 moved the pour board's baseline to 398.9 MiB peak, from three headed runs, and the cut design's
@@ -42,13 +42,13 @@ Last pruned 2026-12-09, at `be3b4c6f`.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
 - **Several PRs merged since some exercises last ran.** #2124's and #1710's date from 2026-12-07.
-- This run: PR 2326 merged (#2266's live path). Filed #2327 from the exercise's step 5.
+- This run: PR 2330 merged and closed #2327, with goapplib v0.8.25.
 
 ## Across threads
 
 - **The exercises live in `exercises/`**, run as `make -C exercises <name>`. #2287 (P2): `make
   serve`'s `STORE` is `file`, since the design-store exercise's `STORE ?= file` comes first.
-- **agni is on goapplib v0.8.23 (tsappkit 0.8.14), oneauth v0.4.1, mcpkit v0.8.28, servicekit
+- **agni is on goapplib v0.8.25 (tsappkit 0.8.14), oneauth v0.4.1, mcpkit v0.8.28, servicekit
   v0.2.10 and ci-actions v0.1.6.** v0.17.2 is the latest release.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.

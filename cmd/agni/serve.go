@@ -529,6 +529,11 @@ type viewerOpts struct {
 	// parsed, so a taken port fails before the command does its work and nothing can take the port
 	// between the check and the serve.
 	listener net.Listener
+	// stop, when non-nil, shuts the server down once it is done, as SIGTERM does: the server stops
+	// accepting, drains its requests and closes its idle connections. A caller that only closed the
+	// listener would leave each keep-alive connection served, holding the handler and every cache
+	// behind it (agni issue 2317).
+	stop context.Context
 	// extraMounts are mounts the caller composed itself, merged with the declared and discovered ones.
 	// `open` uses it to serve the mount it minted for the design named on the command line.
 	extraMounts []mounts.Mount
@@ -1491,6 +1496,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	var listen []skhttp.GracefulOption
 	if o.listener != nil {
 		listen = append(listen, skhttp.WithListener(o.listener))
+	}
+	if o.stop != nil {
+		listen = append(listen, skhttp.WithContext(o.stop))
 	}
 	if o.tlsCert != "" {
 		// HTTP/2 comes over ALPN, so a gRPC client reaches the server over TLS too.
