@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-10, at `07af9012`.
+Last pruned 2026-12-10, at `74d0d840`.
 
 ## At a glance
 
@@ -51,7 +51,7 @@ Last pruned 2026-12-10, at `07af9012`.
   questions for the user, the transport first.
 - **30 PRs have merged since #1710's exercise last ran** (2026-12-07). Run it before picking its
   next ticket.
-- This run: PR 2340, PR 2341 and PR 2345 merged, closing #2338. Filed #2344 (P2), the netlist reads.
+- This run: PR 2340, PR 2341 and PR 2345 merged, closing #2338, and PR 2347 made the IPC-2581 sweep compare the reader's two reads. Filed #2344 (P2), the netlist reads, and #2346 (P3), viewer-review's pour board memory row judged over three runs.
   Kept the `docs/checkpoint-public-demo-mission` branch's thread out (no PR, untouched since
   2026-10-03; ask before dropping).
 
