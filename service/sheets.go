@@ -94,6 +94,19 @@ func netKey(id, name string) string {
 // exports and formats without the attribute. Components and pins use the geometry alone, since
 // placements always exist.
 func indexSheets(g *geom.SchematicGeometry, m NetSource) sheetIndex {
+	var names netNames
+	if m != nil {
+		names = netNamesOf(m.Nets())
+	}
+	ix := indexDrawing(g, names)
+	ix.applyNetSheets(m)
+	return ix
+}
+
+// indexDrawing is indexSheets' walk of the drawing, before the netlist's own sheet membership
+// applies. names gives a wire whose name two nets share the id of the net its pins join. The sheets'
+// producer runs it once and keeps the answer as the index part (agni issue 2334).
+func indexDrawing(g *geom.SchematicGeometry, names netNames) sheetIndex {
 	ix := sheetIndex{comps: map[string][]string{}, pins: map[string][]string{}, nets: map[string][]string{}, buses: map[string][]string{}}
 	syms := geomath.IndexSymbols(g)
 	appendOnce := func(m map[string][]string, key, sheetID string) {
@@ -117,10 +130,6 @@ func indexSheets(g *geom.SchematicGeometry, m NetSource) sheetIndex {
 	}
 	// A wire whose name two of the design's nets share indexes under the id of the net its pins join
 	// too, so a finding on one of them badges its own sheets (agni issue 1208).
-	var names netNames
-	if m != nil {
-		names = netNamesOf(m.Nets())
-	}
 	for _, sh := range g.GetSheets() {
 		var pins map[[2]int64][][2]string
 		for _, w := range sh.GetWires() {
@@ -161,19 +170,24 @@ func indexSheets(g *geom.SchematicGeometry, m NetSource) sheetIndex {
 			}
 		}
 	}
-	// A nil source is the geometry-only path, with no netlist AttrSheets channel. Guarding the
-	// interface avoids a nil-method call.
-	if m != nil {
-		for _, n := range m.Nets() {
-			if ids := netgraph.ParseSheets(n.GetAttributes()[netgraph.AttrSheets]); len(ids) > 0 {
-				ix.nets[n.GetName()] = ids // name key, for the diff panel's name-based lookup
-				if id := n.GetId(); id != "" {
-					ix.nets[id] = ids // id key, for the finding's per-instance lookup
-				}
+	return ix
+}
+
+// applyNetSheets lets the netlist's own sheet membership for a net, its AttrSheets, override what the
+// drawing's wires say (WS9-028). A nil source is the geometry-only path, with no netlist AttrSheets
+// channel. Guarding the interface avoids a nil-method call.
+func (ix *sheetIndex) applyNetSheets(m NetSource) {
+	if m == nil {
+		return
+	}
+	for _, n := range m.Nets() {
+		if ids := netgraph.ParseSheets(n.GetAttributes()[netgraph.AttrSheets]); len(ids) > 0 {
+			ix.nets[n.GetName()] = ids // name key, for the diff panel's name-based lookup
+			if id := n.GetId(); id != "" {
+				ix.nets[id] = ids // id key, for the finding's per-instance lookup
 			}
 		}
 	}
-	return ix
 }
 
 // sheetsFor resolves one subject. Nets resolve by name, and components and pins by ref_des. A pin

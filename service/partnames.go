@@ -43,13 +43,18 @@ func boardItems(cat *webapi.BoardPartCatalog) []partItem {
 	return out
 }
 
-// sheetItems lists a sheet catalog's parts, each sheet's drawing by the sheet's id.
+// sheetItems lists a sheet catalog's parts, each sheet's drawing by the sheet's id, and the index
+// part as "#index".
 func sheetItems(cat *webapi.SheetPartCatalog) []partItem {
 	var out []partItem
 	for _, sh := range cat.GetSheets() {
 		if sh.GetPacked() != nil {
 			out = append(out, partItem{sh.GetId(), sh.GetPacked()})
 		}
+	}
+	// A sheet id starts with "/" in KiCad and names a page elsewhere, so "#index" names no sheet.
+	if cat.GetIndex() != nil {
+		out = append(out, partItem{"#index", cat.GetIndex()})
 	}
 	return out
 }

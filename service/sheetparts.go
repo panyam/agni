@@ -15,12 +15,14 @@ import (
 	"github.com/panyam/goapplib/storage/mounts"
 )
 
-// packedSheetVersion changes whenever PackSheet or withWireNetIDs writes something new for the same
-// drawing, so a kept sheet catalog and its parts are made again.
-const packedSheetVersion = "sheet-1"
+// packedSheetVersion changes whenever PackSheet, withWireNetIDs or the index part writes something
+// new for the same drawing, so a kept sheet catalog and its parts are made again. sheet-2 added the
+// index part (agni issue 2334).
+const packedSheetVersion = "sheet-2"
 
 // sheetParts is the schematic's producer (agni issue 2240): one part per sheet, holding the
-// PackedSheet GetSheet answers in PACKED. Its variant is the layout and symbol source, since each
+// PackedSheet GetSheet answers in PACKED, and the index part that says where each subject is drawn
+// (agni issue 2334). Its variant is the layout and symbol source, since each
 // draws the sheets differently. It packs and hands on one sheet at a time, so it never holds more
 // than one packed sheet.
 type sheetParts struct{}
@@ -89,15 +91,22 @@ func (sheetParts) produce(ctx context.Context, s *DesignViewService, snap Snap, 
 		}
 		cat.Sheets = append(cat.Sheets, &webapi.SheetPart{Id: sh.GetId(), Name: sh.GetName(), ParentId: sh.GetParentId(), Packed: ref, Stats: render.PayloadStatsOf(packed)})
 	}
+	if cat.Index, err = add(sheetIndexPart(g, s.readNetNames(ctx, snap))); err != nil {
+		return nil, err
+	}
 	return cat, nil
 }
 
 func (sheetParts) refs(cat proto.Message) []*webapi.PartRef {
 	var out []*webapi.PartRef
-	for _, sh := range cat.(*webapi.SheetPartCatalog).GetSheets() {
+	c := cat.(*webapi.SheetPartCatalog)
+	for _, sh := range c.GetSheets() {
 		if sh.GetPacked() != nil {
 			out = append(out, sh.GetPacked())
 		}
+	}
+	if c.GetIndex() != nil {
+		out = append(out, c.GetIndex())
 	}
 	return out
 }
