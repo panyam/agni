@@ -254,11 +254,15 @@ func (l lent) BorrowBytes() []byte { return l.b }
 var chunkSize = 64 << 10
 
 // fill reads more of the input into src, until the buffer is full or the input ends, and reports
-// whether it got any. It keeps src from the
-// token being scanned, or from a lookahead's start when one is running (see pin), and drops what
-// lies before. A kept stretch longer than a chunk doubles the buffer, so a long list kept for a
-// lookahead is copied a logarithmic number of times. A read error ends the input, and ParseWith
-// returns the error.
+// whether it got any. It keeps src from the token being scanned, or from a lookahead's start when
+// one is running (see pin), and drops what lies before. A kept stretch longer than a chunk doubles
+// the buffer, so a long list kept for a lookahead is copied a logarithmic number of times. A read
+// error ends the input, and ParseWith returns the error.
+//
+// Two buffers take turns, so a parse reads into memory it has already touched. A fresh buffer per
+// fill made each read fault in new pages, and the parse of Jetson's board ran 40% slower. So a
+// token's text stays valid until the second fill after it is scanned, and a string kept across
+// fills is cloned (see readToClose and implicitList).
 func (t *tokenizer) fill() bool {
 	if t.r == nil {
 		return false
@@ -270,8 +274,15 @@ func (t *tokenizer) fill() bool {
 	drop := min(max(keep-t.base, 0), t.pos)
 	kept := t.src[drop:]
 	t.lines += strings.Count(t.src[:drop], "\n")
-	buf := make([]byte, len(kept), len(kept)+max(chunkSize, len(kept)))
+	need := len(kept) + max(chunkSize, len(kept))
+	buf := t.spare[:0]
+	if cap(buf) < need {
+		// At least two chunks, so a fill that keeps less than a chunk always fits the spare.
+		buf = make([]byte, 0, max(need, 2*chunkSize))
+	}
+	buf = buf[:len(kept)]
 	copy(buf, kept)
+	t.spare = t.cur
 	for len(buf) < cap(buf) && t.r != nil {
 		n, err := t.r.Read(buf[len(buf):cap(buf)])
 		buf = buf[:len(buf)+n]
@@ -284,10 +295,11 @@ func (t *tokenizer) fill() bool {
 	}
 	t.base += drop
 	t.pos -= drop
+	t.cur = buf
 	if len(buf) == 0 {
 		t.src = ""
 	} else {
-		t.src = unsafe.String(unsafe.SliceData(buf), len(buf)) // #nosec G103 -- buf is never written after this; each fill makes a new one
+		t.src = unsafe.String(unsafe.SliceData(buf), len(buf)) // #nosec G103 -- the next fill writes the other buffer, and only the one after writes this one again
 	}
 	t.maxSrc = max(t.maxSrc, len(t.src))
 	return len(buf) > len(kept)
@@ -329,6 +341,8 @@ type tokenizer struct {
 	lines   int       // newlines in the input before src
 	mark    int       // input offset of the token being scanned, which fill keeps
 	pin     int       // input offset a lookahead returns to, which fill keeps, or -1
+	cur     []byte    // the buffer src views, or nil for a lent input, which is never written
+	spare   []byte    // the buffer before cur, which the next fill writes
 	maxSrc  int       // the longest src held, for a test
 
 	stack []*Node // children gathered so far by every list still open, innermost last
@@ -365,11 +379,16 @@ func (t *tokenizer) next() (byte, bool) {
 
 func (t *tokenizer) scan() (token, error) {
 	for {
-		t.mark = t.base + t.pos
-		b, ok := t.next()
-		if !ok {
-			return token{kind: tokEOF}, nil
+		// next, written out: scan reads most bytes of the input, and a call here cost a third of a
+		// board's parse. Between tokens a refill keeps nothing, so the mark moves up first.
+		if t.pos >= len(t.src) {
+			t.mark = t.base + t.pos
+			if !t.fill() {
+				return token{kind: tokEOF}, nil
+			}
 		}
+		b := t.src[t.pos]
+		t.pos++
 		switch {
 		case b == ' ' || b == '\t' || b == '\r' || b == '\n':
 			continue
@@ -378,9 +397,14 @@ func (t *tokenizer) scan() (token, error) {
 		case b == ')':
 			return token{kind: tokRParen, text: ")"}, nil
 		case b == '"':
+			t.mark = t.base + t.pos - 1
 			return t.scanString()
 		default:
-			return t.scanAtom(), nil
+			t.mark = t.base + t.pos - 1
+			if tok, whole := t.scanAtom(); whole {
+				return tok, nil
+			}
+			return t.finishAtom(), nil
 		}
 	}
 }
@@ -517,20 +541,30 @@ func decodeEDIFCodes(raw []byte) ([]byte, bool) {
 
 // scanAtom reads a bare atom (symbol, number, &ref) whose first byte is already consumed, stopping
 // at whitespace, a paren, or a quote, which is left unread. The atom is a substring of the input.
-func (t *tokenizer) scanAtom() token {
+// whole is false when the atom ran to the end of src and may go on past it, and finishAtom then
+// reads the rest. It reads src alone, so it stays small enough to inline into scan.
+func (t *tokenizer) scanAtom() (tok token, whole bool) {
 	start := t.pos - 1
+	for t.pos < len(t.src) {
+		switch t.src[t.pos] {
+		case ' ', '\t', '\r', '\n', '(', ')', '"':
+			return token{kind: tokAtom, text: t.src[start:t.pos]}, true
+		}
+		t.pos++
+	}
+	return token{}, false
+}
+
+// finishAtom reads an atom that scanAtom found running to the end of src, refilling as it goes.
+// t.mark is its first byte, so every refill keeps it.
+func (t *tokenizer) finishAtom() token {
 	for {
-		if t.pos >= len(t.src) {
-			base := t.base
-			more := t.fill()
-			start -= t.base - base
-			if !more {
-				return token{kind: tokAtom, text: t.src[start:]}
-			}
+		if t.pos >= len(t.src) && !t.fill() {
+			return token{kind: tokAtom, text: t.src[t.mark-t.base:]}
 		}
 		switch t.src[t.pos] {
 		case ' ', '\t', '\r', '\n', '(', ')', '"':
-			return token{kind: tokAtom, text: t.src[start:t.pos]}
+			return token{kind: tokAtom, text: t.src[t.mark-t.base : t.pos]}
 		}
 		t.pos++
 	}
@@ -571,7 +605,7 @@ func (t *tokenizer) parseList() (*Node, error) {
 			if len(t.stack) == base {
 				implicit = t.implicit != nil && tok.kind == tokAtom && t.implicit[tok.text]
 			} else if implicit && tok.kind == tokAtom {
-				child, err := t.implicitList(t.stack[base].Atom, tok.text)
+				child, err := t.implicitList(t.stack[base].Atom, strings.Clone(tok.text)) // Opened hears it after the list is read
 				if err != nil {
 					return nil, err
 				}
@@ -624,11 +658,12 @@ func (t *tokenizer) skipped() (bool, error) {
 		return false, nil
 	}
 	// The lookahead may come back here, so a refill keeps the input from here on until it decides.
+	// The pin comes off at every return, with no defer, since this runs for every list of a board.
 	at := t.base + t.pos
 	t.pin = at
-	defer func() { t.pin = -1 }()
 	head, err := t.scan()
 	if err != nil {
+		t.pin = -1
 		return false, err
 	}
 	if head.kind == tokAtom && t.skip[head.text] {
@@ -639,13 +674,16 @@ func (t *tokenizer) skipped() (bool, error) {
 	if w, ok := t.when[head.text]; ok && head.kind == tokAtom {
 		value, err := t.readToClose(w.Child)
 		if err != nil {
+			t.pin = -1
 			return false, err
 		}
 		if value != nil && w.Drop(*value) {
+			t.pin = -1
 			return true, nil
 		}
 	}
 	t.pos = at - t.base
+	t.pin = -1
 	return false, nil
 }
 
@@ -688,7 +726,9 @@ func (t *tokenizer) readToClose(child string) (*string, error) {
 			}
 			switch v.kind {
 			case tokAtom, tokString:
-				s := v.text
+				// Drop hears it once the list is read. A pinned refill outgrows the spare buffer, so
+				// the bytes under it are not reused today, and the clone keeps a change to that safe.
+				s := strings.Clone(v.text)
 				value = &s
 			case tokLParen:
 				depth++

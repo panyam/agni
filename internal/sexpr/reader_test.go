@@ -51,6 +51,10 @@ var skipInputs = []string{
 	`(a (skip (x "))(") y) (filled_polygon (pts (xy 1 2))) (b))`,
 	`(a (fp_line (start 0 0) (end 1 1) (layer "Dwgs.User")) (fp_line (layer F.Cu) (width 0.1)))`,
 	`(a (g (layer`, `(a (skip (x "`, `(a (g (layer User.1)`,
+	// A value or keyword read long before its list closes, so a buffered parse refills several times
+	// between reading it and handing it to Drop or Opened.
+	`(a (g (layer "User.5")` + strings.Repeat(` (xy 1 2)`, 300) + `) (g (layer F.Cu)` + strings.Repeat(` (xy 3 4)`, 300) + `))`,
+	`(a (teardrops (best 1)filter_ratio` + strings.Repeat(` (xy 5 6)`, 300) + `) (b))`,
 }
 
 // sameEveryWay parses src through every input reader, plainly and under skipsUnderTest, and reports
