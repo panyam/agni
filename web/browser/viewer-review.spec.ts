@@ -50,6 +50,10 @@ const closed = new Set((process.env.CLOSED_TICKETS ?? "").split(",").filter((t) 
 // Over twelve runs of one build the pour board's peak ran from 315 to 339 MB and its quiet live heap
 // from 30.1 to 30.2 MB (agni issue 2325).
 const BASELINE_SLACK = 1.1;
+// POUR_RUNS is how many servers the pour board's memory row is judged over. One build's peak ranged
+// from 307.9 to 383.7 MB between runs, so the row takes the median of the walk's server and fresh
+// servers that open the board as the walk does (agni issue 2346).
+const POUR_RUNS = 3;
 // FRAME_MS is one frame at 60 Hz. Measure's readout keeps up when a move costs less.
 const FRAME_MS = 1000 / 60;
 // ANSWER_MS is how long a page may take to answer while a board view switches to SVG.
@@ -139,6 +143,31 @@ function memoryOf(diag: string): Memory {
 }
 
 const mb = (n: number) => `${(n / (1 << 20)).toFixed(1)} MB`;
+
+const median = (xs: number[]): number => {
+  const v = [...xs].sort((a, b) => a - b);
+  return v[Math.floor(v.length / 2)];
+};
+
+// medianMemory takes each of a server's numbers as the median over runs (agni issue 2346).
+function medianMemory(runs: Memory[]): Memory {
+  return {
+    peak: median(runs.map((r) => r.peak)),
+    live: median(runs.map((r) => r.live)),
+    quiet: median(runs.map((r) => r.quiet)),
+    cacheHeld: median(runs.map((r) => r.cacheHeld)),
+  };
+}
+
+// openPourBoard opens the pour board with every layer in WebGL and turns Measure on, which is all
+// the walk's pour board steps ask its server for. The WebGL-off step stops at the view's question,
+// so no SVG is drawn.
+async function openPourBoard(page: Page, base: string): Promise<void> {
+  await page.goto(`${base}/mounts/pb/pourboard.xml/view?mode=webgl&sheet=board&layers=all`, { waitUntil: "commit" });
+  await page.waitForSelector(BOARD_ON_CANVAS, { timeout: 120_000 });
+  await pressOver(page, '[data-dock-panel="canvas"]', "m");
+  await page.waitForFunction(() => Number(document.querySelector<HTMLElement>(".canvas-wrap [data-measure]")?.dataset.measureFeatures ?? 0) > 0, null, { timeout: 120_000 });
+}
 
 // intervalAfter waits up to five seconds for the first interval line that ended after since, in whole
 // seconds, so it reads the cache as it stood once whatever came before had answered.
@@ -327,7 +356,8 @@ describe("the viewer improvements exercise", () => {
     const out = process.env.EXERCISE_OUT;
     if (out) mkdirSync(out, { recursive: true });
     const probe = await serve("cut", ["probe=examples/cross-probe-project", "render=core/render/testdata"]);
-    const pb = await serve("pour board", [`pb=${pourBoardDir()}`]);
+    const pbDir = pourBoardDir();
+    const pb = await serve("pour board", [`pb=${pbDir}`]);
     const dt = await serve("detail board", [`dt=${detailBoardDir()}`]);
     // The check runs on a server of its own, so what the viewing steps' SVG drawings left in the cut
     // server's cache can't stand for what the check read (agni issue 2342).
@@ -705,17 +735,42 @@ describe("the viewer improvements exercise", () => {
       await ck.server.stop();
     }
 
+    // The pour board's other runs, each a fresh server that opens the board as the walk did. Only a
+    // judged run takes them, since the gate's small board is not judged.
+    const pourRuns = [memoryOf(pb.diag)];
+    if (judge && headed) {
+      const ctx = await browser.newContext({ viewport: viewportFor({ width: 1400, height: 1000 }) });
+      try {
+        const p = await ctx.newPage();
+        for (let run = 1; run < POUR_RUNS; run++) {
+          const again = await serve(`pour board, run ${run + 1}`, [`pb=${pbDir}`]);
+          try {
+            await openPourBoard(p, again.server.base);
+            await intervalAfter(p, again.diag, Math.floor(Date.now() / 1000));
+            again.server.assertAlive();
+          } finally {
+            await again.server.stop();
+          }
+          pourRuns.push(memoryOf(again.diag));
+        }
+      } finally {
+        await ctx.close().catch(() => {});
+      }
+    }
+
     // The memory rows, one per server, against the baseline.
     const baselinePath = fileURLToPath(new URL("./viewer-review-baseline.json", import.meta.url));
     const baseline = existsSync(baselinePath) ? (JSON.parse(readFileSync(baselinePath, "utf8")) as Record<string, Memory>) : {};
     const measured: Record<string, Memory> = {};
     for (const s of [probe, pb]) {
-      const m = memoryOf(s.diag);
+      const runs = s === pb ? pourRuns : [memoryOf(s.diag)];
+      const m = medianMemory(runs);
       measured[s.name] = m;
       const b = baseline[s.name];
       let status: Status = "ok";
       let detail = `peak ${mb(m.peak)}, quiet live ${mb(m.quiet)}, most live ${mb(m.live)}, cache held ${mb(m.cacheHeld)}`;
-      if (m.peak === 0) {
+      if (runs.length > 1) detail = `median of ${runs.length} servers, peaks ${runs.map((r) => mb(r.peak)).join(", ")}; ${detail}`;
+      if (runs.some((r) => r.peak === 0)) {
         status = "fail";
         detail = "the server wrote no --diagnostics interval line";
       } else if (!judge || !headed) {
