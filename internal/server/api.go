@@ -107,6 +107,7 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 		design = service.NewDesignService(nil, nil)
 	}
 	add(webapiconnect.NewDesignServiceHandler(NewDesign(design), timed))
+	mux.Handle(RawPartPath, rawPartHandler(design))
 	pack := a.Pack
 	if pack == nil {
 		pack = service.NewPackService(nil, nil)

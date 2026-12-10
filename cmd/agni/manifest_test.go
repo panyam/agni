@@ -190,6 +190,30 @@ func TestADesignsPartsListAndKeepTheirNames(t *testing.T) {
 	if resp.StatusCode != http.StatusOK || "sha256:"+hex.EncodeToString(sum[:]) != geometry.GetRef().GetHash() {
 		t.Errorf("raw_uri %s answered %d with %d bytes; want the bytes of %s", geometry.GetRawUri(), resp.StatusCode, len(b), geometry.GetRef().GetHash())
 	}
+	// The part's name redirects to its bytes, and the redirect is not kept, since the name stays as
+	// its bytes change.
+	noFollow := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	rawURL := srv.url + "/" + geometry.GetName() + "/raw"
+	r, err := noFollow.Get(rawURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Body.Close()
+	if r.StatusCode != http.StatusFound || r.Header.Get("Location") != geometry.GetRawUri() || r.Header.Get("Cache-Control") != "no-cache" {
+		t.Errorf("GET %s = %d to %q, Cache-Control %q; want 302 to %q, no-cache", rawURL, r.StatusCode, r.Header.Get("Location"), r.Header.Get("Cache-Control"), geometry.GetRawUri())
+	}
+	followed, err := http.Get(rawURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fb, _ := io.ReadAll(followed.Body)
+	followed.Body.Close()
+	if fsum := sha256.Sum256(fb); "sha256:"+hex.EncodeToString(fsum[:]) != geometry.GetRef().GetHash() {
+		t.Errorf("following %s gave %d bytes of another hash", rawURL, len(fb))
+	}
+	if r, err := noFollow.Get(srv.url + "/designs/gateway/parts/nosuchpart/raw"); err != nil || r.StatusCode != http.StatusNotFound {
+		t.Errorf("the raw link of a part the design lacks = %v, %v; want 404", r, err)
+	}
 	if _, err := designs.GetPart(ctx, connect.NewRequest(&webapi.GetPartRequest{Name: "designs/gateway/parts/nosuchpart"})); connect.CodeOf(err) != connect.CodeNotFound {
 		t.Errorf("GetPart of a part the design lacks = %v; want NOT_FOUND", err)
 	}
