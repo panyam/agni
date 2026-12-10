@@ -203,7 +203,7 @@ project. See [interface profiles](../interface-profiles/) and
 where it keeps the files of designs its users upload (agni issues 1732, 1739). `--uploads` takes a
 `file://` URL naming a folder, created if absent, such as `--uploads file:///srv/agni/files`, or a
 bucket, `s3://<bucket>/<prefix>` or `gs://<bucket>/<prefix>` (agni issue 1730). A bucket holds every
-file, and `--uploads-cache` names a local folder in front of it. The folder keeps a copy of each
+file, and `--cache-uploads-dir` names a local folder in front of it. The folder keeps a copy of each
 file the server reads and every view the engine reads, since the engine reads a design through a
 folder. A server that loses the folder, as a pod on a fresh node does, fetches each file from the
 bucket when it needs it and rebuilds the views at start. The bucket signs in with the server's own
@@ -211,7 +211,7 @@ credentials, the AWS default chain or Application Default Credentials, and `--s3
 `--gcs-endpoint` points it at another host, such as MinIO.
 
 Say a pod serves designs from a bucket for months. Every file it reads gets a copy in the folder, so
-the folder grows until its volume is full. `--uploads-cache-max-bytes` bounds it (agni issue 2305).
+the folder grows until its volume is full. `--cache-uploads-max-bytes` bounds it (agni issue 2305).
 The hourly sweep trims the copies read longest ago. When views still link too much, it drops the
 views of designs no one read in the last hour and trims again. A dropped copy or view comes back
 from the bucket the next time someone reads it. The default is half the space the cache can use when
@@ -1426,15 +1426,15 @@ A kept read is checked on every use against each file it opened, walked or looke
 find: the entry, every sub-sheet, a declared companion, the board and the symbol libraries. Edit any
 of them and the next request reads the design again. A read whose project configuration cannot be
 identified is never kept. A check also keeps each rule's findings on the kept model, so a later
-check of the same design runs only the rules it has not run yet. `--design-cache <n>` sets how many
+check of the same design runs only the rules it has not run yet. `--cache-design-entries <n>` sets how many
 reads are kept when no byte budget applies (default 75), and 0 keeps none. Each sheet's drawing and
 each packed board layer is a read of its own, so a large board's open holds about 25.
 
 The kept reads also have a byte budget, so the server's memory grows with its container rather than
 with the designs people open (agni issue 1972). By default it is half of `GOMEMLIMIT`, or half of the
 container's cgroup memory limit when that is unset. With neither, nothing bounds it.
-`--design-cache-bytes <n>` sets it, and 0 turns it off. With a budget, the budget alone decides what
-is kept, and `--design-cache` stops counting (agni issue 2155). The sizes are estimates. A kept design or
+`--cache-design-bytes <n>` sets it, and 0 turns it off. With a budget, the budget alone decides what
+is kept, and `--cache-design-entries` stops counting (agni issue 2155). The sizes are estimates. A kept design or
 board counts five times its encoded size, which is about what each held on two real boards. A model
 counts six times its design and once its board. It reads the board the cache keeps rather than a
 copy, so the board counts once (agni issue 2195). The fact base a query builds on a model adds three
@@ -1443,6 +1443,27 @@ first. A read that cannot fit is refused with `resource_exhausted` before it run
 the server counts the design's files on disk, with an archive's members at their expanded size.
 Before a model, it counts the parsed design and board. Two large reads running at once each reserve
 their room, so the second is refused rather than both running.
+
+A check, query or review holds the parts it reads until it answers. Each kind of part may hold at
+most its share of the budget: the board's layers half, and a schematic's sheets a quarter.
+`--cache-design-board-share` and `--cache-design-sheets-share` set the two shares (agni issue 2334).
+
+The cache settings sit in one `cache:` section of a serve.yaml. The old flag names, such as
+`--design-cache-bytes` and `--uploads-cache`, still work and say which name replaced them.
+
+```yaml
+cache:
+  design:
+    entries: 75                 # --cache-design-entries, when no byte budget applies
+    bytes: 2147483648           # --cache-design-bytes
+    board_share: 0.5            # --cache-design-board-share
+    sheets_share: 0.25          # --cache-design-sheets-share
+  uploads:
+    dir: /var/lib/agni/uploads-cache   # --cache-uploads-dir, in front of a bucket --uploads
+    max_bytes: 5368709120              # --cache-uploads-max-bytes
+  parts:
+    dir: /var/lib/agni/parts-cache     # --cache-parts-dir, in front of a bucket --answers-store
+```
 
 With `--parts`, a check, query or review reads the board's parts one at a time and holds each until
 it answers, so its rules decode a layer once (agni issue 2302). The parts one request holds may take
@@ -1546,7 +1567,7 @@ A design stored before parts existed, or packed by an earlier release, is prepar
 starts (agni issue 2274). The server logs `preparing designs/<id>, whose parts this version has not
 made` for each one, and one replica does this for all of them.
 
-With a bucket `--answers-store`, `--parts-cache <dir>` keeps the server's local copy of each part
+With a bucket `--answers-store`, `--cache-parts-dir <dir>` keeps the server's local copy of each part
 past a restart, so a restarted server sends the parts from disk (agni issue 2277). Point it at a
 persistent volume. The Helm chart sets it to `/var/lib/agni/parts-cache` on its data volume.
 

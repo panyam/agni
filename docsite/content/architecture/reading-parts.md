@@ -31,7 +31,7 @@ and the generated types get no methods of their own.
 
 ## Kind services
 
-Each part kind has one service: `Layers`, `Drills`, `NetIndexes`, and later `Sheets`. A via joins
+Each part kind has one service: `Layers`, `Drills`, `NetIndexes` and `Sheets`. A via joins
 several layers, so `Drills` stores each via once, and a layer asks it for the vias that span it.
 
 A kind service creates, reads and deletes its parts, and reads them in batches.
@@ -49,7 +49,7 @@ same on every host.
 
 | Host | A kind service reads |
 |---|---|
-| Server | parts from the store, lazily, held for the request that reads them, under half of `--design-cache-bytes` |
+| Server | parts from the store, lazily, held for the request that reads them, under the kind's share of `--cache-design-bytes` |
 | Browser engine | parts from the browser's part cache (agni issue 2278), under a tab's budget |
 | CLI | the file it was given, parsed once and kept, since one run reads all of it |
 
@@ -59,8 +59,19 @@ A server may still read a small board eagerly, so a board like Jetson behaves as
 
 A `Board` holds its catalog of parts and no geometry. It answers a question across layers by asking
 the kind services. `board.Net(n)` reads the net index to find the layers the net touches, batch-gets
-those layers, and asks `Drills` for the net's vias. A `Schematic` has the same shape over `Sheets`
-(agni issue 2240).
+those layers, and asks `Drills` for the net's vias.
+
+A `Schematic` has the same shape over `Sheets` (`service/schematic.go`, agni issue 2334). It holds
+the sheet catalog under one layout. A question about one sheet's drawing, such as a packed sheet or
+a packed highlight, decodes that sheet's part alone. A question across every sheet reads the index
+part instead: where each ref-des, pin, net and bus is drawn, and each part's first placement. The
+sheets' producer cuts the index from the drawing once, when it writes the sheet parts. A check,
+report, review, query, diff, trace, walk or locate places its answers on sheets from the index, and
+decodes no sheet. The netlist's own sheet membership for a net still applies when the index is read,
+as it did over the drawing. On Jetson, a server that drew every sheet and then ran a check holds no
+drawing, where it held 19.6 MiB by the cache's estimate. Its live heap after the check fell from
+73.9 to 63.2 MiB, the same in each of three runs (`agni trial --profile --viewers 1`), and the index
+part holds about 0.8 MiB by the cache's estimate.
 
 ## The design
 
@@ -78,9 +89,11 @@ run holding a part ends, the cache drops it, so a server holds no decoded layer 
 On the full pour board a check decodes its parts 16 times rather than 51. Its peak fell from between
 373 and 434 MiB to between 306 and 326 MiB (`agni trial --profile`, agni issue 2302).
 
-A board's parts may pin at most half of `--design-cache-bytes`, so a check on a large board leaves
-room for every other read. A part that would take the board's pins past that is refused before it
-is decoded, and the request answers `resource_exhausted` in place of its verdicts. It never loads
+Each kind's parts may pin at most its share of `--cache-design-bytes`: the board's half, and a
+schematic's sheets a quarter, since a request holds one sheet at a time. `cache.design.board_share`
+and `cache.design.sheets_share` in serve.yaml set them, and each is checked on its own. So a check on a
+large board leaves room for every other read. A part that would take its kind's pins past the share
+is refused before it is decoded, and the request answers `resource_exhausted` in place of its verdicts. It never loads
 and drops in a loop. A check keeps no rule's answer from a run that failed to read a part. No level
 tracks lifetimes on its own.
 
@@ -127,5 +140,6 @@ and the run scope, in three steps.
    copper-clearance sweeping one layer at a time. The rules that still read every net through
    `Nets` decode every layer, and they move onto `Layer` one at a time.
 
-`Schematic`, and design questions beyond the net renames, come when a rule or the browser engine
-needs them. The design was discussed on agni issue 2196.
+Agni issue 2334 built the `Schematic` and the `Sheets` kind service. Design questions beyond the
+net renames come when a rule or the browser engine needs them. The design was discussed on agni
+issue 2196.
