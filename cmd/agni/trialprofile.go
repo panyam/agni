@@ -50,6 +50,9 @@ type profileOptions struct {
 	noWarmSeeds bool
 	// boardParts runs every server as `agni serve --parts` does (agni issues 2237 and 2240).
 	boardParts bool
+	// roles adds a run of the design through an ingest process and a serve process apart (agni
+	// issue 2265).
+	roles bool
 }
 
 func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback.Profile, error) {
@@ -145,6 +148,12 @@ func profileDesign(ctx context.Context, arg string, o profileOptions) (*feedback
 			return nil, err
 		}
 		p.Viewers = append(p.Viewers, restored)
+	}
+
+	if o.roles {
+		if p.Roles, err = rolesRun(ctx, filepath.Dir(localOf(src.NetlistURI))); err != nil {
+			return nil, fmt.Errorf("--roles: %w", err)
+		}
 	}
 
 	p.MaxRSS = maxRSS()

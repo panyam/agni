@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -94,6 +95,11 @@ func serveCmd() *cobra.Command {
 	var diagEvery time.Duration
 	warmSeedsFlag := true
 	var partsFlag bool
+	// apiOnlyFlag and answersVersionFlag are hidden, for agni trial --profile --roles, which runs
+	// agni serve as separate processes with no viewer and a build that may name no version (agni
+	// issue 2265).
+	var apiOnlyFlag bool
+	var answersVersionFlag string
 	var compressWorkers, partCopyLevel int
 	var prepareWait time.Duration
 	var engine string
@@ -337,7 +343,8 @@ func serveCmd() *cobra.Command {
 				store:           store,
 				uploadsDir:      uploadsDir,
 				answers:         answers,
-				answersVersion:  answersVersion(),
+				answersVersion:  cmp.Or(answersVersionFlag, answersVersion()),
+				apiOnly:         apiOnlyFlag,
 				partsURL:        answersURL,
 				partsCache:      partsCache,
 				githubAPI:       githubAPI,
@@ -426,6 +433,10 @@ func serveCmd() *cobra.Command {
 	c.Flags().StringVar(&githubAPI, "github-api", "", "the GitHub REST API the server reads github:// mounts through, signs people in with, and checks access against, such as https://github.example.com/api/v3 for a GitHub Enterprise Server (agni issue 1802). Sign-in goes through the same host. Empty is api.github.com")
 	c.Flags().StringVar(&githubRaw, "github-raw", "", "the host a linked github:// artifact's files are downloaded from; a test names its own")
 	_ = c.Flags().MarkHidden("github-raw")
+	c.Flags().BoolVar(&apiOnlyFlag, "api-only", false, "serve the API alone, with no viewer and no --web-dir, as agni trial --profile --roles runs a server")
+	c.Flags().StringVar(&answersVersionFlag, "answers-version", "", "the version --answers-store keeps entries under, for a build that names none, as agni trial --profile --roles runs one")
+	_ = c.Flags().MarkHidden("api-only")
+	_ = c.Flags().MarkHidden("answers-version")
 	c.Flags().StringVar(&auth, "auth", "", "ask every caller who they are: \""+authgate.Tokens+"\" accepts the tokens `agni token create` makes in --store, and refuses a call without one (agni issue 1627). A browser signs in at /signin. Needs --store, and --tls-cert and --tls-key unless --addr is on localhost or --trusted-proxy names the proxy that ends TLS. Empty asks nobody")
 	c.Flags().StringVar(&connectionsKey, "connections-key", "", "where the key that seals people's own GitHub tokens is, as env:NAME or file:/abs/path holding 64 hex characters (agni issue 1728). With it, a caller keeps their own connection with agni connections add --mine, and a design linked from a private repo opens for them when their token can read the repo. Needs --store and --uploads")
 	c.Flags().StringVar(&webhookSecretRef, "github-webhook-secret", "", "where the secret GitHub signs push webhooks with is, as env:NAME or file:/abs/path (agni issue 1726). With it, the server takes deliveries at "+githubHookPath+", and a push to a branch a linked design follows syncs the design, or marks it when the design is set to mark. Give every repo's webhook this one secret. It proves a delivery came from GitHub and grants no access to any repo. Needs --store and --uploads")
