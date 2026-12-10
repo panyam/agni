@@ -2,10 +2,12 @@
 # The multi-replica mission's exercise (agni issue 2124). Step 1 profiles three sample boards with
 # `agni trial --profile`, a small, a mid and a large one, and prints what each costs a server
 # (agni issue 2123). Step 2 serves each board with `agni serve --diagnostics` and checks its lines
-# against the profile. The steps after it run the Helm chart as three replicas on kind, over Postgres
-# and a SeaweedFS bucket. They check that the router sends each design to one replica, a design
-# reopens when its replica dies, a sign-in finishes on another replica, and each replica's
-# diagnostics agree with step 1 (agni issue 1827).
+# against the profile. The steps after it run the Helm chart on kind as two serve replicas and one
+# ingest pod (agni issue 2331), over Postgres and a SeaweedFS bucket. They check that the ingress
+# sends the writes to ingest and a serve pod refuses one, each push's preparation finishes as an
+# operation (agni issue 2318), the router sends each design to one serve replica, a design reopens
+# when its replica dies, a sign-in finishes on another replica, and each replica's diagnostics agree
+# with step 1 (agni issue 1827).
 #
 # The replica steps need the cluster kubectl points at to have ingress-nginx on this machine's port
 # 443 and AGNI_IMAGE:AGNI_VERSION loaded, as `make image kind-up` or ci-actions' kind-ingress leave
@@ -123,9 +125,12 @@ forward() {
   return 1
 }
 
-# agni_pods prints each running agni pod as pod/<name>.
+# agni_pods prints each running agni serve pod as pod/<name>, and ingest_pods each ingest pod.
 agni_pods() {
   kube get pods -l app.kubernetes.io/name=agni,app.kubernetes.io/component=server --field-selector=status.phase=Running -o name
+}
+ingest_pods() {
+  kube get pods -l app.kubernetes.io/name=agni,app.kubernetes.io/component=ingest --field-selector=status.phase=Running -o name
 }
 
 # pod_logs writes each running agni pod's log to $out/pods/<pod>.log, and sets pod_args to pod=log
@@ -149,7 +154,7 @@ key_of() {
 # replicas runs steps 3 to 6. It returns 1 when the cluster can't run them, and each step's own
 # failure goes through no.
 replicas() {
-  step "three replicas behind one ingress, over Postgres and a bucket"
+  step "two serve replicas and an ingest pod behind one ingress, over Postgres and a bucket"
   if ! kubectl get nodes >/dev/null 2>&1; then
     no "kubectl reaches no cluster; run make image kind-up first"
     return 1
@@ -254,7 +259,9 @@ YAML
 image:
   repository: $image
   tag: "$version"
-replicas: 3
+replicas: 2
+ingest:
+  enabled: true
 store: "$store_url"
 uploads: s3://agni/uploads
 publicURL: $url
@@ -289,17 +296,40 @@ VALUES
     sleep 0.2
   done
   [ "$ready" = 1 ] || { no "the chart's agni serve didn't answer through the ingress; see $out/helm.log"; return 1; }
-  local pods
+  local pods ingests
   pods=$(agni_pods | wc -l | tr -d ' ')
-  if [ "$pods" = 3 ]; then
-    pass "3 agni pods serve one store and one bucket behind the ingress"
+  ingests=$(ingest_pods | wc -l | tr -d ' ')
+  if [ "$pods" = 2 ] && [ "$ingests" = 1 ]; then
+    pass "2 serve pods and 1 ingest pod share one store and one bucket behind the ingress"
   else
-    no "$pods agni pods are running, want 3; see $out/helm.log"
+    no "$pods serve and $ingests ingest pods are running, want 2 and 1; see $out/helm.log"
   fi
   kube exec deploy/agni -- agni token create admin --store "$store_url" >"$out/admin.token" 2>>"$out/helm.log" ||
     { no "no admin token; see $out/helm.log"; return 1; }
   local token
   token=$(cat "$out/admin.token")
+
+  step "a serve pod refuses a write, and the ingress sends it to ingest"
+  local sp code
+  if ! sp=$(forward "$(agni_pods | head -1)" 8080); then
+    no "no port-forward to a serve pod"
+  else
+    code=$(curl -s -o "$out/serve-write.json" -w '%{http_code}' -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+      -d '{"designId":"refused","design":{"title":"refused"}}' "http://127.0.0.1:$sp/agni.v1.webapi.DesignService/CreateDesign")
+    if [ "$code" = 400 ] && grep -q failed_precondition "$out/serve-write.json"; then
+      pass "a serve pod refuses CreateDesign with FAILED_PRECONDITION"
+    else
+      no "a serve pod answered CreateDesign with $code: $(cat "$out/serve-write.json")"
+    fi
+  fi
+  code=$(curl -s -o "$out/ingress-write.json" -w '%{http_code}' --cacert "$out/ca.pem" -H "Authorization: Bearer $token" -H 'Content-Type: application/json' \
+    -d '{"designId":"routed","design":{"title":"routed"}}' "$url/agni.v1.webapi.DesignService/CreateDesign")
+  if [ "$code" = 200 ]; then
+    pass "the ingress sends CreateDesign to ingest, which makes the design"
+    AGNI_TOKEN=$token "$agni" designs rm routed --remote "$url" >/dev/null 2>&1 || true
+  else
+    no "CreateDesign through the ingress answered $code: $(cat "$out/ingress-write.json")"
+  fi
 
   step "push the boards, and open each in the viewer and $viewers times over the API with its routing key"
   echo '{}' >"$out/keys.json"
@@ -319,6 +349,12 @@ VALUES
     if [ "$tries" -ge 3 ]; then
       no "$b: the push failed three times; see $out/push-$id.log"
       continue
+    fi
+    # The push waited on its write's operation, which ingest ran (agni issue 2318).
+    if AGNI_TOKEN=$token "$agni" operations list --design "$id" --state "done" --remote "$url" >"$out/ops-$id.log" 2>&1 && [ -s "$out/ops-$id.log" ]; then
+      pass "$b: its preparation finished as $(head -1 "$out/ops-$id.log" | cut -d' ' -f1)"
+    else
+      no "$b: no done operation after the push; see $out/ops-$id.log"
     fi
     if ! key=$($check open --base "$url" --token "$token" --ca "$out/ca.pem" --id "$id" --opens "$viewers" --snapshot-id "exercise-$id" 2>"$out/open-$id.err"); then
       no "$b: $(cat "$out/open-$id.err")"
