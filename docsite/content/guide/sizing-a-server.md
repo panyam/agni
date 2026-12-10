@@ -166,6 +166,44 @@ share, and `agni trial --profile` measures the heap step by step on a quiet serv
 `make exercise-multi-replica` checks the two against each other. On each sample board, the live
 heap a running server reports above idle comes within 9% of the profile's figure for one viewer.
 
+## Send the numbers to a collector
+
+Say your team already runs an OpenTelemetry collector, in front of Grafana, Prometheus or Datadog.
+Start `agni serve` with `--otel`, and it sends the same numbers there over OTLP/HTTP, with a trace
+for each request (agni issue 2145):
+
+```bash
+OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318 agni serve --otel
+```
+
+`--otel` turns the export on, and the standard `OTEL_*` variables say the rest. With no endpoint it
+sends to `localhost:4318`. `OTEL_TRACES_SAMPLER` picks which requests trace, every one by default.
+`OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES` add to the resource, which agni names
+`agni-serve` with its version. It works with or without `--diagnostics`, and the metrics change
+once every `--diagnostics-interval`. The Helm chart does this when you set `otel.enabled: true`,
+and `otel.endpoint` names the collector.
+
+The metrics read the lines above, so the collector and a file agree:
+
+- The interval line's figures are gauges: `agni.server.heap.live`, `agni.server.heap.idle`,
+  `agni.server.memory.peak`, `agni.server.cache.held`, `agni.server.cache.budget`,
+  `agni.server.cache.held_by_kind` and `agni.server.parts.held`, in bytes.
+- Its counts run on as counters: `agni.server.requests`, `agni.server.cache.evictions`,
+  `agni.server.cache.refusals`, `agni.server.schematic.rereads` and `agni.server.cpu.time`.
+- A design line gives `agni.design.held` and `agni.design.viewers`, and per viewer step
+  `agni.design.requests`, `agni.design.requests.failed` and `agni.design.request.time`. Each
+  carries `agni.design`, the same keyed number as the line.
+
+Each request is a span named for its procedure, such as `/agni.v1.webapi.CheckService/CheckDesign`.
+Each stage it timed is a child span, such as `build.parse` or `rules`, and each cached read an event
+with its cache kind and the tier that answered it. A failed request carries its connect code and no
+message, since an error's text can name a file.
+
+Nothing sent names a design. Every attribute is a number or a word from a fixed list: agni's
+procedures, its stage names, the cache kinds, the tiers, the viewer steps and the connect codes. A
+word outside the lists reads `other`. Rule names, queries and the files a read touched are not sent,
+since a team writes its own rules and queries.
+
 ## Size ingest and serving apart
 
 One process that both prepares a design and serves it shares one Go heap between the two, so the
