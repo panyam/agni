@@ -145,7 +145,7 @@ func startRole(ctx context.Context, exe, diag string, args []string) (*roleProce
 	}
 	addr := "127.0.0.1:" + port
 	cmd := exec.CommandContext(ctx, exe, append(append([]string{}, args...), "--addr", addr, "--diagnostics", diag)...) // #nosec G204 -- this binary, with arguments this function builds
-	log, err := os.Create(diag + ".log")
+	log, err := os.Create(diag + ".log")                                                                                // #nosec G304 -- diag is under the run's own temp folder
 	if err != nil {
 		return nil, err
 	}
@@ -164,7 +164,7 @@ func startRole(ctx context.Context, exe, diag string, args []string) (*roleProce
 		}
 		if time.Now().After(deadline) || cmd.ProcessState != nil {
 			p.stop()
-			b, _ := os.ReadFile(diag + ".log")
+			b, _ := os.ReadFile(diag + ".log") // #nosec G304 -- diag is under the run's own temp folder
 			return nil, fmt.Errorf("agni serve didn't answer on %s within a minute: %s", addr, lastLine(string(b)))
 		}
 		time.Sleep(100 * time.Millisecond)
@@ -215,7 +215,7 @@ func waitPrepared(ctx context.Context, p *roleProcess) ([]string, error) {
 			return names, nil
 		}
 		if len(names) == 0 && time.Since(start) > rolesAddLimit {
-			b, _ := os.ReadFile(p.diag + ".log")
+			b, _ := os.ReadFile(p.diag + ".log") // #nosec G304 -- diag is under the run's own temp folder
 			return nil, fmt.Errorf("it added no design within %s: %s", rolesAddLimit, lastLine(string(b)))
 		}
 		if time.Since(start) > rolesPrepareLimit {
@@ -263,28 +263,37 @@ func prepared(ctx context.Context, designs webapiconnect.DesignServiceClient) ([
 	return names, true, nil
 }
 
-// copyFolder copies src's regular files and folders into dst.
+// copyFolder copies src's regular files and folders into dst, through an os.Root on each side so no
+// link in either can lead outside them.
 func copyFolder(src, dst string) error {
-	return filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+	if err := os.MkdirAll(dst, 0o750); err != nil {
+		return err
+	}
+	from, err := os.OpenRoot(src)
+	if err != nil {
+		return err
+	}
+	defer from.Close()
+	to, err := os.OpenRoot(dst)
+	if err != nil {
+		return err
+	}
+	defer to.Close()
+	return fs.WalkDir(from.FS(), ".", func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		rel, err := filepath.Rel(src, p)
-		if err != nil {
-			return err
-		}
-		to := filepath.Join(dst, rel)
 		if d.IsDir() {
-			return os.MkdirAll(to, 0o755)
+			return to.MkdirAll(p, 0o750)
 		}
 		if !d.Type().IsRegular() {
 			return nil
 		}
-		b, err := os.ReadFile(p) // #nosec G304 -- the design folder the user named
+		b, err := from.ReadFile(p)
 		if err != nil {
 			return err
 		}
-		return os.WriteFile(to, b, 0o644) // #nosec G306 -- a temp copy this process removes
+		return to.WriteFile(p, b, 0o600)
 	})
 }
 
