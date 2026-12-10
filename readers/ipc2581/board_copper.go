@@ -216,7 +216,6 @@ func (p *polyPath) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
 // arc step keeps its curve) and vias from drilled holes. Sorted by net name for
 // deterministic output, mirroring the KiCad producer.
 func (f *ipcGeomFile) copperNets(nmPerUnit float64, prims map[string]primShape, stacks *padstackIndex) []*geom.NetCopper {
-	widths := f.lineWidths(nmPerUnit)
 	padSize := f.copperPadIndex(nmPerUnit, prims) // (net,x,y) -> annular pad radius source
 	spans := f.layerSpans()                       // drill-layer name -> (from,to) copper layers
 	viaWindows := f.viaWindows(nmPerUnit, prims)
@@ -232,21 +231,15 @@ func (f *ipcGeomFile) copperNets(nmPerUnit float64, prims map[string]primShape, 
 		return nc
 	}
 
-	copper := f.copperLayers()
 	names := f.layerNames()
 	lands := f.landNets(nmPerUnit)
-	for _, lf := range f.Features {
-		layer := names.of(lf.LayerRef)
-		for _, s := range lf.Sets {
-			// A Set-direct Contour on a copper layer is a pour or plane, copper as etched, with its
-			// cutouts as holes (agni 1357). On a fab, mask or silk layer it is drawing geometry.
-			if copper[lf.LayerRef] {
-				for _, c := range s.Fills {
-					if sh := copperShape(c, layer, nmPerUnit); sh != nil {
-						nc := get(s.Net)
-						nc.Shapes = append(nc.Shapes, sh)
-					}
-				}
+	for i, lf := range f.Features {
+		dl := f.drawn[i]
+		for j, s := range lf.Sets {
+			ds := dl.sets[j]
+			if len(ds.shapes) > 0 {
+				nc := get(s.Net)
+				nc.Shapes = append(nc.Shapes, ds.shapes...)
 			}
 			for _, h := range s.drills(nmPerUnit, prims) {
 				if !isVia(h.plating) {
@@ -279,23 +272,7 @@ func (f *ipcGeomFile) copperNets(nmPerUnit float64, prims map[string]primShape, 
 				continue
 			}
 			nc := get(s.Net)
-			for _, ln := range s.Lines {
-				w, ok := widths[ln.DescRef.ID]
-				if !ok {
-					w = lenNm(ln.Desc.Width, nmPerUnit)
-				}
-				nc.Segments = append(nc.Segments, &geom.TrackSegment{
-					A: ptNm(ptEl{X: ln.StartX, Y: ln.StartY}, nmPerUnit), B: ptNm(ptEl{X: ln.EndX, Y: ln.EndY}, nmPerUnit),
-					Width: w, Layer: layer,
-				})
-			}
-			for _, tr := range s.Tracks {
-				w, ok := widths[tr.lineRef]
-				if !ok && tr.lineWidth != "" {
-					w = lenNm(tr.lineWidth, nmPerUnit)
-				}
-				nc.Segments = append(nc.Segments, trackSegments(tr, nmPerUnit, w, layer)...)
-			}
+			nc.Segments = append(nc.Segments, ds.segs...)
 		}
 	}
 

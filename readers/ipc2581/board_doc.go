@@ -36,42 +36,14 @@ func (f *ipcGeomFile) docLayerNames() map[string]string {
 }
 
 // docGraphics draws each documentation layer's lines, polylines and contour outlines, each on its
-// documentation row (agni issue 2079). A line's width is its LineDesc's, inline or from the
+// documentation row (agni issue 2079). Each LayerFeature drew its own as it decoded, or at the end
+// (featureSink), and this lists them in file order. A line's width is its LineDesc's, inline or from the
 // dictionary. A contour draws as its outline, and its cutouts as outlines of their own.
-func (f *ipcGeomFile) docGraphics(nmPerUnit float64) []*geom.BoardGraphic {
-	names := f.docLayerNames()
-	widths := f.lineWidths(nmPerUnit)
-	width := func(ref, inline string) int64 {
-		if w, ok := widths[ref]; ok {
-			return w
-		}
-		return lenNm(inline, nmPerUnit)
-	}
+func (f *ipcGeomFile) docGraphics() []*geom.BoardGraphic {
 	var out []*geom.BoardGraphic
-	poly := func(layer string, pts []*geom.Point, w int64) {
-		if len(pts) >= 2 {
-			out = append(out, &geom.BoardGraphic{Shape: &geom.Shape{Kind: geom.Shape_KIND_POLYLINE, Points: pts}, Layer: layer, Width: w})
-		}
-	}
-	for _, lf := range f.Features {
-		layer, ok := names[lf.LayerRef]
-		if !ok {
-			continue
-		}
-		for _, s := range lf.Sets {
-			for _, p := range s.Tracks {
-				poly(layer, flattenPath(p, nmPerUnit), width(p.lineRef, p.lineWidth))
-			}
-			for _, ln := range s.Lines {
-				poly(layer, []*geom.Point{ptNm(ptEl{X: ln.StartX, Y: ln.StartY}, nmPerUnit), ptNm(ptEl{X: ln.EndX, Y: ln.EndY}, nmPerUnit)},
-					width(ln.DescRef.ID, ln.Desc.Width))
-			}
-			for _, c := range s.Fills {
-				poly(layer, flattenPath(c.Polygon, nmPerUnit), 0)
-				for _, cut := range c.Cutouts {
-					poly(layer, flattenPath(cut, nmPerUnit), 0)
-				}
-			}
+	for _, dl := range f.drawn {
+		for _, ds := range dl.sets {
+			out = append(out, ds.docs...)
 		}
 	}
 	return out

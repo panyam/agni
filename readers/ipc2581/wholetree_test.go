@@ -21,6 +21,7 @@ import (
 func wholeTreeBoard(t *testing.T, raw []byte, src string) *geom.BoardGeometry {
 	t.Helper()
 	var f ipcGeomFile
+	f.Stream = featureSink{f: &f}
 	if err := xml.NewDecoder(bytes.NewReader(raw)).Decode(&f); err != nil {
 		t.Fatalf("whole-tree decode %s: %v", src, err)
 	}
@@ -226,13 +227,13 @@ func TestBoardGeometryMatchesTheWholeTreeRead(t *testing.T) {
 	if len(files) < 12 {
 		t.Fatalf("found %d IPC-2581 files, want at least 12 (the reader's and core/render's fixtures)", len(files))
 	}
-	compared := 0
+	compared, drawn := 0, 0
 	for _, p := range files {
 		raw, err := os.ReadFile(p)
 		if err != nil {
 			t.Fatal(err)
 		}
-		got, err := ReadBoardGeometry(bytes.NewReader(raw), filepath.Base(p))
+		got, f, err := readBoardGeometry(bytes.NewReader(raw), filepath.Base(p))
 		if err != nil {
 			t.Errorf("%s: %v", p, err)
 			continue
@@ -242,6 +243,14 @@ func TestBoardGeometryMatchesTheWholeTreeRead(t *testing.T) {
 			t.Errorf("%s: the board differs from the whole-tree read", p)
 		}
 		compared++
+		// Every file here states its units before its LayerFeatures, so each one draws as it decodes.
+		if f.units() != "" && f.Stream.drawn != len(f.Features) {
+			t.Errorf("%s: drew %d of %d LayerFeatures as they decoded, want all", p, f.Stream.drawn, len(f.Features))
+		}
+		drawn += f.Stream.drawn
 	}
-	t.Logf("compared %d IPC-2581 files", compared)
+	if drawn == 0 {
+		t.Errorf("no LayerFeature drew as it decoded")
+	}
+	t.Logf("compared %d IPC-2581 files, %d LayerFeatures drawn as they decoded", compared, drawn)
 }

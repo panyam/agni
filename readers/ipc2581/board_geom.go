@@ -46,29 +46,44 @@ import (
 // (TOP->F.Cu, BOTTOM->B.Cu), so the format-neutral renderer classifies them without change.
 // Rotation is copied verbatim in degrees, and the renderer applies its own Y-flip.
 func ReadBoardGeometry(r io.Reader, sourceFile string) (*geom.BoardGeometry, error) {
-	var f ipcGeomFile
-	if err := xml.NewDecoder(r).Decode(&f); err != nil {
-		return nil, fmt.Errorf("ipc2581: %w", err)
+	g, _, err := readBoardGeometry(r, sourceFile)
+	return g, err
+}
+
+// readBoardGeometry is ReadBoardGeometry, and also returns the decoded file, so a test can see how
+// many LayerFeatures were drawn as they decoded.
+func readBoardGeometry(r io.Reader, sourceFile string) (*geom.BoardGeometry, *ipcGeomFile, error) {
+	f := &ipcGeomFile{}
+	f.Stream = featureSink{f: f, draw: true}
+	if err := xml.NewDecoder(r).Decode(f); err != nil {
+		return nil, nil, fmt.Errorf("ipc2581: %w", err)
 	}
 	if f.XMLName.Local != "IPC-2581" {
-		return nil, fmt.Errorf("ipc2581: not an IPC-2581 file (root %q)", f.XMLName.Local)
+		return nil, nil, fmt.Errorf("ipc2581: not an IPC-2581 file (root %q)", f.XMLName.Local)
 	}
-	return f.toBoardGeometry(sourceFile), nil
+	g, err := f.toBoardGeometry(sourceFile)
+	return g, f, err
 }
 
 // ipcGeomFile is the geometry subset of the IPC-2581 tree, kept separate from the netlist
 // reader's ipcFile, because the netlist IR and the geometry sidecar decode independently (C7/C8).
 type ipcGeomFile struct {
-	XMLName   xml.Name         `xml:"IPC-2581"`
-	Dicts     []dictStd        `xml:"Content>DictionaryStandard"`
-	UserDicts []dictUser       `xml:"Content>DictionaryUser"`
-	LineDescs []dictLineDesc   `xml:"Content>DictionaryLineDesc"`
-	Layers    []layerEl        `xml:"Ecad>CadData>Layer"`
-	Profile   profileEl        `xml:"Ecad>CadData>Step>Profile"`
-	Pkgs      []gPkgEl         `xml:"Ecad>CadData>Step>Package"`
-	Comps     []gCompEl        `xml:"Ecad>CadData>Step>Component"`
-	Features  []layerFeatureEl `xml:"Ecad>CadData>Step>LayerFeature"`
-	Stackup   *gStackupEl      `xml:"Ecad>CadData>Stackup"`
+	XMLName   xml.Name       `xml:"IPC-2581"`
+	Dicts     []dictStd      `xml:"Content>DictionaryStandard"`
+	UserDicts []dictUser     `xml:"Content>DictionaryUser"`
+	LineDescs []dictLineDesc `xml:"Content>DictionaryLineDesc"`
+	Layers    []layerEl      `xml:"Ecad>CadData>Layer"`
+	Profile   profileEl      `xml:"Ecad>CadData>Step>Profile"`
+	Pkgs      []gPkgEl       `xml:"Ecad>CadData>Step>Package"`
+	Comps     []gCompEl      `xml:"Ecad>CadData>Step>Component"`
+	// Stream takes each LayerFeature as it decodes, and appends it to Features. Features holds each
+	// one's pads, holes and slots, and drawn its tracks, lines and pours (featureSink). A
+	// LayerFeature drawn at the end is kept whole in Features until then.
+	Stream    featureSink      `xml:"Ecad>CadData>Step>LayerFeature"`
+	Features  []layerFeatureEl `xml:"-"`
+	drawn     []*drawnLayer
+	live      *drawCtx
+	Stackup   *gStackupEl `xml:"Ecad>CadData>Stackup"`
 	CadHeader struct {
 		Units string   `xml:"units,attr"`
 		Specs []specEl `xml:"Spec"`
@@ -236,16 +251,10 @@ type primShape struct {
 	ratio *float64
 }
 
-func (f *ipcGeomFile) toBoardGeometry(src string) *geom.BoardGeometry {
+func (f *ipcGeomFile) toBoardGeometry(src string) (*geom.BoardGeometry, error) {
 	nmPerUnit := unitToNm(f.units())
-	// A net the export invented for an unconnected pin is read as no net, as the design read reads
-	// it (unusedNet).
-	for i := range f.Features {
-		for j := range f.Features[i].Sets {
-			if unusedNet(f.Features[i].Sets[j].Net) {
-				f.Features[i].Sets[j].Net = ""
-			}
-		}
+	if err := f.resolveDrawn(); err != nil {
+		return nil, err
 	}
 	g := &geom.BoardGeometry{UnitNm: 1, Prov: &geom.Provenance{SourceFile: src}}
 	names := f.layerNames()
@@ -275,8 +284,8 @@ func (f *ipcGeomFile) toBoardGeometry(src string) *geom.BoardGeometry {
 	g.Placements = append(g.Placements, f.placements(src, nmPerUnit, prims, pkgPins, stacks)...)
 	g.Nets = f.copperNets(nmPerUnit, prims, stacks)
 	g.Padstacks = stacks.entries
-	g.Graphics = append(f.graphics(nmPerUnit), f.docGraphics(nmPerUnit)...)
-	return g
+	g.Graphics = append(f.graphics(nmPerUnit), f.docGraphics()...)
+	return g, nil
 }
 
 // graphics composes each placed component's package-local silk/fab artwork onto the board. It uses
