@@ -50,11 +50,16 @@ func ReadBoardGeometry(r io.Reader, sourceFile string) (*geom.BoardGeometry, err
 	return g, err
 }
 
+// readWholeTree makes the board read keep every LayerFeature whole and draw it at the end, as the
+// read did before it drew each one as it decoded. A test sets it to run against both reads (agni
+// issue 2338).
+var readWholeTree bool
+
 // readBoardGeometry is ReadBoardGeometry, and also returns the decoded file, so a test can see how
 // many LayerFeatures were drawn as they decoded.
 func readBoardGeometry(r io.Reader, sourceFile string) (*geom.BoardGeometry, *ipcGeomFile, error) {
 	f := &ipcGeomFile{}
-	f.Stream = featureSink{f: f, draw: true}
+	f.Stream = featureSink{f: f, draw: !readWholeTree}
 	if err := xml.NewDecoder(r).Decode(f); err != nil {
 		return nil, nil, fmt.Errorf("ipc2581: %w", err)
 	}
