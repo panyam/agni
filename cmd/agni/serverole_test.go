@@ -8,10 +8,13 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"connectrpc.com/connect"
+
+	"github.com/panyam/agni/internal/server"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
@@ -110,5 +113,13 @@ func TestCheckRole(t *testing.T) {
 		if (c.want == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), c.want)) {
 			t.Errorf("checkRole(%+v) = %v; want %q", c, err, c.want)
 		}
+	}
+}
+
+// The chart routes server.HookPaths to the ingest role, so they must be where agni serve takes its
+// webhooks.
+func TestHookPathsAreWhereServeTakesWebhooks(t *testing.T) {
+	if want := []string{githubHookPath, graphHookPath, azureHookPath}; !slices.Equal(server.HookPaths, want) {
+		t.Errorf("server.HookPaths = %v; want %v", server.HookPaths, want)
 	}
 }
