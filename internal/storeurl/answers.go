@@ -2,6 +2,8 @@ package storeurl
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"io/fs"
 	"os"
@@ -127,9 +129,17 @@ func (d answersDir) Get(_ context.Context, key string) ([]byte, error) {
 	return os.ReadFile(filepath.Join(d.dir, filepath.FromSlash(p))) // #nosec G304 -- answerPath allows only hex digits under the folder
 }
 
-// GetVersion implements service.VersionedBlobStore.
+// GetVersion implements service.VersionedBlobStore. A folder's version is the SHA-256 of a file's
+// contents, as goapplib's folder driver names it, so one read gives the bytes and their version.
+// Opening the file once matters on Windows, where a rename over a file another reader holds open
+// fails, so every extra open is a chance to fail a concurrent write (agni issue 2265).
 func (d answersDir) GetVersion(ctx context.Context, key string) ([]byte, string, error) {
-	return getVersion(ctx, d.drv, d.m, nil, key, d.Get)
+	b, err := d.Get(ctx, key)
+	if err != nil {
+		return nil, "", err
+	}
+	sum := sha256.Sum256(b)
+	return b, "sha256:" + hex.EncodeToString(sum[:]), nil
 }
 
 // PutIfVersion implements service.VersionedBlobStore.
