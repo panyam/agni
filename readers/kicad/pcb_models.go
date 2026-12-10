@@ -35,20 +35,7 @@ var ErrModelNotFound = errors.New("not found")
 // height, and BoardGeometry.unread_models says which models and why. A nil open reads no model and
 // records none, exactly as ReadBoardGeometry does.
 func ReadBoardGeometryWithModels(r io.Reader, sourceFile string, open ModelOpener) (*geom.BoardGeometry, error) {
-	root, _, err := parseBoard(r)
-	if err != nil {
-		return nil, err
-	}
-	g, err := boardFromRoot(root, sourceFile)
-	if err != nil || open == nil {
-		return g, err
-	}
-	var fps []footprintModels
-	for _, fp := range root.Children("footprint") {
-		fps = append(fps, footprintModelsOf(fp))
-	}
-	modelHeights(fps, g, open)
-	return g, nil
+	return readBoard(r, sourceFile, open, false)
 }
 
 // ModelAnchor says where a footprint's model path starts.

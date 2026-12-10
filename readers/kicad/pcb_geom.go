@@ -34,18 +34,7 @@ import (
 // pad's angle on the board, and the contract keeps it in the footprint's frame, so the reader
 // subtracts the footprint's (geomath.PadLocalAngle). The caller owns file I/O (C1).
 func ReadBoardGeometry(r io.Reader, sourceFile string) (*geom.BoardGeometry, error) {
-	root, unopened, err := parseBoard(r)
-	if err != nil {
-		return nil, err
-	}
-	g, err := boardFromRoot(root, sourceFile)
-	if err == nil && unopened > 0 {
-		g.ReadNotes = append(g.ReadNotes, &geom.ReadNote{
-			File: sourceFile, Field: "teardrops", Value: fmt.Sprint(unopened),
-			Reason: "settings written without their '(', as KiCad 9.0 writes filter_ratio, read as KiCad reads them",
-		})
-	}
-	return g, err
+	return readBoard(r, sourceFile, nil, true)
 }
 
 func boardFromRoot(root *node, sourceFile string) (*geom.BoardGeometry, error) {
@@ -56,15 +45,23 @@ func boardFromRoot(root *node, sourceFile string) (*geom.BoardGeometry, error) {
 }
 
 func extractBoardGeometry(root *node, src string) *geom.BoardGeometry {
-	g := &geom.BoardGeometry{UnitNm: 1, Prov: &geom.Provenance{SourceFile: src}}
-	if tb := root.Child("title_block"); tb != nil {
-		g.DesignRef = atomOf(tb.Child("title").Arg(1))
+	g, tableNames := boardHeader(src, root.Child("layers"))
+	g.DesignRef = boardTitle(root)
+	g.Stackup = boardStackup(root, tableNames)
+	b := newBoardBuild(g, src, root.Child("setup"))
+	for _, k := range root.Kids {
+		b.item(k)
 	}
+	b.finish(boardNetNames(root))
+	return g
+}
 
-	// The layer table also serves as the number->name map that copper items resolve through.
-	layerName := map[string]string{}
+// boardHeader starts a board's geometry with its layer table, and returns the table's layer names,
+// which the stackup reads.
+func boardHeader(src string, lt *node) (*geom.BoardGeometry, map[string]bool) {
+	g := &geom.BoardGeometry{UnitNm: 1, Prov: &geom.Provenance{SourceFile: src}}
 	tableNames := map[string]bool{}
-	if lt := root.Child("layers"); lt != nil {
+	if lt != nil {
 		for _, l := range lt.Kids[1:] { // Kids[0] is the "layers" head atom
 			name := atomOf(l.Arg(1))
 			g.Layers = append(g.Layers, &geom.BoardLayer{
@@ -72,18 +69,18 @@ func extractBoardGeometry(root *node, src string) *geom.BoardGeometry {
 				Name:   name,
 				Kind:   atomOf(l.Arg(2)),
 			})
-			layerName[l.Head()] = name
 			tableNames[name] = true
 		}
 	}
-	g.Stackup = boardStackup(root, tableNames)
+	return g, tableNames
+}
 
-	b := newBoardBuild(g, src, root.Child("setup"))
-	for _, k := range root.Kids {
-		b.item(k)
+// boardTitle is the title in the board's title block, or "".
+func boardTitle(root *node) string {
+	if tb := root.Child("title_block"); tb != nil {
+		return atomOf(tb.Child("title").Arg(1))
 	}
-	b.finish(boardNetNames(root))
-	return g
+	return ""
 }
 
 // boardNetNames maps each net number in the board's top-level net table to its name. Copper items
