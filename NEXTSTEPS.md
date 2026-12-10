@@ -22,15 +22,14 @@ Last pruned 2026-12-10, at `74d0d840`.
   (P1) is left: `AZURE=live` against a real sandbox (`DRY_RUN=1` first), which needs your
   subscription. PR 2333 closed #2318: a drop's preparation is an operation, which `agni operations
   list` and the library page show; #2335 (P3, waiting) would show a failed one after a reload. A view rebuilt after an hour unread still reads stale once, which we accepted.
-- **#2191, inspect a board quickly with no more server memory** (47 of 57). `make -C exercises
-  viewer-review` last passed all 18 rows headed at `07af9012` (after a rerun; #2346 judges the pour
-  board's row over three runs). PR 2348 closed #2344 at `e975294a`: the KiCad board and EDIF
-  netlist reads skip what they never read. Jetson's board netlist read peaks at +17.4 MiB against
-  +57, and a 128-page EDIF open at +38.4 against +52. Jetson's open step still peaks at 109 to 112
-  MiB, because the schematic walk holds all 17 sheets (+69 MiB). #2349 (P2) parses the sheets the
-  same way, and moves the open. #2350 (P3) builds each EDIF cell as it closes. Next by the queue:
-  #2180 (P2, stackup import), which moves no memory, then #2349. The rest of the board side is on
-  #2196's comment. #2298 and #2299 are P3, #2314 waits.
+- **#2191, inspect a board quickly with no more server memory** (49 of 57). `make -C exercises
+  viewer-review` passed all 18 rows headed three times at `02878686`'s tree; the pour board's row is
+  now a median of three servers (PR 2351, #2346), at 326 to 339 MB against 339.4. PR 2348 (#2344)
+  and PR 2351 (#2349) made the KiCad board, KiCad sheet and EDIF netlist reads skip what they never
+  read, so Jetson's open step peaks at 88 to 90 MiB against 110 to 112. Jetson's server peak is now
+  the rule step, about 130 MiB, which no ticket tracks yet. #2350 (P3) builds each EDIF cell as it
+  closes. Next by the queue: #2180 (P2, stackup import), which moves no memory. The rest of the board
+  side is on #2196's comment. #2298 and #2299 are P3, #2314 waits.
 - **#2124, several replicas and pod sizing** (14 of 15). PR 2333 closed #2331: `agni serve --role
   ingest|serve` and the chart's `ingest.enabled`. `make exercise-multi-replica` passed every step on
   its branch at `2aee117a` (2026-12-10) as two serve pods and one ingest pod, logged on #2124. Only
@@ -38,7 +37,7 @@ Last pruned 2026-12-10, at `74d0d840`.
   move #2145 to Later.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 waits on six
   questions for the user, the transport first.
-- This run: PR 2348 merged, closing #2344; filed #2349 (P2) and #2350 (P3) on #2191. Closed #1710 after `make -C exercises formats` passed at `3307f51e`; #1355 and
+- This run: PR 2348 merged (#2344) and PR 2351 merged (#2349, #2346 closed by hand); filed #2350 (P3). Closed #1710 after `make -C exercises formats` passed at `3307f51e`; #1355 and
   the waiting EDIF tickets moved to #1806, #2066 to #2191, and its Later lines split between them.
   PR 2340, PR 2341 and PR 2345 merged, closing #2338, and PR 2347 made the IPC-2581 sweep compare the reader's two reads. Filed #2344 (P2), the netlist reads, and #2346 (P3), viewer-review's pour board memory row judged over three runs.
   Kept the `docs/checkpoint-public-demo-mission` branch's thread out (no PR, untouched since
