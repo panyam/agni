@@ -9,6 +9,7 @@ import (
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/internal/netgraph"
 	"github.com/panyam/agni/internal/refdes"
+	"github.com/panyam/agni/internal/sexpr"
 )
 
 // kicadNativeIDKind tags a KiCad uuid in Provenance. Unlike the EDIF rename &id, a KiCad
@@ -25,20 +26,51 @@ const kicadNativeIDKind = "kicad-uuid"
 // component therefore has no ComponentSections. sourceFile is recorded in provenance only;
 // the caller owns file I/O so the core is runtime-agnostic (CONSTRAINTS C1).
 func Read(r io.Reader, sourceFile string) (*ir.Design, error) {
-	var root *node
-	var err error
 	if readNetlistWholeTree {
-		root, _, err = parseBoard(r)
-	} else {
-		root, err = parseNetlist(r)
+		root, _, err := parseBoard(r)
+		if err != nil {
+			return nil, err
+		}
+		if root.Head() != "kicad_pcb" {
+			return nil, fmt.Errorf("kicad: not a .kicad_pcb file (root is %q)", root.Head())
+		}
+		return extractPCB(root, sourceFile), nil
 	}
+	b := newNetlistBuild(sourceFile)
+	root, err := sexpr.ParseWith(r, sexpr.KiCadStrings, sexpr.Skips{
+		Heads: netlistSkips, Implicit: implicitHeads,
+		Take: netlistItemHeads, Took: b.took,
+	})
 	if err != nil {
 		return nil, err
 	}
+	upgrade(root)
 	if root.Head() != "kicad_pcb" {
 		return nil, fmt.Errorf("kicad: not a .kicad_pcb file (root is %q)", root.Head())
 	}
-	return extractPCB(root, sourceFile), nil
+	return b.finish(root), nil
+}
+
+// netlistItemHeads are the top-level lists Read takes as each one closes (agni issue 2344). A
+// footprint and a zone go into the netlist, and a via leaves the tree, since netlistSkips cannot
+// leave it out.
+var netlistItemHeads = []string{"footprint", "zone", "via"}
+
+// took hears each footprint, zone and via as it closes. One at the top level leaves the tree, after
+// a footprint or zone goes into the netlist. One inside another list, such as a footprint's own
+// zone, stays.
+func (b *netlistBuild) took(n *node, path []sexpr.Open) bool {
+	if len(path) != 1 || path[0].Head() != "kicad_pcb" {
+		return true
+	}
+	switch n.Head() {
+	case "footprint":
+		upgradeFootprintText(n)
+		b.footprint(n)
+	case "zone":
+		b.zone(n)
+	}
+	return false
 }
 
 // readNetlistWholeTree makes Read parse every list a board read keeps, as it did before agni issue

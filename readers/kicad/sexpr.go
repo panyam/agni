@@ -65,15 +65,6 @@ var netlistSkips = append([]string{
 	"primitives", "polygon", "layers", "setup",
 }, boardSkips...)
 
-// parseNetlist parses a .kicad_pcb for its netlist, leaving out netlistSkips.
-func parseNetlist(r io.Reader) (*node, error) {
-	root, err := sexpr.ParseWith(r, sexpr.KiCadStrings, sexpr.Skips{Heads: netlistSkips, Implicit: implicitHeads})
-	if err == nil {
-		upgrade(root)
-	}
-	return root, err
-}
-
 // parseBoard parses a .kicad_pcb, leaving out boardSkips and footprintGraphicSkips. unopened counts
 // the settings the parse read without their '(' (implicitHeads).
 func parseBoard(r io.Reader) (root *node, unopened int, err error) {
