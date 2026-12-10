@@ -3,13 +3,19 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/panyam/agni/feedback"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/mountset"
+	"github.com/panyam/goapplib/storage/mounts"
 )
 
 // profileOf profiles one design of a project under examples/, served as mount m.
@@ -285,4 +291,55 @@ func TestTrialProfileOfAServerWithPartsHoldsNoBoardOnceDrawn(t *testing.T) {
 	if checked["model"] == 0 {
 		t.Error("after the check the cache holds no model; the check above would pass for nothing")
 	}
+}
+
+// A stopped server lets its design cache go, so a trial's restored run does not count the servers
+// that ran before it (agni issue 2317). Closing the listener alone left the viewer's keep-alive
+// connections served, and each one held the handler and the cache behind it.
+func TestStoppedProfileServerLetsItsCacheGo(t *testing.T) {
+	freshWorkspace(t)
+	cliMountSpecs = []string{"tut=" + filepath.Join("..", "..", "examples", "tutorial-project")}
+	ws, err := workspace()
+	if err != nil {
+		t.Fatal(err)
+	}
+	src, err := newDesignResolver(ws).Resolve(context.Background(), "mount://tut/boards/gateway")
+	if err != nil {
+		t.Fatal(err)
+	}
+	u, err := mounts.ParseURI(src.NetlistURI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, ok := mountset.Find(ws.Mounts(), u.Mount)
+	if !ok {
+		t.Fatalf("no mount %q", u.Mount)
+	}
+	srv, err := startServing(m, viewerOpts{noWarmSeeds: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	steps := 0
+	(&profileViewer{srv: srv, def: &webapi.Snapshot{Uri: src.NetlistURI}, id: "stop"}).walk(context.Background(), func(s feedback.ViewerStep, _ stepCost, err error) {
+		if err != nil && !errors.Is(err, errStepSkipped) {
+			t.Errorf("step %q: %v", s, err)
+		}
+		steps++
+	})
+	if steps == 0 {
+		t.Fatal("the viewer walked no step, so the server held nothing to let go")
+	}
+	freed := make(chan struct{})
+	runtime.AddCleanup(srv.cache(), func(ch chan struct{}) { close(ch) }, freed)
+	srv.stop()
+	srv.held.Store(nil)
+	for range 50 {
+		runtime.GC()
+		select {
+		case <-freed:
+			return
+		case <-time.After(20 * time.Millisecond):
+		}
+	}
+	t.Fatal("the stopped server's design cache is still reachable")
 }

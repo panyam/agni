@@ -86,10 +86,17 @@ build need the same treatment. An "after" binary built before committing skipped
 open peaked at 72 MiB against the "before" binary's 451 MiB, with the change itself moving nothing
 (agni PR 2133). Commit, then build both.
 
-`agni trial --profile` also runs its warm, cold and restored servers in one process, and a stopped
-server leaves about 60 MiB live. Its restored peak counts the two runs before it: on the pour board it
-read 1087.6 MiB, against 614 MiB for a restored server alone in a fresh process (agni issue 2317).
-Compare a run's own peak in a process of its own before believing the gap between two of its rows.
+`agni trial --profile` also runs its warm, cold and restored servers in one process. Until a stop shut
+the server down, a stopped server's keep-alive connections kept its caches live, and each later row's
+peak counted them. On the pour board the restored row read 733 to 757 MiB, and 392 to 423 MiB once
+stopped servers let go (agni issue 2317). A test or tool that starts several servers in one process
+stops each with `viewerOpts.stop`, and closing the listener alone is not enough.
+
+A memory baseline is the most a server reached over several runs, never one run's figure. Each
+`--diagnostics` interval line collects garbage before it reads the live heap. A collection that lands
+mid-build reads the build's short-lived data, so the highest live reading on the pour board ran from
+121 to 207 MiB at one build. The live heap of the last quiet interval read 30.1 to 30.2 MiB over
+the same twelve runs (agni issue 2325).
 
 **7. NATIVE MEMORY HIDES CHURN, AND SHARED WORK SHOWS UP UNDER WHOEVER ASKS FOR IT FIRST.** Building a
 string replacer per KiCad net name allocated 130 MB in each of two open steps on Jetson (agni issue
